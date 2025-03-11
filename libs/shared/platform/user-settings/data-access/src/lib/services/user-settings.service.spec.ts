@@ -5,12 +5,17 @@ import { UserData } from '@hcworkspace/data-models/estimate-models';
 import { APPLICATION_SETTINGS_BASE_URI } from '@hcworkspace/shared/application-settings/tokens';
 import { UserSettingsService } from './user-settings.service';
 import { UserSettingsConfig } from '../config/user-settings.config';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 const config: UserSettingsConfig = <UserSettingsConfig>{
   symbolPointsURI: 'https://symbolpointsTest',
   applicationId: 'mock-app-id',
   hideSucessToast: false,
   hideFailureToast: false,
+};
+
+let mepToastService: MepToastService = <any>{
+  error() {},
 };
 
 describe('UserSettingsService', () => {
@@ -21,6 +26,7 @@ describe('UserSettingsService', () => {
       providers: [
         UserSettingsService,
         { provide: UserSettingsConfig, useFactory: () => config },
+        { provide: MepToastService, useFactory: () => mepToastService },
         { provide: APPLICATION_SETTINGS_BASE_URI, useValue: 'https://applicationsettingsTest' },
       ],
     });

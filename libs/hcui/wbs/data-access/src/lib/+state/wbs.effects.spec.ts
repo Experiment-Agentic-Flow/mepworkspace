@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { Tier, WbsNode } from '@hcworkspace/hcui/wbs/model';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { cold, hot } from 'jasmine-marbles';
@@ -25,6 +26,9 @@ describe('WbsEffects', () => {
   let effects: WbsEffects;
 
   beforeEach(() => {
+    const mepToastServiceStub = <any>{
+      error() {},
+    };
 
     const toasterServiceStub = <any>{
       error() {},
@@ -90,6 +94,7 @@ describe('WbsEffects', () => {
       ],
       providers: [
         WbsEffects,
+        { provide: MepToastService, useFactory: () => mepToastServiceStub },
         { provide: ToastService, useFactory: () => toasterServiceStub },
         { provide: ENVIRONMENT_TYPE, useFactory: () => 'test' },
         { provide: WbsService, useFactory: () => wbsServiceStub },
@@ -229,9 +234,12 @@ describe('WbsEffects', () => {
       },
     ];
     messageCases.forEach((payloadError) => {
-      it('should redirect to /apiError when wbsSetupError action is dispatched ', () => {
+      it('should redirect to /apiError when wbsSetupError action is dispatched and call error', () => {
         const router = TestBed.inject(Router);
         const routerSpy = jest.spyOn(router, 'navigate');
+
+        const mepToastService = TestBed.inject(MepToastService);
+        const mepToastServiceSpy = jest.spyOn(mepToastService, 'error');
 
         actions$ = hot('a', { a: WbsActions.wbsSetupError(payloadError) });
 
@@ -239,6 +247,7 @@ describe('WbsEffects', () => {
 
         expect(effects.wbsSetupError$).toBeObservable(actions$ as ObservableWithSubscriptions);
         expect(routerSpy).toHaveBeenCalledWith(['apiError']);
+        expect(mepToastServiceSpy).toHaveBeenCalledWith('Something went wrong. Please try again later.');
       });
     });
   });
@@ -1601,6 +1610,9 @@ describe('WbsEffects', () => {
       const wbsService = TestBed.inject(WbsService);
       jest.spyOn(wbsService, 'updateWbsTags').mockReturnValue(throwError(error));
 
+      const mepToastService = TestBed.inject(MepToastService);
+      const mepToastServiceSpy = jest.spyOn(mepToastService, 'error');
+
       actions$ = hot('a', {
         a: WbsActions.bulkUpdateDefaultNodes({
           defaultDeletedNodes: defaultDeletedTags,
@@ -1618,6 +1630,7 @@ describe('WbsEffects', () => {
       expect(effects.bulkUpdateDefaultNodes$).toBeObservable(hot('a', { a: WbsActions.wbsError() }));
 
       expect(wbsService.updateWbsTags).toHaveBeenCalledTimes(1);
+      expect(mepToastServiceSpy).toHaveBeenCalledWith('Something went wrong. Please try again later.');
     });
   });
 });

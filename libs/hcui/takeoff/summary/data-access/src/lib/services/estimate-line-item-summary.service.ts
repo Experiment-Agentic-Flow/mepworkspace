@@ -17,6 +17,7 @@ import { ReplacedItemDetail } from '../models/replaced-item-detail.model';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { SortingService } from '@hcworkspace/shared/utilities/sorting';
 import { GroupItem, isGroupItemsArray } from 'devextreme/common/data/custom-store';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Injectable({
   providedIn: 'root',
@@ -27,7 +28,8 @@ export class EstimateLineItemSummaryService {
   constructor(
     @Inject(ESTIMATE_LINE_ITEM_BASE_URI) private estimateLineItemBaseURI,
     private httpClient: HttpClient,
-    private store: Store<SummaryPartialState>
+    private store: Store<SummaryPartialState>,
+    private mepToastService : MepToastService
   ) {}
 
   getDataSourceConfiguration(requestOptions: SummaryRequestOptions): { store: CustomStore; dataSource: DataSource } {
@@ -39,7 +41,8 @@ export class EstimateLineItemSummaryService {
       onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, requestOptions),
       loadUrl: `${this.estimateLineItemBaseURI}/summary/${requestOptions.estimateId}`,
       onLoaded:(result) => this.sortSummaryGroupItems(result, requestOptions.groupKeys),
-      updateUrl: `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`
+      updateUrl: `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`,
+      errorHandler: (error) => this.onErrorHandler(error),
     };
 
     const store = createStore(options);
@@ -110,6 +113,10 @@ export class EstimateLineItemSummaryService {
     }
 
     return options;
+  }
+
+  private onErrorHandler(error: Error) {
+    this.mepToastService.error('Something went wrong. Please try again later.');
   }
 
   getSummary(estimateId: string) {

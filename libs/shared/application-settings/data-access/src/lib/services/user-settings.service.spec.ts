@@ -4,7 +4,11 @@ import { UserData } from '@hcworkspace/data-models/estimate-models';
 import { APPLICATION_SETTINGS_BASE_URI } from '@hcworkspace/shared/application-settings/tokens';
 import { StoreModule } from '@ngrx/store';
 import { UserSettingsService } from './user-settings.service';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
+let mepToastService: MepToastService = <any>{
+  error() {},
+};
 
 describe('UserSettingsService', () => {
   beforeEach(() =>
@@ -13,6 +17,7 @@ describe('UserSettingsService', () => {
       providers: [
         UserSettingsService,
         { provide: APPLICATION_SETTINGS_BASE_URI, useFactory: () => 'https://applicationsettings' },
+        { provide: MepToastService, useFactory: () => mepToastService },
       ],
     })
   );

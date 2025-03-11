@@ -12,6 +12,7 @@ import { MepLicenseConfig } from '../config/mep-license.config';
 import { LicenseService } from './license.service';
 import { MockService } from 'ng-mocks';
 import { LICENSE_BASE_URI } from '@hcworkspace/shared/platform/mep-license/tokens';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 describe('LicenseService', () => {
   const configStub: MepLicenseConfig = <any>{
@@ -31,6 +32,7 @@ describe('LicenseService', () => {
           useFactory: () => configStub,
         },
         { provide: LICENSE_BASE_URI, useValue: 'http://service/licenses' },
+        { provide: MepToastService, useFactory: () => MockService(MepToastService) },
       ],
     });
   });

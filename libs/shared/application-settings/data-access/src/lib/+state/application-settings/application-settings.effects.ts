@@ -12,6 +12,7 @@ import { RegionalSettingsService } from '../../services/regional-settings.servic
 import * as ApplicationActions from './application-settings.actions';
 import * as ApplicationSettingsActions from './application-settings.actions';
 import { ApplicationSettingsFacade } from './application-settings.facade';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Injectable()
 export class ApplicationSettingsEffects {
@@ -69,6 +70,7 @@ export class ApplicationSettingsEffects {
             return ApplicationActions.saveApplicationSettings({ applicationSettings });
           }),
           catchError((error) => {
+            this.mepToastService.error('Something went wrong. Prease try again later.');
             return of(ApplicationActions.applicationSettingsFailure({ error }));
           })
         );
@@ -80,6 +82,7 @@ export class ApplicationSettingsEffects {
     protected actions$: Actions,
     protected applicationSettingsService: ApplicationSettingsService,
     protected toastService: ToastService,
+    protected mepToastService: MepToastService,
     protected translocoService: TranslocoService,
     protected applicationSettingsFacade: ApplicationSettingsFacade,
     protected regionalSettingsService: RegionalSettingsService
