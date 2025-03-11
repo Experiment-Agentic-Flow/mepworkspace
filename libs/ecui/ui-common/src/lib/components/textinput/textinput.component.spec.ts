@@ -1,11 +1,11 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { TextInputComponent } from './textinput.component';
 import { InputLabelComponent } from '../input-label/input-label.component';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { ErrorMessagesComponent } from 'libs/ecui/utils-common/src/lib/components/errormessages/error-messages.component';
+import { ErrorMessagesComponent } from '@hcworkspace/ecui/utils-common';
 import { TextInputErrorComponent } from './text-input-error/textinput-error.component';
 import { TextInputLogic, TextInputValidator, TextInputLogicMode, TextInputErrorCodes } from './logic/text-input-logic';
 import { BaseInputLogic } from './logic/base-input-logic';

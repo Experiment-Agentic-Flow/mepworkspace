@@ -6,8 +6,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 import { EventEmitter } from "@angular/core";
 import { PlusMinusTextInputComponent } from "./plus-minus-textinput.component";
-// tslint:disable-next-line: nx-enforce-module-boundaries
-import { ErrorMessagesComponent } from "libs/ecui/utils-common/src/lib/components/errormessages/error-messages.component";
+import { ErrorMessagesComponent } from '@hcworkspace/ecui/utils-common';
 import { KeyboardEventKey } from '../common/keyboard';
 import { TextInputLogic } from "../textinput/logic/text-input-logic";
 import { TextInputErrorComponent } from "../textinput/text-input-error/textinput-error.component";

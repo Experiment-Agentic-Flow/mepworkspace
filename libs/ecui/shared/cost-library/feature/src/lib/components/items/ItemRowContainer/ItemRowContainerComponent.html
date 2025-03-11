@@ -10,19 +10,6 @@
     class="item-row centerVertical"
     [style.background-color]="bgColor"
   >
-    <!-- 37 = 40 - 3-->
-    <div
-      [id]="id + ':expand-collapse'"
-      style="font-size: 24px; margin-left: 2px; margin-top: 3px; cursor: pointer; width: 37px"
-      class="centerVertical"
-      tabindex="0"
-      (click)="onExpandCollapseClick()"
-      click-on-enter-or-space
-      [style.cursor]="itemRow?.isNewRow? 'default' : 'pointer'"
-    >
-      <i class="ticons ticons-chevron_down" style="color: #7B7A86"></i>
-    </div>
-
     <item-form-item-row
       style="width: 100%"
       [itemRow]="itemRow"

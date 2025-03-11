@@ -1,4 +1,4 @@
-import { McaaAuthDetails } from '../models/mcaa-auth-details.model';
+import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/models';
 import { initialState } from './mcaa.reducer';
 import { mcaaQuery } from './mcaa.selectors';
 
