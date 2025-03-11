@@ -4,8 +4,8 @@ import { RouterModule, Routes } from '@angular/router';
 import { ChangeAssociatedProjectComponent, JobsComponent, jobsRoutes } from '@hcworkspace/livecount/jobs/feature';
 import { ModelsResolver } from '@hcworkspace/livecount/models/feature';
 import { ManageProjectComponent, projectRoutes } from '@hcworkspace/livecount/projects/feature';
-import { LoginComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import {
+  LoginComponent,
   LogoutComponent,
   canActivateWithValidAuthentication,
 } from '@hcworkspace/shared-platform-mep-authenticate-feature';
@@ -20,17 +20,16 @@ import {
   MepCustomerComponent,
 } from '@hcworkspace/shared/platform/mep-license/feature';
 import { ProjectsResolverService } from '@hcworkspace/shared/platform/projects/feature';
-import { canDeactivate, RedirectComponent } from '@hcworkspace/shared/utilities/routing';
-import { ApierrorComponent } from './apierror/apierror.component';
+import { RedirectComponent, canDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { ROUTE_PATHS } from './app.constants';
 import { menuType } from './menu/menu-type';
 import { canActivateCustomerSelection } from './services/guards/customer-selection.guard';
 import { canActivateWithConnectLicense } from './services/guards/with-connect-license.guard';
-import { canActivateWithoutFeatureFlag } from './services/guards/without-feature-flag.guard';
 import { canActivateWithSelectedJob } from './services/guards/with-selected-job.guard';
 import { canActivateWithSelectedProject } from './services/guards/with-selected-project.guard';
 import { canActivateWithStandaloneBrowserApp } from './services/guards/with-standalone-browser-app.guard';
 import { canActivateWithValidSelectedCustomerAndRegion } from './services/guards/with-valid-selected-customer-and-region.guard';
+import { canActivateWithoutFeatureFlag } from './services/guards/without-feature-flag.guard';
 import { SetJobErrorComponent } from './set-job-error/set-job-error.component';
 import { SetJobComponent } from './set-job/set-job.component';
 
@@ -341,14 +340,15 @@ const routes: Routes = [
   },
   {
     path: ROUTE_PATHS.API_ERROR,
-    component: ApierrorComponent,
+    loadChildren: () =>
+      import('@hcworkspace/shared/application/error/feature').then((m) => m.SharedApplicationErrorFeatureModule),
     data: {
-      topBarElements: <TopBarElements>{
+      topBarElements: {
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: true,
         isGainsightHidden: true,
         isUserSettingsHidden: false,
-      },
+      } as TopBarElements,
       isSidebarShown: false,
     },
   },

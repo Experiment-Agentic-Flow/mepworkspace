@@ -59,7 +59,6 @@ import {
   canActivateGraphicalOrEstimateTakeoff,
   featureScopeName as estimateTakeoffScope,
 } from '@hcworkspace/takeoff/estimate/feature';
-import { ApierrorComponent } from './apierror/apierror.component';
 import { ROUTE_PATHS as APP_ROUTE_PATHS } from './app.constants';
 import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.component';
 import { menuType } from './menu/menu-type';
@@ -191,7 +190,8 @@ const appRoutes: Routes = [
   },
   {
     path: 'apiError',
-    component: ApierrorComponent,
+    loadChildren: () =>
+      import('@hcworkspace/shared/application/error/feature').then((m) => m.SharedApplicationErrorFeatureModule),
     data: {
       breadcrumb: { skip: true },
       topBarElements: {

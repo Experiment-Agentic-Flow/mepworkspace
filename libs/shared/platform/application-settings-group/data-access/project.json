@@ -16,12 +16,12 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/testreports/shared-platform-application-settings-group-data-access"],
       "options": {
         "main": "libs/shared/platform/application-settings-group/data-access/src/test.ts",
         "tsConfig": "libs/shared/platform/application-settings-group/data-access/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/platform/application-settings-group/data-access/karma.conf.js"
+        "jestConfig": "libs/shared/platform/application-settings-group/data-access/jest.config.ts"
       }
     }
   },

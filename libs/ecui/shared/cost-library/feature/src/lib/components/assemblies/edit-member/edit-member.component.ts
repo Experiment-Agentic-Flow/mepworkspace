@@ -2,9 +2,9 @@ import { Component, OnInit, Input, Output, EventEmitter, SimpleChanges, ViewChil
 import { TranslocoService } from '@ngneat/transloco';
 import { AssemblyMember, AssemblyDto, Item, BrowserListItem } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { LibraryData } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { Variable, FormulaTools, Formula, FormulaMetaData} from '@hcworkspace/ecui/shared/formulas/model';
+import { Variable, FormulaTools, Formula, FormulaMetaData, FormulaDefinitionChanges} from '@hcworkspace/ecui/shared/formulas/model';
 import { FieldPath, RepositoryByKey } from "@hcworkspace/ecui/utils-common";
-import { BsComponentModalComponent, FormulaDefinitionChanges, SuggestionSelection, TextInputLogic, UnitSearchProvider } from '@hcworkspace/ecui/ui-common';
+import { BsComponentModalComponent, TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';

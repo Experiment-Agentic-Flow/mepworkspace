@@ -1,11 +1,11 @@
-import { of, ReplaySubject, throwError, using } from 'rxjs';
+import { of, ReplaySubject, throwError } from 'rxjs';
 import { McaaEffects } from './mcaa.effects';
 import { TestBed } from '@angular/core/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import * as McaaActions from './mcaa.actions';
 import { McaaAuthService } from '../services/mcaa-auth.service';
-import { McaaAuthDetails } from '../models/mcaa-auth-details.model';
+import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/models';
 import { CookieOptions, CookieService } from 'ngx-cookie-service';
 import { hot } from 'jest-marbles';
 
