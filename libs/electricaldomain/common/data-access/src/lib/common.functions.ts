@@ -177,25 +177,27 @@ const selectMaxAlternative = (numberOptions: NumberOptions): number => {
 */
 export const numberValidationError = (propertyName: string, value: number, includePropertyMeasurementUnit: boolean, propertyMeasurementUnit: string, numberOptions: NumberOptions,
   translocoService: TranslocoService): string => {
-  // Checks if the number must be an integer
-  if ((numberOptions.decimalPlaces === undefined || numberOptions.decimalPlaces === 0) && !Number.isInteger(value)) {
-    if (includePropertyMeasurementUnit) {
-      return translocoService.translate("common.error.errorIntegerWithMeasurementUnit", {
+  if (!Number.isInteger(value)) {
+    // (numberOptions.decimalPlaces !== undefined && numberOptions.decimalPlaces === 0), checks if the number must be an integer.
+    if (numberOptions.decimalPlaces === undefined || (numberOptions.decimalPlaces !== undefined && numberOptions.decimalPlaces === 0)) {
+      if (includePropertyMeasurementUnit) {
+        return translocoService.translate("common.error.errorIntegerWithMeasurementUnit", {
+          propertyName,
+          min: numberOptions.minValue,
+          measurementUnit: propertyMeasurementUnit,
+          minComparison: numberOptions.minValueInclusive ? "≤" : "<",
+          maxComparison: numberOptions.maxValueInclusive ? "≤" : "<",
+          max: numberOptions.maxValue
+        });
+      }
+      return translocoService.translate("common.error.errorInteger", {
         propertyName,
         min: numberOptions.minValue,
-        measurementUnit: propertyMeasurementUnit,
         minComparison: numberOptions.minValueInclusive ? "≤" : "<",
         maxComparison: numberOptions.maxValueInclusive ? "≤" : "<",
         max: numberOptions.maxValue
       });
     }
-    return translocoService.translate("common.error.errorInteger", {
-      propertyName,
-      min: numberOptions.minValue,
-      minComparison: numberOptions.minValueInclusive ? "≤" : "<",
-      maxComparison: numberOptions.maxValueInclusive ? "≤" : "<",
-      max: numberOptions.maxValue
-    });
   }
 
   if (includePropertyMeasurementUnit) {
