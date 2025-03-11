@@ -1,9 +1,7 @@
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
-// eslint-disable-next-line @nx/enforce-module-boundaries
 import { ConnectFileOrFolderItem, FILE_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
-import { BehaviorSubject, Observable, Subject, combineLatest, of } from 'rxjs';
-import { map, switchMap, take, takeUntil } from 'rxjs/operators';
-import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
+import { BehaviorSubject, Observable, Subject, combineLatest } from 'rxjs';
+import { map, take, takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-project-files-selector',
@@ -17,10 +15,7 @@ export class ProjectFilesSelectorComponent implements OnInit, OnChanges, OnDestr
   @Input() fileName: string;
   @Input() documentManagerRouteLink: string;
   @Input() multiSelectionEnabled: boolean = true;
-  @Input() disableFilesNotProcessed = false;
   @Output() selectionChanged = new EventEmitter<ConnectFileOrFolderItem[]>();
-
-  public constructor(private readonly projectsApiService: ProjectsApi) {}
 
   readonly filesOrFolders$ = new BehaviorSubject<ConnectFileOrFolderItem[]>([]);
   readonly selectedFileIds$ = new BehaviorSubject<string[]>([]);
@@ -32,28 +27,19 @@ export class ProjectFilesSelectorComponent implements OnInit, OnChanges, OnDestr
     })
   );
 
-  readonly activeFiles$: Observable<ConnectFileOrFolderItem[]> = combineLatest([this.filesOrFolders$, this.activeFolderId$, this.selectedFileIds$]).pipe(
-    switchMap(([filesOrFolders, activeFolderId, selectedFileIds]) => {
-      const filesInSelectedFolder = filesOrFolders
-        .filter(fileOrFolder => fileOrFolder.parentId === activeFolderId && fileOrFolder.type === FILE_TYPE)
-        .map(file => ({
+  readonly activeFiles$: Observable<ConnectFileOrFolderItem[]> = combineLatest([
+    this.filesOrFolders$,
+    this.activeFolderId$,
+    this.selectedFileIds$,
+  ]).pipe(
+    map(([filesOrFolders, activeFolderId, selectedFileIds]) =>
+      filesOrFolders
+        .filter((fileOrFolder) => fileOrFolder.parentId === activeFolderId && fileOrFolder.type === FILE_TYPE)
+        .map((file) => ({
           ...file,
           selected: selectedFileIds.includes(file.id),
-        }));
-
-      if (!this.disableFilesNotProcessed) return of(filesInSelectedFolder);
-
-      return combineLatest(
-        filesInSelectedFolder.map((file) => this.projectsApiService.getFileProcessingStatus(file.id, 'trb'))
-      ).pipe(
-        map((filesResponse) =>
-          filesResponse.map((fileRes) => ({
-            ...filesInSelectedFolder.find((x) => x.id === fileRes.fileId)!,
-            disableSelection: fileRes.status !== 100,
-          }))
-        )
-      );
-    })
+        }))
+    )
   );
 
   private readonly unsubscribe$ = new Subject<void>();

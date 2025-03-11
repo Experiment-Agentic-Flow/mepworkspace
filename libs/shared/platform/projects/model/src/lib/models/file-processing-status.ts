@@ -17,3 +17,5 @@ export interface FileProcessingStatus {
   /** Status has 0-100 for valid values and negative for processing error */
   status: number;
 }
+
+export const ProcessedStatusCode = 100

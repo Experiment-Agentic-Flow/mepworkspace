@@ -1,3 +1,9 @@
+import { Observable } from 'rxjs';
+export interface FileOrFolderSelectionDisabledInfo {
+  disabled: boolean;
+  disabledReason?: string;
+}
+
 export type ConnectFileOrFolderItem = {
   id: string;
   name: string;
@@ -7,7 +13,7 @@ export type ConnectFileOrFolderItem = {
   isAdded: boolean;
   icon: string;
   expanded: boolean;
-  disableSelection?: boolean;
+  selectionDisabled$?: Observable<FileOrFolderSelectionDisabledInfo>
 };
 
 export const FILE_TYPE = 'FILE';
