@@ -25,6 +25,7 @@ describe('DetachedGraphicalTakeoffToolbarComponent', () => {
       arrow: {},
       lineHighlighter: {},
       freehandHighlighter: {},
+      pen: {},
       dimension: {},
       lengthTakeoff: {},
       manualCountTakeoff: {},
@@ -88,6 +89,7 @@ describe('DetachedGraphicalTakeoffToolbarComponent', () => {
         toolbarButtonsConfig.arrow,
         toolbarButtonsConfig.lineHighlighter,
         toolbarButtonsConfig.freehandHighlighter,
+        toolbarButtonsConfig.pen,
         toolbarButtonsConfig.dimension,
         toolbarButtonsConfig.image,
       ]);
@@ -122,6 +124,7 @@ describe('DetachedGraphicalTakeoffToolbarComponent', () => {
         toolbarButtonsConfig.arrow,
         toolbarButtonsConfig.lineHighlighter,
         toolbarButtonsConfig.freehandHighlighter,
+        toolbarButtonsConfig.pen,
         toolbarButtonsConfig.dimension,
       ]);
     });

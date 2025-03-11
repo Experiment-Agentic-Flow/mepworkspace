@@ -441,9 +441,9 @@ describe('ManageTypicalsComponent', () => {
       component.typicalDefinition = <TypicalDefinition>{
         tags: [],
         items: [
-          { id: '1', itemDescription: 'item1', annotationGroupId: null },
-          { id: '2', itemDescription: 'item2', annotationGroupId: 'anno2' },
-          { id: '3', itemDescription: 'item3', annotationGroupId: 'anno3' },
+          { id: '1', itemDescription: 'item1', annotationGroupId: null, isAutomaticFitting: null },
+          { id: '2', itemDescription: 'item2', annotationGroupId: 'anno2', isAutomaticFitting: true },
+          { id: '3', itemDescription: 'item3', annotationGroupId: 'anno3', isAutomaticFitting: null },
         ],
       };
 
@@ -456,8 +456,8 @@ describe('ManageTypicalsComponent', () => {
         {
           typicalHeaderId: '1',
           items: [
-            { id: '1', itemDescription: 'item1', annotationGroupId: null },
-            { id: '2', itemDescription: 'item2', annotationGroupId: 'anno2' },
+            { id: '1', itemDescription: 'item1', annotationGroupId: null, isAutomaticFitting: null  },
+            { id: '2', itemDescription: 'item2', annotationGroupId: 'anno2', isAutomaticFitting: true  },
           ],
         },
         ['3']

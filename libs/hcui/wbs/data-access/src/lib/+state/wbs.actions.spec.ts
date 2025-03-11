@@ -1,9 +1,6 @@
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import * as fromWbs from './wbs.actions';
-import { Tier, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import { WbsFilter } from '../models/wbsFilter';
 
 describe('Wbs Actions', () => {
   it('should return checkforCustomerWbsForest action', () => {

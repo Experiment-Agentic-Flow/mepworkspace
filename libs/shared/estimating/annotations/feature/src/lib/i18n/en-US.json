@@ -41,6 +41,7 @@
     "style": "Style",
     "highlighter": "Freehand Highlighter",
     "highlighterLine": "Line Highlighter",
+    "pen": "Pen",
     "stickyNote": "Note",
     "arrow": "Arrow",
     "rectangleWorkspace": "Rectangular Workspace",

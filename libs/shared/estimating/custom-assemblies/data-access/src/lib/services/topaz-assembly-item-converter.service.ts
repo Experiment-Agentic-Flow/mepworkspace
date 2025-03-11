@@ -49,6 +49,7 @@ export class TopazAssemblyItemConverterService {
       color: item.color,
       material: item.materialName,
       finish: item.finish,
+      isQuotedItem: false,
     } as AssemblyItemUi;
 
     return assemblyItem;
