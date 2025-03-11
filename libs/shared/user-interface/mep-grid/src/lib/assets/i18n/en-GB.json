@@ -7,7 +7,8 @@
     "reorderItems": "Set the order of rows in the grid",
     "reorderItemsDisabled": "Ordering is disabled",
     "reorderItemsDisabledEmptyGrid": "There are no items to order",
-    "reorderItemsDisabledAddingRow": "Add in-progress item first"
+    "reorderItemsDisabledAddingRow": "Add in-progress item first",
+    "selectedItemsCount": "selected"
   },
   "grouping": {
     "groupings": "Groupings",

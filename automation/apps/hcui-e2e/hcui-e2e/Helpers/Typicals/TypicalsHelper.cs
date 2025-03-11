@@ -173,6 +173,8 @@ namespace hcui_e2e.Helpers.Typicals
       Assert.Equal(wbsCategory, _typicalsPage.ReturnSelectedWbsCategory());
       Assert.Equal(typicalsData.Quantity, _typicalsPage.ReturnQuantityForWbsTag(wbsTag));
       Assert.Equal(estimateLineItemData.ItemDescription, _typicalsPage.ReturnTextForItemDescription(0));
+      Assert.Equal(estimateLineItemData.NetPrice, _typicalsPage.ReturnTextForNetPrice(0));
+      Assert.Equal(estimateLineItemData.TotalPrice, _typicalsPage.ReturnTextForTotalPrice(0));
     }
     public void CreateTypicalWithNameWbsCategory(EstimateLineItemData typicalsData)
     {

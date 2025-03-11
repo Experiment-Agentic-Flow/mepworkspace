@@ -32,10 +32,8 @@ export class WorkbenchAssemblyItemConverterService {
       sourceId: item.itemId,
       source: item.catalog === Catalog.TopazComponent ? ItemSourceType.Topaz : ItemSourceType.ContentListManager,
       calculationBase: item.assemblyItemCalculationBase,
-       //Used to display proper icon in the grid
-      measureType:
-        item.measureType.toLowerCase() === MeasureType.Count.toLowerCase() ? MeasureType.Count : MeasureType.Length, 
-
+      //Used to display the proper icon in the grid
+      measureType: item.measureType?.toLowerCase() === MeasureType.Length.toLowerCase() ? MeasureType.Length : MeasureType.Count, 
       quantity: item.quantity,
       frequency: item.assemblyItemFrequency,
       itemDescription: item.itemDescription,
@@ -50,6 +48,7 @@ export class WorkbenchAssemblyItemConverterService {
       color: item.color,
       material: item.materialName,
       finish: item.finish,
+      isQuotedItem: item.isQuotedItem ?? false,
     } as AssemblyItemUi;
 
     return assemblyItem;

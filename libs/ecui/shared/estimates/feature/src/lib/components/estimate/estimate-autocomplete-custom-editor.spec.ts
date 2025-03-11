@@ -4,11 +4,12 @@ import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/data-access'
 import { TranslocoTestingModule, TranslocoService, TRANSLOCO_TRANSPILER } from '@ngneat/transloco';
 import { LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
-import { CodeAndNameSearchType, FormulaSearchType, NameSearchProvider, NameSearchType, SuggestionSelection, TextInputLogic } from '@hcworkspace/ecui/ui-common';
+import { CodeAndNameSearchType, NameSearchProvider, NameSearchType, SuggestionSelection } from '@hcworkspace/ecui/ui-common';
 import { EstimateItem } from '../../data/EstimateItem';
 import { Estimate } from '../../data/Estimate';
 import { CostType } from '../../data/CostType';
 import { CostItem } from '../../data/CostItem';
+import { FormulaSearchType } from '@hcworkspace/ecui/shared/components';
 
 describe('EstimateAutoCompleteCustomEditor', () => {
     let subject: EstimateAutoCompleteCustomEditor;

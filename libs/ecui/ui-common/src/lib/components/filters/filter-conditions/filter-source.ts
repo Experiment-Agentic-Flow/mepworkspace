@@ -139,21 +139,6 @@ export class FilterSource {
     }
 }
 
-export enum FilterChangeTypes {
-    ItemChecked,
-    ItemUnchecked,
-    ClearAll,
-    SelectAll,
-    ConditionChanged,
-    ConditionInputChanged,
-    AndOr
-}
-
-export class FilterChangeEvent {
-    constructor(public fieldName: string, public changeType: FilterChangeTypes) {}
-    data: any;
-}
-
 export function updateConditionTexts(translation: TranslocoService) {
     const values = Object.values(FilterConditionTypes);
     for (let i = 0; i < values.length / 2; i++) {

@@ -65,6 +65,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   isSignInPopupVisible$: Observable<boolean>;
   isGuestPopupVisible$: Observable<boolean>;
   isFileReplacePopupVisible$: Observable<boolean>;
+  isConfirmDownloadPopupVisible$: Observable<boolean>;
   routePopupData: PopupState;
   treeContainerWidth: number = 0;
   resizeObserver: ResizeObserver;
@@ -95,10 +96,10 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     this.searchControlService.setIgnoreToggle(false);
     this.searchService.loadTreeData();
     this.setDefaultFilters();
-    this.subscribeToSchedule();
     this.searchFacade.resetToggleTreeView();
     this.subscribeToToggleTreeView();
     this.subscribeToQueryParams();
+    this.subscribeToSchedule();
     this.subscribeToProducts();
     this.subscribeToFilters();
     this.subscribeToProductSelection();
@@ -113,6 +114,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     this.isSignInPopupVisible$ = this.popupControlService.showSignInPopup;
     this.isGuestPopupVisible$ = this.popupControlService.showGuestPopup;
     this.isFileReplacePopupVisible$ = this.popupControlService.showFileReplacePopup;
+    this.isConfirmDownloadPopupVisible$ = this.popupControlService.showConfirmDownloadPopup;
   }
 
   /* istanbul ignore next */
@@ -164,6 +166,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
           this.runScheduleFilter(path);
         }
         if (mode !== SearchViewModes.TreeView && !ignoreToggle) {
+          this.searchFacade.clearSelectedSchedule();
           this.isActiveSchedule = false;
           this.searchKey = params['searchKey'] || '';
           this.searchService.setResetTreeView();

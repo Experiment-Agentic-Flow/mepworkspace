@@ -19,11 +19,10 @@ namespace MEP.automation.settings.Pages
     private By _byCanvasKeyboardShortcutListCloseButton = By.CssSelector("[class=\"cfp-hotkeys-close\"] ");
     private By _byCanvasKeyboardShortcutListKeyText = By.CssSelector("[class=\"cfp-hotkeys-key\"]");
     private By _byKeyboardShortcutsDuplicateName = By.CssSelector("[class=\"input-error-message\"]");
-    private By _byKeyboardShortCutsGrid = By.CssSelector("[class=\"keyboard-shortcuts-container\"]");
-    private By _byKeyboardShortcutsTextField = By.CssSelector("[class=\"shortcuts form-control theme-input\"]");
-    private By _byResetToDefaultsButton = By.XPath("//button[.='Restore to Defaults']");
+    private By _byKeyboardShortCutsTable = By.CssSelector("[class=\"keyboard-shortcuts-table\"]");
+    private By _byKeyboardShortcutsTextField = By.CssSelector("[placeholder=\"Enter shortcut key(s)\"]");
+    private By _byResetToDefaultsButton = By.CssSelector(".buttons-container .theme-button-ghost");
     private By _bySaveButton = By.CssSelector("[class=\"btn btn-primary\"]");
-
     private By _bySettingsKeyboardShortcutsLink = By.CssSelector("[class=\"navigation-link\"]");
 
     #endregion By Locators
@@ -50,13 +49,13 @@ namespace MEP.automation.settings.Pages
 
     public string ReturnTextKeyboardShortcutsDuplicateName() => ActionsHelper.ReturnText(_byKeyboardShortcutsDuplicateName);
 
-    public string ReturnTextKeyboardShortcutsTextField(int index) => ActionsHelper.ReturnText(_byKeyboardShortcutsTextField, index: index);
+    public string ReturnTextKeyboardShortcutsTextField(int index) => ActionsHelper.ReturnAttributeValue(_byKeyboardShortcutsTextField, "value", index: index);
 
     public void SendKeysKeyboardShortcutsTextField(string text, int index) => ActionsHelper.SendKeys(_byKeyboardShortcutsTextField, text, index: index);
 
     public void WaitForCanvasKeyboardShortcutsList() => WaitHelper.WaitUntilElementIsVisible(_byCanvasKeyboardShortcutList);
 
-    public void WaitForKeyboardShortcutsGrid() => WaitHelper.WaitUntilElementIsVisible(_byKeyboardShortCutsGrid);
+    public void WaitForKeyboardShortcutsTable() => WaitHelper.WaitUntilElementIsVisible(_byKeyboardShortCutsTable);
 
     #endregion Methods
   }

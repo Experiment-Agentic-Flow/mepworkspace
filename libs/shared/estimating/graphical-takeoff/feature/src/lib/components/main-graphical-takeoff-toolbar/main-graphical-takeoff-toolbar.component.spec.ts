@@ -26,6 +26,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
   let component: MainGraphicalTakeoffToolbarComponent;
   let fixture: ComponentFixture<MainGraphicalTakeoffToolbarComponent>;
 
+  let featureFlagsApi: FeatureFlagsApi;
   let drawingCompareApi: DrawingCompareApi;
   let drawingsApi: DrawingsApi;
   let scalesService: ScalesService;
@@ -56,10 +57,13 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       scaleType: ScaleType.Imperial,
     };
 
-    drawingCompareApi = MockService(DrawingCompareApi, {
-      get drawingCompareMode() {
-        return signal(false);
-      },
+    drawingsApi = MockService(DrawingsApi, {
+      renameContext$: new BehaviorSubject('none' as RenameDrawingContext),
+      activeDrawingScale$: new BehaviorSubject(null),
+    });
+
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: () => signal(false),
     });
 
     drawingsApi = MockService(DrawingsApi, {
@@ -75,7 +79,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       setActiveLayer: jest.fn(),
       setActiveStyle: jest.fn(),
       enableAreaTool$: of(false),
-      enableAutoCountTool$: of(false),
       enableDebugTool$: of(false),
     });
 
@@ -342,6 +345,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
         MockComponent(ToolbarButtonsComponent),
       ],
       providers: [
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: DrawingCompareApi, useValue: drawingCompareApi },
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: ToolbarButtonsConfig, useValue: toolbarButtonsConfig },
@@ -472,6 +476,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       toolbarButtonsConfig.arrow,
       toolbarButtonsConfig.lineHighlighter,
       toolbarButtonsConfig.freehandHighlighter,
+      toolbarButtonsConfig.pen,
       toolbarButtonsConfig.dimension,
       toolbarButtonsConfig.linkedView,
       toolbarButtonsConfig.image,
@@ -539,7 +544,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     });
 
     it('should add autoCount button to the end of the dataSource if enableAutoCountTool is true', () => {
-      stateService.enableAutoCountTool$ = of(true);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => signal(flag === 'TruEst_LC_AutoCount'));
 
       createComponent();
 
@@ -562,7 +567,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     });
 
     it('should not add autoCount button to the end of the dataSource if enableAutoCountTool is false', () => {
-      stateService.enableAutoCountTool$ = of(false);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => signal(flag !== 'TruEst_LC_AutoCount'));
 
       createComponent();
 

@@ -7,17 +7,17 @@ import { CostItem, CostItemBase } from "./CostItem";
 import { CostType } from "./CostType";
 import { nameof } from "@hcworkspace/ecui/utils-common";
 import { DataType, FieldChange } from "@hcworkspace/ecui/utils-common-model";
-import { ViewSortInfo, GroupOverrideUtils } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info';
+import { ViewSortInfo, GroupOverrideUtils } from '@hcworkspace/ecui/ui-common';
 import {
   ViewGroupRow,
   ViewGroupEndRow,
   ViewRow,
-} from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-row';
+} from '@hcworkspace/ecui/ui-common';
 import {
   ViewRec,
   ViewGroupRec,
   ViewRecGroupType,
-} from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-rec';
+} from '@hcworkspace/ecui/ui-common';
 import { ChangeMethod, FieldInfo } from '@hcworkspace/ecui/utils-common-model';
 import { FieldValueRec } from '@hcworkspace/ecui/utils-common';
 import { TypeId } from './TypeId';
@@ -26,11 +26,10 @@ import { TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
 import { AddSubtractZero } from '@hcworkspace/ecui/ui-common';
-import { Cost, CostCategory, Item } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { Pass, PassTable, PassType, PassValue } from './pass';
 import { Guid } from 'guid-typescript';
-// tslint:disable:member-ordering
 
 export class EstimateItemBase extends EstimatingEntity {
   constructor(estimateOrEstimateId: string | Estimate, id: string) {
@@ -906,7 +905,8 @@ export class EstimateItem extends EstimateItemBase {
     if (!wbsItem) {
       const wbsTypes = this.estimate.wbsTypes.getAll();
       const wbsType = wbsTypes.firstOrDefault((wt) => wt.code === wbsTypeCode);
-      if (wbsType) wbsItem = wbsType.unassignedWbsItem;
+      if (wbsType) 
+        wbsItem = wbsType.unassignedWbsItem;
     }
 
     if (wbsItem) {
