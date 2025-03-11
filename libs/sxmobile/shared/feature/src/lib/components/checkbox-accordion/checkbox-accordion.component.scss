@@ -4,7 +4,7 @@
 .checkbox-accordion {
   text-transform: capitalize;
   height: 40px;
-  padding: 8px 0 8px 8px;
+  padding: 8px 0;
 
   &-title {
     &-section {
@@ -44,12 +44,11 @@
     font-weight: $font-weight-regular;
     line-height: 18px;
     letter-spacing: 0.018px;
-    color: $col_trimble_brand_blue;
+    color: $black;
 
     &-active {
       .checkbox-accordion-item-text {
         font-weight: $font-weight-bold;
-        color: $black;
         letter-spacing: 0.15px;
       }
     }
@@ -57,7 +56,6 @@
     &-text {
       white-space: break-spaces;
       font-weight: $font-weight-regular;
-      color: $col_trimble_brand_neutral_gray;
       margin-left: 8px;
     }
 
