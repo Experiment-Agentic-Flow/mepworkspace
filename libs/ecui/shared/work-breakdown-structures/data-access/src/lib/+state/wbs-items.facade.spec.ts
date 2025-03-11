@@ -8,7 +8,7 @@ import { StoreModule, Store } from '@ngrx/store';
 
 import { WbsItemsEffects } from './wbs-items.effects';
 import { WbsItemsFacade } from './wbs-items.facade';
-import { WbsItemDto} from '../models/dto/wbs';
+import { WbsItemDto} from '../models/dto/wbsitem';
 
 import { wbsItemsQuery } from './wbs-items.selectors';
 import {
@@ -19,6 +19,7 @@ import {
   CreateWbsItem,
   WbsItemEdit,
   WbsItemDelete,
+  ClearWbsItemsState,
 } from './wbs-items.actions';
 import { WbsItemsState, initialStateWbsItems, wbsItemsReducer } from './wbs-items.reducer';
 import { WorkBreakdownStructuresConfig } from '../config/work-breakdown-structures.config';
@@ -170,5 +171,19 @@ describe('WbsItemsFacade', () => {
       facade.deleteWbsItem('2');
       expect(dispatchSpy).toHaveBeenCalledWith(new WbsItemDelete('2'));
     });
+    it('loadAll should dispatch appropriate action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+
+      facade.loadAll();
+      expect(dispatchSpy).toHaveBeenCalledWith(new LoadWbsItems());
+    });    
+    it('clearWbsItemsState should dispatch appropriate action', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = spyOn(storeStub, 'dispatch');
+
+      facade.clearWbsItemsState();
+      expect(dispatchSpy).toHaveBeenCalledWith(new ClearWbsItemsState());
+    });    
   });
 });

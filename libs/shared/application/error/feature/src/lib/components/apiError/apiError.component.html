@@ -7,9 +7,11 @@
       <div id="errorPageCardText" class="card-body-text card-text">
         {{ t('errorPageCardMessage') }}
       </div>
-      <button id="errorPageCardButton" class="error-card-button btn btn-primary" (click)="logout()">
-        {{ t('errorPageButtonText') }}
-      </button>
+      @if (canLogout()) {
+        <button id="errorPageCardButton" class="error-card-button btn btn-primary" (click)="logout()">
+          {{ t('errorPageButtonText') }}
+        </button>
+      }
     </div>
   </div>
 </div>

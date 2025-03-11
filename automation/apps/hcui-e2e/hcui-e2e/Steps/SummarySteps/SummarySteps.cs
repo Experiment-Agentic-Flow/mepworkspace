@@ -459,11 +459,11 @@ namespace hcui_e2e.Steps.SummarySteps
     [Then(@"the summary grid is displayed with no Item Type grouping header")]
     public void ThenTheSummaryGridIsDisplayedWithNoItemTypeGroupingHeader()
     {
-        Assert.True(_summaryPage.IsItemTypeFilterInvisible());
-        Assert.Equal(3, _summaryPage.ReturnNoOfRowsInSummaryGrid());
-        var _countOnlyAssemblyItem = new List<EstimateLineItemData>() { summaryDataList[27], summaryDataList[28], summaryDataList[29] };
-        _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("count only Assembly Item", _countOnlyAssemblyItem);
-      }
+      Assert.True(_summaryPage.IsItemTypeFilterInvisible());
+      Assert.Equal(3, _summaryPage.ReturnNoOfRowsInSummaryGrid());
+      var _countOnlyAssemblyItem = new List<EstimateLineItemData>() { summaryDataList[27], summaryDataList[28], summaryDataList[29] };
+      _summaryHelper.CommonStepsToVerifyTheItemDetailsInTheSummaryGrid("count only Assembly Item", _countOnlyAssemblyItem);
+    }
 
     [Then(@"items added to typicals exist in Summary grid")]
     public void ThenItemsAddedToTypicalsExistInSummaryGrid()
@@ -486,6 +486,15 @@ namespace hcui_e2e.Steps.SummarySteps
       WhenTheEstimatorNavigatesToSummary();
       var _assemblyItems = new List<EstimateLineItemData>() { typicalsDataList[9], typicalsDataList[10], typicalsDataList[11], typicalsDataList[12], typicalsDataList[13], typicalsDataList[14], typicalsDataList[15], typicalsDataList[16], typicalsDataList[17], typicalsDataList[18], typicalsDataList[19] };
       _summaryHelper.VerifyMultipleTypicalItemsInTheSummaryGrid(_assemblyItems);
+    }
+
+    [When("the estimator navigates to summary page and changes net price of a typical line item")]
+    public void WhenTheEstimatorNavigatesToSummaryAndChangesNetPriceOfATypicalLineItem()
+    {
+      _navigationMenuPage.ClickSummaryLink();
+      _summaryPage.WaitForSummaryGridToBeVisible();
+      _summaryPage.WaitForSummaryToolBarToBeVisible();
+      _summaryHelper.UpdateNetPrice(EditNetPrice.UpdatedNetPrice, index, false);
     }
   }
 }
