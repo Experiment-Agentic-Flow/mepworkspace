@@ -87,7 +87,7 @@ export class LoadLoadingComponent implements OnInit {
         return;
       }
 
-      this.loading = load.loading;
+      this.loading = load.loading ? { ...load.loading } : null;
       this.initializeDesignCurrent();
 
       this.ValidateLoading();
