@@ -6,8 +6,11 @@ import { FilterRowComponent } from './filter-row.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { FilterModel } from './filter-model';
 import { ValuesProvider } from '@hcworkspace/ecui/utils-common';
-import { UiCommonModule, FilterSource, NoneCondition, FilterChangeTypes, ValueChecked, ViewConditionInfo, FilterChangeEvent } from '@hcworkspace/ecui/ui-common';
-import { EstimateItemNotifier } from "@hcworkspace/ecui/shared/estimates/feature";
+import { UiCommonModule } from '../../ui-common.module';
+import { ViewConditionInfo } from '../../view/view-info';
+import { FilterSource, ValueChecked } from '../filters/filter-conditions/filter-source';
+import { NoneCondition } from '../filters/filter-conditions/filter-conditions';
+import { FilterChangeEvent, FilterChangeTypes } from '@hcworkspace/ecui/ui-common-model';
 
 describe('FilterPanelComponent', () => {
   let component: FilterPanelComponent;
@@ -108,67 +111,6 @@ describe('FilterPanelComponent', () => {
     expect(filter.id).toBeDefined();
   });
   
-/* DVR must review
-  it('loadDetails for unit', () => {
-    component.units = [{id: '1', unit: 'sqft'} as UnitDto];
-    let vci = new ViewConditionInfo('typeId', undefined, undefined, DataType.String);
-    //vci.setOfValuesSourceType = SetOfValuesSourceTypes.Unit;
-    component.setAllViewConditionInfo = [vci];
-
-    expect(component.filters.length).toBe(1);
-  });
-
-  it('loadDetails for wbs', () => {
-    component.wbsTypes = [];
-    let vci = new ViewConditionInfo('typeId', undefined, undefined, DataType.String);
-    //vci.setOfValuesSourceType = SetOfValuesSourceTypes.Wbs;
-    component.setAllViewConditionInfo = [vci];
-
-    expect(component.filters.length).toBe(1);
-  });
-
-  it('updateRow for unit', () => {
-    component.units = [{id: '1', unit: 'sqft'} as UnitDto];
-
-    component.addNewRow();
-    let filter = component.filters[0];
-    filter.condition.fieldName = "unit";
-    //filter.condition.setOfValuesSourceType = SetOfValuesSourceTypes.Unit;
-
-    expect(filter.condition.setOfValues.length).toBe(0);
-
-    filter.id = Guid.create().toString();
-    component.updateRow(filter);
-
-    expect(filter.condition.setOfValues.length).toBeGreaterThan(0);
-  });
-
-  it('updateRow for wbs', () => {
-    const wbsType = new WbsTypeDto();
-    wbsType.id = '1';
-    wbsType.code = 'UniFormat_3';
-    component.wbsTypes = [wbsType];
-
-    const wbs = new WbsDto();
-    wbs.id = '1';
-    wbs.workBreakDownTypeId = wbsType.id;
-    wbs.code = 'Code';
-    component.wbses = [wbs];
-
-    component.addNewRow();
-    let filter = component.filters[0];
-    filter.condition.fieldName = "wbsItemsByCode.UniFormat_3#UniFormat.code";
-    //filter.condition.setOfValuesSourceType = SetOfValuesSourceTypes.Wbs;
-
-    expect(filter.condition.setOfValues.length).toBe(0);
-
-    filter.id = Guid.create().toString();
-    component.updateRow(filter);
-
-    expect(filter.condition.setOfValues.length).toBeGreaterThan(0);
-  });
-*/
-
   it('loadDetails', () => {
     component.loadDetails(undefined);
 
@@ -189,31 +131,9 @@ describe('FilterPanelComponent', () => {
     expect(component.filters.length).toBe(1);
     expect(component.visibleFilters.length).toBe(1);
 
-    // Coverage
-    const notifier = TestBed.inject(EstimateItemNotifier);
-    notifier.itemsUpdated.emit();
-
     vci.setOfValues.clear();
     component.loadDetails([vci]);
   });
-  /* TODO: Uncomment when needed
-  xit('unloadSetOfValues',()=>{
-    const filter = new FilterModel();
-    filter.filterSource = new FilterSource('name','Name');
-    filter.filterSource.filterByValueChecked = undefined;
-    filter.condition = new ViewConditionInfo('1','name','Name',DataType.String);
-    component.unloadSetOfValues(filter);
-    component.loadSetOfValues(filter);
-
-    filter.filterSource.filterByValueChecked = {Name: new ValueChecked(true)};
-    filter.condition.setOfValues = ['name1','name2'];
-    component.unloadSetOfValues(filter);
-    expect(filter.filterSource.filterByValueChecked['Name'].checked).toBeFalsy();
-
-    // filter.filterSource.filterByValueChecked = {['Name']: undefined};
-    // component.unloadSetOfValues(filter);
-    // expect(filter.filterSource.filterByValueChecked['Name'].checked).toBeUndefined();
-  })*/
 
   it('createFilterSource',()=>{
     const filter = new FilterModel();
