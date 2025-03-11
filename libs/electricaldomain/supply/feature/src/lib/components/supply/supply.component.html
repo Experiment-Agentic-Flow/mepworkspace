@@ -10,15 +10,15 @@
     <mat-sidenav-container class="common-side-nav">
       <mat-sidenav #drawer opened="true" mode="side" position="start" class="common-side-nav">
         <mat-nav-list>
-          <mat-list-item id="supplyConnectionAndVoltageTab" routerLink="connectionvoltage" class="common-nav-list-item"
+          <mat-list-item id="supplyConnectionAndVoltageTab" *uiconfig="'supply.navigation.connectionvoltage'" routerLink="connectionvoltage" class="common-nav-list-item"
             [routerLinkActive]="['is-active']">
             {{t('supply.navigation.connectionAndVoltage')}}
           </mat-list-item>
-          <mat-list-item id="supplyFaultConditionsTab" routerLink="faultconditions" class="common-nav-list-item"
+          <mat-list-item id="supplyFaultConditionsTab" *uiconfig="'supply.navigation.faultconditions'" routerLink="faultconditions" class="common-nav-list-item"
             [routerLinkActive]="['is-active']">
             {{t('supply.navigation.faultConditions')}}
           </mat-list-item>
-          <mat-list-item id="supplyProtectionTab" routerLink="protection" class="common-nav-list-item"
+          <mat-list-item id="supplyProtectionTab" *uiconfig="'supply.navigation.protection'" routerLink="protection" class="common-nav-list-item"
             [routerLinkActive]="['is-active']">
             {{t('supply.navigation.protection')}}
           </mat-list-item>
