@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/feature';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { Subject, takeUntil } from 'rxjs';
+import { Observable, Subject, takeUntil } from 'rxjs';
 import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
 import { SearchLoadTypes } from '@hcworkspace/sxmobile/projects/model';
 import { filter } from 'rxjs/operators';
@@ -29,6 +29,9 @@ export class QuickSearchPopupComponent implements OnInit, OnDestroy {
     pageSize: 25,
   };
   searchInProgress: boolean = true;
+  selectedProduct: ProductItem;
+  productPopupVisible$: Observable<boolean>;
+  extendFooter: boolean = false;
 
   private readonly unsubscribe$ = new Subject<void>();
 
@@ -60,6 +63,12 @@ export class QuickSearchPopupComponent implements OnInit, OnDestroy {
     //TODO: remove this after list selection will be done
     this.projectsFacade.allPurchaseListItems$.pipe(takeUntil(this.unsubscribe$)).subscribe((lists) => {
       this.projectsFacade.setSelectedList(lists[0]);
+    });
+
+    this.productPopupVisible$ = this.popupControlService.showProductPopup;
+
+    this.projectsFacade.selectedProduct$.subscribe((product) => {
+      this.selectedProduct = product;
     });
 
     this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((project) => {
@@ -126,9 +135,15 @@ export class QuickSearchPopupComponent implements OnInit, OnDestroy {
     );
   }
 
+  onExtendFooter(value: boolean): void {
+    this.extendFooter = value;
+  }
+
   ngOnDestroy(): void {
     this.unsubscribe$.next();
 
     this.projectsFacade.refreshProducts();
   }
+
+  protected readonly PopupTypes = PopupTypes;
 }

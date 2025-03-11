@@ -75,6 +75,7 @@ describe('QuickSearchPopupComponent', () => {
     allProductsTotalPages$: EMPTY,
     allProductsTotalItems$: EMPTY,
     allPurchaseListItems$: EMPTY,
+    selectedProduct$: EMPTY,
   });
 
   beforeEach(async () => {
@@ -158,6 +159,16 @@ describe('QuickSearchPopupComponent', () => {
       tick();
 
       expect(component.productsLength).toEqual(length);
+    }));
+
+    it('should set selected product when selectedProduct$ emits a value', fakeAsync(() => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+
+      projectsFacade.selectedProduct$ = of(mockProduct);
+      component.ngOnInit();
+      tick();
+
+      expect(component.selectedProduct).toEqual(mockProduct);
     }));
 
     it('should subscribe on allPresetListItems$ and allPurchaseListItems$', () => {
@@ -260,6 +271,16 @@ describe('QuickSearchPopupComponent', () => {
 
       expect(closePopupHandlerSpy).toHaveBeenCalledWith(true);
       expect(component.resetSearchField).toBe(true);
+    });
+  });
+
+  describe('onExtendFooter', () => {
+    it('should update extendFooter value on onExtendFooter call', () => {
+      jest.spyOn(component, 'onExtendFooter');
+
+      component.onExtendFooter(true);
+
+      expect(component.extendFooter).toBe(true);
     });
   });
 });
