@@ -1,6 +1,6 @@
-import { DataType } from './models.model';
-import { FieldInfo } from './models.model';
-import { TemplateFieldInfo } from './models.model';
+import { DataType } from '@mescius/wijmo';
+import { FieldInfo } from './field-info';
+import { TemplateFieldInfo } from './template-field-info';
 
 describe('TemplateFieldInfo', () => {
   it('TemplateFieldInfo creation', () => {

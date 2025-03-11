@@ -1,4 +1,3 @@
-
 export enum DataEntryMode {
   None = 0,
   TextInput = 1,

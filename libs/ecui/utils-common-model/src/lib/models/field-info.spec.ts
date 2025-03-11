@@ -1,5 +1,6 @@
-import { FieldInfo, ValueToText } from './models.model';
-import { DataType } from './models.model';
+import { ValueToText } from './value-to-text';
+import { FieldInfo } from './field-info';
+import { DataType } from '@mescius/wijmo';
 
 describe('FieldInfo', () => {
   beforeEach(() => {});
