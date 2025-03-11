@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, OnDestroy, OnInit, Input } from '@angular/core';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { distinctUntilChanged, firstValueFrom, map, Subject, takeUntil } from 'rxjs';
 import { AddModelDialogService } from '../../../services/add-model-dialog.service';
@@ -14,7 +14,7 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
   styleUrls: ['./template.component.scss'],
   standalone: false,
 })
-export class TemplateComponent {
+export class TemplateComponent implements OnInit, OnDestroy {
   selectedTemplate?: Template;
   templateEdited: boolean = false;
   public isInitialStateChanged$ = this.addModelDialogService.isInitialStateChanged$;
@@ -40,7 +40,10 @@ export class TemplateComponent {
       this.selectedTemplate = selectedTemplate;
     });
 
-    this.addModelDialogService.templateEdited$.pipe(distinctUntilChanged()).subscribe((edited) => {
+    this.addModelDialogService.templateEdited$.pipe(
+      takeUntil(this.unsubscribe$),
+      distinctUntilChanged()
+    ).subscribe((edited) => {
       this.templateEdited = edited;
     });
   }
@@ -138,17 +141,20 @@ export class TemplateComponent {
     this.saveAsTemplateName = '';
   }
 
-  public async updateTemplate(): Promise<void> {
+  private async updateTemplate(): Promise<void> {
     const selectedData = this.addModelDialogService.getCurrentSelectedData();
-    const template = {
-      ...this.selectedTemplate,
+    
+    const template: Template = {
+      id: this.selectedTemplate?.id,
+      name: this.selectedTemplate?.name,
       itemTypes: selectedData.selectedItemTypes,
       modelProperties: selectedData.selectedProperties,
       quantityMappings: selectedData.mappedQuantities,
       groupProperties: selectedData.selectedToiBuilderProperties,
     };
+    
     this.modelsFacade.updateTemplate(template);
-    const updateResponse = await firstValueFrom(this.modelsFacade.templateSaveChangesResponse$);
+    const updateResponse = await firstValueFrom(this.modelsFacade.templateUpdateResponse$);
     if (updateResponse.isSuccess) {
       const message = this.translocoService.translate(
         `${featureScopeName}.${this.templateOptions.saveChanges}.successMessage`,
@@ -162,5 +168,10 @@ export class TemplateComponent {
       );
       this.mepToastService.error(message);
     }
+  }
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+    this.unsubscribe$.complete();
   }
 }

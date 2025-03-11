@@ -398,7 +398,7 @@ describe('ModelsFacade', () => {
       const subject = TestBed.inject(ModelsFacade);
       const template = { id: 'success' } as Template;
 
-      subject.templateSaveChangesResponse$.pipe(
+      subject.templateUpdateResponse$.pipe(
       ).subscribe((value) => {
         expect(value).toEqual({ template, isSuccess: true });
         done();
@@ -411,7 +411,7 @@ describe('ModelsFacade', () => {
       const subject = TestBed.inject(ModelsFacade);
       const template = { id: 'failure' } as Template;
 
-      subject.templateSaveChangesResponse$.pipe(
+      subject.templateUpdateResponse$.pipe(
       ).subscribe((value) => {
         expect(value).toEqual({ template, isSuccess: false });
         done();
