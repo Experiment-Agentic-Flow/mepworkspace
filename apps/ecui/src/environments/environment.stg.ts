@@ -46,7 +46,7 @@ export const environment = {
   showAptrinsic: true,
   setIdleTimeoutMinutes: 240,
   licenseFeatures: [<Feature>{ coreFeature: 'FEA-SUB-EST-GC-BASE', licenseType: LicenseType.EmsNamed }],
-  applicationHome: 'libraries',
+  applicationHome: 'estimates',
   regionLocales: { US: 'en-US', CH: 'nl' },
   termsCommonTag: 'MEP-COMMON',
   features: {

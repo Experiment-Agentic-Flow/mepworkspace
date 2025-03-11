@@ -1,9 +1,9 @@
 import { Component, ViewChild } from '@angular/core';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { TabComponent, TabsComponent } from './tabs.component';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
-import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
+import { KeyboardEventKey } from '../common/keyboard';
 
 describe(TabsComponent.name, () => {
   let comp: TabsComponent;

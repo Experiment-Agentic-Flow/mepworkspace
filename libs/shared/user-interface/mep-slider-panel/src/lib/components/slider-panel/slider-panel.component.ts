@@ -18,7 +18,7 @@ import {
   templateUrl: './slider-panel.component.html',
   styleUrls: ['./slider-panel.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class SliderPanelComponent implements AfterViewInit, OnChanges {
   @ViewChild('panel') public panel: ElementRef<any>;
@@ -57,7 +57,7 @@ export class SliderPanelComponent implements AfterViewInit, OnChanges {
 
   @Input('grayBackground') public grayBackground = false;
   @Input('canTrapFocus') public canTrapFocus = false;
-  @Input('direction') public slideDirection: string = 'right';
+  @Input('direction') public slideDirection: 'left' | 'right' | 'top' | 'bottom' = 'right';
   @Input('panelWidth') public panelWidth: string = '300';
   @Input('panelHeight') public panelHeight: string = null;
   @Input('panelTopPosition') public panelTopPosition: string = null;
@@ -65,8 +65,8 @@ export class SliderPanelComponent implements AfterViewInit, OnChanges {
   @Input('closePanelTitle') public closePanelTitle: string = null;
 
   @Input() public showMepBusy = false;
-  @Input() public mepBusySize = 'small';
-  @Input() public mepBusyPosition = 'centre';
+  @Input() public mepBusySize: 'small' | 'medium' | 'large' = 'small';
+  @Input() public mepBusyPosition: 'centre' | 'top' = 'centre';
 
   @Output() public open = new EventEmitter<boolean>();
   @Output() public close = new EventEmitter<boolean>();

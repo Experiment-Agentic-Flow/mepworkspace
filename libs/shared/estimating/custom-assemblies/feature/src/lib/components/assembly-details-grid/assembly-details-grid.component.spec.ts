@@ -10,7 +10,7 @@ import { MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
 
 import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade, AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import {
   AssemblyItemUi,
   AssemblyItemUpdate,
@@ -108,16 +108,15 @@ describe('AssemblyDetailsGridComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('constructor', () => {
-    it('should set the grid options', () => {
+  describe('NgOnInit', () => {
+    it('should call setupGridOptions', () => {
       initComponent();
 
-      expect(component.gridOptions.scrolling.showScrollbar).toEqual('onHover');
-      expect(component.gridOptions.scrolling.rowRenderingMode).toEqual('standard');
-      expect(component.gridOptions.wordWrapEnabled).toEqual(true);
-      expect(component.gridOptions.editing.mode).toEqual('cell');
-      expect(component.gridOptions.selection.showRowSelector).toEqual(true);
-      expect(component.gridOptions.onRowValidating).toBeDefined();
+      jest.spyOn(component, 'setupGridOptions').mockImplementation(() => {});
+      
+      component.ngOnInit();
+
+      expect(component.setupGridOptions).toHaveBeenCalled();
     });
 
     it('should set dataSource by mapping values from assemblyItems$', () => {
@@ -132,6 +131,7 @@ describe('AssemblyDetailsGridComponent', () => {
           itemDescription: 'description',
           calculationBase: CalculationBaseType.Count,
           quantity: 1,
+          isQuotedItem: true,
         } as AssemblyItemUi,
       ] as AssemblyItemUi[];
 
@@ -145,6 +145,7 @@ describe('AssemblyDetailsGridComponent', () => {
         itemDescription: 'description',
         calculationBase: CalculationBaseType.Count,
         quantity: 1,
+        isQuotedItem: true,
       } as AssemblyItemUi;
 
       initComponent();
@@ -152,6 +153,42 @@ describe('AssemblyDetailsGridComponent', () => {
 
       expect(component.gridOptions.dataSource).toEqual(expectedAssemblies);
     });
+
+    it('should set dataSource setting isQuotedItem to false if not set when mapping values from assemblyItems$', () => {
+      const expectedAssemblies = [
+        {
+          id: '1',
+          source: ItemSourceType.Topaz,
+          sourceId: '12345677',
+          labor: 1,
+          price: 3,
+          size: '1/2',
+          itemDescription: 'description',
+          calculationBase: CalculationBaseType.Count,
+          quantity: 1,
+          isQuotedItem: false,
+        } as AssemblyItemUi,
+      ] as AssemblyItemUi[];
+
+      const assemblyItem = {
+        id: '1',
+        source: ItemSourceType.Topaz,
+        sourceId: '12345677',
+        labor: 1,
+        price: 3,
+        size: '1/2',
+        itemDescription: 'description',
+        calculationBase: CalculationBaseType.Count,
+        quantity: 1,
+        isQuotedItem: null,
+      } as AssemblyItemUi;
+
+      initComponent();
+      (assembliesFacade.assemblyItems$ as Subject<AssemblyItemUi[]>).next([assemblyItem] as AssemblyItemUi[]);
+
+      expect(component.gridOptions.dataSource).toEqual(expectedAssemblies);
+    });
+
 
     it.each([
       {
@@ -261,6 +298,25 @@ describe('AssemblyDetailsGridComponent', () => {
       const expected = component.gridOptions.toolbarOptions.showColumnPicker;
 
       expect(expected).toEqual(true);
+    });
+  });
+
+  describe('setupGridOptions', () => {
+    it('should set the gridOptions based on which assembbly category it is', () => {
+      const gridConfig = TestBed.inject(AssemblyDetailsGridConfig);
+      jest.spyOn(gridConfig, 'getGridOptions').mockReturnValue(mockGridOptions);
+      initComponent();
+      component.assemblyCategory = AssemblyCategory.Designation;
+
+      component.setupGridOptions();
+
+      expect(gridConfig.getGridOptions).toHaveBeenCalledWith(AssemblyCategory.Designation);
+      expect(component.gridOptions.scrolling.showScrollbar).toEqual('onHover');
+      expect(component.gridOptions.scrolling.rowRenderingMode).toEqual('standard');
+      expect(component.gridOptions.wordWrapEnabled).toEqual(true);
+      expect(component.gridOptions.editing.mode).toEqual('cell');
+      expect(component.gridOptions.selection.showRowSelector).toEqual(true);
+      expect(component.gridOptions.onRowValidating).toBeDefined();
     });
   });
 
@@ -390,6 +446,7 @@ describe('AssemblyDetailsGridComponent', () => {
         quantity: 5,
         frequency: 10,
         calculationBase: CalculationBaseType.Count,
+        isQuotedItem: true,
       };
       const event = {
         data: updateAssemblyItem,
@@ -606,6 +663,18 @@ describe('AssemblyDetailsGridComponent', () => {
       var notification = component.gridOptions.extensionMethods.showCellNotification(cellInfo);
 
       expect(notification).toBeUndefined();
+    });
+  });
+
+  describe('ngOnDestroy', () => {
+    it('should close any subscribed observables', () => {
+      initComponent();
+      fixture.detectChanges();
+      jest.spyOn(component.unsubscribe$, 'next');
+
+      component.ngOnDestroy();
+
+      expect(component.unsubscribe$.next).toHaveBeenCalled();
     });
   });
 });

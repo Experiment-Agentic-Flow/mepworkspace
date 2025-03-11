@@ -35,10 +35,8 @@ export class ItemLibraryConverterService {
         itemData0.itemProps.measureType.toLowerCase() === MeasureType.Length.toLowerCase()
           ? CalculationBaseType.Length
           : CalculationBaseType.Count, // The measureType from CustomLibrary is always in lowercase
-      measureType:
-        itemData0.itemProps.measureType.toLowerCase() === MeasureType.Count.toLowerCase()
-          ? MeasureType.Count
-          : MeasureType.Length, //Used to display proper icon in the grid
+      //Used to display the proper icon in the grid
+      measureType: itemData0.itemProps.measureType?.toLowerCase() === MeasureType.Length.toLowerCase() ? MeasureType.Length : MeasureType.Count, 
       quantity: 1,
       frequency: 1,
       itemDescription: itemData0.description,
@@ -53,6 +51,7 @@ export class ItemLibraryConverterService {
       color: null,
       material: itemData0.itemProps.material,
       finish: null,
+      isQuotedItem: false,
     } as AssemblyItemUi;
 
     return assemblyItem;

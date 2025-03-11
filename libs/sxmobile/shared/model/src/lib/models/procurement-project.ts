@@ -1,3 +1,5 @@
+import { DeliveryAddresses } from "./delivery-addresses.model";
+
 export interface ProcurementProject {
   id: string;
   projectName: string;
@@ -6,4 +8,5 @@ export interface ProcurementProject {
   startDate: string;
   quickList?: [];
   formattedDeliveryAddresses?: string[];
+  deliveryAddresses?: DeliveryAddresses[];
 }

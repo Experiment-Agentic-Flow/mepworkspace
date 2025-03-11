@@ -170,12 +170,12 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
 
     var lowerBoundKey = null;
     var upperBoundKey = null;
-    if(e.toIndex > e.fromIndex) // Moved down / back
-    {
-      lowerBoundKey = this.mepGrid.dxGrid.instance.getKeyByRowIndex(e.toIndex)
+    if (e.toIndex > e.fromIndex) {
+      // Moved down / back
+      lowerBoundKey = this.mepGrid.dxGrid.instance.getKeyByRowIndex(e.toIndex);
       upperBoundKey = this.mepGrid.dxGrid.instance.getKeyByRowIndex(e.toIndex + 1);
-    }
-    else { // Moved up / forward
+    } else {
+      // Moved up / forward
       lowerBoundKey = this.mepGrid.dxGrid.instance.getKeyByRowIndex(e.toIndex - 1);
       upperBoundKey = this.mepGrid.dxGrid.instance.getKeyByRowIndex(e.toIndex);
     }
@@ -197,12 +197,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
       showRowSelector: this.listItemOptions.isCreateItemEnabled(),
     });
 
-    this.listItemOptions.isReorderingEnabled()
-      ? (this.gridOptions.dataSource = this.customStoreProviderService.createCustomStore(
-          () => this.selectedListId,
-          'orderKey'
-        ))
-      : (this.gridOptions.dataSource = this.customStoreProviderService.createCustomStore(() => this.selectedListId));
+    this.gridOptions.dataSource = this.customStoreProviderService.createCustomStore(() => this.selectedListId);
 
     this.gridOptions.errorRowEnabled = false;
     this.gridOptions.toolbarOptions.visible = true;

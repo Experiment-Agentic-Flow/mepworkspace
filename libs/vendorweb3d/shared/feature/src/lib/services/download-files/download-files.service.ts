@@ -301,7 +301,7 @@ export class DownloadFilesService {
   }
 
   private async showReplacePopup(existingFileCount: number, firstExistingFileName: string): Promise<PopupResponse> {
-    this.popupControlService.setPopupDescription(firstExistingFileName, existingFileCount);
+    this.popupControlService.setReplaceFilesPopupDescription(firstExistingFileName, existingFileCount);
     this.popupControlService.switchPopup(true, PopupType.Replace);
 
     return new Promise<PopupResponse>((resolve) => {
