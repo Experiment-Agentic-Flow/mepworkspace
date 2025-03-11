@@ -272,7 +272,7 @@ export class LoadVoltageDropLimitComponent implements OnInit {
     }
   }
 
-  calculateLocalMinVoltage(supplySecondaryV1Actual: number, limitPercentage: number, decimalPlaces: number): number {
+  calculateLocalMinVoltage(supplySecondaryV1Actual: number, limitPercentage: number, decimalPlaces: number | undefined): number {
     const calculateLocalMinVoltage = supplySecondaryV1Actual - supplySecondaryV1Actual * limitPercentage / 100;
     return decimalPlaceFormatter(calculateLocalMinVoltage, decimalPlaces);
   }
