@@ -12,6 +12,7 @@ import { ItemClickEvent } from 'devextreme/ui/list';
 })
 export class TemplateOptionsComponent {
   @Input() public disableSaveAs = false;
+  @Input() public disableSaveChanges = false;
   @Input() public templateEdited = false;
   @Output() public itemClick: EventEmitter<TemplateOptions> = new EventEmitter()
   public options = TemplateOptions;

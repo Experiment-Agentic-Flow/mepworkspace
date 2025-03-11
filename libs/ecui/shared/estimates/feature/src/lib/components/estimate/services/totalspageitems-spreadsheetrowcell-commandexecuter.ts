@@ -12,9 +12,8 @@ import { EstimateViewRecManager } from "../../../data/EstimateViewRecManager";
 import { Estimate } from "../../../data/Estimate";
 import { TranslocoService } from "@ngneat/transloco";
 import { ViewSelection } from "libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-selection";
-import { ModalAdapter } from "@hcworkspace/ecui/ui-common";
+import { ModalAdapter, ToolbarHelper } from "@hcworkspace/ecui/ui-common";
 import { TotalsPageItem } from "../../../data/totalspageitem";
-import { ToolbarHelper } from "../helpers/ToolbarHelper";
 import { Guid } from "guid-typescript";
 import { RowCellCommandExecuter } from "./rowcell-command-executer";
 
