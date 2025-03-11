@@ -27,6 +27,7 @@ export class EstimatesApiService implements EstimatesApi {
   selectedSubJob: Signal<SubJob>;
   laborUnits$: Observable<LaborUnits>;
   selectedEstimateProjectId$: Observable<string>;
+  currency$: Observable<string>;
   readonly loaded: Signal<boolean>;
   readonly currency: Signal<string>;
   
@@ -38,6 +39,7 @@ export class EstimatesApiService implements EstimatesApi {
     this.selectedSubJob$ = store.select(estimatesQuery.getSelectedSubJob);
     this.selectedSubJob = toSignal(this.selectedSubJob$);
     this.currency = toSignal(this.store.select(estimatesQuery.getCurrency));
+    this.currency$ = this.store.select(estimatesQuery.getCurrency);
 
     this.loaded = toSignal(this.store.select(estimatesQuery.getLoaded));    
 

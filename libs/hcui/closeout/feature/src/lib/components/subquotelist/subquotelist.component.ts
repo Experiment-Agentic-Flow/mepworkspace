@@ -4,6 +4,7 @@ import { ContractPayloadModel, SubContractor } from '@hcworkspace/hcui/closeout/
 import { Observable } from 'rxjs';
 import { takeWhile } from 'rxjs/operators';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
   selector: 'mep-subquotelist',
@@ -27,17 +28,10 @@ export class SubquotelistComponent implements OnInit {
   estimateId: string;
   alive = true;
 
-  constructor(private closeoutFacade: CloseoutFacade, private estimatesFacade: HcuiEstimatesFacade) {}
+  constructor(private closeoutFacade: CloseoutFacade, private estimatesApi: EstimatesApi) {}
 
   ngOnInit() {
-    // if (this.subContractors) {
-    //   const addedQuote = this.subContractors.find(x => x.name === 'Add Quote');
-    //   if (addedQuote) {
-    //     this.beginEdit(addedQuote);
-    //   }
-    // }
-
-    this.estimatesFacade.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {
+    this.estimatesApi.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {
       this.estimateId = selectedEstimate?.id;
       if (selectedEstimate?.version === 2) {
         this.isV2Estimate = true;

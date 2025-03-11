@@ -6,7 +6,7 @@ import { Observable } from 'rxjs';
 import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import { LaborPayloadModel, NewLaborBlendedModel } from '@hcworkspace/hcui/closeout/data-access';
-import { CloseoutStateService } from '../../application-services/closeout-state.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Component({
   selector: 'mep-blendedrate',
@@ -33,7 +33,7 @@ export class BlendedrateComponent implements OnInit, OnDestroy {
 
   constructor(
     private closeoutFacade: CloseoutFacade,
-    private stateService: CloseoutStateService
+    private featureFlagApi: FeatureFlagsApi
   ) {}
 
   ngOnInit() {
@@ -54,8 +54,8 @@ export class BlendedrateComponent implements OnInit, OnDestroy {
       )
     );
 
-    this.stateService.featureFlagData$.pipe(take(1)).subscribe((featureFlagData) => {
-      this.isUkLicense = featureFlagData.TruEst_UKLicense;
+    this.featureFlagApi.isUkLicenseFlag$.pipe(take(1)).subscribe((isUKLicense) => {
+      this.isUkLicense = isUKLicense;
     });
   }
 
