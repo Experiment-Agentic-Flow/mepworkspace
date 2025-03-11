@@ -3,7 +3,7 @@ import { Observable } from 'rxjs';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 import { StateService } from '@hcworkspace/ecui/ui-common';
-import { UserSettingsData } from '@hcworkspace/shared/platform/user-settings-model';
+import { UserSettingsData } from '@hcworkspace/ecui/ui-common-model';
 
 @Injectable({
   providedIn: 'root',
@@ -20,5 +20,10 @@ export class EcuiUiCommonStateService extends StateService {
   }
 
   public saveUserSettings(settings) {
-    this.sharedUserSettingsFacade.saveUserSettings(settings?.value as UserSettingsData);  }
+    this.sharedUserSettingsFacade.saveUserSettings(settings?.value as UserSettingsData);  
+  }
+
+  updateUserSettings(propertyPath: string, data: any) {
+    this.sharedUserSettingsFacade.updateUserSettings(propertyPath, data);
+  }
 }

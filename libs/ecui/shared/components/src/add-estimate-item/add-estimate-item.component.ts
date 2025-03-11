@@ -44,8 +44,8 @@ import {
   SearchState,
   EmptyStateData,
 } from '@hcworkspace/ecui/ui-common';
-import { UserAppSettingManager } from '../user-appsettings/user-appsettings-manager';
-import { UserAppSettingsAddItemsToEstimateBrowser, UserDataModelValue } from '../models/user-app-data-model';
+import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
+import { UserAppSettingsAddItemsToEstimateBrowser, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 import { BrowserListWbsItem, WbsHierarchy, WbsType, WbsItem, } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsItemsBrowser } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
 // TODO:  This AddEstimateItemComponent component is not really named correctly.

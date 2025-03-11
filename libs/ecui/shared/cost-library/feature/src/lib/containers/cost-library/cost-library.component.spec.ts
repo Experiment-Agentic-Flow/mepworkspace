@@ -60,6 +60,7 @@ import {
   SimpleTextInputWithAutoSuggestOptionsComponent,
   UiCommonModule,
   FilterItem,
+  UserAppSettingManager,
   ImportOptions,
 } from '@hcworkspace/ecui/ui-common';
 import { RowHelper, UtilsCommonModule, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
@@ -68,11 +69,7 @@ import { UnitDto } from '@hcworkspace/ecui/shared/units/data-access';
 import {
   ItemFormItemRowComponent,
   ItemFormCostRowComponent,
-  ItemFormGrandRowComponent,
-  UserAppDataViewModel,
-  UserDataModelValue,
-  UserAppSettingManager,
-} from '@hcworkspace/ecui/shared/components';
+  ItemFormGrandRowComponent } from '@hcworkspace/ecui/shared/components';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
 import { MockComponent, MockService } from 'ng-mocks';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
@@ -87,6 +84,7 @@ import { LabEqTradeServiceStub } from "@hcworkspace/ecui/shared/labor-equip-data
 import { CrewServiceStub } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/crew.service";
 import { RateTableServiceStub } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/ratetable.service";
 import { WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 
 
 describe(CostLibraryComponent.name, () => {
