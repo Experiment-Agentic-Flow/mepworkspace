@@ -9,7 +9,7 @@ import { RecalcOnChanges } from "./recalc-on-changes";
 import { TranslocoService } from '@ngneat/transloco';
 import { ConversionUnitKey, CostItem as EstimateCostItem, CostItemValueToTextMaps, AdjustmentMethod } from "libs/ecui/shared/estimates/feature/src/lib/data/CostItem";
 import { EstimateItem } from "libs/ecui/shared/estimates/feature/src/lib/data/EstimateItem";
-import { DataEntryLogic, DataEntryInfo } from "libs/ecui/ui-common/src/lib/components/data-entry/data-entry-logic";
+import { DataEntryLogic, DataEntryInfo } from '../data-entry/data-entry-logic';
 import { TextInputLogicMode } from "libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic";
 import { TextInputRules } from "@hcworkspace/ecui/utils-common";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
