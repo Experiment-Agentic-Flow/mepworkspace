@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ListManagerComponent } from './list-manager.component';
-import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { UiCommonModule } from '../../ui-common.module';
 
 describe(ListManagerComponent.name, () => {
   let component: ListManagerComponent;

@@ -1,14 +1,13 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 import { TitleBarDropdownComponent } from './titlebar-dropdown.component';
 import { Router } from '@angular/router';
-import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 import { UiCommonModule } from '../../ui-common.module';
-import { ViewInfo, ViewInfoKeys, ViewInfoType } from '@hcworkspace/ecui/ui-common';
+import { ViewInfo, ViewInfoKeys, ViewInfoType } from '../../view/view-info';
 
 xdescribe(TitleBarDropdownComponent.name, () => {
   let component: TitleBarDropdownComponent;
@@ -45,7 +44,10 @@ xdescribe(TitleBarDropdownComponent.name, () => {
   });
 
   it('ngOnInit', () => {
-    component.selectedItem = new Estimate('1', 'est');
+    component.selectedItem = {
+      id: '1',
+      name: 'est'
+    };
     component.isHeader = true;
     component.ngOnInit();
     testNgOnChange();
@@ -105,14 +107,20 @@ xdescribe(TitleBarDropdownComponent.name, () => {
   xit('should navigate to estimate on clicking breadcrumb', () => {
     const router = TestBed.inject(Router);
     const route = spyOn(router, 'navigate');
-    component.selectedItem = new Estimate('1', 'est');
+    component.selectedItem = {
+      id: '1',
+      name: 'est'
+    };
 
     component.navigateBack();
     expect(route).toHaveBeenCalled();
   });
 
   it('navToEst', () => {
-    component.selectedItem = new Estimate('1', 'est');
+    component.selectedItem = {
+      id: '1',
+      name: 'est'
+    };
     expect(component.navigateToItem('1')).toBeUndefined();
     const dropdownList = document.createElement('ul');
     dropdownList.classList.add('show');
@@ -138,13 +146,6 @@ xdescribe(TitleBarDropdownComponent.name, () => {
     expect(component.focused).toBeTruthy();
     expect(focusSpy).toHaveBeenCalled();
   });
-
-  // it('on laguage change, do translation', () => {
-  //   const translation = TestBed.inject(TranslocoService);
-  //   spyOn(translation, 'translate').and.returnValue('test' as any);
-
-  //   expect(component.translate('')).toEqual('test');
-  // });
 
   it('on dropdown Focus Out', () => {
     component.id = 'toolbar';

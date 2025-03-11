@@ -1,6 +1,6 @@
 import { CommandState } from "libs/ecui/ui-common/src/lib/components/ui-commands/services/command-router";
-import { SpreadsheetRowCellCommandExecuter } from "libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet-command/spreadsheetrowcell-command-executer";
-import { SpreadsheetClipboard } from "libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet-clipboard/spreadsheet-clipboard";
+import { SpreadsheetRowCellCommandExecuter } from '@hcworkspace/ecui/shared/spreadsheet/feature';
+import { SpreadsheetClipboard } from '@hcworkspace/ecui/ui-common';
 import { ViewState, ViewTableRowsChangedReason, ViewRow, SnackbarService, SnackbarEntryMessageType, SnackbarEntryActionType, ViewGroupRow, GroupMode, ViewInfoKeys } from "@hcworkspace/ecui/ui-common";
 import { UndoableChange } from '@hcworkspace/ecui/utils-common-model';
 import { UndoRedoStack, TrackableChangeUpdate, TrackableChangeAddRecord, TrackableChangeDeleteRecord } from "@hcworkspace/ecui/utils-common";
