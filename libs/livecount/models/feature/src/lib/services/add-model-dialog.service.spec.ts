@@ -372,6 +372,7 @@ describe('AddModelDialogService', () => {
 
     describe('getCurrentSelectedData', () => {
       it('should return current selected data', () => {
+        // Arrange
         const selectedItemTypes = [
           { id: 'wall', name: 'Wall' },
         ];
@@ -386,13 +387,15 @@ describe('AddModelDialogService', () => {
         ];
         const toiBuilderProperties = ['Assembly Code,Identity Data'];
   
-        jest.spyOn(service[`selectedItemTypes`], 'getValue').mockReturnValue(selectedItemTypes);
-        jest.spyOn(service[`selectedModelProperties`], 'getValue').mockReturnValue(selectedModelProperties);
-        jest.spyOn(service[`selectedQuantityFieldMappings`], 'getValue').mockReturnValue(quantityFieldMappings);
-        jest.spyOn(service[`selectedToiBuilderProperties`], 'getValue').mockReturnValue(toiBuilderProperties);
-  
+        // Act
+        service.setSelectedItemTypes(selectedItemTypes);
+        service.setSelectedProperties(selectedModelProperties);
+        service.setSelectedQuantityFieldMappings(quantityFieldMappings);
+        service.setSelectedToiBuilderProperties(toiBuilderProperties);
+        
         const result = service.getCurrentSelectedData();
   
+        // Assert
         expect(result).toEqual({
           selectedItemTypes: ['wall'],
           selectedProperties: ['Assembly Code,Identity Data', 'NetSurfaceArea,Trimble Connect Quantity Data', 'NetVolume,Trimble Connect Quantity Data'],

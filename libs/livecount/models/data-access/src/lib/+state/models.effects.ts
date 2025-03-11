@@ -159,18 +159,18 @@ export class ModelsEffects {
     this.actions$.pipe(
       ofType(ModelsActions.updateTemplate),
       withLatestFrom(this.templateGroupKey$),
-      switchMap(([action, groupKey]) =>
-        this.applicationSettingsGroupService.updateApplicationSettingById(groupKey, action.template.id, 'Value', {
-          itemTypes: action.template.itemTypes,
-          modelProperties: action.template.modelProperties,
-          quantityMappings: action.template.quantityMappings,
-          groupProperties: action.template.groupProperties,
-        },).pipe(
-          map((response) => ModelsActions.updateTemplateSuccess({ template: mapSettingsGroupToTemplate(response) })),
-          catchError(() => of(ModelsActions.updateTemplateFailure({ template:  action.template })))
-        )
-      ),
-      
+      concatMap(([action, groupKey]) => {
+        const templateValue = mapTemplateToSettingsGroup(action.template).value;
+        
+        return this.applicationSettingsGroupService
+          .updateApplicationSettingById(groupKey, action.template.id, 'Value', templateValue)
+          .pipe(
+            map((response) => ModelsActions.updateTemplateSuccess({ 
+              template: mapSettingsGroupToTemplate(response) 
+            })),
+            catchError(() => of(ModelsActions.updateTemplateFailure({ template: action.template })))
+          );
+      })
     )
   );
 

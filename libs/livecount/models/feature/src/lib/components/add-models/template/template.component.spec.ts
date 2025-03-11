@@ -34,9 +34,10 @@ describe('TemplateComponent', () => {
     modelsFacade.templates$ = of([]);
     modelsFacade.templateDeleteResponse$ = new Subject<any>();
     modelsFacade.templateSaveResponse$ = new Subject<any>();
-    modelsFacade.templateSaveChangesResponse$ = new Subject<any>();
+    modelsFacade.templateUpdateResponse$ = new Subject<any>();
     modelsFacade.saveTemplate = jest.fn();
     modelsFacade.deleteTemplate = jest.fn();
+    modelsFacade.updateTemplate = jest.fn();
     const translocoServiceSpy = {
       translate: jest.fn().mockImplementation((key) => key),
     };
@@ -150,7 +151,7 @@ describe('TemplateComponent', () => {
     });
 
     it('should start the "save changes" process when option clicked is "save changes"', () => {
-      const updateTemplateSpy = jest.spyOn(component, 'updateTemplate');
+      const updateTemplateSpy = jest.spyOn(component as any, 'updateTemplate');
 
       component.onTemplateOptionClicked(TemplateOptions.saveChanges);
 
@@ -287,60 +288,81 @@ describe('TemplateComponent', () => {
     });
   });
 
-  describe('onTemplateSaveChangesConfirmation', () => {
+  describe('updateTemplate()', () => {
     const saveTemplateName = 'new template';
     const translatedMessage = 'I am translated';
+    const selectedItemTypes = ['beam', 'column'];
+    const selectedModelProperties = ['Assembly Code,Identity Data', 'Length,Other', 'Width,Other'];
+    const quantityFieldMappings = [
+      { quantityName: 'length', mappingFields: ['Length,Other'] },
+      { quantityName: 'width', mappingFields: ['Width,Other'] },
+    ];
+    const toiBuilderProperties = ['Assembly Code,Identity Data'];
+    const templateId = '12345';
+    
+    beforeEach(() => {
+      createComponent();
+      component.selectedTemplate = { name: saveTemplateName, id: templateId } as Template;
+      jest.spyOn(component['translocoService'], 'translate').mockReturnValueOnce(translatedMessage);
+    });
+
     describe('when update is successful', () => {
-      const selectedItemTypes = ['beam', 'column'];
-      const selectedModelProperties = ['Assembly Code,Identity Data', 'Length,Other', 'Width,Other'];
-      const quantityFieldMappings = [
-        { quantityName: 'length', mappingFields: ['Length,Other'] },
-        { quantityName: 'width', mappingFields: ['Width,Other'] },
-      ];
-      const toiBuilderProperties = ['Assembly Code,Identity Data'];
+      const updatedTemplate = { 
+        name: saveTemplateName, 
+        id: templateId,
+        itemTypes: selectedItemTypes,
+        modelProperties: selectedModelProperties,
+        quantityMappings: quantityFieldMappings,
+        groupProperties: toiBuilderProperties
+      } as Template;
+      
       beforeEach(() => {
-        modelsFacade.templateSaveChangesResponse$ = of({
+        modelsFacade.templateUpdateResponse$ = of({
           isSuccess: true,
-          template: { name: saveTemplateName } as Template,
+          template: updatedTemplate
         });
-        jest.spyOn(component[`translocoService`], 'translate').mockReturnValueOnce(translatedMessage);
       });
 
-      it('should save template', async () => {
-        component.selectedTemplate = { name: saveTemplateName, id: '12345' } as Template;
-
-        await component.updateTemplate();
+      it('should call updateTemplate with the correct template data', async () => {
+        await component['updateTemplate']();
 
         expect(addModelDialogService.getCurrentSelectedData).toHaveBeenCalled();
-        expect(modelsFacade.updateTemplate).toHaveBeenCalledWith({
-          ...component.selectedTemplate,
-          itemTypes: selectedItemTypes,
-          modelProperties: selectedModelProperties,
-          quantityMappings: quantityFieldMappings,
-          groupProperties: toiBuilderProperties,
-        });
+        expect(modelsFacade.updateTemplate).toHaveBeenCalledWith(updatedTemplate);
       });
 
-      it('should show the success toast with the updated template name', async () => {
-        await component.updateTemplate();
+      it('should show a success toast with the translated message', async () => {
+        await component['updateTemplate']();
 
         expect(mepToastService.success).toHaveBeenCalledWith(translatedMessage);
+      });
+
+      it('should set the updated template as the selected template', async () => {
+        await component['updateTemplate']();
+
+        expect(addModelDialogService.setSelectedTemplate).toHaveBeenCalledWith(updatedTemplate);
       });
     });
 
     describe('when update fails', () => {
       beforeEach(() => {
-        modelsFacade.templateSaveChangesResponse$ = of({
+        modelsFacade.templateUpdateResponse$ = of({
           isSuccess: false,
           template: { name: saveTemplateName } as Template,
         });
-        jest.spyOn(component[`translocoService`], 'translate').mockReturnValueOnce(translatedMessage);
       });
 
-      it('should show error message when update fails', async () => {
-        await component.updateTemplate();
+      it('should show an error message', async () => {
+        await component['updateTemplate']();
 
         expect(mepToastService.error).toHaveBeenCalledWith(translatedMessage);
+      });
+
+      it('should not set the template as selected', async () => {
+        jest.clearAllMocks();
+        
+        await component['updateTemplate']();
+
+        expect(addModelDialogService.setSelectedTemplate).not.toHaveBeenCalled();
       });
     });
   });
