@@ -6,8 +6,44 @@ import { EMPTY, of, Subject } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { PopupControlService } from '@hcworkspace/sxmobile/shared/feature';
 import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
+import { PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 
 const mockProduct = { id: '1', name: 'Product A', quantity: 3, thumbnail: 'thumbnail1' };
+
+const mockPurchaseLists: PurchaseList[] = [
+  {
+    id: '1',
+    name: 'Office Supplies',
+    updatedAt: '2024-07-25T10:00:00Z',
+    ownerName: 'Alice Johnson',
+    itemCount: 15,
+    description: 'A collection of office supplies including pens, notepads, and staplers.',
+  },
+  {
+    id: '2',
+    name: 'Kitchen Appliances',
+    updatedAt: '2024-07-25T11:00:00Z',
+    ownerName: 'Bob Smith',
+    itemCount: 8,
+    description: 'Various kitchen appliances like a blender, toaster, and coffee maker.',
+  },
+  {
+    id: '3',
+    name: 'Fitness Equipment',
+    updatedAt: '2024-07-25T12:00:00Z',
+    ownerName: 'Carol Lee',
+    itemCount: 5,
+    description: 'Fitness equipment including dumbbells, yoga mats, and a resistance band set.',
+  },
+  {
+    id: '4',
+    name: 'Books',
+    updatedAt: '2024-07-25T13:00:00Z',
+    ownerName: 'David Brown',
+    itemCount: 20,
+    description: 'A selection of books ranging from fiction to non-fiction and educational material.',
+  },
+];
 
 @Directive({
   selector: '[mepSpinner]',
@@ -38,6 +74,7 @@ describe('QuickSearchPopupComponent', () => {
     allProducts$: EMPTY,
     allProductsTotalPages$: EMPTY,
     allProductsTotalItems$: EMPTY,
+    allPurchaseListItems$: EMPTY,
   });
 
   beforeEach(async () => {
@@ -122,6 +159,19 @@ describe('QuickSearchPopupComponent', () => {
 
       expect(component.productsLength).toEqual(length);
     }));
+
+    it('should subscribe on allPresetListItems$ and allPurchaseListItems$', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      const setSelectedListSpy = jest.spyOn(projectsFacade, 'setSelectedList');
+
+      projectsFacade.allPurchaseListItems$ = of(mockPurchaseLists) as any;
+
+      component.ngOnInit();
+      projectsFacade.allPurchaseListItems$.subscribe((res: any) => {
+        expect(res).toEqual(mockPurchaseLists);
+        expect(setSelectedListSpy).toHaveBeenCalledWith(mockPurchaseLists[0]);
+      });
+    });
 
     describe('allProducts$', () => {
       beforeEach(() => {

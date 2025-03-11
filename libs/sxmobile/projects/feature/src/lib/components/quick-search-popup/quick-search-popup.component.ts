@@ -57,6 +57,11 @@ export class QuickSearchPopupComponent implements OnInit, OnDestroy {
   }
 
   productsSearchHandler(): void {
+    //TODO: remove this after list selection will be done
+    this.projectsFacade.allPurchaseListItems$.pipe(takeUntil(this.unsubscribe$)).subscribe((lists) => {
+      this.projectsFacade.setSelectedList(lists[0]);
+    });
+
     this.projectsFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((project) => {
       this.selectedProject = project;
     });
