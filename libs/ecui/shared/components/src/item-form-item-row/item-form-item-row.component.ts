@@ -35,10 +35,11 @@ import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 import { TextInputRules, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import { DataEntryMode } from  '@hcworkspace/ecui/utils-common-model';
 import { TranslocoService } from '@ngneat/transloco';
-import { DataEntryInfo, DataEntryLogic, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
+import { SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
 import { Router } from '@angular/router';
 import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
+import { DataEntryInfo, DataEntryLogic } from '../data-entry/data-entry-logic';
 
 @Component({
   // Below [] is required as attribute directive for the component to be used as table row, and isn"t in other cases.

@@ -1,21 +1,23 @@
 
-import { ConfirmModalData, SnackbarService, SpreadsheetRowCellCommandNames, ViewState } from "@hcworkspace/ecui/ui-common";
+import { ConfirmModalData, SnackbarService, ViewState } from "@hcworkspace/ecui/ui-common";
 import { ViewTableRowsChangedReason } from "@hcworkspace/ecui/ui-common";
 import { FieldPath, FormatParse, RepositoryById, TrackableChangeAddRecord, UndoRedoStack  } from "@hcworkspace/ecui/utils-common";
 import { ChangeMethod, ChangeType, ColumnInfo, DataType } from "@hcworkspace/ecui/utils-common-model";
 import { ViewRow, ViewGroupRow, ViewGroupEndRow } from "@hcworkspace/ecui/ui-common";
 import { CommandState, ViewRec } from "@hcworkspace/ecui/ui-common";
-import { SpreadsheetClipboard, SpreadsheetClipboardCell } from "libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet-clipboard/spreadsheet-clipboard";
+import { SpreadsheetClipboard, SpreadsheetClipboardCell } from '@hcworkspace/ecui/ui-common';
 import { EstimatingEntity } from "../../../data/TwineRec";
 import { TotalsPageRowItem, TotalsPageRowItemType } from "../../../data/totalspagerowitem";
 import { EstimateViewRecManager } from "../../../data/EstimateViewRecManager";
 import { Estimate } from "../../../data/Estimate";
 import { TranslocoService } from "@ngneat/transloco";
-import { ViewSelection } from "libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-selection";
-import { ModalAdapter, ToolbarHelper } from "@hcworkspace/ecui/ui-common";
+import { ViewSelection } from '@hcworkspace/ecui/ui-common';
+import { ModalAdapter } from "@hcworkspace/ecui/ui-common";
+import { ToolbarHelper } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { TotalsPageItem } from "../../../data/totalspageitem";
 import { Guid } from "guid-typescript";
 import { RowCellCommandExecuter } from "./rowcell-command-executer";
+import { SpreadsheetRowCellCommandNames } from "@hcworkspace/ecui/shared/spreadsheet/feature";
 
 export class TotalsPageItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExecuter {
     private readonly _modalAdapters: ModalAdapter[];

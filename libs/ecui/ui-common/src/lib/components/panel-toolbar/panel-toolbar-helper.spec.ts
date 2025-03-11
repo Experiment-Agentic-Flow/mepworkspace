@@ -1,4 +1,4 @@
-import { PanelToolbarItem  } from '@hcworkspace/ecui/ui-common';
+import { PanelToolbarItem  } from '../panel-toolbar/panel-toolbar.component';
 import { PanelToolbarHelper } from './panel-toolbar-helper';
 
 describe('PanelToolbarHelper', () => {
