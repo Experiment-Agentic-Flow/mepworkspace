@@ -1,16 +1,21 @@
-import { Component, Input, OnDestroy } from '@angular/core';
+import { Component, Input, OnDestroy, Signal } from '@angular/core';
 import { LibraryTakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/library/data-access';
 import { Observable, Subject } from 'rxjs';
 import { HcuiTakeoffLibraryFeatureStateService } from '../../application-services/state.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../../../../library-flags';
 
 @Component({
   selector: 'mep-library-takeoff-panel',
   templateUrl: './library-takeoff-panel.component.html',
   styleUrls: ['./library-takeoff-panel.component.scss'],
   providers: [LibraryTakeoffPanelFacade],
-  standalone: false
+  standalone: false,
 })
 export class LibraryTakeoffPanelComponent implements OnDestroy {
+  readonly isTruEst_DEV_ImproveWBS_TakeoffPanel: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_DEV_ImproveWBS_TakeoffPanel
+  );
   @Input() isAutoFittingsEnabled = false;
 
   unsubscribe$ = new Subject<void>();
@@ -18,7 +23,8 @@ export class LibraryTakeoffPanelComponent implements OnDestroy {
 
   constructor(
     private libraryTakeoffPanelFacade: LibraryTakeoffPanelFacade,
-    private stateService: HcuiTakeoffLibraryFeatureStateService
+    private stateService: HcuiTakeoffLibraryFeatureStateService,
+    private featureFlagsApi: FeatureFlagsApi
   ) {}
 
   ngOnInit() {
