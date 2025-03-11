@@ -73,6 +73,7 @@ export class DefaultPopupComponent implements OnInit, OnChanges {
       popupPosition: {
         my: 'right bottom',
         at: 'right bottom',
+        of: '#mainContentWrapper',
       },
     };
   }
