@@ -2,13 +2,17 @@
   {
     // Scenario : Properties for creation of a Layer Template
     "industryElectrical": "Electrical",
+    "industryElectricalItc": "Electrical,ICT",
     "industryMechanical": "Mechanical",
     "layer1": "LCN Layer 1",
     "layer2": "LCN Layer 2",
     "layerTemplateName": "Test Layer Template",
+    "layerTemplateNames": [ "Commercial (Electrical)", "Commercial (Mechanical)", "Test Layer Template" ],
     "style1": "Default",
     "style2": "Default",
-    "templateDescription": "Template Description",
+    "newLayerTemplateDescription": "Template Description",
+    "existingElecLayerTemplateDescription": "For Office or Warehouse Buildings",
+    "existingMechLayerTemplateDescription": "For Commercial Mechanical Projects",
     "updatedIndustry": "Mechanical,Electrical",
     "updatedLayerTemplateName": "Updated Name",
     "updatedTemplateDescription": "Updated Description"

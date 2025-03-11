@@ -1,5 +1,5 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { AssembliesFacade, ASSEMBLY_CATEGORIES } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade, AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { Assembly, CreateAssemblyRequest } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import {
   defaultDialogOptions,
@@ -548,7 +548,7 @@ describe('AssembliesGridComponent', () => {
         assembliesFacade.selectedAssembly$ = of({ id: '1' } as Assembly);
 
         initializeComponent();
-        component.assemblyCategory = ASSEMBLY_CATEGORIES.DESIGNATION;
+        component.assemblyCategory = AssemblyCategory.Designation;
 
         let deleteTooltipText = '';
         component.gridOptions.toolbarOptions.items[1].tooltipText$.subscribe(
@@ -565,7 +565,7 @@ describe('AssembliesGridComponent', () => {
         assembliesFacade.selectedAssembly$ = of(undefined);
 
         initializeComponent();
-        component.assemblyCategory = ASSEMBLY_CATEGORIES.DESIGNATION;
+        component.assemblyCategory = AssemblyCategory.Designation;
 
         let deleteTooltipText = '';
         component.gridOptions.toolbarOptions.items[1].tooltipText$.subscribe(
@@ -706,7 +706,7 @@ describe('AssembliesGridComponent', () => {
         assembliesFacade.selectedAssembly$ = of({ id: '1' } as Assembly);
 
         initializeComponent();
-        component.assemblyCategory = ASSEMBLY_CATEGORIES.DESIGNATION;
+        component.assemblyCategory = AssemblyCategory.Designation;
 
         let editTooltipText = '';
         component.gridOptions.toolbarOptions.items[2].tooltipText$.subscribe(
@@ -724,7 +724,7 @@ describe('AssembliesGridComponent', () => {
         assembliesFacade.selectedAssembly$ = of(null);
 
         initializeComponent();
-        component.assemblyCategory = ASSEMBLY_CATEGORIES.DESIGNATION;
+        component.assemblyCategory = AssemblyCategory.Designation;
 
         let editTooltipText = '';
         component.gridOptions.toolbarOptions.items[2].tooltipText$.subscribe(
@@ -816,8 +816,8 @@ describe('AssembliesGridComponent', () => {
     );
 
     [
-      { category: ASSEMBLY_CATEGORIES.ASSEMBLY },
-      { category: ASSEMBLY_CATEGORIES.DESIGNATION },
+      { category: AssemblyCategory.Assembly },
+      { category: AssemblyCategory.Designation },
     ].forEach((assemblyCategory) => {
       it('should call change deleteAssembly from AssembliesFacade if deleteConfirmationDialog result is true', () => {
         jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({ afterClosed$: of(true) });
@@ -1085,7 +1085,7 @@ describe('AssembliesGridComponent', () => {
       assembliesFacade.selectedAssembly$ = of({ id: '1' } as Assembly);
 
       initializeComponent();
-      component.assemblyCategory = ASSEMBLY_CATEGORIES.DESIGNATION;
+      component.assemblyCategory = AssemblyCategory.Designation;
 
       let duplicateTooltipText = '';
       component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe(
@@ -1102,7 +1102,7 @@ describe('AssembliesGridComponent', () => {
       assembliesFacade.selectedAssembly$ = of(null);
 
       initializeComponent();
-      component.assemblyCategory = ASSEMBLY_CATEGORIES.DESIGNATION;
+      component.assemblyCategory = AssemblyCategory.Designation;
 
       let duplicateTooltipText = '';
       component.gridOptions.toolbarOptions.items[0].tooltipText$.subscribe(

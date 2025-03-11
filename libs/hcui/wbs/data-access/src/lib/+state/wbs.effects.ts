@@ -3,6 +3,7 @@ import { Router } from '@angular/router';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Observable, of, zip } from 'rxjs';
@@ -14,7 +15,6 @@ import { WbsReferenceData } from './../models/wbsReferenceData';
 import { WbsTreeToCreate } from './../models/wbsTreeToCreate';
 import * as WbsActions from './wbs.actions';
 import { WbsFacade } from './wbs.facade';
-import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 
 @Injectable()
 export class WbsEffects {

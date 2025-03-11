@@ -3,7 +3,7 @@ import { TableComponent, ButtonTypes, TableGetRowInfo } from './table.component'
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SectionHeaderComponent } from '../section-header/section-header.component';
-import { AssemblyMember } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { AssemblyMemberDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
 import { TotalsPageEditItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { RouterTestingModule } from '@angular/router/testing';
@@ -105,18 +105,18 @@ describe('TableComponent', () => {
   // });
 
   it('on dropping Row', () => {
-    let item = new AssemblyMember();
+    let item = new AssemblyMemberDto();
     item.id = '3';
 
     component.columnHeadersLogic.rows = [];
     component.columnHeadersLogic.rows.push(item);
 
-    item = new AssemblyMember();
+    item = new AssemblyMemberDto();
     item.id = '4';
     component.columnHeadersLogic.rows.push(item);
     const spy = spyOn(component.onRowOrderChange, 'emit');
 
-    component.dropRow({ previousIndex: 0, currentIndex: 1 } as CdkDragDrop<AssemblyMember[]>);
+    component.dropRow({ previousIndex: 0, currentIndex: 1 } as CdkDragDrop<AssemblyMemberDto[]>);
     expect(component.columnHeadersLogic.rows.length).toBe(2);
     expect(spy).toHaveBeenCalled();
   });
@@ -125,13 +125,13 @@ describe('TableComponent', () => {
     component.onRowKeyUp({ key: 'Tab' } as KeyboardEvent, undefined);
     expect(component.columnHeadersLogic.rows.length).toBe(0);
 
-    let item = new AssemblyMember();
+    let item = new AssemblyMemberDto();
     item.id = '3';
 
     component.columnHeadersLogic.rows = [];
     component.columnHeadersLogic.rows.push(item);
 
-    item = new AssemblyMember();
+    item = new AssemblyMemberDto();
     item.id = '4';
     component.columnHeadersLogic.rows.push(item);
     component.onRowKeyUp({ key: KeyboardEventKey.Escape, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent, item);
