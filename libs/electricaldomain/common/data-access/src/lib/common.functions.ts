@@ -220,7 +220,7 @@ export const numberValidationError = (propertyName: string, value: number, inclu
 };
 
 /**
- * Creates the proper validation error message for value of type number based on the numberOptions.
+ * Creates a short validation error message for value of type number based on the numberOptions.
  * @param propertyName The name of the property for the number
  * @param numberOptions The options for the number
  * @returns the short validation error message for value of type number based on the numberOptions.
@@ -231,6 +231,28 @@ export const numberValidationErrorShort = (propertyName: string, numberOptions: 
   var maxComparison = numberOptions.maxValueInclusive ? "≤" : "<";
 
   return `${decimalPlaceFormatter(numberOptions.minValue, decimalPlaces)} ${minComparison} ${propertyName} ${maxComparison} ${decimalPlaceFormatter(numberOptions.maxValue, decimalPlaces)}`;
+};
+
+/**
+ * Creates a short validation error message for value of type number based on the numberOptions (includes an Integer Check)
+ * @param propertyName The name of the property for the number
+ * @param value The number that needs to be checked
+ * @param numberOptions The options for the number
+ * @param translocoService
+ * @returns the short validation error message for value of type number based on the numberOptions (includes an Integer Check).
+ */
+export const numberValidationErrorShortWithIntegerCheck = (propertyName: string, value: number, numberOptions: NumberOptions,
+  translocoService: TranslocoService): string => {
+
+  let errorMessage = "";
+
+  // Checks if the number must be an integer
+  if ((numberOptions.decimalPlaces === undefined || numberOptions.decimalPlaces === 0) && !Number.isInteger(value)) {
+    errorMessage += translocoService.translate("common.error.errorNotInteger") + "\n";
+  }
+
+  errorMessage += numberValidationErrorShort(propertyName, numberOptions);
+  return errorMessage
 };
 
 /**
