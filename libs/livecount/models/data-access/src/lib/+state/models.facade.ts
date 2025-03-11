@@ -39,6 +39,16 @@ export class ModelsFacade {
       map((action) => ({ isSuccess: false, template: action.template }))
     )
   );
+  templateUpdateResponse$ = merge(
+    this.actions$.pipe(
+      ofType(ModelsActions.updateTemplateSuccess),
+      map((action) => ({ isSuccess: true, template: action.template }))
+    ),
+    this.actions$.pipe(
+      ofType(ModelsActions.updateTemplateFailure),
+      map((action) => ({ isSuccess: false, template: action.template }))
+    )
+  );
   constructor(
     private store: Store<any>,
     private actions$: Actions
@@ -76,6 +86,9 @@ export class ModelsFacade {
     this.store.dispatch(ModelsActions.saveTemplate({ template }));
   }
 
+  updateTemplate(template: Template) {
+    this.store.dispatch(ModelsActions.updateTemplate({ template }));
+  }
   deleteTemplate(template: Template) {
     this.store.dispatch(ModelsActions.deleteTemplate({ template }));
   }

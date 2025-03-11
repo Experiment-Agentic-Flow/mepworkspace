@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AssemblyItemUi, CalculationBaseType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { CalculationBaseType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import {
   createColumnOptions,
   createCustomRule,
@@ -47,6 +47,22 @@ export class AssemblyDetailsGridColumnDefinition {
 
   registerBaseValuesCallback(callback: AllowedBaseValuesDelegate) {
     this.allowedBaseValuesCallback = callback;
+  }
+
+  get quotedItem(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'isQuotedItem',
+      dataType: 'boolean',
+      caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.quotedItem'),
+      allowResizing: false,
+      allowSorting: false,
+      allowFiltering: false,
+      alignment: 'center',
+      width: 60,
+      showEditorAlways: true,
+      allowEditing: true,
+      allowHiding: false,
+    });
   }
 
   itemDescription = createColumnOptions({

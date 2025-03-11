@@ -92,6 +92,7 @@
     "buttonText": "Template opties",
     "headerText": "Template opties",
     "saveAs":"Opslaan als nieuwe templates",
+    "saveChanges":"Wijzigingen opslaan",
     "discardChanges": "Wijzigingen voor alle stappen negeren"
   },
   "discardChangesDialog": {
@@ -107,6 +108,10 @@
     "saveButton": "Opslaan",
     "cancelButton": "Annuleren",
     "successMessage": "Uw template {{templateName}} is opgeslagen",
+    "failMessage": "Kon niet worden opgeslagen"
+  },
+  "saveChanges": {
+    "successMessage": "Wijzigingen zijn opgeslagen in template {{templateName}}",
     "failMessage": "Kon niet worden opgeslagen"
   },
   "validations": {
