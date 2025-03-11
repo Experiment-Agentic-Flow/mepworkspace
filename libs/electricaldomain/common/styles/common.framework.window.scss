@@ -300,11 +300,7 @@
 
 /* #endregion */
 
-// Remark: if we use this style on a label we need to keep the label structured in one line of code,
-// e.g.: <label class="whiteSpacePreWrap">{{getString()}}</label>.
-// If we structure the label on multiple lines of code, the label will have extra white spaces in the text.
-// This is due to white-space: pre-wrap; style. 
-.common-whiteSpacePreWrap{
-    // white-space: pre-wrap; is needed for the label, in order for the text to support multiple new lines,
-    white-space: pre-wrap;
+.common-whiteSpacePreLine{
+    // white-space: pre-line; is needed for the label, in order for the text to support multiple new lines
+    white-space: pre-line;
 }
