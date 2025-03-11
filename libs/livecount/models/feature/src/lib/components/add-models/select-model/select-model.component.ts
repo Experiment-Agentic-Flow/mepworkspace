@@ -43,6 +43,8 @@ export class SelectModelComponent {
   selectedCustomerId: string;
   rootFolderId: string;
   fileName: string;
+  private readonly disabledFileTooltip =
+    this.translocoService.translate(`${featureScopeName}.disabledFileTooltip`);
 
   readonly modelsFilesOrFolders$ = combineLatest([
     this.stateService.filesAndFolders$,
@@ -118,13 +120,10 @@ export class SelectModelComponent {
           catchError(() => of({ fileId: fileOrFolder.id, status: -1 } as FileProcessingStatus))
         ).subscribe(
           fileStatusInfo => {
-            const shouldDisabled = fileStatusInfo.status !== ProcessedStatusCode;
+            const shouldDisable = fileStatusInfo.status !== ProcessedStatusCode;
             observer.next({
-              disabled: shouldDisabled,
-              disabledReason: shouldDisabled
-                ? `This file needs to be converted to TrimBIM format before it can be added to a job.
-                   To check status or initiate the conversion open this file in Trimble Connect or at Document Manager in LiveCount.`
-                : '',
+              disabled: shouldDisable,
+              disabledReason: shouldDisable ? this.disabledFileTooltip : '',
             });
             observer.complete();
           }

@@ -8,7 +8,7 @@ import { combineLatest, EMPTY, of } from 'rxjs';
 import { FileProcessingStatus, ProcessedStatusCode, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { MepInfographicCompactComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DxPopupComponent, DxPopupModule, DxScrollViewComponent } from 'devextreme-angular';
 import { FOLDER_TYPE, FILE_TYPE, ConnectFileOrFolderItem, FileOrFolderSelectionDisabledInfo } from '@hcworkspace/shared/estimating/drawings/model';
 import { map, switchMap, take } from 'rxjs/operators';
@@ -313,8 +313,8 @@ describe('SelectModelComponent', () => {
               fileId === 'File_2_Id' ? 99 : -1
           } as FileProcessingStatus)
         });
-      const disabledReason = `This file needs to be converted to TrimBIM format before it can be added to a job.
-                   To check status or initiate the conversion open this file in Trimble Connect or at Document Manager in LiveCount.`;
+      const disabledReason = `translated text`;
+      jest.spyOn(TestBed.inject(TranslocoService), 'translate').mockReturnValue(disabledReason);
 
       createComponent();
 
