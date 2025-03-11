@@ -7,6 +7,8 @@
                    (searchValueChanged)="onSearchClick($event)"
                    [displaySearchCancelButton]="true"
                    (infoBtnClick)="openPopup()"
+                   [searchString]="searchString"
+                   [resetSearchField]="resetSearchField"
     ></mep-subheader>
   </ng-container>
 </div>
@@ -58,7 +60,8 @@
     [noPadding]="true"
   >
     <div popup-body>
-      <mep-quick-search-popup [searchString]="searchString"></mep-quick-search-popup>
+      <mep-quick-search-popup [searchString]="searchString"
+                              (closePopupHandler)="onQuickSearchClose()"></mep-quick-search-popup>
     </div>
   </mep-default-popup>
 </ng-container>

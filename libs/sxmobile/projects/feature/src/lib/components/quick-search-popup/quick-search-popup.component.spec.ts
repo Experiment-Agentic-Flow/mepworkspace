@@ -199,12 +199,17 @@ describe('QuickSearchPopupComponent', () => {
         refreshProducts: jest.spyOn(mockProjectsFacade, 'refreshProducts'),
         clearAllFilters: jest.spyOn(mockProjectsFacade, 'clearAllFilters'),
       };
+      const closePopupHandlerSpy = jest.spyOn(component.closePopupHandler, 'emit');
+
       component.onCancelClick();
 
       expect(popupControlServiceSpy).toHaveBeenCalledWith(false, 'quicksearch');
       expect(component.searchString).toBeNull();
       expect(projectsFacadeSpy.refreshProducts).toHaveBeenCalled();
       expect(projectsFacadeSpy.clearAllFilters).toHaveBeenCalled();
+
+      expect(closePopupHandlerSpy).toHaveBeenCalledWith(true);
+      expect(component.resetSearchField).toBe(true);
     });
   });
 });

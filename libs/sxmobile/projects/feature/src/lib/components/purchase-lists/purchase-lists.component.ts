@@ -26,6 +26,7 @@ export class PurchaseListsComponent implements OnInit, OnDestroy {
   popupVisible$: Observable<boolean>;
   quickSearchPopupVisible$: Observable<boolean>;
   searchString: string;
+  resetSearchField: boolean;
 
   constructor(
     private projectsFacade: SxmobileProjectsFacade,
@@ -133,5 +134,10 @@ export class PurchaseListsComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
+  }
+
+  onQuickSearchClose(): void {
+    this.searchString = '';
+    this.resetSearchField = true;
   }
 }

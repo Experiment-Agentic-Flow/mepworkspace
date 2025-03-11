@@ -5,11 +5,11 @@ import { PresetList, PurchaseList, PurchaseListItemType } from '@hcworkspace/sxm
   selector: 'mep-purchase-list-item',
   templateUrl: './purchase-list-item.component.html',
   styleUrl: './purchase-list-item.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class PurchaseListItemComponent {
   @Input() item: PurchaseList | PresetList;
   @Input() isPresetList: boolean;
   @Input() type: string;
-  protected readonly PurchaseListItemType = PurchaseListItemType;
+  readonly PurchaseListItemType = PurchaseListItemType;
 }

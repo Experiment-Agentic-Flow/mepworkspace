@@ -1,4 +1,14 @@
-import { Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  EventEmitter,
+  Input,
+  OnChanges,
+  OnInit,
+  Output,
+  SimpleChanges,
+  ViewChild,
+} from '@angular/core';
 import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { Router } from '@angular/router';
 import { PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
@@ -9,7 +19,7 @@ import { FormControl } from '@angular/forms';
   templateUrl: './subheader.component.html',
   styleUrl: './subheader.component.scss',
 })
-export class SubheaderComponent implements OnInit {
+export class SubheaderComponent implements OnInit, OnChanges {
   @Input() data: ProcurementProject | PurchaseList | PresetList;
   @Input() displayInfoContainer: boolean = true;
   @Input() displaySearchInput: boolean;
@@ -21,6 +31,7 @@ export class SubheaderComponent implements OnInit {
   @Output() infoBtnClick = new EventEmitter<boolean>();
   @Output() cancelBtnClick = new EventEmitter<boolean>();
   @Output() searchValueChanged: EventEmitter<string> = new EventEmitter<string>();
+  @Input() resetSearchField: boolean;
 
   @ViewChild('searchInput') searchInput: ElementRef;
 
@@ -33,6 +44,13 @@ export class SubheaderComponent implements OnInit {
     if (this.searchString) {
       this.searchControl.patchValue(this.searchString);
       this.showCancelBtn = true;
+    }
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes?.resetSearchField?.currentValue) {
+      this.searchControl.patchValue('');
+      this.showCancelBtn = false;
     }
   }
 
