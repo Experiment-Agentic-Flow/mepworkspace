@@ -7,26 +7,22 @@ import { RateType } from '@hcworkspace/hcui/closeout/data-access';
 import { GridRowManagerService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
-import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { MockService } from 'ng-mocks';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('EquipmenttabComponent', () => {
   let closeoutFacade: CloseoutFacade;
-  let closeoutStateService: CloseoutStateService;
   let gridServiceStub: GridRowManagerService<EquipmentViewModel>;
-
-  const featureToggleData = {
-    TruEst_UKLicense: true,
-  } as FeatureToggleData;
+  let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(() => {
+    featureFlagsApi = MockService(FeatureFlagsApi);
+    featureFlagsApi.isUkLicenseFlag$ = of(true);
+
     closeoutFacade = MockService(CloseoutFacade);
     closeoutFacade.equipment$ = NEVER;
-
-    closeoutStateService = MockService(CloseoutStateService);
-    closeoutStateService.featureFlagData$ = of(featureToggleData);
 
     gridServiceStub = MockService(GridRowManagerService);
     spyOnAllFunctions(gridServiceStub);
@@ -50,7 +46,7 @@ describe('EquipmenttabComponent', () => {
       ],
       providers: [
         { provide: CloseoutFacade, useValue: closeoutFacade },
-        { provide: CloseoutStateService, useValue: closeoutStateService },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: GridRowManagerService, useValue: gridServiceStub },
         provideTranslocoLocale(),
       ],
@@ -277,7 +273,7 @@ describe('EquipmenttabComponent', () => {
     });
 
     it('should NOT hide `overhead` and `tax` columns for US license', () => {
-      closeoutStateService.featureFlagData$ = of({ TruEst_UKLicense: false } as FeatureToggleData);
+      featureFlagsApi.isUkLicenseFlag$ = of(false)
 
       const fixture = TestBed.createComponent(EquipmenttabComponent);
       const subject = fixture.componentInstance;

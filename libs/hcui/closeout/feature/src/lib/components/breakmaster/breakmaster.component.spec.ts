@@ -9,20 +9,18 @@ import { BreakdrawingComponent } from '../breakdrawing/breakdrawing.component';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { of } from 'rxjs';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
-import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { BreakWorkBreakdownStructureComponent } from '../break-work-breakdown-structure/break-work-breakdown-structure.component';
 import { By } from '@angular/platform-browser';
 import { BreakpanelComponent } from '../breakpanel/breakpanel.component';
 import { BreakremoveComponent } from '../breakremove/breakremove.component';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('BreakmasterComponent', () => {
   let component: BreakmasterComponent;
   let fixture: ComponentFixture<BreakmasterComponent>;
   let closeoutFacade: CloseoutFacade;
-  let closeoutStateService: CloseoutStateService;
-  let estimatesFacade: HcuiEstimatesFacade;
+  let estimatesApi: EstimatesApi;
 
   const dummyPayload: BreakdownPayloadModel = {
     id: '-1',
@@ -50,9 +48,7 @@ describe('BreakmasterComponent', () => {
       updateWbsBreakdownsUsingLineItemData: () => {},
     });
 
-    closeoutStateService = MockService(CloseoutStateService);
-
-    estimatesFacade = MockService(HcuiEstimatesFacade, {
+    estimatesApi = MockService(EstimatesApi, {
       selectedEstimate$: of({ version: 1 } as Estimate),
     });
 
@@ -78,8 +74,7 @@ describe('BreakmasterComponent', () => {
       ],
       providers: [
         { provide: CloseoutFacade, useValue: closeoutFacade },
-        { provide: CloseoutStateService, useValue: closeoutStateService },
-        { provide: HcuiEstimatesFacade, useValue: estimatesFacade },
+        { provide: EstimatesApi, useValue: estimatesApi },
       ],
     }).compileComponents();
 

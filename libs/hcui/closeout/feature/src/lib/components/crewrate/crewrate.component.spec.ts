@@ -12,20 +12,15 @@ import {
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { By } from '@angular/platform-browser';
-import { CloseoutStateService } from '../../application-services/closeout-state.service';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('CrewrateComponent', () => {
   let component: CrewrateComponent;
   let fixture: ComponentFixture<CrewrateComponent>;
   let closeoutFacadeStub: CloseoutFacade;
-  let closeoutStateService: CloseoutStateService;
+  let featureFlagsApi: FeatureFlagsApi;
 
   let dummyPayload: LaborPayloadModel;
-
-  const featureToggleData = {
-    TruEst_UKLicense: true,
-  } as FeatureToggleData;
 
   beforeEach(() => {
     dummyPayload = {
@@ -51,14 +46,16 @@ describe('CrewrateComponent', () => {
     closeoutFacadeStub = MockService(CloseoutFacade);
     closeoutFacadeStub.labor$ = of(dummyPayload);
 
-    closeoutStateService = MockService(CloseoutStateService);
-    closeoutStateService.featureFlagData$ = of(featureToggleData);
+    featureFlagsApi = MockService(FeatureFlagsApi,{
+      isUkLicenseFlag$: of(true),
+    });
+    
 
     TestBed.configureTestingModule({
       declarations: [CrewrateComponent, MockComponent(SwitchRateComponent)],
       providers: [
         { provide: CloseoutFacade, useValue: closeoutFacadeStub },
-        { provide: CloseoutStateService, useValue: closeoutStateService },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
       ],
       imports: [
         DevextremeTestDoublesModule,
@@ -237,7 +234,7 @@ describe('CrewrateComponent', () => {
 
     describe('US License', () => {
       it('should check no. of visible columns', () => {
-        closeoutStateService.featureFlagData$ = of({ TruEst_UKLicense: false } as FeatureToggleData);
+        featureFlagsApi.isUkLicenseFlag$ = of(false);
 
         fixture = TestBed.createComponent(CrewrateComponent);
         component = fixture.componentInstance;
