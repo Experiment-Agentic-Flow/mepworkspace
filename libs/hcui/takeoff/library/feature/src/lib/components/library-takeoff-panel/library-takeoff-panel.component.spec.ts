@@ -15,13 +15,23 @@ import { of } from 'rxjs';
 import { HcuiTakeoffLibraryFeatureStateService } from '../../application-services/state.service';
 import { LibraryTakeoffDetailComponent } from '../library-takeoff-detail/library-takeoff-detail.component';
 import { LibraryTakeoffPanelComponent } from './library-takeoff-panel.component';
-import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
+import { WbsExtendedSelectionComponent, WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { signal } from '@angular/core';
 
 describe('LibraryTakeoffPanelComponent', () => {
+  let featureFlagsApi: FeatureFlagsApi;
+  let libraryTakeoffPanelFacade: LibraryTakeoffPanelFacade;
+  let stateService: HcuiTakeoffLibraryFeatureStateService;
+
   beforeEach(async () => {
-    const libraryTakeoffPanelFacade = MockService(LibraryTakeoffPanelFacade);
-    const stateService = MockService(HcuiTakeoffLibraryFeatureStateService, {
+    libraryTakeoffPanelFacade = MockService(LibraryTakeoffPanelFacade);
+    stateService = MockService(HcuiTakeoffLibraryFeatureStateService, {
       currency$: of('USD'),
+    });
+
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: () => signal(false),
     });
 
     await TestBed.configureTestingModule({
@@ -43,15 +53,19 @@ describe('LibraryTakeoffPanelComponent', () => {
         MockComponent(AutoFittingsComponent),
         MockComponent(WbsExtendedSelectionComponent),
         MockComponent(TakeoffPricingAndLaborComponent),
+        MockComponent(WbsSelectComponent),
       ],
-      providers: [{ provide: HcuiTakeoffLibraryFeatureStateService, useFactory: () => stateService }],
+      providers: [
+        { provide: HcuiTakeoffLibraryFeatureStateService, useFactory: () => stateService },
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
+      ],
     }).compileComponents();
 
     TestBed.overrideProvider(LibraryTakeoffPanelFacade, { useFactory: () => libraryTakeoffPanelFacade });
   });
 
   afterEach(() => {
-    jest.resetAllMocks()
+    jest.resetAllMocks();
   });
 
   it('should create', () => {

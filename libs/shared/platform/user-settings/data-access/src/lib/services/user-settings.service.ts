@@ -1,6 +1,6 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { UserSettingsData } from '@hcworkspace/ecui/ui-common-model';
+import { UserSettingsData } from '@hcworkspace/shared/platform/user-settings-model';
 import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { UserSettingsConfig } from '../config/user-settings.config';
