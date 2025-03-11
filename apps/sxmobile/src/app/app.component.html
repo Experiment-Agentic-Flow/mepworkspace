@@ -1,5 +1,6 @@
-<div class="h-100" [ngClass]="{'tablet-view': tabletView}">
-  <mep-sidebar [ngClass]="{'d-none': (navigationFacade.isSidebarExpanded$ | async) === false}" [projects]="allUserProjectsItems"></mep-sidebar>
+<div class="h-100" [ngClass]="{'tablet-view': tabletView}" id="mainContentWrapper">
+  <mep-sidebar [ngClass]="{'d-none': (navigationFacade.isSidebarExpanded$ | async) === false}"
+               [projects]="allUserProjectsItems"></mep-sidebar>
   <mep-layout [navSettingsIconsVisible]="true"></mep-layout>
   <mep-navigation-bar *ngIf="navigationBar"></mep-navigation-bar>
   <mep-custom-toast #toast></mep-custom-toast>
