@@ -8,18 +8,16 @@ import {
   WbsItemDto,
   WbsLoadSaveService,
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { UserDataModelValue } from '../models/user-app-data-model';
-import { ChangeType } from '@hcworkspace/ecui/utils-common-model';
-import { StateService } from '../application-services/state.service';
+import { UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 import { KeyboardEventKey, SearchState, UiCommonModule } from "@hcworkspace/ecui/ui-common";
 import { WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { WbsHierarchy, WbsItem, WbsType, BrowserListWbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { WbsHierarchy, WbsItem, BrowserListWbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { ChooseWbsItemComponent } from './choose-wbsitem.component';
 import { EstimateClItemRowComponent } from '../add-estimate-item/estimate-cl-items/estimate-cl-item-row/estimate-cl-item-row.component';
 import { EstimateWbsItemRowComponent } from '../add-estimate-item/estimate-wbs-items/estimate-wbs-item-row/estimate-wbs-item-row.component';
 import { EstimateWbsItemContainerComponent } from '../add-estimate-item/estimate-wbs-items/estimate-wbs-item-container/estimate-wbs-item-container.component';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { UserAppSettingManager } from '../user-appsettings/user-appsettings-manager';
+import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 import { SimpleChange } from '@angular/core';
 
 describe("ChooseWbsItemComponent", () => {

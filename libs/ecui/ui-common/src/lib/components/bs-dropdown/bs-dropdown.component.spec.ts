@@ -5,7 +5,6 @@ import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper"
 import { BsDropdownComponent } from "./bs-dropdown.component"
 import { Router } from "@angular/router";
 import { DropdownItem } from "./base-dropdown/base-dropdown";
-import { expireMcaaToken } from "@hcworkspace/hcui/mcaa/data-access";
 
 describe(BsDropdownComponent.name, () => {
   let component: BsDropdownComponent;

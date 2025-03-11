@@ -88,7 +88,6 @@ import {
   StateService as GraphicalTakeoffStateServiceInterface,
 } from '@hcworkspace/ecui/graphical-takeoff/feature';
 import {
-  StateService as EcuiSharedComponentsStateServiceInterface,
   TwineSharedComponentsModule,
 } from '@hcworkspace/ecui/shared/components';
 import {
@@ -163,7 +162,6 @@ import { viewsConfig } from './module-configs/views.config';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
 import { EcuiGraphicalTakeoffStateService } from './module-services/ecui-graphical-takeoff-state.service';
-import { EcuiSharedComponentsStateService } from './module-services/ecui-shared-components-state.service';
 import { EcuiSharedCostLibraryStateService } from './module-services/ecui-shared-cost-library-state.service';
 import { EcuiSharedEstimatesStateService } from './module-services/ecui-shared-estimates-state.service';
 import { EcuiSharedTakeoffCalculatorStateService } from './module-services/ecui-shared-takeoff-calculator-state.service';
@@ -224,7 +222,6 @@ const env = browserWindow['__environment'] || {};
     },
     provideTranslocoLocale(),
     ApplicationSettingsFacade,
-    { provide: EcuiSharedComponentsStateServiceInterface, useExisting: EcuiSharedComponentsStateService },
     { provide: EcuiSharedCostLibraryStateServiceInterface, useExisting: EcuiSharedCostLibraryStateService },
     { provide: EcuiSharedEstimatesStateServiceInterface, useExisting: EcuiSharedEstimatesStateService },
     { provide: EcuiUiCommonStateServiceInterface, useExisting: EcuiUiCommonStateService },
