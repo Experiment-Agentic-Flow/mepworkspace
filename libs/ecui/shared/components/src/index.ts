@@ -10,7 +10,9 @@ export * from './add-estimate-item/estimate-wbs-items/estimate-wbs-item-row/esti
 export * from './add-estimate-item/estimate-wbs-items/estimate-wbs-item-container/estimate-wbs-item-container.component';
 export * from './add-estimate-item/estimate-cl-items/estimate-cl-item-row/estimate-cl-item-row.component';
 export * from './add-estimate-item/attributes/attribute/attribute.component';
-export * from './models/user-app-data-model';
+export * from './data-entry/formula-search-provider';
+export * from './data-entry/data-entry.component';
+export * from './data-entry/data-entry-logic';
 export * from './content-tree/content-tree-item';
-export * from './user-appsettings/user-appsettings-manager';
-export * from './application-services/state.service';
+export * from './wbs-row/wbs-row';
+export * from './wbs-row/wbs-row-interfaces';

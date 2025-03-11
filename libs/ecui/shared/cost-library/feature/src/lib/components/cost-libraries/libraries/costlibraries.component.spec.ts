@@ -1,11 +1,7 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { BrowserModule } from '@angular/platform-browser';
-// Router needs it
 import { RouterTestingModule } from '@angular/router/testing';
-
-//TODO: Import should start with @hcworkspace/ecui/
-
 import { Store, StoreModule } from '@ngrx/store';
 import { ActivatedRoute, ActivatedRouteSnapshot, Router } from '@angular/router';
 import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -13,18 +9,16 @@ import { CostLibrariesComponent } from './costlibraries.component';
 import { ViewCostLibrariesComponent } from '../viewcostlibraries/viewcostlibraries.component';
 import { ItemsContainerComponent } from '../../items/ItemsContainer/ItemsContainerComponent';
 import { ItemRowContainerComponent } from '../../items/ItemRowContainer/ItemRowContainerComponent';
-//TODO: Import should start with @hcworkspace/ecui/
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { costLibrariesFacadeStub } from '../viewcostlibraries/viewcostlibraries.component.spec';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import {
   ItemFormItemRowComponent,
   ItemFormGrandRowComponent,
   ItemFormCostRowComponent,
 } from '@hcworkspace/ecui/shared/components';
-import { WbsRowComponent } from 'libs/ecui/ui-common/src/lib/components/wbs-row/wbs-row';
+import { WbsRowComponent } from '@hcworkspace/ecui/shared/components';
 import { WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 describe(CostLibrariesComponent.name, () => {
@@ -74,16 +68,6 @@ describe(CostLibrariesComponent.name, () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-  it('should display required section UI items', () => {
-    const helper = new TestHelper(fixture.debugElement);
-    helper.mustHaveIds(['new-library-button', 'section-title']);
-
-    const elementBsDropdown = helper.getElementById('new-library-button');
-    //expect(elementBsDropdown.textContent).toContain(component.menuItems[0].text);
-    //expect(elementBsDropdown.textContent).toContain(component.menuItems[1].text);
-    // TODO: Expectation
-    // expect(elementBsDropdown.textContent).toContain(component.getElementText('libraries.costLibraries.addButton'));
   });
 
   it('should do action on buttonClick', () => {

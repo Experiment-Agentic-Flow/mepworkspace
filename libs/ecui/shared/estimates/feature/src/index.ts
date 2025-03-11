@@ -9,7 +9,6 @@ export * from './lib/components/item-explorer/item-explorer.component'
 export * from './lib/containers/estimates/estimates.component';
 export * from './lib/components/estimate/manage-totalspageitem/manage-totalspageitem.component';
 export * from './lib/components/estimate/helpers/EstimateChangeHelper';
-//export * from './lib/components/estimate/choose-box/choose-box.component';
 
 export * from './lib/data/Estimate';
 export * from './lib/data/EstimateItem';
@@ -21,7 +20,6 @@ export * from './lib/data/CostCenter';
 export * from './lib/data/TwineRec';
 export * from './lib/data/EstimateFieldsLoader';
 export * from './lib/data/WbsLink';
-//export * from './lib/data/WbsLike';
 export * from './lib/data/WbsHierarchy';
 export * from './lib/data/WbsType';
 export * from './lib/data/WbsItem';
