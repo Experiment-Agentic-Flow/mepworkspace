@@ -13,7 +13,7 @@ import { Observable, take } from 'rxjs';
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
-    HcuiTakeoffCoreFeatureModule
+    HcuiTakeoffCoreFeatureModule,
   ],
   templateUrl: './designation-takeoff-search.component.html',
   styleUrls: ['./designation-takeoff-search.component.scss'],
