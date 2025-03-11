@@ -1,26 +1,170 @@
+import { EventEmitter } from '@angular/core';
+import { FormControl, FormsModule, NgModel } from '@angular/forms';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { LoadVoltageDropLimitComponent } from './load-voltage-drop-limit.component';
-import { LoadFacade } from '../../../../../data-access/src/lib/+state/load.facade';
+import { of, EMPTY } from 'rxjs';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
-import { EMPTY } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 
-describe('LoadVoltageDropLimitComponent', () => {
+import { LoadVoltageDropLimitComponent } from './load-voltage-drop-limit.component';
+import { LoadFacade } from '../../../../../data-access/src/lib/+state/load.facade';
+import { VoltageDrop, VoltageDropOptions } from '../../../../../data-access/src';
+
+describe('LoadVoltageDropLimitComponent_Without_VoltageDrop_Data', () => {
   let component: LoadVoltageDropLimitComponent;
   let fixture: ComponentFixture<LoadVoltageDropLimitComponent>;
   let loadFacadeStub: LoadFacade;
   
   beforeEach(async () => {
     loadFacadeStub = MockService(LoadFacade);
+    
     loadFacadeStub.supplySecondaryV1Actual$ = EMPTY;
     loadFacadeStub.voltageDropLimitPercentage$ = EMPTY;
     loadFacadeStub.voltageDrop$ = EMPTY;
     loadFacadeStub.voltageDropOptions$ = EMPTY;
+
     spyOnAllFunctions(loadFacadeStub);
 
     await TestBed.configureTestingModule({
       imports: [
+        FormsModule,
+        LoadVoltageDropLimitComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        })
+      ],
+      providers: [{ provide: LoadFacade, useValue: loadFacadeStub }, provideMockStore()]
+
+    }).compileComponents();
+  });
+
+  function createComponent(){
+    fixture = TestBed.createComponent(LoadVoltageDropLimitComponent);
+    component = fixture.componentInstance;
+    fixture.detectChanges();
+  }
+
+  it('should create', () => {
+    createComponent();
+    expect(component).toBeTruthy();
+  });
+
+  it('should not show voltage drop', () =>{
+    createComponent();
+    expect(component.showVoltageDrop()).toBeFalse();
+  });
+});
+
+describe('LoadVoltageDropLimitComponent_With_VoltageDrop_Data', () => {
+  let component: LoadVoltageDropLimitComponent;
+  let fixture: ComponentFixture<LoadVoltageDropLimitComponent>;
+  let loadFacadeStub: LoadFacade;
+  
+  beforeEach(async () => {
+    loadFacadeStub = MockService(LoadFacade);
+    
+    loadFacadeStub.supplySecondaryV1Actual$ = of(1);
+
+    loadFacadeStub.voltageDropLimitPercentage$ = of(1);
+
+    loadFacadeStub.voltageDrop$ = of({
+      limitPercentage: 1,
+      useGlobalLimit: true,
+      value: 1
+    } as VoltageDrop);
+
+    loadFacadeStub.voltageDropOptions$ = of({
+      useGlobalLimit: { available: true, notAvailableReason: '' },
+      limitPercentage: {
+        minValue: 0,
+        minValueInclusive: true,
+        maxValue: 100,
+        maxValueInclusive: true,
+        available: true,
+        notAvailableReason: '',
+        decimalPlaces: 2,
+        additionalInfo: '',
+        selectAlternativeStep: 0,
+        preferredAlternativeValue: 0
+      },
+      isFedBySupply: true,
+      localMinVoltage: {
+        minValue: 0,
+        minValueInclusive: true,
+        maxValue: 100,
+        maxValueInclusive: true,
+        available: true,
+        notAvailableReason: '',
+        decimalPlaces: 2,
+        selectAlternativeStep: 1,
+        preferredAlternativeValue: 0,
+        additionalInfo: ''
+      },
+      supplySecondaryV1Actual: 1,
+      limitVoltDropApplied: {
+        minValue: -1.7976931348623157E+308,
+        minValueInclusive: true,
+        maxValue: 1.7976931348623157E+308,
+        maxValueInclusive: true,
+        available: true,
+        notAvailableReason: '',
+        decimalPlaces: 2,
+        additionalInfo: '',
+        selectAlternativeStep: 0,
+        preferredAlternativeValue: 0
+      },
+      wiringSystemLength: {
+        minValue: -1.7976931348623157E+308,
+        minValueInclusive: true,
+        maxValue: 1.7976931348623157E+308,
+        maxValueInclusive: true,
+        available: true,
+        notAvailableReason: '',
+        decimalPlaces: 3,
+        additionalInfo: '',
+        selectAlternativeStep: 0,
+        preferredAlternativeValue: 0
+      },
+      extraAllowance: {
+        minValue: -1.7976931348623157E+308,
+        minValueInclusive: true,
+        maxValue: 1.7976931348623157E+308,
+        maxValueInclusive: true,
+        available: true,
+        notAvailableReason: '',
+        decimalPlaces: 3,
+        additionalInfo: '',
+        selectAlternativeStep: 0,
+        preferredAlternativeValue: 0
+      },
+      totalAllowance: {
+        minValue: -1.7976931348623157E+308,
+        minValueInclusive: true,
+        maxValue: 1.7976931348623157E+308,
+        maxValueInclusive: true,
+        available: true,
+        notAvailableReason: '',
+        decimalPlaces: 3,
+        additionalInfo: '',
+        selectAlternativeStep: 0,
+        preferredAlternativeValue: 0
+      },
+      supplyId: null,
+      limitVoltDropAppliedValue: null,
+      wiringSystemLengthValue: 10,
+      extraAllowanceValue: null,
+      totalAllowanceValue: null
+    });
+
+    spyOnAllFunctions(loadFacadeStub);
+
+    await TestBed.configureTestingModule({
+      imports: [
+        FormsModule,
         LoadVoltageDropLimitComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -48,96 +192,7 @@ describe('LoadVoltageDropLimitComponent', () => {
 
   it('should show voltage drop', ()=>{
     createComponent();
-    let voltageDropOptions ={
-      useGlobalLimit:{ available: true, notAvailableReason: ''},
-      limitPercentage:{
-        minValue: 0,
-        minValueInclusive: true,
-        maxValue: 100,
-        maxValueInclusive: true,
-        available: true,
-        notAvailableReason: '',
-        decimalPlaces: 2,
-        selectAlternativeStep: 1,
-        preferredAlternativeValue: 0,
-        additionalInfo: ''
-       },
-       isFedBySupply: false,
-       localMinVoltage:{
-        minValue: 0,
-        minValueInclusive: true,
-        maxValue: 100,
-        maxValueInclusive: true,
-        available: true,
-        notAvailableReason: '',
-        decimalPlaces: 2,
-        selectAlternativeStep: 1,
-        preferredAlternativeValue: 0,
-        additionalInfo: ''
-       },
-       supplySecondaryV1Actual: 0,
-       limitVoltDropApplied:{
-        minValue: -1.7976931348623157E+308,
-        minValueInclusive: true,
-        maxValue: 1.7976931348623157E+308,
-        maxValueInclusive: true,
-        available: true,
-        notAvailableReason: '',
-        decimalPlaces: 2,
-        selectAlternativeStep: 1,
-        preferredAlternativeValue: -1.7976931348623157E+308,
-        additionalInfo: ''
-       },
-       wiringSystemLength:{
-        minValue: -1.7976931348623157E+308,
-        minValueInclusive: true,
-        maxValue: 1.7976931348623157E+308,
-        maxValueInclusive: true,
-        available: true,
-        notAvailableReason: '',
-        decimalPlaces: 3,
-        selectAlternativeStep: 1,
-        preferredAlternativeValue: -1.7976931348623157E+308,
-        additionalInfo: ''
-       },
-       extraAllowance:{
-        minValue: -1.7976931348623157E+308,
-        minValueInclusive: true,
-        maxValue: 1.7976931348623157E+308,
-        maxValueInclusive: true,
-        available: true,
-        notAvailableReason: '',
-        decimalPlaces: 3,
-        selectAlternativeStep: 1,
-        preferredAlternativeValue: -1.7976931348623157E+308,
-        additionalInfo: ''
-       },
-       totalAllowance:{
-        minValue: -1.7976931348623157E+308,
-        minValueInclusive: true,
-        maxValue: 1.7976931348623157E+308,
-        maxValueInclusive: true,
-        available: true,
-        notAvailableReason: '',
-        decimalPlaces: 3,
-        selectAlternativeStep: 1,
-        preferredAlternativeValue: -1.7976931348623157E+308,
-        additionalInfo: ''
-       },
-       supplyId: null,
-       limitVoltDropAppliedValue: null,
-       wiringSystemLengthValue: 10,
-       extraAllowanceValue: null,
-       totalAllowanceValue: null
-    };
-    expect(component.showVoltageDrop(voltageDropOptions)).toBeTrue();
-
-  });
-
-  it('should not show voltage drop', () =>{
-    createComponent();
-    let voltageDropOptions = null;
-    expect(component.showVoltageDrop(voltageDropOptions)).toBeFalse();
+    expect(component.showVoltageDrop()).toBeTrue();
   });
 
   it('should show limit percentage', () =>{
@@ -375,43 +430,237 @@ describe('LoadVoltageDropLimitComponent', () => {
 
   it('should update limit percentage', ()=>{
     createComponent();
-    const mockEvent = { target: { valueAsNumber: 1 } } as unknown as Event;
-    let supplySecondaryV1Actual = 65;
-    let limitPercentageOpts = {
-      minValue: 0,
-      minValueInclusive: true,
-      maxValue: 100,
-      maxValueInclusive: true,
-      available: true,
-      notAvailableReason: '',
-      decimalPlaces: 2,
-      selectAlternativeStep: 1,
+
+    const model: Partial<NgModel> = {
+      control: new FormControl(),
+      name: 'mockName',
+      valueAccessor: null,
+      viewModel: null,
+      update: new EventEmitter(),
+      reset: () => {},
+      path: ['mockPath'],
+      valid: true,
+      invalid: false,
+      pending: false,
+      disabled: false,
+      enabled: true,
+      pristine: true,
+      dirty: false,
+      touched: false,
+      untouched: true,
+      statusChanges: of('VALID'),
+      valueChanges: of(null),
+      status: 'VALID',
+      errors: null,
+      hasError: () => false,
+      getError: () => null,
+      get value(): any {
+        return 1;
+      }
+    };
+
+    let limitPercentageOpts: VoltageDropOptions = {
+      useGlobalLimit: { available: true, notAvailableReason: '' },
+      limitPercentage: {
+        minValue: 0,
+        minValueInclusive: true,
+        maxValue: 100,
+        maxValueInclusive: true,
+        available: true,
+        notAvailableReason: '',
+        decimalPlaces: 2,
+        additionalInfo: '',
+        selectAlternativeStep: 0,
+        preferredAlternativeValue: 0
+      },
+      isFedBySupply: true,
+      localMinVoltage: {
+        minValue: 0,
+        minValueInclusive: true,
+        maxValue: 100,
+        maxValueInclusive: true,
+        available: true,
+        notAvailableReason: '',
+        decimalPlaces: 2,
+        selectAlternativeStep: 1,
       preferredAlternativeValue: 0,
       additionalInfo: ''
-     };
+      },
+      supplySecondaryV1Actual: 0,
+      limitVoltDropApplied: {
+        minValue: -1.7976931348623157E+308,
+        minValueInclusive: true,
+        maxValue: 1.7976931348623157E+308,
+        maxValueInclusive: true,
+        available: true,
+        notAvailableReason: '',
+        decimalPlaces: 2,
+        additionalInfo: '',
+        selectAlternativeStep: 0,
+        preferredAlternativeValue: 0
+      },
+      wiringSystemLength: {
+        minValue: -1.7976931348623157E+308,
+        minValueInclusive: true,
+        maxValue: 1.7976931348623157E+308,
+        maxValueInclusive: true,
+        available: true,
+        notAvailableReason: '',
+        decimalPlaces: 3,
+        additionalInfo: '',
+        selectAlternativeStep: 0,
+        preferredAlternativeValue: 0
+      },
+      extraAllowance: {
+        minValue: -1.7976931348623157E+308,
+        minValueInclusive: true,
+        maxValue: 1.7976931348623157E+308,
+        maxValueInclusive: true,
+        available: true,
+        notAvailableReason: '',
+        decimalPlaces: 3,
+        additionalInfo: '',
+        selectAlternativeStep: 0,
+        preferredAlternativeValue: 0
+      },
+      totalAllowance: {
+        minValue: -1.7976931348623157E+308,
+        minValueInclusive: true,
+        maxValue: 1.7976931348623157E+308,
+        maxValueInclusive: true,
+        available: true,
+        notAvailableReason: '',
+        decimalPlaces: 3,
+        additionalInfo: '',
+        selectAlternativeStep: 0,
+        preferredAlternativeValue: 0
+      },
+      supplyId: null,
+      limitVoltDropAppliedValue: null,
+      wiringSystemLengthValue: 10,
+      extraAllowanceValue: null,
+      totalAllowanceValue: null
+    };
 
-     component.onUpdateLimitPercentage(mockEvent, limitPercentageOpts, supplySecondaryV1Actual);
+     component.onLimitPercentageEditComplete(model as NgModel, limitPercentageOpts);
      expect(loadFacadeStub.updateLimitPercentage).toHaveBeenCalled();
   });
 
   it('should update local min voltage', ()=>{
     createComponent();
-    const mockEvent = { target: { valueAsNumber: 1 } } as unknown as Event;
-    let supplySecondaryV1Actual = 65;
-    let localMinVoltageOpts = {
-      minValue: 0,
-      minValueInclusive: true,
-      maxValue: 100,
-      maxValueInclusive: true,
-      available: true,
-      notAvailableReason: '',
-      decimalPlaces: 2,
-      selectAlternativeStep: 1,
+
+    const model: Partial<NgModel> = {
+      control: new FormControl(),
+      name: 'mockName',
+      valueAccessor: null,
+      viewModel: null,
+      update: new EventEmitter(),
+      reset: () => {},
+      path: ['mockPath'],
+      valid: true,
+      invalid: false,
+      pending: false,
+      disabled: false,
+      enabled: true,
+      pristine: true,
+      dirty: false,
+      touched: false,
+      untouched: true,
+      statusChanges: of('VALID'),
+      valueChanges: of(null),
+      status: 'VALID',
+      errors: null,
+      hasError: () => false,
+      getError: () => null,
+      get value(): any {
+        return 1;
+      }
+    };
+
+    let localMinVoltageOpts: VoltageDropOptions = {
+      useGlobalLimit: { available: true, notAvailableReason: '' },
+      limitPercentage: {
+        minValue: 0,
+        minValueInclusive: true,
+        maxValue: 100,
+        maxValueInclusive: true,
+        available: true,
+        notAvailableReason: '',
+        decimalPlaces: 2,
+        additionalInfo: '',
+        selectAlternativeStep: 0,
+        preferredAlternativeValue: 0
+      },
+      isFedBySupply: true,
+      localMinVoltage: {
+        minValue: 0,
+        minValueInclusive: true,
+        maxValue: 100,
+        maxValueInclusive: true,
+        available: true,
+        notAvailableReason: '',
+        decimalPlaces: 2,
+        selectAlternativeStep: 1,
       preferredAlternativeValue: 0,
       additionalInfo: ''
-     };
+      },
+      supplySecondaryV1Actual: 1,
+      limitVoltDropApplied: {
+        minValue: -1.7976931348623157E+308,
+        minValueInclusive: true,
+        maxValue: 1.7976931348623157E+308,
+        maxValueInclusive: true,
+        available: true,
+        notAvailableReason: '',
+        decimalPlaces: 2,
+        additionalInfo: '',
+        selectAlternativeStep: 0,
+        preferredAlternativeValue: 0
+      },
+      wiringSystemLength: {
+        minValue: -1.7976931348623157E+308,
+        minValueInclusive: true,
+        maxValue: 1.7976931348623157E+308,
+        maxValueInclusive: true,
+        available: true,
+        notAvailableReason: '',
+        decimalPlaces: 3,
+        additionalInfo: '',
+        selectAlternativeStep: 0,
+        preferredAlternativeValue: 0
+      },
+      extraAllowance: {
+        minValue: -1.7976931348623157E+308,
+        minValueInclusive: true,
+        maxValue: 1.7976931348623157E+308,
+        maxValueInclusive: true,
+        available: true,
+        notAvailableReason: '',
+        decimalPlaces: 3,
+        additionalInfo: '',
+        selectAlternativeStep: 0,
+        preferredAlternativeValue: 0
+      },
+      totalAllowance: {
+        minValue: -1.7976931348623157E+308,
+        minValueInclusive: true,
+        maxValue: 1.7976931348623157E+308,
+        maxValueInclusive: true,
+        available: true,
+        notAvailableReason: '',
+        decimalPlaces: 3,
+        additionalInfo: '',
+        selectAlternativeStep: 0,
+        preferredAlternativeValue: 0
+      },
+      supplyId: null,
+      limitVoltDropAppliedValue: null,
+      wiringSystemLengthValue: 10,
+      extraAllowanceValue: null,
+      totalAllowanceValue: null
+    };
 
-     component.onUpdateLocalMinVoltage(true, mockEvent, localMinVoltageOpts, supplySecondaryV1Actual);
+     component.onLocalMinVoltageEditComplete(model as NgModel, localMinVoltageOpts);
      expect(loadFacadeStub.updateLimitPercentage).toHaveBeenCalled();
   });
 
@@ -438,7 +687,9 @@ describe('LoadVoltageDropLimitComponent', () => {
   it('should return valid local min voltage', ()=>{
     createComponent();
     component.localMinVoltage = 5;
-    let localMinVoltageOpts = {
+    let localMinVoltageOpts: Partial<VoltageDropOptions> = {
+      isFedBySupply: true,
+      localMinVoltage:{
       minValue: 0,
       minValueInclusive: true,
       maxValue: 100,
@@ -449,8 +700,10 @@ describe('LoadVoltageDropLimitComponent', () => {
       selectAlternativeStep: 1,
       preferredAlternativeValue: 0,
       additionalInfo: ''
-     };
-    expect(component.isValidLocalMinVoltage(true, localMinVoltageOpts)).toBeTrue();
+     }
+    };
+
+    expect(component.isValidLocalMinVoltage(0, localMinVoltageOpts as VoltageDropOptions)).toBeTrue();
   });
 
   it('should return value for ui limit volt drop applied', ()=>{

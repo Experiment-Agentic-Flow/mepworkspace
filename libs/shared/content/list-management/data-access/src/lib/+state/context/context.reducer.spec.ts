@@ -7,6 +7,7 @@ describe('Context Reducer', () => {
   beforeEach(() => {
     initialState = {
       isSanitizedContentShown: false,
+      showOrderedContent: false,
     };
   });
   describe('showSanitizedContent', () => {
@@ -21,6 +22,18 @@ describe('Context Reducer', () => {
     });
   });
 
+  describe('showOrderedContent', () => {
+    it('should set showOrderedContent to true', () => {
+      const state = Object.freeze({ ...initialState });
+
+      const newState = contextReducer(state, ContextActions.showOrderedContent());
+      expect(newState).toEqual({
+        ...state,
+        showOrderedContent: true,
+      });
+    });
+  });
+
   describe('clearSanitizedView', () => {
     it('should set isSanitizedContentShown to false', () => {
       const state = Object.freeze({ ...initialState });
@@ -29,6 +42,7 @@ describe('Context Reducer', () => {
       expect(newState).toEqual({
         ...state,
         isSanitizedContentShown: false,
+        showOrderedContent: false,
       });
     });
   });

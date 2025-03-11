@@ -6,7 +6,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
-    <PackageReference Include="Selenium.WebDriver.ChromeDriver" Version="133.0.6943.9800" />
+    <PackageReference Include="Selenium.WebDriver.ChromeDriver" Version="134.0.6998.3500" />
     <PackageReference Include="SpecFlow.xUnit" Version="3.9.74" />
   </ItemGroup>
   <ItemGroup>

@@ -278,6 +278,21 @@ export class ToolbarButtonsConfig {
     dataTestId: 'canvasFreeHandHighlighter',
   };
 
+  readonly pen: ToolbarButtonData = {
+    onClick: () => {
+      this.sharedGraphicalTakeoffFacade.toggleCanvasTool({ name: AnnotationGroupType.pen });
+    },
+    isActive$: this.sharedGraphicalTakeoffFacade.canvasTool$.pipe(
+      map((canvasTools) => {
+        return canvasTools?.name === AnnotationGroupType.pen;
+      })
+    ),
+    isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
+    tooltipText$: of(this.translocoService.translate('takeoff.footer.pen')),
+    icon$: of({ svgSrc: this.assetPath('pen.svg') }),
+    dataTestId: 'canvasToolPen',
+  };
+
   readonly dimension: ToolbarButtonData = {
     onClick: () => {
       this.sharedGraphicalTakeoffFacade.toggleCanvasTool({ name: AnnotationGroupType.dimension });

@@ -23,18 +23,18 @@ import {
   EstimatesFacade,
   EstimateItemHistoryService,
   EstimateItemsFacade,
-  BrowserListItem,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { filter, takeUntil } from 'rxjs/operators';
 import { Subject, forkJoin, Subscription } from 'rxjs';
-import { SpreadsheetComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet.component';
+import { FindCommandExecuter, SpreadsheetComponent } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import {
-  GridOptions,
-  GridOptionsPopupComponent,
-} from 'libs/ecui/ui-common/src/lib/components/spreadsheet/grid-options-popup.component';
+  GridOptionsPopupComponent, ContextMenu
+} from '@hcworkspace/ecui/shared/spreadsheet/feature';
+import { GridOptions } from '@hcworkspace/ecui/ui-common-model';
 import { Transition } from './view/transition';
 import { TranslocoService } from '@ngneat/transloco';
-import { ContextMenu, EmptyStateData } from "@hcworkspace/ecui/ui-common";
+import { EmptyStateData } from "@hcworkspace/ecui/ui-common";
+import { ToolbarHelper, ToolbarItem } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import {
   WbsTypeClients,
   WbsEstimateIntersectDto,
@@ -43,7 +43,7 @@ import {
 
 import { WbsHierarchy as WbsHierarchyVM } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
-import { UnitCustomEditor } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/unit-editor/unit-editor.component';
+import { UnitCustomEditor } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 
 import {
   DisplayCategory,
@@ -69,7 +69,6 @@ import {
 import {
   BsSimpleModalComponent,
   ChooseBoxComponent,
-  FindCommandExecuter,
   FindCommandNames,
   FindState,
   IsChoosable,
@@ -83,6 +82,7 @@ import { EstimateItemHelper } from './helpers/EstimateItemHelper';
 import { FormulaEngineManager } from './view/formulaengine-manager';
 import { FormulaRepository, AssemblyFormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { AddEstimateItemComponent } from '@hcworkspace/ecui/shared/components';
+import { ChooseWbsItemComponent } from '@hcworkspace/ecui/shared/components';
 import { SidePanelComponent } from 'libs/ecui/ui-common/src/lib/components/side-panel/side-panel.component';
 import {
   BsConfirmModalComponent,
@@ -98,10 +98,8 @@ import { MoreKeys } from 'libs/ecui/ui-common/src/lib/components/more-menu/more-
 import { FormulaEngineService } from '@hcworkspace/ecui/shared/formula-engine/data-access';
 import {
   CommandRouter,
-  ContextMenuCommand,
   KeyboardEventKey,
   PanelToolbarHelper,
-  SpreadsheetRowCellCommandNames,
   ViewConditionInfo,
   ViewInfo,
   ViewInfoKeys,
@@ -115,21 +113,20 @@ import {
   ViewPopupComponent,
   TextInputComponent,
 } from '@hcworkspace/ecui/ui-common';
-import { SpreadsheetClipboard } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet-clipboard/spreadsheet-clipboard';
+import { SpreadsheetClipboard } from '@hcworkspace/ecui/ui-common';
 import { UnitsFacade, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { Estimate, EstInfo } from '../../data/Estimate';
 import { EstimateItem, EstimateItemParentFooter, EstimateItemParentHeader } from '../../data/EstimateItem';
 import { TotalsPageItem } from '../../data/totalspageitem';
-import { ViewColumnInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info';
-import { ViewInfoLoader } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info-loader';
+import { ViewColumnInfo } from '@hcworkspace/ecui/ui-common'
+import { ViewInfoLoader } from '../../views/view-info-loader';
 import { TotalsPageRowItem, TotalsPageRowItemType } from '../../data/totalspagerowitem';
-import { ViewSelection } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-selection';
+import { ViewSelection } from '@hcworkspace/ecui/ui-common';
 import { EstimateFieldsLoader } from '../../data/EstimateFieldsLoader';
 import { TotalsPageItemDto } from '../../data/totalspageitemdto';
 import { EstimateDataAccess } from '../../services/EstimateDataAccess';
 import { EstimateItemNotifier, EstimateViewRecManager } from '../../data/EstimateViewRecManager';
 import { TypeId } from '../../data/TypeId';
-import { ToolbarHelper } from './helpers/ToolbarHelper';
 import { UnitRepository, UnitService } from '@hcworkspace/ecui/shared/units/data-access';
 import { ModalAdapter } from 'libs/ecui/ui-common/src/lib/components/modals/modal-adapter';
 import { EstimateItemCommandExecuter } from './services/estimateitem-commandexecuter';
@@ -142,6 +139,7 @@ import { HostListener } from '@angular/core';
 import { EstimateViewSortOrGroup } from '../../views/EstimateViewSortOrGroup';
 import { EstimateStatusBar } from './estimate-statusbar';
 import {
+  BrowserListItem,
   CostCategory,
   CostLibraryDto,
   CostLibraryItemService,
@@ -156,20 +154,20 @@ import { Pass, PassType } from '../../data/pass';
 import { TrackableChangeDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { EstimateWbsComponent } from './estimate-wbs/estimate-wbs/estimate-wbs.component';
 import { ItemExplorerComponent } from '../item-explorer/item-explorer.component';
-import { UserAppDataViewModel } from '@hcworkspace/ecui/shared/components';
-import { RepriceComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/reprice/reprice.component';
-import { RepriceDetails } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/reprice/helpers/RepriceEstimateItem';
+import { UserAppDataViewModel } from '@hcworkspace/ecui/ui-common-model';
+import { RepriceComponent } from '../reprice/reprice.component';
+import { RepriceDetails } from '../reprice/helpers/RepriceEstimateItem';
 import { WbsClientInfo } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
 import { WbsItem } from '../../data/WbsItem';
 import { WbsType } from '../../data/WbsType';
 import { WbsHierarchy } from '../../data/WbsHierarchy';
-import { SelectDialogComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/select-dialog/select-dialog.component';
-import { selectionInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/select-dialog/selection-model';
+import { ContextMenuCommand, SelectDialogComponent, SpreadsheetRowCellCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
+import { selectionInfo } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { EstimateItemCommandNames } from './services/estimateitem-commandnames';
+import { EstimateItemCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 
 import { DefaultTwineViews } from '../../views/DefaultTwineViews';
-import { TablePopupComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/table-popup/table-popup.component';
+import { TablePopupComponent } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import {
   KeyQuantityType,
   KeyQuantityTypeDto,
@@ -202,7 +200,7 @@ import {
 } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { CostItem } from '../../data/CostItem';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { UserDataModelValue } from '@hcworkspace/ecui/shared/components';
+import { UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 
 export enum PtbItemNames {
   estimateInfo = "estimateInfo",
@@ -308,6 +306,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   @ViewChild("spreadsheet") spreadsheet: SpreadsheetComponent;
   @ViewChild("estimateAddItemPopup") estimateAddItemPopup: BsComponentModalComponent;
   @ViewChild("estimateAddItem") estimateAddItem: AddEstimateItemComponent;
+  @ViewChild("chooseWbsItemDialog") chooseWbsItemDialog: BsComponentModalComponent;
+  @ViewChild("chooseWbsItemComponent") chooseWbsItemComponent: ChooseWbsItemComponent;
   @ViewChild("sidePanel") sidePanel: SidePanelComponent;
   @ViewChild("viewModal") viewModal: BsComponentModalComponent;
   @ViewChild("viewPopup") viewPopup: ViewPopupComponent;
@@ -370,11 +370,25 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
   readonly fieldNameForAlternateIds = Estimate.nameof("info") + "." + EstInfo.nameof("alternateWbsTypeIds");
 
+  toolbarItems: ToolbarItem[] = [
+    new ToolbarItem('refresh', 'refresh', SpreadsheetRowCellCommandNames.Refresh),
+    new ToolbarItem('undo', 'undo', SpreadsheetRowCellCommandNames.Undo),
+    new ToolbarItem('redo', 'redo', SpreadsheetRowCellCommandNames.Redo),
+    new ToolbarItem('addNew', 'add', SpreadsheetRowCellCommandNames.AddNew),
+    new ToolbarItem('delete', 'delete', SpreadsheetRowCellCommandNames.Delete),
+    new ToolbarItem('cut', 'content_cut', SpreadsheetRowCellCommandNames.ClipboardCut),
+    new ToolbarItem('copy', 'content_copy', SpreadsheetRowCellCommandNames.ClipboardCopy),
+    new ToolbarItem('paste', 'content_paste', SpreadsheetRowCellCommandNames.ClipboardPaste),
+    new ToolbarItem('reprice', 'reprice.svg', EstimateItemCommandNames.RepriceEstimateItem, true),
+    new ToolbarItem('print', 'print', SpreadsheetRowCellCommandNames.PrintView),
+    new ToolbarItem('export', 'content_export', SpreadsheetRowCellCommandNames.ExportView)
+  ];
+
   // Helpers
   // tslint:disable: member-ordering
   readonly chipHelper: ChipHelper = new ChipHelper(this.viewState);
   readonly panelToolbarHelper: PanelToolbarHelper = new PanelToolbarHelper(this.createPanelToolbarItems());
-  readonly toolbarHelper: ToolbarHelper = new ToolbarHelper(this.translation);
+  readonly toolbarHelper: ToolbarHelper = new ToolbarHelper(this.translation, this.toolbarItems);
 
   private _gridOptions: GridOptions;
   get gridOptions() {
@@ -1777,6 +1791,11 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.translationLanguageChanged = undefined;
     }
 
+    if (this.transition.translationLanguageChanged) {
+      this.transition.translationLanguageChanged.destroy();
+      this.transition.translationLanguageChanged = undefined;
+    }
+ 
     if (this._selectionChangedSubscription) {
       this._selectionChangedSubscription.unsubscribe();
       this._selectionChangedSubscription = undefined;
@@ -1814,6 +1833,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.modalAdapters.push(
       new ModalAdapter("estimateItemExplorer", this.itemExplorerDialog, this.itemExplorerComponent)
     );
+    this.modalAdapters.push(new ModalAdapter("chooseWbsItem", this.chooseWbsItemDialog, this.chooseWbsItemComponent));    
     this.modalAdapters.push(new ModalAdapter("chooseBox", this.chooseBoxDialog, this.chooseBoxComponent));    
     this.modalAdapters.push(new ModalAdapter("chooseCrew", this.chooseCrewDialog, this.chooseCrewComponent)
     );    
@@ -1858,6 +1878,21 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     }
   }
 
+  showChooseWbsItemDialog() {
+    this.executeCommand(EstimateItemCommandNames.ChooseWbsItem);
+  }
+
+  closeChooseWbsItemDialog(event: string, confirmClicked: boolean) {
+    const modalAdapter = this.modalAdapters.firstOrDefault(mw => mw.id == "chooseWbsItem");
+    if (modalAdapter) {
+      if (confirmClicked) {
+        modalAdapter.confirmClicked(event);
+      } else {
+        modalAdapter.cancelClicked();
+      }
+    }
+  }
+
   get viewTypeIsEstimateItem(): boolean {
     const viewInfo = this.viewState.getViewInfo();
     return viewInfo && viewInfo.viewRecTypeId === TypeId.EstimateItem;
@@ -1877,7 +1912,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     return true;
   }
 
-  closeEstimateAddItemPopup(event: [AddEstimateTakeoffItem[], string[]], confirmClicked: boolean) {
+  closeEstimateAddItemPopup(event: { takeoffItems?: AddEstimateTakeoffItem[], attributeWbsTypeIds?: string[]}, confirmClicked: boolean) {
     if (this.estimateAddItemPopup) {
       // Hide it first or it'll cover busy spinner
       this.estimateAddItemPopup.hide();
@@ -1885,8 +1920,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       //this.estimateAddItem.clear();
     }
 
-    if (confirmClicked && event[0]) {
-      const takeoffItems = event[0] as AddEstimateTakeoffItem[];
+    if (confirmClicked && event?.takeoffItems) {
+      const takeoffItems = event.takeoffItems;
       if (takeoffItems.length) {
         this.estimateIsLoading = true;
 
@@ -1904,7 +1939,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     }
 
     //save selected wbs attributes even if cancel the dialog
-    this.estimate.info.attributeWbsTypeIds = event[1];
+    this.estimate.info.attributeWbsTypeIds = event.attributeWbsTypeIds ?? [];
     this.transition.updateEstimate();
   }
 
@@ -2358,8 +2393,28 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   confirmSaveViewCancel() {
-    this.restoreView(this.viewState.getViewInfo());
-    this.changeViewOrDeactivate();
+    const view = this.viewState.getViewInfo();
+
+    if (this.deactivating) {
+      // For TakeoffView Save As
+      this.restoreView(view);
+      this.doneDeactivating();
+    } else {
+      // SaveAs cancelled, so undo view if changed
+      if (view.changedByUser) {
+        // MEPTW-3034, Clicking on the cancel button in the save current view as prompt should not save/restore the changes
+        // MEPTW-4429
+        if (this.viewToChangeToId && this.selectedEstimateViewId !== this.viewToChangeToId) {
+          this.restoreView(view);
+        }
+        // Edited view is restored, so reset its conditions
+        this.chipHelper.resetConditions();
+      }
+      if (this.viewToChangeToId) {
+        this.doChangeView();
+        this.viewToChangeToId = undefined;
+      }
+    }
   }
 
   // editColumnLabel(columnIndex: number) {
@@ -2392,6 +2447,15 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     return this.promptSaveSubject.emit(true);
   }
 
+  // Moved from ViewState to break cyclic dependencies, since that is in ui-common and ViewInfoLoader is in shared estimates feature
+  private restoreViewFromViewInfoLoader(viewState: ViewState, view: ViewInfo, viewInfoLoader: ViewInfoLoader): ViewInfo {
+    const found = viewInfoLoader.restoreView(view);
+    if (viewState._viewInfo && viewState._viewInfo.id === view.id) {
+      viewState._viewInfo = found;
+    }
+    return found;
+  }
+
   private restoreView(view: ViewInfo): ViewInfo {
     let found: ViewInfo;
     if (view.key == ViewInfoKeys.ItemTotalsByWbs) {
@@ -2399,7 +2463,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       found = this.views.firstOrDefault((uv) => uv.id === view.id);
     } else {
       const index = this.views.indexOf(this.views.mustFind((uv) => uv.id === view.id));
-      found = this.viewState.restoreView(view, this.viewInfoLoader);
+      found = this.restoreViewFromViewInfoLoader(this.viewState, view, this.viewInfoLoader);
       this.views[index] = found;
     }
 
@@ -3193,6 +3257,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   openChooseBoxDialog() {
+
     const modalAdapter = this.modalAdapters.firstOrDefault(ma => ma.id == "chooseBox");
 
     if (modalAdapter) {
@@ -3275,7 +3340,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   get chooseModalStyle(): { [key: string]: string } {
-    const style = { width: "500px", left: "calc(50% - 250px)", height: "auto" };
+    const style = { width: "600px", left: "calc(50% - 300px)", height: "auto" };
 
     return style;
   }
@@ -3303,7 +3368,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
       if (!(isCostCodeField || isCostCodeByNameField)) {
         if (this.isChoosable && this.isChoosable(row.dataItem, columnInfo.fieldName).canOpenChooser) {
-          this.openChooseBoxDialog();
+          //this.openChooseBoxDialog();
+          this.showChooseWbsItemDialog();          
         }
       } else {
         const cit = estItem.getCostItemAndTypeFromFieldName(columnInfo.fieldName);        
@@ -3345,8 +3411,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       case KeyboardEventKey.F2: {
         const selection = this.viewState.getSelection();
         if (selection.isSingleCell) {
-          //this.openChooseBox(selection.range.row1, selection.range.column1, "k");
-          this.openChooseBoxDialog();
+          //this.openChooseBoxDialog();
+          this.showChooseWbsItemDialog();
         }
 
         break;

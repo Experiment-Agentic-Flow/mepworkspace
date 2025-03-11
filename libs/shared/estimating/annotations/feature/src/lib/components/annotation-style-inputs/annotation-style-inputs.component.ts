@@ -24,7 +24,7 @@ import { debounceTime, distinctUntilChanged, filter, map, takeUntil } from 'rxjs
   selector: 'mep-annotation-style-inputs',
   templateUrl: './annotation-style-inputs.component.html',
   styleUrls: ['./annotation-style-inputs.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AnnotationStyleInputsComponent implements OnDestroy, AfterViewInit {
   @ViewChild('angleInput') angleInputCtrl: ElementRef<HTMLInputElement>;
@@ -196,6 +196,7 @@ export class AnnotationStyleInputsComponent implements OnDestroy, AfterViewInit 
           AnnotationGroupType.arrow,
           AnnotationGroupType.freehandHighlighter,
           AnnotationGroupType.lineHighlighter,
+          AnnotationGroupType.pen,
         ].includes(annotationGroupType) ||
         (AnnotationGroupType.dimension === annotationGroupType && selectedAnnotations[0]?.type === AnnotationType.line)
       );
@@ -218,6 +219,7 @@ export class AnnotationStyleInputsComponent implements OnDestroy, AfterViewInit 
         AnnotationGroupType.arrow,
         AnnotationGroupType.freehandHighlighter,
         AnnotationGroupType.lineHighlighter,
+        AnnotationGroupType.pen,
         AnnotationGroupType.note,
       ].includes(groupType);
     })
