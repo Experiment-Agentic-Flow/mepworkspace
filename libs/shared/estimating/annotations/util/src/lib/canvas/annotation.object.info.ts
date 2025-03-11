@@ -132,6 +132,7 @@ export class AnnotationObjectInfo {
       case AnnotationGroupType.circle:
       case AnnotationGroupType.dimension:
       case AnnotationGroupType.freehandHighlighter:
+      case AnnotationGroupType.pen:
       case AnnotationGroupType.image:
       case AnnotationGroupType.lengthTakeoff:
       case AnnotationGroupType.lineHighlighter:

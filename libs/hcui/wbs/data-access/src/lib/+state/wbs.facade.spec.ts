@@ -1,18 +1,18 @@
 import { TestBed } from '@angular/core/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { Tier, WbsNode, WbsTreeFilter } from '@hcworkspace/hcui/wbs/model';
+import { provideMockActions } from '@ngrx/effects/testing';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
+import { hot } from 'jasmine-marbles';
 import { EMPTY, of } from 'rxjs';
+import { WbsReferenceData } from '../models/wbsReferenceData';
+import { WbsRegion } from '../models/wbsRegion';
+import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import * as WbsActions from './wbs.actions';
 import { WbsFacade } from './wbs.facade';
-import { WbsRegion } from '../models/wbsRegion';
 import { WbsPartialState, WbsState } from './wbs.reducer';
 import { wbsQuery } from './wbs.selectors';
-import { WbsReferenceData } from '../models/wbsReferenceData';
-import { WbsTreeResponse } from '../models/wbsTreeResponse';
-import { provideMockActions } from '@ngrx/effects/testing';
-import { hot } from 'jasmine-marbles';
 
 describe('WbsFacade', () => {
   const initialState: WbsState = {
@@ -23,8 +23,8 @@ describe('WbsFacade', () => {
     deletedNodes: [],
     lastCreatedNode: <any>{ treeName: 'treeName' },
     nodesLoaded: false,
-    selectedNodesExtended: [],
-    selectedTagsForMultipleDuplicate: [],
+    suggestedTags: [],
+    selectedTags: [],
     additionalTreesToCreate: [],
     isWbsUpdateInProgress: false,
     defaultNodeCopies: [],
@@ -299,24 +299,24 @@ describe('WbsFacade', () => {
     expect(emits[0]).toEqual(expected);
   });
 
-  it('setSelectedNodesExtended() should dispatch an setSelectedNodesExtended() action', () => {
+  it('setSuggestedTags() should dispatch an setSuggestedTags() action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jest.fn(() => 'dispatch');
     const subject = TestBed.inject(WbsFacade);
 
-    subject.setSelectedNodesExtended([]);
+    subject.setSuggestedTags([]);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.setSelectedNodesExtended({ wbsNodesExtended: [] }));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.setSuggestedTags({ wbsNodesExtended: [] }));
   });
 
-  it('setSelectedTagsForMultipleDuplicate() should dispatch an setSelectedTagsForMultipleDuplicate() action', () => {
+  it('setSelectedTags() should dispatch an setSelectedTags() action', () => {
     const storeMock = TestBed.inject(Store);
     storeMock.dispatch = jest.fn(() => 'dispatch');
     const subject = TestBed.inject(WbsFacade);
 
-    subject.setSelectedTagsForMultipleDuplicate([]);
+    subject.setSelectedTags([]);
 
-    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.setSelectedTagsForMultipleDuplicate({ wbsNodesExtended: [] }));
+    expect(storeMock.dispatch).toHaveBeenCalledWith(WbsActions.setSelectedTags({ wbsNodesExtended: [] }));
   });
 
   it('setSelectedCategory() should dispatch the categorySelected() action', () => {
@@ -609,13 +609,6 @@ describe('WbsFacade', () => {
     expect(emits[0]).toEqual(expectedNodes);
   });
 
-  describe('isCreateWbsTagPopupVisible', () => {
-    it('should provide initial false value for isCreateWbsTagPopupVisible', () => {
-      const subject = TestBed.inject(WbsFacade);
-
-      expect(subject.isCreateWbsTagPopupVisible()).toBe(false);
-    });
-  });
   describe('categoryWbsTagId', () => {
     it('should provide initial value for categoryWbsTagId', () => {
       const subject = TestBed.inject(WbsFacade);
@@ -623,6 +616,7 @@ describe('WbsFacade', () => {
       expect(subject.categoryWbsTagId()).toBe('');
     });
   });
+
   describe('createNodeSuccess$', () => {
     it('should emit the createNodeSuccess action on createNodeSuccess$', (done) => {
       const action = WbsActions.createNodeSuccess({

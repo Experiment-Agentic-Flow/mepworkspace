@@ -6,6 +6,7 @@ import { DownloadFilesService, PopupControlService } from '@hcworkspace/vendorwe
 import {
   DownloadScreenType,
   DownloadState,
+  PopupResponse,
   PopupType,
   Product,
   ProductDetailsFile,
@@ -36,6 +37,8 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
   onlyITMOptionAvailable: boolean;
   onlyRFAOptionAvailable: boolean;
   isAllOptionAvailable: boolean;
+  itmSelectedCount: number;
+  rfaSelectedCount: number;
 
   constructor(
     private downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
@@ -54,16 +57,16 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
     this.subscribeToDownloading();
   }
 
-  download(downloadOption: string): void {
+  async download(downloadOption: string): Promise<void> {
+    const filesCount = downloadOption === ProductFileTypeEnum.ITM ? this.itmSelectedCount : this.rfaSelectedCount;
     this.isDownloadExpanded = false;
-    this.downloadOption = downloadOption;
-    if (!this.hideRoutePopup) {
-      this.showRouteFolderPopup();
+    if (downloadOption !== MultiDownloadOptions.ALL && filesCount !== this.selectedProducts.length) {
+      const userResponse = await this.showConfirmDownloadPopup(downloadOption, filesCount);
+      if (userResponse === PopupResponse.Download) {
+        this.handleDownloadOption(downloadOption);
+      }
     } else {
-      this.fileDownloadService.downloadFilesInit.next({
-        screenType: DownloadScreenType.ProductView,
-        initDownload: true,
-      });
+      this.handleDownloadOption(downloadOption);
     }
   }
 
@@ -182,20 +185,57 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
   private updateFileTypeAvailability(selectedProducts: Product[]): void {
     const result = selectedProducts.reduce(
       (acc, product) => {
-        if (!product.fileTypes.every((type) => type === ProductFileTypeEnum.ITM)) {
-          acc.onlyITM = false;
+        if (product.fileTypes.includes(ProductFileTypeEnum.ITM)) {
+          acc.itmCount++;
         }
-        if (!product.fileTypes.every((type) => type === ProductFileTypeEnum.RFA)) {
-          acc.onlyRFA = false;
+        if (product.fileTypes.includes(ProductFileTypeEnum.RFA)) {
+          acc.rfaCount++;
         }
         return acc;
       },
-      { onlyITM: true, onlyRFA: true }
+      { itmCount: 0, rfaCount: 0 }
     );
-    
 
-    this.onlyITMOptionAvailable = result.onlyITM;
-    this.onlyRFAOptionAvailable = result.onlyRFA;
-    this.isAllOptionAvailable = !result.onlyITM && !result.onlyRFA;
+    this.itmSelectedCount = result.itmCount;
+    this.rfaSelectedCount = result.rfaCount;
+
+    this.onlyITMOptionAvailable = result.itmCount === selectedProducts.length && result.rfaCount === 0;
+    this.onlyRFAOptionAvailable = result.rfaCount === selectedProducts.length && result.itmCount === 0;
+    this.isAllOptionAvailable = result.itmCount > 0 && result.rfaCount > 0;
+  }
+
+  private async showConfirmDownloadPopup(downloadOption: string, filesCount: number): Promise<PopupResponse> {
+    this.popupControlService.setConfirmDownloadPopupDescription(
+      downloadOption.toUpperCase(),
+      filesCount,
+      this.selectedProducts.length
+    );
+    this.popupControlService.switchPopup(true, PopupType.ConfirmDownload);
+
+    return new Promise<PopupResponse>((resolve) => {
+      this.popupControlService.popupResponse.subscribe((response) => {
+        if (response) {
+          resolve(response);
+          this.popupControlService.resetPopupResponse();
+        }
+      });
+    });
+  }
+
+  private handleDownloadOption(downloadOption: string): void {
+    this.downloadOption = downloadOption;
+
+    if (!this.hideRoutePopup) {
+      this.showRouteFolderPopup();
+    } else {
+      this.triggerFileDownload();
+    }
+  }
+
+  private triggerFileDownload(): void {
+    this.fileDownloadService.downloadFilesInit.next({
+      screenType: DownloadScreenType.ProductView,
+      initDownload: true,
+    });
   }
 }

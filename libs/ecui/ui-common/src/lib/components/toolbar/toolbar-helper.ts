@@ -15,22 +15,23 @@ export class ToolbarItem {
   }
 }
 
-// This is in progress, we are transitioning away from the ToolbarHelper in estimate/feature.  But we have to be careful because weird things
-// have happened with the estimate/feature ToolbarHelper where TWINE just started failing on startup and companined about a partituclar coponent not being
-// initialized, and more recently the ui-common UnitTest started failing before running due to an uninitialized component.  And these failures made no sense!!!
-// So any adjustements to TooolbarHelper in estimate/feature is perilous!  Be careful and rerun TWINE and rerun UTs frequently if you make any changes there.
 export class ToolbarHelper {
   protected readonly _items: ToolbarItem[];
   readonly findItems: ToolbarItem[];
   readonly findItem: ToolbarItem;
 
+  findTextInputPlaceHolder: string;
+
   get items() { return this._items.filter(it => it.visible) }
   set items(elems: ToolbarItem[]) { this._items.clear(); elems.forEach(elem => this._items.push(elem)); }
 
   constructor(public translation: TranslocoService, items: ToolbarItem[] = []) {
+
     this._items = items;
 
     this.findItem = new ToolbarItem('find', 'search', FindCommandNames.ToggleFind);
+    this.findItem.toolTip = ToolbarHelper.commandToToolTip(this.translation, this.findItem.cmdName);
+    this.findTextInputPlaceHolder = this.translation.translate("commands.placeholders.find.FindTextInput");
 
     this.findItems = [
       new ToolbarItem('findNext', 'chevron_down', FindCommandNames.FindNext),
@@ -41,8 +42,16 @@ export class ToolbarHelper {
 
   }
 
+  changeView(viewSupportsClipboard: boolean) {
+    ['delete', 'cut', 'copy', 'paste'].forEach(id => this.getItem(id).visible = viewSupportsClipboard);
+  }
+
   updateTooltips(selection: ViewSelection, clipboard: SpreadsheetClipboard, undoRedoStack: UndoRedoStack) {
+      this.findItem.toolTip = ToolbarHelper.commandToToolTip(this.translation, this.findItem.cmdName);
+      this.findTextInputPlaceHolder = this.translation.translate("commands.placeholders.find.FindTextInput");
+
       this._items.forEach(item => item.toolTip = ToolbarHelper.commandToToolTip(this.translation, item.cmdName));
+      
       if (!selection) {
           return;
       }
