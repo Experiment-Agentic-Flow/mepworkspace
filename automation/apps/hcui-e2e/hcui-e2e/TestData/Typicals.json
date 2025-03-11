@@ -490,7 +490,7 @@
     "TotalPrice": "1,018.80",
     "TotalLabor": "20.000"
   },
-  //[22] After editing typical - changes net price of a line item
+  //[22] After editing values of a typical line items
   {
     "TypicalName": "Typical1",
     "ItemDescription": "Typical1",
@@ -508,11 +508,11 @@
     "Count": "4.00",
     "Price": "477.27",
     "DiscountMultiplier": "",
-    "NetPrice": "452.46",
+    "NetPrice": "8.90",
     "PriceUnit": "",
     "Labor": "1,007.393",
     "LaborUnit": "",
-    "TotalPrice": "1,809.83",
+    "TotalPrice": "35.61",
     "TotalLabor": "4,029.570",
     "Origin": "Manual",
     "Source": "Typical"
