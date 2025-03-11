@@ -5,11 +5,10 @@ import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 
 import { BsConfirmModalComponent, ConfirmModalData, NumberConfig } from './bs-confirm-modal.component';
 
-import { CostCenterDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { ModalAdapter } from '@hcworkspace/ecui/ui-common';
+import { ModalAdapter } from '../modal-adapter';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { ErrorMessagesComponent } from 'libs/ecui/utils-common/src/lib/components/errormessages/error-messages.component';
+import { ErrorMessagesComponent } from '@hcworkspace/ecui/utils-common';
 import { PrimaryButtonComponent } from '../../buttons/primary-button/primary-button.component';
 import { KeyboardEventKey } from '../../common/keyboard';
 import { InputLabelComponent } from '../../input-label/input-label.component';
@@ -213,13 +212,14 @@ describe(BsConfirmModalComponent.name, () => {
 
     data.confirmText = confirmText;
     data.inputLabel = 'Label';
-    data.inputLength = CostCenterDto.constraints.name.maxLength + 1;
+    const maxLength = 30;
+    data.inputLength = maxLength + 1;
 
     if (validate) {
       data.validatorKey = (logic: any) => {
-        if (logic.value.length > CostCenterDto.constraints.name.maxLength) {
+        if (logic.value.length > maxLength) {
           logic.errorCode = 'fieldMustBeFewerChars';
-          logic.errorArgs = { maxLength: CostCenterDto.constraints.name.maxLength };
+          logic.errorArgs = { maxLength: maxLength };
           return false;
         }
         logic.errorCode = '';

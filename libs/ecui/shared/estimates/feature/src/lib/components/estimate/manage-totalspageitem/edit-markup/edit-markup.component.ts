@@ -17,8 +17,6 @@ import {
   TextInputLogic,
   TextInputLogicMode,
   ViewConditionInfo,
-  FilterChangeEvent,
-  FilterChangeTypes,
 } from '@hcworkspace/ecui/ui-common';
 import {
   DataTypeUtils,
@@ -36,6 +34,7 @@ import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { MarkupCalcType, TotalsPageItem } from '../../../../data/totalspageitem';
 import { EstimateValidator } from '../../../create/create-estimate.component';
 import { cloneDeep } from 'lodash';
+import { FilterChangeEvent, FilterChangeTypes } from '@hcworkspace/ecui/ui-common-model';
 
 @Component({
   selector: 'twineworkspace-edit-markup',

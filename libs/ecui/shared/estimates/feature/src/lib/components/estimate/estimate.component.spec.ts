@@ -69,25 +69,20 @@ import {
   ViewRow,
   ViewSortInfo,
   ViewState,
-  TwineSpreadsheetModule,
   EditingViewSortInfo,
   FindCommandNames,
   ViewInfo,
   ViewColumnInfo,
   ChooseBoxComponent,
-  ChoiceSelected,
-  //WbsTypeNotifier,
   KeyboardEventKey,
-  GridOptions,
-  SpreadsheetComponent
+  UserAppSettingManager,
 } from '@hcworkspace/ecui/ui-common';
 
 import {
   ItemFormItemRowComponent,
   ItemFormCostRowComponent,
   ItemFormGrandRowComponent,
-  AddEstimateItemComponent,
-  UserAppSettingManager,
+  AddEstimateItemComponent
 } from '@hcworkspace/ecui/shared/components';
 import { By } from '@angular/platform-browser';
 import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
@@ -131,6 +126,8 @@ import { RateTableServiceStub } from "libs/ecui/shared/labor-equip-databases/dat
 //import { WbsHierarchyNotifier, WbsItemNotifier, WbsTypeNotifier } from "@hcworkspace/ecui/shared/work-breakdown-structures/feature";
 import { Pass } from "../../data/pass";
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { SpreadsheetComponent, TwineSpreadsheetModule } from '@hcworkspace/ecui/shared/spreadsheet/feature';
+import { GridOptions } from '@hcworkspace/ecui/ui-common-model';
 
 const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
 let messageSpy;

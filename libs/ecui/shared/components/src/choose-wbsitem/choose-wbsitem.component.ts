@@ -20,8 +20,8 @@ import {
   EmptyStateData,
   ModalAdapterComponent,
 } from '@hcworkspace/ecui/ui-common';
-import { UserAppSettingManager } from '../user-appsettings/user-appsettings-manager';
-import { UserAppChooseWbsItem, UserDataModelValue } from '../models/user-app-data-model';
+import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
+import { UserAppChooseWbsItem, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 import { BrowserListWbsItem, WbsHierarchy, WbsItem, } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsItemsBrowser } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
 import { HttpErrorResponse } from '@angular/common/http';
