@@ -1,4 +1,4 @@
-export const Details = 'Details';
+export const Details: string = 'Details';
 
 export const ConnectionAndVoltage: string = 'ConnectionAndVoltage';
 export const VoltageDropSettings: string = 'VoltageDropSettings';
@@ -14,4 +14,7 @@ export const FaultLevels: string = 'FaultLevels';
 export const phaseFaultLevel: string = 'phaseFaultLevel';
 export const earthFaultLevel: string = 'earthFaultLevel';
 
-export const BoardLoadingMethod = 'BoardLoadingMethod';
+export const BoardLoadingMethod: string = 'BoardLoadingMethod';
+
+export const DemandThreshold: string = 'DemandThreshold';
+export const localDemandThreshold: string = 'localDemandThreshold';

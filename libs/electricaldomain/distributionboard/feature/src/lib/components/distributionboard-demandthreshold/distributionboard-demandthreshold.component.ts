@@ -6,8 +6,10 @@ import { TranslocoDirective, TranslocoService } from '@ngneat/transloco';
 
 import { DistributionBoardFacade, Diversity, DiversityMode, DiversityOptions } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 
+import * as CommonConstants from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { isNumberValid, numberValidationErrorShort, validateNumberModel } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-db-demandthreshold',
@@ -21,12 +23,23 @@ import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/
   styleUrls: ['./distributionboard-demandthreshold.component.scss'],
 })
 export class DistributionboardDemandthresholdComponent {
+  static validationGroup: string = CommonConstants.DemandThreshold;
 
-  diversity: Observable<Diversity | undefined>;
+  readonly localDemandThresholdInputName: string = CommonConstants.localDemandThreshold;
+
+  // diversity: Observable<Diversity | undefined>;
   diversityOptions: Observable<DiversityOptions | undefined>;
+
+  localDemandThreshold: number | null = null;
   
-  constructor(private distributionBoardFacade: DistributionBoardFacade, private translocoService: TranslocoService) {
-    this.diversity = distributionBoardFacade.diversity$;
+  constructor(private distributionBoardFacade: DistributionBoardFacade) {
+    // this.diversity = distributionBoardFacade.diversity$;
+
+    distributionBoardFacade.diversity$.pipe(takeUntilDestroyed()).subscribe(diversity => {
+      
+      this.localDemandThreshold = diversity?.demandThreshold?.localDemandThreshold ?? null;
+    });
+
     this.diversityOptions = distributionBoardFacade.diversityOptions$;
   }
 
