@@ -49,6 +49,7 @@
   .custom-item-container-title {
     font-weight: $font-weight-semi-bold;
     font-size: $font-size-10;
+    color: $col_gray_14;
   }
 
   + hr {
@@ -57,6 +58,7 @@
 
   #addCustomItemFromQuickSearch {
     font-size: $font-size-12;
+    font-weight: $font-weight-bold;
     height: auto;
     padding: 0 !important;
   }

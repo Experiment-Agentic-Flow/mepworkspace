@@ -106,7 +106,7 @@
       .card-text-wrapper {
         order: 2;
         min-height: initial;
-        padding: 0 8px;
+        padding: 0 12px;
 
         .card-title {
           margin-bottom: 0;
@@ -135,6 +135,15 @@
         mep-counter-button {
           margin-right: 48px;
           position: absolute;
+        }
+      }
+
+      ::ng-deep {
+        .item-counter,
+        .item-counter-input {
+          font-size: $font-size-10 !important;
+          font-weight: $font-weight-regular;
+          color: $col_gray_13 !important;
         }
       }
     }
