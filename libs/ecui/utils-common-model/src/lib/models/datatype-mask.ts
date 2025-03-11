@@ -1,9 +1,7 @@
-import { DataType } from './models.model';
+import { DataType } from '@mescius/wijmo';
 
 // bitmap representation of DataType, suitable for representing a set of DataTypes
-
 export enum DataTypeMask {
-  // tslint:disable: no-bitwise
   None = 0,
   Object = 1 << DataType.Object,
   String = 1 << DataType.String,

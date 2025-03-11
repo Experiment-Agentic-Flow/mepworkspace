@@ -1,4 +1,5 @@
-import { DataType, ValueToText } from './models.model';
+import { ValueToText } from './value-to-text';
+import { DataType } from '@mescius/wijmo';
 
 // reconsider where this should live
 
