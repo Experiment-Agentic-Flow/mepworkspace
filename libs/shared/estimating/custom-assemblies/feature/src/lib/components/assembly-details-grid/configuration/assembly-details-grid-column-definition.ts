@@ -232,7 +232,7 @@ export class AssemblyDetailsGridColumnDefinition {
     alignment: 'right',
     dataField: 'price',
     caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.totalPrice'),
-    calculateCellValue: (rowData) => rowData.price * rowData.quantity,
+    calculateCellValue: this.calculateTotalPrice.bind(this),
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
     cssClass: Constants.READ_ONLY_CELL,
@@ -293,6 +293,13 @@ export class AssemblyDetailsGridColumnDefinition {
       default: //fallback to count
         return this.countCalculationBaseEntry.baseTranslation;
     }
+  }
+
+  calculateTotalPrice(rowData) {
+    if (rowData.isQuotedItem) {
+      return null;
+    }
+    return rowData.price * rowData.quantity;
   }
 
   getBaseValues = (options: { data?: any; key?: any }) => {
