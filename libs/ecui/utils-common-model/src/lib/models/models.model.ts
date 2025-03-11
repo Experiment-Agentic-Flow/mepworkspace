@@ -5,64 +5,11 @@ export enum Currency {
 }
 
 import { DataType } from '@mescius/wijmo';
+import { DataEntryMode } from './data-entry-mode';
+import { FieldInfoBase } from './field-info-base';
+import { ItemField } from './item-field';
+import { SortCompareMode } from './sort-compare-mode';
 export { DataType };
-
-// bitmap representation of DataType, suitable for representing a set of DataTypes
-export enum DataTypeMask {
-  // tslint:disable: no-bitwise
-  None = 0,
-  Object = 1 << DataType.Object,
-  String = 1 << DataType.String,
-  Number = 1 << DataType.Number,
-  Date = 1 << DataType.Date,
-  Boolean = 1 << DataType.Boolean,
-  All = (1 << DataType.String) | (1 << DataType.Number) | (1 << DataType.Date) | (1 << DataType.Boolean),
-  AllButBoolean = (1 << DataType.String) | (1 << DataType.Number) | (1 << DataType.Date) | (1 << DataType.Object),
-}
-
-// reconsider where this should live
-export class QuantityAndUnit {
-  constructor(public quantity: number, public unitCode: string) {
-  }
-}
-
-// reconsider where this should live
-export interface NameAndId {
-  id: string;
-  name: string;
-}
-
-
-// reconsider where this should live
-export class FieldChange {
-  constructor(public fieldName: string, public fromValue: any, public toValue: any) {
-  }
-  // For Change Management only
-  fieldDisplayName: string;
-  dataType: DataType;
-  formatString: string;
-  valueToTextMap: ValueToText[];
-}
-
-export enum DataEntryMode {
-  None = 0,
-  TextInput = 1,
-  AutoComplete = 2,
-  ComboBox = 3,
-  CheckboxComboBox = 4,
-  UnitComboBox = 5,
-  // It's estimate specific, needs revisit when refactoring spreadsheet component for CL
-  WbsItemComboBox = 6,
-  CustomCheckBox = 7,
-  Button = 8
-}
-
-// minimum info on a field
-export interface FieldInfoBase {
-  fieldName: string;
-  fieldDisplayName: string;
-  dataType: DataType;
-}
 
 export class ValueToText {
   constructor(public value: string | number | boolean, public text: string, public translationKey?: string) {
@@ -83,19 +30,8 @@ export class ValueToText {
 // catch some parameter type errors
 export type AlignText = "" | "left" | "center" | "right";
 
-export interface ItemField {
-  id: string;
-  fieldName: string;
-}
-
 export interface ItemFieldWithType extends ItemField {
   recTypeId: string;
-}
-
-export enum SortCompareMode {
-  Normal = 0,
-  NonSmartNumber = 1,
-  NonLocale = 2
 }
 
 // minimum info on a sort
