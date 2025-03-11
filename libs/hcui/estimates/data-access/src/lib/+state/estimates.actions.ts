@@ -71,3 +71,6 @@ export const startCopyEstimateTakeoff = createAction(
 
 export const copyEstimateTakeoffSuccess = createAction(
   '[Estimates] Copy Estimate Takeoff Success')
+
+export const copyEstimateTakeoffFailed = createAction(
+  '[Estimates] Copy Estimate Takeoff Failed')
