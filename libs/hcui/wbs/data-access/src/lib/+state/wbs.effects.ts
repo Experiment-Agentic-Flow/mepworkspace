@@ -14,6 +14,7 @@ import { WbsTreeToCreate } from './../models/wbsTreeToCreate';
 import * as WbsActions from './wbs.actions';
 import { WbsFacade } from './wbs.facade';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Injectable()
 export class WbsEffects {
@@ -23,6 +24,7 @@ export class WbsEffects {
   constructor(
     private actions$: Actions<WbsActions.WbsActionsUnion>,
     private wbsService: WbsService,
+    private mepToastService: MepToastService,
     private router: Router,
     private wbsFacade: WbsFacade,
     private wbsStateService: WbsStateService,
@@ -263,6 +265,7 @@ export class WbsEffects {
             if (error.retry === true) {
               return of(WbsActions.loadNodes({ treesInformation: action.treesInformation }));
             }
+            this.mepToastService.error('Something went wrong. Please try again later.');
             return of(WbsActions.loadNodesError());
           })
         );
@@ -544,7 +547,8 @@ export class WbsEffects {
               resultStatus: resultStatus,
               resultStatusText: resultStatusText,
             });
-            
+
+            this.mepToastService.error('Something went wrong. Please try again later.');
             return of(WbsActions.wbsError());
           })
         );
@@ -557,6 +561,7 @@ export class WbsEffects {
       this.actions$.pipe(
         ofType(WbsActions.wbsSetupError),
         tap(() => {
+          this.mepToastService.error('Something went wrong. Please try again later.');
           this.router.navigate(['apiError']);
         })
       ),

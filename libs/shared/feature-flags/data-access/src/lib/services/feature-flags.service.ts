@@ -4,6 +4,7 @@ import { Observable, of, throwError } from 'rxjs';
 import { catchError, switchMap } from 'rxjs/operators';
 import { MepFeatureConfig } from '../config/feature-flags-config';
 import { MepFeatureConfigService } from '../config/feature-flags-config.service';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Injectable({
   providedIn: 'root',
@@ -13,7 +14,8 @@ export class MepFeatureService {
 
   constructor(
     @Inject(MepFeatureConfigService) private env: MepFeatureConfig,
-    private httpClient: HttpClient
+    private httpClient: HttpClient,
+    private mepToastService: MepToastService
   ) { }
 
   requestFeatureFlags(): Observable<string[]> {
@@ -23,7 +25,8 @@ export class MepFeatureService {
           return throwError({ message: this.noFlagLoadedError });
         }
         return of(data);
-      })
+      }),
+      catchError((error) => this.handleError(error))
     );
   }
 
@@ -35,11 +38,17 @@ export class MepFeatureService {
           return throwError({ message: this.noFlagLoadedError });
         }
         return of(data);
-      })
+      }),
+      catchError((error) => this.handleError(error))
     );
   }
 
   isAvailableFeatureFlag(flagName: string): Observable<boolean> {
     return this.httpClient.get<boolean>(`${this.env.featureFlagURI}/v3/flags/IsAvailable/${flagName}`);
+  }
+
+  private handleError(error): Observable<any> {
+    this.mepToastService.error('Something went wrong. Please try again later.');
+    return throwError(() => error);
   }
 }

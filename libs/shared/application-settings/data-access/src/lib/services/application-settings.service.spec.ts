@@ -2,6 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { ApplicationSettingsService } from './application-settings.service';
 import { APPLICATION_SETTINGS_BASE_URI } from '@hcworkspace/shared/application-settings/tokens';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { MockService } from 'ng-mocks';
+import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 
 describe('ApplicationSettingsService', () => {
   beforeEach(() => {
@@ -10,6 +13,7 @@ describe('ApplicationSettingsService', () => {
       providers: [
         ApplicationSettingsService,
         { provide: APPLICATION_SETTINGS_BASE_URI, useFactory: () => 'https://applicationsettings' },
+        { provide: MepToastService, useFactory: () => MockService(MepToastService) },
       ],
     });
   });
@@ -44,6 +48,35 @@ describe('ApplicationSettingsService', () => {
       expect(testRequest.request.method).toEqual('GET');
       expect(testRequest.request.url).toEqual(applicationSettingsURI + '/companydata');
     });
+
+    it('should catchError when the httpClient GET throws an error', () => {
+      const service: ApplicationSettingsService = TestBed.inject(ApplicationSettingsService);
+      const mepToastService: MepToastService = TestBed.inject(MepToastService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const applicationSettingsURI = TestBed.inject(APPLICATION_SETTINGS_BASE_URI);
+      const handleErrorSpy = jest.spyOn(mepToastService, 'error');
+
+      const appSettingsUri = applicationSettingsURI + '/companydata';
+
+      const errors = [];
+      service.getApplicationSettings().subscribe({
+        error: (result) => {
+          errors.push(result);
+        },
+      });
+
+      const testRequest = httpTestingController.expectOne(appSettingsUri);
+
+      const message = 'Server Error';
+      const code = 500;
+      testRequest.flush(null, { status: code, statusText: `${message}` });
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(appSettingsUri);
+      expect(errors.length).toEqual(1);
+
+      expect(handleErrorSpy).toHaveBeenCalledWith('Something went wrong. Prease try again later.');
+    });
   });
 
   describe('saveApplicationSettings', () => {
@@ -73,6 +106,35 @@ describe('ApplicationSettingsService', () => {
       expect(testRequest.request.method).toEqual('POST');
       expect(testRequest.request.url).toEqual(applicationSettingsURI + '/companydata');
       expect(testRequest.request.body).toEqual(settings);
+    });
+
+    it('should catchError when the httpClient POST throws an error', () => {
+      const service: ApplicationSettingsService = TestBed.inject(ApplicationSettingsService);
+      const mepToastService: MepToastService = TestBed.inject(MepToastService);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const handleErrorSpy = jest.spyOn(mepToastService, 'error');
+      const applicationSettingsURI = TestBed.inject(APPLICATION_SETTINGS_BASE_URI);
+
+      const appSettingsUri = applicationSettingsURI + '/companydata';
+
+      const errors = [];
+      service.saveApplicationSettings(<any>ApplicationSettings).subscribe({
+        error: (result) => {
+          errors.push(result);
+        },
+      });
+
+      const testRequest = httpTestingController.expectOne(appSettingsUri);
+
+      const message = 'Server Error';
+      const code = 500;
+      testRequest.flush(null, { status: code, statusText: `${message}` });
+
+      expect(errors.length).toEqual(1);
+      expect(testRequest.request.method).toEqual('POST');
+      expect(testRequest.request.url).toEqual(appSettingsUri);
+
+      expect(handleErrorSpy).toHaveBeenCalledWith('Something went wrong. Prease try again later.');
     });
   });
 });

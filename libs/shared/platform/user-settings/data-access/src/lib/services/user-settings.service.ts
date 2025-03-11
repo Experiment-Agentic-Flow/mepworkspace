@@ -5,6 +5,7 @@ import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { UserSettingsConfig } from '../config/user-settings.config';
 import { APPLICATION_SETTINGS_BASE_URI } from '@hcworkspace/shared/application-settings/tokens';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Injectable({
   providedIn: 'root',
@@ -13,7 +14,8 @@ export class UserSettingsService {
   constructor(
     @Inject(APPLICATION_SETTINGS_BASE_URI) private applicationSettingsBaseURI,
     private userSettingsConfig: UserSettingsConfig,
-    private httpClient: HttpClient
+    private httpClient: HttpClient,
+    private mepToastService: MepToastService
   ) {}
 
   getUserAppAndCustomerData() {
@@ -52,6 +54,7 @@ export class UserSettingsService {
 
   private handleError(operation, error): Observable<any> {
     console.error(error);
+    this.mepToastService.error('Something went wrong. Please try again later.');
     return throwError(error);
   }
 }

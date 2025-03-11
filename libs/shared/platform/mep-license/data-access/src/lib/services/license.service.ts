@@ -11,6 +11,7 @@ import { forkJoin, Observable, of } from 'rxjs';
 import { catchError, map, retry } from 'rxjs/operators';
 import { MepLicenseConfig } from '../config/mep-license.config';
 import { LICENSE_BASE_URI } from '@hcworkspace/shared/platform/mep-license/tokens';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Injectable({
   providedIn: 'root',
@@ -19,7 +20,8 @@ export class LicenseService {
   constructor(
     @Inject(MepLicenseConfig) private env: MepLicenseConfig,
     @Inject(LICENSE_BASE_URI) private licenseBaseURI,
-    private httpClient: HttpClient
+    private httpClient: HttpClient,
+    private mepToastService: MepToastService
   ) {}
 
   getCustomers(isLicenseV4Enabled: boolean): Observable<Customer[]> {
@@ -28,6 +30,7 @@ export class LicenseService {
       customers$.push(
         this.getCustomerData(feature, isLicenseV4Enabled).pipe(
           catchError(() => {
+            this.mepToastService.error('Something went wrong. Please try again later.');
             return of([]);
           })
         )

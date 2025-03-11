@@ -32,6 +32,7 @@ describe('LayersEffects', () => {
   let layersFacade: LayersFacade;
   let layersOrganizerService: LayersOrganizerService;
   let stateService: LayersStateService;
+  let toastService: MepToastService;
 
   const LAYERS_MOCK: LayerNode[] = [
     {
@@ -72,7 +73,9 @@ describe('LayersEffects', () => {
       layerTemplatesForestId$: of('layer-templates-forest-id'),
     });
 
-    const toastServiceStub = MockService(MepToastService);
+    toastService = MockService(MepToastService);
+
+    spyOnAllFunctions(toastService);
 
     TestBed.configureTestingModule({
       imports: [
@@ -90,7 +93,7 @@ describe('LayersEffects', () => {
         { provide: LayersConfig, useFactory: () => layersConfig },
         { provide: LayersOrganizerService, useValue: layersOrganizerService },
         { provide: LayersFacade, useFactory: () => layersFacade },
-        { provide: MepToastService, useFactory: () => toastServiceStub },
+        { provide: MepToastService, useFactory: () => toastService },
         provideMockActions(() => actions),
         provideMockStore(),
       ],
@@ -1025,6 +1028,7 @@ describe('LayersEffects', () => {
 
       expect(effects.loadLayerTemplates$).toBeObservable(expected);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(toastService.error).toHaveBeenCalledWith('Something went wrong. Please try again later.');
     }));
 
     it('should dispatch loadLayerTemplatesSuccess on API error', fakeAsync(() => {
@@ -1106,6 +1110,7 @@ describe('LayersEffects', () => {
 
       expect(effects.createLayerTemplate$).toBeObservable(expected);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(toastService.error).toHaveBeenCalledWith('Something went wrong. Please try again later.');
     }));
 
     it('should dispatch createLayerTemplateFailure on API error', fakeAsync(() => {
@@ -1202,6 +1207,7 @@ describe('LayersEffects', () => {
 
       expect(effects.updateLayerTemplate$).toBeObservable(expected);
       expect(updateTreeWithRetrySpy).toHaveBeenCalledTimes(1);
+      expect(toastService.error).toHaveBeenCalledWith('Something went wrong. Please try again later.');
     }));
 
     it('should dispatch updateLayerTemplateFailure on API error', fakeAsync(() => {
@@ -1334,6 +1340,7 @@ describe('LayersEffects', () => {
 
       expect(emittedAction).toEqual(LayersActions.changeLayerTemplateLayerNodesFailure({ error: 'API Error' }));
       expect(bulkUpdateNodesSpy).toHaveBeenCalledTimes(1);
+      expect(toastService.error).toHaveBeenCalledWith('Something went wrong. Please try again later.');
     }));
   });
 
@@ -1403,6 +1410,7 @@ describe('LayersEffects', () => {
 
       expect(effects.loadLayerTemplateLayerNodes$).toBeObservable(expected);
       expect(listNodesSpy).toHaveBeenCalledWith('layer-templates-forest-id', layerTemplateId, false);
+      expect(toastService.error).toHaveBeenCalledWith('Something went wrong. Please try again later.');
     }));
 
     it('should dispatch loadLayerTemplateLayerNodesFailure on API error', fakeAsync(() => {
@@ -1425,6 +1433,7 @@ describe('LayersEffects', () => {
       expect(emittedAction).toEqual(LayersActions.loadLayerTemplateLayerNodesFailure({ error: 'API Error' }));
 
       expect(listNodesSpy).toHaveBeenCalledWith('layer-templates-forest-id', layerTemplateId, false);
+      expect(toastService.error).toHaveBeenCalledWith('Something went wrong. Please try again later.');
     }));
   });
 
@@ -1477,6 +1486,7 @@ describe('LayersEffects', () => {
 
       expect(effects.deleteLayerTemplate$).toBeObservable(expected);
       expect(deleteTreeSpy).toHaveBeenCalledTimes(1);
+      expect(toastService.error).toHaveBeenCalledWith('Something went wrong. Please try again later.');
     });
 
     it('should dispatch deleteLayerTemplateFailure on API error', () => {
@@ -1491,6 +1501,7 @@ describe('LayersEffects', () => {
         hot('-a-|', { a: LayersActions.deleteLayerTemplateFailure({ error: 'API Error' }) })
       );
       expect(deleteTreeSpy).toHaveBeenCalledTimes(1);
+      expect(toastService.error).toHaveBeenCalledWith('Something went wrong. Please try again later.');
     });
   });
 
@@ -1562,6 +1573,7 @@ describe('LayersEffects', () => {
 
       expect(effects.importLayersFromLayerTemplate$).toBeObservable(expected);
       expect(bulkUpdateNodesSpy).toHaveBeenCalledTimes(1);
+      expect(toastService.error).toHaveBeenCalledWith('Something went wrong. Please try again later.');
     }));
 
     it('should dispatch importLayersFromLayerTemplateFailure on API error', fakeAsync(() => {
@@ -1589,6 +1601,7 @@ describe('LayersEffects', () => {
 
       expect(emittedAction).toEqual(LayersActions.importLayersFromLayerTemplateFailure({ error: 'API Error' }));
       expect(bulkUpdateNodesSpy).toHaveBeenCalledTimes(1);
+      expect(toastService.error).toHaveBeenCalledWith('Something went wrong. Please try again later.');
     }));
   });
 
