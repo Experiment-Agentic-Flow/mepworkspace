@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
+import { Component, computed, EventEmitter, input, Input, Output } from '@angular/core';
 import { ConnectFileOrFolderItem } from '@hcworkspace/shared/estimating/drawings/model';
 
 @Component({
@@ -7,21 +7,15 @@ import { ConnectFileOrFolderItem } from '@hcworkspace/shared/estimating/drawings
   styleUrls: ['./file-list.component.scss'],
   standalone: false
 })
-export class FileListComponent implements OnChanges {
+export class FileListComponent {
   @Input() fileName: string;
   @Input() projectIsEmpty: boolean;
-  @Input() activeFiles: ConnectFileOrFolderItem[];
+  readonly activeFiles = input<ConnectFileOrFolderItem[]>([]);
+  readonly allActiveFilesSelected = computed(() => this.activeFiles().every((file) => file.selected));
   @Input() documentManagerRouteLink: string;
   @Input() multiSelectionEnabled: boolean = true;
   @Output() toggleActiveFilesSelection = new EventEmitter<void>();
   @Output() onFileSelectionChanged = new EventEmitter<ConnectFileOrFolderItem>();
-  public allActiveFilesSelected = false;
-
-  public ngOnChanges(changes: SimpleChanges): void {
-    if (changes.activeFiles) {
-      this.allActiveFilesSelected = this.activeFiles.every((x) => x.selected);
-    }
-  }
 
   toggleAllActiveFilesSelection() {
     this.toggleActiveFilesSelection.emit();

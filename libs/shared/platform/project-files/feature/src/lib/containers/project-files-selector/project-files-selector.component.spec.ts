@@ -1,22 +1,15 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProjectFilesSelectorComponent } from './project-files-selector.component';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent } from 'ng-mocks';
 import { FoldersTreeViewComponent } from '../../components/folders-tree-view/folders-tree-view.component';
 import { FileListComponent } from '../../components/file-list/file-list.component';
 import { take } from 'rxjs/operators';
 // eslint-disable-next-line @nx/enforce-module-boundaries
 import { FOLDER_TYPE, FILE_TYPE, ConnectFileOrFolderItem } from '@hcworkspace/shared/estimating/drawings/model';
-import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
-import { of } from 'rxjs';
-import { FileProcessingStatus } from '@hcworkspace/shared/platform/projects/model';
 
 describe('ProjectFilesSelectorComponent', () => {
   let component: ProjectFilesSelectorComponent;
   let fixture: ComponentFixture<ProjectFilesSelectorComponent>;
-  const projectsApiMock: { [K in keyof Partial<ProjectsApi>]: jest.SpyInstance } = {
-    getFileProcessingStatus: jest.fn()
-  };
-
 
   const project_root_Id = 'project_root_Id';
 
@@ -26,8 +19,7 @@ describe('ProjectFilesSelectorComponent', () => {
         ProjectFilesSelectorComponent,
         MockComponent(FoldersTreeViewComponent),
         MockComponent(FileListComponent),
-      ],
-      providers: [{ provide: ProjectsApi, useValue: projectsApiMock }]
+      ]
     }).compileComponents();
   });
 
@@ -71,7 +63,6 @@ describe('ProjectFilesSelectorComponent', () => {
   describe('activeFiles$', () => {
     it('should show only the files from the active folder', (done) => {
       createComponent();
-      component.disableFilesNotProcessed = false;
 
       component.filesOrFolders$.next(<any>[
         { id: 'Folder_1_Id', name: 'Folder_1', parentId: project_root_Id, type: FOLDER_TYPE, selected: true },
@@ -106,59 +97,6 @@ describe('ProjectFilesSelectorComponent', () => {
             parentId: 'Folder_1_Id',
             type: FILE_TYPE,
             selected: false,
-          },
-        ]);
-        expect(projectsApiMock.getFileProcessingStatus).not.toHaveBeenCalled();
-        done();
-      });
-    });
-
-    it(`should show only the files from the active folder, and also fetch details to disable selection
-      When disableFilesNotProcessed is set to true`, (done) => {
-      createComponent();
-      component.disableFilesNotProcessed = true;
-      jest.clearAllMocks();
-      projectsApiMock.getFileProcessingStatus.mockImplementation((fileId) => {
-        return fileId === 'File_1_Id'
-          ? of({ fileId, status: 100 } as FileProcessingStatus)
-          : of({ fileId, status: 99 } as FileProcessingStatus);
-      });
-
-      component.filesOrFolders$.next(<any>[
-        { id: 'Folder_1_Id', name: 'Folder_1', parentId: project_root_Id, type: FOLDER_TYPE, selected: true },
-        { id: 'File_1_Id', name: 'File_1', parentId: 'Folder_1_Id', type: FILE_TYPE, selected: true },
-        { id: 'File_2_Id', name: 'File_2', parentId: 'Folder_1_Id', type: FILE_TYPE, selected: true },
-        { id: 'Folder_2_Id', name: 'Folder_2', parentId: 'Folder_1_Id', type: FOLDER_TYPE, selected: true },
-        { id: 'File_3_Id', name: 'File_3', parentId: 'Folder_2_Id', type: FOLDER_TYPE, selected: true },
-      ]);
-
-      component.activateFolder('Folder_1_Id');
-      // selecting file to later assert selected value
-      component.fileSelectionChanged({
-        id: 'File_1_Id',
-        name: 'File_1',
-        parentId: 'Folder_1_Id',
-        type: FILE_TYPE,
-        selected: false,
-      } as ConnectFileOrFolderItem);
-
-      component.activeFiles$.pipe(take(1)).subscribe((activeFiles) => {
-        expect(activeFiles).toEqual(<ConnectFileOrFolderItem[]>[
-          {
-            id: 'File_1_Id',
-            name: 'File_1',
-            parentId: 'Folder_1_Id',
-            type: FILE_TYPE,
-            selected: true,
-            disableSelection: false
-          },
-          {
-            id: 'File_2_Id',
-            name: 'File_2',
-            parentId: 'Folder_1_Id',
-            type: FILE_TYPE,
-            selected: false,
-            disableSelection: true
           },
         ]);
         done();

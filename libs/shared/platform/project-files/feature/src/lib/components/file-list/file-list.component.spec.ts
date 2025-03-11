@@ -56,29 +56,25 @@ describe('FileListComponent', () => {
 
   describe('ngOnChanges', () => {
     it('should set allActiveFilesSelected to true when all the files are set as selected', () => {
-      component.allActiveFilesSelected = false;
       const activeFiles = [
         { selected: true } as ConnectFileOrFolderItem,
         { selected: true } as ConnectFileOrFolderItem
       ];
-      component.activeFiles = activeFiles;
+      
+      fixture.componentRef.setInput('activeFiles', activeFiles);
 
-      component.ngOnChanges({ activeFiles: {} as any });
-
-      expect(component.allActiveFilesSelected).toBeTrue();
+      expect(component.allActiveFilesSelected()).toBeTrue();
     });
 
     it('should set allActiveFilesSelected to false when all the files are NOT set as selected', () => {
-      component.allActiveFilesSelected = true;
       const activeFiles = [
         { selected: true } as ConnectFileOrFolderItem,
         { selected: false } as ConnectFileOrFolderItem
       ];
-      component.activeFiles = activeFiles;
 
-      component.ngOnChanges({ activeFiles: {} as any });
+      fixture.componentRef.setInput('activeFiles', activeFiles);
 
-      expect(component.allActiveFilesSelected).toBeFalse();
+      expect(component.allActiveFilesSelected()).toBeFalse();
     });
   });
 });
