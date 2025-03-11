@@ -37,21 +37,8 @@
                                 />
                         </div>
                         @if (!isValidDiversityFactor) {
-                            @let decimalPlaces = diversityOptions?.diversityFactor?.decimalPlaces ?? maxDecimalPlaces;
-                            @let decimalPlacesFormat = '1.0-' + decimalPlaces;
-                            @let minComparison = diversityOptions?.diversityFactor?.minValueInclusive ? '≤' : '<';
-                            @let maxComparison = diversityOptions?.diversityFactor?.maxValueInclusive ? '≤' : '<';
-
                             <label class="sub-text error">
-                                {{t('load.general.numberRangeError', {
-                                    propertyName: t('load.diversity.diversity'),
-                                    decimalPlaces: diversityOptions?.diversityFactor?.decimalPlaces ?? 0,
-                                    min: diversityOptions?.diversityFactor?.minValue ?? 0 | number: decimalPlacesFormat,
-                                    minComparison: minComparison,
-                                    max: diversityOptions?.diversityFactor?.maxValue ?? 0 | number: decimalPlacesFormat,
-                                    maxComparison: maxComparison,
-                                    measurementUnit: ''})
-                                }}
+                                {{getStringError(t('load.diversity.diversity'), diversityOptions?.diversityFactor)}}
                             </label>
                         }
                     </div>

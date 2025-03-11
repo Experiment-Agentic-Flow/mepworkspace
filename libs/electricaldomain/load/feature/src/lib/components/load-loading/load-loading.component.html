@@ -26,26 +26,12 @@
                         (change)="onDesignCurrentEditComplete(designCurrentModel.value)"
                         />
                 </div>
-                <!-- Next: -->
                 @if (!isValidDesignCurrent) {
-                    @let decimalPlaces = loadingOptions.current.decimalPlaces;
-                    @let decimalPlacesFormat = '1.0-'+ decimalPlaces;
-                    @let minComparison = loadingOptions.current.minValueInclusive ? '≤' : '<';
-                    @let maxComparison = loadingOptions.current.maxValueInclusive ? '≤' : '<';
-
                     <label class="sub-text error">
-                        {{t('load.general.numberRangeError', {
-                            propertyName: t('load.loading.designCurrent'),
-                            decimalPlaces: decimalPlaces,
-                            min: loadingOptions!.current.minValue | number: decimalPlacesFormat,
-                            minComparison: minComparison,
-                            max: loadingOptions!.current.maxValue | number: decimalPlacesFormat,
-                            maxComparison: maxComparison,
-                            measurementUnit: 'A'})
-                        }}
+                        {{getStringError(t('load.loading.designCurrent') + ' (A)', loadingOptions.current)}}
                     </label>
                 }
-                </div>
+            </div>
     
             <!--True Power-->
             <div id="truePowerBlock" class="modus-text-input" [ngClass]="{'disabled': !hasVoltage()}">
@@ -59,31 +45,14 @@
                         type="number" 
                         [placeholder]="truePowerPlaceholder"
                         #truePowerModel="ngModel"
-                        [(ngModel)]="calculatedTruePower"
+                        [(ngModel)]="truePower"
                         (input)="onTruePowerEditing(truePowerModel)"
                         (change)="onTruePowerEditComplete(truePowerModel.value)" 
                         />
                 </div>
-
                 @if (!isValidTruePower && hasVoltage()) {
-                    @let decimalPlaces = truePowerOptions.decimalPlaces;
-                    @let decimalPlacesFormat = '1.0-' + decimalPlaces;
-                    @let minComparison = truePowerOptions.minValueInclusive ? '≤' : '<';
-                    @let maxComparison = truePowerOptions.maxValueInclusive ? '≤' : '<';
-
-                    <label class="sub-text error">
-                        {{t('load.general.numberRangeError', {
-                            propertyName: t('load.loading.truePower'),
-                            decimalPlaces: decimalPlaces,
-                            min: truePowerOptions!.minValue | number: decimalPlacesFormat,
-                            minComparison: minComparison,
-                            max: truePowerOptions!.maxValue | number: decimalPlacesFormat,
-                            maxComparison: maxComparison,
-                            measurementUnit: 'm'})
-                        }}
-                    </label>
+                    <label class="sub-text error whiteSpacePreWrap">{{getStringErrorWithIntegerCheck(t('load.loading.truePower') + ' (W)', truePowerModel.value, truePowerOptions)}}</label>
                 }
-
             </div>
     
             <!--Power Factor-->
@@ -99,28 +68,14 @@
                         step="0.1"
                         [placeholder]="t('load.loading.powerFactor')" 
                         #powerFactorModel="ngModel"
-                        [(ngModel)]="powerFactor" 
+                        [(ngModel)]="loading!.powerFactor" 
                         (input)="onPowerFactorEditing(powerFactorModel)"
                         (change)="onPowerFactorEditComplete(powerFactorModel.value)" 
                         />
                 </div>
-                <!-- And: -->
                 @if (!isValidPowerFactor) {
-                    @let decimalPlaces = loadingOptions.powerFactor.decimalPlaces;
-                    @let decimalPlacesFormat = '1.' + decimalPlaces + '-' + decimalPlaces;
-                    @let minComparison = loadingOptions.powerFactor.minValueInclusive ? '≤' : '<';
-                    @let maxComparison = loadingOptions.powerFactor.maxValueInclusive ? '≤' : '<';
-
                     <label class="sub-text error">
-                        {{t('load.general.numberRangeError', {
-                            propertyName: t('load.loading.powerFactor'),
-                            decimalPlaces: decimalPlaces,
-                            min: loadingOptions!.powerFactor.minValue | number: decimalPlacesFormat,
-                            minComparison: minComparison,
-                            max: loadingOptions!.powerFactor.maxValue | number: decimalPlacesFormat,
-                            maxComparison: maxComparison,
-                            measurementUnit: ''})
-                        }}
+                        {{getStringError(t('load.loading.powerFactor'), loadingOptions.powerFactor)}}
                     </label>
                 }
             </div>
@@ -138,31 +93,17 @@
                         step="0.01"
                         [placeholder]="t('load.loading.thirdHarmonic')"
                         #thirdHarmonicModel="ngModel"
-                        [(ngModel)]="thirdHarmonic" 
+                        [(ngModel)]="loading!.thirdHarmonic" 
                         (input)="onThirdHarmonicEditing(thirdHarmonicModel)"
                         (change)="onThirdHarmonicEditComplete(thirdHarmonicModel.value)" 
                         />
                         
                 </div>
-                <!-- And: -->
-                 @if (!isValidThirdHarmonic) {
-                    @let decimalPlaces = loadingOptions.thirdHarmonic.decimalPlaces;
-                    @let decimalPlacesFormat = '1.' + decimalPlaces + '-' + decimalPlaces;
-                    @let minComparison = loadingOptions.thirdHarmonic.minValueInclusive ? '≤' : '<';
-                    @let maxComparison = loadingOptions.thirdHarmonic.maxValueInclusive ? '≤' : '<';
-
+                @if (!isValidThirdHarmonic) {
                     <label class="sub-text error">
-                        {{t('load.general.numberRangeError', {
-                            propertyName: t('load.loading.thirdHarmonic'),
-                            decimalPlaces: decimalPlaces,
-                            min: loadingOptions!.thirdHarmonic.minValue | number: decimalPlacesFormat,
-                            minComparison: minComparison,
-                            max: loadingOptions!.thirdHarmonic.maxValue | number: decimalPlacesFormat,
-                            maxComparison: maxComparison,
-                            measurementUnit: '%'})
-                        }}
+                        {{getStringError(t('load.loading.thirdHarmonic') + ' (%)', loadingOptions.thirdHarmonic)}}
                     </label>
-                 }
+                }
             </div>
         </div>
     </div>

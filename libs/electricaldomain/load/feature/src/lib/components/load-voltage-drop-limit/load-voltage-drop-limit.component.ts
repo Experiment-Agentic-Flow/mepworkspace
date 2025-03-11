@@ -1,12 +1,10 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule, NgModel } from '@angular/forms';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatInputModule } from '@angular/material/input';
-import { Observable } from 'rxjs/internal/Observable';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@ngneat/transloco';
-
 import { decimalPlaceFormatter, isNumberValid, numberValidationErrorShort } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { LoadFacade } from 'libs/electricaldomain/load/data-access/src/lib/+state/load.facade';
@@ -43,9 +41,9 @@ export class LoadVoltageDropLimitComponent implements OnInit {
   voltageDrop: VoltageDrop | null = null;
   voltageDropOptions: VoltageDropOptions | null = null;
 
-  // The local minimum voltage.
   supplySecondaryV1Actual: number | null = null;
   limitPercentage: number | null = null;
+  formatLimitPercentage: boolean;
   localMinVoltage: number | null = null;
 
   notApplicableString: string;
@@ -68,6 +66,14 @@ export class LoadVoltageDropLimitComponent implements OnInit {
         this.validateLimitPercentageAndLocalMinVoltage();
       }
     });
+
+    // During the initialization of the component, the limitPercentage (i.e. "Voltage Drop Limit (%)") is formated to the correct number of decimal places.
+    // Case 1: If the value of the limitPercentage was obtained during a calculation i.e. when the user modifies the localMinVoltage (i.e. "Minimum Voltage at Load Terminals (V)")
+    // then the formating is needed.
+    // Case 2: However, if the value of the limitPercentage was set by the user, then the formating is not needed.
+    // Currently we do not have a mechanism to determine if we are dealing with case 1 or 2, so we will always format the value to the correct number of decimal places.
+    // TODO: We could add a flag to the voltageDrop object in the state to determine if the value was calculated or set by the user as a future improvement.
+    this.formatLimitPercentage = true;
 
     this.notApplicableString = translocoService.translate("load.general.notApplicable");
     //console.log('%cnotApplicableString = %s', 'background: black; color: LightBlue', this.notApplicableString);
@@ -209,11 +215,18 @@ export class LoadVoltageDropLimitComponent implements OnInit {
 
   // Limit Percentage
 
-  uiLimitPercentage(limitPercentage: number, decimalPlaces: number): number {
-    var uiLimitPercentage = decimalPlaceFormatter(limitPercentage, decimalPlaces);
-    //console.log("Entered the \"uiLimitPercentage\" function, uiLimitPercentage is: " + uiLimitPercentage);
+  get limitPercentageUi(): number {
+    if (!this.limitPercentage || !this.voltageDropOptions) {
+      return 0;
+    }
 
-    return uiLimitPercentage;
+    return this.formatLimitPercentage 
+      ? decimalPlaceFormatter(this.limitPercentage, this.voltageDropOptions.limitPercentage.decimalPlaces)
+      : this.limitPercentage;
+  }
+  set limitPercentageUi(limitPercentageUi: number){
+    this.limitPercentage = limitPercentageUi;
+    this.formatLimitPercentage = false;
   }
 
   onLimitPercentageEditing(model: NgModel, voltageDropOpts: VoltageDropOptions): void {
@@ -251,18 +264,17 @@ export class LoadVoltageDropLimitComponent implements OnInit {
         this.calculateLocalMinVoltage(
           voltageDropOpts.supplySecondaryV1Actual, this.limitPercentage!, voltageDropOpts.localMinVoltage.decimalPlaces);
     
-          this.loadFacade.updateVoltageDropValidationErrors(
-            true,
-            LoadVoltageDropLimitComponent.validationGroup,
-            this.localMinVoltageInputName
-          );
+      this.loadFacade.updateVoltageDropValidationErrors(
+        true,
+        LoadVoltageDropLimitComponent.validationGroup,
+        this.localMinVoltageInputName
+      );
     }
   }
 
   calculateLocalMinVoltage(supplySecondaryV1Actual: number, limitPercentage: number, decimalPlaces: number): number {
-    return parseFloat(
-      (supplySecondaryV1Actual - supplySecondaryV1Actual * limitPercentage / 100).toFixed(decimalPlaces)
-    );
+    const calculateLocalMinVoltage = supplySecondaryV1Actual - supplySecondaryV1Actual * limitPercentage / 100;
+    return decimalPlaceFormatter(calculateLocalMinVoltage, decimalPlaces);
   }
 
   isValidLimitPercentage(limitPercentage: number | null, limitPercentageOpts: NumberOptions): boolean {
@@ -272,16 +284,15 @@ export class LoadVoltageDropLimitComponent implements OnInit {
 
   // Local Min Voltage
 
-  uiLocalMinVoltage(isFedBySupply: boolean, decimalPlaces: number): number {
-    if (!isFedBySupply) {
-      // returns NaN in order for the input box to show an empty string
-      return NaN;
+  get localMinVoltageUi(): number | null {
+    if (!this.voltageDropOptions?.isFedBySupply || !this.localMinVoltage) {
+      return null;
     }
 
-    var uiLocalMinVoltage = decimalPlaceFormatter(this.localMinVoltage!, decimalPlaces);
-    //console.log("Entered the \"uiLocalMinVoltage\" function, uiLocalMinVoltage is: " + uiLocalMinVoltage);
-
-    return uiLocalMinVoltage;
+    return this.localMinVoltage;
+  }
+  set localMinVoltageUi(localMinVoltageUi: number){
+    this.localMinVoltage = localMinVoltageUi;
   }
 
   onLocalMinVoltageEditing(model: NgModel, voltageDropOpts: VoltageDropOptions): void {
@@ -298,10 +309,7 @@ export class LoadVoltageDropLimitComponent implements OnInit {
   onLocalMinVoltageEditComplete(model: NgModel, voltageDropOpts: VoltageDropOptions): void {
     //console.log("Entered the \"onUpdateLocalMinVoltage\" function");
 
-    if ((model.value === null) || !voltageDropOpts.isFedBySupply) { return; }
-
-    this.localMinVoltage = parseFloat(Number(model.value).toFixed(voltageDropOpts.localMinVoltage.decimalPlaces));
-    //console.log("event Local Min Voltage value: " + this.localMinVoltage);
+    if ((this.localMinVoltage === null) || !voltageDropOpts.isFedBySupply) { return; }
 
     var isValidLocalMinVoltage = this.isValidLocalMinVoltage(this.localMinVoltage, voltageDropOpts);
 
@@ -315,17 +323,18 @@ export class LoadVoltageDropLimitComponent implements OnInit {
       // The Limit Percentage needs to be updated:
       const limitPercentage =
         (voltageDropOpts.supplySecondaryV1Actual - this.localMinVoltage) / voltageDropOpts.supplySecondaryV1Actual * 100;
-        
-      this.limitPercentage =
-        parseFloat(limitPercentage.toFixed(voltageDropOpts.limitPercentage.decimalPlaces));
-
-        this.loadFacade.updateVoltageDropValidationErrors(
-          true,
-          LoadVoltageDropLimitComponent.validationGroup,
-          this.limitPercentageInputName
-        );
+      
+      // When the value of the limit percentage is obtained during a calculation i.e. when the user modifies the localMinVoltage (i.e. "Minimum Voltage at Load Terminals (V)")
+      // then formating is required.  
+      this.formatLimitPercentage = true;
+      
+      this.loadFacade.updateVoltageDropValidationErrors(
+        true,
+        LoadVoltageDropLimitComponent.validationGroup,
+        this.limitPercentageInputName
+      );
     
-      this.loadFacade.updateLimitPercentage(this.limitPercentage);
+      this.loadFacade.updateLimitPercentage(limitPercentage);
     }
   }
 
