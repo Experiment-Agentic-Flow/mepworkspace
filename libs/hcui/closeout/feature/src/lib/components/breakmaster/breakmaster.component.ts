@@ -4,6 +4,7 @@ import { takeWhile } from 'rxjs/operators';
 import { Breakdown, BreakdownPayloadModel, BreakdownType } from '@hcworkspace/hcui/closeout/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
   selector: 'mep-breakmaster',
@@ -32,7 +33,7 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
   constructor(
     private closeoutFacade: CloseoutFacade,
     private translocoService: TranslocoService,
-    private estimatesFacade: HcuiEstimatesFacade
+    private estimatesApi: EstimatesApi
   ) {}
 
   ngOnInit() {
@@ -44,7 +45,7 @@ export class BreakmasterComponent implements OnInit, OnDestroy {
       }
     });
 
-    this.estimatesFacade.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {
+    this.estimatesApi.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {
       this.estimateId = selectedEstimate.id;
     });
   }

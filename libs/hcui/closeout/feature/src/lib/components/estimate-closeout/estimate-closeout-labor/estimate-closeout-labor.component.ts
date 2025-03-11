@@ -3,12 +3,11 @@ import { getCurrencySymbol } from '@angular/common';
 import { diff } from 'deep-object-diff';
 import { Observable } from 'rxjs';
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { CloseoutStateService } from '../../../application-services/closeout-state.service';
 import { CloseoutFacade, LaborPayloadModel, LaborRateType } from '@hcworkspace/hcui/closeout/data-access';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { cloneDeep } from 'lodash';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { aptrinsicEvents } from '../../../aptrinsic/aptrinsic-events';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
   selector: 'mep-estimate-closeout-labor',
@@ -27,14 +26,13 @@ export class EstimateCloseoutLaborComponent implements OnInit, OnDestroy {
   estimateId: string;
 
   constructor(
-    private stateService: CloseoutStateService,
     private closeoutFacade: CloseoutFacade,
     private aptrinsic: AptrinsicService,
-    private estimatesFacade: HcuiEstimatesFacade
+    private estimatesApi: EstimatesApi
   ) {}
 
   ngOnInit(): void {
-    this.currency$ = this.stateService.currency$;
+    this.currency$ = this.estimatesApi.currency$;
 
     this.currencySymbol$ = this.currency$.pipe(
       take(1),
@@ -47,7 +45,7 @@ export class EstimateCloseoutLaborComponent implements OnInit, OnDestroy {
       this.laborState = cloneDeep(labor);
     });
 
-    this.estimatesFacade.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {
+    this.estimatesApi.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {
       this.estimateId = selectedEstimate.id;
     });
   }

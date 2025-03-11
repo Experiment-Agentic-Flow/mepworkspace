@@ -19,6 +19,7 @@ export abstract class EstimatesApi {
   laborUnits$: Observable<LaborUnits>;
   selectedEstimateProjectId$: Observable<string>;
   currency: Signal<string>;
+  currency$: Observable<string>;
   abstract readonly loaded: Signal<boolean>;
   abstract editEstimate(estimate: Estimate);
   abstract clearSelectedEstimate();

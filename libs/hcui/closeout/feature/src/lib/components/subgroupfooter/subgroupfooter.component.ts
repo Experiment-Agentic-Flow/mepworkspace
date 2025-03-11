@@ -1,7 +1,7 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { Observable } from 'rxjs';
 import { SubContractorGroup } from '@hcworkspace/hcui/closeout/data-access';
-import { CloseoutStateService } from '../../application-services/closeout-state.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Component({
   selector: 'mep-subgroupfooter',
@@ -16,8 +16,8 @@ export class SubgroupfooterComponent implements OnInit {
   @Input() currencySymbol$: Observable<string>;
   @Output() dataChanged: EventEmitter<SubContractorGroup> = new EventEmitter();
 
-  featureFlagData$ = this.stateService.featureFlagData$;
-  constructor(private stateService: CloseoutStateService) { }
+  featureFlagData$ = this.featureFlagApi.featureFlagData$;
+  constructor(private featureFlagApi: FeatureFlagsApi) { }
 
   ngOnInit() { }
 

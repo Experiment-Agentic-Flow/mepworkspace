@@ -3,8 +3,9 @@ import { CloseoutFacade, LaborPayloadModel, LaborSection } from '@hcworkspace/hc
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { Observable } from 'rxjs';
 import { take, takeWhile } from 'rxjs/operators';
-import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { Router } from '@angular/router';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
   selector: 'mep-labor',
@@ -40,12 +41,12 @@ export class LaborComponent implements OnInit, OnDestroy {
 
   constructor(
     private closeoutFacade: CloseoutFacade,
-    private stateService: CloseoutStateService,
-    private estimatesFacade: HcuiEstimatesFacade,
-    private _router: Router
+    private estimatesApi: EstimatesApi,
+    private _router: Router,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
-    this.stateService.featureFlagData$.pipe(take(1)).subscribe((featureFlagData) => {
-      this.isUKLicense = featureFlagData.TruEst_UKLicense;
+    this.featureFlagsApi.isUkLicenseFlag$.pipe(take(1)).subscribe((isUKLicense) => {
+      this.isUKLicense = isUKLicense;
     });
   }
 
@@ -97,7 +98,7 @@ export class LaborComponent implements OnInit, OnDestroy {
           break;
       }
     }
-    this.estimatesFacade.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {
+    this.estimatesApi.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {
       this.estimateId = selectedEstimate.id;
     });
   }
