@@ -107,6 +107,11 @@ const estimatesReducer = createReducer(
     ...state,
     isOnCopyEstimateTakeoff: false,
   })),
+  on(HcuiEstimateActions.copyEstimateTakeoffFailed, (state) => ({
+    ...state,
+    isOnCopyEstimateTakeoff: false,
+    isInvalidMcaaToken: false,
+  })),
   on(SharedEstimatesActions.selectEstimate, (state, action) => ({
     ...state,
     isInvalidMcaaToken: false,

@@ -23,7 +23,7 @@ import {
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
 import { EMPTY, merge, of, timer } from 'rxjs';
-import { catchError, filter, map, mapTo, mergeMap, pairwise, switchMap, take, tap, withLatestFrom } from 'rxjs/operators';
+import { catchError, filter, first, map, mapTo, mergeMap, switchMap,withLatestFrom } from 'rxjs/operators';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesFacade } from './estimates.facade';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
@@ -241,16 +241,18 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       filter((action) => action.isOnCopyEstimateTakeoff),
       switchMap((_) =>
         this.estimatesFacade.selectedEstimate$.pipe(
-          pairwise(),
-          filter(([prev, current]) => !prev && !!current),
-          take(1),
-          switchMap(([_, selectedEstimate]) =>
+          first((selectedEstimate) => !!selectedEstimate),
+          switchMap((selectedEstimate) =>
             this.hcuiEstimateService.isValidMcaaToken(selectedEstimate)
               ? of(HcuiEstimateActions.startCopyEstimateTakeoff())
               : of(HcuiEstimateActions.setIsInvalidMcaaToken({ invalid: true }))
           )
         )
-      )
+      ),
+      catchError((error) => {
+        console.error('Error getting selected estimate:', error);
+        return of(HcuiEstimateActions.copyEstimateTakeoffFailed());
+      })
     )
   );
 
