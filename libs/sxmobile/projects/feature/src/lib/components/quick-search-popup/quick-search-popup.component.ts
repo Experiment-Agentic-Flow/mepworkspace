@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/feature';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { Subject, takeUntil } from 'rxjs';
@@ -13,6 +13,9 @@ import { filter } from 'rxjs/operators';
 })
 export class QuickSearchPopupComponent implements OnInit, OnDestroy {
   @Input() searchString: string;
+  @Output() closePopupHandler: EventEmitter<boolean> = new EventEmitter();
+  resetSearchField: boolean;
+
   showSpinner: boolean = false;
   // should be updated, once US with quick list selection will be done, list name should be applied dynamically
   quickListText: string = 'List: Quickbuy';
@@ -44,6 +47,8 @@ export class QuickSearchPopupComponent implements OnInit, OnDestroy {
 
     this.projectsFacade.refreshProducts();
     this.projectsFacade.clearAllFilters();
+    this.closePopupHandler.emit(true);
+    this.resetSearchField = true;
   }
 
   handleQuickListSelection(): void {

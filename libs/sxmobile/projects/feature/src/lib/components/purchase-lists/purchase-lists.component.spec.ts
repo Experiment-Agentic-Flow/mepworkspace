@@ -15,7 +15,7 @@ import { SubheaderComponent } from '../../../../../../shared/feature/src/lib/com
 
 @Directive({
   selector: '[mepSpinner]',
-  standalone: false
+  standalone: false,
 })
 class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
@@ -206,16 +206,18 @@ describe('PurchaseListsComponent', () => {
 
     it('should subscribe on allPresetListItems$ and allPurchaseListItems$', () => {
       jest.spyOn(component, 'getListsInfo');
-      projectsFacade.allPresetListItems$ = of(mockPresetLists);
-      projectsFacade.allPurchaseListItems$ = of(mockPurchaseLists);
+      projectsFacade.allPresetListItems$ = of(mockPresetLists) as any;
+      projectsFacade.allPurchaseListItems$ = of(mockPurchaseLists) as any;
 
       component.ngOnInit();
       projectsFacade.allPresetListItems$.subscribe((res: any) => {
         expect(res).toEqual(mockPresetLists);
+        expect(component.presetLists).toEqual(mockPresetLists);
       });
 
       projectsFacade.allPurchaseListItems$.subscribe((res: any) => {
         expect(res).toEqual(mockPurchaseLists);
+        expect(component.purchaseLists).toEqual(mockPurchaseLists);
       });
     });
 
@@ -272,7 +274,7 @@ describe('PurchaseListsComponent', () => {
 
     it('should subscribe on isLoadProjectsCalled$ and set showSpinner to true', () => {
       jest.spyOn(component, 'handleProjectChange');
-      projectsFacade.isLoadProjectsCalled$ = of();
+      projectsFacade.isLoadProjectsCalled$ = of(true) as any;
 
       component.ngOnInit();
       projectsFacade.isLoadProjectsCalled$.subscribe(() => {
@@ -282,7 +284,7 @@ describe('PurchaseListsComponent', () => {
 
     it('should subscribe on isLoadProjectsSuccess$ and set showSpinner to false', () => {
       jest.spyOn(component, 'handleProjectChange');
-      projectsFacade.isLoadProjectsSuccess$ = of();
+      projectsFacade.isLoadProjectsSuccess$ = of(true) as any;
 
       component.ngOnInit();
       projectsFacade.isLoadProjectsCalled$.subscribe(() => {
@@ -292,7 +294,7 @@ describe('PurchaseListsComponent', () => {
 
     it('should subscribe on isLoadProjectsFailure$ and set showSpinner to false', () => {
       jest.spyOn(component, 'handleProjectChange');
-      projectsFacade.isLoadProjectsFailure$ = of();
+      projectsFacade.isLoadProjectsFailure$ = of(true) as any;
 
       component.ngOnInit();
       projectsFacade.isLoadProjectsFailure$.subscribe(() => {
@@ -333,6 +335,36 @@ describe('PurchaseListsComponent', () => {
       jest.advanceTimersByTime(10);
       expect(component.displaySearchInput).toBeTruthy();
       jest.useRealTimers();
+    });
+  });
+
+  describe('onQuickSearchClose', () => {
+    it('should reset searchString and set resetSearchField to true', () => {
+      component.searchString = 'test';
+      component.resetSearchField = false;
+
+      component.onQuickSearchClose();
+
+      expect(component.searchString).toBe('');
+      expect(component.resetSearchField).toBe(true);
+    });
+  });
+
+  describe('onSearchClick', () => {
+    let popupControlServiceSpy;
+
+    beforeEach(() => {
+      const popupControlService = TestBed.inject(PopupControlService);
+      popupControlServiceSpy = jest.spyOn(popupControlService, 'switchPopup');
+    });
+
+    it('should update searchString and open the popup if searchString is provided', () => {
+      const searchValue = 'test search';
+
+      component.onSearchClick(searchValue);
+
+      expect(component.searchString).toBe(searchValue);
+      expect(popupControlServiceSpy).toHaveBeenLastCalledWith(true, 'quicksearch');
     });
   });
 });

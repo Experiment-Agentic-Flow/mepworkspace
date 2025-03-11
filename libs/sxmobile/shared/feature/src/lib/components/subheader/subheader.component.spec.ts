@@ -1,7 +1,7 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { SubheaderComponent } from './subheader.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, SimpleChange, SimpleChanges } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Router } from '@angular/router';
 import { PurchaseList } from '@hcworkspace/sxmobile/projects/model';
@@ -162,6 +162,34 @@ describe('SubheaderComponent', () => {
         component.onEnterSearch(new KeyboardEvent('keydown', { key: 'Enter' }));
         expect(component.showCancelBtn).toBeFalsy();
       });
+    });
+  });
+
+  describe('ngOnChanges', () => {
+    it('should reset searchControl and hide cancel button when resetSearchField changes to true', () => {
+      component.searchControl.patchValue('test');
+      component.showCancelBtn = true;
+
+      const changes: SimpleChanges = {
+        resetSearchField: new SimpleChange(false, true, false),
+      };
+
+      component.ngOnChanges(changes);
+
+      expect(component.searchControl.value).toBe('');
+      expect(component.showCancelBtn).toBe(false);
+    });
+
+    it('should not modify searchControl or showCancelBtn if resetSearchField is not changed', () => {
+      component.searchControl.patchValue('test');
+      component.showCancelBtn = true;
+
+      const changes: SimpleChanges = {};
+
+      component.ngOnChanges(changes);
+
+      expect(component.searchControl.value).toBe('test');
+      expect(component.showCancelBtn).toBe(true);
     });
   });
 });
