@@ -4,16 +4,18 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextr
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
-import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { BreakdrawingComponent } from './breakdrawing.component';
 import { MockService } from 'ng-mocks';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 
 describe('BreakdrawingComponent', () => {
   let component: BreakdrawingComponent;
   let fixture: ComponentFixture<BreakdrawingComponent>;
   let closeoutFacadeStub: CloseoutFacade;
-  let closeoutStateService: CloseoutStateService;
+  let hcuiEstimatesApi: HcuiEstimatesApi;
+  let drawingsApi: DrawingsApi;
 
   const dummyBreakdown = {
     id: '7',
@@ -44,20 +46,24 @@ describe('BreakdrawingComponent', () => {
     closeoutFacadeStub = MockService(CloseoutFacade);
     closeoutFacadeStub.breakdown$ = of(dummyPayload);
 
-    closeoutStateService = MockService(CloseoutStateService);
-    closeoutStateService.allActiveDrawings$ = of([
-      {
-        id: 'estimateId',
-        estimateId: 'estimateId',
-        name: 'No Drawing',
-      },
-    ] as Drawing[]);
-    closeoutStateService.selectedEstimatePhysicalDrawings$ = of([
-      {
-        id: 'drawingId',
-        name: 'drawingName',
-      },
-    ] as Drawing[]);
+    hcuiEstimatesApi = MockService(HcuiEstimatesApi, {
+      selectedEstimatePhysicalDrawings$: of([
+        {
+          id: 'drawingId',
+          name: 'drawingName',
+        },
+      ] as Drawing[])
+    });
+
+    drawingsApi = MockService(DrawingsApi, {
+      allActiveDrawings$: of([
+        {
+          id: 'estimateId',
+          estimateId: 'estimateId',
+          name: 'No Drawing',
+        },
+      ] as Drawing[])
+    });
 
     TestBed.configureTestingModule({
       declarations: [BreakdrawingComponent, SignedDecimalPipe],
@@ -74,7 +80,8 @@ describe('BreakdrawingComponent', () => {
       ],
       providers: [
         { provide: CloseoutFacade, useValue: closeoutFacadeStub },
-        { provide: CloseoutStateService, useValue: closeoutStateService },
+        { provide: DrawingsApi, useValue: drawingsApi },
+        { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApi },
         provideTranslocoLocale(),
       ],
     }).compileComponents();
@@ -366,8 +373,8 @@ describe('BreakdrawingComponent', () => {
     },
   ].forEach((testCase) => {
     it('should map the drawings name based on drawingId and allActiveDrawings$ or set No Drawing if the drawing was removed', () => {
-      closeoutStateService.allActiveDrawings$ = of(testCase.drawings);
-      closeoutStateService.selectedEstimatePhysicalDrawings$ = of(testCase.physicalDrawings);
+      drawingsApi.allActiveDrawings$ = of(testCase.drawings);
+      hcuiEstimatesApi.selectedEstimatePhysicalDrawings$ = of(testCase.physicalDrawings);
       closeoutFacadeStub.breakdown$ = of(testCase.breakdown);
 
       const translocoService = TestBed.inject(TranslocoService);

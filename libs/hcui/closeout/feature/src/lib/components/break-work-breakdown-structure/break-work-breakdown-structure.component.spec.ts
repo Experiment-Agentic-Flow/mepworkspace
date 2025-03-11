@@ -15,16 +15,16 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
 import { BreakWorkBreakdownStructureComponent } from './break-work-breakdown-structure.component';
-import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { WorkBreakdownCategoryColorDirective } from './work-breakdown-category-color.directive';
 import { MockDirective, MockService } from 'ng-mocks';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 
 describe('BreakWorkBreakdownStructureComponent', () => {
   let component: BreakWorkBreakdownStructureComponent;
   let fixture: ComponentFixture<BreakWorkBreakdownStructureComponent>;
   let closeoutFacadeStub: CloseoutFacade;
-  let closeoutStateService: CloseoutStateService;
+  let hcuiEstimatesApi: HcuiEstimatesApi;
 
   const dummyBreakdown = {
     id: '7',
@@ -55,8 +55,8 @@ describe('BreakWorkBreakdownStructureComponent', () => {
     closeoutFacadeStub = MockService(CloseoutFacade);
     closeoutFacadeStub.breakdown$ = of(dummyPayload);
 
-    closeoutStateService = MockService(CloseoutStateService);
-    closeoutStateService.estimateWbsTreeList$ = of([
+    hcuiEstimatesApi = MockService(HcuiEstimatesApi);
+    hcuiEstimatesApi.estimateWbsTreeList$ = of([
       <WorkBreakdownTree>{
         id: 'id1',
         name: 'Work Breakdown',
@@ -82,7 +82,7 @@ describe('BreakWorkBreakdownStructureComponent', () => {
       ],
       providers: [
         { provide: CloseoutFacade, useValue: closeoutFacadeStub },
-        { provide: CloseoutStateService, useValue: closeoutStateService },
+        { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApi },
       ],
     }).compileComponents();
   });
