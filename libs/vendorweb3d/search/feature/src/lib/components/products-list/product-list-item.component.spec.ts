@@ -41,6 +41,15 @@ describe('ProductListItemComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should emit productClicked when the product is clicked', () => {
+    const productClickedSpy = jest.spyOn(component.productClicked, 'emit');
+    const mockData = MOCK_ITEM;
+
+    component.handleProductClick(mockData);
+
+    expect(productClickedSpy).toHaveBeenCalledWith(mockData);
+  });
+
   describe('handleCheckboxClick', () => {
     it('should emit selectProducts when the checkbox is checked', () => {
       const selectProductsSpy = jest.spyOn(component.selectProducts, 'emit');

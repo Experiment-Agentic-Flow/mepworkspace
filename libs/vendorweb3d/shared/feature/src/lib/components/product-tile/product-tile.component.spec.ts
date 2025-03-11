@@ -7,14 +7,14 @@ import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ValueChangedEvent } from 'devextreme/ui/check_box';
 
 const MOCK_ITEM: Product = {
-    id: 1,
-    manufacturer: 'Manufacturer 1',
-    description: 'Material 1',
-    productLine: 'Line 1',
-    image: 'Image 1',
-    path: '',
-    isFergusonApproved: false,
-    fileTypes: ['itm'],
+  id: 1,
+  manufacturer: 'Manufacturer 1',
+  description: 'Material 1',
+  productLine: 'Line 1',
+  image: 'Image 1',
+  path: '',
+  isFergusonApproved: false,
+  fileTypes: ['itm'],
 };
 
 describe('ProductTileComponent', () => {
@@ -40,6 +40,15 @@ describe('ProductTileComponent', () => {
 
   it('should set item property', () => {
     expect(component.item).toEqual(MOCK_ITEM);
+  });
+
+  it('should emit productClicked when the product is clicked', () => {
+    const productClickedSpy = jest.spyOn(component.productClicked, 'emit');
+    const mockData = MOCK_ITEM;
+
+    component.handleProductClick(mockData);
+
+    expect(productClickedSpy).toHaveBeenCalledWith(mockData);
   });
 
   describe('handleCheckboxClick', () => {

@@ -1,6 +1,5 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-// tslint:disable-next-line: nx-enforce-module-boundaries
 
 import { FieldListDropdownComponent } from './field-list-dropdown.component';
 import { FieldChooserFieldInfo } from '../field-list/field-list.model';
@@ -63,7 +62,6 @@ describe(FieldListDropdownComponent.name, () => {
     fixture.detectChanges();
     expect(component.focused).toBeTruthy();
     
-
     component.focused = false;
     component.onKeyUp(({ key: KeyboardEventKey.ArrowDown }) as KeyboardEvent);
 
