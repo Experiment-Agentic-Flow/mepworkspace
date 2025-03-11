@@ -14,4 +14,9 @@ export class CostCenter {
 
         return vm;
     }
+
+    static removeCostCenterFromCostKey(key: string): string {
+        const tokens = key.split('@');
+        return tokens[0];
+    }    
 }

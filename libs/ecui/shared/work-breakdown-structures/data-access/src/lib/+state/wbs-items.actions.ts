@@ -1,6 +1,6 @@
 import { Action } from '@ngrx/store';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { WbsItemDto } from '../models/dto/wbs';
+import { WbsItemDto } from '../models/dto/wbsitem';
 
 export enum WbsItemsActionTypes {
   LoadWbsItems = '[WbsItems] Load WbsItems',

@@ -8,6 +8,7 @@ import {
   SpreadsheetRowCellCommandNames,
   ViewColumnInfo,
   ViewState,
+  ToolbarHelper
   } from '@hcworkspace/ecui/ui-common';
 
 import {
@@ -16,7 +17,6 @@ import {
 } from '@hcworkspace/ecui/ui-common';
 
 import { EstimateItemCommandNames } from './services/estimateitem-commandnames';
-import { ToolbarHelper } from './helpers/ToolbarHelper';
 import { EstimateCommands } from './estimate-commands';
 import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
