@@ -177,27 +177,25 @@ const selectMaxAlternative = (numberOptions: NumberOptions): number => {
 */
 export const numberValidationError = (propertyName: string, value: number, includePropertyMeasurementUnit: boolean, propertyMeasurementUnit: string, numberOptions: NumberOptions,
   translocoService: TranslocoService): string => {
-  if (!Number.isInteger(value)) {
-    // (numberOptions.decimalPlaces !== undefined && numberOptions.decimalPlaces === 0), checks if the number must be an integer.
-    if (numberOptions.decimalPlaces === undefined || (numberOptions.decimalPlaces !== undefined && numberOptions.decimalPlaces === 0)) {
-      if (includePropertyMeasurementUnit) {
-        return translocoService.translate("common.error.errorIntegerWithMeasurementUnit", {
-          propertyName,
-          min: numberOptions.minValue,
-          measurementUnit: propertyMeasurementUnit,
-          minComparison: numberOptions.minValueInclusive ? "≤" : "<",
-          maxComparison: numberOptions.maxValueInclusive ? "≤" : "<",
-          max: numberOptions.maxValue
-        });
-      }
-      return translocoService.translate("common.error.errorInteger", {
+  // Checks if the number must be an integer
+  if ((numberOptions.decimalPlaces === undefined || numberOptions.decimalPlaces === 0) && !Number.isInteger(value)) {
+    if (includePropertyMeasurementUnit) {
+      return translocoService.translate("common.error.errorIntegerWithMeasurementUnit", {
         propertyName,
         min: numberOptions.minValue,
+        measurementUnit: propertyMeasurementUnit,
         minComparison: numberOptions.minValueInclusive ? "≤" : "<",
         maxComparison: numberOptions.maxValueInclusive ? "≤" : "<",
         max: numberOptions.maxValue
       });
     }
+    return translocoService.translate("common.error.errorInteger", {
+      propertyName,
+      min: numberOptions.minValue,
+      minComparison: numberOptions.minValueInclusive ? "≤" : "<",
+      maxComparison: numberOptions.maxValueInclusive ? "≤" : "<",
+      max: numberOptions.maxValue
+    });
   }
 
   if (includePropertyMeasurementUnit) {
@@ -371,7 +369,11 @@ export const calcVoltageDropVoltageLimit = (singlePhaseVoltage: number, limitPer
  * @param allowedDecimalPlaces Maximum allowed decimal places
  * @returns return formatted value e.g. value is 123.45678 and allowedDecimalPlaces is 4 then formatted value is 123.4568
  */
-export const decimalPlaceFormatter = (value: number, allowedDecimalPlaces: number): number => {
+export const decimalPlaceFormatter = (value: number, allowedDecimalPlaces: number | undefined): number => {
+  if (allowedDecimalPlaces === undefined) {
+    return value;
+  }
+
   return Number(value?.toFixed(allowedDecimalPlaces));
 }
 
