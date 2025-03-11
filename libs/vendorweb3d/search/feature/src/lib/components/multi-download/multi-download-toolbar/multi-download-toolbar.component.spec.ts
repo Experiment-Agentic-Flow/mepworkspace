@@ -5,8 +5,10 @@ import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-ac
 import { DownloadFilesService, PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import {
+  ConfirmDownloadPopupDescription,
   DownloadScreenType,
   DownloadState,
+  PopupResponse,
   PopupType,
   Product,
   PRODUCT_MOCK,
@@ -36,7 +38,11 @@ describe('MultiDownloadToolbarComponent', () => {
 
     const mockPopupControlService = {
       hideRoutePopup: of(false),
+      popupResponse: new BehaviorSubject<string>(PopupResponse.Download),
+      confirmDownloadPopupDescription: new BehaviorSubject<ConfirmDownloadPopupDescription>(null),
+      showConfirmDownloadPopup: new BehaviorSubject<boolean>(false),
       switchPopup: jest.fn(),
+      setConfirmDownloadPopupDescription: jest.fn(),
     };
 
     const mockFileDownloadService = {
@@ -211,24 +217,57 @@ describe('MultiDownloadToolbarComponent', () => {
   });
 
   describe('download', () => {
-    it('should show route folder popup if hideRoutePopup is false', () => {
+    it('should show route folder popup if hideRoutePopup is false', async () => {
       popupService.hideRoutePopup = new BehaviorSubject<boolean>(false);
       const showRouteFolderPopupSpy = jest.spyOn(
         component as unknown as { showRouteFolderPopup: () => void },
         'showRouteFolderPopup'
       );
-      component.download(MultiDownloadOptions.ALL);
+      await component.download(MultiDownloadOptions.ALL);
       expect(component.isDownloadExpanded).toBe(false);
       expect(component.downloadOption).toBe(MultiDownloadOptions.ALL);
       expect(showRouteFolderPopupSpy).toHaveBeenCalled();
     });
 
-    it('should start download if hideRoutePopup is true', () => {
-      popupService.hideRoutePopup = new BehaviorSubject<boolean>(true);
+    it('should start download if hideRoutePopup is true', async () => {
+      component.hideRoutePopup = true;
 
       const downloadFilesInit = jest.spyOn(downloadFilesService.downloadFilesInit, 'next');
+      component.itmSelectedCount = 2;
+      component.selectedProducts = [
+        {
+          id: 1,
+          manufacturer: 'Material',
+          description: 'ABB',
+          productLine: 'Line',
+          image: '',
+          path: '',
+          isFergusonApproved: false,
+          fileTypes: ['rfa'],
+        },
+        {
+          id: 2,
+          manufacturer: 'Material',
+          description: 'ABB',
+          productLine: 'Line',
+          image: '',
+          path: '',
+          isFergusonApproved: false,
+          fileTypes: ['itm'],
+        },
+        {
+          id: 3,
+          manufacturer: 'Material',
+          description: 'ABB',
+          productLine: 'Line',
+          image: '',
+          path: '',
+          isFergusonApproved: false,
+          fileTypes: ['itm'],
+        },
+      ];
 
-      component.download(MultiDownloadOptions.ALL);
+      await component.download(MultiDownloadOptions.RFA);
 
       downloadFilesService.downloadFilesInit.next({ screenType: DownloadScreenType.ProductView, initDownload: true });
 
@@ -237,7 +276,25 @@ describe('MultiDownloadToolbarComponent', () => {
         screenType: DownloadScreenType.ProductView,
       });
       expect(component.isDownloadExpanded).toBe(false);
-      expect(component.downloadOption).toBe(MultiDownloadOptions.ALL);
+      expect(component.downloadOption).toBe(MultiDownloadOptions.RFA);
+    });
+
+    it('should set filesCount based on downloadOption (ITM case)', async () => {
+      component.itmSelectedCount = 5;
+      component.rfaSelectedCount = 10;
+
+      await component.download(ProductFileTypeEnum.ITM);
+
+      expect(component.itmSelectedCount).toBe(5);
+    });
+
+    it('should set filesCount based on downloadOption (RFA case)', async () => {
+      component.itmSelectedCount = 5;
+      component.rfaSelectedCount = 10;
+
+      await component.download(ProductFileTypeEnum.RFA);
+
+      expect(component.rfaSelectedCount).toBe(10);
     });
   });
 
@@ -361,6 +418,33 @@ describe('MultiDownloadToolbarComponent', () => {
     it('should return an empty Set for an unknown download option', () => {
       const result = component['getSelectedFileTypes']('UNKNOWN_OPTION' as MultiDownloadOptions);
       expect(result).toEqual(new Set());
+    });
+  });
+
+  describe('showConfirmDownloadPopup', () => {
+    it('should show confirm download popup and handle the user response', async () => {
+      const filesCount = 2;
+      const fileType = 'rfa';
+
+      const spySwitchPopup = jest.spyOn(component['popupControlService'], 'switchPopup');
+      popupService.popupResponse.next(PopupResponse.Download);
+      popupService.confirmDownloadPopupDescription.next({ filesCount: 2, fileType: 'rfa', selectedFilesCount: 3 });
+
+      const response = await component['showConfirmDownloadPopup'](fileType, filesCount);
+
+      expect(spySwitchPopup).toHaveBeenCalledWith(true, PopupType.ConfirmDownload);
+      expect(response).toBe(PopupResponse.Download);
+    });
+
+    it('should handle cancel response from the popup', async () => {
+      const filesCount = 2;
+      const fileType = 'rfa';
+
+      popupService.popupResponse.next(PopupResponse.Cancel);
+
+      const response = await component['showConfirmDownloadPopup'](fileType, filesCount);
+
+      expect(response).toBe(PopupResponse.Cancel);
     });
   });
 });

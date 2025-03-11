@@ -64,6 +64,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       ],
       stateStoring: { storageKey: '' },
       toolbarOptions: {},
+      showSelectedItemsCount: undefined,
     };
   };
 
@@ -709,6 +710,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(mepGrid.gridOptions.filterRow.showOperationChooser).toEqual(true);
       expect(mepGrid.gridOptions.allowColumnReordering).toBeTruthy();
       expect(mepGrid.gridOptions.selection.showRowSelector).toEqual(true);
+      expect(mepGrid.gridOptions.showSelectedItemsCount).toEqual(true);
       expect(mepGrid.gridOptions.toolbarOptions.showColumnPicker).toEqual(true);
     });
 

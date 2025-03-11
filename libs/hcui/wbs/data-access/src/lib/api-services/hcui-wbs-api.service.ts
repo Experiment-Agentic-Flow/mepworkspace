@@ -1,8 +1,8 @@
 import { Injectable, OnDestroy, Signal } from '@angular/core';
-import { HcuiWbsApi } from '../../../../api/src';
 import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { Observable } from 'rxjs';
 import { WbsFacade } from '../+state/wbs.facade';
+import { HcuiWbsApi } from '../../../../api/src';
 
 @Injectable({
   providedIn: 'root',
@@ -12,17 +12,19 @@ export class HcuiWbsApiService implements HcuiWbsApi, OnDestroy {
   readonly wbsNodesList$: Observable<WbsNode[]>;
   readonly customerForestId$: Observable<string>;
   readonly allWbsNodesList$: Observable<WbsNode[]>;
-  readonly selectedTagsForMultipleDuplicate: Signal<WbsNodeExtended[]>;
+  readonly selectedTags: Signal<WbsNodeExtended[]>;
+  readonly suggestedTags: Signal<WbsNodeExtended[]>;
 
   constructor(private wbsFacade: WbsFacade) {
     this.wbsNodesList$ = this.wbsFacade.wbsNodes$;
     this.allWbsNodesList$ = this.wbsFacade.allWbsNodes$;
     this.customerForestId$ = this.wbsFacade.customerForestId$;
-    this.selectedTagsForMultipleDuplicate = this.wbsFacade.selectedTagsForMultipleDuplicate;
+    this.selectedTags = this.wbsFacade.selectedTags;
+    this.suggestedTags = this.wbsFacade.suggestedTags;
   }
 
-  setSelectedTagsForMultipleDuplicate(wbsNodesExtended: WbsNodeExtended[]) {
-    this.wbsFacade.setSelectedTagsForMultipleDuplicate(wbsNodesExtended);
+  setSelectedTags(wbsNodesExtended: WbsNodeExtended[]) {
+    this.wbsFacade.setSelectedTags(wbsNodesExtended);
   }
 
   ngOnDestroy() {

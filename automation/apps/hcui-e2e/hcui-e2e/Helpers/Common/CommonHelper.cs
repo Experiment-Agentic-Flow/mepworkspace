@@ -111,6 +111,7 @@ namespace hcui_e2e.Helpers.Common
     private PointCoords[] offsetDrawingPoint3Coords = { new(807, 200), new(1007, 400), new(1207, 600) };
     private PointCoords[] offsetSinglePointCoordsSelection = { new(1007, 400) };
     private PointCoords[] singlePointCoordsSelection = { new(407, 400) };
+    private PointCoords[] drawingPointCoordsForBends = { new(207, 200), new(407, 400), new(950, 600), new(950, 400) };
     private string firstFavoriteListName = favoritesData[0].FavoriteListName + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     private static List<FavoritesDataModel> favoritesData = JsonConvert.DeserializeObject<List<FavoritesDataModel>>(File.ReadAllText(@"TestData/FavoritesLists/FavoritesLists.json"));
     private List<EstimateLineItemData> itemlibraryData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"));
@@ -1519,6 +1520,21 @@ namespace hcui_e2e.Helpers.Common
       if (necessaryToMultiDuplicate) TakeoffGraphicalWithWBS(phaseSetup, false, true);
       else _assembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
       CommonStepsToDrawInCanvasAndContextMenuCommit();
+    }
+    public void CommonStepsToTakeoffALengthBasedTradeServiceItemWithBendsInGraphical()
+    {
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      SearchForLibraryInGraphicalTakeOff(_lengthBasedTradeService.Source, _lengthBasedTradeService.CatalogNumber);
+      TakeOffLibraryContentInGraphicalTakeOff();
+      CommonStepsToDrawInCanvasWithBendsAndContextMenuCommit();
+    }
+    public void CommonStepsToDrawInCanvasWithBendsAndContextMenuCommit()
+    {
+      _waitHelper.PowerNap("large");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(drawingPointCoordsForBends);
+       CommonStepsToContextMenuCommit(true);
     }
   }
 }

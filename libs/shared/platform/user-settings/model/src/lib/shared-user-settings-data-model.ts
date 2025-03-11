@@ -1,4 +1,1 @@
-export interface UserSettingsData {
-  id: string;
-  value: any;
-}
+export function nothingSS_sharedusersettingsdatamodel() {};

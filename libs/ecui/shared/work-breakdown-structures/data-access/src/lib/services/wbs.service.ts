@@ -1,6 +1,6 @@
 import { Injectable, Inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { WbsItemDto } from '../models/dto/wbs';
+import { WbsItemDto } from '../models/dto/wbsitem';
 import { Observable, of } from 'rxjs';
 import { WorkBreakdownStructuresConfig } from '../config/work-breakdown-structures.config';
 import { CrudService } from '@hcworkspace/ecui/utils-common';

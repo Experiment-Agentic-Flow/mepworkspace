@@ -23,6 +23,7 @@ export class AddModelDialogService implements OnDestroy {
   private readonly selectedModelProperties = new BehaviorSubject<PropertyInfo[]>([]);
   private readonly selectedQuantityFieldMappings = new BehaviorSubject<SelectedQuantityFieldMapping[]>([]);
   private readonly selectedToiBuilderProperties = new BehaviorSubject<string[]>([]);
+  private readonly templateEdited = new Subject<boolean>();
 
   public readonly allModelProperties$ = this.allModelProperties.asObservable();
   public readonly selectedTemplate$ = this.selectedTemplate.asObservable();
@@ -30,6 +31,7 @@ export class AddModelDialogService implements OnDestroy {
   public readonly selectedModelProperties$ = this.selectedModelProperties.asObservable();
   public readonly selectedQuantityFieldMappings$ = this.selectedQuantityFieldMappings.asObservable();
   public readonly selectedToiBuilderProperties$ = this.selectedToiBuilderProperties.asObservable();
+  public readonly templateEdited$ = this.templateEdited.asObservable();
   public readonly isInitialStateChanged$: Observable<boolean>;
 
   constructor(
@@ -57,12 +59,11 @@ export class AddModelDialogService implements OnDestroy {
   initialize() {
     this.stateService.model3DProperties$
       .pipe(
-        filter((properties) => properties !== undefined),
         takeUntil(this.unsubscribe$)
       )
       .subscribe((properties) => {
         const allModelProperties = [
-          ...properties,
+          ...(properties ?? []),
           ...getPropertiesForAdditionalPSet(AdditionalPsets.ReferenceObject),
           ...getPropertiesForAdditionalPSet(AdditionalPsets.PresentationLayers),
           ...getPropertiesForAdditionalPSet(AdditionalPsets.Product),
@@ -77,6 +78,7 @@ export class AddModelDialogService implements OnDestroy {
       )
       .subscribe((template) => {
         if (template) {
+          this.templateEdited.next(false);
           const selectedItemTypes = this.itemTypes.filter((type) => template.itemTypes.includes(type.id));
           const allModelProperties = this.allModelProperties.getValue();
           const selectedModelProperties = allModelProperties.filter((property) => template.modelProperties.includes(property.id));
@@ -101,20 +103,24 @@ export class AddModelDialogService implements OnDestroy {
   }
 
   setSelectedItemTypes(itemTypes: ItemType[]) {
+    if(this.selectedTemplate.getValue()) this.templateEdited.next(true);
     this.selectedItemTypes.next(itemTypes);
   }
 
   setSelectedProperties(selectedModelProperties: PropertyInfo[]) {
+    if(this.selectedTemplate.getValue()) this.templateEdited.next(true);
     this.selectedModelProperties.next(selectedModelProperties);
     this.reconcileSelectedQuantityFieldMappings(selectedModelProperties);
     this.reconcileSelectedToiBuilderProperties(selectedModelProperties);
   }
 
   setSelectedQuantityFieldMappings(selectedQuantityFieldMappings: SelectedQuantityFieldMapping[]) {
+    if(this.selectedTemplate.getValue()) this.templateEdited.next(true);
     this.selectedQuantityFieldMappings.next(selectedQuantityFieldMappings);
   }
 
   setSelectedToiBuilderProperties(selectedToiBuilderProperties: string[]) {
+    if(this.selectedTemplate.getValue()) this.templateEdited.next(true);
     this.selectedToiBuilderProperties.next(selectedToiBuilderProperties);
   }
 

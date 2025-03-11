@@ -1,13 +1,21 @@
 import { 
-  NameSearchProvider, NameSearchType, UnitSearchProvider, UnitSearchType, SuggestionSelection, FormulaSearchProvider, FormulaSearchType, PlaceSearchType, SearchProvider, CodeAndNameSearchProvider, CodeAndNameSearchType} from "./search-providers"
-// tslint:disable-next-line: nx-enforce-module-boundaries
-import { Formula } from "@hcworkspace/ecui/shared/formulas/model";
-import { UnitDto } from "@hcworkspace/ecui/shared/units/data-access";
-import { LabEqTradeDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-// tslint:disable-next-line: nx-enforce-module-boundaries
+  NameSearchProvider, NameSearchType, UnitSearchProvider, UnitSearchType, SuggestionSelection, PlaceSearchType, SearchProvider, CodeAndNameSearchProvider, CodeAndNameSearchType} from "./search-providers"
 
 class TestEntity {
   id: string;
+  name: string;
+}
+
+class UnitDto {
+  id: string;
+  name: string;
+  code: string;
+  aliasCodes: string;
+}
+
+class LabEqTradeDto {
+  id: string;
+  code: string;
   name: string;
 }
 
@@ -120,83 +128,6 @@ describe("UnitSearchProvider", () => {
     expect(subject.getSelectedValue(ss)).toBe("FT");
   });
 });
-
-describe("FormulaSearchProvider", () => {
-  let subject: FormulaSearchProvider;
-
-  beforeEach(() => subject = new FormulaSearchProvider());
-
-  it("Should init properly", () => {
-    expect(subject.canEdit).toBeTruthy();
-    expect(subject.hasItems).toBeFalsy();
-    expect(subject.suggestions.length).toBe(0);
-  });
-
-  // TODO: Use right data
-  it("can handle entities", () => {
-    const formulas: Formula[] = [];
-    let unit = new Formula();
-    unit.id = "1";
-    unit.name = "ft";
-    formulas.push(unit);
-
-    unit = new Formula();
-    unit.id = "2";
-    unit.name = "m";
-    formulas.push(unit);
-
-    expect(subject.suggest("ft")).toBe(0);
-    expect(subject.suggest("")).toBe(-1);
-
-    subject.setItems(formulas);
-    subject.reloadSuggestions();
-
-    expect(subject.hasItems).toBeTruthy();
-    expect(subject.suggest("ft")).toBe(1); // ft
-    expect(subject.suggest("mm")).toBe(0);
-
-    //expect(subject.getEnteredValue("m")).toBe('m');
-    expect(subject.getEnteredValue("mm")).toBeUndefined();
-
-    const ss = new SuggestionSelection();
-    ss.suggestion = new FormulaSearchType(formulas[0], 'ft');
-    expect(subject.getSelectedValue(ss)).toBe("ft");
-  });
-});
-
-// import { ProjectArchitectDto } from "../../../app/estimating/dto/ProjectArchitect"
-
-// describe("ArchitectSearchProvider", () => {
-//     let subject: NameSearchProvider<ProjectArchitectDto>;
-
-//     beforeEach(() => subject = new NameSearchProvider<ProjectArchitectDto>());
-
-//     it("Should init properly", () => {
-//         expect(subject.canEdit).toBeTruthy();
-//         expect(subject.hasItems).toBeFalsy();
-//         expect(subject.suggestions.length).toBe(0);
-//     });
-
-//     it("Can accept architects", () => {
-//         const archs = new Array<ProjectArchitectDto>();
-//         archs.push({ name: "Arch1" } as ProjectArchitectDto);
-//         archs.push({ name: "Arch Two" } as ProjectArchitectDto);
-//         subject.setItems(archs);
-
-//         expect(subject.suggestions.length).toBe(archs.length);
-
-//         expect(subject.suggest("a")).toBe(2);
-//         // Sorted suggestions
-//         expect(subject.suggestions[0].toString() < subject.suggestions[1].toString()).toBeTruthy();
-//         expect(subject.suggest("D")).toBe(0);
-
-//         subject.addItem({ name: "Diff" } as ProjectArchitectDto);
-//         subject.reloadSuggestions();
-//         expect(subject.suggestions.length).toBe(archs.length + 1);
-//         expect(subject.suggest("D")).toBe(1);
-//     });
-// });
-
 
 describe("CodeAndNameSearchProvider", () => {
   let subject: CodeAndNameSearchProvider<{code: string, name: string}>;

@@ -24,7 +24,7 @@
     "continue": "Continue",
     "goBack": "Back",
     "applyFields": "Apply Fields",
-    "deleteModel":{
+    "deleteModel": {
       "deleteModelAndTakeoffItems": "Delete Model and Takeoff Items",
       "deleteModelAndTakeoffItemsMessage": "Deleting a model will also delete all associated takeoff items in your project. <br/> <br/> Are you sure you want to delete the model and the takeoff items? This cannot be undone.<br/> <br/>"
     },
@@ -48,7 +48,7 @@
       "description": "Add the Takeoff Quantities that you want utilize for your model quantity data, then map the model quantity properties to the respective Takeoff Quantities. Only these mapped quantities will be available for takeoff.",
       "message": "Add one or more Takeoff Quantities to begin.",
       "header": "Takeoff Quantities",
-      "addTakeoffQuantity":"Add Takeoff Quantity"
+      "addTakeoffQuantity": "Add Takeoff Quantity"
     },
     "toiBuilder": {
       "title": "TOI Builder",
@@ -63,9 +63,10 @@
       "all": "All"
     },
     "addModelTemplate": {
-      "templateDropdownLabel":"Template",
-      "savedTemplates":"Saved Templates",
-      "selectTemplate":"Select template..."
+      "templateDropdownLabel": "Template",
+      "savedTemplates": "Saved Templates",
+      "selectTemplate": "Select template...",
+      "templateEdited": "Edited"
     },
     "addModelTakeoffItemsCompleted": "3D Takeoff completed",
     "addModelTakeoffItemsFailed": "3D Takeoff failed"
@@ -77,10 +78,20 @@
     "continueWithoutSavingBtn": "Continue without saving",
     "saveTemplateBtn": "Save template"
   },
+  "deleteTemplate": {
+    "dialog": {
+      "title": "Delete Template",
+      "description": "Are you sure you wish to delete '{{templateName}}' template? This cannot be undone.",
+      "cancel": "Cancel",
+      "delete": "Delete template"
+    },
+    "deleteSuccess": "Your template '{{templateName}}' has been deleted.",
+    "deleteFail": "Failed to delete"
+  },
   "templateOptions": {
     "buttonText": "Template options",
     "headerText": "Template Options",
-    "saveAs":"Save as new template"
+    "saveAs": "Save as new template"
   },
   "saveAs": {
     "copy": "Copy",
