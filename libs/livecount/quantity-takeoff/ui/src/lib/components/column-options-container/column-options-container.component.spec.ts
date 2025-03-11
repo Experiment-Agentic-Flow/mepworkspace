@@ -155,8 +155,10 @@ describe('ColumnOptionsContainerComponent', () => {
 
   it('on reordered Column Details event, should update the visibleColumnList', () => {
     component.visibleColumnsList = [{ id: 'itemType', text: 'Item Type' }];
+    component.fixedVisibleColumnsList = [{ id: 'itemType2', text: 'Item Type 2' }];
+     
     component.reorderedColumnDetails({ List: [{ id: 'itemType', text: 'Item Type' }, { id: 'origin', text: 'origin' }] });
 
-   expect(component.visibleColumnsList).toEqual([{ id: 'itemType', text: 'Item Type' }, { id: 'origin', text: 'origin' }]);
+    expect(component.visibleColumnsList).toEqual([{ id: 'itemType2', text: 'Item Type 2' }, { id: 'itemType', text: 'Item Type' }, { id: 'origin', text: 'origin' }]);
   });
 });

@@ -26,14 +26,15 @@ import {
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { filter, takeUntil } from 'rxjs/operators';
 import { Subject, forkJoin, Subscription } from 'rxjs';
-import { SpreadsheetComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet.component';
+import { FindCommandExecuter, SpreadsheetComponent } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import {
-  GridOptions,
-  GridOptionsPopupComponent,
-} from 'libs/ecui/ui-common/src/lib/components/spreadsheet/grid-options-popup.component';
+  GridOptionsPopupComponent, ContextMenu
+} from '@hcworkspace/ecui/shared/spreadsheet/feature';
+import { GridOptions } from '@hcworkspace/ecui/ui-common-model';
 import { Transition } from './view/transition';
 import { TranslocoService } from '@ngneat/transloco';
-import { ContextMenu, EmptyStateData, ToolbarHelper, ToolbarItem } from "@hcworkspace/ecui/ui-common";
+import { EmptyStateData } from "@hcworkspace/ecui/ui-common";
+import { ToolbarHelper, ToolbarItem } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import {
   WbsTypeClients,
   WbsEstimateIntersectDto,
@@ -42,7 +43,7 @@ import {
 
 import { WbsHierarchy as WbsHierarchyVM } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
-import { UnitCustomEditor } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/unit-editor/unit-editor.component';
+import { UnitCustomEditor } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 
 import {
   DisplayCategory,
@@ -68,7 +69,6 @@ import {
 import {
   BsSimpleModalComponent,
   ChooseBoxComponent,
-  FindCommandExecuter,
   FindCommandNames,
   FindState,
   IsChoosable,
@@ -98,10 +98,8 @@ import { MoreKeys } from 'libs/ecui/ui-common/src/lib/components/more-menu/more-
 import { FormulaEngineService } from '@hcworkspace/ecui/shared/formula-engine/data-access';
 import {
   CommandRouter,
-  ContextMenuCommand,
   KeyboardEventKey,
   PanelToolbarHelper,
-  SpreadsheetRowCellCommandNames,
   ViewConditionInfo,
   ViewInfo,
   ViewInfoKeys,
@@ -115,15 +113,15 @@ import {
   ViewPopupComponent,
   TextInputComponent,
 } from '@hcworkspace/ecui/ui-common';
-import { SpreadsheetClipboard } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet-clipboard/spreadsheet-clipboard';
+import { SpreadsheetClipboard } from '@hcworkspace/ecui/ui-common';
 import { UnitsFacade, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { Estimate, EstInfo } from '../../data/Estimate';
 import { EstimateItem, EstimateItemParentFooter, EstimateItemParentHeader } from '../../data/EstimateItem';
 import { TotalsPageItem } from '../../data/totalspageitem';
-import { ViewColumnInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info';
-import { ViewInfoLoader } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info-loader';
+import { ViewColumnInfo } from '@hcworkspace/ecui/ui-common'
+import { ViewInfoLoader } from '../../views/view-info-loader';
 import { TotalsPageRowItem, TotalsPageRowItemType } from '../../data/totalspagerowitem';
-import { ViewSelection } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-selection';
+import { ViewSelection } from '@hcworkspace/ecui/ui-common';
 import { EstimateFieldsLoader } from '../../data/EstimateFieldsLoader';
 import { TotalsPageItemDto } from '../../data/totalspageitemdto';
 import { EstimateDataAccess } from '../../services/EstimateDataAccess';
@@ -156,20 +154,20 @@ import { Pass, PassType } from '../../data/pass';
 import { TrackableChangeDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { EstimateWbsComponent } from './estimate-wbs/estimate-wbs/estimate-wbs.component';
 import { ItemExplorerComponent } from '../item-explorer/item-explorer.component';
-import { UserAppDataViewModel } from '@hcworkspace/ecui/shared/components';
-import { RepriceComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/reprice/reprice.component';
-import { RepriceDetails } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/reprice/helpers/RepriceEstimateItem';
+import { UserAppDataViewModel } from '@hcworkspace/ecui/ui-common-model';
+import { RepriceComponent } from '../reprice/reprice.component';
+import { RepriceDetails } from '../reprice/helpers/RepriceEstimateItem';
 import { WbsClientInfo } from '@hcworkspace/ecui/shared/work-breakdown-structures/feature';
 import { WbsItem } from '../../data/WbsItem';
 import { WbsType } from '../../data/WbsType';
 import { WbsHierarchy } from '../../data/WbsHierarchy';
-import { SelectDialogComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/select-dialog/select-dialog.component';
-import { selectionInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/select-dialog/selection-model';
+import { ContextMenuCommand, SelectDialogComponent, SpreadsheetRowCellCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
+import { selectionInfo } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { EstimateItemCommandNames } from './services/estimateitem-commandnames';
+import { EstimateItemCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 
 import { DefaultTwineViews } from '../../views/DefaultTwineViews';
-import { TablePopupComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/table-popup/table-popup.component';
+import { TablePopupComponent } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import {
   KeyQuantityType,
   KeyQuantityTypeDto,
@@ -202,7 +200,7 @@ import {
 } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { CostItem } from '../../data/CostItem';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { UserDataModelValue } from '@hcworkspace/ecui/shared/components';
+import { UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 
 export enum PtbItemNames {
   estimateInfo = "estimateInfo",
@@ -2395,8 +2393,28 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   confirmSaveViewCancel() {
-    this.restoreView(this.viewState.getViewInfo());
-    this.changeViewOrDeactivate();
+    const view = this.viewState.getViewInfo();
+
+    if (this.deactivating) {
+      // For TakeoffView Save As
+      this.restoreView(view);
+      this.doneDeactivating();
+    } else {
+      // SaveAs cancelled, so undo view if changed
+      if (view.changedByUser) {
+        // MEPTW-3034, Clicking on the cancel button in the save current view as prompt should not save/restore the changes
+        // MEPTW-4429
+        if (this.viewToChangeToId && this.selectedEstimateViewId !== this.viewToChangeToId) {
+          this.restoreView(view);
+        }
+        // Edited view is restored, so reset its conditions
+        this.chipHelper.resetConditions();
+      }
+      if (this.viewToChangeToId) {
+        this.doChangeView();
+        this.viewToChangeToId = undefined;
+      }
+    }
   }
 
   // editColumnLabel(columnIndex: number) {
@@ -2429,6 +2447,15 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     return this.promptSaveSubject.emit(true);
   }
 
+  // Moved from ViewState to break cyclic dependencies, since that is in ui-common and ViewInfoLoader is in shared estimates feature
+  private restoreViewFromViewInfoLoader(viewState: ViewState, view: ViewInfo, viewInfoLoader: ViewInfoLoader): ViewInfo {
+    const found = viewInfoLoader.restoreView(view);
+    if (viewState._viewInfo && viewState._viewInfo.id === view.id) {
+      viewState._viewInfo = found;
+    }
+    return found;
+  }
+
   private restoreView(view: ViewInfo): ViewInfo {
     let found: ViewInfo;
     if (view.key == ViewInfoKeys.ItemTotalsByWbs) {
@@ -2436,7 +2463,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       found = this.views.firstOrDefault((uv) => uv.id === view.id);
     } else {
       const index = this.views.indexOf(this.views.mustFind((uv) => uv.id === view.id));
-      found = this.viewState.restoreView(view, this.viewInfoLoader);
+      found = this.restoreViewFromViewInfoLoader(this.viewState, view, this.viewInfoLoader);
       this.views[index] = found;
     }
 
