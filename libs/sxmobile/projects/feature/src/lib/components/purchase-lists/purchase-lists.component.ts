@@ -144,5 +144,9 @@ export class PurchaseListsComponent implements OnInit, OnDestroy {
   onQuickSearchClose(): void {
     this.searchString = '';
     this.resetSearchField = true;
+
+    setTimeout(() => {
+      this.resetSearchField = false;
+    }, 200);
   }
 }
