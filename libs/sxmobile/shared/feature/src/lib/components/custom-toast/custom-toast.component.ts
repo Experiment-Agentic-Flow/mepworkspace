@@ -9,12 +9,8 @@ import { CustomToastConfig, CustomToastTypesEnum } from '@hcworkspace/sxmobile/s
 export class CustomToastComponent {
   @Input() config!: CustomToastConfig;
   isVisible = false;
-
-  iconsPathMap = {
-    [CustomToastTypesEnum.CustomError]: '/assets/icons/icon-error.svg',
-    [CustomToastTypesEnum.CustomSuccess]: '/assets/icons/icon-success.svg',
-    [CustomToastTypesEnum.CustomWarning]: '/assets/icons/icon-warning.svg',
-  };
+  defaultToastPosition = { my: 'bottom center', at: 'bottom center', of: window, offset: '0 -80' } as any;
+  CustomToastTypes = CustomToastTypesEnum;
 
   hideToast() {
     this.isVisible = false;

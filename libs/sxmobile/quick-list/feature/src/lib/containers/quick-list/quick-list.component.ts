@@ -83,9 +83,11 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
     this.quickListFacade.isSubmitRequisitionSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.customToastControlService.showToast({
         message: 'Request was submitted successfully.',
-        duration: 1000,
+        duration: 7000,
         customType: CustomToastTypesEnum.CustomSuccess,
         showCloseButton: true,
+        width: 276,
+        height: 42,
       });
 
       this.showSpinner = false;
@@ -98,9 +100,11 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
     this.quickListFacade.isSubmitRequisitionFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.customToastControlService.showToast({
         message: 'Failed to submit request. Please try again',
-        duration: 1000,
+        duration: 7000,
         customType: CustomToastTypesEnum.CustomError,
         showCloseButton: true,
+        height: 42,
+        width: 300,
       });
 
       this.showSpinner = false;
