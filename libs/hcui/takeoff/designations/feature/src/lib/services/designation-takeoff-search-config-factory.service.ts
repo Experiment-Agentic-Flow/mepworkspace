@@ -1,13 +1,8 @@
 import { Injectable } from '@angular/core';
-import { DiscriminatorIndustry, Discriminator } from '@hcworkspace/data-models/estimate-models';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import { combineLatest, forkJoin, Observable, Subject } from 'rxjs';
-import { filter, map, switchMap, takeUntil } from 'rxjs/operators';
-import { TopazAssembliesApi } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/api';
-import { TopazAssembliesProvider } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
+import { Observable, Subject } from 'rxjs';
+import { map, takeUntil } from 'rxjs/operators';
 import { WorkbenchAssembliesApi } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/api';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 
 @Injectable({
   providedIn: 'root',
@@ -16,72 +11,15 @@ export class DesignationTakeoffSearchConfigFactoryService {
   readonly unsubscribe$ = new Subject<void>();
   searchProviderConfigs$: Observable<ContentSearchProviderConfig[]>;
 
-  constructor(
-    private topazAssembliesApi: TopazAssembliesApi,
-    private estimatesApi: EstimatesApi,
-    private appSettingsApi: ApplicationSettingsApi,
-    private workbenchAssembliesApi: WorkbenchAssembliesApi,
-  ) {
+  constructor(private workbenchAssembliesApi: WorkbenchAssembliesApi) {
     this.searchProviderConfigs$ = this.getDesignationsSearchConfigs();
   }
 
-  getDesignationsSearchConfigs() {
-    return combineLatest([
-      this.appSettingsApi.applicationSettings$.pipe(map((x) => x.region)),
-      this.estimatesApi.selectedEstimate$.pipe(filter((estimate) => !!estimate)),
-    ]).pipe(
+  getDesignationsSearchConfigs(): Observable<ContentSearchProviderConfig[]> {
+    return this.workbenchAssembliesApi.getDesignationsSearchConfig().pipe(
       takeUntil(this.unsubscribe$),
-      switchMap(
-        ([
-          customerRegion,
-          selectedEstimate,
-        ]) => {
-          return forkJoin(
-            this.getDesignationsContentSearchProviderConfigs(
-              customerRegion,
-              selectedEstimate.industry,
-            )
-          );
-        }
-      )
+      map(config => [config])
     );
-  }
-
-  private getDesignationsContentSearchProviderConfigs(
-    customerRegion: string,
-    estimateIndustry: DiscriminatorIndustry,
-  ): Observable<ContentSearchProviderConfig>[] {
-    const contentSearchProviderConfigs: Observable<ContentSearchProviderConfig>[] = [];
-    if (
-      (customerRegion === Discriminator.US || customerRegion === Discriminator.CA) &&
-      estimateIndustry === DiscriminatorIndustry.Electrical
-    ) {
-      contentSearchProviderConfigs.push(
-        this.topazAssembliesApi
-          .getSearchConfig(TopazAssembliesProvider.ElectricalNA)
-          .pipe(map((config) => config))
-      );
-    }
-
-    if (customerRegion === Discriminator.UK) {
-      if (estimateIndustry === DiscriminatorIndustry.Mechanical) {
-        contentSearchProviderConfigs.push(
-          this.topazAssembliesApi
-            .getSearchConfig(TopazAssembliesProvider.MechanicalUK)
-            .pipe(map((config) => config))
-        );
-      } else if (estimateIndustry === DiscriminatorIndustry.Electrical) {
-        contentSearchProviderConfigs.push(
-          this.topazAssembliesApi
-            .getSearchConfig(TopazAssembliesProvider.ElectricalUK)
-            .pipe(map((config) => config))
-        );
-      }
-    }
-
-    contentSearchProviderConfigs.push(this.workbenchAssembliesApi.getDesignationsSearchConfig());
-
-    return contentSearchProviderConfigs;
   }
 
   ngOnDestroy(): void {
