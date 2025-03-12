@@ -517,7 +517,7 @@
     "Origin": "Manual",
     "Source": "Typical"
   },
-  // [22] Create Typicals In Graphical Takeoff - Selecting only bends 
+  // [23] Create Typicals In Graphical Takeoff - Selecting only bends 
   {
     "TypicalName": "Typical1",
     "ItemDescription": "Typical1",
@@ -544,7 +544,7 @@
     "Origin": "Manual",
     "Source": "Typical"
   },
-  // [23] Create Typicals In Graphical Takeoff - Selecting only length item
+  // [24] Create Typicals In Graphical Takeoff - Selecting only length item
   {
     "TypicalName": "Typical2",
     "ItemDescription": "Typical2",
@@ -572,7 +572,7 @@
     "Source": "Typical"
   },
 
-  // [24] Create Typicals In Graphical Takeoff - Selecting both length item and bends
+  // [25] Create Typicals In Graphical Takeoff - Selecting both length item and bends
   {
     "TypicalName": "Typical3",
     "ItemDescription": "Typical3",
