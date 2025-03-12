@@ -115,6 +115,7 @@ const reducer = createReducer(
       case AutocountContextType.DrawingPrimarySearch:
       case AutocountContextType.DefiningPrimarySearch:
       case AutocountContextType.DefiningRepeatSearch:
+      case AutocountContextType.DrawingAISymbolRequest:
       case AutocountContextType.DefiningAISymbolRequest: {
         state = { ...state, activeContext: { type: AutocountContextType.ListingResults } };
         break;
