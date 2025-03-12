@@ -6,7 +6,8 @@ import { KeyboardEventKey } from '../../common/keyboard';
 @Component({
   selector: 'twineworkspace-bs-component-modal',
   templateUrl: './bs-component-modal.component.html',
-  styleUrls: ['./bs-component-modal.component.scss']
+  styleUrls: ['./bs-component-modal.component.scss'],
+  standalone: false
 })
 export class BsComponentModalComponent implements OnDestroy{
 

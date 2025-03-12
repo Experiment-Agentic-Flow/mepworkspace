@@ -118,6 +118,17 @@ namespace liveCount_e2e.Steps.Models
     {
       _takeoffManagerTablePage.ClickCustomView();
     }
+    [When(@"selects a model file, chooses the Item Types, Properties, and clicks the back button")]
+    public void WhenSelectsAModelFileChoosesTheItemTypesPropertiesAndClicksTheBackButton()
+    {
+      _modelsSetupHelper.SelectItemTypeSelectPropertiesInAddModel();
+      _modelsPage.ClickBackButton();
+    }
+    [When(@"the estimator clicks the Next button")]
+    public void WhenTheEstimatorClicksTheNextButton()
+    {
+      _modelsPage.ClickAddModelContinueButton();
+    }
 
     [Then(@"the quantity should be displayed in meters \(m\) for length, square meters \(m²\) for area, and cubic meters \(m³\) for volume in the Quantity Takeoff grid")]
     public void ThenTheQuantityShouldBeDisplayedInMetersMForLengthSquareMetersMForAreaAndCubicMetersMForVolumeInTheQuantityTakeoffGrid()
@@ -139,60 +150,67 @@ namespace liveCount_e2e.Steps.Models
     public void ThenTheMillimeterValuesAreConvertedToMetersInTheGrid()
     {
       _takeoffManagerTablePage.ClickColumnHeaderToSort(1);
-      _takeoffManagerTablePage.ClickExpandCollapseIcon(0);
+      _takeoffManagerTablePage.ClickExpandCollapseIcon(1);
       ActualValue = _takeoffManagerTablePage.ReturnLiveCountPropertiesElementCellValue(4);
       CalculatedValue = (Convert.ToDecimal(ActualValue) / 1000).ToString();
-      Assert.Equal(CalculatedValue, (_takeoffManagerTablePage.ReturnElementCellConvertedValue(8).TrimEnd('0').TrimEnd('.')));
+      Assert.Equal(CalculatedValue, (_takeoffManagerTablePage.ReturnElementCellConvertedValue(20).TrimEnd('0').TrimEnd('.')));
     }
 
     [Then(@"the square meters values are not converted to any other unit")]
     public void ThenTheSquareMetersValuesAreNotConvertedToAnyOtherUnit()
     {
       _takeoffManagerTablePage.ClickColumnHeaderToSort(1);
-      _takeoffManagerTablePage.ClickExpandCollapseIcon(0);
+      _takeoffManagerTablePage.ClickExpandCollapseIcon(1);
       ActualValue = _takeoffManagerTablePage.ReturnLiveCountPropertiesElementCellValue(3);
       CalculatedValue = Math.Round(Convert.ToDecimal(ActualValue), 2).ToString();
-      Assert.Equal(CalculatedValue, _takeoffManagerTablePage.ReturnElementCellConvertedValue(7));
+      Assert.Equal(CalculatedValue, _takeoffManagerTablePage.ReturnElementCellConvertedValue(19));
     }
 
     [Then(@"the cubic meters values are not converted to any other unit")]
     public void ThenTheCubicMetersValuesAreNotConvertedToAnyOtherUnit()
     {
       _takeoffManagerTablePage.ClickColumnHeaderToSort(1);
-      _takeoffManagerTablePage.ClickExpandCollapseIcon(0);
+      _takeoffManagerTablePage.ClickExpandCollapseIcon(1);
       ActualValue = _takeoffManagerTablePage.ReturnLiveCountPropertiesElementCellValue(2);
       CalculatedValue = Math.Round(Convert.ToDecimal(ActualValue), 2).ToString();
-      Assert.Equal(CalculatedValue, _takeoffManagerTablePage.ReturnElementCellConvertedValue(6));
+      Assert.Equal(CalculatedValue, _takeoffManagerTablePage.ReturnElementCellConvertedValue(18));
     }
 
     [Then(@"the millimeter values are converted to Foot in the grid")]
     public void ThenTheMillimeterValuesAreConvertedToFootInTheGrid()
     {
       _takeoffManagerTablePage.ClickColumnHeaderToSort(1);
-      _takeoffManagerTablePage.ClickExpandCollapseIcon(0);
+      _takeoffManagerTablePage.ClickExpandCollapseIcon(1);
       ActualValue = _takeoffManagerTablePage.ReturnLiveCountPropertiesElementCellValue(4);
       CalculatedValue = Math.Round(Convert.ToDecimal(ActualValue) * 0.00328084m, 2).ToString("F2");
-      Assert.Equal(CalculatedValue, (_takeoffManagerTablePage.ReturnElementCellConvertedValue(8).TrimEnd('0').TrimEnd('.')));
+      Assert.Equal(CalculatedValue, (_takeoffManagerTablePage.ReturnElementCellConvertedValue(20).TrimEnd('0').TrimEnd('.')));
     }
 
     [Then(@"the Square meter values are converted to square Foot in the grid")]
     public void ThenTheSquareMeterValuesAreConvertedToSquareFootInTheGrid()
     {
       _takeoffManagerTablePage.ClickColumnHeaderToSort(1);
-      _takeoffManagerTablePage.ClickExpandCollapseIcon(0);
+      _takeoffManagerTablePage.ClickExpandCollapseIcon(1);
       ActualValue = _takeoffManagerTablePage.ReturnLiveCountPropertiesElementCellValue(3);
       CalculatedValue = Math.Round(Convert.ToDecimal(ActualValue) * 10.76391041671m, 2).ToString("F2");
-      Assert.Equal(CalculatedValue, (_takeoffManagerTablePage.ReturnElementCellConvertedValue(7).TrimEnd('0').TrimEnd('.')));
+      Assert.Equal(CalculatedValue, (_takeoffManagerTablePage.ReturnElementCellConvertedValue(19).TrimEnd('0').TrimEnd('.')));
     }
 
     [Then(@"the cubic meter values are converted to cubic Foot in the grid")]
     public void ThenTheCubicMeterValuesAreConvertedToCubicFootInTheGrid()
     {
       _takeoffManagerTablePage.ClickColumnHeaderToSort(1);
-      _takeoffManagerTablePage.ClickExpandCollapseIcon(0);
+      _takeoffManagerTablePage.ClickExpandCollapseIcon(1);
       ActualValue = _takeoffManagerTablePage.ReturnLiveCountPropertiesElementCellValue(2);
       CalculatedValue = Math.Round(Convert.ToDecimal(ActualValue) * 35.3147m, 2).ToString("F2");
-      Assert.Equal(CalculatedValue, (_takeoffManagerTablePage.ReturnElementCellConvertedValue(6).TrimEnd('0').TrimEnd('.')));
+      Assert.Equal(CalculatedValue, (_takeoffManagerTablePage.ReturnElementCellConvertedValue(18).TrimEnd('0').TrimEnd('.')));
     }
+
+    [Then(@"the selected properties should persist")]
+    public void ThenTheSelectedPropertiesShouldPersist()
+    { 
+      Assert.Equal(_modelsPage.GetSelectedValuesofSelectPropertiesCheckboxes(), _modelProperties.ModelProperties3);
+    }
+
   }
 }

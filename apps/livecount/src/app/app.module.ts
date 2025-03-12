@@ -35,7 +35,6 @@ import {
 import {
   SharedApplicationSettingsDataAccessModule,
 } from '@hcworkspace/shared/application-settings/data-access';
-import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 import { SharedApplicationGuardDataAccessModule } from '@hcworkspace/shared/application/guard/data-access';
 import {
   SharedApplicationLoginOrchestrationDataAccessModule,
@@ -85,7 +84,6 @@ import { StateService as SharedGraphicalTakeoffSettingsStateServiceInterface } f
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
-import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { StateService as UtilsCommonStateServiceInterface } from '@hcworkspace/shared/legacy/utils-common';
 import { SharedPlatformApplicationSettingsGroupDataAccessModule } from '@hcworkspace/shared/platform/application-settings-group/data-access';
@@ -121,7 +119,6 @@ import { NotificationEffects } from './+state/notifications/notifications.effect
 import { NotificationsFacade } from './+state/notifications/notifications.facade';
 import { notificationReducer } from './+state/notifications/notifications.reducer';
 import { OrchestrationEffects } from './+state/orchestration.effects';
-import { ApierrorComponent } from './apierror/apierror.component';
 import { AppEndpointModule } from './app-endpoint.module';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
@@ -142,7 +139,6 @@ import { scalesConfig } from './module-configs/scales.config';
 import { getTranslocoConfig, translocoLoader } from './module-configs/transloco.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
-import { ApplicationSettingsApiService } from './module-services/application-settings-state.service';
 import { AttachmentsStateService } from './module-services/attachments-state.service';
 import { ConnectViewerFeatureStateService } from './module-services/connect-viewer-feature-state.service';
 import { LayersStateApiService } from './module-services/layers-state.service';
@@ -178,7 +174,7 @@ import { SetJobComponent } from './set-job/set-job.component';
 import { TranslocoHttpLoader } from './transloco.loader';
 
 @NgModule({
-  declarations: [AppComponent, SetJobComponent, SetJobErrorComponent, ApierrorComponent],
+  declarations: [AppComponent, SetJobComponent, SetJobErrorComponent],
   imports: [
     AppEndpointModule,
     CommonModule,
@@ -207,7 +203,6 @@ import { TranslocoHttpLoader } from './transloco.loader';
     HotkeyModule.forRoot(),
     SharedPlatformGainsightUtilModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig), //TODO: add config
-    SharedLegacyLoggerModule.forRoot({} as any), //TODO: add config
     SharedTermsOfServiceDataAccessModule,
     TranslocoModule,
     AppRoutingModule,
@@ -309,7 +304,6 @@ import { TranslocoHttpLoader } from './transloco.loader';
     { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService },
     { provide: SharedStylesFeatureStateServiceInterface, useExisting: SharedStylesFeatureStateService },
     { provide: layersStateServiceInterface, useExisting: LayersStateApiService },
-    { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService },
     { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
     { provide: NAVIGATION_STATE_SERVICE, useExisting: NavigationStateService },
     { provide: EstimatesConfig, useValue: estimatesConfig },

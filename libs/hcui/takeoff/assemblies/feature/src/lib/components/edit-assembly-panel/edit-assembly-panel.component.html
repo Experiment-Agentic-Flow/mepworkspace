@@ -31,7 +31,7 @@
     
     <div class="panel-bottom-spacing"></div>
     <mep-takeoff-pricing-and-labor
-      [currency]="currency$ | async"
+      [currency]="currency()"
       [showPriceQuantity]="false"
       [showLaborQuantity]="false"
       [priceColumnCaption]="'assembliesTakeoffFeature.takeoffPanel.priceColumnCaption' | transloco"

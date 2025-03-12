@@ -8,13 +8,11 @@ import {
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { ANNOTATIONS_BASE_URI } from '@hcworkspace/shared/estimating/annotations/tokens';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { AnnotationsConfig } from '../config/annotations.config';
 import { AnnotationsService } from './annotations.service';
 
 describe('AnnotationsService', () => {
   const config: AnnotationsConfig = <any>{};
-  const logsFacadeStub = {};
 
   const annotationsBaseUri = 'http://annotations.service/annotationservice';
 
@@ -25,7 +23,6 @@ describe('AnnotationsService', () => {
         AnnotationsService,
         { provide: ANNOTATIONS_BASE_URI, useValue: annotationsBaseUri },
         { provide: AnnotationsConfig, useFactory: () => config },
-        { provide: LogsFacade, useFactory: () => logsFacadeStub },
       ],
     })
   );
@@ -382,18 +379,6 @@ describe('AnnotationsService', () => {
       expect(req.request.body).toEqual(takeoffIds);
 
       req.flush('Error', { status: 500, statusText: 'Server Error' });
-    });
-  });
-
-  describe('getMeasurementsByEstimateId', () => {
-    it('should fetch measurements by estimate id', () => {
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
-
-      subject.getMeasurementsByEstimateId('test-estimate-id').subscribe();
-
-      const req = httpTestingController.expectOne(`${annotationsBaseUri}/measurements/estimate/test-estimate-id`);
-      expect(req.request.method).toEqual('GET');
     });
   });
 });

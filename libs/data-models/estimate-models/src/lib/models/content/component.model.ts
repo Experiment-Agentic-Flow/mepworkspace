@@ -2,7 +2,10 @@ import { ItemMeasureType } from './item-measure-type.enum';
 
 export interface Component {
   catalogNumber: string | undefined;
+  color: string | undefined
   description: string;
+  finish: string | undefined
+  installationType: string | undefined
   itemId: string;
   itemType: string;
   labor:
@@ -12,7 +15,7 @@ export interface Component {
       }
     | undefined;
   manufacturerName: string | undefined;
-  material?: string;
+  material: string | undefined;
   measureType: ItemMeasureType;
   pricing:
     | {

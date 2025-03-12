@@ -1,16 +1,20 @@
 import { GridCellType } from "@hcworkspace/ecui/ui-common";
-import { ContextMenu } from "@hcworkspace/ecui/ui-common";
-import { waitForAsync, ComponentFixture, TestBed, tick, fakeAsync } from "@angular/core/testing";
+import {
+  ContextMenu,
+  SpreadsheetRowCellCommandNames,
+  SpreadsheetComponent,
+  ContextMenuCommand,
+  TwineSpreadsheetModule, 
+} from "@hcworkspace/ecui/shared/spreadsheet/feature";
+import { ComponentFixture, TestBed, tick, fakeAsync } from "@angular/core/testing";
 import { BaseRateColumnRow, LabEqRateTableComponent, PtbItemNames, UserRateColumnRow } from "./labeqratetable.component";
-//import { LabEqRateTableRowComponent } from "../../components/labeqdbrow/labeqdb-row.component";
 import { RouterTestingModule } from "@angular/router/testing";
 import { FormsModule } from "@angular/forms";
 import { HttpClientModule } from "@angular/common/http";
 import { StoreModule } from "@ngrx/store";
 import { Store } from "@ngrx/store";
 import { of } from "rxjs";
-// tslint:disable-next-line: nx-enforce-module-boundaries
-import { LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, /*, LabEqRateTableService, LabEqRateTablesFacade*/ 
+import { LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto,
 LabEqDbsFacade,
 LabEqType,
 BaseRateColumn,
@@ -31,14 +35,10 @@ import {
   IconButtonComponent,
   KeyboardEventKey,
   CustomCheckBoxComponent,
-  TwineSpreadsheetModule,
   ViewInfo,
   SidePanelComponent,
-  ContextMenuCommand,
   CommandRouter,
   SnackbarEntryActionType,
-  SpreadsheetRowCellCommandNames,
-  SpreadsheetComponent,
   CommandInfo,
   UiCommonModule,
   TextInputLogic,
@@ -48,19 +48,20 @@ import {
   ViewColumnInfo,
   ViewTableRowsChangedReason
 } from "@hcworkspace/ecui/ui-common";
-import { ChangeMethod, ColumnInfo, DataType, TrackableChange, TrackableChangeUpdate, UtilsCommonModule } from "@hcworkspace/ecui/utils-common";
+import { TrackableChange, UtilsCommonModule } from "@hcworkspace/ecui/utils-common";
+import { ChangeMethod, ColumnInfo, DataType } from "@hcworkspace/ecui/utils-common-model";
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import {
   TradePieceListCheckBox,
-  TradePieceListCheckBoxChange, TradePieceListSidePanelComponent,
+  TradePieceListSidePanelComponent,
 } from '../tradepiecelist-sidepanel/tradepiecelist-sidepanel.component';
 import { WjContextMenu, WjMenu } from '@mescius/wijmo.angular2.input';
 import { WjFlexGrid, WjFlexGridCellTemplate, WjFlexGridColumn } from '@mescius/wijmo.angular2.grid';
-import { FormatDatePipe } from 'libs/ecui/utils-common/src/lib/components/pipes/format-date.pipe';
-import { StateService } from 'libs/ecui/shared/components/src/application-services/state.service';
+import { FormatDatePipe } from '@hcworkspace/ecui/utils-common';
+import { StateService } from '@hcworkspace/ecui/ui-common';
 import { LabEqRateTable, LabEqRateTableMemberRow } from './labeqratetable-viewrec-manager';
-import { ViewSelection } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-selection';
-import { SpreadsheetClipboard } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet-clipboard/spreadsheet-clipboard';
+import { ViewSelection } from '@hcworkspace/ecui/ui-common';
+import { SpreadsheetClipboard } from '@hcworkspace/ecui/ui-common';
 import { LabEqBaseRateColumnRowComponent } from "../../components/base-rate-column-row/base-rate-column-row.component";
 import { LabEqUserRateColumnRowComponent } from "../../components/user-rate-column-row/user-rate-column-row.component";
 import { 

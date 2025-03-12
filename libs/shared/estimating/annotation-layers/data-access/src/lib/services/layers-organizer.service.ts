@@ -7,7 +7,6 @@ import {
   LayerTreeResponse,
   LayerTreeToCreate,
 } from '@hcworkspace/shared/estimating/annotation-layers/model';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { Observable, defer, from, throwError } from 'rxjs';
 import { catchError, concatMap, switchMap } from 'rxjs/operators';
 import * as TC from 'trimble-connect-sdk';
@@ -20,6 +19,7 @@ import {
 } from 'trimble-connect-sdk';
 import { LayersConfig } from '../config/layersConfig';
 import { OrganizerClient } from './organizer.client';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Injectable({
   providedIn: 'root',
@@ -28,8 +28,8 @@ export class LayersOrganizerService {
   constructor(
     @Inject(LayersConfig) private layersConfig: LayersConfig,
     private organizerClient: OrganizerClient,
-    private logsFacade: LogsFacade,
-    private httpClient: HttpClient
+    private httpClient: HttpClient,
+    private mepToastService: MepToastService
   ) {}
 
   //creates a tree using the account claim policy set with customer id in order to allow read/write operations only for users who are part of that customer
@@ -240,7 +240,7 @@ export class LayersOrganizerService {
   private validateConfiguration() {
     if (!this.organizerClient.config.credentials?.token) {
       const errorMessage = 'requestAuthenticateWithLayersFailed';
-      this.logsFacade.saveLog(errorMessage, 'error');
+      this.mepToastService.error('Something went wrong. Please try again later.')
       throw new Error(errorMessage);
     }
   }

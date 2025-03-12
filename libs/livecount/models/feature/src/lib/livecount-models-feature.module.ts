@@ -10,6 +10,7 @@ import { ThumbnailCellTemplateComponent } from './components/model-grid/template
 import {
   DxFileUploaderModule,
   DxListModule,
+  DxMenuModule,
   DxPopupModule,
   DxScrollViewModule,
   DxSelectBoxModule,
@@ -32,6 +33,8 @@ import { SelectModelPropertiesGridComponent } from './components/add-models/sele
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
 import { SaveTemplateComponent } from './components/save-template/save-template.component';
+import { TemplateOptionsComponent } from './components/add-models/template-options/template-options.component';
+import { TemplateComponent } from './components/add-models/template/template.component';
 
 export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerComponent }];
 
@@ -56,6 +59,7 @@ export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerCompo
     SharedUserInterfaceMepChipsModule,
     NgSelectModule,
     FormsModule,
+    DxMenuModule
   ],
   declarations: [
     ModelsContainerComponent,
@@ -69,6 +73,8 @@ export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerCompo
     MapQuantitiesComponent,
     AddTakeoffQuantityComponent,
     SaveTemplateComponent,
+    TemplateOptionsComponent,
+    TemplateComponent
   ],
   exports: [ModelsContainerComponent, ModelGridComponent, RouterModule, ThumbnailCellTemplateComponent],
   providers: [

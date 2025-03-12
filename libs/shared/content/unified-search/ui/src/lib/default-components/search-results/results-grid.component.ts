@@ -28,6 +28,7 @@ import { cloneDeep } from 'lodash';
   selector: 'mep-content-search-results',
   templateUrl: './results-grid.component.html',
   styleUrls: ['./results-grid.component.scss'],
+  standalone: false
 })
 export class ResultsGridComponent implements ISearchResultsPanelComponent, OnInit {
   @ViewChild('mepGrid') resultsGrid: MEPGridComponent;

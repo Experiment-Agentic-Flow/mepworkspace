@@ -20,7 +20,10 @@ class MockRouter {
   public navigate() {}
 }
 
-@Component({ selector: 'mep-hcui-estimate-grid', template: 'content' })
+@Component({
+  selector: 'mep-hcui-estimate-grid', template: 'content',
+  standalone: false
+})
 class ViewEstimatesStubComponent {
   @Input() allEstimatesCopy: HcuiEstimate[];
 }

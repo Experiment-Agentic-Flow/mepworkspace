@@ -49,24 +49,22 @@
         </div>
         <div *ngIf="viewTypeIsEstimateItem" id="add-item-button" class="col-auto pl-3 pr-4">
             <primary-button
-            text="+ {{ tl('estimates.estimate.addItemsFromCostLibraryButton') }}"
-            title="{{ tl('estimates.estimate.addItemsFromCostLibraryTooltip') }}"
+            text="+ {{ tl('commands.labels.estimate.AddEstimateItems') }}"
+            title="{{ tl('commands.tooltips.estimate.AddEstimateItems') }}"
             [rightIcon]="false"
             [isButtonMedium]="true"
             height="2.5em"
             (onButton)="showEstimateAddItemPopup()"
-            [title]="toolbarHelper.tooltips['addEstimateItems']"
             ></primary-button>
         </div>
         <div *ngIf="viewTypeIsTotalsPageItem" id="totalspage-manage-button" class="col-auto pl-3 pr-4">
             <primary-button
-            text="{{ tl('estimates.estimate.manageTotalsPage.manageButton')}}"
-            title="{{ tl('estimates.estimate.manageTotalsPage.manageButton')}}"
+            text="{{ tl('commands.labels.estimate.ManageTotalsPageItems')}}"
+            title="{{ tl('commands.tooltips.estimate.ManageTotalsPageItems')}}"
             [rightIcon]="false"
             [isButtonMedium]="true"
             height="2.5em"
             (onButton)="setManageTotalsPagePanelVisibilty(true)"
-            [title]="toolbarHelper.tooltips['manageTotalsPageItems']"
             ></primary-button>
         </div>
 
@@ -140,8 +138,8 @@
     <div class="row bg-white" style="padding: 8px;" #chipListRow id="chipListRow" *ngIf="chipHelper.isChipRow">
         <div class="col-6 pr-3">
             <ng-container *ngIf="chipHelper.chipItems.length > 0">
-            <div id="group-title" class="chip-panel-title">{{ tl('groupSort.chipPanelTitle') }}</div>
-            <expando-row rowHeight="3em" id="group-expando" class="row" [maxHeight]="'200px'">
+            <div id="sort-title" class="chip-panel-title">{{ tl('sortingPanel.chipPanelTitle') }}</div>
+            <expando-row rowHeight="3em" id="sort-expando" class="row" [maxHeight]="'200px'">
                 <div
                 cdkDropList
                 cdkDropListOrientation="horizontal"
@@ -165,7 +163,7 @@
             </ng-container>
         </div>
         <div class="col-6 pr-3" *ngIf="chipHelper.chipItemsFilter.length > 0">
-            <div id="filter-title" class="chip-panel-title">{{ tl('filters.chipPanelTitle') }}</div>
+            <div id="filter-title" class="chip-panel-title">{{ tl('filteringPanel.chipPanelTitle') }}</div>
             <expando-row rowHeight="3em" id="filter-expando" class="row" [maxHeight]="'200px'">
             <div
                 cdkDropList
@@ -194,24 +192,22 @@
         <div class="col h-100" style="overflow-x: auto; overflow-y: hidden;">
             <!-- [commandExecuter]="commandExecuter" -->
             <twine-spreadsheet
-            #spreadsheet
-            [customUnitEditor]="customUnitEditor"
-            [customAutoCompleteEditor]="customAutoCompleteEditor"
-            [viewState]="viewState"
-            (gridSelectionChanged)="spreadSheetSelectionChanged()"
-            (commandExecuted)="spreadSheetSelectionChanged()"
-            [isChoosable]="isChoosable"
-            (cellClicked)="gridCellClicked($event)"
-            (cellDblClicked)="gridCellDblClicked($event)"
-            (rowHeaderDblClicked)="gridRowHeaderDblClicked($event)"
-            (rowHeaderClicked)="gridRowHeaderClicked($event)"
-            (commandKeyPressed)="gridCommandKeyPressed($event)"
-            (clipboardChanged)="gridClipboardChanged()"
-            (menuItemSelected)="menuItemClicked($event)"
-            (menuDropStateChange)="updateToolbarButtonTooltips($event)"
-            [isEstimateGrid]="true"
-            >
-            Loading Spreadsheet...
+                #spreadsheet
+                [customUnitEditor]="customUnitEditor"
+                [customAutoCompleteEditor]="customAutoCompleteEditor"
+                [viewState]="viewState"
+                (gridSelectionChanged)="spreadSheetSelectionChanged()"
+                [isChoosable]="isChoosable"
+                (cellClicked)="gridCellClicked($event)"
+                (cellDblClicked)="gridCellDblClicked($event)"
+                (rowHeaderDblClicked)="gridRowHeaderDblClicked($event)"
+                (rowHeaderClicked)="gridRowHeaderClicked($event)"
+                (commandKeyPressed)="gridCommandKeyPressed($event)"
+                (clipboardChanged)="gridClipboardChanged()"
+                (menuItemSelected)="contextMenuItemClicked($event)"
+                (menuDropStateChange)="updateToolbarButtonTooltips($event)"
+                [allowColumnReorder]="true"
+                >
             </twine-spreadsheet>
         </div>
         <div *ngIf="showSidePanel" class="row col-auto">
@@ -268,6 +264,8 @@
                       [deleteSortedChip]="chipHelper.deleteSortedChip"
                       [isActive]="!activeSidePanelIsGroupSort"
                       [showTrashIcon]="true"
+                      [disabled]="isSortingViewDisabled"
+                      [disabledEmptyStateData]="sortingViewDisabledEmptyStateData"
                       [fieldInfoDisplayCategories]="estimateItemFieldInfoDisplayCategories"
                       [createGroupOrSortHeadingTotals]="createGroupOrSortHeadingTotals"
                       (sortRemoved)="chipHelper.onRemoveChip($event)"
@@ -284,6 +282,8 @@
                       [fieldInfoDisplayCategories]="estimateItemFieldInfoDisplayCategories"
                       [isCssNoBorder]="false"
                       [showTrashIcon]="true"
+                      [disabled]="isFilteringViewDisabled"
+                      [disabledEmptyStateData]="filteringViewDisabledEmptyStateData"                      
                       (conditionsUpdated)="chipHelper.updateViewConditionInfo($event)"
                       (editingInfoAdded)="chipHelper.displayViewConditionInfoChip($event)"
                       (editingInfoUpdated)="viewState.conditionUpdated()"
@@ -299,12 +299,12 @@
                       [unitByCodeRepository]="unitByCodeRepository"
                       [estimateItem]="takeoffCalculatorEstimateItem"
                       [passes]="takeoffCalculatorEstimateItem?.passesByNumber"
-                      (onAdd)="onAdd($event)"
-                      (onSubtract)="onSubtract($event)"
-                      (onReplacePass)="onReplacePass($event)"
-                      (onRemovePass)="onRemovePass($event)"
-                      (updatePass)="onUpdatePass($event)"
-                      (reviewPass)="onReviewPass($event)"
+                      (addToQuantity)="takeoffQuantityChange.onAddToQuantity($event)"
+                      (subtractFromQuantity)="takeoffQuantityChange.onSubtractFromQuantity($event)"
+                      (replacePass)="takeoffQuantityChange.onReplacePass($event)"
+                      (removePass)="takeoffQuantityChange.onRemovePass($event)"
+                      (updatePass)="takeoffQuantityChange.onUpdatePass($event)"
+                      (showPassReview)="onShowPassReview($event)"
                       [enableTakeoff2D]="featureEnableTakeoff2D"
                       (takeoff2DButtonClicked)="navigateToDrawingsPage()"
                     ></twineworkspace-takeoff-calculator>
@@ -378,14 +378,25 @@
       ></twineworkspace-add-estimate-item>
     </twineworkspace-bs-component-modal>
 
+    <twineworkspace-bs-component-modal
+      #chooseWbsItemDialog
+      backgroundColor="#F3F3F7"
+      [style]="chooseModalStyle"
+      class="h-100 p-4"
+      >
+      <twineworkspace-choose-wbsitem
+        #chooseWbsItemComponent
+        (okClicked)="closeChooseWbsItemDialog($event, true)"
+        (cancelClicked)="closeChooseWbsItemDialog($event, false)"
+      ></twineworkspace-choose-wbsitem>
+    </twineworkspace-bs-component-modal>
+
     <twineworkspace-bs-component-modal [id]="'choose-modal'" [class]="['h-100', 'p-4']" [backgroundColor]="'#EAEAEF'"
-      [style]="chooseModalStyle" #chooseModal>
+      [style]="chooseModalStyle" #chooseBoxDialog>
       <twineworkspace-choose-box
-          #chooseBox
+          #chooseBoxComponent
           [id]="'choose-box'"
-          [chooseBoxSelection] = "wbsChooser.chooseBoxSelection"
-          [chooseBoxAccept] = "wbsChooser.chooseBoxAccept"
-          (close)="chooserClose($event)">
+          (close)="closeChooseBoxDialog($event)">
       </twineworkspace-choose-box>
     </twineworkspace-bs-component-modal>
 
@@ -400,8 +411,8 @@
       <twineworkspace-choose-crew 
         #chooseCrewComponent 
         [id]="'choose-crew-dialog'" 
-        (onClickOK)="assignChosenCrew($event)" 
-        (onClickCancel)="hideChooseCrew()"
+        (onClickOK)="closeChooseCrewDialog($event)" 
+        (onClickCancel)="closeChooseCrewDialog()"
       ></twineworkspace-choose-crew>
     </twineworkspace-bs-component-modal>
   </div>

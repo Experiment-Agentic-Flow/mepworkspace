@@ -10,8 +10,9 @@ import { WbsItem } from "../../../data/WbsItem";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 
 @Component({
-    selector: "twineworkspace-alternate",
-    templateUrl: "./alternate.component.html"
+  selector: "twineworkspace-alternate",
+    templateUrl: "./alternate.component.html",
+  standalone: false
 })
 export class AlternateComponent {
     @ViewChild('changeTableModal') changeTableModal: BsComponentModalComponent;

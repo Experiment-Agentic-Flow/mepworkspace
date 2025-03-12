@@ -1,8 +1,8 @@
+import { Tier } from '@hcworkspace/hcui/wbs/model';
+import { SortingService } from '@hcworkspace/shared/utilities/sorting';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { WbsReferenceData } from './../models/wbsReferenceData';
 import { WBS_FEATURE_KEY, WbsState } from './wbs.reducer';
-import { Tier } from '@hcworkspace/hcui/wbs/model';
-import { SortingService } from '@hcworkspace/shared/utilities/sorting';
 
 const getWbsState = createFeatureSelector<WbsState>(WBS_FEATURE_KEY);
 
@@ -14,12 +14,12 @@ const getWbsReferenceDataTree = createSelector(
   (wbsReferenceData: WbsReferenceData[], props: { region: string; industry: string; tier: Tier; treeName: string }) =>
     wbsReferenceData
       ? wbsReferenceData.find(
-          (data) =>
-            data.region === props.region &&
-            data.industry === props.industry &&
-            data.tier === props.tier &&
-            data.treeName === props.treeName
-        )
+        (data) =>
+          data.region === props.region &&
+          data.industry === props.industry &&
+          data.tier === props.tier &&
+          data.treeName === props.treeName
+      )
       : null
 );
 
@@ -51,7 +51,11 @@ const getAdditionalTreesToCreate = createSelector(getWbsState, (state) => state.
 
 //WBS nodes
 const getNodesLoaded = createSelector(getWbsState, (state) => state.nodesLoaded);
-const getSelectedNodesExtended = createSelector(getWbsState, (state) => state.selectedNodesExtended);
+const getSuggestedTags = createSelector(getWbsState, (state) => state.suggestedTags);
+const getSelectedTags = createSelector(
+  getWbsState,
+  (state) => state.selectedTags
+);
 
 const getAllWbsNodes = createSelector(getWbsState, (state) =>
   SortingService.sortDataByProperty(state.activeNodes.concat(state.deletedNodes), 'nodeName')
@@ -99,7 +103,8 @@ export const wbsQuery = {
   getDefaultNodeCopies,
   getFilteredActiveNodes,
   getIsWbsUpdateInProgress,
-  getSelectedNodesExtended,
+  getSuggestedTags,
+  getSelectedTags,
   getSelectedCategory,
   getCustomerTrees,
   getAllWbsNodes,

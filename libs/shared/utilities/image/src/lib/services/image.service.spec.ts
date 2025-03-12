@@ -18,20 +18,21 @@ describe('ImageService', () => {
     } as ImageData;
 
     canvas = {
-      getContext: jasmine.createSpy('canvas.getContext').and.returnValue({
-        drawImage: jasmine.createSpy('ctx.drawImage'),
-        rotate: jasmine.createSpy('ctx.rotate'),
-        translate: jasmine.createSpy('ctx.translate'),
-        getImageData: jasmine.createSpy('canvas2D.getImageData').and.callFake(function (x, y, width, height) {
+      getContext: jest.fn(() => ({
+        drawImage: jest.fn(),
+        rotate: jest.fn(),
+        translate: jest.fn(),
+
+        getImageData: jest.fn(function (x, y, width, height) {
           return imageData;
         }),
-      }) as any,
-      toDataURL: jasmine.createSpy('canvas.toDataURL').and.returnValue(dataUrl) as any,
+      })) as any,
+      toDataURL: jest.fn(() => dataUrl) as any,
       width: 0,
       height: 0,
     } as HTMLCanvasElement;
 
-    spyOn(document, 'createElement').and.returnValue(canvas);
+    jest.spyOn(document, 'createElement').mockReturnValue(canvas);
 
     imageService = TestBed.inject(ImageService);
   });
@@ -43,7 +44,7 @@ describe('ImageService', () => {
           value();
         },
       } as HTMLImageElement;
-      spyOn(window, 'Image').and.callFake(function () {
+      jest.spyOn(window, 'Image').mockImplementation(function () {
         return img;
       });
 
@@ -56,7 +57,7 @@ describe('ImageService', () => {
 
     it('should reject with error when image failed to load', (done) => {
       const img = {} as HTMLImageElement;
-      spyOn(window, 'Image').and.callFake(function () {
+      jest.spyOn(window, 'Image').mockImplementation(function () {
         return img;
       });
 
@@ -70,11 +71,15 @@ describe('ImageService', () => {
 
   describe('loadImageFromFile', () => {
     it('should create object url and load image', async () => {
-      spyOn(URL, 'createObjectURL').and.returnValue('test-object-url');
-      spyOn(URL, 'revokeObjectURL');
+      Object.assign(URL, {
+        createObjectURL: jest.fn(),
+        revokeObjectURL: jest.fn(),
+      });
+      jest.spyOn(URL, 'createObjectURL').mockReturnValue('test-object-url');
+      const revokeSpy = jest.spyOn(URL, 'revokeObjectURL').mockImplementation();
 
       const img = { id: 'test-image-id' } as HTMLImageElement;
-      spyOn(imageService, 'loadImage').and.resolveTo(img);
+      jest.spyOn(imageService, 'loadImage').mockResolvedValue(img);
 
       const file = { name: 'test-file-name' } as File;
       const result = await imageService.loadImageFromFile(file);
@@ -83,7 +88,7 @@ describe('ImageService', () => {
       expect(URL.createObjectURL).toHaveBeenCalledWith(file);
       expect(imageService.loadImage).toHaveBeenCalledWith('test-object-url');
       expect(URL.revokeObjectURL).toHaveBeenCalledWith('test-object-url');
-      expect(imageService.loadImage).toHaveBeenCalledBefore(URL.revokeObjectURL);
+      expect(imageService.loadImage).toHaveBeenCalledBefore(revokeSpy);
     });
   });
 
@@ -99,7 +104,7 @@ describe('ImageService', () => {
     const padding = 0;
 
     beforeEach(() => {
-      spyOn(imageService, 'loadImage').and.returnValue(<any>{});
+      jest.spyOn(imageService, 'loadImage').mockReturnValue(<any>{});
     });
 
     [0, 90, 180, 270, 306].forEach((rotation) => {
@@ -111,11 +116,11 @@ describe('ImageService', () => {
     });
 
     it('should invalidate cache on change url', async () => {
-      const spyInvalidateCache = spyOn<any>(imageService, 'invalidateCache');
+      const spyInvalidateCache = jest.spyOn<any, any>(imageService, 'invalidateCache');
       await imageService.getCroppedImageDataURLs(areas, url, padding);
       expect(spyInvalidateCache).toHaveBeenCalledTimes(1);
 
-      spyInvalidateCache.calls.reset();
+      spyInvalidateCache.mockReset();
 
       //change url
       await imageService.getCroppedImageDataURLs(areas, url + '_', padding);
@@ -123,11 +128,11 @@ describe('ImageService', () => {
     });
 
     it('should not invalidate cache when url remains the same', async () => {
-      const sypInvalidateCache = spyOn<any>(imageService, 'invalidateCache');
+      const sypInvalidateCache = jest.spyOn<any, any>(imageService, 'invalidateCache');
       await imageService.getCroppedImageDataURLs(areas, url, padding);
       expect(sypInvalidateCache).toHaveBeenCalledTimes(1);
 
-      sypInvalidateCache.calls.reset();
+      sypInvalidateCache.mockReset();
 
       await imageService.getCroppedImageDataURLs(areas, url, padding);
       expect(sypInvalidateCache).not.toHaveBeenCalled();
@@ -156,7 +161,7 @@ describe('ImageService', () => {
       expect(canvas.toDataURL).toHaveBeenCalledTimes(1);
       expect(dataUrls.length).toEqual(1);
 
-      (canvas.toDataURL as jasmine.Spy).calls.reset();
+      (canvas.toDataURL as jest.Mock).mockReset();
 
       const secondAreas = <any>[
         {
@@ -177,7 +182,7 @@ describe('ImageService', () => {
       expect(canvas.toDataURL).toHaveBeenCalledTimes(1);
       expect(dataUrls.length).toEqual(1);
 
-      (canvas.toDataURL as jasmine.Spy).calls.reset();
+      (canvas.toDataURL as jest.Mock).mockReset();
 
       dataUrls = await imageService.getCroppedImageDataURLs(areas, url, padding, 90);
       expect(canvas.toDataURL).toHaveBeenCalledTimes(1);
@@ -189,7 +194,7 @@ describe('ImageService', () => {
       expect(canvas.toDataURL).toHaveBeenCalledTimes(1);
       expect(dataUrls.length).toEqual(1);
 
-      (canvas.toDataURL as jasmine.Spy).calls.reset();
+      (canvas.toDataURL as jest.Mock).mockReset();
 
       dataUrls = await imageService.getCroppedImageDataURLs(areas, url, padding);
       expect(canvas.toDataURL).not.toHaveBeenCalled();
@@ -199,7 +204,7 @@ describe('ImageService', () => {
 
   describe('getCroppedImageData()', () => {
     beforeEach(() => {
-      spyOn(imageService, 'loadImage').and.returnValue(<any>{});
+      jest.spyOn(imageService, 'loadImage').mockReturnValue(<any>{});
     });
 
     it('should return ImageData for a given area, url, padding, and rotation', async () => {

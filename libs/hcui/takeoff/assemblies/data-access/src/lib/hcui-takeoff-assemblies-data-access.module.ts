@@ -5,6 +5,8 @@ import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { AssemblyTakeoffEffects } from './+state/assembly-takeoff.effects';
 import { assemblyTakeoffReducer, ASSEMBLY_TAKEOFF_FEATURE_KEY } from './+state/assembly-takeoff.reducer';
+import { AssembliesTakeoffApiService } from './api-service/assemblies-takeoff-api.service';
+import { AssembliesTakeoffApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
 
 @NgModule({
   imports: [
@@ -13,6 +15,9 @@ import { assemblyTakeoffReducer, ASSEMBLY_TAKEOFF_FEATURE_KEY } from './+state/a
       metaReducers: [clearTakeoffFeatureState],
     }),
     EffectsModule.forFeature([AssemblyTakeoffEffects]),
+  ],
+  providers: [
+    { provide: AssembliesTakeoffApi , useExisting: AssembliesTakeoffApiService  }
   ],
 })
 export class HcuiTakeoffAssembliesDataAccessModule {

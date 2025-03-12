@@ -16,8 +16,6 @@ describe('HomePageHeaderComponent', () => {
   let popupControlService: PopupControlService;
   let mepAuthenticateFacade: MepAuthenticateFacade;
   let router: Router;
-  let downloadFilesFacade: Vendorweb3dDownloadFilesFacade;
-  let licenseFacade: LicenseFacade;
 
   beforeEach(async () => {
     const popupControlServiceMock = {
@@ -42,6 +40,7 @@ describe('HomePageHeaderComponent', () => {
 
     const mockEnvironmentService = {
       isNotProduction: jest.fn(),
+      isQA: jest.fn()
     };
 
     await TestBed.configureTestingModule({
@@ -62,8 +61,6 @@ describe('HomePageHeaderComponent', () => {
     popupControlService = TestBed.inject(PopupControlService);
     mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
     router = TestBed.inject(Router);
-    downloadFilesFacade = TestBed.inject(Vendorweb3dDownloadFilesFacade);
-    licenseFacade = TestBed.inject(LicenseFacade);
     fixture.detectChanges();
   });
 

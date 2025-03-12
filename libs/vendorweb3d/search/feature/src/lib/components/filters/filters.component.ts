@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import {
   FilterItem,
   FILTERS_TYPES,
@@ -7,6 +7,7 @@ import {
   DEFAULT_FILTER_VALUE,
   FERGUSON_FEATURED_LABEL,
   MIN_OPTIONS_TO_ENABLE_FILTER,
+  SubFiltersItem,
 } from '@hcworkspace/vendorweb3d/search/model';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { Subject, takeUntil } from 'rxjs';
@@ -17,8 +18,9 @@ import { ActivatedRoute } from '@angular/router';
   selector: 'mep-filters',
   templateUrl: './filters.component.html',
   styleUrls: ['./filters.component.scss'],
+  standalone: false
 })
-export class FiltersComponent implements OnInit {
+export class FiltersComponent implements OnInit, OnDestroy {
   filtersData: FilterData[];
   showClearBtn = false;
   showCategories = false;
@@ -53,7 +55,7 @@ export class FiltersComponent implements OnInit {
         const routeParams = Object.keys(this.activatedRoute.snapshot.queryParams);
         const hasSavedParams = FILTERS_TYPES.some((filterParam) => routeParams.includes(filterParam));
 
-        hasSavedParams && this.clearFilters();
+        if (hasSavedParams) this.clearFilters();
       }
 
       this.filtersData = this.filtersAdapter(filters);
@@ -93,7 +95,7 @@ export class FiltersComponent implements OnInit {
     return Object.keys(filters).map((key) => this.createFilterData(key, filters[key as keyof Filters]));
   }
 
-  private createFilterData(type: string, items: string[]): FilterData {
+  private createFilterData(type: string, items: SubFiltersItem[]): FilterData {
     const capitalizedKey = this.capitalizeFirstLetter(type);
     const data = this.createFilterItems(capitalizedKey, items);
 
@@ -103,8 +105,8 @@ export class FiltersComponent implements OnInit {
     };
   }
 
-  private createFilterItems(capitalizedKey: string, items: string[]): FilterItem[] {
-    const data: FilterItem[] = items.map((item: any) => ({
+  private createFilterItems(capitalizedKey: string, items: SubFiltersItem[]): FilterItem[] {
+    const data: FilterItem[] = items.map((item: SubFiltersItem) => ({
       key: item.value,
       field: item.value,
       value: `${capitalizedKey}: ${item.value}`,

@@ -1,20 +1,20 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { HashMap, TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
-import { ViewInfo, ViewInfoType, ViewOperationData, ViewInfoOperations, ViewColumnInfo, ViewInfoKeys } from "libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info";
-import { TextInputLogic, TextInputValidator } from 'libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic';
-import { DropdownItem } from 'libs/ecui/ui-common/src/lib/components/bs-dropdown/base-dropdown/base-dropdown';
-import { MoreKeys } from 'libs/ecui/ui-common/src/lib/components/more-menu/more-menu.component';
-import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
+import { ViewInfo, ViewInfoType, ViewOperationData, ViewInfoOperations, ViewColumnInfo, ViewInfoKeys } from "../../view/view-info";
+import { TextInputLogic, TextInputValidator } from '../../components/textinput/logic/text-input-logic';
+import { DropdownItem } from '../../components/bs-dropdown/base-dropdown/base-dropdown';
+import { MoreKeys } from '../../components/more-menu/more-menu.component';
+import { KeyboardEventKey } from '../../components/common/keyboard';
 import { FieldFormat, FieldUtils } from '@hcworkspace/ecui/utils-common';
 
 @Component({
-  // tslint:disable-next-line: component-selector
   selector: "view-popup",
   templateUrl: "./view-popup.component.html",
   styleUrls: [
     "../modals/bs-modal.css"
-  ]
+  ],
+  standalone: false
 })
 export class ViewPopupComponent {
   consts = {

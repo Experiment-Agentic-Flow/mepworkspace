@@ -2,20 +2,19 @@ import { Component, Input, ViewChild, Output, EventEmitter } from '@angular/core
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { EditingViewSortInfo, SortData } from '../group-sort-model';
-import { FieldInfo } from "@hcworkspace/ecui/utils-common";
+import { FieldInfo } from '@hcworkspace/ecui/utils-common-model';
 import { DisplayCategory } from "@hcworkspace/ecui/utils-common";
-import { FieldListDropdownComponent } from 'libs/ecui/ui-common/src/lib/components/field-list-dropdown/field-list-dropdown.component';
-import { FieldInfoSelectionMode, FieldInfoHeaderMode } from 'libs/ecui/ui-common/src/lib/components/field-list/field-list.model';
-import { FieldChooserFieldInfo } from 'libs/ecui/ui-common/src/lib/components/field-list/field-list.model';
-import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
-import { GroupMode, ViewSortInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info';
-// Detached from estimate lib
-//import { ViewSortOrGroup } from '../../../../views/ViewSortOrGroup';
+import { FieldListDropdownComponent } from '../../../components/field-list-dropdown/field-list-dropdown.component';
+import { FieldInfoSelectionMode, FieldInfoHeaderMode } from '../../../components/field-list/field-list.model';
+import { FieldChooserFieldInfo } from '../../../components/field-list/field-list.model';
+import { KeyboardEventKey } from '../../../components/common/keyboard';
+import { GroupMode, ViewSortInfo } from '../../../view/view-info';
 
 @Component({
   selector: 'twineworkspace-group-sort-row',
   templateUrl: './group-sort-row.component.html',
-  styleUrls: ['./group-sort-row.component.scss']
+  styleUrls: ['./group-sort-row.component.scss'],
+  standalone: false
 })
 export class GroupSortRowComponent {
   @ViewChild('fieldListDropdownPanel')
@@ -62,7 +61,7 @@ export class GroupSortRowComponent {
   editingViewSortInfo: EditingViewSortInfo;
   allEditingViewSortInfo: EditingViewSortInfo[];
   disabledMembers: string[];
-  showingSeparatorControls = false; // TODO: show this feature at some point
+  showingSeparatorControls = true;
 
   constructor(public transloco: TranslocoService) {
   }

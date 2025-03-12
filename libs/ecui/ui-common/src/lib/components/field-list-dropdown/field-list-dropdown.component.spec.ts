@@ -1,6 +1,5 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-// tslint:disable-next-line: nx-enforce-module-boundaries
 
 import { FieldListDropdownComponent } from './field-list-dropdown.component';
 import { FieldChooserFieldInfo } from '../field-list/field-list.model';
@@ -46,7 +45,7 @@ describe(FieldListDropdownComponent.name, () => {
     component.onFocusOut({} as FocusEvent);
     expect(component.searchTextLogic.errorCode).toBeFalsy();
 
-    component.id = undefined || '1';
+    component.id = '1';
     component.onFocusOut({} as FocusEvent);
     expect(component.focused).toBeTruthy();
 
@@ -63,14 +62,13 @@ describe(FieldListDropdownComponent.name, () => {
     fixture.detectChanges();
     expect(component.focused).toBeTruthy();
     
-
     component.focused = false;
-    component.onKeyUp(({ key: KeyboardEventKey.ArrowDown } || { key: KeyboardEventKey.ArrowUp }) as KeyboardEvent);
+    component.onKeyUp(({ key: KeyboardEventKey.ArrowDown }) as KeyboardEvent);
 
     component.focused = true;
     const elem = document.getElementsByClassName('field-row');
     elem.item.bind([document.createElement('div')]);
-    component.onKeyUp(({ key: KeyboardEventKey.ArrowDown } || { key: KeyboardEventKey.ArrowUp }) as KeyboardEvent);
+    component.onKeyUp(({ key: KeyboardEventKey.ArrowUp }) as KeyboardEvent);
     expect(component.focused).toBeFalsy();
     expect(component.fieldContainer.fieldContainer.nativeElement).toBeDefined();
 

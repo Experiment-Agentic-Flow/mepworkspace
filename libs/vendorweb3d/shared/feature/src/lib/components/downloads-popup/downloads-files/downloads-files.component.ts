@@ -12,6 +12,7 @@ import { OptionChangedEvent } from 'devextreme/ui/data_grid';
   selector: 'mep-downloads-files',
   templateUrl: './downloads-files.component.html',
   styleUrl: './downloads-files.component.scss',
+  standalone: false
 })
 export class DownloadsFilesComponent {
   @ViewChild('dataGrid') dataGrid: DxDataGridComponent;
@@ -19,8 +20,8 @@ export class DownloadsFilesComponent {
   set files(value: ProductDetailsFile[]) {
     this.dataSource = value;
   }
-  @Output() delete: EventEmitter<number> = new EventEmitter<number>();
-  @Output() load: EventEmitter<number> = new EventEmitter<number>();
+  @Output() deleteFile: EventEmitter<number> = new EventEmitter<number>();
+  @Output() loadFile: EventEmitter<number> = new EventEmitter<number>();
 
   dataSource: ProductDetailsFile[];
   contentType = DownloadsPopupContentType;
@@ -36,11 +37,11 @@ export class DownloadsFilesComponent {
   constructor() {}
 
   onDelete(event) {
-    this.delete.emit(event.data.id);
+    this.deleteFile.emit(event.data.id);
   }
 
   onLoad(event) {
-    this.load.emit(event.data.id);
+    this.loadFile.emit(event.data.id);
   }
 
   setFileImageLoadedState(id: string): void {

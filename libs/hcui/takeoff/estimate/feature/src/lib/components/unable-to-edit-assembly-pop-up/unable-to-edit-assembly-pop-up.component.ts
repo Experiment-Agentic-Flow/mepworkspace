@@ -4,6 +4,7 @@ import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
   selector: 'mep-unable-to-edit-assembly-pop-up',
   templateUrl: './unable-to-edit-assembly-pop-up.component.html',
   styleUrls: ['./unable-to-edit-assembly-pop-up.component.scss'],
+  standalone: false
 })
 export class UnableToEditAssemblyPopup implements OnInit {
 

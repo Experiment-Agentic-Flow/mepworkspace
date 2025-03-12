@@ -1,10 +1,10 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { Observable, of, throwError } from 'rxjs';
 import { catchError, switchMap } from 'rxjs/operators';
 import { MepFeatureConfig } from '../config/feature-flags-config';
 import { MepFeatureConfigService } from '../config/feature-flags-config.service';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Injectable({
   providedIn: 'root',
@@ -15,7 +15,7 @@ export class MepFeatureService {
   constructor(
     @Inject(MepFeatureConfigService) private env: MepFeatureConfig,
     private httpClient: HttpClient,
-    private logsFacade: LogsFacade
+    private mepToastService: MepToastService
   ) { }
 
   requestFeatureFlags(): Observable<string[]> {
@@ -26,7 +26,7 @@ export class MepFeatureService {
         }
         return of(data);
       }),
-      catchError((error) => this.handleError('Request feature flags', error))
+      catchError((error) => this.handleError(error))
     );
   }
 
@@ -39,7 +39,7 @@ export class MepFeatureService {
         }
         return of(data);
       }),
-      catchError((error) => this.handleError('Request feature flags based on region', error))
+      catchError((error) => this.handleError(error))
     );
   }
 
@@ -47,8 +47,8 @@ export class MepFeatureService {
     return this.httpClient.get<boolean>(`${this.env.featureFlagURI}/v3/flags/IsAvailable/${flagName}`);
   }
 
-  private handleError(operation, error): Observable<any> {
-    this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
-    return throwError(error);
+  private handleError(error): Observable<any> {
+    this.mepToastService.error('Something went wrong. Please try again later.');
+    return throwError(() => error);
   }
 }

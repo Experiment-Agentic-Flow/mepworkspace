@@ -51,13 +51,6 @@ describe('SharedEstimatingGraphicalTakeoffMainFeatureStateService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('Should call canDeleteLinkedAnnotations to toBeFalsy', () => {
-    const service = TestBed.inject(SharedEstimatingGraphicalTakeoffMainFeatureStateService);
-    service.canDeleteLinkedAnnotations();
-
-    expect(service.canDeleteLinkedAnnotations()).toBeFalsy();
-  });
-
   it('Should get canvas settings from the sharedGraphicalTakeoffSettingsStateService', () => {
     const service = TestBed.inject(SharedEstimatingGraphicalTakeoffMainFeatureStateService);
     const emits = [];

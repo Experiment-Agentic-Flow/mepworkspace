@@ -1,6 +1,7 @@
 import { Component, OnInit, OnDestroy, AfterViewInit, AfterViewChecked, ViewChild } from "@angular/core";
 import { TranslocoService } from "@ngneat/transloco";
-import { DataType, FieldPath, FocusHelper, SimpleColumnInfo, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
+import { FieldPath, FocusHelper, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
+import { DataType, SimpleColumnInfo } from "@hcworkspace/ecui/utils-common-model";
 import {
   SnackbarService,
   BreadcrumbItem,
@@ -36,7 +37,8 @@ export enum WbsMoreKeys {
 @Component({
   selector: "twineworkspace-wbshierarchiestable",
   templateUrl: "./wbs-table.component.html",
-  styleUrls: ["./wbs-table.component.scss"]
+  styleUrls: ["./wbs-table.component.scss"],
+  standalone: false
 })
 export class WbsHierarchyTableComponent implements OnInit, OnDestroy, AfterViewChecked {
   static readonly constRouter = 'WBS Type';
@@ -203,6 +205,7 @@ export class WbsHierarchyTableComponent implements OnInit, OnDestroy, AfterViewC
           this.emptyStateData.innerHtml = this.translate("emptyStateLoadErrorText", { errorText: errorText });
           this.emptyStateData.icon = "sad-faces.svg";
       } else if  (this.wbsHierarchiesLoaded) {
+          this.emptyStateData.icon = "empty-cl-item-asm.svg";
           this.emptyStateData.title = this.translate("emptyStateNoRowsTitle");
           this.emptyStateData.innerHtml = this.translate("emptyStateNoRowsText");
       } else {

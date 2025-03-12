@@ -15,8 +15,9 @@ describe('CivicAddress', () => {
   let mockInvalidAddress, mockAddress: CivicAddress;
 
   @Directive({
-    selector: '[dxTemplate]',
-  })
+  selector: '[dxTemplate]',
+  standalone: false
+})
   class DxTemplateStubDirective {
     @Input() dxTemplateOf: any;
   }

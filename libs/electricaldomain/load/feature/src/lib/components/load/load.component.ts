@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatListModule } from '@angular/material/list';
 import { MatSidenavModule } from '@angular/material/sidenav';
@@ -40,6 +40,10 @@ defineCustomElements();
       scope: 'load',
       loader: loader,
     }),
+    provideTranslocoScope({
+      scope: 'common',
+      loader: loader,
+    }),
     { provide: LoadFacade },
   ],
 })
@@ -50,6 +54,12 @@ export class LoadComponent implements OnInit {
   load: ViewLoad;
   loadEntity: LoadEntity;
   loaded: boolean;
+  
+  hasDetailsValidationErrorsSignal: Signal<boolean>;
+  hasConnectionValidationErrorsSignal: Signal<boolean>;
+  hasVoltageDropValidationErrorsSignal: Signal<boolean>;
+
+  isApplyEnabledSignal: Signal<Boolean>;
 
   constructor(
     private loadFacade: LoadFacade,
@@ -62,6 +72,12 @@ export class LoadComponent implements OnInit {
     this.loaded = false;
     this.load = {} as ViewLoad;
     this.loadEntity = {} as LoadEntity;
+    
+    this.hasDetailsValidationErrorsSignal = loadFacade.hasDetailsValidationErrorsSignal;
+    this.hasConnectionValidationErrorsSignal = loadFacade.hasConnectionValidationErrorsSignal;
+    this.hasVoltageDropValidationErrorsSignal = loadFacade.hasVoltageDropValidationErrorsSignal;
+
+    this.isApplyEnabledSignal = loadFacade.applyEnabledSignal;
 
     let lang = route.snapshot.queryParamMap.get('lang') ?? "";
     setupTransloco(translocoService, lang);

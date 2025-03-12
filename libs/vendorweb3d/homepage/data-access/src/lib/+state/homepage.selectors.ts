@@ -9,12 +9,9 @@ export const selectCategoriesItems = createSelector(selectHomePageState, (state)
 
 export const selectCategoriesLoading = createSelector(selectHomePageState, (state) => state.loading);
 
-export const selectCategoriesError = createSelector(selectHomePageState, (state) => state.errorMessage);
-
 export const homePageQuery = {
   selectHomePageState,
   selectCategoriesData,
   selectCategoriesItems,
-  selectCategoriesLoading,
-  selectCategoriesError,
+  selectCategoriesLoading
 };

@@ -111,10 +111,10 @@ namespace hcui_e2e.Pages.Closeout
       return total[index];
     }
 
-    public string ReturnHourlyCost()
+    public string ReturnHourlyCost(int index)
     {
       List<string> hourlyCost = ActionsHelper.ReturnTextFromWebElementsCollection(_byHourlyCost);
-      return hourlyCost[3];
+      return hourlyCost[index];
     }
 
     public string ReturnTotalIndirectLaborHours()

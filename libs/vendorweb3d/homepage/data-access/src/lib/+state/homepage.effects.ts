@@ -1,12 +1,9 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Vendorweb3dHomePageFacade } from './homepage.facade';
-import {
-  HOMEPAGE_FEATURE_KEY,
-  HomePageService,
-  HomePageState,
-  initialState,
-} from '@hcworkspace/vendorweb3d/homepage/data-access';
+import { HOMEPAGE_FEATURE_KEY, initialState } from './homepage.reducer';
+import { HomePageService } from '../services/homepage.service';
+import { HomePageState } from './homepage.reducer';
 import * as HomePageActions from './homepage.actions';
 import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { of } from 'rxjs';

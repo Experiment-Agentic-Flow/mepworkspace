@@ -2,11 +2,8 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { FormsModule } from '@angular/forms';
 
 import { EventEmitter } from "@angular/core";
-import { UnitDto } from "@hcworkspace/ecui/shared/units/data-access";
 import { TranslocoTestingModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
-import { ErrorMessagesComponent } from "libs/ecui/utils-common/src/lib/components/errormessages/error-messages.component";
-import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper";
 import { KeyboardEventKey } from "../common/keyboard";
 import { InputLabelComponent } from "../input-label/input-label.component";
 import { TextInputLogic } from "../textinput/logic/text-input-logic";
@@ -14,6 +11,15 @@ import { TextInputErrorComponent } from "../textinput/text-input-error/textinput
 import { TextInputComponent } from "../textinput/textinput.component";
 import { AutoCompleteComponent } from "./auto-complete.component";
 import { ISearchType, UnitSearchProvider } from "./search-providers";
+import { ErrorMessagesComponent } from "@hcworkspace/ecui/utils-common";
+import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper";
+
+class UnitDto {
+  id: string;
+  name: string;
+  code: string;
+  aliasCodes: string;
+}
 
 describe(AutoCompleteComponent.name, () => {
   let component: AutoCompleteComponent;
@@ -329,11 +335,18 @@ describe(AutoCompleteComponent.name, () => {
     component.onWheel(e);
     component.onKeyDownItem({ key: KeyboardEventKey.End } as KeyboardEvent, item);
     let spy = spyOn(component, 'selectSuggestion')
-    component.onKeyDownItem(({ key: KeyboardEventKey.Enter } || { key: KeyboardEventKey.Space }) as KeyboardEvent, item);
+    component.onKeyDownItem(({ key: KeyboardEventKey.Enter }) as KeyboardEvent, item);
     fixture.detectChanges();
     
     expect(document.getElementById(`${component.id}Input`).focus).toBeTruthy();
     expect(component.clickOnEnter).toBe(false);
+
+    component.onKeyDownItem(({ key: KeyboardEventKey.Space }) as KeyboardEvent, item);
+    fixture.detectChanges();
+    
+    expect(document.getElementById(`${component.id}Input`).focus).toBeTruthy();
+    expect(component.clickOnEnter).toBe(false);
+    
     component.onKeyDownItem({ key: KeyboardEventKey.ArrowDown } as KeyboardEvent, item);
     component.onKeyDownItem({ key: KeyboardEventKey.ArrowUp, stopPropagation: ()=>{}, preventDefault: ()=>{} } as KeyboardEvent, item);
     

@@ -13,36 +13,32 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { filter, take, takeUntil } from 'rxjs/operators';
 import { forkJoin, Subject, Subscription } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
-import { ContextMenu } from '@hcworkspace/ecui/ui-common';
+import { ContextMenu } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { LabEqRateTableStatusBar } from './labeqratetable-statusbar';
 import {
-  DataEntryMode,
-  DataType,
   FieldPath,
   TranslationLanguageChanged,
   TrackableChange,
-  ConditionCriteria,
   FocusHelper,
   FieldUtils,
-  ColumnInfo,
+  UndoRedoStack
 } from '@hcworkspace/ecui/utils-common';
 import {
+  DataEntryMode,
+  DataType,
+  ConditionCriteria,
+  ColumnInfo,  
+  ChangeMethod,
+} from '@hcworkspace/ecui/utils-common-model';
+import {
   BsSimpleModalComponent,
-  DataEntryLogic,
-  DataEntryInfo,
-  FindCommandExecuter,
   FindCommandNames,
   FindState,
   PanelToolbarItem,
   TextInputLogic,
   ViewTableRowsChangedReason,
-  SpreadsheetColumnCommandNames,
   TextInputValidator,
-  ToolbarItem,
-  SpreadsheetComponent,
-  GridOptionsPopupComponent,
   SidePanelComponent,
-  TablePopupComponent,
   BsComponentModalComponent,
   BsConfirmModalComponent,
   SnackbarService,
@@ -57,29 +53,37 @@ import {
   TextInputLogicMode,
 } from '@hcworkspace/ecui/ui-common';
 import {
-  ChangeMethod,
   CommandRouter,
   CommandState,
-  ContextMenuCommand,
   KeyboardEventKey,
   PanelToolbarHelper,
-  ToolbarHelper,
-  SpreadsheetRowCellCommandNames,
   ViewInfo,
   ViewOperationData,
   ViewRec,
   ViewRow,
   ViewState,
-  UndoRedoStack,
   ViewPopupComponent,
   TextInputComponent,
-  SelectDialogComponent,
   ChooseBoxComponent,
   ModalAdapter
 } from '@hcworkspace/ecui/ui-common';
+import { 
+  SelectDialogComponent, 
+  SpreadsheetRowCellCommandNames, 
+  ContextMenuCommand, 
+  TablePopupComponent,
+  SpreadsheetComponent,
+  GridOptionsPopupComponent,
+  FindCommandExecuter,
+  SpreadsheetColumnCommandNames
+} from '@hcworkspace/ecui/shared/spreadsheet/feature';
+import {  
+  DataEntryLogic,
+  DataEntryInfo
+} from '@hcworkspace/ecui/shared/components';
+import { ToolbarHelper, ToolbarItem } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 
 import { HostListener } from '@angular/core';
-//import { ChooseBoxComponent, EstimateChangeHelper } from '@hcworkspace/ecui/shared/estimates/feature';
 import { LabEqRateTableMemberSpreadsheetRowCellCommandExecuter } from './labeqratetable-member-spreadsheetrowcell-commandexecuter';
 import {
   BaseRateColumn,
@@ -103,11 +107,9 @@ import {
 import {
   TradePieceListCheckBox} from '../tradepiecelist-sidepanel/tradepiecelist-sidepanel.component';
 import { LabEqService } from '../../utils/labeq-service';
-import { UserAppSettingManager } from 'libs/ecui/shared/components/src/user-appsettings/user-appsettings-manager';
-import { UserDataModelValue } from 'libs/ecui/shared/components/src/models/user-app-data-model';
+import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-//import { LabEqBaseRateColumnRowComponent } from "../../components/base-rate-column-row/base-rate-column-row.component";
-//import { LabEqUserRateColumnRowComponent } from "../../components/user-rate-column-row/user-rate-column-row.component";
+import { UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 
 export enum PtbItemNames {
   Info = "info",
@@ -117,10 +119,10 @@ export enum PtbItemNames {
 }
 
 @Component({
-  // tslint:disable-next-line: component-selector
   selector: "twineworkspace-labeq-rate-table",
   templateUrl: "./labeqratetable.component.html",
   styleUrls: ["./labeqratetable.component.scss"],
+  standalone: false
 })
 export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit, AfterViewChecked {
   public labEqRateTable = new LabEqRateTable(new LabEqRateTableDto(), "", LabEqType.Labor);

@@ -1,13 +1,16 @@
 import { TranslocoService } from "@ngneat/transloco";
-import { CodeAndNameSearchProvider, FormulaSearchProvider, NameSearchProvider, NameSearchType, SearchProvider, SuggestionSelection } from "../../../../../../../ui-common/src/lib/components/autoComplete/search-providers";
-import { AutoCompleteCustomEditor, TextInputLogic } from "@hcworkspace/ecui/ui-common";
-import { ChangeMethod, FieldPath } from "@hcworkspace/ecui/utils-common";
+import { CodeAndNameSearchProvider, NameSearchProvider, SearchProvider, SuggestionSelection } from '@hcworkspace/ecui/ui-common';
+import { AutoCompleteCustomEditor } from '@hcworkspace/ecui/shared/spreadsheet/feature';
+import { FieldPath } from "@hcworkspace/ecui/utils-common";
+import { ChangeMethod } from "@hcworkspace/ecui/utils-common-model";
 import { EstimateItem } from "../../data/EstimateItem";
 import { CostCategory } from "@hcworkspace/ecui/shared/cost-library/data-access";
 import { CostItem } from "../../data/CostItem";
 import { BaseRateColumn, LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 import { Formula } from "@hcworkspace/ecui/shared/formulas/model";
 import { LabEqCrewOrFleet, LabEqDatabase, LabEqRateTable, LabEqRateTableBaseColumn } from "../../data/Estimate";
+import { TextInputLogic } from "@hcworkspace/ecui/ui-common";
+import { FormulaSearchProvider } from "@hcworkspace/ecui/shared/components";
 
 export class EstimateAutoCompleteCustomEditor implements AutoCompleteCustomEditor {
   private fieldNameKeyQuantityType = EstimateItem.nameof("keyQuantityType");

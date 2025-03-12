@@ -10,8 +10,8 @@ export * from './lib/client/ungrouped-annotation';
 export * from './lib/client/utils';
 export * from './lib/legacy/annotation-group-save-object';
 export * from './lib/legacy/legacy-annotation.model';
-export * from './lib/server/annotation-domain/annotation';
 export * from './lib/server/annotation-domain/annotation-group';
+export * from './lib/server/annotation-domain/annotation';
 export * from './lib/server/annotation-domain/annotations/area-takeoff-annotation';
 export * from './lib/server/annotation-domain/annotations/arrow-annotation';
 export * from './lib/server/annotation-domain/annotations/auto-count-takeoff-annotation';
@@ -25,6 +25,7 @@ export * from './lib/server/annotation-domain/annotations/line-highlighter-annot
 export * from './lib/server/annotation-domain/annotations/linked-view-annotation';
 export * from './lib/server/annotation-domain/annotations/manual-count-takeoff-annotation';
 export * from './lib/server/annotation-domain/annotations/note-annotation';
+export * from './lib/server/annotation-domain/annotations/pen-annotation';
 export * from './lib/server/annotation-domain/annotations/polygon-annotation';
 export * from './lib/server/annotation-domain/annotations/polygon-workspace-annotation';
 export * from './lib/server/annotation-domain/annotations/rectangle-annotation';
@@ -32,7 +33,6 @@ export * from './lib/server/annotation-domain/annotations/rectangular-workspace-
 export * from './lib/server/annotation-domain/enums/annotation-group-type';
 export * from './lib/server/annotation-domain/enums/annotation-type';
 export * from './lib/server/annotation-domain/enums/circle-style';
-export * from './lib/server/measurement';
 export * from './lib/server/requests/description-by-takeoffIds.model';
 export * from './lib/server/requests/measurement-report-request.model';
 export * from './lib/server/requests/takeoffIds-by-drawingId.model';

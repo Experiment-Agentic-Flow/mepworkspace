@@ -8,7 +8,6 @@ import {
   ViewChild,
   OnInit
 } from '@angular/core';
-// tslint:disable-next-line: nx-enforce-module-boundaries
 import { DisplayCategory } from "@hcworkspace/ecui/utils-common";
 import { TextInputComponent } from '../textinput/textinput.component';
 import { KeyboardEventKey } from '../common/keyboard';
@@ -18,10 +17,10 @@ import { FieldListComponent } from '../field-list/field-list.component';
 import * as $ from "jquery";
 
 @Component({
-  // tslint:disable-next-line: component-selector
   selector: 'field-list-dropdown',
   templateUrl: './field-list-dropdown.component.html',
-  styleUrls: ['./../bs-dropdown/base-dropdown/base-dropdown.css', './field-list-dropdown.component.scss']
+  styleUrls: ['./../bs-dropdown/base-dropdown/base-dropdown.css', './field-list-dropdown.component.scss'],
+  standalone: false
 })
 export class FieldListDropdownComponent implements OnInit {
   // Need true for valid itemTemplate

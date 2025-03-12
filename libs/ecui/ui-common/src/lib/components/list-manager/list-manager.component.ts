@@ -1,7 +1,9 @@
 import { Component, Input, Output, EventEmitter, OnInit, OnDestroy } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
-import { FieldInfoBase, FieldPath, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { KeyboardEventKey } from '../common/keyboard';
+import { FieldPath, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { FieldInfoBase } from '@hcworkspace/ecui/utils-common-model';
+
 
 @Component({
   // tslint:disable-next-line: component-selector
@@ -9,7 +11,8 @@ import { FieldInfoBase, FieldPath, TranslationLanguageChanged } from '@hcworkspa
   templateUrl: "./list-manager.component.html",
   styleUrls: [
     "./list-manager.component.scss"
-  ]
+  ],
+  standalone: false
 })
 export class ListManagerComponent implements OnDestroy, OnInit {
   @Input() id: string = "list-manager";

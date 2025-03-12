@@ -3,7 +3,7 @@ import { AngularSplitModule } from 'angular-split';
 import { TRANSLOCO_SCOPE, TranslocoDirective } from '@ngneat/transloco';
 import { cloneDeep } from 'lodash';
 import { filter, take, takeUntil } from 'rxjs/operators';
-import { AssembliesFacade, ASSEMBLY_CATEGORIES  } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade, AssemblyCategory  } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { ContentList, ReplaceAssemblyRequest, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { AssembliesGridComponent } from '../../components/assemblies/assemblies-grid.component';
 import { featureScopeFactory } from '../../transloco.scope';
@@ -69,7 +69,7 @@ export class AssembliesComponent {
   }
 
   ngOnInit() {
-    this.categories = this.assemblyCategory === ASSEMBLY_CATEGORIES.DESIGNATION ? ['Estimating:Designations_' + this.estimatesApi.selectedEstimateId()] : ['Estimating:Assemblies'];
+    this.categories = this.assemblyCategory === AssemblyCategory.Designation ? ['Estimating:Designations_' + this.estimatesApi.selectedEstimateId()] : ['Estimating:Assemblies'];
   }
 
   onDragEnd(e: { gutterNum: number; sizes: number[] }) {

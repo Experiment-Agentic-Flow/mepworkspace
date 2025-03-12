@@ -14,6 +14,7 @@ import { Component } from '@angular/core';
       <ng-template #elseBlock>{{ cell.data[cell.column.dataField] }}</ng-template>
     </div>
   `,
+  standalone: false
 })
 export class QuotesAndOrdersDetailsCustomCellTemplateComponent {
   constructor() {}

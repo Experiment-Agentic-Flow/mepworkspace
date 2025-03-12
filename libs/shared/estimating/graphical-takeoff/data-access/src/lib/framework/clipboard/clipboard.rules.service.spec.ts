@@ -94,6 +94,7 @@ describe('ClipboardRulesService', () => {
         AnnotationGroupType.polygon,
         AnnotationGroupType.dimension,
         AnnotationGroupType.freehandHighlighter,
+        AnnotationGroupType.pen,
         AnnotationGroupType.lineHighlighter,
         AnnotationGroupType.manualCountTakeoff,
         MiscFabricGroupType.polygonCircle,

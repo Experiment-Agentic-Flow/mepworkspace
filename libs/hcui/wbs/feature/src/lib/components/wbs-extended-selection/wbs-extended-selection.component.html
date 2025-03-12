@@ -1,6 +1,6 @@
 <div class="workBreakdown-section" [ngClass]="!isSimpleMode ? 'margin-40' : ''" *transloco="let t; read: 'workBreakdownStructure.workBreakdownSelection'">
   <div class="wbs-section" *ngIf="!isSimpleMode">
-    <h3 class="wbs-title">{{ t('workBreakdownSection') }}</h3>
+    <h3 class="wbs-title" *transloco="let t; read: 'hcuiWbsFeature'">{{ t('wbsSelection.sectionTitle') }}</h3>
   </div>
 
   <div id="wbsSelectionExtended" #wbsSelectionExtended *ngIf="activeWbsNodesExtended?.length; else noActiveNodes">

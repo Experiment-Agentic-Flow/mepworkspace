@@ -32,6 +32,7 @@ import { FeatureFlags } from '../../../../../takeoff-flags';
   templateUrl: './takeoff-audit-trail.component.html',
   styleUrls: ['./takeoff-audit-trail.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   alive = true;
@@ -51,7 +52,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   isTypicalsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_DEV_Typicals
   );
-  
+
   @Input() hasGraphicalTakeoff: boolean;
 
   @Output() duplicateItemPanelOpenChange = new EventEmitter<boolean>();
@@ -94,7 +95,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
           this.takeoffOrchestratorApi.createTakeoffHubConnection(selectedEstimateId, userId);
         });
     }
-    
+
     combineLatest([
       this.typicalsApi.isTypicalSuccessfullyCreated$,
       this.typicalsApi.isTypicalSuccessfullyUpdated$,
@@ -103,7 +104,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
       .subscribe(([isTypicalCreated, isTypicalUpdated]) => {
         if (this.isTypicalsEnabled() && (isTypicalCreated || isTypicalUpdated)) {
           this.typicalsApi.resetTypical();
-          this.refreshAuditTrail();
+          this.reloadAuditTrail();
         }
       });
 
@@ -112,7 +113,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
       .subscribe((itemsAddedToTypical) => {
         if (this.isTypicalsEnabled() && itemsAddedToTypical) {
           this.typicalsApi.resetTypical();
-          this.refreshAuditTrail();
+          this.reloadAuditTrail();
         }
       });
   }
@@ -156,8 +157,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   }
 
   onDuplicationSuccess() {
-    this.auditTrailGrid.clearRowSelection();
-    this.refreshAuditTrail();
+    this.reloadAuditTrail();
     this.takeoffFacade.resetIsDuplicatedSuccessfully();
   }
 
@@ -168,6 +168,10 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
 
   refreshAuditTrail() {
     this.auditTrailGrid.refreshGrid();
+  }
+
+  reloadAuditTrail() {
+    this.auditTrailGrid.reloadGrid();
   }
 
   showDuplicateItemPanel(): boolean {

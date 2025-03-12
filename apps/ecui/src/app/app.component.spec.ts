@@ -39,7 +39,8 @@ import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-ac
 import { StateService } from '@hcworkspace/ecui/graphical-takeoff/feature';
 import { MultiWindowService } from 'ngx-multi-window';
 import { UtilityService } from './services/Utility.Service';
-import { UserAppSettingManager, UserDataModelValue } from '@hcworkspace/ecui/shared/components';
+import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
+import { UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 import { ROUTE_PATHS } from './app.constants';
 import { LabEqRateTableDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
@@ -142,7 +143,10 @@ const sharedEstimateServiceStub = {
 };
 
 // tslint:disable-next-line:component-selector
-@Component({ selector: 'mep-active-user', template: '' })
+@Component({
+  selector: 'mep-active-user', template: '',
+  standalone: false
+})
 class MepActiveUserStubComponent {}
 
 // tslint:disable-next-line:component-selector

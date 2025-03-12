@@ -253,11 +253,14 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
       );
 
       deletedLineItemIdsWithLinkedAnnotations = this.typicalDefinition.items
-        .filter((item) => !this.estimateLineItemIds.includes(item.id) && item.annotationGroupId)
+        .filter(
+          (item) =>
+            item.isAutomaticFitting === null && !this.estimateLineItemIds.includes(item.id) && item.annotationGroupId
+        )
         .map((item) => item.id);
-    }
 
-    this.typicalsFacade.editTypical(this.editTypicalRequest, deletedLineItemIdsWithLinkedAnnotations);
+      this.typicalsFacade.editTypical(this.editTypicalRequest, deletedLineItemIdsWithLinkedAnnotations);
+    }
   }
 
   onCategoryChanged(category: { id: string; name: string }) {
@@ -283,10 +286,10 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
 
   onItemRemoved(estimateLineItemIds: string[]): void {
     this.estimateLineItemIds = this.estimateLineItemIds.filter((id) => !estimateLineItemIds.includes(id));
-    this.estimatesTakeoffApi.deleteSelectedItems(estimateLineItemIds);
   }
 
   ngOnDestroy(): void {
+    this.estimatesTakeoffApi.setSelectedItems([]);
     this.unsubscribe$.next();
   }
 }
