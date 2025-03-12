@@ -37,7 +37,7 @@ defineCustomElements();
     provideTranslocoScope({
       scope: 'supply',
       loader: loader,
-}),
+    }),
     provideTranslocoScope({
       scope: 'common',
       loader: loader,
