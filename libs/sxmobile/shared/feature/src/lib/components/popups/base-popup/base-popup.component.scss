@@ -5,7 +5,7 @@
   }
 
   #sxmobile-custom-popup .dx-overlay-content {
-    width: 100% !important;
+    width: 100dvw !important;
     border-top-left-radius: 8px !important;
     border-top-right-radius: 8px !important;
     max-height: 70dvh;
@@ -24,14 +24,22 @@
     }
 
     &.dx-popup-fullscreen {
-      max-height: 100dvh;
-      width: 100dvw !important;
-      border-radius: 0 !important;
+      max-height: 100dvh !important;
+      height: 100dvh !important;
 
       @media only screen and (orientation: landscape) {
         right: 0;
         left: auto !important;
         transform: none !important;
+      }
+    }
+  }
+
+  #sxmobile-custom-popup.landscape-full-width .dx-overlay-content {
+    &.dx-popup-fullscreen {
+      @media only screen and (orientation: landscape) {
+        width: 100dvw !important;
+        border-radius: 0 !important;
       }
     }
   }

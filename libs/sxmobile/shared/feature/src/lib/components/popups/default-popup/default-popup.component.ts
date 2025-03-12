@@ -1,7 +1,7 @@
 import { Component, Input, OnChanges, OnInit, SimpleChanges, ViewChild } from '@angular/core';
 import { BasePopupConfig } from '@hcworkspace/sxmobile/shared/model';
 import { combineLatest, map, Observable } from 'rxjs';
-import { PopupControlService } from '@hcworkspace/sxmobile/shared/feature';
+import { PopupControlService } from '../../../services/popup-control.service';
 import { PopupTypes } from '../../../enums/popup-types.enum';
 import { DefaultPopupTitleComponent } from './default-popup-title/default-popup-title.component';
 
@@ -57,6 +57,7 @@ export class DefaultPopupComponent implements OnInit, OnChanges {
       'with-footer': this.showFooter,
       'extend-footer': this.extendFooter,
       'no-padding': this.noPadding,
+      'landscape-full-width': this.type === PopupTypes.Filters || this.type === PopupTypes.QuickSearch,
     };
 
     const classes = [
