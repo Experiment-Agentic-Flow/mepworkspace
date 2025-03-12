@@ -30,8 +30,6 @@ import { Vendorweb3dManufacturersDataAccessModule } from '@hcworkspace/vendorweb
 import { Vendorweb3dManufacturersFeatureModule } from '@hcworkspace/vendorweb3d/manufacturers/feature';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
-import { loggerConfig } from './module-configs/logger.config';
-import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
@@ -80,7 +78,6 @@ import { DxToastModule } from 'devextreme-angular';
     SharedApplicationLoginOrchestrationDataAccessModule,
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
-    SharedLegacyLoggerModule.forRoot(loggerConfig),
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     !env.environment.production ? StoreDevtoolsModule.instrument({ connectInZone: true }) : [],

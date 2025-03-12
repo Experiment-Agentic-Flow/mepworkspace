@@ -30,7 +30,7 @@ defineCustomElements();
     provideTranslocoScope({
       scope: 'distributionboard',
       loader: loader,
-}),
+    }),
     provideTranslocoScope({
       scope: 'common',
       loader: loader,

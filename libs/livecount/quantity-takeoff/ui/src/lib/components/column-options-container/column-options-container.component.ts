@@ -80,6 +80,6 @@ export class ColumnOptionsContainerComponent implements OnInit {
   }
 
   reorderedColumnDetails(details: { List: { id: string; text: string }[] }) {
-    this.visibleColumnsList = details.List;
+    this.visibleColumnsList = [...this.fixedVisibleColumnsList, ...details.List];
   }
 }

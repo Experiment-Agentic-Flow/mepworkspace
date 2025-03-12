@@ -336,6 +336,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Isometric
       _lengthHelper.DrawBasicUnlinkedIsometricLength(DrawCoords1, "500");
       _lengthHelper.DrawBasicUnlinkedIsometricLength(DrawCoords2, "250");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
+      _waitHelper.PowerNap("large");
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "merge");
       // sleep added to allow the merge to complete
       _waitHelper.PowerNap("large");

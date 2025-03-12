@@ -1,9 +1,10 @@
 /* eslint-disable @typescript-eslint/no-inferrable-types */
-import { Component, Input, Output, EventEmitter, OnDestroy, OnInit, ViewChild, OnChanges } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnDestroy, ViewChild } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { FieldPath, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { FieldInfoBase } from '@hcworkspace/ecui/utils-common-model';
-import { KeyboardEventKey, ListManagerComponent } from '@hcworkspace/ecui/ui-common';
+import { KeyboardEventKey } from '../common/keyboard';
+import { ListManagerComponent } from '../list-manager/list-manager.component';
 
 export class ImportOptions {
   filename: string = "";

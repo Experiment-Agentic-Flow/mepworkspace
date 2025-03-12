@@ -1,13 +1,13 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ItemExplorerComponent } from './item-explorer.component';
 import {
-  GrandCostItem, ItemRow, ItemRowCollections
+  ItemRow, ItemRowCollections
 } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { of, throwError } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { UnitsFacade, UnitOfMeasureAndMetadata, UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
+import { UnitsFacade, UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -17,16 +17,15 @@ import {
   EstimateTotalsService
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { ItemFormCostRowComponent, ItemFormItemRowComponent, ItemFormGrandRowComponent } from '@hcworkspace/ecui/shared/components';
-import { UiCommonModule, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
-import { WbsRowComponent } from 'libs/ecui/ui-common/src/lib/components/wbs-row/wbs-row';
+import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { WbsRowComponent } from '@hcworkspace/ecui/shared/components';
 import { WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { Estimate } from '../../data/Estimate';
 import { EstimateDataSource } from '../../data/EstimateDataSource';
 import { EstimateItem } from '../../data/EstimateItem';
-import { Item, CostCenter, CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { Item, CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/feature';
 import { CostType, WbsHierarchy } from '@hcworkspace/ecui/shared/estimates/feature';
-import { CostType as MockCostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { CostItem } from '../../data/CostItem'; //estimate view model
 import { Cost } from '@hcworkspace/ecui/shared/cost-library/data-access'; //cost library viewmodel
 import { LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
