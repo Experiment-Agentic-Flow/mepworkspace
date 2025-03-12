@@ -138,8 +138,8 @@ namespace hcui_e2e.Helpers.Common
     private EstimateLineItemData phaseSetup = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/WBSData.json"))[3];
     private static List<DrawingData> drawings = JsonConvert.DeserializeObject<List<DrawingData>>(File.ReadAllText(@"TestData/DrawingData/DrawingData.json"));
     private DrawingData multiPageDrawings = drawings[0];
-    string wbsAreaTag = "Area1";
-    string wbsPhaseTag = "Phase1";
+    private string wbsAreaTag = "Area1";
+    private string wbsPhaseTag = "Phase1";
     private EstimateLineItemData _lengthBasedTradeService1 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[74];
     private EstimateLineItemData _lengthBasedTradeService2 = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[75];
 
@@ -1543,6 +1543,7 @@ namespace hcui_e2e.Helpers.Common
       else _assembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
       CommonStepsToDrawInCanvasAndContextMenuCommit();
     }
+
     public void CommonStepsToUploadMultiplePageDrawingAndSetScale()
     {
       int scale = 26;
@@ -1554,6 +1555,7 @@ namespace hcui_e2e.Helpers.Common
       });
       _drawingsHelper.SetSingleScaleMultipleDrawings(scale);
     }
+
     public void CommonStepsToCreateGraphicalEstimateAndAddMultiPageDrawings()
     {
       CommonStepsTillTakeOffWithDrawings();
@@ -1568,13 +1570,13 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsToContextMenuCommit(true);
     }
 
-    public void CommonStepsToTakeoffALengthBasedTradeServiceItemWithBendsInGraphical(string source,string catalogNumber)
+    public void CommonStepsToTakeoffALengthBasedTradeServiceItemWithBendsInGraphical(string source, string catalogNumber)
     {
       SearchForLibraryInGraphicalTakeOff(source, catalogNumber);
       TakeOffLibraryContentInGraphicalTakeOff();
       CommonStepsToDrawInCanvasWithBendsAndContextMenuCommit();
     }
-    
+
     public void CommonStepsToCreateGraphicalEstimateAndTakeoffItemsWithBendsInMultiPageDrawings()
     {
       CommonStepsToCreateGraphicalEstimateAndAddMultiPageDrawings();
@@ -1585,6 +1587,16 @@ namespace hcui_e2e.Helpers.Common
       _contentSearchPage.ClickAuditTrailLink();
       _graphicalTakeoffPage.SelectDrawings("MultiPageDrawing3");
       CommonStepsToTakeoffALengthBasedTradeServiceItemWithBendsInGraphical(_lengthBasedTradeService2.Source, _lengthBasedTradeService2.CatalogNumber);
+    }
+
+    public void CommonStepsToTakeoffATradeServiceItemInGraphical(EstimateLineItemData searchItem)
+    {
+      CommonStepsTillTakeOffWithDrawings();
+      CommonStepsToUploadASinglePageDrawingAndSetScale();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      SearchForLibraryInGraphicalTakeOff(searchItem.Source, searchItem.CatalogNumber);
+      TakeOffLibraryContentInGraphicalTakeOff();
+      _graphicalTakeOffHelper.SelectMeasureTypeAndCommitInCanvas();
     }
   }
 }
