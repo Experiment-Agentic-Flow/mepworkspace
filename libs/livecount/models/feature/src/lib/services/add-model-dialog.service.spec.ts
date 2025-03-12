@@ -452,7 +452,7 @@ describe('AddModelDialogService', () => {
 
       // Act
       service.setSelectedItemTypes([ {id: 'objectType', name: 'Object'}, { id: 'slab', name: 'slab'} ]);
-      service.resetToInitialState();
+      service.discardChangesToTemplate();
 
       // Assert
       expect(templateEditedSpy).toHaveBeenCalledWith(false);

@@ -164,7 +164,7 @@ export class AddModelDialogService implements OnDestroy {
     this.setSelectedToiBuilderProperties(selectedToiBuilderProperties);
   }
 
-  resetToInitialState() {
+  discardChangesToTemplate() {
     const template = this.selectedTemplate.getValue();
     if (template) {
       this.processSelectedTemplate(template);

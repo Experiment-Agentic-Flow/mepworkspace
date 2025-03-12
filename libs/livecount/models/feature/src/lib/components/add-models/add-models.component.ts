@@ -47,7 +47,6 @@ export class AddModelsComponent implements OnDestroy {
   public templateOptions = TemplateOptions;
   private unsubscribe$ = new Subject<void>();
   templateEdited: boolean = false;
-  public hasChanges = false;
 
   constructor(
     private modelsFacade: ModelsFacade,
