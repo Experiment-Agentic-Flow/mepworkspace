@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { DragDropModule } from '@angular/cdk/drag-drop';
-import { TwineSpreadsheetModule } from '@hcworkspace/ecui/ui-common';
+import { TwineSpreadsheetModule } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 
 import { EstimatesComponent } from './containers/estimates/estimates.component';
 import { EstimateComponent } from './components/estimate/estimate.component';
@@ -27,16 +27,14 @@ import { EcuiSharedTakeoffCalculatorFeatureModule } from '@hcworkspace/ecui/shar
 import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components';
 import { EstimateInfoComponent } from './components/estimate/estimate-info/estimate-info.component';
 import { EstimateWbsComponent } from './components/estimate/estimate-wbs/estimate-wbs/estimate-wbs.component';
-import { CostLibraryWithCostCenterResolverService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { ManageTotalsPageItemComponent } from './components/estimate/manage-totalspageitem/manage-totalspageitem.component';
 import { EditSubtotalComponent } from './components/estimate/manage-totalspageitem/edit-subtotal/edit-subtotal.component';
 import { EditMarkupComponent } from './components/estimate/manage-totalspageitem/edit-markup/edit-markup.component';
 import { EditSpacerComponent } from './components/estimate/manage-totalspageitem/edit-spacer/edit-spacer.component';
 import { Route } from '@angular/router';
-import { SystemWbsesResolverService } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { EstimateCanDeactivateGuard } from './components/estimate/services/estimate-can-deactivate-guard';
 import { ItemExplorerComponent } from './components/item-explorer/item-explorer.component';
-import { RepriceComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/reprice/reprice.component';
+import { RepriceComponent } from './components/reprice/reprice.component';
 import { AlternateComponent } from './components/estimate/alternate/alternate.component';
 import { ChangeTableComponent } from './components/estimate/alternate/change-table.component';
 import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -48,14 +46,12 @@ const authGuards: any[] = [MepAuthenticateGuard];
 export const estimatingRoutes: Route[] = [
   { path: '', component: EstimatesComponent, canActivate: [...authGuards] },
   { path: 'create', component: CreateEstimateComponent, canActivate: [...authGuards] },
-  //{ path: 'auto-compare', component: AutoCompareComponent, canActivate: [...authGuards] },
   {
     path: ':estimateId',
     component: EstimateComponent,
     canActivate: [...authGuards],
     canDeactivate: [EstimateCanDeactivateGuard],
     resolve: {
-      //costLibrariesWithCostCenters: CostLibraryWithCostCenterResolverService,
       userAppData: UserAppDataResolverService,
     },
   },

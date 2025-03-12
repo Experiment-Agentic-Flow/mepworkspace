@@ -56,6 +56,7 @@ export * from './lib/components/localization/formatvalue';
 export * from './lib/components/localization/LocalizationManager';
 export * from './lib/components/pipes/pipe';
 export * from './lib/components/pipes/search.pipe';
+export * from './lib/components/pipes/format-date.pipe';
 export * from './lib/components/row-helper/row-helper';
 export * from './lib/components/stopwatch/StopWatch';
 export * from './lib/components/textinputrules/textinputrules';

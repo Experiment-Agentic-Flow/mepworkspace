@@ -51,6 +51,7 @@ export class ItemLibraryConverterService {
       color: null,
       material: itemData0.itemProps.material,
       finish: null,
+      isQuotedItem: false,
     } as AssemblyItemUi;
 
     return assemblyItem;
