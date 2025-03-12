@@ -24,7 +24,6 @@ import { SearchStateService as SearchFeatureStateServiceInterface } from '@hcwor
 import { SearchFeatureStateService } from './module-services/search-feature-state.service';
 import { StateService as OrdersDataAccessStateServiceInterface } from '@hcworkspace/sxui/orders/data-access';
 import { OrdersDataAccessStateService } from './module-services/orders-data-access-state.service';
-import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import {
   SharedApplicationSettingsDataAccessModule,
 } from '@hcworkspace/shared/application-settings/data-access';
@@ -78,7 +77,6 @@ import { AppComponent } from './app.component';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { jobContentsConfig } from './module-configs/job-contents-config';
 import { featureFlagsConfig } from './module-configs/feature-flags.config';
-import { loggerConfig } from './module-configs/logger.config';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { navigationConfig } from './module-configs/navigation.config';
@@ -214,7 +212,6 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
     SharedTermsOfServiceDataAccessModule,
     TranslocoModule,
     TranslocoLocaleModule,
-    SharedLegacyLoggerModule.forRoot(loggerConfig),
     SharedApplicationLoginOrchestrationDataAccessModule,
     SharedLegacyUiModule,
     SharedUserInterfaceMepNavigationBreadcrumbsModule,
