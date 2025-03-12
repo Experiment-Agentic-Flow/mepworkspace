@@ -31,7 +31,7 @@ export class ErrorHandlingInterceptorService implements HttpInterceptor {
           this.customToastControlService.showToast({
             message: errorMessage,
             customType: CustomToastTypesEnum.CustomError,
-            duration: 1000,
+            duration: 7000,
             showCloseButton: true,
             height: 42,
             width: 225,
@@ -42,7 +42,7 @@ export class ErrorHandlingInterceptorService implements HttpInterceptor {
           this.customToastControlService.showToast({
             message: warningMessage,
             customType: CustomToastTypesEnum.CustomWarning,
-            duration: 1000,
+            duration: 7000,
             showCloseButton: true,
             height: 42,
             width: 233,

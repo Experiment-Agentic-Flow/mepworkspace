@@ -76,9 +76,9 @@ export class QuickListItemComponent implements AfterViewChecked, OnDestroy {
     this.quickListFacade.removeFromQuickList(this.selectedProject?.id, this.productItem.id);
 
     this.customToastControlService.showToast({
-      message: 'Product was removed from Quick List successfully',
-      duration: 750,
-      width: 342,
+      message: 'Item was added to Quick List',
+      duration: 7000,
+      width: 242,
       height: 42,
       customType: CustomToastTypesEnum.CustomSuccess,
       showCloseButton: true,
