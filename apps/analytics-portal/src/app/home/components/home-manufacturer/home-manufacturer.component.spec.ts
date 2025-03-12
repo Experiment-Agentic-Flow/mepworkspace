@@ -2,7 +2,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
 import { OAuthModule } from 'angular-oauth2-oidc';
-import { MockModalService } from 'apps/analytics-portal/src/testing/mocks/mock-modal.service';
+import { MockModalService } from '../../../../testing/mocks/mock-modal.service';
 import { ComponentLoaderFactory } from 'ngx-bootstrap/component-loader';
 import { PositioningService } from 'ngx-bootstrap/positioning';
 import { TooltipConfig, TooltipModule } from 'ngx-bootstrap/tooltip';
@@ -65,7 +65,7 @@ describe('HomeManufacturerComponent', () => {
   });
 
   it('should call embedReport() 6 times when calling initReportsExternal()', () => {
-    const spy = spyOn(component, 'embedReport');
+    const spy = jest.spyOn(component, 'embedReport');
     const state = TestBed.inject(StateService);
     state.setEffectiveRole(CustomerRole.manufacturer);
     state.setEffectiveParentCustomer(MockFactory.getParentCompany());
@@ -75,7 +75,7 @@ describe('HomeManufacturerComponent', () => {
   });
 
   it('should call embedReport() 6 times when calling initReportsChild()', () => {
-    const spy = spyOn(component, 'embedReport');
+    const spy = jest.spyOn(component, 'embedReport');
     const state = TestBed.inject(StateService);
     state.setEffectiveRole(CustomerRole.manufacturer);
     state.setEffectiveParentCustomer(MockFactory.getParentCompany());
@@ -85,7 +85,7 @@ describe('HomeManufacturerComponent', () => {
   });
 
   it('should call embedReport() 6 times when calling initReportsInternal()', () => {
-    const spy = spyOn(component, 'embedReport');
+    const spy = jest.spyOn(component, 'embedReport');
     const state = TestBed.inject(StateService);
     state.setCurrentUser(MockFactory.getMockUserInternal());
     state.setEffectiveRole(CustomerRole.internal);
@@ -118,13 +118,13 @@ describe('HomeManufacturerComponent', () => {
   });
 
   it('should call logService.writeLine when calling setTokenExpirationListener', async () => {
-    const spy = spyOn(component.logService, 'writeLine');
+    const spy = jest.spyOn(component.logService, 'writeLine');
     component.setTokenExpirationListener(new EmbedTokenViewModel(), 'id', null);
     expect(spy).toHaveBeenCalled();
   });
 
   it('should call initReportsInternal when calling setTokenExpirationListener after expiration', async () => {
-    const spy = spyOn(component, 'initReportsInternal');
+    const spy = jest.spyOn(component, 'initReportsInternal');
     const state = TestBed.inject(StateService);
     state.setCurrentUser(MockFactory.getMockUserInternal());
     const token: EmbedTokenViewModel = {
@@ -136,7 +136,7 @@ describe('HomeManufacturerComponent', () => {
   });
 
   it('should call initReportsInternal when calling setTokenExpirationListener after expiration', async () => {
-    const spy = spyOn(component, 'initReportsInternal');
+    const spy = jest.spyOn(component, 'initReportsInternal');
     const state = TestBed.inject(StateService);
     state.setCurrentUser(MockFactory.getMockUserInternal());
     const token: EmbedTokenViewModel = {
@@ -148,7 +148,7 @@ describe('HomeManufacturerComponent', () => {
   });
 
   it('should call initReportsChild when calling setTokenExpirationListener after expiration', async () => {
-    const spy = spyOn(component, 'initReportsChild');
+    const spy = jest.spyOn(component, 'initReportsChild');
     const state = TestBed.inject(StateService);
     state.setEffectiveRole(CustomerRole.manufacturer);
     state.setEffectiveParentCustomer(MockFactory.getParentCompany());
@@ -162,7 +162,7 @@ describe('HomeManufacturerComponent', () => {
   });
 
   it('should call initReportsExternal when calling setTokenExpirationListener after expiration', async () => {
-    const spy = spyOn(component, 'initReportsExternal');
+    const spy = jest.spyOn(component, 'initReportsExternal');
     const state = TestBed.inject(StateService);
     state.setEffectiveRole(CustomerRole.manufacturer);
     state.setEffectiveParentCustomer(MockFactory.getParentCompany());
@@ -176,14 +176,14 @@ describe('HomeManufacturerComponent', () => {
   });
 
   it('should call requestPremium in sendMarketingEmail', () => {
-    const spy = spyOn(component.internalNotificationService, 'sendRequestPremium').and.returnValue(of(''));
+    const spy = jest.spyOn(component.internalNotificationService, 'sendRequestPremium').mockReturnValue(of(''));
     component.sendMarketingEmail();
     expect(spy).toHaveBeenCalledWith('Dashboard');
   });
 
   it('should navigate to the error page if requestPremium fails', () => {
-    spyOn(component.internalNotificationService, 'sendRequestPremium').and.returnValue(throwError({status:500}));
-    const spy = spyOn(component.errorService, 'navigateToErrorPage');
+    jest.spyOn(component.internalNotificationService, 'sendRequestPremium').mockReturnValue(throwError({status:500}));
+    const spy = jest.spyOn(component.errorService, 'navigateToErrorPage');
     component.sendMarketingEmail();
     expect(spy).toHaveBeenCalled();
   });

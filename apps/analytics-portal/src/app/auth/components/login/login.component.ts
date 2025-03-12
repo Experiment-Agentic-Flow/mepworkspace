@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ModalService } from 'apps/analytics-portal/src/app/services/modal.service';
+import { ModalService } from '../../../../../src/app/services/modal.service';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { Subscription } from 'rxjs';
 import { AuthExchangeResponseModel } from '../../../models/responses/auth-exchange-response-model.model';

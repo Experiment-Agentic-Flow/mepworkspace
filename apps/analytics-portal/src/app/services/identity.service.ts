@@ -1,8 +1,8 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { DataSharingService } from 'apps/analytics-portal/src/app/services/data-sharing.service';
-import { ModalService, ModalSize } from 'apps/analytics-portal/src/app/services/modal.service';
+import { DataSharingService } from './data-sharing.service';
+import { ModalService, ModalSize } from './modal.service';
 import * as moment from 'moment';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { Observable, Subscription, lastValueFrom } from 'rxjs';

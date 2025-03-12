@@ -161,12 +161,11 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "apps/analytics-portal/src/test.ts",
+        "jestConfig": "apps/analytics-portal/jest.config.ts",
         "polyfills": "apps/analytics-portal/src/polyfills.ts",
         "tsConfig": "apps/analytics-portal/tsconfig.spec.json",
-        "karmaConfig": "apps/analytics-portal/karma.conf.js",
         "codeCoverage": true,
         "codeCoverageExclude": [
           "apps/analytics-portal/src/app/services/error.service.ts",

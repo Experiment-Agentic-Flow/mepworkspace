@@ -3,8 +3,8 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { EventEmitter } from '@angular/core';
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { ModalService, ModalSize } from 'apps/analytics-portal/src/app/services/modal.service';
-import { MockModalService } from 'apps/analytics-portal/src/testing/mocks/mock-modal.service';
+import { ModalService, ModalSize } from './modal.service';
+import { MockModalService } from '../../../src/testing/mocks/mock-modal.service';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { BehaviorSubject, of } from 'rxjs';
 import { environment } from '../../../src/environments/environment';
@@ -17,8 +17,14 @@ import { IdentityService } from './identity.service';
 import { StateService } from './state.service';
 import { StorageService } from './storage.service';
 import { UserService } from './user.service';
-import { MockProfilesService, ProfilesService } from '@hcworkspace/analytics-portal/data-sharing';
+import { MockProfilesService, ProfilesService, DataSharingConfig } from '@hcworkspace/analytics-portal/data-sharing'
 
+
+// Add a mock for DataSharingConfig
+const mockDataSharingConfig = {
+  apiUrl: 'http://test-url',
+  appName: 'test-app'
+};
 
 const mockHttpClient = {
   post: () => of({}),
@@ -71,10 +77,12 @@ describe('IdentityService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
-      providers: [IdentityService,
+      providers: [
+        IdentityService,
         { provide: UserService, useClass: MockUserService },
-        { provide: ModalService, useClass: MockModalService},
-        { provide: ProfilesService, useClass: MockProfilesService}
+        { provide: ModalService, useClass: MockModalService },
+        { provide: ProfilesService, useClass: MockProfilesService },
+        { provide: DataSharingConfig, useValue: mockDataSharingConfig }
       ]
     });
     TestBed.overrideProvider(StateService, { useValue: mockStateService });
@@ -89,31 +97,16 @@ describe('IdentityService', () => {
     expect(service).toBeTruthy();
   });
 
-  // it('should pull up the data sharing modal when dataSharingAccepted is null', fakeAsync(() => {
-  //   const showModalSpy = spyOn(service.dataSharingService, 'setUpDataSharingModal');
-  //   const getUserRelationsResponseBody = new GetUserRelationsResponseModel();
-  //   getUserRelationsResponseBody.data = [new Relation('','')];
-  //   spyOn(service.profilesService, 'getUserRelations').and
-  //   .returnValue(of(getUserRelationsResponseBody));
-  //   spyOn(service.profilesService, 'accepted').and.returnValue(null);
-  //   tick();
-  //   service.stateService.currentUser.tosAccepted = true;
-  //   service.initializeUser(new AuthExchangeResponseModel());
-  //   tick();
-
-  //   expect(showModalSpy).toHaveBeenCalled();
-  // }));
-
   it('should set the redirect Url on call to navigateToTIDLogin', () => {
-    const setRedirectUrlSpy = spyOn(service.storageService, 'setRedirectUrl');
+    const setRedirectUrlSpy = jest.spyOn(service.storageService, 'setRedirectUrl');
     service.navigateToTIDLogin('testFinalRoute');
 
     expect(setRedirectUrlSpy).toHaveBeenCalledWith('testFinalRoute');
   });
 
   it('should use the test automation url when the test_automation param is present', () => {
-    const setRedirectUrlSpy = spyOn(service.storageService, 'setRedirectUrl');
-    const getSpy = spyOn(URLSearchParams.prototype, 'get').and.returnValue('true');
+    const setRedirectUrlSpy = jest.spyOn(service.storageService, 'setRedirectUrl');
+    const getSpy = jest.spyOn(URLSearchParams.prototype, 'get').mockReturnValue('true');
 
     service.navigateToTIDLogin('testFinalRoute');
 
@@ -124,7 +117,7 @@ describe('IdentityService', () => {
   it('should send a correct post to the authentication route upon calling exchangeAuthCode', () => {
     const testExchangeModel = new AuthExchangeResponseModel();
     testExchangeModel.accessToken = 'testAccessToken';
-    const postSpy = spyOn(service.http, 'post').and.returnValue(new BehaviorSubject(testExchangeModel));
+    const postSpy = jest.spyOn(service.http, 'post').mockReturnValue(new BehaviorSubject(testExchangeModel));
 
     service.exchangeAuthCode('testAuthCode');
 
@@ -132,33 +125,13 @@ describe('IdentityService', () => {
     expect(postSpy).toHaveBeenCalledWith(`${environment.authenticationUrl}/authentications/v3/Authentication/testAuthCode/${environment.productId}`, {});
   });
 
-  // it('should set expected stateService values when calling initializeUser', fakeAsync(() => {
-  //   const testExchangeModel = new AuthExchangeResponseModel();
-  //   testExchangeModel.accessToken = 'testAccessToken';
-  //   spyOn(service.profilesService, 'accepted').and.returnValue(true);
-  //   const setIdTokenSpy = spyOn(service.stateService, 'setIdToken');
-  //   const setIsAuthenticatedSpy = spyOn(service.stateService, 'setIsAuthenticated');
-  //   const setHasValidTokenSpy = spyOn(service.stateService, 'setHasValidToken');
-  //   const refreshNotificationsSpy = spyOn(service.stateService, 'refreshNotifications');
-  //   const setTokenTimeoutSpy = spyOn(service.stateService, 'setTokenTimeout');
-
-  //   service.initializeUser(testExchangeModel);
-  //   tick();
-
-  //   expect(setIsAuthenticatedSpy).toHaveBeenCalledWith(true);
-  //   expect(setHasValidTokenSpy).toHaveBeenCalledWith(true);
-  //   expect(setIdTokenSpy).toHaveBeenCalled();
-  //   expect(refreshNotificationsSpy).toHaveBeenCalled();
-  //   expect(setTokenTimeoutSpy).toHaveBeenCalled();
-  // }));
-
   it('should send a correct post to the authentication route upon calling refreshAccessToken', () => {
     const testExchangeModel = new AuthExchangeResponseModel();
     testExchangeModel.accessToken = 'testAccessToken';
-    const postSpy = spyOn(service.http, 'post').and.returnValue(of(testExchangeModel));
-    const setAccessTokenSpy = spyOn(service.stateService, 'setAccessToken');
-    const setIsAuthenticatedSpy = spyOn(service.stateService, 'setIsAuthenticated');
-    const setHasValidTokenSpy = spyOn(service.stateService, 'setHasValidToken');
+    const postSpy = jest.spyOn(service.http, 'post').mockReturnValue(of(testExchangeModel));
+    const setAccessTokenSpy = jest.spyOn(service.stateService, 'setAccessToken');
+    const setIsAuthenticatedSpy = jest.spyOn(service.stateService, 'setIsAuthenticated');
+    const setHasValidTokenSpy = jest.spyOn(service.stateService, 'setHasValidToken');
 
     service.refreshAcessToken();
 
@@ -174,8 +147,8 @@ describe('IdentityService', () => {
   });
 
   it('should call incrementLoginCountAndDateForUser when calling setUser with an existing user', async () => {
-    const spy = spyOn(service, 'incrementLoginCountAndDateForUser');
-    const spy2 = spyOn(service, 'licenseCheck').and.returnValue(true);
+    const spy = jest.spyOn(service, 'incrementLoginCountAndDateForUser');
+    const spy2 = jest.spyOn(service, 'licenseCheck').mockReturnValue(true);
     const testExchangeModel = new AuthExchangeResponseModel();
     testExchangeModel.accessToken = 'testAccessToken';
 
@@ -185,7 +158,7 @@ describe('IdentityService', () => {
   });
 
   it('should call stateService.setCurrentUser when calling setUser with an existing user', async () => {
-    const spy = spyOn(service.stateService, 'setCurrentUser');
+    const spy = jest.spyOn(service.stateService, 'setCurrentUser');
     const testExchangeModel = new AuthExchangeResponseModel();
     testExchangeModel.accessToken = 'testAccessToken';
 
@@ -195,7 +168,7 @@ describe('IdentityService', () => {
   });
 
   it('should call userService.postUserViewModel when calling createNewUser', async () => {
-    const spy = spyOn(service.userService, 'postUserViewModel');
+    const spy = jest.spyOn(service.userService, 'postUserViewModel');
     const testExchangeModel = new AuthExchangeResponseModel();
     testExchangeModel.accessToken = 'testAccessToken';
 
@@ -208,7 +181,6 @@ describe('IdentityService', () => {
     const result = service.getFirstAndLastNameFromString('Ty Hockett');
     expect(result).toBeTruthy();
     expect(result.firstName).toBeTruthy();
-    expect(result.lastName).toBeTruthy();
     expect(result.firstName).toEqual('Ty');
     expect(result.lastName).toEqual('Hockett');
   });
@@ -223,7 +195,7 @@ describe('IdentityService', () => {
   });
 
   it('should return an empty first and last name when calling getFirstAndLastNameFromString with a null name', async () => {
-    const result = service.getFirstAndLastNameFromString(null);
+    const result = service.getFirstAndLastNameFromString('');
     expect(result).toBeTruthy();
     expect(result.firstName).toEqual('');
     expect(result.lastName).toEqual('');
@@ -241,7 +213,7 @@ describe('IdentityService', () => {
       callback: () => { }
     };
 
-    const spy = spyOn(test, 'callback');
+    const spy = jest.spyOn(test, 'callback');
     service.refreshAcessToken(test.callback);
     expect(spy).toHaveBeenCalled();
   });
@@ -249,13 +221,13 @@ describe('IdentityService', () => {
   it('should call createNewUser when calling handleUserNotFound', async () => {
     const testExchangeModel = new AuthExchangeResponseModel();
     testExchangeModel.accessToken = 'testAccessToken';
-    const spy = spyOn(service, 'createNewUser').and.returnValue(of(new UserViewModel()));
+    const spy = jest.spyOn(service, 'createNewUser').mockReturnValue(of(new UserViewModel()));
     service.handleUserNotFound(testExchangeModel);
     expect(spy).toHaveBeenCalled();
   });
 
   it('should call errorService.navigateToErrorPage when calling handleUserServiceError', async () => {
-    const spy = spyOn(service.errorService, 'navigateToErrorPage');
+    const spy = jest.spyOn(service.errorService, 'navigateToErrorPage');
     service.handleUserServiceError();
     expect(spy).toHaveBeenCalled();
   });

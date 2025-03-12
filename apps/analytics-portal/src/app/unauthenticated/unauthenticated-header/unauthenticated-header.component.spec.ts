@@ -41,19 +41,19 @@ describe('UnauthenticatedHeaderComponent', () => {
   });
 
   it('should run #login()', async () => {
-    const navigateToTIDLoginSpy = spyOn(component.identityService, 'navigateToTIDLogin');
+    const navigateToTIDLoginSpy = jest.spyOn(component.identityService, 'navigateToTIDLogin');
     component.login();
     expect(navigateToTIDLoginSpy).toHaveBeenCalledWith(location.pathname);
   });
 
   it('should set the proper values in the state service when the manf feature is displayed', async () => {
-    const manfSpy = spyOn(mockPublicService, 'setShowManufacturerFeature');
+    const manfSpy = jest.spyOn(mockPublicService, 'setShowManufacturerFeature');
     component.showVideoComponent();
     expect(manfSpy).toHaveBeenCalledWith(false);
   });
 
   it('should set the proper values in the state service when the manf feature is displayed', async () => {
-    const manfSpy = spyOn(mockPublicService, 'setShowManufacturerFeature');
+    const manfSpy = jest.spyOn(mockPublicService, 'setShowManufacturerFeature');
     component.showManufacturerFeature();
     expect(manfSpy).toHaveBeenCalledWith(true);
   });

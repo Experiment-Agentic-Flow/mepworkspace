@@ -97,8 +97,8 @@ describe('TrackingComponent', () => {
   });
 
   it('should run #ngOnInit()', async () => {
-    spyOn(component, 'insertGainsightIdentity');
-    spyOn(component, 'insertGoogleAnalytics');
+    jest.spyOn(component, 'insertGainsightIdentity').mockImplementation(() => {});
+    jest.spyOn(component, 'insertGoogleAnalytics').mockImplementation(() => {});
     component.stateService.isAuthenticated$ = of(true);
     component.ngOnInit();
     expect(component.insertGainsightIdentity).toHaveBeenCalled();
@@ -112,7 +112,7 @@ describe('TrackingComponent', () => {
   // });
 
   it('should run #insertGainsightIdentity()', async () => {
-    spyOn(component, 'insertGainsightIdentity').and.callThrough();
+    jest.spyOn(component, 'insertGainsightIdentity');
     try {
       environment.debug = false;
       component.insertGainsightIdentity();
@@ -123,7 +123,7 @@ describe('TrackingComponent', () => {
   });
 
   it('should run #insertGainsightIdentity(), with debug', async () => {
-    spyOn(component, 'insertGainsightIdentity').and.callThrough();
+    jest.spyOn(component, 'insertGainsightIdentity');
     try {
       environment.debug = true;
       component.insertGainsightIdentity();
@@ -134,14 +134,14 @@ describe('TrackingComponent', () => {
   });
 
   it('should run #insertGoogleAnalytics()', async () => {
-    spyOn(component, 'insertGoogleAnalytics').and.callThrough();
+    jest.spyOn(component, 'insertGoogleAnalytics');
     environment.debug = false;
     component.insertGoogleAnalytics();
     expect(component.insertGoogleAnalytics).toHaveBeenCalled();
   });
 
   it('should run #insertGoogleAnalytics(), with debug', async () => {
-    spyOn(component, 'insertGoogleAnalytics').and.callThrough();
+    jest.spyOn(component, 'insertGoogleAnalytics');
     environment.debug = true;
     component.insertGoogleAnalytics();
     expect(component.insertGoogleAnalytics).toHaveBeenCalled();

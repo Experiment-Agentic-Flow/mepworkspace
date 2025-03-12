@@ -31,7 +31,7 @@ describe('VideoIntroComponent', () => {
   });
 
   it('should set the proper values in the state service when the manf feature is displayed', async () => {
-    const manfSpy = spyOn(mockPublicService, 'setShowManufacturerFeature');
+    const manfSpy = jest.spyOn(mockPublicService, 'setShowManufacturerFeature');
     component.showManufacturerFeature();
     expect(manfSpy).toHaveBeenCalledWith(true);
   });
@@ -42,7 +42,7 @@ describe('VideoIntroComponent', () => {
   });
 
   it('should open an error toast a logaout reason is present in session storage ', async () => {
-    const toastSpy = spyOn(component.toastService, 'error');
+    const toastSpy = jest.spyOn(component.toastService, 'error');
     sessionStorage.setItem(LogoutReasons.logoutReason, LogoutReasons.userNotFound);
     component.ngOnInit();
 

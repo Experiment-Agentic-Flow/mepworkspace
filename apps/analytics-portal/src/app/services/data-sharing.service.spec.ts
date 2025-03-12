@@ -1,11 +1,11 @@
 import { EventEmitter } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ErrorService } from 'apps/analytics-portal/src/app/services/error.service';
-import { ModalService } from 'apps/analytics-portal/src/app/services/modal.service';
-import { StateService } from 'apps/analytics-portal/src/app/services/state.service';
-import { MockErrorService } from 'apps/analytics-portal/src/testing/mocks/mock-error.service';
-import { MockModalService } from 'apps/analytics-portal/src/testing/mocks/mock-modal.service';
-import { MockStateService } from 'apps/analytics-portal/src/testing/mocks/mock-state.service';
+import { ErrorService } from './error.service';
+import { ModalService } from './modal.service';
+import { StateService } from './state.service';
+import { MockErrorService } from '../../testing/mocks/mock-error.service';
+import { MockModalService } from '../../testing/mocks/mock-modal.service';
+import { MockStateService } from '../../testing/mocks/mock-state.service';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 
 import { DataSharingService } from './data-sharing.service';
@@ -39,8 +39,8 @@ describe('DataSharingService', () => {
       closeEvent: new EventEmitter()
     };
 
-    spyOn(service.modalService, 'show').and.returnValue(mockModalRef);
-    const hideSpy = spyOn(service.modalService, 'hide');
+    jest.spyOn(service.modalService, 'show').mockReturnValue(mockModalRef);
+    const hideSpy = jest.spyOn(service.modalService, 'hide');
 
     service.setUpDataSharingModal(false, false);
     service.modalRef.content.closeEvent.emit();
@@ -49,7 +49,7 @@ describe('DataSharingService', () => {
   });
 
   it('should set the data sharing preference, hide the modal, and call the navigate method when accept submitted', () => {
-    let testNavVar = null;
+    let testNavVar: string | null = null;
     const testNav = () => testNavVar = 'test';
     // service.modalRef = new BsModalRef();
     // service.modalRef.content = {
@@ -61,8 +61,8 @@ describe('DataSharingService', () => {
     //   closeEvent: new EventEmitter()
     // };
 
-    const hideSpy = spyOn(service.modalService, 'hide');
-    const dataSharingPrefSpy = spyOn(service.stateService, 'setDataSharingAccepted');
+    const hideSpy = jest.spyOn(service.modalService, 'hide');
+    const dataSharingPrefSpy = jest.spyOn(service.stateService, 'setDataSharingAccepted');
 
     service.dataSharingSubmitted(true, testNav);
 
@@ -72,7 +72,7 @@ describe('DataSharingService', () => {
   });
 
   it('should set the data sharing preference, hide the modal, and call the navigate method when accept submitted', () => {
-    let testNavVar = null;
+    let testNavVar: string | null = null;
     const testNav = () => testNavVar = 'test';
     // service.modalRef = new BsModalRef();
     // service.modalRef.content = {
@@ -84,8 +84,8 @@ describe('DataSharingService', () => {
     //   closeEvent: new EventEmitter()
     // };
 
-    const hideSpy = spyOn(service.modalService, 'hide');
-    const dataSharingPrefSpy = spyOn(service.stateService, 'setDataSharingAccepted');
+    const hideSpy = jest.spyOn(service.modalService, 'hide');
+    const dataSharingPrefSpy = jest.spyOn(service.stateService, 'setDataSharingAccepted');
 
     service.dataSharingSubmitted(false, testNav);
 
@@ -106,8 +106,8 @@ describe('DataSharingService', () => {
     //   closeEvent: new EventEmitter()
     // };
 
-    const hideSpy = spyOn(service.modalService, 'hide');
-    const dataSharingPrefSpy = spyOn(service.stateService, 'setDataSharingAccepted');
+    const hideSpy = jest.spyOn(service.modalService, 'hide');
+    const dataSharingPrefSpy = jest.spyOn(service.stateService, 'setDataSharingAccepted');
 
     service.dataSharingSubmitted(false);
 

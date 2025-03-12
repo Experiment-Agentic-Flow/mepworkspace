@@ -76,7 +76,7 @@ describe('HelpComponent', () => {
   });
 
   it('should hide the modal window when the closeEvent is fired after calling openModalReleaseNotes', () => {
-    const spy = spyOn(component, 'closeModal');
+    const spy = jest.spyOn(component, 'closeModal');
     component.openModalReleaseNotes('Manufacturer');
     component.bsModalRef.content.closeEvent.emit();
     expect(spy).toHaveBeenCalled();
@@ -86,12 +86,12 @@ describe('HelpComponent', () => {
     component.openModalReleaseNotes('Manufacturer');
     expect(component.bsModalRef).toBeDefined();
     expect(component.bsModalRef.content).toBeDefined();
-    expect(component.bsModalRef.content).toEqual(jasmine.any(ReleaseNotesComponent));
+    expect(component.bsModalRef.content).toEqual(expect.any(ReleaseNotesComponent));
     component.closeModal();
   });
 
   it('should hide the modal window when the closeEvent is fired after calling openModalContactInfo', () => {
-    const spy = spyOn(component, 'closeModal');
+    const spy = jest.spyOn(component, 'closeModal');
     component.openModalContactInfo();
     component.bsModalRef.content.closeEvent.emit();
     expect(spy).toHaveBeenCalled();
@@ -101,7 +101,7 @@ describe('HelpComponent', () => {
     component.openModalContactInfo();
     expect(component.bsModalRef).toBeDefined();
     expect(component.bsModalRef.content).toBeDefined();
-    expect(component.bsModalRef.content).toEqual(jasmine.any(ContactInformationComponent));
+    expect(component.bsModalRef.content).toEqual(expect.any(ContactInformationComponent));
     component.closeModal();
   });
 
@@ -146,7 +146,7 @@ describe('HelpComponent', () => {
     component.openModalProfile();
     expect(component.bsModalRef).toBeDefined();
     expect(component.bsModalRef.content).toBeDefined();
-    expect(component.bsModalRef.content).toEqual(jasmine.any(ProfileComponent));
+    expect(component.bsModalRef.content).toEqual(expect.any(ProfileComponent));
     component.closeModal();
   });
 
@@ -154,7 +154,7 @@ describe('HelpComponent', () => {
     component.openModalTerms();
     expect(component.bsModalRef).toBeDefined();
     expect(component.bsModalRef.content).toBeDefined();
-    expect(component.bsModalRef.content).toEqual(jasmine.any(TermsOfServiceComponent));
+    expect(component.bsModalRef.content).toEqual(expect.any(TermsOfServiceComponent));
     component.closeModal();
   });
 
@@ -162,7 +162,7 @@ describe('HelpComponent', () => {
     component.openModalAbout();
     expect(component.bsModalRef).toBeDefined();
     expect(component.bsModalRef.content).toBeDefined();
-    expect(component.bsModalRef.content).toEqual(jasmine.any(AboutComponent));
+    expect(component.bsModalRef.content).toEqual(expect.any(AboutComponent));
     component.closeModal();
   });
 
@@ -174,28 +174,28 @@ describe('HelpComponent', () => {
 
   it('should hide the modal window when closeModal is called after any openModal method', () => {
     const mock = TestBed.inject(ModalService);
-    const spy = spyOn(mock, 'hide');
+    const spy = jest.spyOn(mock, 'hide');
     component.openModalProfile();
     component.closeModal();
     expect(spy).toHaveBeenCalled();
   });
 
   it('should hide the modal window when the closeEvent is fired after calling openModalProfile', () => {
-    const spy = spyOn(component, 'closeModal');
+    const spy = jest.spyOn(component, 'closeModal');
     component.openModalProfile();
     component.bsModalRef.content.closeEvent.emit();
     expect(spy).toHaveBeenCalled();
   });
 
   it('should hide the modal window when the closeEvent is fired after calling openModalAbout', () => {
-    const spy = spyOn(component, 'closeModal');
+    const spy = jest.spyOn(component, 'closeModal');
     component.openModalAbout();
     component.bsModalRef.content.closeEvent.emit();
     expect(spy).toHaveBeenCalled();
   });
 
   it('should hide the modal window when the closeEvent is fired after calling openModalTerms', () => {
-    const spy = spyOn(component, 'closeModal');
+    const spy = jest.spyOn(component, 'closeModal');
     component.openModalTerms();
     component.bsModalRef.content.closeEvent.emit();
     expect(spy).toHaveBeenCalled();

@@ -1,26 +1,26 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { AlertsService } from 'apps/analytics-portal/src/app/services/alerts.service';
-import { StateService } from 'apps/analytics-portal/src/app/services/state.service';
-import { MockStateService } from 'apps/analytics-portal/src/testing/mocks/mock-state.service';
-import { MockAlertsService } from 'apps/analytics-portal/src/testing/mocks/mock-alerts.service';
+import { AlertsService } from '../services/alerts.service';
+import { StateService } from '../services/state.service';
+import { MockStateService } from '../../testing/mocks/mock-state.service';
+import { MockAlertsService } from '../../testing/mocks/mock-alerts.service';
 
 import { AlertsComponent } from './alerts.component';
-import { AlertViewModel } from 'apps/analytics-portal/src/app/models/alert-view-model';
+import { AlertViewModel } from '../models/alert-view-model';
 import { BehaviorSubject, of, Subscription, throwError } from 'rxjs';
 import { AlertTrigger } from '../models/alert-trigger';
 import { AlertMonitor } from '../models/alert-monitor';
-import { ToastService } from 'apps/analytics-portal/src/app/services/toast.service';
-import { MockToastService } from 'apps/analytics-portal/src/testing/mocks/mock-toast-service';
-import { CustomerService } from 'apps/analytics-portal/src/app/services/customer.service';
-import { MockCustomerService } from 'apps/analytics-portal/src/testing/mocks/mock-customer.service';
+import { ToastService } from '../services/toast.service';
+import { MockToastService } from '../../testing/mocks/mock-toast-service';
+import { CustomerService } from '../services/customer.service';
+import { MockCustomerService } from '../../testing/mocks/mock-customer.service';
 import { RouterTestingModule } from '@angular/router/testing';
-import { HomeManufacturerComponent } from 'apps/analytics-portal/src/app/home/components/home-manufacturer/home-manufacturer.component';
+import { HomeManufacturerComponent } from '../../app/home/components/home-manufacturer/home-manufacturer.component';
 import { ErrorService } from '../services/error.service';
 import { MockErrorService } from '../../testing/mocks/mock-error.service';
-import { GetAlertViewModel } from 'apps/analytics-portal/src/app/models/get-alert-view-model';
-import { AlertSearchFiltersViewModel } from 'apps/analytics-portal/src/app/models/alert-search-filters-view-model';
-import { CustomerRole } from 'apps/analytics-portal/src/app/models/customer-role';
-import { CustomerFeatureType } from 'apps/analytics-portal/src/app/models/customer-feature-type';
+import { GetAlertViewModel } from '../models/get-alert-view-model';
+import { AlertSearchFiltersViewModel } from '../models/alert-search-filters-view-model';
+import { CustomerRole } from '../models/customer-role';
+import { CustomerFeatureType } from '../models/customer-feature-type';
 import { ResponseModel } from '../models/responses/response-model';
 import { InternalNotificationService } from '../services/internal-notification.service';
 import { MockInternalNotificationService } from '../../testing/mocks/mock-internal-notification.service';
@@ -77,8 +77,8 @@ describe('AlertsComponent', () => {
     const alert = new GetAlertViewModel();
     alert.searchFilters = new AlertSearchFiltersViewModel();
     response.data = [alert];
-    const getAlertsSpy = spyOn(component.alertsService, 'getAlerts').and.returnValue(new BehaviorSubject(response));
-    const setAlertsSpy = spyOn(component.stateService, 'setAlerts');
+    const getAlertsSpy = jest.spyOn(component.alertsService, 'getAlerts').mockReturnValue(new BehaviorSubject(response));
+    const setAlertsSpy = jest.spyOn(component.stateService, 'setAlerts');
     component.ngOnInit();
     tick(10);
     expect(getAlertsSpy).toHaveBeenCalled();
@@ -114,7 +114,7 @@ describe('AlertsComponent', () => {
   });
 
   it('should set isCreating to false and start a new alert model when initiateCreationProcess is called with a non null value', () => {
-    const toastSpy = spyOn(component.toastService, 'success');
+    const toastSpy = jest.spyOn(component.toastService, 'success');
     component.disableEditorComponent(new AlertViewModel());
     expect(component.isCreating).toBe(false);
     expect(toastSpy).toHaveBeenCalledWith('Alert successfully created!');
@@ -127,8 +127,8 @@ describe('AlertsComponent', () => {
   });
 
   it('should call deleteAlert and delete the alert when a delete event is received', fakeAsync(() => {
-    const alertSpy = spyOn(component.alertsService, 'deleteAlert').and.callThrough();
-    const stateSpy = spyOn(component.stateService, 'deleteAlert');
+    const alertSpy = jest.spyOn(component.alertsService, 'deleteAlert');
+    const stateSpy = jest.spyOn(component.stateService, 'deleteAlert');
     component.selectedItem = fakeAlert;
     component.deleteAlert();
     expect(alertSpy).toHaveBeenCalled();
@@ -142,7 +142,7 @@ describe('AlertsComponent', () => {
 
   it('should not redirect to home if customer role is manufacturer', () => {
     component.stateService.currentUser.customerRole = CustomerRole.manufacturer;
-    const navigateByUrlSpy = spyOn(component.router, 'navigateByUrl');
+    const navigateByUrlSpy = jest.spyOn(component.router, 'navigateByUrl');
     component.ngOnInit();
 
     expect(navigateByUrlSpy).not.toHaveBeenCalled();
@@ -159,8 +159,8 @@ describe('AlertsComponent', () => {
 
   it('should not display alerts objects when customer is not premium', () => {
     component.stateService.currentUser.customerFeatureType = CustomerFeatureType.premium;
-    const getAlertsSpy = spyOn(component.alertsService, 'getAlerts').and.returnValue(of(null));
-    const setAlertsSpy = spyOn(component.stateService, 'setAlerts');
+    const getAlertsSpy = jest.spyOn(component.alertsService, 'getAlerts').mockReturnValue(of(null));
+    const setAlertsSpy = jest.spyOn(component.stateService, 'setAlerts');
     component.ngOnInit();
 
     expect(setAlertsSpy).not.toHaveBeenCalled();
@@ -168,14 +168,14 @@ describe('AlertsComponent', () => {
   });
 
   it('should call requestPremium in sendMarketingEmail', () => {
-    const spy = spyOn(component.internalNotificationService, 'sendRequestPremium').and.callThrough();
+    const spy = jest.spyOn(component.internalNotificationService, 'sendRequestPremium');
     component.sendMarketingEmail();
     expect(spy).toHaveBeenCalledWith('Alerts');
   });
 
   it('should navigate to the error page if requestPremium fails', () => {
-    spyOn(component.internalNotificationService, 'sendRequestPremium').and.returnValue(throwError({status:500}));
-    const spy = spyOn(component.errorService, 'navigateToErrorPage');
+    jest.spyOn(component.internalNotificationService, 'sendRequestPremium').mockReturnValue(throwError({status:500}));
+    const spy = jest.spyOn(component.errorService, 'navigateToErrorPage');
     component.sendMarketingEmail();
     expect(spy).toHaveBeenCalled();
   });

@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MockIdentityService } from 'apps/analytics-portal/src/testing/mocks/mock-identity-service';
-import { MockModalService } from 'apps/analytics-portal/src/testing/mocks/mock-modal.service';
-import { MockStateService } from 'apps/analytics-portal/src/testing/mocks/mock-state.service';
+import { MockIdentityService } from '../../../testing/mocks/mock-identity-service';
+import { MockModalService } from '../../../testing/mocks/mock-modal.service';
+import { MockStateService } from '../../../testing/mocks/mock-state.service';
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { IdentityService } from '../../../../src/app/services/identity.service';
 import { StateService } from '../../../../src/app/services/state.service';
@@ -10,12 +10,12 @@ import { RefreshTokenComponent } from './refresh-token.component';
 
 describe('RefreshTokenComponent', () => {
   const mockIdentityService = {
-    refreshAcessToken: jasmine.createSpy('refreshAcessToken'),
-    logout: jasmine.createSpy('logout'),
+    refreshAcessToken: jest.fn(),
+    logout: jest.fn(),
   };
 
   const mockStateService = {
-    hideModalRefreshToken: jasmine.createSpy('hideModalRefreshToken')
+    hideModalRefreshToken: jest.fn()
   };
 
   let component: RefreshTokenComponent;
@@ -55,7 +55,7 @@ describe('RefreshTokenComponent', () => {
   });
 
   it('should emit a refresh event when the refresh button is clicked', () => {
-    spyOn(component.refreshEvent, 'emit');
+    jest.spyOn(component.refreshEvent, 'emit').mockImplementation(() => {});
     component.refreshToken();
     expect(component.refreshEvent.emit).toHaveBeenCalled();
   });
@@ -67,14 +67,14 @@ describe('RefreshTokenComponent', () => {
   });
 
   it('should call modalService.hideAll when calling handleInterval when timer <= 0', () => {
-    spyOn(component.modalService, 'hideAll');
+    jest.spyOn(component.modalService, 'hideAll').mockImplementation(() => {});
     component.time = 500;
     component.handleInterval();
     expect(component.modalService.hideAll).toHaveBeenCalled();
   });
 
   it('should call identityService.logout when calling handleInterval when timer <= 0', () => {
-    spyOn(component.identityService, 'logout');
+    jest.spyOn(component.identityService, 'logout').mockImplementation(() => {});
     component.time = 500;
     component.handleInterval();
     expect(component.identityService.logout).toHaveBeenCalled();

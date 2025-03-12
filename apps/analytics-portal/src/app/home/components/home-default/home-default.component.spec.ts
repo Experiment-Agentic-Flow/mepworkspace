@@ -2,9 +2,9 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
 import { OAuthModule } from 'angular-oauth2-oidc';
-import { IdentityService } from 'apps/analytics-portal/src/app/services/identity.service';
-import { MockIdentityService } from 'apps/analytics-portal/src/testing/mocks/mock-identity-service';
-import { MockModalService } from 'apps/analytics-portal/src/testing/mocks/mock-modal.service';
+import { IdentityService } from '../../../services/identity.service';
+import { MockIdentityService } from '../../../../testing/mocks/mock-identity-service';
+import { MockModalService } from '../../../../testing/mocks/mock-modal.service';
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { MockCustomerService } from '../../../../../src/testing/mocks/mock-customer.service';
 import { MockStateService } from '../../../../../src/testing/mocks/mock-state.service';
@@ -48,7 +48,7 @@ describe('HomeDefaultComponent', () => {
     component.openModalProfile();
     expect(component.bsModalRef).toBeDefined();
     expect(component.bsModalRef.content).toBeDefined();
-    expect(component.bsModalRef.content).toEqual(jasmine.any(ProfileComponent));
+    expect(component.bsModalRef.content).toEqual(expect.any(ProfileComponent));
     component.closeModal();
   });
 
@@ -56,7 +56,7 @@ describe('HomeDefaultComponent', () => {
     component.openModalTerms();
     expect(component.bsModalRef).toBeDefined();
     expect(component.bsModalRef.content).toBeDefined();
-    expect(component.bsModalRef.content).toEqual(jasmine.any(TermsOfServiceComponent));
+    expect(component.bsModalRef.content).toEqual(expect.any(TermsOfServiceComponent));
     component.closeModal();
   });
 
@@ -64,7 +64,7 @@ describe('HomeDefaultComponent', () => {
     component.openModalAbout();
     expect(component.bsModalRef).toBeDefined();
     expect(component.bsModalRef.content).toBeDefined();
-    expect(component.bsModalRef.content).toEqual(jasmine.any(AboutComponent));
+    expect(component.bsModalRef.content).toEqual(expect.any(AboutComponent));
     component.closeModal();
   });
 
@@ -76,28 +76,28 @@ describe('HomeDefaultComponent', () => {
 
   it('should hide the modal window when closeModal is called after any openModal method', () => {
     const mock = TestBed.inject(ModalService);
-    const spy = spyOn(mock, 'hide');
+    const spy = jest.spyOn(mock, 'hide');
     component.openModalProfile();
     component.closeModal();
     expect(spy).toHaveBeenCalled();
   });
 
   it('should hide the modal window when the closeEvent is fired after calling openModalProfile', () => {
-    const spy = spyOn(component, 'closeModal');
+    const spy = jest.spyOn(component, 'closeModal');
     component.openModalProfile();
     component.bsModalRef.content.closeEvent.emit();
     expect(spy).toHaveBeenCalled();
   });
 
   it('should hide the modal window when the closeEvent is fired after calling openModalAbout', () => {
-    const spy = spyOn(component, 'closeModal');
+    const spy = jest.spyOn(component, 'closeModal');
     component.openModalAbout();
     component.bsModalRef.content.closeEvent.emit();
     expect(spy).toHaveBeenCalled();
   });
 
   it('should hide the modal window when the closeEvent is fired after calling openModalTerms', () => {
-    const spy = spyOn(component, 'closeModal');
+    const spy = jest.spyOn(component, 'closeModal');
     component.openModalTerms();
     component.bsModalRef.content.closeEvent.emit();
     expect(spy).toHaveBeenCalled();

@@ -40,8 +40,8 @@ describe('AlertsReportComponent', () => {
   });
 
   beforeEach(() => {
-    jasmine.clock().install();
-    jasmine.clock().mockDate(new Date());
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date());
     fixture = TestBed.createComponent(AlertsReportComponent);
     component = fixture.componentInstance;
     component.stateService.setEffectiveRole(CustomerRole.manufacturer);
@@ -63,7 +63,7 @@ describe('AlertsReportComponent', () => {
   });
 
   afterEach(() => {
-    jasmine.clock().uninstall();
+    jest.useRealTimers();
     //fixture.destroy();
     TestBed.resetTestingModule();
   });
@@ -73,7 +73,7 @@ describe('AlertsReportComponent', () => {
   });
 
   it('should not call initReportsExternal from ngOnChanges', () => {
-    const spy = spyOn(component, 'initReportsExternal');
+    const spy = jest.spyOn(component, 'initReportsExternal');
     component.ngOnChanges({
       alert: {
         currentValue: component.alert,
@@ -116,7 +116,7 @@ describe('AlertsReportComponent', () => {
   });
 
   it('should reset powerBI embed from ngOnChanges after first change', () => {
-    const spy = spyOn(component.reportService, 'resetHtmlElement');
+    const spy = jest.spyOn(component.reportService, 'resetHtmlElement');
 
     component.ngOnChanges({
       alert: {
@@ -292,7 +292,7 @@ describe('AlertsReportComponent', () => {
   });
 
   it('should call embedReport() when calling initReportsExternal()', ()=> {
-    const spy = spyOn(component, 'embedReport',);
+    const spy = jest.spyOn(component, 'embedReport',);
     const state = TestBed.inject(StateService);
     state.setCurrentUser(MockFactory.getMockUserManufacturer());
     state.setEffectiveRole(CustomerRole.manufacturer);
@@ -311,13 +311,13 @@ describe('AlertsReportComponent', () => {
   });
 
   it('should call logService.writeLine when calling setTokenExpirationListener', async () => {
-    const spy = spyOn(component.logService, 'writeLine');
+    const spy = jest.spyOn(component.logService, 'writeLine');
     component.setTokenExpirationListener(new EmbedTokenViewModel(), 'id', null);
     expect(spy).toHaveBeenCalled();
   });
 
   it('should call initReportsExternal when calling setTokenExpirationListener after expiration', async () => {
-    const spy = spyOn(component, 'initReportsExternal');
+    const spy = jest.spyOn(component, 'initReportsExternal');
     const state = TestBed.inject(StateService);
     state.setCurrentUser(MockFactory.getMockUserManufacturer());
     const token: EmbedTokenViewModel = {
@@ -335,7 +335,7 @@ describe('AlertsReportComponent', () => {
       content: modal.componentInstance
     } as BsModalRef;
 
-    const spy = spyOn(mockModalService, 'show').and.returnValue(mockModalRef);
+    const spy = jest.spyOn(mockModalService, 'show').mockReturnValue(mockModalRef);
     component.deleteAlert();
     expect(spy).toHaveBeenCalled();
   });
@@ -347,8 +347,8 @@ describe('AlertsReportComponent', () => {
       content: modal.componentInstance
     } as BsModalRef;
 
-    spyOn(mockModalService, 'show').and.returnValue(mockModalRef);
-    const spy = spyOn(mockModalService, 'hide');
+    jest.spyOn(mockModalService, 'show').mockReturnValue(mockModalRef);
+    const spy = jest.spyOn(mockModalService, 'hide');
     component.deleteAlert();
     mockModalRef.content.close();
     expect(spy).toHaveBeenCalled();
@@ -361,21 +361,21 @@ describe('AlertsReportComponent', () => {
       content: modal.componentInstance
     } as BsModalRef;
 
-    spyOn(mockModalService, 'show').and.returnValue(mockModalRef);
-    const spy = spyOn(component.deleteEvent, 'emit');
+    jest.spyOn(mockModalService, 'show').mockReturnValue(mockModalRef);
+    const spy = jest.spyOn(component.deleteEvent, 'emit');
     component.deleteAlert();
     mockModalRef.content.confirm();
     expect(spy).toHaveBeenCalled();
   });
 
   it('should emit an editEvent when calling editAlert()', () => {
-    const spy = spyOn(component.editEvent, 'emit');
+    const spy = jest.spyOn(component.editEvent, 'emit');
     component.editAlert();
     expect(spy).toHaveBeenCalled();
   });
 
   it('should emit a closeEvent when calling closeAlert()', () => {
-    const spy = spyOn(component.closeEvent, 'emit');
+    const spy = jest.spyOn(component.closeEvent, 'emit');
     component.closeAlert();
     expect(spy).toHaveBeenCalled();
   });
