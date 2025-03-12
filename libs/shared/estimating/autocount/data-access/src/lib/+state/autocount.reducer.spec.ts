@@ -84,6 +84,8 @@ describe('Autocount Reducer', () => {
       { previous: AutocountContextType.DrawingPrimarySearch, expected: AutocountContextType.ListingResults },
       { previous: AutocountContextType.DefiningPrimarySearch, expected: AutocountContextType.ListingResults },
       { previous: AutocountContextType.DefiningRepeatSearch, expected: AutocountContextType.ListingResults },
+      { previous: AutocountContextType.DrawingAISymbolRequest, expected: AutocountContextType.ListingResults },
+      { previous: AutocountContextType.DefiningAISymbolRequest, expected: AutocountContextType.ListingResults },
 
       { previous: AutocountContextType.DrawingSecondarySearch, expected: AutocountContextType.ReviewingInGrid },
       { previous: AutocountContextType.DefiningSecondarySearch, expected: AutocountContextType.ReviewingInGrid },
