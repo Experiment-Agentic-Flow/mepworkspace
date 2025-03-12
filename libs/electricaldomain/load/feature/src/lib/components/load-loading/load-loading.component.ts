@@ -1,14 +1,14 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule, NgModel, ReactiveFormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { LoadEntity, LoadFacade, Loading, LoadingOptions, TruePowerOptions, setCurrent, setPowerFactor, setThirdHarmonic, setTruePower } from '@hcworkspace/electricaldomain/load/data-access';
+import { LoadFacade, Loading, LoadingOptions, TruePowerOptions } from '@hcworkspace/electricaldomain/load/data-access';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
-import { Store } from '@ngrx/store';
-import { decimalPlaceFormatter, isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
-import { MAX_DECIMAL_PLACES_FOR_DISPLAY, NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { decimalPlaceFormatter, isNumberValid, numberValidationErrorShort, numberValidationErrorShortWithIntegerCheck } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { loader } from '../../transloco.scope';
 
 @Component({
@@ -29,110 +29,179 @@ import { loader } from '../../transloco.scope';
     provideTranslocoScope({
       scope: 'load',
       loader: loader,
-    }),
+}),
   ]
 })
 export class LoadLoadingComponent implements OnInit {
+  static validationGroup = 'Loading';
+
+  readonly designCurrentInputName: string = 'designCurrent';
+  readonly truePowerInputName: string = 'truePower';
+  readonly powerFactorInputName: string = 'powerFactor';
+  readonly thirdHarmonicInputName: string = 'thirdHarmonic';
+
   isValidDesignCurrent: boolean;
   isValidPowerFactor: boolean;
   isValidThirdHarmonic: boolean;
   isValidTruePower: boolean;
+
   loading: Loading | null | undefined;
   loadingOptions: LoadingOptions | null | undefined;
   truePowerOptions: TruePowerOptions | undefined;
-  maxDecimalPlaces: number = MAX_DECIMAL_PLACES_FOR_DISPLAY;
+  truePowerPlaceholder: string;
+  designCurrent: number | undefined;
+  calculatedTruePower: number | undefined;
 
-  constructor(
-    private readonly loadFacade: LoadFacade,
-    private readonly store: Store<LoadEntity>,
-    private translocoService: TranslocoService
-  ) {
+  formatDesignCurrent!: boolean;
+  formatCalculatedTruePower!: boolean;
+
+  constructor(private readonly loadFacade: LoadFacade, private translocoService: TranslocoService) {
     this.isValidDesignCurrent = true;
     this.isValidPowerFactor = true;
     this.isValidThirdHarmonic = true;
     this.isValidTruePower = true;
-  }
+    this.truePowerPlaceholder = this.translocoService.translate("load.loading.truePower");
 
-  get designCurrent(): number {
-    var uiDesignCurrent = decimalPlaceFormatter(Number(this.loading!.current), this.loadingOptions!.current.decimalPlaces);
-    return uiDesignCurrent;
-  }
-  set designCurrent(value: number) {
-    this.loading!.current = value;
-  }
-
-  get powerFactor(): number {
-    var uiPowerFactor = decimalPlaceFormatter(
-      Number(this.loading!.powerFactor),
-      this.loadingOptions!.powerFactor.decimalPlaces
-    );
-    return uiPowerFactor;
-  }
-  set powerFactor(value: number) {
-    this.loading!.powerFactor = value;
-  }
-
-  get thirdHarmonic(): number {
-    var uiThirdHarmonic = decimalPlaceFormatter(
-      Number(this.loading!.thirdHarmonic),
-      this.loadingOptions!.thirdHarmonic.decimalPlaces
-    );
-    return uiThirdHarmonic;
-  }
-  set thirdHarmonic(value: number) {
-    this.loading!.thirdHarmonic = value;
-  }
-
-  get calculatedTruePower(): any {
-    //console.log(this.truePowerOptions?.calculatedTruePower);
-    return this.hasVoltage()
-      ? decimalPlaceFormatter(Number(this.truePowerOptions?.calculatedTruePower!),
-        this.truePowerOptions?.decimalPlaces!)
-      : this.translocoService.translate("load.general.notApplicable");
-  }
-  set calculatedTruePower(calculatedTruePower: number){
-    this.truePowerOptions!.calculatedTruePower = calculatedTruePower;
-  }
-
-  ngOnInit(): void {
-    this.loadFacade.fetchedLoad$.pipe().subscribe(ld => {
-      //console.log('%cIn fetchedLoad$.pipe() in mep-load-loading', 'background: black; color: LightGreen');
-      if (ld !== null && ld !== undefined) {
-        this.loading = ld.loading;
-      }
-      else {
-        console.log("Loading failed to initialize");
-      }
-    });
-
-    this.loadFacade.truePowerOptions$.pipe().subscribe(truePowerOpts => {
-      //console.log('%cIn truePowerOptions$.pipe() in mep-load-loading', 'background: black; color: LightGreen');
-      if (truePowerOpts!== null && truePowerOpts !== undefined) {
-        this.truePowerOptions = truePowerOpts;
-        this.isValidTruePower = this.hasVoltage();
-      }
-    });
-
-    this.loadFacade.fetchedLoadingOptions$.pipe().subscribe(loadSettingOption => {
+    this.initializeFormating();
+    
+    this.loadFacade.fetchedLoadingOptions$.pipe(takeUntilDestroyed()).subscribe(loadingOptions => {
       //console.log('%cIn fetchedLoadingOptions$.pipe()', 'background: black; color: LightGreen');
-      if (loadSettingOption !== null && loadSettingOption !== undefined) {
-        this.loadingOptions = loadSettingOption;
-        this.isValidDesignCurrent = isNumberValid(this.designCurrent, this.loadingOptions!.current);
-        this.isValidPowerFactor = isNumberValid(this.powerFactor, this.loadingOptions!.powerFactor);
-        this.isValidThirdHarmonic = isNumberValid(this.thirdHarmonic, this.loadingOptions!.thirdHarmonic);
+
+      if (!loadingOptions) {
+        console.log("%cLoading options failed to initialize", "background: black; color: red");
+        return;
       }
-      else {
-        console.log("Loading options are failed to initialize");
+
+      this.loadingOptions = loadingOptions;
+
+      //console.log("%ctruePowerOptions %o", "background: black; color: LightGreen", this.truePowerOptions);
+
+      this.ValidateLoading();
+    });
+
+    this.loadFacade.fetchedLoad$.pipe(takeUntilDestroyed()).subscribe(load => {
+      //console.log('%cIn fetchedLoad$.pipe() in mep-load-loading', 'background: black; color: LightGreen');
+
+      if (!load) {
+        console.log("%cLoading failed to initialize", "background: black; color: red");
+        return;
       }
+
+      this.loading = load.loading ? { ...load.loading } : null;
+      this.initializeDesignCurrent();
+
+      this.ValidateLoading();
+      
+      //console.log("%cLoading %o", "background: black; color: LightGreen", this.loading);
+    });
+
+    this.loadFacade.truePowerOptions$.pipe(takeUntilDestroyed()).subscribe(truePowerOpts => {
+      //console.log('%cIn truePowerOptions$.pipe() in mep-load-loading', 'background: black; color: LightGreen');
+
+      if (!truePowerOpts) {
+        console.log("%cTrue Power options failed to initialize", "background: black; color: red");
+        return;
+      }
+
+      this.truePowerOptions = truePowerOpts;
+      this.initializeCalculatedTruePower();
+
+      //console.log("%ctruePowerOptions %o", "background: black; color: LightGreen", this.truePowerOptions);
+
+      this.isValidTruePower = this.hasVoltage();
+
+      this.truePowerPlaceholder = 
+        this.isValidTruePower 
+        ? this.translocoService.translate("load.loading.truePower")
+        : this.translocoService.translate("load.general.notApplicable");
+
+      this.loadFacade.updateDetailsValidationErrors(
+        true,
+        LoadLoadingComponent.validationGroup,
+        this.truePowerInputName
+      );        
     });
   }
 
-  showLoadLoadingForm(): boolean {
-    return this.loading !== undefined &&
-      this.loadingOptions !== undefined && this.loading?.current !== undefined
-      && this.loading?.powerFactor !== undefined && this.loading?.thirdHarmonic !== undefined
-      && this.truePowerOptions !== undefined && this.truePowerOptions.calculatedTruePower !== null;
+  initializeFormating(): void {
+    // During the initialization of the component, the designCurrent (i.e. "Design Current (A)") is formated to the correct number of decimal places.
+    // Case 1: If the value of the designCurrent was obtained during a calculation i.e. when the user modifies the calculatedTruePower (i.e. "True Power (W)")
+    // then the formating is needed.
+    // Case 2: However, if the value of the designCurrent was set by the user, then the formating is not needed.
+    // Currently we do not have a mechanism to determine if we are dealing with case 1 or 2, so we will always format the value to the correct number of decimal places.
+    // TODO: We could add a flag to the loading object in the state to determine if the value was calculated or set by the user as a future improvement.
+    this.formatDesignCurrent = true;
+
+    // During the initialization of the component, the calculatedTruePower (i.e. "True Power (W)") is formated to the correct number of decimal places.
+    // Case 1: If the value of the calculatedTruePower was obtained during a calculation
+    // i.e. when the user modifies the designCurrent (i.e. "Design Current (A)") or the loading!.powerFactor (i.e. "Power Factor")
+    // then the formating is needed.
+    // Case 2: However, if the value of the calculatedTruePower was set by the user, then the formating is not needed.
+    // Currently we do not have a mechanism to determine if we are dealing with case 1 or 2, so we will always format the value to the correct number of decimal places.
+    // TODO: We could add a flag to the truePowerOptions object in the state to determine if the value was calculated or set by the user as a future improvement.
+    this.formatCalculatedTruePower = true;
   }
+
+  initializeDesignCurrent(): void {
+    if (!this.loading || !this.loadingOptions) { return; }
+
+    if (this.formatDesignCurrent) {
+      this.designCurrent = decimalPlaceFormatter(this.loading.current, this.loadingOptions.current.decimalPlaces);
+    }
+    else {
+      this.designCurrent = this.loading.current;
+    }
+  }
+
+  initializeCalculatedTruePower(): void {
+    if (!this.truePowerOptions) { return; }
+
+    if (this.formatCalculatedTruePower) {
+      this.calculatedTruePower = decimalPlaceFormatter(this.truePowerOptions.calculatedTruePower, this.truePowerOptions.decimalPlaces);
+    }
+    else {
+      this.calculatedTruePower = this.truePowerOptions.calculatedTruePower;
+    }
+  }
+
+  ValidateLoading(): void {
+    if (!this.loadingOptions || !this.loading) { return; }
+
+    if (this.loadingOptions.current) {
+
+      this.isValidDesignCurrent = isNumberValid(this.designCurrent, this.loadingOptions.current);
+    }
+
+    this.loadFacade.updateDetailsValidationErrors(
+      this.isValidDesignCurrent,
+      LoadLoadingComponent.validationGroup,
+      this.designCurrentInputName
+    );
+
+    if (this.loadingOptions.powerFactor) {
+
+      this.isValidPowerFactor = isNumberValid(this.loading.powerFactor, this.loadingOptions.powerFactor);
+    }
+
+    this.loadFacade.updateDetailsValidationErrors(
+      this.isValidPowerFactor,
+      LoadLoadingComponent.validationGroup,
+      this.powerFactorInputName
+    );
+
+    if (this.loadingOptions.thirdHarmonic) {
+
+      this.isValidThirdHarmonic = isNumberValid(this.loading.thirdHarmonic, this.loadingOptions.thirdHarmonic);
+    }
+
+    this.loadFacade.updateDetailsValidationErrors(
+      this.isValidThirdHarmonic,
+      LoadLoadingComponent.validationGroup,
+      this.thirdHarmonicInputName
+    );
+  }
+
+  ngOnInit(): void {}
 
   showDesignCurrentAdditionalInfo(): boolean {
     var additionalInfo = this.loadingOptions!.current.additionalInfo;
@@ -147,56 +216,124 @@ export class LoadLoadingComponent implements OnInit {
     //console.log(this.truePowerOptions?.voltage);
     return this.truePowerOptions !== undefined ? this.truePowerOptions?.voltage != 0 : false;
   }
+  
+  onDesignCurrentEditing(model: NgModel): void {
+    
+    if (!this.loadingOptions?.current) { return; }
 
-  onUpdateDesignCurrent() {
-    //console.log("Entered the \"onUpdateDesignCurrent\" function");
-    this.isValidDesignCurrent = isNumberValid(this.loading!.current, this.loadingOptions!.current);
+    this.isValidDesignCurrent = isNumberValid(model.value, this.loadingOptions.current);
+
+    this.loadFacade.updateDetailsValidationErrors(
+      this.isValidDesignCurrent,
+      LoadLoadingComponent.validationGroup,
+      model.name
+    );
+  }
+
+  onDesignCurrentEditComplete(designCurrent: number | null): void {
+    
+    if (!this.loadingOptions?.current) { return; }
+
+    this.isValidDesignCurrent = isNumberValid(designCurrent, this.loadingOptions.current);
 
     if (this.isValidDesignCurrent) {
-      this.UpdateDesignCurrent();
+      this.formatDesignCurrent = false;
+      this.formatCalculatedTruePower = true;
+      this.loadFacade.updateDesignCurrent(designCurrent!);
     }
   }
 
-  onUpdatePowerFactor() {
-    //console.log("Entered the \"onUpdatePowerFactor\" function");
-    this.isValidPowerFactor = isNumberValid(this.loading!.powerFactor, this.loadingOptions!.powerFactor);
+  get truePower(): number | null {
+    if (!this.calculatedTruePower) { return null; }
 
-    if (this.isValidPowerFactor) {
-      this.UpdatePowerFactor();
-    }
+    return this.hasVoltage()
+      ? this.calculatedTruePower
+      : null;
+  }
+  set truePower(truePower: number | null){
+    this.calculatedTruePower = truePower ?? 0;
   }
 
-  onUpdateThirdHarmonic() {
-    //console.log("Entered the \"onUpdateThirdHarmonic\" function");
-    this.isValidThirdHarmonic = isNumberValid(this.loading!.thirdHarmonic, this.loadingOptions!.thirdHarmonic);
+  onTruePowerEditing(model: NgModel) {
+    
+    if (!this.truePowerOptions) { return; }
 
-    if (this.isValidThirdHarmonic) {
-      this.UpdateThirdHarmonic();
-    }
+    this.isValidTruePower = isNumberValid(model.value, this.truePowerOptions);
+
+    this.loadFacade.updateDetailsValidationErrors(
+      this.isValidTruePower,
+      LoadLoadingComponent.validationGroup,
+      model.name
+    );
   }
 
-  onUpdateTruePower(): void {
-    //console.log(this.calculatedTruePower);
-    this.isValidTruePower = isNumberValid(this.truePowerOptions?.calculatedTruePower!, this.truePowerOptions!);
+  onTruePowerEditComplete(truePower: number | null) {
+    
+    if (!this.truePowerOptions) { return; }
+
+    this.isValidTruePower = isNumberValid(truePower, this.truePowerOptions);
 
     if (this.isValidTruePower) {
-      this.UpdateTruePower();
+      this.formatDesignCurrent = true;
+      this.formatCalculatedTruePower = false;
+      this.loadFacade.updateTruePower(truePower!);
     }
   }
 
-  UpdateDesignCurrent(){
-    this.store.dispatch(setCurrent({ current: this.loading!.current }));
+  onPowerFactorEditing(model: NgModel) {
+    
+    if (!this.loadingOptions?.powerFactor) { return; }
+
+    this.isValidPowerFactor = isNumberValid(model.value, this.loadingOptions.powerFactor);
+
+    this.loadFacade.updateDetailsValidationErrors(
+      this.isValidPowerFactor,
+      LoadLoadingComponent.validationGroup,
+      model.name
+    );
   }
 
-  UpdatePowerFactor(){
-    this.store.dispatch(setPowerFactor({ powerFactor: this.loading!.powerFactor }));
+  onPowerFactorEditComplete(powerFactor: number | null) {
+    
+    if (!this.loadingOptions?.powerFactor) { return; }
+
+    this.isValidPowerFactor = isNumberValid(powerFactor, this.loadingOptions.powerFactor);
+
+    if (this.isValidPowerFactor) {
+      this.formatCalculatedTruePower = true;
+      this.loadFacade.updatePowerFactor(powerFactor!);
+    }
   }
 
-  UpdateThirdHarmonic() {
-    this.store.dispatch(setThirdHarmonic({ thirdHarmonic: this.loading!.thirdHarmonic }));
+  onThirdHarmonicEditing(model: NgModel) {
+    
+    if (!this.loadingOptions?.thirdHarmonic) { return; }
+
+    this.isValidThirdHarmonic = isNumberValid(model.value, this.loadingOptions.thirdHarmonic);
+
+    this.loadFacade.updateDetailsValidationErrors(
+      this.isValidThirdHarmonic,
+      LoadLoadingComponent.validationGroup,
+      model.name
+    );
   }
 
-  UpdateTruePower(){
-    this.store.dispatch(setTruePower({truePower: this.calculatedTruePower}));
+  onThirdHarmonicEditComplete(thirdHarmonic: number | null) {
+    
+    if (!this.loadingOptions?.thirdHarmonic) { return; }
+
+    this.isValidThirdHarmonic = isNumberValid(thirdHarmonic, this.loadingOptions.thirdHarmonic);
+
+    if (this.isValidThirdHarmonic) {
+      this.loadFacade.updateThirdHarmonic(thirdHarmonic!);
+    }
+  }
+
+  getStringError(propertyName: string, numberOpts: NumberOptions): string {
+    return numberValidationErrorShort(propertyName, numberOpts);
+  }
+  
+  getStringErrorWithIntegerCheck(propertyName: string, value: number, numberOpts: NumberOptions): string {
+    return numberValidationErrorShortWithIntegerCheck(propertyName, value, numberOpts, this.translocoService);
   }
 }

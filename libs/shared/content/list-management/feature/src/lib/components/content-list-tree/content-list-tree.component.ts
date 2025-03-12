@@ -36,11 +36,13 @@ import DataSource from 'devextreme/data/data_source';
 import { featureScopeName } from '../../transloco.scope';
 import { SelectionChangedEvent } from 'devextreme/ui/tree_list';
 import { OperationToastService } from '../../services/operation-toast.service';
+import { DxTreeListTypes } from 'devextreme-angular/ui/tree-list';
 
 @Component({
   selector: 'mep-content-list-tree',
   templateUrl: './content-list-tree.component.html',
   styleUrls: ['./content-list-tree.component.scss'],
+  standalone: false,
 })
 export class ContentListTreeComponent implements OnInit, OnChanges {
   @Input() categories: string[];
@@ -71,6 +73,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
   isSpinnerVisible = signal(false);
   isPopupVisible: WritableSignal<boolean> = signal(false);
   isSanitizedContentShown: Signal<boolean> = signal(false);
+  isOrderingEnabled: Signal<boolean> = signal(false);
 
   private readonly trimbleRecommendationsListDescription = 'Trimble Recommendations';
 
@@ -146,6 +149,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
 
     this.sanitizedItemsCount = this.contentListItemFacade.sanitizedItemsCount;
     this.isSanitizedContentShown = this.contextFacade.isSanitizedContentShown;
+    this.isOrderingEnabled = this.contextFacade.isOrderedContentShown;
   }
 
   ngOnInit(): void {
@@ -201,45 +205,82 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     this.contentListFacade.listRenamed(this.selectedList()?.id, e.description);
   }
 
-  onAdd(e) {
+  onAdd(e: DxTreeListTypes.RowDraggingChangeEvent) {
+    const itemToMove = e.itemData as ContentList;
     const visibleRows = e.component.getVisibleRows();
     const destinationList = visibleRows[e.toIndex]?.data as ContentList;
-    if (e.component.getNodeByKey(e.itemData.id)) {
-      const sourceList = e.component.getNodeByKey(e.itemData.id).data as ContentList;
-      let destinationListId: string;
-      if (e.dropInsideItem) {
-        destinationListId = destinationList?.id;
-      } else {
-        destinationListId = e.toIndex >= visibleRows.length ? null : destinationList?.parentId;
-      }
 
-      //cancel drop when destination folder is itself or its parent
-      if (destinationListId === sourceList.id || destinationListId === sourceList.parentId) {
-        e.cancel = true;
-        return;
-      }
-
-      if (this.isListManagementDisabledSignal()) {
-        e.cancel = true;
-        return;
-      }
-
-      if (sourceList.isSeeded || destinationList?.isSeeded) {
-        this.toastService.error(
-          this.translocoService.translate(
-            `${featureScopeName}.contentListsTree.${
-              sourceList.isSeeded ? 'seededListMoveError' : 'listToSeededListMoveError'
-            }`
-          )
-        );
-        e.cancel = true;
-        return;
-      }
-
-      this.moveList(sourceList.id, destinationListId);
-    } else {
-      this.dropElementToList.emit({ event: e, destinationList: destinationList });
+    if (this.isListManagementDisabledSignal()) {
+      e.cancel = true;
+      return;
     }
+
+    if (!e.component.getNodeByKey(e.itemData.id)) {
+      this.dropElementToList.emit({ event: e, destinationList: destinationList });
+      return;
+    }
+
+    if (e.dropInsideItem) {
+      this.handleDropInsideItem(e, itemToMove);
+      return;
+    }
+
+    this.handleMove(e, itemToMove);
+  }
+
+  private handleDropInsideItem(e: DxTreeListTypes.RowDraggingChangeEvent, itemToMove: ContentList) {
+    const destinationListId = e.component.getKeyByRowIndex(e.toIndex);
+    const destinationList = e.component.getNodeByKey(destinationListId).data as ContentList;
+
+    if (destinationListId === itemToMove.id) {
+      e.cancel = true;
+      return;
+    }
+
+    if (itemToMove.isSeeded || destinationList?.isSeeded) {
+      this.showErrorToast(itemToMove.isSeeded);
+      e.cancel = true;
+      return;
+    }
+
+    this.contentListFacade.listMoved(itemToMove.id, null, null, destinationListId);
+  }
+
+  private handleMove(e: DxTreeListTypes.RowDraggingChangeEvent, itemToMove: ContentList) {
+    const lowerBoundKey = e.component.getKeyByRowIndex(e.toIndex - 1);
+    const upperBoundKey = e.component.getKeyByRowIndex(e.toIndex);
+    const lowerBoundList = e.component.getNodeByKey(lowerBoundKey);
+    const upperBoundList = e.component.getNodeByKey(upperBoundKey);
+
+    if (itemToMove.isSeeded || lowerBoundList?.data.isSeeded || upperBoundList?.data.isSeeded) {
+      this.showErrorToast(itemToMove.isSeeded);
+      e.cancel = true;
+      return;
+    }
+
+    this.moveListBasedOnLevel(itemToMove, lowerBoundList, upperBoundList);
+  }
+
+  private moveListBasedOnLevel(
+    itemToMove: ContentList,
+    lowerBoundList: DxTreeListTypes.Node,
+    upperBoundList: DxTreeListTypes.Node
+  ) {
+    if (lowerBoundList?.level < upperBoundList?.level) {
+      this.contentListFacade.listMoved(itemToMove.id, null, upperBoundList?.data.id, null);
+    } else if (lowerBoundList?.level > upperBoundList?.level) {
+      this.contentListFacade.listMoved(itemToMove.id, lowerBoundList?.data.id, null, null);
+    } else {
+      this.contentListFacade.listMoved(itemToMove.id, lowerBoundList?.data.id, upperBoundList?.data.id, null);
+    }
+  }
+
+  private showErrorToast(isSeeded: boolean) {
+    this.toastService.error(
+      this.translocoService.translate(
+        `${featureScopeName}.contentListsTree.${isSeeded ? 'seededListMoveError' : 'listToSeededListMoveError'}`
+      )
+    );
   }
 
   setCellDescription(cell: { data: ContentList; text: string }) {
@@ -250,6 +291,10 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
 
   customDescriptionSortValue(rowData: ContentList) {
     return rowData.isSeeded ? 0 : rowData.description;
+  }
+
+  customOrderKeySortValue(rowData: ContentList) {
+    return rowData.orderKey;
   }
 
   onViewSanitizedItemsClicked() {
@@ -385,9 +430,5 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
         this.contentListFacade.listDeleted(this.selectedList()?.id);
       }
     });
-  }
-
-  private moveList(listId: string, destinationFolderId: string) {
-    this.contentListFacade.listMoved(listId, destinationFolderId);
   }
 }

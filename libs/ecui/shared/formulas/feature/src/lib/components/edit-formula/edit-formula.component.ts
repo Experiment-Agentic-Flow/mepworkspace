@@ -3,22 +3,23 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { ActivatedRoute } from '@angular/router';
-import { ColumnInfo, DataType, FieldUtils, RepositoryByKey, TranslationLanguageChanged, ValueToText } from "@hcworkspace/ecui/utils-common";
+import { RepositoryByKey, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
+import { ColumnInfo, DataType } from "@hcworkspace/ecui/utils-common-model";
 import { Guid } from 'guid-typescript';
 import { VariableUtilities } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
 import { AutoCompleteComponent, EmptyStateData, TitleBarMode, TitleBarService } from "@hcworkspace/ecui/ui-common";
 import { TextInputComponent } from "@hcworkspace/ecui/ui-common";
 import { TextInputLogic } from "@hcworkspace/ecui/ui-common";
-//import { SortingColumnHeadersLogic } from "@hcworkspace/ecui/ui-common";
 import { DropdownItem } from "@hcworkspace/ecui/ui-common";
 import { MoreKeys } from "@hcworkspace/ecui/ui-common";
 import { FocusHelper } from "@hcworkspace/ecui/utils-common";
-import { BreadcrumbItem, BsConfirmModalComponent, ConfirmModalData, FormulaDefinitionChanges } from '@hcworkspace/ecui/ui-common';
+import { BreadcrumbItem, BsConfirmModalComponent, ConfirmModalData } from '@hcworkspace/ecui/ui-common';
+import { FormulaDefinitionChanges } from '@hcworkspace/ecui/shared/formulas/model';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { FormulaEngineManager } from '@hcworkspace/ecui/shared/estimates/feature';
 import { CompiledFormulaResult } from '@hcworkspace/ecui/shared/formula-engine/data-access';
-import { SimpleColumnInfo } from "@hcworkspace/ecui/utils-common";
+import { SimpleColumnInfo } from "@hcworkspace/ecui/utils-common-model";
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
@@ -28,7 +29,8 @@ import { TakeoffCalculatorComponent } from "@hcworkspace/ecui/shared/takeoff-cal
 @Component({
   selector: 'twineworkspace-edit-formula',
   templateUrl: './edit-formula.component.html',
-  styleUrls: ['./edit-formula.component.scss']
+  styleUrls: ['./edit-formula.component.scss'],
+  standalone: false
 })
 export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked, AfterViewInit {
   @ViewChild("nameInput") nameInput: TextInputComponent;
@@ -420,8 +422,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
     this.formula.formulaMetaData.formulasUsed = result.supportFormulasReferenced ?? [];
   }
 
-
-  addNewVariable() {
+  addNewVariable(/*variableType: AssemblyVariableType*/) {
     this.selectedVariableIsNew = true;
     this.selectedVariable = new Variable();
     this.selectedVariable.id = Guid.create().toString();

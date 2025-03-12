@@ -4,12 +4,8 @@ import { Component, Input, Output, ChangeDetectorRef, EventEmitter } from '@angu
 import { ErrorStringFromTemplate } from './error-string-from-template';
 
 @Component({
-  // tslint:disable-next-line: component-selector
   selector: 'error-messages',
   templateUrl: './error-messages.component.html'
-  //styleUrls: [
-  //    './EstimatesHeaderComponent.css'
-  //]
 })
 export class ErrorMessagesComponent {
   @Input() errorId: string;

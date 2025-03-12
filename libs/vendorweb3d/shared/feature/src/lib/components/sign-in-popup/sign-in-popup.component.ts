@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { PopupControlService } from '../../services/popup/popup-control.service';
 
@@ -13,8 +13,9 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
   selector: 'mep-sign-in-popup',
   templateUrl: './sign-in-popup.component.html',
   styleUrl: './sign-in-popup.component.scss',
+  standalone: false
 })
-export class SignInPopupComponent implements OnInit {
+export class SignInPopupComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
   private hasLicense: boolean;
   private isAuthenticated: boolean;

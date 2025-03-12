@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { Router } from '@angular/router';
 import { DEFAULT_SEARCH_PLACEHOLDER, PopupState, SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
@@ -13,12 +13,12 @@ import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
   selector: 'mep-homepage',
   templateUrl: './home-page.component.html',
   styleUrls: ['./home-page.component.scss'],
+  standalone: false
 })
-export class HomePageComponent implements OnInit {
+export class HomePageComponent implements OnInit, OnDestroy {
   defaultSearchPlaceholder = DEFAULT_SEARCH_PLACEHOLDER;
   manufacturersItems$: Observable<Manufacturer[]>;
   areManufacturersLoading$: Observable<boolean>;
-  manufacturersLoadingError$: Observable<any>;
   manufacturersRedirectLink = '/search';
   manufacturersPageNum = 1;
   manufacturersPageSize = 18;
@@ -26,7 +26,6 @@ export class HomePageComponent implements OnInit {
 
   categoriesItems$: Observable<Category[]>;
   areCategoriesLoading$: Observable<boolean>;
-  categoriesLoadingError$: Observable<any>;
   isDownloadsPopupVisible$: Observable<boolean>;
   isSignInPopupVisible$: Observable<boolean>;
   isGuestPopupVisible$: Observable<boolean>;
@@ -60,11 +59,9 @@ export class HomePageComponent implements OnInit {
 
     this.manufacturersItems$ = this.manufacturersFacade.manufacturersItems$;
     this.areManufacturersLoading$ = this.manufacturersFacade.areManufacturersLoading$;
-    this.manufacturersLoadingError$ = this.manufacturersFacade.manufacturersLoadingError$;
 
     this.categoriesItems$ = this.homePageFacade.categoriesItems$;
     this.areCategoriesLoading$ = this.homePageFacade.areCategoriesLoading$;
-    this.categoriesLoadingError$ = this.homePageFacade.categoriesLoadingError$;
   }
 
   startSearchProcess(searchKey: string) {

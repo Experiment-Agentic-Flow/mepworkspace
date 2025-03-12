@@ -51,7 +51,7 @@
   {
     "GlobalFactor": "2.000"
   },
-  // [5] Add a Area Breakdown
+  // [5] Add a Area Breakdown - To verify after creating a typical with trade service items
   {
     "Breakdown": "Area 1",
     "InitialHours": "20.448",
@@ -63,6 +63,20 @@
     "TotalLaborFactor": "1.000",
     "TotalLaborHoursFactoringFooter": "20.448",
     "TotalLaborHours": "20.448",
-    "ProjectTotal": "$1,050.32"
+    "ProjectTotal": "$1,046.08"
+  },
+  // [6] Add a Area Breakdown - To verify after adding assembly item to existing typical
+  {
+    "Breakdown": "Area 1",
+    "InitialHours": "83.148",
+    "WorkBreakdownFactor": "1.000",
+    "WorkBreakdownAdjHours": "0.000",
+    "GlobalAdjHoursInWorkBreakdown": "0.000",
+    "TotalWorkBreakdownHours": "83.148",
+    "UnfactoredLaborHours": "83.148",
+    "TotalLaborFactor": "1.000",
+    "TotalLaborHoursFactoringFooter": "83.148",
+    "TotalLaborHours": "83.148",
+    "ProjectTotal": "$37,252.92"
   }
 ]

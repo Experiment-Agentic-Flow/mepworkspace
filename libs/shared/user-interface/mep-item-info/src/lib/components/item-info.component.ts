@@ -6,6 +6,7 @@ import { ItemInfo } from '../models/item-info.model';
   templateUrl: './item-info.component.html',
   styleUrls: ['./item-info.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class ItemInfoComponent {
   @Input() title: string;

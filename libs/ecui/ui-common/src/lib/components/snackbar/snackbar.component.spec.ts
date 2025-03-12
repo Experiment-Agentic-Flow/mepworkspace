@@ -1,5 +1,5 @@
 import { RouterModule } from "@angular/router";
-import { ComponentFixture, TestBed, waitForAsync } from "@angular/core/testing"
+import { ComponentFixture, TestBed } from "@angular/core/testing"
 import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper"
 import { SnackbarEntryMessageType, SnackbarEntryActionType } from "./snackbar-entry"
 import { SnackbarComponent } from "./snackbar.component"

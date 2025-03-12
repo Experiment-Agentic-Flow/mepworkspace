@@ -14,7 +14,7 @@ namespace hcui_e2e.Pages.Typicals
     #region By locators
     private By _byTypicalIcon = By.Id("dropDownIconButton");
     private By _byCreateTypicalButton = By.Id("createTypicalButton");
-    private By _byTypicalNameTextbox = By.Id("typicalsName");
+    private By _byTypicalNameTextbox = By.CssSelector("#manageTypicalsForm #typicalsName");
     private By _byCreateButton = By.Id("btnCreateTypicals");
     public By _byItemDescription = By.CssSelector("#typicalItemsSection [data-test-field='itemDescription']");
     private By _byDeleteIcon = By.CssSelector("#typicalItemsSection #deleteButton");
@@ -51,7 +51,7 @@ namespace hcui_e2e.Pages.Typicals
     private By _bySaveButton = By.Id("btnCreateTypicals");
     private By _byEditTypicalNameTextbox = By.CssSelector("#manageTypicalsForm #typicalsName");
     private By _bySelectedWbsCategory = By.CssSelector("#workBreakdown .ng-value-label");
-    private By _byNoItemsPlaceholder = By.CssSelector("#mepAccordion #sectionContentsTemplate .noitems-content");
+    private By _byNoItemsPlaceholder = By.CssSelector("#mepAccordion #sectionContentsTemplate .noitems-content > h1");
     #endregion By locators
 
     #region methods
@@ -143,7 +143,7 @@ namespace hcui_e2e.Pages.Typicals
     public void WaitForCancelButtonToBeClickable(double maxWaitMs = Times.MINUTE) => WaitHelper.WaitUntilElementIsClickable(_byCancelButton, maxWaitMs);
     public void WaitFotSaveButtonToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_bySaveButton);
     public void WaitForEditTypicalNameToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byEditTypicalNameTextbox);
-
+    public void WaitUntilEditTypicalIconIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byEditTypicalIcon);
 
     #endregion methods
   }

@@ -6,6 +6,7 @@ import { debounceTime } from 'rxjs/operators';
   selector: 'mep-maximum-zoom-level',
   templateUrl: './maximum-zoom-level.component.html',
   styleUrls: ['./maximum-zoom-level.component.scss'],
+  standalone: false
 })
 export class MaximumZoomLevelComponent implements OnInit, OnDestroy {
   @Input() value: number = 500;

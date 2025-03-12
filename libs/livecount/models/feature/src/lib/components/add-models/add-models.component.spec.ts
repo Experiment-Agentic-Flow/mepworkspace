@@ -6,7 +6,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxPopupComponent, DxPopupModule, DxScrollViewComponent } from 'devextreme-angular';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { BehaviorSubject, of } from 'rxjs';
+import { BehaviorSubject, of, Subject } from 'rxjs';
 import { AddModelSteps } from '../../assets/default-data/add-model-steps';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { CUSTOM_ELEMENTS_SCHEMA, InjectionToken, signal, WritableSignal } from '@angular/core';
@@ -16,8 +16,9 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { FeatureFlags } from '../../../../../models-flags';
 import { AddModelDialogService } from '../../services/add-model-dialog.service';
 import { ItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { PropertyInfo, SelectedQuantityFieldMapping, Template } from '@hcworkspace/livecount/models/model';
+import { PropertyInfo, SelectedQuantityFieldMapping, Template, TemplateOptions } from '@hcworkspace/livecount/models/model';
 import { MappingQuantities } from '../../assets/default-data/mapping-quantities';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 // Define the ENVIRONMENT_TYPE token
 export const ENVIRONMENT_TYPE = new InjectionToken<string>('ENVIRONMENT_TYPE');
@@ -30,6 +31,7 @@ describe(AddModelsComponent.name, () => {
   let featureFlagSignalMock: WritableSignal<boolean>;
   let featureFlagsApi: FeatureFlagsApi;
   let addModelDialogService: jest.Mocked<AddModelDialogService>;
+  let mepToastService: jest.Mocked<Partial<MepToastService>>;
 
   estimatesApiStub.selectedEstimate$ = of({
     measurementSystem: MeasurementSystem.MetricScale,
@@ -41,24 +43,32 @@ describe(AddModelsComponent.name, () => {
     },
   };
 
-  beforeEach(async () => {
-    const addModelDialogServiceMock = {
-      selectedItemTypes$: new BehaviorSubject<ItemType[]>([]),
-      selectedModelProperties$: new BehaviorSubject<PropertyInfo[]>([]),
-      selectedQuantityFieldMappings$: new BehaviorSubject<SelectedQuantityFieldMapping[]>([]),
-      selectedToiBuilderProperties$: new BehaviorSubject<string[]>([]),
-      setSelectedTemplate: jest.fn(),
-    };
+  const addModelDialogServiceMock = {
+    selectedItemTypes$: new BehaviorSubject<ItemType[]>([]),
+    selectedModelProperties$: new BehaviorSubject<PropertyInfo[]>([]),
+    selectedQuantityFieldMappings$: new BehaviorSubject<SelectedQuantityFieldMapping[]>([]),
+    selectedToiBuilderProperties$: new BehaviorSubject<string[]>([]),
+    setSelectedTemplate: jest.fn(),
+    getCurrentSelectedData: jest.fn(),
+  };
 
+  beforeEach(async () => {
     modelsFacade = MockService(ModelsFacade) as jest.Mocked<ModelsFacade>;
     spyOnAllFunctions(modelsFacade);
     modelsFacade.templates$ = of([]);
+    modelsFacade.templateDeleteResponse$ = new Subject<any>();
     modelsFacade.saveTemplate = jest.fn();
+    modelsFacade.deleteTemplate = jest.fn();
     modelsFacade.getAllTemplates = jest.fn();
+    modelsFacade.templateSaveResponse$ = new Subject<any>();
     featureFlagSignalMock = signal(false);
     featureFlagsApi = MockService(FeatureFlagsApi, {
       getFlagStatus: () => featureFlagSignalMock,
     });
+    mepToastService = {
+      success: jest.fn(),
+      error: jest.fn()
+    };
 
     await TestBed.configureTestingModule({
       declarations: [
@@ -83,6 +93,7 @@ describe(AddModelsComponent.name, () => {
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: DialogService, useValue: dialogServiceStub },
         { provide: AddModelDialogService, useValue: addModelDialogServiceMock },
+        { provide: MepToastService, useValue: mepToastService },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     })
@@ -104,57 +115,11 @@ describe(AddModelsComponent.name, () => {
     jest.spyOn(component.close, 'emit').mockImplementation(() => {});
   }
 
+  beforeEach(() => jest.clearAllMocks());
+
   it('should create', () => {
     createComponent();
     expect(component).toBeTruthy();
-  });
-
-  describe('OnInit()', () => {
-    it('should call getAllTemplates on ngOnInit', () => {
-      createComponent();
-      component.ngOnInit();
-      expect(modelsFacade.getAllTemplates).toHaveBeenCalled();
-    });
-  });
-
-  describe('subscribeToAddModelDialogService()', () => {
-    it('should subscribe to addModelDialogService observables and set component properties', () => {
-      createComponent();
-      const selectedItemTypes = [
-        { id: 'slab', name: 'Slab' },
-        { id: 'stair', name: 'Stair' },
-        { id: 'surface', name: 'Surface' },
-      ];
-      const selectedModelProperties = [
-        { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: 'string' },
-        { id: 'Length,Other', name: 'Length', setName: 'Other', type: 'number' },
-        { id: 'Width,Other', name: 'Width', setName: 'Other', type: 'number' },
-      ];
-      const selectedQuantityFieldMappings = [
-        { id: 'length' as keyof typeof MappingQuantities , name: 'Length' as MappingQuantities, mappingFields: ['Length,Other'] },
-        { id: 'width' as keyof typeof MappingQuantities, name: 'Width' as MappingQuantities, mappingFields: ['Width,Other'] },
-      ];
-      const selectedToiBuilderProperties = ['Assembly Code,Identity Data'];
-    
-      (addModelDialogService.selectedItemTypes$ as BehaviorSubject<ItemType[]>).next(selectedItemTypes);
-      (addModelDialogService.selectedModelProperties$ as BehaviorSubject<PropertyInfo[]>).next(selectedModelProperties);
-      (addModelDialogService.selectedQuantityFieldMappings$ as BehaviorSubject<SelectedQuantityFieldMapping[]>).next(selectedQuantityFieldMappings);
-      (addModelDialogService.selectedToiBuilderProperties$ as BehaviorSubject<string[]>).next(selectedToiBuilderProperties);
-    
-      component.subscribeToAddModelDialogServices();
-    
-      expect(component.selectedItemTypes).toEqual(selectedItemTypes.map((itemType) => itemType.id));
-      expect(component.selectedProperties).toEqual(selectedModelProperties.map((property) => property.id));
-      expect(component.mappedQuantities).toEqual(
-        selectedQuantityFieldMappings
-          .filter((quantity) => quantity.mappingFields.length > 0)
-          .map((quantity) => ({
-            quantityName: quantity.id,
-            mappingFields: quantity.mappingFields,
-          }))
-      );
-      expect(component.selectedToiBuilderProperties).toEqual(selectedToiBuilderProperties);
-    });
   });
 
   describe('addModel()', () => {
@@ -173,12 +138,10 @@ describe(AddModelsComponent.name, () => {
         selectedCustomerId: 'customerId',
       };
 
-      const subscribeToAddModelDialogServicesSpy = jest.spyOn(component, 'subscribeToAddModelDialogServices');
       component.addModel();
 
       flush();
       expect(component.close.emit).toHaveBeenCalledTimes(1);
-      expect(subscribeToAddModelDialogServicesSpy).toHaveBeenCalled();
     }));
 
     it('should not add model if load file thumbnail from Trimble Connect fails', async () => {
@@ -277,6 +240,17 @@ describe(AddModelsComponent.name, () => {
           (addModelDialogService.selectedModelProperties$ as BehaviorSubject<PropertyInfo[]>).next(selectedProperties);
           (addModelDialogService.selectedQuantityFieldMappings$ as BehaviorSubject<SelectedQuantityFieldMapping[]>).next(selectedQuantityFieldMappings);
           (addModelDialogService.selectedToiBuilderProperties$ as BehaviorSubject<string[]>).next(selectedToiBuilderProperties);
+          addModelDialogServiceMock.getCurrentSelectedData.mockReturnValue({
+            selectedItemTypes: selectedItemTypes.map((itemType) => itemType.id),
+            selectedProperties: selectedProperties.map((property) => property.id),
+            mappedQuantities: selectedQuantityFieldMappings
+              .filter((quantity) => quantity.mappingFields.length > 0)
+              .map((quantity) => ({
+                quantityName: quantity.id,
+                mappingFields: quantity.mappingFields,
+              })),
+            selectedToiBuilderProperties,
+          });
         });
 
         it('should save template', async () => {
@@ -348,9 +322,7 @@ describe(AddModelsComponent.name, () => {
 
       fixture.detectChanges();
 
-      const templateDropdown = fixture.debugElement.nativeElement.querySelector('.add-model-template-dropdown');
       expect(component.isTemplateFlagEnabled()).toBeTruthy();
-      expect(templateDropdown).not.toBeNull();
     });
 
     it('should NOT display the template dropdown if the getFlagStatus returns false', () => {
@@ -449,33 +421,39 @@ describe(AddModelsComponent.name, () => {
       describe('When current step is Select Properties', () => {
         beforeEach(() => {
           component.currentStep = AddModelSteps.PropertiesSelection;
+          component.isSaveAsNewTemplateProcessInitiated = true;
           component.moveToPreviousStep();
         });
 
-        it('should reset the Select Properties step and move back to Item Type selection step', () => {
+        it('should move back to Item Type selection step, and cancel the save as new template process', () => {
           expect(component.currentStep).toBe(AddModelSteps.ItemTypeSelection);
+          expect(component.isSaveAsNewTemplateProcessInitiated).toBeFalse();
         });
       });
 
       describe('When current step is Quantity Mappings', () => {
         beforeEach(() => {
           component.currentStep = AddModelSteps.QuantityMappings;
+          component.isSaveAsNewTemplateProcessInitiated = true;
           component.moveToPreviousStep();
         });
 
-        it('should reset the Quantity Mappings step and move back to Properties Selection step', () => {
+        it('should move back to Properties Selection step, and cancel the save as new template process', () => {
           expect(component.currentStep).toBe(AddModelSteps.PropertiesSelection);
+          expect(component.isSaveAsNewTemplateProcessInitiated).toBeFalse();
         });
       });
 
       describe('When current step is TOI Builder', () => {
         beforeEach(() => {
           component.currentStep = AddModelSteps.TOIBuilder;
+          component.isSaveAsNewTemplateProcessInitiated = true;
           component.moveToPreviousStep();
         });
 
-        it('should reset the TOI Builder step and move back to Quantity Mappings step', () => {
+        it('should move back to Quantity Mappings step, and cancel the save as new template process', () => {
           expect(component.currentStep).toBe(AddModelSteps.QuantityMappings);
+          expect(component.isSaveAsNewTemplateProcessInitiated).toBeFalse();
         });
       });
     });
@@ -487,59 +465,41 @@ describe(AddModelsComponent.name, () => {
       describe('When current step is Select Item Types', () => {
         beforeEach(() => {
           component.currentStep = AddModelSteps.ItemTypeSelection;
+          component.isSaveAsNewTemplateProcessInitiated = true;
           component.moveToNextStep();
         });
 
-        it('should reset the Select Item Types step and move forward to Select Properties step', () => {
+        it('should move forward to Select Properties step, and cancel the save as new template process', () => {
           expect(component.currentStep).toBe(AddModelSteps.PropertiesSelection);
+          expect(component.isSaveAsNewTemplateProcessInitiated).toBeFalse();
         });
       });
 
       describe('When current step is Select Properties', () => {
         beforeEach(() => {
           component.currentStep = AddModelSteps.PropertiesSelection;
+          component.isSaveAsNewTemplateProcessInitiated = true;
           component.moveToNextStep();
         });
 
-        it('should reset the Select Properties step and move forward to Quantity Mappings step', () => {
+        it('should move forward to Quantity Mappings step, and cancel the save as new template process', () => {
           expect(component.currentStep).toBe(AddModelSteps.QuantityMappings);
+          expect(component.isSaveAsNewTemplateProcessInitiated).toBeFalse();
         });
       });
 
       describe('When current step is Quantity Mappings', () => {
         beforeEach(() => {
           component.currentStep = AddModelSteps.QuantityMappings;
+          component.isSaveAsNewTemplateProcessInitiated = true;
           component.moveToNextStep();
         });
 
-        it('should reset the Quantity Mappings step and move forward to TOI Builder step', () => {
+        it('should move forward to TOI Builder step, and cancel the save as new template process', () => {
           expect(component.currentStep).toBe(AddModelSteps.TOIBuilder);
+          expect(component.isSaveAsNewTemplateProcessInitiated).toBeFalse();
         });
       });
-    });
-  });
-
-  describe('onTemplateChange()', () => {
-    beforeEach(() => {
-      createComponent();
-    });
-
-    it('should set the selected template', () => {
-      const template = {
-        id: '1',
-        name: 'Template1',
-        itemTypes: ['objectType'],
-        modelProperties: ['Assembly Code,Identity Data', 'Length,Other', 'Width,Other'],
-        quantityMappings: [
-          { quantityName: 'length' as keyof typeof MappingQuantities, mappingFields: ['Length,Other'] },
-          { quantityName: 'width' as keyof typeof MappingQuantities, mappingFields: ['Width,Other'] },
-        ],
-        groupProperties: ['Assembly Code,Identity Data'],
-      };
-
-      component.onTemplateChange(template);
-
-      expect(addModelDialogService.setSelectedTemplate).toHaveBeenCalledWith(template);
     });
   });
 
@@ -552,27 +512,6 @@ describe(AddModelsComponent.name, () => {
 
       expect(component['unsubscribe$'].next).toHaveBeenCalled();
       expect(component['unsubscribe$'].complete).toHaveBeenCalled();
-    });
-  });
-
-  it('should sort templates by name', (done) => {
-    const unsortedTemplates: Template[] = [
-      { id: '3', name: 'Template 3', itemTypes: [], modelProperties: [], quantityMappings: [], groupProperties: [] },
-      { id: '1', name: 'Template 1', itemTypes: [], modelProperties: [], quantityMappings: [], groupProperties: [] },
-      { id: '2', name: 'Template 2', itemTypes: [], modelProperties: [], quantityMappings: [], groupProperties: [] }
-    ];
-    const sortedTemplates = [
-      { id: '1', name: 'Template 1', itemTypes: [], modelProperties: [], quantityMappings: [], groupProperties: [] },
-      { id: '2', name: 'Template 2', itemTypes: [], modelProperties: [], quantityMappings: [], groupProperties: [] },
-      { id: '3', name: 'Template 3', itemTypes: [], modelProperties: [], quantityMappings: [], groupProperties: [] }
-    ];
-    modelsFacade.templates$ = of(unsortedTemplates);
-
-    createComponent();
-
-    component.templates$.subscribe(templates => {
-      expect(templates).toEqual(sortedTemplates);
-      done();
     });
   });
 });

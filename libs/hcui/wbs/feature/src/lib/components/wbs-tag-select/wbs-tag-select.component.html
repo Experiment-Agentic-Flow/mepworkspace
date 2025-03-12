@@ -10,6 +10,9 @@
     [notFoundText]="noWbsTagsFoundText()"
     (close)="onClose()"
     [closeOnSelect]="true"
+    (open)="onOpenWbsSelect()"
+    [clearOnBackspace]="false"
+    [clearable]="isClearIconVisible()"
   >
     <ng-template ng-header-tmp *transloco="let tc">
       <div class="drawing-select-filter">
@@ -55,4 +58,11 @@
       </div>
     </ng-template>
   </ng-select>
+
+  @if (isCreateWbsPopupVisible()) {
+    <mep-create-wbs-tag
+      [visible]="isCreateWbsPopupVisible()"
+      (canDestroyPopup)="closeCreateNewTagPopUp()"
+    ></mep-create-wbs-tag>
+  }
 </div>

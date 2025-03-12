@@ -4,7 +4,7 @@
     [canTrapFocus]="false"
     [panelHeight]="'calc(100% - 119px)'"
     [panelTopPosition]="'119px'"
-    [panelWidth]="382"
+    [panelWidth]="'382'"
     direction="right"
     [isOpen]="isOpen"
     [showCloseBtn]="true"
@@ -17,26 +17,48 @@
     </ng-template>
 
     <ng-template #panelContent>
-      @if (automatedSearchResults.length > 0) {
-        <div class="search-results-category">
-          <div class="search-results-category-description">
-            {{ t('AISymbolRecognition') }}<span class="beta-title">{{ t('beta') }}</span>
+      @if (enableAISymbolSuggestion) {
+        <div class="suggest-symbol-container">
+          <div class="suggest-symbol">
+            <span class="automated-search-icon"> <i class="modus-icons" aria-hidden="true">stars</i> </span>
+            <div class="suggest-symbol-text">{{ t('suggestSymbolForAIRecognition') }}</div>
+            <span id="helpIconSpan" class="help-icon">
+              <i class="modus-icons" aria-hidden="true">help</i>
+              <dx-tooltip
+                target="#helpIconSpan"
+                position="top"
+                showEvent="dxhoverstart"
+                hideEvent="dxhoverend"
+                [wrapperAttr]="{ class: 'autocount-panel-help-icon-tooltip-wrapper' }"
+              >
+                <div *dxTemplate="let data of 'content'">{{ t('suggestSymbolForAIRecognitionTooltip') }}</div>
+              </dx-tooltip>
+            </span>
           </div>
-          <ng-container
-            *ngTemplateOutlet="searchResultsCategoryTemplate; context: { searchResults: automatedSearchResults }"
-          ></ng-container>
         </div>
       }
-      @if (customSearchResults.length > 0) {
-        <div [ngClass]="{ 'search-results-category': automatedSearchResults.length > 0 }">
-          @if (automatedSearchResults.length > 0) {
-            <div class="search-results-category-description">{{ t('customAutoCounts') }}</div>
-          }
-          <ng-container
-            *ngTemplateOutlet="searchResultsCategoryTemplate; context: { searchResults: customSearchResults }"
-          ></ng-container>
-        </div>
-      }
+      <div class="panel-content-list" [ngStyle]="{ 'padding-bottom.px': enableAISymbolSuggestion ? 56 : 0 }">
+        @if (automatedSearchResults.length > 0) {
+          <div class="search-results-category">
+            <div class="search-results-category-description">
+              {{ t('AISymbolRecognition') }}<span class="beta-title">{{ t('beta') }}</span>
+            </div>
+            <ng-container
+              *ngTemplateOutlet="searchResultsCategoryTemplate; context: { searchResults: automatedSearchResults }"
+            ></ng-container>
+          </div>
+        }
+        @if (customSearchResults.length > 0) {
+          <div [ngClass]="{ 'search-results-category': automatedSearchResults.length > 0 }">
+            @if (automatedSearchResults.length > 0) {
+              <div class="search-results-category-description">{{ t('customAutoCounts') }}</div>
+            }
+            <ng-container
+              *ngTemplateOutlet="searchResultsCategoryTemplate; context: { searchResults: customSearchResults }"
+            ></ng-container>
+          </div>
+        }
+      </div>
     </ng-template>
 
     <ng-template #searchResultsCategoryTemplate let-searchResults="searchResults">
@@ -54,14 +76,17 @@
               <i class="modus-icons" aria-hidden="true" *ngIf="searchResult.isAutomated">stars</i>
             </span>
             <div
-              id="searchItemNameContainer_{{ i }}"
+              id="searchItemNameContainer_{{ searchResult.isAutomated ? 'automated' : 'custom' }}_{{ i }}"
               class="nameContainer"
               (click)="$event.stopPropagation(); onShowSearchResult(searchResult)"
             >
               {{ getSearchTitle(searchResult) }}
             </div>
-            <div id="searchItemActionContainer_{{ i }}" class="actionsContainer">
-              <span class="searchItemSpinner" [mepSpinner]="!searchResult.isDone" [mepSpinnerSize]="small"></span>
+            <div
+              id="searchItemActionContainer_{{ searchResult.isAutomated ? 'automated' : 'custom' }}_{{ i }}"
+              class="actionsContainer"
+            >
+              <span class="searchItemSpinner" [mepSpinner]="!searchResult.isDone" [mepSpinnerSize]="'small'"></span>
               <div
                 class="searchItemMatches"
                 *ngIf="searchResult.isDone"
@@ -70,18 +95,17 @@
                 {{ searchResult.matches?.length - searchResult.totalCounted }}/{{ searchResult.matches?.length }}
               </div>
               <button
-                id="deletePrimarySearchButton{{ i }}"
+                id="deletePrimarySearchButton_{{ searchResult.isAutomated ? 'automated' : 'custom' }}_{{ i }}"
                 class="ticons ticons-trash_outline searchItemDelete"
                 [disabled]="searchResult.isAutomated"
                 (click)="deleteSearchResult(searchResult.searchId); $event.stopPropagation()"
               ></button>
               <dx-tooltip
                 *ngIf="searchResult.isAutomated"
-                target="#deletePrimarySearchButton{{ i }}"
+                target="#deletePrimarySearchButton_{{ searchResult.isAutomated ? 'automated' : 'custom' }}_{{ i }}"
                 position="top"
                 showEvent="dxhoverstart"
                 hideEvent="dxhoverend"
-                [hideOnOutsideClick]="false"
               >
                 <div *dxTemplate="let searchResult of 'content'">{{ t('automateTakeoffCannotBeDeleted') }}</div>
               </dx-tooltip>
@@ -111,7 +135,7 @@
                     <span
                       class="searchItemSpinner"
                       [mepSpinner]="!subSearchResult.isDone"
-                      [mepSpinnerSize]="small"
+                      [mepSpinnerSize]="'small'"
                     ></span>
                     <div
                       class="searchItemMatches"

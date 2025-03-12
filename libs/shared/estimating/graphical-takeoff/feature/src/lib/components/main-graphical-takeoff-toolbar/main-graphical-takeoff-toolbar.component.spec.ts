@@ -26,13 +26,13 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
   let component: MainGraphicalTakeoffToolbarComponent;
   let fixture: ComponentFixture<MainGraphicalTakeoffToolbarComponent>;
 
+  let featureFlagsApi: FeatureFlagsApi;
   let drawingCompareApi: DrawingCompareApi;
   let drawingsApi: DrawingsApi;
   let scalesService: ScalesService;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let stateService: StateService;
   let toolbarButtonsConfig: ToolbarButtonsConfig;
-  let featureFlagsApi: FeatureFlagsApi;
 
   let scale: Scale;
 
@@ -57,12 +57,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       scaleType: ScaleType.Imperial,
     };
 
-    drawingCompareApi = MockService(DrawingCompareApi, {
-      get drawingCompareMode() {
-        return signal(false);
-      },
-    });
-
     drawingsApi = MockService(DrawingsApi, {
       renameContext$: new BehaviorSubject('none' as RenameDrawingContext),
       activeDrawingScale$: new BehaviorSubject(null),
@@ -70,6 +64,11 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
 
     featureFlagsApi = MockService(FeatureFlagsApi, {
       getFlagStatus: () => signal(false),
+    });
+
+    drawingsApi = MockService(DrawingsApi, {
+      renameContext$: new BehaviorSubject('none' as RenameDrawingContext),
+      activeDrawingScale$: new BehaviorSubject(null),
     });
 
     scalesService = MockService(ScalesService, {
@@ -80,7 +79,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       setActiveLayer: jest.fn(),
       setActiveStyle: jest.fn(),
       enableAreaTool$: of(false),
-      enableAutoCountTool$: of(false),
       enableDebugTool$: of(false),
     });
 
@@ -199,15 +197,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
         tooltipText$: of('downloadActiveDrawing'),
         icon$: of({ svgSrc: 'downloadActiveDrawing.svg' }),
         dataTestId: 'canvasToolDownloadActiveDrawing',
-      } as ToolbarButtonData,
-
-      inAppMeasurementSummary: {
-        onClick: jest.fn(),
-        isActive$: of(false),
-        isDisabled$: of(false),
-        tooltipText$: of('inAppMeasurementSummary'),
-        icon$: of({ svgSrc: 'inAppMeasurementSummary.svg' }),
-        dataTestId: 'canvasToolInAppMeasurementSummary',
       } as ToolbarButtonData,
 
       polygon: {
@@ -356,13 +345,13 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
         MockComponent(ToolbarButtonsComponent),
       ],
       providers: [
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: DrawingCompareApi, useValue: drawingCompareApi },
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: ToolbarButtonsConfig, useValue: toolbarButtonsConfig },
         { provide: ScalesService, useValue: scalesService },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: StateService, useValue: stateService },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
       ],
     }).compileComponents();
   });
@@ -487,6 +476,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       toolbarButtonsConfig.arrow,
       toolbarButtonsConfig.lineHighlighter,
       toolbarButtonsConfig.freehandHighlighter,
+      toolbarButtonsConfig.pen,
       toolbarButtonsConfig.dimension,
       toolbarButtonsConfig.linkedView,
       toolbarButtonsConfig.image,
@@ -506,7 +496,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
 
   it('should define dataSource for drawingUtilitySettings toolbar buttons', () => {
     createComponent();
-    expect(component.drawingUtilitySettingsDataSource()).toEqual([
+    expect(component.drawingUtilitySettingsDataSource).toEqual([
       toolbarButtonsConfig.drawingCompare,
       toolbarButtonsConfig.renameCurrentDrawing,
       toolbarButtonsConfig.measurementSummary,
@@ -554,7 +544,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     });
 
     it('should add autoCount button to the end of the dataSource if enableAutoCountTool is true', () => {
-      stateService.enableAutoCountTool$ = of(true);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => signal(flag === 'TruEst_LC_AutoCount'));
 
       createComponent();
 
@@ -577,7 +567,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     });
 
     it('should not add autoCount button to the end of the dataSource if enableAutoCountTool is false', () => {
-      stateService.enableAutoCountTool$ = of(false);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => signal(flag !== 'TruEst_LC_AutoCount'));
 
       createComponent();
 
@@ -585,58 +575,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
         toolbarButtonsConfig.lengthTakeoff,
         toolbarButtonsConfig.manualCountTakeoff,
       ]);
-    });
-  });
-
-  describe('drawingUtilitySettingsDataSource', () => {
-    it(`should add inAppMeasurementSummary button to the end of the dataSource if ${FeatureFlags.LC_InAppMeasurementSummary} is true and ${FeatureFlags.LC_3dQuantityTakeoff} is false`, () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        return signal(flag !== FeatureFlags.LC_3dQuantityTakeoff);
-      });
-
-      createComponent();
-
-      const drawingUtilitySettingsDataSource = component.drawingUtilitySettingsDataSource();
-
-      expect(drawingUtilitySettingsDataSource).toEqual([
-        toolbarButtonsConfig.drawingCompare,
-        toolbarButtonsConfig.renameCurrentDrawing,
-        toolbarButtonsConfig.measurementSummary,
-        toolbarButtonsConfig.inAppMeasurementSummary,
-        toolbarButtonsConfig.downloadActiveDrawing,
-      ]);
-    });
-
-    it(`should not add inAppMeasurementSummary button to the end of the dataSource if ${FeatureFlags.LC_InAppMeasurementSummary} is false and ${FeatureFlags.LC_3dQuantityTakeoff} is false`, () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
-
-      createComponent();
-
-      expect(component.drawingUtilitySettingsDataSource()).toEqual([
-        toolbarButtonsConfig.drawingCompare,
-        toolbarButtonsConfig.renameCurrentDrawing,
-        toolbarButtonsConfig.measurementSummary,
-        toolbarButtonsConfig.downloadActiveDrawing,
-      ]);
-    });
-
-    it(`should add inAppMeasurementSummary button next to measurementSummary button if ${FeatureFlags.LC_InAppMeasurementSummary} is true and ${FeatureFlags.LC_3dQuantityTakeoff} is false`, () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        return signal(flag !== FeatureFlags.LC_3dQuantityTakeoff);
-      });
-
-      createComponent();
-
-      const drawingUtilitySettingsDataSource = component.drawingUtilitySettingsDataSource();
-
-      const measurementSummaryIndex = drawingUtilitySettingsDataSource.findIndex(
-        (button) => button === toolbarButtonsConfig.measurementSummary
-      );
-
-      expect(measurementSummaryIndex).not.toBe(-1);
-      expect(drawingUtilitySettingsDataSource[measurementSummaryIndex + 1]).toBe(
-        toolbarButtonsConfig.inAppMeasurementSummary
-      );
     });
   });
 

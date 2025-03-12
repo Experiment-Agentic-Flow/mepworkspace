@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import {
   DecorationSpecialTypes,
   FabricLengthTakeoffAnnotation,
@@ -12,11 +13,17 @@ import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
+import DataSerializer from '../core/data-serializer';
+import Utilities from '../core/utilities';
+import { UncountUtils } from '../core/utilities.uncount';
 import { CursorEventsProcessor } from './cursor-events.processor';
 
 describe('CursorEventsProcessor', () => {
   let subject: CursorEventsProcessor;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let dataSerializer: DataSerializer;
+  let utilities: Utilities;
+  let annotationObjectInfo: AnnotationObjectInfo;
 
   let mouseEvent: MouseEvent;
   let windowEvent: MouseEvent;
@@ -42,10 +49,24 @@ describe('CursorEventsProcessor', () => {
       offsetY: 555,
     } as MouseEvent;
 
+    dataSerializer = MockService(DataSerializer);
+    spyOnAllFunctions(dataSerializer);
+
+    utilities = MockService(Utilities);
+    spyOnAllFunctions(utilities);
+
+    annotationObjectInfo = MockService(AnnotationObjectInfo);
+    spyOnAllFunctions(annotationObjectInfo);
+
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
 
     subject = TestBed.configureTestingModule({
-      providers: [{ provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade }],
+      providers: [
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: DataSerializer, useValue: dataSerializer },
+        { provide: Utilities, useValue: utilities },
+        { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
+      ],
     }).inject(CursorEventsProcessor);
   });
 
@@ -56,7 +77,58 @@ describe('CursorEventsProcessor', () => {
   });
   describe('onMouseUp', () => {
     it_shouldRegisterMostRecentMouseEvent(() => {
-      subject.onMouseUp(mouseEvent);
+      subject.onMouseUp(mouseEvent, target);
+    });
+
+    it('should call setObjectSpecialStyle and saveGroupByObject if isUncountActive is true and isTakeoffType is true', () => {
+      jest.spyOn(utilities, 'setObjectSpecialStyle').mockImplementation();
+      jest.spyOn(dataSerializer, 'saveGroupByObject').mockImplementation();
+      jest.spyOn(annotationObjectInfo, 'isTakeoffType').mockReturnValue(true);
+
+      target = { counted: false };
+      jest.spyOn(UncountUtils, 'isUncountActive').mockReturnValue(true);
+
+      subject.onMouseUp(mouseEvent, target);
+
+      expect(target.counted).toBe(true);
+      expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(target);
+      expect(dataSerializer.saveGroupByObject).toHaveBeenCalledWith(target, {
+        isNew: false,
+        unCount: false,
+        notify: true,
+        context: null,
+        runEnded: false,
+      });
+    });
+
+    it('should not call setObjectSpecialStyle and saveGroupByObject if isUncountActive is false and isTakeoffType is true', () => {
+      jest.spyOn(utilities, 'setObjectSpecialStyle').mockImplementation();
+      jest.spyOn(dataSerializer, 'saveGroupByObject').mockImplementation();
+      jest.spyOn(annotationObjectInfo, 'isTakeoffType').mockReturnValue(true);
+
+      target = { counted: false };
+      jest.spyOn(UncountUtils, 'isUncountActive').mockReturnValue(false);
+
+      subject.onMouseUp(mouseEvent, target);
+
+      expect(target.counted).toBe(false);
+      expect(utilities.setObjectSpecialStyle).toHaveBeenCalledTimes(0);
+      expect(dataSerializer.saveGroupByObject).toHaveBeenCalledTimes(0);
+    });
+
+    it('should not call setObjectSpecialStyle and saveGroupByObject if isUncountActive is true and isTakeoffType is false', () => {
+      jest.spyOn(utilities, 'setObjectSpecialStyle').mockImplementation();
+      jest.spyOn(dataSerializer, 'saveGroupByObject').mockImplementation();
+      jest.spyOn(annotationObjectInfo, 'isTakeoffType').mockReturnValue(false);
+
+      target = { counted: false };
+      jest.spyOn(UncountUtils, 'isUncountActive').mockReturnValue(true);
+
+      subject.onMouseUp(mouseEvent, target);
+
+      expect(target.counted).toBe(false);
+      expect(utilities.setObjectSpecialStyle).toHaveBeenCalledTimes(0);
+      expect(dataSerializer.saveGroupByObject).toHaveBeenCalledTimes(0);
     });
   });
 
@@ -146,7 +218,7 @@ describe('CursorEventsProcessor', () => {
 
     it('should return the last canvas pointer after mouse up', () => {
       shouldGetLastCanvasPointer(() => {
-        subject.onMouseUp(mouseEvent);
+        subject.onMouseUp(mouseEvent, target);
       });
     });
 
@@ -171,7 +243,7 @@ describe('CursorEventsProcessor', () => {
       });
 
       shouldGetCenterCanvasPointer(() => {
-        subject.onMouseUp(mouseEvent);
+        subject.onMouseUp(mouseEvent, target);
         subject.onMouseOut();
       });
 

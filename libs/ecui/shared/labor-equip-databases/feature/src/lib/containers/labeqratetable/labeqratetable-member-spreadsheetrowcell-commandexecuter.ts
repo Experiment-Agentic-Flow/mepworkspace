@@ -1,10 +1,12 @@
 import { TranslocoService } from '@ngneat/transloco';
 import { LabEqRateTableMemberRow, LabEqRateTable, LabEqRateTableViewRecManager } from "./labeqratetable-viewrec-manager";
 import { RowCellCommandExecuter } from "libs/ecui/shared/estimates/feature/src/lib/components/estimate/services/rowcell-command-executer";
-import { SpreadsheetClipboard, SpreadsheetClipboardCell } from "libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet-clipboard/spreadsheet-clipboard";
-import { ChangeMethod, CommandState, ModalAdapter, SnackbarService, SpreadsheetRowCellCommandNames, UndoRedoStack, ViewRow, ViewState, ViewTableRowsChangedReason } from "@hcworkspace/ecui/ui-common";
-import { ColumnInfo, DataType, FormatParse } from "@hcworkspace/ecui/utils-common";
-import { ViewSelection } from "libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-selection";
+import { SpreadsheetClipboard, SpreadsheetClipboardCell } from '@hcworkspace/ecui/ui-common';
+import { SpreadsheetRowCellCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
+import { CommandState, ModalAdapter, SnackbarService, ViewRow, ViewState, ViewTableRowsChangedReason } from "@hcworkspace/ecui/ui-common";
+import { FormatParse, UndoRedoStack } from "@hcworkspace/ecui/utils-common";
+import { ColumnInfo, DataType, ChangeMethod } from "@hcworkspace/ecui/utils-common-model";
+import { ViewSelection } from  "@hcworkspace/ecui/ui-common";;
 
 export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCellCommandExecuter {
   private readonly _modalAdapters: ModalAdapter[];

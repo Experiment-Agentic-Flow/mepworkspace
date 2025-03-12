@@ -107,8 +107,8 @@ describe('EstimateTakeoff Reducer', () => {
 
   describe('assemblyLineItemDetailsLoaded', () => {
     it('should add the assembly details if doesnt already exist in the auditTrailExpandedDetails array', () => {
-      const action = EstimateTakeoffActions.assemblyLineItemDetailsLoaded(
-        {assemblyContents: <any>[{drawingId: "DRAW_123"}], assemblyLineItemId: '123456'});
+      const action = EstimateTakeoffActions.expandedRowItemDetailsLoaded(
+        {items: <any>[{drawingId: "DRAW_123"}], rowId: '123456'});
       const currentState: EstimateTakeoffState = {
         ...initialState,
         auditTrailExpandedRowDetails: [],
@@ -124,8 +124,8 @@ describe('EstimateTakeoff Reducer', () => {
     });
 
     it('should update the assembly details if already exist in the expandedAssemblyLineItems array', () => {
-      const action = EstimateTakeoffActions.assemblyLineItemDetailsLoaded(
-        {assemblyContents: <any>[{drawingId: "DRAW_567"}], assemblyLineItemId: '123456'});
+      const action = EstimateTakeoffActions.expandedRowItemDetailsLoaded(
+        {items: <any>[{drawingId: "DRAW_567"}], rowId: '123456'});
       const currentState: EstimateTakeoffState = {
         ...initialState,
         auditTrailExpandedRowDetails: [
@@ -330,6 +330,13 @@ describe('EstimateTakeoff Reducer', () => {
       const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
 
       expect(result.isAuditTrailLoaded).toBe(true);
+    });
+
+    it('auditTrailLoadedSuccess should set isLineItemQuantitiesUpdated on false when called', () => {
+      const action = EstimateTakeoffActions.auditTrailLoadedSuccess();
+      const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
+
+      expect(result.isLineItemQuantitiesUpdated).toBe(false);
     });
   });
 

@@ -8,6 +8,7 @@ import { TakeoffMode } from '../../models/takeoff-mode';
   selector: 'mep-item-quantity',
   templateUrl: './item-quantity.component.html',
   styleUrls: ['./item-quantity.component.scss'],
+  standalone: false
 })
 export class ItemQuantityComponent implements OnInit {
   @Input()

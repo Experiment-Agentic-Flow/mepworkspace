@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Observable, of } from 'rxjs';
@@ -14,10 +13,6 @@ import { AnnotationCommands, AnnotationEvents } from '@hcworkspace/shared/estima
 describe('TypicalsEffects', () => {
   let actions$: Observable<any>;
   let effects: TypicalsEffects;
-
-  const logsFacadeStub = <any>{
-    saveLog() {},
-  };
 
   let typicalsServiceStub: TypicalsService = <any>{
     createTypical() {},
@@ -45,7 +40,6 @@ describe('TypicalsEffects', () => {
       ],
       providers: [
         TypicalsEffects,
-        { provide: LogsFacade, useFactory: () => logsFacadeStub },
         { provide: TypicalsService, useFactory: () => typicalsServiceStub },
         { provide: MepToastService, useValue: toastServiceStub },
         provideMockActions(() => actions$),
@@ -175,7 +169,7 @@ describe('TypicalsEffects', () => {
       effects.editTypical$.subscribe((result) => resultData.push(result));
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
-      expect(resultData[0]).toEqual(TypicalsActions.editTypicalSuccess({ response: true }));
+      expect(resultData[0]).toEqual(TypicalsActions.editTypicalSuccess({ typicalHeaderId: '111' }));
     });
 
     it('should call editTypical() method and dispatch deleteAnnotationGroupsByItemIdsFromTypical action when service result is Ok and deletedLineItemIdsWithLinkedAnnotations is valid', () => {
@@ -238,7 +232,7 @@ describe('TypicalsEffects', () => {
       });
 
       const expected = cold('-b-', {
-        b: TypicalsActions.editTypicalSuccess({ response: true }),
+        b: TypicalsActions.editTypicalSuccess({ typicalHeaderId: '' }),
       });
 
       effects = TestBed.inject(TypicalsEffects);
@@ -276,7 +270,7 @@ describe('TypicalsEffects', () => {
 
   describe('addItemsToTypical$', () => {
     it('should call addItemsToTypical() method and dispatch addItemsToTypicalSuccess action when service result is Ok', () => {
-      actions$ = of(TypicalsActions.addItemsToTypical);
+      actions$ = of(TypicalsActions.addItemsToTypical({typicalInfo: { typicalHeaderId: '111', typicalDefinitionIds: ['1', '2'] }}));
 
       const typicalsServiceStub = TestBed.inject(TypicalsService);
       const serviceSpy = jest.spyOn(typicalsServiceStub, 'addItemsToTypical').mockReturnValue(of(true));
@@ -288,7 +282,7 @@ describe('TypicalsEffects', () => {
       effects.addItemsToTypical$.subscribe((result) => resultData.push(result));
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
-      expect(resultData[0]).toEqual(TypicalsActions.addItemsToTypicalSuccess({ response: true }));
+      expect(resultData[0]).toEqual(TypicalsActions.addItemsToTypicalSuccess({ typicalHeaderId: '111' }));
     });
 
     it('should return a failure action on error', () => {

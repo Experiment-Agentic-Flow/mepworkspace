@@ -11,6 +11,7 @@ import { of } from 'rxjs';
     <dxi-column [dataField]="dataField" [caption]="caption" cellTemplate="correspondenceTypeTemplate"></dxi-column>
     <mep-correspondence-type-template></mep-correspondence-type-template>
   </dx-data-grid>`,
+  standalone: false
 })
 
 class WrapperComponent {
@@ -114,8 +115,9 @@ describe('CorrespondenceTypeTemplateComponent', () => {
   };
 
   @Directive({
-    selector: '[dxTemplate]',
-  })
+  selector: '[dxTemplate]',
+  standalone: false
+})
   class DxTemplateStubDirective {
     @Input() dxTemplateOf: any;
   }

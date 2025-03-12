@@ -441,9 +441,9 @@ describe('ManageTypicalsComponent', () => {
       component.typicalDefinition = <TypicalDefinition>{
         tags: [],
         items: [
-          { id: '1', itemDescription: 'item1', annotationGroupId: null },
-          { id: '2', itemDescription: 'item2', annotationGroupId: 'anno2' },
-          { id: '3', itemDescription: 'item3', annotationGroupId: 'anno3' },
+          { id: '1', itemDescription: 'item1', annotationGroupId: null, isAutomaticFitting: null },
+          { id: '2', itemDescription: 'item2', annotationGroupId: 'anno2', isAutomaticFitting: true },
+          { id: '3', itemDescription: 'item3', annotationGroupId: 'anno3', isAutomaticFitting: null },
         ],
       };
 
@@ -456,8 +456,8 @@ describe('ManageTypicalsComponent', () => {
         {
           typicalHeaderId: '1',
           items: [
-            { id: '1', itemDescription: 'item1', annotationGroupId: null },
-            { id: '2', itemDescription: 'item2', annotationGroupId: 'anno2' },
+            { id: '1', itemDescription: 'item1', annotationGroupId: null, isAutomaticFitting: null  },
+            { id: '2', itemDescription: 'item2', annotationGroupId: 'anno2', isAutomaticFitting: true  },
           ],
         },
         ['3']
@@ -632,40 +632,34 @@ describe('ManageTypicalsComponent', () => {
     });
   });
 
-  it('should remove the estimateLineItemId from the list when the item is removed', () => {
-    const estimateTakeoffApi = TestBed.inject(EstimateTakeoffApi);
-    const items: EstimateLineItem[] = [
-      { id: '1', itemDescription: 'item1' } as EstimateLineItem,
-      { id: '2', itemDescription: 'item2' } as EstimateLineItem,
-      { id: '3', itemDescription: 'item3' } as EstimateLineItem,
-    ];
-    jest.spyOn(estimateTakeoffApi, 'getSelectedItems').mockReturnValue(items);
-    const deleteSelectedItemsSpy = jest.spyOn(estimateTakeoffApi, 'deleteSelectedItems');
-    component.ngOnInit();
-    fixture.detectChanges();
-
-    component.onItemRemoved(['2']);
-
-    expect(component.estimateLineItemIds).toEqual(['1', '3']);
-    expect(deleteSelectedItemsSpy).toHaveBeenCalledWith(['2']);
+  describe('onItemRemoved', () => {
+    it('should remove the specified item IDs from estimateLineItemIds', () => {
+      component.estimateLineItemIds = ['1', '2', '3', '4'];
+      const itemsToRemove = ['2', '4'];
+  
+      component.onItemRemoved(itemsToRemove);
+  
+      expect(component.estimateLineItemIds).toEqual(['1', '3']);
+    });
+  
+    it('should keep all IDs when items to remove are not found', () => {
+      component.estimateLineItemIds = ['1', '2', '3'];
+      const itemsToRemove = ['4', '5'];
+  
+      component.onItemRemoved(itemsToRemove);
+  
+      expect(component.estimateLineItemIds).toEqual(['1', '2', '3']);
+    });  
   });
 
-  it('should remove multiple estimateLineItemId from the list when multiple items are removed', () => {
-    const estimateTakeoffApi = TestBed.inject(EstimateTakeoffApi);
-    const items: EstimateLineItem[] = [
-      { id: '1', itemDescription: 'item1' } as EstimateLineItem,
-      { id: '2', itemDescription: 'item2' } as EstimateLineItem,
-      { id: '3', itemDescription: 'item3' } as EstimateLineItem,
-    ];
+  describe('ngOnDestroy', () => {
+    it('should call setSelectedItems with empty array when component is destroyed', () => {
+      const estimateTakeoffApi = TestBed.inject(EstimateTakeoffApi);
+      const setSelectedItemsSpy = jest.spyOn(estimateTakeoffApi, 'setSelectedItems');
 
-    jest.spyOn(estimateTakeoffApi, 'getSelectedItems').mockReturnValue(items);
-    const deleteSelectedItemsSpy = jest.spyOn(estimateTakeoffApi, 'deleteSelectedItems');
-    component.ngOnInit();
-    fixture.detectChanges();
+      component.ngOnDestroy();
 
-    component.onItemRemoved(['1', '3']);
-
-    expect(component.estimateLineItemIds).toEqual(['2']);
-    expect(deleteSelectedItemsSpy).toHaveBeenCalledWith(['1', '3']);
+      expect(setSelectedItemsSpy).toHaveBeenCalledWith([]);
+    });
   });
 });

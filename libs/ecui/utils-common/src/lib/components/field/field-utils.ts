@@ -1,10 +1,11 @@
-import { FieldInfo, FieldInfoBase, FieldValueGetter, ValueToText } from "./fieldinfo"
-import { SortCompare, SortCompareMode } from './sortinfo'
+import { FieldInfo, FieldInfoBase } from '@hcworkspace/ecui/utils-common-model';
+import { SortCompare, SortCompareMode } from '@hcworkspace/ecui/utils-common-model';
 import { TwineException } from "../common/twineexception";
-import { DataType } from "./datatype";
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FieldPath } from "./fieldpath";
 import { FormatParse } from "../localization/formatparse";
 import { Guid } from "guid-typescript";
+import { FieldValueGetter } from './fieldinfo';
 
 export class FieldUtils {
 
@@ -16,6 +17,7 @@ export class FieldUtils {
 
     // TODO: LOC we need a setting to let user control this behavior
     static set comparisonLocale(comparisonLocale: string) {
+        FieldUtils._comparisonLocale = comparisonLocale;
         FieldUtils._comparisonCollator = new Intl.Collator(comparisonLocale, { sensitivity: "variant" });
         FieldUtils._comparisonCollatorSmartNumber = new Intl.Collator(comparisonLocale, { sensitivity: "variant", numeric: true });
         FieldUtils._comparisonCollatorBase = new Intl.Collator(comparisonLocale, { sensitivity: "base", numeric: false });
@@ -36,7 +38,10 @@ export class FieldUtils {
     }
 
     static findTextIn(findIn: string, textToFind: string, matchCase: boolean, matchWholeWord: boolean) : boolean {
-      if (!matchCase) {
+        if (!findIn)
+            return false;
+
+        if (!matchCase) {
           findIn = FieldUtils.toLocaleLowerCase(findIn);
       }
   
@@ -193,7 +198,6 @@ export class FieldUtils {
                 value = value ?  FormatParse.getTrueText() : FormatParse.getFalseText();  
             }
 
-            // tslint:disable-next-line: triple-equals
             if (value != undefined)
                 output += value.toString();
 
@@ -558,28 +562,4 @@ export class FieldUtils {
         text += "0" + (index % 10).toString();
       return text;
     }
-}
-
-// reconsider where this should live
-export class QuantityAndUnit {
-  constructor(public quantity: number, public unitCode: string) {
-  }
-}
-
-// reconsider where this should live
-export interface NameAndId {
-  id: string;
-  name: string;
-}
-
-
-// reconsider where this should live
-export class FieldChange {
-  constructor(public fieldName: string, public fromValue: any, public toValue: any) {
-  }
-  // For Change Management only
-  fieldDisplayName: string;
-  dataType: DataType;
-  formatString: string;
-  valueToTextMap: ValueToText[];
 }

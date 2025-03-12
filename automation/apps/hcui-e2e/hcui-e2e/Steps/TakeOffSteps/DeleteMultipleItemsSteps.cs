@@ -32,7 +32,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     [When("The estimator selects and delete multiple items in the audit trail")]
     public void WhenTheEstimatorSelectsAndDeleteMultipleItemsInTheAuditTrail()
     {
-      _auditTrailHelper.DeleteMultipleItemsFromAuditTrail(3);
+      _auditTrailHelper.DeleteItemsFromAuditTrail(3);
     }
 
     [Then("The selected items should be deleted")]

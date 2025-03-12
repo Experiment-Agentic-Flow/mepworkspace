@@ -10,12 +10,12 @@ import {
   AnnotationWith,
   CrudOperation,
   DescriptionByTakeoffIds,
-  MeasurementReportRequest,
   TakeoffAnnotation,
   TakeOffIdsByDrawingId,
   TakeOffIdsByDrawingIdAndMultiPageId,
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
+import { MeasurementsEvents } from '@hcworkspace/shared/estimating/measurements/api';
 import { Guid } from 'guid-typescript';
 import * as annotationsActions from './annotations.actions';
 import { annotationsReducer, AnnotationsState, initialState } from './annotations.reducer';
@@ -89,6 +89,7 @@ describe('Annotations Reducer', () => {
 
       expect(result).toBeDefined();
       expect(result.drawingId).toEqual('test-drawingId');
+      expect(result.loaded).toBe(false);
     });
 
     it('should reset annotations and change drawingId if it is different', () => {
@@ -96,6 +97,7 @@ describe('Annotations Reducer', () => {
         ...initialState,
         drawingId: 'different-drawingId',
         annotationGroups: [{ id: 'test' } as AnnotationGroup],
+        loaded: true,
       } as AnnotationsState;
 
       const payload = 'test-drawingId';
@@ -106,6 +108,7 @@ describe('Annotations Reducer', () => {
       expect(result).toBeDefined();
       expect(result.drawingId).toEqual('test-drawingId');
       expect(result.annotationGroups).toEqual([]);
+      expect(result.loaded).toBe(false);
     });
 
     it('should not reset annotations if drawingId is not different', () => {
@@ -113,6 +116,7 @@ describe('Annotations Reducer', () => {
         ...initialState,
         drawingId: 'test-drawingId',
         annotationGroups: [{ id: 'test' } as AnnotationGroup],
+        loaded: true,
       } as AnnotationsState;
 
       const payload = 'test-drawingId';
@@ -123,6 +127,7 @@ describe('Annotations Reducer', () => {
       expect(result).toBeDefined();
       expect(result.drawingId).toEqual('test-drawingId');
       expect(result.annotationGroups).toEqual([{ id: 'test' } as AnnotationGroup]);
+      expect(result.loaded).toBe(true);
     });
 
     it('should reset the visibility of base filters if drawing id is different', () => {
@@ -186,6 +191,7 @@ describe('Annotations Reducer', () => {
       const result: AnnotationsState = annotationsReducer(initialState, action);
       expect(result).toBeDefined();
       expect(result.annotationGroups).toEqual(mockNewAnnotationGroup);
+      expect(result.loaded).toBe(true);
     });
   });
 
@@ -2925,33 +2931,6 @@ describe('Annotations Reducer', () => {
     expect(result.isEstimatingFilteringEnabled).toBe(false);
   });
 
-  it('getMeasurementReportData should set isMeasurementReportInProgress to true', () => {
-    const measurementReportRequestObject: MeasurementReportRequest = {
-      estimateId: '1234',
-      drawings: {
-        ['drawingId1']: { name: 'Drawing1', unitOfMeasure: 'Feet' },
-        ['drawingId2']: { name: 'Drawing2', unitOfMeasure: 'Metric' },
-      },
-      layers: { ['layerId1']: 'Layer1', ['layerId2']: 'Layer2' },
-    };
-
-    const action = annotationsActions.getMeasurementReportData(measurementReportRequestObject, 'estimateName');
-    const result: AnnotationsState = annotationsReducer(initialState, action);
-    expect(result.isMeasurementReportInProgress).toBe(true);
-  });
-
-  it('getMeasurementReportDataError should set isMeasurementReportInProgress to false', () => {
-    const action = annotationsActions.getMeasurementReportDataError();
-    const result: AnnotationsState = annotationsReducer(initialState, action);
-    expect(result.isMeasurementReportInProgress).toBe(false);
-  });
-
-  it('getMeasurementReportDataSuccess should set isMeasurementReportInProgress to false', () => {
-    const action = annotationsActions.getMeasurementReportDataSuccess('fileName');
-    const result: AnnotationsState = annotationsReducer(initialState, action);
-    expect(result.isMeasurementReportInProgress).toBe(false);
-  });
-
   describe('deleteTakeoffSuccess', () => {
     it('should remove the deleted annotation group with the passed in id', () => {
       const deletedAnnotationGroupId = '156';
@@ -3435,25 +3414,6 @@ describe('Annotations Reducer', () => {
     });
   });
 
-  describe('promptDeleteLinkedGroupId', () => {
-    it('should set promptDeleteLinkedGroupId if it is not already set', () => {
-      const action = annotationsActions.promptDeleteLinkedGroupId('groupId');
-      const result: AnnotationsState = annotationsReducer(initialState, action);
-      expect(result.promptDeleteLinkedGroupId).toBe('groupId');
-    });
-  });
-
-  describe('deletedLinkedGroupConfirmed', () => {
-    it('should reset promptDeleteLinkedGroupId when delete is confirmed', () => {
-      const action = annotationsActions.deleteLinkedGroupConfirmed({ id: 'groupId' } as AnnotationGroup);
-      const result: AnnotationsState = annotationsReducer(
-        { ...initialState, promptDeleteLinkedGroupId: 'groupId' },
-        action
-      );
-      expect(result.promptDeleteLinkedGroupId).toBeNull();
-    });
-  });
-
   describe('updateAnnotationFilterCategories', () => {
     it('should set the annotation filter', () => {
       const state = deepFreeze({
@@ -3575,6 +3535,164 @@ describe('Annotations Reducer', () => {
         isLinkedChecked: false,
         isUnlinkedChecked: false,
       } as AnnotationFilterState);
+    });
+  });
+
+  describe('updateAnnotationBaseFilters', () => {
+    it('should should update layer id by group id', () => {
+      const annotationGroups = [
+        {
+          id: 'test-group-id',
+          customDescription: 'Old Annotation Description',
+          annotations: [
+            { id: 'test-annotation-id0', layerId: 'old-layer-id' },
+            { id: 'test-annotation-id1', layerId: 'old-layer-id' },
+          ],
+        },
+        {
+          id: 'other-group-id',
+          customDescription: 'Old Annotation Description',
+          annotations: [
+            { id: 'test-annotation-id2', layerId: 'old-layer-id' },
+            { id: 'test-annotation-id3', layerId: 'old-layer-id' },
+          ],
+        },
+      ] as AnnotationGroup[];
+      const state = deepFreeze({
+        ...initialState,
+        annotationGroups,
+      });
+
+      const action = MeasurementsEvents.measurementPatched({
+        measurementId: 'test-group-id',
+        patch: { layerId: 'new-layer-id' },
+      });
+
+      const result = annotationsReducer(state, action);
+
+      expect(result.annotationGroups).toEqual([
+        {
+          id: 'test-group-id',
+          customDescription: 'Old Annotation Description',
+          annotations: [
+            { id: 'test-annotation-id0', layerId: 'new-layer-id' },
+            { id: 'test-annotation-id1', layerId: 'new-layer-id' },
+          ],
+        },
+        {
+          id: 'other-group-id',
+          customDescription: 'Old Annotation Description',
+          annotations: [
+            { id: 'test-annotation-id2', layerId: 'old-layer-id' },
+            { id: 'test-annotation-id3', layerId: 'old-layer-id' },
+          ],
+        },
+      ] as AnnotationGroup[]);
+    });
+
+    it('should update annotation description by multi-page id', () => {
+      const annotationGroups = [
+        {
+          id: 'test-group-id1',
+          multiPageId: 'test-multi-page-id',
+          customDescription: 'Old Annotation Description',
+          annotations: [
+            { id: 'test-annotation-id0', layerId: 'old-layer-id' },
+            { id: 'test-annotation-id1', layerId: 'old-layer-id' },
+          ],
+        },
+        {
+          id: 'other-group-id',
+          customDescription: 'Old Annotation Description',
+          annotations: [
+            { id: 'test-annotation-id2', layerId: 'old-layer-id' },
+            { id: 'test-annotation-id3', layerId: 'old-layer-id' },
+          ],
+        },
+        {
+          id: 'test-group-id2',
+          multiPageId: 'test-multi-page-id',
+          customDescription: 'Old Annotation Description',
+          annotations: [
+            { id: 'test-annotation-id0', layerId: 'old-layer-id' },
+            { id: 'test-annotation-id1', layerId: 'old-layer-id' },
+          ],
+        },
+      ] as AnnotationGroup[];
+      const state = deepFreeze({
+        ...initialState,
+        annotationGroups,
+      });
+
+      const action = MeasurementsEvents.measurementPatched({
+        measurementId: 'test-multi-page-id',
+        patch: { annotationDescription: 'New Annotation Description' },
+      });
+
+      const result = annotationsReducer(state, action);
+
+      expect(result.annotationGroups).toEqual([
+        {
+          id: 'test-group-id1',
+          multiPageId: 'test-multi-page-id',
+          customDescription: 'New Annotation Description',
+          annotations: [
+            { id: 'test-annotation-id0', layerId: 'old-layer-id' },
+            { id: 'test-annotation-id1', layerId: 'old-layer-id' },
+          ],
+        },
+        {
+          id: 'other-group-id',
+          customDescription: 'Old Annotation Description',
+          annotations: [
+            { id: 'test-annotation-id2', layerId: 'old-layer-id' },
+            { id: 'test-annotation-id3', layerId: 'old-layer-id' },
+          ],
+        },
+        {
+          id: 'test-group-id2',
+          multiPageId: 'test-multi-page-id',
+          customDescription: 'New Annotation Description',
+          annotations: [
+            { id: 'test-annotation-id0', layerId: 'old-layer-id' },
+            { id: 'test-annotation-id1', layerId: 'old-layer-id' },
+          ],
+        },
+      ] as AnnotationGroup[]);
+    });
+
+    it('should do nothing if no measurement found', () => {
+      const annotationGroups = [
+        {
+          id: 'test-group-id',
+          customDescription: 'Old Annotation Description',
+          annotations: [
+            { id: 'test-annotation-id0', layerId: 'old-layer-id' },
+            { id: 'test-annotation-id1', layerId: 'old-layer-id' },
+          ],
+        },
+        {
+          id: 'other-group-id',
+          customDescription: 'Old Annotation Description',
+          annotations: [
+            { id: 'test-annotation-id2', layerId: 'old-layer-id' },
+            { id: 'test-annotation-id3', layerId: 'old-layer-id' },
+          ],
+        },
+      ] as AnnotationGroup[];
+      const state = deepFreeze({
+        ...initialState,
+        annotationGroups,
+      });
+
+      const action = MeasurementsEvents.measurementPatched({
+        measurementId: 'measurement-from-a-different-drawing',
+        patch: { layerId: 'new-layer-id' },
+      });
+
+      const result = annotationsReducer(state, action);
+
+      expect(result).toBe(state);
     });
   });
 

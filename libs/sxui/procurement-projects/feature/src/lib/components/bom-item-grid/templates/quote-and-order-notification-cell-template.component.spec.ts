@@ -19,6 +19,7 @@ import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
       [isGroupingApplied]="isGroupingApplied"
     ></mep-quote-and-order-notification-cell-template>
   </dx-data-grid>`,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [

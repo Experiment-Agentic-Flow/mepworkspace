@@ -5,6 +5,7 @@ import { ItemDetails } from "../../model/item-details.model";
   selector: 'mep-alternate-dialog',
   templateUrl: './alternate-dialog.component.html',
   styleUrls: ['./alternate-dialog.component.scss'],
+  standalone: false
 })
 export class AlternateDialogComponent {
   @Input() title: string;

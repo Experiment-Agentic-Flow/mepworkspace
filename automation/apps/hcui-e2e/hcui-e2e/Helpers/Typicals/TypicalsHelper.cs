@@ -4,6 +4,7 @@ using hcui_e2e.Pages.Typicals;
 using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
+using System.Collections.Generic;
 using Xunit;
 
 namespace hcui_e2e.Helpers.Typicals
@@ -27,30 +28,6 @@ namespace hcui_e2e.Helpers.Typicals
       _waitHelper = waitHelper;
       _toastPage = toastPage;
       _auditTrailHelper = auditTrailHelper;
-    }
-
-    public void CreateTypical(int noofLineItems, EstimateLineItemData typicalsData, string wbsTag)
-    {
-      SelectItemsAndOpenCreateTypicalDialog(noofLineItems);
-      _typicalsPage.EnterTypicalName(typicalsData.TypicalName);
-      _typicalsPage.SelectWBSCategory("Area");
-      _typicalsPage.WaitForWbsGridToBeVisible();
-      _typicalsPage.EnterQuantityForWbsTag(wbsTag, typicalsData.Quantity);
-      _typicalsPage.ClickCreateButton();
-      _spinners.WaitForTinyBlueSpinnerToBeInvisible();
-      _toastPage.WaitForToastSuccessToBeVisible();
-      _toastPage.WaitForToastSuccessToBeInvisible();
-      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
-      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
-      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
-    }
-
-    public void SelectItemsAndOpenCreateTypicalDialog(int noofLineItems)
-    {
-      _auditTrailPage.ClickOnMultipleLineItem(noofLineItems);
-      _typicalsPage.ClickTypicalIcon();
-      _typicalsPage.WaitForSmallSpinnerInTypicalDropdownToBeInvisible();
-      _typicalsPage.ClickCreateTypicalButton();
     }
 
     public void SelectTypicalAndOpenEditTypicalDialog(int lineItemIndex)
@@ -173,6 +150,8 @@ namespace hcui_e2e.Helpers.Typicals
       Assert.Equal(wbsCategory, _typicalsPage.ReturnSelectedWbsCategory());
       Assert.Equal(typicalsData.Quantity, _typicalsPage.ReturnQuantityForWbsTag(wbsTag));
       Assert.Equal(estimateLineItemData.ItemDescription, _typicalsPage.ReturnTextForItemDescription(0));
+      Assert.Equal(estimateLineItemData.NetPrice, _typicalsPage.ReturnTextForNetPrice(0));
+      Assert.Equal(estimateLineItemData.TotalPrice, _typicalsPage.ReturnTextForTotalPrice(0));
     }
     public void CreateTypicalWithNameWbsCategory(EstimateLineItemData typicalsData)
     {
@@ -186,6 +165,36 @@ namespace hcui_e2e.Helpers.Typicals
       _spinners.WaitForWhiteBlueSpinnerToBeVisible();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+    }
+
+    public void CreateTypical(List<int> listOfItemIndex, EstimateLineItemData typicalsData, string wbsTag)
+    {
+      SelectItemsAndOpenCreateTypicalDialog(listOfItemIndex);
+      _typicalsPage.EnterTypicalName(typicalsData.TypicalName);
+      _typicalsPage.SelectWBSCategory("Area");
+      _typicalsPage.WaitForWbsGridToBeVisible();
+      _typicalsPage.EnterQuantityForWbsTag(wbsTag, typicalsData.Quantity);
+      _typicalsPage.ClickCreateButton();
+      _spinners.WaitForTinyBlueSpinnerToBeInvisible();
+      _toastPage.WaitForToastSuccessToBeVisible();
+      _toastPage.WaitForToastSuccessToBeInvisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+    }
+
+    public void SelectItemsAndOpenCreateTypicalDialog(List<int> listOfItemIndex)
+    {
+      _auditTrailPage.ClickOnMultipleLineItemByIndex(listOfItemIndex);
+      _typicalsPage.ClickTypicalIcon();
+      _typicalsPage.WaitForSmallSpinnerInTypicalDropdownToBeInvisible();
+      _typicalsPage.ClickCreateTypicalButton();
+    }
+    public void VerifyUpdatedPriceValuesInEditTypicalDialog(EstimateLineItemData estimateLineItemData, int rowindex)
+    {
+      Assert.Equal(estimateLineItemData.NetPrice, _typicalsPage.ReturnTextForNetPrice(rowindex));
+      Assert.Equal(estimateLineItemData.TotalPrice, _typicalsPage.ReturnTextForTotalPrice(rowindex));
+      Assert.Equal(estimateLineItemData.DiscountMultiplier, _typicalsPage.ReturnTextForDiscountMultiplier(rowindex));
     }
   }
 }

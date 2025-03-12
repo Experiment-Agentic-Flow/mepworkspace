@@ -8,7 +8,8 @@ import { AlertStatus, IAlert } from './alert-types';
 @Component({
   selector: 'alert',
   templateUrl: './alert.component.html',
-  styleUrl: './alert.component.scss'
+  styleUrl: './alert.component.scss',
+  standalone: false
 })
 
 export class AlertComponent {

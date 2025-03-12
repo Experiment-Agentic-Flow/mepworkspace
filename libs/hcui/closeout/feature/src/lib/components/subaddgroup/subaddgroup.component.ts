@@ -13,6 +13,7 @@ import { takeWhile } from 'rxjs/operators';
   selector: 'mep-subaddgroup',
   templateUrl: './subaddgroup.component.html',
   styleUrls: ['./subaddgroup.component.scss'],
+  standalone: false
 })
 export class SubaddgroupComponent implements OnInit, OnDestroy {
   savingSub$ = this.closeoutFacade.savingSub$;

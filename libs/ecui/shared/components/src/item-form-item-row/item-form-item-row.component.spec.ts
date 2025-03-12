@@ -37,8 +37,9 @@ import { Observable, of, throwError } from 'rxjs';
 import { WbsType as WbsTypeEst, Estimate, EstimateItem, EstimateComponent } from '@hcworkspace/ecui/shared/estimates/feature';
 import { WbsItem as WbsItemEst } from '@hcworkspace/ecui/shared/estimates/feature';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
-import { DataEntryMode, DataType, FieldPath, TextInputRules } from '@hcworkspace/ecui/utils-common';
-import { TextInputLogic, TextInputLogicMode, UiCommonModule, TrackableChangeUpdate, SnackbarEntryMessageType, SnackbarEntryActionType, SnackbarService  } from '@hcworkspace/ecui/ui-common';
+import { FieldPath, TextInputRules, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
+import { DataEntryMode, DataType } from '@hcworkspace/ecui/utils-common-model';
+import { TextInputLogic, TextInputLogicMode, UiCommonModule, SnackbarEntryMessageType, SnackbarEntryActionType, SnackbarService  } from '@hcworkspace/ecui/ui-common';
 import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 import { WbsHierarchy, WbsItem, WbsType } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsTypeDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
@@ -705,7 +706,8 @@ describe(ItemFormItemRowComponent.name, () => {
     wbs.code = "101";
     wbs.name = "wbs";
     wbs.parentWbsItem = undefined;
-    wbs.wbsType = new WbsType(new WbsTypeDto("1","101","wbs"));
+    const wbsTypeDto = { id:"1", code: "101", name: "wbs"} as WbsTypeDto;
+    wbs.wbsType = new WbsType(wbsTypeDto);
     wbs.wbsType.wbsHierarchy = new WbsHierarchy();
     wbs.wbsType.wbsHierarchy.id = "1";
 
@@ -713,7 +715,7 @@ describe(ItemFormItemRowComponent.name, () => {
     item.wbsItemsByCode = {"wbs": wbs}
     expect(component.wbsTypeSelectedIds(item)).toEqual([]);
 
-    component.itemRow.collections.wbsTypes.push(new WbsType(new WbsTypeDto("1","101","wbs")));
+    component.itemRow.collections.wbsTypes.push(new WbsType(wbsTypeDto));
     expect(component.wbsTypeSelectedIds(item).length).toEqual(1);
 
   });

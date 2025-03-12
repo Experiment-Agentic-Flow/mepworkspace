@@ -12,6 +12,7 @@ import { ContractorStatusDateCellTemplateComponent } from "./contractor-status-d
   <dxi-column dataField="statusDate" caption="Status Date" cellTemplate="statusDateTemplate"></dxi-column>
   <mep-contractor-status-date-cell-template></mep-contractor-status-date-cell-template>
 </dx-data-grid>`,
+  standalone: false
 })
 
 class WrapperComponent {

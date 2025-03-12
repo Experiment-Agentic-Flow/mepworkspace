@@ -7,14 +7,20 @@ import { BehaviorSubject, of } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
 import { SearchViewModes } from '@hcworkspace/vendorweb3d/shared/model';
 import { MOCKED_SCHEDULE, MOCKED_TREE_VIEW, MOCKED_TREE_VIEW_NODE } from '@hcworkspace/vendorweb3d/search/model';
-import { ItemClickEvent, ItemCollapsedEvent, ItemExpandedEvent, ItemRenderedEvent } from 'devextreme/ui/tree_view';
+import dxTreeView, {
+  ItemClickEvent,
+  ItemCollapsedEvent,
+  ItemExpandedEvent,
+  ItemRenderedEvent,
+} from 'devextreme/ui/tree_view';
 import { DxTreeViewTypes } from 'devextreme-angular/ui/tree-view';
 
 const INITIAL_PATH_MOCK = ['0'];
-const PARENT_NODE_MOCK = { itemData: { id: '0' } };
+const PARENT_NODE_MOCK = { itemData: { schedulePath: '123', parentId: '', id: '0', text: '', hasItems: true } };
 const ITEM_EVENT_COMPONENT_MOCK = {
   collapseItem: jest.fn(),
-} as any;
+  expandItem: jest.fn(),
+} as unknown as dxTreeView;
 const EVENT_MOCK: Partial<ItemCollapsedEvent> = {
   component: ITEM_EVENT_COMPONENT_MOCK,
   itemElement: document.createElement('div'),
@@ -36,7 +42,7 @@ describe('TreeViewComponent', () => {
   let fixture: ComponentFixture<TreeViewComponent>;
   let searchFacade: Vendorweb3dSearchFacade;
   let searchService: SearchService;
-  let mockActivatedRoute: any;
+  let mockActivatedRoute: Partial<ActivatedRoute>;
   let route: ActivatedRoute;
 
   beforeEach(async () => {
@@ -118,12 +124,14 @@ describe('TreeViewComponent', () => {
   });
 
   it('should call treeView unselectAll and collapseAll', () => {
-    component.treeView = {
+    (
+      component as unknown as { treeView: { instance: Partial<Pick<dxTreeView, 'unselectAll' | 'collapseAll'>> } }
+    ).treeView = {
       instance: {
         unselectAll: jest.fn(),
         collapseAll: jest.fn(),
       },
-    } as any;
+    };
     component.unselectAll();
     expect(component.treeView.instance.unselectAll).toHaveBeenCalled();
     expect(component.treeView.instance.collapseAll).toHaveBeenCalled();
@@ -133,11 +141,11 @@ describe('TreeViewComponent', () => {
     const loadScheduleByExistPathSpy = jest.spyOn(component, 'loadScheduleByExistPath');
     searchFacade.treeData$ = of(MOCKED_TREE_VIEW);
     component.itemClicked = false;
-    component.treeView = {
+    (component as unknown as { treeView: { instance: Pick<dxTreeView, 'expandItem'> } }).treeView = {
       instance: {
         expandItem: jest.fn(),
       },
-    } as any;
+    };
     await component.createChildren(PARENT_NODE_MOCK);
     expect(searchService.getChildren).toHaveBeenCalledWith(MOCKED_TREE_VIEW, PARENT_NODE_MOCK);
     expect(loadScheduleByExistPathSpy).not.toHaveBeenCalled();
@@ -150,11 +158,11 @@ describe('TreeViewComponent', () => {
     searchFacade.treeData$ = of(MOCKED_TREE_VIEW);
     component.initialPath = INITIAL_PATH_MOCK;
     component.itemClicked = false;
-    component.treeView = {
+    (component as unknown as { treeView: { instance: Pick<dxTreeView, 'expandItem'> } }).treeView = {
       instance: {
         expandItem: jest.fn(),
       },
-    } as any;
+    };
     const expectedChildNode = MOCKED_TREE_VIEW_NODE[INITIAL_PATH_MOCK[0]];
     const result = await component.createChildren(PARENT_NODE_MOCK);
     expect(searchService.getChildren).toHaveBeenCalledWith(MOCKED_TREE_VIEW, PARENT_NODE_MOCK);

@@ -6,11 +6,9 @@
   "prefix": "mep",
   "targets": {
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/user-interface/mep-snackbar/src/test.ts",
-        "tsConfig": "libs/shared/user-interface/mep-snackbar/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/user-interface/mep-snackbar/karma.conf.js"
+        "jestConfig": "libs/shared/user-interface/mep-snackbar/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-user-interface-mep-snackbar"]
     },

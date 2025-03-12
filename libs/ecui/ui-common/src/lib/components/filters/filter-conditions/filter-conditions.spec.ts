@@ -1,11 +1,4 @@
-//import * as fc from "./filter-conditions"
-
-// tslint:disable-next-line: nx-enforce-module-boundaries
-import { 
-    ContainCondition, DateAfterCondition, DateBeforeCondition, DateIsCondition, EmptyCondition, EndWithCondition, EqualCondition, /*ExactCondition, */
-    FilterConditionTypes, GreaterCondition, GreaterEqualCondition, LessCondition, LessEqualCondition, NoneCondition, NotBetweenCondition, NotContainCondition, 
-    NotEmptyCondition, NotEqualCondition, StartWithCondition, BetweenCondition, FilterConditionTypeUtils, IsTrueCondition, IsFalseCondition
-} from "@hcworkspace/ecui/ui-common";
+import { ContainCondition, DateAfterCondition, DateBeforeCondition, DateIsCondition, EmptyCondition, EndWithCondition, EqualCondition, FilterConditionTypes, GreaterCondition, GreaterEqualCondition, LessCondition, LessEqualCondition, NoneCondition, NotBetweenCondition, NotContainCondition, NotEmptyCondition, NotEqualCondition, StartWithCondition, BetweenCondition, FilterConditionTypeUtils, IsTrueCondition, IsFalseCondition } from './filter-conditions';
 
 describe(NoneCondition.name, () => {
     it("should work", () => {

@@ -306,6 +306,7 @@ describe('ContextProcessor', () => {
       { groupType: AnnotationGroupType.lineHighlighter, runLength: 2, expected: false },
       { groupType: AnnotationGroupType.freehandHighlighter, runLength: 0, expected: false },
       { groupType: AnnotationGroupType.freehandHighlighter, runLength: 1, expected: true },
+      { groupType: AnnotationGroupType.pen, runLength: 1, expected: true },
       { groupType: AnnotationGroupType.manualCountTakeoff, runLength: 0, expected: false },
       { groupType: AnnotationGroupType.manualCountTakeoff, runLength: 1, expected: true },
       { groupType: AnnotationGroupType.autoCountTakeoff, runLength: 1, expected: true },
@@ -465,6 +466,7 @@ describe('ContextProcessor', () => {
       { groupType: AnnotationGroupType.lengthTakeoff, expected: true },
       { groupType: AnnotationGroupType.lineHighlighter, expected: true },
       { groupType: AnnotationGroupType.freehandHighlighter, expected: true },
+      { groupType: AnnotationGroupType.pen, expected: true },
       { groupType: AnnotationGroupType.manualCountTakeoff, expected: true },
       { groupType: AnnotationGroupType.autoCountTakeoff, expected: true },
       { groupType: AnnotationGroupType.areaTakeoff, expected: true },
@@ -1339,6 +1341,75 @@ describe('ContextProcessor', () => {
       annotationObjectInfo.supportIncludeInCount = jest.fn().mockReturnValue(false);
 
       const result = contextProcessor.canToggleIncludeInCount(contextInfo);
+
+      expect(result).toBe(false);
+    });
+  });
+
+  describe('canFindInMeasurementSummary', () => {
+    it('should return true if selected object is takeoff and is not in active run and not multiple groups are selected', () => {
+      const selectedObject = { id: 'test-selected-object-id' };
+      const contextInfo = {
+        activeRun: false,
+        selectedObject,
+        groups: [[selectedObject]],
+      } as ContextInfo;
+
+      (annotationObjectInfo.isTakeoffType as any).mockReturnValue(true);
+
+      const result = contextProcessor.canFindInMeasurementSummary(contextInfo);
+
+      expect(result).toBe(true);
+    });
+
+    it('should return false if selected object is not takeoff', () => {
+      const selectedObject = { id: 'test-selected-object-id' };
+      const contextInfo = {
+        activeRun: false,
+        selectedObject,
+        groups: [[selectedObject]],
+      } as ContextInfo;
+
+      (annotationObjectInfo.isTakeoffType as any).mockReturnValue(false);
+
+      const result = contextProcessor.canFindInMeasurementSummary(contextInfo);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false if selected object is not defined', () => {
+      const contextInfo = {
+        activeRun: false,
+        groups: [],
+      } as ContextInfo;
+
+      const result = contextProcessor.canFindInMeasurementSummary(contextInfo);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false if selected object is in active run', () => {
+      const selectedObject = { id: 'test-selected-object-id' };
+      const contextInfo = {
+        activeRun: true,
+        selectedObject,
+        groups: [[selectedObject]],
+      } as ContextInfo;
+
+      const result = contextProcessor.canFindInMeasurementSummary(contextInfo);
+
+      expect(result).toBe(false);
+    });
+
+    it('should return false if multiple groups are selected', () => {
+      const selectedObject = { id: 'test-selected-object-id' };
+      const contextInfo = {
+        activeRun: false,
+        selectedObject,
+        groups: [[selectedObject], [{}]],
+      } as ContextInfo;
+
+      const result = contextProcessor.canFindInMeasurementSummary(contextInfo);
 
       expect(result).toBe(false);
     });
