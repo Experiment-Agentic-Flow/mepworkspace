@@ -17,7 +17,8 @@ import { TranslocoLocaleService } from "@ngneat/transloco-locale";
   selector: 'mep-price-request-list-grid',
   templateUrl: './price-request-list-grid.component.html',
   styleUrls: ['./price-request-list-grid.component.scss'],
-  providers: [PriceRequestListGridConfig, PriceRequestListGridColumnDefinition]
+  providers: [PriceRequestListGridConfig, PriceRequestListGridColumnDefinition],
+  standalone: false
 })
 export class PriceRequestListGridComponent implements OnInit, AfterViewInit {
 

@@ -34,11 +34,24 @@
   }
 
   //this is to hide the checkbox in the header row for selecting all of the items from the grid
-  .dx-row.dx-column-lines.dx-header-row,
-  .dx-row.dx-column-lines.dx-header-row.dx-state-hover {
+  .dx-row.dx-column-lines.dx-header-row td:first-of-type,
+  .dx-row.dx-column-lines.dx-header-row.dx-state-hover td:first-of-type{
     pointer-events: none;
     .dx-widget.dx-checkbox.dx-select-checkbox.dx-datagrid-checkbox-size {
       display: none;
+
     }
   }
+}
+
+:host ::ng-deep #auditTrailGrid .dx-datagrid-rowsview .dx-master-detail-row>.dx-master-detail-cell{
+  padding-right: 0px;
+  padding-top: 24px;
+  padding-bottom: 24px;
+}
+
+:host ::ng-deep #auditTrailGrid .dx-bordered-bottom-view.dx-datagrid-rowsview.dx-scrollable,
+.dx-visibility-change-handler.dx-scrollable-both.dx-scrollable-simulated.dx-last-row-border {
+  border-left: 0px;
+  border-right: 0px;
 }

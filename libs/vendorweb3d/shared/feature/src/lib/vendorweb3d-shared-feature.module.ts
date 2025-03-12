@@ -30,8 +30,12 @@ import { DownloadsPopupActionsComponent } from './components/downloads-popup/dow
 import { ToastComponent } from './components/toast/toast.component';
 import { DownloadsFilesComponent } from './components/downloads-popup/downloads-files/downloads-files.component';
 import { RouteFolderPopupComponent } from './components/route-folder-popup/route-folder-popup.component';
-import { RouteFolderPopupTitleComponent } from './components/route-folder-popup/route-folder-popup-title/route-folder-popup-title.component';
-import { RouteFolderPopupFooterComponent } from './components/route-folder-popup/route-folder-popup-footer/route-folder-popup-footer.component';
+import { 
+  RouteFolderPopupTitleComponent
+ } from './components/route-folder-popup/route-folder-popup-title/route-folder-popup-title.component';
+import { 
+  RouteFolderPopupFooterComponent
+ } from './components/route-folder-popup/route-folder-popup-footer/route-folder-popup-footer.component';
 import { GeneralPageHeaderComponent } from './components/general-page-header/general-page-header.component';
 import { FormatFileSizePipe } from './pipes/format-file-size.pipe';
 import { HistoryFilesComponent } from './components/downloads-popup/history-files/history-files.component';
@@ -45,11 +49,22 @@ import { ImageFallbackDirective } from './directives/image-fallback.directive';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SplitCamelCasePipe } from './pipes/split-camel-case.pipe';
 import { FileReplacementPopupComponent } from './components/file-replacement-popup/file-replacement-popup.component';
-import { FileReplacementPopupTitleComponent } from './components/file-replacement-popup/file-replacement-popup-title/file-replacement-popup-title.component';
-import { FileReplacementPopupActionsComponent } from './components/file-replacement-popup/file-replacement-popup-actions/file-replacement-popup-actions.component';
+import { 
+  FileReplacementPopupTitleComponent
+ } from './components/file-replacement-popup/file-replacement-popup-title/file-replacement-popup-title.component';
+import { 
+  FileReplacementPopupActionsComponent
+ } from './components/file-replacement-popup/file-replacement-popup-actions/file-replacement-popup-actions.component';
 import { HomeBreadcrumbComponent } from './components/home-breadcrumb/home-breadcrumb.component';
 import { SkeletonImageLoaderComponent } from './components/skeleton-image-loader/skeleton-image-loader.component';
 import { NavbarIconComponent } from './components/navbar-icon/navbar-icon.component';
+import { ConfirmDownloadPopupComponent } from './components/confirm-download-popup/confirm-download-popup.component';
+import { 
+  ConfirmDownloadPopupActionsComponent
+ } from './components/confirm-download-popup/confirm-download-popup-actions/confirm-download-popup-actions.component';
+import { 
+  ConfirmDownloadPopupTitleComponent
+ } from './components/confirm-download-popup/confirm-download-popup-title/confirm-download-popup-title.component';
 
 @NgModule({
   imports: [
@@ -107,6 +122,9 @@ import { NavbarIconComponent } from './components/navbar-icon/navbar-icon.compon
     HomeBreadcrumbComponent,
     SkeletonImageLoaderComponent,
     NavbarIconComponent,
+    ConfirmDownloadPopupComponent,
+    ConfirmDownloadPopupActionsComponent,
+    ConfirmDownloadPopupTitleComponent
   ],
   exports: [
     ProductTileComponent,
@@ -126,7 +144,8 @@ import { NavbarIconComponent } from './components/navbar-icon/navbar-icon.compon
     HomeBreadcrumbComponent,
     SkeletonImageLoaderComponent,
     NavbarIconComponent,
-    ToastComponent
+    ToastComponent,
+    ConfirmDownloadPopupComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

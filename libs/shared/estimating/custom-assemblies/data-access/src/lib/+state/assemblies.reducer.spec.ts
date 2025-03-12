@@ -12,7 +12,7 @@ import {
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesState, initialState as defaultInitialState, reducer } from './assemblies.reducer';
-import { ASSEMBLY_CATEGORIES } from '../util/constants';
+import { AssemblyCategory } from '../util/assembly-category.enum';
 
 describe('Assemblies Reducer', () => {
   let initialState: AssembliesState;
@@ -62,7 +62,7 @@ describe('Assemblies Reducer', () => {
       const loadAssemblyItemsSuccessAction = AssembliesActions.loadAssemblyItemsSuccess({
         assemblyId: 'id',
         items: assemblyItems,
-        assemblyCategory: ASSEMBLY_CATEGORIES.DESIGNATION,
+        assemblyCategory: AssemblyCategory.Designation,
       });
 
       const newState = reducer(initialState, loadAssemblyItemsSuccessAction);
@@ -99,7 +99,7 @@ describe('Assemblies Reducer', () => {
     expect(newState).toEqual({ ...initialState, error: null, saveListStatus: ListStatusMode.None });
   });
 
-  describe('addAssemblyItem', () => {
+  describe('addSearchItemSuccess', () => {
     it('should a new AssemblyItemUi to state', () => {
       const newAssemblyItem: AssemblyItemUi = {
         id: '1',
@@ -121,8 +121,9 @@ describe('Assemblies Reducer', () => {
         color: 'color',
         material: 'material',
         finish: 'finish',
+        isQuotedItem: false,
       };
-      const action = AssembliesActions.addAssemblyItem({ assemblyItem: newAssemblyItem });
+      const action = AssembliesActions.addSearchItemSuccess({ assemblyItem: newAssemblyItem });
       const newState = reducer(initialState, action);
 
       expect(newState).toEqual({
@@ -148,8 +149,22 @@ describe('Assemblies Reducer', () => {
             color: 'color',
             material: 'material',
             finish: 'finish',
+            isQuotedItem: false,
           },
         ],
+      });
+    });
+  });
+
+  describe('addSearchedAssemblyItemsSuccess', () => {
+    it('should add an array of new AssemblyItemUi items to state', () => {
+      const newAssemblyItems: any = [{id: '1',  itemDescription: 'Item 1'}, {id: '2',  itemDescription: 'Item 2'}]
+      const action = AssembliesActions.addSearchedAssemblyItemsSuccess({ assemblyItems: newAssemblyItems });
+      const newState = reducer(initialState, action);
+
+      expect(newState).toEqual({
+        ...initialState,
+        assemblyItems: [ {id: '1',  itemDescription: 'Item 1'}, {id: '2',  itemDescription: 'Item 2'} ],
       });
     });
   });
@@ -177,6 +192,7 @@ describe('Assemblies Reducer', () => {
           color: 'color',
           material: 'material',
           finish: 'finish',
+          isQuotedItem: false,
         },
         {
           id: '2',
@@ -198,6 +214,7 @@ describe('Assemblies Reducer', () => {
           color: 'color',
           material: 'material',
           finish: 'finish',
+          isQuotedItem: false,
         },
       ];
       const action = AssembliesActions.addAssemblyItems({ assemblyItems: newAssemblyItems });
@@ -241,6 +258,7 @@ describe('Assemblies Reducer', () => {
           color: 'color',
           material: 'material',
           finish: 'finish',
+          isQuotedItem: false,
         },
         {
           id: '456',
@@ -262,6 +280,7 @@ describe('Assemblies Reducer', () => {
           color: 'color',
           material: 'material',
           finish: 'finish',
+          isQuotedItem: false,
         },
       ];
       initialState.assemblyItems = assemblyItems;
@@ -402,6 +421,7 @@ describe('Assemblies Reducer', () => {
           color: 'color',
           material: 'material',
           finish: 'finish',
+          isQuotedItem: false,
         },
       ];
 
@@ -410,6 +430,7 @@ describe('Assemblies Reducer', () => {
         quantity: 12.34,
         frequency: 1.23,
         calculationBase: CalculationBaseType.Length,
+        isQuotedItem: true
       };
 
       const expectedAssemblyItem: AssemblyItemUi = {
@@ -418,6 +439,7 @@ describe('Assemblies Reducer', () => {
         frequency: assemblyUpdate.frequency,
         calculationBase: assemblyUpdate.calculationBase,
         sanitizedProps: {},
+        isQuotedItem: true
       };
 
       const expectedAssemblyItems = [expectedAssemblyItem];
@@ -459,6 +481,7 @@ describe('Assemblies Reducer', () => {
           color: 'color',
           material: 'material',
           finish: 'finish',
+          isQuotedItem: false,
         },
       ];
 
@@ -472,6 +495,7 @@ describe('Assemblies Reducer', () => {
           quantity: 'NULL',
           calculationBase: null,
         },
+        isQuotedItem: false
       };
 
       const expectedAssemblyItem: AssemblyItemUi = {
@@ -516,6 +540,7 @@ describe('Assemblies Reducer', () => {
           color: 'color',
           material: 'material',
           finish: 'finish',
+          isQuotedItem: false,
         },
       ];
 
@@ -524,6 +549,7 @@ describe('Assemblies Reducer', () => {
         quantity: 12.34,
         frequency: 1.23,
         calculationBase: CalculationBaseType.Absolute,
+        isQuotedItem: false,
       };
 
       const expectedAssemblyItems = [...assemblyItems];
@@ -542,7 +568,7 @@ describe('Assemblies Reducer', () => {
   describe('loadAssemblyItems', () => {
     it('should load empty assembly items ', () => {
       const state = Object.freeze({ ...initialState });
-      const action = AssembliesActions.loadAssemblyItems({ selectedAssemblyId: '', assemblyCategory: ASSEMBLY_CATEGORIES.DESIGNATION });
+      const action = AssembliesActions.loadAssemblyItems({ selectedAssemblyId: '', assemblyCategory: AssemblyCategory.Designation });
       const newState = reducer(initialState, action);
 
       expect(newState).toEqual({
@@ -835,7 +861,7 @@ describe('Assemblies Reducer', () => {
       initialState.isSpinnerVisible = false;
       const state = Object.freeze({ ...initialState });
 
-      const deleteAssemblyAction = AssembliesActions.deleteAssembly({ assemblyId: '123' });
+      const deleteAssemblyAction = AssembliesActions.deleteAssembly({ assemblyId: '123', assemblyCategory: AssemblyCategory.Assembly });
 
       const newState = reducer(state, deleteAssemblyAction);
       expect(newState).toEqual({

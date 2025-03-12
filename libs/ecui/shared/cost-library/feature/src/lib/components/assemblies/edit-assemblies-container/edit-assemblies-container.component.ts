@@ -5,32 +5,31 @@ import {
   AssembliesFacade,
   AssemblyToggleItem,
   LibraryData,
-  Assembly
+  Assembly,
+  AssemblyMember,
+  BrowserListItem
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { Guid } from 'guid-typescript';
-import { DataType, FieldUtils, RepositoryByKey } from '@hcworkspace/ecui/utils-common';
+import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { VariableUtilities } from '../../variables/variable-utilities';
 import {
-  ColumnInfo,
   FieldPath,
-  ValueToText,
-  TranslationLanguageChanged,
-  SimpleColumnInfo
+  TranslationLanguageChanged,  
 } from '@hcworkspace/ecui/utils-common';
-import { BsConfirmModalComponent, ConfirmModalData, EmptyStateData, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TableGetRowInfo, TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
+import { DataType, ColumnInfo, SimpleColumnInfo, ValueToText } from '@hcworkspace/ecui/utils-common-model';
+import { BsComponentModalComponent, BsConfirmModalComponent, ConfirmModalData, EmptyStateData, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TableGetRowInfo, TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
 import { DropdownItem } from '@hcworkspace/ecui/ui-common';
 import { MoreKeys } from '@hcworkspace/ecui/ui-common';
 import { TableComponent } from '@hcworkspace/ecui/ui-common';
-import { FormulaDefinitionChanges } from '@hcworkspace/ecui/ui-common';
+import { FormulaDefinitionChanges } from '@hcworkspace/ecui/shared/formulas/model';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
-import { AssemblyMember, AssemblyMemberType } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { AssemblyMemberType } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { takeUntil } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { FormulaEngineManager } from 'libs/ecui/shared/estimates/feature/src/lib/components/estimate/view/formulaengine-manager';
-import { AddEstimateTakeoffItem } from 'libs/ecui/shared/estimates/data-access/src/lib/models/estimate-model';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { WbsHierarchy } from '../../../item-row';
 
@@ -38,12 +37,14 @@ import { WbsHierarchy } from '../../../item-row';
   // tslint:disable-next-line: component-selector
   selector: 'edit-assemblies-container',
   templateUrl: './edit-assemblies-container.component.html',
-  styleUrls: ['./edit-assemblies-container.component.scss']
+  styleUrls: ['./edit-assemblies-container.component.scss'],
+  standalone: false
 })
 export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
   @ViewChild(TableComponent) tableComponent: TableComponent;
   @ViewChild('assemblyMemberDeleteConfirmModal') assemblyMemberDeleteConfirmModal: BsConfirmModalComponent;
   @ViewChild('assemblyVariableDeleteConfirmModal') assemblyVariableDeleteConfirmModal: BsConfirmModalComponent;
+  @ViewChild("addMemberBrowserPopup") addMemberBrowserPopup: BsComponentModalComponent;
 
   @Input() assemblyToggleItem: AssemblyToggleItem;
   @Input() library: LibraryData;
@@ -64,6 +65,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
   showEditVariablePanel: boolean;
   showCalculatorPanel = false;
   noAssemblyMembersSelected = true;
+  showingAddMemberBrowserPopup = false;
 
   public memberTypeTextMap: ValueToText[];
   //public variableTypeTextMap: ValueToText[];
@@ -98,6 +100,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
   unitByCodeRepository = new RepositoryByKey<UnitWithCode>("code");
   formulaForCalculator: Formula;  
   private testCalculationLabel = "";
+  public chooseItemDialogLabel = "";
 
   getFormulaForCalculator() {
     if (this.assembly){
@@ -151,7 +154,7 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
         "",
         this.memberTypeTextMap
       ),
-      this.createColumnInfo(FieldPath.nameof<AssemblyMember>("code"), this.translate("itemCodeColumnLabel"), 30, DataType.String),
+      this.createColumnInfo(FieldPath.nameof<AssemblyMember>("costLibraryItemCode"), this.translate("itemCodeColumnLabel"), 30, DataType.String),
       this.createColumnInfo(FieldPath.nameof<AssemblyMember>("description"), this.translate("nameColumnLabel"), 70, DataType.String),
       this.createColumnInfo(
         FieldPath.nameof<AssemblyMember>("formulaDefinition"),
@@ -190,6 +193,11 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
         this._flatWbsTypes = this.library.wbsHierarchies.filter(wh => wh.wbsTypes.length <= 1);
     
         return this._flatWbsTypes;
+  }
+
+  // this seems to be used for empty state error
+  get wbsTypes() {
+    return this.library.wbsTypes;
   }
 
   @Input("assembly") set setAssembly(assemblyValue: Assembly) {
@@ -288,7 +296,8 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
     this.createColumnInfos();
     this.loadMemberMoreMenuItems();
     this.initializeEmptyStates();
-    this.testCalculationLabel = this.translation.translate("editFormula.testCalculation");    
+    this.testCalculationLabel = this.translation.translate("editFormula.testCalculation"); 
+    this.chooseItemDialogLabel = this.translation.translate("addFromCostLibraryBrowser.chooseItemToAddForAssembly");       
     this.setupTitleBarItem();
   }
 
@@ -320,8 +329,6 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
         );
           this.deleteVariable= false;
           this.deleteMember = false;
-          this.router.navigate([localStorage.getItem('selectedFeature')], { queryParams: { isNotFound: true } });
-        
         }
       this.assembliesFacade.clearAssemblyError();
     });
@@ -330,6 +337,28 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
   public translate(key: string): string {
     return this.translation.translate("costLibrary.createAssembly." + key);
   }
+
+  showAddMemberBrowserPopup() {
+    if (this.addMemberBrowserPopup) {
+      this.showingAddMemberBrowserPopup = true;
+      this.addMemberBrowserPopup.show();
+    }
+  }
+
+  closeAddMemberBrowserPopup(event: { takeoffItems: BrowserListItem[] }, confirmClicked: boolean) {
+    
+    this.showingAddMemberBrowserPopup = false;
+    if (this.addMemberBrowserPopup) {
+      // Hide it first or it'll cover busy spinner
+      this.addMemberBrowserPopup.hide();
+    }
+
+    if (confirmClicked && event?.takeoffItems?.length) {
+      const browserItem = event.takeoffItems[0];
+      this.onSetMemberItem(browserItem);
+    }
+  }
+
 
   addNewAssemblyMember(memberType: AssemblyMemberType) {
     this.assemblyMember = new AssemblyMember();
@@ -351,8 +380,10 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
     this.scrollDown(this.assemblyMemberLabel);
     //this.membersColumnHeadersLogic.rows = [];
     //this.membersColumnHeadersLogic.rows = this.assemblyMembers;
-    this.updateMembers();
+    //this.updateMembers();
     this.createTypeTextMaps();
+
+    this.showAddMemberBrowserPopup();
   }
 
   addNewVariable(/*variableType: AssemblyVariableType*/) {
@@ -582,14 +613,19 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
     }
   }
 
-  onSetMemberItem(assemblyMemberAddedFromTakeoffItem: AddEstimateTakeoffItem) {
+  onSetMemberItem(assemblyMemberAddedFromTakeoffItem: BrowserListItem) {
+    this.assemblyMember.code = assemblyMemberAddedFromTakeoffItem.code;
     this.assemblyMember.description = assemblyMemberAddedFromTakeoffItem.description ?? "";
-    this.assemblyMember.code = assemblyMemberAddedFromTakeoffItem.code;//takeoffCode ?? "";
+    this.assemblyMember.costLibraryItemCode = assemblyMemberAddedFromTakeoffItem.code;
+    this.assemblyMember.costLibraryItemDescription = assemblyMemberAddedFromTakeoffItem.description;
     this.assemblyMember.items = [];
     const item = new AssemblyMemberItem();
     item.itemId = assemblyMemberAddedFromTakeoffItem.id ?? "";
     this.assemblyMember.items.push(item);
     this.assemblyMember.unit = assemblyMemberAddedFromTakeoffItem.unit ?? "";
+    const changes = new FormulaDefinitionChanges(this.assemblyMember.id);
+    changes.unit = this.assemblyMember.unit ?? "";
+    this.onFormulaDefinitionChanged(changes, true);
     this.updateMembers();
   }
 
@@ -768,9 +804,9 @@ export class EditAssembliesContainerComponent implements OnInit, OnDestroy {
   deleteAssemblyMember(row: AssemblyMember) {
     this.deleteMember = true;
     const memberWithDetail = this.assemblyMembers.find(
-      i => i.id === row.id && (i.code || i.description || i.formulaDefinition || i.unit) !== undefined
+      i => i.id === row.id && (i.costLibraryItemCode || i.description || i.formulaDefinition || i.unit) !== undefined
     );
-    const newMember = (!row.unit && !row.formulaDefinition && !row.description && !row.code);
+    const newMember = (!row.unit && !row.formulaDefinition && !row.description && !row.costLibraryItemCode);
 
     if (memberWithDetail && !newMember) {
       this.deleteDefinedMember = memberWithDetail;

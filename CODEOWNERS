@@ -35,6 +35,7 @@ apps/hangers/			  	                        @@Pulsar
 apps/hcui/                                          @@EstimationMepGroup
 apps/hcui/src/app/services/breadcrumb-resolvers/    @@Quantum
 apps/livecount/                                     @@PinkPanther
+apps/livecount-studio/                              @@PinkPanther
 apps/spdui/                                         @@Atom
 apps/sxui/                                          @@Blaze
 apps/sxmobile/                                      @@SoftServe1
@@ -122,6 +123,7 @@ libs/shared/estimating/graphical-takeoff-main/      @@PinkPanther
 libs/shared/estimating/graphical-takeoff-settings/	@@PinkPanther
 libs/shared/estimating/graphical-takeoff/           @@PinkPanther @@Phoenix
 libs/shared/estimating/item-library/                @@Beethoven @@Willow
+libs/shared/estimating/measurements/                @@PinkPanther
 libs/shared/estimating/symbol-points/               @@PinkPanther
 
 libs/shared/feature-flags/                          @@Beethoven

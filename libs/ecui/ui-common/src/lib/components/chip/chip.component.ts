@@ -286,7 +286,8 @@ export const chipColors = {
     // Test requires relative path
     // "../../common/components/BaseDropdown.css",
     './chip.component.css'
-  ]
+  ],
+  standalone: false
 })
 export class ChipComponent implements AfterViewChecked, AfterViewInit {
   @Input() item: ChipItem;

@@ -8,7 +8,8 @@ import { FeatureFlagsApi } from "@hcworkspace/shared/feature-flags/api";
 @Component({
   selector: "twineworkspace-labeqdb-fleet-container",
   templateUrl: "./labeq-fleet-container.component.html",
-  styleUrls: ["./labeq-fleet-container.component.scss"]
+  styleUrls: ["./labeq-fleet-container.component.scss"],
+  standalone: false
 })
 export class LabEqFleetContainerComponent implements OnDestroy, OnInit {
   unsubscribe = new Subject<void>();

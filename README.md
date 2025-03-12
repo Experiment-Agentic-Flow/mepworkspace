@@ -57,6 +57,8 @@ Setting up a new application - adding it in the monorepo, creating the build pla
 
 When starting a Monorepo project from scratch, follow the steps in the Bitbucket URL above.
 
+Before beginning development, please complete the [MEP Monorepo Submission Form](https://forms.gle/En27eyCd4P3R7twU9). This form is required to identify the owners and understand the purpose of your application, enabling better coordination between teams.
+
 If you are going to use DevExtreme components make sure you add the validation in your application entry point.
 
 Once that is complete, create a pull request to get it merged into the Bitbucket. The Monorepo team will review all items going into the Monorepo.

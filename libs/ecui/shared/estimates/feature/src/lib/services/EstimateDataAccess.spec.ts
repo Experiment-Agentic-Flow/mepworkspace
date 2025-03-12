@@ -5,9 +5,10 @@ import { EstimateItem } from '../data/EstimateItem';
 import { Estimate } from '../data/Estimate';
 import { MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { TotalsPageItem } from '../data/totalspageitem';
-import { ChangeMethod, ViewConditionInfo } from '@hcworkspace/ecui/ui-common';
+import { ViewConditionInfo } from '@hcworkspace/ecui/ui-common';
 import { TotalsPageRowItem } from '../data/totalspagerowitem';
-import { TrackableChangeUpdate, DataType, ConditionCriteria } from '@hcworkspace/ecui/utils-common';
+import { TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
+import { ChangeMethod, DataType, ConditionCriteria } from '@hcworkspace/ecui/utils-common-model';
 import { WbsItem } from '../data/wbs-hierarchy-type-item';
 
 describe(EstimateDataAccess.name, () => {

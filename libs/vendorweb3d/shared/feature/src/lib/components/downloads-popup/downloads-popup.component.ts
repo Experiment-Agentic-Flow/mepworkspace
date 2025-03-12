@@ -16,11 +16,13 @@ import { filter, Observable, Subject, takeUntil } from 'rxjs';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
 import { Store } from '@ngrx/store';
 import { Vendorweb3dDownloadFilesFacade, getDownloadHistoryLoading } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { ItemClickEvent } from 'devextreme/ui/tabs';
 
 @Component({
   selector: 'mep-downloads-popup',
   templateUrl: './downloads-popup.component.html',
   styleUrls: ['./downloads-popup.component.scss'],
+  standalone: false
 })
 export class DownloadsPopupComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
@@ -112,7 +114,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
     this.downloadFilesFacade.clearDownloadsList();
   }
 
-  onTabSelect(event: any): void {
+  onTabSelect(event: ItemClickEvent): void {
     this.currentContentType =
       event.itemIndex === 0 ? DownloadsPopupContentType.DownloadList : DownloadsPopupContentType.DownloadHistory;
     this.resetPopupState();
@@ -255,8 +257,8 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((downloadFilesData: DownloadFilesData) => {
-        if (downloadFilesData.ids.length) {
-          const productIds = downloadFilesData.ids;
+        if (downloadFilesData.filesIds.length) {
+          const productIds = downloadFilesData.filesIds;
           this.toastFilesCount = productIds.length;
           this.updateDownloadListFiles(productIds);
           this.showSuccessToastNotification(productIds.length);
@@ -292,8 +294,8 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((downloadFilesData: DownloadFilesData) => {
-        if (downloadFilesData.ids.length) {
-          this.toastConfig = this.toastControlService.getFailedToastConfig(downloadFilesData.ids.length, '700px');
+        if (downloadFilesData.filesIds.length) {
+          this.toastConfig = this.toastControlService.getFailedToastConfig(downloadFilesData.filesIds.length, '700px');
           this.displayToastNotification();
         }
       });

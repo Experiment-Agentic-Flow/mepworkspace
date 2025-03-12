@@ -8,12 +8,19 @@
                         <label>{{t('cable.details.cableLength')}}</label>
                     </div>
                     <div class="input-container medium"
-                        [ngClass]="{'error' : checkIfDesignLengthValid(cableLength.setting.length, cableLength.opts.length) === false }">
-                        <input inputmode="numeric" maxlength="10" type="number" name="designLength" id="designLength"
-                            [(ngModel)]="cableLength.setting.length" (change)="updateCableLength(cableLength.setting)"
-                            (keyup)="checkApplyBtnStatus()" />
+                        [ngClass]="{'error' : !checkIfDesignLengthValid(designLengthModel.value, cableLength.opts.length) }">
+
+                        <input id="designLength" 
+                            name="{{cableLengthInputName}}" 
+                            type="number" 
+                            maxlength="10" 
+                            #designLengthModel="ngModel"
+                            [(ngModel)]="cableLength.setting.length" 
+                            (input)="onCableLengthEditing(designLengthModel, cableLength.opts.length)" 
+                            (change)="onCableLengthEditComplete(cableLength.setting, cableLength.opts.length)"
+                            />
                     </div>
-                    <label *ngIf="!checkIfDesignLengthValid(cableLength.setting.length, cableLength.opts.length)"
+                    <label *ngIf="!checkIfDesignLengthValid(designLengthModel.value, cableLength.opts.length)"
                         class="sub-text error">{{t('cable.details.errors.cableLength', {min: cableLength.opts.length.minValue, max: cableLength.opts.length.maxValue} )}}</label>
                 </div>
             </div>
@@ -54,15 +61,22 @@
                                         ({{unitsDetermination(cableLength.setting.overrideDesignAllowanceType)}})</label>
                                 </div>
                                 <div class="input-container medium"
-                                    [ngClass]="{'error' : checkIfDesignAllowanceValid(cableLength.setting.overrideDesignAllowance, cableLength.opts.overrideDesignAllowance) === false }">
-                                    <input inputmode="numeric" maxlength="10" type="number"
-                                        name="overrideDesignAllowance" id="overrideDesignAllowance"
+                                    [ngClass]="{
+                                        'error' : !checkIfDesignAllowanceValid(overrideDesignAllowanceModel.value, cableLength.opts.overrideDesignAllowance)
+                                    }">
+
+                                    <input id="overrideDesignAllowance" 
+                                        name="{{overrideDesignAllowanceInputName}}" 
+                                        type="number" 
+                                        maxlength="10" 
+                                        #overrideDesignAllowanceModel="ngModel"
                                         [(ngModel)]="cableLength.setting.overrideDesignAllowance"
-                                        (change)="updateCableLength(cableLength.setting)"
-                                        (keyup)="checkApplyBtnStatus()" />
+                                        (input)="onOverrideDesignAllowanceEditing(overrideDesignAllowanceModel, cableLength.opts.overrideDesignAllowance)" 
+                                        (change)="onOverrideDesignAllowanceEditComplete(cableLength.setting, cableLength.opts.overrideDesignAllowance)"
+                                        />
                                 </div>
                                 <label
-                                    *ngIf="!checkIfDesignAllowanceValid(cableLength.setting.overrideDesignAllowance, cableLength.opts.overrideDesignAllowance)"
+                                    *ngIf="!checkIfDesignAllowanceValid(overrideDesignAllowanceModel.value, cableLength.opts.overrideDesignAllowance)"
                                     class="sub-text error">{{t('cable.details.errors.overriddenDesignAllowance', {min: cableLength.opts.overrideDesignAllowance.minValue, max: cableLength.opts.overrideDesignAllowance.maxValue} )}}</label>
                             </div>
 
@@ -72,10 +86,14 @@
                                     <label>{{t('cable.details.calcDesignAllowance')}}</label>
                                 </div>
                                 <div class="input-container medium">
-                                    <input inputmode="numeric" maxlength="10" type="text" name="calcDesignAllowance"
-                                        disabled="true" id="calcDesignAllowance"
-                                        [ngModel]="calculateDesignAllowance(cableLength.setting) | number: '0.0-2'" />
-                                    <!--Banana syntax on ngModel deliberately changed to square bracket-->
+
+                                    <input id="calcDesignAllowance" 
+                                        name="calcDesignAllowance" 
+                                        type="text" 
+                                        maxlength="10" 
+                                        disabled="true" 
+                                        [value]="calculateDesignAllowance(cableLength.setting) | number: '0.0-2'" 
+                                        />
                                 </div>
                             </div>
 
@@ -85,10 +103,13 @@
                                     <label style="line-height: 32px;">{{t('cable.details.totalLength')}}</label>
                                 </div>
                                 <div class="input-container medium">
-                                    <input inputmode="numeric" maxlength="10" type="text" name="totalLength"
-                                        disabled="true" id="totalLength"
-                                        [ngModel]="totalLength(cableLength.setting.length) | number: '0.0-2'" />
-                                    <!--Banana syntax on ngModel deliberately changed to square bracket-->
+
+                                    <input id="totalLength" 
+                                        name="totalLength" 
+                                        type="text" 
+                                        maxlength="10" 
+                                        disabled="true" 
+                                        [value]="totalLength(cableLength.setting.length) | number: '0.0-2'" />
                                 </div>
                             </div>
                         </div>

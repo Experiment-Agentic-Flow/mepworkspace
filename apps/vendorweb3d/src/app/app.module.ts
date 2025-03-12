@@ -30,8 +30,6 @@ import { Vendorweb3dManufacturersDataAccessModule } from '@hcworkspace/vendorweb
 import { Vendorweb3dManufacturersFeatureModule } from '@hcworkspace/vendorweb3d/manufacturers/feature';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
-import { loggerConfig } from './module-configs/logger.config';
-import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
@@ -47,10 +45,8 @@ import {
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
 import { NavigationStateService } from './module-services/navigation-state.service';
-import { ApplicationSettingsStateService } from './module-services/application-settings-state.service';
 import { LoginOrchestrationStateService } from './module-services/login-orchestration-state.service';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
-import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 import { Vendorweb3dRequestLicenseFeatureModule } from '@hcworkspace/vendorweb3d/request-license/feature';
 import { Vendorweb3dRequestLicenseDataAccessModule } from '@hcworkspace/vendorweb3d/request-license/data-access';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
@@ -82,7 +78,6 @@ import { DxToastModule } from 'devextreme-angular';
     SharedApplicationLoginOrchestrationDataAccessModule,
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
-    SharedLegacyLoggerModule.forRoot(loggerConfig),
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     !env.environment.production ? StoreDevtoolsModule.instrument({ connectInZone: true }) : [],
@@ -126,7 +121,6 @@ import { DxToastModule } from 'devextreme-angular';
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
     },
-    { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsStateService },
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     provideTransloco({
       config: getTranslocoConfig(),

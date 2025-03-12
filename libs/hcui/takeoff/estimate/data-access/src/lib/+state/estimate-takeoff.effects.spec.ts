@@ -12,9 +12,10 @@ import { EstimateLineItemService } from '../services/estimate-line-item.service'
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { EstimateTakeoffEffects } from './estimate-takeoff.effects';
 import { EstimateTakeoffFacade } from './estimate-takeoff.facade';
-import { AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { SelectedItemsSignalService } from '../services/selected-items-signal.service';
 import { Router } from '@angular/router';
+import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
+import { AssembliesTakeoffApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
 
 describe('EstimateTakeoffEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -77,7 +78,13 @@ describe('EstimateTakeoffEffects', () => {
       selectedLineItem$: EMPTY,
     });
 
-    const assemblyTakeoffService = MockService(AssemblyTakeoffService);
+    const assembliesTakeoffApi = {
+      getAssemblyContents() {}
+    };
+
+    const typicalApiStub = {
+      getTypicalRowDetails(){}
+    }
 
     const stateServiceStub = MockService(StateService, {});
     const toastServiceStub: ToastService = <any>{
@@ -110,10 +117,11 @@ describe('EstimateTakeoffEffects', () => {
       providers: [
         EstimateTakeoffEffects,
         { provide: EstimateLineItemService, useFactory: () => estimateItemServiceStub },
+        { provide: TypicalsApi, useFactory: () => typicalApiStub },
         { provide: ToastService, useFactory: () => toastServiceStub },
         { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacadeStub },
         { provide: StateService, useValue: stateServiceStub },
-        { provide: AssemblyTakeoffService, useValue: assemblyTakeoffService },
+        { provide: AssembliesTakeoffApi, useValue: assembliesTakeoffApi },
         { provide: SelectedItemsSignalService, useValue: selectedItemsSignalService },
         { provide: Router, useFactory: () => router },
         provideMockActions(() => actions$),
@@ -293,11 +301,43 @@ describe('EstimateTakeoffEffects', () => {
     });
   });
 
+  describe('getTypicalLineItemDetails$', () => {
+    it('should call getTypicalRowDetails() method and dispatch expandedRowItemDetailsLoaded() action when service result is valid', () => {
+      const typicalDefinition = {       
+        items: [mockLineItem]
+      }
+      const typicalsApi = TestBed.inject(TypicalsApi);
+      const serviceSpy = jest.spyOn(typicalsApi, 'getTypicalRowDetails').mockReturnValue(of(<any>typicalDefinition));
+
+      actions$.next(EstimateTakeoffActions.getTypicalLineItemDetails({ estimateId: "12345", typicalLineItemId: "5678" }));
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+
+      const emits = [];
+      effect.getTypicalLineItemDetails$.subscribe((action) => emits.push(action));
+      expect(emits[0]).toEqual(EstimateTakeoffActions.expandedRowItemDetailsLoaded({ items:typicalDefinition.items, rowId: "5678" }));
+
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call getAssemblyContents() method and dispatch an estimateTakeoffError() action when service throws an error', () => {
+      const typicalsApi = TestBed.inject(TypicalsApi);
+      const errorMessage = { message: 'Server error', status: 500 };
+      const serviceSpy = jest.spyOn(typicalsApi, 'getTypicalRowDetails').mockReturnValue(throwError(errorMessage));
+     
+      actions$.next(EstimateTakeoffActions.getTypicalLineItemDetails({ estimateId: "12345", typicalLineItemId: "5678" }));
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+      
+      effect.getTypicalLineItemDetails$.subscribe((result) => {
+        expect(result).toEqual(EstimateTakeoffActions.expandedRowItemDetailsError());
+      });
+    });
+  });
+  
   describe('getAssemblyLineItemDetails$', () => {
-    it('should call getAssemblyContents() method and dispatch assemblyLineItemDetailsLoaded() action when service result is valid', () => {
+    it('should call getAssemblyContents() method and dispatch expandedRowItemDetailsLoaded() action when service result is valid', () => {
       const assemblyContents = [mockLineItem];
-      const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
-      const serviceSpy = jest.spyOn(assemblyTakeoffService, 'getAssemblyContents').mockReturnValue(of(assemblyContents));
+      const assembliesTakeoffApi = TestBed.inject(AssembliesTakeoffApi);
+      const serviceSpy = jest.spyOn(assembliesTakeoffApi, 'getAssemblyContents').mockReturnValue(of(assemblyContents));
 
 
       actions$.next(EstimateTakeoffActions.getAssemblyLineItemDetails({ estimateId: "12345",assemblyLineItemId: "5678" }));
@@ -305,21 +345,21 @@ describe('EstimateTakeoffEffects', () => {
 
       const emits = [];
       effect.getAssemblyLineItemDetails$.subscribe((action) => emits.push(action));
-      expect(emits[0]).toEqual(EstimateTakeoffActions.assemblyLineItemDetailsLoaded({ assemblyContents:assemblyContents, assemblyLineItemId: "5678" }));
+      expect(emits[0]).toEqual(EstimateTakeoffActions.expandedRowItemDetailsLoaded({ items:assemblyContents, rowId: "5678" }));
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
 
     it('should call getAssemblyContents() method and dispatch an estimateTakeoffError() action when service throws an error', () => {
-      const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
+      const assembliesTakeoffApi = TestBed.inject(AssembliesTakeoffApi);
       const errorMessage = { message: 'Server error', status: 500 };
-      jest.spyOn(assemblyTakeoffService, 'getAssemblyContents').mockReturnValue(throwError(errorMessage));
+      jest.spyOn(assembliesTakeoffApi, 'getAssemblyContents').mockReturnValue(throwError(errorMessage));
      
       actions$.next(EstimateTakeoffActions.getAssemblyLineItemDetails({ estimateId: "12345",assemblyLineItemId: "5678" }));
       const effect = TestBed.inject(EstimateTakeoffEffects);
       
       effect.getAssemblyLineItemDetails$.subscribe((result) => {
-        expect(result).toEqual(EstimateTakeoffActions.estimateTakeoffError());
+        expect(result).toEqual(EstimateTakeoffActions.expandedRowItemDetailsError());
       });
     });
   });

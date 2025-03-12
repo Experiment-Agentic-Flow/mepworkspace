@@ -11,7 +11,8 @@ import { Router } from "@angular/router";
 @Component({
   selector: 'mep-copy-items-dialog',
   templateUrl: './copy-items-dialog.component.html',
-  styleUrls: ['./copy-items-dialog.component.scss']
+  styleUrls: ['./copy-items-dialog.component.scss'],
+  standalone: false
 })
 export class CopyItemsDialogComponent implements OnInit, OnChanges, OnDestroy {
   @Input() isPopUpVisible: boolean;

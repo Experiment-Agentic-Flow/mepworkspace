@@ -2,6 +2,10 @@
   "columns": {
     "catalogNumber": "Catalog Number",
     "description": "Item Description",
+    "installationType": "Installation Type",
+    "material": "Material",
+    "color": "Color",
+    "finish": "Finish",
     "size": "Size",
     "itemType": "Item Type",
     "manufacturer": "Manufacturer",

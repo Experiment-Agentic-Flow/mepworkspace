@@ -16,7 +16,7 @@ import { componentSpecificLoader } from '../../../../transloco.scope';
     provideTranslocoScope({
       scope: 'common',
       loader: componentSpecificLoader,
-    }),
+}),
   ]
 })
 export class ConnectionTypeComponent {

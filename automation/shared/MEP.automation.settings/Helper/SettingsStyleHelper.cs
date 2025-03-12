@@ -167,15 +167,18 @@ namespace MEP.automation.settings.Helper
       _settingsStylePage.ClickConfirmDeleteStyleButton();
       _settingsStylePage.WaitUntilCustomStyleElementRemoved();
       _waitHelper.PowerNap("large");
-      _settingsStylePage.ClickCompanyStylesLink();
-      _settingsStylePage.ClickEditLcnStyle();
-      _settingsStylePage.ClickEditStyleButton();
-      _settingsStylePage.ClearEditStyleNameField();
-      DefineStyleName(customStyleProperties.styleName);
-      CreateCustomStyle();
-      _waitHelper.PowerNap("large");
-      DeleteCustomStyleIfOneExists();
-      _waitHelper.PowerNap("large");
+      if (_scenarioContext.ScenarioInfo.Tags.Contains("companyStyles"))
+      {
+        _settingsStylePage.ClickCompanyStylesLink();
+        _settingsStylePage.ClickEditLcnStyle();
+        _settingsStylePage.ClickEditStyleButton();
+        _settingsStylePage.ClearEditStyleNameField();
+        DefineStyleName(customStyleProperties.styleName);
+        CreateCustomStyle();
+        _waitHelper.PowerNap("large");
+        DeleteCustomStyleIfOneExists();
+        _waitHelper.PowerNap("large");
+      }
     }
 
     public void DuplicateStyle()
@@ -186,11 +189,21 @@ namespace MEP.automation.settings.Helper
       _settingsStylePage.ClickCreateDefinedStyleButton();
     }
 
-    public void EditCompanySettingStyle()
+    public void EditCompanyStyleColor()
+    {
+      _settingsStylePage.ClickPickLineColorSelector();
+      _settingsStylePage.ClickPickLineColorGreen();
+      _settingsStylePage.ClickPickHighlighterColorSelector();
+      _settingsStylePage.ClickPickHighlighterColorRed();
+      _settingsStylePage.ClickPickPointColorSelector();
+      _settingsStylePage.ClickPickPointColorBlue();
+      _settingsStylePage.ClickPickFillColorSelector();
+      _settingsStylePage.ClickPickFillColorOrange();
+    }
+
+    public void EditSettingStyles()
     {
       _settingsStylePage.ClickCustomLcnStyle();
-      // small sleep to let dialog render
-      //_waitHelper.PowerNap("large");
       _settingsStylePage.ClickEditStyleButton();
       _settingsStylePage.ClearEditStyleNameField();
       DefineStyleName(editStyleProperties.styleName);
@@ -208,18 +221,6 @@ namespace MEP.automation.settings.Helper
       EditCompanyStyleColor();
       CreateCustomStyle();
       _waitHelper.PowerNap("large");
-    }
-
-    public void EditCompanyStyleColor()
-    {
-      _settingsStylePage.ClickPickLineColorSelector();
-      _settingsStylePage.ClickPickLineColorGreen();
-      _settingsStylePage.ClickPickHighlighterColorSelector();
-      _settingsStylePage.ClickPickHighlighterColorRed();
-      _settingsStylePage.ClickPickPointColorSelector();
-      _settingsStylePage.ClickPickPointColorBlue();
-      _settingsStylePage.ClickPickFillColorSelector();
-      _settingsStylePage.ClickPickFillColorOrange();
     }
 
     public void ImportCompanyStyleToJobStyles()
@@ -278,7 +279,7 @@ namespace MEP.automation.settings.Helper
       Assert.Equal("20", _settingsStylePage.ReturnStyleHighlighterWidth(0));
       Assert.Equal("LCN_Test", _settingsStylePage.ReturnTextPointTextField());
       Assert.Equal("#999999", _settingsStylePage.ReturnTextLineColorValue());
-      Assert.Equal("#FFD200", _settingsStylePage.ReturnTextHighlighterColorValue());
+      Assert.Equal("#ffff00", _settingsStylePage.ReturnTextHighlighterColorValue());
       Assert.Equal("#9900ff", _settingsStylePage.ReturnTextPointColorValue());
       Assert.Equal("#ff00ff", _settingsStylePage.ReturnTextFillColorValue());
     }

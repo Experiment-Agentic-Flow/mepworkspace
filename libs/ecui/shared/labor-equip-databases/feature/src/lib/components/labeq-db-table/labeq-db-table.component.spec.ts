@@ -1,4 +1,4 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { HttpClientModule } from '@angular/common/http';
 import { StoreModule } from '@ngrx/store';
@@ -10,9 +10,10 @@ import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { LabEqDbTableComponent } from './labeq-db-table.component';
 import { LabEqDbTableDefinition, TableType } from '../../models/tables';
 import { LabEqItem, LabEqItemRow } from '../../models/labeqitemrow';
-import { StateService } from 'libs/ecui/shared/components/src/application-services/state.service';
+import { StateService } from '@hcworkspace/ecui/ui-common';
 import { LabEqDbDto, LabEqDbsFacade, LabEqDbsFacadeStub, LabEqRateTableDto, LabEqTradeDto, MockLabEqRateTableDto, MockLabEqTradeDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-import { UserAppSettingManager, UserAppSettingsLabEqDb } from "@hcworkspace/ecui/shared/components";
+import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
+import { UserAppSettingsLabEqDb } from '@hcworkspace/ecui/ui-common-model';
 import { EventEmitter } from '@angular/core';
 import { LabEqService } from '../../utils/labeq-service';
 
@@ -604,6 +605,7 @@ describe('LabEqDbTableComponent', () => {
     });
   */
 
+    // TODO: This needs to ne revisited
     it('should validateName', () => {
         let table = component.table;
         table.hasCodeField = true;

@@ -8,7 +8,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import * as ManufacturersActions from './manufacturers.actions';
 
 describe('ManufacturersFacade', () => {
-  let actions$: ReplaySubject<any>;
+  let actions$: ReplaySubject<{ pageNum: number; pageSize: number; apiVer: string }>;
   let store: MockStore<ManufacturersPartialState>;
   let manufacturersFacade: Vendorweb3dManufacturersFacade;
 
@@ -36,7 +36,7 @@ describe('ManufacturersFacade', () => {
     const props = {
       pageNum: null,
       pageSize: null,
-      apiVer: null
+      apiVer: null,
     };
 
     manufacturersFacade.loadManufacturersData();

@@ -1,6 +1,6 @@
 import { Component, OnInit, ViewChild, OnDestroy, Input, Output, EventEmitter, AfterViewChecked, AfterViewInit } from '@angular/core';
-import { LabEqBlendedRateTableDto, LabEqCrewDto, LabEqDbDto, LabEqDbsFacade, LabEqRateTableDto, LabEqTradeDto, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import { Observable, Subject } from 'rxjs';
+import { LabEqDbDto, LabEqDbsFacade, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { Subject } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import {
   SnackbarService,
@@ -18,13 +18,14 @@ import { LabEqDbTableDefinition, TableType } from '../../models/tables'
 import { LabEqItem, LabEqItemRow } from '../../models/labeqitemrow';
 import { LabEqService } from "../../utils/labeq-service";
 import { filter, takeUntil } from 'rxjs/operators';
-import { UserAppSettingManager } from 'libs/ecui/shared/components/src/user-appsettings/user-appsettings-manager';
-import { UserAppSettingsLabEqDb, UserDataModelValue } from 'libs/ecui/shared/components/src/models/user-app-data-model';
+import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
+import { UserAppSettingsLabEqDb, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 
 @Component({
   selector: 'twineworkspace-labor-equipment-dbs-table',
   templateUrl: './labeq-db-table.component.html',
-  styleUrls: ['./labeq-db-table.component.scss']
+  styleUrls: ['./labeq-db-table.component.scss'],
+  standalone: false
 })
 export class LabEqDbTableComponent implements OnInit, OnDestroy, AfterViewChecked, AfterViewInit {
   @Input() items: LabEqItem[]; //@Input() items: Observable<LabEqItem[]>;

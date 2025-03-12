@@ -11,7 +11,6 @@ import {
 } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import {
-  UndoRedoToolbarHelper,
   BreadcrumbItem,
   MoreKeys,
   DropdownItem,
@@ -26,19 +25,21 @@ import {
 import {
   DisplayCategory,
   FieldPath,
-  SimpleColumnInfo,
-  DataType,
   TranslationLanguageChanged,
-  ValueToText,
-  ConditionInfo,
   ValuesProvider,
   FormatParse,
   FocusHelper,
   UndoRedoStack,
-  ChangeMethod,
-  ChangeType,
   FieldUtils,
 } from '@hcworkspace/ecui/utils-common';
+import {
+  SimpleColumnInfo,
+  DataType,
+  ValueToText,
+  ConditionInfo,
+  ChangeMethod,
+  ChangeType,
+} from '@hcworkspace/ecui/utils-common-model';
 import { Subscription } from 'rxjs';
 import { Guid } from 'guid-typescript';
 import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
@@ -47,6 +48,7 @@ import { cloneDeep } from 'lodash';
 import { TotalsPageItem, TotalsPageItemType } from '../../../data/totalspageitem';
 import { TotalsPageItemDto } from '../../../data/totalspageitemdto';
 import { EstimateItemNotifier } from '../../../data/EstimateViewRecManager';
+import { UndoRedoToolbarHelper } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 //import { UndoRedoToolbarHelper } from '../helpers/ToolbarHelper';
 
 //type breadcrumbAction2 = "to-estimate" | "none";
@@ -139,6 +141,7 @@ export class TotalsPageEditItem {
   selector: 'twineworkspace-manage-totalspageitem',
   templateUrl: './manage-totalspageitem.component.html',
   styleUrls: ['./manage-totalspageitem.component.scss'],
+  standalone: false
 })
 export class ManageTotalsPageItemComponent implements AfterViewInit, OnDestroy, OnChanges, AfterViewChecked {
   breadcrumbItems: BreadcrumbItem[] = [];

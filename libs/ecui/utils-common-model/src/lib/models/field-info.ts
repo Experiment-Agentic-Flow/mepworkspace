@@ -1,0 +1,62 @@
+import { DataType } from '@mescius/wijmo';
+import { FieldInfoBase } from './field-info-base';
+import { AlignText } from './align-text';
+import { ValueToText } from './value-to-text';
+import { DataEntryMode } from './data-entry-mode';
+
+// FieldInfo is like WinEst FieldInfo + SpreadCol
+
+export class FieldInfo implements FieldInfoBase {
+  fieldName: string;
+  fieldDisplayName: string;
+  dataType: DataType;
+  align: AlignText;
+  width: number;
+  format: string;
+  minLengthOrValue: number | undefined; // for string field length or number field value
+  maxLengthOrValue: number | undefined; // for string field length or number field value
+  readOnly: boolean;
+  nonEditable: boolean;
+  dataEntryMode: DataEntryMode; // this is an optional preferred way for the user to interact with this field
+  displayAsIcon: boolean;
+  // this is an optional way to map a set of values to a text value.  This can be used to conver an enum (or number) to an equivalent (translated) text value
+  // or to lookup an icon name based on a value.  For example, you might have a boolean Status value that you want to display on the grid
+  // as blank if false, and a warning triangle if true.
+  // valueToTextMap = [{ value: true, "warning_icon" }];
+  // Or you have an enum with values like LessThan, GreaterThan, EqualTo and you want to display
+  // "Greater than", "Less than, "Equal to" or more likely translated localized text.
+  // valueToTextMap = [{ value: Compare.LessThan, "Less than",  value: Compare.GreaterThan, "Greater than",  value: Compare.EqualTo, "Equal to",  }];
+  // Another example: you have a string field that can be "left", "center" or "right" and you want to show little images for each
+  // valueToTextMap = [{ value: "left", "left_icon" }, { value: "right", "right_icon" }, { value: "center", "middle_icon" }, ];
+  valueToTextMap: ValueToText[];
+
+  constructor(fieldName: string, fieldDisplayName: string, dataType: DataType, align?: AlignText, width?: number, format?: string, readOnly: boolean = false) {
+      this.fieldName = fieldName;
+      this.fieldDisplayName = fieldDisplayName;
+      this.dataType = dataType;
+
+      if (align === undefined)
+          align = (dataType === DataType.Number) ? "right" : "left";
+
+      if (width === undefined)
+          width = (dataType === DataType.Number) ? 100 : 200;
+
+      if (format === undefined)
+          format = (dataType === DataType.Number) ? "N" : "";
+
+      this.align = align;
+      this.width = width;
+      this.format = format;
+      this.readOnly = readOnly;
+      this.nonEditable = false;
+  }
+
+  static clone(fieldInfo: FieldInfo) {
+      const cloned = new FieldInfo(fieldInfo.fieldName, fieldInfo.fieldDisplayName, fieldInfo.dataType);
+      Object.assign(cloned, fieldInfo);
+      if (fieldInfo.valueToTextMap)
+          cloned.valueToTextMap = fieldInfo.valueToTextMap.map(elem => new ValueToText(elem.value, elem.text, elem.translationKey));
+
+      return cloned;
+  }
+}

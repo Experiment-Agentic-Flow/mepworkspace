@@ -1,10 +1,10 @@
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import { cloneDeep } from 'lodash';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import * as WbsActions from './wbs.actions';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 export const WBS_FEATURE_KEY = 'workBreakdownStructures';
 
@@ -15,8 +15,8 @@ export interface WbsState {
   activeNodes: WbsNode[];
   deletedNodes: WbsNode[];
   nodesLoaded: boolean;
-  selectedNodesExtended: WbsNodeExtended[];
-  selectedTagsForMultipleDuplicate: WbsNodeExtended[];
+  suggestedTags: WbsNodeExtended[];
+  selectedTags: WbsNodeExtended[];
   //This property is populated only when an estimate line item is created
   lastCreatedNode: WbsNode;
   additionalTreesToCreate: { treeId: string; treeName: string }[];
@@ -36,8 +36,8 @@ export const initialState: WbsState = {
   activeNodes: [],
   deletedNodes: [],
   nodesLoaded: false,
-  selectedNodesExtended: [],
-  selectedTagsForMultipleDuplicate: [],
+  suggestedTags: [],
+  selectedTags: [],
   lastCreatedNode: null,
   additionalTreesToCreate: [],
   isWbsUpdateInProgress: false,
@@ -64,18 +64,18 @@ export const reducer = createReducer(
   on(WbsActions.loadNodes, (state) => ({
     ...state,
     nodesLoaded: false,
-    selectedNodesExtended: [],
-    selectedTagsForMultipleDuplicate: [],
+    suggestedTags: [],
+    selectedTags: [],
     activeNodes: [],
     deletedNodes: [],
   })),
-  on(WbsActions.setSelectedNodesExtended, (state, action) => ({
+  on(WbsActions.setSuggestedTags, (state, action) => ({
     ...state,
-    selectedNodesExtended: cloneDeep(action.wbsNodesExtended),
+    suggestedTags: cloneDeep(action.wbsNodesExtended),
   })),
-  on(WbsActions.setSelectedTagsForMultipleDuplicate, (state, action) => ({
+  on(WbsActions.setSelectedTags, (state, action) => ({
     ...state,
-    selectedTagsForMultipleDuplicate: cloneDeep(action.wbsNodesExtended),
+    selectedTags: cloneDeep(action.wbsNodesExtended),
   })),
   on(WbsActions.loadNodesSuccess, (state, action) => {
     //activeNodes contains only customer nodes and default nodes that have not been copied and marked as deleted
@@ -139,7 +139,7 @@ export const reducer = createReducer(
     customerTrees: [],
     additionalTreesToCreate: [],
   })),
-  on(WbsActions.updateWbsForestAndTrees, (state, action) => ({
+  on(WbsActions.checkAdditionalTreesForForest, (state, action) => ({
     ...state,
     customerForest: action.forestId,
     customerTrees: [...state.customerTrees, ...action.existingTrees],

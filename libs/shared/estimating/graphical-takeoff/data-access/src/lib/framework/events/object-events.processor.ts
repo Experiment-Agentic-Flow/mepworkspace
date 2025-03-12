@@ -105,6 +105,7 @@ export class ObjectEventsProcessor {
       case AnnotationGroupType.autoCountTakeoff:
       case AnnotationGroupType.lineHighlighter:
       case AnnotationGroupType.freehandHighlighter:
+      case AnnotationGroupType.pen:
       case AnnotationGroupType.arrow: {
         Selector.getObjectGroup(object.groupId).forEach((objToSave) => {
           objectsToSave.add(objToSave);
@@ -259,13 +260,6 @@ export class ObjectEventsProcessor {
       return;
     }
 
-    let toggleCount = false;
-    if (e.e !== undefined) {
-      if (UncountUtils.isUncountActive()) {
-        toggleCount = true;
-      }
-    }
-
     if (firstSelectedObject.type === 'text') {
       return;
     }
@@ -288,22 +282,7 @@ export class ObjectEventsProcessor {
       }
     }
 
-    const activeTool = this.sharedGraphicalTakeoffFacade.canvasTool();
-    if (!activeTool) {
-      if (toggleCount) {
-        const obj = firstSelectedObject as FabricTakeoffAnnotation;
-        obj.counted = !obj.counted;
-        this.utilities.setObjectSpecialStyle(obj);
-        this.dataSerializer.saveGroupByObject(obj, {
-          isNew: false,
-          unCount: false,
-          notify: true,
-          context: null,
-          runEnded: false,
-        });
-      }
-      this.styleAndNotifySelection(selectedObjects, Boolean(e.e?.isExternal));
-    }
+    this.styleAndNotifySelection(selectedObjects, Boolean(e.e?.isExternal));
   }
 
   private styleAndNotifySelection(selectedObjects: FabricObject[], isExternal: boolean = false) {

@@ -9,6 +9,7 @@ import { MEPGridOptionsDirective } from './mep-grid-options.directive';
 
 @Component({
   template: ` <dx-data-grid [mepGridOptions]="gridOptions"></dx-data-grid> `,
+  standalone: false
 })
 class WrapperComponent {
   gridOptions;

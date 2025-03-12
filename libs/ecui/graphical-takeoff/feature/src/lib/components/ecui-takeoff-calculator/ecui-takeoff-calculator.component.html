@@ -12,13 +12,15 @@
         [selectedAnnotationGroup]="selectedAnnotationGroup" 
         (isInvalidLink)="setInvalidLink($event)" 
         [estimateItem]="selectedEstimateItem" 
-        [passes]="passes" 
+        [passes]="passesByNumber" 
         [itemTitleVisible]="true"
         (selectAnnotationGroup)="onSelectAnnotationGroup($event)"
-        (onAdd)="onAdd($event)" (onSubtract)="onSubtract($event)"
-        (onReplacePass)="onReplacePass($event)" (onRemovePass)="onRemovePass($event)"
+        (addToQuantity)="onAddToQuantity($event)" 
+        (subtractFromQuantity)="onSubtractFromQuantity($event)"
+        (replacePass)="onReplacePass($event)" 
+        (removePass)="onRemovePass($event)"
         (updatePass)="onUpdatePass($event)" 
-        (reviewPass)="onReviewPass($event)" 
+        (showPassReview)="onShowPassReview($event)" 
       >
       </twineworkspace-takeoff-calculator>
 
@@ -44,7 +46,7 @@
 <twineworkspace-bs-component-modal [id]="'add-item-estimate-modal'" [backgroundColor]="'#F3F3F7'"
   [class]="['h-100', 'p-4']" [style]="{ width: '1000px', left: 'calc(50% - 500px)' }" #estimateAddItemPopup>
   <twineworkspace-add-estimate-item *ngIf="showAddItemScreen" [id]="'add-item-estimate'" [hideTakeoffSection]="true"
-    (okClicked)="hideAddItemPopup($event, 'ok')" (cancelClicked)="hideAddItemPopup($event, 'cancel')" #estimateAddItem>
+    (okClicked)="hideAddItemPopup($event, true)" (cancelClicked)="hideAddItemPopup($event, false)" #estimateAddItem>
   </twineworkspace-add-estimate-item>
 </twineworkspace-bs-component-modal>
 <twineworkspace-spinner [loading]="estimateItemAddInProgress"></twineworkspace-spinner>

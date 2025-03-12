@@ -7,6 +7,7 @@ import { TranslocoService } from '@ngneat/transloco';
   templateUrl: './status-cell-template.component.html',
   styleUrls: ['./status-cell-template.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class StatusCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;

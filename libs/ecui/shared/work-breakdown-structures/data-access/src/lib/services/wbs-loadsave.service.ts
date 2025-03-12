@@ -3,7 +3,7 @@ import { WbsTypeService } from "../services/wbstype.service";
 import { WbsService } from "../services/wbs.service";
 import { BehaviorSubject, Observable, Subject, forkJoin, of, throwError } from "rxjs";
 import { WbsTypeDto } from "../models/dto/wbstype";
-import { WbsItemDto} from "../models/dto/wbs";
+import { WbsItemDto} from "../models/dto/wbsitem";
 import { catchError, map, tap } from "rxjs/operators";
 import { WbsType, WbsItem, WbsHierarchy } from "../models/viewmodel/wbs-hierarchy-type-item";
 import { FieldUtils, JsonPatch } from "@hcworkspace/ecui/utils-common";
@@ -50,6 +50,7 @@ export class WbsLoadSaveService  {
   public readonly wbsItemsImportFailed$ = new BehaviorSubject<{id: string, error: HttpErrorResponse}>(null);
   public readonly wbsItemsImported$ = new BehaviorSubject<boolean>(null);
 
+  public readonly wbsItemIntersectsLoadFailed$ = new BehaviorSubject<HttpErrorResponse>(null);
   public readonly wbsHierarchiesLoadFailed$ = new BehaviorSubject<HttpErrorResponse>(null);
   public readonly isWbsHierarchiesLoaded$ = new BehaviorSubject<boolean>(null);
   unsubscribe = new Subject<void>();
@@ -282,6 +283,9 @@ export class WbsLoadSaveService  {
           return of([]);
         }), 
         map(parts => {
+          if (parts == undefined || parts.length == 0 ||  parts[0] == undefined)
+            return [];
+
           this.buildWbsHierarchiesFromDtos(parts[0], parts[1]);
           this.allWbsHierarchiesAreLoaded = true;
           this.isWbsHierarchiesLoaded$.next(true);
@@ -307,7 +311,7 @@ export class WbsLoadSaveService  {
         }), 
         map(parts => {
           if (parts == undefined || parts[0] == undefined)
-            return undefined;
+            return [];
           
           const wbsTypesDtos = parts[0];
           return wbsTypesDtos.filter(wt => WbsTypeDto.isHierarchyWbsType(wt)).map(dto => new WbsHierarchy(dto)); 
@@ -325,10 +329,19 @@ export class WbsLoadSaveService  {
         // this returns wbsTypeDtos with the wbsItems already loaded
         this.wbsTypeService.getWbsTypesByRootWorkBreakDownTypeId(wbsHierarchyId),
         ])
-        .pipe(map(parts => {
-          const wbsHierarchy = this.buildWbsHierarchyFromWbsTypeDtosWithItems(parts[0]);
-          return wbsHierarchy;
-        }));
+        .pipe(
+          catchError((error) => {
+            this.wbsHierarchiesLoadFailed$.next(error);
+            return of([]);
+          }), 
+          map(parts => {
+            if (parts == undefined || parts[0] == undefined)
+              return undefined;
+  
+            const wbsHierarchy = this.buildWbsHierarchyFromWbsTypeDtosWithItems(parts[0]);
+            return wbsHierarchy;
+          })
+        )
     }
   
     private buildWbsHierarchiesFromDtos(wbsTypeDtos: WbsTypeDto[], wbsItemDtos?: WbsItemDto[]): WbsHierarchy[] {
@@ -442,7 +455,6 @@ export class WbsLoadSaveService  {
           }
 
           this.wbsItemCreated$.next(wbsItem);
-          //this.addWbsItemFromDto(result);
         }, 
         error: (error) => {
           this.wbsItemCreateFailed$.next({id: wbsItem.id, error: error});
@@ -452,7 +464,18 @@ export class WbsLoadSaveService  {
 
 
     getAllWbsEstimateIntersects(estimateId: string): Observable<WbsEstimateIntersectDto[]> {
-      return this.wbsItemService.getAllWbsEstimateIntersects(estimateId);
+      return this.wbsItemService.getAllWbsEstimateIntersects(estimateId).pipe(
+        catchError((error) => {
+          this.wbsItemIntersectsLoadFailed$.next(error);
+          return of([]);
+        }), 
+        map(wbsEstimateIntersectDtos => {
+          if (wbsEstimateIntersectDtos == undefined)
+            return [];
+          
+          return wbsEstimateIntersectDtos; 
+        })
+      );
     }
 
     addOrUpdateWbsEstimateIntersects(intersects: WbsEstimateIntersectDto[]): Observable<WbsEstimateIntersectDto[]> {

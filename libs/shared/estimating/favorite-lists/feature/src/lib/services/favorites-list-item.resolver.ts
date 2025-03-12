@@ -48,12 +48,17 @@ export class FavoritesListItemResolver implements ContentListItemResolver {
             map((item) => {
               if (!item) return null;
 
-              const { catalogNumber, size, itemType, manufacturerName } = item.itemProps || {};
+              const { catalogNumber, size,  itemType, manufacturerName, material, color, finish, installationType } = item.itemProps || {};
+
               return {
                 description: item.itemDescription,
                 sourceIdentifier: item.itemId,
                 source: provider.providerKey,
                 itemProps: {
+                  installationType,
+                  material,
+                  color,
+                  finish,
                   catalogNumber,
                   size,
                   itemType,

@@ -24,11 +24,9 @@ import { SearchStateService as SearchFeatureStateServiceInterface } from '@hcwor
 import { SearchFeatureStateService } from './module-services/search-feature-state.service';
 import { StateService as OrdersDataAccessStateServiceInterface } from '@hcworkspace/sxui/orders/data-access';
 import { OrdersDataAccessStateService } from './module-services/orders-data-access-state.service';
-import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import {
   SharedApplicationSettingsDataAccessModule,
 } from '@hcworkspace/shared/application-settings/data-access';
-import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 import {
   SharedContentDistributorManagementFeatureModule,
   StateService as SharedContentDistributorManagementStateServiceInterface,
@@ -79,12 +77,10 @@ import { AppComponent } from './app.component';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { jobContentsConfig } from './module-configs/job-contents-config';
 import { featureFlagsConfig } from './module-configs/feature-flags.config';
-import { loggerConfig } from './module-configs/logger.config';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { navigationConfig } from './module-configs/navigation.config';
 import { projectsConfig } from './module-configs/projects.config';
-import { ApplicationSettingsStateService } from './module-services/application-settings-state.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { ProcurementProjectsStateService } from './module-services/procurement-projects-state.service';
 import { TermsStateService } from './module-services/terms-state.service';
@@ -133,7 +129,6 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
       loader: TranslocoHttpLoader
     }),
     provideTranslocoLocale(),
-    { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsStateService },
     { provide: SharedContentPricingStateServiceInterface, useExisting: SharedContentPricingStateService },
     {
       provide: SharedContentDistributorManagementStateServiceInterface,
@@ -217,7 +212,6 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
     SharedTermsOfServiceDataAccessModule,
     TranslocoModule,
     TranslocoLocaleModule,
-    SharedLegacyLoggerModule.forRoot(loggerConfig),
     SharedApplicationLoginOrchestrationDataAccessModule,
     SharedLegacyUiModule,
     SharedUserInterfaceMepNavigationBreadcrumbsModule,

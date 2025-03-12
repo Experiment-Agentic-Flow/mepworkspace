@@ -15,6 +15,7 @@ import { AnnotationSettingsTabType, CurrentSelectionResult } from '../../../../m
   selector: 'sysque-annotation-settings-tab',
   templateUrl: './annotation-settings-tab.component.html',
   styleUrls: ['./annotation-settings-tab.component.scss'],
+  standalone: false
 })
 export class AnnotationSettingsTabComponent implements OnInit, OnDestroy,  IAnnotationSettingsInterface {
   @Input() dataLoaded: Observable<void>;  // Receive event from parent

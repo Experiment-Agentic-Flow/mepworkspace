@@ -57,6 +57,10 @@ export class AnnotationsSelectors {
     return state.drawingId;
   });
 
+  private readonly getLoaded = createSelector(this.getAnnotationsState, (state: AnnotationsState) => {
+    return state.loaded;
+  });
+
   readonly getAnnotationGroups = createSelector(
     this.getPersistentAnnotationGroups,
     this.getPendingAnnotationGroups,
@@ -70,6 +74,25 @@ export class AnnotationsSelectors {
       }
 
       return allAnnotationGroups.sort((a, b) => a.order - b.order);
+    }
+  );
+
+  private readonly getVisibleAnnotationGroups = createSelector(this.getAnnotationGroups, (annotationGroups) => {
+    return annotationGroups.filter((group) => group.annotations[0].visible);
+  });
+
+  readonly getAnnotationLoadData = createSelector(
+    this.getDrawingId,
+    this.getAnnotationGroups,
+    this.getLoaded,
+    (drawingId, annotationGroups, loaded) => {
+      return loaded
+        ? {
+            drawingId,
+            annotationGroups,
+            loaded: true as const,
+          }
+        : { drawingId, loaded: false as const };
     }
   );
 
@@ -338,11 +361,6 @@ export class AnnotationsSelectors {
     (state) => state.isEstimatingFilteringEnabled
   );
 
-  readonly getIsMeasurementReportInProgress = createSelector(
-    this.getAnnotationsState,
-    (state) => state.isMeasurementReportInProgress
-  );
-
   readonly getCurrentAdderOrElevationValue = createSelector(
     this.getAnnotationsState,
     (state) => state.currentAdderOrElevationValue
@@ -361,7 +379,7 @@ export class AnnotationsSelectors {
 
   readonly getBaseFilters = createSelector(this.getAnnotationsState, (state) => state.baseFilters);
 
-  readonly getFilterableAnnotationGroups = createSelector(this.getAnnotationGroups, (annotationGroups) => {
+  readonly getFilterableAnnotationGroups = createSelector(this.getVisibleAnnotationGroups, (annotationGroups) => {
     if (!this.selectedSubJob()) {
       return annotationGroups;
     }

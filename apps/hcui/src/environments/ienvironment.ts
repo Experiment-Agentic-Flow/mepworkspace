@@ -8,7 +8,6 @@ export interface IEnvironment {
   readonly production: boolean;
   readonly region: 'NA' | 'EU';
   readonly type: 'dev' | 'stg' | 'prod';
-  readonly showToasts: boolean;
   readonly tpaasUrl: string;
   readonly redirectUrl: string;
   readonly clientIdQ: string;
@@ -31,12 +30,10 @@ export interface IEnvironment {
     drawingCompareFeatureCount: number;
     drawingCompareFeaturePercent: number;
   };
-  readonly extendedProjectsURI: string;
   readonly featureFlagURI: string;
   readonly ipServiceURI: string;
   readonly licenseFeatures: Array<Feature>;
   readonly lmpURI: string;
-  readonly loggerURI: string;
   readonly logoutUrl: string;
   readonly myTrimbleURI: string;
   readonly organizerURI: string;
@@ -57,7 +54,6 @@ interface IEnvironmentFeatures {
   addersElevation: boolean;
   settings: boolean;
   layerTemplates: boolean;
-  autoCountTool: boolean;
   automateTakeoffTool: boolean;
   areaTool: boolean;
   mergeSplit: boolean;
@@ -81,7 +77,6 @@ export class IEnvironmentTest implements IEnvironment {
   production = null;
   type = null;
   region = null;
-  showToasts = null;
   tpaasUrl = null;
   redirectUrl = null;
   clientIdQ = null;
@@ -97,12 +92,10 @@ export class IEnvironmentTest implements IEnvironment {
   connectLicensesURI = null;
   connectEcomURI = null;
   drawingCompareSettings = null;
-  extendedProjectsURI = null;
   featureFlagURI = null;
   ipServiceURI = null;
   licenseFeatures = null;
   lmpURI = null;
-  loggerURI = null;
   logoutUrl = null;
   myTrimbleURI = null;
   organizerURI = null;

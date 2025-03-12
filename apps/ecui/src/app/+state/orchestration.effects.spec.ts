@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { StateService, UserAppSettingManager, UserDataModelValue } from '@hcworkspace/ecui/shared/components';
+import { StateService, UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
+import { UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 import { EstimateCreated, EstimatesActionTypes, SelectEstimate } from '@hcworkspace/ecui/shared/estimates/data-access';
 import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
@@ -33,7 +34,8 @@ describe('OrchestrationEffects', () => {
             selectedCostCenterId: '1',
             selectedWbsHierarchyId: '1',
           },
-          settings: { dontAskClipboardFF: false, Views: {} },
+          application: { dontAskClipboardFireFox: false},
+          views: { pinnedViews: [], userViews: [], defaultViewId: "" },
           itemsOrAssembliesSelections: [{ selectedCostLibraryId: '1', itemsSelected: true }],
         },
       }),

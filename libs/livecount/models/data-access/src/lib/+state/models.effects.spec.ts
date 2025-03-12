@@ -247,6 +247,24 @@ describe(ModelsEffects.name, () => {
         mapTemplateToSettingsGroup(template)
       );
     });
+
+    it('should dispatch saveTemplateFailure when api fails to save', () => {
+      const { template, appSetting: response } = getSampleTemplateAndAppSettingData();
+      const saveSpy = jest
+        .spyOn(applicationSettingsGroupService, 'saveApplicationSettingsGroup')
+        .mockReturnValueOnce(throwError(() => {}));
+
+      actions = hot('-a-|', { a: ModelsActions.saveTemplate({ template }) });
+      const expected = hot('-a-|', {
+        a: ModelsActions.saveTemplateFailure({ template }),
+      });
+
+      expect(effects.saveTemplate$).toBeObservable(expected);
+      expect(saveSpy).toHaveBeenCalledWith(
+        `${customerId}.${applicationId}.${MODELS_TEMPLATE_APP_SETTING_KEY}`,
+        mapTemplateToSettingsGroup(template)
+      );
+    });
   });
 
   describe('getAllTemplates$', () => {
@@ -302,7 +320,116 @@ describe(ModelsEffects.name, () => {
       });
     });
   });
+
+  describe('deleteTemplate$', () => {
+    it('should dispatch deleteTemplateSuccess', () => {
+      const { template } = getSampleTemplateAndAppSettingData();
+      const deleteSpy = jest
+        .spyOn(applicationSettingsGroupService, 'deleteApplicationSettingById')
+        .mockReturnValue(of(true));
+
+      actions = hot('-a-|', { a: ModelsActions.deleteTemplate({ template }) });
+      const expected = hot('-a-|', {
+        a: ModelsActions.deleteTemplateSuccess({ template }),
+      });
+
+      expect(effects.deleteTemplate$).toBeObservable(expected);
+      expect(deleteSpy).toHaveBeenCalledWith(
+        `${customerId}.${applicationId}.${MODELS_TEMPLATE_APP_SETTING_KEY}`,
+        template.id
+      );
+    });
+
+    it('should dispatch deleteTemplateFailure when api fails to delete', () => {
+      const { template } = getSampleTemplateAndAppSettingData();
+      const deleteSpy = jest
+        .spyOn(applicationSettingsGroupService, 'deleteApplicationSettingById')
+        .mockReturnValueOnce(throwError(() => {}));
+
+      actions = hot('-a-|', { a: ModelsActions.deleteTemplate({ template }) });
+      const expected = hot('-a-|', {
+        a: ModelsActions.deleteTemplateFailure({ template }),
+      });
+
+      expect(effects.deleteTemplate$).toBeObservable(expected);
+      expect(deleteSpy).toHaveBeenCalledWith(
+        `${customerId}.${applicationId}.${MODELS_TEMPLATE_APP_SETTING_KEY}`,
+        template.id
+      );
+    });
+
+    it('should dispatch deleteTemplateFailure when api returns false', () => {
+      const { template } = getSampleTemplateAndAppSettingData();
+      const deleteSpy = jest
+        .spyOn(applicationSettingsGroupService, 'deleteApplicationSettingById')
+        .mockReturnValue(of(false));
+
+      actions = hot('-a-|', { a: ModelsActions.deleteTemplate({ template }) });
+      const expected = hot('-a-|', {
+        a: ModelsActions.deleteTemplateFailure({ template }),
+      });
+
+      expect(effects.deleteTemplate$).toBeObservable(expected);
+      expect(deleteSpy).toHaveBeenCalledWith(
+        `${customerId}.${applicationId}.${MODELS_TEMPLATE_APP_SETTING_KEY}`,
+        template.id
+      );
+    });
+  });
+
+  describe('updateTemplate$', () => {
+    it('should dispatch updateTemplateSuccess', () => {
+      const { template, appSetting: response } = getSampleTemplateAndAppSettingData();
+      const updateSpy = jest
+        .spyOn(applicationSettingsGroupService, 'updateApplicationSettingById')
+        .mockReturnValue(of(response));
+
+      actions = hot('-a-|', { a: ModelsActions.updateTemplate({ template }) });
+      const expected = hot('-a-|', {
+        a: ModelsActions.updateTemplateSuccess({ template: mapSettingsGroupToTemplate(response) }),
+      });
+
+      expect(effects.updateTemplate$).toBeObservable(expected);
+      expect(updateSpy).toHaveBeenCalledWith(
+        `${customerId}.${applicationId}.${MODELS_TEMPLATE_APP_SETTING_KEY}`,
+        template.id,
+        'Value',
+        {
+          itemTypes: template.itemTypes,
+          modelProperties: template.modelProperties,
+          quantityMappings: template.quantityMappings,
+          groupProperties: template.groupProperties,
+        }
+      );
+    });
+
+    it('should dispatch updateTemplateFailure when api fails to update', () => {
+      const { template } = getSampleTemplateAndAppSettingData();
+      const updateSpy = jest
+        .spyOn(applicationSettingsGroupService, 'updateApplicationSettingById')
+        .mockReturnValueOnce(throwError(() => new Error('API Error')));
+
+      actions = hot('-a-|', { a: ModelsActions.updateTemplate({ template }) });
+      const expected = hot('-a-|', {
+        a: ModelsActions.updateTemplateFailure({ template }),
+      });
+
+      expect(effects.updateTemplate$).toBeObservable(expected);
+      expect(updateSpy).toHaveBeenCalledWith(
+        `${customerId}.${applicationId}.${MODELS_TEMPLATE_APP_SETTING_KEY}`,
+        template.id,
+        'Value',
+        {
+          itemTypes: template.itemTypes,
+          modelProperties: template.modelProperties,
+          quantityMappings: template.quantityMappings,
+          groupProperties: template.groupProperties,
+        }
+      );
+    });
+  });
 });
+  
 
 function getSampleTemplateAndAppSettingData(): { template: Template; appSetting: ApplicationSettingsGroup } {
   const template: Template = {
