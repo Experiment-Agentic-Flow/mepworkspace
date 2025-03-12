@@ -33,7 +33,8 @@ export interface DownloadState {
 
 export interface DownloadFilesData {
   screenType: string;
-  ids: string[];
+  filesIds: string[];
+  productsIds?: number[];
 }
 
 export interface DownloadFilesInitState {

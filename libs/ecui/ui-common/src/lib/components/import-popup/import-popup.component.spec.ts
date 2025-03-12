@@ -1,10 +1,11 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ImportOptions, ImportPopupComponent } from './import-popup.component';
 import { HttpClientModule } from '@angular/common/http';
-import { KeyboardEventKey, UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { KeyboardEventKey } from '../common/keyboard';
+import { UiCommonModule } from '../../ui-common.module';
 
 describe(ImportPopupComponent.name, () => {
   let component: ImportPopupComponent;

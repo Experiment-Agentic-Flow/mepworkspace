@@ -9,7 +9,10 @@ import { EventEmitter } from '@angular/core';
 import { of } from 'rxjs';
 import { StateService } from "../../application-services/state.service";
 import { HttpClientModule } from '@angular/common/http';
-import { UiCommonModule, MoreKeys, KeyboardEventKey, ViewColumnInfo, ViewInfo, ViewInfoKeys, ViewInfoOperations, ViewInfoType } from '@hcworkspace/ecui/ui-common';
+import { UiCommonModule } from '../../ui-common.module';
+import { MoreKeys } from '../more-menu/more-menu.component';
+import { KeyboardEventKey } from '../common/keyboard';
+import { ViewColumnInfo, ViewInfo, ViewInfoKeys, ViewInfoOperations, ViewInfoType } from '../../view/view-info';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 
 describe(ViewPopupComponent.name, () => {

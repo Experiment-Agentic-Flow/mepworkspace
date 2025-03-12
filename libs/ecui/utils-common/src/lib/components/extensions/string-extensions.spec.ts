@@ -205,6 +205,11 @@ describe('StringExtensions', () => {
     expect(str.trimRight()).toBe('A123');
   });
 
+  it('string trimExtraSpaces', () => {
+    const str = 'A1    23';
+    expect(str.trimExtraSpaces()).toBe('A1 23');
+  });
+    
   it('string to TitleCase', () => {
     const str = 'd c';
     expect(str.toTitleCase()).toBe('D CD');
@@ -224,26 +229,25 @@ describe('StringExtensions', () => {
     expect(''.toIdentifier()).toBe('');
   });
 
-  // it('string replaceAll', () => {
-  //   const str0 = "quick";
-  //   let result = str0.replaceAll("quick", "fast");
-  //   expect(result).toBe("fast");    
+  it('string replaceAll', () => {
+    const str0 = "quick";
+    let result = str0.replaceAll("quick", "fast");
+    expect(result).toBe("fast");    
     
-  //   const str1 = "the quick fox chased the quicksilver very quick";
-  //   result = str1.replaceAll("quick", "fast");
-  //   expect(result).toBe("the fast fox chased the fastsilver very fast");
+    const str1 = "the quick fox chased the quicksilver very quickly";
+    result = str1.replaceAll("quick", "fast");
+    expect(result).toBe("the fast fox chased the fastsilver very fastly");
 
-  //   const str2 = "quickquick!";
-  //   result = str2.replaceAll("quick", "fast");
-  //   expect(result).toBe("fastfast!");
+    const str2 = "quickquick!";
+    result = str2.replaceAll("quick", "fast");
+    expect(result).toBe("fastfast!");
 
-  //   const str3 = "squick";
-  //   result = str3.replaceAll("quick", "fast");
-  //   expect(result).toBe("sfast");
+    const str3 = "squick";
+    result = str3.replaceAll("quick", "fast");
+    expect(result).toBe("sfast");
 
-  //   const str4 = "a quirky day";
-  //   result = str4.replaceAll("quick", "fast");
-  //   expect(result).toBe("a quirky day");
-
-  // });  
+    const str4 = "a quirky day";
+    result = str4.replaceAll("quick", "fast");
+    expect(result).toBe("a quirky day");
+  });  
 });

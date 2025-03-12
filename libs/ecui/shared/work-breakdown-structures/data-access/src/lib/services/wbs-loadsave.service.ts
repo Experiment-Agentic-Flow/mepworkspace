@@ -3,7 +3,7 @@ import { WbsTypeService } from "../services/wbstype.service";
 import { WbsService } from "../services/wbs.service";
 import { BehaviorSubject, Observable, Subject, forkJoin, of, throwError } from "rxjs";
 import { WbsTypeDto } from "../models/dto/wbstype";
-import { WbsItemDto} from "../models/dto/wbs";
+import { WbsItemDto} from "../models/dto/wbsitem";
 import { catchError, map, tap } from "rxjs/operators";
 import { WbsType, WbsItem, WbsHierarchy } from "../models/viewmodel/wbs-hierarchy-type-item";
 import { FieldUtils, JsonPatch } from "@hcworkspace/ecui/utils-common";

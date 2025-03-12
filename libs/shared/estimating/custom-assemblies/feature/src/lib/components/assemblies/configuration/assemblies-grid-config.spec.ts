@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { AssembliesGridColumnDefinition } from './assemblies-grid-column-definition';
 import { AssembliesGridConfig } from './assemblies-grid-config';
 import { TranslocoService } from '@ngneat/transloco';
-import { ASSEMBLY_CATEGORIES } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 
 describe('AssembliesGridConfig', () => {
   beforeEach(() => {
@@ -40,7 +40,7 @@ describe('AssembliesGridConfig', () => {
         caption: 'designationDescription',
       })
 
-      const gridOptions = config.getGridOptions(ASSEMBLY_CATEGORIES.ASSEMBLY);
+      const gridOptions = config.getGridOptions(AssemblyCategory.Assembly);
       expect(gridOptions.columns.length).toEqual(dataFields.length);
       expect(assemblySpy).toHaveBeenCalled();
       expect(designationSpy).not.toHaveBeenCalled();
@@ -62,7 +62,7 @@ describe('AssembliesGridConfig', () => {
           })
     
   
-        const gridOptions = config.getGridOptions(ASSEMBLY_CATEGORIES.DESIGNATION);
+        const gridOptions = config.getGridOptions(AssemblyCategory.Designation);
         expect(gridOptions.columns.length).toEqual(dataFields.length);
         expect(assemblySpy).not.toHaveBeenCalled();
         expect(designationSpy).toHaveBeenCalled();

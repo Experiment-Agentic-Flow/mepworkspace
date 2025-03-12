@@ -5,7 +5,7 @@ export * from './lib/constants/search.constant';
 export * from './lib/enums/download/download-screen.enum';
 export * from './lib/enums/form/form-valid-types';
 export * from './lib/enums/popup/downloads-popup-content-type.enum';
-export * from './lib/enums/popup/file-replace-popup.enum';
+export * from './lib/enums/popup/popup-response.enum';
 export * from './lib/enums/popup/popup-type.enum';
 export * from './lib/enums/product/product-file-type.enum';
 export * from './lib/enums/product/product-tile-position.enum';
