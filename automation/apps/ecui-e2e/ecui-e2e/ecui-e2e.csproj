@@ -24,6 +24,7 @@
     <ProjectReference Include="..\..\..\MEP.automation.navigation\MEP.automation.navigation.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.authentication\MEP.automation.authentication.csproj" />
     <ProjectReference Include="..\..\..\shared\MEP.automation.core\MEP.automation.core.csproj" />
+    <ProjectReference Include="..\..\..\shared\MEP.automation.project\MEP.automation.project.csproj" />
   </ItemGroup>
   <ItemGroup>
     <None Update="AppExecutionEnv.json">
@@ -66,6 +67,7 @@
     </Compile>
   </ItemGroup>
   <ItemGroup>
+    <Folder Include="Features\Login\" />
     <Folder Include="Features\Projects\" />
     <Folder Include="TestData\Images\" />
   </ItemGroup>

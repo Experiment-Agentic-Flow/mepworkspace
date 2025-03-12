@@ -1,8 +1,8 @@
-import { McaaAuthDetails } from './../models/mcaa-auth-details.model';
 import { TestBed } from "@angular/core/testing";
-import { HcuiMcaaApiService } from "./hcui-mcaa-api.service";
+import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/models';
 import { MockStore, provideMockStore } from "@ngrx/store/testing";
 import { mcaaQuery } from '../+state/mcaa.selectors';
+import { HcuiMcaaApiService } from "./hcui-mcaa-api.service";
 
 describe('HcuiMcaaApiService', () => {
   let service: HcuiMcaaApiService;

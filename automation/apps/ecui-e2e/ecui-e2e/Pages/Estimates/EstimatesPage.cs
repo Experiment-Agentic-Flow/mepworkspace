@@ -11,7 +11,7 @@ namespace ecui_e2e.Pages.Estimates
 
     #region // By Locators
 
-    private By _byCreateEstimateButton = By.Id("add-estimate");
+    private By _byCreateEstimateButton = By.Id("add-estimateButton");
 
     #endregion // By Locators
 
@@ -20,5 +20,6 @@ namespace ecui_e2e.Pages.Estimates
     public void ClickCreateEstimateButton() => ActionsHelper.Click(_byCreateEstimateButton);
 
     #endregion // Methods
+    public void WaitUntilAddEstimateButtonIsVisible() => ActionsHelper.IsElementVisible(_byCreateEstimateButton);
   }
 }
