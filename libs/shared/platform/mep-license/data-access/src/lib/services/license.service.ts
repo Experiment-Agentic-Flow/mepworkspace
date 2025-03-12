@@ -1,6 +1,5 @@
 import { HttpClient, HttpResponse } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import {
   Customer,
   Feature,
@@ -12,6 +11,7 @@ import { forkJoin, Observable, of } from 'rxjs';
 import { catchError, map, retry } from 'rxjs/operators';
 import { MepLicenseConfig } from '../config/mep-license.config';
 import { LICENSE_BASE_URI } from '@hcworkspace/shared/platform/mep-license/tokens';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Injectable({
   providedIn: 'root',
@@ -21,7 +21,7 @@ export class LicenseService {
     @Inject(MepLicenseConfig) private env: MepLicenseConfig,
     @Inject(LICENSE_BASE_URI) private licenseBaseURI,
     private httpClient: HttpClient,
-    private logsFacade: LogsFacade
+    private mepToastService: MepToastService
   ) {}
 
   getCustomers(isLicenseV4Enabled: boolean): Observable<Customer[]> {
@@ -29,8 +29,8 @@ export class LicenseService {
     this.env.features.forEach((feature) => {
       customers$.push(
         this.getCustomerData(feature, isLicenseV4Enabled).pipe(
-          catchError((error) => {
-            this.logsFacade.saveLog(`Get customer failed: ${error.message}`, 'error');
+          catchError(() => {
+            this.mepToastService.error('Something went wrong. Please try again later.');
             return of([]);
           })
         )
