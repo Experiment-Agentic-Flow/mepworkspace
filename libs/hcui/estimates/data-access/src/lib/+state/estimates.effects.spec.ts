@@ -804,8 +804,7 @@ describe('HcuiEstimatesEffects', () => {
       const effects = TestBed.inject(HcuiEstimatesEffects);
 
       actions$ = of(action);
-
-      estimatesFacade.selectedEstimate$ = of(null);
+    
       estimatesFacade.selectedEstimate$ = of(estimate);
 
       expect(actions$).toSatisfyOnFlush(() => {
@@ -813,7 +812,6 @@ describe('HcuiEstimatesEffects', () => {
           expect(result).toEqual(HcuiEstimateActions.startCopyEstimateTakeoff());
         });
       });
-
     });
 
     it('should dispatch setIsInvalidMcaaToken with invalid flag true when setIsOnCopyEstimateTakeoff is true and selectedEstimate is valid and has invalid token', () => {
@@ -825,7 +823,6 @@ describe('HcuiEstimatesEffects', () => {
 
       actions$ = of(action);
 
-      estimatesFacade.selectedEstimate$ = of(null);
       estimatesFacade.selectedEstimate$ = of(estimate);
 
       expect(actions$).toSatisfyOnFlush(() => {
