@@ -52,10 +52,10 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _waitHelper.PowerNap("large");
     }
 
-    public void SelectLayerByNameFromDropdown()
+    public void SelectLayerByNameFromDropdown(string layerName)
     {
       _canvasLayerPage.ClickLayerDropdown();
-      _canvasLayerPage.ClickSpecificRecordLayerComboBox("LCN Auto Layer");
+      _canvasLayerPage.ClickSpecificRecordLayerComboBox(layerName);
     }
 
     public void SelectUpdatedLayerByNameFromAnnotationPropertiesSidePanel(string layerName)

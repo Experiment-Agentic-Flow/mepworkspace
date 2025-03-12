@@ -1,11 +1,11 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { UserSettingsData } from '@hcworkspace/shared/platform/user-settings-model';
 import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { UserSettingsConfig } from '../config/user-settings.config';
 import { APPLICATION_SETTINGS_BASE_URI } from '@hcworkspace/shared/application-settings/tokens';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Injectable({
   providedIn: 'root',
@@ -15,7 +15,7 @@ export class UserSettingsService {
     @Inject(APPLICATION_SETTINGS_BASE_URI) private applicationSettingsBaseURI,
     private userSettingsConfig: UserSettingsConfig,
     private httpClient: HttpClient,
-    private logsFacade: LogsFacade
+    private mepToastService: MepToastService
   ) {}
 
   getUserAppAndCustomerData() {
@@ -54,7 +54,7 @@ export class UserSettingsService {
 
   private handleError(operation, error): Observable<any> {
     console.error(error);
-    this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
+    this.mepToastService.error('Something went wrong. Please try again later.');
     return throwError(error);
   }
 }

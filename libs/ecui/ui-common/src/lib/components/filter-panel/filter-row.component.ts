@@ -3,11 +3,12 @@ import { Guid } from 'guid-typescript';
 import { DataTypeUtils, DisplayCategory, FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { DataType, FieldInfo } from "@hcworkspace/ecui/utils-common-model";
 import { FilterModel } from './filter-model';
-import { FilterChangeEvent, FilterChangeTypes, FilterItem } from 'libs/ecui/ui-common/src/lib/components/filters/filter-conditions/filter-source';
-import { FieldListDropdownComponent } from 'libs/ecui/ui-common/src/lib/components/field-list-dropdown/field-list-dropdown.component';
-import { FieldChooserFieldInfo } from 'libs/ecui/ui-common/src/lib/components/field-list/field-list.model';
-import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
-import { ViewConditionInfo } from "@hcworkspace/ecui/ui-common";
+import { FilterItem } from '../../components/filters/filter-conditions/filter-source';
+import { FilterChangeEvent, FilterChangeTypes } from '@hcworkspace/ecui/ui-common-model';
+import { FieldListDropdownComponent } from '../../components/field-list-dropdown/field-list-dropdown.component';
+import { FieldChooserFieldInfo } from '../../components/field-list/field-list.model';
+import { KeyboardEventKey } from '../../components/common/keyboard';
+import { ViewConditionInfo } from "../../view/view-info";
 
 @Component({
   selector: 'twineworkspace-filter-row',

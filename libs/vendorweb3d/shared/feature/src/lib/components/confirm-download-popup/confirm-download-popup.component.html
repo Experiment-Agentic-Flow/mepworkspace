@@ -1,0 +1,10 @@
+<mep-base-popup [visible]="true" [popupConfig]="popupConfig" (closePopup)="close()">
+  <div popup-title>
+    <mep-confirm-download-popup-title (closePopup)="close()"></mep-confirm-download-popup-title>
+  </div>
+
+  <div class="popup-content-container" popup-body>
+    <div class="description">{{ description }}</div>
+    <mep-confirm-download-popup-actions (download)="download()" (cancel)="close()"></mep-confirm-download-popup-actions>
+  </div>
+</mep-base-popup>

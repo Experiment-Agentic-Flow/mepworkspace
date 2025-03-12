@@ -1,4 +1,4 @@
-import { WbsItemDto} from '../models/dto/wbs';
+import { WbsItemDto} from '../models/dto/wbsitem';
 import { WbsItemsAction, WbsItemsActionTypes } from './wbs-items.actions';
 
 export const WBSITEMS_FEATURE_KEY = 'wbsItems';
