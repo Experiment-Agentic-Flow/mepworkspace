@@ -63,6 +63,7 @@ import { SxmobileRequisitionsFeatureModule } from '@hcworkspace/sxmobile/requisi
 import { SxmobileQuickListFeatureModule } from '@hcworkspace/sxmobile/quick-list/feature';
 import { NavigationBarComponent } from './navigation-bar/navigation-bar.component';
 import { SxmobileSharedFeatureModule } from '@hcworkspace/sxmobile/shared/feature';
+import { ErrorHandlingInterceptorService } from './module-services/error-handling-interceptor.service';
 
 @NgModule({
   declarations: [AppComponent, SidebarComponent, NavigationBarComponent],
@@ -125,6 +126,11 @@ import { SxmobileSharedFeatureModule } from '@hcworkspace/sxmobile/shared/featur
     {
       provide: TERMS_CONFIG_COMMON_TAG,
       useFactory: () => env.environment.termsCommonTag,
+    },
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: ErrorHandlingInterceptorService,
+      multi: true,
     },
     {
       provide: HTTP_INTERCEPTORS,

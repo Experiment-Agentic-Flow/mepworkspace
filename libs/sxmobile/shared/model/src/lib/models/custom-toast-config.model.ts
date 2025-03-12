@@ -1,4 +1,5 @@
 import { CustomToastTypesEnum } from '../enums/custom-toast-types.enum';
+import { PositionConfig } from 'devextreme/animation/position';
 
 export interface CustomToastConfig {
   message: string;
@@ -8,6 +9,7 @@ export interface CustomToastConfig {
     | CustomToastTypesEnum.CustomWarning;
   duration?: number;
   width?: number;
+  height?: number;
   closeOnClick?: boolean;
   hideOnOutsideClick?: boolean;
   actionButton?: {
@@ -16,4 +18,5 @@ export interface CustomToastConfig {
   };
   showCloseButton?: boolean;
   closeActionCallback?: () => void;
+  position?: PositionConfig;
 }
