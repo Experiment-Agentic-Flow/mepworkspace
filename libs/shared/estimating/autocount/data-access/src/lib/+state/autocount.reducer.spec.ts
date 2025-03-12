@@ -21,6 +21,7 @@ import {
   closeContext,
   commitPendingMissedSymbols,
   createPatternSearch,
+  defineAISymbolRequest,
   definePrimarySearch,
   defineRepeatSearch,
   defineSecondarySearch,
@@ -29,6 +30,7 @@ import {
   deletePatternSearchMatches,
   deletePatternSubSearch,
   deletePatternSubSearchFailure,
+  drawAISymbolRequest,
   drawPrimarySearch,
   drawResults,
   drawSecondarySearch,
@@ -1713,6 +1715,37 @@ describe('Autocount Reducer', () => {
       ]);
       expect(result.activeDrawingSearches).toEqual([]);
       expect(result.pendingMissedSymbolsData).toBeUndefined();
+    });
+  });
+
+  describe('on drawAISymbolRequest', () => {
+    it('should change the activeContext to DrawingAISymbolRequest', () => {
+      const state = {
+        activeContext: { type: AutocountContextType.None },
+      } as AutocountState;
+
+      const result = autocountReducer(state, drawAISymbolRequest());
+
+      expect(result.activeContext).toEqual({ type: AutocountContextType.DrawingAISymbolRequest });
+    });
+  });
+
+  describe('on defineAISymbolRequest', () => {
+    it('should change the activeContext to DefiningAISymbolRequest', () => {
+      const state = {
+        activeContext: { type: AutocountContextType.None },
+      } as AutocountState;
+
+      const area = {
+        patternX: 1,
+        patternY: 2,
+        patternWidth: 3,
+        patternHeight: 4,
+      } as PatternSearchArea;
+
+      const result = autocountReducer(state, defineAISymbolRequest(area));
+
+      expect(result.activeContext).toEqual({ type: AutocountContextType.DefiningAISymbolRequest, area });
     });
   });
 });
