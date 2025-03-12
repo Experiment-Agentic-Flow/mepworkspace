@@ -70,11 +70,11 @@ namespace MEP.automation.settings.Pages
 
     public string ReturnTextErrorMessagesNewLayerTemplate(int index) => ActionsHelper.ReturnText(_byErrorMessagesNewLayerTemplate, index: index);
 
-    public string ReturnTextLayerTemplateListRowDescription() => ActionsHelper.ReturnText(_byLayerTemplateListRowProperty, index: 2);
+    public string ReturnTextLayerTemplateListRowDescription(int index) => ActionsHelper.ReturnText(_byLayerTemplateListRowProperty, index: index);
 
-    public string ReturnTextLayerTemplateListRowIndustry() => ActionsHelper.ReturnText(_byLayerTemplateListRowProperty, index: 1);
+    public string ReturnTextLayerTemplateListRowIndustry(int index) => ActionsHelper.ReturnText(_byLayerTemplateListRowProperty, index: index);
 
-    public string ReturnTextLayerTemplateListRowName() => ActionsHelper.ReturnText(_byLayerTemplateListRowProperty, index: 0);
+    public string ReturnTextLayerTemplateListRowName(int index) => ActionsHelper.ReturnText(_byLayerTemplateListRowProperty, index: index);
 
     public void SendKeysDescriptionTextField(string description)
     {

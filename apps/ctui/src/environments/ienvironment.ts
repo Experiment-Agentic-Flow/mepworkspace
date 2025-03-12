@@ -10,7 +10,6 @@ export interface IEnvironment {
   readonly consumerKey: string;
   readonly featureFlagURI: string;
   readonly licenseFeatures: Array<Feature>;
-  readonly loggerURI: string;
   readonly logoutUrl: string;
   readonly logRocketKey: string;
   readonly productId: string;
@@ -18,7 +17,6 @@ export interface IEnvironment {
   readonly redirectUrl: string;
   readonly region: string;
   readonly regionLocales: LocalesRecord;
-  readonly showToasts: boolean;
   readonly termsCommonTag: string;
   readonly tpassUrl: string;
   readonly type: string;
@@ -36,7 +34,6 @@ export class IEnvironmentTest implements IEnvironment {
   consumerKey = null;
   featureFlagURI = null;
   licenseFeatures = null;
-  loggerURI = null;
   logoutUrl = null;
   logRocketKey = null;
   productId = null;
@@ -44,7 +41,6 @@ export class IEnvironmentTest implements IEnvironment {
   redirectUrl = null;
   region = null;
   regionLocales = null;
-  showToasts = null;
   termsCommonTag = null;
   tpassUrl = null;
   type = null;

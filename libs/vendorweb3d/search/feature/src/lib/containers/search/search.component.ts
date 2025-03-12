@@ -12,7 +12,6 @@ import {
   SearchViewModes,
   DEFAULT_RECORD_COUNT,
   PopupState,
-  ActionType,
   ToastConfig,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import {
@@ -65,6 +64,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   isSignInPopupVisible$: Observable<boolean>;
   isGuestPopupVisible$: Observable<boolean>;
   isFileReplacePopupVisible$: Observable<boolean>;
+  isConfirmDownloadPopupVisible$: Observable<boolean>;
   routePopupData: PopupState;
   treeContainerWidth: number = 0;
   resizeObserver: ResizeObserver;
@@ -113,6 +113,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     this.isSignInPopupVisible$ = this.popupControlService.showSignInPopup;
     this.isGuestPopupVisible$ = this.popupControlService.showGuestPopup;
     this.isFileReplacePopupVisible$ = this.popupControlService.showFileReplacePopup;
+    this.isConfirmDownloadPopupVisible$ = this.popupControlService.showConfirmDownloadPopup;
   }
 
   /* istanbul ignore next */
@@ -331,7 +332,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onPageChange(event: CustomEvent): void {
-    if(!this.areProductsLoading) this.loadProducts(this.searchKey, event.detail);
+    if (!this.areProductsLoading) this.loadProducts(this.searchKey, event.detail);
   }
 
   subscribeToElementsResize(): void {
@@ -382,13 +383,14 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
           this.showToastNotification = true;
         }
       });
-    this.downloadNotificationsService.actionType$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((actionType: string): void => {
-        if (actionType === ActionType.Download) {
-          this.searchFacade.clearSelectedProductsWithFiles();
-          this.selectionService.clearSelectedProductsPerPage();
-        }
+    this.downloadNotificationsService.productIds$
+      .pipe(
+        takeUntil(this.unsubscribe),
+        filter((productsIds) => productsIds && productsIds.length > 0)
+      )
+      .subscribe((productsIds: number[]): void => {
+        this.selectionService.removeItemsFromAllPages(productsIds);
+        this.searchFacade.removeSelectedProductsWithFiles(productsIds);
       });
   }
 

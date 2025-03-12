@@ -888,15 +888,15 @@
     "Material": "Aluminum",
     "TotalPrice": "50.94",
     "TotalLabor": "1.000",
-    "TotalPriceInFooter": "$92.59",
-    "TotalLaborInFooter": "1.308"
+    "TotalPriceInFooter": "$66.22",
+    "TotalLaborInFooter": "1.229"
   },
   // 61
   // Summary Group by Material Graphical - Value as Copper
   {
     "Material": "Copper",
-    "TotalPrice": "41.65",
-    "TotalLabor": "0.308",
+    "TotalPrice": "15.28",
+    "TotalLabor": "0.229",
     "TotalPriceInFooter": "$76.53",
     "TotalLaborInFooter": "1.250"
   },
@@ -904,9 +904,9 @@
   // *********************** Count based Luckins Item after Supplier Priced in the DEV Environment ***********************
   {
     "ItemType": "Consumer Unit Components",
-    "CatalogNumber": "ikl1",
+    "CatalogNumber": "IKL1",
     "ItemDescription": "Lock, c/w 2 Keys",
-    "Size": "Lock, c/w 2 Keys",
+    "Size": "Not Specified",
     "Manufacturer": "Hager Ltd - Energy Distribution",
     "Supplier": "UK Test Distributor 1",
     "QuoteRequest": "",

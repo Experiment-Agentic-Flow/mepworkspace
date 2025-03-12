@@ -706,7 +706,8 @@ describe(ItemFormItemRowComponent.name, () => {
     wbs.code = "101";
     wbs.name = "wbs";
     wbs.parentWbsItem = undefined;
-    wbs.wbsType = new WbsType(new WbsTypeDto("1","101","wbs"));
+    const wbsTypeDto = { id:"1", code: "101", name: "wbs"} as WbsTypeDto;
+    wbs.wbsType = new WbsType(wbsTypeDto);
     wbs.wbsType.wbsHierarchy = new WbsHierarchy();
     wbs.wbsType.wbsHierarchy.id = "1";
 
@@ -714,7 +715,7 @@ describe(ItemFormItemRowComponent.name, () => {
     item.wbsItemsByCode = {"wbs": wbs}
     expect(component.wbsTypeSelectedIds(item)).toEqual([]);
 
-    component.itemRow.collections.wbsTypes.push(new WbsType(new WbsTypeDto("1","101","wbs")));
+    component.itemRow.collections.wbsTypes.push(new WbsType(wbsTypeDto));
     expect(component.wbsTypeSelectedIds(item).length).toEqual(1);
 
   });

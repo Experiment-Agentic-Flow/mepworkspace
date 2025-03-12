@@ -10,7 +10,6 @@ export const environment = {
   applicationId: 'EstimationConstruct',
   isUnitTestEnvironment: false,
   production: false,
-  showToasts: false,
   tpassUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=twineui_local_v4:all+openid&response_type=code&redirect_uri=',
   redirectUrl: 'http://localhost:4200/login',
@@ -18,17 +17,16 @@ export const environment = {
   consumerKey: '73598169-891b-4e69-96f8-db4562543abb',
   productId: '0c86d31b-6538-431b-9593-cf572b555f8d',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
-  takeoffURI: 'https://dev-services.trimbleplatform.ninja/takeoffs/v2/takeoff',
-  batchTakeoffURI: 'https://dev-services.trimbleplatform.ninja/takeoffs/v2/batchtakeoff',
+  takeoffURI: 'https://dev-services.trimbleplatform.ninja/takeoffs/v2/takeoff', // 'https://localhost:49792/takeoffs/v2/takeoff',
+  batchTakeoffURI: 'https://dev-services.trimbleplatform.ninja/takeoffs/v2/batchtakeoff', // 'http://localhost:49792/takeoffs/v2/batchtakeoff',
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
-  projectURI: 'https://dev-services.trimbleplatform.ninja/projects',
-  costLibraryURI: 'https://dev-services.trimbleplatform.ninja/costlibraries',
-  laborEquipDatabasesURI: 'https://dev-services.trimbleplatform.ninja/ratestable',
-  //laborEquipTradesURI: 'https://dev-services.trimbleplatform.ninja/ratestable',
-  unitURI: 'https://dev-services.trimbleplatform.ninja/units',
-  wbsURI: 'https://dev-services.mepdevelopment.net/workbreakdowns',
+  projectURI: 'https://dev-services.trimbleplatform.ninja/projects', // 'https://localhost:2016/projects'
+  costLibraryURI: 'https://dev-services.trimbleplatform.ninja/costlibraries', // 'https://localhost:38035/costlibraries'
+  laborEquipDatabasesURI: 'https://dev-services.trimbleplatform.ninja/ratestable', // 'https://localhost:30402/ratestable',
+  unitURI: 'https://dev-services.trimbleplatform.ninja/units', // 'https://localhost:49991/units',
+  wbsURI: 'https://dev-services.mepdevelopment.net/workbreakdowns', // wbsURI: 'https://localhost:60888/workbreakdowns',
   formulaEngineURI: 'https://dev-services.trimbleplatform.ninja/formulas', // 'https://localhost:56517/formulas',
-  estimateTotalsURI: 'https://dev-services.trimbleplatform.ninja/estimatetotals',
+  estimateTotalsURI: 'https://dev-services.trimbleplatform.ninja/estimatetotals', // 'https://localhost:55043/estimatetotals'
   estimateItemURI: 'https://dev-services.trimbleplatform.ninja/constructestimateitem', // 'https://localhost:49791/constructestimateitem',
   drawingScalesURI: 'https://dev-services.trimbleplatform.ninja/canvasutilities',
   get drawingCompareSettings() {
@@ -43,17 +41,6 @@ export const environment = {
   connectEcomURI: 'https://ecom.stage.connect.trimble.com/v1/',
   scalesURI: 'https://dev-services.trimbleplatform.ninja/drawings/scales',
   viewsURI: 'https://dev-services.trimbleplatform.ninja/drawings/view',
-  // local URIs
-  //projectURI: "http://localhost:2016/projects",
-  // costLibraryURI: 'http://localhost:38035/costlibraries',
-  // unitURI: "http://localhost:49991/units",
-  // wbsURI: "http://localhost:49791/workbreakdowns",
-  //estimateTotalsURI:"http://localhost:55043/estimatetotals",
-  //takeoffURI: "http://localhost:49792/takeoffs/v2/takeoff",
-  //batchTakeoffURI: "http://localhost:49792/takeoffs/v2/batchtakeoff",
-  //laborEquipDatabasesURI: 'https://localhost:30402/ratestable',
-  //laborEquipTradesURI: 'https://localhost:30402/ratestable',
-
   aptrinsicKey: 'AP-KX74ADFFEOFX-2-3',
   logRocketProjectId: 'nrtgow/estimationconstructloc',
   // To enable logrocket, uncomment the below line
@@ -64,7 +51,7 @@ export const environment = {
   showAptrinsic: true,
   setIdleTimeoutMinutes: 240,
   licenseFeatures: [<Feature>{ coreFeature: 'FEA-SUB-EST-GC-BASE', licenseType: LicenseType.EmsNamed }],
-  applicationHome: 'libraries',
+  applicationHome: 'estimates',
   regionLocales: { US: 'en-US', CH: 'nl' },
   termsCommonTag: 'MEP-COMMON',
   features: {
@@ -81,12 +68,3 @@ export const environment = {
     useLicenseV4: LicenseV4Using.Always,
   },
 };
-
-/*
- * For easier debugging in development mode, you can import the following file
- * to ignore zone related error stack frames such as `zone.run`, `zoneDelegate.invokeTask`.
- *
- * This import should be commented out in production mode because it will have a negative impact
- * on performance if an error is thrown.
- */
-// import 'zone.js/plugins/zone-error';  // Included with Angular CLI.

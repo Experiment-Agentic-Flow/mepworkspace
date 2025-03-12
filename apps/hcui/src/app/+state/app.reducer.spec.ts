@@ -6,7 +6,6 @@ describe('App Reducer', () => {
     it('should set the state keys to undefined if the actionType is CLEAR_TOKEN', () => {
       const result = {
         mepauthenticate: undefined,
-        ipAddress: undefined,
         terms: undefined,
         workBreakdownStructures: undefined,
         orchestration: undefined,
@@ -28,7 +27,6 @@ describe('App Reducer', () => {
 
       const originalState = {
         mepauthenticate: true,
-        ipAddress: true,
         terms: true,
         workBreakdownStructures: true,
         orchestration: true,

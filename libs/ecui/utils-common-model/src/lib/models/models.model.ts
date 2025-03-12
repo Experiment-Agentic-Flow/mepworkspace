@@ -346,7 +346,7 @@ export class UndoRedoStackEntry  {
   }  
 }
 
-// this is not exported, it internal to the UndoRedoStack - TODOSS
+// this is not exported, it internal to the UndoRedoStack
 export class UndoRedoStartBlockStackEntry extends UndoRedoStackEntry {
   level: number;
   constructor (level: number, uiContext: any, changeType: ChangeType, changeMethod: ChangeMethod) {
@@ -356,7 +356,7 @@ export class UndoRedoStartBlockStackEntry extends UndoRedoStackEntry {
   }
 }
 
-// this is not exported, it internal to the UndoRedoStack - TODOSS
+// this is not exported, it internal to the UndoRedoStack
 export class UndoRedoEndBlockStackEntry extends UndoRedoStackEntry {
     level: number;
     constructor (level: number) {

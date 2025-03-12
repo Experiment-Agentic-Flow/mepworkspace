@@ -9,7 +9,7 @@ import { cloneDeep } from 'lodash';
 import { Observable, Subject, combineLatest } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 
-import { AssembliesFacade, ASSEMBLY_CATEGORIES, ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade, AssemblyCategory, ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import {
   AssemblyItemUi,
   CalculationBaseType,
@@ -250,7 +250,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
 
   onCloseAssembly() {
     //Try to navigate away from the page, the logic will be handled in the canDeactivate method
-    if (this.assemblyCategory === ASSEMBLY_CATEGORIES.DESIGNATION) {
+    if (this.assemblyCategory === AssemblyCategory.Designation) {
       this.router.navigate([ROUTE_PATHS.DESIGNATIONS]);
     } else {
       this.router.navigate([ROUTE_PATHS.ASSEMBLIES]);
