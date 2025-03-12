@@ -1,7 +1,6 @@
-import './lib/fabric-objects/fabric-types';
 export * from './lib/canvas-style';
-export * from './lib/canvas-tool';
 export * from './lib/canvas-tool-source';
+export * from './lib/canvas-tool';
 export * from './lib/canvas-tooltip-info';
 export * from './lib/canvasCommand';
 export * from './lib/drawing-view-port';
@@ -20,6 +19,7 @@ export * from './lib/fabric-objects/annotation/fabric.line-highlighter-annotatio
 export * from './lib/fabric-objects/annotation/fabric.linked-view-annotation';
 export * from './lib/fabric-objects/annotation/fabric.manual-count-takeoff-annotation';
 export * from './lib/fabric-objects/annotation/fabric.note-annotation';
+export * from './lib/fabric-objects/annotation/fabric.pen-annotation';
 export * from './lib/fabric-objects/annotation/fabric.polygon-annotation';
 export * from './lib/fabric-objects/annotation/fabric.polygon-workspace-annotation';
 export * from './lib/fabric-objects/annotation/fabric.rectangle-annotation';
@@ -39,3 +39,4 @@ export * from './lib/link-types.enum';
 export * from './lib/multi-page-run-info';
 export * from './lib/rename-menu-options.enum';
 export * from './lib/scale-constants';
+import './lib/fabric-objects/fabric-types';

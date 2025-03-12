@@ -3,10 +3,10 @@ import jestConfigBuilder from '../../../jest.config-builder';
 export default jestConfigBuilder('ecui/ui-common-model', {
     coverageThreshold: {
       global: {
-        statements: 73,
-        branches: 71,
-        functions: 55,
-        lines: 75,
+        statements: 87,
+        branches: 100,
+        functions: 66,
+        lines: 91,
       },
     },
   });

@@ -20,9 +20,9 @@ namespace hcui_e2e.Pages.WBS
     private By _byEmptyAddWbsTag = By.CssSelector(".ticons.ticons-add_circle_outline");
     private By _byManageWbsButton = By.Id("manageWbsButton");
     private By _byNewWbsRowInputBox = By.CssSelector("#manageExtendedWbsSlider .dx-texteditor-input");
-    private By _bySelectComboBoxOnDupplicatePanel = By.CssSelector("#wbsExtendedGrid [aria-rowindex='2']");
+    private By _bySelectComboBoxOnDupplicatePanel = By.CssSelector(".scroll-host > div > div:nth-of-type(1)");
     private By _bySelectWbsComboBox = By.CssSelector(".dx-dropdowneditor-icon");
-    private By _byWbsDropDownOnDuplicatePanel = By.CssSelector("#wbsSelectionExtended .dx-dropdowneditor-icon");
+    private By _byWbsDropDownOnDuplicatePanel = By.XPath("//mep-wbs-select//mep-wbs-tag-select[1]//span[@class='ng-arrow-wrapper']");
     private By _byWbsName = By.Id("manageExtendedWbsDisplaytemplate");
     public void ClickAddWBSIcon() => ActionsHelper.Click(_byAddWbsIcon);
 
