@@ -14,7 +14,7 @@ import { isConnectionType3Phase, } from 'libs/electricaldomain/common/data-acces
 import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
 import { Observable, of } from 'rxjs';
 import { loader } from '../../transloco.scope';
-import { UiconfigDirective } from 'DirectivesLibrary';
+import { UiconfigDirective } from 'electricaldomain-common-directives';
 
 defineCustomElements();
 
