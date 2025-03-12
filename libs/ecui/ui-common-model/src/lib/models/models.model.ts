@@ -1,3 +1,5 @@
+import { UserSettingsData } from '@hcworkspace/shared/platform/user-settings-model';
+
 export enum RowHeight {
   thin = "thin",
   medium = "medium",
@@ -6,11 +8,6 @@ export enum RowHeight {
 
 export class GridOptions {
   rowHeight: RowHeight = RowHeight.medium;
-}
-
-export interface UserSettingsData {
-    id: string;
-    value: any;
 }
 
 export interface UserAppSettingsSearch {

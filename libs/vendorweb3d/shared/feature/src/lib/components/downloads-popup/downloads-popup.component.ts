@@ -257,8 +257,8 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((downloadFilesData: DownloadFilesData) => {
-        if (downloadFilesData.ids.length) {
-          const productIds = downloadFilesData.ids;
+        if (downloadFilesData.filesIds.length) {
+          const productIds = downloadFilesData.filesIds;
           this.toastFilesCount = productIds.length;
           this.updateDownloadListFiles(productIds);
           this.showSuccessToastNotification(productIds.length);
@@ -294,8 +294,8 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((downloadFilesData: DownloadFilesData) => {
-        if (downloadFilesData.ids.length) {
-          this.toastConfig = this.toastControlService.getFailedToastConfig(downloadFilesData.ids.length, '700px');
+        if (downloadFilesData.filesIds.length) {
+          this.toastConfig = this.toastControlService.getFailedToastConfig(downloadFilesData.filesIds.length, '700px');
           this.displayToastNotification();
         }
       });

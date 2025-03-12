@@ -106,6 +106,6 @@ namespace hcui_e2e.Helpers.Takeoff.WBS
       _navigationMenuPage.ClickTakeoffGraphicalLink();
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-    }  
+    }
   }
 }
