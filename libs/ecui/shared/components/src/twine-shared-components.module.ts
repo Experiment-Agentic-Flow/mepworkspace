@@ -11,6 +11,7 @@ import { ItemFormItemRowComponent } from 'libs/ecui/shared/components/src/item-f
 import { FormsModule } from '@angular/forms';
 
 import { AddEstimateItemComponent } from './add-estimate-item/add-estimate-item.component';
+import { ChooseWbsItemComponent } from './choose-wbsitem/choose-wbsitem.component';
 import { TakeoffItemsComponent } from './add-estimate-item/takeoff-items/takeoff-items.component';
 import { EstimateWbsItemRowComponent } from './add-estimate-item/estimate-wbs-items/estimate-wbs-item-row/estimate-wbs-item-row.component';
 import { EstimateWbsItemContainerComponent } from './add-estimate-item/estimate-wbs-items/estimate-wbs-item-container/estimate-wbs-item-container.component';
@@ -19,7 +20,6 @@ import { AttributeComponent } from './add-estimate-item/attributes/attribute/att
 import { ContentTreeComponent } from './content-tree/content-tree.component';
 
 import { ScrollingModule } from '@angular/cdk/scrolling';
-import { SharedLabEqDbFeatureModule } from '../../labor-equip-databases/feature/src/lib/shared-labor-equip-database-feature.module';
 
 @NgModule({
   imports: [
@@ -30,13 +30,13 @@ import { SharedLabEqDbFeatureModule } from '../../labor-equip-databases/feature/
     TranslocoLocaleModule,
     FormsModule,
     ScrollingModule,
-    SharedLabEqDbFeatureModule
   ],
   declarations: [
     EstimateWbsItemRowComponent,
     EstimateWbsItemContainerComponent,
     EstimateClItemRowComponent,
     AddEstimateItemComponent,
+    ChooseWbsItemComponent,
     TakeoffItemsComponent,
     AttributeComponent,
     ItemFormItemRowComponent,
@@ -49,6 +49,7 @@ import { SharedLabEqDbFeatureModule } from '../../labor-equip-databases/feature/
     EstimateWbsItemContainerComponent,
     EstimateClItemRowComponent,
     AddEstimateItemComponent,
+    ChooseWbsItemComponent,
     TakeoffItemsComponent,
     AttributeComponent,
     ItemFormItemRowComponent, ItemFormCostRowComponent, ItemFormGrandRowComponent,

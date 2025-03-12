@@ -11,6 +11,7 @@ import { Component } from '@angular/core';
       {{ cell.data.responseStatus }}
     </div>
   `,
+  standalone: false
 })
 export class ResponseStatusCellTemplateComponent {
   constructor() {}

@@ -55,7 +55,6 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
     {
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(singlePointCoordsSelection);
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(singlePointCoordsSelection, menuOption);
-      _graphicalTakeOffPage.WaitForDeleteAnnotationDialogToBeVisible();
       _graphicalTakeOffPage.WaitForDeleteAnnotationButtonToBeVisible();
       _graphicalTakeOffPage.ClickCancelDeleteAnnotation();
     }
@@ -73,7 +72,6 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
     {
       _canvasAnnotationHelper.DeleteAnnotationWithShiftDelete(pointCoords);
 
-      _graphicalTakeOffPage.WaitForDeleteAnnotationDialogToBeVisible();
       _graphicalTakeOffPage.WaitForDeleteAnnotationButtonToBeVisible();
       _graphicalTakeOffPage.IsCancelDeleteAnnotationButtonEnabled();
       if (_graphicalTakeOffPage.IsDeleteAnnotationButtonEnabled())
@@ -88,7 +86,6 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
     {
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(singlePointCoordsSelection);
       _canvasContextMenuHelper.RightClickXyCoordClickContextMenuOption(singlePointCoordsSelection, menuOption);
-      _graphicalTakeOffPage.WaitForDeleteAnnotationDialogToBeVisible();
       _graphicalTakeOffPage.WaitForDeleteAnnotationButtonToBeVisible();
       _graphicalTakeOffPage.IsCancelDeleteAnnotationButtonEnabled();
       if (_graphicalTakeOffPage.IsDeleteAnnotationButtonEnabled())

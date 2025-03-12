@@ -32,8 +32,6 @@ import { NavigationStateService } from './module-services/navigation-state.servi
 import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
-import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
-import { loggerConfig } from './module-configs/logger.config';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
 import { featureFlagsConfig } from './module-configs/feature-flags.config';
 import {
@@ -41,8 +39,6 @@ import {
   StateService as TermsStateServiceInterface,
 } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { TermsStateService } from './module-services/terms-state.service';
-import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
-import { ApplicationSettingsStateService } from './module-services/application-settings-state.service';
 import {
   SharedApplicationSettingsDataAccessModule,
 } from '@hcworkspace/shared/application-settings/data-access';
@@ -101,7 +97,6 @@ import { SxmobileQuickListFeatureModule } from '@hcworkspace/sxmobile/quick-list
     SharedMepLicenseFeatureModule,
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
-    SharedLegacyLoggerModule.forRoot(loggerConfig),
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
     SharedTermsOfServiceDataAccessModule,
     !env.environment.production ? StoreDevtoolsModule.instrument({ connectInZone: true }) : [],
@@ -140,7 +135,6 @@ import { SxmobileQuickListFeatureModule } from '@hcworkspace/sxmobile/quick-list
       loader: TranslocoHttpLoader,
     }),
     provideTranslocoLocale(),
-    { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsStateService },
     {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,

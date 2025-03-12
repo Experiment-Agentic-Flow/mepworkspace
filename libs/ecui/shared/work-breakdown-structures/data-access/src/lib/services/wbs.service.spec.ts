@@ -3,7 +3,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
 import { of } from 'rxjs';
 import { WbsService } from './wbs.service';
-import { WbsItemDto} from '../models/dto/wbs';
+import { WbsItemDto} from '../models/dto/wbsitem';
 import { WbsEstimateIntersectDto } from "../models/dto/wbs-estimate-intersect";
 import { WorkBreakdownStructuresConfig } from '../config/work-breakdown-structures.config';
 import { CrudServiceStub } from '@hcworkspace/ecui/utils-common';

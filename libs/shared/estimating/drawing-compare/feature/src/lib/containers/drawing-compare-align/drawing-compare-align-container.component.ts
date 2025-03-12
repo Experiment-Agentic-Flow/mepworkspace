@@ -13,7 +13,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { GraphicalTakeoffKeyboardShortcutConfig } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { CANVAS_CALLBACK_NAME, MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MepDialogService, defaultDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxPopupComponent } from 'devextreme-angular';
@@ -27,6 +27,7 @@ import { DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawin
   selector: 'mep-drawing-compare-align-container',
   templateUrl: './drawing-compare-align-container.component.html',
   styleUrls: ['./drawing-compare-align-container.component.scss'],
+  standalone: false
 })
 export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy {
   @ViewChild('saveOverlayModal') modal: DxPopupComponent;
@@ -173,9 +174,11 @@ export class DrawingCompareAlignContainerComponent implements OnInit, OnDestroy 
     this.drawingCompareFacade.activeContext$.pipe(takeUntil(this.unsubscribe$)).subscribe((activeContext) => {
       if (activeContext.type === DrawingCompareContextType.AlignmentManualStep1) {
         this.onActivateManualAlignMode();
-      } else if ((this.isInManualAlignMode && activeContext.type === DrawingCompareContextType.None)
-          || activeContext.type === DrawingCompareContextType.AlignmentManualStep2) {
-            this.onManualAlignNextClick();
+      } else if (
+        (this.isInManualAlignMode && activeContext.type === DrawingCompareContextType.None) ||
+        activeContext.type === DrawingCompareContextType.AlignmentManualStep2
+      ) {
+        this.onManualAlignNextClick();
       }
     });
   }

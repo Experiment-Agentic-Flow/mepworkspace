@@ -140,8 +140,8 @@
   "wbs": {
     "title": "System-Level Work Breakdown Structure",
     "title-est": "Estimate-Level Work Breakdown Structure",
-    "emptyStateNoRowsTitle": "No Wbs Items to display",
-    "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;+Add Level 1&nbsp;</span> to create a new Wbs Item.",
+    "emptyStateNoRowsTitle": "No WBS Items to display",
+    "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;+Add Level 1&nbsp;</span> to create a new WBS Item.",
     "addButton": "Add Level {{value}}",
     "numberOfLevelsInHierarchyTitle": "Number of levels in this WBS Hierarchy",
     "breadcrumbTitle": "Work Breakdown Structures",
@@ -164,11 +164,12 @@
       "deleteWbsItemConfirmationDescription": "The current WBS Item is being used.  Delete it anyway?",
       "deleteWbsItemPromptTitle": "Confirm Delete of WBS Item",
       "deleteWbsItemPromptDescription": "You are about to delete WBS Item \"{{codeAndName}}\".  Do you want to continue?",
-      "deleteWbsHierarchyConfirmationDescription": "The current WBS Hierarchy is being used.  Delete it anyway?",      
+      "deleteWbsHierarchyConfirmationDescription": "The current WBS Hierarchy is being used.  Delete it anyway?",
       "deleteWbsHierarchyPromptTitle": "Confirm Delete of WBS Hierarchy",
       "deleteWbsHierarchyPromptDescription": "You are about to delete WBS Hierarchy \"{{name}}\".  Do you want to continue?"
     },
     "itemsContainer": {
+      "loadFailed": "WBS Hierarchy load failed.",
       "createFailed": "WBS Item was not successfully created.",
       "updateFailed": "WBS Item was not successfully updated.",
       "deleteFailed": "WBS Items were not successfully deleted.",
@@ -312,7 +313,7 @@
     "breadcrumbTitle": "System-Level Tables",
     "breadcrumbTableName": "Key Quantity Types",
     "addButton": "Add Key Quantity Type",
-    "loadFailed": "Key Quantity Types failed to load.",    
+    "loadFailed": "Key Quantity Types failed to load.",
     "addSuccess": "Key Quantity Type successfully added.",
     "deleteSuccess": "Key Quantity Type successfully deleted",
     "emptyStateNoRowsTitle": "No Key Quantity Types to display",
@@ -320,7 +321,7 @@
     "emptyStateLoadErrorTitle": "Failed to load the Key Quantity Types",
     "emptyStateLoadErrorText": "The following error was reported: {{errorText}}",
     "emptyStateLoadingTitle": "Loading the Key Quantity Types",
-    "emptyStateLoadingText": "Please stand by...",    
+    "emptyStateLoadingText": "Please stand by...",
     "keyQuantityTypeNamePlaceHolder": "Enter a Key Quantity Type name",
     "keyQuantityTypesHeader": {
       "keyQuantityType": "Key Quantity Type",
@@ -333,7 +334,7 @@
     "breadcrumbTitle": "System-Level Tables",
     "breadcrumbTableName": "Work Breakdown Structures",
     "deleteSuccess": "Work Breakdown Structure successfully deleted",
-    "addButton": "Add Work Breakdown Structure",
+    "addButton": "Add",
     "loadFailed": "Work Breakdown Structures failed to load.",
     "addSuccess": "Work Breakdown Structure successfully added.",
     "emptyStateNoRowsTitle": "There are no Work Breakdown Structures to display",
@@ -561,6 +562,8 @@
   "costLibrary": {
     "title": "Cost Libraries",
     "addButton": "Add Item",
+    "editItemBreadCrumb": "Edit Item",
+    "createItemBreadCrumb": "Create Item",    
     "noMatchesFound": "No Matches Found",
     "noWbsFound": "No more Work Breakdown Structures available",
     "panelTitleWbs": "Work Breakdown Structures",
@@ -607,7 +610,7 @@
       "variablesCardTitle": "Variables",
       "assemblyFormulaCardTitle": "Assembly Formula",
       "wbsCardTitle": "Work Breakdown Structures (WBS)",
-      "createAssemblyButtonText": "Create Assembly",
+      "createAssemblyBreadCrumb": "Create Assembly",
       "toggleCards": "Toggle Cards",
       "item": "Item",
       "chooseItemButton": "Choose...",
@@ -653,7 +656,7 @@
         "normal": "Normal",
         "pick": "Pick",
         "item": "Item",
-        "chooseMemberItem": "Choose an Item for this Member...",
+        "chooseMemberItem": "Choose the Item for this Member...",
         "itemPlaceholder": "Choose an Item",
         "itemDescription": "Member Description",
         "itemDescPlaceholder": "Enter a Description",
@@ -703,6 +706,8 @@
       "deleteConfirmationDescription": "Deleting the selected variable will permanently delete all of the details and associated data. This operation cannot be undone."
     },
     "assembliesContainer": {
+      "emptyStateNoRowsTitle": "No Assemblies to display",
+      "emptyStateNoRowsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+ Create&nbsp;&nbsp;</span> to create a new Assembly.",      
       "deleteSuccess": "Assembly successfully deleted",
       "duplicateSuccess": "Assembly successfully duplicated",
       "duplicateFailure": "Assembly duplication Failed"
@@ -779,11 +784,7 @@
       "imageUpoaded": "Image successfully added"
     },
     "noItemsTitle": "No Items to display",
-    "noItemsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Add&nbsp;&nbsp;</span> to create a new Item, or utilize your existing database file with <span style='color: #0063A3; font-weight: 700'>Import</span>.",
-    "noItemsTextSearch": "Change or clear your Search or Filters",
-    "noAssembliesTitle": "No Assemblies to display",
-    "noAssembliesTextSearch": "Change or clear your Search or Filters",
-    "noAssembliesText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+Add&nbsp;&nbsp;</span> to create a new Assembly, or utilize your existing database file with <span style='color: #0063A3; font-weight: 700'>Import</span>."
+    "noItemsText": "Click <span style='color: #0063A3; font-weight: 700'>&nbsp;&nbsp;+ Create&nbsp;&nbsp;</span> to create a new Item, or utilize your existing database file with <span style='color: #0063A3; font-weight: 700'>Import</span>."
   },
   "itemRowContainer": {
     "tabTitleCosts": "Costs",
@@ -961,26 +962,31 @@
     "selectAllButton": "Select All",
     "clearAllButton": "Clear All"
   },
-  "groupSort": {
-    "manageGroup": "Manage Group/Sort",
-    "addGroupSort": "Add Group/Sort",
-    "noSortApplied": "No Sort/Group Applied",
-    "messageToAddSort": "Click add Group/Sort to select the fields you want to sort/group your estimate by.",
-    "placeholderToSelectWbs": "Select a field to sort on",
+  "sortingPanel": {
+    "chipPanelTitle": "Sorting and Grouping:",
+    "disabledText": "Adding Sorts to this View is disabled",
+    "disabledTakeoffViewGuide": "A Takeoff View has a fixed sort.  Select a different View that you can sort.",
+    "disabledTotalsPageViewGuide": "A Totals Page View does not support sorting.  Select a different View that you can sort.",
+    "addSort": "Add Sort",
+    "noSortApplied": "No Sorts applied",
+    "messageToAddSort": "Click 'Add Sort' to select the field you want to sort this View by.",
+    "placeholderToSelectField": "Select a field to sort on",
     "groupBy": "Group By",
     "groupByTooltip": "Show Group By Headings",
     "separators": "Separators",
     "separatorsTooltip": "Show this number of Separators between Headings",
     "ascendingIconTooltip": "Ascending",
-    "descendingIconTooltip": "Descending",
-    "chipPanelTitle": "Grouping and Sorting:"
+    "descendingIconTooltip": "Descending"
   },
-  "filters": {
-    "chipPanelTitle": "Filters:"
-  },
-  "filter": {
+  "filteringPanel": {
+    "chipPanelTitle": "Filtering:",
+    "disabledText": "Adding Filters to this View is disabled",    
+    "disabledTakeoffViewGuide": "A Takeoff View cannot be filtered.  Select a different View that you can filter.",
+    "disabledTotalsPageViewGuide": "A Totals Page View cannot be filtered.  Select a different View that you can filter.",
     "addFilter": "Add Filter",
-    "placeholderToSelectWbs": "Select a field to filter",
+    "noFiltersApplied": "No Filters applied",
+    "messageToAddFilter": "Click 'Add Filter' to create a filter.",
+    "placeholderToSelectField": "Select a field to filter on",
     "and": "AND",
     "or": "OR"
   },
@@ -1013,16 +1019,16 @@
     "passNumberTitleEdit": "Pass [[value]] (Edit)",
     "passNumberTitleUpdate": "Pass [[value]] (Update)",
     "passNumberTitle": "Pass [[value]]",
-    "numberOfPassesTitle": "Number of Passes: [[value]]",
-    "numberOfOutofSyncPassesTitle": "Number of out-of-sync Passes: [[value]]",
-    "currentPassTitle": "Current Pass: [[value]]",
+    "numberOfPassesTitle": "Number of Passes: {{value}}",
+    "numberOfOutofSyncPassesTitle": "Number of out-of-sync Passes: {{value}}",
+    "currentPassTitle": "Current Pass: {{value}}",
     "addPassSnackbar": "Created a Pass that added {{value}}",
     "subtractPassSnackbar": "Created a Pass that subtracted {{value}}",
     "replacePassSnackbar": "Replaced Pass {{value}}",
     "removePassSnackbar": "Removed Pass {{value}}",
     "enteredValueLabel": "Entered Value",
     "passReviewPrefix": "Pass Review",
-    "header": "Passes - [[value]]"
+    "header": "Passes - {{value}}"
   },
 
   "addFromCostLibraryBrowser": {
@@ -1031,41 +1037,62 @@
     "attributesTitle": "Assignments ({{count}})",
     "addAttributeButton": "Add WBS",
     "attributeWbsPlaceholder": "Select or search for a WBS",
-    "noItemsSelected": "No Items selected yet",
-    "noItemsMatchSearch": "No items match the search text",
-    "itemsSelectGuide": "Navigate through the Work Breakdown Structure to locate the appropriate Items",
-    "itemsSearchGuide": "Enter a search text that matches some Items and click Search",
-    "noAssembliesSelected": "No Assemblies selected yet",
-    "noAssembliesMatchSearch": "No Assemblies match the search text",
-    "assembliesSearchGuide": "Enter a search text that matches some Assemblies and click Search",
-    "assembliesSelectGuide": "Navigate through the Work Breakdown Structure to locate the appropriate Assemblies",
-    "noWbsItemsMatchSearch": "No WBS Items match the search text",
-    "noWbsItemsAvailable": "No WBS Items",
     "duplicateItemTitle": "Duplicate Item",
     "duplicateAssemblyTitle": "Duplicate Assembly",
     "duplicateItemCount": "How many times would you like to duplicate this Item?",
-    "duplicateAssemblyCount": "How many times would you like to duplicate this Assembly?",        
+    "duplicateAssemblyCount": "How many times would you like to duplicate this Assembly?",
     "searchBarPlaceholderItems": "Search in Item Description or Code or Part Number, or WBS Item Name or Code",
     "searchBarPlaceholderAssemblies": "Search in Assembly Name or Code or Part Number, or WBS Item Name or Code",
-    "clearButtonTooltip": "Clear the search text and results",
-    "searchResultsLabel": "Search Results",    
-    "itemCountLabel": "Item count: {{count}}",
-    "assemblyCountLabel": "Assembly count: {{count}}",
     "assembliesRadioButton": "Assemblies",
     "itemsRadioButton": "Items",
-    "chooseItemForAssembly": "Choose Item for Assembly",    
-    "browseLabel": "Browse:",
-    "costLibrary": "Cost Library:",
-    "organizedBy": "Organized By:",
-    "noWbsAvailable": "No WBS available",
-    "none": "None"
+    "chooseItemToUpdateForAssembly": "Choose Item for Assembly Member",    
+    "chooseItemToAddForAssembly": "Choose Item to add as an Assembly Member",    
+    "browseForLabel": "Browse For:",
+    "costLibraryLabel": "Cost Library:",
+    "searchLabel": "Search:"
+  },
+
+  "chooseWbsItemBrowser": {
+    "chooseWbsItem": "Choose WBS Item",
+    "failedToLoadWbsHierarchy": "Failed to load WBS Hierarchy",
+    "searchBarPlaceholder": "Search in Code or Name",
+    "searchLabel": "Search:"
+  },
+
+  "itemsOrAssembliesBrowser": {
+    "noItemsSelected": "No Items selected by WBS",
+    "noItemsSelectedGuide": "Navigate through the Work Breakdown Structure to locate the desired Items",
+    "noAssembliesSelected": "No Assemblies selected by WBS",
+    "noAssembliesSelectedGuide": "Navigate through the Work Breakdown Structure to locate the desired Assemblies",
+    "noItemsMatchSearch": "No items match the search text",
+    "noItemsMatchSearchGuide": "To find some Items by Code, Description, or Part Number, change your search text and click the Start Search button.",
+    "noAssembliesMatchSearch": "No Assemblies match the search text",
+    "noAssembliesMatchSearchGuide": "To find some Assemblies by Code, Name, or Part Number, change your search text and click the Start Search button.",
+    "wbsItemHasNoAttachedItems": "No Items have the selected WBS Item attached.",    
+    "wbsItemNoneNoItems": "All Items are attached to some WBS Item in this WBS Hierarchy.",    
+    "wbsItemHasNoAttachedItemsGuide": "Navigate through the Work Breakdown Structure to locate the desired Items",
+    "wbsItemHasNoAttachedAssemblies": "No Assemblies have the selected WBS Item attached",
+    "wbsItemNoneNoAssemblies": "All Assemblies are attached to some WBS Item in this WBS Hierarchy.",  
+    "wbsItemHasNoAttachedAssembliesGuide": "Navigate through the Work Breakdown Structure to locate the desired Assemblies",
+    "noWbsItemsMatchSearch": "No WBS Items match the search text",
+    "noWbsItemsMatchSearchGuide": "To find some Wbs Items by Code or Name, change your search text and click the Start Search button.",
+    "noWbsItemsAvailable": "No WBS Items",
+
+    "searchResultsLabel": "Search Results",    
+    "itemCountLabel": "Item count: {{count}}",
+    "itemCountOfLabel": "Item count: {{count}} of {{ofCount}}",
+    "itemCountAllOfLabel": "Item count: All of {{ofCount}}",
+    "assemblyCountLabel": "Assembly count: {{count}}",
+    "assemblyCountOfLabel": "Assembly count: {{count}} of {{ofCount}}",
+    "assemblyCountAllOfLabel": "Assembly count: All of {{ofCount}}",    
+    "browseByWbsLabel": "Browse By WBS:",
+    "noneWbsItem": "(None)",
+    "noneWbsHierarchy": "(No WBS)"
   },
 
   "estimates": {
     "estimate": {
       "newItemDefaultDescription": "(New Item)",
-      "addItemsFromCostLibraryButton": "Add Items from Cost Library",
-      "addItemsFromCostLibraryTooltip": "Add Items or Assemblies from Cost Library to Estimate",
       "manageTotalsPage": {
         "defaultNetCostsName": "Net Costs",
         "defaultGrandTotalName": "Grand Total",
@@ -1177,12 +1204,12 @@
           "panelTitle": "Estimate-Level WBS"
         },
         "groupSort": {
-          "itemCaption": "Group/Sort",
-          "panelTitle": "Manage Grouping/Sorting"
+          "itemCaption": "Sort/Group",
+          "panelTitle": "Manage View Sorting"
         },
         "filter": {
           "itemCaption": "Filter",
-          "panelTitle": "Manage Estimate View Filters"
+          "panelTitle": "Manage View Filtering"
         },
         "takeoffCalculator": {
           "itemCaption": "Takeoff Calculator",
@@ -1312,7 +1339,7 @@
       "duplicateItemTooltip": "Duplicate Item",
       "duplicateAssemblyTooltip": "Duplicate Assembly",
       "deleteItemTooltip": "Delete Item",
-      "deleteAssemblyTooltip": "Delete Assembly",      
+      "deleteAssemblyTooltip": "Delete Assembly",
       "editItemDescriptionTooltip": "Edit description for Item",
       "editAssemblyDescriptionTooltip": "Edit description for Assembly Header"
     },
@@ -1692,6 +1719,7 @@
       "polygonWorkspace": "Polygon Workspace",
       "highlighter": "Highlighter",
       "freeHandHighlighter": "Freehand Highlighter",
+      "pen": "Pen",
       "linkedView": "Linked View",
       "count": "Count",
       "length": "Length",
@@ -1771,17 +1799,21 @@
       "spreadsheetRowCell.CollapseAllRows": "Collapse All Rows",
       "spreadsheetRowCell.ExpandRow": "Expand Row",
       "spreadsheetRowCell.CollapseRow": "Collapse Row",
+      "estimate.AddEstimateItems": "Add Items from Cost Library",
+      "estimate.ManageTotalsPageItems": "Manage",
       "find.ToggleFind": "Find",
       "find.FindPrevious": "Find Previous",
       "find.FindNext": "Find Next",
       "find.MatchCase": "Match Case",
       "find.MatchWholeWord": "Match Whole Word"
     },
-    "tooltips": {
+
+   "tooltips": {
       "spreadsheetRowCell.Delete": "Delete selected cells or rows",
       "estimate.AddEstimateItems": "Add Items or Assemblies from Cost Library to Estimate",
       "estimate.ManageTotalsPageItems": "Manage Totals Page Items"
-    },
+      },
+
     "placeholders": {
       "find.FindTextInput": "Find"
     },
@@ -1857,6 +1889,7 @@
 
   "view": {
     "viewManager": {
+      "searchPlaceholder": "Search",
       "numberOfViews": "Number of Views",
       "edited": "EDITED",
       "manageCurrentView": "Manage Current View",

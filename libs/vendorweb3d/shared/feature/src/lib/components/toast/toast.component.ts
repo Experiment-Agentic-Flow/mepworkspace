@@ -5,6 +5,7 @@ import { LinkMessage, ToastConfig, ToastMode } from '@hcworkspace/vendorweb3d/sh
   selector: 'mep-toast',
   templateUrl: './toast.component.html',
   styleUrl: './toast.component.scss',
+  standalone: false
 })
 export class ToastComponent implements OnInit {
   @Input() toastConfig: ToastConfig;

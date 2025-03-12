@@ -44,13 +44,13 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.BasicDraw
 
     private LC_AssertHelper _assertHelper;
     private CanvasContextMenuHelper _canvasContextMenuHelper;
-    private CanvasSetupHelper _canvasSetupHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
+    private CanvasSetupHelper _canvasSetupHelper;
     private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
-    
+
     #endregion Private Variables
 
     #region Constructor
@@ -84,6 +84,19 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.BasicDraw
     }
 
     #endregion Constructor
+
+    public void DrawBasicLinkedManualCountAnnotation()
+    {
+      PointCoords[] xyPointCoords = {
+        new(85, 85),
+        new(100, 85),
+        new(150, 85),
+        new(200, 85),
+        new(250, 85)
+      };
+      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Count", xyPointCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+    }
 
     [Then(@"the estimator validates the linked five point manual count group on custom layer and custom style via the Annotation Properties Side Panel")]
     public void ThenTheEstimatorValidatesTheLinkedFivePointManualCountGroupOnCustomLayerAndCustomStyleViaTheAnnotationPropertiesSidePanel()
@@ -130,19 +143,6 @@ namespace liveCount_e2e.Steps.Annotations.LinkedManualCount.BasicDraw
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Count", xyPointCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(xy85CanvasCoordinates.xCoord, xy85CanvasCoordinates.yCoord, "lock");
-    }
-
-    private void DrawBasicLinkedManualCountAnnotation()
-    {
-      PointCoords[] xyPointCoords = {
-        new(85, 85),
-        new(100, 85),
-        new(150, 85),
-        new(200, 85),
-        new(250, 85)
-      };
-      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Count", xyPointCoords);
-      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
 
     private void LinkedManualCount5PointPropertiesValidation()

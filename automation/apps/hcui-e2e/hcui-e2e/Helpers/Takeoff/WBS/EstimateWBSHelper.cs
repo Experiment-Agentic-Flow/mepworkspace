@@ -98,5 +98,14 @@ namespace hcui_e2e.Helpers.Takeoff.WBS
       AddWBSTag(wbsTag, wbsCategory);
       _navigationMenuPage.ClickTakeoffLink();
     }
+
+    public void AddWbsTagAndNavigateToTakeoffGraphical(int wbsCategory, string wbsTag)
+    {
+      _navigationMenuPage.ClickEstimateLevelWorkBreakdownLink();
+      AddWBSTag(wbsTag, wbsCategory);
+      _navigationMenuPage.ClickTakeoffGraphicalLink();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
   }
 }

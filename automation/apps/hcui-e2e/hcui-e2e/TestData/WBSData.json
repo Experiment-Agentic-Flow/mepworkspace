@@ -1,8 +1,9 @@
 [
-  //Create a WBS Tag
+  //0 Create a WBS Tag
   {
     "Area": "Area Tag"
   },
+  //1
   {
     "ItemDescription": "CustomItem2",
     "CatalogNumber": "Cat456",
@@ -31,5 +32,17 @@
     "Count": "100.00",
     "Supplier": "",
     "QuoteRequest": ""
+  },
+  //2 WBS Tag Area
+  {
+    "Area": "Area1"
+  },
+  //3 WBS Tag Phase
+  {
+    "Area": "Phase1"
+  },
+  //4 WBS Tag Area
+  {
+    "Area": "Area 1"
   }
 ]

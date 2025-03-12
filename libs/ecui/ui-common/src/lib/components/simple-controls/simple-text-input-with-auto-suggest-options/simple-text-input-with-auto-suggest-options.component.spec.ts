@@ -2,7 +2,9 @@ import { ElementRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
-import { GetSuggestionsDataSourceComponent, KeysDownDirective, SelectedItemDataSourceComponent } from '@hcworkspace/ecui/utils-common';
+import { KeysDownDirective } from '@hcworkspace/ecui/utils-common';
+import { GetSuggestionsDataSourceComponent } from '../../get-suggestions-data-source/get-suggestions-data-source';
+import { SelectedItemDataSourceComponent } from '../../selected-item-data-source/selected-item-data-source.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SimpleTextInputWithAutoSuggestOptionsComponent } from './simple-text-input-with-auto-suggest-options.component';
@@ -15,11 +17,11 @@ describe('SimpleTextInputWithAutoSuggestOptionsComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [
         SimpleTextInputWithAutoSuggestOptionsComponent,
-        GetSuggestionsDataSourceComponent,
-        SelectedItemDataSourceComponent,
         KeysDownDirective
       ],
       imports: [FormsModule, RouterTestingModule, 
+        GetSuggestionsDataSourceComponent,
+        SelectedItemDataSourceComponent,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {

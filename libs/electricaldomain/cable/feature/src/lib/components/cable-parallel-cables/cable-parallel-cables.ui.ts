@@ -1,6 +1,6 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule, NgModel, ValidationErrors } from '@angular/forms';
+import { FormsModule, NgModel } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { TranslocoDirective } from '@ngneat/transloco';
 
@@ -18,9 +18,12 @@ defineCustomElements();
   imports: [CommonModule, FormsModule, TranslocoDirective],
   templateUrl: './cable-parallel-cables.ui.html',
   styleUrls: ['./cable-parallel-cables.ui.scss'],
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class CableParallelCablesUi {
+export class CableParallelCablesUi implements OnInit {
+  static validationGroup = 'ParallelCables';
+
+  readonly noParallelCablesInputName: string = 'noParallelCables';
 
   parallelCables$: Observable<ParallelCablesSettings | undefined>;
   parallelCablesOptions$: Observable<ParallelCablesSettingsOptions | undefined>;
@@ -32,52 +35,103 @@ export class CableParallelCablesUi {
     this.isParallelCableValid = true;
   }
 
+  ngOnInit() {
+      const noParallelCablesWithOptions = this.cableFacade.noInParallelWithOptionsSignal();
+
+      if(noParallelCablesWithOptions.options){
+
+        const isValid = this.checkParallelCableValid(noParallelCablesWithOptions.value, noParallelCablesWithOptions.options);
+ 
+        this.cableFacade.updateGroupingValidationErrors(
+          isValid,
+          CableParallelCablesUi.validationGroup,
+          this.noParallelCablesInputName
+        );
+      }
+  }
+
   validateNoOfParallelCablesModel = validateNumberModel;
 
-  private checkParallelCableValid(noParaCable: number | null, opts: NumberOptions) : boolean {
+  checkParallelCableValid(noParaCable: number | null, opts: NumberOptions): boolean {
     this.isParallelCableValid = Number.isInteger(noParaCable) && isNumberValid(noParaCable, opts);
     return this.isParallelCableValid;
   }
 
-  checkParallelCableValidStr(noParaCable: string, opts: NumberOptions) : boolean {
-    return this.checkParallelCableValid(Number(noParaCable), opts);
-  }
+  onAddParallelCable(model: NgModel, opts: NumberOptions): void {
+    if (this.checkParallelCableValid(model.value + 1, opts)) {
 
-  onAddParallelCable(noParaCable: number, opts: NumberOptions): void {
-    if(this.checkParallelCableValid(noParaCable + 1, opts)){
-      this.cableFacade.updateParallelCable(noParaCable + 1);
-    }
-    this.isParallelCableValid = true;
-  }
-
-  onRemoveParallelCable(noParaCable: number, opts: NumberOptions): void {
-    if(this.checkParallelCableValid(noParaCable - 1, opts)){
-      this.cableFacade.updateParallelCable(noParaCable - 1);
-    }
-    this.isParallelCableValid = true;
-  }
-
-  onNoParallelCableEditing(noParaCables: number | null, opts: NumberOptions): void {
- 
-    const isNoParaCablesValid = this.checkParallelCableValid(noParaCables, opts);
- 
-    this.cableFacade.updateApplyEnable(isNoParaCablesValid);
-  }
-
-  onNoParallelCableEditComplete(noParaCables: number | null, opts: NumberOptions): void {
- 
-    const isNoParaCablesValid = this.checkParallelCableValid(noParaCables, opts);
- 
-    if((noParaCables !== null) && isNoParaCablesValid){
-      this.cableFacade.updateParallelCable(noParaCables);
-    }
+      this.cableFacade.updateGroupingValidationErrors(
+        true,
+        CableParallelCablesUi.validationGroup,
+        model.name
+      );
   
-    this.cableFacade.updateApplyEnable(isNoParaCablesValid);
+      this.cableFacade.updateParallelCable(model.value + 1);
+    }
+    this.isParallelCableValid = true;
   }
 
-  isNoInParallelValid(): boolean {
-    return true;
+  onRemoveParallelCable(model: NgModel, opts: NumberOptions): void {
+    if (this.checkParallelCableValid(model.value - 1, opts)) {
+
+      this.cableFacade.updateGroupingValidationErrors(
+        true,
+        CableParallelCablesUi.validationGroup,
+        model.name
+      );
+  
+      this.cableFacade.updateParallelCable(model.value - 1);
+    }
+    this.isParallelCableValid = true;
   }
 
-  onUpdateIsSpacedMoreThanTwo(isSpacedMoreThanTwo: boolean): void { this.cableFacade.updateSpacedMoreThanTwo(isSpacedMoreThanTwo) }
+  updateNoParallelCables(model: NgModel, change: number, opts: NumberOptions): void {
+
+    const updatedValue = model.value + change;
+    
+    if (this.checkParallelCableValid(updatedValue, opts)) {
+
+      this.cableFacade.updateGroupingValidationErrors(
+        true,
+        CableParallelCablesUi.validationGroup,
+        model.name
+      );
+
+      this.cableFacade.updateParallelCable(updatedValue);
+    }
+    
+    this.isParallelCableValid = true;
+  }
+  
+  onAddNoParallelCables(model: NgModel, opts: NumberOptions): void {
+    this.updateNoParallelCables(model, 1, opts);
+  }
+  
+  onRemoveNoParallelCables(model: NgModel, opts: NumberOptions): void {
+    this.updateNoParallelCables(model, -1, opts);
+  }
+
+  onNoParallelCableEditing(model: NgModel, opts: NumberOptions): void {
+ 
+    const isValid = this.checkParallelCableValid(model.value, opts);
+
+    this.cableFacade.updateGroupingValidationErrors(
+      isValid,
+      CableParallelCablesUi.validationGroup,
+      model.name
+    );
+  }
+
+  onNoParallelCableEditComplete(noParallelCables: number | null, opts: NumberOptions): void {
+ 
+    const isValid = this.checkParallelCableValid(noParallelCables, opts);
+ 
+    if ((noParallelCables !== null) && isValid) {
+      this.cableFacade.updateParallelCable(noParallelCables);
+    }
+  }
+
+  onUpdateIsSpacedMoreThanTwo(isSpacedMoreThanTwo: boolean): void {
+    this.cableFacade.updateSpacedMoreThanTwo(isSpacedMoreThanTwo);
+  }
 }

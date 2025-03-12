@@ -1,5 +1,5 @@
-import { DataTypeUtils, DataTypeMask } from './datatype';
-import { DataType } from './datatype';
+import { DataTypeUtils } from './datatype';
+import { DataType, DataTypeMask } from '@hcworkspace/ecui/utils-common-model';
 
 describe('DataType', () => {
 
@@ -24,7 +24,6 @@ describe('DataType', () => {
         expect(DataTypeUtils.getDataTypesFromMask(DataTypeMask.Boolean).length).toBe(1);
         expect(DataTypeUtils.getDataTypesFromMask(DataTypeMask.Date).length).toBe(1);
         expect(DataTypeUtils.getDataTypesFromMask(DataTypeMask.Object).length).toBe(1);
-        // tslint:disable-next-line: no-bitwise
         expect(DataTypeUtils.getDataTypesFromMask(DataTypeMask.String | DataTypeMask.Number).length).toBe(2);
     });
 
@@ -35,7 +34,6 @@ describe('DataType', () => {
         expect(DataTypeUtils.getMaskFromDataTypes([DataType.Boolean])).toBe(DataTypeMask.Boolean);
         expect(DataTypeUtils.getMaskFromDataTypes([DataType.Date])).toBe(DataTypeMask.Date);
         expect(DataTypeUtils.getMaskFromDataTypes([DataType.Object])).toBe(DataTypeMask.Object);
-        // tslint:disable-next-line: no-bitwise
         expect(DataTypeUtils.getMaskFromDataTypes([DataType.String, DataType.Number])).toBe(DataTypeMask.String | DataTypeMask.Number);
     });
 

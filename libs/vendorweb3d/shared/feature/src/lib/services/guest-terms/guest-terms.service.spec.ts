@@ -4,7 +4,6 @@ import { GuestTermsService } from './guest-terms.service';
 import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 import { MockModule } from 'ng-mocks';
 import { Vendorweb3dSharedDataAccessModule } from '@hcworkspace/vendorweb3d/shared/data-access';
-import { IpServiceResponse } from '@hcworkspace/vendorweb3d/shared/model';
 import { HttpResponse } from '@angular/common/http';
 import { GUEST_TERMS_MOCK } from '@hcworkspace/vendorweb3d/shared/model';
 
@@ -45,7 +44,7 @@ describe('GuestTermsService', () => {
   });
 
   it('should set guest terms successfully', () => {
-    const mockResponse = new HttpResponse<any>({ status: 202, statusText: 'Accepted' });
+    const mockResponse = new HttpResponse<{ status: number }>({ status: 202, statusText: 'Accepted' });
 
     service.setGuestTerms(GUEST_TERMS_MOCK).subscribe((response) => {
       expect(response.status).toBe(202);
@@ -57,10 +56,10 @@ describe('GuestTermsService', () => {
   });
 
   it('should handle error when setting guest terms', () => {
-    const mockErrorResponse = new HttpResponse<any>({ status: 400, statusText: 'Bad Request' });
+    const mockErrorResponse = new HttpResponse<{ status: number }>({ status: 400, statusText: 'Bad Request' });
 
     service.setGuestTerms(GUEST_TERMS_MOCK).subscribe(
-      (response) => fail('expected an error, not a response'),
+      () => fail('expected an error, not a response'),
       (error) => {
         expect(error.status).toBe(400);
       }

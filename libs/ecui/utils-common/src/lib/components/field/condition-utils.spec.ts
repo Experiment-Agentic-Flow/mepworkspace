@@ -1,6 +1,6 @@
 import { ConditionUtils } from "./condition-utils";
-import { ConditionCriteria, ConditionInfo } from "./conditioninfo";
-import { DataType } from './datatype';
+import { ConditionCriteria, ConditionInfo } from '@hcworkspace/ecui/utils-common-model';
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 
 describe('ConditionUtils', () => {
     let nameCondition: ConditionInfo;

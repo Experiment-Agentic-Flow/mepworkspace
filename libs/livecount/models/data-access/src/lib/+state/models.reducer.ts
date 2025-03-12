@@ -105,6 +105,16 @@ export const modelsReducer = createReducer<ModelsState>(
     ...state,
     templates: [...state.templates, action.template],
   })),
+  on(ModelsActions.deleteTemplateSuccess, (state, action) => ({
+    ...state,
+    templates: state.templates.filter((template) => template.id !== action.template.id),
+  })),
+  on(ModelsActions.updateTemplateSuccess, (state, action) => ({
+    ...state,
+    templates: state.templates.map((template) =>
+      template.id === action.template.id ? action.template : template
+    ),
+  })),
   on(ModelsActions.getAllTemplates, (state) => ({
     ...state,
     templatesLoaded: false,

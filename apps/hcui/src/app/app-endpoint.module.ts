@@ -40,10 +40,10 @@ import { SYMBOL_POINTS_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/
 import { CONTACTS_CONFIG_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform/mep-contacts/tokens';
 import { TERMS_OF_SERVICE_HOST_URI_OVERRIDE } from '@hcworkspace/shared/platform/terms-of-service/tokens';
 import { CLOSEOUT_CONFIG_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/closeout/tokens';
-import { ESTIMATE_DATA_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/estimates/tokens';
+import { ESTIMATE_DATA_HOST_URI_OVERRIDE, ESTIMATE_DATA_SAGA_HUB_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/estimates/tokens';
 import { APPLICATION_SETTINGS_HOST_URI_OVERRIDE } from '@hcworkspace/shared/application-settings/tokens';
 import { MCAA_WEBLEM_HOST_OVERRIDE_URI } from '@hcworkspace/hcui/mcaa/tokens';
-import { ASSEMBLY_HOST_OVERRIDE_URI } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
+import { ASSEMBLY_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
 import { IMPORT_ITEMS_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/item-library/tokens';
 import {
   AUTHENTICATION_HOST_URI_OVERRIDE,
@@ -69,6 +69,7 @@ import { REPORTS_MANAGER_SERVICE_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/sha
     // { provide: DISTRIBUTOR_BASE_URI, useValue: 'http://localhost:10025' }
     // { provide: DRAWINGS_HOST_URI_OVERRIDE, useValue: 'http://localhost:29791' },
     // { provide: ESTIMATE_DATA_HOST_URI_OVERRIDE, useValue: 'https://localhost:50013' },
+    // { provide: ESTIMATE_DATA_SAGA_HUB_HOST_URI_OVERRIDE, useValue: 'https://localhost:50013' },
     // { provide: ESTIMATE_BOM_TRANSFER_HOST_URI_OVERRIDE, useValue: 'https://localhost:7254' },
     // { provide: ESTIMATE_LINE_ITEM_HOST_URI_OVERRIDE, useValue: 'https://localhost:50649' },
     // { provide: IMPORT_ITEMS_HOST_URI_OVERRIDE, useValue: 'https://localhost:48959' },
@@ -82,7 +83,7 @@ import { REPORTS_MANAGER_SERVICE_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/sha
     // { provide: PRICING_UPDATE_SIGNALR_HOST_OVERRIDE_URL, useValue: 'https://localhost:50649' },
     // { provide: PROCUREMENT_MANAGER_HOST_OVERRIDE_URI, useValue: 'https://localhost:39417' },
     // { provide: PROCUREMENT_MANAGER_SIGNALR_HOST_OVERRIDE_URI, useValue: 'https://localhost:39417' },
-    //{ provide: REPORTS_MANAGER_SERVICE_HOST_URI_OVERRIDE, useValue: 'https://localhost:11299' },
+    // { provide: REPORTS_MANAGER_SERVICE_HOST_URI_OVERRIDE, useValue: 'https://localhost:11299' },
     // { provide: RELATIONSHIP_MANAGER_BASE_URI, useValue: 'http://localhost:6248' },
     // { provide: SYMBOL_POINTS_HOST_URI_OVERRIDE, useValue: 'http://localhost:7966' },
     // { provide: TAKEOFF_ORCHESTRATOR_HOST_URI_OVERRIDE, useValue: 'https://localhost:57947' },

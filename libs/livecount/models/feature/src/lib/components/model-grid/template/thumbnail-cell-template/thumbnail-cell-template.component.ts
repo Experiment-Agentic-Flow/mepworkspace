@@ -4,5 +4,6 @@ import { Component } from '@angular/core';
   selector: 'mep-thumbnail-cell-template',
   templateUrl: './thumbnail-cell-template.component.html',
   styleUrls: ['./thumbnail-cell-template.component.scss'],
+  standalone: false
 })
 export class ThumbnailCellTemplateComponent {}

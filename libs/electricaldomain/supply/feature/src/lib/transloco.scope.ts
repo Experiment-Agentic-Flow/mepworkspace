@@ -2,7 +2,7 @@ import { availableLanguages } from "libs/electricaldomain/common/data-access/src
 
 /*
 For each language, the function uses Promise.all to load two JSON files asynchronously.
-The first JSON file is specific to the distributionboard component and is located in the ./assets/i18n/ directory.
+The first JSON file is specific to the supply component and is located in the ./assets/i18n/ directory.
 The second JSON file contains common translations and is located in the ./../../../../common/assets/i18n/ directory.
 Once both JSON files are loaded, the then method is called with the loaded translation objects.
 These objects are destructured and merged into a single object using the spread operator (...).

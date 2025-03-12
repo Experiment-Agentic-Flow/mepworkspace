@@ -13,8 +13,10 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { LeftNavigationType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MeasurementsApi } from '@hcworkspace/shared/estimating/measurements/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, map, of } from 'rxjs';
+import { FeatureFlags } from '../../../../../graphical-takeoff-flags';
 import { StateService } from '../../application-services/state.service';
 import { ToolbarButtonData } from './toolbar-buttons.component';
 
@@ -27,6 +29,7 @@ export class ToolbarButtonsConfig {
     private detachedWindowService: DetachedWindowService,
     private drawingCompareApi: DrawingCompareApi,
     private drawingsApi: DrawingsApi,
+    private featureFlagsApi: FeatureFlagsApi,
     private linkedViewService: LinkedViewService,
     private measurementsApi: MeasurementsApi,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
@@ -275,6 +278,21 @@ export class ToolbarButtonsConfig {
     dataTestId: 'canvasFreeHandHighlighter',
   };
 
+  readonly pen: ToolbarButtonData = {
+    onClick: () => {
+      this.sharedGraphicalTakeoffFacade.toggleCanvasTool({ name: AnnotationGroupType.pen });
+    },
+    isActive$: this.sharedGraphicalTakeoffFacade.canvasTool$.pipe(
+      map((canvasTools) => {
+        return canvasTools?.name === AnnotationGroupType.pen;
+      })
+    ),
+    isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
+    tooltipText$: of(this.translocoService.translate('takeoff.footer.pen')),
+    icon$: of({ svgSrc: this.assetPath('pen.svg') }),
+    dataTestId: 'canvasToolPen',
+  };
+
   readonly dimension: ToolbarButtonData = {
     onClick: () => {
       this.sharedGraphicalTakeoffFacade.toggleCanvasTool({ name: AnnotationGroupType.dimension });
@@ -450,29 +468,28 @@ export class ToolbarButtonsConfig {
     },
   };
 
-  readonly measurementSummary: ToolbarButtonData = {
-    onClick: () => {
-      this.sharedGraphicalTakeoffFacade.measurementSummary();
-    },
-    isActive$: of(false),
-    isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
-    tooltipText$: of(this.translocoService.translate('canvas.measurementSummary')),
-    icon$: of({ svgSrc: this.assetPath('measurement-summary.svg') }),
-    dataTestId: 'canvasMeasurementSummary',
-  };
+  private readonly enableInAppMeasurementSummary = computed(
+    () =>
+      this.featureFlagsApi.getFlagStatus(FeatureFlags.LC_InAppMeasurementSummary)() &&
+      !this.featureFlagsApi.getFlagStatus(FeatureFlags.LC_3dQuantityTakeoff)()
+  );
 
   private readonly isMeasurementSummaryOpen$ = toObservable(this.measurementsApi.isSummaryOpen);
 
-  readonly inAppMeasurementSummary: ToolbarButtonData = {
+  readonly measurementSummary: ToolbarButtonData = {
     onClick: () => {
       const isOpen = this.measurementsApi.isSummaryOpen();
-      this.measurementsApi.setIsSummaryOpen(!isOpen);
+      if (this.enableInAppMeasurementSummary()) {
+        this.measurementsApi.setIsSummaryOpen(!isOpen);
+      } else {
+        this.measurementsApi.downloadSummary();
+      }
     },
     isActive$: this.isMeasurementSummaryOpen$,
     isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
     tooltipText$: of(this.translocoService.translate('canvas.measurementSummary')),
     icon$: of({ svgSrc: this.assetPath('measurement-summary.svg') }),
-    dataTestId: 'canvasInAppMeasurementSummary',
+    dataTestId: 'canvasMeasurementSummary',
   };
 
   readonly downloadActiveDrawing: ToolbarButtonData = {

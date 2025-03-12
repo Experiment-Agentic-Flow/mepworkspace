@@ -1,16 +1,22 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { StoreModule, Store } from '@ngrx/store';
 import { of } from 'rxjs';
 
 import { FilterRowComponent } from './filter-row.component';
 import { FilterModel } from './filter-model';
-import { DataType } from "@hcworkspace/ecui/utils-common";
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { DisplayCategory } from "@hcworkspace/ecui/utils-common";
-import { FieldInfo, ConditionCriteria } from "@hcworkspace/ecui/utils-common";
+import { FieldInfo, ConditionCriteria } from "@hcworkspace/ecui/utils-common-model";
 import { StateService } from "../../application-services/state.service";
-import { UiCommonModule, FilterChangeEvent, FilterChangeTypes, FieldChooserFieldInfo, ValueChecked, NoneCondition, ViewSettingsDto, ViewConditionInfo } from '@hcworkspace/ecui/ui-common';
-import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
+import { UiCommonModule } from '../../ui-common.module';
+import { FilterChangeEvent, FilterChangeTypes } from '@hcworkspace/ecui/ui-common-model';
+import { ValueChecked } from '../filters/filter-conditions/filter-source';
+import { NoneCondition } from '../filters/filter-conditions/filter-conditions';
+import { FieldChooserFieldInfo } from '../field-list/field-list.model';
+import { KeyboardEventKey } from '../../components/common/keyboard';
+import { ViewConditionInfo } from '../../view/view-info';
+
 
 describe('FilterRowComponent', () => {
   let component: FilterRowComponent;
@@ -19,7 +25,7 @@ describe('FilterRowComponent', () => {
   beforeEach(async() => {
     const stateServiceStub = <any>{
       get userSettings$() {
-        return of({ value: { settings: { Views: new ViewSettingsDto() } } });
+        return of({ value: { views: { pinnedViews: [], userViews: [], defaultViewId: "" }}});
       },
       saveUserSettings: () => {}
     };

@@ -1,9 +1,9 @@
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { createAction, props, union } from '@ngrx/store';
 import { TreeResponse } from 'trimble-connect-sdk/organizer';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import { WbsTreeResponse } from './../models/wbsTreeResponse';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 export const bulkUpdateNodes = createAction(
   '[Wbs] Bulk Update Nodes',
@@ -84,22 +84,20 @@ export const checkExistingCustomerTrees = createAction(
 
 export const setCustomerTrees = createAction('[Wbs] Set Customer Trees', props<{ customerTrees: TreeResponse[] }>());
 
-export const checkAdditionalTreesForForest = createAction('[Wbs] Check Additional Trees For Forest');
+export const checkAdditionalTreesForForest = createAction(
+  '[Wbs] Check Additional Trees For Forest',
+  props<{
+    forestId: string;
+    additionalTreeIdNameList: { treeId: string; treeName: string }[];
+    existingTrees: WbsTreeResponse[];
+  }>()
+);
 
 export const additionalTreesForForestChecked = createAction('[Wbs] Additional Trees For Forest Checked');
 
 export const checkAndCreateCustomerWbsForest = createAction(
   '[Wbs] Check And Create Customer Wbs Forest',
   props<{ customerId: string; referenceTreeIdNameList: { treeId: string; treeName: string }[] }>()
-);
-
-export const updateWbsForestAndTrees = createAction(
-  '[Wbs] Update Wbs Forest And Trees',
-  props<{
-    forestId: string;
-    additionalTreeIdNameList: { treeId: string; treeName: string }[];
-    existingTrees: WbsTreeResponse[];
-  }>()
 );
 
 export const bulkUpdateDefaultNodes = createAction(
@@ -114,13 +112,13 @@ export const bulkUpdateDefaultNodesSuccess = createAction(
 
 export const noDefaultNodeToUpdate = createAction('[Wbs] No Default Node To Update');
 
-export const setSelectedNodesExtended = createAction(
-  '[Wbs] Set Selected Nodes Extended',
+export const setSuggestedTags = createAction(
+  '[Wbs] Set Suggested Tags',
   props<{ wbsNodesExtended: WbsNodeExtended[] }>()
 );
 
-export const setSelectedTagsForMultipleDuplicate = createAction(
-  '[Wbs] Set Selected Nodes Extended For Duplicate',
+export const setSelectedTags = createAction(
+  '[Wbs] Set Item Nodes Extended',
   props<{ wbsNodesExtended: WbsNodeExtended[] }>()
 );
 
@@ -155,11 +153,10 @@ const wbsActions = union({
   checkAdditionalTreesForForest,
   additionalTreesForForestChecked,
   checkAndCreateCustomerWbsForest,
-  updateWbsForestAndTrees,
   bulkUpdateDefaultNodes,
   bulkUpdateDefaultNodesSuccess,
   noDefaultNodeToUpdate,
-  setSelectedNodesExtended,
+  setSuggestedTags,
   categorySelected,
 });
 

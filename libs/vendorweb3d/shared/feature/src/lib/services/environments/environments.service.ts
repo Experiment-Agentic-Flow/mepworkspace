@@ -10,4 +10,10 @@ export class EnvironmentsService {
   isNotProduction(): boolean {
     return this.environmentType !== 'prod';
   }
+
+  // As both the staging (stg) and QA environments use the same build,
+  // we need to check which host the user is on to handle redirects accordingly.
+  isQA(): boolean {
+    return window.location.hostname.includes('qa-vendorweb3d');
+  }
 }

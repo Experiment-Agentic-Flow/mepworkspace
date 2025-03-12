@@ -13,6 +13,7 @@ import { FeatureFlags } from '../../../../../drawings-flags';
   selector: 'mep-automate-search-category',
   templateUrl: './automate-search-category.component.html',
   styleUrl: './automate-search-category.component.scss',
+  standalone: false
 })
 export class AutomateSearchCategoryComponent {
   AICategories: { id: string; name: string; checked: boolean }[] = [

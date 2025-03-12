@@ -1,11 +1,11 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { TextInputComponent } from './textinput.component';
 import { InputLabelComponent } from '../input-label/input-label.component';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { ErrorMessagesComponent } from 'libs/ecui/utils-common/src/lib/components/errormessages/error-messages.component';
+import { ErrorMessagesComponent } from '@hcworkspace/ecui/utils-common';
 import { TextInputErrorComponent } from './text-input-error/textinput-error.component';
 import { TextInputLogic, TextInputValidator, TextInputLogicMode, TextInputErrorCodes } from './logic/text-input-logic';
 import { BaseInputLogic } from './logic/base-input-logic';
@@ -104,9 +104,11 @@ describe(TextInputComponent.name, () => {
     comp.onKeyUp({ key: KeyboardEventKey.Escape, stopImmediatePropagation: () => { } } as KeyboardEvent);
     expect(spy).toHaveBeenCalled();
 
-    comp.onKeyUp(({ key: KeyboardEventKey.Shift } || { key: KeyboardEventKey.Control } || {
-        key: KeyboardEventKey.Alt
-      } || { key: KeyboardEventKey.Tab }) as KeyboardEvent);
+    // If we don't check anything afterwards this is doing nothing
+    comp.onKeyUp(({ key: KeyboardEventKey.Shift }) as KeyboardEvent);
+    comp.onKeyUp(({ key: KeyboardEventKey.Control }) as KeyboardEvent);
+    comp.onKeyUp(({ key: KeyboardEventKey.Alt }) as KeyboardEvent);
+    comp.onKeyUp(({ key: KeyboardEventKey.Tab }) as KeyboardEvent);
 
     comp.textInput.completeEditAfterMillisecondDelay = 2;
     comp.onKeyUp({ key: KeyboardEventKey.F1 } as KeyboardEvent);

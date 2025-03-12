@@ -348,6 +348,7 @@ describe('ContentListItemEffects', () => {
       const subject = TestBed.inject(ContentListItemEffects);
       const store = TestBed.inject(MockStore);
       store.overrideSelector(ContextSelectors.getIsSanitizedContentShown, false);
+      store.overrideSelector(ContextSelectors.getIsOrderedContentShown, false);
 
       const contentListManagementServiceResponse = cold('a', { a: [{ id: '1', listId: '1234' }] });
       const serviceSpy = jest.spyOn(serviceStub, 'loadListItems').mockReturnValue(contentListManagementServiceResponse);
@@ -367,11 +368,37 @@ describe('ContentListItemEffects', () => {
       expect(serviceSpy).toHaveBeenCalled();
     });
 
+    it('should dispatch an action to loadItemsSuccess when loading items is successful with ordered content', () => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
+      const subject = TestBed.inject(ContentListItemEffects);
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(ContextSelectors.getIsSanitizedContentShown, false);
+      store.overrideSelector(ContextSelectors.getIsOrderedContentShown, true);
+
+      const contentListManagementServiceResponse = cold('a', { a: [{ id: '1', listId: '1234' }] });
+      const serviceSpy = jest.spyOn(serviceStub, 'loadListItems').mockReturnValue(contentListManagementServiceResponse);
+      actions$ = hot('-a', {
+        a: ListItemActions.loadItems({
+          listId: '1234',
+        }),
+      }) as any;
+
+      expect(subject.loadItems$).toBeObservable(
+        hot('-a', {
+          a: ListItemActions.loadItemsSuccess({
+            items: [{ id: '1', listId: '1234' } as ContentListItem],
+          }),
+        })
+      );
+      expect(serviceSpy).toHaveBeenCalledWith('1234', [], 'orderKey');
+    });
+
     it('should dispatch an action to loadItemsFailure when there has been error loading items', () => {
       const serviceStub = TestBed.inject(ContentListManagementService);
       const subject = TestBed.inject(ContentListItemEffects);
       const store = TestBed.inject(MockStore);
       store.overrideSelector(ContextSelectors.getIsSanitizedContentShown, false);
+      store.overrideSelector(ContextSelectors.getIsOrderedContentShown, false);
       const errorResponse = new HttpErrorResponse({
         error: '404 error',
         status: 404,
@@ -506,7 +533,7 @@ describe('ContentListItemEffects', () => {
       expect(emits[0]).toEqual(ContextActions.acceptAllSanitizedItemsFailure());
     });
 
-    it('should dispatch failue action when accept all sanitized items throws error', () => {
+    it('should dispatch failure action when accept all sanitized items throws error', () => {
       const store = TestBed.inject(MockStore);
       store.overrideSelector(ContentListSelectors.getCategories, ['Category1', 'Category2']);
       const serviceStub = TestBed.inject(ContentListManagementService);
@@ -552,6 +579,38 @@ describe('ContentListItemEffects', () => {
 
       // Assert
       expect(emits[0]).toEqual(ContextActions.clearSanitizedView());
+    });
+  });
+
+  describe('moveListItem$', () => {
+    it('should dispatch success action when moveListItem got success', () => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
+      jest.spyOn(serviceStub, 'moveListItem').mockReturnValue(of(null));
+
+      const subject = TestBed.inject(ContentListItemEffects);
+      const emits = [];
+      subject.moveListItem$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(ListItemActions.moveListItem({ itemId: '1', lowerBoundId: '2', upperBoundId: '3' }));
+
+      // Assert
+      expect(emits[0]).toEqual(ListItemActions.moveListItemSuccess());
+    });
+
+    it('should dispatch failure action when moveListItem got failed', () => {
+      const serviceStub = TestBed.inject(ContentListManagementService);
+      jest.spyOn(serviceStub, 'moveListItem').mockReturnValue(throwError(() => new Error('error')));
+
+      const subject = TestBed.inject(ContentListItemEffects);
+      const emits = [];
+      subject.moveListItem$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(ListItemActions.moveListItem({ itemId: '1', lowerBoundId: '2', upperBoundId: '3' }));
+
+      // Assert
+      expect(emits[0]).toEqual(ListItemActions.moveListItemFailure());
     });
   });
 });

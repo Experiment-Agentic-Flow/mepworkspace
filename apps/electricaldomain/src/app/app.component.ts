@@ -8,6 +8,7 @@ import { ElectricalDomainAuthService } from 'libs/electricaldomain/common/data-a
   selector: 'mep-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss'],
+  standalone: false
 })
 export class AppComponent {
   title = 'electricaldomain';

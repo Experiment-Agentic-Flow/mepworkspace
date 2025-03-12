@@ -4,9 +4,11 @@ import { GroupSortPanelComponent } from './group-sort-panel.component';
 import { GroupSortRowComponent } from '../group-sort-row/group-sort-row.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { EditingViewSortInfo } from '../group-sort-model';
-import { DataType } from "@hcworkspace/ecui/utils-common";
-import { UiCommonModule, FieldListDropdownComponent, TextInputComponent, ViewSortInfo, GroupMode } from '@hcworkspace/ecui/ui-common';
-import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
+import { UiCommonModule } from '../../../ui-common.module';
+import { FieldListDropdownComponent } from '../../field-list-dropdown/field-list-dropdown.component';
+import { TextInputComponent } from '../../textinput/textinput.component';
+import { GroupMode, ViewSortInfo } from '../../../view/view-info';
 
 // Todo Later
 describe('GroupSortPanelComponent', () => {
@@ -63,7 +65,7 @@ describe('GroupSortPanelComponent', () => {
     component.selectedViewId = "Takeoff View"
     const sortInfo = new EditingViewSortInfo();
     sortInfo.id = "2";
-    sortInfo.viewSortInfo = new ViewSortInfo(EstimateItem.typeId, component.selectedViewId, "description", DataType.String, GroupMode.HeadTotals);
+    sortInfo.viewSortInfo = new ViewSortInfo("DummyTypeId", component.selectedViewId, "description", DataType.String, GroupMode.HeadTotals);
     sortInfo.viewSortInfo.fieldDisplayName = "Code";
     component.allEditingViewSortInfo = [sortInfo];
     component.addNewSortRow();
@@ -105,7 +107,7 @@ describe('GroupSortPanelComponent', () => {
     component.selectedViewId = "Takeoff View"
     const sortInfo = new EditingViewSortInfo();
     sortInfo.id = "2";
-    sortInfo.viewSortInfo = new ViewSortInfo(EstimateItem.typeId, component.selectedViewId, "description", DataType.String, GroupMode.HeadTotals);
+    sortInfo.viewSortInfo = new ViewSortInfo("DummyTypeId1", component.selectedViewId, "description", DataType.String, GroupMode.HeadTotals);
     sortInfo.viewSortInfo.fieldDisplayName = "Code";
     component.allEditingViewSortInfo = [sortInfo];
     component.updateSortRow(component.allEditingViewSortInfo[0]);
@@ -113,7 +115,7 @@ describe('GroupSortPanelComponent', () => {
 
     const sortData = new EditingViewSortInfo();
     sortData.id = "3";
-    sortData.viewSortInfo = new ViewSortInfo(EstimateItem.typeId, component.selectedViewId, "description", DataType.String, GroupMode.HeadTotals);
+    sortData.viewSortInfo = new ViewSortInfo("DummyTypeId2", component.selectedViewId, "description", DataType.String, GroupMode.HeadTotals);
     sortData.viewSortInfo.fieldDisplayName = "Takeoff Quantity";
     component.updateSortRow(sortData);
     expect(component.allEditingViewSortInfo.length).toBe(1);

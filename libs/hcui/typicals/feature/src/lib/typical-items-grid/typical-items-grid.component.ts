@@ -34,6 +34,7 @@ import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule, TranslocoService 
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { featureScopeFactory } from '../transloco.scope';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'mep-typical-items-grid',
@@ -73,6 +74,7 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
   private selectedRows = new BehaviorSubject<EstimateLineItem[]>([]);
   selectedWbsCategoryName: string;
   items: EstimateLineItem[];
+  isEditTypical: boolean;
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
@@ -81,7 +83,8 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
     private typicalItemsColumnDefinition: TypicalItemsGridColumnDefinition,
     private hcuiEstimatesApi: HcuiEstimatesApi,
     private translocoService: TranslocoService,
-    private estimateTakeoffApi: EstimateTakeoffApi
+    private estimateTakeoffApi: EstimateTakeoffApi,
+    private route: ActivatedRoute
   ) {
     this.items = this.estimateTakeoffApi.getSelectedItems();
     effect(() => {
@@ -93,6 +96,8 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
     this.hcuiEstimatesApi.estimateWbsTreeList$.pipe(take(1)).subscribe((estimateTrees) => {
       this.estimateWbsTrees = estimateTrees;
     });
+
+    this.isEditTypical = this.route.snapshot.queryParamMap.get('isEditTypicals') === 'true' ? true : false;
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -250,27 +255,60 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
       .filter((item) => item.annotationGroupId)
       .map((item) => item.annotationGroupId);
 
-    const loadItems =
-      validAnnotationGroupIds.length > 0
-        ? store.load().then((items) => {
-            const additionalKeys = (items as any)
-              .filter(
-                (item) =>
-                  validAnnotationGroupIds.includes(item.annotationGroupId) ||
-                  selectedItems.some((selectedItem) => selectedItem.id === item.id)
-              )
-              .map((item) => item.id);
-            selectedItemsIds.push(...additionalKeys);
-          })
-        : Promise.resolve().then(() => {
-            selectedItemsIds = selectedItems.map((item) => item.id);
-          });
+    if (this.isEditTypical) {
+      selectedItemsIds = this.getIdsForEditTypical(selectedItems, validAnnotationGroupIds);
+    } else {
+      selectedItemsIds = this.getIdsForCreateTypical(selectedItems, validAnnotationGroupIds);
+    }
+    selectedItemsIds.forEach((key) => store.remove(key));
+    dataSource.reload();
+    this.onItemRemoved.emit(selectedItemsIds);
+    this.items = this.items.filter((item) => !selectedItemsIds.includes(item.id));
+  }
 
-    loadItems.then(() => {
-      selectedItemsIds.forEach((key) => store.remove(key));
-      dataSource.reload();
-      this.onItemRemoved.emit(selectedItemsIds);
-    });
+  private getIdsForEditTypical(selectedItems: EstimateLineItem[], validAnnotationGroupIds: string[]): string[] {
+    const ids: string[] = [];
+
+    // Get parent item linked to an annotation group
+    const selectedLengthItemIds  = this.items.filter(
+      (item) =>
+        item.measureType === ItemMeasureType.Length &&
+        validAnnotationGroupIds.includes(item.annotationGroupId) &&
+        selectedItems.some((selectedItem) => selectedItem.id === item.id)
+    );
+
+    // Add IDs of parent items linked to an annotation group and their automatic fittings
+    if (selectedLengthItemIds .length > 0) {
+      ids.push(
+        ...this.items
+          .filter((item) =>
+            selectedLengthItemIds .some(
+              (lengthItem) => lengthItem.annotationGroupId === item.annotationGroupId
+            )
+          )
+          .map((item) => item.id)
+      );
+    }
+
+    // Add IDs of selected items
+    ids.push(
+      ...this.items
+        .filter((item) => selectedItems.some((selectedItem) => selectedItem.id === item.id))
+        .map((item) => item.id)
+    );
+
+    // remove duplicates if they exist using Set (only needed in edit mode)
+    return [...new Set(ids)];
+  }
+
+  private getIdsForCreateTypical(selectedItems: EstimateLineItem[], validAnnotationGroupIds: string[]): string[] {
+    return this.items
+      .filter(
+        (item) =>
+          validAnnotationGroupIds.includes(item.annotationGroupId) ||
+          selectedItems.some((selectedItem) => selectedItem.id === item.id)
+      )
+      .map((item) => item.id);
   }
 
   private prepareGridToolBar() {

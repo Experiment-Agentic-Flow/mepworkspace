@@ -25,6 +25,7 @@ import { GuestTermsService } from '../../services/guest-terms/guest-terms.servic
   selector: 'mep-product-popup',
   templateUrl: './product-popup.component.html',
   styleUrl: './product-popup.component.scss',
+  standalone: false
 })
 export class ProductPopupComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
@@ -237,10 +238,10 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((downloadFilesData: DownloadFilesData) => {
-        if (downloadFilesData.ids.length) {
+        if (downloadFilesData.filesIds.length) {
           this.toastConfig = this.toastControlService.getSuccessToastConfig(
             ActionType.Download,
-            downloadFilesData.ids.length,
+            downloadFilesData.filesIds.length,
             '560px',
             this.hasExtendedAccess
           );
@@ -256,8 +257,8 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe((downloadFilesData: DownloadFilesData) => {
-        if (downloadFilesData.ids.length) {
-          this.toastConfig = this.toastControlService.getFailedToastConfig(downloadFilesData.ids.length, '560px');
+        if (downloadFilesData.filesIds.length) {
+          this.toastConfig = this.toastControlService.getFailedToastConfig(downloadFilesData.filesIds.length, '560px');
           this.displayToastNotification();
         }
       });

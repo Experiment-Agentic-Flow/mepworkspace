@@ -43,6 +43,7 @@ import { SxuiProjectsFacade } from "@hcworkspace/sxui/procurement-projects/data-
       }
     `,
   ],
+  standalone: false
 })
 export class ProjectNameCellTemplateComponent {
   constructor(private projectsFacade: SxuiProjectsFacade) {}

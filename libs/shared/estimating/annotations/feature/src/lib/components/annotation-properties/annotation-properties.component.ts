@@ -11,6 +11,7 @@ import { StateService } from '../../application-services/state.service';
   selector: 'mep-annotation-properties',
   templateUrl: './annotation-properties.component.html',
   styleUrls: ['./annotation-properties.component.scss'],
+  standalone: false,
 })
 export class AnnotationPropertiesComponent implements OnInit, OnDestroy {
   @Input() showBusy = false;
@@ -139,6 +140,7 @@ export class AnnotationPropertiesComponent implements OnInit, OnDestroy {
         AnnotationGroupType.dimension,
         AnnotationGroupType.freehandHighlighter,
         AnnotationGroupType.lineHighlighter,
+        AnnotationGroupType.pen,
       ].includes(groupType);
     })
   );

@@ -2,6 +2,7 @@ using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
+using System.Collections.Generic;
 
 namespace hcui_e2e.Pages.AuditTrail
 {
@@ -28,6 +29,7 @@ namespace hcui_e2e.Pages.AuditTrail
     private By _byDuplicateAuditTrailForm = By.Id("duplicateAuditTrailForm");
     private By _byDuplicateButton = By.Id("duplicate");
     private By _byDuplicateTakeoffButton = By.Id("duplicateTakeoffButton");
+    private By _byDuplicateMultipleItems = By.Id("btnDuplicateMultipleItems");
     private By _byEditAssemblyIcon = By.Id("editAssemblyOrTypical");
     private By _byEstimateAssembliesLink = By.Id("estimateAssembliesTakeoff");
     private By _byFavoritesLink = By.Id("favoritesTakeoff");
@@ -71,6 +73,8 @@ namespace hcui_e2e.Pages.AuditTrail
     public void ClickDuplicateButton() => ActionsHelper.Click(_byDuplicateButton);
 
     public void ClickDuplicateTakeoffButton() => ActionsHelper.Click(_byDuplicateTakeoffButton);
+
+    public void ClickMultipleDuplicateButton() => ActionsHelper.Click(_byDuplicateMultipleItems);
 
     public void ClickEditAssemblyIcon() => ActionsHelper.Click(_byEditAssemblyIcon);
 
@@ -137,7 +141,7 @@ namespace hcui_e2e.Pages.AuditTrail
     public void IsLengthFieldEnabled() => ActionsHelper.IsElementEnabled(_byLength, Times.FIVE_SECONDS);
 
     public void MoveSummaryScrollbarToRight(int[] coords) => ActionsHelper.MoveScrollbar(_byMoveScrollbar, coords);
-
+    public void MoveSummaryScrollbarToLeft(int[] coords) => ActionsHelper.MoveScrollbarToLeft(_byMoveScrollbar, coords);
     public int ReturnNoOfRowsInGrid() => ActionsHelper.ReturnCount(_byItemDescription, Times.TEN_SECONDS);
 
     public string ReturnTextForArea(int index) => ActionsHelper.ReturnText(_byArea, index: index);
@@ -210,6 +214,8 @@ namespace hcui_e2e.Pages.AuditTrail
 
     public void WaitForDrawingListDropdownOnDuplaicteToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byDrawingListDropDown);
 
+    public void WaitForDuplicateButtonToBeClickableAndVisible() => WaitHelper.WaitUntilElementIsClickable(_byDuplicateMultipleItems);
+
     public void WaitForEditAssemblyIconToBeClickableAndVisible() => WaitHelper.WaitUntilElementIsClickable(_byEditAssemblyIcon);
 
     public void WaitForGreenToastMessageToBeInVisible() => WaitHelper.WaitUntilElementIsInvisible(_byGreenToastMessage);
@@ -221,6 +227,9 @@ namespace hcui_e2e.Pages.AuditTrail
     public void WaitForNoDataTextToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byNoData);
 
     public void WaitForReplaceIconToBeClickableAndVisible() => WaitHelper.WaitUntilElementIsClickable(_byReplaceIcon);
+    public void WaitForAuditTrailToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byAuditTrailLink);
+    public void ClickOnMultipleLineItemByIndex(List<int> index) => ActionsHelper.ClickRowsByIndex(_byItemDescription, index);
+
     #endregion methods
   }
 }

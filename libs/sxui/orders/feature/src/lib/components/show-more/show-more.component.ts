@@ -4,6 +4,7 @@ import {Component, Input} from "@angular/core";
   selector: 'mep-show-more',
   templateUrl: './show-more.component.html',
   styleUrls: ['./show-more.component.scss'],
+  standalone: false
 })
 export class ShowMoreComponent {
 

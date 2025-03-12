@@ -4,6 +4,7 @@
   "projectType": "library",
   "sourceRoot": "libs/ecui/shared/labor-equip-databases/feature/src",
   "prefix": "twineworkspace",
+  "tags": ["scope:ecui-shared", "type:feature"],
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",

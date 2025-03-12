@@ -1,6 +1,7 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgModel } from '@angular/forms';
 import { Observable } from 'rxjs';
 import { TranslocoDirective } from '@ngneat/transloco';
 
@@ -21,11 +22,17 @@ defineCustomElements();
   templateUrl: './cable-temperature.ui.html',
   styleUrls: ['./cable-temperature.ui.scss'],
 })
-export class CableTemperatureUi {
+export class CableTemperatureUi implements OnInit {
+  static validationGroup = 'Temperature';
+
+  readonly temperatureInputName: string = 'temperature';
+  readonly caInputName: string = 'ca';
 
   cableThermalSettings$: Observable<CableThermalProperties | undefined>;
   cableThermalSettingsOptions$: Observable<CableThermalPropertiesOptions | undefined>;
   calculatedCa$: Observable<number | undefined>;
+
+  overrideCa: number | null = null;
 
   private isTempValid: boolean;
   private isOverrideCaValid: boolean;
@@ -36,6 +43,40 @@ export class CableTemperatureUi {
     this.calculatedCa$ = cableFacade.fetchedCalculatedCa$;
     this.isTempValid = true;
     this.isOverrideCaValid = true;
+
+    cableFacade.thermalSettings$.pipe(takeUntilDestroyed()).subscribe(ctp => this.overrideCa = ctp?.overrideCa ?? null);
+  }
+
+  ngOnInit() {
+      const temperatureWithOptions = this.cableFacade.temperatureWithOptionsSignal();
+
+      if(temperatureWithOptions.options) {
+
+        const isValid = this.checkIfTempValid(temperatureWithOptions.value, temperatureWithOptions.options);
+ 
+        this.cableFacade.updateDetailsValidationErrors(
+          isValid,
+          CableTemperatureUi.validationGroup,
+          this.temperatureInputName
+        );
+      }
+
+      const overrideCaWithOptions = this.cableFacade.overrideCaWithOptionsSignal();
+
+      if(overrideCaWithOptions.options && (overrideCaWithOptions.elected != null)) {
+
+        const isValid = this.checkIfCaValid(
+          overrideCaWithOptions.value, 
+          overrideCaWithOptions.options, 
+          overrideCaWithOptions.elected
+        );
+ 
+        this.cableFacade.updateDetailsValidationErrors(
+          isValid,
+          CableTemperatureUi.validationGroup,
+          this.caInputName
+        );
+      }
   }
 
   validateTemperatureModel = validateNumberModel;
@@ -45,40 +86,57 @@ export class CableTemperatureUi {
     return this.isTempValid;
   }
 
-  checkIfCaValid(ca: string, caOpts: NumberOptions): boolean {
-    this.isOverrideCaValid = isNumberValid(Number(ca), caOpts);
+  checkIfCaValid(ca: number | null, opts: NumberOptions, shouldOverrideCa: boolean): boolean {
+    this.isOverrideCaValid = shouldOverrideCa ? isNumberValid(ca, opts) : true;
     return this.isOverrideCaValid;
   }
 
-  onTempEditing(temp: number | null, tempOpts: NumberOptions) : void {
-
-    const isTempValid = this.checkIfTempValid(temp, tempOpts);
-
-    this.cableFacade.updateApplyEnable(isTempValid && this.isOverrideCaValid);
+  onTempEditing(model: NgModel, opts: NumberOptions): void {
+ 
+    const isValid = this.checkIfTempValid(model.value, opts);
+ 
+    this.cableFacade.updateDetailsValidationErrors(
+      isValid,
+      CableTemperatureUi.validationGroup,
+      model.name
+    );
   }
 
-  onTempEditComplete(temp: number | null, tempOpts: NumberOptions): void {
-
-    const isTempValid = this.checkIfTempValid(temp, tempOpts);
-
-    if ((temp !== null) && isTempValid) {
-      this.cableFacade.tempUpdated(temp);
-    }
-  
-    this.cableFacade.updateApplyEnable(isTempValid && this.isOverrideCaValid);
-  }
-
-  onUpdateOverrideCa(overrideCaValue: string): void {
-    if (this.isOverrideCaValid) {
-      this.cableFacade.overrideCaUpdated(Number(overrideCaValue));
+  onTempEditComplete(temperature: number | null, opts: NumberOptions): void {
+ 
+    const isValid = this.checkIfTempValid(temperature, opts);
+ 
+    if ((temperature !== null) && isValid) {
+      this.cableFacade.tempUpdated(temperature);
     }
   }
 
-  onUpdateShouldOverrideCa(updatedValue: boolean) {
-    this.cableFacade.updateShouldOverrideCa(updatedValue);
+  onOverrideCaEditing(model: NgModel, opts: NumberOptions, shouldOverrideCa: boolean): void {
+ 
+    const isValid = this.checkIfCaValid(model.value, opts, shouldOverrideCa);
+ 
+    this.cableFacade.updateDetailsValidationErrors(
+      isValid,
+      CableTemperatureUi.validationGroup,
+      model.name
+    );
   }
 
-  checkApplyBtnStatus() : void {
-    this.cableFacade.updateApplyEnable( this.isOverrideCaValid && this.isTempValid );
+  onOverrideCaEditComplete(overrideCa: number | null, opts: NumberOptions, shouldOverrideCa: boolean): void {
+ 
+    const isValid = this.checkIfCaValid(overrideCa, opts, shouldOverrideCa);
+ 
+    if ((overrideCa !== null) && isValid) {
+      this.cableFacade.overrideCaUpdated(overrideCa);
+    }
+  }
+
+  onUpdateShouldOverrideCa(shouldOverrideCa: boolean) {
+
+    this.cableFacade.updateShouldOverrideCa(shouldOverrideCa);
+
+    if (!shouldOverrideCa) {
+      this.cableFacade.updateDetailsValidationErrors(true, CableTemperatureUi.validationGroup, this.caInputName);
+    }
   }
 }

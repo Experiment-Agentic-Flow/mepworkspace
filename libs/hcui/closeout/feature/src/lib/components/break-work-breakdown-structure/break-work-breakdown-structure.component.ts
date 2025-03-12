@@ -19,6 +19,7 @@ import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
   selector: 'mep-break-work-breakdown-structure',
   templateUrl: './break-work-breakdown-structure.component.html',
   styleUrls: ['./break-work-breakdown-structure.component.scss'],
+  standalone: false
 })
 export class BreakWorkBreakdownStructureComponent implements OnInit, OnDestroy {
   @Output() wbsBreakdownsChanged: EventEmitter<Breakdown[]> = new EventEmitter();

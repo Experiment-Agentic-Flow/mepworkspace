@@ -1,5 +1,6 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { LOAD_FEATURE_KEY, LoadState, loadAdapter } from './load.reducer';
+import { Dictionary, MAX_DECIMAL_PLACES_FOR_DISPLAY, NumberWithOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 // Lookup the 'Load' feature state managed by NgRx
 export const getLoadState = createFeatureSelector<LoadState>(LOAD_FEATURE_KEY);
@@ -17,9 +18,62 @@ export const earthFaultDisconnectionTimeOptions = createSelector(getLoadState, (
 export const diversityOptions  = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.options?.diversity);
 export const cableSizingOptions  = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.options?.cableSizing);
 export const voltageDropOptions  = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.options?.voltageDrop);
+export const voltageDropLocalMinVoltageDecimalPlaces  = createSelector(
+    getLoadState,
+    (state: LoadState) => state.loadEntity?.options?.voltageDrop?.localMinVoltage.decimalPlaces ?? MAX_DECIMAL_PLACES_FOR_DISPLAY
+);
 export const voltageDrop  = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.currentState?.voltageDrop);
 export const truePowerOptions = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.options?.truePowerOptions);
 export const supplySecondaryV1Actual = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.options?.voltageDrop?.supplySecondaryV1Actual);
 export const voltageDropLimitPercentage = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.currentState?.voltageDrop?.limitPercentage);
 export const connectionType = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.currentState?.connectionType);
 export const connectionTypeOpts = createSelector(getLoadState, (state: LoadState) => state.loadEntity?.options?.connectionType);
+
+export const selectError = createSelector(
+    getLoadState,
+    (state: LoadState) => state.error ?? null
+);
+
+export const selectValidationErrors = createSelector(
+    getLoadState,
+    (state: LoadState) => state.validationErrors
+);
+
+export const selectDetailsValidationErrors = createSelector(
+    selectValidationErrors,
+    (validationErrors: Dictionary<string, Dictionary<string, boolean>>) => validationErrors['Details'] ?? {}
+);
+export const selectHasDetailsValidationErrors = createSelector(
+    isLoaded,
+    selectDetailsValidationErrors,
+    (isLoaded: boolean, validationErrors: Dictionary<string, boolean>) => isLoaded && (Object.keys(validationErrors).length !== 0)
+);
+
+export const selectConnectionValidationErrors = createSelector(
+    selectValidationErrors,
+    (validationErrors: Dictionary<string, Dictionary<string, boolean>>) => validationErrors['Connection'] ?? {}
+);
+export const selectHasConnectionValidationErrors = createSelector(
+    isLoaded,
+    selectConnectionValidationErrors,
+    (isLoaded: boolean, validationErrors: Dictionary<string, boolean>) => isLoaded && (Object.keys(validationErrors).length !== 0)
+);
+
+export const selectVoltageDropValidationErrors = createSelector(
+    selectValidationErrors,
+    (validationErrors: Dictionary<string, Dictionary<string, boolean>>) => validationErrors['VoltageDrop'] ?? {}
+);
+export const selectHasVoltageDropValidationErrors = createSelector(
+    isLoaded,
+    selectVoltageDropValidationErrors,
+    (isLoaded: boolean, validationErrors: Dictionary<string, boolean>) => isLoaded && (Object.keys(validationErrors).length !== 0)
+);
+
+export const isApplyEnabled = createSelector(
+    isLoaded,
+    selectError,
+    selectValidationErrors,
+    (isLoaded, error, validationErrors) =>
+        isLoaded && (error === null) && 
+        Object.values(validationErrors).every(subDictionary => Object.keys(subDictionary).length === 0)
+);

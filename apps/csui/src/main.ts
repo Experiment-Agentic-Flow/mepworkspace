@@ -9,8 +9,6 @@ import { navigationConfig } from './app/module-configs/navigation.config';
 import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
-import { loggerConfig } from './app/module-configs/logger.config';
-import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { TranslocoModule, provideTransloco } from '@ngneat/transloco';
 import { TranslocoHttpLoader, getTranslocoConfig } from './app/transloco-root.module';
@@ -82,8 +80,6 @@ import {
 import {
   SharedApplicationSettingsDataAccessModule,
 } from '@hcworkspace/shared/application-settings/data-access';
-import { ApplicationSettingsStateService } from './app/module-services/application-settings-state.service';
-import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
 import {
   HttpInterceptService,
   MepAuthenticateEffects,
@@ -142,7 +138,6 @@ bootstrapApplication(AppComponent, {
       SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
       TranslocoModule,
       TranslocoLocaleModule,
-      SharedLegacyLoggerModule.forRoot(loggerConfig),
       SharedApplicationLoginOrchestrationDataAccessModule,
       SharedLegacyUiModule,
       SharedUserInterfaceMepNavigationBreadcrumbsModule,
@@ -175,7 +170,6 @@ bootstrapApplication(AppComponent, {
       useClass: HttpInterceptService,
       multi: true,
     },
-    { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsStateService },
     {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
