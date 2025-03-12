@@ -219,12 +219,12 @@ Examples:
   | regionIndustry |
   | USPro          |
 
-Scenario:Change net price of a typical line item in Summary page
+Scenario:Change values of typical line items in Summary page
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a typical in an estimate
-  When the estimator navigates to summary page and changes net price of a typical line item
-  Then the price in audit trail should be updated
-  And the price in Typical dialog should be updated
+  When the estimator navigates to summary page and changes values of typical line items
+  Then the price in audit trail should be updated after changing the values in Summary page
+  And the price in Typical dialog should be updated after changing the values in Summary page
  
   Examples:
   | regionIndustry |
