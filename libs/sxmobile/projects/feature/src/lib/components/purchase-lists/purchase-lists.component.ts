@@ -145,6 +145,7 @@ export class PurchaseListsComponent implements OnInit, OnDestroy {
     this.searchString = '';
     this.resetSearchField = true;
 
+    // timeout needed, to update value after popup close, to be able to trigger changes later again
     setTimeout(() => {
       this.resetSearchField = false;
     }, 200);
