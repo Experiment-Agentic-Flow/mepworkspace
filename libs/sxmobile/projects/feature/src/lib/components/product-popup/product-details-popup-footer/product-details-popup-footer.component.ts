@@ -6,6 +6,7 @@ import { filter } from 'rxjs/operators';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { CustomToastControlService } from '@hcworkspace/sxmobile/shared/feature';
 import { Router } from '@angular/router';
+import { BreakpointObserver, BreakpointState } from '@angular/cdk/layout';
 
 @Component({
   selector: 'mep-product-details-popup-footer',
@@ -19,15 +20,21 @@ export class ProductDetailsPopupFooterComponent implements OnInit, OnDestroy {
   unsubscribe$ = new Subject<void>();
   addedToQuickList = false;
   quickList = [];
+  isTablet: boolean = false;
 
   constructor(
     private projectsFacade: SxmobileProjectsFacade,
     private quickListFacade: SxmobileQuickListFacade,
     private customToastControlService: CustomToastControlService,
-    private router: Router
+    private router: Router,
+    private breakpointObserver: BreakpointObserver
   ) {}
 
   ngOnInit() {
+    this.breakpointObserver.observe(['(min-width: 768px)']).subscribe((result: BreakpointState) => {
+      this.isTablet = result.matches;
+    });
+
     this.handleProductsAddedToQuickList();
     this.subscribeToProject();
   }
@@ -78,7 +85,7 @@ export class ProductDetailsPopupFooterComponent implements OnInit, OnDestroy {
     this.customToastControlService.showToast({
       message: 'Item was added to Quick List.',
       duration: 7000,
-      width: 303,
+      width: 295,
       height: 42,
       customType: CustomToastTypesEnum.CustomSuccess,
       showCloseButton: true,
@@ -86,6 +93,7 @@ export class ProductDetailsPopupFooterComponent implements OnInit, OnDestroy {
         text: 'Review',
         callback: () => this.redirectToQuickList(),
       },
+      position: this.createToastPositionConfig(),
     });
   }
 
@@ -97,10 +105,11 @@ export class ProductDetailsPopupFooterComponent implements OnInit, OnDestroy {
     this.customToastControlService.showToast({
       message: 'Item was removed from Quick List.',
       duration: 7000,
-      width: 269,
+      width: 261,
       height: 42,
       customType: CustomToastTypesEnum.CustomSuccess,
       showCloseButton: true,
+      position: this.createToastPositionConfig(),
     });
   }
 
@@ -118,5 +127,13 @@ export class ProductDetailsPopupFooterComponent implements OnInit, OnDestroy {
 
   redirectToQuickList(): void {
     this.router.navigate([`quick-list/${this.selectedProject.id}`]);
+  }
+
+  createToastPositionConfig() {
+    const tabletOffset = -120;
+    const mobileOffset = this.addedToQuickList ? -176 : -126;
+    const offset = this.isTablet ? tabletOffset : mobileOffset;
+
+    return { my: 'bottom center', at: 'bottom center', of: window, offset: `0 ${offset}` } as any;
   }
 }
