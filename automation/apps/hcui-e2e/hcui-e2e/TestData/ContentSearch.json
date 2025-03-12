@@ -1761,5 +1761,17 @@
     "Area": "",
     "Supplier": "",
     "QuoteRequest": ""
+  },
+  // 74 NA Electrical length based trade service item - Sample Data
+  {
+    "SearchString": "THHN-1-RED-STR-AL-1000R",
+    "CatalogNumber": "THHN-1-RED-STR-AL-1000R",
+    "Source": "Trade Service"
+  },
+  // 75 NA Electrical length based trade service item - Sample Data
+  {
+    "SearchString": "THHN-12-RED-19STR-CU-500S/R",
+    "CatalogNumber": "THHN-12-RED-19STR-CU-500S/R",
+    "Source": "Trade Service"
   }
 ]
