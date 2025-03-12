@@ -1,4 +1,4 @@
-import { UserAppDataViewModel } from './models.model';
+import { UserAppDataViewModel } from './user-app-data-view-model';
 
 describe('UserAppDataViewModel', () => {
     it('should create', () => {
