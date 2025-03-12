@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatListModule } from '@angular/material/list';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -77,6 +77,11 @@ export class SupplyComponent implements OnInit {
     this.isValidPhaseFaultLevels = true;
     this.isValidEarthFaultLevels = true;
     this.loaded = false;
+
+    this.hasConnectionAndVoltageValidationErrorsSignal = supplyFacade.hasConnectionAndVoltageValidationErrorsSignal;
+    this.hasFaultConditionsValidationErrorsSignal = supplyFacade.hasFaultConditionsValidationErrorsSignal;
+    
+    this.isApplyEnabledSignal = supplyFacade.isApplyEnabledSignal;    
   }
 
   supplies: SupplyEntity[];
@@ -102,6 +107,11 @@ export class SupplyComponent implements OnInit {
   isValidPhaseFaultLevels: boolean;
   isValidEarthFaultLevels: boolean;
 
+  hasConnectionAndVoltageValidationErrorsSignal: Signal<boolean>;
+  hasFaultConditionsValidationErrorsSignal: Signal<boolean>;
+
+  isApplyEnabledSignal: Signal<Boolean>;
+
   ngOnInit(): void {
 
     this.supplyFacade.isLoaded$.pipe().subscribe(isloaded => this.loaded = isloaded);
@@ -112,8 +122,6 @@ export class SupplyComponent implements OnInit {
       console.log('InitializeSupply Params:' + 'ProjectId:', this.projectId + ' SupplyId:' + this.supplyId);
       this.initializeSupply(this.projectId, this.supplyId);
     });
-
-
   }
 
   initializeSupply(prjId: string, supId: string): void {
