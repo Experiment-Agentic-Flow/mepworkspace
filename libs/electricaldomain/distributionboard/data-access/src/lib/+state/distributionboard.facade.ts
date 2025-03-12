@@ -30,6 +30,7 @@ export class DistributionBoardFacade {
   hasBoardLoadingMethodValidationErrorsSignal = 
     this.store.selectSignal(DistributionBoardSelectors.selectHasBoardLoadingMethodValidationErrors);
   
+  isInputEnabledSignal = this.store.selectSignal(DistributionBoardSelectors.selectIsInputEnabled);
   isApplyEnabledSignal = this.store.selectSignal(DistributionBoardSelectors.isApplyEnabled);
 
   getDbOptions(projectId: string, dbId: string): void {
@@ -49,7 +50,7 @@ export class DistributionBoardFacade {
   }
 
   updateApplyEnable(isApplyEnabled: boolean): void {
-    this.store.dispatch(DistributionBoardActions.setApplyEnabled({isApplyEnabled}))
+    // this.store.dispatch(DistributionBoardActions.setApplyEnabled({isApplyEnabled}))
   }
 
   updateDiversityMode(diversityMode: DiversityMode): void {

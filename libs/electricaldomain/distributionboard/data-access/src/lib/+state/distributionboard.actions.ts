@@ -42,8 +42,6 @@ export const setThirdHarmonicL3 = createAction('[Set Db Third Harmonic L3]', pro
 export const setLocalDemandThreshold = createAction('[Set Db Local Demand Threshold]', props<{ localDemandThreshold: number }>());
 export const setVoltageDropReserve = createAction('[Set Db Voltage Drop Reserve]', props<{ voltageDropReserve: number }>());
 
-export const setApplyEnabled = createAction('[Enable Db Apply button]', props<{isApplyEnabled: boolean}>());
-
 export const validityChecked = createAction(
     '[Distribution Board Settings] Validity Checked',
      props<{ isValid: boolean, validationSection:string, validationGroup:string, validationName: string }>()

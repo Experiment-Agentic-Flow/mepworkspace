@@ -52,12 +52,17 @@ export const selectHasBoardLoadingMethodValidationErrors = createSelector(
     (isLoaded: boolean, validationErrors: Dictionary<string, boolean>) => isLoaded && (Object.keys(validationErrors).length !== 0)
 );
 
-export const isApplyEnabled = createSelector(
+export const selectIsInputEnabled = createSelector(
     isLoaded,
     isApplying,
     selectError,
+    (isLoaded, isApplying, error) => isLoaded && !isApplying && (error === null)
+);
+
+export const isApplyEnabled = createSelector(
+    selectIsInputEnabled,
     selectValidationErrors,
-    (isLoaded, isApplying, error, validationErrors) =>
-        isLoaded && !isApplying && (error === null) && 
+    (isInputEnabled, validationErrors) =>
+        isInputEnabled && 
         Object.values(validationErrors).every(subDictionary => Object.keys(subDictionary).length === 0)
 );
