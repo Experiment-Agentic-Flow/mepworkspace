@@ -83,6 +83,8 @@ describe('HcuiEstimateGridComponent', () => {
     estimatesFacade.allEstimatesInfo$ = of(estimates);
     estimatesFacade.selectedEstimate$ = of(<Estimate>{});
     estimatesFacade.isInvalidMcaaToken = signal(false);
+    estimatesFacade.isOnManageEstimate$ = of(false);
+    estimatesFacade.loaded$ = of(false);
 
     router = MockService(Router);
     router.navigate = jest.fn();
@@ -142,27 +144,29 @@ describe('HcuiEstimateGridComponent', () => {
 
   describe('isInvalidMcaaSnackbarVisible ', () => {
     it('should set isInvalidMcaaSnackbarVisible to true when estimatesFacade.isInvalidMcaaToken is true', () => {
+      jest.useFakeTimers();
       jest.spyOn(estimatesFacade, 'isInvalidMcaaToken').mockImplementation(signal(true));
       initComponent();
 
+      jest.advanceTimersByTime(1000);
       const result = component.isInvalidMcaaSnackbarVisible();
       expect(result).toEqual(true);
 
-      setTimeout(() => {
-        expect(estimatesFacade.setIsOnCopyEstimateTakeoff).toHaveBeenCalledWith(false);
-      }, 1000);
+      expect(estimatesFacade.setIsOnCopyEstimateTakeoff).toHaveBeenCalledWith(false);
+      jest.clearAllTimers();
     });
 
     it('should set isInvalidMcaaSnackbarVisible to false when estimatesFacade.isInvalidMcaaToken is false', () => {
+      jest.useFakeTimers();
       jest.spyOn(estimatesFacade, 'isInvalidMcaaToken').mockImplementation(signal(false));
       initComponent();
 
+      jest.advanceTimersByTime(1000);
       const result = component.isInvalidMcaaSnackbarVisible();
       expect(result).toEqual(false);
 
-      setTimeout(() => {
-        expect(estimatesFacade.setIsOnCopyEstimateTakeoff).not.toHaveBeenCalled();
-      }, 1000);
+      expect(estimatesFacade.setIsOnCopyEstimateTakeoff).not.toHaveBeenCalled();
+      jest.clearAllTimers();
     });
   });
 
