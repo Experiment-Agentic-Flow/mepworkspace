@@ -1,5 +1,5 @@
-import { DataType } from './models.model';
-import { SimpleColumnInfo } from './models.model';
+import { DataType } from '@mescius/wijmo';
+import { SimpleColumnInfo } from './simple-column-info';
 
 describe('SimpleColumnInfo', () => {
   it('SimpleColumnInfo - creation', () => {
