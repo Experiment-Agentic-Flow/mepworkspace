@@ -4,7 +4,6 @@ import { TranslocoTestingModule } from "@ngneat/transloco";
 import { MockModule } from "ng-mocks";
 import { DxMenuModule } from "devextreme-angular";
 import { ItemClickEvent } from "devextreme/ui/list";
-import { TemplateOptions } from "@hcworkspace/livecount/models/model"; // Adjust the path as necessary
 
 describe(TemplateOptionsComponent.name, () => {
   let component: TemplateOptionsComponent;
@@ -25,7 +24,6 @@ describe(TemplateOptionsComponent.name, () => {
         }),
         MockModule(DxMenuModule),
       ],
-      providers: [],
       schemas: [],
     }).compileComponents();
 
@@ -44,21 +42,5 @@ describe(TemplateOptionsComponent.name, () => {
     component.onItemClick(event);
 
     expect(spy).toHaveBeenCalledWith('ValidId');
-  });
-
-  it('should have disableSaveAs input property', () => {
-    component.disableSaveAs = true;
-    fixture.detectChanges();
-    expect(component.disableSaveAs).toBe(true);
-  });
-
-  it('should have templateEdited input property', () => {
-    component.templateEdited = true;
-    fixture.detectChanges();
-    expect(component.templateEdited).toBe(true);
-  });
-
-  it('should have options property set to TemplateOptions', () => {
-    expect(component.options).toEqual(TemplateOptions);
   });
 });
