@@ -22,6 +22,7 @@ import {
   StateService as EstimatesStateServiceInterface,
   HcuiEstimatesFeatureModule,
 } from '@hcworkspace/hcui/estimates/feature';
+import { HcuiMcaaDataAccessModule } from '@hcworkspace/hcui/mcaa/data-access';
 import {
   HcuiMcaaFeatureModule,
   StateService as McaaFeatureStateServiceInterface,
@@ -486,6 +487,7 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     HcuiTakeoffEstimateFeatureModule,
     SharedTermsOfServiceDataAccessModule,
     FeatureToggleModule,
+    HcuiMcaaDataAccessModule.forRoot(),
     HcuiMcaaFeatureModule,
     HcuiWbsOrchestrationDataAccessModule,
     SharedLayersDataAccessModule.forRoot(layersConfig),
