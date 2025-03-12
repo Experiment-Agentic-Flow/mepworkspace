@@ -1,15 +1,8 @@
-import { Directive, inject, Input, OnDestroy, OnInit, TemplateRef, ViewContainerRef } from '@angular/core';
+import { Directive, Input, OnDestroy, OnInit, TemplateRef, ViewContainerRef } from '@angular/core';
 import { UiConfigReaderService } from '../services/uiconfigreader.services';
-import { HashMap } from '@ngneat/transloco';
-import { LoadedUiConfig, UiConfig } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { of, Subscription, tap } from 'rxjs';
+import { Subscription } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
 import { customerConfigRoute } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
-
-type ConfigCtx = (key: string) => any;
-interface ViewContext {
-  $implicit: ConfigCtx;
-}
 
 @Directive({
   selector: '[uiconfig]',
@@ -18,21 +11,20 @@ interface ViewContext {
 
 export class UiconfigDirective implements OnInit, OnDestroy {
 
-  private tpl = inject<TemplateRef<any>>(TemplateRef, {
-    optional: true,
-  });
-  private vcr = inject(ViewContainerRef);
   private subs$: Subscription = new Subscription;
-  private configKey : string;
+  private configKey: string;
 
   @Input('uiconfig') key: string | undefined;
 
-  constructor(route: ActivatedRoute, private service : UiConfigReaderService) {
+  constructor(route: ActivatedRoute,
+    private service: UiConfigReaderService,
+    private tpl: TemplateRef<any>,
+    private vcr: ViewContainerRef) {
     this.configKey = route.snapshot.queryParamMap.get(customerConfigRoute) ?? "";
   }
 
   ngOnInit() {
-    if(this.configKey === "" || !this.key){
+    if (this.configKey === "" || !this.key) {
       this.addTemplate();
     }
     const loader = import(`./../../assets/i18n/uiConfig/${this.configKey}.json`).then(x => x.default ? x.default : x);
