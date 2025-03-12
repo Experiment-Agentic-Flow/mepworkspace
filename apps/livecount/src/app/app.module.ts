@@ -84,7 +84,6 @@ import { StateService as SharedGraphicalTakeoffSettingsStateServiceInterface } f
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
-import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { StateService as UtilsCommonStateServiceInterface } from '@hcworkspace/shared/legacy/utils-common';
 import { SharedPlatformApplicationSettingsGroupDataAccessModule } from '@hcworkspace/shared/platform/application-settings-group/data-access';
@@ -120,7 +119,6 @@ import { NotificationEffects } from './+state/notifications/notifications.effect
 import { NotificationsFacade } from './+state/notifications/notifications.facade';
 import { notificationReducer } from './+state/notifications/notifications.reducer';
 import { OrchestrationEffects } from './+state/orchestration.effects';
-import { ApierrorComponent } from './apierror/apierror.component';
 import { AppEndpointModule } from './app-endpoint.module';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
@@ -176,7 +174,7 @@ import { SetJobComponent } from './set-job/set-job.component';
 import { TranslocoHttpLoader } from './transloco.loader';
 
 @NgModule({
-  declarations: [AppComponent, SetJobComponent, SetJobErrorComponent, ApierrorComponent],
+  declarations: [AppComponent, SetJobComponent, SetJobErrorComponent],
   imports: [
     AppEndpointModule,
     CommonModule,
@@ -205,7 +203,6 @@ import { TranslocoHttpLoader } from './transloco.loader';
     HotkeyModule.forRoot(),
     SharedPlatformGainsightUtilModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig), //TODO: add config
-    SharedLegacyLoggerModule.forRoot({} as any), //TODO: add config
     SharedTermsOfServiceDataAccessModule,
     TranslocoModule,
     AppRoutingModule,

@@ -6,7 +6,6 @@ export const environment = {
   applicationId: 'EstimationConstruct',
   isUnitTestEnvironment: false,
   production: true,
-  showToasts: false,
   tpassUrl:
     'https://id.trimble.com/oauth/authorize?scope=MEPWorkspace_prod_twine:all+openid&response_type=code&redirect_uri=',
   redirectUrl: 'https://estimationconstruct.trimble.com/login',
@@ -49,7 +48,7 @@ export const environment = {
   showAptrinsic: true,
   setIdleTimeoutMinutes: 240,
   licenseFeatures: [<Feature>{ coreFeature: 'FEA-SUB-EST-GC-BASE', licenseType: LicenseType.EmsNamed }],
-  applicationHome: 'libraries',
+  applicationHome: 'estimates',
   regionLocales: { US: 'en-US', CH: 'nl' },
   termsCommonTag: 'MEP-COMMON',
   features: {

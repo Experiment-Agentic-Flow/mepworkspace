@@ -41,7 +41,7 @@ import { FieldPath, FieldUtils, DisplayCategory } from '@hcworkspace/ecui/utils-
 import { DataType, FieldInfo, FieldInfoBase } from '@hcworkspace/ecui/utils-common-model';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { FilterSource } from 'libs/ecui/ui-common/src/lib/components/filters/filter-conditions/filter-source';
-import { TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
+import { TitleBarMode, TitleBarService, UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 import { ChipPanelService } from 'libs/ecui/ui-common/src/lib/components/chip-panel/chip-panel-service';
 import { TextInputLogic } from 'libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic';
 import {
@@ -71,13 +71,14 @@ import {
   UserAppSettingsCostLibraryItemsOrAssemblies,
   UserAppDataViewModel,
   UserDataModelValue,
-  UserAppSettingManager,
+ } from '@hcworkspace/ecui/ui-common-model';
+import {
   ItemFormCostRowColumns
 } from '@hcworkspace/ecui/shared/components';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { EstimateFieldInfoTemplates, EstimateFieldsLoader } from "@hcworkspace/ecui/shared/estimates/feature";
 import { KeyQuantityTypeService, KeyQuantityType} from '@hcworkspace/ecui/shared/keyquantitytypes/data-access';
-import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto, LabEqTradeService, LabEqType, MockLabEqCrewDto, MockLabEqDbDto, MockLabEqRateTableDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
+import { LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { AssembliesContainerComponent } from '../assemblies-container/assemblies-container.component';
 import { LabEqDbsFacade } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { LabEqAllData, LabEqDataLoader } from "@hcworkspace/ecui/shared/labor-equip-databases/feature";
@@ -776,7 +777,7 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
 
     const formData: FormData = new FormData();
     formData.append('file', options.file, options.file.name);
-    formData.append('columns', mappedItems.map(item => item.fieldName).join('\t')); //tab separated list of field names. An empty column means don't import that column.
+    formData.append('columns', mappedItems.map(item => item.fieldName).join('\t')); //tab separated list of field names. An empty column means don't import this column.
     formData.append('hasHeaders', options.hasColumnHeadings.toString());
 
     this.busy = true;

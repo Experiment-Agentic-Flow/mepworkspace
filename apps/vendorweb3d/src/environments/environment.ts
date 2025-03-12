@@ -10,13 +10,11 @@ export const environment: IEnvironment = {
   consumerKey: '52f2b230-d317-4ef2-9870-e864d2945161',
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
   licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-3D-FERG-C-SU', licenseType: LicenseType.EmsNamed }],
-  loggerURI: '',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   productId: '99a0e847-f582-4354-854a-f56cef8d16b5',
   production: false,
   redirectUrl: 'http://localhost:4200/login',
   region: 'NA',
-  showToasts: false,
   termsCommonTag: 'MEP-COMMON',
   tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_vendorweb3d_local&response_type=code&redirect_uri=',

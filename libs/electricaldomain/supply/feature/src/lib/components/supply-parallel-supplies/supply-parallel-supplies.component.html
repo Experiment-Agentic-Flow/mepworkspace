@@ -1,40 +1,40 @@
-@let numberInParallelOptions = (numberInParallelOptions$ | async) ?? null;
-@if (numberInParallelOptions) {
+@let noParallelSuppliesOptions = (noParallelSuppliesOptions$ | async) ?? null;
+@if (noParallelSuppliesOptions) {
     <div class="parallel-supplies-block" *transloco="let t">
         <div class="parallel-supplies-label-container">
             <label class="parallel-supplies-label-text">{{t('supply.parallelSupplies.numberOfSuppliesInParallel')}}</label>
         </div>
         <div class="parallel-supplies-input-container">
 
-            @let isValidNoInParallel = isNoInParallelValid(numberInParallel, numberInParallelOptions);
+            @let isNoInParallelVaid = isNoParallelSuppliesValid(noParallelSupplies, noParallelSuppliesOptions);
 
-            <div class="parallel-supplies-input-section-container" [ngClass]="{'error': !isValidNoInParallel}">
+            <div class="parallel-supplies-input-section-container" [ngClass]="{'error': !isNoInParallelVaid}">
 
                 <modus-button id="removeParallelSupply" class="remove-button" button-style="borderless" color="primary" 
-                    (buttonClick)="onRemoveParallelSupply(numberInParallel, numberInParallelOptions)">
+                    (buttonClick)="onRemoveParallelSupply(noParallelSupplies, noParallelSuppliesOptions)">
                 </modus-button>
 
-                <input id="numberOfSuppliesInParallel"
-                    name= "noinpara" 
+                <input id="noParallelSupplies"
+                    name= "{{noParallelSuppliesInputName}}" 
                     type="number"
                     class="parallel-supplies-text webkit-fill-available"
-                    #noSuppliesInParallelModel="ngModel"
-                    [(ngModel)]="numberInParallel"
-                    (input)="onNoSuppliesInParaEditing(numberInParallel, numberInParallelOptions, noSuppliesInParallelModel)"
-                    (change)="onNoSuppliesInParaEditComplete(numberInParallel, numberInParallelOptions, noSuppliesInParallelModel)"
+                    #noParallelSuppliesModel="ngModel"
+                    [(ngModel)]="noParallelSupplies"
+                    (input)="onNoParallelSuppliesEditing(noParallelSuppliesModel, noParallelSuppliesOptions)"
+                    (change)="onNoParallelSuppliesEditComplete(noParallelSuppliesModel.value, noParallelSuppliesOptions)"
                     />
-        
+
                 <modus-button id="addParallelSupply" class="add-button" button-style="borderless" color="primary" 
-                    (buttonClick)="onAddParallelSupply(numberInParallel, numberInParallelOptions)">
+                    (buttonClick)="onAddParallelSupply(noParallelSupplies, noParallelSuppliesOptions)">
                 </modus-button>
             </div>
-            @if (validateNoSuppliesInParallelModel(noSuppliesInParallelModel, numberInParallel, isValidNoInParallel, true, true)) {
-                @if (noSuppliesInParallelModel.invalid) {
+            @if (validateNoSuppliesInParallelModel(noParallelSuppliesModel, noParallelSupplies, isNoInParallelVaid, true, true)) {
+                @if (noParallelSuppliesModel.invalid) {
                     <div class="parallel-supplies-input-validation-container">
-                        @if (noSuppliesInParallelModel.errors?.['errorRequired']) {
+                        @if (noParallelSuppliesModel.errors?.['errorRequired']) {
                             <div class="parallel-supply-subtext-error">{{t('common.error.errorRequired')}}</div>
                         }
-                        @if (noSuppliesInParallelModel.errors?.['errorNotInteger']) {
+                        @if (noParallelSuppliesModel.errors?.['errorNotInteger']) {
                             <div class="parallel-supply-subtext-error">{{t('common.error.errorNotInteger')}}</div>
                         }
                         <div class="parallel-supply-subtext-error">

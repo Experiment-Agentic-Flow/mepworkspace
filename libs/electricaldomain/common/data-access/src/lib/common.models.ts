@@ -28,7 +28,7 @@ export interface NumberOptions {
     maxValueInclusive: boolean;
     available: boolean;
     notAvailableReason: string;
-    decimalPlaces: number;
+    decimalPlaces?: number;
     selectAlternativeStep: number;
     preferredAlternativeValue: number;
     additionalInfo: string;

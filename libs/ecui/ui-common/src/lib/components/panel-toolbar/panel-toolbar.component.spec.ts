@@ -1,7 +1,7 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PanelToolbarComponent, PanelToolbarItem } from './panel-toolbar.component';
-import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
-import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
+import { UiCommonModule } from '../../ui-common.module';
+import { KeyboardEventKey } from '../common/keyboard';
 
 describe(PanelToolbarComponent.name, () => {
   let component: PanelToolbarComponent;

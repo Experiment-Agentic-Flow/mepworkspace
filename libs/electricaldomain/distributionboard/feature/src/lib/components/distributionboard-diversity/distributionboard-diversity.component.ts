@@ -149,8 +149,8 @@ export class DistributionboardDiversityComponent {
     this.distributionBoardFacade.updateManualDiversityL3(diversityValue);
   }
 
-  uiDiversity(value: number, decimalPlaces: number): number { 
-      let uiDiversityValue = decimalPlaceFormatter(value, decimalPlaces!);
+  uiDiversity(value: number, decimalPlaces: number | undefined): number { 
+      let uiDiversityValue = decimalPlaceFormatter(value, decimalPlaces);
       return uiDiversityValue;
   }
 
