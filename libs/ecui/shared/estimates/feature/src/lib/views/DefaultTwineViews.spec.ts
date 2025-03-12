@@ -14,7 +14,7 @@ import { TranslocoService, TranslocoTestingModule, } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoHelper } from 'libs/ecui/utils-common/src/lib/test/transloco-helper';
-import { ViewColumnInfo } from '../../../../../../ui-common/src/lib/components/spreadsheet/view/view.module';
+import { ViewColumnInfo } from '@hcworkspace/ecui/ui-common';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FormulaRepository, FormulaService } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { FormulaDto} from '@hcworkspace/ecui/shared/formulas/model';

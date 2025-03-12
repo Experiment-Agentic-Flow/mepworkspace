@@ -20,7 +20,6 @@ import {
 } from '@hcworkspace/shared/platform/mep-license/feature';
 import { ProjectsResolverService } from '@hcworkspace/shared/platform/projects/feature';
 import { CanDeactivateGuard, RedirectGuard } from '@hcworkspace/shared/utilities/routing';
-import { ApierrorComponent } from './apierror/apierror.component';
 import { SetJobErrorComponent } from './set-job-error/set-job-error.component';
 import { ROUTE_PATHS } from './app.constants';
 import { menuType } from './menu/menu-type';
@@ -256,14 +255,15 @@ const routes: Routes = [
   },
   {
     path: ROUTE_PATHS.API_ERROR,
-    component: ApierrorComponent,
+    loadChildren: () =>
+      import('@hcworkspace/shared/application/error/feature').then((m) => m.SharedApplicationErrorFeatureModule),
     data: {
-      topBarElements: <TopBarElements>{
+      topBarElements: {
         isToggleAndTitleHidden: true,
         isApplicationIconInteractive: true,
         isGainsightHidden: true,
         isUserSettingsHidden: false,
-      },
+      } as TopBarElements,
       isSidebarShown: false,
     },
   },

@@ -16,7 +16,6 @@ import {
 import { ESTIMATES_LOCAL_STORAGE_SYNC_KEYS } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { SYMBOL_POINTS_FEATURE_KEY } from '@hcworkspace/shared/estimating/symbol-points/data-access';
 import { FEATURE_FLAGS_FEATURE_KEY } from '@hcworkspace/shared/feature-flags/data-access';
-import { IPADDRESS_FEATURE_KEY } from '@hcworkspace/shared/legacy/ipaddress';
 import { CUSTOMER_FEATURE_KEY, LICENSE_FEATURE_KEY } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { PROJECTS_FEATURE_KEY } from '@hcworkspace/shared/platform/projects/data-access';
 import { TERMS_FEATURE_KEY } from '@hcworkspace/shared/platform/terms-of-service/data-access';
@@ -58,7 +57,6 @@ const commonKeys = [
   APPLICATION_SETTINGS_FEATURE_KEY,
   CUSTOMER_FEATURE_KEY,
   LICENSE_FEATURE_KEY,
-  IPADDRESS_FEATURE_KEY,
   TERMS_FEATURE_KEY,
   WBS_FEATURE_KEY,
   ORCHESTRATION_FEATURE_KEY,

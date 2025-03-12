@@ -23,7 +23,7 @@ import { BsComponentModalComponent, BsConfirmModalComponent, ConfirmModalData, E
 import { DropdownItem } from '@hcworkspace/ecui/ui-common';
 import { MoreKeys } from '@hcworkspace/ecui/ui-common';
 import { TableComponent } from '@hcworkspace/ecui/ui-common';
-import { FormulaDefinitionChanges } from '@hcworkspace/ecui/ui-common';
+import { FormulaDefinitionChanges } from '@hcworkspace/ecui/shared/formulas/model';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { AssemblyMemberType } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';

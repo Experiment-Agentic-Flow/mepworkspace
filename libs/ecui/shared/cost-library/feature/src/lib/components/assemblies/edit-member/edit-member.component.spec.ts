@@ -5,13 +5,15 @@ import { FormulaEngineManager } from '@hcworkspace/ecui/shared/estimates/feature
 import { CompiledFormulaResult } from '@hcworkspace/ecui/shared/formula-engine/data-access';
 import { UnitDto, UnitOfMeasureAndMetadata, UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { WbsHierarchy, WbsType } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { AutoCompleteComponent, BsComponentModalComponent, EditFormulaDefinitionComponent, FormulaDefinitionChanges, InputLabelComponent, TabComponent, TabsComponent, TextInputComponent } from '@hcworkspace/ecui/ui-common';
+import { AutoCompleteComponent, BsComponentModalComponent, InputLabelComponent, TabComponent, TabsComponent, TextInputComponent } from '@hcworkspace/ecui/ui-common';
+import { EditFormulaDefinitionComponent } from '@hcworkspace/ecui/shared/formulas/feature';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { TextInputLogic } from 'libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic';
 import { MockComponent } from 'ng-mocks';
 import { of } from 'rxjs';
 import { EditAssemblyMemberComponent } from './edit-member.component';
+import { FormulaDefinitionChanges } from '@hcworkspace/ecui/shared/formulas/model';
 
 describe('EditAssemblyMemberComponent', () => {
   let component: EditAssemblyMemberComponent;
@@ -123,14 +125,8 @@ describe('EditAssemblyMemberComponent', () => {
     component.itemDescriptionLogic.value = 'name';
     const spy = spyOn(component.fieldChanged, 'emit');
 
-    //component.onChange('name');
-
     component.onDescriptionChange();
     expect(spy).toHaveBeenCalled();
-
-    // component.formulaDefinitionLogic.value = 'formula';
-    // component.onFormulaDefinitionChange();
-    // expect(spy).toHaveBeenCalled();
 
     component.itemLogic.value = 'fromula';
     expect(component.isDisabled).toBe(undefined)
@@ -139,55 +135,6 @@ describe('EditAssemblyMemberComponent', () => {
     component.itemDescriptionLogic.value = undefined;
     expect(component.isDisabled).toBe(true);
   });
-
-  //   it('should update the formula field', () => {
-  //   let definition = 'l * b';
-  //   //component.formula = 'l * b';
-  //   component.formulaDefinitionLogic.value = definition;
-  //   component.onFormulaDefinitionChange();
-  //   expect(component.formulaToValidate.formulaDefinition).toBe(definition);
-
-  //   let result = new CompiledFormulaResult();
-
-  //   component.processValidateResult(result);
-  //   expect(component.assemblyMember.formulaDefinition).toBe(definition);
-  // });
-
-  // it('onUnitSelected', () => {
-  //   let u1 = new UnitDto();
-  //   u1.name = 'sqft';
-  //   u1.unit = 'sqft';
-  //   let u2 = new UnitDto();
-  //   u1.name = 'm2';
-  //   u2.unit = 'm2';
-
-  //   let selection = new SuggestionSelection();
-  //   const v = new UnitDto();
-  //   v.name = 'sqft';
-  //   v.unit = 'sqft';
-  //   selection.suggestion = new UnitSearchType(v, v.code);
-  //   component.unitSearchProvider.setItems([u1, u2]);
-
-  //   component.onUnitSelected(selection);
-  //   expect(component.unitLogic.hasError).toBeFalsy();
-  // });
-
-  // it('onUnitEntered', () => {
-  //   let u1 = new UnitDto();
-  //   u1.unit = 'sqft';
-  //   let u2 = new UnitDto();
-  //   u2.unit = 'm2';
-  //   component.unitSearchProvider.setItems([u1, u2]);
-  //   component.onUnitEntered();
-
-  //   component.unitLogic.value = 'sqft';
-  //   component.onUnitEntered();
-  //   expect(component.unitLogic.hasError).toBeFalsy();
-
-  //   component.unitLogic.value = 'aaa';
-  //   component.onUnitEntered();
-  //   expect(component.unitLogic.hasError).toBeTruthy();
-  // });
 
   it('onFormulaDefinitionChanged definition', () => {
     const changes =  new FormulaDefinitionChanges('2');
@@ -271,27 +218,7 @@ describe('EditAssemblyMemberComponent', () => {
     component.closeChangeMemberBrowserPopup({takeoffItems: [item1]}, true);
     expect(spy2).toHaveBeenCalled();
     expect(component.itemLogic.focused).toBeFalsy();
-    //expect(component.addItemFromDialog).toBeFalsy();
   });
-
-  it('else part with ngOnInit', () => {
-    //const spy = spyOnProperty(unitsFacadeStub, 'allUnitOfMeasureAndMetadata$').and.returnValue(of(undefined));
-    //const spy = spyOnProperty(unitRepositoryStub, 'getUnits').and.returnValue(of(undefined));
-    //component.ngOnInit()
-    //expect(spy).toHaveBeenCalled();
-  });
-
-  // it('get tooltip',()=>{
-  //   component.itemDescriptionLogic.value = 'desc';
-  //   component.itemLogic.value = 'item';
-  //   component.unitLogic.value = 'unit';
-  //   //component.formulaDefinitionLogic.value = 'formula';
-  //
-  //   //expect(component.toolTipFormula).toEqual('formula');
-  //   expect(component.toolTipItem).toEqual('item');
-  //   expect(component.toolTipItemDescription).toEqual('desc');
-  //   expect(component.toolTipUnitLogic).toEqual('unit');
-  // });
 
   it('validate item description on blur', () => {
     component.itemDescriptionLogic.value = '';

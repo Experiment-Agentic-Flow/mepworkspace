@@ -1,16 +1,16 @@
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormsModule, NgModel } from '@angular/forms';
+import { FormsModule } from '@angular/forms';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatInputModule } from '@angular/material/input';
+import { TranslocoDirective } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
-import { decimalPlaceFormatter, isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { isNumberValid, numberValidationErrorShort } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { LoadFacade } from 'libs/electricaldomain/load/data-access/src/lib/+state/load.facade';
 import { Diversity, DiversityOptions, LoadEntity } from 'libs/electricaldomain/load/data-access/src/lib/+state/load.models';
 import { setIsDuty } from '../../../../../../load/data-access/src/lib/+state/load.actions';
-import { TranslocoDirective } from '@ngneat/transloco';
-import { MAX_DECIMAL_PLACES_FOR_DISPLAY } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Component({
   selector: 'mep-load-diversity',
@@ -37,7 +37,6 @@ export class LoadDiversityComponent implements OnInit {
   diversityOptions: DiversityOptions | undefined;
 
   isValidDiversityFactor: boolean = true;
-  maxDecimalPlaces: number = MAX_DECIMAL_PLACES_FOR_DISPLAY;
 
   constructor(private loadFacade: LoadFacade, private readonly store: Store<LoadEntity>) {
     this.initialize();
@@ -128,15 +127,9 @@ export class LoadDiversityComponent implements OnInit {
   //
 
   get diversityFactor(): number | null {
-    var diversityFactorValue = this.isDuty()
+    return this.isDuty()
       ? this._diversityFactor
       : this.diversityOptions?.calculatedDiversityFactor ?? null;
-
-    var uiDiversityFactor = diversityFactorValue
-      ? decimalPlaceFormatter(diversityFactorValue, this.diversityOptions!.diversityFactor.decimalPlaces)
-      : null;
-
-    return uiDiversityFactor;
   }
   set diversityFactor(value: number | null ) {
     if (this.isDuty()) {
@@ -170,5 +163,9 @@ export class LoadDiversityComponent implements OnInit {
     if (this.isValidDiversityFactor) {
       this.loadFacade.updateDiversityFactor(diversityFactor!);
     }
+  }
+
+  getStringError(propertyName: string, numberOpts: NumberOptions): string {
+    return numberValidationErrorShort(propertyName, numberOpts);
   }
 }

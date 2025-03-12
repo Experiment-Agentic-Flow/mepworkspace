@@ -93,7 +93,7 @@ describe('LoginOrchestrationEffects', () => {
   });
 
   describe('sameCustomerSelection$', () => {
-    it('should navigate to libraries page', () => {
+    it('should navigate to estimates page', () => {
       const router = TestBed.inject(Router);
       const routerSpy = spyOn(router, 'navigate');
       const subject = TestBed.inject(LoginOrchestrationEffects);
@@ -101,7 +101,7 @@ describe('LoginOrchestrationEffects', () => {
       actions$ = hot('a', { a: LicenseActions.sameCustomerSelection() });
 
       expect(subject.sameCustomerSelection$).toBeObservable(hot('a', { a: LicenseActions.sameCustomerSelection() }));
-      expect(routerSpy).toHaveBeenCalledWith(['libraries']);
+      expect(routerSpy).toHaveBeenCalledWith(['estimates']);
     });
   });
 
