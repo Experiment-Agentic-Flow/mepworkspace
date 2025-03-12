@@ -34,7 +34,7 @@ export class ErrorHandlingInterceptorService implements HttpInterceptor {
             duration: 7000,
             showCloseButton: true,
             height: 42,
-            width: 225,
+            width: 218,
           });
         }
 
@@ -45,7 +45,7 @@ export class ErrorHandlingInterceptorService implements HttpInterceptor {
             duration: 7000,
             showCloseButton: true,
             height: 42,
-            width: 233,
+            width: 225,
           });
         }
 

@@ -17,4 +17,11 @@ export class BasePopupComponent {
   onPopupHidden(): void {
     this.closePopup.emit();
   }
+
+  onOutsideClick(event: MouseEvent): boolean {
+    // exceptionElement - Close button in the toast message
+    const exceptionElement = document.querySelector('.sx-mobile-custom-toast .dx-toast-custom');
+
+    return exceptionElement ? !exceptionElement.contains(event.target as Node) : true;
+  }
 }
