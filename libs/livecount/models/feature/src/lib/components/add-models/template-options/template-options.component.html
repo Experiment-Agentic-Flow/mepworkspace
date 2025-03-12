@@ -8,7 +8,7 @@
         <i class="modus-icons" aria-hidden="true">caret_down</i>
       </button>
       <dxi-item [id]="'header'" [text]="t('headerText')" [template]="'headerTemplate'"></dxi-item>
-      <dxi-item [id]="options.saveChanges" [text]="t(options.saveChanges)" [disabled]="disableSaveChanges"
+      <dxi-item [id]="options.saveChanges" [text]="t(options.saveChanges)" [disabled]="!templateEdited"
         [template]="'standardTemplate'"></dxi-item>
       <dxi-item [id]="options.saveAs" [text]="t(options.saveAs)" [disabled]="disableSaveAs"
         [template]="'standardTemplate'"></dxi-item>

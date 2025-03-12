@@ -42,7 +42,6 @@ describe(AddModelsComponent.name, () => {
       return { afterClosed$: of(undefined) };
     },
   };
-  
   const addModelDialogServiceMock = {
     selectedItemTypes$: new BehaviorSubject<ItemType[]>([]),
     selectedModelProperties$: new BehaviorSubject<PropertyInfo[]>([]),

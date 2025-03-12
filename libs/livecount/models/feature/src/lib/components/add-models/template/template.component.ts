@@ -104,7 +104,7 @@ export class TemplateComponent implements OnInit, OnDestroy {
         this.updateTemplate();
         break;
       case TemplateOptions.discardChanges:
-        this.showDiscardConfirmationDialog(this.selectedTemplate);
+        this.discardChanges();
         break;
       default:
         break;
@@ -171,24 +171,27 @@ export class TemplateComponent implements OnInit, OnDestroy {
     }
   }
 
-  private showDiscardConfirmationDialog(template:Template): void {
+  async discardChanges() {
+    const confirmed = await this.showDiscardConfirmationDialog();
+    if (confirmed) {
+      this.addModelDialogService.discardChangesToTemplate();
+    }
+  }
+
+  private async showDiscardConfirmationDialog(): Promise<boolean> {
     const confirmDialog = this.mepDialogService.customDialog({
       isCloseDisabled: true,
       dialogHeight: '170px',
       dialogMinHeight: '120px',
       dialogWidth: '420px',
       title: this.translocoService.translate('modelsFeature.discardChangesDialog.title'),
-      message: this.translocoService.translate('modelsFeature.discardChangesDialog.message', {templateName: template.name}),
+      message: this.translocoService.translate('modelsFeature.discardChangesDialog.message', {
+        templateName: this.selectedTemplate.name,
+      }),
       primaryButtonText: this.translocoService.translate('modelsFeature.discardChangesDialog.discard'),
       secondaryButtonText: this.translocoService.translate('modelsFeature.discardChangesDialog.cancel'),
     });
-
-    confirmDialog.afterClosed$.subscribe((confirmed) => {
-      if (confirmed) {
-        this.addModelDialogService.resetToInitialState();
-
-      }
-    });
+    return firstValueFrom(confirmDialog.afterClosed$);
   }
 
   ngOnDestroy(): void {
