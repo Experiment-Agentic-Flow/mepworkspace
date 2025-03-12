@@ -21,6 +21,7 @@ import {
   DxSliderModule,
   DxTooltipModule,
 } from 'devextreme-angular';
+import { AiSymbolRequestComponent } from './components/ai-symbol-request/ai-symbol-request.component';
 import { AutocountDrawComponent } from './components/autocount-draw/autocount-draw.component';
 import { AutocountRepeatSearchComponent } from './components/autocount-repeat-search/autocount-repeat-search.component';
 import { AutocountResultMatchesComponent } from './components/autocount-result-matches/autocount-result-matches.component';
@@ -54,6 +55,7 @@ import { featureScopeFactory } from './transloco.scope';
     SharedUserInterfaceMepSpinnerModule,
     SharedUserInterfaceToggleButtonModule,
     TranslocoModule,
+    AiSymbolRequestComponent,
   ],
   declarations: [
     AutoCountContainerComponent,
