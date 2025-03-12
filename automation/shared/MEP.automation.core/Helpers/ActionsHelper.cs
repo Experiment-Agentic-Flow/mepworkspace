@@ -595,5 +595,21 @@ namespace MEP.automation.core.Helpers
       var absolutePath = Path.GetFullPath(filePath);
       elementName.SendKeys(absolutePath);
     }
+   
+    public void ClickRowsByIndex(By locator, List<int> indices)
+    {
+      _actions.KeyDown(Keys.Control).Click().Build().Perform();
+      foreach (int index in indices)
+      {
+        try
+        {
+          Click(locator, index);
+        }
+        catch (NoSuchElementException)
+        {
+          Console.WriteLine($"Row with index {index} not found.");
+        }
+      }
+    }
   }
 }

@@ -54,7 +54,7 @@ namespace hcui_e2e.Helpers.AssertHelper
       int lineItemRowIndex,
       bool companyWBS = false,
       string wbsTag = "WBS",
-      bool scrollRequired = true)
+      bool scrollRequired = true,bool typicalGraphical=false)
     {
       var assertionFailures = new List<string>();
 
@@ -84,21 +84,31 @@ namespace hcui_e2e.Helpers.AssertHelper
       }
 
       AssertEqual("Drawing", estimateLineItemData.Drawing, _auditTrailPage.ReturnTextForDrawing(lineItemRowIndex));
-
-      if (scrollRequired)
+      if(!typicalGraphical)
       {
-        if (lineItemRowIndex == 0)
+        if (scrollRequired)
         {
-          _auditTrailPage.ClickScrollBar(estimateLineItemData.Drawing == "No drawing" ? lineItemRowIndex : lineItemRowIndex + 1);
-          _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
-        }
-        else
-        {
-          if (lineItemRowIndex != 0 && estimateLineItemData.Drawing == "No drawing")
+          if (lineItemRowIndex == 0)
           {
-            _auditTrailPage.ClickScrollBar(index);
+            _auditTrailPage.ClickScrollBar(estimateLineItemData.Drawing == "No drawing" ? lineItemRowIndex : lineItemRowIndex + 1);
             _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
           }
+          else
+          {
+            if (lineItemRowIndex != 0 && estimateLineItemData.Drawing == "No drawing")
+            {
+              _auditTrailPage.ClickScrollBar(index);
+              _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
+            }
+          }
+        }
+      }
+      else
+      {
+        if (scrollRequired)
+        {
+          _auditTrailPage.ClickScrollBar(index : index + 1);
+          _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
         }
       }
 
@@ -141,7 +151,11 @@ namespace hcui_e2e.Helpers.AssertHelper
       AssertEqual("Total Labor", estimateLineItemData.TotalLabor, _auditTrailPage.ReturnTextForTotalLaborHrs(lineItemRowIndex));
       AssertEqual("Origin", estimateLineItemData.Origin, _auditTrailPage.ReturnTextForOrigin(lineItemRowIndex));
       AssertEqual("Source", estimateLineItemData.Source, _auditTrailPage.ReturnTextForSource(lineItemRowIndex));
-
+      if (scrollRequired&& typicalGraphical)
+      {
+        _auditTrailPage.ClickScrollBar(index : index + 1);
+        _auditTrailPage.MoveSummaryScrollbarToLeft(xyCoords);
+      }
       if (assertionFailures.Any())
       {
         throw new AggregateException("One or more assertion errors occurred:", assertionFailures.Select(f => new Exception(f)));
