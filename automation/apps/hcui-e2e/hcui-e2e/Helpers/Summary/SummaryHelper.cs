@@ -419,5 +419,21 @@ namespace hcui_e2e.Helpers.Summary
         _assertHelper.AssertHelper_TypicalItems_SummaryGrid(summaryGridDataList[index], index, true);
       }
     }
+    public void UpdateDiscountMultiplierBasedOnIndex(string discountMultiplier, int index, bool scroll,int rowindex)
+    {
+     
+      UpdateDiscountMultiplier(discountMultiplier, index, scroll, _summaryPage.EnterDataInDiscountMultiplierTextboxBasedOnIndex,rowindex);
+
+    }
+    public void UpdateDiscountMultiplier(string value, int index, bool scroll, Action<string, int, int> enterDataAction, int rowindex)
+    {
+      if (scroll)
+      {
+        _summaryPage.MoveSummaryScrollbarToRight(xyCoords);
+      }
+      enterDataAction(value, index, rowindex);
+      _waitHelper.PowerNap("large");
+      _waitHelper.PowerNap("large");
+    }
   }
 }

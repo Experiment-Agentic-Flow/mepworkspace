@@ -469,21 +469,24 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[24], 1, typicalGraphical: true);
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[23], 2, typicalGraphical: true);
     }
-
-    [Then("the price in audit trail should be updated")]
-    public void ThenThePriceInAuditTrailShouldBeUpdated()
+   
+    [Then("the price in audit trail should be updated after changing the values in Summary page")]
+    public void ThenThePriceInAuditTrailShouldBeUpdatedAfterChangingTheValuesInSummaryPage()
     {
       _navigationmenupage.ClickTakeoffLink();
       _auditTrailPage.WaitForAuditTrailToBeVisible();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[22], 0);
     }
 
-    [Then("the price in Typical dialog should be updated")]
-    public void ThenThePriceInTypicalDialogShouldBeUpdated()
+    [Then("the price in Typical dialog should be updated after changing the values in Summary page")]
+    public void ThenThePriceInTypicalDialogShouldBeUpdatedAfterChangingTheValuesInSummaryPage()
     {
       _auditTrailPage.ClickOnLineItem(0);
       _typicalsPage.WaitUntilEditTypicalIconIsVisible();
-      _typicalsHelper.VerifyEditTypicalDialog(typicalsDataList[22], "Area", wbsAreaTag, EstimateItemsDataList[13]);
+      _typicalsPage.ClickEditTypicalIcon();
+      _typicalsPage.WaitForItemsGridToBeVisible();
+      _typicalsHelper.VerifyUpdatedPriceValuesInEditTypicalDialog(EstimateItemsDataList[13],0);
+      _typicalsHelper.VerifyUpdatedPriceValuesInEditTypicalDialog(EstimateItemsDataList[14],1);
       _typicalsPage.WaitForCancelButtonToBeClickable();
       _typicalsPage.ClickCancelButton();
       _projectHelper.DeleteAllProjects();
