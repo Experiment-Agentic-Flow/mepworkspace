@@ -12,6 +12,7 @@ export type LinkedView = {
   linkedViewPartnerDrawingId: string;
   linkedViewPartnerGroupId: string;
   viewport: LinkedViewTransformMatrix;
+  linkedViewResizable: boolean;
 };
 
 /**

@@ -97,11 +97,13 @@ export class LinkedViewService implements OnDestroy {
       linkedViewPartnerGroupId: closingLinkAnnotationSaveObject.annotationGroup.id,
       viewport: this.temporaryLinks[1].viewport,
       linkedViewPartnerDrawingId: closingLinkAnnotationSaveObject.annotationGroup.drawingId,
+      linkedViewResizable: true,
     };
     closingGroup.annotations[0].linkedView = {
       linkedViewPartnerGroupId: openingLinkAnnotationSaveObject.annotationGroup.id,
       viewport: this.temporaryLinks[0].viewport,
       linkedViewPartnerDrawingId: openingLinkAnnotationSaveObject.annotationGroup.drawingId,
+      linkedViewResizable: true,
     };
 
     this.annotationsFacade.saveLinkedViewAnnotations([
