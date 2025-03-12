@@ -1,5 +1,5 @@
 export default {
-  displayName: 'DirectivesLibrary',
+  displayName: 'electricaldomain-common-directives',
   preset: '../../../../jest.preset.js',
   setupFilesAfterEnv: ['<rootDir>/src/test-setup.ts'],
   coverageDirectory: '../../../../coverage/libs/electricaldomain/common/directives',

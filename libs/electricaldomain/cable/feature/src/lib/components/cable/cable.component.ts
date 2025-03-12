@@ -14,7 +14,7 @@ import { Observable } from 'rxjs';
 import { CableFacade } from "../../../../../data-access/src/lib/+state/cable.facade";
 import { CableEntity, ViewCable } from "../../../../../data-access/src/lib/+state/cable.models";
 import { loader } from '../../transloco.scope';
-import { UiconfigDirective } from 'DirectivesLibrary';
+import { UiconfigDirective } from 'electricaldomain-common-directives';
 
 defineCustomElements();
 
