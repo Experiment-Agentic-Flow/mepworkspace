@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { StateService } from '../../../application-services/state.service';
-import { BehaviorSubject, combineLatest, Observable, of } from 'rxjs';
+import { BehaviorSubject, combineLatest, concat, Observable, of } from 'rxjs';
 import { catchError, filter, map, shareReplay, take, withLatestFrom } from 'rxjs/operators';
 import { ConnectFileOrFolderItem, FILE_TYPE, FileOrFolderSelectionDisabledInfo, FOLDER_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -43,8 +43,8 @@ export class SelectModelComponent {
   selectedCustomerId: string;
   rootFolderId: string;
   fileName: string;
-  private readonly disabledFileTooltip =
-    this.translocoService.translate(`${featureScopeName}.disabledFileTooltip`);
+  private readonly modelSelectionDisabledFileTooltip =
+    this.translocoService.translate(`${featureScopeName}.modelSelectionDisabledFileTooltip`);
 
   readonly modelsFilesOrFolders$ = combineLatest([
     this.stateService.filesAndFolders$,
@@ -110,27 +110,21 @@ export class SelectModelComponent {
   }
 
   private initializeSelectionDisabledObservable(fileOrFolder: ConnectFileOrFolderItem): Observable<FileOrFolderSelectionDisabledInfo> {
-    return new Observable<FileOrFolderSelectionDisabledInfo>(observer => {
-      // Emit the initial value immediately
-      observer.next({ disabled: true });
-
-      // Make the network call and emit the result
+    return concat(
+      of({ disabled: true }),
       this.projectsApi.getFileProcessingStatus(fileOrFolder.id, 'trb')
-        .pipe(
-          catchError(() => of({ fileId: fileOrFolder.id, status: -1 } as FileProcessingStatus))
-        ).subscribe(
-          fileStatusInfo => {
-            const shouldDisable = fileStatusInfo.status !== ProcessedStatusCode;
-            observer.next({
-              disabled: shouldDisable,
-              disabledReason: shouldDisable ? this.disabledFileTooltip : '',
-            });
-            observer.complete();
-          }
-        );
-    }).pipe(
-      shareReplay(1)
-    );
+      .pipe(
+        catchError(() => of({ fileId: fileOrFolder.id, status: -1 } as FileProcessingStatus)),
+        map(fileStatusInfo => {
+          const shouldDisable = fileStatusInfo.status !== ProcessedStatusCode;
+
+          return {
+            disabled: shouldDisable,
+            disabledReason: shouldDisable ? this.modelSelectionDisabledFileTooltip : '',
+          };
+        })
+      )
+    ).pipe(shareReplay(1));
   }
 
   onFileSelectionChanged(files: ConnectFileOrFolderItem[]) {

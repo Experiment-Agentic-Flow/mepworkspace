@@ -56,8 +56,12 @@
         <ng-container *ngIf="file.selectionDisabled$ | async as disabledData">
           <div *ngIf="disabledData?.disabled && disabledData?.disabledReason">
             <i id="warning-icon{{file.id}}" class="modus-icons" tooltip="">alert_outlined</i>
-            <dx-tooltip target="#warning-icon{{file.id}}" showEvent="mouseenter" hideEvent="mouseleave"
-              [hideOnOutsideClick]="false">
+            <dx-tooltip
+              target="#warning-icon{{file.id}}"
+              showEvent="mouseenter"
+              hideEvent="mouseleave"
+              [hideOnOutsideClick]="false"
+              position="top">
               <div *dxTemplate="let data of 'content'" class="tooltip-wrapper">
                 <span>
                   {{ disabledData.disabledReason }}
