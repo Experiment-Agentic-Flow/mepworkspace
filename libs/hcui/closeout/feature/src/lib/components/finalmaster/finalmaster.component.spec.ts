@@ -21,6 +21,7 @@ import { FinallaborComponent } from '../finallabor/finallabor.component';
 import { FinalrentalequipmentComponent } from '../finalrentalequipment/finalrentalequipment.component';
 import { FinalgeneralexpenseComponent } from '../finalgeneralexpense/finalgeneralexpense.component';
 import { FinalsubcontractorComponent } from '../finalsubcontractor/finalsubcontractor.component';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('FinalmasterComponent', () => {
   const dummyPayload: FinalPricingPayloadModel = {
@@ -41,7 +42,7 @@ describe('FinalmasterComponent', () => {
   let fixture: ComponentFixture<FinalmasterComponent>;
   let closeoutFacadeStub: CloseoutFacade;
   let aptrinsicStub: AptrinsicService;
-  let estimatesFacadeStub: HcuiEstimatesFacade;
+  let estimatesApi: EstimatesApi;
 
   beforeEach(() => {
     closeoutFacadeStub = MockService(CloseoutFacade);
@@ -51,14 +52,14 @@ describe('FinalmasterComponent', () => {
     aptrinsicStub = MockService(AptrinsicService);
     aptrinsicStub.aptrinsicTrack = jest.fn();
 
-    estimatesFacadeStub = MockService(HcuiEstimatesFacade);
-    estimatesFacadeStub.selectedEstimate$ = NEVER;
+    estimatesApi = MockService(EstimatesApi);
+    estimatesApi.selectedEstimate$ = NEVER;
 
     TestBed.configureTestingModule({
       providers: [
         { provide: CloseoutFacade, useValue: closeoutFacadeStub },
         { provide: AptrinsicService, useValue: aptrinsicStub },
-        { provide: HcuiEstimatesFacade, useValue: estimatesFacadeStub },
+        { provide: EstimatesApi, useValue: estimatesApi },
       ],
       declarations: [
         FinalmasterComponent,
@@ -127,7 +128,7 @@ describe('FinalmasterComponent', () => {
       const testEstimate = {
         version: testCase.estimateVersion,
       } as Estimate;
-      estimatesFacadeStub.selectedEstimate$ = of(testEstimate);
+      estimatesApi.selectedEstimate$ = of(testEstimate);
 
       const fixture = TestBed.createComponent(FinalmasterComponent);
       const component = fixture.componentInstance;
