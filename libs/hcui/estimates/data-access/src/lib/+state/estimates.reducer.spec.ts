@@ -252,7 +252,7 @@ describe('HcuiEstimatesReducer', () => {
 
       const result = reducer(
         state,
-        HcuiEstimateActions.copyEstimateTakeoffSuccess()
+        HcuiEstimateActions.copyEstimateTakeoffSuccess({ estimate:{ id: '12' } as Estimate })
       );
 
       expect(result.isOnCopyEstimateTakeoff).toBe(false);

@@ -22,6 +22,9 @@ import { EstimateDataService as HcuiEstimateDataService } from '../services/esti
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesEffects, ngrxSignalr } from './estimates.effects';
 import { HcuiEstimatesFacade } from './estimates.facade';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 
 describe('HcuiEstimatesEffects', () => {
   let actions$;
@@ -77,6 +80,12 @@ describe('HcuiEstimatesEffects', () => {
     featureFlagsApi = MockService(FeatureFlagsApi, {
       getFlagStatus: () => signal(false),
     });
+    const appSettingsApiStub = {
+      get applicationSettings$() {
+        return of({ tenant: "tenant" } as ApplicationSettings);
+      },
+    };
+
 
     hcuiEstimateDataService = {
       isValidMcaaToken: jest.fn(),
@@ -108,6 +117,8 @@ describe('HcuiEstimatesEffects', () => {
         { provide: HcuiEstimateDataService, useValue: hcuiEstimateDataService },
         { provide: COPYJOB_SAGA_HUB_HOST_URI_BASE, useFactory: () => copyJobOrchestratorConfigStub },
         { provide: ESTIMATE_DATA_SAGA_HUB_HOST_URI_BASE, useFactory: () => estimateDataConfigStub },
+        { provide: ApplicationSettingsApi, useFactory: () => appSettingsApiStub },
+        { provide: ENVIRONMENT_TYPE, useFactory: () => 'test' },
         provideMockActions(() => actions$),
         provideMockStore({ initialState }),
       ],
@@ -856,19 +867,53 @@ describe('HcuiEstimatesEffects', () => {
   });
 
   describe('startCopyEstimateTakeoff$', () => {
-    it('should show success toaster and return startCopyEstimateTakeoffSuccess', (done) => {
+    it('should show success toaster and called copyEstimate from EstimateDataService and return startCopyEstimateTakeoffSuccess', () => {
       const toastService = TestBed.inject(ToastService);
       const toastServiceSpy = jest.spyOn(toastService, 'success');
+      const estimateDataService = TestBed.inject(EstimateDataService);
+      const estimateDataServiceSpy = jest
+        .spyOn(estimateDataService, 'copyEstimate')
+        .mockReturnValue(of({ id: 'estimate-id' } as Estimate));
 
-      const action = HcuiEstimateActions.startCopyEstimateTakeoff();
+      const applicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
+      jest.spyOn(applicationSettingsApi, 'applicationSettings$', 'get').mockReturnValue(of({ tenant: "tenantTest" } as ApplicationSettings));
+      const estimate: Estimate = { id: '1', name: 'Test Estimate' } as Estimate;
+      estimatesFacade.selectedEstimate$ = of(estimate);
+
       const subject = TestBed.inject(HcuiEstimatesEffects);
 
-      actions$ = of(action);
+      actions$ = of(HcuiEstimateActions.startCopyEstimateTakeoff());
 
-      subject.startCopyEstimateTakeoff$.subscribe((result) => {
-        expect(toastServiceSpy).toHaveBeenCalledWith('Copy Estimate Takeoff Success');
-        expect(result).toEqual(HcuiEstimateActions.copyEstimateTakeoffSuccess());
-        done();
+      expect(actions$).toSatisfyOnFlush(() => {
+        subject.startCopyEstimateTakeoff$.subscribe((result) => {
+          expect(toastServiceSpy).toHaveBeenCalledWith('mepEstimates.estimates.copyEstimateSuccess');
+          expect(result).toEqual(HcuiEstimateActions.copyEstimateTakeoffSuccess({ estimate: { id: 'estimate-id' } as Estimate }));
+          const customerForestId = `MepWbsCustomerForest_tenantTest_test`;
+
+          expect(estimateDataServiceSpy).toHaveBeenCalledWith(1, customerForestId);
+        });
+      });
+    });
+
+    it('should emit copyEstimateTakeoffFailed action when there has been error on copy an estimate', () => {
+      const estimateDataService = TestBed.inject(EstimateDataService);
+      jest
+        .spyOn(estimateDataService, 'copyEstimate')
+        .mockReturnValue(throwError('Error copying estimate'));
+
+      const applicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
+      jest.spyOn(applicationSettingsApi, 'applicationSettings$', 'get').mockReturnValue(of({ tenant: "tenantTest" } as ApplicationSettings));
+      const estimate: Estimate = { id: '1', name: 'Test Estimate' } as Estimate;
+      estimatesFacade.selectedEstimate$ = of(estimate);
+
+      const effect = TestBed.inject(HcuiEstimatesEffects);
+
+      actions$ = of(HcuiEstimateActions.startCopyEstimateTakeoff());
+
+      expect(actions$).toSatisfyOnFlush(() => {
+        effect.startCopyEstimateTakeoff$.subscribe((result) => {
+          expect(result).toEqual(HcuiEstimateActions.copyEstimateTakeoffFailed());
+        });
       });
     });
   });

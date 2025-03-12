@@ -28,6 +28,8 @@ import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesFacade } from './estimates.facade';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../estimates-flags';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -68,7 +70,9 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     protected translocoService: TranslocoService,
     @Inject(COPYJOB_SAGA_HUB_HOST_URI_BASE) private copyJobSagaHub,
     @Inject(ESTIMATE_DATA_SAGA_HUB_HOST_URI_BASE) private estimateDataSagaHub,
-    private featureFlagsApi: FeatureFlagsApi
+    private featureFlagsApi: FeatureFlagsApi,
+    @Inject(ENVIRONMENT_TYPE) private environmentType: string,
+    private applicationSettingsApi: ApplicationSettingsApi
   ) {
     super(
       actions$,
@@ -259,13 +263,18 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
   startCopyEstimateTakeoff$ = createEffect(() =>
     this.actions$.pipe(
       ofType(HcuiEstimateActions.startCopyEstimateTakeoff),
-      switchMap((_) => {
-        this.toastService.success("Copy Estimate Takeoff Success");
-        //'isOnCopyEstimateTakeoff' prevents automatic navigation to selected estimate after 'copyEstimateTakeoff' action started.
-        //delay 'copyEstimateTakeoffSuccess' action so it won't interfere with automatic navigation.
-        return timer(1000).pipe(
-          switchMap(() => {
-            return of(HcuiEstimateActions.copyEstimateTakeoffSuccess());
+      withLatestFrom(this.estimatesFacade.selectedEstimate$, this.applicationSettingsApi.applicationSettings$),
+      switchMap(([_, selectedEstimate, applicationSettings]) => {
+        
+        const customerForestId = `MepWbsCustomerForest_${applicationSettings.tenant}_${this.environmentType}`;
+        return this.estimateDataService.copyEstimate(selectedEstimate.id, customerForestId).pipe(
+          map((estimate: Estimate) => {
+            this.toastService.success(this.translocoService.translate('mepEstimates.estimates.copyEstimateSuccess'));
+            return HcuiEstimateActions.copyEstimateTakeoffSuccess({ estimate });
+          }),
+          catchError(() => {
+            this.toastService.error(this.translocoService.translate('mepEstimates.estimates.saveEstimateError'));
+            return of(HcuiEstimateActions.copyEstimateTakeoffFailed());
           })
         );
       })
