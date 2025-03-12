@@ -595,11 +595,10 @@ export type ElectableValueWithOptions<Value, Options> = {
 // A specialized version of ElectableValueWithOptions for numeric values.
 export type ElectableNumberWithOptions = ElectableValueWithOptions<number, NumberOptions>;
 
-// export interface IUiConfig {
-//     visible: boolean | null;
-// }
-
-//export class UiConfig implements IUiConfig {
+// Class to hold the UI Configuration
 export class UiConfig {
     visible: boolean = false;
 }
+
+// Type for the Loaded UI Configuration
+export type LoadedUiConfig<T = any> = Record<string, T>;
