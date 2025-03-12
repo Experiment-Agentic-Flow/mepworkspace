@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AssemblyItemUi, CalculationBaseType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { CalculationBaseType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import {
   createColumnOptions,
   createCustomRule,
@@ -47,6 +47,22 @@ export class AssemblyDetailsGridColumnDefinition {
 
   registerBaseValuesCallback(callback: AllowedBaseValuesDelegate) {
     this.allowedBaseValuesCallback = callback;
+  }
+
+  get quotedItem(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'isQuotedItem',
+      dataType: 'boolean',
+      caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.quotedItem'),
+      allowResizing: false,
+      allowSorting: false,
+      allowFiltering: false,
+      alignment: 'center',
+      width: 60,
+      showEditorAlways: true,
+      allowEditing: true,
+      allowHiding: false,
+    });
   }
 
   itemDescription = createColumnOptions({
@@ -216,7 +232,7 @@ export class AssemblyDetailsGridColumnDefinition {
     alignment: 'right',
     dataField: 'price',
     caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.totalPrice'),
-    calculateCellValue: (rowData) => rowData.price * rowData.quantity,
+    calculateCellValue: this.calculateTotalPrice.bind(this),
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
     cssClass: Constants.READ_ONLY_CELL,
@@ -277,6 +293,13 @@ export class AssemblyDetailsGridColumnDefinition {
       default: //fallback to count
         return this.countCalculationBaseEntry.baseTranslation;
     }
+  }
+
+  calculateTotalPrice(rowData) {
+    if (rowData.isQuotedItem) {
+      return null;
+    }
+    return rowData.price * rowData.quantity;
   }
 
   getBaseValues = (options: { data?: any; key?: any }) => {

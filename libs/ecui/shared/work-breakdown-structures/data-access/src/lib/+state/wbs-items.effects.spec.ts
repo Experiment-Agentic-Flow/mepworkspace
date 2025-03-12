@@ -20,7 +20,7 @@ import {
 } from './wbs-items.actions';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { WbsItemDto } from '../models/dto/wbs';
+import { WbsItemDto } from '../models/dto/wbsitem';
 import { WbsService } from '../services/wbs.service';
 import { hot, cold } from 'jasmine-marbles';
 import { TestBed } from '@angular/core/testing';

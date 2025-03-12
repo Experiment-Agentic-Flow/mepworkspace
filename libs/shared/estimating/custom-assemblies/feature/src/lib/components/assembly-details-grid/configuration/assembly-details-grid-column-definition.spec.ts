@@ -28,6 +28,21 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
   describe('configure assemblies details grid columns', () => {
     const cases = [
       {
+        propertyName: 'quotedItem',
+        expected: {
+          dataField: 'isQuotedItem',
+          caption: 'caption',
+          allowResizing: false,
+          allowSorting: false,
+          allowFiltering: false,
+          alignment: 'center',
+          width: 60,
+          allowHiding: false,
+          showEditorAlways: true,
+          allowEditing: true,
+        },
+      },
+      {
         propertyName: 'itemDescription',
         expected: {
           dataField: 'itemDescription',
@@ -411,6 +426,13 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
   });
 
   describe('total price column ', () => {
+    it('should return null if a quotedItem', () => {
+      const assemblyGridDefinition = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+      const item = { price: 10, quantity: 5, isQuotedItem: true } as AssemblyItemUi;
+      expect(assemblyGridDefinition['totalPrice'].calculateCellValue(item)).toBeNull();
+
+    });
+
     it('should return the correct total price when call calculateCellValue', () => {
       const assemblyGridDefinition = TestBed.inject(AssemblyDetailsGridColumnDefinition);
       const item = { price: 10, quantity: 5 } as AssemblyItemUi;

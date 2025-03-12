@@ -5,8 +5,7 @@
   "projectType": "library",
   "targets": {
     "lint": {
-      "executor": "@nrwl/linter:eslint",
-      "outputs": ["{options.outputFile}"],
+      "executor": "@angular-eslint/builder:lint",
       "options": {
         "lintFilePatterns": ["libs/shared/platform/user-settings/model/**/*.ts"]
       }

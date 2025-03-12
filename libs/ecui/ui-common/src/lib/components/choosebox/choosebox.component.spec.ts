@@ -6,7 +6,8 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Store, StoreModule } from '@ngrx/store';
 import { ChoiceSelected, ChooseBoxComponent, ChooseBoxData } from './choosebox.component';
-import { BsComboBoxComponent, UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { BsComboBoxComponent } from '../bs-combobox/bs-combobox.component';
+import { UiCommonModule } from '../../ui-common.module';
 
 describe('ChooseBoxComponent', () => {
   let component: ChooseBoxComponent;

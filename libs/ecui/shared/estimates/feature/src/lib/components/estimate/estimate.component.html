@@ -49,24 +49,22 @@
         </div>
         <div *ngIf="viewTypeIsEstimateItem" id="add-item-button" class="col-auto pl-3 pr-4">
             <primary-button
-            text="+ {{ tl('estimates.estimate.addItemsFromCostLibraryButton') }}"
-            title="{{ tl('estimates.estimate.addItemsFromCostLibraryTooltip') }}"
+            text="+ {{ tl('commands.labels.estimate.AddEstimateItems') }}"
+            title="{{ tl('commands.tooltips.estimate.AddEstimateItems') }}"
             [rightIcon]="false"
             [isButtonMedium]="true"
             height="2.5em"
             (onButton)="showEstimateAddItemPopup()"
-            [title]="toolbarHelper.tooltips['addEstimateItems']"
             ></primary-button>
         </div>
         <div *ngIf="viewTypeIsTotalsPageItem" id="totalspage-manage-button" class="col-auto pl-3 pr-4">
             <primary-button
-            text="{{ tl('estimates.estimate.manageTotalsPage.manageButton')}}"
-            title="{{ tl('estimates.estimate.manageTotalsPage.manageButton')}}"
+            text="{{ tl('commands.labels.estimate.ManageTotalsPageItems')}}"
+            title="{{ tl('commands.tooltips.estimate.ManageTotalsPageItems')}}"
             [rightIcon]="false"
             [isButtonMedium]="true"
             height="2.5em"
             (onButton)="setManageTotalsPagePanelVisibilty(true)"
-            [title]="toolbarHelper.tooltips['manageTotalsPageItems']"
             ></primary-button>
         </div>
 
@@ -378,6 +376,19 @@
           (cancelClicked)="closeEstimateAddItemPopup($event, false)"
           #estimateAddItem
       ></twineworkspace-add-estimate-item>
+    </twineworkspace-bs-component-modal>
+
+    <twineworkspace-bs-component-modal
+      #chooseWbsItemDialog
+      backgroundColor="#F3F3F7"
+      [style]="chooseModalStyle"
+      class="h-100 p-4"
+      >
+      <twineworkspace-choose-wbsitem
+        #chooseWbsItemComponent
+        (okClicked)="closeChooseWbsItemDialog($event, true)"
+        (cancelClicked)="closeChooseWbsItemDialog($event, false)"
+      ></twineworkspace-choose-wbsitem>
     </twineworkspace-bs-component-modal>
 
     <twineworkspace-bs-component-modal [id]="'choose-modal'" [class]="['h-100', 'p-4']" [backgroundColor]="'#EAEAEF'"

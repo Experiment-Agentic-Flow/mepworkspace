@@ -138,18 +138,7 @@ describe('CustomStoreProviderService', () => {
         const store = customStoreProviderService.createCustomStore(() => 'test');
         store.load({});
 
-        expect(listItemFacade.loadListItems).toHaveBeenCalledWith('test', undefined);
-      });
-
-      it('should request to load the items with an order by property', () => {
-        const listItemFacade = TestBed.inject(ContentListItemFacade);
-        listItemFacade.loadListItems = jest.fn();
-
-        const customStoreProviderService = TestBed.inject(CustomStoreProviderService);
-        const store = customStoreProviderService.createCustomStore(() => 'test', 'order-by');
-        store.load({});
-
-        expect(listItemFacade.loadListItems).toHaveBeenCalledWith('test', 'order-by');
+        expect(listItemFacade.loadListItems).toHaveBeenCalledWith('test');
       });
 
       it('should request to load the sanitized items', () => {

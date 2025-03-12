@@ -58,6 +58,7 @@ describe('ItemLibraryConverterService ', () => {
         color: null,
         material: 'Test Material',
         finish: null,
+        isQuotedItem: false,
       }
   
       const subject = TestBed.inject(ItemLibraryConverterService);
@@ -98,6 +99,7 @@ describe('ItemLibraryConverterService ', () => {
         color: null,
         material: 'Test Material',
         finish: null,
+        isQuotedItem: false,
       }
   
       const subject = TestBed.inject(ItemLibraryConverterService);
@@ -139,6 +141,7 @@ describe('ItemLibraryConverterService ', () => {
         color: null,
         material: 'Test Material',
         finish: null,
+        isQuotedItem: false,
       }
   
       const subject = TestBed.inject(ItemLibraryConverterService);
@@ -179,6 +182,7 @@ describe('ItemLibraryConverterService ', () => {
         color: null,
         material: 'Test Material',
         finish: null,
+        isQuotedItem: false,
       }
   
       const subject = TestBed.inject(ItemLibraryConverterService);
@@ -220,6 +224,7 @@ describe('ItemLibraryConverterService ', () => {
         color: null,
         material: 'Test Material',
         finish: null,
+        isQuotedItem: false,
       }
   
       const subject = TestBed.inject(ItemLibraryConverterService);
@@ -262,6 +267,7 @@ describe('ItemLibraryConverterService ', () => {
         color: null,
         material: 'Test Material',
         finish: null,
+        isQuotedItem: false,
       }
   
       const subject = TestBed.inject(ItemLibraryConverterService);
@@ -305,6 +311,7 @@ describe('ItemLibraryConverterService ', () => {
         color: null,
         material: 'Test Material',
         finish: null,
+        isQuotedItem: false,
       }
   
       const subject = TestBed.inject(ItemLibraryConverterService);
@@ -349,6 +356,7 @@ describe('ItemLibraryConverterService ', () => {
         color: null,
         material: 'Test Material',
         finish: null,
+        isQuotedItem: false,
       }
   
       const subject = TestBed.inject(ItemLibraryConverterService);
