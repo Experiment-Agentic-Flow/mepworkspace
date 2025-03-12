@@ -31,6 +31,10 @@ describe('BasePopupComponent', () => {
     fixture.detectChanges();
   });
 
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
   });
@@ -39,5 +43,46 @@ describe('BasePopupComponent', () => {
     jest.spyOn(component.closePopup, 'emit');
     component.onPopupHidden();
     expect(component.closePopup.emit).toHaveBeenCalled();
+  });
+
+  it('should return false when clicking inside the exception element', () => {
+    const mockElement = document.createElement('div');
+    mockElement.classList.add('dx-toast-custom');
+    document.body.appendChild(mockElement);
+
+    const event = new MouseEvent('click', { bubbles: true });
+    Object.defineProperty(event, 'target', { value: mockElement, writable: false });
+
+    jest.spyOn(document, 'querySelector').mockReturnValue(mockElement);
+
+    expect(component.onOutsideClick(event)).toBe(false);
+
+    document.body.removeChild(mockElement);
+  });
+
+  it('should return true when clicking outside the exception element', () => {
+    const event = new MouseEvent('click', { bubbles: true });
+
+    jest.spyOn(document, 'querySelector').mockReturnValue(null);
+
+    expect(component.onOutsideClick(event)).toBe(true);
+  });
+
+  it('should return true when clicking outside the toast message', () => {
+    const mockElement = document.createElement('div');
+    mockElement.classList.add('dx-toast-custom');
+    document.body.appendChild(mockElement);
+
+    const outsideElement = document.createElement('div');
+    document.body.appendChild(outsideElement);
+
+    const event = new MouseEvent('click', { bubbles: true });
+
+    jest.spyOn(document, 'querySelector').mockReturnValue(mockElement);
+
+    expect(component.onOutsideClick(event)).toBe(true);
+
+    document.body.removeChild(mockElement);
+    document.body.removeChild(outsideElement);
   });
 });

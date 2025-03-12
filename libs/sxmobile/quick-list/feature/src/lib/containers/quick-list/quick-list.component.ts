@@ -14,7 +14,6 @@ import {
 } from '@hcworkspace/sxmobile/shared/model';
 import { filter } from 'rxjs/operators';
 import { Router } from '@angular/router';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
 import { CustomToastControlService } from '@hcworkspace/sxmobile/shared/feature';
@@ -51,7 +50,6 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
     private router: Router,
     private projectFacade: SxmobileProjectsFacade,
     private quickListFacade: SxmobileQuickListFacade,
-    private toastService: MepToastService,
     private breakpointObserver: BreakpointObserver,
     private customToastControlService: CustomToastControlService
   ) {}
@@ -86,7 +84,7 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
         duration: 7000,
         customType: CustomToastTypesEnum.CustomSuccess,
         showCloseButton: true,
-        width: 276,
+        width: 268,
         height: 42,
       });
 
@@ -104,7 +102,7 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
         customType: CustomToastTypesEnum.CustomError,
         showCloseButton: true,
         height: 42,
-        width: 300,
+        width: 292,
       });
 
       this.showSpinner = false;
