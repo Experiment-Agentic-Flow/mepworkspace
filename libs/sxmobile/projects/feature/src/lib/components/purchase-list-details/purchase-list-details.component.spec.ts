@@ -1,13 +1,13 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { PurchaseListDetailsComponent } from './purchase-list-details.component';
-import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, ElementRef, Input } from '@angular/core';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, fromEvent, of, Subject } from 'rxjs';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { IndustryType, PurchaseList, SearchLoadTypes, SortOrder } from '@hcworkspace/sxmobile/projects/model';
 import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/feature';
-
+import { FiltersPopupContentComponent } from "../filters-popup/filters-popup-content/filters-popup-content.component";
 const mockProduct = { id: '1', name: 'Product A', quantity: 3, thumbnail: 'thumbnail1' };
 
 @Directive({
@@ -22,6 +22,7 @@ class MepSpinnerDirectiveStub {
 describe('PurchaseListDetailsComponent', () => {
   let component: PurchaseListDetailsComponent;
   let fixture: ComponentFixture<PurchaseListDetailsComponent>;
+  let popupService: PopupControlService;
   const projectsFacadeStub = MockService(SxmobileProjectsFacade, {
     selectedList$: EMPTY,
     selectedProject$: EMPTY,
@@ -54,15 +55,31 @@ describe('PurchaseListDetailsComponent', () => {
     getActiveFiltersCount$: EMPTY,
   });
 
+  const mockPopupControlService = {
+    switchPopup: jest.fn(),
+    showProjectPopup: EMPTY,
+    showInfoPopup: EMPTY,
+    showFiltersPopup: EMPTY,
+    showProductPopup: EMPTY,
+    showQuickSearchPopup: EMPTY,
+  };
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [PurchaseListDetailsComponent, MepSpinnerDirectiveStub],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: [{ provide: SxmobileProjectsFacade, useFactory: () => projectsFacadeStub }],
+      providers: [
+        {
+          provide: SxmobileProjectsFacade,
+          useFactory: () => projectsFacadeStub,
+        },
+        { provide: PopupControlService, useValue: mockPopupControlService },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(PurchaseListDetailsComponent);
     component = fixture.componentInstance;
+    popupService = TestBed.inject(PopupControlService);
     fixture.detectChanges();
   });
 
@@ -481,6 +498,70 @@ describe('PurchaseListDetailsComponent', () => {
     it('Should change extendFooter as false', () => {
       component.onExtendFooter(false);
       expect(component.extendFooter).toBeFalsy();
+    });
+  });
+
+  describe('isClearFiltersButtonEnabled', () => {
+    it('should return true if at least one filter item is active', () => {
+      component.filters = {
+        filterConfig: [
+          { items: [{ active: false }, { active: true }] },
+        ],
+      } as FiltersPopupContentComponent;
+
+      expect(component.isClearFiltersButtonEnabled).toBe(true);
+    });
+
+    it('should return false if no filter items are active', () => {
+      component.filters = {
+        filterConfig: [
+          { items: [{ active: false }, { active: false }] },
+        ],
+      } as FiltersPopupContentComponent;
+
+      expect(component.isClearFiltersButtonEnabled).toBe(false);
+    });
+
+    it('should return false if filters or filterConfig is undefined', () => {
+      component.filters = undefined; // No filters present
+      expect(component.isClearFiltersButtonEnabled).toBe(false);
+
+      component.filters = { filterConfig: undefined } as FiltersPopupContentComponent;
+      expect(component.isClearFiltersButtonEnabled).toBe(false);
+    });
+  });
+
+  describe('handleFiltersBtnClick', () => {
+
+    beforeEach(() => {
+      jest.clearAllMocks();
+    });
+
+    it('should open the popup when productsLength is truthy', () => {
+      component.productsLength = 1;
+      component.totalFilters = 0;
+
+      component.handleFiltersBtnClick();
+
+      expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupTypes.Filters);
+    });
+
+    it('should open the popup when totalFilters is truthy', () => {
+      component.productsLength = 0;
+      component.totalFilters = 2;
+
+      component.handleFiltersBtnClick();
+
+      expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupTypes.Filters);
+    });
+
+    it('should not open the popup when both productsLength and totalFilters are falsy', () => {
+      component.productsLength = 0;
+      component.totalFilters = 0;
+
+      component.handleFiltersBtnClick();
+
+      expect(popupService.switchPopup).not.toHaveBeenCalled();
     });
   });
 });

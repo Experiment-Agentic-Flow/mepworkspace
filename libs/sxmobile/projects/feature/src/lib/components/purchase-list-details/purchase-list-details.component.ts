@@ -78,7 +78,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   }
 
   get isClearFiltersButtonEnabled() {
-    return this.filters?.filterConfig?.some((config) => config.items.some((item) => item.active));
+    return !!this.filters?.filterConfig?.some((config) => config.items.some((item) => item.active));
   }
 
   get filtersButtonText() {
@@ -268,6 +268,8 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   }
 
   handleFiltersBtnClick() {
-    this.productsLength && this.popupControlService.switchPopup(true, PopupTypes.Filters);
+    if (this.productsLength || this.totalFilters) {
+      this.popupControlService.switchPopup(true, PopupTypes.Filters);
+    }
   }
 }
