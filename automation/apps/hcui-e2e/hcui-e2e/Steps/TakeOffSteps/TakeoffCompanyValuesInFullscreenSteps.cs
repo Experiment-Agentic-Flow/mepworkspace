@@ -114,17 +114,13 @@ namespace hcui_e2e.Steps.TakeOffSteps
     [Given(@"the estimator creates an estimate and takeoff a Trade Service item with company net price")]
     public void GivenTheEstimatorCreatesAnEstimateAndTakeoffATradeServiceItemWithCompanyNetPrice()
     {
-      _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
-      _tradeServiceHelper.SearchForContent(_netPriceCompanyValueForTradeServiceItem.Source, _netPriceCompanyValueForTradeServiceItem.CatalogNumber);
-      _commonHelper.Takeoff(_netPriceCompanyValueForTradeServiceItem, quantity, true);
+      _commonHelper.CommonStepsToCreateAnEstimateAndTakeoffATradeServiceItemWithCompanyValues(_netPriceCompanyValueForTradeServiceItem);
     }
 
     [Given(@"the estimator creates an estimate and takeoff a Trade Service item with company labor")]
     public void GivenTheEstimatorCreatesAnEstimateAndTakeoffATradeServiceItemWithCompanyLabor()
     {
-      _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
-      _tradeServiceHelper.SearchForContent(_laborCompanyValueForTradeServiceItem.Source, _laborCompanyValueForTradeServiceItem.CatalogNumber);
-      _commonHelper.Takeoff(_laborCompanyValueForTradeServiceItem, quantity, true);
+      _commonHelper.CommonStepsToCreateAnEstimateAndTakeoffATradeServiceItemWithCompanyValues(_laborCompanyValueForTradeServiceItem);
     }
 
     [When(@"the estimator creates and estimate and takeoff an Assembly Library with an item with company net price")]
@@ -177,14 +173,10 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _summaryHelper.UpdateTheCompanyValueWithUserValueInSummary("netPrice");
     }
 
-    [When(@"the estimator updates the company net price with user labor in Summary")]
-    public void WhenTheEstimatorUpdatesTheCompanyNetPriceWithUserLaborInSummary()
+    [When(@"the estimator updates the company labor with user labor in Summary")]
+    public void WhenTheEstimatorUpdatesTheCompanyLaborWithUserLaborInSummary()
     {
       _summaryHelper.UpdateTheCompanyValueWithUserValueInSummary("labor");
-      _navigationMenuPage.ClickSummaryLink();
-      _summaryPage.WaitForSummaryGridToBeVisible();
-      _summaryPage.WaitForSummaryToolBarToBeVisible();
-      _summaryHelper.UpdateLabor(_editNetPrice.UpdatedLaborHrs, 1, false);
     }
 
     [Then(@"the Audit Trail Grid contains the Trade Service item with company net price")]
@@ -243,13 +235,13 @@ namespace hcui_e2e.Steps.TakeOffSteps
     [Then(@"the Summary and Audit Trail values are calculated using user price values")]
     public void ThenTheSummaryAndAuditTrailValuesAreCalculatedUsingUserPriceValues()
     {
-      _summaryHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInSummmary(_scenarioRegionIndustry, _editCompanyNetPriceToUserPriceForTradeServiceItem, false);
+      _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInSummmary(_scenarioRegionIndustry, _editCompanyNetPriceToUserPriceForTradeServiceItem, false);
     }
 
     [Then(@"the Summary and Audit Trail values are calculated using user labor values")]
     public void ThenTheSummaryAndAuditTrailValuesAreCalculatedUsingUserLaborValues()
     {
-      _summaryHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInSummmary(_scenarioRegionIndustry, _editCompanyLaborToUserLaborForTradeServiceItem, false);
+      _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInSummmary(_scenarioRegionIndustry, _editCompanyLaborToUserLaborForTradeServiceItem, false);
     }
 
     [Then(@"the estimator deletes the Assembly")]

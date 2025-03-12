@@ -245,22 +245,6 @@ namespace hcui_e2e.Helpers.Summary
       _projectHelper.DeleteAllProjects();
     }
 
-    public void VerifyCompanyValuesAreUpdatedWithUserValuesInSummmary(string regionIndustry, EstimateLineItemData userValueData, bool graphicalTakeOff = false)
-    {
-      _assertHelper.AssertHelper_SummaryGrid(userValueData, 0);
-      //   _summaryHelper.VerifySummaryFooterPriceAndLabor(userValueData.TotalLabor, userValueData.TotalPriceInFooter, false, false);
-      if (graphicalTakeOff)
-      {
-        _navigationMenuPage.ClickTakeoffGraphicalLink();
-      }
-      else
-      {
-        _navigationMenuPage.ClickTakeoffLink();
-      }
-      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
-      _assertHelper.AssertHelper_AuditTrailGrid(regionIndustry, userValueData, 0);
-    }
-
     public void VerifyMultipleRowsInTheSummaryGridWithGrouping(List<EstimateLineItemData> summaryGridDataList)
     {
       _waitHelper.PowerNap("large");

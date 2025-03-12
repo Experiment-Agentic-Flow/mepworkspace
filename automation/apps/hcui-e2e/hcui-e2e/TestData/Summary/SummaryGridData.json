@@ -984,16 +984,16 @@
     "QuoteRequest": "",
     "Quantity": "2.00",
     "Price": "758.23",
-    "DiscountMultiplier": "1.500",
+    "DiscountMultiplier": "0.001",
     "Length": "",
-    "NetPrice": "1,137.35",
+    "NetPrice": "0.76",
     "Origin": "Manual",
     "Source": "Trade Service",
     "Labor": "12.000",
     "PriceUnit": "100",
     "LaborUnit": "100",
-    "TotalPrice": "22.75",
+    "TotalPrice": "0.02",
     "TotalLabor": "0.240",
-    "TotalPriceInFooter": "$22.75"
+    "TotalPriceInFooter": "$0.02"
   }
 ]
