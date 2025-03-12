@@ -1,10 +1,9 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { ProfilesService } from '@hcworkspace/analytics-portal/data-sharing';
-import { UserViewModel } from 'apps/analytics-portal/src/app/models/user-view-model';
-import { DataSharingService } from 'apps/analytics-portal/src/app/services/data-sharing.service';
-import { IdentityService } from 'apps/analytics-portal/src/app/services/identity.service';
-import { StateService } from 'apps/analytics-portal/src/app/services/state.service';
+import { DataSharingService } from '../services/data-sharing.service';
+import { IdentityService } from '../services/identity.service';
+import { StateService } from '../services/state.service';
 
 
 @Component({

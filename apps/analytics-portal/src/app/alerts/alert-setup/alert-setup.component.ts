@@ -1,15 +1,15 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { AbstractControl, FormArray, FormControl, FormGroup, ValidatorFn, Validators } from '@angular/forms';
-import { AlertsService } from 'apps/analytics-portal/src/app/services/alerts.service';
-import { ErrorService } from 'apps/analytics-portal/src/app/services/error.service';
-import moment from 'moment';
+import { AlertsService } from '../../services/alerts.service';
+import { ErrorService } from '../../services/error.service';
+import * as moment from 'moment';
 import { AdViewModel } from '../../models/ad-view-model';
 import { AlertMonitor } from '../../models/alert-monitor';
 import { AlertTrigger } from '../../models/alert-trigger';
 import { AlertViewModel } from '../../models/alert-view-model';
 import { StateService } from '../../services/state.service';
-import { FiltersService } from 'apps/analytics-portal/src/app/services/filters.service';
-import { ResponseModel } from 'apps/analytics-portal/src/app/models/responses/response-model';
+import { FiltersService } from '../../services/filters.service';
+import { ResponseModel } from '../../models/responses/response-model';
 import { CatalogViewModel } from '../../models/catalog-view-model';
 import { SearchFiltersViewModel } from '../../models/search-filters-view-model';
 import { CreateAlertViewModel } from '../../models/create-alert-view-model';
@@ -43,7 +43,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
   public minDate: Date;
   public emailList = [];
   bsInlineValue = new Date();
-  bsInlineRangeValue: Date[];
+  bsInlineRangeValue: Date[] = [];
   maxDate = new Date();
   public companySelect = [];
   public regionSelect: RegionalFiltersViewModel[] = [];
@@ -51,7 +51,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
   public catalogNumberSelect: CatalogViewModel[] = [];
   public catalogNumberBuffer: CatalogViewModel[] = [];
   public hideCatalogs: CatalogViewModel[] = [];
-  public emails: string[];
+  public emails: string[] = [];
   public initialBuffer = 500;
   public fetchMore = 50;
   public catalogSearching = false;
@@ -214,9 +214,8 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
       triggerSelection: new FormControl(this.alert.trigger !== undefined ? AlertTrigger[this.alert.trigger] : '', [Validators.required]),
       triggerCount: new FormControl(this.alert.count, [Validators.min(1), Validators.max(9999)]),
       start: new FormControl(this.alert.dataStartDate !== undefined ?
-        [new Date(moment(this.alert.dataStartDate).format('YYYY-MM-DD z')),
-        new Date(moment(this.alert.dataEndDate).format('YYYY-MM-DD z'))] :
-        [new Date(moment().format('YYYY-MM-DD z')),new Date(moment().add(1, 'years').format('YYYY-MM-DD z'))]),
+        [new Date(moment(this.alert.dataStartDate).format('YYYY-MM-DD z')), new Date(moment(this.alert.dataEndDate).format('YYYY-MM-DD z'))] :
+        [new Date(moment().format('YYYY-MM-DD z')), new Date(moment().add(1, 'years').format('YYYY-MM-DD z'))]),
       end: new FormControl(this.alert.dataEndDate),
       selectedAds: new FormControl((this.alert.ads !== undefined && this.alert.ads !== null)
        ? this.alert.ads : []),
@@ -226,8 +225,7 @@ export class AlertSetupComponent implements OnInit, OnDestroy {
       alertName: new FormControl(this.alert.name, [Validators.required, Validators.max(100)]),
       notificationEndDate: new FormControl(this.alert.notificationEndDate !== undefined ?
         new Date(moment(this.alert.notificationEndDate).format('YYYY-MM-DD z'))
-        : new Date(moment().add(1, 'days').format('YYYY-MM-DD z')),
-         [Validators.required, this.dateValidator(1)]),
+        : new Date(moment().add(1, 'days').format('YYYY-MM-DD z')),[Validators.required, this.dateValidator(1)]),
       alertsEmailSharing: new FormControl(emailSharing !== undefined?  emailSharing: [this.userEmail])
     });
     //initial population of existing trigger selection and date range

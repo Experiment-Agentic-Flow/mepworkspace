@@ -1,26 +1,29 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { of, throwError } from 'rxjs';
 import { ReactiveFormsModule, Validators } from '@angular/forms';
-import { FiltersService } from 'apps/analytics-portal/src/app/services/filters.service';
-import { MockStateService } from 'apps/analytics-portal/src/testing/mocks/mock-state.service';
-import { MockFiltersService } from 'apps/analytics-portal/src/testing/mocks/mock-filters.service';
-import moment from 'moment';
+import { FiltersService } from '../../services/filters.service';
+import { MockStateService } from '../../../testing/mocks/mock-state.service';
+import { MockFiltersService } from '../../../testing/mocks/mock-filters.service';
+import * as moment from 'moment';
 import { AlertMonitor } from '../../models/alert-monitor';
 import { AlertTrigger } from '../../models/alert-trigger';
 import { StateService } from '../../services/state.service';
-
 import { AlertSetupComponent } from './alert-setup.component';
-import { ErrorService } from 'apps/analytics-portal/src/app/services/error.service';
-import { MockErrorService } from 'apps/analytics-portal/src/testing/mocks/mock-error.service';
-import { AlertsService } from 'apps/analytics-portal/src/app/services/alerts.service';
-import { MockAlertsService } from 'apps/analytics-portal/src/testing/mocks/mock-alerts.service';
+import { ErrorService } from '../../services/error.service';
+import { MockErrorService } from '../../../testing/mocks/mock-error.service';
+import { AlertsService } from '../../services/alerts.service';
+import { MockAlertsService } from '../../../testing/mocks/mock-alerts.service';
 import { AlertViewModel } from '../../models/alert-view-model';
 import { BsDatepickerInputDirective, BsDatepickerModule } from 'ngx-bootstrap/datepicker';
 import { MockDirective } from 'ng-mocks';
+import { NgSelectModule } from '@ng-select/ng-select';
 
 describe('AlertSetupComponent', () => {
   let component: AlertSetupComponent;
   let fixture: ComponentFixture<AlertSetupComponent>;
+  let alertsService: AlertsService;
+  let errorService: ErrorService;
+  let filtersService: FiltersService;
 
   const mockRegions = [
     {stateCode: 'OH', stateName: 'Ohio', counties: [
@@ -42,23 +45,35 @@ describe('AlertSetupComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ AlertSetupComponent, MockDirective(BsDatepickerInputDirective) ],
+      declarations: [
+        AlertSetupComponent,
+        MockDirective(BsDatepickerInputDirective)
+      ],
       providers: [
         { provide: StateService, useClass: MockStateService },
         { provide: FiltersService, useClass: MockFiltersService},
         { provide: ErrorService, useClass: MockErrorService},
         { provide: AlertsService, useClass: MockAlertsService}
       ],
-      imports: [ReactiveFormsModule, BsDatepickerModule.forRoot()]
+      imports: [
+        ReactiveFormsModule,
+        BsDatepickerModule.forRoot(),
+        NgSelectModule
+      ]
     })
     .compileComponents();
+
+    alertsService = TestBed.inject(AlertsService);
+    errorService = TestBed.inject(ErrorService);
+    filtersService = TestBed.inject(FiltersService);
   });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(AlertSetupComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges();
     component.alert = new AlertViewModel();
+    //component.alertForm = component.createForm(); // Ensure form is initialized
+    fixture.detectChanges();
   });
 
   it('should create', () => {
@@ -110,21 +125,21 @@ describe('AlertSetupComponent', () => {
   });
 
   it('should disable the alert form and set step to the input if the nextstep is 4 when proceedToNextStep is called', () => {
-    const disableSpy = spyOn(component.alertForm, 'disable');
+    const disableSpy = jest.spyOn(component.alertForm, 'disable');
     component.proceedToNextStep(4);
     expect(disableSpy).toHaveBeenCalled();
     expect(component.step).toBe(4);
   });
 
   it('should enable the alert form if the nextstep is not 4 when proceedToNextStep is called', () => {
-    const enableSpy = spyOn(component.alertForm, 'enable');
+    const enableSpy = jest.spyOn(component.alertForm, 'enable');
     component.proceedToNextStep(1);
     expect(enableSpy).toHaveBeenCalled();
     expect(component.step).toBe(1);
   });
 
   it('should emit a null returnEvent when cancel is called', () => {
-    const returnSpy = spyOn(component.returnEvent, 'emit');
+    const returnSpy = jest.spyOn(component.returnEvent, 'emit');
     component.cancel();
     expect(returnSpy).toHaveBeenCalled();
   });
@@ -255,16 +270,14 @@ describe('AlertSetupComponent', () => {
   });
 
   it('should call create on submit', () => {
-    const createSpy = spyOn(component.alertsService, 'createAlert').and.callThrough();
+    const createSpy = jest.spyOn(alertsService, 'createAlert').mockReturnValue(of({}));
     component.submit();
-
-
     expect(createSpy).toHaveBeenCalled();
   });
 
   it('should call edit on submit if editing', () => {
     component.alert.name = 'Alert Name';
-    const editSpy = spyOn(component.alertsService, 'editAlert').and.callThrough();
+    const editSpy = jest.spyOn(component.alertsService, 'editAlert');
     component.submit();
 
 
@@ -273,7 +286,7 @@ describe('AlertSetupComponent', () => {
 
   it('should call create on submit when the trigger is daily', () => {
     component.alertForm.get('triggerSelection').patchValue(AlertTrigger[AlertTrigger.DAILY]);
-    const createSpy = spyOn(component.alertsService, 'createAlert').and.callThrough();
+    const createSpy = jest.spyOn(component.alertsService, 'createAlert');
     component.submit();
 
 
@@ -282,7 +295,7 @@ describe('AlertSetupComponent', () => {
 
   it('should call create on submit when the trigger is monthly', () => {
     component.alertForm.get('triggerSelection').patchValue(AlertTrigger[AlertTrigger.MONTHLY]);
-    const createSpy = spyOn(component.alertsService, 'createAlert').and.callThrough();
+    const createSpy = jest.spyOn(component.alertsService, 'createAlert');
     component.submit();
 
 
@@ -291,7 +304,7 @@ describe('AlertSetupComponent', () => {
 
   it('should call create on submit when the trigger is weekly', () => {
     component.alertForm.get('triggerSelection').patchValue(AlertTrigger[AlertTrigger.WEEKLY]);
-    const createSpy = spyOn(component.alertsService, 'createAlert').and.callThrough();
+    const createSpy = jest.spyOn(component.alertsService, 'createAlert');
     component.submit();
 
 
@@ -299,18 +312,16 @@ describe('AlertSetupComponent', () => {
   });
 
   it('should call navigateToErrorPage', () => {
-    const createSpy = spyOn(component.alertsService, 'createAlert').and.returnValue(throwError('error'));
-    const errorSpy = spyOn(component.errorService, 'navigateToErrorPage');
-
+    const createSpy = jest.spyOn(alertsService, 'createAlert').mockReturnValue(throwError(() => new Error('error')));
+    const errorSpy = jest.spyOn(errorService, 'navigateToErrorPage');
     component.submit();
-
     expect(errorSpy).toHaveBeenCalled();
   });
 
   it('should call navigateToErrorPage if editAlert returns an error', () => {
     component.alert.name = 'Alert Name';
-    const editSpy = spyOn(component.alertsService, 'editAlert').and.returnValue(throwError('error'));
-    const errorSpy = spyOn(component.errorService, 'navigateToErrorPage');
+    const editSpy = jest.spyOn(component.alertsService, 'editAlert').mockReturnValue(throwError('error'));
+    const errorSpy = jest.spyOn(component.errorService, 'navigateToErrorPage');
 
     component.submit();
 
@@ -338,7 +349,7 @@ describe('AlertSetupComponent', () => {
     component.alertForm.patchValue({
       monitorSelection: AlertMonitor[AlertMonitor.SEARCH]
     });
-    const sortSpy = spyOn(component, 'selectAllCatalogs').and.callThrough();
+    const sortSpy = jest.spyOn(component, 'selectAllCatalogs');
     component.proceedToNextStep(2);
     expect(sortSpy).toHaveBeenCalled();
   });
@@ -399,7 +410,7 @@ describe('AlertSetupComponent', () => {
     component.alertForm.patchValue({
       monitorSelection: AlertMonitor[AlertMonitor.ADIMPRESSIONS]
     });
-    const spy = spyOn(component.filtersService, 'getAds').and.callThrough();
+    const spy = jest.spyOn(component.filtersService, 'getAds');
     component.proceedToNextStep(2);
     expect(spy).toHaveBeenCalled();
   });
@@ -408,7 +419,7 @@ describe('AlertSetupComponent', () => {
     component.alertForm.patchValue({
       monitorSelection: AlertMonitor[AlertMonitor.SEARCH]
     });
-    const spy = spyOn(component.filtersService, 'getSearch').and.callThrough();
+    const spy = jest.spyOn(component.filtersService, 'getSearch');
     component.proceedToNextStep(2);
     expect(spy).toHaveBeenCalled();
   });
@@ -654,7 +665,7 @@ describe('AlertSetupComponent', () => {
   });
 
   it('should call loadmore in onScrollToEnd', () => {
-    const spy = spyOn(component, 'loadMore');
+    const spy = jest.spyOn(component, 'loadMore');
     component.onScrollToEnd();
     expect(spy).toHaveBeenCalled();
   });
@@ -859,31 +870,31 @@ describe('AlertSetupComponent', () => {
   it('should set valid email address to true if the email array is empty', () => {
     component.emails = [];
     component.validateEmailList();
-    expect(component.validEmailList).toBeTrue();
+    expect(component.validEmailList).toBe(true);
   });
 
   it('should set valid email address to false if there is an invalid address', () => {
     component.emails = ['a'];
     component.validateEmailList();
-    expect(component.validEmailList).toBeFalse();
+    expect(component.validEmailList).toBe(false);
   });
 
   it('should set valid email address to true if all addresses are valid', () => {
     component.emails = ['a@a.com', 'b@b.com'];
     component.validateEmailList();
-    expect(component.validEmailList).toBeTrue();
+    expect(component.validEmailList).toBe(true);
   });
 
   it('should return true from triggerIsCount if the count trigger is selected', () => {
     component.alertForm.get('triggerSelection').patchValue(AlertTrigger[AlertTrigger.COUNT]);
 
-    expect(component.triggerIsCount).toBeTrue();
+    expect(component.triggerIsCount).toBe(true);
   });
 
   it('should return true from triggerIsCount if the count trigger is not selected', () => {
     component.alertForm.get('triggerSelection').patchValue(AlertTrigger[AlertTrigger.DAILY]);
 
-    expect(component.triggerIsCount).toBeFalse();
+    expect(component.triggerIsCount).toBe(false);
   });
 
   it('should delete and add emails properly in processEmails', () => {
@@ -904,8 +915,8 @@ describe('AlertSetupComponent', () => {
     ];
 
     const processed = component.processEmails();
-    expect(processed[0].isDeleted).toBeTrue();
-    expect(processed[2].sendWelcomeNotification).toBeTrue();
+    expect(processed[0].isDeleted).toBe(true);
+    expect(processed[2].sendWelcomeNotification).toBe(true);
   });
 
   it('should set largeSelectAll to true if the catalog is large enough', () => {
@@ -917,14 +928,14 @@ describe('AlertSetupComponent', () => {
       });
     }
     component.selectAllCatalogs();
-    expect(component.largeSelectAll).toBeTrue();
+    expect(component.largeSelectAll).toBe(true);
     component.catalogNumberSelect = [];
   });
 
   it('should set largeSelectAll to false when clearing catalogs', () => {
     component.largeSelectAll = true;
     component.clearAllCatalogs();
-    expect(component.largeSelectAll).toBeFalse();
+    expect(component.largeSelectAll).toBe(false);
   });
 
   it('should not allow catalogs to be removed when largeSelectAll is true', () => {

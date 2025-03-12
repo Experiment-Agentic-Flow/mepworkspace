@@ -19,7 +19,7 @@ describe('ToastService', () => {
   });
 
   it('should call success if success is called', () => {
-    const spy = spyOn(service.hotToastService, 'success');
+    const spy = jest.spyOn(service.hotToastService, 'success');
     service.success('test');
 
     expect(spy).toHaveBeenCalledWith('test', {
@@ -36,7 +36,7 @@ describe('ToastService', () => {
   });
 
   it('should call warning if error is called', () => {
-    const spy = spyOn(service.hotToastService, 'warning');
+    const spy = jest.spyOn(service.hotToastService, 'warning');
     service.error('test');
 
     expect(spy).toHaveBeenCalledWith('test', {

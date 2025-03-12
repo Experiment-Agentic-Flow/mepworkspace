@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CustomerSelectComponent } from './customer-select.component';
 import { IdentityService } from '../../services/identity.service';
-import { MockIdentityService } from 'apps/analytics-portal/src/testing/mocks/mock-identity-service';
-import { MockStateService } from 'apps/analytics-portal/src/testing/mocks/mock-state.service';
+import { MockIdentityService } from '../../../testing/mocks/mock-identity-service';
+import { MockStateService } from '../../../testing/mocks/mock-state.service';
 import { StateService } from '../../services/state.service';
 import { AccountViewModel } from '../../models/responses/account-view-model';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
@@ -73,14 +73,14 @@ describe( 'CustomerSelectComponent', () => {
   });
 
   it('call licensing for an EMS customer and set isLicensed false if the call fails', async () => {
-    spyOn(component.identityService, 'createLicenseRequest').and.returnValue(of(false));
+    jest.spyOn(component.identityService, 'createLicenseRequest').mockReturnValue(of(false));
     component.pick(customerList[0]);
     component.select();
     expect(component.selection.isLicensed).toEqual(false);
   });
 
   it('call licensing for an EMS customer and emit an error if the call errors', async () => {
-    spyOn(component.identityService, 'createLicenseRequest').and.returnValue(throwError({status:500}));
+    jest.spyOn(component.identityService, 'createLicenseRequest').mockReturnValue(throwError({status:500}));
     component.pick(customerList[0]);
     component.select();
     expect(component.selection.isLicensed).toEqual(false);

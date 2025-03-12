@@ -115,21 +115,21 @@ describe('ProfileComponent', () => {
   });
 
   it('should emit a closeEvent when calling close', () => {
-    spyOn(component.closeEvent, 'emit');
+    jest.spyOn(component.closeEvent, 'emit').mockImplementation(() => {});
     const closeButton = compiled.querySelector('.close');
     closeButton.click();
     expect(component.closeEvent.emit).toHaveBeenCalled();
   });
 
   it('should call userService.putUserViewModel when calling profileSave', () => {
-    const spy = spyOn(component.stateService, 'isDirty').and.returnValue(true);
-    spyOn(component.userService, 'updateUserInformation').and.returnValue(of());
+    const spy = jest.spyOn(component.stateService, 'isDirty').mockReturnValue(true);
+    jest.spyOn(component.userService, 'updateUserInformation').mockReturnValue(of());
     component.profileSave();
     expect(component.userService.updateUserInformation).toHaveBeenCalled();
   });
 
   it('should update user.jobTitle to match the FormControl when calling profileSave', () => {
-    const spy = spyOn(component.stateService, 'isDirty').and.returnValue(true);
+    const spy = jest.spyOn(component.stateService, 'isDirty').mockReturnValue(true);
     const value = 'mockJobTitle';
     component.profileForm.patchValue({ jobTitle: value });
     component.profileSave();
@@ -137,7 +137,7 @@ describe('ProfileComponent', () => {
   });
 
   it('should update user.phoneNumber to match the FormControl when calling profileSave', () => {
-    const spy = spyOn(component.stateService, 'isDirty').and.returnValue(true);
+    const spy = jest.spyOn(component.stateService, 'isDirty').mockReturnValue(true);
     const value = 'mockPhoneNumber';
     component.profileForm.patchValue({ phoneNumber: value });
     component.profileSave();
@@ -145,13 +145,13 @@ describe('ProfileComponent', () => {
   });
 
   it('should call stateService.isDirty when calling isDirty', () => {
-    const spy = spyOn(component.stateService, 'isDirty');
+    const spy = jest.spyOn(component.stateService, 'isDirty');
     component.isDirty();
     expect(spy).toHaveBeenCalled();
   });
 
   it('should call stateService.isDirty when calling isDirty', () => {
-    const spy = spyOn(component.stateService, 'isDirty');
+    const spy = jest.spyOn(component.stateService, 'isDirty');
     component.isDirty();
     expect(spy).toHaveBeenCalled();
   });
@@ -194,14 +194,14 @@ describe('ProfileComponent', () => {
 
   it('should refresh the page if hideChooseCompany is called the customer has been changed and the profile modal is skipped', () => {
     component.skipProfile = true;
-    const spy = spyOn(component, 'close').and.callThrough();
+    const spy = jest.spyOn(component, 'close');
     component.hideChooseCompany(true);
     expect(spy).toHaveBeenCalled();
   });
 
   it('should leave the modal open if the customer has been changed and the profile modal is not skipped', () => {
     component.skipProfile = false;
-    const spy = spyOn(component, 'close').and.callThrough();
+    const spy = jest.spyOn(component, 'close');
     component.hideChooseCompany(true);
     expect(spy).not.toHaveBeenCalled();
   });

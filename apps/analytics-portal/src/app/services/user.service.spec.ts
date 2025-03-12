@@ -35,7 +35,7 @@ describe('UserService', () => {
 
   it('should call an http post when calling postUserViewModel', async () => {
     const payload = new UserViewModel();
-    const spy = spyOn(service['http'], 'post').and.returnValue(of(payload));
+    const spy = jest.spyOn(service['http'], 'post').mockReturnValue(of(payload));
     service.postUserViewModel(payload).subscribe(() => {
       expect(spy).toHaveBeenCalled();
     });
@@ -43,7 +43,7 @@ describe('UserService', () => {
 
   it('should call an http put when calling putUserViewModel', async () => {
     const payload = new UserViewModel();
-    const spy = spyOn(service['http'], 'put').and.returnValue(of(payload));
+    const spy = jest.spyOn(service['http'], 'put').mockReturnValue(of(payload));
     service.putUserViewModel(payload).subscribe(() => {
       expect(spy).toHaveBeenCalled();
     });
@@ -51,7 +51,7 @@ describe('UserService', () => {
 
   it('should call an http get when calling getUserProfile', async () => {
     const payload = new UserViewModel();
-    const spy = spyOn(service['http'], 'get').and.returnValue(of(payload));
+    const spy = jest.spyOn(service['http'], 'get').mockReturnValue(of(payload));
     service.getUserProfile('userId').subscribe(() => {
       expect(spy).toHaveBeenCalled();
     });
@@ -62,7 +62,7 @@ describe('UserService', () => {
     const body = new UserInformationWrapper();
     body.data = [];
     body.data.push(new UserInformationModel('', ''));
-    const spy = spyOn(service['http'], 'post').and.returnValue(of());
+    const spy = jest.spyOn(service['http'], 'post').mockReturnValue(of());
     service.updateUserInformation(body).subscribe(() => {
       expect(spy).toHaveBeenCalled();
     });
@@ -70,7 +70,7 @@ describe('UserService', () => {
 
   it('should call an http put when calling postUpdateLoginCount', async () => {
     const payload = '';
-    const spy = spyOn(service['http'], 'post').and.returnValue(of(payload));
+    const spy = jest.spyOn(service['http'], 'post').mockReturnValue(of(payload));
     service.postUpdateLoginCount('appId').subscribe(() => {
       expect(spy).toHaveBeenCalled();
     });
@@ -78,7 +78,7 @@ describe('UserService', () => {
 
   it('should call an http put when calling postUpdateTerms', async () => {
     const payload = '';
-    const spy = spyOn(service['http'], 'post').and.returnValue(of(payload));
+    const spy = jest.spyOn(service['http'], 'post').mockReturnValue(of(payload));
     service.postUpdateTerms('appId', true, '123').subscribe(() => {
       expect(spy).toHaveBeenCalled();
     });

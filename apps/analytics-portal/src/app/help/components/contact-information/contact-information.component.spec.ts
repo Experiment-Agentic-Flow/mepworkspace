@@ -23,7 +23,7 @@ describe('ContactInformationComponent', () => {
   });
 
   it('should emit a close event when calling close()', () => {
-    spyOn(component.closeEvent, 'emit');
+    jest.spyOn(component.closeEvent, 'emit').mockImplementation(() => {});
     component.close();
     expect(component.closeEvent.emit).toHaveBeenCalled();
   });

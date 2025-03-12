@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { environment } from 'apps/analytics-portal/src/environments/environment';
+import { environment } from '../../environments/environment';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { SuccessMessageComponent } from '../shared/success-message/success-message.component';
 import { ModalService, ModalSize } from './modal.service';

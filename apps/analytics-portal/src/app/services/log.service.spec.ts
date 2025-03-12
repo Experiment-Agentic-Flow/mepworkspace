@@ -8,7 +8,8 @@ describe('LogService', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({});
     service = TestBed.inject(LogService);
-    spyOn(console, 'log');
+    jest.clearAllMocks();
+    jest.spyOn(console, 'log').mockImplementation(() => {});
   });
 
   it('should be created', () => {

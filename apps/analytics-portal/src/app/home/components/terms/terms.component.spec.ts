@@ -2,9 +2,9 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
 import { DataSharingConfig } from '@hcworkspace/analytics-portal/data-sharing';
-import { IdentityService } from 'apps/analytics-portal/src/app/services/identity.service';
-import { MockIdentityService } from 'apps/analytics-portal/src/testing/mocks/mock-identity-service';
-import { MockStateService } from 'apps/analytics-portal/src/testing/mocks/mock-state.service';
+import { IdentityService } from '../../../services/identity.service';
+import { MockIdentityService } from '../../../../testing/mocks/mock-identity-service';
+import { MockStateService } from '../../../../testing/mocks/mock-state.service';
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { CustomScrollDirective } from '../../../../../src/app/directives/custom-scroll.directive';
 import { TermsOfServiceComponent } from '../../../../../src/app/shared/terms-of-service/terms-of-service.component';
@@ -37,7 +37,7 @@ describe('TermsComponent', () => {
   });
 
   it('should call stateService.setHideHeaderFooterAndNav on ngOnDestroy', () => {
-    const spy = spyOn(component.stateService, 'setHideHeaderFooterAndNav');
+    const spy = jest.spyOn(component.stateService, 'setHideHeaderFooterAndNav');
     component.ngOnDestroy();
     expect(spy).toHaveBeenCalled();
   });
