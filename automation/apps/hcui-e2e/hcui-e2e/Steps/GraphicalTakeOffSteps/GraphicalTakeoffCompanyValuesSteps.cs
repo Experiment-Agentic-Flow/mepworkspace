@@ -157,9 +157,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     [Given(@"the estimator creates an estimate and takes off in canvas a Trade Service item with company discount multiplier")]
     public void GivenTheEstimatorCreatesAnEstimateAndTakesOffInCanvasATradeServiceItemWithCompanyDiscountMultiplier()
     {
-      _commonHelper.CommonStepsToTakeoffALengthOrCountBasedTradeServiceItemInGraphical(_discountMultiplierCompanyValueForTradeServiceItem, true, false, false);
-      _commonHelper.CommonStepsToDrawInCanvasUsingCanvasToolCountIcon();
-      _auditTrailPage.ClickAuditTrailLink();
+      _commonHelper.CommonStepsToTakeoffATradeServiceItemInGraphical(_discountMultiplierCompanyValueForTradeServiceItem);
     }
 
     [When(@"the estimator creates an estimate and takes off in canvas the Trimble Assembly with company net price item")]
@@ -186,7 +184,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     [When(@"the estimator updates the company discount multiplier with user discount multiplier in Summary")]
     public void WhenTheEstimatorUpdatesTheCompanyDiscountMultiplierWithUserDiscountMultiplierInSummary()
     {
-      _summaryHelper.UpdateTheCompanyValueWithUserValueInSummary("discountMultipier");
+      _summaryHelper.UpdateTheCompanyValueWithUserValueInSummary("discountMultiplier");
     }
 
     [Then(@"the Audit Trail Grid contains the Trade Service item with company discount multiplier")]
@@ -241,7 +239,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
     [Then(@"the Summary and Audit Trail values are calculated using user discount multiplier values")]
     public void ThenTheSummaryAndAuditTrailValuesAreCalculatedUsingUserDiscountMultiplierValues()
     {
-      _summaryHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInSummmary(_scenarioRegionIndustry, _editCompanyDiscountMultiplierToUserDiscountMultiplierForTradeServiceItem, true);
+      _assertHelper.VerifyCompanyValuesAreUpdatedWithUserValuesInSummmary(_scenarioRegionIndustry, _editCompanyDiscountMultiplierToUserDiscountMultiplierForTradeServiceItem, true);
     }
   }
 }

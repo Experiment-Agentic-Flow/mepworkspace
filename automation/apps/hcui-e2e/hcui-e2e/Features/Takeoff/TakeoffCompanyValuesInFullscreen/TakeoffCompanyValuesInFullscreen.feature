@@ -90,7 +90,7 @@ Scenario: Takeoff a Trade Service item with company labor and update with user l
   And selects the menu from <MyContent>
   And the estimator adds company value for labor for a Trade Service item
   And the estimator creates an estimate and takeoff a Trade Service item with company labor
-  When the estimator updates the company net price with user labor in Summary
+  When the estimator updates the company labor with user labor in Summary
   Then the Summary and Audit Trail values are calculated using user labor values
 
   Examples:
