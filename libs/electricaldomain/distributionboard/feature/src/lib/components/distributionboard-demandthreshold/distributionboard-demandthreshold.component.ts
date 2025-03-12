@@ -1,8 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
-import { FormsModule, NgModel, ValidationErrors } from '@angular/forms';
+import { Component, Signal } from '@angular/core';
+import { FormsModule, NgModel } from '@angular/forms';
 import { Observable } from 'rxjs';
-import { TranslocoDirective, TranslocoService } from '@ngneat/transloco';
+import { TranslocoDirective } from '@ngneat/transloco';
 
 import { DistributionBoardFacade, Diversity, DiversityMode, DiversityOptions } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 
@@ -27,20 +27,32 @@ export class DistributionboardDemandthresholdComponent {
 
   readonly localDemandThresholdInputName: string = CommonConstants.localDemandThreshold;
 
-  // diversity: Observable<Diversity | undefined>;
-  diversityOptions: Observable<DiversityOptions | undefined>;
+  isInputEnabledSignal: Signal<Boolean>;
+  isApplyEnabledSignal: Signal<Boolean>;
 
+  diversityOptions$: Observable<DiversityOptions | undefined>;
+
+  diversity: Diversity | null = null;
   localDemandThreshold: number | null = null;
   
   constructor(private distributionBoardFacade: DistributionBoardFacade) {
-    // this.diversity = distributionBoardFacade.diversity$;
+
+    this.isInputEnabledSignal = distributionBoardFacade.isInputEnabledSignal;
+    this.isApplyEnabledSignal = distributionBoardFacade.isApplyEnabledSignal;
 
     distributionBoardFacade.diversity$.pipe(takeUntilDestroyed()).subscribe(diversity => {
       
+      this.diversity = diversity ?? null;
       this.localDemandThreshold = diversity?.demandThreshold?.localDemandThreshold ?? null;
     });
 
-    this.diversityOptions = distributionBoardFacade.diversityOptions$;
+    this.diversityOptions$ = distributionBoardFacade.diversityOptions$;
+    
+    this.distributionBoardFacade.updateBoardLoadingMethodValidationErrors(
+      true,
+      DistributionboardDemandthresholdComponent.validationGroup,
+      this.localDemandThresholdInputName
+    );
   }
 
   validateLocalDemandThresholdModel = validateNumberModel;
@@ -49,26 +61,28 @@ export class DistributionboardDemandthresholdComponent {
     return isNumberValid(localDemandThreshold, numberOptions, false);
   }
 
-  onLocalDemandThresholdEditing(localDemandThreshold: number | null, numberOptions: NumberOptions): void {
+  onLocalDemandThresholdEditing(model: NgModel, numberOptions: NumberOptions): void {
  
-    const isValid = this.checkIfLocalDemandThresholdValid(localDemandThreshold, numberOptions);
+    const isValid = this.checkIfLocalDemandThresholdValid(model.value, numberOptions);
 
-    this.distributionBoardFacade.updateApplyEnable(isValid);
+    this.distributionBoardFacade.updateBoardLoadingMethodValidationErrors(
+      isValid,
+      DistributionboardDemandthresholdComponent.validationGroup,
+      model.name
+    );
   }
 
   onLocalDemandThresholdEditComplete(localDemandThreshold: number | null, numberOptions: NumberOptions): void {
  
     const isValid = this.checkIfLocalDemandThresholdValid(localDemandThreshold, numberOptions);
 
-    if((localDemandThreshold !== null) && isValid) {
-      this.distributionBoardFacade.updateLocalDemandThreshold(localDemandThreshold);
-    }
+    if(!isValid) { return; }
 
-    this.distributionBoardFacade.updateApplyEnable(isValid);
+    this.distributionBoardFacade.updateLocalDemandThreshold(localDemandThreshold!);
   }
 
-  isDefinedLoadDiversity(diversity: Diversity): boolean{
-    return diversity.diversityMode == DiversityMode.DefineLoad;
+  isDefinedLoadDiversity(): boolean{
+    return this.diversity?.diversityMode === DiversityMode.DefineLoad;
   }
 
   getLocalDemandThresholdError(propertyName: string, numberOptions: NumberOptions): string {
