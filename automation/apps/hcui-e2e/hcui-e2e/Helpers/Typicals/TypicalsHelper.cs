@@ -190,5 +190,11 @@ namespace hcui_e2e.Helpers.Typicals
       _typicalsPage.WaitForSmallSpinnerInTypicalDropdownToBeInvisible();
       _typicalsPage.ClickCreateTypicalButton();
     }
+    public void VerifyUpdatedPriceValuesInEditTypicalDialog(EstimateLineItemData estimateLineItemData, int rowindex)
+    {
+      Assert.Equal(estimateLineItemData.NetPrice, _typicalsPage.ReturnTextForNetPrice(rowindex));
+      Assert.Equal(estimateLineItemData.TotalPrice, _typicalsPage.ReturnTextForTotalPrice(rowindex));
+      Assert.Equal(estimateLineItemData.DiscountMultiplier, _typicalsPage.ReturnTextForDiscountMultiplier(rowindex));
+    }
   }
 }
