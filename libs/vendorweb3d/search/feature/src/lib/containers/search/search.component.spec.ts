@@ -20,7 +20,6 @@ import {
 } from '@hcworkspace/vendorweb3d/search/model';
 import { FILTER_INITIAL_STATE, SearchLoadTypes } from '@hcworkspace/vendorweb3d/search/model';
 import {
-  ActionType,
   DEFAULT_RECORD_COUNT,
   DownloadFilesData,
   PRODUCT_MOCK,
@@ -141,7 +140,7 @@ describe('SearchComponent', () => {
       initDownloadNotifications: jest.fn(),
       destroy: jest.fn(),
       toastConfig$: of({ message: 'Test Toast' }),
-      actionType$: of(ActionType.Download),
+      productIds$: of([]),
     };
 
     const selectionServiceMock = {
@@ -471,12 +470,6 @@ describe('SearchComponent', () => {
       expect(component.showToastNotification).toBe(true);
     });
 
-    it('should clear selected products when actionType is Download', () => {
-      component.initDownloadNotifications();
-
-      expect(searchFacade.clearSelectedProductsWithFiles).toHaveBeenCalled();
-      expect(selectionService.clearSelectedProductsPerPage).toHaveBeenCalled();
-    });
   });
 
   describe('subscribeToProductSelection', () => {
