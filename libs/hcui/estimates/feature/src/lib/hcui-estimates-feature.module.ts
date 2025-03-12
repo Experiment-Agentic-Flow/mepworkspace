@@ -73,7 +73,6 @@ import { HcuiMcaaDataAccessModule } from '@hcworkspace/hcui/mcaa/data-access';
     SharedPlatformProjectsFeatureModule,
     SharedEstimatingEstimatesFeatureModule,
     SharedUserInterfaceMepSnackbarModule,
-    HcuiMcaaDataAccessModule.forRoot(),
     DxTooltipModule,
   ],
   declarations: [
