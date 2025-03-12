@@ -13,7 +13,7 @@
                   [isToggleBtn]="false"
                   [iconClass]="{'icon-filter-black': !totalFilters, 'icon-filter-white': !!totalFilters}"
                   [active]="!!totalFilters"
-                  [disabled]="!productsLength"
+                  [disabled]="!productsLength && !totalFilters"
                   [buttonText]="filtersButtonText"
                   (click)="handleFiltersBtnClick()"
       ></mep-button>
