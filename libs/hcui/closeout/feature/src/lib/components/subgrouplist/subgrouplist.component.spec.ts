@@ -14,6 +14,7 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { SubgroupfooterComponent } from '../subgroupfooter/subgroupfooter.component';
 import { SubquotelistComponent } from '../subquotelist/subquotelist.component';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 class SubContractorGroupMock implements SubContractorGroup {
   id: string;
@@ -32,21 +33,21 @@ describe('SubgrouplistComponent', () => {
   let component: SubgrouplistComponent;
   let fixture: ComponentFixture<SubgrouplistComponent>;
   let closeoutFacadeStub: CloseoutFacade;
-  let estimatesFacadeStub: HcuiEstimatesFacade;
+  let estimatesApi: EstimatesApi;
   const subContractorGroupMock = new SubContractorGroupMock();
 
   beforeEach(() => {
     closeoutFacadeStub = MockService(CloseoutFacade);
     spyOnAllFunctions(closeoutFacadeStub);
 
-    estimatesFacadeStub = MockService(HcuiEstimatesFacade);
-    estimatesFacadeStub.selectedEstimate$ = NEVER;
+    estimatesApi = MockService(EstimatesApi);
+    estimatesApi.selectedEstimate$ = NEVER;
 
     TestBed.configureTestingModule({
       imports: [DevextremeTestDoublesModule],
       providers: [
         { provide: CloseoutFacade, useValue: closeoutFacadeStub },
-        { provide: HcuiEstimatesFacade, useValue: estimatesFacadeStub },
+        { provide: EstimatesApi, useValue: estimatesApi },
       ],
       declarations: [
         SubgrouplistComponent,
@@ -75,7 +76,7 @@ describe('SubgrouplistComponent', () => {
       const testEstimate = {
         version: testCase.estimateVersion,
       } as Estimate;
-      estimatesFacadeStub.selectedEstimate$ = of(testEstimate);
+      estimatesApi.selectedEstimate$ = of(testEstimate);
 
       const fixture = TestBed.createComponent(SubgrouplistComponent);
       const component = fixture.componentInstance;

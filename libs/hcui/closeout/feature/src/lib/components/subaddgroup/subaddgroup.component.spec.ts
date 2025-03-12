@@ -10,12 +10,13 @@ import { MockService } from 'ng-mocks';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('SubaddgroupComponent', () => {
   let component: SubaddgroupComponent;
   let fixture: ComponentFixture<SubaddgroupComponent>;
   let closeoutFacadeStub: CloseoutFacade;
-  let estimateFacadeStub: HcuiEstimatesFacade;
+  let estimatesApi: EstimatesApi;
 
   const dummyContractPayload: ContractPayloadModel = {
     id: null,
@@ -48,8 +49,8 @@ describe('SubaddgroupComponent', () => {
     closeoutFacadeStub.sub$ = NEVER;
     spyOnAllFunctions(closeoutFacadeStub);
 
-    estimateFacadeStub = MockService(HcuiEstimatesFacade);
-    estimateFacadeStub.selectedEstimate$ = NEVER;
+    estimatesApi = MockService(EstimatesApi);
+    estimatesApi.selectedEstimate$ = NEVER;
 
     TestBed.configureTestingModule({
       declarations: [SubaddgroupComponent],
@@ -67,7 +68,7 @@ describe('SubaddgroupComponent', () => {
       providers: [
         SubaddgroupComponent,
         { provide: CloseoutFacade, useValue: closeoutFacadeStub },
-        { provide: HcuiEstimatesFacade, useValue: estimateFacadeStub },
+        { provide: EstimatesApi, useValue: estimatesApi },
       ],
     }).compileComponents();
 
@@ -118,7 +119,7 @@ describe('SubaddgroupComponent', () => {
         const testEstimate = {
           version: testCase.estimateVersion,
         } as Estimate;
-        estimateFacadeStub.selectedEstimate$ = of(testEstimate);
+        estimatesApi.selectedEstimate$ = of(testEstimate);
 
         const fixture = TestBed.createComponent(SubaddgroupComponent);
         const component = fixture.componentInstance;
@@ -128,7 +129,7 @@ describe('SubaddgroupComponent', () => {
       });
 
       it('should set isV2Estimate to false if selectedEstimate is undefined', () => {
-        estimateFacadeStub.selectedEstimate$ = of(undefined);
+        estimatesApi.selectedEstimate$ = of(undefined);
 
         const fixture = TestBed.createComponent(SubaddgroupComponent);
         const component = fixture.componentInstance;

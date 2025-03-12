@@ -35,6 +35,17 @@ describe('EstimatesApiService', () => {
     });
   });
 
+  describe('currency$', () => {
+    it('should provide the currency', () => {
+      storeMock.overrideSelector(estimatesQuery.getCurrency, Currency.USD);
+
+      let currency;
+      subject.currency$.subscribe((currencyValue) => (currency = currencyValue));
+
+      expect(currency).toEqual(Currency.USD);
+    });
+  });
+
   describe('selectedEstimate$', () => {
     it('should provide the currently selected estimate', () => {
       const selectedEstimateExpected = {

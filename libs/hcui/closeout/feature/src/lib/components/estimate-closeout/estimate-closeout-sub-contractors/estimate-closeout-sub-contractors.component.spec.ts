@@ -1,15 +1,15 @@
 import { TestBed } from '@angular/core/testing';
 import { CloseoutFacade, SubContractorGroup } from '@hcworkspace/hcui/closeout/data-access';
 import { NEVER, of } from 'rxjs';
-import { CloseoutStateService } from '../../../application-services/closeout-state.service';
 import { EstimateCloseoutSubContractorsComponent } from './estimate-closeout-sub-contractors.component';
 import { MockComponent, MockService } from 'ng-mocks';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { SubgrouplistComponent } from '../../subgrouplist/subgrouplist.component';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('EstimateCloseoutSubContractorsComponent', () => {
   let closeoutFacadeStub: CloseoutFacade;
-  let closeoutStateServiceStub: CloseoutStateService;
+  let estimatesApi: EstimatesApi;
 
   beforeEach(() => {
     closeoutFacadeStub = MockService(CloseoutFacade);
@@ -17,13 +17,13 @@ describe('EstimateCloseoutSubContractorsComponent', () => {
     closeoutFacadeStub.loadedSub$ = NEVER;
     spyOnAllFunctions(closeoutFacadeStub);
 
-    closeoutStateServiceStub = MockService(CloseoutStateService);
-    closeoutStateServiceStub.currency$ = NEVER;
+    estimatesApi = MockService(EstimatesApi);
+    estimatesApi.currency$ = NEVER;
     TestBed.configureTestingModule({
       declarations: [EstimateCloseoutSubContractorsComponent, MockComponent(SubgrouplistComponent)],
       providers: [
         { provide: CloseoutFacade, useValue: closeoutFacadeStub },
-        { provide: CloseoutStateService, useValue: closeoutStateServiceStub },
+        { provide: EstimatesApi, useValue: estimatesApi }
       ],
     }).compileComponents();
   });
@@ -37,7 +37,7 @@ describe('EstimateCloseoutSubContractorsComponent', () => {
   });
 
   it('should set currency symbol with what is coming from the state', () => {
-    closeoutStateServiceStub.currency$ = of('USD');
+    estimatesApi.currency$ = of('USD');
     const fixture = TestBed.createComponent(EstimateCloseoutSubContractorsComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();
