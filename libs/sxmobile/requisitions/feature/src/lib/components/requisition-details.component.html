@@ -14,7 +14,7 @@
                   [ngClass]="{'badge-dark': selectedRequisition?.status === RequisitionStatuses.Submitted,
                         'badge-success': selectedRequisition?.status === RequisitionStatuses.Approved,
                         'badge-danger': selectedRequisition?.status === RequisitionStatuses.Rejected}">
-                    {{ selectedRequisition.status }}
+                    {{ selectedRequisition?.status }}
                   </span>
           </div>
           <div class="item-description-container flex-row flex-wrap d-flex project-description-container">
@@ -41,13 +41,13 @@
         <div class="item-description align-items-center d-flex font-weight-bold">
           <span class="icon icon-calendar-outline icon-smallest d-inline-flex"></span>
           <span class="item-description-label">Need by date: </span>
-          <span class="item-description-value">{{ selectedRequisition.needByDate | date: 'MM/dd/yyyy' }}</span>
+          <span class="item-description-value">{{ selectedRequisition?.needByDate | date: 'MM/dd/yyyy' }}</span>
         </div>
         <div class="item-description d-flex font-weight-bold"
              *ngIf="selectedRequisition?.comment?.length">
           <span class="icon icon-comment icon-smallest d-inline-flex"></span>
           <span class="item-description-label">Comment: </span>
-          <span class="item-description-value">{{ selectedRequisition.comment }}</span>
+          <span class="item-description-value">{{ selectedRequisition?.comment }}</span>
         </div>
       </div>
     </div>

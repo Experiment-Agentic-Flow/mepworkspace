@@ -73,7 +73,7 @@ export class ProductTileComponent implements OnInit, OnDestroy {
     this.customToastControlService.showToast({
       message: 'Item was added to Quick List.',
       duration: 7000,
-      width: 303,
+      width: 295,
       height: 42,
       customType: CustomToastTypesEnum.CustomSuccess,
       showCloseButton: true,
@@ -90,7 +90,7 @@ export class ProductTileComponent implements OnInit, OnDestroy {
     this.customToastControlService.showToast({
       message: 'Item was removed from Quick List.',
       duration: 7000,
-      width: 269,
+      width: 261,
       height: 42,
       customType: CustomToastTypesEnum.CustomSuccess,
       showCloseButton: true,
