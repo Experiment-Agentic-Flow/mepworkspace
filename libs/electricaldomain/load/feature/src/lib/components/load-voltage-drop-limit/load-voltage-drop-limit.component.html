@@ -114,7 +114,7 @@
                                         type="number"
                                         [placeholder]="t('voltageDropLimit') + ' (%)'"
                                         #limitPercentageModel="ngModel"
-                                        [(ngModel)]="limitPercentage" 
+                                        [(ngModel)]="limitPercentageUi" 
                                         (input)="onLimitPercentageEditing(limitPercentageModel, voltageDropEntity.opts)"
                                         (change)="onLimitPercentageEditComplete(limitPercentageModel, voltageDropEntity.opts)" 
                                         />
@@ -139,7 +139,7 @@
                                         type="number"
                                         [placeholder]="voltageDropEntity.opts.isFedBySupply ? t('localMinVoltage') + ' (V)' : ''"
                                         #localMinVoltageModel="ngModel"
-                                        [(ngModel)]="localMinVoltage"
+                                        [(ngModel)]="localMinVoltageUi"
                                         (input)="onLocalMinVoltageEditing(localMinVoltageModel, voltageDropEntity.opts)"
                                         (change)="onLocalMinVoltageEditComplete(localMinVoltageModel, voltageDropEntity.opts)" 
                                         />
