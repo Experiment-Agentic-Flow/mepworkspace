@@ -160,12 +160,12 @@ describe('DownloadNotificationsService', () => {
   it('should unsubscribe on destroy', () => {
     const unsubscribeSpy = jest.spyOn(service['unsubscribe$'], 'next');
     const toastConfigSpy = jest.spyOn(service['toastConfigSubject'], 'next');
-    const actionTypeSpy = jest.spyOn(service['actionTypeSubject'], 'next');
+    const productIdsSpy = jest.spyOn(service['productIdsSubject'], 'next');
 
     service.destroy();
 
     expect(unsubscribeSpy).toHaveBeenCalled();
     expect(toastConfigSpy).toHaveBeenCalled();
-    expect(actionTypeSpy).toHaveBeenCalled();
+    expect(productIdsSpy).toHaveBeenCalled();
   });
 });
