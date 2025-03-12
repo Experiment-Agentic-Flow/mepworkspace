@@ -150,8 +150,6 @@ import {
 } from '@hcworkspace/shared/estimating/item-library/feature';
 import { SharedEstimatingItemLibraryUtilModule } from '@hcworkspace/shared/estimating/item-library/util';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
-import { SharedLegacyIpaddressModule } from '@hcworkspace/shared/legacy/ipaddress';
-import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import {
   SharedLegacyUtilsCommonModule,
@@ -204,7 +202,6 @@ import { OrchestrationEffects } from './+state/orchestration.effects';
 import { OrchestrationFacade } from './+state/orchestration.facade';
 import * as fromOrchestration from './+state/orchestration.reducer';
 import { TakeoffWorkflowsOrchestrationEffects } from './+state/takeoff-orchestration/takeoff-workflows.orchestration.effects';
-import { ApierrorComponent } from './apierror/apierror.component';
 import { AppEndpointModule } from './app-endpoint.module';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
@@ -215,9 +212,7 @@ import { applicationSettingsConfig } from './module-configs/application-settings
 import { assemblyLibraryDataAccessConfig } from './module-configs/assembly-library-data-access.config';
 import { attachmentsConfig } from './module-configs/attachments.config';
 import { estimatesConfig } from './module-configs/estimates.config';
-import { ipAddressConfig } from './module-configs/ipaddressConfig';
 import { layersConfig } from './module-configs/layers.config';
-import { loggerConfig } from './module-configs/logger.config';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { mepEmailConfig } from './module-configs/mep-email.config';
@@ -286,7 +281,7 @@ import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 
 @NgModule({
-  declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
+  declarations: [McaaUserSettingComponent, AppComponent],
   providers: [
     {
       provide: ENVIRONMENT_TYPE,
@@ -459,8 +454,6 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     HcuiContentProvidersTopazComponentDataAccessModule.forRoot(topazDataAccessConfig),
     HcuiEstimatesDataAccessModule,
     SharedPlatformProjectsDataAccessModule,
-    SharedLegacyLoggerModule.forRoot(loggerConfig),
-    SharedLegacyIpaddressModule.forRoot(ipAddressConfig),
     StoreModule.forRoot(reducers, {
       metaReducers,
       runtimeChecks: {

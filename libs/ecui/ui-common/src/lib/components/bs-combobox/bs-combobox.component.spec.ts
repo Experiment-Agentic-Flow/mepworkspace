@@ -1,9 +1,7 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { RouterTestingModule } from "@angular/router/testing";
-// tslint:disable-next-line: nx-enforce-module-boundaries
 import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper";
-// tslint:disable-next-line: nx-enforce-module-boundaries
-import { ErrorMessagesComponent } from "libs/ecui/utils-common/src/lib/components/errormessages/error-messages.component";
+import { ErrorMessagesComponent } from '@hcworkspace/ecui/utils-common';
 
 import { EventEmitter } from "@angular/core";
 import { BsBaseItem, HierarchicalItem } from "../bs-dropdown/base-dropdown/base-dropdown";

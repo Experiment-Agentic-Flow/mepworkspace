@@ -3,15 +3,16 @@ import { TableComponent, ButtonTypes, TableGetRowInfo } from './table.component'
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SectionHeaderComponent } from '../section-header/section-header.component';
-import { AssemblyMemberDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CdkDragDrop } from '@angular/cdk/drag-drop';
-import { TotalsPageEditItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MoreKeys } from '../more-menu/more-menu.component';
 import { KeyboardEventKey } from '../common/keyboard';
 import { ColumnInfo, DataType, ValueToText } from '@hcworkspace/ecui/utils-common-model';
-import { FindState, TableValidateInputField, TextInputLogic, ViewColumnInfo } from '@hcworkspace/ecui/ui-common';
+import { FindState } from '../find/find-state';
+import { TableValidateInputField } from './table.component';
+import { ViewColumnInfo } from '../../view/view-info';
 import { PrimaryButtonComponent } from '../buttons/primary-button/primary-button.component';
+import { TextInputLogic } from '../textinput/logic/text-input-logic';
 
 describe('TableComponent', () => {
   let component: TableComponent;
@@ -105,18 +106,20 @@ describe('TableComponent', () => {
   // });
 
   it('on dropping Row', () => {
-    let item = new AssemblyMemberDto();
-    item.id = '3';
+    let item = {
+      id : '3',
+    };
 
     component.columnHeadersLogic.rows = [];
     component.columnHeadersLogic.rows.push(item);
 
-    item = new AssemblyMemberDto();
-    item.id = '4';
+    item = {
+      id : '4',
+    };
     component.columnHeadersLogic.rows.push(item);
     const spy = spyOn(component.onRowOrderChange, 'emit');
 
-    component.dropRow({ previousIndex: 0, currentIndex: 1 } as CdkDragDrop<AssemblyMemberDto[]>);
+    component.dropRow({ previousIndex: 0, currentIndex: 1 } as CdkDragDrop<{id: string}[]>);
     expect(component.columnHeadersLogic.rows.length).toBe(2);
     expect(spy).toHaveBeenCalled();
   });
@@ -125,28 +128,19 @@ describe('TableComponent', () => {
     component.onRowKeyUp({ key: 'Tab' } as KeyboardEvent, undefined);
     expect(component.columnHeadersLogic.rows.length).toBe(0);
 
-    let item = new AssemblyMemberDto();
-    item.id = '3';
+    let item = {
+      id : '3',
+    };
 
     component.columnHeadersLogic.rows = [];
     component.columnHeadersLogic.rows.push(item);
 
-    item = new AssemblyMemberDto();
-    item.id = '4';
+    item = {
+      id : '4',
+    };
     component.columnHeadersLogic.rows.push(item);
     component.onRowKeyUp({ key: KeyboardEventKey.Escape, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent, item);
     expect(component.columnHeadersLogic.rows.length).toBe(2);
-    
-    // component.notDraggable = true;
-    // const event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {}  };
-    // const eventSpy = spyOn(event, 'stopPropagation');
-    // component.onRowKeyUp( event as KeyboardEvent, item);
-    // expect(component.columnHeadersLogic.rows.length).toBe(2);
-    // expect(eventSpy).toHaveBeenCalled();
-
-    // const spy = spyOn(component.onMoreMenuItem, 'emit');
-    // component.onRowKeyUp({ key: KeyboardEventKey.Delete, preventDefault: () => {}, stopPropagation: () => {}  } as KeyboardEvent, item);
-    // expect(spy).toHaveBeenCalled();
   });
 
   it('click delete more menu item', () => {
@@ -217,23 +211,13 @@ describe('TableComponent', () => {
     expect(component.getFieldValue({}, '')).toBeTruthy();
   });
 
-  // it('should onKeyPressRow', () => {
-  //   const event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
-  //   spyOn(event, 'preventDefault');
-  //   spyOn(event, 'stopPropagation');
-  //   component.onKeyPressRow(event);
-  //   expect(event.preventDefault).toHaveBeenCalled();
-  //   expect(event.stopPropagation).toHaveBeenCalled();
-
-  //   const event1 = { key: KeyboardEventKey.Tab, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
-  //   spyOn(event1, 'preventDefault');
-  //   component.onKeyPressRow(event1);
-  //   expect(event1.preventDefault).not.toHaveBeenCalled();
-  // });
-
-  // need to rework this one
   it('Toggle Switch', () => {
-    const item = new TotalsPageEditItem();
+    const item = {
+      id: 'Dummy',
+      totalsPageItem: {
+        active: false,
+      }
+    };
     component.columnHeadersLogic.rows = [];
     component.columnHeadersLogic.rows.push(item);
     component.toggleClicked(item);
@@ -302,17 +286,20 @@ describe('TableComponent', () => {
   });
 
   it('get Toggle State, Toggle Disabled and Toggle Visible', () => {
-    expect(component.getToggleState(new TotalsPageEditItem())).toBeFalsy();
-    expect(component.getToggleVisible(new TotalsPageEditItem())).toBeFalsy();
-    expect(component.getToggleDisabled(new TotalsPageEditItem())).toBeFalsy();
+    const row = {
+      id: 'DummyId',
+    }
+    expect(component.getToggleState(row)).toBeFalsy();
+    expect(component.getToggleVisible(row)).toBeFalsy();
+    expect(component.getToggleDisabled(row)).toBeFalsy();
 
     component.getRowInfo = new TableGetRowInfo();
     component.getRowInfo.getToggleInfo = () => {
       return { hideToggle: false, disableToggle: true, toggleIsOn: true };
     };
-    expect(component.getToggleState(new TotalsPageEditItem())).toBeTruthy();
-    expect(component.getToggleVisible(new TotalsPageEditItem())).toBeTruthy();
-    expect(component.getToggleDisabled(new TotalsPageEditItem())).toBeTruthy();
+    expect(component.getToggleState(row)).toBeTruthy();
+    expect(component.getToggleVisible(row)).toBeTruthy();
+    expect(component.getToggleDisabled(row)).toBeTruthy();
   });
 
   it('To cover get functions', () => {

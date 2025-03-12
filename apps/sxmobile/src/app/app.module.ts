@@ -32,8 +32,6 @@ import { NavigationStateService } from './module-services/navigation-state.servi
 import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
-import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
-import { loggerConfig } from './module-configs/logger.config';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
 import { featureFlagsConfig } from './module-configs/feature-flags.config';
 import {
@@ -97,7 +95,6 @@ import { ErrorHandlingInterceptorService } from './module-services/error-handlin
     SharedMepLicenseFeatureModule,
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
-    SharedLegacyLoggerModule.forRoot(loggerConfig),
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
     SharedTermsOfServiceDataAccessModule,
     !env.environment.production ? StoreDevtoolsModule.instrument({ connectInZone: true }) : [],

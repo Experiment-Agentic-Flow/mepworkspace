@@ -1,4 +1,7 @@
-import { KeyboardEventKey, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TextInputLogic, ViewState } from "@hcworkspace/ecui/ui-common";
+import { KeyboardEventKey } from '../common/keyboard';
+import { SnackbarEntryActionType, SnackbarEntryMessageType } from '../snackbar/snackbar-entry';
+import { SnackbarService } from '../snackbar/snackbar.service';
+import { TextInputLogic } from '../textinput/logic/text-input-logic';
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { TranslocoService } from "@ngneat/transloco";
 import { FindCommandNames } from "./find-commandnames";
