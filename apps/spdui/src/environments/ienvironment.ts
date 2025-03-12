@@ -7,12 +7,10 @@ export interface IEnvironment {
   readonly connectURI: string;
   readonly consumerKey: string;
   readonly extendedProjectsURI: string;
-  readonly loggerURI: string;
   readonly productId: string;
   readonly production: boolean;
   readonly redirectUrl: string;
   readonly region: 'NA' | 'EU';
-  readonly showToasts: boolean;
   readonly tpaasUrl: string;
   readonly type: 'dev' | 'stg' | 'prod';
   readonly features: IEnvironmentFeatures;
@@ -28,12 +26,10 @@ export class IEnvironmentTest implements IEnvironment {
   connectURI = null;
   consumerKey = null;
   extendedProjectsURI = null;
-  loggerURI = null;
   productId = null;
   production = null;
   redirectUrl = null;
   region = null;
-  showToasts = null;
   tpaasUrl = null;
   type = null;
   features = null;

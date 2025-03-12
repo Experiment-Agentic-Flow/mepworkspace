@@ -9,8 +9,6 @@ import { navigationConfig } from './app/module-configs/navigation.config';
 import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
-import { loggerConfig } from './app/module-configs/logger.config';
-import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { TranslocoModule, provideTransloco } from '@ngneat/transloco';
 import { TranslocoHttpLoader, getTranslocoConfig } from './app/transloco-root.module';
@@ -140,7 +138,6 @@ bootstrapApplication(AppComponent, {
       SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
       TranslocoModule,
       TranslocoLocaleModule,
-      SharedLegacyLoggerModule.forRoot(loggerConfig),
       SharedApplicationLoginOrchestrationDataAccessModule,
       SharedLegacyUiModule,
       SharedUserInterfaceMepNavigationBreadcrumbsModule,

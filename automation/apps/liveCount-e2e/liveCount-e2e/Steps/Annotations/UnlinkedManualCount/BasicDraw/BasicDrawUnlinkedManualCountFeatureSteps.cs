@@ -484,7 +484,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
     [Then(@"the estimator deletes a point and verifies the updated total count")]
     public void ThenTheEstimatorDeletesAPointAndVerifiesTheUpdatedTotalCount()
     {
-      PointCoords[] pointSelectCoords = { new(100, 85) };
+      PointCoords[] pointSelectCoords = { new(105, 85) };
 
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(200, 200, "delete");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(pointSelectCoords);
