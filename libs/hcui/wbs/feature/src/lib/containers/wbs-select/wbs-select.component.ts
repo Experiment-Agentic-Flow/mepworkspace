@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, input } from '@angular/core';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { WbsTagSelectComponent } from '../../components/wbs-tag-select/wbs-tag-select.component';
 import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
@@ -13,8 +13,11 @@ import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
   styleUrl: './wbs-select.component.scss',
 })
 export class WbsSelectComponent {
-  private hcuiEstimatesApi = inject(HcuiEstimatesApi);  
+  private hcuiEstimatesApi = inject(HcuiEstimatesApi);
   private translocoService = inject(TranslocoService);
+
+  readonly isTitleVisible = input<boolean>(false);
+  readonly useSuggestedTags = input<boolean>(false);
 
   noWbsTagsFoundText = this.translocoService.translate('workBreakdownStructure.noTagsFound');
 

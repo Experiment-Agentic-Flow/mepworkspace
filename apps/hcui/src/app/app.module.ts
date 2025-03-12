@@ -204,7 +204,6 @@ import { OrchestrationEffects } from './+state/orchestration.effects';
 import { OrchestrationFacade } from './+state/orchestration.facade';
 import * as fromOrchestration from './+state/orchestration.reducer';
 import { TakeoffWorkflowsOrchestrationEffects } from './+state/takeoff-orchestration/takeoff-workflows.orchestration.effects';
-import { ApierrorComponent } from './apierror/apierror.component';
 import { AppEndpointModule } from './app-endpoint.module';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
@@ -286,7 +285,7 @@ import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 
 @NgModule({
-  declarations: [ApierrorComponent, McaaUserSettingComponent, AppComponent],
+  declarations: [McaaUserSettingComponent, AppComponent],
   providers: [
     {
       provide: ENVIRONMENT_TYPE,

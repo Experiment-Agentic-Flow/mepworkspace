@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
-import { ViewColumnInfo } from '@hcworkspace/ecui/ui-common';
+import { ViewColumnInfo } from '../../view/view-info';
 
 import { StatusBarComponent } from './statusbar.component';
 

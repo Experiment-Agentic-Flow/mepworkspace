@@ -12,11 +12,19 @@
         <mat-nav-list>
           <mat-list-item id="supplyConnectionAndVoltageTab" *uiconfig="'supply.navigation.connectionvoltage'" routerLink="connectionvoltage" class="common-nav-list-item"
             [routerLinkActive]="['is-active']">
-            {{t('supply.navigation.connectionAndVoltage')}}
+            
+            <span 
+              [ngClass]="{ 'error':  hasConnectionAndVoltageValidationErrorsSignal() }">
+              {{t('supply.navigation.connectionAndVoltage')}}
+            </span>
           </mat-list-item>
           <mat-list-item id="supplyFaultConditionsTab" *uiconfig="'supply.navigation.faultconditions'" routerLink="faultconditions" class="common-nav-list-item"
             [routerLinkActive]="['is-active']">
-            {{t('supply.navigation.faultConditions')}}
+
+            <span 
+              [ngClass]="{ 'error':  hasFaultConditionsValidationErrorsSignal() }">
+              {{t('supply.navigation.faultConditions')}}
+            </span>
           </mat-list-item>
           <mat-list-item id="supplyProtectionTab" *uiconfig="'supply.navigation.protection'" routerLink="protection" class="common-nav-list-item"
             [routerLinkActive]="['is-active']">
@@ -39,7 +47,8 @@
   <div class="common-footer">
     <div class="common-apply-button-container">
       <button id="applySupplyChanges" class="apply-button" style="width: 100%;"
-        (click)="saveSupply(projectId,supplyId, supply)" [disabled]="!loaded">
+        (click)="saveSupply(projectId,supplyId, supply)" [disabled]="!isApplyEnabledSignal()">
+
         <span *ngIf="!loaded">
           <modus-spinner color="white" size=".5rem"></modus-spinner>
           &nbsp;{{t('supply.window.applyingState')}}...
@@ -47,8 +56,6 @@
 
         <span *ngIf="loaded">{{t('supply.window.applyBtn')}}</span>
       </button>
-
     </div>
-
   </div>
 </div>

@@ -1,6 +1,6 @@
-import { GroupMode, ViewSortInfo } from "libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info";
+import { GroupMode, ViewSortInfo } from "../../view/view-info";
 import { Guid } from "guid-typescript";
-import { FieldListDropdownComponent } from "libs/ecui/ui-common/src/lib/components/field-list-dropdown/field-list-dropdown.component";
+import { FieldListDropdownComponent } from "../../components/field-list-dropdown/field-list-dropdown.component";
 
 export class EditingViewSortInfo {
   viewSortInfo: ViewSortInfo;

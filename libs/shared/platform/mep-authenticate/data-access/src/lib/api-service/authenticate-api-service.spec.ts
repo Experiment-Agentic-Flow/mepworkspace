@@ -106,5 +106,19 @@ describe('AuthenticateApiService', () => {
     });
   });
 
+  
+  describe('logout', () => {
+    it('should call logout on the facade', () => {
+      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+      jest.spyOn(mepAuthenticateFacade, 'logout');
+
+      const subject = TestBed.inject(AuthenticateApiService);
+     
+      subject.logout();
+
+      expect(mepAuthenticateFacade.logout).toHaveBeenCalled();
+    });
+  });
+
 
 });

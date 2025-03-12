@@ -1,13 +1,10 @@
-import { TestBed } from '@angular/core/testing';
 import { TranslocoService } from '@ngneat/transloco';
 
 import {
   CommandRouter,
-  CommandState,
   KeyboardEventKey,
-  SpreadsheetRowCellCommandNames,
   ViewColumnInfo,
-  ViewState,
+  ViewState
   } from '@hcworkspace/ecui/ui-common';
 
 import {
@@ -15,11 +12,12 @@ import {
   SpreadsheetClipboard
 } from '@hcworkspace/ecui/ui-common';
 
-import { EstimateItemCommandNames } from './services/estimateitem-commandnames';
-import { ToolbarHelper } from './helpers/ToolbarHelper';
+import { EstimateItemCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
+import { ToolbarHelper } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { EstimateCommands } from './estimate-commands';
 import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
+import { SpreadsheetRowCellCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 
   
 describe('EstimateCommands', () => {

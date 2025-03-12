@@ -1,9 +1,10 @@
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { EditAssembliesContainerComponent } from './edit-assemblies-container.component';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { of, throwError } from 'rxjs';
+import { of } from 'rxjs';
 import {
+  FormulaDefinitionChanges,
   Variable
 } from '@hcworkspace/ecui/shared/formulas/model';
 import {
@@ -11,16 +12,15 @@ import {
   LibraryData as LibraryDataVM,
   AssembliesFacade,
   AssemblyToggleItem,
-  CostLibraryConfig
+  CostLibraryConfig,
+  BrowserListItem,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { WbsHierarchy, WbsType, WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { RouterTestingModule } from '@angular/router/testing';
-import { AddEstimateTakeoffItem, BrowserListItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { FormulaEngineManager } from '@hcworkspace/ecui/shared/estimates/feature';
 import {
   BsConfirmModalComponent,
   TableComponent,
-  FormulaDefinitionChanges,
   MoreKeys,
   UiCommonModule
 } from '@hcworkspace/ecui/ui-common';
@@ -38,11 +38,6 @@ import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { UnitBase, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 
-/* TODO: REvisit
-Commented out due to strange error below:
-02 02 2022 13:56:21.762:ERROR [Chrome Headless 77.0.3844.0 (Windows 10) | EditAssembliesContainerComponent | should add new assembly member]: Uncaught TypeError: Cannot set property 'membersERROR: HttpErrorResponse{headers: HttpHeaders{normalizedNames: Map{}, lazyUpdate: null, headers: Map{}}, status: 0, statusText: 'Unknown Error', url: 'http://localhost:49792/costlibraries/items/1', ok: false, name: 'HttpErrorResponse', message: 'Http failure response for http://localhost:49792/costlibraries/items/1: 0 Unknown Error', error: ProgressEvent{isTrusted: true}}      
-Chrome Headless 77.0.3844.0 (Windows 10): Executed 106 of 297 (1 FAILED) (skipped 5) (0 secs / 5.654 secs)
-*/
 describe(EditAssembliesContainerComponent.name, () => {
   let component: EditAssembliesContainerComponent;
   let fixture: ComponentFixture<EditAssembliesContainerComponent>;
@@ -336,12 +331,12 @@ describe(EditAssembliesContainerComponent.name, () => {
     itemDto.code = 'code'; //takeoffCode = 'code';
     itemDto.description = 'desc';
 
-    const assemblyMemberData = BrowserListItem.createFromItemDto(itemDto, "").toAddEstimateTakeoffItem();
+    const assemblyMemberData = BrowserListItem.createFromItemDto(itemDto, "");
 
     component.assembly.wbsItemsByCode = {};
 
     component.assemblyMember = new AssemblyMember();
-    component.onSetMemberItem(new AddEstimateTakeoffItem());
+    component.onSetMemberItem(new BrowserListItem());
 
     component.onSetMemberItem(assemblyMemberData);
     expect(component.assemblyMember.description).toBe('desc');
