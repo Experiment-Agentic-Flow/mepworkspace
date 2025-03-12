@@ -120,7 +120,6 @@ import { NotificationEffects } from './+state/notifications/notifications.effect
 import { NotificationsFacade } from './+state/notifications/notifications.facade';
 import { notificationReducer } from './+state/notifications/notifications.reducer';
 import { OrchestrationEffects } from './+state/orchestration.effects';
-import { ApierrorComponent } from './apierror/apierror.component';
 import { AppEndpointModule } from './app-endpoint.module';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
@@ -176,7 +175,7 @@ import { SetJobComponent } from './set-job/set-job.component';
 import { TranslocoHttpLoader } from './transloco.loader';
 
 @NgModule({
-  declarations: [AppComponent, SetJobComponent, SetJobErrorComponent, ApierrorComponent],
+  declarations: [AppComponent, SetJobComponent, SetJobErrorComponent],
   imports: [
     AppEndpointModule,
     CommonModule,

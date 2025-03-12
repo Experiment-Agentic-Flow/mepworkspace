@@ -1,19 +1,22 @@
-import { Injectable } from '@angular/core';
-import * as EstimateTakeoffAction from '@hcworkspace/takeoff/estimate/data-access';
-import * as TakeoffOrchestratorAction from '../takeoff-orchestrator.actions';
+import { inject, Injectable } from '@angular/core';
+import { CoreTakeoffAction, CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { mapToEstimateLineItem } from '@hcworkspace/hcui/takeoff/orchestrator/util';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
+import * as EstimateTakeoffAction from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { zip } from 'rxjs';
-import {  map, switchMap, take } from 'rxjs/operators';
+import { of, zip } from 'rxjs';
+import { map, switchMap, take } from 'rxjs/operators';
 import { TakeoffOrchestratorDataAccessStateServiceInterface } from '../../application-services/state.service';
-import { mapToEstimateLineItem } from '@hcworkspace/hcui/takeoff/orchestrator/util';
 import { TakeoffWbsBuilderService } from '../../services/takeoff-wbs-builder.service';
-import { CoreTakeoffFacade, CoreTakeoffAction } from '@hcworkspace/hcui/takeoff/core/data-access';
+import * as TakeoffOrchestratorAction from '../takeoff-orchestrator.actions';
 
 @Injectable()
 export class EditLineItemOrchestratorEffects {
-  
+
+  private readonly hcuiWbsApi = inject(HcuiWbsApi);
+
   constructor(
     private actions$: Actions,
     private coreTakeoffFacade: CoreTakeoffFacade,
@@ -34,9 +37,9 @@ export class EditLineItemOrchestratorEffects {
           this.coreTakeoffFacade.activeTakeoff$,
           this.stateService.selectedDrawing$,
           this.stateService.selectedEstimateId$,
-          this.stateService.selectedNodesExtended$, 
+          of(this.hcuiWbsApi.selectedTags())
         ).pipe(take(1),
-          map(([activeTakeoff, drawing, estimateId, selectedNodesExtended]) => {
+          map(([activeTakeoff, drawing, estimateId, selectedTags]) => {
             const partialEstimateLineItem: Partial<EstimateLineItem> = {
               ...action.estimateLineItem,
               ...mapToEstimateLineItem(activeTakeoff, drawing, estimateId, action.estimateLineItem),
@@ -45,9 +48,9 @@ export class EditLineItemOrchestratorEffects {
 
             //cant map assembly children wbs data until the child assembly items have been mapped.
             const estimateLineItem: EstimateLineItem = {
-              ...this.mapWbs(partialEstimateLineItem, selectedNodesExtended),
+              ...this.mapWbs(partialEstimateLineItem, selectedTags),
             } as EstimateLineItem;
-        
+
             if (estimateLineItem.isAssembly) {
               return EstimateTakeoffAction.editAssembly({ assembly: estimateLineItem });
             } else {
@@ -86,8 +89,8 @@ export class EditLineItemOrchestratorEffects {
   ): Partial<EstimateLineItem> {
     this.takeoffWbsBuilderService.setWbsPropertiesForLineItem(estimateLineItem as EstimateLineItem, wbsNodesExtended);
     return estimateLineItem;
-  } 
- 
+  }
+
 }
 
 

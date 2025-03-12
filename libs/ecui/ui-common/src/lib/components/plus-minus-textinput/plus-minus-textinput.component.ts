@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, Output, ChangeDetectorRef, ElementRef, AfterViewInit } from "@angular/core"
 import { TextInputComponent } from "../textinput/textinput.component";
 import { KeyboardEventKey } from '../common/keyboard';
-import { SpreadsheetClipboard } from "../spreadsheet/spreadsheet-clipboard/spreadsheet-clipboard";
+import { SpreadsheetClipboard } from "../../spreadsheet-clipboard/spreadsheet-clipboard";
 
 @Component({
   // tslint:disable-next-line: component-selector

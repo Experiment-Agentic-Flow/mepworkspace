@@ -24,7 +24,7 @@ import { AccessGuard, FeatureGuard } from '@hcworkspace/shared/application/guard
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
 import { attachmentsFeatureRoutes } from '@hcworkspace/shared/estimating/attachments/feature';
-import { ROUTE_PATHS, ASSEMBLY_CATEGORIES } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { ROUTE_PATHS, AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { ROUTE_PATHS as APP_ROUTE_PATHS } from './app.constants';
 import {
   AssembliesComponent,
@@ -52,7 +52,6 @@ import {
   WbsNodesResolverService,
   featureScopeName as estimateTakeoffScope,
 } from '@hcworkspace/takeoff/estimate/feature';
-import { ApierrorComponent } from './apierror/apierror.component';
 import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.component';
 import { menuType } from './menu/menu-type';
 import { BreadcrumbRoutingResolver } from './services/breadcrumb-resolvers/breadcrumb-routing.resolver';
@@ -158,7 +157,8 @@ const appRoutes: Routes = [
   },
   {
     path: 'apiError',
-    component: ApierrorComponent,
+    loadChildren: () =>
+      import('@hcworkspace/shared/application/error/feature').then((m) => m.SharedApplicationErrorFeatureModule),
     data: {
       breadcrumb: { skip: true },
       topBarElements: {
@@ -313,7 +313,7 @@ const appRoutes: Routes = [
       estimatesGuard: { redirectTo: APP_ROUTE_PATHS.HOME_PAGE},
       menuType: menuType.estimates,
       menuItemIds: ['menuDesignations'],
-      assemblyCategory: ASSEMBLY_CATEGORIES.DESIGNATION,
+      assemblyCategory: AssemblyCategory.Designation,
       featureFlagGuard: {
         name: 'TruEst_Designations',
         redirectTo: '',
@@ -340,7 +340,7 @@ const appRoutes: Routes = [
         redirectTo: '',
         useDefaultRedirect: false,
       },
-      assemblyCategory: ASSEMBLY_CATEGORIES.DESIGNATION,
+      assemblyCategory: AssemblyCategory.Designation,
     },
   },
   {
@@ -352,7 +352,7 @@ const appRoutes: Routes = [
       menuType: menuType.home,
       menuItemIds: ['menuAssemblies', 'menuMycontent'],
       featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library', useDefaultRedirect: false },
-      assemblyCategory: ASSEMBLY_CATEGORIES.ASSEMBLY,
+      assemblyCategory: AssemblyCategory.Assembly,
     },
     resolve: { TrimbleContentExplorerResolver },
   },
@@ -367,7 +367,7 @@ const appRoutes: Routes = [
       menuItemIds: ['menuAssemblies', 'menuMycontent'],
       assemblyBuilderGuard: { redirectTo: ROUTE_PATHS.ASSEMBLIES },
       featureGuard: { name: 'FEA-MEP-CRAFTTABLE', redirectTo: 'mycontent/item-library', useDefaultRedirect: false },
-      assemblyCategory: ASSEMBLY_CATEGORIES.ASSEMBLY,
+      assemblyCategory: AssemblyCategory.Assembly,
     },
   },
   {
