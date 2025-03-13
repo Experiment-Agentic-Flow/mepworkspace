@@ -3,9 +3,7 @@ import { Router } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { Tier, WbsNode } from '@hcworkspace/hcui/wbs/model';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { cold, hot } from 'jasmine-marbles';
@@ -20,14 +18,16 @@ import { WbsService } from '../services/wbs.service';
 import * as WbsActions from './wbs.actions';
 import { WbsEffects } from './wbs.effects';
 import { WbsFacade } from './wbs.facade';
+import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 
 describe('WbsEffects', () => {
   let actions$: Observable<any>;
   let effects: WbsEffects;
 
   beforeEach(() => {
-    const logsFacadeStub = <any>{
-      saveLog() {},
+    const mepToastServiceStub = <any>{
+      error() {},
     };
 
     const toasterServiceStub = <any>{
@@ -94,7 +94,7 @@ describe('WbsEffects', () => {
       ],
       providers: [
         WbsEffects,
-        { provide: LogsFacade, useFactory: () => logsFacadeStub },
+        { provide: MepToastService, useFactory: () => mepToastServiceStub },
         { provide: ToastService, useFactory: () => toasterServiceStub },
         { provide: ENVIRONMENT_TYPE, useFactory: () => 'test' },
         { provide: WbsService, useFactory: () => wbsServiceStub },
@@ -234,12 +234,12 @@ describe('WbsEffects', () => {
       },
     ];
     messageCases.forEach((payloadError) => {
-      it('should redirect to /apiError and call saveLog() when wbsSetupError action is dispatched ', () => {
+      it('should redirect to /apiError when wbsSetupError action is dispatched and call error', () => {
         const router = TestBed.inject(Router);
         const routerSpy = jest.spyOn(router, 'navigate');
 
-        const logsFacade = TestBed.inject(LogsFacade);
-        const logsFacadeSpy = jest.spyOn(logsFacade, 'saveLog');
+        const mepToastService = TestBed.inject(MepToastService);
+        const mepToastServiceSpy = jest.spyOn(mepToastService, 'error');
 
         actions$ = hot('a', { a: WbsActions.wbsSetupError(payloadError) });
 
@@ -247,7 +247,7 @@ describe('WbsEffects', () => {
 
         expect(effects.wbsSetupError$).toBeObservable(actions$ as ObservableWithSubscriptions);
         expect(routerSpy).toHaveBeenCalledWith(['apiError']);
-        expect(logsFacadeSpy).toHaveBeenCalledWith(`${payloadError.message}: ${payloadError.error?.message}`, 'error');
+        expect(mepToastServiceSpy).toHaveBeenCalledWith('Something went wrong. Please try again later.');
       });
     });
   });
@@ -1610,8 +1610,8 @@ describe('WbsEffects', () => {
       const wbsService = TestBed.inject(WbsService);
       jest.spyOn(wbsService, 'updateWbsTags').mockReturnValue(throwError(error));
 
-      const logsFacade = TestBed.inject(LogsFacade);
-      const logsFacadeSpy = jest.spyOn(logsFacade, 'saveLog');
+      const mepToastService = TestBed.inject(MepToastService);
+      const mepToastServiceSpy = jest.spyOn(mepToastService, 'error');
 
       actions$ = hot('a', {
         a: WbsActions.bulkUpdateDefaultNodes({
@@ -1630,7 +1630,7 @@ describe('WbsEffects', () => {
       expect(effects.bulkUpdateDefaultNodes$).toBeObservable(hot('a', { a: WbsActions.wbsError() }));
 
       expect(wbsService.updateWbsTags).toHaveBeenCalledTimes(1);
-      expect(logsFacadeSpy).toHaveBeenCalledWith(fakeError, 'error');
+      expect(mepToastServiceSpy).toHaveBeenCalledWith('Something went wrong. Please try again later.');
     });
   });
 });

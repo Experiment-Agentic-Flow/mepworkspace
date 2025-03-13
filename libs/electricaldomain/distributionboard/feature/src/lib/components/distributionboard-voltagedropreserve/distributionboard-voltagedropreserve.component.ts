@@ -66,7 +66,7 @@ export class DistributionboardVoltagedropreserveComponent {
     return voltageDropReserveInVolts!;
   }
 
-  getUiValue(value: number, decimalPlaces: number): number{
+  getUiValue(value: number, decimalPlaces: number | undefined): number{
     return decimalPlaceFormatter(value, decimalPlaces);
   }
 }

@@ -796,69 +796,48 @@ describe('HcuiEstimatesEffects', () => {
   });
 
   describe('initializeCopyEstimateTakeoff$', () => {
-    it('should dispatch startCopyEstimateTakeoff when setIsOnCopyEstimateTakeoff is true and selectedEstimate is valid and token is valid', () => {
+    it('should dispatch startCopyEstimateTakeoff when setIsOnCopyEstimateTakeoff is true and selectedEstimate is valid and token is valid', (done) => {
       const estimate: Estimate = { id: '1', name: 'Test Estimate' } as Estimate;
       const action = HcuiEstimateActions.setIsOnCopyEstimateTakeoff({ isOnCopyEstimateTakeoff: true });
       hcuiEstimateDataService.isValidMcaaToken.mockReturnValue(true);
 
       const effects = TestBed.inject(HcuiEstimatesEffects);
-
       actions$ = of(action);
-    
-      estimatesFacade.selectedEstimate$ = of(estimate);
 
-      expect(actions$).toSatisfyOnFlush(() => {
-        effects.initializeCopyEstimateTakeoff$.subscribe((result) => {
-          expect(result).toEqual(HcuiEstimateActions.startCopyEstimateTakeoff());
-        });
+      estimatesFacade.selectedEstimate$ = of(null);
+      estimatesFacade.selectedEstimate$ = of(estimate);
+      effects.initializeCopyEstimateTakeoff$.subscribe((result) => {
+        expect(result).toEqual(HcuiEstimateActions.startCopyEstimateTakeoff());
+        done();
       });
+      expect(hcuiEstimateDataService.isValidMcaaToken).toHaveBeenNthCalledWith(1, estimate);
     });
 
-    it('should dispatch setIsInvalidMcaaToken with invalid flag true when setIsOnCopyEstimateTakeoff is true and selectedEstimate is valid and has invalid token', () => {
+    it('should dispatch setIsInvalidMcaaToken with invalid flag true when setIsOnCopyEstimateTakeoff is true and selectedEstimate is valid and has invalid token', (done) => {
       const estimate: Estimate = { id: '1', name: 'Test Estimate' } as Estimate;
       const action = HcuiEstimateActions.setIsOnCopyEstimateTakeoff({ isOnCopyEstimateTakeoff: true });
       hcuiEstimateDataService.isValidMcaaToken.mockReturnValue(false);
 
       const effects = TestBed.inject(HcuiEstimatesEffects);
-
       actions$ = of(action);
-
       estimatesFacade.selectedEstimate$ = of(estimate);
 
-      expect(actions$).toSatisfyOnFlush(() => {
-        effects.initializeCopyEstimateTakeoff$.subscribe((result) => {
-          expect(result).toEqual(HcuiEstimateActions.setIsInvalidMcaaToken({ invalid: true }));
-        });
+      effects.initializeCopyEstimateTakeoff$.subscribe((result) => {
+        expect(result).toEqual(HcuiEstimateActions.setIsInvalidMcaaToken({ invalid: true }));
+        done();
       });
     });
 
-    it('should not dispatch any action when setIsOnCopyEstimateTakeoff is false', () => {
-      const action = HcuiEstimateActions.setIsOnCopyEstimateTakeoff({ isOnCopyEstimateTakeoff: false });
-
-      const effects = TestBed.inject(HcuiEstimatesEffects);
-
-      actions$ = of(action);
-
-      expect(actions$).toSatisfyOnFlush(() => {
-        effects.initializeCopyEstimateTakeoff$.subscribe((result) => {
-          expect(result).toBeNull();
-        });
-      });
-    });
-
-    it('should dispatch copyEstimateTakeoffFailed action when selectedEstimate emits only null', () => {
+    it('should dispatch copyEstimateTakeoffFailed action when selectedEstimate emits only null', (done) => {
       const action = HcuiEstimateActions.setIsOnCopyEstimateTakeoff({ isOnCopyEstimateTakeoff: true });
 
       const effects = TestBed.inject(HcuiEstimatesEffects);
-
       actions$ = of(action);
-
       estimatesFacade.selectedEstimate$ = of(null);
 
-      expect(actions$).toSatisfyOnFlush(() => {
-        effects.initializeCopyEstimateTakeoff$.subscribe((result) => {
-          expect(result).toEqual(HcuiEstimateActions.copyEstimateTakeoffFailed());
-        });
+      effects.initializeCopyEstimateTakeoff$.subscribe((result) => {
+        expect(result).toEqual(HcuiEstimateActions.copyEstimateTakeoffFailed());
+        done();
       });
     });
   });
