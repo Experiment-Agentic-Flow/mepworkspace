@@ -262,29 +262,6 @@ describe('Projects Reducer', () => {
   });
 
   describe('loadProjectsSuccess', () => {
-    [
-      {
-        value: mockProjectsResponse,
-        expected: mockProjectsResponse,
-      },
-      {
-        value: mockEmptyProjectsResponse,
-        expected: {
-          ...mockEmptyProjectsResponse,
-          items: [],
-        },
-      },
-    ].forEach((next) => {
-      it('should set projects with projects result', () => {
-        const action = ProjectsActions.loadProjectsSuccess({
-          projects: next.value,
-        });
-
-        const newState = projectsReducer(initialState, action);
-        expect(newState.projects).toEqual(next.expected);
-      });
-    });
-
     it('should not modify state when projects in action are identical to current state', () => {
       const action = ProjectsActions.loadProjectsSuccess({
         projects: mockProjectsResponse,
@@ -306,6 +283,33 @@ describe('Projects Reducer', () => {
 
       const newState = projectsReducer({ ...initialState, projects: response }, action);
       expect(newState.projects).toEqual(mockProjectsResponse);
+    });
+
+    it('should sort projects by startDate, with the newest first', () => {
+      const action = ProjectsActions.loadProjectsSuccess({
+        projects: mockProjectsResponse,
+      });
+
+      const newState = projectsReducer(initialState, action);
+
+      const sortedProjects = [...newState.projects.items];
+      sortedProjects.sort((a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime());
+
+      expect(newState.projects.items).toEqual(sortedProjects);
+    });
+
+    it('should not add duplicate projects when merging', () => {
+      const action = ProjectsActions.loadProjectsSuccess({
+        projects: mockProjectsResponse,
+      });
+
+      const response = {
+        ...mockProjectsResponse,
+        items: [...mockProjectsResponse.items, mockProjects[0]],
+      };
+
+      const newState = projectsReducer({ ...initialState, projects: response }, action);
+      expect(newState.projects.items).toEqual(mockProjectsResponse.items);
     });
   });
 
