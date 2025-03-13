@@ -171,4 +171,47 @@ describe('ProductDetailsPopupFooterComponent', () => {
       expect(routerMock.navigate).toHaveBeenCalledWith(['quick-list/123']);
     });
   });
+
+  describe('createToastPositionConfig', () => {
+    it('should return correct toast position config for tablet', () => {
+      component.isTablet = true;
+      component.addedToQuickList = false;
+
+      const result = component.createToastPositionConfig();
+
+      expect(result).toEqual({
+        my: 'bottom center',
+        at: 'bottom center',
+        of: window,
+        offset: '0 -120',
+      });
+    });
+
+    it('should return correct toast position config for mobile when addedToQuickList is true', () => {
+      component.isTablet = false;
+      component.addedToQuickList = true;
+
+      const result = component.createToastPositionConfig();
+
+      expect(result).toEqual({
+        my: 'bottom center',
+        at: 'bottom center',
+        of: window,
+        offset: '0 -176',
+      });
+    });
+
+    it('should return correct toast position config for mobile when addedToQuickList is false', () => {
+      component.isTablet = false;
+      component.addedToQuickList = false;
+
+      const result = component.createToastPositionConfig();
+      expect(result).toEqual({
+        my: 'bottom center',
+        at: 'bottom center',
+        of: window,
+        offset: '0 -126',
+      });
+    });
+  });
 });
