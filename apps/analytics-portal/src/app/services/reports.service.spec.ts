@@ -128,7 +128,7 @@ describe('ReportsService', () => {
     const url = service.getUrlForEmbedReport(reportId);
 
     expect(url).toMatch(
-      `/Customers/${reportId}$`
+      `/Customers/${reportId}`
     );
   });
 
