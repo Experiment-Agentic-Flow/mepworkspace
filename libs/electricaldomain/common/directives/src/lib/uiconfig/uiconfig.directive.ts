@@ -26,12 +26,16 @@ export class UiconfigDirective implements OnInit, OnDestroy {
   ngOnInit() {
     if (this.configKey === "" || !this.key) {
       this.addTemplate();
+    } else {
+      const loader = import(`./../../assets/i18n/uiConfig/${this.configKey}.json`)
+                    .then(x => x.default ? x.default : x)
+                    .catch((error) => console.log("Loading Failed. Error:", error));
+
+      this.subs$ = (this.service.load(this.configKey, loader)).subscribe(() => {
+        const uiConfig = this.service.getUiConfig(this.key);
+        uiConfig.visible ? this.addTemplate() : this.clearTemplate();
+      });
     }
-    const loader = import(`./../../assets/i18n/uiConfig/${this.configKey}.json`).then(x => x.default ? x.default : x);
-    this.subs$ = (this.service.load(this.configKey, loader)).subscribe(() => {
-      const uiConfig = this.service.getUiConfig(this.key);
-      uiConfig.visible ? this.addTemplate() : this.clearTemplate();
-    });
   }
 
   private addTemplate() {
