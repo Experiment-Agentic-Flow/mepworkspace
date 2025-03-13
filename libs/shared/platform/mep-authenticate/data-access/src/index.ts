@@ -8,9 +8,6 @@ export * from './lib/+state/mep-authenticate.facade';
 export * from './lib/+state/mep-authenticate.reducer';
 export * from './lib/+state/mep-authenticate.selectors';
 
-export * from './lib/guards/mep-authenticate.guard';
-export * from './lib/guards/mep-login-authenticate.guard';
-
 export * from './lib/services/mep-credential.service';
 export * from './lib/services/token-parser.service';
 export * from './lib/services/httpintercept.service';
