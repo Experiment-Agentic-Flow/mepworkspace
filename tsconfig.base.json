@@ -269,6 +269,7 @@
       "@hcworkspace/shared/application-settings/tokens": ["libs/shared/application-settings/tokens.ts"],
       "@hcworkspace/shared/application/error/feature": ["libs/shared/application/error/feature/src/index.ts"],
       "@hcworkspace/shared/application/guard/data-access": ["libs/shared/application/guard/data-access/src/index.ts"],
+      "@hcworkspace/shared/application/guard/feature": ["libs/shared/application/guard/feature/src/index.ts"],
       "@hcworkspace/shared/application/login-orchestration/data-access": [
         "libs/shared/application/login-orchestration/data-access/src/index.ts"
       ],
@@ -421,7 +422,7 @@
       ],
       "@hcworkspace/shared/estimating/content-provider/trimble-library/api": [
         "libs/shared/estimating/content-provider/trimble-library/api/src/index.ts"
-     ],
+      ],
       "@hcworkspace/shared/estimating/content-provider/trimble-library/data-access": [
         "libs/shared/estimating/content-provider/trimble-library/data-access/src/index.ts"
       ],
