@@ -13,24 +13,24 @@ import { CreateCustomItemPanelFacade } from '@hcworkspace/hcui/takeoff/custom-it
 import { WbsExtendedSelectionComponent, WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService, ngMocks } from 'ng-mocks';
-import { of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 import { CreateCustomItemDetailComponent } from '../create-custom-item-detail/create-custom-item-detail.component';
 import { CreateCustomItemPanelComponent } from './create-custom-item-panel.component';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('CreateCustomItemPanelComponent', () => {
   const customItemsPanelFacade = MockService(CreateCustomItemPanelFacade, { takeoffCommitted() {} });
   let component: CreateCustomItemPanelComponent;
   let fixture: ComponentFixture<CreateCustomItemPanelComponent>;
   let featureFlagsApi: FeatureFlagsApi;
-  
+  let estimatesApi: EstimatesApi;
+
   beforeEach(() => {
-    const stateServiceStub = {
-      currencySymbol$: of('USD')
-    };
     featureFlagsApi = MockService(FeatureFlagsApi, {
       getFlagStatus: () => signal(false),
+    });
+    estimatesApi = MockService(EstimatesApi, {
+      currency: signal('USD'),
     });
     TestBed.configureTestingModule({
       imports: [
@@ -38,8 +38,8 @@ describe('CreateCustomItemPanelComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -55,10 +55,10 @@ describe('CreateCustomItemPanelComponent', () => {
         MockComponent(WbsSelectComponent),
       ],
       providers: [
-        { provide: StateService, useFactory: () => stateServiceStub },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApi } 
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        { provide: EstimatesApi, useValue: estimatesApi },
       ],
-    }).compileComponents();    
+    }).compileComponents();
 
     TestBed.overrideProvider(CreateCustomItemPanelFacade, { useFactory: () => customItemsPanelFacade });
   });
@@ -80,17 +80,14 @@ describe('CreateCustomItemPanelComponent', () => {
     expect(panel.title).toEqual('takeoffCustomItemsFeature.customItem.createAndTakeoffTitle');
   });
 
-  it('should set currency value from stateService', (done) => {
-    let stateService = TestBed.inject(StateService);
+  it('should set currency symbol value', () => {
     initComponent();
-    const expectedCurrency = 'USD';
-    stateService.currencySymbol$ = of(expectedCurrency);
+    const expectedCurrency = 'GBP';
+    estimatesApi.currency = signal(expectedCurrency);
 
     component.ngOnInit();
-    component.currency$.subscribe((currency) => {
-      expect(currency).toEqual(expectedCurrency);
-      done();
-    });
+
+    expect(component.currency()).toBe(expectedCurrency);
   });
 
   describe('AutoFittingsComponent', () => {
@@ -126,8 +123,7 @@ describe('CreateCustomItemPanelComponent', () => {
   describe('TakeoffPricingAndLaborComponent', () => {
     it('should make labor and pricing editable pass the takeoff form and set the currency', () => {
       const expectedCurrency = 'USD';
-      let stateService = TestBed.inject(StateService);
-      stateService.currencySymbol$ = of(expectedCurrency);
+      estimatesApi.currency = signal(expectedCurrency);
       initComponent();
       const expectedForm = new FormGroup({});
       const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
@@ -151,11 +147,11 @@ describe('CreateCustomItemPanelComponent', () => {
         const expectedForm = new FormGroup({});
         const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
         ngMocks.render(mockDirective, mockDirective, expectedForm);
-  
+
         let wbsComponent = fixture.debugElement
           .query(By.directive(WbsExtendedSelectionComponent))
           .injector.get(WbsExtendedSelectionComponent);
-  
+
         expect(wbsComponent.form).toBe(expectedForm);
       });
     });
@@ -163,17 +159,17 @@ describe('CreateCustomItemPanelComponent', () => {
       it('should use WbsSelectComponent and have title and suggested tags', () => {
         featureFlagsApi.getFlagStatus = () => signal(true);
         initComponent();
-      const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
-      ngMocks.render(mockDirective, mockDirective, new FormGroup({}));
-  
+        const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
+        ngMocks.render(mockDirective, mockDirective, new FormGroup({}));
+
         let wbsComponent = fixture.debugElement
           .query(By.directive(WbsSelectComponent))
           .injector.get(WbsSelectComponent);
-  
+
         expect(wbsComponent.isTitleVisible).toBe(true);
         expect(wbsComponent.useSuggestedTags).toBe(true);
       });
-    });    
+    });
   });
 
   describe('CreateCustomItemDetailComponent', () => {

@@ -16,7 +16,7 @@
 
     <div class="panel-bottom-spacing"></div>
     <mep-takeoff-pricing-and-labor
-      [currency]="currency$ | async"
+      [currency]="currency()"
       [takeoffForm]="form"
       [pricingIsEditable]="true"
       [laborIsEditable]="true"
