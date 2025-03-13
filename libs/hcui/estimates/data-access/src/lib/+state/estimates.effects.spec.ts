@@ -848,8 +848,7 @@ describe('HcuiEstimatesEffects', () => {
       const toastServiceSpy = jest.spyOn(toastService, 'success');
       const estimateDataService = TestBed.inject(EstimateDataService);
       const estimateDataServiceSpy = jest
-        .spyOn(estimateDataService, 'copyEstimate')
-        .mockReturnValue(of({ id: 'estimate-id' } as Estimate));
+        .spyOn(estimateDataService, 'copyEstimate').mockReturnValue(of(void 0) );
 
       const applicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
       jest.spyOn(applicationSettingsApi, 'applicationSettings$', 'get').mockReturnValue(of({ tenant: "tenantTest" } as ApplicationSettings));
@@ -863,7 +862,7 @@ describe('HcuiEstimatesEffects', () => {
       expect(actions$).toSatisfyOnFlush(() => {
         subject.startCopyEstimateTakeoff$.subscribe((result) => {
           expect(toastServiceSpy).toHaveBeenCalledWith('mepEstimates.estimates.copyEstimateSuccess');
-          expect(result).toEqual(HcuiEstimateActions.copyEstimateTakeoffSuccess({ estimate: { id: 'estimate-id' } as Estimate }));
+          expect(result).toEqual(HcuiEstimateActions.copyEstimateTakeoffSuccess());
           const customerForestId = `MepWbsCustomerForest_tenantTest_test`;
 
           expect(estimateDataServiceSpy).toHaveBeenCalledWith(1, customerForestId);

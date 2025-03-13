@@ -121,7 +121,7 @@ export class EstimateDataService {
     );
   }
 
-  copyEstimate(estimateId: string, customerForestId?: string): Observable<Estimate> {
+  copyEstimate(estimateId: string, customerForestId?: string): Observable<void> {
     const request = {
       transactionId: Guid.create().toString(),
       correlationId: Guid.create().toString(),
@@ -129,6 +129,6 @@ export class EstimateDataService {
       customerForestId: customerForestId,
     };
 
-    return this.httpClient.post<Estimate>(`${this.estimateDataURI}/estimateorchestrator/copy`, request);
+    return this.httpClient.post<void>(`${this.estimateDataURI}/estimateorchestrator/copy`, request);
   }
 }
