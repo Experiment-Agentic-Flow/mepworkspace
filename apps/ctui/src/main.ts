@@ -25,7 +25,6 @@ import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/m
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
 import { SharedTermsOfServiceDataAccessModule } from '@hcworkspace/shared/platform/terms-of-service/data-access';
-import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedApplicationLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import {
@@ -45,7 +44,6 @@ import { mepAuthenticateDataAccessConfig } from './app/module-configs/mep-authen
 import { mepLicenseConfig } from './app/module-configs/mep-license.config';
 import { applicationSettingsConfig } from './app/module-configs/application-settings.config';
 import { featureFlagsConfig } from './app/module-configs/feature-flags.config';
-import { loggerConfig } from './app/module-configs/logger.config';
 import { navigationConfig } from './app/module-configs/navigation.config';
 import { logrocketDataAccessConfig } from './app/module-configs/logrocket-data-access.config';
 import { StateService as TermsStateServiceInterface } from '@hcworkspace/shared/platform/terms-of-service/data-access';
@@ -118,7 +116,6 @@ bootstrapApplication(AppComponent, {
       SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
       SharedTermsOfServiceDataAccessModule,
       SharedApplicationLoginOrchestrationDataAccessModule,
-      SharedLegacyLoggerModule.forRoot(loggerConfig),
       AssemblyItemsUpdateMonitor,
       SharedLegacyUiModule,
       SharedApplicationNavigationFeatureModule,

@@ -1,18 +1,17 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { inject, TestBed } from '@angular/core/testing';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
-import { using } from 'jasmine-test-cases';
-import { of } from 'rxjs';
 import { MepFeatureConfig } from '../config/feature-flags-config';
 import { MepFeatureConfigService } from '../config/feature-flags-config.service';
 import { MepFeatureService } from './feature-flags.service';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { of } from 'rxjs';
 
 const config: MepFeatureConfig = <any>{};
 
 describe('MepFeatureService', () => {
   beforeEach(() => {
-    const logsFacadeStub = <any>{
-      saveLog() {
+    const mepToastServiceStub = <any>{
+      error() {
         return of();
       },
     };
@@ -22,7 +21,7 @@ describe('MepFeatureService', () => {
       providers: [
         MepFeatureService,
         { provide: MepFeatureConfigService, useFactory: () => config },
-        { provide: LogsFacade, useFactory: () => logsFacadeStub },
+        { provide: MepToastService, useValue: mepToastServiceStub },
       ],
     });
   });
@@ -70,9 +69,9 @@ describe('MepFeatureService', () => {
 
     it('should catchError when the httpClient GET throws an error for getFeatureFlagsByGroup', () => {
       const service: MepFeatureService = TestBed.inject(MepFeatureService);
-      const logsFacade: LogsFacade = TestBed.inject(LogsFacade);
+      const mepToastService: MepToastService = TestBed.inject(MepToastService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const handleErrorSpy = jest.spyOn(logsFacade, 'saveLog');
+      const handleErrorSpy = jest.spyOn(mepToastService, 'error');
 
       const group = 'UK';
       config.featureFlagURI = 'https://dev-featureFlagServiceTest';
@@ -91,19 +90,15 @@ describe('MepFeatureService', () => {
       expect(testRequest.request.url).toEqual(dataUri);
       expect(errors.length).toBe(1);
 
-      const expectedError = `Http failure response for ${dataUri}: ${code} ${message}`;
-      expect(handleErrorSpy).toHaveBeenCalledWith(
-        `Request feature flags based on region failed: ${expectedError}`,
-        'error'
-      );
+      expect(handleErrorSpy).toHaveBeenCalledWith('Something went wrong. Please try again later.');
     });
 
     [{ featureFlagsList: null }, { featureFlagsList: [] }].forEach((serviceResponse) => {
       it('should throw an error when the service returns a null or empty result', () => {
         const service: MepFeatureService = TestBed.inject(MepFeatureService);
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-        const logsFacade: LogsFacade = TestBed.inject(LogsFacade);
-        const handleErrorSpy = jest.spyOn(logsFacade, 'saveLog');
+        const mepToastService: MepToastService = TestBed.inject(MepToastService);
+        const handleErrorSpy = jest.spyOn(mepToastService, 'error');
 
         config.featureFlagURI = 'https://dev-featureFlagServiceTest';
         const errors = [];
@@ -114,8 +109,7 @@ describe('MepFeatureService', () => {
         testRequest.flush(serviceResponse.featureFlagsList);
 
         expect(errors.length).toBe(1);
-        const expectedError = `Request feature flags based on region failed: No flags loaded`;
-        expect(handleErrorSpy).toHaveBeenCalledWith(expectedError, 'error');
+        expect(handleErrorSpy).toHaveBeenCalledWith('Something went wrong. Please try again later.');
       });
     });
   });
@@ -157,9 +151,9 @@ describe('MepFeatureService', () => {
 
     it('should catchError when the httpClient GET throws an error for requestFeatureFlags', () => {
       const service: MepFeatureService = TestBed.inject(MepFeatureService);
-      const logsFacade: LogsFacade = TestBed.inject(LogsFacade);
+      const mepToastService: MepToastService = TestBed.inject(MepToastService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const handleErrorSpy = jest.spyOn(logsFacade, 'saveLog');
+      const handleErrorSpy = jest.spyOn(mepToastService, 'error');
 
       config.featureFlagURI = 'https://dev-featureFlagServiceTest';
       const dataUri = config.featureFlagURI + '/v3/flags/listavailable';
@@ -177,16 +171,15 @@ describe('MepFeatureService', () => {
       expect(testRequest.request.url).toEqual(dataUri);
       expect(errors.length).toBe(1);
 
-      const expectedError = `Http failure response for ${dataUri}: ${code} ${message}`;
-      expect(handleErrorSpy).toHaveBeenCalledWith(`Request feature flags failed: ${expectedError}`, 'error');
+      expect(handleErrorSpy).toHaveBeenCalledWith('Something went wrong. Please try again later.');
     });
 
     [{ featureFlagsList: null }, { featureFlagsList: [] }].forEach((serviceResponse) => {
       it('should throw an error when the service returns a null or empty result', () => {
         const service: MepFeatureService = TestBed.inject(MepFeatureService);
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-        const logsFacade: LogsFacade = TestBed.inject(LogsFacade);
-        const handleErrorSpy = jest.spyOn(logsFacade, 'saveLog');
+        const mepToastService: MepToastService = TestBed.inject(MepToastService);
+        const handleErrorSpy = jest.spyOn(mepToastService, 'error');
 
         config.featureFlagURI = 'https://dev-featureFlagServiceTest';
         const errors = [];
@@ -195,8 +188,7 @@ describe('MepFeatureService', () => {
         testRequest.flush(serviceResponse.featureFlagsList);
 
         expect(errors.length).toBe(1);
-        const expectedError = `Request feature flags failed: No flags loaded`;
-        expect(handleErrorSpy).toHaveBeenCalledWith(expectedError, 'error');
+        expect(handleErrorSpy).toHaveBeenCalledWith('Something went wrong. Please try again later.');
       });
     });
   });

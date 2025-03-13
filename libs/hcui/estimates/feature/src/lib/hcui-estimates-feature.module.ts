@@ -10,6 +10,7 @@ import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-
 import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -69,6 +70,7 @@ import { featureScopeFactory } from './transloco.scope';
     SharedUserInterfaceMepDialogModule,
     SharedPlatformProjectsFeatureModule,
     SharedEstimatingEstimatesFeatureModule,
+    SharedUserInterfaceMepSnackbarModule,
     DxTooltipModule,
   ],
   declarations: [
