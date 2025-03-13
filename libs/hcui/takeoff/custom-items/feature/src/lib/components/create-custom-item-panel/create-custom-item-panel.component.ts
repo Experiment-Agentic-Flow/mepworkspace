@@ -1,9 +1,8 @@
-import { Component, Input, OnDestroy, OnInit, Signal } from '@angular/core';
+import { Component, Input, OnInit, Signal } from '@angular/core';
 import { CreateCustomItemPanelFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
-import { Observable, Subject } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../custom-items-flags';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
   selector: 'mep-create-custom-item-panel',
@@ -12,32 +11,26 @@ import { FeatureFlags } from '../../../../../custom-items-flags';
   providers: [CreateCustomItemPanelFacade],
   standalone: false,
 })
-export class CreateCustomItemPanelComponent implements OnInit, OnDestroy { 
+export class CreateCustomItemPanelComponent implements OnInit {
   @Input() isAutoFittingsEnabled = false;
 
   readonly hasTruEst_DEV_ImproveWBS_TakeoffPanel: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_DEV_ImproveWBS_TakeoffPanel
   );
-  currency$: Observable<string>;
+  currency: Signal<string>;
   editAssemblyFF = false;
-  
-  private unsubscribe$ = new Subject<void>();
 
   constructor(
-    private takeoffStateService: StateService,
     private customItemsPanelFacade: CreateCustomItemPanelFacade,
-    private featureFlagsApi: FeatureFlagsApi
+    private featureFlagsApi: FeatureFlagsApi,
+    private estimatesApi: EstimatesApi
   ) {}
 
   ngOnInit() {
-    this.currency$ = this.takeoffStateService.currencySymbol$;
+    this.currency = this.estimatesApi.currency;
   }
 
   onTakeoffCommitted() {
     this.customItemsPanelFacade.takeoffCommitted();
-  }
-
-  ngOnDestroy() {
-    this.unsubscribe$.next();
   }
 }
