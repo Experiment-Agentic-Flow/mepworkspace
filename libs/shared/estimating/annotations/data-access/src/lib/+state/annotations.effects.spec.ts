@@ -14,7 +14,6 @@ import {
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
@@ -39,7 +38,6 @@ describe('AnnotationsEffects', () => {
   let annotationsService: AnnotationsService;
   let stateService: StateService;
   let toastService: MepToastService;
-  let logsFacade: LogsFacade;
 
   const drawingCompareService: DrawingCompareService = <any>{
     manuallyAlignDrawings(points: Array<{ key: string; value: number }>) {},
@@ -85,9 +83,6 @@ describe('AnnotationsEffects', () => {
 
     annotationsService = MockService(AnnotationsService);
 
-    logsFacade = MockService(LogsFacade);
-    spyOnAllFunctions(logsFacade);
-
     stateService = MockService(StateService);
     stateService.userId$ = of('');
     stateService.userName$ = of('');
@@ -113,7 +108,6 @@ describe('AnnotationsEffects', () => {
         AnnotationsEffects,
         { provide: AnnotationsService, useFactory: () => annotationsService },
         { provide: AnnotationsFacade, useFactory: () => annotationsFacade },
-        { provide: LogsFacade, useFactory: () => logsFacade },
         { provide: MepToastService, useValue: toastService },
         { provide: StateService, useValue: stateService },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
