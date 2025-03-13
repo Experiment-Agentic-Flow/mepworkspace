@@ -1,5 +1,7 @@
+using DocumentFormat.OpenXml.Vml.Spreadsheet;
 using hcui_e2e.Helpers.Common;
 using hcui_e2e.Pages.ItemLibrary;
+using hcui_e2e.Pages.NavigationMenu;
 using hcui_e2e.Pages.Summary;
 using hcui_e2e.TestData;
 using MEP.automation.core.Configuration;
@@ -7,8 +9,10 @@ using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.core.Values;
 using MEP.automation.project.Helper;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using Xunit;
 
 namespace hcui_e2e.Helpers.Summary
@@ -17,20 +21,23 @@ namespace hcui_e2e.Helpers.Summary
   {
     private AssertHelper.AssertHelper _assertHelper;
     private ItemLibraryPage _itemLibraryPage;
+    private NavigationMenuPage _navigationMenuPage;
     private ProjectHelper _projectHelper;
     private Spinners _spinner;
     private SummaryPage _summaryPage;
     private WaitHelper _waitHelper;
+    private EstimateLineItemData _editNetPrice = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Summary/SummaryGridData.json"))[21];
 
     private int[] xyCoords = { 0, 0, 348, 0 };
 
     public SummaryHelper(SummaryPage summaryPage, Spinners spinners, AssertHelper.AssertHelper assertHelper,
-      ProjectHelper projectHelper, WaitHelper waitHelper, ItemLibraryPage itemLibraryPage)
+      ProjectHelper projectHelper, WaitHelper waitHelper, ItemLibraryPage itemLibraryPage, NavigationMenuPage navigationMenuPage)
     {
       _summaryPage = summaryPage;
       _spinner = spinners;
       _assertHelper = assertHelper;
       _itemLibraryPage = itemLibraryPage;
+      _navigationMenuPage = navigationMenuPage;
       _projectHelper = projectHelper;
       _waitHelper = waitHelper;
     }
@@ -156,6 +163,27 @@ namespace hcui_e2e.Helpers.Summary
       }
     }
 
+    public void UpdateTheCompanyValueWithUserValueInSummary(string valueType)
+    {
+      _navigationMenuPage.ClickSummaryLink();
+      _summaryPage.WaitForSummaryGridToBeVisible();
+      _summaryPage.WaitForSummaryToolBarToBeVisible();
+      switch (valueType)
+      {
+        case "netPrice":
+          UpdateNetPrice(_editNetPrice.UpdatedNetPrice, 1, false);
+          break;
+
+        case "labor":
+          UpdateLabor(_editNetPrice.UpdatedLaborHrs, 1, false);
+          break;
+
+        case "discountMultiplier":
+          UpdateDiscountMultiplier(_editNetPrice.UpdatedDiscountMultiplier, 1, false);
+          break;
+      }
+    }
+
     public void UpdateField(string value, int index, bool scroll, Action<string, int> enterDataAction)
     {
       if (scroll)
@@ -250,7 +278,7 @@ namespace hcui_e2e.Helpers.Summary
       }
     }
 
-    public void VerifySummaryFooterPriceAndLabor(string totalLaborInFooter, string totalPriceInFooter, bool scroll)
+    public void VerifySummaryFooterPriceAndLabor(string totalLaborInFooter, string totalPriceInFooter, bool scroll, bool deleteAllProjects = true)
     {
       _waitHelper.PowerNap("large");
       if (scroll)
@@ -260,7 +288,10 @@ namespace hcui_e2e.Helpers.Summary
       }
       Assert.Equal(totalPriceInFooter, _summaryPage.ReturnTotalPriceInFooter());
       Assert.Equal(totalLaborInFooter, _summaryPage.ReturnTotalLaborInFooter());
-      _projectHelper.DeleteAllProjects();
+      if (deleteAllProjects)
+      {
+        _projectHelper.DeleteAllProjects();
+      }
     }
 
     public void VerifyMultipleRowsInTheSummaryGridWithWBSGrouping(List<EstimateLineItemData> summaryGridDataList)
@@ -377,6 +408,7 @@ namespace hcui_e2e.Helpers.Summary
       }
       _projectHelper.DeleteAllProjects();
     }
+
     public void VerifyMultipleTypicalItemsInTheSummaryGrid(List<EstimateLineItemData> summaryGridDataList)
     {
       _waitHelper.PowerNap("large");
@@ -384,7 +416,7 @@ namespace hcui_e2e.Helpers.Summary
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       for (int index = 0; index < summaryGridDataList.Count; index++)
       {
-        _assertHelper.AssertHelper_TypicalItems_SummaryGrid(summaryGridDataList[index], index,true);
+        _assertHelper.AssertHelper_TypicalItems_SummaryGrid(summaryGridDataList[index], index, true);
       }
     }
     public void UpdateDiscountMultiplierBasedOnIndex(string discountMultiplier, int index, bool scroll,int rowindex)
