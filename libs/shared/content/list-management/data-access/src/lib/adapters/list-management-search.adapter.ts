@@ -23,7 +23,8 @@ export class ListManagementSearchAdapter implements ContentSearchAdapter {
     private contentListManagementService: ContentListManagementService,
     private listCategories: string[],
     private sourceFilters: string[],
-    private searchFields: string[]
+    private searchFields: string[],
+    private orderBy?: string
   ) {}
 
   runSearchQuery(searchParams: SearchParams): Observable<SearchResults> {
@@ -39,21 +40,21 @@ export class ListManagementSearchAdapter implements ContentSearchAdapter {
       const leafCategoryFilter = searchParams.filters.pop();
       const listId = leafCategoryFilter.filterKey;
 
-      listItemsResults$ = this.contentListManagementService.loadListItems(listId, this.sourceFilters);
+      listItemsResults$ = this.contentListManagementService.loadListItems(listId, this.sourceFilters, this.orderBy);
     }
 
-    return listItemsResults$.pipe(map((items) => ({ data: [...items] } as SearchResults)));
+    return listItemsResults$.pipe(map((items) => ({ data: [...items] }) as SearchResults));
   }
 
   loadFilterCategories(): Observable<SearchFilterCategory[]> {
     return this.contentListManagementService
-      .loadLists(this.listCategories)
+      .loadLists(this.listCategories, null, this.orderBy)
       .pipe(map((lists) => this.mapToSearchFilterCategories(lists)));
   }
 
   loadFilterSubCategories(filterKey: string, filterValue: any): Observable<SearchFilterCategory[]> {
     return this.contentListManagementService
-      .loadLists(this.listCategories, filterKey)
+      .loadLists(this.listCategories, filterKey, this.orderBy)
       .pipe(map((lists) => this.mapToSearchFilterCategories(lists)));
   }
 
@@ -65,7 +66,7 @@ export class ListManagementSearchAdapter implements ContentSearchAdapter {
           filterKey: list.id,
           filterHeading: list.description,
           hasChildren: list.hasChildren,
-        } as SearchFilterCategory)
+        }) as SearchFilterCategory
     );
   }
 }

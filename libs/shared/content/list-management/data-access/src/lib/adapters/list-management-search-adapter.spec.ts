@@ -15,9 +15,10 @@ describe('ListManagementSearchAdapter', () => {
   let listCategories: string[];
   let sourceFilters: string[];
   let searchFields: string[];
+  let orderBy: string;
 
   const contentListManagementServiceStub = MockService(ContentListManagementService, {
-    loadLists(categories, parentId) {
+    loadLists(categories, parentId, orderBy) {
       return EMPTY;
     },
     loadListItems(listId) {
@@ -29,6 +30,7 @@ describe('ListManagementSearchAdapter', () => {
     listCategories = [];
     sourceFilters = [];
     searchFields = [];
+    orderBy = 'orderKey';
     TestBed.configureTestingModule({
       imports: [HttpClientTestingModule],
       providers: [
@@ -36,7 +38,13 @@ describe('ListManagementSearchAdapter', () => {
         {
           provide: ListManagementSearchAdapter,
           useFactory: () =>
-            new ListManagementSearchAdapter(contentListManagementServiceStub, listCategories, sourceFilters, searchFields),
+            new ListManagementSearchAdapter(
+              contentListManagementServiceStub,
+              listCategories,
+              sourceFilters,
+              searchFields,
+              orderBy
+            ),
         },
         { provide: ContentListManagementService, useFactory: () => contentListManagementServiceStub },
       ],
@@ -100,7 +108,7 @@ describe('ListManagementSearchAdapter', () => {
       } as SearchParams;
       subject.runSearchQuery(searchParams).subscribe((response) => (result = response));
 
-      expect(contentListManagementService.loadListItems).toHaveBeenCalledWith(listId, sourceFilters);
+      expect(contentListManagementService.loadListItems).toHaveBeenCalledWith(listId, sourceFilters, 'orderKey');
       expect(result).toEqual({ data: expected });
     });
 
@@ -126,11 +134,15 @@ describe('ListManagementSearchAdapter', () => {
 
       let result: SearchResults;
       const searchParams = {
-        searchTerm: 'description-1'
+        searchTerm: 'description-1',
       } as SearchParams;
       subject.runSearchQuery(searchParams).subscribe((response) => (result = response));
 
-      expect(contentListManagementService.searchListItems).toHaveBeenCalledWith('description-1', listCategories, searchFields);
+      expect(contentListManagementService.searchListItems).toHaveBeenCalledWith(
+        'description-1',
+        listCategories,
+        searchFields
+      );
       expect(result).toEqual({ data: expected });
     });
   });
@@ -153,7 +165,7 @@ describe('ListManagementSearchAdapter', () => {
       subject.loadFilterCategories().subscribe((categories) => (result = categories));
 
       const category = result[0];
-      expect(contentListManagementService.loadLists).toHaveBeenCalledWith(listCategories);
+      expect(contentListManagementService.loadLists).toHaveBeenCalledWith(listCategories, null, 'orderKey');
       expect(category.id).toBeDefined();
       expect(category.filterKey).toEqual('list-id-1');
       expect(category.filterHeading).toEqual('list-description-1');
@@ -182,7 +194,7 @@ describe('ListManagementSearchAdapter', () => {
       subject.loadFilterSubCategories('list-id-1', 'list-id-1').subscribe((categories) => (result = categories));
 
       const category = result[0];
-      expect(contentListManagementService.loadLists).toHaveBeenCalledWith(listCategories, 'list-id-1');
+      expect(contentListManagementService.loadLists).toHaveBeenCalledWith(listCategories, 'list-id-1', 'orderKey');
       expect(category.id).toBeDefined();
       expect(category.filterKey).toEqual('list-id-2');
       expect(category.filterHeading).toEqual('list-description-2');

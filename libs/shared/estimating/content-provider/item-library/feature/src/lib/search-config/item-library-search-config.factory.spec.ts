@@ -117,7 +117,28 @@ describe('ItemLibrarySearchConfigFactory', () => {
       expect(listManagementSearchAdapterFactory.createAdapter).toHaveBeenCalledWith(
         ['Estimating:ItemLibrary'],
         [],
-        ['column-a']
+        ['column-a'],
+        null
+      );
+    });
+
+    it('should create search adapter with order key when user defined order feature is enabled', () => {
+      const listManagementSearchAdapterFactory = TestBed.inject(ListManagementSearchAdapterFactory);
+      jest.spyOn(listManagementSearchAdapterFactory, 'createAdapter');
+      const columnFactory = TestBed.inject(ColumnFactory);
+      jest
+        .spyOn(columnFactory, 'getColumns')
+        .mockReturnValue(of([{ dataField: 'column-a', caption: '', allowSearch: true }]));
+      featureFlagsApi.getFlagStatus = () => signal(true);
+      const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
+      let searchConfig: ContentSearchProviderConfig;
+      subject.getSearchConfig().subscribe((result) => (searchConfig = result));
+
+      expect(listManagementSearchAdapterFactory.createAdapter).toHaveBeenCalledWith(
+        ['Estimating:ItemLibrary'],
+        [],
+        ['column-a'],
+        'orderKey'
       );
     });
   });
