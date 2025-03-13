@@ -459,7 +459,7 @@ export class AssembliesEffects {
     () =>
       this.actions$.pipe(
         ofType(AssembliesActions.deleteAssemblyItem),
-        map((action) => {
+        tap((action) => {
           (action.assemblyCategory === AssemblyCategory.Designation) ?
             this.toastService.success(this.translocoService.translate('assemblies.assemblyDetailsGrid.successDesignationDeleteItem'))
             : this.toastService.success(this.translocoService.translate('assemblies.assemblyDetailsGrid.successDeleteItem'));
