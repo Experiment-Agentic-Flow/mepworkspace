@@ -1,4 +1,4 @@
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -10,23 +10,28 @@ import {
   TakeoffPricingAndLaborComponent,
 } from '@hcworkspace/hcui/takeoff/core/feature';
 import { CreateCustomItemPanelFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
-import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
+import { WbsExtendedSelectionComponent, WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService, ngMocks } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { CreateCustomItemDetailComponent } from '../create-custom-item-detail/create-custom-item-detail.component';
 import { CreateCustomItemPanelComponent } from './create-custom-item-panel.component';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('CreateCustomItemPanelComponent', () => {
   const customItemsPanelFacade = MockService(CreateCustomItemPanelFacade, { takeoffCommitted() {} });
   let component: CreateCustomItemPanelComponent;
   let fixture: ComponentFixture<CreateCustomItemPanelComponent>;
-
+  let featureFlagsApi: FeatureFlagsApi;
+  
   beforeEach(() => {
     const stateServiceStub = {
       currencySymbol$: of('USD')
     };
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: () => signal(false),
+    });
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -47,11 +52,13 @@ describe('CreateCustomItemPanelComponent', () => {
         MockComponent(AutoFittingsComponent),
         MockComponent(WbsExtendedSelectionComponent),
         MockComponent(TakeoffPricingAndLaborComponent),
+        MockComponent(WbsSelectComponent),
       ],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi } 
       ],
-    }).compileComponents();
+    }).compileComponents();    
 
     TestBed.overrideProvider(CreateCustomItemPanelFacade, { useFactory: () => customItemsPanelFacade });
   });
@@ -138,18 +145,35 @@ describe('CreateCustomItemPanelComponent', () => {
   });
 
   describe('WbsComponent', () => {
-    it('should have the takeoffForm set', () => {
-      initComponent();
-      const expectedForm = new FormGroup({});
-      const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
-      ngMocks.render(mockDirective, mockDirective, expectedForm);
-
-      let wbsComponent = fixture.debugElement
-        .query(By.directive(WbsExtendedSelectionComponent))
-        .injector.get(WbsExtendedSelectionComponent);
-
-      expect(wbsComponent.form).toBe(expectedForm);
+    describe('TruEst_DEV_ImproveWBS_TakeoffPanel disabled', () => {
+      it('should use WbsExtendedSelectionComponent and have the takeoffForm set ', () => {
+        initComponent();
+        const expectedForm = new FormGroup({});
+        const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
+        ngMocks.render(mockDirective, mockDirective, expectedForm);
+  
+        let wbsComponent = fixture.debugElement
+          .query(By.directive(WbsExtendedSelectionComponent))
+          .injector.get(WbsExtendedSelectionComponent);
+  
+        expect(wbsComponent.form).toBe(expectedForm);
+      });
     });
+    describe('TruEst_DEV_ImproveWBS_TakeoffPanel enabled', () => {
+      it('should use WbsSelectComponent and have title and suggested tags', () => {
+        featureFlagsApi.getFlagStatus = () => signal(true);
+        initComponent();
+      const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
+      ngMocks.render(mockDirective, mockDirective, new FormGroup({}));
+  
+        let wbsComponent = fixture.debugElement
+          .query(By.directive(WbsSelectComponent))
+          .injector.get(WbsSelectComponent);
+  
+        expect(wbsComponent.isTitleVisible).toBe(true);
+        expect(wbsComponent.useSuggestedTags).toBe(true);
+      });
+    });    
   });
 
   describe('CreateCustomItemDetailComponent', () => {
