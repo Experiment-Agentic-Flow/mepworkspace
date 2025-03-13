@@ -352,10 +352,12 @@ describe('PurchaseListsComponent', () => {
 
   describe('onSearchClick', () => {
     let popupControlServiceSpy;
+    let projectsFacade: SxmobileProjectsFacade;
 
     beforeEach(() => {
       const popupControlService = TestBed.inject(PopupControlService);
       popupControlServiceSpy = jest.spyOn(popupControlService, 'switchPopup');
+      projectsFacade = TestBed.inject(SxmobileProjectsFacade);
     });
 
     it('should set searchString and trigger popup after 500ms when searchString is provided', fakeAsync(() => {
@@ -364,6 +366,18 @@ describe('PurchaseListsComponent', () => {
 
       tick(500);
       expect(popupControlServiceSpy).toHaveBeenCalledWith(true, PopupTypes.QuickSearch);
+    }));
+
+    it('should call refreshFacets, refreshProducts, clearAllFilters and after 500ms when searchString is provided', fakeAsync(() => {
+      const refreshFacetsSpy = jest.spyOn(projectsFacade, 'refreshFacets');
+      const refreshProductsSpy = jest.spyOn(projectsFacade, 'refreshProducts');
+      const clearAllFiltersSpy = jest.spyOn(projectsFacade, 'clearAllFilters');
+      component.onSearchClick('test search');
+
+      tick(500);
+      expect(refreshProductsSpy).toHaveBeenCalled();
+      expect(refreshFacetsSpy).toHaveBeenCalled();
+      expect(clearAllFiltersSpy).toHaveBeenCalled();
     }));
   });
 });
