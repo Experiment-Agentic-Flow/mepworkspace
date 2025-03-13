@@ -1,7 +1,7 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { DefaultPopupComponent } from './default-popup.component';
 import { CUSTOM_ELEMENTS_SCHEMA, SimpleChanges } from '@angular/core';
-import { PopupControlService } from '@hcworkspace/sxmobile/shared/feature';
+import { PopupControlService } from '../../../services/popup-control.service';
 import { PopupTypes } from '../../../enums/popup-types.enum';
 import { DefaultPopupTitleComponent } from './default-popup-title/default-popup-title.component';
 import { BehaviorSubject } from 'rxjs';
@@ -78,37 +78,22 @@ describe('DefaultPopupComponent', () => {
   describe('set popupVisible$', () => {
     it('should call popupVisible$ for project type of popup', () => {
       popupService.showProjectPopup = new BehaviorSubject<boolean>(true);
+      popupService.showInfoPopup = new BehaviorSubject<boolean>(false);
+      popupService.showFiltersPopup = new BehaviorSubject<boolean>(false);
       popupService.showProductPopup = new BehaviorSubject<boolean>(false);
+      popupService.showQuickSearchPopup = new BehaviorSubject<boolean>(false);
       component.ngOnInit();
       component.popupVisible$.subscribe((value) => {
         expect(value).toBe(true);
       });
     });
 
-    it('should call popupVisible$ for product type of popup', () => {
-      popupService.showProjectPopup = new BehaviorSubject<boolean>(false);
-      popupService.showProductPopup = new BehaviorSubject<boolean>(true);
-
-      component.ngOnInit();
-      component.popupVisible$.subscribe((value) => {
-        expect(value).toBe(true);
-      });
-    });
-
-    it('should call popupVisible$ for quick search type of popup', () => {
-      popupService.showProjectPopup = new BehaviorSubject<boolean>(false);
-      popupService.showQuickSearchPopup = new BehaviorSubject<boolean>(true);
-
-      component.ngOnInit();
-      component.popupVisible$.subscribe((value) => {
-        expect(value).toBe(true);
-      });
-    });
-
-    it('should call popupVisible$ for project info type of popup', () => {
-      popupService.showProjectPopup = new BehaviorSubject<boolean>(false);
+    it('should call popupVisible$ for info type of popup', () => {
       popupService.showInfoPopup = new BehaviorSubject<boolean>(true);
-
+      popupService.showProjectPopup = new BehaviorSubject<boolean>(false);
+      popupService.showFiltersPopup = new BehaviorSubject<boolean>(false);
+      popupService.showProductPopup = new BehaviorSubject<boolean>(false);
+      popupService.showQuickSearchPopup = new BehaviorSubject<boolean>(false);
       component.ngOnInit();
       component.popupVisible$.subscribe((value) => {
         expect(value).toBe(true);
@@ -116,9 +101,35 @@ describe('DefaultPopupComponent', () => {
     });
 
     it('should call popupVisible$ for filters type of popup', () => {
-      popupService.showProjectPopup = new BehaviorSubject<boolean>(false);
       popupService.showFiltersPopup = new BehaviorSubject<boolean>(true);
+      popupService.showInfoPopup = new BehaviorSubject<boolean>(false);
+      popupService.showProjectPopup = new BehaviorSubject<boolean>(false);
+      popupService.showProductPopup = new BehaviorSubject<boolean>(false);
+      popupService.showQuickSearchPopup = new BehaviorSubject<boolean>(false);
+      component.ngOnInit();
+      component.popupVisible$.subscribe((value) => {
+        expect(value).toBe(true);
+      });
+    });
 
+    it('should call popupVisible$ for product info type of popup', () => {
+      popupService.showProductPopup = new BehaviorSubject<boolean>(true);
+      popupService.showInfoPopup = new BehaviorSubject<boolean>(false);
+      popupService.showProjectPopup = new BehaviorSubject<boolean>(false);
+      popupService.showFiltersPopup = new BehaviorSubject<boolean>(false);
+      popupService.showQuickSearchPopup = new BehaviorSubject<boolean>(false);
+      component.ngOnInit();
+      component.popupVisible$.subscribe((value) => {
+        expect(value).toBe(true);
+      });
+    });
+
+    it('should call popupVisible$ for quick search type of popup', () => {
+      popupService.showQuickSearchPopup = new BehaviorSubject<boolean>(true);
+      popupService.showInfoPopup = new BehaviorSubject<boolean>(false);
+      popupService.showProjectPopup = new BehaviorSubject<boolean>(false);
+      popupService.showFiltersPopup = new BehaviorSubject<boolean>(false);
+      popupService.showProductPopup = new BehaviorSubject<boolean>(false);
       component.ngOnInit();
       component.popupVisible$.subscribe((value) => {
         expect(value).toBe(true);
