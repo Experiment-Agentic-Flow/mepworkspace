@@ -339,7 +339,7 @@ describe('PurchaseListsComponent', () => {
   });
 
   describe('onQuickSearchClose', () => {
-    it('should reset searchString and set resetSearchField to true', () => {
+    it('should reset searchString and set resetSearchField to true', fakeAsync(() => {
       component.searchString = 'test';
       component.resetSearchField = false;
 
@@ -347,7 +347,9 @@ describe('PurchaseListsComponent', () => {
 
       expect(component.searchString).toBe('');
       expect(component.resetSearchField).toBe(true);
-    });
+      tick(200);
+      expect(component.resetSearchField).toBe(false);
+    }));
   });
 
   describe('onSearchClick', () => {
