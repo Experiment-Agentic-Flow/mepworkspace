@@ -232,6 +232,11 @@ export const projectsReducer = createReducer(
       projects: {
         ...state.projects,
         items: mergedItems,
+        itemCount: action.projects?.itemCount ?? state.projects.itemCount,
+        pageNumber: action.projects?.pageNumber ?? state.projects.pageNumber,
+        pageSize: action.projects?.pageSize ?? state.projects.pageSize,
+        totalItems: action.projects?.totalItems ?? state.projects.totalItems,
+        totalPages: action.projects?.totalPages ?? state.projects.totalPages,
       },
     };
   }),
