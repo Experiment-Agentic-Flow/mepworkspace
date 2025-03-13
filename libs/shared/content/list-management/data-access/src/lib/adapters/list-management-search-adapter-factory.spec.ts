@@ -51,10 +51,17 @@ describe('ListManagementSearchAdapterFactory', () => {
     const listCategories = ['listA', 'listB'];
     const sourceFilters = ['source-1', 'source-2'];
     const searchFields = ['fieldA', 'fieldB'];
-    const adapter = subject.createAdapter(listCategories, sourceFilters, searchFields);
+    const orderBy = 'orderKey';
+    const adapter = subject.createAdapter(listCategories, sourceFilters, searchFields, orderBy);
 
     expect(adapter).toEqual(
-      new ListManagementSearchAdapter(contentListManagementService, listCategories, sourceFilters, searchFields)
+      new ListManagementSearchAdapter(
+        contentListManagementService,
+        listCategories,
+        sourceFilters,
+        searchFields,
+        orderBy
+      )
     );
   });
 });
