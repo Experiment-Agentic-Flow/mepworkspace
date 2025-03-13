@@ -18,3 +18,6 @@ export const BoardLoadingMethod: string = 'BoardLoadingMethod';
 
 export const DemandThreshold: string = 'DemandThreshold';
 export const localDemandThreshold: string = 'localDemandThreshold';
+
+export const Diversity: string = 'Diversity';
+export const manualDiversityL1 = 'manualDiversityL1';

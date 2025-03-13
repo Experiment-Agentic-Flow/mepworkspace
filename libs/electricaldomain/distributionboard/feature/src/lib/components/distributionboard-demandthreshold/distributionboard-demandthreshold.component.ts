@@ -28,7 +28,6 @@ export class DistributionboardDemandthresholdComponent {
   readonly localDemandThresholdInputName: string = CommonConstants.localDemandThreshold;
 
   isInputEnabledSignal: Signal<Boolean>;
-  isApplyEnabledSignal: Signal<Boolean>;
 
   diversityOptions$: Observable<DiversityOptions | undefined>;
 
@@ -38,7 +37,6 @@ export class DistributionboardDemandthresholdComponent {
   constructor(private distributionBoardFacade: DistributionBoardFacade) {
 
     this.isInputEnabledSignal = distributionBoardFacade.isInputEnabledSignal;
-    this.isApplyEnabledSignal = distributionBoardFacade.isApplyEnabledSignal;
 
     distributionBoardFacade.diversity$.pipe(takeUntilDestroyed()).subscribe(diversity => {
       

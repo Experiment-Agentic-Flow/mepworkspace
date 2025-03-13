@@ -1,6 +1,7 @@
 @let dbDiversity = {settings: diversity, opts: (diversityOptions$ | async) ?? null};
 
-@if ((dbDiversity.settings) &&
+@if (dbDiversity.settings && 
+    dbDiversity.settings.demandThreshold?.localDemandThreshold &&
     isDefinedLoadDiversity() &&
     dbDiversity.opts &&
     dbDiversity.opts.demandThreshold &&
@@ -13,13 +14,13 @@
                 (%)</label>
         </div>
 
-        <div class="modus-text-input" style="padding-top:8px; padding-left:25px; width: 200px;">
+        <div class="modus-text-input" [ngClass]="{'disabled': !isInputEnabledSignal()}" style="padding-top:8px; padding-left:25px; width: 200px;">
             <label class="label-text-normal">{{t('distributionboard.demandThreshold.localSetting')}}</label>
             
             @let isLocalDemandThresholdValid =
                 checkIfLocalDemandThresholdValid(localDemandThresholdModel.value, dbDiversity.opts.demandThreshold.localDemandThreshold);
 
-            <div class="input-container medium" [ngClass]="{'error': !isLocalDemandThresholdValid, 'disabled': !isInputEnabledSignal()}">
+            <div class="input-container medium" [ngClass]="{'error': !isLocalDemandThresholdValid}">
                 <input id="localDemandThreshold" 
                     name="{{localDemandThresholdInputName}}"
                     type="number"

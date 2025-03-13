@@ -1,13 +1,16 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, Signal } from '@angular/core';
+import { FormsModule, NgModel } from '@angular/forms';
 import { MatChipsModule } from '@angular/material/chips';
 import { TranslocoDirective, TranslocoService } from '@ngneat/transloco';
+import { Observable } from 'rxjs';
+
+import * as CommonConstants from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { decimalPlaceFormatter, isNumberValid, numberValidationErrorShort } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { DistributionBoardFacade } from 'libs/electricaldomain/distributionboard/data-access/src/lib/+state/distributionboard.facade';
 import { BoardDiversityOptions, Diversity, DiversityMode, DiversityOptions } from 'libs/electricaldomain/distributionboard/data-access/src/lib/+state/distributionboard.models';
-import { Observable } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-db-diversity',
@@ -18,17 +21,34 @@ import { Observable } from 'rxjs';
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class DistributionboardDiversityComponent {
-  diversity$: Observable<Diversity | undefined>;
+  static validationGroup: string = CommonConstants.Diversity;
+
+  readonly manualDiversityL1InputName: string = CommonConstants.manualDiversityL1;
+
+  isInputEnabledSignal: Signal<Boolean>;
+  
   diversityOptions$: Observable<DiversityOptions | undefined>;
-  manualdiversityL1: number | undefined;
   loadCurrentL1: number | undefined;
   powerFactorL1: number | undefined;
   thirdHarmonicL1: number | undefined;
   
+  diversity: Diversity | null = null;
+  manualDiversityL1: number | null = null;
+
   constructor(private distributionBoardFacade: DistributionBoardFacade, private translocoService: TranslocoService) {
-    this.diversity$ = distributionBoardFacade.diversity$;
+
+    this.isInputEnabledSignal = distributionBoardFacade.isInputEnabledSignal;
+
+    distributionBoardFacade.diversity$.pipe(takeUntilDestroyed()).subscribe(diversity => {
+      
+      this.diversity = diversity ?? null;
+      this.manualDiversityL1 = diversity?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA?.manualDiversity ?? null;
+    });
+
     this.diversityOptions$ = distributionBoardFacade.diversityOptions$;
-    
+
+    this.distributionBoardFacade.clearBoardLoadingMethodValidationErrors(DistributionboardDiversityComponent.validationGroup);
+
     this.setStyles();
   }
 
@@ -56,27 +76,36 @@ export class DistributionboardDiversityComponent {
     return numberValidationErrorShort(propertyName, numberOptions);
   }
 
-  onUpdateManualDiversityL1(event: Event, diversity: Diversity, diversityOptions: DiversityOptions): void {
-    this.manualdiversityL1 = (event.target as HTMLInputElement).valueAsNumber;
+  onManualDiversityL1Editing(model: NgModel, diversityOptions: DiversityOptions): void {
 
-    // We manually set the manualdiversityL1 HTMLInputElement value because we always want to show the user the value which is decimal place formatted.
-    // One would expect this manual HTMLInputElement value set to not be necessary, considering that we already have the "uiDiversity" function assigned to the input [value] property,
-    // but without this manual set the value is not always decimal place formatted (only sometimes, due to a HTML limitation).
-    (event.target as HTMLInputElement).valueAsNumber = this.uiDiversity(this.manualdiversityL1,
-      diversityOptions.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.manualDiversity!.decimalPlaces);
+    const manualDiversityL1Options = diversityOptions?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA?.manualDiversity;
 
-    let isValidManualDiversity = this.checkIfValid(this.manualdiversityL1!, diversityOptions!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.manualDiversity!);
+    if (!manualDiversityL1Options) { return; }
 
-    if (isValidManualDiversity) {
-      if (diversity.lockManualDiversity) {
-          this.setManualDiversity(this.manualdiversityL1);      
-      }
-      else {
-        this.distributionBoardFacade.updateManualDiversityL1(this.manualdiversityL1);
-      }
+    const isValidDiversity = this.isValidDiversity(model.value, manualDiversityL1Options);
+ 
+    this.distributionBoardFacade.updateBoardLoadingMethodValidationErrors(
+      isValidDiversity,
+      DistributionboardDiversityComponent.validationGroup,
+      model.name
+    );
+  }
+  onManualDiversityL1EditComplete(manualDiversityL1: number | null, diversityOptions: DiversityOptions): void {
+
+    const manualDiversityL1Options = diversityOptions?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA?.manualDiversity;
+
+    if (!manualDiversityL1Options) { return; }
+
+    const isValidDiversity = this.isValidDiversity(manualDiversityL1, manualDiversityL1Options);
+
+    if (!this.diversity || !isValidDiversity) { return; }
+
+    if (this.diversity.lockManualDiversity) {
+      this.setManualDiversityForL1L2L3(manualDiversityL1!);      
     }
-
-    this.distributionBoardFacade.updateApplyEnable(isValidManualDiversity);
+    else {
+      this.distributionBoardFacade.updateManualDiversityL1(manualDiversityL1!);
+    }
   }
 
   onUpdateManualDiversityL2(event: Event, diversity: Diversity, diversityOptions: DiversityOptions): void {
@@ -88,11 +117,11 @@ export class DistributionboardDiversityComponent {
     (event.target as HTMLInputElement).valueAsNumber = this.uiDiversity(manualdiversityL2,
       diversityOptions.diversityBreakdownByPhase!.singlePhaseB!.manualDiversity!.decimalPlaces);
 
-    let isValidManualDiversity = this.checkIfValid(manualdiversityL2, diversityOptions!.diversityBreakdownByPhase!.singlePhaseB!.manualDiversity!);
+    let isValidManualDiversity = this.isValidDiversity(manualdiversityL2, diversityOptions!.diversityBreakdownByPhase!.singlePhaseB!.manualDiversity!);
 
     if (isValidManualDiversity) {
       if(diversity.lockManualDiversity){
-        this.setManualDiversity(manualdiversityL2);
+        this.setManualDiversityForL1L2L3(manualdiversityL2);
       }
       else{
         this.distributionBoardFacade.updateManualDiversityL2(manualdiversityL2);
@@ -110,11 +139,11 @@ export class DistributionboardDiversityComponent {
     (event.target as HTMLInputElement).valueAsNumber = this.uiDiversity(manualdiversityL3, 
       diversityOptions.diversityBreakdownByPhase!.singlePhaseC!.manualDiversity!.decimalPlaces);
 
-    let isValidManualDiversity = this.checkIfValid(manualdiversityL3, diversityOptions!.diversityBreakdownByPhase!.singlePhaseC!.manualDiversity!);
+    let isValidManualDiversity = this.isValidDiversity(manualdiversityL3, diversityOptions!.diversityBreakdownByPhase!.singlePhaseC!.manualDiversity!);
 
     if (isValidManualDiversity) {
       if(diversity.lockManualDiversity){
-        this.setManualDiversity(manualdiversityL3);
+        this.setManualDiversityForL1L2L3(manualdiversityL3);
       }
       else{
         this.distributionBoardFacade.updateManualDiversityL3(manualdiversityL3);
@@ -127,7 +156,7 @@ export class DistributionboardDiversityComponent {
     this.distributionBoardFacade.updateDiversityMode(diversityMode);
   }
 
-  checkIfValid(value: number, numberOptions: NumberOptions): boolean {
+  isValidDiversity(value: number | null, numberOptions: NumberOptions): boolean {
     return isNumberValid(value, numberOptions);
   }
 
@@ -143,7 +172,7 @@ export class DistributionboardDiversityComponent {
     return false;
   }
 
-  setManualDiversity(diversityValue: number): void {
+  setManualDiversityForL1L2L3(diversityValue: number): void {
     this.distributionBoardFacade.updateManualDiversityL1(diversityValue);
     this.distributionBoardFacade.updateManualDiversityL2(diversityValue);
     this.distributionBoardFacade.updateManualDiversityL3(diversityValue);
@@ -186,19 +215,26 @@ export class DistributionboardDiversityComponent {
    else if(diversity.diversityMode === DiversityMode.DefineLoad){
       this.onlockDefinedLoadDiversity(lockDiversity, diversity, diversityOptions);
    }
+
+    this.distributionBoardFacade.clearBoardLoadingMethodValidationErrors(DistributionboardDiversityComponent.validationGroup);
   }
 
   onlockManualDiversity(lockManualDiversity: boolean, diversity: Diversity, diversityOptions: DiversityOptions){
     this.distributionBoardFacade.updateLockManualDiversity(lockManualDiversity);
 
-    let value = this.manualdiversityL1;
-    if(value === undefined || value === null){
-      value = diversity.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.manualDiversity;
-    }
+    if (!diversity?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA?.manualDiversity || 
+      !diversityOptions?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA?.manualDiversity) { return; }
 
-    if (lockManualDiversity && this.checkIfValid(value!, diversityOptions.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.manualDiversity!)) {
-      this.setManualDiversity(diversity.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.manualDiversity!);
-      this.distributionBoardFacade.updateApplyEnable(true);
+    const isValid = this.isValidDiversity(
+      this.manualDiversityL1,
+      diversityOptions.diversityBreakdownByPhase.threePhaseOrSinglePhaseA.manualDiversity
+    );
+
+    const manualDiversityL1: number = 
+      isValid ? this.manualDiversityL1! : diversity.diversityBreakdownByPhase.threePhaseOrSinglePhaseA.manualDiversity;
+
+    if (lockManualDiversity) {
+      this.setManualDiversityForL1L2L3(manualDiversityL1);
     }
   }
 
@@ -219,7 +255,7 @@ export class DistributionboardDiversityComponent {
       loadCurrentValue = diversity.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.loadCurrent;
     }
 
-    if(this.checkIfValid(loadCurrentValue!, diversityOptions.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.loadCurrent!)){
+    if(this.isValidDiversity(loadCurrentValue!, diversityOptions.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.loadCurrent!)){
       this.setLoadCurrent(loadCurrentValue!);
       return true;
     }
@@ -234,7 +270,7 @@ export class DistributionboardDiversityComponent {
       powerFactorValue = diversity.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.powerFactor;
     }
     
-    if(this.checkIfValid(powerFactorValue!, diversityOptions.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.powerFactor!)){
+    if(this.isValidDiversity(powerFactorValue!, diversityOptions.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.powerFactor!)){
       this.setPowerFactor(powerFactorValue!);
       return true;
     }
@@ -249,7 +285,7 @@ export class DistributionboardDiversityComponent {
       thirdHarmonicValue = diversity.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.thirdHarmonic;
     }
     
-    if(this.checkIfValid(thirdHarmonicValue!, diversityOptions.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.thirdHarmonic!)){
+    if(this.isValidDiversity(thirdHarmonicValue!, diversityOptions.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.thirdHarmonic!)){
       this.setThirdHarmonic(thirdHarmonicValue!);
       return true;
     }
@@ -319,7 +355,7 @@ export class DistributionboardDiversityComponent {
     (event.target as HTMLInputElement).valueAsNumber = this.uiDiversity(this.loadCurrentL1,
       diversityOptions.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.loadCurrent!.decimalPlaces);
 
-    let isValidloadCurrent = this.checkIfValid(this.loadCurrentL1!, diversityOptions!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.loadCurrent!);
+    let isValidloadCurrent = this.isValidDiversity(this.loadCurrentL1!, diversityOptions!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.loadCurrent!);
 
     if (isValidloadCurrent) {
       if (diversity.lockDefinedLoads) {
@@ -342,7 +378,7 @@ export class DistributionboardDiversityComponent {
     (event.target as HTMLInputElement).valueAsNumber = this.uiDiversity(loadCurrentL2,
       diversityOptions.diversityBreakdownByPhase!.singlePhaseB!.loadCurrent!.decimalPlaces);
 
-    let isValidloadCurrent = this.checkIfValid(loadCurrentL2, diversityOptions!.diversityBreakdownByPhase!.singlePhaseB!.loadCurrent!);
+    let isValidloadCurrent = this.isValidDiversity(loadCurrentL2, diversityOptions!.diversityBreakdownByPhase!.singlePhaseB!.loadCurrent!);
 
     if (isValidloadCurrent) {
       if(diversity.lockDefinedLoads){
@@ -364,7 +400,7 @@ export class DistributionboardDiversityComponent {
     (event.target as HTMLInputElement).valueAsNumber = this.uiDiversity(loadCurrentL3, 
       diversityOptions.diversityBreakdownByPhase!.singlePhaseC!.loadCurrent!.decimalPlaces);
 
-    let isValidloadCurrent = this.checkIfValid(loadCurrentL3, diversityOptions!.diversityBreakdownByPhase!.singlePhaseC!.loadCurrent!);
+    let isValidloadCurrent = this.isValidDiversity(loadCurrentL3, diversityOptions!.diversityBreakdownByPhase!.singlePhaseC!.loadCurrent!);
 
     if (isValidloadCurrent) {
       if(diversity.lockDefinedLoads){
@@ -386,7 +422,7 @@ export class DistributionboardDiversityComponent {
     (event.target as HTMLInputElement).valueAsNumber = this.uiDiversity(this.powerFactorL1,
       diversityOptions.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.powerFactor!.decimalPlaces);
 
-    let isValidPowerFactor = this.checkIfValid(this.powerFactorL1!, diversityOptions!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.powerFactor!);
+    let isValidPowerFactor = this.isValidDiversity(this.powerFactorL1!, diversityOptions!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.powerFactor!);
 
     if (isValidPowerFactor) {
       if (diversity.lockDefinedLoads) {
@@ -409,7 +445,7 @@ export class DistributionboardDiversityComponent {
     (event.target as HTMLInputElement).valueAsNumber = this.uiDiversity(powerFactorL2,
       diversityOptions.diversityBreakdownByPhase!.singlePhaseB!.powerFactor!.decimalPlaces);
 
-    let isValidPowerFactor = this.checkIfValid(powerFactorL2, diversityOptions!.diversityBreakdownByPhase!.singlePhaseB!.powerFactor!);
+    let isValidPowerFactor = this.isValidDiversity(powerFactorL2, diversityOptions!.diversityBreakdownByPhase!.singlePhaseB!.powerFactor!);
 
     if (isValidPowerFactor) {
       if (diversity.lockDefinedLoads) {
@@ -431,7 +467,7 @@ export class DistributionboardDiversityComponent {
     (event.target as HTMLInputElement).valueAsNumber = this.uiDiversity(powerFactorL3, 
       diversityOptions.diversityBreakdownByPhase!.singlePhaseC!.powerFactor!.decimalPlaces);
 
-    let isValidPowerFactor = this.checkIfValid(powerFactorL3, diversityOptions!.diversityBreakdownByPhase!.singlePhaseC!.powerFactor!);
+    let isValidPowerFactor = this.isValidDiversity(powerFactorL3, diversityOptions!.diversityBreakdownByPhase!.singlePhaseC!.powerFactor!);
 
     if (isValidPowerFactor) {
       if (diversity.lockDefinedLoads) {
@@ -454,7 +490,7 @@ export class DistributionboardDiversityComponent {
     (event.target as HTMLInputElement).valueAsNumber = this.uiDiversity(this.thirdHarmonicL1,
       diversityOptions.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.thirdHarmonic!.decimalPlaces);
 
-    let isValidThirdHarmonic = this.checkIfValid(this.thirdHarmonicL1!, diversityOptions!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.thirdHarmonic!);
+    let isValidThirdHarmonic = this.isValidDiversity(this.thirdHarmonicL1!, diversityOptions!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.thirdHarmonic!);
 
     if (isValidThirdHarmonic) {
       if (diversity.lockDefinedLoads) {
@@ -477,7 +513,7 @@ export class DistributionboardDiversityComponent {
     (event.target as HTMLInputElement).valueAsNumber = this.uiDiversity(thirdHarmonicL2,
       diversityOptions.diversityBreakdownByPhase!.singlePhaseB!.thirdHarmonic!.decimalPlaces);
 
-    let isValidThirdHarmonic = this.checkIfValid(thirdHarmonicL2, diversityOptions!.diversityBreakdownByPhase!.singlePhaseB!.thirdHarmonic!);
+    let isValidThirdHarmonic = this.isValidDiversity(thirdHarmonicL2, diversityOptions!.diversityBreakdownByPhase!.singlePhaseB!.thirdHarmonic!);
 
     if (isValidThirdHarmonic) {
       if (diversity.lockDefinedLoads) {
@@ -499,7 +535,7 @@ export class DistributionboardDiversityComponent {
     (event.target as HTMLInputElement).valueAsNumber = this.uiDiversity(thirdHarmonicL3, 
       diversityOptions.diversityBreakdownByPhase!.singlePhaseC!.thirdHarmonic!.decimalPlaces);
 
-    let isValidThirdHarmonic = this.checkIfValid(thirdHarmonicL3, diversityOptions!.diversityBreakdownByPhase!.singlePhaseC!.thirdHarmonic!);
+    let isValidThirdHarmonic = this.isValidDiversity(thirdHarmonicL3, diversityOptions!.diversityBreakdownByPhase!.singlePhaseC!.thirdHarmonic!);
 
     if (isValidThirdHarmonic) {
       if (diversity.lockDefinedLoads) {
