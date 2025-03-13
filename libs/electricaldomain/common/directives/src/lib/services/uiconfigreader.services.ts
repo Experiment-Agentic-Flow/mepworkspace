@@ -1,7 +1,8 @@
 import { inject, Injectable, DestroyRef } from "@angular/core";
 import { LoadedUiConfig, UiConfig } from "libs/electricaldomain/common/data-access/src/lib/common.models";
-import { from, Observable, of, shareReplay, tap } from "rxjs";
+import { catchError, from, Observable, of, shareReplay, tap } from "rxjs";
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { customerConfigRoute } from "libs/electricaldomain/common/data-access/src/lib/common.constants";
 
 @Injectable({
   providedIn: 'root'
@@ -22,21 +23,18 @@ export class UiConfigReaderService {
     });
   }
 
-  load(path: string, inlineLoader: Promise<LoadedUiConfig>): Observable<LoadedUiConfig> {
-
-    if(!path){
+  // Method to load the client configuration mentioned in the provided loader
+  load(client: string, inlineLoader: Promise<LoadedUiConfig>): Observable<LoadedUiConfig> {
+    if (!client || client.length <= 0) {
       return of({});
     }
 
-    const cached = this.cache.get(path);
+    const cached = this.cache.get(client);
     if (cached) {
       return cached;
     }
-
     var loadConfig$ = from(inlineLoader);
-
-    this.cache.set(path, loadConfig$);
-
+    this.cache.set(client, loadConfig$);
     const load$ = loadConfig$.pipe(
       tap(
         (cfg) => {
@@ -45,6 +43,10 @@ export class UiConfigReaderService {
           }
         }
       ),
+      catchError((error) => {
+        console.log(`Error while trying to load "${client}"`, error);
+        return of({});
+      }),
       shareReplay(1),
       takeUntilDestroyed(this.destroyRef),
     )
@@ -57,13 +59,11 @@ export class UiConfigReaderService {
       if (val !== undefined) {
         return val;
       }
-
     }
     return {
       visible: true
     };
   }
-
 }
 
 export function unflatten(obj: LoadedUiConfig): LoadedUiConfig {
@@ -129,4 +129,18 @@ export function flattenToUiConfig(obj: LoadedUiConfig): LoadedUiConfig {
   }
   recurse(obj, '');
   return result;
+}
+
+function getCustomerCfgFromLocalStorage(): string | null {
+  const custcfg = localStorage.getItem(customerConfigRoute);
+  if (custcfg && custcfg.length > 0) {
+    return custcfg;
+  }
+  return null;
+}
+
+function setCustomerCfgToLocalStorage(custCfg: string | null) {
+  if (custCfg && custCfg.length > 0) {
+    localStorage.setItem(customerConfigRoute, custCfg);
+  }
 }
