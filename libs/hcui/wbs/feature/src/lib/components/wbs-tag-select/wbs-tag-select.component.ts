@@ -2,8 +2,8 @@ import { CommonModule } from '@angular/common';
 import { Component, computed, ElementRef, inject, input, signal, ViewChild, WritableSignal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
-import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule } from '@ngneat/transloco';
 import { DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
@@ -29,11 +29,12 @@ import { CreateWbsTagComponent } from '../create-wbs-tag/create-wbs-tag.componen
 export class WbsTagSelectComponent {
   @ViewChild('ngSelect') ngSelect: NgSelectComponent;
   @ViewChild('txtSearch') txtSearch!: ElementRef;
-
-  public readonly MULTIPLE_VALUES = 'Multiple Values';
   private wbsFacade = inject(WbsFacade);
+
+  readonly MULTIPLE_VALUES = 'Multiple Values';
   readonly noWbsTagsFoundText = input<string>('');
-  readonly wbsTreeId = input<string>('');
+  readonly wbsTree = input<Partial<WorkBreakdownTree>>({});
+  readonly useSuggestedTags = input<boolean>(false);
 
   searchText: WritableSignal<string> = signal('');
   isCreateWbsPopupVisible = signal(false);
@@ -43,7 +44,7 @@ export class WbsTagSelectComponent {
     this.wbsFacade.createNodeSuccess$
       .pipe(
         withLatestFrom(this.wbsFacade.lastCreatedNode$),
-        filter(([_, node]) => !!node && node.treeId === this.wbsTreeId()),
+        filter(([_, node]) => !!node && node.treeId === this.wbsTree().id),
         takeUntilDestroyed()
       )
       .subscribe(([_, node]) => {
@@ -52,19 +53,23 @@ export class WbsTagSelectComponent {
   }
 
   private readonly wbsTags = computed<WbsNode[]>(() => {
-    const tags = this.wbsFacade.wbsNodes().filter((tag) => tag.treeId === this.wbsTreeId());
+    const tags = this.wbsFacade.wbsNodes().filter((tag) => tag.treeId === this.wbsTree().id);
     return this.trimValues(tags);
   });
 
-  selectedTag = computed<WbsNodeExtended>(() => {
-    return this.wbsFacade.selectedTags()?.find((tag) => tag.treeId === this.wbsTreeId());
+  readonly selectedTag = computed<WbsNodeExtended>(() => {
+    const tag = this.useSuggestedTags()
+      ? this.wbsFacade.suggestedTags()?.find((tag) => tag.treeId === this.wbsTree().id)
+      : this.wbsFacade.selectedTags()?.find((tag) => tag.treeId === this.wbsTree().id);
+
+    return tag || ({ treeId: this.wbsTree().id, treeName: this.wbsTree().name } as WbsNodeExtended);
   });
 
   readonly isClearIconVisible = computed<boolean>(() => {
     return !!this.selectedTag()?.nodeName;
   });
 
-  filteredWbsTags = computed<WbsNode[]>(() => {
+  readonly filteredWbsTags = computed<WbsNode[]>(() => {
     const searchTerm = this.searchText()?.toLowerCase();
     return this.wbsTags().filter((tag) => tag.nodeName.toLowerCase().includes(searchTerm));
   });
@@ -84,19 +89,27 @@ export class WbsTagSelectComponent {
   onTagChanged(selectedWbsTag: WbsNode) {
     let newSelection: WbsNodeExtended;
     if (!selectedWbsTag) {
-      newSelection = { treeId: this.selectedTag().treeId, treeName: this.selectedTag().treeName } as WbsNodeExtended;
+      newSelection = { treeId: this.wbsTree().id, treeName: this.wbsTree().name } as WbsNodeExtended;
     } else {
-      if (selectedWbsTag.treeId === this.selectedTag().treeId) {
+      if (selectedWbsTag.treeId === this.wbsTree().id) {
         newSelection = {
           ...selectedWbsTag,
-          treeName: this.selectedTag().treeName,
+          treeName: this.wbsTree().name,
         } as WbsNodeExtended;
       }
     }
-    const updatedTags = this.wbsFacade
-      .selectedTags()
-      .map((tag) => (tag.treeId === newSelection.treeId ? newSelection : tag));
-    this.wbsFacade.setSelectedTags(updatedTags);
+
+    let updatedTags = this.useSuggestedTags() ? this.wbsFacade.suggestedTags() : this.wbsFacade.selectedTags();
+
+    if (!updatedTags.find((tag) => tag.treeId === newSelection.treeId)) {
+      updatedTags = [...updatedTags, newSelection];
+    } else {
+      updatedTags = updatedTags.map((tag) => (tag.treeId === newSelection.treeId ? newSelection : tag));
+    }
+
+    this.useSuggestedTags()
+      ? this.wbsFacade.setSuggestedTags(updatedTags)
+      : this.wbsFacade.setSelectedTags(updatedTags);
   }
 
   onCreateNewTagClick() {

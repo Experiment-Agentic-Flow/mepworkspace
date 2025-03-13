@@ -1,7 +1,8 @@
-import { computed, Inject, Injectable, Signal } from '@angular/core';
+import { computed, inject, Inject, Injectable, Signal } from '@angular/core';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { EstimateDataService, EstimatesEffects } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { EstimateDataService as HcuiEstimateDataService } from '../services/estimate-data.service';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { COPYJOB_SAGA_HUB_HOST_URI_BASE, ESTIMATE_DATA_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/estimates/tokens';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -9,6 +10,7 @@ import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
+
 import {
   HubAction,
   createSignalRHub,
@@ -20,8 +22,8 @@ import {
   stopSignalRHub,
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
-import { EMPTY, merge, of } from 'rxjs';
-import { catchError, filter, map, mapTo, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
+import { EMPTY, merge, of, timer } from 'rxjs';
+import { catchError, filter, first, map, mapTo, mergeMap, switchMap,withLatestFrom } from 'rxjs/operators';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesFacade } from './estimates.facade';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
@@ -51,6 +53,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
   private readonly hubName: Signal<string> = computed(() => {
     return this.isTruEst_DEV_EstimateOrchestration() ? this.estimateDataSagaHub.hubName : this.copyJobSagaHub.hubName;
   });
+  private hcuiEstimateService = inject(HcuiEstimateDataService);
 
   constructor(
     protected actions$: Actions,
@@ -129,21 +132,21 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
 
         const serviceResponse = this.isTruEst_DEV_EstimateOrchestration()
           ? this.estimateDataService.createEstimateByOrchestrator(
-              estimateToCreate.estimateViewModel,
-              estimateToCreate.generateNewProject,
-              estimateToCreate.projectInfo,
-              estimateToCreate.templateEstimateId,
-              estimateToCreate.customerForest,
-              estimateToCreate.transactionId
-            )
+            estimateToCreate.estimateViewModel,
+            estimateToCreate.generateNewProject,
+            estimateToCreate.projectInfo,
+            estimateToCreate.templateEstimateId,
+            estimateToCreate.customerForest,
+            estimateToCreate.transactionId
+          )
           : this.estimateDataService.createEstimateSaga(
-              estimateToCreate.estimateViewModel,
-              estimateToCreate.generateNewProject,
-              estimateToCreate.projectInfo,
-              estimateToCreate.templateEstimateId,
-              estimateToCreate.customerForest,
-              estimateToCreate.transactionId
-            );
+            estimateToCreate.estimateViewModel,
+            estimateToCreate.generateNewProject,
+            estimateToCreate.projectInfo,
+            estimateToCreate.templateEstimateId,
+            estimateToCreate.customerForest,
+            estimateToCreate.transactionId
+          );
 
         return serviceResponse.pipe(
           switchMap(() => {
@@ -226,6 +229,43 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
             this.toastService.error(this.translocoService.translate('estimates.deleteEstimateError'));
 
             return of(HcuiEstimateActions.deleteAllEstimatesForProjectFailure({ error }));
+          })
+        );
+      })
+    )
+  );
+
+  initializeCopyEstimateTakeoff$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(HcuiEstimateActions.setIsOnCopyEstimateTakeoff),
+      filter((action) => action.isOnCopyEstimateTakeoff),
+      switchMap((_) =>
+        this.estimatesFacade.selectedEstimate$.pipe(
+          first((selectedEstimate) => !!selectedEstimate),
+          switchMap((selectedEstimate) =>
+            this.hcuiEstimateService.isValidMcaaToken(selectedEstimate)
+              ? of(HcuiEstimateActions.startCopyEstimateTakeoff())
+              : of(HcuiEstimateActions.setIsInvalidMcaaToken({ invalid: true }))
+          )
+        )
+      ),
+      catchError((error) => {
+        console.error('Error getting selected estimate:', error);
+        return of(HcuiEstimateActions.copyEstimateTakeoffFailed());
+      })
+    )
+  );
+
+  startCopyEstimateTakeoff$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(HcuiEstimateActions.startCopyEstimateTakeoff),
+      switchMap((_) => {
+        this.toastService.success("Copy Estimate Takeoff Success");
+        //'isOnCopyEstimateTakeoff' prevents automatic navigation to selected estimate after 'copyEstimateTakeoff' action started.
+        //delay 'copyEstimateTakeoffSuccess' action so it won't interfere with automatic navigation.
+        return timer(1000).pipe(
+          switchMap(() => {
+            return of(HcuiEstimateActions.copyEstimateTakeoffSuccess());
           })
         );
       })
