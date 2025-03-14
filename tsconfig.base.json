@@ -202,6 +202,7 @@
       "@hcworkspace/hcui/takeoff/hvac/feature": ["libs/hcui/takeoff/hvac/feature/src/index.ts"],
       "@hcworkspace/hcui/takeoff/library/data-access": ["libs/hcui/takeoff/library/data-access/src/index.ts"],
       "@hcworkspace/hcui/takeoff/library/feature": ["libs/hcui/takeoff/library/feature/src/index.ts"],
+      "@hcworkspace/hcui/takeoff/orchestrator/api": ["libs/hcui/takeoff/orchestrator/api/src/index.ts"],
       "@hcworkspace/hcui/takeoff/orchestrator/tokens": ["libs/hcui/takeoff/orchestrator/tokens.ts"],
       "@hcworkspace/hcui/takeoff/orchestrator/util": ["libs/hcui/takeoff/orchestrator/util/src/index.ts"],
       "@hcworkspace/hcui/takeoff/recommended/feature": ["libs/hcui/takeoff/recommended/feature/src/index.ts"],

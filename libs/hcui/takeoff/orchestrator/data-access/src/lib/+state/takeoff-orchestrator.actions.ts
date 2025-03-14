@@ -139,6 +139,23 @@ export const updateScaleFailure = createAction(
 
 export const updateScaleCompleted = createAction('[TakeoffOrchestrator] Update Estimate Line Items Scale Completed');
 
+export const updateTakeoff = createAction(
+  '[TakeoffOrchestrator] Update Takeoff',
+  props<{ takeoff: { estimateLineItemIdList: string[]; annotationGroupIdList: string[]; estimateId: string } }>()
+);
+
+export const updateTakeoffCompleted = createAction('[TakeoffOrchestrator] Update Takeoff Completed');
+
+export const updateTakeoffSuccess = createAction(
+  '[TakeoffOrchestrator] Update Takeoff Success',
+  props<{ updateInformation: { success: boolean; annotationGroupIdList: string[] } }>()
+);
+
+export const updateTakeoffFailed = createAction(
+  '[TakeoffOrchestrator] Update Takeoff Failed',
+  props<{ updateErrorInformation: { errorMessage?: string; annotationGroupIdList?: string[] } }>()
+);
+
 const takeoffOrchestratorActions = union({
   takeoffOrchestratorConnected,
   takeoffOrchestratorDisconnected,
@@ -160,6 +177,10 @@ const takeoffOrchestratorActions = union({
   updateScaleSuccess,
   updateScaleFailure,
   updateScaleCompleted,
+  updateTakeoff,
+  updateTakeoffSuccess,
+  updateTakeoffFailed,
+  updateTakeoffCompleted,
 });
 
 export type TakeoffOrchestratorActions = typeof takeoffOrchestratorActions;

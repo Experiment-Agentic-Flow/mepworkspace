@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import { Component, OnDestroy, OnInit, QueryList, Signal, ViewChild, ViewChildren } from '@angular/core';
 import { NavigationStart, Router } from '@angular/router';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -21,6 +21,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager, LinkedViewService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
@@ -32,8 +33,9 @@ import { GraphicalTakeoffFacade, StateService } from '@hcworkspace/takeoff/graph
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { cloneDeep } from 'lodash';
-import { BehaviorSubject, Subject, combineLatest, firstValueFrom } from 'rxjs';
+import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { FeatureFlags } from '../../../../../takeoff-graphical-flags';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -81,6 +83,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       return !autocountContextRequiresCanvas;
     })
   );
+  isUpdateFaultToleranceEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_DEV_FaultToleranceUpdate
+  );
 
   constructor(
     private annotationsApi: AnnotationsApi,
@@ -104,7 +109,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private toastService: MepToastService,
     public drawingSnackbarService: DrawingCanvasSnackbarService,
     public stateService: StateService,
-    private takeoffOrchestratorApi: TakeoffOrchestratorApi
+    private takeoffOrchestratorApi: TakeoffOrchestratorApi,    
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.handleDrawingChanged();
     this.setDetailWhenIsLinkToEstimateStep();
@@ -419,7 +425,11 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       countedCount: countedCount,
       countedLength: countedLength,
     };
-    this.graphicalTakeoffFacade.updateLineItemByChangingAnnotationGroup(idsToDelete, annotationDetails);
+    if(this.isUpdateFaultToleranceEnabled()) {
+      this.graphicalTakeoffFacade.updateTakeoff(annotationDetails);
+    } else {
+      this.graphicalTakeoffFacade.updateLineItemByChangingAnnotationGroup(idsToDelete, annotationDetails);
+    }
   }
 
   onSelectItemIdFromAuditTrail(id: string) {

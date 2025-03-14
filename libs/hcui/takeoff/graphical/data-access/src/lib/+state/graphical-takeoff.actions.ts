@@ -49,3 +49,12 @@ export const saveTakeoffCompleted = createAction('[GraphicalTakeoff] Save Takeof
 export const initializeStateForCreateLineItemsAnnotation = createAction(
   '[GraphicalTakeoff] Initialize State For Create Line Items Annotation'
 );
+
+export const updateTakeoff = createAction(
+  '[GraphicalTakeoff] Update Takeoff',
+  props<{ updateTakeoffInformation: any }>()
+);
+
+export const updateTakeoffSuccess = createAction('[GraphicalTakeoff] Update Takeoff Success');
+
+export const updateTakeoffFailed = createAction('[GraphicalTakeoff] Update Takeoff Failed');

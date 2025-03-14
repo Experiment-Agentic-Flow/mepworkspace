@@ -19,6 +19,7 @@ import { EMPTY, merge, of } from 'rxjs';
 import { catchError, filter, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.service';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
+import { TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -135,6 +136,25 @@ export class TakeoffOrchestratorEffects {
             })
           );
 
+        const onUpdateTakeoffSuccess$ = hub
+          .on<{ success: boolean; annotationGroupIdList: string[] }>('UpdateTakeoffCompleted')
+          .pipe(
+            map((updateResultInformation) => {
+              return (
+                TakeoffOrchestratorActions.updateTakeoffSuccess({ updateInformation: updateResultInformation }),
+                TakeoffOrchestratorEvents.updateTakeoffCompleted()
+              );
+            })
+          );
+
+        const onUpdateTakeoffError$ = hub
+          .on<{ errorMessage: string; annotationGroupIdList: string[] }>('UpdateTakeoffError')
+          .pipe(
+            map((updateErrorInformation) => {
+              return TakeoffOrchestratorActions.updateTakeoffFailed({ updateErrorInformation: updateErrorInformation });
+            })
+          );
+
         return merge(
           onTakeoffCreated$,
           onTakeoffError$,
@@ -144,6 +164,8 @@ export class TakeoffOrchestratorEffects {
           onLinkAnnotationFailed$,
           onDeleteTakeoffSuccess$,
           onDeleteTakeoffError$,
+          onUpdateTakeoffSuccess$,
+          onUpdateTakeoffError$,
           of(ngrxSignalr.startSignalRHub(hub))
         );
       })
@@ -252,7 +274,9 @@ export class TakeoffOrchestratorEffects {
         if (annotationGroupIdList != null) {
           const takeoffIds = new Set<string>();
           annotationGroupIdList.forEach((groupId) => {
-            const annotationGroup = annotationGroups?.find((annotationGroup) => annotationGroup.id === groupId) as AnnotationGroup<TakeoffAnnotation>;
+            const annotationGroup = annotationGroups?.find(
+              (annotationGroup) => annotationGroup.id === groupId
+            ) as AnnotationGroup<TakeoffAnnotation>;
             if (annotationGroup) {
               annotationGroup.annotations.forEach((annotation) => {
                 //get all the takeoff ids from an annotation (that represents the fittings or the line item id)
@@ -260,7 +284,7 @@ export class TakeoffOrchestratorEffects {
               });
             }
           });
-           //get the line item id from the action and the fittings ids from the annotation group
+          //get the line item id from the action and the fittings ids from the annotation group
           estimateLineItemIdsToDelete = [...new Set([...action.deleteItems.estimateLineItemIdList, ...takeoffIds])];
         }
         return TakeoffOrchestratorActions.deleteTakeoff({
@@ -285,7 +309,10 @@ export class TakeoffOrchestratorEffects {
           catchError((error) => {
             return of(
               TakeoffOrchestratorActions.deleteTakeoffFailed({
-                deleteErrorInformation: { errorMessage: error, annotationGroupIdList: action.deleteItems.annotationGroupIdList },
+                deleteErrorInformation: {
+                  errorMessage: error,
+                  annotationGroupIdList: action.deleteItems.annotationGroupIdList,
+                },
               })
             );
           })
@@ -346,6 +373,37 @@ export class TakeoffOrchestratorEffects {
         })
       ),
     { dispatch: false }
+  );
+
+  updateTakeoff$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.updateTakeoff),
+      switchMap((action) =>
+        this.takeoffOrchestratorService.updateTakeoff(action.takeoff).pipe(
+          switchMap(() => {
+            return EMPTY;
+          }),
+          catchError((error) => {
+            return of(
+              TakeoffOrchestratorActions.updateTakeoffFailed({ updateErrorInformation: error }),
+              TakeoffOrchestratorEvents.updateTakeoffFailed()
+            );
+          })
+        )
+      )
+    )
+  );
+
+  updateTakeoffFailed$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.updateTakeoffFailed),
+      map((action) => {
+        this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.updateItem.failedUpdate'));
+        return SharedGraphicalTakeoffCommands.restoreAnnotationGroupInCanvas({
+          groupId: action.updateErrorInformation.annotationGroupIdList[0],
+        });
+      })
+    )
   );
 
   hubDisconnected$ = createEffect(() =>
