@@ -21,3 +21,5 @@ export const localDemandThreshold: string = 'localDemandThreshold';
 
 export const Diversity: string = 'Diversity';
 export const manualDiversityL1 = 'manualDiversityL1';
+export const manualDiversityL2 = 'manualDiversityL2';
+export const manualDiversityL3 = 'manualDiversityL3';
