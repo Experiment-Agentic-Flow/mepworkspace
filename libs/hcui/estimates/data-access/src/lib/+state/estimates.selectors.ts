@@ -33,7 +33,11 @@ const getCreateEstimateInformation = createSelector(getEstimatesState, (state) =
 
 const getIsOnManageEstimate = createSelector(getEstimatesState, (state) => state.isOnManageEstimate);
 
+const getIsInvalidMcaaToken = createSelector(getEstimatesState, (state) => state.isInvalidMcaaToken);
+
 const getEstimateToCreate = createSelector(getEstimatesState, (state) => state.estimateToCreate);
+
+const getIsOnCopyEstimateTakeoff = createSelector(getEstimatesState, (state) => state.isOnCopyEstimateTakeoff);
 
 export const hcuiEstimatesQuery = {
   getEstimatesForProjectStatus,
@@ -42,5 +46,7 @@ export const hcuiEstimatesQuery = {
   getPendingEstimateMode,
   getCreateEstimateInformation,
   getIsOnManageEstimate,
+  getIsInvalidMcaaToken,
   getEstimateToCreate,
+  getIsOnCopyEstimateTakeoff,
 };

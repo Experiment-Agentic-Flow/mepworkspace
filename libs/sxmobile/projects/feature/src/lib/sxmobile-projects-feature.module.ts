@@ -1,10 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { Route, RouterModule } from '@angular/router';
-import {
-  MepAuthenticateGuard,
-  SharedMepAuthenticateDataAccessModule,
-} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { canActivateWithValidAuthentication } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
@@ -48,7 +46,7 @@ import { QuickSearchPopupComponent } from './components/quick-search-popup/quick
 export const projectRoutes: Route[] = [
   {
     path: '',
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [canActivateWithValidAuthentication],
     component: ProjectsComponent,
     resolve: { data: ProjectsResolverService },
   },

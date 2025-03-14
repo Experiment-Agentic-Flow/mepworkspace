@@ -1,5 +1,7 @@
 // Simple component for testing FlexGrid related functionality w/o using our real components like EstimateComponent
+import { NgFor } from "@angular/common";
 import { Component, ViewChild, Input, AfterViewInit } from "@angular/core";
+import { WjGridModule } from "@mescius/wijmo.angular2.grid";
 import { FlexGrid, Row } from "@mescius/wijmo.grid";
 
 export class BaseGridWrapper {
@@ -94,7 +96,10 @@ export class BaseGridWrapper {
   // tslint:disable-next-line: component-selector
   selector: 'test-grid',
   templateUrl: './test-grid.component.html',
-  standalone: false
+  standalone: true,
+  imports: [
+    WjGridModule, NgFor
+  ]
 })
 export class TestGridComponent implements AfterViewInit {
   @ViewChild('flex') flexGrid: FlexGrid;

@@ -92,8 +92,16 @@
       "buttonText": "Options de modèle",
       "headerText": "Options de modèle",
       "saveAs":"Enregistrer comme nouveau modèle",
-      "saveChanges":"Enregistrer les changements"
+      "saveChanges":"Enregistrer les changements",
+      "discardChanges": "Annuler les modifications pour toutes les étapes"
     },
+    "discardChangesDialog": {
+      "title": "Annuler les modifications pour toutes les étapes",
+      "message": "Êtes-vous sûr de vouloir annuler les modifications apportées au {{templateName}} modèle? Cela ne peut pas être annulé.",
+      "cancel": "Annuler",
+      "discard": "Annuler les modifications"
+
+  },
     "saveAs": {
       "copy": "Copie",
       "label": "Entrez un nom pour votre nouveau modèle",
@@ -107,8 +115,8 @@
     "successMessage": "Les modifications ont été enregistrées dans le modèle {{templateName}}",
     "failMessage": "Échec de l'enregistrement"
     },
+
     "validations": {
       "modelNameRequiredMessage": "Le nom du modèle est requis"
     }
   }
-  

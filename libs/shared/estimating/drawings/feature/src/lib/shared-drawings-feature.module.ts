@@ -5,7 +5,7 @@ import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Route, RouterModule } from '@angular/router';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
-import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { canActivateWithValidAuthentication } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { SharedDrawingsUiModule } from '@hcworkspace/shared/estimating/drawings/ui';
 import { SharedEstimatingEstimatesFeatureModule } from '@hcworkspace/shared/estimating/estimates/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
@@ -78,7 +78,9 @@ import { featureScopeFactory } from './transloco.scope';
 import { DrawingsConvertedProgressComponent } from './components/drawings-converted-progress/drawings-converted-progress.component';
 import { DrawingConversionSummaryComponent } from './components/drawings-conversion-summary/drawing-conversion-summary.component';
 
-export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, canActivate: [MepAuthenticateGuard] }];
+export const drawingRoutes: Route[] = [
+  { path: '', component: DrawingComponent, canActivate: [canActivateWithValidAuthentication] },
+];
 @NgModule({
   imports: [
     RouterModule,

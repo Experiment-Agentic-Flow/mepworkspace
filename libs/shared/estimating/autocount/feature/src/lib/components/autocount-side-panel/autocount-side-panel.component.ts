@@ -209,4 +209,8 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
   getSearchTitle(searchResult: SearchResult) {
     return this.searchResultService.getSearchTitle(searchResult);
   }
+
+  onSuggestSymbolClicked() {
+    this.autocountFacade.drawAISymbolRequest();
+  }
 }

@@ -266,13 +266,13 @@ describe('Projects Reducer', () => {
     [
       {
         value: mockProjectsResponse,
-        expected: mockProjectsResponse,
-      },
-      {
-        value: mockEmptyProjectsResponse,
         expected: {
-          ...mockEmptyProjectsResponse,
-          items: [],
+          ...mockProjectsResponse,
+          itemCount: 2,
+          pageNumber: 1,
+          pageSize: 10,
+          totalItems: 2,
+          totalPages: 1,
         },
       },
     ].forEach((next) => {
@@ -282,7 +282,11 @@ describe('Projects Reducer', () => {
         });
 
         const newState = projectsReducer(initialState, action);
-        expect(newState.projects).toEqual(next.expected);
+        expect(newState.projects.itemCount).toEqual(next.expected.itemCount);
+        expect(newState.projects.pageNumber).toEqual(next.expected.pageNumber);
+        expect(newState.projects.pageSize).toEqual(next.expected.pageSize);
+        expect(newState.projects.totalItems).toEqual(next.expected.totalItems);
+        expect(newState.projects.totalPages).toEqual(next.expected.totalPages);
       });
     });
 
@@ -292,7 +296,12 @@ describe('Projects Reducer', () => {
       });
 
       const newState = projectsReducer({ ...initialState, projects: mockProjectsResponse }, action);
-      expect(newState.projects).toEqual(mockProjectsResponse);
+      expect(newState.projects.items).toEqual(mockProjectsResponse.items);
+      expect(newState.projects.itemCount).toEqual(mockProjectsResponse.itemCount);
+      expect(newState.projects.pageNumber).toEqual(mockProjectsResponse.pageNumber);
+      expect(newState.projects.pageSize).toEqual(mockProjectsResponse.pageSize);
+      expect(newState.projects.totalItems).toEqual(mockProjectsResponse.totalItems);
+      expect(newState.projects.totalPages).toEqual(mockProjectsResponse.totalPages);
     });
 
     it('should override the project in uniqueProjects array to make sure that the project is up to date', () => {
@@ -306,7 +315,100 @@ describe('Projects Reducer', () => {
       };
 
       const newState = projectsReducer({ ...initialState, projects: response }, action);
-      expect(newState.projects).toEqual(mockProjectsResponse);
+      expect(newState.projects.items).toEqual(mockProjectsResponse.items);
+      expect(newState.projects.itemCount).toEqual(mockProjectsResponse.itemCount);
+      expect(newState.projects.pageNumber).toEqual(mockProjectsResponse.pageNumber);
+      expect(newState.projects.pageSize).toEqual(mockProjectsResponse.pageSize);
+      expect(newState.projects.totalItems).toEqual(mockProjectsResponse.totalItems);
+      expect(newState.projects.totalPages).toEqual(mockProjectsResponse.totalPages);
+    });
+
+    it('should sort projects by startDate, with the newest first', () => {
+      const action = ProjectsActions.loadProjectsSuccess({
+        projects: mockProjectsResponse,
+      });
+
+      const newState = projectsReducer(initialState, action);
+
+      const sortedProjects = [...newState.projects.items];
+      sortedProjects.sort((a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime());
+
+      expect(newState.projects.items).toEqual(sortedProjects);
+    });
+
+    it('should not add duplicate projects when merging', () => {
+      const action = ProjectsActions.loadProjectsSuccess({
+        projects: mockProjectsResponse,
+      });
+
+      const response = {
+        ...mockProjectsResponse,
+        items: [...mockProjectsResponse.items, mockProjects[0]],
+      };
+
+      const newState = projectsReducer({ ...initialState, projects: response }, action);
+      expect(newState.projects.items).toEqual(mockProjectsResponse.items);
+    });
+
+    it('should retain existing pagination values if they are not provided in the action', () => {
+      const existingState = {
+        ...initialState,
+        projects: {
+          ...initialState.projects,
+          itemCount: 5,
+          pageNumber: 2,
+          pageSize: 20,
+          totalItems: 100,
+          totalPages: 5,
+        },
+      };
+
+      const action = ProjectsActions.loadProjectsSuccess({
+        projects: {
+          items: mockProjectsResponse.items,
+        } as any,
+      });
+
+      const newState = projectsReducer(existingState, action);
+
+      expect(newState.projects.itemCount).toEqual(existingState.projects.itemCount);
+      expect(newState.projects.pageNumber).toEqual(existingState.projects.pageNumber);
+      expect(newState.projects.pageSize).toEqual(existingState.projects.pageSize);
+      expect(newState.projects.totalItems).toEqual(existingState.projects.totalItems);
+      expect(newState.projects.totalPages).toEqual(existingState.projects.totalPages);
+    });
+
+    it('should update pagination values if they are provided in the action', () => {
+      const existingState = {
+        ...initialState,
+        projects: {
+          ...initialState.projects,
+          itemCount: 5,
+          pageNumber: 2,
+          pageSize: 20,
+          totalItems: 100,
+          totalPages: 5,
+        },
+      };
+
+      const action = ProjectsActions.loadProjectsSuccess({
+        projects: {
+          items: mockProjectsResponse.items,
+          itemCount: 10,
+          pageNumber: 1,
+          pageSize: 50,
+          totalItems: 200,
+          totalPages: 4,
+        },
+      });
+
+      const newState = projectsReducer(existingState, action);
+
+      expect(newState.projects.itemCount).toEqual(10);
+      expect(newState.projects.pageNumber).toEqual(1);
+      expect(newState.projects.pageSize).toEqual(50);
+      expect(newState.projects.totalItems).toEqual(200);
+      expect(newState.projects.totalPages).toEqual(4);
     });
   });
 

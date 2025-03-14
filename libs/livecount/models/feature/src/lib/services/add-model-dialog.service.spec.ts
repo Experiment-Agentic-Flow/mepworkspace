@@ -386,15 +386,15 @@ describe('AddModelDialogService', () => {
             { id: 'bottomSurfaceArea' as keyof typeof MappingQuantities, name: 'BottomSurfaceArea' as MappingQuantities, mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'] },
         ];
         const toiBuilderProperties = ['Assembly Code,Identity Data'];
-  
+
         // Act
         service.setSelectedItemTypes(selectedItemTypes);
         service.setSelectedProperties(selectedModelProperties);
         service.setSelectedQuantityFieldMappings(quantityFieldMappings);
         service.setSelectedToiBuilderProperties(toiBuilderProperties);
-        
+
         const result = service.getCurrentSelectedData();
-  
+
         // Assert
         expect(result).toEqual({
           selectedItemTypes: ['wall'],
@@ -407,5 +407,70 @@ describe('AddModelDialogService', () => {
         });
       });
     });
+  });
+
+  describe('resetToInitialState', () => {
+    let templateEditedSpy: jest.SpyInstance;
+
+    beforeEach(() => {
+      templateEditedSpy = jest.spyOn(service['templateEdited'], 'next');
+    });
+
+    it('should reset to initial state based on the selected template', fakeAsync(() => {
+      // Arrange
+      const template: Template = {
+        id: '1',
+        name: 'Template1',
+        itemTypes: ['objectType'],
+        modelProperties: ['Assembly Code,Identity Data', 'Length,Other', 'Width,Other'],
+        quantityMappings: [
+          { quantityName: 'length', mappingFields: ['Length,Other'] },
+          { quantityName: 'width', mappingFields: ['Width,Other'] },
+        ],
+        groupProperties: ['Assembly Code,Identity Data', 'Length,Other' ],
+      };
+
+      const allModelProperties = [
+        { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: 'string' },
+        {
+          id: 'Assembly Description,Identity Data',
+          name: 'Assembly Description',
+          setName: 'Identity Data',
+          type: 'string',
+        },
+        { id: 'Width,Other', name: 'Width', setName: 'Other', type: 'number' },
+      ];
+
+      const expectedItemTypes = [{ id: 'objectType', name: 'Object' }];
+      const expectedSelectedModelProperties: PropertyInfo[] = [
+        { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: 'string' },
+        { id: 'Width,Other', name: 'Width', setName: 'Other', type: 'number' },
+      ];
+      (service as any).allModelProperties.next(allModelProperties);
+      service.setSelectedTemplate(template);
+      tick();
+
+      // Act
+      service.setSelectedItemTypes([ {id: 'objectType', name: 'Object'}, { id: 'slab', name: 'slab'} ]);
+      service.discardChangesToTemplate();
+
+      // Assert
+      expect(templateEditedSpy).toHaveBeenCalledWith(false);
+      expect((service as any).selectedItemTypes.getValue()).toEqual(expectedItemTypes);
+      expect((service as any).selectedModelProperties.getValue()).toEqual(expectedSelectedModelProperties);
+      expect((service as any).selectedQuantityFieldMappings.getValue()).toEqual([
+        {
+          id: 'length',
+          name: MappingQuantities.length,
+          mappingFields: [],
+        },
+        {
+          id: 'width',
+          name: MappingQuantities.width,
+          mappingFields: ['Width,Other'],
+        },
+      ]);
+      expect((service as any).selectedToiBuilderProperties.getValue()).toEqual(['Assembly Code,Identity Data']);
+    }));
   });
 });

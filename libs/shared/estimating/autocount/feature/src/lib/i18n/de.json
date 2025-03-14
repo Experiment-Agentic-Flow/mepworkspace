@@ -11,7 +11,8 @@
     "toastContent": "Ziehen Sie ein Rechteck um den grafischen Bereich, den Sie für die automatische Zählung verwenden möchten",
     "toastContentDefineSecondarySearchArea": "Zeichnen Sie ein Rechteck um den grafischen Bereich, den Sie für Ihre Sekundärsuche verwenden möchten",
     "cancelButton": "Abbrechen",
-    "secondarySearchAreaOutside": "Der sekundäre Suchbereich darf nicht ausserhalb des festgelegten primären Suchbereichs liegen. Zeichnen Sie bitte ein Rechteck innerhalb des Bereichs, den Sie für Ihre bestehende Primärsuche verwendet haben"
+    "secondarySearchAreaOutside": "Der sekundäre Suchbereich darf nicht ausserhalb des festgelegten primären Suchbereichs liegen. Zeichnen Sie bitte ein Rechteck innerhalb des Bereichs, den Sie für Ihre bestehende Primärsuche verwendet haben",
+    "toastContentAISymbolRequest": "[Draw a rectangle around the symbol you want to suggest for AI recognition]"
   },
   "autoTakeoffReviewOnDrawing": {
     "weAutomaticallyDetected": "We've automatically detected",
@@ -84,5 +85,12 @@
     "previousSearchesLabel": "Frühere Suchanfragen",
     "drawingsLabel": "Zeichnungen",
     "repeatSearchesToaster": "Automatische Zählung initiiert, Ergebnisse können in der Seitenleiste gefunden werden, wenn die Suche abgeschlossen ist"
+  },
+  "aiSymbolRequest": {
+    "title": "[AI Symbol Request]",
+    "description": "[Submit a new suggestion symbol for AI recognition]",
+    "graphicalElementPreview": "[Graphical element preview]",
+    "cancelButton": "[Cancel]",
+    "submitButton": "[Submit]"
   }
 }

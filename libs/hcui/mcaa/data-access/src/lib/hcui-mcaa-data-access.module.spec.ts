@@ -10,5 +10,6 @@ describe('HcuiMcaaDataAccessModule', () => {
 
   it('should create', () => {
     expect(HcuiMcaaDataAccessModule).toBeDefined();
+    HcuiMcaaDataAccessModule.forRoot();
   });
 });
