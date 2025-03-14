@@ -30,7 +30,7 @@ export class ItemLibraryConverterService {
     let assemblyItem = {
       id: Guid.create().toString(), //Temporary id to be replaced by the backend (it is required to make edit individual items on the grid)
       sourceId: itemData0.id,
-      source: Catalog.ItemLibrary,
+      source: ItemSourceType.ContentListManager,
       calculationBase:
         itemData0.itemProps.measureType.toLowerCase() === MeasureType.Length.toLowerCase()
           ? CalculationBaseType.Length

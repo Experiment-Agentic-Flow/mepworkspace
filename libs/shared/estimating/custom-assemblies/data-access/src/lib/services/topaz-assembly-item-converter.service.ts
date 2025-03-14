@@ -30,7 +30,7 @@ export class TopazAssemblyItemConverterService {
      let assemblyItem = {
       id: Guid.create().toString(), //Temporary id to be replaced by the backend (it is required to make edit individual items on the grid)
       sourceId: item.itemId,
-      source: Catalog.TopazComponent,
+      source: ItemSourceType.Topaz,
       calculationBase: item.assemblyItemCalculationBase,
 
       //Used to display the proper icon in the grid  

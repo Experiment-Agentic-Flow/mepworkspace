@@ -10,6 +10,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxTemplateModule } from 'devextreme-angular';
 import { AssemblyItemSourceType } from '@hcworkspace/shared/content/provider/model';
+import { ItemSourceType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 @Component({
   template: `
@@ -56,13 +57,17 @@ export class SourceCellTemplateComponent extends BaseCellTemplateComponent {
   }
 
   getSourceText(item) {
-    if (item.source === AssemblyItemSourceType.Topaz && this.contentViewType === ContentViewType.UK) {
+    if (item.source === ItemSourceType.Topaz && this.contentViewType === ContentViewType.UK) {
       return Catalog.Luckins;
+    }
+
+    if (item.source === ItemSourceType.Topaz && this.contentViewType !== ContentViewType.UK) {
+      return Catalog.TopazComponent;
     }
 
     if (item.source === AssemblyItemSourceType.ContentListManager) {
       return 'CustomLibrary';
-    }
+    }  
     else {
       return item.source;
     }
