@@ -998,13 +998,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   describe('Expand Row', () => {
-    it('should configure the master detail template if isExpandAssembliesEnabled is true ', () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-        if (arg === FeatureFlags.TruEst_ExpandAssemblies) {
-          return signal(true);
-        }
-        return signal(true);
-      });
+    it('should configure the master detail template', () => {      
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.isAlive = true;
@@ -1012,31 +1006,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       expect(component.gridOptions.masterDetail.template).toEqual('expandedRowTemplate');
     });
-
-    it('should not configure the master detail template if isExpandAssembliesEnabled is false ', () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-        if (arg === FeatureFlags.TruEst_ExpandAssemblies) {
-          return signal(false);
-        }
-        return signal(true);
-      });
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      component.isAlive = true;
-      fixture.detectChanges();
-
-      expect(component.gridOptions.masterDetail).toBeUndefined();
-    });
   });
 
   describe('onRowPrepared', () => {
-    it('should hide the expand arrow if not an assembly or a typical and isExpandAssembliesEnabled is true', () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-        if (arg === FeatureFlags.TruEst_ExpandAssemblies) {
-          return signal(true);
-        }
-        return signal(true);
-      });
+    it('should hide the expand arrow if not an assembly or a typical', () => {      
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.isAlive = true;
@@ -1060,13 +1033,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(event.rowElement.querySelector).toHaveBeenCalledWith('.dx-command-expand');
     });
    
-    it('should show the expand arrow if an assembly and isExpandAssembliesEnabled is true', () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-        if (arg === FeatureFlags.TruEst_ExpandAssemblies) {
-          return signal(true);
-        }
-        return signal(true);
-      });
+    it('should show the expand arrow if an assembly', () => {      
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.isAlive = true;
@@ -1090,13 +1057,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(event.rowElement.querySelector).not.toHaveBeenCalled();
     });
 
-    it('should show the expand arrow if a typical and isExpandAssembliesEnabled is true', () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-        if (arg === FeatureFlags.TruEst_ExpandAssemblies) {
-          return signal(true);
-        }
-        return signal(true);
-      });
+    it('should show the expand arrow if a typical', () => {     
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.isAlive = true;
