@@ -8,18 +8,22 @@
   width: 100%;
   background-color: $col_gray_light;
 
-  & > .ng-dropdown-header {
+  &>.ng-dropdown-header {
     background-color: $col_white;
     padding: 8px;
   }
 
-  & > .ng-dropdown-footer {
+  &>.ng-dropdown-footer {
     background-color: $col_white;
     padding: 0;
   }
+
+  .ng-dropdown-panel-items div.ng-option.ng-option-disabled {
+    font-size: $font-size-12;
+  }
 }
 
-:host ::ng-deep ng-select.ng-select > .ng-select-container {
+:host ::ng-deep ng-select.ng-select>.ng-select-container {
   background-color: $col_white;
   min-height: 28px;
 
@@ -51,6 +55,7 @@
   }
 
   background-color: #ebf5ff;
+
   .drawing-option-name,
   .drawing-option-scale {
     color: $col_blue !important;
@@ -104,6 +109,7 @@ i.drawing-select-toggle {
 
 .drawing-select-filter {
   position: relative;
+
   input::placeholder {
     visibility: hidden;
   }
@@ -177,6 +183,7 @@ i.drawing-select-toggle {
   padding: 0px;
   margin: 0 -24px;
   box-shadow: 0 -1px 0 0 #e2e2e7;
+
   & .col {
     padding: 0;
   }
