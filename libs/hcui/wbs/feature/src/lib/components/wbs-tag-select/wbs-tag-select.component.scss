@@ -11,6 +11,10 @@
 
   .ng-dropdown-panel .ng-dropdown-panel-items {
     max-height: 175px;
+
+    div.ng-option.ng-option-disabled {
+      font-size: $font-size-12;
+    }
   }
 
   .ng-dropdown-footer {
