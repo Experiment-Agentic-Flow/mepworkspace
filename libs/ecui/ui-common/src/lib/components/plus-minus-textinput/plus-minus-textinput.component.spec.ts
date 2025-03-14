@@ -83,7 +83,7 @@ describe(PlusMinusTextInputComponent.name, () => {
 
     component.textInput.value = "1";
     component.index = new EventEmitter();
-    const spy = spyOn(component.index, 'emit')
+    const spy = jest.spyOn(component.index, 'emit')
     component.textInput.validatorBlur = () => true;
     component.onKeyUp(({ key: KeyboardEventKey.Space }) as KeyboardEvent);
     expect(spy).toHaveBeenCalled();
@@ -173,17 +173,17 @@ describe(PlusMinusTextInputComponent.name, () => {
 
   it('onButtonKeyPress', () => {
     const event = { key: KeyboardEventKey.Delete, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-    const spy = spyOn(event, 'preventDefault');
+    const spy = jest.spyOn(event, 'preventDefault');
     component.onButtonKeyPress(event);
     expect(spy).not.toHaveBeenCalled();
 
     const event1 = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-    const spy1 = spyOn(event1, 'preventDefault')
+    const spy1 = jest.spyOn(event1, 'preventDefault')
     component.onButtonKeyPress(event1);
     expect(spy1).toHaveBeenCalled();
 
     const event2 = { key: KeyboardEventKey.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-    const spy2 = spyOn(event2, 'preventDefault')
+    const spy2 = jest.spyOn(event2, 'preventDefault')
     component.onButtonKeyPress(event2);
     expect(component.textInput.hasValue).toBeFalsy();
     expect(spy2).toHaveBeenCalled();

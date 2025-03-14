@@ -33,7 +33,7 @@ describe(PanelToolbarComponent.name, () => {
     component.toolbarClick('toggle');
     expect(component.expanded).toBeTruthy();
 
-    const spy = spyOn(component.itemClicked, 'emit');
+    const spy = jest.spyOn(component.itemClicked, 'emit');
     component.toolbarClick(component.items[0].name);
     expect(spy).toHaveBeenCalled();
     component.sidePanelVisible = false;
@@ -52,7 +52,7 @@ describe(PanelToolbarComponent.name, () => {
 
   it('onKeyUpItem', () => {
     setupItems();
-    const spy = spyOn(component.itemClicked, 'emit');
+    const spy = jest.spyOn(component.itemClicked, 'emit');
     component.onKeyUpItem(
       { key: KeyboardEventKey.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent,
       component.items[0].name

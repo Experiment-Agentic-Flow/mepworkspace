@@ -2,10 +2,11 @@ import { SimpleChange, SimpleChanges } from "@angular/core";
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { RouterTestingModule } from "@angular/router/testing";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
-import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper";
+
 import { KeyboardEventKey } from '../../common/keyboard';
 import { BaseButton } from "../base-button";
 import { IconButtonComponent } from "./icon-button.component";
+import { TestHelper } from "../../../test-helper";
 
 describe(IconButtonComponent.name, () => {
   let component: IconButtonComponent;
@@ -230,7 +231,7 @@ describe(IconButtonComponent.name, () => {
 
 
   it('onKeyUp', () => {
-    BaseButton.prototype.buttonClicked = jasmine.createSpy('buttonClicked');
+    BaseButton.prototype.buttonClicked = jest.fn();
     component.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
     fixture.detectChanges();
     expect(BaseButton.prototype.buttonClicked).toHaveBeenCalled();
@@ -242,21 +243,21 @@ describe(IconButtonComponent.name, () => {
 
   it('should check onkeypress', () => {
     let event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-    spyOn(event, 'preventDefault');
-    spyOn(event, 'stopPropagation');
+    jest.spyOn(event, 'preventDefault');
+    jest.spyOn(event, 'stopPropagation');
     component.onKeyPress(event);
     expect(event.preventDefault).toHaveBeenCalled();
     expect(event.stopPropagation).toHaveBeenCalled();
     event = { key: KeyboardEventKey.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-    spyOn(event, 'preventDefault');
-    spyOn(event, 'stopPropagation');
+    jest.spyOn(event, 'preventDefault');
+    jest.spyOn(event, 'stopPropagation');
     component.onKeyPress(event);
     expect(event.preventDefault).toHaveBeenCalled();
     expect(event.stopPropagation).toHaveBeenCalled();
 
     event = { key: KeyboardEventKey.Tab, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-    spyOn(event, 'preventDefault');
-    spyOn(event, 'stopPropagation');
+    jest.spyOn(event, 'preventDefault');
+    jest.spyOn(event, 'stopPropagation');
     component.onKeyPress(event);
     expect(event.preventDefault).not.toHaveBeenCalled();
     expect(event.stopPropagation).not.toHaveBeenCalled();

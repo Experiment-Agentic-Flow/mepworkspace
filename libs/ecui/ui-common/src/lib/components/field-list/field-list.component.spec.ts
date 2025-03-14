@@ -43,7 +43,7 @@ describe('FieldListComponent', () => {
     component.displayCategories = cats;
     component.selectAll = true;
     component.clearAll = false;
-    const spy = spyOn(component.selectedIds, 'emit');
+    const spy = jest.spyOn(component.selectedIds, 'emit');
     component.selectedFields = ['a']
     component.ngOnChanges({ displayCategories: new SimpleChange(null, cats, true) });
     fixture.detectChanges();

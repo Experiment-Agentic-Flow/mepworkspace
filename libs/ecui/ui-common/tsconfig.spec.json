@@ -2,9 +2,10 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "outDir": "../../dist/out-tsc/libs/ui-common",
-    "types": ["jasmine", "node"],
-    "useDefineForClassFields": false
+    "types": ["jest", "node"],
+    "useDefineForClassFields": false,
+    "esModuleInterop": true
   },
-  "files": ["src/test.ts"],
-  "include": ["**/*.spec.ts", "**/*.d.ts"]
+  "files": ["src/test.ts", "src/lib/test-helper.ts"],
+  "include": ["**/*.spec.ts", "**/*.d.ts", "src/lib/test-helper.ts"]
 }

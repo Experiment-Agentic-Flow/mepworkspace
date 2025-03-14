@@ -57,7 +57,7 @@ xdescribe(TitleBarDropdownComponent.name, () => {
 
   it('restrictDropDownClose', () => {
     const event = { stopPropagation: () => {} } as MouseEvent;
-    const spy = spyOn(event, 'stopPropagation');
+    const spy = jest.spyOn(event, 'stopPropagation');
     component.restrictDropDownClose(event);
     expect(spy).toHaveBeenCalled();
   });
@@ -72,9 +72,9 @@ xdescribe(TitleBarDropdownComponent.name, () => {
 
     const dropdownList = document.createElement('ul');
     dropdownList.classList.add('show');
-    spyOn(document, 'getElementById')
+    jest.spyOn(document, 'getElementById')
       .withArgs(component.id + 'List')
-      .and.returnValue(dropdownList as any);
+      .mockReturnValue(dropdownList as any);
 
     component.isHeader = true;
     component.onFocusOut(undefined);
@@ -106,7 +106,7 @@ xdescribe(TitleBarDropdownComponent.name, () => {
 
   xit('should navigate to estimate on clicking breadcrumb', () => {
     const router = TestBed.inject(Router);
-    const route = spyOn(router, 'navigate');
+    const route = jest.spyOn(router, 'navigate');
     component.selectedItem = {
       id: '1',
       name: 'est'
@@ -124,7 +124,7 @@ xdescribe(TitleBarDropdownComponent.name, () => {
     expect(component.navigateToItem('1')).toBeUndefined();
     const dropdownList = document.createElement('ul');
     dropdownList.classList.add('show');
-    const dropdownSpy = spyOn(document, 'getElementById').withArgs(component.id + 'List').and.returnValue(dropdownList as any);
+    const dropdownSpy = jest.spyOn(document, 'getElementById').withArgs(component.id + 'List').mockReturnValue(dropdownList as any);
     component.navigateToItem('2');
     expect(dropdownSpy).toHaveBeenCalled();
   });
@@ -132,16 +132,16 @@ xdescribe(TitleBarDropdownComponent.name, () => {
   it('toggle Header Dropdown', () => {
     const dropdownList = document.createElement('ul');
     dropdownList.classList.add('show');
-    spyOn(document, 'getElementById')
+    jest.spyOn(document, 'getElementById')
       .withArgs(component.id + 'List')
-      .and.returnValue(dropdownList as any);
+      .mockReturnValue(dropdownList as any);
 
     component.toggleHeaderDropdown();
     expect(dropdownList.classList.contains('show')).toBeFalsy();
   });
 
   it('on dropdown Focus', () => {
-    const focusSpy = spyOn(component.focus, 'emit');
+    const focusSpy = jest.spyOn(component.focus, 'emit');
     component.onFocus();
     expect(component.focused).toBeTruthy();
     expect(focusSpy).toHaveBeenCalled();
@@ -151,9 +151,9 @@ xdescribe(TitleBarDropdownComponent.name, () => {
     component.id = 'toolbar';
     const divElem = document.createElement('div');
     divElem.id = 'toolbar';
-    spyOn(document, 'getElementById')
+    jest.spyOn(document, 'getElementById')
       .withArgs(component.id)
-      .and.returnValue(divElem as any);
+      .mockReturnValue(divElem as any);
 
     component.onFocusOut({
       preventDefault: () => {},
@@ -166,7 +166,7 @@ xdescribe(TitleBarDropdownComponent.name, () => {
   it('navback to parent', () => {
     const dropdownList = document.createElement('ul');
     dropdownList.classList.add('show');
-    const dropdownSpy = spyOn(document, 'getElementById').withArgs(component.id + 'List').and.returnValue(dropdownList as any);
+    const dropdownSpy = jest.spyOn(document, 'getElementById').withArgs(component.id + 'List').mockReturnValue(dropdownList as any);
     component.navigateBack();
     expect(dropdownSpy).toHaveBeenCalled();
   });

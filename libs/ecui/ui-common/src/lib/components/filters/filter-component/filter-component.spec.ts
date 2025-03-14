@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from "@angular/router/testing";
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper";
+import { TestHelper } from '../../../test-helper';
 
 import { SimpleChange } from '@angular/core';
 import { TranslocoTestingModule } from '@ngneat/transloco';

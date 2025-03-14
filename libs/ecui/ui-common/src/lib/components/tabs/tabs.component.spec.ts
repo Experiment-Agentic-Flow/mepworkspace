@@ -2,7 +2,7 @@ import { Component, ViewChild } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { TabComponent, TabsComponent } from './tabs.component';
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { TestHelper } from '../../test-helper';
 import { KeyboardEventKey } from '../common/keyboard';
 
 describe(TabsComponent.name, () => {

@@ -5,7 +5,7 @@ import { TranslocoTestingModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { Router } from '@angular/router';
-import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper";
+import { TestHelper } from '../../test-helper';
 
 import { KeyboardEventKey } from '../common/keyboard';
 import { CreationWizardComponent } from './creation-wizard.component';
@@ -48,19 +48,19 @@ describe('CreationWizardComponent', () => {
   });
 
   it("can check onKeyUp", () => {
-    const spy = spyOn(component, 'cancel');
+    const spy = jest.spyOn(component, 'cancel');
       component.onKeyUp({ key: KeyboardEventKey.Escape } as KeyboardEvent);
       expect(spy).toHaveBeenCalled();
   });
 
   it("can check onKeyUp1", () => {
-    const spy = spyOn(component, 'cancel');
+    const spy = jest.spyOn(component, 'cancel');
       component.onKeyUp({ key: KeyboardEventKey.F1 } as KeyboardEvent);
       expect(spy).not.toHaveBeenCalled();
   });
 
   it("should be onTabKeyEscape", () => {
-    const spy = spyOn(component, 'cancel');
+    const spy = jest.spyOn(component, 'cancel');
     component.onTabKeyEscape({ key: KeyboardEventKey.Enter } as KeyboardEvent);
     expect(spy).toHaveBeenCalled();
 
@@ -68,14 +68,14 @@ describe('CreationWizardComponent', () => {
 
 it("should be onTabKeyEscape1", () => {
 
-  const spy = spyOn(component, 'cancel');
+  const spy = jest.spyOn(component, 'cancel');
   component.onTabKeyEscape({ key: KeyboardEventKey.Space } as KeyboardEvent);
   expect(spy).toHaveBeenCalled();
 
 });
 
 it("should be onTabKeyEscape2", () => {
-  const spy = spyOn(component, 'cancel');
+  const spy = jest.spyOn(component, 'cancel');
   component.onTabKeyEscape({ key: KeyboardEventKey.F1 } as KeyboardEvent);
   expect(spy).not.toHaveBeenCalled();
 });
@@ -87,9 +87,9 @@ it("should be cancel", () => {
   component.returnUrl = returnedUrl;
     fixture.detectChanges();
     const router = TestBed.inject(Router);
-    spyOnProperty(router, 'url', 'get').and.returnValue(calledUrl as any)
+    jest.spyOnProperty(router, 'url', 'get').mockReturnValue(calledUrl as any)
 
-    const spy=spyOn(router , 'navigate');
+    const spy=jest.spyOn(router , 'navigate');
     component.cancel();
     expect(spy).toHaveBeenCalledWith([returnedUrl] as any);
 });

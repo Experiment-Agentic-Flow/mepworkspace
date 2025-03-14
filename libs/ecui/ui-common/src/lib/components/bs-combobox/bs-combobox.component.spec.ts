@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { RouterTestingModule } from "@angular/router/testing";
-import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper";
+import { TestHelper } from '../../test-helper';
 import { ErrorMessagesComponent } from '@hcworkspace/ecui/utils-common';
 
 import { EventEmitter } from "@angular/core";
@@ -183,7 +183,7 @@ describe(BsComboBoxComponent.name, () => {
     fixture.detectChanges();
 
     component.OnValidateSelectedValue = new EventEmitter();
-    const spy = spyOn(component.OnValidateSelectedValue, 'emit')
+    const spy = jest.spyOn(component.OnValidateSelectedValue, 'emit')
     component.validateSelectedValue();
     expect(spy).toHaveBeenCalled();
   });
@@ -208,12 +208,12 @@ describe(BsComboBoxComponent.name, () => {
     expect(component.items[1].childList).toBeUndefined();
 
     const event2 = { key: KeyboardEventKey.Delete, preventDefault: () => {}, stopPropagation: () => {}} as KeyboardEvent;
-    const spy = spyOn(event2, 'preventDefault');
+    const spy = jest.spyOn(event2, 'preventDefault');
     component.onKeyPress(event2);
     expect(spy).not.toHaveBeenCalled();
 
     const event3 = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {}} as KeyboardEvent;
-    const spy1 = spyOn(event3, 'preventDefault');
+    const spy1 = jest.spyOn(event3, 'preventDefault');
     component.onKeyPress(event3);
     expect(spy1).toHaveBeenCalled();
   });
@@ -299,7 +299,7 @@ describe(BsComboBoxComponent.name, () => {
 
   it('on Click Editable Text',()=>{
     document.getElementById(component.id + "TextInput");
-    const spy = spyOn(component,'expand');
+    const spy = jest.spyOn(component,'expand');
     component.onClickEditableText({} as MouseEvent);
     expect(spy).toHaveBeenCalled();
     expect(component.focused).toBeTruthy();
@@ -368,7 +368,7 @@ describe(BsComboBoxComponent.name, () => {
 
   it('should close dropdown while pressing esc',()=>{
     const event = { key: KeyboardEventKey.Escape, preventDefault: () => {}, stopPropagation: () => {}} as KeyboardEvent;
-    const spy = spyOn(event, 'stopPropagation');
+    const spy = jest.spyOn(event, 'stopPropagation');
     component.onInputKeyDown(event);
     expect(spy).toHaveBeenCalled();
   });

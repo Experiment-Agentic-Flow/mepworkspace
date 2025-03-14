@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
-import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper";
+import { TestHelper } from '../../test-helper';
 import { KeyboardEventKey } from '../common/keyboard';
 import { CustomCheckBoxComponent } from "./custom-checkbox.component";
 
@@ -38,14 +38,14 @@ describe(CustomCheckBoxComponent.name, () => {
         // Circle should be undefined
         const helper = new TestHelper(fixture.debugElement);
         let elem = helper.getByClassName("hover-circle");
-        expect(elem).toBeNull("hover-circle not null");
+        expect(elem).toBeNull();
 
         elem = helper.getByClassName("checkmark");
-        expect(elem).toBeDefined("Missing checkmark span");
+        expect(elem).toBeDefined();
 
         // Required or empty style
         const style = window.getComputedStyle(elem);
-        expect(style.backgroundColor).toBe('rgb(255, 255, 255)', "Default color not match");
+        expect(style.backgroundColor).toBe('rgb(255, 255, 255)');
     });
 
     it("should work in checked state", () => {
@@ -56,12 +56,12 @@ describe(CustomCheckBoxComponent.name, () => {
         const helper = new TestHelper(fixture.debugElement);
         const elem = helper.getByClassName("checkmark");
         // 1 way to check size
-        expect(elem.clientWidth).toBe(18, "Box width not match");
-        expect(elem.clientHeight).toBe(18, "Box height not match");
+        expect(elem.clientWidth).toBe(18);
+        expect(elem.clientHeight).toBe(18);
 
         const style = window.getComputedStyle(elem);
         // Must match w/ style
-        expect(style.backgroundColor).toBe(TestHelper.hexToRgb('#375D9A'), "Checked color not match");
+        expect(style.backgroundColor).toBe(TestHelper.hexToRgb('#375D9A'));
     });
 
     it("should work in disabled state", () => {
@@ -73,7 +73,7 @@ describe(CustomCheckBoxComponent.name, () => {
         const elem = helper.getByClassName("checkmark");
         const style = window.getComputedStyle(elem);
         // Must match w/ style
-        expect(style.backgroundColor).toBe(TestHelper.hexToRgb('#375D9A'), "Disabled color not match");
+        expect(style.backgroundColor).toBe(TestHelper.hexToRgb('#375D9A'));
     });
 
     it("should show hovering circle", () => {
@@ -85,10 +85,10 @@ describe(CustomCheckBoxComponent.name, () => {
 
         const helper = new TestHelper(fixture.debugElement);
         const circle = helper.getByClassName("hover-circle");
-        expect(circle).toBeDefined("Missing hover-circle div");
+        expect(circle).toBeDefined();
 
-        expect(circle.style.backgroundColor).toBe(TestHelper.hexToRgb(comp.hoveringColor), "Hovering color not match");
-        expect(circle.style.opacity).toBe(comp.hoveringOpacity.toString(), "Hovering opacity not match");
+        expect(circle.style.backgroundColor).toBe(TestHelper.hexToRgb(comp.hoveringColor));
+        expect(circle.style.opacity).toBe(comp.hoveringOpacity.toString());
     });
 
     it("should show focusing circle", () => {
@@ -100,8 +100,8 @@ describe(CustomCheckBoxComponent.name, () => {
 
         const helper = new TestHelper(fixture.debugElement);
         const circle = helper.getByClassName("hover-circle");
-        expect(circle.style.backgroundColor).toBe(TestHelper.hexToRgb(comp.focusingColor), "Focusing color not match");
-        expect(circle.style.opacity).toBe(comp.focusingOpacity.toString(), "Focusing opacity not match");
+        expect(circle.style.backgroundColor).toBe(TestHelper.hexToRgb(comp.focusingColor));
+        expect(circle.style.opacity).toBe(comp.focusingOpacity.toString());
     });
 
     it("should work onMouseUp", () => {
@@ -121,7 +121,7 @@ describe(CustomCheckBoxComponent.name, () => {
     it("should be focused", () => {
         comp.focusing = false;
         fixture.detectChanges();
-        spyOn(comp.onFocusEvent, 'next')
+        jest.spyOn(comp.onFocusEvent, 'next')
         comp.onFocus();
         expect(comp.focusing).toBeTruthy();
         expect(comp.onFocusEvent.next).toHaveBeenCalled();
@@ -142,7 +142,7 @@ describe(CustomCheckBoxComponent.name, () => {
 
     it("should be onKeyDown", () => {
         comp.disabled = false;
-        const spy = spyOn(comp.onFocusEvent, 'next')
+        const spy = jest.spyOn(comp.onFocusEvent, 'next')
 
         comp.onKeyDown({ key: KeyboardEventKey.Enter } as KeyboardEvent);
         fixture.detectChanges();
@@ -151,7 +151,7 @@ describe(CustomCheckBoxComponent.name, () => {
 
     it("should be onKeyDown1", () => {
         comp.disabled = false;
-        const spy = spyOn(comp.onFocusEvent, 'next')
+        const spy = jest.spyOn(comp.onFocusEvent, 'next')
 
         comp.onKeyDown({ key: KeyboardEventKey.Space } as KeyboardEvent);
         fixture.detectChanges();
@@ -160,7 +160,7 @@ describe(CustomCheckBoxComponent.name, () => {
 
     it("should be onKeyDown2", () => {
         comp.disabled = true;
-        const spy = spyOn(comp.onFocusEvent, 'next')
+        const spy = jest.spyOn(comp.onFocusEvent, 'next')
 
         comp.onKeyDown({ key: KeyboardEventKey.Space } as KeyboardEvent);
         fixture.detectChanges();
@@ -179,7 +179,7 @@ describe(CustomCheckBoxComponent.name, () => {
 
     it("should be onKeyUp", () => {
         comp.disabled = false;
-        const spy = spyOn(comp.onFocusEvent, 'next')
+        const spy = jest.spyOn(comp.onFocusEvent, 'next')
 
         comp.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
         comp.clicking = false;
@@ -190,7 +190,7 @@ describe(CustomCheckBoxComponent.name, () => {
 
     it("should be onKeyUp", () => {
         comp.disabled = false;
-        const spy = spyOn(comp.onFocusEvent, 'next')
+        const spy = jest.spyOn(comp.onFocusEvent, 'next')
 
         comp.onKeyUp({ key: KeyboardEventKey.Space } as KeyboardEvent);
         comp.clicking = false;
@@ -201,7 +201,7 @@ describe(CustomCheckBoxComponent.name, () => {
 
     it("should be onKeyUp", () => {
         comp.disabled = false;
-        const spy = spyOn(comp.onFocusEvent, 'next')
+        const spy = jest.spyOn(comp.onFocusEvent, 'next')
 
         comp.onKeyUp({ key: KeyboardEventKey.F1 } as KeyboardEvent);
         comp.clicking = false;

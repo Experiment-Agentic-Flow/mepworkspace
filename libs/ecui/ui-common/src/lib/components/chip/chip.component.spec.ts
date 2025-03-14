@@ -7,12 +7,13 @@ import { ActionChipConfig, ChipComponent, ChipItem, CostCenterErrorCodes, Filter
 
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { DebugElement } from '@angular/core';
 // import { LocalizationManager } from "common/localization/LocalizationManager"
 // import { ChipComponent, ChipItem, Type1ChipItem, ChipTypes, Type1ChipConfig, Type2ChipConfig, Type3ChipConfig } from "./ChipComponent"
 import { EventEmitter } from '@angular/core';
 import { UiCommonModule } from '../../ui-common.module';
 import { KeyboardEventKey } from '../common/keyboard';
+import { TestHelper } from '../../test-helper';
 
 describe(`Filter ${ChipComponent.name}`, () => {
   let comp: ChipComponent;
@@ -48,24 +49,24 @@ describe(`Filter ${ChipComponent.name}`, () => {
   it('should have right icon and colors', () => {
     const helper = new TestHelper(fixture.debugElement);
 
-    expect(comp.bgColor).toBe(chipColors.background, 'Chip has wrong default background color');
-    expect(comp.textColor).toBe(chipColors.text, 'Chip has wrong default text color');
+    expect(comp.bgColor).toBe(chipColors.background);
+    expect(comp.textColor).toBe(chipColors.text);
     helper.cantHaveIds([`${comp.id}-chip-left-icon`]);
 
     comp.item.select();
     fixture.detectChanges();
-    expect(comp.bgColor).toBe(chipColors.selected, 'Chip has wrong selected background color');
-    expect(comp.textColor).toBe('white', 'Chip has wrong selected text color');
+    expect(comp.bgColor).toBe(chipColors.selected);
+    expect(comp.textColor).toBe('white');
     helper.mustHaveIds([`${comp.id}-chip-left-icon`]);
 
     comp.onFocus();
     fixture.detectChanges();
-    expect(comp.bgColor).toBe(chipColors.focused, 'Chip has wrong focused background color');
+    expect(comp.bgColor).toBe(chipColors.focused);
 
     comp.onFocusOut();
     comp.onMouseEnter();
     fixture.detectChanges();
-    expect(comp.bgColor).toBe(chipColors.focused, 'Chip has wrong hover background color');
+    expect(comp.bgColor).toBe(chipColors.focused);
   });
 
   it('it should do deselect', () => {
@@ -186,8 +187,8 @@ describe(`Input ${ChipComponent.name}`, () => {
 
   it('can check onKeyDown', () => {
     const event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
-    spyOn(event, 'preventDefault');
-    spyOn(event, 'stopPropagation');
+    jest.spyOn(event, 'preventDefault');
+    jest.spyOn(event, 'stopPropagation');
     comp.onKeyDown(event);
     expect(event.preventDefault).toHaveBeenCalled();
     //expect(event.stopPropagation).toHaveBeenCalled();
@@ -195,8 +196,8 @@ describe(`Input ${ChipComponent.name}`, () => {
 
   it('can check onKeyDown1', () => {
     const event = { key: KeyboardEventKey.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
-    spyOn(event, 'preventDefault');
-    spyOn(event, 'stopPropagation');
+    jest.spyOn(event, 'preventDefault');
+    jest.spyOn(event, 'stopPropagation');
     comp.onKeyDown(event);
     expect(event.preventDefault).toHaveBeenCalled();
     //expect(event.stopPropagation).toHaveBeenCalled();
@@ -204,8 +205,8 @@ describe(`Input ${ChipComponent.name}`, () => {
 
   it('can check onKeyDown2', () => {
     const event = { key: KeyboardEventKey.F1, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
-    spyOn(event, 'preventDefault');
-    spyOn(event, 'stopPropagation');
+    jest.spyOn(event, 'preventDefault');
+    jest.spyOn(event, 'stopPropagation');
     comp.onKeyDown(event);
     //expect(event.preventDefault).not.toHaveBeenCalled();
     //expect(event.stopPropagation).toHaveBeenCalled();
@@ -215,9 +216,9 @@ describe(`Input ${ChipComponent.name}`, () => {
     const mi: [string, string] = ['0', '1'];
 
     const event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
-    const spy = spyOn(comp, 'menuItemClicked');
-    spyOn(event, 'preventDefault');
-    spyOn(event, 'stopPropagation');
+    const spy = jest.spyOn(comp, 'menuItemClicked');
+    jest.spyOn(event, 'preventDefault');
+    jest.spyOn(event, 'stopPropagation');
     comp.onMenuKeyUp(event, mi);
     expect(spy).toHaveBeenCalledWith(mi);
   });
@@ -225,9 +226,9 @@ describe(`Input ${ChipComponent.name}`, () => {
   it('can check onMenuKeyUp1', () => {
     const mi: [string, string] = ['0', '1'];
     const event = { key: KeyboardEventKey.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
-    const spy = spyOn(comp, 'menuItemClicked');
-    spyOn(event, 'preventDefault');
-    spyOn(event, 'stopPropagation');
+    const spy = jest.spyOn(comp, 'menuItemClicked');
+    jest.spyOn(event, 'preventDefault');
+    jest.spyOn(event, 'stopPropagation');
     comp.onMenuKeyUp(event, mi);
     expect(spy).toHaveBeenCalledWith(mi);
   });
@@ -235,27 +236,27 @@ describe(`Input ${ChipComponent.name}`, () => {
   it('can check onMenuKeyUp2', () => {
     const mi: [string, string] = ['0', '1'];
     const event = { key: KeyboardEventKey.F1, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
-    const spy = spyOn(comp, 'menuItemClicked');
-    spyOn(event, 'preventDefault');
-    spyOn(event, 'stopPropagation');
+    const spy = jest.spyOn(comp, 'menuItemClicked');
+    jest.spyOn(event, 'preventDefault');
+    jest.spyOn(event, 'stopPropagation');
     comp.onMenuKeyUp(event, mi);
     expect(spy).not.toHaveBeenCalledWith(mi);
   });
 
   it('it should do onRightButton', () => {
-    const spy = spyOn(comp, 'onRightBtnClick');
+    const spy = jest.spyOn(comp, 'onRightBtnClick');
     comp.onRightBtnKeyDown({ key: KeyboardEventKey.Enter } as KeyboardEvent);
     expect(spy).toBeTruthy();
   });
 
   it('it should do onRightButton1', () => {
-    const spy = spyOn(comp, 'onRightBtnClick');
+    const spy = jest.spyOn(comp, 'onRightBtnClick');
     comp.onRightBtnKeyDown({ key: KeyboardEventKey.Space } as KeyboardEvent);
     expect(spy).toBeTruthy();
   });
 
   it('it should do onRightButton2', () => {
-    const spy = spyOn(comp, 'onRightBtnClick');
+    const spy = jest.spyOn(comp, 'onRightBtnClick');
     comp.onRightBtnKeyDown({ key: KeyboardEventKey.F1 } as KeyboardEvent);
     expect(spy).not.toHaveBeenCalled();
   });
@@ -268,7 +269,7 @@ describe(`Input ${ChipComponent.name}`, () => {
   });
 
   it('it should do onRightBtnClick', () => {
-    const spy = spyOn(comp, 'remove');
+    const spy = jest.spyOn(comp, 'remove');
     comp.onRightBtnClick();
     expect(spy).toBeTruthy();
   });
@@ -338,7 +339,7 @@ describe(`Input ${ChipComponent.name}`, () => {
 
     const config1 = new ActionChipConfig(true);
     comp.item = config1.createChipItem('chip1', 'Chip');
-    const spy = spyOn(comp, 'remove');
+    const spy = jest.spyOn(comp, 'remove');
     chip = new ChipItem('chip','text',config1);
     comp.onRightBtnClick()
     comp.onAllowEditingWhileAdding = undefined;

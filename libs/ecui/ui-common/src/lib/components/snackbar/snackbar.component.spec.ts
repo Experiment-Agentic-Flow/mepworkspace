@@ -1,6 +1,6 @@
 import { RouterModule } from "@angular/router";
 import { ComponentFixture, TestBed } from "@angular/core/testing"
-import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper"
+import { TestHelper } from '../../test-helper';
 import { SnackbarEntryMessageType, SnackbarEntryActionType } from "./snackbar-entry"
 import { SnackbarComponent } from "./snackbar.component"
 import { TranslocoTestingModule } from "@ngneat/transloco";
@@ -67,7 +67,7 @@ describe(SnackbarComponent.name, () => {
     });
 
     it("invoke Action should call service",()=>{
-        const spy = spyOn(comp.service,'invokeAction');
+        const spy = jest.spyOn(comp.service,'invokeAction');
         comp.invokeAction();
         expect(spy).toHaveBeenCalled();
     });

@@ -46,8 +46,8 @@
 //   });
 
 //   it("", () => {
-//     let unitRowContainer = spyOn(comp.bubbleErrorTooltipElement, 'nativeElement');
-//     unitRowContainer.and.returnValue(true);
+//     let unitRowContainer = jest.spyOn(comp.bubbleErrorTooltipElement, 'nativeElement');
+//     unitRowContainer.mockReturnValue(true);
 //   })
 
   

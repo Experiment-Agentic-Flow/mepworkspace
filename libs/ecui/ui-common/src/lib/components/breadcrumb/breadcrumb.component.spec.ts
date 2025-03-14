@@ -1,6 +1,6 @@
 import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper";
+import { TestHelper } from '../../test-helper';
 import { BreadcrumbComponent, BreadcrumbItem } from './breadcrumb.component';
 import { Router } from '@angular/router';
 import { EventEmitter } from '@angular/core';
@@ -48,7 +48,7 @@ describe(BreadcrumbComponent.name, () => {
   it('should navigate to the given url', () => {
     component.items = [BreadcrumbItem.createRouteItem('Item1', 'URL1'), BreadcrumbItem.createRouteItem('Item2', 'URL2'), BreadcrumbItem.createLabelItem('Item3')];
     const router = TestBed.inject(Router);
-    const routerSpy = spyOn(router, 'navigate');
+    const routerSpy = jest.spyOn(router, 'navigate');
     component.navigateTo(component.items[1]);
     component.navigateTo(component.items[0]);
 

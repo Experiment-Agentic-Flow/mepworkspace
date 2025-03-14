@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { EventEmitter } from '@angular/core';
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { TestHelper } from '../../../test-helper';
 import { BsBaseItem } from '../../bs-dropdown/base-dropdown/base-dropdown';
 import { KeyboardEventKey } from '../../common/keyboard';
 import { CustomCheckBoxComponent } from '../../custom-checkbox/custom-checkbox.component';
@@ -151,13 +151,13 @@ describe(BsCheckBoxComboBoxComponent.name, () => {
     fixture.detectChanges();
 
     component.buttonClicked = new EventEmitter();
-    spyOn(component.buttonClicked, 'emit');
+    jest.spyOn(component.buttonClicked, 'emit');
     component.okClicked();
     expect(component.buttonClicked.emit).toHaveBeenCalledWith(true);
     fixture.detectChanges();
 
     component.buttonClicked = new EventEmitter();
-    spyOn(component.buttonClicked, 'emit');
+    jest.spyOn(component.buttonClicked, 'emit');
     component.cancelClicked();
     expect(component.buttonClicked.emit).toHaveBeenCalledWith(false);
 
@@ -171,7 +171,7 @@ describe(BsCheckBoxComboBoxComponent.name, () => {
   it('should be focus out', () => {
     component.focusOut = new EventEmitter();
     component.isError = false;
-    spyOn(component.focusOut, 'emit');
+    jest.spyOn(component.focusOut, 'emit');
     component.onFocusOut();
     expect(component.focusOut.emit).toHaveBeenCalled();
     fixture.detectChanges();
@@ -232,7 +232,7 @@ describe(BsCheckBoxComboBoxComponent.name, () => {
     fixture.detectChanges();
 
     const event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
-    spyOn(event, 'stopPropagation');
+    jest.spyOn(event, 'stopPropagation');
     component.onKeyDown(event, item);
     expect(event.stopPropagation).toHaveBeenCalled();
   });
@@ -263,7 +263,7 @@ describe(BsCheckBoxComboBoxComponent.name, () => {
 
   it('should close dropdown while pressing esc',()=>{
     const event = { key: KeyboardEventKey.Escape, preventDefault: () => {}, stopPropagation: () => {}} as KeyboardEvent;
-    const spy = spyOn(event, 'stopPropagation');
+    const spy = jest.spyOn(event, 'stopPropagation');
     component.onInputKeyDown(event);
     expect(spy).toHaveBeenCalled();
   });
