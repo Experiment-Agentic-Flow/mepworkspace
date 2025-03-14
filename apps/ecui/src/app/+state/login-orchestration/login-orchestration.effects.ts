@@ -41,7 +41,7 @@ export class LoginOrchestrationEffects {
     () =>
       this.actions$.pipe(
         ofType(LicenseActions.sameCustomerSelection),
-        tap(() => this.router.navigate([ROUTE_PATHS.LIBRARIES]))
+        tap(() => this.router.navigate([ROUTE_PATHS.ESTIMATES]))
       ),
     { dispatch: false }
   );

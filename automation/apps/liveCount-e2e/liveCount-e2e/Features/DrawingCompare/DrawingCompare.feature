@@ -22,3 +22,11 @@ Scenario: Perform a Manual Alignment Drawing Compare with Linked Length and veri
     Examples: 
     | regionIndustry | unitOfMeasure                | 
     | LcSelenium     | Metric (centimeters, meters) |
+
+@DrawingCompareRestricted
+Scenario: Perform a drawing compare when both drawings contain annotations
+  Given the estimator for LcSelenium has logged in
+  When the estimator compares two drawings that contain annotations
+  Then the estimator validates the compare was not completed
+  Then the estimator validates the saved overlay is created
+

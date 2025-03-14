@@ -1,17 +1,17 @@
 import { Injectable, signal, WritableSignal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 import { Tier, WbsNode, WbsNodeExtended, WbsTreeFilter } from '@hcworkspace/hcui/wbs/model';
+import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { Observable, combineLatest, filter, map } from 'rxjs';
+import { cloneDeep } from 'lodash';
+import { combineLatest, filter, map, Observable } from 'rxjs';
 import { WbsReferenceData } from '../models/wbsReferenceData';
+import { WbsRegion } from '../models/wbsRegion';
+import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import * as WbsActions from './wbs.actions';
 import { WbsPartialState } from './wbs.reducer';
 import { wbsQuery } from './wbs.selectors';
-import { WbsTreeResponse } from '../models/wbsTreeResponse';
-import { WbsRegion } from '../models/wbsRegion';
-import { cloneDeep } from 'lodash';
-import { Actions, ofType } from '@ngrx/effects';
-import { toSignal } from '@angular/core/rxjs-interop';
 
 @Injectable({
   providedIn: 'root',
@@ -27,8 +27,8 @@ export class WbsFacade {
   lastCreatedNode$ = this.store.select(wbsQuery.getLastCreatedNode);
   nodesLoaded$ = this.store.select(wbsQuery.getNodesLoaded);
   defaultNodeCopies$ = this.store.select(wbsQuery.getDefaultNodeCopies);
-  selectedNodesExtended$ = this.store.select(wbsQuery.getSelectedNodesExtended);
-  selectedTagsForMultipleDuplicate = this.store.selectSignal(wbsQuery.getSelectedTagsForMultipleDuplicate);
+  suggestedTags = this.store.selectSignal(wbsQuery.getSuggestedTags);
+  selectedTags = this.store.selectSignal(wbsQuery.getSelectedTags);
   selectedCategory$ = this.store.select(wbsQuery.getSelectedCategory);
   allWbsNodes$ = this.store.select(wbsQuery.getAllWbsNodes);
   categoryWbsTagId: WritableSignal<string> = signal('');
@@ -102,12 +102,12 @@ export class WbsFacade {
     this.store.dispatch(WbsActions.createNode({ node: wbsNode }));
   }
 
-  setSelectedNodesExtended(wbsNodesExtended: WbsNodeExtended[]) {
-    this.store.dispatch(WbsActions.setSelectedNodesExtended({ wbsNodesExtended: wbsNodesExtended }));
+  setSuggestedTags(wbsNodesExtended: WbsNodeExtended[]) {
+    this.store.dispatch(WbsActions.setSuggestedTags({ wbsNodesExtended: wbsNodesExtended }));
   }
 
-  setSelectedTagsForMultipleDuplicate(wbsNodesExtended: WbsNodeExtended[]) {
-    this.store.dispatch(WbsActions.setSelectedTagsForMultipleDuplicate({ wbsNodesExtended: wbsNodesExtended }));
+  setSelectedTags(wbsNodesExtended: WbsNodeExtended[]) {
+    this.store.dispatch(WbsActions.setSelectedTags({ wbsNodesExtended: wbsNodesExtended }));
   }
 
   setSelectedCategory(selectedCategory: {

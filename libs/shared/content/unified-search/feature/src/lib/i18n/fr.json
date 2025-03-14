@@ -15,6 +15,7 @@
       "minSearchTermLength": "Le texte de la recherche doit comporter au moins {{length}} caractères"
     },
     "searchResults": {
+      "noData": "Pas de données",
       "noResultsText": "Aucun résultat trouvé",
       "beginYourSearch": {
         "title": "Lancer votre recherche",

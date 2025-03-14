@@ -3,14 +3,16 @@ import { createAction, props } from '@ngrx/store';
 
 export const startCreateEstimate = createAction(
   '[Estimates] Start Create Estimate',
-  props<{ estimateToCreate: {
-    transactionId: string;
-    estimateViewModel: Estimate;
-    generateNewProject: boolean;
-    projectInfo?: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string };
-    templateEstimateId?: string;
-    customerForest: string;
-  } }>()
+  props<{
+    estimateToCreate: {
+      transactionId: string;
+      estimateViewModel: Estimate;
+      generateNewProject: boolean;
+      projectInfo?: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string };
+      templateEstimateId?: string;
+      customerForest: string;
+    }
+  }>()
 );
 
 export const clearEstimateToCreate = createAction('[Estimates] Clear Estimate To Create');
@@ -53,3 +55,22 @@ export const setIsOnManageEstimate = createAction(
   '[Estimates] Set isOnManageEstimate',
   props<{ isOnManageEstimate: boolean }>()
 );
+
+export const setIsOnCopyEstimateTakeoff = createAction(
+  '[Estimates] Set isOnCopyEstimateTakeoff',
+  props<{ isOnCopyEstimateTakeoff: boolean }>()
+);
+
+export const setIsInvalidMcaaToken = createAction(
+  '[Estimates] Set Is Invalid Mcaa Token',
+  props<{ invalid: boolean }>()
+);
+
+export const startCopyEstimateTakeoff = createAction(
+  '[Estimates] Start Copy Estimate Takeoff')
+
+export const copyEstimateTakeoffSuccess = createAction(
+  '[Estimates] Copy Estimate Takeoff Success')
+
+export const copyEstimateTakeoffFailed = createAction(
+  '[Estimates] Copy Estimate Takeoff Failed')

@@ -1,0 +1,119 @@
+<div id="choose-wbsitem" class="row h-100" (keyup)="dialogKeyUp($event)" style="outline: none"  *transloco="let tl">
+  <div class="col h-100" id="inner-choose-wbsitem" style="outline: none">
+    <div class="row" style="font-size: 18px;">
+      <div class="col pl-4 pr-4 pt-4 pb-2">
+        <div class="row">
+          <div class="col text-truncate">
+            {{ tl('chooseWbsItemBrowser.chooseWbsItem') }}
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Searchbar Row -->
+    <div id="dropdownCLRow" class="row align-items-center justify-content-between pb-2 pl-4 pr-4">
+      <div class="col">
+        <div class="row align-items-center prevent-dragdrop" draggable="false">
+          <div class="col-auto mr-1 ml-1 dropdown-label">{{ tl('chooseWbsItemBrowser.searchLabel') }}</div>              
+          <div [ngClass]="'col'">
+            <bs-combo-box
+              #searchComboBox
+              style="width:100%"
+              id="choose-wbsitem-search-combobox"
+              [itemsSource]="searchState.recentSearchSource"
+              [inheritBackground]="true"
+              [placeholder]="tl('chooseWbsItemBrowser.searchBarPlaceholder')"
+              (onItem)="searchState.onSearchedTextChanged($event)"
+              (editTextChanged)="searchState.onSearchedTextChanged($event)"
+              height="32px"
+              width="100%"
+              menuWidth="100%"
+              menuHeight="auto"
+              fontSize="14px"
+              icon="arrow_drop_down"
+              iconColor="#8C8B96"
+              itemFontSize="14px"
+              iconSize="24px"
+              [isCssNoBorder]="false"
+              [editable]="true"
+              [text]="searchState.searchInputText"
+              [selectedValue]="searchState.searchInputText"
+              (focus)="deselectSelectedSearchItem($event)"
+            ></bs-combo-box>                  
+          </div>
+          <icon-button class="col-auto" [isSvgIcon]="false" icon="arrow_forward" id="searchGo"
+            [disabled]="searchButtonDisabled"
+            [title]="tl('search.searchGo')" (onButton)="onSearchGo()" iconColor="#0063A3" pressedColor="#0063A3">
+          </icon-button>
+          <icon-button class="col-auto" [isSvgIcon]="false" icon="clear" id="searchClear"
+            [disabled]="searchClearButtonDisabled"
+            [title]="tl('search.searchClear')" (onButton)="onSearchClear()" iconColor="#0063A3"pressedColor="#0063A3">
+          </icon-button>
+
+          <icon-button class="col-auto" [isSvgIcon]="true" icon="matchcase.svg" id="matchcase"
+            [title]="tl('search.matchCase')" (onButton)="searchState.onSearchMatchCaseClicked()" iconColor="#0063A3" [pressed]="searchState.matchCase"
+            pressedColor="#0063A3">
+          </icon-button>
+          <icon-button class="col-auto" [isSvgIcon]="true" icon="matchwholeword.svg" id="matchwholeword"
+            [title]="tl('search.matchWholeWord')" (onButton)="searchState.onSearchMatchWholeWordClicked()" iconColor="#0063A3"
+            [pressed]="searchState.matchWholeWord" pressedColor="#0063A3">
+          </icon-button>                  
+        </div>          
+      </div>          
+    </div>
+    <div class="row align-items-center justify-content-between" style="font-size: 14px;">
+      <div class="pl-4 pr-4 col-auto text-truncate">
+        {{ wbsHierarchy.name }}
+      </div>
+      <div class="pr-4 col-auto" style="text-align: right; text-overflow: ellipsis; font-size: 12px;">
+        {{ wbsListResultsLabel }}
+      </div>
+    </div>        
+    <div class="col" style="height: calc(100% - 180px); overflow-y: auto">
+      <ng-container>
+        <div class="row ">
+          <div class="col h-100 pl-4 pr-4">
+            <div id="estimate-wbs-item-card" class="card h-100 mw-100 rounded-0 card-border">
+              <twineworkspace-estimate-wbs-item-container
+                *ngIf="displayedWbsItems?.length > 0; else noWbses"
+                [wbsItems]="displayedWbsItems"
+                [leafWbsHierarchyId]="leafWbsHierarchyId"
+                (wbsItemClicked)="onWbsItemClicked($event)"
+                (wbsItemDoubleClicked)="onWbsItemDoubleClicked($event)"
+              >
+              </twineworkspace-estimate-wbs-item-container>
+            </div>
+            <ng-template #noWbses>
+              <twineworkspace-empty-state
+                [id]="id + '-nowbsitems'"
+                [icon]="emptyStateDataForWbsItems.icon"
+                iconWidth="154px"
+                [isHorizontal]="false"
+                maxTextWidth="320px"
+                [title]="emptyStateDataForWbsItems.title"
+                [innerHtml]="emptyStateDataForWbsItems.innerHtml">
+            </twineworkspace-empty-state>
+            </ng-template>
+          </div>
+  
+        </div>
+      </ng-container>
+    </div>
+    <div class="row">
+      <div class="col ml-4 mr-4" style="border-bottom: 1px solid silver"></div>
+    </div>
+    <div class="d-flex m-3 align-items-end flex-column">
+      <div class="row">
+        <div class="col-auto p-2" style="height:48px;">
+          <secondary-button id="choosewbsitem-cancel" text="{{tl('cancelButton')}}" title="{{tl('cancelButton')}}"
+            isButtonMedium="true" height="2.5em" (onButton)="onCancelDialog()"></secondary-button>
+        </div>
+        <div class="col-auto p-2" style="height:48px;">
+          <primary-button id="choosewbsitem-confirm'" text="{{tl('ok')}}" title="{{tl('ok')}}"
+            isButtonMedium="true" height="2.5em" (onButton)="onConfirmDialog()"></primary-button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<twineworkspace-spinner [loading]="loading"></twineworkspace-spinner>

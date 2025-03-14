@@ -68,17 +68,17 @@
       "selectTemplate": "Sélectionner le modèle...",
       "templateEdited": "Édité"
     },
-    "addModelTakeoffItemsCompleted": "Décrochement 3D terminé",
-    "addModelTakeoffItemsFailed": "Le décollage 3D a échoué"
-  },
-  "saveTemplate": {
-    "title": "Enregistrer le modèle",
-    "description": "Souhaitez-vous enregistrer vos sélections en tant que modèle pour une utilisation future?",
-    "textInputLabel": "Nom du modèle",
-    "continueWithoutSavingBtn": "Continuer sans enregistrer",
-    "saveTemplateBtn": "Enregistrer le modèle"
-  },
-  "deleteTemplate": {
+      "addModelTakeoffItemsCompleted":"Décrochement 3D terminé",
+      "addModelTakeoffItemsFailed":"Le décollage 3D a échoué"
+    },
+    "saveTemplate": {
+      "title": "Enregistrer le modèle",
+      "description": "Souhaitez-vous enregistrer vos sélections en tant que modèle pour une utilisation future?",
+      "textInputLabel": "Nom du modèle",
+      "continueWithoutSavingBtn": "Continuer sans enregistrer",
+      "saveTemplateBtn": "Enregistrer le modèle"
+    },
+    "deleteTemplate": {
     "dialog": {
       "title": "Supprimer le modèle",
       "description": "Êtes-vous sûr de vouloir supprimer le '{{templateName}}' modèle? Cela ne peut pas être annulé.",
@@ -88,21 +88,36 @@
     "deleteSuccess": "Votre modèle '{{templateName}}' a été supprimé.",
     "deleteFail": "Échec de la suppression"
   },
-  "templateOptions": {
-    "buttonText": "Options de modèle",
-    "headerText": "Options de modèle",
-    "saveAs": "Enregistrer comme nouveau modèle"
-  },
-  "saveAs": {
-    "copy": "Copie",
-    "label": "Entrez un nom pour votre nouveau modèle",
-    "placeholder": "Entrez le nom du modèle",
-    "saveButton": "Enregistrer",
-    "cancelButton": "Annuler",
-    "successMessage": "Votre modèle {{templateName}} a été enregistré",
+    "templateOptions": {
+      "buttonText": "Options de modèle",
+      "headerText": "Options de modèle",
+      "saveAs":"Enregistrer comme nouveau modèle",
+      "saveChanges":"Enregistrer les changements",
+      "discardChanges": "Annuler les modifications pour toutes les étapes"
+    },
+    "discardChangesDialog": {
+      "title": "Annuler les modifications pour toutes les étapes",
+      "message": "Êtes-vous sûr de vouloir annuler les modifications apportées au {{templateName}} modèle? Cela ne peut pas être annulé.",
+      "cancel": "Annuler",
+      "discard": "Annuler les modifications"
+    
+  },  
+    "saveAs": {
+      "copy": "Copie",
+      "label": "Entrez un nom pour votre nouveau modèle",
+      "placeholder": "Entrez le nom du modèle",
+      "saveButton": "Enregistrer",
+      "cancelButton": "Annuler",
+      "successMessage": "Votre modèle {{templateName}} a été enregistré",
+      "failMessage": "Échec de l'enregistrement"
+    },
+    "saveChanges": {
+    "successMessage": "Les modifications ont été enregistrées dans le modèle {{templateName}}",
     "failMessage": "Échec de l'enregistrement"
-  },
-  "validations": {
-    "modelNameRequiredMessage": "Le nom du modèle est requis"
+    },
+    
+    "validations": {
+      "modelNameRequiredMessage": "Le nom du modèle est requis"
+    }
   }
-}
+  

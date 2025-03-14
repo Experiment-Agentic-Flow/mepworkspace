@@ -12,7 +12,7 @@ import { Subject, takeUntil } from 'rxjs';
   selector: 'mep-content-list-container',
   templateUrl: './content-list-container.component.html',
   styleUrls: ['./content-list-container.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ContentListContainerComponent implements OnInit, OnDestroy {
   @Input() options: ContentListOptions;
@@ -37,6 +37,10 @@ export class ContentListContainerComponent implements OnInit, OnDestroy {
 
     if (!this.options.listItemOptions.columnOptions?.length)
       throw new Error("Specified content list item options is missing property 'columnOptions'");
+
+    if (this.options.listItemOptions.isReorderingEnabled()) {
+      this.contextFacade.showOrderedContent();
+    }
 
     this.scopeService.setScope(this.options.scope);
 

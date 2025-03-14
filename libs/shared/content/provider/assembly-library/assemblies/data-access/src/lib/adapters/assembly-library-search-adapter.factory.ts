@@ -3,7 +3,9 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { SharedContentProviderAssemblyLibraryAssembliesDataAccessModule } from '../shared-content-provider-assembly-library-assemblies-data-access.module';
 import { AssemblyLibrarySearchService } from '../services/assembly-library-search.service';
 import { AssemblyLibrarySearchAdapter } from './assembly-library-search.adapter';
+import { DesignationsSearchAdapter } from './designations-search.adapter';
 import { TranslocoService } from '@ngneat/transloco';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Injectable({ providedIn: SharedContentProviderAssemblyLibraryAssembliesDataAccessModule })
 export class AssemblyLibrarySearchAdapterFactory {
@@ -11,6 +13,7 @@ export class AssemblyLibrarySearchAdapterFactory {
     private assemblyLibrarySearchService: AssemblyLibrarySearchService,
     private toastService: MepToastService,
     private translocoService: TranslocoService,
+    private estimatesApi: EstimatesApi,
   ) {}
 
   createAdapter() {
@@ -18,6 +21,16 @@ export class AssemblyLibrarySearchAdapterFactory {
       this.assemblyLibrarySearchService,
       this.toastService,
       this.translocoService
+    );
+    return adapter;
+  }
+
+  createDesignationsAdapter() {
+    const adapter = new DesignationsSearchAdapter(
+      this.assemblyLibrarySearchService,
+      this.toastService,
+      this.translocoService,
+      this.estimatesApi,
     );
     return adapter;
   }
