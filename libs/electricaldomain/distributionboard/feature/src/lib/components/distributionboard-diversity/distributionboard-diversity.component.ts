@@ -24,6 +24,8 @@ export class DistributionboardDiversityComponent {
   static validationGroup: string = CommonConstants.Diversity;
 
   readonly manualDiversityL1InputName: string = CommonConstants.manualDiversityL1;
+  readonly manualDiversityL2InputName: string = CommonConstants.manualDiversityL2;
+  readonly manualDiversityL3InputName: string = CommonConstants.manualDiversityL3;
 
   isInputEnabledSignal: Signal<Boolean>;
   
@@ -33,16 +35,39 @@ export class DistributionboardDiversityComponent {
   thirdHarmonicL1: number | undefined;
   
   diversity: Diversity | null = null;
-  manualDiversityL1: number | null = null;
+  copyD: Diversity | null = null;
 
   constructor(private distributionBoardFacade: DistributionBoardFacade, private translocoService: TranslocoService) {
 
     this.isInputEnabledSignal = distributionBoardFacade.isInputEnabledSignal;
 
     distributionBoardFacade.diversity$.pipe(takeUntilDestroyed()).subscribe(diversity => {
-      
+
+      console.log("%cdiversity: %o", "background:rgb(235, 248, 248); color: green;", diversity);
+
       this.diversity = diversity ?? null;
-      this.manualDiversityL1 = diversity?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA?.manualDiversity ?? null;
+
+      if(diversity){
+        this.copyD = { ...diversity };
+
+        console.log("%cthis.copyD1: %o", "background:rgb(235, 248, 248); color: green;", this.copyD);
+
+        if (diversity.diversityBreakdownByPhase) {
+          this.copyD.diversityBreakdownByPhase = { ...diversity.diversityBreakdownByPhase };
+
+          if (diversity.diversityBreakdownByPhase.threePhaseOrSinglePhaseA) {
+            this.copyD.diversityBreakdownByPhase.threePhaseOrSinglePhaseA = { ...diversity.diversityBreakdownByPhase.threePhaseOrSinglePhaseA };
+          }
+          if (diversity.diversityBreakdownByPhase.singlePhaseB) {
+            this.copyD.diversityBreakdownByPhase.singlePhaseB = { ...diversity.diversityBreakdownByPhase.singlePhaseB };
+          }
+          if (diversity.diversityBreakdownByPhase.singlePhaseC) {
+            this.copyD.diversityBreakdownByPhase.singlePhaseC = { ...diversity.diversityBreakdownByPhase.singlePhaseC };
+          }
+        }
+
+        console.log("%cthis.copyD2: %o", "background:rgb(235, 248, 248); color: green;", this.copyD);
+      }
     });
 
     this.diversityOptions$ = distributionBoardFacade.diversityOptions$;
@@ -50,6 +75,33 @@ export class DistributionboardDiversityComponent {
     this.distributionBoardFacade.clearBoardLoadingMethodValidationErrors(DistributionboardDiversityComponent.validationGroup);
 
     this.setStyles();
+  }
+
+  get manualDiversityL1(): number | null {
+    return this.copyD?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA?.manualDiversity ?? null;
+  }
+  set manualDiversityL1(value: number | null) {
+    if (this.copyD?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA) {
+      this.copyD.diversityBreakdownByPhase.threePhaseOrSinglePhaseA.manualDiversity = (value !== null) ? value : undefined;
+    }
+  }
+
+  get manualDiversityL2(): number | null {
+    return this.copyD?.diversityBreakdownByPhase?.singlePhaseB?.manualDiversity ?? null;
+  }
+  set manualDiversityL2(value: number | null) {
+    if (this.copyD?.diversityBreakdownByPhase?.singlePhaseB) {
+      this.copyD.diversityBreakdownByPhase.singlePhaseB.manualDiversity = (value !== null) ? value : undefined;
+    }
+  }
+
+  get manualDiversityL3(): number | null {
+    return this.copyD?.diversityBreakdownByPhase?.singlePhaseC?.manualDiversity ?? null;
+  }
+  set manualDiversityL3(value: number | null) {
+    if (this.copyD?.diversityBreakdownByPhase?.singlePhaseC) {
+      this.copyD.diversityBreakdownByPhase.singlePhaseC.manualDiversity = (value !== null) ? value : undefined;
+    }
   }
 
   setStyles(): void {
@@ -108,48 +160,58 @@ export class DistributionboardDiversityComponent {
     }
   }
 
-  onUpdateManualDiversityL2(event: Event, diversity: Diversity, diversityOptions: DiversityOptions): void {
-    let manualdiversityL2 = (event.target as HTMLInputElement).valueAsNumber;
+  onManualDiversityL2Editing(model: NgModel, diversityOptions: DiversityOptions): void {
 
-    // We manually set the manualdiversityL2 HTMLInputElement value because we always want to show the user the value which is decimal place formatted.
-    // One would expect this manual HTMLInputElement value set to not be necessary, considering that we already have the "uiDiversity" function assigned to the input [value] property,
-    // but without this manual set the value is not always decimal place formatted (only sometimes, due to a HTML limitation).
-    (event.target as HTMLInputElement).valueAsNumber = this.uiDiversity(manualdiversityL2,
-      diversityOptions.diversityBreakdownByPhase!.singlePhaseB!.manualDiversity!.decimalPlaces);
+    const options = diversityOptions?.diversityBreakdownByPhase?.singlePhaseB?.manualDiversity;
 
-    let isValidManualDiversity = this.isValidDiversity(manualdiversityL2, diversityOptions!.diversityBreakdownByPhase!.singlePhaseB!.manualDiversity!);
+    if (!options) { return; }
 
-    if (isValidManualDiversity) {
-      if(diversity.lockManualDiversity){
-        this.setManualDiversityForL1L2L3(manualdiversityL2);
-      }
-      else{
-        this.distributionBoardFacade.updateManualDiversityL2(manualdiversityL2);
-      }
-    }
-    this.distributionBoardFacade.updateApplyEnable(isValidManualDiversity);
+    const isValidDiversity = this.isValidDiversity(model.value, options);
+ 
+    this.distributionBoardFacade.updateBoardLoadingMethodValidationErrors(
+      isValidDiversity,
+      DistributionboardDiversityComponent.validationGroup,
+      model.name
+    );
+  }
+  onManualDiversityL2EditComplete(manualDiversityL2: number | null, diversityOptions: DiversityOptions): void {
+
+    const options = diversityOptions?.diversityBreakdownByPhase?.singlePhaseB?.manualDiversity;
+
+    if (!options) { return; }
+
+    const isValidDiversity = this.isValidDiversity(manualDiversityL2, options);
+
+    if (!this.diversity || !isValidDiversity) { return; }
+
+    this.distributionBoardFacade.updateManualDiversityL2(manualDiversityL2!);
   }
 
-  onUpdateManualDiversityL3(event: Event, diversity: Diversity, diversityOptions: DiversityOptions): void {
-    let manualdiversityL3 = (event.target as HTMLInputElement).valueAsNumber;
+  onManualDiversityL3Editing(model: NgModel, diversityOptions: DiversityOptions): void {
 
-    // We manually set the manualdiversityL3 HTMLInputElement value because we always want to show the user the value which is decimal place formatted.
-    // One would expect this manual HTMLInputElement value set to not be necessary, considering that we already have the "uiDiversity" function assigned to the input [value] property,
-    // but without this manual set the value is not always decimal place formatted (only sometimes, due to a HTML limitation).
-    (event.target as HTMLInputElement).valueAsNumber = this.uiDiversity(manualdiversityL3, 
-      diversityOptions.diversityBreakdownByPhase!.singlePhaseC!.manualDiversity!.decimalPlaces);
+    const options = diversityOptions?.diversityBreakdownByPhase?.singlePhaseC?.manualDiversity;
 
-    let isValidManualDiversity = this.isValidDiversity(manualdiversityL3, diversityOptions!.diversityBreakdownByPhase!.singlePhaseC!.manualDiversity!);
+    if (!options) { return; }
 
-    if (isValidManualDiversity) {
-      if(diversity.lockManualDiversity){
-        this.setManualDiversityForL1L2L3(manualdiversityL3);
-      }
-      else{
-        this.distributionBoardFacade.updateManualDiversityL3(manualdiversityL3);
-      }
-    }
-    this.distributionBoardFacade.updateApplyEnable(isValidManualDiversity);
+    const isValidDiversity = this.isValidDiversity(model.value, options);
+ 
+    this.distributionBoardFacade.updateBoardLoadingMethodValidationErrors(
+      isValidDiversity,
+      DistributionboardDiversityComponent.validationGroup,
+      model.name
+    );
+  }
+  onManualDiversityL3EditComplete(manualDiversityL3: number | null, diversityOptions: DiversityOptions): void {
+
+    const options = diversityOptions?.diversityBreakdownByPhase?.singlePhaseC?.manualDiversity;
+
+    if (!options) { return; }
+
+    const isValidDiversity = this.isValidDiversity(manualDiversityL3, options);
+
+    if (!this.diversity || !isValidDiversity) { return; }
+
+    this.distributionBoardFacade.updateManualDiversityL3(manualDiversityL3!);
   }
 
   updateDiversityMode(diversityMode: DiversityMode): void {
