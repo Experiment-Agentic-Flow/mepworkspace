@@ -120,7 +120,6 @@ import {
 import {
   AssembliesComponent,
   AssemblyBuilderComponent,
-  AssemblyBuilderGuard,
 } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { SharedScalesDataAccessModule } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { StateService as SharedScalesStateServiceInterface } from '@hcworkspace/shared/estimating/drawing-scales/feature';
@@ -455,7 +454,6 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
       provide: SharedEstimatingContentProviderFavoriteListsFeatureStateServiceInterface,
       useExisting: SharedEstimatingContentProviderFavoriteListsFeatureStateService,
     },
-    AssemblyBuilderGuard,
     { provide: ItemLibraryFeatureStateServiceInterface, useExisting: ItemLibraryFeatureStateService },
   ],
   imports: [

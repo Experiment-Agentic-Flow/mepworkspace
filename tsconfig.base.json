@@ -269,6 +269,7 @@
       "@hcworkspace/shared/application-settings/tokens": ["libs/shared/application-settings/tokens.ts"],
       "@hcworkspace/shared/application/error/feature": ["libs/shared/application/error/feature/src/index.ts"],
       "@hcworkspace/shared/application/guard/data-access": ["libs/shared/application/guard/data-access/src/index.ts"],
+      "@hcworkspace/shared/application/guard/feature": ["libs/shared/application/guard/feature/src/index.ts"],
       "@hcworkspace/shared/application/login-orchestration/data-access": [
         "libs/shared/application/login-orchestration/data-access/src/index.ts"
       ],
@@ -746,6 +747,7 @@
       "@hcworkspace/vendorweb3d/support/feature": ["libs/vendorweb3d/support/feature/src/index.ts"],
       "@hcworkspace/vendorweb3d/support/model": ["libs/vendorweb3d/support/model/src/index.ts"],
       "@hcworkspace/workspace-plugin": ["tools/workspace-plugin/src/index.ts"],
+      "electricaldomain-common-directives": ["libs/electricaldomain/common/directives/src/index.ts"],
       "connection-type": ["libs/electricaldomain/common/components/connection-type/src/index.ts"],
       "devextreme-validator": ["devextreme-license-validator.ts"],
       "electricaldomain/common/components/device": ["libs/electricaldomain/common/components/device/src/index.ts"],

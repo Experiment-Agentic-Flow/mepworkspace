@@ -1,30 +1,25 @@
-import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
+import { inject } from '@angular/core';
+import { CanActivateFn, Router } from '@angular/router';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { Injectable } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { of } from 'rxjs';
 import { switchMap } from 'rxjs/operators';
 
-@Injectable({
-  providedIn: 'root',
-})
-export class AssemblyBuilderGuard  {
-  constructor(private router: Router, private assembliesFacade: AssembliesFacade) {}
+export const canActivateAssemblyBuilder: CanActivateFn = (route) => {
+  const router = inject(Router);
+  const assembliesFacade = inject(AssembliesFacade);
 
-  canActivate(route: ActivatedRouteSnapshot): Observable<boolean | UrlTree> {
-    return this.assembliesFacade.selectedList$.pipe(
-      switchMap((selectedList) => {
-        if (selectedList) {
-          return of(true);
-        }
+  return assembliesFacade.selectedList$.pipe(
+    switchMap((selectedList) => {
+      if (selectedList) {
+        return of(true);
+      }
 
-        const redirectTo = route.data?.assemblyBuilderGuard?.redirectTo;
-        return this.buildTree(redirectTo);
-      })
-    );
+      const redirectTo = route.data?.assemblyBuilderGuard?.redirectTo;
+      return buildTree(redirectTo);
+    })
+  );
+
+  function buildTree(url: string) {
+    return of(router.parseUrl(url));
   }
-
-  private buildTree(url: string): Observable<UrlTree> {
-    const tree: UrlTree = this.router.parseUrl(url);
-    return of(tree);
-  }
-}
+};

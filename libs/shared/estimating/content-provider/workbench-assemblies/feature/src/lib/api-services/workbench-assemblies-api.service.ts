@@ -23,4 +23,8 @@ export class WorkbenchAssembliesApiService implements WorkbenchAssembliesApi {
   getSearchConfig(): Observable<ContentSearchProviderConfig> {
     return this.workbenchAssembliesSearchConfigFactory.getSearchConfig();
   }
+
+  getDesignationsSearchConfig(): Observable<ContentSearchProviderConfig> {
+    return this.workbenchAssembliesSearchConfigFactory.getDesignationsSearchConfig();
+  }
 }
