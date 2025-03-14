@@ -1,4 +1,5 @@
 import { Injectable, Signal } from '@angular/core';
+import { TakeoffOrchestratorCommands, TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -173,6 +174,33 @@ export class GraphicalTakeoffEffects {
             length: action.annotationDetails.countedLength,
           });
         }
+      })
+    )
+  );
+
+  updateTakeoff$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(GraphicalTakeoffActions.updateTakeoff),
+      map((action) => {
+        return TakeoffOrchestratorCommands.updateTakeoff(action.updateTakeoffInformation);
+      })
+    )
+  );
+
+  updateTakeoffSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorEvents.updateTakeoffCompleted),
+      map(() => {
+        return GraphicalTakeoffActions.updateTakeoffSuccess();
+      })
+    )
+  );
+
+  updateTakeoffFailed$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorEvents.updateTakeoffFailed),
+      map(() => {
+        return GraphicalTakeoffActions.updateTakeoffFailed();
       })
     )
   );

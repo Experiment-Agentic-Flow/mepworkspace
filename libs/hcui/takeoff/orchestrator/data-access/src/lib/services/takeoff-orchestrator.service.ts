@@ -57,4 +57,12 @@ export class TakeoffOrchestratorService {
     }
     return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/delete`, request);
   }
+  
+  updateTakeoff(takeoff: { estimateLineItemIdList: string[], annotationGroupIdList: string[], estimateId: string }) {
+    const request = {
+      ...takeoff,
+      correlationId: Guid.create().toString()
+    }
+    return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/update`, request);
+  }
 }

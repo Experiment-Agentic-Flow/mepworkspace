@@ -56,4 +56,8 @@ export class GraphicalTakeoffFacade {
   initializeStateForCreateLineItemsAnnotation() {
     this.store.dispatch(GraphicalTakeoffActions.initializeStateForCreateLineItemsAnnotation());
   }
+
+  updateTakeoff(updateTakeoffInformation: any) {
+    this.store.dispatch(GraphicalTakeoffActions.updateTakeoff(updateTakeoffInformation));
+  }
 }
