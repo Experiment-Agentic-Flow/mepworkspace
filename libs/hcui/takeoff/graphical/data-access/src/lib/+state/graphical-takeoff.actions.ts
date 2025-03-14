@@ -52,7 +52,13 @@ export const initializeStateForCreateLineItemsAnnotation = createAction(
 
 export const updateTakeoff = createAction(
   '[GraphicalTakeoff] Update Takeoff',
-  props<{ updateTakeoffInformation: any }>()
+  props<{
+    updateTakeoffInformation: {
+      estimateId: string;
+      estimateLineItemQuantityUpdates: { estimateLineItemId: string; lenght: number; count: number };
+      //annotationsUpdates: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
+    };
+  }>()
 );
 
 export const updateTakeoffSuccess = createAction('[GraphicalTakeoff] Update Takeoff Success');

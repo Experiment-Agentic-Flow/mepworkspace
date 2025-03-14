@@ -379,7 +379,7 @@ export class TakeoffOrchestratorEffects {
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.updateTakeoff),
       switchMap((action) =>
-        this.takeoffOrchestratorService.updateTakeoff(action.takeoff).pipe(
+        this.takeoffOrchestratorService.updateTakeoff(action.updateTakeoffInformation).pipe(
           switchMap(() => {
             return EMPTY;
           }),

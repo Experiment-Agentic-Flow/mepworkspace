@@ -12,7 +12,7 @@ import { TAKEOFFORCHESTRATOR_KEY, takeoffOrchestratorReducer } from './+state/ta
 import { featureScopeFactory } from './transloco.scope';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { TakeoffOrchestratorApiService } from './api-service/takeoff-orchestrator-api.service';
-
+import { ConsumeTakeoffOrchestratorCommandsEffects } from './consumers/consume-takeoff-orchestrator-commands.effects';
 @NgModule({
   imports: [
     CommonModule,
@@ -23,6 +23,7 @@ import { TakeoffOrchestratorApiService } from './api-service/takeoff-orchestrato
       GenerateLineItemOrchestratorEffects,
       EditLineItemOrchestratorEffects,
       ScaleChangeOrchestratorEffects,
+      ConsumeTakeoffOrchestratorCommandsEffects,
     ]),
   ],
   providers: [
