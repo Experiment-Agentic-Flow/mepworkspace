@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
 import { NOTIFICATIONS_DOTNET_CORE_BASE_URI } from '@hcworkspace/shared/estimating/drawings/tokens';
+import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { RetryRunner } from '@hcworkspace/shared/utilities/retry-strategy';
 import {
   HttpTransportType,
@@ -35,7 +36,12 @@ export class NotificationsDotnetCoreService {
   private conversionNewPageToReviewSubject = new Subject<void>();
   conversionNewPageToReview$ = this.conversionNewPageToReviewSubject.asObservable();
 
-  private drawingCreatedSubject = new Subject<{ documentId: string; drawingId: string; estimateId: string; isFileConverted: boolean }>();
+  private drawingCreatedSubject = new Subject<{
+    documentId: string;
+    drawingId: string;
+    estimateId: string;
+    isFileConverted: boolean;
+  }>();
   drawingCreated$ = this.drawingCreatedSubject.asObservable();
 
   private drawingDetectedScaleSetSubject = new Subject<{ drawingId: string; estimateId: string }>();
@@ -46,6 +52,7 @@ export class NotificationsDotnetCoreService {
   readonly retryRunner = new RetryRunner('connect to Notifications .NET Core', 20, [1000, 1000, 2000, 3000, 5000]);
 
   constructor(
+    private logger: Logger,
     @Inject(NOTIFICATIONS_DOTNET_CORE_BASE_URI) private notificationsDotnetCoreBaseURI,
     private stateService: StateService
   ) {}
@@ -94,7 +101,7 @@ export class NotificationsDotnetCoreService {
     this.connection.serverTimeoutInMilliseconds = 100000; //100 seconds
 
     this.connection.start().catch((err) => {
-      console.error('Notifications .NET Core connection failed to start', err);
+      this.logger.error('Notifications .NET Core connection failed to start', err);
       this.cleanup();
 
       this.retryConnection();
@@ -108,7 +115,7 @@ export class NotificationsDotnetCoreService {
     });
 
     this.connection.onclose((err) => {
-      console.error('Notifications .NET Core connection closed', err);
+      this.logger.error('Notifications .NET Core connection closed', err);
       this.cleanup();
 
       this.retryConnection();
@@ -126,9 +133,9 @@ export class NotificationsDotnetCoreService {
   }
 
   private notify(message: { group: string; service: string; command: string; parameters: { [key: string]: string } }) {
-    console.debug('SignalR notification message received.', message);
+    this.logger.debug('SignalR notification message received.', message);
     if (!message) {
-      console.warn('Invalid SignalR notification message.');
+      this.logger.warn('Invalid SignalR notification message.');
       return;
     }
 
@@ -157,7 +164,7 @@ export class NotificationsDotnetCoreService {
         });
         break;
       default:
-        console.debug(`Unknown SignalR notification command.`);
+        this.logger.debug(`Unknown SignalR notification command.`);
         return;
     }
   }
