@@ -1,13 +1,13 @@
 {
-  "extends": "../../../../../tsconfig.base.json",
+  "compilerOptions": {
+    "target": "es2020"
+  },
   "files": [],
   "include": [],
-  "compilerOptions": {
-    "target": "es2022"
-  },
   "references": [
     {
       "path": "./tsconfig.lib.json"
     }
-  ]
+  ],
+  "extends": "../../../../tsconfig.base.json",
 }

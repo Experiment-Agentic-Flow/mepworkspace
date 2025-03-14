@@ -52,24 +52,20 @@ export class AddModelDialogService implements OnDestroy {
           toiBuilderProperties.length !== 0
       )
     );
-    
+
     this.initialize();
   }
 
   initialize() {
-    this.stateService.model3DProperties$
-      .pipe(
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((properties) => {
-        const allModelProperties = [
-          ...(properties ?? []),
-          ...getPropertiesForAdditionalPSet(AdditionalPsets.ReferenceObject),
-          ...getPropertiesForAdditionalPSet(AdditionalPsets.PresentationLayers),
-          ...getPropertiesForAdditionalPSet(AdditionalPsets.Product),
-        ].sort((a, b) => a.id.localeCompare(b.id));
-        this.allModelProperties.next(allModelProperties);
-      });
+    this.stateService.model3DProperties$.pipe(takeUntil(this.unsubscribe$)).subscribe((properties) => {
+      const allModelProperties = [
+        ...(properties ?? []),
+        ...getPropertiesForAdditionalPSet(AdditionalPsets.ReferenceObject),
+        ...getPropertiesForAdditionalPSet(AdditionalPsets.PresentationLayers),
+        ...getPropertiesForAdditionalPSet(AdditionalPsets.Product),
+      ].sort((a, b) => a.id.localeCompare(b.id));
+      this.allModelProperties.next(allModelProperties);
+    });
 
     this.selectedTemplate$
       .pipe(
@@ -85,21 +81,23 @@ export class AddModelDialogService implements OnDestroy {
 
   private processSelectedTemplate(template: Template) {
     this.templateEdited.next(false);
-          const selectedItemTypes = this.itemTypes.filter((type) => template.itemTypes.includes(type.id));
-          const allModelProperties = this.allModelProperties.getValue();
-          const selectedModelProperties = allModelProperties.filter((property) => template.modelProperties.includes(property.id));
-          const propertyIds = selectedModelProperties.map(x => x.id);
-          const selectedQuantityFieldMappings = template.quantityMappings.map((mapping) => ({
-            id: mapping.quantityName,
-            name: MappingQuantities[mapping.quantityName],
-            mappingFields: mapping.mappingFields.filter(field => propertyIds.includes(field))
-          }));
-          const selectedToiBuilderProperties = template.groupProperties.filter(field => propertyIds.includes(field));
+    const selectedItemTypes = this.itemTypes.filter((type) => template.itemTypes.includes(type.id));
+    const allModelProperties = this.allModelProperties.getValue();
+    const selectedModelProperties = allModelProperties.filter((property) =>
+      template.modelProperties.includes(property.id)
+    );
+    const propertyIds = selectedModelProperties.map((x) => x.id);
+    const selectedQuantityFieldMappings = template.quantityMappings.map((mapping) => ({
+      id: mapping.quantityName,
+      name: MappingQuantities[mapping.quantityName],
+      mappingFields: mapping.mappingFields.filter((field) => propertyIds.includes(field)),
+    }));
+    const selectedToiBuilderProperties = template.groupProperties.filter((field) => propertyIds.includes(field));
 
-          this.selectedItemTypes.next(selectedItemTypes);
-          this.selectedModelProperties.next(selectedModelProperties);
-          this.selectedQuantityFieldMappings.next(selectedQuantityFieldMappings);
-          this.selectedToiBuilderProperties.next(selectedToiBuilderProperties);
+    this.selectedItemTypes.next(selectedItemTypes);
+    this.selectedModelProperties.next(selectedModelProperties);
+    this.selectedQuantityFieldMappings.next(selectedQuantityFieldMappings);
+    this.selectedToiBuilderProperties.next(selectedToiBuilderProperties);
   }
 
   getCurrentSelectedData() {
@@ -107,26 +105,7 @@ export class AddModelDialogService implements OnDestroy {
     const selectedModelProperties = this.selectedModelProperties.getValue();
     const selectedQuantityFieldMappings = this.selectedQuantityFieldMappings.getValue();
     const selectedToiBuilderProperties = this.selectedToiBuilderProperties.getValue();
-  
-    return {
-      selectedItemTypes: selectedItemTypes.map((itemType) => itemType.id),
-      selectedProperties: selectedModelProperties.map((property) => property.id),
-      mappedQuantities: selectedQuantityFieldMappings
-        .filter((quantity) => quantity.mappingFields.length > 0)
-        .map((quantity) => ({
-          quantityName: quantity.id,
-          mappingFields: quantity.mappingFields,
-        })),
-      selectedToiBuilderProperties,
-    };
-  }
 
-  getCurrentSelectedData() {
-    const selectedItemTypes = this.selectedItemTypes.getValue();
-    const selectedModelProperties = this.selectedModelProperties.getValue();
-    const selectedQuantityFieldMappings = this.selectedQuantityFieldMappings.getValue();
-    const selectedToiBuilderProperties = this.selectedToiBuilderProperties.getValue();
-  
     return {
       selectedItemTypes: selectedItemTypes.map((itemType) => itemType.id),
       selectedProperties: selectedModelProperties.map((property) => property.id),
@@ -145,24 +124,24 @@ export class AddModelDialogService implements OnDestroy {
   }
 
   setSelectedItemTypes(itemTypes: ItemType[]) {
-    if(this.selectedTemplate.getValue()) this.templateEdited.next(true);
+    if (this.selectedTemplate.getValue()) this.templateEdited.next(true);
     this.selectedItemTypes.next(itemTypes);
   }
 
   setSelectedProperties(selectedModelProperties: PropertyInfo[]) {
-    if(this.selectedTemplate.getValue()) this.templateEdited.next(true);
+    if (this.selectedTemplate.getValue()) this.templateEdited.next(true);
     this.selectedModelProperties.next(selectedModelProperties);
     this.reconcileSelectedQuantityFieldMappings(selectedModelProperties);
     this.reconcileSelectedToiBuilderProperties(selectedModelProperties);
   }
 
   setSelectedQuantityFieldMappings(selectedQuantityFieldMappings: SelectedQuantityFieldMapping[]) {
-    if(this.selectedTemplate.getValue()) this.templateEdited.next(true);
+    if (this.selectedTemplate.getValue()) this.templateEdited.next(true);
     this.selectedQuantityFieldMappings.next(selectedQuantityFieldMappings);
   }
 
   setSelectedToiBuilderProperties(selectedToiBuilderProperties: string[]) {
-    if(this.selectedTemplate.getValue()) this.templateEdited.next(true);
+    if (this.selectedTemplate.getValue()) this.templateEdited.next(true);
     this.selectedToiBuilderProperties.next(selectedToiBuilderProperties);
   }
 
