@@ -10,6 +10,8 @@ import { TranslocoService } from '@ngneat/transloco';
 import { QuantityCellTemplateComponent } from './grid-templates/quantity-cell-template.component';
 import { FrequencyCellTemplateComponent } from './grid-templates/frequency-cell-template.component';
 import { Constants } from '../../../util/constants';
+import { SourceCellTemplateComponent } from './grid-templates/source-cell-template.component';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 export enum CalculationBaseTypeCombination {
   CountAndLength,
   All,
@@ -255,6 +257,19 @@ export class AssemblyDetailsGridColumnDefinition {
     width: 120,
   });
 
+  source = createColumnOptions({
+    dataField: 'catalog',
+    caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.source'),
+    customCellTemplate: {
+      templateName: 'sourceTemplate',
+      component: SourceCellTemplateComponent,
+    },
+    allowSorting: false,
+    allowFiltering: true,
+    calculateFilterExpression: this.catalogFilterExpression,
+  });
+
+
   getQuantityValidations() {
     let validationRules = [];
     validationRules.push(
@@ -324,6 +339,18 @@ export class AssemblyDetailsGridColumnDefinition {
         ...rowData.sanitizedProps,
         [key]: null,
       };
+    }
+  }
+
+  catalogFilterExpression(value) {
+    if (value === Catalog.CustomAssembly || value === Catalog.Custom) {
+      return [['Catalog', '=', Catalog.Custom], 'and', ['IsAssembly', '=', value === Catalog.CustomAssembly]];
+    } else if (value === Catalog.Luckins) {
+      return [['Catalog', '=', Catalog.Luckins], 'or', ['Catalog', '=', Catalog.TopazComponent]];
+    } else if (value === Catalog.TopazNaElectrical) {
+      return [['Catalog', '=', Catalog.TopazNaElectrical], 'or', ['Catalog', '=', Catalog.TopazComponent]];
+    } else {
+      return ['Catalog', '=', value];
     }
   }
 }

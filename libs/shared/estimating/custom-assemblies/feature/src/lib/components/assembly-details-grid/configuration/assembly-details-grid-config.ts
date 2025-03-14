@@ -39,6 +39,7 @@ export class AssemblyDetailsGridConfig {
       this.columnDefinitions.finish,
       this.columnDefinitions.totalPrice,
       this.columnDefinitions.totalLabor,
+      this.columnDefinitions.source,
     ];
 
     if (assemblyCategory === AssemblyCategory.Designation) {

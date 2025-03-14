@@ -77,7 +77,8 @@
     "material":"[Material]",
     "finish" :"[Finish]",
     "totalPrice": "[Total Price]",
-    "totalLabor": "[Total Labor (Hrs)]"
+    "totalLabor": "[Total Labor (Hrs)]",
+    "source": "Quelle"
   },
   "assembliesBuilder": {
     "closeDialogTitle": "Verlassen?",

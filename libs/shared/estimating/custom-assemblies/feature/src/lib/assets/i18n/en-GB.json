@@ -77,7 +77,8 @@
     "material":"Material",
     "finish" :"Finish",
     "totalPrice": "Total Price",
-    "totalLabor": "Total Labour (Hrs)"
+    "totalLabor": "Total Labour (Hrs)",
+    "source": "Source"
   },
   "assembliesBuilder": {
     "closeDialogTitle": "Leave?",
