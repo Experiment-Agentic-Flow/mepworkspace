@@ -5,9 +5,9 @@ import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
-import { ItemFormCostRowComponent } from 'libs/ecui/shared/components/src/item-form-cost-row/item-form-cost-row.component';
-import { ItemFormGrandRowComponent } from 'libs/ecui/shared/components/src/item-form-grand-row/item-form-grand-row.component';
-import { ItemFormItemRowComponent } from 'libs/ecui/shared/components/src/item-form-item-row/item-form-item-row.component';
+import { ItemFormCostRowComponent } from './item-form-cost-row/item-form-cost-row.component';
+import { ItemFormGrandRowComponent } from './item-form-grand-row/item-form-grand-row.component';
+import { ItemFormItemRowComponent } from './item-form-item-row/item-form-item-row.component';
 import { FormsModule } from '@angular/forms';
 
 import { AddEstimateItemComponent } from './add-estimate-item/add-estimate-item.component';
@@ -20,6 +20,8 @@ import { AttributeComponent } from './add-estimate-item/attributes/attribute/att
 import { ContentTreeComponent } from './content-tree/content-tree.component';
 
 import { ScrollingModule } from '@angular/cdk/scrolling';
+import { DataEntryComponent } from './data-entry/data-entry.component';
+import { WbsRowComponent } from './wbs-row/wbs-row'
 
 @NgModule({
   imports: [
@@ -42,7 +44,9 @@ import { ScrollingModule } from '@angular/cdk/scrolling';
     ItemFormItemRowComponent,
     ItemFormCostRowComponent,
     ItemFormGrandRowComponent,
-    ContentTreeComponent
+    ContentTreeComponent,
+    DataEntryComponent,
+    WbsRowComponent,
   ],
   exports: [
     EstimateWbsItemRowComponent,
@@ -52,8 +56,12 @@ import { ScrollingModule } from '@angular/cdk/scrolling';
     ChooseWbsItemComponent,
     TakeoffItemsComponent,
     AttributeComponent,
-    ItemFormItemRowComponent, ItemFormCostRowComponent, ItemFormGrandRowComponent,
-    ContentTreeComponent
+    ItemFormItemRowComponent,
+    ItemFormCostRowComponent,
+    ItemFormGrandRowComponent,
+    ContentTreeComponent,
+    DataEntryComponent,
+    WbsRowComponent
   ]
 })
 export class TwineSharedComponentsModule {
