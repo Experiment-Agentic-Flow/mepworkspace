@@ -77,7 +77,8 @@
     "material":"Matériel",
     "finish" :"Finition",
     "totalPrice": "Prix total",
-    "totalLabor": "Total de la main d'œuvre"
+    "totalLabor": "Total de la main d'œuvre",
+    "source": "Source"
   },
   "assembliesBuilder": {
     "closeDialogTitle": "Quitter?",

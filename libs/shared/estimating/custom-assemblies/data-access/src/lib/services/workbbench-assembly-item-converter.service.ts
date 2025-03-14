@@ -30,7 +30,7 @@ export class WorkbenchAssemblyItemConverterService {
      let assemblyItem = {
       id: Guid.create().toString(), //Temporary id to be replaced by the backend (it is required to make edit individual items on the grid)
       sourceId: item.itemId,
-      source: item.catalog === Catalog.TopazComponent ? ItemSourceType.Topaz : ItemSourceType.ContentListManager,
+      source: item.catalog,
       calculationBase: item.assemblyItemCalculationBase,
       //Used to display the proper icon in the grid
       measureType: item.measureType?.toLowerCase() === MeasureType.Length.toLowerCase() ? MeasureType.Length : MeasureType.Count, 

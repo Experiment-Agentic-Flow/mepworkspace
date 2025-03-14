@@ -1,5 +1,5 @@
 import { Injectable } from "@angular/core";
-import { CalculationBaseType } from "@hcworkspace/data-models/estimate-models";
+import { CalculationBaseType, Catalog } from "@hcworkspace/data-models/estimate-models";
 import { AssemblyItemUi, ItemSourceType, MeasureType } from "@hcworkspace/shared/estimating/custom-assemblies/model";
 import { Guid } from "guid-typescript";
 
@@ -30,7 +30,7 @@ export class ItemLibraryConverterService {
     let assemblyItem = {
       id: Guid.create().toString(), //Temporary id to be replaced by the backend (it is required to make edit individual items on the grid)
       sourceId: itemData0.id,
-      source: ItemSourceType.ContentListManager,
+      source: Catalog.ItemLibrary,
       calculationBase:
         itemData0.itemProps.measureType.toLowerCase() === MeasureType.Length.toLowerCase()
           ? CalculationBaseType.Length
