@@ -1,18 +1,19 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { PurchaseListDetailsComponent } from './purchase-list-details.component';
-import { CUSTOM_ELEMENTS_SCHEMA, Directive, ElementRef, Input } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, fromEvent, of, Subject } from 'rxjs';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { IndustryType, PurchaseList, SearchLoadTypes, SortOrder } from '@hcworkspace/sxmobile/projects/model';
 import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/feature';
-import { FiltersPopupContentComponent } from "../filters-popup/filters-popup-content/filters-popup-content.component";
+import { FiltersPopupContentComponent } from '../filters-popup/filters-popup-content/filters-popup-content.component';
+import { ButtonComponent } from '../../../../../../shared/feature/src/lib/components/button/button.component';
 const mockProduct = { id: '1', name: 'Product A', quantity: 3, thumbnail: 'thumbnail1' };
 
 @Directive({
   selector: '[mepSpinner]',
-  standalone: false
+  standalone: false,
 })
 class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
@@ -139,6 +140,14 @@ describe('PurchaseListDetailsComponent', () => {
     projectsFacade.selectedProduct$ = of(mockProduct);
     component.ngOnInit();
     expect(component.selectedProduct).toEqual(mockProduct);
+  });
+
+  it('should set total filters', () => {
+    const activeFiltersCount = 4;
+    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    projectsFacade.getActiveFiltersCount$ = of(activeFiltersCount);
+    component.ngOnInit();
+    expect(component.totalFilters).toEqual(activeFiltersCount);
   });
 
   describe('setIndustry', () => {
@@ -280,6 +289,12 @@ describe('PurchaseListDetailsComponent', () => {
     component['selectedSortOrder'] = SortOrder.DESC;
 
     expect(component.sortSecondBtn).toEqual(SortOrder.ASC);
+  });
+
+  it('should return filtersButtonText filters with total', () => {
+    const totalFiltersValue = 1;
+    component.totalFilters = totalFiltersValue;
+    expect(component.filtersButtonText).toEqual(`${PopupTypes.Filters} (${totalFiltersValue})`);
   });
 
   it('should return DESC for sortSecondBtn when selectedSortOrder is ASC', () => {
@@ -499,14 +514,24 @@ describe('PurchaseListDetailsComponent', () => {
       component.onExtendFooter(false);
       expect(component.extendFooter).toBeFalsy();
     });
+
+    it('Should call change active', () => {
+      const popupControlService = TestBed.inject(PopupControlService);
+      popupControlService.showFiltersPopup = new BehaviorSubject(false);
+      component.filtersBtn = {
+        active: true,
+        changeActive: jest.fn(),
+      } as unknown as ButtonComponent;
+      const changeActiveSpy = jest.spyOn(component.filtersBtn, 'changeActive');
+      component.ngOnInit();
+      expect(changeActiveSpy).toHaveBeenCalled();
+    });
   });
 
   describe('isClearFiltersButtonEnabled', () => {
     it('should return true if at least one filter item is active', () => {
       component.filters = {
-        filterConfig: [
-          { items: [{ active: false }, { active: true }] },
-        ],
+        filterConfig: [{ items: [{ active: false }, { active: true }] }],
       } as FiltersPopupContentComponent;
 
       expect(component.isClearFiltersButtonEnabled).toBe(true);
@@ -514,9 +539,7 @@ describe('PurchaseListDetailsComponent', () => {
 
     it('should return false if no filter items are active', () => {
       component.filters = {
-        filterConfig: [
-          { items: [{ active: false }, { active: false }] },
-        ],
+        filterConfig: [{ items: [{ active: false }, { active: false }] }],
       } as FiltersPopupContentComponent;
 
       expect(component.isClearFiltersButtonEnabled).toBe(false);
@@ -532,7 +555,6 @@ describe('PurchaseListDetailsComponent', () => {
   });
 
   describe('handleFiltersBtnClick', () => {
-
     beforeEach(() => {
       jest.clearAllMocks();
     });
