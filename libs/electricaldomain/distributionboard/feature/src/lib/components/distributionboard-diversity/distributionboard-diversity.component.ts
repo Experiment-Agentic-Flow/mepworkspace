@@ -545,9 +545,8 @@ export class DistributionboardDiversityComponent {
 
     if (!this.diversity || !isValid) { return; }
 
-    this.distributionBoardFacade.updateManualDiversityL2(loadCurrentL2!);
+    this.distributionBoardFacade.updateLoadCurrentL2(loadCurrentL2!);
   }
-
 
   onLoadCurrentL3Editing(model: NgModel, diversityOptions: DiversityOptions): void {
 
