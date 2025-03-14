@@ -60,7 +60,11 @@ let applicationSettingsApi: ApplicationSettingsApi;
       },
       totalLabor: {
         dataField: 'labor',
-      }
+      },
+      source: {
+        dataField: 'source',
+      },
+
     });
     TestBed.configureTestingModule({
       imports: [],
@@ -75,7 +79,10 @@ let applicationSettingsApi: ApplicationSettingsApi;
 
   describe('getGridOptions', () => {
     it('should provide the right columns to the grid including quotedItem if Assembly category is Designation', () => {
-      const dataFields = ['isQuotedItem','itemDescription', 'size', 'base', 'quantity', 'frequency', 'catalogNumber', 'manufacturerName', 'installationType', 'color', 'material', 'finish','price', 'labor'];
+      const dataFields = [
+        'isQuotedItem','itemDescription', 'size', 'base', 'quantity', 'frequency', 
+        'catalogNumber', 'manufacturerName', 'installationType', 'color', 'material', 'finish','price', 'labor', 'source'
+      ];
       const config = TestBed.inject(AssemblyDetailsGridConfig);
 
       const options = config.getGridOptions(AssemblyCategory.Designation);
@@ -87,7 +94,10 @@ let applicationSettingsApi: ApplicationSettingsApi;
     });
 
     it('should provide the right columns to the grid not including quotedItem if Assembly category is Assembly', () => {
-      const dataFields = ['itemDescription', 'size', 'base', 'quantity', 'frequency', 'catalogNumber', 'manufacturerName', 'installationType', 'color', 'material', 'finish','price', 'labor'];
+      const dataFields = [
+        'itemDescription', 'size', 'base', 'quantity', 'frequency', 'catalogNumber', 'manufacturerName', 
+        'installationType', 'color', 'material', 'finish','price', 'labor', 'source',
+      ];
       const config = TestBed.inject(AssemblyDetailsGridConfig);
 
       const options = config.getGridOptions(AssemblyCategory.Assembly);

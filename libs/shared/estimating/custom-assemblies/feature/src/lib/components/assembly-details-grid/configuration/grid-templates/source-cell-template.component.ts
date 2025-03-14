@@ -65,7 +65,7 @@ export class SourceCellTemplateComponent extends BaseCellTemplateComponent {
       return Catalog.TopazComponent;
     }
 
-    if (item.source === AssemblyItemSourceType.ContentListManager) {
+    if (item.source === ItemSourceType.ContentListManager) {
       return 'CustomLibrary';
     }  
     else {

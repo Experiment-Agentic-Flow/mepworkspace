@@ -1,123 +1,111 @@
 import { TestBed } from '@angular/core/testing';
-import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
-import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { Catalog, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
-import { StateService } from '../../../application-services/state.service';
-import { SourceCellTemplateComponent } from './source-cell-template/source-cell-template.component';
+import { SourceCellTemplateComponent } from './source-cell-template.component';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { signal } from '@angular/core';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { ItemSourceType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 describe('SourceCellTemplateComponent', () => {
-  const stateServiceStub = MockService(StateService, {
-    contentViewType$: EMPTY,
-  });
 
   beforeEach(async () => {
+
+    const estimatesApi = MockService(EstimatesApi,{
+      selectedEstimateIndustry: signal(DiscriminatorIndustry.Electrical),
+    });
+
+    const featureFlagsApi  = MockService(FeatureFlagsApi, {
+      isUkLicense : signal(false),
+    });
+
     await TestBed.configureTestingModule({
-      declarations: [SourceCellTemplateComponent],
-      providers: [{ provide: StateService, useFactory: () => stateServiceStub }],
+      imports: [SourceCellTemplateComponent],
+      providers: [
+        { provide: EstimatesApi, useFactory: () => estimatesApi },
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi }
+      ],
     }).compileComponents();
+
+    TestBed.overrideComponent(SourceCellTemplateComponent, {
+          set: {
+            imports: [],
+          }
+        });
   });
 
   describe('getSourceText', () => {
-    it("should return catalog as EstimateAssembly if line item's catalog is custom and line item is assembly", () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.contentViewType$ = of(ContentViewType.UK);
+    it("should return catalog as Luckins if line item's source is Topaz and region is UK", () => {
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      estimatesApi.selectedEstimateIndustry = signal(DiscriminatorIndustry.Electrical);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.isUkLicense = signal(true);
       const fixture = TestBed.createComponent(SourceCellTemplateComponent);
 
-      const catalog = fixture.componentInstance.getSourceText(<EstimateLineItem>{
-        isAssembly: true,
-        catalog: Catalog.Custom,
-      });
-
-      expect(catalog).toEqual(Catalog.EstimateAssembly);
-    });
-
-    it("should return catalog as EstimateItems if line item's catalog is custom and line item is not an assembly", () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.contentViewType$ = of(ContentViewType.UK);
-      const fixture = TestBed.createComponent(SourceCellTemplateComponent);
-
-      const catalog = fixture.componentInstance.getSourceText(<EstimateLineItem>{
-        isAssembly: false,
-        catalog: Catalog.Custom,
-      });
-
-      expect(catalog).toEqual('EstimateItems');
-    });
-
-    it("should return catalog as same as line item's catalog if line item is not assembly", () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.contentViewType$ = of(ContentViewType.UK);
-      const fixture = TestBed.createComponent(SourceCellTemplateComponent);
-
-      const catalog = fixture.componentInstance.getSourceText(<EstimateLineItem>{
-        isAssembly: false,
-        catalog: Catalog.Topaz,
-      });
-
-      expect(catalog).toEqual(Catalog.Topaz);
-    });
-
-    it("should return catalog as same as line item's catalog if line item's catalog is not custom", () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.contentViewType$ = of(ContentViewType.UK);
-      const fixture = TestBed.createComponent(SourceCellTemplateComponent);
-
-      const catalog = fixture.componentInstance.getSourceText(<EstimateLineItem>{
-        isAssembly: true,
-        catalog: Catalog.Assemblies,
-      });
-
-      expect(catalog).toEqual(Catalog.Assemblies);
-    });
-
-    it("should return catalog as Luckins if line item's catalog is Topaz Component and region is UK", () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.contentViewType$ = of(ContentViewType.UK);
-      const fixture = TestBed.createComponent(SourceCellTemplateComponent);
-
-      const catalog = fixture.componentInstance.getSourceText(<EstimateLineItem>{
-        catalog: Catalog.TopazComponent,
+      const catalog = fixture.componentInstance.getSourceText({
+        source: ItemSourceType.Topaz,
       });
 
       expect(catalog).toEqual(Catalog.Luckins);
     });
 
-    it("should return catalog as same as line item's catalog if line item's catalog is not Topaz Component", () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.contentViewType$ = of(ContentViewType.UK);
+    it("should return catalog as TopazComponent if line item's source is Topaz and region is not UK", () => {
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      estimatesApi.selectedEstimateIndustry = signal(DiscriminatorIndustry.Electrical);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.isUkLicense = signal(false);
       const fixture = TestBed.createComponent(SourceCellTemplateComponent);
 
-      const catalog = fixture.componentInstance.getSourceText(<EstimateLineItem>{
-        catalog: Catalog.Assemblies,
-      });
-
-      expect(catalog).toEqual(Catalog.Assemblies);
-    });
-
-    it("should return catalog as same as line item's catalog if region is not UK", () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.contentViewType$ = of(ContentViewType.NAElectrical);
-      const fixture = TestBed.createComponent(SourceCellTemplateComponent);
-
-      const catalog = fixture.componentInstance.getSourceText(<EstimateLineItem>{
-        catalog: Catalog.TopazComponent,
+      const catalog = fixture.componentInstance.getSourceText({
+        source: ItemSourceType.Topaz,
       });
 
       expect(catalog).toEqual(Catalog.TopazComponent);
     });
 
-    it("should return CustomLibrary when catalog is ItemLibrary", () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.contentViewType$ = of(ContentViewType.NAElectrical);
+    it("should return catalog as TopazComponent if line item's source is Topaz and region is not UK and selectedEstimateIndustry Mechanical", () => {
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      estimatesApi.selectedEstimateIndustry = signal(DiscriminatorIndustry.Mechanical);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.isUkLicense = signal(false);
       const fixture = TestBed.createComponent(SourceCellTemplateComponent);
 
-      const catalog = fixture.componentInstance.getSourceText(<EstimateLineItem>{
-        catalog: Catalog.ItemLibrary,
+      const catalog = fixture.componentInstance.getSourceText({
+        source: ItemSourceType.Topaz,
       });
 
-      expect(catalog).toEqual('CustomLibrary');
+      expect(catalog).toEqual(Catalog.TopazComponent);
     });
+
+
+    it("should return Custom Library if line item's source is ContentListManager", () => {
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      estimatesApi.selectedEstimateIndustry = signal(DiscriminatorIndustry.Electrical);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.isUkLicense = signal(false);
+      const fixture = TestBed.createComponent(SourceCellTemplateComponent);
+
+      const catalog = fixture.componentInstance.getSourceText({
+        source: ItemSourceType.ContentListManager,
+      });
+
+      expect(catalog).toEqual("CustomLibrary");
+    });
+
+    it("should return The items source if not any of the other conditions", () => {
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      estimatesApi.selectedEstimateIndustry = signal(DiscriminatorIndustry.Electrical);
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      featureFlagsApi.isUkLicense = signal(true);
+      const fixture = TestBed.createComponent(SourceCellTemplateComponent);
+
+      const catalog = fixture.componentInstance.getSourceText({
+        source: "test source",
+      });
+
+      expect(catalog).toEqual("test source");
+    });
+
+  
   });
 });

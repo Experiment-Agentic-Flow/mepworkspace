@@ -11,7 +11,10 @@ describe('FeatureFlagsApiService', () => {
   let featureFlagsFacade;
 
   beforeEach(() => {
-    featureFlagsFacade = { featureFlagData$: of({ testFeature: true }) };
+    featureFlagsFacade = { 
+      featureFlagData$: of({ testFeature: true }),
+      isUkLicenseFlag$: of(true), 
+    };
 
     TestBed.configureTestingModule({
       providers: [
@@ -43,6 +46,16 @@ describe('FeatureFlagsApiService', () => {
       const result = subject.getFlagStatus('testFeature');
 
       expect(result()).toBe(true);
+    });
+  });
+
+  describe('isUkLicense ', () => {
+    it('should provide isUkLicense flag data', () => {
+      const subject = TestBed.inject(FeatureFlagsApiService);
+
+      const result = subject.isUkLicense();
+
+      expect(result).toBe(true);
     });
   });
 });
