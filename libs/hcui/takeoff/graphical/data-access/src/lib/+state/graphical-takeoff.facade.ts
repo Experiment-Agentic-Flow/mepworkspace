@@ -57,7 +57,11 @@ export class GraphicalTakeoffFacade {
     this.store.dispatch(GraphicalTakeoffActions.initializeStateForCreateLineItemsAnnotation());
   }
 
-  updateTakeoff(updateTakeoffInformation: any) {
-    this.store.dispatch(GraphicalTakeoffActions.updateTakeoff(updateTakeoffInformation));
+  updateTakeoff(updateTakeoffInformation: {
+    estimateId: string;
+    estimateLineItemQuantityUpdates: { estimateLineItemId: string; lenght: number; count: number };
+    //annotationsUpdates: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
+  }) {
+    this.store.dispatch(GraphicalTakeoffActions.updateTakeoff({ updateTakeoffInformation }));
   }
 }

@@ -141,7 +141,11 @@ export const updateScaleCompleted = createAction('[TakeoffOrchestrator] Update E
 
 export const updateTakeoff = createAction(
   '[TakeoffOrchestrator] Update Takeoff',
-  props<{ takeoff: { estimateLineItemIdList: string[]; annotationGroupIdList: string[]; estimateId: string } }>()
+  props<{ updateTakeoffInformation: {
+    estimateId: string;
+    estimateLineItemQuantityUpdates: { estimateLineItemId: string; lenght: number; count: number };
+    //annotationsUpdates: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
+  } }>()
 );
 
 export const updateTakeoffCompleted = createAction('[TakeoffOrchestrator] Update Takeoff Completed');
