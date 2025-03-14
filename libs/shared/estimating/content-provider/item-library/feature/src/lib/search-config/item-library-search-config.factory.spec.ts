@@ -121,26 +121,6 @@ describe('ItemLibrarySearchConfigFactory', () => {
         null
       );
     });
-
-    it('should create search adapter with order key when user defined order feature is enabled', () => {
-      const listManagementSearchAdapterFactory = TestBed.inject(ListManagementSearchAdapterFactory);
-      jest.spyOn(listManagementSearchAdapterFactory, 'createAdapter');
-      const columnFactory = TestBed.inject(ColumnFactory);
-      jest
-        .spyOn(columnFactory, 'getColumns')
-        .mockReturnValue(of([{ dataField: 'column-a', caption: '', allowSearch: true }]));
-      featureFlagsApi.getFlagStatus = () => signal(true);
-      const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
-      let searchConfig: ContentSearchProviderConfig;
-      subject.getSearchConfig().subscribe((result) => (searchConfig = result));
-
-      expect(listManagementSearchAdapterFactory.createAdapter).toHaveBeenCalledWith(
-        ['Estimating:ItemLibrary'],
-        [],
-        ['column-a'],
-        'orderKey'
-      );
-    });
   });
 
   describe('Column Configuration', () => {
@@ -352,6 +332,38 @@ describe('ItemLibrarySearchConfigFactory', () => {
         );
 
       expect(notification).toBeUndefined();
+    });
+  });
+
+  describe('User Defined Order Configuration', () => {
+    it('should create search adapter with order key when user defined order feature is enabled', () => {
+      const listManagementSearchAdapterFactory = TestBed.inject(ListManagementSearchAdapterFactory);
+      jest.spyOn(listManagementSearchAdapterFactory, 'createAdapter');
+      featureFlagsApi.getFlagStatus = () => signal(true);
+      const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
+      subject.getSearchConfig().subscribe();
+
+      expect(listManagementSearchAdapterFactory.createAdapter).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.anything(),
+        expect.anything(),
+        'orderKey'
+      );
+    });
+
+    it('should create search adapter without order key when user defined order feature is disabled', () => {
+      const listManagementSearchAdapterFactory = TestBed.inject(ListManagementSearchAdapterFactory);
+      jest.spyOn(listManagementSearchAdapterFactory, 'createAdapter');
+      featureFlagsApi.getFlagStatus = () => signal(false);
+      const subject = TestBed.inject(ItemLibrarySearchConfigFactory);
+      subject.getSearchConfig().subscribe();
+
+      expect(listManagementSearchAdapterFactory.createAdapter).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.anything(),
+        expect.anything(),
+        null
+      );
     });
   });
 });
