@@ -3,5 +3,12 @@
     "name": "Assembly Description",
     "path": "Folder Path"
   },
-  "providerName": "Assembly Library"
+  "designationColumns": {
+    "name": "Name",
+    "path": "Folder Path"
+  },
+  "providerName": "Assembly Library",
+  "designationProviderName": "Designation",
+  "beginYourSearchTextTitle": "Select a List",
+  "beginYourSearchTextMessage": "Select a list on the left to see your designations"
 }

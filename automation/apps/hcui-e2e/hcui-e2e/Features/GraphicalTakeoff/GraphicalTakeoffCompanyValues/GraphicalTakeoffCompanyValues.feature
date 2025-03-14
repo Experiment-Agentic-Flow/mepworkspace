@@ -61,3 +61,15 @@ Scenario: Takeoff a Favorites item with company labor in graphical with Neca Lab
   Examples:
   | regionIndustry | MyContent                  | TypeOfItem |
   | USElec         | Item Library-Trade Service | Trade Service |
+
+Scenario: Takeoff a Trade Service item with company discount multiplier and update with user discount multiplier in Summary 
+  Given the estimator for <regionIndustry> has logged in
+  And selects the menu from <MyContent>
+  And the estimator adds company value for discount multiplier for a Trade Service item
+  And the estimator creates an estimate and takes off in canvas a Trade Service item with company discount multiplier
+  When the estimator updates the company discount multiplier with user discount multiplier in Summary
+  Then the Summary and Audit Trail values are calculated using user discount multiplier values
+
+  Examples:
+  | regionIndustry | MyContent                  | TypeOfItem |
+  | USElec         | Item Library-Trade Service | Trade Service |

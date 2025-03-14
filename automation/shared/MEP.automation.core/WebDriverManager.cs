@@ -108,7 +108,7 @@ namespace MEP.automation.core
 
         WebDriversCache.TryAdd(featureDriverKey, webDriver);
 
-        webDriver.Navigate().GoToUrl(env.BaseUrl + "/?automation=true");
+        webDriver.Navigate().GoToUrl(env.BaseUrl + "/login?automation=true");
       }
 
       ActiveDriverKey = featureDriverKey;

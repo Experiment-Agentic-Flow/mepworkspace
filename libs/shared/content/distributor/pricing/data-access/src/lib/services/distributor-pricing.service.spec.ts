@@ -9,10 +9,9 @@ import {
   PublishItemsForDistributorPricingResponse,
   SelectedPriceItemsCountDetails,
 } from '@hcworkspace/shared/content/distributor/pricing/model';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { MockService } from 'ng-mocks';
 import CustomStore from 'devextreme/data/custom_store';
-import $ from 'jquery';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 describe('DistributorPricingService', () => {
   const getStore = (options: any) => {
@@ -39,10 +38,10 @@ describe('DistributorPricingService', () => {
         DistributorPricingService,
         { provide: PRICING_MANAGER_BASE_URI, useFactory: () => 'https://distributorPricing' },
         {
-          provide: LogsFacade,
+          provide: MepToastService,
           useFactory: () =>
-            MockService(LogsFacade, {
-              saveLog() {},
+            MockService(MepToastService, {
+              error() {},
             }),
         },
       ],
@@ -221,24 +220,24 @@ describe('DistributorPricingService', () => {
 
       expect(beforeSendOptions.headers.Authorization).toEqual('Bearer token');
     });
+  });
 
-    it('should handle all request error', () => {
-      const distributorPricingService = TestBed.inject(DistributorPricingService);
-      const logsFacade = TestBed.inject(LogsFacade);
+  it('should handle all request error', () => {
+    const distributorPricingService = TestBed.inject(DistributorPricingService);
+    const mepToastService = TestBed.inject(MepToastService);
 
-      const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
-      jest.spyOn(logsFacade, 'saveLog');
+    const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValue(getStore(options));
+    jest.spyOn(mepToastService, 'error');
 
-      distributorPricingService.getPricingResultsDataSource({
-        pricingRequestId: 'pricingRequest-id',
-        authorizationToken: 'token',
-      });
-      createStoreSpy.mock.calls[0][0].errorHandler(<any>{
-        message: 'error',
-      });
-
-      expect(logsFacade.saveLog).toHaveBeenCalledWith('There was an issue with the request: error', 'error');
+    distributorPricingService.getPricingResultsDataSource({
+      pricingRequestId: 'pricingRequest-id',
+      authorizationToken: 'token',
     });
+    createStoreSpy.mock.calls[0][0].errorHandler(<any>{
+      message: 'error',
+    });
+
+    expect(mepToastService.error).toHaveBeenCalledWith('Something went wrong. Please try again later.');
   });
 
   describe('acceptDistributorPrice', () => {
