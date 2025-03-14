@@ -100,7 +100,7 @@ describe('Assemblies Reducer', () => {
   });
 
   describe('addSearchItemSuccess', () => {
-    it('should a new AssemblyItemUi to state', () => {
+    it('should add a new AssemblyItemUi to state and set isSpinnerVisible to false', () => {
       const newAssemblyItem: AssemblyItemUi = {
         id: '1',
         itemDescription: 'Item 1',
@@ -128,6 +128,7 @@ describe('Assemblies Reducer', () => {
 
       expect(newState).toEqual({
         ...initialState,
+        isSpinnerVisible: false,
         assemblyItems: [
           {
             id: '1',
@@ -157,7 +158,7 @@ describe('Assemblies Reducer', () => {
   });
 
   describe('addSearchedAssemblyItemsSuccess', () => {
-    it('should add an array of new AssemblyItemUi items to state', () => {
+    it('should add an array of new AssemblyItemUi items to state and set isSpinnerVisible to false', () => {
       const newAssemblyItems: any = [{id: '1',  itemDescription: 'Item 1'}, {id: '2',  itemDescription: 'Item 2'}]
       const action = AssembliesActions.addSearchedAssemblyItemsSuccess({ assemblyItems: newAssemblyItems });
       const newState = reducer(initialState, action);
@@ -165,6 +166,7 @@ describe('Assemblies Reducer', () => {
       expect(newState).toEqual({
         ...initialState,
         assemblyItems: [ {id: '1',  itemDescription: 'Item 1'}, {id: '2',  itemDescription: 'Item 2'} ],
+        isSpinnerVisible: false,
       });
     });
   });
@@ -321,25 +323,21 @@ describe('Assemblies Reducer', () => {
     });
   });
 
-  describe('saveAssembly', () => {
-    it('should set isSpinnerVisible on true', () => {
-      const expectedItem = true;
+  [
+    'saveAssembly',
+    'saveNewAssembly',
+    'addSearchedAssemblyItems',
+    'addSearchItem'
+  ].forEach((action) => {
+    describe(action, () => {
+      it('should set isSpinnerVisible on true', () => {
+        const expectedItem = true;
 
-      const selectAssemblyAction = AssembliesActions.saveAssembly({ name: 'name', assemblyItems: [] });
+        const selectAssemblyAction = AssembliesActions[action]({ name: 'name', assemblyItems: [] });
 
-      const newState = reducer(initialState, selectAssemblyAction);
-      expect(newState).toEqual({ ...initialState, isSpinnerVisible: expectedItem });
-    });
-  });
-
-  describe('saveNewAssembly', () => {
-    it('should set isSpinnerVisible on true', () => {
-      const expectedItem = true;
-
-      const selectAssemblyAction = AssembliesActions.saveNewAssembly({ name: 'name', assemblyCategory: '', assemblyItems: [] });
-
-      const newState = reducer(initialState, selectAssemblyAction);
-      expect(newState).toEqual({ ...initialState, isSpinnerVisible: expectedItem });
+        const newState = reducer(initialState, selectAssemblyAction);
+        expect(newState).toEqual({ ...initialState, isSpinnerVisible: expectedItem });
+      });
     });
   });
 
