@@ -2,18 +2,16 @@ import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import {
   ApplicationSettings,
-  DiscriminatorIndustry,
   Region,
   RegionalSettings,
 } from '@hcworkspace/shared/application-settings/model';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { Observable, of, throwError } from 'rxjs';
-
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { ApplicationSettingsService } from '../../services/application-settings.service';
 import { RegionalSettingsService } from '../../services/regional-settings.service';
@@ -27,7 +25,7 @@ describe('ApplicationSettingsEffects', () => {
   let applicationSettingsServiceStub: ApplicationSettingsService;
   let regionalSettingsServiceStub: RegionalSettingsService;
   let toastServiceStub: ToastService;
-  let logsFacadeStub: LogsFacade;
+  let mepToastServiceStub: MepToastService;
   let router: Router;
   let applicationSettingsFacadestub: ApplicationSettingsFacade
 
@@ -41,8 +39,8 @@ describe('ApplicationSettingsEffects', () => {
     toastServiceStub = MockService(ToastService);
     spyOnAllFunctions(toastServiceStub);
 
-    logsFacadeStub = MockService(LogsFacade);
-    spyOnAllFunctions(logsFacadeStub);
+    mepToastServiceStub = MockService(MepToastService);
+    spyOnAllFunctions(mepToastServiceStub);
 
     router = MockService(Router);
     spyOnAllFunctions(router);
@@ -70,7 +68,7 @@ describe('ApplicationSettingsEffects', () => {
         { provide: ApplicationSettingsService, useValue: applicationSettingsServiceStub },
         { provide: RegionalSettingsService, useValue: regionalSettingsServiceStub },
         { provide: ToastService, useValue: toastServiceStub },
-        { provide: LogsFacade, useValue: logsFacadeStub },
+        { provide: MepToastService, useValue: mepToastServiceStub },
         { provide: Router, useValue: router },
         provideMockActions(() => actions$)
       ],
@@ -307,13 +305,14 @@ describe('ApplicationSettingsEffects', () => {
       const error = { message: 'error!' };
       jest.spyOn(regionalSettingsServiceStub, 'buildSettings').mockReturnValue(cold('#', {}, error));
 
-      const logsFacadeSpy = jest.spyOn(logsFacadeStub, 'saveLog');
+      const mepToastServiceSpy = jest.spyOn(mepToastServiceStub, 'error');
 
       expect(subject.buildApplicationSettings$).toSatisfyOnFlush(() => {
         expect(subject.buildApplicationSettings$).toBeObservable(
           hot('a', { a: ApplicationSettingsActions.applicationSettingsFailure({ error }) })
         );
-        expect(logsFacadeSpy).toHaveBeenCalled();
+
+        expect(mepToastServiceSpy).toHaveBeenCalled();
       })
     });
   });

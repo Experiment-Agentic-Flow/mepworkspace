@@ -12,8 +12,8 @@
   "angularCompilerOptions": {
     "strictInjectionParameters": true,
     "strictInputAccessModifiers": true,
-    "strictTemplates": true,
+    "strictTemplates": true
   },
-  "exclude": ["src/test.ts", "**/*.spec.ts"],
+  "exclude": ["src/test.ts", "**/*.spec.ts", "jest.config.ts"],
   "include": ["**/*.ts"]
 }

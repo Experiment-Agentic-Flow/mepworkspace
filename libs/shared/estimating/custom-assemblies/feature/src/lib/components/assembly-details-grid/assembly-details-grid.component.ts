@@ -1,6 +1,9 @@
 import {
   Component,
   EventEmitter,
+  Input,
+  OnDestroy,
+  OnInit,
   Output,
   TemplateRef,
   ViewChild,
@@ -10,8 +13,8 @@ import {
 } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { cloneDeep } from 'lodash';
-import { BehaviorSubject } from 'rxjs';
-import { distinctUntilChanged, filter } from 'rxjs/operators';
+import { BehaviorSubject, Subject } from 'rxjs';
+import { distinctUntilChanged, filter, takeUntil } from 'rxjs/operators';
 
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import {
@@ -50,10 +53,13 @@ import { AssemblyDetailsGridConfig } from './configuration/assembly-details-grid
   standalone: true,
   imports: [SharedUserInterfaceMepGridModule, DataLoadErrorComponent],
 })
-export class AssemblyDetailsGridComponent {
+export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   @Output() validateAssembly = new EventEmitter<boolean>();
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @ViewChild('unableLoadDataTemplate') unableLoadDataTemplate: TemplateRef<any>;
+
+  @Input() assemblyCategory: string;
+  unsubscribe$ = new Subject<void>();
 
   gridOptions: MEPGridOptions;
   selectedAssemblyId: string;
@@ -79,11 +85,15 @@ export class AssemblyDetailsGridComponent {
     private assembliesFacade: AssembliesFacade,
     private viewContainerRef: ViewContainerRef,
     private mepGridHelperService: MEPGridHelperService
-  ) {
+  ) { 
     this.configureDelete();
+  }
+
+  ngOnInit(): void {
+    
     this.setupGridOptions();
 
-    this.assembliesFacade.assemblyItems$.pipe(takeUntilDestroyed()).subscribe((assemblyItems) => {
+    this.assembliesFacade.assemblyItems$.pipe(takeUntil(this.unsubscribe$)).subscribe((assemblyItems) => {
       this.idOfLastRemainingLengthOrCountItem = null;
       const firstLengthOrCountItems = [];
       for (const assemblyItem of assemblyItems) {
@@ -105,6 +115,11 @@ export class AssemblyDetailsGridComponent {
 
       // Create a copy of the assemblyItems in the state
       this.assemblyItems = cloneDeep(assemblyItems);
+
+      //makes sure the isQuotedItem property is set otherwise the checkbox shows a dot
+      this.assemblyItems.forEach((assemblyItem) => {
+        assemblyItem.isQuotedItem = assemblyItem.isQuotedItem || false;
+      })
       this.gridOptions.dataSource = this.assemblyItems;
 
       // Unselect the row to avoid corner cases where the assembly "type" is changed but the user can still delete (or not) the row
@@ -114,7 +129,7 @@ export class AssemblyDetailsGridComponent {
 
     this.assembliesFacade.searchForItemsFailed$
       .pipe(
-        takeUntilDestroyed(),
+        takeUntil(this.unsubscribe$),
         filter((searchForItemsFailed) => searchForItemsFailed)
       )
       .subscribe((_) => {
@@ -124,11 +139,12 @@ export class AssemblyDetailsGridComponent {
           this.unableLoadDataTemplate
         );
       });
+
   }
 
   setupGridOptions(): void {
     this.itemArrayStore = new ArrayStore({ key: 'assemblyItemId' });
-    this.gridOptions = this.gridConfig.getGridOptions();
+    this.gridOptions = this.gridConfig.getGridOptions(this.assemblyCategory);
     this.gridOptions.dataSource = new DataSource({ store: this.itemArrayStore, reshapeOnPush: true });
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.editing.mode = 'cell';
@@ -228,6 +244,7 @@ export class AssemblyDetailsGridComponent {
       frequency: updateAssemblyItem.frequency,
       calculationBase: updateAssemblyItem.calculationBase,
       sanitizedProps: updateAssemblyItem.sanitizedProps,
+      isQuotedItem: updateAssemblyItem.isQuotedItem,
     } as AssemblyItemUpdate);
   };
 
@@ -273,4 +290,8 @@ export class AssemblyDetailsGridComponent {
       }
     }
   };
+
+  ngOnDestroy(): void {
+    this.unsubscribe$.next();
+  }
 }

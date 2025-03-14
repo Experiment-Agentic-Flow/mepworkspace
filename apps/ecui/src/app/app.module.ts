@@ -79,7 +79,6 @@ import { OrchestrationEffects } from './+state/orchestration.effects';
 import { estimatesConfig } from './module-configs/estimates.config';
 import { featureFlagsConfig } from './module-configs/feature-flags.config';
 import { formulaEngineConfig } from './module-configs/formula-engine.config';
-import { loggerConfig } from './module-configs/logger.config';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
 import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { TermsStateService } from './module-services/terms-state.service';
@@ -88,7 +87,6 @@ import {
   StateService as GraphicalTakeoffStateServiceInterface,
 } from '@hcworkspace/ecui/graphical-takeoff/feature';
 import {
-  StateService as EcuiSharedComponentsStateServiceInterface,
   TwineSharedComponentsModule,
 } from '@hcworkspace/ecui/shared/components';
 import {
@@ -143,7 +141,6 @@ import { StateService as SharedGraphicalTakeoffMainFeatureStateServiceInterface 
 import { StateService as GraphicalTakeoffSettingsStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-feature';
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/gainsight/util';
 import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
@@ -163,7 +160,6 @@ import { viewsConfig } from './module-configs/views.config';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
 import { EcuiGraphicalTakeoffStateService } from './module-services/ecui-graphical-takeoff-state.service';
-import { EcuiSharedComponentsStateService } from './module-services/ecui-shared-components-state.service';
 import { EcuiSharedCostLibraryStateService } from './module-services/ecui-shared-cost-library-state.service';
 import { EcuiSharedEstimatesStateService } from './module-services/ecui-shared-estimates-state.service';
 import { EcuiSharedTakeoffCalculatorStateService } from './module-services/ecui-shared-takeoff-calculator-state.service';
@@ -224,7 +220,6 @@ const env = browserWindow['__environment'] || {};
     },
     provideTranslocoLocale(),
     ApplicationSettingsFacade,
-    { provide: EcuiSharedComponentsStateServiceInterface, useExisting: EcuiSharedComponentsStateService },
     { provide: EcuiSharedCostLibraryStateServiceInterface, useExisting: EcuiSharedCostLibraryStateService },
     { provide: EcuiSharedEstimatesStateServiceInterface, useExisting: EcuiSharedEstimatesStateService },
     { provide: EcuiUiCommonStateServiceInterface, useExisting: EcuiUiCommonStateService },
@@ -353,7 +348,6 @@ const env = browserWindow['__environment'] || {};
     EffectsModule.forRoot([LoginOrchestrationEffects, OrchestrationEffects, MepAuthenticateEffects]),
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     SharedMepLicenseFeatureModule,
-    SharedLegacyLoggerModule.forRoot(loggerConfig),
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
     SharedTermsOfServiceDataAccessModule,
     SharedApplicationLoginOrchestrationDataAccessModule,

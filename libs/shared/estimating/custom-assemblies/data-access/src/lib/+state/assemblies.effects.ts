@@ -23,12 +23,13 @@ import { CustomAssembliesApi } from '@hcworkspace/shared/estimating/custom-assem
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { TrimbleContentExplorerApi } from '@hcworkspace/shared/estimating/item-library/api';
 import { AssembliesService } from '../services/assemblies.service';
-import { ASSEMBLY_CATEGORIES, ROUTE_PATHS } from '../util/constants';
+import { ROUTE_PATHS } from '../util/constants';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesFacade } from './assemblies.facade';
 import { AssembliesHelper } from './assemblies.helper';
 import { ItemConverterFactoryService } from '../services/item-converter-factory,service';
 import { AssembliesContentSearchProviders } from '../services/assemblies-content-search-providers';
+import { AssemblyCategory } from '../util/assembly-category.enum';
 
 @Injectable()
 export class AssembliesEffects {
@@ -89,7 +90,7 @@ export class AssembliesEffects {
     this.actions$.pipe(
       ofType(AssembliesActions.loadAssemblyItemsSuccess),
       switchMap((action) => {
-        if (action.assemblyCategory === ASSEMBLY_CATEGORIES.DESIGNATION) {
+        if (action.assemblyCategory === AssemblyCategory.Designation) {
           this.router.navigate([ROUTE_PATHS.DESIGNATION_BUILDER]);
         }
         else{
@@ -217,7 +218,7 @@ export class AssembliesEffects {
       this.actions$.pipe(
         ofType(AssembliesActions.createAssembly),
         tap((action) => {
-          if (action.assemblyCategory === ASSEMBLY_CATEGORIES.DESIGNATION) {
+          if (action.assemblyCategory === AssemblyCategory.Designation) {
             this.router.navigate([ROUTE_PATHS.DESIGNATION_BUILDER])
           }
           else{
@@ -393,13 +394,13 @@ export class AssembliesEffects {
         const deleteAssemblyId = action.assemblyId;
         return this.assembliesService.deleteAssembly(deleteAssemblyId).pipe(
           map(() => {
-            (action.assemblyCategory === ASSEMBLY_CATEGORIES.DESIGNATION) ?
+            (action.assemblyCategory === AssemblyCategory.Designation) ?
               this.toastService.success(this.translocoService.translate('assemblies.assembliesGrid.successDeleteDesignation'))
               : this.toastService.success(this.translocoService.translate('assemblies.assembliesGrid.successDelete'))
             return AssembliesActions.deleteAssemblySuccess({ assemblyId: deleteAssemblyId });
           }),
           catchError(() => {
-            (action.assemblyCategory === ASSEMBLY_CATEGORIES.DESIGNATION) ?
+            (action.assemblyCategory === AssemblyCategory.Designation) ?
               this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.failureDeleteDesignation'))
               : this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.failureDelete'))
             return of(AssembliesActions.deleteAssemblyFailure());

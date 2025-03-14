@@ -208,13 +208,13 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Quantity": "10.00",
-    "Price": "676.27",
+    "Price": "696.56",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "676.27",
+    "NetPrice": "696.56",
     "Labor": "1.100",
     "PriceUnit": "1",
     "LaborUnit": "1",
-    "TotalPrice": "6,762.70",
+    "TotalPrice": "6,965.60",
     "TotalLabor": "11.000"
   },
   // 11
@@ -485,9 +485,9 @@
   // Summary Group by Drawing - Count only assembly item under No drawing grouping
   {
     "DrawingName": "No drawing",
-    "TotalPrice": "7,788.14",
+    "TotalPrice": "7,991.04",
     "TotalLabor": "15.400",
-    "TotalPriceInFooter": "$7,788.14",
+    "TotalPriceInFooter": "$7,991.04",
     "TotalLaborInFooter": "15.400"
   },
   // 25
@@ -556,13 +556,13 @@
     "Supplier": "",
     "QuoteRequest": "",
     "Quantity": "16.00",
-    "Price": "676.27",
+    "Price": "696.56",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "676.27",
+    "NetPrice": "696.56",
     "Labor": "1.100",
     "PriceUnit": "1",
     "LaborUnit": "1",
-    "TotalPrice": "10,820.32",
+    "TotalPrice": "11,144.96",
     "TotalLabor": "17.600"
   },
   // 30
@@ -614,13 +614,13 @@
     "Supplier": "",
     "QuoteRequest": "QuoteName",
     "Quantity": "10.00",
-    "Price": "676.27",
+    "Price": "696.56",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "676.27",
+    "NetPrice": "696.56",
     "Labor": "1.100",
     "PriceUnit": "1",
     "LaborUnit": "1",
-    "TotalPrice": "6,762.70",
+    "TotalPrice": "6,965.60",
     "TotalLabor": "11.000"
   },
   // 33
@@ -699,9 +699,9 @@
   // Summary Group by Supplier Assembly- Value as No Supplier
   {
     "Supplier": "No supplier",
-    "TotalPrice": "6,762.70",
+    "TotalPrice": "6,965.60",
     "TotalLabor": "11.000",
-    "TotalPriceInFooter": "$7,788.14",
+    "TotalPriceInFooter": "$7,991.04",
     "TotalLaborInFooter": "15.400"
   },
   // 42
@@ -710,7 +710,7 @@
     "Supplier": "Supplier0",
     "TotalPrice": "15.34",
     "TotalLabor": "3.200",
-    "TotalPriceInFooter": "$7,788.14",
+    "TotalPriceInFooter": "$7,991.04",
     "TotalLaborInFooter": "15.400"
   },
   // 43
@@ -719,7 +719,7 @@
     "Supplier": "Supplier1",
     "TotalPrice": "1,010.10",
     "TotalLabor": "1.200",
-    "TotalPriceInFooter": "$7,788.14",
+    "TotalPriceInFooter": "$7,991.04",
     "TotalLaborInFooter": "15.400"
   },
   // 44
@@ -728,13 +728,13 @@
     "Manufacturer": "Bussmann",
     "TotalPrice": "1,616.16",
     "TotalLabor": "1.920",
-    "TotalPriceInFooter": "$12,461.03",
+    "TotalPriceInFooter": "$12,785.67",
     "TotalLaborInFooter": "24.640"
   },
   // 45
   {
     "Manufacturer": "GE",
-    "TotalPrice": "10,820.32",
+    "TotalPrice": "11,144.96",
     "TotalLabor": "17.600",
     "TotalPriceInFooter": "$12,461.03",
     "TotalLaborInFooter": "24.640"
@@ -753,13 +753,13 @@
     "Manufacturer": "Bussmann",
     "TotalPrice": "1,010.10",
     "TotalLabor": "1.200",
-    "TotalPriceInFooter": "$7,788.14",
+    "TotalPriceInFooter": "$7,991.04",
     "TotalLaborInFooter": "15.400"
   },
   // 48
   {
     "Manufacturer": "GE",
-    "TotalPrice": "6,762.70",
+    "TotalPrice": "6,965.60",
     "TotalLabor": "11.000",
     "TotalPriceInFooter": "$7,788.14",
     "TotalLaborInFooter": "15.400"
@@ -778,7 +778,7 @@
     "ItemType": "  Anchors",
     "TotalPrice": "15.34",
     "TotalLabor": "3.200",
-    "TotalPriceInFooter": "$7,788.14",
+    "TotalPriceInFooter": "$7,991.04",
     "TotalLaborInFooter": "15.400"
   },
   // 51
@@ -792,7 +792,7 @@
   // 52
   {
     "ItemType": "  Safety Switches",
-    "TotalPrice": "6,762.70",
+    "TotalPrice": "6,965.60",
     "TotalLabor": "11.000",
     "TotalPriceInFooter": "$7,788.14",
     "TotalLaborInFooter": "15.400"
@@ -803,7 +803,7 @@
     "ItemType": "  Anchors",
     "TotalPrice": "24.55",
     "TotalLabor": "5.120",
-    "TotalPriceInFooter": "$12,461.03",
+    "TotalPriceInFooter": "$12,785.67",
     "TotalLaborInFooter": "24.640"
   },
   // 54
@@ -811,15 +811,15 @@
     "ItemType": "  Fuses",
     "TotalPrice": "1,616.16",
     "TotalLabor": "1.920",
-    "TotalPriceInFooter": "$12,461.03",
+    "TotalPriceInFooter": "$12,785.67",
     "TotalLaborInFooter": "24.640"
   },
   // 55
   {
     "ItemType": "  Safety Switches",
-    "TotalPrice": "10,820.32",
+    "TotalPrice": "11,144.96",
     "TotalLabor": "17.600",
-    "TotalPriceInFooter": "$12,461.03",
+    "TotalPriceInFooter": "$12,785.67",
     "TotalLaborInFooter": "24.640"
   },
   // 56
@@ -888,15 +888,15 @@
     "Material": "Aluminum",
     "TotalPrice": "50.94",
     "TotalLabor": "1.000",
-    "TotalPriceInFooter": "$92.59",
-    "TotalLaborInFooter": "1.308"
+    "TotalPriceInFooter": "$66.22",
+    "TotalLaborInFooter": "1.229"
   },
   // 61
   // Summary Group by Material Graphical - Value as Copper
   {
     "Material": "Copper",
-    "TotalPrice": "41.65",
-    "TotalLabor": "0.308",
+    "TotalPrice": "15.28",
+    "TotalLabor": "0.229",
     "TotalPriceInFooter": "$76.53",
     "TotalLaborInFooter": "1.250"
   },
@@ -904,9 +904,9 @@
   // *********************** Count based Luckins Item after Supplier Priced in the DEV Environment ***********************
   {
     "ItemType": "Consumer Unit Components",
-    "CatalogNumber": "ikl1",
+    "CatalogNumber": "IKL1",
     "ItemDescription": "Lock, c/w 2 Keys",
-    "Size": "Lock, c/w 2 Keys",
+    "Size": "Not Specified",
     "Manufacturer": "Hager Ltd - Energy Distribution",
     "Supplier": "UK Test Distributor 1",
     "QuoteRequest": "",
@@ -920,5 +920,80 @@
     "TotalPrice": "189.33",
     "TotalLabor": "0.000",
     "Notification": "Net Price set by Supplier Pricing"
+  },
+  // 63 User price trade service item
+  {
+    "ItemType": "Male Adapter",
+    "CatalogNumber": "077724",
+    "Count": "10.00",
+    "Drawing": "No drawing",
+    "ItemDescription": "Male Adapter - PVC Socket to Box",
+    "Size": "1-1/4\"",
+    "Manufacturer": "Ipex",
+    "Supplier": "",
+    "QuoteRequest": "",
+    "Quantity": "10.00",
+    "Price": "758.23",
+    "DiscountMultiplier": "0.003",
+    "Length": "",
+    "NetPrice": "2.54",
+    "Origin": "Manual",
+    "Source": "Trade Service",
+    "Labor": "12.000",
+    "PriceUnit": "100",
+    "LaborUnit": "100",
+    "TotalPrice": "0.25",
+    "TotalLabor": "1.200",
+    "TotalPriceInFooter": "$0.25"
+  },
+  // 64 User labor trade service item
+  {
+    "ItemType": "Male Adapter",
+    "CatalogNumber": "077724",
+    "Count": "10.00",
+    "Drawing": "No drawing",
+    "ItemDescription": "Male Adapter - PVC Socket to Box",
+    "Size": "1-1/4\"",
+    "Manufacturer": "Ipex",
+    "Supplier": "",
+    "QuoteRequest": "",
+    "Quantity": "10.00",
+    "Price": "758.23",
+    "DiscountMultiplier": "1.000",
+    "Length": "",
+    "NetPrice": "758.23",
+    "Origin": "Manual",
+    "Source": "Trade Service",
+    "Labor": "5.000",
+    "PriceUnit": "100",
+    "LaborUnit": "100",
+    "TotalPrice": "75.82",
+    "TotalLabor": "0.500",
+    "TotalPriceInFooter": "$75.82"
+  },
+  // 65 User discount multiplier trade service item
+  {
+    "ItemType": "Male Adapter",
+    "CatalogNumber": "077724",
+    "Count": "2.00",
+    "Drawing": "SinglePage",
+    "ItemDescription": "Male Adapter - PVC Socket to Box",
+    "Size": "1-1/4\"",
+    "Manufacturer": "Ipex",
+    "Supplier": "",
+    "QuoteRequest": "",
+    "Quantity": "2.00",
+    "Price": "758.23",
+    "DiscountMultiplier": "0.001",
+    "Length": "",
+    "NetPrice": "0.76",
+    "Origin": "Manual",
+    "Source": "Trade Service",
+    "Labor": "12.000",
+    "PriceUnit": "100",
+    "LaborUnit": "100",
+    "TotalPrice": "0.02",
+    "TotalLabor": "0.240",
+    "TotalPriceInFooter": "$0.02"
   }
 ]

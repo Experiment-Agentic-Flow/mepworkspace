@@ -6,7 +6,7 @@ import {
   SharedContentUnifiedSearchFeatureModule,
 } from '@hcworkspace/shared/content/unified-search/feature';
 import { ItemLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
-import { AssembliesFacade, ASSEMBLY_CATEGORIES } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade, AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import {
   ContentSearchType,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
@@ -90,7 +90,7 @@ export class AssemblyContentSearchComponent implements OnInit {
   }
 
   ngOnInit() {
-    if (this.assemblyCategory === ASSEMBLY_CATEGORIES.DESIGNATION) {
+    if (this.assemblyCategory === AssemblyCategory.Designation) {
       this.assembliesProviderConfig$ = this.assembliesContentSearchConfigFactoryService.designationsSearchProviderConfigs$.pipe(take(1));
     }
     else{

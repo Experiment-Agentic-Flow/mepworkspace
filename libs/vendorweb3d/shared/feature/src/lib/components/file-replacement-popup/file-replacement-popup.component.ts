@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { PopupControlService } from '../../services/popup/popup-control.service';
-import { PopupDescription, PopupResponse, PopupType } from '@hcworkspace/vendorweb3d/shared/model';
+import { ReplaceFilesPopupDescription, PopupResponse, PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 import { Subject, takeUntil } from 'rxjs';
 
 @Component({
@@ -26,7 +26,7 @@ export class FileReplacementPopupComponent implements OnInit, OnDestroy {
   constructor(private popupControlService: PopupControlService) {}
 
   ngOnInit(): void {
-    this.popupControlService.popupDescription.pipe(takeUntil(this.unsubscribe$)).subscribe((description) => {
+    this.popupControlService.replaceFilesPopupDescription.pipe(takeUntil(this.unsubscribe$)).subscribe((description) => {
       this.setDescription(description);
     });
   }
@@ -45,11 +45,11 @@ export class FileReplacementPopupComponent implements OnInit, OnDestroy {
     this.unsubscribe$.next();
   }
 
-  private setDescription(description: PopupDescription): void {
-    const { fileCount, fileName } = description;
+  private setDescription(description: ReplaceFilesPopupDescription): void {
+    const { filesCount, fileName } = description;
     this.description =
-      fileCount === 1
+      filesCount === 1
         ? `“${fileName}” already exists. Replacing it will overwrite its existing contents.`
-        : `${fileCount} files including “${fileName}” already exist. Replacing them will overwrite their existing contents.`;
+        : `${filesCount} files including “${fileName}” already exist. Replacing them will overwrite their existing contents.`;
   }
 }

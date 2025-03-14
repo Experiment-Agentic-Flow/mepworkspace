@@ -48,14 +48,7 @@
         {{ t('confidenceLabel') }}
       </label>
       <div class="confidence-slider-container slider-container">
-        <input
-          type="range"
-          class="theme-input p-0"
-          [min]="1"
-          [max]="100"
-          [(ngModel)]="selectedConfidence"
-          (change)="onChangedSelectedConfidence($event.target.value)"
-        />
+        <input type="range" class="theme-input p-0" [min]="1" [max]="100" [(ngModel)]="selectedConfidence" />
         <div class="label-font">{{ selectedConfidence }}%</div>
       </div>
     </div>

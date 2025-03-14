@@ -321,6 +321,13 @@ namespace hcui_e2e.Pages.Summary
     public void WaitForSummaryGridToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_bySummaryGrid);
 
     public void WaitForSummaryToolBarToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_bySummaryToolBar);
+    public void EnterDataInDiscountMultiplierTextboxBasedOnIndex(string value, int index, int rowindex)
+    {
+      WaitHelper.PowerNap("large");
+      ActionsHelper.Click(_byDiscountMuliplier,rowindex);
+      ActionsHelper.SendKeys(byInputGridCellDiscountMultiplier, value + Keys.Enter, index: index);
+      WaitHelper.PowerNap("large");
+    }
 
     #endregion Methods
   }

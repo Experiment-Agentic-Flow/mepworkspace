@@ -270,6 +270,8 @@ export function estimatesTakeoffReducer(
       state = {
         ...state,
         isAuditTrailLoaded: true,
+        //Temporarily fix for HON-31174 issue
+        isLineItemQuantitiesUpdated: false,
       };
       break;
     }

@@ -78,7 +78,13 @@ export class AddModelDialogService implements OnDestroy {
       )
       .subscribe((template) => {
         if (template) {
-          this.templateEdited.next(false);
+          this.processSelectedTemplate(template);
+        }
+      });
+  }
+
+  private processSelectedTemplate(template: Template) {
+    this.templateEdited.next(false);
           const selectedItemTypes = this.itemTypes.filter((type) => template.itemTypes.includes(type.id));
           const allModelProperties = this.allModelProperties.getValue();
           const selectedModelProperties = allModelProperties.filter((property) => template.modelProperties.includes(property.id));
@@ -94,8 +100,25 @@ export class AddModelDialogService implements OnDestroy {
           this.selectedModelProperties.next(selectedModelProperties);
           this.selectedQuantityFieldMappings.next(selectedQuantityFieldMappings);
           this.selectedToiBuilderProperties.next(selectedToiBuilderProperties);
-        }
-      });
+  }
+
+  getCurrentSelectedData() {
+    const selectedItemTypes = this.selectedItemTypes.getValue();
+    const selectedModelProperties = this.selectedModelProperties.getValue();
+    const selectedQuantityFieldMappings = this.selectedQuantityFieldMappings.getValue();
+    const selectedToiBuilderProperties = this.selectedToiBuilderProperties.getValue();
+  
+    return {
+      selectedItemTypes: selectedItemTypes.map((itemType) => itemType.id),
+      selectedProperties: selectedModelProperties.map((property) => property.id),
+      mappedQuantities: selectedQuantityFieldMappings
+        .filter((quantity) => quantity.mappingFields.length > 0)
+        .map((quantity) => ({
+          quantityName: quantity.id,
+          mappingFields: quantity.mappingFields,
+        })),
+      selectedToiBuilderProperties,
+    };
   }
 
   setSelectedTemplate(template: Template) {
@@ -139,6 +162,13 @@ export class AddModelDialogService implements OnDestroy {
       .getValue()
       .filter((property) => selectedModelProperties.some((selectedProperty) => selectedProperty.id === property));
     this.setSelectedToiBuilderProperties(selectedToiBuilderProperties);
+  }
+
+  discardChangesToTemplate() {
+    const template = this.selectedTemplate.getValue();
+    if (template) {
+      this.processSelectedTemplate(template);
+    }
   }
 
   ngOnDestroy(): void {
