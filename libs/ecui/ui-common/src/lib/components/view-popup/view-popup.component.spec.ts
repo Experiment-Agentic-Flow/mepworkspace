@@ -13,7 +13,7 @@ import { UiCommonModule } from '../../ui-common.module';
 import { MoreKeys } from '../more-menu/more-menu.component';
 import { KeyboardEventKey } from '../common/keyboard';
 import { ViewColumnInfo, ViewInfo, ViewInfoKeys, ViewInfoOperations, ViewInfoType } from '../../view/view-info';
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { TestHelper } from '../../test-helper';
 
 describe(ViewPopupComponent.name, () => {
   let component: ViewPopupComponent;
@@ -206,7 +206,7 @@ describe(ViewPopupComponent.name, () => {
     component.onKeyUpInput({ key: KeyboardEventKey.Space } as KeyboardEvent);
 
     component.close = new EventEmitter();
-    spyOn(component.close, 'emit')
+    jest.spyOn(component.close, 'emit')
     component.onKeyDown({ key: KeyboardEventKey.Escape } as KeyboardEvent);
     expect(component.close.emit).toHaveBeenCalledWith(undefined);
   })

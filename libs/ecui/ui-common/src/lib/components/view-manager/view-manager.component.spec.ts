@@ -11,7 +11,7 @@ import { ViewInfo, ViewInfoKeys, ViewInfoOperations, ViewInfoType } from '../../
 import { ViewOperationData } from '../../view/view-info';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { TestHelper } from '../../test-helper';
 import { of } from 'rxjs';
 import { ViewItem, ViewManagerComponent, ViewSection } from './view-manager.component';
 
@@ -69,7 +69,7 @@ describe(ViewManagerComponent.name, () => {
     };
     component.userAppData = userAppData;
     const stateService = TestBed.inject(StateService);
-    const spy = spyOnProperty(stateService, 'userSettings$').and.returnValue(of(userAppData) as any);
+    const spy = jest.spyOn(stateService, 'userSettings$', 'get').mockReturnValue(of(userAppData) as any);
 
     component.ngOnInit();
     testNgOnChange();
@@ -344,26 +344,26 @@ describe(ViewManagerComponent.name, () => {
   });
 
   it('subMenuClicked', () => {
-    const spy = spyOn(component.onSubItem, 'emit');
+    const spy = jest.spyOn(component.onSubItem, 'emit');
     component.subMenuClicked('');
     expect(spy).toHaveBeenCalled();
   });
 
   it('itemClicked', () => {
     component.edited = true;
-    const spy = spyOn(component.promptSave, 'emit');
+    const spy = jest.spyOn(component.promptSave, 'emit');
     component.itemClicked({ key: '' } as ViewItem);
     expect(spy).toHaveBeenCalled();
 
     component.edited = false;
-    const spy1 = spyOn(component.onItem, 'next');
+    const spy1 = jest.spyOn(component.onItem, 'next');
     component.itemClicked({ key: '' } as ViewItem);
     expect(spy1).toHaveBeenCalled();
   });
 
   it('restrictDropDownClose', () => {
     const event = { stopPropagation: () => {} } as MouseEvent;
-    const spy = spyOn(event, 'stopPropagation');
+    const spy = jest.spyOn(event, 'stopPropagation');
     component.restrictDropDownClose(event);
     expect(spy).toHaveBeenCalled();
   });
@@ -374,7 +374,7 @@ describe(ViewManagerComponent.name, () => {
 
     // let dropdownList = document.createElement('ul');
     // dropdownList.classList.add('show');
-    // document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(dropdownList);
+    // document.getElementById = jest.fn().mockReturnValue(dropdownList);
 
     component.onFocusOut(undefined);
     expect(component.focused).toBeFalsy();

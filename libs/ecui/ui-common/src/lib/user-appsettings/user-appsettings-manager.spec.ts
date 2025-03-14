@@ -46,7 +46,7 @@ describe(UserAppSettingManager.name, () => {
     it('should get Setting', () => {
         const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
         const stateservice: StateService = TestBed.inject(StateService);
-        spyOn(stateservice, 'updateUserSettings');
+        jest.spyOn(stateservice, 'updateUserSettings');
 
         const vm = new UserAppDataViewModel();
         vm.id = '1';
@@ -69,7 +69,7 @@ describe(UserAppSettingManager.name, () => {
       const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
       const stateservice: StateService = TestBed.inject(StateService);
 
-      spyOn(service, 'getSettings');
+      jest.spyOn(service, 'getSettings');
 
       const vm = new UserAppDataViewModel();
       vm.id = '1';
@@ -88,7 +88,7 @@ describe(UserAppSettingManager.name, () => {
 
     it('should get latest setting', () => {
         const stateservice: StateService = TestBed.inject(StateService);
-        spyOn(stateservice, 'updateUserSettings');
+        jest.spyOn(stateservice, 'updateUserSettings');
         
         const vm = new UserAppDataViewModel();
         vm.id = 'new-id';

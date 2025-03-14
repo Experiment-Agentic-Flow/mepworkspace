@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { TestHelper } from '../../test-helper';
 import { IconButtonComponent } from '../buttons/icon-button/icon-button.component';
 import { SidePanelComponent } from './side-panel.component';
 
@@ -95,7 +95,7 @@ describe(SidePanelComponent.name, () => {
   });
 
   /*it('on Tab by esc key should navigate back to libraries page', () => {
-    const spy = spyOn(component.close, 'emit');
+    const spy = jest.spyOn(component.close, 'emit');
     component.onTabEsc(({ keyCode: escape } as unknown as number));
     fixture.detectChanges()
     expect(spy).not.toHaveBeenCalled();
@@ -104,9 +104,9 @@ describe(SidePanelComponent.name, () => {
   /* Always pinned down
   it('should check row focusout', () => {
     component.focusOutHide = true;
-    // const spy = spyOn(component.close, 'emit');
-    // sidePanel = spyOn(component.panel.nativeElement , 'contains')
-    //sidePanel.and.returnValue(true)
+    // const spy = jest.spyOn(component.close, 'emit');
+    // sidePanel = jest.spyOn(component.panel.nativeElement , 'contains')
+    //sidePanel.mockReturnValue(true)
     component.onFocusOut({ relatedTarget: document.createElement('div') as EventTarget } as FocusEvent);
     //   setTimeout(() => {
     //   expect(spy).toHaveBeenCalled();
@@ -118,15 +118,15 @@ describe(SidePanelComponent.name, () => {
 
   it('should check row focusout1', () => {
     component.focusOutHide = false;
-    const spy = spyOn(component.close, 'emit');
-    // sidePanel = spyOn(component.panel.nativeElement , 'contains')
-    //sidePanel.and.returnValue(true)
+    const spy = jest.spyOn(component.close, 'emit');
+    // sidePanel = jest.spyOn(component.panel.nativeElement , 'contains')
+    //sidePanel.mockReturnValue(true)
     component.onFocusOut({ relatedTarget: document.createElement('div') as EventTarget } as FocusEvent);
     expect(spy).not.toHaveBeenCalled();
   });
 
   it('should pin', () => {
-    const spy = spyOn(component.pinned, 'emit');
+    const spy = jest.spyOn(component.pinned, 'emit');
     component.togglePin();
     fixture.detectChanges()
     expect(spy).toHaveBeenCalled();

@@ -21,7 +21,7 @@ describe('ChipLiteSelectComponent', () => {
 
   it("can check toggleSelect", () => {
     expect(component.isSelected).toBeFalsy();
-    const spy = spyOn(component.selected, 'emit');
+    const spy = jest.spyOn(component.selected, 'emit');
     component.toggleSelected();
     expect(component.isSelected).toBeTruthy();
     expect(spy).toHaveBeenCalled();

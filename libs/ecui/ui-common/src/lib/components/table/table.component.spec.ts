@@ -94,7 +94,7 @@ describe('TableComponent', () => {
   });
 
   it('should emit new entry row type', () => {
-    const spy = spyOn(component.newEntryEvent, 'emit');
+    const spy = jest.spyOn(component.newEntryEvent, 'emit');
     component.newEntry('row type');
     expect(spy).toHaveBeenCalled();
   });
@@ -117,7 +117,7 @@ describe('TableComponent', () => {
       id : '4',
     };
     component.columnHeadersLogic.rows.push(item);
-    const spy = spyOn(component.onRowOrderChange, 'emit');
+    const spy = jest.spyOn(component.onRowOrderChange, 'emit');
 
     component.dropRow({ previousIndex: 0, currentIndex: 1 } as CdkDragDrop<{id: string}[]>);
     expect(component.columnHeadersLogic.rows.length).toBe(2);
@@ -146,7 +146,7 @@ describe('TableComponent', () => {
   it('click delete more menu item', () => {
     component.onMoreMenu('Undefined', undefined);
 
-    const spy = spyOn(component.onMoreMenuItem, 'emit').and.callThrough();
+    const spy = jest.spyOn(component.onMoreMenuItem, 'emit');
     component.onMoreMenu(MoreKeys.Delete, undefined);
     expect(spy).toHaveBeenCalled();
   });
@@ -154,7 +154,7 @@ describe('TableComponent', () => {
   //TODO: commented below test to prevent randon failing
   it('click duplicate more menu item', () => {
     component.onMoreMenu('Undefined', undefined);
-    const spy = spyOn(component.onMoreMenuItem, 'emit');
+    const spy = jest.spyOn(component.onMoreMenuItem, 'emit');
     component.onMoreMenu(MoreKeys.Duplicate, undefined);
     expect(spy).toHaveBeenCalled();
   });
@@ -422,7 +422,7 @@ describe('TableComponent', () => {
   });
 
   it('isDisabledRow', () => {
-    const spy = spyOn(component.isRowHasError, 'emit');
+    const spy = jest.spyOn(component.isRowHasError, 'emit');
     const rowData = { id: "xyz", data: 'abc', dataLogic: new TextInputLogic() };
     const colData: ColumnInfo = new ViewColumnInfo("data", 'Data', DataType.String, 20);
     component.setRowCollection = [rowData];
@@ -468,7 +468,7 @@ describe('TableComponent', () => {
   it('onRowClick', () => {
     const row = { id: "1"};
     const event: Event = new MouseEvent("click");
-    const spy = spyOn(component.rowClick, 'emit');
+    const spy = jest.spyOn(component.rowClick, 'emit');
     const index = 1;
     component.onRowClick(event, row, index, 0);
     expect(component.isDisabledRow(index)).toBe(false);
@@ -482,7 +482,7 @@ describe('TableComponent', () => {
   it('onDoubleClick', () => {
     const row = { id: "1"};
     const event: Event = new MouseEvent("click");
-    const spy = spyOn(component.rowDoubleClick, 'emit');
+    const spy = jest.spyOn(component.rowDoubleClick, 'emit');
     const index = 1;
     component.onDoubleClick(event, row, index, 0);
     expect(component.isDisabledRow(index)).toBe(false);
@@ -495,7 +495,7 @@ describe('TableComponent', () => {
 
   it('onClickTableDiv', () => {
     const event: Event = new MouseEvent("click");
-    const spy = spyOn(component.nonRowClick, 'emit');
+    const spy = jest.spyOn(component.nonRowClick, 'emit');
     component.onClickTableDiv(event);
     expect(spy).toHaveBeenCalled();
     component.nonRowClick = undefined;
@@ -506,7 +506,7 @@ describe('TableComponent', () => {
     let event: KeyboardEvent;
     event = new KeyboardEvent("keydown", {key: "f", ctrlKey: true});
     component.findState = new FindState(undefined);
-    const spy = spyOn(component.findState, 'setFocusToTextInput');
+    const spy = jest.spyOn(component.findState, 'setFocusToTextInput');
     component.onRowKeyDown(event);
     expect(spy).toHaveBeenCalled();
   });
@@ -514,7 +514,7 @@ describe('TableComponent', () => {
   it('onRowKeyDown2', () => {
     let event: KeyboardEvent;
     event = new KeyboardEvent("keydown", {key: KeyboardEventKey.Enter});
-    const spy = spyOn(component.rowClick, 'emit');
+    const spy = jest.spyOn(component.rowClick, 'emit');
     component.focusOnTextInput = true;
     component.onRowKeyDown(event);
     expect(spy).toHaveBeenCalledTimes(0);
@@ -523,7 +523,7 @@ describe('TableComponent', () => {
   it('onRowKeyDown3', () => {
     let event: KeyboardEvent;
     event = new KeyboardEvent("keydown", {key: KeyboardEventKey.Space});
-    const spy = spyOn(component.rowClick, 'emit');
+    const spy = jest.spyOn(component.rowClick, 'emit');
     component.onRowKeyDown(event);
     expect(spy).toHaveBeenCalled();
   }); 
@@ -531,7 +531,7 @@ describe('TableComponent', () => {
   it('onRowKeyDown4', () => {
     let event: KeyboardEvent;
     event = new KeyboardEvent("keydown", {key: KeyboardEventKey.Enter});
-    const spy = spyOn(component.rowClick, 'emit');
+    const spy = jest.spyOn(component.rowClick, 'emit');
     component.onRowKeyDown(event);
     expect(spy).toHaveBeenCalled();
   }); 
@@ -539,7 +539,7 @@ describe('TableComponent', () => {
   it('onRowKeyDown5', () => {
     let event: KeyboardEvent;
     event = new KeyboardEvent("keydown", {key: KeyboardEventKey.Delete});
-    const spy = spyOn(component.onMoreMenuItem, 'emit');
+    const spy = jest.spyOn(component.onMoreMenuItem, 'emit');
     component.onRowKeyDown(event);
     expect(spy).toHaveBeenCalled();
   }); 
@@ -547,7 +547,7 @@ describe('TableComponent', () => {
   it('onRowKeyDown6', () => {
     let event: KeyboardEvent;
     event = new KeyboardEvent("keydown", {key: KeyboardEventKey.ArrowUp});
-    const spy = spyOn(component.onMoreMenuItem, 'emit');
+    const spy = jest.spyOn(component.onMoreMenuItem, 'emit');
     component.onRowKeyDown(event);
     expect(spy).toHaveBeenCalled();
   }); 
@@ -555,7 +555,7 @@ describe('TableComponent', () => {
   it('onRowKeyDown6', () => {
     let event: KeyboardEvent;
     event = new KeyboardEvent("keydown", {key: KeyboardEventKey.ArrowDown});
-    const spy = spyOn(component.onMoreMenuItem, 'emit');
+    const spy = jest.spyOn(component.onMoreMenuItem, 'emit');
     component.onRowKeyDown(event);
     expect(spy).toHaveBeenCalled();
   }); 
@@ -563,7 +563,7 @@ describe('TableComponent', () => {
   it('onKeyPress1', () => {
     let event: KeyboardEvent;
     event = new KeyboardEvent("keydown", {key: KeyboardEventKey.Space});
-    const spy = spyOn(event, 'preventDefault');
+    const spy = jest.spyOn(event, 'preventDefault');
     component.focusOnTextInput = false;
     component.onKeyPress(event);
     expect(spy).toHaveBeenCalled();
@@ -572,7 +572,7 @@ describe('TableComponent', () => {
   it('onKeyPress2', () => {
     let event: KeyboardEvent;
     event = new KeyboardEvent("keydown", {key: KeyboardEventKey.Space});
-    const spy = spyOn(event, 'preventDefault');
+    const spy = jest.spyOn(event, 'preventDefault');
     component.focusOnTextInput = true;
     component.onKeyPress(event);
     expect(spy).toHaveBeenCalledTimes(0);

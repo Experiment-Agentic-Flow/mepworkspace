@@ -1,5 +1,5 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
-import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper"
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { TestHelper } from '../../test-helper';
 import { BannerComponent } from './banner.component';
 
 describe(BannerComponent.name, () => {

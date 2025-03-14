@@ -7,7 +7,7 @@ import { ElementRef, QueryList, SimpleChange } from '@angular/core';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { ErrorMessagesComponent } from '@hcworkspace/ecui/utils-common';
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { TestHelper } from '../../test-helper';
 import { ChipComponent, ChipItem, ChipSelectionLogic, CostCenterErrorCodes, FilterChipConfig, InputChipConfig, InputChipItem } from '../chip/chip.component';
 import { KeyboardEventKey } from '../common/keyboard';
 import { InputLabelComponent } from '../input-label/input-label.component';
@@ -72,8 +72,8 @@ describe(ChipWbsBoxComponent.name, () => {
     // And this by className
     const cls = 'chip-wbsbox-title';
     const el = TestHelper.findElement(fixture.debugElement, nl => nl.className === cls);
-    expect(el).toBeTruthy(`${cls} isn't defined`);
-    expect(el.hidden).toBeFalsy(`${cls} isn't visible`);
+    expect(el).toBeTruthy();
+    expect(el.hidden).toBeFalsy();
 
     expect(component.config.isReadOnly).toBeTruthy();
     expect(component.config.useBsDropdown).toBeFalsy();
@@ -128,7 +128,7 @@ describe(ChipWbsBoxComponent.name, () => {
     component.textInput.value = 'new';
     component.textInput.errorCode='';
     component.escapeKeyReverts=true;
-    const spy = spyOn(component.onErrorValidator, 'emit').and.callThrough();
+    const spy = jest.spyOn(component.onErrorValidator, 'emit').mockImplementation(() => {});
     component.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
     fixture.detectChanges();
     expect(component.textInput.focused).toBeTruthy();
@@ -212,7 +212,7 @@ describe(ChipWbsBoxComponent.name, () => {
 
   it('onTogglePlaceholder should be called when the placeHolderText method calls ', () => {
 
-    const spy = spyOn(component.onTogglePlaceholder, 'emit').and.callThrough();
+    const spy = jest.spyOn(component.onTogglePlaceholder, 'emit').mockImplementation(() => {});
     component.placeHolderText();
     fixture.detectChanges();
 
@@ -248,7 +248,6 @@ describe(ChipWbsBoxComponent.name, () => {
     component.textInput.value = 'abc';
     component.validateNameBlur();
     expect(component.costCenterErrorArgs).toBeFalsy();
-
   });
 
   it('addingCostCenter', () => {
@@ -256,7 +255,7 @@ describe(ChipWbsBoxComponent.name, () => {
     const obj = new ChipItem('1', 'west', component.config);
 
     component.items.push(obj);
-    const spy = spyOn(component.onCostCenter, 'emit').and.callThrough();
+    const spy = jest.spyOn(component.onCostCenter, 'emit').mockImplementation(() => {});
     component.textInput.value = 'test';
     component.addingCostCenter();
     fixture.detectChanges();
@@ -269,7 +268,7 @@ describe(ChipWbsBoxComponent.name, () => {
 
     const obj1 = new ChipItem('1', 'east', component.config);
     component.items.push(obj1);
-    const spy1 = spyOn(component.onErrorValidator, 'emit').and.callThrough();
+    const spy1 = jest.spyOn(component.onErrorValidator, 'emit').mockImplementation(() => {});
     component.textInput.value = 'east';
     component.addingCostCenter();
     fixture.detectChanges();
@@ -305,7 +304,7 @@ describe(ChipWbsBoxComponent.name, () => {
   });
 
   it('can focus', () => {
-    const spy1 = spyOn(component.onFocusEvent, 'emit').and.callThrough();
+    const spy1 = jest.spyOn(component.onFocusEvent, 'emit').mockImplementation(() => {});
     component.onFocus();
     fixture.detectChanges();
     expect(spy1).toHaveBeenCalled();
@@ -317,7 +316,7 @@ describe(ChipWbsBoxComponent.name, () => {
     component.config = new InputChipConfig(false);
     const obj = new ChipItem('1', 'west', component.config);
 
-    const spy = spyOn(component.onErrorValidator, 'emit');
+    const spy = jest.spyOn(component.onErrorValidator, 'emit');
     component.items.push(obj);
 
     const item = component.items.find(i => i.id === '2');
@@ -337,7 +336,7 @@ describe(ChipWbsBoxComponent.name, () => {
   it('should display duplicate error while updating', () => {
     component.config = new InputChipConfig(false);
     const obj = new ChipItem('1', 'west', component.config);
-    const spy = spyOn(component.onErrorValidator, 'emit');
+    const spy = jest.spyOn(component.onErrorValidator, 'emit');
     component.items.push({ id: '2', text: 'east', config: component.config } as ChipItem);
     component.items.push(obj);
 
@@ -353,7 +352,7 @@ describe(ChipWbsBoxComponent.name, () => {
   it('should remove chip while editing', () => {
     component.config = new InputChipConfig(false);
     const obj = new ChipItem('1', 'west', component.config);
-    const spy = spyOn(component.onEditCostCenterRemove, 'emit');
+    const spy = jest.spyOn(component.onEditCostCenterRemove, 'emit');
     component.items.push({ id: '2', text: 'east', config: component.config } as ChipItem);
     component.items.push(obj);
 
@@ -372,13 +371,13 @@ describe(ChipWbsBoxComponent.name, () => {
 
     component.textInput.value = 'test';
     component.textInput.errorCode = '';
-    const spy = spyOn(component.onCostCenter, 'emit');
+    const spy = jest.spyOn(component.onCostCenter, 'emit');
     component.addingCostCenter();
     expect(spy).toHaveBeenCalled();
   });
 
   it('should remove chip item', () => {
-    const spy = spyOn(component.onCostCenterRemove, 'emit').and.callThrough();
+    const spy = jest.spyOn(component.onCostCenterRemove, 'emit').mockImplementation(() => {});
     let item = new InputChipItem('1', 'west', new InputChipConfig(false, true));
     item.textInput.errorCode = 'fieldIsRequired';
     component.items=[];
@@ -406,7 +405,7 @@ describe(ChipWbsBoxComponent.name, () => {
     component.items.push(obj);
     const item = component.items.find(i => i.id === '1');
 
-    const spy = spyOn(component.selectedWbs, 'emit');
+    const spy = jest.spyOn(component.selectedWbs, 'emit');
     component.chipClicked([item.id, { shiftKey: true } as MouseEvent], item);
     expect(spy).toHaveBeenCalled();
   });
@@ -427,7 +426,7 @@ describe(ChipWbsBoxComponent.name, () => {
     component.textInput.value = '';
     component.textInput.errorCode = '';
     component.escapeKeyReverts=true;
-    const spy = spyOn(component.onFocusOutEvent, 'emit');
+    const spy = jest.spyOn(component.onFocusOutEvent, 'emit');
     component.onFocusOut();
 
     component.escapeKeyReverts=false;
@@ -467,7 +466,7 @@ describe(ChipWbsBoxComponent.name, () => {
   it('should remove duplicate error', () => {
 
     component.textInput.errorCode = CostCenterErrorCodes.costCenterAlreadyExists;
-    const spy = spyOn(component.onErrorValidator, 'emit');
+    const spy = jest.spyOn(component.onErrorValidator, 'emit');
     component.checkClearDuplicateError();
     expect(spy).toHaveBeenCalled();
 
@@ -493,7 +492,7 @@ describe(ChipWbsBoxComponent.name, () => {
   });
   it('should call edit completed', () => {
 
-    const spy = spyOn(component.onEditingCompletedEvent, 'emit');
+    const spy = jest.spyOn(component.onEditingCompletedEvent, 'emit');
     component.editCompleted();
     fixture.detectChanges();
     expect(spy).toHaveBeenCalled();
@@ -540,7 +539,7 @@ describe(ChipWbsBoxComponent.name, () => {
   it('On Error Editing Chip', () => {
     let error = "";
     let errorCode = "chipNameMaxLength";
-    const spy = spyOn(component.onErrorValidator, 'emit').and.callThrough();
+    const spy = jest.spyOn(component.onErrorValidator, 'emit').mockImplementation(() => {});
     component.errorEditingChip({ 'code': errorCode, 'args': error });
     expect(spy).toHaveBeenCalled();
 

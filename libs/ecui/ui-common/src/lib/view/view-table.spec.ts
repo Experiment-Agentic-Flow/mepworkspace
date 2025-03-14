@@ -135,7 +135,7 @@ describe('ViewTable', () => {
     );
 
     // Catch exception
-    spyOn(viewTable, 'getConditionedViewRecs').and.throwError('error');
+    jest.spyOn(viewTable, 'getConditionedViewRecs').mockImplementation(() => { throw new Error('error'); });
     viewTable.createSortedAndGroupedRows([sortName], undefined, undefined);
   });
 

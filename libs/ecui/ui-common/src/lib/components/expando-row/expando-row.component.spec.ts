@@ -52,7 +52,7 @@ describe(ExpandoRowComponent.name, () => {
   });
 
   it('should Hide Expand and Collapse icon', () => {
-    spyOn(component, 'getMaxScrollHeightOfChildren').and.returnValue(90 as any);
+    jest.spyOn(component, 'getMaxScrollHeightOfChildren').mockReturnValue(90 as any);
 
     component.maxHeight = '50px';
     component.shouldHideExpandCollapse();

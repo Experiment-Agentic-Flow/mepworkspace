@@ -81,13 +81,13 @@ describe(CheckBoxComboBoxComponent.name, () => {
     fixture.detectChanges();
 
     component.buttonClicked = new EventEmitter();
-    spyOn(component.buttonClicked, 'emit')
+    jest.spyOn(component.buttonClicked, 'emit')
     component.okClicked();
     expect(component.buttonClicked.emit).toHaveBeenCalledWith(true);
     fixture.detectChanges();
 
     component.buttonClicked = new EventEmitter();
-    spyOn(component.buttonClicked, 'emit')
+    jest.spyOn(component.buttonClicked, 'emit')
     component.cancelClicked();
     expect(component.buttonClicked.emit).toHaveBeenCalledWith(false);
 
