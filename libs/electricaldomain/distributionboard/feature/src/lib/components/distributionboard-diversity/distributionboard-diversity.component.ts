@@ -26,13 +26,19 @@ export class DistributionboardDiversityComponent {
   readonly manualDiversityL1InputName: string = CommonConstants.manualDiversityL1;
   readonly manualDiversityL2InputName: string = CommonConstants.manualDiversityL2;
   readonly manualDiversityL3InputName: string = CommonConstants.manualDiversityL3;
+  readonly loadCurrentL1InputName: string = CommonConstants.loadCurrentL1;
+  readonly loadCurrentL2InputName: string = CommonConstants.loadCurrentL2;
+  readonly loadCurrentL3InputName: string = CommonConstants.loadCurrentL3;
+  readonly powerFactorL1InputName: string = CommonConstants.powerFactorL1;
+  readonly powerFactorL2InputName: string = CommonConstants.powerFactorL2;
+  readonly powerFactorL3InputName: string = CommonConstants.powerFactorL3;
+  readonly thirdHarmonicL1InputName: string = CommonConstants.thirdHarmonicL1;
+  readonly thirdHarmonicL2InputName: string = CommonConstants.thirdHarmonicL2;
+  readonly thirdHarmonicL3InputName: string = CommonConstants.thirdHarmonicL3;
 
   isInputEnabledSignal: Signal<Boolean>;
   
   diversityOptions$: Observable<DiversityOptions | undefined>;
-  loadCurrentL1: number | undefined;
-  powerFactorL1: number | undefined;
-  thirdHarmonicL1: number | undefined;
   
   diversity: Diversity | null = null;
   copyD: Diversity | null = null;
@@ -104,6 +110,87 @@ export class DistributionboardDiversityComponent {
     }
   }
 
+  get loadCurrentL1(): number | null {
+    return this.copyD?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA?.loadCurrent ?? null;
+  }
+  set loadCurrentL1(value: number | null) {
+    if (this.copyD?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA) {
+      this.copyD.diversityBreakdownByPhase.threePhaseOrSinglePhaseA.loadCurrent = (value !== null) ? value : undefined;
+    }
+  }
+
+  get loadCurrentL2(): number | null {
+    return this.copyD?.diversityBreakdownByPhase?.singlePhaseB?.loadCurrent ?? null;
+  }
+  set loadCurrentL2(value: number | null) {
+    if (this.copyD?.diversityBreakdownByPhase?.singlePhaseB) {
+      this.copyD.diversityBreakdownByPhase.singlePhaseB.loadCurrent = (value !== null) ? value : undefined;
+    }
+  }
+
+  get loadCurrentL3(): number | null {
+    return this.copyD?.diversityBreakdownByPhase?.singlePhaseC?.loadCurrent ?? null;
+  }
+  set loadCurrentL3(value: number | null) {
+    if (this.copyD?.diversityBreakdownByPhase?.singlePhaseC) {
+      this.copyD.diversityBreakdownByPhase.singlePhaseC.loadCurrent = (value !== null) ? value : undefined;
+    }
+  }
+
+  get powerFactorL1(): number | null {
+    return this.copyD?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA?.powerFactor ?? null;
+  }
+  set powerFactorL1(value: number | null) {
+    if (this.copyD?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA) {
+      this.copyD.diversityBreakdownByPhase.threePhaseOrSinglePhaseA.powerFactor = (value !== null) ? value : undefined;
+    }
+  }
+
+  get powerFactorL2(): number | null {
+    return this.copyD?.diversityBreakdownByPhase?.singlePhaseB?.powerFactor ?? null;
+  }
+  set powerFactorL2(value: number | null) {
+    if (this.copyD?.diversityBreakdownByPhase?.singlePhaseB) {
+      this.copyD.diversityBreakdownByPhase.singlePhaseB.powerFactor = (value !== null) ? value : undefined;
+    }
+  }
+
+  get powerFactorL3(): number | null {
+    return this.copyD?.diversityBreakdownByPhase?.singlePhaseC?.powerFactor ?? null;
+  }
+  set powerFactorL3(value: number | null) {
+    if (this.copyD?.diversityBreakdownByPhase?.singlePhaseC) {
+      this.copyD.diversityBreakdownByPhase.singlePhaseC.powerFactor = (value !== null) ? value : undefined;
+    }
+  }
+
+  get thirdHarmonicL1(): number | null {
+    return this.copyD?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA?.thirdHarmonic ?? null;
+  }
+  set thirdHarmonicL1(value: number | null) {
+    if (this.copyD?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA) {
+      this.copyD.diversityBreakdownByPhase.threePhaseOrSinglePhaseA.thirdHarmonic = (value !== null) ? value : undefined;
+    }
+  }
+
+  get thirdHarmonicL2(): number | null {
+    return this.copyD?.diversityBreakdownByPhase?.singlePhaseB?.thirdHarmonic ?? null;
+  }
+  set thirdHarmonicL2(value: number | null) {
+    if (this.copyD?.diversityBreakdownByPhase?.singlePhaseB) {
+      this.copyD.diversityBreakdownByPhase.singlePhaseB.thirdHarmonic = (value !== null) ? value : undefined;
+    }
+  }
+
+  get thirdHarmonicL3(): number | null {
+    return this.copyD?.diversityBreakdownByPhase?.singlePhaseC?.thirdHarmonic ?? null;
+  }
+  set thirdHarmonicL3(value: number | null) {
+    if (this.copyD?.diversityBreakdownByPhase?.singlePhaseC) {
+      this.copyD.diversityBreakdownByPhase.singlePhaseC.thirdHarmonic = (value !== null) ? value : undefined;
+    }
+  }
+  
   setStyles(): void {
     const language = this.translocoService.getActiveLang();
     let diversityPropertyInputWidth: number;
@@ -130,27 +217,27 @@ export class DistributionboardDiversityComponent {
 
   onManualDiversityL1Editing(model: NgModel, diversityOptions: DiversityOptions): void {
 
-    const manualDiversityL1Options = diversityOptions?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA?.manualDiversity;
+    const options = diversityOptions?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA?.manualDiversity;
 
-    if (!manualDiversityL1Options) { return; }
+    if (!options) { return; }
 
-    const isValidDiversity = this.isValidDiversity(model.value, manualDiversityL1Options);
+    const isValid = this.isValid(model.value, options);
  
     this.distributionBoardFacade.updateBoardLoadingMethodValidationErrors(
-      isValidDiversity,
+      isValid,
       DistributionboardDiversityComponent.validationGroup,
       model.name
     );
   }
   onManualDiversityL1EditComplete(manualDiversityL1: number | null, diversityOptions: DiversityOptions): void {
 
-    const manualDiversityL1Options = diversityOptions?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA?.manualDiversity;
+    const options = diversityOptions?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA?.manualDiversity;
 
-    if (!manualDiversityL1Options) { return; }
+    if (!options) { return; }
 
-    const isValidDiversity = this.isValidDiversity(manualDiversityL1, manualDiversityL1Options);
+    const isValid = this.isValid(manualDiversityL1, options);
 
-    if (!this.diversity || !isValidDiversity) { return; }
+    if (!this.diversity || !isValid) { return; }
 
     if (this.diversity.lockManualDiversity) {
       this.setManualDiversityForL1L2L3(manualDiversityL1!);      
@@ -166,10 +253,10 @@ export class DistributionboardDiversityComponent {
 
     if (!options) { return; }
 
-    const isValidDiversity = this.isValidDiversity(model.value, options);
+    const isValid = this.isValid(model.value, options);
  
     this.distributionBoardFacade.updateBoardLoadingMethodValidationErrors(
-      isValidDiversity,
+      isValid,
       DistributionboardDiversityComponent.validationGroup,
       model.name
     );
@@ -180,9 +267,9 @@ export class DistributionboardDiversityComponent {
 
     if (!options) { return; }
 
-    const isValidDiversity = this.isValidDiversity(manualDiversityL2, options);
+    const isValid = this.isValid(manualDiversityL2, options);
 
-    if (!this.diversity || !isValidDiversity) { return; }
+    if (!this.diversity || !isValid) { return; }
 
     this.distributionBoardFacade.updateManualDiversityL2(manualDiversityL2!);
   }
@@ -193,10 +280,10 @@ export class DistributionboardDiversityComponent {
 
     if (!options) { return; }
 
-    const isValidDiversity = this.isValidDiversity(model.value, options);
+    const isValid = this.isValid(model.value, options);
  
     this.distributionBoardFacade.updateBoardLoadingMethodValidationErrors(
-      isValidDiversity,
+      isValid,
       DistributionboardDiversityComponent.validationGroup,
       model.name
     );
@@ -207,9 +294,9 @@ export class DistributionboardDiversityComponent {
 
     if (!options) { return; }
 
-    const isValidDiversity = this.isValidDiversity(manualDiversityL3, options);
+    const isValid = this.isValid(manualDiversityL3, options);
 
-    if (!this.diversity || !isValidDiversity) { return; }
+    if (!this.diversity || !isValid) { return; }
 
     this.distributionBoardFacade.updateManualDiversityL3(manualDiversityL3!);
   }
@@ -218,7 +305,7 @@ export class DistributionboardDiversityComponent {
     this.distributionBoardFacade.updateDiversityMode(diversityMode);
   }
 
-  isValidDiversity(value: number | null, numberOptions: NumberOptions): boolean {
+  isValid(value: number | null, numberOptions: NumberOptions): boolean {
     return isNumberValid(value, numberOptions);
   }
 
@@ -238,11 +325,6 @@ export class DistributionboardDiversityComponent {
     this.distributionBoardFacade.updateManualDiversityL1(diversityValue);
     this.distributionBoardFacade.updateManualDiversityL2(diversityValue);
     this.distributionBoardFacade.updateManualDiversityL3(diversityValue);
-  }
-
-  uiDiversity(value: number, decimalPlaces: number | undefined): number { 
-      let uiDiversityValue = decimalPlaceFormatter(value, decimalPlaces);
-      return uiDiversityValue;
   }
 
   disableL2andL3(diversity: Diversity, diversityOptions: DiversityOptions): boolean {
@@ -287,7 +369,7 @@ export class DistributionboardDiversityComponent {
     if (!diversity?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA?.manualDiversity || 
       !diversityOptions?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA?.manualDiversity) { return; }
 
-    const isValid = this.isValidDiversity(
+    const isValid = this.isValid(
       this.manualDiversityL1,
       diversityOptions.diversityBreakdownByPhase.threePhaseOrSinglePhaseA.manualDiversity
     );
@@ -303,22 +385,21 @@ export class DistributionboardDiversityComponent {
   onlockDefinedLoadDiversity(lockDefinedLoad: boolean, diversity: Diversity, diversityOptions: DiversityOptions){
     this.distributionBoardFacade.updateLockDefinedLoad(lockDefinedLoad);
     if(lockDefinedLoad){
-      let loadCurrentUpdated = this.updateLoadCurrent(diversity, diversityOptions);
-      let powerFactorUpdated = this.updatePowerFactor(diversity, diversityOptions);
-      let thirdHarmonicUpdated = this.updateThirdHarmonic(diversity, diversityOptions);
-      this.distributionBoardFacade.updateApplyEnable(loadCurrentUpdated && powerFactorUpdated && thirdHarmonicUpdated);
+      this.updateLoadCurrent(diversity, diversityOptions);
+      this.updatePowerFactor(diversity, diversityOptions);
+      this.updateThirdHarmonic(diversity, diversityOptions);
     }
   }
 
   updateLoadCurrent(diversity: Diversity, diversityOptions: DiversityOptions): boolean{
     let loadCurrentValue = this.loadCurrentL1;
 
-    if(loadCurrentValue === undefined || loadCurrentValue === null){
-      loadCurrentValue = diversity.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.loadCurrent;
+    if(loadCurrentValue === null){
+      loadCurrentValue = diversity.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA?.loadCurrent ?? null;
     }
 
-    if(this.isValidDiversity(loadCurrentValue!, diversityOptions.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.loadCurrent!)){
-      this.setLoadCurrent(loadCurrentValue!);
+    if(this.isValid(loadCurrentValue!, diversityOptions.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.loadCurrent!)){
+      this.setLoadCurrentForL1L2L3(loadCurrentValue!);
       return true;
     }
 
@@ -328,12 +409,12 @@ export class DistributionboardDiversityComponent {
   updatePowerFactor(diversity: Diversity, diversityOptions: DiversityOptions): boolean{
     let powerFactorValue = this.powerFactorL1;
     
-    if(powerFactorValue === undefined || powerFactorValue === null){
-      powerFactorValue = diversity.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.powerFactor;
+    if(powerFactorValue === null){
+      powerFactorValue = diversity.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA?.powerFactor ?? null;
     }
     
-    if(this.isValidDiversity(powerFactorValue!, diversityOptions.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.powerFactor!)){
-      this.setPowerFactor(powerFactorValue!);
+    if(this.isValid(powerFactorValue!, diversityOptions.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.powerFactor!)){
+      this.setPowerFactorForL1L2L3(powerFactorValue!);
       return true;
     }
 
@@ -343,12 +424,12 @@ export class DistributionboardDiversityComponent {
   updateThirdHarmonic(diversity: Diversity, diversityOptions: DiversityOptions): boolean{
     let thirdHarmonicValue = this.thirdHarmonicL1;
     
-    if(thirdHarmonicValue === undefined || thirdHarmonicValue === null){
-      thirdHarmonicValue = diversity.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.thirdHarmonic;
+    if(thirdHarmonicValue === null){
+      thirdHarmonicValue = diversity.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA?.thirdHarmonic ?? null;
     }
     
-    if(this.isValidDiversity(thirdHarmonicValue!, diversityOptions.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.thirdHarmonic!)){
-      this.setThirdHarmonic(thirdHarmonicValue!);
+    if(this.isValid(thirdHarmonicValue!, diversityOptions.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.thirdHarmonic!)){
+      this.setThirdHarmonicForL1L2L3(thirdHarmonicValue!);
       return true;
     }
 
@@ -390,224 +471,281 @@ export class DistributionboardDiversityComponent {
     }
   }
 
-  setLoadCurrent(loadCurrent: number): void {
+  setLoadCurrentForL1L2L3(loadCurrent: number): void {
     this.distributionBoardFacade.updateLoadCurrentL1(loadCurrent);
     this.distributionBoardFacade.updateLoadCurrentL2(loadCurrent);
     this.distributionBoardFacade.updateLoadCurrentL3(loadCurrent);
   }
 
-  setPowerFactor(powerFactor: number): void {
+  setPowerFactorForL1L2L3(powerFactor: number): void {
     this.distributionBoardFacade.updatePowerFactorL1(powerFactor);
     this.distributionBoardFacade.updatePowerFactorL2(powerFactor);
     this.distributionBoardFacade.updatePowerFactorL3(powerFactor);
   }
 
-  setThirdHarmonic(thirdHarmonic: number): void {
+  setThirdHarmonicForL1L2L3(thirdHarmonic: number): void {
     this.distributionBoardFacade.updateThirdHarmonicL1(thirdHarmonic);
     this.distributionBoardFacade.updateThirdHarmonicL2(thirdHarmonic);
     this.distributionBoardFacade.updateThirdHarmonicL3(thirdHarmonic);
   }
 
-  onUpdateLoadCurrentL1(event: Event, diversity: Diversity, diversityOptions: DiversityOptions): void {
-    this.loadCurrentL1 = (event.target as HTMLInputElement).valueAsNumber;
+  onLoadCurrentL1Editing(model: NgModel, diversityOptions: DiversityOptions): void {
 
-    // We manually set the loadCurrentL1 HTMLInputElement value because we always want to show the user the value which is decimal place formatted.
-    // One would expect this manual HTMLInputElement value set to not be necessary, considering that we already have the "uiDiversity" function assigned to the input [value] property,
-    // but without this manual set the value is not always decimal place formatted (only sometimes, due to a HTML limitation).
-    (event.target as HTMLInputElement).valueAsNumber = this.uiDiversity(this.loadCurrentL1,
-      diversityOptions.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.loadCurrent!.decimalPlaces);
+    const options = diversityOptions?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA?.loadCurrent;
 
-    let isValidloadCurrent = this.isValidDiversity(this.loadCurrentL1!, diversityOptions!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.loadCurrent!);
+    if (!options) { return; }
 
-    if (isValidloadCurrent) {
-      if (diversity.lockDefinedLoads) {
-        this.setLoadCurrent(this.loadCurrentL1)
-      }
-      else {
-        this.distributionBoardFacade.updateLoadCurrentL1(this.loadCurrentL1);
-      }
+    const isValid = this.isValid(model.value, options);
+ 
+    this.distributionBoardFacade.updateBoardLoadingMethodValidationErrors(
+      isValid,
+      DistributionboardDiversityComponent.validationGroup,
+      model.name
+    );
+  }
+  onLoadCurrentL1EditComplete(loadCurrentL1: number | null, diversityOptions: DiversityOptions): void {
+
+    const options = diversityOptions?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA?.loadCurrent;
+
+    if (!options) { return; }
+
+    const isValid = this.isValid(loadCurrentL1, options);
+
+    if (!this.diversity || !isValid) { return; }
+
+    if (this.diversity.lockDefinedLoads) {
+      this.setLoadCurrentForL1L2L3(loadCurrentL1!);      
     }
-
-    this.distributionBoardFacade.updateApplyEnable(isValidloadCurrent);
+    else {
+      this.distributionBoardFacade.updateLoadCurrentL1(loadCurrentL1!);
+    }
   }
 
-  onUpdateLoadCurrentL2(event: Event, diversity: Diversity, diversityOptions: DiversityOptions): void {
-    let loadCurrentL2 = (event.target as HTMLInputElement).valueAsNumber;
+  onLoadCurrentL2Editing(model: NgModel, diversityOptions: DiversityOptions): void {
 
-    // We manually set the loadCurrentL2 HTMLInputElement value because we always want to show the user the value which is decimal place formatted.
-    // One would expect this manual HTMLInputElement value set to not be necessary, considering that we already have the "uiDiversity" function assigned to the input [value] property,
-    // but without this manual set the value is not always decimal place formatted (only sometimes, due to a HTML limitation).
-    (event.target as HTMLInputElement).valueAsNumber = this.uiDiversity(loadCurrentL2,
-      diversityOptions.diversityBreakdownByPhase!.singlePhaseB!.loadCurrent!.decimalPlaces);
+    const options = diversityOptions?.diversityBreakdownByPhase?.singlePhaseB?.loadCurrent;
 
-    let isValidloadCurrent = this.isValidDiversity(loadCurrentL2, diversityOptions!.diversityBreakdownByPhase!.singlePhaseB!.loadCurrent!);
+    if (!options) { return; }
 
-    if (isValidloadCurrent) {
-      if(diversity.lockDefinedLoads){
-        this.setLoadCurrent(loadCurrentL2)
-      }
-      else{
-        this.distributionBoardFacade.updateLoadCurrentL2(loadCurrentL2);
-      }
-    }
-    this.distributionBoardFacade.updateApplyEnable(isValidloadCurrent);
+    const isValid = this.isValid(model.value, options);
+ 
+    this.distributionBoardFacade.updateBoardLoadingMethodValidationErrors(
+      isValid,
+      DistributionboardDiversityComponent.validationGroup,
+      model.name
+    );
   }
+  onLoadCurrentL2EditComplete(loadCurrentL2: number | null, diversityOptions: DiversityOptions): void {
 
-  onUpdateLoadCurrentL3(event: Event, diversity: Diversity, diversityOptions: DiversityOptions): void {
-    let loadCurrentL3 = (event.target as HTMLInputElement).valueAsNumber;
+    const options = diversityOptions?.diversityBreakdownByPhase?.singlePhaseB?.loadCurrent;
 
-    // We manually set the loadCurrentL3 HTMLInputElement value because we always want to show the user the value which is decimal place formatted.
-    // One would expect this manual HTMLInputElement value set to not be necessary, considering that we already have the "uiDiversity" function assigned to the input [value] property,
-    // but without this manual set the value is not always decimal place formatted (only sometimes, due to a HTML limitation).
-    (event.target as HTMLInputElement).valueAsNumber = this.uiDiversity(loadCurrentL3, 
-      diversityOptions.diversityBreakdownByPhase!.singlePhaseC!.loadCurrent!.decimalPlaces);
+    if (!options) { return; }
 
-    let isValidloadCurrent = this.isValidDiversity(loadCurrentL3, diversityOptions!.diversityBreakdownByPhase!.singlePhaseC!.loadCurrent!);
+    const isValid = this.isValid(loadCurrentL2, options);
 
-    if (isValidloadCurrent) {
-      if(diversity.lockDefinedLoads){
-        this.setLoadCurrent(loadCurrentL3)
-      }
-      else{
-        this.distributionBoardFacade.updateLoadCurrentL3(loadCurrentL3);
-      }
-    }
-    this.distributionBoardFacade.updateApplyEnable(isValidloadCurrent);
-  }
+    if (!this.diversity || !isValid) { return; }
 
-  onUpdatepowerFactorL1(event: Event, diversity: Diversity, diversityOptions: DiversityOptions): void {
-    this.powerFactorL1 = (event.target as HTMLInputElement).valueAsNumber;
-
-    // We manually set the powerFactorL1 HTMLInputElement value because we always want to show the user the value which is decimal place formatted.
-    // One would expect this manual HTMLInputElement value set to not be necessary, considering that we already have the "uiDiversity" function assigned to the input [value] property,
-    // but without this manual set the value is not always decimal place formatted (only sometimes, due to a HTML limitation).
-    (event.target as HTMLInputElement).valueAsNumber = this.uiDiversity(this.powerFactorL1,
-      diversityOptions.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.powerFactor!.decimalPlaces);
-
-    let isValidPowerFactor = this.isValidDiversity(this.powerFactorL1!, diversityOptions!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.powerFactor!);
-
-    if (isValidPowerFactor) {
-      if (diversity.lockDefinedLoads) {
-        this.setPowerFactor(this.powerFactorL1);
-      }
-      else {
-        this.distributionBoardFacade.updatePowerFactorL1(this.powerFactorL1);
-      }
-    }
-
-    this.distributionBoardFacade.updateApplyEnable(isValidPowerFactor);
-  }
-
-  onUpdatepowerFactorL2(event: Event, diversity: Diversity, diversityOptions: DiversityOptions): void {
-    let powerFactorL2 = (event.target as HTMLInputElement).valueAsNumber;
-
-    // We manually set the powerFactorL2 HTMLInputElement value because we always want to show the user the value which is decimal place formatted.
-    // One would expect this manual HTMLInputElement value set to not be necessary, considering that we already have the "uiDiversity" function assigned to the input [value] property,
-    // but without this manual set the value is not always decimal place formatted (only sometimes, due to a HTML limitation).
-    (event.target as HTMLInputElement).valueAsNumber = this.uiDiversity(powerFactorL2,
-      diversityOptions.diversityBreakdownByPhase!.singlePhaseB!.powerFactor!.decimalPlaces);
-
-    let isValidPowerFactor = this.isValidDiversity(powerFactorL2, diversityOptions!.diversityBreakdownByPhase!.singlePhaseB!.powerFactor!);
-
-    if (isValidPowerFactor) {
-      if (diversity.lockDefinedLoads) {
-        this.setPowerFactor(powerFactorL2);
-      }
-      else {
-        this.distributionBoardFacade.updatePowerFactorL2(powerFactorL2);
-      }
-    }
-    this.distributionBoardFacade.updateApplyEnable(isValidPowerFactor);
-  }
-
-  onUpdatepowerFactorL3(event: Event, diversity: Diversity, diversityOptions: DiversityOptions): void {
-    let powerFactorL3 = (event.target as HTMLInputElement).valueAsNumber;
-
-    // We manually set the powerFactorL3 HTMLInputElement value because we always want to show the user the value which is decimal place formatted.
-    // One would expect this manual HTMLInputElement value set to not be necessary, considering that we already have the "uiDiversity" function assigned to the input [value] property,
-    // but without this manual set the value is not always decimal place formatted (only sometimes, due to a HTML limitation).
-    (event.target as HTMLInputElement).valueAsNumber = this.uiDiversity(powerFactorL3, 
-      diversityOptions.diversityBreakdownByPhase!.singlePhaseC!.powerFactor!.decimalPlaces);
-
-    let isValidPowerFactor = this.isValidDiversity(powerFactorL3, diversityOptions!.diversityBreakdownByPhase!.singlePhaseC!.powerFactor!);
-
-    if (isValidPowerFactor) {
-      if (diversity.lockDefinedLoads) {
-        this.setPowerFactor(powerFactorL3);
-      }
-      else {
-        this.distributionBoardFacade.updatePowerFactorL3(powerFactorL3);
-      }
-    }
-    this.distributionBoardFacade.updateApplyEnable(isValidPowerFactor);
+    this.distributionBoardFacade.updateManualDiversityL2(loadCurrentL2!);
   }
 
 
-  onUpdateThirdHarmonicL1(event: Event, diversity: Diversity, diversityOptions: DiversityOptions): void {
-    this.thirdHarmonicL1 = (event.target as HTMLInputElement).valueAsNumber;
+  onLoadCurrentL3Editing(model: NgModel, diversityOptions: DiversityOptions): void {
 
-    // We manually set the thirdHarmonicL1 HTMLInputElement value because we always want to show the user the value which is decimal place formatted.
-    // One would expect this manual HTMLInputElement value set to not be necessary, considering that we already have the "uiDiversity" function assigned to the input [value] property,
-    // but without this manual set the value is not always decimal place formatted (only sometimes, due to a HTML limitation).
-    (event.target as HTMLInputElement).valueAsNumber = this.uiDiversity(this.thirdHarmonicL1,
-      diversityOptions.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.thirdHarmonic!.decimalPlaces);
+    const options = diversityOptions?.diversityBreakdownByPhase?.singlePhaseC?.loadCurrent;
 
-    let isValidThirdHarmonic = this.isValidDiversity(this.thirdHarmonicL1!, diversityOptions!.diversityBreakdownByPhase!.threePhaseOrSinglePhaseA!.thirdHarmonic!);
+    if (!options) { return; }
 
-    if (isValidThirdHarmonic) {
-      if (diversity.lockDefinedLoads) {
-        this.setThirdHarmonic(this.thirdHarmonicL1);
-      }
-      else {
-        this.distributionBoardFacade.updateThirdHarmonicL1(this.thirdHarmonicL1);
-      }
-    }
+    const isValid = this.isValid(model.value, options);
+ 
+    this.distributionBoardFacade.updateBoardLoadingMethodValidationErrors(
+      isValid,
+      DistributionboardDiversityComponent.validationGroup,
+      model.name
+    );
+  }
+  onLoadCurrentL3EditComplete(loadCurrentL3: number | null, diversityOptions: DiversityOptions): void {
 
-    this.distributionBoardFacade.updateApplyEnable(isValidThirdHarmonic);
+    const options = diversityOptions?.diversityBreakdownByPhase?.singlePhaseC?.loadCurrent;
+
+    if (!options) { return; }
+
+    const isValid = this.isValid(loadCurrentL3, options);
+
+    if (!this.diversity || !isValid) { return; }
+
+    this.distributionBoardFacade.updateLoadCurrentL3(loadCurrentL3!);
   }
 
-  onUpdateThirdHarmonicL2(event: Event, diversity: Diversity, diversityOptions: DiversityOptions): void {
-    let thirdHarmonicL2 = (event.target as HTMLInputElement).valueAsNumber;
+  onPowerFactorL1Editing(model: NgModel, diversityOptions: DiversityOptions): void {
 
-    // We manually set the thirdHarmonicL2 HTMLInputElement value because we always want to show the user the value which is decimal place formatted.
-    // One would expect this manual HTMLInputElement value set to not be necessary, considering that we already have the "uiDiversity" function assigned to the input [value] property,
-    // but without this manual set the value is not always decimal place formatted (only sometimes, due to a HTML limitation).
-    (event.target as HTMLInputElement).valueAsNumber = this.uiDiversity(thirdHarmonicL2,
-      diversityOptions.diversityBreakdownByPhase!.singlePhaseB!.thirdHarmonic!.decimalPlaces);
+    const options = diversityOptions?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA?.powerFactor;
 
-    let isValidThirdHarmonic = this.isValidDiversity(thirdHarmonicL2, diversityOptions!.diversityBreakdownByPhase!.singlePhaseB!.thirdHarmonic!);
+    if (!options) { return; }
 
-    if (isValidThirdHarmonic) {
-      if (diversity.lockDefinedLoads) {
-        this.setThirdHarmonic(thirdHarmonicL2);
-      }
-      else {
-        this.distributionBoardFacade.updateThirdHarmonicL2(thirdHarmonicL2);
-      }
+    const isValid = this.isValid(model.value, options);
+ 
+    this.distributionBoardFacade.updateBoardLoadingMethodValidationErrors(
+      isValid,
+      DistributionboardDiversityComponent.validationGroup,
+      model.name
+    );
+  }
+  onPowerFactorL1EditComplete(powerFactorL1: number | null, diversityOptions: DiversityOptions): void {
+
+    const options = diversityOptions?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA?.powerFactor;
+
+    if (!options) { return; }
+
+    const isValid = this.isValid(powerFactorL1, options);
+
+    if (!this.diversity || !isValid) { return; }
+
+    if (this.diversity.lockDefinedLoads) {
+      this.setPowerFactorForL1L2L3(powerFactorL1!);      
     }
-    this.distributionBoardFacade.updateApplyEnable(isValidThirdHarmonic);
+    else {
+      this.distributionBoardFacade.updatePowerFactorL1(powerFactorL1!);
+    }
   }
 
-  onUpdateThirdHarmonicL3(event: Event, diversity: Diversity, diversityOptions: DiversityOptions): void {
-    let thirdHarmonicL3 = (event.target as HTMLInputElement).valueAsNumber;
+  onPowerFactorL2Editing(model: NgModel, diversityOptions: DiversityOptions): void {
 
-    // We manually set the thirdHarmonicL3 HTMLInputElement value because we always want to show the user the value which is decimal place formatted.
-    // One would expect this manual HTMLInputElement value set to not be necessary, considering that we already have the "uiDiversity" function assigned to the input [value] property,
-    // but without this manual set the value is not always decimal place formatted (only sometimes, due to a HTML limitation).
-    (event.target as HTMLInputElement).valueAsNumber = this.uiDiversity(thirdHarmonicL3, 
-      diversityOptions.diversityBreakdownByPhase!.singlePhaseC!.thirdHarmonic!.decimalPlaces);
+    const options = diversityOptions?.diversityBreakdownByPhase?.singlePhaseB?.powerFactor;
 
-    let isValidThirdHarmonic = this.isValidDiversity(thirdHarmonicL3, diversityOptions!.diversityBreakdownByPhase!.singlePhaseC!.thirdHarmonic!);
+    if (!options) { return; }
 
-    if (isValidThirdHarmonic) {
-      if (diversity.lockDefinedLoads) {
-        this.setThirdHarmonic(thirdHarmonicL3);
-      }
-      else {
-        this.distributionBoardFacade.updateThirdHarmonicL3(thirdHarmonicL3);
-      }
+    const isValid = this.isValid(model.value, options);
+ 
+    this.distributionBoardFacade.updateBoardLoadingMethodValidationErrors(
+      isValid,
+      DistributionboardDiversityComponent.validationGroup,
+      model.name
+    );
+  }
+  onPowerFactorL2EditComplete(powerFactorL2: number | null, diversityOptions: DiversityOptions): void {
+
+    const options = diversityOptions?.diversityBreakdownByPhase?.singlePhaseB?.powerFactor;
+
+    if (!options) { return; }
+
+    const isValid = this.isValid(powerFactorL2, options);
+
+    if (!this.diversity || !isValid) { return; }
+
+    this.distributionBoardFacade.updatePowerFactorL2(powerFactorL2!);
+  }
+
+  onPowerFactorL3Editing(model: NgModel, diversityOptions: DiversityOptions): void {
+
+    const options = diversityOptions?.diversityBreakdownByPhase?.singlePhaseC?.powerFactor;
+
+    if (!options) { return; }
+
+    const isValid = this.isValid(model.value, options);
+ 
+    this.distributionBoardFacade.updateBoardLoadingMethodValidationErrors(
+      isValid,
+      DistributionboardDiversityComponent.validationGroup,
+      model.name
+    );
+  }
+  onPowerFactorL3EditComplete(powerFactorL3: number | null, diversityOptions: DiversityOptions): void {
+    
+    const options = diversityOptions?.diversityBreakdownByPhase?.singlePhaseC?.powerFactor;
+
+    if (!options) { return; }
+
+    const isValid = this.isValid(powerFactorL3, options);
+
+    if (!this.diversity || !isValid) { return; }
+
+    this.distributionBoardFacade.updatePowerFactorL3(powerFactorL3!);
+  }
+
+  onThirdHarmonicL1Editing(model: NgModel, diversityOptions: DiversityOptions): void {
+
+    const options = diversityOptions?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA?.thirdHarmonic;
+
+    if (!options) { return; }
+
+    const isValid = this.isValid(model.value, options);
+ 
+    this.distributionBoardFacade.updateBoardLoadingMethodValidationErrors(
+      isValid,
+      DistributionboardDiversityComponent.validationGroup,
+      model.name
+    );
+  }
+  onThirdHarmonicL1EditComplete(thirdHarmonicL1: number | null, diversityOptions: DiversityOptions): void {
+    
+    const options = diversityOptions?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA?.thirdHarmonic;
+
+    if (!options) { return; }
+
+    const isValid = this.isValid(thirdHarmonicL1, options);
+
+    if (!this.diversity || !isValid) { return; }
+
+    if (this.diversity.lockDefinedLoads) {
+      this.setThirdHarmonicForL1L2L3(thirdHarmonicL1!);      
     }
-    this.distributionBoardFacade.updateApplyEnable(isValidThirdHarmonic);
+    else {
+      this.distributionBoardFacade.updateThirdHarmonicL1(thirdHarmonicL1!);
+    }
+  }
+
+  onThirdHarmonicL2Editing(model: NgModel, diversityOptions: DiversityOptions): void {
+
+    const options = diversityOptions?.diversityBreakdownByPhase?.singlePhaseB?.thirdHarmonic;
+
+    if (!options) { return; }
+
+    const isValid = this.isValid(model.value, options);
+ 
+    this.distributionBoardFacade.updateBoardLoadingMethodValidationErrors(
+      isValid,
+      DistributionboardDiversityComponent.validationGroup,
+      model.name
+    );
+  }
+  onThirdHarmonicL2EditComplete(thirdHarmonicL2: number | null, diversityOptions: DiversityOptions): void {
+    
+    const options = diversityOptions?.diversityBreakdownByPhase?.singlePhaseB?.thirdHarmonic;
+
+    if (!options) { return; }
+
+    const isValid = this.isValid(thirdHarmonicL2, options);
+
+    if (!this.diversity || !isValid) { return; }
+
+    this.distributionBoardFacade.updateThirdHarmonicL2(thirdHarmonicL2!);
+  }
+
+
+  onThirdHarmonicL3Editing(model: NgModel, diversityOptions: DiversityOptions): void {
+
+    const options = diversityOptions?.diversityBreakdownByPhase?.singlePhaseC?.thirdHarmonic;
+
+    if (!options) { return; }
+
+    const isValid = this.isValid(model.value, options);
+ 
+    this.distributionBoardFacade.updateBoardLoadingMethodValidationErrors(
+      isValid,
+      DistributionboardDiversityComponent.validationGroup,
+      model.name
+    );
+  }
+  onThirdHarmonicL3EditComplete(thirdHarmonicL3: number | null, diversityOptions: DiversityOptions): void {
+    
+    const options = diversityOptions?.diversityBreakdownByPhase?.singlePhaseC?.thirdHarmonic;
+
+    if (!options) { return; }
+
+    const isValid = this.isValid(thirdHarmonicL3, options);
+
+    if (!this.diversity || !isValid) { return; }
+
+    this.distributionBoardFacade.updateThirdHarmonicL3(thirdHarmonicL3!);
   }
 }
-

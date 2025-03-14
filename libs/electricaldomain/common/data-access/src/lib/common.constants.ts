@@ -23,5 +23,14 @@ export const Diversity: string = 'Diversity';
 export const manualDiversityL1 = 'manualDiversityL1';
 export const manualDiversityL2 = 'manualDiversityL2';
 export const manualDiversityL3 = 'manualDiversityL3';
+export const loadCurrentL1 = 'loadCurrentL1';
+export const loadCurrentL2 = 'loadCurrentL2';
+export const loadCurrentL3 = 'loadCurrentL3';
+export const powerFactorL1 = 'powerFactorL1';
+export const powerFactorL2 = 'powerFactorL2';
+export const powerFactorL3 = 'powerFactorL3';
+export const thirdHarmonicL1 = 'thirdHarmonicL1';
+export const thirdHarmonicL2 = 'thirdHarmonicL2';
+export const thirdHarmonicL3 = 'thirdHarmonicL3';
 
 export const customerConfigRoute = "custcfg";
