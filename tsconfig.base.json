@@ -421,7 +421,7 @@
       ],
       "@hcworkspace/shared/estimating/content-provider/trimble-library/api": [
         "libs/shared/estimating/content-provider/trimble-library/api/src/index.ts"
-     ],
+      ],
       "@hcworkspace/shared/estimating/content-provider/trimble-library/data-access": [
         "libs/shared/estimating/content-provider/trimble-library/data-access/src/index.ts"
       ],
@@ -659,6 +659,7 @@
       "@hcworkspace/shared/utilities/download": ["libs/shared/utilities/download/src/index.ts"],
       "@hcworkspace/shared/utilities/file": ["libs/shared/utilities/file/src/index.ts"],
       "@hcworkspace/shared/utilities/image": ["libs/shared/utilities/image/src/index.ts"],
+      "@hcworkspace/shared/utilities/logger": ["libs/shared/utilities/logger/src/index.ts"],
       "@hcworkspace/shared/utilities/pdf": ["libs/shared/utilities/pdf/src/index.ts"],
       "@hcworkspace/shared/utilities/region": ["libs/shared/utilities/region/src/index.ts"],
       "@hcworkspace/shared/utilities/sorting": ["libs/shared/utilities/sorting/src/index.ts"],

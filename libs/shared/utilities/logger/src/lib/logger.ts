@@ -1,0 +1,20 @@
+import { Inject, Injectable, InjectionToken } from '@angular/core';
+
+export interface LoggerConfig {
+  log?: (...data: any[]) => void;
+  warn?: (...data: any[]) => void;
+  error?: (message: string, err?: Error, extra?: Record<string, string | boolean | number>) => void;
+}
+
+export const LOGGER_CONFIG = new InjectionToken<LoggerConfig>('LOGGER_CONFIG');
+
+@Injectable({
+  providedIn: 'root',
+})
+export class Logger implements LoggerConfig {
+  constructor(@Inject(LOGGER_CONFIG) private config: LoggerConfig) {}
+
+  log = this.config?.log || console.log;
+  warn = this.config?.warn || console.warn;
+  error = this.config?.error || console.error;
+}
