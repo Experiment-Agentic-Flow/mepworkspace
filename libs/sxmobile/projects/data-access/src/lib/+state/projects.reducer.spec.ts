@@ -2,7 +2,6 @@ import { initialState, mapFacets, projectsReducer, SxmobileProjectsState } from 
 import { Action } from '@ngrx/store';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import * as ProjectsActions from './projects.actions';
-import { applyFilterOption } from './projects.actions';
 import {
   Facets,
   FilterType,
@@ -409,6 +408,39 @@ describe('Projects Reducer', () => {
       expect(newState.projects.pageSize).toEqual(50);
       expect(newState.projects.totalItems).toEqual(200);
       expect(newState.projects.totalPages).toEqual(4);
+    });
+
+    it('should load project newItems is empty array', () => {
+      const existingState = {
+        ...initialState,
+        projects: {
+          ...initialState.projects,
+          itemCount: 5,
+          pageNumber: 2,
+          pageSize: 20,
+          totalItems: 100,
+          totalPages: 5,
+        },
+      };
+
+      const action = ProjectsActions.loadProjectsSuccess({
+        projects: {
+          items: null,
+          itemCount: 10,
+          pageNumber: 1,
+          pageSize: 50,
+          totalItems: 200,
+          totalPages: 4,
+        },
+      });
+
+      const newState = projectsReducer(existingState, action);
+      expect(newState.projects.items).toEqual([]);
+      expect(newState.projects.itemCount).toEqual(5);
+      expect(newState.projects.pageNumber).toEqual(2);
+      expect(newState.projects.pageSize).toEqual(20);
+      expect(newState.projects.totalItems).toEqual(100);
+      expect(newState.projects.totalPages).toEqual(5);
     });
   });
 
