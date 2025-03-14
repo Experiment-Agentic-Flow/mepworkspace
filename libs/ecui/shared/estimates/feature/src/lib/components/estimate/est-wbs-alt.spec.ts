@@ -1,7 +1,7 @@
 // Helper file to make estimate.component.spec.ts shorter
 import { GridCellType } from "@hcworkspace/ecui/ui-common";
-import { ContextMenu } from "@hcworkspace/ecui/ui-common";
-import { ContextMenuCommand, CommandRouter, ViewConditionInfo, ViewSortInfo, ViewTableRowsChangedReason } from "@hcworkspace/ecui/ui-common";
+import { ContextMenu, ContextMenuCommand } from '@hcworkspace/ecui/shared/spreadsheet/feature';
+import { CommandRouter, ViewConditionInfo, ViewSortInfo, ViewTableRowsChangedReason } from "@hcworkspace/ecui/ui-common";
 import { DataType, ChangeType } from '@hcworkspace/ecui/utils-common-model';
 import { EstimateComponent } from "../../..";
 import { EstimateItem } from '../../..';

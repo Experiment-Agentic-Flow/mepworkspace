@@ -15,6 +15,7 @@ const REQUISITION_MOCK: CreateRequisitionRequest = {
   projectId: '1',
   requisitionName: '',
   items: [],
+  deliveryAddressId: 'deliveryAddressId'
 };
 
 const RESPONSE_MOCK = new HttpResponse<any>({ status: 200, statusText: 'Ok' });

@@ -1,6 +1,7 @@
 import { Component, Input, Output, EventEmitter, OnDestroy, OnInit } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { FilterSource, FilterChangeEvent, FilterItem, FilterChangeTypes } from '../filter-conditions/filter-source';
+import { FilterSource, FilterItem } from '../filter-conditions/filter-source';
+import { FilterChangeEvent, FilterChangeTypes } from '@hcworkspace/ecui/ui-common-model';
 import { DataTypeUtils, FieldUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FilterConditionTypes, FilterConditionTypeUtils, NoneCondition } from '../filter-conditions/filter-conditions';

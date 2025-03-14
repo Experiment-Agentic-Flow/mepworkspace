@@ -52,6 +52,7 @@
     "editDesignationButtonTooltip": "Modifier une désignation"
   },
   "assemblyDetailsGrid": {
+    "quotedItem": "Cité ?",
     "itemDescription": "Description de l'élément",
     "size": "Taille",
     "base": "Base",

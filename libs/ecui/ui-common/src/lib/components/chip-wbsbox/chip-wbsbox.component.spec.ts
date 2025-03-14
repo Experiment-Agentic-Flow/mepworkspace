@@ -6,7 +6,7 @@ import { FormsModule } from '@angular/forms';
 import { ElementRef, QueryList, SimpleChange } from '@angular/core';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { ErrorMessagesComponent } from 'libs/ecui/utils-common/src/lib/components/errormessages/error-messages.component';
+import { ErrorMessagesComponent } from '@hcworkspace/ecui/utils-common';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { ChipComponent, ChipItem, ChipSelectionLogic, CostCenterErrorCodes, FilterChipConfig, InputChipConfig, InputChipItem } from '../chip/chip.component';
 import { KeyboardEventKey } from '../common/keyboard';

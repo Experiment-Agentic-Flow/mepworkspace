@@ -1,9 +1,9 @@
 import { Injectable, EventEmitter } from '@angular/core';
-import { iif, Subject, Subscription } from 'rxjs';
+import { Subject, Subscription } from 'rxjs';
 import { Estimate } from './Estimate';
 import { EstimateItem, EstimateItemGroupRow, EstimateItemParentFooter, EstimateItemParentHeader } from './EstimateItem';
 import { EstimatingEntity } from './TwineRec';
-import { ConversionUnitKey, CostItem, CostItemValueToTextMaps } from './CostItem';
+import { ConversionUnitKey, CostItem } from './CostItem';
 import { TotalsPageEngine } from './TotalsPageEngine';
 import {
   EstimateComponent,
@@ -35,10 +35,9 @@ import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 import { TotalsPageItem } from './totalspageitem';
 import { WbsItem } from './WbsItem';
 import { TranslocoService } from '@ngneat/transloco';
-//import { environment } from 'apps/ecui/src/environments/environment';
-import { SpreadsheetComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet.component';
+import { SpreadsheetComponent } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { EstimateInfoComponent } from '../components/estimate/estimate-info/estimate-info.component';
-import { Pass, PassType, PassValue } from "./pass";
+import { Pass } from "./pass";
 import { PassesChange, TakeoffCalculatorService, TakeoffCalculatorMessageKey } from "@hcworkspace/ecui/shared/takeoff-calculator/feature";
 
 export class EstimateViewRecManager implements ViewRecManager {

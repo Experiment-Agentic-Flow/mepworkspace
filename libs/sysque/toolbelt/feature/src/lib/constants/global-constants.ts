@@ -80,6 +80,7 @@ export class GlobalConstants {
   public static LINE_GRAPHICS_SUCCESS = 'lineGraphicsSuccess';
   public static SHOW_LINKED_PROJECT_MESSAGE = 'TetheredConfigurationApplied';
   public static ACRYLIC_OVERLAY = 'acrylicOverlay';
+  public static RESET_DOCK_TO_INITIAL_STATE = 'ResetDockToTheInitialState';
 
   public static ACRYLIC_SURFACE = 'ShowAcrylicSurface';
   public static MANAGE_MODE_WINDOW = 'ManageModeOperations';
