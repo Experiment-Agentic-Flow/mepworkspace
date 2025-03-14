@@ -258,14 +258,14 @@ export class AssemblyDetailsGridColumnDefinition {
   });
 
   source = createColumnOptions({
-    dataField: 'catalog',
+    dataField: 'source',
     caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.source'),
     customCellTemplate: {
       templateName: 'sourceTemplate',
       component: SourceCellTemplateComponent,
     },
     allowSorting: false,
-    allowFiltering: true,
+    allowFiltering: false,
     allowResizing: true,
   });
 
@@ -339,18 +339,6 @@ export class AssemblyDetailsGridColumnDefinition {
         ...rowData.sanitizedProps,
         [key]: null,
       };
-    }
-  }
-
-  catalogFilterExpression(value) {
-    if (value === Catalog.CustomAssembly || value === Catalog.Custom) {
-      return [['Catalog', '=', Catalog.Custom], 'and', ['IsAssembly', '=', value === Catalog.CustomAssembly]];
-    } else if (value === Catalog.Luckins) {
-      return [['Catalog', '=', Catalog.Luckins], 'or', ['Catalog', '=', Catalog.TopazComponent]];
-    } else if (value === Catalog.TopazNaElectrical) {
-      return [['Catalog', '=', Catalog.TopazNaElectrical], 'or', ['Catalog', '=', Catalog.TopazComponent]];
-    } else {
-      return ['Catalog', '=', value];
     }
   }
 }
