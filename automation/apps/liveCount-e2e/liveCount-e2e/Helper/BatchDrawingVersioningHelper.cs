@@ -4,6 +4,7 @@ using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.drawingUpload.Pages;
 using MEP.automation.graphicalTakeoff.Pages;
+using System;
 using System.Collections.Generic;
 
 namespace liveCount_e2e.Helper
@@ -24,8 +25,8 @@ namespace liveCount_e2e.Helper
     #region Constructor
 
     public BatchDrawingVersioningHelper(BatchDrawingVersioningPage batchDrawingVersioningPage, DrawingsPage drawingsPage,
-      LeftHandNavigationPanelPage leftHandNavigationPanelPage, Spinners spinner,
-      WaitHelper waitHelper, LC_AssertHelper lC_AssertHelper
+      LC_AssertHelper lC_AssertHelper, LeftHandNavigationPanelPage leftHandNavigationPanelPage,
+      Spinners spinner, WaitHelper waitHelper
       )
     {
       _batchDrawingVersioningPage = batchDrawingVersioningPage;
@@ -77,6 +78,58 @@ namespace liveCount_e2e.Helper
 
       _spinner.WaitForTinyBlueSpinnerToBeVisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+    }
+
+    public void UpdateDrawingNames(string action)
+    {
+      const string testDrawingName = "Test Drawing";
+      const string multiPageDrawingName = "MultiPageDrawing3";
+
+      void UpdateDrawingName(string drawingName)
+      {
+        _drawingsPage.ClickDrawingName();
+        _waitHelper.PowerNap("xlarge");
+        _drawingsPage.UpdateVersionedDrawingName(drawingName);
+        _drawingsPage.IsValidationErrorMessageVisible();
+      }
+
+      void UpdatePreviousDrawingName(string drawingName)
+      {
+        _drawingsPage.ClickPreviousVersionedDrawingName();
+        _waitHelper.PowerNap("xlarge");
+        _drawingsPage.UpdatePreviousVersionedDrawingName(drawingName);
+        _drawingsPage.IsValidationErrorMessageVisible();
+      }
+
+      switch (action)
+      {
+        case "Clear":
+          _drawingsPage.ClickDrawingName();
+          _drawingsPage.ClearDrawingName();
+          _drawingsPage.IsValidationErrorMessageVisible();
+
+          UpdateDrawingName(testDrawingName);
+          _waitHelper.PowerNap("large");
+          _drawingsPage.ClickShowPreviousVersionsButton();
+          _waitHelper.PowerNap("large");
+
+          _drawingsPage.ClickPreviousVersionedDrawingName();
+          _drawingsPage.ClearPreviousVersionedDrawingName();
+          break;
+
+        case "Update":
+          UpdateDrawingName(multiPageDrawingName);
+          UpdateDrawingName(testDrawingName);
+          _waitHelper.PowerNap("large");
+          _drawingsPage.ClickShowPreviousVersionsButton();
+          _waitHelper.PowerNap("large");
+
+          UpdatePreviousDrawingName(testDrawingName);
+          break;
+
+        default:
+          throw new ArgumentException("Invalid action. Please provide 'Clear' or 'Update'.");
+      }
     }
 
     public void VerifyDrawingVersioningSuccessSnackBar(string SnackBarMessage)
