@@ -1,11 +1,10 @@
 import { Component, OnInit, Input, Output, EventEmitter, SimpleChanges, ViewChild, OnDestroy } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { AssemblyMember, AssemblyDto, Item } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { AssemblyMember, AssemblyDto, Item, BrowserListItem } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { LibraryData } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { Variable, FormulaTools, Formula, FormulaMetaData} from '@hcworkspace/ecui/shared/formulas/model';
+import { Variable, FormulaTools, Formula, FormulaMetaData, FormulaDefinitionChanges} from '@hcworkspace/ecui/shared/formulas/model';
 import { FieldPath, RepositoryByKey } from "@hcworkspace/ecui/utils-common";
-import { BsComponentModalComponent, FormulaDefinitionChanges, SuggestionSelection, TextInputLogic, UnitSearchProvider } from '@hcworkspace/ecui/ui-common';
+import { BsComponentModalComponent, TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
@@ -20,7 +19,7 @@ import { FormulaEngineManager } from '@hcworkspace/ecui/shared/estimates/feature
   standalone: false
 })
 export class EditAssemblyMemberComponent implements OnInit, OnDestroy {
-  @ViewChild("estimateAddItemPopup") estimateAddItemPopup: BsComponentModalComponent;
+  @ViewChild("changeMemberBrowserPopup") changeMemberBrowserPopup: BsComponentModalComponent;
   @ViewChild('takeoffCalculator') takeoffCalculator: TakeoffCalculatorComponent;  
   @Input() id: string;
   @Input("assemblyMember") set setAssemblyMember(event: AssemblyMember) {
@@ -43,7 +42,7 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy {
   itemDescriptionLogic: TextInputLogic = new TextInputLogic();
   formulaForCalculator: Formula;
   
-  showAddItemScreen: boolean;
+  showingChangeMemberBrowserPopup: boolean;
   attributeWbsTypeIds: string[] = [];
 
   backgroundColor = "#FFFFFF";
@@ -56,12 +55,12 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy {
 
   addItemFromDialog: boolean = false;
   
-  @Output() itemAdd = new EventEmitter<AddEstimateTakeoffItem>();
+  @Output() itemAdd = new EventEmitter<BrowserListItem>();
   @Output() fieldChanged = new EventEmitter<{ fieldName: string, value: string | number | boolean | object, isAddItem?: boolean }>();
   @Output() tabSelectionReset = new EventEmitter<boolean>();
   private translationLanguageChanged: TranslationLanguageChanged;
   private testCalculationLabel = "";
-
+  public chooseItemDialogLabel = "";
 
   constructor(
     private translation: TranslocoService,
@@ -77,6 +76,7 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy {
 
   languageChanged() {
     this.testCalculationLabel = this.translation.translate("editFormula.testCalculation");
+    this.chooseItemDialogLabel = this.translation.translate("addFromCostLibraryBrowser.chooseItemToUpdateForAssembly");
   }
 
   ngOnDestroy() {
@@ -106,7 +106,7 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy {
  
   initializeFromAssemblyMember(assemblyMember: AssemblyMember) {
     this.assemblyMember = assemblyMember;
-    this.itemLogic.value = assemblyMember.code ?? "";
+    this.itemLogic.value = assemblyMember.title;
     this.itemDescriptionLogic.errorCode = "";
     this._warningMessage = "";
     this.itemDescriptionLogic.setInitialValue(assemblyMember.description);
@@ -121,40 +121,40 @@ export class EditAssemblyMemberComponent implements OnInit, OnDestroy {
   onDescriptionChange() {
     this.onChange(FieldPath.nameof<AssemblyMember>("description"), this.itemDescriptionLogic.value);
   }
-  showAddItemPopup() {
-    if (this.estimateAddItemPopup) {
-      this.showAddItemScreen = true;
+
+  showChangeMemberBrowserPopup() {
+    if (this.changeMemberBrowserPopup) {
+      this.showingChangeMemberBrowserPopup = true;
 
       if (this.library.wbsTypes) {
         this.attributeWbsTypeIds = this.library.wbsTypes.map(item => item.id);
       } else {
         this.attributeWbsTypeIds = [];
       }
-      this.estimateAddItemPopup.show();
      
+      this.changeMemberBrowserPopup.show();
     }
   }
 
-  hideAddItemPopup(event: [AddEstimateTakeoffItem[], string[]], type: string) {
+  closeChangeMemberBrowserPopup(event: { takeoffItems: BrowserListItem[] }, confirmClicked: boolean) {
     this.addItemFromDialog = false;
-    if (this.estimateAddItemPopup) {
+    if (this.changeMemberBrowserPopup) {
       // Hide it first or it'll cover busy spinner
-      this.estimateAddItemPopup.hide();
+      this.changeMemberBrowserPopup.hide();
     }
 
-    if (type === "ok") {
-      const addEstimateTakeoffItems = event[0] as AddEstimateTakeoffItem[];
-      const addEstimateTakeoffItem = addEstimateTakeoffItems[0];
+    if (confirmClicked && event?.takeoffItems?.length) {
+      const takeoffItem = event.takeoffItems[0];
       // added below code for bugfix/MEPTW-1796, made changes to display only CL item code.
-      this.itemLogic.value = addEstimateTakeoffItem.code;//takeoffCode ?? "";
-      this.itemDescriptionLogic.value = addEstimateTakeoffItem.description ?? "";
-      if ( ! addEstimateTakeoffItem.isAssembly) {
+      this.itemLogic.value = takeoffItem.code;//takeoffCode ?? "";
+      this.itemDescriptionLogic.value = takeoffItem.description ?? "";
+      if ( ! takeoffItem.isAssembly) {
         const changes = new FormulaDefinitionChanges(this.assemblyMember.id);
-        changes.unit = addEstimateTakeoffItem.unit ?? "";
+        changes.unit = takeoffItem.unit ?? "";
         this.addItemFromDialog = true;
-        this.onFormulaDefinitionChanged(changes, addEstimateTakeoffItem.id);
+        this.onFormulaDefinitionChanged(changes, takeoffItem.id);
       }
-      this.itemAdd.emit(addEstimateTakeoffItem);
+      this.itemAdd.emit(takeoffItem);
     }
   }
 

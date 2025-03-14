@@ -42,9 +42,9 @@ import { ContentListManagerService } from '../services/content-list-manager.serv
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesEffects } from './assemblies.effects';
 import { AssembliesFacade } from './assemblies.facade';
-import { ASSEMBLY_CATEGORIES } from '../util/constants';
 import { ItemConverterFactoryService } from '../services/item-converter-factory,service';
 import { AssembliesContentSearchProviders } from '../services/assemblies-content-search-providers';
+import { AssemblyCategory } from '../util/assembly-category.enum';
 
 describe('AssembliesEffects', () => {
   let actions$: Observable<any>;
@@ -212,13 +212,13 @@ describe('AssembliesEffects', () => {
       const router = TestBed.inject(Router);
       const routerSpy = jest.spyOn(router, 'navigate');
 
-      actions$ = hot('-a-|', { a: AssembliesActions.loadAssemblyItemsSuccess({ assemblyId: 'dummy', items: [], assemblyCategory: ASSEMBLY_CATEGORIES.DESIGNATION }) });
+      actions$ = hot('-a-|', { a: AssembliesActions.loadAssemblyItemsSuccess({ assemblyId: 'dummy', items: [], assemblyCategory: AssemblyCategory.Designation }) });
 
       const effect = TestBed.inject(AssembliesEffects);
 
       expect(effect.loadAssemblyItemsSuccess$).toSatisfyOnFlush(() => {
         expect(effect.loadAssemblyItemsSuccess$).toBeObservable(
-          hot('-a-|', { a: AssembliesActions.loadAssemblyItemsSuccess({ assemblyId: 'dummy', items: [], assemblyCategory: ASSEMBLY_CATEGORIES.DESIGNATION  }) })
+          hot('-a-|', { a: AssembliesActions.loadAssemblyItemsSuccess({ assemblyId: 'dummy', items: [], assemblyCategory: AssemblyCategory.Designation  }) })
         );
 
         expect(routerSpy).toHaveBeenCalledWith(['designation-builder']);
@@ -231,12 +231,12 @@ describe('AssembliesEffects', () => {
       const router = TestBed.inject(Router);
       const routerSpy = jest.spyOn(router, 'navigate');
 
-      actions$ = hot('-a-|', { a: AssembliesActions.createAssembly({assemblyCategory: ASSEMBLY_CATEGORIES.ASSEMBLY }) });
+      actions$ = hot('-a-|', { a: AssembliesActions.createAssembly({assemblyCategory: AssemblyCategory.Assembly }) });
 
       const effect = TestBed.inject(AssembliesEffects);
 
       expect(effect.createAssembly$).toSatisfyOnFlush(() => {
-        expect(effect.createAssembly$).toBeObservable(hot('-a-|', { a: AssembliesActions.createAssembly({assemblyCategory: ASSEMBLY_CATEGORIES.ASSEMBLY}) }));
+        expect(effect.createAssembly$).toBeObservable(hot('-a-|', { a: AssembliesActions.createAssembly({assemblyCategory: AssemblyCategory.Assembly}) }));
 
         expect(routerSpy).toHaveBeenCalledWith(['assembly-builder']);
       });
@@ -246,12 +246,12 @@ describe('AssembliesEffects', () => {
       const router = TestBed.inject(Router);
       const routerSpy = jest.spyOn(router, 'navigate');
 
-      actions$ = hot('-a-|', { a: AssembliesActions.createAssembly({assemblyCategory: ASSEMBLY_CATEGORIES.DESIGNATION }) });
+      actions$ = hot('-a-|', { a: AssembliesActions.createAssembly({assemblyCategory: AssemblyCategory.Designation }) });
 
       const effect = TestBed.inject(AssembliesEffects);
 
       expect(effect.createAssembly$).toSatisfyOnFlush(() => {
-        expect(effect.createAssembly$).toBeObservable(hot('-a-|', { a: AssembliesActions.createAssembly({assemblyCategory: ASSEMBLY_CATEGORIES.DESIGNATION}) }));
+        expect(effect.createAssembly$).toBeObservable(hot('-a-|', { a: AssembliesActions.createAssembly({assemblyCategory: AssemblyCategory.Designation}) }));
 
         expect(routerSpy).toHaveBeenCalledWith(['designation-builder']);
       });
@@ -949,8 +949,8 @@ describe('AssembliesEffects', () => {
 
   describe('deleteAssembly$', () => {
     [
-      { category: ASSEMBLY_CATEGORIES.ASSEMBLY },
-      { category: ASSEMBLY_CATEGORIES.DESIGNATION },
+      { category: AssemblyCategory.Assembly },
+      { category: AssemblyCategory.Designation },
     ].forEach((assemblyCategory) => {
       it('should dispatch an action to deleteAssemblySuccess after assembly was deleted', () => {
         const serviceStub = TestBed.inject(AssembliesService);
@@ -973,8 +973,8 @@ describe('AssembliesEffects', () => {
     });
 
     [
-      { category: ASSEMBLY_CATEGORIES.ASSEMBLY },
-      { category: ASSEMBLY_CATEGORIES.DESIGNATION },
+      { category: AssemblyCategory.Assembly },
+      { category: AssemblyCategory.Designation },
     ].forEach((assemblyCategory) => {
       it('should dispatch an action to deleteAssemblyFailure on error from server', () => {
         const serviceStub = TestBed.inject(AssembliesService);
@@ -1214,6 +1214,7 @@ describe('AssembliesEffects', () => {
           calculationBase: undefined,
           frequency: undefined,
           sanitizedProps: undefined,
+          isQuotedItem: false,
         },
       };
 
@@ -1277,6 +1278,7 @@ describe('AssembliesEffects', () => {
           calculationBase: undefined,
           frequency: undefined,
           sanitizedProps: undefined,
+          isQuotedItem: false,
         },
       };
       const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: [itemRequest] };
@@ -1407,6 +1409,7 @@ describe('AssembliesEffects', () => {
           calculationBase: undefined,
           frequency: undefined,
           sanitizedProps: undefined,
+          isQuotedItem: false,
         },
       };
       const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: [itemRequest] };
@@ -1472,6 +1475,7 @@ describe('AssembliesEffects', () => {
           calculationBase: undefined,
           frequency: undefined,
           sanitizedProps: undefined,
+          isQuotedItem: false,
         },
       };
       const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: [itemRequest] };
@@ -1542,6 +1546,7 @@ describe('AssembliesEffects', () => {
           calculationBase: undefined,
           frequency: undefined,
           sanitizedProps: undefined,
+          isQuotedItem: false,
         },
       };
       const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: [itemRequest] };
@@ -1601,7 +1606,7 @@ describe('AssembliesEffects', () => {
       const createAssemblyRequest = {
         assemblyId: null,
         description: 'New Assembly',
-        assemblyCategory: ASSEMBLY_CATEGORIES.ASSEMBLY,
+        assemblyCategory: AssemblyCategory.Assembly,
         listId: selectedList.id,
       };
 
@@ -1626,6 +1631,7 @@ describe('AssembliesEffects', () => {
           calculationBase: undefined,
           frequency: undefined,
           sanitizedProps: undefined,
+          isQuotedItem: false,
         },
       };
       const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: [itemRequest] };
@@ -1642,7 +1648,7 @@ describe('AssembliesEffects', () => {
       actions$ = hot('-a', {
         a: AssembliesActions.saveNewAssembly({
           name: 'New Assembly',
-          assemblyCategory: ASSEMBLY_CATEGORIES.ASSEMBLY,
+          assemblyCategory: AssemblyCategory.Assembly,
           assemblyItems: assemblyItemsUi,
         }),
       });
@@ -1688,7 +1694,7 @@ describe('AssembliesEffects', () => {
       actions$ = hot('-a', {
         a: AssembliesActions.saveNewAssembly({
           name: 'New Assembly',
-          assemblyCategory: ASSEMBLY_CATEGORIES.ASSEMBLY,
+          assemblyCategory: AssemblyCategory.Assembly,
           assemblyItems: assemblyItemsUi,
         }),
       });
@@ -1699,7 +1705,7 @@ describe('AssembliesEffects', () => {
       const createAssemblyRequest = {
         assemblyId: null,
         description: 'New Assembly',
-        assemblyCategory: ASSEMBLY_CATEGORIES.ASSEMBLY,
+        assemblyCategory: AssemblyCategory.Assembly,
         listId: selectedList.id,
       };
 
@@ -1736,7 +1742,7 @@ describe('AssembliesEffects', () => {
       actions$ = hot('-a', {
         a: AssembliesActions.saveNewAssembly({
           name: 'New Assembly',
-          assemblyCategory: ASSEMBLY_CATEGORIES.ASSEMBLY,
+          assemblyCategory: AssemblyCategory.Assembly,
           assemblyItems: assemblyItemsUi,
         }),
       });
@@ -1754,6 +1760,7 @@ describe('AssembliesEffects', () => {
           calculationBase: undefined,
           frequency: undefined,
           sanitizedProps: undefined,
+          isQuotedItem: false,
         },
       };
       const itemsRequest: ItemsRequest = { assemblyId: selectedAssembly.id, items: [itemRequest] };
@@ -1761,7 +1768,7 @@ describe('AssembliesEffects', () => {
       const createAssemblyRequest = {
         assemblyId: null,
         description: 'New Assembly',
-        assemblyCategory: ASSEMBLY_CATEGORIES.ASSEMBLY,
+        assemblyCategory: AssemblyCategory.Assembly,
         listId: selectedList.id,
       };
 

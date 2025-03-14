@@ -24,6 +24,8 @@ export class TakeoffAuditTrailTypicalDetailGridConfig {
       this.columnDefinitions.material,
       this.columnDefinitions.color,
       this.columnDefinitions.finish,
+      ...this.columnDefinitions.wbsColumns,
+      this.columnDefinitions.drawing,
       this.columnDefinitions.length,
       this.columnDefinitions.count,
     ];

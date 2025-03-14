@@ -1,4 +1,5 @@
 export { DeviceWidth, DeviceHeight } from './lib/constants/device-width.constants';
+export * from './lib/models/delivery-addresses.model';
 export * from './lib/models/requisitions.model';
 export * from './lib/models/procurement-project';
 export * from './lib/models/product-item.model';
