@@ -80,9 +80,8 @@ import { ChangeHistoryRowComponent } from './components/change-history/change-hi
 import { ChangeFilterComponent } from './components/change-history/change-filter/change-filter.component';
 import { BannerComponent } from './components/banner/banner.component';
 import { EmptyStateComponent } from './components/empty-state/empty-state.component';
-
 import { AngularSvgIconModule } from 'angular-svg-icon';
-import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
+import { ChooseBoxComponent } from './components/choosebox/choosebox.component';
 
 @NgModule({
   imports: [
@@ -171,7 +170,6 @@ import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
     EmptyStateComponent,
     ImportPopupComponent,
     ListManagerComponent,
-
   ],
   exports: [
     TrimbleButtonComponent,

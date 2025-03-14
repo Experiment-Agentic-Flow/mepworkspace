@@ -252,7 +252,7 @@ describe('ProductPopupComponent', () => {
       const downloadedIds = ['1', '2'];
       downloadFilesService.downloadFilesSuccess.next({
         screenType: DownloadScreenType.ProductPopup,
-        ids: downloadedIds,
+        filesIds: downloadedIds,
       });
       expect(toastControlService.getSuccessToastConfig).toHaveBeenCalledWith(
         ActionType.Download,
@@ -269,7 +269,7 @@ describe('ProductPopupComponent', () => {
       const failedProductIds = ['1', '2'];
       downloadFilesService.downloadFilesFailed.next({
         screenType: DownloadScreenType.ProductPopup,
-        ids: failedProductIds,
+        filesIds: failedProductIds,
       });
       expect(toastControlService.getFailedToastConfig).toHaveBeenCalledWith(failedProductIds.length, '560px');
       expect(component.toastConfig).toEqual({});
@@ -278,7 +278,7 @@ describe('ProductPopupComponent', () => {
 
     it('should not display toast notification if no failed product IDs', () => {
       component.ngOnInit();
-      downloadFilesService.downloadFilesFailed.next({ screenType: DownloadScreenType.ProductPopup, ids: [] });
+      downloadFilesService.downloadFilesFailed.next({ screenType: DownloadScreenType.ProductPopup, filesIds: [] });
       expect(toastControlService.getFailedToastConfig).not.toHaveBeenCalled();
       expect(component.toastConfig).toBeUndefined();
     });

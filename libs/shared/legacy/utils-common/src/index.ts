@@ -5,10 +5,10 @@ export * from './lib/services/grid-row-manager/grid-row-manager.service';
 export * from './lib/models/currency.model';
 export * from './lib/services/grid-row-manager/new-row.config';
 export * from './lib/services/grid-row-manager/new-row.model';
-export * from './lib/services/feature-guard/feature-flag.guard';
+export * from './lib/services/feature-guard/with-feature-flag.guard';
 export * from './lib/services/feature-guard/anti-feature-flag.guard';
 export * from './lib/application-services/state.service';
 export * from './lib/services/calculations/summary-calculations.service';
-export * from './lib/models/countries'
+export * from './lib/models/countries';
 export * from './lib/models/provinces-ca';
 export * from './lib/models/states-us';

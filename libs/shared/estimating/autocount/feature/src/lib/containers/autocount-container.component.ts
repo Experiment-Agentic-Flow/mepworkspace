@@ -1,7 +1,7 @@
 import { Component, OnDestroy, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { Annotation, CountTakeoffAnnotation, SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
+import { Annotation, CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
@@ -30,7 +30,7 @@ import { AutoCountSearchPopupComponent } from '../components/autocount-search-po
   selector: 'mep-autocount-container',
   templateUrl: './autocount-container.component.html',
   styleUrls: ['./autocount-container.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AutoCountContainerComponent implements OnDestroy {
   @ViewChild(AutocountReviewOnDrawingBottomPanelComponent)
@@ -44,6 +44,7 @@ export class AutoCountContainerComponent implements OnDestroy {
   readonly autoCountReviewInGridPopupId = 'autoCountReviewInGridPopup';
   readonly autoCountSearchPatternPopupId = 'autoCountSearchPatternPopup';
   readonly autoCountRepeatSearchPopupId = 'autoCountRepeatSearchPopup';
+  readonly aiSymbolRequestPopupId = 'aiSymbolRequestPopupId';
   readonly AutocountContextType = AutocountContextType;
   readonly autocountContextType$ = this.autocountFacade.activeContext$.pipe(map((context) => context.type));
 
@@ -52,14 +53,22 @@ export class AutoCountContainerComponent implements OnDestroy {
       switch (context?.type) {
         case AutocountContextType.DrawingPrimarySearch:
           return {
-            config: this.getAutoCountSnackbarConfig(SnackbarNames.AutoCountDraw, 'autoCount.toast.toastContent'),
+            config: this.getAutoCountSnackbarConfig('autoCountDraw', 'autoCount.toast.toastContent'),
             onCancel: () => this.autocountFacade.closeContext(),
           };
         case AutocountContextType.DrawingSecondarySearch:
           return {
             config: this.getAutoCountSnackbarConfig(
-              SnackbarNames.AutoCountDrawSecondary,
+              'autoCountDrawSecondary',
               'autoCount.toast.toastContentDefineSecondarySearchArea'
+            ),
+            onCancel: () => this.autocountFacade.closeContext(),
+          };
+        case AutocountContextType.DrawingAISymbolRequest:
+          return {
+            config: this.getAutoCountSnackbarConfig(
+              'autoCountDrawAISymbolRequest',
+              'autoCount.toast.toastContentAISymbolRequest'
             ),
             onCancel: () => this.autocountFacade.closeContext(),
           };
@@ -187,7 +196,7 @@ export class AutoCountContainerComponent implements OnDestroy {
           e.stopPropagation();
         }
       };
-    } else if (e.element.id === this.autoCountSearchPatternPopupId) {
+    } else if (e.element.id === this.autoCountSearchPatternPopupId || e.element.id === this.aiSymbolRequestPopupId) {
       contentElement.style.padding = '0';
       contentElement.parentElement.style.overflow = 'visible';
       // by removing the 'dx-popup-normal' class we remove padding=16px on dx-popup container
@@ -324,6 +333,16 @@ export class AutoCountContainerComponent implements OnDestroy {
           this.sharedGraphicalTakeoffApi.setCanvasTool(
             {
               name: MiscFabricGroupType.autocountMissedSymbol,
+            },
+            false
+          );
+          break;
+        }
+        case AutocountContextType.DrawingAISymbolRequest: {
+          this.sharedGraphicalTakeoffApi.setCanvasTool(
+            {
+              name: patternSearchToolName,
+              source: CanvasToolSource.aiSymbolRequest,
             },
             false
           );
