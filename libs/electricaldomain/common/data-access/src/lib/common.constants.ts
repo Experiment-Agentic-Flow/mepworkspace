@@ -11,3 +11,5 @@ export const FaultConditions: string = 'FaultConditions';
 export const FaultLevels: string = 'FaultLevels';
 export const phaseFaultLevel: string = 'phaseFaultLevel';
 export const earthFaultLevel: string = 'earthFaultLevel';
+
+export const customerConfigRoute = "custcfg";

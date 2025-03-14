@@ -271,17 +271,30 @@ export const projectsReducer = createReducer(
     projectBreadcrumbs: state.projectBreadcrumbs.slice(0, index + 1),
   })),
   on(projectsActions.loadProjectsSuccess, (state, action) => {
-    const items = [...(action.projects?.items ?? [])];
-    if (state.projects.items.length === items.length) {
-      if (projectItemsEqual(state.projects.items, action.projects.items)) {
-        return state;
-      }
+    // this is a temp fix, we need to add pagination flow here, and for the Preset and Purchase list as well
+    const existingItems = state.projects.items;
+    const newItems = action.projects?.items ?? [];
+
+    const mergedItems = Array.from(
+      new Map([...existingItems, ...newItems].map((project) => [project.id, project])).values()
+    );
+
+    mergedItems.sort((a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime());
+
+    if (state.projects.items.length === mergedItems.length && projectItemsEqual(state.projects.items, mergedItems)) {
+      return state;
     }
+
     return {
       ...state,
       projects: {
-        ...action.projects,
-        items,
+        ...state.projects,
+        items: mergedItems,
+        itemCount: action.projects?.itemCount ?? state.projects.itemCount,
+        pageNumber: action.projects?.pageNumber ?? state.projects.pageNumber,
+        pageSize: action.projects?.pageSize ?? state.projects.pageSize,
+        totalItems: action.projects?.totalItems ?? state.projects.totalItems,
+        totalPages: action.projects?.totalPages ?? state.projects.totalPages,
       },
     };
   }),
