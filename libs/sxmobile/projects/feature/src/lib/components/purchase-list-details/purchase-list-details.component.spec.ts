@@ -280,7 +280,6 @@ describe('PurchaseListDetailsComponent', () => {
     const loadProductsSpy = jest.spyOn(component, 'loadProducts');
 
     component.sortDirectionChanged(sortOrder);
-
     expect(changeSelectedSortOrderSpy).toHaveBeenCalledWith(sortOrder);
     expect(loadProductsSpy).toHaveBeenCalled();
   });
