@@ -1,13 +1,14 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { FiltersPopupContentComponent } from "./filters-popup-content.component";
-import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-access";
-import { MockService } from "ng-mocks";
-import { BehaviorSubject, EMPTY, of, Subject } from "rxjs";
-import { FacetsItem, FilterConfig, FilterType, Property } from "@hcworkspace/sxmobile/projects/model";
+import { FiltersPopupContentComponent } from './filters-popup-content.component';
+import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
+import { MockService } from 'ng-mocks';
+import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
+import { FacetsItem, FilterConfig, FilterType, Property } from '@hcworkspace/sxmobile/projects/model';
 
 describe('FiltersPopupContentComponent', () => {
   let component: FiltersPopupContentComponent;
   let fixture: ComponentFixture<FiltersPopupContentComponent>;
+  let mockSxMobileProjectFacade: Partial<SxmobileProjectsFacade>;
 
   const projectsFacadeStub = MockService(SxmobileProjectsFacade, {
     selectedList$: EMPTY,
@@ -47,6 +48,7 @@ describe('FiltersPopupContentComponent', () => {
 
     fixture = TestBed.createComponent(FiltersPopupContentComponent);
     component = fixture.componentInstance;
+    mockSxMobileProjectFacade = TestBed.inject(SxmobileProjectsFacade);
     fixture.detectChanges();
   });
 
@@ -79,6 +81,26 @@ describe('FiltersPopupContentComponent', () => {
       component.filterConfig.forEach((config) => {
         expect(config.loading).toBe(false);
       });
+    });
+
+    it('should call handleChildFiltersUpdateFailure when isUpdateChildFiltersFailure$ message come', () => {
+      jest.spyOn(component, 'handleChildFiltersUpdateFailure');
+      mockSxMobileProjectFacade.isUpdateChildFiltersFailure$ = of({
+        type: '[Search] Update Child Filters Failure',
+        errorMessage: 'Error Message',
+      });
+      component.ngOnInit();
+      expect(component.handleChildFiltersUpdateFailure).toHaveBeenCalled();
+    });
+
+    it('should call handleChildFiltersUpdateFailure when isUpdateChildFiltersEmptyResponse$ message come', () => {
+      jest.spyOn(component, 'handleChildFiltersUpdateFailure');
+      mockSxMobileProjectFacade.isUpdateChildFiltersEmptyResponse$ = of({
+        type: '[Search] Update Child Filters Empty Response',
+        errorMessage: 'Error Message',
+      });
+      component.ngOnInit();
+      expect(component.handleChildFiltersUpdateFailure).toHaveBeenCalled();
     });
   });
 
@@ -129,7 +151,6 @@ describe('FiltersPopupContentComponent', () => {
       expect(component.filterConfig.every((item) => !item.listOpen)).toBe(true);
     });
   });
-
 
   describe('subscribeOnFilters', () => {
     it('should update filterConfig properly', () => {
@@ -199,6 +220,22 @@ describe('FiltersPopupContentComponent', () => {
       getFilterState$.next(filterStateMock);
 
       expect(component['filterState']).toEqual(filterStateMock);
+    });
+  });
+
+  describe('updateChildFilters', () => {
+    it('should call updateChildFilters on the facade with correct parameters', () => {
+      mockSxMobileProjectFacade.getFilterState$ = of([
+        { type: FilterType.Commodity, shouldUpdate: true },
+        { type: FilterType.Material, shouldUpdate: false },
+        { type: FilterType.Size, shouldUpdate: true },
+      ]);
+      const updateChildFiltersSpy = jest.spyOn(mockSxMobileProjectFacade, 'updateChildFilters');
+      component.paginationDetails = { pageSize: 10, pageNumber: 1 };
+      component.searchText = 'test';
+      component.ngOnInit();
+      component.updateChildFilters();
+      expect(updateChildFiltersSpy).toHaveBeenCalledWith(FilterType.Commodity, [], 'test', 10, 1);
     });
   });
 });
