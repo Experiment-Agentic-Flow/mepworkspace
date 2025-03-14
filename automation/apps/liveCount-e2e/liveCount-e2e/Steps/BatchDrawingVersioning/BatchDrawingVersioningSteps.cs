@@ -1,12 +1,14 @@
 using liveCount_e2e.Helper;
 using liveCount_e2e.Pages.Models;
 using liveCount_e2e.TestData.Drawings;
+using MEP.automation.drawingUpload.Pages;
 using MEP.automation.graphicalTakeoff.Helper;
 using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using TechTalk.SpecFlow;
+using Xunit;
 
 namespace liveCount_e2e.Steps.BatchDrawingVersioning
 {
@@ -18,6 +20,7 @@ namespace liveCount_e2e.Steps.BatchDrawingVersioning
     private BatchDrawingVersioningHelper _batchDrawingVersioningHelper;
     private CanvasSetupHelper _canvasSetupHelper;
     private CircleHelper _circleHelper;
+    private DrawingsPage _drawingsPage;
     private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private ModelsPage _modelsPage;
 
@@ -32,11 +35,12 @@ namespace liveCount_e2e.Steps.BatchDrawingVersioning
     #region Constructor
 
     public BatchDrawingVersioningSteps(BatchDrawingVersioningHelper batchDrawingVersioningHelper, CanvasSetupHelper canvasSetupHelper, CircleHelper circleHelper,
-      GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper, ModelsPage modelsPage)
+     DrawingsPage drawingsPage, GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper, ModelsPage modelsPage)
     {
       _batchDrawingVersioningHelper = batchDrawingVersioningHelper;
       _canvasSetupHelper = canvasSetupHelper;
       _circleHelper = circleHelper;
+      _drawingsPage = drawingsPage;
       _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _modelsPage = modelsPage;
     }
@@ -60,6 +64,19 @@ namespace liveCount_e2e.Steps.BatchDrawingVersioning
       {
         _batchDrawingVersioningHelper.ProcessBatchDrawingVersioning();
       }
+    }
+
+    [Then(@"the validation error message (.*) should be displayed")]
+    public void ThenTheValidationErrorMessageShouldBeDisplayed(string expectedErrorMessage)
+    {
+      string actualErrorMessage = _drawingsPage.ReturnValidationMessage();
+      Assert.Equal(expectedErrorMessage, actualErrorMessage);
+    }
+
+    [When(@"the estimator choose to (.*) the name of the current drawing and previous drawing")]
+    public void WhenTheEstimatorTheNameOfTheCurrentDrawingAndPreviousDrawing(string Action)
+    {
+      _batchDrawingVersioningHelper.UpdateDrawingNames(Action);
     }
 
     [Then(@"the drawing should be versioned successfully (.*) times")]

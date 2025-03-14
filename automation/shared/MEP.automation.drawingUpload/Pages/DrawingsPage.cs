@@ -40,7 +40,6 @@ namespace MEP.automation.drawingUpload.Pages
     private By _byDocumentManagerFileItemLabel = By.CssSelector(".file-item-label");
     private By _byDocumentManagerRootFolder = By.CssSelector("[class=\"tree-item\"]");
     private By _byDownloadDrawingsButton = By.Id("downloadDrawingsMenuButton");
-    private By _byDownloadPreviousVersionButton = By.Id("downloadPreviousVersion");
     private By _byDrawingContainsTakeoffAnnotations = By.CssSelector("img[title='This drawing contains takeoff annotations']");
     private By _byDrawingName = By.CssSelector("[data-test-field=\"name\"]");
     private By _byDrawingNameTextField = By.CssSelector("[maxlength='250']");
@@ -56,19 +55,23 @@ namespace MEP.automation.drawingUpload.Pages
     private By _byNoDrawingsMessage = By.CssSelector("[class=\"infographic-title\"]");
     private By _byNonActivatedScalesComboBox = By.CssSelector("[data-test-row='0'][title='No Scale Selected']");
     private By _byNonActivatedStatusComboBox = By.CssSelector("[data-test-field=\"status\"]");
+    private By _byPreviousVersionedDrawingNameTextBox = By.CssSelector("[aria-colindex=\"3\"] .dx-texteditor-input");
     private By _byRunAutomatedTakeoffButton = By.CssSelector("[class=\"theme-button-primary btn-primary\"]");
     private By _byScaleDropdown = By.CssSelector("[class=\"scaleSelectionDropdownWrapper dx-template-wrapper\"]");
     private By _byScalesCombobox = By.CssSelector("[class=\"ng-option-label\"]");
     private By _byScalesFlyout = By.CssSelector("[class=\"dx-template-wrapper dx-item-content dx-menu-item-content\"]");
     private By _bySelectAllDrawingsCheckBox = By.CssSelector("[class=\"dx-checkbox-icon\"]");
+    private By _bySelectPreviousVersionedDrawingName = By.CssSelector("[data-test-field=\"name\"][data-test-row=\"0\"]");
     private By _bySetMultipleDrawingScaleButton = By.Id("setScaleOnDrawingsMenuButtonContainer");
     private By _bySetScaleButtonDisabled = By.CssSelector("#setScaleOnDrawingsMenuButton.ticons-scale.btn-disabled");
     private By _byShowPreviousVersionsButton = By.Id("showPreviousVersions");
     private By _byStatusComboboxOptions = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
     private By _byUploadDrawingInputField = By.CssSelector("input[type=file]");
     private By _byUploadedDate = By.CssSelector("[data-test-field=\"createdDate\"]");
+    private By _byValidationErrorMessage = By.Id("dxInvalidMessage");
     private By _byVersionDrawingsContainer = By.Id("versionDrawingsContainer");
     private By _byVersionDrawingsMenuButton = By.Id("versionDrawingsMenuButton");
+    private By _byVersionedDrawingNameTextBox = By.CssSelector("[aria-colindex=\"4\"] .dx-texteditor-input");
 
     #endregion By Locators
 
@@ -76,11 +79,12 @@ namespace MEP.automation.drawingUpload.Pages
 
     public IList<IWebElement> ScaleOptions => WebDriver.FindElements(_byScaleOptions).ToList();
 
-    //IList<IWebElement> elements
-    private IReadOnlyCollection<IWebElement> ScalesFlyout => WebDriver.FindElements(_byScalesFlyout);
-
     // IWebElement elements
     private IWebElement UploadDrawingInputField => WebDriver.FindElement(_byUploadDrawingInputField);
+
+    public void ClearDrawingName() => ActionsHelper.Clear(_byVersionedDrawingNameTextBox);
+
+    public void ClearPreviousVersionedDrawingName() => ActionsHelper.Clear(_byPreviousVersionedDrawingNameTextBox);
 
     public void ClickActivatedStatusComboBox()
     {
@@ -94,7 +98,6 @@ namespace MEP.automation.drawingUpload.Pages
       }
     }
 
-    //public void ClickActivatedStatusComboBox(int index) => ActionsHelper.Click(_byActivatedStatusCombobox, index: index);
     public void ClickAddDrawingsButton() => ActionsHelper.Click(_byAddDrawingsButton);
 
     public void ClickAddDrawingsConfirmButton() => ActionsHelper.Click(_byAddDrawingsConfirmButton);
@@ -108,6 +111,8 @@ namespace MEP.automation.drawingUpload.Pages
     public void ClickDeleteDrawingsButton() => ActionsHelper.Click(_byDeleteDrawingsButton);
 
     public void ClickDownloadDrawingsButton() => ActionsHelper.Click(_byDownloadDrawingsButton);
+
+    public void ClickDrawingName() => ActionsHelper.Click(_byDrawingsName);
 
     public void ClickDrawingNameByIndex(int index) => ActionsHelper.Click(_byDrawingName, index: index);
 
@@ -133,6 +138,8 @@ namespace MEP.automation.drawingUpload.Pages
 
     public void ClickNonActivatedStatusComboBox() => ActionsHelper.Click(_byNonActivatedStatusComboBox);
 
+    public void ClickPreviousVersionedDrawingName() => ActionsHelper.Click(_bySelectPreviousVersionedDrawingName, 1);
+
     public void ClickRootFolder(int index) => ActionsHelper.Click(_byDocumentManagerRootFolder, index: index);
 
     public void ClickRunAutomatedTakeoffButton() => ActionsHelper.Click(_byRunAutomatedTakeoffButton);
@@ -151,8 +158,6 @@ namespace MEP.automation.drawingUpload.Pages
 
     public void ClickVersionDrawingsMenuButton() => ActionsHelper.Click(_byVersionDrawingsMenuButton);
 
-    public bool IsDownloadPreviousVersionButton() => ActionsHelper.IsElementDisplayed(_byDownloadPreviousVersionButton);
-
     public bool IsDrawingAlreadySelected() => ActionsHelper.IsElementDisplayed(_byCheckedDrawing);
 
     public void IsDrawingContainsTakeoffAnnotations() => ActionsHelper.IsElementDisplayed(_byDrawingContainsTakeoffAnnotations);
@@ -160,6 +165,8 @@ namespace MEP.automation.drawingUpload.Pages
     public bool IsScaleComboBoxPresent() => ActionsHelper.IsElementVisible(_byScalesCombobox);
 
     public bool IsSetScaleButtonDisabledVisible() => ActionsHelper.IsElementVisible(_bySetScaleButtonDisabled);
+
+    public bool IsValidationErrorMessageVisible() => ActionsHelper.IsElementDisplayed(_byValidationErrorMessage);
 
     public bool IsVersionDrawingsContainerDisplayed() => ActionsHelper.IsElementDisplayed(_byVersionDrawingsContainer);
 
@@ -209,7 +216,13 @@ namespace MEP.automation.drawingUpload.Pages
 
     public string ReturnTextUploadedDate(int index) => ActionsHelper.ReturnText(_byUploadedDate, index: index);
 
+    public string ReturnValidationMessage() => ActionsHelper.ReturnText(_byValidationErrorMessage);
+
     public void SendKeysDrawingRenameTextField(string updatedDrawingName) => ActionsHelper.SendKeys(_byDrawingNameTextField, updatedDrawingName);
+
+    public void UpdatePreviousVersionedDrawingName(string drawingName) => ActionsHelper.SendKeys(_byPreviousVersionedDrawingNameTextBox, drawingName + Keys.Enter);
+
+    public void UpdateVersionedDrawingName(string drawingName) => ActionsHelper.SendKeys(_byVersionedDrawingNameTextBox, drawingName + Keys.Enter);
 
     public void UploadDrawing(string drawingFileName, FileExtension fileExtension)
     {
