@@ -20,6 +20,7 @@ describe('Logger', () => {
         log: jest.fn(),
         warn: jest.fn(),
         error: jest.fn(),
+        debug: jest.fn(),
       };
 
       logger = TestBed.inject(Logger);
@@ -32,6 +33,7 @@ describe('Logger', () => {
       {
         warn: jest.fn(),
         error: jest.fn(),
+        debug: jest.fn(),
       },
       undefined,
     ].forEach((config) => {
@@ -53,6 +55,7 @@ describe('Logger', () => {
         log: jest.fn(),
         warn: jest.fn(),
         error: jest.fn(),
+        debug: jest.fn(),
       };
 
       logger = TestBed.inject(Logger);
@@ -65,6 +68,7 @@ describe('Logger', () => {
       {
         log: jest.fn(),
         error: jest.fn(),
+        debug: jest.fn(),
       },
       undefined,
     ].forEach((config) => {
@@ -86,6 +90,7 @@ describe('Logger', () => {
         log: jest.fn(),
         warn: jest.fn(),
         error: jest.fn(),
+        debug: jest.fn(),
       };
 
       logger = TestBed.inject(Logger);
@@ -98,6 +103,7 @@ describe('Logger', () => {
       {
         log: jest.fn(),
         warn: jest.fn(),
+        debug: jest.fn(),
       },
       undefined,
     ].forEach((config) => {
@@ -109,6 +115,41 @@ describe('Logger', () => {
         logger.error('test');
 
         expect(console.error).toHaveBeenCalledWith('test');
+      });
+    });
+  });
+
+  describe('debug', () => {
+    it('should take the debug method from config if the method is defined', () => {
+      config = {
+        log: jest.fn(),
+        warn: jest.fn(),
+        error: jest.fn(),
+        debug: jest.fn(),
+      };
+
+      logger = TestBed.inject(Logger);
+      logger.debug('test');
+
+      expect(config.debug).toHaveBeenCalledWith('test');
+    });
+
+    [
+      {
+        log: jest.fn(),
+        warn: jest.fn(),
+        error: jest.fn(),
+      },
+      undefined,
+    ].forEach((config) => {
+      it('should take the console.debug method when the method is not defined in config', () => {
+        config = config;
+        jest.spyOn(console, 'debug').mockImplementation();
+
+        logger = TestBed.inject(Logger);
+        logger.debug('test');
+
+        expect(console.debug).toHaveBeenCalledWith('test');
       });
     });
   });
