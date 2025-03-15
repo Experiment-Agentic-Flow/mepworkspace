@@ -286,7 +286,6 @@ describe('PurchaseListDetailsComponent', () => {
 
   it('should return ASC for sortSecondBtn when selectedSortOrder is DESC', () => {
     component['selectedSortOrder'] = SortOrder.DESC;
-    git;
     expect(component.sortSecondBtn).toEqual(SortOrder.ASC);
   });
 
