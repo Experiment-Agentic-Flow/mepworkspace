@@ -1,4 +1,4 @@
-import { Injectable, OnDestroy } from '@angular/core';
+import { Injectable, OnDestroy, Signal } from '@angular/core';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { DiscountMultiplierCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
@@ -14,6 +14,7 @@ import { StateService } from '../../../application-services/state.service';
 import {
   WbsAuditTrailExtendedCellTemplateComponent,
   WbsExtendedEditCellTemplateComponent,
+  WbsTagSelectCellTemplateComponent,
 } from '@hcworkspace/hcui/wbs/feature';
 import { Subject } from 'rxjs';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -21,6 +22,8 @@ import { SourceCellTemplateComponent } from '../../templates/source-cell-templat
 import { CountLengthCellTemplateComponent } from '../../templates/count-length-cell-template/count-length-cell-template.component';
 import { CountLengthEditCellTemplateComponent } from '../../templates/count-length-edit-cell-template/count-length-edit-cell-template.component';
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../../../../../takeoff-flags';
 
 @Injectable()
 export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
@@ -28,11 +31,18 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
   workBreakdownExtendedColumns: MEPColumnOptions[] = [];
 
   private readonly unsubscribe$ = new Subject<void>();
+  readonly isTruEst_DEV_ImproveWBS_TakeoffPanel: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_DEV_ImproveWBS_TakeoffPanel
+  );
 
   drawings: Drawing[];
   selectedEstimatePhysicalDrawings: PhysicalDrawing[];
 
-  constructor(private translocoService: TranslocoService, private stateService: StateService) {
+  constructor(
+    private translocoService: TranslocoService,
+    private stateService: StateService,
+    private featureFlagsApi: FeatureFlagsApi
+  ) {
     this.stateService.estimateWbsTrees$
       .pipe(
         filter((wbsTrees) => wbsTrees && wbsTrees.length > 0),
@@ -47,7 +57,10 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
               templateName: 'wbsAuditTrailExtendedCellTemplate',
               component: WbsAuditTrailExtendedCellTemplateComponent,
             },
-            customEditCellTemplate: {
+            customEditCellTemplate: this.isTruEst_DEV_ImproveWBS_TakeoffPanel() ? {
+              templateName: 'wbsTagSelectCellTemplate',
+              component: WbsTagSelectCellTemplateComponent,
+            } : {
               templateName: 'wbsExtendedEditCellTemplate',
               component: WbsExtendedEditCellTemplateComponent,
             },

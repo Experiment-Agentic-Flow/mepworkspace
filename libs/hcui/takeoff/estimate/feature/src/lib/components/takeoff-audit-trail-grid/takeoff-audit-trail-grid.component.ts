@@ -12,9 +12,7 @@ import {
   TemplateRef,
   ViewChild,
   ViewContainerRef,
-  effect,
   inject,
-  runInInjectionContext,
   Signal,
 } from '@angular/core';
 import { Router } from '@angular/router';
@@ -39,7 +37,7 @@ import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audi
 import { AssemblyType, Catalog, CatalogTranslated, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
-import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem, OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
@@ -55,6 +53,7 @@ import { FeatureFlags } from '../../../../../takeoff-flags';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -108,6 +107,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     FeatureFlags.TruEst_MultipleDuplicateAuditTrail
   );
 
+  private readonly isTruEst_DEV_ImproveWBS_TakeoffPanel = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_DEV_ImproveWBS_TakeoffPanel
+  );
+
   selectedItemIds: string[] = [];
   injector = inject(Injector);
   @Input() dataSource: DataSource;
@@ -139,7 +142,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private featureFlagsApi: FeatureFlagsApi,
     private dialogService: MepDialogService,
     private authenticateApi: AuthenticateApi,
-    private estimatesApi: EstimatesApi
+    private estimatesApi: EstimatesApi,
+    private hcuiWbsApi: HcuiWbsApi,
   ) {
     this.estimateTakeoffFacade.clearAuditTrailExpandedRowDetails();
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
@@ -220,7 +224,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       loadWbsLookUpData: this.loadWbsLookUpData,
     });
 
-    this.gridOptions.onEditingStart = this.onEditingStart;
+    this.gridOptions.onEditingStart = (event) => this.onEditingStart(event);
     this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
     this.gridOptions.onOptionChanged = (event) => this.onOptionChanged(event);
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
@@ -746,11 +750,40 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     }
   }
 
-  //Prevent the user from editing the typicals cells
   onEditingStart(event) {
+    //Prevent the user from editing the typicals cells
     if (event.data?.catalog === Catalog.Typical) {
       event.cancel = true;
       event.component.cancelEditData();
+      return;
+    }
+
+    if (this.isTruEst_DEV_ImproveWBS_TakeoffPanel()) {
+      const treeName = event.column.dataField;
+      let treeId;
+      let selectedWbsTag;
+
+      if (!event.data[treeName]) {
+        treeId = this.estimateWbsTrees.find((tree) => tree.name === this.getWbsTreeNameFromDatafield(treeName))?.id;
+
+        selectedWbsTag = {
+          treeId: treeId,
+          treeName: treeName,
+        } as WbsNodeExtended;
+      } else {
+        treeId = event.data.wbsMetadata[treeName]?.treeId;
+        const forestId = event.data.wbsMetadata[treeName]?.forestId;
+        const nodeName = event.data[event.column.dataField];
+
+        selectedWbsTag = {
+          treeId: treeId,
+          treeName: treeName,
+          nodeName: nodeName,
+          forestId: forestId,
+        } as WbsNodeExtended;
+      }
+
+      this.hcuiWbsApi.setSelectedTags([selectedWbsTag]);
     }
   }
 

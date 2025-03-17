@@ -35,6 +35,7 @@ export class WbsTagSelectComponent {
   readonly noWbsTagsFoundText = input<string>('');
   readonly wbsTree = input<Partial<WorkBreakdownTree>>({});
   readonly useSuggestedTags = input<boolean>(false);
+  readonly isSimpleMode = input<boolean>(false); // used to determine whether is in edit mode from grid
 
   searchText: WritableSignal<string> = signal('');
   isCreateWbsPopupVisible = signal(false);

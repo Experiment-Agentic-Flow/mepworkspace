@@ -18,6 +18,10 @@
   }
 }
 
+::ng-deep .ng-dropdown-panel.ng-select-bottom.custom-dropdown-simple-mode {
+  width: 300px !important;
+}
+
 .preserve-whitespace {
   white-space: pre;
 }
@@ -32,7 +36,7 @@
   align-items: center;
   cursor: pointer;
 
-  &>i {
+  & > i {
     font-size: $font-size-16;
     padding-right: $spacing-01;
     line-height: 0;
