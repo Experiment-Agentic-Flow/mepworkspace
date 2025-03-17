@@ -162,15 +162,14 @@
                 </div>
         
                 <!--L3-->
+                @let singlePhaseC_Options = dbdiversity.opts.diversityBreakdownByPhase?.singlePhaseC;
+                @let loadCurrentL3Options = singlePhaseC_Options?.loadCurrent;
                 <div class="modus-text-input" style="width:170px;" 
-                    *ngIf="dbdiversity.setting.diversityBreakdownByPhase && dbdiversity.setting.diversityBreakdownByPhase.singlePhaseC && 
-                        dbdiversity.setting.diversityBreakdownByPhase.singlePhaseC.loadCurrent &&
-                        dbdiversity.opts.diversityBreakdownByPhase && dbdiversity.opts.diversityBreakdownByPhase.singlePhaseC && 
-                        dbdiversity.opts.diversityBreakdownByPhase.singlePhaseC.loadCurrent &&
-                        showL1L2L3(dbdiversity.setting.diversityMode, dbdiversity.opts.diversityBreakdownByPhase.singlePhaseC)"
+                    *ngIf="loadCurrentL3Options && 
+                        showL1L2L3(dbdiversity.setting.diversityMode, singlePhaseC_Options!)"
                     [ngClass]="{'disabled' : !isInputEnabledSignal() || disableL2andL3(dbdiversity.setting, dbdiversity.opts)}">
                     <div class="input-container medium"
-                        [ngClass]="{'error' : !isValid(loadCurrentL3Model.value, dbdiversity.opts.diversityBreakdownByPhase.singlePhaseC.loadCurrent)}">
+                        [ngClass]="{'error' : !isValid(loadCurrentL3Model.value, loadCurrentL3Options)}">
 
                         <input id="loadCurrentL3" 
                             name="{{loadCurrentL3InputName}}" 
@@ -183,10 +182,10 @@
                             (change)="onLoadCurrentL3EditComplete(loadCurrentL3Model.value, dbdiversity.opts)"
                             />
                     </div>
-                    <label *ngIf="!isValid(loadCurrentL3Model.value, dbdiversity.opts.diversityBreakdownByPhase.singlePhaseC.loadCurrent)"
+                    <label *ngIf="!isValid(loadCurrentL3Model.value, loadCurrentL3Options)"
                         class="sub-text error">
                         {{getDiversityError(t('distributionboard.diversity.loadCurrent') + " " + t('distributionboard.diversity.l3'),
-                        dbdiversity.opts.diversityBreakdownByPhase.singlePhaseC.loadCurrent)}}
+                        loadCurrentL3Options)}}
                     </label>
                 </div>
             </div>
@@ -322,15 +321,14 @@
                 </div>
         
                 <!--L3-->
+                @let thirdHarmonicL3Options = singlePhaseC_Options?.thirdHarmonic;
                 <div class="modus-text-input" style="width:170px;" 
-                    *ngIf="dbdiversity.setting.diversityBreakdownByPhase && dbdiversity.setting.diversityBreakdownByPhase.singlePhaseC &&
-                        dbdiversity.setting.diversityBreakdownByPhase.singlePhaseC.thirdHarmonic &&
-                        dbdiversity.opts.diversityBreakdownByPhase && dbdiversity.opts.diversityBreakdownByPhase.singlePhaseC &&
-                        dbdiversity.opts.diversityBreakdownByPhase.singlePhaseC.thirdHarmonic &&
-                        showL1L2L3(dbdiversity.setting.diversityMode, dbdiversity.opts.diversityBreakdownByPhase.singlePhaseC)"
+                    *ngIf="dbdiversity.setting.diversityBreakdownByPhase?.singlePhaseC &&
+                        thirdHarmonicL3Options &&
+                        showL1L2L3(dbdiversity.setting.diversityMode, singlePhaseC_Options!)"
                     [ngClass]="{'disabled' : !isInputEnabledSignal() || disableL2andL3(dbdiversity.setting, dbdiversity.opts)}">
                     <div class="input-container medium"
-                        [ngClass]="{'error' : !isValid(thirdHarmonicL3Model.value, dbdiversity.opts.diversityBreakdownByPhase.singlePhaseC.thirdHarmonic)}">
+                        [ngClass]="{'error' : !isValid(thirdHarmonicL3Model.value, thirdHarmonicL3Options)}">
 
                         <input id="thirdHarmonicL3"
                             name="{{thirdHarmonicL3InputName}}" 
@@ -343,10 +341,10 @@
                             (change)="onThirdHarmonicL3EditComplete(thirdHarmonicL3Model.value, dbdiversity.opts)" 
                             />
                     </div>
-                    <label *ngIf="!isValid(thirdHarmonicL3Model.value, dbdiversity.opts.diversityBreakdownByPhase.singlePhaseC.thirdHarmonic)"
+                    <label *ngIf="!isValid(thirdHarmonicL3Model.value, thirdHarmonicL3Options)"
                         class="sub-text error">
                         {{getDiversityError(t('distributionboard.diversity.3rdHarmonic') + " " + t('distributionboard.diversity.l3'),
-                        dbdiversity.opts.diversityBreakdownByPhase.singlePhaseC.thirdHarmonic)}}</label>
+                        thirdHarmonicL3Options)}}</label>
                 </div>
             </div>
         </div>
