@@ -305,7 +305,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
 
   //Set the styling of the frequency cell when the assembly is changed/opened
   onCellPrepared(event) {
-    if (event.rowType === 'data' && (event.column.dataField === 'calculationBase') ) {
+    if (event.rowType === 'data' && event.column.dataField === 'calculationBase') {
       if (event.data.isCalculationBaseDisabled === true) {
         event.cellElement.classList.add('read-only-cell');
       } else {
