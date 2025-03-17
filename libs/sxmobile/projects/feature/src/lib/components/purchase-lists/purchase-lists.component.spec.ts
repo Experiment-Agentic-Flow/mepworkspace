@@ -204,21 +204,13 @@ describe('PurchaseListsComponent', () => {
       expect(component.getListsInfo).toHaveBeenCalled();
     });
 
-    it('should subscribe on allPresetListItems$ and allPurchaseListItems$', () => {
-      jest.spyOn(component, 'getListsInfo');
-      projectsFacade.allPresetListItems$ = of(mockPresetLists) as any;
-      projectsFacade.allPurchaseListItems$ = of(mockPurchaseLists) as any;
+    it('should set presetLists and purchaseLists', () => {
+      projectsFacade.allPresetListItems$ = of({}, mockPresetLists) as any;
+      projectsFacade.allPurchaseListItems$ = of({}, mockPurchaseLists) as any;
+      component.getListsInfo();
 
-      component.ngOnInit();
-      projectsFacade.allPresetListItems$.subscribe((res: any) => {
-        expect(res).toEqual(mockPresetLists);
-        expect(component.presetLists).toEqual(mockPresetLists);
-      });
-
-      projectsFacade.allPurchaseListItems$.subscribe((res: any) => {
-        expect(res).toEqual(mockPurchaseLists);
-        expect(component.purchaseLists).toEqual(mockPurchaseLists);
-      });
+      expect(component.presetLists).toEqual(mockPresetLists);
+      expect(component.purchaseLists).toEqual(mockPurchaseLists);
     });
 
     it('should subscribe on isLoadPurchaseListsFailure$ and return error message', () => {
@@ -336,6 +328,18 @@ describe('PurchaseListsComponent', () => {
       expect(component.displaySearchInput).toBeTruthy();
       jest.useRealTimers();
     });
+
+    it('should set displaySearchInput to true when scrollTop is 0', fakeAsync(() => {
+      const scrollEvent = new Event('scroll');
+      Object.defineProperty(scrollEvent, 'target', {
+        value: { scrollTop: 0 },
+        writable: true,
+      });
+      component.onContainerScroll();
+      component.purchaseListContainer.nativeElement.dispatchEvent(scrollEvent);
+      tick(20);
+      expect(component.displaySearchInput).toBe(true);
+    }));
   });
 
   describe('onQuickSearchClose', () => {

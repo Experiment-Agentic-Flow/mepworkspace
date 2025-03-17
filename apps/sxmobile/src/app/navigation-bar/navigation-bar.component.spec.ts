@@ -13,6 +13,7 @@ describe('NavigationBarComponent', () => {
   let fixture: ComponentFixture<NavigationBarComponent>;
   let projectsFacade: SxmobileProjectsFacade;
   let quickListFacade: SxmobileQuickListFacade;
+  let router: jest.Mocked<Router>;
 
   const mockQuickList = {
     ['1']: { items: [{ id: 'p1', name: 'Product 1', comment: 'Project 1 comment', date: '2024-09-08' }] },
@@ -28,8 +29,8 @@ describe('NavigationBarComponent', () => {
       getQuickLists$: of(),
     } as unknown as jest.Mocked<SxmobileQuickListFacade>);
 
-    const router: Router = {
-      navigate: () => {},
+    router = {
+      navigate: jest.fn(),
       events: of(new NavigationEnd(0, 'url', '/url')).pipe(filter((event) => event instanceof NavigationEnd)),
     } as any;
 
@@ -38,7 +39,7 @@ describe('NavigationBarComponent', () => {
       providers: [
         { provide: SxmobileProjectsFacade, useValue: projectsFacade },
         { provide: SxmobileQuickListFacade, useValue: quickListFacade },
-        { provide: Router, useFactory: () => router },
+        { provide: Router, useValue: router },
       ],
     }).compileComponents();
 
@@ -49,6 +50,24 @@ describe('NavigationBarComponent', () => {
 
   it('should create the component', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should navigate to project details on projectIconClick', () => {
+    component.selectedProjectId = '123';
+    component.projectIconClick();
+    expect(router.navigate).toHaveBeenCalledWith(['/projects/123']);
+  });
+
+  it('should set active quick list and navigate on quickListIconClick', () => {
+    component.selectedProjectId = '123';
+    component.quickListIconClick();
+    expect(quickListFacade.setActiveQuickList).toHaveBeenCalledWith('123');
+    expect(router.navigate).toHaveBeenCalledWith(['/quick-list/123']);
+  });
+
+  it('should navigate to requisitions on requisitionsIconClick', () => {
+    component.requisitionsIconClick();
+    expect(router.navigate).toHaveBeenCalledWith(['/requisitions']);
   });
 
   describe('Project quick list item count', () => {
