@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, Signal } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, Signal } from '@angular/core';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { Subject } from 'rxjs';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -11,6 +11,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
   standalone: false
 })
 export class AssemblyTakeoffPanelComponent implements OnInit, OnDestroy {
+  @Input() isDesignation = false;
   isDestroyed$ = new Subject<void>();
   currency: Signal<string>;
   isAssemblyItemSearchVisible = false;

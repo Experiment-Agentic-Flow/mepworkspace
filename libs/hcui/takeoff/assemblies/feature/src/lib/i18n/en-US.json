@@ -1,6 +1,7 @@
 {
   "takeoffPanel": {
     "takeoffAssembly": "Takeoff Assembly",
+    "takeoffDesignation": "Takeoff Designation",
     "priceColumnCaption": "Price per Unit",
     "laborColumnCaption": "Labor per Unit",
     "assemblyDescriptionNotUnique": "Assembly Description must be unique"

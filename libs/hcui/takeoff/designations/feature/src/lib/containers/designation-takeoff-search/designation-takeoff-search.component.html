@@ -5,4 +5,8 @@
     [providerConfigs]="providerConfigs$ | async"
     (takeoffClicked)="onTakeoffClicked($event)"
   ></mep-takeoff-search>
+
+  <mep-assembly-takeoff-panel 
+    [isDesignation]="true"
+  > </mep-assembly-takeoff-panel>
 </div>

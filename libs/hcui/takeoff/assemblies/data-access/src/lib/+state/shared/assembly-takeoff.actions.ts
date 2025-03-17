@@ -4,7 +4,7 @@ import { createAction, props } from '@ngrx/store';
 
 export const takeoffAssembly  = createAction(
   '[Assembly Takeoff] Takeoff Assembly',
-  props<{ catalog: string; itemId: string, assemblyName?: string }>()
+  props<{ catalog: string; itemId: string, name?: string }>()
 );
 
 export const assemblySelectedForEdit  = createAction(

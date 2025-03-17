@@ -17,6 +17,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 })
 export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;
+  @Input() isDesignation = false;
   isDestroyed$ = new Subject<void>();
   initialDescription: string;
   changedToEstimateAssembly = false;

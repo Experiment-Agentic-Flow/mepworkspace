@@ -22,7 +22,11 @@ export class AssemblyFacade {
   }
 
   assemblySelectedForTakeoff(catalog: string, itemId: string, assemblyName: string) {
-    this.store.dispatch(AssemblyAction.assemblySelected({ catalog, itemId, assemblyName }));
+    this.store.dispatch(AssemblyAction.assemblySelected({ catalog, itemId, name: assemblyName }));
+  }
+
+  designationSelectedForTakeoff(catalog: string, itemId: string, designationName: string) {
+    this.store.dispatch(AssemblyAction.designationSelected({ catalog, itemId, name: designationName }));
   }
 
   countChanged(count: number) {
