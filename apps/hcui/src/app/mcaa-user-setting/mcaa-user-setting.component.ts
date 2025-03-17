@@ -3,6 +3,8 @@ import { Router } from '@angular/router';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { Subject } from 'rxjs';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { Discriminator } from '@hcworkspace/data-models/estimate-models';
 
 @Component({
   selector: 'mep-mcaa-user-setting',
@@ -14,10 +16,14 @@ export class McaaUserSettingComponent implements OnDestroy {
   mcaaDetails$ = this.mcaaFacade.mcaaAuthDetails$;
   unsubscribe = new Subject<void>();
 
+  readonly region = this.applicationSettingsApi.region;
+  readonly Discriminator = Discriminator;
+
   constructor(
     private router: Router,
     private navigationFacade: NavigationFacade,
     private mcaaFacade: McaaFacade,
+    private applicationSettingsApi: ApplicationSettingsApi,
   ) {}
 
   addMcaaToken() {

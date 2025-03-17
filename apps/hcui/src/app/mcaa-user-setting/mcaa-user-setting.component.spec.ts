@@ -1,12 +1,14 @@
-import { fakeAsync, flush, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { TranslocoDirective } from '@ngneat/transloco';
 import { MockDirective, MockService } from 'ng-mocks';
 import { EMPTY } from 'rxjs';
 import { McaaUserSettingComponent } from './mcaa-user-setting.component';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { Discriminator, Region } from '@hcworkspace/data-models/estimate-models';
+import { signal } from '@angular/core';
 
 describe('McaaUserSettingComponent', () => {
   beforeEach(() => {
@@ -25,8 +27,8 @@ describe('McaaUserSettingComponent', () => {
           useFactory: () => MockService(McaaFacade, { mcaaAuthDetails$: EMPTY }),
         },
         {
-          provide: ApplicationSettingsFacade,
-          useFactory: () => MockService(ApplicationSettingsFacade, { applicationSettings$: EMPTY }),
+          provide: ApplicationSettingsApi,
+          useFactory: () => MockService(ApplicationSettingsApi, { region: signal<Region>(null) }),
         },
       ],
     }).compileComponents();
@@ -87,6 +89,34 @@ describe('McaaUserSettingComponent', () => {
 
     expect(navigateSpy).toHaveBeenCalled();
     expect(setUserSettingsPopoverSpy).toHaveBeenCalledWith(false);
+  });
+
+  [
+    {
+      region: Discriminator.US,
+      companySettings: Discriminator.US as Region,
+    },
+    {
+      region: Discriminator.CA,
+      companySettings: Discriminator.CA as Region,
+    },
+    {
+      region: Discriminator.UK,
+      companySettings: Discriminator.UK as Region,
+    },
+  ].forEach(({ region, companySettings }) => {
+    it(`should set component region to ${region} when applicationSettings is ${companySettings}`, () => {
+      const applicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
+      Object.defineProperty(applicationSettingsApi, 'region', {
+        get: jest.fn(() => signal(companySettings)),
+      });
+
+      const fixture = TestBed.createComponent(McaaUserSettingComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      
+      expect(component.region()).toEqual(region);
+    });
   });
 
   describe('ngOnDestroy', () => {
