@@ -428,7 +428,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     if(this.isUpdateFaultToleranceEnabled()) {
       const updateTakeoffInformation = {
         estimateId: annotationGroup.estimateId,
-        estimateLineItemQuantityUpdates: [{ estimateLineItemId: annotationGroup.estimateLineItemId, lenght: countedLength, count: countedCount }],
+        estimateLineItemQuantityUpdates: [{ estimateLineItemId: annotationGroup.estimateLineItemId, length: countedLength, count: countedCount }],
         //annotationsUpdates: annotationDetails,
       };
       this.graphicalTakeoffFacade.updateTakeoff(updateTakeoffInformation);
