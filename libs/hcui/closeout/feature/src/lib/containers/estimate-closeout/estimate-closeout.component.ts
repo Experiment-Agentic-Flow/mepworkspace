@@ -12,7 +12,6 @@ import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { aptrinsicEvents } from '../../aptrinsic/aptrinsic-events';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ReportsApi } from '@hcworkspace/hcui/shared/reports/api';
-import { FeatureFlags } from '../../../../../closeout-flags';
 
 @Component({
   selector: 'mep-estimate-closeout',

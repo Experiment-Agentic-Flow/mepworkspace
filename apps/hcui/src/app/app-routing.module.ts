@@ -704,7 +704,6 @@ const appRoutes: Routes = [
     canActivate: [
       canActivateWithValidAuthentication,
       canActivateWithValidSelectedCustomerRegionAndAcceptedTerms,
-      canActivateWithFeatureFlag,
       ReportsGuard,
     ],
     data: {

@@ -13,7 +13,6 @@ import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { Component, signal } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ReportsApi } from '@hcworkspace/hcui/shared/reports/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -23,7 +22,6 @@ describe('EstimateCloseoutComponent', () => {
   let fixture: ComponentFixture<EstimateCloseoutComponent>;
   let closeoutFacade: CloseoutFacade;
   let reportsApi: ReportsApi;
-  let featureFlagsApi: FeatureFlagsApi;
   let aptrinsicService: AptrinsicService;
   let closeoutStateService: CloseoutStateService;
   let router: Router;
