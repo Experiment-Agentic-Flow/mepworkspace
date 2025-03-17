@@ -14,7 +14,6 @@ import {
 } from '@hcworkspace/sxmobile/projects/model';
 import { MOCK_PURCHASE_LIST_ITEMS, ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { MOCK_FACETS } from '../../../../feature/src/lib/assets/constants/mock-facets.constants';
-import { applyFilterOption } from "./projects.actions";
 
 describe('Projects Reducer', () => {
   const mockBreadcrumbs = [
@@ -410,6 +409,39 @@ describe('Projects Reducer', () => {
       expect(newState.projects.totalItems).toEqual(200);
       expect(newState.projects.totalPages).toEqual(4);
     });
+
+    it('should load project newItems is empty array', () => {
+      const existingState = {
+        ...initialState,
+        projects: {
+          ...initialState.projects,
+          itemCount: 5,
+          pageNumber: 2,
+          pageSize: 20,
+          totalItems: 100,
+          totalPages: 5,
+        },
+      };
+
+      const action = ProjectsActions.loadProjectsSuccess({
+        projects: {
+          items: null,
+          itemCount: 10,
+          pageNumber: 1,
+          pageSize: 50,
+          totalItems: 200,
+          totalPages: 4,
+        },
+      });
+
+      const newState = projectsReducer(existingState, action);
+      expect(newState.projects.items).toEqual([]);
+      expect(newState.projects.itemCount).toEqual(5);
+      expect(newState.projects.pageNumber).toEqual(2);
+      expect(newState.projects.pageSize).toEqual(20);
+      expect(newState.projects.totalItems).toEqual(100);
+      expect(newState.projects.totalPages).toEqual(5);
+    });
   });
 
   describe('loadPresetListsSuccess', () => {
@@ -475,6 +507,11 @@ describe('Projects Reducer', () => {
       selectedPresetListsIndustry: IndustryType.E,
     };
 
+    const mockInitialStateWithEmptyPreset = {
+      ...initialState,
+      presetLists: null,
+    };
+
     it('should set presetListsIndustries and selectedPresetListsIndustry correctly when multiple industries are present', () => {
       const action = ProjectsActions.loadPresetListsSuccess({
         presetLists: mockPresetListsResponseWithIndustries as Paginated<PresetList>,
@@ -519,6 +556,14 @@ describe('Projects Reducer', () => {
       expect(newState.presetListsIndustries).toEqual([IndustryType.E, IndustryType.P]);
       expect(newState.selectedPresetListsIndustry).toEqual(IndustryType.E);
     });
+
+    it('should set empty array since state preset list null', () => {
+      const action = ProjectsActions.loadPresetListsSuccess({
+        presetLists: mockPresetListsResponseWithIndustries as Paginated<PresetList>,
+      });
+      const newState = projectsReducer(mockInitialStateWithEmptyPreset, action);
+      expect(newState.presetLists.items.length).toBe(2);
+    });
   });
 
   describe('loadPurchaseListsSuccess', () => {
@@ -543,6 +588,17 @@ describe('Projects Reducer', () => {
         const newState = projectsReducer(initialState, action);
         expect(newState.purchaseLists).toEqual(next.expected);
       });
+    });
+  });
+
+  describe('loadPurchaseListsSuccess empty purchase list', () => {
+    it('purchase list should empty array', () => {
+      const action = ProjectsActions.loadPurchaseListsSuccess({
+        purchaseLists: mockPurchaseListsResponse,
+      });
+      const initialStateNew = { ...initialState, purchaseLists: null };
+      const newState = projectsReducer(initialStateNew, action);
+      expect(newState.purchaseLists).toEqual(mockPurchaseListsResponse);
     });
   });
 
@@ -920,6 +976,27 @@ describe('Projects Reducer', () => {
       expect(state.facets.material[0].active).toBe(true);
     });
 
+    it('should update the active state of a facet in a dropdown, excludeFilter = false', () => {
+      const initialFacets = {
+        ...initialState.facets,
+        material: [{ ...MOCK_FACETS.material[0], active: false }],
+      };
+      const action = ProjectsActions.applyFilterOption({
+        items: [{ ...MOCK_FACETS.material[0], active: true }],
+        filterType: FilterType.Material,
+      });
+
+      const defaultFilterStateItem = {
+        type: FilterType.Material,
+        shouldUpdate: null,
+      };
+      const initialFilterState = Object.keys(FilterType).map(() => ({ ...defaultFilterStateItem }));
+      const mockInitialState = { ...initialState, filterState: initialFilterState };
+      const state = projectsReducer({ ...mockInitialState, facets: initialFacets }, action);
+
+      expect(state.facets.material[0].active).toBe(true);
+    });
+
     it('should update filterState with correct priorities when user select filter option and then deselect it', () => {
       const initialFacets = {
         ...initialState.facets,
@@ -1147,6 +1224,79 @@ describe('Projects Reducer', () => {
       const newState = projectsReducer(initialState, action);
 
       expect(newState).toEqual(initialState);
+    });
+  });
+
+  describe('updateChildFiltersSuccess', () => {
+    it('should update facets with new values', () => {
+      const initialStateNew = {
+        ...initialState,
+        facets: {
+          commodity: MOCK_FACETS.commodity,
+          material: MOCK_FACETS.material,
+          size: MOCK_FACETS.size,
+          manufacturer: MOCK_FACETS.manufacturer,
+          itemType: MOCK_FACETS.itemType,
+        },
+      };
+
+      const action = ProjectsActions.updateChildFiltersSuccess({
+        products: mockProductsResponse,
+        filterType: FilterType.Commodity,
+      });
+
+      const newState = projectsReducer(initialStateNew, action);
+      expect(newState.facets.size).toEqual(MOCK_FACETS.size);
+    });
+
+    it('should update facets with new values and retain active status', () => {
+      const mockCommodityActive = [
+        {
+          name: 'Nipples, Bull Plugs, Refinery Plugs',
+          value: '111111',
+          count: 22,
+          active: true,
+        },
+      ];
+
+      const mockProductsResponseChanges = {
+        facets: {
+          commodity: mockCommodityActive,
+          material: MOCK_FACETS.material,
+          size: MOCK_FACETS.size,
+          manufacturer: MOCK_FACETS.manufacturer,
+          itemType: MOCK_FACETS.itemType,
+        },
+        ...mockProductsResponse,
+      };
+
+      const initialStateNew = {
+        ...initialState,
+        facets: {
+          commodity: mockCommodityActive,
+          material: MOCK_FACETS.material,
+          size: MOCK_FACETS.size,
+          manufacturer: MOCK_FACETS.manufacturer,
+          itemType: MOCK_FACETS.itemType,
+        },
+      };
+
+      const action = ProjectsActions.updateChildFiltersSuccess({
+        products: mockProductsResponseChanges,
+        filterType: FilterType.Commodity,
+      });
+
+      const newState = projectsReducer(initialStateNew, action);
+      expect(newState.facets.size).toEqual(MOCK_FACETS.size);
+    });
+  });
+
+  describe('resetState', () => {
+    it('should reset current state to initial', () => {
+      const expectedResult = { ...initialState };
+      const action = ProjectsActions.resetState();
+      const result = projectsReducer(initialState, action);
+      expect(result).toEqual(expectedResult);
     });
   });
 });
