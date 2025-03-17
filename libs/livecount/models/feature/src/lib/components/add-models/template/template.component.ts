@@ -31,7 +31,7 @@ export class TemplateComponent implements OnInit, OnDestroy {
     private addModelDialogService: AddModelDialogService,
     private readonly translocoService: TranslocoService,
     private readonly mepToastService: MepToastService,
-    private mepDialogService: MepDialogService,
+    private mepDialogService: MepDialogService
   ) {}
 
   public ngOnInit(): void {
@@ -40,12 +40,11 @@ export class TemplateComponent implements OnInit, OnDestroy {
       this.selectedTemplate = selectedTemplate;
     });
 
-    this.addModelDialogService.templateEdited$.pipe(
-      takeUntil(this.unsubscribe$),
-      distinctUntilChanged()
-    ).subscribe((edited) => {
-      this.templateEdited = edited;
-    });
+    this.addModelDialogService.templateEdited$
+      .pipe(takeUntil(this.unsubscribe$), distinctUntilChanged())
+      .subscribe((edited) => {
+        this.templateEdited = edited;
+      });
   }
 
   onTemplateChange(event: Template) {
@@ -62,16 +61,15 @@ export class TemplateComponent implements OnInit, OnDestroy {
     if (confirmed) {
       this.modelsFacade.deleteTemplate(template);
       const result = await firstValueFrom(this.modelsFacade.templateDeleteResponse$);
-      
+
       if (result.isSuccess) {
         this.mepToastService.success(
-          this.translocoService.translate(`${featureScopeName}.deleteTemplate.deleteSuccess`, 
-          { templateName: template.name })
+          this.translocoService.translate(`${featureScopeName}.deleteTemplate.deleteSuccess`, {
+            templateName: template.name,
+          })
         );
       } else {
-        this.mepToastService.error(
-          this.translocoService.translate(`${featureScopeName}.deleteTemplate.deleteFail`)
-        );
+        this.mepToastService.error(this.translocoService.translate(`${featureScopeName}.deleteTemplate.deleteFail`));
       }
     }
   }
@@ -104,6 +102,9 @@ export class TemplateComponent implements OnInit, OnDestroy {
         break;
       case TemplateOptions.saveChanges:
         this.updateTemplate();
+        break;
+      case TemplateOptions.discardChanges:
+        this.discardChanges();
         break;
       default:
         break;
@@ -143,7 +144,7 @@ export class TemplateComponent implements OnInit, OnDestroy {
 
   private async updateTemplate(): Promise<void> {
     const selectedData = this.addModelDialogService.getCurrentSelectedData();
-    
+
     const template: Template = {
       id: this.selectedTemplate?.id,
       name: this.selectedTemplate?.name,
@@ -152,7 +153,7 @@ export class TemplateComponent implements OnInit, OnDestroy {
       quantityMappings: selectedData.mappedQuantities,
       groupProperties: selectedData.selectedToiBuilderProperties,
     };
-    
+
     this.modelsFacade.updateTemplate(template);
     const updateResponse = await firstValueFrom(this.modelsFacade.templateUpdateResponse$);
     if (updateResponse.isSuccess) {
@@ -168,6 +169,29 @@ export class TemplateComponent implements OnInit, OnDestroy {
       );
       this.mepToastService.error(message);
     }
+  }
+
+  async discardChanges() {
+    const confirmed = await this.showDiscardConfirmationDialog();
+    if (confirmed) {
+      this.addModelDialogService.discardChangesToTemplate();
+    }
+  }
+
+  private async showDiscardConfirmationDialog(): Promise<boolean> {
+    const confirmDialog = this.mepDialogService.customDialog({
+      isCloseDisabled: true,
+      dialogHeight: '170px',
+      dialogMinHeight: '120px',
+      dialogWidth: '420px',
+      title: this.translocoService.translate('modelsFeature.discardChangesDialog.title'),
+      message: this.translocoService.translate('modelsFeature.discardChangesDialog.message', {
+        templateName: this.selectedTemplate.name,
+      }),
+      primaryButtonText: this.translocoService.translate('modelsFeature.discardChangesDialog.discard'),
+      secondaryButtonText: this.translocoService.translate('modelsFeature.discardChangesDialog.cancel'),
+    });
+    return firstValueFrom(confirmDialog.afterClosed$);
   }
 
   ngOnDestroy(): void {
