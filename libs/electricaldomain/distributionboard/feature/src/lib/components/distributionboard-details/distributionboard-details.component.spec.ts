@@ -23,7 +23,8 @@ describe('DistributionboardDetailsComponent', () => {
   }
 
   let dbFacade: Partial<DistributionBoardFacade> = {
-    connectionTypeOptions$: of(connectionTypeOptions)
+    connectionTypeOptions$: of(connectionTypeOptions),
+    updateDetailsValidationErrors: jasmine.createSpy('updateDetailsValidationErrors')
   }
 
   let protectivedeviceFacadeStub: Partial<ProtectivedeviceFacade> = {

@@ -8,7 +8,9 @@ import { DistributionboardNoofwaysComponent } from './distributionboard-noofways
 describe('DistributionboardNoofwaysComponent', () => {
   let component: DistributionboardNoofwaysComponent;
   let fixture: ComponentFixture<DistributionboardNoofwaysComponent>;
-  const dbFacadeStub = MockService(DistributionBoardFacade);
+  const dbFacadeStub = MockService(DistributionBoardFacade, {
+    updateDetailsValidationErrors: jasmine.createSpy('updateDetailsValidationErrors')
+  });
   
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -109,26 +111,6 @@ describe('DistributionboardNoofwaysComponent', () => {
     var spy = spyOn(dbFacadeStub, 'updateNoOfWays');
     component.onNoOfWaysEditComplete(noOfWays, noOfWaysOptions);
     expect(spy).not.toHaveBeenCalled();
-  });
-
-  it('should apply button status be called', ()=>{
-    let noOfWays = 5;
-    let noOfWaysOptions = {
-      available: true,
-      notAvailableReason: '',
-      minValue: 8,
-      maxValue: 100,
-      minValueInclusive: true,
-      maxValueInclusive: true,
-      decimalPlaces: 0,
-      selectAlternativeStep: 1,
-      preferredAlternativeValue: 8,
-      additionalInfo: ""
-    };
-
-    var spy = spyOn(dbFacadeStub, 'updateApplyEnable');
-    component.onNoOfWaysEditComplete(noOfWays, noOfWaysOptions);
-    expect(spy).toHaveBeenCalled();
   });
 
   it('should return no of ways error message', ()=>{

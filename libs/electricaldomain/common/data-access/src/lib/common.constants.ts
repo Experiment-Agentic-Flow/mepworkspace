@@ -1,3 +1,6 @@
+
+export const customerConfigRoute = "custcfg";
+
 export const Details: string = 'Details';
 
 export const ConnectionAndVoltage: string = 'ConnectionAndVoltage';
@@ -33,4 +36,5 @@ export const thirdHarmonicL1 = 'thirdHarmonicL1';
 export const thirdHarmonicL2 = 'thirdHarmonicL2';
 export const thirdHarmonicL3 = 'thirdHarmonicL3';
 
-export const customerConfigRoute = "custcfg";
+export const NoOfWays: string = 'NoOfWays';
+export const noOfWays: string = 'noOfWays';
