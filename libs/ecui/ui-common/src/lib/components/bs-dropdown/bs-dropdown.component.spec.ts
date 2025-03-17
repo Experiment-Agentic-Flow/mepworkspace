@@ -43,7 +43,7 @@ describe(BsDropdownComponent.name, () => {
     const helper = new TestHelper(fixture.debugElement);
     const elem = helper.getById(`${component.id}Text`);
     expect(elem).toBeDefined();
-    expect(elem.innerText).toBe(component.text);
+    expect(elem.innerHTML).toBe(component.text);
   });
 
   it('should create with given char icon', () => {
@@ -53,7 +53,7 @@ describe(BsDropdownComponent.name, () => {
     const helper = new TestHelper(fixture.debugElement);
     const elem = helper.getById(`${component.id}CharIcon`);
     expect(elem).toBeDefined();
-    expect(elem.innerText).toBe(component.charIcon);
+    expect(elem.innerHTML).toBe(component.charIcon);
   });
 
   it('should get focus', () => {

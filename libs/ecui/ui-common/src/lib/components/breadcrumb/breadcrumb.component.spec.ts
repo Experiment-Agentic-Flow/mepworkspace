@@ -4,6 +4,7 @@ import { TestHelper } from '../../test-helper';
 import { BreadcrumbComponent, BreadcrumbItem } from './breadcrumb.component';
 import { Router } from '@angular/router';
 import { EventEmitter } from '@angular/core';
+import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 
 describe(BreadcrumbComponent.name, () => {
   let component: BreadcrumbComponent;
@@ -11,7 +12,7 @@ describe(BreadcrumbComponent.name, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule],
+      imports: [RouterTestingModule, UtilsCommonModule],
       declarations: [BreadcrumbComponent]
     }).compileComponents();
   });
@@ -36,13 +37,13 @@ describe(BreadcrumbComponent.name, () => {
     helper.mustHaveIds(["bcrumb0", "bcrumb1", "bcrumb2"]);
 
     let elem = helper.getById("bcrumb0");
-    expect(elem.innerText).toBe("Changed");
+    expect(elem.textContent).toBe(" Changed ");
 
     elem = helper.getById("bcrumb1");
-    expect(elem.innerText).toBe("Item2");
+    expect(elem.textContent).toBe(" Item2 ");
 
     elem = helper.getById("bcrumb2");
-    expect(elem.innerText).toBe("Item3");
+    expect(elem.textContent).toBe("Item3");
   });
 
   it('should navigate to the given url', () => {

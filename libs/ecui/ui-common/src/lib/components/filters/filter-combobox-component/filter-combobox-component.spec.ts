@@ -67,7 +67,7 @@ describe(FilterComboBoxComponent.name, () => {
 
         const elem = helper.getById(`${component.id}-filter${i}-text`);
         expect(elem).toBeDefined();
-        expect(elem.innerText).toBe(component.filterSource.source[i].name);
+        expect(elem.innerHTML).toBe(component.filterSource.source[i].name);
       }
 
     });

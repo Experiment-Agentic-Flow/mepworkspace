@@ -57,7 +57,7 @@ describe(BsComboBoxComponent.name, () => {
     const helper = new TestHelper(fixture.debugElement);
     const elem = helper.getById(`${component.id}Sel`);
     expect(elem).toBeDefined();
-    expect(elem.innerText).toBe("Name2");
+    expect(elem.textContent).toBe("Name2 ");
   });
 
   it('can be disabled', () => {

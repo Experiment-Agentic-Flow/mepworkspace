@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from "@angular/router/testing";
-import { TestHelper } from '../../../test-helper';
+import { createKeyboardEvent, TestHelper } from '../../../test-helper';
 import { DataType } from  '@hcworkspace/ecui/utils-common-model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -74,7 +74,7 @@ describe(InnerFilterComponent.name, () => {
 
         const elem = helper.getById(`${component.id}-filter${i}-text`);
         expect(elem).toBeDefined();
-        expect(elem.innerText).toBe(component.filterSource.source[i].name);
+        expect(elem.innerHTML).toBe(component.filterSource.source[i].name);
       }
 
       component.onExpandCollapseClick();

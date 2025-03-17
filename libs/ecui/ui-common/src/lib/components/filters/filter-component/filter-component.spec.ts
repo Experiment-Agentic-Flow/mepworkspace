@@ -71,7 +71,7 @@ describe(FilterComponent.name, () => {
 
       const elem = helper.getById("fcb0-text");
       expect(elem).toBeDefined();
-      expect(elem.innerText).toBe(data1.displayName);
+      expect(elem.innerHTML).toBe(data1.displayName);
     });
 
     it("can search", () => {

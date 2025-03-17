@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TestHelper } from '../../test-helper';
 import { BannerComponent } from './banner.component';
-
 describe(BannerComponent.name, () => {
     let component: BannerComponent;
     let fixture: ComponentFixture<BannerComponent>;
@@ -31,9 +30,9 @@ describe(BannerComponent.name, () => {
 
         const helper = new TestHelper(fixture.debugElement);
         let elem = helper.getById("banner-msg");
-        expect(elem.innerText).toBe(component.bannerService.message);
+        expect(elem.innerHTML).toBe(component.bannerService.message);
         elem = helper.getById("banner-btn");
-        expect(elem.innerText).toBe(component.bannerService.buttonText);
+        expect(elem.innerHTML).toBe(component.bannerService.buttonText);
 
         component.bannerService.readMessage();
         fixture.detectChanges();
