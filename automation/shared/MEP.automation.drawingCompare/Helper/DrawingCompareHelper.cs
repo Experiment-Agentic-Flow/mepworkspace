@@ -26,6 +26,19 @@ namespace MEP.automation.drawingCompare.Helper
       _waitHelper = waitHelper;
     }
 
+    public void CreateSavedOverlayNoCompare()
+    {
+      _drawingComparePage.ClickCanvasDrawingCompareButton();
+      _drawingComparePage.ClickCompareToDrawingsButton();
+      _waitHelper.PowerNap("large");
+      _drawingComparePage.ClickCompareToDrawingByIndex(0);
+      _drawingComparePage.ClickModalCompareDrawingButton();
+      WaitForDrawingCompareSpinner();
+      _drawingComparePage.ClickCreateSavedOverlaySaveButton();
+      _drawingComparePage.ClickSavedOverlaySaveButton();
+      _drawingComparePage.ClickExitButton();
+    }
+
     public void PerformBasicDrawingCompareAutoManualAlignment(string alignmentOption)
     {
       _drawingComparePage.ClickCanvasDrawingCompareButton();
