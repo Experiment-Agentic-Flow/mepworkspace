@@ -252,7 +252,6 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   }
 
   private setupGridOptions() {
-    //this.gridOptions.disabled = this.isDesignation;
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.editing.refreshMode = 'repaint';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
