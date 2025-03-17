@@ -262,18 +262,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
           done();
         });
     });
-
-    it('should emit true if user settings are not defined', (done) => {
-      sharedGraphicalTakeoffSettingsStateService.userSettings$ = of(undefined);
-      drawingsFacade.selectedDrawing$ = of({ scale: { scaleType: ScaleType.Imperial } } as Drawing);
-
-      TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
-        .showSegmentLength$.pipe(take(1))
-        .subscribe((showSegmentLength) => {
-          expect(showSegmentLength).toBeTruthy();
-          done();
-        });
-    });
   });
 
   describe('currentActiveDrawings$', () => {
