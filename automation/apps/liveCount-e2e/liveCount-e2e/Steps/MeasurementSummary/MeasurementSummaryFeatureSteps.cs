@@ -19,6 +19,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     #region Private Variables
 
     private AreaHelper _areaHelper;
+    private CanvasMeasurementSummaryHelper _canvasMeasurementSummaryHelper;
     private CanvasSetupHelper _canvasSetupHelper;
     private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
@@ -40,6 +41,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     public MeasurementSummaryFeatureSteps
      (
      AreaHelper areaHelper,
+     CanvasMeasurementSummaryHelper canvasMeasurementSummaryHelper,
      CanvasSetupHelper canvasSetupHelper,
      DebugToolsSidePanelHelper debugToolsSidePanelHelper,
      FileDownloadHelper downloadHelper,
@@ -52,6 +54,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
      )
     {
       _areaHelper = areaHelper;
+      _canvasMeasurementSummaryHelper = canvasMeasurementSummaryHelper;
       _canvasSetupHelper = canvasSetupHelper;
       _debugToolsSidePanelHelper = debugToolsSidePanelHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
@@ -75,6 +78,23 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       _measurementSummaryHelper.ValidateMeasurementSummaryIsDownloaded();
     }
 
+    [Then(@"the estimator validates the unlinked length in the measurement summary")]
+    public void ThenTheEstimatorValidatesTheUnlinkedLengthInTheMeasurementSummary()
+    {
+      var options = new MeasurementSummaryOptions
+      {
+        IncludeLayer = true,
+        IncludeLength = true
+      };
+
+      _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary(
+          rowIndex: 0,
+          options: options,
+          expectedLayer: "ExpectedLayerValue",
+          expectedLength: "ExpectedLengthValue"
+      );
+    }
+
     [When(@"the estimator downloads the measurement summary with annotations")]
     public void WhenTheEstimatorDownloadsTheMeasurementSummaryWithAnnotations()
     {
@@ -90,5 +110,8 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       _graphicalTakeoffAnnotationPage.ClickMeasurementSummaryToolbarButton();
       _graphicalTakeoffAnnotationPage.ClickMeasurementSummaryDownloadButton();
     }
+
+    #region
+    #endregion
   }
 }

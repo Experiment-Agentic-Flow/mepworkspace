@@ -1,4 +1,7 @@
 using MEP.automation.graphicalTakeoff.Pages;
+using MEP.automation.graphicalTakeoff.TestData;
+using System;
+using Xunit;
 
 namespace MEP.automation.graphicalTakeoff.Helper
 {
@@ -11,9 +14,9 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _canvasMeasurementSummaryPage = canvasMeasurementSummaryPage;
     }
 
-    public MeasurementSummary MeasurementSummaryReturnTextHelper(int rowIndex, MeasurementSummaryOptions options)
+    public MeasurementSummaryFields MeasurementSummaryReturnTextHelper(int rowIndex, MeasurementSummaryOptions options)
     {
-      var summary = new MeasurementSummary();
+      var summary = new MeasurementSummaryFields();
 
       if (options.GetAll || options.IncludeLayer) summary.Layer = _canvasMeasurementSummaryPage.ReturnLayerValue(rowIndex);
       if (options.GetAll || options.IncludeDrawingName) summary.DrawingName = _canvasMeasurementSummaryPage.ReturnDrawingNameValue(rowIndex);
@@ -29,36 +32,58 @@ namespace MEP.automation.graphicalTakeoff.Helper
 
       return summary;
     }
-  }
 
-  public class MeasurementSummary
-  {
-    public string AnnotationDescription { get; set; }
-    public string AnnotationType { get; set; }
-    public string Area { get; set; }
-    public string Count { get; set; }
-    public string DrawingName { get; set; }
-    public string IsLinked { get; set; }
-    public string ItemDescription { get; set; }
-    public string Layer { get; set; }
-    public string Length { get; set; }
-    public string UOM { get; set; }
-    public string UserName { get; set; }
-  }
+    public void ValidateAnnotationInMeasurementSummary
+      (
+      int rowIndex,
+      MeasurementSummaryOptions options,
+      string expectedLayer = null,
+      string expectedDrawingName = null,
+      string expectedAnnotationDescription = null,
+      string expectedAnnotationType = null,
+      string expectedArea = null,
+      string expectedCount = null,
+      string expectedIsLinked = null,
+      string expectedItemDescription = null,
+      string expectedLength = null,
+      string expectedUOM = null,
+      string expectedUserName = null
+      )
+    {
+      MeasurementSummaryFields summary = MeasurementSummaryReturnTextHelper(rowIndex, options);
 
-  public class MeasurementSummaryOptions
-  {
-    public bool GetAll { get; set; } = false;
-    public bool IncludeAnnotationDescription { get; set; } = false;
-    public bool IncludeAnnotationType { get; set; } = false;
-    public bool IncludeArea { get; set; } = false;
-    public bool IncludeCount { get; set; } = false;
-    public bool IncludeDrawingName { get; set; } = false;
-    public bool IncludeIsLinked { get; set; } = false;
-    public bool IncludeItemDescription { get; set; } = false;
-    public bool IncludeLayer { get; set; } = false;
-    public bool IncludeLength { get; set; } = false;
-    public bool IncludeUOM { get; set; } = false;
-    public bool IncludeUserName { get; set; } = false;
+      if (expectedLayer != null)
+        Assert.Equal(expectedLayer, summary.Layer);
+
+      if (expectedDrawingName != null)
+        Assert.Equal(expectedDrawingName, summary.DrawingName);
+
+      if (expectedAnnotationDescription != null)
+        Assert.Equal(expectedAnnotationDescription, summary.AnnotationDescription);
+
+      if (expectedAnnotationType != null)
+        Assert.Equal(expectedAnnotationType, summary.AnnotationType);
+
+      if (expectedArea != null)
+        Assert.Equal(expectedArea, summary.Area);
+
+      if (expectedCount != null)
+        Assert.Equal(expectedCount, summary.Count);
+
+      if (expectedIsLinked != null)
+        Assert.Equal(expectedIsLinked, summary.IsLinked);
+
+      if (expectedItemDescription != null)
+        Assert.Equal(expectedItemDescription, summary.ItemDescription);
+
+      if (expectedLength != null)
+        Assert.Equal(expectedLength, summary.Length);
+
+      if (expectedUOM != null)
+        Assert.Equal(expectedUOM, summary.UOM);
+
+      if (expectedUserName != null)
+        Assert.Equal(expectedUserName, summary.UserName);
+    }
   }
 }
