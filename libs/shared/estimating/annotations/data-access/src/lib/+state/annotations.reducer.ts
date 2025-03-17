@@ -63,6 +63,8 @@ import {
   updateAnnotationBaseFilters,
   updateAnnotationFilterCategories,
   updateAnnotationGroup,
+  updateAnnotationGroupFromUpdateTakeoffSaga,
+  updateAnnotationGroupFromUpdateTakeoffSagaSuccess,
   updateAnnotationGroupSuccess,
   updateAnnotationScale,
   updateAnnotationScaleFailure,
@@ -563,6 +565,7 @@ export function annotationsReducer(
       };
       break;
     }
+    case updateAnnotationGroupFromUpdateTakeoffSagaSuccess.type:
     case updateAnnotationGroupSuccess.type: {
       const group = action.payload;
       const updatedList = [...state.annotationGroups];
@@ -601,7 +604,8 @@ export function annotationsReducer(
         annotationGroups: [...updatedList],
       };
       break;
-    }
+    } 
+    case updateAnnotationGroupFromUpdateTakeoffSaga.type:
     case updateAnnotationGroup.type: {
       state = {
         ...state,

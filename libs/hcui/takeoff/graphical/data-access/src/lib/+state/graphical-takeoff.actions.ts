@@ -56,7 +56,7 @@ export const updateTakeoff = createAction(
     updateTakeoffInformation: {
       estimateId: string;
       estimateLineItemQuantityUpdates: { estimateLineItemId: string; length: number; count: number }[];
-      //annotationsUpdates: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
+      annotationsUpdates: AnnotationGroup;
     };
   }>()
 );

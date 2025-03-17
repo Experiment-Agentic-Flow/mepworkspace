@@ -144,7 +144,7 @@ export const updateTakeoff = createAction(
   props<{ updateTakeoffInformation: {
     estimateId: string;
     estimateLineItemQuantityUpdates: { estimateLineItemId: string; length: number; count: number }[];
-    //annotationsUpdates: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
+    annotationsUpdates: AnnotationGroup;
   } }>()
 );
 
@@ -152,12 +152,12 @@ export const updateTakeoffCompleted = createAction('[TakeoffOrchestrator] Update
 
 export const updateTakeoffSuccess = createAction(
   '[TakeoffOrchestrator] Update Takeoff Success',
-  props<{ updateInformation: { success: boolean; annotationGroupIdList: string[] } }>()
+  props<{ updateInformation: { success: boolean; annotationGroup: AnnotationGroup } }>()
 );
 
 export const updateTakeoffFailed = createAction(
   '[TakeoffOrchestrator] Update Takeoff Failed',
-  props<{ updateErrorInformation: { errorMessage?: string; annotationGroupIdList?: string[] } }>()
+  props<{ updateErrorInformation: { errorMessage?: string; annotationGroup: AnnotationGroup  } }>()
 );
 
 const takeoffOrchestratorActions = union({
