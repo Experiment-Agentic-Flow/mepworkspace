@@ -48,6 +48,7 @@ import { FilterRowConfigurationService } from './services/filter-row-configurati
 import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 import { ContentHostDirective } from './templates/content-host.directive';
 import { MEPTemplateDirective } from './templates/mep-template.directive';
+import { RowMove } from '../../models/row-move.model';
 
 @Component({
   selector: 'mep-grid',
@@ -70,7 +71,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   @Output() selectedRowEvent = new EventEmitter();
   @Output() gridApiReady = new EventEmitter<MepGridApi>();
   @Output() onContextMenuPreparing = new EventEmitter<ContextMenuPreparingEvent>();
-  onRowMoved = output<{ itemToMove: any; lowerBoundKey: any; upperBoundKey: any }>();
+  onRowMoved = output<RowMove>();
 
   isGroupingApplied = false;
   isInfoGraphicVisible$: Observable<boolean>;

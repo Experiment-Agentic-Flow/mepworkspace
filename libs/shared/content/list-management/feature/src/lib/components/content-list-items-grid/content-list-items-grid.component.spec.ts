@@ -10,7 +10,7 @@ import {
 } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentList, ContentListItem, ListItemOptions } from '@hcworkspace/shared/content/list-management/model';
 import { MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { amberCellNotificationOption, MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { amberCellNotificationOption, MEPGridComponent, RowMove } from '@hcworkspace/shared/user-interface/mep-grid';
 import { OperationToastService } from '../../services/operation-toast.service';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -25,7 +25,6 @@ import { TooltipProvider } from './tooltip-provider/tooltip-provider';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { Region } from '@hcworkspace/shared/application-settings/model';
 import { RegionService } from '@hcworkspace/shared/utilities/region';
-import vi from 'date-fns/esm/locale/vi';
 
 describe('ContentListItemsGridComponent', () => {
   let translationScope = `${featureScopeName}.contentListsGrid`;
@@ -1247,8 +1246,12 @@ describe('ContentListItemsGridComponent', () => {
       });
 
       // Act
-      const rowMoved = { lowerBoundKey: 'B', upperBoundKey: 'C', itemToMove: { id: 'A' } as ContentListItem };
-      component.onRowMoved(rowMoved as any);
+      const rowMoved = {
+        lowerBoundKey: 'B',
+        upperBoundKey: 'C',
+        itemToMove: { id: 'A' } as ContentListItem,
+      } as RowMove;
+      component.onRowMoved(rowMoved);
       fixture.detectChanges();
 
       // Assert
