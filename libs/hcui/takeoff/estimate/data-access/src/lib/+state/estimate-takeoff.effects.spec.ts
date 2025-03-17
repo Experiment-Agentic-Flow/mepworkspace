@@ -749,7 +749,7 @@ describe('EstimateTakeoffEffects', () => {
 
       const errorMessage =  { message: '500 Server error', status: 500 };
       const estimateItemService = TestBed.inject(EstimateLineItemService);
-      jest.spyOn(estimateItemService, 'getItemsByAnnotationGroupIds').mockReturnValue(throwError(errorMessage));
+      jest.spyOn(estimateItemService, 'getItemsByAnnotationGroupIds').mockReturnValue(throwError(() => errorMessage));
 
       const effect = TestBed.inject(EstimateTakeoffEffects);
 
@@ -825,6 +825,12 @@ describe('EstimateTakeoffEffects', () => {
 
       const toastServiceStub = TestBed.inject(ToastService);
       const toastSpy = jest.spyOn(toastServiceStub, 'error');
+
+      const errorMessage =  { message: 'Internal error', status: 500 };
+      const selectedItemsSignalService = TestBed.inject(SelectedItemsSignalService);
+      jest.spyOn(selectedItemsSignalService, 'setSelectedItems').mockImplementation(() => {
+        throw errorMessage;
+      });
 
       const effect = TestBed.inject(EstimateTakeoffEffects);
 
