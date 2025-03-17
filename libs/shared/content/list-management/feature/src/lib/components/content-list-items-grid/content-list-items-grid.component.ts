@@ -165,22 +165,8 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     this.contextFacade.clearSanitizedView();
   }
 
-  onRowMoved(e: DxDataGridTypes.RowDraggingEndEvent) {
-    const itemToMove = e.itemData as ContentListItem;
-
-    var lowerBoundKey = null;
-    var upperBoundKey = null;
-    if (e.toIndex > e.fromIndex) {
-      // Moved down / back
-      lowerBoundKey = this.mepGrid.dxGrid.instance.getKeyByRowIndex(e.toIndex);
-      upperBoundKey = this.mepGrid.dxGrid.instance.getKeyByRowIndex(e.toIndex + 1);
-    } else {
-      // Moved up / forward
-      lowerBoundKey = this.mepGrid.dxGrid.instance.getKeyByRowIndex(e.toIndex - 1);
-      upperBoundKey = this.mepGrid.dxGrid.instance.getKeyByRowIndex(e.toIndex);
-    }
-
-    this.contentListItemFacade.moveListItem(itemToMove.id, lowerBoundKey, upperBoundKey);
+  onRowMoved(e: { itemToMove: any; lowerBoundKey: any; upperBoundKey: any }) {
+    this.contentListItemFacade.moveListItem(e.itemToMove.id, e.lowerBoundKey, e.upperBoundKey);
   }
 
   private configureGridOptions() {
