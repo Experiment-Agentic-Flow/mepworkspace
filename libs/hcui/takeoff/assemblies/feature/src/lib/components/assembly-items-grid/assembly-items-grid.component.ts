@@ -98,12 +98,12 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     this.itemArrayStore = new ArrayStore({ key: 'assemblyItemId' });
 
     let columns: MEPColumnOptions[] = [
-      {...this.columnDefinitions.itemDescription},
-      {...this.columnDefinitions.sizeString},
+      this.columnDefinitions.itemDescription,
+      this.columnDefinitions.sizeString,
       {...this.columnDefinitions.base, allowEditing: !this.isDesignation},
       {...this.columnDefinitions.howMany, allowEditing: !this.isDesignation},
       {...this.columnDefinitions.howOften, allowEditing: !this.isDesignation},
-      {...this.columnDefinitions.totalQuantity},
+      this.columnDefinitions.totalQuantity,
     ];
 
     this.gridOptions = createGridOptions({
