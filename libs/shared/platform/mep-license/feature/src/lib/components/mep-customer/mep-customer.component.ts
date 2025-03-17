@@ -62,7 +62,11 @@ export class MepCustomerComponent implements OnInit, OnDestroy {
   }
 
   onCompanySelectionFormSubmit(e) {
-    if (this.previousCustomer != null && this.previousCustomer.accountId === this.selectedCustomer.accountId) {
+    if (
+      this.previousCustomer != null &&
+      this.previousCustomer.accountId === this.selectedCustomer.accountId &&
+      this.previousCustomer.sku === this.selectedCustomer.sku
+    ) {
       this.licenseFacade.license$.pipe(takeUntil(this.unsubscribe$)).subscribe((license) => {
         if (license == null) {
           this.licenseFacade.newCustomerSelection(this.selectedCustomer);
