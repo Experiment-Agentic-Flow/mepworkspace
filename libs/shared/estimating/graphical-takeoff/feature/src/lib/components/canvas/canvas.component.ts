@@ -16,6 +16,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import {
+  defaultData,
   PointTexts,
   PolarSettings,
   VerticalLengths,
@@ -111,8 +112,8 @@ export class CanvasComponent implements OnInit, OnChanges, AfterViewInit, OnDest
         activeUserId: this.userSettings ? this.userSettings.userId : '',
         activeUserName: this.userSettings ? this.userSettings.userName : '',
         detached: this.detachedMode,
-        polarCountEnabled: this.polarSettings.polarCountEnabled,
-        snapAngles: this.getSnapAngles(this.polarSettings.angleInterval),
+        polarCountEnabled: this.polarSettings?.polarCountEnabled ?? defaultData.canvasSettings.polarSettings.polarCountEnabled,
+        snapAngles: this.getSnapAngles(this.polarSettings?.angleInterval ?? defaultData.canvasSettings.polarSettings.angleInterval),
         showAdderAndElevation: showVerticalLength,
         perimeterText: this.translocoService.translate('canvas.perimeter'),
         areaText: this.translocoService.translate('canvas.area'),
