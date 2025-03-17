@@ -5,7 +5,8 @@ import { DesignationTakeoffSearchConfigFactoryService } from '../../services/des
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/feature';
 import { Observable, take } from 'rxjs';
-
+import { HcuiTakeoffAssembliesFeatureModule } from '@hcworkspace/hcui/takeoff/assemblies/feature';
+import { AssembliesTakeoffApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
 @Component({
   selector: 'mep-designation-takeoff',
   standalone: true,
@@ -14,6 +15,7 @@ import { Observable, take } from 'rxjs';
     FormsModule,
     ReactiveFormsModule,
     HcuiTakeoffCoreFeatureModule,
+    HcuiTakeoffAssembliesFeatureModule
   ],
   templateUrl: './designation-takeoff-search.component.html',
   styleUrls: ['./designation-takeoff-search.component.scss'],
@@ -23,6 +25,7 @@ export class DesignationTakeoffSearchComponent implements OnInit {
 
   constructor(
     private designationTakeoffSearchConfigFactoryService: DesignationTakeoffSearchConfigFactoryService,
+    private assembliesTakeoffApi: AssembliesTakeoffApi,
   ) {}
 
   ngOnInit() {
@@ -30,6 +33,6 @@ export class DesignationTakeoffSearchComponent implements OnInit {
   }
 
   onTakeoffClicked(e) {
-    // HON-30778 Designation takeoff side panel
+    this.assembliesTakeoffApi.designationSelectedForTakeoff(e.providerKey, e.item.id, e.item.name);
   }
 }

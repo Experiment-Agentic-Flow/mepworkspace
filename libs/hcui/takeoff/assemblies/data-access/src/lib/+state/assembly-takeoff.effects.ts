@@ -28,7 +28,11 @@ export class AssemblyTakeoffEffects {
 
   takeoffLoading$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AssemblyAction.assemblySelected, SharedAssemblyTakeoffAction.takeoffAssembly),
+      ofType(
+        AssemblyAction.assemblySelected, 
+        SharedAssemblyTakeoffAction.takeoffAssembly, 
+        AssemblyAction.designationSelected
+      ),
       map((action) => CoreTakeoffAction.contentLoading({ catalog: action.catalog, itemId: action.itemId }))
     )
   );
@@ -42,7 +46,11 @@ export class AssemblyTakeoffEffects {
 
   loadAssembly$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AssemblyAction.assemblySelected, SharedAssemblyTakeoffAction.takeoffAssembly),
+      ofType(
+        AssemblyAction.assemblySelected, 
+        SharedAssemblyTakeoffAction.takeoffAssembly, 
+        AssemblyAction.designationSelected
+      ),
       withLatestFrom(this.stateService.assembliesContentProviders$),
       switchMap(([action, providers]) =>
         providers
@@ -51,7 +59,7 @@ export class AssemblyTakeoffEffects {
           .pipe(
             map((assemblyContent) => {
               let assembly = this.assemblyMapperService.mapContentItemToAssembly(assemblyContent)
-              if (action.assemblyName) assembly.description = action.assemblyName;
+              if (action.name) assembly.description = action.name;
               return AssemblyAction.assemblyLoaded({ assembly: assembly });
             }),
             catchError((error) => {

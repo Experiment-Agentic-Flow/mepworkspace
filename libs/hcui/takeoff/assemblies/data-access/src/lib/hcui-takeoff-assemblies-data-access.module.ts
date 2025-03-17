@@ -7,6 +7,7 @@ import { AssemblyTakeoffEffects } from './+state/assembly-takeoff.effects';
 import { assemblyTakeoffReducer, ASSEMBLY_TAKEOFF_FEATURE_KEY } from './+state/assembly-takeoff.reducer';
 import { AssembliesTakeoffApiService } from './api-service/assemblies-takeoff-api.service';
 import { AssembliesTakeoffApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
+import { AssemblyFacade } from './+state/assembly/assembly.facade';
 
 @NgModule({
   imports: [
@@ -17,6 +18,7 @@ import { AssembliesTakeoffApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
     EffectsModule.forFeature([AssemblyTakeoffEffects]),
   ],
   providers: [
+    AssemblyFacade,
     { provide: AssembliesTakeoffApi , useExisting: AssembliesTakeoffApiService  }
   ],
 })

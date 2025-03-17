@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnDestroy, OnInit, Output, TemplateRef, ViewChild, ViewContainerRef } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, TemplateRef, ViewChild, ViewContainerRef } from '@angular/core';
 import { AssemblyFacade, AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -40,6 +40,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @ViewChild('unableLoadDataTemplate') unableLoadDataTemplate: TemplateRef<any>;
 
+  @Input() isDesignation = false;
   @Output() addItemClicked = new EventEmitter<void>();
 
   gridOptions: MEPGridOptions;
@@ -97,12 +98,12 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     this.itemArrayStore = new ArrayStore({ key: 'assemblyItemId' });
 
     let columns: MEPColumnOptions[] = [
-      this.columnDefinitions.itemDescription,
-      this.columnDefinitions.sizeString,
-      this.columnDefinitions.base,
-      this.columnDefinitions.howMany,
-      this.columnDefinitions.howOften,
-      this.columnDefinitions.totalQuantity,
+      {...this.columnDefinitions.itemDescription},
+      {...this.columnDefinitions.sizeString},
+      {...this.columnDefinitions.base, allowEditing: !this.isDesignation},
+      {...this.columnDefinitions.howMany, allowEditing: !this.isDesignation},
+      {...this.columnDefinitions.howOften, allowEditing: !this.isDesignation},
+      {...this.columnDefinitions.totalQuantity},
     ];
 
     this.gridOptions = createGridOptions({
@@ -251,6 +252,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   }
 
   private setupGridOptions() {
+    //this.gridOptions.disabled = this.isDesignation;
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.editing.refreshMode = 'repaint';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
@@ -260,7 +262,8 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     this.gridOptions.allowColumnReordering = false;
     this.gridOptions.onSaving = this.onSaving.bind(this);
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
-    this.gridOptions.toolbarOptions.visible = true;
+    
+    this.gridOptions.toolbarOptions.visible = !this.isDesignation;
     this.gridOptions.toolbarOptions.elementAttr = { id: 'assemblyItemsGridToolbar', class: 'mep-toolbar-compact' };
     this.gridOptions.toolbarOptions.items = [
       {
@@ -303,7 +306,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
 
   //Set the styling of the frequency cell when the assembly is changed/opened
   onCellPrepared(event) {
-    if (event.rowType === 'data' && event.column.dataField === 'calculationBase') {
+    if (event.rowType === 'data' && (event.column.dataField === 'calculationBase') ) {
       if (event.data.isCalculationBaseDisabled === true) {
         event.cellElement.classList.add('read-only-cell');
       } else {
@@ -317,6 +320,11 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
       } else {
         event.cellElement.classList.remove('read-only-cell');
       }
+    }
+
+    //All grid cells are read-only when the assembly is a designation
+    if (this.isDesignation && event.rowType === 'data') {
+      event.cellElement.classList.add('read-only-cell');
     }
   }
 
