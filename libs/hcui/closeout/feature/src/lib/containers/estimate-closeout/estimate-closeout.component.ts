@@ -33,8 +33,6 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
   selectedEstimate: Estimate;
   selectedEstimateId: string;
 
-  readonly hasQuotationbyAreaReportEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_QuotationbyAreaReport);
-
   private _finalPricingPayloadModel: FinalPricingPayloadModel;
 
   set finalPricingPayloadModel(value: FinalPricingPayloadModel) {
@@ -119,7 +117,7 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
     this.stateService.exportEstimate(this.selectedEstimate);
   }
 
-  generateQuotation() {  
+  generateQuotation() {
     // this is done because the final pricing payload model gets reset in state when the user navigates to the reports page
     this.reportsApi.setCloseoutFinalPrice(this.finalPricingPayloadModel.footerProjectTotal);
     this.router.navigateByUrl('/quotation');
