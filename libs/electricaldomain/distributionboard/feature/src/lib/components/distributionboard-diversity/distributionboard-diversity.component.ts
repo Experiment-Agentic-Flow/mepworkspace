@@ -41,7 +41,6 @@ export class DistributionboardDiversityComponent {
   diversityOptions$: Observable<DiversityOptions | undefined>;
   
   diversity: Diversity | null = null;
-  copyD: Diversity | null = null;
 
   constructor(private distributionBoardFacade: DistributionBoardFacade, private translocoService: TranslocoService) {
 
@@ -49,31 +48,23 @@ export class DistributionboardDiversityComponent {
 
     distributionBoardFacade.diversity$.pipe(takeUntilDestroyed()).subscribe(diversity => {
 
-      console.log("%cdiversity: %o", "background:rgb(235, 248, 248); color: green;", diversity);
-
-      this.diversity = diversity ?? null;
-
-      if(diversity){
-        this.copyD = { ...diversity };
-
-        console.log("%cthis.copyD1: %o", "background:rgb(235, 248, 248); color: green;", this.copyD);
-
-        if (diversity.diversityBreakdownByPhase) {
-          this.copyD.diversityBreakdownByPhase = { ...diversity.diversityBreakdownByPhase };
-
-          if (diversity.diversityBreakdownByPhase.threePhaseOrSinglePhaseA) {
-            this.copyD.diversityBreakdownByPhase.threePhaseOrSinglePhaseA = { ...diversity.diversityBreakdownByPhase.threePhaseOrSinglePhaseA };
-          }
-          if (diversity.diversityBreakdownByPhase.singlePhaseB) {
-            this.copyD.diversityBreakdownByPhase.singlePhaseB = { ...diversity.diversityBreakdownByPhase.singlePhaseB };
-          }
-          if (diversity.diversityBreakdownByPhase.singlePhaseC) {
-            this.copyD.diversityBreakdownByPhase.singlePhaseC = { ...diversity.diversityBreakdownByPhase.singlePhaseC };
-          }
-        }
-
-        console.log("%cthis.copyD2: %o", "background:rgb(235, 248, 248); color: green;", this.copyD);
+      if (!diversity?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA || 
+        !diversity?.diversityBreakdownByPhase?.singlePhaseB || 
+        !diversity?.diversityBreakdownByPhase?.singlePhaseC) {
+          
+        this.diversity = null;
+        return; 
       }
+
+      this.diversity = { ...diversity };
+
+      this.diversity.diversityBreakdownByPhase = { ...diversity.diversityBreakdownByPhase };
+
+      this.diversity.diversityBreakdownByPhase.threePhaseOrSinglePhaseA = { ...diversity.diversityBreakdownByPhase.threePhaseOrSinglePhaseA };
+
+      this.diversity.diversityBreakdownByPhase.singlePhaseB = { ...diversity.diversityBreakdownByPhase.singlePhaseB };
+      
+      this.diversity.diversityBreakdownByPhase.singlePhaseC = { ...diversity.diversityBreakdownByPhase.singlePhaseC };
     });
 
     this.diversityOptions$ = distributionBoardFacade.diversityOptions$;
@@ -84,110 +75,110 @@ export class DistributionboardDiversityComponent {
   }
 
   get manualDiversityL1(): number | null {
-    return this.copyD?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA?.manualDiversity ?? null;
+    return this.diversity?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA?.manualDiversity ?? null;
   }
   set manualDiversityL1(value: number | null) {
-    if (this.copyD?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA) {
-      this.copyD.diversityBreakdownByPhase.threePhaseOrSinglePhaseA.manualDiversity = (value !== null) ? value : undefined;
+    if (this.diversity?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA) {
+      this.diversity.diversityBreakdownByPhase.threePhaseOrSinglePhaseA.manualDiversity = (value !== null) ? value : undefined;
     }
   }
 
   get manualDiversityL2(): number | null {
-    return this.copyD?.diversityBreakdownByPhase?.singlePhaseB?.manualDiversity ?? null;
+    return this.diversity?.diversityBreakdownByPhase?.singlePhaseB?.manualDiversity ?? null;
   }
   set manualDiversityL2(value: number | null) {
-    if (this.copyD?.diversityBreakdownByPhase?.singlePhaseB) {
-      this.copyD.diversityBreakdownByPhase.singlePhaseB.manualDiversity = (value !== null) ? value : undefined;
+    if (this.diversity?.diversityBreakdownByPhase?.singlePhaseB) {
+      this.diversity.diversityBreakdownByPhase.singlePhaseB.manualDiversity = (value !== null) ? value : undefined;
     }
   }
 
   get manualDiversityL3(): number | null {
-    return this.copyD?.diversityBreakdownByPhase?.singlePhaseC?.manualDiversity ?? null;
+    return this.diversity?.diversityBreakdownByPhase?.singlePhaseC?.manualDiversity ?? null;
   }
   set manualDiversityL3(value: number | null) {
-    if (this.copyD?.diversityBreakdownByPhase?.singlePhaseC) {
-      this.copyD.diversityBreakdownByPhase.singlePhaseC.manualDiversity = (value !== null) ? value : undefined;
+    if (this.diversity?.diversityBreakdownByPhase?.singlePhaseC) {
+      this.diversity.diversityBreakdownByPhase.singlePhaseC.manualDiversity = (value !== null) ? value : undefined;
     }
   }
 
   get loadCurrentL1(): number | null {
-    return this.copyD?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA?.loadCurrent ?? null;
+    return this.diversity?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA?.loadCurrent ?? null;
   }
   set loadCurrentL1(value: number | null) {
-    if (this.copyD?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA) {
-      this.copyD.diversityBreakdownByPhase.threePhaseOrSinglePhaseA.loadCurrent = (value !== null) ? value : undefined;
+    if (this.diversity?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA) {
+      this.diversity.diversityBreakdownByPhase.threePhaseOrSinglePhaseA.loadCurrent = (value !== null) ? value : undefined;
     }
   }
 
   get loadCurrentL2(): number | null {
-    return this.copyD?.diversityBreakdownByPhase?.singlePhaseB?.loadCurrent ?? null;
+    return this.diversity?.diversityBreakdownByPhase?.singlePhaseB?.loadCurrent ?? null;
   }
   set loadCurrentL2(value: number | null) {
-    if (this.copyD?.diversityBreakdownByPhase?.singlePhaseB) {
-      this.copyD.diversityBreakdownByPhase.singlePhaseB.loadCurrent = (value !== null) ? value : undefined;
+    if (this.diversity?.diversityBreakdownByPhase?.singlePhaseB) {
+      this.diversity.diversityBreakdownByPhase.singlePhaseB.loadCurrent = (value !== null) ? value : undefined;
     }
   }
 
   get loadCurrentL3(): number | null {
-    return this.copyD?.diversityBreakdownByPhase?.singlePhaseC?.loadCurrent ?? null;
+    return this.diversity?.diversityBreakdownByPhase?.singlePhaseC?.loadCurrent ?? null;
   }
   set loadCurrentL3(value: number | null) {
-    if (this.copyD?.diversityBreakdownByPhase?.singlePhaseC) {
-      this.copyD.diversityBreakdownByPhase.singlePhaseC.loadCurrent = (value !== null) ? value : undefined;
+    if (this.diversity?.diversityBreakdownByPhase?.singlePhaseC) {
+      this.diversity.diversityBreakdownByPhase.singlePhaseC.loadCurrent = (value !== null) ? value : undefined;
     }
   }
 
   get powerFactorL1(): number | null {
-    return this.copyD?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA?.powerFactor ?? null;
+    return this.diversity?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA?.powerFactor ?? null;
   }
   set powerFactorL1(value: number | null) {
-    if (this.copyD?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA) {
-      this.copyD.diversityBreakdownByPhase.threePhaseOrSinglePhaseA.powerFactor = (value !== null) ? value : undefined;
+    if (this.diversity?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA) {
+      this.diversity.diversityBreakdownByPhase.threePhaseOrSinglePhaseA.powerFactor = (value !== null) ? value : undefined;
     }
   }
 
   get powerFactorL2(): number | null {
-    return this.copyD?.diversityBreakdownByPhase?.singlePhaseB?.powerFactor ?? null;
+    return this.diversity?.diversityBreakdownByPhase?.singlePhaseB?.powerFactor ?? null;
   }
   set powerFactorL2(value: number | null) {
-    if (this.copyD?.diversityBreakdownByPhase?.singlePhaseB) {
-      this.copyD.diversityBreakdownByPhase.singlePhaseB.powerFactor = (value !== null) ? value : undefined;
+    if (this.diversity?.diversityBreakdownByPhase?.singlePhaseB) {
+      this.diversity.diversityBreakdownByPhase.singlePhaseB.powerFactor = (value !== null) ? value : undefined;
     }
   }
 
   get powerFactorL3(): number | null {
-    return this.copyD?.diversityBreakdownByPhase?.singlePhaseC?.powerFactor ?? null;
+    return this.diversity?.diversityBreakdownByPhase?.singlePhaseC?.powerFactor ?? null;
   }
   set powerFactorL3(value: number | null) {
-    if (this.copyD?.diversityBreakdownByPhase?.singlePhaseC) {
-      this.copyD.diversityBreakdownByPhase.singlePhaseC.powerFactor = (value !== null) ? value : undefined;
+    if (this.diversity?.diversityBreakdownByPhase?.singlePhaseC) {
+      this.diversity.diversityBreakdownByPhase.singlePhaseC.powerFactor = (value !== null) ? value : undefined;
     }
   }
 
   get thirdHarmonicL1(): number | null {
-    return this.copyD?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA?.thirdHarmonic ?? null;
+    return this.diversity?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA?.thirdHarmonic ?? null;
   }
   set thirdHarmonicL1(value: number | null) {
-    if (this.copyD?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA) {
-      this.copyD.diversityBreakdownByPhase.threePhaseOrSinglePhaseA.thirdHarmonic = (value !== null) ? value : undefined;
+    if (this.diversity?.diversityBreakdownByPhase?.threePhaseOrSinglePhaseA) {
+      this.diversity.diversityBreakdownByPhase.threePhaseOrSinglePhaseA.thirdHarmonic = (value !== null) ? value : undefined;
     }
   }
 
   get thirdHarmonicL2(): number | null {
-    return this.copyD?.diversityBreakdownByPhase?.singlePhaseB?.thirdHarmonic ?? null;
+    return this.diversity?.diversityBreakdownByPhase?.singlePhaseB?.thirdHarmonic ?? null;
   }
   set thirdHarmonicL2(value: number | null) {
-    if (this.copyD?.diversityBreakdownByPhase?.singlePhaseB) {
-      this.copyD.diversityBreakdownByPhase.singlePhaseB.thirdHarmonic = (value !== null) ? value : undefined;
+    if (this.diversity?.diversityBreakdownByPhase?.singlePhaseB) {
+      this.diversity.diversityBreakdownByPhase.singlePhaseB.thirdHarmonic = (value !== null) ? value : undefined;
     }
   }
 
   get thirdHarmonicL3(): number | null {
-    return this.copyD?.diversityBreakdownByPhase?.singlePhaseC?.thirdHarmonic ?? null;
+    return this.diversity?.diversityBreakdownByPhase?.singlePhaseC?.thirdHarmonic ?? null;
   }
   set thirdHarmonicL3(value: number | null) {
-    if (this.copyD?.diversityBreakdownByPhase?.singlePhaseC) {
-      this.copyD.diversityBreakdownByPhase.singlePhaseC.thirdHarmonic = (value !== null) ? value : undefined;
+    if (this.diversity?.diversityBreakdownByPhase?.singlePhaseC) {
+      this.diversity.diversityBreakdownByPhase.singlePhaseC.thirdHarmonic = (value !== null) ? value : undefined;
     }
   }
   
