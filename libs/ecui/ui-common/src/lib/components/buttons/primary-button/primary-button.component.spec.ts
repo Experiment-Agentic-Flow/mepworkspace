@@ -46,7 +46,7 @@ describe(PrimaryButtonComponent.name, () => {
     const helper = new TestHelper(fixture.debugElement);
     const elem = helper.getById(`${component.id}Left`);
     expect(elem).toBeDefined();
-    expect(elem.innerText).toBe(component.charIcon);
+    expect(elem.innerHTML).toBe(component.charIcon);
   });
 
   it('should create with right char icon', () => {
@@ -56,7 +56,7 @@ describe(PrimaryButtonComponent.name, () => {
     const helper = new TestHelper(fixture.debugElement);
     const elem = helper.getById(`${component.id}Right`);
     expect(elem).toBeDefined();
-    expect(elem.innerText).toBe(component.charIcon);
+    expect(elem.innerHTML).toBe(component.charIcon);
   });
 
   it('should navigate to the given router link', () => {

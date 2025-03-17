@@ -49,10 +49,10 @@ describe(SnackbarComponent.name, () => {
 
         const helper = new TestHelper(fixture.debugElement);
         let elem = helper.getById("snackbar-text");
-        expect(elem.innerText).toBe(comp.service.entry.message);
+        expect(elem.innerHTML).toBe(comp.service.entry.message);
 
         elem = helper.getById("snackbar-btn-txt");
-        expect(elem.innerText).toContain("retry");
+        expect(elem.innerHTML).toContain("retry");
 
         showEmptyData("caller", "B", SnackbarEntryMessageType.Warning, SnackbarEntryActionType.Undo);
         fixture.detectChanges();
@@ -63,7 +63,7 @@ describe(SnackbarComponent.name, () => {
         expect(comp.service.backGroundColor).toBe(SnackbarColors.error);
 
         elem = helper.getById("snackbar-btn-txt");
-        expect(elem.innerText).toContain("undo");
+        expect(elem.innerHTML).toContain("undo");
     });
 
     it("invoke Action should call service",()=>{

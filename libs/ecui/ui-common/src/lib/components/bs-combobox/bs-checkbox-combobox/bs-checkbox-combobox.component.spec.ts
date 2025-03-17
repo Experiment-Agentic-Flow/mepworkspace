@@ -70,7 +70,7 @@ describe(BsCheckBoxComboBoxComponent.name, () => {
     const helper = new TestHelper(fixture.debugElement);
     const elem = helper.getById(`${component.id}Sel`);
     expect(elem).toBeDefined();
-    expect(elem.innerText).toBe('Name2');
+    expect(elem.textContent).toBe('Name2');
   });
 
   it('should work with drodown items with select all option', () => {
@@ -105,13 +105,13 @@ describe(BsCheckBoxComboBoxComponent.name, () => {
     component.checkBoxClicked('456');
     fixture.detectChanges();
     expect(component.checkedItemIds.length).toEqual(component.itemsSource.length);
-    expect(elem.innerText).toBe('All');
+    expect(elem.textContent).toBe('All');
 
     component.checkedItemIds = ['1', '2'];
     component.checkBoxClicked('3');
     fixture.detectChanges();
     expect(component.checkedItemIds.length).toEqual(component.itemsSource.length);
-    expect(elem.innerText).toBe('All');
+    expect(elem.textContent).toBe('All');
 
     component.checkedItemIds = ['456'];
     component.checkBoxClicked('2');

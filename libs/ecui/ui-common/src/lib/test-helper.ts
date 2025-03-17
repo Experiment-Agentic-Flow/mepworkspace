@@ -16,7 +16,9 @@ export class TestHelper {
       if (node.constructor === DebugElement) {
         const de = node as DebugElement;
         const ret = TestHelper.findElement(de, func);
-        if (ret) return ret as HTMLElement;
+        if (ret) {
+          return ret as HTMLElement;
+        }
       }
     }
     return null;
@@ -24,9 +26,12 @@ export class TestHelper {
 
   // E.g. hex=#E2E2E7
   static hexToRgb(hex: string) {
-    const m = Object.throwIfUndefined(hex.match(/^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i));
-    // m=['#E2E2E7', 'E2', 'E2', 'E7']
-    return `rgb(${parseInt(m[1], 16)}, ${parseInt(m[2], 16)}, ${parseInt(m[3], 16)})`;
+    const match = hex.match(/^#?([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i);
+    if (!match) {
+      throw new Error(`Invalid hex color: ${hex}`);
+    }
+    // match=['#E2E2E7', 'E2', 'E2', 'E7']
+    return `rgb(${parseInt(match[1], 16)}, ${parseInt(match[2], 16)}, ${parseInt(match[3], 16)})`;
   }
 
   // Must have visible elements by IDs
