@@ -316,26 +316,13 @@ describe('EstimateCloseoutComponent', () => {
     });
   });
 
-  describe('TruEst_DEV_QuotationbyAreaReport', () => {
-    [true, false].forEach((hasQuotationbyAreaReportEnabled) => {
-      it(`should set hasQuotationbyAreaReportEnabled to ${hasQuotationbyAreaReportEnabled} based on TruEst_DEV_QuotationbyAreaReport`, () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(hasQuotationbyAreaReportEnabled));
-
-        initComponent();
-
-        expect(component.hasQuotationbyAreaReportEnabled()).toEqual(hasQuotationbyAreaReportEnabled);
-      });
-    });
-  });
-
   it('should navigate to /quotation and setCloseoutFinalPrice into reports state on generateQuotation call', () => {
     const model = { id: '1', footerProjectTotal: 10 } as FinalPricingPayloadModel;
     closeoutFacade.finalPricing$ = of(model);
     initComponent();
 
     component.generateQuotation();
-    
+
     expect(router.navigateByUrl).toHaveBeenCalledWith('/quotation');
     expect(reportsApi.setCloseoutFinalPrice).toHaveBeenCalledWith(10);
   });

@@ -14,7 +14,7 @@
       </button>
     </div>
 
-    <div class="footer-generate-quotation" *ngIf="hasQuotationbyAreaReportEnabled() && isOnFinalPricing">
+    <div class="footer-generate-quotation" *ngIf="isOnFinalPricing">
       <button class="t-button" [disabled]="!(isFinalPricingLoaded$ | async)" type="button" id="generateQuotationButton" (click)="generateQuotation()">
         {{ t('finalPricingTab.estimateGenerateQuotationButton') }}
       </button>

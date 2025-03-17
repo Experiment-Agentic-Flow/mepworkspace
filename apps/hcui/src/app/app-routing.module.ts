@@ -708,11 +708,6 @@ const appRoutes: Routes = [
       ReportsGuard,
     ],
     data: {
-      featureFlagGuard: {
-        name: 'TruEst_DEV_QuotationbyAreaReport',
-        redirectTo: '',
-        useDefaultRedirect: false,
-      },
       reportsGuard: { redirectTo: 'estimate-closeout/final-pricing' },
       menuType: 'Estimates',
       breadcrumb: {
