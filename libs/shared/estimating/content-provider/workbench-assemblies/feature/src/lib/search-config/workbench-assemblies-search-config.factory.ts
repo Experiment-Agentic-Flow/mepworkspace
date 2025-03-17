@@ -49,4 +49,34 @@ export class WorkbenchAssembliesSearchConfigFactory {
     );
     return config$;
   }
+
+  getDesignationsSearchConfig(): Observable<ContentSearchProviderConfig> {
+    const config$ = forkJoin([
+      this.translocoService.selectTranslate('designationProviderName', {}, this.translationScope).pipe(take(1)),
+      this.translocoService.selectTranslate('beginYourSearchTextTitle', {}, this.translationScope).pipe(take(1)),
+      this.translocoService.selectTranslate('beginYourSearchTextMessage', {}, this.translationScope).pipe(take(1)),
+      this.columnFactory.getDesignationColumns(),
+    ]).pipe(
+      map(([providerName, beginYourSearchTextTitle, beginYourSearchTextMessage, columns]) => {
+        const config = {
+          searchAdapter: this.factory.createDesignationsAdapter(),
+          providerName,
+          providerKey: WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
+          components: {
+            resultsComponent: {
+              componentConfig: {
+                gridOptions: createGridOptions({ columns }),
+                beginYourSearchTextTitle,
+                beginYourSearchTextMessage,
+              },
+            },
+          },
+        } as ContentSearchProviderConfig;
+
+        return config;
+      }),
+      take(1)
+    );
+    return config$;
+  }
 }

@@ -68,7 +68,7 @@ export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter {
   }
 
   loadFilterCategories(): Observable<SearchFilterCategory[]> {
-    return this.assemblyLibrarySearchService.getRootFolders().pipe(
+    return this.assemblyLibrarySearchService.getRootFolders('Estimating:Assemblies').pipe(
       map((folders) =>
         folders.map(
           (folder) =>
@@ -84,7 +84,7 @@ export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter {
   }
 
   loadFilterSubCategories(categoryKey: string): Observable<SearchFilterCategory[]> {
-    return this.assemblyLibrarySearchService.getFoldersByParentId(categoryKey).pipe(
+    return this.assemblyLibrarySearchService.getFoldersByParentId(categoryKey, 'Estimating:Assemblies').pipe(
       map((folders) =>
         folders.map(
           (folder) =>
