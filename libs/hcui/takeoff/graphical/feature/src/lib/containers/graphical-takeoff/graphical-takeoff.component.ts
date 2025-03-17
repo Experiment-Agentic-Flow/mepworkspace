@@ -36,6 +36,7 @@ import { cloneDeep } from 'lodash';
 import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { FeatureFlags } from '../../../../../takeoff-graphical-flags';
+import { UpdateTakeoffSagaRequest } from '@hcworkspace/takeoff/orchestrator/data-access';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -426,7 +427,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       countedLength: countedLength,
     };
     if(this.isUpdateFaultToleranceEnabled()) {
-      const updateTakeoffInformation = {
+      const updateTakeoffInformation: UpdateTakeoffSagaRequest = {
         estimateId: annotationGroup.estimateId,
         estimateLineItemQuantityUpdates: [{ estimateLineItemId: annotationGroup.estimateLineItemId, length: countedLength, count: countedCount }],
         annotationsUpdates: annotationGroup,

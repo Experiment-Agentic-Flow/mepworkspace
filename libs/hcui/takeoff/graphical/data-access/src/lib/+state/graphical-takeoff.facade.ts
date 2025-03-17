@@ -6,6 +6,7 @@ import { Observable } from 'rxjs';
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
 import { GraphicalTakeoffPartialState } from './graphical-takeoff.reducer';
 import * as GraphicalTakeoffSelectors from './graphical-takeoff.selectors';
+import { UpdateTakeoffSagaRequest } from '@hcworkspace/takeoff/orchestrator/data-access';
 
 @Injectable({
   providedIn: 'root',
@@ -57,11 +58,7 @@ export class GraphicalTakeoffFacade {
     this.store.dispatch(GraphicalTakeoffActions.initializeStateForCreateLineItemsAnnotation());
   }
 
-  updateTakeoff(updateTakeoffInformation: {
-    estimateId: string;
-    estimateLineItemQuantityUpdates: { estimateLineItemId: string; length: number; count: number }[];
-    annotationsUpdates: AnnotationGroup;
-  }) {
+  updateTakeoff(updateTakeoffInformation: UpdateTakeoffSagaRequest) {
     this.store.dispatch(GraphicalTakeoffActions.updateTakeoff({ updateTakeoffInformation }));
   }
 }
