@@ -1,6 +1,6 @@
-@let noOfWaysSettings = { ways: (noOfWays | async) ?? null, opts: (noOfWaysOptions | async) ?? null };
+@let noOfWaysSettings = { ways: (noOfWays$ | async) ?? null, opts: (noOfWaysOptions$ | async) ?? null };
 @if (noOfWaysSettings.opts) {
-    <div class="modus-text-input" *transloco="let t">
+    <div class="modus-text-input" [ngClass]="{'disabled': !isInputEnabledSignal()}" *transloco="let t">
         <div>
             <label class="label-text-normal" style="line-height: 32px;">{{t('distributionboard.noOfWays.numberOfWays')}}</label>
         </div>
@@ -8,12 +8,15 @@
         @let isValidNoOfWays = isNoOfWaysValid(noOfWaysSettings.ways, noOfWaysSettings.opts);
 
         <div class="input-container medium" [ngClass]="{'error' : !isValidNoOfWays}">
-            <input id="ways"
-                name="ways"
+            
+            <input id="noOfWays"
+                name="{{noOfWaysInputName}}"
                 type="number"
+                [disabled]="!isInputEnabledSignal()"
+                placeholder="{{t('distributionboard.noOfWays.numberOfWays')}}"
                 #noOfWaysModel="ngModel"
                 [(ngModel)]="noOfWaysSettings.ways"
-                (input)="onNoOfWaysEditing(noOfWaysSettings.ways, noOfWaysSettings.opts)" 
+                (input)="onNoOfWaysEditing(noOfWaysModel, noOfWaysSettings.opts)" 
                 (change)="onNoOfWaysEditComplete(noOfWaysSettings.ways, noOfWaysSettings.opts)"
                 />
         </div>
