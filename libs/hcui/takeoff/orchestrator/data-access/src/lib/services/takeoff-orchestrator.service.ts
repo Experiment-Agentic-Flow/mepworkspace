@@ -4,6 +4,7 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Guid } from 'guid-typescript';
 import { TAKEOFF_ORCHESTRATOR_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
+import { UpdateTakeoffSagaRequest } from '../+state/models/update-takeoff-saga-request.models';
 
 @Injectable({
   providedIn: 'root',
@@ -58,11 +59,7 @@ export class TakeoffOrchestratorService {
     return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/delete`, request);
   }
   
-  updateTakeoff(updateTakeoffInformation: {
-    estimateId: string;
-    estimateLineItemQuantityUpdates: { estimateLineItemId: string; length: number; count: number }[];
-    //annotationsUpdates: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
-  }) {
+  updateTakeoff(updateTakeoffInformation: UpdateTakeoffSagaRequest) {
     const request = {
       ...updateTakeoffInformation,
       correlationId: Guid.create().toString()

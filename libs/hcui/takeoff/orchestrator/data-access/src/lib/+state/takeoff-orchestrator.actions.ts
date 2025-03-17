@@ -1,6 +1,7 @@
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { createAction, props, union } from '@ngrx/store';
+import { UpdateTakeoffSagaRequest } from './models/update-takeoff-saga-request.models';
 
 export const generateLineItem = createAction(
   '[TakeoffOrchestrator] Generate Line Item',
@@ -141,11 +142,7 @@ export const updateScaleCompleted = createAction('[TakeoffOrchestrator] Update E
 
 export const updateTakeoff = createAction(
   '[TakeoffOrchestrator] Update Takeoff',
-  props<{ updateTakeoffInformation: {
-    estimateId: string;
-    estimateLineItemQuantityUpdates: { estimateLineItemId: string; length: number; count: number }[];
-    annotationsUpdates: AnnotationGroup;
-  } }>()
+  props<{ updateTakeoffInformation: UpdateTakeoffSagaRequest }>()
 );
 
 export const updateTakeoffCompleted = createAction('[TakeoffOrchestrator] Update Takeoff Completed');

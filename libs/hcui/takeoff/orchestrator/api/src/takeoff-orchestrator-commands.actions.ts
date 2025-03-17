@@ -1,13 +1,9 @@
 import { createAction, props, union } from '@ngrx/store';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { UpdateTakeoffSagaRequest } from '@hcworkspace/takeoff/orchestrator/data-access';
 
 export const updateTakeoff = createAction(
   '[TakeoffOrchestrator API] Update Takeoff',
-  props<{ updateTakeoffInformation: {
-    estimateId: string;
-    estimateLineItemQuantityUpdates: { estimateLineItemId: string; length: number; count: number }[];
-    annotationsUpdates: AnnotationGroup;
-  } }>()
+  props<{ updateTakeoffInformation: UpdateTakeoffSagaRequest }>()
 );
 
 export const TakeoffOrchestratorCommands = {

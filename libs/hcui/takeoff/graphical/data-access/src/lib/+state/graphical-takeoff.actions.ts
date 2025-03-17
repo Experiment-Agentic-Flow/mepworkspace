@@ -1,4 +1,5 @@
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { UpdateTakeoffSagaRequest } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { createAction, props } from '@ngrx/store';
 
 export const saveAnnotationsFailure = createAction(
@@ -53,11 +54,7 @@ export const initializeStateForCreateLineItemsAnnotation = createAction(
 export const updateTakeoff = createAction(
   '[GraphicalTakeoff] Update Takeoff',
   props<{
-    updateTakeoffInformation: {
-      estimateId: string;
-      estimateLineItemQuantityUpdates: { estimateLineItemId: string; length: number; count: number }[];
-      annotationsUpdates: AnnotationGroup;
-    };
+    updateTakeoffInformation: UpdateTakeoffSagaRequest;
   }>()
 );
 
