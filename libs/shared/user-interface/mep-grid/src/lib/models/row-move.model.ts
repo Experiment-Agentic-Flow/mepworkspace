@@ -5,21 +5,21 @@
 
 export interface RowMove {
   /**
-   * The item being moved in the grid
+   * The item being moved in the grid.
    */
   itemToMove: any;
 
   /**
-   * The key of the lower bound item in the grid that the item is being moved to
+   * The key of the item that will be directly **above** the moved item after repositioning.
    *
-   * The key may be null if the item is being moved to the top of the grid
+   * This is null if the item is moved to the **top** of the grid.
    */
-  lowerBoundKey: any;
+  lowerBoundKey: any | null;
 
   /**
-   * The key of the upper bound item in the grid that the item is being moved to
+   * The key of the item that will be directly **below** the moved item after repositioning.
    *
-   * The key may be null if the item is being moved to the bottom of the grid
+   * This is null if the item is moved to the **bottom** of the grid.
    */
-  upperBoundKey: any;
+  upperBoundKey: any | null;
 }
