@@ -448,6 +448,15 @@ export const linkedAnnotationGroupsDeletionRequiresHandling = createAction(
   })
 );
 
+export const updateAnnotationGroupFromUpdateTakeoffSaga = createAction(
+  '[Annotations] Update Annotation Group From Update Takeoff Saga'
+);
+
+export const updateAnnotationGroupFromUpdateTakeoffSagaSuccess = createAction(
+  '[Annotations] Update Annotation Group From Update Takeoff Saga Success',
+  (payload: AnnotationGroup) => ({ payload })
+);
+
 const allAnnotationActions = union({
   setCurrentAnnotationGroup,
   resetCurrentAnnotationGroup,
@@ -536,6 +545,8 @@ const allAnnotationActions = union({
   deleteAnnotationGroupsByItemIdsFromTypical,
   deleteAnnotationGroupsByItemIdsFromTypicalSuccess,
   deleteAnnotationGroupsByItemIdsFromTypicalError,
+  updateAnnotationGroupFromUpdateTakeoffSaga,
+  updateAnnotationGroupFromUpdateTakeoffSagaSuccess,
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;
