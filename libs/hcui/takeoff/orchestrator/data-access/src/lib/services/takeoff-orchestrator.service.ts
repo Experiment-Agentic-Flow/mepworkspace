@@ -60,7 +60,7 @@ export class TakeoffOrchestratorService {
   
   updateTakeoff(updateTakeoffInformation: {
     estimateId: string;
-    estimateLineItemQuantityUpdates: { estimateLineItemId: string; lenght: number; count: number };
+    estimateLineItemQuantityUpdates: { estimateLineItemId: string; lenght: number; count: number }[];
     //annotationsUpdates: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
   }) {
     const request = {
