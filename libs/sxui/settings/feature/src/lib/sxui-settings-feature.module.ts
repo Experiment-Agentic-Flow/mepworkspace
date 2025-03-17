@@ -25,7 +25,7 @@ import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-inte
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceToggleButtonModule } from '@hcworkspace/shared/user-interface/toggle-button';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { CanDeactivateGuard } from '@hcworkspace/shared/utilities/routing';
+import { canDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { ConfirmationPopupComponent } from './components/confirmation-popup/confirmation-popup.component';
 import { CorrespondenceContactsTemplateComponent } from './components/notification-settings/templates/correspondence-contacts-template.component';
 import { CorrespondenceTypeTemplateComponent } from './components/notification-settings/templates/correspondence-type-template.component';
@@ -36,7 +36,7 @@ import { CorrespondenceHeaderCustomCellTemplateComponent } from './components/no
 export const settingsFeatureRoute: Route[] = [
   {
     path: '',
-    canDeactivate: [CanDeactivateGuard],
+    canDeactivate: [canDeactivate],
     component: SettingsComponent,
   },
 ];
@@ -63,7 +63,7 @@ export const settingsFeatureRoute: Route[] = [
     FormsModule,
     ReactiveFormsModule,
     DxDropDownBoxModule,
-    DxTreeViewModule
+    DxTreeViewModule,
   ],
   declarations: [
     SettingsComponent,
@@ -74,7 +74,7 @@ export const settingsFeatureRoute: Route[] = [
     CorrespondenceTypeHeaderTemplateComponent,
     CorrespondenceFrequencyTemplateComponent,
     ConfirmationPopupComponent,
-    CorrespondenceHeaderCustomCellTemplateComponent
+    CorrespondenceHeaderCustomCellTemplateComponent,
   ],
   providers: [
     {
@@ -84,4 +84,4 @@ export const settingsFeatureRoute: Route[] = [
     },
   ],
 })
-export class SxuiSettingsFeatureModule { }
+export class SxuiSettingsFeatureModule {}

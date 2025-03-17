@@ -3,10 +3,8 @@ import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { Route, RouterModule } from '@angular/router';
 import { SharedContentDistributorPricingStatusModule } from '@hcworkspace/shared/content/distributor/pricing/feature';
-import {
-  MepAuthenticateGuard,
-  SharedMepAuthenticateDataAccessModule,
-} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { canActivateWithValidAuthentication } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -21,7 +19,7 @@ import {
   DxFileUploaderModule,
   DxScrollViewModule,
   DxPopupModule,
-  DxDateBoxModule
+  DxDateBoxModule,
 } from 'devextreme-angular';
 
 import { BomItemGridComponent } from './components/bom-item-grid/bom-item-grid.component';
@@ -50,20 +48,14 @@ import { EditBomLineDialogComponent } from './components/edit-bom-line-dialog/ed
 import { ItemDescriptionCellTemplateComponent } from './components/bom-item-grid/templates/item-description-cell-template.component';
 import { SharedUserInterfaceMepAlternateDialogModule } from '@hcworkspace/shared/user-interface/mep-alternate-dialog';
 import { SxuiOrdersFeatureModule } from '@hcworkspace/sxui/orders/feature';
-import { MyBomsComponent } from "./containers/my-boms/my-boms.component";
-import { BomsAllResolverService } from "./services/boms-all-resolver.service";
-import { BomCellTemplateComponent } from "./components/bom-list-grid/templates/bom-cell-template.component";
-import {
-  ProjectNameCellTemplateComponent
-} from "./components/bom-list-grid/templates/project-name-cell-template.component";
-import { AssignProjectPopupComponent } from "./components/assign-project-dialog/assign-project-popup.component";
-import {
-  ProjectDetailsAddressesComponent
-} from "./components/project-details/project-details-addresses/project-details-addresses.component";
-import {
-  EditProjectAddressPopupComponent
-} from "./components/project-details/project-details-addresses/edit-project-address-popup/edit-project-address-popup.component";
-import {SharedMepCivicAddressModule} from "@hcworkspace/shared/user-interface/mep-civic-address";
+import { MyBomsComponent } from './containers/my-boms/my-boms.component';
+import { BomsAllResolverService } from './services/boms-all-resolver.service';
+import { BomCellTemplateComponent } from './components/bom-list-grid/templates/bom-cell-template.component';
+import { ProjectNameCellTemplateComponent } from './components/bom-list-grid/templates/project-name-cell-template.component';
+import { AssignProjectPopupComponent } from './components/assign-project-dialog/assign-project-popup.component';
+import { ProjectDetailsAddressesComponent } from './components/project-details/project-details-addresses/project-details-addresses.component';
+import { EditProjectAddressPopupComponent } from './components/project-details/project-details-addresses/edit-project-address-popup/edit-project-address-popup.component';
+import { SharedMepCivicAddressModule } from '@hcworkspace/shared/user-interface/mep-civic-address';
 import { MatMenuModule } from '@angular/material/menu';
 import { AllBomsGridComponent } from './components/all-boms-grid/all-boms-grid.component';
 import { CopyItemsDialogComponent } from './components/copy-items-dialog/copy-items-dialog.component';
@@ -73,7 +65,7 @@ import { CombineBomsDialogComponent } from './components/combine-boms-dialog/com
 export const projectRoutes: Route[] = [
   {
     path: '',
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [canActivateWithValidAuthentication],
     component: ProjectsComponent,
     resolve: { data: ProjectsResolverService },
   },
@@ -85,7 +77,7 @@ export const projectRoutes: Route[] = [
       menuType: 'Home',
       menuItemIds: ['menuProjects'],
     },
-    resolve: { data: BomsResolverService }
+    resolve: { data: BomsResolverService },
   },
   {
     path: 'myboms',
@@ -145,7 +137,7 @@ export const projectRoutes: Route[] = [
     SxuiOrdersFeatureModule,
     DxDateBoxModule,
     SharedMepCivicAddressModule,
-    MatMenuModule
+    MatMenuModule,
   ],
   declarations: [
     ProjectsComponent,
@@ -173,7 +165,7 @@ export const projectRoutes: Route[] = [
     CombineBomsDialogComponent,
     ItemDescriptionCellTemplateComponent,
     BomCellTemplateComponent,
-    ProjectNameCellTemplateComponent
+    ProjectNameCellTemplateComponent,
   ],
   providers: [
     {
