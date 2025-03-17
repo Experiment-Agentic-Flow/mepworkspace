@@ -43,7 +43,7 @@ import { UpdateTakeoffSagaRequest } from '@hcworkspace/takeoff/orchestrator/data
   templateUrl: './graphical-takeoff.component.html',
   styleUrls: ['./graphical-takeoff.component.scss'],
   providers: [TakeoffPanelFacade, TakeoffAutomaticFittingService],
-  standalone: false
+  standalone: false,
 })
 export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild(TakeoffContainerComponent) takeoffContainer: TakeoffContainerComponent;
@@ -110,7 +110,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private toastService: MepToastService,
     public drawingSnackbarService: DrawingCanvasSnackbarService,
     public stateService: StateService,
-    private takeoffOrchestratorApi: TakeoffOrchestratorApi,    
+    private takeoffOrchestratorApi: TakeoffOrchestratorApi,
     private featureFlagsApi: FeatureFlagsApi
   ) {
     this.handleDrawingChanged();
@@ -426,11 +426,13 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       countedCount: countedCount,
       countedLength: countedLength,
     };
-    if(this.isUpdateFaultToleranceEnabled()) {
+    if (this.isUpdateFaultToleranceEnabled()) {
       const updateTakeoffInformation: UpdateTakeoffSagaRequest = {
         estimateId: annotationGroup.estimateId,
-        estimateLineItemQuantityUpdates: [{ estimateLineItemId: annotationGroup.estimateLineItemId, length: countedLength, count: countedCount }],
-        annotationsUpdates: annotationGroup,
+        estimateLineItemQuantityUpdates: [
+          { estimateLineItemId: annotationGroup.estimateLineItemId, length: countedLength, count: countedCount },
+        ],
+        annotationUpdates: [annotationGroup],
       };
       this.graphicalTakeoffFacade.updateTakeoff(updateTakeoffInformation);
     } else {
