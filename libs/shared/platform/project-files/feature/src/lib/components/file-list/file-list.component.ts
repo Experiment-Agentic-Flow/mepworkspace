@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, computed, EventEmitter, input, Input, Output } from '@angular/core';
 import { ConnectFileOrFolderItem } from '@hcworkspace/shared/estimating/drawings/model';
 
 @Component({
@@ -9,12 +9,11 @@ import { ConnectFileOrFolderItem } from '@hcworkspace/shared/estimating/drawings
 })
 export class FileListComponent {
   @Input() fileName: string;
-  @Input() allActiveFilesSelected: boolean;
   @Input() projectIsEmpty: boolean;
-  @Input() activeFiles: ConnectFileOrFolderItem[];
+  readonly activeFiles = input<ConnectFileOrFolderItem[]>([]);
+  readonly allActiveFilesSelected = computed(() => this.activeFiles().every((file) => file.selected));
   @Input() documentManagerRouteLink: string;
   @Input() multiSelectionEnabled: boolean = true;
-
   @Output() toggleActiveFilesSelection = new EventEmitter<void>();
   @Output() onFileSelectionChanged = new EventEmitter<ConnectFileOrFolderItem>();
 
