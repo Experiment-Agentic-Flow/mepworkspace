@@ -3701,4 +3701,180 @@ describe('Annotations Reducer', () => {
     Object.values(obj).forEach((value) => Object.isFrozen(value) || deepFreeze(value));
     return Object.freeze(obj);
   }
+
+  describe('updateAnnotationGroupFromUpdateTakeoffSaga', () => {
+    it('should reset error and update flags', () => {
+      const state = <any>{
+        ...initialState,
+        isAnnotationGroupError: true,
+        isAnnotationGroupUpdated: true,
+      };
+
+      const action = annotationsActions.updateAnnotationGroupFromUpdateTakeoffSaga();
+      const result: AnnotationsState = annotationsReducer(state, action);
+
+      expect(result).toBeDefined();
+      expect(result.isAnnotationGroupError).toBe(false);
+      expect(result.isAnnotationGroupUpdated).toBe(false);
+    });
+  });
+
+  describe('updateAnnotationGroupFromUpdateTakeoffSagaSuccess', () => {
+    it('should replace an existing annotation group in annotationGroups', () => {
+      const mockNewAnnotationGroup = {
+        id: 'g1',
+        annotations: [
+          { id: 'a1', type: 'line', groupType: 'arrow', groupId: 'g1' },
+          { id: 'a2', type: 'triangle', groupType: 'arrow', groupId: 'g1', height: 4242 },
+          { id: 'a3', type: 'circle', groupType: 'arrow', groupId: 'g1' },
+        ],
+        drawingId: '222',
+        estimateId: '333',
+        estimateLineItemId: null,
+      } as AnnotationGroup;
+
+      const state = <any>{
+        ...initialState,
+        annotationGroups: [
+          {
+            ...mockNewAnnotationGroup,
+            annotations: [{ id: 'a1', type: 'triangle', groupType: 'triangle', groupId: 'g1', height: 42 }],
+          },
+          { ...mockNewAnnotationGroup, id: 'g2' },
+        ],
+        isAnnotationGroupUpdated: false,
+        currentAnnotation: mockNewAnnotationGroup,
+      };
+
+      const action = annotationsActions.updateAnnotationGroupFromUpdateTakeoffSagaSuccess(mockNewAnnotationGroup);
+      const result: AnnotationsState = annotationsReducer(state, action);
+
+      expect(result).toBeDefined();
+      expect(result.annotationGroups.length).toEqual(2);
+      expect(result.annotationGroups[1]).toEqual(mockNewAnnotationGroup);
+      expect(result.isAnnotationGroupUpdated).toBe(true);
+      expect(result.currentAnnotation).toBeNull();
+    });
+
+    it('should update annotationsSaved', () => {
+      const mockNewAnnotationGroup = {
+        id: 'test-groupId',
+        drawingId: 'test-drawingId',
+      } as AnnotationGroup;
+
+      const action = annotationsActions.updateAnnotationGroupFromUpdateTakeoffSagaSuccess(mockNewAnnotationGroup);
+      const result: AnnotationsState = annotationsReducer(initialState, action);
+
+      expect(result.annotationsSaved).toEqual({
+        annotationGroupIds: ['test-groupId'],
+        drawingId: 'test-drawingId',
+        replacedAnnotationGroups: [],
+        correlationId: 'new-guid',
+      });
+    });
+
+    it('should find and replace an existing continuation points from other annotations group with in the same multipage', () => {
+      const mockNewAnnotationGroup1: AnnotationGroup = {
+        id: 'g1',
+        multiPageId: 'multiPageId',
+        annotations: <any>[
+          {
+            id: 'a1',
+            type: 'line',
+            groupType: 'arrow',
+            groupId: 'g1',
+          },
+          { id: 'a2', type: 'triangle', groupType: 'arrow', groupId: 'g1' },
+          {
+            id: 'a3',
+            type: 'circle',
+            groupType: 'arrow',
+            groupId: 'g1',
+            multiDrawingLink: { 
+              allCounts: [{
+                groupId: 'g1',
+                count: 1,
+                revisionId: 'rev1',
+                linkPointId: 'link1',
+                drawingName: 'drawing1',
+                length: 2,
+                segment: 'segment1'
+              }]
+            }
+          },
+        ],
+        drawingId: '222',
+        estimateId: '333',
+        estimateLineItemId: null,
+        order: 1,
+      };
+
+      const mockNewAnnotationGroup2: AnnotationGroup = {
+        id: 'g2',
+        multiPageId: 'multiPageId',
+        annotations: <any>[
+          {
+            id: 'a1',
+            type: 'line',
+            groupType: 'arrow',
+            groupId: 'g2',
+            multiDrawingLink: {
+              allCounts: [
+                {
+                  groupId: 'g1',
+                  count: 1,
+                  revisionId: 'rev1',
+                  linkPointId: 'link1',
+                  drawingName: 'drawing1',
+                  length: 2,
+                  segment: 'segment1'
+                },
+                {
+                  groupId: 'g2',
+                  count: 4,
+                  revisionId: 'rev2',
+                  linkPointId: 'link2',
+                  drawingName: 'drawing2',
+                  length: 5,
+                  segment: 'segment2'
+                }
+              ],
+            },
+          },
+          { id: 'a2', type: 'triangle', groupType: 'arrow', groupId: 'g2' },
+          {
+            id: 'a3',
+            type: 'circle',
+            groupType: 'arrow',
+            groupId: 'g2',
+          },
+        ],
+        drawingId: '222',
+        estimateId: '333',
+        estimateLineItemId: null,
+        order: 2,
+      };
+
+      const state = <any>{
+        ...initialState,
+        annotationGroups: [
+          {
+            ...mockNewAnnotationGroup1,
+          },
+        ],
+      };
+
+      const action = annotationsActions.updateAnnotationGroupFromUpdateTakeoffSagaSuccess(mockNewAnnotationGroup2);
+      const result: AnnotationsState = annotationsReducer(state, action);
+
+      expect(result).toBeDefined();
+      const found = result.annotationGroups.find((a) => a.id === 'g1');
+      expect(found.annotations.length).toEqual(3);
+      const contPoint = found.annotations[2] as AnnotationWith<'multiDrawingLink'>;
+      expect(contPoint.multiDrawingLink.allCounts.length).toEqual(2);
+      expect(contPoint.multiDrawingLink.allCounts).toEqual(
+        (mockNewAnnotationGroup2.annotations[0] as AnnotationWith<'multiDrawingLink'>).multiDrawingLink.allCounts
+      );
+    });
+  });
 });
