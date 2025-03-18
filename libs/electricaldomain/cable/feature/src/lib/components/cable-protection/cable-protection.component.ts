@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { ProtectivedeviceFacade } from '@hcworkspace/electricaldomain/protectivedevice/data-access';
 import { TranslocoDirective } from '@ngneat/transloco';
+import { UiconfigDirective } from 'electricaldomain-common-directives';
 import { ProtectionComponent } from 'electricaldomain/common/components/protection';
 import { CircuitProtectionDeviceType, DeviceCombinationEntity } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
@@ -13,7 +14,7 @@ import { filter, Observable, Subscription } from 'rxjs';
 @Component({
   selector: 'mep-cable-protection',
   standalone: true,
-  imports: [CommonModule, FormsModule, ProtectionComponent, TranslocoDirective],
+  imports: [CommonModule, FormsModule, ProtectionComponent, TranslocoDirective, UiconfigDirective],
 
   templateUrl: './cable-protection.component.html',
   styleUrl: './cable-protection.component.scss',

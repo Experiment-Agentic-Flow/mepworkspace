@@ -53,18 +53,9 @@ export class ConfigurationLocationFacade implements IConfigurationLocationFacade
     this.backendCallsService.onWindowResize(GlobalConstants.ChangeHeight, height).subscribe();
   }
 
-  public folderSelection(): void {
+  public folderSelection(): Observable<ConfigurationLocationPathPicker> {
     this.store.dispatch(GetFolderPath());
-  }
-
-  public revertConfigurationLocation(): Observable<string> {
-    return from<Promise<string>>(
-      this.backendCallsService.messageHandler.sendRequestAsync(GlobalConstants.RevertConfigurationLocation)
-    );
-  }
-
-  public getNewFolderPath(): Observable<ConfigurationLocationPathPicker> {
-      return this.store
+    return this.store
       .select(ConfigurationLocationSelector.selectFolderPath)
       .pipe(
         map((response) => ({
@@ -72,7 +63,13 @@ export class ConfigurationLocationFacade implements IConfigurationLocationFacade
           returnCode: response.statusCode
         }))
       );
-    }
+  }
+
+  public revertConfigurationLocation(): Observable<string> {
+    return from<Promise<string>>(
+      this.backendCallsService.messageHandler.sendRequestAsync(GlobalConstants.RevertConfigurationLocation)
+    );
+  }
 
   public getFolderPath(): Observable<ConfigurationLocationPath> {
     return from<Promise<ConfigurationLocationPath>>(

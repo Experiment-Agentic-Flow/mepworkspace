@@ -14,8 +14,7 @@ export interface IConfigurationLocationFacade {
   applyNewConfigurationLocation(newFolderPath: string, isTetherConfiguration: boolean): Observable<ConfigurationLocationApplyResult>
   closeWindow(): Observable<boolean>;
   windowResize(height: number): void;
-  folderSelection(): void;
-  getNewFolderPath(): Observable<ConfigurationLocationPathPicker>
+  folderSelection(): Observable<ConfigurationLocationPathPicker>;
   getFolderPath(): Observable<ConfigurationLocationPath>;
   updateLocalStorage(key: string, value: any): any;
   setTetheredConfiguration(path: string): Observable<void>;
