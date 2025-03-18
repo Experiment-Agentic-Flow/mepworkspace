@@ -6,6 +6,10 @@
 
 @import './generic-styles/dropdown.scss';
 
+:root {
+  --modus-input-disabled-color: rgb(80, 80, 80);
+}
+
 .mat-progress-spinner circle, .mat-spinner circle {
   stroke: #2A79FF;
 }
