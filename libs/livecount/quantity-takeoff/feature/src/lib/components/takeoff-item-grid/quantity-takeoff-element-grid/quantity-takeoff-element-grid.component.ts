@@ -11,6 +11,7 @@ import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-ta
 import { BehaviorSubject, Subject, takeUntil } from 'rxjs';
 import { QuantityTakeoffGridExtensionMethods } from '../configuration/quantity-takeoff-grid-extension-methods';
 import { CellClickEvent } from 'devextreme/ui/data_grid';
+import { clearSelectedAnnotation } from '../../../constants/constants';
 
 @Component({
   selector: 'mep-quantity-takeoff-element-grid',
@@ -182,7 +183,7 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
       if (data) {
         let cellData = data[column];
         //emitted 'clearSelectedAnnotation' string in order to deselect the selected annotation on clicking away from the cell
-        this.selectedTakeoffId.emit(cellData?.quantityTakeoffId ?? this.gridConfig.clearSelectedAnnotation);
+        this.selectedTakeoffId.emit(cellData?.quantityTakeoffId ?? clearSelectedAnnotation);
       }
     }
   };

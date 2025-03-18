@@ -1,27 +1,12 @@
 import { createAction, props } from '@ngrx/store';
 import {
   QuantityTakeoffItem,
-  RestoreTakeoffQuantity,
-  ColumnOptions,
-  UpdateItemType,
+  RestoreTakeoffQuantity
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 export const rowSelected = createAction(
   '[Quantity Takeoff Manager] Selected Row',
   props<{ value: QuantityTakeoffItem }>()
-);
-export const updateItemType = createAction(
-  '[Quantity Takeoff Manager] Update Item Type',
-  props<{ updateItemTypeRequest: UpdateItemType }>()
-);
-export const setUpdatedItemType = createAction(
-  '[Quantity Takeoff Manager] Set Updated Item Type',
-  props<{ value: string }>()
-);
-export const clearUpdatedItemType = createAction('[Quantity Takeoff Manager] Clear ItemType');
-export const setQuantityTakeoffIdsForDeletion = createAction(
-  '[Quantity Takeoff Manager] Set Quantity Takeoff Ids For Deletion',
-  props<{ quantityTakeoffIds: string[] }>()
 );
 export const resetQuantityTakeoffIdsAndIsTakeoffItemDeleted = createAction('[Quantity Takeoff Manager] Reset Quantity Takeoff Ids And Is Takeoff Item Deleted');
 export const loadTakeoffManager = createAction('[Quantity Takeoff Manager] Load Takeoff Manager');
@@ -53,14 +38,6 @@ export const restoreQuantity = createAction(
 export const restoreQuantitySuccess = createAction(
   '[Quantity Takeoff] Quantity Reset Success',
   props<{ restoreStatus: boolean }>()
-);
-export const loadColumnOptions = createAction(
-  '[Quantity Takeoff] Load Column Options',
-  props<{ estimateId: string }>()
-);
-export const columnOptionsLoaded = createAction(
-  '[Quantity Takeoff] Column Options Loaded',
-  props<{ columnOptions: ColumnOptions }>()
 );
 export const setDrawingSelected = createAction(
   '[Quantity Takeoff] Set Drawing Selection',
