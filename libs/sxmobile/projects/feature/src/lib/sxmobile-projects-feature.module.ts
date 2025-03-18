@@ -35,13 +35,10 @@ import { SxmobileSharedDataAccessModule } from '@hcworkspace/sxmobile/shared/dat
 import { ProjectDetailsPopupContentComponent } from './components/project-popup/project-details-popup-content/project-details-popup-content.component';
 import { ProductDetailsPopupContentComponent } from './components/product-popup/product-details-popup-content/product-details-popup-content.component';
 import { ProductDetailsPopupFooterComponent } from './components/product-popup/product-details-popup-footer/product-details-popup-footer.component';
-import {
-  FiltersPopupContentComponent
-} from "./components/filters-popup/filters-popup-content/filters-popup-content.component";
-import {
-  FiltersPopupFooterComponent
-} from "./components/filters-popup/filters-popup-footer/filters-popup-footer.component";
+import { FiltersPopupContentComponent } from './components/filters-popup/filters-popup-content/filters-popup-content.component';
+import { FiltersPopupFooterComponent } from './components/filters-popup/filters-popup-footer/filters-popup-footer.component';
 import { QuickSearchPopupComponent } from './components/quick-search-popup/quick-search-popup.component';
+import { PurchaseListPopupContentComponent } from './components/purchase-list-popup/purchase-list-popup-content/purchase-list-popup-content.component';
 
 export const projectRoutes: Route[] = [
   {
@@ -111,6 +108,7 @@ export const projectRoutes: Route[] = [
     QuickSearchPopupComponent,
     FiltersPopupContentComponent,
     FiltersPopupFooterComponent,
+    PurchaseListPopupContentComponent,
   ],
   exports: [ProjectsComponent, PurchaseListsComponent],
   providers: [
