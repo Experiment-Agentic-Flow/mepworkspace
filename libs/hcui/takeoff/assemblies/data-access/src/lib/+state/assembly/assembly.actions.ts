@@ -1,4 +1,5 @@
 import { Assembly } from "@hcworkspace/hcui/takeoff/assemblies/model";
+import { AssemblyCategory } from "@hcworkspace/shared/estimating/custom-assemblies/model";
 import { createAction, props } from "@ngrx/store";
 
 export const assemblyLoaded = createAction(
@@ -18,7 +19,7 @@ export const assemblyLengthChanged = createAction(
 
 export const assemblySelected = createAction(
   '[Assembly Takeoff] Assembly Selected',
-  props<{ catalog: string; itemId: string, assemblyName: string }>()
+  props<{ catalog: string; itemId: string, assemblyName: string, assemblyCategory: AssemblyCategory }>()
 );
 
 export const takeoffCommitted = createAction('[Assembly Takeoff] Assembly Takeoff Committed');

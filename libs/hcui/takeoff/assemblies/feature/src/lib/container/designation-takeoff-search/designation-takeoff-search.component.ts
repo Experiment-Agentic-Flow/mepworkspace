@@ -25,6 +25,6 @@ export class DesignationTakeoffSearchComponent implements OnInit {
   }
 
   onTakeoffClicked(e) {
-    this.assemblyFacade.assemblySelectedForTakeoff(e.providerKey, e.item.id, e.item.name);
+    this.assemblyFacade.assemblySelectedForTakeoff(e.providerKey, e.item.id, e.item.name, AssemblyCategory.Designation);
   }
 }

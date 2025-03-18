@@ -15,6 +15,7 @@ import {
   AssemblyItemsGridDefinition,
   CalculationBaseTypeCombination,
 } from './configuration/assembly-items-grid-column-definition';
+import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 describe('AssemblyItemsGridComponent', () => {
   let component: AssemblyItemsGridComponent;
@@ -403,7 +404,7 @@ describe('AssemblyItemsGridComponent', () => {
     it('should not allow editing when a designation', () => {
       fixture = TestBed.createComponent(AssemblyItemsGridComponent);
       component = fixture.componentInstance;
-      component.isDesignation = true;
+      component.assemblyCategory = AssemblyCategory.Designation;
       fixture.detectChanges();
       
       component.ngOnInit();
@@ -446,7 +447,7 @@ describe('AssemblyItemsGridComponent', () => {
       TestBed.inject(AssemblyItemsFacade);
       fixture = TestBed.createComponent(AssemblyItemsGridComponent);
       component = fixture.componentInstance;
-      component.isDesignation = true;
+      component.assemblyCategory = AssemblyCategory.Designation;
       fixture.detectChanges();
 
       component.ngOnInit();
@@ -825,8 +826,7 @@ describe('AssemblyItemsGridComponent', () => {
       const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      component.isDesignation = true;
-
+      component.assemblyCategory = AssemblyCategory.Designation;
       const event = {
         rowType: 'data',
         column: {
@@ -850,7 +850,7 @@ describe('AssemblyItemsGridComponent', () => {
       const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      component.isDesignation = true;
+      component.assemblyCategory = AssemblyCategory.Designation;
 
       const event = {
         rowType: 'not data',

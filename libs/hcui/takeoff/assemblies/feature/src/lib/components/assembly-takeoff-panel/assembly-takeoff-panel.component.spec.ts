@@ -12,12 +12,12 @@ import {
 import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService, ngMocks } from 'ng-mocks';
-import { of } from 'rxjs';
 import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assembly-takeoff-detail.component';
 import { AssemblyTakeoffPanelComponent } from './assembly-takeoff-panel.component';
 import { signal } from '@angular/core';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 describe('AssemblyTakeoffPanelComponent', () => {
   const assemblyFacade = MockService(AssemblyFacade, { takeoffCommitted: () => {} });
@@ -168,7 +168,7 @@ describe('AssemblyTakeoffPanelComponent', () => {
       const estimatesApi = TestBed.inject(EstimatesApi);
       jest.spyOn(estimatesApi, 'currency').mockImplementation(signal(expectedCurrency));
       const fixture = TestBed.createComponent(AssemblyTakeoffPanelComponent);
-      fixture.componentInstance.isDesignation = true;
+      fixture.componentInstance.assemblyCategory = AssemblyCategory.Designation;
       fixture.detectChanges();
       const expectedForm = new FormGroup({});
 
