@@ -369,42 +369,94 @@ describe('AssemblyItemsGridComponent', () => {
     });
   });
 
-  it('should set grid columns', () => {
-    fixture = TestBed.createComponent(AssemblyItemsGridComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.gridOptions.columns).toBeTruthy();
-    expect(component.gridOptions.columns.length).toBe(6);
-    expect(component.gridOptions.columns[0].dataField).toEqual('itemDescription');
-    expect(component.gridOptions.columns[1].dataField).toEqual('size');
-    expect(component.gridOptions.columns[2].dataField).toEqual('calculationBase');
-    expect(component.gridOptions.columns[3].dataField).toEqual('quantity');
-    expect(component.gridOptions.columns[4].dataField).toEqual('frequency');
-    expect(component.gridOptions.columns[5].dataField).toEqual('totalQuantity');
-  });
-
-  it('should configure gridOptions', () => {
-    const translocoService = TestBed.inject(TranslocoService);
-    jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
-      if (key === 'assembliesTakeoffFeature.assemblyItems.noItems') {
-        return 'No assembly items found.' as any;
-      }
-      return '' as any;
+  describe('Grid Columns()', () => {
+    it('should set the columns', () => {
+      fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+  
+      expect(component.gridOptions.columns).toBeTruthy();
+      expect(component.gridOptions.columns.length).toBe(6);
+      expect(component.gridOptions.columns[0].dataField).toEqual('itemDescription');
+      expect(component.gridOptions.columns[1].dataField).toEqual('size');
+      expect(component.gridOptions.columns[2].dataField).toEqual('calculationBase');
+      expect(component.gridOptions.columns[3].dataField).toEqual('quantity');
+      expect(component.gridOptions.columns[4].dataField).toEqual('frequency');
+      expect(component.gridOptions.columns[5].dataField).toEqual('totalQuantity');
     });
-    TestBed.inject(AssemblyItemsFacade);
-    fixture = TestBed.createComponent(AssemblyItemsGridComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
 
-    expect(component.gridOptions.editing.mode).toEqual('cell');
-    expect(component.gridOptions.scrolling.showScrollbar).toEqual('onHover');
-    expect(component.gridOptions.noDataText).toEqual('No assembly items found.');
-    expect(component.gridOptions.selection.showRowSelector).toEqual(true);
-    expect(component.gridOptions.repaintChangesOnly).toEqual(true);
-    expect(component.gridOptions.allowColumnReordering).toEqual(false);
-    expect(component.gridOptions.toolbarOptions.visible).toEqual(true);
+    it('should allow editing when not a designation', () => {
+      fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+  
+      expect(component.gridOptions.columns).toBeTruthy();
+      expect(component.gridOptions.columns.length).toBe(6);
+      expect(component.gridOptions.columns[2].dataField).toEqual('calculationBase');
+      expect(component.gridOptions.columns[2].allowEditing).toEqual(true);
+      expect(component.gridOptions.columns[3].dataField).toEqual('quantity');
+      expect(component.gridOptions.columns[3].allowEditing).toEqual(true);
+      expect(component.gridOptions.columns[4].dataField).toEqual('frequency');
+      expect(component.gridOptions.columns[4].allowEditing).toEqual(true);
+    });
+
+    it('should not allow editing when a designation', () => {
+      fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      component = fixture.componentInstance;
+      component.isDesignation = true;
+      fixture.detectChanges();
+      
+      component.ngOnInit();
+  
+      expect(component.gridOptions.columns).toBeTruthy();
+      expect(component.gridOptions.columns.length).toBe(6);
+      expect(component.gridOptions.columns[2].dataField).toEqual('calculationBase');
+      expect(component.gridOptions.columns[2].allowEditing).toEqual(false);
+      expect(component.gridOptions.columns[3].dataField).toEqual('quantity');
+      expect(component.gridOptions.columns[3].allowEditing).toEqual(false);
+      expect(component.gridOptions.columns[4].dataField).toEqual('frequency');
+      expect(component.gridOptions.columns[4].allowEditing).toEqual(false);
+    });
   });
+
+  describe('configure grid options', () => {
+    it('should configure gridOptions', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
+        if (key === 'assembliesTakeoffFeature.assemblyItems.noItems') {
+          return 'No assembly items found.' as any;
+        }
+        return '' as any;
+      });
+      TestBed.inject(AssemblyItemsFacade);
+      fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+  
+      expect(component.gridOptions.editing.mode).toEqual('cell');
+      expect(component.gridOptions.scrolling.showScrollbar).toEqual('onHover');
+      expect(component.gridOptions.noDataText).toEqual('No assembly items found.');
+      expect(component.gridOptions.selection.showRowSelector).toEqual(true);
+      expect(component.gridOptions.repaintChangesOnly).toEqual(true);
+      expect(component.gridOptions.allowColumnReordering).toEqual(false);
+      expect(component.gridOptions.toolbarOptions.visible).toEqual(true);
+    });
+
+    it('should hide the toolbar when a designation', () => {
+      TestBed.inject(AssemblyItemsFacade);
+      fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      component = fixture.componentInstance;
+      component.isDesignation = true;
+      fixture.detectChanges();
+
+      component.ngOnInit();
+      
+      expect(component.gridOptions.toolbarOptions.visible).toEqual(false);
+    });
+
+  });
+
+
 
   it('should set the dataSource with changes to asssemblyItems', () => {
     TestBed.inject(AssemblyItemsFacade);
@@ -767,6 +819,56 @@ describe('AssemblyItemsGridComponent', () => {
           expect(event.cellElement.classList.remove).not.toHaveBeenCalled();
         }
       });
+    });
+   
+    it(`should add "read-only-cell" class to cell element on all datafields, when is a designation and row type is data`, () => {
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.isDesignation = true;
+
+      const event = {
+        rowType: 'data',
+        column: {
+          dataField: 'test',
+        },        
+        cellElement: {
+          classList: {
+            add: jest.fn().mockName('add'),
+            remove: jest.fn().mockName('remove'),
+          },
+        },
+      };
+
+      component.onCellPrepared(event);
+     
+      expect(event.cellElement.classList.add).toHaveBeenCalledWith('read-only-cell');
+      expect(event.cellElement.classList.remove).not.toHaveBeenCalled();
+    });
+
+    it(`should not add "read-only-cell" class to cell element on all datafields, when is a designation and row type is not data`, () => {
+      const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+      component.isDesignation = true;
+
+      const event = {
+        rowType: 'not data',
+        column: {
+          dataField: 'test',
+        },        
+        cellElement: {
+          classList: {
+            add: jest.fn().mockName('add'),
+            remove: jest.fn().mockName('remove'),
+          },
+        },
+      };
+
+      component.onCellPrepared(event);
+     
+      expect(event.cellElement.classList.add).not.toHaveBeenCalled();
+      expect(event.cellElement.classList.remove).not.toHaveBeenCalled();
     });
   });
 

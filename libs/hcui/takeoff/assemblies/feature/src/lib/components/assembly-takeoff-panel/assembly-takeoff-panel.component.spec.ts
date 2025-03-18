@@ -156,5 +156,23 @@ describe('AssemblyTakeoffPanelComponent', () => {
         'assembliesTakeoffFeature.takeoffPanel.laborColumnCaption'
       );
     });
+
+    it('should not show the component if is a designation', () => {
+      const expectedCurrency = 'USD';
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      jest.spyOn(estimatesApi, 'currency').mockImplementation(signal(expectedCurrency));
+      const fixture = TestBed.createComponent(AssemblyTakeoffPanelComponent);
+      fixture.componentInstance.isDesignation = true;
+      fixture.detectChanges();
+      const expectedForm = new FormGroup({});
+
+      const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
+      ngMocks.render(mockDirective, mockDirective, expectedForm);
+
+      let pricingAndLaborComponent = fixture.debugElement
+        .query(By.directive(TakeoffPricingAndLaborComponent))
+
+      expect(pricingAndLaborComponent).toBeFalsy();
+    });
   });
 });

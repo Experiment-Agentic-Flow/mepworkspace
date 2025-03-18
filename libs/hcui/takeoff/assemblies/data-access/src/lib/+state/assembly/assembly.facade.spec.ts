@@ -45,7 +45,21 @@ describe('AssemblyFacade', () => {
       subject.assemblySelectedForTakeoff('catalog', 'item-id', 'assembly-name');
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        AssemblyAction.assemblySelected({ catalog: 'catalog', itemId: 'item-id', assemblyName: 'assembly-name' })
+        AssemblyAction.assemblySelected({ catalog: 'catalog', itemId: 'item-id', name: 'assembly-name' })
+      );
+    });
+  });
+
+  describe('designationSelectedForTakeoff', () => {
+    it('should dispatch the designationSelected action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
+
+      const subject = TestBed.inject(AssemblyFacade);
+      subject.designationSelectedForTakeoff('catalog', 'item-id', 'assembly-name');
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        AssemblyAction.designationSelected({ catalog: 'catalog', itemId: 'item-id', name: 'assembly-name' })
       );
     });
   });
