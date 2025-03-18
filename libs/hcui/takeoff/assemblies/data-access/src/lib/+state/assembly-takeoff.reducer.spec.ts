@@ -26,16 +26,12 @@ describe('AssemblyTakeoffReducer ', () => {
   });
 
   describe('contentSelected', () => {
-    [
-      AssemblyAction.assemblySelected, 
-      SharedAssemblyTakeoffAction.takeoffAssembly,
-      AssemblyAction.designationSelected, 
-    ].forEach((testCaseAction) => {
+    [AssemblyAction.assemblySelected, SharedAssemblyTakeoffAction.takeoffAssembly].forEach((testCaseAction) => {
       it('should set the catalog the current content being taken off originates from', () => {
         const contentCatalog = 'catalog';
         const result = assemblyTakeoffReducer(
           state,
-          testCaseAction({ catalog: contentCatalog, itemId: '', name: '' })
+          testCaseAction({ catalog: contentCatalog, itemId: '', assemblyName: '' })
         );
 
         expect(result.contentCatalog).toEqual(contentCatalog);
@@ -648,11 +644,7 @@ describe('AssemblyTakeoffReducer ', () => {
     });
   });
 
-  [
-    SharedAssemblyTakeoffAction.takeoffAssembly, 
-    AssemblyAction.assemblySelected,
-    AssemblyAction.designationSelected
-  ].forEach((testAction) => {
+  [SharedAssemblyTakeoffAction.takeoffAssembly, AssemblyAction.assemblySelected].forEach((testAction) => {
     describe(testAction.type, () => {
       it('should set isExistingAssembly to false', () => {
         const result = assemblyTakeoffReducer(state, testAction({} as any));
