@@ -8,7 +8,7 @@ import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/fea
 import { MockModule, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { AssembliesTakeoffApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
+import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 
 describe('DesignationTakeoffSearchComponent', () => {
   let component: DesignationTakeoffSearchComponent;
@@ -20,9 +20,7 @@ describe('DesignationTakeoffSearchComponent', () => {
       searchProviderConfigs$: of([]),
     });
 
-    const assembliesTakeoffApi = MockService(AssembliesTakeoffApi, {
-      designationSelectedForTakeoff: () => {}
-    });
+    const assemblyFacade = MockService(AssemblyFacade);
 
     await TestBed.configureTestingModule({
       imports: [
@@ -42,7 +40,7 @@ describe('DesignationTakeoffSearchComponent', () => {
       declarations: [],
       providers: [
         { provide: DesignationTakeoffSearchConfigFactoryService, useValue: designationTakeoffSearchConfigFactoryService },
-        { provide: AssembliesTakeoffApi, useValue: assembliesTakeoffApi },
+        { provide: AssemblyFacade, useFactory: () => assemblyFacade },
       ]
     }).compileComponents();
 
@@ -75,12 +73,12 @@ describe('DesignationTakeoffSearchComponent', () => {
 
   describe('onTakeoffClicked', () => {
     it('should call designationSelectedForTakeoff on the assembly facade', () => {
-      const assembliesTakeoffApi = TestBed.inject(AssembliesTakeoffApi);
-      jest.spyOn(assembliesTakeoffApi, 'designationSelectedForTakeoff');
+      const assemblyFacade = TestBed.inject(AssemblyFacade);
+      jest.spyOn(assemblyFacade, 'assemblySelectedForTakeoff').mockImplementation();
 
       component.onTakeoffClicked(<any>{providerKey: 'key_test', item: {id: '123456', name: 'test_name'}});
 
-      expect(assembliesTakeoffApi.designationSelectedForTakeoff).toHaveBeenCalledWith('key_test','123456','test_name');
+      expect(assemblyFacade.assemblySelectedForTakeoff).toHaveBeenCalledWith('key_test','123456','test_name');
     });
   });
 });

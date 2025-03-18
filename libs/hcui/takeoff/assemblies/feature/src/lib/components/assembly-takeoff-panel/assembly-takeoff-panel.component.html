@@ -34,7 +34,7 @@
         </ng-template>
       </mep-accordion>
     </div>
-    @if (assemblyCategory === 'designation') {
+    @if (assemblyCategory !== 'designation') {
       <div class="panel-bottom-spacing"></div>
       <mep-takeoff-pricing-and-labor
         [currency]="currency()"
