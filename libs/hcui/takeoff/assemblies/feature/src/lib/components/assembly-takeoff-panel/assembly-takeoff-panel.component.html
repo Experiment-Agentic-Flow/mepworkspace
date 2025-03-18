@@ -28,13 +28,13 @@
           <div class="assembly-items-container">
             <mep-assembly-items 
             (addItemClicked)="onAddAssemblyItemClicked()"
-            [isDesignation]="isDesignation"
+            [assemblyCategory]="assemblyCategory"
           ></mep-assembly-items>
           </div>
         </ng-template>
       </mep-accordion>
     </div>
-    @if (!isDesignation){
+    @if (assemblyCategory === 'designation') {
       <div class="panel-bottom-spacing"></div>
       <mep-takeoff-pricing-and-labor
         [currency]="currency()"

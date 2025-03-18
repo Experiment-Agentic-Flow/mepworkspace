@@ -21,6 +21,7 @@ import { AssemblyType, CalculationBaseType } from '@hcworkspace/data-models/esti
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { cloneDeep } from 'lodash';
+import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 enum AssemblyItemDeleteDisableReason {
   NoItemSelected,
@@ -40,7 +41,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @ViewChild('unableLoadDataTemplate') unableLoadDataTemplate: TemplateRef<any>;
 
-  @Input() isDesignation = false;
+  @Input() assemblyCategory: AssemblyCategory;
   @Output() addItemClicked = new EventEmitter<void>();
 
   gridOptions: MEPGridOptions;
@@ -97,12 +98,14 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
   ngOnInit() {
     this.itemArrayStore = new ArrayStore({ key: 'assemblyItemId' });
 
+    const allowEditing = this.assemblyCategory !== AssemblyCategory.Designation;
+
     let columns: MEPColumnOptions[] = [
       this.columnDefinitions.itemDescription,
       this.columnDefinitions.sizeString,
-      {...this.columnDefinitions.base, allowEditing: !this.isDesignation},
-      {...this.columnDefinitions.howMany, allowEditing: !this.isDesignation},
-      {...this.columnDefinitions.howOften, allowEditing: !this.isDesignation},
+      {...this.columnDefinitions.base, allowEditing: allowEditing},
+      {...this.columnDefinitions.howMany, allowEditing: allowEditing},
+      {...this.columnDefinitions.howOften, allowEditing: allowEditing},
       this.columnDefinitions.totalQuantity,
     ];
 
@@ -262,7 +265,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     this.gridOptions.onSaving = this.onSaving.bind(this);
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
     
-    this.gridOptions.toolbarOptions.visible = !this.isDesignation;
+    this.gridOptions.toolbarOptions.visible = this.assemblyCategory !== AssemblyCategory.Designation;
     this.gridOptions.toolbarOptions.elementAttr = { id: 'assemblyItemsGridToolbar', class: 'mep-toolbar-compact' };
     this.gridOptions.toolbarOptions.items = [
       {
@@ -322,7 +325,7 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     }
 
     //All grid cells are read-only when the assembly is a designation
-    if (this.isDesignation && event.rowType === 'data') {
+    if (this.assemblyCategory === AssemblyCategory.Designation && event.rowType === 'data') {
       event.cellElement.classList.add('read-only-cell');
     }
   }

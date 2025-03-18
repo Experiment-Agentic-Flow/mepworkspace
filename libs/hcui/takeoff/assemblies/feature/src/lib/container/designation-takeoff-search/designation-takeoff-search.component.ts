@@ -2,7 +2,8 @@ import { Component, OnInit } from '@angular/core';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { DesignationTakeoffSearchConfigFactoryService } from '../../services/designation-takeoff-search-config-factory.service';
 import { Observable, take } from 'rxjs';
-import { AssembliesTakeoffApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
+import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 @Component({
   selector: 'mep-designation-takeoff',
   standalone: false, 
@@ -12,9 +13,11 @@ import { AssembliesTakeoffApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
 export class DesignationTakeoffSearchComponent implements OnInit {
   providerConfigs$: Observable<ContentSearchProviderConfig[]>;
 
+  assemblyCategory = AssemblyCategory.Designation;
+
   constructor(
     private designationTakeoffSearchConfigFactoryService: DesignationTakeoffSearchConfigFactoryService,
-    private assembliesTakeoffApi: AssembliesTakeoffApi,
+     private assemblyFacade: AssemblyFacade
   ) {}
 
   ngOnInit() {
@@ -22,6 +25,6 @@ export class DesignationTakeoffSearchComponent implements OnInit {
   }
 
   onTakeoffClicked(e) {
-    this.assembliesTakeoffApi.designationSelectedForTakeoff(e.providerKey, e.item.id, e.item.name);
+    this.assemblyFacade.assemblySelectedForTakeoff(e.providerKey, e.item.id, e.item.name);
   }
 }
