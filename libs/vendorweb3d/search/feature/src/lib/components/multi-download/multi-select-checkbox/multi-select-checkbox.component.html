@@ -1,1 +1,19 @@
-<dx-check-box [value]="selectionState" [enableThreeStateBehavior]="true" (onValueChanged)="handleCheckboxClick($event)"></dx-check-box>
+<div id="multiselect-checkbox">
+  <dx-check-box
+    [value]="selectionState"
+    [enableThreeStateBehavior]="true"
+    [disabled]="isDisabled"
+    (onValueChanged)="handleCheckboxClick($event)"
+  ></dx-check-box>
+</div>
+
+<dx-tooltip
+  *ngIf="isDisabled"
+  target="#multiselect-checkbox"
+  showEvent="mouseenter"
+  hideEvent="mouseleave"
+  position="bottom"
+  [hideOnOutsideClick]="false"
+>
+  <div *dxTemplate="let data = data of 'content'">{{ selectionLimitWarning }}</div>
+</dx-tooltip>

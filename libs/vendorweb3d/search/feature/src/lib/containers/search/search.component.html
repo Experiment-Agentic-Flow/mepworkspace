@@ -42,6 +42,7 @@
               <mep-multi-select-checkbox
                 class="check-box-container"
                 [selectionState]="productsPageSelectionState"
+                [isMaxSelectionReached]="isMaxSelectionReached"
                 (checkboxChanged)="toggleProductsSelectionPerPage($event)"
               ></mep-multi-select-checkbox>
             </ng-container>
@@ -53,6 +54,7 @@
             <ng-container *ngIf="selectedProducts.length">
               <mep-multi-download-toolbar
                 [selectedProducts]="selectedProducts"
+                [isMaxSelectionReached]="isMaxSelectionReached"
                 [totalResultCount]="totalResultCount"
               ></mep-multi-download-toolbar>
             </ng-container>
@@ -110,15 +112,16 @@
         <ng-container *ngIf="productsViewType === productsViewTypes.GridView">
           <div class="search-results-wrapper">
             <div
+              *ngIf="!areProductsLoading"
               class="search-results-grid"
               [style.--max-columns-count]="Math.min(5, items.length)"
-              *ngIf="!areProductsLoading"
             >
               <ng-container *ngFor="let item of items; trackBy: trackProducts">
                 <mep-product-tile
                   [item]="item"
                   [hasExtendedAccess]="hasExtendedAccess"
                   [selected]="selectionService.selectedProductsPerPage[pageNumber]?.has(item.id) || false"
+                  [isMaxSelectionReached]="isMaxSelectionReached"
                   (productClicked)="fetchAndShowProductDetails($event)"
                   (selectProducts)="productSelected($event)"
                   (removeSelectedProduct)="productSelectRemoved($event)"
@@ -131,16 +134,17 @@
 
         <ng-container *ngIf="productsViewType === productsViewTypes.ListView">
           <div class="search-results-wrapper">
-            <div class="search-results-list" *ngIf="!areProductsLoading">
+            <div *ngIf="!areProductsLoading" class="search-results-list">
               <div
+                *ngFor="let item of items; let last = last; trackBy: trackProducts"
                 class="list-item-wrapper"
                 [ngClass]="{ 'last-item': last }"
-                *ngFor="let item of items; let last = last; trackBy: trackProducts"
               >
                 <mep-product-list-item
                   [item]="item"
                   [hasExtendedAccess]="hasExtendedAccess"
                   [selected]="selectionService.selectedProductsPerPage[pageNumber]?.has(item.id) || false"
+                  [isMaxSelectionReached]="isMaxSelectionReached"
                   (productClicked)="fetchAndShowProductDetails($event)"
                   (selectProducts)="productSelected($event)"
                   (removeSelectedProduct)="productSelectRemoved($event)"

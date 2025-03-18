@@ -95,3 +95,13 @@
 .hide-image {
   display: none;
 }
+
+.disabled-checkbox {
+  .custom-checkbox {
+    pointer-events: initial;
+  }
+
+  &:hover {
+    background-color: transparent !important;
+  }
+}

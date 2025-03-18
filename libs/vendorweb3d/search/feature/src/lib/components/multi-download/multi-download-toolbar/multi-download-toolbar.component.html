@@ -1,5 +1,17 @@
 <div class="multi-download-container">
   <p class="selected-items-count">{{ selectedProducts.length }} of {{ totalResultCount }} selected</p>
+  <div >
+    <img id="download-alert" *ngIf="isMaxSelectionReached" src="/assets/images/icons/alert-icon.svg" alt="Alert icon" />
+    <dx-tooltip
+      target="#download-alert"
+      showEvent="mouseenter"
+      hideEvent="mouseleave"
+      position="bottom"
+      [hideOnOutsideClick]="false"
+    >
+      <div *dxTemplate="let data = data of 'content'">{{ selectionLimitWarning }}</div>
+    </dx-tooltip>
+  </div>
   <ng-container *ngIf="!isDownloading; else downloading">
     <div class="dropdown-boxes-container">
       <dx-drop-down-box
@@ -15,15 +27,27 @@
           </div>
         </div>
         <div *dxTemplate="let data of 'content'">
-          <div *ngIf="onlyRFAOptionAvailable || isAllOptionAvailable" class="dropdown-option fill" (click)="download(multiDownloadOptions.RFA)">
+          <div
+            *ngIf="onlyRFAOptionAvailable || isAllOptionAvailable"
+            class="dropdown-option fill"
+            (click)="download(multiDownloadOptions.RFA)"
+          >
             <img [src]="'/assets/images/icons/download-white-16.svg'" alt="Download icon" />
             <div>RFA</div>
           </div>
-          <div *ngIf="onlyITMOptionAvailable || isAllOptionAvailable" class="dropdown-option fill" (click)="download(multiDownloadOptions.ITM)">
+          <div
+            *ngIf="onlyITMOptionAvailable || isAllOptionAvailable"
+            class="dropdown-option fill"
+            (click)="download(multiDownloadOptions.ITM)"
+          >
             <img [src]="'/assets/images/icons/download-white-16.svg'" alt="Download icon" />
             <div>ITM</div>
           </div>
-          <div *ngIf="isAllOptionAvailable" class="dropdown-option transparent" (click)="download(multiDownloadOptions.ALL)">
+          <div
+            *ngIf="isAllOptionAvailable"
+            class="dropdown-option transparent"
+            (click)="download(multiDownloadOptions.ALL)"
+          >
             <div>Download All</div>
           </div>
         </div>
@@ -52,15 +76,27 @@
           </div>
         </div>
         <div *dxTemplate="let data of 'content'">
-          <div *ngIf="onlyRFAOptionAvailable || isAllOptionAvailable" class="dropdown-option fill" (click)="addToDownloads(multiDownloadOptions.RFA)">
+          <div
+            *ngIf="onlyRFAOptionAvailable || isAllOptionAvailable"
+            class="dropdown-option fill"
+            (click)="addToDownloads(multiDownloadOptions.RFA)"
+          >
             <img [src]="'/assets/images/icons/list-white-16.svg'" alt="Download icon" />
             <div>RFA</div>
           </div>
-          <div *ngIf="onlyITMOptionAvailable || isAllOptionAvailable" class="dropdown-option fill" (click)="addToDownloads(multiDownloadOptions.ITM)">
+          <div
+            *ngIf="onlyITMOptionAvailable || isAllOptionAvailable"
+            class="dropdown-option fill"
+            (click)="addToDownloads(multiDownloadOptions.ITM)"
+          >
             <img [src]="'/assets/images/icons/list-white-16.svg'" alt="Download icon" />
             <div>ITM</div>
           </div>
-          <div *ngIf="isAllOptionAvailable" class="dropdown-option transparent" (click)="addToDownloads(multiDownloadOptions.ALL)">
+          <div
+            *ngIf="isAllOptionAvailable"
+            class="dropdown-option transparent"
+            (click)="addToDownloads(multiDownloadOptions.ALL)"
+          >
             <div>Add All to Downloads</div>
           </div>
         </div>
