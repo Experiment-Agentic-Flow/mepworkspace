@@ -9,6 +9,7 @@ import { ProtectionComponent } from 'electricaldomain/common/components/protecti
 import { CircuitProtectionDeviceType, DeviceCombinationEntity } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
 import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
+import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
 import { filter, Observable, Subscription } from 'rxjs';
 
 @Component({
@@ -30,7 +31,8 @@ export class CableProtectionComponent {
   subscriptions: Subscription[] = []
 
   constructor(private protectivedeviceFacade: ProtectivedeviceFacade, route: ActivatedRoute,
-    private navigationService: ProtectivedeviceSelectorNavigationService, private saveService: ProtectivedeviceSaveService) {
+    private navigationService: ProtectivedeviceSelectorNavigationService, private saveService: ProtectivedeviceSaveService,
+    private uiConfigReaderService: UiConfigReaderService) {
     this.projectId = route.parent?.snapshot.paramMap.get('projectId') ?? '';
     this.cableId = route.parent?.snapshot.paramMap.get('cableId') ?? '';
     this.ownerId = this.navigationService.ownerId;
@@ -43,6 +45,10 @@ export class CableProtectionComponent {
   }
 
   ngOnInit(): void {
+    if(!this.uiConfigReaderService.getUiConfig('cable.navigation.protection').visible){
+      return;
+    }
+    
     let subscription0$ = this.deviceCombinationEntity$.pipe(
       filter(deviceCombinationEntity => {
         const conductorOptions = deviceCombinationEntity?.options?.conductor;

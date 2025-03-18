@@ -602,3 +602,18 @@ export class UiConfig {
 
 // Type for the Loaded UI Configuration
 export type LoadedUiConfig<T = any> = Record<string, T>;
+
+export interface ProviderUiConfig {
+    client: string;
+    loader: UiLoader;
+    alias?: string;
+}
+
+export type ConfigProvider = ProviderUiConfig;
+
+export type HashMap<T = any> = Record<string, T>;
+
+//export type UiLoader = HashMap<() => Promise<LoadedUiConfig>>;
+//export type UiLoader = Record<string, () => Promise<LoadedUiConfig>>;
+//export type UiLoader = Record<string, Promise<LoadedUiConfig>>;
+export type UiLoader = Promise<LoadedUiConfig>;
