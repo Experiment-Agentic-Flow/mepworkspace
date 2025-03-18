@@ -1,3 +1,12 @@
-<div *ngIf="isTranslationLoaded$ | async" id="companyWbsContainer" class="company-wbs-container hasBreadcrumbs mep-grid mep-grid-list">
-  <mep-wbs-category-grid id="companyWbsGrid" [gridOptions]="gridOptions" (rowDblClickEvent)="openSelectedCategory($event)"></mep-wbs-category-grid>
+<div
+  *ngIf="isTranslationLoaded$ | async"
+  id="companyWbsContainer"
+  class="company-wbs-container hasBreadcrumbs mep-grid mep-grid-list"
+>
+  <mep-wbs-category-grid
+    id="companyWbsGrid"
+    [gridOptions]="gridOptions"
+    (rowDblClickEvent)="openSelectedCategory($event)"
+  ></mep-wbs-category-grid>
+  <h4 id="wbsInfoMessage">{{ wbsInfoMessage }}</h4>
 </div>
