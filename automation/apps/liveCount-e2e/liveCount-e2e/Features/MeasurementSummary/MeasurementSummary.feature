@@ -17,23 +17,44 @@ Scenario: Download Measurement Summary
     Then the estimator validates the unlinked length in the measurement summary
 
     When the estimator performs an add to run on the unlinked length
-    Then the estimator validates the length increased by add to run
+    Then the estimator validates the quantities increased by add to run
 
-    When the estimator draws a linked length with annotation description on custom layer
+    When the estimator moves a point in the unlinked length run
+    Then the estimator validates the quantities of the run with moved point
+
+    When the estimator draws an unlinked with adders
+    Then the estimator validates the quantities of the run with adders
+
+    When the estimator draws an unlinked with elevation
+    Then the estimator validates the quantities of the run with elevation
+
+    When the estimator inserts a point in the unlinked length run
+    Then the estimator validates the quantities of the run with added point
+
+    When the estimator deletes a point in the unlinked length run
+    Then the estimator validates the quantities of the run with deleted point
+
+    When the estimator updates the annotation description for the unlinked length
+    Then the estimator validates the updated annotation description for the unlinked length
+
+    When the estimator draws a linked length with item description on custom layer
     Then the estimator validates linked length in the measuremement summary
 
+    When the estimator updates the layer for the linked length
+    Then the estimator validates linked length layer in the measuremement summary
 
-    # Delete point
-    # move Point, Merge, Split, adders, elevation,add point, link, rename drawing, update layer, update item / annotation description
+    When the estimator updates the drawing name
+    Then the estimator validates drawing name in the measuremement summary
 
-    
-  @DownloadMeasurementSummary
-  Scenario: Validate  Count Quantities for In App Measurement Summary
-    Given the estimator for LcSelenium has logged in
+    When the estimator splits the linked length
+    Then the estimator validates the linked and unlinked runs
 
-  @DownloadMeasurementSummary
-  Scenario: Validate Imperial Area Quantities for In App Measurement Summary
-    Given the estimator for LcSelenium has logged in
+    When the estimator merges a linked and linked run
+    Then the estimator validates the quantities of the merged run
+
+    When the estimator links an unlinked annotation
+    Then the estimator validates the link status of the length run
+
 
 
 

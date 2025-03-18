@@ -44,7 +44,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void IsInAppMeasurementSummaryVisible() => ActionsHelper.IsElementVisible(_byFirstRow);
 
-    public string ReturnAnnotationDescriptionValue(int rowIndex) => ActionsHelper.ReturnText(_byAnnotationDescriptionText(rowIndex));
+    public string ReturnAnnotationDescriptionValue(int rowIndex) => ActionsHelper.ReturnAttributeValue(_byAnnotationDescriptionText(rowIndex), "title");
 
     public string ReturnAnnotationTypeValue(int rowIndex) => ActionsHelper.ReturnText(_byAnnotationType(rowIndex));
 
