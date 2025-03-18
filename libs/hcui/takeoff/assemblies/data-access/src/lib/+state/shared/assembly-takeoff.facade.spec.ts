@@ -35,7 +35,7 @@ describe('AssemblyTakeoffFacade', () => {
       subject.takeoffAssembly('catalog', 'item-id', 'assembly-name');
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        AssemblyTakeoffAction.takeoffAssembly({ catalog: 'catalog', itemId: 'item-id', assemblyName: 'assembly-name' })
+        AssemblyTakeoffAction.takeoffAssembly({ catalog: 'catalog', itemId: 'item-id', name: 'assembly-name' })
       );
     });
   });

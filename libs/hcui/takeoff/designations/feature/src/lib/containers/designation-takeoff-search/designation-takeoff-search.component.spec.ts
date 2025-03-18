@@ -8,6 +8,7 @@ import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/fea
 import { MockModule, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { AssembliesTakeoffApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
 
 describe('DesignationTakeoffSearchComponent', () => {
   let component: DesignationTakeoffSearchComponent;
@@ -17,6 +18,10 @@ describe('DesignationTakeoffSearchComponent', () => {
   beforeEach(async () => {
     designationTakeoffSearchConfigFactoryService = MockService(DesignationTakeoffSearchConfigFactoryService, {
       searchProviderConfigs$: of([]),
+    });
+
+    const assembliesTakeoffApi = MockService(AssembliesTakeoffApi, {
+      designationSelectedForTakeoff: () => {}
     });
 
     await TestBed.configureTestingModule({
@@ -37,6 +42,7 @@ describe('DesignationTakeoffSearchComponent', () => {
       declarations: [],
       providers: [
         { provide: DesignationTakeoffSearchConfigFactoryService, useValue: designationTakeoffSearchConfigFactoryService },
+        { provide: AssembliesTakeoffApi, useValue: assembliesTakeoffApi },
       ]
     }).compileComponents();
 
@@ -62,15 +68,19 @@ describe('DesignationTakeoffSearchComponent', () => {
         expect(configs).toBeDefined();
         expect(configs.length).toBe(1);
         expect(configs[0].providerName).toBe('test');
+        
       });
     });
   });
 
   describe('onTakeoffClicked', () => {
-    it('should handle takeoff click event', () => {
-      const event = new Event('click');
-      component.onTakeoffClicked(event);
-      // HON-30778 Designation takeoff side panel - add tests
+    it('should call designationSelectedForTakeoff on the assembly facade', () => {
+      const assembliesTakeoffApi = TestBed.inject(AssembliesTakeoffApi);
+      jest.spyOn(assembliesTakeoffApi, 'designationSelectedForTakeoff');
+
+      component.onTakeoffClicked(<any>{providerKey: 'key_test', item: {id: '123456', name: 'test_name'}});
+
+      expect(assembliesTakeoffApi.designationSelectedForTakeoff).toHaveBeenCalledWith('key_test','123456','test_name');
     });
   });
 });
