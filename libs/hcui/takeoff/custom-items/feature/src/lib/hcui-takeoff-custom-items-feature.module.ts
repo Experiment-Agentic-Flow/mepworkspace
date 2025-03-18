@@ -1,7 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { Route, RouterModule } from '@angular/router';
 import { HcuiTakeoffCustomItemsDataAccessModule } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/feature';
 import { SharedEstimatingUserInterfaceContentModule } from '@hcworkspace/shared/estimating/user-interface/content';
@@ -18,7 +17,7 @@ import { featureScopeFactory } from './transloco.scope';
 import { CreateCustomItemPanelComponent } from './components/create-custom-item-panel/create-custom-item-panel.component';
 import { CreateCustomItemDetailComponent } from './components/create-custom-item-detail/create-custom-item-detail.component';
 import { HcuiTakeoffAutomaticFittingsFeatureModule } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
-import { HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
+import { HcuiWbsFeatureModule, WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
 
 @NgModule({
   imports: [
@@ -35,6 +34,7 @@ import { HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
     TranslocoLocaleModule,
     HcuiTakeoffAutomaticFittingsFeatureModule,
     HcuiWbsFeatureModule,
+    WbsSelectComponent
   ],
   declarations: [
     CustomItemsTakeoffSearchComponent,
@@ -54,4 +54,4 @@ import { HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
   ],
   exports: [CustomItemsTakeoffSearchComponent, CustomItemGridComponent, CustomItemsTakeoffPanelComponent],
 })
-export class HcuiTakeoffCustomItemsFeatureModule {}
+export class HcuiTakeoffCustomItemsFeatureModule { }
