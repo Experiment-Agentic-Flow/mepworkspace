@@ -15,6 +15,7 @@ import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assembli
 export class AssemblyTakeoffSearchComponent implements OnInit, OnDestroy {
   providerConfigs$: Observable<ContentSearchProviderConfig[]>;
   unsubscribe$ = new Subject<void>();
+  assemblyCategory = AssemblyCategory.Assembly;
 
   constructor(
     private assembliesTakeoffSearchConfigFactoryService: AssembliesTakeoffSearchConfigFactoryService,
