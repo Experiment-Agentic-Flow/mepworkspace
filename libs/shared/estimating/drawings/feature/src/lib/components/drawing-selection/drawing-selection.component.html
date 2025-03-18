@@ -13,7 +13,7 @@
     [notFoundText]="t('notFoundText')"
     [closeOnSelect]="true"
     (close)="onCloseDrawingSelect()"
-    (open) ="onOpenDrawingSelect()"
+    (open)="onOpenDrawingSelect()"
   >
     <ng-template ng-header-tmp>
       <div class="drawing-select-filter" *transloco="let tc">
@@ -55,10 +55,10 @@
         [ngClass]="{ 'drawing-option-selected': item.id === selectedDrawing().id, 'no-drawing': item.isDigitalDrawing }"
       >
         <div class="drawing-option-namescale">
-          <div class="drawing-option-name">
+          <div class="drawing-option-name font-size-12">
             {{ item.name }}
           </div>
-          <div class="drawing-option-scale">
+          <div class="drawing-option-scale font-size-12">
             {{ t('footer.scale') }}:
             <span class="drawing-option-scale-value" [class.no-scale]="!item?.scale">
               {{ item?.scale?.name || t('drawingScale.noScale') }}
@@ -71,9 +71,12 @@
       </div>
     </ng-template>
     <ng-template ng-label-tmp let-item="item">
-      <span id="drawingName" [ngClass]="{ 'italic-text': selectedDrawing()?.id === MULTIPLE_VALUES }">{{
-        item.name
-      }}</span>
+      <span
+        id="drawingName"
+        class="font-size-12"
+        [ngClass]="{ 'italic-text': selectedDrawing()?.id === MULTIPLE_VALUES }"
+        >{{ item.name }}</span
+      >
     </ng-template>
   </ng-select>
 </div>
