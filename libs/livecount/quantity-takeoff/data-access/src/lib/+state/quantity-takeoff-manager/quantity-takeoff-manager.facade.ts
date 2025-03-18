@@ -6,7 +6,6 @@ import * as quantityTakeoffManagerQuery from './quantity-takeoff-manager.selecto
 import {
   QuantityTakeoffItem,
   RestoreTakeoffQuantity,
-  UpdateItemType,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 /**
@@ -17,14 +16,12 @@ import {
 export class QuantityTakeoffManagerFacade {
   isTakeoffManagerLoaded$ = this.store.select(quantityTakeoffManagerQuery.getTakeoffManagerLoaded);
   selectedRowItem$ = this.store.select(quantityTakeoffManagerQuery.getSelectedRowItem);
-  getUpdatedItemType$ = this.store.select(quantityTakeoffManagerQuery.getUpdatedItemType);
   isTakeoffItemDeleted$ = this.store.select(quantityTakeoffManagerQuery.getIsTakeoffItemDeleted);
   quantityTakeoffIdsForDeletion$ = this.store.select(quantityTakeoffManagerQuery.getQuantityTakeoffIdsForDeletion);
   getCurrentGridState$ = this.store.select(quantityTakeoffManagerQuery.getCurrentGridState);
   isGridEdited$ = this.store.select(quantityTakeoffManagerQuery.getIsGridEdited);
   objects3DToHighlight$ = this.store.select(quantityTakeoffManagerQuery.getObjects3DToHighlight);
   isQuantityRestored$ = this.store.select(quantityTakeoffManagerQuery.getRestoreQuantityStatus);
-  columnOptions$ = this.store.select(quantityTakeoffManagerQuery.getColumnOptions);
   isDrawingSelected$ = this.store.select(quantityTakeoffManagerQuery.getDrawingSelection);
   constructor(
     private store: Store<any>,
@@ -33,18 +30,6 @@ export class QuantityTakeoffManagerFacade {
 
   rowSelected(value: QuantityTakeoffItem) {
     this.store.dispatch(quantityTakeoffManagerAction.rowSelected({ value }));
-  }
-
-  updateItemType(updateItemTypeRquest: UpdateItemType) {
-    this.store.dispatch(quantityTakeoffManagerAction.updateItemType({ updateItemTypeRequest: updateItemTypeRquest }));
-  }
-
-  setUpdatedItemType(value: string) {
-    this.store.dispatch(quantityTakeoffManagerAction.setUpdatedItemType({ value }));
-  }
-
-  clearUpdatedItemType() {
-    this.store.dispatch(quantityTakeoffManagerAction.clearUpdatedItemType());
   }
 
   resetIsTakeoffManagerLoaded() {
@@ -78,10 +63,7 @@ export class QuantityTakeoffManagerFacade {
   restoreQuantity(restoreRequest: RestoreTakeoffQuantity) {
     this.store.dispatch(quantityTakeoffManagerAction.restoreQuantity({ restoreRequest: restoreRequest }));
   }
-
-  loadColumnOptions(estimateId: string) {
-    this.store.dispatch(quantityTakeoffManagerAction.loadColumnOptions({ estimateId }));
-  }
+  
   clearDrawingSelection() {
     this.store.dispatch(quantityTakeoffManagerAction.clearDrawingSelected());
   }

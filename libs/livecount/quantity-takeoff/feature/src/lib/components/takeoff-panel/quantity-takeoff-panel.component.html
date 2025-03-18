@@ -33,14 +33,6 @@
             (itemTypeChanged)="onItemTypeChange($event)"
           ></mep-add-takeoff-item-details>
           <div class="panel-bottom-spacing"></div>
-          <div id="takeoffQuantitiesSection" *ngIf="showTakeoffQuantitiesSection">
-            <div class="divider"></div>
-            <mep-add-takeoff-item-quantities
-              [takeoffItemForm]="takeoffPanelForm"
-              [isFormSubmitted]="isFormSubmitted"
-              [isOpen]="isOpen"
-            ></mep-add-takeoff-item-quantities>
-          </div>
         </div>
       </form>
     </ng-template>

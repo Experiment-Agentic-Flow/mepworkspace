@@ -14,7 +14,4 @@ export class QuantityTakeoffApiService implements QuantityTakeoffApi {
   constructor(private store: Store) {
     this.objects3DToHighlight$ = store.select(quantityTakeoffManagerQuery.getObjects3DToHighlight);
   }
-  loadColumnOptions(estimateId: string) {
-    this.store.dispatch(quantityTakeoffManagerAction.loadColumnOptions({ estimateId }));
-  }
 }

@@ -4,30 +4,7 @@
     "itemType": "Item Type",
     "origin": "Origin",
     "documentName": "Document Name",
-    "count": "Count",
-    "length": "Length",
-    "width": "Width",
-    "height": "Height",
-    "netVolume": "Net Volume",
-    "grossVolume": "Gross Volume",
-    "bottomSurfaceArea": "Bottom Surface Area",
-    "topSurfaceArea": "Top Surface Area",
-    "endsSurfaceArea": "Ends Surface Area",
-    "referenceSideOpeningSurfaceArea": "Reference Side Opening Surface Area",
-    "oppositeReferenceSideOpeningSurfaceArea": "Opposite Reference Side Opening Surface Area",
-    "perimeter": "Perimeter",
-    "edgePerimeter": "Edge Perimeter",
-    "edgeSurfaceArea": "Edge Surface Area",
-    "holeCount": "Hole Count",
-    "holePerimeter": "Hole Perimeter",
-    "holeSurfaceArea": "Hole Surface Area",
-    "referenceSideSurfaceArea": "Reference Side Surface Area",
-    "oppositeReferenceSideSurfaceArea": "Opposite Reference Side Surface Area",
-    "verticalSurfaceArea": "Vertical Surface Area",
-    "elementSurfaceArea": "Element Surface Area",
-    "floorSurfaceArea": "Floor Surface Area",
-    "treadSurfaceArea": "Tread Surface Area",
-    "sideSurfaceArea": "Side Surface Area"
+    "count": "Count"
   },
   "itemTypes": {
     "other": "Other",
@@ -60,34 +37,7 @@
       "itemType": "Item Type",
       "itemDescriptionPlaceHolder": "Description",
       "itemTypePlaceHolder": "Select Item Type",
-      "addTakeoff": "Add Takeoff",
-      "takeoffQuantities": {
-        "header": "Takeoff Quantities",
-        "count": "Count",
-        "length": "Length",
-        "width": "Width",
-        "height": "Height",
-        "perimeter": "Perimeter",
-        "elementSurfaceArea": "Element surface area",
-        "netVolume": "Net Volume",
-        "grossVolume": "Gross Volume",
-        "bottomSurfaceArea": "Bottom Surface Area",
-        "topSurfaceArea": "Top Surface Area",
-        "endsSurfaceArea": "Ends Surface Area",
-        "referenceSideOpeningSurfaceArea": "Reference Side Opening Surface Area",
-        "oppositeReferenceSideOpeningSurfaceArea": "Opposite Reference Side Opening Surface Area",
-        "edgePerimeter": "Edge Perimeter",
-        "edgeSurfaceArea": "Edge Surface Area",
-        "holeCount": "Hole Count",
-        "holePerimeter": "Hole Perimeter",
-        "holeSurfaceArea": "Hole Surface Area",
-        "referenceSideSurfaceArea": "Reference Side Surface Area",
-        "oppositeReferenceSideSurfaceArea": "Opposite Reference Side Surface Area",
-        "verticalSurfaceArea": "Vertical Surface Area",
-        "floorSurfaceArea": "Floor Surface Area",
-        "treadSurfaceArea": "Tread Surface Area",
-        "sideSurfaceArea": "Side Surface Area"
-      }
+      "addTakeoff": "Add Takeoff"
     },
     "addTakeoffElement": {
       "addTakeoffElementToolTipText": "Add New Takeoff Element to Selected Takeoff Item",
@@ -102,11 +52,6 @@
     "deleteTakeoffMessage": "This action will delete the Takeoff Item together with the belonging Takeoff Element(s) and any linked annotations.<br> Are you sure you want to proceed?",
     "delete": "Yes, Delete",
     "deleteTakeoffElementMessage": "This action will delete the Takeoff Element and any linked annotations. Are you sure you want to proceed?"
-  },
-  "changeItemType": {
-    "title": "Change Item Type",
-    "message": "All takeoff quantities and any linked annotations that do not apply to the new item type will be permanently lost. Are you sure you want to continue? This cannot be undone.",
-    "confirm": "Confirm Change"
   },
   "takeoffManager": {
     "noDataClearFiltersText": "There are no items to display. Clear the filters."

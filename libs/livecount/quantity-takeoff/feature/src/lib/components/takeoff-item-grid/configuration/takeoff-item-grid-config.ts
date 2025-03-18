@@ -1,20 +1,9 @@
 import { Injectable } from '@angular/core';
-import {
-  MEPColumnOptions,
-  MEPGridOptions,
-  createGridOptions,
-  createToolbarOptions,
-} from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridOptions, createGridOptions, createToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
-import {
-  ColumnOptions,
-  ItemType,
-  OriginType,
-  OriginTypeTranslated,
-} from '@hcworkspace/livecount/quantity-takeoff/model';
+import { ItemType, OriginType, OriginTypeTranslated } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { StateService } from '../../../application-services/state.service';
 import { filter, takeUntil } from 'rxjs/operators';
-import { QuantityNames } from '../../../assets/default-data/quantity-names';
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import {
@@ -23,10 +12,7 @@ import {
   RequestOptions,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { firstValueFrom, Subject } from 'rxjs';
-import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { QuantitiesUnitTypeMapping } from '../../../assets/default-data/quantities-unit-type-mapping';
-import { UnitDefinitions, UnitTypes } from '../../../assets/default-data/unit-definitions';
-import { invisibleUnicodeText } from '../../../constants/take-off-item-description.constants';
+import { invisibleUnicodeText } from '../../../constants/constants';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridConfig {
@@ -35,27 +21,23 @@ export class TakeoffItemGridConfig {
   quantityTakeoffItemDetailColumns: string[];
   rowSelector: string = 'rowSelector';
   detailExpand: string = 'detailExpand';
-  private unsubscribe$ = new Subject<void>();
   jobModelProperties: string[];
-  columnsToShow: string[] = [];
-  selectedEstimateMeasurementSystem: MeasurementSystem;
-  clearSelectedAnnotation: string = 'clearSelectedAnnotation';
-  selectedEstimateId: string;
-  jobItemTypes: string[];
   validEditOperations = [
     ValidEditOperations.filtering,
     ValidEditOperations.orderChange,
     ValidEditOperations.resizing,
     ValidEditOperations.sorting,
   ];
-  private itemDescriptionForUnassigned = this.translocoService.translate(`quantityTakeoffFeature.itemDescription.unassigned`);
+  private itemDescriptionForUnassigned = this.translocoService.translate(
+    `quantityTakeoffFeature.itemDescription.unassigned`
+  );
+  private unsubscribe$ = new Subject<void>();
 
   constructor(
     private takeoffItemGridColumnDefinition: TakeoffItemGridColumnDefinition,
     private stateService: StateService,
     private translocoService: TranslocoService,
     private quantityTakeoffService: QuantityTakeoffService,
-    private quantitiesUnitTypeMapping: QuantitiesUnitTypeMapping,
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade
   ) {
     this.takeoffItemGridColumnDefinition.origin.lookup = {
@@ -69,15 +51,6 @@ export class TakeoffItemGridConfig {
       displayExpr: 'translation',
     };
 
-    this.quantityTakeoffManagerFacade.columnOptions$.pipe(
-      filter(columnOptions => columnOptions !== undefined),
-      takeUntil(this.unsubscribe$)
-    ).subscribe((columnOptions) => {
-      this.jobModelProperties = columnOptions.jobModelProperties;
-      this.columnsToShow = columnOptions.defaultVisibleColumns;
-      this.jobItemTypes = columnOptions.itemTypes;
-    });
-
     this.itemTypes = this.quantityTakeoffService.getItemTypes();
     this.quantityTakeoffItemDetailColumns = [
       this.rowSelector,
@@ -88,12 +61,13 @@ export class TakeoffItemGridConfig {
     ];
   }
 
-  public async initializeConfigurations(selectedEstimate: Estimate, columnOptions: ColumnOptions): Promise<void> {
-    this.selectedEstimateId = selectedEstimate.id;
-    this.selectedEstimateMeasurementSystem = selectedEstimate.measurementSystem;
-    this.jobModelProperties = columnOptions.jobModelProperties;
-    this.columnsToShow = columnOptions.defaultVisibleColumns;
-    this.jobItemTypes = columnOptions.itemTypes;
+  /*
+   * Initializes the grid configurations with basic columns and toolbar options
+   * it is still appropriate to keep this method in the configuration file
+   * as in the future, if we need to add more configurations such as 3D property columns and user-defined columns
+   * we can add them here
+   */
+  public async initializeConfigurations(): Promise<void> {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
       toolbarOptions: createToolbarOptions(),
@@ -103,45 +77,12 @@ export class TakeoffItemGridConfig {
   }
 
   getGridColumns() {
-    const allColumns = Object.values(QuantityNames);
-    let columnDefinitionsForAllColumns: MEPColumnOptions[] = allColumns.map((column) => {
-      return this.getDefaultColumnDefinitionsForColumn(column);
-    });
-
     return [
       this.takeoffItemGridColumnDefinition.itemDescription,
       this.takeoffItemGridColumnDefinition.itemType,
       this.takeoffItemGridColumnDefinition.origin,
       this.takeoffItemGridColumnDefinition.documentName,
-      ...columnDefinitionsForAllColumns,
     ];
-  }
-
-  getDefaultColumnDefinitionsForColumn(column: string) {
-    let unitType: UnitTypes = this.getUnitTypeForColumn(column);
-    let unit: string = this.getUnitBasedOnTypeAndMeasurementSystem(unitType, this.selectedEstimateMeasurementSystem);
-    let unitSuffix: string = unit ? ' (' + unit + ')' : '';
-
-    return this.takeoffItemGridColumnDefinition.getDefaultColumnDefinitions(column, column, unitSuffix);
-  }
-
-  getUnitTypeForColumn(column: string): UnitTypes {
-    if (this.quantitiesUnitTypeMapping.lengthTypeQuantities.includes(QuantityNames[column])) {
-      return UnitTypes.Length;
-    } else if (
-      this.quantitiesUnitTypeMapping.areaTypeQuantities.includes(QuantityNames[column]) ||
-      this.quantitiesUnitTypeMapping.perimeterTypesQuantities.includes(QuantityNames[column])
-    ) {
-      return UnitTypes.Area;
-    } else if (this.quantitiesUnitTypeMapping.volumeTypeQuantities.includes(QuantityNames[column])) {
-      return UnitTypes.Volume;
-    } else {
-      return undefined;
-    }
-  }
-
-  getUnitBasedOnTypeAndMeasurementSystem(unitType: UnitTypes, measurementSystem: MeasurementSystem): string {
-    return UnitDefinitions[unitType]?.[measurementSystem] || '';
   }
 
   getOriginValues = (): OriginTypeTranslated[] => {
@@ -221,18 +162,14 @@ export class TakeoffItemGridConfig {
       case ValidEditOperations.sorting: {
         return event.value !== null || (event.value === null && event.previousValue !== null);
       }
-      default: return false;
+      default:
+        return false;
     }
   }
 
   getAllApplicableColumns() {
-    let model3DProperties = this.jobModelProperties ?? [];
     //All Applicable Columns based on Item type other than Row selector
-    return [
-      ...this.quantityTakeoffItemDetailColumns.filter((column) => column !== this.rowSelector),
-      ...this.columnsToShow,
-      ...model3DProperties,
-    ];
+    return [...this.quantityTakeoffItemDetailColumns.filter((column) => column !== this.rowSelector)];
   }
 }
 

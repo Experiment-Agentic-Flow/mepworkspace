@@ -5,7 +5,6 @@ import DataSource from 'devextreme/data/data_source';
 import ArrayStore from 'devextreme/data/array_store';
 import {
   QuantityTakeoffItemDetailsFacade,
-  QuantityTakeoffItemQuantitiesFacade,
   QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { takeUntil } from 'rxjs/operators';
@@ -15,7 +14,7 @@ import { ItemType, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-t
   selector: 'mep-add-takeoff-item-details',
   templateUrl: './add-takeoff-item-details.component.html',
   styleUrls: ['./add-takeoff-item-details.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AddTakeoffItemDetailsComponent implements OnInit, OnDestroy {
   @ViewChild('itemDetails') itemDetails;
@@ -50,8 +49,7 @@ export class AddTakeoffItemDetailsComponent implements OnInit, OnDestroy {
   constructor(
     private formBuilder: FormBuilder,
     private quantityTakeoffItemDetailsFacade: QuantityTakeoffItemDetailsFacade,
-    private quantityTakeoffService: QuantityTakeoffService,
-    private quantityTakeoffItemQuantitiesFacade: QuantityTakeoffItemQuantitiesFacade
+    private quantityTakeoffService: QuantityTakeoffService
   ) {
     this.itemTypes = this.quantityTakeoffService.getItemTypes();
   }
@@ -69,21 +67,6 @@ export class AddTakeoffItemDetailsComponent implements OnInit, OnDestroy {
       // Clear previous item details
       this.quantityTakeoffItemDetailsFacade.clearItemDetails();
     }
-
-    this.quantityTakeoffItemQuantitiesFacade.quantitiesResolved$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-      this.disableItemType();
-    });
-
-    this.quantityTakeoffItemQuantitiesFacade.takeoffItemQuantitiesDetails$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((takeoffQuantities) => {
-        const quantitiesWithAnnotation = Object.values(takeoffQuantities).filter(
-          (value) => value && typeof value === 'object' && value.hasOwnProperty('annotationId') && value['annotationId']
-        );
-        if (quantitiesWithAnnotation.length === 0 && !this.isAddTakeoffElement) {
-          this.enableItemType();
-        }
-      });
   }
 
   ngOnDestroy() {
@@ -138,12 +121,6 @@ export class AddTakeoffItemDetailsComponent implements OnInit, OnDestroy {
   private disableItemType() {
     if (this.itemDetailsForm.controls.itemType.enabled) {
       this.itemDetailsForm.controls.itemType.disable();
-    }
-  }
-
-  private enableItemType() {
-    if (this.itemDetailsForm.controls.itemType.disabled) {
-      this.itemDetailsForm.controls.itemType.enable();
     }
   }
 }

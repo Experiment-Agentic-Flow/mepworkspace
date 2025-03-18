@@ -5,29 +5,6 @@ import * as quantityTakeoffItemQuantitiesAction from './quantity-takeoff-item-qu
 
 export interface QuantityTakeoffItemQuantitiesState {
   count: QuantityValue;
-  length: QuantityValue;
-  width: QuantityValue;
-  height: QuantityValue;
-  netVolume: QuantityValue;
-  grossVolume: QuantityValue;
-  bottomSurfaceArea: QuantityValue;
-  topSurfaceArea: QuantityValue;
-  endsSurfaceArea: QuantityValue;
-  referenceSideOpeningSurfaceArea: QuantityValue;
-  oppositeReferenceSideOpeningSurfaceArea: QuantityValue;
-  perimeter: QuantityValue;
-  edgePerimeter: QuantityValue;
-  edgeSurfaceArea: QuantityValue;
-  holeCount: QuantityValue;
-  holePerimeter: QuantityValue;
-  holeSurfaceArea: QuantityValue;
-  referenceSideSurfaceArea: QuantityValue;
-  oppositeReferenceSideSurfaceArea: QuantityValue;
-  verticalSurfaceArea: QuantityValue;
-  elementSurfaceArea: QuantityValue;
-  floorSurfaceArea: QuantityValue;
-  treadSurfaceArea: QuantityValue;
-  sideSurfaceArea: QuantityValue;
 
   activeQuantity: { name: string; annotationType: QuantityAnnotationType };
   inActiveQuantityName: string;
@@ -36,29 +13,7 @@ export interface QuantityTakeoffItemQuantitiesState {
 
 export const initialQuantitiesState: QuantityTakeoffItemQuantitiesState = {
   count: undefined,
-  length: undefined,
-  width: undefined,
-  height: undefined,
-  netVolume: undefined,
-  grossVolume: undefined,
-  bottomSurfaceArea: undefined,
-  topSurfaceArea: undefined,
-  endsSurfaceArea: undefined,
-  referenceSideOpeningSurfaceArea: undefined,
-  oppositeReferenceSideOpeningSurfaceArea: undefined,
-  perimeter: undefined,
-  edgePerimeter: undefined,
-  edgeSurfaceArea: undefined,
-  holeCount: undefined,
-  holePerimeter: undefined,
-  holeSurfaceArea: undefined,
-  referenceSideSurfaceArea: undefined,
-  oppositeReferenceSideSurfaceArea: undefined,
-  verticalSurfaceArea: undefined,
-  elementSurfaceArea: undefined,
-  floorSurfaceArea: undefined,
-  treadSurfaceArea: undefined,
-  sideSurfaceArea: undefined,
+  
   activeQuantity: undefined,
   inActiveQuantityName: undefined,
   annotationGroups: [],
