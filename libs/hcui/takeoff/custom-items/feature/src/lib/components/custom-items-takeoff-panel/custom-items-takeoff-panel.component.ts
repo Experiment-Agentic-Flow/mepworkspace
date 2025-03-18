@@ -1,7 +1,6 @@
 import { Component, inject, Input, OnInit, Signal } from '@angular/core';
 import { CustomItemsTakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
-import { Observable } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../custom-items-flags';
 
@@ -12,24 +11,17 @@ import { FeatureFlags } from '../../../../custom-items-flags';
   providers: [CustomItemsTakeoffPanelFacade],
   standalone: false,
 })
-export class CustomItemsTakeoffPanelComponent implements OnInit {
+export class CustomItemsTakeoffPanelComponent {
+  private estimatesApi = inject(EstimatesApi);
   private featureFlagsApi = inject(FeatureFlagsApi);
+  private customItemsTakeoffPanelFacade = inject(CustomItemsTakeoffPanelFacade);
 
   @Input() isAutoFittingsEnabled = false;
-  currency$: Observable<string>;
+  currency = this.estimatesApi.currency;
 
   readonly isTruEst_DEV_ImproveWBS_TakeoffPanel: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_DEV_ImproveWBS_TakeoffPanel
   );
-
-  constructor(
-    private takeoffStateService: StateService,
-    private customItemsTakeoffPanelFacade: CustomItemsTakeoffPanelFacade
-  ) { }
-
-  ngOnInit() {
-    this.currency$ = this.takeoffStateService.currencySymbol$;
-  }
 
   onTakeoffCommitted() {
     this.customItemsTakeoffPanelFacade.takeoffCommitted();
