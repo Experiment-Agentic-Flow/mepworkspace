@@ -30,7 +30,9 @@ export class LicenseService {
       customers$.push(
         this.getCustomerData(feature, isLicenseV4Enabled).pipe(
           catchError(() => {
-            this.mepToastService.error('Something went wrong. Please try again later.');
+            if (this.env.hideFailureToast === false) {
+              this.mepToastService.error('Something went wrong. Please try again later.');
+            }
             return of([]);
           })
         )
