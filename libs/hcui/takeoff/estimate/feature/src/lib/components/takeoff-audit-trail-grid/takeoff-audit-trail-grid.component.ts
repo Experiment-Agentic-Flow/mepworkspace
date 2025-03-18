@@ -257,9 +257,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   onRowPrepared(e) {
     if (this.isExpandAssembliesEnabled()) {
       //To remove the expand/collapse icon for non assembly rows
-      if (e.rowType === "data" && !this.isExpandableRow(e.data)) {  
-        e.rowElement.querySelector(".dx-command-expand")?.firstChild?.classList.remove("dx-datagrid-group-closed");  
-        e.rowElement.querySelector(".dx-command-expand")?.classList?.remove("dx-datagrid-expand");  
+      if (e.rowType === "data" && !this.isExpandableRow(e.data)) {
+        e.rowElement.querySelector(".dx-command-expand")?.firstChild?.classList.remove("dx-datagrid-group-closed");
+        e.rowElement.querySelector(".dx-command-expand")?.classList?.remove("dx-datagrid-expand");
       }
     }
   }
@@ -267,7 +267,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   private isExpandableRow(data: any) {
     return data.isAssembly || data.catalog === Catalog.Typical;
   }
-  
+
   onRowUpdated(e) {
     this.estimateTakeoffFacade.auditTrailRowUpdated(e.key);
   }
@@ -320,6 +320,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
               if (canEdit) {
                 this.editSelectedRowClicked.emit(selectedItem);
                 this.assemblyTakeoffFacade.assemblySelectedForEdit(selectedItem);
+                this.selectedItemsSignalService.setSelectedItems([selectedItem]);
               } else {
                 this.showCannotEditAssemblyMessage.next(true);
               }
@@ -906,7 +907,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       event.preventDefault();
     }
   }
- 
+
   private duplicateMultipleItems() {
     const selectedItems = this.cloneSelectedRows();
     this.selectedItemsSignalService.setSelectedItems(selectedItems);
