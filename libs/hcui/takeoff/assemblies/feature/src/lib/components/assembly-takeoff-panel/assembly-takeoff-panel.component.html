@@ -1,14 +1,14 @@
 <mep-takeoff-panel
   id="assemblyTakeoffPanel"
   data-test="assemblyTakeoffPanel"
-  [title]="(!isDesignation ? 'assembliesTakeoffFeature.takeoffPanel.takeoffAssembly' : 'assembliesTakeoffFeature.takeoffPanel.takeoffDesignation') | transloco"
+  [title]="(assemblyCategory !== 'designation' ? 'assembliesTakeoffFeature.takeoffPanel.takeoffAssembly' : 'assembliesTakeoffFeature.takeoffPanel.takeoffDesignation') | transloco"
   (committed)="onTakeoffCommitted()"
   [panelWidth]="'574'"
 >
   <div *mepFormTemplate="let form of 'details'">
     <mep-assembly-takeoff-detail 
       [takeoffForm]="form"
-      [isDesignation]="isDesignation"
+      [assemblyCategory]="assemblyCategory"
     ></mep-assembly-takeoff-detail>
 
     <div class="panel-bottom-spacing"></div>
