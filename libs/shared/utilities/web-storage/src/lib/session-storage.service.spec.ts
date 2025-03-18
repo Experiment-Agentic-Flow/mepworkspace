@@ -8,10 +8,10 @@ describe('SessionStorageService', () => {
   let storage: Partial<Storage>;
   beforeEach(() => {
     storage = {
-      getItem: jasmine.createSpy('windowSessionStorage.getItem'),
-      setItem: jasmine.createSpy('windowSessionStorage.setItem'),
+      getItem: jest.fn().mockName('windowSessionStorage.getItem'),
+      setItem: jest.fn().mockName('windowSessionStorage.setItem'),
     };
-    spyOnProperty(window, 'sessionStorage').and.returnValue(storage as any);
+    jest.spyOn(window, 'sessionStorage', 'get').mockReturnValue(storage as any);
 
     TestBed.configureTestingModule({});
     subject = TestBed.inject(SessionStorageService);
@@ -24,13 +24,13 @@ describe('SessionStorageService', () => {
     });
 
     it('should return parsed string value', () => {
-      (storage.getItem as jasmine.Spy).and.returnValue('{"testKey":"testValue"}');
+      (storage.getItem as jest.Mock).mockReturnValue('{"testKey":"testValue"}');
       const result = subject.get('something');
       expect(result).toEqual({ testKey: 'testValue' });
     });
 
     it('should return undefined if value is an empty string', () => {
-      (storage.getItem as jasmine.Spy).and.returnValue('');
+      (storage.getItem as jest.Mock).mockReturnValue('');
       const result = subject.get('something');
       expect(result).toBe(undefined);
     });
@@ -38,13 +38,13 @@ describe('SessionStorageService', () => {
     it('should return undefined if value is the string "undefined"', () => {
       // window.sessionStorage returns "undefined" if undefined is stored
 
-      (storage.getItem as jasmine.Spy).and.returnValue('undefined');
+      (storage.getItem as jest.Mock).mockReturnValue('undefined');
       const result = subject.get('something');
       expect(result).toBe(undefined);
     });
 
     it('should return null if value is null', () => {
-      (storage.getItem as jasmine.Spy).and.returnValue(null);
+      (storage.getItem as jest.Mock).mockReturnValue(null);
       const result = subject.get('something');
       expect(result).toBe(null);
     });
@@ -55,14 +55,14 @@ describe('SessionStorageService', () => {
       subject.set('something', {});
 
       expect(storage.setItem).toHaveBeenCalled();
-      expect((storage.setItem as jasmine.Spy).calls.mostRecent().args[0]).toBe('mep.something');
+      expect((storage.setItem as jest.Mock).mock.lastCall[0]).toBe('mep.something');
     });
 
     it('should set stringified value to sessionStorage', () => {
       subject.set('something', { testKey: 'testValue' });
 
       expect(storage.setItem).toHaveBeenCalled();
-      expect((storage.setItem as jasmine.Spy).calls.mostRecent().args[1]).toBe('{"testKey":"testValue"}');
+      expect((storage.setItem as jest.Mock).mock.lastCall[1]).toBe('{"testKey":"testValue"}');
     });
   });
 });
