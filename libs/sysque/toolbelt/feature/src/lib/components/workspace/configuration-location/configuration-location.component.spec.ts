@@ -210,66 +210,6 @@ describe('ConfigurationLocationComponent', () => {
     expect(component.folderName).toEqual(folderName);
   });
 
-  it('should not found the directory', (done) => {
-    const response: ConfigurationLocationPathPicker = {
-      path: '',
-      returnCode: ConfigurationLocationReturnCodes.DirectoryNotFound
-    }
-    jest.spyOn(mockConfigurationLocationFacade, 'getNewFolderPath').mockReturnValue({
-      pipe: () => ({
-        subscribe: (callback) => {
-          callback(response);
-          expect(component.showAlert).toHaveBeenCalledWith('Directory does not exist.', AlertStatus.Warning);
-          done();
-        },
-      }),
-    });
-
-    jest.spyOn(component, 'showAlert');
-    component.onFileSelected();
-  });
-
-  it('should not have the permission in the directory', (done) => {
-    const response: ConfigurationLocationPathPicker = {
-      path: '',
-      returnCode: ConfigurationLocationReturnCodes.DirectoryNoPermission
-    }
-    jest.spyOn(mockConfigurationLocationFacade, 'getNewFolderPath').mockReturnValue({
-      pipe: () => ({
-        subscribe: (callback) => {
-          callback(response);
-          expect(component.showAlert).toHaveBeenCalledWith(
-            'Directory requires administrative privileges',
-            AlertStatus.Warning
-          );
-          done();
-        },
-      }),
-    });
-
-    jest.spyOn(component, 'showAlert');
-    component.onFileSelected();
-  });
-
-  it('should update folderName on success with non-empty path', (done) => {
-    const testPath = 'valid/path';
-    const response: ConfigurationLocationPathPicker = {
-      path: testPath,
-      returnCode: ConfigurationLocationReturnCodes.Success
-    }
-    jest.spyOn(mockConfigurationLocationFacade, 'getNewFolderPath').mockReturnValue({
-      pipe: () => ({
-        subscribe: (callback) => {
-          callback(response);
-          expect(component.folderName).toEqual(testPath);
-          done();
-        },
-      }),
-    });
-
-    component.onFileSelected();
-  });
-
   it('should show alert when directory does not exist', () => {
     component.folderName = 'testFolder';
     jest
