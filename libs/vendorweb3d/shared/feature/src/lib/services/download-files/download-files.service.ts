@@ -39,49 +39,41 @@ export class DownloadFilesService {
     private popupControlService: PopupControlService
   ) {}
 
-  async initDownloadFiles(files: ProductDetailsFile[], screenType: string) {
+  async initDownloadFiles(productDetailsFile: ProductDetailsFile[], screenType: string) {
     try {
       const directoryHandle = await this.openDirectoryPicker(screenType);
       if (directoryHandle) {
-        const fileChunks = this.chunkArray(files, 25);
+        const filesToDownload = this.prepareFilesToDownload(productDetailsFile);
+        this.downloadFilesFacade.clearDownloadFiles();
+        this.downloadFilesFacade.downloadFiles(filesToDownload);
 
-        for (const chunk of fileChunks) {
-          if (this.stopDownload) {
-            break;
-          }
+        this.downloading.next({ screenType, isDownloading: true });
+        const files = await firstValueFrom(
+          this.downloadFilesFacade.downloadFiles$.pipe(
+            filter((files) => !!files.length),
+            take(1)
+          )
+        );
 
-          const filesToDownload = this.prepareFilesToDownload(chunk);
-          this.downloadFilesFacade.clearDownloadFiles();
-          this.downloadFilesFacade.downloadFiles(filesToDownload);
+        await this.handleFileDownloads(files, directoryHandle);
 
-          this.downloading.next({ screenType, isDownloading: true });
-          const files = await firstValueFrom(
-            this.downloadFilesFacade.downloadFiles$.pipe(
-              filter((files) => !!files.length),
-              take(1)
-            )
-          );
-
-          await this.handleFileDownloads(files, directoryHandle);
-        }
-
-        this.downloadFilesSuccess.next({ screenType, filesIds: this.successedDownloadedFilesIds, productsIds: this.successedDownloadedProductsIds });
+        this.downloadFilesSuccess.next({
+          screenType,
+          filesIds: this.successedDownloadedFilesIds,
+          productsIds: this.successedDownloadedProductsIds,
+        });
       }
     } catch {
-      this.downloadFilesFailed.next({ screenType, filesIds: this.failedDownloadedFilesIds, productsIds: this.failedDownloadedProductsIds });
+      this.downloadFilesFailed.next({
+        screenType,
+        filesIds: this.failedDownloadedFilesIds,
+        productsIds: this.failedDownloadedProductsIds,
+      });
     } finally {
       this.downloading.next({ screenType, isDownloading: false });
       this.resetObservables();
       this.resetValues();
     }
-  }
-
-  private chunkArray(array: ProductDetailsFile[], chunkSize: number): ProductDetailsFile[][] {
-    const result = [];
-    for (let i = 0; i < array.length; i += chunkSize) {
-      result.push(array.slice(i, i + chunkSize));
-    }
-    return result;
   }
 
   private async openDirectoryPicker(screen: string): Promise<FileSystemDirectoryHandle> {
