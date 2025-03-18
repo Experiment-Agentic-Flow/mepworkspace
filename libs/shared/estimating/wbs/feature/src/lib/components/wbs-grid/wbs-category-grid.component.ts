@@ -17,6 +17,7 @@ export class WbsCategoryGridComponent implements OnInit {
 
   ngOnInit() {
     this.gridOptions.onRowDblClick = this.onRowDblClick;
+    this.gridOptions.scrolling.showScrollbar = 'onHover';
   }
 
   onRowDblClick = (event) => {

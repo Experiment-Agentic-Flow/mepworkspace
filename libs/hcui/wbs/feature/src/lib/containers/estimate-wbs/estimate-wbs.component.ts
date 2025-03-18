@@ -1,4 +1,3 @@
-import { cloneDeep } from 'lodash';
 import { Component, Inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { WbsCategoryGridComponent, WbsGridColumnDefinition } from '@hcworkspace/shared/estimating/wbs/feature';
@@ -38,7 +37,10 @@ export class EstimateWbsComponent {
 
   translationScope: ProviderScope;
   isTranslationLoaded$: Observable<boolean> = of(false);
-
+  wbsInfoMessage: string;
+  wbsInfoMessageBoldPart: string;
+  wbsInfoMessageSuffix: string;
+  
   constructor(
     private wbsStateService: WbsStateService,
     private wbsFacade: WbsFacade,
@@ -76,7 +78,21 @@ export class EstimateWbsComponent {
             data: this.wbsList,
           }),
         });
+        
+        this.addWbsInfoMessage();
       });
+  }
+
+  private addWbsInfoMessage() {
+    this.wbsInfoMessageBoldPart = this.translocoService.translate('wbs.wbsInfoMessage.estimateWbsInfoBoldPart');
+    const fullText = this.translocoService.translate('wbs.wbsInfoMessage.estimateWbsInfo', {
+      boldPart: this.wbsInfoMessageBoldPart,
+    });
+    const parts = fullText.split(this.wbsInfoMessageBoldPart);
+
+    this.wbsInfoMessage = parts[0];
+    this.wbsInfoMessageBoldPart = this.translocoService.translate('wbs.wbsInfoMessage.estimateWbsInfoBoldPart');
+    this.wbsInfoMessageSuffix = parts[1];
   }
 
   openSelectedCategory(wbsCategory: {
