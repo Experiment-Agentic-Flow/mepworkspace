@@ -7,6 +7,7 @@ import { ProtectionComponent } from 'libs/electricaldomain/common/components/pro
 import { CircuitProtectionDeviceType, DeviceCombinationEntity } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
 import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
+import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
 import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
 import { Observable, Subscription } from 'rxjs';
 
@@ -26,7 +27,8 @@ export class SupplyProtectionComponent implements OnInit, OnDestroy {
   subscriptions: Subscription[] = []
 
   constructor(private protectivedeviceFacade: ProtectivedeviceFacade, route: ActivatedRoute,
-    private navigationService: ProtectivedeviceSelectorNavigationService, private saveService: ProtectivedeviceSaveService) {
+    private navigationService: ProtectivedeviceSelectorNavigationService, private saveService: ProtectivedeviceSaveService,
+    private uiConfigReaderService : UiConfigReaderService) {
     this.projectId = route.parent?.snapshot.paramMap.get('projectId') ?? '';
     this.supplyId = route.parent?.snapshot.paramMap.get('supplyId') ?? '';
     this.locationId = 'OUTPUT';
@@ -37,6 +39,9 @@ export class SupplyProtectionComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    if(!this.uiConfigReaderService.getUiConfig('supply.navigation.protection').visible){
+      return;
+    }
     this.protectivedeviceFacade.handleNavigationAction(this.projectId, this.supplyId, this.locationId);
 
     let subscription0$ = this.saveService.saveProtectionEvent.subscribe(() => {
