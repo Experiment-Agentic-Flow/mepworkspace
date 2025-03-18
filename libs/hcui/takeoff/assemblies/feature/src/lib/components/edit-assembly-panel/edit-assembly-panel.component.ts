@@ -1,10 +1,16 @@
-import { Component, Input, OnChanges, OnDestroy, Signal, SimpleChanges, ViewChild } from '@angular/core';
+import { Component, computed, effect, inject, Input, OnChanges, OnDestroy, Signal, SimpleChanges, ViewChild } from '@angular/core';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
-import { WbsNode } from '@hcworkspace/hcui/wbs/model';
+import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Subject } from 'rxjs';
 import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assembly-takeoff-detail.component';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../../../../assemblies-flags';
+import { SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
+import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 
 @Component({
   selector: 'mep-edit-assembly-panel',
@@ -21,16 +27,41 @@ export class EditAssemblyPanelComponent implements OnChanges, OnDestroy {
 
   @Input() title: string;
   @Input() editItem: EstimateLineItem;
-  
+
   isAssemblyItemSearchVisible = false;
   editAssemblyPanelStorageKey = 'edit-assembly-panel';
   wbsNodes: WbsNode[];
+
+  private readonly hcuiEstimatesApi = inject(HcuiEstimatesApi);
+  private readonly selectedItemsSignalService = inject(SelectedItemsSignalService);
+  private readonly takeoffWbsService = inject(TakeoffWbsBuilderService);
+  private readonly hcuiWbsApi = inject(HcuiWbsApi);
+  private readonly featureFlagsApi = inject(FeatureFlagsApi);
+
+  readonly isTruEst_DEV_ImproveWBS_TakeoffPanel: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_DEV_ImproveWBS_TakeoffPanel
+  );
+
+  private readonly wbsTreeList = computed<WorkBreakdownTree[]>(() => {
+    return this.hcuiEstimatesApi.estimateWbsTreeList();
+  });
 
   constructor(
     private estimatesApi: EstimatesApi,
     private assemblyFacade: AssemblyFacade
   ) {
     this.currency = this.estimatesApi.currency;
+
+    effect(
+      () => {
+        const selectedWbsTags = this.takeoffWbsService.getWbsTagsForLineItems(
+          this.selectedItemsSignalService.getSelectedItems(),
+          this.wbsTreeList()
+        );
+        this.hcuiWbsApi.setSelectedTags(selectedWbsTags);
+      },
+      { allowSignalWrites: true }
+    );
   }
 
   ngOnChanges(changes: SimpleChanges) {
