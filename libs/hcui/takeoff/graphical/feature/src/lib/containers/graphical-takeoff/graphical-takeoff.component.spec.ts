@@ -31,7 +31,9 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager, LinkedViewService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SnackbarComponent, SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -46,8 +48,8 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, firstValueFrom, of, Subject } from 'rxjs';
+import { FeatureFlags } from '../../../../../takeoff-graphical-flags';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
-import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -71,6 +73,7 @@ describe('GraphicalTakeoffComponent', () => {
   let stateService: StateService;
   let takeoffOrchestratorApi: TakeoffOrchestratorApi;
   let takeoffPanelFacade: TakeoffPanelFacade;
+  let featureFlagsApi: FeatureFlagsApi;
 
   const takeoffSubject = new Subject<ActiveTakeoff>();
   const measureTypeChangedSubject = new Subject<{ measureType: ItemMeasureType }>();
@@ -211,6 +214,10 @@ describe('GraphicalTakeoffComponent', () => {
       }),
     });
 
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: () => signal(false),
+    });
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -254,6 +261,7 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: TakeoffAutomaticFittingService, useValue: takeoffAutomaticFittingService },
         { provide: TakeoffOrchestratorApi, useValue: takeoffOrchestratorApi },
         { provide: TakeoffPanelFacade, useValue: takeoffPanelFacade },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
       ],
     })
       .overrideComponent(GraphicalTakeoffComponent, {
@@ -1354,7 +1362,7 @@ describe('GraphicalTakeoffComponent', () => {
     });
 
     describe('when there is more than 1 group to create', () => {
-      it('should update line items for linked annotations groups and should persist any unlinked annotations', () => {
+      it('should update line items for linked annotations groups and should persist any unlinked annotations when TruEst_DEV_FaultToleranceUpdate feature flag is disabled', () => {
         const linkedAnnotationGroupToCreate = {
           id: 'annotationGroup1Id',
           estimateId: 'estimate1Id',
@@ -1392,6 +1400,12 @@ describe('GraphicalTakeoffComponent', () => {
           .mockReturnValueOnce(quantities1)
           .mockReturnValueOnce(quantities2);
         jest.spyOn(graphicalTakeoffFacade, 'updateLineItemByChangingAnnotationGroup').mockImplementation();
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+          if (flag === FeatureFlags.TruEst_DEV_FaultToleranceUpdate) {
+            return signal(false);
+          }
+          return signal(true);
+        });
 
         const linkedAnnotationGroupsPersistenceRequiresHandling$ =
           annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
@@ -1428,6 +1442,52 @@ describe('GraphicalTakeoffComponent', () => {
           groupIdsToDelete: [],
           takeoffIdsToDelete: [],
         });
+      });
+
+      it('should update line items for linked annotations groups when TruEst_DEV_FaultToleranceUpdate feature flag is disabled', () => {
+        const linkedAnnotationGroupToUpdate = {
+          id: 'annotationGroup1Id',
+          estimateId: 'estimate1Id',
+          estimateLineItemId: 'estimateLineItemId',
+        } as AnnotationGroup;
+
+        const annotationGroupPersistenceData = {
+          groupsToCreate: [],
+          groupsToUpdate: [linkedAnnotationGroupToUpdate],
+          groupIdsToDelete: [],
+          takeoffIdsToDelete: [],
+        } as AnnotationGroupPersistenceData;
+
+        const quantities = { countedCount: 1, countedLength: 2 } as Quantities;
+
+        jest.spyOn(annotationQuantityProcessor, 'getGroupQuantities').mockReturnValueOnce(quantities);
+        jest.spyOn(graphicalTakeoffFacade, 'updateTakeoff').mockImplementation();
+        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+          if (flag === FeatureFlags.TruEst_DEV_FaultToleranceUpdate) {
+            return signal(true);
+          }
+          return signal(false);
+        });
+
+        const linkedAnnotationGroupsPersistenceRequiresHandling$ =
+          annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
+
+        createComponent();
+
+        linkedAnnotationGroupsPersistenceRequiresHandling$.next(annotationGroupPersistenceData);
+
+        const calls = (graphicalTakeoffFacade.updateTakeoff as jest.Mock).mock.calls;
+
+        expect(annotationQuantityProcessor.getGroupQuantities).toHaveBeenCalledTimes(1);
+        expect(graphicalTakeoffFacade.updateTakeoff).toHaveBeenCalledTimes(1);
+        expect(calls[0]).toEqual([
+          {
+            estimateId: 'estimate1Id',
+            estimateLineItemQuantityUpdates: [{ estimateLineItemId: 'estimateLineItemId', length: 2, count: 1 }],
+            annotationUpdates: [linkedAnnotationGroupToUpdate],
+          },
+        ]);
       });
     });
   });

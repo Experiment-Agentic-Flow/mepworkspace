@@ -1,6 +1,6 @@
 import baseConfig from '../../../../../jest.config';
 
-const libName = "shared-estimating-annotations-util";
+const libName = "hcui-takeoff-graphical-feature";
 const workspacePath = "../../../../../"; // Same as baseConfig
 const jestJunitPath = "../../";
 
@@ -9,7 +9,7 @@ const { compilerOptions } = require(`${workspacePath}tsconfig.base.json`);
 
 export default {
   ...baseConfig,
-  displayName: 'shared-estimating-annotations-util',
+  displayName: 'hcui-takeoff-graphical-feature',
   setupFilesAfterEnv: ['<rootDir>/src/test.ts'],
   moduleNameMapper: pathsToModuleNameMapper(compilerOptions.paths, { prefix: `<rootDir>${workspacePath}` }),
   coverageDirectory: `<rootDir>${workspacePath}testreports/${libName}/coverage`,
