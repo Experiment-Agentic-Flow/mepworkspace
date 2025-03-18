@@ -160,13 +160,17 @@ describe('DistributionboardVoltagedropreserveComponent', () => {
   it('should voltage drop reserve in volts has value', () => {
     supplySecondaryV1Actual = 230;
     voltageDropReserveInPercent = 45;
-    expect(component.getvoltageDropReserveInVolts(voltageDropReserveInPercent, supplySecondaryV1Actual)).toBe(103.5);
+    expect(component.getvoltageDropReserveInVolts(
+      voltageDropReserveInPercent, supplySecondaryV1Actual, 2, voltageDropReserveInPercentOptions
+    )).toBe(103.5);
   });
 
   it('should voltage drop reserve in volts has null', () => {
     supplySecondaryV1Actual = null;
     voltageDropReserveInPercent = 98;
-    expect(component.getvoltageDropReserveInVolts(voltageDropReserveInPercent, supplySecondaryV1Actual!)).toBeNull();
+    expect(component.getvoltageDropReserveInVolts(
+      voltageDropReserveInPercent, supplySecondaryV1Actual, 2, voltageDropReserveInPercentOptions
+    )).toBeNull();
   });
 
   it('should voltage drop reserve available', () => {
@@ -195,8 +199,7 @@ describe('DistributionboardVoltagedropreserveComponent', () => {
 
   it('should update voltage drop reserve', () => {
     let spy = spyOn(dbFacadeStub, 'updateVoltageDropReserve');
-    const mockEvent = { target: { valueAsNumber: 50 } } as unknown as Event;
-    component.onUpdateVoltageDropReserveInPercent(mockEvent, voltageDropReserveInPercentOptions);
+    component.onVoltageDropReserveInPercentEditComplete(50, voltageDropReserveInPercentOptions);
     expect(spy).toHaveBeenCalled();
   });
 });

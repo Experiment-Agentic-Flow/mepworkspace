@@ -1,11 +1,12 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DistributionBoardFacade, DiversityMode } from '@hcworkspace/electricaldomain/distributionboard/data-access';
+import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { StoreModule } from '@ngrx/store';
+
 import { MockService } from 'ng-mocks';
+import { DistributionBoardFacade, DiversityMode } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 import { DistributionboardDiversityComponent } from './distributionboard-diversity.component';
-import { of } from 'rxjs';
-import { signal } from '@angular/core';
 
 describe('DistributionboardDiversityComponent', () => {
   let component: DistributionboardDiversityComponent;
@@ -180,16 +181,6 @@ describe('DistributionboardDiversityComponent', () => {
       expect(dbFacadeStub.updateManualDiversityL2).toHaveBeenCalled();
       expect(dbFacadeStub.updateManualDiversityL3).toHaveBeenCalled();
     });
-    // it('should update manual diversity L1 L2 and L3', () => {
-    //   spyOn(dbFacadeStub, 'updateManualDiversityL1');
-    //   spyOn(dbFacadeStub, 'updateManualDiversityL2');
-    //   spyOn(dbFacadeStub, 'updateManualDiversityL3');
-
-    //   component.onManualDiversityL1EditComplete(1, diversityOptions);
-    //   expect(dbFacadeStub.updateManualDiversityL1).toHaveBeenCalled();
-    //   expect(dbFacadeStub.updateManualDiversityL2).toHaveBeenCalled();
-    //   expect(dbFacadeStub.updateManualDiversityL3).toHaveBeenCalled();
-    // });
   });
 
   describe('should update manual diversity value without lock', () => {

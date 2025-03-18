@@ -1,48 +1,68 @@
+import { Component, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
-import { DistributionBoardFacade, Diversity, DiversityMode, DiversityOptions } from '@hcworkspace/electricaldomain/distributionboard/data-access';
+import { FormsModule, NgModel } from '@angular/forms';
+import { Observable } from 'rxjs';
 import { TranslocoDirective, TranslocoService } from '@ngneat/transloco';
+
+import { DistributionBoardFacade, Diversity, DiversityMode, DiversityOptions } from '@hcworkspace/electricaldomain/distributionboard/data-access';
+
+import * as CommonConstants from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { decimalPlaceFormatter, isNumberValid, numberValidationError } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-db-voltagedropreserve',
   standalone: true,
-  imports: [CommonModule, TranslocoDirective],
+  imports: [CommonModule, FormsModule, TranslocoDirective],
   templateUrl: './distributionboard-voltagedropreserve.component.html',
   styleUrls: ['./distributionboard-voltagedropreserve.component.scss'],
 })
 export class DistributionboardVoltagedropreserveComponent {
-  diversity: Observable<Diversity | undefined>;
-  diversityOptions: Observable<DiversityOptions | undefined>;
-  voltageDropReserveInPercent: number | undefined;
+  static validationGroup: string = CommonConstants.VoltageDropReserve;
+
+  readonly voltageDropReserveInPercentInputName: string = CommonConstants.voltageDropReserveInPercent;
+
+  isInputEnabledSignal: Signal<Boolean>;
+
+  diversity$: Observable<Diversity | undefined>;
+  diversityOptions$: Observable<DiversityOptions | undefined>;
 
   constructor(private distributionBoardFacade: DistributionBoardFacade, private translocoService: TranslocoService) {
-    this.diversity = distributionBoardFacade.diversity$;
-    this.diversityOptions = distributionBoardFacade.diversityOptions$;
+ 
+    this.isInputEnabledSignal = distributionBoardFacade.isInputEnabledSignal;
+
+    this.diversity$ = distributionBoardFacade.diversity$;
+    this.diversityOptions$ = distributionBoardFacade.diversityOptions$;
+        
+    this.distributionBoardFacade.updateBoardLoadingMethodValidationErrors(
+      true,
+      DistributionboardVoltagedropreserveComponent.validationGroup,
+      this.voltageDropReserveInPercentInputName
+    );
   }
 
-  checkIfVoltageDropReserveInPercentValid(voltageDropReserveInPercent: number, numberOptions: NumberOptions) : boolean{
+  checkIfVoltageDropReserveInPercentValid(voltageDropReserveInPercent: number | null, numberOptions: NumberOptions) : boolean{
     return isNumberValid(voltageDropReserveInPercent, numberOptions);
   }
 
-  onUpdateVoltageDropReserveInPercent(event: Event, numberOptions: NumberOptions){
+  onVoltageDropReserveInPercentEditing(model: NgModel, options: NumberOptions): void {
 
-    this.voltageDropReserveInPercent = (event.target as HTMLInputElement).valueAsNumber;
+    let isValid = this.checkIfVoltageDropReserveInPercentValid(model.value, options);
 
-    // We manually set the voltageDropReserveInPercent HTMLInputElement value because we always want to show the user the value which is decimal place formatted.
-    // One would expect this manual HTMLInputElement value set to not be necessary, considering that we already have the "getUiValue" function assigned to the input [value] property,
-    // but without this manual set the value is not always decimal place formatted (only sometimes, due to a HTML limitation).
-    (event.target as HTMLInputElement).valueAsNumber = this.getUiValue(this.voltageDropReserveInPercent, numberOptions.decimalPlaces);
+    this.distributionBoardFacade.updateBoardLoadingMethodValidationErrors(
+      isValid,
+      DistributionboardVoltagedropreserveComponent.validationGroup,
+      model.name
+    );
+  }
 
-    let isValid = this.checkIfVoltageDropReserveInPercentValid(this.voltageDropReserveInPercent, numberOptions);
+  onVoltageDropReserveInPercentEditComplete(voltageDropReserveInPercent: number | null, options: NumberOptions){
 
-    if(isValid){
-      this.distributionBoardFacade.updateVoltageDropReserve(this.voltageDropReserveInPercent);
-    }
+    let isValid = this.checkIfVoltageDropReserveInPercentValid(voltageDropReserveInPercent, options);
 
-    this.distributionBoardFacade.updateApplyEnable(isValid);
+    if(!isValid) { return; }
+
+    this.distributionBoardFacade.updateVoltageDropReserve(voltageDropReserveInPercent!);
   }
 
   isVoltageDropReserveAvailable(diversityMode: DiversityMode, voltageDropReserveInPercentOptions: NumberOptions): boolean{
@@ -53,20 +73,23 @@ export class DistributionboardVoltagedropreserveComponent {
     return numberValidationError(propertyName, value, false, '', numberOptions, this.translocoService);
   }
 
-  getvoltageDropReserveInVolts(voltageDropReserveInPercent: number, supplySecondaryV1Actual: number): number{
-    let voltageDropReserveInVolts = null;
+  getvoltageDropReserveInVolts(
+    voltageDropReserveInPercent: number | null, 
+    supplySecondaryV1Actual: number | null, 
+    decimalPlaces: number | null, 
+    options: NumberOptions
+  ): number | null {
 
-    if(supplySecondaryV1Actual === null){
-      return voltageDropReserveInVolts!;
-    }
-    else{
-      voltageDropReserveInVolts = supplySecondaryV1Actual * (voltageDropReserveInPercent * 0.01)
-      voltageDropReserveInVolts = this.getUiValue(voltageDropReserveInVolts, 2);
-    }
-    return voltageDropReserveInVolts!;
-  }
+    if(voltageDropReserveInPercent === null || supplySecondaryV1Actual === null || decimalPlaces === null) { return null; }
 
-  getUiValue(value: number, decimalPlaces: number | undefined): number{
-    return decimalPlaceFormatter(value, decimalPlaces);
+    let isValid = this.checkIfVoltageDropReserveInPercentValid(voltageDropReserveInPercent, options);
+
+    if(!isValid) { return null; }
+
+    let voltageDropReserveInVolts = supplySecondaryV1Actual * voltageDropReserveInPercent * 0.01;
+
+    voltageDropReserveInVolts = decimalPlaceFormatter(voltageDropReserveInVolts, decimalPlaces);
+
+    return voltageDropReserveInVolts;
   }
 }

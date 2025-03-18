@@ -49,10 +49,6 @@ export class DistributionBoardFacade {
     this.store.dispatch(DistributionBoardActions.setNoOfWays({noOfWays}));
   }
 
-  updateApplyEnable(isApplyEnabled: boolean): void {
-    // this.store.dispatch(DistributionBoardActions.setApplyEnabled({isApplyEnabled}))
-  }
-
   updateDiversityMode(diversityMode: DiversityMode): void {
     this.store.dispatch(DistributionBoardActions.setDiversityMode({diversityMode}))
   }

@@ -5,7 +5,7 @@
             <label class="label-text-normal" style="line-height: 32px;">{{t('distributionboard.noOfWays.numberOfWays')}}</label>
         </div>
         
-        @let isValidNoOfWays = isNoOfWaysValid(noOfWaysSettings.ways, noOfWaysSettings.opts);
+        @let isValidNoOfWays = isNoOfWaysValid(noOfWaysModel.value, noOfWaysSettings.opts);
 
         <div class="input-container medium" [ngClass]="{'error' : !isValidNoOfWays}">
             
@@ -17,7 +17,7 @@
                 #noOfWaysModel="ngModel"
                 [(ngModel)]="noOfWaysSettings.ways"
                 (input)="onNoOfWaysEditing(noOfWaysModel, noOfWaysSettings.opts)" 
-                (change)="onNoOfWaysEditComplete(noOfWaysSettings.ways, noOfWaysSettings.opts)"
+                (change)="onNoOfWaysEditComplete(noOfWaysModel.value, noOfWaysSettings.opts)"
                 />
         </div>
         @if (validateNoOfWaysModel(noOfWaysModel, noOfWaysSettings.ways, isValidNoOfWays, true, true)) {
