@@ -39,11 +39,7 @@ export interface AssemblyTakeoffPartialState {
 
 export const assemblyTakeoffReducer = createReducer(
   initialState,
-  on(
-    AssemblyAction.assemblySelected, 
-    SharedAssemblyTakeoffAction.takeoffAssembly, 
-    AssemblyAction.designationSelected, 
-    (state, action) => ({
+  on(AssemblyAction.assemblySelected, SharedAssemblyTakeoffAction.takeoffAssembly, (state, action) => ({
     ...state,
     contentCatalog: action.catalog,
     isExistingAssembly: false,

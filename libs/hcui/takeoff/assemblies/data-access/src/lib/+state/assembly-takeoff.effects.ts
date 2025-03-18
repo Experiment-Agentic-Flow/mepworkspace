@@ -28,11 +28,7 @@ export class AssemblyTakeoffEffects {
 
   takeoffLoading$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(
-        AssemblyAction.assemblySelected, 
-        SharedAssemblyTakeoffAction.takeoffAssembly, 
-        AssemblyAction.designationSelected
-      ),
+      ofType(AssemblyAction.assemblySelected, SharedAssemblyTakeoffAction.takeoffAssembly),
       map((action) => CoreTakeoffAction.contentLoading({ catalog: action.catalog, itemId: action.itemId }))
     )
   );
@@ -46,11 +42,7 @@ export class AssemblyTakeoffEffects {
 
   loadAssembly$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(
-        AssemblyAction.assemblySelected, 
-        SharedAssemblyTakeoffAction.takeoffAssembly, 
-        AssemblyAction.designationSelected
-      ),
+      ofType(AssemblyAction.assemblySelected, SharedAssemblyTakeoffAction.takeoffAssembly),
       withLatestFrom(this.stateService.assembliesContentProviders$),
       switchMap(([action, providers]) =>
         providers
@@ -59,7 +51,7 @@ export class AssemblyTakeoffEffects {
           .pipe(
             map((assemblyContent) => {
               let assembly = this.assemblyMapperService.mapContentItemToAssembly(assemblyContent)
-              if (action.name) assembly.description = action.name;
+              if (action.assemblyName) assembly.description = action.assemblyName;
               return AssemblyAction.assemblyLoaded({ assembly: assembly });
             }),
             catchError((error) => {
@@ -229,7 +221,6 @@ export class AssemblyTakeoffEffects {
         AssemblyItemAction.assemblyItemHowManyChanged,
         AssemblyItemAction.assemblyItemHowOftenChanged,
         AssemblyItemAction.assemblyItemMeasureTypeChanged,
-        AssemblyItemAction.assemblyItemCalculationBaseChanged,
         AssemblyItemAction.assemblyItemDeleted,
         AssemblyItemAction.assemblyItemDetailsLoaded,
         AssemblyItemAction.assemblyCustomItemAdded,
@@ -268,7 +259,6 @@ export class AssemblyTakeoffEffects {
         AssemblyItemAction.assemblyItemHowManyChanged,
         AssemblyItemAction.assemblyItemHowOftenChanged,
         AssemblyItemAction.assemblyItemMeasureTypeChanged,
-        AssemblyItemAction.assemblyItemCalculationBaseChanged,
         AssemblyItemAction.assemblyItemDeleted,
         AssemblyItemAction.assemblyCustomItemAdded,
         AssemblyItemAction.assemblyFavoriteItemAdded,
