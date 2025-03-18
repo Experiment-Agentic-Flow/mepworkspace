@@ -15,6 +15,8 @@ import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { CustomItemsTakeoffDetailComponent } from '../custom-items-takeoff-detail/custom-items-takeoff-detail.component';
 import { CustomItemsTakeoffPanelComponent } from './custom-items-takeoff-panel.component';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { signal } from '@angular/core';
 
 describe('CustomItemsTakeoffPanelComponent', () => {
   let component: CustomItemsTakeoffPanelComponent;
@@ -22,9 +24,12 @@ describe('CustomItemsTakeoffPanelComponent', () => {
   let stateServiceStub = MockService(StateService, {
     currencySymbol$: of('USD'),
   });
+  const featureFlagsApi = MockService(FeatureFlagsApi, {
+    getFlagStatus: () => signal(false),
+  });
 
   beforeEach(async () => {
-    const customItemsTakeoffPanelFacade = MockService(CustomItemsTakeoffPanelFacade, { takeoffCommitted() {} });
+    const customItemsTakeoffPanelFacade = MockService(CustomItemsTakeoffPanelFacade, { takeoffCommitted() { } });
 
     await TestBed.configureTestingModule({
       imports: [
@@ -45,7 +50,10 @@ describe('CustomItemsTakeoffPanelComponent', () => {
         MockComponent(WbsExtendedSelectionComponent),
         MockComponent(TakeoffPricingAndLaborComponent),
       ],
-      providers: [{ provide: StateService, useValue: () => stateServiceStub }],
+      providers: [
+        { provide: StateService, useValue: () => stateServiceStub },
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
+      ],
     }).compileComponents();
 
     TestBed.overrideProvider(CustomItemsTakeoffPanelFacade, { useFactory: () => customItemsTakeoffPanelFacade });
