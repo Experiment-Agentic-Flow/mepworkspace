@@ -57,7 +57,12 @@ export class AutocountApiService implements AutocountApi {
   definePrimarySearch(area: PatternSearchArea): void {
     this.autocountFacade.definePrimarySearch(area);
   }
+
   defineSecondarySearch(area: PatternSearchArea): void {
     this.autocountFacade.defineSecondarySearch(area);
+  }
+
+  defineAISymbolRequest(area: PatternSearchArea): void {
+    this.autocountFacade.defineAISymbolRequest(area);
   }
 }

@@ -99,7 +99,8 @@
     "duplicateSuccess": "Offre dupliquée avec succès",
     "doNotCopy": "– Ne copiez pas l'offre –",
     "createFromEstimate": "Copie d'une offre",
-    "invalidCharactersInEstimateName": "Le nom n'est pas valide. Les caractères spéciaux /:* ?\"<>| ne sont pas autorisés lorsqu'un projet est créé avec le même nom."
+    "invalidCharactersInEstimateName": "Le nom n'est pas valide. Les caractères spéciaux /:* ?\"<>| ne sont pas autorisés lorsqu'un projet est créé avec le même nom.",
+    "copyEstimateSuccess":"Offre dupliquée avec succès"
   },
   "status": {
     "draft": "En traitement",
@@ -121,5 +122,9 @@
     "message": "Le projet pour cette offre n'est plus disponible car il a été supprimé dans Trimble Connect. <br><br> Vous pouvez <b>déplacer cette offre vers un autre projet</b> en éditant l'offre.",
     "okButtonMessage": "OK, je comprends"
   },
-  "notInvitedToProject": "Pas invité au projet"
+  "notInvitedToProject": "Pas invité au projet",
+  "copyEstimateWithMcaa": {
+    "invalidMcaaToken": "Le devis contient des éléments de travail MCAA mais il n'y a pas de jeton MCAA valide. Veuillez ajouter le jeton et réessayer.",
+    "addMcaaTokenBtn": "Ajouter un jeton"
+  }
 }

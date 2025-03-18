@@ -1,5 +1,5 @@
 {
-  "name": "api",
+  "name": "hcui-estimates-api",
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/hcui/estimates/api/src",
   "prefix": "mep",
