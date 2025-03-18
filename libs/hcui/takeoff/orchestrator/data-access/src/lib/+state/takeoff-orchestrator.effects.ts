@@ -140,18 +140,21 @@ export class TakeoffOrchestratorEffects {
           .on<{ success: boolean; annotationGroup: AnnotationGroup }>('UpdateTakeoffCompleted')
           .pipe(
             map((updateResultInformation) => {
-              return (
+              return [
                 TakeoffOrchestratorActions.updateTakeoffSuccess({ updateInformation: updateResultInformation }),
                 TakeoffOrchestratorEvents.updateTakeoffCompleted(updateResultInformation.annotationGroup)
-              );
+              ];
             })
           );
 
         const onUpdateTakeoffError$ = hub
-          .on<{ errorMessage: string; annotationGroup: AnnotationGroup  }>('UpdateTakeoffError')
+          .on<{ errorMessage: string; annotationGroup: AnnotationGroup }>('UpdateTakeoffError')
           .pipe(
             map((updateErrorInformation) => {
-              return TakeoffOrchestratorActions.updateTakeoffFailed({ updateErrorInformation: updateErrorInformation });
+              return [
+                TakeoffOrchestratorActions.updateTakeoffFailed({ updateErrorInformation: updateErrorInformation }),
+                TakeoffOrchestratorEvents.updateTakeoffFailed()
+              ];
             })
           );
 
