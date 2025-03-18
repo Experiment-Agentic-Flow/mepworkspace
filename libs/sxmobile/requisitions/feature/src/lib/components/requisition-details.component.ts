@@ -10,13 +10,15 @@ import { ActivatedRoute } from '@angular/router';
   selector: 'mep-requisition-details',
   templateUrl: './requisition-details.component.html',
   styleUrl: './requisition-details.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class RequisitionDetailsComponent implements OnInit, OnDestroy {
   breadCrumbs$: Observable<Breadcrumb[]>;
   showSpinner: boolean = true;
   private readonly unsubscribe$ = new Subject<void>();
   selectedRequisition: RequisitionDetails;
+  readonly RequisitionStatuses = RequisitionStatuses;
+  productImageLoadStateMap = {};
 
   constructor(
     private requisitionsFacade: SxmobileRequisitionsFacade,
@@ -77,5 +79,7 @@ export class RequisitionDetailsComponent implements OnInit, OnDestroy {
     this.requisitionsFacade.resetRequisitionDetails();
   }
 
-  protected readonly RequisitionStatuses = RequisitionStatuses;
+  setImageLoadedState(id: string): void {
+    this.productImageLoadStateMap[id] = true;
+  }
 }

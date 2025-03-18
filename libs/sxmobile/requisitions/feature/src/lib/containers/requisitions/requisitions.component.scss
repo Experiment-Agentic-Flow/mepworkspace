@@ -159,3 +159,11 @@
     }
   }
 }
+
+.skeleton-loader-wrapper:not(:first-child) {
+  margin-left: 8px;
+}
+
+.hide-product-img {
+  display: none;
+}

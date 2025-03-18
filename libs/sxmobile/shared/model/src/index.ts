@@ -11,3 +11,4 @@ export * from './lib/constants/requisition-tabs.const';
 export * from './lib/constants/main-routes.constant';
 export * from './lib/enums/routes.enum';
 export * from './lib/enums/custom-toast-types.enum';
+export * from './lib/enums/skeleton-image-loader.enum';

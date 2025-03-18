@@ -16,6 +16,7 @@ export class DefaultPopupTitleComponent {
   @Input() hideResizeIcon?: boolean = false;
   @Output() expandChange = new EventEmitter<boolean>();
   @ViewChild('titleText') titleText: ElementRef;
+  isProductImageLoaded = false;
 
   constructor(private popupControlService: PopupControlService) {}
 

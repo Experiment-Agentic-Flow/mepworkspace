@@ -11,7 +11,7 @@ import { Urls } from '@hcworkspace/sxmobile/projects/feature';
 
 @Directive({
   selector: '[mepSpinner]',
-  standalone: false
+  standalone: false,
 })
 class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
@@ -170,4 +170,12 @@ describe('RequisitionDetailsComponent', () => {
 
     expect(component.showSpinner).toBe(false);
   }));
+
+  it('should set product image loaded state', () => {
+    component.productImageLoadStateMap = {};
+
+    component.setImageLoadedState('testId');
+
+    expect(component.productImageLoadStateMap['testId']).toBeTruthy();
+  });
 });
