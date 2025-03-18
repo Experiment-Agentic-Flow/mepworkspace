@@ -267,6 +267,7 @@ export class EstimateTakeoffEffects {
             return EstimateTakeoffActions.typicalItemsLoadedSuccess();
           }),
           catchError(() => {
+            this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.insertItem.failedCreateTypical'));
             return of(EstimateTakeoffActions.estimateTakeoffError());
           })
         )

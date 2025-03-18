@@ -740,7 +740,7 @@ describe('EstimateTakeoffEffects', () => {
       expect(emits[0]).toEqual(EstimateTakeoffActions.typicalItemsLoadedSuccess());
     });
 
-    it('should dispatch estimateTakeoffError action on getItemsByAnnotationGroupIds when there is an error thrown by estimateItemService.getItemsByAnnotationGroupIds()', () => {
+    it('should dispatch estimateTakeoffError action and show error message on getItemsByAnnotationGroupIds when there is an error thrown by estimateItemService.getItemsByAnnotationGroupIds()', () => {
       const annotationGroupIds = ['annotationGroup1'];
       actions$.next(EstimateTakeoffActions.getItemsByAnnotationGroupIds({annotationGroupIds}));
 
@@ -751,12 +751,23 @@ describe('EstimateTakeoffEffects', () => {
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       jest.spyOn(estimateItemService, 'getItemsByAnnotationGroupIds').mockReturnValue(throwError(() => errorMessage));
 
+      const translocoService = TestBed.inject(TranslocoService);
+      jest
+        .spyOn(translocoService, 'translate')
+        .mockImplementation((args) => 'estimateTakeoffFeature.insertItem.failedCreateTypical')
+        .mockReturnValue('Failed to create typical');
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = jest.spyOn(toastServiceStub, 'error');
+
       const effect = TestBed.inject(EstimateTakeoffEffects);
 
       const emits = [];
       effect.getItemsByAnnotationGroupIds$.subscribe((action) => emits.push(action));
 
       expect(emits[0]).toEqual(EstimateTakeoffActions.estimateTakeoffError());
+      expect(toastSpy).toHaveBeenCalledTimes(1);
+      expect(toastSpy).toHaveBeenCalledWith('Failed to create typical');
     });
   });
 
