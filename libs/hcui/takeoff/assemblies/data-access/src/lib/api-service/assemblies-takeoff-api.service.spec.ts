@@ -22,8 +22,8 @@ describe('EstimateTakeoffApiService', () => {
     });
   });
 
-  describe('getTypicalRowDetails', () => {
-    it('should call the getTypicalDefinition from the typicals service', () => {
+  describe('getAssemblyContents', () => {
+    it('should call the getAssemblyContents from the assemblyTakeoffService service', () => {
       const assembliesTakeoffApiService = TestBed.inject(AssembliesTakeoffApiService);
       const assemblyTakeoffService = TestBed.inject(AssemblyTakeoffService);
       jest.spyOn(assemblyTakeoffService, 'getAssemblyContents').mockReturnValue(of([]));

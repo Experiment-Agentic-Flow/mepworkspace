@@ -29,7 +29,7 @@ import { AssembliesFacade } from './assemblies.facade';
 import { AssembliesHelper } from './assemblies.helper';
 import { ItemConverterFactoryService } from '../services/item-converter-factory,service';
 import { AssembliesContentSearchProviders } from '../services/assemblies-content-search-providers';
-import { AssemblyCategory } from '../util/assembly-category.enum';
+import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 @Injectable()
 export class AssembliesEffects {
