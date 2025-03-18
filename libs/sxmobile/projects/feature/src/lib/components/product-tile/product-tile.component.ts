@@ -22,6 +22,7 @@ export class ProductTileComponent implements OnInit, OnDestroy {
   selectedProject: ProcurementProject;
   selectedList: PurchaseList | PresetList;
   quickList = [];
+  isProductImageLoaded = false;
 
   constructor(
     private projectsFacade: SxmobileProjectsFacade,

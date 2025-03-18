@@ -63,10 +63,17 @@
                 <h3 class="list-description-text">Items ({{ requisition?.items.length ?? '' }})</h3>
                 <div class="requisition-items d-flex flex-nowrap">
                   <ng-container *ngFor="let requisitionItem of requisition?.items">
+                    <div class="skeleton-loader-wrapper" *ngIf="!productImageLoadStateMap[requisitionItem.id]">
+                      <mep-skeleton-image-loader width="56px" height="56px"></mep-skeleton-image-loader>
+                    </div>
+
+
                     <img
                       [src]="requisitionItem?.thumbnail || '/assets/images/placeholder-image.svg'"
                       alt="Product Image"
                       class="img-fluid"
+                      [ngClass]="{ 'hide-product-img': !productImageLoadStateMap[requisitionItem.id] }"
+                      (load)="setImageLoadedState(requisitionItem.id)"
                     />
                   </ng-container>
                 </div>

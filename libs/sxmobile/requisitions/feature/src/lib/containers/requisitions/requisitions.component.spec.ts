@@ -12,7 +12,7 @@ import { Router } from '@angular/router';
 
 @Directive({
   selector: '[mepSpinner]',
-  standalone: false
+  standalone: false,
 })
 class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
@@ -193,6 +193,29 @@ describe('RequsitionsComponent', () => {
       component.onItemClick(requisitionId);
 
       expect(navigateSpy).toHaveBeenCalledWith(['requisitions', requisitionId]);
+    });
+  });
+
+  describe('setImageLoadedState', () => {
+    it('should set product image loaded state', () => {
+      component.productImageLoadStateMap = {};
+
+      component.setImageLoadedState('testId');
+
+      expect(component.productImageLoadStateMap['testId']).toBeTruthy();
+    });
+  });
+
+  describe('clearProductImageLoadStateMap', () => {
+    it('should clear image loaded state', () => {
+      component.productImageLoadStateMap = {
+        key1: 'testId',
+        key2: 'testId2',
+      };
+
+      component.clearProductImageLoadStateMap();
+
+      expect(Object.keys(component.productImageLoadStateMap).length).toEqual(0);
     });
   });
 });

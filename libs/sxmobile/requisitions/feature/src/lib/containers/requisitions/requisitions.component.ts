@@ -10,7 +10,7 @@ import { requisitionTabsConst } from '@hcworkspace/sxmobile/shared/model';
   selector: 'mep-requisitions',
   templateUrl: './requisitions.component.html',
   styleUrl: './requisitions.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class RequisitionsComponent implements OnDestroy, OnInit {
   private unsubscribe$ = new Subject<void>();
@@ -34,6 +34,7 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
   activeTabId: number;
   activeTabName: string = this.tabs.find((tab) => tab.id === this.activeTabId)?.label;
   requisitionItems$: Observable<Paginated<RequisitionDetails>>;
+  productImageLoadStateMap = {};
 
   constructor(
     private requisitionsFacade: SxmobileRequisitionsFacade,
@@ -70,13 +71,16 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
   }
 
   onTabChange(index: number) {
-    this.activeTabId = index;
-    this.requisitionsFacade.setActiveTabId(index);
+    if (this.activeTabId !== index) {
+      this.activeTabId = index;
+      this.requisitionsFacade.setActiveTabId(index);
+      this.clearProductImageLoadStateMap();
 
-    const selectedTab = this.tabs.find((tab) => tab.id === index);
+      const selectedTab = this.tabs.find((tab) => tab.id === index);
 
-    if (selectedTab) {
-      this.activeTabName = selectedTab.label;
+      if (selectedTab) {
+        this.activeTabName = selectedTab.label;
+      }
     }
   }
 
@@ -110,6 +114,7 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
   onPageChange(event: CustomEvent) {
     this.paginationDetails.pageNumber = event.detail;
 
+    this.clearProductImageLoadStateMap();
     this.loadRequisitions(this.activeTabName?.toLowerCase());
   }
 
@@ -117,5 +122,13 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
     this.requisitionsFacade.setSelectedRequisitionId(requisitionId);
 
     this.router.navigate(['requisitions', requisitionId]);
+  }
+
+  setImageLoadedState(id: string): void {
+    this.productImageLoadStateMap[id] = true;
+  }
+
+  clearProductImageLoadStateMap(): void {
+    this.productImageLoadStateMap = {};
   }
 }
