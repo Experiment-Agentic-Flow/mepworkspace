@@ -7,6 +7,7 @@ import { ContentCatalog } from '@hcworkspace/hcui/takeoff/core/model';
 import { Subject, of } from 'rxjs';
 import { distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 @Component({
   selector: 'mep-assembly-takeoff-detail',
@@ -17,7 +18,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 })
 export class AssemblyTakeoffDetailComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;
-  @Input() isDesignation = false;
+  @Input() assemblyCategory: AssemblyCategory;
   isDestroyed$ = new Subject<void>();
   initialDescription: string;
   changedToEstimateAssembly = false;
