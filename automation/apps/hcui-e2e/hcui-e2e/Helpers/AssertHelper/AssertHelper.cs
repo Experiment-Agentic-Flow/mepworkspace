@@ -2,6 +2,7 @@ using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.Estimates;
 using hcui_e2e.Pages.ItemLibrary;
+using hcui_e2e.Pages.NavigationMenu;
 using hcui_e2e.Pages.Summary;
 using hcui_e2e.TestData;
 using MEP.automation.core.Pages;
@@ -22,16 +23,18 @@ namespace hcui_e2e.Helpers.AssertHelper
     private EstimatesPage _estimatesPage;
     private int[] xyCoords = { 0, 0, 348, 0 };
     private ItemsPage _itemsPage;
+    private NavigationMenuPage _navigationMenuPage;
     private ProjectFields projectFields = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"../../../TestData/ProjectData.json"))[0];
     private ProjectHelper _projectHelper;
     private Spinners _spinner;
     private SummaryPage _summaryPage;
     private int index = 0;
 
-    public AssertHelper(AuditTrailPage auditTrailPage, ProjectHelper projectHelper, SummaryPage summaryPage, ItemsPage ItemsPage, Spinners spinner, ContentSearchPage contentSearchPage, EstimatesPage estimatesPage)
+    public AssertHelper(AuditTrailPage auditTrailPage, NavigationMenuPage navigationMenuPage, ProjectHelper projectHelper, SummaryPage summaryPage, ItemsPage ItemsPage, Spinners spinner, ContentSearchPage contentSearchPage, EstimatesPage estimatesPage)
     {
       _auditTrailPage = auditTrailPage;
       _contentSearchPage = contentSearchPage;
+      _navigationMenuPage = navigationMenuPage;
       _projectHelper = projectHelper;
       _spinner = spinner;
       _itemsPage = ItemsPage;
@@ -569,6 +572,7 @@ namespace hcui_e2e.Helpers.AssertHelper
         }
       }
     }
+
     public void AssertHelper_TypicalItems_SummaryGrid(EstimateLineItemData summaryGridData, int lineItemRowindex, bool scrollRequired = false)
     {
       var assertionFailures = new List<string>();
@@ -618,6 +622,24 @@ namespace hcui_e2e.Helpers.AssertHelper
       {
         throw new AggregateException("One or more assertion errors occurred:", assertionFailures.Select(f => new Exception(f)));
       }
+    }
+
+    public void VerifyCompanyValuesAreUpdatedWithUserValuesInSummmary(string regionIndustry, EstimateLineItemData userValueData, bool graphicalTakeOff = false)
+    {
+      AssertHelper_SummaryGrid(userValueData, 0);
+      Assert.Equal(userValueData.TotalPriceInFooter, _summaryPage.ReturnTotalPriceInFooter());
+      Assert.Equal(userValueData.TotalLabor, _summaryPage.ReturnTotalLaborInFooter());
+
+      if (graphicalTakeOff)
+      {
+        _navigationMenuPage.ClickTakeoffGraphicalLink();
+      }
+      else
+      {
+        _navigationMenuPage.ClickTakeoffLink();
+      }
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      AssertHelper_AuditTrailGrid(regionIndustry, userValueData, 0);
     }
   }
 }

@@ -888,15 +888,15 @@
     "Material": "Aluminum",
     "TotalPrice": "50.94",
     "TotalLabor": "1.000",
-    "TotalPriceInFooter": "$66.22",
-    "TotalLaborInFooter": "1.229"
+    "TotalPriceInFooter": "$75.99",
+    "TotalLaborInFooter": "1.226"
   },
   // 61
   // Summary Group by Material Graphical - Value as Copper
   {
     "Material": "Copper",
-    "TotalPrice": "15.28",
-    "TotalLabor": "0.229",
+    "TotalPrice": "25.05",
+    "TotalLabor": "0.226",
     "TotalPriceInFooter": "$76.53",
     "TotalLaborInFooter": "1.250"
   },
@@ -920,5 +920,80 @@
     "TotalPrice": "189.33",
     "TotalLabor": "0.000",
     "Notification": "Net Price set by Supplier Pricing"
+  },
+  // 63 User price trade service item
+  {
+    "ItemType": "Male Adapter",
+    "CatalogNumber": "077724",
+    "Count": "10.00",
+    "Drawing": "No drawing",
+    "ItemDescription": "Male Adapter - PVC Socket to Box",
+    "Size": "1-1/4\"",
+    "Manufacturer": "Ipex",
+    "Supplier": "",
+    "QuoteRequest": "",
+    "Quantity": "10.00",
+    "Price": "758.23",
+    "DiscountMultiplier": "0.003",
+    "Length": "",
+    "NetPrice": "2.54",
+    "Origin": "Manual",
+    "Source": "Trade Service",
+    "Labor": "12.000",
+    "PriceUnit": "100",
+    "LaborUnit": "100",
+    "TotalPrice": "0.25",
+    "TotalLabor": "1.200",
+    "TotalPriceInFooter": "$0.25"
+  },
+  // 64 User labor trade service item
+  {
+    "ItemType": "Male Adapter",
+    "CatalogNumber": "077724",
+    "Count": "10.00",
+    "Drawing": "No drawing",
+    "ItemDescription": "Male Adapter - PVC Socket to Box",
+    "Size": "1-1/4\"",
+    "Manufacturer": "Ipex",
+    "Supplier": "",
+    "QuoteRequest": "",
+    "Quantity": "10.00",
+    "Price": "758.23",
+    "DiscountMultiplier": "1.000",
+    "Length": "",
+    "NetPrice": "758.23",
+    "Origin": "Manual",
+    "Source": "Trade Service",
+    "Labor": "5.000",
+    "PriceUnit": "100",
+    "LaborUnit": "100",
+    "TotalPrice": "75.82",
+    "TotalLabor": "0.500",
+    "TotalPriceInFooter": "$75.82"
+  },
+  // 65 User discount multiplier trade service item
+  {
+    "ItemType": "Male Adapter",
+    "CatalogNumber": "077724",
+    "Count": "2.00",
+    "Drawing": "SinglePage",
+    "ItemDescription": "Male Adapter - PVC Socket to Box",
+    "Size": "1-1/4\"",
+    "Manufacturer": "Ipex",
+    "Supplier": "",
+    "QuoteRequest": "",
+    "Quantity": "2.00",
+    "Price": "758.23",
+    "DiscountMultiplier": "0.001",
+    "Length": "",
+    "NetPrice": "0.76",
+    "Origin": "Manual",
+    "Source": "Trade Service",
+    "Labor": "12.000",
+    "PriceUnit": "100",
+    "LaborUnit": "100",
+    "TotalPrice": "0.02",
+    "TotalLabor": "0.240",
+    "TotalPriceInFooter": "$0.02"
   }
 ]

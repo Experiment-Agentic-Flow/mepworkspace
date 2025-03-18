@@ -276,6 +276,7 @@ describe('WbsHierarchy ', () => {
     let wbsTypeDto1 =  new WbsTypeDto();
     wbsTypeDto1.id = "wt1";
     wbsTypeDto1.code = "code1";
+    wbsTypeDto1.parentWorkBreakDownTypeId = "wt_hier";    
     wbsTypeDto1.rootWorkBreakDownTypeId ="wt_hier";
 
     let wbsTypeDto2 =  new WbsTypeDto();
@@ -287,8 +288,14 @@ describe('WbsHierarchy ', () => {
     let result = WbsHierarchy.getHierarchiesFromWbsTypeDtos([wbsTypeDto, wbsTypeDto1, wbsTypeDto2]);
     expect(result[0].wbsTypes.length).toBe(2);
 
+    // this gets changed by getHierarchiesFromWbsTypeDtos, restore
+    wbsTypeDto1.parentWorkBreakDownTypeId = "wt_hier";
+
     result = WbsHierarchy.getHierarchiesFromWbsTypeDtos([wbsTypeDto, wbsTypeDto1, wbsTypeDto2], ["wt_hier"]);
     expect(result[0].wbsTypes.length).toBe(2);
+
+    // this gets changed by getHierarchiesFromWbsTypeDtos, restore
+    wbsTypeDto1.parentWorkBreakDownTypeId = "wt_hier";    
 
     result = WbsHierarchy.getHierarchiesFromWbsTypeDtos([wbsTypeDto, wbsTypeDto1, wbsTypeDto2], ["wt_hier_no"]);
     expect(result.length).toBe(0);
@@ -308,5 +315,25 @@ describe('WbsHierarchy ', () => {
 
     result = WbsHierarchy.createSimpleHierarchy("hello", 2, "clientid");
     expect(result.wbsTypeClient).toBe(WbsTypeClients.estimate);
+  });
+
+  it('should ensureWbsTypeOrder', () => {
+    let result = WbsHierarchy.createSimpleHierarchy("simple", 3);
+    let wbsTypes: WbsTypeDto[] = [];
+    
+    // set up like it would come in from service
+    result.wbsTypes[0].wbsTypeDto.parentWorkBreakDownTypeId = result.wbsHierarchyTypeDto.id;
+
+    // make a scrambled order
+    wbsTypes.push(result.wbsTypes[0].wbsTypeDto);
+    wbsTypes.push(result.wbsTypes[2].wbsTypeDto);
+    wbsTypes.push(result.wbsHierarchyTypeDto);
+    wbsTypes.push(result.wbsTypes[1].wbsTypeDto);
+
+    let reordered = WbsHierarchy.ensureWbsTypeOrder(wbsTypes);
+    expect(WbsTypeDto.isHierarchyWbsType(reordered[0])).toBe(true);
+    expect(reordered[1].parentWorkBreakDownTypeId).toBe(reordered[0].id);
+    expect(reordered[2].parentWorkBreakDownTypeId).toBe(reordered[1].id);
+    expect(reordered[3].parentWorkBreakDownTypeId).toBe(reordered[2].id);
   });
 });

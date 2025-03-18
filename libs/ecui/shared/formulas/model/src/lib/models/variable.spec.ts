@@ -16,7 +16,8 @@ describe('variable', () => {
   it('should create variable', () => {
     const variable = new Variable();
     expect(variable).toBeTruthy();
-    expect(variable.choices).toBeUndefined();
+    expect(variable.choices).toBeDefined();
+    expect(variable.choices.length).toBe(0);
   });
 
   it('should check simple static methods on variable', () => {

@@ -12,4 +12,5 @@ export interface Template {
 export enum TemplateOptions {
   saveAs = 'saveAs',
   saveChanges = 'saveChanges',
+  discardChanges = 'discardChanges'
 }

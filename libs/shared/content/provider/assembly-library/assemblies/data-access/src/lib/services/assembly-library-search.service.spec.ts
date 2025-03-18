@@ -143,6 +143,7 @@ describe('AssemblyLibrarySearchService', () => {
     it('should get root folders based on the path', () => {
       const httpTestingController = TestBed.inject(HttpTestingController);
       const listManagerBaseURI = TestBed.inject(LIST_MANAGER_BASE_URI);
+      const categoryId = 'Estimating:Assemblies';
       const assemblies = 'Estimating%3AAssemblies';
       const rootFolders: AssemblyLibraryFolderResponse[] = [
         {
@@ -163,7 +164,7 @@ describe('AssemblyLibrarySearchService', () => {
 
       const emits = [];
       const subject = TestBed.inject(AssemblyLibrarySearchService);
-      subject.getRootFolders().subscribe((response) => emits.push(response));
+      subject.getRootFolders(categoryId).subscribe((response) => emits.push(response));
 
       const expectedUrl = `${listManagerBaseURI}/contentlist/lists?`;
       const expectedUrlWithParams = `${expectedUrl}Categories=${assemblies}`;
@@ -181,6 +182,7 @@ describe('AssemblyLibrarySearchService', () => {
     it('should get folders by the parent id', () => {
       const httpTestingController = TestBed.inject(HttpTestingController);
       const listManagerBaseURI = TestBed.inject(LIST_MANAGER_BASE_URI);
+      const categoryId = 'Estimating:Assemblies';
       const assemblies = 'Estimating%3AAssemblies';
       const parentId = 'parent-id';
       const folders: AssemblyLibraryFolderResponse[] = [
@@ -202,7 +204,7 @@ describe('AssemblyLibrarySearchService', () => {
 
       const emits = [];
       const subject = TestBed.inject(AssemblyLibrarySearchService);
-      subject.getFoldersByParentId(parentId).subscribe((response) => emits.push(response));
+      subject.getFoldersByParentId(parentId, categoryId).subscribe((response) => emits.push(response));
 
       const expectedUrl = `${listManagerBaseURI}/contentlist/lists?`;
       const expectedUrlWithParams = `${expectedUrl}Categories=${assemblies}&ParentId=${parentId}`;
