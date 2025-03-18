@@ -54,6 +54,7 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
+import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -144,6 +145,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private authenticateApi: AuthenticateApi,
     private estimatesApi: EstimatesApi,
     private hcuiWbsApi: HcuiWbsApi,
+    private takeoffWbsBuilderService: TakeoffWbsBuilderService
   ) {
     this.estimateTakeoffFacade.clearAuditTrailExpandedRowDetails();
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
@@ -758,30 +760,12 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       return;
     }
 
-    if (this.isTruEst_DEV_ImproveWBS_TakeoffPanel()) {
+    if (this.isTruEst_DEV_ImproveWBS_TakeoffPanel() && this.checkEditColumnDataFieldForWbs(event.column.dataField)) {
       const treeName = event.column.dataField;
-      let treeId;
-      let selectedWbsTag;
 
-      if (!event.data[treeName]) {
-        treeId = this.estimateWbsTrees.find((tree) => tree.name === this.getWbsTreeNameFromDatafield(treeName))?.id;
+      const tree = this.estimateWbsTrees.find((tree) => tree.name === this.getWbsTreeNameFromDatafield(treeName));
 
-        selectedWbsTag = {
-          treeId: treeId,
-          treeName: treeName,
-        } as WbsNodeExtended;
-      } else {
-        treeId = event.data.wbsMetadata[treeName]?.treeId;
-        const forestId = event.data.wbsMetadata[treeName]?.forestId;
-        const nodeName = event.data[event.column.dataField];
-
-        selectedWbsTag = {
-          treeId: treeId,
-          treeName: treeName,
-          nodeName: nodeName,
-          forestId: forestId,
-        } as WbsNodeExtended;
-      }
+      const selectedWbsTag = this.takeoffWbsBuilderService.getWbsTagsForLineItems([event.data], [tree]).shift();
 
       this.hcuiWbsApi.setSelectedTags([selectedWbsTag]);
     }
@@ -951,6 +935,21 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const selectedRowsData = dxGridInstance.getSelectedRowsData();
 
     return cloneDeep(selectedRowsData);
+  }
+
+  private checkEditColumnDataFieldForWbs(dataField: string) {
+    switch (dataField) {
+      case 'workBreakdown1':
+        return true;
+      case 'workBreakdown2':
+        return true;
+      case 'workBreakdown3':
+        return true;
+      case 'workBreakdown4':
+        return true;
+      default:
+        return false;
+    }
   }
 
   ngOnDestroy() {
