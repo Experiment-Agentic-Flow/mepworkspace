@@ -17,6 +17,7 @@ import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assem
 import { AssemblyTakeoffPanelComponent } from './assembly-takeoff-panel.component';
 import { signal } from '@angular/core';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('AssemblyTakeoffPanelComponent', () => {
   const assemblyFacade = MockService(AssemblyFacade, { takeoffCommitted: () => {} });
@@ -24,6 +25,10 @@ describe('AssemblyTakeoffPanelComponent', () => {
     get currency() {
       return signal(null);
     },
+  });
+
+  const featureFlagsApi = MockService(FeatureFlagsApi, {
+    getFlagStatus: () => signal(false),
   });
 
   beforeEach(async () => {
@@ -49,7 +54,8 @@ describe('AssemblyTakeoffPanelComponent', () => {
       ],
       providers: [
         { provide: AssemblyFacade, useFactory: () => assemblyFacade },
-        { provide: EstimatesApi, useFactory: () => estimatesApi}
+        { provide: EstimatesApi, useFactory: () => estimatesApi},
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
       ],
     })
       .overrideComponent(AssemblyTakeoffPanelComponent, {
