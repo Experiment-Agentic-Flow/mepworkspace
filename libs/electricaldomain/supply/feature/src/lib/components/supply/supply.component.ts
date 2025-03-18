@@ -10,11 +10,13 @@ import { SupplyEntity, SupplyFacade, ViewSupply, initializeSupply, updateSupply 
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
-import { isConnectionType3Phase, } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { isConnectionType3Phase, provideUiConfig, } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
 import { Observable, of } from 'rxjs';
-import { loader } from '../../transloco.scope';
+import { loader, providerUiConfig } from '../../transloco.scope';
 import { UiconfigDirective } from 'electricaldomain-common-directives';
+import { customerConfigRoute } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
 
 defineCustomElements();
 
@@ -44,12 +46,14 @@ defineCustomElements();
       scope: 'common',
       loader: loader,
     }),
+    provideUiConfig(...providerUiConfig)
   ]
 })
 export class SupplyComponent implements OnInit {
 
   constructor(private supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>,
-    private route: ActivatedRoute, private saveService: ProtectivedeviceSaveService, translocoService: TranslocoService) {
+    private route: ActivatedRoute, private saveService: ProtectivedeviceSaveService, translocoService: TranslocoService,
+    private uiConfigReaderService : UiConfigReaderService) {
     this.supplies = [];
     this.supply = {};
     this.supplyEntity = {};
@@ -83,7 +87,12 @@ export class SupplyComponent implements OnInit {
     this.hasConnectionAndVoltageValidationErrorsSignal = supplyFacade.hasConnectionAndVoltageValidationErrorsSignal;
     this.hasFaultConditionsValidationErrorsSignal = supplyFacade.hasFaultConditionsValidationErrorsSignal;
     
-    this.isApplyEnabledSignal = supplyFacade.isApplyEnabledSignal;    
+    this.isApplyEnabledSignal = supplyFacade.isApplyEnabledSignal;   
+    //TODO: Move this to service?
+    let configKey = route.snapshot.queryParamMap.get(customerConfigRoute) ?? "";
+    if (configKey.length > 0) {
+      this.uiConfigReaderService.setClientConfiguration(configKey);
+    } 
   }
 
   supplies: SupplyEntity[];
