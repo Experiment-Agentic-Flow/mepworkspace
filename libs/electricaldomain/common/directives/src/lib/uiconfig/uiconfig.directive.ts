@@ -1,6 +1,6 @@
 import { Directive, Inject, Input, OnDestroy, OnInit, Optional, TemplateRef, ViewContainerRef } from '@angular/core';
 import { UiConfigReaderService } from '../services/uiconfigreader.services';
-import { Observable, Subscription } from 'rxjs';
+import { Observable, of, Subscription } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
 import { customerConfigRoute, UICONFIG_TOKEN } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { LoadedUiConfig, ProviderUiConfig, UiConfig } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
@@ -24,7 +24,10 @@ export class UiconfigDirective implements OnInit, OnDestroy {
     private vcr: ViewContainerRef,
     @Optional() @Inject(UICONFIG_TOKEN) private uiConfig : ProviderUiConfig[] ) {
     this.configKey = route.snapshot.queryParamMap.get(customerConfigRoute) ?? "";
-    let v1 = toSignal(this.resolveLoader(this.uiConfig, this.configKey));
+    if(this.configKey.length > 0){
+      let v1 = toSignal(this.resolveLoader(this.uiConfig, this.configKey));
+    }
+    
   }
 
   ngOnInit() {
@@ -58,14 +61,14 @@ export class UiconfigDirective implements OnInit, OnDestroy {
     this.subs$.unsubscribe();
   }
 
-  private resolveLoader(provider: ProviderUiConfig[], client: string) : Observable<LoadedUiConfig>{
-    return this.service.load(client, provider.find(x => x.client === client)!.loader); //TODO: Add better undefined check
-    //return this.service.reinitialize(client, provider.find(x => x.client === client)!.loader); //TODO: Add better undefined check
+  private resolveLoader(provider: ProviderUiConfig[], client: string): Observable<LoadedUiConfig> {
+    if (client.length > 0) {
+      const clientUiProvider = provider.find(x => x.client === client);
+      if (clientUiProvider !== undefined) {
+        return this.service.load(client, clientUiProvider.loader); //TODO: Add better undefined check  
+      }
+    }
+    return of({});
   }
-
-  // private resolveLoader(provider: ProviderUiConfig[], client: string) : Observable<LoadedUiConfig>{
-  //   //return this.service.load(client, provider.find(x => x.client === client)!.loader); //TODO: Add better undefined check
-  //   return this.service.reinitialize(client, provider.find(x => x.client === client)!.loader); //TODO: Add better undefined check
-  // }
 
 }
