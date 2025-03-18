@@ -1,7 +1,8 @@
 import { NgModel, ValidationErrors } from '@angular/forms';
 import { TranslocoService, isNumber } from "@ngneat/transloco";
 import { Observable, throwError } from "rxjs";
-import { DefaultRegulation, ElectricalConnectionType, NumberOptions, ProtectiveDevice, Regulation, RegulatoryAuthority, SelectionOption, SystemEarthing } from './common.models';
+import { ConfigProvider, DefaultRegulation, ElectricalConnectionType, NumberOptions, ProtectiveDevice, ProviderUiConfig, Regulation, RegulatoryAuthority, SelectionOption, SystemEarthing } from './common.models';
+import { supportedClientCfgs, UICONFIG_TOKEN } from './common.constants';
 
 /**
 * Determines the Phase count of the ConnectionType
@@ -500,4 +501,33 @@ export function convertRegulationToRegAuth (regulation: Regulation | null | unde
 
   return RegulatoryAuthority.UKAMD2;
 
+}
+
+// export function provideUiConfig(configPath: string) {
+//   const loader = supportedClientCfgs.reduce((acc: any, client) => {
+//     acc[client] = () => import(`${configPath}/${client}.json`);
+//     return acc;
+//   }, {});
+
+//   return {
+//     provide: UICONFIG_TOKEN,
+//     useValue: loader,
+//     multi: true
+//   }    
+// }
+
+export function provideUiConfig( ...provider: ProviderUiConfig[]) {
+  return provider.map(prov => ({
+    provide: UICONFIG_TOKEN,
+    useValue: prov,
+    multi: true
+  }));    
+}
+
+export function provideUiConfiguration(...provider: ConfigProvider[]){
+  return provider.map((prov) => ({
+    provide: UICONFIG_TOKEN,
+    useValue: prov,
+    multi: true
+  }));    
 }

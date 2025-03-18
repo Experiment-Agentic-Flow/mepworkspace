@@ -1,6 +1,6 @@
 import { inject, Injectable, DestroyRef } from "@angular/core";
-import { LoadedUiConfig, UiConfig } from "libs/electricaldomain/common/data-access/src/lib/common.models";
-import { catchError, from, Observable, of, shareReplay, tap } from "rxjs";
+import { LoadedUiConfig, UiConfig, UiLoader } from "libs/electricaldomain/common/data-access/src/lib/common.models";
+import { catchError, from, Observable, of, shareReplay, tap, withLatestFrom } from "rxjs";
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { customerConfigRoute } from "libs/electricaldomain/common/data-access/src/lib/common.constants";
 
@@ -12,9 +12,12 @@ export class UiConfigReaderService {
   private configs = new Map<string, UiConfig>();
   private cache = new Map<string, Observable<LoadedUiConfig>>();
   private destroyRef = inject(DestroyRef);
+  private clientCfg: string;
 
   constructor() {
     this.configs$ = of(this.configs);
+    this.clientCfg = '';
+
     this.destroyRef.onDestroy(() => {
       // As a root provider, this service is destroyed with when the application is destroyed.
       // Cached values retain `this`, causing circular references that block garbage collection,
@@ -24,7 +27,7 @@ export class UiConfigReaderService {
   }
 
   // Method to load the client configuration mentioned in the provided loader
-  load(client: string, inlineLoader: Promise<LoadedUiConfig>): Observable<LoadedUiConfig> {
+  load(client: string, inlineLoader: UiLoader): Observable<LoadedUiConfig> {
     if (!client || client.length <= 0) {
       return of({});
     }
@@ -33,7 +36,8 @@ export class UiConfigReaderService {
     if (cached) {
       return cached;
     }
-    var loadConfig$ = from(inlineLoader);
+    let loaderClient = inlineLoader;
+    var loadConfig$ = from(loaderClient);
     this.cache.set(client, loadConfig$);
     const load$ = loadConfig$.pipe(
       tap(
@@ -49,22 +53,90 @@ export class UiConfigReaderService {
       }),
       shareReplay(1),
       takeUntilDestroyed(this.destroyRef),
-    )
+    );
     return load$;
   }
 
-  getUiConfig(key: string | undefined): UiConfig {
+  async reinitialize(client: string, inlineLoader: UiLoader) {
+    if (!client || client.length <= 0) {
+      return of({});
+    }
+
+    const cached = this.cache.get(client);
+    if (cached) {
+      return cached;
+    }
+    let loaderClient = inlineLoader;
+    var loadConfig$ = from(loaderClient);
+    this.cache.set(client, loadConfig$);
+    const load$ = await loadConfig$.pipe(
+      tap(
+        (cfg) => {
+          for (const [key, value] of Object.entries(flattenToUiConfig(cfg))) {
+            this.configs.set(key, value);
+          }
+        }
+      ),
+      catchError((error) => {
+        console.log(`Error while trying to load "${client}"`, error);
+        return of({});
+      }),
+      shareReplay(1),
+      takeUntilDestroyed(this.destroyRef),
+    );
+    return load$;
+  }
+
+  getUiConfig(key: string | undefined ): UiConfig {
+
     if (key) {
       const val = this.configs.get(key);
       if (val !== undefined) {
         return val;
       }
     }
-    return {
-      visible: true
-    };
+
+    if (this.clientCfg.length > 0) {
+      const configsForClient$ = this.cache.get(this.clientCfg);
+      if (configsForClient$) {
+        const subs$ = configsForClient$.pipe(
+          tap(
+            (cfg) => {
+              for (const [key, value] of Object.entries(flattenToUiConfig(cfg))) {
+                this.configs.set(key, value);
+              }
+            }
+          ),
+          catchError((error) => {
+            console.log(`Error while trying to load "${this.clientCfg}"`, error);
+            return of({});
+          }),
+          shareReplay(1),
+          takeUntilDestroyed(this.destroyRef),
+        ).subscribe(() => {
+          if (key) {
+            const val = this.configs.get(key);
+            if (val !== undefined) {
+              return val;
+            }
+          }
+          return {
+            visible: true
+          };
+        });
+      }
+    }
+      return {
+        visible: true
+      };
+    }
+
+    setClientConfiguration(clientCfg: string){
+      this.clientCfg = clientCfg;
+    }
+
+
   }
-}
 
 export function unflatten(obj: LoadedUiConfig): LoadedUiConfig {
   const result: Record<string, unknown> = {};
@@ -90,21 +162,25 @@ export function isObject(item: unknown): item is Record<string, unknown> {
   return !!item && typeof item === 'object' && !Array.isArray(item);
 }
 
-export function flatten(obj: LoadedUiConfig): LoadedUiConfig {
+export function flatten(obj: LoadedUiConfig, clientKey: string): LoadedUiConfig {
   const result: Record<string, unknown> = {};
 
-  function recurse(curr: unknown, prop: string) {
+  function recurse(curr: unknown, prop: string, clientKey: string) {
     if (curr === null) {
       result[prop] = null;
     } else if (isObject(curr)) {
       for (const [key, value] of Object.entries(curr)) {
-        recurse(value, prop ? `${prop}.${key}` : key);
+        let recKey = prop ? `${prop}.${key}` : key;
+        if (clientKey.length > 0) {
+          recKey = `${clientKey}.${recKey}`;
+        }
+        recurse(value, recKey, '');
       }
     } else {
       result[prop] = curr;
     }
   }
-  recurse(obj, '');
+  recurse(obj, '', clientKey);
   return result;
 }
 
