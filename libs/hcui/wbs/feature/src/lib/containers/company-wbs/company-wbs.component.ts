@@ -38,6 +38,7 @@ export class CompanyWbsComponent {
   translationScope: ProviderScope;
   isTranslationLoaded$: Observable<boolean> = of(false);
   readonly hvacIndustryEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_HVAC);
+  wbsInfoMessage: string;
 
   constructor(
     private companyCategoryGridConfig: CompanyCategoryGridConfig,
@@ -79,6 +80,8 @@ export class CompanyWbsComponent {
           data: this.wbsList
         }),
       });
+
+      this.wbsInfoMessage = this.translocoService.translate('wbs.wbsInfoMessage.companyWbsInfo');
     });
   }
 
