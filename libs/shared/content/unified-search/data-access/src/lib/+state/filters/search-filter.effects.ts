@@ -46,11 +46,11 @@ export class SearchFilterEffects extends ScopedEffects {
         if (selectedSearchProvider.searchAdapter.categorySearchLevel === 'all' && selectedFilters.length > 0) {
           return true;
         }
-        
+
         // Only dispatch search action when the selected filter is a leaf node
         const lastSelectedFilter = [...selectedFilters].pop();
         var isLeafFilter = lastSelectedFilter && !lastSelectedFilter.hasChildren;
-        return isLeafFilter; 
+        return isLeafFilter;
       }),
       map(() => SearchFilterActions.filterSearch())
     )
