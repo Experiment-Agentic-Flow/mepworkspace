@@ -8,8 +8,13 @@ namespace hcui_e2e.Pages.FavoritesLists
 {
   public class FavoritesListsPage : BasePageModel
   {
-    public FavoritesListsPage(WebDriverManager webDriverManager) : base(webDriverManager)
+    private readonly WebDriverManager _webDriverManager;
+    private WaitHelper _waitHelper;
+
+    public FavoritesListsPage(WaitHelper waitHelper, WebDriverManager webDriverManager) : base(webDriverManager)
     {
+      _waitHelper = waitHelper;
+      _webDriverManager = webDriverManager;
     }
 
     #region By locators
@@ -123,7 +128,41 @@ namespace hcui_e2e.Pages.FavoritesLists
       ActionsHelper.DragAndDrop(_byfirstFavoriteList, _bySecondFavoriteList, indexSource: dataTestRow, indexTarget: dataTestRow + 1);
     }
 
-    public void EnterListName(string listName) => ActionsHelper.SendKeys(_byListName, listName);
+    public void EnterListName(string listName)
+    {
+      const int maxAttempts = 2;
+      int attempts = 0;
+      bool isTextEntered = false;
+
+      while (attempts < maxAttempts && !isTextEntered)
+      {
+        ActionsHelper.SendKeys(_byListName, listName);
+
+        // Verify that the text has been entered correctly using JavaScript
+        // JavaScript executor is used here because sometimes the standard WebDriver methods
+        // may not accurately reflect the current state of the input field. Using JavaScript
+        // allows us to directly access the value of the input field and ensure it matches
+        // the expected text.
+        // CI/CD Issue: It has been observed that the text is not being entered into the text box
+        // both locally and in the CI/CD pipeline, causing failures in creating estimates, lists, etc.
+        IJavaScriptExecutor js = (IJavaScriptExecutor)_webDriverManager.WebDriver;
+        string enteredText = (string)js.ExecuteScript("return arguments[0].value;", _waitHelper.WaitUntilElementIsVisible(_byListName));
+
+        if (enteredText == listName)
+        {
+          isTextEntered = true;
+        }
+        else
+        {
+          attempts++;
+        }
+      }
+
+      if (!isTextEntered)
+      {
+        throw new Exception("Failed to enter list name after multiple attempts.");
+      }
+    }
 
     public bool IsCreateListButtonEnabled() => ActionsHelper.IsElementEnabled(_byCreateListButton, Times.ONE_SECOND);
 

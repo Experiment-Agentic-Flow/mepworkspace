@@ -16,6 +16,8 @@ import { GridOptionsPopupComponent } from './grid-options-popup.component';
 import { ClipboardInstructionComponent } from './clipboard-instruction/clipboard-instruction.component';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { TablePopupComponent } from './table-popup/table-popup.component';
+import { SelectDialogComponent } from './select-dialog/select-dialog.component';
 
 
 @NgModule({
@@ -23,10 +25,25 @@ import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
         CommonModule, FormsModule, WjGridModule, WjInputModule, TranslocoModule, TranslocoLocaleModule, UiCommonModule, UtilsCommonModule
     ],
     declarations: [
-        InsertColumnComponent, UnitEditorComponent, SpreadsheetComponent, ColumnPopupComponent, GridOptionsPopupComponent, PrintOptionComponent, ClipboardInstructionComponent
+        InsertColumnComponent,
+        UnitEditorComponent,
+        SpreadsheetComponent,
+        ColumnPopupComponent,
+        GridOptionsPopupComponent,
+        PrintOptionComponent,
+        ClipboardInstructionComponent,
+        TablePopupComponent,
+        SelectDialogComponent
     ],
     exports: [
-        InsertColumnComponent, UnitEditorComponent, SpreadsheetComponent, ColumnPopupComponent, GridOptionsPopupComponent, PrintOptionComponent
+        InsertColumnComponent,
+        UnitEditorComponent,
+        SpreadsheetComponent,
+        ColumnPopupComponent,
+        GridOptionsPopupComponent,
+        PrintOptionComponent,
+        TablePopupComponent,
+        SelectDialogComponent
     ]
 })
 export class TwineSpreadsheetModule {}

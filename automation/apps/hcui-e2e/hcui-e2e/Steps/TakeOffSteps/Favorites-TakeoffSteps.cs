@@ -99,7 +99,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
 
       if (dataIndex != -1)
       {
-        _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, estimateLineItems[dataIndex], 0, false, "", false);
+        _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, estimateLineItems[dataIndex], 0, false, "", true);
       }
 
       _projectHelper.DeleteAllProjects();

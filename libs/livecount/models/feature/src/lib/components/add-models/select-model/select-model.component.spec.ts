@@ -4,16 +4,21 @@ import { ModelsFacade, ModelsService } from '@hcworkspace/livecount/models/data-
 import { MockComponent, MockService } from 'ng-mocks';
 import { StateService } from '../../../application-services/state.service';
 import { ProjectFilesSelectorComponent } from '@hcworkspace/shared/platform/project-files/feature';
-import { EMPTY, of } from 'rxjs';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
+import { combineLatest, EMPTY, of } from 'rxjs';
+import { FileProcessingStatus, ProcessedStatusCode, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { MepInfographicCompactComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { DxPopupComponent, DxPopupModule, DxScrollViewComponent } from 'devextreme-angular';
-import { FOLDER_TYPE, FILE_TYPE, ConnectFileOrFolderItem } from '@hcworkspace/shared/estimating/drawings/model';
-import { take } from 'rxjs/operators';
+import { FOLDER_TYPE, FILE_TYPE, ConnectFileOrFolderItem, FileOrFolderSelectionDisabledInfo } from '@hcworkspace/shared/estimating/drawings/model';
+import { map, switchMap, take } from 'rxjs/operators';
 import { FSObject } from 'trimble-connect-sdk';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
+
+const projectsApiMock: { [K in keyof Partial<ProjectsApi>]: jest.SpyInstance } = {
+  getFileProcessingStatus: jest.fn()
+};
 
 describe('SelectModelComponent', () => {
   let component: SelectModelComponent;
@@ -26,6 +31,9 @@ describe('SelectModelComponent', () => {
   beforeEach(async () => {
     modelsFacade = MockService(ModelsFacade);
     spyOnAllFunctions(modelsFacade);
+    projectsApiMock.getFileProcessingStatus.mockReturnValue(of({
+      status: ProcessedStatusCode
+    } as FileProcessingStatus))
 
     modelsService = MockService(ModelsService, {});
     spyOnAllFunctions(modelsService);
@@ -66,6 +74,7 @@ describe('SelectModelComponent', () => {
         { provide: ModelsFacade, useValue: modelsFacade },
         { provide: ModelsService, useValue: modelsService },
         { provide: StateService, useValue: stateService },
+        { provide: ProjectsApi, useValue: projectsApiMock }
       ],
     }).compileComponents();
   });
@@ -109,7 +118,7 @@ describe('SelectModelComponent', () => {
 
       component.modelsFilesOrFolders$.pipe(take(1)).subscribe((modelsFilesOrFolders) => {
         expect(modelsFilesOrFolders).toEqual([
-          {
+          expect.objectContaining({
             id: 'File_1_Id',
             name: 'File_1.skp',
             parentId: 'Folder_1_Id',
@@ -118,8 +127,8 @@ describe('SelectModelComponent', () => {
             isAdded: false,
             icon: './assets/shared/images/folder-closed.svg',
             expanded: false,
-          },
-          {
+          }),
+          expect.objectContaining({
             id: 'File_2_Id',
             name: 'File_2.skp',
             parentId: 'Folder_1_Id',
@@ -128,8 +137,8 @@ describe('SelectModelComponent', () => {
             isAdded: false,
             icon: './assets/shared/images/folder-closed.svg',
             expanded: false,
-          },
-          {
+          }),
+          expect.objectContaining({
             id: 'Folder_1_Id',
             name: 'Folder_1',
             parentId: project_root_Id,
@@ -138,8 +147,8 @@ describe('SelectModelComponent', () => {
             isAdded: false,
             icon: './assets/shared/images/folder-closed.svg',
             expanded: false,
-          },
-          {
+          }),
+          expect.objectContaining({
             id: project_root_Id,
             name: 'selected_project_name',
             parentId: undefined, //root folder has no parent
@@ -148,7 +157,7 @@ describe('SelectModelComponent', () => {
             isAdded: false,
             icon: './assets/shared/images/folder-project.svg',
             expanded: true,
-          },
+          }),
         ] as ConnectFileOrFolderItem[]);
         done();
       });
@@ -171,7 +180,7 @@ describe('SelectModelComponent', () => {
 
       component.modelsFilesOrFolders$.pipe(take(1)).subscribe((modelsFilesOrFolders) => {
         expect(modelsFilesOrFolders).toEqual([
-          {
+          expect.objectContaining({
             id: 'File_1_Id',
             name: 'File_1.skp',
             parentId: 'Folder_1_Id',
@@ -180,8 +189,8 @@ describe('SelectModelComponent', () => {
             isAdded: false,
             icon: './assets/shared/images/folder-closed.svg',
             expanded: false,
-          },
-          {
+          }),
+          expect.objectContaining({
             id: 'Folder_1_Id',
             name: 'Folder_1',
             parentId: project_root_Id,
@@ -190,8 +199,8 @@ describe('SelectModelComponent', () => {
             isAdded: false,
             icon: './assets/shared/images/folder-closed.svg',
             expanded: false,
-          },
-          {
+          }),
+          expect.objectContaining({
             id: project_root_Id,
             name: 'selected_project_name',
             parentId: undefined, //root folder has no parent
@@ -200,7 +209,7 @@ describe('SelectModelComponent', () => {
             isAdded: false,
             icon: './assets/shared/images/folder-project.svg',
             expanded: true,
-          },
+          }),
         ] as ConnectFileOrFolderItem[]);
         done();
       });
@@ -219,7 +228,7 @@ describe('SelectModelComponent', () => {
 
       component.modelsFilesOrFolders$.pipe(take(1)).subscribe((modelsFilesOrFolders) => {
         expect(modelsFilesOrFolders).toEqual([
-          {
+          expect.objectContaining({
             id: 'File_1_Id',
             name: 'File_1.skp',
             parentId: 'Folder_1_Id',
@@ -228,8 +237,8 @@ describe('SelectModelComponent', () => {
             isAdded: false,
             icon: './assets/shared/images/folder-closed.svg',
             expanded: false,
-          },
-          {
+          }),
+          expect.objectContaining({
             id: 'File_2_Id',
             name: 'File_2.skp',
             parentId: 'Folder_1_Id',
@@ -238,8 +247,8 @@ describe('SelectModelComponent', () => {
             isAdded: false,
             icon: './assets/shared/images/folder-closed.svg',
             expanded: false,
-          },
-          {
+          }),
+          expect.objectContaining({
             id: 'File_3_Id',
             name: 'File_3.skp',
             parentId: 'Folder_1_Id',
@@ -248,8 +257,8 @@ describe('SelectModelComponent', () => {
             isAdded: false,
             icon: './assets/shared/images/folder-closed.svg',
             expanded: false,
-          },
-          {
+          }),
+          expect.objectContaining({
             id: 'File_11_Id',
             name: 'File_11.skp',
             parentId: 'Folder_1_Id',
@@ -258,8 +267,8 @@ describe('SelectModelComponent', () => {
             isAdded: false,
             icon: './assets/shared/images/folder-closed.svg',
             expanded: false,
-          },
-          {
+          }),
+          expect.objectContaining({
             id: 'Folder_1_Id',
             name: 'Folder_1',
             parentId: project_root_Id,
@@ -268,8 +277,8 @@ describe('SelectModelComponent', () => {
             isAdded: false,
             icon: './assets/shared/images/folder-closed.svg',
             expanded: false,
-          },
-          {
+          }),
+          expect.objectContaining({
             id: project_root_Id,
             name: 'selected_project_name',
             parentId: undefined, //root folder has no parent
@@ -278,8 +287,51 @@ describe('SelectModelComponent', () => {
             isAdded: false,
             icon: './assets/shared/images/folder-project.svg',
             expanded: true,
-          },
+          }),
         ] as ConnectFileOrFolderItem[]);
+        done();
+      });
+    });
+
+    it('should set the selectionDisabled$ observable accurately', (done) => {
+      const folder = { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE } as FSObject;
+      const files = [
+        { id: 'File_1_Id', nm: 'File_1.skp', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_2_Id', nm: 'File_2.skp', pid: 'Folder_1_Id', tp: FILE_TYPE },
+        { id: 'File_3_Id', nm: 'File_3.skp', pid: 'Folder_1_Id', tp: FILE_TYPE },
+      ] as FSObject[]
+      stateService.filesAndFolders$ = of([
+        folder,
+        ...files
+      ]);
+      projectsApiMock
+        .getFileProcessingStatus
+        .mockImplementation((fileId, _) => {
+          return of({
+            fileId,
+            status: fileId === 'File_1_Id' ? ProcessedStatusCode :
+              fileId === 'File_2_Id' ? 99 : -1
+          } as FileProcessingStatus)
+        });
+      const disabledReason = `translated text`;
+      jest.spyOn(TestBed.inject(TranslocoService), 'translate').mockReturnValue(disabledReason);
+
+      createComponent();
+
+      component.modelsFilesOrFolders$.pipe(
+        switchMap(filesOrFolders => {
+          return combineLatest(
+            filesOrFolders
+              .filter(x => x.type === FILE_TYPE)
+              .map(x => x.selectionDisabled$)
+          )
+        })
+      ).subscribe((filesProcessingStatus) => {
+        expect(filesProcessingStatus).toEqual([
+          { disabled: false, disabledReason: '' },
+          { disabled: true, disabledReason },
+          { disabled: true, disabledReason }
+        ] as FileOrFolderSelectionDisabledInfo[]);
         done();
       });
     });
