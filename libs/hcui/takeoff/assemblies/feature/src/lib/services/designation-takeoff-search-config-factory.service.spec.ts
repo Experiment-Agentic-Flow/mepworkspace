@@ -3,8 +3,8 @@ import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
-import { DesignationTakeoffSearchConfigFactoryService } from '../../../../../designations/feature/src/lib/services/designation-takeoff-search-config-factory.service';
 import { WorkbenchAssembliesApi } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/api';
+import { DesignationTakeoffSearchConfigFactoryService } from './designation-takeoff-search-config-factory.service';
 
 describe('DesignationTakeoffSearchConfigFactoryService ', () => {
   beforeEach(() => {

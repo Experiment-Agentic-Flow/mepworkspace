@@ -1,22 +1,11 @@
-import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { DesignationTakeoffSearchConfigFactoryService } from '../../services/designation-takeoff-search-config-factory.service';
-import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/feature';
 import { Observable, take } from 'rxjs';
-import { HcuiTakeoffAssembliesFeatureModule } from '@hcworkspace/hcui/takeoff/assemblies/feature';
 import { AssembliesTakeoffApi } from '@hcworkspace/hcui/takeoff/assemblies/api';
 @Component({
   selector: 'mep-designation-takeoff',
-  standalone: true,
-  imports: [
-    CommonModule,
-    FormsModule,
-    ReactiveFormsModule,
-    HcuiTakeoffCoreFeatureModule,
-    HcuiTakeoffAssembliesFeatureModule
-  ],
+  standalone: false, 
   templateUrl: './designation-takeoff-search.component.html',
   styleUrls: ['./designation-takeoff-search.component.scss'],
 })
