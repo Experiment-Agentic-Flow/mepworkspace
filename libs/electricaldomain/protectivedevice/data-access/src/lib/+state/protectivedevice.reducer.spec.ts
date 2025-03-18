@@ -39,7 +39,8 @@ describe('Protectivedevice Reducer', () => {
           protection: "p1_display",
           ratings: [1, 2, 3, 4],
           hasRcd: true,
-          hasAfdd: true
+          hasAfdd: true,
+          hidden: true,
         }],
         options: {
           categories: [{ value: "c1", count: 1 }],
@@ -499,7 +500,8 @@ describe('Protectivedevice Reducer', () => {
         protection: "p1_display",
         ratings: [1, 2, 3, 4],
         hasRcd: true,
-        hasAfdd: true
+        hasAfdd: true,
+        hidden: true,
       };
 
       const action = getCurrentlySelectedDeviceSuccess({ getDeviceResponse: getDeviceResponse });
