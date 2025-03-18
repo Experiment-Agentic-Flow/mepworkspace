@@ -38,3 +38,6 @@ export const thirdHarmonicL3 = 'thirdHarmonicL3';
 
 export const NoOfWays: string = 'NoOfWays';
 export const noOfWays: string = 'noOfWays';
+
+export const VoltageDropReserve: string = 'VoltageDropReserve';
+export const voltageDropReserveInPercent: string = 'voltageDropReserveInPercent';
