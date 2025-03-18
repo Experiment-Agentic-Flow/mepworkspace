@@ -1,14 +1,43 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { CommonModule } from '@angular/common';
+import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
 import { DesignationTakeoffSearchComponent } from './designation-takeoff-search.component';
+import { DesignationTakeoffSearchConfigFactoryService } from '../../services/designation-takeoff-search-config-factory.service';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/feature';
+import { MockModule, MockService } from 'ng-mocks';
+import { of } from 'rxjs';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('DesignationTakeoffSearchComponent', () => {
   let component: DesignationTakeoffSearchComponent;
   let fixture: ComponentFixture<DesignationTakeoffSearchComponent>;
+  let designationTakeoffSearchConfigFactoryService: DesignationTakeoffSearchConfigFactoryService;
 
   beforeEach(async () => {
+    designationTakeoffSearchConfigFactoryService = MockService(DesignationTakeoffSearchConfigFactoryService, {
+      searchProviderConfigs$: of([]),
+    });
+
     await TestBed.configureTestingModule({
-      imports: [DesignationTakeoffSearchComponent],
+      imports: [
+        DesignationTakeoffSearchComponent,
+        CommonModule,
+        FormsModule,
+        ReactiveFormsModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+        MockModule(HcuiTakeoffCoreFeatureModule),
+      ],
       declarations: [],
+      providers: [
+        { provide: DesignationTakeoffSearchConfigFactoryService, useValue: designationTakeoffSearchConfigFactoryService },
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(DesignationTakeoffSearchComponent);
@@ -18,5 +47,30 @@ describe('DesignationTakeoffSearchComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('ngOnInit', () => {
+    it('should set providerConfigs', () => {
+      const mockConfigs: ContentSearchProviderConfig[] = [
+        { providerName: 'test', providerKey: 'test', searchAdapter: null, components: {} } as ContentSearchProviderConfig,
+      ];
+      designationTakeoffSearchConfigFactoryService.searchProviderConfigs$ = of(mockConfigs);
+
+      component.ngOnInit();
+
+      component.providerConfigs$.subscribe((configs) => {
+        expect(configs).toBeDefined();
+        expect(configs.length).toBe(1);
+        expect(configs[0].providerName).toBe('test');
+      });
+    });
+  });
+
+  describe('onTakeoffClicked', () => {
+    it('should handle takeoff click event', () => {
+      const event = new Event('click');
+      component.onTakeoffClicked(event);
+      // HON-30778 Designation takeoff side panel - add tests
+    });
   });
 });

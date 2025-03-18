@@ -842,4 +842,12 @@ describe('AutocountSidePanelComponent', () => {
       expect(searchResultService.getSearchTitle).toHaveBeenCalledExactlyOnceWith({} as SearchResult);
     });
   });
+
+  describe('onSuggestSymbolClicked', () => {
+    it('should call autocountFacade.drawAISymbolRequest', () => {
+      createComponent();
+      component.onSuggestSymbolClicked();
+      expect(autocountFacade.drawAISymbolRequest).toHaveBeenCalled();
+    });
+  });
 });

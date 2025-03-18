@@ -17,9 +17,9 @@ import { ProjectsAdminComponent } from './components/admin/projects-admin.compon
 
 import { UtilsCommonModule, ModalUrlService } from '@hcworkspace/ecui/utils-common';
 import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
-import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { canActivateWithValidAuthentication } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 
-const authGuards: any[] = [MepAuthenticateGuard];
+const authGuards: any[] = [canActivateWithValidAuthentication];
 
 export const projectsRoutes: Route[] = [
   { path: '', component: ProjectsComponent, canActivate: [...authGuards] },
