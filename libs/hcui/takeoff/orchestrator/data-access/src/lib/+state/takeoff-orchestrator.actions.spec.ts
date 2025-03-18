@@ -177,4 +177,49 @@ describe('TakeoffOrchestrator Actions', () => {
   it('should return updateScaleCompleted action', () => {
     expect(TakeoffOrchestratorActions.updateScaleCompleted().type).toBe('[TakeoffOrchestrator] Update Estimate Line Items Scale Completed');
   });
+
+  it('should return updateTakeoff action', () => {
+    expect(
+      TakeoffOrchestratorActions.updateTakeoff({
+        updateTakeoffInformation: {
+          estimateId: 'estimateId',
+          estimateLineItemQuantityUpdates: [{
+            estimateLineItemId: 'lineItemId',
+            length: 10,
+            count: 2,
+            quantity: 20
+          }],
+          annotationUpdates: []
+        }
+      }).type
+    ).toBe('[TakeoffOrchestrator] Update Takeoff');
+  });
+
+  it('should return updateTakeoffCompleted action', () => {
+    expect(TakeoffOrchestratorActions.updateTakeoffCompleted().type).toBe(
+      '[TakeoffOrchestrator] Update Takeoff Completed'
+    );
+  });
+
+  it('should return updateTakeoffSuccess action', () => {
+    expect(
+      TakeoffOrchestratorActions.updateTakeoffSuccess({
+        updateInformation: {
+          success: true,
+          annotationGroup: {} as any
+        }
+      }).type
+    ).toBe('[TakeoffOrchestrator] Update Takeoff Success');
+  });
+
+  it('should return updateTakeoffFailed action', () => {
+    expect(
+      TakeoffOrchestratorActions.updateTakeoffFailed({
+        updateErrorInformation: {
+          errorMessage: 'error',
+          annotationGroup: {} as any
+        }
+      }).type
+    ).toBe('[TakeoffOrchestrator] Update Takeoff Failed');
+  });
 });
