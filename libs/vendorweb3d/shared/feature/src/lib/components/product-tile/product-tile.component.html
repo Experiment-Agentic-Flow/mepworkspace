@@ -1,17 +1,31 @@
-<div
-  class="item"
-  (click)="handleProductClick(item)"
->
-  <div class="inner-container" [ngClass]="{ selected: selected}">
+<div class="item" (click)="handleProductClick(item)">
+  <div class="inner-container" [ngClass]="{ selected: selected }">
     <div class="product-main-data">
       <div class="product-info">
         <div class="manufacturers-container">
-          <div *ngIf="hasExtendedAccess" class="chekbox-container">
+          <div
+            *ngIf="hasExtendedAccess"
+            class="chekbox-container"
+            [ngClass]="{ 'disabled-checkbox': isDisabled }"
+            id="product-tile-checkbox-alert-{{ item.id }}"
+            (click)="preventClickIfDisabled($event)"
+          >
             <dx-check-box
               class="custom-checkbox"
               [value]="selected"
+              [disabled]="isDisabled"
               (onValueChanged)="handleCheckboxClick($event, item)"
             ></dx-check-box>
+            <dx-tooltip
+              *ngIf="isDisabled"
+              target="#product-tile-checkbox-alert-{{ item.id }}"
+              showEvent="mouseenter"
+              hideEvent="mouseleave"
+              position="bottom"
+              [hideOnOutsideClick]="false"
+            >
+              <div *dxTemplate="let data = data of 'content'">{{ selectionLimitWarning }}</div>
+            </dx-tooltip>
           </div>
           <div class="manufacturers">{{ item.manufacturer }}</div>
         </div>

@@ -13,6 +13,7 @@ import {
   DEFAULT_RECORD_COUNT,
   PopupState,
   ToastConfig,
+  MAX_SELECTION_LIMIT,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import {
   DEFAULT_FILTER_VALUE,
@@ -71,6 +72,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   showToastNotification: boolean;
   toastConfig: ToastConfig;
   Math = Math;
+  isMaxSelectionReached: boolean;
 
   private unsubscribe = new Subject<void>();
 
@@ -191,6 +193,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   subscribeToProductSelection(): void {
     this.searchFacade.selectProductsWithFiles$.pipe(takeUntil(this.unsubscribe)).subscribe((products) => {
       this.selectedProducts = products;
+      this.isMaxSelectionReached = this.selectedProducts.length === MAX_SELECTION_LIMIT;
 
       if (!products.length && Object.entries(this.selectionService.selectedProductsPerPage).length) {
         this.selectionService.clearSelectedProductsPerPage();

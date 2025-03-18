@@ -1,16 +1,30 @@
-<div
-  class="list-item"
-  [ngClass]="{ selected: selected }"
-  (click)="handleProductClick(item)"
->
+<div class="list-item" [ngClass]="{ selected: selected }" (click)="handleProductClick(item)">
   <div class="product-main-info-container">
-    <div *ngIf="hasExtendedAccess" class="chekbox-container">
+    <div
+      *ngIf="hasExtendedAccess"
+      class="chekbox-container"
+      [ngClass]="{ 'disabled-checkbox': isDisabled }"
+      id="product-list-item-checkbox-alert-{{ item.id }}"
+      (click)="preventClickIfDisabled($event)"
+    >
       <dx-check-box
         class="custom-checkbox"
         [value]="selected"
+        [disabled]="isDisabled"
         (onValueChanged)="handleCheckboxClick($event, item)"
       ></dx-check-box>
+      <dx-tooltip
+        *ngIf="isDisabled"
+        target="#product-list-item-checkbox-alert-{{ item.id }}"
+        showEvent="mouseenter"
+        hideEvent="mouseleave"
+        position="bottom"
+        [hideOnOutsideClick]="false"
+      >
+        <div *dxTemplate="let data = data of 'content'">{{ selectionLimitWarning }}</div>
+      </dx-tooltip>
     </div>
+
     <div class="product-image">
       <ng-container *ngIf="item.image; else emptyImage">
         <ng-container *ngIf="!isProductImageLoaded">

@@ -1,4 +1,5 @@
-import { Component, Output, Input, EventEmitter } from '@angular/core';
+import { Component, Output, Input, EventEmitter, OnChanges, SimpleChanges } from '@angular/core';
+import { MAX_SELECTION_LIMIT_MESSAGE } from '@hcworkspace/vendorweb3d/shared/model';
 import { ValueChangedEvent } from 'devextreme/ui/check_box';
 
 @Component({
@@ -7,9 +8,16 @@ import { ValueChangedEvent } from 'devextreme/ui/check_box';
   styleUrl: './multi-select-checkbox.component.scss',
   standalone: false
 })
-export class MultiSelectCheckboxComponent {
+export class MultiSelectCheckboxComponent implements OnChanges {
   @Input() selectionState: boolean | null; // false - unchecked, true - checked, null - indeterminate
+  @Input() isMaxSelectionReached: boolean;
   @Output() checkboxChanged = new EventEmitter<boolean>();
+  selectionLimitWarning = MAX_SELECTION_LIMIT_MESSAGE;
+  isDisabled = false;
+
+  ngOnChanges({selectionState, isMaxSelectionReached }: SimpleChanges): void {
+    this.isDisabled = selectionState.currentValue === false && isMaxSelectionReached.currentValue;
+  }
 
   handleCheckboxClick(event: ValueChangedEvent): void {
     this.checkboxChanged.emit(event.value);

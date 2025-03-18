@@ -6,6 +6,8 @@ import { DownloadFilesService, PopupControlService } from '@hcworkspace/vendorwe
 import {
   DownloadScreenType,
   DownloadState,
+  MAX_SELECTION_LIMIT,
+  MAX_SELECTION_LIMIT_MESSAGE,
   PopupResponse,
   PopupType,
   Product,
@@ -23,6 +25,7 @@ import { filter, Subject, takeUntil } from 'rxjs';
 export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChanges {
   @Input() selectedProducts: Product[];
   @Input() totalResultCount: number;
+  @Input() isMaxSelectionReached: boolean;
   @Output() addedToDownloads = new EventEmitter<void>();
 
   private unsubscribe$ = new Subject<void>();
@@ -39,6 +42,7 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
   isAllOptionAvailable: boolean;
   itmSelectedCount: number;
   rfaSelectedCount: number;
+  selectionLimitWarning = MAX_SELECTION_LIMIT_MESSAGE;
 
   constructor(
     private downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
