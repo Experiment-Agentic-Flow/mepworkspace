@@ -42,10 +42,7 @@ export class EditAssemblyPanelComponent implements OnChanges, OnDestroy {
     FeatureFlags.TruEst_DEV_ImproveWBS_TakeoffPanel
   );
 
-  private readonly wbsTreeList = computed<WorkBreakdownTree[]>(() => {
-    return this.hcuiEstimatesApi.estimateWbsTreeList();
-  });
-
+ 
   constructor(
     private estimatesApi: EstimatesApi,
     private assemblyFacade: AssemblyFacade
@@ -56,7 +53,7 @@ export class EditAssemblyPanelComponent implements OnChanges, OnDestroy {
       () => {
         const selectedWbsTags = this.takeoffWbsService.getWbsTagsForLineItems(
           this.selectedItemsSignalService.getSelectedItems(),
-          this.wbsTreeList()
+          this.hcuiEstimatesApi.estimateWbsTreeList()
         );
         this.hcuiWbsApi.setSelectedTags(selectedWbsTags);
       },
