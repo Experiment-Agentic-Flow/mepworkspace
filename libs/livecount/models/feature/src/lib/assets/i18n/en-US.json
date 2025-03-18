@@ -118,5 +118,6 @@
   },
   "validations": {
     "modelNameRequiredMessage": "Model name is required"
-  }
+  },
+  "modelSelectionDisabledFileTooltip": "This file needs to be converted to TrimBIM format before it can be added to a job. To check status or initiate the conversion open this file in Trimble Connect or at Document Manager in LiveCount."
 }
