@@ -5,6 +5,8 @@ import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/anno
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
+import { TakeoffOrchestratorCommands, TakeoffOrchestratorEvents } from '@hcworkspace/takeoff/orchestrator/api';
+import { UpdateTakeoffSagaRequest } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { getTestScheduler, hot } from 'jasmine-marbles';
@@ -586,6 +588,81 @@ describe('GraphicalTakeoffEffects', () => {
             itemIds: itemIds,
             annotationDetails: annotationDetails,
           }),
+        })
+      );
+    });
+  });
+
+  describe('updateTakeoff effects', () => {
+    it('should map updateTakeoff action to TakeoffOrchestratorCommands.updateTakeoff command', () => {
+      const updateTakeoffInformation: UpdateTakeoffSagaRequest = {
+        estimateId: 'test-estimate-id',
+        estimateLineItemQuantityUpdates: [
+          {
+            estimateLineItemId: 'test-line-item-id',
+            length: 100,
+            count: 100,
+          },
+        ],
+        annotationUpdates: [
+          {
+            id: 'test-group-id',
+            annotations: [],
+            drawingId: 'test-drawing-id',
+            estimateId: 'test-estimate-id',
+            estimateLineItemId: 'test-line-item-id',
+            order: 1,
+          } as AnnotationGroup,
+        ],
+      };
+
+      actions$ = hot('a', {
+        a: GraphicalTakeoffActions.updateTakeoff({
+          updateTakeoffInformation,
+        }),
+      });
+
+      const effects = TestBed.inject(GraphicalTakeoffEffects);
+      expect(effects.updateTakeoff$).toBeObservable(
+        hot('(a)', {
+          a: TakeoffOrchestratorCommands.updateTakeoff({
+            updateTakeoffInformation,
+          }),
+        })
+      );
+    });
+
+    it('should map TakeoffOrchestratorEvents.updateTakeoffCompleted to GraphicalTakeoffActions.updateTakeoffSuccess', () => {
+      const annotationGroup: AnnotationGroup = {
+        id: 'test-group-id',
+        annotations: [],
+        drawingId: 'test-drawing-id',
+        estimateId: 'test-estimate-id',
+        estimateLineItemId: 'test-line-item-id',
+        order: 1,
+      };
+
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorEvents.updateTakeoffCompleted(annotationGroup),
+      });
+
+      const effects = TestBed.inject(GraphicalTakeoffEffects);
+      expect(effects.updateTakeoffSuccess$).toBeObservable(
+        hot('(a)', {
+          a: GraphicalTakeoffActions.updateTakeoffSuccess(),
+        })
+      );
+    });
+
+    it('should map TakeoffOrchestratorEvents.updateTakeoffFailed to GraphicalTakeoffActions.updateTakeoffFailed', () => {
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorEvents.updateTakeoffFailed(),
+      });
+
+      const effects = TestBed.inject(GraphicalTakeoffEffects);
+      expect(effects.updateTakeoffFailed$).toBeObservable(
+        hot('(a)', {
+          a: GraphicalTakeoffActions.updateTakeoffFailed(),
         })
       );
     });

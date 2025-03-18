@@ -111,6 +111,43 @@ describe('ItemManagerFacade', () => {
     });
   });
 
+  describe('updateTakeoff', () => {
+    it('should dispatch an action to update takeoff', () => {
+      const storeStub = TestBed.inject(Store);
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
+      const subject = TestBed.inject(GraphicalTakeoffFacade);
+
+      const updateTakeoffInformation = {
+        estimateId: 'test-estimate-id',
+        estimateLineItemQuantityUpdates: [
+          {
+            estimateLineItemId: 'test-line-item-id',
+            length: 100,
+            count: 100,
+          },
+        ],
+        annotationUpdates: [
+          {
+            id: 'test-group-id',
+            annotations: [],
+            drawingId: 'test-drawing-id',
+            estimateId: 'test-estimate-id',
+            estimateLineItemId: 'test-line-item-id',
+            order: 1,
+          },
+        ],
+      };
+
+      subject.updateTakeoff(updateTakeoffInformation);
+
+      expect(dispatchSpy.mock.calls[0][0]).toEqual(
+        GraphicalTakeoffActions.updateTakeoff({
+          updateTakeoffInformation,
+        })
+      );
+    });
+  });
+
   it('should dispatch an action that initialize state for saga takeoff', () => {
     const storeStub = TestBed.inject(Store);
     const dispatchSpy = jest.spyOn(storeStub, 'dispatch');
