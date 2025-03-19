@@ -463,7 +463,7 @@ describe('ManageTypicalsComponent', () => {
       );
     });
 
-    it('should call editTypical from typicals facade when only the itemsList are changed', () => {
+    it('should call editTypical from typicals facade when the itemsList are emptied', () => {
       const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
       const editTypicalSpy = jest.spyOn(typicalsFacade, 'editTypical');
       component.isEditTypicals = true;
