@@ -72,9 +72,7 @@ xdescribe(TitleBarDropdownComponent.name, () => {
 
     const dropdownList = document.createElement('ul');
     dropdownList.classList.add('show');
-    jest.spyOn(document, 'getElementById')
-      .withArgs(component.id + 'List')
-      .mockReturnValue(dropdownList as any);
+    jest.spyOn(document, 'getElementById').mockReturnValue(dropdownList as any);
 
     component.isHeader = true;
     component.onFocusOut(undefined);
@@ -124,7 +122,7 @@ xdescribe(TitleBarDropdownComponent.name, () => {
     expect(component.navigateToItem('1')).toBeUndefined();
     const dropdownList = document.createElement('ul');
     dropdownList.classList.add('show');
-    const dropdownSpy = jest.spyOn(document, 'getElementById').withArgs(component.id + 'List').mockReturnValue(dropdownList as any);
+    const dropdownSpy = jest.spyOn(document, 'getElementById').mockReturnValue(dropdownList as any);
     component.navigateToItem('2');
     expect(dropdownSpy).toHaveBeenCalled();
   });
@@ -132,9 +130,7 @@ xdescribe(TitleBarDropdownComponent.name, () => {
   it('toggle Header Dropdown', () => {
     const dropdownList = document.createElement('ul');
     dropdownList.classList.add('show');
-    jest.spyOn(document, 'getElementById')
-      .withArgs(component.id + 'List')
-      .mockReturnValue(dropdownList as any);
+    jest.spyOn(document, 'getElementById').mockReturnValue(dropdownList as any);
 
     component.toggleHeaderDropdown();
     expect(dropdownList.classList.contains('show')).toBeFalsy();
@@ -151,9 +147,7 @@ xdescribe(TitleBarDropdownComponent.name, () => {
     component.id = 'toolbar';
     const divElem = document.createElement('div');
     divElem.id = 'toolbar';
-    jest.spyOn(document, 'getElementById')
-      .withArgs(component.id)
-      .mockReturnValue(divElem as any);
+    jest.spyOn(document, 'getElementById').mockReturnValue(divElem as any);
 
     component.onFocusOut({
       preventDefault: () => {},
@@ -166,7 +160,7 @@ xdescribe(TitleBarDropdownComponent.name, () => {
   it('navback to parent', () => {
     const dropdownList = document.createElement('ul');
     dropdownList.classList.add('show');
-    const dropdownSpy = jest.spyOn(document, 'getElementById').withArgs(component.id + 'List').mockReturnValue(dropdownList as any);
+    const dropdownSpy = jest.spyOn(document, 'getElementById').mockReturnValue(dropdownList as any);
     component.navigateBack();
     expect(dropdownSpy).toHaveBeenCalled();
   });

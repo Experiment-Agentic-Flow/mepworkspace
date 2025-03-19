@@ -72,8 +72,8 @@ describe(ChipWbsBoxComponent.name, () => {
     // And this by className
     const cls = 'chip-wbsbox-title';
     const el = TestHelper.findElement(fixture.debugElement, nl => nl.className === cls);
-    expect(el).toBeTruthy(`${cls} isn't defined`);
-    expect(el.hidden).toBeFalsy(`${cls} isn't visible`);
+    expect(el).toBeTruthy();
+    expect(el.hidden).toBeFalsy();
 
     expect(component.config.isReadOnly).toBeTruthy();
     expect(component.config.useBsDropdown).toBeFalsy();
@@ -378,7 +378,7 @@ describe(ChipWbsBoxComponent.name, () => {
     //component.items=[];
     component.items.push(item);
     component.items.push(item);
-    const result=(component.onCostCenterRemove.emit as any).calls.mostRecent().args[0];
+    const result= (component.onCostCenterRemove.emit as any).mock.calls[spy.mock.calls.length - 1][0];
     component.removeChip('2');
     expect(spy).toHaveBeenCalled();
     expect(result).toMatch('1');

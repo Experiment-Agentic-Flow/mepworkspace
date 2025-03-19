@@ -5,14 +5,14 @@ import { FormsModule } from "@angular/forms";
 import { RouterTestingModule } from "@angular/router/testing";
 import { CustomCheckBoxComponent } from "../../custom-checkbox/custom-checkbox.component";
 import { CheckBoxComboBoxComponent } from "./checkbox-combobox.component";
-
+import { UtilsCommonModule } from "@hcworkspace/ecui/utils-common";
 describe(CheckBoxComboBoxComponent.name, () => {
   let component: CheckBoxComboBoxComponent;
   let fixture: ComponentFixture<CheckBoxComboBoxComponent>;
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, FormsModule, HttpClientModule],
+      imports: [RouterTestingModule, FormsModule, HttpClientModule, UtilsCommonModule],
       declarations: [CheckBoxComboBoxComponent, CustomCheckBoxComponent]
     }).compileComponents();
   });

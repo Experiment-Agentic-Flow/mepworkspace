@@ -1,7 +1,5 @@
 import { Component, Input, OnDestroy, Output, EventEmitter } from '@angular/core';
-import * as $ from "jquery";
-//import { EventEmitter } from 'stream';
-import { KeyboardEventKey } from '../../common/keyboard';
+import $ from "jquery";
 
 @Component({
   selector: 'twineworkspace-bs-component-modal',

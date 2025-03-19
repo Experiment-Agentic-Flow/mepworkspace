@@ -70,7 +70,7 @@ describe(PrimaryButtonComponent.name, () => {
 
 
   it('should call the child component method', () => {
-    TextButton.prototype.buttonClicked = jasmine.createSpy('buttonClicked');
+    TextButton.prototype.buttonClicked = jest.fn(() =>'buttonClicked');
     const router = TestBed.inject(Router);
     const routerSpy = jest.spyOn(router, 'navigate');
     component.buttonClicked();
