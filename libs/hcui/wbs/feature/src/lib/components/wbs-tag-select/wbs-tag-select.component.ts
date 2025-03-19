@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
-import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
+import { TranslocoModule } from '@ngneat/transloco';
 import { DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
 import { filter, Subject, withLatestFrom } from 'rxjs';
 import { CreateWbsTagComponent } from '../create-wbs-tag/create-wbs-tag.component';
@@ -30,7 +30,6 @@ export class WbsTagSelectComponent {
   @ViewChild('ngSelect') ngSelect: NgSelectComponent;
   @ViewChild('txtSearch') txtSearch!: ElementRef;
   private wbsFacade = inject(WbsFacade);
-  private translocoService = inject(TranslocoService);
 
   readonly MULTIPLE_VALUES = 'Multiple Values';
   readonly noWbsTagsFoundText = input<string>('');
