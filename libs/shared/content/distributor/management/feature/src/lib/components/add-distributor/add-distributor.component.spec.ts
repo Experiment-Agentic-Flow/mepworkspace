@@ -1,34 +1,33 @@
-import { Component, Directive, EventEmitter, Input, Output } from '@angular/core';
+import { Directive, Input } from '@angular/core';
 import { TestBed, waitForAsync } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
 import { FormBuilder } from '@angular/forms';
+import { By } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import { EMPTY, of, throwError } from 'rxjs';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
-import { DialogService } from '@ngneat/dialog';
-import { NgOption, NgOptionComponent, NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
-import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DistributorService } from '@hcworkspace/shared/content/distributor/management/data-access';
+import { MEPGridComponent, MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { NgOptionComponent, NgSelectComponent } from '@ng-select/ng-select';
+import { DialogService } from '@ngneat/dialog';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { EMPTY, of, throwError } from 'rxjs';
 
+import { CommonModule } from '@angular/common';
+import { HttpErrorResponse } from '@angular/common/http';
+import { RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
+import { StateService } from '../../application-services/state.service';
+import { featureScopeName } from '../../transloco.scope';
+import { RequestConnectionDialogComponent } from '../request-connection-dialog/request-connection-dialog.component';
 import { AddDistributorComponent } from './add-distributor.component';
 import { AddDistributorGridConfig } from './configuration/add-distributor-grid.config';
-import { RequestConnectionDialogComponent } from '../request-connection-dialog/request-connection-dialog.component';
-import { HttpErrorResponse } from '@angular/common/http';
-import { featureScopeName } from '../../transloco.scope';
-import { StateService } from '../../application-services/state.service';
-import { RelationshipStatus } from '@hcworkspace/shared/content/distributor/management/model';
-import { CommonModule } from '@angular/common';
 
 @Directive({
   selector: '[formGroup]',
-  standalone: false
+  standalone: false,
 })
 class FormGroupStubDirective {
   @Input() formGroup;
 }
-
 
 describe('AddDistributorComponent', () => {
   const formBuilder: FormBuilder = new FormBuilder();
@@ -91,7 +90,7 @@ describe('AddDistributorComponent', () => {
 
   afterEach(() => {
     jest.resetAllMocks();
-  })
+  });
 
   it('should create', () => {
     const fixture = TestBed.createComponent(AddDistributorComponent);
@@ -157,7 +156,9 @@ describe('AddDistributorComponent', () => {
       fixture.detectChanges();
 
       const translocoService = TestBed.inject(TranslocoService);
-      const translocoSpy = jest.spyOn(translocoService, 'translateObject' as any).mockReturnValue('To add a connection, select a row first' as any);
+      const translocoSpy = jest
+        .spyOn(translocoService, 'translateObject' as any)
+        .mockReturnValue('To add a connection, select a row first' as any);
 
       let emit;
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
@@ -201,7 +202,9 @@ describe('AddDistributorComponent', () => {
       fixture.detectChanges();
 
       const translocoService = TestBed.inject(TranslocoService);
-      const translocoSpy = jest.spyOn(translocoService, 'translateObject' as any).mockReturnValue('Add Connection' as any);
+      const translocoSpy = jest
+        .spyOn(translocoService, 'translateObject' as any)
+        .mockReturnValue('Add Connection' as any);
 
       let emit;
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
@@ -468,9 +471,9 @@ describe('AddDistributorComponent', () => {
       fixture.detectChanges();
 
       const distributorService = TestBed.inject(DistributorService);
-      jest.spyOn(distributorService, 'searchDistributors').mockReturnValue(
-        throwError(new HttpErrorResponse({ status: 401 }))
-      );
+      jest
+        .spyOn(distributorService, 'searchDistributors')
+        .mockReturnValue(throwError(new HttpErrorResponse({ status: 401 })));
 
       component
         .loadDistributors({

@@ -2,18 +2,18 @@ import { Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DialogRef } from '@ngneat/dialog';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
+import { MockComponent, MockDirective } from 'ng-mocks';
 import { CustomDialogComponent } from './custom-dialog.component';
-import { DxTooltipModule } from 'devextreme-angular';
-import { MockModule } from 'ng-mocks';
 
 describe('CustomDialogComponent', () => {
   let component: CustomDialogComponent;
   let fixture: ComponentFixture<CustomDialogComponent>;
 
   @Directive({
-  selector: '[dialogClose]',
-  standalone: false
-})
+    selector: '[dialogClose]',
+    standalone: false,
+  })
   class DialogCloseStubDirective {
     @Input() dialogClose: any;
   }
@@ -39,9 +39,13 @@ describe('CustomDialogComponent', () => {
             defaultLang: 'en',
           },
         }),
-        MockModule(DxTooltipModule),
       ],
-      declarations: [CustomDialogComponent, DialogCloseStubDirective],
+      declarations: [
+        CustomDialogComponent,
+        DialogCloseStubDirective,
+        MockComponent(DxTooltipComponent),
+        MockDirective(DxTemplateDirective),
+      ],
       providers: [{ provide: DialogRef, useFactory: () => dialogRef }],
     }).compileComponents();
   });
