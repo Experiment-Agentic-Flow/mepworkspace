@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { AngularSvgIconModule } from 'angular-svg-icon';
-import { MockComponent, MockModule, MockService } from 'ng-mocks';
+import { SvgIconComponent } from 'angular-svg-icon';
+import { MockComponent, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { ToolbarButtonData, ToolbarButtonsComponent } from '../toolbar-buttons/toolbar-buttons.component';
 import { CanvasNavigationToolbarComponent } from './canvas-navigation-toolbar.component';
@@ -40,9 +40,12 @@ describe('CanvasNavigationToolbarComponent', () => {
             defaultLang: 'en',
           },
         }),
-        MockModule(AngularSvgIconModule.forRoot()),
       ],
-      declarations: [CanvasNavigationToolbarComponent, MockComponent(ToolbarButtonsComponent)],
+      declarations: [
+        CanvasNavigationToolbarComponent,
+        MockComponent(ToolbarButtonsComponent),
+        MockComponent(SvgIconComponent),
+      ],
       providers: [{ provide: NavigationToolbarButtonsConfig, useValue: navigationToolbarButtonsConfig }],
     }).compileComponents();
   });

@@ -35,7 +35,6 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byDrawingRenameCanvasTextField = By.Id("drawingName");
     private By _byFollowTakeoffLink = By.Id("btnFollowTakeoffLink");
     private By _byFreehandHighlighterButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasFreeHandHighlighter']");
-    private By _byPenButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolPen']");
     private By _byLengthAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasLengthTakeoff']");
     private By _byLineHighlighterButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasHighlighterLine']");
     private By _byLinkedView = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasLinkedView']");
@@ -44,6 +43,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byMeasurementSummaryDownloadButton = By.CssSelector("[title=\"Download Measurement Summary\"]");
     private By _byMeasurementSummaryToolbarButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasMeasurementSummary']");
     private By _byNoteAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolNote']");
+    private By _byPenButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolPen']");
     private By _byPolarModeButton = By.CssSelector(".canvas-toolbar-controls .control-section [data-test-id=\"canvasToolPolar\"]");
     private By _byPolygonAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolPolygon']");
     private By _byPolygonWorkspaceAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasPolygonWorkspace']");

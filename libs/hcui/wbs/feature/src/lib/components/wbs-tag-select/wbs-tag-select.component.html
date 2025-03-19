@@ -42,7 +42,7 @@
       <span
         #tooltipWbsTag
         id="tagName"
-        class="preserve-whitespace tag-name"
+        class="preserve-whitespace tag-name font-size-12"
         [ngClass]="{ 'italic-text': selectedTag()?.id === MULTIPLE_VALUES }"
         >{{ item.nodeName }}</span
       >
@@ -51,12 +51,12 @@
       </dx-tooltip>
     </ng-template>
     <ng-template ng-option-tmp let-item="item" let-index="index">
-      <span class="preserve-whitespace">{{ item.nodeName }}</span>
+      <span class="preserve-whitespace font-size-12">{{ item.nodeName }}</span>
     </ng-template>
     <ng-template ng-footer-tmp>
       <div class="btn create-tag" (click)="onCreateNewTagClick()">
         <i class="ticons ticons-add"></i>
-        <span> {{ t('newWbsTag.createTag') }}</span>
+        <span class="font-size-12"> {{ t('newWbsTag.createTag') }}</span>
       </div>
     </ng-template>
   </ng-select>

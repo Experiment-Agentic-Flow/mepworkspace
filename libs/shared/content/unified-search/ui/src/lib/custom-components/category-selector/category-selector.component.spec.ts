@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
-import { DxScrollViewModule } from 'devextreme-angular';
-import { MockModule } from 'ng-mocks';
+import { DxScrollViewComponent } from 'devextreme-angular';
+import { MockComponent } from 'ng-mocks';
 import { CategorySelectorComponent } from './category-selector.component';
 
 describe('CategorySelectorComponent', () => {
@@ -11,8 +11,7 @@ describe('CategorySelectorComponent', () => {
   beforeEach(waitForAsync(() => {
     jest.clearAllMocks();
     TestBed.configureTestingModule({
-      imports: [MockModule(DxScrollViewModule)],
-      declarations: [CategorySelectorComponent],
+      declarations: [CategorySelectorComponent, MockComponent(DxScrollViewComponent)],
     }).compileComponents();
   }));
 

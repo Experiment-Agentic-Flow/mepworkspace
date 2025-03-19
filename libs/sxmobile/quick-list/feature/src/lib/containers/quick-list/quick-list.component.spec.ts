@@ -1,17 +1,19 @@
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { QuickListComponent } from './quick-list.component';
-import { MockService } from 'ng-mocks';
-import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { EMPTY, of } from 'rxjs';
-import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, ElementRef, Input } from '@angular/core';
-import { CUSTOM_ITEM, ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
+import { CUSTOM_ITEM, ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { QuickListComponent } from './quick-list.component';
 
 @Directive({
   selector: '[mepSpinner]',
-  standalone: false
+  standalone: false,
 })
 class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
@@ -47,8 +49,8 @@ describe('QuickListComponent', () => {
         {
           id: 'id-1',
           formattedString: 'Address 1',
-        }
-      ]
+        },
+      ],
     },
     {
       id: '2',
@@ -61,8 +63,8 @@ describe('QuickListComponent', () => {
         {
           id: 'id-2',
           formattedString: 'Address 2',
-        }
-      ]
+        },
+      ],
     },
   ];
 
@@ -94,6 +96,9 @@ describe('QuickListComponent', () => {
       getQuickLists$: EMPTY,
     });
 
+    const mepToastService = MockService(MepToastService);
+    spyOnAllFunctions(mepToastService);
+
     await TestBed.configureTestingModule({
       imports: [FormsModule, ReactiveFormsModule],
       declarations: [QuickListComponent, MepSpinnerDirectiveStub],
@@ -108,6 +113,7 @@ describe('QuickListComponent', () => {
           provide: SxmobileQuickListFacade,
           useFactory: () => quickListFacadeStub,
         },
+        { provide: MepToastService, useValue: mepToastService },
       ],
     }).compileComponents();
 
@@ -278,9 +284,7 @@ describe('QuickListComponent', () => {
           expect(component.showSpinner).toBe(true);
           expect(component.selectedProject).toEqual(mockProject);
           expect(component.deliveryAddresses).toEqual(mockProject.deliveryAddresses);
-          expect(component.form.get('deliverTo')?.setValue).toHaveBeenCalledWith(
-            mockProject.deliveryAddresses[0]
-          );
+          expect(component.form.get('deliverTo')?.setValue).toHaveBeenCalledWith(mockProject.deliveryAddresses[0]);
           expect(component.form.get('deliverTo')?.disable).toHaveBeenCalled();
           expect(component.form.get('deliverTo')?.enable).not.toHaveBeenCalled();
           expect(component.showSpinner).toBe(false);

@@ -397,6 +397,7 @@ describe('AssemblyContentSearchComponent', () => {
       };
   
       const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
+      fixture.componentInstance.assemblyCategory = AssemblyCategory.Assembly;
       fixture.detectChanges();
       const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
 
@@ -415,7 +416,7 @@ describe('AssemblyContentSearchComponent', () => {
       fixture.componentInstance.onLibraryContentSearchReady(searchOptions);
       addItemSubject.next(item);
 
-      expect(addAssemblyItemSpy).toHaveBeenCalledWith(item);
+      expect(addAssemblyItemSpy).toHaveBeenCalledWith(item, AssemblyCategory.Assembly);
     })
   });
 });

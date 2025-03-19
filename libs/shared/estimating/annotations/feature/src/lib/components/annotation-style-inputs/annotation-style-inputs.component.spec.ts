@@ -5,21 +5,18 @@ import { PointStyleViewerComponent } from '@hcworkspace/shared/canvas-framework/
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup, AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { SelectedAnnotationsHelper } from '@hcworkspace/shared/estimating/annotations/util';
-import {
-  SharedEstimatingSymbolPointsFeatureModule,
-  SymbolPointSelectorComponent,
-} from '@hcworkspace/shared/estimating/symbol-points/feature';
+import { SymbolPointSelectorComponent } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { hot } from 'jasmine-marbles';
-import { MockComponent, MockModule, MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, Subject, of } from 'rxjs';
 import { AnnotationColorComponent } from '../annotation-color/annotation-color.component';
 import { AnnotationStyleInputsComponent } from './annotation-style-inputs.component';
 
 @Directive({
   selector: '[formGroup]',
-  standalone: false
+  standalone: false,
 })
 class FormGroupStubDirective {
   @Input() formGroup;
@@ -63,14 +60,13 @@ describe('AnnotationStyleInputsComponent', () => {
         }),
         FormsModule,
         DevextremeTestDoublesModule,
-        MockModule(SharedEstimatingSymbolPointsFeatureModule),
         ReactiveFormsModule.withConfig({ warnOnNgModelWithFormControl: 'never' }),
       ],
       declarations: [
         AnnotationStyleInputsComponent,
         FormGroupStubDirective,
-        MockComponent(PointStyleViewerComponent),
         MockComponent(SymbolPointSelectorComponent),
+        MockComponent(PointStyleViewerComponent),
         MockComponent(AnnotationColorComponent),
       ],
       providers: [

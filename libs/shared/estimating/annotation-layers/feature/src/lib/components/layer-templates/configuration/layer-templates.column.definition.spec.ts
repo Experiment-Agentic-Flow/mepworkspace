@@ -1,24 +1,20 @@
 import { TestBed } from '@angular/core/testing';
-import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { MockModule } from 'ng-mocks';
 import { LayerTemplatesGridColumnDefinition } from './layer-templates.column.definition';
 
 describe('LayerTemplatesGridColumnDefinition', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [MockModule(NgSelectModule), 
+      imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
-      providers: [
-        LayerTemplatesGridColumnDefinition,
-      ],
+      providers: [LayerTemplatesGridColumnDefinition],
     });
   });
 

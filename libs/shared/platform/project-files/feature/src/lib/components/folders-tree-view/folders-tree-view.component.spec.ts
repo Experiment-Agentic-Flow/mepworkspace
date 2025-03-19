@@ -1,8 +1,8 @@
 import { SimpleChange } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConnectFileOrFolderItem, FILE_TYPE, FOLDER_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
-import { DxTemplateDirective, DxTreeViewModule } from 'devextreme-angular';
-import { MockModule } from 'ng-mocks';
+import { DxTemplateDirective, DxTreeViewComponent } from 'devextreme-angular';
+import { MockComponent, MockDirective } from 'ng-mocks';
 import { FoldersTreeViewComponent } from './folders-tree-view.component';
 
 describe('FoldersTreeViewComponent', () => {
@@ -11,8 +11,7 @@ describe('FoldersTreeViewComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [FoldersTreeViewComponent, DxTemplateDirective],
-      imports: [MockModule(DxTreeViewModule)],
+      declarations: [FoldersTreeViewComponent, MockDirective(DxTemplateDirective), MockComponent(DxTreeViewComponent)],
       providers: [],
     });
   });
