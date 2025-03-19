@@ -1,14 +1,17 @@
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { WbsCategoryGridComponent } from './wbs-category-grid.component';
 
 describe('WbsCategoryGridComponent', () => {
+  let component: WbsCategoryGridComponent;
+  let fixture: ComponentFixture<WbsCategoryGridComponent>;
+
   @Component({
-  selector: 'mep-grid',
+    selector: 'mep-grid',
     standalone: true,
-})
+  })
   class MepGridComponentStub {
     gridOptions = {
       columns: [{ dataField: 'id' }, { dataField: 'name' }],
@@ -29,36 +32,33 @@ describe('WbsCategoryGridComponent', () => {
     });
   });
 
-  it('should create', () => {
-    const fixture = TestBed.createComponent(WbsCategoryGridComponent);
-    const component = fixture.componentInstance;
-    component.gridOptions = <any>{};
-
+  function initComponent() {
+    fixture = TestBed.createComponent(WbsCategoryGridComponent);
+    component = fixture.componentInstance;
+    component.gridOptions = <any>{
+      scrolling: {},
+    };
     fixture.detectChanges();
+  }
+
+  it('should create', () => {
+    initComponent();
 
     expect(component).toBeTruthy();
   });
 
   it('ngOnInit should set the grid options', () => {
-    const fixture = TestBed.createComponent(WbsCategoryGridComponent);
-    const component = fixture.componentInstance;
-    component.gridOptions = <any>{};
-
-    fixture.detectChanges();
+    initComponent();
 
     expect(component.gridOptions.onRowDblClick).toBeDefined();
+    expect(component.gridOptions.scrolling.showScrollbar).toBe('onHover');
   });
 
   describe('onRowDblClick', () => {
     [null, undefined].forEach((testCase) => {
       it('should not emit rowDblClickEvent if the event is undefined', () => {
-        const fixture = TestBed.createComponent(WbsCategoryGridComponent);
-        const component = fixture.componentInstance;
-        component.gridOptions = <any>{};
-
+        initComponent();
         const rowDblClickEventStub = jest.spyOn(component.rowDblClickEvent, 'emit');
-
-        fixture.detectChanges();
 
         const mepGrid = fixture.debugElement.query(By.directive(MepGridComponentStub))
           .componentInstance as MepGridComponentStub;
@@ -72,13 +72,9 @@ describe('WbsCategoryGridComponent', () => {
 
     [null, undefined].forEach((testCase) => {
       it('should not emit rowDblClickEvent if the event data is undefined', () => {
-        const fixture = TestBed.createComponent(WbsCategoryGridComponent);
-        const component = fixture.componentInstance;
-        component.gridOptions = <any>{};
+        initComponent();
 
         const rowDblClickEventStub = jest.spyOn(component.rowDblClickEvent, 'emit');
-
-        fixture.detectChanges();
 
         const mepGrid = fixture.debugElement.query(By.directive(MepGridComponentStub))
           .componentInstance as MepGridComponentStub;
@@ -91,12 +87,8 @@ describe('WbsCategoryGridComponent', () => {
     });
 
     it('should emit the rowDblClickEvent on onRowDblClick event for grid when the event is defined', () => {
-      const fixture = TestBed.createComponent(WbsCategoryGridComponent);
-      const component = fixture.componentInstance;
-      component.gridOptions = <any>{};
+      initComponent();
       const rowDblClickEventStub = jest.spyOn(component.rowDblClickEvent, 'emit');
-
-      fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MepGridComponentStub))
         .componentInstance as MepGridComponentStub;

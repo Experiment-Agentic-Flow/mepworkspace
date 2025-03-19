@@ -16,9 +16,9 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('CompanyWbsComponent', () => {
   @Component({
-  selector: 'mep-wbs-category-grid',
+    selector: 'mep-wbs-category-grid',
     standalone: true,
-})
+  })
   class WbsCategoryGridComponentStub {}
   const featureFlagsApiStub = MockService(FeatureFlagsApi,{
     getFlagStatus: () => signal(false),
@@ -176,6 +176,23 @@ describe('CompanyWbsComponent', () => {
     expect(companyCategoryGridConfig.getGridOptions).toHaveBeenCalledTimes(1);
     expect(component.gridOptions.columns.length).toEqual(columns.length);
     expect(component.gridOptions.columns).toEqual(columns);
+  });
+
+  it('should translate the wbs info message on the page', () => {
+    jest.useFakeTimers();
+    const wbsFacade = TestBed.inject(WbsFacade);
+    jest.spyOn(wbsFacade, 'getCompanyCategoriesWithoutTier').mockReturnValue(of([]));
+    const translocoService = TestBed.inject(TranslocoService);
+    const wbsInfoMessage = 'Info message';
+    jest.spyOn(translocoService, 'translate').mockReturnValue(wbsInfoMessage);
+    const fixture = TestBed.createComponent(CompanyWbsComponent);
+    const component = fixture.componentInstance;
+
+    fixture.detectChanges();
+    jest.runAllTimers();
+
+    expect(translocoService.translate).toHaveBeenCalledWith('wbs.wbsInfoMessage.companyWbsInfo');
+    expect(component.wbsInfoMessage).toBe(wbsInfoMessage);
   });
 
   it('should sort wbs list by name and industry', () => {
