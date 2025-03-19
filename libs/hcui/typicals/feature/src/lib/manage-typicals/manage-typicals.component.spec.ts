@@ -400,7 +400,70 @@ describe('ManageTypicalsComponent', () => {
       expect(result[0]).toEqual(true);
     });
 
-    it('should call editTypical from typicals facade', () => {
+    it('should call editTypical from typicals facade when only the typical name is changed', () => {
+      const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
+      const editTypicalSpy = jest.spyOn(typicalsFacade, 'editTypical');
+      component.isEditTypicals = true;
+      component.typicalExists = false;
+      component.estimateLineItemIds = ['1', '2'];
+      const wbsTags: WbsTagForTypical[] = [
+        { id: '245', name: 'tag1', quantity: 8 },
+        { id: '123', name: 'tag2', quantity: 2 },
+      ];
+      component.wbsTags = wbsTags;
+      component.editTypicalRequest = <TypicalDefinition>{ typicalHeaderId: '1' };
+      component.typicalDefinition = <TypicalDefinition>{
+        typicalHeaderName: 'existingTypicalName',
+        tags: [
+          { id: '245', name: 'tag1', quantity: 8 },
+          { id: '123', name: 'tag2', quantity: 2 },
+        ],
+        items: [{ id: '1' }, { id: '2' }],
+      };
+
+      component.typicalName.setValue('newTypicalName');
+
+      component.ngOnInit();
+
+      expect(editTypicalSpy).toHaveBeenCalledTimes(1);
+      expect(editTypicalSpy).toHaveBeenCalledWith(
+        {
+          typicalHeaderId: '1',
+          typicalHeaderName: 'newTypicalName',
+        },
+        []
+      );
+    });
+
+    it('should call editTypical from typicals facade when only the wbs tags are changed', () => {
+      const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
+      const editTypicalSpy = jest.spyOn(typicalsFacade, 'editTypical');
+      component.isEditTypicals = true;
+      component.estimateLineItemIds = ['1', '2'];
+      const wbsTags: WbsTagForTypical[] = [
+        { id: '245', name: 'tag1', quantity: 8 },
+        { id: '123', name: 'tag2', quantity: 2 },
+      ];
+      component.wbsTags = wbsTags;
+      component.editTypicalRequest = <TypicalDefinition>{ typicalHeaderId: '1' };
+      component.typicalDefinition = <TypicalDefinition>{
+        tags: [{ id: '245', name: 'tag1', quantity: 7 }],
+        items: [{ id: '1' }, { id: '2' }],
+      };
+
+      component.submitEditTypical();
+
+      expect(editTypicalSpy).toHaveBeenCalledTimes(1);
+      expect(editTypicalSpy).toHaveBeenCalledWith(
+        {
+          typicalHeaderId: '1',
+          tags: wbsTags,
+        },
+        []
+      );
+    });
+
+    it('should call editTypical from typicals facade when only the itemsList are changed', () => {
       const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
       const editTypicalSpy = jest.spyOn(typicalsFacade, 'editTypical');
       component.isEditTypicals = true;
@@ -416,8 +479,6 @@ describe('ManageTypicalsComponent', () => {
         items: [],
       };
 
-      component.typicalName.setValue('newTypicalName');
-
       component.submitEditTypical();
 
       expect(editTypicalSpy).toHaveBeenCalledTimes(1);
@@ -431,7 +492,42 @@ describe('ManageTypicalsComponent', () => {
       );
     });
 
-    it('should call editTypical from typicals facade when the itemsList changed', () => {
+    it('should call editTypical from typicals facade when the typical name, wbs tags and itemsList are changed', () => {
+      const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
+      const editTypicalSpy = jest.spyOn(typicalsFacade, 'editTypical');
+      component.isEditTypicals = true;
+      component.typicalExists = false;
+      component.estimateLineItemIds = ['1', '2'];
+      const wbsTags: WbsTagForTypical[] = [{ id: '245', name: 'tag1', quantity: 8 }];
+      component.wbsTags = wbsTags;
+      component.editTypicalRequest = <TypicalDefinition>{ typicalHeaderId: '1' };
+
+      component.typicalDefinition = <TypicalDefinition>{
+        typicalHeaderName: 'existingTypicalName',
+        tags: [
+          { id: '245', name: 'tag1', quantity: 8 },
+          { id: '123', name: 'tag2', quantity: 2 },
+        ],
+        items: [{ id: '1' }],
+      };
+
+      component.typicalName.setValue('newTypicalName');
+
+      component.ngOnInit();
+
+      expect(editTypicalSpy).toHaveBeenCalledTimes(1);
+      expect(editTypicalSpy).toHaveBeenCalledWith(
+        {
+          typicalHeaderId: '1',
+          typicalHeaderName: 'newTypicalName',
+          tags: [{ id: '245', name: 'tag1', quantity: 8 }],
+          items: [{ id: '1' }],
+        },
+        []
+      );
+    });
+
+    it('should call editTypical from typicals facade when the itemsList changed by deleting an item with linked a annotation', () => {
       const typicalsFacade: TypicalsFacade = TestBed.inject(TypicalsFacade);
       const editTypicalSpy = jest.spyOn(typicalsFacade, 'editTypical');
       component.isEditTypicals = true;
@@ -456,8 +552,8 @@ describe('ManageTypicalsComponent', () => {
         {
           typicalHeaderId: '1',
           items: [
-            { id: '1', itemDescription: 'item1', annotationGroupId: null, isAutomaticFitting: null  },
-            { id: '2', itemDescription: 'item2', annotationGroupId: 'anno2', isAutomaticFitting: true  },
+            { id: '1', itemDescription: 'item1', annotationGroupId: null, isAutomaticFitting: null },
+            { id: '2', itemDescription: 'item2', annotationGroupId: 'anno2', isAutomaticFitting: true },
           ],
         },
         ['3']
@@ -636,20 +732,20 @@ describe('ManageTypicalsComponent', () => {
     it('should remove the specified item IDs from estimateLineItemIds', () => {
       component.estimateLineItemIds = ['1', '2', '3', '4'];
       const itemsToRemove = ['2', '4'];
-  
+
       component.onItemRemoved(itemsToRemove);
-  
+
       expect(component.estimateLineItemIds).toEqual(['1', '3']);
     });
-  
+
     it('should keep all IDs when items to remove are not found', () => {
       component.estimateLineItemIds = ['1', '2', '3'];
       const itemsToRemove = ['4', '5'];
-  
+
       component.onItemRemoved(itemsToRemove);
-  
+
       expect(component.estimateLineItemIds).toEqual(['1', '2', '3']);
-    });  
+    });
   });
 
   describe('ngOnDestroy', () => {
