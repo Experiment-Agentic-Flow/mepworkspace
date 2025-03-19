@@ -62,6 +62,8 @@ import { SxmobileQuickListFeatureModule } from '@hcworkspace/sxmobile/quick-list
 import { NavigationBarComponent } from './navigation-bar/navigation-bar.component';
 import { SxmobileSharedFeatureModule } from '@hcworkspace/sxmobile/shared/feature';
 import { ErrorHandlingInterceptorService } from './module-services/error-handling-interceptor.service';
+import { LOGGER_CONFIG } from '@hcworkspace/shared/utilities/logger';
+import LogRocket from 'logrocket';
 
 @NgModule({
   declarations: [AppComponent, SidebarComponent, NavigationBarComponent],
@@ -133,6 +135,29 @@ import { ErrorHandlingInterceptorService } from './module-services/error-handlin
       provide: HTTP_INTERCEPTORS,
       useClass: HttpInterceptService,
       multi: true,
+    },
+    {
+      provide: LOGGER_CONFIG,
+      useFactory: () => ({
+        error: (message: string, err?: any, extra?: Record<string, string | boolean | number>) => {
+          try {
+            if (err instanceof Error) {
+              err.name = message;
+            } else if (err) {
+              err = new Error(JSON.stringify(err));
+              err.name = message;
+            } else {
+              err = new Error(message);
+            }
+
+            console.error(message, err, extra);
+
+            LogRocket.captureException(err, { extra });
+          } catch (e) {
+            console.error(e);
+          }
+        },
+      }),
     },
     provideTransloco({
       config: getTranslocoConfig(),

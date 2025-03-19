@@ -142,6 +142,21 @@ describe('PurchaseListDetailsComponent', () => {
     expect(component.selectedProduct).toEqual(mockProduct);
   });
 
+  it('should set search text', () => {
+    const searchTextMock = 'test search';
+    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    projectsFacade.searchText$ = of(searchTextMock);
+    component.ngOnInit();
+    expect(component.searchText).toEqual(searchTextMock);
+  });
+
+  it('should set search text empty string', () => {
+    const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    projectsFacade.searchText$ = of(null);
+    component.ngOnInit();
+    expect(component.searchText).toBe('');
+  });
+
   it('should set total filters', () => {
     const activeFiltersCount = 4;
     const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
@@ -456,13 +471,15 @@ describe('PurchaseListDetailsComponent', () => {
   }));
 
   it('should set showSpinner to true, update searchText, and call loadProducts when onSearchChange is called', () => {
+    const mockProjectsFacade = TestBed.inject(SxmobileProjectsFacade);
     const loadProductsSpy = jest.spyOn(component, 'loadProducts');
+    const setSearchTextSpy = jest.spyOn(mockProjectsFacade, 'setSearchText');
     const searchText = 'test search';
 
     component.onSearchChange(searchText);
 
     expect(component.showSpinner).toBe(true);
-    expect(component.searchText).toBe(searchText);
+    expect(setSearchTextSpy).toHaveBeenCalledWith(searchText);
     expect(loadProductsSpy).toHaveBeenCalled();
   });
 
