@@ -24,8 +24,24 @@ export class ColumnFactory {
       caption: 'size',
     }),
     createColumnOptions({
+      dataField: 'itemProps.installType',
+      caption: 'installType',
+    }),
+    createColumnOptions({
       dataField: 'itemProps.itemType',
       caption: 'itemType',
+    }),
+    createColumnOptions({
+      dataField: 'itemProps.material',
+      caption: 'material',
+    }),
+    createColumnOptions({
+      dataField: 'itemProps.color',
+      caption: 'color',
+    }),
+    createColumnOptions({
+      dataField: 'itemProps.finish',
+      caption: 'finish',
     }),
     createColumnOptions({
       dataField: 'itemProps.manufacturerName',

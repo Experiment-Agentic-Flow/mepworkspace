@@ -54,9 +54,29 @@ describe('ColumnFactory', () => {
         expectedHeading: 'Size',
       },
       {
+        caption: 'installType',
+        dataField: 'itemProps.installType',
+        expectedHeading: 'Installation Type',
+      },
+      {
         caption: 'itemType',
         dataField: 'itemProps.itemType',
         expectedHeading: 'Item Type',
+      },
+      {
+        caption: 'material',
+        dataField: 'itemProps.material',
+        expectedHeading: 'Material',
+      },
+      {
+        caption: 'color',
+        dataField: 'itemProps.color',
+        expectedHeading: 'Color',
+      },
+      {
+        caption: 'finish',
+        dataField: 'itemProps.finish',
+        expectedHeading: 'Finish',
       },
       {
         caption: 'manufacturerName',
@@ -78,7 +98,7 @@ describe('ColumnFactory', () => {
 
         // Act
         subject.getColumns().subscribe((result) => (columns = result));
-        
+
         // Assert
         const actualHeading = columns.find((c) => c.dataField === testCase.dataField).caption;
         expect(actualHeading).toEqual(testCase.expectedHeading);
@@ -99,7 +119,7 @@ describe('ColumnFactory', () => {
 
         // Act
         subject.getColumns().subscribe((result) => (columns = result));
-        
+
         // Assert
         const sourceColumn = columns.find((c) => c.dataField === 'source');
         const sourceValue = (sourceColumn.calculateDisplayValue as any)({ source });
@@ -133,7 +153,7 @@ describe('ColumnFactory', () => {
 
       const subject = TestBed.inject(ColumnFactory);
       let columns: MEPColumnOptions[];
-      
+
       // Act
       subject.getColumns().subscribe((result) => (columns = result));
 
