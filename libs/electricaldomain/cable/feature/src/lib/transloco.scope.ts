@@ -23,9 +23,10 @@ export const loader = availableLanguages.reduce((acc: any, lang) => {
   return acc;
 }, {});
 
-export const providerUiConfig : ProviderUiConfig[] = supportedClientCfgs.map<ProviderUiConfig>(s => ( {client: s, 
-                                                                             loader: import(`./../../../../common/directives/src/assets/i18n/uiConfig/${s}.json`)
-                                                                                      .then(x => x.default ? x.default : x)
-                                                                                      .catch((error) => console.log(`Loading client config for ${s} => Failed. Error:`, error)),
-                                                                             alias: "",
-                                                                            }));
+export const providerUiConfig: ProviderUiConfig[] = supportedClientCfgs.map<ProviderUiConfig>(s => ({
+  client: s,
+  loader: import(`./../../../../common/directives/src/assets/i18n/uiConfig/${s}.json`)
+    .then(x => x.default ? x.default : x)
+    .catch((error) => console.log(`Loading client config for ${s} => Failed. Error:`, error)),
+  alias: "",
+}));

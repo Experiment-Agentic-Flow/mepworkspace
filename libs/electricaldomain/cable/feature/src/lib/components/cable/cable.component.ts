@@ -16,9 +16,8 @@ import { CableEntity, ViewCable } from "../../../../../data-access/src/lib/+stat
 import { loader, providerUiConfig } from '../../transloco.scope';
 import { UiconfigDirective } from 'electricaldomain-common-directives';
 import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
-import { provideUiConfig, provideUiConfigFromPath } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
-import { customerConfigRoute, supportedClientCfgs } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
-import { ProviderUiConfig } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { provideUiConfig } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { customerConfigRoute } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 defineCustomElements();
 
