@@ -36,7 +36,6 @@ describe('Takeoff Labor Selectors', () => {
         itemDescription: 'item',
         itemType: QuantityTakeoffItemType.other,
       } as QuantityTakeoffItem;
-      quantityTakeoffManagerState.updatedItemType = QuantityTakeoffItemType.other;
 
       const result = quantityTakeoffManagerQuery.getQuantityTakeoffManagerState(storeState);
 
@@ -51,26 +50,10 @@ describe('Takeoff Labor Selectors', () => {
         itemDescription: 'item',
         itemType: QuantityTakeoffItemType.other,
       } as QuantityTakeoffItem;
-      quantityTakeoffManagerState.updatedItemType = QuantityTakeoffItemType.other;
 
       const result = quantityTakeoffManagerQuery.getSelectedRowItem(storeState);
 
       expect(result).toEqual(quantityTakeoffManagerState.selectedRowTakeoffItem);
-    });
-  });
-
-  describe('getIsItemQuantitiesCount', () => {
-    it('should return the takeoff quantity count from state', () => {
-      quantityTakeoffManagerState.selectedRowTakeoffItem = {
-        id: '1',
-        itemDescription: 'item',
-        itemType: QuantityTakeoffItemType.other,
-      } as QuantityTakeoffItem;
-      quantityTakeoffManagerState.updatedItemType = QuantityTakeoffItemType.other;
-
-      const result = quantityTakeoffManagerQuery.getUpdatedItemType(storeState);
-
-      expect(result).toEqual(quantityTakeoffManagerState.updatedItemType);
     });
   });
 
@@ -113,7 +96,6 @@ describe('Takeoff Labor Selectors', () => {
         itemDescription: 'item',
         itemType: QuantityTakeoffItemType.other,
       } as QuantityTakeoffItem;
-      quantityTakeoffManagerState.updatedItemType = QuantityTakeoffItemType.other;
 
       const result = quantityTakeoffManagerQuery.getObjects3DToHighlight(storeState);
 
@@ -129,18 +111,6 @@ describe('Takeoff Labor Selectors', () => {
       const result = quantityTakeoffManagerQuery.getRestoreQuantityStatus(storeState);
 
       expect(result).toEqual(true);
-    });
-  });
-  describe('getColumnOptions', () => {
-    it('should return column options from state', () => {
-      quantityTakeoffManagerState.columnOptions = {
-        defaultVisibleColumns: ['column1', 'column2', 'column3'],
-        jobModelProperties: ['property1', 'property2', 'property3'],
-        itemTypes: ['door', 'window', 'other'],
-      };
-      const result = quantityTakeoffManagerQuery.getColumnOptions(storeState);
-
-      expect(result).toEqual(quantityTakeoffManagerState.columnOptions);
     });
   });
 
