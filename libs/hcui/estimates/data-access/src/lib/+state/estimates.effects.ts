@@ -22,7 +22,7 @@ import {
   stopSignalRHub,
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
-import { EMPTY, merge, of, timer } from 'rxjs';
+import { EMPTY, merge, of } from 'rxjs';
 import { catchError, filter, first, map, mapTo, mergeMap, switchMap,withLatestFrom } from 'rxjs/operators';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesFacade } from './estimates.facade';
