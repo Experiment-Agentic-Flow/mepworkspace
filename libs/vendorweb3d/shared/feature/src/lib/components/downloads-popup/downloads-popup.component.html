@@ -28,6 +28,7 @@
         <div class="tab-content" *ngIf="downloadListFiles.length; else emptyDownloadList">
           <mep-downloads-files
             [files]="downloadListFiles"
+            (selectFile)="setSelectedFiles($event)"
             (deleteFile)="deleteFile($event)"
             (loadFile)="initiateFileDownload($event)"
           ></mep-downloads-files>
@@ -68,7 +69,7 @@
         <div
           *ngIf="showActions"
           class="actions-container"
-          [ngClass]="currentContentType === contentType.DownloadHistory ? 'downloadHistory' : 'downloadList'"
+          [ngClass]="currentContentType === contentType.DownloadHistory ? 'download-history' : 'download-list'"
         >
           <span *ngIf="selectedFiles.length" class="selected-files">
             Selected {{ selectedFiles.length }}
@@ -81,6 +82,7 @@
             class="actions"
             [downloadsPopupContentType]="currentContentType"
             [downloading]="downloading"
+            [hasSelectedFiles]="selectedFiles.length"
             (add)="addSelectedFilesToDownloadList()"
             (clear)="clearDownloads()"
             (download)="initiateFileDownload()"

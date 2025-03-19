@@ -25,3 +25,13 @@ body {
     padding: 10px;
   }
 }
+
+.tooltip-text-wrap {
+  white-space: normal;
+  word-wrap: break-word;
+}
+
+::ng-deep .dx-tooltip-wrapper .dx-overlay-content .dx-popup-content {
+  max-width: 30% !important;
+}
+
