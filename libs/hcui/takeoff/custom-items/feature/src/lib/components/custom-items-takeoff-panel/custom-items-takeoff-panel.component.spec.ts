@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -9,23 +10,26 @@ import {
 } from '@hcworkspace/hcui/takeoff/core/feature';
 import { CustomItemsTakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
 import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService, ngMocks } from 'ng-mocks';
-import { of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 import { CustomItemsTakeoffDetailComponent } from '../custom-items-takeoff-detail/custom-items-takeoff-detail.component';
 import { CustomItemsTakeoffPanelComponent } from './custom-items-takeoff-panel.component';
 
 describe('CustomItemsTakeoffPanelComponent', () => {
   let component: CustomItemsTakeoffPanelComponent;
   let fixture: ComponentFixture<CustomItemsTakeoffPanelComponent>;
-  let stateServiceStub = MockService(StateService, {
-    currencySymbol$: of('USD'),
+  let estimatesApi: EstimatesApi;
+  const featureFlagsApi = MockService(FeatureFlagsApi, {
+    getFlagStatus: () => signal(false),
   });
 
   beforeEach(async () => {
-    const customItemsTakeoffPanelFacade = MockService(CustomItemsTakeoffPanelFacade, { takeoffCommitted() {} });
-
+    const customItemsTakeoffPanelFacade = MockService(CustomItemsTakeoffPanelFacade, { takeoffCommitted() { } });
+    estimatesApi = MockService(EstimatesApi, {
+      currency: signal('USD'),
+    });
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -45,7 +49,10 @@ describe('CustomItemsTakeoffPanelComponent', () => {
         MockComponent(WbsExtendedSelectionComponent),
         MockComponent(TakeoffPricingAndLaborComponent),
       ],
-      providers: [{ provide: StateService, useValue: () => stateServiceStub }],
+      providers: [
+        { provide: EstimatesApi, useValue: estimatesApi },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+      ],
     }).compileComponents();
 
     TestBed.overrideProvider(CustomItemsTakeoffPanelFacade, { useFactory: () => customItemsTakeoffPanelFacade });
@@ -83,17 +90,12 @@ describe('CustomItemsTakeoffPanelComponent', () => {
     expect(detailComponent.takeoffForm).toBe(expectedForm);
   });
 
-  it('should set currency value from stateService', (done) => {
-    const expectedCurrency = 'USD';
-    let stateService = TestBed.inject(StateService);
-    stateService.currencySymbol$ = of(expectedCurrency);
+  it('should set currency value', () => {
+    const expectedCurrency = 'EUR';
+    estimatesApi.currency = signal(expectedCurrency);
     initComponent();
 
-    component.ngOnInit();
-    component.currency$.subscribe((currency) => {
-      expect(currency).toEqual(expectedCurrency);
-      done();
-    });
+    expect(component.currency()).toEqual(expectedCurrency);
   });
 
   describe('AutoFittingsComponent', () => {
@@ -129,8 +131,7 @@ describe('CustomItemsTakeoffPanelComponent', () => {
   describe('TakeoffPricingAndLaborComponent', () => {
     it('should set the currency', () => {
       const expectedCurrency = 'USD';
-      let stateService = TestBed.inject(StateService);
-      stateService.currencySymbol$ = of(expectedCurrency);
+      estimatesApi.currency = signal(expectedCurrency);
       initComponent();
 
       const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
@@ -140,7 +141,7 @@ describe('CustomItemsTakeoffPanelComponent', () => {
         .query(By.directive(TakeoffPricingAndLaborComponent))
         .injector.get(TakeoffPricingAndLaborComponent);
 
-      expect(pricingAndLaborComponent.currency).toBe('USD');
+      expect(pricingAndLaborComponent.currency).toBe(expectedCurrency);
     });
   });
 
