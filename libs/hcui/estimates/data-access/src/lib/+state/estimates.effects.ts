@@ -267,7 +267,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       switchMap(([_, selectedEstimate, applicationSettings]) => {
 
         const customerForestId = `MepWbsCustomerForest_${applicationSettings.tenant}_${this.environmentType}`;
-        return this.estimateDataService.copyEstimate(selectedEstimate.id, customerForestId).pipe(
+        return this.estimateDataService.copyEstimate(selectedEstimate, customerForestId).pipe(
           map(() => {
             this.toastService.success(this.translocoService.translate('mepEstimates.estimates.copyEstimateSuccess'));
             return HcuiEstimateActions.copyEstimateTakeoffSuccess();
