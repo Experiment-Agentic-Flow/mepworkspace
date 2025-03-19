@@ -11,14 +11,14 @@ import {
 } from '@hcworkspace/sxmobile/projects/model';
 import { filter } from 'rxjs/operators';
 import { PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/feature';
-import { ButtonComponent } from "../../../../../../shared/feature/src/lib/components/button/button.component";
-import { FiltersPopupContentComponent } from "../filters-popup/filters-popup-content/filters-popup-content.component";
+import { ButtonComponent } from '../../../../../../shared/feature/src/lib/components/button/button.component';
+import { FiltersPopupContentComponent } from '../filters-popup/filters-popup-content/filters-popup-content.component';
 
 @Component({
   selector: 'mep-purchase-list-details',
   templateUrl: './purchase-list-details.component.html',
   styleUrl: './purchase-list-details.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild('productsContainer', { static: true }) productsContainer: ElementRef;
@@ -155,6 +155,11 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     this.projectsFacade.selectedSortOrder$.pipe(takeUntil(this.unsubscribe$)).subscribe((sortOrder: SortOrder) => {
       this.selectedSortOrder = sortOrder;
     });
+
+    this.projectsFacade.searchText$.subscribe((searchText) => {
+      this.searchText = searchText || '';
+    });
+
     this.subscribeToProducts();
     this.onContainerScroll();
   }
@@ -262,8 +267,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
 
   onSearchChange(searchText: string) {
     this.showSpinner = true;
-    this.searchText = searchText;
-
+    this.projectsFacade.setSearchText(searchText);
     this.loadProducts();
   }
 
