@@ -137,12 +137,8 @@ namespace liveCount_e2e.Helper
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
 
-    public void DrawUnlinkedLengthWithVerticalTakeoff(string elevationType)
+    public void DrawUnlinkedLengthWithVerticalTakeoff(string elevationType, PointCoords[] DrawCoords1, PointCoords[] DrawCoords2, PointCoords[] DrawCoords3)
     {
-      PointCoords[] DrawCoords1 = { new(85, 85), new(150, 85) };
-      PointCoords[] DrawCoords2 = { new(250, 85), new(350, 85) };
-      PointCoords[] DrawCoords3 = { new(450, 85), new(550, 85) };
-
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("UnlinkedLength", DrawCoords1);
       ActivateElevationTakeoffModeSetValue(elevationType, "10");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(DrawCoords2);

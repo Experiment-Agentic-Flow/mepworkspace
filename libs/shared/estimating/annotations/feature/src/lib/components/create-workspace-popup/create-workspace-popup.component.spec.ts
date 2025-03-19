@@ -10,7 +10,7 @@ import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxPopupComponent, DxSelectBoxModule } from 'devextreme-angular';
 import { MockModule, MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, firstValueFrom, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
 import { CreateWorkspacePopupComponent } from './create-workspace-popup.component';

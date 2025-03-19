@@ -1,34 +1,37 @@
-import { Component, Input, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, Input, OnInit, Signal } from '@angular/core';
 import { CreateCustomItemPanelFacade } from '@hcworkspace/hcui/takeoff/custom-items/data-access';
-import { Observable, Subject, of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../../../../custom-items-flags';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
   selector: 'mep-create-custom-item-panel',
   templateUrl: './create-custom-item-panel.component.html',
   styleUrls: ['./create-custom-item-panel.component.scss'],
   providers: [CreateCustomItemPanelFacade],
-  standalone: false
+  standalone: false,
 })
-export class CreateCustomItemPanelComponent implements OnInit, OnDestroy {
-  private unsubscribe$ = new Subject<void>();
+export class CreateCustomItemPanelComponent implements OnInit {
   @Input() isAutoFittingsEnabled = false;
 
-  currency$: Observable<string>;
+  private estimatesApi = inject(EstimatesApi);
+  private featureFlagsApi = inject(FeatureFlagsApi);
+  private customItemsPanelFacade = inject(CreateCustomItemPanelFacade);
+
+  readonly hasTruEst_DEV_ImproveWBS_TakeoffPanel: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_DEV_ImproveWBS_TakeoffPanel
+  );
+
+  currency: Signal<string>;
   editAssemblyFF = false;
 
-  constructor(private takeoffStateService: StateService, private customItemsPanelFacade: CreateCustomItemPanelFacade) {
-  }
+  constructor() {}
 
   ngOnInit() {
-    this.currency$ = this.takeoffStateService.currencySymbol$;
-  }
-  
-  onTakeoffCommitted() {
-    this.customItemsPanelFacade.takeoffCommitted();
+    this.currency = this.estimatesApi.currency;
   }
 
-  ngOnDestroy() {
-    this.unsubscribe$.next();
+  onTakeoffCommitted() {
+    this.customItemsPanelFacade.takeoffCommitted();
   }
 }

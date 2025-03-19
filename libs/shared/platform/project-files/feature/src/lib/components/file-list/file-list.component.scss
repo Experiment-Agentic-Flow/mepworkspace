@@ -71,3 +71,13 @@
     padding: 2px 8px;
   }
 }
+
+.tooltip-wrapper {
+  max-width: 300px;
+  text-align: start;
+
+  span {
+    text-align: start;
+    text-wrap-mode: wrap;
+  }
+}
