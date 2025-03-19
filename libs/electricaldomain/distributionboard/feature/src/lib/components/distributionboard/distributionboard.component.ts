@@ -1,15 +1,17 @@
-import { CommonModule } from '@angular/common';
 import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { MatListModule } from '@angular/material/list';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute, RouterModule } from '@angular/router';
-import { DistributionBoardFacade, ViewDistributionBoard } from '@hcworkspace/electricaldomain/distributionboard/data-access';
+import { Observable } from 'rxjs';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@ngneat/transloco';
+
+import { DistributionBoardFacade, ViewDistributionBoard } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
-import { Observable } from 'rxjs';
 import { loader } from '../../transloco.scope';
+import { UiconfigDirective } from 'electricaldomain-common-directives';
 
 defineCustomElements();
 
@@ -21,7 +23,8 @@ defineCustomElements();
     MatSidenavModule,
     MatListModule,
     RouterModule,
-    TranslocoDirective
+    TranslocoDirective,
+    UiconfigDirective
   ],
   templateUrl: './distributionboard.component.html',
   styleUrls: ['./distributionboard.component.scss'],

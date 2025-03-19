@@ -1,20 +1,22 @@
-import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
+import { Observable, Subscription } from 'rxjs';
+
+import { UiconfigDirective } from 'electricaldomain-common-directives';
 import { ProtectionComponent } from 'libs/electricaldomain/common/components/protection/src/lib/protection/protection.component';
 import { CircuitProtectionDeviceType, DeviceCombinationEntity } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
 import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
-import { Observable, Subscription } from 'rxjs';
 
 @Component({
   selector: 'mep-distributionboard-incomerprotection',
   templateUrl: './distributionboard-incomerprotection.component.html',
   styleUrls: ['./distributionboard-incomerprotection.component.scss'],
   standalone: true,
-  imports: [CommonModule, FormsModule, ProtectionComponent],
+  imports: [CommonModule, FormsModule, UiconfigDirective, ProtectionComponent],
 })
 export class DistributionBoardIncomerProtectionComponent implements OnInit, OnDestroy {
   projectId: string;

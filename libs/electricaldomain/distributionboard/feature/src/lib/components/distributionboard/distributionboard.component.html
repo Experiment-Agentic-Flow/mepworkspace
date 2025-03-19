@@ -18,7 +18,7 @@
                         [routerLinkActive]="['is-active']">
                         {{t('distributionboard.navigation.boardLoadingMethod')}}
                     </mat-list-item>
-                    <mat-list-item routerLink="incomerprotection" class="common-nav-list-item"
+                    <mat-list-item  *uiconfig="'distributionboard.navigation.protection'" routerLink="incomerprotection" class="common-nav-list-item"
                         [routerLinkActive]="['is-active']">
                         {{t('distributionboard.navigation.incomerProtection')}}
                     </mat-list-item>
