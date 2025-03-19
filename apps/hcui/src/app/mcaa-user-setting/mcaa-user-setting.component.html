@@ -1,3 +1,4 @@
+<ng-container id="mcaa" *ngIf="region() === Discriminator.US || region() === Discriminator.CA">
   <ng-container *transloco="let t; read: 'settingsMenu'">
     <div id="mcaaTokenButton" class="mcaa-token" data-test="mcaa-token-button" (click)="addMcaaToken()">
       <div class="mcaa-token-description">
@@ -12,3 +13,4 @@
       </div>
     </div>
   </ng-container>
+</ng-container>
