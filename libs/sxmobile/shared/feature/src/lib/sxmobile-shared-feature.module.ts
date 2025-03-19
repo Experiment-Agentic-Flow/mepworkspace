@@ -13,10 +13,11 @@ import { DefaultPopupTitleComponent } from './components/popups/default-popup/de
 import { DefaultPopupFooterComponent } from './components/popups/default-popup/default-popup-footer/default-popup-footer.component';
 import { SortButtonComponent } from './components/sort-button/sort-button.component';
 import { SubheaderComponent } from './components/subheader/subheader.component';
-import { ButtonComponent } from "./components/button/button.component";
-import { CheckboxAccordionComponent } from "./components/checkbox-accordion/checkbox-accordion.component";
+import { ButtonComponent } from './components/button/button.component';
+import { CheckboxAccordionComponent } from './components/checkbox-accordion/checkbox-accordion.component';
 import { DxToastModule } from 'devextreme-angular';
 import { CustomToastComponent } from './components/custom-toast/custom-toast.component';
+import { SkeletonImageLoaderComponent } from './components/skeleton-image-loader/skeleton-image-loader.component';
 
 @NgModule({
   imports: [
@@ -42,6 +43,7 @@ import { CustomToastComponent } from './components/custom-toast/custom-toast.com
     ButtonComponent,
     CheckboxAccordionComponent,
     CustomToastComponent,
+    SkeletonImageLoaderComponent,
   ],
   exports: [
     CheckboxDropdownComponent,
@@ -55,6 +57,7 @@ import { CustomToastComponent } from './components/custom-toast/custom-toast.com
     ButtonComponent,
     CheckboxAccordionComponent,
     CustomToastComponent,
+    SkeletonImageLoaderComponent,
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
