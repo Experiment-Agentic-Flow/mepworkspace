@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DownloadsFilesComponent } from './downloads-files.component';
-import { DxCheckBoxModule, DxDataGridModule, DxTooltipModule } from 'devextreme-angular';
+import { DxDataGridModule, DxTooltipModule } from 'devextreme-angular';
 import { DxiColumnModule, DxoSelectionModule } from 'devextreme-angular/ui/nested';
 import { MAX_SELECTION_LIMIT, ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
 import { ImageFallbackDirective } from '../../../directives/image-fallback.directive';
@@ -235,5 +235,13 @@ describe('DownloadsFilesComponent', () => {
 
     expect(dxCheckBox.getInstance).toHaveBeenCalledWith(mockCheckbox);
     expect(checkboxMock.option).toHaveBeenCalledWith('disabled', true);
+  });
+
+  it('showToastNotificationChange should update showToastNotification to false', () => {
+    component.showToastNotification = true;
+
+    component.showToastNotificationChange(false);
+
+    expect(component.showToastNotification).toBe(false);
   });
 });

@@ -585,5 +585,22 @@ describe('SearchComponent', () => {
         component.pageNumber
       );
     });
+
+    it('should call showWarningSelectionTost when max selection reached', () => {
+      const selectedProducts = Array.from({ length: 60 }, (_, i) => ({
+        id: i + 1,
+        manufacturer: 'Material',
+        description: 'ABB',
+        productLine: 'Line',
+        image: '',
+        path: '',
+        isFergusonApproved: false,
+        fileTypes: ['itm'],
+      }));
+      searchFacade.selectProductsWithFiles$ = of(selectedProducts);
+      component.subscribeToProductSelection();
+
+      expect(component.showToastNotification).toBe(true);
+    });
   });
 });
