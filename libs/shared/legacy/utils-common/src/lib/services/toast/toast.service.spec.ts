@@ -1,5 +1,5 @@
 import { TestBed, inject } from '@angular/core/testing';
-
+import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { ToastService, devextremeUi } from './toast.service';
 
 describe('ToastService', () => {
@@ -7,9 +7,6 @@ describe('ToastService', () => {
     TestBed.configureTestingModule({
       providers: [ToastService],
     });
-    jest.spyOn(window.console, 'log');
-    jest.spyOn(window.console, 'error');
-    jest.spyOn(window.console, 'warn');
 
     jest.spyOn(devextremeUi, 'notify');
   });
@@ -75,34 +72,34 @@ describe('ToastService', () => {
     expect(service.info).toHaveBeenCalled();
   }));
 
-  it('should log to the console when an info toast is created', inject([ToastService], (service: ToastService) => {
+  it('should log when an info toast is created', inject([ToastService], (service: ToastService) => {
     service.info('test');
 
-    expect(window.console.log).toHaveBeenCalled();
+    expect(TestBed.inject(Logger).log).toHaveBeenCalled();
   }));
 
-  it('should log to the console when an error toast is created', inject([ToastService], (service: ToastService) => {
+  it('should log when an error toast is created', inject([ToastService], (service: ToastService) => {
     service.error('test');
 
-    expect(window.console.error).toHaveBeenCalled();
+    expect(TestBed.inject(Logger).error).toHaveBeenCalled();
   }));
 
-  it('should log to the console when a success toast is created', inject([ToastService], (service: ToastService) => {
+  it('should log when a success toast is created', inject([ToastService], (service: ToastService) => {
     service.success('test');
 
-    expect(window.console.log).toHaveBeenCalled();
+    expect(TestBed.inject(Logger).log).toHaveBeenCalled();
   }));
 
-  it('should log to the console when a warning toast is created', inject([ToastService], (service: ToastService) => {
+  it('should log when a warning toast is created', inject([ToastService], (service: ToastService) => {
     service.warning('test');
 
-    expect(window.console.warn).toHaveBeenCalled();
+    expect(TestBed.inject(Logger).warn).toHaveBeenCalled();
   }));
 
-  it('should log to the console when a custom toast is created', inject([ToastService], (service: ToastService) => {
+  it('should log when a custom toast is created', inject([ToastService], (service: ToastService) => {
     service.custom('test');
 
-    expect(window.console.warn).toHaveBeenCalled();
+    expect(TestBed.inject(Logger).warn).toHaveBeenCalled();
   }));
 
   describe('multiLineToastTemplate()', () => {

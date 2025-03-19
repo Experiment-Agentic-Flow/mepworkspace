@@ -1,22 +1,22 @@
 import { Injectable } from '@angular/core';
-import { Observable, of, throwError } from 'rxjs';
+import { AssemblyDetail, LengthCountAssemblyDetail, SearchResponse } from '@hcworkspace/shared/content/provider/model';
+import {
+  AssemblyClassification,
+  AssemblyPropertyFilter,
+  AssemblySearchFilter,
+} from '@hcworkspace/shared/content/provider/topaz/assemblies/model';
 import {
   ContentSearchAdapter,
   PagedSearchParams,
   PagedSearchResults,
   SearchFilterCategory,
 } from '@hcworkspace/shared/content/unified-search/data-access';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { Guid } from 'guid-typescript';
+import { Observable, of, throwError } from 'rxjs';
 import { catchError, map, tap } from 'rxjs/operators';
-import { AssemblyDetail, LengthCountAssemblyDetail, SearchResponse } from '@hcworkspace/shared/content/provider/model';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { AssemblySearchService } from '../services/assembly-search.service';
 import { SharedContentProviderTopazAssembliesDataAccessModule } from '../shared-content-provider-topaz-assemblies-data-access.module';
-import { Guid } from 'guid-typescript';
-import {
-  AssemblyClassification,
-  AssemblyPropertyFilter,
-  AssemblySearchFilter,
-} from '@hcworkspace/shared/content/provider/topaz/assemblies/model';
 
 @Injectable({ providedIn: SharedContentProviderTopazAssembliesDataAccessModule })
 export class AssemblySearchAdapter implements ContentSearchAdapter {
@@ -25,7 +25,7 @@ export class AssemblySearchAdapter implements ContentSearchAdapter {
 
   constructor(
     private assemblySearchService: AssemblySearchService,
-    private toastService: ToastService,
+    private toastService: MepToastService,
     private contentFilters: AssemblyPropertyFilter[]
   ) {}
 
