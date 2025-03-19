@@ -24,7 +24,7 @@ export const environment = {
   costLibraryURI: 'https://dev-services.trimbleplatform.ninja/costlibraries', // 'https://localhost:38035/costlibraries'
   laborEquipDatabasesURI: 'https://dev-services.trimbleplatform.ninja/ratestable', // 'https://localhost:30402/ratestable',
   unitURI: 'https://dev-services.trimbleplatform.ninja/units', // 'https://localhost:49991/units',
-  wbsURI: 'https://dev-services.mepdevelopment.net/workbreakdowns', // wbsURI: 'https://localhost:60888/workbreakdowns',
+  wbsURI: 'https://localhost:60888/workbreakdowns',
   formulaEngineURI: 'https://dev-services.trimbleplatform.ninja/formulas', // 'https://localhost:56517/formulas',
   estimateTotalsURI: 'https://dev-services.trimbleplatform.ninja/estimatetotals', // 'https://localhost:55043/estimatetotals'
   estimateItemURI: 'https://dev-services.trimbleplatform.ninja/constructestimateitem', // 'https://localhost:49791/constructestimateitem',
