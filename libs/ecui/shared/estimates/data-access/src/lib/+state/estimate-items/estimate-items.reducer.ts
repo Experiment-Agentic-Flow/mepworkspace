@@ -47,41 +47,9 @@ export function estimateItemsReducer(state: EstimateItemsState = initialEstimate
       break;
     }
 
-    case EstimateItemsActionTypes.EstimateItemAdded: {
-      state = {
-        ...state,
-        item: action.payload
-      };
-      break;
-    }
-
-    case EstimateItemsActionTypes.AddEstimateItemError: {
-      state = {
-        ...state,
-        error: new EstimateError('add', action.payload.error)
-      };
-      break;
-    }
-
     case EstimateItemsActionTypes.ClearEstimateItemsState: {
       state = {
         ...initialEstimateItemsState
-      };
-      break;
-    }
-
-    case EstimateItemsActionTypes.EstimateItemDeleted: {
-      state = {
-        ...state,
-        deletedEstimateItemId: action.payload.itemId
-      };
-      break;
-    }
-
-    case EstimateItemsActionTypes.DeleteEstimateItemError: {
-      state = {
-        ...state,
-        error: new EstimateError('delete', action.payload.error)
       };
       break;
     }
