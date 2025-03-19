@@ -133,14 +133,13 @@ describe('LicenseService', () => {
         const config = TestBed.inject(MepLicenseConfig);
         config.hideFailureToast = hideFailureToast;
         const toastService = TestBed.inject(MepToastService);
-        const errorSpy = jest.spyOn(toastService, 'error').mockImplementation();
+        const errorSpy = jest.spyOn(toastService, 'error');
         const service: LicenseService = TestBed.inject(LicenseService);
 
         jest.spyOn(service as any, 'getCustomerData').mockReturnValue(throwError('error'));
 
-        service.getCustomers(true).subscribe(() => {
-          expect(errorSpy).not.toHaveBeenCalled();
-        });
+        service.getCustomers(true).subscribe();
+        expect(errorSpy).toHaveBeenCalledWith('Something went wrong. Please try again later.');
       });
     });
 
@@ -148,14 +147,13 @@ describe('LicenseService', () => {
       const config = TestBed.inject(MepLicenseConfig);
       config.hideFailureToast = true;
       const toastService = TestBed.inject(MepToastService);
-      const errorSpy = jest.spyOn(toastService, 'error').mockImplementation();
+      const errorSpy = jest.spyOn(toastService, 'error');
       const service: LicenseService = TestBed.inject(LicenseService);
 
       jest.spyOn(service as any, 'getCustomerData').mockReturnValue(throwError('error'));
 
-      service.getCustomers(true).subscribe(() => {
-        expect(errorSpy).toHaveBeenCalledWith('Something went wrong. Please try again later.');
-      });
+      service.getCustomers(true).subscribe();
+      expect(errorSpy).not.toHaveBeenCalled();
     });
   });
 
