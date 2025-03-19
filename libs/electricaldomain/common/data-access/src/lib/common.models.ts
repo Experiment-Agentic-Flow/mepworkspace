@@ -595,25 +595,26 @@ export type ElectableValueWithOptions<Value, Options> = {
 // A specialized version of ElectableValueWithOptions for numeric values.
 export type ElectableNumberWithOptions = ElectableValueWithOptions<number, NumberOptions>;
 
-// Class to hold the UI Configuration
-export class UiConfig {
-    visible: boolean = false;
+// Interface for the UI Configuration
+export interface IUiConfig {
+    visible: boolean;
 }
+
+// Type to hold the UI Configuration
+export type UiConfig = IUiConfig;
 
 // Type for the Loaded UI Configuration
 export type LoadedUiConfig<T = any> = Record<string, T>;
 
+// Interface for Providing the Injected Configuration required for the directive.
 export interface ProviderUiConfig {
     client: string;
     loader: UiLoader;
     alias?: string;
 }
 
-export type ConfigProvider = ProviderUiConfig;
-
+//Map type for storing a Generic Record.
 export type HashMap<T = any> = Record<string, T>;
 
-//export type UiLoader = HashMap<() => Promise<LoadedUiConfig>>;
-//export type UiLoader = Record<string, () => Promise<LoadedUiConfig>>;
-//export type UiLoader = Record<string, Promise<LoadedUiConfig>>;
+//Type for supplying the loader for the client.
 export type UiLoader = Promise<LoadedUiConfig>;
