@@ -53,7 +53,7 @@
     }
 
     .action {
-        cursor: pointer;
+      cursor: pointer;
     }
 
     &::-webkit-scrollbar {
@@ -80,4 +80,11 @@
 .dx-selection-disabled .dx-select-checkbox {
   pointer-events: none;
   opacity: 0.5;
+}
+
+.toast-container {
+  bottom: 100px;
+  left: 50%;
+  transform: translate(-50%, 0);
+  position: absolute;
 }

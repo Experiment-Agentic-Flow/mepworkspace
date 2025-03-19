@@ -151,4 +151,12 @@
       </dxi-column>
     </dx-data-grid>
   </div>
+  <div class="toast-container">
+    <mep-toast
+      *ngIf="showToastNotification"
+      [toastConfig]="toastConfig"
+      (showToastNotificationChange)="showToastNotificationChange($event)"
+    >
+    </mep-toast>
+  </div>
 </div>

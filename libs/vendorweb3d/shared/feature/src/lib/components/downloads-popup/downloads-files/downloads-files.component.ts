@@ -6,10 +6,12 @@ import {
   MAX_SELECTION_LIMIT_MESSAGE,
   ProductDetailsFile,
   ProductFileTypeEnum,
+  ToastConfig,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { DxDataGridComponent } from 'devextreme-angular';
 import dxCheckBox from 'devextreme/ui/check_box';
 import { CellPreparedEvent, OptionChangedEvent, RowClickEvent, SelectionChangedEvent } from 'devextreme/ui/data_grid';
+import { ToastControlService } from '../../../services/toast-control/toast-control.service';
 
 @Component({
   selector: 'mep-downloads-files',
@@ -34,6 +36,8 @@ export class DownloadsFilesComponent {
   selectionLimitWarning = MAX_SELECTION_LIMIT_MESSAGE;
   isMaxSelectionReached: boolean;
   selectedRowKeys: number[] = [];
+  showToastNotification: boolean;
+  toastConfig: ToastConfig;
 
   readonly fileTypeIconsMap = {
     [ProductFileTypeEnum.ITM]: '/assets/images/icons/itm-file-type-icon.svg',
@@ -41,7 +45,7 @@ export class DownloadsFilesComponent {
   };
   protected readonly DEFAULT_IMAGE = DEFAULT_IMAGE;
 
-  constructor() {}
+  constructor(private toastControlService: ToastControlService) {}
 
   onDelete(event: RowClickEvent) {
     this.deleteFile.emit(event.data.id);
@@ -54,6 +58,7 @@ export class DownloadsFilesComponent {
   onSelectionChanged(event: SelectionChangedEvent) {
     if (event.selectedRowsData.length >= MAX_SELECTION_LIMIT) {
       this.isMaxSelectionReached = true;
+      this.showWarningSelectionToast();
       event.component.deselectRows(event.selectedRowKeys.slice(MAX_SELECTION_LIMIT));
     } else {
       this.isMaxSelectionReached = false;
@@ -98,5 +103,14 @@ export class DownloadsFilesComponent {
         instance.option('disabled', false);
       }
     });
+  }
+
+  showWarningSelectionToast(): void {
+    this.toastConfig = this.toastControlService.getSelectionWarningToastConfig();
+    this.showToastNotification = true;
+  }
+
+  showToastNotificationChange(showToastNotification: boolean): void {
+    this.showToastNotification = showToastNotification;
   }
 }

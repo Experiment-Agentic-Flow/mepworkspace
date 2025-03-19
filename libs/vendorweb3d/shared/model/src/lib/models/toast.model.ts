@@ -10,6 +10,7 @@ export interface ToastConfig {
 export enum ToastMode {
   Success = 'Success',
   Error = 'Error',
+  Warning = 'Warning',
 }
 
 export enum LinkMessage {
