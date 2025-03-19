@@ -1,11 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, ActivatedRouteSnapshot, RouterModule } from '@angular/router';
-import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DeviceComponent } from 'electricaldomain/common/components/device';
 import { UiconfigDirective } from './uiconfig.directive';
 import { UiConfigReaderService } from '../services/uiconfigreader.services';
-import { LoadedUiConfig, UiConfig } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { Observable, of } from 'rxjs';
+import { of } from 'rxjs';
 import { TemplateRef, ViewContainerRef } from '@angular/core';
 
 describe('UiconfigDirective', () => {
@@ -16,7 +14,7 @@ describe('UiconfigDirective', () => {
           return true;
         },
         get: function (name: string): string | null {
-          return "cfg";
+          return "";
         },
         getAll: function (name: string): string[] {
           return ["cfg1","cfg2"];
@@ -72,16 +70,14 @@ describe('UiconfigDirective', () => {
       imports: [DeviceComponent,
         RouterModule.forRoot([]),
       ],
-      providers: [UiConfigReaderService, {
-        provide: ActivatedRoute,
-        useValue: activatedRoute,
-      },
-      TemplateRef, ViewContainerRef]
+      providers: [UiConfigReaderService, 
+        { provide: ActivatedRoute, useValue: activatedRoute, },
+         TemplateRef, ViewContainerRef]
     }).compileComponents();
 })
   it('should create an instance', () => {
     const directive = new UiconfigDirective(TestBed.inject(ActivatedRoute), TestBed.inject(UiConfigReaderService),
-  TestBed.inject(TemplateRef), TestBed.inject(ViewContainerRef));
+  TestBed.inject(TemplateRef), TestBed.inject(ViewContainerRef), []);
     expect(directive).toBeTruthy();
   });
 });
