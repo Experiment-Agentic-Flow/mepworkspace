@@ -4,6 +4,7 @@
     (infoBtnClick)="openInfoPopup()"
     [data]="selectedList"
     [nameProperty]="'name'"
+    [searchString]="searchText"
     [navigateDestination]="'/projects/'+selectedProject?.id"
     [displaySearchInput]="displaySearchInput"
     (searchValueChanged)="onSearchChange($event)"
