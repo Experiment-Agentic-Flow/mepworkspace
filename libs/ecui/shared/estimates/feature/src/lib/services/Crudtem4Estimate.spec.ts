@@ -20,7 +20,7 @@ describe('Crudtem4Estimate', () => {
 
     it('addNewItem', () => {
         const svc = TestBed.inject(EstimateItemService);
-        const spy = EstimateItemServiceStub.spyAdd(svc, 'add');
+        //const spy = EstimateItemServiceStub.spyAdd(svc, 'add');
 
         const subject = new EstimateDataAccess(undefined, estimate, undefined, svc, undefined, undefined);
         subject.addItem(EstimateItem.typeId, entity, ChangeMethod.RowPaste);
@@ -29,7 +29,7 @@ describe('Crudtem4Estimate', () => {
 
     it('deleteItem', () => {
         const svc = TestBed.inject(EstimateItemService);
-        const spy = EstimateItemServiceStub.spyDelete(svc, true);
+        //const spy = EstimateItemServiceStub.spyDelete(svc, true);
 
         const subject = new EstimateDataAccess(undefined, estimate, undefined, svc, undefined, undefined);
         subject.deleteItem(EstimateItem.typeId, entity, ChangeMethod.RowDelete);
@@ -39,7 +39,7 @@ describe('Crudtem4Estimate', () => {
 
     it('updateItem', () => {
         const svc = TestBed.inject(EstimateItemService);
-        const spy = EstimateItemServiceStub.spyAdd(svc, 'add');
+        //const spy = EstimateItemServiceStub.spyAdd(svc, 'add');
         let trackableChangeUpdate = new TrackableChangeUpdate("item", "item", EstimateItem.typeId, "fieldName");
         
         const subject = new EstimateDataAccess(undefined, estimate, undefined, svc, undefined, undefined);
