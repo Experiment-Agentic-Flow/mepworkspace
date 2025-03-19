@@ -1,4 +1,5 @@
 import { Component, Signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule, NgModel } from '@angular/forms';
 import { Observable } from 'rxjs';
@@ -24,14 +25,33 @@ export class DistributionboardVoltagedropreserveComponent {
 
   isInputEnabledSignal: Signal<Boolean>;
 
-  diversity$: Observable<Diversity | undefined>;
+  diversity: Diversity | null = null;
+  voltageDropReserveInPercent: number | null = null;
+
   diversityOptions$: Observable<DiversityOptions | undefined>;
 
   constructor(private distributionBoardFacade: DistributionBoardFacade, private translocoService: TranslocoService) {
  
     this.isInputEnabledSignal = distributionBoardFacade.isInputEnabledSignal;
 
-    this.diversity$ = distributionBoardFacade.diversity$;
+    distributionBoardFacade.diversity$.pipe(takeUntilDestroyed()).subscribe(diversity => {
+
+      const newVoltageDropReserveInPercent = diversity?.voltageDropReserveInPercent;
+
+      if (newVoltageDropReserveInPercent !== this.diversity?.voltageDropReserveInPercent) {
+
+        this.voltageDropReserveInPercent = newVoltageDropReserveInPercent ?? null;
+  
+        this.distributionBoardFacade.updateBoardLoadingMethodValidationErrors(
+          true,
+          DistributionboardVoltagedropreserveComponent.validationGroup,
+          this.voltageDropReserveInPercentInputName
+        );
+      }
+
+      this.diversity = diversity ?? null;
+    });
+    
     this.diversityOptions$ = distributionBoardFacade.diversityOptions$;
         
     this.distributionBoardFacade.updateBoardLoadingMethodValidationErrors(

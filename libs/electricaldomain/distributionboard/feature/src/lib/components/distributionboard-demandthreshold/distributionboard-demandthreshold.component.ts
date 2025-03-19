@@ -29,23 +29,35 @@ export class DistributionboardDemandthresholdComponent {
 
   isInputEnabledSignal: Signal<Boolean>;
 
-  diversityOptions$: Observable<DiversityOptions | undefined>;
-
   diversity: Diversity | null = null;
   localDemandThreshold: number | null = null;
   
+  diversityOptions$: Observable<DiversityOptions | undefined>;
+
   constructor(private distributionBoardFacade: DistributionBoardFacade) {
 
     this.isInputEnabledSignal = distributionBoardFacade.isInputEnabledSignal;
 
     distributionBoardFacade.diversity$.pipe(takeUntilDestroyed()).subscribe(diversity => {
-      
+
+      const newLocalDemandThreshold = diversity?.demandThreshold?.localDemandThreshold;
+
+      if(newLocalDemandThreshold !== this.diversity?.demandThreshold?.localDemandThreshold) {
+
+        this.localDemandThreshold = newLocalDemandThreshold ?? null;
+
+        this.distributionBoardFacade.updateBoardLoadingMethodValidationErrors(
+          true,
+          DistributionboardDemandthresholdComponent.validationGroup,
+          this.localDemandThresholdInputName
+        );
+      }
+
       this.diversity = diversity ?? null;
-      this.localDemandThreshold = diversity?.demandThreshold?.localDemandThreshold ?? null;
     });
 
     this.diversityOptions$ = distributionBoardFacade.diversityOptions$;
-    
+
     this.distributionBoardFacade.updateBoardLoadingMethodValidationErrors(
       true,
       DistributionboardDemandthresholdComponent.validationGroup,
