@@ -55,7 +55,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   transformedFilters: FilterParam[] = [];
   items: Product[] = [];
   filtersData: Filters;
-  selectedProducts: Product[];
+  selectedProducts: Product[] = [];
   productsPageSelectionState: boolean | null; // false - unchecked, true - checked, null - indeterminate
   hasExtendedAccess: boolean;
   productDetails$: Observable<ProductDetails>;
@@ -218,6 +218,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
       (event && !this.productsPageSelectionState) ||
       (event === null && !this.selectionService.selectedProductsPerPage[this.pageNumber]?.size)
     ) {
+      console.log('jhey')
       const slicedItemsIds = itemIds.slice(0, MAX_SELECTION_LIMIT - this.selectedProducts.length)
       const slicedItems = this.items.slice(0, MAX_SELECTION_LIMIT - this.selectedProducts.length)
       this.selectionService.selectAllProductsOnPage(slicedItemsIds, this.pageNumber);

@@ -72,4 +72,15 @@ describe('ProductTileComponent', () => {
       expect(removeSelectedProductSpy).toHaveBeenCalledWith(mockData.id);
     });
   });
+
+  describe('preventClickIfDisabled', () => {
+    it('should call stopPropagation on the event', () => {
+      const event = new Event('click');
+      jest.spyOn(event, 'stopPropagation');
+  
+      component.preventClickIfDisabled(event);
+  
+      expect(event.stopPropagation).toHaveBeenCalled();
+    });
+  });
 });
