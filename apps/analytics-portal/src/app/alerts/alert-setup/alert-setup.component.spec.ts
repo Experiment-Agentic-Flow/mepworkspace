@@ -72,7 +72,6 @@ describe('AlertSetupComponent', () => {
     fixture = TestBed.createComponent(AlertSetupComponent);
     component = fixture.componentInstance;
     component.alert = new AlertViewModel();
-    //component.alertForm = component.createForm(); // Ensure form is initialized
     fixture.detectChanges();
   });
 

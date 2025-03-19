@@ -57,8 +57,8 @@ describe('DataSharingComponent', () => {
   });
 
   it('should emit an error event when getUserRelations is true and the get fails', fakeAsync(() => {
-    const errorEventSpy = spyOn(component.errorResponse, 'emit');
-    const getSpy = spyOn(component.profilesService, 'getUserRelations').and.returnValue(asyncError(errorResponse));
+    const errorEventSpy = jest.spyOn(component.errorResponse, 'emit');
+    const getSpy = jest.spyOn(component.profilesService, 'getUserRelations').mockReturnValue(asyncError(errorResponse));
 
     component.getUserRelations = true;
     component.ngOnInit();
@@ -75,11 +75,11 @@ describe('DataSharingComponent', () => {
     const relation = new Relation('testUuid', 'test');
     getUserRelationsResponseBody.data[0] = relation;
 
-    const getSpy = spyOn(component.profilesService, 'getUserRelations').and.returnValue(
+    const getSpy = jest.spyOn(component.profilesService, 'getUserRelations').mockReturnValue(
       of(getUserRelationsResponseBody)
     );
-    spyOn(component.profilesService, 'getConsentRelationUuid').and.returnValue('testUuid');
-    const acceptedSpy = spyOn(component.profilesService, 'accepted').and.returnValue(true);
+    jest.spyOn(component.profilesService, 'getConsentRelationUuid').mockReturnValue('testUuid');
+    const acceptedSpy = jest.spyOn(component.profilesService, 'accepted').mockReturnValue(true);
 
     component.getUserRelations = true;
     component.ngOnInit();
@@ -96,8 +96,8 @@ describe('DataSharingComponent', () => {
     component.accepted = true;
     component.consentRelationUuid = 'test';
 
-    const deleteSpy = spyOn(component.profilesService, 'deleteUserRelation').and.returnValue(asyncError(errorResponse));
-    const errorEventSpy = spyOn(component.errorResponse, 'emit');
+    const deleteSpy = jest.spyOn(component.profilesService, 'deleteUserRelation').mockReturnValue(asyncError(errorResponse));
+    const errorEventSpy = jest.spyOn(component.errorResponse, 'emit');
 
     component.submitNewUserRelation();
     tick();
@@ -108,8 +108,8 @@ describe('DataSharingComponent', () => {
   it('should emit an error event when the post fails and accepted is not null', fakeAsync(() => {
     component.dataSharingConfig.acceptedConsentTrn = 'test';
 
-    const postSpy = spyOn(component.profilesService, 'postUserRelation').and.returnValue(asyncError(errorResponse));
-    const errorEventSpy = spyOn(component.errorResponse, 'emit');
+    const postSpy = jest.spyOn(component.profilesService, 'postUserRelation').mockReturnValue(asyncError(errorResponse));
+    const errorEventSpy = jest.spyOn(component.errorResponse, 'emit');
 
     component.accepted = true;
     tick();
@@ -124,7 +124,7 @@ describe('DataSharingComponent', () => {
     component.originalAccepted = true;
     component.accepted = true;
 
-    const closeSpy = spyOn(component, 'close');
+    const closeSpy = jest.spyOn(component, 'close');
 
     tick();
     component.submitNewUserRelation();
@@ -137,16 +137,16 @@ describe('DataSharingComponent', () => {
     component.dataSharingConfig.acceptedConsentTrn = 'different';
     component.consentRelationUuid = 'test';
 
-    const getSpy = spyOn(component.profilesService, 'getUserRelations').and.returnValue(
+    const getSpy = jest.spyOn(component.profilesService, 'getUserRelations').mockReturnValue(
       new BehaviorSubject(getUserRelationsResponseBody)
     );
-    const deleteSpy = spyOn(component.profilesService, 'deleteUserRelation').and.returnValue(
+    const deleteSpy = jest.spyOn(component.profilesService, 'deleteUserRelation').mockReturnValue(
       new BehaviorSubject(deleteUserRelationResponseBody)
     );
-    const postSpy = spyOn(component.profilesService, 'postUserRelation').and.returnValue(
+    const postSpy = jest.spyOn(component.profilesService, 'postUserRelation').mockReturnValue(
       new BehaviorSubject(postUserRelatoinResponseBody)
     );
-    const acceptedEventSpy = spyOn(component.acceptSubmitted, 'emit');
+    const acceptedEventSpy = jest.spyOn(component.acceptSubmitted, 'emit');
 
     component.ngOnInit();
     component.accepted = true;
@@ -164,13 +164,13 @@ describe('DataSharingComponent', () => {
     component.consentRelationUuid = 'test';
 
     component.accepted = false;
-    const deleteSpy = spyOn(component.profilesService, 'deleteUserRelation').and.returnValue(
+    const deleteSpy = jest.spyOn(component.profilesService, 'deleteUserRelation').mockReturnValue(
       new BehaviorSubject(deleteUserRelationResponseBody)
     );
-    const postSpy = spyOn(component.profilesService, 'postUserRelation').and.returnValue(
+    const postSpy = jest.spyOn(component.profilesService, 'postUserRelation').mockReturnValue(
       new BehaviorSubject(postUserRelatoinResponseBody)
     );
-    const rejectedEventSpy = spyOn(component.rejectSubmitted, 'emit');
+    const rejectedEventSpy = jest.spyOn(component.rejectSubmitted, 'emit');
 
     component.ngOnInit();
     tick();
@@ -187,7 +187,7 @@ describe('DataSharingComponent', () => {
     component.closeButton = true;
 
     component.accepted = false;
-    const closeSpy = spyOn(component.closeEvent, 'emit');
+    const closeSpy = jest.spyOn(component.closeEvent, 'emit');
 
     component.close();
 
