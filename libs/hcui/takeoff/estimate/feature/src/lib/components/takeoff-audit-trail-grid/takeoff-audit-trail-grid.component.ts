@@ -761,9 +761,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     }
 
     if (this.isTruEst_DEV_ImproveWBS_TakeoffPanel() && this.checkEditColumnDataFieldForWbs(event.column.dataField)) {
-      const treeName = event.column.dataField;
+      const treeName = this.getWbsTreeNameFromDatafield(event.column.dataField);
 
-      const tree = this.estimateWbsTrees.find((tree) => tree.name === this.getWbsTreeNameFromDatafield(treeName));
+      const tree = this.estimateWbsTrees.find((tree) => tree.name === treeName);
 
       const selectedWbsTag = this.takeoffWbsBuilderService.getWbsTagsForLineItems([event.data], [tree]).shift();
 
@@ -938,18 +938,8 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   private checkEditColumnDataFieldForWbs(dataField: string) {
-    switch (dataField) {
-      case 'workBreakdown1':
-        return true;
-      case 'workBreakdown2':
-        return true;
-      case 'workBreakdown3':
-        return true;
-      case 'workBreakdown4':
-        return true;
-      default:
-        return false;
-    }
+    const treeName = this.getWbsTreeNameFromDatafield(dataField);
+    return this.estimateWbsTrees.some((tree) => tree.name === treeName);
   }
 
   ngOnDestroy() {
