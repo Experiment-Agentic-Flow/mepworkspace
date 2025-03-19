@@ -96,10 +96,7 @@ import {
   SharedAnnotationsDataAccessModule,
 } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { StateService as SharedAnnotationsStateServiceInterface } from '@hcworkspace/shared/estimating/annotations/feature';
-import {
-  StateService as AttachmentsStateServiceInterface,
-  SharedEstimatingAttachmentsFeatureModule,
-} from '@hcworkspace/shared/estimating/attachments/feature';
+import { SharedEstimatingAttachmentsFeatureModule } from '@hcworkspace/shared/estimating/attachments/feature';
 import { SharedAutocountDataAccessModule } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { StateService as SharedAutocountFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/autocount/feature';
 import {
@@ -227,7 +224,6 @@ import { topazDataAccessConfig } from './module-configs/topaz-data-access.config
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
 import { AssemblyTakeoffDataAccessStateService } from './module-services/assembly-takeoff-data-access-state.service';
-import { AttachmentsStateService } from './module-services/attachments-state.service';
 import { CloseoutStateApiService } from './module-services/closeout-state.service';
 import { ContentProvidersStateService } from './module-services/content-providers-state.service';
 import { DistributorManagementFeatureStateService } from './module-services/distributor-management-feature-state.service';
@@ -347,7 +343,6 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     { provide: SharedStylesFeatureStateServiceInterface, useExisting: SharedStylesFeatureStateService },
     { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
     { provide: SharedContentPricingStateServiceInterface, useExisting: SharedContentPricingStateService },
-    { provide: AttachmentsStateServiceInterface, useExisting: AttachmentsStateService },
     {
       provide: DrawingsNavigationService,
       useExisting: NavigationService,
