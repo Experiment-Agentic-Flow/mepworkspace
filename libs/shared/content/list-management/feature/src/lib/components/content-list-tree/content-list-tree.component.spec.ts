@@ -1034,7 +1034,7 @@ describe('ContentListTreeComponent', () => {
       component.onAdd(eventObject as any);
 
       expect(contentListFacade.listMoved).toHaveBeenCalledTimes(1);
-      expect(contentListFacade.listMoved).toHaveBeenCalledWith('root1', null, 'child', null);
+      expect(contentListFacade.listMoved).toHaveBeenCalledWith('root1', null, 'child', 'root');
     });
 
     it('should allow to drag a list between a lower bound list with a higher hierarchal level than the upper bound list', () => {
@@ -1079,7 +1079,7 @@ describe('ContentListTreeComponent', () => {
       component.onAdd(eventObject as any);
 
       expect(contentListFacade.listMoved).toHaveBeenCalledTimes(1);
-      expect(contentListFacade.listMoved).toHaveBeenCalledWith('root1', 'child', null, null);
+      expect(contentListFacade.listMoved).toHaveBeenCalledWith('root1', 'child', null, 'root');
     });
 
     it('should allow to drag a list between a lower bound list with same higher hierarchal level as the upper bound list', () => {
