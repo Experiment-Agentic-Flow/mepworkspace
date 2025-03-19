@@ -31,7 +31,6 @@ body {
   word-wrap: break-word;
 }
 
-::ng-deep .dx-tooltip-wrapper .dx-overlay-content .dx-popup-content {
+.dx-overlay-content[role='tooltip'] {
   max-width: 30% !important;
 }
-
