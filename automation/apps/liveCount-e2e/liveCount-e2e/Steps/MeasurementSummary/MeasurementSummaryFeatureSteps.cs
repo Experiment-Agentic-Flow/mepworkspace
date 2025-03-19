@@ -5,11 +5,9 @@ using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
 using Newtonsoft.Json;
-using System;
 using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
-using Xunit;
 
 namespace liveCount_e2e.Steps.MeasurementSummary
 {
@@ -19,10 +17,19 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     #region Private Variables
 
     private AreaHelper _areaHelper;
+    private CanvasAnnotationHelper _canvasAnnotationHelper;
+    private CanvasContextMenuHelper _canvasContextMenuHelper;
+    private CanvasLayerHelper _canvasLayerHelper;
+    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
+    private CanvasMeasurementSummaryHelper _canvasMeasurementSummaryHelper;
     private CanvasSetupHelper _canvasSetupHelper;
     private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
+    private DrawingRenameHelper _drawingRenameHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
+    private GraphicalTakeoffAnnotationSidePanelHelper _graphicalTakeoffAnnotationSidePanelHelper;
+    private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
+    private LengthHelper _lengthHelper;
     private ManualCountHelper _manualCountHelper;
     private MeasurementSummaryHelper _measurementSummaryHelper;
     private WaitHelper _waitHelper;
@@ -40,28 +47,48 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     public MeasurementSummaryFeatureSteps
      (
      AreaHelper areaHelper,
+     CanvasAnnotationHelper canvasAnnotationHelper,
+     CanvasContextMenuHelper canvasContextMenuHelper,
+     CanvasLayerHelper canvasLayerHelper,
+     CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
+     CanvasMeasurementSummaryHelper canvasMeasurementSummaryHelper,
      CanvasSetupHelper canvasSetupHelper,
      DebugToolsSidePanelHelper debugToolsSidePanelHelper,
+     DrawingRenameHelper drawingRenameHelper,
      FileDownloadHelper downloadHelper,
      GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
      GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage,
+     GraphicalTakeoffAnnotationSidePanelHelper graphicalTakeoffAnnotationSidePanelHelper,
      JobsPage jobsPage,
+     LeftHandNavigationPanelPage leftHandNavigationPanelPage,
+     LengthHelper lengthHelper,
      ManualCountHelper manualCountHelper,
      WaitHelper waitHelper,
      MeasurementSummaryHelper measurementSummaryHelper
      )
     {
       _areaHelper = areaHelper;
+      _canvasAnnotationHelper = canvasAnnotationHelper;
+      _canvasContextMenuHelper = canvasContextMenuHelper;
+      _canvasLayerHelper = canvasLayerHelper;
+      _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
+      _canvasMeasurementSummaryHelper = canvasMeasurementSummaryHelper;
       _canvasSetupHelper = canvasSetupHelper;
       _debugToolsSidePanelHelper = debugToolsSidePanelHelper;
+      _drawingRenameHelper = drawingRenameHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationPage = graphicalTakeoffAnnotationPage;
+      _graphicalTakeoffAnnotationSidePanelHelper = graphicalTakeoffAnnotationSidePanelHelper;
+      _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
+      _lengthHelper = lengthHelper;
       _manualCountHelper = manualCountHelper;
       _waitHelper = waitHelper;
       _measurementSummaryHelper = measurementSummaryHelper;
     }
 
     #endregion Constructor
+
+    #region Scenario: Download Measurement Summary
 
     [Then(@"the estimator validates the excel file contents")]
     public void ThenTheEstimatorValidatesTheExcelFileContents()
@@ -90,5 +117,422 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       _graphicalTakeoffAnnotationPage.ClickMeasurementSummaryToolbarButton();
       _graphicalTakeoffAnnotationPage.ClickMeasurementSummaryDownloadButton();
     }
+
+    #endregion Scenario: Download Measurement Summary
+
+    #region Add to Run - InApp Measurement Summary
+
+    [Then(@"the estimator validates the quantities increased by add to run")]
+    public void ThenTheEstimatorValidatesTheQuantitiesIncreasedByAddToRun()
+    {
+      var options = new MeasurementSummaryOptions { IncludeCount = true, IncludeLength = true };
+      _waitHelper.PowerNap("large");
+      _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary
+        (
+          rowIndex: 0,
+          options: options,
+          expectedCount: "5",
+          expectedLength: "12.80"
+        );
+    }
+
+    [When(@"the estimator performs an add to run on the unlinked length")]
+    public void WhenTheEstimatorPerformsAnAddToRunOnTheUnlinkedLength()
+    {
+      PointCoords[] xyPointCoordsAddToRun = { new(325, 85) };
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "addToRun");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoordsAddToRun);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+    }
+
+    #endregion Add to Run - InApp Measurement Summary
+
+    #region Moved Point - InApp Measurement Summary
+
+    [Then(@"the estimator validates the quantities of the run with moved point")]
+    public void ThenTheEstimatorValidatesTheQuantitiesOfTheRunWithMovedPoint()
+    {
+      var options = new MeasurementSummaryOptions { IncludeCount = true, IncludeLength = true };
+      PointCoords[] deSelectCoords = { new(200, 200) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
+      _waitHelper.PowerNap("large");
+      _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary
+        (
+          rowIndex: 0,
+          options: options,
+          expectedCount: "5",
+          expectedLength: "16.84"
+        );
+    }
+
+    [When(@"the estimator moves a point in the unlinked length run")]
+    public void WhenTheEstimatorMovesAPointInTheUnlinkedLengthRun()
+    {
+      RectangleCoords moveStartEndCoords = new(325, 85, 400, 100);
+      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(moveStartEndCoords);
+    }
+
+    #endregion Moved Point - InApp Measurement Summary
+
+    #region Basic Unlinked Length - InApp Measurement Summary
+
+    [Then(@"the estimator validates the unlinked length in the measurement summary")]
+    public void ThenTheEstimatorValidatesTheUnlinkedLengthInTheMeasurementSummary()
+    {
+      PointCoords[] xyLengthCoords = { new(85, 85), new(200, 200) };
+      PointCoords[] deSelectCoords = { new(600, 600) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
+      _graphicalTakeoffAnnotationPage.ClickMeasurementSummaryToolbarButton();
+      _waitHelper.PowerNap("large");
+
+      var options = new MeasurementSummaryOptions
+      {
+        IncludeLayer = true,
+        IncludeDrawingName = true,
+        IncludeAnnotationDescription = true,
+        IncludeAnnotationType = true,
+        IncludeArea = true,
+        IncludeCount = true,
+        IncludeLength = true,
+        IncludeUOM = true,
+        IncludeUserName = true
+      };
+
+      _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary(
+          rowIndex: 0,
+          options: options,
+          expectedLayer: "Default",
+          expectedDrawingName: "AutoCountDrawing1",
+          expectedAnnotationDescription: "LCN_QA",
+          expectedAnnotationType: "Length",
+          expectedArea: "",
+          expectedCount: "4",
+          expectedLength: "8.80",
+          expectedUOM: "Feet",
+          expectedUserName: "lcselenium@trimbleautomation.com trimbleautomation.com"
+      );
+    }
+
+    #endregion Basic Unlinked Length - InApp Measurement Summary
+
+    #region Adders - InApp Measurement Summary
+
+    [Then(@"the estimator validates the quantities of the run with adders")]
+    public void ThenTheEstimatorValidatesTheQuantitiesOfTheRunWithAdders()
+    {
+      var options = new MeasurementSummaryOptions { IncludeCount = true, IncludeLength = true };
+      _waitHelper.PowerNap("large");
+      _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary
+        (
+          rowIndex: 1,
+          options: options,
+          expectedCount: "6",
+          expectedLength: "93.46"
+        );
+    }
+
+    [When(@"the estimator draws an unlinked with adders")]
+    public void WhenTheEstimatorDrawsAnUnlinkedWithAdders()
+    {
+      PointCoords[] addersDrawCoords1 = { new(85, 150), new(150, 150) };
+      PointCoords[] addersDrawCoords2 = { new(250, 150), new(325, 150) };
+      PointCoords[] addersDrawCoords3 = { new(425, 150), new(525, 150) };
+      _lengthHelper.SetVerticalTakeoffMode("adders");
+      _lengthHelper.DrawUnlinkedLengthWithVerticalTakeoff("adders", addersDrawCoords1, addersDrawCoords2, addersDrawCoords3);
+    }
+
+    #endregion Adders - InApp Measurement Summary
+
+    #region Elevation - InApp Measurement Summary
+
+    [Then(@"the estimator validates the quantities of the run with elevation")]
+    public void ThenTheEstimatorValidatesTheQuantitiesOfTheRunWithElevation()
+    {
+      var options = new MeasurementSummaryOptions { IncludeCount = true, IncludeLength = true };
+      _waitHelper.PowerNap("large");
+      _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary
+        (
+          rowIndex: 2,
+          options: options,
+          expectedCount: "8",
+          expectedLength: "48.46"
+        );
+    }
+
+    [When(@"the estimator draws an unlinked with elevation")]
+    public void WhenTheEstimatorDrawsAnUnlinkedWithElevation()
+    {
+      PointCoords[] addersDrawCoords1 = { new(85, 200), new(150, 200) };
+      PointCoords[] addersDrawCoords2 = { new(250, 200), new(325, 200) };
+      PointCoords[] addersDrawCoords3 = { new(425, 200), new(525, 200) };
+      _lengthHelper.SetVerticalTakeoffMode("elevation");
+      _lengthHelper.DrawUnlinkedLengthWithVerticalTakeoff("elevation", addersDrawCoords1, addersDrawCoords2, addersDrawCoords3);
+    }
+
+    #endregion Elevation - InApp Measurement Summary
+
+    #region Add Point - InApp Measurement Summary
+
+    [Then(@"the estimator validates the quantities of the run with added point")]
+    public void ThenTheEstimatorValidatesTheQuantitiesOfTheRunWithAddedPoint()
+    {
+      var options = new MeasurementSummaryOptions { IncludeCount = true, IncludeLength = true };
+      _waitHelper.PowerNap("large");
+      _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary
+        (
+          rowIndex: 0,
+          options: options,
+          expectedCount: "6",
+          expectedLength: "93.46"
+        );
+    }
+
+    [When(@"the estimator inserts a point in the unlinked length run")]
+    public void WhenTheEstimatorInsertsAPointInTheUnlinkedLengthRun()
+    {
+      PointCoords[] deselectLengthCoords = { new(200, 200) };
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(150, 85, "addPoint");
+      _waitHelper.PowerNap("large");
+      _canvasAnnotationHelper.MoveMouseToXYCoordFromTopLeftRightClick(deselectLengthCoords);
+    }
+
+    #endregion Add Point - InApp Measurement Summary
+
+    #region Delete Point - InApp Measurement Summary
+
+    [Then(@"the estimator validates the quantities of the run with deleted point")]
+    public void ThenTheEstimatorValidatesTheQuantitiesOfTheRunWithDeletedPoint()
+    {
+      var options = new MeasurementSummaryOptions { IncludeCount = true, IncludeLength = true };
+      _waitHelper.PowerNap("xlarge");
+      _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary
+        (
+          rowIndex: 1,
+          options: options,
+          expectedCount: "5",
+          expectedLength: "8.81"
+        );
+    }
+
+    [When(@"the estimator deletes a point in the unlinked length run")]
+    public void WhenTheEstimatorDeletesAPointInTheUnlinkedLengthRun()
+    {
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(400, 100, "delete");
+    }
+
+    #endregion Delete Point - InApp Measurement Summary
+
+    #region Update Item Description - InApp Measurement Summary
+
+    [Then(@"the estimator validates the updated annotation description for the unlinked length")]
+    public void ThenTheEstimatorValidatesTheUpdatedAnnotationDescriptionForTheUnlinkedLength()
+    {
+      var options = new MeasurementSummaryOptions { IncludeAnnotationDescription = true };
+      _waitHelper.PowerNap("xlarge");
+      _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary(
+          rowIndex: 1,
+          options: options,
+          expectedAnnotationDescription: "LCN_QA Annotation Description"
+      );
+    }
+
+    [When(@"the estimator updates the annotation description for the unlinked length")]
+    public void WhenTheEstimatorUpdatesTheAnnotationDescriptionForTheUnlinkedLength()
+    {
+      PointCoords[] selectLengthCoords = { new(85, 85) };
+      PointCoords[] deSelectLengthCoords = { new(200, 225) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectLengthCoords);
+      _graphicalTakeoffAnnotationSidePanelHelper.SetAnnotationDescription(" Annotation Description");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectLengthCoords);
+    }
+
+    #endregion Update Item Description - InApp Measurement Summary
+
+    #region Linked Length Custom layer - InApp Measurement Summary
+
+    [Then(@"the estimator validates linked length in the measuremement summary")]
+    public void ThenTheEstimatorValidatesLinkedLengthInTheMeasuremementSummary()
+    {
+      var options = new MeasurementSummaryOptions { GetAll = true };
+      _waitHelper.PowerNap("xlarge");
+      _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary(
+          rowIndex: 3,
+          options: options,
+          expectedLayer: "LCN Auto Layer",
+          expectedDrawingName: "AutoCountDrawing1",
+          expectedAnnotationDescription: "",
+          expectedAnnotationType: "Length",
+          expectedArea: "",
+          expectedCount: "4",
+          expectedIsLinked: "Yes",
+          expectedItemDescription: "",
+          expectedLength: "18.13",
+          expectedUOM: "Feet",
+          expectedUserName: "lcselenium@trimbleautomation.com trimbleautomation.com"
+      );
+    }
+
+    [When(@"the estimator draws a linked length with item description on custom layer")]
+    public void WhenTheEstimatorDrawsALinkedLengthWithItemDescriptionOnCustomLayer()
+    {
+      PointCoords[] xyLengthCoords = { new(85, 250), new(150, 250), new(325, 250), new(425, 250) };
+
+      _leftHandNavigationPanelPage.ClickDrawingsLink();
+      _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyLengthCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+    }
+
+    #endregion Linked Length Custom layer - InApp Measurement Summary
+
+    #region Update Layer Linked Length - InApp Measurement Summary
+
+    [Then(@"the estimator validates linked length layer in the measuremement summary")]
+    public void ThenTheEstimatorValidatesLinkedLengthLayerInTheMeasuremementSummary()
+    {
+      var options = new MeasurementSummaryOptions { IncludeLayer = true };
+      _waitHelper.PowerNap("xlarge");
+      _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary
+        (
+          rowIndex: 3,
+          options: options,
+          expectedLayer: "Default"
+        );
+    }
+
+    [When(@"the estimator updates the layer for the linked length")]
+    public void WhenTheEstimatorUpdatesTheLayerForTheLinkedLength()
+    {
+      PointCoords[] selectCoords = { new(425, 250) };
+      PointCoords[] deSelectAnnotation = { new(425, 300) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
+      _waitHelper.PowerNap("large");
+      _canvasLayerHelper.SelectUpdatedLayerByNameFromAnnotationPropertiesSidePanel("Default");
+      _waitHelper.PowerNap("large");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectAnnotation);
+    }
+
+    #endregion Update Layer Linked Length - InApp Measurement Summary
+
+    #region Update Drawing Name - InApp Measurement Summary
+
+    [Then(@"the estimator validates drawing name in the measuremement summary")]
+    public void ThenTheEstimatorValidatesDrawingNameInTheMeasuremementSummary()
+    {
+      var options = new MeasurementSummaryOptions { IncludeDrawingName = true };
+      _waitHelper.PowerNap("xlarge");
+      _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary
+        (
+          rowIndex: 0,
+          options: options,
+          expectedDrawingName: "LcE2e Renamed"
+        );
+    }
+
+    [When(@"the estimator updates the drawing name")]
+    public void WhenTheEstimatorUpdatesTheDrawingName()
+    {
+      _drawingRenameHelper.ManualRenameActiveDrawingCanvas("LcE2e Renamed");
+    }
+
+    #endregion Update Drawing Name - InApp Measurement Summary
+
+    #region Split Linked Length - InApp Measurement Summary
+
+    [Then(@"the estimator validates the linked and unlinked runs")]
+    public void ThenTheEstimatorValidatesTheLinkedAndUnlinkedRuns()
+    {
+      var options = new MeasurementSummaryOptions { IncludeLength = true, IncludeCount = true, IncludeIsLinked = true };
+      _waitHelper.PowerNap("xlarge");
+      _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary
+        (
+          rowIndex: 3,
+          options: options,
+          expectedLength: "9.33",
+          expectedCount: "3",
+          expectedIsLinked: "Yes"
+        );
+      _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary
+        (
+          rowIndex: 4,
+          options: options,
+          expectedLength: "7.74",
+          expectedCount: "3",
+          expectedIsLinked: "No"
+        );
+    }
+
+    [When(@"the estimator splits the linked length")]
+    public void WhenTheEstimatorSplitsTheLinkedLength()
+    {
+      PointCoords[] xyLengthCoords = { new(85, 250), new(150, 250), new(325, 250), new(425, 250) };
+      PointCoords[] selectCoords = { new(425, 250) };
+      PointCoords[] deSelectAnnotation = { new(425, 300) };
+
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(250, 250, "split");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
+      _waitHelper.PowerNap("medium");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectAnnotation);
+    }
+
+    #endregion Split Linked Length - InApp Measurement Summary
+
+    #region Merge Linked Length - InApp Measurement Summary
+
+    [Then(@"the estimator validates the quantities of the merged run")]
+    public void ThenTheEstimatorValidatesTheQuantitiesOfTheMergedRun()
+    {
+      var options = new MeasurementSummaryOptions { IncludeLength = true, IncludeCount = true, IncludeIsLinked = true };
+      _waitHelper.PowerNap("large");
+      _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary
+        (
+          rowIndex: 2,
+          options: options,
+          expectedLength: "18.14",
+          expectedCount: "8",
+          expectedIsLinked: "Yes"
+        );
+    }
+
+    [When(@"the estimator merges a linked and linked run")]
+    public void WhenTheEstimatorMergesALinkedAndLinkedRun()
+    {
+      PointCoords[] selectCoords = { new(85, 85) };
+      PointCoords[] deSelectAnnotation = { new(425, 300) };
+
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(425, 250, "merge");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
+      _waitHelper.PowerNap("medium");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectAnnotation);
+    }
+
+    #endregion Merge Linked Length - InApp Measurement Summary
+
+    #region Link an unlinked length - InApp Measurement Summary
+
+    [Then(@"the estimator validates the link status of the length run")]
+    public void ThenTheEstimatorValidatesTheLinkStatusOfTheLengthRun()
+    {
+      var options = new MeasurementSummaryOptions { IncludeLength = true, IncludeCount = true, IncludeIsLinked = true };
+      _waitHelper.PowerNap("large");
+      _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary
+        (
+          rowIndex: 1,
+          options: options,
+          expectedLength: "93.46",
+          expectedCount: "6",
+          expectedIsLinked: "Yes"
+        );
+    }
+
+    [When(@"the estimator links an unlinked annotation")]
+    public void WhenTheEstimatorLinksAnUnlinkedAnnotation()
+    {
+      PointCoords[] selectCoords = { new(85, 150) };
+      _debugToolsSidePanelHelper.LinkAnnotationToEstimating("Length", selectCoords);
+    }
+
+    #endregion Link an unlinked length - InApp Measurement Summary
   }
 }

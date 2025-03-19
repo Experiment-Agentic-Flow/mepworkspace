@@ -96,7 +96,8 @@
     "create": "Erstellen",
     "duplicateSuccess": "Estimate successfully duplicated",
     "doNotCopy":"– Do not copy from Estimate –",
-    "createFromEstimate":"Create From Estimate"
+    "createFromEstimate":"Create From Estimate",
+    "copyEstimateSuccess":"Estimate successfully duplicated"
   },
   "status": {
     "draft": "In Bearbeitung",

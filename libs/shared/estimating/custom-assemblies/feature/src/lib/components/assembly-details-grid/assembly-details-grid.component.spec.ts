@@ -431,11 +431,12 @@ describe('AssemblyDetailsGridComponent', () => {
       jest.spyOn(assembliesFacade, 'deleteAssemblyItem');
 
       initComponent();
+      component.assemblyCategory = AssemblyCategory.Assembly;
       component.gridOptions.dataSource = [{ id: '1' }, { id: '2' }] as AssemblyItemUi[];
       component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] } as any);
       component.gridOptions.toolbarOptions.items[0].itemClicked({} as any);
 
-      expect(assembliesFacade.deleteAssemblyItem).toHaveBeenCalledWith('1');
+      expect(assembliesFacade.deleteAssemblyItem).toHaveBeenCalledWith('1', AssemblyCategory.Assembly);
     });
   });
 

@@ -1,22 +1,20 @@
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { ListStatusMode } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { DevExtremeModule } from 'devextreme-angular';
-import { MockModule } from 'ng-mocks';
+import { ContentList, ListStatusMode } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { DxPopupComponent, DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
+import { DxiToolbarItemComponent } from 'devextreme-angular/ui/nested';
+import { MockComponent, MockDirective } from 'ng-mocks';
 import { of } from 'rxjs';
 import { ManageListComponent } from './manage-list.component';
-import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 describe('ManageListComponent', () => {
   let component: ManageListComponent;
   let fixture: ComponentFixture<ManageListComponent>;
 
   beforeEach(async () => {
-    const assembliesFacadeStub = <AssembliesFacade> {
+    const assembliesFacadeStub = <AssembliesFacade>{
       selectedList$: of({} as ContentList),
       saveListStatus$: of(ListStatusMode.Done),
       error$: of({}),
@@ -27,20 +25,21 @@ describe('ManageListComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [ManageListComponent,
-        MockModule(SharedUserInterfaceMepDialogModule),
-        MockModule(SharedUserInterfaceMepSpinnerModule),
-        DevExtremeModule, FormsModule, ReactiveFormsModule],
-      providers: [
-        { provide: AssembliesFacade, useFactory: () => assembliesFacadeStub },
+      imports: [ManageListComponent, FormsModule, ReactiveFormsModule],
+      declarations: [
+        MockComponent(DxPopupComponent),
+        MockComponent(DxiToolbarItemComponent),
+        MockComponent(DxTooltipComponent),
+        MockDirective(DxTemplateDirective),
       ],
+      providers: [{ provide: AssembliesFacade, useFactory: () => assembliesFacadeStub }],
     }).compileComponents();
-    
+
     TestBed.overrideComponent(ManageListComponent, {
       set: {
         imports: [],
-        schemas: [CUSTOM_ELEMENTS_SCHEMA]
-      }
+        schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      },
     });
   });
 
@@ -87,33 +86,31 @@ describe('ManageListComponent', () => {
   });
 
   describe('get() showWarningForInvalidListName', () => {
-    test.each([[''],[' '], [null], [undefined]]) 
-      (
-        'description should show warning when list name is empty, empty with space, null or undefined and create button/enter is pressed',
-        (description) => {
-          initializeComponent();
+    test.each([[''], [' '], [null], [undefined]])(
+      'description should show warning when list name is empty, empty with space, null or undefined and create button/enter is pressed',
+      (description) => {
+        initializeComponent();
 
-          const descriptionControl = component.manageListForm.get('listName');
-          descriptionControl.setValue(description);
-          component.isOnSubmit = true;
+        const descriptionControl = component.manageListForm.get('listName');
+        descriptionControl.setValue(description);
+        component.isOnSubmit = true;
 
-          expect(descriptionControl.errors).toBeDefined();
-          expect(component.showWarningForInvalidListName).toBe(true);
-        }
-      );
-    test.each([[''],[' '], [null], [undefined]]) 
-      (
-        'description should not show warning when list name is empty, empty with space, null or undefined and create button/enter is not pressed',
-        (description) => {
-          initializeComponent();
+        expect(descriptionControl.errors).toBeDefined();
+        expect(component.showWarningForInvalidListName).toBe(true);
+      }
+    );
+    test.each([[''], [' '], [null], [undefined]])(
+      'description should not show warning when list name is empty, empty with space, null or undefined and create button/enter is not pressed',
+      (description) => {
+        initializeComponent();
 
-          const descriptionControl = component.manageListForm.get('listName');
-          descriptionControl.setValue(description);
+        const descriptionControl = component.manageListForm.get('listName');
+        descriptionControl.setValue(description);
 
-          expect(descriptionControl.errors).toBeDefined();
-          expect(component.showWarningForInvalidListName).toBeFalsy();
-        }
-      );
+        expect(descriptionControl.errors).toBeDefined();
+        expect(component.showWarningForInvalidListName).toBeFalsy();
+      }
+    );
   });
 
   describe('onSubmit', () => {
