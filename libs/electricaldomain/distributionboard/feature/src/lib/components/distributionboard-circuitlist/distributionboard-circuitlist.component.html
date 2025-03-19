@@ -1,26 +1,29 @@
-<div *ngIf="circuits$ | async as circuits">
-  <ng-container *ngIf="deviceByLocationId$ | async as deviceByLocationId">
-    <div class="mat-elevation-z0" *ngIf="showCircuits(circuits, deviceByLocationId)">
-      <div class="mat-table" *transloco="let t">
-        <div class="mat-header-row">
-          <div class="mat-header-cell">{{t('distributionboard.circuitList.way')}}</div>
-          <div class="mat-header-cell">{{t('distributionboard.circuitList.phase')}}</div>
-          <div class="mat-header-cell">{{t('distributionboard.circuitList.circuitId')}}</div>
-          <div class="mat-header-cell">{{t('distributionboard.circuitList.circuitComponentDiscriminator')}}</div>
-          <div class="mat-header-cell">{{t('distributionboard.circuitList.protectiveDevice')}}</div>
+@let circuits = circuits$ | async;
+@let deviceByLocationId = deviceByLocationId$ | async;
+
+@if (circuits && deviceByLocationId && showCircuits(circuits, deviceByLocationId)) {
+  <div class="mat-elevation-z0">
+    <div class="mat-table" *transloco="let t">
+      <div class="mat-header-row">
+        <div class="mat-header-cell">{{t('distributionboard.circuitList.way')}}</div>
+        <div class="mat-header-cell">{{t('distributionboard.circuitList.phase')}}</div>
+        <div class="mat-header-cell">{{t('distributionboard.circuitList.circuitId')}}</div>
+        <div class="mat-header-cell">{{t('distributionboard.circuitList.circuitComponentDiscriminator')}}</div>
+        <div *uiconfig="'distributionboard.circuitList.protectiveDevice'" class="mat-header-cell">
+          {{t('distributionboard.circuitList.protectiveDevice')}}
         </div>
-        <div class="mat-row" *ngFor="let circuit of circuits">
-          <div class="mat-cell">{{circuit.way}}</div>
-          <div class="mat-cell">{{getPhaseDisplayName(circuit)}}</div>
-          <div class="mat-cell">{{circuit.circuitId}}</div>
-          <div class="mat-cell">{{circuit.componentTypeDisplayName}}</div>
-          <div class="mat-cell">
-            <ng-container *ngFor="let part of getDevicesName(deviceByLocationId, circuit.locationId)">
-              <span [ngClass]="{'bold-text': part.isBold}">{{part.text}}</span>
-            </ng-container>
-          </div>
+      </div>
+      <div class="mat-row" *ngFor="let circuit of circuits">
+        <div class="mat-cell">{{circuit.way}}</div>
+        <div class="mat-cell">{{getPhaseDisplayName(circuit)}}</div>
+        <div class="mat-cell">{{circuit.circuitId}}</div>
+        <div class="mat-cell">{{circuit.componentTypeDisplayName}}</div>
+        <div *uiconfig="'distributionboard.circuitList.protectiveDevice'" class="mat-cell">
+          <ng-container *ngFor="let part of getDevicesName(deviceByLocationId, circuit.locationId)">
+            <span [ngClass]="{'bold-text': part.isBold}">{{part.text}}</span>
+          </ng-container>
         </div>
       </div>
     </div>
-  </ng-container>
-</div>
+  </div>
+}
