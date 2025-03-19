@@ -4,8 +4,8 @@ import { By } from '@angular/platform-browser';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { SelectedAnnotationsHelper } from '@hcworkspace/shared/estimating/annotations/util';
-import { MockModule, MockService } from 'ng-mocks';
-import { ColorPickerModule } from 'ngx-color-picker';
+import { MockDirective, MockService } from 'ng-mocks';
+import { ColorPickerDirective } from 'ngx-color-picker';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { AnnotationColorComponent } from './annotation-color.component';
 
@@ -30,8 +30,7 @@ describe('AnnotationColorComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [MockModule(ColorPickerModule)],
-      declarations: [AnnotationColorComponent],
+      declarations: [AnnotationColorComponent, MockDirective(ColorPickerDirective)],
       providers: [
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: SelectedAnnotationsHelper, useValue: selectedAnnotationsHelper },

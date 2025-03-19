@@ -15,14 +15,12 @@ import { validateDevExtremeLicense } from 'devextreme-validator';
 validateDevExtremeLicense();
 
 describe('GroupingSelectionComponent', () => {
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [DxListModule, MockModule(DxSelectBoxModule)],
-        declarations: [GroupingSelectionComponent, DxTemplateDirective, MockComponent(GroupItemSelectorComponent)],
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [DxListModule, MockModule(DxSelectBoxModule)],
+      declarations: [GroupingSelectionComponent, DxTemplateDirective, MockComponent(GroupItemSelectorComponent)],
+    }).compileComponents();
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(GroupingSelectionComponent);
@@ -335,7 +333,7 @@ describe('GroupingSelectionComponent', () => {
       const newGroupingSelectionBox = fixture.debugElement
         .query(By.directive(DxSelectBoxComponent))
         .injector.get(DxSelectBoxComponent);
-      newGroupingSelectionBox.onValueChanged.emit({ value: '1', 'component': null, 'element': null });
+      newGroupingSelectionBox.onValueChanged.emit({ value: '1', component: null, element: null });
       fixture.detectChanges();
 
       const selectedGroupings = fixture.debugElement
@@ -363,7 +361,7 @@ describe('GroupingSelectionComponent', () => {
         .query(By.directive(DxSelectBoxComponent))
         .injector.get(DxSelectBoxComponent);
       newGroupingSelectionBox.value = '1';
-      newGroupingSelectionBox.onValueChanged.emit({ value: '1', 'component': null, 'element': null });
+      newGroupingSelectionBox.onValueChanged.emit({ value: '1', component: null, element: null });
       fixture.detectChanges();
 
       newGroupingSelectionBox = fixture.debugElement
@@ -390,7 +388,7 @@ describe('GroupingSelectionComponent', () => {
       const newGroupingSelectionBox = fixture.debugElement
         .query(By.directive(DxSelectBoxComponent))
         .injector.get(DxSelectBoxComponent);
-      newGroupingSelectionBox.onValueChanged.emit({ value: null, 'component': null, 'element': null });
+      newGroupingSelectionBox.onValueChanged.emit({ value: null, component: null, element: null });
       fixture.detectChanges();
 
       const selectedGroupings = fixture.debugElement.query(By.directive(DxListComponent));
@@ -416,7 +414,7 @@ describe('GroupingSelectionComponent', () => {
       let newGroupingSelectionBox = fixture.debugElement
         .query(By.directive(DxSelectBoxComponent))
         .injector.get(DxSelectBoxComponent);
-      newGroupingSelectionBox.onValueChanged.emit({ value: '2', 'component': null, 'element': null });
+      newGroupingSelectionBox.onValueChanged.emit({ value: '2', component: null, element: null });
       fixture.detectChanges();
 
       newGroupingSelectionBox = <any>fixture.debugElement.query(By.directive(DxSelectBoxComponent));
@@ -446,7 +444,7 @@ describe('GroupingSelectionComponent', () => {
       let newGroupingSelectionBox = fixture.debugElement
         .query(By.directive(DxSelectBoxComponent))
         .injector.get(DxSelectBoxComponent);
-      newGroupingSelectionBox.onValueChanged.emit({ value: '2', 'component': null, 'element': null });
+      newGroupingSelectionBox.onValueChanged.emit({ value: '2', component: null, element: null });
       fixture.detectChanges();
 
       newGroupingSelectionBox = fixture.debugElement
@@ -478,7 +476,7 @@ describe('GroupingSelectionComponent', () => {
       const newGroupingSelectionBox = fixture.debugElement
         .query(By.directive(DxSelectBoxComponent))
         .injector.get(DxSelectBoxComponent);
-      newGroupingSelectionBox.onValueChanged.emit({ value: '2', 'component': null, 'element': null });
+      newGroupingSelectionBox.onValueChanged.emit({ value: '2', component: null, element: null });
       fixture.detectChanges();
 
       const selectedGroupings = fixture.debugElement

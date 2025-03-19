@@ -11,8 +11,8 @@ import { ManageProjectComponent } from '@hcworkspace/shared/platform/projects/fe
 import { ProjectResponse, ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { DxPopupComponent, DxPopupModule } from 'devextreme-angular';
-import { MockComponent, MockModule, MockService } from 'ng-mocks';
+import { DxPopupComponent } from 'devextreme-angular';
+import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, Subject, of } from 'rxjs';
 import { SetProjectComponent } from './set-project.component';
 
@@ -40,7 +40,7 @@ describe('SetProjectComponent', () => {
     spyOnAllFunctions(estimatesFacade);
 
     await TestBed.configureTestingModule({
-      declarations: [SetProjectComponent, MockComponent(ManageProjectComponent)],
+      declarations: [SetProjectComponent, MockComponent(ManageProjectComponent), MockComponent(DxPopupComponent)],
       imports: [
         RouterTestingModule,
         TranslocoTestingModule.forRoot({
@@ -50,7 +50,6 @@ describe('SetProjectComponent', () => {
             defaultLang: 'en',
           },
         }),
-        MockModule(DxPopupModule),
         ScrollingModule,
         FormsModule,
       ],

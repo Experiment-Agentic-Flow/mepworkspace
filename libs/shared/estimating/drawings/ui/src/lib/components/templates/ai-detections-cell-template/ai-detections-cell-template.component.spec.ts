@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { AngularSvgIconModule } from 'angular-svg-icon';
-import { MockModule } from 'ng-mocks';
+import { SvgIconComponent } from 'angular-svg-icon';
+import { MockComponent } from 'ng-mocks';
 import { AIDetectionsCellTemplateComponent } from './ai-detections-cell-template.component';
 
 describe('AIDetectionsCellTemplateComponent', () => {
@@ -19,11 +19,9 @@ describe('AIDetectionsCellTemplateComponent', () => {
             defaultLang: 'en',
           },
         }),
-
-        MockModule(AngularSvgIconModule.forRoot()),
       ],
 
-      declarations: [AIDetectionsCellTemplateComponent, DxTemplateTestDoubleDirective],
+      declarations: [AIDetectionsCellTemplateComponent, DxTemplateTestDoubleDirective, MockComponent(SvgIconComponent)],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AIDetectionsCellTemplateComponent);
