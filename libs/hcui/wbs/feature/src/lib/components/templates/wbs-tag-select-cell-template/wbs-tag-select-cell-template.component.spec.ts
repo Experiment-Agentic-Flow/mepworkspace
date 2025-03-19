@@ -1,11 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { WbsTagSelectCellTemplateComponent } from './wbs-tag-select-cell-template.component';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
-import { MockDirective, MockService } from 'ng-mocks';
+import { MockModule, MockService } from 'ng-mocks';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { DxTemplateDirective } from 'devextreme-angular';
 import { signal } from '@angular/core';
 import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
+import { DxTemplateModule } from 'devextreme-angular';
 
 describe('WbsTagSelectCellTemplateComponent', () => {
   let component: WbsTagSelectCellTemplateComponent;
@@ -20,6 +20,8 @@ describe('WbsTagSelectCellTemplateComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
+        WbsTagSelectCellTemplateComponent,
+        MockModule(DxTemplateModule),
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -29,7 +31,6 @@ describe('WbsTagSelectCellTemplateComponent', () => {
         }),
       ],
       providers: [{ provide: HcuiWbsApi, useValue: hcuiWbsApi }],
-      declarations: [WbsTagSelectCellTemplateComponent, MockDirective(DxTemplateDirective)],
     }).compileComponents();
   });
 

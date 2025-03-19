@@ -2,13 +2,17 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { WBSGridExtensionMethods } from '../../configuration/wbs-grid-extension-methods';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
+import { WbsTagSelectComponent } from '../../wbs-tag-select/wbs-tag-select.component';
+import { CommonModule } from '@angular/common';
+import { DxTemplateModule } from 'devextreme-angular';
 
 @Component({
   selector: 'mep-wbs-tag-select-cell-template',
-  standalone: false,
+  standalone: true,
   templateUrl: './wbs-tag-select-cell-template.component.html',
   styleUrl: './wbs-tag-select-cell-template.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [WbsTagSelectComponent, CommonModule, DxTemplateModule],
 })
 export class WbsTagSelectCellTemplateComponent extends BaseCellTemplateComponent {
   extensionMethods: WBSGridExtensionMethods;
