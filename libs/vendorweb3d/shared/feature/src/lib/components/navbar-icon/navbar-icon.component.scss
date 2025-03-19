@@ -16,9 +16,3 @@
     background-color: #859AA4;
   }
 }
-
-::ng-deep {
-  .dx-tooltip-wrapper.dx-popover-wrapper.dx-position-bottom .dx-popover-arrow {
-    inset: -10px auto auto 64px !important;
-  }
-}

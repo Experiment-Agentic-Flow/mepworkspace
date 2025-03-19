@@ -2,17 +2,20 @@ import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core
 import {
   DEFAULT_IMAGE,
   DownloadsPopupContentType,
+  MAX_SELECTION_LIMIT,
+  MAX_SELECTION_LIMIT_MESSAGE,
   ProductDetailsFile,
   ProductFileTypeEnum,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { DxDataGridComponent } from 'devextreme-angular';
-import { OptionChangedEvent } from 'devextreme/ui/data_grid';
+import dxCheckBox from 'devextreme/ui/check_box';
+import { CellPreparedEvent, OptionChangedEvent, RowClickEvent, SelectionChangedEvent } from 'devextreme/ui/data_grid';
 
 @Component({
   selector: 'mep-downloads-files',
   templateUrl: './downloads-files.component.html',
   styleUrl: './downloads-files.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class DownloadsFilesComponent {
   @ViewChild('dataGrid') dataGrid: DxDataGridComponent;
@@ -20,6 +23,7 @@ export class DownloadsFilesComponent {
   set files(value: ProductDetailsFile[]) {
     this.dataSource = value;
   }
+  @Output() selectFile: EventEmitter<ProductDetailsFile[]> = new EventEmitter<ProductDetailsFile[]>();
   @Output() deleteFile: EventEmitter<number> = new EventEmitter<number>();
   @Output() loadFile: EventEmitter<number> = new EventEmitter<number>();
 
@@ -27,6 +31,9 @@ export class DownloadsFilesComponent {
   contentType = DownloadsPopupContentType;
   singleAddedFilesIds: number[] = [];
   productFilesImageLoadStateMap = {};
+  selectionLimitWarning = MAX_SELECTION_LIMIT_MESSAGE;
+  isMaxSelectionReached: boolean;
+  selectedRowKeys: number[] = [];
 
   readonly fileTypeIconsMap = {
     [ProductFileTypeEnum.ITM]: '/assets/images/icons/itm-file-type-icon.svg',
@@ -36,12 +43,38 @@ export class DownloadsFilesComponent {
 
   constructor() {}
 
-  onDelete(event) {
+  onDelete(event: RowClickEvent) {
     this.deleteFile.emit(event.data.id);
   }
 
-  onLoad(event) {
+  onLoad(event: RowClickEvent) {
     this.loadFile.emit(event.data.id);
+  }
+
+  onSelectionChanged(event: SelectionChangedEvent) {
+    if (event.selectedRowsData.length >= MAX_SELECTION_LIMIT) {
+      this.isMaxSelectionReached = true;
+      event.component.deselectRows(event.selectedRowKeys.slice(MAX_SELECTION_LIMIT));
+    } else {
+      this.isMaxSelectionReached = false;
+    }
+    this.selectedRowKeys = event.selectedRowKeys;
+    this.selectFile.emit(event.selectedRowsData.slice(0, MAX_SELECTION_LIMIT));
+    this.toggleCheckboxesDisabledState();
+  }
+
+  onCellPrepared(e: CellPreparedEvent) {
+    if (
+      e.rowType === 'data' &&
+      e.column.type === 'selection' &&
+      this.selectedRowKeys.indexOf(e.data.id) === -1 &&
+      this.isMaxSelectionReached
+    ) {
+      const cellElement = e.cellElement as HTMLElement;
+      const checkbox = cellElement.getElementsByClassName('dx-select-checkbox')[0];
+      const instance = dxCheckBox.getInstance(checkbox);
+      instance.option('disabled', true);
+    }
   }
 
   setFileImageLoadedState(id: string): void {
@@ -52,5 +85,18 @@ export class DownloadsFilesComponent {
     if (event.fullName === 'paging.pageIndex') {
       this.productFilesImageLoadStateMap = {};
     }
+  }
+
+  toggleCheckboxesDisabledState(): void {
+    const checkboxes = document.getElementsByClassName('dx-select-checkbox');
+    Array.from(checkboxes).forEach((checkbox) => {
+      const instance = dxCheckBox.getInstance(checkbox);
+
+      if (this.isMaxSelectionReached && instance.option('value') === false) {
+        instance.option('disabled', true);
+      } else {
+        instance.option('disabled', false);
+      }
+    });
   }
 }

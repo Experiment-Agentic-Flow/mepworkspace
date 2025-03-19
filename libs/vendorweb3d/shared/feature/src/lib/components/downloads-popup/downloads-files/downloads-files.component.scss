@@ -70,3 +70,14 @@
 .hide-product-file-image {
   display: none;
 }
+
+.files-counter-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dx-selection-disabled .dx-select-checkbox {
+  pointer-events: none;
+  opacity: 0.5;
+}

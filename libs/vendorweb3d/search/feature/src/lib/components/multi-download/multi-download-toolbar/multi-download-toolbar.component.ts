@@ -6,7 +6,6 @@ import { DownloadFilesService, PopupControlService } from '@hcworkspace/vendorwe
 import {
   DownloadScreenType,
   DownloadState,
-  MAX_SELECTION_LIMIT,
   MAX_SELECTION_LIMIT_MESSAGE,
   PopupResponse,
   PopupType,

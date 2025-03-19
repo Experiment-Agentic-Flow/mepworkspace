@@ -3,7 +3,7 @@ import { DEFAULT_IMAGE, DownloadHistory, ProductFileTypeEnum } from '@hcworkspac
 import { DxDataGridComponent } from 'devextreme-angular';
 import { DownloadFilesService } from '../../../services/download-files/download-files.service';
 import { Subject, takeUntil } from 'rxjs';
-import { OptionChangedEvent } from 'devextreme/ui/data_grid';
+import { OptionChangedEvent, RowClickEvent, SelectionChangedEvent } from 'devextreme/ui/data_grid';
 
 @Component({
   selector: 'mep-history-files',
@@ -41,11 +41,11 @@ export class HistoryFilesComponent implements OnInit, OnDestroy {
     });
   }
 
-  onSelectionChanged(event) {
+  onSelectionChanged(event: SelectionChangedEvent) {
     this.selectFile.emit(event.selectedRowsData);
   }
 
-  onAdd(event) {
+  onAdd(event: RowClickEvent) {
     this.handleSelection(event.data.id);
     this.addFile.emit(event.data.id);
   }

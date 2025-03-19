@@ -214,13 +214,14 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
 
   toggleProductsSelectionPerPage(event: boolean): void {
     const itemIds = this.items.map((item) => item.id);
-
     if (
       (event && !this.productsPageSelectionState) ||
       (event === null && !this.selectionService.selectedProductsPerPage[this.pageNumber]?.size)
     ) {
-      this.selectionService.selectAllProductsOnPage(itemIds, this.pageNumber);
-      this.searchFacade.selectProductsWithFiles(this.items);
+      const slicedItemsIds = itemIds.slice(0, MAX_SELECTION_LIMIT - this.selectedProducts.length)
+      const slicedItems = this.items.slice(0, MAX_SELECTION_LIMIT - this.selectedProducts.length)
+      this.selectionService.selectAllProductsOnPage(slicedItemsIds, this.pageNumber);
+      this.searchFacade.selectProductsWithFiles(slicedItems);
     } else if (event === false && this.productsPageSelectionState) {
       this.selectionService.deselectAllProductsOnPage(this.pageNumber);
       this.searchFacade.removeSelectedProductsWithFiles(itemIds);

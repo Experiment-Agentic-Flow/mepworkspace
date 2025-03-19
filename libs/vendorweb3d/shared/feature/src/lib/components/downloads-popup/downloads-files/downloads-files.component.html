@@ -1,5 +1,25 @@
 <div class="grid-container">
-  <p>Files ({{ dataSource.length }})</p>
+  <div class="files-counter-container">
+    <p>Files ({{ dataSource.length }})</p>
+    <div>
+      <img
+        *ngIf="isMaxSelectionReached"
+        id="download-list-alert"
+        src="/assets/images/icons/alert-icon.svg"
+        alt="Alert icon"
+      />
+      <dx-tooltip
+        target="#download-list-alert"
+        showEvent="mouseenter"
+        hideEvent="mouseleave"
+        position="bottom"
+        [hideOnOutsideClick]="false"
+      >
+        <div *dxTemplate="let data = data of 'content'" class="tooltip-text-wrap">{{ selectionLimitWarning }}</div>
+      </dx-tooltip>
+    </div>
+  </div>
+
   <div id="grid" class="grid-table">
     <dx-data-grid
       #dataGrid
@@ -8,15 +28,18 @@
       keyExpr="id"
       [paging]="{ pageSize: 10 }"
       [showBorders]="false"
+      (onSelectionChanged)="onSelectionChanged($event)"
       (onOptionChanged)="clearProductFilesImageLoadStateMap($event)"
+      (onCellPrepared)="onCellPrepared($event)"
     >
+      <dxo-selection [selectAllMode]="'allPages'" [showCheckBoxesMode]="'always'" mode="multiple"></dxo-selection>
       <dxi-column
         [allowEditing]="false"
         [allowSorting]="false"
         dataField="fileName"
         cellTemplate="fileName"
         caption="Name"
-        [width]="440"
+        [width]="400"
       >
         <div *dxTemplate="let mkc of 'fileName'">
           <div class="product-data-row">
@@ -86,7 +109,7 @@
             [position]="{
               my: 'center',
               at: 'bottom',
-              offset: '-6 10',
+              offset: '0 10',
             }"
             [hideOnOutsideClick]="false"
           >
@@ -118,7 +141,7 @@
             [position]="{
               my: 'center',
               at: 'bottom',
-              offset: '-6 10',
+              offset: '0 10',
             }"
             [hideOnOutsideClick]="false"
           >
