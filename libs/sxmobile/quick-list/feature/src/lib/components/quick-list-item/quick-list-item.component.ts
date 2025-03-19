@@ -22,6 +22,7 @@ export class QuickListItemComponent implements AfterViewChecked, OnDestroy {
   isCommentFieldVisible: boolean;
   comment: string = '';
   productName: string = '';
+  isProductImageLoaded = false;
 
   @Input()
   set productItem(item: ProductItem) {

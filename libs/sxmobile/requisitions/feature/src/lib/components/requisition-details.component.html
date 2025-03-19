@@ -57,10 +57,14 @@
         <div class="product-details-container flex-column justify-content-between">
           <div class="product-main-info">
             <div class="product-image">
+              <mep-skeleton-image-loader width="70px" height="70px" *ngIf="!productImageLoadStateMap[product.id]"></mep-skeleton-image-loader>
+
               <img
                 [src]="product?.thumbnail || '/assets/images/placeholder-image.svg'"
                 alt="Product Image"
                 class="img-fluid"
+                [ngClass]="{ 'hide-product-img': !productImageLoadStateMap[product.id] }"
+                (load)="setImageLoadedState(product.id)"
               />
             </div>
             <div class="product-info">

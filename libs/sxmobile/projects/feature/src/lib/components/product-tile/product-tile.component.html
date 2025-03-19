@@ -20,10 +20,13 @@
       </div>
       <div class="card-image-wrapper" [class.compact-view]="isCompactView">
         <div class="card-image-inner-wrapper">
-          <img [src]="item.thumbnail || '/assets/images/placeholder-image.svg'"
-               [ngClass]="{ 'cover-image': !item.thumbnail }"
-               class="card-image"
-               (click)="openProductPopup(item)">
+            <mep-skeleton-image-loader width="72px" height="72px" *ngIf="!isProductImageLoaded"></mep-skeleton-image-loader>
+
+            <img [src]="item.thumbnail || '/assets/images/placeholder-image.svg'"
+                 class="card-image"
+                 [ngClass]="{ 'hide-product-img': !isProductImageLoaded, 'cover-image': !item.thumbnail }"
+                 (load)="isProductImageLoaded = true"
+                 (click)="openProductPopup(item)"/>
         </div>
       </div>
     </div>
