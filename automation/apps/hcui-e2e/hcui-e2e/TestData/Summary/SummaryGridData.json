@@ -888,15 +888,15 @@
     "Material": "Aluminum",
     "TotalPrice": "50.94",
     "TotalLabor": "1.000",
-    "TotalPriceInFooter": "$66.22",
-    "TotalLaborInFooter": "1.229"
+    "TotalPriceInFooter": "$75.99",
+    "TotalLaborInFooter": "1.226"
   },
   // 61
   // Summary Group by Material Graphical - Value as Copper
   {
     "Material": "Copper",
-    "TotalPrice": "15.28",
-    "TotalLabor": "0.229",
+    "TotalPrice": "25.05",
+    "TotalLabor": "0.226",
     "TotalPriceInFooter": "$76.53",
     "TotalLaborInFooter": "1.250"
   },

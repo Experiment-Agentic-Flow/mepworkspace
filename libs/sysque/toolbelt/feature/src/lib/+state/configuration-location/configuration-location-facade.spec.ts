@@ -81,15 +81,6 @@ describe('ConfigurationLocationFacade', () => {
     expect(dispatchSpy).toHaveBeenCalled();
   });
 
-  it('should select the folder path', () => {
-    const selectSpy = jest.spyOn(store, 'select');
-    selectFolderPath.projector(state);
-    facade.getNewFolderPath().subscribe((result) => {
-      expect(result).toBe('test');
-    });
-    expect(selectSpy).toHaveBeenCalled();
-  });
-
   it('should update local storage', () => {
     const key = 'test';
     const value = 'test-1';

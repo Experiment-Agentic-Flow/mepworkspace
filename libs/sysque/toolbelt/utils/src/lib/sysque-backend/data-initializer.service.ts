@@ -12,7 +12,7 @@ import { Observable, from, of } from 'rxjs';
 import { BooleanObject, ToolGroup } from '@hcworkspace/sysque/toolbelt/feature';
 import { DotNetRequestMessageService } from '@mep/web-browser-bridge';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
-import { ConfigurationLocationPathPickerObject } from 'libs/sysque/toolbelt/feature/src/lib/models/configuration-location-return-codes';
+import { ConfigurationLocationPathPicker } from 'libs/sysque/toolbelt/feature/src/lib/models/configuration-location-return-codes';
 import { PanelDetails } from 'libs/sysque/toolbelt/feature/src/lib/models/panel-detail';
 import { GlobalConstants } from '../../../../feature/src/lib/constants/global-constants';
 
@@ -48,8 +48,8 @@ export class DataInitializerService {
     return from<Promise<SystemInfo[]>>(this.messageHandler.sendRequestAsync(GlobalConstants.GetNewSystems));
   }
 
-  public getFolderPath(): Observable<ConfigurationLocationPathPickerObject> {
-    return from<Promise<ConfigurationLocationPathPickerObject>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnFolderPickerClick));
+  public getFolderPath(): Observable<ConfigurationLocationPathPicker> {
+    return from<Promise<ConfigurationLocationPathPicker>>(this.messageHandler.sendRequestAsync(GlobalConstants.OnFolderPickerClick));
   }
 
   public initializeFittingsList(systemName: string, category: string, isSysQueConnect: boolean): Promise<Item[]> {

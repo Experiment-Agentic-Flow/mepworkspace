@@ -184,16 +184,14 @@ export class WbsItem {
       if (wbsItem.wbsItemDto.workBreakDownTypeId) {
         const wbsType = mapWbsTypes[wbsItem.wbsItemDto.workBreakDownTypeId];
         
-        wbsItem.wbsType = wbsType;
-
         if (wbsType) {
+          wbsItem.wbsType = wbsType;
+
           if (!wbsType.wbsItems) 
             wbsType.wbsItems = [];
 
             wbsType.wbsItems.push(wbsItem);
-        } else {
-          //console.log("non-existent wbsTypeId " + wbs.workBreakDownTypeId + " referenced by wbsItem with id " + wbs.id);
-        }
+        } 
       }
     });
   }
@@ -290,6 +288,37 @@ export class WbsHierarchy {
     return id === this.id || this.wbsTypes.any(wt => wt.id === id);
   }
 
+  static ensureWbsTypeOrder(wbsTypes: WbsTypeDto[]): WbsTypeDto[] {
+    const wbsTypesCopy = [...wbsTypes];
+    const wbsTypesOrdered: WbsTypeDto[] = [];
+
+    // get the heirarchy wbsType 
+    let wbsType = wbsTypesCopy.firstOrDefault(wt => WbsTypeDto.isHierarchyWbsType(wt));
+    if ( ! wbsType) {
+      return undefined;
+    }
+
+    let order = 0;
+    wbsType.order = order++;
+    wbsTypesOrdered.push(wbsType);
+    wbsTypesCopy.remove(wbsType);
+
+    // now go through the child wbsTypes
+    while (wbsTypesCopy.length && wbsType) {
+      wbsType = wbsTypesCopy.firstOrDefault(wt => wt.parentWorkBreakDownTypeId === wbsType.id);
+      if ( ! wbsType) {
+        return undefined;
+      }
+
+      wbsType.order = order++;
+
+      wbsTypesOrdered.push(wbsType);
+      wbsTypesCopy.remove(wbsType);
+    }
+
+    return wbsTypesOrdered;
+  }
+
   // create WbsHierarchies from wbsTypeDtos
   static getHierarchiesFromWbsTypeDtos(systemWbsTypeDtos: WbsTypeDto[], justTheseWbsTypeIds?: string[]): WbsHierarchy[] {
     const wbsHierarchies: WbsHierarchy[] = [];
@@ -297,8 +326,10 @@ export class WbsHierarchy {
     const uniqueIds = Array.from(set);
 
     uniqueIds.forEach(id => {
-      const wbsTypeSet = systemWbsTypeDtos.filter(wt => wt.rootWorkBreakDownTypeId === id);
-      if (wbsTypeSet.length > 1) {
+      let wbsTypeSet = systemWbsTypeDtos.filter(wt => wt.rootWorkBreakDownTypeId === id);
+      wbsTypeSet = WbsHierarchy.ensureWbsTypeOrder(wbsTypeSet);
+
+      if (wbsTypeSet?.length > 1) {
         const wbsTypeHierDto = wbsTypeSet.firstOrDefault(wt => WbsTypeDto.isHierarchyWbsType(wt));
         if (! justTheseWbsTypeIds || justTheseWbsTypeIds.includes(wbsTypeHierDto.id)) {
           const wbsTypeHier = new WbsType(wbsTypeHierDto);
