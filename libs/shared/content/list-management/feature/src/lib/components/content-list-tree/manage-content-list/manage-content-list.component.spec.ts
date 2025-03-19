@@ -1,14 +1,14 @@
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { EMPTY, Subject } from 'rxjs';
-import { ManageContentListComponent } from './manage-content-list.component';
+import { By } from '@angular/platform-browser';
 import { ContentListFacade } from '@hcworkspace/shared/content/list-management/data-access';
 import { ContentList, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
-import { MockComponent, MockModule, MockService } from 'ng-mocks';
-import { By } from '@angular/platform-browser';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxiToolbarItemComponent } from 'devextreme-angular/ui/nested';
+import { MockComponent, MockService } from 'ng-mocks';
+import { EMPTY, Subject } from 'rxjs';
+import { ManageContentListComponent } from './manage-content-list.component';
 
 describe('ManageContentListComponent', () => {
   let component: ManageContentListComponent;
@@ -84,8 +84,8 @@ describe('ManageContentListComponent', () => {
       component.selectedList = { id: '1', description: 'test', hasChildren: true, isSeeded: false } as ContentList;
       component.ngOnInit();
 
-      const addTopLevelListLabel = fixture.debugElement
-      .query(By.css(`[data-test-label='addTopLevelList']`)).nativeElement as HTMLLabelElement
+      const addTopLevelListLabel = fixture.debugElement.query(By.css(`[data-test-label='addTopLevelList']`))
+        .nativeElement as HTMLLabelElement;
 
       addTopLevelListLabel.click();
       fixture.detectChanges();
@@ -96,7 +96,7 @@ describe('ManageContentListComponent', () => {
       fixture.detectChanges();
 
       expect(component.manageListForm.controls.addTopLevelList.value).toBe(false);
-    })
+    });
   });
 
   describe('closePopUp', () => {

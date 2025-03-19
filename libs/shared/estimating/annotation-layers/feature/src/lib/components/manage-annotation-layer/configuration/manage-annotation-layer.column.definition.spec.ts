@@ -1,9 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { MockModule, MockService } from 'ng-mocks';
-import { of, Subscription } from 'rxjs';
+import { MockService } from 'ng-mocks';
+import { of } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
 import { ManageAnnotationLayersGridColumnDefinition } from './manage-annotation-layer.column.definition';
 
@@ -17,13 +16,13 @@ describe('ManageAnnotationLayersGridColumnDefinition', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [MockModule(NgSelectModule), 
+      imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -87,7 +86,9 @@ describe('ManageAnnotationLayersGridColumnDefinition', () => {
 
   describe('ngOnDestroy', () => {
     it('should call next on the unsubscribe subject', () => {
-      const subject: ManageAnnotationLayersGridColumnDefinition = TestBed.inject(ManageAnnotationLayersGridColumnDefinition);
+      const subject: ManageAnnotationLayersGridColumnDefinition = TestBed.inject(
+        ManageAnnotationLayersGridColumnDefinition
+      );
       jest.spyOn(subject.unsubscribe, 'next').mockImplementation();
 
       subject.ngOnDestroy();

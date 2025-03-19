@@ -7,8 +7,9 @@ import { RouterTestingModule } from '@angular/router/testing';
 import { DistributorsSelectComponent } from '@hcworkspace/shared/content/distributor/management/feature';
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { DxTooltipModule } from 'devextreme-angular';
-import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
+import { ToggleButtonComponent } from '@hcworkspace/shared/user-interface/toggle-button';
+import { DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { PriceSettingsComponent } from './price-settings.component';
@@ -53,12 +54,14 @@ describe('PriceSettingsComponent', () => {
           },
         }),
         RouterTestingModule.withRoutes(routes),
-        MockModule(DxTooltipModule),
       ],
       declarations: [
         PriceSettingsComponent,
         MockComponent(DistributorsSelectComponent),
         MockDirective(SpinnerDirective),
+        MockComponent(ToggleButtonComponent),
+        MockComponent(DxTooltipComponent),
+        MockDirective(DxTemplateDirective),
       ],
       providers: [
         { provide: DistributorPricingFacade, useFactory: () => distributorPricingFacadeStub },

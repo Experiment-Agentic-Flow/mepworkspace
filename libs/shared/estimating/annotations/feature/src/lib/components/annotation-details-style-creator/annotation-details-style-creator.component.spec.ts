@@ -12,8 +12,8 @@ import {
   ObjectConnectionIds,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { DxPopupComponent, DxPopupModule } from 'devextreme-angular';
-import { MockModule, MockService } from 'ng-mocks';
+import { DxPopupComponent } from 'devextreme-angular';
+import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { AnnotationDetailsStyleCreator } from './annotation-details-style-creator.component';
 
@@ -35,9 +35,8 @@ describe('AnnotationDetailsStyleCreator', () => {
     });
 
     await TestBed.configureTestingModule({
-      declarations: [AnnotationDetailsStyleCreator],
+      declarations: [AnnotationDetailsStyleCreator, MockComponent(DxPopupComponent)],
       imports: [
-        MockModule(DxPopupModule),
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {

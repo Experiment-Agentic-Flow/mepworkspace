@@ -21,12 +21,17 @@
     padding: 20px 20px 0 20px !important;
     gap: 12px;
   }
+
   .dx-popup-content-scrollable {
     overflow: unset;
   }
 
+  .theme-input {
+    font-size: $font-size-12 !important;
+  }
+
   .theme-input-label {
-    font-size: $font-size-regular !important;
+    font-size: $font-size-12 !important;
     font-weight: $font-weight-semi-bold !important;
     color: $col_neutral_gray_8 !important;
   }
@@ -35,8 +40,18 @@
     position: relative;
   }
 
-  .ng-select.ng-select-single:not(.ignore-overrides) .ng-option.ng-option-selected {
-    background-color: $col_blue_pale;
+  .ng-select.ng-select-single:not(.ignore-overrides) {
+    .ng-option.ng-option-selected {
+      background-color: $col_blue_pale;
+    }
+  }
+
+  .ng-select-container .ng-value-container .ng-value span.ng-value-label {
+    font-size: $font-size-12;
+  }
+
+  .ng-dropdown-panel .ng-dropdown-panel-items div.ng-option span.ng-option-label {
+    font-size: $font-size-12;
   }
 }
 

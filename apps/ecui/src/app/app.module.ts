@@ -183,6 +183,8 @@ import { ViewsDataAccessStateService } from './module-services/views-data-access
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimatesApiService } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
+import { LOGGER_CONFIG } from '@hcworkspace/shared/utilities/logger';
+import LogRocket from 'logrocket';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
@@ -203,6 +205,29 @@ const env = browserWindow['__environment'] || {};
     {
       provide: TERMS_CONFIG_COMMON_TAG,
       useFactory: () => environment.termsCommonTag,
+    },
+    {
+      provide: LOGGER_CONFIG,
+      useFactory: () => ({
+        error: (message: string, err?: any, extra?: Record<string, string | boolean | number>) => {
+          try {
+            if (err instanceof Error) {
+              err.name = message;
+            } else if (err) {
+              err = new Error(JSON.stringify(err));
+              err.name = message;
+            } else {
+              err = new Error(message);
+            }
+
+            console.error(message, err, extra);
+
+            LogRocket.captureException(err, { extra });
+          } catch (e) {
+            console.error(e);
+          }
+        },
+      }),
     },
     {
       provide: HTTP_INTERCEPTORS,
