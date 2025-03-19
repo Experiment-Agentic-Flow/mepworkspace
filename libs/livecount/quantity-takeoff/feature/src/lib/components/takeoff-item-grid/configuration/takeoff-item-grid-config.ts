@@ -136,10 +136,6 @@ export class TakeoffItemGridConfig {
         } else if (cell.value === OriginType.varies) {
           return this.translocoService.translate(`quantityTakeoffFeature.origin.varies`);
         }
-      case this.jobModelProperties.filter((property) => property === cell.column.dataField)[0]:
-        if (cell.value === OriginType.varies) {
-          return this.translocoService.translate(`quantityTakeoffFeature.varies`);
-        }
       case this.takeoffItemGridColumnDefinition.itemDescription.dataField:
         return (cell.value as string)?.replace(invisibleUnicodeText, this.itemDescriptionForUnassigned);
       default:
