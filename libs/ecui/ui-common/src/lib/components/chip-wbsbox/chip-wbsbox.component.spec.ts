@@ -391,7 +391,7 @@ describe(ChipWbsBoxComponent.name, () => {
     //component.items=[];
     component.items.push(item);
     component.items.push(item);
-    const result=(component.onCostCenterRemove.emit as any).calls.mostRecent().args[0];
+    const result=(component.onCostCenterRemove.emit as any).mock.calls[spy.mock.calls.length - 1][0];
     component.removeChip('2');
     expect(spy).toHaveBeenCalled();
     expect(result).toMatch('1');

@@ -1,5 +1,5 @@
 import { Input, Output, EventEmitter, Directive } from "@angular/core"
-import * as $ from "jquery";
+import $ from "jquery";
 import "bootstrap";
 
 export class BaseModalData {

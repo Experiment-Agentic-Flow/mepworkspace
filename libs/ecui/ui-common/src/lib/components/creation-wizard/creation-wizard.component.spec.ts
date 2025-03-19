@@ -3,7 +3,6 @@ import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
-// tslint:disable-next-line: nx-enforce-module-boundaries
 import { Router } from '@angular/router';
 import { TestHelper } from '../../test-helper';
 
@@ -87,7 +86,7 @@ it("should be cancel", () => {
   component.returnUrl = returnedUrl;
     fixture.detectChanges();
     const router = TestBed.inject(Router);
-    jest.spyOnProperty(router, 'url', 'get').mockReturnValue(calledUrl as any)
+    jest.spyOn(router, 'url', 'get').mockReturnValue(calledUrl as any)
 
     const spy=jest.spyOn(router , 'navigate');
     component.cancel();

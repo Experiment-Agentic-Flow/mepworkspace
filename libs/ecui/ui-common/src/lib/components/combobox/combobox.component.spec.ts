@@ -7,14 +7,14 @@ import { ComboBoxComponent } from "./combobox.component";
 import { TestHelper } from '../../test-helper';
 import { KeyboardEventKey } from '../common/keyboard';
 import { ComboHelper } from "./base-combo.component";
-
+import { UtilsCommonModule } from "@hcworkspace/ecui/utils-common";
 describe(ComboBoxComponent.name, () => {
   let component: ComboBoxComponent;
   let fixture: ComponentFixture<ComboBoxComponent>;
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, FormsModule, HttpClientModule],
+      imports: [RouterTestingModule, FormsModule, HttpClientModule, UtilsCommonModule],
       declarations: [ComboBoxComponent]
     }).compileComponents();
   });
