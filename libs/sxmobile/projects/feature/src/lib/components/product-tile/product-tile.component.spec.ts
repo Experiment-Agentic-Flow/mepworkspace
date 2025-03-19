@@ -1,18 +1,20 @@
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ProductTileComponent } from './product-tile.component';
+import { Router } from '@angular/router';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { ProductTileType, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
 import {
   MOCK_PURCHASE_LIST_ITEMS,
   ProcurementProject,
   ProductItem,
   QuantityUom,
 } from '@hcworkspace/sxmobile/shared/model';
-import { EMPTY, of } from 'rxjs';
-import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { Router } from '@angular/router';
 import { MockService } from 'ng-mocks';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
+import { EMPTY, of } from 'rxjs';
+import { ProductTileComponent } from './product-tile.component';
 
 const MOCK_ITEM: ProductItem = {
   id: '1',
@@ -79,12 +81,16 @@ describe('ProductTileComponent', () => {
   });
 
   beforeEach(async () => {
+    const mepToastService = MockService(MepToastService);
+    spyOnAllFunctions(mepToastService);
+
     await TestBed.configureTestingModule({
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       declarations: [ProductTileComponent],
       providers: [
         { provide: SxmobileProjectsFacade, useValue: projectsFacadeStub },
         { provide: SxmobileQuickListFacade, useValue: quickListFacadeStub },
+        { provide: MepToastService, useValue: mepToastService },
       ],
     }).compileComponents();
 
