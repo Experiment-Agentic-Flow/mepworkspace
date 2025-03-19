@@ -325,7 +325,7 @@ describe('Assemblies Reducer', () => {
     it('should set isSpinnerVisible on true', () => {
       const expectedItem = true;
 
-      const selectAssemblyAction = AssembliesActions.saveAssembly({ name: 'name', assemblyItems: [] });
+      const selectAssemblyAction = AssembliesActions.saveAssembly({ name: 'name', assemblyItems: [], assemblyCategory: AssemblyCategory.Assembly });
 
       const newState = reducer(initialState, selectAssemblyAction);
       expect(newState).toEqual({ ...initialState, isSpinnerVisible: expectedItem });
@@ -382,6 +382,7 @@ describe('Assemblies Reducer', () => {
       const state = Object.freeze({ ...initialState });
       const selectAssemblyAction = AssembliesActions.deleteAssemblyItem({
         id: '456',
+        assemblyCategory: AssemblyCategory.Designation,
       });
 
       const newState = reducer(state, selectAssemblyAction);

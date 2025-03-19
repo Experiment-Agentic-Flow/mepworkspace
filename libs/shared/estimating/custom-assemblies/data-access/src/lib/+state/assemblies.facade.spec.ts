@@ -220,11 +220,12 @@ describe('AssembliesFacade', () => {
   it('saveAssembly should dispatch saveAssembly action', () => {
     const subject = TestBed.inject(AssembliesFacade);
     const description = 'Test Assembly';
+    const assemblyCategory = AssemblyCategory.Designation;
 
-    subject.saveAssembly(description, assemblyItems);
+    subject.saveAssembly(description, assemblyItems, assemblyCategory);
 
     expect(store.dispatch).toHaveBeenCalledWith(
-      AssembliesActions.saveAssembly({ name: 'Test Assembly', assemblyItems: assemblyItems })
+      AssembliesActions.saveAssembly({ name: 'Test Assembly', assemblyItems: assemblyItems, assemblyCategory: AssemblyCategory.Designation })
     );
   });
 
@@ -255,6 +256,7 @@ describe('AssembliesFacade', () => {
 
   it('addSearchItem should dispatch addAssemblyItem action', () => {
     const subject = TestBed.inject(AssembliesFacade);
+    const assemblyCategory = AssemblyCategory.Designation;
     const assemblyItem: AssemblyItemUi = {
       id: '1',
       itemDescription: 'Item 1',
@@ -277,9 +279,9 @@ describe('AssembliesFacade', () => {
       finish: 'finish',
     };
 
-    subject.addSearchItem(assemblyItem);
+    subject.addSearchItem(assemblyItem, assemblyCategory);
 
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.addSearchItem({ item: assemblyItem }));
+    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.addSearchItem({ item: assemblyItem, assemblyCategory: AssemblyCategory.Designation }));
   });
 
   it('addSearchedAssemblyItems should dispatch addSearchedAssemblyItems action', () => {
@@ -347,9 +349,10 @@ describe('AssembliesFacade', () => {
       const subject = TestBed.inject(AssembliesFacade);
 
       const assemblyId = 'test';
-      subject.deleteAssemblyItem(assemblyId);
+      const assemblyCategory = AssemblyCategory.Designation;
+      subject.deleteAssemblyItem(assemblyId, assemblyCategory);
 
-      expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteAssemblyItem({ id: assemblyId }));
+      expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteAssemblyItem({ id: assemblyId, assemblyCategory: AssemblyCategory.Designation }));
     });
   });
 
