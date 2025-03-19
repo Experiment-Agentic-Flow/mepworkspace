@@ -92,7 +92,7 @@ describe('EstimateTakeoffEffects', () => {
       error(message: string) {},
     };
 
-    const selectedItemsSignalService = MockService(SelectedItemsSignalService, {      
+    const selectedItemsSignalService = MockService(SelectedItemsSignalService, {
       setSelectedItems: jest.fn(),
       getSelectedItems: jest.fn(),
       deleteSelectedItems: jest.fn(),
@@ -303,7 +303,7 @@ describe('EstimateTakeoffEffects', () => {
 
   describe('getTypicalLineItemDetails$', () => {
     it('should call getTypicalRowDetails() method and dispatch expandedRowItemDetailsLoaded() action when service result is valid', () => {
-      const typicalDefinition = {       
+      const typicalDefinition = {
         items: [mockLineItem]
       }
       const typicalsApi = TestBed.inject(TypicalsApi);
@@ -323,16 +323,16 @@ describe('EstimateTakeoffEffects', () => {
       const typicalsApi = TestBed.inject(TypicalsApi);
       const errorMessage = { message: 'Server error', status: 500 };
       const serviceSpy = jest.spyOn(typicalsApi, 'getTypicalRowDetails').mockReturnValue(throwError(errorMessage));
-     
+
       actions$.next(EstimateTakeoffActions.getTypicalLineItemDetails({ estimateId: "12345", typicalLineItemId: "5678" }));
       const effect = TestBed.inject(EstimateTakeoffEffects);
-      
+
       effect.getTypicalLineItemDetails$.subscribe((result) => {
         expect(result).toEqual(EstimateTakeoffActions.expandedRowItemDetailsError());
       });
     });
   });
-  
+
   describe('getAssemblyLineItemDetails$', () => {
     it('should call getAssemblyContents() method and dispatch expandedRowItemDetailsLoaded() action when service result is valid', () => {
       const assemblyContents = [mockLineItem];
@@ -354,10 +354,10 @@ describe('EstimateTakeoffEffects', () => {
       const assembliesTakeoffApi = TestBed.inject(AssembliesTakeoffApi);
       const errorMessage = { message: 'Server error', status: 500 };
       jest.spyOn(assembliesTakeoffApi, 'getAssemblyContents').mockReturnValue(throwError(errorMessage));
-     
+
       actions$.next(EstimateTakeoffActions.getAssemblyLineItemDetails({ estimateId: "12345",assemblyLineItemId: "5678" }));
       const effect = TestBed.inject(EstimateTakeoffEffects);
-      
+
       effect.getAssemblyLineItemDetails$.subscribe((result) => {
         expect(result).toEqual(EstimateTakeoffActions.expandedRowItemDetailsError());
       });
@@ -724,7 +724,7 @@ describe('EstimateTakeoffEffects', () => {
 
       const estimateItemService = TestBed.inject(EstimateLineItemService);
       estimateItemService.getItemsByAnnotationGroupIds = jest.fn().mockReturnValue(of(lineItemsServerResponse));
-      
+
       const effect = TestBed.inject(EstimateTakeoffEffects);
 
       const emits = [];
@@ -740,7 +740,7 @@ describe('EstimateTakeoffEffects', () => {
       expect(emits[0]).toEqual(EstimateTakeoffActions.typicalItemsLoadedSuccess());
     });
 
-    it('should dispatch estimateTakeoffError action on getItemsByAnnotationGroupIds when there is an error thrown by estimateItemService.getItemsByAnnotationGroupIds()', () => {
+    it('should dispatch estimateTakeoffError action and show error message on getItemsByAnnotationGroupIds when there is an error thrown by estimateItemService.getItemsByAnnotationGroupIds()', () => {
       const annotationGroupIds = ['annotationGroup1'];
       actions$.next(EstimateTakeoffActions.getItemsByAnnotationGroupIds({annotationGroupIds}));
 
@@ -749,14 +749,25 @@ describe('EstimateTakeoffEffects', () => {
 
       const errorMessage =  { message: '500 Server error', status: 500 };
       const estimateItemService = TestBed.inject(EstimateLineItemService);
-      jest.spyOn(estimateItemService, 'getItemsByAnnotationGroupIds').mockReturnValue(throwError(errorMessage));
-     
+      jest.spyOn(estimateItemService, 'getItemsByAnnotationGroupIds').mockReturnValue(throwError(() => errorMessage));
+
+      const translocoService = TestBed.inject(TranslocoService);
+      jest
+        .spyOn(translocoService, 'translate')
+        .mockImplementation((args) => 'estimateTakeoffFeature.insertItem.failedCreateTypical')
+        .mockReturnValue('Failed to create typical');
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = jest.spyOn(toastServiceStub, 'error');
+
       const effect = TestBed.inject(EstimateTakeoffEffects);
 
       const emits = [];
       effect.getItemsByAnnotationGroupIds$.subscribe((action) => emits.push(action));
 
       expect(emits[0]).toEqual(EstimateTakeoffActions.estimateTakeoffError());
+      expect(toastSpy).toHaveBeenCalledTimes(1);
+      expect(toastSpy).toHaveBeenCalledWith('Failed to create typical');
     });
   });
 
@@ -804,6 +815,42 @@ describe('EstimateTakeoffEffects', () => {
         <any>{ id: '12345', itemDescription: 'item1', estimateId: '1' },
       ]);
       expect(emits[0]).toEqual(EstimateTakeoffActions.getItemsByAnnotationGroupIds({ annotationGroupIds: ['annotationGroup1'] }));
+    });
+  });
+
+  describe('loadItemsForTypicalDialog$', () => {
+    it('should dispatch estimateTakeoffError action and show error message when error occurs', () => {
+      const selectedItems = [{
+        ...mockLineItem,
+        id: '12345',
+        itemDescription: 'test item'
+      }];
+
+      actions$.next(EstimateTakeoffActions.loadItemsForTypicalDialog({ selectedItems }));
+
+      const translocoService = TestBed.inject(TranslocoService);
+      jest
+        .spyOn(translocoService, 'translate')
+        .mockImplementation((args) => 'estimateTakeoffFeature.insertItem.failedCreateTypical')
+        .mockReturnValue('Failed to create typical');
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastSpy = jest.spyOn(toastServiceStub, 'error');
+
+      const errorMessage =  { message: 'Internal error', status: 500 };
+      const selectedItemsSignalService = TestBed.inject(SelectedItemsSignalService);
+      jest.spyOn(selectedItemsSignalService, 'setSelectedItems').mockImplementation(() => {
+        throw errorMessage;
+      });
+
+      const effect = TestBed.inject(EstimateTakeoffEffects);
+
+      const emits = [];
+      effect.loadItemsForTypicalDialog$.subscribe((action) => emits.push(action));
+
+      expect(emits[0]).toEqual(EstimateTakeoffActions.estimateTakeoffError());
+      expect(toastSpy).toHaveBeenCalledTimes(1);
+      expect(toastSpy).toHaveBeenCalledWith('Failed to create typical');
     });
   });
 

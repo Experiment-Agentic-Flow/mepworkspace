@@ -2,6 +2,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { NOTIFICATIONS_DOTNET_CORE_BASE_URI } from '@hcworkspace/shared/estimating/drawings/tokens';
+import { Logger } from '@hcworkspace/shared/utilities/logger';
 import {
   HttpTransportType,
   HubConnection,
@@ -206,14 +207,16 @@ describe('NotificationsDotnetCoreService', () => {
       (hubConnection.start as jest.Mock).mockImplementation(() => {
         return Promise.reject('😢');
       });
-      jest.spyOn(console, 'error').mockImplementation();
 
       notificationsDotnetCoreService.startConnection();
 
       jest.spyOn(notificationsDotnetCoreService, 'startConnection').mockImplementation();
       // queue microtask to assert only after start rejects
       queueMicrotask(() => {
-        expect(console.error).toHaveBeenCalledWith('Notifications .NET Core connection failed to start', '😢');
+        expect(TestBed.inject(Logger).error).toHaveBeenCalledWith(
+          'Notifications .NET Core connection failed to start',
+          '😢'
+        );
         expect(notificationsDotnetCoreService.startConnection).toHaveBeenCalled();
         done();
       });
@@ -329,24 +332,22 @@ describe('NotificationsDotnetCoreService', () => {
       notificationsDotnetCoreService.startConnection();
       const [hubName, onNotify] = (hubConnection.on as jest.Mock).mock.lastCall;
       expect(hubName).toBe('Notify');
-      jest.spyOn(console, 'warn').mockImplementation();
 
       onNotify(null);
 
-      expect(console.warn).toHaveBeenCalledWith('Invalid SignalR notification message.');
+      expect(TestBed.inject(Logger).warn).toHaveBeenCalledWith('Invalid SignalR notification message.');
     });
 
     it('should log unknown notifications', () => {
       notificationsDotnetCoreService.startConnection();
       const [hubName, onNotify] = (hubConnection.on as jest.Mock).mock.lastCall;
       expect(hubName).toBe('Notify');
-      jest.spyOn(console, 'debug').mockImplementation();
 
       onNotify({
         command: 'unknown.command.name',
       });
 
-      expect(console.debug).toHaveBeenCalledWith('Unknown SignalR notification command.');
+      expect(TestBed.inject(Logger).debug).toHaveBeenCalledWith('Unknown SignalR notification command.');
     });
 
     it('should emit drawingDetectedScaleSet notifications', (done) => {
