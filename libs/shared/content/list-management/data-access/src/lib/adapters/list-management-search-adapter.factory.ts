@@ -6,12 +6,18 @@ import { ContentListManagementService } from '@hcworkspace/shared/content/list-m
 export class ListManagementSearchAdapterFactory {
   constructor(private contentListManagementService: ContentListManagementService) {}
 
-  createAdapter(listCategories: string[], sourceFilters: string[], searchFields: string[] = []) {
+  createAdapter(
+    listCategories: string[],
+    sourceFilters: string[],
+    searchFields: string[] = [],
+    orderBy?: string
+  ): ListManagementSearchAdapter {
     const adapter = new ListManagementSearchAdapter(
       this.contentListManagementService,
       listCategories,
       sourceFilters,
-      searchFields
+      searchFields,
+      orderBy
     );
     return adapter;
   }

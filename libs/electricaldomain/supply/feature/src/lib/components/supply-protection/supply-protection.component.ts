@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
+import { UiconfigDirective } from 'electricaldomain-common-directives';
 import { ProtectionComponent } from 'libs/electricaldomain/common/components/protection/src/lib/protection/protection.component';
 import { CircuitProtectionDeviceType, DeviceCombinationEntity } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
@@ -14,7 +15,7 @@ import { Observable, Subscription } from 'rxjs';
   templateUrl: './supply-protection.component.html',
   styleUrl: './supply-protection.component.scss',
   standalone: true,
-  imports: [CommonModule, FormsModule, ProtectionComponent]
+  imports: [CommonModule, FormsModule, ProtectionComponent, UiconfigDirective]
 })
 export class SupplyProtectionComponent implements OnInit, OnDestroy {
   projectId: string;
