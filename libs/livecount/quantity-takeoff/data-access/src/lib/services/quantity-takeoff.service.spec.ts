@@ -12,7 +12,6 @@ import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import { FilterOptions } from '../models/filter-options';
 import { RequestOptions } from '../models/request-options';
 import {
-  ColumnOptions,
   QuantityTakeoffItem,
   QuantityTakeoffItemType,
   RestoreTakeoffQuantity,
@@ -278,39 +277,5 @@ describe('QuantityTakeoffService', () => {
     const request = httpTestingController.expectOne(`${quantityTakeoffURI}/QuantityTakeoffItem/restoreQuantity`);
     expect(request.request.method).toEqual('PUT');
     expect(request.request.body).toEqual(restoreRequest);
-  });
-
-  it('should make a service call to load column options', () => {
-    const subject: QuantityTakeoffService = TestBed.inject(QuantityTakeoffService);
-    subject.loadColumnOptions('estimateId').subscribe((columnOptions: ColumnOptions) => {
-      expect(columnOptions.defaultVisibleColumns.length).toEqual(1);
-      expect(columnOptions.jobModelProperties.length).toEqual(1);
-    });
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
-    const request = httpTestingController.expectOne(`${quantityTakeoffURI}/Connect3DModel/columnoptions/estimateId`);
-    expect(request.request.method).toEqual('GET');
-  });
-
-  describe('fetchNonApplicableQuantityTakeoffIdsByItemType', () => {
-    it('should make a service call to fetch non applicable quantity takeoff ids by item type', () => {
-      const updateItemTypeRequest = {
-        estimateId: '1',
-        itemId: '2',
-        proposedItemTypeChange: QuantityTakeoffItemType.other,
-      } as any;
-
-      const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
-
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-
-      const service: QuantityTakeoffService = TestBed.inject(QuantityTakeoffService);
-      service.fetchNonApplicableQuantityTakeoffIdsByItemType(updateItemTypeRequest).subscribe();
-
-      const request = httpTestingController.expectOne(
-        `${quantityTakeoffURI}/QuantityTakeoffItem/NonApplicableQuantityTakeoffIds?estimateId=1&itemId=2&proposedItemTypeChange=Other`
-      );
-      expect(request.request.method).toEqual('GET');
-    });
   });
 });

@@ -40,20 +40,6 @@ describe('QuantityTakeoffManagerFacade', () => {
     });
   });
 
-  describe('getUpdatedItemType$', () => {
-    it('should provide the updated Item type from state', () => {
-      const expectedResult = QuantityTakeoffItemType.other;
-      const storeMock = TestBed.inject(MockStore);
-      storeMock.overrideSelector(QuantityTakeoffManagerSelector.getUpdatedItemType, expectedResult);
-
-      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      let actualResult;
-      subject.getUpdatedItemType$.subscribe((it) => (actualResult = it));
-
-      expect(actualResult).toEqual(expectedResult);
-    });
-  });
-
   describe('rowSelected', () => {
     it('should update Selected row', () => {
       const storeMock = TestBed.inject(MockStore);
@@ -64,32 +50,6 @@ describe('QuantityTakeoffManagerFacade', () => {
       subject.rowSelected(row);
 
       expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.rowSelected({ value: row }));
-    });
-  });
-
-  describe('setUpdatedItemType', () => {
-    it('should set updated Item Type', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-
-      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.setUpdatedItemType(QuantityTakeoffItemType.other);
-
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        QuantityTakeoffManagerAction.setUpdatedItemType({ value: QuantityTakeoffItemType.other })
-      );
-    });
-  });
-
-  describe('clearItemTypeSelection', () => {
-    it('should clear Item Type selection', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-
-      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.clearUpdatedItemType();
-
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.clearUpdatedItemType());
     });
   });
 
@@ -181,19 +141,6 @@ describe('QuantityTakeoffManagerFacade', () => {
     });
   });
 
-  describe('updateItemType', () => {  
-    it('should dispatch updateItemType action', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-      const updateItemTypeRequest = { estimateId: '1', proposedItemTypeChange: QuantityTakeoffItemType.other, itemId: 'itemId' };
-
-      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.updateItemType(updateItemTypeRequest);
-
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.updateItemType({ updateItemTypeRequest }));
-    });
-  });
-
   describe('resetQuantityTakeoffIdsAndIsTakeoffItemDeleted', () => {
     it('should dispatch resetQuantityTakeoffIdsAndIsTakeoffItemDeleted action', () => {
       const storeMock = TestBed.inject(MockStore);
@@ -203,19 +150,6 @@ describe('QuantityTakeoffManagerFacade', () => {
       subject.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted();
 
       expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted());
-    });
-  });
-
-  describe('loadColumnOptions', () => {
-    it('should dispatch loadColumnOptions action', () => {
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-      const estimateId = '1';
-
-      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.loadColumnOptions(estimateId);
-
-      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.loadColumnOptions({ estimateId }));
     });
   });
 
