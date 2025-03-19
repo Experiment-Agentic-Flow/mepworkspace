@@ -150,6 +150,7 @@ export const estimateWbsRoutes: Route[] = [
     SharedLegacyUiModule,
     SharedUserInterfaceMepChipsModule,
     WbsTagSelectComponent,
+    WbsTagSelectCellTemplateComponent
   ],
   declarations: [
     WbsExtendedSelectionComponent,
@@ -160,7 +161,6 @@ export const estimateWbsRoutes: Route[] = [
     WbsAuditTrailExtendedCellTemplateComponent,
     WbsExtendedEditCellTemplateComponent,
     ManageExtendedWbsCellTemplateComponent,
-    WbsTagSelectCellTemplateComponent
   ],
   exports: [
     WbsExtendedSelectionComponent,
@@ -168,7 +168,6 @@ export const estimateWbsRoutes: Route[] = [
     WbsExtendedCellTemplateComponent,
     WbsAuditTrailExtendedCellTemplateComponent,
     WbsExtendedEditCellTemplateComponent,
-    WbsTagSelectCellTemplateComponent
   ],
   providers: [
     {
