@@ -22,6 +22,8 @@ import { featureScopeName } from '../../transloco.scope';
 import { Assembly, ContentList, CreateAssemblyRequest } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
 import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../../../../custom-assemblies-flags';
 
 @Component({
   selector: 'mep-assemblies-grid',
@@ -64,6 +66,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
 
   constructor(
     private gridConfig: AssembliesGridConfig,
+    private featureFlagsApi: FeatureFlagsApi,
     private translocoService: TranslocoService,
     private mepDialog: MepDialogService,
     private assembliesFacade: AssembliesFacade,
@@ -265,6 +268,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       onDragStart: this.onDragStart,
       container: '#assembliesGrid',
     };
+    this.gridOptions.toolbarOptions.reorderItems.isVisible = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_UserDefinedOrder);
   }
 
   setToolbarItems() {

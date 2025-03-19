@@ -13,11 +13,12 @@ import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 
 import { AssembliesGridComponent } from './assemblies-grid.component';
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
-import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input, signal } from '@angular/core';
 import { featureScopeName } from '../../transloco.scope';
 import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
 import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Directive({
   selector: '[mepSpinner]',
@@ -34,8 +35,13 @@ describe('AssembliesGridComponent', () => {
   let component: AssembliesGridComponent;
   let mepDialogService: MepDialogService;
   let contentListManagementApiMock: ContentListManagementApi;
+  let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(async () => {
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: () => signal(false),
+    });
+
     const mockGridOptions = {
       columns: [{ dataField: 'name' }, { dataField: 'distributorId' }],
       editing: {
@@ -45,6 +51,7 @@ describe('AssembliesGridComponent', () => {
       toolbarOptions: {
         visible: false,
         items: [],
+        reorderItems: { isVisible: signal(false) }
       } as any,
       stateStoring: { enabled: true },
     } as MEPGridOptions;
@@ -84,7 +91,7 @@ describe('AssembliesGridComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        AssembliesGridComponent,    
+        AssembliesGridComponent,
       ],
       providers: [
         { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
@@ -102,8 +109,12 @@ describe('AssembliesGridComponent', () => {
           multi: true,
         },
         {
-          provide: ContentListManagementApiService, 
+          provide: ContentListManagementApiService,
           useValue: contentListManagementApiMock
+        },
+        {
+          provide: FeatureFlagsApi,
+          useValue: featureFlagsApi,
         },
       ],
     }).compileComponents();
@@ -131,7 +142,7 @@ describe('AssembliesGridComponent', () => {
     it('should set hasNoLists on true if there are no lists in the tree', () => {
       const contentListManagementApi = TestBed.inject(ContentListManagementApiService);
       const lists = [];
-      
+
       contentListManagementApi.lists$ = of(lists);
       initializeComponent();
 
@@ -172,7 +183,7 @@ describe('AssembliesGridComponent', () => {
         description: 'name',
       };
       const assemblies = [
-        assembly, 
+        assembly,
         {
           id: '123',
           created: new Date('2024-12-12'),
@@ -214,7 +225,6 @@ describe('AssembliesGridComponent', () => {
         description: 'name',
       };
 
-      
       assembliesFacade.assemblies$ = new BehaviorSubject<Assembly[]>([assembly]);
       assembliesFacade.selectedAssembly$ = of(null);
       contentListManagementApiMock.selectedList$ = of({
@@ -248,7 +258,7 @@ describe('AssembliesGridComponent', () => {
 
         contentListManagementApiMock.selectedList$ = of(item);
         initializeComponent();
-        
+
         expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.viewAssemblyInList', {
           list: 'Test Assembly List 1',
         });
@@ -270,7 +280,7 @@ describe('AssembliesGridComponent', () => {
         component.assemblyCategory = 'designation';
         const translateSpy = jest.spyOn(translateService, 'translate');
         subject.next(item);
-        
+
         expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.viewDesignationInList', {
           list: 'Test Designation List 1',
         });
@@ -1111,6 +1121,21 @@ describe('AssembliesGridComponent', () => {
 
       expect(duplicateTooltipText).toEqual('assemblies.assembliesGrid.duplicateDesignationButtonDisabledTooltip');
       expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.duplicateDesignationButtonDisabledTooltip');
+    });
+  });
+
+  describe('Assemblies Reordering', () => {
+    [true, false].forEach((isReorderingEnabled) => {
+      it(`should ${
+        isReorderingEnabled ? '' : 'not'
+      } enable reordering when the mep grid options has reordering enabled`, () => {
+        featureFlagsApi.getFlagStatus = (flag) => {
+          return signal(flag === 'TruEst_DEV_UserDefinedOrder' ? isReorderingEnabled : false);
+        };
+        initializeComponent();
+
+        expect(component.gridOptions.toolbarOptions.reorderItems.isVisible()).toEqual(isReorderingEnabled);
+      });
     });
   });
 });
