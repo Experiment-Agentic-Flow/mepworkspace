@@ -1,19 +1,21 @@
 import { CommonModule } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
+import { Observable } from 'rxjs';
 import { TranslocoDirective, TranslocoService } from '@ngneat/transloco';
+
 import { getDeviceName } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { DeviceCombinationEntityByLocationId, SpecificPhase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { DistributionBoardFacade } from 'libs/electricaldomain/distributionboard/data-access/src/lib/+state/distributionboard.facade';
 import { Circuit } from 'libs/electricaldomain/distributionboard/data-access/src/lib/+state/distributionboard.models';
 import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
-import { Observable } from 'rxjs';
+import { UiconfigDirective } from 'electricaldomain-common-directives';
 
 @Component({
   selector: 'mep-db-circuitlist',
   standalone: true,
-  imports: [CommonModule, TranslocoDirective],
+  imports: [CommonModule, TranslocoDirective, UiconfigDirective],
   templateUrl: './distributionboard-circuitlist.component.html',
   styleUrls: ['./distributionboard-circuitlist.component.scss'],
 })
