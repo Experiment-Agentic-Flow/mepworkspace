@@ -1,7 +1,8 @@
-@let dbdiversity = {setting: diversity$ | async, opts: diversityOptions$ | async};
+@let dbdiversity = {setting: diversity, opts: diversityOptions$ | async};
 <div>
     <div *ngIf="
-        dbdiversity.setting && (dbdiversity.setting.diversityMode != undefined) &&
+        dbdiversity.setting && (dbdiversity.setting.diversityMode != undefined) && 
+        (dbdiversity.setting.voltageDropReserveInPercent != undefined) &&
         dbdiversity.opts && dbdiversity.opts.voltageDropReserveInPercent &&
         isVoltageDropReserveAvailable(dbdiversity.setting.diversityMode, dbdiversity.opts.voltageDropReserveInPercent)
         ">
@@ -27,7 +28,7 @@
                             [disabled]="!isInputEnabledSignal()"
                             placeholder="{{t('distributionboard.voltageDropReserve.percentage')}}"
                             #voltageDropReserveInPercentModel="ngModel"
-                            [(ngModel)]="dbdiversity.setting.voltageDropReserveInPercent"
+                            [(ngModel)]="voltageDropReserveInPercent"
                             (input)="onVoltageDropReserveInPercentEditing(
                                 voltageDropReserveInPercentModel, dbdiversity.opts.voltageDropReserveInPercent
                             )" 
