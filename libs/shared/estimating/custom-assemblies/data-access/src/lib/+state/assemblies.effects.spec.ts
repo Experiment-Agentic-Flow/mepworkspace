@@ -42,7 +42,7 @@ import { ContentListManagerService } from '../services/content-list-manager.serv
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesEffects } from './assemblies.effects';
 import { AssembliesFacade } from './assemblies.facade';
-import { ItemConverterFactoryService } from '../services/item-converter-factory,service';
+import { ItemConverterFactoryService } from '../services/item-converter-factory.service';
 import { AssembliesContentSearchProviders } from '../services/assemblies-content-search-providers';
 import { AssemblyCategory } from '../util/assembly-category.enum';
 
