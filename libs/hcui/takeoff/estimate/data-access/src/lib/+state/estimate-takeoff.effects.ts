@@ -194,7 +194,7 @@ export class EstimateTakeoffEffects {
       concatMap((action) =>
         this.assembliesTakeoffApi.getAssemblyContents(action.estimateId, action.assemblyLineItemId).pipe(
           map((contents) => {
-            return EstimateTakeoffActions.expandedRowItemDetailsLoaded({ items: contents, rowId: action.assemblyLineItemId });
+            return EstimateTakeoffActions.expandedRowItemDetailsLoaded({ items: contents, rowId: action.assemblyLineItemId, selectedWbsCategoryName: '' });
           }),
           catchError((error) => {
             return of(EstimateTakeoffActions.expandedRowItemDetailsError());
@@ -210,7 +210,8 @@ export class EstimateTakeoffEffects {
       concatMap((action) =>
         this.typicalsApi.getTypicalRowDetails(action.estimateId, action.typicalLineItemId).pipe(
           map((contents) => {
-            return EstimateTakeoffActions.expandedRowItemDetailsLoaded({ items: contents.items, rowId: action.typicalLineItemId });
+            return EstimateTakeoffActions.expandedRowItemDetailsLoaded(
+              { items: contents.items, rowId: action.typicalLineItemId, selectedWbsCategoryName: contents.categoryName});
           }),
           catchError((error) => {
             return of(EstimateTakeoffActions.expandedRowItemDetailsError());
