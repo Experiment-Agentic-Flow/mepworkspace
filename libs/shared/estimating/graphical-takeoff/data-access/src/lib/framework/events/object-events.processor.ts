@@ -547,6 +547,7 @@ export class ObjectEventsProcessor {
 
     if (object.groupType === AnnotationGroupType.linkedView) {
       object.resizeToScale();
+      object.linkedView.linkedViewUseRadius = true;
     }
   }
 
