@@ -108,7 +108,7 @@ export class EstimateDataService {
       projectId: projectInfo.projectId,
       projectName: projectInfo.projectName,
       trimbleConnectLicenseId: projectInfo.trimbleConnectLicenseId,
-      customerForestId: customerForestId,     
+      customerForestId: customerForestId,
     };
 
     return this.httpClient.post<any>(`${this.estimateDataURI}/estimateorchestrator/estimate`, request);
@@ -122,18 +122,16 @@ export class EstimateDataService {
   }
 
   copyEstimate(estimate: Estimate, customerForestId?: string): Observable<void> {
-     const estimateToCopy = { ...estimate };
-     estimateToCopy.id = Guid.create().toString();    
     const request = {
       transactionId: Guid.create().toString(),
       isNewProject: false,
       correlationId: Guid.create().toString(),
       templateEstimateId: estimate.id,
-      newEstimate: estimateToCopy,//{ name: estimate.name} as Estimate,
+      newEstimate: { name: estimate.name, industry: estimate.industry, region: estimate.region } as Estimate,
       customerForestId: customerForestId,
       options: {
         withTakeoffs: true,
-      }
+      },
     };
 
     return this.httpClient.post<void>(`${this.estimateDataURI}/estimateorchestrator/copy`, request);

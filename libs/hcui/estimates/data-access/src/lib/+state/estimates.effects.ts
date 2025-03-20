@@ -22,7 +22,7 @@ import {
   stopSignalRHub,
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
-import { EMPTY, merge, of, timer } from 'rxjs';
+import { EMPTY, merge, of } from 'rxjs';
 import { catchError, filter, first, map, mapTo, mergeMap, switchMap,withLatestFrom } from 'rxjs/operators';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesFacade } from './estimates.facade';
@@ -269,7 +269,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
         const customerForestId = `MepWbsCustomerForest_${applicationSettings.tenant}_${this.environmentType}`;
         return this.estimateDataService.copyEstimate(selectedEstimate, customerForestId).pipe(
           map(() => {
-            this.toastService.success(this.translocoService.translate('mepEstimates.estimates.copyEstimateSuccess'));
+            this.toastService.success(this.translocoService.translate('mepEstimates.estimates.copyEstimateSuccess'));            
             return HcuiEstimateActions.copyEstimateTakeoffSuccess();
           }),
           catchError(() => {
