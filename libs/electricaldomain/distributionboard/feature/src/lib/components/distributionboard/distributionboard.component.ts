@@ -10,8 +10,11 @@ import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@ng
 import { DistributionBoardFacade, ViewDistributionBoard } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
-import { loader } from '../../transloco.scope';
+import { loader, providerUiConfig } from '../../transloco.scope';
 import { UiconfigDirective } from 'electricaldomain-common-directives';
+import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
+import { customerConfigRoute } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { provideUiConfig } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 
 defineCustomElements();
 
@@ -38,6 +41,7 @@ defineCustomElements();
       scope: 'common',
       loader: loader,
     }),
+    provideUiConfig(...providerUiConfig)
   ]
 })
 export class DistributionBoardComponent implements OnInit {
@@ -52,8 +56,12 @@ export class DistributionBoardComponent implements OnInit {
   /**
    *
    */
-  constructor(private distributionBoardFacade: DistributionBoardFacade, route: ActivatedRoute,
-    private saveService: ProtectivedeviceSaveService, translocoService: TranslocoService) {
+  constructor(private distributionBoardFacade: DistributionBoardFacade, 
+    route: ActivatedRoute,
+    private saveService: ProtectivedeviceSaveService, 
+    translocoService: TranslocoService, 
+    private uiConfigReaderService: UiConfigReaderService) {
+
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
     this.dbId = route.snapshot.paramMap.get('dbId') ?? '';
     this.distributionBoard = {} as ViewDistributionBoard;
@@ -70,6 +78,12 @@ export class DistributionBoardComponent implements OnInit {
     }
     translocoService.setActiveLang(lang);
     console.log("Language set to: ", lang);
+
+    //TODO: Move this to service?
+    let configKey = route.snapshot.queryParamMap.get(customerConfigRoute) ?? "";
+    if(configKey.length > 0){
+      this.uiConfigReaderService.setClientConfiguration(configKey);
+    }
   }
 
   ngOnInit(): void {
