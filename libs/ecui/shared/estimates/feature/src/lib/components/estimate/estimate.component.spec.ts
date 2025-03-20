@@ -370,19 +370,6 @@ export function setupGrid(component: EstimateComponent) {
   const eiSvc = TestBed.inject(EstimateItemService);
   spyOn(eiSvc, 'getByEstimateId').and.returnValue(of(result) as any);
 
-  // Haven't figured out the right way. Now deleting an EI will give you strange "addNewItem Result"!
-  // const adds = [];
-  // const temp1 = [{} as any];
-  // eiSvc.add(temp1[0]).subscribe((result) => {
-  //   adds.push(result);
-  // });
-
-  // const deletes = [];
-  // const temp2 = [{} as any];
-  // eiSvc.delete(temp2[0]).subscribe((result) => {
-  //   deletes.push(result);
-  // });
-
   // REQUIRED or VS will have null grid wrapper
   component.spreadsheet.initializeGrid();
 
