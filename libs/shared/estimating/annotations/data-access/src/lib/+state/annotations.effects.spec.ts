@@ -2537,7 +2537,6 @@ describe('AnnotationsEffects', () => {
       };
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
-
       actions$ = hot('a', {
         a: TakeoffOrchestratorCommands.updateTakeoff({ updateTakeoffInformation }),
       });
@@ -2558,15 +2557,21 @@ describe('AnnotationsEffects', () => {
         estimateLineItemId: 'estimateLineItemId',
       } as AnnotationGroup;
 
+      const annotationGroupSaveObject: AnnotationGroupSaveObject []= [{
+        annotationGroup: annotationGroup,
+        crudOperation: CrudOperation.save,
+        actionType: ActionType.updateTakeoffSagaWorkflow,
+      }];
+
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
       actions$ = hot('a', {
-        a: TakeoffOrchestratorEvents.updateTakeoffCompleted(annotationGroup),
+        a: TakeoffOrchestratorEvents.updateTakeoffCompleted(annotationGroupSaveObject),
       });
 
       expect(annotationsEffects.updateAnnotationGroupFromUpdateTakeoffSagaSuccess$).toBeObservable(
         hot('a', {
-          a: AnnotationActions.updateAnnotationGroupFromUpdateTakeoffSagaSuccess(annotationGroup),
+          a: AnnotationActions.updateAnnotationGroupFromUpdateTakeoffSagaSuccess(annotationGroupSaveObject),
         })
       );
     });
