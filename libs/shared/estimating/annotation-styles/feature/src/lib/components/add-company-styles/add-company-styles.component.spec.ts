@@ -5,11 +5,11 @@ import { LinePatternType, Style } from '@hcworkspace/shared/estimating/annotatio
 import { CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { MockService, MockModule } from 'ng-mocks';
+import { DxListComponent } from 'devextreme-angular';
+import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AddCompanyStylesComponent } from './add-company-styles.component';
-import { DxListModule } from 'devextreme-angular';
 
 describe('AddCompanyStylesComponent', () => {
   let component: AddCompanyStylesComponent;
@@ -108,12 +108,11 @@ describe('AddCompanyStylesComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        MockModule(DxListModule)
       ],
-      declarations: [AddCompanyStylesComponent],
+      declarations: [AddCompanyStylesComponent, MockComponent(DxListComponent)],
       providers: [
         { provide: TranslocoService },
         { provide: StylesFacade, useFactory: () => stylesFacadeStub },
@@ -193,9 +192,7 @@ describe('AddCompanyStylesComponent', () => {
     it('should get correct translation for Select All text', () => {
       const translocoService = TestBed.inject(TranslocoService);
 
-      translocoService.translate = jest.fn()
-        .mockReturnValue('translate')
-        .mockReturnValue('translated text');
+      translocoService.translate = jest.fn().mockReturnValue('translate').mockReturnValue('translated text');
 
       const event = <any>{ component: { option() {} } };
       const contentSpy = jest.spyOn(event.component, 'option');
