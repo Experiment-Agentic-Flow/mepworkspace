@@ -1,4 +1,4 @@
-import { InvisibleUnicode, invisibleUnicodeText, stripInvisibleUnicodeCharacters } from "./take-off-item-description.constants";
+import { InvisibleUnicode, invisibleUnicodeText, stripInvisibleUnicodeCharacters } from "./constants";
 
 describe('stripInvisibleUnicodeCharacters', () => {
     const cases: { request: string, expected: string }[] = [
