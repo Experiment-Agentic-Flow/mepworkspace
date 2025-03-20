@@ -8,7 +8,7 @@ export const updateTakeoffCompleted = createAction(
 
 export const updateTakeoffFailed = createAction(
   '[TakeoffOrchestrator API] Update Takeoff Failed',
-  props<{ updateErrorInformation: { errorMessage: string; annotationGroups?: AnnotationGroup[] } }>()
+  props<{ updateErrorInformation: { errorMessage: string; annotationUpdates?: AnnotationGroup[] } }>()
 );
 
 export const TakeoffOrchestratorEvents = {
