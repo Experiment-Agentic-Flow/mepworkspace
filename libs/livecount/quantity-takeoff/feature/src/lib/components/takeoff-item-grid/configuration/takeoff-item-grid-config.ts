@@ -1,13 +1,15 @@
 import { Injectable } from '@angular/core';
 import { MEPGridOptions, createGridOptions, createToolbarOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
-import { ItemType, OriginType, OriginTypeTranslated } from '@hcworkspace/livecount/quantity-takeoff/model';
+import {
+  ItemType,
+  OriginType,
+  OriginTypeTranslated,
+} from '@hcworkspace/livecount/quantity-takeoff/model';
 import { StateService } from '../../../application-services/state.service';
-import { filter, takeUntil } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import {
-  QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
   RequestOptions,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
@@ -31,14 +33,12 @@ export class TakeoffItemGridConfig {
   private itemDescriptionForUnassigned = this.translocoService.translate(
     `quantityTakeoffFeature.itemDescription.unassigned`
   );
-  private unsubscribe$ = new Subject<void>();
 
   constructor(
     private takeoffItemGridColumnDefinition: TakeoffItemGridColumnDefinition,
     private stateService: StateService,
     private translocoService: TranslocoService,
     private quantityTakeoffService: QuantityTakeoffService,
-    private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade
   ) {
     this.takeoffItemGridColumnDefinition.origin.lookup = {
       dataSource: (options) => {
@@ -61,12 +61,12 @@ export class TakeoffItemGridConfig {
     ];
   }
 
-  /*
-   * Initializes the grid configurations with basic columns and toolbar options
-   * it is still appropriate to keep this method in the configuration file
-   * as in the future, if we need to add more configurations such as 3D property columns and user-defined columns
-   * we can add them here
-   */
+  /* 
+  * Initializes the grid configurations with basic columns and toolbar options
+  * it is still appropriate to keep this method in the configuration file
+  * as in the future, if we need to add more configurations such as 3D property columns and user-defined columns
+  * we can add them here
+  */
   public async initializeConfigurations(): Promise<void> {
     this.options = createGridOptions({
       columns: this.getGridColumns(),
@@ -164,8 +164,10 @@ export class TakeoffItemGridConfig {
   }
 
   getAllApplicableColumns() {
-    //All Applicable Columns based on Item type other than Row selector
-    return [...this.quantityTakeoffItemDetailColumns.filter((column) => column !== this.rowSelector)];
+    //All Applicable Columns other than Row selector
+    return [
+      ...this.quantityTakeoffItemDetailColumns.filter((column) => column !== this.rowSelector)
+    ];
   }
 }
 
