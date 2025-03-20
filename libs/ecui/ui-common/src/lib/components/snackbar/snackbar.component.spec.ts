@@ -49,7 +49,7 @@ describe(SnackbarComponent.name, () => {
 
         const helper = new TestHelper(fixture.debugElement);
         let elem = helper.getById("snackbar-text");
-        expect(elem.innerHTML).toBe(comp.service.entry.message);
+        expect(elem.innerHTML.trim()).toBe(comp.service.entry.message);
 
         elem = helper.getById("snackbar-btn-txt");
         expect(elem.innerHTML).toContain("retry");

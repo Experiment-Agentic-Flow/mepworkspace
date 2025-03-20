@@ -286,7 +286,7 @@ describe(TextInputComponent.name, () => {
   it('should check autofocus', () => {
     comp.autoFocus(true);
     fixture.detectChanges();
-    expect(comp.textInput.setInitialValue).toBeTruthy('');
+    expect(comp.textInput.setInitialValue).toBeTruthy();
 
     comp.autoFocus(false);
   });

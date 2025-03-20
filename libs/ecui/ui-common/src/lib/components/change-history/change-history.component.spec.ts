@@ -9,6 +9,7 @@ import { ChangeHistoryGroup, ChangeType, DataType } from '@hcworkspace/ecui/util
 import { TabsComponent, TabComponent } from '../tabs/tabs.component';
 import { ChangeHelper, ChangeModel, HistoryFieldChange } from '@hcworkspace/ecui/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
+import { WaitingTextComponent } from '../waiting-text/waiting-text.component';
 
 export class MyChangeHelper extends ChangeHelper {
     constructor(translation: TranslocoService) {
@@ -51,7 +52,7 @@ describe(ChangeHistoryComponent.name, () => {
               FormsModule,
               RouterTestingModule,
             ],
-            declarations: [ChangeHistoryComponent, ChangeFilterComponent, ChangeHistoryRowComponent, TabsComponent, TabComponent]
+            declarations: [ChangeHistoryComponent, ChangeFilterComponent, ChangeHistoryRowComponent, TabsComponent, TabComponent, WaitingTextComponent]
           }).compileComponents();
     });
     beforeEach(() => {

@@ -18,6 +18,25 @@ describe('TableComponent', () => {
   let component: TableComponent;
   let fixture: ComponentFixture<TableComponent>;
 
+  // Mock canvas context with measureText
+  const mockMeasureText = jest.fn().mockReturnValue({ width: 10 });
+  const mockGetContext = jest.fn().mockReturnValue({ measureText: mockMeasureText });
+  
+  // Create a real canvas element but mock its getContext method
+  const canvas = document.createElement('canvas');
+  Object.defineProperty(canvas, 'getContext', {
+    value: mockGetContext
+  });
+
+  // Mock document.createElement only for canvas
+  const originalCreateElement = document.createElement;
+  document.createElement = function(tagName: string): HTMLElement {
+    if (tagName === 'canvas') {
+      return canvas;
+    }
+    return originalCreateElement.call(document, tagName);
+  };
+
   const eventStub = <any>{
     stopPropagation: () => {},
     stopImmediatePropagation: () => {},
@@ -304,7 +323,7 @@ describe('TableComponent', () => {
 
   it('To cover get functions', () => {
     expect(component.rowNumberColumnWidth).toBeGreaterThan(0);
-    expect(component.rowNumberColumnWidthPx).toBeGreaterThan(0);
+    expect(parseInt(component.rowNumberColumnWidthPx)).toBeGreaterThan(0);
     expect(component.rowToggleColumnWidthPx).toEqual('13');
     expect(component.rowCollection).toEqual([]);
   });
