@@ -4,17 +4,17 @@ import { BreakpanelComponent } from './breakpanel.component';
 import { BreakdownPayloadModel, BreakdownType, CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { NEVER, of } from 'rxjs';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
-import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { By } from '@angular/platform-browser';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 import { MockService } from 'ng-mocks';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('BreakpanelComponent', () => {
   let closeoutFacade: CloseoutFacade;
-  let closeoutStateService: CloseoutStateService;
+  let estimatesApi: EstimatesApi;
 
   beforeEach(() => {
     closeoutFacade = MockService(CloseoutFacade);
@@ -22,8 +22,8 @@ describe('BreakpanelComponent', () => {
     closeoutFacade.onshowDefineBreakdownDDL = NEVER;
     spyOnAllFunctions(closeoutFacade);
 
-    closeoutStateService = MockService(CloseoutStateService);
-    closeoutStateService.selectedEstimate$ = NEVER;
+    estimatesApi = MockService(EstimatesApi);
+    estimatesApi.selectedEstimate$ = NEVER;
 
     TestBed.configureTestingModule({
       declarations: [BreakpanelComponent],
@@ -39,7 +39,7 @@ describe('BreakpanelComponent', () => {
       ],
       providers: [
         { provide: CloseoutFacade, useValue: closeoutFacade },
-        { provide: CloseoutStateService, useValue: closeoutStateService },
+        { provide: EstimatesApi, useValue: estimatesApi },
       ],
     }).compileComponents();
   });
@@ -52,7 +52,7 @@ describe('BreakpanelComponent', () => {
 
   describe('constructor', () => {
     it('estimate with version 1 should set the breakdowntype to an array of drawing', () => {
-      closeoutStateService.selectedEstimate$ = of({ version: 1 } as Estimate);
+      estimatesApi.selectedEstimate$ = of({ version: 1 } as Estimate);
 
       const translocoServiceStub = TestBed.inject(TranslocoService);
       translocoServiceStub.translateObject = jest.fn().mockReturnValue({ drawing: 'Drawing' });
@@ -64,7 +64,7 @@ describe('BreakpanelComponent', () => {
     });
 
     it('estimate with version 2 should set the breakdowntype to an array of drawing and Work Breakdown', () => {
-      closeoutStateService.selectedEstimate$ = of({
+      estimatesApi.selectedEstimate$ = of({
         version: 2,
         workBreakdownTreeList: [{ name: 'Work Breakdown' }],
       } as HcuiEstimate);
