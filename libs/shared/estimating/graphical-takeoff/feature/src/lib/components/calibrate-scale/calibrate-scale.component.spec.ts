@@ -13,8 +13,8 @@ import {
 import { PendingCalibration, PendingCalibrationScale } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoConfig, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { DxPopupModule } from 'devextreme-angular';
-import { MockModule, MockService } from 'ng-mocks';
+import { DxPopupComponent } from 'devextreme-angular';
+import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { CalibrateScalePaneComponent } from './calibrate-scale.component';
 
@@ -74,9 +74,8 @@ describe('CalibrateDrawingPaneComponent', () => {
             reRenderOnLangChange: false,
           },
         }),
-        MockModule(DxPopupModule),
       ],
-      declarations: [CalibrateScalePaneComponent],
+      declarations: [CalibrateScalePaneComponent, MockComponent(DxPopupComponent)],
       providers: [
         FormBuilder,
         { provide: CanvasManager, useValue: canvasManager },
