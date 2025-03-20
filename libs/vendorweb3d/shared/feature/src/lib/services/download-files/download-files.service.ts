@@ -10,7 +10,7 @@ import {
   PopupType,
   ProductDetailsFile,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { BehaviorSubject, filter, forkJoin, from, map, Observable, Subject, switchMap, take } from 'rxjs';
+import { BehaviorSubject, filter, forkJoin, from, map, Observable, Subject, switchMap, take, takeWhile } from 'rxjs';
 import { firstValueFrom } from 'rxjs';
 import { PopupControlService } from '../popup/popup-control.service';
 import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
@@ -200,6 +200,7 @@ export class DownloadFilesService {
     files.forEach((file) => {
       file.fileDownloads.forEach((fileDownload) => {
         const observable = from(this.downloadBlobFile(fileDownload.downloadUrl)).pipe(
+          takeWhile(() => !this.stopDownload),
           map(async (blob) => {
             const imageBlob: Blob | undefined = await this.downloadBlobFile(fileDownload.image);
 
