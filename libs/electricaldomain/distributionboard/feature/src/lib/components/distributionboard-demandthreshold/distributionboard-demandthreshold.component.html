@@ -1,7 +1,7 @@
 @let dbDiversity = {settings: diversity, opts: (diversityOptions$ | async) ?? null};
 
 @if (dbDiversity.settings && 
-    (dbDiversity.settings.demandThreshold?.localDemandThreshold != undefined) &&
+    (dbDiversity.settings.demandThreshold?.localDemandThreshold !== undefined) &&
     isDefinedLoadDiversity() &&
     dbDiversity.opts &&
     dbDiversity.opts.demandThreshold &&
