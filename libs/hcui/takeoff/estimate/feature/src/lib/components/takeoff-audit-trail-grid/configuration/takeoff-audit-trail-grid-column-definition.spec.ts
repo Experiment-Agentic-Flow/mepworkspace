@@ -7,6 +7,7 @@ import { DiscountMultiplierCellTemplateComponent } from '@hcworkspace/takeoff/es
 import {
   WbsAuditTrailExtendedCellTemplateComponent,
   WbsExtendedEditCellTemplateComponent,
+  WbsTagSelectCellTemplateComponent,
 } from '@hcworkspace/hcui/wbs/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -16,6 +17,9 @@ import { StateService } from '../../../application-services/state.service';
 import { SourceCellTemplateComponent } from '../../templates/source-cell-template/source-cell-template.component';
 import { CountLengthCellTemplateComponent } from '../../templates/count-length-cell-template/count-length-cell-template.component';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { signal } from '@angular/core';
+import { FeatureFlags } from '../../../../../../takeoff-flags';
 
 describe('TakeoffAuditTrailGridColumnDefinition', () => {
   beforeEach(() => {
@@ -28,6 +32,10 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       estimateWbsTrees$: EMPTY,
       allActiveDrawings$: EMPTY,
       selectedEstimatePhysicalDrawings$: EMPTY,
+    });
+
+    const featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: () => signal(false),
     });
 
     TestBed.configureTestingModule({
@@ -44,6 +52,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         TakeoffAuditTrailGridColumnDefinition,
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
       ],
     });
   });
@@ -355,6 +364,73 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         'or',
         ['Catalog', '=', Catalog.TopazComponent],
       ]);
+    });
+  });
+
+  describe('TruEst_DEV_ImproveWBS_TakeoffPanel', () => {
+    it('workBreakdownExtendedColumns should contain workBreakdown columns based on estimateWbsTrees$', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+        if (arg === FeatureFlags.TruEst_DEV_ImproveWBS_TakeoffPanel) {
+          return signal(true);
+        }
+        return signal(false);
+      });
+
+      const stateService = TestBed.inject(StateService);
+      const wbsTreeList: WorkBreakdownTree[] = [
+        <WorkBreakdownTree>{
+          id: '1232-1312-3123-4587',
+          name: 'WorkBreakdown2',
+        },
+        <WorkBreakdownTree>{
+          id: '4587-1312-3123-',
+          name: 'WorkBreakdown3',
+        },
+      ];
+      stateService.estimateWbsTrees$ = of(wbsTreeList);
+
+      const expectedColumns = [
+        {
+          dataField: 'workBreakdown2',
+          customCellTemplate: {
+            templateName: 'wbsAuditTrailExtendedCellTemplate',
+            component: WbsAuditTrailExtendedCellTemplateComponent,
+          },
+          customEditCellTemplate: {
+            templateName: 'wbsTagSelectCellTemplate',
+            component: WbsTagSelectCellTemplateComponent,
+          },
+          allowEditing: true,
+          minWidth: 100,
+          allowFiltering: true,
+        },
+        {
+          dataField: 'workBreakdown3',
+          customCellTemplate: {
+            templateName: 'wbsAuditTrailExtendedCellTemplate',
+            component: WbsAuditTrailExtendedCellTemplateComponent,
+          },
+          customEditCellTemplate: {
+            templateName: 'wbsTagSelectCellTemplate',
+            component: WbsTagSelectCellTemplateComponent,
+          },
+          allowEditing: true,
+          minWidth: 100,
+          allowFiltering: true,
+        },
+      ];
+
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+
+      expect(definitions.workBreakdownExtendedColumns).toBeDefined();
+      expect(definitions.workBreakdownExtendedColumns.length).toEqual(wbsTreeList.length);
+
+      expectedColumns.forEach((column, index) => {
+        Object.keys(column).forEach((key) => {
+          expect(definitions.workBreakdownExtendedColumns[index][key]).toEqual(expectedColumns[index][key]);
+        });
+      });
     });
   });
 
