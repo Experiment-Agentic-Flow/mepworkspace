@@ -55,6 +55,7 @@ import { FeatureFlags } from '../../../../../takeoff-flags';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -70,7 +71,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
     TakeoffAuditTrailGridUkConfig,
     TakeoffAuditTrailGridColumnDefinition,
   ],
-  standalone: false
+  standalone: false,
 })
 export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterViewInit {
   isAlive = true;
@@ -108,6 +109,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     FeatureFlags.TruEst_MultipleDuplicateAuditTrail
   );
 
+  private readonly isUpdateFaultToleranceEnabled = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_DEV_FaultToleranceUpdate
+  );
+
   selectedItemIds: string[] = [];
   injector = inject(Injector);
   @Input() dataSource: DataSource;
@@ -130,6 +135,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private translocoService: TranslocoService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private assemblyTakeoffFacade: AssemblyTakeoffFacade,
+    private graphicalTakeoffFacade: GraphicalTakeoffFacade,
     private typicalsApi: TypicalsApi,
     private selectedItemsSignalService: SelectedItemsSignalService,
     private auditTrailGridColumnDefinition: TakeoffAuditTrailGridColumnDefinition,
@@ -257,9 +263,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   onRowPrepared(e) {
     if (this.isExpandAssembliesEnabled()) {
       //To remove the expand/collapse icon for non assembly rows
-      if (e.rowType === "data" && !this.isExpandableRow(e.data)) {  
-        e.rowElement.querySelector(".dx-command-expand")?.firstChild?.classList.remove("dx-datagrid-group-closed");  
-        e.rowElement.querySelector(".dx-command-expand")?.classList?.remove("dx-datagrid-expand");  
+      if (e.rowType === 'data' && !this.isExpandableRow(e.data)) {
+        e.rowElement.querySelector('.dx-command-expand')?.firstChild?.classList.remove('dx-datagrid-group-closed');
+        e.rowElement.querySelector('.dx-command-expand')?.classList?.remove('dx-datagrid-expand');
       }
     }
   }
@@ -267,7 +273,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   private isExpandableRow(data: any) {
     return data.isAssembly || data.catalog === Catalog.Typical;
   }
-  
+
   onRowUpdated(e) {
     this.estimateTakeoffFacade.auditTrailRowUpdated(e.key);
   }
@@ -589,6 +595,15 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       this.refreshGrid();
     });
 
+    this.graphicalTakeoffFacade.updateTakeoffSuccess$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter(() => this.isUpdateFaultToleranceEnabled())
+      )
+      .subscribe(() => {
+        this.reloadGrid();
+      });
+
     combineLatest([this.stateService.isDeleteTakeoffSuccessfully$, this.stateService.deleteErrorInformation$])
       .pipe(
         takeUntil(this.unsubscribe$),
@@ -906,7 +921,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       event.preventDefault();
     }
   }
- 
+
   private duplicateMultipleItems() {
     const selectedItems = this.cloneSelectedRows();
     this.selectedItemsSignalService.setSelectedItems(selectedItems);

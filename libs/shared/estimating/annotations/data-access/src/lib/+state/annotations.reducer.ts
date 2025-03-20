@@ -64,7 +64,6 @@ import {
   updateAnnotationBaseFilters,
   updateAnnotationFilterCategories,
   updateAnnotationGroup,
-  updateAnnotationGroupFromUpdateTakeoffSaga,
   updateAnnotationGroupFromUpdateTakeoffSagaSuccess,
   updateAnnotationGroupSuccess,
   updateAnnotationScale,
@@ -362,13 +361,6 @@ export function annotationsReducer(
           ? Array.from(new Set(state.filterTakeoffIds.concat(savedTakeoffIds)))
           : state.filterTakeoffIds;
 
-      if (action.payload.some((x) => x.actionType === ActionType.updateTakeoffSagaWorkflow)) {
-        state = {
-          ...state,
-          isAnnotationGroupUpdated: true,
-        };
-      }
-
       state = {
         ...state,
         annotationGroups,
@@ -613,7 +605,6 @@ export function annotationsReducer(
       };
       break;
     } 
-    case updateAnnotationGroupFromUpdateTakeoffSaga.type:
     case updateAnnotationGroup.type: {
       state = {
         ...state,
