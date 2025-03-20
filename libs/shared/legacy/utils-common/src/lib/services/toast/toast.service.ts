@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { Logger } from '@hcworkspace/shared/utilities/logger';
 import notify from 'devextreme/ui/notify';
 
 export const devextremeUi = {
@@ -12,13 +13,15 @@ export const devextremeUi = {
   providedIn: 'root',
 })
 export class ToastService {
+  constructor(private logger: Logger) {}
+
   messageOptions = {
     message: '',
     type: '',
     displayTime: 2000,
     wrapperAttr: { id: '' },
     messageArray: null,
-    width: 'auto'
+    width: 'auto',
   };
 
   // Create a multi-line toast message using an array of strings
@@ -64,7 +67,7 @@ export class ToastService {
     this.messageOptions.wrapperAttr.id = id;
     this.messageOptions.displayTime = duration;
     devextremeUi.notify(this.messageOptions);
-    console.log(msg);
+    this.logger.log(msg);
   }
 
   error(msg: string, id: string = 'toastError', duration: number = 2000, msgArray: string[] = null) {
@@ -79,7 +82,7 @@ export class ToastService {
     this.messageOptions.wrapperAttr.id = id;
     this.messageOptions.displayTime = duration;
     devextremeUi.notify(this.messageOptions);
-    console.error(msg);
+    this.logger.error(msg);
     //If the message array was used, set the messageArray and contentTemplate to null after display the toaster
     //Otherwise they will be used for other toast messages that appear
     if (!!msgArray) {
@@ -94,7 +97,7 @@ export class ToastService {
     this.messageOptions.wrapperAttr.id = id;
     this.messageOptions.displayTime = duration;
     devextremeUi.notify(this.messageOptions);
-    console.log(msg);
+    this.logger.log(msg);
   }
 
   warning(msg: string, id: string = 'toastWarning', duration: number = 2000) {
@@ -103,7 +106,7 @@ export class ToastService {
     this.messageOptions.wrapperAttr.id = id;
     this.messageOptions.displayTime = duration;
     devextremeUi.notify(this.messageOptions);
-    console.warn(msg);
+    this.logger.warn(msg);
   }
 
   custom(msg: string, id: string = 'toastCustom', duration: number = 2000) {
@@ -112,6 +115,6 @@ export class ToastService {
     this.messageOptions.wrapperAttr.id = id;
     this.messageOptions.displayTime = duration;
     devextremeUi.notify(this.messageOptions);
-    console.warn(msg);
+    this.logger.warn(msg);
   }
 }

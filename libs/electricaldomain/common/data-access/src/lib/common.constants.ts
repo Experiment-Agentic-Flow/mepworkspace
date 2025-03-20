@@ -1,5 +1,12 @@
+import { InjectionToken } from "@angular/core";
+import { ProviderUiConfig } from "./common.models";
 
 export const customerConfigRoute = "custcfg";
+export const UICONFIG_TOKEN = new InjectionToken<ProviderUiConfig>('');
+export const supportedClientCfgs = ["nova"];
+
+export const Phase: string = 'Phase';
+export const Earth: string = 'Earth';
 
 export const Details: string = 'Details';
 
@@ -8,9 +15,6 @@ export const VoltageDropSettings: string = 'VoltageDropSettings';
 export const limitPercent: string = 'limitPercent';
 export const limitVoltage: string = 'limitVoltage';
 export const minVoltage: string = 'minVoltage';
-
-export const Phase: string = 'Phase';
-export const Earth: string = 'Earth';
 
 export const FaultConditions: string = 'FaultConditions';
 export const FaultLevels: string = 'FaultLevels';
