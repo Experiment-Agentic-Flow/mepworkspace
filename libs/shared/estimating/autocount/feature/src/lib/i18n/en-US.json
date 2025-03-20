@@ -11,7 +11,8 @@
     "toastContent": "Draw a rectangle around the graphical area you wish to use for Auto Count",
     "toastContentDefineSecondarySearchArea": "Draw a rectangle around the graphical area you wish to use for your secondary search",
     "cancelButton": "Cancel",
-    "secondarySearchAreaOutside": "The secondary search area cannot be outside the defined primary search area. Please draw a rectangle within the area that you have used for your existing primary search."
+    "secondarySearchAreaOutside": "The secondary search area cannot be outside the defined primary search area. Please draw a rectangle within the area that you have used for your existing primary search.",
+    "toastContentAISymbolRequest": "Draw a rectangle around the symbol you want to suggest for AI recognition"
   },
   "autoTakeoffReviewOnDrawing": {
     "weAutomaticallyDetected": "We've automatically detected",
@@ -86,5 +87,12 @@
     "previousSearchesLabel": "Previous Searches",
     "drawingsLabel": "Drawings",
     "repeatSearchesToaster": "Auto Count initiated, results can be found in the side panel when the search is complete"
+  },
+  "aiSymbolRequest": {
+    "title": "AI Symbol Request",
+    "description": "Submit a new suggestion symbol for AI recognition",
+    "graphicalElementPreview": "Graphical element preview",
+    "cancelButton": "Cancel",
+    "submitButton": "Submit"
   }
 }

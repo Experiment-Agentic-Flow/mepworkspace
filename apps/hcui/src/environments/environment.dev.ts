@@ -9,7 +9,6 @@ export const environment: IEnvironment = {
   production: false,
   region: 'NA',
   type: 'dev',
-  showToasts: true,
   tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_hcui_dev&response_type=code&redirect_uri=',
   redirectUrl: 'https://dev-hcui.trimbleplatform.ninja/login',
@@ -55,7 +54,6 @@ export const environment: IEnvironment = {
   ipServiceURI: 'https://api.ipify.org?format=json',
   licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
   lmpURI: 'https://lmp-stg.mepdevelopment.com',
-  loggerURI: '',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   myTrimbleURI: 'https://sit.my.trimblecloud.com',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',

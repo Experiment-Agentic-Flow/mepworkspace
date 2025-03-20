@@ -5,7 +5,6 @@ export const environment = {
   region: 'NA',
   applicationId: 'EstimationConstruct',
   production: true,
-  showToasts: false,
   isUnitTestEnvironment: false,
   tpassUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=twineui_stg_v4:all+openid&response_type=code&redirect_uri=',

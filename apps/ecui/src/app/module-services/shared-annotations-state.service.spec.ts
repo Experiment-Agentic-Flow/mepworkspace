@@ -14,6 +14,7 @@ import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { SharedAnnotationStateService } from './shared-annotations-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
+import { CanvasSettings, defaultData } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 
 describe('SharedAnnotationStateService', () => {
   let viewsFacade: ViewsFacade;
@@ -246,4 +247,24 @@ describe('SharedAnnotationStateService', () => {
       done();
     });
   });
+
+  it('should ensureCanvasSettings', () => {
+    const subject = TestBed.inject(SharedAnnotationStateService);
+    let canvasSettingsResult: CanvasSettings;
+    canvasSettingsResult = subject.ensureCanvasSettings(undefined);
+    expect(canvasSettingsResult).toBeDefined();
+    expect(canvasSettingsResult.polarSettings).toBeDefined();
+    
+    let emptySettings = {} as CanvasSettings;
+    canvasSettingsResult = subject.ensureCanvasSettings(emptySettings);
+    expect(canvasSettingsResult).toBeDefined();
+    expect(canvasSettingsResult.polarSettings).toBeDefined();
+
+    let settings = defaultData.canvasSettings;
+    canvasSettingsResult = subject.ensureCanvasSettings(settings);
+    expect(canvasSettingsResult).toBeDefined();
+    expect(canvasSettingsResult.polarSettings).toBeDefined();
+    expect(canvasSettingsResult).toEqual(settings);
+  });
+
 });

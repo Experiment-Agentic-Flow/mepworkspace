@@ -9,11 +9,9 @@ export interface IEnvironment {
   readonly clientIdQ: string;
   readonly featureFlagURI: string;
   readonly consumerKey: string;
-  readonly loggerURI: string;
   readonly logoutUrl: string;
   readonly productId: string;
   readonly production: boolean;
-  readonly showToasts: boolean;
   readonly termsCommonTag: string;
   readonly features: IEnvironmentFeatures;
   readonly region: 'NA' | 'EU';
@@ -33,11 +31,9 @@ export class IEnvironmentTest implements IEnvironment {
   clientIdQ = null;
   featureFlagURI = null;
   consumerKey = null;
-  loggerURI = null;
   logoutUrl = null;
   productId = null;
   production = null;
-  showToasts = null;
   termsCommonTag = null;
   features = null;
   region = null;

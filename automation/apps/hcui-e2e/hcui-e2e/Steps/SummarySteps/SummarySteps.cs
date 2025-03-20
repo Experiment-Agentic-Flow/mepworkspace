@@ -488,13 +488,14 @@ namespace hcui_e2e.Steps.SummarySteps
       _summaryHelper.VerifyMultipleTypicalItemsInTheSummaryGrid(_assemblyItems);
     }
 
-    [When("the estimator navigates to summary page and changes net price of a typical line item")]
-    public void WhenTheEstimatorNavigatesToSummaryAndChangesNetPriceOfATypicalLineItem()
+    [When("the estimator navigates to summary page and changes values of typical line items")]
+    public void WhenTheEstimatorNavigatesToSummaryPageAndChangesValuesOfTypicalLineItems()
     {
       _navigationMenuPage.ClickSummaryLink();
       _summaryPage.WaitForSummaryGridToBeVisible();
       _summaryPage.WaitForSummaryToolBarToBeVisible();
       _summaryHelper.UpdateNetPrice(EditNetPrice.UpdatedNetPrice, index, false);
+      _summaryHelper.UpdateDiscountMultiplierBasedOnIndex(EditNetPrice.UpdatedDiscountMultiplier, index, false, 1);
     }
   }
 }

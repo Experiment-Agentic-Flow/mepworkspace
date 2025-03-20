@@ -158,6 +158,7 @@ namespace hcui_e2e.Helpers.SearchReplace
       _searchAndReplacePage.WaitForReplaceItemButtontoBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+      _auditTrailPage.WaitForGreenToastMessageToBeInVisible();
       for (int index = 0; index < estimateLineItemDataList.Count; index++)
       {
         _assertHelper.AssertHelper_AuditTrailGrid(region, estimateLineItemDataList[index], index);

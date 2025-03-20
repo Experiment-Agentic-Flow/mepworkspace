@@ -97,7 +97,7 @@ namespace liveCount_e2e.Helper
       _leftHandNavigationPanelPage.ClickTakeoffLink();
       _waitHelper.WaitUntilUrlContains("graphical-takeoff", Times.MINUTE);
       _canvasLayerHelper.CreateCustomLayerWithAssociatedStyle();
-      _canvasLayerHelper.SelectLayerByNameFromDropdown();
+      _canvasLayerHelper.SelectLayerByNameFromDropdown("LCN Auto Layer");
       _waitHelper.PowerNap();
     }
 

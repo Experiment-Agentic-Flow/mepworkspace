@@ -3,11 +3,10 @@ import { DataEntryMode } from '@hcworkspace/ecui/utils-common-model';
 import { DataEntryLogic } from "./data-entry-logic";
 
 @Component({
-  // tslint:disable-next-line: component-selector
     selector: "data-entry",
     templateUrl: "./data-entry.component.html",
     styleUrls: [
-        ".//data-entry.component.css"
+        "./data-entry.component.css"
     ],
   standalone: false
 })
@@ -117,9 +116,4 @@ export class DataEntryComponent {
         
         return this.logic.disabled;
     }
-
-    /* Example of using BS4 template
-    onItemClicked(event: MouseEvent) {
-        event.stopPropagation();
-    }*/
 }

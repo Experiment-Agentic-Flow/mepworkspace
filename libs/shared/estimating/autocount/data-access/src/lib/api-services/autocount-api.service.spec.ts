@@ -144,4 +144,15 @@ describe('AutocountApiService', () => {
       expect(autocountFacade.defineSecondarySearch).toHaveBeenCalledWith(area);
     });
   });
+
+  describe('defineAISymbolRequest', () => {
+    it('should call defineAISymbolRequest on AutocountFacade', () => {
+      const api = TestBed.inject(AutocountApiService);
+      const area = { patternHeight: 1, patternWidth: 2, patternX: 100, patternY: 200 } as PatternSearchArea;
+
+      api.defineAISymbolRequest(area);
+
+      expect(autocountFacade.defineAISymbolRequest).toHaveBeenCalledWith(area);
+    });
+  });
 });

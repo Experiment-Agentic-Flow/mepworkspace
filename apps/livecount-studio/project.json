@@ -1,0 +1,82 @@
+{
+  "name": "livecount-studio",
+  "$schema": "../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "prefix": "app",
+  "sourceRoot": "apps/livecount-studio/src",
+  "tags": [],
+  "targets": {
+    "build": {
+      "executor": "@angular-devkit/build-angular:application",
+      "outputs": ["{options.outputPath}"],
+      "options": {
+        "outputPath": "dist/livecount-studio",
+        "index": "apps/livecount-studio/src/index.html",
+        "browser": "apps/livecount-studio/src/main.ts",
+        "polyfills": ["zone.js"],
+        "tsConfig": "apps/livecount-studio/tsconfig.app.json",
+        "inlineStyleLanguage": "scss",
+        "assets": [
+          {
+            "glob": "**/*",
+            "input": "apps/livecount-studio/public"
+          }
+        ],
+        "styles": ["apps/livecount-studio/src/styles.scss"],
+        "scripts": ["node_modules/jquery/dist/jquery.js", "node_modules/signalr/jquery.signalR.min.js"]
+      },
+      "configurations": {
+        "production": {
+          "budgets": [
+            {
+              "type": "initial",
+              "maximumWarning": "500kb",
+              "maximumError": "1mb"
+            },
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "2kb",
+              "maximumError": "4kb"
+            }
+          ],
+          "outputHashing": "all"
+        },
+        "development": {
+          "optimization": false,
+          "extractLicenses": false,
+          "sourceMap": true
+        }
+      },
+      "defaultConfiguration": "production"
+    },
+    "serve": {
+      "executor": "@angular-devkit/build-angular:dev-server",
+      "options": {
+        "port": 4300
+      },
+      "configurations": {
+        "production": {
+          "buildTarget": "livecount-studio:build:production"
+        },
+        "development": {
+          "buildTarget": "livecount-studio:build:development"
+        }
+      },
+      "defaultConfiguration": "development"
+    },
+    "extract-i18n": {
+      "executor": "@angular-devkit/build-angular:extract-i18n",
+      "options": {
+        "buildTarget": "livecount-studio:build"
+      }
+    },
+    "serve-static": {
+      "executor": "@nx/web:file-server",
+      "options": {
+        "buildTarget": "livecount-studio:build",
+        "staticFilePath": "dist/livecount-studio/browser",
+        "spa": true
+      }
+    }
+  }
+}

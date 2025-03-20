@@ -17,7 +17,6 @@ export * from './lib/components/buttons/primary-button/primary-button.component'
 export * from './lib/components/buttons/secondary-button/secondary-button.component';
 export * from './lib/components/buttons/text-button/text-button';
 export * from './lib/components/custom-checkbox/custom-checkbox.component';
-export * from './lib/components/change-history/change-history-row/change-history-row';
 export * from './lib/components/change-history/change-history.component';
 export * from './lib/components/change-history/change-history-row/change-history-row.component';
 export * from './lib/components/change-history/change-filter/change-filter.component';

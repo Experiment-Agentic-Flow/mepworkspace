@@ -28,6 +28,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byEstimatingFiltersEnabledWarning = By.Id("estimating-filters-enabled-warning");
     private By _byFilterAnnotationsPanelButton = By.CssSelector("#sidePanelToolbar button[data-test-id='filterAnnotations']");
     private By _byFitToWindowButton = By.CssSelector("#sidePanelToolbar button[data-test-id='canvasToolFitToWindow']");
+    private By _byLcFilterCheckbox = By.CssSelector(".filter-item input[type='checkbox']");
     private By _byLeftDrawingRotationButton = By.Id("btnRotateLeft");
     private By _byNamedViewDrawingName = By.Id("viewDrawingName");
     private By _byNamedViewsButton = By.CssSelector("#sidePanelToolbar button[data-test-id='views']");
@@ -62,6 +63,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickFilterAnnotationsPanelButton() => ActionsHelper.Click(_byFilterAnnotationsPanelButton);
 
     public void ClickFitToWindowButton() => ActionsHelper.Click(_byFitToWindowButton);
+
+    public void ClickLcFilterCheckbox(int index) => ActionsHelper.Click(_byLcFilterCheckbox, index: index);
 
     public void ClickLeftDrawingRotationButton() => ActionsHelper.Click(_byLeftDrawingRotationButton);
 

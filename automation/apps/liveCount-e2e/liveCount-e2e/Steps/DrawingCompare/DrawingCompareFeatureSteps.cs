@@ -9,6 +9,7 @@ using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
 using MEP.automation.graphicalTakeoff.TestData.DrawingData;
 using Newtonsoft.Json;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
@@ -58,6 +59,7 @@ namespace liveCount_e2e.Steps.DrawingCompare
 
     private LC_AssertHelper _assertHelper;
     private CanvasAnnotationHelper _canvasAnnotationHelper;
+    private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
     private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
@@ -75,6 +77,7 @@ namespace liveCount_e2e.Steps.DrawingCompare
     public DrawingCompareFeatureSteps
     (
     CanvasAnnotationHelper canvasAnnotationHelper,
+    CanvasDrawingDropdownPage canvasDrawingDropdownPage,
     CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
     CanvasSetupHelper canvasSetupHelper,
     DebugToolsSidePanelHelper debugToolsSidePanelHelper,
@@ -89,6 +92,7 @@ namespace liveCount_e2e.Steps.DrawingCompare
     {
       _assertHelper = assertHelper;
       _canvasAnnotationHelper = canvasAnnotationHelper;
+      _canvasDrawingDropdownPage = canvasDrawingDropdownPage;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasSetupHelper = canvasSetupHelper;
@@ -107,6 +111,15 @@ namespace liveCount_e2e.Steps.DrawingCompare
     }
 
     #endregion Constructor
+
+    [Then(@"the estimator validates the compare was not completed")]
+    public void ThenTheEstimatorValidatesTheCompareWasNotCompleted()
+    {
+      var expectedDrawingsNames = new string[] { "MultiPageDrawing1", "MultiPageDrawing2", "MultiPageDrawing3", "MultiPageDrawing4" };
+      _canvasDrawingDropdownPage.ClickDrawingDropdown();
+      var actualDrawingsNames = _canvasDrawingDropdownPage.ReturnTextOfAllDropdownDrawingList();
+      Assert.Equal(expectedDrawingsNames, actualDrawingsNames);
+    }
 
     [Then(@"the estimator validates the linked length annotation is present on resulting compare to drawing")]
     public void ThenTheEstimatorValidatesTheLinkedLengthAnnotationIsPresentOnResultingCompareToDrawing()
@@ -130,6 +143,38 @@ namespace liveCount_e2e.Steps.DrawingCompare
       _drawingComparePage.ClickViewSavedOverlayButton(1);
       _waitHelper.PowerNap("large");
       Assert.Equal("MultiPageDrawing1 vs. MultiPageDrawing2", _drawingComparePage.ReturnTextSavedOverlayName());
+    }
+
+    [When(@"the estimator compares two drawings that contain annotations")]
+    public void WhenTheEstimatorComparesTwoDrawingsThatContainAnnotations()
+    {
+      _canvasSetupHelper.CreateJobUploadMultipleDrawings();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+
+      // draw annotation on Drawing 1
+      PointCoords[] xyPointCoords = { new(85, 85), new(100, 85), new(200, 85), new(250, 85) };
+      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyPointCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+
+      // Switch to drawing 2
+      _canvasDrawingDropdownPage.ClickDrawingDropdown();
+      _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
+      _waitHelper.PowerNap("large");
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _waitHelper.PowerNap("large");
+
+      // draw annotation on Drawing 2
+      PointCoords[] xyPointCoords1 = { new(85, 85), new(100, 100), new(200, 200), new(250, 250) };
+      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyPointCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+
+      // Swith back to Drawing 1
+      _canvasDrawingDropdownPage.ClickDrawingDropdown();
+      _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(0);
+      _waitHelper.PowerNap("large");
+
+      // create Saved Overlay
+      _drawingCompareHelper.CreateSavedOverlayNoCompare();
     }
 
     [When(@"the estimator draws a linked length and performs a drawing compare with auto alignment")]
