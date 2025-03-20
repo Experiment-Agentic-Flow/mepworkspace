@@ -162,7 +162,7 @@ export class TakeoffOrchestratorEffects {
           );
 
         const onUpdateTakeoffError$ = hub
-          .on<{ errorMessage: string; annotationGroups: AnnotationGroup[] }>('UpdateTakeoffError')
+          .on<{ errorMessage: string; annotationUpdates: AnnotationGroup[] }>('UpdateTakeoffError')
           .pipe(
             map((updateErrorInformation) => {
               return [

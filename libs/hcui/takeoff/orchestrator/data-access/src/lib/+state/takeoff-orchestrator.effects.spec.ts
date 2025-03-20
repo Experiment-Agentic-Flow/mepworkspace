@@ -521,7 +521,7 @@ describe('TakeoffOrchestratorEffects', () => {
     it('should start hub, handle "UpdateTakeoffError" event and dispatch updateTakeoffFailed action and updateTakeoffFailed event', () => {
       const updateErrorInformation = {
         errorMessage: 'Error message',
-        annotationGroups: [
+        annotationUpdates: [
           {
             id: 'annotationGroupId',
             estimateId: 'estimateId',
