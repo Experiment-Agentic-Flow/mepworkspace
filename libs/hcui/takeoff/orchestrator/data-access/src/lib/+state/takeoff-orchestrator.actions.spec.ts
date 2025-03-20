@@ -211,7 +211,7 @@ describe('TakeoffOrchestrator Actions', () => {
       TakeoffOrchestratorActions.updateTakeoffSuccess({
         updateInformation: {
           success: true,
-          annotationGroups: [
+          annotationUpdates: [
             {
               id: 'test-group-id',
               annotations: [],
@@ -231,7 +231,7 @@ describe('TakeoffOrchestrator Actions', () => {
       TakeoffOrchestratorActions.updateTakeoffFailed({
         updateErrorInformation: {
           errorMessage: 'error',
-          annotationGroups: [
+          annotationUpdates: [
             {
               id: 'test-group-id',
               annotations: [],
