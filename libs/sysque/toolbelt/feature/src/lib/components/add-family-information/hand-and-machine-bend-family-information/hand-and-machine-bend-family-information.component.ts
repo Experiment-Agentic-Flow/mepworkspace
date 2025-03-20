@@ -28,6 +28,7 @@ import { AlertStatus, IAlert } from '../../../../../../../shared/ui/src/lib/comp
   selector: 'sysque-hand-and-machine-bend-family-information',
   templateUrl: './hand-and-machine-bend-family-information.component.html',
   styleUrl: './hand-and-machine-bend-family-information.component.scss',
+  standalone: false
 })
 export class HandAndMachineBendFamilyInformation implements OnInit, OnDestroy {
   public alertStatus = AlertStatus.Warning;

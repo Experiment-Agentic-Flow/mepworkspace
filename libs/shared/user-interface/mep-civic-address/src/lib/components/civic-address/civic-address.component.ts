@@ -9,7 +9,8 @@ import { CivicAddress } from "./model/civic-address.model";
 @Component({
   selector: 'mep-civic-address',
   templateUrl: './civic-address.component.html',
-  styleUrls: ['./civic-address.component.scss']
+  styleUrls: ['./civic-address.component.scss'],
+  standalone: false
 })
 export class CivicAddressComponent implements OnInit, OnChanges, OnDestroy {
 

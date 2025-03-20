@@ -7,9 +7,20 @@ export class AssembliesGridColumnDefinition {
   constructor(private translocoService: TranslocoService) {
   }
 
-  get description() {
+  get assemblyDescription() {
     return createColumnOptions({
-      caption: this.translocoService.translate('assemblies.assembliesGrid.description'),
+      caption: this.translocoService.translate('assemblies.assembliesGrid.assemblyDescription'),
+      dataField: 'description',
+      allowResizing: false,
+      allowSorting: false,
+      allowFiltering: false,
+      width: '33%',
+    });
+  }
+
+  get designationDescription() {
+    return createColumnOptions({
+      caption: this.translocoService.translate('assemblies.assembliesGrid.designationDescription'),
       dataField: 'description',
       allowResizing: false,
       allowSorting: false,

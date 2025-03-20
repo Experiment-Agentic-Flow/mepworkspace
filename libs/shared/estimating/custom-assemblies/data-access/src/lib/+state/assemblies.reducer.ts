@@ -166,9 +166,15 @@ const assembliesReducer = createReducer(
       searchForItemsFailed: true,
     };
   }),
-  on(AssembliesActions.addAssemblyItem, (state, action) => ({
+  on(AssembliesActions.addSearchItemSuccess, (state, action) => ({
     ...state,
     assemblyItems: [action.assemblyItem, ...state.assemblyItems],
+    isSpinnerVisible: false,
+  })),
+  on(AssembliesActions.addSearchedAssemblyItemsSuccess, (state, action) => ({
+    ...state,
+    assemblyItems: [...action.assemblyItems, ...state.assemblyItems],
+    isSpinnerVisible: false,
   })),
   on(AssembliesActions.addAssemblyItems, (state, action) => ({
     ...state,
@@ -183,6 +189,7 @@ const assembliesReducer = createReducer(
             calculationBase: action.assemblyItemUpdate.calculationBase,
             quantity: action.assemblyItemUpdate.quantity,
             frequency: action.assemblyItemUpdate.frequency,
+            isQuotedItem: action.assemblyItemUpdate.isQuotedItem,
             sanitizedProps: {
               ...(item.sanitizedProps || {}),
               ...(action.assemblyItemUpdate.sanitizedProps || {}),
@@ -228,7 +235,12 @@ const assembliesReducer = createReducer(
       isSpinnerVisible: false,
     };
   }),
-  on(AssembliesActions.saveAssembly, AssembliesActions.saveNewAssembly, (state) => ({
+  on(
+    AssembliesActions.saveAssembly, 
+    AssembliesActions.saveNewAssembly, 
+    AssembliesActions.addSearchedAssemblyItems,
+    AssembliesActions.addSearchItem,
+    (state) => ({
     ...state,
     isSpinnerVisible: true,
   })),

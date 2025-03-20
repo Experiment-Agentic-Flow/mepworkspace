@@ -15,7 +15,7 @@ export const itemCreatedFailure = createAction(
 
 export const itemUpdated = createAction(
   '[Content List Management] Item Updated',
-  props<{ itemId: string; updates: Partial<ContentListItem> }>()
+  props<{ listId: string; itemId: string; updates: Partial<ContentListItem> }>()
 );
 
 export const itemUpdatedSuccess = createAction(
@@ -69,10 +69,7 @@ export const loadItemsSuccess = createAction(
   props<{ items: ContentListItem[] }>()
 );
 
-export const loadItemsFailure = createAction(
-  '[Content List Management] Load Items Failure',
-  props<{ listId: string }>()
-);
+export const loadItemsFailure = createAction('[Content List Management] Load Items Failure');
 
 export const sanitizedItemsCountSuccess = createAction(
   '[Content List Management] Sanitized Items Count Success',
@@ -80,3 +77,12 @@ export const sanitizedItemsCountSuccess = createAction(
 );
 
 export const sanitizedItemsCountFailure = createAction('[Content List Management] Sanitized Items Count Failure');
+
+export const moveListItem = createAction(
+  '[Content List Management] Move List Item',
+  props<{ itemId: string; lowerBoundId?: string; upperBoundId?: string }>()
+);
+
+export const moveListItemSuccess = createAction('[Content List Management] Move List Item Success');
+
+export const moveListItemFailure = createAction('[Content List Management] Move List Item Failure');

@@ -20,6 +20,7 @@ import * as AssembliesActions from './assemblies.actions';
 import { AssembliesFacade } from './assemblies.facade';
 import { AssembliesPartialState, AssembliesState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
+import { AssemblyCategory } from '../util/assembly-category.enum';
 
 describe('AssembliesFacade', () => {
   const initialState: AssembliesState = {
@@ -56,6 +57,12 @@ describe('AssembliesFacade', () => {
       labor: 5,
       priceUnit: 2,
       laborUnit: 1,
+      catalogNumber: 'catalogNumber',
+      manufacturerName: 'manufacturerName',
+      installationType: 'installationType',
+      color: 'color',
+      material: 'material',
+      finish: 'finish',
     },
     {
       id: '2',
@@ -71,6 +78,12 @@ describe('AssembliesFacade', () => {
       labor: 10,
       priceUnit: 4,
       laborUnit: 2,
+      catalogNumber: 'catalogNumber',
+      manufacturerName: 'manufacturerName',
+      installationType: 'installationType',
+      color: 'color',
+      material: 'material',
+      finish: 'finish',
     },
     {
       id: '3',
@@ -86,11 +99,17 @@ describe('AssembliesFacade', () => {
       labor: 15,
       priceUnit: 6,
       laborUnit: 3,
+      catalogNumber: 'catalogNumber',
+      manufacturerName: 'manufacturerName',
+      installationType: 'installationType',
+      color: 'color',
+      material: 'material',
+      finish: 'finish',
     },
   ];
 
   const router: Router = {
-    navigate: () => {},
+    navigate: () => { },
   } as any;
   let store: MockStore<AssembliesPartialState>;
 
@@ -111,7 +130,7 @@ describe('AssembliesFacade', () => {
   afterEach(() => {
     TestBed.inject(MockStore).resetSelectors();
   });
-  
+
   describe('setSelectedCategories', () => {
     it(`should dispatch a setSelectedCategories action`, () => {
       const subject = TestBed.inject(AssembliesFacade);
@@ -128,9 +147,9 @@ describe('AssembliesFacade', () => {
   it('loadAssemblyItems should dispatch loadAssemblyItems action', () => {
     const subject = TestBed.inject(AssembliesFacade);
 
-    subject.loadAssemblyItems('id');
+    subject.loadAssemblyItems('id', 'category');
 
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.loadAssemblyItems({ selectedAssemblyId: 'id' }));
+    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.loadAssemblyItems({ selectedAssemblyId: 'id', assemblyCategory: 'category' }));
   });
 
   it('selectedListChanged should dispatch a selectList action', () => {
@@ -193,19 +212,20 @@ describe('AssembliesFacade', () => {
   it('createAssembly should dispatch a createAssembly action', () => {
     const subject = TestBed.inject(AssembliesFacade);
 
-    subject.createAssembly();
+    subject.createAssembly(AssemblyCategory.Assembly);
 
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.createAssembly());
+    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.createAssembly({assemblyCategory: AssemblyCategory.Assembly}));
   });
 
   it('saveAssembly should dispatch saveAssembly action', () => {
     const subject = TestBed.inject(AssembliesFacade);
     const description = 'Test Assembly';
+    const assemblyCategory = AssemblyCategory.Designation;
 
-    subject.saveAssembly(description, assemblyItems);
+    subject.saveAssembly(description, assemblyItems, assemblyCategory);
 
     expect(store.dispatch).toHaveBeenCalledWith(
-      AssembliesActions.saveAssembly({ name: 'Test Assembly', assemblyItems: assemblyItems })
+      AssembliesActions.saveAssembly({ name: 'Test Assembly', assemblyItems: assemblyItems, assemblyCategory: AssemblyCategory.Designation })
     );
   });
 
@@ -213,10 +233,10 @@ describe('AssembliesFacade', () => {
     const subject = TestBed.inject(AssembliesFacade);
     const description = 'Test Assembly';
 
-    subject.saveNewAssembly(description, assemblyItems);
+    subject.saveNewAssembly(description, AssemblyCategory.Assembly, assemblyItems);
 
     expect(store.dispatch).toHaveBeenCalledWith(
-      AssembliesActions.saveNewAssembly({ name: 'Test Assembly', assemblyItems: assemblyItems })
+      AssembliesActions.saveNewAssembly({ name: 'Test Assembly', assemblyCategory: AssemblyCategory.Assembly, assemblyItems: assemblyItems })
     );
   });
 
@@ -234,7 +254,37 @@ describe('AssembliesFacade', () => {
     expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.selectAssembly({ assembly: selectedAssembly }));
   });
 
-  it('addAssemblyItem should dispatch addAssemblyItem action', () => {
+  it('addSearchItem should dispatch addAssemblyItem action', () => {
+    const subject = TestBed.inject(AssembliesFacade);
+    const assemblyCategory = AssemblyCategory.Designation;
+    const assemblyItem: AssemblyItemUi = {
+      id: '1',
+      itemDescription: 'Item 1',
+      sourceId: 'sourceId1',
+      source: 'source1',
+      calculationBase: CalculationBaseType.Count,
+      measureType: MeasureType.Count,
+      quantity: 1,
+      frequency: 2,
+      size: 'small',
+      price: 10,
+      labor: 5,
+      priceUnit: 2,
+      laborUnit: 1,
+      catalogNumber: 'catalogNumber',
+      manufacturerName: 'manufacturerName',
+      installationType: 'installationType',
+      color: 'color',
+      material: 'material',
+      finish: 'finish',
+    };
+
+    subject.addSearchItem(assemblyItem, assemblyCategory);
+
+    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.addSearchItem({ item: assemblyItem, assemblyCategory: AssemblyCategory.Designation }));
+  });
+
+  it('addSearchedAssemblyItems should dispatch addSearchedAssemblyItems action', () => {
     const subject = TestBed.inject(AssembliesFacade);
     const assemblyItem: AssemblyItemUi = {
       id: '1',
@@ -250,11 +300,17 @@ describe('AssembliesFacade', () => {
       labor: 5,
       priceUnit: 2,
       laborUnit: 1,
+      catalogNumber: 'catalogNumber',
+      manufacturerName: 'manufacturerName',
+      installationType: 'installationType',
+      color: 'color',
+      material: 'material',
+      finish: 'finish',
     };
 
-    subject.addAssemblyItem(assemblyItem);
+    subject.addSearchedAssemblyItems(assemblyItem);
 
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.addAssemblyItem({ assemblyItem: assemblyItem }));
+    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.addSearchedAssemblyItems({ item: assemblyItem }));
   });
 
   it('searchForItems should dispatch searchForItems action', () => {
@@ -274,6 +330,12 @@ describe('AssembliesFacade', () => {
         labor: 5,
         priceUnit: 2,
         laborUnit: 1,
+        catalogNumber: 'catalogNumber',
+        manufacturerName: 'manufacturerName',
+        installationType: 'installationType',
+        color: 'color',
+        material: 'material',
+        finish: 'finish',
       },
     ];
 
@@ -287,9 +349,10 @@ describe('AssembliesFacade', () => {
       const subject = TestBed.inject(AssembliesFacade);
 
       const assemblyId = 'test';
-      subject.deleteAssemblyItem(assemblyId);
+      const assemblyCategory = AssemblyCategory.Designation;
+      subject.deleteAssemblyItem(assemblyId, assemblyCategory);
 
-      expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteAssemblyItem({ id: assemblyId }));
+      expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteAssemblyItem({ id: assemblyId, assemblyCategory: AssemblyCategory.Designation }));
     });
   });
 
@@ -389,10 +452,11 @@ describe('AssembliesFacade', () => {
   it('deleteAssembly should dispatch deleteAssembly action', () => {
     const subject = TestBed.inject(AssembliesFacade);
     const expectedId = '123456';
+    const assemblyCategory = AssemblyCategory.Designation;
 
-    subject.deleteAssembly(expectedId);
+    subject.deleteAssembly(expectedId, assemblyCategory);
 
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteAssembly({ assemblyId: '123456' }));
+    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteAssembly({ assemblyId: '123456', assemblyCategory: AssemblyCategory.Designation }));
   });
 
   it('duplicateAssembly should dispatch duplicateAssembly action', () => {

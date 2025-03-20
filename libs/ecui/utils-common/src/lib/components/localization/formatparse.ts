@@ -1,23 +1,12 @@
 import { FieldFormat, FieldFormatShow, FieldFormatMode, FieldFormatBooleanMode, FieldFormatDateMode } from "../field/fieldformat"
 import { FieldValueGetter } from "../field/fieldinfo"
-
-// TODO: use intl
-import { Globalize } from "@grapecity/wijmo";
-import { Translation, TranslocoService } from "@ngneat/transloco";
-import { DataType } from "../field/datatype";
-import { LocaleId } from "./LocalizationManager";
-import { FieldUtils } from "../field/field-utils";
-//import { LocaleId } from "@hcworkspace/ecui/utils-common";
-
-//import { Logger } from "../../../common/logging/Logger"
-//import { TwineException } from '../services/TwineException'
+import { TranslocoService } from "@ngneat/transloco";
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 
 // formatting and locale
 // Support for number formatting beyond what is typically offered.  We are using Intl rather than a common method
 // of relying on the browser language setting.  Using the browser's language setting is handy for some things but it is not
 // up to the task of allow a customer to work in formats and currencies relative to the project rather than their browser
-
-// tslint:disable: member-ordering
 
 export class FormatParse {
 
@@ -81,7 +70,6 @@ export class FormatParse {
 
     // we do care about the browser locale, bet we have to be prepared to override it if necessary
     static getInstance() {
-        // tslint:disable triple-equals
         if (FormatParse.instance == undefined) {
             FormatParse.instance = new FormatParse();
 
@@ -107,7 +95,6 @@ export class FormatParse {
         const localeFormats = this;//LocaleFormats.getInstance();
         let code = localeFormats._currencies[locale];
 
-        // tslint:disable-next-line: triple-equals
         if (code == undefined)
             code = "USD"; // fallback TODO: what shall be our real plan here?
 
@@ -139,7 +126,6 @@ export class FormatParse {
             const parts = item.locale.split("-");
             if (parts.length > 0) {
                 const short = parts[0];
-                // tslint:disable-next-line: triple-equals
                 if (this._currencies[short] == undefined) {
                     this._currencies[short] = item.code;
                 }
@@ -152,7 +138,6 @@ export class FormatParse {
         if (locale)
           key += "_" + locale;
         let numberFormat: Intl.NumberFormat | null = this._numberFormats[key];
-        // tslint:disable-next-line: triple-equals
         if (numberFormat == undefined) {
             numberFormat = this.createIntlNumberFormat(fieldFormat);
         }
@@ -185,7 +170,7 @@ export class FormatParse {
 
                 // for some reason 'currencyDisplay: "symbol"' is not allowed.  However, "symbol" is the default setting, so we will just remove the entry 
                 //intlNumberFormat = new Intl.NumberFormat(locale, { useGrouping: groupSep, minimumFractionDigits: digits, maximumFractionDigits: digits, style: "currency", currency: currencyCode, currencySign: currencySign, currencyDisplay: "symbol" });
-                intlNumberFormat = new Intl.NumberFormat(locale, { useGrouping: groupSep, minimumFractionDigits: digits, maximumFractionDigits: digits, style: "currency", currency: currencyCode, currencySign: currencySign });
+                intlNumberFormat = new Intl.NumberFormat(locale, { useGrouping: groupSep, minimumFractionDigits: digits, maximumFractionDigits: digits, style: "currency", currency: currencyCode });
                 break;
 
             case FieldFormatMode.NumberFixedDecimal:
@@ -213,44 +198,6 @@ export class FormatParse {
         return intlNumberFormat;
     }
 
-    //commentted below function since it is not in use. Please Uncomment when required and cover unit test as well
-    // private getFormattedNumberTextIntl(value: number, fieldFormat: FieldFormat): string {
-    //     let numberFormat: Intl.NumberFormat | null = null;
-    //     let result: string;
-
-    //     if (fieldFormat.fieldFormatMode === FieldFormatMode.IndexedListOfTextValues) {
-    //         if (fieldFormat.listOfStringValues == undefined)
-    //         {
-    //         // TODO
-    //         }
-
-    //         result = "";
-    //         if (fieldFormat.listOfStringValues && fieldFormat.listOfStringValues.constructor == Array) {
-    //             const length: number = fieldFormat.listOfStringValues.length;
-    //             const valueNumber: number = value ? value : 0;
-    //             const integer = parseInt(valueNumber.toString(), 10);
-    //             if (integer < length) {
-    //                 result = fieldFormat.listOfStringValues[integer];
-    //             }
-    //         }
-
-    //         return result;
-    //     }
-
-    //     if (this._browserSupportsIntlNumberFormat)
-    //         numberFormat = this.getIntlNumberFormat(fieldFormat);
-
-    //     if (numberFormat && numberFormat.format)
-    //         result = numberFormat.format(value);
-    //     else {
-    //         // TODO log this?
-    //         result = value.toString(); // this should never happen
-    //     }
-
-    //     return result;
-    // }
-
-
     static getFormattedValueText(value: number | boolean | string | Date, formatString: string, valueRec?: object, valueGetter?: FieldValueGetter): string {
 
       if (typeof value === "number")
@@ -265,8 +212,6 @@ export class FormatParse {
       return value;
     }
 
-    // tslint:disable:member-ordering
-
     static getFormattedNumberText(value: number, formatString: string, valueRec?: object, valueGetter?: FieldValueGetter): string {
         const localeFormats = FormatParse.getInstance();
         let result = "";
@@ -277,7 +222,6 @@ export class FormatParse {
             return "-----";
         }
 
-        // tslint:disable-next-line: triple-equals
         if (value == undefined) {
             value = 0;
         }
@@ -290,22 +234,16 @@ export class FormatParse {
             // get a cached version of the converted formatString
             fieldFormat = localeFormats._fieldFormats["Number." + formatString];
             // create and cached one if it did not exist
-            // tslint:disable-next-line: triple-equals
             if (fieldFormat == undefined) {
                 fieldFormat = new FieldFormat(formatString, DataType.Number);
                 localeFormats._fieldFormats["Number." + formatString] = fieldFormat;
             }
 
-            // if (valueRec && fieldFormat.transformOperator)
-            //     value = FieldFormat.transformValue(value, fieldFormat.transformOperator, fieldFormat.transformOperand, false, valueRec, valueGetter);
-
             // zero values can get special treatment
             if (value === 0) {
-                // tslint:disable-next-line: triple-equals
                 if (fieldFormat.showZeros == FieldFormatShow.Hide)
                     return "";
 
-                // tslint:disable-next-line: triple-equals
                 if (fieldFormat.zeroOverrideText != undefined)
                     return fieldFormat.zeroOverrideText;
             }
@@ -316,12 +254,7 @@ export class FormatParse {
             if (numberFormat !== undefined && numberFormat.format !== undefined) {
                 result = numberFormat.format(value);
             }
-            // Commented out for coverage        
-            /*else {
-                // well, we really hope we are not supporing browsers that don't have intl support, but...'
-                // TODO log this?
-                result = FormatParse.getFormattedNumberText(value, ''); // this should never happen
-            }*/
+         
         }
         catch (error) {
             //TwineException.logException(error);
@@ -343,7 +276,6 @@ export class FormatParse {
         let result = "";
         let fieldFormat: FieldFormat;
 
-        // tslint:disable-next-line: triple-equals
         if (value == undefined) // "==" also checks for null
             return result;
 
@@ -365,7 +297,6 @@ export class FormatParse {
             // get a cached version of the converted formatString
             fieldFormat = localeFormats._fieldFormats["Date." + formatString];
             // create and cached one if it did not exist
-            // tslint:disable-next-line: triple-equals
             if (fieldFormat == undefined) { // "==" also checks for null
                 fieldFormat = new FieldFormat(formatString, DataType.Date);
                 localeFormats._fieldFormats["Date." + formatString] = fieldFormat;
@@ -397,14 +328,10 @@ export class FormatParse {
 
         fieldFormat = localeFormats._fieldFormats["Boolean." + formatString];
         // create and cached one if it did not exist
-        // tslint:disable-next-line: triple-equals
         if (fieldFormat == undefined) {
             fieldFormat = new FieldFormat(formatString, DataType.Boolean);
             localeFormats._fieldFormats["Boolean." + formatString] = fieldFormat;
         }
-
-        // if (valueRec && fieldFormat.transformOperator)
-        //     value = FieldFormat.transformValue(value, fieldFormat.transformOperator, fieldFormat.transformOperand, false, valueRec, valueGetter);
 
         if (value)
             resultText = FormatParse.getYesText();

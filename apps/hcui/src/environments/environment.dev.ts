@@ -1,8 +1,6 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
 import { Feature, LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
-import { RegionIndustries } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { IEnvironment } from './ienvironment';
 
 export const environment: IEnvironment = {
@@ -11,7 +9,6 @@ export const environment: IEnvironment = {
   production: false,
   region: 'NA',
   type: 'dev',
-  showToasts: true,
   tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_hcui_dev&response_type=code&redirect_uri=',
   redirectUrl: 'https://dev-hcui.trimbleplatform.ninja/login',
@@ -26,7 +23,6 @@ export const environment: IEnvironment = {
     settings: true,
     layerTemplates: false,
     automateTakeoffTool: false,
-    autoCountTool: false,
     areaTool: false,
     mergeSplit: false,
     multiPageRuns: false,
@@ -54,12 +50,10 @@ export const environment: IEnvironment = {
     drawingCompareFeatureCount: 5000,
     drawingCompareFeaturePercent: 40,
   },
-  extendedProjectsURI: 'https://dev-services.trimbleplatform.ninja/extendedprojects/project',
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
   ipServiceURI: 'https://api.ipify.org?format=json',
   licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
   lmpURI: 'https://lmp-stg.mepdevelopment.com',
-  loggerURI: '',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   myTrimbleURI: 'https://sit.my.trimblecloud.com',
   organizerURI: 'https://org-api.us-east-1.stage.connect.trimble.com/v1/',
@@ -69,11 +63,6 @@ export const environment: IEnvironment = {
   trimbleEcom:
     'https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja',
   viewsURI: 'https://dev-services.trimbleplatform.ninja/drawings/view',
-  workbenchRegionsIndustries: <RegionIndustries[]>[
-    { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
-    { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
-    { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
-  ],
 
   mantaEmailServiceURI: 'https://dev-services.trimbleplatform.ninja/emails',
 

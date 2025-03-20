@@ -14,14 +14,14 @@
     </mep-settings-toolbar>
     <div class="settings-content-panel">
       @if (selectedSettingLink === 'takeoff') {
-        <div class="row p-4">
-          <div class="col-md-3 col-lg-2">
+        <div class="takeoff-2d-settings">
+          <div>
             <mep-canvas-settings
               [canvasSettingsViewModel]="canvasSettingsData"
               (canvasSettingsChanged)="onCanvasSettingsChanged($event)"
             ></mep-canvas-settings>
           </div>
-          <div class="offset-md-2 col-md-6">
+          <div>
             <mep-polar-settings
               [polarSettingsViewModel]="polarSettingsData"
               (polarSettingsChanged)="onPolarSettingsChanged($event)"

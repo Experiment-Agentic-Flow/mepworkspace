@@ -4,7 +4,7 @@ import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { featureScopeFactory } from '../../../transloco.scope';
 
 @Component({
-    selector: 'create-popover-menu',
+  selector: 'create-popover-menu',
     templateUrl: './create-popover-menu.component.html',
     styleUrls: ['./create-popover-menu.component.scss'],
     standalone: true,

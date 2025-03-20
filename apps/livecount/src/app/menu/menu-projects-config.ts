@@ -27,14 +27,14 @@ export class MenuProjectsConfig {
       map(([isStandaloneBrowserApp, isProjectsFeatureEnabled, allJobsMenu]) => {
         const menuTopItems: Menu[] = [];
 
-        if (isStandaloneBrowserApp) {          
-          
+        if (isStandaloneBrowserApp) {
+
           if (isProjectsFeatureEnabled) {
             menuTopItems.push(this.menuDefinition.projects(), this.menuDefinition.separator());
           }
 
           menuTopItems.push(this.menuDefinition.jobs());
-          menuTopItems.unshift(...allJobsMenu)          
+          menuTopItems.unshift(...allJobsMenu)
         }
 
         if (isProjectsFeatureEnabled) {

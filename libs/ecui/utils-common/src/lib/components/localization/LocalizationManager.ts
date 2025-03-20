@@ -1,6 +1,4 @@
-import { Injectable, EventEmitter } from '@angular/core';
-import { FieldUtils } from '../field/field-utils';
-import { GermanTranslation } from './strings.de-DE';
+import { Injectable } from '@angular/core';
 
 // TODO: Share it w/ other apps? Move it out of common folder which is for common controls?
 // Simple class to manage localized TypeScript strings that are hard to (or can't) move to template.
@@ -35,6 +33,18 @@ export class LocaleId {
   }
 }
 
+export const GermanTranslation = {
+  targetLang: "de-DE",
+  transUnits: [
+      // Generic
+      {
+          id: "Generic_Project",
+          source: "Project",
+          target: "(de-DE)Project"
+      },
+  ]
+}
+
 @Injectable({ providedIn: 'root' })
 export class LocalizationManager {
   constructor() {
@@ -50,26 +60,6 @@ export class LocalizationManager {
   private translations: Translation[] = [GermanTranslation as Translation];
   // Index to above
   private langIndex = 0;
-
-  // Commenting out for unit test code coverage. Uncomment when needed.
-  // switchWijmoCulture() {
-
-  //     if (!document.head)
-  //         return;
-
-  //     // See this: https://demos.wijmo.com/5/Angular/WijmoHelp/WijmoHelp/topic/wijmo.Globalize.Class.html
-  //     const scripts = document.getElementsByTagName('script');
-  //     for (let i = 0; i < scripts.length; i++) {
-  //         if (scripts[i].src.indexOf("/cultures/wijmo.culture.") != -1) {
-  //             document.head.removeChild(scripts[i]);
-
-  //             const script = document.createElement('script');
-  //             script.src = `https://cdn.grapecity.com/wijmo/5.latest/controls/cultures/wijmo.culture.${this.getLocaleId().primary}.min.js`;
-  //             document.head.appendChild(script);
-  //             break;
-  //         }
-  //     }
-  // }
 
   static getElementText(id: string, args: object | string[] = []) {
     let message = id; // fallback

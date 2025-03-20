@@ -30,7 +30,7 @@ describe('SignInPopupComponent', () => {
     };
 
     const mockAuthFacade = {
-      isAuthenticated$: of(true),
+      validAuthentication$: of(true),
       logout: jest.fn(),
     };
 
@@ -80,7 +80,7 @@ describe('SignInPopupComponent', () => {
   });
 
   it('should navigate to login when login is called and user is not authenticated', () => {
-    authFacade.isAuthenticated$ = of(false);
+    authFacade.validAuthentication$ = of(false);
     component.ngOnInit();
     component.login();
 
@@ -88,7 +88,7 @@ describe('SignInPopupComponent', () => {
   });
 
   it('should log out when login is called, user is authenticated, but has no license', () => {
-    authFacade.isAuthenticated$ = of(true);
+    authFacade.validAuthentication$ = of(true);
     licenseFacade.licenseCheckedOut$ = of(false);
     component.ngOnInit();
     component.login();

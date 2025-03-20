@@ -42,6 +42,22 @@ describe('EstimateTakeoffFacade', () => {
     expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.setSelectedLineItem({ item: estimateItem }));
   });
 
+  it('getAssemblyLineItemsDetails() should dispatch a getAssemblyLineItemDetails() action to get the child lineitems of an assembly line item', () => {
+    jest.spyOn(storeMock, 'dispatch');
+
+    subject.getAssemblyLineItemsDetails("12345",  "56789");
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.getAssemblyLineItemDetails({ estimateId: "12345", assemblyLineItemId : "56789" }));
+  });
+
+  it('getTypicalLineItemsDetails() should dispatch a getTypicalLineItemsDetails() action to get the child lineitems of a typical line item', () => {
+    jest.spyOn(storeMock, 'dispatch');
+
+    subject.getTypicalLineItemsDetails("12345",  "56789");
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.getTypicalLineItemDetails({ estimateId: "12345", typicalLineItemId : "56789" }));
+  });
+
   it('clearSelectedLineItem() should dispatch a clearSelectedLineItem() action to clear the currently displayed item in the slider', () => {
     jest.spyOn(storeMock, 'dispatch');
 
@@ -68,6 +84,37 @@ describe('EstimateTakeoffFacade', () => {
     expect(storeMock.dispatch).toHaveBeenCalledWith(
       EstimateTakeoffActions.duplicateEstimateLineItem({ lineItem: lineItem })
     );
+  });
+
+  it('duplicateEstimateLineItems() should dispatch a duplicateEstimateLineItems() action to duplicate the LineItems', () => {
+    jest.spyOn(storeMock, 'dispatch');
+
+    const lineItems: EstimateLineItem[] = [<EstimateLineItem>{ id: '1234' }];
+    const estimateId = '1234';
+    subject.duplicateEstimateLineItems(estimateId, lineItems);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.duplicateEstimateLineItems({ estimateId, lineItems })
+    );
+  });
+
+  it('resetIsDuplicatedSuccessfully() should dispatch a resetIsDuplicatedSuccessfully() action to reset the duplicate success flag', () => {
+    jest.spyOn(storeMock, 'dispatch');
+
+    subject.resetIsDuplicatedSuccessfully();
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.resetIsDuplicatedSuccessfully());
+  });
+
+  describe('expandedAssemblyLineItems$', () => {
+    it('should return the assembly line details', () => {
+      storeMock.overrideSelector(EstimateTakeoffSelectors.getAuditTrailExpandedRowDetails, [<any>{id: '1234'}]);
+
+      const emits = [];
+      subject.auditTrailExpandedRowDetails$.subscribe((result) => emits.push(result));
+
+      expect(emits[0]).toEqual([<any>{id: '1234'}]);
+    });
   });
 
   describe('editAssemblySuccess$', () => {
@@ -98,6 +145,22 @@ describe('EstimateTakeoffFacade', () => {
     subject.deleteLineItem('123456');
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.deleteLineItem({ itemId: '123456' }));
+  });
+
+  it('auditTrailRowUpdated() should dispatch an auditTrailRowUpdated() action to update the EstimateLineItem', () => {
+    jest.spyOn(storeMock, 'dispatch');
+
+    subject.auditTrailRowUpdated('123456');
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.auditTrailRowUpdated({ lineItemId : '123456' }));
+  });
+
+  it('clearAuditTrailExpandedRowDetails() should dispatch an clearAuditTrailExpandedRowDetails() action to clear all cached row details', () => {
+    jest.spyOn(storeMock, 'dispatch');
+
+    subject.clearAuditTrailExpandedRowDetails();
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.clearAuditTrailExpandedRowDetails());
   });
 
   it('deleteLineItemsByAnnotationGroup() should dispatch a deleteLineItemsByAnnotationGroup() action to update the EstimateLineItems and annotations', () => {
@@ -307,5 +370,15 @@ describe('EstimateTakeoffFacade', () => {
         expect(emits.length).toEqual(1);
       });
     });
+  });
+  it('loadItems() should dispatch an loadItems() action', () => {
+    jest.spyOn(storeMock, 'dispatch');
+    const selectedItems: EstimateLineItem[] = [<any>{"id": "1"}];
+
+    subject.loadTypicalItemsDialog(selectedItems);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      EstimateTakeoffActions.loadItemsForTypicalDialog({ selectedItems: selectedItems })
+    );
   });
 });

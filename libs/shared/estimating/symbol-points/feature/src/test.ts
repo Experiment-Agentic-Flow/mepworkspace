@@ -1,5 +1,7 @@
 import { Component } from '@angular/core';
-import 'jest-preset-angular/setup-jest';
+import { setupZoneTestEnv } from 'jest-preset-angular/setup-env/zone';
+
+setupZoneTestEnv();
 
 jest.mock('vectortracer', () => {
   return {
@@ -13,6 +15,7 @@ jest.mock('vectortracer', () => {
 
 @Component({
   selector: 'mep-point-style-viewer',
+  standalone: false
 })
 class PointStyleViewerComponent {}
 

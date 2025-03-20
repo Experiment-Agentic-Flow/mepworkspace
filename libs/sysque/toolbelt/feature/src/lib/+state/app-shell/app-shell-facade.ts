@@ -36,6 +36,7 @@ import { DockableMessagesService } from '../../../../../utils/src/lib/sysque-doc
 import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.service';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { GlobalConstants } from '../../constants/global-constants';
+import { SysquePopupConfig } from '../../models/sysque-popup-config';
 
 @Injectable({
   providedIn: 'root',
@@ -60,7 +61,7 @@ export class AppShellFacade implements IAppShellFacade {
     this.store.dispatch(ShowSysquePopupAction(action));
   }
 
-  public selectSysquePopup(): any {
+  public selectSysquePopup(): Observable<SysquePopupConfig> {
     return this.store.select(selectSysquePopup);
   }
 

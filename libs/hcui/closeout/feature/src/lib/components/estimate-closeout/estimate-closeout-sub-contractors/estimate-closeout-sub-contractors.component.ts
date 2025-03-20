@@ -3,23 +3,24 @@ import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CloseoutFacade, SubContractorGroup } from '@hcworkspace/hcui/closeout/data-access';
 import { combineLatest, Observable } from 'rxjs';
 import { filter, map, take, takeWhile } from 'rxjs/operators';
-import { CloseoutStateService } from '../../../application-services/closeout-state.service';
 import { cloneDeep } from 'lodash';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
   selector: 'mep-estimate-closeout-sub-contractors',
   templateUrl: './estimate-closeout-sub-contractors.component.html',
   styleUrls: ['./estimate-closeout-sub-contractors.component.scss'],
+  standalone: false
 })
 export class EstimateCloseoutSubContractorsComponent implements OnInit, OnDestroy {
-  currency$ = this.stateService.currency$;
+  currency$ = this.estimatesApi.currency$;
   currencySymbol$: Observable<string>;
   subGroups$ = this.closeoutFacade.subGroups$;
   subcontractorGroups: SubContractorGroup[];
   alive = true;
 
   constructor(
-    private stateService: CloseoutStateService,
+    private estimatesApi: EstimatesApi,
     private closeoutFacade: CloseoutFacade
   ) {}
 

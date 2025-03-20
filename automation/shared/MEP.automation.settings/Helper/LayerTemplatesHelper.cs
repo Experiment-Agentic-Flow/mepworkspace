@@ -1,5 +1,6 @@
 using MEP.automation.core.Helpers;
 using MEP.automation.settings.Pages;
+using MEP.automation.settings.TestData;
 using Xunit;
 
 namespace MEP.automation.settings.Helper
@@ -75,19 +76,22 @@ namespace MEP.automation.settings.Helper
       _waitHelper.PowerNap("large");
     }
 
-    public void DeleteLayerTemplateIfOneExistsThenCreate(string layerTemplateName, string industry, string templateDescription, string layer1, string layer2, string style1, string style2)
+    public void DeleteLayerTemplateIfOneExistsThenCreate(string[] layerTemplateNames, string industry, string templateDescription, string layer1, string layer2, string style1, string style2)
     {
-      var namedLayerTemplateVisible = _layerTemplatesPage.WaitUntilLayerTemplateListRowVisible(layerTemplateName);
+      for (int i = 0; i <= layerTemplateNames.Length - 1; i++)
+      {
+        var namedLayerTemplateVisible = _layerTemplatesPage.WaitUntilLayerTemplateListRowVisible(layerTemplateNames[i]);
 
-      if (namedLayerTemplateVisible == true)
-      {
-        DeleteLayerTemplate(layerTemplateName);
+        if (namedLayerTemplateVisible == true)
+        {
+          DeleteLayerTemplate(layerTemplateNames[i]);
+        }
+
+        if (namedLayerTemplateVisible == false)
+        { 
         _waitHelper.PowerNap("medium");
-        CreateLayerTemplate(layerTemplateName, industry, templateDescription, layer1, layer2, style1, style2);
-      }
-      if (namedLayerTemplateVisible == false)
-      {
-        CreateLayerTemplate(layerTemplateName, industry, templateDescription, layer1, layer2, style1, style2);
+        CreateLayerTemplate(layerTemplateNames[2], industry, templateDescription, layer1, layer2, style1, style2);
+        }
       }
     }
 

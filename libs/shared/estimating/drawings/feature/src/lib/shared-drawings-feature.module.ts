@@ -5,7 +5,7 @@ import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Route, RouterModule } from '@angular/router';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
-import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { canActivateWithValidAuthentication } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { SharedDrawingsUiModule } from '@hcworkspace/shared/estimating/drawings/ui';
 import { SharedEstimatingEstimatesFeatureModule } from '@hcworkspace/shared/estimating/estimates/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
@@ -35,6 +35,7 @@ import {
   DxFileUploaderModule,
   DxListModule,
   DxLoadIndicatorModule,
+  DxPopoverModule,
   DxPopupModule,
   DxScrollViewModule,
   DxSelectBoxModule,
@@ -51,7 +52,6 @@ import { DrawingFileUploaderComponent } from './components/drawing-file-uploader
 import { DrawingGridComponent } from './components/drawing-grid/drawing-grid.component';
 import { ScaleSelectCellTemplateComponent } from './components/drawing-grid/templates/scale-select-template/scale-select-cell-template.component';
 import { ScaleSelectComponent } from './components/drawing-grid/templates/scale-select/scale-select.component';
-import { DrawingRotationComponent } from './components/drawing-rotation/drawing-rotation.component';
 import { DrawingSelectionComponent } from './components/drawing-selection/drawing-selection.component';
 import { DrawingTabComponent } from './components/drawing-tab/drawing-tab.component';
 import { DropdownUtilitiesService } from './components/drawing-tab/dropdown-utilities.service';
@@ -76,8 +76,11 @@ import { VersionDrawingsComponent } from './components/version-drawings/version-
 import { DrawingComponent } from './containers/drawing/drawing.component';
 import { featureScopeFactory } from './transloco.scope';
 import { DrawingsConvertedProgressComponent } from './components/drawings-converted-progress/drawings-converted-progress.component';
+import { DrawingConversionSummaryComponent } from './components/drawings-conversion-summary/drawing-conversion-summary.component';
 
-export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, canActivate: [MepAuthenticateGuard] }];
+export const drawingRoutes: Route[] = [
+  { path: '', component: DrawingComponent, canActivate: [canActivateWithValidAuthentication] },
+];
 @NgModule({
   imports: [
     RouterModule,
@@ -102,6 +105,7 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     DxTemplateModule,
     DxTextBoxModule,
     DxTooltipModule,
+    DxPopoverModule,
     NgSelectModule,
     SharedDrawingsUiModule,
     SharedLegacyUiModule,
@@ -137,7 +141,6 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     DrawingFileUploaderComponent,
     DrawingFolderOptionsComponent,
     DrawingGridComponent,
-    DrawingRotationComponent,
     DrawingSelectionComponent,
     DrawingTabComponent,
     LinkDrawingsCellTemplateComponent,
@@ -158,7 +161,8 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     VersionDrawingsFailuresDialogComponent,
     FoundScaleAiNotificationComponent,
     ScaleSelectCellTemplateComponent,
-    DrawingsConvertedProgressComponent
+    DrawingsConvertedProgressComponent,
+    DrawingConversionSummaryComponent,
   ],
   exports: [
     AddDrawingsComponent,
@@ -167,7 +171,6 @@ export const drawingRoutes: Route[] = [{ path: '', component: DrawingComponent, 
     DrawingComponent,
     DrawingFileUploaderComponent,
     DrawingGridComponent,
-    DrawingRotationComponent,
     DrawingSelectionComponent,
     DrawingTabComponent,
     NewVersionDrawingsGridComponent,

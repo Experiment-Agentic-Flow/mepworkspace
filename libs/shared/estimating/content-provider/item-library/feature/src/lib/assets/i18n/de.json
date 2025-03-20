@@ -10,7 +10,8 @@
     "price": "Preis",
     "priceLaborUnit": "Preis / Arbeitseinheit",
     "priceQuantity": "Preis Einheit",
-    "size": "Abmessung"
+    "size": "Abmessung",
+    "sanitizedDataTooltip": "Imported data has been reset to default"
   },
   "providerName": "Custom Library"
 }

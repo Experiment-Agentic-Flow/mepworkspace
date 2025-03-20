@@ -19,7 +19,6 @@ describe('ArrayExtensions.ts tests', () => {
   });
 
   it('any() failure on empty array', () => {
-    // tslint:disable-next-line: triple-equals
     expect([].any(a => a == 3)).toBe(false);
   });
 

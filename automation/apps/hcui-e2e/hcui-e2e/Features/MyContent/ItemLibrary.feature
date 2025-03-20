@@ -32,6 +32,7 @@ Examples:
   | regionIndustry | MyContent          |
   | USElec         | Item Library       |
 
+
   Scenario: Move items
   Given the estimator for <regionIndustry> has logged in
   And selects the menu from <MyContent>

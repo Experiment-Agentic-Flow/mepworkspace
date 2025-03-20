@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CMMULTIPLIER,
   FabricScaleCalibrationCircle,
@@ -12,7 +13,6 @@ import { IEvent } from 'fabric/fabric-impl';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Calculate from '../core/calculate';
-import CallbackInvoker from '../core/callback-invoker';
 import Connection from '../core/connection';
 import { ObjectFactory } from '../core/object-factory';
 import { PolarUtils } from '../core/utilities.polar';
@@ -20,8 +20,6 @@ import { CanvasToolHandler } from './tool.handler';
 
 /**
  * Captures the distance in pixels between 2 points and calculates the ratio for use by the scale setting feature.
- *
- * @fires CALLBACK.presentCalibratedScaleCallBack
  */
 @Injectable({
   providedIn: 'root',
@@ -126,9 +124,15 @@ export class ScaleCalibrationToolHandler extends CanvasToolHandler {
     super.resetToolState();
   }
 
-  cleanupCalibration(): void {
+  cancelRun(args: { isExternal?: boolean }): CancelRunData {
+    const data = {
+      isExternal: args.isExternal,
+      groupId: undefined,
+    };
+
     this.resetToolState();
-    this.canvas.requestRenderAll();
+
+    return data;
   }
 
   onObjectModified(): void {
@@ -140,7 +144,7 @@ export class ScaleCalibrationToolHandler extends CanvasToolHandler {
   private calculate() {
     const uom = ActiveCanvas.knownLength?.uom;
     if (!uom || !(ActiveCanvas.knownLength.value > 0) || !(this.line?.rawLength > 0)) {
-      CallbackInvoker.invokePresentCalibratedScaleCallBack(null);
+      this.sharedGraphicalTakeoffFacade.setPendingCalibrationScale(undefined);
       return;
     }
 
@@ -168,6 +172,6 @@ export class ScaleCalibrationToolHandler extends CanvasToolHandler {
 
     this.canvas.requestRenderAll();
 
-    CallbackInvoker.invokePresentCalibratedScaleCallBack(calculatedScale);
+    this.sharedGraphicalTakeoffFacade.setPendingCalibrationScale(calculatedScale);
   }
 }

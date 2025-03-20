@@ -57,6 +57,10 @@ export class AnnotationsSelectors {
     return state.drawingId;
   });
 
+  private readonly getLoaded = createSelector(this.getAnnotationsState, (state: AnnotationsState) => {
+    return state.loaded;
+  });
+
   readonly getAnnotationGroups = createSelector(
     this.getPersistentAnnotationGroups,
     this.getPendingAnnotationGroups,
@@ -70,6 +74,25 @@ export class AnnotationsSelectors {
       }
 
       return allAnnotationGroups.sort((a, b) => a.order - b.order);
+    }
+  );
+
+  private readonly getVisibleAnnotationGroups = createSelector(this.getAnnotationGroups, (annotationGroups) => {
+    return annotationGroups.filter((group) => group.annotations[0].visible);
+  });
+
+  readonly getAnnotationLoadData = createSelector(
+    this.getDrawingId,
+    this.getAnnotationGroups,
+    this.getLoaded,
+    (drawingId, annotationGroups, loaded) => {
+      return loaded
+        ? {
+            drawingId,
+            annotationGroups,
+            loaded: true as const,
+          }
+        : { drawingId, loaded: false as const };
     }
   );
 
@@ -112,11 +135,6 @@ export class AnnotationsSelectors {
   readonly getIsAnnotationScaleUpdated = createSelector(
     this.getAnnotationsState,
     (state: AnnotationsState) => state.isAnnotationScaleUpdated
-  );
-
-  readonly getActiveCanvasCommand = createSelector(
-    this.getAnnotationsState,
-    (state: AnnotationsState) => state.activeCommand
   );
 
   readonly getSelectedAnnotationIds = createSelector(this.getAnnotationsState, (state) => state.selectedAnnotationIds);
@@ -172,12 +190,12 @@ export class AnnotationsSelectors {
     (state) => state?.annotations[0]?.layerId || ''
   );
 
-  /** @deprecated Multiple annotation groups can be selected at the same time. This is potentially just one of many. */
+  /** @deprecated Multiple annotations can be selected at the same time. This is potentially just one of many. */
   readonly getSelectedAnnotationId = createSelector(this.getSelectedAnnotationIds, (selectedAnnotationIds) =>
     selectedAnnotationIds?.length > 0 ? selectedAnnotationIds[0] : null
   );
 
-  /** @deprecated Multiple annotation groups can be selected at the same time. This is potentially just one of many. */
+  /** @deprecated Multiple annotations can be selected at the same time. This is potentially just one of many. */
   readonly getSelectedAnnotation = createSelector(
     this.getSelectedAnnotationGroup,
     this.getSelectedAnnotationId,
@@ -328,16 +346,6 @@ export class AnnotationsSelectors {
     }
   );
 
-  readonly getIsCloneAndUnlinkAnnotationsComplete = createSelector(
-    this.getAnnotationsState,
-    (state) => state.isCloneAndUnlinkAnnotationsComplete
-  );
-
-  readonly getIsCloneAndUnlinkAnnotationsError = createSelector(
-    this.getAnnotationsState,
-    (state) => state.isCloneAndUnlinkAnnotationsError
-  );
-
   readonly getIsAnnotationDetailsPanelPinned = createSelector(
     this.getAnnotationsState,
     (state) => state.isDetailsPanelPinned
@@ -351,11 +359,6 @@ export class AnnotationsSelectors {
   readonly getIsEstimatingFilteringEnabled = createSelector(
     this.getAnnotationsState,
     (state) => state.isEstimatingFilteringEnabled
-  );
-
-  readonly getIsMeasurementReportInProgress = createSelector(
-    this.getAnnotationsState,
-    (state) => state.isMeasurementReportInProgress
   );
 
   readonly getCurrentAdderOrElevationValue = createSelector(
@@ -376,7 +379,7 @@ export class AnnotationsSelectors {
 
   readonly getBaseFilters = createSelector(this.getAnnotationsState, (state) => state.baseFilters);
 
-  readonly getFilterableAnnotationGroups = createSelector(this.getAnnotationGroups, (annotationGroups) => {
+  readonly getFilterableAnnotationGroups = createSelector(this.getVisibleAnnotationGroups, (annotationGroups) => {
     if (!this.selectedSubJob()) {
       return annotationGroups;
     }

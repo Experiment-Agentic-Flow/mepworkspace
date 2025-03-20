@@ -1,15 +1,15 @@
 import { CommonModule } from '@angular/common';
 import { ModuleWithProviders, NgModule } from '@angular/core';
-import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
+import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { EffectsModule } from '@ngrx/effects';
 import { StoreModule } from '@ngrx/store';
 import { LayersEffects } from './+state/layers.effects';
 import { LayersFacade } from './+state/layers.facade';
 import * as fromLayers from './+state/layers.reducer';
+import { AnnotationLayersApiService } from './api-services/annotation-layers-api.service';
 import { LayersConfig } from './config/layersConfig';
 import { featureScopeFactory } from './transloco.scope';
-import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
-import { AnnotationLayersApiService } from './api-services/annotation-layers-api.service';
 
 @NgModule({
   imports: [
@@ -31,7 +31,7 @@ export class SharedLayersDataAccessModule {
           useFactory: featureScopeFactory,
           multi: true,
         },
-        { provide: AnnotationLayersApi , useExisting: AnnotationLayersApiService }
+        { provide: AnnotationLayersApi, useExisting: AnnotationLayersApiService },
       ],
     };
   }

@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
@@ -28,6 +29,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
     map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
   );
+  canvasSettings = toSignal(this.canvasSettings$);
   drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
   drawingOverlays$ = this.drawingsFacade.drawingOverlays$;
   enableAddersElevation$ = this.featureFlagsApi.featureFlagData$.pipe(
@@ -35,9 +37,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   );
   enableAreaTool$ = this.featureFlagsApi.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_AreaAnnotation || environment.features.areaTool)
-  );
-  enableAutoCountTool$ = this.featureFlagsApi.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_AutoCount || environment.features.autoCountTool)
   );
   enableDebugTool$ = of(environment.features.debugTools);
   enableMergeSplitAnnotations$ = this.featureFlagsApi.featureFlagData$.pipe(

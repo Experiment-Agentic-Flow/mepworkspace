@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -32,29 +32,20 @@ export class EstimateLineItemService {
     private translocoService: TranslocoService,
     private store: Store<EstimateTakeoffPartialState>,
     private stateService: StateService,
-    private assemblyCalculationService: AssemblyCalculationService,
-  ) { }
+    private assemblyCalculationService: AssemblyCalculationService
+  ) {}
 
   createAssembly(assembly: EstimateLineItem) {
-    return this.httpClient.post<EstimateLineItem>(
-      `${this.estimateLineItemBaseURI}/assemblylineitem`,
-      assembly
-    );
+    return this.httpClient.post<EstimateLineItem>(`${this.estimateLineItemBaseURI}/assemblylineitem`, assembly);
   }
 
   editAssembly(assembly: EstimateLineItem) {
-    return this.httpClient.post<EstimateLineItem>(
-      `${this.estimateLineItemBaseURI}/assemblylineitem/replace`,
-      assembly
-    );
+    return this.httpClient.post<EstimateLineItem>(`${this.estimateLineItemBaseURI}/assemblylineitem/replace`, assembly);
   }
 
   createEstimateLineItem(estimateLineItem: EstimateLineItem) {
     if (this.isNewCustomItem(estimateLineItem)) {
-      return this.httpClient.post<EstimateLineItem>(
-        `${this.estimateLineItemBaseURI}/customlineitem`,
-        estimateLineItem
-      );
+      return this.httpClient.post<EstimateLineItem>(`${this.estimateLineItemBaseURI}/customlineitem`, estimateLineItem);
     }
 
     return this.httpClient.post<EstimateLineItem>(
@@ -63,9 +54,7 @@ export class EstimateLineItemService {
     );
   }
 
-  calculateLengthCountAssemblyPriceLabor(
-    estimateLineItem: EstimateLineItem
-  ): Observable<AssemblyPriceLabor> {
+  calculateLengthCountAssemblyPriceLabor(estimateLineItem: EstimateLineItem): Observable<AssemblyPriceLabor> {
     const assemblyLength = estimateLineItem.assemblyLength;
     const assemblyCount = estimateLineItem.assemblyCount;
     const request = <CalculateAssemblyPriceLaborRequest>{
@@ -83,8 +72,8 @@ export class EstimateLineItemService {
         assemblyProperties: {
           itemFrequency: child.assemblyProperties.itemFrequency,
           itemQuantity: child.assemblyProperties.itemQuantity,
-          calculationBase: child.assemblyProperties.calculationBase
-        } 
+          calculationBase: child.assemblyProperties.calculationBase,
+        },
       })),
     };
 
@@ -204,10 +193,40 @@ export class EstimateLineItemService {
     );
   }
 
+  getItemsByAnnotationGroupIds(annotationGroupIds: string[]) {
+    let params = new HttpParams();
+
+    annotationGroupIds.forEach((id: string) => {
+      params = params.append('AnnotationGroupIds', id);
+    });
+
+    return this.httpClient.get<EstimateLineItem[]>(
+      `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records/annotationGroupIds`,
+      { params }
+    );
+  }
+
   duplicateEstimateLineItem(estimateLineItem: EstimateLineItem) {
     return this.httpClient.post<EstimateLineItem>(
       `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records/duplicate`,
       estimateLineItem
+    );
+  }
+
+  duplicateEstimateLineItems(estimateId: string, estimateLineItems: EstimateLineItem[]): Observable<boolean> {
+    const duplicateLineItems = estimateLineItems.map((item) => ({
+      id: item.id,
+      drawingId: item.drawingId,
+      wbsMetadata: item.wbsMetadata,
+      workBreakdown1: item.workBreakdown1,
+      workBreakdown2: item.workBreakdown2,
+      workBreakdown3: item.workBreakdown3,
+      workBreakdown4: item.workBreakdown4,
+    }));
+
+    return this.httpClient.post<boolean>(
+      `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records/duplicate-items`,
+      { duplicateLineItems, estimateId }
     );
   }
 

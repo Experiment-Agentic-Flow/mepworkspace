@@ -3,7 +3,7 @@ import {
   WbsTypeDeleteError, WbsTypeUpdateError, ClearWbsTypeUpdateError, ClearUpdatedWbsType, ClearSystemwbsesState, ItemsImported, ItemsImportError, ClearImportedItems, LoadSystemwbses
 } from './systemwbses.actions';
 import { SystemwbsesState,  initialSystemWbsesState, systemwbsesReducer } from './systemwbses.reducer';
-import { WbsDto, WbsTypeClients, WbsTypeDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { WbsItemDto, WbsTypeClients, WbsTypeDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 describe('Systemwbses Reducer', () => {
   const getSystemwbsesId = it => it['id'];
@@ -23,7 +23,7 @@ describe('Systemwbses Reducer', () => {
       createdById: string,
       created: Date,
       isOnline: boolean,
-      wbses: WbsDto[],
+      wbses: WbsItemDto[],
       lastModifiedBy: string,
       lastModifiedById: string,
       wbsHierarchyId: string,

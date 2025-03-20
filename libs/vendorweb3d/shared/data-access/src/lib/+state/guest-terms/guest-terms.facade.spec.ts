@@ -8,7 +8,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import * as GuestTermsActions from './guest-terms.actions';
 
 describe('Vendorweb3dGuestTermsFacade', () => {
-  let actions$: ReplaySubject<any>;
+  let actions$: ReplaySubject<number>;
   let store: MockStore<GuestTermsPartialState>;
   let guestTermsFacade: Vendorweb3dGuestTermsFacade;
 

@@ -12,7 +12,8 @@ import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
   selector: 'all-boms-grid',
   templateUrl: './all-boms-grid.component.html',
   styleUrls: ['./all-boms-grid.component.scss'],
-  providers: [AllBomsGridConfig, AllBomsGridColumnDefinition]
+  providers: [AllBomsGridConfig, AllBomsGridColumnDefinition],
+  standalone: false
 })
 export class AllBomsGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;

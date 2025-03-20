@@ -24,7 +24,7 @@ import { FeatureFlagsActions } from '@hcworkspace/shared/feature-flags/data-acce
 import { LicenseActions, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ProjectsActions } from '@hcworkspace/shared/platform/projects/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { filter, map, mergeMap, withLatestFrom } from 'rxjs/operators';
+import { filter, map, mergeMap, tap, withLatestFrom } from 'rxjs/operators';
 import { ROUTE_PATHS } from '../app.constants';
 import * as OrchestrationActions from './orchestration.actions';
 
@@ -166,11 +166,9 @@ export class OrchestrationEffects {
     this.actions$.pipe(
       ofType(EstimateActions.createEstimateSuccess),
       withLatestFrom(this.featureFlagsApi.featureFlagData$.pipe(map((featureFlags) => ({
-        model3DAccess: featureFlags.LC_3dQuantityTakeoff,
-        allJobsPageAccess: featureFlags.LC_AllJobsPage
+        model3DAccess: featureFlags.LC_3dQuantityTakeoff
       })))),
-      filter(([_, { allJobsPageAccess }]) => allJobsPageAccess),
-      mergeMap(([_, { model3DAccess }]) => {
+      mergeMap(( [_, { model3DAccess }] ) => {
         const routePath = model3DAccess ? ROUTE_PATHS.MODELS : ROUTE_PATHS.DRAWINGS;
         this.router.navigate([routePath], { state: { waitForResolver: false } });
         return [
@@ -179,5 +177,14 @@ export class OrchestrationEffects {
         ];
       })
     )
+  );
+
+  apiError$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(EstimateActions.apiErrorEstimates),
+        tap(() => this.router.navigate([ ROUTE_PATHS.API_ERROR]))
+      ),
+    { dispatch: false }
   );
 }

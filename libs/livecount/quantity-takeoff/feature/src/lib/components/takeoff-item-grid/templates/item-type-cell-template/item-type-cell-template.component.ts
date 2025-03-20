@@ -10,6 +10,7 @@ import { featureScopeName } from '../../../../transloco.scope';
   templateUrl: './item-type-cell-template.component.html',
   styleUrls: ['./item-type-cell-template.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class ItemTypeCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
@@ -44,7 +45,7 @@ export class ItemTypeCellTemplateComponent extends BaseCellTemplateComponent {
       if (dialogResponse) {
         cell.setValue(itemType);
         cell.component.saveEditData();
-        this.quantityTakeoffManagerFacade.itemTypeUpdated(itemType);
+        this.quantityTakeoffManagerFacade.setUpdatedItemType(itemType);
       } else {
         cell.component.cancelEditData();
       }

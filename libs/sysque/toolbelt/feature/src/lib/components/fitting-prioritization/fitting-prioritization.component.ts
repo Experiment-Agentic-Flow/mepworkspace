@@ -22,6 +22,7 @@ import { AlertStatus, IAlert } from "../../../../../../shared/ui/src/lib/compone
   selector: 'fitting-prioritization',
   templateUrl: './fitting-prioritization.component.html',
   styleUrls: ['./fitting-prioritization.component.scss'],
+  standalone: false
 })
 export class FittingPrioritizationComponent implements OnInit {
   @Output() close = new EventEmitter();

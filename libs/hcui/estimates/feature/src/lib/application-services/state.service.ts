@@ -1,16 +1,13 @@
 import { CompanySettings, Region } from '@hcworkspace/data-models/estimate-models';
-import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
+import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/models';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { Observable } from 'rxjs';
 
 export abstract class StateService {
   abstract isUkLicense$: Observable<boolean>;
-  abstract featureMCAALabor$: Observable<boolean>;
   abstract isEUContent$: Observable<boolean>;
-  abstract featureFlagData$: Observable<FeatureToggleData>;
   abstract region$: Observable<Region>;
   abstract mcaaAuthDetails$: Observable<McaaAuthDetails>;
   abstract isAuthenticated$: Observable<boolean>;

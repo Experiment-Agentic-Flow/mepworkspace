@@ -22,9 +22,6 @@ export class TakeoffCalculatorState {
     public isAssemblyHeader: boolean;
     public assemblyMemberCalculationResults: FormulaResult[] = [];
     public assemblyHeaderError: string;
-    //private _errorMessage: string;
-    //private _warningMessage: string;
-    //public unitByCodeRepository: RepositoryByKey<UnitWithCode>;
     private itemUnit: string;
     private itemDescription: string;
     private _primaryErrorMessage: string;
@@ -76,7 +73,6 @@ export class TakeoffCalculatorState {
       this.itemDescription = itemDescription ?? "";
       this.itemUnit = itemUnit ?? "";
       this.formulaUnit = "";
-      //this.takeoffCalculatorEstimateItem = estimateItem;
       this.status = TakeoffCalculatorStatus.Loading;
       this.unitMismatch = false;
       this.formulaNotFound = false;
@@ -86,7 +82,6 @@ export class TakeoffCalculatorState {
       this._primaryErrorMessage = "";
       this._primaryWarningMessage = "";
       this._memberErrorMessages = [];
-      //this._memberWarningMessages = [];
     }
 
     itemUnitChanged(itemUnit: string) {

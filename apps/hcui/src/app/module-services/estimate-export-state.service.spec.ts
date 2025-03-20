@@ -125,7 +125,7 @@ describe('EstimateExportStateService', () => {
   it('should getSummary on click', () => {
     const estimateLineItemSummaryService: EstimateLineItemSummaryService =
       TestBed.inject(EstimateLineItemSummaryService);
-    const getSummarySpy = spyOn(estimateLineItemSummaryService, 'getSummary');
+    const getSummarySpy = jest.spyOn(estimateLineItemSummaryService, 'getSummary');
 
     const estimateId = 'estimateId';
 
@@ -140,7 +140,7 @@ describe('EstimateExportStateService', () => {
     it('should load sub contractor data', () => {
       const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
 
-      spyOn(closeoutFacade, 'loadSubcontractors');
+      jest.spyOn(closeoutFacade, 'loadSubcontractors');
 
       const subject: EstimateExportStateService = TestBed.inject(EstimateExportStateService);
 
@@ -154,7 +154,7 @@ describe('EstimateExportStateService', () => {
     it('should load equipment data', () => {
       const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
 
-      spyOn(closeoutFacade, 'loadEquipment');
+      jest.spyOn(closeoutFacade, 'loadEquipment');
 
       const subject: EstimateExportStateService = TestBed.inject(EstimateExportStateService);
 
@@ -168,7 +168,7 @@ describe('EstimateExportStateService', () => {
     it('should load general expense data', () => {
       const closeoutFacade: CloseoutFacade = TestBed.inject(CloseoutFacade);
 
-      spyOn(closeoutFacade, 'loadGeneralExpense');
+      jest.spyOn(closeoutFacade, 'loadGeneralExpense');
 
       const subject: EstimateExportStateService = TestBed.inject(EstimateExportStateService);
 

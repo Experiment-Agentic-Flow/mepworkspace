@@ -4,7 +4,7 @@ import { DETECTED_SCALE_NAME_NOT_FOUND, Drawing } from '@hcworkspace/shared/esti
 import { AiErrorIcon } from '@hcworkspace/shared/user-interface/icons';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { DxTooltipModule } from 'devextreme-angular';
+import { DxTooltipComponent } from 'devextreme-angular';
 import { MockComponent, MockModule } from 'ng-mocks';
 import { DrawingScaleSelectComponent } from './drawing-scale-select.component';
 
@@ -14,7 +14,7 @@ describe('DrawingScaleSelectComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [MockComponent(AiErrorIcon)],
+      declarations: [MockComponent(AiErrorIcon), MockComponent(DxTooltipComponent)],
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -23,7 +23,6 @@ describe('DrawingScaleSelectComponent', () => {
             defaultLang: 'en',
           },
         }),
-        MockModule(DxTooltipModule),
         MockModule(NgSelectModule),
       ],
       providers: [],
@@ -92,7 +91,7 @@ describe('DrawingScaleSelectComponent', () => {
   describe('open', () => {
     it('should open the ngSelect', () => {
       createComponent();
-      spyOn(component.ngSelect, 'open');
+      jest.spyOn(component.ngSelect, 'open');
 
       component.open();
 
@@ -105,7 +104,7 @@ describe('DrawingScaleSelectComponent', () => {
       createComponent({
         activeDrawing: { scale: { id: 'previous-scale' } } as Drawing,
       });
-      spyOn(component.change, 'emit');
+      jest.spyOn(component.change, 'emit');
 
       component.onChange({ id: 'new-scale' } as Scale);
 
@@ -119,7 +118,7 @@ describe('DrawingScaleSelectComponent', () => {
   describe('onClose', () => {
     it('should blur the ngSelect', () => {
       createComponent();
-      spyOn(component.ngSelect, 'blur');
+      jest.spyOn(component.ngSelect, 'blur');
 
       component.onClose();
 
@@ -130,8 +129,8 @@ describe('DrawingScaleSelectComponent', () => {
   describe('onCalibrate', () => {
     it('should close the ngSelect and emit calibrate event', () => {
       createComponent();
-      spyOn(component.ngSelect, 'close');
-      spyOn(component.calibrate, 'emit');
+      jest.spyOn(component.ngSelect, 'close');
+      jest.spyOn(component.calibrate, 'emit');
 
       component.onCalibrate();
 

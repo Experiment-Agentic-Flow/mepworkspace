@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { WorkBreakdownCategoryColorDirective } from './work-breakdown-category-color.directive';
@@ -14,6 +14,7 @@ import { WorkBreakdownCategoryColorDirective } from './work-breakdown-category-c
       [selectedBreakdown]="selectedBreakdown"
     ></div>
   `,
+  standalone: false
 })
 class WrapperComponent {
   workBreakdownTrees = [
@@ -36,18 +37,18 @@ describe('WorkBreakdownCategoryColorDirective', () => {
   let directiveEl;
   let directive;
 
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [CommonModule],
-        declarations: [WrapperComponent, WorkBreakdownCategoryColorDirective],
-      }).compileComponents();
-      fixture = TestBed.createComponent(WrapperComponent);
-      component = fixture.componentInstance;
-      directiveEl = fixture.debugElement.query(By.directive(WorkBreakdownCategoryColorDirective));
-      directive = directiveEl.injector.get(WorkBreakdownCategoryColorDirective);
-    })
-  );
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [CommonModule],
+      declarations: [WrapperComponent, WorkBreakdownCategoryColorDirective],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(WrapperComponent);
+    component = fixture.componentInstance;
+
+    directiveEl = fixture.debugElement.query(By.directive(WorkBreakdownCategoryColorDirective));
+    directive = directiveEl.injector.get(WorkBreakdownCategoryColorDirective);
+  });
 
   it('should create', () => {
     fixture.detectChanges();

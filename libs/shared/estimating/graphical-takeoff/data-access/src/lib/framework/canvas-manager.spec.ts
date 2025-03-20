@@ -19,15 +19,14 @@ import {
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { Count, ResultsToDraw, SecondarySearchArea } from '@hcworkspace/shared/estimating/autocount/model';
+import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { getDefaultScale, Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import {
-  CANVAS_CALLBACK_NAME,
   CanvasTool,
   CanvasToolSource,
-  ConnectableLine,
-  ConnectedObject,
   DecorationSpecialTypes,
   FABRIC_LEGEND_ID,
   FabricFreehandHighlighterAnnotation,
@@ -36,18 +35,16 @@ import {
   FabricLengthTakeoffLineAnnotation,
   FabricLineHighlighterLineAnnotation,
   FabricManualCountTakeoffAnnotation,
-  FabricObject,
   FabricReviewCircle,
-  ManualAlignStep,
   MiscFabricGroupType,
   MODES,
   MultiPageRunInfo,
   ObjectConnection,
   patternSearchToolName,
-  scaleCalibrationToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { IEvent } from 'fabric/fabric-impl';
@@ -61,12 +58,10 @@ import ActiveCanvas from './+state/active-canvas';
 import { CanvasManager } from './canvas-manager';
 import Config from './config/config';
 import Constants, { REVIEW_COLOR } from './config/constants';
-import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
 import { AnnotationMergeProcessor } from './core/annotation-merge.processor';
 import { AnnotationObjectLoader } from './core/annotation-object.loader';
 import { AnnotationSplitProcessor } from './core/annotation-split.processor';
 import Calculate from './core/calculate';
-import CallbackInvoker from './core/callback-invoker';
 import { CanvasBackgroundManager } from './core/canvas-background.manager';
 import Connection from './core/connection';
 import DataSerializer from './core/data-serializer';
@@ -83,7 +78,6 @@ import CursorEventsHandler from './events/cursor-events.handler';
 import { KeyboardEventsHandler } from './events/keyboard-events.handler';
 import ObjectEventsHandler from './events/object-events.handler';
 import PanZoomEventsHandler from './events/pan-zoom-events.handler';
-import { PositionSettings } from './extensions/fabric.extensions.mep-canvas';
 import { FabricExtensionsService } from './extensions/fabric.extensions.service';
 import { CanvasToolHandlersProvider } from './tools/canvas-tool-handlers.provider';
 import { CanvasToolHandler } from './tools/tool.handler';
@@ -92,7 +86,6 @@ import { CanvasStyleMapper } from './utils/canvas-style-mapper';
 import { RequestUtils } from './utils/request-utils';
 
 describe('CanvasManager', () => {
-  let annotationDeleteProcessor: AnnotationDeleteProcessor;
   let annotationMergeProcessor: AnnotationMergeProcessor;
   let annotationObjectInfo: AnnotationObjectInfo;
   let annotationObjectLoader: AnnotationObjectLoader;
@@ -124,9 +117,6 @@ describe('CanvasManager', () => {
   let spies;
 
   beforeEach(() => {
-    annotationDeleteProcessor = MockService(AnnotationDeleteProcessor);
-    spyOnAllFunctions(annotationDeleteProcessor);
-
     annotationMergeProcessor = MockService(AnnotationMergeProcessor);
     spyOnAllFunctions(annotationMergeProcessor);
 
@@ -220,6 +210,12 @@ describe('CanvasManager', () => {
       get multiPageRunInfo() {
         return signal(undefined);
       },
+      get polarMode() {
+        return signal(false);
+      },
+      get pointText() {
+        return signal(false);
+      },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
     (sharedGraphicalTakeoffFacade.waitDrawingLoadedForAnnotations as jest.Mock).mockImplementation(() => {
@@ -259,9 +255,9 @@ describe('CanvasManager', () => {
     jest.spyOn(ActiveCanvas, 'absolutePan');
     jest.spyOn(ActiveCanvas, 'relativePan');
     jest.spyOn(ActiveCanvas, 'setZoom');
+    jest.spyOn(ActiveCanvas, 'fitToViewport');
     jest.spyOn(ActiveCanvas, 'zoomToPoint');
     jest.spyOn(ActiveCanvas, 'requestRenderAll');
-    jest.spyOn(ActiveCanvas, 'fitToViewport');
     jest.spyOn(ActiveCanvas, 'fitImageToViewport').mockImplementation();
     jest.spyOn(ActiveCanvas, 'applyBackgroundImageOptions');
     jest.spyOn(ActiveCanvas, 'setBackgroundImageAsync');
@@ -276,14 +272,8 @@ describe('CanvasManager', () => {
     jest.spyOn(ActiveCanvas, 'dispose').mockImplementation();
     jest.spyOn(ActiveCanvas, 'disposeFilterBackend');
 
-    CallbackInvoker.invoke = () => {};
-    jest.spyOn(CallbackInvoker, 'invoke').mockImplementation();
-    jest.spyOn(CallbackInvoker, 'invokeNotify').mockImplementation();
-    jest.spyOn(CallbackInvoker, 'setCallbackHandler').mockImplementation();
-
     jest.spyOn(Utilities, 'disableAll');
     jest.spyOn(Utilities, 'setCursors');
-    jest.spyOn(Utilities, 'showAnnotations');
 
     jest.spyOn(console, 'error').mockImplementation();
 
@@ -325,7 +315,6 @@ describe('CanvasManager', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        { provide: AnnotationDeleteProcessor, useValue: annotationDeleteProcessor },
         { provide: AnnotationMergeProcessor, useValue: annotationMergeProcessor },
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
         { provide: AnnotationObjectLoader, useValue: annotationObjectLoader },
@@ -364,7 +353,6 @@ describe('CanvasManager', () => {
   beforeEach(() => {
     initOptions = {
       snapAngles: Config.snapAngles,
-      callback: CallbackInvoker.invoke,
     };
     ActiveCanvas.detached = false;
   });
@@ -457,6 +445,38 @@ describe('CanvasManager', () => {
       await Promise.resolve();
       expect(utilities.setAllObjectsSelectionBehavior).toHaveBeenCalledTimes(2);
     });
+
+    it('should set polar mode', async () => {
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'polarMode').mockReturnValue(false);
+
+      TestBed.inject(CanvasManager);
+
+      await Promise.resolve(); // effect is executed after microtask
+      expect(PolarUtils.polarMode).toEqual(false);
+    });
+
+    it('should set point text', async () => {
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'pointText').mockReturnValue(false);
+
+      TestBed.inject(CanvasManager);
+
+      await Promise.resolve(); // effect is executed after microtask
+      expect(Config.showPointText).toEqual(false);
+    });
+
+    it('should bind object decorations when objects are available', async () => {
+      const objects = [{ id: 'someObjectId' }, { id: 'anotherObjectId' }];
+      (ActiveCanvas.canvas.getObjects as jest.Mock).mockImplementation(() => [...objects]);
+
+      const scale = { scaleType: ScaleType.Imperial } as Scale;
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'loadedDrawingScale').mockReturnValue(scale);
+
+      TestBed.inject(CanvasManager);
+
+      await Promise.resolve(); // effect is executed after microtask
+      expect(decoration.bindObjectDecorations).toHaveBeenCalledWith(objects, scale);
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+    });
   });
 
   describe('init', () => {
@@ -523,31 +543,10 @@ describe('CanvasManager', () => {
         canvasManager.init({
           polarCountEnabled: testCase,
           snapAngles: Config.snapAngles,
-          callback: CallbackInvoker.invoke,
         } as Parameters<CanvasManager['init']>[0]);
 
         expect(PolarUtils.polarCountEnabled).toEqual(Boolean(testCase));
       });
-    });
-
-    it('should not reset polar mode', () => {
-      const canvasManager = TestBed.inject(CanvasManager);
-      jest.spyOn(canvasManager, 'setPolarMode');
-
-      canvasManager.init({
-        snapAngles: Config.snapAngles,
-        callback: CallbackInvoker.invoke,
-        canvasId: 'annotationCanvas',
-      } as Parameters<CanvasManager['init']>[0]);
-
-      expect(canvasManager.setPolarMode).not.toHaveBeenCalledWith(false);
-    });
-
-    it('should set showPointText', () => {
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.init({ ...initOptions, showPointText: true });
-
-      expect(Config.showPointText).toBeTruthy();
     });
 
     it('should call setTextureSize to (re)set the default fabric texture size', () => {
@@ -604,12 +603,14 @@ describe('CanvasManager', () => {
     it('should set the ActiveTool.tool.paused property to true', () => {
       jest
         .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
-        .mockImplementation(signal({ name: AnnotationGroupType.linkedView, paused: false }));
+        .mockImplementation(
+          signal({ name: AnnotationGroupType.linkedView, currentStep: LinkedViewStep.firstLinkAdded, paused: false })
+        );
       const canvasManager = TestBed.inject(CanvasManager);
       canvasManager.pauseActiveTool();
 
       expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalledWith(
-        { name: AnnotationGroupType.linkedView, paused: true },
+        { name: AnnotationGroupType.linkedView, currentStep: LinkedViewStep.firstLinkAdded, paused: true },
         false
       );
     });
@@ -619,72 +620,17 @@ describe('CanvasManager', () => {
     it('should set the ActiveTool.tool.paused property to false', () => {
       jest
         .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
-        .mockImplementation(signal({ name: AnnotationGroupType.linkedView, paused: true }));
+        .mockImplementation(
+          signal({ name: AnnotationGroupType.linkedView, currentStep: LinkedViewStep.firstLinkAdded, paused: true })
+        );
       const canvasManager = TestBed.inject(CanvasManager);
       canvasManager.resumeActiveTool();
 
       expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalledWith(
-        { name: AnnotationGroupType.linkedView, paused: false },
+        { name: AnnotationGroupType.linkedView, currentStep: LinkedViewStep.firstLinkAdded, paused: false },
         false
       );
     });
-  });
-
-  describe('changeMode', () => {
-    beforeEach(() => {
-      ActiveCanvas.detached = false;
-      jest.spyOn(Utilities, 'showAnnotations').mockClear();
-    });
-
-    it('should change active mode with new value', () => {
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasMode').mockImplementation(signal<MODES>(MODES.pan));
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.changeMode(MODES.pan);
-      expect(Utilities.showAnnotations).toHaveBeenCalled();
-      expect(sharedGraphicalTakeoffFacade.changeCanvasMode).toHaveBeenCalledWith(MODES.select);
-    });
-
-    it('should change active mode to select when the same mode is called', () => {
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasMode').mockImplementation(signal<MODES>(MODES.pan));
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.changeMode(MODES.select);
-      expect(Utilities.showAnnotations).toHaveBeenCalled();
-      expect(sharedGraphicalTakeoffFacade.changeCanvasMode).toHaveBeenCalledWith(MODES.select);
-    });
-
-    [true, false].forEach((hideAnnotations) => {
-      it(`should ${
-        hideAnnotations ? 'not' : ''
-      } show annotations on canvas if tool is not autoCount and sharedGraphicalTakeoffFacade.areAnnotationsHidden = "${hideAnnotations}"`, () => {
-        jest.spyOn(sharedGraphicalTakeoffFacade, 'areAnnotationsHidden').mockReturnValue(hideAnnotations);
-        const canvasManager = TestBed.inject(CanvasManager);
-        canvasManager.changeMode(MODES.select);
-
-        if (hideAnnotations) {
-          expect(Utilities.showAnnotations).not.toHaveBeenCalled();
-        } else {
-          expect(Utilities.showAnnotations).toHaveBeenCalled();
-        }
-      });
-    });
-
-    [MODES.select].forEach((mode) =>
-      it(`should enable selection if mode is "${mode}"`, () => {
-        const canvasManager = TestBed.inject(CanvasManager);
-        canvasManager.changeMode(mode);
-        expect(ActiveCanvas.canvas.selection).toBe(true);
-      })
-    );
-
-    [MODES.pan].forEach((mode) =>
-      it(`should disable selection if mode is "${mode}"`, () => {
-        jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasMode').mockImplementation(signal<MODES>(mode));
-        ActiveCanvas.detached = true;
-        const canvasManager = TestBed.inject(CanvasManager);
-        canvasManager.changeMode(mode);
-        expect(ActiveCanvas.canvas.selection).toBe(false);
-      })
-    );
   });
 
   describe('cancelLinkToEstimatingStep', () => {
@@ -810,26 +756,6 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('hideAnnotations', () => {
-    it('should hide annotations', () => {
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.hideAnnotations();
-
-      expect(utilities.hideAnnotations).toHaveBeenCalled();
-      expect(sharedGraphicalTakeoffFacade.hideAnnotations).toHaveBeenCalled();
-    });
-  });
-
-  describe('showAnnotations', () => {
-    it('should show annotations', () => {
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.showAnnotations();
-
-      expect(Utilities.showAnnotations).toHaveBeenCalled();
-      expect(sharedGraphicalTakeoffFacade.showAnnotations).toHaveBeenCalled();
-    });
-  });
-
   describe('hideAnnotationsByTakeoffIdsOnCanvas', () => {
     it('should hide all objects including decorations', () => {
       // This is intended to cover the scenario of MEPLE-4035.
@@ -902,82 +828,47 @@ describe('CanvasManager', () => {
       });
       expect(result).toEqual(expected);
     });
-  });
 
-  describe('resetZoom', () => {
-    it('it should reset zoom for each canvas', () => {
-      jest.spyOn(ActiveCanvas, 'setZoom').mockImplementation();
+    it('it should throw error when enlivened is falsy', () => {
+      jest.spyOn(fabric.util, 'getKlass').mockImplementation((type) => {
+        if (!spies.fabric.util.getKlass[type]) {
+          spies.fabric.util.getKlass[type] = {};
+        }
+        if (!spies.fabric.util.getKlass[type].fromObject) {
+          spies.fabric.util.getKlass[type].fromObject = jest
+            .fn()
+            .mockName(`[${type}]fromObject`)
+            .mockImplementation((o, cb) => cb(undefined));
+        }
+
+        return { fromObject: spies.fabric.util.getKlass[type].fromObject };
+      });
+      const annotationObject = { objects: buildDocs(2) as (Annotation & { order: number })[] };
+
       const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.resetZoom();
+      canvasManager.enlivenObjects(annotationObject.objects);
 
-      expect(ActiveCanvas.setZoom).toHaveBeenCalledWith(1);
-    });
-  });
-
-  describe('changeZoom', () => {
-    beforeEach(() => {
-      jest.spyOn(ActiveCanvas, 'zoomToPoint').mockImplementation().mockClear();
-    });
-
-    it('should zoom in to center point if given a positive step', () => {
-      (ActiveCanvas.backgroundCanvas.getZoom as jest.Mock).mockReturnValue(1.25);
-      ActiveCanvas.backgroundCanvas.width = 800;
-      ActiveCanvas.backgroundCanvas.height = 600;
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.changeZoom(1.25);
-
-      expect(ActiveCanvas.zoomToPoint).toHaveBeenCalledWith(new fabric.Point(400, 300), 1.5625);
-    });
-
-    it('should zoom out from center point if given a negative step', () => {
-      (ActiveCanvas.backgroundCanvas.getZoom as jest.Mock).mockReturnValue(1.5625);
-      ActiveCanvas.backgroundCanvas.width = 800;
-      ActiveCanvas.backgroundCanvas.height = 600;
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.changeZoom(-1.25);
-
-      expect(ActiveCanvas.zoomToPoint).toHaveBeenCalledWith(new fabric.Point(400, 300), 1.25);
-    });
-
-    it('should not change zoom if given step is 0', () => {
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.changeZoom(0);
-
-      expect(ActiveCanvas.zoomToPoint).not.toHaveBeenCalled();
+      expect(TestBed.inject(Logger).error).toHaveBeenCalledWith(
+        'Failed to enliven deserialized annotation object.',
+        new Error('Enlivened object is falsy.')
+      );
     });
   });
 
   describe('setDrawingView', () => {
-    it('should call setView if drawingId matches loaded drawingId without invoking CallbackInvoker', () => {
+    it('should call setView if drawingId matches loaded drawingId', () => {
       const canvasManager = TestBed.inject(CanvasManager);
       const setViewSpy = jest.spyOn(canvasManager, 'setView');
       const viewport = { a: 1, tx: 2, ty: 3 };
+      const drawingViewport = { drawingId: 'test', viewport };
       jest.spyOn(ActiveCanvas, 'setPosition').mockImplementation();
-      jest.spyOn(CallbackInvoker, 'invoke').mockClear();
 
       jest.spyOn(sharedGraphicalTakeoffFacade, 'loadedDrawingId').mockImplementation(signal('test'));
 
-      canvasManager.setDrawingView('test', viewport);
+      canvasManager.setDrawingView(drawingViewport);
 
       expect(setViewSpy).toHaveBeenCalledWith(viewport);
-      expect(CallbackInvoker.invoke).not.toHaveBeenCalled();
       expect(ActiveCanvas.relativePan).not.toHaveBeenCalled();
-    });
-
-    it('should invoke the changeDrawing callback if drawingId does not match loaded drawingId', () => {
-      const canvasManager = TestBed.inject(CanvasManager);
-      const setViewSpy = jest.spyOn(canvasManager, 'setView');
-      const viewport = { a: 1, tx: 2, ty: 3 };
-
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'loadedDrawingId').mockImplementation(signal('not-match'));
-
-      canvasManager.setDrawingView('drawingId', viewport);
-
-      expect(setViewSpy).not.toHaveBeenCalled();
-      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(
-        CANVAS_CALLBACK_NAME.changeDrawingCallBack,
-        'drawingId'
-      );
     });
   });
 
@@ -995,11 +886,6 @@ describe('CanvasManager', () => {
   });
 
   describe('setViewport', () => {
-    beforeEach(() => {
-      const canvasManager = TestBed.inject(CanvasManager);
-      jest.spyOn(canvasManager, 'fitToViewport');
-    });
-
     it('should set viewport for each canvas and fit to viewport', () => {
       const viewport = {
         width: 1000,
@@ -1034,42 +920,6 @@ describe('CanvasManager', () => {
           height: viewport.height,
         });
       });
-    });
-  });
-
-  describe('fitToViewport()', () => {
-    it('should call fitToViewport from ActiveCanvas', () => {
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.fitToViewport();
-
-      expect(ActiveCanvas.fitToViewport).toHaveBeenCalled();
-    });
-  });
-
-  describe('setActualSize', () => {
-    it('if background image is set, it should position to top left', () => {
-      ActiveCanvas.backgroundCanvas.backgroundImage = {
-        width: 4032,
-        height: 2880,
-        top: 75,
-        left: 150,
-        scaleX: 1.25,
-        scaleY: 1.25,
-      } as fabric.Image;
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.setActualSize();
-
-      const expectedPosition: PositionSettings = { scale: 1, x: 2370, y: 1725 };
-      expect(ActiveCanvas.setPosition).toHaveBeenCalledWith(expectedPosition);
-    });
-
-    it('if background image is NOT set, it should position to origin (0,0)', () => {
-      ActiveCanvas.backgroundCanvas.backgroundImage = null;
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.setActualSize();
-
-      const expectedPosition: PositionSettings = { scale: 1, x: 0, y: 0 };
-      expect(ActiveCanvas.setPosition).toHaveBeenCalledWith(expectedPosition);
     });
   });
 
@@ -1111,6 +961,61 @@ describe('CanvasManager', () => {
         overlayMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
         activeColor: '#id8946',
         overlayColor: '#rd1234',
+        overlayRotation: -90,
+      });
+
+      expect(ActiveCanvas.setOverlayImageAsync).toHaveBeenCalledWith('revised.image.url', {
+        crossOrigin: 'anonymous',
+        globalCompositeOperation: 'multiply',
+      });
+      expect(ActiveCanvas.setCanvasTextureSize).toHaveBeenCalledWith([backgroundImage, overlayImage]);
+      expect(ActiveCanvas.applyOverlayImageOptions).toHaveBeenCalledWith(
+        { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+        -90,
+        '#rd1234',
+        1
+      );
+
+      const afterImageLoadedCallback = await canvasBackgroundManager.afterDefaultImageLoadedCallback$
+        .pipe(take(1))
+        .toPromise();
+      afterImageLoadedCallback(backgroundImage);
+      expect(ActiveCanvas.removeImageColorFilters).toHaveBeenCalledWith(backgroundImage);
+      expect(ActiveCanvas.applyColorToImage).toHaveBeenCalledWith(backgroundImage, '#id8946');
+    });
+
+    it('should load the overlay image but set the rotation to 0 if overlayRotation is falsy', async () => {
+      const backgroundImage = {
+        left: 150,
+        top: 75,
+        width: 4032,
+        height: 2880,
+        originX: 'center',
+        originY: 'center',
+      } as fabric.Image;
+
+      const overlayImage = {
+        left: 200,
+        top: 150,
+        width: 2048,
+        height: 4096,
+        originX: 'center',
+        originY: 'center',
+        dispose: jest.fn().mockName('overlayImage.dispose') as any,
+      } as fabric.Image;
+
+      const canvasManager = TestBed.inject(CanvasManager);
+      canvasManager.init(initOptions);
+      ActiveCanvas.backgroundCanvas.backgroundImage = backgroundImage;
+      ActiveCanvas.backgroundCanvas.overlayImage = overlayImage;
+
+      await canvasManager.setOverlayImage({
+        invertOverlayMatrix: false,
+        overlayDrawingPath: 'revised.image.url',
+        overlayMatrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+        activeColor: '#id8946',
+        overlayColor: '#rd1234',
+        overlayRotation: null,
       });
 
       expect(ActiveCanvas.setOverlayImageAsync).toHaveBeenCalledWith('revised.image.url', {
@@ -1264,7 +1169,6 @@ describe('CanvasManager', () => {
           resolve();
         });
       });
-      jest.spyOn(canvasManager, 'fitToViewport');
 
       ActiveCanvas.zoom$ = of(5); // zoom > 1, should prefer pdf if overlay is off
       canvasManager.init(initOptions);
@@ -1324,6 +1228,13 @@ describe('CanvasManager', () => {
         expect(canvasManager.resumeActiveTool).toHaveBeenCalled();
       })
     );
+
+    it(`should change the canvas mode with ${MODES.select}`, () => {
+      const canvasManager = TestBed.inject(CanvasManager);
+      canvasManager.endRun(true);
+
+      expect(sharedGraphicalTakeoffFacade.changeCanvasMode).toHaveBeenCalledWith(MODES.select);
+    });
   });
 
   describe('undoInRun()', () => {
@@ -1337,18 +1248,9 @@ describe('CanvasManager', () => {
   });
 
   describe('setElevation()', () => {
-    it('should set elevation value', () => {
+    it(`it should fire setElevation for each canvas`, () => {
       const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.setElevation(10);
-
-      expect(sharedGraphicalTakeoffFacade.setElevationValue).toHaveBeenCalledWith(10);
-    });
-  });
-
-  describe('sendElevationChange()', () => {
-    it(`it should fire sendElevationChange for each canvas`, () => {
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.sendElevationChange(1);
+      canvasManager.setElevation(1);
 
       expect(ActiveCanvas.canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.setElevation, { elevation: 1 });
       expect(ActiveCanvas.foregroundCanvas.fire).toHaveBeenCalledWith(Constants.EVENTS.setElevation, { elevation: 1 });
@@ -1417,17 +1319,12 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('calibrateScaleMode()', () => {
+  describe('setCalibrationKnownLength()', () => {
     it('should disable annotations on canvas', () => {
       const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.calibrateScaleMode({} as CalibrationKnownLength);
+      canvasManager.setCalibrationKnownLength({} as CalibrationKnownLength);
 
-      expect(Utilities.disableAll).toHaveBeenCalled();
       expect(ActiveCanvas.knownLength).toEqual({} as CalibrationKnownLength);
-      expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalledWith(
-        { name: scaleCalibrationToolName },
-        false
-      );
     });
   });
 
@@ -1487,38 +1384,7 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('cleanupCalibration()', () => {
-    it('should enable annotations on canvas', () => {
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.cleanupCalibration();
-
-      expect(ActiveCanvas.canvas.fire).toHaveBeenCalledWith(Constants.EVENTS.cleanupCalibration);
-      expect(utilities.setAllObjectsSelectionBehavior).toHaveBeenCalled();
-    });
-  });
-
-  describe('connectObject()', () => {
-    it('should set connections on annotation', () => {
-      const annotation = {
-        id: 'annotationId',
-      };
-
-      const connections: ObjectConnection[] = [
-        { attach: 'start', line: { id: 'lineId' } as ConnectableLine },
-        { attach: 'end', line: { id: 'lineId' } as ConnectableLine },
-      ];
-
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.connectObject(annotation, connections);
-      expect(connection.connect).toHaveBeenCalledWith(annotation as Partial<ConnectedObject>, connections);
-    });
-  });
-
   describe('loadDrawing', () => {
-    beforeEach(() => {
-      const canvasManager = TestBed.inject(CanvasManager);
-      jest.spyOn(canvasManager, 'fitToViewport').mockClear();
-    });
     [null, undefined].forEach(function (value) {
       it(`should set scale for scale = ${value}`, async function () {
         const drawing = {
@@ -1580,26 +1446,28 @@ describe('CanvasManager', () => {
       } as Drawing;
 
       const nextView = { a: 2.64, tx: 54, ty: 578 };
+      const drawingViewport = { drawingId: 'nextDrawing', viewport: nextView };
 
       const canvasManager = TestBed.inject(CanvasManager);
       (canvasBackgroundManager.loadBackground as jest.Mock).mockReturnValue(true);
       jest.spyOn(canvasManager, 'setView').mockClear();
       jest.spyOn(ActiveCanvas, 'setPosition').mockImplementation();
+      jest.spyOn(ActiveCanvas, 'fitToViewport').mockClear();
 
-      canvasManager.setDrawingView('nextDrawing', nextView);
+      canvasManager.setDrawingView(drawingViewport);
 
       await canvasManager.loadDrawing(drawing);
 
       expect(canvasManager.setView).toHaveBeenCalledWith(nextView);
-      expect(canvasManager.fitToViewport).not.toHaveBeenCalled();
+      expect(ActiveCanvas.fitToViewport).not.toHaveBeenCalled();
 
       jest.spyOn(canvasManager, 'setView').mockClear();
-      jest.spyOn(canvasManager, 'fitToViewport').mockClear();
+      jest.spyOn(ActiveCanvas, 'fitToViewport').mockClear();
 
       await canvasManager.loadDrawing(drawing);
 
       expect(canvasManager.setView).not.toHaveBeenCalled();
-      expect(canvasManager.fitToViewport).toHaveBeenCalled();
+      expect(ActiveCanvas.fitToViewport).toHaveBeenCalled();
     });
 
     it('should not call fitToViewport id the background was already set', async function () {
@@ -1631,14 +1499,14 @@ describe('CanvasManager', () => {
 
       await canvasManager.loadDrawing(drawing);
 
-      expect(canvasManager.fitToViewport).toHaveBeenCalled();
+      expect(ActiveCanvas.fitToViewport).toHaveBeenCalled();
 
-      jest.spyOn(canvasManager, 'fitToViewport').mockClear();
+      jest.spyOn(ActiveCanvas, 'fitToViewport').mockClear();
       (canvasBackgroundManager.loadBackground as jest.Mock).mockReturnValue(false);
 
       await canvasManager.loadDrawing(drawing);
 
-      expect(canvasManager.fitToViewport).not.toHaveBeenCalled();
+      expect(ActiveCanvas.fitToViewport).not.toHaveBeenCalled();
     });
 
     it('should call sharedGraphicalTakeoffFacade.setLoadedDrawing before setCanvasTool - see HON-19891', async function () {
@@ -1832,94 +1700,6 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('toggleAutoCountResults', () => {
-    it('should invoke CallbackInvoker with toggleAutoCountResults', () => {
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.toggleAutoCountResults();
-      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.toggleAutoCountResultsCallback);
-    });
-  });
-
-  describe('setPolarMode', () => {
-    beforeEach(() => {
-      PolarUtils.polarMode = false;
-    });
-
-    [true, false].forEach((value) => {
-      it('should activate/inactivate polar mode', () => {
-        const canvasManager = TestBed.inject(CanvasManager);
-        canvasManager.setPolarMode(value);
-
-        expect(sharedGraphicalTakeoffFacade.setPolarMode).toHaveBeenCalledWith(value);
-        expect(PolarUtils.polarMode).toEqual(value);
-      });
-    });
-  });
-
-  describe('togglePointText', () => {
-    it('should activate/inactivate pointText mode', () => {
-      const objects = [{ id: 'someObjectId' }, { id: 'anotherObjectId' }];
-
-      (ActiveCanvas.canvas.getObjects as jest.Mock).mockImplementation(() => [...objects]);
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.togglePointText(true);
-      jest.spyOn(canvasManager, 'bindObjectDecorations');
-
-      canvasManager.bindObjectDecorations();
-
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-
-      expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
-      expect(sharedGraphicalTakeoffFacade.setPointText).toHaveBeenCalledWith(true);
-    });
-
-    it('should not call bindObjectDecorations ', () => {
-      (ActiveCanvas.canvas.getObjects as jest.Mock).mockImplementation(() => undefined);
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.togglePointText(true);
-      jest.spyOn(canvasManager, 'bindObjectDecorations');
-
-      expect(ActiveCanvas.canvas.requestRenderAll).not.toHaveBeenCalled();
-
-      expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
-      expect(sharedGraphicalTakeoffFacade.setPointText).toHaveBeenCalledWith(true);
-    });
-  });
-
-  describe('toggleDebugTools', () => {
-    it('should invoke CallbackInvoker with toggleDebugTools', () => {
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.toggleDebugTools();
-      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.toggleDebugToolsCallback);
-    });
-  });
-
-  describe('setAddersAndElevationModeOnCanvas', () => {
-    it(`should set ActiveCanvas adderElevationMode`, () => {
-      ActiveCanvas.isInAdderMode = false;
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.setAdderModeOnCanvas(true);
-      expect(ActiveCanvas.isInAdderMode).toEqual(true);
-    });
-  });
-
-  describe('toggleAddersAndElevationsMode', () => {
-    it(`should invoke addersOrElevationsModeCallback`, () => {
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.toggleAddersAndElevationsMode();
-      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.addersOrElevationsModeCallback);
-    });
-  });
-
-  describe('setAdderValue()', () => {
-    it('should set the canvas adder value to the passed in argument value', () => {
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.setAdderValue(89.41);
-
-      expect(ActiveCanvas.adderValue).toEqual(89.41);
-    });
-  });
-
   describe('updateObjectsNoteText', () => {
     it('should save objects with updated label value', () => {
       let groupObj1: { groupId: string; id: string; text: string; set: any; dirty: boolean; type: string };
@@ -2072,8 +1852,7 @@ describe('CanvasManager', () => {
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
     });
 
-    it('should callback to calibrate scale with updated calibrated detail scale', () => {
-      const invokeSpy = jest.spyOn(CallbackInvoker, 'invokeCalibrateWorkspaceCallback');
+    it('should set the canvas too as scale calibration with updated calibrated detail scale', () => {
       groupObj2 = {
         groupId: 'gid2',
         id: 'go2',
@@ -2089,7 +1868,7 @@ describe('CanvasManager', () => {
       };
       const canvasManager = TestBed.inject(CanvasManager);
       canvasManager.updateObjectDetailScale(properties);
-      expect(invokeSpy).toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalled();
     });
   });
 
@@ -3168,15 +2947,6 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('showAnnotations', () => {
-    it('should show annotations on canvas', () => {
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.showAnnotations();
-
-      expect(Utilities.showAnnotations).toHaveBeenCalled();
-    });
-  });
-
   describe('removeReviewAnnotations', () => {
     it('should set review on drawing on false', () => {
       const canvasManager = TestBed.inject(CanvasManager);
@@ -3439,7 +3209,7 @@ describe('CanvasManager', () => {
       expect(addImgSpy.mock.calls[0]).toEqual([<any>originalImg]);
       expect(addImgSpy.mock.calls[1]).toEqual([<any>revisedImg]);
 
-      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.resetViewportCallback);
+      expect(sharedGraphicalTakeoffFacade.calculateCanvasViewPort).toHaveBeenCalled();
     });
 
     it(`should adjust the images position if revised image transformation is only an x and y change,
@@ -3526,7 +3296,7 @@ describe('CanvasManager', () => {
       expect(addImgSpy.mock.calls[0]).toEqual([<any>originalImg]);
       expect(addImgSpy.mock.calls[1]).toEqual([<any>revisedImg]);
 
-      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.resetViewportCallback);
+      expect(sharedGraphicalTakeoffFacade.calculateCanvasViewPort).toHaveBeenCalled();
     });
 
     it(`should set the canvas size to the sum of the height of original image and revised image height if the height is greater than the width
@@ -3736,10 +3506,10 @@ describe('CanvasManager', () => {
       expect(addImgSpy.mock.calls[0]).toEqual([<any>originalImg]);
       expect(addImgSpy.mock.calls[1]).toEqual([<any>revisedImg]);
 
-      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.resetViewportCallback);
+      expect(sharedGraphicalTakeoffFacade.calculateCanvasViewPort).toHaveBeenCalled();
     });
 
-    it('should call the dialog service if the originalImage is undefined and invoke cancelDrawingCompareCallBack upon confirmation of notification', async () => {
+    it('should call the dialog service if the revisedImage is undefined', async () => {
       const transformMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
       const originalMatrix = { a: 2, b: 3, c: 4, d: 5, tx: 6, ty: 7 };
       const drawingsConfig = <any>{
@@ -3786,16 +3556,19 @@ describe('CanvasManager', () => {
       const configureSpy = drawingCompareProcessor.configureImages as jest.Mock;
       configureSpy.mockReturnValue([originalImageConfig, revisedImageConfig]);
       const loadImageSpy = drawingCompareProcessor.loadImage as jest.Mock;
-      loadImageSpy.mockReturnValueOnce(Promise.resolve(<any>revisedImg)).mockReturnValueOnce(Promise.reject());
+      loadImageSpy
+        .mockReturnValueOnce(Promise.resolve(<any>revisedImg))
+        .mockReturnValueOnce(Promise.reject(new Error('😥')));
       jest.spyOn(ActiveCanvas, 'fitImageToViewport').mockClear();
 
       expect(await canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix)).toBe(false);
 
       expect(confirmSpy).toHaveBeenCalledTimes(1);
       expect(ActiveCanvas.fitImageToViewport).not.toHaveBeenCalled();
+      expect(TestBed.inject(Logger).error).toHaveBeenCalledWith('Revised image could not be loaded', new Error('😥'));
     });
 
-    it('should call the dialog service if the revisedImage is undefined and invoke cancelDrawingCompareCallBack upon confirmation of notification', async () => {
+    it('should call the dialog service if the originalImage is undefined', async () => {
       const transformMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
       const originalMatrix = { a: 2, b: 3, c: 4, d: 5, tx: 6, ty: 7 };
       const drawingsConfig = <any>{
@@ -3841,12 +3614,15 @@ describe('CanvasManager', () => {
       const configureSpy = drawingCompareProcessor.configureImages as jest.Mock;
       configureSpy.mockReturnValue([originalImageConfig, revisedImageConfig]);
       const loadImageSpy = (drawingCompareProcessor.loadImage as jest.Mock).mockImplementation();
-      loadImageSpy.mockReturnValueOnce(Promise.reject()).mockReturnValueOnce(Promise.resolve(<any>revisedImg));
+      loadImageSpy
+        .mockReturnValueOnce(Promise.reject(new Error('😥')))
+        .mockReturnValueOnce(Promise.resolve(<any>revisedImg));
 
       expect(await canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix)).toBe(false);
 
       expect(confirmSpy).toHaveBeenCalledTimes(1);
       expect(ActiveCanvas.fitImageToViewport).not.toHaveBeenCalled();
+      expect(TestBed.inject(Logger).error).toHaveBeenCalledWith('Original image could not be loaded', new Error('😥'));
     });
 
     it('should do nothing upon negative confirmation of notification with image undefined (this should never happen)', async () => {
@@ -3880,13 +3656,11 @@ describe('CanvasManager', () => {
       configureSpy.mockReturnValue([originalImageConfig, revisedImageConfig]);
       const loadImageSpy = drawingCompareProcessor.loadImage as jest.Mock;
       loadImageSpy.mockReturnValueOnce(Promise.reject()).mockReturnValueOnce(Promise.reject());
-      jest.spyOn(CallbackInvoker, 'invokeNotify').mockClear();
 
       await canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix);
 
       expect(confirmSpy).toHaveBeenCalledTimes(1);
       expect(ActiveCanvas.fitImageToViewport).not.toHaveBeenCalled();
-      expect(CallbackInvoker.invokeNotify).not.toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.cancelDrawingCompareCallBack);
     });
 
     it('should fit the viewport to the revised image if its width is larger than the original image', async () => {
@@ -4016,23 +3790,21 @@ describe('CanvasManager', () => {
     });
 
     it('should throw error if textureSize is to large', () => {
-      const consoleErrorSpy = jest.spyOn(console, 'error');
       jest.spyOn(fabric, 'isWebglSupported').mockReturnValue(false);
 
       const canvasManager = TestBed.inject(CanvasManager);
       canvasManager.setTextureSize(60000);
 
-      expect(consoleErrorSpy).toHaveBeenCalledWith('Unsupported textureSize, failed with size 60000');
+      expect(TestBed.inject(Logger).error).toHaveBeenCalledWith('Unsupported textureSize, failed with size 60000');
     });
 
     it('should NOT throw error if textureSize is NOT to large', () => {
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockClear();
       jest.spyOn(fabric, 'isWebglSupported').mockReturnValue(true);
 
       const canvasManager = TestBed.inject(CanvasManager);
       canvasManager.setTextureSize(2048);
 
-      expect(consoleErrorSpy).not.toHaveBeenCalled();
+      expect(TestBed.inject(Logger).error).not.toHaveBeenCalled();
     });
   });
 
@@ -4115,16 +3887,6 @@ describe('CanvasManager', () => {
     });
   });
 
-  describe('toggleCrosshair', () => {
-    [true, false].forEach((status) =>
-      it(`should set crosshair mode as ${status}`, () => {
-        const canvasManager = TestBed.inject(CanvasManager);
-        canvasManager.toggleCrosshair(status);
-        expect(sharedGraphicalTakeoffFacade.toggleIsCrossHairEnabled).toHaveBeenCalledWith(status);
-      })
-    );
-  });
-
   describe('updateObjectLengthById', () => {
     it('should save objects with updated counted value', () => {
       let groupObj1: { groupId: string; id: string; counted: boolean; set: any; dirty: boolean };
@@ -4164,15 +3926,6 @@ describe('CanvasManager', () => {
       jest.spyOn(Selector, 'getObjectGroup').mockClear();
       canvasManager.updateObjectLengthById(properties);
       expect(Selector.getObjectGroup).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('nextOnDrawingCompare()', () => {
-    it('should invoke notify of "nextOnDrawingCompareCallBack"', () => {
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.nextOnDrawingCompare();
-
-      expect(CallbackInvoker.invokeNotify).toHaveBeenCalledWith(CANVAS_CALLBACK_NAME.nextOnDrawingCompareCallBack);
     });
   });
 
@@ -4401,7 +4154,6 @@ describe('CanvasManager', () => {
       jest.spyOn(canvasManager, 'updateAnnotationVersion');
       jest.spyOn(canvasManager, 'bindConnectedObjects');
       jest.spyOn(canvasManager, 'bindObjectDecorations');
-      jest.spyOn(canvasManager, 'toggleShadows');
       jest.spyOn(canvasManager, 'disableAllTakeoffSelection');
       jest.spyOn(canvasManager, 'disableSelectionByGroupType');
 
@@ -4558,7 +4310,9 @@ describe('CanvasManager', () => {
       expect(sharedGraphicalTakeoffFacade.annotationsLoaded).toHaveBeenCalled();
     });
 
-    it('should NOT load annotations if drawing was NOT loaded (see scenario of HON-22361)', async function () {
+    it('should NOT load annotations if drawing was NOT loaded (see scenario of HON-22361)', async () => {
+      jest.useFakeTimers();
+
       const oldObjects = AnnotationsHelper.generateAnnotationObjects.connectedLine(2, 'og', {
         takeoffId: 'tid1',
       });
@@ -4576,10 +4330,13 @@ describe('CanvasManager', () => {
       (ActiveCanvas.canvas.getObjects as jest.Mock).mockReturnValue(oldCanvasObjects);
       (ActiveCanvas.canvas.getActiveObjects as jest.Mock).mockReturnValue([oldObjects[0]]);
       const canvasManager = TestBed.inject(CanvasManager);
-      jest.spyOn(canvasManager, 'bindObjectDecorations');
+
+      jest.spyOn(canvasManager, 'bindObjectDecorations').mockClear(); // call count starts with 1
       jest.spyOn(canvasManager, 'bindConnectedObjects');
 
       await canvasManager.loadAnnotations(objects);
+
+      await jest.runAllTimersAsync();
 
       expect(ActiveCanvas.canvas.remove).toHaveBeenCalledWith(...oldCanvasObjects);
       expect(ActiveCanvas.requestRenderAll).toHaveBeenCalled();
@@ -4588,6 +4345,8 @@ describe('CanvasManager', () => {
       expect(canvasManager.bindObjectDecorations).not.toHaveBeenCalled();
       expect(canvasManager.bindConnectedObjects).not.toHaveBeenCalled();
       expect(sharedGraphicalTakeoffFacade.annotationsLoaded).not.toHaveBeenCalled();
+
+      jest.useRealTimers();
     });
 
     it('should not remove any review circles', async () => {
@@ -4618,56 +4377,6 @@ describe('CanvasManager', () => {
         oldAnnotationObjects[1],
         oldAnnotationObjects[2]
       );
-    });
-  });
-
-  describe('resetTakeoffSelectionBehavior', () => {
-    it(`should enable all takeoff annotations`, () => {
-      const objects = [
-        {
-          id: 'someObjectId',
-          locked: true,
-          set: jest
-            .fn()
-            .mockName('obj.set')
-            .mockImplementation(function (props) {
-              return Object.assign(this, props);
-            }),
-        },
-      ];
-      (ActiveCanvas.canvas.getObjects as jest.Mock).mockReturnValue([...objects]);
-      (annotationObjectInfo.isLinked as jest.Mock).mockReturnValue(true);
-
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.resetTakeoffSelectionBehavior();
-
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      expect(utilities.setObjectSelectionBehavior).toHaveBeenCalled();
-      expect(objects[0].locked).toEqual(true); // should not change locked state
-    });
-
-    it('should do nothing if takeoff annotations are not linked', () => {
-      const objects = [
-        {
-          id: 'someObjectId',
-          locked: true,
-          set: jest
-            .fn()
-            .mockName('obj.set')
-            .mockImplementation(function (props) {
-              return Object.assign(this, props);
-            }),
-        },
-      ];
-      (ActiveCanvas.canvas.getObjects as jest.Mock).mockReturnValue([...objects]);
-      (annotationObjectInfo.isLinked as jest.Mock).mockReturnValue(false);
-
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.resetTakeoffSelectionBehavior();
-
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
-      expect(utilities.setObjectSelectionBehavior).not.toHaveBeenCalled();
-      expect(objects[0].locked).toEqual(true);
     });
   });
 
@@ -4735,72 +4444,6 @@ describe('CanvasManager', () => {
       expect(objects[0].hasControls).toEqual(true);
       expect(objects[0].hasBorders).toEqual(true);
       expect(objects[0].locked).toEqual(false);
-    });
-  });
-
-  describe('disableAnnotationGroupSelection', () => {
-    beforeEach(() => {
-      const canvasManager = TestBed.inject(CanvasManager);
-      jest.spyOn(canvasManager, 'clearSelection');
-    });
-
-    it(`should disable all annotations from an annotation group`, () => {
-      const annotationGroupId = 'groupId1';
-      const objects = [
-        {
-          id: 'someObjectId1',
-          groupId: annotationGroupId,
-          selectable: true,
-          hasControls: true,
-          hasBorders: true,
-          set: jest
-            .fn()
-            .mockName('obj.set')
-            .mockImplementation(function (props) {
-              return Object.assign(this, props);
-            }),
-        },
-      ];
-      (ActiveCanvas.canvas.getObjects as jest.Mock).mockReturnValue([...objects]);
-
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.disableAnnotationGroupSelection(annotationGroupId);
-
-      expect(canvasManager.clearSelection).toHaveBeenCalledTimes(1);
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalledTimes(1);
-      expect(objects[0].selectable).toEqual(false);
-      expect(objects[0].hasControls).toEqual(false);
-      expect(objects[0].hasBorders).toEqual(false);
-    });
-
-    it('should do nothing if the annotationGroupId is not found', () => {
-      const annotationGroupId = 'groupId1';
-      const objects = [
-        {
-          id: 'someObjectId',
-          groupId: 'groupId2',
-          selectable: true,
-          hasControls: true,
-          hasBorders: true,
-          locked: false,
-          set: jest
-            .fn()
-            .mockName('obj.set')
-            .mockImplementation(function (props) {
-              return Object.assign(this, props);
-            }),
-        },
-      ];
-      (ActiveCanvas.canvas.getObjects as jest.Mock).mockReturnValue([...objects]);
-
-      const canvasManager = TestBed.inject(CanvasManager);
-      canvasManager.disableAnnotationGroupSelection(annotationGroupId);
-
-      expect(canvasManager.clearSelection).toHaveBeenCalledTimes(1);
-      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalledTimes(1);
-      expect(objects[0].selectable).toEqual(true);
-      expect(objects[0].hasControls).toEqual(true);
-      expect(objects[0].hasBorders).toEqual(true);
     });
   });
 
@@ -5118,6 +4761,8 @@ describe('CanvasManager', () => {
         id: 'annotationGroupId',
       };
       const canvasManager = TestBed.inject(CanvasManager);
+      jest.clearAllMocks();
+
       canvasManager.restoreAnnotationGroup(annotationGroup);
 
       expect(utilities.selectObjectsByGroup).toHaveBeenCalledExactlyOnceWith(annotationGroup.id);
@@ -5138,6 +4783,8 @@ describe('CanvasManager', () => {
         id: null,
       } as AnnotationGroup;
       const canvasManager = TestBed.inject(CanvasManager);
+      jest.clearAllMocks();
+
       canvasManager.restoreAnnotationGroup(annotationGroup);
 
       expect(utilities.selectObjectsByGroup).toHaveBeenCalledTimes(2);

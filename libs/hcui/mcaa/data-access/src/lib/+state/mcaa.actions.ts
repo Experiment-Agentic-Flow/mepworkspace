@@ -1,5 +1,5 @@
 import { createAction, union } from '@ngrx/store';
-import { McaaAuthDetails } from '../models/mcaa-auth-details.model';
+import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/models';
 
 export const authenticateMcaaToken = createAction(
   '[MCAA] AUTHENTICATE_MCAA_TOKEN',

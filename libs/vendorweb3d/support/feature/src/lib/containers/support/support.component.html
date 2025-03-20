@@ -1,10 +1,12 @@
 <div class="support-container">
-  <mep-general-page-header>
-    <mep-search-bar
-      [placeHolder]="defaultSearchPlaceholder"
-      (startSearch)="startSearchProcess($event)">
-    </mep-search-bar>
-  </mep-general-page-header>
+  <div class="header-wrapper">
+    <mep-general-page-header>
+      <mep-search-bar
+        [placeHolder]="defaultSearchPlaceholder"
+        (startSearch)="startSearchProcess($event)">
+      </mep-search-bar>
+    </mep-general-page-header>
+  </div>
 
   <div class="content-container">
     <router-outlet></router-outlet>

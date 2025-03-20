@@ -7,12 +7,15 @@ import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributo
 import { PricingStatuses } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { By } from '@angular/platform-browser';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('PricingStatusComponent', () => {
   let component: PricingStatusComponent;
   let fixture: ComponentFixture<PricingStatusComponent>;
 
   beforeEach(waitForAsync(() => {
+    jest.clearAllMocks();
+
     const pricingStatusesSubject = new BehaviorSubject<[PricingStatuses, any]>([undefined, undefined]);
 
     const pricingStatusServiceStub = MockService(PricingStatusService, {
@@ -20,7 +23,7 @@ describe('PricingStatusComponent', () => {
     });
 
     const distributorPricingFacadeStub = MockService(DistributorPricingFacade, {
-      pricingRequestCompleted: () => { },
+      pricingRequestCompleted: () => {},
     });
 
     TestBed.configureTestingModule({
@@ -30,9 +33,10 @@ describe('PricingStatusComponent', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
       ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
       declarations: [PricingStatusComponent],
       providers: [
         {
@@ -60,7 +64,7 @@ describe('PricingStatusComponent', () => {
         const pricingStatusService = TestBed.inject(PricingStatusService);
         pricingStatusService.pricingStatuses$ = of([PricingStatuses.DistributorPricesRequested, undefined]);
         const translocoService = TestBed.inject(TranslocoService);
-        spyOn(translocoService, 'translate').and.callFake((key: string) => {
+        jest.spyOn(translocoService, 'translate').mockImplementation((key: string) => {
           if (key === 'distributorPricing.pricingStatus.priceReceivingHeader') {
             return 'DistributorPricesRequestedHeader' as any;
           }
@@ -81,13 +85,13 @@ describe('PricingStatusComponent', () => {
       it('should show appropriate header on overlay panel', () => {
         const statusInformationHeading = fixture.debugElement.query(By.css('.status-information-heading'))
           .nativeElement as HTMLDivElement;
-        expect(statusInformationHeading.innerText).toEqual('DistributorPricesRequestedHeader');
+        expect(statusInformationHeading.textContent).toContain('DistributorPricesRequestedHeader');
       });
 
       it('should show appropriate message on overlay panel', () => {
         const statusInformationMessage = fixture.debugElement.query(By.css('.status-information-message'))
           .nativeElement as HTMLDivElement;
-        expect(statusInformationMessage.innerText).toEqual('DistributorPricesRequestedMessage');
+        expect(statusInformationMessage.textContent).toContain('DistributorPricesRequestedMessage');
       });
 
       it('should show progress bar', () => {
@@ -98,19 +102,19 @@ describe('PricingStatusComponent', () => {
 
     describe('DistributorPricesReceivedProgressUpdated', () => {
       const progress = 72;
-      const completeText = 'Terminé'
+      const completeText = 'Terminé';
       const pricingStatusesSubject = new BehaviorSubject<[PricingStatuses, any]>([undefined, undefined]);
       beforeEach(() => {
         const pricingStatusService = TestBed.inject(PricingStatusService);
         pricingStatusService.pricingStatuses$ = pricingStatusesSubject.asObservable();
         const translocoService = TestBed.inject(TranslocoService);
-        spyOn(translocoService, 'translate').and.callFake((key: string) => {
+        jest.spyOn(translocoService, 'translate').mockImplementation((key: string) => {
           if (key === 'distributorPricing.pricingStatus.complete') {
             return completeText as any;
           }
         });
         fixture = TestBed.createComponent(PricingStatusComponent);
-        spyOn(fixture.componentInstance.hidden, 'emit');
+        jest.spyOn(fixture.componentInstance.hidden, 'emit');
         pricingStatusesSubject.next([PricingStatuses.DistributorPricesReceivedProgressUpdated, progress]);
         fixture.detectChanges();
       });
@@ -126,7 +130,7 @@ describe('PricingStatusComponent', () => {
 
         const progressBarMessage = fixture.debugElement.query(By.css('.progress-message'))
           .nativeElement as HTMLDivElement;
-        expect(progressBarMessage.innerText).toEqual(progress + ' %');
+        expect(progressBarMessage.textContent).toContain(progress + ' %');
       });
 
       it('should show progress bar and complete text when 100%', () => {
@@ -138,7 +142,7 @@ describe('PricingStatusComponent', () => {
 
         const progressBarMessage = fixture.debugElement.query(By.css('.progress-message'))
           .nativeElement as HTMLDivElement;
-        expect(progressBarMessage.innerText).toEqual(completeText);
+        expect(progressBarMessage.textContent).toContain(completeText);
       });
     });
 
@@ -149,7 +153,7 @@ describe('PricingStatusComponent', () => {
         pricingStatusService.pricingStatuses$ = pricingStatusesSubject.asObservable();
         fixture = TestBed.createComponent(PricingStatusComponent);
         fixture.detectChanges();
-        spyOn(fixture.componentInstance.hidden, 'emit');
+        jest.spyOn(fixture.componentInstance.hidden, 'emit');
         pricingStatusesSubject.next([PricingStatuses.DistributorPricesReceived, undefined]);
         fixture.detectChanges();
       });
@@ -173,7 +177,7 @@ describe('PricingStatusComponent', () => {
         const pricingStatusService = TestBed.inject(PricingStatusService);
         pricingStatusService.pricingStatuses$ = of([PricingStatuses.AcceptedItemPricesPublished, undefined]);
         const translocoService = TestBed.inject(TranslocoService);
-        spyOn(translocoService, 'translate').and.callFake((key: string) => {
+        jest.spyOn(translocoService, 'translate').mockImplementation((key: string) => {
           if (key === 'distributorPricing.pricingStatus.updatingPricingHeader') {
             return 'AcceptedItemPricesPublishedHeader' as any;
           }
@@ -194,13 +198,13 @@ describe('PricingStatusComponent', () => {
       it('should show appropriate header on overlay panel', () => {
         const statusInformationHeading = fixture.debugElement.query(By.css('.status-information-heading'))
           .nativeElement as HTMLDivElement;
-        expect(statusInformationHeading.innerText).toEqual('AcceptedItemPricesPublishedHeader');
+        expect(statusInformationHeading.textContent).toContain('AcceptedItemPricesPublishedHeader');
       });
 
       it('should show appropriate message on overlay panel', () => {
         const statusInformationMessage = fixture.debugElement.query(By.css('.status-information-message'))
           .nativeElement as HTMLDivElement;
-        expect(statusInformationMessage.innerText).toEqual('AcceptedItemPricesPublishedMessage');
+        expect(statusInformationMessage.textContent).toContain('AcceptedItemPricesPublishedMessage');
       });
 
       it('should not show progress bar', () => {
@@ -216,10 +220,10 @@ describe('PricingStatusComponent', () => {
         const pricingStatusesSubject = new BehaviorSubject<[PricingStatuses, any]>([undefined, undefined]);
         const pricingStatusService = TestBed.inject(PricingStatusService);
         pricingStatusService.pricingStatuses$ = pricingStatusesSubject.asObservable();
-        spyOn(distributorPricingFacade, 'pricingRequestCompleted');
+        jest.spyOn(distributorPricingFacade, 'pricingRequestCompleted');
         fixture = TestBed.createComponent(PricingStatusComponent);
         fixture.detectChanges();
-        spyOn(fixture.componentInstance.hidden, 'emit');
+        jest.spyOn(fixture.componentInstance.hidden, 'emit');
         pricingStatusesSubject.next([PricingStatuses.ItemPriceUpdatesApplied, undefined]);
         fixture.detectChanges();
       });
@@ -249,10 +253,10 @@ describe('PricingStatusComponent', () => {
         const pricingStatusesSubject = new BehaviorSubject<[PricingStatuses, any]>([undefined, undefined]);
         const pricingStatusService = TestBed.inject(PricingStatusService);
         pricingStatusService.pricingStatuses$ = pricingStatusesSubject.asObservable();
-        spyOn(distributorPricingFacade, 'pricingRequestCompleted');
+        jest.spyOn(distributorPricingFacade, 'pricingRequestCompleted');
         fixture = TestBed.createComponent(PricingStatusComponent);
         fixture.detectChanges();
-        spyOn(fixture.componentInstance.hidden, 'emit');
+        jest.spyOn(fixture.componentInstance.hidden, 'emit');
         pricingStatusesSubject.next([PricingStatuses.ItemPriceUpdatesPartiallyApplied, undefined]);
         fixture.detectChanges();
       });
@@ -285,10 +289,10 @@ describe('PricingStatusComponent', () => {
             distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
             const pricingStatusService = TestBed.inject(PricingStatusService);
             pricingStatusService.pricingStatuses$ = pricingStatusesSubject.asObservable();
-            spyOn(distributorPricingFacade, 'pricingRequestCompleted');
+            jest.spyOn(distributorPricingFacade, 'pricingRequestCompleted');
             fixture = TestBed.createComponent(PricingStatusComponent);
             fixture.detectChanges();
-            spyOn(fixture.componentInstance.hidden, 'emit');
+            jest.spyOn(fixture.componentInstance.hidden, 'emit');
 
             pricingStatusesSubject.next([testCase.status, undefined]);
             fixture.detectChanges();

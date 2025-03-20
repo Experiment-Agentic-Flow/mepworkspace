@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { computed, Injectable } from '@angular/core';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import {
@@ -35,6 +35,12 @@ import { ObjectUtils } from './utilities.object';
   providedIn: 'root',
 })
 export class ObjectFactory {
+  private readonly elevationValue = computed(() =>
+    this.sharedGraphicalTakeoffFacade.isElevationEnabled()
+      ? this.sharedGraphicalTakeoffFacade.adderOrElevationValue()
+      : 0
+  );
+
   constructor(
     private annotationLayersApi: AnnotationLayersApi,
     private annotationStylesApi: AnnotationStylesApi,
@@ -69,7 +75,7 @@ export class ObjectFactory {
       selectable: false,
       locked: false,
       counted: true,
-      elevation: this.sharedGraphicalTakeoffFacade.elevationValue(),
+      elevation: this.elevationValue(),
       length: 0,
       rawLength: 0,
       totalIsoLength: 0,
@@ -299,24 +305,17 @@ export class ObjectFactory {
   }
 
   /**
-   * Applies style and options to the given path object.
+   * Applies style and options (with highlighter specific constraints) to the given path object.
    */
-  buildPath(pathObj: any, options: any) {
+  buildPenPath(pathObj: fabric.Path, options: any) {
     const bundleOptions = this.buildProperties(options);
 
-    pathObj.id = bundleOptions.id;
-    pathObj.groupId = bundleOptions.groupId;
-    pathObj.groupType = bundleOptions.groupType;
-    pathObj.layer = bundleOptions.layer;
-    pathObj.industry = bundleOptions.industry;
-    pathObj.userName = bundleOptions.userName;
-    pathObj.userId = bundleOptions.userId;
-    pathObj.stroke = bundleOptions.stroke;
-    pathObj.baseStroke = bundleOptions.baseStroke;
-    pathObj.strokeWidth = bundleOptions.strokeWidth;
-    pathObj.linePattern = { strokeDashArray: null };
+    bundleOptions.left = pathObj.left;
+    bundleOptions.top = pathObj.top;
+    bundleOptions.fill = null;
 
-    pathObj.dirty = true;
+    Object.assign(pathObj, bundleOptions);
+
     return pathObj;
   }
 

@@ -6,6 +6,7 @@ import { TranslocoService } from '@ngneat/transloco';
   selector: 'mep-drawings-list-panel-item',
   templateUrl: './drawings-list-panel-item.component.html',
   styleUrls: ['./drawings-list-panel-item.component.scss'],
+  standalone: false
 })
 export class DrawingsListPanelItemComponent {
 

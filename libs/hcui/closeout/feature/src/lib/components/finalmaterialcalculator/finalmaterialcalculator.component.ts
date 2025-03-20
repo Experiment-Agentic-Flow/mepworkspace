@@ -1,12 +1,13 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { Observable } from 'rxjs';
 import { MaterialPricingModel } from '@hcworkspace/hcui/closeout/data-access';
-import { CloseoutStateService } from '../../application-services/closeout-state.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Component({
   selector: 'mep-finalmaterialcalculator',
   templateUrl: './finalmaterialcalculator.component.html',
-  styleUrls: ['./finalmaterialcalculator.component.scss', '../finalmaster/finalmaster.component.scss']
+  styleUrls: ['./finalmaterialcalculator.component.scss', '../finalmaster/finalmaster.component.scss'],
+  standalone: false
 })
 export class FinalmaterialcalculatorComponent implements OnInit {
   _materialPricingModel: MaterialPricingModel;
@@ -28,9 +29,9 @@ export class FinalmaterialcalculatorComponent implements OnInit {
 
   @Input() currencySymbol$: Observable<string>;
   @Output() materialChanged: EventEmitter<MaterialPricingModel> = new EventEmitter();
-  featureFlagData$ = this.stateService.featureFlagData$;
+  featureFlagData$ = this.featureFlagApi.featureFlagData$;
 
-  constructor(private stateService: CloseoutStateService) { }
+  constructor(private featureFlagApi: FeatureFlagsApi) { }
 
   ngOnInit() { }
 

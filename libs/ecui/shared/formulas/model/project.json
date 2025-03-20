@@ -4,6 +4,7 @@
   "projectType": "library",
   "sourceRoot": "libs/ecui/shared/formulas/model/src",
   "prefix": "twineworkspace",
+  "tags": ["scope:ecui-shared", "type:model"],
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",

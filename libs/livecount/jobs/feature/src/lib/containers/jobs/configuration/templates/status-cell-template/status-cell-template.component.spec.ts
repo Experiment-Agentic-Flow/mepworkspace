@@ -4,6 +4,8 @@ import { By } from '@angular/platform-browser';
 import { StatusCellTemplateComponent } from './status-cell-template.component';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { DxDataGridModule } from 'devextreme-angular';
+import { MockComponent, MockModule } from 'ng-mocks';
 
 @Component({
   template: `
@@ -11,6 +13,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
       <mep-status-cell-template [cell]="cell"></mep-status-cell-template>
     </dx-data-grid>
   `,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [];
@@ -34,6 +37,7 @@ describe('StatusCellTemplateComponent', () => {
           },
         }),
         TranslocoLocaleModule,
+        MockModule(DxDataGridModule),        
       ],
       declarations: [StatusCellTemplateComponent, WrapperComponent],
     }).compileComponents();
@@ -45,7 +49,7 @@ describe('StatusCellTemplateComponent', () => {
     fixture.detectChanges();
 
     translocoService = TestBed.inject(TranslocoService);
-    spyOn(translocoService, 'translate').and.callFake((key: string) => {
+    jest.spyOn(translocoService, 'translate').mockImplementation((key: string) => {
       const translations = {
         'mepEstimates.status.none': 'Aucun',
       };

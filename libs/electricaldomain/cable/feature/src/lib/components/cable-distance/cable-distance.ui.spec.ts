@@ -3,6 +3,9 @@ import { CableDistanceUi } from './cable-distance.ui';
 import { CableFacade, CableThermalInsulation, CableThermalInsulationOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Observable, of } from 'rxjs';
+import { signal } from '@angular/core';
+import { ElectableNumberWithOptions, NumberOptions, NumberWithOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { defNumberOptions } from '../../../test';
 
 describe('CableDistanceUi', () => {
   let component: CableDistanceUi;
@@ -22,7 +25,9 @@ describe('CableDistanceUi', () => {
       available: false,
       notAvailableReason: '',
       decimalPlaces: 0,
-      additionalInfo: null
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: 0,
+      additionalInfo: ''
     },
     shouldOverrideCi: {
       available: false,
@@ -36,13 +41,18 @@ describe('CableDistanceUi', () => {
       available: false,
       notAvailableReason: '',
       decimalPlaces: 0,
-      additionalInfo: null
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: 0,
+      additionalInfo: ''
     },
     calculatedCi: 0
   }
   let cableFacade : Partial<CableFacade> = {
     thermalInsulation$ : of(thIns),
-    fetchedthermalInsulationOptions$ : of(thInsOpts)
+    fetchedthermalInsulationOptions$ : of(thInsOpts),
+    updateDetailsValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void { },
+    overrideCiWithOptionsSignal: signal<ElectableNumberWithOptions>({value: 15, options: defNumberOptions, elected: false}),
+    distanceWithOptionsSignal: signal<NumberWithOptions>({value: 15, options: defNumberOptions}),
   }
 
   beforeEach(async () => {

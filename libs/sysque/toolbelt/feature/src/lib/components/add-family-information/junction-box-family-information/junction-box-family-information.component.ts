@@ -25,6 +25,7 @@ import { AlertStatus, IAlert } from "../../../../../../../shared/ui/src/lib/comp
   selector: 'sysque-junction-box-family-information',
   templateUrl: './junction-box-family-information.component.html',
   styleUrl: './junction-box-family-information.component.scss',
+  standalone: false
 })
 export class JunctionBoxFamilyInformation implements OnInit {
   public alertStatus = AlertStatus.Warning;

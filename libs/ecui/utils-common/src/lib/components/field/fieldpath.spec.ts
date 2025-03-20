@@ -80,6 +80,17 @@ describe('FieldPath', () => {
         expect(value.length).toBeGreaterThan(0);
     });
 
+
+    it('countPathParts', () => {
+        const length = FieldPath.countPathParts("a.b.c");
+        expect(length).toBe(3);
+    });
+
+    it('sortPropertyPaths', () => {
+        const path = FieldPath.sortPropertyPaths(["a.b", "c"]);
+        expect(path[0]).toBe("c");
+    });
+
     it('getPropertyPathsFromObject', () => {
         let value = FieldPath.getPropertyPathsFromObject({hello: "1", goodbye: "2"});
         expect(value.length).toBe(2);
@@ -134,4 +145,20 @@ describe('FieldPath', () => {
       expect(result.length).toEqual(0);
 
     });  
+
+    it("should downCaseIdentifierFirstCharacter", () => {
+        let result: string;
+
+        result = FieldPath.downCaseIdentifierFirstCharacter("");
+        expect(result).toEqual("");
+        
+        result = FieldPath.downCaseIdentifierFirstCharacter("PropertyName");
+        expect(result).toEqual("propertyName");
+  
+        result = FieldPath.downCaseIdentifierFirstCharacter("P");
+        expect(result).toEqual("p");
+
+        result = FieldPath.downCaseIdentifierFirstCharacter("propertyName");
+        expect(result).toEqual("propertyName");        
+      });  
   });

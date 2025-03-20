@@ -5,16 +5,14 @@ import {
   ElementRef,
   EventEmitter,
   Input,
-  OnChanges,
   OnInit,
   Output,
-  SimpleChanges,
   ViewChild,
   AfterViewChecked
 } from '@angular/core';
 import { InputUtils } from '../common/input-utils';
 import { KeyboardEventKey } from '../common/keyboard';
-import { SpreadsheetClipboard } from '../spreadsheet/spreadsheet-clipboard/spreadsheet-clipboard';
+import { SpreadsheetClipboard } from '../../spreadsheet-clipboard/spreadsheet-clipboard';
 
 import { TextInputLogic } from './logic/text-input-logic';
 
@@ -22,7 +20,8 @@ import { TextInputLogic } from './logic/text-input-logic';
   // tslint:disable-next-line: component-selector
   selector: 'text-input',
   templateUrl: './textinput.component.html',
-  styleUrls: ['./textinput.component.css']
+  styleUrls: ['./textinput.component.css'],
+  standalone: false
 })
 export class TextInputComponent implements OnInit, AfterViewInit, AfterViewChecked{
   @ViewChild('input', /* TODO: add static flag */ { read: ElementRef, static: true }) input: ElementRef;
@@ -157,10 +156,6 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
     this.clipboard = clipboard;
   }
 
-  // ngOnChanges(changes: SimpleChanges) {
-  //   //console.log("TextInputComponent ngOnChanges:" + JSON.stringify(Object.keys(changes)));
-  // }
-
   ngAfterViewChecked() {
     this.setBackgroundColor();
     this.setBorderBottom();
@@ -247,8 +242,6 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
   }
 
   onFocusOut() {
-    //if (!this.textInput.tabDown)
-    {
       this.focusout.emit();
       this.compactSpaces();
       this.validateBlurAndClearFocus();
@@ -277,7 +270,6 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
           this.setReadOnlyOnFocusIEFix(false);
         }
       }
-    }
   }
 
   onContextMenu(event: MouseEvent) {
@@ -344,9 +336,6 @@ export class TextInputComponent implements OnInit, AfterViewInit, AfterViewCheck
     const isEscape = (event.key === KeyboardEventKey.Escape);
     const isModifier = (event.key === KeyboardEventKey.Shift || event.key === KeyboardEventKey.Control || event.key === KeyboardEventKey.Alt);
 
-    //if (event.keyCode <= Key.Delete)
-    //    console.log(`ti(${this.id}).onKeyUp: ${event.keyCode}`);
-    
     if (isEnter) {
       const me = document.activeElement as HTMLInputElement;
       this.compactSpaces();

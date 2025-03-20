@@ -4,7 +4,8 @@ import { By } from '@angular/platform-browser';
 import { BusyDirective } from './busy.directive';
 
 @Component({
-  template: `<input type="text" [mepBusy]="busy" [mepBusySize]="size" [mepBusyPosition]="position">`
+  template: `<input type="text" [mepBusy]="busy" [mepBusySize]="size" [mepBusyPosition]="position">`,
+  standalone: false
 })
 class TestBusyComponent {
   busy = false;
@@ -76,7 +77,7 @@ describe('BusyDirective', () => {
 
       expect(spinner.styles['left']).toBe('50%');
       expect(spinner.styles['top']).toBe('0px');
-      expect(spinner.styles['transform']).toBe('translate(-50%, 0px)');
+      expect(spinner.styles['transform']).toBe('translate(-50%, -0)');
     });
   });
 

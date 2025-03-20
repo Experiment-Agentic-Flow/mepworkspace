@@ -4,8 +4,8 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ChangeDetectorRef, ElementRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
-import { CostLibraryConfig, SystemwbsesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { HierarchyLevel, WbsItemsFacade, WorkBreakdownStructuresConfig } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { HierarchyLevel, WorkBreakdownStructuresConfig } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { TextInputComponent, TextInputLogic, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -27,24 +27,6 @@ describe('WbsSettingsLevelComponent', () => {
   });
 
   beforeEach(async() => {
-    const systemWbsesFacadeStub = <any>{
-      get allSystemWbses$() {
-        return;
-      },
-      loadAllSystemWbses() {}
-    };
-
-    const wbsItemsFacadeStub = <any>{
-      get allWbsItems$() {
-        return of([]);
-      },
-      get getUpdated$() {
-        return of([]);
-      },
-      clearUpdatedWbsItem() {},
-      loadAll() {}
-    };
-
     await TestBed.configureTestingModule({
       imports: [UiCommonModule, RouterTestingModule, FormsModule, HttpClientTestingModule, 
         TranslocoTestingModule.forRoot({
@@ -65,8 +47,6 @@ describe('WbsSettingsLevelComponent', () => {
       ],
       providers: [
         { provide: Store },
-        { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub },
-        { provide: WbsItemsFacade, useFactory: () => wbsItemsFacadeStub },
         { provide: CostLibraryConfig, useValue: {} },
         { provide: WorkBreakdownStructuresConfig, useValue: {} },
       ]

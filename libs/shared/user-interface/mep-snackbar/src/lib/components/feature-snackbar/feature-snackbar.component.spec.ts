@@ -36,7 +36,7 @@ describe('FeatureSnackbarComponent', () => {
 
   describe('onCancelClicked', () => {
     it('should be called when cancel button is clicked', () => {
-      const cancelClickSpy = spyOn(component, 'onCancelClicked');
+      const cancelClickSpy = jest.spyOn(component, 'onCancelClicked');
       const buttonElement = fixture.debugElement.query(By.css('#featureSnackbarCancelButton')).nativeElement;
 
       buttonElement.click();
@@ -45,7 +45,7 @@ describe('FeatureSnackbarComponent', () => {
     });
 
     it('should emit a snackbar cancel event when called', () => {
-      const cancelEmitSpy = spyOn(component.snackbarCancel, 'emit');
+      const cancelEmitSpy = jest.spyOn(component.snackbarCancel, 'emit');
 
       component.onCancelClicked();
       
@@ -55,7 +55,7 @@ describe('FeatureSnackbarComponent', () => {
 
   describe('onOkClicked', () => {
     it('should be called when ok button is clicked', () => {
-      const okClickSpy = spyOn(component, 'onOkClicked');
+      const okClickSpy = jest.spyOn(component, 'onOkClicked');
       const buttonElement = fixture.debugElement.query(By.css('#featureSnackbarOkButton')).nativeElement;
 
       buttonElement.click();
@@ -65,7 +65,7 @@ describe('FeatureSnackbarComponent', () => {
     });
 
     it('should emit a snackbar ok event when called', () => {
-      const okEmitSpy = spyOn(component.snackbarOk, 'emit');
+      const okEmitSpy = jest.spyOn(component.snackbarOk, 'emit');
 
       component.onOkClicked();
       

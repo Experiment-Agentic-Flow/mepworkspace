@@ -4,6 +4,7 @@ import { EditCanceledEvent, FocusedCellChangingEvent, InitNewRowEvent } from 'de
 
 describe('MepGridRowEditingService', () => {
   beforeEach(() => {
+    jest.clearAllMocks();
     TestBed.configureTestingModule({
       providers: [MepGridRowEditingService],
     });
@@ -36,7 +37,7 @@ describe('MepGridRowEditingService', () => {
       const subject = TestBed.inject(MepGridRowEditingService);
       subject.onEditingStart({ key: editingRowKey } as any);
       return subject;
-    }
+    };
 
     it('should be true when a change is made', () => {
       const subject = setupSubjectWithEditingRow();
@@ -47,7 +48,7 @@ describe('MepGridRowEditingService', () => {
     it('should reset to false when editing finishes with cancellation', () => {
       const subject = setupSubjectWithEditingRow();
 
-      subject.onEditCanceled({ changes: [] } as EditCanceledEvent)
+      subject.onEditCanceled({ changes: [] } as EditCanceledEvent);
 
       expect(subject.isRowDirty()).toBeFalse();
     });
@@ -55,7 +56,7 @@ describe('MepGridRowEditingService', () => {
     it('should reset to false when editing finishes with changes', () => {
       const subject = setupSubjectWithEditingRow();
 
-      subject.onSaved({ changes: [] } as EditCanceledEvent)
+      subject.onSaved({ changes: [] } as EditCanceledEvent);
 
       expect(subject.isRowDirty()).toBeFalse();
     });
@@ -63,7 +64,7 @@ describe('MepGridRowEditingService', () => {
     it('should reset to false when editing finishes with no changes', () => {
       const subject = setupSubjectWithEditingRow();
 
-      subject.onCellPrepared({ key: editingRowKey, row: { isEditing: false } })
+      subject.onCellPrepared({ key: editingRowKey, row: { isEditing: false } });
 
       expect(subject.isRowDirty()).toBeFalse();
     });
@@ -71,7 +72,7 @@ describe('MepGridRowEditingService', () => {
     it('should reset to false when editing finishes with strange behavior(row field undefined) ', () => {
       const subject = setupSubjectWithEditingRow();
 
-      subject.onCellPrepared({ key: editingRowKey, row: undefined })
+      subject.onCellPrepared({ key: editingRowKey, row: undefined });
 
       expect(subject.isRowDirty()).toBeFalse();
     });
@@ -89,7 +90,7 @@ describe('MepGridRowEditingService', () => {
       subject.onEditingStart({ key: editingRowKey } as any);
       subject.onEditorPreparing(args);
       return { subject, keyDownMock: args.editorOptions.onKeyDown };
-    }
+    };
 
     it('should be true when a change is made', () => {
       const { subject, keyDownMock } = setupSubjectWithDirtyRow();
@@ -112,7 +113,7 @@ describe('MepGridRowEditingService', () => {
       const { subject, keyDownMock } = setupSubjectWithDirtyRow();
       keyDownMock();
 
-      subject.onEditCanceled({ changes: [] } as EditCanceledEvent)
+      subject.onEditCanceled({ changes: [] } as EditCanceledEvent);
 
       expect(subject.isRowDirty()).toBeFalse();
     });
@@ -121,7 +122,7 @@ describe('MepGridRowEditingService', () => {
       const { subject, keyDownMock } = setupSubjectWithDirtyRow();
       keyDownMock();
 
-      subject.onSaved({ changes: [] } as EditCanceledEvent)
+      subject.onSaved({ changes: [] } as EditCanceledEvent);
 
       expect(subject.isRowDirty()).toBeFalse();
     });
@@ -130,7 +131,7 @@ describe('MepGridRowEditingService', () => {
       const { subject, keyDownMock } = setupSubjectWithDirtyRow();
       keyDownMock();
 
-      subject.onCellPrepared({ key: editingRowKey, row: { isEditing: false } })
+      subject.onCellPrepared({ key: editingRowKey, row: { isEditing: false } });
 
       expect(subject.isRowDirty()).toBeFalse();
     });
@@ -176,7 +177,7 @@ describe('MepGridRowEditingService', () => {
         it('should deselect the currently selected row(s) when the new row gains focus and the option is enabled', () => {
           const subject = TestBed.inject(MepGridRowEditingService);
           const args = { component: { deselectAll: () => {} }, newRowIndex: 0, rows: [{ isNewRow: true }] };
-          const deselectSpy = spyOn(args.component, 'deselectAll');
+          const deselectSpy = jest.spyOn(args.component, 'deselectAll');
 
           subject.onFocusedCellChanging(args as FocusedCellChangingEvent);
 
@@ -187,7 +188,7 @@ describe('MepGridRowEditingService', () => {
           const subject = TestBed.inject(MepGridRowEditingService);
           subject.setEditingOptions({ newRowHasExclusivity: false });
           const args = { component: { deselectAll: () => {} }, newRowIndex: 0, rows: [{ isNewRow: true }] };
-          const deselectSpy = spyOn(args.component, 'deselectAll');
+          const deselectSpy = jest.spyOn(args.component, 'deselectAll');
 
           subject.onFocusedCellChanging(args as FocusedCellChangingEvent);
 
@@ -201,7 +202,7 @@ describe('MepGridRowEditingService', () => {
             newRowIndex: 1,
             rows: [{ isNewRow: true }, { isNewRow: false }],
           };
-          const deselectSpy = spyOn(args.component, 'deselectAll');
+          const deselectSpy = jest.spyOn(args.component, 'deselectAll');
 
           subject.onFocusedCellChanging(args as FocusedCellChangingEvent);
 
@@ -216,7 +217,7 @@ describe('MepGridRowEditingService', () => {
           component: { deselectAll: (rowIndex, cellIndex) => {}, editCell: () => {} },
           brokenRules: [{ index: 1, columnIndex: 2 }],
         };
-        const deselectSpy = spyOn(args.component, 'deselectAll');
+        const deselectSpy = jest.spyOn(args.component, 'deselectAll');
         subject.onNewRowInitialized({} as any);
 
         subject.onRowValidating(args);
@@ -233,7 +234,7 @@ describe('MepGridRowEditingService', () => {
           component: { editCell: (rowIndex, cellIndex) => {}, deselectAll: () => {} },
           brokenRules: [{ index: 1, columnIndex: 2 }],
         };
-        const editCellSpy = spyOn(args.component, 'editCell');
+        const editCellSpy = jest.spyOn(args.component, 'editCell');
 
         subject.onNewRowInitialized({} as any);
         subject.onRowValidating(args);
@@ -248,7 +249,7 @@ describe('MepGridRowEditingService', () => {
           component: { editCell: (rowIndex, cellIndex) => {} },
           brokenRules: [{ index: 1, columnIndex: 2 }],
         };
-        const editCellSpy = spyOn(args.component, 'editCell');
+        const editCellSpy = jest.spyOn(args.component, 'editCell');
         subject.onNewRowInitialized({} as any);
 
         subject.onRowValidating(args);
@@ -263,7 +264,7 @@ describe('MepGridRowEditingService', () => {
           component: { editCell: (rowIndex, cellIndex) => {}, deselectAll: () => {} },
           brokenRules: [{ index: 1, columnIndex: 2 }],
         };
-        const editCellSpy = spyOn(args.component, 'editCell');
+        const editCellSpy = jest.spyOn(args.component, 'editCell');
 
         subject.onRowValidating(args);
 
@@ -355,7 +356,7 @@ describe('MepGridRowEditingService', () => {
     });
 
     it('should trim the values when grid cell contains more input fields', () => {
-     const subject = TestBed.inject(MepGridRowEditingService);
+      const subject = TestBed.inject(MepGridRowEditingService);
       subject.setEditingOptions({ trimValues: true });
       const args = {
         editorOptions: { onValueChanged: () => {} },

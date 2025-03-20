@@ -5,11 +5,21 @@ import { Vendorweb3dDownloadFilesEffects } from './download-files.effects';
 import { Vendorweb3dDownloadFilesFacade } from './download-files.facade';
 import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 import * as DownloadFilesActions from './download-files.actions';
-import { DOWNLOAD_HISTORY_PAGINATED_OBJECT, MOCK_DOWNLOAD_FILES } from '@hcworkspace/vendorweb3d/shared/model';
+import {
+  DOWNLOAD_HISTORY_PAGINATED_OBJECT,
+  FileDownloadParams,
+  MOCK_DOWNLOAD_FILES,
+} from '@hcworkspace/vendorweb3d/shared/model';
 import { DownloadFilesService } from '../../services/download-files/download-files.services';
+import { Action, Store } from '@ngrx/store';
 
 describe('DownloadFilesEffects', () => {
-  let actions$: ReplaySubject<any>;
+  let actions$: ReplaySubject<
+    | { pageSize: number; pageNumber: number }
+    | { params: void | FileDownloadParams[] }
+    | Action<'[DownloadCSV] Download CSV'>
+  >;
+
   let effects: Vendorweb3dDownloadFilesEffects;
   let service: DownloadFilesService;
 
@@ -19,16 +29,14 @@ describe('DownloadFilesEffects', () => {
     };
     actions$ = new ReplaySubject(1);
 
-    const serviceStub: DownloadFilesService = <any>{
-      getDownloadHistory() {
-        return of([]);
-      },
-      downloadFiles() {
-        return of([]);
-      },
-      downloadCSV() {
-        return of('');
-      },
+    const serviceStub: Partial<DownloadFilesService> = {
+      getDownloadHistory: jest.fn().mockReturnValue(of([])),
+      downloadFiles: jest.fn().mockReturnValue(of([])),
+      downloadCSV: jest.fn().mockReturnValue(of('')),
+    };
+
+    const storeStub = {
+      select() {},
     };
 
     TestBed.configureTestingModule({
@@ -38,6 +46,7 @@ describe('DownloadFilesEffects', () => {
         { provide: Vendorweb3dDownloadFilesFacade, useFactory: () => mockDownloadFilesFacade },
         { provide: CONTENT_BASE_URI, useFactory: () => 'https://cloud.dev.api.trimblecloud.com' },
         { provide: DownloadFilesService, useFactory: () => serviceStub },
+        { provide: Store, useFactory: () => storeStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -53,6 +62,13 @@ describe('DownloadFilesEffects', () => {
   it('should be created', () => {
     const effects = TestBed.inject(Vendorweb3dDownloadFilesEffects);
     expect(effects).toBeTruthy();
+  });
+
+  describe('ngrxOnInitEffects', () => {
+    it('should dispatch downloadsEffectsInit action', () => {
+      const action = effects.ngrxOnInitEffects();
+      expect(action).toEqual({ type: DownloadFilesActions.downloadsEffectsInit.type });
+    });
   });
 
   describe('loadDownloadHistory$', () => {

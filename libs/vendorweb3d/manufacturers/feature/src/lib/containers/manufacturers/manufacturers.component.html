@@ -1,11 +1,12 @@
 <div [mepSpinner]="areManufacturersLoading$ | async" mepSpinnerSize="large"></div>
-
-<mep-general-page-header>
-  <mep-search-bar
-    [placeHolder]="defaultSearchPlaceholder"
-    (startSearch)="startSearchProcess($event)">
-  </mep-search-bar>
-</mep-general-page-header>
+<div class="header-wrapper">
+  <mep-general-page-header>
+    <mep-search-bar
+      [placeHolder]="defaultSearchPlaceholder"
+      (startSearch)="startSearchProcess($event)">
+    </mep-search-bar>
+  </mep-general-page-header>
+</div>
 
 <div class="manufacturers-view-container">
   <div class="manufacturers-container">

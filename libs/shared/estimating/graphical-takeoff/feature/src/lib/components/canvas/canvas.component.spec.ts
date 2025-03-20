@@ -1,7 +1,7 @@
 import { Component, Input, SimpleChange, signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroupType, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
-import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import {
   CanvasSettings,
@@ -14,18 +14,7 @@ import {
   CanvasManager,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import {
-  CANVAS_CALLBACK_NAME,
-  CANVAS_CALLBACK_TYPE,
-  COMMAND,
-  CanvasCallback,
-  CanvasCommand,
-  CanvasTool,
-  MODES,
-  TOOL_CATEGORY,
-  TOOL_TYPE,
-  scaleCalibrationToolName,
-} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CanvasTool, MODES, scaleCalibrationToolName } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
@@ -39,7 +28,6 @@ describe('CanvasComponent', () => {
   let fixture: ComponentFixture<CanvasComponent>;
 
   let canvasManager: CanvasManager;
-  let drawingCompareApi: DrawingCompareApi;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let stateService: StateService;
 
@@ -51,12 +39,14 @@ describe('CanvasComponent', () => {
   };
 
   let annotationReverter: AnnotationReverter;
+  let annotationsApi: AnnotationsApi;
 
   let intervalUtils: IntervalUtils;
 
-  let toolSignal = signal<CanvasTool>(undefined);
-
-  @Component({ selector: 'mep-canvas-context-menu', template: '' })
+  @Component({
+  selector: 'mep-canvas-context-menu', template: '',
+  standalone: false
+})
   class ContextMenuComponentStubComponent {
     @Input() target;
     @Input() isInAdderMode;
@@ -71,20 +61,18 @@ describe('CanvasComponent', () => {
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
 
-    drawingCompareApi = MockService(DrawingCompareApi, {
-      setDrawingCompareMode: jest.fn(),
-    });
-
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
-      takeoffEditingDisabled$: EMPTY,
+      calculateCanvasViewPort$: EMPTY,
       isCrossHairEnabled$: EMPTY,
       takeoffInProgress$: EMPTY,
+      takeoffEditingDisabled$: EMPTY,
       get areAnnotationsHidden() {
         return signal(false);
       },
+      canvasTool: signal(undefined),
+      canvasMode: signal(MODES.select),
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
-    sharedGraphicalTakeoffFacade.canvasTool = toolSignal;
 
     stateService = MockService(StateService, {
       showSegmentLength$: EMPTY,
@@ -94,11 +82,18 @@ describe('CanvasComponent', () => {
       canvasSettings$: of({
         maxZoomLevel: 5,
       } as CanvasSettings),
+      canvasSettings: signal({ adderValue: 0 } as CanvasSettings),
     });
     spyOnAllFunctions(stateService);
 
     intervalUtils = MockService(IntervalUtils);
     spyOnAllFunctions(intervalUtils);
+
+    annotationsApi = MockService(AnnotationsApi, {
+      get currentAdderOrElevationValue() {
+        return signal(null);
+      },
+    });
 
     TestBed.configureTestingModule({
       declarations: [CanvasComponent, ContextMenuComponentStubComponent],
@@ -113,8 +108,8 @@ describe('CanvasComponent', () => {
       ],
       providers: [
         { provide: CanvasManager, useValue: canvasManager },
-        { provide: DrawingCompareApi, useValue: drawingCompareApi },
         { provide: AnnotationReverter, useFactory: () => annotationReverter },
+        { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: StateService, useValue: stateService },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: IntervalUtils, useValue: intervalUtils },
@@ -122,7 +117,7 @@ describe('CanvasComponent', () => {
     }).compileComponents();
   });
 
-  beforeEach(fakeAsync(() => {
+  function createComponent() {
     fixture = TestBed.createComponent(CanvasComponent);
     component = fixture.componentInstance;
     component.activeDrawing = {
@@ -140,24 +135,21 @@ describe('CanvasComponent', () => {
     component.activeAnnotations = [];
     component.canvasLayoutElement = {} as HTMLElement;
 
-    setCanvasViewPortSpy = jest.spyOn(component, 'setCanvasViewPort');
+    setCanvasViewPortSpy = jest.spyOn(component, 'setCanvasViewPort').mockImplementation();
     calcCanvasSizeSpy = jest.spyOn(component, 'calculateCanvasSize').mockImplementation();
-    jest.spyOn(component.dataChangedEvent, 'emit').mockImplementation(() => {});
-    jest.spyOn(component.inputRequiredEvent, 'emit').mockImplementation(() => {});
-    jest.spyOn(component.notificationEvent, 'emit').mockImplementation(() => {});
-    jest.spyOn(component.canvasResized, 'emit').mockImplementation(() => {});
-    jest.spyOn(component, 'processCommand');
     jest.spyOn(window.console, 'log').mockImplementation(() => {});
 
     fixture.detectChanges();
-    tick();
-  }));
+
+    return component;
+  }
 
   it('should create', () => {
-    expect(component).toBeTruthy();
+    expect(createComponent()).toBeTruthy();
   });
 
   it('should initialize the canvas with some default values', fakeAsync(() => {
+    createComponent();
     tick();
     expect(canvasManager.init).toHaveBeenCalled();
 
@@ -169,24 +161,9 @@ describe('CanvasComponent', () => {
   }));
 
   describe('ngOnChanges()', () => {
-    it('should handle canvas command changes', fakeAsync(() => {
-      const mockModeCommand: CanvasCommand = {
-        type: TOOL_TYPE.annotation,
-        command: COMMAND.changeTool,
-        commandArgs: 'args',
-        category: TOOL_CATEGORY.commands,
-        name: 'mockymock',
-      };
-      component.canvasCommand = mockModeCommand;
-
-      component.ngOnChanges({
-        canvasCommand: new SimpleChange(null, component.canvasCommand, true),
-      });
-      flush();
-
-      fixture.detectChanges();
-      expect(component.processCommand).toHaveBeenCalled();
-    }));
+    beforeEach(() => {
+      component = createComponent();
+    });
 
     it('should handle activeDrawing changes and load drawing', () => {
       (sharedGraphicalTakeoffFacade.whenViewportIsSet as jest.Mock).mockImplementation((callback) => {
@@ -246,36 +223,6 @@ describe('CanvasComponent', () => {
 
         expect(component.canvasManager.loadAnnotations).toHaveBeenCalledWith(newAnnotationsItemAdded);
       }));
-
-      [true, false].forEach((hideAnnotations) => {
-        it(`should ${
-          hideAnnotations ? 'hide' : 'show'
-        } annotations if sharedGraphicalTakeoffFacade.areAnnotationsHidden='${hideAnnotations}'`, fakeAsync(() => {
-          jest.spyOn(sharedGraphicalTakeoffFacade, 'areAnnotationsHidden').mockImplementation(signal(hideAnnotations));
-
-          (sharedGraphicalTakeoffFacade.whenCanvasManagerIsInitialized as jest.Mock).mockImplementation((callback) => {
-            callback();
-          });
-          component.activeDrawing = { id: 'test-drawing' } as Drawing;
-          component.activeAnnotations = [{ id: 'test-aid' } as UngroupedAnnotation];
-
-          const oldAnnotations = [{ id: 'foo' }];
-          const newAnnotationsItemAdded = [{ id: 'foo' }, { id: 'bar' }] as UngroupedAnnotation[];
-          component.ngOnChanges({
-            activeAnnotations: new SimpleChange(oldAnnotations, newAnnotationsItemAdded, true),
-          });
-          flush();
-          fixture.detectChanges();
-
-          expect(canvasManager.loadAnnotations).toHaveBeenCalledWith(newAnnotationsItemAdded);
-
-          if (hideAnnotations) {
-            expect(canvasManager.hideAnnotations).toHaveBeenCalled();
-          } else {
-            expect(canvasManager.hideAnnotations).not.toHaveBeenCalled();
-          }
-        }));
-      });
     });
 
     it('should detect delete during activeAnnotations changes (new graphical takeoff behavior)', fakeAsync(() => {
@@ -310,29 +257,11 @@ describe('CanvasComponent', () => {
       expect(component.canvasManager.loadAnnotations).toHaveBeenCalledWith(newAnnotationsItemDeleted);
       expect(component.canvasManager.clearSelection).not.toHaveBeenCalled();
     }));
-
-    it('should handle adderValue changes', () => {
-      component.ngOnChanges({
-        adderValue: new SimpleChange(null, 35.25, true),
-      });
-      fixture.detectChanges();
-      expect(component.canvasManager.setAdderValue).toHaveBeenCalledWith(35.25);
-    });
-
-    it('should handle isInAdderMode changes', () => {
-      component.ngOnChanges({
-        isInAdderMode: new SimpleChange(null, true, true),
-      });
-      fixture.detectChanges();
-      expect(component.canvasManager.setAdderModeOnCanvas).toHaveBeenCalledWith(true);
-    });
   });
 
   describe('ngOnInit', () => {
     it('should initialize canvas manager from set inputs', fakeAsync(() => {
-      component.adderValue = 20.25;
-
-      component.ngOnInit();
+      createComponent().ngOnInit();
       tick();
 
       expect(canvasManager.init).toHaveBeenCalled();
@@ -345,9 +274,7 @@ describe('CanvasComponent', () => {
       expect(options.detached).toBe(false);
       expect(options.polarCountEnabled).toBe(false);
       expect(options.snapAngles).toEqual([0, 45, 90, 135, 180, 225, 270, 315, 360]);
-      expect(options.adderValue).toBe(20.25);
       expect(options.showAdderAndElevation).toBe(undefined);
-      expect(options.callback).toBe(component.callbackDelegate);
       expect(options.perimeterText).toBe('canvas.perimeter');
       expect(options.areaText).toBe('canvas.area');
       expect(options.stickyNoteText).toBe('canvas.stickyNoteText');
@@ -357,8 +284,7 @@ describe('CanvasComponent', () => {
     }));
 
     it('should initialize canvas manager with defaults if inputs are not set', fakeAsync(() => {
-      component.userSettings = null;
-
+      createComponent().userSettings = null;
       component.ngOnInit();
       tick();
 
@@ -372,9 +298,7 @@ describe('CanvasComponent', () => {
       expect(options.detached).toBe(false);
       expect(options.polarCountEnabled).toBe(false);
       expect(options.snapAngles).toEqual([0, 45, 90, 135, 180, 225, 270, 315, 360]);
-      expect(options.adderValue).toBe(undefined);
       expect(options.showAdderAndElevation).toBe(undefined);
-      expect(options.callback).toBe(component.callbackDelegate);
       expect(options.perimeterText).toBe('canvas.perimeter');
       expect(options.areaText).toBe('canvas.area');
       expect(options.stickyNoteText).toBe('canvas.stickyNoteText');
@@ -386,10 +310,8 @@ describe('CanvasComponent', () => {
     it('should clear selection and bind objects when annotations are reverted', fakeAsync(() => {
       const annotationsRevertedSubject = new Subject<void>();
       annotationReverter.annotationsReverted$ = annotationsRevertedSubject;
-      const fixture1 = TestBed.createComponent(CanvasComponent);
-      const component1 = fixture1.componentInstance;
 
-      component1.ngOnInit();
+      createComponent().ngOnInit();
       tick();
 
       expect(canvasManager.clearSelection).not.toHaveBeenCalled();
@@ -408,7 +330,7 @@ describe('CanvasComponent', () => {
         const stateService = TestBed.inject(StateService);
         stateService.showSegmentLength$ = of(testValue);
 
-        component.ngOnInit();
+        createComponent().ngOnInit();
         tick();
         fixture.detectChanges();
         expect(component.canvasManager.setShowSegmentLength).toHaveBeenCalledWith(testValue);
@@ -419,10 +341,10 @@ describe('CanvasComponent', () => {
       const stateService = TestBed.inject(StateService);
       stateService.showPointText$ = of(PointTexts.showAlways);
 
-      component.ngOnInit();
+      createComponent().ngOnInit();
       tick();
       fixture.detectChanges();
-      expect(component.canvasManager.togglePointText).toHaveBeenCalledWith(true);
+      expect(sharedGraphicalTakeoffFacade.setPointText).toHaveBeenCalledWith(true);
     }));
 
     describe('takeoff in progress', () => {
@@ -443,9 +365,8 @@ describe('CanvasComponent', () => {
         const takeoffInProgress = { takeoffId: 'id1', isLinkToEstimatingStep: true } as TakeoffInProgress;
         sharedGraphicalTakeoffFacade.takeoffInProgress$ = of(takeoffInProgress);
         sharedGraphicalTakeoffFacade.takeoffEditingDisabled$ = of(false);
-        component.detachedMode = false;
 
-        component.ngOnInit();
+        createComponent().ngOnInit();
         tick();
         fixture.detectChanges();
         expect(component.canvasManager.setAllObjectsSelectionBehavior).toHaveBeenCalled();
@@ -454,10 +375,12 @@ describe('CanvasComponent', () => {
   });
 
   it('ngAfterViewInit() should establish the reference container for calculating canvas size', fakeAsync(() => {
-    fixture = TestBed.createComponent(CanvasComponent);
-    component = fixture.componentInstance;
     const masterContainerStub = { id: 'mep-canvas-layout', offsetWidth: 4242, offsetHeight: 42 };
     jest.spyOn(document, 'getElementById').mockReturnValue(masterContainerStub as HTMLElement);
+
+    fixture = TestBed.createComponent(CanvasComponent);
+    component = fixture.componentInstance;
+    calcCanvasSizeSpy = jest.spyOn(component, 'calculateCanvasSize');
 
     component.ngAfterViewInit();
     tick();
@@ -471,6 +394,7 @@ describe('CanvasComponent', () => {
   }));
 
   it('onCanvasResize() should respond to window resize events by calling setCanvasViewport() and emitting canvasResized', fakeAsync(() => {
+    createComponent();
     component.onCanvasResize();
 
     flush();
@@ -478,24 +402,27 @@ describe('CanvasComponent', () => {
 
     expect(setCanvasViewPortSpy).toHaveBeenCalled();
     expect(calcCanvasSizeSpy).toHaveBeenCalled();
-    expect(component.canvasResized.emit).toHaveBeenCalled();
   }));
 
   it('handleResize() should respond to canvas resize events by calling setCanvasViewport() and emitting canvasResized', fakeAsync(() => {
-    component.handleResize();
+    createComponent().handleResize();
 
     flush();
     fixture.detectChanges();
 
     expect(setCanvasViewPortSpy).toHaveBeenCalled();
     expect(calcCanvasSizeSpy).toHaveBeenCalled();
-    expect(component.canvasResized.emit).toHaveBeenCalled();
   }));
 
   it('calculateCanvasSize() should return height and width values', () => {
     fixture = TestBed.createComponent(CanvasComponent);
     component = fixture.componentInstance;
-    component.canvasLayoutElement = { id: 'mep-canvas-layout', offsetWidth: 4242, offsetHeight: 42 } as HTMLElement;
+
+    component.canvasLayoutElement = {
+      id: 'mep-canvas-layout',
+      offsetWidth: 4242,
+      offsetHeight: 42,
+    } as HTMLElement;
 
     const result = component.calculateCanvasSize();
 
@@ -515,269 +442,33 @@ describe('CanvasComponent', () => {
     expect(component.canvasManager.setViewport).toHaveBeenCalledWith({ width: 4242, height: 42 });
   });
 
-  it('should emit data callbacks from the canvas with a dataChangedEvent', () => {
-    const callback: CanvasCallback = {
-      type: CANVAS_CALLBACK_TYPE.data,
-      name: CANVAS_CALLBACK_NAME.saveAnnotationsCallBack,
-      data: '',
-    };
-    component.callbackDelegate(callback);
-    expect(component.dataChangedEvent.emit).toHaveBeenCalled();
-  });
-
-  it('should emit notify callbacks from the canvas with a notificationEvent', () => {
-    const callback: CanvasCallback = {
-      type: CANVAS_CALLBACK_TYPE.notify,
-      name: CANVAS_CALLBACK_NAME.deleteAnnotationCallBack,
-      data: '',
-    };
-    component.callbackDelegate(callback);
-    expect(component.notificationEvent.emit).toHaveBeenCalled();
-  });
-
-  it('should set the viewport on resetViewportCallback', () => {
-    const callback: CanvasCallback = {
-      type: CANVAS_CALLBACK_TYPE.notify,
-      name: CANVAS_CALLBACK_NAME.resetViewportCallback,
-      data: '',
-    };
-    component.callbackDelegate(callback);
-    expect(component.notificationEvent.emit).toHaveBeenCalled();
-    expect(setCanvasViewPortSpy).toHaveBeenCalled();
-  });
-
-  it('should log to console if callback is not handled', () => {
-    const callback: CanvasCallback = {
-      type: CANVAS_CALLBACK_TYPE.other,
-      name: CANVAS_CALLBACK_NAME.resetViewportCallback,
-      data: '',
-    };
-    component.callbackDelegate(callback);
-
-    expect(window.console.log).toHaveBeenCalled();
-  });
-
-  it('should process a mode command', () => {
-    const mockModeCommand: CanvasCommand = {
-      type: TOOL_TYPE.mode,
-      command: COMMAND.setDrawingScale,
-      commandArgs: 'args',
-      category: TOOL_CATEGORY.commands,
-      name: 'mockymock',
-    };
-
-    component.processCommand(mockModeCommand);
-
-    expect(component.canvasManager.changeMode).toHaveBeenCalled();
-  });
-
-  it('should process a toggle annotations show command', () => {
-    const mockModeCommand: CanvasCommand = {
-      type: TOOL_TYPE.toggle,
-      command: COMMAND.toggleAnnotations,
-      commandArgs: 'args',
-      category: TOOL_CATEGORY.commands,
-      state: true,
-      name: 'mockymock',
-    };
-
-    component.processCommand(mockModeCommand);
-
-    expect(component.canvasManager.showAnnotations).toHaveBeenCalled();
-    expect(component.canvasManager.hideAnnotations).not.toHaveBeenCalled();
-  });
-
-  it('should process a toggle annotations hide command', () => {
-    const mockModeCommand: CanvasCommand = {
-      type: TOOL_TYPE.toggle,
-      command: COMMAND.toggleAnnotations,
-      commandArgs: 'args',
-      category: TOOL_CATEGORY.commands,
-      state: false,
-      name: 'mockymock',
-    };
-
-    component.processCommand(mockModeCommand);
-
-    expect(component.canvasManager.showAnnotations).not.toHaveBeenCalled();
-    expect(component.canvasManager.hideAnnotations).toHaveBeenCalled();
-  });
-
-  it('should process a toggle shadows command', () => {
-    const mockModeCommand: CanvasCommand = {
-      type: TOOL_TYPE.toggle,
-      command: COMMAND.toggleShadows,
-      commandArgs: 'args',
-      category: TOOL_CATEGORY.commands,
-      state: false,
-      name: 'mockymock',
-      tool: null,
-    };
-
-    component.processCommand(mockModeCommand);
-
-    expect(component.canvasManager.toggleShadows).toHaveBeenCalled();
-  });
-
-  it('should process a toggle mode command', () => {
-    const mockModeCommand: CanvasCommand = {
-      type: TOOL_TYPE.toggle,
-      command: COMMAND.toggleMode,
-      commandArgs: MODES.pan,
-      category: TOOL_CATEGORY.commands,
-      state: false,
-      name: MODES.pan,
-    };
-
-    component.processCommand(mockModeCommand);
-
-    expect(component.canvasManager.changeMode).toHaveBeenCalled();
-  });
-
-  [true, false].forEach((value) => {
-    it('should process a toggle polar command', () => {
-      const mockModeCommand: CanvasCommand = {
-        type: TOOL_TYPE.toggle,
-        command: COMMAND.togglePolar,
-        commandArgs: 'args',
-        category: TOOL_CATEGORY.commands,
-        state: value,
-        name: 'mockymock',
-        tool: null,
-      };
-
-      component.processCommand(mockModeCommand);
-
-      expect(component.canvasManager.setPolarMode).toHaveBeenCalledWith(!value);
-    });
-  });
-
-  [true, false].forEach((value) => {
-    it('should process a toggle pointText command', () => {
-      const mockModeCommand: CanvasCommand = {
-        type: TOOL_TYPE.toggle,
-        command: COMMAND.togglePointText,
-        commandArgs: 'args',
-        category: TOOL_CATEGORY.commands,
-        state: value,
-        name: 'mockymock',
-        tool: null,
-      };
-
-      component.processCommand(mockModeCommand);
-
-      expect(component.canvasManager.togglePointText).toHaveBeenCalledWith(!value);
-    });
-  });
-
-  describe('process toggleLegend command', () => {
-    it('should toggle legend', () => {
-      component.activeDrawing = { id: 'test-drawing-id' } as Drawing;
-      component.activeAnnotations = [{ id: 'test-annotation-id' } as UngroupedAnnotation];
-
-      component.processCommand({
-        type: TOOL_TYPE.toggle,
-        command: COMMAND.toggleLegend,
-      } as CanvasCommand);
-
-      expect(sharedGraphicalTakeoffFacade.toggleLegend).toHaveBeenCalled();
-    });
-  });
-
-  describe('Drawing compare command', () => {
-    [
-      { state: false, toggle: 'on' },
-      { state: true, toggle: 'off' },
-    ].forEach((value) => {
-      it(`should turn ${value.toggle} drawing compare mode if commandArgs is true`, () => {
-        const command: CanvasCommand = {
-          category: TOOL_CATEGORY.drawing,
-          type: TOOL_TYPE.custom,
-          command: COMMAND.drawingCompare,
-          state: value.state,
-        };
-
-        component.processCommand(command);
-
-        expect(drawingCompareApi.setDrawingCompareMode).toHaveBeenCalledWith(!value.state);
-      });
-    });
-  });
-
-  it('should log to console if command type is not handled', () => {
-    const mockModeCommand: CanvasCommand = {
-      type: TOOL_TYPE.state,
-      command: COMMAND.togglePolar,
-      commandArgs: 'args',
-      category: TOOL_CATEGORY.commands,
-      state: false,
-      name: 'mockymock',
-      tool: null,
-    };
-
-    component.processCommand(mockModeCommand);
-
-    expect(window.console.log).toHaveBeenCalled();
-  });
-
-  it('should log to console if command is not handled', () => {
-    const mockModeCommand: CanvasCommand = {
-      type: TOOL_TYPE.toggle,
-      command: COMMAND.changeToolProperties,
-      commandArgs: 'args',
-      category: TOOL_CATEGORY.commands,
-      state: false,
-      name: 'mockymock',
-      tool: null,
-    };
-
-    component.processCommand(mockModeCommand);
-
-    expect(window.console.log).toHaveBeenCalled();
-  });
-
-  it('should process a simple command', () => {
-    const mockModeCommand: CanvasCommand = {
-      type: TOOL_TYPE.simple,
-      command: COMMAND.setActualSize,
-      commandArgs: 'args',
-      category: TOOL_CATEGORY.commands,
-      name: 'mockymock',
-    };
-
-    component.processCommand(mockModeCommand);
-
-    expect(component.canvasManager.setActualSize).toHaveBeenCalled();
-  });
-
-  it('should process an annotation command', () => {
-    const mockModeCommand: CanvasCommand = {
-      type: TOOL_TYPE.annotation,
-      command: COMMAND.changeTool,
-      commandArgs: 'args',
-      category: TOOL_CATEGORY.commands,
-      name: 'mockymock',
-    };
-
-    component.processCommand(mockModeCommand);
-
-    expect(sharedGraphicalTakeoffFacade.toggleCanvasTool).toHaveBeenCalled();
-  });
-
   describe('foreground canvas status', () => {
-    it('should enable and disable the foreground canvas as the signal changes value', () => {
-      expect(component.foregroundCanvasVisible()).toBe(false);
-      toolSignal.set({ name: AnnotationGroupType.lengthTakeoff } as CanvasTool);
+    it('should enable and disable the foreground canvas as the signals change value', () => {
+      const canvasTool = signal(undefined);
+      const canvasMode = signal(MODES.select);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(canvasTool);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasMode').mockImplementation(canvasMode);
 
+      createComponent();
+
+      expect(component.foregroundCanvasVisible()).toBe(false);
+
+      canvasTool.set({ name: AnnotationGroupType.lengthTakeoff } as CanvasTool);
       expect(component.foregroundCanvasVisible()).toBe(true);
 
-      toolSignal.set({ name: scaleCalibrationToolName } as CanvasTool);
-
+      canvasTool.set({ name: scaleCalibrationToolName } as CanvasTool);
       expect(component.foregroundCanvasVisible()).toBe(false);
+
+      canvasMode.set(MODES.pan);
+      expect(component.foregroundCanvasVisible()).toBe(true);
     });
   });
 
   describe('crosshairMode', () => {
+    beforeEach(() => {
+      createComponent();
+    });
+
     [false, true].forEach((status) =>
       it(`should set crossModeEnabled ${status}`, fakeAsync(() => {
         sharedGraphicalTakeoffFacade.isCrossHairEnabled$ = of(status);
@@ -801,6 +492,10 @@ describe('CanvasComponent', () => {
   });
 
   describe('captureLogRocketCanvas', () => {
+    beforeEach(() => {
+      createComponent();
+    });
+
     function getIntervalUntilDestroyedCallback(): () => void {
       const intervalUntilDestroyedSpy = intervalUtils.intervalUntilDestroyed as jest.Mock;
       const callbackArg = intervalUntilDestroyedSpy.mock.calls[intervalUntilDestroyedSpy.mock.calls.length - 1][0];
@@ -845,5 +540,16 @@ describe('CanvasComponent', () => {
       expect(canvasSpy).not.toHaveBeenCalled();
       expect(drawImageSpy).not.toHaveBeenCalled();
     });
+  });
+
+  it('should set canvas view port when the calculateCanvasViewPort$ emits', () => {
+    const calculateCanvasViewPortSubject = new Subject<any>();
+    sharedGraphicalTakeoffFacade.calculateCanvasViewPort$ = calculateCanvasViewPortSubject.asObservable();
+
+    createComponent();
+
+    calculateCanvasViewPortSubject.next({});
+
+    expect(setCanvasViewPortSpy).toHaveBeenCalled();
   });
 });

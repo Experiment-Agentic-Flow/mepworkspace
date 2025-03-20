@@ -1,9 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationCommands, AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { hot } from 'jasmine-marbles';
+import { hot } from 'jest-marbles';
 import { Observable } from 'rxjs';
-import * as AnnotationsActions from '../annotations.actions';
 import { PublishAnnotationEventsEffects } from './publish-annotation-events.effects';
 
 describe('PublishAnnotationEventsEffects', () => {
@@ -20,17 +19,6 @@ describe('PublishAnnotationEventsEffects', () => {
 
   it('should be created', () => {
     expect(effects).toBeTruthy();
-  });
-
-  describe('annotationClonedAndUnlinked$', () => {
-    it('should dispatch AnnotationEvents.annotationClonedAndUnlinked action', () => {
-      actions$ = hot('a', { a: AnnotationsActions.cloneAndUnlinkAnnotationsSuccess() });
-
-      const expectedAction = hot('a', { a: AnnotationEvents.annotationClonedAndUnlinked() });
-
-      const publishAnnotationEventEffects = TestBed.inject(PublishAnnotationEventsEffects);
-      expect(publishAnnotationEventEffects.annotationClonedAndUnlinked$).toBeObservable(expectedAction);
-    });
   });
 
   describe('syncAnnotationGroupLinked$', () => {
@@ -55,14 +43,14 @@ describe('PublishAnnotationEventsEffects', () => {
     });
   });
 
-  describe('syncDeletedAnnotationGroup$', () => {
+  describe('syncDeletedAnnotationGroups$', () => {
     it('should dispatch AnnotationEvents.annotationGroupDeleted action', () => {
-      actions$ = hot('a', { a: AnnotationCommands.syncDeletedAnnotationGroup('deletedAnnotationGroupId1') });
+      actions$ = hot('a', { a: AnnotationCommands.syncDeletedAnnotationGroups(['deletedAnnotationGroupId1']) });
 
       const expectedAction = hot('a', { a: AnnotationEvents.annotationGroupDeleted() });
 
       const publishAnnotationEventEffects = TestBed.inject(PublishAnnotationEventsEffects);
-      expect(publishAnnotationEventEffects.syncDeletedAnnotationGroup$).toBeObservable(expectedAction);
+      expect(publishAnnotationEventEffects.syncDeletedAnnotationGroups$).toBeObservable(expectedAction);
     });
   });
 });

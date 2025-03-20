@@ -1,19 +1,17 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
-import { MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import {
-  CANVAS_CALLBACK_NAME,
+  CanvasTooltipInfo,
   DecorationSpecialTypes,
   FabricObject,
-  MiscFabricGroupType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
-import { MOUSE_EVENT_BUTTON, REVIEW_COLOR } from '../config/constants';
-import CallbackInvoker from '../core/callback-invoker';
+import DataSerializer from '../core/data-serializer';
 import Utilities from '../core/utilities';
+import { UncountUtils } from '../core/utilities.uncount';
 
 @Injectable({
   providedIn: 'root',
@@ -23,51 +21,38 @@ export class CursorEventsProcessor {
   private lastCanvasMouseEvent: MouseEvent;
 
   constructor(
-    private autocountApi: AutocountApi,
+    private annotatonObjectInfo: AnnotationObjectInfo,
+    private dataSerializer: DataSerializer,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private utilities: Utilities
   ) {}
 
   onMouseDown(e: MouseEvent, target: FabricObject) {
     this.registerMostRecentMouseEvent(e);
-
-    this.onMouseDown_handleAutoCountReview(e, target);
   }
 
-  private onMouseDown_handleAutoCountReview(e: MouseEvent, target: FabricObject) {
-    if (!(target && 'groupType' in target && target.groupType === MiscFabricGroupType.reviewCircle)) {
-      return;
-    }
-
-    if (target.counted || e.button !== MOUSE_EVENT_BUTTON.left) {
-      return;
-    }
-
-    target.set({
-      baseFill: target.selected === true ? REVIEW_COLOR.fillRed : REVIEW_COLOR.fillGreen,
-    });
-    target.selected = !target.selected;
-    this.utilities.setObjectSpecialStyle(target);
-
-    const matchSelections: MatchSelection[] = [
-      {
-        searchId: target.searchId,
-        className: target.className,
-        selected: target.selected,
-      },
-    ];
-    this.autocountApi.updateSelectedMatches(matchSelections);
-  }
-
-  onMouseUp(e: MouseEvent) {
+  onMouseUp(e: MouseEvent, target: FabricObject) {
     this.registerMostRecentMouseEvent(e);
+
+    if (UncountUtils.isUncountActive() && this.annotatonObjectInfo.isTakeoffType(target)) {
+      target.counted = !target.counted;
+      this.utilities.setObjectSpecialStyle(target);
+      this.dataSerializer.saveGroupByObject(target, {
+        isNew: false,
+        unCount: false,
+        notify: true,
+        context: null,
+        runEnded: false,
+      });
+    }
   }
 
   onMouseOver(e: MouseEvent, target) {
     this.registerMostRecentMouseEvent(e);
 
     if (!this.sharedGraphicalTakeoffFacade.canvasTool()) {
-      let tooltipInfo = {};
+      let tooltipInfo: CanvasTooltipInfo = null;
+
       if (
         (target?.selectable && target.supportHover) ||
         (target?.specialType === DecorationSpecialTypes.linkDecoration && target.supportHover) ||
@@ -75,13 +60,15 @@ export class CursorEventsProcessor {
       ) {
         const coords = new fabric.Point(e.offsetX, e.offsetY);
         tooltipInfo = {
-          object: target,
           display: true,
+          groupType: target.groupType,
           coords,
+          linkedView: target.linkedView,
+          multiDrawingLink: target.multiDrawingLink,
         };
       }
 
-      CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.displayTooltipCallBack, { tooltipInfo });
+      this.sharedGraphicalTakeoffFacade.displayCanvasTooltip(tooltipInfo);
     }
   }
 

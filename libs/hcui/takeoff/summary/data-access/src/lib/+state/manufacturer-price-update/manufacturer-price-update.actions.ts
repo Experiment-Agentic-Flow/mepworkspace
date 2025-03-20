@@ -26,6 +26,10 @@ export const applyManufacturerPriceUpdates = createAction(
   props<{ groupId: string; estimateId: string; requestId: string }>()
 );
 
+export const manufacturerPricingUpdateConnected = createAction(
+  '[ManufacturerPriceUpdate] Manufacturer Pricing Update Connected'
+);
+
 export const manufacturerPricingUpdateDisconnected = createAction(
   '[ManufacturerPriceUpdate] Manufacturer Pricing Update Disconnected'
 );

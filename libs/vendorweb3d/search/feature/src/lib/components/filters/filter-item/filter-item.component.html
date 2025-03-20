@@ -10,11 +10,12 @@
   (onClosed)="onClosed()"
   [dropDownOptions]="{height: 160}"
   [ngClass]="{'selected': activeValue !== DEFAULT_FILTER_VALUE}"
+  [disabled]="filters?.length < minOptions || showCategories"
 >
   <div *dxTemplate="let data of 'field'">
     <div class="select-field">
       <div>
-        {{ data.value }}
+        {{ data.value }} <span *ngIf="filters[0].field !== data.field" class="clear-filter-button" (click)="clearFilterSelection($event)"></span>
       </div>
       <dx-text-box
         [value]=""

@@ -16,6 +16,7 @@ import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
   templateUrl: './takeoff-selected-replacement-item-grid.component.html',
   styleUrls: ['./takeoff-selected-replacement-item-grid.component.scss'],
   providers: [TakeoffSelectedReplacementItemGridConfig, TakeoffSelectedReplacementItemGridColumnDefinition],
+  standalone: false
 })
 export class TakeoffSelectedReplacementItemGridComponent implements OnInit, OnChanges, OnDestroy {
   @Input() selectedReplacementItem: EstimateLineItem = <EstimateLineItem>{ id: null };

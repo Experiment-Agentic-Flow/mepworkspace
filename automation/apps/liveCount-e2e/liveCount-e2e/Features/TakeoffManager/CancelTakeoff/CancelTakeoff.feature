@@ -12,11 +12,11 @@ Scenario: Clicking on the Cancel button in the New Takeoff Item side panel shoul
   Then the New Takeoff Item side panel should be closed
   And the annotation linked to the Count quantity field should be deleted
 
-  Examples: 
-    | regionIndustry | unitOfMeasure                | 
-    | LcQaVenkat     | Metric (centimeters, meters) |
+Examples:
+  | regionIndustry | unitOfMeasure                |
+  | LcQaVenkat     | Metric (centimeters, meters) |
 
- Scenario: Clicking on the Close icon in the New Takeoff Item side panel should cancel Takeoff
+Scenario: Clicking on the Close icon in the New Takeoff Item side panel should cancel Takeoff
   Given the estimator for <regionIndustry> has logged in
   And created a new job, uploaded the drawing, set the scale, and navigated to the Quantity Takeoff page
   And opened the Add Takeoff Item side panel, entered the Item Description, selected Window from the Item Type dropdown, and linked the Count quantity to an annotation
@@ -24,6 +24,6 @@ Scenario: Clicking on the Cancel button in the New Takeoff Item side panel shoul
   Then the New Takeoff Item side panel should be closed
   And the annotation linked to the Count quantity field should be deleted
 
-  Examples: 
-    | regionIndustry | unitOfMeasure                | 
-    | LcQaVenkat     | Metric (centimeters, meters) |
+Examples:
+  | regionIndustry | unitOfMeasure                |
+  | LcQaVenkat     | Metric (centimeters, meters) |

@@ -1,17 +1,20 @@
 import { Component, Input, Output, EventEmitter, ViewChild } from '@angular/core';
 import { Guid } from 'guid-typescript';
-import { DataType, DataTypeUtils, DisplayCategory, FieldInfo, FieldUtils } from "@hcworkspace/ecui/utils-common";
+import { DataTypeUtils, DisplayCategory, FieldUtils } from "@hcworkspace/ecui/utils-common";
+import { DataType, FieldInfo } from "@hcworkspace/ecui/utils-common-model";
 import { FilterModel } from './filter-model';
-import { FilterChangeEvent, FilterChangeTypes, FilterItem } from 'libs/ecui/ui-common/src/lib/components/filters/filter-conditions/filter-source';
-import { FieldListDropdownComponent } from 'libs/ecui/ui-common/src/lib/components/field-list-dropdown/field-list-dropdown.component';
-import { FieldChooserFieldInfo } from 'libs/ecui/ui-common/src/lib/components/field-list/field-list.model';
-import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
-import { ViewConditionInfo } from "@hcworkspace/ecui/ui-common";
+import { FilterItem } from '../../components/filters/filter-conditions/filter-source';
+import { FilterChangeEvent, FilterChangeTypes } from '@hcworkspace/ecui/ui-common-model';
+import { FieldListDropdownComponent } from '../../components/field-list-dropdown/field-list-dropdown.component';
+import { FieldChooserFieldInfo } from '../../components/field-list/field-list.model';
+import { KeyboardEventKey } from '../../components/common/keyboard';
+import { ViewConditionInfo } from "../../view/view-info";
 
 @Component({
   selector: 'twineworkspace-filter-row',
   templateUrl: './filter-row.component.html',
-  styleUrls: ['./filter-row.component.scss', '../group-sort/group-sort-row/group-sort-row.component.scss']
+  styleUrls: ['./filter-row.component.scss', '../group-sort/group-sort-row/group-sort-row.component.scss'],
+  standalone: false
 })
 export class FilterRowComponent {
   @ViewChild('fieldListDropdownPanel', { static: false })
@@ -166,20 +169,16 @@ export class FilterRowComponent {
     let entry: any;
     switch (evt.changeType) {
       case FilterChangeTypes.ClearAll:
-        //this.editingInfo.condition.setOfValues.forEach(sv => sv.checked = false);
         Object.keys(this.editingInfo.filterSource.filterByValueChecked)
           .forEach(key => { const e = this.editingInfo.filterSource.filterByValueChecked[key]; if (e) e.checked = false });
         this.updateSetOfValues(this.editingInfo);
         break;
       case FilterChangeTypes.SelectAll:
-        //this.editingInfo.condition.setOfValues.forEach(sv => sv.checked = true);
         Object.keys(this.editingInfo.filterSource.filterByValueChecked)
           .forEach(key => { const e = this.editingInfo.filterSource.filterByValueChecked[key]; if (e) e.checked = true });
         this.updateSetOfValues(this.editingInfo);
         break;
       case FilterChangeTypes.ItemUnchecked:
-        //const value = this.editingInfo.condition.setOfValues.firstOrDefault(sv => sv.id === evt.data);
-        //if (value) value.checked = false;
         entry = this.editingInfo.filterSource.filterByValueChecked[evt.data.changed];
         if (entry)
             entry.checked = false;
@@ -187,18 +186,13 @@ export class FilterRowComponent {
         this.updateSetOfValues(this.editingInfo);
         break;
       case FilterChangeTypes.ItemChecked:
-        //const value2 = this.editingInfo.condition.setOfValues.firstOrDefault(sv => sv.id === evt.data);
-        //if (value2) value2.checked = true;
         entry = this.editingInfo.filterSource.filterByValueChecked[evt.data.changed];
         if (entry)
             entry.checked = true;
         this.updateSetOfValues(this.editingInfo);
         break;
       case FilterChangeTypes.ConditionChanged:
-        // acting the same as a clearall, not sure if this is right
-        // MEPTW-2839 item 4: Don't clear setOfValues
-        //Object.keys(this.editingInfo.filterSource.filterByValueChecked).forEach(key => { const e = this.editingInfo.filterSource.filterByValueChecked[key]; if (e) e.checked = false });
-        //this.updateSetOfValues(this.editingInfo);
+   
         break;
     }
     this.filterChanged.emit(evt);

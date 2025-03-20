@@ -1,23 +1,46 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { DEFAULT_IMAGE, ProductTileType, VirtualProduct } from '@hcworkspace/vendorweb3d/shared/model';
+import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { DEFAULT_IMAGE, MAX_SELECTION_LIMIT_MESSAGE, Product } from '@hcworkspace/vendorweb3d/shared/model';
+import { ValueChangedEvent } from 'devextreme/ui/check_box';
 
 @Component({
   selector: 'mep-product-tile',
   templateUrl: './product-tile.component.html',
   styleUrl: './product-tile.component.scss',
+  standalone: false,
 })
-export class ProductTileComponent {
-  @Input() item: VirtualProduct;
-  @Input() type: string;
-  @Input() itemHeight: number;
-  @Input() position: string;
-  @Input() margin: number;
-  @Output() productClicked = new EventEmitter<VirtualProduct>();
-
-  protected readonly ProductTileType = ProductTileType;
+export class ProductTileComponent implements OnInit {
+  @Input() item: Product;
+  @Input() hasExtendedAccess: boolean;
+  @Input() selected = false;
+  @Input() isMaxSelectionReached: boolean;
+  @Output() productClicked = new EventEmitter<Product>();
+  @Output() selectProducts = new EventEmitter<Product>();
+  @Output() removeSelectedProduct = new EventEmitter<number>();
   protected readonly DEFAULT_IMAGE = DEFAULT_IMAGE;
 
-  handleProductClick(product: VirtualProduct) {
+  isProductImageLoaded = false;
+  isChecked = false;
+  isDisabled = false;
+  selectionLimitWarning = MAX_SELECTION_LIMIT_MESSAGE;
+
+  ngOnInit() {
+    this.isDisabled = !this.selected && this.isMaxSelectionReached;
+  }
+
+  handleProductClick(product: Product) {
     this.productClicked.emit(product);
+  }
+
+  handleCheckboxClick(event: ValueChangedEvent, data: Product): void {
+    event.event?.stopPropagation();
+    if (event.value) {
+      this.selectProducts.emit(data);
+    } else {
+      this.removeSelectedProduct.emit(data.id);
+    }
+  }
+
+  preventClickIfDisabled(event: Event): void {
+    event.stopPropagation();
   }
 }

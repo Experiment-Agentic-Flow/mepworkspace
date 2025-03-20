@@ -118,7 +118,7 @@ describe('SwitcherComponent', () => {
       component.dropdownOpen = false;
       component.activeBtn = DistributorIndustry.E;
       component.prefix = '';
-      expect(component.firstBtnIcon).toBe('electrical-black switcher-icon');
+      expect(component.firstBtnIcon).toBe('icon-electrical-black switcher-icon');
     });
 
     it('should return correct secondBtnIcon when activeBtn is firstBtn', () => {
@@ -142,7 +142,7 @@ describe('SwitcherComponent', () => {
       component.firstBtn = DistributorIndustry.E;
       component.secondBtn = DistributorIndustry.P;
       component.prefix = '';
-      expect(component.secondBtnIcon).toBe('electrical-black switcher-icon');
+      expect(component.secondBtnIcon).toBe('icon-electrical-black switcher-icon');
     });
   });
 

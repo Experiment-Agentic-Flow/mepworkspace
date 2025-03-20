@@ -195,6 +195,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
     public void ThenTheEstimatorCopyAndPastesTheUnlinkedAreaOnADifferentDrawing()
     {
       PointCoords[] selectPolygonCoords = { new(540, 515) };
+      PointCoords[] deSelectPolygonCoords = { new(85, 85) };
 
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(150, 150, "copy");
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
@@ -204,6 +205,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedArea.BasicDraw
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _waitHelper.PowerNap("large");
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(500, 500, "paste");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectPolygonCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPolygonCoords);
       _waitHelper.PowerNap("large");
       _assertHelper.CanvasStylePropertiesAssertHelper(_customStyleData);

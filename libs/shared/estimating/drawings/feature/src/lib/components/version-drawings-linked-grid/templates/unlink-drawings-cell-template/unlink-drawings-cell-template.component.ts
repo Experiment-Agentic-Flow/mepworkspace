@@ -7,6 +7,7 @@ import { VersionDrawingsLinkedGridExtensionMethods } from '../../configuration/v
   templateUrl: './unlink-drawings-cell-template.component.html',
   styleUrls: ['./unlink-drawings-cell-template.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class UnlinkDrawingsCellTemplateComponent extends BaseCellTemplateComponent{
   isGroupingApplied = false;

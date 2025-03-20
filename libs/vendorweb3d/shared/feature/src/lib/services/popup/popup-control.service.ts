@@ -1,6 +1,13 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
-import { PopupDescription, PopupResponse, PopupType, ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
+import {
+  ReplaceFilesPopupDescription,
+  PopupResponse,
+  PopupType,
+  ProductDetails,
+  PopupState,
+  ConfirmDownloadPopupDescription,
+} from '@hcworkspace/vendorweb3d/shared/model';
 
 @Injectable({
   providedIn: 'root',
@@ -9,16 +16,18 @@ export class PopupControlService {
   showProductPopup = new BehaviorSubject<boolean>(false);
   showDownloadsPopup = new BehaviorSubject<boolean>(false);
   showSignInPopup = new BehaviorSubject<boolean>(false);
-  showRouteFolderPopup = new BehaviorSubject<boolean>(false);
+  showRouteFolderPopup = new BehaviorSubject<PopupState>({ screenType: '', visible: false });
   showDisclaimerPopup = new BehaviorSubject<boolean>(false);
   showGuestPopup = new BehaviorSubject<boolean>(false);
   showFileReplacePopup = new BehaviorSubject<boolean>(false);
+  showConfirmDownloadPopup = new BehaviorSubject<boolean>(false);
   data = new BehaviorSubject<ProductDetails>(null);
   hideRoutePopup = new BehaviorSubject<boolean>(false);
   popupResponse = new BehaviorSubject<PopupResponse>(null);
-  popupDescription = new BehaviorSubject<PopupDescription>(null);
+  replaceFilesPopupDescription = new BehaviorSubject<ReplaceFilesPopupDescription>(null);
+  confirmDownloadPopupDescription = new BehaviorSubject<ConfirmDownloadPopupDescription>(null);
 
-  switchPopup(value: boolean, popupType: string) {
+  switchPopup(value: boolean, popupType: string, screenType?: string) {
     switch (popupType) {
       case PopupType.Product:
         this.showProductPopup.next(value);
@@ -30,7 +39,7 @@ export class PopupControlService {
         this.showSignInPopup.next(value);
         break;
       case PopupType.RouteFolder:
-        this.showRouteFolderPopup.next(value);
+        this.showRouteFolderPopup.next({ screenType, visible: value });
         break;
       case PopupType.Disclaimer:
         this.showDisclaimerPopup.next(value);
@@ -40,6 +49,9 @@ export class PopupControlService {
         break;
       case PopupType.Replace:
         this.showFileReplacePopup.next(value);
+        break;
+      case PopupType.ConfirmDownload:
+        this.showConfirmDownloadPopup.next(value);
         break;
     }
   }
@@ -56,8 +68,12 @@ export class PopupControlService {
     this.popupResponse.next(response);
   }
 
-  setPopupDescription(fileName: string, fileCount: number) {
-    this.popupDescription.next({ fileName, fileCount });
+  setReplaceFilesPopupDescription(fileName: string, filesCount: number) {
+    this.replaceFilesPopupDescription.next({ fileName, filesCount });
+  }
+
+  setConfirmDownloadPopupDescription(fileType: string, filesCount: number, selectedFilesCount: number) {
+    this.confirmDownloadPopupDescription.next({ fileType, filesCount, selectedFilesCount });
   }
 
   resetPopupResponse() {

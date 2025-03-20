@@ -15,6 +15,7 @@ import { TranslocoService } from '@ngneat/transloco';
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class SummaryDrawingGroupingTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;

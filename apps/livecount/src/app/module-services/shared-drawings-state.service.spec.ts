@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';

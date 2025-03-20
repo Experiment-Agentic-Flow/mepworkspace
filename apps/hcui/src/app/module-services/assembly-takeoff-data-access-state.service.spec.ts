@@ -45,14 +45,13 @@ describe('AssemblyTakeoffDataAccessStateService', () => {
           contentSearchConfig: <any>{ providerName: 'library' },
         },
       ];
-      spyOnProperty(contentProviderFactory, 'libraryContentProviders$').and.returnValue(
-        of(expectedLibraryContentProvider)
-      );
-  
-      const service: AssemblyTakeoffDataAccessStateService  = TestBed.inject(AssemblyTakeoffDataAccessStateService);
+
+      jest.spyOn(contentProviderFactory, 'libraryContentProviders$', "get").mockReturnValue(of(expectedLibraryContentProvider));
+
+      const service: AssemblyTakeoffDataAccessStateService = TestBed.inject(AssemblyTakeoffDataAccessStateService);
       const result = [];
       service.libraryContentProviders$.subscribe((res) => result.push(res));
-  
+
       expect(result[0]).toEqual(expectedLibraryContentProvider);
     });
   });
@@ -66,11 +65,11 @@ describe('AssemblyTakeoffDataAccessStateService', () => {
           contentSearchConfig: <any>{ providerName: 'assemblies' },
         },
       ];
-      spyOnProperty(contentProviderFactory, 'assembliesContentProviders$').and.returnValue(
-        of(expectedAssembliesContentProvider)
-      );
-  
-      const service: AssemblyTakeoffDataAccessStateService  = TestBed.inject(AssemblyTakeoffDataAccessStateService);
+
+      jest.spyOn(contentProviderFactory, 'assembliesContentProviders$', "get").mockReturnValue(of(expectedAssembliesContentProvider));
+
+
+      const service: AssemblyTakeoffDataAccessStateService = TestBed.inject(AssemblyTakeoffDataAccessStateService);
       const result = [];
       service.assembliesContentProviders$.subscribe((res) => result.push(res));
 

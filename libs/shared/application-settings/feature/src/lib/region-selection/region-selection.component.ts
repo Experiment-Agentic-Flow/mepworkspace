@@ -6,30 +6,26 @@ import {
   ApplicationSettingsConfigService,
   ApplicationSettingsFacade,
 } from '@hcworkspace/shared/application-settings/data-access';
-import { ApplicationSettings, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
-import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
+import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
 import { cloneDeep } from 'lodash';
 import { Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
-
-import { StateService } from '../application-services/state.service';
 import { featureScopeName } from '../transloco.scope';
+import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 
 @Component({
   selector: 'mep-region-selection',
   templateUrl: './region-selection.component.html',
   styleUrls: ['./region-selection.component.scss'],
+  standalone: false
 })
 export class RegionSelectionComponent implements OnInit {
   applicationSettingsModel: ApplicationSettings = {
     region: null,
-    industry: null,
     tenant: null,
     regionSettings: null,
-    isEditMode: false,
-    selectedIndustries: [],
-    estimationSettings: null,
+    isEditMode: false
   };
 
   mousedownEvent = new Event('mousedown');
@@ -45,11 +41,11 @@ export class RegionSelectionComponent implements OnInit {
   private translationScope: ProviderScope | undefined;
 
   constructor(
-    private appSettingsStateService: StateService,
     private appSettingsFacade: ApplicationSettingsFacade,
     private router: Router,
     private translocoService: TranslocoService,
     private location: Location,
+    private customerApi: CustomerApi,
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[],
     @Inject(ApplicationSettingsConfigService) private env: ApplicationSettingsConfig
   ) {
@@ -59,23 +55,15 @@ export class RegionSelectionComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.appSettingsStateService.customer$.pipe(take(1)).subscribe((customer: Customer) => {
-      if (customer && customer.accountId) {
-        this.applicationSettingsModel.tenant = customer.accountId;
-      }
-    });
+    const customer = this.customerApi.customer();
+    
+    if (customer && customer.accountId) {
+      this.applicationSettingsModel.tenant = customer.accountId;
+    }
 
     this.appSettingsFacade.applicationSettings$.pipe(take(1)).subscribe((applicationSettings: ApplicationSettings) => {
       const appSettings: ApplicationSettings = cloneDeep(applicationSettings);
-      this.applicationSettingsModel.industry = appSettings.industry;
       this.applicationSettingsModel.region = appSettings.region;
-      this.applicationSettingsModel.selectedIndustries = appSettings.selectedIndustries || [];
-      this.applicationSettingsModel.estimationSettings = appSettings.estimationSettings;
-
-      if (!this.hasSelectedIndustry() && this.applicationSettingsModel.industry) {
-        this.applicationSettingsModel.selectedIndustries = [this.applicationSettingsModel.industry];
-      }
-
       this.isRegionSaved = Boolean(appSettings.region);
     });
 
@@ -115,25 +103,11 @@ export class RegionSelectionComponent implements OnInit {
   onRegionSelectionFormSubmit(e) {
     e.preventDefault();
 
-    //If there are no preselected industries and it's not in edit mode, set all industries as selected for the new user
-    if(!this.isEditOrReset && !this.hasSelectedIndustry()) {
-      this.applicationSettingsModel.selectedIndustries = [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.HVAC];
-    }
-
-    //put first selected industry as default if the previous default is not in the selection
-    if (!this.applicationSettingsModel.selectedIndustries.includes(this.applicationSettingsModel.industry)) {
-      this.applicationSettingsModel.industry = this.applicationSettingsModel.selectedIndustries[0];
-    }
-
     this.applicationSettingsModel.isEditMode = this.isEditOrReset;
     this.appSettingsFacade.buildApplicationSettingsByRegion(this.applicationSettingsModel);
   }
 
   goToHome() {
     this.location.back();
-  }
-
-  private hasSelectedIndustry(): boolean {
-    return this.applicationSettingsModel.selectedIndustries?.length > 0;
   }
 }

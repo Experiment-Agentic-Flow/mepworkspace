@@ -12,43 +12,61 @@
         <div *ngIf="!addAssembly" class="row p-3 library-header">
           <div class="col">
             <div class="row align-items-center justify-content-between mr-1">
-              <div class="col">
-                <breadcrumb [items]="breadcrumbItems"></breadcrumb>
+              <div class="col mt-1 mb-1">
+                <breadcrumb [items]="breadcrumbItems" (itemClicked)="itemBreadcrumbClicked($event)"></breadcrumb>
               </div>
               <!-- Buttons -->
-              <div class="col-auto centerVertical" style="margin-left: 10px;">
+              <div [ngClass]="expandedRow?.isExpanded ? 'd-none' : 'col-auto centerVertical'" style="margin-left: 10px;">
 
                   <!-- Find logic starts-->
-                  <ng-container *ngIf="showFind">
-                    <div class="mr-5">
-                      <text-input #findTextInput [id]="'find-text-input'" [textInput]="findLogic" [placeHolder]="tl('costLibrary.find')"
-                        [isCssMedium]="true" [inheritBackground]="false" [isCssNoBorder]="false" [dontCompleteWhenLoseFocus]="true"
-                        [leftIcon]="'search'" (onKey)="findTextOnKeyDown($event)" [isBubbleErrorToolTip]="true" [maxLength]="undefined"
-                        [restoreFocusOnError]="false" [simulateNextInputControlOnEnter]="false" [escapeKeyReverts]="false"
-                        [backgroundColor]="'white'" [divWidth]="'300px'"></text-input>
+                  <ng-container *ngIf="searchState.showSearch">
+                    <div class="mr-1">
+                      <bs-combo-box
+                        #searchComboBox
+                        style="width:100%"
+                        id="searchComboBox"
+                        [itemsSource]="searchState.recentSearchSource"
+                        [inheritBackground]="true"
+                        [placeholder]="tl('searchPlaceholder')"
+                        (onItem)="searchState.onSearchedTextChanged($event)"
+                        (editTextChanged)="searchState.onSearchedTextChanged($event)"
+                        height="32px"
+                        width="100%"
+                        menuWidth="100%"
+                        menuHeight="auto"
+                        fontSize="14px"
+                        icon="arrow_drop_down"
+                        iconColor="#8C8B96"
+                        itemFontSize="14px"
+                        iconSize="24px"
+                        [isCssNoBorder]="false"
+                        [editable]="true"
+                        [text]="searchState.searchInputText"
+                        [selectedValue]="searchState.searchInputText"
+                        (enterKeyPressed)="onSearchGo()"
+                      ></bs-combo-box>  
                     </div>
-                    <icon-button [isSvgIcon]="false" [icon]="'chevron_down'" [id]="'findNext'"
-                      [title]="tl('costLibrary.findNext')" (onButton)="onFindNext()" [iconColor]="'#0063A3'"
-                      [pressedColor]="'#0063A3'">
+                    <icon-button [isSvgIcon]="false" icon="arrow_forward" id="searchGo"
+                      [disabled]=" ! searchState.searchInputText"
+                      [title]="tl('search.searchGo')" (onButton)="onSearchGo()" iconColor="#0063A3" pressedColor="#0063A3">
                     </icon-button>
-                    <icon-button [isSvgIcon]="false" [icon]="'chevron_up'" [id]="'findPrevious'"
-                      [title]="tl('costLibrary.findPrevious')" (onButton)="onFindPrevious()" [iconColor]="'#0063A3'"
-                      [pressedColor]="'#0063A3'">
+                    <icon-button [isSvgIcon]="false" icon="clear" id="searchClear"
+                      [title]="tl('search.searchClear')" (onButton)="onSearchClear()" iconColor="#0063A3"pressedColor="#0063A3">
                     </icon-button>
                     <icon-button [isSvgIcon]="true" [icon]="'matchcase.svg'" [id]="'matchcase'"
-                      [title]="tl('costLibrary.matchCase')" (onButton)="onmatchcaseClick()" [iconColor]="'#0063A3'" [pressed]="findMatchCase"
-                      [pressedColor]="'#0063A3'">
+                      [title]="tl('search.matchCase')" (onButton)="searchState.onMatchCaseClicked()" iconColor="#0063A3" pressedColor="#0063A3"
+                      [pressed]="searchState.matchCase">
                     </icon-button>
-                    <div class="mr-5">
-                      <icon-button [isSvgIcon]="true" [icon]="'matchwholeword.svg'" [id]="'matchwholeword'"
-                        [title]="tl('costLibrary.matchWholeWord')" (onButton)="onmatchwholewordClick()" [iconColor]="'#0063A3'"
-                        [pressed]="findMatchWholeWord" [pressedColor]="'#0063A3'">
+                    <div class="mr-2">
+                      <icon-button [isSvgIcon]="true" [icon]="'matchwholeword.svg'" id="matchwholeword"
+                        [title]="tl('search.matchWholeWord')" (onButton)="searchState.onMatchWholeWordClicked()" iconColor="#0063A3"
+                        [pressed]="searchState.matchWholeWord" pressedColor="#0063A3">
                       </icon-button>
                     </div>
                   </ng-container>
                   
                   <icon-button id="find" icon="search" class="library-icon"
-                    title="{{ 'Find' | transloco }}" pressedColor="#217CBB" [pressed]="showFind" (onButton)="toggleFind()">
+                    [title]="tl('searchButton')" pressedColor="#217CBB" [pressed]="searchState.showSearch" (onButton)="searchState.onToggleSearchClicked()">
                   </icon-button>
                   <!-- Find logic ends-->
                   
@@ -65,7 +83,7 @@
                                   </icon-button>
                                   -->
                   <!-- #filter is required for ViewChild -->
-                  <icon-button id="filter" #filter icon="filter" class="library-icon"
+                  <icon-button *ngIf="displayFilterButton" id="filter" #filter icon="filter" class="library-icon"
                     pressedColor="#009AD9" [pressed]="showFilter" title="{{ 'filterIcon' | transloco }}" (onButton)="toggleFilter()"
                     [disabled]="!itemSelected">
                   </icon-button>
@@ -77,20 +95,20 @@
                       <div
                         class="col-auto centerVertical"
                         tabindex="0"
-                        (keyup)="onKeyUpRadioButtonSelection($event, 'itemSelected')"
+                        (keyup)="onKeyUpRadioButtonSelection($event, itemsRadio)"
                       >
                         <input
                           id="itemsRadioButton"
                           type="radio"
                           class="cursor-pointer"
                           [checked]="itemSelected"
-                          (click)="onRadioButtonSelected('itemSelected')"
+                          (click)="onRadioButtonSelected(itemsRadio)"
                           tabindex="-1"
                         />
                       </div>
                       <div class="col-auto centerVertical">
-                        <label for="itemsRadioButton" class="items-assemblies ml-2 mb-0">{{
-                          tl('costLibrary.items') | uppercase
+                        <label for="itemsRadioButton" class="cursor-pointer items-assemblies ml-2 mb-0">{{
+                          tl('costLibrary.items')
                         }}</label>
                       </div>
                     </div>
@@ -100,20 +118,20 @@
                       <div
                         class="col-auto centerVertical"
                         tabindex="0"
-                        (keyup)="onKeyUpRadioButtonSelection($event, 'assembliesSelected')"
+                        (keyup)="onKeyUpRadioButtonSelection($event, assembliesRadio)"
                       >
                         <input
                           id="assembliesRadioButton"
                           type="radio"
                           class="cursor-pointer"
                           [checked]="!itemSelected"
-                          (click)="onRadioButtonSelected('assembliesSelected')"
+                          (click)="onRadioButtonSelected(assembliesRadio)"
                           tabindex="-1"
                         />
                       </div>
                       <div class="col-auto centerVertical">
-                        <label for="assembliesRadioButton" class="items-assemblies ml-2 mb-0">{{
-                          tl('costLibrary.assemblies') | uppercase
+                        <label for="assembliesRadioButton" class="cursor-pointer items-assemblies ml-2 mb-0">{{
+                          tl('costLibrary.assemblies')
                         }}</label>
                       </div>
                     </div>
@@ -132,14 +150,15 @@
                 
                 <primary-button id="add-item" class="section-action" height="2.5em" style="margin-left: 10px;" text="{{ tl('create') }}"
                   title="{{ tl('create') }}" [disabled]="!library" charIcon="+" [rightIcon]="false" borderRadius="2px"
-                  (onButton)="addItem()">
+                  (onButton)="createItem()">
                 </primary-button>
               
               </div>
               <!--<input type="file" id="fileImport" [accept]="accept" hidden="hidden" (change)="setFile($event)" (click)="$event.target.value=null" *ngIf="itemSelected"/>-->
             </div>
-            <div #chipPanelRow class="row chip-panels" style="margin-top: 20px">
-              <div class="col-6 pr-3">
+            <div #chipPanelRow [ngClass]="expandedRow?.isExpanded ? 'd-none' : 'row chip-panels'" style="margin-top: 20px">
+              <!-- <div class="col-6 pr-3"> -->
+              <div class="col pr-3">
                 <chip-panel
                   #panelWbsTypes
                   id="panelWbsTypes"
@@ -218,7 +237,7 @@
                 [recordSrc]="existingItems"
                 [source]="filterSource"
                 [selectedOptionsToFilter]="filterSourceComp"
-                (filterResult)="updateSearchResult($event)"
+                (filterResult)="updateFilterResult($event)"
               ></filters>
             </div>
           </div>
@@ -227,7 +246,7 @@
           <div class="col">
             <div class="row align-items-center justify-content-between mr-1">
               <div class="col">
-                <breadcrumb [items]="breadcrumbItems" (itemClicked)="navigateToItems()"></breadcrumb>
+                <breadcrumb [items]="breadcrumbItems" (itemClicked)="assemblyBreadcrumbClicked($event)"></breadcrumb>
               </div>
             </div>
 
@@ -248,9 +267,15 @@
               *ngIf="itemSelected"
               [library]="library"
               [labEqData]="labEqData"
-              [selectedChipWbsHierarchies]="selectedChipWbsHierarchies"
+              [expanded]="expandedRow"
+              [wbsHierarchies]="selectedChipWbsHierarchies"
               (fieldChanged)="onItemFieldChanged($event)"
               (itemDeleted)="onItemDeleted($event)"
+              (itemExpandCollapseChanged)="onItemExpandCollapseChanged($event)"
+              (browseByWbsHierarchyChanged)="onBrowseByWbsHierarchyChanged($event)"              
+              (browserWbsItemClicked)="onBrowserWbsItemClicked($event)"
+              [browseByWbsHierarchyId]="browseByWbsHierarchyId"
+              [selectedWbsItemId]="selectedWbsItemId"
               [tabResize]="tabResize"
               [highlightRow]="highlightRow"
               [scrollTo]="scrollTo"
@@ -262,6 +287,11 @@
               *ngIf="!itemSelected && !addAssembly"
               [library]="library"
               [costLibraryId]="costLibraryId"
+              [wbsHierarchies]="selectedChipWbsHierarchies"              
+              (browseByWbsHierarchyChanged)="onBrowseByWbsHierarchyChanged($event)"              
+              (browserWbsItemClicked)="onBrowserWbsItemClicked($event)"
+              [browseByWbsHierarchyId]="browseByWbsHierarchyId"
+              [selectedWbsItemId]="selectedWbsItemId"              
               (edit)="editAssembly($event)"
             ></twineworkspace-assemblies-container>
           </div>
@@ -279,7 +309,7 @@
           </div>
         </div>
       </div>
-      <div class="col-auto" [hidden]="addAssembly">
+      <div class="col-auto" [hidden]="addAssembly || expandedRow?.isExpanded">
         <side-panel
           #settingsPanel
           id="settingsPanel"

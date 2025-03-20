@@ -8,6 +8,7 @@ import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-acces
   selector: 'mep-quick-list-item',
   templateUrl: './quick-list-item.component.html',
   styleUrl: './quick-list-item.component.scss',
+  standalone: false
 })
 export class QuickListItemComponent implements OnInit, AfterViewChecked, OnDestroy {
   @ViewChild('editIconEl') editIconEl!: ElementRef;

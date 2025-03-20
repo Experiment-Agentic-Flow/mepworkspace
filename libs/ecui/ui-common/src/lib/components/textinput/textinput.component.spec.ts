@@ -1,11 +1,11 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { TestHelper } from '../../test-helper';
 import { TextInputComponent } from './textinput.component';
 import { InputLabelComponent } from '../input-label/input-label.component';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { ErrorMessagesComponent } from 'libs/ecui/utils-common/src/lib/components/errormessages/error-messages.component';
+import { ErrorMessagesComponent } from '@hcworkspace/ecui/utils-common';
 import { TextInputErrorComponent } from './text-input-error/textinput-error.component';
 import { TextInputLogic, TextInputValidator, TextInputLogicMode, TextInputErrorCodes } from './logic/text-input-logic';
 import { BaseInputLogic } from './logic/base-input-logic';
@@ -53,14 +53,14 @@ describe(TextInputComponent.name, () => {
   });
 
   it('can focus', () => {
-    const spy1 = spyOn(comp.focus, 'emit').and.callThrough();
+    const spy1 = jest.spyOn(comp.focus, 'emit');
     comp.onFocus();
     fixture.detectChanges();
     expect(spy1).toHaveBeenCalled();
     expect(comp.textInput.focused).toBeTruthy();
     expect(comp.cssBorderBottom).toBe(BaseInputLogic.focusedBorderBottom);
 
-    const spy2 = spyOn(comp.focusout, 'emit');
+    const spy2 = jest.spyOn(comp.focusout, 'emit');
     comp.onFocusOut();
     fixture.detectChanges();
     expect(spy2).toHaveBeenCalled();
@@ -77,7 +77,7 @@ describe(TextInputComponent.name, () => {
     fixture.detectChanges();
     expect(comp.textInput.hasChanges).toBeTruthy();
 
-    const spy = spyOn(comp.editingComplete, 'emit');
+    const spy = jest.spyOn(comp.editingComplete, 'emit');
     comp.onFocusOut();
     fixture.detectChanges();
     //  expect(comp.textInput.hasChanges).toBeTruthy();
@@ -100,13 +100,15 @@ describe(TextInputComponent.name, () => {
     comp.onKeyUp({ key: KeyboardEventKey.Escape, stopImmediatePropagation: () => { } } as KeyboardEvent);
 
     comp.escapeKeyReverts = true;
-    let spy = spyOn(comp.collapseDropdown,'emit');
+    let spy = jest.spyOn(comp.collapseDropdown,'emit');
     comp.onKeyUp({ key: KeyboardEventKey.Escape, stopImmediatePropagation: () => { } } as KeyboardEvent);
     expect(spy).toHaveBeenCalled();
 
-    comp.onKeyUp(({ key: KeyboardEventKey.Shift } || { key: KeyboardEventKey.Control } || {
-        key: KeyboardEventKey.Alt
-      } || { key: KeyboardEventKey.Tab }) as KeyboardEvent);
+    // If we don't check anything afterwards this is doing nothing
+    comp.onKeyUp(({ key: KeyboardEventKey.Shift }) as KeyboardEvent);
+    comp.onKeyUp(({ key: KeyboardEventKey.Control }) as KeyboardEvent);
+    comp.onKeyUp(({ key: KeyboardEventKey.Alt }) as KeyboardEvent);
+    comp.onKeyUp(({ key: KeyboardEventKey.Tab }) as KeyboardEvent);
 
     comp.textInput.completeEditAfterMillisecondDelay = 2;
     comp.onKeyUp({ key: KeyboardEventKey.F1 } as KeyboardEvent);
@@ -115,7 +117,7 @@ describe(TextInputComponent.name, () => {
     comp.onKeyUp({ key: KeyboardEventKey.F4 } as KeyboardEvent);
 
     comp.simulateNextInputControlOnEnter = false;
-    spy = spyOn(comp.focusout, 'emit');
+    spy = jest.spyOn(comp.focusout, 'emit');
     comp.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
     // I don't understand why this would be an error.
     // Is this unit test just here to get code coverage?
@@ -124,7 +126,7 @@ describe(TextInputComponent.name, () => {
 
   it('else part for keyup', () => {
     comp.simulateNextInputControlOnEnter = false;
-    //const spy = spyOn(comp.focusout, 'emit');
+    //const spy = jest.spyOn(comp.focusout, 'emit');
     comp.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent);
     comp.onKeyUp({ ctrlKey: true,key: 'x'} as KeyboardEvent);
     comp.onKeyUp({ ctrlKey: true,key: 'c'} as KeyboardEvent);
@@ -139,7 +141,7 @@ describe(TextInputComponent.name, () => {
 
     //   expect(comp.textInput.hasChanges).toBeTruthy();
 
-    const spy = spyOn(comp.focusout, 'emit');
+    const spy = jest.spyOn(comp.focusout, 'emit');
 
     comp.shouldCompactSpaces = false;
     comp.textInput.errorCode = 'fieldMustBeMoreChars';
@@ -228,22 +230,22 @@ describe(TextInputComponent.name, () => {
     comp.onKeyDown(event);
     expect(comp.textInput.tabDown).toBeFalsy();
     const event1 = { key: KeyboardEventKey.F3, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
-    const spyEvent = spyOn(event1, 'preventDefault');
+    const spyEvent = jest.spyOn(event1, 'preventDefault');
     comp.onKeyDown(event1);
     expect(spyEvent).toHaveBeenCalled();
   });
 
   it('onContextMenu', () => {
     const event = { preventDefault: () => { }, stopPropagation: () => { } } as MouseEvent;
-    const spyEvent = spyOn(event, 'preventDefault');
+    const spyEvent = jest.spyOn(event, 'preventDefault');
     comp.onContextMenu(event);
     expect(spyEvent).toHaveBeenCalled();
   });
 
   it('should check onkeydown1', () => {
     const event = { key: KeyboardEventKey.Tab, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
-    spyOn(event, 'preventDefault');
-    spyOn(event, 'stopPropagation');
+    jest.spyOn(event, 'preventDefault');
+    jest.spyOn(event, 'stopPropagation');
     comp.onKeyDown(event);
     expect(comp.textInput.tabDown).toBeTruthy();
     //expect( comp.validateBlurAndClearFocus).toHaveBeenCalled();
@@ -267,7 +269,7 @@ describe(TextInputComponent.name, () => {
 
   it('should check click', () => {
     comp.disabled = false;
-    const spy = spyOn(comp.rightIconClick, 'emit');
+    const spy = jest.spyOn(comp.rightIconClick, 'emit');
     comp.clickRightIcon();
     fixture.detectChanges();
     expect(spy).toHaveBeenCalledWith(null);
@@ -275,7 +277,7 @@ describe(TextInputComponent.name, () => {
 
   it('should check click', () => {
     comp.disabled = true;
-    const spy = spyOn(comp.rightIconClick, 'emit');
+    const spy = jest.spyOn(comp.rightIconClick, 'emit');
     comp.clickRightIcon();
     fixture.detectChanges();
     expect(spy).not.toHaveBeenCalledWith(null);
@@ -284,7 +286,7 @@ describe(TextInputComponent.name, () => {
   it('should check autofocus', () => {
     comp.autoFocus(true);
     fixture.detectChanges();
-    expect(comp.textInput.setInitialValue).toBeTruthy('');
+    expect(comp.textInput.setInitialValue).toBeTruthy();
 
     comp.autoFocus(false);
   });
@@ -440,7 +442,7 @@ describe(TextInputComponent.name, () => {
     comp.textInput.setInitialValue('test');
     comp.textInput.value = 'test';
     comp.textInput.userTypedSinceLastCommit = true;
-    const spy = spyOn(comp.editingComplete, 'emit');
+    const spy = jest.spyOn(comp.editingComplete, 'emit');
 
     comp.editCompleted();
     expect(spy).toHaveBeenCalled();
@@ -459,7 +461,7 @@ describe(TextInputComponent.name, () => {
   });
 
   it('on TextInputLogic Input, validate and emit', () => {
-    const spy = spyOn(comp.editingComplete, 'emit');
+    const spy = jest.spyOn(comp.editingComplete, 'emit');
     comp.textInput = new TextInputLogic();
     comp.textInput.errorCode = 'error';
     comp.textInput.completeEditAfterMillisecondDelay = 1;
@@ -486,7 +488,7 @@ describe(TextInputComponent.name, () => {
     number.value = 'test';
     number.validateBlur();
     textInputError.errorMessagesComponent = new ErrorMessagesComponent(null);
-    spyOn(translation, 'translate').and.returnValue('test');
+    jest.spyOn(translation, 'translate').mockReturnValue('test');
 
     expect(textInputError.translationErrorMessage).toEqual('test');
     expect(textInputError.errorMessage).toEqual('');

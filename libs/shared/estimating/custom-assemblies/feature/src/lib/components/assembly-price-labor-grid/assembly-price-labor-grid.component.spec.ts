@@ -7,7 +7,6 @@ import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 
-import { StateService } from '../../application-services/state.service';
 import { AssemblyPriceLaborGridComponent } from './assembly-price-labor-grid.component';
 import { AssemblyPriceLaborGridConfig } from './configuration/assembly-price-labor-grid-config';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
@@ -36,11 +35,6 @@ describe('AssemblyPriceLaborGridComponent', () => {
       return of();
     },
   };
-  const stateServiceStub = {
-    get isSplitPriceLaborEnabled$() {
-      return of();
-    },
-  };
 
   beforeEach(async () => {
 
@@ -57,10 +51,6 @@ describe('AssemblyPriceLaborGridComponent', () => {
         { provide: TranslocoService, useValue: { translate: () => { return '' } } },
         { provide: TranslocoLocaleService, useValue: { getCurrencySymbol: () => { return '' } } },
         { provide: AssembliesFacade, useValue: assembliesFacadeStub },
-        {
-          provide: StateService,
-          useValue: stateServiceStub,
-        },
         { provide: ActivatedRoute, useValue: activatedRouteMock },
       ],
     }).compileComponents()
@@ -115,7 +105,13 @@ describe('AssemblyPriceLaborGridComponent', () => {
           price: 2,
           labor: 6,
           priceUnit: 1,
-          laborUnit: 1
+          laborUnit: 1,
+          catalogNumber: 'catalogNumber',
+          manufacturerName: 'manufacturerName',
+          installationType: 'installationType',
+          color: 'color',
+          material: 'material',
+          finish: 'finish',
         },
         {
           id: '2',
@@ -130,7 +126,13 @@ describe('AssemblyPriceLaborGridComponent', () => {
           price: 3,
           labor: 4,
           priceUnit: 2,
-          laborUnit: 2
+          laborUnit: 2,
+          catalogNumber: 'catalogNumber',
+          manufacturerName: 'manufacturerName',
+          installationType: 'installationType',
+          color: 'color',
+          material: 'material',
+          finish: 'finish',
         }
       ])
     );
@@ -163,7 +165,13 @@ describe('AssemblyPriceLaborGridComponent', () => {
           price: 250,
           labor: 12,
           priceUnit: 3,
-          laborUnit: 4
+          laborUnit: 4,
+          catalogNumber: 'catalogNumber',
+          manufacturerName: 'manufacturerName',
+          installationType: 'installationType',
+          color: 'color',
+          material: 'material',
+          finish: 'finish',
         },
         {
           id: '2',
@@ -178,7 +186,13 @@ describe('AssemblyPriceLaborGridComponent', () => {
           price: 1500,
           labor: 225,
           priceUnit: 3,
-          laborUnit: 4
+          laborUnit: 4,
+          catalogNumber: 'catalogNumber',
+          manufacturerName: 'manufacturerName',
+          installationType: 'installationType',
+          color: 'color',
+          material: 'material',
+          finish: 'finish',
         }
       ];
 
@@ -204,7 +218,13 @@ describe('AssemblyPriceLaborGridComponent', () => {
           price: 250,
           labor: 12,
           priceUnit: 2,
-          laborUnit: 4
+          laborUnit: 4,
+          catalogNumber: 'catalogNumber',
+          manufacturerName: 'manufacturerName',
+          installationType: 'installationType',
+          color: 'color',
+          material: 'material',
+          finish: 'finish',
         },
         {
           id: '2',
@@ -219,7 +239,13 @@ describe('AssemblyPriceLaborGridComponent', () => {
           price: 1500,
           labor: 225,
           priceUnit: 3,
-          laborUnit: 5
+          laborUnit: 5,
+          catalogNumber: 'catalogNumber',
+          manufacturerName: 'manufacturerName',
+          installationType: 'installationType',
+          color: 'color',
+          material: 'material',
+          finish: 'finish',
         }
       ];
 
@@ -246,10 +272,16 @@ describe('AssemblyPriceLaborGridComponent', () => {
           price: 250,
           labor: 12,
           priceUnit: 3,
-          laborUnit: 4
+          laborUnit: 4,
+          catalogNumber: 'catalogNumber',
+          manufacturerName: 'manufacturerName',
+          installationType: 'installationType',
+          color: 'color',
+          material: 'material',
+          finish: 'finish',
         }
       ];
-      
+
       initComponent();
 
       const result = component.calculatePriceAndLabor(assemblyItems);

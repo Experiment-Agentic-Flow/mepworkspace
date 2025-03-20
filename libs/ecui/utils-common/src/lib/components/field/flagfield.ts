@@ -3,17 +3,14 @@
 // we have to disable the TSLINT rule of 'no-bitwise'
 export class FlagField {
     static testFlag(value: number, flag: number): boolean {
-        // tslint:disable-next-line: no-bitwise
         return ((value ?? 0) & flag) !== 0;
     }
 
     static setFlag(value: number, flag: number): number {
-        // tslint:disable-next-line: no-bitwise
         return (value ?? 0) | flag;
     }
 
     static clearFlag(value: number, flag: number): number {
-        // tslint:disable-next-line: no-bitwise
         return (value ?? 0) & (~flag);
     }
 

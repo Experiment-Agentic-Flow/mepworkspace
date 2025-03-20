@@ -1,3 +1,4 @@
+import { SimpleChange, SimpleChanges } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
@@ -7,13 +8,13 @@ import {
   SearchResult,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { DxScrollViewTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { AutocountResultMatchesComponent } from './autocount-result-matches.component';
-import { SimpleChanges, SimpleChange } from '@angular/core';
 import { AutocountImageService } from '../../application-services/autocount-image.service';
+import { AutocountResultMatchesComponent } from './autocount-result-matches.component';
 
 describe('AutocountResultMatchesComponent', () => {
   let component: AutocountResultMatchesComponent;
@@ -27,7 +28,7 @@ describe('AutocountResultMatchesComponent', () => {
       selectedSearch$: EMPTY,
     });
     spyOnAllFunctions(autocountFacade);
-    
+
     autocountImageService = MockService(AutocountImageService);
 
     mepDialogService = MockService(MepDialogService);
@@ -38,8 +39,8 @@ describe('AutocountResultMatchesComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [DxScrollViewTestDoubleComponent, AutocountResultMatchesComponent],
@@ -68,11 +69,11 @@ describe('AutocountResultMatchesComponent', () => {
     it('should add images to matches', fakeAsync(() => {
       const changes: SimpleChanges = {
         matches: new SimpleChange('old value', 'new value', false),
-      };      
+      };
       component.drawingRotation = 180;
       autocountFacade.selectedSearch$ = of({ url: 'expectedUrl' } as SearchResult);
       component.matches = [{ imgDataURL: 'img1', height: 1, width: 2, centerX: 3, centerY: 4 }] as MatchExtended[];
-      spyOn(autocountImageService, 'getCroppedImageDataURLs').and.returnValue(Promise.resolve(['new value']));
+      jest.spyOn(autocountImageService, 'getCroppedImageDataURLs').mockReturnValue(Promise.resolve(['new value']));
 
       component.ngOnChanges(changes);
 
@@ -91,11 +92,11 @@ describe('AutocountResultMatchesComponent', () => {
     it('should not add images to matches if not selected search', fakeAsync(() => {
       const changes: SimpleChanges = {
         matches: new SimpleChange('old value', 'new value', false),
-      };      
+      };
       component.drawingRotation = 180;
       autocountFacade.selectedSearch$ = of(undefined);
       component.matches = [{ imgDataURL: 'img1', height: 1, width: 2, centerX: 3, centerY: 4 }] as MatchExtended[];
-      spyOn(autocountImageService, 'getCroppedImageDataURLs').and.returnValue(Promise.resolve(['new value']));
+      jest.spyOn(autocountImageService, 'getCroppedImageDataURLs').mockReturnValue(Promise.resolve(['new value']));
 
       component.ngOnChanges(changes);
 
@@ -212,7 +213,7 @@ describe('AutocountResultMatchesComponent', () => {
         shiftKey: false,
       };
 
-      spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'preventDefault');
 
       const index = 1;
       component.toggleSelected(event, index);
@@ -236,7 +237,7 @@ describe('AutocountResultMatchesComponent', () => {
         shiftKey: true,
       };
 
-      spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'preventDefault');
       fixture = TestBed.createComponent(AutocountResultMatchesComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
@@ -270,7 +271,7 @@ describe('AutocountResultMatchesComponent', () => {
         shiftKey: true,
       };
 
-      spyOn(event, 'preventDefault');
+      jest.spyOn(event, 'preventDefault');
       fixture = TestBed.createComponent(AutocountResultMatchesComponent);
       component = fixture.componentInstance;
       fixture.detectChanges();
@@ -324,7 +325,7 @@ describe('AutocountResultMatchesComponent', () => {
         imgDataURL: '',
       };
 
-      const defineSecondarySearchAreaSpy = spyOn(component.defineSecondarySearchArea, 'emit');
+      const defineSecondarySearchAreaSpy = jest.spyOn(component.defineSecondarySearchArea, 'emit');
 
       component.onDefineSecondarySearchArea(match);
 
@@ -410,7 +411,7 @@ describe('AutocountResultMatchesComponent', () => {
     });
 
     it('should call delete on the server if deletion is confirmed in dialog', fakeAsync(() => {
-      spyOn(mepDialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+      jest.spyOn(mepDialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(true) });
       const matchToDelete = component.matches[2];
 
       component.onDeleteMatch(matchToDelete);
@@ -421,7 +422,7 @@ describe('AutocountResultMatchesComponent', () => {
     }));
 
     it('should NOT call delete on the server if deletion is NOT confirmed in dialog', fakeAsync(() => {
-      spyOn(mepDialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
+      jest.spyOn(mepDialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(false) });
       const matchToDelete = component.matches[2];
 
       component.onDeleteMatch(matchToDelete);
@@ -432,7 +433,7 @@ describe('AutocountResultMatchesComponent', () => {
     }));
 
     it('should delete match for subSearchResult', fakeAsync(() => {
-      spyOn(mepDialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+      jest.spyOn(mepDialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(true) });
       component.subSearchId = '_subSearchId_';
       const matchToDelete = component.matches[2];
 

@@ -258,7 +258,7 @@ describe('TakeoffOrchestratorEffects', () => {
       const translocoService = TestBed.inject(TranslocoService);
       jest.spyOn(translocoService, 'translate').mockReturnValue(message);
 
-      const deleteResult = { success: true, annotationGroupId: 'annotation_group_id1' };
+      const deleteResult = { success: true, annotationGroupIdList: ['annotation_group_id1'] };
       const hub: any = {
         on: jest.fn(),
       };
@@ -404,10 +404,10 @@ describe('TakeoffOrchestratorEffects', () => {
     it('should start hub, handle "DeleteTakeoffError" event and show a failed toast message', () => {
       const deleteErrorInformation: {
         errorMessage?: string;
-        annotationGroupId?: string;
+        annotationGroupIdList?: string[];
       } = {
         errorMessage: 'Error message',
-        annotationGroupId: 'annotationGroupId',
+        annotationGroupIdList: ['annotationGroupId'],
       };
 
       const hub: any = {
@@ -444,7 +444,7 @@ describe('TakeoffOrchestratorEffects', () => {
           a: TakeoffOrchestratorActions.deleteTakeoffFailed({
             deleteErrorInformation: {
               errorMessage: deleteErrorInformation.errorMessage,
-              annotationGroupId: deleteErrorInformation.annotationGroupId,
+              annotationGroupIdList: deleteErrorInformation.annotationGroupIdList,
             },
           }),
           b: { type: 'fake-startSignalRHub', hub },
@@ -817,11 +817,11 @@ describe('TakeoffOrchestratorEffects', () => {
     it('should trigger the saga orchestration workflow by performing a request using deleteTakeoff() method on deleteTakeoff action', () => {
       const item = {
         estimateLineItemIdList: ['estimateLineItemId1'],
-        annotationGroupId: 'annotationGroupId1',
+        annotationGroupIdList: ['annotationGroupId1'],
         estimateId: 'estId1',
       };
       actions$ = hot('a', {
-        a: TakeoffOrchestratorActions.deleteTakeoff({ deleteItem: item }),
+        a: TakeoffOrchestratorActions.deleteTakeoff({ deleteItems: item }),
       });
 
       const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
@@ -836,12 +836,12 @@ describe('TakeoffOrchestratorEffects', () => {
     it('should dispatch deleteTakeoffFailed when there is an error thrown by takeoffOrchestratorService.deleteTakeoff() on deleteTakeoff action', () => {
       const item = {
         estimateLineItemIdList: ['estimateLineItemId1'],
-        annotationGroupId: 'annotationGroupId1',
+        annotationGroupIdList: ['annotationGroupId1'],
         estimateId: 'estId1',
       };
 
       actions$ = hot('a', {
-        a: TakeoffOrchestratorActions.deleteTakeoff({ deleteItem: item }),
+        a: TakeoffOrchestratorActions.deleteTakeoff({ deleteItems: item }),
       });
 
       const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
@@ -855,7 +855,7 @@ describe('TakeoffOrchestratorEffects', () => {
       expect(effect.deleteTakeoff$).toBeObservable(
         hot('a', {
           a: TakeoffOrchestratorActions.deleteTakeoffFailed({
-            deleteErrorInformation: { errorMessage: errorMessage, annotationGroupId: item.annotationGroupId },
+            deleteErrorInformation: { errorMessage: errorMessage, annotationGroupIdList: item.annotationGroupIdList },
           }),
         })
       );
@@ -899,13 +899,13 @@ describe('TakeoffOrchestratorEffects', () => {
     ].forEach((item) => {
       it('should dispatch deleteTakeoff action after the estimatelineItemIdList is set on startDeleteTakeoff action', () => {
         const itemToDelete = {
-          estimateLineItemId: item.expectedLineItemIds[0],
-          annotationGroupId: item.expectedAnnotationGroupId,
+          estimateLineItemIdList: [item.expectedLineItemIds[0]],
+          annotationGroupIdList: [item.expectedAnnotationGroupId],
           estimateId: item.expectedEstimateId,
         };
 
         actions$ = hot('a', {
-          a: TakeoffOrchestratorActions.startDeleteTakeoff({ deleteItem: itemToDelete }),
+          a: TakeoffOrchestratorActions.startDeleteTakeoff({ deleteItems: itemToDelete }),
         });
 
         const annotationsFacade = TestBed.inject(AnnotationsFacade);
@@ -916,13 +916,13 @@ describe('TakeoffOrchestratorEffects', () => {
         const effect = TestBed.inject(TakeoffOrchestratorEffects);
         const expectedItemToDelete = {
           estimateLineItemIdList: item.expectedLineItemIds,
-          annotationGroupId: item.expectedAnnotationGroupId,
+          annotationGroupIdList: [item.expectedAnnotationGroupId],
           estimateId: item.expectedEstimateId,
         };
 
         expect(effect.startDeleteTakeoff$).toBeObservable(
           hot('a', {
-            a: TakeoffOrchestratorActions.deleteTakeoff({ deleteItem: expectedItemToDelete }),
+            a: TakeoffOrchestratorActions.deleteTakeoff({ deleteItems: expectedItemToDelete }),
           })
         );
       });
@@ -938,10 +938,10 @@ describe('TakeoffOrchestratorEffects', () => {
       const translocoService = TestBed.inject(TranslocoService);
       jest.spyOn(translocoService, 'translate').mockReturnValue(message);
 
-      const annotationGroupId = 'groupId';
+      const annotationGroupIdList = ['groupId'];
       actions$ = hot('a', {
         a: TakeoffOrchestratorActions.deleteTakeoffFailed({
-          deleteErrorInformation: { errorMessage: 'Server error', annotationGroupId: annotationGroupId },
+          deleteErrorInformation: { errorMessage: 'Server error', annotationGroupIdList: annotationGroupIdList },
         }),
       });
 
@@ -949,7 +949,7 @@ describe('TakeoffOrchestratorEffects', () => {
 
       expect(effect.deleteTakeoffFailed$).toBeObservable(
         hot('a', {
-          a: SharedGraphicalTakeoffCommands.restoreAnnotationGroupInCanvas({ groupId: annotationGroupId }),
+          a: SharedGraphicalTakeoffCommands.restoreAnnotationGroupInCanvas({ groupId: annotationGroupIdList[0] }),
         })
       );
       expect(toastService.error).toHaveBeenCalledTimes(1);

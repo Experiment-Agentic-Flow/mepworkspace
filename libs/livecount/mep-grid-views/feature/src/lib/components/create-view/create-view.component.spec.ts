@@ -51,6 +51,10 @@ describe('CreateViewComponent', () => {
     fixture.detectChanges();
   });
 
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
   function createComponent() {
     fixture = TestBed.createComponent(CreateViewComponent);
     component = fixture.componentInstance;
@@ -82,15 +86,15 @@ describe('CreateViewComponent', () => {
   });
 
   it('should showCreateViewDialog with false when cancel button is clicked', () => {
-    const showCreateViewDialogSpy = spyOn(mepGridViewsFacadeStub, 'showCreateViewDialog');
+    const showCreateViewDialogSpy = jest.spyOn(mepGridViewsFacadeStub, 'showCreateViewDialog');
     component.onClose();
     expect(showCreateViewDialogSpy).toHaveBeenCalledWith(false);
   });
 
   it('should save view when save button is clicked', () => {
-    const saveMepGridViewSpy = spyOn(mepGridViewsFacadeStub, 'saveMepGridView');
-    const showCreateViewDialogSpy = spyOn(mepGridViewsFacadeStub, 'showCreateViewDialog');
-    const setGridEditedSpy = spyOn(stateServiceStub, 'setGridEdited');
+    const saveMepGridViewSpy = jest.spyOn(mepGridViewsFacadeStub, 'saveMepGridView');
+    const showCreateViewDialogSpy = jest.spyOn(mepGridViewsFacadeStub, 'showCreateViewDialog');
+    const setGridEditedSpy = jest.spyOn(stateServiceStub, 'setGridEdited');
 
     createComponent();
 
@@ -110,9 +114,9 @@ describe('CreateViewComponent', () => {
   });
 
   it('should not save view when form is invalid', () => {
-    const saveMepGridViewSpy = spyOn(mepGridViewsFacadeStub, 'saveMepGridView');
-    const showCreateViewDialogSpy = spyOn(mepGridViewsFacadeStub, 'showCreateViewDialog');
-    const setGridEditedSpy = spyOn(stateServiceStub, 'setGridEdited');
+    const saveMepGridViewSpy = jest.spyOn(mepGridViewsFacadeStub, 'saveMepGridView');
+    const showCreateViewDialogSpy = jest.spyOn(mepGridViewsFacadeStub, 'showCreateViewDialog');
+    const setGridEditedSpy = jest.spyOn(stateServiceStub, 'setGridEdited');
 
     createComponent();
 

@@ -19,8 +19,8 @@ describe('FittingPrioritizationFacade', () => {
 
   backendService = {} as BackendService;
   backendService.messageHandler = {} as any;
-  backendService.changeDialogHeight = jest.fn();
-  backendService.onCloseWindow = jest.fn();
+  backendService.changeDialogHeight = jest.fn().mockReturnValue(of(true));
+  backendService.onCloseWindow = jest.fn().mockReturnValue(of(true));
 
   localStorageService = {} as LocalStorageService;
   localStorageService.getStorage = jest.fn();

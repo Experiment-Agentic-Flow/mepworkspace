@@ -86,13 +86,20 @@
     "setActiveStyle": "Actieve stijl instellen",
     "setActiveLayer": "Actieve laag instellen",
     "previous": "Vorige",
-    "save": "Opslaan",
-    "cancel": "Annuleren",
     "restoreToDefaults": "Naar standaardwaarden herstellen",
     "duplicateKeyValidationMessage": "Sneltoets is al toegewezen",
     "reservedKeyValidationMessage": "Delete, Enter en Spatiebalk zijn gereserveerde toetsen",
     "toggleAddersAndElevations": "Verhogingen of hoogtes inschakelen",
-    "renameDrawing": "Huidige tekening hernoemen"
+    "renameDrawing": "Huidige tekening hernoemen",
+    "newAnnotations": "Nieuwe annotaties",
+    "tools": "Tijdens een actieve run",
+    "drawings": "Tekeningen",
+    "duringActiveTakeoff": "Hulpmiddelen",
+    "enterShorcutKeys": "Voer sneltoets(en) in",
+    "shortcutIsAlreadyAssigned": "Sneltoets is al toegewezen",
+    "cancelChanges": "Wijzigingen annuleren",
+    "saveChanges": "Wijzigingen opslaan",
+    "enterShortcutKey": "Voer sneltoets(en) in"
   },
   "selectionOutlineSettings": {
     "selectionOutline": "Select omlijning",

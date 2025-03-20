@@ -10,6 +10,7 @@ import { DxDataGridModule, DxNumberBoxComponent, DxTooltipModule } from 'devextr
 import { MockComponent, MockService } from 'ng-mocks';
 import { QuantityTakeoffGridExtensionMethods } from '../../configuration/quantity-takeoff-grid-extension-methods';
 import { CellValidationComponent } from './cell-validation.component';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 @Component({
   template: ` <dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
@@ -18,6 +19,7 @@ import { CellValidationComponent } from './cell-validation.component';
       [isGroupingApplied]="isGroupingApplied"
     ></mep-cell-validation>
   </dx-data-grid>`,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [];
@@ -51,7 +53,13 @@ describe('CellValidationComponent', () => {
         TranslocoLocaleModule,
         DxTooltipModule,
       ],
-      declarations: [CellValidationComponent, DxTemplateTestDoubleDirective, WrapperComponent, SvgIconComponentStub, MockComponent(DxNumberBoxComponent)],
+      declarations: [
+        CellValidationComponent,
+        DxTemplateTestDoubleDirective,
+        WrapperComponent,
+        SvgIconComponentStub,
+        MockComponent(DxNumberBoxComponent)
+    ],
       providers: [
         provideTranslocoLocale(),
         { provide: QuantityTakeoffManagerFacade, useFactory: () => quantityTakeoffManagerFacade },
@@ -169,8 +177,8 @@ describe('CellValidationComponent', () => {
     tick(100);
 
     fixture.detectChanges();
-    const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
-    expect(cellTemplate.innerText).toEqual('266.53');
+    const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper span') as HTMLSpanElement;
+    expect(cellTemplate.innerHTML).toEqual('266.53');
   }));
 
   it('should display the restore icon when isManuallyEdited is true and origin is set to 3D Model', fakeAsync(() => {
@@ -372,7 +380,7 @@ describe('CellValidationComponent', () => {
     fixture.detectChanges();
     tick(100);
 
-    const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
-    expect(cellTemplate.innerText).toEqual('266.53');
+    const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper span') as HTMLSpanElement;
+    expect(cellTemplate.innerHTML).toEqual('266.53');
   }));
 });

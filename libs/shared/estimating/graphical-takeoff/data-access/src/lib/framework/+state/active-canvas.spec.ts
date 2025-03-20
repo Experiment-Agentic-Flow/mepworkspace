@@ -130,6 +130,67 @@ describe('Active Canvas', () => {
     });
   });
 
+  describe('changeZoom', () => {
+    beforeEach(() => {
+      jest.spyOn(ActiveCanvas, 'zoomToPoint').mockImplementation().mockClear();
+    });
+
+    it('should zoom in to center point if given a positive step', () => {
+      (ActiveCanvas.backgroundCanvas.getZoom as jest.Mock).mockReturnValue(1.25);
+      ActiveCanvas.backgroundCanvas.width = 800;
+      ActiveCanvas.backgroundCanvas.height = 600;
+
+      ActiveCanvas.changeZoom(1.25);
+
+      expect(ActiveCanvas.zoomToPoint).toHaveBeenCalledWith(new fabric.Point(400, 300), 1.5625);
+    });
+
+    it('should zoom out from center point if given a negative step', () => {
+      (ActiveCanvas.backgroundCanvas.getZoom as jest.Mock).mockReturnValue(1.5625);
+      ActiveCanvas.backgroundCanvas.width = 800;
+      ActiveCanvas.backgroundCanvas.height = 600;
+
+      ActiveCanvas.changeZoom(-1.25);
+
+      expect(ActiveCanvas.zoomToPoint).toHaveBeenCalledWith(new fabric.Point(400, 300), 1.25);
+    });
+
+    it('should not change zoom if given step is 0', () => {
+      ActiveCanvas.changeZoom(0);
+
+      expect(ActiveCanvas.zoomToPoint).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('setActualSize', () => {
+    beforeEach(() => {
+      jest.spyOn(ActiveCanvas, 'setPosition').mockClear();
+    });
+
+    it('if background image is set, it should position to top left', () => {
+      ActiveCanvas.backgroundCanvas.backgroundImage = {
+        width: 4032,
+        height: 2880,
+        top: 75,
+        left: 150,
+        scaleX: 1.25,
+        scaleY: 1.25,
+      } as fabric.Image;
+      ActiveCanvas.setActualSize();
+
+      const expectedPosition: PositionSettings = { scale: 1, x: 2370, y: 1725 };
+      expect(ActiveCanvas.setPosition).toHaveBeenCalledWith(expectedPosition);
+    });
+
+    it('if background image is NOT set, it should position to origin (0,0)', () => {
+      ActiveCanvas.backgroundCanvas.backgroundImage = null;
+      ActiveCanvas.setActualSize();
+
+      const expectedPosition: PositionSettings = { scale: 1, x: 0, y: 0 };
+      expect(ActiveCanvas.setPosition).toHaveBeenCalledWith(expectedPosition);
+    });
+  });
+
   describe('requestRenderAll', () => {
     it('should request render all for every canvas', () => {
       ActiveCanvas.requestRenderAll();

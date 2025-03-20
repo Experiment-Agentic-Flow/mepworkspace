@@ -10,6 +10,7 @@ import { StateService } from '../../application-services/state.service';
   selector: 'mep-add-item-to-bom-popup',
   templateUrl: './add-item-to-bom-popup.component.html',
   styleUrls: ['./add-item-to-bom-popup.component.scss'],
+  standalone: false
 })
 export class AddItemToBomPopupComponent implements OnDestroy {
   @Input() popupVisible: boolean;

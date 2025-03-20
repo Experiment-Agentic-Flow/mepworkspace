@@ -1,7 +1,8 @@
 <div class="selector-container" *ngIf="showSelectorFilter()">
     <ng-container *transloco="let t">
         <modus-accordion class="selector-accordion">
-            <modus-accordion-item expanded [headerText]="headerText()"  class="selector-accordion"> 
+            <modus-accordion-item expanded [headerText]="headerText()" class="selector-accordion"
+                (opened)="onAccordionOpened($event)"> 
                 <mat-list [id]="filterId" role="list" class="selector-list">
                     <mat-list-item role="listitem" *ngFor="let filterOption of filterOptions.options"
                         style="display: block; height: 32px">

@@ -1,5 +1,4 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { RegionIndustries } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { Feature, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 // NOTE: Do not use optional fields on IEnvironment. Any field added here should be added everywhere IEnvironment is implemented.
@@ -9,7 +8,6 @@ export interface IEnvironment {
   readonly production: boolean;
   readonly region: 'NA' | 'EU';
   readonly type: 'dev' | 'stg' | 'prod';
-  readonly showToasts: boolean;
   readonly tpaasUrl: string;
   readonly redirectUrl: string;
   readonly clientIdQ: string;
@@ -32,12 +30,10 @@ export interface IEnvironment {
     drawingCompareFeatureCount: number;
     drawingCompareFeaturePercent: number;
   };
-  readonly extendedProjectsURI: string;
   readonly featureFlagURI: string;
   readonly ipServiceURI: string;
   readonly licenseFeatures: Array<Feature>;
   readonly lmpURI: string;
-  readonly loggerURI: string;
   readonly logoutUrl: string;
   readonly myTrimbleURI: string;
   readonly organizerURI: string;
@@ -47,7 +43,6 @@ export interface IEnvironment {
   readonly topazURI: string;
   readonly trimbleEcom: string;
   readonly viewsURI: string;
-  readonly workbenchRegionsIndustries: RegionIndustries[]; // TODO HON-26867 The assemblies are now industry independent, so this should be removed
   readonly mantaEmailServiceURI: string;
   readonly requestSupplierFromAddress: string;
   readonly requestSupplierFromName: string;
@@ -59,7 +54,6 @@ interface IEnvironmentFeatures {
   addersElevation: boolean;
   settings: boolean;
   layerTemplates: boolean;
-  autoCountTool: boolean;
   automateTakeoffTool: boolean;
   areaTool: boolean;
   mergeSplit: boolean;
@@ -83,7 +77,6 @@ export class IEnvironmentTest implements IEnvironment {
   production = null;
   type = null;
   region = null;
-  showToasts = null;
   tpaasUrl = null;
   redirectUrl = null;
   clientIdQ = null;
@@ -92,7 +85,6 @@ export class IEnvironmentTest implements IEnvironment {
   aptrinsicKey = null;
   trimbleConnectEnvironment = null;
   regionLocales = null;
-  workbenchRegionsIndustries = null;
   features = null;
   ampURI = null;
   assembliesURI = null;
@@ -100,12 +92,10 @@ export class IEnvironmentTest implements IEnvironment {
   connectLicensesURI = null;
   connectEcomURI = null;
   drawingCompareSettings = null;
-  extendedProjectsURI = null;
   featureFlagURI = null;
   ipServiceURI = null;
   licenseFeatures = null;
   lmpURI = null;
-  loggerURI = null;
   logoutUrl = null;
   myTrimbleURI = null;
   organizerURI = null;

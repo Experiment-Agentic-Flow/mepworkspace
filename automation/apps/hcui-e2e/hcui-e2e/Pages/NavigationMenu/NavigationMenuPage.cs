@@ -20,6 +20,7 @@ namespace hcui_e2e.Pages.NavigationMenu
     private By _bySubContractorsLink = By.Id("menuSubContractors");
     private By _bySummaryLink = By.CssSelector("#menuSummary");
     private By _byTakeoffLink = By.Id("menuEstimateTakeoff");
+    private By _byTakeoffGraphicalLink = By.Id("menuGraphicalTakeoff"); 
     private By _byWorkBreakdownMenu = By.Id("menuCompanyWBS");
 
     public NavigationMenuPage(WebDriverManager WebDriverManager) : base(WebDriverManager)
@@ -86,6 +87,8 @@ namespace hcui_e2e.Pages.NavigationMenu
     }
 
     public void ClickTakeoffLink() => ActionsHelper.Click(_byTakeoffLink);
+
+    public void ClickTakeoffGraphicalLink() => ActionsHelper.Click(_byTakeoffGraphicalLink);
 
     public void ClickWorkBreakdownMenu() => ActionsHelper.Click(_byWorkBreakdownMenu);
 

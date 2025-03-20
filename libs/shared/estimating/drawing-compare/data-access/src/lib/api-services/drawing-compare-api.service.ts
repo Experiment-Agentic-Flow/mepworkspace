@@ -1,9 +1,7 @@
-import { Injectable } from '@angular/core';
-import { Store } from '@ngrx/store';
-import * as DrawingCompareActions from '../+state/drawing-compare.actions';
+import { computed, Injectable } from '@angular/core';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { DrawingCompareFacade } from '../+state/drawing-compare.facade';
-import * as DrawingCompareSelectors from '../+state/drawing-compare.selectors';
+import { DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
 
 /**
  * `DrawingCompareApiService`
@@ -16,18 +14,21 @@ import * as DrawingCompareSelectors from '../+state/drawing-compare.selectors';
   providedIn: 'root',
 })
 export class DrawingCompareApiService implements DrawingCompareApi {
-
-  showNewVersionOverlay$ = this.drawingCompareFacade.showNewVersionOverlay$; //TODO: Remove since it does not need to be public HON-29716
-
+  activeContext = this.drawingCompareFacade.activeContext;
   drawingCompareMode = this.drawingCompareFacade.drawingCompareMode;
+  drawingCompareMode$ = this.drawingCompareFacade.drawingCompareMode$;
+
+  readonly isAlignmentInProgress = computed(() => Boolean(this.drawingCompareFacade.drawingCompareConfig()));
 
   constructor(private drawingCompareFacade: DrawingCompareFacade) {}
 
-  toggleNewVersionOverlay(value: boolean): void {
-    this.drawingCompareFacade.toggleNewVersionOverlay(value);
-  }
-
   setDrawingCompareMode(value: boolean): void {
     this.drawingCompareFacade.setDrawingCompareMode(value);
+  }
+
+  setNextManualAlignStep(): void {
+    (this.activeContext().type === DrawingCompareContextType.AlignmentManualStep1)
+      ? this.drawingCompareFacade.manualAlignStep2()
+      : this.drawingCompareFacade.closeContext()
   }
 }

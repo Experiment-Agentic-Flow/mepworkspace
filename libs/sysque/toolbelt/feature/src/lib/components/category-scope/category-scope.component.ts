@@ -17,7 +17,7 @@ import {
   ViewChild,
   ViewChildren,
 } from '@angular/core';
-import { Observable, Subject, Subscription, take, takeUntil } from 'rxjs';
+import { from, Observable, Subject, Subscription, take, takeUntil } from 'rxjs';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { ItemReorderInfo } from '../../../../../data-access/src/lib/domain/item-reorder-info';
@@ -46,6 +46,7 @@ import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.ser
   selector: 'sysque-category-scope',
   templateUrl: './category-scope.component.html',
   styleUrls: ['./category-scope.component.scss'],
+  standalone: false
 })
 export class CategoryScopeComponent implements OnInit, OnDestroy {
   @Input() addFittingMode: boolean;
@@ -137,7 +138,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     window.addEventListener(GlobalConstants.STORAGE, this.handleStorageEvent.bind(this));
   }
 
-  public onItemClick(item: Item): void {
+  public onItemClick(item: Item): Promise<void> {
     // If the active window from where the item was clicked is not Dockable return
     if (this.key !== GlobalConstants.DockableKey || this.showTakeOffDialog) {
       return;
@@ -174,7 +175,13 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     };
 
     this.acrylicSurfaceService.show();
-    this.categoryFacade.sendDrawingOptions(GlobalConstants.DrawingCommand, dockableDrawingObjectProperties);
+    const result = this.categoryFacade.sendDrawingOptions(GlobalConstants.DrawingCommand, dockableDrawingObjectProperties);
+    result.subscribe((response) => {
+      if(!response) {
+        this.acrylicSurfaceService.hide();
+      }
+    });
+
     this.takeOffLength = '';
   }
 
@@ -251,6 +258,9 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     this.dockedState = this.categoryFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.isLicenseValid = this.dockedState.isLicenseValid;
     this.releaseVersion = this.dockedState.releaseVersion;
+    if (this.dockedState.categoryList && this.dockedState.categoryList.length > 0) {
+      this.defaultCategory = this.dockedState.categoryList[0].tabName;
+    } 
 
     switch (this.key) {
       case GlobalConstants.ManageSrcKey: {
@@ -364,7 +374,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         break;
       }
       case GlobalConstants.ReportIssue: {
-        this.categoryFacade.showReportIssue(item.id);
+        this.categoryFacade.showReportIssue(item.id).subscribe();
         break;
       }
     }
@@ -397,17 +407,17 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
 
   public downloadFittingLogic(item: Item, i: number): void {
     this.setDialogProperties(item.name);
-    this.cdr.detectChanges();
+    this.cdr.markForCheck();
 
     setTimeout(() => {
-      this.isError = !this.categoryFacade.downloadFitting(item.id);
+      this.isError = !this.categoryFacade.downloadFitting(item.id, this.releaseVersion, this.selectedSystem);
       if (!this.isError) {
         this.updateTootltip(item.name, i);
       } else {
         this.setErrorDialogMessages();
       }
       this.isLoading = false;
-      this.cdr.detectChanges();
+      this.cdr.markForCheck();
     });
   }
 
@@ -500,7 +510,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     this.dockedState = this.categoryFacade.getDockedState();
 
     this.updateManageDest();
-    this.cdr.detectChanges();
+    this.cdr.markForCheck();
   }
 
   public caseNotAvailableDefault(itemName: string): void {
@@ -663,6 +673,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
         break;
       }
     }
+    this.cdr.markForCheck();
   }
 
   public caseNotAvailableDelete(): void {
@@ -744,7 +755,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     this.tooltipShowTimeout = setTimeout(() => {
       this.fittingList[i].tooltipVisible = true;
       this.hoveredItemIndex = i;
-      this.cdr.detectChanges();
+      this.cdr.markForCheck();
     }, 3000);
   }
 
@@ -754,7 +765,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       e?.relatedTarget?.classList?.contains('dx-popover-arrow') ||
       e?.relatedTarget?.closest('.sysque-tooltip')
     ) {
-      this.cdr.detectChanges();
+      this.cdr.markForCheck();
       return;
     }
 
@@ -766,7 +777,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       if (this.hoveredItemIndex === i) {
         this.hoveredItemIndex = null;
       }
-      this.cdr.detectChanges();
+      this.cdr.markForCheck();
     }, 1000);
   }
 
@@ -781,7 +792,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
       if (this.hoveredItemIndex !== null) {
         this.fittingList[this.hoveredItemIndex].tooltipVisible = false;
         this.hoveredItemIndex = null;
-        this.cdr.detectChanges();
+        this.cdr.markForCheck();
       }
     }, 1000);
   }

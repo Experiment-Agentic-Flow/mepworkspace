@@ -5,12 +5,13 @@ import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { StateService } from '../application-services/state.service';
 import { EstimateAssembliesDataSourceBuilderService } from './estimate-assemblies-datasource-builder.service';
 import { ContentCatalog } from '@hcworkspace/hcui/takeoff/core/model';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import CustomStore from 'devextreme/data/custom_store';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 jest.mock('devextreme-aspnet-data-nojquery', () => {
   return {
@@ -21,13 +22,14 @@ jest.mock('devextreme-aspnet-data-nojquery', () => {
 
 describe('EstimateAssembliesDataSourceBuilderService', () => {
   const accessTokenValue = 'accessToken';
+  const estimatesApi = {
+    selectedEstimateId$: of('testEstimateId'),
+  }
+  const authenticateApi = {
+    accessToken$: of(accessTokenValue),
+  }
 
-  beforeEach(() => {
-    const stateServiceStub = MockService(StateService, {
-      accessToken$: of(accessTokenValue),
-      selectedEstimateId$: of('testEstimateId'),
-    });
-
+  beforeEach(() => { 
     const mepToastServiceStub = MockService(MepToastService);
 
     TestBed.configureTestingModule({
@@ -44,7 +46,8 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
         EstimateAssembliesDataSourceBuilderService,
         { provide: ESTIMATE_LINE_ITEM_BASE_URI, useFactory: () => 'http://estimatelineitem.service' },
         { provide: MepToastService, useValue: mepToastServiceStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: EstimatesApi, useValue: estimatesApi },
+        { provide: AuthenticateApi, useValue: authenticateApi },
         provideMockStore(),
       ],
     });
@@ -56,8 +59,8 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
   });
 
   it('should validate that an estimate id has been specified', () => {
-    const stateService = TestBed.inject(StateService);
-    stateService.selectedEstimateId$ = of(undefined);
+    const estimatesApi = TestBed.inject(EstimatesApi);
+    estimatesApi.selectedEstimateId$ = of(undefined);
 
     const estimateAssembliesDataSourceBuilderService = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
     const getStore = (options: any) => new CustomStore(options);
@@ -80,13 +83,13 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
       loadUrl: `estimateLineItemUri`,
       errorHandler: (error) => {},
     };
-
+    const authenticateApi = TestBed.inject(AuthenticateApi);
+    const estimatesApi = TestBed.inject(EstimatesApi);
+    estimatesApi.selectedEstimateId$ = of('123');
+    authenticateApi.accessToken$ = of(accessTokenValue);
     const estimateLineItemService = TestBed.inject(EstimateAssembliesDataSourceBuilderService);
-
     const createStoreSpy = jest.spyOn(AspNetData, 'createStore').mockReturnValueOnce(getStore(options));
-    const stateService = TestBed.inject(StateService);
-    stateService.selectedEstimateId$ = of('123');
-    stateService.accessToken$ = of(accessTokenValue);
+   
 
     estimateLineItemService.getDataSourceConfiguration(null);
     const beforeSendOptions = { headers: <any>{} };
@@ -97,8 +100,8 @@ describe('EstimateAssembliesDataSourceBuilderService', () => {
 
   describe('getDataSourceConfiguration', () => {
     it('should set the filter with estimateId', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.selectedEstimateId$ = of('123');
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      estimatesApi.selectedEstimateId$ = of('123');
 
       const expectedFilterOptions = [
         ['estimateId', '=', '123'],

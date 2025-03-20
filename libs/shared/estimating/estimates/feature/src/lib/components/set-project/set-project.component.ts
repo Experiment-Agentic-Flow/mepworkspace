@@ -11,6 +11,7 @@ import { skip, takeUntil, withLatestFrom } from 'rxjs/operators';
   selector: 'mep-set-project',
   templateUrl: './set-project.component.html',
   styleUrls: ['./set-project.component.scss'],
+  standalone: false
 })
 export class SetProjectComponent implements OnDestroy {
   @Input() projectMode: 'create' | 'select';

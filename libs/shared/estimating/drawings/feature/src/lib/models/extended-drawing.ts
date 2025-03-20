@@ -1,5 +1,5 @@
-import { Drawing } from "@hcworkspace/shared/estimating/drawings/model";
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 export interface ExtendedDrawing extends Drawing {
-    showLinkButton: boolean;
+  showLinkButton: boolean;
 }

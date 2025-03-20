@@ -213,8 +213,8 @@ describe('Import Item Reduced', () => {
     });
   });
 
-  describe('collectionExtracted', () => {
-    it('should increase file progress value when collection extracted from file', () => {
+  describe('collectionExtractionInProgress', () => {
+    it('should set the status to collection extraction in progress', () => {
       const result = importItemsReducer(
         {
           ...state,
@@ -228,10 +228,51 @@ describe('Import Item Reduced', () => {
             hasError: false,
           },
         },
-        ImportItemsActions.collectionExtracted()
+        ImportItemsActions.collectionExtractionInProgress({ estimatedTimeRemaining: 1000, progressValue: 10 })
       );
 
-      expect(result.selectedFile.progressValue).toEqual(5);
+      expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.collectionExtractionInProgress);
+    });
+
+
+    it('should set the time remaining to collection extraction in progress', () => {
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile: {
+            file: new File([''], 'filename'),
+            id: 'id-1',
+            progressValue: 0,
+            estimatedTimeRemaining: undefined,
+            uploadStartTime: new Date().getTime(),
+            importStatus: undefined,
+            hasError: false,
+          },
+        },
+        ImportItemsActions.collectionExtractionInProgress({ estimatedTimeRemaining: 10, progressValue: 0 })
+      );
+
+      expect(result.selectedFile.estimatedTimeRemaining).toEqual(10);
+    });
+
+    it('should set the progress to collection extraction in progress', () => {
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile: {
+            file: new File([''], 'filename'),
+            id: 'id-1',
+            progressValue: 0,
+            estimatedTimeRemaining: undefined,
+            uploadStartTime: new Date().getTime(),
+            importStatus: undefined,
+            hasError: false,
+          },
+        },
+        ImportItemsActions.collectionExtractionInProgress({ estimatedTimeRemaining: null, progressValue: 10 })
+      );
+
+      expect(result.selectedFile.progressValue).toEqual(10);
     });
   });
 
@@ -255,10 +296,50 @@ describe('Import Item Reduced', () => {
 
       expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.fileExtractionCompleted);
     });
+
+    it('should set estimated time remaining to undefined when file extraction completed', () => {
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile: {
+            file: new File([''], 'filename'),
+            id: 'id-1',
+            progressValue: 50,
+            estimatedTimeRemaining: 100,
+            uploadStartTime: new Date().getTime(),
+            importStatus: undefined,
+            hasError: false,
+          },
+        },
+        ImportItemsActions.fileExtractionCompleted()
+      );
+
+      expect(result.selectedFile.estimatedTimeRemaining).toEqual(undefined);
+    });
+
+    it('should set progress value to 100 when file extraction completed', () => {
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile: {
+            file: new File([''], 'filename'),
+            id: 'id-1',
+            progressValue: 50,
+            estimatedTimeRemaining: undefined,
+            uploadStartTime: new Date().getTime(),
+            importStatus: undefined,
+            hasError: false,
+          },
+        },
+        ImportItemsActions.fileExtractionCompleted()
+      );
+
+      expect(result.selectedFile.progressValue).toEqual(100);
+    });
   });
 
   describe('dataStagingInProgress', () => {
-    it('should increase file progress value when data staging in progress', () => {
+    it('should set file progress value when data staging in progress', () => {
       const result = importItemsReducer(
         {
           ...state,
@@ -272,11 +353,31 @@ describe('Import Item Reduced', () => {
             hasError: false,
           },
         },
-        ImportItemsActions.dataStagingInProgress()
+        ImportItemsActions.dataStagingInProgress({ estimatedTimeRemaining: null, progressValue: 10 })
       );
 
-      expect(result.selectedFile.progressValue).toEqual(2);
+      expect(result.selectedFile.progressValue).toEqual(10);
       expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.dataStagingInProgress);
+    });
+
+    it('should set the estimated time remaining when data staging in progress', () => {
+      const result = importItemsReducer(
+        {
+          ...state,
+          selectedFile: {
+            file: new File([''], 'filename'),
+            id: 'id-1',
+            progressValue: 0,
+            estimatedTimeRemaining: undefined,
+            uploadStartTime: new Date().getTime(),
+            importStatus: undefined,
+            hasError: false,
+          },
+        },
+        ImportItemsActions.dataStagingInProgress({ estimatedTimeRemaining: 1000, progressValue: 10 })
+      );
+
+      expect(result.selectedFile.estimatedTimeRemaining).toEqual(1000);
     });
   });
 
@@ -385,7 +486,7 @@ describe('Import Item Reduced', () => {
 
     it('should NOT mark the selected file as having an error when processing', () => {
       const selectedFile = createSelectedFile({
-        importStatus: ImportItemsStatus.collectionExtracted,
+        importStatus: ImportItemsStatus.collectionExtractionInProgress,
       });
       const result = importItemsReducer(
         {
@@ -572,7 +673,6 @@ describe('Import Item Reduced', () => {
       );
 
       expect(result.selectedFile.importStatus).toEqual(ImportItemsStatus.importCancelling);
-    })
-
-  })
+    });
+  });
 });

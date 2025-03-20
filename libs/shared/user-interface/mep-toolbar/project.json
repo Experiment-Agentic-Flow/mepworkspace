@@ -6,7 +6,7 @@
   "prefix": "mep",
   "targets": {
     "lint": {
-      "executor": "@angular-eslint/builder:lint",
+      "executor": "@nx/jest:jest",
       "options": {
         "lintFilePatterns": [
           "libs/shared/user-interface/mep-toolbar/**/*.ts",
@@ -15,11 +15,11 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
         "main": "libs/shared/user-interface/mep-toolbar/src/test.ts",
         "tsConfig": "libs/shared/user-interface/mep-toolbar/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/user-interface/mep-toolbar/karma.conf.js"
+        "jestConfig": "libs/shared/user-interface/mep-toolbar/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-user-interface-mep-toolbar"]
     }

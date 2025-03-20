@@ -14,10 +14,10 @@ export class ConsumeAnnotationCommandsEffects {
     private toastService: MepToastService
   ) {}
 
-  syncDeletedAnnotationGroup$ = createEffect(
+  syncDeletedAnnotationGroups$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(AnnotationCommands.syncDeletedAnnotationGroup),
+        ofType(AnnotationCommands.syncDeletedAnnotationGroups),
         map(() => {
           this.toastService.success(
             this.translocoService.translate('sharedAnnotationsDataAccess.deleteTakeoff.successDelete')
@@ -58,6 +58,17 @@ export class ConsumeAnnotationCommandsEffects {
       ofType(AnnotationCommands.saveAnnotationGroups),
       map((action) => {
         return AnnotationActions.saveAnnotationGroups(action.payload);
+      })
+    );
+  });
+
+  deleteAnnotationGroupsByItemIdsFromTypical$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(AnnotationCommands.deleteAnnotationGroupsByItemIdsFromTypical),
+      map((action) => {
+        return AnnotationActions.deleteAnnotationGroupsByItemIdsFromTypical(
+          action.deletedLineItemIdsWithLinkedAnnotations
+        );
       })
     );
   });

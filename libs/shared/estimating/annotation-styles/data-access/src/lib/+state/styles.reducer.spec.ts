@@ -1,13 +1,11 @@
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { LinePatternType, PopupType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 import * as stylesActions from './styles.actions';
 import { initialState, reducer, StylesState } from './styles.reducer';
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 describe('styles Reducer', () => {
-  beforeEach(() => {});
-
-  const COMPANY_STYLES_MOCK = <any>[
+  const COMPANY_STYLES_MOCK: Style[] = [
     {
       id: 'some-id',
       name: 'some-name',
@@ -55,17 +53,20 @@ describe('styles Reducer', () => {
     transparency: 0,
     opacity: 1,
   };
-  const COMPANY_STYLES_MOCK_UNORDERED = <any>[
+  const COMPANY_STYLES_MOCK_UNORDERED: Style[] = [
     {
       id: '132556',
       name: 'Rank Z',
       pointStyle: '',
       strokeWidth: 25,
       highlighterWidth: 8,
-      linePattern: 'Solid',
+      linePattern: LinePatternType.Solid,
       pointSize: 15,
       lineColor: '',
       highlighterColor: '',
+      fillColor: 'fill-color',
+      pointColor: 'point-color',
+      transparency: 0,
     },
     {
       id: '132556',
@@ -73,10 +74,13 @@ describe('styles Reducer', () => {
       pointStyle: '',
       strokeWidth: 25,
       highlighterWidth: 8,
-      linePattern: 'Solid',
+      linePattern: LinePatternType.Solid,
       pointSize: 15,
       lineColor: '',
       highlighterColor: '',
+      fillColor: 'fill-color',
+      pointColor: 'point-color',
+      transparency: 0,
     },
     {
       id: '132556',
@@ -84,10 +88,13 @@ describe('styles Reducer', () => {
       pointStyle: '',
       strokeWidth: 25,
       highlighterWidth: 8,
-      linePattern: 'Solid',
+      linePattern: LinePatternType.Solid,
       pointSize: 15,
       lineColor: '',
       highlighterColor: '',
+      fillColor: 'fill-color',
+      pointColor: 'point-color',
+      transparency: 0,
     },
     {
       id: '132556',
@@ -95,10 +102,13 @@ describe('styles Reducer', () => {
       pointStyle: '',
       strokeWidth: 25,
       highlighterWidth: 8,
-      linePattern: 'Solid',
+      linePattern: LinePatternType.Solid,
       pointSize: 15,
       lineColor: '',
       highlighterColor: '',
+      fillColor: 'fill-color',
+      pointColor: 'point-color',
+      transparency: 0,
     },
     {
       id: '132556',
@@ -106,13 +116,16 @@ describe('styles Reducer', () => {
       pointStyle: '',
       strokeWidth: 25,
       highlighterWidth: 8,
-      linePattern: 'Solid',
+      linePattern: LinePatternType.Solid,
       pointSize: 15,
       lineColor: '',
       highlighterColor: '',
+      fillColor: 'fill-color',
+      pointColor: 'point-color',
+      transparency: 0,
     },
   ];
-  const COMPANY_STYLES_MOCK_ORDERED: Style[] = <any>[
+  const COMPANY_STYLES_MOCK_ORDERED: Style[] = [
     DEFAULT_COMPANY_STYLE_MOCK,
     {
       id: '132556',
@@ -120,11 +133,14 @@ describe('styles Reducer', () => {
       pointStyle: '',
       strokeWidth: 25,
       highlighterWidth: 8,
-      linePattern: 'Solid',
+      linePattern: LinePatternType.Solid,
       pointSize: 15,
       lineColor: '',
       highlighterColor: '',
       opacity: 1,
+      fillColor: 'fill-color',
+      pointColor: 'point-color',
+      transparency: 0,
     },
     {
       id: '132556',
@@ -132,11 +148,14 @@ describe('styles Reducer', () => {
       pointStyle: '',
       strokeWidth: 25,
       highlighterWidth: 8,
-      linePattern: 'Solid',
+      linePattern: LinePatternType.Solid,
       pointSize: 15,
       lineColor: '',
       highlighterColor: '',
       opacity: 1,
+      fillColor: 'fill-color',
+      pointColor: 'point-color',
+      transparency: 0,
     },
     {
       id: '132556',
@@ -144,11 +163,14 @@ describe('styles Reducer', () => {
       pointStyle: '',
       strokeWidth: 25,
       highlighterWidth: 8,
-      linePattern: 'Solid',
+      linePattern: LinePatternType.Solid,
       pointSize: 15,
       lineColor: '',
       highlighterColor: '',
       opacity: 1,
+      fillColor: 'fill-color',
+      pointColor: 'point-color',
+      transparency: 0,
     },
     {
       id: '132556',
@@ -156,11 +178,14 @@ describe('styles Reducer', () => {
       pointStyle: '',
       strokeWidth: 25,
       highlighterWidth: 8,
-      linePattern: 'Solid',
+      linePattern: LinePatternType.Solid,
       pointSize: 15,
       lineColor: '',
       highlighterColor: '',
       opacity: 1,
+      fillColor: 'fill-color',
+      pointColor: 'point-color',
+      transparency: 0,
     },
     {
       id: '132556',
@@ -168,11 +193,14 @@ describe('styles Reducer', () => {
       pointStyle: '',
       strokeWidth: 25,
       highlighterWidth: 8,
-      linePattern: 'Solid',
+      linePattern: LinePatternType.Solid,
       pointSize: 15,
       lineColor: '',
       highlighterColor: '',
       opacity: 1,
+      fillColor: 'fill-color',
+      pointColor: 'point-color',
+      transparency: 0,
     },
   ];
 
@@ -227,7 +255,7 @@ describe('styles Reducer', () => {
     transparency: 0,
     opacity: 1,
   };
-  const JOB_STYLES_MOCK_UNORDERED = <any>[
+  const JOB_STYLES_MOCK_UNORDERED: Style[] = [
     {
       id: '132556',
       jobId: 'job-id',
@@ -235,10 +263,13 @@ describe('styles Reducer', () => {
       pointStyle: '',
       strokeWidth: 25,
       highlighterWidth: 8,
-      linePattern: 'Solid',
+      linePattern: LinePatternType.Solid,
       pointSize: 15,
       lineColor: '',
       highlighterColor: '',
+      fillColor: 'fill-color',
+      pointColor: 'point-color',
+      transparency: 0,
     },
     {
       id: '132556',
@@ -247,10 +278,13 @@ describe('styles Reducer', () => {
       pointStyle: '',
       strokeWidth: 25,
       highlighterWidth: 8,
-      linePattern: 'Solid',
+      linePattern: LinePatternType.Solid,
       pointSize: 15,
       lineColor: '',
       highlighterColor: '',
+      fillColor: 'fill-color',
+      pointColor: 'point-color',
+      transparency: 0,
     },
     {
       id: '132556',
@@ -259,10 +293,13 @@ describe('styles Reducer', () => {
       pointStyle: '',
       strokeWidth: 25,
       highlighterWidth: 8,
-      linePattern: 'Solid',
+      linePattern: LinePatternType.Solid,
       pointSize: 15,
       lineColor: '',
       highlighterColor: '',
+      fillColor: 'fill-color',
+      pointColor: 'point-color',
+      transparency: 0,
     },
     {
       id: '132556',
@@ -271,10 +308,13 @@ describe('styles Reducer', () => {
       pointStyle: '',
       strokeWidth: 25,
       highlighterWidth: 8,
-      linePattern: 'Solid',
+      linePattern: LinePatternType.Solid,
       pointSize: 15,
       lineColor: '',
       highlighterColor: '',
+      fillColor: 'fill-color',
+      pointColor: 'point-color',
+      transparency: 0,
     },
     {
       id: '132556',
@@ -283,13 +323,16 @@ describe('styles Reducer', () => {
       pointStyle: '',
       strokeWidth: 25,
       highlighterWidth: 8,
-      linePattern: 'Solid',
+      linePattern: LinePatternType.Solid,
       pointSize: 15,
       lineColor: '',
       highlighterColor: '',
+      fillColor: 'fill-color',
+      pointColor: 'point-color',
+      transparency: 0,
     },
   ];
-  const JOB_STYLES_MOCK_ORDERED: Style[] = <any>[
+  const JOB_STYLES_MOCK_ORDERED: Style[] = [
     DEFAULT_JOB_STYLE_MOCK,
     {
       id: '132556',
@@ -298,11 +341,14 @@ describe('styles Reducer', () => {
       pointStyle: '',
       strokeWidth: 25,
       highlighterWidth: 8,
-      linePattern: 'Solid',
+      linePattern: LinePatternType.Solid,
       pointSize: 15,
       lineColor: '',
       highlighterColor: '',
       opacity: 1,
+      fillColor: 'fill-color',
+      pointColor: 'point-color',
+      transparency: 0,
     },
     {
       id: '132556',
@@ -311,11 +357,14 @@ describe('styles Reducer', () => {
       pointStyle: '',
       strokeWidth: 25,
       highlighterWidth: 8,
-      linePattern: 'Solid',
+      linePattern: LinePatternType.Solid,
       pointSize: 15,
       lineColor: '',
       highlighterColor: '',
       opacity: 1,
+      fillColor: 'fill-color',
+      pointColor: 'point-color',
+      transparency: 0,
     },
     {
       id: '132556',
@@ -324,11 +373,14 @@ describe('styles Reducer', () => {
       pointStyle: '',
       strokeWidth: 25,
       highlighterWidth: 8,
-      linePattern: 'Solid',
+      linePattern: LinePatternType.Solid,
       pointSize: 15,
       lineColor: '',
       highlighterColor: '',
       opacity: 1,
+      fillColor: 'fill-color',
+      pointColor: 'point-color',
+      transparency: 0,
     },
     {
       id: '132556',
@@ -337,11 +389,14 @@ describe('styles Reducer', () => {
       pointStyle: '',
       strokeWidth: 25,
       highlighterWidth: 8,
-      linePattern: 'Solid',
+      linePattern: LinePatternType.Solid,
       pointSize: 15,
       lineColor: '',
       highlighterColor: '',
       opacity: 1,
+      fillColor: 'fill-color',
+      pointColor: 'point-color',
+      transparency: 0,
     },
     {
       id: '132556',
@@ -350,11 +405,14 @@ describe('styles Reducer', () => {
       pointStyle: '',
       strokeWidth: 25,
       highlighterWidth: 8,
-      linePattern: 'Solid',
+      linePattern: LinePatternType.Solid,
       pointSize: 15,
       lineColor: '',
       highlighterColor: '',
       opacity: 1,
+      fillColor: 'fill-color',
+      pointColor: 'point-color',
+      transparency: 0,
     },
   ];
 
@@ -388,7 +446,7 @@ describe('styles Reducer', () => {
 
   describe('loadCompanyStyles', () => {
     it('should unset stylesLoaded flag indicating progress', () => {
-      const action = stylesActions.loadCompanyStyles();
+      const action = stylesActions.loadCompanyStyles({ region: 'US' });
 
       const stateWithStylesAlreadyLoaded = { ...initialState, stylesLoaded: true };
       const stateIndicatingProgress = { ...initialState, stylesLoaded: false };
@@ -424,7 +482,7 @@ describe('styles Reducer', () => {
   });
 
   describe('loadCompanyStylesSuccess', () => {
-    it('should set the company styles and active style when default style is missing', () => {
+    it('should set the company styles with default company style when it is missing', () => {
       const companyStylesIncludingDefaultStyle = [DEFAULT_COMPANY_STYLE_MOCK, ...COMPANY_STYLES_MOCK].sort((a, b) =>
         ((a && a.name) || 'Z').localeCompare((b && b.name) || 'Z')
       );
@@ -436,7 +494,7 @@ describe('styles Reducer', () => {
       expect(result.companyStyles).toEqual(companyStylesIncludingDefaultStyle);
     });
 
-    it('should set the company styles and active style when default style already exists', () => {
+    it('should set the company styles when default style already exists', () => {
       const companyStylesIncludingDefaultStyle = [COMPANY_STYLE_WITH_DEFAULT_NAME_MOCK, ...COMPANY_STYLES_MOCK];
       const companyStylesIncludingDoubleDefaultStyle = [
         DEFAULT_COMPANY_STYLE_MOCK,
@@ -510,7 +568,7 @@ describe('styles Reducer', () => {
   });
 
   describe('loadJobStylesSuccess', () => {
-    it('should set the job styles and active style when default style is missing', () => {
+    it('should set the job styles with default job style when it is missing', () => {
       const jobStylesIncludingDefaultStyle = [DEFAULT_JOB_STYLE_MOCK, ...JOB_STYLES_MOCK].sort((a, b) =>
         ((a && a.name) || 'Z').localeCompare((b && b.name) || 'Z')
       );
@@ -527,7 +585,7 @@ describe('styles Reducer', () => {
       expect(result.jobStyles).toEqual(jobStylesIncludingDefaultStyle);
     });
 
-    it('should set the job styles and active style when default style already exists', () => {
+    it('should set the job styles when default style already exists', () => {
       const jobStylesIncludingDefaultStyle = [JOB_STYLE_WITH_DEFAULT_NAME_MOCK, ...JOB_STYLES_MOCK];
       const jobStylesIncludingDoubleDefaultStyle = [DEFAULT_JOB_STYLE_MOCK, ...jobStylesIncludingDefaultStyle];
       const JOB_ID = 'job-id';

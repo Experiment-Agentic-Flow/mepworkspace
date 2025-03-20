@@ -12,25 +12,15 @@ import {
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { By } from '@angular/platform-browser';
-import { CloseoutStateService } from '../../application-services/closeout-state.service';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('CrewrateComponent', () => {
   let component: CrewrateComponent;
   let fixture: ComponentFixture<CrewrateComponent>;
   let closeoutFacadeStub: CloseoutFacade;
+  let featureFlagsApi: FeatureFlagsApi;
 
-  let dummyPayload: LaborPayloadModel ;
-
-  const featureToggleData = {
-    TruEst_UKLicense: true,
-  } as FeatureToggleData;
-
-  const stateServiceStub = {
-    get featureFlagData$() {
-      return of(featureToggleData);
-    },
-  } as CloseoutStateService;
+  let dummyPayload: LaborPayloadModel;
 
   beforeEach(() => {
     dummyPayload = {
@@ -45,22 +35,27 @@ describe('CrewrateComponent', () => {
       directLaborCostTotal: 0,
       indirectLaborCostTotal: 0,
       indirectLaborHoursTotal: 0,
-  
+
       totalHours: 0,
       laborCostTotal: 0,
       directStarted: false,
       indirectStarted: false,
       breakdownStarted: false,
     };
-  
+
     closeoutFacadeStub = MockService(CloseoutFacade);
     closeoutFacadeStub.labor$ = of(dummyPayload);
+
+    featureFlagsApi = MockService(FeatureFlagsApi,{
+      isUkLicenseFlag$: of(true),
+    });
+    
 
     TestBed.configureTestingModule({
       declarations: [CrewrateComponent, MockComponent(SwitchRateComponent)],
       providers: [
-        { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
-        { provide: CloseoutStateService, useFactory: () => stateServiceStub },
+        { provide: CloseoutFacade, useValue: closeoutFacadeStub },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
       ],
       imports: [
         DevextremeTestDoublesModule,
@@ -74,9 +69,7 @@ describe('CrewrateComponent', () => {
         TranslocoLocaleModule,
       ],
     }).compileComponents();
-  });
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(CrewrateComponent);
     component = fixture.componentInstance;
     component.getValidValue = () => 42;
@@ -87,7 +80,7 @@ describe('CrewrateComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should update correct field when datasource is updated', () => {    
+  it('should update correct field when datasource is updated', () => {
     const dummyCrewList: LaborCrewItemModel = {
       id: '1',
       description: '',
@@ -100,8 +93,8 @@ describe('CrewrateComponent', () => {
     };
 
     dummyPayload.crewItemList = [dummyCrewList];
-    component.updatedLaborPayload = dummyPayload;                
-    spyOn(component.saveLabor, 'emit');
+    component.updatedLaborPayload = dummyPayload;
+    jest.spyOn(component.saveLabor, 'emit');
 
     component.dataSource.store().update('1', { description: 'newDescription' });
     expect(dummyPayload.crewItemList[0].description).toEqual('newDescription');
@@ -191,7 +184,7 @@ describe('CrewrateComponent', () => {
         preventDefault: function () {},
       },
     };
-    spyOn(fakeEvent.event, 'preventDefault');
+    jest.spyOn(fakeEvent.event, 'preventDefault');
     component.onKeyPress(fakeEvent);
     expect(fakeEvent.event.preventDefault).not.toHaveBeenCalled();
 
@@ -241,10 +234,7 @@ describe('CrewrateComponent', () => {
 
     describe('US License', () => {
       it('should check no. of visible columns', () => {
-        const closeoutStateService = TestBed.inject(CloseoutStateService);
-        spyOnProperty(closeoutStateService, 'featureFlagData$').and.returnValue(
-          of({ TruEst_UKLicense: false } as FeatureToggleData)
-        );
+        featureFlagsApi.isUkLicenseFlag$ = of(false);
 
         fixture = TestBed.createComponent(CrewrateComponent);
         component = fixture.componentInstance;
@@ -264,7 +254,7 @@ describe('CrewrateComponent', () => {
     // Arrange
     const newValue = 42;
     const mockData = { cost: -1 };
-    const validSpy = spyOn(component, 'getValidValue').and.callThrough();
+    const validSpy = jest.spyOn(component, 'getValidValue');
 
     // Act
     component.ensureValidCost(mockData, newValue);
@@ -279,7 +269,7 @@ describe('CrewrateComponent', () => {
     // Arrange
     const newValue = 42;
     const mockData = { burden: -1 };
-    const validSpy = spyOn(component, 'getValidValue').and.callThrough();
+    const validSpy = jest.spyOn(component, 'getValidValue');
 
     // Act
     component.ensureValidBurden(mockData, newValue);
@@ -294,7 +284,7 @@ describe('CrewrateComponent', () => {
     // Arrange
     const newValue = 42;
     const mockData = { fringe: -1 };
-    const validSpy = spyOn(component, 'getValidValue').and.callThrough();
+    const validSpy = jest.spyOn(component, 'getValidValue');
 
     // Act
     component.ensureValidFringe(mockData, newValue);
@@ -308,7 +298,7 @@ describe('CrewrateComponent', () => {
   it('addLabor() should add a new item in crewItemList', () => {
     // Arrange
     const expectedNumberOfItems = dummyPayload.crewItemList.length + 1;
-    spyOn(component.saveLabor, 'emit');
+    jest.spyOn(component.saveLabor, 'emit');
 
     // Act
     component.addLabor();
@@ -317,7 +307,8 @@ describe('CrewrateComponent', () => {
     // Assert
     expect(component.updatedLaborPayload.crewItemList.length).toEqual(expectedNumberOfItems);
     expect(component.updatedLaborPayload.crewItemList[0].description).toEqual('--');
-    expect(component.saveLabor.emit).toHaveBeenCalledOnceWith(component.updatedLaborPayload);
+    expect(component.saveLabor.emit).toHaveBeenCalledWith(component.updatedLaborPayload);
+    expect(component.saveLabor.emit).toHaveBeenCalledTimes(1);
   });
 
   describe('deleteDirectLabor()', () => {
@@ -346,22 +337,22 @@ describe('CrewrateComponent', () => {
         directLaborCostTotal: 0,
         indirectLaborCostTotal: 0,
         indirectLaborHoursTotal: 0,
-    
+
         totalHours: 0,
         laborCostTotal: 0,
         directStarted: false,
         indirectStarted: false,
         breakdownStarted: false,
       };
-    
+
       laborPayloadModel.crewItemList = [laborCrewItemModel];
 
-      component.updatedLaborPayload = laborPayloadModel
+      component.updatedLaborPayload = laborPayloadModel;
       fixture.detectChanges();
 
       const item = laborPayloadModel.crewItemList[0];
       const expectedNumberOfItems = laborPayloadModel.crewItemList.length - 1;
-      spyOn(component.saveLabor, 'emit');
+      jest.spyOn(component.saveLabor, 'emit');
 
       // Act
       component.deleteDirectLabor({ row: { key: item.id } });
@@ -369,7 +360,8 @@ describe('CrewrateComponent', () => {
 
       // Assert
       expect(component.updatedLaborPayload.crewItemList.length).toEqual(expectedNumberOfItems);
-      expect(component.saveLabor.emit).toHaveBeenCalledOnceWith(component.updatedLaborPayload);
+      expect(component.saveLabor.emit).toHaveBeenCalledWith(component.updatedLaborPayload);
+      expect(component.saveLabor.emit).toHaveBeenCalledTimes(1);
     });
   });
 });

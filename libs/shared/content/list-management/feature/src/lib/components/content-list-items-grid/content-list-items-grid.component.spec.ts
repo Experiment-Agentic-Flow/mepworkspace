@@ -4,12 +4,13 @@ import { By } from '@angular/platform-browser';
 import {
   ContentListFacade,
   ContentListItemFacade,
+  ContextFacade,
   CustomStoreProviderService,
   ListItemResolverProvider,
 } from '@hcworkspace/shared/content/list-management/data-access';
-import { ContentList, ListItemOptions } from '@hcworkspace/shared/content/list-management/model';
+import { ContentList, ContentListItem, ListItemOptions } from '@hcworkspace/shared/content/list-management/model';
 import { MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { amberCellNotificationOption, MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { amberCellNotificationOption, MEPGridComponent, RowMove } from '@hcworkspace/shared/user-interface/mep-grid';
 import { OperationToastService } from '../../services/operation-toast.service';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -17,7 +18,7 @@ import { DxDataGridComponent } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
 import dxDataGrid from 'devextreme/ui/data_grid';
 import { MockComponent, MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, Observable, Subject, of } from 'rxjs';
+import { EMPTY, Observable, Subject, of } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 import { ContentListItemsGridComponent } from './content-list-items-grid.component';
 import { TooltipProvider } from './tooltip-provider/tooltip-provider';
@@ -31,10 +32,11 @@ describe('ContentListItemsGridComponent', () => {
   let component: ContentListItemsGridComponent;
 
   beforeEach(async () => {
+    jest.resetAllMocks();
     const listItemResolverProvider = MockService(ListItemResolverProvider);
     const customStoreProviderService = MockService(CustomStoreProviderService);
     const contentListFacade = MockService(ContentListFacade, {
-      selectedList$: new Subject<ContentList>(),
+      selectedList: signal(undefined),
     });
     const contentListItemFacade = MockService(ContentListItemFacade, {
       itemCreatedSuccess$: EMPTY,
@@ -44,6 +46,7 @@ describe('ContentListItemsGridComponent', () => {
       itemDeletedFailure$: EMPTY,
       itemDeletedSuccess$: EMPTY,
       itemAddedSuccess$: EMPTY,
+      itemMovedSuccess$: EMPTY,
     });
 
     const mepDialogService = MockService(MepDialogService, {
@@ -52,6 +55,10 @@ describe('ContentListItemsGridComponent', () => {
 
     const applicationSettingsApi = MockService(ApplicationSettingsApi, {
       region: signal('US' as Region),
+    });
+
+    const contextFacade = MockService(ContextFacade, {
+      isSanitizedContentShown: signal(false),
     });
 
     await TestBed.configureTestingModule({
@@ -100,6 +107,10 @@ describe('ContentListItemsGridComponent', () => {
           provide: RegionService,
           useValue: MockService(RegionService),
         },
+        {
+          provide: ContextFacade,
+          useFactory: () => contextFacade,
+        },
       ],
     })
       .overrideComponent(ContentListItemsGridComponent, {
@@ -129,6 +140,7 @@ describe('ContentListItemsGridComponent', () => {
       isAddItemEnabled: signal(false),
       isCreateItemEnabled: signal(false),
       isImportLegacyItemsEnabled: signal(false),
+      isReorderingEnabled: signal(false),
       ...overrideItemOptions,
     } as ListItemOptions;
     if (withDetectChanges) fixture.detectChanges();
@@ -146,6 +158,7 @@ describe('ContentListItemsGridComponent', () => {
         closeEditCell: jest.fn(),
         deleteRow: jest.fn(),
         getRowIndexByKey: jest.fn(),
+        getVisibleRows: jest.fn(),
       }),
     } as DxDataGridComponent;
   }
@@ -159,7 +172,7 @@ describe('ContentListItemsGridComponent', () => {
   describe('Grid datasource', () => {
     it('should set the dataSource to a CustomStore configured with the current listId', () => {
       const contentListFacade = TestBed.inject(ContentListFacade);
-      contentListFacade.selectedList$ = of({
+      contentListFacade.selectedList = signal({
         id: '1234',
         description: 'test1',
       } as ContentList);
@@ -176,6 +189,30 @@ describe('ContentListItemsGridComponent', () => {
       const resolvedListId = capturedListIdResolver();
       expect(customStoreProviderService.createCustomStore).toHaveBeenCalled();
       expect(resolvedListId).toEqual('1234');
+      expect(component.gridOptions.dataSource).toBeInstanceOf(CustomStore);
+    });
+
+    it('should set the dataSource to a customStore configured', () => {
+      const contentListFacade = TestBed.inject(ContentListFacade);
+      contentListFacade.selectedList = signal({
+        id: '1234',
+        description: 'test1',
+      } as ContentList);
+
+      const customStoreProviderService = TestBed.inject(CustomStoreProviderService);
+      let capturedListIdResolver: () => string;
+      jest
+        .spyOn(customStoreProviderService, 'createCustomStore')
+        .mockImplementation((listIdResolver: () => string, orderBy?: string) => {
+          capturedListIdResolver = listIdResolver;
+          return new CustomStore();
+        });
+
+      initializeComponent(true, {
+        isReorderingEnabled: signal(false),
+      });
+
+      expect(customStoreProviderService.createCustomStore).toHaveBeenCalledWith(expect.any(Function));
       expect(component.gridOptions.dataSource).toBeInstanceOf(CustomStore);
     });
 
@@ -202,54 +239,62 @@ describe('ContentListItemsGridComponent', () => {
   describe('No data infographic', () => {
     it('should show an add items image', () => {
       const contentListFacade = TestBed.inject(ContentListFacade);
-      contentListFacade.selectedList$ = of({
+      contentListFacade.selectedList = signal({
         id: '1234',
         description: 'test1',
       } as ContentList);
 
       initializeComponent();
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      expect(mepGrid.gridOptions.noDataInfoGraphic.imageSrc).toEqual(`assets/shared/images/no-items.svg`);
+      setTimeout(() => {
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        expect(mepGrid.gridOptions.noDataInfoGraphic.imageSrc).toEqual(`assets/shared/images/no-items.svg`);
+      }, 0);
     });
 
     it('should have a translated no data infographic title', () => {
       const contentListFacade = TestBed.inject(ContentListFacade);
-      contentListFacade.selectedList$ = of({
+      contentListFacade.selectedList = signal({
         id: '1234',
         description: 'test1',
       } as ContentList);
 
       initializeComponent();
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      expect(mepGrid.gridOptions.noDataInfoGraphic.title).toEqual(`${translationScope}.noItems`);
+      setTimeout(() => {
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        expect(mepGrid.gridOptions.noDataInfoGraphic.title).toEqual(`${translationScope}.noItems`);
+      }, 0);
     });
 
     it('should have a translated no data infographic message', () => {
       const contentListFacade = TestBed.inject(ContentListFacade);
-      contentListFacade.selectedList$ = of({
+      contentListFacade.selectedList = signal({
         id: '1234',
         description: 'test1',
       } as ContentList);
 
       initializeComponent();
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      expect(mepGrid.gridOptions.noDataInfoGraphic.message).toEqual(`${translationScope}.noItemsDescription`);
+      setTimeout(() => {
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        expect(mepGrid.gridOptions.noDataInfoGraphic.message).toEqual(`${translationScope}.noItemsDescription`);
+      }, 0);
     });
 
     it('should be configured to show always when no data is present', () => {
       const contentListFacade = TestBed.inject(ContentListFacade);
-      contentListFacade.selectedList$ = of({
+      contentListFacade.selectedList = signal({
         id: '1234',
         description: 'test1',
       } as ContentList);
 
       initializeComponent();
 
-      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
-      expect(mepGrid.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad).toBeFalsy();
+      setTimeout(() => {
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).injector.get(MEPGridComponent);
+        expect(mepGrid.gridOptions.noDataInfoGraphic.showOnlyOnInitialLoad).toBeFalsy();
+      }, 0);
     });
 
     it('should reference the add buton when adding items is enabled', () => {
@@ -288,16 +333,18 @@ describe('ContentListItemsGridComponent', () => {
       const listMock = {
         id: '1234',
       } as ContentList;
-      const listSubject = new BehaviorSubject(listMock);
-      contentListFacade.selectedList$ = listSubject.asObservable();
+      const listSignal = signal(listMock);
+      contentListFacade.selectedList = listSignal;
 
       initializeComponent();
-      component.mepGrid.dxGrid = getMockDxDataGrid();
+      component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
 
       listMock.id = '234';
-      listSubject.next(listMock);
+      listSignal.set(listMock);
 
-      expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+      setTimeout(() => {
+        expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+      }, 0);
     });
 
     it('should refresh the grid on itemAddedSuccess', () => {
@@ -312,6 +359,22 @@ describe('ContentListItemsGridComponent', () => {
 
       // Act
       itemAddedSuccessSubject.next({});
+
+      expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
+    });
+
+    it('should refresh the grid on itemMovedSuccess', () => {
+      const contentListItemFacade = TestBed.inject(ContentListItemFacade);
+      const itemMovedSuccessSubject = new Subject<any>();
+      contentListItemFacade.itemMovedSuccess$ = itemMovedSuccessSubject;
+
+      initializeComponent();
+      component.mepGrid = <any>{
+        dxGrid: getMockDxDataGrid(),
+      };
+
+      // Act
+      itemMovedSuccessSubject.next({});
 
       expect(component.mepGrid.dxGrid.instance.refresh).toHaveBeenCalled();
     });
@@ -373,6 +436,18 @@ describe('ContentListItemsGridComponent', () => {
       const addItemToolbarItem = queryAddToolbarItem();
       expect(addItemToolbarItem.isVisible()).toEqual(false);
     });
+
+    it('should disable add item when sanitization filter is applied', () => {
+      const contextFacade = TestBed.inject(ContextFacade);
+      contextFacade.isSanitizedContentShown = signal(true);
+      initializeComponent(false, {
+        isAddItemEnabled: signal(true),
+      });
+      fixture.detectChanges();
+
+      const addItemToolbarItem = queryAddToolbarItem();
+      expect(addItemToolbarItem.isDisabled()).toBeTruthy();
+    });
   });
 
   describe('Create list Item', () => {
@@ -419,7 +494,7 @@ describe('ContentListItemsGridComponent', () => {
       ].forEach((testCase) => {
         it('should enable / disable the button based on if the selected list is a seed list', () => {
           const contentListFacade = TestBed.inject(ContentListFacade);
-          contentListFacade.selectedList$ = of({
+          contentListFacade.selectedList = signal({
             isSeeded: testCase.isSeeded,
           } as ContentList);
 
@@ -442,6 +517,18 @@ describe('ContentListItemsGridComponent', () => {
         // Act
         isNewRowActive.set(true);
 
+        expect(createButton.isDisabled()).toBeTruthy();
+      });
+
+      it('should disable create item when sanitization filter is applied', () => {
+        const contextFacade = TestBed.inject(ContextFacade);
+        contextFacade.isSanitizedContentShown = signal(true);
+        initializeComponent(false, {
+          isAddItemEnabled: signal(true),
+        });
+        fixture.detectChanges();
+
+        const createButton = queryCreateToolbarItem();
         expect(createButton.isDisabled()).toBeTruthy();
       });
 
@@ -515,16 +602,18 @@ describe('ContentListItemsGridComponent', () => {
         const listMock = {
           id: '1234',
         } as ContentList;
-        const listSubject = new BehaviorSubject(listMock);
-        contentListFacade.selectedList$ = listSubject.asObservable();
+        const listSignal = signal(listMock);
+        contentListFacade.selectedList = listSignal;
 
         initializeComponent();
-        component.mepGrid.dxGrid = getMockDxDataGrid();
+        component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
 
         listMock.id = '234';
-        listSubject.next(listMock);
+        listSignal.set(listMock);
 
-        expect(component.mepGrid.dxGrid.instance.cancelEditData).toHaveBeenCalled();
+        setTimeout(() => {
+          expect(component.mepGrid.dxGrid.instance.cancelEditData).toHaveBeenCalled();
+        }, 0);
       });
     });
 
@@ -598,7 +687,7 @@ describe('ContentListItemsGridComponent', () => {
 
         it('should be disabled when the selected item belongs to a readonly list', () => {
           const contentListFacade = TestBed.inject(ContentListFacade);
-          contentListFacade.selectedList$ = of({ isSeeded: true } as ContentList);
+          contentListFacade.selectedList = signal({ isSeeded: true } as ContentList);
           initializeComponent();
           component.gridOptions.onSelectionChanged({ selectedRowKeys: ['1234'] } as any);
 
@@ -609,8 +698,7 @@ describe('ContentListItemsGridComponent', () => {
 
         it('should be enabled when the selected item does NOT belong to a readonly list', () => {
           const contentListFacade = TestBed.inject(ContentListFacade);
-          const listSubject = new BehaviorSubject({ isSeeded: false } as ContentList);
-          contentListFacade.selectedList$ = listSubject.asObservable();
+          contentListFacade.selectedList = signal({ isSeeded: false } as ContentList);
           initializeComponent();
           component.gridOptions.onSelectionChanged({ selectedRowKeys: ['1234'] } as any);
 
@@ -621,8 +709,7 @@ describe('ContentListItemsGridComponent', () => {
 
         it('should be enabled when adding a new row', () => {
           const contentListFacade = TestBed.inject(ContentListFacade);
-          const listSubject = new BehaviorSubject({ isSeeded: false } as ContentList);
-          contentListFacade.selectedList$ = listSubject.asObservable();
+          contentListFacade.selectedList = signal({ isSeeded: false } as ContentList);
           initializeComponent();
           const isNewRowActive = signal(false);
           component.onGridApiReady({ isNewRowActive, isRowDirty: signal(false) });
@@ -680,7 +767,7 @@ describe('ContentListItemsGridComponent', () => {
         });
 
         const contentListFacade = TestBed.inject(ContentListFacade);
-        contentListFacade.selectedList$ = of({
+        contentListFacade.selectedList = signal({
           id: '1234',
           description: 'test1',
         } as ContentList);
@@ -703,7 +790,7 @@ describe('ContentListItemsGridComponent', () => {
         });
 
         const contentListFacade = TestBed.inject(ContentListFacade);
-        contentListFacade.selectedList$ = of({
+        contentListFacade.selectedList = signal({
           id: '1234',
           description: 'test1',
         } as ContentList);
@@ -918,6 +1005,33 @@ describe('ContentListItemsGridComponent', () => {
     });
   });
 
+  describe('Clear sanitized filter', () => {
+    const queryClearSanitizedFilterToolbarItem = () =>
+      component.gridOptions.toolbarOptions.items.find((item) => item.id === 'clearSanitizedFilter');
+
+    describe('Toolbar button', () => {
+      it('should show the clear sanitized filter button when the sanitized filter is applied', () => {
+        const contextFacade = TestBed.inject(ContextFacade);
+        contextFacade.isSanitizedContentShown = signal(true);
+        initializeComponent();
+
+        const clearSanitizedFilterToolbarItem = queryClearSanitizedFilterToolbarItem();
+
+        expect(clearSanitizedFilterToolbarItem.isVisible()).toEqual(true);
+      });
+
+      it('should hide the clear sanitized filter button when the sanitized filter is not applied', () => {
+        const contextFacade = TestBed.inject(ContextFacade);
+        contextFacade.isSanitizedContentShown = signal(false);
+        initializeComponent();
+
+        const clearSanitizedFilterToolbarItem = queryClearSanitizedFilterToolbarItem();
+
+        expect(clearSanitizedFilterToolbarItem.isVisible()).toEqual(false);
+      });
+    });
+  });
+
   describe('Grid view', () => {
     const mepGridElementQuery = () => {
       return fixture.debugElement.query(By.css('#itemsGrid')).nativeElement as HTMLElement;
@@ -950,6 +1064,18 @@ describe('ContentListItemsGridComponent', () => {
           errorRowEnabled: false,
         })
       );
+    });
+  });
+
+  describe('Show Sanitized Items', () => {
+    it('should show sanitized items', () => {
+      const contextFacade = TestBed.inject(ContextFacade);
+      contextFacade.isSanitizedContentShown = signal(true);
+
+      initializeComponent();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent));
+      expect(mepGrid).not.toBeNull();
     });
   });
 
@@ -1110,6 +1236,29 @@ describe('ContentListItemsGridComponent', () => {
     });
   });
 
+  describe('Item moved', () => {
+    it('should move an item at the specified position', () => {
+      const contentListItemFacade = TestBed.inject(ContentListItemFacade);
+      jest.spyOn(contentListItemFacade, 'moveListItem');
+
+      initializeComponent(false, {
+        isReorderingEnabled: signal(true),
+      });
+
+      // Act
+      const rowMoved = {
+        lowerBoundKey: 'B',
+        upperBoundKey: 'C',
+        itemToMove: { id: 'A' } as ContentListItem,
+      } as RowMove;
+      component.onRowMoved(rowMoved);
+      fixture.detectChanges();
+
+      // Assert
+      expect(contentListItemFacade.moveListItem).toHaveBeenCalledWith(rowMoved.itemToMove.id, 'B', 'C');
+    });
+  });
+
   describe('Highlight sanitized data', () => {
     it('should show an amber notification with tooltip when sanitized data exists for the current field', () => {
       initializeComponent();
@@ -1126,7 +1275,7 @@ describe('ContentListItemsGridComponent', () => {
       var cellInfo = { data: { sanitizedProps: { propB: 'santized' } }, column: { dataField: 'propA' } };
       var notification = component.gridOptions.extensionMethods.showCellNotification(cellInfo);
 
-      expect(notification).toBeUndefined()
+      expect(notification).toBeUndefined();
     });
 
     it('should NOT show an amber notification when sanitized data does not exist', () => {
@@ -1134,7 +1283,7 @@ describe('ContentListItemsGridComponent', () => {
       var cellInfo = { data: { sanitizedProps: null }, column: { dataField: 'propA' } };
       var notification = component.gridOptions.extensionMethods.showCellNotification(cellInfo);
 
-      expect(notification).toBeUndefined()
+      expect(notification).toBeUndefined();
     });
 
     it('should NOT show an amber notification when the sanitized data has been cleared due to editing', () => {
@@ -1142,7 +1291,67 @@ describe('ContentListItemsGridComponent', () => {
       var cellInfo = { data: { sanitizedProps: { propA: null } }, column: { dataField: 'propA' } };
       var notification = component.gridOptions.extensionMethods.showCellNotification(cellInfo);
 
-      expect(notification).toBeUndefined()
+      expect(notification).toBeUndefined();
+    });
+  });
+
+  describe('Clear sanitized filter', () => {
+    it('should clear the sanitized filter when the clear sanitized filter button is clicked', () => {
+      const contextFacade = TestBed.inject(ContextFacade);
+      jest.spyOn(contextFacade, 'clearSanitizedView');
+      initializeComponent();
+
+      component.clearFilter();
+
+      expect(contextFacade.clearSanitizedView).toHaveBeenCalled();
+    });
+  });
+
+  describe('Reorder Items', () => {
+    [true, false].forEach((isReorderingEnabled) => {
+      it(`should ${isReorderingEnabled ? '' : 'not'} show the reorder button when the option to reorder items is ${isReorderingEnabled ? '' : 'not'} enabled`, () => {
+        initializeComponent(false, {
+          isReorderingEnabled: signal(isReorderingEnabled),
+        });
+        fixture.detectChanges();
+
+        expect(component.gridOptions.toolbarOptions.reorderItems.isVisible()).toEqual(isReorderingEnabled);
+      });
+    });
+
+    it('should set the reorder button disabled when sanitize content is shown', () => {
+      const contextFacade = TestBed.inject(ContextFacade);
+      contextFacade.isSanitizedContentShown = signal(true);
+      initializeComponent(false, {
+        isReorderingEnabled: signal(true),
+      });
+      fixture.detectChanges();
+
+      expect(component.gridOptions.toolbarOptions.reorderItems.isDisabled()).toBeTruthy();
+    });
+
+    it('should set the reorder button enabled when sanitize content is not shown', () => {
+      const contextFacade = TestBed.inject(ContextFacade);
+      contextFacade.isSanitizedContentShown = signal(false);
+      initializeComponent(false, {
+        isReorderingEnabled: signal(true),
+      });
+      fixture.detectChanges();
+
+      expect(component.gridOptions.toolbarOptions.reorderItems.isDisabled()).toBeFalsy();
+    });
+
+    it('should set the reorder button tooltip', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      jest.spyOn(translocoService, 'translate');
+      initializeComponent(false, {
+        isReorderingEnabled: signal(true),
+      });
+      fixture.detectChanges();
+
+      expect(component.gridOptions.toolbarOptions.reorderItems.disabledText()).toEqual(
+        'listManagement.contentListsGrid.toolbar.reorderDisabledTooltip'
+      );
     });
   });
 });

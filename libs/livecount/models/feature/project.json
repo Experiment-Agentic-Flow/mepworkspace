@@ -12,11 +12,10 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/livecount/models/feature/src/test.ts",
         "tsConfig": "libs/livecount/models/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/livecount/models/feature/karma.conf.js"
+        "jestConfig": "libs/livecount/models/feature/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/livecount-models-feature"]
     }

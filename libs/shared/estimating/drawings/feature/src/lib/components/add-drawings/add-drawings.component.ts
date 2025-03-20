@@ -12,6 +12,7 @@ import {
   mapToConnectFileOrFolderItems,
 } from '@hcworkspace/shared/platform/project-files/util';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
+import { NO_ACCESS } from '@hcworkspace/shared/platform/projects/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Subject, combineLatest, firstValueFrom } from 'rxjs';
 import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
@@ -22,6 +23,7 @@ import { featureScopeName } from '../../transloco.scope';
   selector: 'mep-add-drawings',
   templateUrl: './add-drawings.component.html',
   styleUrls: ['./add-drawings.component.scss'],
+  standalone: false
 })
 export class AddDrawingsComponent implements OnDestroy {
   @Output() close = new EventEmitter();
@@ -161,7 +163,7 @@ export class AddDrawingsComponent implements OnDestroy {
       });
   }
 
-  onFileUploaded = async (file: File) => {
+  async onFileUploaded(file: File) {
     this.isDropZoneActive = false;
     this.uploadInProgress = true;
 
@@ -183,13 +185,16 @@ export class AddDrawingsComponent implements OnDestroy {
       fileToUpload.uploadSuccessIcon = false;
       console.error(error);
     }
-  };
+  }
 
   /**
    * @returns uploaded Connect file id, or undefined if the file could not be uploaded
    */
   private async uploadFileToSelectedProject(file: File): Promise<string> {
     const selectedProject = await firstValueFrom(this.stateService.selectedProject$);
+    if (selectedProject.access === NO_ACCESS) {
+      return undefined;
+    }
 
     const permissionDeniedProjectsIds = await firstValueFrom(this.projectsApi.permissionDeniedProjectsIds$);
     const permissionDenied = permissionDeniedProjectsIds.includes(selectedProject.id);

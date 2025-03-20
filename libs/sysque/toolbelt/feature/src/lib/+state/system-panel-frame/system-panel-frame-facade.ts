@@ -6,8 +6,6 @@ import { ISystemPanelFrameFacade } from '../../../../../data-access/src/lib/doma
 import { Store } from '@ngrx/store';
 import { Injectable } from '@angular/core';
 import {
-  selectCategories,
-  selectFittings,
   selectSystemInfo,
   selectDockablePanelList,
   selectDockableProjectList,
@@ -18,8 +16,6 @@ import { Observable, from } from 'rxjs';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import {
-  getCategoryListAction,
-  getFittingsListAction,
   initializeProjectList,
   sendPopupRoutingAction,
   updateIsClearance,
@@ -93,6 +89,10 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     return this.dataInitializerService.checkPanelSystem(systemName);
   }
 
+  public getCategories(systemName: string): Promise<TabDescription[]> {
+    return this.dataInitializerService.initializeCategoryList(systemName);
+  }
+
   public getCircuitList(projectName: string, panelName: string): Promise<string[]> {
     return this.dataInitializerService.getCircuitList(projectName, panelName);
   }
@@ -133,19 +133,8 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
     return this.stateManager.getDockedModeState();
   }
 
-  public notifyGetFittingsListAction(system: string, category: string, isSysQueConnect: boolean): Observable<Item[]> {
-    this.store.dispatch(
-      getFittingsListAction({ systemName: system, category: category, isSysQueConnect: isSysQueConnect })
-    );
-    return this.store.select(selectFittings);
-  }
-
-  public notifyGetCategoryListAction(systemName: string): void {
-    this.store.dispatch(getCategoryListAction({ systemName: systemName }));
-  }
-
-  public selectCategories(): Observable<TabDescription[]> {
-    return this.store.select(selectCategories);
+  public getFittingsList(system: string, category: string, isSysQueConnect: boolean): Promise<Item[]>{
+    return this.dataInitializerService.initializeFittingsList(system, category, isSysQueConnect)
   }
 
   public updateLocalStorage(key: string, value: any): void {
@@ -154,10 +143,6 @@ export class SystemPanelFrameFacade implements ISystemPanelFrameFacade {
 
   public sendPopupRoutingAction(route: string, width: number, height: number): void {
     this.store.dispatch(sendPopupRoutingAction({ route, width: width, height: height }));
-  }
-
-  public selectFitting(): Observable<Item[]> {
-    return this.store.select(selectFittings);
   }
 
   public selectSystems(): Observable<SystemInfo[]> {

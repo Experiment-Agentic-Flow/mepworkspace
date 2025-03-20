@@ -1,12 +1,13 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { TextInputLogic } from '../../textinput/logic/text-input-logic';
 import { NameSearchProvider, SuggestionSelection, NameSearchType } from '../../autoComplete/search-providers';
-import { ChangeHistoryGroup } from '@hcworkspace/ecui/utils-common';
+import { ChangeHistoryGroup } from '@hcworkspace/ecui/utils-common-model';
 
 @Component({
-    selector: 'twineworkspace-change-filter',
+  selector: 'twineworkspace-change-filter',
     templateUrl: './change-filter.component.html',
     styleUrls: ['./change-filter.component.css'],
+  standalone: false
 })
 export class ChangeFilterComponent {
     private _group: ChangeHistoryGroup;

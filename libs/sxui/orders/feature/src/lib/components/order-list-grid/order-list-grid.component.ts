@@ -18,6 +18,7 @@ import { filter, skip, takeUntil } from 'rxjs/operators';
   templateUrl: './order-list-grid.component.html',
   styleUrls: ['./order-list-grid.component.scss'],
   providers: [OrderListGridConfig, OrderListGridColumnDefinition],
+  standalone: false
 })
 export class OrderListGridComponent implements OnInit, OnDestroy, OnChanges {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;

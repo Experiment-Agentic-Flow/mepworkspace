@@ -223,6 +223,7 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       validationRules: [
         createRangeRule({
           min: 0.0,
+          max: 10.0,
           message: this.translocoService.translate('summary.discountMultiplierGreater'),
         }),
       ],
@@ -244,7 +245,6 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       editorOptions: { format: '#0.00', step: 0, showClearButton: true },
       validationRules: [
         createRangeRule({
-          max: 99999.0,
           min: 0.0,
           message: this.translocoService.translate('summary.netPrice'),
         }),

@@ -7,6 +7,7 @@ import { StateService } from '../../application-services/state.service';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { FormsModule } from '@angular/forms';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('ViewSelectorComponent', () => {
   let component: ViewSelectorComponent;
@@ -17,7 +18,7 @@ describe('ViewSelectorComponent', () => {
   beforeEach(async () => {
     mepGridViewsFacade = MockService(MepGridViewsFacade, {
       views$: EMPTY,
-      selectedView$: EMPTY,
+      selectedView$: EMPTY
     });
     spyOnAllFunctions(mepGridViewsFacade);
 

@@ -72,12 +72,19 @@
   }
 
   ::ng-deep .dx-sort {
-    display: none;
+    top: 34%;
+    position: absolute;
   }
 
   ::ng-deep mep-grid dx-data-grid {
     .dx-datagrid-headers {
       max-height: 40px;
+
+      .dx-datagrid-text-content {
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+      }
     }
 
     .dx-toolbar-after:has(.dx-datagrid-search-panel) {

@@ -6,6 +6,7 @@ import { TranslocoService } from '@ngneat/transloco';
   selector: 'mep-breakremove',
   templateUrl: './breakremove.component.html',
   styleUrls: ['./breakremove.component.scss'],
+  standalone: false
 })
 export class BreakremoveComponent implements OnInit, OnChanges {
   @Input() selectedBreakdownType: BreakdownType;

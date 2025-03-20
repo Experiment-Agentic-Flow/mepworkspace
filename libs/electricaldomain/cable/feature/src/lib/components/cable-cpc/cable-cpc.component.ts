@@ -11,6 +11,7 @@ import { CableMetallicTrunkingCpcComponent } from '../cable-metallic-trunking-cp
 import { CableEarthCpcComponent } from '../cable-earth-cpc/cable-earth-cpc.component';
 import { TranslocoDirective } from '@ngneat/transloco';
 import { FormsModule } from '@angular/forms';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-cable-cpc',
@@ -33,11 +34,30 @@ export class CableCpcComponent {
 
   cpc$: Observable<Cpc | undefined>;
   cpcOpts$: Observable<CpcOptions | undefined>;
+
+  cpc: Cpc | null = null;
+  cpcOpts: CpcOptions | null = null;
+
   isSepAndIntChecked: boolean = false;
   areNoneCheckedVar: boolean = false;
+
   constructor(private cableFacade: CableFacade) {
     this.cpc$ = cableFacade.cpc$;
     this.cpcOpts$ = cableFacade.cpcOpts$;
+
+    cableFacade.cpcOpts$.pipe(takeUntilDestroyed()).subscribe(opts => this.cpcOpts = opts ?? null);
+
+    cableFacade.cpc$.pipe(takeUntilDestroyed()).subscribe(cpc => {
+      this.cpc = cpc ?? null;
+
+      let isValid: boolean = true;
+
+      if (this.cpc && this.cpcOpts) {
+        isValid = !(this.isSepIntError(this.cpc, this.cpcOpts) || this.areNoneCheckedError(this.cpc, this.cpcOpts));
+      }
+
+      cableFacade.updateDetailsValidationErrors(isValid, "Cpc", "cpc");
+    });
   }
  
   isSepIntError(cpc: Cpc, cpcOpts: CpcOptions) : boolean {

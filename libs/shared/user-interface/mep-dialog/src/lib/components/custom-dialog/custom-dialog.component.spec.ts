@@ -2,15 +2,18 @@ import { Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DialogRef } from '@ngneat/dialog';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
+import { MockComponent, MockDirective } from 'ng-mocks';
 import { CustomDialogComponent } from './custom-dialog.component';
-import { DxTooltipModule } from 'devextreme-angular';
-import { MockModule } from 'ng-mocks';
 
 describe('CustomDialogComponent', () => {
   let component: CustomDialogComponent;
   let fixture: ComponentFixture<CustomDialogComponent>;
 
-  @Directive({ selector: '[dialogClose]' })
+  @Directive({
+    selector: '[dialogClose]',
+    standalone: false,
+  })
   class DialogCloseStubDirective {
     @Input() dialogClose: any;
   }
@@ -21,22 +24,28 @@ describe('CustomDialogComponent', () => {
       message: 'test Message',
       secondaryButtonText: 'Secondary text',
       primaryButtonText: 'Primary text',
-      useInnerHTML : false
+      useInnerHTML: false,
     },
   };
 
   beforeEach(async () => {
+    jest.clearAllMocks();
     await TestBed.configureTestingModule({
-      imports: [TranslocoTestingModule.forRoot({
+      imports: [
+        TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        MockModule(DxTooltipModule)
       ],
-      declarations: [CustomDialogComponent, DialogCloseStubDirective],
+      declarations: [
+        CustomDialogComponent,
+        DialogCloseStubDirective,
+        MockComponent(DxTooltipComponent),
+        MockDirective(DxTemplateDirective),
+      ],
       providers: [{ provide: DialogRef, useFactory: () => dialogRef }],
     }).compileComponents();
   });
@@ -70,7 +79,7 @@ describe('CustomDialogComponent', () => {
 
   describe('afterViewInit', () => {
     it('should set focus to the submit button', () => {
-      const focusSpy = spyOn(component.submitButton.nativeElement, 'focus');
+      const focusSpy = jest.spyOn(component.submitButton.nativeElement, 'focus');
 
       component.ngAfterViewInit();
 
@@ -79,10 +88,9 @@ describe('CustomDialogComponent', () => {
   });
 
   it('should set the message as html from the values passed in the Dialog ref when useInnerHTML is true', () => {
-
     fixture = TestBed.createComponent(CustomDialogComponent);
     fixture.componentInstance.ref.data.useInnerHTML = true;
-    fixture.componentInstance.ref.data.message ="Test message <b>bold color</b>"
+    fixture.componentInstance.ref.data.message = 'Test message <b>bold color</b>';
     fixture.detectChanges();
 
     let title = fixture.nativeElement.querySelector('#modalTitle');

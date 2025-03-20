@@ -5,10 +5,11 @@ import { Component } from '@angular/core';
 import { FormsModule, ReactiveFormsModule, FormControl } from '@angular/forms';
 
 @Component({
-  template: `<input type="text" integerOnly [(ngModel)]="value" />`,
+  template: `<input type="text" mepIntegerOnly [(ngModel)]="value" />`,
+  standalone: false
 })
 class TestComponent {
-  value: any;
+  value: number;
 }
 
 class MockNgControl extends NgControl {

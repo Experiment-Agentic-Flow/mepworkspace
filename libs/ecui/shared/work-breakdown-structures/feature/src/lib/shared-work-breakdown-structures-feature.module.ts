@@ -2,6 +2,7 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { WbsComponent } from './containers/wbs/wbs.component';
+import { WbsHierarchyTableComponent } from './containers/wbs-table/wbs-table.component';
 import { WbsItemsContainerComponent } from './components/wbs-items-container/wbs-items-container.component';
 import { WbsItemRowComponent } from './components/wbs-item-row/wbs-item-row.component';
 import { WbsSettingsComponent } from './components/wbs-settings/wbs-settings.component';
@@ -29,11 +30,12 @@ import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
     WbsComponent,
     WbsItemsContainerComponent,
     WbsItemRowComponent,
+    WbsHierarchyTableComponent,
     WbsSettingsComponent,
     WbsSettingsLevelComponent,
     WbsCreateComponent
   ],
-  exports: [WbsCreateComponent, WbsComponent]
+  exports: [WbsCreateComponent, WbsComponent, WbsHierarchyTableComponent]
 })
 export class SharedWorkBreakdownStructuresFeatureModule {
   constructor(modalUrlService: ModalUrlService) {

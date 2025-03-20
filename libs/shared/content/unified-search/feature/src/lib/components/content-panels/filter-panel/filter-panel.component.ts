@@ -12,6 +12,7 @@ import { Observable, combineLatest, Subject } from 'rxjs';
   templateUrl: './filter-panel.component.html',
   styleUrls: ['./filter-panel.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class FilterPanelComponent extends ContentPanelBase<ISearchFilterPanelComponent> implements OnInit, OnDestroy {
   isLoadingFilters$: Observable<boolean>;
@@ -24,7 +25,6 @@ export class FilterPanelComponent extends ContentPanelBase<ISearchFilterPanelCom
     componentCreatorService: ComponentCreatorService
   ) {
     super(componentCreatorService);
-
     this.isLoadingFilters$ = this.filterFacade.isLoadingfilters$.pipe(takeUntil(this.unsubscribe), debounceTime(200));
   }
 
@@ -34,7 +34,7 @@ export class FilterPanelComponent extends ContentPanelBase<ISearchFilterPanelCom
 
   ngOnInit() {
     this.searchProviderFacade.selectedSearchProvider$.pipe(takeUntil(this.unsubscribe)).subscribe((provider) => {
-      this.categorySearchLevel = provider.searchAdapter.categorySearchLevel;
+      this.categorySearchLevel = provider.searchAdapter.categorySearchLevel || this.categorySearchLevel;
       this.loadComponent(provider.id);
     });
   }
@@ -50,7 +50,6 @@ export class FilterPanelComponent extends ContentPanelBase<ISearchFilterPanelCom
         component.selectedFilterIds = selectedFilterCategories.map((filter) => filter?.id);
         component.filters = filterCategories;
       });
-
     component.categorySearchLevel = this.categorySearchLevel;
   };
 

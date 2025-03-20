@@ -1,7 +1,10 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Catalog, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { CoreTakeoffAction, CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
+import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import * as EstimateTakeoffAction from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import {
@@ -18,6 +21,7 @@ import { GenerateLineItemOrchestratorEffects } from './generate-lineitem-orchest
 
 describe('GenerateLineItemOrchestratorEffects', () => {
   let actions$: ReplaySubject<Action>;
+  let hcuiWbsApi: HcuiWbsApi;
 
   beforeEach(() => {
     const takeoffWbsBuilderServiceStub = MockService(TakeoffWbsBuilderService, {
@@ -27,13 +31,11 @@ describe('GenerateLineItemOrchestratorEffects', () => {
     const stateServiceStub: TakeoffOrchestratorDataAccessStateServiceInterface = {
       selectedEstimateId$: of(''),
       selectedDrawing$: of(<any>{ id: '' }),
-      featureAutomaticFittings$: of(true),
       annotationGroups$: of([]),
       currentAnnotation$: of(<any>{
         id: '',
         annotations: [],
       }),
-      selectedNodesExtended$: of([]),
     };
 
     actions$ = new ReplaySubject(1);
@@ -74,6 +76,10 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       fittingsSolutions$: of([]),
     } as any;
 
+    hcuiWbsApi = MockService(HcuiWbsApi, {
+      suggestedTags: signal<WbsNodeExtended[]>([]),
+    });
+
     TestBed.configureTestingModule({
       providers: [
         GenerateLineItemOrchestratorEffects,
@@ -84,6 +90,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
         },
         { provide: TakeoffWbsBuilderService, useFactory: () => takeoffWbsBuilderServiceStub },
         { provide: TakeoffOrchestratorDataAccessStateServiceInterface, useFactory: () => stateServiceStub },
+        { provide: HcuiWbsApi, useValue: hcuiWbsApi },
         provideMockActions(() => actions$),
         provideMockStore({}),
       ],
@@ -422,7 +429,7 @@ describe('GenerateLineItemOrchestratorEffects', () => {
           isSelected: true,
         },
       ];
-      stateService.selectedNodesExtended$ = of(selectedNodes);
+      hcuiWbsApi.suggestedTags = signal<WbsNodeExtended[]>(selectedNodes);
       jest.spyOn(takeoffWbsBuilderService, 'setWbsPropertiesForLineItem');
 
       stateService.currentAnnotation$ = of(<any>{
@@ -535,9 +542,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       const selectedEstimateIdBehaviorSubject = new BehaviorSubject(undefined);
       stateService.selectedEstimateId$ = selectedEstimateIdBehaviorSubject.asObservable();
 
-      const selectedNodesExtendedBehaviorSubject = new BehaviorSubject(undefined);
-      stateService.selectedNodesExtended$ = selectedNodesExtendedBehaviorSubject.asObservable();
-
       const isFittingGenerationEnabledBehaviorSubject = new BehaviorSubject(undefined);
       autoFittings.isFittingGenerationEnabled$ = isFittingGenerationEnabledBehaviorSubject.asObservable();
 
@@ -583,7 +587,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       currentAnnotationBehaviorSubject.next(currentAnnotation);
       selectedDrawingBehaviorSubject.next(selectedDrawing);
       selectedEstimateIdBehaviorSubject.next(selectedEstimateId);
-      selectedNodesExtendedBehaviorSubject.next([]);
       isFittingGenerationEnabledBehaviorSubject.next(false);
       featureDevAutomaticFittingsPreviewBehaviorSubject.next(false);
       fittingsSolutionsBehaviorSubject.next([]);
@@ -635,8 +638,6 @@ describe('GenerateLineItemOrchestratorEffects', () => {
       activeTakeoffBehaviorSubject.next(activeTakeoff);
       currentAnnotationBehaviorSubject.next(currentAnnotation);
       selectedDrawingBehaviorSubject.next(selectedDrawing);
-      selectedEstimateIdBehaviorSubject.next(selectedEstimateId);
-      selectedNodesExtendedBehaviorSubject.next([]);
       isFittingGenerationEnabledBehaviorSubject.next(false);
       featureDevAutomaticFittingsPreviewBehaviorSubject.next(false);
       fittingsSolutionsBehaviorSubject.next([]);

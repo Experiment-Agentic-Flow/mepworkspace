@@ -12,5 +12,6 @@ import { Component } from '@angular/core';
      {{ cell.text }}
     </div>
   `,
+  standalone: false
 })
 export class ProjectNameCellTemplateComponent {}

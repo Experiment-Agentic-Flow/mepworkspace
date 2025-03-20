@@ -241,7 +241,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     createComponent();
     //let expected = { value: '{"resultValue":3,"subtract":false}' };
     let expected = new TakeoffCalculatorResult();
-    component.onAdd(expected);
+    component.onAddToQuantity(expected);
 
     expect(takeoffCalculatorService.store).toHaveBeenCalledWith(TakeoffCalculatorMessageKey.Add, expected);
   });
@@ -250,7 +250,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     createComponent();
     //let expected = { value: '{"resultValue":3,"subtract":true}' };
     let expected = new TakeoffCalculatorResult();
-    component.onSubtract(expected);
+    component.onSubtractFromQuantity(expected);
 
     expect(takeoffCalculatorService.store).toHaveBeenCalledWith(TakeoffCalculatorMessageKey.Subtract, expected);
   });
@@ -343,7 +343,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     component.estimateAddItemPopup = undefined;
 
     component.showAddItemPopup();
-    component.hideAddItemPopup([[], []], 'cancel');
+    component.hideAddItemPopup({takeoffItems: []}, false);
 
     component.estimateAddItemPopup = new BsComponentModalComponent();
     component.showAddItemPopup();
@@ -361,24 +361,9 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     const spy2 = spyOn(component.estimateAddItemPopup, 'hide');
 
     component.estimate = new Estimate('1');
-    component.hideAddItemPopup([[item1], []], 'ok');
+    component.hideAddItemPopup({takeoffItems: [item1]}, true);
     expect(spy2).toHaveBeenCalled();
   });
-
-  // it("should send message to add the chosen estimate item",()=>{
-  //   createComponent();
-  //   component.showItemPicker = true;
-  //   component.addEstimateTakeoffItem = new AddEstimateTakeoffItem();
-
-  //   component.addEstimateTakeoffItem.id = 'ei1';
-  //   component.addEstimateTakeoffItem.code = '10:0001';
-  //   component.addEstimateTakeoffItem.costCenterId = '1';
-  //   component.addEstimateTakeoffItem.costLibraryId = '123';
-
-  //   component.addEstimateItem(true);
-  //   expect(component.showItemPicker).toBeFalsy();
-  //   expect(component.estimateItemAddInProgress).toBeTruthy();
-  // });
 
   it('should select annotation and set value to text inputs', () => {
     createComponent();
@@ -499,17 +484,17 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     changeValue.estimateItemId = component.selectedEstimateItem.id;
 
     component.processTakeoffCalculatorServiceChange(TakeoffCalculatorMessageKey.PassesChanged, changeValue);
-    expect(component.passes).toBeTruthy();
+    expect(component.passesByNumber).toBeTruthy();
 
     component.processTakeoffCalculatorServiceChange(
       TakeoffCalculatorMessageKey.PassesChanged,
       JSON.stringify(changeValue)
     );
-    expect(component.passes).toBeTruthy();
+    expect(component.passesByNumber).toBeTruthy();
 
-    component.onReviewPass(undefined);
+    component.onShowPassReview(undefined);
     expect(component.itemCalculatorHeaderPrefix).toBeFalsy();
-    component.onReviewPass(new Pass());
+    component.onShowPassReview(new Pass());
     expect(component.itemCalculatorHeaderPrefix).toBeTruthy();
   });
 });

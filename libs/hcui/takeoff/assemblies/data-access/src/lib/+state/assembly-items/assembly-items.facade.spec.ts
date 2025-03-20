@@ -24,7 +24,7 @@ describe('AssemblyFacade', () => {
   describe('Favorite Item Added', () => {
     it('should dispatch the assemblyFavoriteItemAdded action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
 
       const subject = TestBed.inject(AssemblyItemsFacade);
       subject.favoriteItemAdded('abc', 'cat');
@@ -36,7 +36,7 @@ describe('AssemblyFacade', () => {
   describe('Custom Item Added', () => {
     it('should dispatch the assemblyCustomItemAdded action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
 
       const subject = TestBed.inject(AssemblyItemsFacade);
       subject.customItemAdded(<any>{id: 'abc', catalog: 'cat'});
@@ -48,7 +48,7 @@ describe('AssemblyFacade', () => {
   describe('Library Item Added', () => {
     it('should dispatch the assemblyLibraryItemAdded action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
 
       const subject = TestBed.inject(AssemblyItemsFacade);
       subject.libraryItemAdded('abc', 'cat');
@@ -60,7 +60,7 @@ describe('AssemblyFacade', () => {
   describe('Item deleted', () => {
     it('should dispatch the size selected action containing the selected size', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
 
       const subject = TestBed.inject(AssemblyItemsFacade);
       subject.itemDeleted('123456');
@@ -72,7 +72,7 @@ describe('AssemblyFacade', () => {
   describe('Item Count Changed', () => {
     it('should dispatch the itemsCountChanged action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
 
       const subject = TestBed.inject(AssemblyItemsFacade);
       subject.itemCountChanged('123', 4);
@@ -86,7 +86,7 @@ describe('AssemblyFacade', () => {
   describe('Item Frequency Changed', () => {
     it('should dispatch the itemsFrequencyChanged action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
 
       const subject = TestBed.inject(AssemblyItemsFacade);
       subject.itemFrequencyChanged('123', 4);
@@ -100,7 +100,7 @@ describe('AssemblyFacade', () => {
   describe('Item MeasureType Changed', () => {
     it('should dispatch the measureTypeChanged action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
 
       const subject = TestBed.inject(AssemblyItemsFacade);
       subject.itemMeasureTypeChanged('123', ItemMeasureType.Count);
@@ -114,7 +114,7 @@ describe('AssemblyFacade', () => {
   describe('itemCalculationBaseChanged', () => {
     it('should dispatch the assemblyItemCalculationBaseChanged action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
 
       const subject = TestBed.inject(AssemblyItemsFacade);
       subject.itemCalculationBaseChanged('111', CalculationBaseType.Count);

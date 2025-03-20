@@ -2,7 +2,9 @@ import { Injectable } from '@angular/core';
 import { Store, select } from '@ngrx/store';
 import * as ModelsActions from './models.actions';
 import { ModelsQuery } from './models.selectors';
-import { AddModelDetails, Model3D, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
+import { AddModelDetails, Model3D, Template, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
+import { map, merge } from 'rxjs';
+import { Actions, ofType } from '@ngrx/effects';
 
 @Injectable({
   providedIn: 'root',
@@ -15,7 +17,42 @@ export class ModelsFacade {
   model3DTakeoffItemsAdded$ = this.store.select(ModelsQuery.getModel3DTakeoffItemsAdded);
   model3DTakeoffItemsAdding$ = this.store.select(ModelsQuery.getModel3DTakeoffItemsAdding);
   model3DProperties$ = this.store.select(ModelsQuery.getModel3DProperties);
-  constructor(private store: Store<any>) {}
+  templates$ = this.store.select(ModelsQuery.getTemplates);
+  templatesLoaded$ = this.store.select(ModelsQuery.getTemplatesLoaded);
+  templateSaveResponse$ = merge(
+    this.actions$.pipe(
+      ofType(ModelsActions.saveTemplateSuccess),
+      map((action) => ({ isSuccess: true, template: action.template }))
+    ),
+    this.actions$.pipe(
+      ofType(ModelsActions.saveTemplateFailure),
+      map((action) => ({ isSuccess: false, template: action.template }))
+    )
+  );
+  templateDeleteResponse$ = merge(
+    this.actions$.pipe(
+      ofType(ModelsActions.deleteTemplateSuccess),
+      map((action) => ({ isSuccess: true, template: action.template }))
+    ),
+    this.actions$.pipe(
+      ofType(ModelsActions.deleteTemplateFailure),
+      map((action) => ({ isSuccess: false, template: action.template }))
+    )
+  );
+  templateUpdateResponse$ = merge(
+    this.actions$.pipe(
+      ofType(ModelsActions.updateTemplateSuccess),
+      map((action) => ({ isSuccess: true, template: action.template }))
+    ),
+    this.actions$.pipe(
+      ofType(ModelsActions.updateTemplateFailure),
+      map((action) => ({ isSuccess: false, template: action.template }))
+    )
+  );
+  constructor(
+    private store: Store<any>,
+    private actions$: Actions
+  ) {}
 
   loadModels(estimateId: string) {
     this.store.dispatch(ModelsActions.loadModels({ estimateId }));
@@ -43,5 +80,20 @@ export class ModelsFacade {
 
   loadModelProperties(modelId: string) {
     this.store.dispatch(ModelsActions.loadModelProperties({ modelId }));
+  }
+
+  saveTemplate(template: Template) {
+    this.store.dispatch(ModelsActions.saveTemplate({ template }));
+  }
+
+  updateTemplate(template: Template) {
+    this.store.dispatch(ModelsActions.updateTemplate({ template }));
+  }
+  deleteTemplate(template: Template) {
+    this.store.dispatch(ModelsActions.deleteTemplate({ template }));
+  }
+
+  getAllTemplates() {
+    this.store.dispatch(ModelsActions.getAllTemplates());
   }
 }

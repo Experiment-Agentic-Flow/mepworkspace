@@ -1,6 +1,18 @@
 {
-  "ModelProperties": [
+  "ModelProperties1": [
     "Volume",
-    "Material"
+    "Layer1.Material"
+  ],
+
+  "ModelProperties2": [
+    "NetVolume",
+    "NetSideArea",
+    "Length",
+    "Assembly Description"
+  ],
+
+  "ModelProperties3": [
+    "Application",
+    "Area"
   ]
 }

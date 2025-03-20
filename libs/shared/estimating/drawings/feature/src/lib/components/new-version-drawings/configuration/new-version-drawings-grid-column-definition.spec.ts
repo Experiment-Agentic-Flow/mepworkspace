@@ -2,24 +2,23 @@ import { TestBed } from '@angular/core/testing';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockModule } from 'ng-mocks';
-import { NewVersionDrawingsGridColumnDefinition } from './new-version-drawings-grid-column-definition';
 import { LinkDrawingsCellTemplateComponent } from '../templates/link-drawings-cell-template/link-drawings-cell-template.component';
+import { NewVersionDrawingsGridColumnDefinition } from './new-version-drawings-grid-column-definition';
 
 describe('NewVersionDrawingsGridColumnDefinition', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [MockModule(NgSelectModule),
+      imports: [
+        MockModule(NgSelectModule),
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
-      providers: [
-        NewVersionDrawingsGridColumnDefinition,
-      ],
+      providers: [NewVersionDrawingsGridColumnDefinition],
     });
   });
 
@@ -35,7 +34,7 @@ describe('NewVersionDrawingsGridColumnDefinition', () => {
           width: '70%',
         },
       },
-     
+
       {
         propertyName: 'uploaded',
         expected: {
@@ -48,7 +47,7 @@ describe('NewVersionDrawingsGridColumnDefinition', () => {
       },
       {
         propertyName: 'link',
-        expected: {      
+        expected: {
           dataField: 'showLinkButton',
           cssClass: 'read-only-cell',
           width: '11%',
@@ -56,9 +55,9 @@ describe('NewVersionDrawingsGridColumnDefinition', () => {
           customCellTemplate: {
             templateName: 'linkDrawingsCellTemplate',
             component: LinkDrawingsCellTemplateComponent,
-          }
+          },
         },
-      }
+      },
     ];
     cases.forEach((testData) => {
       it(`should provide the ${testData.propertyName} column`, () => {
@@ -96,8 +95,6 @@ describe('NewVersionDrawingsGridColumnDefinition', () => {
       expect(definitions.name.calculateCellValue({ status: '' })).toBeUndefined();
     });
   });
-
-  
 
   describe('sortingMethod', () => {
     it('should return -1 when value1 is undefine', () => {

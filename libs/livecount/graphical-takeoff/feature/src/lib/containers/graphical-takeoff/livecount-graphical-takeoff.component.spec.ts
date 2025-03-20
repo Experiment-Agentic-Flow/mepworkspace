@@ -1,32 +1,32 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import {
-  AnnotationGroup,
-  AnnotationGroupSaveObject,
-  DrawingCompareConfig,
-} from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { DrawingCompareAlignContainerComponent } from '@hcworkspace/shared/estimating/drawing-compare/feature';
 import { MainGraphicalTakeoffComponent } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { CANVAS_CALLBACK_NAME } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { TranslocoService } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { LinkTakeoffComponent } from '../link-takeoff/link-takeoff.component';
 import { LiveCountGraphicalTakeoffComponent } from './livecount-graphical-takeoff.component';
 
 describe('LiveCountGraphicalTakeoffComponent', () => {
-  let annotationsFacade: AnnotationsFacade;
+  let annotationsApi: AnnotationsApi;
   let canvasManager: CanvasManager;
-  let graphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let drawingCanvasSnackbarService: DrawingCanvasSnackbarService;
+  let drawingCompareApi: DrawingCompareApi;
+  let graphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let navigationFacade: NavigationFacade;
   let toastService: ToastService;
+  let translocoService: TranslocoService;
 
   let component: LiveCountGraphicalTakeoffComponent;
   let fixture: ComponentFixture<LiveCountGraphicalTakeoffComponent>;
@@ -38,8 +38,12 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
     toastService = MockService(ToastService);
     spyOnAllFunctions(toastService);
 
-    annotationsFacade = MockService(AnnotationsFacade);
-    spyOnAllFunctions(annotationsFacade);
+    annotationsApi = MockService(AnnotationsApi, {
+      linkedAnnotationGroupsPersistenceRequiresHandling$: new Subject<AnnotationGroupPersistenceData>(),
+      linkedAnnotationGroupsDeletionRequiresHandling$: new Subject<AnnotationGroup>(),
+      persistGroups: jest.fn(),
+    });
+    spyOnAllFunctions(annotationsApi);
 
     drawingCanvasSnackbarService = MockService(DrawingCanvasSnackbarService);
     spyOnAllFunctions(drawingCanvasSnackbarService);
@@ -47,11 +51,19 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
     canvasManager = MockService(CanvasManager);
     spyOnAllFunctions(canvasManager);
 
+    drawingCompareApi = MockService(DrawingCompareApi, {
+      isAlignmentInProgress: signal(false),
+    });
+    spyOnAllFunctions(drawingCompareApi);
+
     graphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
       get takeoffInProgress$() {
         return of(null);
       },
     });
+
+    translocoService = MockService(TranslocoService);
+    spyOnAllFunctions(translocoService);
 
     await TestBed.configureTestingModule({
       declarations: [
@@ -62,12 +74,14 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
         MockDirective(SpinnerDirective),
       ],
       providers: [
-        { provide: AnnotationsFacade, useValue: annotationsFacade },
+        { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: NavigationFacade, useValue: navigationFacade },
         { provide: ToastService, useValue: toastService },
         { provide: DrawingCanvasSnackbarService, useValue: drawingCanvasSnackbarService },
         { provide: CanvasManager, useValue: canvasManager },
+        { provide: DrawingCompareApi, useValue: drawingCompareApi },
         { provide: SharedGraphicalTakeoffApi, useValue: graphicalTakeoffApi },
+        { provide: TranslocoService, useValue: translocoService },
       ],
     }).compileComponents();
   });
@@ -82,89 +96,52 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('onCanvasCallback', () => {
-    it('should call saveAnnotationGroup when the callback is endRunCallback', () => {
-      jest.spyOn(component, 'saveAnnotationGroup');
-      const updateGroup = <any>{
-        annotations: [{ takeoffId: 'test-takeoff-id' }],
-      };
-      component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.endRunCallBack, data: updateGroup });
-
-      expect(component.saveAnnotationGroup).toHaveBeenCalledWith(updateGroup);
-    });
-
-    it('should call saveAnnotationGroupsByAction on the annotations Facade when the callback is saveLinkedAnnotationGroupsCallBack', () => {
-      const updateGroup = {
-        annotationGroup: { annotations: [{ takeoffId: 'test-takeoff-id' }] },
-      } as AnnotationGroupSaveObject;
-      component.onCanvasCallback({
-        name: CANVAS_CALLBACK_NAME.saveLinkedAnnotationGroupsCallBack,
-        data: [updateGroup],
-      });
-
-      expect(annotationsFacade.saveAnnotationGroupsByAction).toHaveBeenCalledWith([updateGroup]);
-    });
-
-    it('should not call saveAnnotationGroupsByAction on the annotations Facade when the callback is saveLinkedAnnotationGroupsCallBack and data does not contain groups to save', () => {
-      component.onCanvasCallback({ name: CANVAS_CALLBACK_NAME.saveLinkedAnnotationGroupsCallBack, data: [] });
-
-      expect(annotationsFacade.saveAnnotationGroupsByAction).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('updateAnnotationGroup', () => {
-    it('should call annotationsFacade.saveNonTakeoffAnnotations with the annotationGroup', () => {
+  describe('linkedAnnotationGroupsPersistenceRequiresHandling$', () => {
+    it('should persist the annotation groups', () => {
       const annotationGroup = {
-        annotations: [{ takeoffId: 'test-takeoff-id' }],
+        id: 'annotationGroupId',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'estimateLineItemId',
       } as AnnotationGroup;
-      component.onCanvasLineItemAnnotationsUpdated({ annotationGroup });
+      const annotationGroupPersistenceData = {
+        groupsToCreate: [annotationGroup],
+      };
 
-      expect(annotationsFacade.saveNonTakeoffAnnotations).toHaveBeenCalledWith(annotationGroup);
+      const linkedAnnotationGroupsPersistenceRequiresHandling$ =
+        annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
+
+      linkedAnnotationGroupsPersistenceRequiresHandling$.next(
+        annotationGroupPersistenceData as AnnotationGroupPersistenceData
+      );
+
+      expect(annotationsApi.persistGroups).toHaveBeenCalledWith(annotationGroupPersistenceData);
     });
   });
 
-  describe('saveAnnotationGroup', () => {
-    it('should call graphicalTakeoff facade after populating estimateLineItemId', () => {
-      const group = {
-        annotations: [{ takeoffId: 'test-takeoff-id' }],
+  describe('linkedAnnotationGroupsDeletionRequiresHandling$', () => {
+    it('should show warning message via toast', () => {
+      const annotationGroup = {
+        id: 'annotationGroupId',
+        estimateId: 'estimateId',
+        estimateLineItemId: 'estimateLineItemId',
       } as AnnotationGroup;
-      component.saveAnnotationGroup(group);
 
-      expect(annotationsFacade.saveNonTakeoffAnnotations).toHaveBeenCalledWith(group);
+      const linkedAnnotationGroupsDeletionRequiresHandling$ =
+        annotationsApi.linkedAnnotationGroupsDeletionRequiresHandling$ as Subject<AnnotationGroup>;
+
+      linkedAnnotationGroupsDeletionRequiresHandling$.next(annotationGroup as AnnotationGroup);
+
+      expect(toastService.warning).toHaveBeenCalled();
+      expect(translocoService.translate).toHaveBeenCalledWith('cannotDeleteTakeoffToast');
     });
   });
 
   describe('onActivateDrawingCompareMode()', () => {
-    it('should activate drawing compare mode, configure the drawings to use, hide the nav sidebar, and show the loading spinner', () => {
-      const drawingConfig = {
-        originalDrawing: { id: 'abc123' },
-        revisedDrawing: { id: 'def456' },
-        realignMode: false,
-      } as DrawingCompareConfig;
-
+    it('should activate drawing compare mode, hide the nav sidebar, and show the loading spinner', () => {
       jest.spyOn(component, 'onToggleSpinner');
-      component.onActivateDrawingCompareMode(drawingConfig);
 
-      expect(component.isDrawingCompareMode).toBe(true);
-      expect(component.drawingCompareConfig).toEqual(drawingConfig);
-      expect(component.drawingCompareConfig.realignMode).toBe(false);
-      expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(false);
-      expect(component.onToggleSpinner).toHaveBeenCalledWith(true);
-    });
+      component.onActivateDrawingCompareMode();
 
-    it('should activate drawing compare mode and set realignMode to true', () => {
-      const drawingConfig = {
-        originalDrawing: { id: 'abc123' },
-        revisedDrawing: { id: 'def456' },
-        realignMode: true,
-      } as DrawingCompareConfig;
-
-      jest.spyOn(component, 'onToggleSpinner');
-      component.onActivateDrawingCompareMode(drawingConfig);
-
-      expect(component.isDrawingCompareMode).toBe(true);
-      expect(component.drawingCompareConfig).toEqual(drawingConfig);
-      expect(component.drawingCompareConfig.realignMode).toBe(true);
       expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(false);
       expect(component.onToggleSpinner).toHaveBeenCalledWith(true);
     });
@@ -176,8 +153,6 @@ describe('LiveCountGraphicalTakeoffComponent', () => {
 
       component.onDeactivateDrawingCompareMode(null);
 
-      expect(component.isDrawingCompareMode).toBe(false);
-      expect(component.drawingCompareConfig).toBeFalsy();
       expect(navigationFacade.setIsSidebarShown).toHaveBeenCalledWith(true);
       expect(component.onToggleSpinner).toHaveBeenCalledWith(false);
     });

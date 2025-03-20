@@ -1,17 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CommonModule } from '@angular/common';
+import { signal } from '@angular/core';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountAICategory } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockModule, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { AutomateSearchCategoryComponent } from './automate-search-category.component';
-import { signal } from '@angular/core';
 
 describe('AutomateSearchCategoryComponent', () => {
   let component: AutomateSearchCategoryComponent;
@@ -74,7 +75,7 @@ describe('AutomateSearchCategoryComponent', () => {
 
   describe('initialize', () => {
     it('should initialize AICategories with switchRecognition', () => {
-      spyOn(featureFlagsApi, 'getFlagStatus').and.returnValue(signal(true));
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
 
       createComponent();
 
@@ -93,7 +94,7 @@ describe('AutomateSearchCategoryComponent', () => {
     });
 
     it('should initialize AICategories without switchRecognition', () => {
-      spyOn(featureFlagsApi, 'getFlagStatus').and.returnValue(signal(false));
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(false));
 
       createComponent();
 
@@ -145,7 +146,7 @@ describe('AutomateSearchCategoryComponent', () => {
     it('should emit onClose if no selected drawings or categories', () => {
       createComponent();
 
-      spyOn(component.onClose, 'emit');
+      jest.spyOn(component.onClose, 'emit');
 
       component.runAIForSelectedDrawings();
 
@@ -156,7 +157,7 @@ describe('AutomateSearchCategoryComponent', () => {
     it('should call runAIForSelectedDrawings if selected drawings and categories', () => {
       createComponent();
 
-      spyOn(component.onClose, 'emit');
+      jest.spyOn(component.onClose, 'emit');
 
       drawingsFacade.allActiveDrawings$ = of([{ id: '1', estimateId: '1', pngPath: 'path' } as Drawing]);
       component.selectedDrawingIds = ['1'];
@@ -164,7 +165,7 @@ describe('AutomateSearchCategoryComponent', () => {
 
       component.runAIForSelectedDrawings();
 
-      expect(autocountApi.runAIForSelectedDrawings).toHaveBeenCalledOnceWith(
+      expect(autocountApi.runAIForSelectedDrawings).toHaveBeenCalledExactlyOnceWith(
         '1',
         ['path'],
         [AutocountAICategory.ReceptacleRecognition]
@@ -174,7 +175,7 @@ describe('AutomateSearchCategoryComponent', () => {
     it('should emit onClose after calling runAIForSelectedDrawings', () => {
       createComponent();
 
-      spyOn(component.onClose, 'emit');
+      jest.spyOn(component.onClose, 'emit');
 
       drawingsFacade.allActiveDrawings$ = of([{ id: '1', estimateId: '1', pngPath: 'path' } as Drawing]);
       component.selectedDrawingIds = ['1'];
@@ -183,7 +184,7 @@ describe('AutomateSearchCategoryComponent', () => {
       component.runAIForSelectedDrawings();
 
       expect(component.onClose.emit).toHaveBeenCalledTimes(1);
-      expect(autocountApi.runAIForSelectedDrawings).toHaveBeenCalledBefore(component.onClose.emit);
+      expect(autocountApi.runAIForSelectedDrawings).toHaveBeenCalledBefore(component.onClose.emit as jest.Mock);
     });
   });
 
@@ -191,7 +192,7 @@ describe('AutomateSearchCategoryComponent', () => {
     it('should emit onClose', () => {
       createComponent();
 
-      spyOn(component.onClose, 'emit');
+      jest.spyOn(component.onClose, 'emit');
 
       component.onCancel();
 

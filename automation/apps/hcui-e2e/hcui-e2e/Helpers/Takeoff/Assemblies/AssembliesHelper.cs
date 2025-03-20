@@ -58,6 +58,7 @@ namespace hcui_e2e.Helpers.Takeoff.Assemblies
       _contentSearchPage.ClickAssembliesLink();
       _contentSearchPage.ClickAssemblySourcesDropdownArrow();
       _contentSearchPage.SelectAssemblySource(contentSource);
+      _waitHelper.PowerNap("large");
       _contentSearchPage.EnterDataInAssemblySourceSearchTextbox(searchString);
       _contentSearchPage.ClickSearchButton();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();

@@ -1,4 +1,4 @@
-import { ConditionCriteria, ConditionInfo, DataType } from '@hcworkspace/ecui/utils-common';
+import { ConditionCriteria, ConditionInfo, DataType } from '@hcworkspace/ecui/utils-common-model';
 import { CostItem } from './CostItem';
 import { EstimateItem } from './EstimateItem';
 import { TotalsPageEngine } from './TotalsPageEngine';

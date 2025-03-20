@@ -21,7 +21,7 @@ export default class CursorEventsHandler {
         processor.onMouseDown(fEvent.e, fEvent.target as FabricObject);
       });
       canvas.on('mouse:up', function (fEvent) {
-        processor.onMouseUp(fEvent.e);
+        processor.onMouseUp(fEvent.e, fEvent.target as FabricObject);
       });
       canvas.on('mouse:over', function (fEvent) {
         processor.onMouseOver(fEvent.e, fEvent.target as FabricObject);

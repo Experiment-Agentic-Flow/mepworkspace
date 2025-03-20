@@ -7,6 +7,7 @@ import { getBrowserCultureLang } from '@ngneat/transloco';
   templateUrl: './toolbar-templates.component.html',
   styleUrls: ['./toolbar-templates.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class ToolbarTemplatesComponent {
   @Input() itemSelected = false;
@@ -21,6 +22,7 @@ export class ToolbarTemplatesComponent {
 
       if (action.showPopupOnClick) {
         this.activeActionPopupTarget = actionElement;
+        action.isPopupVisible.set(true);
       }
     }
 
@@ -31,9 +33,10 @@ export class ToolbarTemplatesComponent {
     this.toolbarItemClicked.emit(key);
   };
 
-  onActionPopupHidden() {
+  onActionPopupHidden(action: MEPToolbarItem) {
     this.activeItemId = undefined;
     this.activeActionPopupTarget = undefined;
+    action.isPopupVisible.set(false);
   }
 
   onActionPopupShowing(e) {

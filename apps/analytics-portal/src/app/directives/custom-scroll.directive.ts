@@ -18,7 +18,8 @@ import { Directive, HostListener, ElementRef} from '@angular/core';
 
 @Directive({
   selector: '[appCustomScroll]',
-  exportAs: 'appCustomScroll'
+  exportAs: 'appCustomScroll',
+  standalone: false
 })
 export class CustomScrollDirective {
     disableBtn = true;

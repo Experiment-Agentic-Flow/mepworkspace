@@ -1,32 +1,39 @@
-<div class="keyboard-shortcuts-container" *transloco="let t; read: 'settings.keyboardShortcutsSettings'">
-  <div class="keyboard-shortcuts">
-    <div class="keyboard-shortcut" *ngFor="let keybinding of keybindings; let i = index">
-      <span class="theme-input-label shortcut-label"> {{ t(keybinding.id) }}</span>
-      <div
-        class="shortcuts form-control theme-input"
-        (keydown)="onFormControlKeydown($event, keybinding.id)"
-        tabIndex="0"
-      >
-        <span class="shortcut-content" *ngFor="let valueKey of keybinding.valueKeys">{{
-          getControlValue(valueKey)
-        }}</span>
-      </div>
-      <div>
-        <em *ngIf="isKeysEdited(keybinding.id) && isKeyValid(keybinding.id)" class="previous-shortcut">
-          {{ t('previous') }}: {{ keybinding.value }}
-        </em>
-        <span class="input-error-message" *ngIf="!isKeyValid(keybinding.id)">{{ invalidKeys.get(keybinding.id) }}</span>
-      </div>
-    </div>
-  </div>
+<div class="keyboard-shortcuts-management-container" *transloco="let t; read: 'settings.keyboardShortcutsSettings'">
+  <div class="keyboard-shortcuts-container">
+    @for (category of clientKeyboardShortcutsByCategory | keyvalueOriginalOrder; track $index) {
+      <h1>{{ t(category.key) }}</h1>
+      <div class="keyboard-shortcuts-table">
+        @for (keybinding of category.value | keyvalueOriginalOrder; track $index) {
+          <div class="keyboard-shortcuts-table-row">
+            <div class="keyboard-shortcuts-table-label">{{ t(keybinding.key) }}</div>
 
-  <div class="buttons-section">
-    <button class="theme-button-ghost" (click)="restoreToDefaults()">{{ t('restoreToDefaults') }}</button>
-    <button class="btn btn-secondary" (click)="cancel()">
-      {{ t('cancel') }}
-    </button>
-    <button class="btn btn-primary" (click)="save()">
-      {{ t('save') }}
-    </button>
+            <div class="keyboard-shortcuts-table-input">
+              <input
+                [ngClass]="{ 'input-error': !isKeyValid(keybinding.value) }"
+                (keydown)="onFormControlKeydown($event, category.key, keybinding.key)"
+                [value]="keybinding.value"
+                (focus)="showPlaceholder($event, category.key, keybinding.key)"
+                (blur)="hidePlaceholder($event, category.key, keybinding.key)"
+                placeholder="{{ t('enterShortcutKey') }}"
+              />
+            </div>
+            @if (!isKeyValid(keybinding.value)) {
+              <span class="input-error-message">{{ invalidKeys.get(keybinding.value) }}</span>
+            }
+          </div>
+        }
+      </div>
+    }
   </div>
+  <footer>
+    <div class="buttons-container">
+      <button class="theme-button-ghost" (click)="restoreToDefaults()">{{ t('restoreToDefaults') }}</button>
+      <button class="btn btn-secondary" (click)="cancel()">
+        {{ t('cancelChanges') }}
+      </button>
+      <button class="btn btn-primary" (click)="save()">
+        {{ t('saveChanges') }}
+      </button>
+    </div>
+  </footer>
 </div>

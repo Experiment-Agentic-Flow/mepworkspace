@@ -18,8 +18,8 @@ describe('ToggleButtonComponent', () => {
       type: 'default',
       height: '48px',
       width: '48px',
-      imgWhite: '/assets/images/card-view-white.svg',
-      imgBlack: '/assets/images/card-view-black.svg',
+      imgWhite: '/assets/icons/icon-card-view-white.svg',
+      imgBlack: '/assets/icons/icon-card-view-black.svg',
     },
     {
       active: false,
@@ -29,8 +29,8 @@ describe('ToggleButtonComponent', () => {
       type: 'default',
       height: '48px',
       width: '48px',
-      imgWhite: '/assets/images/list-view-white.svg',
-      imgBlack: '/assets/images/list-view-black.svg',
+      imgWhite: '/assets/icons/icon-list-view-white.svg',
+      imgBlack: '/assets/icons/icon-list-view-black.svg',
     },
   ];
 

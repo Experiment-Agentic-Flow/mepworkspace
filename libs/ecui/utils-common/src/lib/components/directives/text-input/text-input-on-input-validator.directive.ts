@@ -11,9 +11,9 @@ import { TextInputValidatorBase } from "./text-input-validator-base";
  * Adds a validator to an input control of type text that validates on input.
  */
 @Directive({
-  // tslint:disable-next-line: directive-selector
   selector: "[text-input-on-input-validator]",
-  exportAs: "text-input-on-input-validator"
+  exportAs: "text-input-on-input-validator",
+  standalone: false
 })
 export class TextInputOnInputValidatorDirective extends  TextInputValidatorBase {
 

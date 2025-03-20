@@ -5,7 +5,8 @@ import { dxToolbarItem } from 'devextreme/ui/toolbar';
 @Component({
   selector: 'mep-toolbar',
   templateUrl: './mep-toolbar.component.html',
-  styleUrls: ['./mep-toolbar.component.scss']
+  styleUrls: ['./mep-toolbar.component.scss'],
+  standalone: false
 })
 export class MepToolbarComponent implements OnInit {
 

@@ -19,7 +19,6 @@ export interface IAddFittingPanelFrameFacade {
   selectCategories(): Observable<TabDescription[]>;
   updateLocalStorage(key: string, value: any): any;
   sendPopupRoutingAction(route: string, width: number, height: number): any;
-  selectFitting(): Observable<Item[]>;
   saveChanges(Fitting2Manage: string): void;
   resetFittingModeState(): void;
   resetManageState(): void;

@@ -3,6 +3,6 @@
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/shared/estimating/item-library/api/src",
   "prefix": "mep",
-  "tags": ["scope:shared", "type:api"],
+  "tags": ["scope:estimating", "type:api"],
   "projectType": "library"
 }

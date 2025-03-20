@@ -6,11 +6,12 @@ using System.Threading;
 
 namespace liveCount_e2e.Helper
 {
-  internal class PolygonWorkspaceHelper
+  public class PolygonWorkspaceHelper
   {
     #region Private Variables
 
     private CanvasAnnotationHelper _canvasAnnotationHelper;
+    private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasLayerHelper _canvasLayerHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
@@ -30,6 +31,7 @@ namespace liveCount_e2e.Helper
     public PolygonWorkspaceHelper
       (
         CanvasAnnotationHelper canvasAnnotationHelper,
+        CanvasContextMenuHelper canvasContextMenuHelper,
         CanvasLayerHelper canvasLayerHelper,
         CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
         CanvasSetupHelper canvasSetupHelper,
@@ -44,6 +46,7 @@ namespace liveCount_e2e.Helper
        )
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
+      _canvasContextMenuHelper = canvasContextMenuHelper;
       _canvasLayerHelper = canvasLayerHelper;
       _canvasSetupHelper = canvasSetupHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
@@ -55,28 +58,9 @@ namespace liveCount_e2e.Helper
       _graphicalTakeoffWorkspacePage = graphicalTakeoffWorkspacePage;
       _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _waitHelper = waitHelper;
-      
     }
-    
+
     #endregion Constructor
-    public void DrawPolygonWorkspaceOnLayerStyle(PointCoords[] xyPointCoords, string styleType, string name = null, string scale = null)
-    {
-      if (styleType == "default")
-      {
-        _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("PolygonWorkspace", xyPointCoords);
-        _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
-        _graphicalTakeoffWorkspaceHelper.CreateWorkspaceWithParameters(name, scale);
-      }
-      else
-      {
-        _leftHandNavigationPanelPage.ClickDrawingsLink();
-        _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
-        _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-        _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("PolygonWorkspace", xyPointCoords);
-        _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
-        _graphicalTakeoffWorkspaceHelper.CreateWorkspaceWithParameters(name, scale);
-      }
-    }
 
     public void CalibrateExistingPolygonWorkspace(PointCoords[] selectWSCoords, PointCoords[] calibrationCoords, string distance)
     {
@@ -92,15 +76,17 @@ namespace liveCount_e2e.Helper
       _graphicalTakeoffWorkspacePage.WaitForInvisibilityOfCalibrateWorkspaceScaleModal();
     }
 
-    public void UpdatePolygonWorkspaceStyleProperties()
+    public void DrawPolygonWorkspaceOnLayerStyle(PointCoords[] xyPointCoords, string styleType, string name = null, string scale = null)
     {
-      _graphicalTakeoffAnnotationSidePanelHelper.SetFillColorPink();
-      _graphicalTakeoffAnnotationSidePanelHelper.SetOutlineColorPurple();
-      _graphicalTakeoffAnnotationSidePanelHelper.SetLinePattern("Dashed");
-      _graphicalTakeoffAnnotationSidePanelHelper.SetStrokeWidth("15");
-      _graphicalTakeoffAnnotationSidePanelPage.MoveSidePanelTransparencySlider(50);
-      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
-      _waitHelper.PowerNap("large");
+      if (styleType != "default")
+      {
+        _leftHandNavigationPanelPage.ClickDrawingsLink();
+        _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
+        _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      }
+      _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("PolygonWorkspace", xyPointCoords);
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(500, 500, "commit");
+      _graphicalTakeoffWorkspaceHelper.CreateWorkspaceWithParameters(name, scale);
     }
 
     public void UpdatePolygonWorkspaceLayer(PointCoords[] selectWSCoords, PointCoords[] deselectWSCoords)
@@ -111,6 +97,17 @@ namespace liveCount_e2e.Helper
       _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectWSCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
+    }
+
+    public void UpdatePolygonWorkspaceStyleProperties()
+    {
+      _graphicalTakeoffAnnotationSidePanelHelper.SetFillColorPink();
+      _graphicalTakeoffAnnotationSidePanelHelper.SetOutlineColorPurple();
+      _graphicalTakeoffAnnotationSidePanelHelper.SetLinePattern("Dashed");
+      _graphicalTakeoffAnnotationSidePanelHelper.SetStrokeWidth("15");
+      _graphicalTakeoffAnnotationSidePanelPage.MoveSidePanelTransparencySlider(50);
+      _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
+      _waitHelper.PowerNap("large");
     }
   }
 }

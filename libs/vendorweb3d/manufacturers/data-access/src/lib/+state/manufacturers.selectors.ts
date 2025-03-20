@@ -12,11 +12,9 @@ export const selectManufacturersItems = createSelector(
 
 export const selectManufacturersLoading = createSelector(selectManufacturersState, (state) => state.loading);
 
-export const selectManufacturersError = createSelector(selectManufacturersState, (state) => state.errorMessage);
 
 export const manufacturersQuery = {
   selectManufacturersData,
   selectManufacturersItems,
-  selectManufacturersLoading,
-  selectManufacturersError,
+  selectManufacturersLoading
 };

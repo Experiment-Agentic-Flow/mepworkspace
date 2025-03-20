@@ -21,7 +21,6 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
       currencySymbol$: currencySymbolSubject.asObservable(),
       userId$: userIdSubject.asObservable(),
       estimateWbsTrees$: of(<any>[]),
-      isAutomaticFittingsEnabled$: of(),
     };
 
     const columnDefinitionsStub = {
@@ -40,7 +39,6 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
       drawing: { dataField: 'drawingId', name: 'drawingId' },
       quantityCountLength: { dataField: undefined, name: 'countlength' },
       quantity: { dataField: 'quantity', name: 'quantity' },
-      attachments: { dataField: 'attachments', name: 'attachments' },
       price: { dataField: 'unitPrice', name: 'unitPrice' },
       discountMultiplier: { dataField: 'discountMultiplier', name: 'discountMultiplier' },
       netPrice: { dataField: 'netPrice', name: 'netPrice' },
@@ -84,7 +82,6 @@ describe('TakeoffAuditTrailGridNaMechanicalConfig', () => {
       'wbs-extended-2',
       'drawingId',
       'countlength',
-      'attachments',
       'unitPrice',
       'discountMultiplier',
       'netPrice',

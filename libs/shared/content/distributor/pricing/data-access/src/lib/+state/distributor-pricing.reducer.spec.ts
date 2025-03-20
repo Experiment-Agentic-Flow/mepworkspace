@@ -6,6 +6,7 @@ describe('Distributor Pricing Reducer', () => {
   let initialState: DistributorPricingState;
 
   beforeEach(() => {
+    jest.clearAllMocks();
     initialState = {
       pricingRequestId: undefined,
       selectedDistributors: [],

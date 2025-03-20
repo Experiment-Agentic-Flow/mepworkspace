@@ -1,6 +1,6 @@
 import { SystemwbsesPartialState,  SYSTEMWBSES_FEATURE_KEY } from './systemwbses.reducer';
 import { systemwbsesQuery } from './systemwbses.selectors';
-import { WbsTypeDto, WbsTypeClients, WbsDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { WbsTypeDto, WbsTypeClients, WbsItemDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 // TODO: Fix it
 describe('Systemwbses Selectors', () => {
@@ -9,7 +9,7 @@ describe('Systemwbses Selectors', () => {
 
   let storeState: SystemwbsesPartialState;
   // tslint:disable-next-line: prefer-const
-  let sampleWbses: WbsDto[];
+  let sampleWbses: WbsItemDto[];
 
   beforeEach(() => {
     const createSystemwbses = (
@@ -25,7 +25,7 @@ describe('Systemwbses Selectors', () => {
       createdById: string,
       created: Date,
       isOnline: boolean,
-      wbses: WbsDto[],
+      wbses: WbsItemDto[],
       lastModifiedBy: string,
       lastModifiedById: string,
       wbsHierarchyId: string,

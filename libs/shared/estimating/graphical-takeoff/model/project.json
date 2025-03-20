@@ -4,5 +4,5 @@
   "projectType": "library",
   "sourceRoot": "libs/shared/estimating/graphical-takeoff/model/src",
   "prefix": "mep",
-  "tags": ["scope:shared", "type:model"]
+  "tags": ["scope:estimating", "type:model"]
 }

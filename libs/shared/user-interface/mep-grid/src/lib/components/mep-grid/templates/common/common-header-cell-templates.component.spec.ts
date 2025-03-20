@@ -10,6 +10,7 @@ validateDevExtremeLicense();
   template: `<dx-data-grid id="gridContainer" [dataSource]="[]" [columns]="columns">
     <mep-common-header-cell-templates [currencySymbol]="currencySymbol"></mep-common-header-cell-templates>
   </dx-data-grid>`,
+  standalone: false
 })
 class WrapperComponent {
   currencySymbol: string;
@@ -89,7 +90,7 @@ describe('CommonHeaderCellTemplatesComponent', () => {
         '.dx-template-wrapper'
       ) as HTMLDivElement;
 
-      expect(headerCellTemplate.innerText).toEqual('Item Description');
+      expect(headerCellTemplate.innerHTML).toContain('Item Description');
     }));
   });
 
@@ -151,7 +152,7 @@ describe('CommonHeaderCellTemplatesComponent', () => {
         '.dx-template-wrapper'
       ) as HTMLDivElement;
 
-      expect(headerCellTemplate.innerText).toEqual('Price ($)');
+      expect(headerCellTemplate.innerHTML).toContain('Price ($)');
     }));
   });
 });

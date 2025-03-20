@@ -4,7 +4,7 @@ import { BinaryImageConverter } from 'vectortracer';
 
 xdescribe('ImageToSvgConverter', () => {
   let service: ImageToSvgConverter;
-  let mockConverter: jasmine.SpyObj<BinaryImageConverter>;
+  let mockConverter: jest.Mocked<BinaryImageConverter>;
 
   // beforeEach(() => {
   //   spyOn(vectortracer, 'BinaryImageConverter').and.callFake(function () {
@@ -21,9 +21,9 @@ xdescribe('ImageToSvgConverter', () => {
   // });
 
   it('should convert image data to SVG', (done) => {
-    mockConverter.tick.and.returnValue(true);
-    mockConverter.progress.and.returnValue(100);
-    mockConverter.getResult.and.returnValue('<svg>test</svg>');
+    mockConverter.tick.mockReturnValue(true);
+    mockConverter.progress.mockReturnValue(100);
+    mockConverter.getResult.mockReturnValue('<svg>test</svg>');
 
     const imageData = new ImageData(100, 100);
 

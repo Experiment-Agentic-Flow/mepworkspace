@@ -7,6 +7,7 @@ import { MEPCellNotificationDirective } from './mep-cell-notification.directive'
 
 @Component({
   template: ` <div mepCellNotification [notificationOption]="notificationOption">0.000</div> `,
+  standalone: false
 })
 class WrapperComponent {
   notificationOption = createMEPCellNotification();

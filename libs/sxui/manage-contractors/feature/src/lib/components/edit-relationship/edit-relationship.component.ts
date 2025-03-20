@@ -17,7 +17,8 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 @Component({
   selector: 'mep-sxui-edit-relationship',
   templateUrl: './edit-relationship.component.html',
-  styleUrls: ['./edit-relationship.component.scss']
+  styleUrls: ['./edit-relationship.component.scss'],
+  standalone: false
 })
 export class EditRelationshipComponent implements OnInit, OnDestroy {
   relationshipData: Contractor;

@@ -98,4 +98,59 @@ describe('models selectors', () => {
     const results = ModelsQuery.getModel3DProperties(storeState);
     expect(results).toEqual(modelsState.properties);
   });
+  it('getTemplates() should return the list of templates', () => {
+    modelsState.templates = [
+      {
+        id: 'templateId1',
+        name: 'templateName1',
+        itemTypes: ['wall'],
+        modelProperties: [
+          'Assembly Code,Identity Data',
+          'NetSurfaceArea,Trimble Connect Quantity Data',
+          'NetVolume,Trimble Connect Quantity Data',
+        ],
+        quantityMappings: [
+          {
+            quantityName: 'Net Volume' as any,
+            mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
+          },
+          {
+            quantityName: 'Bottom Surface Area',
+            mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
+          },
+        ],
+        groupProperties: ['Assembly Code,Identity Data'],
+      },
+      {
+        id: 'templateId2',
+        name: 'templateName2',
+        itemTypes: ['floor'],
+        modelProperties: [
+          'Assembly Code,Identity Data',
+          'NetSurfaceArea,Trimble Connect Quantity Data',
+          'NetVolume,Trimble Connect Quantity Data',
+        ],
+        quantityMappings: [
+          {
+            quantityName: 'Net Volume',
+            mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
+          },
+          {
+            quantityName: 'Bottom Surface Area',
+            mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
+          },
+        ],
+        groupProperties: ['Assembly Code,Identity Data'],
+      },
+    ];
+    const results = ModelsQuery.getTemplates(storeState);
+    expect(results.length).toBe(2);
+    expect(results).toEqual(modelsState.templates);
+  });
+
+  it('getTemplatesLoaded() should return the templates load status', () => {
+    modelsState.templatesLoaded = true;
+    const results = ModelsQuery.getTemplatesLoaded(storeState);
+    expect(results).toBe(true);
+  });
 });

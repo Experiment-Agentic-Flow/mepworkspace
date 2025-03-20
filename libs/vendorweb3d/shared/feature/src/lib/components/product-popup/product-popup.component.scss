@@ -31,3 +31,9 @@ mep-product-popup-files {
   font-weight: $font-weight-regular;
   color: $primary-prog-grey6;
 }
+
+::ng-deep {
+  .popup .dx-overlay-content .dx-popup-content {
+    height: 100% !important;
+  }
+}

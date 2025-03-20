@@ -13,7 +13,8 @@ import { StateService } from '../../application-services/state.service';
   selector: 'mep-create-custom-item-detail',
   templateUrl: './create-custom-item-detail.component.html',
   styleUrls: ['./create-custom-item-detail.component.scss'],
-  providers: [CreateCustomItemDetailFacade]
+  providers: [CreateCustomItemDetailFacade],
+  standalone: false
 })
 export class CreateCustomItemDetailComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;

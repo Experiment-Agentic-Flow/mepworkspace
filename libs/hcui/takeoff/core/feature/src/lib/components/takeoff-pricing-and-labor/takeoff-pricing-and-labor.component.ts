@@ -4,7 +4,8 @@ import { FormGroup } from '@angular/forms';
 @Component({
   selector: 'mep-takeoff-pricing-and-labor',
   templateUrl: './takeoff-pricing-and-labor.component.html',
-  styleUrls: ['./takeoff-pricing-and-labor.component.scss'], 
+  styleUrls: ['./takeoff-pricing-and-labor.component.scss'],
+  standalone: false
 })
 export class TakeoffPricingAndLaborComponent {
   @Input() laborColumnCaption: string = null;

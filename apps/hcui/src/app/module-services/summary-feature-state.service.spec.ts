@@ -57,6 +57,7 @@ describe('SummaryFeatureStateService', () => {
 
     const store: Store<any> = <any>{
       select: () => {},
+      dispatch: () => {},
     };
 
     const contentViewTypeServiceStub = <any>{
@@ -241,7 +242,7 @@ describe('SummaryFeatureStateService', () => {
 
   it('should open panel for contacts when openContactsPanel is called', () => {
     const contactsFacade = TestBed.inject(ContactsFacade);
-    spyOn(contactsFacade, 'openPanel');
+    jest.spyOn(contactsFacade, 'openPanel');
 
     const service = TestBed.inject(SummaryFeatureStateService);
     service.openContactsPanel();
@@ -251,7 +252,7 @@ describe('SummaryFeatureStateService', () => {
 
   it('should close panel for contacts when closeContactsPanel is called', () => {
     const contactsFacade = TestBed.inject(ContactsFacade);
-    spyOn(contactsFacade, 'closePanel');
+    jest.spyOn(contactsFacade, 'closePanel');
 
     const service = TestBed.inject(SummaryFeatureStateService);
     service.closeContactsPanel();
@@ -261,7 +262,7 @@ describe('SummaryFeatureStateService', () => {
 
   it('should save contacts when the saveContact is called', () => {
     const contactsFacade = TestBed.inject(ContactsFacade);
-    spyOn(contactsFacade, 'saveContact');
+    jest.spyOn(contactsFacade, 'saveContact');
 
     const service = TestBed.inject(SummaryFeatureStateService);
     service.saveContact(<any>{ id: 'Contact Id 1' });
@@ -293,7 +294,7 @@ describe('SummaryFeatureStateService', () => {
   it('should publish items for getting distributor pricing', () => {
     const pricingItems = [<PricingItem>{ identifier: '1' }, <PricingItem>{ identifier: '2' }];
     const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
-    spyOn(distributorPricingFacade, 'publishPricingItems');
+    jest.spyOn(distributorPricingFacade, 'publishPricingItems');
 
     const subject = TestBed.inject(SummaryFeatureStateService);
     subject.publishItemsForDistributorPricing('hcui', 'estimate-id-1', pricingItems);

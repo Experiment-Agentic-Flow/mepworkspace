@@ -45,6 +45,7 @@ export class SystemwbsesFacade {
     this.store.dispatch(new CreateWbsType(wbsType));
   }
 
+  // this does not seem to be used
   selectWbsTypes(selectedId: string) {
     this.store.dispatch(new SelectWbsTypes(selectedId));
   }

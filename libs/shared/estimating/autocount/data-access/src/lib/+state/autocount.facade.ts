@@ -210,4 +210,12 @@ export class AutocountFacade {
   runAIForSelectedDrawings(estimateId: string, drawingsUrl: string[], categories: string[]) {
     this.store.dispatch(AutocountActions.runAIForSelectedDrawings({ estimateId, drawingsUrl, categories }));
   }
+
+  defineAISymbolRequest(area: PatternSearchArea) {
+    this.store.dispatch(AutocountActions.defineAISymbolRequest(area));
+  }
+
+  drawAISymbolRequest() {
+    this.store.dispatch(AutocountActions.drawAISymbolRequest());
+  }
 }

@@ -25,8 +25,7 @@
               "style": "camelCase"
             }
           ],
-          "@typescript-eslint/consistent-type-definitions": "error",
-          "@typescript-eslint/dot-notation": "off",
+            "@typescript-eslint/dot-notation": "off",
           "@typescript-eslint/explicit-member-accessibility": [
             "off",
             {
@@ -39,8 +38,7 @@
               "hoist": "all"
             }
           ],
-          "@typescript-eslint/no-use-before-define": "error",
-          "id-blacklist": "off",
+            "id-blacklist": "off",
           "id-match": "off",
           "no-underscore-dangle": "off"
         }

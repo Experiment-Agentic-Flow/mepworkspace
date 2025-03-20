@@ -11,6 +11,7 @@ import { Component } from '@angular/core';
       {{ cell.data[cell.column.dataField] | currency: 'USD' }}
     </div>
   `,
+  standalone: false
 })
 export class AltItemsCustomCellTemplateComponent {
 

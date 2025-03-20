@@ -6,12 +6,12 @@ import { Actions, ofType } from '@ngrx/effects';
 
 @Injectable({ providedIn: 'root' })
 export class ImportItemsFacade {
-  
   private readonly store = inject(Store);
   private readonly actions$ = inject(Actions);
 
-  selectedFile$ = this.store.select(ImportItemsSelectors.getSelectedFile);
-  importStatus$ = this.store.select(ImportItemsSelectors.getImportStatus);
+  selectedFile = this.store.selectSignal(ImportItemsSelectors.getSelectedFile);
+  importStatus = this.store.selectSignal(ImportItemsSelectors.getImportStatus);
+  confirmImportSuccess$ = this.actions$.pipe(ofType(ImportItemsActions.importCompletedSuccess));
   confirmImportFailed$ = this.actions$.pipe(
     ofType(ImportItemsActions.confirmingImportFailed)
   );

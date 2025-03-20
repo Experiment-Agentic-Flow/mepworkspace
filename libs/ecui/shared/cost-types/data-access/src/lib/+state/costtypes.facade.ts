@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 import { CosttypesPartialState } from './costtypes.reducer';
 import { costtypesQuery } from './costtypes.selectors';
-import { LoadCosttypes, CreateCostType, CostTypeEdit, CostTypeDelete, DuplicateCostType, RestoreCostType, ClearCostTypeEditError, CostTypeHardDelete, ClearRestoredCostType, ClearDeletedCostType, ClearCostType, ClearDuplicatedCostType, ClearCreatedCostType, ClearUpdatedCostType } from './costtypes.actions';
+import { LoadCosttypes, CreateCostType, CostTypeEdit, CostTypeDelete, DuplicateCostType, RestoreCostType, ClearCostTypeEditError, ClearCostTypeLoadError, CostTypeHardDelete, ClearRestoredCostType, ClearDeletedCostType, ClearCostType, ClearDuplicatedCostType, ClearCreatedCostType, ClearUpdatedCostType } from './costtypes.actions';
 // tslint:disable-next-line: nx-enforce-module-boundaries
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { CostTypeDto } from '../models/dto/costtype';
@@ -10,6 +10,7 @@ import { CostTypeDto } from '../models/dto/costtype';
 @Injectable()
 export class CosttypesFacade {
   loaded$ = this.store.pipe(select(costtypesQuery.getLoaded));
+  loadError$ = this.store.pipe(select(costtypesQuery.getLoadError));
   allCosttypes$ = this.store.pipe(select(costtypesQuery.getAllCostTypes));
   error$ = this.store.pipe(select(costtypesQuery.getError));
   getCreated$ = this.store.pipe(select(costtypesQuery.getCreated));
@@ -51,6 +52,10 @@ export class CosttypesFacade {
 
   clearCostTypeEditError() {
     this.store.dispatch(new ClearCostTypeEditError());
+  }
+
+  clearCostTypeLoadError() {
+    this.store.dispatch(new ClearCostTypeLoadError());
   }
 
   hardDeleteCostType(id: string) {

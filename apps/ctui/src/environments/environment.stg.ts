@@ -11,7 +11,6 @@ export const environment: IEnvironment = {
   consumerKey: '90c049cb-d65c-4cd0-b08f-8ebe9eb9d9b9',
   featureFlagURI: 'https://stg-services.trimbleplatform.ninja/featureflags',
   licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CRAFTTABLE', licenseType: LicenseType.EmsNamed }],
-  loggerURI: '',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   logRocketKey: 'nrtgow/crafttablestg',
   productId: '7bb35220-3e73-4762-a406-a80db6f2c543',
@@ -19,7 +18,6 @@ export const environment: IEnvironment = {
   redirectUrl: 'https://stg-ctui.trimbleplatform.ninja/login',
   region: 'NA',
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
-  showToasts: true,
   termsCommonTag: 'MEP-COMMON',
   tpassUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_workbench_stg&response_type=code&redirect_uri=',

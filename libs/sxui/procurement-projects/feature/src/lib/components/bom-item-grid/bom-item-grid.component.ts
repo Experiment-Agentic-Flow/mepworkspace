@@ -47,6 +47,7 @@ import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
   templateUrl: './bom-item-grid.component.html',
   styleUrls: ['./bom-item-grid.component.scss'],
   providers: [BomItemGridConfig, BomGridColumnDefinition],
+  standalone: false
 })
 export class BomItemGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;

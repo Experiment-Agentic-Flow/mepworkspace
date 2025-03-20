@@ -1,12 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { HttpClientModule } from '@angular/common/http';
-
-import { EstimatesConfig } from '../config/estimate.config';
 import { HttpTestingController, HttpClientTestingModule } from '@angular/common/http/testing';
 import { EstimateService } from './estimate.service';
 import { CreateMEPEstimateDto, MEPEstimateDto } from '../models/dto/estimate';
 import { of } from 'rxjs';
-import { Currency } from '@hcworkspace/ecui/utils-common';
+import { Currency } from  '@hcworkspace/ecui/utils-common-model';
 import { Region, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import {
   MeasurementSystem,

@@ -16,6 +16,7 @@ validateDevExtremeLicense();
     >
     </mep-summary-supplier-grouping-template>
   </dx-data-grid>`,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [];

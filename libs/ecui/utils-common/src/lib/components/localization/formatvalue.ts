@@ -1,5 +1,4 @@
-import { TwineException } from "../common/twineexception";
-import { DataType } from "../field/datatype";
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FormatParse } from "./formatparse";
 
 export class FormatValue {

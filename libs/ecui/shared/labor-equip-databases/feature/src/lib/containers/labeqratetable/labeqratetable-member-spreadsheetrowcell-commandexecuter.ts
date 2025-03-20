@@ -1,10 +1,12 @@
 import { TranslocoService } from '@ngneat/transloco';
 import { LabEqRateTableMemberRow, LabEqRateTable, LabEqRateTableViewRecManager } from "./labeqratetable-viewrec-manager";
 import { RowCellCommandExecuter } from "libs/ecui/shared/estimates/feature/src/lib/components/estimate/services/rowcell-command-executer";
-import { SpreadsheetClipboard, SpreadsheetClipboardCell } from "libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet-clipboard/spreadsheet-clipboard";
-import { ChangeMethod, CommandState, ModalAdapter, SnackbarService, SpreadsheetRowCellCommandNames, UndoRedoStack, ViewRow, ViewState, ViewTableRowsChangedReason } from "@hcworkspace/ecui/ui-common";
-import { ColumnInfo, DataType, FormatParse } from "@hcworkspace/ecui/utils-common";
-import { ViewSelection } from "libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-selection";
+import { SpreadsheetClipboard, SpreadsheetClipboardCell } from '@hcworkspace/ecui/ui-common';
+import { SpreadsheetRowCellCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
+import { CommandState, ModalAdapter, SnackbarService, ViewRow, ViewState, ViewTableRowsChangedReason } from "@hcworkspace/ecui/ui-common";
+import { FormatParse, UndoRedoStack } from "@hcworkspace/ecui/utils-common";
+import { ColumnInfo, DataType, ChangeMethod } from "@hcworkspace/ecui/utils-common-model";
+import { ViewSelection } from  "@hcworkspace/ecui/ui-common";;
 
 export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCellCommandExecuter {
   private readonly _modalAdapters: ModalAdapter[];
@@ -159,7 +161,7 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
     try {
       const selection = this.viewState.getSelection();
 
-      if (selection.isSingleCell) {
+      if (selection.isCellOrCellsSelection) {
         const cells = this.viewState.getSelectedCellIndexes();
         actionCompleted = this.doClipboardCopyCells(this.clipboard, this.viewState, cells);
       }
@@ -200,12 +202,13 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
               cell.colIndex,
               fieldName,
               dataType,
-              value
+              value,
+              this.viewState.getFormattedGridText(row, columnInfo)
             );
             //entry.cellData.actualValue = value;
             //entry.cellData.displayValue = value;
             actionCompleted = true;
-            clipboard.addCell(entry, this.viewState.getFormattedGridText(row, columnInfo));
+            clipboard.addCell(entry);
           }
         });
       } finally {
@@ -313,7 +316,8 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
         selection.ranges[0].column1,
         columnInfo.fieldName,
         columnInfo.dataType,
-        value
+        value,
+        entryOrString
       );
     } else {
       entry = entryOrString;

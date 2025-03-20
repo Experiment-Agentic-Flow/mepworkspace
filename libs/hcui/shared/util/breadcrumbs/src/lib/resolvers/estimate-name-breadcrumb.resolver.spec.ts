@@ -38,7 +38,7 @@ describe('EstimateNameBreadcrumbResolver', () => {
     const estimate = {
       name: 'My estimate',
     } as Estimate;
-    spyOnProperty(stateServiceStub, 'selectedEstimate$').and.returnValue(of(estimate));
+    jest.spyOn(stateServiceStub, 'selectedEstimate$', "get").mockReturnValue(of(estimate));
 
     const expectedBreadcrumbsData: BreadcrumbData = {
       name: estimate.name,
@@ -52,7 +52,7 @@ describe('EstimateNameBreadcrumbResolver', () => {
   });
 
   it('should not load list of breadcrumbs if selectedEstimate is not defined', () => {
-    spyOnProperty(stateServiceStub, 'selectedEstimate$').and.returnValue(of(null));
+    jest.spyOn(stateServiceStub, 'selectedEstimate$', "get").mockReturnValue(of(null));
 
     let result: any;
     subject.resolve().subscribe((r) => (result = r));

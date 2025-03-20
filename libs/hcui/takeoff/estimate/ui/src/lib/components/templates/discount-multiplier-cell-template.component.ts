@@ -17,6 +17,7 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
       </span>
     </div>
   `,
+  standalone: false
 })
 export class DiscountMultiplierCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;

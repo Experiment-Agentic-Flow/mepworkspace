@@ -80,7 +80,7 @@ namespace MEP.automation.project.Helper
 
       for (int i = 0; i < count; i++)
       {
-        if (_projectsPage.ReturnGridName() != "VicoNext")
+        if (_projectsPage.ReturnGridName() != "DoNotDeleteThisProject")
         {
           _projectsPage.WaitUntilCreateButtonVisible();
           _projectsPage.WaitUntilProjectNameVisible();

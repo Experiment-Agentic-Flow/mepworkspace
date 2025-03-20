@@ -49,7 +49,7 @@ export class BaseApiService implements OnDestroy {
     });
   }
 
-  public handleHttpError(reason: any, method: string, href: string) {
+  public handleHttpError(reason: any, method: string, href: string): string {
     const errorMessage = `HTTP Exception occurred - HttpError ${reason?.status}\r\nMethod: ${method} - Url: ${href}`;
     const errorMessageFull = `${errorMessage}\r\nReason: ${JSON.stringify(reason)}`;
     return errorMessageFull;

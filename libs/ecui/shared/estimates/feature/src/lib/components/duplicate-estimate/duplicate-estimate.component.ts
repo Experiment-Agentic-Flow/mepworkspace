@@ -43,7 +43,8 @@ export class DuplicateEstimateData {
   styleUrls: [
     './duplicate-estimate.component.css',
     '../../../../../../../ui-common/src/lib/components/modals/bs-modal.css'
-  ]
+  ],
+  standalone: false
 })
 export class DuplicateEstimateComponent {
   @Output() close = new EventEmitter<boolean>();

@@ -32,11 +32,7 @@ import {
   MepAuthenticateEffects,
   SharedMepAuthenticateDataAccessModule,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import {
-  StateService as AppSettingsDataAccessStateServiceInterface,
-  SharedApplicationSettingsDataAccessModule,
-} from '@hcworkspace/shared/application-settings/data-access';
-import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
+import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import { SharedApplicationGuardDataAccessModule } from '@hcworkspace/shared/application/guard/data-access';
 import {
   SharedApplicationLoginOrchestrationDataAccessModule,
@@ -86,7 +82,6 @@ import { StateService as SharedGraphicalTakeoffSettingsStateServiceInterface } f
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
-import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { StateService as UtilsCommonStateServiceInterface } from '@hcworkspace/shared/legacy/utils-common';
 import { SharedPlatformApplicationSettingsGroupDataAccessModule } from '@hcworkspace/shared/platform/application-settings-group/data-access';
@@ -101,9 +96,10 @@ import {
   StateService as TermsStateServiceInterface,
 } from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
-import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { ENVIRONMENT_APPLICATION_ID, ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { LOGGER_CONFIG } from '@hcworkspace/shared/utilities/logger';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule, provideTransloco } from '@ngneat/transloco';
 import { provideTranslocoLocale } from '@ngneat/transloco-locale';
@@ -112,6 +108,7 @@ import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreModule } from '@ngrx/store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { HotkeyModule } from 'angular2-hotkeys';
+import LogRocket from 'logrocket';
 import { SignalREffects } from 'ngrx-signalr';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { MultiWindowModule, WindowSaveStrategy } from 'ngx-multi-window';
@@ -122,7 +119,6 @@ import { NotificationEffects } from './+state/notifications/notifications.effect
 import { NotificationsFacade } from './+state/notifications/notifications.facade';
 import { notificationReducer } from './+state/notifications/notifications.reducer';
 import { OrchestrationEffects } from './+state/orchestration.effects';
-import { ApierrorComponent } from './apierror/apierror.component';
 import { AppEndpointModule } from './app-endpoint.module';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
@@ -143,8 +139,6 @@ import { scalesConfig } from './module-configs/scales.config';
 import { getTranslocoConfig, translocoLoader } from './module-configs/transloco.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
-import { ApplicationSettingsDataAccessStateService } from './module-services/application-settings-data-access-state.service';
-import { ApplicationSettingsApiService } from './module-services/application-settings-state.service';
 import { AttachmentsStateService } from './module-services/attachments-state.service';
 import { ConnectViewerFeatureStateService } from './module-services/connect-viewer-feature-state.service';
 import { LayersStateApiService } from './module-services/layers-state.service';
@@ -173,14 +167,12 @@ import { SharedStylesFeatureStateService } from './module-services/shared-styles
 import { TermsStateService } from './module-services/terms-state.service';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
-import { JobsGuard } from './services/guards/jobs.guard';
 import { NavigationService } from './services/navigation.service';
 import { SetJobErrorComponent } from './set-job-error/set-job-error.component';
 import { SetJobComponent } from './set-job/set-job.component';
 import { TranslocoHttpLoader } from './transloco.loader';
-
 @NgModule({
-  declarations: [AppComponent, SetJobComponent, SetJobErrorComponent, ApierrorComponent],
+  declarations: [AppComponent, SetJobComponent, SetJobErrorComponent],
   imports: [
     AppEndpointModule,
     CommonModule,
@@ -209,7 +201,6 @@ import { TranslocoHttpLoader } from './transloco.loader';
     HotkeyModule.forRoot(),
     SharedPlatformGainsightUtilModule,
     SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig), //TODO: add config
-    SharedLegacyLoggerModule.forRoot({} as any), //TODO: add config
     SharedTermsOfServiceDataAccessModule,
     TranslocoModule,
     AppRoutingModule,
@@ -255,7 +246,6 @@ import { TranslocoHttpLoader } from './transloco.loader';
     LivecountMepGridViewsFeatureModule,
   ],
   providers: [
-    JobsGuard,
     {
       provide: ENVIRONMENT_TYPE,
       useFactory: () => env.environment.type,
@@ -267,6 +257,33 @@ import { TranslocoHttpLoader } from './transloco.loader';
     {
       provide: TERMS_CONFIG_COMMON_TAG,
       useFactory: () => env.environment.termsCommonTag,
+    },
+    {
+      provide: ENVIRONMENT_APPLICATION_ID,
+      useFactory: () => env.environment.applicationId,
+    },
+    {
+      provide: LOGGER_CONFIG,
+      useFactory: () => ({
+        error: (message: string, err?: any, extra?: Record<string, string | boolean | number>) => {
+          try {
+            if (err instanceof Error) {
+              err.name = message;
+            } else if (err) {
+              err = new Error(JSON.stringify(err));
+              err.name = message;
+            } else {
+              err = new Error(message);
+            }
+
+            console.error(message, err, extra);
+
+            LogRocket.captureException(err, { extra });
+          } catch (e) {
+            console.error(e);
+          }
+        },
+      }),
     },
     translocoLoader,
     { provide: Window, useFactory: () => window },
@@ -307,8 +324,6 @@ import { TranslocoHttpLoader } from './transloco.loader';
     { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService },
     { provide: SharedStylesFeatureStateServiceInterface, useExisting: SharedStylesFeatureStateService },
     { provide: layersStateServiceInterface, useExisting: LayersStateApiService },
-    { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsApiService },
-    { provide: AppSettingsDataAccessStateServiceInterface, useExisting: ApplicationSettingsDataAccessStateService },
     { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
     { provide: NAVIGATION_STATE_SERVICE, useExisting: NavigationStateService },
     { provide: EstimatesConfig, useValue: estimatesConfig },

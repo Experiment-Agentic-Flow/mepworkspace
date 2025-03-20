@@ -46,7 +46,7 @@ describe('AnnotationObjectStyler', () => {
       });
     });
 
-    describe('highlighter', function () {
+    describe('highlighter and pen', function () {
       [
         {
           groupType: AnnotationGroupType.lineHighlighter,
@@ -82,6 +82,18 @@ describe('AnnotationObjectStyler', () => {
           groupType: AnnotationGroupType.freehandHighlighter,
           type: 'path',
           stroke: 'other',
+          baseStroke: 'baseStroke',
+        },
+        {
+          groupType: AnnotationGroupType.pen,
+          type: 'path',
+          stroke: 'other',
+          baseStroke: 'baseStroke',
+        },
+        {
+          groupType: AnnotationGroupType.pen,
+          type: 'path',
+          stroke: 'circle',
           baseStroke: 'baseStroke',
         },
       ].forEach((testCase) =>

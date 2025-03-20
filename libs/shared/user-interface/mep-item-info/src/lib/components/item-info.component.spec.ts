@@ -34,10 +34,10 @@ describe('ItemInfoComponent', () => {
 
     const title = fixture.debugElement.query(By.css('.item-info-container > .header > .title'))
       .nativeElement as HTMLDivElement;
-    expect(title.innerText).toEqual('Test title');
+    expect(title.innerHTML).toContain('Test title');
   });
 
-  it('should show list of item informations', () => {
+  it('should show list of item information', () => {
     component.items = [
       {
         fieldName: 'field-name-1',
@@ -52,22 +52,22 @@ describe('ItemInfoComponent', () => {
 
     const details = fixture.debugElement.queryAll(By.css('.item-info-container > .details > .detail'));
 
-    expect((details[0].query(By.css('.label')).nativeElement as HTMLDivElement).innerText).toEqual(
+    expect((details[0].query(By.css('.label')).nativeElement as HTMLDivElement).innerHTML).toContain(
       component.items[0].fieldName
     );
-    expect((details[0].query(By.css('.value')).nativeElement as HTMLDivElement).innerText).toEqual(
+    expect((details[0].query(By.css('.value')).nativeElement as HTMLDivElement).innerHTML).toContain(
       component.items[0].fieldValue
     );
-    expect((details[1].query(By.css('.label')).nativeElement as HTMLDivElement).innerText).toEqual(
+    expect((details[1].query(By.css('.label')).nativeElement as HTMLDivElement).innerHTML).toContain(
       component.items[1].fieldName
     );
-    expect((details[1].query(By.css('.value')).nativeElement as HTMLDivElement).innerText).toEqual(
+    expect((details[1].query(By.css('.value')).nativeElement as HTMLDivElement).innerHTML).toContain(
       component.items[1].fieldValue
     );
   });
 
   it('should emit close click event', () => {
-    spyOn(component.closeClick, 'emit');
+    jest.spyOn(component.closeClick, 'emit');
     const closeButton = fixture.debugElement.query(
       By.css('.item-info-container > .header > .close-icon > .close-icon-button')
     ).nativeElement as HTMLButtonElement;

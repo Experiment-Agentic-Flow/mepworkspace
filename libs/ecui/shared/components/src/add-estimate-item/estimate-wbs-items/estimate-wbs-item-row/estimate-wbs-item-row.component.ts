@@ -1,11 +1,12 @@
-import { Component, OnInit, Input } from '@angular/core';
-import { BrowserListWbsItem } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { KeyboardEventKey } from '../../../../../../ui-common/src/lib/components/common/keyboard';
+import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { BrowserListWbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 
 @Component({
   selector: 'twineworkspace-estimate-wbs-item-row',
   templateUrl: './estimate-wbs-item-row.component.html',
-  styleUrls: ['./estimate-wbs-item-row.component.scss']
+  styleUrls: ['./estimate-wbs-item-row.component.scss'],
+  standalone: false
 })
 export class EstimateWbsItemRowComponent implements OnInit {
 
@@ -15,12 +16,15 @@ export class EstimateWbsItemRowComponent implements OnInit {
   focused = false;
 
   @Input() leafWbsHierarchyId: string;
-  @Input('wbs') set setWbs(value: BrowserListWbsItem) {
+  @Input('wbsItem') set setWbs(value: BrowserListWbsItem) {
     if (value != undefined) {
       this.wbs = value;
       this.backgroundColor = this.getBackgroundColor(this.wbs.levelNumber);
     }
   }
+
+  @Output() wbsItemClicked = new EventEmitter<BrowserListWbsItem>(); 
+  @Output() wbsItemDoubleClicked = new EventEmitter<BrowserListWbsItem>(); 
 
   constructor() { }
 
@@ -28,8 +32,14 @@ export class EstimateWbsItemRowComponent implements OnInit {
   }
 
   rowClicked() {
-    if (this.wbs.workBreakDownTypeId === this.leafWbsHierarchyId) {
-      BrowserListWbsItem.wbsItemClicked$.next(this.wbs);
+    if (this.wbs.wbsTypeId === this.leafWbsHierarchyId || this.wbs.isUnassignedWbsItem) {
+      this.wbsItemClicked.emit(this.wbs);
+    }
+  }
+
+  rowDoubleClicked() {
+    if (this.wbs.wbsTypeId === this.leafWbsHierarchyId || this.wbs.isUnassignedWbsItem) {
+      this.wbsItemDoubleClicked.emit(this.wbs);
     }
   }
 
@@ -63,11 +73,6 @@ export class EstimateWbsItemRowComponent implements OnInit {
     else if(this.focused || this.hovered) {
       return '#CFE1EE';
     }
-    // Might need in future
-    // else if(this.hovered) {
-    //   return '#E2EDF5';
-    // }
-
   }
 
   getRowPadding(wbs: BrowserListWbsItem): number {

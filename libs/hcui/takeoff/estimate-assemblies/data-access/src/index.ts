@@ -1,6 +1,5 @@
 export * from './lib/hcui-takeoff-estimate-assemblies-data-access.module';
 export * from './lib/services/estimate-assemblies-datasource-builder.service';
-export * from './lib/application-services/state.service';
 export * from './lib/services/estimate-assembly-validation.service';
 export * from './lib/+state/estimate-assemblies-takeoff.facade';
 export * from './lib/+state/containers/estimate-assemblies-takeoff-container/estimate-assemblies-takeoff-container.facade'

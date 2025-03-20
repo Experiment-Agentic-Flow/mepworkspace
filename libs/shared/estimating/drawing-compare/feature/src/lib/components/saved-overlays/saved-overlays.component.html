@@ -29,7 +29,6 @@
             </mep-toggle-button>
             <button
               id="{{ 'realignButton_' + item.id }}"
-              [hidden]="!featureRealignDrawingsEnabled()"
               class="btn realign-button"
               (click)="onRealignButtonClick(item)"
             >{{ t('realign') }}</button>

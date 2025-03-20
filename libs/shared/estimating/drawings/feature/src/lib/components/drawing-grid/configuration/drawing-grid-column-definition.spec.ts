@@ -1,9 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { StatusType } from '@hcworkspace/shared/estimating/drawings/model';
-import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { MockModule } from 'ng-mocks';
 import { of } from 'rxjs';
 import { ScalesService } from '../../../services/scales.service';
 import { DrawingGridColumnDefinition } from './drawing-grid-column-definition';
@@ -35,7 +33,6 @@ describe('DrawingGridColumnDefinition', () => {
 
     TestBed.configureTestingModule({
       imports: [
-        MockModule(NgSelectModule),
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -299,7 +296,7 @@ describe('DrawingGridColumnDefinition', () => {
       };
       const drawingsService = TestBed.inject(DrawingsService);
 
-      const spy = spyOn(drawingsService, 'drawingNameExists').and.returnValue(of(true));
+      const spy = jest.spyOn(drawingsService, 'drawingNameExists').mockReturnValue(of(true));
       definitions.validateUniqueName(eventArg2);
 
       expect(spy).toHaveBeenCalledTimes(1);

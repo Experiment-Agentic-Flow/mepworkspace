@@ -9,6 +9,7 @@ import { SysqueCheckBoxVM } from '../../models/sysque-check-box-vm';
   selector: 'sysque-check-box-options-line',
   templateUrl: './sysque-check-box-options-line.component.html',
   styleUrls: ['./sysque-check-box-options-line.component.scss'],
+  standalone: false
 })
 export class SysqueCheckboxOptionsLineComponent implements OnInit{
   @Input() label: string;

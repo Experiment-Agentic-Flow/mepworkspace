@@ -14,7 +14,8 @@ import { Router } from '@angular/router';
   // tslint:disable-next-line: component-selector
   selector: 'edit-assemblies-header',
   templateUrl: './edit-assemblies-header.component.html',
-  styleUrls: ['./edit-assemblies-header.component.scss']
+  styleUrls: ['./edit-assemblies-header.component.scss'],
+  standalone: false
 })
 export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
   @Input() library: LibraryData;
@@ -251,7 +252,7 @@ export class EditAssembliesHeaderComponent implements OnInit, OnDestroy {
     if (this.assembly.isNewAssembly && this.assemblyNameLogic.hasValue) {
       this.assembly.description = this.assemblyNameLogic.value;
       this.assembly.libraryId = this.library.id;
-      this.assembly.wbses = {};
+      this.assembly.wbsItemsByCode = {};
       this.assembliesFacade.addAssembly(this.assembly.toDto());
     } else {
       this.updateAssembly();

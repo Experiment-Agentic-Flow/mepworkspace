@@ -1,5 +1,5 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import {
   LayerNode,
   LayerTemplateTreeToCreate,
@@ -7,19 +7,18 @@ import {
   LayerTreeResponse,
   LayerTreeToCreate,
 } from '@hcworkspace/shared/estimating/annotation-layers/model';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
-import { using } from 'jasmine-test-cases';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
-import { EMPTY, from, of, throwError } from 'rxjs';
+import { EMPTY, from, of, take, throwError } from 'rxjs';
 import * as TC from 'trimble-connect-sdk';
 import { LayersStateService } from '../application-services/layers-state.service';
 import { LayersConfig } from '../config/layersConfig';
 import { LayersOrganizerService } from './layers-organizer.service';
 import { OrganizerClient } from './organizer.client';
-import { take } from 'rxjs/operators';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 describe('LayersOrganizerService', () => {
-  let logsFacade: LogsFacade;
+  let mepToastService: MepToastService;
   let organizerClient: OrganizerClient;
   let stateService: LayersStateService;
   let layersConfig: LayersConfig;
@@ -32,8 +31,8 @@ describe('LayersOrganizerService', () => {
       connectEcomURI: 'https://ecom.connect.test.com/',
     };
 
-    logsFacade = MockService(LogsFacade);
-    spyOnAllFunctions(logsFacade);
+    mepToastService = MockService(MepToastService);
+    spyOnAllFunctions(mepToastService);
 
     organizerClient = MockService(OrganizerClient, {
       config: {
@@ -55,7 +54,7 @@ describe('LayersOrganizerService', () => {
         LayersOrganizerService,
         { provide: LayersConfig, useFactory: () => layersConfig },
         { provide: OrganizerClient, useValue: organizerClient },
-        { provide: LogsFacade, useFactory: () => logsFacade },
+        { provide: MepToastService, useFactory: () => mepToastService },
         { provide: LayersStateService, useValue: stateService },
       ],
     });
@@ -77,7 +76,7 @@ describe('LayersOrganizerService', () => {
       response: {},
     };
 
-    const createTreeSpy = spyOn(service, 'createTree').and.returnValue(from(Promise.resolve(resultResponse)));
+    const createTreeSpy = jest.spyOn(service, 'createTree').mockReturnValue(from(Promise.resolve(resultResponse)));
 
     const layerTreeToCreate: LayerTreeToCreate = {
       forestId: '1',
@@ -91,10 +90,10 @@ describe('LayersOrganizerService', () => {
     });
 
     expect(createTreeSpy).toHaveBeenCalledTimes(1);
-    expect(logsFacade.saveLog).not.toHaveBeenCalled();
+    expect(mepToastService.error).not.toHaveBeenCalled();
   });
 
-  using.cases(null, undefined).it('createTreeWithRetry should throw error when token is not valid', (tokenValue) => {
+  test.each([null, undefined])('createTreeWithRetry should throw error when token is not valid', (tokenValue) => {
     const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
 
     const orgClient: OrganizerClient = TestBed.inject(OrganizerClient);
@@ -110,8 +109,7 @@ describe('LayersOrganizerService', () => {
     };
 
     expect(() => service.createTreeWithRetry(layerTreeToCreate)).toThrowError(fakeError);
-
-    expect(logsFacade.saveLog).toHaveBeenCalledTimes(1);
+    expect(mepToastService.error).toHaveBeenCalledTimes(1);
   });
 
   it('listNodes should list all nodes based on forest and tree id', fakeAsync(() => {
@@ -133,7 +131,7 @@ describe('LayersOrganizerService', () => {
       response: <any>{ ok: true, status: 200, statusText: 'OK' },
     };
 
-    const orgClientSpy = spyOn(orgClient, 'listNodes').and.returnValue(Promise.resolve(expectedServiceResponse));
+    const orgClientSpy = jest.spyOn(orgClient, 'listNodes').mockReturnValue(Promise.resolve(expectedServiceResponse));
     const deletedNodes = false;
 
     const results = [];
@@ -178,7 +176,7 @@ describe('LayersOrganizerService', () => {
       response: <any>{ ok: true, status: 200, statusText: 'OK' },
     };
 
-    const orgClientSpy = spyOn(orgClient, 'changeset').and.returnValue(Promise.resolve(expectedServiceResponse));
+    const orgClientSpy = jest.spyOn(orgClient, 'changeset').mockReturnValue(Promise.resolve(expectedServiceResponse));
 
     const results = [];
     service.bulkUpdateNodes(nodes, 'forest-id', 'tree-id').subscribe((serviceResponse) => {
@@ -218,7 +216,7 @@ describe('LayersOrganizerService', () => {
       response: <any>{ ok: true, status: 200, statusText: 'OK' },
     };
 
-    const orgClientSpy = spyOn(orgClient, 'createNode').and.returnValue(Promise.resolve(expectedServiceResponse));
+    const orgClientSpy = jest.spyOn(orgClient, 'createNode').mockReturnValue(Promise.resolve(expectedServiceResponse));
 
     const results = [];
     service.createNode(newNode).subscribe((result) => {
@@ -258,7 +256,7 @@ describe('LayersOrganizerService', () => {
       response: <any>{ ok: true, status: 200, statusText: 'OK' },
     };
 
-    const orgClientSpy = spyOn(orgClient, 'updateNode').and.returnValue(Promise.resolve(expectedServiceResponse));
+    const orgClientSpy = jest.spyOn(orgClient, 'updateNode').mockReturnValue(Promise.resolve(expectedServiceResponse));
 
     const results = [];
     service.editNode(updateNode).subscribe((result) => {
@@ -307,7 +305,7 @@ describe('LayersOrganizerService', () => {
       response: <any>{ ok: true, status: 200, statusText: 'OK' },
     };
 
-    const orgClientSpy = spyOn(orgClient, 'createTree').and.returnValue(Promise.resolve(expectedServiceResponse));
+    const orgClientSpy = jest.spyOn(orgClient, 'createTree').mockReturnValue(Promise.resolve(expectedServiceResponse));
 
     const results = [];
     const treeToCreate: LayerTreeToCreate = {
@@ -375,7 +373,7 @@ describe('LayersOrganizerService', () => {
       response: <any>{ ok: true, status: 200, statusText: 'OK' },
     };
 
-    const orgClientSpy = spyOn(orgClient, 'createTree').and.returnValue(Promise.resolve(expectedServiceResponse));
+    const orgClientSpy = jest.spyOn(orgClient, 'createTree').mockReturnValue(Promise.resolve(expectedServiceResponse));
 
     const results = [];
     const treeToCreate: LayerTemplateTreeToCreate = {
@@ -449,7 +447,7 @@ describe('LayersOrganizerService', () => {
       response: <any>{ ok: true, status: 200, statusText: 'OK' },
     };
 
-    const orgClientSpy = spyOn(orgClient, 'createTree').and.returnValue(Promise.resolve(expectedServiceResponse));
+    const orgClientSpy = jest.spyOn(orgClient, 'createTree').mockReturnValue(Promise.resolve(expectedServiceResponse));
 
     const results = [];
     const treeToCreate: LayerTreeToCreate = {
@@ -498,7 +496,7 @@ describe('LayersOrganizerService', () => {
       response: {},
     };
 
-    const orgClientSpy = spyOn(orgClient, 'getTree').and.returnValue(Promise.resolve(expectedServiceResponse));
+    const orgClientSpy = jest.spyOn(orgClient, 'getTree').mockReturnValue(Promise.resolve(expectedServiceResponse));
     const deletedNodes = false;
 
     const results = [];
@@ -531,7 +529,7 @@ describe('LayersOrganizerService', () => {
       fields: 'metadata',
       top: 500,
     };
-    const orgClientSpy = spyOn(orgClient, 'listTrees').and.returnValue(Promise.resolve(expectedServiceResponse));
+    const orgClientSpy = jest.spyOn(orgClient, 'listTrees').mockReturnValue(Promise.resolve(expectedServiceResponse));
 
     const results = [];
     service.listTrees(forestId).subscribe((serviceResponse) => {
@@ -547,9 +545,9 @@ describe('LayersOrganizerService', () => {
   it('createTreeWithRetry should rethrow error in case the error does not have the 409 status code', () => {
     const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
     const expectedError = <any>{ response: { status: 500 } };
-    const createTreeSpy = spyOn(service, 'createTree').and.returnValue(throwError(expectedError));
-    const refreshActivationsSpy = spyOn(service, 'refreshConnectActivations');
-    const refreshCacheSpy = spyOn(service, 'refreshClaimsCache');
+    const createTreeSpy = jest.spyOn(service, 'createTree').mockReturnValue(throwError(expectedError));
+    const refreshActivationsSpy = jest.spyOn(service, 'refreshConnectActivations');
+    const refreshCacheSpy = jest.spyOn(service, 'refreshClaimsCache');
 
     const errors = [];
     const layerTreeToCreate: LayerTreeToCreate = {
@@ -572,9 +570,11 @@ describe('LayersOrganizerService', () => {
 
   it('createTreeWithRetry should call refreshConnectActivations, refreshClaimsCache and throw retry boolean error set to true when there is already an existing tree with the provided id', fakeAsync(() => {
     const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-    const createTreeSpy = spyOn(service, 'createTree').and.returnValue(throwError(<any>{ response: { status: 409 } }));
-    const refreshActivationsSpy = spyOn(service, 'refreshConnectActivations').and.returnValue(of(<any>{}));
-    const refreshCacheSpy = spyOn(service, 'refreshClaimsCache').and.returnValue(of(<any>{}));
+    const createTreeSpy = jest
+      .spyOn(service, 'createTree')
+      .mockReturnValue(throwError(<any>{ response: { status: 409 } }));
+    const refreshActivationsSpy = jest.spyOn(service, 'refreshConnectActivations').mockReturnValue(of(<any>{}));
+    const refreshCacheSpy = jest.spyOn(service, 'refreshClaimsCache').mockReturnValue(of(<any>{}));
 
     const errors = [];
     const layerTreeToCreate: LayerTreeToCreate = {
@@ -632,7 +632,7 @@ describe('LayersOrganizerService', () => {
       response: <any>{ ok: true, status: 200, statusText: 'OK' },
     };
 
-    const orgClientSpy = spyOn(orgClient, 'deleteNode').and.returnValue(Promise.resolve(expectedServiceResponse));
+    const orgClientSpy = jest.spyOn(orgClient, 'deleteNode').mockReturnValue(Promise.resolve(expectedServiceResponse));
 
     const results = [];
     service.deleteNode(forestId, treeId, nodeId).subscribe((result) => {
@@ -658,7 +658,7 @@ describe('LayersOrganizerService', () => {
         response: {},
       };
 
-      const updateTreeSpy = spyOn(service, 'updateTree').and.returnValue(from(Promise.resolve(resultResponse)));
+      const updateTreeSpy = jest.spyOn(service, 'updateTree').mockReturnValue(from(Promise.resolve(resultResponse)));
 
       const layerTemplateTreeToUpdate: LayerTemplateTreeToUpdate = {
         forestId: '1',
@@ -673,15 +673,15 @@ describe('LayersOrganizerService', () => {
       });
 
       expect(updateTreeSpy).toHaveBeenCalledTimes(1);
-      expect(logsFacade.saveLog).not.toHaveBeenCalled();
+      expect(mepToastService.error).not.toHaveBeenCalled();
     });
 
     it('should rethrow error in case the error does not have the 409 status code', () => {
       const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
       const expectedError = <any>{ response: { status: 500 } };
-      const updateTreeSpy = spyOn(service, 'updateTree').and.returnValue(throwError(expectedError));
-      const refreshActivationsSpy = spyOn(service, 'refreshConnectActivations');
-      const refreshCacheSpy = spyOn(service, 'refreshClaimsCache');
+      const updateTreeSpy = jest.spyOn(service, 'updateTree').mockReturnValue(throwError(expectedError));
+      const refreshActivationsSpy = jest.spyOn(service, 'refreshConnectActivations');
+      const refreshCacheSpy = jest.spyOn(service, 'refreshClaimsCache');
 
       const errors = [];
       const layerTemplateTreeToUpdate: LayerTemplateTreeToUpdate = {
@@ -705,11 +705,11 @@ describe('LayersOrganizerService', () => {
 
     it('should call refreshConnectActivations, refreshClaimsCache and throw retry boolean error set to true when there is already an existing tree with the provided id', fakeAsync(() => {
       const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      const updateTreeSpy = spyOn(service, 'updateTree').and.returnValue(
-        throwError(<any>{ response: { status: 409 } })
-      );
-      const refreshActivationsSpy = spyOn(service, 'refreshConnectActivations').and.returnValue(of(<any>{}));
-      const refreshCacheSpy = spyOn(service, 'refreshClaimsCache').and.returnValue(of(<any>{}));
+      const updateTreeSpy = jest
+        .spyOn(service, 'updateTree')
+        .mockReturnValue(throwError(<any>{ response: { status: 409 } }));
+      const refreshActivationsSpy = jest.spyOn(service, 'refreshConnectActivations').mockReturnValue(of(<any>{}));
+      const refreshCacheSpy = jest.spyOn(service, 'refreshClaimsCache').mockReturnValue(of(<any>{}));
 
       const errors = [];
       const layerTemplateTreeToUpdate: LayerTemplateTreeToUpdate = {
@@ -747,9 +747,9 @@ describe('LayersOrganizerService', () => {
         response: {},
       };
 
-      const orgClientUpdateTreeSpy = spyOn(orgClient, 'updateTree').and.returnValue(
-        Promise.resolve(expectedServiceResponse)
-      );
+      const orgClientUpdateTreeSpy = jest
+        .spyOn(orgClient, 'updateTree')
+        .mockReturnValue(Promise.resolve(expectedServiceResponse));
 
       const results = [];
       const layerTemplateTreeToUpdate: LayerTemplateTreeToUpdate = {
@@ -788,7 +788,7 @@ describe('LayersOrganizerService', () => {
     }));
   });
 
-  using.cases(null, undefined).it('should throw error when token is not valid', (tokenValue) => {
+  test.each([null, undefined])('should throw error when token is not valid', (tokenValue) => {
     const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
 
     const orgClient: OrganizerClient = TestBed.inject(OrganizerClient);
@@ -805,7 +805,7 @@ describe('LayersOrganizerService', () => {
     };
 
     expect(() => service.updateTree(layerTemplateTreeToUpdate)).toThrowError(fakeError);
-    expect(logsFacade.saveLog).toHaveBeenCalledTimes(1);
+    expect(mepToastService.error).toHaveBeenCalledTimes(1);
   });
 
   describe('deleteTree', () => {
@@ -821,15 +821,20 @@ describe('LayersOrganizerService', () => {
         response: <any>{ ok: true, status: 200, statusText: 'OK' },
       };
 
-      const orgClientSpy = spyOn(orgClient, 'deleteTree').and.returnValue(Promise.resolve(expectedServiceResponse));
+      const orgClientSpy = jest
+        .spyOn(orgClient, 'deleteTree')
+        .mockReturnValue(Promise.resolve(expectedServiceResponse));
 
-      service.deleteTree(forestId, treeId).pipe(take(1)).subscribe((result) => {
-        expect(result).toEqual(expectedServiceResponse);
-        expect(orgClientSpy).toHaveBeenCalledTimes(1);
-        expect(orgClientSpy).toHaveBeenCalledWith(forestId, treeId);
+      service
+        .deleteTree(forestId, treeId)
+        .pipe(take(1))
+        .subscribe((result) => {
+          expect(result).toEqual(expectedServiceResponse);
+          expect(orgClientSpy).toHaveBeenCalledTimes(1);
+          expect(orgClientSpy).toHaveBeenCalledWith(forestId, treeId);
 
-        done();
-      });
+          done();
+        });
     });
   });
 });

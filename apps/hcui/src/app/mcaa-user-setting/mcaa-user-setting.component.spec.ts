@@ -1,27 +1,25 @@
-import { fakeAsync, flush, TestBed } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
-import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { TranslocoDirective } from '@ngneat/transloco';
-import { cold } from 'jasmine-marbles';
 import { MockDirective, MockService } from 'ng-mocks';
 import { EMPTY } from 'rxjs';
 import { McaaUserSettingComponent } from './mcaa-user-setting.component';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { Discriminator, Region } from '@hcworkspace/data-models/estimate-models';
+import { signal } from '@angular/core';
 
 describe('McaaUserSettingComponent', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [RouterTestingModule],
+  beforeEach(() => {
+    TestBed.configureTestingModule({
       declarations: [McaaUserSettingComponent, MockDirective(TranslocoDirective)],
       providers: [
         {
           provide: NavigationFacade,
           useFactory: () =>
             MockService(NavigationFacade, {
-              setUserSettingsPopover() {},
+              setUserSettingsPopover() { },
             }),
         },
         {
@@ -29,13 +27,8 @@ describe('McaaUserSettingComponent', () => {
           useFactory: () => MockService(McaaFacade, { mcaaAuthDetails$: EMPTY }),
         },
         {
-          provide: FeatureFlagsApi,
-          useFactory: () =>
-            MockService(FeatureFlagsApi, { featureMCAALabor$: EMPTY}),
-        },
-        {
-          provide: ApplicationSettingsFacade,
-          useFactory: () => MockService(ApplicationSettingsFacade, { applicationSettings$: EMPTY }),
+          provide: ApplicationSettingsApi,
+          useFactory: () => MockService(ApplicationSettingsApi, { region: signal<Region>(null) }),
         },
       ],
     }).compileComponents();
@@ -51,7 +44,8 @@ describe('McaaUserSettingComponent', () => {
 
   it('should call router.navigate when "addMcaaToken()" is called', () => {
     const router = TestBed.inject(Router);
-    const navigateSpy = spyOn(router, 'navigate');
+
+    const navigateSpy = jest.spyOn(router, 'navigate');
 
     const fixture = TestBed.createComponent(McaaUserSettingComponent);
     const component = fixture.componentInstance;
@@ -62,29 +56,30 @@ describe('McaaUserSettingComponent', () => {
     expect(navigateSpy).toHaveBeenCalledWith(['/mcaaauthentication']);
   });
 
-  it('should not call router.navigate when "addMcaaToken()" is called but user is on the same page', fakeAsync(() => {
+  it('should not call router.navigate when "addMcaaToken()" is called but user is on the same page', () => {
+    jest.useFakeTimers();
     const router = TestBed.inject(Router);
-    const navigateByUrlSpy = spyOn(router, 'navigateByUrl').and.returnValue(Promise.resolve(true));
+    const navigateByUrlSpy = jest.spyOn(router, 'navigateByUrl').mockResolvedValue(true);
 
     const fixture = TestBed.createComponent(McaaUserSettingComponent);
     const component = fixture.componentInstance;
 
-    spyOn<any>(component, 'getWindow').and.returnValue({ location: { href: 'mcaaauthentication' } });
+    jest.spyOn(component as any, 'getWindow').mockReturnValue({ location: { href: 'mcaaauthentication' } });
 
     fixture.detectChanges();
-    flush();
+    jest.runAllTimers();
 
     component.addMcaaToken();
 
     expect(navigateByUrlSpy).toHaveBeenCalled();
-  }));
+  });
 
   it('should trigger a setUserSettingsPopover action with false when "addMcaaToken()" is called', () => {
     const navigationFacade = TestBed.inject(NavigationFacade);
-    const setUserSettingsPopoverSpy = spyOn(navigationFacade, 'setUserSettingsPopover').and.callFake(() => {});
+    const setUserSettingsPopoverSpy = jest.spyOn(navigationFacade, 'setUserSettingsPopover').mockImplementation(() => { });
 
     const router = TestBed.inject(Router);
-    const navigateSpy = spyOn(router, 'navigate');
+    const navigateSpy = jest.spyOn(router, 'navigate');
 
     const fixture = TestBed.createComponent(McaaUserSettingComponent);
     const component = fixture.componentInstance;
@@ -98,23 +93,29 @@ describe('McaaUserSettingComponent', () => {
 
   [
     {
-      featureMCAALabor: true,
-      showMcaa: true,
+      region: Discriminator.US,
+      companySettings: Discriminator.US as Region,
     },
     {
-      featureMCAALabor: false,
-      showMcaa: false,
+      region: Discriminator.CA,
+      companySettings: Discriminator.CA as Region,
     },
-  ].forEach(({ featureMCAALabor, showMcaa }) => {
-    it(`should set showMcaa to ${showMcaa} when featureMCAALabor is ${featureMCAALabor}`, () => {
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      featureFlagsApi.featureMCAALabor$ = cold('a', { a: featureMCAALabor });     
-     
+    {
+      region: Discriminator.UK,
+      companySettings: Discriminator.UK as Region,
+    },
+  ].forEach(({ region, companySettings }) => {
+    it(`should set component region to ${region} when applicationSettings is ${companySettings}`, () => {
+      const applicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
+      Object.defineProperty(applicationSettingsApi, 'region', {
+        get: jest.fn(() => signal(companySettings)),
+      });
+
       const fixture = TestBed.createComponent(McaaUserSettingComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-
-      expect(component.showMcaa$).toBeObservable(cold('a', { a: showMcaa }));
+      
+      expect(component.region()).toEqual(region);
     });
   });
 
@@ -123,8 +124,8 @@ describe('McaaUserSettingComponent', () => {
       const fixture = TestBed.createComponent(McaaUserSettingComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      spyOn(component.unsubscribe, 'next');
-      spyOn(component.unsubscribe, 'complete');
+      jest.spyOn(component.unsubscribe, 'next');
+      jest.spyOn(component.unsubscribe, 'complete');
 
       component.ngOnDestroy();
 

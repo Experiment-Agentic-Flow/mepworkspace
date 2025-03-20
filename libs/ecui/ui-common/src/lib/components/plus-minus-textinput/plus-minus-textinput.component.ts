@@ -1,16 +1,17 @@
 import { Component, EventEmitter, Input, Output, ChangeDetectorRef, ElementRef, AfterViewInit } from "@angular/core"
 import { TextInputComponent } from "../textinput/textinput.component";
 import { KeyboardEventKey } from '../common/keyboard';
-import { SpreadsheetClipboard } from "../spreadsheet/spreadsheet-clipboard/spreadsheet-clipboard";
+import { SpreadsheetClipboard } from "../../spreadsheet-clipboard/spreadsheet-clipboard";
 
 @Component({
-    // tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
     selector: "plusminus-text-input",
     templateUrl: "./plus-minus-textinput.component.html",
     styleUrls: [
         "./../textinput/textinput.component.css",
         "./plus-minus-textinput.component.scss"
-    ]
+    ],
+  standalone: false
 })
 export class PlusMinusTextInputComponent extends TextInputComponent implements AfterViewInit {
     @Input() unitTextForNumber: string;
@@ -31,8 +32,6 @@ export class PlusMinusTextInputComponent extends TextInputComponent implements A
     // tslint:disable-next-line: no-output-on-prefix
     @Output() onFocusOutEvent = new EventEmitter<any>();
 
-    //public hasMaximum: boolean;
-    //public hasMinimum: boolean;
     public increment: number;
 
     constructor(changeDetectionRef: ChangeDetectorRef, clipboard: SpreadsheetClipboard) {

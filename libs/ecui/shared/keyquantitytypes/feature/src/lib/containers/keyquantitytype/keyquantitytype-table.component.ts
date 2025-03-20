@@ -1,8 +1,12 @@
 import { Component, OnInit, OnDestroy, AfterViewInit, AfterViewChecked } from "@angular/core";
 import { TranslocoService } from "@ngneat/transloco";
-import { DataType, FieldPath, FocusHelper, SimpleColumnInfo, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
+import { FieldPath, FocusHelper, TranslationLanguageChanged } from "@hcworkspace/ecui/utils-common";
+import { DataType, SimpleColumnInfo } from "@hcworkspace/ecui/utils-common-model";
+
 import {
   SnackbarService,
+  SnackbarEntryMessageType,
+  SnackbarEntryActionType,
   BreadcrumbItem,
   DropdownItem,
   MoreKeys,
@@ -18,13 +22,16 @@ import {
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { KeyQuantityTypeService, KeyQuantityTypeDto, KeyQuantityType} from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 import { KeyQuantityTypeRow } from "../../editing-keyquantitytype-row";
+import { Subject, takeUntil } from "rxjs";
 
 @Component({
   selector: "twineworkspace-keyquantitytypetable",
   templateUrl: "./keyquantitytype-table.component.html",
-  styleUrls: ["./keyquantitytype-table.component.scss"]
+  styleUrls: ["./keyquantitytype-table.component.scss"],
+  standalone: false
 })
 export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterViewChecked {
+  private unsubscribe = new Subject<void>();  
   readonly breadcrumbItems: BreadcrumbItem[] = [];
   private translationLanguageChanged: TranslationLanguageChanged;
   private focusHelper = new FocusHelper();
@@ -34,6 +41,7 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
   public findState: FindState;
   public textInputFieldNames = [FieldPath.nameof<KeyQuantityTypeRow>("name")];
   keyQuantityTypesLoaded: boolean = false;
+  keyQuantityTypesLoadError: boolean = false;
   keyQuantityTypeColumnInfos: SimpleColumnInfo[] = [];
   selectedKeyQuantityType: KeyQuantityTypeRow;
   disableCreateButton: boolean;
@@ -95,8 +103,10 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
   }
 
   ngOnInit() {
-      this.keyQuantityTypeService.getAllKeyQuantityTypes().subscribe(dtos => {
+      this.keyQuantityTypeService.getAllKeyQuantityTypes().pipe(takeUntil(this.unsubscribe)).subscribe(dtos => {
           this.getAllSucceeded (dtos);
+      }, error => {
+          this.getAllFailed(error);
       });
   }
 
@@ -105,27 +115,50 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
       // for some reason, Tim wants no row selected when we first open the page
       this.selectedKeyQuantityType = undefined; //this.allKeyQuantityTypes[0];
       this.keyQuantityTypesLoaded = true;
+      this.initializeEmptyState();
+    }
+
+  getAllFailed(error) {
+    const localizationMessage = this.translate("loadFailed");
+    this.showSnackbar(localizationMessage, SnackbarEntryMessageType.Error);
+    this.keyQuantityTypesLoadError = true;
+    this.disableTableCreateButton(true);
+    this.initializeEmptyState(error);
   }
 
-  initializeEmptyState() {
+  initializeEmptyState(error?: {error: string, status: number}) {
       this.emptyStateData = new EmptyStateData();
-      this.emptyStateData.title = this.translate("emptyStateNoRowsTitle");
-      this.emptyStateData.innerHtml = this.translate("emptyStateNoRowsText");
+      if (this.keyQuantityTypesLoadError) {
+          this.emptyStateData.title = this.translate("emptyStateLoadErrorTitle");
+          const errorText = error ? (error.error ? error.error : (error.status ? error.status.toString() : "")) : "";
+          this.emptyStateData.innerHtml = this.translate("emptyStateLoadErrorText", { errorText: errorText });
+          this.emptyStateData.icon = "sad-faces.svg";
+      } else if (this.keyQuantityTypesLoaded) {
+          this.emptyStateData.title = this.translate("emptyStateNoRowsTitle");
+          this.emptyStateData.innerHtml = this.translate("emptyStateNoRowsText");
+      } else {
+          this.emptyStateData.title = this.translate("emptyStateLoadingTitle");
+          this.emptyStateData.innerHtml = this.translate("emptyStateLoadingText");
+          this.emptyStateData.icon = EmptyStateData.noIcon;
+      }
   }
 
   ngOnDestroy(): void {
       this.translationLanguageChanged.destroy();
       this.snackbarService.clearEntry();
       this.titleBarService.clear();
+      this.unsubscribe.next();
+      this.unsubscribe.complete();      
   }
 
   ngAfterViewChecked() {
       this.focusHelper.setFocusOnPendingId();
   }
 
-  translate(key: string): string {
-      return this.translation.translate("keyQuantityTypes." + key);
+  translate(key: string, optionalParams?: object): string {
+    return this.translation.translate("keyQuantityTypes." + key, optionalParams);
   }
+
 
   setupTitleBarItem() {
     if (this.showTitleInTitleBar) {
@@ -166,7 +199,7 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
     if (item.isNewItem)
         this.deleteSucceeded(item);
     else {
-        this.keyQuantityTypeService.delete(item.keyQuantityType.id).subscribe(uselessResult => {
+        this.keyQuantityTypeService.delete(item.keyQuantityType.id).pipe(takeUntil(this.unsubscribe)).subscribe(uselessResult => {
             this.deleteSucceeded(item);
         },
         error => {
@@ -193,7 +226,7 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
   createColumnInfos() {
       this.keyQuantityTypeColumnInfos = [
         // plus one maxlength so we can validate long names
-        this.createColumnInfo(FieldPath.nameof<KeyQuantityTypeRow>("name"), this.translation.translate("name"), 60, DataType.String, KeyQuantityTypeDto.constraints.name.maxLength+1),
+        this.createColumnInfo(FieldPath.nameof<KeyQuantityTypeRow>("name"), this.translate("keyQuantityTypesHeader.keyQuantityType"), 60, DataType.String, KeyQuantityTypeDto.constraints.name.maxLength+1),
         this.createColumnInfo(FieldPath.nameof<KeyQuantityTypeRow>("lastModified"), this.translate("keyQuantityTypesHeader.dateModified"), 30, DataType.Date),
         //this.createColumnInfo(FieldPath.nameof<KeyQuantityTypeTableRow>("id"), "ID", 30, DataType.String),
       ];
@@ -273,7 +306,7 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
   updateFieldToService(keyQuantityType: KeyQuantityType, fieldName: string, newValue: string) {
     const patch = new JsonPatch();
     patch.replace(fieldName, newValue);
-    this.keyQuantityTypeService.update(keyQuantityType.id, patch).subscribe(result => {
+    this.keyQuantityTypeService.update(keyQuantityType.id, patch).pipe(takeUntil(this.unsubscribe)).subscribe(result => {
         if (result) {
             // copy back the various modified fields like createdBy and dates
             Object.assign(keyQuantityType, result);
@@ -282,7 +315,7 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
   }
 
   addRecordToService(keyQuantityType: KeyQuantityType) {
-    this.keyQuantityTypeService.add(keyQuantityType).subscribe(result => {
+    this.keyQuantityTypeService.add(keyQuantityType).pipe(takeUntil(this.unsubscribe)).subscribe(result => {
       if (result) {
         this.selectedKeyQuantityType.isNewItem = false;
         // copy back the various modified fields like createdBy and dates
@@ -294,7 +327,7 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
   setBreadcrumbs() {
       this.breadcrumbItems.clear();
       this.breadcrumbItems.push(
-          BreadcrumbItem.createRouteItem(this.translation.translate("keyQuantityTypes.breadcrumbTitle"), "/libraries/cost")
+          BreadcrumbItem.createRouteItem(this.translation.translate("keyQuantityTypes.breadcrumbTitle"), "/libraries/system-tables")
       );
       this.breadcrumbItems.push(
           BreadcrumbItem.createLabelItem(this.translation.translate("keyQuantityTypes.breadcrumbTableName"))
@@ -308,4 +341,18 @@ export class KeyQuantityTypeTableComponent implements OnInit, OnDestroy, AfterVi
       this.disableCreateButton = false;
     }
   }
+
+  showSnackbar(
+    message: string,
+    messageType = SnackbarEntryMessageType.Success,
+    actionType = SnackbarEntryActionType.None,
+    data?: any,
+    action?: any
+  ) {
+    if (data && actionType !== SnackbarEntryActionType.None) {
+      this.snackbarService.show('cost-types', messageType, message, actionType, (data) => action(data), data);
+    } else {
+      this.snackbarService.show('cost-types', messageType, message, actionType);
+    }
+  }  
 }

@@ -1,5 +1,4 @@
-import { TestBed } from '@angular/core/testing';
-import { RouterTestingModule } from '@angular/router/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxTooltipComponent } from 'devextreme-angular';
@@ -10,9 +9,11 @@ import { UserSettingsMenuComponent } from './user-settings-menu.component';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('UserSettingsMenuComponent', () => {
+  let component: UserSettingsMenuComponent;
+  let fixture: ComponentFixture<UserSettingsMenuComponent>;
   let navigationFacade: NavigationFacade;
 
-  beforeEach(async () => {
+  beforeEach(() => {
     navigationFacade = MockService(NavigationFacade);
     spyOnAllFunctions(navigationFacade);
     navigationFacade.isGainsightBotPopoverVisible$ = EMPTY;
@@ -20,9 +21,8 @@ describe('UserSettingsMenuComponent', () => {
     navigationFacade.topbarElements$ = EMPTY;
     navigationFacade.userSettings$ = EMPTY;
 
-    await TestBed.configureTestingModule({
+    TestBed.configureTestingModule({
       imports: [
-        RouterTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -35,42 +35,37 @@ describe('UserSettingsMenuComponent', () => {
       providers: [
         {
           provide: NAVIGATION_STATE_SERVICE,
-          useFactory: () =>
-            MockProvider(NAVIGATION_STATE_SERVICE, {
-              isAuthenticated$: EMPTY,
-              canSignOut$: EMPTY,
-              userName$: EMPTY,
-              companyName$: EMPTY,
-              showMyTrimbleAccountMenuLink$: EMPTY,
-              myTrimbleAccountURI$: EMPTY,
-              menuOptions$: EMPTY,
-              logout() {},
-              getHeaderIcon() {
-                return '';
-              },
-            }),
+          useValue: MockProvider(NAVIGATION_STATE_SERVICE, {
+            isAuthenticated$: EMPTY,
+            canSignOut$: EMPTY,
+            userName$: EMPTY,
+            companyName$: EMPTY,
+            menuOptions$: EMPTY,
+            logout: jest.fn(),
+            getHeaderIcon: jest.fn(),
+          }),
         },
-        {
-          provide: NavigationFacade,
-          useValue: navigationFacade,
-        },
+        { provide: NavigationFacade, useValue: navigationFacade },
       ],
     }).compileComponents();
   });
 
-  it('should create', () => {
-    const fixture = TestBed.createComponent(UserSettingsMenuComponent);
-    const component = fixture.componentInstance;
+  function initComponent() {
+    fixture = TestBed.createComponent(UserSettingsMenuComponent);
+    component = fixture.componentInstance;
     fixture.detectChanges();
+  }
+
+  it('should create', () => {
+    initComponent();
+
     expect(component).toBeTruthy();
   });
 
   it('should set gainsight observables to undefined when topbarElements is undefined', () => {
     navigationFacade.topbarElements$ = of(undefined);
 
-    const fixture = TestBed.createComponent(UserSettingsMenuComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
+    initComponent();
 
     const emits = [];
     component.isGainsightHidden$.subscribe((isGainsightHidden) => emits.push(isGainsightHidden));
@@ -83,9 +78,7 @@ describe('UserSettingsMenuComponent', () => {
   it('should set isGainsightBotPopoverVisible with value from state', () => {
     navigationFacade.isGainsightBotPopoverVisible$ = of(true);
 
-    const fixture = TestBed.createComponent(UserSettingsMenuComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
+    initComponent();
 
     expect(component.isGainsightPopoverVisible).toEqual(true);
   });
@@ -93,9 +86,7 @@ describe('UserSettingsMenuComponent', () => {
   it('should set isUserSettingsPopoverVisible with value from state', () => {
     navigationFacade.isUserSettingsPopoverVisible$ = of(true);
 
-    const fixture = TestBed.createComponent(UserSettingsMenuComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
+    initComponent();
 
     expect(component.isUserSettingsPopoverVisible).toEqual(true);
   });
@@ -105,9 +96,7 @@ describe('UserSettingsMenuComponent', () => {
       const stateService = TestBed.inject(NAVIGATION_STATE_SERVICE);
       stateService.canSignOut$ = of(canSignOut);
 
-      const fixture = TestBed.createComponent(UserSettingsMenuComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
+      initComponent();
 
       component.canSignOut$.subscribe((signOut) => {
         expect(signOut).toEqual(canSignOut);
@@ -124,9 +113,7 @@ describe('UserSettingsMenuComponent', () => {
       isApplicationIconInteractive: true,
     });
 
-    const fixture = TestBed.createComponent(UserSettingsMenuComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
+    initComponent();
 
     const emits = [];
     component.isGainsightHidden$.subscribe((isGainsightHidden) => emits.push(isGainsightHidden));
@@ -137,9 +124,7 @@ describe('UserSettingsMenuComponent', () => {
   });
 
   it('should set clickedInside to true when clickedInside() is called', () => {
-    const fixture = TestBed.createComponent(UserSettingsMenuComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
+    initComponent();
 
     component.clickInside();
 
@@ -147,8 +132,7 @@ describe('UserSettingsMenuComponent', () => {
   });
 
   it('should set clickedInside to false when clickout() is called', () => {
-    const fixture = TestBed.createComponent(UserSettingsMenuComponent);
-    const component = fixture.componentInstance;
+    initComponent();
     component.clickedInside = true;
 
     fixture.detectChanges();
@@ -158,8 +142,7 @@ describe('UserSettingsMenuComponent', () => {
   });
 
   it('should set clickedInside and dispatch actions when clickout() is called and clickedInside is false', () => {
-    const fixture = TestBed.createComponent(UserSettingsMenuComponent);
-    const component = fixture.componentInstance;
+    initComponent();
     component.clickedInside = false;
 
     fixture.detectChanges();
@@ -173,8 +156,7 @@ describe('UserSettingsMenuComponent', () => {
   });
 
   it('should set clickedInside and not dispatch actions when clickout() is called and clickedInside is false and popovers are already hidden', () => {
-    const fixture = TestBed.createComponent(UserSettingsMenuComponent);
-    const component = fixture.componentInstance;
+    initComponent();
     component.clickedInside = false;
 
     fixture.detectChanges();
@@ -187,8 +169,7 @@ describe('UserSettingsMenuComponent', () => {
   });
 
   it('should set clickedInside and not dispatch actions when clickout() is called and clickedInside is true', () => {
-    const fixture = TestBed.createComponent(UserSettingsMenuComponent);
-    const component = fixture.componentInstance;
+    initComponent();
     component.clickedInside = true;
 
     fixture.detectChanges();
@@ -200,9 +181,7 @@ describe('UserSettingsMenuComponent', () => {
   });
 
   it('should logout using the state service logout method when dialog is confirmed', () => {
-    jest.useFakeTimers();
-    const fixture = TestBed.createComponent(UserSettingsMenuComponent);
-    const component = fixture.componentInstance;
+    initComponent();
     fixture.detectChanges();
 
     const confirmSpy = (component.dialogFns.custom = jest.fn().mockReturnValue({
@@ -214,7 +193,6 @@ describe('UserSettingsMenuComponent', () => {
     stateService.logout = jest.fn();
 
     component.logout();
-    jest.advanceTimersByTime(1000);
 
     return Promise.resolve().then(() => {
       expect(confirmSpy).toHaveBeenCalled();
@@ -223,8 +201,7 @@ describe('UserSettingsMenuComponent', () => {
   });
 
   it('should add the sign-out-modal class to the modal when logout is called', async () => {
-    const fixture = TestBed.createComponent(UserSettingsMenuComponent);
-    const component = fixture.componentInstance;
+    initComponent();
 
     component.dialogFns.custom = jest.fn().mockReturnValue({
       show() {
@@ -243,9 +220,7 @@ describe('UserSettingsMenuComponent', () => {
   });
 
   it('should not logout using the state service logout method when dialog is canceled', () => {
-    const fixture = TestBed.createComponent(UserSettingsMenuComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
+    initComponent();
 
     const confirmSpy = (component.dialogFns.custom = jest.fn().mockReturnValue({
       show() {
@@ -256,7 +231,6 @@ describe('UserSettingsMenuComponent', () => {
     stateService.logout = jest.fn();
 
     component.logout();
-    jest.advanceTimersByTime(1000);
 
     return Promise.resolve().then(() => {
       expect(confirmSpy).toHaveBeenCalled();
@@ -265,9 +239,7 @@ describe('UserSettingsMenuComponent', () => {
   });
 
   it('should toggle the popover', () => {
-    const fixture = TestBed.createComponent(UserSettingsMenuComponent);
-    const component = fixture.componentInstance;
-
+    initComponent();
     component.togglePopover();
     fixture.detectChanges();
 
@@ -276,8 +248,7 @@ describe('UserSettingsMenuComponent', () => {
   });
 
   it('should set navSettingsIcons', () => {
-    const fixture = TestBed.createComponent(UserSettingsMenuComponent);
-    const component = fixture.componentInstance;
+    initComponent();
     component.navSettingsIconsVisible = true;
     const stateService = TestBed.inject(NAVIGATION_STATE_SERVICE);
     const navSettingsIconsSubject = new BehaviorSubject<{ path: string; name: string }[]>([]);
@@ -289,9 +260,7 @@ describe('UserSettingsMenuComponent', () => {
   });
 
   it('should handle iconClick', () => {
-    const fixture = TestBed.createComponent(UserSettingsMenuComponent);
-    const component = fixture.componentInstance;
-
+    initComponent();
     const stateService = TestBed.inject(NAVIGATION_STATE_SERVICE);
     stateService.iconClick = jest.fn();
 

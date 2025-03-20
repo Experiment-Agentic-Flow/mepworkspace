@@ -1,6 +1,4 @@
 import { Injectable } from '@angular/core';
-import { KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Hotkey, HotkeysService } from 'angular2-hotkeys';
 
 @Injectable({
@@ -18,22 +16,6 @@ export class ToolHotkeyService {
     }
 
     this.hotkeysService.add(hotkey);
-  }
-
-  getHotkeyBindingFromTool(
-    tool: Pick<CanvasCommand, 'hotkey' | 'hotkeysCombo'>,
-    allKeybindings: KeyboardShortcuts
-  ): string {
-    if (tool.hotkey) {
-      return allKeybindings[tool.hotkey];
-    }
-
-    if (tool.hotkeysCombo) {
-      const bindings = tool.hotkeysCombo.map((hotkey) => allKeybindings[hotkey]);
-      return this.buildHotkeyBindingFromMultipleBindings(bindings);
-    }
-
-    return undefined;
   }
 
   buildHotkeyBindingFromMultipleBindings(bindings: string[]): string {

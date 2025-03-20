@@ -10,34 +10,37 @@ import { CivicAddress } from './model/civic-address.model';
 
 describe('CivicAddress', () => {
   let component: CivicAddressComponent;
-  let fixture: ComponentFixture<CivicAddressComponent>
+  let fixture: ComponentFixture<CivicAddressComponent>;
   let countriesMock = Countries;
   let mockInvalidAddress, mockAddress: CivicAddress;
 
   @Directive({
-    selector: '[dxTemplate]',
-  })
+  selector: '[dxTemplate]',
+  standalone: false
+})
   class DxTemplateStubDirective {
     @Input() dxTemplateOf: any;
   }
 
   beforeEach(waitForAsync(() => {
+    jest.resetAllMocks();
+
     mockInvalidAddress = {
-      address1: "",
-      address2: "address-2",
-      stateProvince: "state",
-      city: "",
-      postalCode: "postalCode",
-      country: ""
+      address1: '',
+      address2: 'address-2',
+      stateProvince: 'state',
+      city: '',
+      postalCode: 'postalCode',
+      country: '',
     } as CivicAddress;
 
     mockAddress = {
-      address1: "address-1",
-      address2: "address-2",
-      stateProvince: "state",
-      city: "city",
-      postalCode: "postalCode",
-      country: "country"
+      address1: 'address-1',
+      address2: 'address-2',
+      stateProvince: 'state',
+      city: 'city',
+      postalCode: 'postalCode',
+      country: 'US',
     } as CivicAddress;
 
     TestBed.configureTestingModule({
@@ -50,12 +53,12 @@ describe('CivicAddress', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      providers: []
+      providers: [],
     }).compileComponents();
 
     fixture = TestBed.createComponent(CivicAddressComponent);
@@ -77,7 +80,7 @@ describe('CivicAddress', () => {
       address2: null,
       city: null,
       stateProvince: null,
-      postalCode: null
+      postalCode: null,
     },
     {
       country: 'cpuntry-test',
@@ -85,7 +88,7 @@ describe('CivicAddress', () => {
       address2: null,
       city: null,
       stateProvince: null,
-      postalCode: null
+      postalCode: null,
     },
     {
       country: null,
@@ -93,7 +96,7 @@ describe('CivicAddress', () => {
       address2: null,
       city: null,
       stateProvince: null,
-      postalCode: null
+      postalCode: null,
     },
     {
       country: null,
@@ -101,7 +104,7 @@ describe('CivicAddress', () => {
       address2: 'address2-test',
       city: null,
       stateProvince: null,
-      postalCode: null
+      postalCode: null,
     },
     {
       country: null,
@@ -109,7 +112,7 @@ describe('CivicAddress', () => {
       address2: null,
       city: 'city-test',
       stateProvince: null,
-      postalCode: null
+      postalCode: null,
     },
     {
       country: null,
@@ -117,7 +120,7 @@ describe('CivicAddress', () => {
       address2: null,
       city: null,
       stateProvince: 'stateProvince-test',
-      postalCode: null
+      postalCode: null,
     },
     {
       country: null,
@@ -125,7 +128,7 @@ describe('CivicAddress', () => {
       address2: null,
       city: null,
       stateProvince: null,
-      postalCode: 'postalCode-test'
+      postalCode: 'postalCode-test',
     },
     {
       country: 'country-test',
@@ -133,7 +136,7 @@ describe('CivicAddress', () => {
       address2: 'address2-test',
       city: 'city-test',
       stateProvince: 'stateProvince-test',
-      postalCode: 'postalCode-test'
+      postalCode: 'postalCode-test',
     },
     {
       country: countriesMock[0].name,
@@ -141,7 +144,7 @@ describe('CivicAddress', () => {
       address2: 'address2-test',
       city: 'city-test',
       stateProvince: 'stateProvince-test',
-      postalCode: 'postalCode-test'
+      postalCode: 'postalCode-test',
     },
     {
       country: countriesMock[1].name,
@@ -149,12 +152,12 @@ describe('CivicAddress', () => {
       address2: 'address2-test',
       city: 'city-test',
       stateProvince: 'stateProvince-test',
-      postalCode: 'postalCode-test'
+      postalCode: 'postalCode-test',
     },
   ].forEach((data) =>
     it('orderDeliveryForm should be populated with correct data', () => {
       const translocoService = TestBed.inject(TranslocoService);
-      const translationBaseSelector = "mepCivicAddress";
+      const translationBaseSelector = 'mepCivicAddress';
       const fixture = TestBed.createComponent(CivicAddressComponent);
       const component = fixture.componentInstance;
       component.civicAddress = mockAddress;
@@ -167,17 +170,17 @@ describe('CivicAddress', () => {
       component.stateProvinceControl.setValue(data.stateProvince);
       component.postalCodeControl.setValue(data.postalCode);
 
-      switch(component.countryControl.value) {
-        case "Canada":
-          expect(component.states).toEqual(ProvincesOfCA.map(x => x.name));
+      switch (component.countryControl.value) {
+        case 'Canada':
+          expect(component.states).toEqual(ProvincesOfCA.map((x) => x.name));
           expect(component.states.length).toEqual(ProvincesOfCA.length);
           break;
-        case "United States":
-          expect(component.states).toEqual(StatesOfUS.map(x => x.name));
+        case 'United States':
+          expect(component.states).toEqual(StatesOfUS.map((x) => x.name));
           expect(component.states.length).toEqual(StatesOfUS.length);
           break;
         default:
-          expect(component.states).toEqual( [ translocoService.translate(`${translationBaseSelector}.warning.noData`) ]);
+          expect(component.states).toEqual([translocoService.translate(`${translationBaseSelector}.warning.noData`)]);
           break;
       }
 
@@ -192,33 +195,41 @@ describe('CivicAddress', () => {
 
   it('should disabled the shipping address form and restarted when sameAddressIsCheck is true', () => {
     type EventEmitterSubscription = (value: boolean) => void;
-    spyOn(component.sameAddressEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
-      cb(true);
-      return { unsubscribe: () => {} } as Subscription;
-    });
+    jest
+      .spyOn(component.sameAddressEvent, 'subscribe')
+      .mockImplementation((cb: EventEmitterSubscription): Subscription => {
+        cb(true);
+        return { unsubscribe: () => {} } as Subscription;
+      });
 
     let result: boolean;
     component.civicAddress = mockAddress;
-    component.sameAddressEvent.subscribe(value => { result = value });
+    component.sameAddressEvent.subscribe((value) => {
+      result = value;
+    });
 
     component.setupFormStatus();
 
     expect(result).toBe(true);
-    component.sameAddressEvent.subscribe(value => {
+    component.sameAddressEvent.subscribe((value) => {
       expect(value).toEqual(true);
     });
   });
 
   it('should not re-enable form when it is already enabled but sameAddressEvent is false', () => {
     type EventEmitterSubscription = (value: boolean) => void;
-    spyOn(component.sameAddressEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
-      cb(false);
-      return { unsubscribe: () => {} } as Subscription;
-    });
-    spyOn(component.civicAddressForm, 'enable');
+    jest
+      .spyOn(component.sameAddressEvent, 'subscribe')
+      .mockImplementation((cb: EventEmitterSubscription): Subscription => {
+        cb(false);
+        return { unsubscribe: () => {} } as Subscription;
+      });
+    jest.spyOn(component.civicAddressForm, 'enable');
 
     let result: boolean;
-    component.sameAddressEvent.subscribe(value => { result = value });
+    component.sameAddressEvent.subscribe((value) => {
+      result = value;
+    });
 
     component.setupFormStatus();
 
@@ -228,15 +239,19 @@ describe('CivicAddress', () => {
 
   it('should enable form when initially is disabled and sameAddressEvent is false', () => {
     type EventEmitterSubscription = (value: boolean) => void;
-    spyOn(component.sameAddressEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
-      cb(false);
-      return { unsubscribe: () => {} } as Subscription;
-    });
+    jest
+      .spyOn(component.sameAddressEvent, 'subscribe')
+      .mockImplementation((cb: EventEmitterSubscription): Subscription => {
+        cb(false);
+        return { unsubscribe: () => {} } as Subscription;
+      });
     component.civicAddressForm.disable();
-    spyOn(component.civicAddressForm, 'enable');
+    jest.spyOn(component.civicAddressForm, 'enable');
 
     let result: boolean;
-    component.sameAddressEvent.subscribe(value => { result = value });
+    component.sameAddressEvent.subscribe((value) => {
+      result = value;
+    });
 
     component.setupFormStatus();
 
@@ -246,76 +261,79 @@ describe('CivicAddress', () => {
 
   it('should enabled the shipping address form when sameAddressIsCheck is false', () => {
     type EventEmitterSubscription = (value: boolean) => void;
-    spyOn(component.sameAddressEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
-      cb(false);
-      return { unsubscribe: () => {} } as Subscription;
-    });
+    jest
+      .spyOn(component.sameAddressEvent, 'subscribe')
+      .mockImplementation((cb: EventEmitterSubscription): Subscription => {
+        cb(false);
+        return { unsubscribe: () => {} } as Subscription;
+      });
 
     let result: boolean;
     component.civicAddress = mockAddress;
-    component.sameAddressEvent.subscribe(value => { result = value });
+    component.sameAddressEvent.subscribe((value) => {
+      result = value;
+    });
 
     component.setupFormStatus();
 
     expect(result).toBe(false);
-    component.sameAddressEvent.subscribe(value => {
+    component.sameAddressEvent.subscribe((value) => {
       expect(value).toEqual(false);
     });
   });
 
   it('should set the tooltipText to empty when no one state was selected', () => {
-    const event = ({ selectedItem: "" });
+    const event = { selectedItem: '' };
     const fixture = TestBed.createComponent(CivicAddressComponent);
     const component = fixture.componentInstance;
 
     fixture.detectChanges();
     component.updateTextOfTooltip(event);
 
-    expect(component.tooltipText).toEqual("");
+    expect(component.tooltipText).toEqual('');
   });
 
-  [{
-    country: countriesMock[1].name,
-    address1: 'address1-test',
-    address2: 'address2-test',
-    city: 'city-test',
-    stateProvince: 'stateProvince-test',
-    postalCode: 'postalCode-test'
-  },
-].forEach((data) =>
-{
-  it('getValidators should return null when id is "project"', () => {
-    const fixture = TestBed.createComponent(CivicAddressComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
+  [
+    {
+      country: countriesMock[1].name,
+      address1: 'address1-test',
+      address2: 'address2-test',
+      city: 'city-test',
+      stateProvince: 'stateProvince-test',
+      postalCode: 'postalCode-test',
+    },
+  ].forEach((data) => {
+    it('getValidators should return null when id is "project"', () => {
+      const fixture = TestBed.createComponent(CivicAddressComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
 
-    component.id = "project";
-    component.civicAddress = mockAddress;
-    component.countryControl.setValue(data.country);
-    component.address1Control.setValue(data.address1);
-    component.address2Control.setValue(data.address2);
-    component.cityControl.setValue(data.city);
-    component.stateProvinceControl.setValue(data.stateProvince);
-    component.postalCodeControl.setValue(data.postalCode);
+      component.id = 'project';
+      component.civicAddress = mockAddress;
+      component.countryControl.setValue(data.country);
+      component.address1Control.setValue(data.address1);
+      component.address2Control.setValue(data.address2);
+      component.cityControl.setValue(data.city);
+      component.stateProvinceControl.setValue(data.stateProvince);
+      component.postalCodeControl.setValue(data.postalCode);
 
-    const response = spyOn<any>(component, 'getValidators').and.callThrough();
+      const response = jest.spyOn(component as any, 'getValidators');
 
-    component['setupForm']();
+      component['setupForm']();
 
-    expect(response).toHaveBeenCalled();
-  })
-});
-
+      expect(response).toHaveBeenCalled();
+    });
+  });
 
   it('should set the tooltipText to name of item selected by user from dropdown', () => {
-    const event = ({ selectedItem: "test" });
+    const event = { selectedItem: 'test' };
     const fixture = TestBed.createComponent(CivicAddressComponent);
     const component = fixture.componentInstance;
 
     fixture.detectChanges();
     component.updateTextOfTooltip(event);
 
-    expect(component.tooltipText).toEqual("test");
+    expect(component.tooltipText).toEqual('test');
   });
 
   it('the civicAddress form should be populated with information', () => {
@@ -324,7 +342,7 @@ describe('CivicAddress', () => {
     component.civicAddress = mockAddress;
 
     component.ngOnInit();
-    spyOn(component.civicAddressForm, 'patchValue');
+    jest.spyOn(component.civicAddressForm, 'patchValue');
 
     expect(component.civicAddressForm.patchValue).not.toHaveBeenCalledWith(
       {
@@ -333,9 +351,9 @@ describe('CivicAddress', () => {
         address2: mockAddress.address2,
         city: mockAddress.city,
         state: mockAddress.stateProvince,
-        postalCode: mockAddress.postalCode
+        postalCode: mockAddress.postalCode,
       },
-      jasmine.anything()
+      expect.anything()
     );
   });
 
@@ -345,13 +363,13 @@ describe('CivicAddress', () => {
     component.civicAddress = mockAddress;
 
     type EventEmitterSubscription = (value: boolean) => void;
-      spyOn(component.syncEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
-        cb(true);
-        return { unsubscribe: () => {} } as Subscription;
-      });
+    jest.spyOn(component.syncEvent, 'subscribe').mockImplementation((cb: EventEmitterSubscription): Subscription => {
+      cb(true);
+      return { unsubscribe: () => {} } as Subscription;
+    });
 
     fixture.detectChanges();
-    const result = spyOn(component, 'addValidationRules').and.callThrough();
+    const result = jest.spyOn(component, 'addValidationRules');
 
     component.submitSyncEvent();
 
@@ -401,18 +419,22 @@ describe('CivicAddress', () => {
   describe('EmailToSupplier Event', () => {
     it('should set emailToSupplierCheck to true when emailToSupplierEvent is true', () => {
       type EventEmitterSubscription = (value: boolean) => void;
-      spyOn(component.emailToSupplierCheck, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
-        cb(true);
-        return { unsubscribe: () => {} } as Subscription;
-      });
+      jest
+        .spyOn(component.emailToSupplierCheck, 'subscribe')
+        .mockImplementation((cb: EventEmitterSubscription): Subscription => {
+          cb(true);
+          return { unsubscribe: () => {} } as Subscription;
+        });
 
       let result: boolean;
 
-      component.emailToSupplierCheck.subscribe(value => { result = value });
+      component.emailToSupplierCheck.subscribe((value) => {
+        result = value;
+      });
       component.emailToSupplierEvent();
 
       expect(result).toBe(true);
-      component.emailToSupplierCheck.subscribe(value => {
+      component.emailToSupplierCheck.subscribe((value) => {
         expect(value).toEqual(true);
       });
 
@@ -422,18 +444,22 @@ describe('CivicAddress', () => {
 
     it('should set emailToSupplierCheck to false when emailToSupplierEvent is false', () => {
       type EventEmitterSubscription = (value: boolean) => void;
-      spyOn(component.emailToSupplierCheck, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
-        cb(false);
-        return { unsubscribe: () => {} } as Subscription;
-      });
+      jest
+        .spyOn(component.emailToSupplierCheck, 'subscribe')
+        .mockImplementation((cb: EventEmitterSubscription): Subscription => {
+          cb(false);
+          return { unsubscribe: () => {} } as Subscription;
+        });
 
       let result: boolean;
 
-      component.emailToSupplierCheck.subscribe(value => { result = value });
+      component.emailToSupplierCheck.subscribe((value) => {
+        result = value;
+      });
       component.emailToSupplierEvent();
 
       expect(result).toBe(false);
-      component.emailToSupplierCheck.subscribe(value => {
+      component.emailToSupplierCheck.subscribe((value) => {
         expect(value).toEqual(false);
       });
 
@@ -444,18 +470,20 @@ describe('CivicAddress', () => {
   describe('Send Event', () => {
     it('should set isSubmitted to true when sendEvent is true', () => {
       type EventEmitterSubscription = (value: boolean) => void;
-      spyOn(component.sendEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
+      jest.spyOn(component.sendEvent, 'subscribe').mockImplementation((cb: EventEmitterSubscription): Subscription => {
         cb(true);
         return { unsubscribe: () => {} } as Subscription;
       });
 
       let result: boolean;
 
-      component.sendEvent.subscribe(value => { result = value });
+      component.sendEvent.subscribe((value) => {
+        result = value;
+      });
       component.submitSendEvent();
 
       expect(result).toBe(true);
-      component.sendEvent.subscribe(value => {
+      component.sendEvent.subscribe((value) => {
         expect(value).toEqual(true);
       });
 
@@ -464,18 +492,20 @@ describe('CivicAddress', () => {
 
     it('should set isSubmitted to false when sendEvent is false', () => {
       type EventEmitterSubscription = (value: boolean) => void;
-      spyOn(component.sendEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
+      jest.spyOn(component.sendEvent, 'subscribe').mockImplementation((cb: EventEmitterSubscription): Subscription => {
         cb(false);
         return { unsubscribe: () => {} } as Subscription;
       });
 
       let result: boolean;
 
-      component.sendEvent.subscribe(value => { result = value });
+      component.sendEvent.subscribe((value) => {
+        result = value;
+      });
       component.submitSendEvent();
 
       expect(result).toBe(false);
-      component.sendEvent.subscribe(value => {
+      component.sendEvent.subscribe((value) => {
         expect(value).toEqual(false);
       });
 
@@ -486,18 +516,20 @@ describe('CivicAddress', () => {
   describe('Save Event', () => {
     it('should set isSubmitted to true when saveCivicAddressEvent is true', () => {
       type EventEmitterSubscription = (value: boolean) => void;
-      spyOn(component.saveEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
+      jest.spyOn(component.saveEvent, 'subscribe').mockImplementation((cb: EventEmitterSubscription): Subscription => {
         cb(true);
         return { unsubscribe: () => {} } as Subscription;
       });
 
       let result: boolean;
 
-      component.saveEvent.subscribe(value => { result = value });
+      component.saveEvent.subscribe((value) => {
+        result = value;
+      });
       component.submitSaveEvent();
 
       expect(result).toBe(true);
-      component.saveEvent.subscribe(value => {
+      component.saveEvent.subscribe((value) => {
         expect(value).toEqual(true);
       });
 
@@ -506,18 +538,20 @@ describe('CivicAddress', () => {
 
     it('should set isSubmitted to false when saveCivicAddressEvent is false', () => {
       type EventEmitterSubscription = (value: boolean) => void;
-      spyOn(component.saveEvent, "subscribe").and.callFake((cb: EventEmitterSubscription): Subscription => {
+      jest.spyOn(component.saveEvent, 'subscribe').mockImplementation((cb: EventEmitterSubscription): Subscription => {
         cb(false);
         return { unsubscribe: () => {} } as Subscription;
       });
 
       let result: boolean;
 
-      component.saveEvent.subscribe(value => { result = value });
+      component.saveEvent.subscribe((value) => {
+        result = value;
+      });
       component.submitSaveEvent();
 
       expect(result).toBe(false);
-      component.saveEvent.subscribe(value => {
+      component.saveEvent.subscribe((value) => {
         expect(value).toEqual(false);
       });
 
@@ -527,26 +561,18 @@ describe('CivicAddress', () => {
 
   describe('Load Event', () => {
     it('should set civicAddress with the submitted address by event', () => {
-      const loadInformationsSpy = spyOn((component as any), 'loadInformations');
+      const loadInformationsSpy = jest.spyOn(component as any, 'loadInformations');
       component.ngOnChanges({
-        loadedAddress: new SimpleChange(
-          undefined,
-          mockAddress,
-          true
-        )
+        loadedAddress: new SimpleChange(undefined, mockAddress, true),
       });
       expect(component.civicAddress).toEqual(mockAddress);
       expect(loadInformationsSpy).toHaveBeenCalled();
     });
 
     it('should set civicAddress form as disabled by event', () => {
-      const disableCivicAddressFields = spyOn((component as any), 'disableCivicAddressFields');
+      const disableCivicAddressFields = jest.spyOn(component as any, 'disableCivicAddressFields');
       component.ngOnChanges({
-        isReadonly: new SimpleChange(
-          undefined,
-          true,
-          true
-        )
+        isReadonly: new SimpleChange(undefined, true, true),
       });
       expect(component.isReadonly).toBe(true);
       expect(disableCivicAddressFields).toHaveBeenCalled();
@@ -621,7 +647,7 @@ describe('CivicAddress', () => {
 
       component['loadInformations']();
 
-      expect(component.states).toEqual(ProvincesOfCA.map(x => x.name));
+      expect(component.states).toEqual(ProvincesOfCA.map((x) => x.name));
     });
 
     it('should populate the states property with the USA states', () => {
@@ -635,7 +661,7 @@ describe('CivicAddress', () => {
 
       component['loadInformations']();
 
-      expect(component.states).toEqual(StatesOfUS.map( x=> x.name));
+      expect(component.states).toEqual(StatesOfUS.map((x) => x.name));
     });
   });
 

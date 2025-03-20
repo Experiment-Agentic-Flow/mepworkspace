@@ -4,7 +4,7 @@
   class="mobile-btn-outlined"
   type="default"
 >
-  <img src="/assets/images/minus-black.svg"
+  <img src="/assets/icons/icon-minus-black.svg"
        class="chevron-icon" (click)="decrement()"
        [ngClass]="{'disabled-decrement': config?.counter === 0}"
   />
@@ -25,7 +25,7 @@
     />
     <span class="item-counter item-counter-uom prevent-select"> {{ config?.uom }}</span>
   </div>
-  <img src="/assets/images/plus-black.svg"
+  <img src="/assets/icons/icon-plus-black.svg"
        class="chevron-icon"
        (click)="increment()"
   />

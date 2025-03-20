@@ -8,6 +8,7 @@ import { takeUntil } from 'rxjs/operators';
   selector: 'mep-gainsight-help-center',
   templateUrl: './gainsight-help-center.component.html',
   styleUrls: ['./gainsight-help-center.component.scss'],
+  standalone: false
 })
 export class GainsightHelpCenterComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();

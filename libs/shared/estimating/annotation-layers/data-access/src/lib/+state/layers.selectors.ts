@@ -52,6 +52,8 @@ const getLayerTemplates = createSelector(getLayersState, (state) => state.layerT
 
 const getIsSaveTemplateDialogOpen = createSelector(getLayersState, (state) => state.isSaveTemplateDialogOpen);
 
+const getIsLayerTemplateSaveInProgress = createSelector(getLayersState, (state) => state.isLayerTemplateSaveInProgress);
+
 const getLayerTemplatesForestId = createSelector(getLayersState, (state) => state.customerLayerTemplateForestId);
 
 const isImportLayerTemplatePopupVisible = createSelector(
@@ -76,6 +78,7 @@ export const layersQuery = {
   getActiveLayerId,
   getLayerTemplates,
   getIsSaveTemplateDialogOpen,
+  getIsLayerTemplateSaveInProgress,
   getLayerTemplatesForestId,
   isImportLayerTemplatePopupVisible,
 };

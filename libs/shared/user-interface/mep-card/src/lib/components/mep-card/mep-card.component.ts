@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
   selector: 'mep-card',
   templateUrl: './mep-card.component.html',
   styleUrls: ['./mep-card.component.scss'],
+  standalone: false
 })
 export class MepCardComponent{
   @Input() isHeaderHidden: boolean;

@@ -1,10 +1,10 @@
 <div #addNewSortRow id="addNewSortRow" class="row align-items-center sort-row">
-  <div class="col mt-3 mb-3" *transloco="let tl; read:'groupSort'">
+  <div class="col mt-3 mb-3" *transloco="let tl; read:'sortingPanel'">
     <div #wbsListDropdown id="wbsListDropdown" class="row align-items-center mb-1">
       <div class="col mr-2">
         <field-list-dropdown #fieldListDropdownPanel *ngIf="isEditable; else nonSelectableRowLabel"
           [id]="'fieldList'" [displayCategories]="fieldInfoDisplayCategories" [disabledMembers]="disabledMembers"
-          placeholder="{{tl('placeholderToSelectWbs')}}" title="{{tl('placeholderToSelectWbs')}}" width="100%" height="40px"
+          placeholder="{{tl('placeholderToSelectField')}}" title="{{tl('placeholderToSelectField')}}" width="100%" height="40px"
           (itemSelected)="onFieldSelection($event)">
         </field-list-dropdown>
       </div>
@@ -58,7 +58,7 @@
             </div>
           </div>
           <div *ngIf="showingSeparatorControls" class="col-5">
-            <label for="separator-count" [disabled]="!editingViewSortInfo.grouping" class="separator-label" title="{{ tl('separatorsTooltip') }}">{{tl('separators') + ': '}}</label>
+            <label for="separator-count" class="separator-label" title="{{ tl('separatorsTooltip') }}">{{tl('separators') + ': '}}</label>
             <input id="separator-count" [disabled]="!editingViewSortInfo.grouping" class="separator-input" type="number" min="0" max="9" step="1" [(ngModel)]="editingViewSortInfo.separatorCount" (change)="onChangeSeparatorCount()"/>
           </div>
       </div>

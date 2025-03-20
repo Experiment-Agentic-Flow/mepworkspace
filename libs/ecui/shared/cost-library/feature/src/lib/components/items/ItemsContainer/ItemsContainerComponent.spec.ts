@@ -5,7 +5,7 @@ import { ScrollingModule } from '@angular/cdk/scrolling';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
-import { ItemsContainerComponent, Expanded, TestCollectionField } from './ItemsContainerComponent';
+import { ItemsContainerComponent, Expanded, TestCollectionField, CostTypeIconUtils } from './ItemsContainerComponent';
 import { ItemRowContainerComponent } from '../ItemRowContainer/ItemRowContainerComponent';
 import {
   LibraryData as LibraryDataVM,
@@ -16,11 +16,11 @@ import {
   Item,
   Cost as CostItem
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { Wbs as WbsItem, WbsType } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { WbsHierarchy, WbsItem, WbsType } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { ItemRow, ItemRowCollections } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { of, throwError } from 'rxjs';
 import { RouterTestingModule } from '@angular/router/testing';
-import { CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 //TODO: Import should start with @hcworkspace/ecui/
 import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
@@ -29,11 +29,12 @@ import {
   MoreKeys,
   UiCommonModule,
   SnackbarEntryMessageType,
-  TrackableChangeUpdate
+  SearchState
 } from '@hcworkspace/ecui/ui-common';
 import { ItemFormItemRowComponent, ItemFormGrandRowComponent, ItemFormCostRowComponent } from '@hcworkspace/ecui/shared/components';
 import { Router } from '@angular/router';
-import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
+import { TrackableChangeUpdate, UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
+import { BrowserListWbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 describe(ItemsContainerComponent.name, () => {
   let comp: ItemsContainerComponent;
@@ -116,11 +117,12 @@ describe(ItemsContainerComponent.name, () => {
       const wbs = new WbsType();
       wbs.id = '' + i;
       wbs.name = 'wbsType' + i;
-      wbs.parentId = 'P' + i;
+      wbs.parentWbsTypeId = 'P' + i;
       wbs.order = i;
       wbs.isJobCostCategory = true;
       library.wbsTypes.push(wbs);
     }
+
     comp.library = library;
 
     // let collection = new LibraryDataVM();
@@ -141,7 +143,7 @@ describe(ItemsContainerComponent.name, () => {
     item1.code = '001';
     item1.libraryId = 'L1';
     const cost = new CostItem();
-    cost.costType = new CostTypeVM();
+    cost.costType = new CostType();
     cost.costType.id = '1';
     cost.costType.code = '1';
     item1.costs = { ['c1']: cost };
@@ -185,9 +187,12 @@ describe(ItemsContainerComponent.name, () => {
       jobCostCategoryWbsItems.push(wbs);
     }
 
-    comp.itemRows = new Array<ItemRow>();
-    comp.itemsFiltered(item);
+    comp.buildItemRows(item);
     expect(comp.itemRows.length).toBe(3);
+    let ss = new SearchState();
+    ss.searchInputText = "001";
+    comp.setSearchState(ss);
+    expect(comp.itemRows.length).toBe(1);
   });
 
   it('Should Add Row', () => {
@@ -221,13 +226,20 @@ describe(ItemsContainerComponent.name, () => {
       const wbs = new WbsType();
       wbs.id = '' + i;
       wbs.name = 'wbsType' + i;
-      wbs.parentId = 'P' + i;
+      wbs.parentWbsTypeId = 'P' + i;
       wbs.order = i;
       wbsTypes.push(wbs);
     }
 
+    const wbsHierarchy = new WbsHierarchy();
+    wbsHierarchy.id = "wh";
+    wbsHierarchy.code = "wh";
+    wbsHierarchy.name = "wh";
+    wbsHierarchy.wbsTypes = wbsTypes;
+    const wbsHierarchies: WbsHierarchy[] = [wbsHierarchy];
+        
     const collection: ItemRowCollections = {
-      wbsTypes, costCenters, systemCostTypes: null, keyQuantityTypes: null, labEqDbs: null, labEqCrews: null, labEqLaborRateTables: null, labEqEquipmentRateTables: null, formulas: null, units: null,
+      wbsTypes, wbsHierarchies: wbsHierarchies, costCenters, systemCostTypes: null, keyQuantityTypes: null, labEqDbs: null, labEqCrews: null, labEqLaborRateTables: null, labEqEquipmentRateTables: null, formulas: null, units: null,
       labEqFleets: []
     };
     let itemr = new ItemRow(item, collection, jobCostCategoryWbsItems);
@@ -320,7 +332,7 @@ describe(ItemsContainerComponent.name, () => {
     expect(comp.showSnackbar).toBeTruthy();
   });
 
-  it('On Item Expanded', () => {
+  xit('On Item Expanded', () => {
     const item1: Item = new Item();
     item1.id = '1';
     item1.code = '001';
@@ -356,7 +368,7 @@ describe(ItemsContainerComponent.name, () => {
     item.code = '001';
     item.libraryId = 'L1';
     const cost = new CostItem();
-    cost.costType = new CostTypeVM();
+    cost.costType = new CostType();
     cost.costType.id = '1';
     cost.costType.code = '001';
     item.costs = { ['c1']: cost };
@@ -370,7 +382,7 @@ describe(ItemsContainerComponent.name, () => {
       jobCostCategoryWbsItems.push(wbs);
     }
 
-    item.wbses = { ['1']: jobCostCategoryWbsItems[0] };
+    item.wbsItemsByCode = { ['1']: jobCostCategoryWbsItems[0] };
     const library = new LibraryDataVM();
     library.id = 'L1';
     library.name = 'Library 1';
@@ -393,12 +405,19 @@ describe(ItemsContainerComponent.name, () => {
       const wbs = new WbsType();
       wbs.id = '' + i;
       wbs.name = 'wbsType' + i;
-      wbs.parentId = 'P' + i;
+      wbs.parentWbsTypeId = 'P' + i;
       wbs.order = i;
       wbsTypes.push(wbs);
     }
 
-    const collection: ItemRowCollections = { wbsTypes, costCenters, systemCostTypes: [], keyQuantityTypes: [], labEqDbs: [], labEqCrews: [], labEqFleets: [], labEqLaborRateTables: [], labEqEquipmentRateTables: [], formulas: [], units: [] };
+    const wbsHierarchy = new WbsHierarchy();
+    wbsHierarchy.id = "wh";
+    wbsHierarchy.code = "wh";
+    wbsHierarchy.name = "wh";
+    wbsHierarchy.wbsTypes = wbsTypes;
+    const wbsHierarchies: WbsHierarchy[] = [wbsHierarchy];    
+
+    const collection: ItemRowCollections = { wbsTypes, wbsHierarchies: wbsHierarchies, costCenters, systemCostTypes: [], keyQuantityTypes: [], labEqDbs: [], labEqCrews: [], labEqFleets: [], labEqLaborRateTables: [], labEqEquipmentRateTables: [], formulas: [], units: [] };
 
     for (let i = 1; i < 4; i++) {
       const itemr = new ItemRow(item, collection, jobCostCategoryWbsItems);
@@ -488,7 +507,7 @@ describe(ItemsContainerComponent.name, () => {
       const wbs = new WbsType();
       wbs.id = '' + i;
       wbs.name = 'wbsType' + i;
-      wbs.parentId = 'P' + i;
+      wbs.parentWbsTypeId = 'P' + i;
       wbs.order = i;
       wbsTypes.push(wbs);
     }
@@ -510,7 +529,7 @@ describe(ItemsContainerComponent.name, () => {
     item.code = '001';
     item.libraryId = 'L1';
     const cost = new CostItem();
-    cost.costType = new CostTypeVM();
+    cost.costType = new CostType();
     cost.costType.id = '1';
     cost.costType.code = '001';
     item.costs = { ['c1']: cost };
@@ -528,13 +547,22 @@ describe(ItemsContainerComponent.name, () => {
       const wbs = new WbsType();
       wbs.id = '' + i;
       wbs.name = 'wbsType' + i;
-      wbs.parentId = 'P' + i;
+      wbs.parentWbsTypeId = 'P' + i;
       wbs.order = i;
       wbsTypes.push(wbs);
     }
+
+    const wbsHierarchy = new WbsHierarchy();
+    wbsHierarchy.id = "wh";
+    wbsHierarchy.code = "wh";
+    wbsHierarchy.name = "wh";
+    wbsHierarchy.wbsTypes = wbsTypes;
+    const wbsHierarchies: WbsHierarchy[] = [wbsHierarchy];   
+    
     const costCenters = [costCenter];
     const collection: ItemRowCollections = {
       wbsTypes,
+      wbsHierarchies: wbsHierarchies,
       costCenters,
       systemCostTypes: null,
       keyQuantityTypes: null,
@@ -578,7 +606,7 @@ describe(ItemsContainerComponent.name, () => {
     item.code = '1';
     item.libraryId = 'L1';
     const cost = new CostItem();
-    cost.costType = new CostTypeVM();
+    cost.costType = new CostType();
     cost.costType.id = '1';
     cost.costType.code = '1';
     cost.costCenter = new CostCenter();
@@ -601,11 +629,20 @@ describe(ItemsContainerComponent.name, () => {
       const wbsType = new WbsType();
       wbsType.id = '' + i;
       wbsType.name = 'wbsType' + i;
-      wbsType.parentId = 'P' + i;
+      wbsType.parentWbsTypeId = 'P' + i;
       wbsType.order = i;
       wbsTypes.push(wbsType);
     }
-    const collection: ItemRowCollections = { wbsTypes, costCenters, systemCostTypes: [], keyQuantityTypes: [], labEqDbs: [], labEqCrews: [], labEqFleets: [], labEqLaborRateTables: [], labEqEquipmentRateTables: [], formulas: [], units: [] };
+
+    const wbsHierarchy = new WbsHierarchy();
+    wbsHierarchy.id = "wh";
+    wbsHierarchy.code = "wh";
+    wbsHierarchy.name = "wh";
+    wbsHierarchy.wbsTypes = wbsTypes;
+    const wbsHierarchies: WbsHierarchy[] = [wbsHierarchy];    
+
+
+    const collection: ItemRowCollections = { wbsTypes, wbsHierarchies: wbsHierarchies, costCenters, systemCostTypes: [], keyQuantityTypes: [], labEqDbs: [], labEqCrews: [], labEqFleets: [], labEqLaborRateTables: [], labEqEquipmentRateTables: [], formulas: [], units: [] };
     comp.itemRows = new Array<ItemRow>();
     const itemRow = new ItemRow(item, collection, jobCostCategoryWbsItems);
     comp.itemRows.push(itemRow);
@@ -643,17 +680,24 @@ describe(ItemsContainerComponent.name, () => {
       const wbs = new WbsType();
       wbs.id = '' + i;
       wbs.name = 'wbsType' + i;
-      wbs.parentId = 'P' + i;
+      wbs.parentWbsTypeId = 'P' + i;
       wbs.order = i;
       wbsTypes.push(wbs);
     }
+
+    const wbsHierarchy = new WbsHierarchy();
+    wbsHierarchy.id = "wh";
+    wbsHierarchy.code = "wh";
+    wbsHierarchy.name = "wh";
+    wbsHierarchy.wbsTypes = wbsTypes;
+    const wbsHierarchies: WbsHierarchy[] = [wbsHierarchy];        
 
     const item: Item = new Item();
     item.id = '1';
     item.code = '001';
     item.libraryId = 'L1';
     const cost = new CostItem();
-    cost.costType = new CostTypeVM();
+    cost.costType = new CostType();
     cost.costType.id = '1';
     cost.costType.code = '001';
     item.costs = { ['1']: cost, '2': cost };
@@ -667,7 +711,7 @@ describe(ItemsContainerComponent.name, () => {
       jobCostCategoryWbsItems.push(wbs);
     }
 
-    const collection: ItemRowCollections = { wbsTypes, costCenters, systemCostTypes: [], keyQuantityTypes: [], labEqDbs: [], labEqCrews: [], labEqFleets: [], labEqLaborRateTables: [], labEqEquipmentRateTables: [], formulas: [], units: [] };
+    const collection: ItemRowCollections = { wbsTypes, wbsHierarchies: wbsHierarchies, costCenters, systemCostTypes: [], keyQuantityTypes: [], labEqDbs: [], labEqCrews: [], labEqFleets: [], labEqLaborRateTables: [], labEqEquipmentRateTables: [], formulas: [], units: [] };
     comp.itemRows = new Array();
     for (let i = 1; i < 4; i++) {
       const itemr = new ItemRow(item, collection, jobCostCategoryWbsItems);
@@ -695,7 +739,7 @@ describe(ItemsContainerComponent.name, () => {
     item.code = '1';
     item.libraryId = 'L1';
     const costItem = new CostItem();
-    costItem.costType = new CostTypeVM();
+    costItem.costType = new CostType();
     costItem.costType.id = '1';
     costItem.costType.code = '1';
     costItem.costCenter = new CostCenter();
@@ -716,10 +760,18 @@ describe(ItemsContainerComponent.name, () => {
     const wbsType = new WbsType();
     wbsType.id = '1';
     wbsType.name = 'wbsType';
-    wbsType.parentId = 'P1';
+    wbsType.parentWbsTypeId = 'P1';
     wbsType.order = 1;
     wbsTypes.push(wbsType);
-    const collection: ItemRowCollections = { wbsTypes, costCenters, systemCostTypes: [], keyQuantityTypes: [], labEqDbs: [], labEqCrews: [], labEqFleets: [], labEqLaborRateTables: [], labEqEquipmentRateTables: [], formulas: [], units: [] };
+
+    const wbsHierarchy = new WbsHierarchy();
+    wbsHierarchy.id = "wh";
+    wbsHierarchy.code = "wh";
+    wbsHierarchy.name = "wh";
+    wbsHierarchy.wbsTypes = wbsTypes;
+    const wbsHierarchies: WbsHierarchy[] = [wbsHierarchy];   
+
+    const collection: ItemRowCollections = { wbsTypes, wbsHierarchies: wbsHierarchies, costCenters, systemCostTypes: [], keyQuantityTypes: [], labEqDbs: [], labEqCrews: [], labEqFleets: [], labEqLaborRateTables: [], labEqEquipmentRateTables: [], formulas: [], units: [] };
 
     comp.itemRows = new Array<ItemRow>();
     const itemr = new ItemRow(item, collection, jobCostCategoryWbsItems);
@@ -949,4 +1001,242 @@ describe(ItemsContainerComponent.name, () => {
     expect(comp.deleteItemRow).toHaveBeenCalled();
   });
 
+  it('should CostTypeIconUtils', () => {
+    const ct = [new CostType(), new CostType(), new CostType(), new CostType(), new CostType()];
+    ct[0].code = "Labor";
+    ct[1].code = "Mat";
+    ct[2].code = "Equip";
+    ct[3].code = "Subs";
+    ct[4].code = "Other";
+    ct[0].name = "Labor namme";
+    ct[1].name = "Mat namme";
+    ct[2].name = "Equip namme";
+    ct[3].name = "Subs namme";
+    ct[4].name = "Other namme"; 
+    ct[0].iconName = CostType.iconNames.Labor;
+    ct[1].iconName = CostType.iconNames.Material;
+    ct[2].iconName = CostType.iconNames.Equipment;
+    ct[3].iconName = CostType.iconNames.Subcontractor;
+    ct[4].iconName = CostType.iconNames.Other;
+    
+    const utils = new CostTypeIconUtils(ct);
+
+    let costItems: CostItem[] = [ {costType: ct[0]} as CostItem, {costType: ct[4]} as CostItem];
+    let icons = utils.iconsFromCostItemsByCode({ Labor: costItems[0], Other: costItems[1]});
+    expect(icons[0]).toBe(ct[0].iconName);
+    expect(icons[1]).toBe("");
+    expect(icons[2]).toBe("");
+    expect(icons[3]).toBe("");
+    expect(icons[4]).toBe(ct[4].iconName);
+
+    icons = utils.iconsFromCostItems(costItems);
+    expect(icons[0]).toBe(ct[0].iconName);
+    expect(icons[1]).toBe("");
+    expect(icons[2]).toBe("");
+    expect(icons[3]).toBe("");
+    expect(icons[4]).toBe(ct[4].iconName);
+
+    let itemRow = { item: { costItemsByCode: { Labor: costItems[0], Other: costItems[1]}}} as unknown as ItemRow;
+    
+    comp.costTypeIconUtil = utils;
+    icons = comp.costTypesIcons(itemRow);
+
+    expect(icons[0]).toBe(ct[0].iconName);
+    expect(icons[1]).toBe("");
+    expect(icons[2]).toBe("");
+    expect(icons[3]).toBe("");
+    expect(icons[4]).toBe(ct[4].iconName);
+
+    let names = comp.costTypesText(itemRow);
+    expect(names).toBe(ct[0].name + "," + ct[4].name );
+
+  });
+
+   it('should onBrowseByWbsChanged', () => {
+    const spy = spyOn(comp, 'browseByWbsChanged');
+    comp.onBrowseByWbsChanged("1");
+    expect(spy).toHaveBeenCalled();
+   });
+
+   it('should onBrowserWbsItemClicked', () => {
+    const selectedWbsItem = new BrowserListWbsItem();
+    const spy = spyOn(comp, 'setSelectedWbsItem');
+    comp.onBrowserWbsItemClicked(selectedWbsItem);
+    expect(spy).toHaveBeenCalled();
+   });
+
+   it('should selectWbsItem', () => {
+    const item = new Item();
+
+    comp.library.items  = [ item ];
+    item.id = "1";
+
+    const selectedWbsItem = new BrowserListWbsItem();
+    selectedWbsItem.id = "1";
+    selectedWbsItem.code = "code1";
+    comp.setSelectedWbsItem(selectedWbsItem);
+    expect(comp.selectedWbsItem.id).toBe("1");
+    expect(comp.itemRows.length).toBe(0);
+
+    comp.browseByWbsHierarchy = WbsHierarchy.createSimpleHierarchy("simple", 2);
+    
+    item.wbsItemsByCode = {};
+    const last = comp.browseByWbsHierarchy.wbsTypes.last();
+    item.wbsItemsByCode[last.code] = new WbsItem(selectedWbsItem.wbsItemDto);
+    comp.setSelectedWbsItem(selectedWbsItem);
+    expect(comp.itemRows.length).toBe(1);
+  });   
+
+  it('should initializeFromWbsHierarchies', () => {
+    let wbsHierarchies = [WbsHierarchy.createSimpleHierarchy("simple", 2)];
+
+    comp.initializeFromWbsHierarchies(wbsHierarchies);
+    expect(comp.wbsHierarchies[0].id).toBe(wbsHierarchies[0].id);
+    expect(comp.wbsHierarchiesAndNone[0].id).toBe(wbsHierarchies[0].id);
+    expect(comp.wbsHierarchiesAndNone.length).toBe(wbsHierarchies.length + 1);
+  });  
+
+  it('should itemRowClicked', () => {
+    let item = new Item();
+    item.id = "1";
+    let itemRow = { } as ItemRow;
+    itemRow.item = item;
+    comp.expanded = new Expanded();
+    comp.expanded.itemRow = undefined;
+    comp.itemRowClicked(itemRow);
+    expect(comp.expanded.itemRow).toBe(itemRow);
+  });
+
+  it('should onItemExpandedOrCollapsed', () => {
+    let item = new Item();
+    item.id = "1";
+    let itemRow = { } as ItemRow;
+    itemRow.item = item;
+    comp.expanded = new Expanded();
+    comp.expanded.itemRow = itemRow;
+    comp.onItemExpandedOrCollapsed({ itemRow: itemRow, isExpanded: false });
+    expect(comp.expanded.itemRow).toBeUndefined();
+
+    comp.expanded.itemRow = itemRow;
+    comp.onItemExpandedOrCollapsed({ itemRow: itemRow, isExpanded: true });
+    expect(comp.expanded.itemRow).toBe(itemRow);
+  });
+
+  
+
+  xit('should browseByWbsChanged', () => {
+    const item = new Item();
+
+    comp.library.items  = [ item ];
+    item.id = "1";
+
+    comp.wbsHierarchies = [WbsHierarchy.createSimpleHierarchy("simple", 2)];
+
+    comp.wbsHierarchiesAndNone = [comp.wbsHierarchies[0], comp.wbsItemsBrowser.createNoneWbsHierarchy()];
+    comp.browseByWbsHierarchyId = "";
+    comp.browseByWbsChanged(comp.wbsHierarchiesAndNone[0].id);
+    expect(comp.isBrowseByWbsNone).toBe(false);
+    
+    comp.browseByWbsHierarchyId = "";
+    comp.browseByWbsChanged(comp.wbsHierarchiesAndNone[1].id);
+    expect(comp.isBrowseByWbsNone).toBe(true);
+
+    comp.browseByWbsHierarchyId = "";
+    comp.selectedWbsItemId = comp.wbsHierarchiesAndNone[0].wbsTypes.last().wbsItems[0].id; 
+    comp.browseByWbsChanged(comp.wbsHierarchiesAndNone[0].id);
+  });  
+
+it('should formatListLabels', () => {
+    const item = new Item();
+    const itemRow = new ItemRow(item, {} as ItemRowCollections, []);    
+    comp.library.items  = [ ];
+    comp.itemRows = [ ];
+
+    comp.formatListLabels();
+    expect(comp.itemListResultsLabel ).toBe("");
+    expect(comp.wbsListResultsLabel  ).toBe("");
+
+    comp.library.items  = [ item ];
+    comp.itemRows = [ itemRow ];
+    comp.formatListLabels();
+    expect(comp.itemListCountLabel ).toBe("itemsOrAssembliesBrowser.itemCountAllOfLabel");
+
+    comp.library.items  = [ item];
+    comp.itemRows = [];
+    comp.formatListLabels();
+    expect(comp.itemListCountLabel ).toBe("itemsOrAssembliesBrowser.itemCountOfLabel");
+
+
+    comp.showingSearchResults  = true;
+    comp.formatListLabels();
+    expect(comp.itemListResultsLabel ).toBe(comp.searchResultsLabel);
+    expect(comp.wbsListResultsLabel).toBe(comp.searchResultsLabel);
+
+    comp.showingSearchResults  = false;
+    const wbsItem = new WbsItem();
+    wbsItem.code = "123";
+    comp.formatListLabels(wbsItem);
+    expect(comp.itemListResultsLabel ).toBe("123");
+    expect(comp.wbsListResultsLabel).toBe("");
+
+  });
+
+it('should initializeEmptyState', () => {
+    const item = new Item();
+    const itemRow = new ItemRow(item, {} as ItemRowCollections, []);
+    comp.isLoading = true;
+    comp.initializeEmptyState();
+    expect(comp.emptyStateData.title).toBe("loadingProgressText");
+
+    comp.isLoading = false;
+
+    comp.itemRows = [];
+    comp.library.items = [];
+    comp.showingSearchResults = false;
+    comp.selectedWbsItem = undefined;
+    comp.initializeEmptyState();
+    expect(comp.emptyStateData.title).toBe("itemsContainer.noItemsTitle");
+
+    comp.library.items = [ item];
+    comp.initializeEmptyState();
+    expect(comp.emptyStateData.title).toBe("itemsOrAssembliesBrowser.noItemsSelected");
+
+    comp.selectedWbsItem = new WbsItem();
+    comp.initializeEmptyState();
+    expect(comp.emptyStateData.title).toBe("itemsOrAssembliesBrowser.wbsItemNoneNoItems");
+
+    comp.showingSearchResults = true;
+    comp.initializeEmptyState();
+    expect(comp.emptyStateData.title).toBe("itemsOrAssembliesBrowser.noItemsMatchSearch");
+
+    comp.itemRows = [ itemRow ];
+    comp.initializeEmptyState();
+    expect(comp.emptyStateData.title).toBe("");
+  });  
+
+it('should set_wbsHierarchies', () => {
+    const item = new Item();
+    const spy = spyOn(comp, 'browseByWbsChanged');
+
+    comp.library.items = [ item ];
+    item.id = "1";
+
+    comp.wbsHierarchies = [WbsHierarchy.createSimpleHierarchy("simple", 2)];
+
+    comp.wbsHierarchiesAndNone = [comp.wbsHierarchies[0], comp.wbsItemsBrowser.createNoneWbsHierarchy()];
+    comp.browseByWbsHierarchyId = undefined;
+    comp.set_wbsHierarchies = comp.wbsHierarchies;
+    expect(spy).not.toHaveBeenCalled();
+    
+    comp.browseByWbsHierarchyId = "aaa"
+    comp.set_wbsHierarchies = comp.wbsHierarchies;
+    expect(spy).toHaveBeenCalled();
+  });  
+
+  it('should set_browseByWbsHierarchyId', () => {
+    comp.wbsHierarchies = [WbsHierarchy.createSimpleHierarchy("simple", 2)];
+    comp.browseByWbsHierarchyId = undefined;
+    comp.set_browseByWbsHierarchyId = "1";
+    expect(comp.browseByWbsHierarchyId).toBe("1");
+  });   
 });

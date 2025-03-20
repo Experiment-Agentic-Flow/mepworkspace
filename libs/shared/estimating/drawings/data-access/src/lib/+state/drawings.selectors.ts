@@ -15,12 +15,9 @@ import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { FSObject } from 'trimble-connect-sdk';
 import { DRAWINGS_FEATURE_KEY, DrawingsState } from './drawings.reducer';
-import { UNSYNCED_DRAWINGS_FEATURE_KEY, UnSyncedDrawingsState } from './unsynced-drawings.reducer';
 
 const getDrawingsState = createFeatureSelector<DrawingsState>(DRAWINGS_FEATURE_KEY);
-const getUnsyncedDrawingsState = createFeatureSelector<UnSyncedDrawingsState>(UNSYNCED_DRAWINGS_FEATURE_KEY);
 
-const getDrawingsLoaded = createSelector(getDrawingsState, (state: DrawingsState) => state.loaded);
 const getDrawingsRealigned = createSelector(getDrawingsState, (state: DrawingsState) => state.drawingsRealigned);
 
 const getError = createSelector(getDrawingsState, (state: DrawingsState) => state.error);
@@ -79,15 +76,12 @@ const getDrawingsConverted = createSelector(getDrawingsState, (state: DrawingsSt
   return state.drawingsConverted;
 });
 
-const getAllDrawingScales = createSelector(getDrawingsState, getDrawingsLoaded, (state: DrawingsState, isLoaded) => {
-  if (isLoaded) {
-    const drawingsWithScale = state.drawingsList.filter((drawing) => drawing.scaleId);
-    return drawingsWithScale.map((drawing) => ({
-      scale: drawing.scaleId,
-      drawingName: drawing.name,
-    }));
-  }
-  return [];
+const getAllDrawingScales = createSelector(getDrawingsState, (state: DrawingsState) => {
+  const drawingsWithScale = state.drawingsList.filter((drawing) => drawing.scaleId);
+  return drawingsWithScale.map((drawing) => ({
+    scale: drawing.scaleId,
+    drawingName: drawing.name,
+  }));
 });
 
 const getSelectedId = createSelector(getDrawingsState, (state: DrawingsState) => state.selectedId);
@@ -99,25 +93,8 @@ const getIsDigitalDrawing = createSelector(getSelectedDrawing, (selectedDrawing:
   return selectedDrawing ? selectedDrawing.isDigitalDrawing : false;
 });
 
-const getScales = createSelector(getDrawingsState, (state: DrawingsState) => state.scales);
-
-const getSelectedScaleId = createSelector(getDrawingsState, (state: DrawingsState) => state.selectedDrawingScaleId);
-
-const getCalibratedDrawingScale = createSelector(
-  getDrawingsState,
-  (state: DrawingsState) => state.calibratedDrawingScale
-);
-
-const getActiveDrawingScale = createSelector(getSelectedDrawing, getScales, (drawing, scales) => {
-  let result: Scale = null;
-  if (drawing && drawing.scale) {
-    // If drawing has as scale, it is a "new" scale and we can use it straight from the drawing
-    return drawing.scale;
-  }
-  if (drawing && scales) {
-    result = scales.find((it) => it.id === drawing.scaleId);
-  }
-  return result ? Object.assign({}, result) : undefined;
+const getActiveDrawingScale = createSelector(getSelectedDrawing, (drawing) => {
+  return drawing?.scale;
 });
 
 const getAllCalibratedDrawingScales = createSelector(getDrawingsState, (state: DrawingsState) => {
@@ -131,33 +108,11 @@ const getAllCalibratedDrawingScales = createSelector(getDrawingsState, (state: D
     }
   });
 
-  return [...calibratedScales, ...state.scales.filter((x) => x.drawingId != null && x.scaleType === 0)];
-});
-
-const getSelectedDrawingScale = createSelector(getScales, getSelectedScaleId, (scales, id) => {
-  const result = scales.find((it) => it['id'] === id);
-  return result ? Object.assign({}, result) : undefined;
-});
-
-const getSuggestedScale = createSelector(getScales, getCalibratedDrawingScale, (scales, calibratedScale) => {
-  let closest = null;
-  if (calibratedScale) {
-    closest = scales.reduce(function (prev, curr) {
-      return curr.drawingUoM.isMetric === calibratedScale.drawingUoM.isMetric &&
-        Math.abs(curr.drawingLength - calibratedScale.drawingLength) <
-          Math.abs(prev.drawingLength - calibratedScale.drawingLength)
-        ? curr
-        : prev;
-    });
-  }
-  return closest;
+  return calibratedScales;
 });
 
 const getSelectedDrawingIds = createSelector(getDrawingsState, (state: DrawingsState) => state.selectedDrawingIds);
 const getBusy = createSelector(getDrawingsState, (state) => state.busy);
-
-const getIsDrawingSwapComplete = createSelector(getDrawingsState, (state) => state.isDrawingSwapComplete);
-const getIsDrawingSwapError = createSelector(getDrawingsState, (state) => state.isDrawingSwapError);
 
 const getLoadDrawingsWithAnnotationsSuccess = createSelector(
   getDrawingsState,
@@ -170,10 +125,7 @@ const getRenameContext = createSelector(getDrawingsState, (state) => state.renam
 
 const getDrawingOverlayList = createSelector(getDrawingsState, (state) => state.drawingOverlayList);
 
-const getCurrentDrawingsSelection = createSelector(
-  getUnsyncedDrawingsState,
-  (unSyncedDrawings) => unSyncedDrawings.currentDrawingsSelection
-);
+const getCurrentDrawingsSelection = createSelector(getDrawingsState, (state) => state.currentDrawingsSelection);
 
 const getDrawingsFilesAndFolders = (
   filesAndFolders: FSObject[],
@@ -284,7 +236,6 @@ const getCurrentActiveAndInactiveDrawings = createSelector(
 );
 
 export const drawingsQuery = {
-  getDrawingsLoaded,
   getError,
   getAllActiveDrawings,
   getAllActiveAndInactiveDrawings,
@@ -293,29 +244,17 @@ export const drawingsQuery = {
   getSelectedDrawing,
   getAllDrawingScales,
   getActiveDrawingScale,
-  getSelectedScaleId,
-  getSelectedDrawingScale,
-  getCalibratedDrawingScale,
-  getSuggestedScale,
   getIsDigitalDrawing,
-  getIsDrawingSwapComplete,
-  getIsDrawingSwapError,
   getLoadDrawingsWithAnnotationsSuccess,
   getActiveSort,
-
   getSelectedDrawingIds,
   getAllCalibratedDrawingScales,
   getBusy,
-
   getDrawingsListFilterText,
-
   getRenameContext,
-
   getDrawingOverlayList,
   getDrawingsRealigned,
-
   getCurrentDrawingsSelection,
-
   getCurrentActiveDrawings,
   getCurrentActiveAndInactiveDrawings,
   getActiveDrawingsFilesAndFolders,

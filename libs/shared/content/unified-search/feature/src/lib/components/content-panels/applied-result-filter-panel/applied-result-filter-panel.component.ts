@@ -16,6 +16,7 @@ import { ContentPanelComponentKey } from '../content-panel-component-keys';
   templateUrl: './applied-result-filter-panel.component.html',
   styleUrls: ['./applied-result-filter-panel.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class AppliedResultFilterPanelComponent
   extends ContentPanelBase<IAppliedResultFilterPanelComponent>

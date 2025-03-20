@@ -22,6 +22,7 @@ export interface PointStyle {
   selector: 'mep-new-style',
   templateUrl: './new-style.component.html',
   styleUrls: ['./new-style.component.scss'],
+  standalone: false
 })
 export class NewStyleComponent implements OnInit {
   @Input() style: Style;
@@ -335,11 +336,5 @@ export class NewStyleComponent implements OnInit {
   }
   get radius() {
     return this.styleForm.get('pointSize').value;
-  }
-  get linePattern() {
-    return LinePatternProvider.getLinePatternFromLinePatternType(this.styleForm.get('linePattern').value);
-  }
-  get industries() {
-    return this.styleForm.get('industries').value;
   }
 }

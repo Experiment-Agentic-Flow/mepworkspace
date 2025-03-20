@@ -12,11 +12,12 @@
 
   @if (isDataLoaded) {
     <mep-estimate-grid
-      id = "mepEstimateGrid"
+      id="mepEstimateGrid"
       [dataSource]="allEstimates"
       [gridOptions]="gridOptions"
       [hideCreateEstimateButton]="false"
       [hideCopyEstimateButton]="hideCopyEstimateButton"
+      [hideCopyEstimateTakeoffButton]="hideCopyEstimateTakeoffButton"
       [hideEditEstimateButton]="hideEditEstimateButton"
       (createEstimateEvent)="onCreateEstimate()"
       (copyEstimateEvent)="onCopyEstimate($event)"
@@ -29,7 +30,7 @@
         [isPopUpVisible]="isCreateJobPopUpVisible"
         [projectId]="projectId"
         [selectedEstimate]="selectedEstimate"
-        [isNewJob]="isNewJob"
+        [isNewJob]="!isOnEditJob()"
         [isOnAllJobsPage]="showAllJobs"
       ></mep-manage-job>
     </mep-estimate-grid>

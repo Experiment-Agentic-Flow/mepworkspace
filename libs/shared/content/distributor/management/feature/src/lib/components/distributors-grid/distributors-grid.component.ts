@@ -18,6 +18,7 @@ import { StateService } from '../../application-services/state.service';
   templateUrl: './distributors-grid.component.html',
   styleUrls: ['./distributors-grid.component.scss'],
   providers: [DistributorsGridConfig, DistributorsGridColumnDefinition],
+  standalone: false
 })
 export class DistributorsGridComponent implements OnInit {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;

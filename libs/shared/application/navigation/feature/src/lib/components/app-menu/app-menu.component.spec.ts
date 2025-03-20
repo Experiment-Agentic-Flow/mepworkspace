@@ -1,7 +1,5 @@
-import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
-import { RouterTestingModule } from '@angular/router/testing';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
@@ -10,29 +8,28 @@ import { EMPTY, of } from 'rxjs';
 import { AppMenuComponent } from './app-menu.component';
 
 describe('AppMenuComponent', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, AngularSvgIconModule.forRoot(), HttpClientTestingModule],
+  let router: Router;
+  let navigationFacade: NavigationFacade;
+
+  beforeEach(() => {
+    router = MockService(Router, {
+      navigateByUrl: jest.fn(),
+      navigate: jest.fn(),
+      url: 'estimates/fakeProjectId',
+    });
+    navigationFacade = MockService(NavigationFacade, {
+      shouldChangeExpanded$: of(true),
+      isSidebarExpanded$: of(true),
+      menuType$: of('Estimates'),
+      activeMenu$: of(<string[]>['menuCloseout']),
+      isMenuTypeLoaded$: EMPTY,
+    });
+
+    TestBed.configureTestingModule({
+      imports: [AngularSvgIconModule.forRoot()],
       providers: [
-        {
-          provide: Router,
-          useValue: MockService(Router, {
-            navigateByUrl: jest.fn(),
-            navigate: jest.fn(),
-            url: 'estimates/fakeProjectId',
-          }),
-        },
-        {
-          provide: NavigationFacade,
-          useFactory: () =>
-            MockService(NavigationFacade, {
-              shouldChangeExpanded$: of(true),
-              isSidebarExpanded$: of(true),
-              menuType$: of('Estimates'),
-              activeMenu$: of(<string[]>['menuCloseout']),
-              isMenuTypeLoaded$: EMPTY,
-            }),
-        },
+        { provide: Router, useValue: router },
+        { provide: NavigationFacade, useValue: navigationFacade },
       ],
       declarations: [AppMenuComponent, MockComponent(DxTooltipComponent), MockDirective(DxTemplateDirective)],
     }).compileComponents();
@@ -47,7 +44,6 @@ describe('AppMenuComponent', () => {
   });
 
   it('should call setDefaultActiveElement when active menu is loaded', (done) => {
-    const navigationFacade = TestBed.inject(NavigationFacade);
     navigationFacade.activeMenu$ = of(['test']);
     navigationFacade.isMenuTypeLoaded$ = of(true);
 
@@ -148,8 +144,6 @@ describe('AppMenuComponent', () => {
   });
 
   it('navigateTo should call router navigate and set expanded to false', () => {
-    const router = TestBed.inject(Router);
-
     const url = '/estimates';
     const fixture = TestBed.createComponent(AppMenuComponent);
     const component = fixture.componentInstance;
@@ -217,8 +211,6 @@ describe('AppMenuComponent', () => {
   });
 
   it('subMenuNavigateTo should call router navigate and set expandedMenu to false when isSidebarExpanded is false', () => {
-    const router = TestBed.inject(Router);
-
     const url = '/estimates';
     const fixture = TestBed.createComponent(AppMenuComponent);
     const component = fixture.componentInstance;

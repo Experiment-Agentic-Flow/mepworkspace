@@ -8,7 +8,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import * as ProductActions from './product.actions';
 
 describe('ProductFacade', () => {
-  let actions$: ReplaySubject<any>;
+  let actions$: ReplaySubject<number>;
   let store: MockStore<ProductPartialState>;
   let productFacade: Vendorweb3dProductFacade;
 

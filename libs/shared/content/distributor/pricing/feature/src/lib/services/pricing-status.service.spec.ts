@@ -12,6 +12,8 @@ import { PricingStatusService } from './pricing-status.service';
 
 describe('PricingStatusService', () => {
   beforeEach(() => {
+    jest.clearAllMocks();
+
     const pricingServiceStub = MockService(DistributorPricingService);
     const pricingFacadeStub = MockService(DistributorPricingFacade, {
       pricingRequestId$: EMPTY,
@@ -50,10 +52,12 @@ describe('PricingStatusService', () => {
 
   describe('Create hub Connection', () => {
     const pricingRequestIdSubject = new BehaviorSubject(undefined);
-    let hubConnectionOnSpy: jasmine.Spy<(methodName: string, newMethod: (...args: any[]) => void) => void>;
+    let hubConnectionOnMock: jest.Mock<(methodName: string, newMethod: (...args: any[]) => void) => void>;
+
     beforeEach(() => {
       const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
       distributorPricingFacade.pricingRequestId$ = pricingRequestIdSubject.asObservable();
+
       const hubConnection = <HubConnection>{
         start: () => {
           return new Promise((resolve) => {
@@ -64,20 +68,26 @@ describe('PricingStatusService', () => {
         off: (methodName: string) => {},
         on: (methodName: string, newMethod: (...args: any[]) => void) => {},
       };
-      hubConnectionOnSpy = spyOn(hubConnection, 'on');
+
+      hubConnectionOnMock = jest.fn();
+      hubConnection.on = hubConnectionOnMock;
+
       const distributorPricingSignalrBuilderService = TestBed.inject(DistributorPricingSignalrBuilderService);
-      spyOn(distributorPricingSignalrBuilderService, 'createHubConnection')
-        .withArgs('1')
-        .and.returnValue(hubConnection)
-        .withArgs('2')
-        .and.returnValue(<HubConnection>{
-          ...hubConnection,
-          start: () => {
-            return new Promise((_, reject) => {
-              reject();
-            });
-          },
-        });
+      jest.spyOn(distributorPricingSignalrBuilderService, 'createHubConnection').mockImplementation((id: string) => {
+        if (id === '1') {
+          return hubConnection;
+        } else if (id === '2') {
+          return {
+            ...hubConnection,
+            start: () => {
+              return new Promise((_, reject) => {
+                reject();
+              });
+            },
+          } as HubConnection;
+        }
+        return hubConnection;
+      });
     });
 
     describe('Pricing Statuses', () => {
@@ -91,12 +101,15 @@ describe('PricingStatusService', () => {
             emit = pricingStatus;
             param = arg;
           });
+
           pricingRequestIdSubject.next('1');
           tick();
 
-          hubConnectionOnSpy.calls
-            .allArgs()
-            .find((args) => args[0] === key)[1]();
+          const call = hubConnectionOnMock.mock.calls.find((args) => args[0] === key);
+
+          if (call) {
+            call[1]();
+          }
 
           expect(emit).toEqual(key);
           expect(param).toBeUndefined();
@@ -117,11 +130,9 @@ describe('PricingStatusService', () => {
         pricingRequestIdSubject.next('1');
         tick();
 
-        hubConnectionOnSpy.calls
-          .allArgs()
-          .find((args) => {
-            return args[0] === PricingStatuses.DistributorPricesReceivedProgressUpdated;
-          })[1](testParam);
+        hubConnectionOnMock.mock.calls.find((args) => {
+          return args[0] === PricingStatuses.DistributorPricesReceivedProgressUpdated;
+        })[1](testParam);
 
         expect(emit).toEqual(PricingStatuses.DistributorPricesReceivedProgressUpdated);
         expect(param).toEqual(testParam);
@@ -143,9 +154,10 @@ describe('PricingStatusService', () => {
       it(`should request the latest status after a connection has been established`, fakeAsync(() => {
         const pricingService = TestBed.inject(DistributorPricingService);
         const request = new Subject<any>();
-        pricingService.notifyDistributorPricingStatus = jasmine
-          .createSpy('notifyDistributorPricingStatus')
-          .and.returnValue(request.asObservable());
+        pricingService.notifyDistributorPricingStatus = jest
+          .fn()
+          .mockName('notifyDistributorPricingStatus')
+          .mockReturnValue(request.asObservable());
 
         TestBed.inject(PricingStatusService);
 
@@ -160,7 +172,7 @@ describe('PricingStatusService', () => {
 
   describe('Refresh Prices Hub Connection', () => {
     let pricingRequestIdSubject: BehaviorSubject<any>;
-    let hubConnectionOnSpy: jasmine.Spy<(methodName: string, newMethod: (...args: any[]) => void) => void>;
+    let hubConnectionOnSpy: jest.Mock<(methodName: string, newMethod: (...args: any[]) => void) => void>;
     let distributorPricingFacade: DistributorPricingFacade;
     let hubConnection: HubConnection;
     let distributorPricingSignalrBuilderService: DistributorPricingSignalrBuilderService;
@@ -177,16 +189,23 @@ describe('PricingStatusService', () => {
         stop: () => {},
         on: (methodName: string, newMethod: (...args: any[]) => void) => {},
       };
-      hubConnectionOnSpy = spyOn(hubConnection, 'on');
+
+      hubConnectionOnSpy = jest.fn();
+      hubConnection.on = hubConnectionOnSpy;
+
       distributorPricingSignalrBuilderService = TestBed.inject(DistributorPricingSignalrBuilderService);
-      spyOn(distributorPricingSignalrBuilderService, 'createHubConnection')
-        .withArgs('1')
-        .and.returnValue(hubConnection)
-        .withArgs('2')
-        .and.returnValue(<HubConnection>{
-          ...hubConnection,
-          start: () => Promise.reject(),
-        });
+      jest.spyOn(distributorPricingSignalrBuilderService, 'createHubConnection').mockImplementation((id: string) => {
+        if (id === '1') {
+          return hubConnection;
+        } else if (id === '2') {
+          return {
+            ...hubConnection,
+            start: () => Promise.reject(),
+          } as HubConnection;
+        }
+        return hubConnection;
+      });
+
       subject = TestBed.inject(PricingStatusService);
       subject.pricingStatuses$.subscribe(([pricingStatus, arg]) => {
         emit = pricingStatus;
@@ -203,11 +222,13 @@ describe('PricingStatusService', () => {
         subject.createHubConnection('1', true);
         tick();
 
-        hubConnectionOnSpy.calls
-          .allArgs()
-          .find((args) => {
-            return args[0] === status;
-          })[1](testParam);
+        const call = hubConnectionOnSpy.mock.calls.find((args) => args[0] === status);
+
+        if (call) {
+          call[1](testParam);
+        } else {
+          throw new Error(`Call with status '${status}' was not found in hubConnectionOnSpy.mock.calls`);
+        }
 
         expect(emit).toEqual(status);
         expect(param).toEqual(testParam);
@@ -223,24 +244,26 @@ describe('PricingStatusService', () => {
     beforeEach(fakeAsync(() => {
       const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
       distributorPricingFacade.pricingRequestId$ = pricingRequestIdSubject.asObservable();
-      hubConnection = <HubConnection>{
-        start: () => {
-          return new Promise((resolve) => {
-            resolve();
-          });
-        },
-        stop: () => {},
-        off: (methodName: string) => {},
-        on: (methodName: string, newMethod: (...args: any[]) => void) => {},
-      };
+      hubConnection = {
+        start: () => Promise.resolve(),
+        stop: jest.fn(),
+        off: jest.fn(),
+        on: jest.fn(),
+      } as any as HubConnection;
+
       const distributorPricingSignalrBuilderService = TestBed.inject(DistributorPricingSignalrBuilderService);
-      spyOn(distributorPricingSignalrBuilderService, 'createHubConnection')
-        .withArgs('1')
-        .and.returnValue(hubConnection)
-        .withArgs('2')
-        .and.returnValue(<HubConnection>{ ...hubConnection });
-      spyOn(hubConnection, 'off');
-      spyOn(hubConnection, 'stop');
+      jest.spyOn(distributorPricingSignalrBuilderService, 'createHubConnection').mockImplementation((id: string) => {
+        if (id === '1') {
+          return hubConnection;
+        } else if (id === '2') {
+          return {
+            ...hubConnection,
+            start: () => Promise.reject(),
+          } as HubConnection;
+        }
+        return hubConnection;
+      });
+
       pricingStatusService = TestBed.inject(PricingStatusService);
       pricingStatusService.pricingStatuses$.subscribe();
 
@@ -271,7 +294,7 @@ describe('PricingStatusService', () => {
         pricingRequestIdSubject.next(undefined);
         tick();
 
-        expect(hubConnection.off as any).toHaveBeenCalledWith(key as string);
+        expect(hubConnection.off).toHaveBeenCalledWith(key as string);
       }));
     });
   });

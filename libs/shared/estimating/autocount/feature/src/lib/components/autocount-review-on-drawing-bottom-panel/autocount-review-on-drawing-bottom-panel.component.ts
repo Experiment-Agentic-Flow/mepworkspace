@@ -11,6 +11,7 @@ import { AutocountDrawComponent } from '../autocount-draw/autocount-draw.compone
   selector: 'mep-autocount-review-on-drawing-bottom-panel',
   templateUrl: './autocount-review-on-drawing-bottom-panel.component.html',
   styleUrls: ['./autocount-review-on-drawing-bottom-panel.component.scss'],
+  standalone: false
 })
 export class AutocountReviewOnDrawingBottomPanelComponent implements OnDestroy {
   @ViewChild(AutocountDrawComponent) autoDrawComponent: AutocountDrawComponent;

@@ -21,9 +21,3 @@ export enum ContentLanguage {
   DECH = 'de-CH',
   FRCH = 'fr-CH',
 }
-
-export class RegionIndustryOption {
-  public name: string;
-  public region: Discriminator;
-  public industry: DiscriminatorIndustry;
-}

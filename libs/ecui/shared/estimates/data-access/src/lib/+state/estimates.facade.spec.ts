@@ -10,7 +10,7 @@ import { EstimatesFacade } from './estimates.facade';
 
 import { HttpClientModule } from '@angular/common/http';
 import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
-import { Currency } from '@hcworkspace/ecui/utils-common';
+import { Currency } from '@hcworkspace/ecui/utils-common-model';
 import {
   EstimateStatus,
   LaborUnits,

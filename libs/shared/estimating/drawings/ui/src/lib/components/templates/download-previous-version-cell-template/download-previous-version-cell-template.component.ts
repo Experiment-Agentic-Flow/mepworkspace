@@ -4,6 +4,7 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
 @Component({
   selector: 'mep-download-previous-version-cell-template',
   templateUrl: './download-previous-version-cell-template.component.html',
+  standalone: false
 })
 export class DownloadPreviousVersionCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;

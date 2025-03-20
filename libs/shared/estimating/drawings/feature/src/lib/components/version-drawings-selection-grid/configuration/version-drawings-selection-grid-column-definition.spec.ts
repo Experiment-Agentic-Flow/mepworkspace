@@ -10,13 +10,11 @@ describe('DrawingsSelectionGridColumnDefinition', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
-      providers: [
-        VersionDrawingsSelectionGridColumnDefinition,
-      ],
+      providers: [VersionDrawingsSelectionGridColumnDefinition],
     });
   });
 
@@ -30,7 +28,7 @@ describe('DrawingsSelectionGridColumnDefinition', () => {
     cases.forEach((testData) => {
       it(`should provide the ${testData.propertyName} column`, () => {
         const transloco = TestBed.inject(TranslocoService);
-        transloco.translate = <T>() => {
+        transloco.translate = () => {
           return <any>'caption';
         };
 

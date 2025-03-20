@@ -20,6 +20,7 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
   templateUrl: './drawings-rename-review-grid.component.html',
   styleUrls: ['./drawings-rename-review-grid.component.scss'],
   providers: [DrawingsRenameReviewGridConfig, DrawingsRenameReviewGridColumnDefinition],
+  standalone: false
 })
 export class DrawingsRenameReviewGridComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;

@@ -183,7 +183,7 @@ export class ExportProcessor {
   private async addAnnotationsToCanvas(canvas: fabric.Canvas, drawing: Drawing, annotationGroups: AnnotationGroup[]) {
     const annotationObjects = await this.annotationObjectLoader.load(annotationGroups, { canvas, clearCanvas: false });
 
-    this.connection.bindConnectedObjects(annotationObjects);
+    this.connection.bindConnectedObjects(annotationObjects, true);
     this.decoration.bindObjectDecorations(annotationObjects, drawing.scale);
 
     const legendObject = await this.legendProcessor.generateActiveLegendOnCanvas(drawing, annotationObjects, canvas);

@@ -5,7 +5,7 @@ import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AIDetectionStatus } from '@hcworkspace/shared/estimating/autocount/model';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade, VersionDrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing, DrawingVersioningFailure, DrawingVersioningResults, StatusType, VersionDrawingRequest, VersionDrawingRequestStatus } from '@hcworkspace/shared/estimating/drawings/model';
+import { ConvertedDrawingStatus, Drawing, DrawingVersioningFailure, DrawingVersioningResults, StatusType, VersionDrawingRequest, VersionDrawingRequestStatus } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { DialogFnsType } from '@hcworkspace/shared/legacy/util';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
@@ -40,12 +40,13 @@ export const AUTOCOUNT_AI_DETECTION_POLL_INTERVAL_MS = 4000;
   templateUrl: './drawing-grid.component.html',
   styleUrls: ['./drawing-grid.component.scss'],
   providers: [DrawingGridConfig, DrawingGridColumnDefinition],
+  standalone: false
 })
 export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
   @ViewChild('connectFoldersDropdown', { static: true }) connectFoldersDropdown: any;
   @ViewChild('drawingsConvertedProgress', { static: true }) drawingsConvertedProgress: any;
-  @ViewChild('drawingsSuccessfullyConverted', { static: true }) drawingsSuccessfullyConverted: any;
+  @ViewChild('drawingConversionSummary', { static: true }) drawingConversionSummary: any;
   @ViewChild('totalDrawings', { static: true }) totalDrawings: any;
 
   AddDrawingMode = AddDrawingsMode;
@@ -64,7 +65,6 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   selectedEstimateId: string;
   selectedEstimateName: string;
   expandedRows = [];
-  batchDrawingVersioningIsEnabled = false;
   selectedDrawingsForLinking: Drawing[] = [];
   linkingDialogVisible = true;
   isProgressDialogVisible = false;
@@ -76,9 +76,11 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   drawingsConvertedCount = 0;
   drawingVersioningResults: DrawingVersioningResults;
   drawingsCount = 0;
-  drawingsSuccesfullyConvertedCount = 0;
-  showDrawingsSuccesfullyConvertedResults = false;
+  showDrawingConversionSummary = false;
+  showDrawingConversionSummarySuccess = false;
   showConvertedDrawingsProgress = false;
+  drawingConversionResults: ConvertedDrawingStatus[] = [];
+  drawingRecentlyFailedConversionResults: ConvertedDrawingStatus[] = [];
 
   addDrawingsMode: AddDrawingsMode;
   readonly addDrawingsMode$: Observable<AddDrawingsMode> = combineLatest([
@@ -116,6 +118,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   isAddDrawingsModalVisible = false;
   isVersionDrawingsModalVisible = false;
   isVersionDrawingsLinkModalVisible = false;
+  isConversionPopoverVisible = false;
 
   private readonly connectDropdownToolbarItemId = 'connect-folders-dropdown';
   private readonly totalDrawingsItemId = 'total-drawings';
@@ -140,9 +143,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     private router: Router,
     private versionDrawingsFacade: VersionDrawingsFacade,
   ) {
-    this.stateService.featureBatchDrawingVersioning$.pipe(takeUntil(this.unsubscribe$)).subscribe((flag) => {
-      this.batchDrawingVersioningIsEnabled = flag;
-    });
+
     this.estimatesFacade.selectedEstimate$.pipe(takeUntil(this.unsubscribe$)).subscribe((estimate) => {
       this.estimateHasProjectId = estimate?.projectId && estimate?.projectId !== NO_PROJECT ? true : false;
     });
@@ -269,7 +270,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
         }
         else{
           const requestsCompleted = requestsInProgress.filter(
-            r => r.status === VersionDrawingRequestStatus.CompletedSuccessfully 
+            r => r.status === VersionDrawingRequestStatus.CompletedSuccessfully
             || r.status === VersionDrawingRequestStatus.Failed).length;
           const totalRequests = requestsInProgress.length;
           //If cancelling is in progress, don't update the requestsCompleted progress text
@@ -293,24 +294,43 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     });
 
     this.drawingsFacade.drawingsConverted$.pipe(takeUntil(this.unsubscribe$))
-    .subscribe((convertedDrawings) => {        
+    .subscribe((convertedDrawings) => {
+      this.drawingConversionResults = convertedDrawings;
       this.drawingsConvertedCount = convertedDrawings.length;
+
+      this.drawingRecentlyFailedConversionResults = convertedDrawings.filter((d) => !d.completedSuccessfully);
+
       if (this.totalDrawingsBeingConverted > 0 && this.drawingsConvertedCount === this.totalDrawingsBeingConverted) {
-        this.drawingsSuccesfullyConvertedCount = convertedDrawings.filter((d) => d.completedSuccessfully).length;
-        if (this.drawingsSuccesfullyConvertedCount === this.totalDrawingsBeingConverted) {
-          this.toastService.success(`${this.drawingsSuccesfullyConvertedCount} ${this.translocoService.translate('drawingsFeature.drawings.drawingsSuccessfullyConverted')}`);
+        const drawingsSuccesfullyConvertedCount = convertedDrawings.filter((d) => d.completedSuccessfully).length;
+        if (drawingsSuccesfullyConvertedCount === this.totalDrawingsBeingConverted) {
+          this.toastService.success(
+            `${drawingsSuccesfullyConvertedCount} ${this.translocoService.translate('drawingsFeature.drawings.drawingsSuccessfullyConverted')}`);
+        }
+        else{
+          this.toastService.error(
+            `${this.drawingRecentlyFailedConversionResults.length} ${this.translocoService.translate('drawingsFeature.drawings.drawingsFailedConversion')}`);
         }
 
         this.showConvertedDrawingsProgress = false;
-        this.showDrawingsSuccesfullyConvertedResults = true
+        this.showDrawingConversionSummary = true
+        this.showDrawingConversionSummarySuccess = true;
+        this.drawingsFacade.resetTotalDrawingsToConvert();
       }
     });
-    
+
     this.drawingsFacade.totalDrawingsToConvert$.pipe(takeUntil(this.unsubscribe$))
-      .subscribe((totalDrawingsToConvert) => {
-        this.totalDrawingsBeingConverted = totalDrawingsToConvert;
-        this.showDrawingsSuccesfullyConvertedResults = false;
-        this.showConvertedDrawingsProgress = totalDrawingsToConvert > 0;
+    .subscribe((totalDrawingsToConvert) => {
+      this.totalDrawingsBeingConverted = totalDrawingsToConvert;
+      if (totalDrawingsToConvert === 0) {
+        if (this.drawingRecentlyFailedConversionResults.length > 0 ||
+           (this.showDrawingConversionSummarySuccess && this.drawingConversionResults.length > 0))
+        {
+          this.showDrawingConversionSummary = true;
+        }
+      } else {
+        this.showDrawingConversionSummary = false;
+      }
+      this.showConvertedDrawingsProgress = totalDrawingsToConvert > 0;
     });
   }
 
@@ -397,7 +417,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       placeholder: this.translocoService.translate(`${featureScopeName}.newDrawingList.search`),
     };
     this.gridOptions.toolbarOptions.visible = true;
-    this.gridOptions.toolbarOptions.items = [     
+    this.gridOptions.toolbarOptions.items = [
       {
         ...defaultCustomButtonToolbarItem,
         id: 'setScaleOnDrawingsMenuButton',
@@ -429,8 +449,8 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       location: 'before',
       id: this.connectDropdownToolbarItemId,
       htmlTemplateRef: this.connectFoldersDropdown,
-    });    
-    
+    });
+
     this.gridOptions.toolbarOptions.items.push({
       ...defaultCustomHtmlToolbarItem,
       location: 'before',
@@ -438,18 +458,16 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       htmlTemplateRef: this.totalDrawings,
     });
 
-    if (this.batchDrawingVersioningIsEnabled) {
-      this.gridOptions.toolbarOptions.items.unshift({
-        ...defaultCustomButtonToolbarItem,
-        id: 'versionDrawingsMenuButton',
-        disableItem$: of(this.drawings?.length > 0),
-        tooltipText: this.translocoService.translate(`${featureScopeName}.newDrawingList.versionDrawings`),
-        imageSrc: 'assets/estimation/images/version-drawings.svg',
-        itemClicked: () => {
-          this.isVersionDrawingsModalVisible = true;
-        },
-      });
-    }
+    this.gridOptions.toolbarOptions.items.unshift({
+      ...defaultCustomButtonToolbarItem,
+      id: 'versionDrawingsMenuButton',
+      disableItem$: of(this.drawings?.length > 0),
+      tooltipText: this.translocoService.translate(`${featureScopeName}.newDrawingList.versionDrawings`),
+      imageSrc: 'assets/estimation/images/version-drawings.svg',
+      itemClicked: () => {
+        this.isVersionDrawingsModalVisible = true;
+      },
+    });
 
     this.gridOptions.toolbarOptions.items.unshift({
       ...defaultCustomHtmlToolbarItem,
@@ -459,8 +477,8 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.gridOptions.toolbarOptions.items.unshift({
       ...defaultCustomHtmlToolbarItem,
-      id: 'drawings-successfully-converted-text',
-      htmlTemplateRef: this.drawingsSuccessfullyConverted,
+      id: 'drawing-conversion-summary',
+      htmlTemplateRef: this.drawingConversionSummary,
     });
 
     if (this.enableAutomateTakeoff) {
@@ -738,7 +756,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnDestroy() {
     this.unsubscribe$.next();
-    this.drawingsFacade.resetConvertDrawings();
+    this.drawingsFacade.resetTotalDrawingsToConvert();
   }
 
   uploadChunk = (file: File) => {
@@ -815,12 +833,12 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.versionDrawingsFacade.orchestrateCopyAnnotations(versionDrawingRequests);
     this.failuresDialogVisible = false;
-    
+
     this.drawingVersioningSuccessSnackbarConfig = null;
-    this.progressText = this.translocoService.translate('drawingsFeature.batchDrawingVersioning.progressDialogText', 
-      {     
-        requestsCompleted: 0, 
-        totalRequests: versionDrawingRequests.length, 
+    this.progressText = this.translocoService.translate('drawingsFeature.batchDrawingVersioning.progressDialogText',
+      {
+        requestsCompleted: 0,
+        totalRequests: versionDrawingRequests.length,
       });
     this.cancellingInProgress = false;
     this.isProgressDialogVisible = true;
@@ -857,7 +875,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
         };
       }
       else{
-        this.isProgressDialogVisible = false;        
+        this.isProgressDialogVisible = false;
         this.failuresDialogVisible = true;
       }
        //reload the drawings
@@ -891,12 +909,12 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
   onCopyAnnotationsToNewVersions(totalRequests){
     this.isVersionDrawingsLinkModalVisible = false;
-    
+
     this.drawingVersioningSuccessSnackbarConfig = null;
-    this.progressText = this.translocoService.translate('drawingsFeature.batchDrawingVersioning.progressDialogText', 
-      {     
-        requestsCompleted: 0, 
-        totalRequests: totalRequests, 
+    this.progressText = this.translocoService.translate('drawingsFeature.batchDrawingVersioning.progressDialogText',
+      {
+        requestsCompleted: 0,
+        totalRequests: totalRequests,
       });
     this.cancellingInProgress = false;
     this.isProgressDialogVisible = true;
@@ -915,7 +933,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
 
         const correlationIds = [];
         requestsInProgress.forEach(request => {
-          if (request.status === null){           
+          if (request.status === null){
             correlationIds.push(request.correlationId);
           }
         });
@@ -937,6 +955,19 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
           this.cancelStarted$.next();
         }
       });
+  }
+
+  onTogglePopover(hideEvent?: boolean) {
+    if (this.drawingRecentlyFailedConversionResults.length !== 0) {
+      hideEvent ?
+        this.isConversionPopoverVisible = false
+        : this.isConversionPopoverVisible = !this.isConversionPopoverVisible;
+    }
+  }
+
+  dismissFailedConversionSummary() {
+    this.drawingsFacade.dismissFailedConversionSummary();
+    this.isConversionPopoverVisible = false;
   }
 }
 

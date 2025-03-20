@@ -1,25 +1,64 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
+import { LoginComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import {
-  MepAuthenticateGuard,
-  MepLoginAuthenticateGuard,
-} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
-import { AccessGuard } from '@hcworkspace/shared/application/guard/data-access';
+  LogoutComponent,
+  canActivateWithValidAuthentication,
+} from '@hcworkspace/shared-platform-mep-authenticate-feature';
+import { canActivateWithValidSelectedCustomerRegionAndAcceptedTerms } from '@hcworkspace/shared/application/guard/feature';
+import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
 import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
-import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
-import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
-import { ProjectsResolverService, projectRoutes } from '@hcworkspace/sxui/procurement-projects/feature';
-import { menuType } from './menu/menu-type';
-import { searchFeatureRoutes } from '@hcworkspace/sxui/search/feature';
+import { RedirectComponent } from '@hcworkspace/shared/utilities/routing';
 import { ordersFeatureRoutes } from '@hcworkspace/sxui/orders/feature';
+import { ProjectsResolverService, projectRoutes } from '@hcworkspace/sxui/procurement-projects/feature';
+import { searchFeatureRoutes } from '@hcworkspace/sxui/search/feature';
+import { menuType } from './menu/menu-type';
 
 const routes: Routes = [
-  { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
-  { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
-  { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
+  {
+    path: 'externalRedirect',
+    component: RedirectComponent,
+    data: {
+      breadcrumb: { skip: true },
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      },
+      isSidebarShown: false,
+    },
+  },
+  {
+    path: 'login',
+    component: LoginComponent,
+    data: {
+      breadcrumb: { skip: true },
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      },
+      isSidebarShown: false,
+    },
+  },
+  {
+    path: 'login/:code',
+    component: LoginComponent,
+    data: {
+      breadcrumb: { skip: true },
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      },
+      isSidebarShown: false,
+    },
+  },
   { path: '', redirectTo: 'projects', pathMatch: 'full' },
   {
     path: 'logout',
@@ -50,7 +89,7 @@ const routes: Routes = [
 
   {
     path: 'customers',
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [canActivateWithValidAuthentication],
     component: MepCustomerComponent,
     data: {
       topBarElements: {
@@ -66,7 +105,7 @@ const routes: Routes = [
   {
     path: 'projects',
     children: [...projectRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [canActivateWithValidAuthentication, canActivateWithValidSelectedCustomerRegionAndAcceptedTerms],
     resolve: { ProjectsResolverService },
     data: {
       menuType: menuType.home,
@@ -75,16 +114,16 @@ const routes: Routes = [
   },
   {
     path: 'orders',
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [canActivateWithValidAuthentication, canActivateWithValidSelectedCustomerRegionAndAcceptedTerms],
     children: [...ordersFeatureRoutes],
     data: {
       menuType: menuType.home,
       menuItemIds: ['menuMyQuotesAndOrders'],
     },
   },
-   {
+  {
     path: 'search',
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [canActivateWithValidAuthentication, canActivateWithValidSelectedCustomerRegionAndAcceptedTerms],
     children: [...searchFeatureRoutes],
     data: {
       menuType: menuType.home,
@@ -105,7 +144,7 @@ const routes: Routes = [
   {
     path: 'mydistributors',
     children: [...distributorsFeatureRoutes],
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [canActivateWithValidAuthentication, canActivateWithValidSelectedCustomerRegionAndAcceptedTerms],
     data: {
       menuType: menuType.home,
       menuItemIds: ['menuMyDistributors'],
@@ -113,7 +152,7 @@ const routes: Routes = [
   },
   {
     path: 'region',
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [canActivateWithValidAuthentication],
     loadChildren: () =>
       import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
     data: {
@@ -128,7 +167,7 @@ const routes: Routes = [
   },
   {
     path: 'companysettings',
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [canActivateWithValidAuthentication],
     loadChildren: () =>
       import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
     data: {
@@ -143,8 +182,9 @@ const routes: Routes = [
   },
   {
     path: 'managecontractors',
-    canActivate: [MepAuthenticateGuard, AccessGuard],
-    loadChildren: () => import('@hcworkspace/sxui/manage-contractors/feature').then((m) => m.SxuiManageContractorsFeatureModule),
+    canActivate: [canActivateWithValidAuthentication, canActivateWithValidSelectedCustomerRegionAndAcceptedTerms],
+    loadChildren: () =>
+      import('@hcworkspace/sxui/manage-contractors/feature').then((m) => m.SxuiManageContractorsFeatureModule),
     data: {
       menuType: menuType.home,
       menuItemIds: ['menuContractorManagement'],
@@ -152,7 +192,7 @@ const routes: Routes = [
   },
   {
     path: 'jobAnalysis',
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [canActivateWithValidAuthentication, canActivateWithValidSelectedCustomerRegionAndAcceptedTerms],
     loadChildren: () => import('@hcworkspace/sxui/job-analysis/feature').then((m) => m.SxuiJobAnalysisFeatureModule),
     data: {
       menuType: menuType.home,
@@ -161,8 +201,9 @@ const routes: Routes = [
   },
   {
     path: 'quotesAndOrders',
-    canActivate: [MepAuthenticateGuard, AccessGuard],
-    loadChildren: () => import('@hcworkspace/sxui/quotes-and-orders/feature').then((m) => m.SxuiQuotesAndOrdersFeatureModule),
+    canActivate: [canActivateWithValidAuthentication, canActivateWithValidSelectedCustomerRegionAndAcceptedTerms],
+    loadChildren: () =>
+      import('@hcworkspace/sxui/quotes-and-orders/feature').then((m) => m.SxuiQuotesAndOrdersFeatureModule),
     data: {
       menuType: menuType.home,
       menuItemIds: ['menuQuotesAndOrders'],
@@ -170,8 +211,9 @@ const routes: Routes = [
   },
   {
     path: 'priceFileProcessing',
-    canActivate: [MepAuthenticateGuard, AccessGuard],
-    loadChildren: () => import('@hcworkspace/sxui/price-file-processing/feature').then((m) => m.SxuiPriceFileProcessingFeatureModule),
+    canActivate: [canActivateWithValidAuthentication, canActivateWithValidSelectedCustomerRegionAndAcceptedTerms],
+    loadChildren: () =>
+      import('@hcworkspace/sxui/price-file-processing/feature').then((m) => m.SxuiPriceFileProcessingFeatureModule),
     data: {
       menuType: menuType.home,
       menuItemIds: ['menuPriceFileProcessing'],
@@ -179,7 +221,7 @@ const routes: Routes = [
   },
   {
     path: 'settings',
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [canActivateWithValidAuthentication, canActivateWithValidSelectedCustomerRegionAndAcceptedTerms],
     loadChildren: () => import('@hcworkspace/sxui/settings/feature').then((m) => m.SxuiSettingsFeatureModule),
     data: {
       menuType: menuType.home,
@@ -203,8 +245,6 @@ const routes: Routes = [
 ];
 
 @NgModule({
-  providers: [RedirectGuard],
-  declarations: [RedirectGuard],
   imports: [BrowserModule, RouterModule.forRoot(routes, {})],
   exports: [RouterModule],
 })

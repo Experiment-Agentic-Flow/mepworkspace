@@ -9,8 +9,14 @@ import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { StateService } from '../../../application-services/state.service';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
+import { MockService } from 'ng-mocks';
+import { signal } from '@angular/core';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('TakeoffAuditTrailGridConfig', () => {
+  const featureFlagsApi = MockService(FeatureFlagsApi,{
+    getFlagStatus: () => signal(false),
+  });
   const catalogNaMechanical: CatalogTranslated[] = [
     {
       key: 'BuildingData',
@@ -33,9 +39,6 @@ describe('TakeoffAuditTrailGridConfig', () => {
   const stateServiceStub = {
     get selectedEstimate$() {
       return of();
-    },
-    get isAutomaticFittingsEnabled$() {
-      return of(false);
     },
   };
 
@@ -61,6 +64,7 @@ describe('TakeoffAuditTrailGridConfig', () => {
             },
           }),
         },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         {
           provide: TakeoffAuditTrailGridNaElectricalConfig,
           useFactory: () => ({
@@ -197,9 +201,7 @@ describe('TakeoffAuditTrailGridConfig', () => {
         isModelBased: testCase.isModelBased,
       };
       jest.spyOn(stateService, 'selectedEstimate$', 'get').mockReturnValue(of(estimate as HcuiEstimate));
-      jest.spyOn(stateService, 'isAutomaticFittingsEnabled$', 'get').mockReturnValue(
-        of(testCase.isAutomaticFittingsEnabled)
-      );
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(testCase.isAutomaticFittingsEnabled));
 
       const gridConfigFactory = TestBed.inject(TakeoffAuditTrailGridConfigFactory);
       const result = gridConfigFactory.getOriginValues();

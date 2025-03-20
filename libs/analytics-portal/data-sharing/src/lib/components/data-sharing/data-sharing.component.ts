@@ -8,6 +8,7 @@ import { ProfilesService } from '../../services/profiles.service';
   selector: 'mep-data-sharing',
   templateUrl: './data-sharing.component.html',
   styleUrls: ['./data-sharing.component.scss'],
+  standalone: false
 })
 export class DataSharingComponent implements OnInit, OnDestroy {
   constructor(

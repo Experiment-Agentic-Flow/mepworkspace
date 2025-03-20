@@ -23,5 +23,6 @@ import { Component } from '@angular/core';
       ></mep-point-style-viewer>
     </div>
   `,
+  standalone: false
 })
 export class PointStyleTemplateComponent {}

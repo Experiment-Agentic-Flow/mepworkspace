@@ -14,7 +14,8 @@
     "enterName": "Enter View Name",
     "nameRequired": "Name is required",
     "saveView": "Save View",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "successMessage": "Your view \"{{viewName}}\" has been saved."
   },
   "discardDialog":{
     "discardChanges": "Discard Changes",

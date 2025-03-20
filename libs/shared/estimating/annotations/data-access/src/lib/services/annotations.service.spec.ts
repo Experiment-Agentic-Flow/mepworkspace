@@ -8,13 +8,11 @@ import {
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { ANNOTATIONS_BASE_URI } from '@hcworkspace/shared/estimating/annotations/tokens';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { AnnotationsConfig } from '../config/annotations.config';
 import { AnnotationsService } from './annotations.service';
 
 describe('AnnotationsService', () => {
   const config: AnnotationsConfig = <any>{};
-  const logsFacadeStub = {};
 
   const annotationsBaseUri = 'http://annotations.service/annotationservice';
 
@@ -25,7 +23,6 @@ describe('AnnotationsService', () => {
         AnnotationsService,
         { provide: ANNOTATIONS_BASE_URI, useValue: annotationsBaseUri },
         { provide: AnnotationsConfig, useFactory: () => config },
-        { provide: LogsFacade, useFactory: () => logsFacadeStub },
       ],
     })
   );
@@ -167,20 +164,6 @@ describe('AnnotationsService', () => {
     });
   });
 
-  describe('saveNonTakeoffAnnotationGroup', () => {
-    it('should call the annotations service with the non-takeoff annotation group to add or modify', () => {
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
-      const expected = <any>{ id: 'test' };
-
-      subject.saveNonTakeoffAnnotationGroup(expected).subscribe();
-
-      const req = httpTestingController.expectOne(`${annotationsBaseUri}/annotations/nontakeoffannotations`);
-      expect(req.request.method).toEqual('POST');
-      expect(req.request.body).toEqual(expected);
-    });
-  });
-
   describe('updateLinkedViewAnnotation', () => {
     it(`should call the annotations service with the linked view to update
       and the transform matrix with its viewpoint and return both the linked view annotation group and its partner group`, () => {
@@ -265,22 +248,6 @@ describe('AnnotationsService', () => {
       subject.setAnnotationsVisibilityByGroupIds(groupIds, false).subscribe();
 
       const req = httpTestingController.expectOne(`${annotationsBaseUri}/annotations/visibility-by-groupids`);
-      expect(req.request.method).toEqual('POST');
-      expect(req.request.body).toEqual(expected);
-    });
-  });
-
-  describe('cloneAndUnlinkAnnotations', () => {
-    it("should call the annotations service with the new and old drawing ID's", () => {
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
-      const originalDrawingId = 'originalId';
-      const revisedDrawingId = 'revisedId';
-      const expected = { newDrawingId: originalDrawingId, oldDrawingId: revisedDrawingId };
-
-      subject.cloneAndUnlinkAnnotations(originalDrawingId, revisedDrawingId).subscribe();
-
-      const req = httpTestingController.expectOne(`${annotationsBaseUri}/annotations/cloned-unlinked-annotations`);
       expect(req.request.method).toEqual('POST');
       expect(req.request.body).toEqual(expected);
     });

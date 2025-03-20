@@ -4,7 +4,11 @@
 
 import { Component, Input } from '@angular/core';
 
-@Component({ selector: 'dx-tooltip', template: '<ng-content></ng-content>' })
+@Component({
+  selector: 'dx-tooltip',
+  template: '<ng-content></ng-content>',
+  standalone: false,
+})
 export class DxTooltipTestDoubleComponent {
   @Input() target;
   @Input() hideEvent;
@@ -14,4 +18,5 @@ export class DxTooltipTestDoubleComponent {
   @Input() position;
   @Input() visible;
   @Input() hideOnOutsideClick;
+  @Input() wrapperAttr;
 }

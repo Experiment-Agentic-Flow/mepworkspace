@@ -17,19 +17,30 @@ describe('Aptrinsic Service', () => {
   it('should call window track', () => {
     const aptrinsicService: AptrinsicService = TestBed.inject(AptrinsicService);
     window['aptrinsic'] = () => {};
-    const aptrinsicSpy = spyOn(window as any, 'aptrinsic').and.callFake(() => {});
+    const aptrinsicSpy = jest
+      .spyOn(
+        window as unknown as { aptrinsic: (action: string, event: object, properties: object) => void },
+        'aptrinsic'
+      )
+      .mockImplementation(() => {});
     aptrinsicService.initializeGainsight('product-key');
 
-    aptrinsicService.aptrinsicTrack(<any>{}, <any>{});
+    const event = { eventName: 'testEvent' };
+    const properties = { property1: 'value1' };
 
-    expect(aptrinsicSpy).toHaveBeenCalledWith('track', <any>{}, <any>{});
+    aptrinsicService.aptrinsicTrack(event, properties);
+
+    expect(aptrinsicSpy).toHaveBeenCalledWith('track', event, properties);
   });
 
   it('should NOT track when gainsight has not been initialised', () => {
     const aptrinsicService: AptrinsicService = TestBed.inject(AptrinsicService);
     window['aptrinsic'] = undefined;
 
-    aptrinsicService.aptrinsicTrack(<any>{}, <any>{});
+    const event = { eventName: 'testEvent' };
+    const properties = { property1: 'value1' };
+
+    aptrinsicService.aptrinsicTrack(event, properties);
 
     expect(window['aptrinsic']).toBeUndefined();
   });
@@ -37,19 +48,28 @@ describe('Aptrinsic Service', () => {
   it('should call window kcb', () => {
     const aptrinsicService: AptrinsicService = TestBed.inject(AptrinsicService);
     window['aptrinsic'] = () => {};
-    const aptrinsicSpy = spyOn(window as any, 'aptrinsic').and.callFake(() => {});
+    const aptrinsicSpy = jest
+      .spyOn(
+        window as unknown as { aptrinsic: (action: string, event: object, properties: object) => void },
+        'aptrinsic'
+      )
+      .mockImplementation(() => {});
+
     aptrinsicService.initializeGainsight('api-url', 'product-key');
 
-    aptrinsicService.aptrinsicBot(<any>{}, <any>{});
+    aptrinsicService.aptrinsicBot({}, {});
 
-    expect(aptrinsicSpy).toHaveBeenCalledWith('kcb', <any>{}, <any>{});
+    expect(aptrinsicSpy).toHaveBeenCalledWith('kcb', {}, {});
   });
 
   it('should NOT call window bot when gainsight has not been initialised', () => {
     const aptrinsicService: AptrinsicService = TestBed.inject(AptrinsicService);
     window['aptrinsic'] = undefined;
 
-    aptrinsicService.aptrinsicBot(<any>{}, <any>{});
+    const event = { eventName: 'testEvent' };
+    const properties = { property1: 'value1' };
+
+    aptrinsicService.aptrinsicTrack(event, properties);
 
     expect(window['aptrinsic']).toBeUndefined();
   });
@@ -57,7 +77,12 @@ describe('Aptrinsic Service', () => {
   it('should call window identify', () => {
     const aptrinsicService: AptrinsicService = TestBed.inject(AptrinsicService);
     window['aptrinsic'] = () => {};
-    const aptrinsicSpy = spyOn(window as any, 'aptrinsic').and.callFake(() => {});
+    const aptrinsicSpy = jest
+      .spyOn(
+        window as unknown as { aptrinsic: (action: string, event: object, properties: object) => void },
+        'aptrinsic'
+      )
+      .mockImplementation(() => {});
     aptrinsicService.initializeGainsight('product-key');
 
     const userFields = new GainsightUser();
@@ -99,7 +124,7 @@ describe('Aptrinsic Service', () => {
       aptrinsicService.initializeGainsight('product-key');
       window['aptrinsic']();
 
-      expect(window['aptrinsic'].q).toEqual([jasmine.any(Object)]);
+      expect(window['aptrinsic'].q).toEqual([expect.any(Object)]);
     });
 
     it('should set the product key on the aptrinsic and should have fullDomainCookie set on true', () => {
@@ -119,19 +144,21 @@ describe('Aptrinsic Service', () => {
       const productKey = 'product-key';
       const aptrinsicService: AptrinsicService = TestBed.inject(AptrinsicService);
 
-      spyOn(document, 'createElement').and.returnValue(<any>{ src: '', type: '', async: false });
-      const pageElement = { appendChild: jasmine.createSpy('appendChild') };
-      spyOn(document, 'getElementsByTagName').and.returnValue(<any>[pageElement]);
+      jest.spyOn(document, 'createElement').mockReturnValue(<any>{ src: '', type: '', async: false });
+      const pageElement = { appendChild: jest.fn() } as any;
+      jest.spyOn(document, 'getElementsByTagName').mockReturnValue(<any>[pageElement]);
 
       // Act
       aptrinsicService.initializeGainsight(productKey);
 
       // Assert
-      expect(pageElement.appendChild).toHaveBeenCalledWith({
-        src: `https://web-sdk.aptrinsic.com/api/aptrinsic.js?a=${productKey}`,
-        type: 'text/javascript',
-        async: true,
-      });
+      expect(pageElement.appendChild).toHaveBeenCalledWith(
+        expect.objectContaining({
+          src: `https://web-sdk.aptrinsic.com/api/aptrinsic.js?a=${productKey}`,
+          type: 'text/javascript',
+          async: true,
+        })
+      );
     });
   });
 });

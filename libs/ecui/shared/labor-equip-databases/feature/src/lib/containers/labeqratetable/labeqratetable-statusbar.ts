@@ -1,5 +1,6 @@
 import { ViewColumnInfo, ViewState } from "@hcworkspace/ecui/ui-common";
-import { DataType, DataTypeUtils, FieldPath, FormatParse } from "@hcworkspace/ecui/utils-common";
+import { DataTypeUtils, FieldPath, FormatParse } from "@hcworkspace/ecui/utils-common";
+import { DataType } from "@hcworkspace/ecui/utils-common-model";
 import { LabEqRateTable, LabEqRateTableMemberRow } from "./labeqratetable-viewrec-manager";
 
 

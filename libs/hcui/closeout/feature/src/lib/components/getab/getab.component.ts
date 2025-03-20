@@ -6,13 +6,14 @@ import { DxDataGridComponent } from 'devextreme-angular/ui/data-grid';
 import { GridRowManagerService, NewRowConfig } from '@hcworkspace/shared/legacy/utils-common';
 import { GeneralExpensePayloadModel, GeneralExpenseViewModel } from '@hcworkspace/hcui/closeout/data-access';
 import { getBrowserCultureLang, TranslocoService } from '@ngneat/transloco';
-import { CloseoutStateService } from '../../application-services/closeout-state.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Component({
   selector: 'mep-getab',
   templateUrl: './getab.component.html',
   styleUrls: ['./getab.component.scss'],
   providers: [GridRowManagerService],
+  standalone: false
 })
 export class GetabComponent {
   @ViewChild('generalExpenseGrid') dataGrid: DxDataGridComponent;
@@ -79,9 +80,9 @@ export class GetabComponent {
   constructor(
     private closeoutFacade: CloseoutFacade,
     @Inject(LOCALE_ID) public locale: string,
-    private stateService: CloseoutStateService,
     private gridService: GridRowManagerService<GeneralExpenseViewModel>,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private featureFlagApi: FeatureFlagsApi
   ) {
     // Multiple users editing the same list of items will keep overwiting each others changes as we only
     // publish our local snapsnot of state without updating from the server.
@@ -112,9 +113,8 @@ export class GetabComponent {
   }
 
   ngAfterViewInit() {
-    const isUkLicenseFlag$ = this.stateService.featureFlagData$.pipe(map((data) => data.TruEst_UKLicense));
-    isUkLicenseFlag$.pipe(take(1)).subscribe((isUkFlag) => {
-      if (isUkFlag) {
+    this.featureFlagApi.isUkLicenseFlag$.pipe(take(1)).subscribe((isUKLicense) => {
+      if (isUKLicense) {
         this.dataGrid.instance.columnOption('tax', 'visible', false);
         this.dataGrid.instance.columnOption('overhead', 'visible', false);
       }

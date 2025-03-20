@@ -5,7 +5,7 @@
   "itemDescriptionAndSizeMustBeUniqueShort": "La combinaison de la description et de la dimension doit être unique",
   "laborGreater": "La main d'œuvre doit être une valeur égale à 0.000 ou plus",
   "itemDescriptionRequired": "La description est requise",
-  "priceValidationMessage": "Le prix doit être un nombre compris entre 0.00 et 99999.00",
+  "priceValidationMessage": "Prix net défini doit être un nombre supérieur ou égal à 0.00",
   "grid": {
     "source": "Source",
     "catalogueNumber": "Référence catalogue",
@@ -44,6 +44,6 @@
     "takeoff": "Ajouter",
     "createItem": "Créer un article",
     "createAndTakeoffTitle": "Créer et ajouter un article d'estimation",
-    "customItemTitle": "Créer et ajouter un article"    
+    "customItemTitle": "Créer et ajouter un article"
   }
 }

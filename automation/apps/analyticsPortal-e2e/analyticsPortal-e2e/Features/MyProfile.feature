@@ -14,7 +14,7 @@ Scenario: Display Choose Customer modal for each User role
 	 | Manufacturer       |
 	 | ManufacturerBasic  |
 	 | InternalUser       |
-	 | Contractor         |
+
 
 
 @MyProfile

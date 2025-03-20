@@ -28,7 +28,7 @@ Scenario: Estimator uses Add To Run to add a point of a Length based Trade Servi
    Given the estimator for <regionIndustry> has logged in
    And the estimator creates a project, estimate and uploads a drawing
    And the estimator takeoff and commit a length based Trade Service from takeoff panel in Primary Application Window
-   When the estimator adds a point to a the length annotation
+   When the estimator adds a point to the length annotation
    Then the updated details for the length increased by add to run are displayed in audit trail
     
      Examples:
@@ -39,7 +39,7 @@ Scenario: Estimator uses Add Point to insert a point in a Length based Trade Ser
    Given the estimator for <regionIndustry> has logged in
    And the estimator creates a project, estimate and uploads a drawing
    And the estimator takeoff and commit a length based Trade Service from takeoff panel in Primary Application Window
-   When the estimator Adds Point in a the length annotation
+   When the estimator Adds Point into the length annotation
    Then the updated details for the length with add point are displayed in audit trail
 
         Examples:

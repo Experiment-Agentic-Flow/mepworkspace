@@ -22,7 +22,7 @@ describe('AboutDialogComponent', () => {
     mockAboutDialogFacade = {
       closeWindow: jest.fn(),
       getUserData: jest.fn().mockReturnValue(of({ item1: 'testuser@trimble.com', item2: '2.0.0' })),
-      openUrl: jest.fn(),
+      openUrl: jest.fn().mockReturnValue(of(null)),
     };
 
     acrylicSurfaceService = {
@@ -50,7 +50,7 @@ describe('AboutDialogComponent', () => {
 
   it('should initialize with default values', () => {
     expect(component.data.companyName).toEqual('Trimble Inc.');
-    expect(component.data.copyrights).toEqual('© Copyright 2024, Trimble Inc.');
+    expect(component.data.copyrights).toEqual('© Copyright 2025, Trimble Inc.');
     expect(component.data.productName).toEqual('SysQue Electrical');
     expect(component.version).toEqual('2.0.0');
   });

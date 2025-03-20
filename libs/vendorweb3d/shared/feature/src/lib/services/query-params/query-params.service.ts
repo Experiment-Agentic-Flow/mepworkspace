@@ -14,7 +14,7 @@ export class QueryParamsService {
     this.router.navigate([], { queryParams });
   }
 
-  setFilterQuery(value: string, key: any) {
+  setFilterQuery(value: string, key: string | null | boolean) {
     this.router.navigate([], {
       queryParams: { [value]: key, mode: 'filter', showCategories: null, path: null },
       queryParamsHandling: 'merge',

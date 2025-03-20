@@ -258,7 +258,6 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
       _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectPoint);
       _waitHelper.PowerNap("large");
-      _waitHelper.PowerNap("large");
     }
 
     [Then(@"the estimator merges the unlinked count into itself")]
@@ -287,6 +286,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _manualCountHelper.DrawTwoUnlinkedAnnotationGroups("UnlinkedManualCount", manualCountGroup1, "UnlinkedManualCount", manualCountGroup2);
       _manualCountHelper.MergeManualCountAnnotation(85, 85, manualCountMerge);
+      _waitHelper.PowerNap("large");
       _manualCountHelper.ManualCountPropertiesValidation(_expectedStyleData, _expectedAnnotationType, _expectedLinkState, _basicDraw5Points);
     }
 
@@ -296,10 +296,13 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
       PointCoords[] uncountedPoint = { new(150, 85) };
 
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(uncountedPoint);
+      _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
       _graphicalTakeoffAnnotationSidePanelPage.WaitForIncludeInCheckBoxToBeVisible();
       _graphicalTakeoffAnnotationSidePanelPage.ClickIncludeInCheckBox();
+      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(uncountedPoint);
       _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
+      _waitHelper.PowerNap("large");
       Assert.Equal(_uncountUnlinkedManualPoint.totalCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalManualCount());
       _graphicalTakeoffAnnotationSidePanelPage.WaitForIncludeInCheckBoxToBeVisible();
       Assert.False(_graphicalTakeoffAnnotationSidePanelPage.ReturnIsSelectedIncludeInCheckbox());
@@ -401,13 +404,16 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
       PointCoords[] fivePointDrawCoords = { new(85, 85), new(100, 85), new(150, 85), new(200, 85), new(250, 85) };
       PointCoords[] xyPointCoordsAddToRun = { new(300, 150) };
       PointCoords[] lastManualCountPoint = { new(250, 85) };
-
+      PointCoords[] selectCoords = { new(85, 85) };
       _expectedStyleData = _defaultStyleData;
       _expectedAnnotationType = _typeManualCount;
       _expectedLinkState = _unlinkedState;
 
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _manualCountHelper.DrawUnlinkedManualCountAnnotation(fivePointDrawCoords);
+      ;
+
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(150, 85, "addToRun");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoordsAddToRun);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(300, 85, "undo");
@@ -478,7 +484,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
     [Then(@"the estimator deletes a point and verifies the updated total count")]
     public void ThenTheEstimatorDeletesAPointAndVerifiesTheUpdatedTotalCount()
     {
-      PointCoords[] pointSelectCoords = { new(100, 85) };
+      PointCoords[] pointSelectCoords = { new(105, 85) };
 
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(200, 200, "delete");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(pointSelectCoords);
@@ -552,7 +558,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedManualCount.BasicDraw
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _manualCountHelper.DrawUnlinkedManualCountAnnotation(fivePointDrawCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(lastManualCountPoint);
-      _graphicalTakeoffAnnotationSidePanelHelper.SelectUpdatedStyleByNameFromAnnotationPropertiesSidePanel();
+      _graphicalTakeoffAnnotationSidePanelHelper.SelectUpdatedStyleByNameFromAnnotationPropertiesSidePanel("Default");
       _canvasLayerHelper.SelectUpdatedLayerByNameFromAnnotationPropertiesSidePanel("Default");
       _waitHelper.PowerNap("large");
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();

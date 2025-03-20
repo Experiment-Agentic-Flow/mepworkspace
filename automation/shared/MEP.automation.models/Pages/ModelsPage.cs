@@ -9,20 +9,23 @@ namespace liveCount_e2e.Pages.Models
 {
   public class ModelsPage : BasePageModel
   {
-    public ModelsPage(WebDriverManager webDriverManager) : base(webDriverManager)
+    private WaitHelper _waitHelper;
+
+    public ModelsPage(WebDriverManager webDriverManager, WaitHelper waitHelper) : base(webDriverManager)
     {
+      _waitHelper = waitHelper;
     }
 
     #region // By Locators
 
     private By _byAddModelButton = By.Id("add-models-button");
-    private By _byAddModelConfirmButton = By.Id("continue-confirm");
+    private By _byAddModelConfirmButtonInAddModelDialog = By.Id("continue-confirm");
     private By _byAddModelContinueButton = By.CssSelector("div[class='showPanel'] [id='continue-confirm']");
+    private By _byAddModelConfirmButton = By.Id("add-model-confirm");
     private By _byModelFilesAddModelDialog = By.CssSelector("label[class=\"file-item-label\"]");
     private By _byModelNameCell = By.CssSelector("td div[data-test-field=\"name\"]");
     private By _byRootFolderAddModelDialog = By.ClassName("root-folder");
     private By _byItemTypeCheckboxes = By.CssSelector("#item-Types>label");
-    private By _byPropertyCheckboxes = By.ClassName("propertyListItems-shared");
     private By _byPropertiesSearchTextInput = By.ClassName("dx-texteditor-input");
     private By _byAddTakeoffQuantityContainer = By.Id("addTakeoffQuantityContainer");
     private By _byTakeoffQuantityCheckboxes = By.ClassName("add-takeoff-quantity-label");
@@ -37,22 +40,27 @@ namespace liveCount_e2e.Pages.Models
     private By _byNoModelMessage = By.ClassName("infographic-container");
     private By _byCancelDelete = By.Id("modalCancel");
     private By _ModelsRows = By.ClassName("thumbnail-body");
-
+    private By _byBackButton = By.Id("go-back");
+    private By _bySelectPropertiesCheckboxesSelected = By.CssSelector("tr[aria-selected='true'] [data-test-field='name']");
+    
     #endregion // By Locators
 
     #region // Methods
 
     public void ClickAddModelButton() => ActionsHelper.Click(_byAddModelButton);
+    public void ClickBackButton() => ActionsHelper.Click(_byBackButton);
 
-    public void ClickAddModelConfirmButton() => ActionsHelper.Click(_byAddModelConfirmButton);
+    public void ClickAddModelConfirmButtonInAddModelDialog() => ActionsHelper.Click(_byAddModelConfirmButtonInAddModelDialog);
 
     public void ClickAddModelContinueButton() => ActionsHelper.Click(_byAddModelContinueButton);
+
+    public void ClickAddModelConfirmButton() => ActionsHelper.Click(_byAddModelConfirmButton);
 
     public string ReturnModelName(int index) => ActionsHelper.ReturnText(_byModelNameCell, index);
 
     public void SelectAModelFileFromAddModelDialog(int index) => ActionsHelper.Click(_byModelFilesAddModelDialog, index);
 
-    public void SelectRootFolderAddModelDialog() => ActionsHelper.Click(_byRootFolderAddModelDialog); 
+    public void SelectRootFolderAddModelDialog() => ActionsHelper.Click(_byRootFolderAddModelDialog);
 
     public void WaitForModelNameToBeVisible(string modelName)
     {
@@ -86,9 +94,20 @@ namespace liveCount_e2e.Pages.Models
       }
     }
 
+    /*    public void SelectOrDeselectAPropertyCheckboxByValue(string property)
+        {
+          ActionsHelper.ClickOnEqualText(_byPropertyCheckboxes, property);
+        }*/
+
     public void SelectOrDeselectAPropertyCheckboxByValue(string property)
     {
-      ActionsHelper.ClickOnEqualText(_byPropertyCheckboxes, property);
+      By titleLocator = By.XPath($"//td[@class='read-only-cell' and contains(., '{property}')]");
+
+      if (ActionsHelper.IsElementDisplayed(titleLocator))
+      {
+        By _byPropertyCheckboxes = By.XPath($"//td[@class='read-only-cell' and div[@title='Volume' or @title='Layer1.Material' or @title='NetVolume' or @title='NetSideArea' or @title='Length' or @title='Assembly Description' or @title='Application' or @title='Area']]/preceding-sibling::td[1]");
+        ActionsHelper.Click(_byPropertyCheckboxes);
+      }
     }
 
     public void SearchPropertiesByName(string propertyName)
@@ -103,6 +122,7 @@ namespace liveCount_e2e.Pages.Models
       for (int i = 0; i < properties.Length; i++)
       {
         SearchPropertiesByName(properties[i]);
+        _waitHelper.PowerNap("large");
         SelectOrDeselectAPropertyCheckboxByValue(properties[i]);
       }
     }
@@ -128,20 +148,21 @@ namespace liveCount_e2e.Pages.Models
     public void ClickApplyFieldsButton() => ActionsHelper.Click(_byApplyButton);
 
     //Map the properties to takeoff quantities
-    public void MapPropertiesToTakeoffQuantities(string[] properties)
+    public void MapPropertiesToTakeoffQuantities(string[] properties, int[] index)
     {
-      ClickTakeoffQuantityTextBox();
-      SelectPropertiesMappingDropdownItem(properties);
+      for (int i = 0; i < properties.Length; i++)
+      {
+        ClickTakeoffQuantityTextBox(index[i]);
+        _waitHelper.PowerNap("medium");
+        SelectPropertiesMappingDropdownItem(properties[i]);
+      }
     }
 
-    public void ClickTakeoffQuantityTextBox() => ActionsHelper.Click(_byTakeoffQuantityTextBox);
+    public void ClickTakeoffQuantityTextBox(int index) => ActionsHelper.Click(_byTakeoffQuantityTextBox, index);
 
-    public void SelectPropertiesMappingDropdownItem(string[] properties)
+    public void SelectPropertiesMappingDropdownItem(string property)
     {
-      foreach (string property in properties)
-      {
-        ActionsHelper.ClickOnEqualText(_byPropertiesMappingDropdown, property);
-      }
+      ActionsHelper.ClickOnEqualText(_byPropertiesMappingDropdown, property);
     }
 
     public void ClickPropertyStructureDropdown() => ActionsHelper.Click(_byPropertyStructureDropdown);
@@ -177,6 +198,12 @@ namespace liveCount_e2e.Pages.Models
 
     public void ClickOnFirstModelThumbnail() => ActionsHelper.Click(_ModelsRows, index: 0);
 
+    public void ClearPropertiesSearchTextInput() => ActionsHelper.Clear(_byPropertiesSearchTextInput);
+    public List<string> GetSelectedValuesofSelectPropertiesCheckboxes()
+    {
+      List<string> selectedValuesofSelectPropertiesCheckboxes = ActionsHelper.ReturnTextFromWebElementsCollection(_bySelectPropertiesCheckboxesSelected);
+      return selectedValuesofSelectPropertiesCheckboxes;
+    }
     #endregion // Methods
   }
 }

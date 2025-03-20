@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { BehaviorSubject, firstValueFrom } from 'rxjs';
+import { BehaviorSubject, firstValueFrom, of } from 'rxjs';
 import { CategoryScopeFacade } from './category-scope-facade';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { TooltipItem } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tooltip-item';
@@ -126,7 +126,6 @@ describe('CategoryScopeFacade', () => {
       updateDispatchLocalStorage: jest.fn(),
     };
     backendServiceMock = {
-      downloadFitting: jest.fn(),
       setRemoveDefaultFitting: jest.fn(),
       enableDisableFitting: jest.fn(),
       deleteItem: jest.fn(),
@@ -472,12 +471,31 @@ describe('CategoryScopeFacade', () => {
     expect(result).toEqual(expect.arrayContaining([expect.objectContaining({ text: 'Copy' })]));
   });
 
-  it('should call backendService.downloadFitting with the correct item when downloadFitting is called', () => {
+  it('should call backendService.downloadFitting with item and selected system when downloadFitting is called and release version is not 11.4', () => {
+    // Arrange
     const itemId: string = '';
+    const selectedSystem: string = 'selectedSystem';
+    const releasdeVersion: string = '11.4.1';
+    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync').mockResolvedValue(Promise.resolve(true));
 
-    facade.downloadFitting(itemId);
+    // Act
+    facade.downloadFitting(itemId, releasdeVersion, selectedSystem);
 
-    expect(backendServiceMock.downloadFitting).toHaveBeenCalledWith(itemId);
+    // Assert
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.DownloadFitting, [itemId, selectedSystem]);
+  });
+
+  it('should call backendService.downloadFitting only with item when downloadFitting is called and release version is 11.4', () => {
+    // Arrange
+    const itemId: string = '';
+    const releasdeVersion: string = '11.4';
+    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync').mockResolvedValue(Promise.resolve(true));
+
+    // Act
+    facade.downloadFitting(itemId, releasdeVersion);
+
+    // Assert
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.DownloadFitting, [itemId]);
   });
 
   it('should get tooltip item info', () => {
@@ -629,17 +647,23 @@ describe('CategoryScopeFacade', () => {
   });
 
   it('should send request in backend service when sendDrawingOptions is called', () => {
+    // Arrange
     const drawingObject: DockableDrawingObject = {
       systemSelected: 'test1',
       categorySelected: 'test2',
       itemName: 'item',
     };
 
-    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync');
+    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync').mockReturnValue(of(true));
 
-    facade.sendDrawingOptions(GlobalConstants.DrawingCommand, drawingObject);
+    // Act
+    const result = facade.sendDrawingOptions(GlobalConstants.DrawingCommand, drawingObject);
 
+    // Assert
     expect(spy).toHaveBeenCalledWith(GlobalConstants.DrawingCommand, [drawingObject]);
+    result.subscribe((res) => {
+      expect(res).toBeTruthy();
+    });
   }); 
 
   it('should call backendService.setRemoveDefaultFitting when setRemoveDefaultFitting is called', () => {
@@ -1259,12 +1283,12 @@ describe('CategoryScopeFacade', () => {
   it('should call backendService.messageHandler.sendRequestAsync with "ShowReportIssue"', () => {
     // Arrange
     const fittingId = '344';
-    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync');
+    const spy = jest.spyOn(backendServiceMock.messageHandler, 'sendRequestAsync').mockReturnValue(Promise.resolve(true));
 
     // Act
     facade.showReportIssue(fittingId);
 
     // Assert
-    expect(spy).toHaveBeenCalledWith(GlobalConstants.ShowReportIssue, fittingId);
+    expect(spy).toHaveBeenCalledWith(GlobalConstants.ShowReportIssue, [fittingId]);
   });
 });

@@ -1,5 +1,7 @@
 import { Injectable } from '@angular/core';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
+  ActionType,
   AnnotationGroupType,
   AnnotationType,
   ObjectConnectionIds,
@@ -13,11 +15,12 @@ import {
   MiscFabricType,
   ObjectConnection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoService } from '@ngneat/transloco';
 import { groupBy, pull } from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import { AnnotationReverter } from './annotation.reverter';
-import CallbackInvoker from './callback-invoker';
 import Connection from './connection';
 import DataSerializer from './data-serializer';
 import Selector from './selector';
@@ -30,9 +33,12 @@ import { ObjectUtils } from './utilities.object';
 export class AnnotationDeleteProcessor {
   constructor(
     private annotationReverter: AnnotationReverter,
+    private annotationsApi: AnnotationsApi,
     private connection: Connection,
     private dataSerializer: DataSerializer,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private toastService: MepToastService,
+    private translocoService: TranslocoService,
     private utilities: Utilities
   ) {}
 
@@ -145,7 +151,7 @@ export class AnnotationDeleteProcessor {
       if (objects[0]?.takeoffId) {
         this.annotationReverter.revert();
       }
-      CallbackInvoker.invokeDeleteAnnotationCallBack(objects[0]);
+      this.annotationsApi.handleGroupDeletion(objects[0].groupId);
     }
 
     const isWorkspace =
@@ -177,10 +183,7 @@ export class AnnotationDeleteProcessor {
     const queuedObjectsToDelete = [];
 
     if (removeGroup === false && object.type === AnnotationType.line) {
-      CallbackInvoker.invokeDeletePrevented({
-        object,
-        reason: 'cannotDeleteLine',
-      });
+      this.annotationsApi.handleGroupDeletion(object.groupId);
       return null;
     }
 
@@ -195,10 +198,9 @@ export class AnnotationDeleteProcessor {
         (connectedObjects[0].multiPageId && connectedObjects.length <= 3) ||
         (object.multiDrawingLink && object.multiDrawingLink.linkRevisionId !== 'PENDING')
       ) {
-        CallbackInvoker.invokeDeletePrevented({
-          object,
-          reason: 'cannotDeleteMultiDrawingLink',
-        });
+        this.toastService.warning(
+          this.translocoService.translate('sharedAnnotations.multiPageRun.toast.deleteWarning')
+        );
         return null;
       }
 
@@ -209,10 +211,7 @@ export class AnnotationDeleteProcessor {
             groupType === AnnotationGroupType.autoCountTakeoff)) ||
           (connectedObjects.length <= 3 && groupType === AnnotationGroupType.lengthTakeoff))
       ) {
-        CallbackInvoker.invokeDeletePrevented({
-          object,
-          reason: 'cannotDeleteLastLinkedPoint',
-        });
+        this.annotationsApi.handleGroupDeletion(object.groupId);
         return null;
       }
 
@@ -230,10 +229,7 @@ export class AnnotationDeleteProcessor {
           connectedObjects.length <= 3 &&
           (groupType === AnnotationGroupType.lengthTakeoff || groupType === AnnotationGroupType.lineHighlighter)
         ) {
-          CallbackInvoker.invokeDeletePrevented({
-            object,
-            reason: 'cannotDeleteAnyMoreIndividualPoints',
-          });
+          this.annotationsApi.handleGroupDeletion(object.groupId);
           return null;
         }
 
@@ -267,10 +263,13 @@ export class AnnotationDeleteProcessor {
 
     ObjectUtils.destroy(selectedGroup);
 
-    CallbackInvoker.invokeDeleteLinkedViewsCallBack(
-      selectedGroup[0].groupId,
-      selectedGroup[0].linkedView.linkedViewPartnerGroupId
-    );
+    this.annotationsApi.persistGroups({
+      groupsToCreate: [],
+      groupsToUpdate: [],
+      groupIdsToDelete: [selectedGroup[0].groupId, selectedGroup[0].linkedView.linkedViewPartnerGroupId],
+      takeoffIdsToDelete: [],
+      actionType: ActionType.linkedViewDelete,
+    });
 
     return true;
   }

@@ -13,7 +13,10 @@ import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { Paginated, PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 import { Router } from '@angular/router';
 
-@Directive({ selector: '[mepSpinner]' })
+@Directive({
+  selector: '[mepSpinner]',
+  standalone: false
+})
 class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
   @Input() mepSpinnerSize;
@@ -38,7 +41,6 @@ describe('PurchaseListsComponent', () => {
   const mockSelectProject = {
     id: '1',
     projectName: 'Westminster Building',
-    managerName: 'Tom Green',
     formattedAddress: '123 A St. Beverly Hills, CA 90210',
     createdAt: new Date('01 July 2001').toDateString(),
     startDate: new Date('17 July 2001').toDateString(),

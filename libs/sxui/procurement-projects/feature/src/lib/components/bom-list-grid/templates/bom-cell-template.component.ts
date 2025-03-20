@@ -46,6 +46,7 @@ import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-
       }
     `,
   ],
+  standalone: false
 })
 export class BomCellTemplateComponent {
   constructor(private router: Router, private projectsFacade: SxuiProjectsFacade) {}

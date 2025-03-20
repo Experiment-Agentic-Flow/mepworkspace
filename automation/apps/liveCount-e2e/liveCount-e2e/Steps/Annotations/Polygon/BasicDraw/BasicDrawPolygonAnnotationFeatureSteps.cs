@@ -210,6 +210,7 @@ namespace liveCount_e2e.Steps.Annotations.Polygon.BasicDraw
     public void ThenTheEstimatorCopyAndPastesThePolygonOnADifferentDrawing()
     {
       PointCoords[] selectPolygonCoords = { new(540, 515) };
+      PointCoords[] deSelectPolygonCoords = { new(85, 85) };
 
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(150, 150, "copy");
       _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
@@ -219,6 +220,7 @@ namespace liveCount_e2e.Steps.Annotations.Polygon.BasicDraw
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       _waitHelper.PowerNap("large");
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(500, 500, "paste");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectPolygonCoords);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPolygonCoords);
       _assertHelper.CanvasStylePropertiesAssertHelper(_customStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
@@ -360,6 +362,8 @@ namespace liveCount_e2e.Steps.Annotations.Polygon.BasicDraw
       PointCoords[] selectPolygonCoords = { new(150, 150) };
 
       _canvasSetupHelper.SetScale(_imperialScales.threeSixteenthToOne, "canvas");
+      // small sleep for updated scale to be applied
+      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPolygonCoords);
       _assertHelper.PolygonAssertHelper(_areaPerimeterScaleUpdateCanvas);
     }

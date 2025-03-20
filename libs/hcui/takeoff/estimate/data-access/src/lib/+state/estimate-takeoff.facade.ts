@@ -1,14 +1,14 @@
 import { Injectable } from '@angular/core';
 import { ContentItemSize } from '@hcworkspace/data-models/estimate-models';
+import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import * as EstimateTakeoffActions from './estimate-takeoff.actions';
+import { Observable } from 'rxjs';
 import * as EstimateTakeoffBroadcastActions from './estimate-takeoff-broadcast.actions';
+import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import * as fromEstimateTakeoff from './estimate-takeoff.reducer';
 import { estimateTakeoffQuery } from './estimate-takeoff.selectors';
-import { Actions, ofType } from '@ngrx/effects';
-import { Observable } from 'rxjs';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 
 @Injectable({
   providedIn: 'root',
@@ -19,8 +19,11 @@ export class EstimateTakeoffFacade {
   isAuditTrailLoaded$ = this.store.select(estimateTakeoffQuery.getIsAuditTrailLoaded);
   isLineItemCreated$ = this.store.select(estimateTakeoffQuery.getIsLineItemCreated);
   isLineItemDeleted$ = this.store.select(estimateTakeoffQuery.getIsLineItemDeleted);
-  isLineItemDuplicated$ = this.store.select(estimateTakeoffQuery.getIsLineItemDuplicated);
+  isLineItemDuplicated$ = this.store.select(estimateTakeoffQuery.getIsDuplicatedSuccessfully);
+  isDuplicatedSuccessfully = this.store.selectSignal(estimateTakeoffQuery.getIsDuplicatedSuccessfully);
+  isLineItemError = this.store.selectSignal(estimateTakeoffQuery.getIsLineItemError);
   isLineItemError$ = this.store.select(estimateTakeoffQuery.getIsLineItemError);
+  auditTrailExpandedRowDetails$ = this.store.select(estimateTakeoffQuery.getAuditTrailExpandedRowDetails);
 
   selectedLineItem$ = this.store.select(estimateTakeoffQuery.getSelectedLineItem);
   isLineItemReplaced$ = this.store.select(estimateTakeoffQuery.getIsLineItemReplaced);
@@ -70,6 +73,14 @@ export class EstimateTakeoffFacade {
     this.store.dispatch(EstimateTakeoffActions.duplicateEstimateLineItem({ lineItem }));
   }
 
+  duplicateEstimateLineItems(estimateId: string, lineItems: EstimateLineItem[]) {
+    this.store.dispatch(EstimateTakeoffActions.duplicateEstimateLineItems({ estimateId, lineItems }));
+  }
+
+  resetIsDuplicatedSuccessfully() {
+    this.store.dispatch(EstimateTakeoffActions.resetIsDuplicatedSuccessfully());
+  }
+
   setSelectedLineItem(item: EstimateLineItem) {
     this.store.dispatch(EstimateTakeoffActions.setSelectedLineItem({ item }));
   }
@@ -88,6 +99,22 @@ export class EstimateTakeoffFacade {
 
   setSelectedLineItemSize(size: string) {
     this.store.dispatch(EstimateTakeoffActions.setSelectedLineItemSize({ size }));
+  }
+
+  getAssemblyLineItemsDetails(estimateId: string, assemblyLineItemId: string) {
+    this.store.dispatch(EstimateTakeoffActions.getAssemblyLineItemDetails({ estimateId, assemblyLineItemId }));
+  }
+
+  getTypicalLineItemsDetails(estimateId: string, typicalLineItemId: string) {
+    this.store.dispatch(EstimateTakeoffActions.getTypicalLineItemDetails({ estimateId, typicalLineItemId }));
+  }
+
+  auditTrailRowUpdated(lineItemId: string) {
+    this.store.dispatch(EstimateTakeoffActions.auditTrailRowUpdated({ lineItemId }));
+  }
+
+  clearAuditTrailExpandedRowDetails() {
+    this.store.dispatch(EstimateTakeoffActions.clearAuditTrailExpandedRowDetails());
   }
 
   replaceEstimateLineItem(
@@ -116,4 +143,7 @@ export class EstimateTakeoffFacade {
     );
   }
 
+  loadTypicalItemsDialog(selectedItems: EstimateLineItem[]) {
+    this.store.dispatch(EstimateTakeoffActions.loadItemsForTypicalDialog({selectedItems: selectedItems}));
+  }
 }

@@ -12,6 +12,7 @@ import { SpinnerDirective } from './spinner.directive';
       [mepSpinnerText]="spinnerText"
     />
   `,
+  standalone: false
 })
 class TestSpinnerComponent {
   busy = false;

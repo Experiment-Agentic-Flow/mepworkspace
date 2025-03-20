@@ -7,6 +7,7 @@ import { Observable } from 'rxjs';
   selector: 'mep-job-analysis-import-button',
   templateUrl: './import-button.component.html',
   styleUrls: ['./import-button.component.scss'],
+  standalone: false
 })
 export class ImportButtonComponent implements OnInit {
   isImportCrossReferencePopUpVisible$: Observable<boolean>;

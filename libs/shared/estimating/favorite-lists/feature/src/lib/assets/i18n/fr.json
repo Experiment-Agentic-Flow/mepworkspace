@@ -2,6 +2,10 @@
   "columns": {
     "catalogNumber": "Numéro de catalogue",
     "description": "Description de l'article",
+    "installationType": "Type d'installation",
+    "material": "Matériel",
+    "color": "Couleur",
+    "finish": "Finition",
     "size": "Taille",
     "itemType": "Type d'élément",
     "manufacturer": "Fabricant",

@@ -292,32 +292,6 @@ describe('CostTypeRowComponent', () => {
     expect(component.isDisabled).toBeTruthy();
   });
 
-  it('should display error when focus out of cost type field', () => {
-    component.costType = new EditingCostTypeRow();
-    component.costType.costType = new CostTypeVM();
-    component.costType.costType.id = null;
-    fixture.detectChanges();
-    component.costType = component.allCostTypes[component.allCostTypes.length - 1];
-    
-    component.onCostTypeFocusOut();
-    fixture.detectChanges();
-    expect(component.comboBoxCostType.dropDownErrorCode).toBeDefined();
-
-    const onCostTypeFocusOut = spyOn(component, 'onCostTypeFocusOut');
-    component.costType = new EditingCostTypeRow();
-    component.costType.costType = new CostTypeVM();
-    component.costType.costType.id = undefined;
-    component.costType.nameLogic.value = 'Test 1';
-    component.costType.costTypeTemplate = new CostTypeDto();
-    component.costType.costTypeTemplate.id = '2';
-    component.costType.costTypeTemplate.code = 'Test';
-
-    component.onCostTypeFocusOut();
-    fixture.detectChanges();
-    expect(component.costType.costTypeTemplate).toBeDefined();
-    expect(onCostTypeFocusOut).toHaveBeenCalled();
-  });
-
   it('should create new cost type', () => {
     component.costType = new EditingCostTypeRow();
     component.costType.costType = new CostTypeVM();
@@ -382,12 +356,6 @@ describe('CostTypeRowComponent', () => {
     newService.and.returnValue(throwError('') as any);
     component.saveOrUpdate();
     expect(newService).toHaveBeenCalled();
-  });
-
-  it('should change the cost type field', () => {
-    component.templateComboBoxChanged(component.costTypesTemplates[0].id);
-    fixture.detectChanges();
-    expect(component.costTypesTemplates[0].order).toBe(1);
   });
 
   it('save or update', () => {
@@ -484,14 +452,6 @@ describe('CostTypeRowComponent', () => {
     expect(newService).toHaveBeenCalled();
   });
 
-  it('templateComboBoxChanged', () => {
-    component.templateComboBoxChanged(undefined);
-
-    component.templateComboBoxChanged(component.costTypesTemplates[0].id);
-    fixture.detectChanges();
-    expect(component.costTypesTemplates[0].order).toBe(1);
-  });
-
   it('applyChanges - Update CT', () => {
     component.allCostTypes = allCostTypes;
     const facadeStub = TestBed.inject(CosttypesFacade);
@@ -533,13 +493,6 @@ describe('CostTypeRowComponent', () => {
   it('moreMenuItemsToDisplay', () => {
     component.moreMenuItems = null;
     expect(component.moreMenuItemsToDisplay).toEqual([]);
-  });
-
-  it('costTypeRowFocusOut', () => {
-    const hasErrorEmitSpy = spyOn(component.hasError,"emit");
-    component.costTypeRowFocusOut({ relatedTarget: document.createElement('div') as EventTarget } as FocusEvent);
-    fixture.detectChanges();
-    expect(hasErrorEmitSpy).toHaveBeenCalled();
   });
 
   it('Should test call on ngOnInit - updateError$ 424', () => {

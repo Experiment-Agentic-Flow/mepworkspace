@@ -1,49 +1,26 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import {
-  AnnotationsFacade,
-  AnnotationsService,
-  AnnotationsState,
-} from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { EstimateLineItemService, EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { getTestScheduler, hot } from 'jasmine-marbles';
-import { StateService } from '../../../../application-services/state.service';
 import { MockService } from 'ng-mocks';
-import { Observable, of, throwError } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
 import { GraphicalTakeoffEffects } from './graphical-takeoff.effects';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-
-export default class JestHelper {
-  static spyOnAllFunctions(service: any) {
-    const methods = Object.getOwnPropertyNames(Object.getPrototypeOf(service));
-
-    methods.forEach((method) => {
-      if (typeof service[method] === 'function') {
-        jest.spyOn(service, method);
-      }
-    });
-  }
-}
 
 describe('GraphicalTakeoffEffects', () => {
+  const featureFlagsApi = MockService(FeatureFlagsApi, {
+    getFlagStatus: () => signal(false),
+  });
   let actions$: Observable<any>;
   let effects: GraphicalTakeoffEffects;
 
-  let canvasManager: CanvasManager;
-
   beforeEach(() => {
-    const stateServiceStub = {
-      userId$: of(''),
-      userName$: of(''),
-      notifyActiveAnnotationsUpdated() {},
-      featureAutomaticFittings$: of(false),
-    };
-
     const estimateTakeoffFacadeStub = {
       createLineItem(item) {},
       deleteLineItem(itemId: string) {},
@@ -74,7 +51,6 @@ describe('GraphicalTakeoffEffects', () => {
       isAnnotationGroupError$: of(false),
       deleteAnnotationGroupById() {},
       loadAnnotationsForDrawing(drawingId) {},
-      setActiveCanvasCommand(command: CanvasCommand) {},
     };
 
     const annotationsServiceStub = {
@@ -82,21 +58,14 @@ describe('GraphicalTakeoffEffects', () => {
       updateAnnotationsOnScaleChange(drawingId, scaleMultiplier) {},
     };
 
-    const estimateLineItemServiceStub = {
-      updateEstimateItemsOnScaleChange(drawingId, scaleMultiplier) {},
-    };
-
-    canvasManager = MockService(CanvasManager);
-    JestHelper.spyOnAllFunctions(canvasManager);
-
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -104,10 +73,8 @@ describe('GraphicalTakeoffEffects', () => {
         { provide: AnnotationsFacade, useFactory: () => annotationsFacadeStub },
         { provide: AnnotationsService, useFactory: () => annotationsServiceStub },
         { provide: EstimateTakeoffFacade, useFactory: () => estimateTakeoffFacadeStub },
-        { provide: EstimateLineItemService, useFactory: () => estimateLineItemServiceStub },
-        { provide: CanvasManager, useValue: canvasManager },
         { provide: MepToastService, useFactory: () => MockService(MepToastService) },
-        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         provideMockActions(() => actions$),
       ],
     });
@@ -516,263 +483,6 @@ describe('GraphicalTakeoffEffects', () => {
     });
   });
 
-  describe('deleteTakeoff', () => {
-    it('should call estimate-line-item service and annotations facade and call reloadItems on the estimate-line-item service when finished', () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const stateService = TestBed.inject(StateService);
-      annotationsFacade.currentAnnotation$ = of({ id: '1', annotations: [] } as AnnotationsState['currentAnnotation']);
-
-      jest.spyOn(estimateTakeoffFacade, 'deleteLineItem');
-      jest.spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
-      jest.spyOn(stateService, 'notifyActiveAnnotationsUpdated');
-
-      estimateTakeoffFacade.isLineItemError$ = of(false);
-      estimateTakeoffFacade.isLineItemDeleted$ = of(true);
-      annotationsFacade.isAnnotationGroupError$ = of(false);
-      annotationsFacade.isAnnotationGroupDeleted$ = of(true);
-
-      actions$ = hot('a', {
-        a: GraphicalTakeoffActions.deleteTakeoff({
-          estimateLineItemId: '123',
-          itemDescription: '',
-        }),
-      });
-
-      const effects = TestBed.inject(GraphicalTakeoffEffects);
-
-      expect(effects.deleteTakeoff$).toBeObservable(
-        hot('(a)', {
-          a: GraphicalTakeoffActions.deleteTakeoffSuccess({ estimateLineItemId: '123' }),
-        })
-      );
-
-      expect(estimateTakeoffFacade.deleteLineItem).toHaveBeenCalled();
-      expect(annotationsFacade.deleteAnnotationGroupByEstimateLineItemId).toHaveBeenCalled();
-      expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
-    });
-
-    it('should toast a success message when the line item has been deleted and the Item description is not null', () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const toastService = TestBed.inject(MepToastService);
-
-      jest.spyOn(estimateTakeoffFacade, 'deleteLineItem');
-      jest.spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
-      const toastSuccessSpy = jest.spyOn(toastService, 'success');
-
-      estimateTakeoffFacade.isLineItemError$ = of(false);
-      estimateTakeoffFacade.isLineItemDeleted$ = of(true);
-      annotationsFacade.isAnnotationGroupError$ = of(false);
-      annotationsFacade.isAnnotationGroupDeleted$ = of(true);
-
-      actions$ = hot('a', {
-        a: GraphicalTakeoffActions.deleteTakeoff({
-          estimateLineItemId: '123',
-          itemDescription: '',
-        }),
-      });
-
-      const effects = TestBed.inject(GraphicalTakeoffEffects);
-
-      expect(effects.deleteTakeoff$).toBeObservable(
-        hot('(a)', {
-          a: GraphicalTakeoffActions.deleteTakeoffSuccess({ estimateLineItemId: '123' }),
-        })
-      );
-
-      expect(toastSuccessSpy).toHaveBeenCalled();
-    });
-
-    it('should toast a generic success message when the line item has been deleted and the Item description is null', () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const toastService = TestBed.inject(MepToastService);
-      const translocoService = TestBed.inject(TranslocoService);
-
-      jest.spyOn(estimateTakeoffFacade, 'deleteLineItem');
-      jest.spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
-      const toastSuccessSpy = jest.spyOn(toastService, 'success');
-
-      estimateTakeoffFacade.isLineItemError$ = of(false);
-      estimateTakeoffFacade.isLineItemDeleted$ = of(true);
-      annotationsFacade.isAnnotationGroupError$ = of(false);
-      annotationsFacade.isAnnotationGroupDeleted$ = of(true);
-
-      actions$ = hot('a', {
-        a: GraphicalTakeoffActions.deleteTakeoff({
-          estimateLineItemId: '123',
-          itemDescription: '',
-        }),
-      });
-
-      const effects = TestBed.inject(GraphicalTakeoffEffects);
-
-      expect(effects.deleteTakeoff$).toBeObservable(
-        hot('(a)', {
-          a: GraphicalTakeoffActions.deleteTakeoffSuccess({ estimateLineItemId: '123' }),
-        })
-      );
-
-      expect(toastSuccessSpy).toHaveBeenCalledWith(
-        translocoService.translate('graphicalTakeoffFeature.deleteItem.successDeleteGeneric'),
-        'success'
-      );
-    });
-
-    it('should toast a failure message when the line item has failed to delete', () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const toastService = TestBed.inject(MepToastService);
-      const translocoService = TestBed.inject(TranslocoService);
-
-      jest.spyOn(estimateTakeoffFacade, 'deleteLineItem');
-      jest.spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
-      const toastErrorSpy = jest.spyOn(toastService, 'error');
-
-      estimateTakeoffFacade.isLineItemError$ = of(true);
-      estimateTakeoffFacade.isLineItemDeleted$ = of(false);
-      annotationsFacade.isAnnotationGroupError$ = of(false);
-      annotationsFacade.isAnnotationGroupDeleted$ = of(false);
-
-      actions$ = hot('a', {
-        a: GraphicalTakeoffActions.deleteTakeoff({
-          estimateLineItemId: '123',
-          itemDescription: '',
-        }),
-      });
-
-      const effects = TestBed.inject(GraphicalTakeoffEffects);
-
-      expect(effects.deleteTakeoff$).toBeObservable(
-        hot('(a)', {
-          a: GraphicalTakeoffActions.deleteTakeoffFailure({ message: '' }),
-        })
-      );
-
-      expect(toastErrorSpy).toHaveBeenCalledWith(
-        translocoService.translate('graphicalTakeoffFeature.deleteItem.failureDelete')
-      );
-    });
-
-    it('should toast a failure message when the line item deletes successfully but the annotation has failed to delete', () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-      const toastService = TestBed.inject(MepToastService);
-      const translocoService = TestBed.inject(TranslocoService);
-
-      jest.spyOn(estimateTakeoffFacade, 'deleteLineItem');
-      jest.spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
-      const toastErrorSpy = jest.spyOn(toastService, 'error');
-
-      estimateTakeoffFacade.isLineItemError$ = of(false);
-      estimateTakeoffFacade.isLineItemDeleted$ = of(true);
-      annotationsFacade.isAnnotationGroupError$ = of(true);
-      annotationsFacade.isAnnotationGroupDeleted$ = of(false);
-
-      actions$ = hot('a', {
-        a: GraphicalTakeoffActions.deleteTakeoff({
-          estimateLineItemId: '123',
-          itemDescription: '',
-        }),
-      });
-
-      const effects = TestBed.inject(GraphicalTakeoffEffects);
-
-      expect(effects.deleteTakeoff$).toBeObservable(
-        hot('(a)', {
-          a: GraphicalTakeoffActions.deleteTakeoffFailure({ message: '' }),
-        })
-      );
-
-      expect(toastErrorSpy).toHaveBeenCalledWith(
-        translocoService.translate('graphicalTakeoffFeature.deleteItem.failureDelete')
-      );
-    });
-
-    it('should call deleteAnnotationGroupByEstimateLineItemId if deleteLineItem succeeds', () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-
-      jest.spyOn(estimateTakeoffFacade, 'deleteLineItem');
-      jest.spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
-
-      estimateTakeoffFacade.isLineItemError$ = of(false);
-      estimateTakeoffFacade.isLineItemDeleted$ = of(true);
-      annotationsFacade.isAnnotationGroupError$ = of(false);
-      annotationsFacade.isAnnotationGroupDeleted$ = of(true);
-
-      actions$ = hot('a', {
-        a: GraphicalTakeoffActions.deleteTakeoff({
-          estimateLineItemId: '123',
-          itemDescription: 'test',
-        }),
-      });
-
-      const effects = TestBed.inject(GraphicalTakeoffEffects);
-
-      expect(effects.deleteTakeoff$).toBeObservable(
-        hot('(a)', {
-          a: GraphicalTakeoffActions.deleteTakeoffSuccess({ estimateLineItemId: '123' }),
-        })
-      );
-
-      expect(estimateTakeoffFacade.deleteLineItem).toHaveBeenCalled();
-      expect(annotationsFacade.deleteAnnotationGroupByEstimateLineItemId).toHaveBeenCalled();
-    });
-
-    it('should not call deleteAnnotationGroupByEstimateLineItemId if deleteLineItem fails', () => {
-      const annotationsFacade = TestBed.inject(AnnotationsFacade);
-      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
-
-      jest.spyOn(estimateTakeoffFacade, 'deleteLineItem');
-      jest.spyOn(annotationsFacade, 'deleteAnnotationGroupByEstimateLineItemId');
-
-      estimateTakeoffFacade.isLineItemError$ = of(true);
-      estimateTakeoffFacade.isLineItemDeleted$ = of(false);
-      annotationsFacade.isAnnotationGroupError$ = of(false);
-      annotationsFacade.isAnnotationGroupDeleted$ = of(false);
-
-      actions$ = hot('a', {
-        a: GraphicalTakeoffActions.deleteTakeoff({
-          estimateLineItemId: '123',
-          itemDescription: '',
-        }),
-      });
-
-      const effects = TestBed.inject(GraphicalTakeoffEffects);
-
-      expect(effects.deleteTakeoff$).toBeObservable(
-        hot('(a)', {
-          a: GraphicalTakeoffActions.deleteTakeoffFailure({ message: '' }),
-        })
-      );
-
-      expect(estimateTakeoffFacade.deleteLineItem).toHaveBeenCalled();
-      expect(annotationsFacade.deleteAnnotationGroupByEstimateLineItemId).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('deleteTakeoffSuccess$', () => {
-    it('should build a command and add it using the annotations facade', () => {
-      actions$ = hot('a', {
-        a: GraphicalTakeoffActions.deleteTakeoffSuccess({
-          estimateLineItemId: 'test-eli-id',
-        }),
-      });
-
-      const effects = TestBed.inject(GraphicalTakeoffEffects);
-
-      expect(effects.deleteTakeoffSuccess$).toBeObservable(
-        hot('(a)', {
-          a: GraphicalTakeoffActions.deleteTakeoffCommandSent(),
-        })
-      );
-
-      expect(canvasManager.hideAnnotationsByTakeoffIdsOnCanvas).toHaveBeenCalledWith(['test-eli-id']);
-    });
-  });
-
   describe('deleteLineItemsByAnnotations$', () => {
     it('should call estimateTakeoffFacade.deleteLineItemsByAnnotations method', () => {
       const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
@@ -817,8 +527,7 @@ describe('GraphicalTakeoffEffects', () => {
       { featureAutomaticFittings: false, itemIds: undefined },
     ].forEach((testCase) => {
       it('should dispatch action GraphicalTakeoffActions.updateLineItemAnnotationGroup when there is no item to delete or when featureAutomaticFittings is not active or both', () => {
-        const stateService = TestBed.inject(StateService);
-        stateService.featureAutomaticFittings$ = of(testCase.featureAutomaticFittings);
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(testCase.featureAutomaticFittings));
         const annotationGroup = {
           id: 'test-group-id',
           estimateLineItemId: 'test-takeoff-id',
@@ -851,8 +560,7 @@ describe('GraphicalTakeoffEffects', () => {
     });
 
     it('should dispatch action GraphicalTakeoffActions.deleteLineItemsByAnnotations when there are items to delete and featureAutomaticFittings is active ', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.featureAutomaticFittings$ = of(true);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(true));
       const annotationGroup = {
         id: 'test-group-id',
         estimateLineItemId: 'test-takeoff-id',

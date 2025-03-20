@@ -1,6 +1,5 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { Store } from '@ngrx/store';
 import { createStore, Options } from 'devextreme-aspnet-data-nojquery';
 import CustomStore from 'devextreme/data/custom_store';
@@ -16,6 +15,9 @@ import { SummaryNotification } from '../models/summary-notification-model';
 import { SummaryRequestOptions } from '../models/summary-request-options';
 import { ReplacedItemDetail } from '../models/replaced-item-detail.model';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
+import { SortingService } from '@hcworkspace/shared/utilities/sorting';
+import { GroupItem, isGroupItemsArray } from 'devextreme/common/data/custom-store';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Injectable({
   providedIn: 'root',
@@ -26,8 +28,8 @@ export class EstimateLineItemSummaryService {
   constructor(
     @Inject(ESTIMATE_LINE_ITEM_BASE_URI) private estimateLineItemBaseURI,
     private httpClient: HttpClient,
-    private logsFacade: LogsFacade,
-    private store: Store<SummaryPartialState>
+    private store: Store<SummaryPartialState>,
+    private mepToastService : MepToastService
   ) {}
 
   getDataSourceConfiguration(requestOptions: SummaryRequestOptions): { store: CustomStore; dataSource: DataSource } {
@@ -38,6 +40,7 @@ export class EstimateLineItemSummaryService {
       key: 'id',
       onBeforeSend: (method: any, options: any) => this.onBeforeSend(method, options, requestOptions),
       loadUrl: `${this.estimateLineItemBaseURI}/summary/${requestOptions.estimateId}`,
+      onLoaded:(result) => this.sortSummaryGroupItems(result, requestOptions.groupKeys),
       updateUrl: `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records`,
       errorHandler: (error) => this.onErrorHandler(error),
     };
@@ -113,12 +116,18 @@ export class EstimateLineItemSummaryService {
   }
 
   private onErrorHandler(error: Error) {
-    this.logsFacade.saveLog(`There was an issue with the request: ${error.message}`, 'error');
+    this.mepToastService.error('Something went wrong. Please try again later.');
   }
 
   getSummary(estimateId: string) {
     return this.httpClient.get<any>(
       this.estimateLineItemBaseURI + '/summary/' + estimateId + `?rollUpKeys=${JSON.stringify([...this.rollUpKeys])}`
     );
+  }
+
+  private sortSummaryGroupItems(groupItems: GroupItem[], groupKeys: string[]) {
+    if (!isGroupItemsArray(groupItems)) {
+      SortingService.sortDataByMultipleProperties(groupItems, groupKeys);
+    }
   }
 }

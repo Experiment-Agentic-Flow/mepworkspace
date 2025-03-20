@@ -52,6 +52,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
       </div>
     </div>
   `,
+  standalone: false
 })
 export class PriceFileProcessingActionsCellTemplateComponent {
   popoverVisible: boolean = false;

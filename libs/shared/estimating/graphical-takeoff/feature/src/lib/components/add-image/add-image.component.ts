@@ -9,6 +9,7 @@ import {
 @Component({
   selector: 'mep-add-image',
   templateUrl: './add-image.component.html',
+  standalone: false
 })
 export class AddImageComponent implements OnChanges {
   @ViewChild('fileInput') fileInput: ElementRef<HTMLInputElement>;
@@ -50,6 +51,7 @@ export class AddImageComponent implements OnChanges {
     // when the same file is selected again
     input.value = '';
     this.onClose.emit();
+    this.sharedGraphicalTakeoffFacade.resetActiveTool();
 
     if (imageFile) {
       await this.imageAnnotationProcessor.createImageAnnotation(imageFile);
@@ -58,6 +60,7 @@ export class AddImageComponent implements OnChanges {
 
   onCancel() {
     this.onClose.emit();
+    this.sharedGraphicalTakeoffFacade.resetActiveTool();
   }
 
   onCloseAddImageNoProjectPopup() {

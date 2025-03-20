@@ -25,7 +25,8 @@ import { ROUTE_PATHS } from './app.constants';
 import { UtilityService } from './services/Utility.Service';
 import { environment } from '../environments/environment';
 import { KnownAppWindow, Message, MultiWindowService } from 'ngx-multi-window';
-import { UserAppSettingManager, UserDataModelValue } from '@hcworkspace/ecui/shared/components';
+import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
+import { UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 import { LabEqRateTable } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { validateDevExtremeLicense } from 'devextreme-validator';
@@ -53,6 +54,7 @@ class MenuItem {
   selector: 'twine-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.scss', './app.component.css'],
+  standalone: false
 })
 export class AppComponent implements OnInit {
   hideMenu = false;
@@ -281,7 +283,6 @@ export class AppComponent implements OnInit {
     this.menuData = [{ text: 'Dashboard', link: '/dashboard', dataTest: 'dashboard-link' }];
 
     this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe((lang) => {
-      // Commented out since translation isn't loaded successfully even if language is changed
       this.loadMenuItems();
       localStorage.setItem('languageId', lang);
       document.title = this.translation.translate('appName');
@@ -303,11 +304,10 @@ export class AppComponent implements OnInit {
     this.sharedUserSettingsFacade.userSettings$.pipe(skip(1)).subscribe((userDataModelValue) => {
       let selectedNavMenu = userDataModelValue.selectedNavMenu;
 
-      //TODO: Fix it once feature flag ready
       this.mepAuthenticateFacade.validAuthentication$.pipe(takeUntil(this.unsubscribe)).subscribe((valid) => {
         this.featureFlagsApi.flagsLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((flagsLoaded) => {
           this.featureFlagsApi.featureFlagData$.pipe(takeUntil(this.unsubscribe)).subscribe((data) => {
-            if (/*valid &&*/ flagsLoaded && data != null) {
+            if (flagsLoaded && data != null) {
               localStorage.setItem('allowedFeatures', JSON.stringify({ data }));
 
               if (data.Twine_Estimate && data.Twine_CostLib) {
@@ -559,10 +559,7 @@ export class AppComponent implements OnInit {
 
   setTitleBarItem(titleBarItem: TitleBarItem) {
     if (titleBarItem && (this.router.url.includes(titleBarItem.id) || !titleBarItem.id)) {
-      // && !this.router.url.includes('addons')) {
       this.titleBarItem = titleBarItem;
-      //} else if (this.router.url.includes('addons')) {
-      //  this.estimateName = this.translation.translate('estimates.estimate.manageTotalsPage.estimateHeaderTitle');
     } else {
       this.allTitleBarItems = undefined;
       this.titleBarItem = undefined;
@@ -639,13 +636,6 @@ export class AppComponent implements OnInit {
       },
     ];
   }
-
-  // private addEstimateToFeatureMenu() {
-  //   if (!this.featureMenuItems.any(fmi => fmi.link === '/estimates')) {
-  //     // TODO: Use a unique estimate icon
-  //     this.featureMenuItems.push({ text: this.translation.translate('estimates.title'), link: '/estimates', icon: 'folder_project', selected: false, featureName: 'Twine_Estimate', id: 'left-nav-menu-item-estimate' });
-  //   }
-  // }
 
   clickMenu(menuText: string, menuLink: string) {
     const matchMenu = this.menuItems.firstOrDefault((mi) => mi.text == menuText);

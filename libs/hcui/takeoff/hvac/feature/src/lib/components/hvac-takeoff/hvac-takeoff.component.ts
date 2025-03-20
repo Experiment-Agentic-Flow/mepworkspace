@@ -9,6 +9,7 @@ import { TakeoffHvacFeatureStateServiceInterface } from '../../application-servi
   selector: 'mep-hvac-takeoff',
   templateUrl: './hvac-takeoff.component.html',
   styleUrls: ['./hvac-takeoff.component.scss'],
+  standalone: false
 })
 export class HvacTakeoffComponent implements OnInit {
   providerConfigs$: Observable<ContentSearchProviderConfig[]>;

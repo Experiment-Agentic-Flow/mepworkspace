@@ -1,25 +1,9 @@
-<dx-list #list *ngIf="fixedVisibleColumnsList" [id]="id" [dataSource]="fixedVisibleColumnsList" keyExpr="id">
-  <div class="row col-12 column-option-row">
-    <div *dxTemplate="let item of 'item'; let i = index" class="column-option-template">
-      <label class="col-10 label-style" style="padding-left: 49px">
-        <ng-container *ngFor="let properties of item.text.split(','); let j = index">
-          <span [ngClass]="{ output: j == 1, 'label-style': j != 1 }">
-            {{ properties }}
-          </span>
-        </ng-container>
-      </label>
-      <div class="col-1 btn image-button" style="padding-right: 9px" (click)="onRowButtonClick(item.text)">
-        <i class="modus-icons">{{ imageSrc }}</i>
-      </div>
-    </div>
-  </div>
-</dx-list>
-<dx-list #list [dataSource]="columnDetails" [id]="id" keyExpr="id">
+<dx-list [ngClass]="{'dragging-enabled': enableDragging}" #list [dataSource]="dataSource" keyExpr="id">
   <div class="row col-12 column-option-row">
     <dxo-item-dragging
-      *ngIf="id === 'visibleColumnSection'"
+      *ngIf="enableDragging"
       group="id"
-      [data]="columnDetails"
+      [data]="dataSource"
       [allowReordering]="true"
       [onDragStart]="onDragStart"
       [onAdd]="onAdd"

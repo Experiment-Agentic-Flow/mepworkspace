@@ -40,22 +40,38 @@ describe('Typicals Actions', () => {
     expect(action.type).toBe('[Typicals] Is Existing Typical');
   });
 
-  it('should create an action to edit a typical', () => {
+  it('should create an action to edit a typical with a valid deletedLineItemIdsWithLinkedAnnotations', () => {
     const typicalData: TypicalDefinition = <any>{ typicalHeaderId: '111', typicalHeaderName: 'typi' };
-    const action = TypicalsActions.editTypical({ typicalData });
+    const deletedLineItemIdsWithLinkedAnnotations = ['1', '2', '3'];
+    const action = TypicalsActions.editTypical({ typicalData, deletedLineItemIdsWithLinkedAnnotations });
 
     expect(action.type).toBe('[Typicals] Edit Typical');
     expect(action.typicalData).toBeDefined();
     expect(action.typicalData.typicalHeaderId).toEqual('111');
     expect(action.typicalData.typicalHeaderName).toEqual('typi');
+    expect(action.deletedLineItemIdsWithLinkedAnnotations).toBeDefined();
+    expect(action.deletedLineItemIdsWithLinkedAnnotations).toEqual(['1', '2', '3']);
+  });
+  
+  it('should create an action to edit a typical without a valid deletedLineItemIdsWithLinkedAnnotations', () => {
+    const typicalData: TypicalDefinition = <any>{ typicalHeaderId: '111', typicalHeaderName: 'typi' };
+    const deletedLineItemIdsWithLinkedAnnotations = [];
+    const action = TypicalsActions.editTypical({ typicalData, deletedLineItemIdsWithLinkedAnnotations });
+
+    expect(action.type).toBe('[Typicals] Edit Typical');
+    expect(action.typicalData).toBeDefined();
+    expect(action.typicalData.typicalHeaderId).toEqual('111');
+    expect(action.typicalData.typicalHeaderName).toEqual('typi');
+    expect(action.deletedLineItemIdsWithLinkedAnnotations).toBeDefined();
+    expect(action.deletedLineItemIdsWithLinkedAnnotations).toEqual([]);
   });
 
   it('should create an action to signal successful editing of a typical', () => {
     const response = true;
-    const action = TypicalsActions.editTypicalSuccess({ response });
+    const action = TypicalsActions.editTypicalSuccess({ typicalHeaderId: '111' });
 
     expect(action.type).toBe('[Typicals] Edit Typical Success');
-    expect(action.response).toBe(true);
+    expect(action.typicalHeaderId).toBe('111');
   });
 
   it('should create an action to typical Error', () => {
@@ -76,10 +92,10 @@ describe('Typicals Actions', () => {
 
   it('should create an action to signal successful adding items to a typical', () => {
     const response = true;
-    const action = TypicalsActions.addItemsToTypicalSuccess({ response });
+    const action = TypicalsActions.addItemsToTypicalSuccess({ typicalHeaderId: '111' });
 
     expect(action.type).toBe('[Typicals] Add Items To Typical Success');
-    expect(action.response).toBe(true);
+    expect(action.typicalHeaderId).toBe('111');
   });
 
   it('should create an action to get a typical definition', () => {

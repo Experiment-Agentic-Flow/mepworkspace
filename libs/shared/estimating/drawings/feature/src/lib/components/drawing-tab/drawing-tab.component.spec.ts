@@ -7,6 +7,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { ConnectFileOrFolderItem, Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -127,18 +128,18 @@ describe('DrawingTabComponent', () => {
       component.dropdownContent = { nativeElement };
       component.isDropdownOpen = false;
       const listener = { remove: () => {} };
-      spyOn(listener, 'remove');
-      spyOn(component, 'onCloseDrawingSelect');
-      (dropdownUtilitiesService.listenToOutsideClick as jasmine.Spy).and.returnValue(listener);
+      jest.spyOn(listener, 'remove');
+      jest.spyOn(component, 'onCloseDrawingSelect').mockImplementation();
+      (dropdownUtilitiesService.listenToOutsideClick as jest.Mock).mockReturnValue(listener);
 
       component.toggleMenu();
 
       expect(component.isDropdownOpen).toBe(true);
       expect(dropdownUtilitiesService.listenToOutsideClick).toHaveBeenCalled();
-      const [getElement, callback] = (dropdownUtilitiesService.listenToOutsideClick as jasmine.Spy).calls.argsFor(0);
+      const [getElement, callback] = (dropdownUtilitiesService.listenToOutsideClick as jest.Mock).mock.calls[0];
       expect(getElement()).toBe(component.dropdownContent.nativeElement);
 
-      spyOn(component, 'toggleMenu').and.callThrough();
+      jest.spyOn(component, 'toggleMenu');
       callback();
 
       expect(component.isDropdownOpen).toBe(false);
@@ -153,15 +154,15 @@ describe('DrawingTabComponent', () => {
       component.dropdownContent = { nativeElement };
       component.isDropdownOpen = false;
       const listener = { remove: () => {} };
-      spyOn(listener, 'remove');
-      spyOn(component, 'onCloseDrawingSelect');
-      (dropdownUtilitiesService.listenToOutsideClick as jasmine.Spy).and.returnValue(listener);
+      jest.spyOn(listener, 'remove');
+      jest.spyOn(component, 'onCloseDrawingSelect');
+      (dropdownUtilitiesService.listenToOutsideClick as jest.Mock).mockReturnValue(listener);
 
       component.toggleMenu();
 
       expect(component.isDropdownOpen).toBe(true);
       expect(dropdownUtilitiesService.listenToOutsideClick).toHaveBeenCalled();
-      const [getElement, callback] = (dropdownUtilitiesService.listenToOutsideClick as jasmine.Spy).calls.argsFor(0);
+      const [getElement, callback] = (dropdownUtilitiesService.listenToOutsideClick as jest.Mock).mock.calls[0];
       expect(getElement()).toBe(component.dropdownContent.nativeElement);
 
       component.toggleMenu();
@@ -188,7 +189,7 @@ describe('DrawingTabComponent', () => {
 
       const cdkVirtualScrollViewport = component.cdkVirtualScrollViewport;
       expect(cdkVirtualScrollViewport).toBeDefined();
-      spyOn(cdkVirtualScrollViewport, 'scrollToIndex');
+      jest.spyOn(cdkVirtualScrollViewport, 'scrollToIndex');
 
       tick();
       expect(cdkVirtualScrollViewport.scrollToIndex).toHaveBeenCalledWith(1, 'smooth');
@@ -206,10 +207,10 @@ describe('DrawingTabComponent', () => {
 
       const cdkVirtualScrollViewport = component.cdkVirtualScrollViewport;
       expect(cdkVirtualScrollViewport).toBeDefined();
-      spyOn(cdkVirtualScrollViewport, 'scrollToIndex');
+      jest.spyOn(cdkVirtualScrollViewport, 'scrollToIndex');
 
       tick();
-      (cdkVirtualScrollViewport.scrollToIndex as jasmine.Spy).calls.reset();
+      (cdkVirtualScrollViewport.scrollToIndex as jest.Mock).mockClear();
 
       currentActiveDrawings$.next([
         { id: 'another-drawing-id1' },
@@ -231,7 +232,7 @@ describe('DrawingTabComponent', () => {
 
       const cdkVirtualScrollViewport = component.cdkVirtualScrollViewport;
       expect(cdkVirtualScrollViewport).toBeDefined();
-      spyOn(cdkVirtualScrollViewport, 'scrollToIndex');
+      jest.spyOn(cdkVirtualScrollViewport, 'scrollToIndex');
 
       tick();
       expect(cdkVirtualScrollViewport.scrollToIndex).not.toHaveBeenCalled();
@@ -241,8 +242,8 @@ describe('DrawingTabComponent', () => {
   describe('onSelectedDrawingChanged()', () => {
     it('should emit the selectedDrawing', () => {
       createComponent();
-      const selectedDrawingChangedSpy = spyOn(component.selectedDrawingChanged, 'emit');
-      spyOn(component, 'toggleMenu');
+      const selectedDrawingChangedSpy = jest.spyOn(component.selectedDrawingChanged, 'emit');
+      jest.spyOn(component, 'toggleMenu');
       const expected = { id: 'id2', name: 'abc' } as Drawing;
       component.onSelectedDrawingChanged(expected);
 
@@ -262,7 +263,7 @@ describe('DrawingTabComponent', () => {
           scaleType: ScaleType.NoScale,
         },
       };
-      spyOn(component, 'showIsometricWarningToast');
+      jest.spyOn(component, 'showIsometricWarningToast');
 
       component.onCloseDrawingSelect();
       flush();
@@ -279,7 +280,7 @@ describe('DrawingTabComponent', () => {
           scaleType: ScaleType.NoScale,
         },
       };
-      spyOn(component, 'showIsometricWarningToast');
+      jest.spyOn(component, 'showIsometricWarningToast');
 
       component.onCloseDrawingSelect();
       flush();
@@ -290,7 +291,7 @@ describe('DrawingTabComponent', () => {
   it('should call serializeUrl in detachWindow mode', () => {
     createComponent();
     const detachedWindow = {} as Window;
-    spyOn(window, 'open').and.returnValue(detachedWindow);
+    jest.spyOn(window, 'open').mockReturnValue(detachedWindow);
 
     component.detachWindow('test');
 
@@ -300,8 +301,8 @@ describe('DrawingTabComponent', () => {
   it('should call open window and set stateOptions in detachWindow mode', () => {
     createComponent();
     const detachedWindow = {} as Window;
-    const openSpy = spyOn(window, 'open').and.returnValue(detachedWindow);
-    spyOn(component, 'toggleMenu');
+    const openSpy = jest.spyOn(window, 'open').mockReturnValue(detachedWindow);
+    jest.spyOn(component, 'toggleMenu');
 
     component.detachWindow('test');
 
@@ -316,7 +317,7 @@ describe('DrawingTabComponent', () => {
 
       component.handleDrawingSearch(text);
 
-      expect(drawingsFacade.setDrawingsListFilterText).toHaveBeenCalledOnceWith('testText');
+      expect(drawingsFacade.setDrawingsListFilterText).toHaveBeenCalledExactlyOnceWith('testText');
     });
   });
 
@@ -339,13 +340,13 @@ describe('DrawingTabComponent', () => {
 
       component.clearDrawingSearch();
 
-      expect(drawingsFacade.setDrawingsListFilterText).toHaveBeenCalledOnceWith('');
+      expect(drawingsFacade.setDrawingsListFilterText).toHaveBeenCalledExactlyOnceWith('');
     });
   });
 
   it('should call showIsometricWarningToast, show warning and open drawing dropdown', () => {
     createComponent();
-    spyOn(component, 'toggleMenu');
+    jest.spyOn(component, 'toggleMenu');
     component.showIsometricWarningToast();
 
     expect(component.toggleMenu).toHaveBeenCalled();

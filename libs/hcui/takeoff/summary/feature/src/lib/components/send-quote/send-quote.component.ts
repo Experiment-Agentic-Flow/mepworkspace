@@ -11,6 +11,7 @@ import { takeWhile } from 'rxjs/operators';
   selector: 'mep-send-quote',
   templateUrl: './send-quote.component.html',
   styleUrls: ['./send-quote.component.scss'],
+  standalone: false
 })
 export class SendQuoteComponent implements OnInit, OnDestroy {
   @Output() closeSendQuotePanel = new EventEmitter<any>();

@@ -12,6 +12,7 @@ import { TranslocoService } from '@ngneat/transloco';
   selector: 'mep-select-estimate',
   templateUrl: './select-estimate.component.html',
   styleUrls: ['./select-estimate.component.scss'],
+  standalone: false
 })
 export class SelectEstimateComponent implements OnInit {
   @ViewChild('estimateSelector') estimateSelector: NgSelectComponent;

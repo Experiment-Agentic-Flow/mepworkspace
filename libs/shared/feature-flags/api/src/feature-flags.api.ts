@@ -7,28 +7,12 @@ import { Signal } from '@angular/core';
 export abstract class FeatureFlagsApi {
   featureFlagData$: Observable<FeatureToggleData>;
   isUkLicenseFlag$: Observable<boolean>;
+  isUkLicense: Signal<boolean>;
   isEmsV4$: Observable<boolean>;
   flagsLoaded$: Observable<boolean>;
 
   isNALicenseFlag$: Observable<boolean>;
-  featureMCAALabor$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
-  featureDuplicateRowAuditTrail$: Observable<boolean>;
-  featureLineItemAttachments$: Observable<boolean>;
-  featureLMP$: Observable<boolean>;
-
-  featureAutomaticFittings$: Observable<boolean>;
-  featureImproveFavorites$: Observable<boolean>;
-  featureHvacIndustry$: Observable<boolean>;
-  featureHvacDynamicForms$: Observable<boolean>;
-  featureDevRecommendedTakeoff$: Observable<boolean>;
-  featureTruEstDevTopazPriceUpdateMock$: Observable<boolean>;
-  featureCalculationsStateMachine$: Observable<boolean>;
-  featureBatchDrawingVersioning$: Observable<boolean>;
-  featureTopazUserPricing$: Observable<boolean>;
-
-  featureDevTypicals$: Observable<boolean>;
-  featureDevTypicalsGraphicalTakeoff$: Observable<boolean>;
 
   /**
    * Return the feature flag data for the given feature flag keys

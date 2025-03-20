@@ -1,10 +1,8 @@
 import { of } from 'rxjs';
-import { TestBed, waitForAsync } from "@angular/core/testing";
+import { TestBed } from "@angular/core/testing";
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { ChangeHelper, ChangeHistoryGroup, ChangeModel, HistoryFieldChange } from "./change-history";
-import { ChangeType } from "./change-type";
-import { DataType } from '../field/datatype';
-import { ValueToText } from '../field/fieldinfo';
+import { ChangeHelper, ChangeModel, HistoryFieldChange } from "./change-history";
+import { ChangeType, ChangeHistoryGroup, DataType, ValueToText } from "@hcworkspace/ecui/utils-common-model";
 
 export class MyChangeHelper extends ChangeHelper {
     constructor(translation: TranslocoService) {
@@ -41,11 +39,11 @@ export class MyChangeHelper extends ChangeHelper {
 describe(ChangeHelper.name, () => {
     const translocoServiceStub: TranslocoService = <any>{
         translate() {},
-        getActiveLang() { return '' },
-        config: {
-          availableLangs: ['ro-ro'],
-          defaultLang: 'ro-ro',
-          reRenderOnLangChange: false
+        getActiveLang() { return {
+            availableLangs: ['ro-ro'],
+            defaultLang: 'ro-ro',
+            reRenderOnLangChange: false
+          }
         },
         langChanges$: of(),
         events$: of()

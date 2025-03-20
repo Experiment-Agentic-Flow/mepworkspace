@@ -7,9 +7,10 @@ import { ManufacturersService } from '../services/manufacturers.service';
 import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 import { manufacturersMockData } from '@hcworkspace/vendorweb3d/manufacturers/model';
 import * as ManufacturersActions from './manufacturers.actions';
+import { Store } from '@ngrx/store';
 
 describe('ManufacturersEffects', () => {
-  let actions$: ReplaySubject<any>;
+  let actions$: ReplaySubject<{ pageNum: number; pageSize: number; apiVer: string }>;
   let effects: Vendorweb3dManufacturersEffects;
   let manufacturersService: ManufacturersService;
 
@@ -17,10 +18,17 @@ describe('ManufacturersEffects', () => {
     const vendorweb3dManufacturersFacadeStub = {};
     actions$ = new ReplaySubject(1);
 
-    const manufacturersServiceStub: ManufacturersService = <any>{
-      getManufacturers() {
-        return of({});
-      },
+    const manufacturersServiceStub: Partial<ManufacturersService> = {
+      getManufacturers: jest.fn().mockReturnValue(
+        of([
+          { id: '1', name: 'Manufacturer A' },
+          { id: '2', name: 'Manufacturer B' },
+        ])
+      ),
+    };
+
+    const storeStub = {
+      select() {},
     };
 
     TestBed.configureTestingModule({
@@ -30,6 +38,7 @@ describe('ManufacturersEffects', () => {
         { provide: Vendorweb3dManufacturersFacade, useFactory: () => vendorweb3dManufacturersFacadeStub },
         { provide: CONTENT_BASE_URI, useFactory: () => 'https://cloud.dev.api.trimblecloud.com' },
         { provide: ManufacturersService, useFactory: () => manufacturersServiceStub },
+        { provide: Store, useFactory: () => storeStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -43,12 +52,19 @@ describe('ManufacturersEffects', () => {
     expect(effects).toBeTruthy();
   });
 
+  describe('ngrxOnInitEffects', () => {
+    it('should dispatch manufecturersEffectsInit action', () => {
+      const action = effects.ngrxOnInitEffects();
+      expect(action).toEqual({ type: ManufacturersActions.manufecturersEffectsInit.type });
+    });
+  });
+
   describe('loadManufacturers$', () => {
     it('should load manufacturers and dispatch "loadManufacturersSuccess"', () => {
       jest.spyOn(manufacturersService, 'getManufacturers').mockReturnValue(of(manufacturersMockData));
 
       let result = null;
-      let props = {
+      const props = {
         pageNum: 1,
         pageSize: 10,
         apiVer: '1.0',
@@ -68,8 +84,8 @@ describe('ManufacturersEffects', () => {
 
     it('should dispatch loadManufacturersFailure action when error is thrown', () => {
       let result = null;
-      let error = new Error('error');
-      let props = {
+      const error = new Error('error');
+      const props = {
         pageNum: 1,
         pageSize: 10,
         apiVer: '1.0',

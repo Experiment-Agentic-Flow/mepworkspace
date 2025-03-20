@@ -15,10 +15,9 @@
   "quantityMessage": "La quantité doit être un nombre compris entre -9999999999,999 et 9999999999,999",
   "assemblyQuantityMessage": "La quantité ne peut pas être 0",
   "changeNotSavedMessage": "Les modifications n'ont pas pu être enregistrées",
-  "duplicateButtonTooltip": "Dupliquer le article",
-  "DisabledDuplicateButtonTooltip": "Pour dupliquer un article, sélectionnez une ligne",
-  "attachmentsButtonTooltip": "Pièces jointes",
-  "disabledAttachmentsButtonTooltip": "Pour ajouter des pièces jointes, sélectionnez d'abord une ligne",
+  "duplicateButtonTooltip": "Dupliquer",
+  "disabledDuplicateButtonTooltip": "Pour dupliquer, sélectionnez une ligne",
+  "duplicateButtonTooltipInvalidSelection": "Votre sélection contient des typiques. Les typiques ne peuvent pas être dupliqués",
   "enabledReplaceButtonTooltip": "Remplacer l'article",
   "disabledReplaceButtonTooltip": "Pour remplacer un article, sélectionnez une ligne",
   "disabledReplaceAssemblyTooltip": "Impossible de remplacer les assemblages",
@@ -68,18 +67,14 @@
     "laborQuantity": "Unité de travail",
     "noData": "Pas de données",
     "noDataText": "Il n'y a pas d'articles à afficher.",
-     "auditTrailEmpty": "Votre liste d'articles est actuellement vide",
+    "auditTrailEmpty": "Votre liste d'articles est actuellement vide",
     "noItemsDescription": "Allez dans l'onglet <b>Favoris</b>, <b>Assemblages</b>, <b>Bibliothèque</b> ou <b>Articles d'estimation</b> pour ajouter des articles.",
     "count": "Compte",
     "length": "Longueur",
     "workBreakdown": "Subdivision",
     "drawing": "Dessin",
     "noDrawing": "Aucun dessin",
-    "attachments": "Pièces jointes",
     "origin": "Origine"
-  },
-  "auditTrailAttachments": {
-    "title": "Pièces jointes"
   },
   "deleteItem": {
     "successDelete": "{{itemDescription}} a bien été supprimé de votre offre",
@@ -103,7 +98,8 @@
   "insertItem": {
     "successInsert": "{{itemDescription}} jouté avec succès à la liste d'articles",
     "failedInsert": "Erreur lors de l'ajout à la liste d'articles",
-    "automaticFittingsSuccess": "{{itemDescription}} et {{numberOfFittings}} raccord(s) ajoutés avec succès à la liste d'articles"
+    "automaticFittingsSuccess": "{{itemDescription}} et {{numberOfFittings}} raccord(s) ajoutés avec succès à la liste d'articles",
+    "failedCreateTypical": "Échec de la création d'un fichier typique "
   },
   "updateItem": {
     "successUpdate": "[Successfully updated the Audit Trail]",
@@ -149,9 +145,13 @@
     "okButton": "OK, je comprends"
   },
   "nextSummary": "Suivant : Aperçu",
-  "multipleDuplicateItemsPopUp": {
+  "multipleDuplicateItems": {
     "title": "Dupliquer",
     "duplicateItems": "Dupliquer",
-    "cancel": "Annuler"
+    "cancel": "Annuler",
+    "successDuplicate": "Articles dupliqués avec succès",
+    "drawing": "Drawing",
+    "explanationText" : "Spécifiez les nouvelles valeurs ou ne faites aucun changement pour conserver les valeurs d'origine.",
+    "duplicationFailure": "Erreur lors de la duplication d'articles"
   }
 }

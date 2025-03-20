@@ -10,7 +10,9 @@
     </as-split-area>
 
     <as-split-area [size]="config.columns[1].size" [minSize]="config.columns[1].minSize">
-      <mep-assemblies-grid></mep-assemblies-grid>
+      <mep-assemblies-grid
+        [assemblyCategory]="assemblyCategory"
+      ></mep-assemblies-grid>
     </as-split-area>
   </as-split>
 </div>

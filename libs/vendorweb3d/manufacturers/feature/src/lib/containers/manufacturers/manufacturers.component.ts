@@ -16,12 +16,12 @@ import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
   selector: 'mep-manufacturers',
   templateUrl: './manufacturers.component.html',
   styleUrls: ['./manufacturers.component.scss'],
+  standalone: false
 })
 export class ManufacturersComponent implements OnInit {
   defaultSearchPlaceholder = DEFAULT_SEARCH_PLACEHOLDER;
   manufacturersItems$: Observable<Manufacturer[]>;
   areManufacturersLoading$: Observable<boolean>;
-  manufacturersLoadingError$: Observable<any>;
   isDownloadsPopupVisible$: Observable<boolean>;
   isProductPopupVisible$: Observable<boolean>;
   isSignInPopupVisible$: Observable<boolean>;
@@ -43,7 +43,6 @@ export class ManufacturersComponent implements OnInit {
 
     this.manufacturersItems$ = this.manufacturersFacade.manufacturersItems$;
     this.areManufacturersLoading$ = this.manufacturersFacade.areManufacturersLoading$;
-    this.manufacturersLoadingError$ = this.manufacturersFacade.manufacturersLoadingError$;
 
     this.isDownloadsPopupVisible$ = this.popupControlService.showDownloadsPopup;
     this.isProductPopupVisible$ = this.popupControlService.showProductPopup;

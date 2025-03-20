@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
+import { PopupControlService } from '../../services/popup/popup-control.service';
 import { Observable } from 'rxjs';
 import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 
@@ -7,6 +7,7 @@ import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
   selector: 'mep-disclaimer-popup',
   templateUrl: './disclaimer-popup.component.html',
   styleUrl: './disclaimer-popup.component.scss',
+  standalone: false
 })
 export class DisclaimerPopupComponent implements OnInit {
   showPopup$: Observable<boolean>;

@@ -42,7 +42,7 @@ describe('ElectricalSettingsEffects', () => {
     electricalInfo.tooltips = true;
     actions$ = of(GetElectricalSystemsInformation);
     const spy = jest.spyOn(backendService, 'getElectricalSystemsInformation').mockReturnValue(of({ result: electricalInfo }));
-    effects.GetElectricalSystemsInformation$.subscribe((result) => {
+    effects.getElectricalSystemsInformation$.subscribe((result) => {
       expect(result).toEqual(GetElectricalSystemsInformationSuccess({ electricalInformation: result.electricalInformation }));
       expect(spy).toHaveBeenCalledTimes(1);
     });
@@ -51,7 +51,7 @@ describe('ElectricalSettingsEffects', () => {
   it('should get the electrical systems information', () => {
     actions$ = of(GetElectricalShortcutsModifiersInformation);
     const spy = jest.spyOn(backendService, 'getElectricalShortcutsModifiersInformation');
-    effects.GetElectricalShortcutsModifiersInformation$.subscribe((result) => {
+    effects.getElectricalShortcutsModifiersInformation$.subscribe((result) => {
       expect(result).toEqual(GetElectricalShortcutsModifiersInformationSuccess({ shortcuts: result.shortcuts }));
       expect(spy).toHaveBeenCalledTimes(1);
     });
@@ -60,7 +60,7 @@ describe('ElectricalSettingsEffects', () => {
   it('should get the invalid electrical shortcuts', () => {
     actions$ = of(GetInvalidShortcuts);
     const spy = jest.spyOn(backendService, 'getElectricalShortcutsModifiersInformation');
-    effects.GetInvalidShortcuts$.subscribe((result) => {
+    effects.getInvalidShortcuts$.subscribe((result) => {
       expect(result).toEqual(GetInvalidShortcutsSuccess({ invalidShortcuts: result.invalidShortcuts }));
       expect(spy).toHaveBeenCalledTimes(1);
     });
@@ -69,7 +69,7 @@ describe('ElectricalSettingsEffects', () => {
   it('should get the result from apply preferences', () => {
     actions$ = of(ApplyPreferences);
     const spy = jest.spyOn(backendService, 'onApplyPreferencesClick');
-    effects.ApplyPreferences$.subscribe((result) => {
+    effects.applyPreferences$.subscribe((result) => {
       expect(result).toEqual(ApplyPreferencesSuccess());
       expect(spy).toHaveBeenCalledTimes(1);
     });

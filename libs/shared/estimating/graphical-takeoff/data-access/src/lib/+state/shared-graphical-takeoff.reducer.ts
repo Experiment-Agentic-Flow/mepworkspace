@@ -1,31 +1,24 @@
-import { UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroupType, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { CanvasTool, MODES, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  CanvasTool,
+  MODES,
+  MultiPageRunInfo,
+  scaleCalibrationToolName,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Action, createReducer, on } from '@ngrx/store';
 import { SharedGraphicalTakeoffActions } from './shared-graphical-takeoff.actions';
 
 export const SHARED_GRAPHICAL_TAKEOFF_FEATURE_KEY = 'sharedGraphicalTakeoff';
-
-export type PendingCalibration =
-  | undefined
-  | {
-      drawingId: string;
-    }
-  | PendingWorkspaceCalibration;
-
-export type PendingWorkspaceCalibration = {
-  saveCallback: (detailScale?: any) => void;
-  cancelCallback: () => void;
-};
 
 export interface SharedGraphicalTakeoffState {
   isMigratingCompanyStylesInProgress: boolean;
   showAddImageNoProjectPopup: boolean;
   canvasMode: MODES;
   canvasTool: CanvasTool;
-  elevationValue: number;
-  setPendingCalibration: PendingCalibration;
+  verticalLengthEnabled: boolean;
   loadedDrawing: Drawing;
   dpi: number;
   takeoffEditingEnabled: boolean;
@@ -51,8 +44,7 @@ export const initialSharedGraphicalTakeoffState: SharedGraphicalTakeoffState = {
   showAddImageNoProjectPopup: false,
   canvasMode: MODES.select,
   canvasTool: undefined,
-  elevationValue: 0,
-  setPendingCalibration: undefined,
+  verticalLengthEnabled: false,
   loadedDrawing: null,
   dpi: 96,
   takeoffEditingEnabled: true,
@@ -75,7 +67,15 @@ const reducer = createReducer(
     return { ...state, canvasTool: action.canvasTool, mergeMode: false, splitMode: false };
   }),
   on(SharedGraphicalTakeoffActions.resetCanvasTool, (state) => {
-    return { ...state, canvasTool: undefined };
+    return { ...state, canvasTool: undefined, verticalLengthEnabled: false };
+  }),
+  on(SharedGraphicalTakeoffActions.toggleAddersAndElevations, (state) => {
+    const isIsometric = state.loadedDrawing?.scale.scaleType === ScaleType.NoScale;
+    if (state.canvasTool?.name !== AnnotationGroupType.lengthTakeoff || isIsometric) {
+      return state;
+    }
+
+    return { ...state, verticalLengthEnabled: !state.verticalLengthEnabled };
   }),
   on(SharedGraphicalTakeoffActions.migrateCompanyStyles, (state) => {
     return { ...state, isMigratingCompanyStylesInProgress: true };
@@ -122,11 +122,16 @@ const reducer = createReducer(
   on(SharedGraphicalTakeoffActions.toggleIsCrossHairEnabled, (state, action) => {
     return { ...state, isCrossHairEnabled: action.isEnabled };
   }),
-  on(SharedGraphicalTakeoffActions.setElevationValue, (state, action) => {
-    return { ...state, elevationValue: action.elevationValue };
-  }),
-  on(SharedGraphicalTakeoffActions.setPendingCalibration, (state, action) => {
-    return { ...state, setPendingCalibration: action.calibration };
+  on(SharedGraphicalTakeoffActions.setPendingCalibrationScale, (state, action) => {
+    if (!state.canvasTool || state.canvasTool.name !== scaleCalibrationToolName) {
+      return state;
+    }
+
+    const canvasTool = {
+      ...state.canvasTool,
+      pendingCalibration: { ...state.canvasTool.pendingCalibration, scale: action.pendingCalibrationScale },
+    };
+    return { ...state, canvasTool };
   }),
   on(SharedGraphicalTakeoffActions.setPointText, (state, action) => {
     return { ...state, pointText: action.isActive };
@@ -134,11 +139,8 @@ const reducer = createReducer(
   on(SharedGraphicalTakeoffActions.annotationsLoaded, (state, action) => {
     return { ...state, loadedAnnotations: action.annotations };
   }),
-  on(SharedGraphicalTakeoffActions.showAnnotations, (state) => {
-    return { ...state, areAnnotationsHidden: false };
-  }),
-  on(SharedGraphicalTakeoffActions.hideAnnotations, (state) => {
-    return { ...state, areAnnotationsHidden: true };
+  on(SharedGraphicalTakeoffActions.toggleAnnotations, (state) => {
+    return { ...state, areAnnotationsHidden: !state.areAnnotationsHidden };
   }),
   on(SharedGraphicalTakeoffActions.setTakeoffInProgress, (state, action) => {
     return { ...state, takeoffInProgress: action.takeoffInProgress };

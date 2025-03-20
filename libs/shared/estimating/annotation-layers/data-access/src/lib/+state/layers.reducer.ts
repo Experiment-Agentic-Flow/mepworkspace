@@ -23,6 +23,7 @@ export interface LayersState {
   layerTemplates: LayerTemplate[];
   isSaveTemplateDialogOpen: boolean;
   isImportLayerTemplatePopupVisible: boolean;
+  isLayerTemplateSaveInProgress: boolean;
 }
 
 export interface LayersPartialState {
@@ -44,6 +45,7 @@ export const initialState: LayersState = {
   layerTemplates: [],
   isSaveTemplateDialogOpen: false,
   isImportLayerTemplatePopupVisible: false,
+  isLayerTemplateSaveInProgress: false,
 };
 
 const defaultLayerNode: LayerNode = {
@@ -250,9 +252,14 @@ const layersReducer = createReducer(
     ...state,
     isImportLayerTemplatePopupVisible: !state.isImportLayerTemplatePopupVisible,
   })),
+  on(LayersActions.createLayerTemplate, (state) => ({
+    ...state,
+    isLayerTemplateSaveInProgress: true,
+  })),
   on(LayersActions.createLayerTemplateSuccess, (state, action) => ({
     ...state,
     layerTemplates: [...state.layerTemplates, action.layerTemplate],
+    isLayerTemplateSaveInProgress: false,
   })),
   on(LayersActions.updateLayerTemplateSuccess, (state, action) => {
     const layerTemplateIndex = state.layerTemplates.findIndex((x) => x.id === action.layerTemplate.id);

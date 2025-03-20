@@ -1,12 +1,14 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { ScalesSettingsGridColumnDefinition } from './scales-settings-grid-column-definition';
 import { TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { ScalesSettingsGridColumnDefinition } from './scales-settings-grid-column-definition';
 
 describe('ScalesSettingsGridColumnDefinition', () => {
   const translocoLocaleServiceStub = <any>{
-    localizeNumber() { },
-    getLocale() { return 'nl-NL' }
+    localizeNumber() {},
+    getLocale() {
+      return 'nl-NL';
+    },
   };
 
   beforeEach(() => {
@@ -16,18 +18,18 @@ describe('ScalesSettingsGridColumnDefinition', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
       providers: [
         ScalesSettingsGridColumnDefinition,
         {
           provide: TranslocoLocaleService,
           useFactory: () => translocoLocaleServiceStub,
-      },
-    ],
+        },
+      ],
     });
   });
 
@@ -69,8 +71,8 @@ describe('ScalesSettingsGridColumnDefinition', () => {
       transloco.translate = <T>() => {
         return <any>'Inches';
       };
-      spyOn(translocoLocaleServiceStub, 'localizeNumber').and.returnValue('5,23');
-      
+      jest.spyOn(translocoLocaleServiceStub, 'localizeNumber').mockReturnValue('5,23');
+
       expect(definitions['screenLength'].calculateCellValue({ screenLength: 5.23, screenUnitType: 'Inches' })).toEqual(
         screenLength
       );
@@ -83,11 +85,11 @@ describe('ScalesSettingsGridColumnDefinition', () => {
       transloco.translate = <T>() => {
         return <any>'Meters';
       };
-      spyOn(translocoLocaleServiceStub, 'localizeNumber').and.returnValue('5,23');
+      jest.spyOn(translocoLocaleServiceStub, 'localizeNumber').mockReturnValue('5,23');
 
-      expect(definitions['drawingLength'].calculateCellValue({ drawingLength: 5.23, drawingUnitType: 'Meters' })).toEqual(
-        drawingLength
-      );
+      expect(
+        definitions['drawingLength'].calculateCellValue({ drawingLength: 5.23, drawingUnitType: 'Meters' })
+      ).toEqual(drawingLength);
     });
   });
 

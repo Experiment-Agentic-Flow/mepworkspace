@@ -15,10 +15,12 @@ export class TrimbleLibrarySearchConfig implements ContentSearchProviderConfig {
     public providerKey: string,
     public providerName: string,
     public searchAdapter: TrimbleLibrarySearchAdapter,
-    public columns: MEPColumnOptions[]
+    public columns: MEPColumnOptions[],
+    public currencySymbol: string
   ) {
     this.components.resultsComponent.componentConfig.gridOptions = createGridOptions({
       columns: this.columns,
+      currencySymbol: this.currencySymbol,
     });
   }
 }

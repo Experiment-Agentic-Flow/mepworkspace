@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AssemblyItemUi, CalculationBaseType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { CalculationBaseType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import {
   createColumnOptions,
   createCustomRule,
@@ -10,7 +10,8 @@ import { TranslocoService } from '@ngneat/transloco';
 import { QuantityCellTemplateComponent } from './grid-templates/quantity-cell-template.component';
 import { FrequencyCellTemplateComponent } from './grid-templates/frequency-cell-template.component';
 import { Constants } from '../../../util/constants';
-
+import { SourceCellTemplateComponent } from './grid-templates/source-cell-template.component';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 export enum CalculationBaseTypeCombination {
   CountAndLength,
   All,
@@ -50,21 +51,38 @@ export class AssemblyDetailsGridColumnDefinition {
     this.allowedBaseValuesCallback = callback;
   }
 
+  get quotedItem(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'isQuotedItem',
+      dataType: 'boolean',
+      caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.quotedItem'),
+      allowResizing: true,
+      allowSorting: false,
+      allowFiltering: false,
+      alignment: 'center',
+      width: 60,
+      showEditorAlways: true,
+      allowEditing: true,
+      allowHiding: false,
+    });
+  }
+
   itemDescription = createColumnOptions({
     caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.itemDescription'),
     dataField: 'itemDescription',
-    allowResizing: false,
+    allowResizing: true,
     allowSorting: false,
     allowFiltering: false,
     minWidth: 130,
     width: '40%',
+    allowHiding: false,
   });
 
   size = createColumnOptions({
     dataField: 'size',
     caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.size'),
     cssClass: Constants.READ_ONLY_CELL,
-    allowResizing: false,
+    allowResizing: true,
     allowSorting: false,
     allowFiltering: false,
     width: 90,
@@ -74,11 +92,11 @@ export class AssemblyDetailsGridColumnDefinition {
     dataField: 'calculationBase',
     caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.base'),
     allowSorting: false,
-    allowResizing: false,
+    allowResizing: true,
     allowSearch: false,
     allowFiltering: false,
     allowEditing: true,
-    width: 100,
+    width: 50,
     calculateDisplayValue: this.baseCalculateDisplayValue.bind(this),
     lookup: {
       dataSource: (options: { data?: any; key?: any }) => {
@@ -94,13 +112,14 @@ export class AssemblyDetailsGridColumnDefinition {
       newData.calculationBase = value;
       this.updateSanitizedProps(newData, rowData, 'calculationBase');
     },
+    allowHiding: false,
   });
 
   get frequency(): MEPColumnOptions {
     return createColumnOptions({
       dataField: Constants.FREQUENCY,
       caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.howOften'),
-      allowResizing: false,
+      allowResizing: true,
       allowSorting: false,
       allowFiltering: false,
       allowEditing: true,
@@ -124,6 +143,7 @@ export class AssemblyDetailsGridColumnDefinition {
         newData[Constants.FREQUENCY] = value;
         this.updateSanitizedProps(newData, rowData, Constants.FREQUENCY);
       },
+      allowHiding: false,
     });
   }
 
@@ -131,7 +151,7 @@ export class AssemblyDetailsGridColumnDefinition {
     return createColumnOptions({
       dataField: Constants.QUANTITY,
       caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.howMany'),
-      allowResizing: false,
+      allowResizing: true,
       allowSorting: false,
       allowFiltering: false,
       allowEditing: true,
@@ -146,8 +166,109 @@ export class AssemblyDetailsGridColumnDefinition {
         newData[Constants.QUANTITY] = value;
         this.updateSanitizedProps(newData, rowData, Constants.QUANTITY);
       },
+      allowHiding: false,
     });
   }
+
+  catalogNumber = createColumnOptions({
+    dataField: 'catalogNumber',
+    caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.catalogNumber'),
+    cssClass: Constants.READ_ONLY_CELL,
+    allowResizing: true,
+    allowSorting: false,
+    allowFiltering: false,
+    width: 90,
+  });
+
+  manufacturerName = createColumnOptions({
+    dataField: 'manufacturerName',
+    caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.manufacturerName'),
+    cssClass: Constants.READ_ONLY_CELL,
+    allowResizing: true,
+    allowSorting: false,
+    allowFiltering: false,
+    width: 90,
+  });
+
+  installationType = createColumnOptions({
+    dataField: 'installationType',
+    caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.installationType'),
+    cssClass: Constants.READ_ONLY_CELL,
+    allowResizing: true,
+    allowSorting: false,
+    allowFiltering: false,
+    width: 90,
+  });
+
+  color = createColumnOptions({
+    dataField: 'color',
+    caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.color'),
+    cssClass: Constants.READ_ONLY_CELL,
+    allowResizing: true,
+    allowSorting: false,
+    allowFiltering: false,
+    width: 90,
+  });
+
+  material = createColumnOptions({
+    dataField: 'material',
+    caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.material'),
+    cssClass: Constants.READ_ONLY_CELL,
+    allowResizing: true,
+    allowSorting: false,
+    allowFiltering: false,
+    width: 90,
+  });
+
+  finish = createColumnOptions({
+    dataField: 'finish',
+    caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.finish'),
+    cssClass: Constants.READ_ONLY_CELL,
+    allowResizing: true,
+    allowSorting: false,
+    allowFiltering: false,
+    width: 90,
+  });
+
+  totalPrice = createColumnOptions({
+    alignment: 'right',
+    dataField: 'price',
+    caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.totalPrice'),
+    calculateCellValue: this.calculateTotalPrice.bind(this),
+    headerCellTemplate: 'currencyHeaderCell',
+    cellTemplate: 'precisionTwoCell',
+    cssClass: Constants.READ_ONLY_CELL,
+    allowResizing: true,
+    allowSorting: false,
+    allowFiltering: false,
+    width: 120,
+  });
+
+  totalLabor = createColumnOptions({
+    alignment: 'right',
+    dataField: 'labor',
+    caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.totalLabor'),
+    calculateCellValue: (rowData) => rowData.labor * rowData.quantity,
+    cellTemplate: 'precisionTwoCell',
+    cssClass: Constants.READ_ONLY_CELL,
+    allowResizing: true,
+    allowSorting: false,
+    allowFiltering: false,
+    width: 120,
+  });
+
+  source = createColumnOptions({
+    dataField: 'source',
+    caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.source'),
+    customCellTemplate: {
+      templateName: 'sourceTemplate',
+      component: SourceCellTemplateComponent,
+    },
+    allowSorting: false,
+    allowFiltering: false,
+    allowResizing: true,
+  });
+
 
   getQuantityValidations() {
     let validationRules = [];
@@ -189,6 +310,13 @@ export class AssemblyDetailsGridColumnDefinition {
     }
   }
 
+  calculateTotalPrice(rowData) {
+    if (rowData.isQuotedItem) {
+      return null;
+    }
+    return rowData.price * rowData.quantity;
+  }
+
   getBaseValues = (options: { data?: any; key?: any }) => {
     if (this.allowedBaseValuesCallback) {
       const allowedValues = this.allowedBaseValuesCallback(options);
@@ -202,7 +330,7 @@ export class AssemblyDetailsGridColumnDefinition {
   };
 
   private updateSanitizedProps(newData, rowData, key) {
-    /* 
+    /*
         If user wants to change modified data which is done during import process.
         After modification application should not show sanitized notification on UI
     */

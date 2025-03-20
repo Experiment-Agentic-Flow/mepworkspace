@@ -1,48 +1,41 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
+import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import {
-  CANVAS_CALLBACK_NAME,
   DecorationSpecialTypes,
-  FabricReviewCircle,
-  MiscFabricGroupType,
+  FabricLengthTakeoffAnnotation,
+  FabricLinkedViewAnnotation,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { fabric } from 'fabric';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import FabricCanvasMock from '../../../../test/mocks/fabric-canvas-mock';
-import { MOUSE_EVENT_BUTTON, REVIEW_COLOR } from '../config/constants';
-import CallbackInvoker from '../core/callback-invoker';
+import DataSerializer from '../core/data-serializer';
 import Utilities from '../core/utilities';
+import { UncountUtils } from '../core/utilities.uncount';
 import { CursorEventsProcessor } from './cursor-events.processor';
 
 describe('CursorEventsProcessor', () => {
   let subject: CursorEventsProcessor;
-
-  let autocountApi: AutocountApi;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let dataSerializer: DataSerializer;
   let utilities: Utilities;
+  let annotationObjectInfo: AnnotationObjectInfo;
 
   let mouseEvent: MouseEvent;
   let windowEvent: MouseEvent;
   let target;
 
   beforeEach(() => {
-    autocountApi = MockService(AutocountApi, {
-      updateSelectedMatches: jest.fn(),
-    });
-
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get canvasTool() {
         return signal(undefined);
       },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
-
-    utilities = MockService(Utilities);
-    spyOnAllFunctions(utilities);
 
     windowEvent = {
       which: 2,
@@ -56,17 +49,23 @@ describe('CursorEventsProcessor', () => {
       offsetY: 555,
     } as MouseEvent;
 
+    dataSerializer = MockService(DataSerializer);
+    spyOnAllFunctions(dataSerializer);
+
+    utilities = MockService(Utilities);
+    spyOnAllFunctions(utilities);
+
+    annotationObjectInfo = MockService(AnnotationObjectInfo);
+    spyOnAllFunctions(annotationObjectInfo);
+
     ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
-
-    CallbackInvoker.invoke = () => {};
-
-    jest.spyOn(CallbackInvoker, 'invoke');
 
     subject = TestBed.configureTestingModule({
       providers: [
-        { provide: AutocountApi, useValue: autocountApi },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: DataSerializer, useValue: dataSerializer },
         { provide: Utilities, useValue: utilities },
+        { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
       ],
     }).inject(CursorEventsProcessor);
   });
@@ -75,121 +74,61 @@ describe('CursorEventsProcessor', () => {
     it_shouldRegisterMostRecentMouseEvent(() => {
       subject.onMouseDown(mouseEvent, target);
     });
-
-    it('should not invoke CallbackInvoker if is not ReviewOnDrawingInProgress', () => {
-      mouseEvent = {
-        button: MOUSE_EVENT_BUTTON.left,
-      } as MouseEvent;
-
-      const target: any = {
-        selected: true,
-        set() {},
-      };
-
-      subject.onMouseDown(mouseEvent, target);
-
-      expect(jest.spyOn(CallbackInvoker, 'invoke')).not.toHaveBeenCalled();
-    });
-
-    [
-      [MOUSE_EVENT_BUTTON.middle],
-      [MOUSE_EVENT_BUTTON.right],
-      [MOUSE_EVENT_BUTTON.fourth],
-      [MOUSE_EVENT_BUTTON.fifth],
-    ].forEach((mouseButton) => {
-      it('should not invoke CallbackInvoker for other mouse events than mouse button left', () => {
-        mouseEvent = {
-          button: mouseButton,
-        } as any as MouseEvent;
-
-        const target: any = {
-          selected: true,
-          counted: false,
-          set() {},
-        };
-
-        subject.onMouseDown(mouseEvent, target);
-
-        expect(jest.spyOn(CallbackInvoker, 'invoke')).not.toHaveBeenCalled();
-      });
-    });
-
-    it('should not invoke CallbackInvoker if annotation is counted', () => {
-      mouseEvent = {
-        button: MOUSE_EVENT_BUTTON.left,
-      } as MouseEvent;
-
-      const target: any = {
-        counted: true,
-      };
-
-      subject.onMouseDown(mouseEvent, target);
-
-      expect(jest.spyOn(CallbackInvoker, 'invoke')).not.toHaveBeenCalled();
-    });
-
-    [null, undefined].forEach((target) => {
-      it('should not invoke CallbackInvoker without annotation', () => {
-        mouseEvent = {
-          button: MOUSE_EVENT_BUTTON.left,
-        } as MouseEvent;
-
-        subject.onMouseDown(mouseEvent, target);
-
-        expect(jest.spyOn(CallbackInvoker, 'invoke')).not.toHaveBeenCalled();
-      });
-    });
-
-    [false, true].forEach((selected) => {
-      it(`should update match selection from ${selected} to ${!selected}`, () => {
-        mouseEvent = {
-          button: MOUSE_EVENT_BUTTON.left,
-        } as MouseEvent;
-
-        const target = {
-          searchId: 'test-search-id',
-          className: 'match1',
-          selected: selected,
-          groupType: MiscFabricGroupType.reviewCircle,
-          set: jest.fn() as any,
-        } as FabricReviewCircle;
-
-        subject.onMouseDown(mouseEvent, target);
-
-        expect(autocountApi.updateSelectedMatches).toHaveBeenCalledWith([
-          {
-            searchId: 'test-search-id',
-            className: 'match1',
-            selected: !selected,
-          },
-        ]);
-      });
-    });
-
-    [false, true].forEach((selected) => {
-      it('should set base fill color consistent with selected status', () => {
-        mouseEvent = {
-          button: MOUSE_EVENT_BUTTON.left,
-        } as MouseEvent;
-
-        const target: any = {
-          selected: selected,
-          groupType: MiscFabricGroupType.reviewCircle,
-          set: jest.fn().mockName('set'),
-        };
-
-        subject.onMouseDown(mouseEvent, target);
-
-        expect(target.set).toHaveBeenCalledWith(
-          selected === true ? { baseFill: REVIEW_COLOR.fillRed } : { baseFill: REVIEW_COLOR.fillGreen }
-        );
-      });
-    });
   });
-
   describe('onMouseUp', () => {
     it_shouldRegisterMostRecentMouseEvent(() => {
-      subject.onMouseUp(mouseEvent);
+      subject.onMouseUp(mouseEvent, target);
+    });
+
+    it('should call setObjectSpecialStyle and saveGroupByObject if isUncountActive is true and isTakeoffType is true', () => {
+      jest.spyOn(utilities, 'setObjectSpecialStyle').mockImplementation();
+      jest.spyOn(dataSerializer, 'saveGroupByObject').mockImplementation();
+      jest.spyOn(annotationObjectInfo, 'isTakeoffType').mockReturnValue(true);
+
+      target = { counted: false };
+      jest.spyOn(UncountUtils, 'isUncountActive').mockReturnValue(true);
+
+      subject.onMouseUp(mouseEvent, target);
+
+      expect(target.counted).toBe(true);
+      expect(utilities.setObjectSpecialStyle).toHaveBeenCalledWith(target);
+      expect(dataSerializer.saveGroupByObject).toHaveBeenCalledWith(target, {
+        isNew: false,
+        unCount: false,
+        notify: true,
+        context: null,
+        runEnded: false,
+      });
+    });
+
+    it('should not call setObjectSpecialStyle and saveGroupByObject if isUncountActive is false and isTakeoffType is true', () => {
+      jest.spyOn(utilities, 'setObjectSpecialStyle').mockImplementation();
+      jest.spyOn(dataSerializer, 'saveGroupByObject').mockImplementation();
+      jest.spyOn(annotationObjectInfo, 'isTakeoffType').mockReturnValue(true);
+
+      target = { counted: false };
+      jest.spyOn(UncountUtils, 'isUncountActive').mockReturnValue(false);
+
+      subject.onMouseUp(mouseEvent, target);
+
+      expect(target.counted).toBe(false);
+      expect(utilities.setObjectSpecialStyle).toHaveBeenCalledTimes(0);
+      expect(dataSerializer.saveGroupByObject).toHaveBeenCalledTimes(0);
+    });
+
+    it('should not call setObjectSpecialStyle and saveGroupByObject if isUncountActive is true and isTakeoffType is false', () => {
+      jest.spyOn(utilities, 'setObjectSpecialStyle').mockImplementation();
+      jest.spyOn(dataSerializer, 'saveGroupByObject').mockImplementation();
+      jest.spyOn(annotationObjectInfo, 'isTakeoffType').mockReturnValue(false);
+
+      target = { counted: false };
+      jest.spyOn(UncountUtils, 'isUncountActive').mockReturnValue(true);
+
+      subject.onMouseUp(mouseEvent, target);
+
+      expect(target.counted).toBe(false);
+      expect(utilities.setObjectSpecialStyle).toHaveBeenCalledTimes(0);
+      expect(dataSerializer.saveGroupByObject).toHaveBeenCalledTimes(0);
     });
   });
 
@@ -198,26 +137,58 @@ describe('CursorEventsProcessor', () => {
       subject.onMouseOver(mouseEvent, target);
     });
 
-    it('should invoke callback if mouse is over linkedView and run is not in progress', () => {
+    it('should display canvas tooltip if mouse is over linkedView and run is not in progress', () => {
       jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(signal(undefined));
-      const target = { groupType: AnnotationGroupType.linkedView };
-      const coords = new fabric.Point(mouseEvent.offsetX, mouseEvent.offsetY);
-      const args = {
-        name: CANVAS_CALLBACK_NAME.displayTooltipCallBack,
-        type: 'notify',
-        data: {
-          tooltipInfo: {
-            object: target,
-            display: true,
-            coords,
-          },
+      const target: FabricLinkedViewAnnotation = {
+        groupType: AnnotationGroupType.linkedView,
+        linkedView: {
+          linkedViewPartnerDrawingId: 'linkedViewPartnerDrawingId',
+          linkedViewPartnerGroupId: 'linkedViewPartnerGroupId',
+          viewport: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
         },
-      };
+      } as FabricLinkedViewAnnotation;
+      const coords = new fabric.Point(mouseEvent.offsetX, mouseEvent.offsetY);
+
       subject.onMouseOver(mouseEvent, target);
-      expect(CallbackInvoker.invoke as jest.Mock).toHaveBeenCalledWith(args);
+
+      expect(sharedGraphicalTakeoffFacade.displayCanvasTooltip).toHaveBeenCalledWith({
+        display: true,
+        groupType: target.groupType,
+        coords,
+        linkedView: 'linkedView' in target ? target.linkedView : undefined,
+        multiDrawingLink: undefined,
+      });
+    });
+    it('should display canvas tooltip if mouse is over multi-drawing link and run is not in progress', () => {
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(signal(undefined));
+      const target: FabricLengthTakeoffAnnotation = {
+        groupType: AnnotationGroupType.lengthTakeoff,
+        selectable: true,
+        supportHover: true,
+        multiDrawingLink: {
+          linkDrawingName: 'linkDrawingName',
+          linkGroupId: 'linkGroupId',
+          linkPointId: 'linkPointId',
+          linkRevisionId: 'linkRevisionId',
+          thisDrawingName: 'thisDrawingName',
+          thisRevisionId: 'thisRevisionId',
+          allCounts: [],
+        },
+      } as FabricLengthTakeoffAnnotation;
+      const coords = new fabric.Point(mouseEvent.offsetX, mouseEvent.offsetY);
+
+      subject.onMouseOver(mouseEvent, target);
+
+      expect(sharedGraphicalTakeoffFacade.displayCanvasTooltip).toHaveBeenCalledWith({
+        display: true,
+        groupType: target.groupType,
+        coords,
+        linkedView: undefined,
+        multiDrawingLink: 'multiDrawingLink' in target ? target.multiDrawingLink : undefined,
+      });
     });
 
-    it('should not invoke callback if mouse is over linkedView and run is progress', () => {
+    it('should not display canvas tooltip if mouse is over linkedView and run is progress', () => {
       jest
         .spyOn(sharedGraphicalTakeoffFacade, 'canvasTool')
         .mockImplementation(signal({ name: AnnotationGroupType.arrow }));
@@ -225,8 +196,10 @@ describe('CursorEventsProcessor', () => {
         specialType: DecorationSpecialTypes.linkDecoration,
         groupType: AnnotationGroupType.linkedView,
       };
+
       subject.onMouseOver(mouseEvent, target);
-      expect(jest.spyOn(CallbackInvoker, 'invoke')).not.toHaveBeenCalled();
+
+      expect(sharedGraphicalTakeoffFacade.displayCanvasTooltip).not.toHaveBeenCalled();
     });
   });
 
@@ -245,7 +218,7 @@ describe('CursorEventsProcessor', () => {
 
     it('should return the last canvas pointer after mouse up', () => {
       shouldGetLastCanvasPointer(() => {
-        subject.onMouseUp(mouseEvent);
+        subject.onMouseUp(mouseEvent, target);
       });
     });
 
@@ -270,7 +243,7 @@ describe('CursorEventsProcessor', () => {
       });
 
       shouldGetCenterCanvasPointer(() => {
-        subject.onMouseUp(mouseEvent);
+        subject.onMouseUp(mouseEvent, target);
         subject.onMouseOut();
       });
 

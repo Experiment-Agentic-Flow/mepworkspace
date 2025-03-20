@@ -14,6 +14,7 @@ import { StateService } from '../../application-services/state.service';
   selector: 'mep-previous-drawings',
   templateUrl: './previous-drawings.component.html',
   styleUrls: ['./previous-drawings.component.scss'],
+  standalone: false
 })
 export class PreviousDrawingsComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();

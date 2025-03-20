@@ -3,11 +3,13 @@ import { DEFAULT_IMAGE, DownloadHistory, ProductFileTypeEnum } from '@hcworkspac
 import { DxDataGridComponent } from 'devextreme-angular';
 import { DownloadFilesService } from '../../../services/download-files/download-files.service';
 import { Subject, takeUntil } from 'rxjs';
+import { OptionChangedEvent, RowClickEvent, SelectionChangedEvent } from 'devextreme/ui/data_grid';
 
 @Component({
   selector: 'mep-history-files',
   templateUrl: './history-files.component.html',
   styleUrl: './history-files.component.scss',
+  standalone: false
 })
 export class HistoryFilesComponent implements OnInit, OnDestroy {
   @ViewChild('dataGrid') dataGrid: DxDataGridComponent;
@@ -15,17 +17,19 @@ export class HistoryFilesComponent implements OnInit, OnDestroy {
   set files(value: DownloadHistory[]) {
     this.dataSource = value;
   }
-  @Output() select: EventEmitter<DownloadHistory[]> = new EventEmitter<DownloadHistory[]>();
-  @Output() add: EventEmitter<number> = new EventEmitter<number>();
-  private readonly unsubscribe$ = new Subject<void>();
+  @Output() selectFile: EventEmitter<DownloadHistory[]> = new EventEmitter<DownloadHistory[]>();
+  @Output() addFile: EventEmitter<number> = new EventEmitter<number>();
+
   dataSource: DownloadHistory[];
   singleAddedFilesIds: number[] = [];
+  productFilesImageLoadStateMap = {};
 
   readonly fileTypeIconsMap = {
     [ProductFileTypeEnum.ITM]: '/assets/images/icons/itm-file-type-icon.svg',
     [ProductFileTypeEnum.RFA]: '/assets/images/icons/rfa-file-type-icon.svg',
   };
   protected readonly DEFAULT_IMAGE = DEFAULT_IMAGE;
+  private readonly unsubscribe$ = new Subject<void>();
 
   constructor(private fileDownloadService: DownloadFilesService) {}
 
@@ -37,13 +41,13 @@ export class HistoryFilesComponent implements OnInit, OnDestroy {
     });
   }
 
-  onSelectionChanged(event) {
-    this.select.emit(event.selectedRowsData);
+  onSelectionChanged(event: SelectionChangedEvent) {
+    this.selectFile.emit(event.selectedRowsData);
   }
 
-  onAdd(event) {
+  onAdd(event: RowClickEvent) {
     this.handleSelection(event.data.id);
-    this.add.emit(event.data.id);
+    this.addFile.emit(event.data.id);
   }
 
   handleSelection(fileId: number): void {
@@ -61,5 +65,15 @@ export class HistoryFilesComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
+  }
+
+  setFileImageLoadedState(id: string): void {
+    this.productFilesImageLoadStateMap[id] = true;
+  }
+
+  clearProductFilesImageLoadStateMap(event: OptionChangedEvent): void {
+    if (event.fullName === 'paging.pageIndex') {
+      this.productFilesImageLoadStateMap = {};
+    }
   }
 }

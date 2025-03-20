@@ -9,7 +9,8 @@ import { ErrorMessagesComponent } from "@hcworkspace/ecui/utils-common";
   templateUrl: "./textinput-error.component.html",
   styleUrls: [
     "./textinput-error.component.css"
-  ]
+  ],
+  standalone: false
 })
 export class TextInputErrorComponent {
   @ViewChild(ErrorMessagesComponent, { static: true }) errorMessagesComponent: ErrorMessagesComponent;

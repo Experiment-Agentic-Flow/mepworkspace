@@ -7,13 +7,11 @@ import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { AssemblyDetailsComponent } from './assembly-details.component';
 import { of } from 'rxjs';
 import { MockService } from 'ng-mocks'
-import { StateService } from '../../application-services/state.service';
 
 
 describe('AssemblyDetailsComponent', () => {
   let component: AssemblyDetailsComponent;
   let fixture: ComponentFixture<AssemblyDetailsComponent>;
-  let stateService: StateService;
 
   beforeEach(waitForAsync(() => {
     const formBuilder: FormBuilder = new FormBuilder();
@@ -36,7 +34,6 @@ describe('AssemblyDetailsComponent', () => {
     TestBed.configureTestingModule({
       providers: [
         { provide: FormBuilder, useFactory: () => formBuilder },
-        { provide: StateService, useFactory: () => stateService },
         { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
       ],
       imports: [AssemblyDetailsComponent, ReactiveFormsModule],

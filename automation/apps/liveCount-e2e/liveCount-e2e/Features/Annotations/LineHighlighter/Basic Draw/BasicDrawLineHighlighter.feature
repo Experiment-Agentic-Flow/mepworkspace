@@ -9,7 +9,7 @@ Scenario: Draw a line highlighter Annotation on default layer and style, update 
   Then the estimator copy and pastes the line highlighter on the same drawing
   And the estimator locks the line highlighter annotation via the context menu
 
- @BasicDrawLineHighlighterAnnotation  @copyPaste @resizeAnnotation 
+ @BasicDrawLineHighlighterAnnotation  @copyPaste @resizeAnnotation @ignore #ignore due to defect HON-30481
 Scenario: Draw a line highlighter Annotation with on custom layer and style, resize and copy paste
   Given the estimator for LcSelenium has logged in
   When the estimator draws a line highlighter annotation on custom layer with custom style 

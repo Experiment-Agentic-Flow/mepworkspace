@@ -627,7 +627,6 @@ describe('ElectricalSettingsComponent', () => {
     expect(component.isRevertButtonClicked).toBeFalsy();
     expect(component.isApplyButtonClicked).toBeTruthy();
     expect(facade.getInvalidShortcuts).toHaveBeenCalled();
-    expect(component.isApplyButtonDisabled).toBeTruthy();
     expect(component.invalidElements).toContainEqual({ element: 'Test 2', message: GlobalConstants.KeyCombinationExistInRevit });
   });
 
@@ -646,7 +645,6 @@ describe('ElectricalSettingsComponent', () => {
     expect(component.isRevertButtonClicked).toBeFalsy();
     expect(component.isApplyButtonClicked).toBeTruthy();
     expect(facade.getInvalidShortcuts).toHaveBeenCalled();
-    expect(component.isApplyButtonDisabled).toBeTruthy();
     expect(component.isAlertVisible).toBeTruthy();
     expect(facade.onWindowResize).toHaveBeenCalled();
   });

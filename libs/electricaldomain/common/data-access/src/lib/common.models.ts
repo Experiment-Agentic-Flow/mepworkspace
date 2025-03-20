@@ -28,9 +28,13 @@ export interface NumberOptions {
     maxValueInclusive: boolean;
     available: boolean;
     notAvailableReason: string;
-    decimalPlaces: number;
-    additionalInfo: string | null;
+    decimalPlaces?: number;
+    selectAlternativeStep: number;
+    preferredAlternativeValue: number;
+    additionalInfo: string;
 }
+
+export const MAX_DECIMAL_PLACES_FOR_DISPLAY: number = 8;
 
 export interface SpacingOptions {
     available: boolean;
@@ -72,7 +76,7 @@ export enum ElectricalConnectionType {
     AcSinglePhaseNeutral,
 }
 
-export const availableLanguages = ['en', 'nl'];
+export const availableLanguages = ['en', 'nl', 'de'];
 
 export interface SelectionOptions<T> {
     availableOptions: Array<SelectionOption<T>>;
@@ -563,3 +567,54 @@ export interface DeviceCombinationEntityByLocationId {
 }
 
 export const qpRegulation = 'reg';
+
+// Defines a generic dictionary type with keys of type Key and values of type Value.
+// Utilizes mapped types syntax to map each key to its corresponding value.
+export type Dictionary<Key extends keyof any, Value> = {
+    [key in Key]: Value;
+};
+
+// Represents a structure that holds a value and its associated options.
+// Both the value and options can be null.
+export type ValueWithOptions<Value, Options> = {
+    value: Value | null; // The main value, can be of any type specified by Value.
+    options: Options | null; // A set of valid values. The main value, above, should occur within this set.
+}
+
+// A specialized version of ValueWithOptions specifically for numeric values.
+export type NumberWithOptions = ValueWithOptions<number, NumberOptions>;
+
+// Extends ValueWithOptions by adding an 'elected' field.
+// This type is useful for cases where a value can be 'in use'/'not in use', 'elected'/'not elected', 'chosen'/'not chosen'.
+export type ElectableValueWithOptions<Value, Options> = {
+    value: Value | null; // The main value, can be of any type specified by Value.
+    options: Options | null; // A set of valid values. The main value, above, should occur within this set.
+    elected: boolean | null; // Indicates whether the value is 'in use'/elected/chosen.
+}
+
+// A specialized version of ElectableValueWithOptions for numeric values.
+export type ElectableNumberWithOptions = ElectableValueWithOptions<number, NumberOptions>;
+
+// Interface for the UI Configuration
+export interface IUiConfig {
+    visible: boolean;
+}
+
+// Type to hold the UI Configuration
+export type UiConfig = IUiConfig;
+
+// Type for the Loaded UI Configuration
+export type LoadedUiConfig<T = any> = Record<string, T>;
+
+// Interface for Providing the Injected Configuration required for the directive.
+export interface ProviderUiConfig {
+    client: string;
+    loader: UiLoader;
+    alias?: string;
+}
+
+//Map type for storing a Generic Record.
+export type HashMap<T = any> = Record<string, T>;
+
+//Type for supplying the loader for the client.
+export type UiLoader = Promise<LoadedUiConfig>;

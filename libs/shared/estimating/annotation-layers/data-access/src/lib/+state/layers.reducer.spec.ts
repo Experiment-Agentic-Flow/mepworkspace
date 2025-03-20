@@ -1,6 +1,10 @@
 import { fakeAsync } from '@angular/core/testing';
-import { LayerNode, LayerTemplate, LayerTreeResponse } from '@hcworkspace/shared/estimating/annotation-layers/model';
-import { using } from 'jasmine-test-cases';
+import {
+  LayerNode,
+  LayerTemplate,
+  LayerTemplateToCreate,
+  LayerTreeResponse,
+} from '@hcworkspace/shared/estimating/annotation-layers/model';
 import * as LayersActions from './layers.actions';
 import { LayersState, initialState, reducer } from './layers.reducer';
 
@@ -38,7 +42,7 @@ describe('Layers Reducer', () => {
   });
 
   describe('Layer Actions to Verify', () => {
-    using.cases(true, false).it(
+    test.each([true, false])(
       'toggleManageLayerSlider set value as given',
       fakeAsync((value) => {
         const state = { manageLayersVisible: !value };
@@ -48,7 +52,7 @@ describe('Layers Reducer', () => {
       })
     );
 
-    using.cases(true, false).it(
+    test.each([true, false])(
       'toggleCreateLayerDialog set value as given',
       fakeAsync((value) => {
         const state = { isCreateOrEditLayerPopupVisible: !value };
@@ -422,6 +426,44 @@ describe('Layers Reducer', () => {
       expect(result).toEqual(expected);
     }));
 
+    it('should update layer style when setLayerStyleSuccess is received', fakeAsync(() => {
+      const initialState = {
+        layers: [
+          <LayerNode>{
+            id: 'layer-1',
+            metadata: {},
+          },
+          <LayerNode>{
+            id: 'layer-2',
+            metadata: {},
+          },
+        ],
+      };
+      const action = LayersActions.setLayerStyleSuccess({
+        layerId: 'layer-1',
+        styleId: 'new-style-id',
+      });
+
+      const result = reducer(<any>initialState, action);
+
+      const expectedState = {
+        layers: [
+          <LayerNode>{
+            id: 'layer-1',
+            metadata: {
+              styleReferenceId: 'new-style-id',
+            },
+          },
+          <LayerNode>{
+            id: 'layer-2',
+            metadata: {},
+          },
+        ],
+      };
+
+      expect(result).toEqual(expectedState);
+    }));
+
     it('should update activeLayerId as default when it is same as deleted layer id', fakeAsync(() => {
       const state = {
         layers: [
@@ -494,6 +536,19 @@ describe('Layers Reducer', () => {
     );
   });
 
+  describe('createLayerTemplate', () => {
+    it('should set isLayerTemplateSaveInProgress as true', fakeAsync(() => {
+      const state = { isLayerTemplateSaveInProgress: false };
+      const result = reducer(
+        <any>state,
+        LayersActions.createLayerTemplate({
+          layerTemplateToCreate: { name: 'Layer template 1' } as LayerTemplateToCreate,
+        })
+      );
+      expect(result.isLayerTemplateSaveInProgress).toBeTrue();
+    }));
+  });
+
   describe('createLayerTemplateSuccess', () => {
     it('should add the new layer template to array', fakeAsync(() => {
       const state = { layerTemplates: <LayerTemplate[]>[{ name: 'Layer template 1' }, { name: 'Layer template 2' }] };
@@ -505,6 +560,7 @@ describe('Layers Reducer', () => {
       expect(result.layerTemplates[0].name).toBe('Layer template 1');
       expect(result.layerTemplates[1].name).toBe('Layer template 2');
       expect(result.layerTemplates[2].name).toBe('Layer template 3');
+      expect(result.isLayerTemplateSaveInProgress).toBeFalse();
     }));
   });
 

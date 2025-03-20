@@ -1,5 +1,5 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
 import { ActivatedRoute } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -10,17 +10,18 @@ import {
   UngroupedAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations/util';
-import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { ViewsPanelComponent } from '@hcworkspace/shared/estimating/drawing-views/feature';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import {
-  CANVAS_CALLBACK_NAME,
-  COMMAND,
-  CanvasCallback,
-  CanvasCommand,
-  TOOL_CATEGORY,
+  CanvasTool,
+  LeftNavigationContext,
+  LeftNavigationType,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
@@ -32,16 +33,13 @@ import { CanvasNavigationToolbarComponent } from '../../components/canvas-naviga
 import { CanvasComponent } from '../../components/canvas/canvas.component';
 import { CanvasLayoutComponent } from '../../components/canvas/layout/canvas-layout.component';
 import { DetachedGraphicalTakeoffToolbarComponent } from '../../components/detached-graphical-takeoff-toolbar/detached-graphical-takeoff-toolbar.component';
-import { FiltersAndViewsPanelComponent } from '../../components/filters-and-views-panel/filters-and-views-panel.component';
+import { DrawingsListPanelComponent } from '../../components/drawings-list-panel/drawings-list-panel.component';
 import { GraphicalTakeoffKeyboardShortcutConfig } from '../../components/keyboard-shortcuts/graphical-takeoff-keyboard-shortcut.config';
 import {
   KeyboardShortcutData,
   KeyboardShortcutsComponent,
 } from '../../components/keyboard-shortcuts/keyboard-shortcuts.component';
-import { CanvasCallbackHandler, NotifyHandlerOptions } from '../../services/canvas-callback.handler';
 import { DetachedGraphicalTakeoffComponent } from './detached-graphical-takeoff.component';
-import { DetachedGraphicalTakeoffStore } from './store/detached-graphical-takeoff.component.store';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('DetachedGraphicalTakeoffComponent', () => {
   let component: DetachedGraphicalTakeoffComponent;
@@ -50,26 +48,29 @@ describe('DetachedGraphicalTakeoffComponent', () => {
   let annotationSerializer: AnnotationSerializer;
   let annotationsFacade: AnnotationsFacade;
   let stateService: StateService;
-  let canvasCallbackHandler: CanvasCallbackHandler;
   let activatedRoute: ActivatedRoute;
-  let drawingViewerStore: DetachedGraphicalTakeoffStore;
+  let drawingsApi: DrawingsApi;
   let toastService: ToastService;
   let multiWindowService: MultiWindowService;
   let keyboardShortcutConfig: GraphicalTakeoffKeyboardShortcutConfig;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   beforeEach(async () => {
     annotationSerializer = MockService(AnnotationSerializer);
     spyOnAllFunctions(annotationSerializer);
     (annotationSerializer.ungroup as jest.Mock).mockReturnValue([]);
 
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      canvasTool: signal<CanvasTool>(undefined),
+      leftNavigationContext: signal<LeftNavigationContext>({ type: LeftNavigationType.None }),
+    });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
+
     stateService = MockService(StateService);
     stateService.selectedEstimateId$ = of(<any>{ id: '123' });
     stateService.selectedSubJob$ = EMPTY;
     stateService.allActiveDrawings$ = EMPTY;
     stateService.drawingsListFilterText$ = EMPTY;
-
-    canvasCallbackHandler = MockService(CanvasCallbackHandler);
-    spyOnAllFunctions(canvasCallbackHandler);
 
     annotationsFacade = MockService(AnnotationsFacade);
     annotationsFacade.annotationGroups$ = EMPTY;
@@ -84,10 +85,10 @@ describe('DetachedGraphicalTakeoffComponent', () => {
     activatedRoute = MockService(ActivatedRoute);
     activatedRoute.queryParams = of({ drawingId: '1234' });
 
-    drawingViewerStore = MockService(DetachedGraphicalTakeoffStore);
-    drawingViewerStore.selectedDrawingId$ = of('test');
-    drawingViewerStore.selectedDrawing$ = of({ id: 'drawing1' } as Drawing);
-    drawingViewerStore.updateSelectedDrawing = jest.fn();
+    drawingsApi = MockService(DrawingsApi, {
+      selectedDrawing$: of({ id: 'drawing1' } as Drawing),
+      selectDrawing: jest.fn() as any,
+    });
 
     keyboardShortcutConfig = MockService(GraphicalTakeoffKeyboardShortcutConfig, {
       cancelRun: { description: 'cancelRun' } as KeyboardShortcutData,
@@ -99,22 +100,13 @@ describe('DetachedGraphicalTakeoffComponent', () => {
       togglePolarOverride: { description: 'togglePolarOverride' } as KeyboardShortcutData,
       addToRun: { description: 'addToRun' } as KeyboardShortcutData,
     });
-    jest.spyOn(keyboardShortcutConfig, 'combineKeyboardShortcuts').mockImplementation((shortcuts: KeyboardShortcutData[]) => {
-      return {
-        description: shortcuts.map((a) => a.description).join(' + '),
-      } as KeyboardShortcutData;
-    });
-
-    TestBed.overrideComponent(DetachedGraphicalTakeoffComponent, {
-      set: {
-        providers: [
-          {
-            provide: DetachedGraphicalTakeoffStore,
-            useValue: drawingViewerStore,
-          },
-        ],
-      },
-    });
+    jest
+      .spyOn(keyboardShortcutConfig, 'combineKeyboardShortcuts')
+      .mockImplementation((shortcuts: KeyboardShortcutData[]) => {
+        return {
+          description: shortcuts.map((a) => a.description).join(' + '),
+        } as KeyboardShortcutData;
+      });
 
     await TestBed.configureTestingModule({
       imports: [
@@ -136,21 +128,22 @@ describe('DetachedGraphicalTakeoffComponent', () => {
         MockComponent(CanvasLayoutComponent),
         MockComponent(CanvasNavigationToolbarComponent),
         MockComponent(DetachedGraphicalTakeoffToolbarComponent),
-        MockComponent(FiltersAndViewsPanelComponent),
         MockComponent(DrawingTabComponent),
         MockComponent(AddImageComponent),
         MockComponent(KeyboardShortcutsComponent),
+        MockComponent(DrawingsListPanelComponent),
+        MockComponent(ViewsPanelComponent),
       ],
       providers: [
         { provide: StateService, useValue: stateService },
-        { provide: CanvasCallbackHandler, useValue: canvasCallbackHandler },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: AnnotationSerializer, useValue: annotationSerializer },
-        { provide: DetachedGraphicalTakeoffStore, useValue: drawingViewerStore },
+        { provide: DrawingsApi, useValue: drawingsApi },
         { provide: ActivatedRoute, useValue: activatedRoute },
         { provide: ToastService, useValue: toastService },
         { provide: MultiWindowService, useValue: multiWindowService },
         { provide: GraphicalTakeoffKeyboardShortcutConfig, useValue: keyboardShortcutConfig },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
       ],
     }).compileComponents();
   });
@@ -168,6 +161,47 @@ describe('DetachedGraphicalTakeoffComponent', () => {
     fixture.detectChanges();
   }
 
+  describe('signal effects', () => {
+    it('should set isOpenAddImage = true when the tool name is image', () => {
+      const toolSignal = signal({ name: AnnotationGroupType.arrow } as CanvasTool);
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTool').mockImplementation(toolSignal);
+
+      createComponent();
+
+      expect(component.isOpenAddImage).toBeFalse();
+
+      toolSignal.set({ name: AnnotationGroupType.image } as CanvasTool);
+      fixture.detectChanges();
+
+      expect(component.isOpenAddImage).toBeTrue();
+    });
+
+    it('should set leftCanvasPanelTitleText based on leftNavigationContext', () => {
+      const leftNavigationContextSignal = signal<LeftNavigationContext>({ type: LeftNavigationType.None });
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'leftNavigationContext').mockImplementation(leftNavigationContextSignal);
+
+      createComponent();
+
+      expect(component.leftCanvasPanelTitleText()).toBeNull();
+
+      leftNavigationContextSignal.set({ type: LeftNavigationType.Drawings });
+      fixture.detectChanges();
+      expect(component.leftCanvasPanelTitleText()).toBe('sharedAnnotations.drawingsPanel.drawings');
+
+      leftNavigationContextSignal.set({ type: LeftNavigationType.AnnotationFilters });
+      fixture.detectChanges();
+      expect(component.leftCanvasPanelTitleText()).toBe('sharedAnnotations.filters.annotationFilters');
+
+      leftNavigationContextSignal.set({ type: LeftNavigationType.Views });
+      fixture.detectChanges();
+      expect(component.leftCanvasPanelTitleText()).toBe('sharedAnnotations.views.views');
+
+      leftNavigationContextSignal.set({ type: LeftNavigationType.Debug });
+      fixture.detectChanges();
+      expect(component.leftCanvasPanelTitleText()).toBe('Debug');
+    });
+  });
+
   describe('startSubscriptions', () => {
     it('should set the active drawing to the one provided by the route parameters ', () => {
       activatedRoute.queryParams = of({ drawingId: 'drawing1' });
@@ -175,13 +209,12 @@ describe('DetachedGraphicalTakeoffComponent', () => {
       createComponent();
       component.startSubscriptions();
 
-      expect(drawingViewerStore.updateSelectedDrawing).toHaveBeenCalledWith('drawing1');
+      expect(drawingsApi.selectDrawing).toHaveBeenCalledWith('drawing1');
     });
 
     it('should get selected drawing from getSelectedDrawing', () => {
       activatedRoute.queryParams = of({ drawingId: 'drawing1' });
-      drawingViewerStore.selectedDrawingId$ = of('drawing1');
-      drawingViewerStore.selectedDrawing$ = of(<any>{ id: 'drawing1' });
+      drawingsApi.selectedDrawing$ = of(<any>{ id: 'drawing1' });
 
       createComponent();
       component.startSubscriptions();
@@ -194,7 +227,6 @@ describe('DetachedGraphicalTakeoffComponent', () => {
     describe('detached messages', () => {
       describe('event = "annotationsUpdated"', () => {
         it('should reload annotations if the message is for current drawing', () => {
-          drawingViewerStore.selectedDrawingId$ = of('drawing1');
           (multiWindowService.onMessage as jest.Mock).mockReturnValue(
             of({ data: { drawingId: 'drawing1' }, event: 'annotationsUpdated' })
           );
@@ -209,7 +241,6 @@ describe('DetachedGraphicalTakeoffComponent', () => {
         });
 
         it('should not reload annotations if the message is not for current drawing', () => {
-          drawingViewerStore.selectedDrawingId$ = of('drawing1');
           (multiWindowService.onMessage as jest.Mock).mockReturnValue(
             of({ data: { drawingId: 'other-drawing-Id' }, event: 'annotationsUpdated' })
           );
@@ -222,62 +253,6 @@ describe('DetachedGraphicalTakeoffComponent', () => {
 
           expect(annotationsFacade.loadAnnotationsForDrawing).not.toHaveBeenCalled();
         });
-      });
-    });
-  });
-
-  describe('isScaleNotSetOrIso', () => {
-    it('should be false if selected drawing scale is metric', () => {
-      drawingViewerStore.selectedDrawing$ = of({
-        scale: {
-          scaleType: ScaleType.Metric,
-        } as Scale,
-      } as Drawing);
-
-      createComponent();
-
-      expect(component.isScaleNotSetOrIso).toBe(false);
-    });
-
-    it('should be true if selected drawing scale is not set', () => {
-      drawingViewerStore.selectedDrawing$ = of({
-        scale: null,
-      } as Drawing);
-
-      createComponent();
-
-      expect(component.isScaleNotSetOrIso).toBe(true);
-    });
-
-    it('should be true if selected drawing scale is isometric', () => {
-      drawingViewerStore.selectedDrawing$ = of({
-        scale: {
-          scaleType: ScaleType.NoScale,
-        } as Scale,
-      } as Drawing);
-
-      createComponent();
-
-      expect(component.isScaleNotSetOrIso).toBe(true);
-    });
-  });
-
-  describe('hasVisibleAnnotations', () => {
-    [null, undefined, false].forEach((value) => {
-      it(`should return true for ${value}`, () => {
-        const objects = [{ id: '1', hidden: value }] as UngroupedAnnotation[];
-        createComponent();
-        component.activeAnnotations = objects;
-
-        expect(component.hasVisibleAnnotations).toEqual(true);
-      });
-
-      it(`should return false if annotation is hidden`, () => {
-        const objects = [{ id: '1', hidden: true }] as UngroupedAnnotation[];
-        createComponent();
-        component.activeAnnotations = objects;
-
-        expect(component.hasVisibleAnnotations).toEqual(false);
       });
     });
   });
@@ -311,102 +286,6 @@ describe('DetachedGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('processCommand', () => {
-    let canvasComponent: CanvasComponent;
-    beforeEach(() => {
-      createComponent();
-      canvasComponent = fixture.debugElement.query(By.directive(CanvasComponent)).componentInstance;
-      spyOnAllFunctions(canvasComponent);
-    });
-
-    it('should process the command using canvas component', () => {
-      const command = <any>{ id: '1234', executeImmediately: true };
-      component.processCommand(command);
-      expect(canvasComponent.processCommand).toHaveBeenCalledWith(command);
-    });
-
-    it('should do nothing if command is null', () => {
-      component.processCommand(null);
-      expect(canvasComponent.processCommand).not.toHaveBeenCalled();
-    });
-
-    it('should set isOpenAddImage = true when the command is addImage', () => {
-      const command = <CanvasCommand>{
-        id: 'command-id',
-        command: COMMAND.addImage,
-      };
-
-      createComponent();
-      component.processCommand(command);
-
-      expect(component.isOpenAddImage).toBe(true);
-      expect(canvasComponent.processCommand).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('onNotifyUser', () => {
-    [CANVAS_CALLBACK_NAME.deleteAnnotationCallBack, CANVAS_CALLBACK_NAME.deletePreventedCallBack].forEach(
-      (callbackName) => {
-        it(`should use canvasCallbackHandler if callback name is ${callbackName}`, () => {
-          const event = { name: callbackName, data: { foo: 'bar' } } as CanvasCallback;
-
-          createComponent();
-          component.onNotifyUser(event);
-
-          expect(canvasCallbackHandler.handleNotifyCallback).toHaveBeenCalledWith(event, expect.any(Object));
-          const options = (canvasCallbackHandler.handleNotifyCallback as jest.Mock).mock.calls[(canvasCallbackHandler.handleNotifyCallback as jest.Mock).mock.calls.length - 1][1] as NotifyHandlerOptions;
-          expect(options).toBeDefined();
-        });
-      }
-    );
-
-    describe('cannotDeleteMultiDrawingLinkCallback', () => {
-      it('should show warning toast', () => {
-        createComponent();
-        component.onNotifyUser({} as CanvasCallback);
-        const options = (canvasCallbackHandler.handleNotifyCallback as jest.Mock).mock.calls[(canvasCallbackHandler.handleNotifyCallback as jest.Mock).mock.calls.length - 1][1] as NotifyHandlerOptions;
-        options.cannotDeleteMultiDrawingLinkCallback();
-
-        expect(toastService.warning).toHaveBeenCalledWith('sharedAnnotations.multiPageRun.toast.deleteWarning');
-      });
-    });
-
-    describe('changeDrawingCallBack', () => {
-      it('should update the selected drawing', () => {
-        createComponent();
-
-        fixture.detectChanges();
-
-        component.onNotifyUser({
-          name: CANVAS_CALLBACK_NAME.changeDrawingCallBack,
-          data: 'drawingId',
-        } as CanvasCallback);
-
-        expect(drawingViewerStore.updateSelectedDrawing).toHaveBeenCalledWith('drawingId');
-      });
-    });
-  });
-
-  describe('onDataChanged', () => {
-    it('should call canvasCallbackHandler.handleDataCallback', () => {
-      createComponent();
-      const data = {
-        objects: [],
-        groupCount: { countedLength: 456.25 },
-        options: { runEnded: false, isNew: false },
-      };
-      const fakeEvent = {
-        action: 'save',
-        data,
-      };
-
-      component.activeDrawing = { id: 'drawingId' } as Drawing;
-      component.onDataChanged(fakeEvent);
-
-      expect(canvasCallbackHandler.handleDataCallback).toHaveBeenCalledWith(fakeEvent, {}, 'drawingId');
-    });
-  });
-
   describe('annotationGroups$ subscribe in ngOnInit', () => {
     it('should set value for annotationGroups', () => {
       const groups = <any>[{ id: 'gid0', subJobId: 'subJobId' }, { id: 'gid1' }];
@@ -435,71 +314,24 @@ describe('DetachedGraphicalTakeoffComponent', () => {
     });
   });
 
-  describe('onToolSelected', () => {
-    it('should process given command', () => {
-      createComponent();
-      jest.spyOn(component, 'processCommand').mockImplementation(() => {});
-
-      const command = {
-        category: TOOL_CATEGORY.commands,
-        name: 'test-command-name',
-      } as CanvasCommand;
-      component.onToolSelected(command);
-
-      expect(component.processCommand).toHaveBeenCalledWith(command);
-    });
-  });
-
   describe('onSelectedDrawingChanged', () => {
     it('should call updateSelectedDrawing on drawing change', () => {
       createComponent();
-      component.onSelectedDrawingChanged('drawing1');
+      component.onSelectedDrawingChanged({ id: 'drawing1' } as Drawing);
 
-      expect(drawingViewerStore.updateSelectedDrawing).toHaveBeenCalled();
+      expect(drawingsApi.selectDrawing).toHaveBeenCalledWith('drawing1');
     });
   });
 
-  describe('onViewsSelected', () => {
-    it(`should set isFilterAndViewsPanelOpen to the value of the event arg
-    and set the panel title to views and set showViewsPanel to true`, () => {
+  describe('closeLeftCanvasPanel', () => {
+    it(`should reset left navigation context`, () => {
       createComponent();
-      component.showDrawingsPanel = true;
-      component.showViewsPanel = false;
-      component.filterAndViewsPanelTitleText = '';
 
-      component.onViewsSelected(true);
+      component.closeLeftCanvasPanel();
 
-      expect(component.showViewsPanel).toBe(true);
-      expect(component.showDrawingsPanel).toBe(false);
-      expect(component.filterAndViewsPanelTitleText).toBe('sharedAnnotations.views.views');
-    });
-  });
-
-  describe('onDrawingsSelected', () => {
-    it(`should set isFilterAndViewsPanelOpen to the value of the event arg
-    and set the panel title to views and set showDrawingsPanel to true`, () => {
-      createComponent();
-      component.showDrawingsPanel = false;
-      component.showViewsPanel = true;
-      component.filterAndViewsPanelTitleText = '';
-
-      component.onDrawingsSelected(true);
-
-      expect(component.showViewsPanel).toBe(false);
-      expect(component.showDrawingsPanel).toBe(true);
-      expect(component.filterAndViewsPanelTitleText).toBe('sharedAnnotations.drawingsPanel.drawings');
-    });
-  });
-
-  describe('onFilterAndViewsPanelClose', () => {
-    it(`should set isFilterAndViewsPanelOpen to false and
-    deselect the view on the drawing toolbar when close it pressed on the slider panel`, () => {
-      createComponent();
-      const deselectSpy = jest.spyOn(component.drawingViewToolbarComponent, 'deselectFiltersAndViews');
-
-      component.onFilterAndViewsPanelClosed();
-
-      expect(deselectSpy).toHaveBeenCalled();
+      expect(sharedGraphicalTakeoffFacade.toggleLeftNavigation).toHaveBeenCalledExactlyOnceWith({
+        type: LeftNavigationType.None,
+      });
     });
   });
 

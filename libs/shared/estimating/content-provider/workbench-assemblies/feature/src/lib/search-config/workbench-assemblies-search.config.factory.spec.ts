@@ -51,11 +51,13 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
       const validTranslationKey = `providerName`;
       const transloco = TestBed.inject(TranslocoService);
 
-      spyOn(transloco, 'selectTranslate')
-        .withArgs(jasmine.anything(), jasmine.anything(), jasmine.anything())
-        .and.returnValue(of(''))
-        .withArgs(validTranslationKey, jasmine.anything(), jasmine.anything())
-        .and.returnValue(of(expectedProviderName));
+      jest.spyOn(transloco, 'selectTranslate')
+      .mockImplementation((arg1, arg2, arg3) => {
+        if (arg1 === validTranslationKey) {
+          return of(expectedProviderName);
+        }
+        return of('');
+      });
 
       const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
       let searchConfig: ContentSearchProviderConfig;
@@ -79,9 +81,7 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
     it('should return configuration with search adapter', () => {
       let searchConfig: ContentSearchProviderConfig;
       const assemblyLibrarySearchAdapterFactory = TestBed.inject(AssemblyLibrarySearchAdapterFactory);
-      spyOn(assemblyLibrarySearchAdapterFactory, 'createAdapter')
-        .withArgs()
-        .and.returnValue(<any>{});
+      jest.spyOn(assemblyLibrarySearchAdapterFactory, 'createAdapter').mockReturnValue(<any>{});
       const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
       subject
         .getSearchConfig()
@@ -95,7 +95,7 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
     it('should return configuration with the supported columns', () => {
       const expectedColumns = [{ dataField: 'column-a', caption: '' }];
       const columnFactory = TestBed.inject(ColumnFactory);
-      spyOn(columnFactory, 'getColumns').and.returnValue(of(expectedColumns));
+      jest.spyOn(columnFactory, 'getColumns').mockReturnValue(of(expectedColumns));
 
       let searchConfig: ContentSearchProviderConfig;
       const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
@@ -110,7 +110,7 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
   it(`should not leave any active translation subscriptions`, () => {
     const translateSubject = new BehaviorSubject('');
     const transloco = TestBed.inject(TranslocoService);
-    spyOn(transloco, 'selectTranslate').and.returnValue(translateSubject.asObservable());
+    jest.spyOn(transloco, 'selectTranslate').mockReturnValue(translateSubject.asObservable());
 
     const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
     subject.getSearchConfig().subscribe();
@@ -124,11 +124,98 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
     translocoScopes.push({ scope: 'other-feature-scope' }, expectedScope);
 
     const transloco = TestBed.inject(TranslocoService);
-    const selectTranslateSpy = spyOn(transloco, 'selectTranslate').and.returnValue(of(''));
+    const selectTranslateSpy = jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of(''));
 
     const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
     subject.getSearchConfig().subscribe();
 
-    expect(selectTranslateSpy).toHaveBeenCalledWith(jasmine.anything(), jasmine.anything(), expectedScope);
+    expect(selectTranslateSpy).toHaveBeenCalledWith(expect.anything(), expect.anything(), expectedScope);
+  });
+
+  describe('Provider Details for Designations', () => {
+    it(`should return configuration that includes a translated name for the provider`, () => {
+      const expectedProviderName = 'Designations';
+      const validTranslationKey = `designationProviderName`;
+      const transloco = TestBed.inject(TranslocoService);
+
+      jest.spyOn(transloco, 'selectTranslate')
+      .mockImplementation((arg1, arg2, arg3) => {
+        if (arg1 === validTranslationKey) {
+          return of(expectedProviderName);
+        }
+        return of('');
+      });
+
+      const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
+      let searchConfig: ContentSearchProviderConfig;
+      subject
+        .getDesignationsSearchConfig()
+        .subscribe((result) => (searchConfig = result));
+
+      expect(searchConfig.providerName).toEqual(expectedProviderName);
+    });
+
+    it('should return configuration with the provider key', () => {
+      let searchConfig: ContentSearchProviderConfig;
+      const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
+      subject
+        .getDesignationsSearchConfig()
+        .subscribe((result) => (searchConfig = result));
+
+      expect(searchConfig.providerKey).toEqual(WORKBENCH_ASSEMBLIES_PROVIDER_KEY);
+    });
+
+    it('should return configuration with search adapter', () => {
+      let searchConfig: ContentSearchProviderConfig;
+      const assemblyLibrarySearchAdapterFactory = TestBed.inject(AssemblyLibrarySearchAdapterFactory);
+      jest.spyOn(assemblyLibrarySearchAdapterFactory, 'createDesignationsAdapter').mockReturnValue(<any>{});
+      const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
+      subject
+        .getDesignationsSearchConfig()
+        .subscribe((result) => (searchConfig = result));
+
+      expect(searchConfig.searchAdapter).toEqual(<any>{});
+    });
+  });
+
+  describe('Column Configuration for Designations', () => {
+    it('should return configuration with the supported columns', () => {
+      const expectedColumns = [{ dataField: 'column-a', caption: '' }];
+      const columnFactory = TestBed.inject(ColumnFactory);
+      jest.spyOn(columnFactory, 'getDesignationColumns').mockReturnValue(of(expectedColumns));
+
+      let searchConfig: ContentSearchProviderConfig;
+      const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
+      subject
+        .getDesignationsSearchConfig()
+        .subscribe((result) => (searchConfig = result));
+
+      expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(expectedColumns);
+    });
+  });
+
+  it(`getDesignationsSearchConfig should not leave any active translation subscriptions`, () => {
+    const translateSubject = new BehaviorSubject('');
+    const transloco = TestBed.inject(TranslocoService);
+    jest.spyOn(transloco, 'selectTranslate').mockReturnValue(translateSubject.asObservable());
+
+    const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
+    subject.getDesignationsSearchConfig().subscribe();
+
+    expect(translateSubject.observers.length).toBe(0);
+  });
+
+  it(`getDesignationsSearchConfig should lazily load translations for the current feature scope`, () => {
+    const expectedScope = { scope: featureScopeName };
+    let translocoScopes = TestBed.inject<ProviderScope[]>(TRANSLOCO_SCOPE);
+    translocoScopes.push({ scope: 'other-feature-scope' }, expectedScope);
+
+    const transloco = TestBed.inject(TranslocoService);
+    const selectTranslateSpy = jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of(''));
+
+    const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
+    subject.getDesignationsSearchConfig().subscribe();
+
+    expect(selectTranslateSpy).toHaveBeenCalledWith(expect.anything(), expect.anything(), expectedScope);
   });
 });

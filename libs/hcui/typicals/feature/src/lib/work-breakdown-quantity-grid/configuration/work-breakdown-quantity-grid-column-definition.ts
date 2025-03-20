@@ -19,6 +19,7 @@ export class WorkBreakdownQuantityGridColumnDefinition {
     dataField: 'name',
     caption: this.translocoService.translate('typicals.workBreakdown.grid.name'),
     alignment: 'left',
+    width: 480,
     allowSorting: false,
   });
 
@@ -27,7 +28,7 @@ export class WorkBreakdownQuantityGridColumnDefinition {
     caption: this.translocoService.translate('typicals.workBreakdown.grid.quantity'),
     dataField: 'quantity',
     name: 'quantity',
-    width: 95,
+    width: 80,
     allowEditing: true,
     allowSorting: false,
     showInColumnChooser: false,

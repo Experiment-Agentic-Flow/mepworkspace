@@ -1,20 +1,22 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { ToolbarOptions } from '@hcworkspace/takeoff/estimate/ui';
 import { ContentSearchOptions } from '@hcworkspace/shared/content/unified-search/feature';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { take, takeUntil } from 'rxjs/operators';
-import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
+import { takeUntil } from 'rxjs/operators';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { AssemblyItemsFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { AssemblyMapperService } from '@hcworkspace/hcui/takeoff/assemblies/util';
+import { LibraryTakeoffSearchConfigFactoryService } from '../../services/library-takeoff-search-config-factory.service';
+import { FavoriteListsSearchConfigFactoryService } from '../../services/favorite-lists-search-config-factory.service';
 
 @Component({
   selector: 'mep-assembly-item-search',
   templateUrl: './assembly-item-search.component.html',
   styleUrls: ['./assembly-item-search.component.scss'],
   providers: [AssemblyItemsFacade],
+  standalone: false
 })
 export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
   selectedCustomItems: EstimateLineItem[] = [];
@@ -36,7 +38,8 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
 
   constructor(
     private assemblyItemsFacade: AssemblyItemsFacade,
-    private stateService: TakeoffAssembliesFeatureStateServiceInterface,
+    private libraryTakeoffSearchConfigFactoryService: LibraryTakeoffSearchConfigFactoryService,
+    private favoriteListsSearchConfigFactoryService: FavoriteListsSearchConfigFactoryService,
     private translocoService: TranslocoService,
     private toastService: MepToastService,
     private assemblyMapper: AssemblyMapperService
@@ -47,11 +50,11 @@ export class AssemblyItemSearchComponent implements OnInit, OnDestroy {
       'assembliesTakeoffFeature.assemblyItemSearch.add'
     );
 
-    this.stateService.librarySearchProviderConfigs$.pipe(takeUntil(this.unsubscribe$)).subscribe((providers) => {
+    this.libraryTakeoffSearchConfigFactoryService.librarySearchProviderConfigs$.pipe(takeUntil(this.unsubscribe$)).subscribe((providers) => {
       this.libraryContentSearchOptions.providers = providers;
     });
 
-    this.stateService.favoritesSearchProviderConfigs$.pipe(takeUntil(this.unsubscribe$)).subscribe((providers) => {
+    this.favoriteListsSearchConfigFactoryService.favoritesSearchProviderConfigs$.pipe(takeUntil(this.unsubscribe$)).subscribe((providers) => {
       this.favoritesContentSearchOptions.providers = providers;
     });
   }

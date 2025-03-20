@@ -15,11 +15,12 @@ import {
   UpdateSubSearchModel,
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { cold, hot } from 'jasmine-marbles';
+import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, Observable, of } from 'rxjs';
+import { BehaviorSubject, EMPTY, Observable, of } from 'rxjs';
 import { AddMatchesRequest, AutocountService } from '../services/autocount.service';
 import * as AutocountActions from './autocount.actions';
 import { AutocountEffects } from './autocount.effects';
@@ -36,7 +37,9 @@ describe('AutocountEffects', () => {
     autocountService = MockService(AutocountService);
     spyOnAllFunctions(autocountService);
 
-    autocountFacade = MockService(AutocountFacade);
+    autocountFacade = MockService(AutocountFacade, {
+      activeContext$: EMPTY,
+    });
 
     toastService = MockService(ToastService);
     spyOnAllFunctions(toastService);
@@ -59,14 +62,12 @@ describe('AutocountEffects', () => {
         { provide: ToastService, useValue: toastService },
       ],
     });
-
-    autocountFacade.activeContext$ = of();
   });
 
   describe('loadSearches$', () => {
     it('should dispatch loadSearchesSuccess on success', () => {
       const data: SearchResult[] = [{ name: 'test1' } as SearchResult, { name: 'test2' } as SearchResult];
-      (autocountService.getPatternResults as jasmine.Spy).and.callFake(() => {
+      (autocountService.getPatternResults as jest.Mock).mockImplementation(() => {
         return of({ data });
       });
       actions$ = hot('-a-|', { a: AutocountActions.loadSearches('test-url') });
@@ -84,7 +85,7 @@ describe('AutocountEffects', () => {
     });
 
     it('should dispatch loadSearchesFailure on error', () => {
-      (autocountService.getPatternResults as jasmine.Spy).and.returnValue(cold('#', {}, 'sad thing'));
+      (autocountService.getPatternResults as jest.Mock).mockReturnValue(cold('#', {}, 'sad thing'));
       actions$ = hot('-a', { a: AutocountActions.loadSearches('test-url') });
 
       autocountEffects = TestBed.inject(AutocountEffects);
@@ -99,7 +100,7 @@ describe('AutocountEffects', () => {
 
   describe('reloadSearches$', () => {
     it('should dispatch loadSearches on success', () => {
-      (autocountService.getPatternResults as jasmine.Spy).and.callFake(() => {
+      (autocountService.getPatternResults as jest.Mock).mockImplementation(() => {
         return of({ data: [] });
       });
       actions$ = hot('-a-|', { a: AutocountActions.reloadSearches() });
@@ -116,7 +117,7 @@ describe('AutocountEffects', () => {
     });
 
     it('should be empty observable if no drawing URL is available', () => {
-      (autocountService.getPatternResults as jasmine.Spy).and.callFake(() => {
+      (autocountService.getPatternResults as jest.Mock).mockImplementation(() => {
         return of({ data: [] });
       });
 
@@ -135,7 +136,7 @@ describe('AutocountEffects', () => {
       const template = {
         url: 'test-url',
       } as SearchTemplate;
-      (autocountService.createPatternSearch as jasmine.Spy).and.callFake(() => {
+      (autocountService.createPatternSearch as jest.Mock).mockImplementation(() => {
         return of(true);
       });
       actions$ = hot('-a-|', { a: AutocountActions.createPatternSearch(template) });
@@ -147,11 +148,13 @@ describe('AutocountEffects', () => {
           a: AutocountActions.loadSearches('test-url'),
         })
       );
-      expect(toastService.success).toHaveBeenCalledWith('autoCount.action.createSearchSuccess');
+      expect(autocountEffects.createSearch$).toSatisfyOnFlush(() => {
+        expect(toastService.success).toHaveBeenCalledWith('autoCount.action.createSearchSuccess');
+      });
     });
 
     it('should dispatch loadSearchesFailure on error', () => {
-      (autocountService.createPatternSearch as jasmine.Spy).and.returnValue(cold('#', {}, 'sad thing'));
+      (autocountService.createPatternSearch as jest.Mock).mockReturnValue(cold('#', {}, 'sad thing'));
       actions$ = hot('-a', { a: AutocountActions.createPatternSearch({} as SearchTemplate) });
 
       autocountEffects = TestBed.inject(AutocountEffects);
@@ -166,7 +169,7 @@ describe('AutocountEffects', () => {
 
   describe('deleteSearch$', () => {
     it('should dispatch deletePatternSearchSuccess on success', () => {
-      (autocountService.deletePatternSearchResult as jasmine.Spy).and.callFake(() => {
+      (autocountService.deletePatternSearchResult as jest.Mock).mockImplementation(() => {
         return of(true);
       });
       actions$ = hot('-a-|', { a: AutocountActions.deletePatternSearch('searchId') });
@@ -176,11 +179,13 @@ describe('AutocountEffects', () => {
       expect(autocountEffects.deleteSearch$).toBeObservable(
         hot('-a-|', { a: AutocountActions.deletePatternSearchSuccess('searchId') })
       );
-      expect(toastService.success).toHaveBeenCalledWith('autoCount.action.deleteSearchSuccess');
+      expect(autocountEffects.deleteSearch$).toSatisfyOnFlush(() => {
+        expect(toastService.success).toHaveBeenCalledWith('autoCount.action.deleteSearchSuccess');
+      });
     });
 
     it('should dispatch deletePatternSearchFailure on error', () => {
-      (autocountService.deletePatternSearchResult as jasmine.Spy).and.returnValue(cold('#', {}, 'error'));
+      (autocountService.deletePatternSearchResult as jest.Mock).mockReturnValue(cold('#', {}, 'error'));
       actions$ = hot('-a', { a: AutocountActions.deletePatternSearch('searchId') });
 
       autocountEffects = TestBed.inject(AutocountEffects);
@@ -212,13 +217,15 @@ describe('AutocountEffects', () => {
       expect(autocountEffects.deleteSearchFailure$).toBeObservable(
         hot('-a', { a: AutocountActions.loadSearches('drawingUrl') })
       );
-      expect(toastService.error).toHaveBeenCalledWith('autoCount.action.deleteSearchFailed');
+      expect(autocountEffects.deleteSearchFailure$).toSatisfyOnFlush(() => {
+        expect(toastService.error).toHaveBeenCalledWith('autoCount.action.deleteSearchFailed');
+      });
     });
   });
 
   describe('deleteSubSearch$', () => {
     it('should dispatch deletePatternSearchSuccess on success', () => {
-      (autocountService.deletePatternSubSearchResult as jasmine.Spy).and.callFake(() => {
+      (autocountService.deletePatternSubSearchResult as jest.Mock).mockImplementation(() => {
         return of(true);
       });
       actions$ = hot('-a-|', { a: AutocountActions.deletePatternSubSearch('searchId', 'subSearchId') });
@@ -228,11 +235,13 @@ describe('AutocountEffects', () => {
       expect(autocountEffects.deleteSubSearch$).toBeObservable(
         hot('-a-|', { a: AutocountActions.deletePatternSubSearchSuccess('searchId', 'subSearchId') })
       );
-      expect(toastService.success).toHaveBeenCalledWith('autoCount.action.deleteSearchSuccess');
+      expect(autocountEffects.deleteSubSearch$).toSatisfyOnFlush(() => {
+        expect(toastService.success).toHaveBeenCalledWith('autoCount.action.deleteSearchSuccess');
+      });
     });
 
     it('should dispatch deletePatternSearchFailure on error', () => {
-      (autocountService.deletePatternSubSearchResult as jasmine.Spy).and.returnValue(cold('#', {}, 'error'));
+      (autocountService.deletePatternSubSearchResult as jest.Mock).mockReturnValue(cold('#', {}, 'error'));
       actions$ = hot('-a', { a: AutocountActions.deletePatternSubSearch('searchId', 'subSearchId') });
 
       autocountEffects = TestBed.inject(AutocountEffects);
@@ -266,7 +275,9 @@ describe('AutocountEffects', () => {
       expect(autocountEffects.deleteSubSearchFailure$).toBeObservable(
         hot('-a', { a: AutocountActions.loadSearches('drawingUrl') })
       );
-      expect(toastService.error).toHaveBeenCalledWith('autoCount.action.deleteSearchFailed');
+      expect(autocountEffects.deleteSubSearchFailure$).toSatisfyOnFlush(() => {
+        expect(toastService.error).toHaveBeenCalledWith('autoCount.action.deleteSearchFailed');
+      });
     });
   });
 
@@ -287,13 +298,15 @@ describe('AutocountEffects', () => {
       expect(autocountEffects.deletePatternSearchMatchesFailure$).toBeObservable(
         hot('-a', { a: AutocountActions.loadSearches('drawingUrl') })
       );
-      expect(toastService.error).toHaveBeenCalledWith('autoCount.action.deleteSearchFailed');
+      expect(autocountEffects.deletePatternSearchMatchesFailure$).toSatisfyOnFlush(() => {
+        expect(toastService.error).toHaveBeenCalledWith('autoCount.action.deleteSearchFailed');
+      });
     });
   });
 
   describe('deletePatternSearchMatches$', () => {
     it('should dispatch deletePatternSearchMatchesSuccess on success', () => {
-      (autocountService.deletePatternMatchResult as jasmine.Spy).and.callFake(() => {
+      (autocountService.deletePatternMatchResult as jest.Mock).mockImplementation(() => {
         return of(true);
       });
       actions$ = hot('-a-|', { a: AutocountActions.deletePatternSearchMatches('searchId', ['match23']) });
@@ -303,11 +316,13 @@ describe('AutocountEffects', () => {
       expect(autocountEffects.deletePatternSearchMatches$).toBeObservable(
         hot('-a-|', { a: AutocountActions.deletePatternSearchMatchesSuccess('searchId', ['match23']) })
       );
-      expect(toastService.success).toHaveBeenCalledWith('autoCount.action.oneOrMoreResultsDeleted');
+      expect(autocountEffects.deletePatternSearchMatches$).toSatisfyOnFlush(() => {
+        expect(toastService.success).toHaveBeenCalledWith('autoCount.action.oneOrMoreResultsDeleted');
+      });
     });
 
     it('should dispatch deletePatternSearchMatchesFailure on error', () => {
-      (autocountService.deletePatternMatchResult as jasmine.Spy).and.returnValue(cold('#', {}, 'error'));
+      (autocountService.deletePatternMatchResult as jest.Mock).mockReturnValue(cold('#', {}, 'error'));
       actions$ = hot('-a', { a: AutocountActions.deletePatternSearchMatches('searchId', ['match23']) });
 
       autocountEffects = TestBed.inject(AutocountEffects);
@@ -376,7 +391,7 @@ describe('AutocountEffects', () => {
     it('should dispatch updateCountsSuccess on success', () => {
       const data: SearchResult[] = [{ name: 'test1' } as SearchResult, { name: 'test2' } as SearchResult];
       const httpResponse = { data, status: 'success', message: null };
-      (autocountService.getUpdatedCounts as jasmine.Spy).and.callFake(() => {
+      (autocountService.getUpdatedCounts as jest.Mock).mockImplementation(() => {
         return of(httpResponse);
       });
       const counts: Count[] = [
@@ -402,7 +417,7 @@ describe('AutocountEffects', () => {
 
     it('should dispatch updateCountsFailure on status response = error', () => {
       const httpResponse = { data: null, status: 'error', message: 'failed message' };
-      (autocountService.getUpdatedCounts as jasmine.Spy).and.returnValue(of(httpResponse));
+      (autocountService.getUpdatedCounts as jest.Mock).mockReturnValue(of(httpResponse));
       const counts: Count[] = [
         {
           centerX: 100,
@@ -422,7 +437,7 @@ describe('AutocountEffects', () => {
     });
 
     it('should dispatch updateCountsFailure on error', () => {
-      (autocountService.getUpdatedCounts as jasmine.Spy).and.returnValue(cold('#|', {}, 'error'));
+      (autocountService.getUpdatedCounts as jest.Mock).mockReturnValue(cold('#|', {}, 'error'));
       const counts: Count[] = [
         {
           centerX: 100,
@@ -446,7 +461,7 @@ describe('AutocountEffects', () => {
 
   describe('repeatSearches$', () => {
     it('should dispatch repeatSearchesSuccess on success', () => {
-      (autocountService.repeatSearches as jasmine.Spy).and.callFake(() => {
+      (autocountService.repeatSearches as jest.Mock).mockImplementation(() => {
         return of(true);
       });
 
@@ -464,11 +479,13 @@ describe('AutocountEffects', () => {
           a: AutocountActions.repeatSearchesSuccess(searchIds, targets),
         })
       );
-      expect(toastService.success).toHaveBeenCalledWith('autoCount.repeatSearch.repeatSearchesToaster');
+      expect(autocountEffects.repeatSearches$).toSatisfyOnFlush(() => {
+        expect(toastService.success).toHaveBeenCalledWith('autoCount.repeatSearch.repeatSearchesToaster');
+      });
     });
 
     it('should dispatch repeatSearchesFailure on error', () => {
-      (autocountService.repeatSearches as jasmine.Spy).and.returnValue(cold('#', {}, 'error'));
+      (autocountService.repeatSearches as jest.Mock).mockReturnValue(cold('#', {}, 'error'));
       const searchIds = ['searchId1', 'searchId2'];
       const targets = [{ fileUrl: 'fileUrl1' }, { fileUrl: 'fileUrl2' }];
 
@@ -492,7 +509,7 @@ describe('AutocountEffects', () => {
 
   describe('rerunSearch$', () => {
     it('should dispatch rerunSearchSuccess on success', () => {
-      (autocountService.repeatSearches as jasmine.Spy).and.callFake(() => {
+      (autocountService.repeatSearches as jest.Mock).mockImplementation(() => {
         return of(true);
       });
 
@@ -519,11 +536,13 @@ describe('AutocountEffects', () => {
           a: AutocountActions.rerunSearchSuccess(searchId, fileUrl),
         })
       );
-      expect(toastService.success).toHaveBeenCalledWith('autoCount.action.createSearchSuccess');
+      expect(autocountEffects.rerunSearch$).toSatisfyOnFlush(() => {
+        expect(toastService.success).toHaveBeenCalledWith('autoCount.action.createSearchSuccess');
+      });
     });
 
     it('should dispatch rerunSearchFailure on error', () => {
-      (autocountService.repeatSearches as jasmine.Spy).and.returnValue(cold('#', {}, 'error'));
+      (autocountService.repeatSearches as jest.Mock).mockReturnValue(cold('#', {}, 'error'));
       const fileUrl = 'fileUrl1';
       const options: RepeatSearchOptions = {
         rotations: [0, 90],
@@ -553,7 +572,7 @@ describe('AutocountEffects', () => {
 
   describe('rerunSearchSuccess$', () => {
     it('should dispatch loadSearches on success', () => {
-      (autocountService.deletePatternSearchResult as jasmine.Spy).and.callFake(() => {
+      (autocountService.deletePatternSearchResult as jest.Mock).mockImplementation(() => {
         return of(true);
       });
 
@@ -574,7 +593,7 @@ describe('AutocountEffects', () => {
     });
 
     it('should dispatch deletePatternSearchFailure on error', () => {
-      (autocountService.deletePatternSearchResult as jasmine.Spy).and.returnValue(cold('#', {}, 'error'));
+      (autocountService.deletePatternSearchResult as jest.Mock).mockReturnValue(cold('#', {}, 'error'));
       const searchId = 'searchId1';
       const fileUrl = 'fileUrl1';
 
@@ -597,7 +616,7 @@ describe('AutocountEffects', () => {
 
   describe('patchSearch$', () => {
     it('should dispatch patchSearchSuccess on success', () => {
-      (autocountService.patchSearch as jasmine.Spy).and.callFake(() => {
+      (autocountService.patchSearch as jest.Mock).mockImplementation(() => {
         return of(true);
       });
 
@@ -624,7 +643,7 @@ describe('AutocountEffects', () => {
     });
 
     it('should dispatch patchSearchFailure on error', () => {
-      (autocountService.patchSearch as jasmine.Spy).and.returnValue(cold('#', {}, 'error'));
+      (autocountService.patchSearch as jest.Mock).mockReturnValue(cold('#', {}, 'error'));
 
       const searchId = 'searchId';
       const searchPatchOptions: SearchPatchOption[] = [
@@ -651,7 +670,7 @@ describe('AutocountEffects', () => {
 
   describe('updateSubSearch$', () => {
     it('should dispatch updateSubSearchSuccess on success', () => {
-      (autocountService.updateSubSearch as jasmine.Spy).and.callFake(() => {
+      (autocountService.updateSubSearch as jest.Mock).mockImplementation(() => {
         return of(true);
       });
 
@@ -676,7 +695,7 @@ describe('AutocountEffects', () => {
     });
 
     it('should dispatch updateSubSearchFailure on error', () => {
-      (autocountService.updateSubSearch as jasmine.Spy).and.returnValue(cold('#', {}, { error: 'error' }));
+      (autocountService.updateSubSearch as jest.Mock).mockReturnValue(cold('#', {}, { error: 'error' }));
 
       const subSearchModel: UpdateSubSearchModel = {
         layerId: 'layerId',
@@ -728,7 +747,7 @@ describe('AutocountEffects', () => {
         matchesToAdd: matches,
       } as AddMatchesRequest;
 
-      (autocountService.addMatchesToSearch as jasmine.Spy).and.callFake(() => {
+      (autocountService.addMatchesToSearch as jest.Mock).mockImplementation(() => {
         return of(null);
       });
 
@@ -741,12 +760,14 @@ describe('AutocountEffects', () => {
       expect(autocountEffects.commitPendingMissedSymbols$).toBeObservable(
         hot('-a-|', { a: AutocountActions.commitPendingMissedSymbolsSuccess() })
       );
-      expect(autocountService.addMatchesToSearch).toHaveBeenCalledWith(
-        pendingMissedSymbols.searchId,
-        addMatchesRequest,
-        pendingMissedSymbols.subSearchId
-      );
-      expect(toastService.success).toHaveBeenCalledWith('autoCount.action.commitPendingMissedSymbolsSuccess');
+      expect(autocountEffects.commitPendingMissedSymbols$).toSatisfyOnFlush(() => {
+        expect(autocountService.addMatchesToSearch).toHaveBeenCalledWith(
+          pendingMissedSymbols.searchId,
+          addMatchesRequest,
+          pendingMissedSymbols.subSearchId
+        );
+        expect(toastService.success).toHaveBeenCalledWith('autoCount.action.commitPendingMissedSymbolsSuccess');
+      });
     });
 
     it('should dispatch commitPendingMissedSymbolsFailure on error', () => {
@@ -776,7 +797,7 @@ describe('AutocountEffects', () => {
         matchesToAdd: matches,
       } as AddMatchesRequest;
 
-      (autocountService.addMatchesToSearch as jasmine.Spy).and.returnValue(cold('#', {}, 'error'));
+      (autocountService.addMatchesToSearch as jest.Mock).mockReturnValue(cold('#', {}, 'error'));
 
       actions$ = hot('-a-|', {
         a: AutocountActions.commitPendingMissedSymbols(pendingMissedSymbols, addMatchesRequest),
@@ -787,7 +808,9 @@ describe('AutocountEffects', () => {
       expect(autocountEffects.commitPendingMissedSymbols$).toBeObservable(
         hot('-a-|', { a: AutocountActions.commitPendingMissedSymbolsFailure({ error: 'error' }) })
       );
-      expect(toastService.error).toHaveBeenCalledWith('autoCount.action.commitPendingMissedSymbolsFailed');
+      expect(autocountEffects.commitPendingMissedSymbols$).toSatisfyOnFlush(() => {
+        expect(toastService.error).toHaveBeenCalledWith('autoCount.action.commitPendingMissedSymbolsFailed');
+      });
     });
   });
 
@@ -805,7 +828,7 @@ describe('AutocountEffects', () => {
 
   describe('runAIForSelectedDrawings$', () => {
     it('should dispatch runAIForSelectedDrawingsSuccess on success with data', () => {
-      (autocountService.runAIForSelectedDrawings as jasmine.Spy).and.callFake(() => {
+      (autocountService.runAIForSelectedDrawings as jest.Mock).mockImplementation(() => {
         return of({ data: true });
       });
       autocountFacade.pendingAIDetections$ = of([]);
@@ -829,14 +852,16 @@ describe('AutocountEffects', () => {
           }),
         })
       );
-      expect(autocountService.runAIForSelectedDrawings).toHaveBeenCalledWith('estimateId', [
-        { drawingUrl: 'drawingUrl1', categories: ['category1', 'category2'] },
-        { drawingUrl: 'drawingUrl2', categories: ['category1', 'category2'] },
-      ]);
+      expect(autocountEffects.runAIForSelectedDrawings$).toSatisfyOnFlush(() => {
+        expect(autocountService.runAIForSelectedDrawings).toHaveBeenCalledWith('estimateId', [
+          { drawingUrl: 'drawingUrl1', categories: ['category1', 'category2'] },
+          { drawingUrl: 'drawingUrl2', categories: ['category1', 'category2'] },
+        ]);
+      });
     });
 
     it('should dispatch runAIForSelectedDrawingsError on success without data', () => {
-      (autocountService.runAIForSelectedDrawings as jasmine.Spy).and.callFake(() => {
+      (autocountService.runAIForSelectedDrawings as jest.Mock).mockImplementation(() => {
         return of({ data: false });
       });
       autocountFacade.pendingAIDetections$ = of([]);
@@ -858,7 +883,7 @@ describe('AutocountEffects', () => {
     });
 
     it('should not dispatch runAIForSelectedDrawingsSuccess if AI is in pending for selected drawings', () => {
-      (autocountService.runAIForSelectedDrawings as jasmine.Spy).and.callFake(() => {
+      (autocountService.runAIForSelectedDrawings as jest.Mock).mockImplementation(() => {
         return of(true);
       });
       autocountFacade.pendingAIDetections$ = of([
@@ -883,10 +908,13 @@ describe('AutocountEffects', () => {
           }),
         })
       );
-      expect(autocountService.runAIForSelectedDrawings).not.toHaveBeenCalled();
+      expect(autocountEffects.runAIForSelectedDrawings$).toSatisfyOnFlush(() => {
+        expect(autocountService.runAIForSelectedDrawings).not.toHaveBeenCalled();
+      });
     });
+
     it('should not dispatch runAIForSelectedDrawingsSuccess if AI is already done for selected drawings', () => {
-      (autocountService.runAIForSelectedDrawings as jasmine.Spy).and.callFake(() => {
+      (autocountService.runAIForSelectedDrawings as jest.Mock).mockImplementation(() => {
         return of(true);
       });
       autocountFacade.pendingAIDetections$ = of([]);
@@ -906,10 +934,13 @@ describe('AutocountEffects', () => {
           }),
         })
       );
-      expect(autocountService.runAIForSelectedDrawings).not.toHaveBeenCalled();
+      expect(autocountEffects.runAIForSelectedDrawings$).toSatisfyOnFlush(() => {
+        expect(autocountService.runAIForSelectedDrawings).not.toHaveBeenCalled();
+      });
     });
+
     it('should dispatch runAIForSelectedDrawingsFailure on error', () => {
-      (autocountService.runAIForSelectedDrawings as jasmine.Spy).and.returnValue(cold('#', {}, { error: 'error' }));
+      (autocountService.runAIForSelectedDrawings as jest.Mock).mockReturnValue(cold('#', {}, { error: 'error' }));
       autocountFacade.pendingAIDetections$ = of([]);
       autocountFacade.doneAIDetections$ = of([]);
       actions$ = hot('-a-|', {
@@ -928,7 +959,7 @@ describe('AutocountEffects', () => {
     });
 
     it('should dispatch runAIForSelectedDrawingsSuccess on success with data if AI is in pending for other drawings', () => {
-      (autocountService.runAIForSelectedDrawings as jasmine.Spy).and.callFake(() => {
+      (autocountService.runAIForSelectedDrawings as jest.Mock).mockImplementation(() => {
         return of({ data: true });
       });
       autocountFacade.pendingAIDetections$ = of([
@@ -954,14 +985,15 @@ describe('AutocountEffects', () => {
           }),
         })
       );
-
-      expect(autocountService.runAIForSelectedDrawings).toHaveBeenCalledWith('estimateId', [
-        { drawingUrl: 'drawingUrl1', categories: ['category3', 'category4'] },
-      ]);
+      expect(autocountEffects.runAIForSelectedDrawings$).toSatisfyOnFlush(() => {
+        expect(autocountService.runAIForSelectedDrawings).toHaveBeenCalledWith('estimateId', [
+          { drawingUrl: 'drawingUrl1', categories: ['category3', 'category4'] },
+        ]);
+      });
     });
 
     it('should dispatch runAIForSelectedDrawingsSuccess on success with data if AI is already done for other drawings', () => {
-      (autocountService.runAIForSelectedDrawings as jasmine.Spy).and.callFake(() => {
+      (autocountService.runAIForSelectedDrawings as jest.Mock).mockImplementation(() => {
         return of({ data: true });
       });
       autocountFacade.pendingAIDetections$ = of([]);
@@ -982,9 +1014,11 @@ describe('AutocountEffects', () => {
           }),
         })
       );
-      expect(autocountService.runAIForSelectedDrawings).toHaveBeenCalledWith('estimateId', [
-        { drawingUrl: 'drawingUrl1', categories: ['category3', 'category4'] },
-      ]);
+      expect(autocountEffects.runAIForSelectedDrawings$).toSatisfyOnFlush(() => {
+        expect(autocountService.runAIForSelectedDrawings).toHaveBeenCalledWith('estimateId', [
+          { drawingUrl: 'drawingUrl1', categories: ['category3', 'category4'] },
+        ]);
+      });
     });
   });
 
@@ -992,9 +1026,7 @@ describe('AutocountEffects', () => {
     it('should dispatch loadDoneAIDetectionsForEstimateSuccess on success', () => {
       const doneAIStatus: AIDetectionStatus[] = [{ drawingUrl: 'drawingUrl', categories: ['category1', 'category2'] }];
 
-      (autocountService.loadDoneAIDetectionsForEstimate as jasmine.Spy).and.callFake(() => {
-        return of({ data: doneAIStatus });
-      });
+      (autocountService.loadDoneAIDetectionsForEstimate as jest.Mock).mockReturnValue(of({ data: doneAIStatus }));
 
       actions$ = hot('-a-|', {
         a: AutocountActions.loadDoneAIDetectionsForEstimate('estimateId'),
@@ -1009,11 +1041,13 @@ describe('AutocountEffects', () => {
           }),
         })
       );
-      expect(autocountService.loadDoneAIDetectionsForEstimate).toHaveBeenCalledWith('estimateId');
+      expect(autocountEffects.loadDoneAIDetectionsForEstimate$).toSatisfyOnFlush(() => {
+        expect(autocountService.loadDoneAIDetectionsForEstimate).toHaveBeenCalledWith('estimateId');
+      });
     });
 
     it('should dispatch loadDoneAIDetectionsForEstimateFailure on error', () => {
-      (autocountService.loadDoneAIDetectionsForEstimate as jasmine.Spy).and.returnValue(
+      (autocountService.loadDoneAIDetectionsForEstimate as jest.Mock).mockReturnValue(
         cold('#', {}, { error: 'error' })
       );
 
@@ -1033,7 +1067,7 @@ describe('AutocountEffects', () => {
 
   describe('savePendingMissedSymbolsOnContextChange', () => {
     it('should call autocountFacade.commitPendingMissedSymbols on activeContext changed', () => {
-      autocountFacade.commitPendingMissedSymbols = jasmine.createSpy('commitPendingMissedSymbols');
+      autocountFacade.commitPendingMissedSymbols = jest.fn().mockName('commitPendingMissedSymbols');
       const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.ReviewingInGrid });
       autocountFacade.activeContext$ = activeContext$;
 
@@ -1043,7 +1077,7 @@ describe('AutocountEffects', () => {
     });
 
     it('should not call autocountFacade.commitPendingMissedSymbols if activeContext is AddingMissedSymbols', () => {
-      autocountFacade.commitPendingMissedSymbols = jasmine.createSpy('commitPendingMissedSymbols');
+      autocountFacade.commitPendingMissedSymbols = jest.fn().mockName('commitPendingMissedSymbols');
       const activeContext$ = new BehaviorSubject<AutocountContext>({
         type: AutocountContextType.AddingMissedSymbols,
         radius: 1,

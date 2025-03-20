@@ -1,0 +1,61 @@
+@import 'trimbleThemes/theme.scss';
+@import 'ferguson-colors.scss';
+.contact-us-form {
+  .input-container {
+    label {
+      margin-bottom: 2px;
+      margin-top: 12px;
+      font-size: $font-size-12;
+      font-weight: $font-weight-bold;
+      line-height: 18px;
+      letter-spacing: 0.15px;
+      color: $neutral-prog-grey8;
+    }
+  }
+  .btn-submit {
+    margin-top: 16px;
+    width: auto;
+    height: 48px;
+    font-size: $font-size-16;
+    font-weight: $font-weight-semi-bold;
+    letter-spacing: 0.15px;
+    border-radius: 4px;
+    color: $col_neutral_white;
+    background-color: $buildable-content-primary;
+  }
+}
+
+:host ::ng-deep {
+  .dx-texteditor.dx-editor-outlined {
+    margin-bottom: 16px;
+  }
+
+  .dx-placeholder::before {
+    color: $neutral-prog-grey4;
+    font-style: normal;
+  }
+
+  .dx-texteditor.dx-editor-outlined {
+    border: 1px solid $neutral-prog-grey6;
+    border-radius: 4px;
+  }
+  .dx-invalid.dx-texteditor {
+    border: 1px solid $red-prog-red;
+  }
+
+  .dx-widget input {
+    color: $neutral-prog-grey8;
+    min-height: 32px;
+  }
+
+  .dx-button.dx-state-disabled {
+    background-color: $primary-prog-grey7 !important;
+  }
+
+  .altcha {
+    width: 500px !important;
+    max-width: 500px !important;
+    left: auto !important;
+    margin-top: 6px;
+  }
+}

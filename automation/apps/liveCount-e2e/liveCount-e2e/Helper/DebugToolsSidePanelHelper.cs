@@ -102,5 +102,17 @@ namespace liveCount_e2e.Helper
       _debugToolsSidePanelPage.ClickDebugToolsButton();
       _waitHelper.PowerNap("large");
     }
+
+    public void UpdateTakeoffItemDescription(string itemDescription)
+    {
+      _debugToolsSidePanelPage.ClickDebugToolsButton();
+      _debugToolsSidePanelPage.ClearTakeoffIdField();
+      _debugToolsSidePanelPage.SendKeysTakeoffIdField(takeoffId);
+      _debugToolsSidePanelPage.SendKeysDescriptionField(itemDescription);
+      _debugToolsSidePanelPage.ClickUpdateDescriptionButton();
+      _waitHelper.PowerNap("large");
+      _debugToolsSidePanelPage.ClickDebugToolsButton();
+      _waitHelper.PowerNap("large");
+    }
   }
 }

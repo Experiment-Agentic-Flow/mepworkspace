@@ -11,15 +11,16 @@ import { MockComponent, MockModule } from 'ng-mocks';
 import { GroupItemSelectorComponent } from './group-item-selector/group-item-selector.component';
 import { GroupingSelectionComponent } from './grouping-selection.component';
 
+import { validateDevExtremeLicense } from 'devextreme-validator';
+validateDevExtremeLicense();
+
 describe('GroupingSelectionComponent', () => {
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [DxListModule, MockModule(DxSelectBoxModule)],
-        declarations: [GroupingSelectionComponent, DxTemplateDirective, MockComponent(GroupItemSelectorComponent)],
-      }).compileComponents();
-    })
-  );
+  beforeEach(waitForAsync(() => {
+    TestBed.configureTestingModule({
+      imports: [DxListModule, MockModule(DxSelectBoxModule)],
+      declarations: [GroupingSelectionComponent, DxTemplateDirective, MockComponent(GroupItemSelectorComponent)],
+    }).compileComponents();
+  }));
 
   it('should create', () => {
     const fixture = TestBed.createComponent(GroupingSelectionComponent);
@@ -36,7 +37,7 @@ describe('GroupingSelectionComponent', () => {
       fixture.detectChanges();
 
       const header = fixture.debugElement.query(By.css('.grouping-heading')).nativeElement as HTMLDivElement;
-      expect(header.innerText).toEqual('Items Grouping');
+      expect(header.innerHTML).toContain('Items Grouping');
     });
 
     it('should show default place holder text for new group selection box', () => {
@@ -79,7 +80,7 @@ describe('GroupingSelectionComponent', () => {
 
       const newGroupingSelectionBox = fixture.debugElement.query(By.css('#clearAllButton'))
         .nativeElement as HTMLButtonElement;
-      expect(newGroupingSelectionBox.innerText).toEqual('Clear All');
+      expect(newGroupingSelectionBox.innerHTML).toContain('Clear All');
     });
 
     it('should show input header text ', () => {
@@ -88,7 +89,7 @@ describe('GroupingSelectionComponent', () => {
       fixture.detectChanges();
 
       const header = fixture.debugElement.query(By.css('.grouping-heading')).nativeElement as HTMLDivElement;
-      expect(header.innerText).toEqual('Item Grouping Title');
+      expect(header.innerHTML).toContain('Item Grouping Title');
     });
 
     it('should show input place holder text for new group selection box', () => {
@@ -133,7 +134,7 @@ describe('GroupingSelectionComponent', () => {
 
       const newGroupingSelectionBox = fixture.debugElement.query(By.css('#clearAllButton'))
         .nativeElement as HTMLButtonElement;
-      expect(newGroupingSelectionBox.innerText).toEqual('Clear All Grouping');
+      expect(newGroupingSelectionBox.innerHTML).toContain('Clear All Grouping');
     });
   });
 
@@ -201,9 +202,9 @@ describe('GroupingSelectionComponent', () => {
         .map((group) => group.injector.get(GroupItemSelectorComponent));
 
       selectedGroupings.forEach((selectedGrouping) => {
-        expect(selectedGrouping.dropdownList).toContain({ id: '2', name: 'Group 2' });
+        expect(selectedGrouping.dropdownList).toEqual(expect.arrayContaining([{ id: '2', name: 'Group 2' }]));
       });
-      expect(newGroupingSelectionBox.dataSource).toContain({ id: '2', name: 'Group 2' });
+      expect(newGroupingSelectionBox.dataSource).toEqual(expect.arrayContaining([{ id: '2', name: 'Group 2' }]));
     });
   });
 
@@ -332,7 +333,7 @@ describe('GroupingSelectionComponent', () => {
       const newGroupingSelectionBox = fixture.debugElement
         .query(By.directive(DxSelectBoxComponent))
         .injector.get(DxSelectBoxComponent);
-      newGroupingSelectionBox.onValueChanged.emit({ value: '1', 'component': null, 'element': null });
+      newGroupingSelectionBox.onValueChanged.emit({ value: '1', component: null, element: null });
       fixture.detectChanges();
 
       const selectedGroupings = fixture.debugElement
@@ -360,7 +361,7 @@ describe('GroupingSelectionComponent', () => {
         .query(By.directive(DxSelectBoxComponent))
         .injector.get(DxSelectBoxComponent);
       newGroupingSelectionBox.value = '1';
-      newGroupingSelectionBox.onValueChanged.emit({ value: '1', 'component': null, 'element': null });
+      newGroupingSelectionBox.onValueChanged.emit({ value: '1', component: null, element: null });
       fixture.detectChanges();
 
       newGroupingSelectionBox = fixture.debugElement
@@ -387,7 +388,7 @@ describe('GroupingSelectionComponent', () => {
       const newGroupingSelectionBox = fixture.debugElement
         .query(By.directive(DxSelectBoxComponent))
         .injector.get(DxSelectBoxComponent);
-      newGroupingSelectionBox.onValueChanged.emit({ value: null, 'component': null, 'element': null });
+      newGroupingSelectionBox.onValueChanged.emit({ value: null, component: null, element: null });
       fixture.detectChanges();
 
       const selectedGroupings = fixture.debugElement.query(By.directive(DxListComponent));
@@ -413,7 +414,7 @@ describe('GroupingSelectionComponent', () => {
       let newGroupingSelectionBox = fixture.debugElement
         .query(By.directive(DxSelectBoxComponent))
         .injector.get(DxSelectBoxComponent);
-      newGroupingSelectionBox.onValueChanged.emit({ value: '2', 'component': null, 'element': null });
+      newGroupingSelectionBox.onValueChanged.emit({ value: '2', component: null, element: null });
       fixture.detectChanges();
 
       newGroupingSelectionBox = <any>fixture.debugElement.query(By.directive(DxSelectBoxComponent));
@@ -443,7 +444,7 @@ describe('GroupingSelectionComponent', () => {
       let newGroupingSelectionBox = fixture.debugElement
         .query(By.directive(DxSelectBoxComponent))
         .injector.get(DxSelectBoxComponent);
-      newGroupingSelectionBox.onValueChanged.emit({ value: '2', 'component': null, 'element': null });
+      newGroupingSelectionBox.onValueChanged.emit({ value: '2', component: null, element: null });
       fixture.detectChanges();
 
       newGroupingSelectionBox = fixture.debugElement
@@ -475,7 +476,7 @@ describe('GroupingSelectionComponent', () => {
       const newGroupingSelectionBox = fixture.debugElement
         .query(By.directive(DxSelectBoxComponent))
         .injector.get(DxSelectBoxComponent);
-      newGroupingSelectionBox.onValueChanged.emit({ value: '2', 'component': null, 'element': null });
+      newGroupingSelectionBox.onValueChanged.emit({ value: '2', component: null, element: null });
       fixture.detectChanges();
 
       const selectedGroupings = fixture.debugElement

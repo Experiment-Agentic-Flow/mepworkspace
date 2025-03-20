@@ -39,7 +39,7 @@ describe('ColumnOptionsButtonComponent', () => {
   it('should close the column options modal on cancel', () => {
     expect(component.showColumnOptionsModal).toBeFalsy();
     component.showColumnOptionsModal = true;
-    let panelCloseSpy = spyOn(component.columnOptionsPanelClosed, 'emit');
+    let panelCloseSpy = jest.spyOn(component.columnOptionsPanelClosed, 'emit');
 
     component.onColumnOptionsPanelClose();
     expect(component.showColumnOptionsModal).toBeFalsy();
@@ -47,7 +47,7 @@ describe('ColumnOptionsButtonComponent', () => {
   });
 
   it('on Apply Changes, should emit the changes done', () => {
-    let applyChangesSpy = spyOn(component.columnOptionsApplyChanges, 'emit');
+    let applyChangesSpy = jest.spyOn(component.columnOptionsApplyChanges, 'emit');
     component.onColumnOptionsApplyChanges({visibleList: ['itemType']});
 
     expect(applyChangesSpy).toHaveBeenCalledWith({ visibleList: ['itemType'] });

@@ -98,6 +98,9 @@ export interface DeviceData {
 
   // Specifies whether the device has AFDD.
   hasAfdd: boolean | null;
+
+  // Specifies whether the device is hidden.
+  hidden: boolean | null;
 }
 
 // The options based on the filtered devices.

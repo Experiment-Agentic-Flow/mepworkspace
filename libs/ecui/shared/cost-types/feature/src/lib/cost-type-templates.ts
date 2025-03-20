@@ -198,24 +198,8 @@ export class CostTypeTemplates {
   }
 
   static matchTemplate(costType: CostType | CostTypeDto): CostTypeTemplate {
-    //const dontMatch: string[] = ["code", "name", "order", "id", "iconName", "lastModified", /* for now: */ "conversionFlags" ];
-
     for (let index = 0; index < CostTypeTemplates.templates.length; ++index) {
       const costTypeTemplate = CostTypeTemplates.templates[index];
-      /*
-      let match = true;
-      Object.keys(costTypeTemplate).forEach(key => {
-        if (!dontMatch.includes(key)) {
-          // treat undefined and "" as being the same
-          let value1 = costType[key] || "";
-          let value2 = costTypeTemplate[key] || "";
-
-          if (value1 != value2) {
-            match = false;
-          }
-        }
-      });
-      */
       const match = costTypeTemplate.iconName === costType.iconName;
       if (match) {
         return costTypeTemplate;
@@ -240,23 +224,6 @@ export class CostTypeTemplates {
 
     return mock;
   }
-
-  //Not used anywhere so commented it
-  // static getMockCostTypes2(): CostType[] {
-  //   const mock: CostType[] = [];
-  //   let order = 1;
-  //   CostTypeTemplates.templates2.forEach(costTypeTemplate => {
-  //     const costType = new CostType();
-  //     CostTypeTemplates.copyTemplate(costType, costTypeTemplate);
-  //     costType.name = costTypeTemplate.name;
-  //     costType.code = costType.name.toIdentifier();
-  //     costType.id = "" + order;
-  //     costType.order = order++;
-  //     mock.push(costType);
-  //   });
-
-  //   return mock;
-  // }
 
   static copyTemplate(costType: Object, costTypeTemplate: CostTypeTemplate) {
     const dontCopy: string[] = ["name", "order", "id", "lastModified"];

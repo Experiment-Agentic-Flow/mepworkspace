@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { ComponentRegistrationService } from './component-registration.service';
 import {
   SearchBarComponent,
-  SearchFilterComponent,
   SearchBreadcrumbComponent,
   ResultsGridComponent,
   ResultFilterComponent,

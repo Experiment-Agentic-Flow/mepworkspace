@@ -4,7 +4,10 @@
 
 import { Component, Input } from '@angular/core';
 
-@Component({ selector: 'dx-dx-drop-down-box', template: '' })
+@Component({
+  selector: 'dx-dx-drop-down-box', template: '',
+  standalone: false
+})
 export class DxDropDownBoxTestDoubleComponent {
   @Input() placeholder;
   @Input() dataSource;

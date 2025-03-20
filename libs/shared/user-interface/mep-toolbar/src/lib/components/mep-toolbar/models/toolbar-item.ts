@@ -1,4 +1,4 @@
-import { Signal, computed, signal } from '@angular/core';
+import { Signal, WritableSignal, computed, signal } from '@angular/core';
 import { dxToolbarItem } from 'devextreme/ui/toolbar';
 import { Observable, of } from 'rxjs';
 
@@ -11,6 +11,7 @@ export interface DropDownButtonItem {
 export interface MEPToolbarItem extends dxToolbarItem {
   showPopupOnClick?: boolean;
   popupTemplateRef?: any;
+  isPopupVisible?: WritableSignal<boolean>;
   htmlTemplateRef?: any;
   isDisabled?: Signal<boolean>;
   disableItem$?: Observable<boolean>;
@@ -29,10 +30,12 @@ export interface MEPToolbarItem extends dxToolbarItem {
   name?: string;
   useSignals?: boolean;
   isVisible?: Signal<boolean>;
+  templateClass?: Signal<string>;
 }
 
 const defaultToolbarItem: MEPToolbarItem = {
   showPopupOnClick: false,
+  isPopupVisible: signal(false),
   isDisabled: null,
   disableItem$: of(false),
   location: 'after',
@@ -43,11 +46,13 @@ const defaultToolbarItem: MEPToolbarItem = {
 
 const defaultSignalToolbarItem: MEPToolbarItem = {
   showPopupOnClick: false,
+  isPopupVisible: signal(false),
   isDisabled: signal(false),
   location: 'after',
   tooltip: signal(null),
   isVisible: signal(true),
   useSignals: true,
+  templateClass: signal(''),
 };
 
 export const getAddToolbarItem = (item: Partial<MEPToolbarItem>) => {
@@ -78,6 +83,11 @@ export const getDeleteToolbarItem = (item: Partial<MEPToolbarItem>) => {
 export const getDefaultCustomButtonToolbarItem = (item: Partial<MEPToolbarItem>) => {
   const customButton = { ...defaultSignalToolbarItem, template: 'customAction', ...item };
   return customButton;
+};
+
+export const getDefaultCustomHtmlToolbarItem = (item?: Partial<MEPToolbarItem>): MEPToolbarItem => {
+  const customHtmlButton = { ...defaultSignalToolbarItem, template: 'customHtmlAction', ...item };
+  return customHtmlButton;
 };
 
 export const createToolbarItem = (item?: Partial<MEPToolbarItem>): MEPToolbarItem => {

@@ -7,11 +7,11 @@ import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-br
 import * as ProjectsActions from './projects.actions';
 import {
   FacetsItem,
+  FilterType,
   IndustryType,
   PresetList,
   PurchaseList,
   SortOrder,
-  UpdateFacets,
 } from '@hcworkspace/sxmobile/projects/model';
 import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
 import { BehaviorSubject, Subject } from 'rxjs';
@@ -26,12 +26,14 @@ export class SxmobileProjectsFacade {
   allPresetLists$ = this.store.select(projectsQuery.getPresetLists);
   allPresetListItems$ = this.store.select(projectsQuery.getPresetListItems);
   allProducts$ = this.store.select(projectsQuery.getProducts);
-  commodity$ = this.store.select(projectsQuery.getFacetsCommodity);
-  getActiveCommodity$ = this.store.select(projectsQuery.getActiveCommodity);
-  getActiveMaterial$ = this.store.select(projectsQuery.getActiveMaterial);
-  getActiveSize$ = this.store.select(projectsQuery.getActiveSize);
-  dropdownButtons$ = this.store.select(projectsQuery.getListDropdownButtons);
-  allProductsItems$ = this.store.select(projectsQuery.getProductsItems);
+  getActiveFilters$ = this.store.select(projectsQuery.getActiveFilters);
+  getFilterState$ = this.store.select(projectsQuery.getFilterState);
+  getFacetsCommodity$ = this.store.select(projectsQuery.getFacetsCommodity);
+  getFacetsMaterial$ = this.store.select(projectsQuery.getFacetsMaterial);
+  getFacetsSize$ = this.store.select(projectsQuery.getFacetsSize);
+  getFacetsManufacturer$ = this.store.select(projectsQuery.getFacetsManufacturer);
+  getFacetsItemType$ = this.store.select(projectsQuery.getFacetsItemType);
+
   allProductsTotalItems$ = this.store.select(projectsQuery.getProductsTotalItems);
   allProductsTotalPages$ = this.store.select(projectsQuery.getProductsTotalPages);
   getProductsItemsLength$ = this.store.select(projectsQuery.getProductsItemsLength);
@@ -55,6 +57,8 @@ export class SxmobileProjectsFacade {
   isLoadProductsLoadStarted$ = this.actions$.pipe(ofType(ProjectsActions.loadProducts));
   isRefreshProductsTriggered$ = this.actions$.pipe(ofType(ProjectsActions.refreshProducts));
   navigateFromProductDetails$ = new BehaviorSubject<boolean>(false);
+  isUpdateChildFiltersFailure$ = this.actions$.pipe(ofType(ProjectsActions.updateChildFiltersFailure));
+  isUpdateChildFiltersEmptyResponse$ = this.actions$.pipe(ofType(ProjectsActions.updateChildFiltersEmptyResponse));
 
   constructor(
     protected store: Store<fromProjects.ProjectsPartialState>,
@@ -129,15 +133,11 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.resetSearchText());
   }
 
-  setCommodityActive(commodityFilter: string, active: boolean) {
-    this.store.dispatch(ProjectsActions.setCommodityActive({ commodityFilter, active }));
+  applyDropdownFilter(items: FacetsItem[], dropdownId: FilterType) {
+    this.store.dispatch(ProjectsActions.applyDropdownFilter({ items, dropdownId }));
   }
 
-  applyDropdownFilter(item: FacetsItem, dropdownId: string) {
-    this.store.dispatch(ProjectsActions.applyDropdownFilter({ item, dropdownId }));
-  }
-
-  toggleDropdownOptions(active: boolean, dropdownId: string) {
+  toggleDropdownOptions(active: boolean, dropdownId: FilterType) {
     this.store.dispatch(ProjectsActions.toggleDropdownOptions({ active, dropdownId }));
   }
 
@@ -145,8 +145,26 @@ export class SxmobileProjectsFacade {
     this.store.dispatch(ProjectsActions.refreshProducts());
   }
 
-  loadProducts(mode: string, searchText: string, pageSize: number, pageNumber: number, updateFacets: UpdateFacets) {
-    this.store.dispatch(ProjectsActions.loadProducts({ mode, searchText, pageSize, pageNumber, updateFacets }));
+  loadProducts(mode: string, searchText: string, pageSize: number, pageNumber: number) {
+    this.store.dispatch(ProjectsActions.loadProducts({ mode, searchText, pageSize, pageNumber }));
+  }
+
+  updateChildFilters(
+    filterType: FilterType,
+    parentFilters: FilterType[],
+    searchText: string,
+    pageSize: number,
+    pageNumber: number
+  ) {
+    this.store.dispatch(
+      ProjectsActions.updateChildFilters({
+        filterType,
+        parentFilters,
+        searchText,
+        pageSize,
+        pageNumber,
+      })
+    );
   }
 
   getProjectById(projectId: string) {
@@ -155,5 +173,9 @@ export class SxmobileProjectsFacade {
 
   refreshFacets() {
     this.store.dispatch(ProjectsActions.refreshFacets());
+  }
+
+  clearAllFilters() {
+    this.store.dispatch(ProjectsActions.clearAllFilters());
   }
 }

@@ -10,7 +10,8 @@
     "price": "Prix",
     "priceLaborUnit": "Unité Main d'œuvre / Prix",
     "priceQuantity": "Unité de prix",
-    "size": "Dimensions"
+    "size": "Dimensions",
+    "sanitizedDataTooltip": "Les données importées ont été remises par défaut"
   },
   "providerName": "Bibliothèque personnalisée"
 }

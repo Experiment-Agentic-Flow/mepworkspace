@@ -10,7 +10,8 @@ import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/syst
 @Component({
   selector: 'sysque-select-box',
   templateUrl: './sysque-select-box.component.html',
-  styleUrls: ['./sysque-select-box.component.scss']
+  styleUrls: ['./sysque-select-box.component.scss'],
+  standalone: false
 })
 export class SysqueSelectBoxComponent {
   @Input() data: SystemInfo[];

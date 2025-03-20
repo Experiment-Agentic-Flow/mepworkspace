@@ -17,11 +17,8 @@ import {
   TextInputLogic,
   TextInputLogicMode,
   ViewConditionInfo,
-  FilterChangeEvent,
-  FilterChangeTypes,
 } from '@hcworkspace/ecui/ui-common';
 import {
-  ConditionInfo,
   DataTypeUtils,
   DisplayCategory,
   FieldPath,
@@ -30,15 +27,20 @@ import {
   UndoRedoStack,
   ValuesProvider,
 } from '@hcworkspace/ecui/utils-common';
+import {
+  ConditionInfo
+} from '@hcworkspace/ecui/utils-common-model';
 import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { MarkupCalcType, TotalsPageItem } from '../../../../data/totalspageitem';
 import { EstimateValidator } from '../../../create/create-estimate.component';
 import { cloneDeep } from 'lodash';
+import { FilterChangeEvent, FilterChangeTypes } from '@hcworkspace/ecui/ui-common-model';
 
 @Component({
   selector: 'twineworkspace-edit-markup',
   templateUrl: './edit-markup.component.html',
   styleUrls: ['./edit-markup.component.scss'],
+  standalone: false
 })
 export class EditMarkupComponent implements OnInit, OnChanges, AfterViewChecked {
   @Input() totalsPageItemList: TotalsPageEditItem[];

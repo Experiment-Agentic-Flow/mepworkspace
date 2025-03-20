@@ -13,7 +13,6 @@ describe('TakeoffSelectedReplacementItemGridConfig', () => {
 
     const stateServiceStub = <any>{
       currencySymbol$: currencySymbolSubject.asObservable(),
-      isAutomaticFittingsEnabled$: of(),
     };
 
     const columnDefinitionsStub = {

@@ -4,21 +4,20 @@ import { FormsModule } from '@angular/forms';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { DrawingScaleSelectComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing, RenameDrawingContext } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { COMMAND, CanvasCommand, CanvasTool } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CanvasTool, scaleCalibrationToolName } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
 import { ScalesService } from '../../../../../../annotations/feature/src/lib/services/scales.service';
+import { FeatureFlags } from '../../../../../graphical-takeoff-flags';
 import { StateService } from '../../application-services/state.service';
-import { ToolsService } from '../../services/tools.service';
-import { CanvasToolbarComponent } from '../canvas-toolbar/canvas-toolbar.component';
 import { ToolbarButtonData, ToolbarButtonsComponent } from '../toolbar-buttons/toolbar-buttons.component';
 import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config';
 import { MainGraphicalTakeoffToolbarComponent } from './main-graphical-takeoff-toolbar.component';
@@ -27,12 +26,12 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
   let component: MainGraphicalTakeoffToolbarComponent;
   let fixture: ComponentFixture<MainGraphicalTakeoffToolbarComponent>;
 
+  let featureFlagsApi: FeatureFlagsApi;
   let drawingCompareApi: DrawingCompareApi;
   let drawingsApi: DrawingsApi;
   let scalesService: ScalesService;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let stateService: StateService;
-  let toolsService: ToolsService;
   let toolbarButtonsConfig: ToolbarButtonsConfig;
 
   let scale: Scale;
@@ -58,10 +57,13 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       scaleType: ScaleType.Imperial,
     };
 
-    drawingCompareApi = MockService(DrawingCompareApi, {
-      get drawingCompareMode() {
-        return signal(false);
-      },
+    drawingsApi = MockService(DrawingsApi, {
+      renameContext$: new BehaviorSubject('none' as RenameDrawingContext),
+      activeDrawingScale$: new BehaviorSubject(null),
+    });
+
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: () => signal(false),
     });
 
     drawingsApi = MockService(DrawingsApi, {
@@ -77,7 +79,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       setActiveLayer: jest.fn(),
       setActiveStyle: jest.fn(),
       enableAreaTool$: of(false),
-      enableAutoCountTool$: of(false),
+      enableDebugTool$: of(false),
     });
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
@@ -106,14 +108,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
-
-    toolsService = MockService(ToolsService);
-    spyOnAllFunctions(toolsService);
-    (toolsService.getTakeoffTools as jest.Mock).mockReturnValue([{ id: 'takeoff-tool' } as CanvasCommand]);
-    (toolsService.getNonTakeoffTools as jest.Mock).mockReturnValue([{ id: 'non-takeoff-tool' } as CanvasCommand]);
-    (toolsService.getModeTools as jest.Mock).mockReturnValue([{ id: 'mode-tool' } as CanvasCommand]);
-    (toolsService.getDrawingTools as jest.Mock).mockReturnValue([{ id: 'drawing-tool' } as CanvasCommand]);
-    (toolsService.getDebugTools as jest.Mock).mockReturnValue([{ id: 'debug-tool' } as CanvasCommand]);
 
     toolbarButtonsConfig = MockService(ToolbarButtonsConfig, {
       rectangularWorkspace: {
@@ -168,23 +162,193 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
         icon$: of({ svgSrc: 'auto-count.svg' }),
         dataTestId: 'canvasToolAutoCount',
       } as ToolbarButtonData,
+
+      drawingCompare: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('drawingCompare'),
+        icon$: of({ svgSrc: 'drawingCompare.svg' }),
+        dataTestId: 'canvasToolDrawingCompare',
+      } as ToolbarButtonData,
+
+      renameCurrentDrawing: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('renameCurrentDrawing'),
+        icon$: of({ svgSrc: 'renameCurrentDrawing.svg' }),
+        dataTestId: 'canvasToolRenameCurrentDrawing',
+      } as ToolbarButtonData,
+
+      measurementSummary: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('measurementSummary'),
+        icon$: of({ svgSrc: 'measurementSummary.svg' }),
+        dataTestId: 'canvasToolMeasurementSummary',
+      } as ToolbarButtonData,
+
+      downloadActiveDrawing: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('downloadActiveDrawing'),
+        icon$: of({ svgSrc: 'downloadActiveDrawing.svg' }),
+        dataTestId: 'canvasToolDownloadActiveDrawing',
+      } as ToolbarButtonData,
+
+      polygon: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('polygon'),
+        icon$: of({ svgSrc: 'polygon.svg' }),
+        dataTestId: 'canvasToolPolygon',
+      } as ToolbarButtonData,
+
+      rectangle: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('rectangle'),
+        icon$: of({ svgSrc: 'rectangle.svg' }),
+        dataTestId: 'canvasToolRectangle',
+      } as ToolbarButtonData,
+
+      circle: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('circle'),
+        icon$: of({ svgSrc: 'circle.svg' }),
+        dataTestId: 'canvasToolCircle',
+      } as ToolbarButtonData,
+
+      note: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('note'),
+        icon$: of({ svgSrc: 'note.svg' }),
+        dataTestId: 'canvasToolNote',
+      } as ToolbarButtonData,
+
+      arrow: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('arrow'),
+        icon$: of({ svgSrc: 'arrow.svg' }),
+        dataTestId: 'canvasToolArrow',
+      } as ToolbarButtonData,
+
+      lineHighlighter: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('lineHighlighter'),
+        icon$: of({ svgSrc: 'lineHighlighter.svg' }),
+        dataTestId: 'canvasToolLineHighlighter',
+      } as ToolbarButtonData,
+
+      freehandHighlighter: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('freehandHighlighter'),
+        icon$: of({ svgSrc: 'freehandHighlighter.svg' }),
+        dataTestId: 'canvasToolFreehandHighlighter',
+      } as ToolbarButtonData,
+
+      dimension: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('dimension'),
+        icon$: of({ svgSrc: 'dimension.svg' }),
+        dataTestId: 'canvasToolDimension',
+      } as ToolbarButtonData,
+
+      linkedView: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('linkedView'),
+        icon$: of({ svgSrc: 'linkedView.svg' }),
+        dataTestId: 'canvasToolLinkedView',
+      } as ToolbarButtonData,
+
+      image: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('image'),
+        icon$: of({ svgSrc: 'image.svg' }),
+        dataTestId: 'canvasToolImage',
+      } as ToolbarButtonData,
+
+      legend: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('legend'),
+        icon$: of({ svgSrc: 'legend.svg' }),
+        dataTestId: 'canvasToolLegend',
+      } as ToolbarButtonData,
+
+      toggleAnnotations: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('toggleAnnotations'),
+        icon$: of({ svgSrc: 'toggleAnnotations.svg' }),
+        dataTestId: 'canvasToolToggleAnnotations',
+      } as ToolbarButtonData,
+
+      pointText: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('pointText'),
+        icon$: of({ svgSrc: 'pointText.svg' }),
+        dataTestId: 'canvasToolPointText',
+      } as ToolbarButtonData,
+
+      crosshair: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('crosshair'),
+        icon$: of({ svgSrc: 'crosshair.svg' }),
+        dataTestId: 'canvasToolCrosshair',
+      } as ToolbarButtonData,
+
+      polar: {
+        onClick: jest.fn(),
+        isActive$: of(false),
+        isDisabled$: of(false),
+        tooltipText$: of('polar'),
+        icon$: of({ svgSrc: 'polar.svg' }),
+        dataTestId: 'canvasToolPolar',
+      } as ToolbarButtonData,
     });
 
     await TestBed.configureTestingModule({
       imports: [FormsModule],
       declarations: [
         MainGraphicalTakeoffToolbarComponent,
-        MockComponent(CanvasToolbarComponent),
         MockComponent(DrawingScaleSelectComponent),
         MockComponent(LayerSelectorComponent),
         MockComponent(StyleSelectorComponent),
         MockComponent(ToolbarButtonsComponent),
       ],
       providers: [
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: DrawingCompareApi, useValue: drawingCompareApi },
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: ToolbarButtonsConfig, useValue: toolbarButtonsConfig },
-        { provide: ToolsService, useValue: toolsService },
         { provide: ScalesService, useValue: scalesService },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: StateService, useValue: stateService },
@@ -210,50 +374,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     return component;
   }
 
-  it('should initialize tools', () => {
-    createComponent();
-
-    expect(component.takeoffTools).toEqual([{ id: 'takeoff-tool' } as CanvasCommand]);
-    expect(component.nonTakeoffTools).toEqual([{ id: 'non-takeoff-tool' } as CanvasCommand]);
-    expect(component.modeTools).toEqual([{ id: 'mode-tool' } as CanvasCommand]);
-    expect(component.drawingTools).toEqual([{ id: 'drawing-tool' } as CanvasCommand]);
-    expect(component.debugTools).toEqual([{ id: 'debug-tool' } as CanvasCommand]);
-  });
-
-  it('should set rename drawing tool state based on rename drawing context', () => {
-    const renameContext$ = drawingsApi.renameContext$ as BehaviorSubject<RenameDrawingContext>;
-    renameContext$.next('none');
-
-    const renameDrawingTool = { command: COMMAND.renameCurrentDrawing } as CanvasCommand;
-    (toolsService.getDrawingTools as jest.Mock).mockReturnValue([renameDrawingTool]);
-
-    createComponent();
-
-    // none
-    expect(renameDrawingTool.state).toBeFalse();
-
-    renameContext$.next('chooseManualOrAuto');
-    expect(renameDrawingTool.state).toBeTrue();
-
-    renameContext$.next('manual');
-    expect(renameDrawingTool.state).toBeTrue();
-
-    renameContext$.next('auto');
-    expect(renameDrawingTool.state).toBeTrue();
-
-    renameContext$.next('none');
-    expect(renameDrawingTool.state).toBeFalse();
-  });
-
-  it('should emit toolSelected event when onToolSelected() is called', () => {
-    createComponent();
-    const toolsSelectedSpy = jest.spyOn(component.toolSelected, 'emit');
-    component.onToolSelected(null);
-    fixture.detectChanges();
-
-    expect(toolsSelectedSpy).toHaveBeenCalled();
-  });
-
   it('should emit scaleChanged event when onScaleChanged() is called', () => {
     createComponent({
       activeDrawing: { scale: {} } as Drawing,
@@ -265,16 +385,23 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     expect(scaleChangedSpy).toHaveBeenCalled();
   });
 
-  it('should emit calibrateClickedEvent event when onCalibrateClicked() is called and should call scaleSelector.close', () => {
+  it('should set canvas tool as scale calibration with the active drawing', () => {
     createComponent({
       activeDrawing: { id: 'testId' } as Drawing,
     });
     component.onCalibrateClicked();
     fixture.detectChanges();
 
-    expect(sharedGraphicalTakeoffFacade.setPendingCalibration).toHaveBeenCalledWith({
-      drawingId: component.activeDrawing().id,
-    });
+    expect(sharedGraphicalTakeoffFacade.setCanvasTool).toHaveBeenCalledWith(
+      {
+        name: scaleCalibrationToolName,
+        pendingCalibration: {
+          drawingId: component.activeDrawing().id,
+          scale: undefined,
+        },
+      },
+      false
+    );
   });
 
   it('should call scaleSelector.open when openScaleSelector() is called if isScaleSelectorDisabled is false', () => {
@@ -339,6 +466,44 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     ]);
   });
 
+  it('should define dataSource for nonTakeoff toolbar buttons', () => {
+    createComponent();
+    expect(component.nonTakeoffButtonsDataSource).toEqual([
+      toolbarButtonsConfig.polygon,
+      toolbarButtonsConfig.rectangle,
+      toolbarButtonsConfig.circle,
+      toolbarButtonsConfig.note,
+      toolbarButtonsConfig.arrow,
+      toolbarButtonsConfig.lineHighlighter,
+      toolbarButtonsConfig.freehandHighlighter,
+      toolbarButtonsConfig.pen,
+      toolbarButtonsConfig.dimension,
+      toolbarButtonsConfig.linkedView,
+      toolbarButtonsConfig.image,
+    ]);
+  });
+
+  it('should define dataSource for mode toolbar buttons', () => {
+    createComponent();
+    expect(component.modeButtonsDataSource).toEqual([
+      toolbarButtonsConfig.legend,
+      toolbarButtonsConfig.toggleAnnotations,
+      toolbarButtonsConfig.pointText,
+      toolbarButtonsConfig.crosshair,
+      toolbarButtonsConfig.polar,
+    ]);
+  });
+
+  it('should define dataSource for drawingUtilitySettings toolbar buttons', () => {
+    createComponent();
+    expect(component.drawingUtilitySettingsDataSource).toEqual([
+      toolbarButtonsConfig.drawingCompare,
+      toolbarButtonsConfig.renameCurrentDrawing,
+      toolbarButtonsConfig.measurementSummary,
+      toolbarButtonsConfig.downloadActiveDrawing,
+    ]);
+  });
+
   describe('setActiveLayerAndStyle', () => {
     it('should set active layer by id', () => {
       const stateService = TestBed.inject(StateService);
@@ -365,111 +530,13 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     });
   });
 
-  [false, true].forEach((takeoffEditingDisabled) => {
-    it(`should ${
-      takeoffEditingDisabled ? 'disable' : 'enable'
-    } workspace tools and compare drawing tool if takeoffEditingDisabled = ${takeoffEditingDisabled}`, () => {
-      const drawingCompareTool: CanvasCommand = {
-        id: 'drawing-compare',
-        command: COMMAND.drawingCompare,
-      } as CanvasCommand;
-      const otherTool: CanvasCommand = { id: 'other-tool', command: COMMAND.changeTool } as CanvasCommand;
-      (toolsService.getDrawingTools as jest.Mock).mockReturnValue([drawingCompareTool, otherTool]);
-      jest
-        .spyOn(sharedGraphicalTakeoffFacade, 'takeoffEditingDisabled')
-        .mockImplementation(signal(takeoffEditingDisabled));
-
-      createComponent();
-
-      expect(drawingCompareTool.enabled).toEqual(!takeoffEditingDisabled);
-      expect(otherTool.enabled).toBeFalsy();
-      expect(component.takeoffEditingDisabled()).toEqual(takeoffEditingDisabled);
-    });
-  });
-
-  describe('ngOnInit', () => {
-    it('should set legend tool state based on whether legend is active for the selected drawing', () => {
-      const legendTool = { command: COMMAND.toggleLegend, state: false } as CanvasCommand;
-      const differentTool = { command: COMMAND.togglePointText, state: false } as CanvasCommand;
-      (toolsService.getModeTools as jest.Mock).mockReturnValue([legendTool, differentTool]);
-
-      createComponent();
-
-      // initial value should not affect a different tool
-      expect(differentTool.state).toBe(false);
-
-      // a value should not affect a different tool
-      fixture.componentRef.setInput('activeDrawing', { id: 'test-drawing-id0' } as Drawing);
-      fixture.detectChanges();
-      expect(differentTool.state).toBe(false);
-
-      component.modeTools.push(legendTool);
-      fixture.componentRef.setInput('activeDrawing', { id: 'test-drawing-id1', legend: { active: false } } as Drawing);
-      fixture.detectChanges();
-      expect(legendTool.state).toBe(false);
-      expect(differentTool.state).toBe(false);
-
-      fixture.componentRef.setInput('activeDrawing', { id: 'test-drawing-id2', legend: { active: true } } as Drawing);
-      fixture.detectChanges();
-      expect(legendTool.state).toBe(true);
-      expect(differentTool.state).toBe(false);
-    });
-
-    it('should disable dimension tool if drawing scale is isometric', () => {
-      const dimensionTool: CanvasCommand = { tool: { name: AnnotationGroupType.dimension } } as CanvasCommand;
-      (toolsService.getNonTakeoffTools as jest.Mock).mockReturnValue([dimensionTool]);
-
-      createComponent({
-        activeDrawing: { scale: { scaleType: ScaleType.NoScale } } as Drawing,
-      });
-
-      expect(dimensionTool.enabled).toBeFalse();
-    });
-
-    it('should disable dimension tool if drawing scale is not set', () => {
-      const dimensionTool: CanvasCommand = { tool: { name: AnnotationGroupType.dimension } } as CanvasCommand;
-      (toolsService.getNonTakeoffTools as jest.Mock).mockReturnValue([dimensionTool]);
-
-      createComponent({
-        activeDrawing: {} as Drawing,
-      });
-
-      expect(dimensionTool.enabled).toBeFalse();
-    });
-
-    it('should enable dimension tool if drawing scale is not isometric', () => {
-      const dimensionTool: CanvasCommand = { tool: { name: AnnotationGroupType.dimension } } as CanvasCommand;
-      (toolsService.getNonTakeoffTools as jest.Mock).mockReturnValue([dimensionTool]);
-
-      createComponent({
-        activeDrawing: { scale: { scaleType: ScaleType.Imperial } } as Drawing,
-      });
-
-      expect(dimensionTool.enabled).toBeTrue();
-    });
-  });
-
-  [true, false].forEach((testCase) => {
-    it(`should change state = ${testCase} of debug tool when isDebugToolsEnabled = ${testCase}`, () => {
-      const debugTool = { command: COMMAND.toggleDebugTools } as CanvasCommand;
-      (toolsService.getDebugTools as jest.Mock).mockReturnValue([debugTool]);
-
-      createComponent();
-
-      fixture.componentRef.setInput('isDebugToolsEnabled', testCase);
-      fixture.detectChanges();
-
-      expect(debugTool.state).toEqual(testCase);
-    });
-  });
-
   describe('takeoffButtonsDataSource', () => {
     it('should add areaTakeoff button to the beginning of the dataSource if enableAreaTool is true', () => {
       stateService.enableAreaTool$ = of(true);
 
       createComponent();
 
-      expect(component.takeoffButtonsDataSource).toEqual([
+      expect(component.takeoffButtonsDataSource()).toEqual([
         toolbarButtonsConfig.areaTakeoff,
         toolbarButtonsConfig.lengthTakeoff,
         toolbarButtonsConfig.manualCountTakeoff,
@@ -477,11 +544,11 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     });
 
     it('should add autoCount button to the end of the dataSource if enableAutoCountTool is true', () => {
-      stateService.enableAutoCountTool$ = of(true);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => signal(flag === 'TruEst_LC_AutoCount'));
 
       createComponent();
 
-      expect(component.takeoffButtonsDataSource).toEqual([
+      expect(component.takeoffButtonsDataSource()).toEqual([
         toolbarButtonsConfig.lengthTakeoff,
         toolbarButtonsConfig.manualCountTakeoff,
         toolbarButtonsConfig.autoCount,
@@ -493,21 +560,39 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
 
       createComponent();
 
-      expect(component.takeoffButtonsDataSource).toEqual([
+      expect(component.takeoffButtonsDataSource()).toEqual([
         toolbarButtonsConfig.lengthTakeoff,
         toolbarButtonsConfig.manualCountTakeoff,
       ]);
     });
 
     it('should not add autoCount button to the end of the dataSource if enableAutoCountTool is false', () => {
-      stateService.enableAutoCountTool$ = of(false);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => signal(flag !== 'TruEst_LC_AutoCount'));
 
       createComponent();
 
-      expect(component.takeoffButtonsDataSource).toEqual([
+      expect(component.takeoffButtonsDataSource()).toEqual([
         toolbarButtonsConfig.lengthTakeoff,
         toolbarButtonsConfig.manualCountTakeoff,
       ]);
+    });
+  });
+
+  describe('debugButtonsDataSource', () => {
+    it('should add debug button to the dataSource if enableDebugTool is true', () => {
+      stateService.enableDebugTool$ = of(true);
+
+      createComponent();
+
+      expect(component.debugButtonsDataSource()).toEqual([toolbarButtonsConfig.debug]);
+    });
+
+    it('should not add debug button to the dataSource if enableDebugTool is false', () => {
+      stateService.enableDebugTool$ = of(false);
+
+      createComponent();
+
+      expect(component.debugButtonsDataSource()).toEqual([]);
     });
   });
 });

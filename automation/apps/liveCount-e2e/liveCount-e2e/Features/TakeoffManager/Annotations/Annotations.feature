@@ -7,6 +7,6 @@ Scenario: When the estimator clicks on a Takeoff Quantity cell that is linked to
   When the estimator clicks the Count quantity cell that is linked to an annotation on the drawing
   Then the linked annotation should become highlighted
 
-  Examples: 
-    | regionIndustry | unitOfMeasure                | 
-    | LcQaVenkat     | Imperial (feet, inches)      |
+Examples:
+  | regionIndustry | unitOfMeasure           |
+  | LcQaVenkat     | Imperial (feet, inches) |

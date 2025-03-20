@@ -6,6 +6,7 @@ import { IBreadcrumbPanelComponent } from '../../models/breadcrumb-panel-compone
   selector: 'mep-content-search-breadcrumb',
   templateUrl: './search-breadcrumb.component.html',
   styleUrls: ['./search-breadcrumb.component.scss'],
+  standalone: false
 })
 export class SearchBreadcrumbComponent implements IBreadcrumbPanelComponent {
   @Input() breadcrumbList: Breadcrumb[] = [];

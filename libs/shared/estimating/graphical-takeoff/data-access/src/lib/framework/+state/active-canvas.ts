@@ -1,6 +1,6 @@
 import { CalibrationKnownLength } from '@hcworkspace/shared/estimating/annotations/model';
+import { ManualAlignStep } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { ManualAlignStep } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { fabric } from 'fabric';
 import { MepCanvas } from 'fabric/fabric-impl';
 import { BehaviorSubject } from 'rxjs';
@@ -73,6 +73,47 @@ export default class ActiveCanvas {
   static zoomToPoint(point: fabric.Point, zoom: number) {
     ActiveCanvas.backgroundCanvas.zoomToPoint(point, zoom);
     ActiveCanvas.setPositionFromBackground();
+  }
+
+  static changeZoom(step: number) {
+    if (!step) {
+      return;
+    }
+
+    let zoom = ActiveCanvas.backgroundCanvas.getZoom();
+    if (step > 0) {
+      zoom *= step;
+    } else {
+      zoom /= step;
+    }
+    zoom = Math.abs(zoom);
+    if (zoom > Config.MAX_ZOOM_LEVEL) {
+      zoom = Config.MAX_ZOOM_LEVEL;
+    } else if (zoom < 0.1) {
+      zoom = 0.1;
+    }
+
+    const width = (ActiveCanvas.backgroundCanvas.width || 0) / 2;
+    const height = (ActiveCanvas.backgroundCanvas.height || 0) / 2;
+    const point = new fabric.Point(width, height);
+
+    ActiveCanvas.zoomToPoint(point, zoom);
+  }
+
+  static setActualSize() {
+    const position: PositionSettings = {
+      scale: 1,
+      x: 0,
+      y: 0,
+    };
+
+    const image = ActiveCanvas.backgroundCanvas.backgroundImage as fabric.Image;
+    if (image) {
+      position.x = (image.width / 2) * image.scaleX - image.left;
+      position.y = (image.height / 2) * image.scaleY - image.top;
+    }
+
+    ActiveCanvas.setPosition(position);
   }
 
   static requestRenderAll() {
@@ -429,11 +470,6 @@ export default class ActiveCanvas {
 
   static subJobId: string;
   static industry: string;
-  static activeIndustry: string;
-
-  static adderValue = 0;
-  static isInAdderMode = false;
-  static isElevationMode = false;
 
   static manualAlignStep: ManualAlignStep = null;
 

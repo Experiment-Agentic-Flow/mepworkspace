@@ -1,23 +1,18 @@
 import { Subject, Subscription } from "rxjs";
-import { AddSubtractZero, CssStyleOverride, ViewRecManager, ViewState, ViewTableRowsChangedReason } from "@hcworkspace/ecui/ui-common";
-import {
-  ChangeType,
-  TrackableChangeUpdate,
-  UndoRedoStack,
-  TrackableChangeDeleteRecord,
+import { AddSubtractZero, CssStyleOverride, ViewRecManager, ViewState } from "@hcworkspace/ecui/ui-common";
+import { ViewRec, ViewRecParent, ViewGroupRec, ViewRow } from "@hcworkspace/ecui/ui-common";
+import { UndoRedoStack, FormatValue, FieldPath, FieldUtils, TrackableChange, TrackableChangeDeleteRecord, TrackableChangeUpdate } from "@hcworkspace/ecui/utils-common";
+import { 
+  DataType,
+  ChangeType, 
+  ChangeMethod,
   UndoableChangeField,
   UndoableChangeAddRecord,
   UndoableChangeDeleteRecord,
-  TrackableChange,
-  FieldUtils,
   ValueToText
-} from "@hcworkspace/ecui/utils-common";
-import { ViewRec, ViewRecParent, ViewGroupRec, ViewRow } from "@hcworkspace/ecui/ui-common";
-import { DataType, FormatValue } from "@hcworkspace/ecui/utils-common";
-import { FieldPath } from "@hcworkspace/ecui/utils-common";
-import { ChangeMethod } from "@hcworkspace/ecui/ui-common";
+ } from '@hcworkspace/ecui/utils-common-model';
 import { TranslocoService } from "@ngneat/transloco";
-import { BaseRateColumn, LabEqDbsFacade, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, LabEqType, LabEqUserRateColumnType, MemberBaseRate, MemberUserRate, UserRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { BaseRateColumn, LabEqRateTableDto, LabEqRateTableMemberDto, LabEqTradeDto, LabEqType, LabEqUserRateColumnType, MemberBaseRate, MemberUserRate, UserRateColumn } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 
 export enum LabEqTypeId {
   RateTableTypeId = "RateTableTypeId",
@@ -396,48 +391,10 @@ export class LabEqRateTableViewRecManager implements ViewRecManager {
 
   private doBatchChangeBegin(type: ChangeType, method: ChangeMethod): void {
     this.undoRedoStack.startBlock(this.uiContext, type, method);
-    // if (this.estimateDataAccess) {
-    //   switch (type) {
-    //     case ChangeType.Update: {
-    //       this.estimateDataAccess.batchUpdateBegin();
-    //       break;
-    //     }
-    //     case ChangeType.Delete: {
-    //       this.estimateDataAccess.batchDeleteBegin();
-    //       break;
-    //     }
-    //     case ChangeType.Add: {
-    //       this.estimateDataAccess.batchAddBegin();
-    //       break;
-    //     }
-    //   }
-    // }
   }
 
   private doBatchChangeEnd(type: ChangeType, completed?: (count: number, changeType: ChangeType) => void): void {
     this.undoRedoStack.endBlock();
-    // if (this.estimateDataAccess) {
-    //   switch (type) {
-    //     case ChangeType.Update: {
-    //       this.estimateDataAccess.batchUpdateEnd((count) => {
-    //         if (completed) completed(count, type);
-    //       });
-    //       break;
-    //     }
-    //     case ChangeType.Delete: {
-    //       this.estimateDataAccess.batchDeleteEnd((count) => {
-    //         if (completed) completed(count, type);
-    //       });
-    //       break;
-    //     }
-    //     case ChangeType.Add: {
-    //       this.estimateDataAccess.batchAddEnd((count) => {
-    //         if (completed) completed(count, type);
-    //       });
-    //       break;
-    //     }
-    //   }
-    // }
   }  
 
   trackableChangeHappened(trackableChange: TrackableChange) {
@@ -470,6 +427,7 @@ export class LabEqRateTableViewRecManager implements ViewRecManager {
     valueToTextMap: ValueToText[]    
   ): string {
     let text: string;
+  
     const row = dataItem as LabEqRateTableMemberRow;
     const labEqRateTable = this.viewRecParent as LabEqRateTable;
 
@@ -523,8 +481,6 @@ export class LabEqRateTableViewRecManager implements ViewRecManager {
     let trackableChangeUpdate: TrackableChangeUpdate;
     let saveChanges = true;
 
-    const changedFieldNames: string[] = [];
-
     const oldValue = entity.getFieldValue(fieldName);
     entity.setFieldValue(fieldName, newValue);
 
@@ -556,10 +512,8 @@ export class LabEqRateTableViewRecManager implements ViewRecManager {
     trackableChangeUpdate: TrackableChangeUpdate,
     uiContext: object
   ): boolean {
-    let calculateTotalsPage = true;
     const fieldName = trackableChangeUpdate.baseChangeFieldName;
     const changeMethod = trackableChangeUpdate.changeMethod;
-    const newValue = FieldPath.getValueFromPropertyPath(trackableChangeUpdate.toValues, fieldName);
 
     const changedFieldNames: string[] = [];
     const fieldNamesFromChanges = FieldPath.getPropertyPathsFromObject(trackableChangeUpdate.toValues);
@@ -600,9 +554,6 @@ export class LabEqRateTableViewRecManager implements ViewRecManager {
   }
 
   rowWasDeleted(viewRec: LabEqRateTableMemberRow, changeMethod: ChangeMethod): boolean {
-    const labEqRateTable = this.viewRecParent as LabEqRateTable;
-    let viewRecTypeId = LabEqTypeId.RateTableMemberRowTypeId;
-
     const trackableChangeDelete = new TrackableChangeDeleteRecord(viewRec, changeMethod);
     this.trackableChangeHappened(trackableChangeDelete);
 
@@ -613,7 +564,7 @@ export class LabEqRateTableViewRecManager implements ViewRecManager {
 
 
   public doUndoRedoFieldChange(uc: UndoableChangeField, isRedo: boolean, uiContext: object): boolean {
-    // const labEqRateTable = this.viewRecParent as LabEqRateTable;
+     // const labEqRateTable = this.viewRecParent as LabEqRateTable;
     // const valuesObject = isRedo ? uc.toValues : uc.fromValues;
     // const otherValuesObject = isRedo ? uc.fromValues : uc.toValues;
 
@@ -660,22 +611,15 @@ export class LabEqRateTableViewRecManager implements ViewRecManager {
 
   // there is no undoable Add concept as yet
   public doUndoRedoAddChange(uc: UndoableChangeAddRecord, isRedo, uiContext: object): boolean {
-    // const vrm = this.viewState.viewRecManager as LabEqRateTableViewRecManager;
-    // const labEqRateTable = this.viewRecParent as LabEqRateTable;
-    // const method = isRedo ? ChangeMethod.Redo : ChangeMethod.Undo;
-
     return true;
   }
 
   // there is no undoable Delete concept as yet
   public doUndoRedoDeleteChange(uc: UndoableChangeDeleteRecord, isRedo: boolean, uiContext: object): boolean {
-    // const vrm = this.viewState.viewRecManager as LabEqRateTableViewRecManager;
-    // const labEqRateTable = this.viewRecParent as LabEqRateTable;
-    // const method = isRedo ? ChangeMethod.Redo : ChangeMethod.Undo;
-
     return true;
   }
-/* add when needed
+
+  /* add when needed
   public applyUiContext(uiContext: { components: { component: any; data: any }[] }) {
     if (uiContext && uiContext.components.length > 0) {
       const component0 = uiContext.components[0];

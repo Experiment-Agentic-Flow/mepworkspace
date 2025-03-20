@@ -4,6 +4,7 @@
 
 import { InjectionToken } from '@angular/core';
 import { SysqueElectricalState } from 'libs/sysque/toolbelt/feature/src/lib/models/sysque-electrical-state';
+import { Observable } from 'rxjs';
 
 /**
  * Represents the interface for the SysQue Gauge Facade.
@@ -18,13 +19,13 @@ export interface ISysQueGaugeFacade {
   /**
    * Initializes the SysQue Gauge.
    */
-  initializeSysQueGauge(): void;
+  initializeSysQueGauge(): Observable<any>;
 
   /**
    * Rotates the SysQue Connect.
    * @param angle - The angle to rotate the SysQue Connect.
    */
-  rotateSysQueConnect(angle: string): void;
+  rotateSysQueConnect(angle: string): Observable<any>;
 
   /**
    * Retrieves the current system state.

@@ -14,12 +14,11 @@ describe('SearchResultService', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
-      providers: [
-      ],
+      providers: [],
     });
     service = TestBed.inject(SearchResultService);
   });
@@ -52,7 +51,7 @@ describe('SearchResultService', () => {
       };
 
       const translocoService = TestBed.inject(TranslocoService);
-      const getActiveLangSpy = spyOn(translocoService, 'getActiveLang').and.returnValue('en-US');
+      const getActiveLangSpy = jest.spyOn(translocoService, 'getActiveLang').mockReturnValue('en-US');
 
       const result = service.getSearchTitle(searchResult);
       const dateTimeUTC = new Date(startDate + 'Z');

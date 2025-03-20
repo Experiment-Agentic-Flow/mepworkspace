@@ -3,7 +3,8 @@ import { Component, ContentChild, Input, OnInit, TemplateRef } from '@angular/co
 @Component({
   selector: 'mep-accordion',
   templateUrl: './accordion.component.html',
-  styleUrls: ['./accordion.component.scss']
+  styleUrls: ['./accordion.component.scss'],
+  standalone: false
 })
 export class AccordionComponent implements OnInit {
   @Input() heading = '';

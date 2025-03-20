@@ -3,15 +3,15 @@ import { DxTextBoxComponent } from 'devextreme-angular';
 import { Observable, of } from 'rxjs';
 import { Router } from '@angular/router';
 import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
-import { take, takeWhile } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
+import { takeWhile } from 'rxjs/operators';
 
 type WizardState = 'Initial' | 'Authenticating' | 'AuthPassed' | 'AuthFailed';
 
 @Component({
   selector: 'mep-mcaa-authentication',
   templateUrl: './mcaa-authentication.component.html',
-  styleUrls: ['./mcaa-authentication.component.scss']
+  styleUrls: ['./mcaa-authentication.component.scss'],
+  standalone: false
 })
 export class McaaAuthenticationComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild("authenticationCodeTextBoxRef") authenticationCodeTextBox: DxTextBoxComponent;
@@ -20,12 +20,10 @@ export class McaaAuthenticationComponent implements OnInit, AfterViewInit, OnDes
   authenticationCode = "";
   wizardState: WizardState = 'Initial';
   showBusy$: Observable<boolean>;
-  featureToggleData$ = this.stateService.featureFlagData$;
   disableSaveButton = true;
   private isAlive = true;
 
   constructor(
-    private stateService: StateService,
     private mcaaFacade: McaaFacade,
     private router: Router,
   ) { }

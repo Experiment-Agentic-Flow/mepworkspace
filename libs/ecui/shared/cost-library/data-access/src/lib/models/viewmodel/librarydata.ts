@@ -1,19 +1,14 @@
-// TODO: Rename file to reflect VM
-import {
-  WbsType as WbsTypeVM,
-  WbsHierarchy,
-  Wbs as WbsVM
-} from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { CostCenter as CostCenterVM} from './costcenter';
 import { Item as ItemVM } from './item';
 import { CostType as CostTypeVM, CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { LibraryDataDto } from '../dto/costlibraries/librarydata';
 import { UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
-import { FlagField, RepositoryById } from '@hcworkspace/ecui/utils-common';
+import { RepositoryById } from '@hcworkspace/ecui/utils-common';
 import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 import { ItemDto } from '../dto/costlibraries/item';
 import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
+import { WbsHierarchy, WbsType, WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 export class LibraryData {
   id: string;
@@ -30,7 +25,7 @@ export class LibraryData {
   // These are the available wbsTypes for this cost library, and do not include 
   // any isJobCostCategory wbsTypes (so we can stop filtering them everywhere).  Note that these
   // are proper WbsTypes and not the wbsHierarchy.  So these would be things like BNi Level 1, BNi Level 2, Uniformat Level 1, etc.
-  wbsTypes: WbsTypeVM[]; 
+  wbsTypes: WbsType[]; 
 
   // These are the available wbsHierarchies for this cost library, and do not include 
   // any isJobCostCategory (so we can stop filtering them everywhere).  Note that these
@@ -41,7 +36,7 @@ export class LibraryData {
   wbsHierarchies: WbsHierarchy[];
   
   // these are the wbsTypes that are isJobCostCatagory - which we do not support yet anyway
-  jobCostCategoryWbsTypes: WbsTypeVM[];
+  jobCostCategoryWbsTypes: WbsType[];
 
   // these are the wbsHierarchiesthat are isJobCostCatagory - which we do not support yet anyway
   jobCostCategoryWbsHierarchies: WbsHierarchy[]; 
@@ -51,7 +46,6 @@ export class LibraryData {
   allSelectableWbsHierarchies: WbsHierarchy[]; 
   
   costCenters: CostCenterVM[];
-  systemWbses: WbsVM[];
   systemCostTypes: CostTypeVM[];
   formulas: Formula[]; // not sure it this will live here or not!
   units: UnitWithCode[];
@@ -65,8 +59,8 @@ export class LibraryData {
 
   static fromDto(
     dto: LibraryDataDto,
-    systemWbsTypes: WbsTypeVM[],
-    systemWbses: WbsVM[],
+    itemDtos: ItemDto[],
+    allSystemWbsHierarchies: WbsHierarchy[],
     systemCostTypes: CostTypeVM[],
     keyQuantityTypes: KeyQuantityType[],
     labEqDbs: LabEqDbDto[],
@@ -118,23 +112,37 @@ export class LibraryData {
     }
     vm.resetCostCenterOrders();
 
-    const wbsRepository = new RepositoryById<WbsVM>();
-    if (systemWbses)
-      systemWbses.forEach(wi => wbsRepository.add(wi));
-    const wbsTypeRepository = new RepositoryById<WbsTypeVM>();
-    if (systemWbsTypes)
-      systemWbsTypes.forEach(wt => wbsTypeRepository.add(wt));
+    const workBreakdownTypeIds = dto.workBreakdownTypeIds ?? [];
+    vm.allSelectableWbsHierarchies = allSystemWbsHierarchies.filter(wh => ! wh.isJobCostCategory);
+    vm.wbsHierarchies = allSystemWbsHierarchies.filter(wh => workBreakdownTypeIds.includes(wh.id));
+    vm.jobCostCategoryWbsHierarchies = vm.wbsHierarchies.filter(wh => wh.isJobCostCategory);
+    vm.wbsHierarchies = vm.wbsHierarchies.filter(wh => ! wh.isJobCostCategory);
+
+    const wbsRepository = new RepositoryById<WbsItem>();
+    const wbsTypeRepository = new RepositoryById<WbsType>();
+
+    vm.wbsHierarchies.forEach(wh => {
+      wh.wbsTypes.forEach(wt => {
+        wbsTypeRepository.add(wt);
+        wt.wbsItems.forEach(wi => {
+          wbsRepository.add(wi);
+        });
+      });
+    });
+
 
     vm.items = [];
-    if (dto.items) {
-      dto.items.forEach(itemdto => {
+    if ( ! itemDtos && dto.items)
+      itemDtos = dto.items;
+
+    if (itemDtos) {
+      itemDtos.forEach(itemdto => {
         const item = ItemVM.fromDto(itemdto, wbsTypeRepository, wbsRepository, systemCostTypes, vm.costCenters);
         //item.library = vm;
         vm.items.push(item);
       });
     }
 
-    vm.systemWbses = systemWbses ?? [];
     vm.systemCostTypes = systemCostTypes ?? [];
     vm.keyQuantityTypes = keyQuantityTypes ?? [];
     vm.labEqCrews = labEqCrews ?? [];
@@ -149,20 +157,10 @@ export class LibraryData {
             ct.displayNameConversionUnit = "Productivity Unit";
     })
 
-    vm.wbsTypes = dto.workBreakdownTypeIds
-      ? systemWbsTypes.filter(swt => dto.workBreakdownTypeIds.includes(swt.id)).sort(wt => wt.order)
-      : [];
-
+    vm.wbsTypes = wbsTypeRepository.getAll().sort(wt => wt.order);
     vm.jobCostCategoryWbsTypes = vm.wbsTypes.filter(wt => wt.isJobCostCategory);
     vm.wbsTypes = vm.wbsTypes.filter(wt => ! wt.isJobCostCategory);
   
-    vm.wbsHierarchies = WbsHierarchy.getHierarchiesFromWbsTypes(systemWbsTypes, dto.workBreakdownTypeIds);
-    vm.jobCostCategoryWbsHierarchies = vm.wbsHierarchies.filter(wh => wh.isJobCostCategory);
-    if (vm.jobCostCategoryWbsHierarchies.length)
-        vm.wbsHierarchies = vm.wbsHierarchies.filter(wh => ! wh.isJobCostCategory);
-
-    vm.allSelectableWbsHierarchies = WbsHierarchy.getHierarchiesFromWbsTypes(systemWbsTypes).filter(wh => ! wh.isJobCostCategory);
-
     return vm;
   }
 
@@ -216,18 +214,18 @@ export class LibraryData {
   updateItemCostTypes() {
     this.itemCostTypes = [];
 
-    this.items.forEach(item => {
-      if (item.costs) {
-        for (const key in item.costs) {
-          if(key) {
-          const ctCode = ItemDto.removeCostCenterFromCostKey(key);
-          if (!this.itemCostTypes.any(ict => ict.code === ctCode)) {
-            const ct = this.systemCostTypes.firstOrDefault(sct => sct.code === ctCode);
-            if (ct) {
-              this.itemCostTypes.push(ct);
+    this.items?.forEach(item => {
+      if (item.costItemsByCode) {
+        for (const key in item.costItemsByCode) {
+          if (key) {
+            const ctCode = CostCenterVM.removeCostCenterFromCostKey(key);
+            if (!this.itemCostTypes.any(ict => ict.code === ctCode)) {
+              const ct = this.systemCostTypes.firstOrDefault(sct => sct.code === ctCode);
+              if (ct) {
+                this.itemCostTypes.push(ct);
+              }
             }
           }
-        }
         }
       }
     });

@@ -12,6 +12,7 @@ import { ROUTE_PATHS } from '../app.constants';
   selector: 'mep-set-job',
   templateUrl: './set-job.component.html',
   styleUrls: ['./set-job.component.scss'],
+  standalone: false
 })
 export class SetJobComponent implements OnInit, OnDestroy {
   private readonly unsubscribe = new Subject<void>();

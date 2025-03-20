@@ -2,32 +2,26 @@
 <div class="separator"></div>
 <mep-manage-content-list
   *ngIf="isManageListPopUpVisible"
-  [selectedList]="selectedList"
+  [selectedList]="selectedList()"
   [isEditModeEnabled]="isEditModeEnabled"
   (closePopup)="onClosePopup()"
   (listAdded)="onListAdded($event)"
   (listEdited)="onListEdited($event)"
 >
 </mep-manage-content-list>
-<div
-  id="contentListTreeView"
-  [mepSpinner]="isSpinnerVisible$ | async"
-  mepSpinnerSize="medium"
-  mepSpinnerPosition="centre"
->
+<div id="contentListTreeView" [mepSpinner]="isSpinnerVisible()" mepSpinnerSize="medium" mepSpinnerPosition="centre">
   <dx-tree-list
     #treeList
     id="contentListTree"
-    [dataSource]="contentListTreeDataSource"
+    [dataSource]="contentListTreeDataSource()"
     [noDataText]="noDataText"
+    [disabled]="isSanitizedContentShown()"
     keyExpr="id"
     parentIdExpr="parentId"
     hasItemsExpr="hasChildren"
     [showColumnHeaders]="false"
-    [autoNavigateToFocusedRow]="true"
-    [selectedRowKeys]="selectedRowKeys"
+    [selectedRowKeys]="selectedRowKeys()"
     [expandedRowKeys]="expandedRowKeys"
-    focusedRowEnabled="true"
     (onSelectionChanged)="onSelectionChanged($event)"
     (onRowExpanded)="onRowExpanded($event)"
     (onRowCollapsed)="onRowCollapsed($event)"
@@ -41,13 +35,13 @@
     ></dxo-row-dragging>
     <dxo-selection [mode]="'single'"></dxo-selection>
     <dxi-column dataField="isSeeded" [visible]="false" sortOrder="desc"></dxi-column>
-    <dxi-column
-      dataField="description"
-      [visible]="true"
-      cellTemplate="defaultCell"
-      sortOrder="asc"
-      [calculateSortValue]="customDescriptionSortValue"
-    ></dxi-column>
+      <dxi-column
+        dataField="description"
+        [visible]="true"
+        cellTemplate="defaultCell"
+        sortOrder="asc"
+        [calculateSortValue]="isOrderingEnabled() ? customOrderKeySortValue : customDescriptionSortValue"
+      ></dxi-column>
     <dxi-column
       dataField="_"
       [visible]="true"
@@ -82,5 +76,9 @@
 </div>
 
 <ng-template #notificationsTemplate>
-  <mep-items-notification-card [numberOfSanitizedItems]="sanitizedItemsCount"></mep-items-notification-card>
+  <mep-sanitized-items-notification
+    [numberOfSanitizedItems]="sanitizedItemsCount"
+    (viewClicked)="onViewSanitizedItemsClicked()"
+    (acceptAllClicked)="onAcceptAllSanitizedItemsClicked()"
+  ></mep-sanitized-items-notification>
 </ng-template>

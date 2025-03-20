@@ -8,7 +8,7 @@
         style="background-color: white; color: #363545"
         [style.border-bottom]="borderBottom"
         [style.width]="width"
-        [style.height]="height"
+        [style.height]="'40px'"
         (focus)="onFocus()"
         (click)="toggleMenu()"
       >
@@ -97,7 +97,7 @@
           class="dropdown-item search-style"
           [id]="'search'"
           #search
-          [placeholder]="tl('search')"
+          [placeholder]="tl('searchPlaceholder')"
           [maxLength]="consts.name.maxLength"
           [iconFontSize]="'24px'"
           [iconColor]="'#7B7A86'"
@@ -123,9 +123,10 @@
               (keyup)="onKeyUpItem($event, item)"
               (keypress)="onKeyPress($event)"
             >
-              <div *ngIf="itemFontIcon" class="iconPadding">
-                <i [ngClass]="'ticons ticons-' + item.icon" class="vm-icon"></i>
+              <div  class="iconPadding" style="width: 22px;">
+                <i *ngIf="item.icon && ! item.isSvgIcon" [ngClass]="['ticons ticons-' + item.icon, 'vm-icon']"></i>
               </div>
+
               <span style="padding-left: 28px" class="text-truncate">{{ item.text }}</span>
               <div class="item-icon ml-1" style="width: 22px;">
                 <i *ngIf="item?.key === selectedItem?.key" class="ticons ticons-check vm-icon"></i>
@@ -134,67 +135,31 @@
           </div>
         </div>
 
-        <div *ngIf="takeoffItem && !isSearching">
-          <a
-            class="dropdown-item centerVertical"
-            style="height: 37px; font-weight: 600; padding-left: 14px;"
-            id="takeoff-list"
-            href="javascript:void(0)"
-            tabindex="0"
-            (click)="itemClicked(takeoffItem)"
-            (keyup)="onKeyUpItem($event, takeoffItem)"
-            (keypress)="onKeyPress($event)"
-          >
-            <i ngClass="ticons ticons-view_column vm-icon" style="padding-right: 8px;"></i>
-            <span>{{ takeoffItem.text }}</span>
-
-            <div *ngIf="takeoffItem?.key === selectedItem?.key" class="item-icon ml-1" style="width: 22px;">
-              <i class="ticons ticons-check vm-icon"></i>
-            </div>
-          </a>
-        </div>
-
-        <div *ngIf="totalsPageItem && !isSearching">
-          <a
-            class="dropdown-item centerVertical"
-            style="height: 37px; font-weight: 600; padding-left: 14px;"
-            id="takeoff-list"
-            href="javascript:void(0)"
-            tabindex="0"
-            (click)="itemClicked(totalsPageItem)"
-            (keyup)="onKeyUpItem($event, totalsPageItem)"
-            (keypress)="onKeyPress($event)"
-          >
-            <i ngClass="ticons ticons-sum vm-icon" style="padding-right: 8px;"></i>
-            <span>{{ totalsPageItem.text }}</span>
-
-            <div *ngIf="totalsPageItem?.key === selectedItem?.key" class="item-icon ml-1" style="width: 22px;">
-              <i class="ticons ticons-check vm-icon"></i>
-            </div>
-          </a>
-        </div>
-
-        <div *ngIf="pinnedViewData.length > 0 && !isSearching">
-          <div *ngFor="let pinnedView of pinnedViewData">
+        <div *ngIf="pinnedItems.length > 0 && !isSearching">
+          <div *ngFor="let item of pinnedItems">
             <a
             class="dropdown-item centerVertical"
-            style="height: 37px; font-weight: 600; padding-left: 14px;"
+            style="height: 37px; padding-left: 14px;"
             id="takeoff-list"
             href="javascript:void(0)"
             tabindex="0"
-            (click)="itemClicked(pinnedView)"
-            (keyup)="onKeyUpItem($event, pinnedView)"
+            (click)="itemClicked(item)"
+            (keyup)="onKeyUpItem($event, item)"
             (keypress)="onKeyPress($event)"
             >
-            <span style="margin-left: 33px;">{{ pinnedView.text }}</span>
+            <div class="iconPadding" style="width: 32px;">
+              <i *ngIf="item.icon && ! item.isSvgIcon" [ngClass]="'ticons ' + item.icon + ' vm-icon'"></i>
+            </div>
+
+            <span>{{ item.text }}</span>
             
-            <div *ngIf="pinnedView?.key === selectedItem?.key" class="item-icon ml-1" style="width: 22px;">
+            <div *ngIf="item.key === selectedItem?.key" class="item-icon ml-1" style="width: 22px;">
               <i class="ticons ticons-check vm-icon"></i>
             </div>
           </a>
         </div>
       </div>
-        
+
         <ng-container *ngIf="!isSearching">
           <div
             *ngFor="let section of viewSections"
@@ -226,24 +191,30 @@
 
               <div id="{{ section.viewType }}-list" tabindex="-1" *ngIf="section.isExpanded" style="color: #363545; font-size: 14px;" class="dropdown-expanded">
                 <ng-container *ngFor="let item of section.items">
-                  <a
-                    class="dropdown-item useEllipses centerVertical"
-                    style="height: 37px !important; line-height: 19px;"
-                    [title]="item.text"
-                    href="javascript:void(0)"
-                    tabindex="0"
-                    (click)="itemClicked(item)"
-                    (keyup)="onKeyUpItem($event, item)"
-                    (keypress)="onKeyPress($event)"
-                  >
-                    <div *ngIf="itemFontIcon" class="iconPadding">
-                      <i [ngClass]="'ticons ticons-' + item.icon" class="vm-icon"></i>
-                    </div>
-                    <span style="padding-left: 28px" class="text-truncate">{{ item.text }}</span>
-                    <div class="item-icon ml-1" style="width: 22px;">
-                      <i *ngIf="item?.key === selectedItem?.key" class="ticons ticons-check vm-icon"></i>
-                    </div>
-                  </a>
+                  <!-- <ng-container *ngIf="!isPinned(item)">  for now we show pinned items in their respective sections with a pin icon-->
+                    <a 
+                      class="dropdown-item useEllipses centerVertical"
+                      style="height: 37px !important; line-height: 19px;"
+                      [title]="item.text"
+                      href="javascript:void(0)"
+                      tabindex="0"
+                      (click)="itemClicked(item)"
+                      (keyup)="onKeyUpItem($event, item)"
+                      (keypress)="onKeyPress($event)"
+                    >
+                      <div class="iconPadding" style="padding-left: 28px; width: 32px;">
+                        <i *ngIf="item.icon && ! item.isSvgIcon" [ngClass]="'ticons ' + item.icon + ' vm-icon'"></i>
+                      </div>
+                      <span style="padding-left: 28px;" class="text-truncate">{{ item.text }}</span>
+                      <div class="item-icon ml-1">
+                        <i *ngIf="item?.key === selectedItem?.key" class="ticons ticons-check vm-icon"></i>
+                      </div>
+                      <div style="padding-top: 3px">
+                        <i *ngIf="isPinned(item)" class="ticons ticons-pin_drop vm-icon" style="font-size: 15px"></i>
+                      </div>
+
+                    </a>
+                  <!-- </ng-container> for now we show pinned items in their respective sections  with a pin icon -->
                 </ng-container>
               </div>
             </ng-container>

@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
@@ -12,7 +12,10 @@ import { EMPTY, Observable, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AllEstimatesComponent } from './all-estimates.component';
 
-@Component({ selector: 'mep-hcui-all-estimate-grid', template: 'content' })
+@Component({
+  selector: 'mep-hcui-all-estimate-grid', template: 'content',
+  standalone: false
+})
 class HcuiAllEstimateGridStubComponent {
   @Input() allEstimates: HcuiEstimate[];
 }
@@ -26,8 +29,10 @@ describe('AllEstimatesComponent', () => {
   let mepDialogService: MepDialogService;
 
   beforeEach(() => {
-    estimateFacadeStub = MockService(HcuiEstimatesFacade);
-    estimateFacadeStub.isOnManageEstimate$ = of();
+    estimateFacadeStub = MockService(HcuiEstimatesFacade, {
+      isOnManageEstimate$: of(),
+      isOnCopyEstimateTakeoff: signal(false)
+    });
     spyOnAllFunctions(estimateFacadeStub);
 
     stateServiceStub = <StateService>{
@@ -136,6 +141,19 @@ describe('AllEstimatesComponent', () => {
         fixture.detectChanges();
 
         expect(component.canDeactivate()).toEqual(!isOnManageEstimate);
+      });
+    });
+
+    [true, false].forEach((isOnCopyEstimateTakeoff) => {
+      it('should check if component can be deactivated based on isOnCopyEstimateTakeoff if isOnManageEstimate is false', () => {
+        estimateFacadeStub.isOnManageEstimate$ = of(false);
+        estimateFacadeStub.isOnCopyEstimateTakeoff = signal(isOnCopyEstimateTakeoff);
+
+        fixture = TestBed.createComponent(AllEstimatesComponent);
+        component = fixture.componentInstance;
+        fixture.detectChanges();
+
+        expect(component.canDeactivate()).toEqual(!isOnCopyEstimateTakeoff);
       });
     });
 

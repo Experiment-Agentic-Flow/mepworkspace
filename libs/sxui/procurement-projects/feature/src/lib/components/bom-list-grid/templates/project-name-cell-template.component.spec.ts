@@ -17,6 +17,7 @@ import { EMPTY } from "rxjs";
     ></dxi-column>
     <mep-project-name-cell-template></mep-project-name-cell-template>
   </dx-data-grid>`,
+  standalone: false
 })
 
 class WrapperComponent {

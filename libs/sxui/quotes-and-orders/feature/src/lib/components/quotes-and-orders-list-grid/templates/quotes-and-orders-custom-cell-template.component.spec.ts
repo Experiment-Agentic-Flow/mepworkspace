@@ -9,6 +9,7 @@ import { QuotesAndOrdersCustomCellTemplateComponent } from './quotes-and-orders-
     <dxi-column [dataField]="dataField" [caption]="caption" cellTemplate="customCellTemplate"></dxi-column>
     <mep-quotes-and-orders-custom-cell-template></mep-quotes-and-orders-custom-cell-template>
   </dx-data-grid>`,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [

@@ -10,6 +10,7 @@ import { ThumbnailCellTemplateComponent } from './components/model-grid/template
 import {
   DxFileUploaderModule,
   DxListModule,
+  DxMenuModule,
   DxPopupModule,
   DxScrollViewModule,
   DxSelectBoxModule,
@@ -29,6 +30,11 @@ import { MapQuantitiesComponent } from './components/add-models/map-quantities/m
 import { AddTakeoffQuantityComponent } from './components/add-models/map-quantities/add-takeoff-quantity/add-takeoff-quantity.component';
 import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-interface/mep-chips';
 import { SelectModelPropertiesGridComponent } from './components/add-models/select-model-properties-grid/select-model-properties-grid.component';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { FormsModule } from '@angular/forms';
+import { SaveTemplateComponent } from './components/save-template/save-template.component';
+import { TemplateOptionsComponent } from './components/add-models/template-options/template-options.component';
+import { TemplateComponent } from './components/add-models/template/template.component';
 
 export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerComponent }];
 
@@ -50,7 +56,10 @@ export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerCompo
     DxSelectBoxModule,
     DxListModule,
     DxTagBoxModule,
-    SharedUserInterfaceMepChipsModule
+    SharedUserInterfaceMepChipsModule,
+    NgSelectModule,
+    FormsModule,
+    DxMenuModule
   ],
   declarations: [
     ModelsContainerComponent,
@@ -63,6 +72,9 @@ export const modelRoutes: Route[] = [{ path: '', component: ModelsContainerCompo
     SelectToiBuilderPropertiesComponent,
     MapQuantitiesComponent,
     AddTakeoffQuantityComponent,
+    SaveTemplateComponent,
+    TemplateOptionsComponent,
+    TemplateComponent
   ],
   exports: [ModelsContainerComponent, ModelGridComponent, RouterModule, ThumbnailCellTemplateComponent],
   providers: [

@@ -1,7 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { ConnectFileOrFolderItem, DrawingsSelectionOptions, FOLDER_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
+import { DrawingsSelectionOptions } from '@hcworkspace/shared/estimating/drawings/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxDropDownBoxComponent, DxTextBoxComponent } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
@@ -24,9 +25,13 @@ describe('ConnectDrawingsDropdownComponent', () => {
     });
     spyOnAllFunctions(stateService);
 
-    spyOn(console, 'log');
+    jest.spyOn(console, 'log');
 
-    drawingsFacade.currentDrawingsSelection$ = of({ type: DrawingsSelectionOptions.folder, id: 'folder-id-1', name: 'folder1' });
+    drawingsFacade.currentDrawingsSelection$ = of({
+      type: DrawingsSelectionOptions.folder,
+      id: 'folder-id-1',
+      name: 'folder1',
+    });
 
     await TestBed.configureTestingModule({
       declarations: [
@@ -35,13 +40,14 @@ describe('ConnectDrawingsDropdownComponent', () => {
         MockComponent(DxDropDownBoxComponent),
         MockComponent(DxTextBoxComponent),
       ],
-      imports: [DevextremeTestDoublesModule, 
+      imports: [
+        DevextremeTestDoublesModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -70,7 +76,7 @@ describe('ConnectDrawingsDropdownComponent', () => {
       createComponent();
       component.dropDownBox = {
         instance: {
-          close: jasmine.createSpy('close'),
+          close: jest.fn().mockName('close'),
         },
       } as any;
 

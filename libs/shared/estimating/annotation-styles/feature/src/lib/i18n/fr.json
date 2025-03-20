@@ -83,7 +83,11 @@
     "addCompanyStylesDialogDescription": "Importez les styles de l'entreprise dans ce job.",
     "addStyles": "Ajouter des styles",
     "select": "Sélectionner...",
-    "selectAll": "Sélectionner tout"
+    "selectAll": "Sélectionner tout",
+    "pointAngle": "Rotation de puce",
+    "pointAngleRequired": "La rotation des puces est requise",
+    "pointAngleValidation": "La rotation de puce doit être comprise entre 0 et 359",
+    "multipleValues": "Valeurs multiples"
   },
   "styleSelector": {
     "manageStyles": "Gérer les styles",

@@ -1,5 +1,5 @@
 import { ResultsComponentConfig } from './results-component-config';
-import { EventEmitter } from '@angular/core';
+import { EventEmitter, Signal } from '@angular/core';
 
 export class PageChangeParams {
   pageNumber: number;
@@ -15,7 +15,8 @@ export interface ISearchResultsPanelComponent {
   selectedItemsChanged: EventEmitter<Array<{ id: string }>>;
   setSearchResults: (results: any[]) => void;
   setPagedSearchResults: (results, pageNumber, totalCount) => void;
-  componentBusy: EventEmitter<boolean>;
+  clearSearchResults: () => void;
+  componentBusyChange: EventEmitter<boolean>;
   rowDblClicked: EventEmitter<any>;
   enableColumnFilter: boolean;
   enableMultiSelect: boolean;

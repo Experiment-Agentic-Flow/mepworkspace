@@ -10,7 +10,7 @@ import {
   LayerTemplateToUpdate,
   LayerToImport,
 } from '@hcworkspace/shared/estimating/annotation-layers/model';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
@@ -29,10 +29,10 @@ import { LayersFacade } from './layers.facade';
 describe('LayersEffects', () => {
   let actions: Observable<any>;
   let effects: LayersEffects;
-  let logsFacade: LogsFacade;
   let layersFacade: LayersFacade;
   let layersOrganizerService: LayersOrganizerService;
   let stateService: LayersStateService;
+  let toastService: MepToastService;
 
   const LAYERS_MOCK: LayerNode[] = [
     {
@@ -65,11 +65,6 @@ describe('LayersEffects', () => {
 
     layersOrganizerService = MockService(LayersOrganizerService);
 
-    logsFacade = MockService(LogsFacade, {
-      saveLog() {},
-    });
-    spyOnAllFunctions(logsFacade);
-
     layersFacade = MockService(LayersFacade, {
       layers$: of(LAYERS_MOCK),
       activeForestId$: of('active-forest-id'),
@@ -78,7 +73,9 @@ describe('LayersEffects', () => {
       layerTemplatesForestId$: of('layer-templates-forest-id'),
     });
 
-    const toastServiceStub = MockService(MepToastService);
+    toastService = MockService(MepToastService);
+
+    spyOnAllFunctions(toastService);
 
     TestBed.configureTestingModule({
       imports: [
@@ -95,9 +92,8 @@ describe('LayersEffects', () => {
         { provide: LayersStateService, useFactory: () => stateService },
         { provide: LayersConfig, useFactory: () => layersConfig },
         { provide: LayersOrganizerService, useValue: layersOrganizerService },
-        { provide: LogsFacade, useFactory: () => logsFacade },
         { provide: LayersFacade, useFactory: () => layersFacade },
-        { provide: MepToastService, useFactory: () => toastServiceStub },
+        { provide: MepToastService, useFactory: () => toastService },
         provideMockActions(() => actions),
         provideMockStore(),
       ],
@@ -111,8 +107,16 @@ describe('LayersEffects', () => {
     expect(effects).toBeTruthy();
   });
 
+  describe('ngrxOnInitEffects', () => {
+    it('should return an action of layersEffectsInit type', () => {
+      const result = effects.ngrxOnInitEffects();
+
+      expect(result.type).toEqual(LayersActions.layersEffectsInit.type);
+    });
+  });
+
   describe('initializeLayersForest$', () => {
-    it('should work', fakeAsync(() => {
+    it('should dispatch initializeLayersForestSuccess when successful', fakeAsync(() => {
       actions = hot('-a-|', { a: LayersActions.initializeLayersForest() });
       const forestId = 'MepLayersCustomerForest_customerId_test';
       const expected = hot('-a-|', { a: LayersActions.initializeLayersForestSuccess({ forestId: forestId }) });
@@ -151,7 +155,7 @@ describe('LayersEffects', () => {
       };
 
       const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      const serviceSpy = spyOn(service, 'getTree').and.returnValue(of(serviceResponse));
+      const serviceSpy = jest.spyOn(service, 'getTree').mockReturnValue(of(serviceResponse));
 
       actions = hot('-a-|', { a: LayersActions.checkAndCreateLayersTree({ forestId: 'forestId', treeId: 'treeId' }) });
 
@@ -162,7 +166,7 @@ describe('LayersEffects', () => {
 
     it('should dispatch checkAndCreateLayersTreeFailure a HTTP Error', fakeAsync(() => {
       const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      spyOn(service, 'getTree').and.returnValue(throwError(new HttpErrorResponse({ error: <any>{} })));
+      jest.spyOn(service, 'getTree').mockReturnValue(throwError(new HttpErrorResponse({ error: <any>{} })));
       actions = hot('-a-|', { a: LayersActions.checkAndCreateLayersTree({ forestId: 'forestId', treeId: 'treeId' }) });
       effects.checkAndCreateLayersTree$.subscribe((result) =>
         expect(result.type).toEqual(LayersActions.checkAndCreateLayersTreeFailure.type)
@@ -176,7 +180,7 @@ describe('LayersEffects', () => {
       };
 
       const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      const serviceSpy = spyOn(service, 'getTree').and.returnValue(of(serviceResponse));
+      const serviceSpy = jest.spyOn(service, 'getTree').mockReturnValue(of(serviceResponse));
 
       actions = hot('-a-|', { a: LayersActions.checkAndCreateLayersTree({ forestId: 'forestId', treeId: 'treeId' }) });
 
@@ -199,7 +203,7 @@ describe('LayersEffects', () => {
       };
 
       const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      const serviceSpy = spyOn(service, 'getTree').and.returnValue(of(serviceResponse));
+      const serviceSpy = jest.spyOn(service, 'getTree').mockReturnValue(of(serviceResponse));
 
       actions = hot('-a-|', { a: LayersActions.checkAndCreateLayersTree({ forestId: 'forestId', treeId: 'treeId' }) });
 
@@ -227,7 +231,7 @@ describe('LayersEffects', () => {
       };
 
       const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      spyOn(service, 'createTreeWithRetry').and.returnValue(of(serviceResponse));
+      jest.spyOn(service, 'createTreeWithRetry').mockReturnValue(of(serviceResponse));
 
       actions = hot('-a-|', {
         a: LayersActions.createLayerTree({ forestId: 'forestId', treeId: 'treeId', customerId: 'customerId' }),
@@ -244,7 +248,7 @@ describe('LayersEffects', () => {
       };
 
       const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      spyOn(service, 'createTreeWithRetry').and.returnValue(of(serviceResponse));
+      jest.spyOn(service, 'createTreeWithRetry').mockReturnValue(of(serviceResponse));
 
       actions = hot('-a-|', {
         a: LayersActions.createLayerTree({ forestId: 'forestId', treeId: 'treeId', customerId: 'customerId' }),
@@ -255,7 +259,7 @@ describe('LayersEffects', () => {
 
     it('should dispatch createLayerTreeFailure when HTTP Error', fakeAsync(() => {
       const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      spyOn(service, 'createTreeWithRetry').and.returnValue(throwError(new HttpErrorResponse({ error: <any>{} })));
+      jest.spyOn(service, 'createTreeWithRetry').mockReturnValue(throwError(new HttpErrorResponse({ error: <any>{} })));
 
       actions = hot('-a-|', {
         a: LayersActions.createLayerTree({ forestId: 'forestId', treeId: 'treeId', customerId: 'customerId' }),
@@ -300,7 +304,7 @@ describe('LayersEffects', () => {
         response: <any>{ ok: true, status: 200, statusText: 'OK' },
       };
       const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      const serviceSpy = spyOn(service, 'createNode').and.returnValue(of(serviceResponse));
+      const serviceSpy = jest.spyOn(service, 'createNode').mockReturnValue(of(serviceResponse));
 
       actions = hot('-a-|', { a: LayersActions.addLayerNode({ layerName: 'nodeName', styleId: 'style-id-1' }) });
 
@@ -341,7 +345,7 @@ describe('LayersEffects', () => {
         response: <any>{ ok: true, status: 200, statusText: 'OK' },
       };
       const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      const serviceSpy = spyOn(service, 'createNode').and.returnValue(of(serviceResponse));
+      const serviceSpy = jest.spyOn(service, 'createNode').mockReturnValue(of(serviceResponse));
 
       actions = hot('-a-|', { a: LayersActions.addLayerNode({ layerName: 'nodeName', styleId: 'style-id-1' }) });
 
@@ -362,7 +366,7 @@ describe('LayersEffects', () => {
         response: <any>{ ok: false, status: 200, statusText: 'error' },
       };
       const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      spyOn(service, 'createNode').and.returnValue(of(serviceResponse));
+      jest.spyOn(service, 'createNode').mockReturnValue(of(serviceResponse));
 
       actions = hot('-a-|', { a: LayersActions.addLayerNode({ layerName: 'nodeName', styleId: 'style-id-1' }) });
       effects.createNode$.subscribe((result) => expect(result.type).toEqual('[Layers] Add Layer Node Failure'));
@@ -370,7 +374,7 @@ describe('LayersEffects', () => {
 
     it('should dispatch addLayerNodeFailure when HTTP Error', fakeAsync(() => {
       const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      spyOn(service, 'createNode').and.returnValue(throwError(new HttpErrorResponse({ error: 'Error' })));
+      jest.spyOn(service, 'createNode').mockReturnValue(throwError(new HttpErrorResponse({ error: 'Error' })));
       actions = hot('-a-|', { a: LayersActions.addLayerNode({ layerName: 'nodeName', styleId: 'style-id-1' }) });
       effects.createNode$.subscribe((result) => expect(result.type).toEqual('[Layers] Add Layer Node Failure'));
     }));
@@ -381,7 +385,7 @@ describe('LayersEffects', () => {
         response: <any>{ ok: false, status: 500, statusText: 'error' },
       };
       const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      const serviceSpy = spyOn(service, 'createNode').and.returnValue(of(serviceResponse));
+      const serviceSpy = jest.spyOn(service, 'createNode').mockReturnValue(of(serviceResponse));
 
       actions = hot('-a-|', { a: LayersActions.addLayerNode({ layerName: 'nodeName', styleId: 'style-id-1' }) });
 
@@ -417,7 +421,7 @@ describe('LayersEffects', () => {
         response: <any>{ ok: true, status: 200, statusText: 'OK' },
       };
       const layersService: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      spyOn(layersService, 'createNode').and.returnValue(of(serviceResponse));
+      jest.spyOn(layersService, 'createNode').mockReturnValue(of(serviceResponse));
 
       actions = hot('-a-|', { a: LayersActions.addLayerNode({ layerName: undefined, styleId: 'style-id-1' }) });
 
@@ -455,7 +459,9 @@ describe('LayersEffects', () => {
         response: <any>{ ok: true, status: 200, statusText: 'OK' },
       };
       const layersOrganizerService: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      const layersOrganizerServiceSpy = spyOn(layersOrganizerService, 'editNode').and.returnValue(of(serviceResponse));
+      const layersOrganizerServiceSpy = jest
+        .spyOn(layersOrganizerService, 'editNode')
+        .mockReturnValue(of(serviceResponse));
       const layerId = 'layer-id',
         layerName = 'layer-name',
         styleId = 'style-id-1';
@@ -506,7 +512,7 @@ describe('LayersEffects', () => {
         response: <any>{ ok: false, status: 500, statusText: 'failure' },
       };
       const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      spyOn(service, 'editNode').and.returnValue(of(serviceResponse));
+      jest.spyOn(service, 'editNode').mockReturnValue(of(serviceResponse));
 
       actions = hot('-a-|', {
         a: LayersActions.editLayerNode({ layerId: 'layer-id', layerName: 'nodeName', styleId: 'style-id-1' }),
@@ -522,7 +528,7 @@ describe('LayersEffects', () => {
       layersFacadeStub.selectedLayerId$ = of('active-layer-id');
 
       const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      spyOn(service, 'editNode').and.returnValue(throwError('failed'));
+      jest.spyOn(service, 'editNode').mockReturnValue(throwError('failed'));
 
       actions = hot('-a-|', {
         a: LayersActions.editLayerNode({ layerId: 'layer-id', layerName: 'nodeName', styleId: 'style-id-1' }),
@@ -551,7 +557,7 @@ describe('LayersEffects', () => {
         response: <any>{ ok: true, status: 200, statusText: 'OK' },
       };
       const layersService: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      spyOn(layersService, 'editNode').and.returnValue(of(serviceResponse));
+      jest.spyOn(layersService, 'editNode').mockReturnValue(of(serviceResponse));
 
       actions = hot('-a-|', {
         a: LayersActions.editLayerNode({ layerId: 'layer-id', layerName: 'name', styleId: 'style-id-1' }),
@@ -596,7 +602,7 @@ describe('LayersEffects', () => {
         response: <any>{ ok: true, status: 200, statusText: 'OK' },
       };
       const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      const serviceSpy = spyOn(service, 'listNodes').and.returnValue(of(serviceResponse));
+      const serviceSpy = jest.spyOn(service, 'listNodes').mockReturnValue(of(serviceResponse));
 
       actions = hot('-a-|', { a: LayersActions.loadLayerNodes() });
 
@@ -616,12 +622,12 @@ describe('LayersEffects', () => {
 
     it('should dispatch loadLayerNodesFailure', fakeAsync(() => {
       const toastService = TestBed.inject(MepToastService);
-      spyOn(toastService, 'error');
+      jest.spyOn(toastService, 'error');
       const actionsSubject = new ReplaySubject<any>(1);
       actions = actionsSubject.asObservable();
 
       const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      spyOn(service, 'listNodes').and.callFake(() => {
+      jest.spyOn(service, 'listNodes').mockImplementation(() => {
         return throwError('failed load layers');
       });
 
@@ -644,7 +650,7 @@ describe('LayersEffects', () => {
         response: <any>{ ok: true, status: 200, statusText: 'OK' },
       };
       const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      spyOn(service, 'listNodes').and.returnValue(of(serviceResponse));
+      jest.spyOn(service, 'listNodes').mockReturnValue(of(serviceResponse));
 
       actions = hot('-a-|', { a: LayersActions.checkAndCreateLayersTreeSuccess({ treeDetail: <any>{} }) });
 
@@ -657,7 +663,7 @@ describe('LayersEffects', () => {
         response: <any>{ ok: false, status: 500, statusText: 'error' },
       };
       const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      const serviceSpy = spyOn(service, 'listNodes').and.returnValue(of(serviceResponse));
+      const serviceSpy = jest.spyOn(service, 'listNodes').mockReturnValue(of(serviceResponse));
 
       actions = hot('-a-|', { a: LayersActions.loadLayerNodes() });
 
@@ -669,7 +675,7 @@ describe('LayersEffects', () => {
 
     it('should dispatch addLayerNodeFailure when addLayerNode API Error', fakeAsync(() => {
       const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      spyOn(service, 'listNodes').and.returnValue(throwError('API Error'));
+      jest.spyOn(service, 'listNodes').mockReturnValue(throwError('API Error'));
 
       actions = hot('-a-|', { a: LayersActions.loadLayerNodes() });
 
@@ -699,7 +705,7 @@ describe('LayersEffects', () => {
         response: <any>{ ok: true, status: 200, statusText: 'OK' },
       };
       const layersService: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      spyOn(layersService, 'listNodes').and.returnValue(of(serviceResponse));
+      jest.spyOn(layersService, 'listNodes').mockReturnValue(of(serviceResponse));
 
       actions = hot('-a-|', { a: LayersActions.loadLayerNodes() });
 
@@ -740,7 +746,7 @@ describe('LayersEffects', () => {
         response: <any>{ ok: true, status: 200, statusText: 'OK' },
       };
       const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      spyOn(service, 'deleteNode').and.returnValue(of(serviceResponse));
+      jest.spyOn(service, 'deleteNode').mockReturnValue(of(serviceResponse));
 
       actions = hot('-a-|', { a: LayersActions.deleteLayer() });
 
@@ -752,7 +758,7 @@ describe('LayersEffects', () => {
         response: <any>{ ok: false, status: 500, statusText: 'failure' },
       };
       const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      spyOn(service, 'deleteNode').and.returnValue(of(serviceResponse));
+      jest.spyOn(service, 'deleteNode').mockReturnValue(of(serviceResponse));
 
       actions = hot('-a-|', { a: LayersActions.deleteLayer() });
 
@@ -761,7 +767,7 @@ describe('LayersEffects', () => {
 
     it('should dispatch deleteLayerFailure on API error', fakeAsync(() => {
       const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      spyOn(service, 'deleteNode').and.returnValue(throwError('failed'));
+      jest.spyOn(service, 'deleteNode').mockReturnValue(throwError('failed'));
 
       actions = hot('-a-|', { a: LayersActions.deleteLayer() });
 
@@ -786,7 +792,7 @@ describe('LayersEffects', () => {
         response: <any>{ ok: true, status: 200, statusText: 'OK' },
       };
       const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      spyOn(service, 'editNode').and.returnValue(of(serviceResponse));
+      jest.spyOn(service, 'editNode').mockReturnValue(of(serviceResponse));
 
       actions = hot('a', {
         a: LayersActions.setLayerStyle({ layerName: 'nodeName', layerId: 'active-layer-id', styleId: 'style-id-1' }),
@@ -802,7 +808,7 @@ describe('LayersEffects', () => {
         response: <any>{ ok: false, status: 500, statusText: 'failure' },
       };
       const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      spyOn(service, 'editNode').and.returnValue(of(serviceResponse));
+      jest.spyOn(service, 'editNode').mockReturnValue(of(serviceResponse));
 
       actions = hot('a', {
         a: LayersActions.setLayerStyle({ layerName: 'nodeName', layerId: 'active-layer-id', styleId: 'style-id-1' }),
@@ -815,7 +821,7 @@ describe('LayersEffects', () => {
 
     it('should dispatch setLayerStyleFailure on API error', fakeAsync(() => {
       const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      spyOn(service, 'editNode').and.returnValue(throwError('failed'));
+      jest.spyOn(service, 'editNode').mockReturnValue(throwError('failed'));
 
       actions = hot('a', {
         a: LayersActions.setLayerStyle({ layerName: 'nodeName', layerId: 'active-layer-id', styleId: 'style-id-1' }),
@@ -883,7 +889,7 @@ describe('LayersEffects', () => {
       ];
 
       const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      spyOn(service, 'bulkUpdateNodes').and.callFake((updatedLayerNodes, forestId, treeId) => {
+      jest.spyOn(service, 'bulkUpdateNodes').mockImplementation((updatedLayerNodes, forestId, treeId) => {
         return of(<any>{
           data: {
             items: updatedLayerNodes,
@@ -907,7 +913,7 @@ describe('LayersEffects', () => {
         response: <any>{ ok: false, status: 500, statusText: 'failure' },
       };
       const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      spyOn(service, 'bulkUpdateNodes').and.returnValue(of(serviceResponse));
+      jest.spyOn(service, 'bulkUpdateNodes').mockReturnValue(of(serviceResponse));
 
       actions = hot('a', {
         a: LayersActions.bulkUpdateLayerNodesStyles({ stylesMap: {} }),
@@ -924,7 +930,7 @@ describe('LayersEffects', () => {
 
       const error = new Error('failure');
       const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      spyOn(service, 'bulkUpdateNodes').and.callFake(() => {
+      jest.spyOn(service, 'bulkUpdateNodes').mockImplementation(() => {
         return throwError(error);
       });
 
@@ -992,7 +998,7 @@ describe('LayersEffects', () => {
         response: <any>{ ok: true, status: 200, statusText: 'OK' },
       };
       const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      const serviceSpy = spyOn(service, 'listTrees').and.returnValue(of(serviceResponse));
+      const serviceSpy = jest.spyOn(service, 'listTrees').mockReturnValue(of(serviceResponse));
 
       actions = hot('-a-|', { a: LayersActions.loadLayerTemplates({ forestId: 'forestId' }) });
 
@@ -1012,7 +1018,7 @@ describe('LayersEffects', () => {
         response: <any>{ ok: false, status: 400, statusText: 'BAD_REQUEST' },
       };
       const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      const serviceSpy = spyOn(service, 'listTrees').and.returnValue(of(serviceResponse));
+      const serviceSpy = jest.spyOn(service, 'listTrees').mockReturnValue(of(serviceResponse));
 
       actions = hot('-a-|', { a: LayersActions.loadLayerTemplates({ forestId: 'forestId' }) });
 
@@ -1022,12 +1028,12 @@ describe('LayersEffects', () => {
 
       expect(effects.loadLayerTemplates$).toBeObservable(expected);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
-      expect(logsFacade.saveLog).toHaveBeenCalledTimes(1);
+      expect(toastService.error).toHaveBeenCalledWith('Something went wrong. Please try again later.');
     }));
 
     it('should dispatch loadLayerTemplatesSuccess on API error', fakeAsync(() => {
       const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      spyOn(service, 'listTrees').and.returnValue(throwError('API Error'));
+      jest.spyOn(service, 'listTrees').mockReturnValue(throwError('API Error'));
 
       actions = hot('-a-|', { a: LayersActions.loadLayerTemplates({ forestId: 'forestId' }) });
 
@@ -1066,7 +1072,7 @@ describe('LayersEffects', () => {
       };
 
       const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      const serviceSpy = spyOn(service, 'createTreeWithRetry').and.returnValue(of(serviceResponse));
+      const serviceSpy = jest.spyOn(service, 'createTreeWithRetry').mockReturnValue(of(serviceResponse));
 
       actions = hot('a', { a: LayersActions.createLayerTemplate({ layerTemplateToCreate }) });
 
@@ -1094,7 +1100,7 @@ describe('LayersEffects', () => {
       };
 
       const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      const serviceSpy = spyOn(service, 'createTreeWithRetry').and.returnValue(of(serviceResponse));
+      const serviceSpy = jest.spyOn(service, 'createTreeWithRetry').mockReturnValue(of(serviceResponse));
 
       actions = hot('-a-|', { a: LayersActions.createLayerTemplate({ layerTemplateToCreate }) });
 
@@ -1104,7 +1110,7 @@ describe('LayersEffects', () => {
 
       expect(effects.createLayerTemplate$).toBeObservable(expected);
       expect(serviceSpy).toHaveBeenCalledTimes(1);
-      expect(logsFacade.saveLog).toHaveBeenCalledTimes(1);
+      expect(toastService.error).toHaveBeenCalledWith('Something went wrong. Please try again later.');
     }));
 
     it('should dispatch createLayerTemplateFailure on API error', fakeAsync(() => {
@@ -1115,7 +1121,7 @@ describe('LayersEffects', () => {
       };
 
       const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      spyOn(service, 'createTreeWithRetry').and.returnValue(throwError('API Error'));
+      jest.spyOn(service, 'createTreeWithRetry').mockReturnValue(throwError('API Error'));
 
       actions = hot('-a-|', { a: LayersActions.createLayerTemplate({ layerTemplateToCreate }) });
 
@@ -1154,9 +1160,9 @@ describe('LayersEffects', () => {
       } as TC.ServiceResponse<TC.TreeResponse>;
 
       const layerOrganizerService: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      const updateTreeWithRetrySpy = spyOn(layerOrganizerService, 'updateTreeWithRetry').and.returnValue(
-        of(serviceResponse)
-      );
+      const updateTreeWithRetrySpy = jest
+        .spyOn(layerOrganizerService, 'updateTreeWithRetry')
+        .mockReturnValue(of(serviceResponse));
 
       actions = hot('a', { a: LayersActions.updateLayerTemplate({ layerTemplateToUpdate }) });
 
@@ -1189,9 +1195,9 @@ describe('LayersEffects', () => {
       } as TC.ServiceResponse<TC.TreeResponse>;
 
       const layerOrganizerService: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      const updateTreeWithRetrySpy = spyOn(layerOrganizerService, 'updateTreeWithRetry').and.returnValue(
-        of(serviceResponse)
-      );
+      const updateTreeWithRetrySpy = jest
+        .spyOn(layerOrganizerService, 'updateTreeWithRetry')
+        .mockReturnValue(of(serviceResponse));
 
       actions = hot('-a-|', { a: LayersActions.updateLayerTemplate({ layerTemplateToUpdate }) });
 
@@ -1201,7 +1207,7 @@ describe('LayersEffects', () => {
 
       expect(effects.updateLayerTemplate$).toBeObservable(expected);
       expect(updateTreeWithRetrySpy).toHaveBeenCalledTimes(1);
-      expect(logsFacade.saveLog).toHaveBeenCalledTimes(1);
+      expect(toastService.error).toHaveBeenCalledWith('Something went wrong. Please try again later.');
     }));
 
     it('should dispatch updateLayerTemplateFailure on API error', fakeAsync(() => {
@@ -1213,9 +1219,9 @@ describe('LayersEffects', () => {
       };
 
       const layerOrganizerService: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      const updateTreeWithRetrySpy = spyOn(layerOrganizerService, 'updateTreeWithRetry').and.returnValue(
-        throwError('API Error')
-      );
+      const updateTreeWithRetrySpy = jest
+        .spyOn(layerOrganizerService, 'updateTreeWithRetry')
+        .mockReturnValue(throwError('API Error'));
 
       actions = hot('-a-|', { a: LayersActions.updateLayerTemplate({ layerTemplateToUpdate }) });
 
@@ -1259,7 +1265,7 @@ describe('LayersEffects', () => {
       } as TC.ServiceResponse<TC.OrgChangesetResponseInline>;
 
       const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      const bulkUpdateNodesSpy = spyOn(service, 'bulkUpdateNodes').and.returnValue(of(serviceResponse));
+      const bulkUpdateNodesSpy = jest.spyOn(service, 'bulkUpdateNodes').mockReturnValue(of(serviceResponse));
 
       actions = hot('-a-|', {
         a: LayersActions.changeLayerTemplateLayerNodes({
@@ -1281,7 +1287,8 @@ describe('LayersEffects', () => {
       const bulkUpdateNodes_LayerNodesArg: LayerNode[] = templateLayerChangedNodes.map((node) => {
         return { ...node, forestId: 'layer-templates-forest-id', treeId: layerTemplateId } as LayerNode;
       });
-      expect(bulkUpdateNodesSpy).toHaveBeenCalledOnceWith(
+      expect(bulkUpdateNodesSpy).toHaveBeenCalledTimes(1);
+      expect(bulkUpdateNodesSpy).toHaveBeenCalledWith(
         bulkUpdateNodes_LayerNodesArg,
         'layer-templates-forest-id',
         layerTemplateId
@@ -1296,7 +1303,7 @@ describe('LayersEffects', () => {
       } as TC.ServiceResponse<TC.OrgChangesetResponseInline>;
 
       const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      const bulkUpdateNodesSpy = spyOn(service, 'bulkUpdateNodes').and.returnValue(of(serviceResponse));
+      const bulkUpdateNodesSpy = jest.spyOn(service, 'bulkUpdateNodes').mockReturnValue(of(serviceResponse));
 
       actions = hot('-a-|', {
         a: LayersActions.changeLayerTemplateLayerNodes({ layerTemplateId, templateLayerNodesChanges: [] }),
@@ -1308,7 +1315,6 @@ describe('LayersEffects', () => {
 
       expect(effects.changeLayerTemplateLayerNodes$).toBeObservable(expected);
       expect(bulkUpdateNodesSpy).toHaveBeenCalledTimes(1);
-      expect(logsFacade.saveLog).toHaveBeenCalledTimes(1);
     }));
 
     it('should dispatch changeLayerTemplateLayerNodesFailure on API error', fakeAsync(() => {
@@ -1317,9 +1323,9 @@ describe('LayersEffects', () => {
 
       const layerTemplateId = 'layer-template-id';
       const layersOrganizerService: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      const bulkUpdateNodesSpy = spyOn(layersOrganizerService, 'bulkUpdateNodes').and.returnValue(
-        throwError('API Error')
-      );
+      const bulkUpdateNodesSpy = jest
+        .spyOn(layersOrganizerService, 'bulkUpdateNodes')
+        .mockReturnValue(throwError('API Error'));
 
       let emittedAction;
       effects.changeLayerTemplateLayerNodes$.subscribe((action) => {
@@ -1334,7 +1340,7 @@ describe('LayersEffects', () => {
 
       expect(emittedAction).toEqual(LayersActions.changeLayerTemplateLayerNodesFailure({ error: 'API Error' }));
       expect(bulkUpdateNodesSpy).toHaveBeenCalledTimes(1);
-      expect(logsFacade.saveLog).toHaveBeenCalledTimes(1);
+      expect(toastService.error).toHaveBeenCalledWith('Something went wrong. Please try again later.');
     }));
   });
 
@@ -1370,7 +1376,7 @@ describe('LayersEffects', () => {
       } as TC.ServiceResponse<TC.ListNodesResponse>;
 
       const layersOrganizerService: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      const listNodesSpy = spyOn(layersOrganizerService, 'listNodes').and.returnValue(of(serviceResponse));
+      const listNodesSpy = jest.spyOn(layersOrganizerService, 'listNodes').mockReturnValue(of(serviceResponse));
 
       actions = hot('-a-|', {
         a: LayersActions.loadLayerTemplateLayerNodes({ layerTemplateId }),
@@ -1381,7 +1387,8 @@ describe('LayersEffects', () => {
       });
 
       expect(effects.loadLayerTemplateLayerNodes$).toBeObservable(expected);
-      expect(listNodesSpy).toHaveBeenCalledOnceWith('layer-templates-forest-id', layerTemplateId, false);
+      expect(listNodesSpy).toHaveBeenCalledTimes(1);
+      expect(listNodesSpy).toHaveBeenCalledWith('layer-templates-forest-id', layerTemplateId, false);
     }));
 
     it('should dispatch loadLayerTemplateLayerNodesFailure when response is not ok', fakeAsync(() => {
@@ -1391,7 +1398,7 @@ describe('LayersEffects', () => {
         response: <any>{ ok: false, status: 400, statusText: 'BAD_REQUEST' },
       };
       const layerOrganizerService: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      const listNodesSpy = spyOn(layerOrganizerService, 'listNodes').and.returnValue(of(serviceResponse));
+      const listNodesSpy = jest.spyOn(layerOrganizerService, 'listNodes').mockReturnValue(of(serviceResponse));
 
       actions = hot('-a-|', {
         a: LayersActions.loadLayerTemplateLayerNodes({ layerTemplateId }),
@@ -1402,8 +1409,8 @@ describe('LayersEffects', () => {
       });
 
       expect(effects.loadLayerTemplateLayerNodes$).toBeObservable(expected);
-      expect(listNodesSpy).toHaveBeenCalledOnceWith('layer-templates-forest-id', layerTemplateId, false);
-      expect(logsFacade.saveLog).toHaveBeenCalledTimes(1);
+      expect(listNodesSpy).toHaveBeenCalledWith('layer-templates-forest-id', layerTemplateId, false);
+      expect(toastService.error).toHaveBeenCalledWith('Something went wrong. Please try again later.');
     }));
 
     it('should dispatch loadLayerTemplateLayerNodesFailure on API error', fakeAsync(() => {
@@ -1412,7 +1419,7 @@ describe('LayersEffects', () => {
 
       const layerTemplateId = 'layer-template-id';
       const layerOrganizerService: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      const listNodesSpy = spyOn(layerOrganizerService, 'listNodes').and.returnValue(throwError('API Error'));
+      const listNodesSpy = jest.spyOn(layerOrganizerService, 'listNodes').mockReturnValue(throwError('API Error'));
 
       let emittedAction;
       effects.loadLayerTemplateLayerNodes$.subscribe((action) => {
@@ -1425,8 +1432,8 @@ describe('LayersEffects', () => {
 
       expect(emittedAction).toEqual(LayersActions.loadLayerTemplateLayerNodesFailure({ error: 'API Error' }));
 
-      expect(listNodesSpy).toHaveBeenCalledOnceWith('layer-templates-forest-id', layerTemplateId, false);
-      expect(logsFacade.saveLog).toHaveBeenCalledTimes(1);
+      expect(listNodesSpy).toHaveBeenCalledWith('layer-templates-forest-id', layerTemplateId, false);
+      expect(toastService.error).toHaveBeenCalledWith('Something went wrong. Please try again later.');
     }));
   });
 
@@ -1444,7 +1451,7 @@ describe('LayersEffects', () => {
       };
 
       var service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      const deleteTreeSpy = spyOn(service, 'deleteTree').and.returnValue(of(serviceResponse));
+      const deleteTreeSpy = jest.spyOn(service, 'deleteTree').mockReturnValue(of(serviceResponse));
 
       actions = hot('-a-|', { a: LayersActions.deleteLayerTemplate({ layerTemplateId }) });
 
@@ -1467,7 +1474,7 @@ describe('LayersEffects', () => {
       };
 
       var service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      const deleteTreeSpy = spyOn(service, 'deleteTree').and.returnValue(of(serviceResponse));
+      const deleteTreeSpy = jest.spyOn(service, 'deleteTree').mockReturnValue(of(serviceResponse));
 
       actions = hot('-a-|', { a: LayersActions.deleteLayerTemplate({ layerTemplateId }) });
 
@@ -1479,14 +1486,14 @@ describe('LayersEffects', () => {
 
       expect(effects.deleteLayerTemplate$).toBeObservable(expected);
       expect(deleteTreeSpy).toHaveBeenCalledTimes(1);
-      expect(logsFacade.saveLog).toHaveBeenCalledTimes(1);
+      expect(toastService.error).toHaveBeenCalledWith('Something went wrong. Please try again later.');
     });
 
     it('should dispatch deleteLayerTemplateFailure on API error', () => {
       const layerTemplateId = 'layer-template-id';
 
       var service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      const deleteTreeSpy = spyOn(service, 'deleteTree').and.returnValue(throwError('API Error'));
+      const deleteTreeSpy = jest.spyOn(service, 'deleteTree').mockReturnValue(throwError('API Error'));
 
       actions = hot('-a-|', { a: LayersActions.deleteLayerTemplate({ layerTemplateId }) });
 
@@ -1494,7 +1501,7 @@ describe('LayersEffects', () => {
         hot('-a-|', { a: LayersActions.deleteLayerTemplateFailure({ error: 'API Error' }) })
       );
       expect(deleteTreeSpy).toHaveBeenCalledTimes(1);
-      expect(logsFacade.saveLog).toHaveBeenCalledTimes(1);
+      expect(toastService.error).toHaveBeenCalledWith('Something went wrong. Please try again later.');
     });
   });
 
@@ -1517,7 +1524,7 @@ describe('LayersEffects', () => {
         response: { ok: true, status: 200, statusText: 'OK' } as Response,
       } as TC.ServiceResponse<TC.OrgChangesetResponseInline>;
       const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      const bulkUpdateNodesSpy = spyOn(service, 'bulkUpdateNodes').and.returnValue(of(serviceResponse));
+      const bulkUpdateNodesSpy = jest.spyOn(service, 'bulkUpdateNodes').mockReturnValue(of(serviceResponse));
 
       const layersToImport: LayerToImport[] = [
         {
@@ -1548,7 +1555,7 @@ describe('LayersEffects', () => {
       } as TC.ServiceResponse<TC.OrgChangesetResponseInline>;
 
       const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      const bulkUpdateNodesSpy = spyOn(service, 'bulkUpdateNodes').and.returnValue(of(serviceResponse));
+      const bulkUpdateNodesSpy = jest.spyOn(service, 'bulkUpdateNodes').mockReturnValue(of(serviceResponse));
 
       const layersToImport: LayerToImport[] = [
         {
@@ -1566,7 +1573,7 @@ describe('LayersEffects', () => {
 
       expect(effects.importLayersFromLayerTemplate$).toBeObservable(expected);
       expect(bulkUpdateNodesSpy).toHaveBeenCalledTimes(1);
-      expect(logsFacade.saveLog).toHaveBeenCalledTimes(1);
+      expect(toastService.error).toHaveBeenCalledWith('Something went wrong. Please try again later.');
     }));
 
     it('should dispatch importLayersFromLayerTemplateFailure on API error', fakeAsync(() => {
@@ -1581,7 +1588,7 @@ describe('LayersEffects', () => {
       ];
 
       const service: LayersOrganizerService = TestBed.inject(LayersOrganizerService);
-      const bulkUpdateNodesSpy = spyOn(service, 'bulkUpdateNodes').and.returnValue(throwError('API Error'));
+      const bulkUpdateNodesSpy = jest.spyOn(service, 'bulkUpdateNodes').mockReturnValue(throwError('API Error'));
 
       let emittedAction;
       effects.importLayersFromLayerTemplate$.subscribe((action) => {
@@ -1594,7 +1601,7 @@ describe('LayersEffects', () => {
 
       expect(emittedAction).toEqual(LayersActions.importLayersFromLayerTemplateFailure({ error: 'API Error' }));
       expect(bulkUpdateNodesSpy).toHaveBeenCalledTimes(1);
-      expect(logsFacade.saveLog).toHaveBeenCalledTimes(1);
+      expect(toastService.error).toHaveBeenCalledWith('Something went wrong. Please try again later.');
     }));
   });
 

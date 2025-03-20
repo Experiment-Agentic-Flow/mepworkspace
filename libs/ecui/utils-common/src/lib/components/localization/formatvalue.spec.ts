@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoService, TranslocoTestingModule, TRANSLOCO_TRANSPILER } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { DataType } from '../field/datatype';
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FormatValue } from './formatvalue';
 import { TranslationLanguageChanged } from './translation-utils';
 

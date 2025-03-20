@@ -12,6 +12,7 @@ import { TranslocoService } from '@ngneat/transloco';
   selector: 'mep-all-estimates',
   templateUrl: './all-estimates.component.html',
   styleUrls: ['./all-estimates.component.scss'],
+  standalone: false
 })
 export class AllEstimatesComponent implements OnInit, CanComponentDeactivate {
   isAuthenticated$: Observable<boolean>;
@@ -57,7 +58,7 @@ export class AllEstimatesComponent implements OnInit, CanComponentDeactivate {
   }
 
   canDeactivate(): boolean | Observable<boolean> {
-    if (this.isOnManageEstimate) {
+    if (this.isOnManageEstimate || this.estimatesFacade.isOnCopyEstimateTakeoff()) {
       return false;
     }
     if (!this.isSelectedEstimateProjectDeleted) {

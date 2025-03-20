@@ -1,6 +1,7 @@
 import { CostCategory } from "@hcworkspace/ecui/shared/cost-library/data-access";
 import { ViewColumnInfo, ViewState } from "@hcworkspace/ecui/ui-common";
-import { DataType, DataTypeUtils, FieldPath, FormatParse } from "@hcworkspace/ecui/utils-common";
+import { DataTypeUtils, FieldPath, FormatParse } from "@hcworkspace/ecui/utils-common";
+import { DataType } from "@hcworkspace/ecui/utils-common-model";
 import { CostItem } from "../../data/CostItem";
 import { Estimate } from "../../data/Estimate";
 import { EstimateItem } from "../../data/EstimateItem";
@@ -27,7 +28,6 @@ export class EstimateStatusBar {
         {label: "Total", fieldName: "estimateItem." + FieldPath.nameof<EstimateItem>("total"), format: "C2:Z+" , dataType: DataType.Number} as ViewColumnInfo, 
         {label: "Unit Cost", fieldName: "estimateItem." + FieldPath.nameof<EstimateItem>("totalUnitCost"), format: "C2:Z+" , dataType: DataType.Number} as ViewColumnInfo,
         {label: "Labor Hours", fieldName: "estimateItem." + FieldPath.nameof<EstimateItem>("costItemsByCode") + ".Labor." + CostItem.nameof("quantityAdjusted"), format: "N1:Z+" , dataType: DataType.Number} as ViewColumnInfo,
-        //{label: "Item Location", fieldName: "estimateItem.Location.name", format: "" , dataType: DataType.String} as ViewColumnInfo 
     ];  
 
     constructor(public viewState: ViewState) {

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ActionType, LinkMessage, ToastConfig, ToastMessage, TostMode } from '@hcworkspace/vendorweb3d/shared/model';
+import { ActionType, LinkMessage, ToastConfig, ToastMessage, ToastMode } from '@hcworkspace/vendorweb3d/shared/model';
 import { ToastControlService } from './toast-control.service';
 
 describe('ToastControlService', () => {
@@ -25,7 +25,7 @@ describe('ToastControlService', () => {
 
       const expectedConfig: ToastConfig = {
         width,
-        mode: TostMode.Success,
+        mode: ToastMode.Success,
         linkMessage: LinkMessage.ReviewDownloadHistory,
         filesCount: downloadedFilesCount,
         message: 'items have been downloaded',
@@ -44,7 +44,7 @@ describe('ToastControlService', () => {
 
       const expectedConfig: ToastConfig = {
         width,
-        mode: TostMode.Success,
+        mode: ToastMode.Success,
         linkMessage: null,
         filesCount: downloadedFilesCount,
         message: 'item has been downloaded',
@@ -63,7 +63,7 @@ describe('ToastControlService', () => {
 
       const expectedConfig: ToastConfig = {
         width,
-        mode: TostMode.Success,
+        mode: ToastMode.Success,
         linkMessage: LinkMessage.ReviewDownloadList,
         filesCount: downloadedFilesCount,
         message: 'items have been added to the Download List',
@@ -82,7 +82,7 @@ describe('ToastControlService', () => {
 
       const expectedConfig: ToastConfig = {
         width,
-        mode: TostMode.Success,
+        mode: ToastMode.Success,
         linkMessage: null,
         filesCount: downloadedFilesCount,
         message: 'item has been added to the Download List',
@@ -99,7 +99,7 @@ describe('ToastControlService', () => {
       const width = '560px';
       const expectedConfig: ToastConfig = {
         width,
-        mode: TostMode.Error,
+        mode: ToastMode.Error,
         message: ToastMessage.BrowserNotSupport,
         icon: '/assets/images/icons/error-icon.svg',
       };
@@ -115,7 +115,7 @@ describe('ToastControlService', () => {
       const width = '560px';
       const expectedConfig: ToastConfig = {
         width,
-        mode: TostMode.Error,
+        mode: ToastMode.Error,
         linkMessage: null,
         filesCount: downloadedFilesCount,
         message: ToastMessage.DownloadFailed,
@@ -131,7 +131,7 @@ describe('ToastControlService', () => {
       const width = '560px';
       const expectedConfig: ToastConfig = {
         width,
-        mode: TostMode.Error,
+        mode: ToastMode.Error,
         linkMessage: null,
         filesCount: downloadedFilesCount,
         message: ToastMessage.DownloadFailed,

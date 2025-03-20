@@ -26,3 +26,4 @@ export * from './lib/models/replace-assembly-response';
 export * from './lib/models/splitter-config';
 export * from './lib/models/topaz-item';
 export * from './lib/models/content-list-items-by-ids-response';
+export * from './lib/models/content-search-type';

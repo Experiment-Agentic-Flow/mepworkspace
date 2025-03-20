@@ -12,6 +12,7 @@ import { take } from 'rxjs';
   selector: 'add-new-bom',
   templateUrl: './add-new-bom.component.html',
   styleUrls: ['./add-new-bom.component.scss'],
+  standalone: false
 })
 export class AddNewBomComponent implements OnInit {
   readonly translationBaseSelector = 'procurementProjects';

@@ -19,18 +19,22 @@ export class TranslationLanguageChanged {
   private unsubscribe = new Subject<void>();
 
   constructor(private translation: TranslocoService, private languageChanged: (event?: TranslocoEvents) => void) {
-    this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-      if (this.languageChanged)
-        this.languageChanged();
-    });
-
-    this.translation.events$
-      .pipe(filter((e) => e.type === 'translationLoadSuccess'))
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((e) => {
+    if (this.translation.langChanges$) {
+      this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
         if (this.languageChanged)
-          this.languageChanged(e);
+          this.languageChanged();
       });
+    }
+
+    if (this.translation.events$) {
+      this.translation.events$
+        .pipe(filter((e) => e.type === 'translationLoadSuccess'))
+        .pipe(takeUntil(this.unsubscribe))
+        .subscribe((e) => {
+          if (this.languageChanged)
+            this.languageChanged(e);
+        });
+      }
   }
 
   public destroy() {

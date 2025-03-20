@@ -11,6 +11,7 @@ import { ComponentPositioner } from '../../positioner/componentpositioner';
   selector: 'hcworkspace-singlelinediagram',
   templateUrl: './singlelinediagram.component.html',
   styleUrls: ['./singlelinediagram.component.scss'],
+  standalone: false
 })
 export class SingleLineDiagramComponent  implements OnInit {
   constructor(private projectFacade: ProjectFacade,private readonly store: Store<Project>,

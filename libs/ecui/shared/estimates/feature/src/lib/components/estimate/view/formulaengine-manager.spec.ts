@@ -8,7 +8,6 @@ import { of } from 'rxjs';
 describe('formulaEngineManager', () => {
     let estimate: Estimate;
     let formulaEngineManager: FormulaEngineManager;
-    //let repository: UnitRepository;
     const unitTypeName = "Length";
     const unitName = "Feet";
     const unitCode = "ft";
@@ -55,7 +54,6 @@ describe('formulaEngineManager', () => {
     });
 
     it('should be created', () => {
-        //console.log("formulaEngineManager - create");
         expect(formulaEngineManager).toBeTruthy();
     });
 
@@ -193,70 +191,6 @@ describe('formulaEngineManager', () => {
       spyOn(FormulaEngineManager, 'evaluateWithFunction').and.throwError('error');
       FormulaEngineManager.evaluateFormulaLocally(formula, formula.variables, variableValues, (code: string) => units.firstOrDefault(unit => unit.code === code));
     });
-
-    // it('should getFormulaFromEstItem', () => {
-
-    //     console.log("formulaEngineManager - getFormulaFromEstItem");
-
-    //     let observable$ = formulaEngineManager.getFormulaFromEstItem(estimateItem);
-    //     expect(observable$).toBeTruthy();
-    //     /*
-    //     observable$.subscribe(formula => {
-    //           expect(formula).toBeTruthy();
-    //       });
-    //     */
-    //     //estimateItem.formulaDefinition = "";
-
-    //     //formulaEngineManager.getFormulaFromEstItem(estimateItem).subscribe(formula => {
-    //     //    expect(formula.formulaDefinition).toBe(unitTypeName);
-    //     //});
-
-    // });
-
-    // it('should evaluate item', () => {
-    //     console.log("formulaEngineManager - evaluate item");
-
-    //     let values = [{ name: variable1.name, unit: variable1.unit, value: 4 }, { name: variable2.name, unit: variable2.unit, value: 12 }];
-    //     let observable$ = formulaEngineManager.evaluate(estimateItem, values);
-
-    //     expect(observable$).toBeTruthy();
-    //     /*
-    //     observable$.subscribe(results => {
-    //         expect(results.length).toBe(1);
-    //         expect(results[0].resultVariableValue.value).toBe(4+12);
-    //     });
-    //     */
-    // });
-
-    // it('should evaluate assembly', () => {
-    //     console.log("formulaEngineManager - evaluate assembly");
-    //     let values = [{ name: variable1.name, unit: variable1.unit, value: 4 }, { name: variable2.name, unit: variable2.unit, value: 12 }];
-    //     let member = new EstimateItemParentHeader(estimate, "2");
-
-    //     estimateItem.assemblyHeaderId = "99";
-
-    //     member.description = "member";
-    //     member.takeoffUnit = "ft";
-    //     member.assemblyHeaderId = "99";
-    //     member.assemblyMemberId = "150";
-    //     member.parentItemId = "1";
-    //     member.parentItems = [estimateItem];
-    //     //member.formulaDefinition = estimateItem.formulaDefinition;// variable1.name + " + 1";
-    //     //member.formulaUnit = estimateItem.formulaUnit;
-    //     //member.formulaVariables = estimateItem.formulaVariables;
-
-    //     estimateItem.childItems = [member];
-
-    //     let observable$ = formulaEngineManager.evaluate(estimateItem, values);
-    //     expect(observable$).toBeTruthy();
-    //     /*
-    //     observable$.subscribe(results => {
-    //           expect(results.length).toBe(2);
-    //           expect(results[0].resultVariableValue.value).toBe(4+12);
-    //           expect(results[1].resultVariableValue.value).toBe(4+12);
-    //       });
-    //     */
-    // });
 
     it('coverage', () => {
         const mockFeSvc = <any> {

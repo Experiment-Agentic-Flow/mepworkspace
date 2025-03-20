@@ -6,6 +6,7 @@ import { ManageProcurementProjectService } from '../../services/manage-procureme
   selector: 'mep-manage-procurement-project',
   templateUrl: './manage-procurement-project.component.html',
   styleUrls: ['./manage-procurement-project.component.scss'],
+  standalone: false
 })
 export class ManageProcurementProjectComponent implements OnInit {
   projectForm: FormGroup;

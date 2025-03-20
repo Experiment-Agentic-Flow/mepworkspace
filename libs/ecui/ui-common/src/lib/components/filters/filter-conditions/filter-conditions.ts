@@ -1,6 +1,7 @@
 // tslint:disable-next-line: nx-enforce-module-boundaries
 
-import { DataTypeMask, FieldUtils } from "@hcworkspace/ecui/utils-common";
+import { FieldUtils } from "@hcworkspace/ecui/utils-common";
+import { DataTypeMask } from "@hcworkspace/ecui/utils-common-model";
 
 export enum FilterConditionTypes {
     None,

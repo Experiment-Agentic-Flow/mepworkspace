@@ -16,6 +16,7 @@ import {
   selector: 'mep-breakglobal',
   templateUrl: './breakglobal.component.html',
   styleUrls: ['./breakglobal.component.scss'],
+  standalone: false
 })
 export class BreakglobalComponent implements OnInit, OnDestroy {
   @Input() subSectionShown: boolean;

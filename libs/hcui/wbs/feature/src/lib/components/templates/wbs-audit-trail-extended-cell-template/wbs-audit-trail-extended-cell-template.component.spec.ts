@@ -17,6 +17,7 @@ validateDevExtremeLicense();
     >
     </mep-wbs-audit-trail-extended-cell-template>
   </dx-data-grid>`,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [];

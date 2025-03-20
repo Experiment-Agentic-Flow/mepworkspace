@@ -2,29 +2,39 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SearchComponent } from './search.component';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { SearchService } from '../../services/search.service';
-import { SearchControlService, QueryParamsService, PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
+import {
+  SearchControlService,
+  QueryParamsService,
+  PopupControlService,
+  DownloadFilesService,
+} from '@hcworkspace/vendorweb3d/shared/feature';
 import { ActivatedRoute } from '@angular/router';
 import { BehaviorSubject, of, Subject } from 'rxjs';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
 import {
-  FILTERS_DATA_MOCK,
+  ProductsViewTypes,
+  FILTERS_TEST_DATA_MOCK,
   FILTERS_TYPES,
-  GRID_COLUMN_COUNT_FOUR,
   MOCKED_SCHEDULE,
-  PRODUCT_SEARCH_CONFIG,
   Schedule,
 } from '@hcworkspace/vendorweb3d/search/model';
 import { FILTER_INITIAL_STATE, SearchLoadTypes } from '@hcworkspace/vendorweb3d/search/model';
 import {
-  ProductDetails,
+  DEFAULT_RECORD_COUNT,
+  DownloadFilesData,
+  MAX_SELECTION_LIMIT,
+  PRODUCT_MOCK,
+  ProductDetailsFile,
   PRODUCTS_OBJECT,
   SearchViewModes,
-  VIRTUAL_PRODUCT_MOCK,
-  VirtualProduct,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { Vendorweb3dProductFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { Vendorweb3dDownloadFilesFacade, Vendorweb3dProductFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { Store } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
+import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { DownloadNotificationsService } from '../../services/download-notifications.service';
+import { ProductSelectionService } from '../../services/product-selection.service';
 
 const SEARCH_KEY_MOCK = 'mock-search-key';
 
@@ -34,26 +44,46 @@ describe('SearchComponent', () => {
   let searchFacade: jest.Mocked<Vendorweb3dSearchFacade>;
   let searchService: jest.Mocked<SearchService>;
   let route: ActivatedRoute;
-  let productFacade: Vendorweb3dProductFacade;
   let searchControlService: SearchControlService;
   let queryParamsService: QueryParamsService;
-  let mockActivatedRoute: any;
+  let mockActivatedRoute: Partial<ActivatedRoute>;
+  let licenseFacade: LicenseFacade;
+  let authFacade: MepAuthenticateFacade;
+  let popupService: PopupControlService;
+  let downloadsListSubject: BehaviorSubject<ProductDetailsFile[]>;
+  let downloadNotificationsService: DownloadNotificationsService;
+  let selectionService: ProductSelectionService;
+
+  beforeAll(() => {
+    globalThis.ResizeObserver = jest.fn().mockImplementation(() => ({
+      observe: jest.fn(),
+      unobserve: jest.fn(),
+      disconnect: jest.fn(),
+    }));
+  });
 
   beforeEach(async () => {
+    downloadsListSubject = new BehaviorSubject<ProductDetailsFile[]>([]);
+    const downloadFilesFacadeStub = {
+      downloadsList$: downloadsListSubject.asObservable(),
+    };
     const selectSchedule$ = new Subject<Schedule>();
     const searchFacadeStub = {
       toggleTreeView$: of(true),
       selectSchedule$: selectSchedule$.asObservable(),
       allProducts$: of(PRODUCTS_OBJECT),
+      selectProductsWithFiles$: of(PRODUCT_MOCK),
+      selectProductsWithFiles: jest.fn(),
       resetToggleTreeView: jest.fn(),
       toggleTreeView: jest.fn(),
       loadProducts: jest.fn(),
       clearSearchResults: jest.fn(),
+      clearSelectedSchedule: jest.fn(),
       setFiltersState: jest.fn(),
-      setGridColumnCount: jest.fn(),
+      removeSelectedProductsWithFiles: jest.fn(),
+      clearSelectedProductsWithFiles: jest.fn(),
       filtersState$: of({ touched: true, ...FILTER_INITIAL_STATE }),
-      gridColumnCount$: of(4),
-      filtersData$: of(FILTERS_DATA_MOCK),
+      filtersData$: of(FILTERS_TEST_DATA_MOCK),
     };
 
     const searchServiceStub = {
@@ -79,14 +109,50 @@ describe('SearchComponent', () => {
     const popupControlServiceMock = {
       switchPopup: jest.fn(),
       setData: jest.fn(),
+      showRouteFolderPopup: of(null),
     };
 
     const storeStub = {
       select() {},
     };
 
+    const mockAuthFacade = {
+      validAuthentication$: of(true),
+    };
+
+    const mockLicenseFacade = {
+      licenseCheckedOut$: of(true),
+    };
+
     mockActivatedRoute = {
       queryParams: of({ mode: SearchViewModes.TreeView, path: MOCKED_SCHEDULE.path }),
+    };
+
+    const mockFileDownloadService = {
+      downloadFilesSuccess: new Subject<DownloadFilesData>(),
+      downloadFilesFailed: new Subject<DownloadFilesData>(),
+      browserNotSupportError: new Subject<string>(),
+      openHistoryTab: {
+        next: jest.fn(),
+      },
+    };
+
+    const downloadNotificationsServiceMock = {
+      initDownloadNotifications: jest.fn(),
+      destroy: jest.fn(),
+      toastConfig$: of({ message: 'Test Toast' }),
+      productIds$: of([22, 34]),
+    };
+
+    const selectionServiceMock = {
+      selectedProductsPerPage: {},
+      addToSelectedProductsPerPage: jest.fn(),
+      removeFromSelectedProductsPerPage: jest.fn().mockReturnValue({}),
+      selectAllProductsOnPage: jest.fn(),
+      deselectAllProductsOnPage: jest.fn(),
+      clearSelectedProductsPerPage: jest.fn(),
+      getProductsPageSelectionState: jest.fn().mockReturnValue({}),
+      removeItemsFromAllPages: jest.fn().mockReturnValue({}),
     };
 
     await TestBed.configureTestingModule({
@@ -103,6 +169,12 @@ describe('SearchComponent', () => {
         { provide: Vendorweb3dProductFacade, useValue: productFacadeStub },
         { provide: PopupControlService, useValue: popupControlServiceMock },
         { provide: Store, useFactory: () => storeStub },
+        { provide: MepAuthenticateFacade, useValue: mockAuthFacade },
+        { provide: LicenseFacade, useValue: mockLicenseFacade },
+        { provide: DownloadFilesService, useValue: mockFileDownloadService },
+        { provide: Vendorweb3dDownloadFilesFacade, useFactory: () => downloadFilesFacadeStub },
+        { provide: DownloadNotificationsService, useValue: downloadNotificationsServiceMock },
+        { provide: ProductSelectionService, useValue: selectionServiceMock },
       ],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
@@ -112,13 +184,25 @@ describe('SearchComponent', () => {
     searchFacade = TestBed.inject(Vendorweb3dSearchFacade) as jest.Mocked<Vendorweb3dSearchFacade>;
     searchService = TestBed.inject(SearchService) as jest.Mocked<SearchService>;
     route = TestBed.inject(ActivatedRoute);
-    productFacade = TestBed.inject(Vendorweb3dProductFacade);
     searchControlService = TestBed.inject(SearchControlService);
     queryParamsService = TestBed.inject(QueryParamsService);
+    licenseFacade = TestBed.inject(LicenseFacade);
+    authFacade = TestBed.inject(MepAuthenticateFacade);
+    popupService = TestBed.inject(PopupControlService);
+    downloadNotificationsService = TestBed.inject(DownloadNotificationsService);
+    selectionService = TestBed.inject(ProductSelectionService);
   });
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should check user authentication on initialization', () => {
+    component.ngOnInit();
+    expect(authFacade.validAuthentication$).toBeDefined();
+    expect(component.hasExtendedAccess).toBe(true);
+    expect(licenseFacade.licenseCheckedOut$).toBeDefined();
+    expect(component.hasExtendedAccess).toBe(true);
   });
 
   it('should call list of methods on init', () => {
@@ -151,13 +235,12 @@ describe('SearchComponent', () => {
     const loadProductsSpy = jest.spyOn(searchFacade, 'loadProducts');
     searchFacade.filtersState$ = of({ ...FILTER_INITIAL_STATE, touched: true });
     component.searchKey = SEARCH_KEY_MOCK;
-    component.productListConfig = PRODUCT_SEARCH_CONFIG;
     component.subscribeToFilters();
     expect(component.pageNumber).toBe(1);
     expect(loadProductsSpy).toHaveBeenCalledWith(
       SearchLoadTypes.New,
       SEARCH_KEY_MOCK,
-      PRODUCT_SEARCH_CONFIG.perPage,
+      DEFAULT_RECORD_COUNT,
       1,
       component.transformedFilters
     );
@@ -193,6 +276,15 @@ describe('SearchComponent', () => {
     expect(applyFiltersByQuerySpy).not.toHaveBeenCalled();
   });
 
+  it('should set fergusonFeatured state when call applyFiltersByQuery', () => {
+    const params = { mode: SearchViewModes.Filter, fergusonFeatured: 'true' };
+    route.queryParams = of(params);
+    jest.spyOn(component, 'applyFiltersByQuery');
+    searchControlService.ignoreToggle = new BehaviorSubject(true);
+    component.applyFiltersByQuery(params);
+    expect(component.filtersState.fergusonFeatured).toBe('true');
+  });
+
   it('should call runScheduleFilter and setTreeViewMode when subscribe to schedule', () => {
     const setTreeViewModeSpy = jest.spyOn(queryParamsService, 'setTreeViewMode');
     const runScheduleFilterSpy = jest.spyOn(component, 'runScheduleFilter');
@@ -210,7 +302,7 @@ describe('SearchComponent', () => {
     expect(searchFacade.loadProducts).toHaveBeenCalledWith(
       SearchLoadTypes.New,
       searchKey,
-      component.productListConfig.perPage,
+      DEFAULT_RECORD_COUNT,
       1,
       component.transformedFilters
     );
@@ -223,45 +315,292 @@ describe('SearchComponent', () => {
     expect(searchFacade.loadProducts).not.toHaveBeenCalled();
   });
 
-  it('should load next products', () => {
-    component.pageNumber = 1;
-    component.transformedFilters = [];
-    component.onLoadNextProducts();
-    expect(searchFacade.loadProducts).toHaveBeenCalledWith(
-      SearchLoadTypes.Next,
-      component.searchKey,
-      component.productListConfig.perPage,
-      2,
-      component.transformedFilters
-    );
-  });
-
-  it('should call setGridColumnCount with four grid columns', () => {
-    const setGridColumnCountSpy = jest.spyOn(searchFacade, 'setGridColumnCount');
-    component.toggleTreeView$ = of(false);
-    component.subscribeToToggleTreeView();
-    expect(setGridColumnCountSpy).toHaveBeenCalledWith(GRID_COLUMN_COUNT_FOUR);
-  });
-
   it('should transform filters correctly', () => {
     const filtersState = { ...FILTER_INITIAL_STATE, manufacturers: 'test' };
     const transformedFilters = component.transformToFilters(filtersState);
     expect(transformedFilters).toEqual([{ property: 'Manufacturer', values: ['test'] }]);
   });
 
-  it('should return the filter value if it exists', () => {
-    component.filtersData = FILTERS_DATA_MOCK;
-    const result = component.getFilterData('categories', 'Category1');
-    expect(result).toBe('Category1');
+  it('should change products view', () => {
+    component.toggleProductsView(ProductsViewTypes.GridView);
+    expect(component.productsViewType).toEqual(ProductsViewTypes.GridView);
+
+    component.toggleProductsView(ProductsViewTypes.ListView);
+    expect(component.productsViewType).toEqual(ProductsViewTypes.ListView);
   });
 
-  it('should load product details and call showProductViewPopup when fetchAndShowProductDetails is called', () => {
-    jest.spyOn(component, 'showProductViewPopup');
-    const product: VirtualProduct = VIRTUAL_PRODUCT_MOCK;
-    const productDetails: ProductDetails = VIRTUAL_PRODUCT_MOCK.data as ProductDetails;
-    component.productDetails$ = of({}, productDetails);
-    component.fetchAndShowProductDetails(product);
-    expect(productFacade.loadProductDetails).toHaveBeenCalledWith(VIRTUAL_PRODUCT_MOCK.data.id);
-    expect(component.showProductViewPopup).toHaveBeenCalledWith(productDetails);
+  it('should call selectProductsWithFiles when event value is "null" and not all items are selected', () => {
+    component.items = component.items = [
+      {
+        id: 1,
+        manufacturer: 'Material',
+        description: 'ABB',
+        productLine: 'Line',
+        image: '',
+        path: '',
+        isFergusonApproved: false,
+        fileTypes: ['itm'],
+      },
+      {
+        id: 2,
+        manufacturer: 'Material',
+        description: 'ABB',
+        productLine: 'Line',
+        image: '',
+        path: '',
+        isFergusonApproved: false,
+        fileTypes: ['itm'],
+      },
+    ];
+
+    component.productsPageSelectionState = false;
+
+    component.toggleProductsSelectionPerPage(null);
+
+    expect(searchFacade.selectProductsWithFiles).toHaveBeenCalledWith(component.items);
+    expect(searchFacade.removeSelectedProductsWithFiles).not.toHaveBeenCalled();
+  });
+
+  it('should call selectProductsWithFiles with a sliced array when event is true and not all items are selected', () => {
+    component.productsPageSelectionState = false;
+    component.selectedProducts = [
+      {
+        id: 1,
+        manufacturer: 'Material',
+        description: 'ABB',
+        productLine: 'Line',
+        image: '',
+        path: '',
+        isFergusonApproved: false,
+        fileTypes: ['itm'],
+      },
+      {
+        id: 2,
+        manufacturer: 'Material',
+        description: 'ABB',
+        productLine: 'Line',
+        image: '',
+        path: '',
+        isFergusonApproved: false,
+        fileTypes: ['itm'],
+      },
+    ];
+    component.items = Array.from({ length: 10 }, (_, i) => ({
+      id: i + 1,
+      manufacturer: 'Material',
+      description: 'ABB',
+      productLine: 'Line',
+      image: '',
+      path: '',
+      isFergusonApproved: false,
+      fileTypes: ['itm'],
+    }));
+    jest.spyOn(searchFacade, 'selectProductsWithFiles');
+    jest.spyOn(searchFacade, 'removeSelectedProductsWithFiles');
+    jest.spyOn(selectionService, 'selectAllProductsOnPage');
+
+    component.toggleProductsSelectionPerPage(true);
+
+    const expectedSlicedItems = component.items.slice(0, MAX_SELECTION_LIMIT - component.selectedProducts.length);
+    const expectedSlicedItemIds = expectedSlicedItems.map((item) => item.id);
+
+    expect(selectionService.selectAllProductsOnPage).toHaveBeenCalledWith(expectedSlicedItemIds, component.pageNumber);
+    expect(searchFacade.selectProductsWithFiles).toHaveBeenCalledWith(expectedSlicedItems);
+    expect(searchFacade.removeSelectedProductsWithFiles).not.toHaveBeenCalled();
+  });
+
+  it('should call removeSelectedProductsWithFiles when event is false and all items are selected', () => {
+    component.productsPageSelectionState = true;
+
+    component.toggleProductsSelectionPerPage(false);
+
+    expect(searchFacade.removeSelectedProductsWithFiles).toHaveBeenCalledWith([]);
+    expect(searchFacade.selectProductsWithFiles).not.toHaveBeenCalled();
+  });
+
+  it('trackProducts should return product id', () => {
+    const result = component.trackProducts(PRODUCT_MOCK);
+
+    expect(result).toBe(1);
+  });
+
+  it('showToastNotificationChange should update showToastNotification to false', () => {
+    component.showToastNotification = true;
+
+    component.showToastNotificationChange(false);
+
+    expect(component.showToastNotification).toBe(false);
+  });
+
+  it('openDownloadList should call switchPopups when openDownloadList is called', () => {
+    component.openDownloadList();
+
+    expect(popupService.switchPopup).toHaveBeenCalled();
+  });
+
+  it('openDownloadHistory should call switchPopups when openDownloadHistory is called', () => {
+    component.openDownloadHistory();
+
+    expect(popupService.switchPopup).toHaveBeenCalled();
+  });
+
+  it('onPageChange should not call loadProducts if areProductsLoading is true', () => {
+    component.areProductsLoading = true;
+
+    const spy = jest.spyOn(component, 'loadProducts');
+    const event = new CustomEvent('pageChange', { detail: 2 });
+
+    component.onPageChange(event);
+
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it('onPageChange should call loadProducts with appropriate params', () => {
+    component.areProductsLoading = false;
+    component.searchKey = 'test';
+    component.transformedFilters = [];
+
+    const spy = jest.spyOn(component, 'loadProducts');
+    const event = new CustomEvent('pageChange', { detail: 2 });
+
+    component.onPageChange(event);
+
+    expect(component.pageNumber).toBe(2);
+    expect(spy).toHaveBeenCalledWith(component.searchKey, 2);
+  });
+
+  it('productSelectRemoved should call removeSelectedProductsWithFiles with the given productId', () => {
+    const productId = 1;
+
+    component.productSelectRemoved(productId);
+
+    expect(searchFacade.removeSelectedProductsWithFiles).toHaveBeenCalledWith([productId]);
+  });
+
+  it('productSelected should call selectProductsWithFiles with the given product', () => {
+    component.productSelected(PRODUCT_MOCK);
+
+    expect(searchFacade.selectProductsWithFiles).toHaveBeenCalledWith([PRODUCT_MOCK]);
+  });
+
+  it('loadProducts should use default param values and call search facade loadProducts', () => {
+    const loadProductsSpy = jest.spyOn(searchFacade, 'loadProducts');
+
+    component.loadProducts();
+
+    expect(loadProductsSpy).toHaveBeenCalledWith(
+      SearchLoadTypes.New,
+      '',
+      DEFAULT_RECORD_COUNT,
+      1,
+      component.transformedFilters
+    );
+  });
+
+  describe('initDownloadNotifications', () => {
+    it('should initialize download notifications', () => {
+      component.initDownloadNotifications();
+
+      expect(downloadNotificationsService.initDownloadNotifications).toHaveBeenCalledWith(component.hasExtendedAccess);
+    });
+
+    it('should update toastConfig and show toast notification', () => {
+      component.initDownloadNotifications();
+      expect(component.toastConfig).toEqual({ message: 'Test Toast' });
+      expect(component.showToastNotification).toBe(true);
+      expect(selectionService.removeItemsFromAllPages).toHaveBeenCalledWith([22, 34]);
+    });
+  });
+
+  describe('subscribeToProductSelection', () => {
+    it('should update selectedProducts when receiving data', () => {
+      const productsMock = [
+        {
+          id: 1,
+          manufacturer: 'Material',
+          description: 'ABB',
+          productLine: 'Line',
+          image: '',
+          path: '',
+          isFergusonApproved: false,
+          fileTypes: ['itm'],
+        },
+        {
+          id: 2,
+          manufacturer: 'Material',
+          description: 'ABB',
+          productLine: 'Line',
+          image: '',
+          path: '',
+          isFergusonApproved: false,
+          fileTypes: ['itm'],
+        },
+      ];
+
+      searchFacade.selectProductsWithFiles$ = of(productsMock);
+
+      component.subscribeToProductSelection();
+
+      expect(component.selectedProducts).toEqual(productsMock);
+    });
+
+    it('should call clearSelectedProductsPerPage if no selected products but selectedProductsPerPage is not empty', () => {
+      searchFacade.selectProductsWithFiles$ = of([]);
+      selectionService.selectedProductsPerPage = { 1: new Set([1]) };
+
+      component.subscribeToProductSelection();
+
+      expect(selectionService.clearSelectedProductsPerPage).toHaveBeenCalled();
+    });
+
+    it('should call getProductsPageSelectionState to update selection state', () => {
+      component.items = [
+        {
+          id: 1,
+          manufacturer: 'Material',
+          description: 'ABB',
+          productLine: 'Line',
+          image: '',
+          path: '',
+          isFergusonApproved: false,
+          fileTypes: ['itm'],
+        },
+        {
+          id: 2,
+          manufacturer: 'Material',
+          description: 'ABB',
+          productLine: 'Line',
+          image: '',
+          path: '',
+          isFergusonApproved: false,
+          fileTypes: ['itm'],
+        },
+      ];
+      component.pageNumber = 2;
+
+      component.subscribeToProductSelection();
+
+      expect(selectionService.getProductsPageSelectionState).toHaveBeenCalledWith(
+        component.items,
+        component.pageNumber
+      );
+    });
+
+    it('should call showWarningSelectionTost when max selection reached', () => {
+      const selectedProducts = Array.from({ length: 60 }, (_, i) => ({
+        id: i + 1,
+        manufacturer: 'Material',
+        description: 'ABB',
+        productLine: 'Line',
+        image: '',
+        path: '',
+        isFergusonApproved: false,
+        fileTypes: ['itm'],
+      }));
+      searchFacade.selectProductsWithFiles$ = of(selectedProducts);
+      component.subscribeToProductSelection();
+
+      expect(component.showToastNotification).toBe(true);
+    });
   });
 });

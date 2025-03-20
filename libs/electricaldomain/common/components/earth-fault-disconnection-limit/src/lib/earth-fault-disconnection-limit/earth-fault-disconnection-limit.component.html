@@ -1,5 +1,6 @@
+<ng-container *transloco="let t; read:'common.earthFaultDisconnectionLimit'">
 <div *ngIf="showEarthFaultDisconnectionLimit()">
-    <div class="common-content-area-section-header-text">{{getStringEarthFaultDisconnectionLimit()}}</div>
+    <div class="common-content-area-section-header-text">{{t('headerText')}}</div>
     <div class="table">
         <!-- 1st row -->
         <div class="row">
@@ -19,7 +20,7 @@
             <!-- 3rd column -->
             <div *ngIf="showEarthFaultTable" class="col">
                 &nbsp;
-                <label id="earthFaultTable" class="basicFont">{{getStringEarthFaultTable()}}</label>
+                <label id="earthFaultTable" class="basicFont">{{t('earthFaultTable')}}</label>
             </div>
             <!-- 4th column -->
             <div *ngIf="showEarthFaultDisconnectionLimitInfo()" class="col" style="padding-left:8px;">
@@ -55,3 +56,4 @@
         </div>        
     </div>
 </div>
+</ng-container>

@@ -12,6 +12,7 @@ import { Component } from '@angular/core';
     <span *ngIf="cell.column.dataField==='parentResponseManufacturer'">{{ cell.data.resManufacturer }}</span>
     </div>
   `,
+  standalone: false
 })
 export class ResponseManufacturerCellTemplateComponent {
   constructor() {}

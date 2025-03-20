@@ -98,6 +98,7 @@ describe('AssembliesService', () => {
                 frequency: null,
                 quantity: 'NULL',
               },
+              isQuotedItem: false,
             },
           },
         ],

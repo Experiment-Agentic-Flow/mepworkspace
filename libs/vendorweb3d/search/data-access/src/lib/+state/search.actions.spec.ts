@@ -1,18 +1,19 @@
 import * as SearchActions from './search.actions';
 import {
+  MOCK_PRODUCTS,
   MOCK_RECORD_COUNT,
   MOCK_SEARCH_KEY,
   MOCK_START_INDEX,
   PRODUCTS_PAGINATED_OBJECT,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import {
-  FILTER_INITIAL_STATE,
-  FILTERS_DATA_MOCK,
-  GRID_COLUMN_COUNT_THREE,
-  SearchLoadTypes,
-} from '@hcworkspace/vendorweb3d/search/model';
+import { FILTER_INITIAL_STATE, SearchLoadTypes } from '@hcworkspace/vendorweb3d/search/model';
 
 describe('Search Actions', () => {
+  it('should create searchEffectsInit action', () => {
+    const action = SearchActions.searchEffectsInit();
+    expect(action.type).toBe('[Search] Init');
+  });
+
   it('should create loadTreeData action', () => {
     const action = SearchActions.loadTreeData();
     expect(action.type).toBe('[TreeView] Load Tree Data');
@@ -55,6 +56,11 @@ describe('Search Actions', () => {
     expect(action.selectedSchedule).toEqual(selectedSchedule);
   });
 
+  it('should create clearSelectedSchedule action', () => {
+    const action = SearchActions.clearSelectedSchedule();
+    expect(action.type).toBe('[TreeView] Clear Selected Schedule');
+  });
+
   it('should create loadProducts action', () => {
     const action = SearchActions.loadProducts({
       mode: SearchLoadTypes.New,
@@ -70,6 +76,13 @@ describe('Search Actions', () => {
     const action = SearchActions.loadProductsSuccess({
       products: PRODUCTS_PAGINATED_OBJECT,
       mode: SearchLoadTypes.New,
+      filters: {
+        categories: [],
+        manufacturers: [],
+        materials: [],
+        installTypes: [],
+        productTypes: [],
+      },
     });
 
     expect(action.type).toBe('[Search] Load Products Success');
@@ -89,35 +102,26 @@ describe('Search Actions', () => {
     expect(action.type).toBe('[Search] Clear Search Results');
   });
 
-  it('should set gridColumnCount action with payload', () => {
-    const gridColumnCount = GRID_COLUMN_COUNT_THREE;
-    const action = SearchActions.setGridColumnCount({ count: gridColumnCount });
-    expect(action.type).toBe('[Search] Grid Column Count');
-    expect(action.count).toBe(gridColumnCount);
-  });
-
-  it('should create loadFiltersData action', () => {
-    const action = SearchActions.loadFiltersData();
-    expect(action.type).toBe('[Filters] Load Filters Data');
-  });
-
-  it('should create loadFiltersDataSuccess action with payload', () => {
-    const action = SearchActions.loadFiltersDataSuccess({ filters: FILTERS_DATA_MOCK });
-    expect(action.type).toBe('[Filters] Load Filters Data Success');
-    expect(action.filters).toEqual(FILTERS_DATA_MOCK);
-  });
-
-  it('should create loadFiltersDataFailure action with payload', () => {
-    const errorMessage = 'Error loading data';
-    const action = SearchActions.loadFiltersDataFailure({ errorMessage });
-    expect(action.type).toBe('[Filters] Load Filters Data Failure');
-    expect(action.errorMessage).toBe(errorMessage);
-  });
-
   it('should set filters state action with payload', () => {
     const filtersState = FILTER_INITIAL_STATE;
     const action = SearchActions.setFiltersState({ filtersState: filtersState });
     expect(action.type).toBe('[Filter] Set Filters State');
     expect(action.filtersState).toBe(filtersState);
+  });
+
+  it('should create selectProductsWithFiles action with payload', () => {
+    const action = SearchActions.selectProductsWithFiles({ productFiles: MOCK_PRODUCTS });
+    expect(action.type).toBe('[Products] Select Products With Files');
+  });
+
+  it('should create removeSelectedProductsWithFiles action with payload', () => {
+    const productIds = [1423];
+    const action = SearchActions.removeSelectedProductsWithFiles({ productIds });
+    expect(action.type).toBe('[Products] Remove Selected Products With Files');
+  });
+
+  it('should create clearSelectedProductsWithFiles action', () => {
+    const action = SearchActions.clearSelectedProductsWithFiles();
+    expect(action.type).toBe('[Products] Clear Selected Products With Files');
   });
 });

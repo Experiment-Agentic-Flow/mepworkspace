@@ -22,7 +22,7 @@ namespace hcui_e2e.Helpers.SearchReplace
     private AssertHelper.AssertHelper _assertHelper;
     private ProjectHelper _projectHelper;
     private int Index = 0;
-    private int[] xyCoords = { 500, 0, 0, 0 };
+    private int[] xyCoords = { 348, 0, 0, 0 };
 
     public SearchReplaceHelper(SearchAndReplacePage searchAndReplacePage, Spinners spinners, WaitHelper waitHelper, AuditTrailPage auditTrailPage, AuditTrailHelper auditTrailHelper, ContentSearchPage contentSearchPage, Spinners spinner, AssertHelper.AssertHelper assertHelper, ProjectHelper projectHelper)
     {
@@ -158,10 +158,10 @@ namespace hcui_e2e.Helpers.SearchReplace
       _searchAndReplacePage.WaitForReplaceItemButtontoBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+      _auditTrailPage.WaitForGreenToastMessageToBeInVisible();
       for (int index = 0; index < estimateLineItemDataList.Count; index++)
       {
         _assertHelper.AssertHelper_AuditTrailGrid(region, estimateLineItemDataList[index], index);
-        _auditTrailPage.ClickScrollBar(Index);
         _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
       }
       _projectHelper.DeleteAllProjects();
@@ -172,6 +172,7 @@ namespace hcui_e2e.Helpers.SearchReplace
       _searchAndReplacePage.WaitForReplaceItemButtontoBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+      _auditTrailPage.WaitForGreenToastMessageToBeInVisible();
       _assertHelper.AssertHelper_AuditTrailGrid(region, estimateLineItemData, lineItemRowindex);
       _projectHelper.DeleteAllProjects();
     }

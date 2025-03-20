@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent, HttpErrorResponse } from '@angular/common/http';
+import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent, HttpErrorResponse, HttpSentEvent } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -10,10 +10,10 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 export class ErrorHandlingInterceptorService implements HttpInterceptor {
   constructor(private toastService: MepToastService) {}
 
-  intercept(request: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+  intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<HttpSentEvent>> {
     return next.handle(request).pipe(
       catchError((error: HttpErrorResponse) => {
-        let errorMessage = 'Something went wrong! Please, try again';
+        const errorMessage = 'Something went wrong! Please, try again';
 
         if (!this.isSkipped(request, error)) {
           this.toastService.error(errorMessage, 'api-error-toast-message', 5000);

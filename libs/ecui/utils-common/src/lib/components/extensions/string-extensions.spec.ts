@@ -205,6 +205,11 @@ describe('StringExtensions', () => {
     expect(str.trimRight()).toBe('A123');
   });
 
+  it('string trimExtraSpaces', () => {
+    const str = 'A1    23';
+    expect(str.trimExtraSpaces()).toBe('A1 23');
+  });
+    
   it('string to TitleCase', () => {
     const str = 'd c';
     expect(str.toTitleCase()).toBe('D CD');
@@ -229,9 +234,9 @@ describe('StringExtensions', () => {
     let result = str0.replaceAll("quick", "fast");
     expect(result).toBe("fast");    
     
-    const str1 = "the quick fox chased the quicksilver very quick";
+    const str1 = "the quick fox chased the quicksilver very quickly";
     result = str1.replaceAll("quick", "fast");
-    expect(result).toBe("the fast fox chased the fastsilver very fast");
+    expect(result).toBe("the fast fox chased the fastsilver very fastly");
 
     const str2 = "quickquick!";
     result = str2.replaceAll("quick", "fast");
@@ -244,6 +249,5 @@ describe('StringExtensions', () => {
     const str4 = "a quirky day";
     result = str4.replaceAll("quick", "fast");
     expect(result).toBe("a quirky day");
-
   });  
 });

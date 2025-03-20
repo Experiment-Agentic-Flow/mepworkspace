@@ -24,6 +24,7 @@ import {
       multi: true,
     },
   ],
+  standalone: false
 })
 export class ItemDescriptionComponent implements ControlValueAccessor, Validator, AfterViewInit {
   @Input() description: string;

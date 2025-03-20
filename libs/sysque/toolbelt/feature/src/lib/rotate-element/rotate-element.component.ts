@@ -9,6 +9,7 @@ import { RotateElementDirection } from '../models/rotate-element-direction';
   selector: 'sysque-rotate-element',
   templateUrl: './rotate-element.component.html',
   styleUrls: ['./rotate-element.component.scss'],
+  standalone: false
 })
 export class RotateElementComponent {
   @Input() emitRotationAction: (rotationValue: number, direction: RotateElementDirection) => void;

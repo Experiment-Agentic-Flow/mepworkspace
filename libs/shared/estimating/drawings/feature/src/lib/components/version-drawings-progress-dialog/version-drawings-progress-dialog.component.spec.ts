@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { DxPopupComponent, DxTemplateDirective } from 'devextreme-angular';
+import { MockComponent, MockDirective } from 'ng-mocks';
 import { VersionDrawingsProgressDialogComponent } from './version-drawings-progress-dialog.component';
-import { MockModule } from 'ng-mocks';
-import { DxPopupModule } from 'devextreme-angular';
 
 describe('VersionDrawingsLinkComponent', () => {
   let component: VersionDrawingsProgressDialogComponent;
@@ -10,7 +10,11 @@ describe('VersionDrawingsLinkComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [VersionDrawingsProgressDialogComponent],
+      declarations: [
+        VersionDrawingsProgressDialogComponent,
+        MockComponent(DxPopupComponent),
+        MockDirective(DxTemplateDirective),
+      ],
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -19,7 +23,6 @@ describe('VersionDrawingsLinkComponent', () => {
             defaultLang: 'en',
           },
         }),
-        MockModule(DxPopupModule),
       ],
       providers: [],
     }).compileComponents();
@@ -39,7 +42,7 @@ describe('VersionDrawingsLinkComponent', () => {
   describe('onCancelClicked', () => {
     it('should emit that cancel was clicked', () => {
       createComponent();
-      spyOn(component.cancelClicked, 'emit');
+      jest.spyOn(component.cancelClicked, 'emit');
 
       component.onCancelClicked();
 

@@ -9,6 +9,7 @@ import { StateService } from '../../application-services/state.service';
   selector: 'mep-connect-drawings-folders-dropdown',
   templateUrl: './connect-drawings-folders-dropdown.component.html',
   styleUrls: ['./connect-drawings-folders-dropdown.component.scss'],
+  standalone: false
 })
 export class ConnectDrawingsDropdownFoldersComponent implements OnInit {
   @ViewChild(DxDropDownBoxComponent, { static: false }) dropDownBox: DxDropDownBoxComponent;

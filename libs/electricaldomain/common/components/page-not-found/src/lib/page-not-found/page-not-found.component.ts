@@ -20,7 +20,7 @@ defineCustomElements()
     provideTranslocoScope({
       scope: 'common',
       loader: loader,
-    }),
+}),
   ]
 })
 export class PageNotFoundComponent {

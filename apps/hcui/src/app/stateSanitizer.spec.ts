@@ -53,5 +53,5 @@ it('should sanitize the state objects', () => {
   };
 
   const sanitizeState = stateSanitizer(originalState);
-  expect(sanitizeState).toEqual(jasmine.objectContaining(result));
+  expect(sanitizeState).toEqual(expect.objectContaining(result));
 });

@@ -152,6 +152,27 @@ namespace MEP.automation.core.Helpers
       return el.Displayed && el.Enabled;
     }
 
+    // WaitUntil for Boolean Conditions
+    // CI/CD Issue: Flakiness detected due to race conditions in data updates.
+    // Some values take longer to update in UI, leading to inconsistent test failures.
+    // Introduced an explicit wait mechanism to allow data synchronization.
+    public bool WaitUntil(Func<IWebDriver, bool> condition, double maxWaitMs = Times.MINUTE)
+    {
+      _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);
+
+      return _wait.Until(driver =>
+      {
+        try
+        {
+          return condition(driver);
+        }
+        catch (StaleElementReferenceException)
+        {
+          return false;
+        }
+      });
+    }
+
     public IWebElement WaitUntil(Func<IWebDriver, IWebElement> condition, double maxWaitMs = Times.MINUTE)
     {
       _wait.Timeout = TimeSpan.FromMilliseconds(maxWaitMs);

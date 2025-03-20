@@ -5,6 +5,7 @@ import { Step } from "./step.model";
   selector: 'mep-stepper',
   templateUrl: './stepper.component.html',
   styleUrls: ['./stepper.component.scss'],
+  standalone: false
 })
 export class StepperComponent {
 

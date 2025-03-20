@@ -28,4 +28,9 @@ describe('HomePage Actions', () => {
     expect(action.type).toBe('[Categories] Load Categories Failure');
     expect(action.errorMessage).toBe(errorMessage);
   });
+
+  it('should create homePageEffectsInit action', () => {
+    const action = HomePageActions.homePageEffectsInit();
+    expect(action.type).toBe('[Home Page] Init');
+  });
 });

@@ -15,11 +15,10 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/content/distributor/pricing/feature/src/test.ts",
         "tsConfig": "libs/shared/content/distributor/pricing/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/content/distributor/pricing/feature/karma.conf.js"
+        "jestConfig": "libs/shared/content/distributor/pricing/feature/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-content-distributor-pricing-feature"]
     }

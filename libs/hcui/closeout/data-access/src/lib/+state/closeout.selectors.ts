@@ -1,5 +1,7 @@
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { CLOSEOUT_FEATURE_KEY, CloseoutState } from './closeout.reducer';
+import { cloneDeep } from 'lodash';
+import { SortingService } from '@hcworkspace/shared/utilities/sorting';
 
 // Lookup the 'Closeout' feature state managed by NgRx
 const getCloseoutState = createFeatureSelector<CloseoutState>(CLOSEOUT_FEATURE_KEY);
@@ -146,12 +148,16 @@ const getLoadedBreakdown = createSelector(
   getCloseoutState,
   (state: CloseoutState) => state.breakdownLoaded);
 
-const getBreakdown = createSelector(
-  getCloseoutState,
-  getLoadedBreakdown,
-  (state: CloseoutState, isLoaded) => {
-    return isLoaded ? state.breakdown : null;
-  });
+const getBreakdown = createSelector(getCloseoutState, getLoadedBreakdown, (state: CloseoutState, isLoaded) => {
+  if (isLoaded) {
+    const clonedBreakdown = cloneDeep(state.breakdown);
+
+    clonedBreakdown.wbsBreakdowns = SortingService.sortDataByProperty(clonedBreakdown.wbsBreakdowns, 'name');
+    return clonedBreakdown;
+  }
+
+  return null;
+});
 
 const getGlobalFactor = createSelector(
   getCloseoutState,

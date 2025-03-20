@@ -9,6 +9,7 @@ import {
   PointTexts,
   PolarSettings,
   SegmentLengths,
+  SettingsSection,
   VerticalLengths,
   verticalLength,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
@@ -29,7 +30,10 @@ describe('SettingsManagementComponent', () => {
   let component: SettingsManagementComponent;
   let fixture: ComponentFixture<SettingsManagementComponent>;
   let location;
-  @Component({ selector: 'mep-user-settings', template: '' })
+  @Component({
+  selector: 'mep-user-settings', template: '',
+  standalone: false
+})
   class MockUserSettingsManagementComponent {
     @Input() userSettingsViewModel;
     @Output() userSettingSavedEvent: EventEmitter<any> = new EventEmitter<any>();
@@ -125,6 +129,40 @@ describe('SettingsManagementComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+  it('ngOnInit should set the correct configuration for setsToolbarSections', () => {
+    fixture = TestBed.createComponent(SettingsManagementComponent);
+    component = fixture.componentInstance;
+
+    const stateService = TestBed.inject(StateService);
+    jest.spyOn(stateService, 'enableAddersElevationFeature$', 'get').mockReturnValue(of(false));
+
+    const expectedCompanySettingsSection : SettingsSection = { name: 'canvasSettings.companySettings', links: [] };
+    expectedCompanySettingsSection.links.push({ template: 'scalesList', name: 'scales', dataProductAttribute: 'scalesTab' });
+    expectedCompanySettingsSection.links.push({ template: 'customSymbolPoints', name: 'canvasSettings.customSymbolPoints', dataProductAttribute: 'symbolPointsTab' });
+    expectedCompanySettingsSection.links.push({ template: 'stylesList', name: 'canvasSettings.stylesSettings', dataProductAttribute: 'stylesTab' });
+    const expectedUserSettingsSection : SettingsSection = { name: 'canvasSettings.userSettings', links: [] };
+    expectedUserSettingsSection.links.push({
+      template: 'keyboardShortcuts',
+      name: 'keyboardShortcutsSettings.keyboardShortcuts',
+    });
+    expectedUserSettingsSection.links.push({ template: 'performance', name: 'performanceSettings.performance' });
+
+    const expectedSections = [expectedUserSettingsSection, expectedCompanySettingsSection];
+
+    fixture.detectChanges();
+    expect(component.settingsToolbarSections.length).toBe(expectedSections.length)
+    expectedSections.forEach((expectedSection, index) => {
+      const actualSection = component.settingsToolbarSections[index];
+      expect(actualSection.name).toBe(expectedSection.name);
+
+      expectedSection.links.forEach((expectedLink, linkIndex) => {
+        const actualLink = actualSection.links[linkIndex];
+        expect(actualLink.template).toBe(expectedLink.template);
+        expect(actualLink.name).toBe(expectedLink.name);
+        expect(actualLink.dataProductAttribute).toBe(expectedLink.dataProductAttribute);
+      });
+    });
   });
 
   describe('user settings form changes', () => {
@@ -317,4 +355,5 @@ describe('SettingsManagementComponent', () => {
       });
     });
   });
+
 });

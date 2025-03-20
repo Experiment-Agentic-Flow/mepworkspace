@@ -30,6 +30,7 @@ import { DistributorService } from '@hcworkspace/shared/content/distributor/mana
   templateUrl: './add-distributor.component.html',
   styleUrls: ['./add-distributor.component.scss'],
   providers: [AddDistributorGridConfig, AddDistributorGridColumnDefinition],
+  standalone: false
 })
 export class AddDistributorComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;

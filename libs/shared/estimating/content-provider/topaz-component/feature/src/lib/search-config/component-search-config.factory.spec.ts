@@ -18,6 +18,7 @@ import { RegionService } from '@hcworkspace/shared/utilities/region';
 
 describe('ComponentSearchConfigFactory', () => {
   beforeEach(() => {
+    jest.clearAllMocks();
     const scopes = [];
     const searchAdapterFactory = MockService(DiscoverySearchAdapterFactory);
     const columnFactory = MockService(ColumnFactory, {
@@ -83,14 +84,16 @@ describe('ComponentSearchConfigFactory', () => {
           );
 
           const searchAdapterFactory = TestBed.inject(DiscoverySearchAdapterFactory);
-          spyOn(searchAdapterFactory, 'createAdapter')
-            .withArgs(jasmine.anything(), testCase.expectedFilters, testCase.laborUnits)
-            .and.returnValue(expectedAdapter);
+          jest
+            .spyOn(searchAdapterFactory, 'createAdapter')
+            .mockImplementation(() => [expect.anything(), testCase.expectedFilters, testCase.laborUnits] as any)
+            .mockReturnValue(expectedAdapter);
 
           const resultFilterFactory = TestBed.inject(ResultFilterFactory);
-          spyOn(resultFilterFactory, 'getFilterCategories')
-            .withArgs(testCase.provider)
-            .and.returnValue(of(testCase.expectedFilters));
+          jest
+            .spyOn(resultFilterFactory, 'getFilterCategories')
+            .mockImplementation(() => testCase.provider as any)
+            .mockReturnValue(of(testCase.expectedFilters));
 
           const subject = TestBed.inject(ComponentSearchConfigFactory);
           let searchConfig: ContentSearchProviderConfig;
@@ -131,14 +134,16 @@ describe('ComponentSearchConfigFactory', () => {
           );
 
           const searchAdapterFactory = TestBed.inject(DiscoverySearchAdapterFactory);
-          spyOn(searchAdapterFactory, 'createAdapter')
-            .withArgs(testCase.expectedFilters, jasmine.anything(), testCase.laborUnits)
-            .and.returnValue(expectedAdapter);
+          jest
+            .spyOn(searchAdapterFactory, 'createAdapter')
+            .mockImplementation(() => [testCase.expectedFilters, expect.anything(), testCase.laborUnits] as any)
+            .mockReturnValue(expectedAdapter);
 
           const sourceFilterFactory = TestBed.inject(SourceFilterFactory);
-          spyOn(sourceFilterFactory, 'getFilters')
-            .withArgs(testCase.provider)
-            .and.returnValue(testCase.expectedFilters);
+          jest
+            .spyOn(sourceFilterFactory, 'getFilters')
+            .mockImplementation(() => testCase.provider as any)
+            .mockReturnValue(testCase.expectedFilters);
 
           const subject = TestBed.inject(ComponentSearchConfigFactory);
           let searchConfig: ContentSearchProviderConfig;
@@ -156,7 +161,7 @@ describe('ComponentSearchConfigFactory', () => {
     it('should return configuration with the supported columns', () => {
       const expectedColumns = [{ dataField: 'column-a', caption: '' }];
       const columnFactory = TestBed.inject(ColumnFactory);
-      spyOn(columnFactory, 'getColumns').withArgs().and.returnValue(of(expectedColumns));
+      jest.spyOn(columnFactory, 'getColumns').mockReturnValue(of(expectedColumns));
 
       let searchConfig: ContentSearchProviderConfig;
       const subject = TestBed.inject(ComponentSearchConfigFactory);
@@ -176,10 +181,10 @@ describe('ComponentSearchConfigFactory', () => {
         const expectedColumns = [{ dataField: 'column-a', caption: '' }];
 
         const columnFactory = TestBed.inject(ColumnFactory);
-        spyOn(columnFactory, 'getColumns').withArgs().and.returnValue(of(expectedColumns));
+        jest.spyOn(columnFactory, 'getColumns').mockReturnValue(of(expectedColumns));
 
         const regionService = TestBed.inject(RegionService);
-        spyOn(regionService, 'getCurrencySymbolBasedOnRegion').and.returnValue(testCase.expected);
+        jest.spyOn(regionService, 'getCurrencySymbolBasedOnRegion').mockReturnValue(testCase.expected);
 
         let searchConfig: ContentSearchProviderConfig;
         const subject = TestBed.inject(ComponentSearchConfigFactory);
@@ -197,7 +202,7 @@ describe('ComponentSearchConfigFactory', () => {
   it(`should not leave any active translation subscriptions`, () => {
     const translateSubject = new BehaviorSubject('');
     const transloco = TestBed.inject(TranslocoService);
-    spyOn(transloco, 'selectTranslate').and.returnValue(translateSubject.asObservable());
+    jest.spyOn(transloco, 'selectTranslate').mockReturnValue(translateSubject.asObservable());
 
     const subject = TestBed.inject(ComponentSearchConfigFactory);
     subject.getSearchConfig(TopazComponentProvider.ElectricalNA, LaborUnits.TrimbleLabor).subscribe();
@@ -211,11 +216,11 @@ describe('ComponentSearchConfigFactory', () => {
     translocoScopes.push({ scope: 'other-feature-scope' }, expectedScope);
 
     const transloco = TestBed.inject(TranslocoService);
-    const selectTranslateSpy = spyOn(transloco, 'selectTranslate').and.returnValue(of(''));
+    const selectTranslateSpy = jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of(''));
 
     const subject = TestBed.inject(ComponentSearchConfigFactory);
     subject.getSearchConfig(TopazComponentProvider.ElectricalNA, LaborUnits.TrimbleLabor).subscribe();
 
-    expect(selectTranslateSpy).toHaveBeenCalledWith(jasmine.anything(), jasmine.anything(), expectedScope);
+    expect(selectTranslateSpy).toHaveBeenCalledWith(expect.anything(), expect.anything(), expectedScope);
   });
 });

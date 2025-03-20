@@ -1,21 +1,23 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { DirectlaborComponent } from './directlabor.component';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { LaborPayloadModel, LaborCrewItemModel, LaborBlendedModel } from '@hcworkspace/hcui/closeout/data-access';
-import { of, Observable } from 'rxjs';
-import { Component, Input } from '@angular/core';
+import { of } from 'rxjs';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
+import { MockComponent, MockService } from 'ng-mocks';
+import { CrewrateComponent } from '../crewrate/crewrate.component';
+import { BlendedrateComponent } from '../blendedrate/blendedrate.component';
 
 describe('DirectlaborComponent', () => {
   let component: DirectlaborComponent;
   let fixture: ComponentFixture<DirectlaborComponent>;
-  let closeoutFacadeStub: CloseoutFacade;
+  let closeoutFacade: CloseoutFacade;
   let mockAptrinsic: AptrinsicService;
 
   const dummyPayload: LaborPayloadModel = {
@@ -38,39 +40,13 @@ describe('DirectlaborComponent', () => {
     breakdownStarted: false,
   };
 
-  const translocoServiceStub: TranslocoService = <any>{
-    translate() {},
-    config: {
-      availableLangs: ['en-GB', 'en-US', 'de', 'fr'],
-      defaultLang: 'en-US',
-      reRenderOnLangChange: true,
-    },
-    getActiveLang() {},
-    langChanges$: of(),
-  };
+  beforeEach(() => {
+    closeoutFacade = MockService(CloseoutFacade);
+    closeoutFacade.labor$ = of(dummyPayload);
 
-  @Component({ template: '', selector: 'mep-blendedrate' })
-  class BlendedRateMockComponent {
-    @Input() currencySymbol$;
-    @Input() getValidValue: (newValue: any) => number;
-    @Input() currency$: Observable<string>;
-  }
+    mockAptrinsic = MockService(AptrinsicService);
+    mockAptrinsic.aptrinsicTrack = jest.fn();
 
-  @Component({ template: '', selector: 'mep-crewrate' })
-  class CrewRateMockComponent {
-    @Input() currencySymbol$;
-    @Input() getValidValue: (newValue: any) => number;
-  }
-
-  closeoutFacadeStub = <any>{
-    labor$: of(dummyPayload),
-  };
-
-  mockAptrinsic = <any>{
-    aptrinsicTrack(event, params) {},
-  };
-
-  beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
       imports: [
         CommonModule,
@@ -80,21 +56,18 @@ describe('DirectlaborComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
-        })
+            defaultLang: 'en',
+          },
+        }),
       ],
-      declarations: [DirectlaborComponent, BlendedRateMockComponent, CrewRateMockComponent],
+      declarations: [DirectlaborComponent, MockComponent(BlendedrateComponent), MockComponent(CrewrateComponent)],
 
       providers: [
-        { provide: CloseoutFacade, useFactory: () => closeoutFacadeStub },
-        { provide: AptrinsicService, useFactory: () => mockAptrinsic },
-        { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: CloseoutFacade, useValue: closeoutFacade },
+        { provide: AptrinsicService, useValue: mockAptrinsic },
       ],
     }).compileComponents();
-  }));
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(DirectlaborComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -105,25 +78,25 @@ describe('DirectlaborComponent', () => {
   });
 
   it('should emit with switchLaborRate', () => {
-    spyOn(mockAptrinsic, 'aptrinsicTrack').and.callFake((e, p) => {});
+    jest.spyOn(mockAptrinsic, 'aptrinsicTrack').mockImplementation(() => {});
     component.laborModel = dummyPayload;
-    spyOn(component.saveLabor, 'emit');
+    jest.spyOn(component.saveLabor, 'emit');
 
     component.switchLaborRate({ value: 1 });
     expect(component.saveLabor.emit).toHaveBeenCalled();
   });
 
   it('should still emit with switchLaborRate if value is not 1', () => {
-    spyOn(mockAptrinsic, 'aptrinsicTrack').and.callFake((e, p) => {});
+    jest.spyOn(mockAptrinsic, 'aptrinsicTrack').mockImplementation(() => {});
     component.laborModel = dummyPayload;
-    spyOn(component.saveLabor, 'emit');
+    jest.spyOn(component.saveLabor, 'emit');
 
     component.switchLaborRate({ value: -1 });
     expect(component.saveLabor.emit).toHaveBeenCalled();
   });
 
   it('should emit with onSaveLabor', () => {
-    spyOn(component.saveLabor, 'emit');
+    jest.spyOn(component.saveLabor, 'emit');
 
     component.onSaveLabor(dummyPayload);
     expect(component.saveLabor.emit).toHaveBeenCalled();
@@ -183,13 +156,14 @@ describe('DirectlaborComponent', () => {
 
   it('should translate the type options', () => {
     const translocoService: TranslocoService = TestBed.inject(TranslocoService);
-    const translationSpy = spyOn(translocoService, 'translate');
+    const translationSpy = jest.spyOn(translocoService, 'translate');
 
     fixture = TestBed.createComponent(DirectlaborComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    expect(translationSpy).toHaveBeenCalledTimes(2);
+    expect(translationSpy).toHaveBeenCalledWith('closeout.laborTab.averageCrewRate');
+    expect(translationSpy).toHaveBeenCalledWith('closeout.laborTab.calculatedCrewRate');
   });
 
   describe('onGetValidValue()', () => {

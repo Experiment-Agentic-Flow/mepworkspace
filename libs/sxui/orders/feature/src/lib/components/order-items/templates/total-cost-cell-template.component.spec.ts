@@ -16,6 +16,7 @@ import { TotalCostCellTemplateComponent } from './total-cost-cell-template.compo
       [isGroupingApplied]="isGroupingApplied"
     ></mep-total-cost-cell-template>
   </dx-data-grid>`,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [
@@ -32,6 +33,7 @@ let notificationOption: MEPCellNotificationOptions;
 @Directive({
   selector: '[mepCellNotification]',
   exportAs: 'mepCellNotification',
+  standalone: false
 })
 export class MEPCellNotificationDirective {
   @Input() set notificationOption(value: MEPCellNotificationOptions) {

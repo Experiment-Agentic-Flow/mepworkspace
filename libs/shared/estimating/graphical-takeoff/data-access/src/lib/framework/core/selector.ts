@@ -44,6 +44,17 @@ export default class Selector {
     return group;
   }
 
+  static getObjectsByMeasurementId(measurementId: string) {
+    const objects = ActiveCanvas.canvas.getObjects();
+    const group = objects.filter((obj): obj is FabricObjectWith<'multiPageId'> => {
+      return (
+        ('multiPageId' in obj && obj.multiPageId === measurementId) ||
+        ('groupId' in obj && obj.groupId === measurementId)
+      );
+    });
+    return group;
+  }
+
   static getAnnotationsByWorkspaceId(workspaceId: string) {
     const allObjects = ActiveCanvas.canvas.getObjects();
     const annotations = allObjects.filter((a): a is FabricObjectWith<'workspaceId'> => {

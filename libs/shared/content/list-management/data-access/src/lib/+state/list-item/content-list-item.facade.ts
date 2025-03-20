@@ -10,7 +10,8 @@ import { getIsAddItemSpinnerVisible, getSanitizedItemsCount } from './content-li
 export class ContentListItemFacade {
   itemAddedSuccess$ = this.actions$.pipe(ofType(ListItemActions.itemAddedToListSuccess));
   itemAddedFailure$ = this.actions$.pipe(ofType(ListItemActions.itemAddedToListFailure));
-  isAddItemSpinnerVisible$ = this.store.select(getIsAddItemSpinnerVisible);
+  itemMovedSuccess$ = this.actions$.pipe(ofType(ListItemActions.moveListItemSuccess));
+  isAddItemSpinnerVisible = this.store.selectSignal(getIsAddItemSpinnerVisible);
   sanitizedItemsCount = this.store.selectSignal(getSanitizedItemsCount);
 
   itemDeletedSuccess$ = this.actions$.pipe(
@@ -28,10 +29,7 @@ export class ContentListItemFacade {
     map((action) => action.items)
   );
 
-  itemsLoadedFailure$ = this.actions$.pipe(
-    ofType(ListItemActions.loadItemsFailure),
-    map((action) => action.listId)
-  );
+  itemsLoadedFailure$ = this.actions$.pipe(ofType(ListItemActions.loadItemsFailure));
 
   itemCreatedSuccess$ = this.actions$.pipe(
     ofType(ListItemActions.itemCreatedSuccess),
@@ -57,8 +55,8 @@ export class ContentListItemFacade {
     this.store.dispatch(ListItemActions.itemCreated({ item }));
   }
 
-  itemUpdated(itemId: string, updates: Partial<ContentListItem>) {
-    this.store.dispatch(ListItemActions.itemUpdated({ itemId, updates }));
+  itemUpdated(listId: string, itemId: string, updates: Partial<ContentListItem>) {
+    this.store.dispatch(ListItemActions.itemUpdated({ listId, itemId, updates }));
   }
 
   itemSelectedToAdd(itemProviderKey: string, itemId: string) {
@@ -76,6 +74,10 @@ export class ContentListItemFacade {
 
   loadListItems(listId: string) {
     this.store.dispatch(ListItemActions.loadItems({ listId }));
+  }
+
+  moveListItem(itemId: string, lowerBoundId?: string, upperBoundId?: string) {
+    this.store.dispatch(ListItemActions.moveListItem({ itemId, lowerBoundId, upperBoundId }));
   }
 
   constructor(

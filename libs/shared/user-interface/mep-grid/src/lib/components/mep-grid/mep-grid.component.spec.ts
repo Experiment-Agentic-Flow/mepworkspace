@@ -1,58 +1,54 @@
-import { Component, Input, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Component, EventEmitter, Input, signal } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
-import { MEPGridComponent } from './mep-grid.component';
+import { By } from '@angular/platform-browser';
 import {
   DevextremeTestDoublesModule,
   DxDataGridTestDoubleComponent,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
+import {
+  MepToolbarComponent,
+  MEPToolbarItem,
+  ToolbarTemplatesComponent,
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import CustomStore from 'devextreme/data/custom_store';
+import DataSource from 'devextreme/data/data_source';
+import {
+  CellPreparedEvent,
+  ContextMenuPreparingEvent,
+  EditorPreparingEvent,
+  FilterRow,
+  OptionChangedEvent,
+} from 'devextreme/ui/data_grid';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
-import { CommonHeaderCellTemplatesComponent } from './templates/common/common-header-cell-templates.component';
-import { CommonCellTemplatesComponent } from './templates/common/common-cell-templates.component';
-import { CommonModule } from '@angular/common';
-import { ContentHostDirective } from './templates/content-host.directive';
+import { MepGridRowEditingService } from '../../services/mep-grid-row-editing.service';
 import { MEPGridOptionsDirective } from './configuration/mep-grid-options.directive';
-import { By } from '@angular/platform-browser';
-import { MEPTemplateDirective } from './templates/mep-template.directive';
-import { BaseCellTemplateComponent } from './templates/common/base-cell-template.component';
 import {
   createExtensionMethods,
   defaultMEPExtensionMethods,
   MEPExtensionMethods,
 } from './extensions/extension-methods';
-import { MepToolbarComponent, ToolbarTemplatesComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { rowSelectorColumn, MEPColumnOptions, createColumnOptions } from './options/column-options';
-import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
-import DataSource from 'devextreme/data/data_source';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import CustomStore from 'devextreme/data/custom_store';
+import { MEPGridComponent } from './mep-grid.component';
+import { createColumnOptions, MEPColumnOptions, rowSelectorColumn } from './options/column-options';
 import { createGridOptions } from './options/grid-options';
-import { CellPreparedEvent, EditorPreparingEvent } from 'devextreme/ui/data_grid';
-import { MepGridRowEditingService } from '../../services/mep-grid-row-editing.service';
+import { CustomCellTemplateLoaderService } from './services/custom-cell-template-loader.service';
+import { FilterRowConfigurationService } from './services/filter-row-configuration.service';
+import { BaseCellTemplateComponent } from './templates/common/base-cell-template.component';
+import { CommonCellTemplatesComponent } from './templates/common/common-cell-templates.component';
+import { CommonHeaderCellTemplatesComponent } from './templates/common/common-header-cell-templates.component';
+import { ContentHostDirective } from './templates/content-host.directive';
+import { MEPTemplateDirective } from './templates/mep-template.directive';
 
-@Component({ selector: 'mock-cell-template' })
+@Component({
+  selector: 'mock-cell-template',
+  standalone: false,
+})
 class MockCellTemplateComponent extends BaseCellTemplateComponent {
   isGroupingApplied: boolean;
   @Input() extensionMethods: MEPExtensionMethods;
 }
-
-@Component({ selector: 'mock-edit-cell-template' })
-class MockEditCellTemplateComponent extends BaseCellTemplateComponent {
-  isGroupingApplied: boolean;
-  @Input() extensionMethods: MEPExtensionMethods;
-}
-
-@Component({ selector: 'mock-header-cell-template' })
-class MockHeaderCellTemplateComponent extends BaseCellTemplateComponent {
-  isGroupingApplied: boolean;
-  @Input() extensionMethods: MEPExtensionMethods;
-}
-
-@Component({ selector: 'mep-mock-group-cell-template' })
-class MockGroupCellTemplateComponent extends BaseCellTemplateComponent {
-  isGroupingApplied: boolean;
-  @Input() extensionMethods: MEPExtensionMethods;
-}
-
 @Component({
   // eslint-disable-next-line @angular-eslint/component-selector
   selector: 'wrapper-component',
@@ -79,7 +75,7 @@ describe('MEPGridComponent', () => {
     const component = fixture.componentInstance;
     component.gridOptions = <any>{
       columns: [{}],
-      toolbarOptions: {},
+      toolbarOptions: { reorderItems: { isVisible: signal(false) } },
       filterRow: {},
     };
     if (withDetectChanges) {
@@ -89,19 +85,21 @@ describe('MEPGridComponent', () => {
   };
 
   beforeEach(waitForAsync(() => {
+    jest.clearAllMocks();
+
     const rowEditingService = MockService(MepGridRowEditingService, {
-      get isNewRowActive() {
-        return null;
-      },
-      get isRowValid() {
-        return null;
-      },
-      get isRowDirty() {
-        return null;
-      },
-      get isRowEditing() {
-        return null;
-      },
+      isNewRowActive: signal(false),
+      isRowValid: signal(false),
+      isRowDirty: signal(false),
+      isRowEditing: signal(false),
+    });
+
+    const customCellTemplateLoaderService = MockService(CustomCellTemplateLoaderService, {
+      loadCustomCellTemplates: jest.fn().mockReturnValue([]),
+    });
+
+    const filterRowConfigurationService = MockService(FilterRowConfigurationService, {
+      performFilterRowTranslations: jest.fn().mockReturnValue([]),
     });
     TestBed.configureTestingModule({
       imports: [
@@ -117,7 +115,6 @@ describe('MEPGridComponent', () => {
       ],
       declarations: [
         MEPGridComponent,
-        GridWrapperComponent,
         ContentHostDirective,
         MockComponent(CommonHeaderCellTemplatesComponent),
         MockComponent(CommonCellTemplatesComponent),
@@ -129,6 +126,8 @@ describe('MEPGridComponent', () => {
       ],
     }).compileComponents();
     TestBed.overrideProvider(MepGridRowEditingService, { useValue: rowEditingService });
+    TestBed.overrideProvider(CustomCellTemplateLoaderService, { useValue: customCellTemplateLoaderService });
+    TestBed.overrideProvider(FilterRowConfigurationService, { useValue: filterRowConfigurationService });
   }));
 
   it('should create', () => {
@@ -140,7 +139,7 @@ describe('MEPGridComponent', () => {
     const fixture = TestBed.createComponent(MEPGridComponent);
     fixture.componentInstance.gridOptions = <any>{
       columns: [{}],
-      toolbarOptions: { showColumnGrouping: false },
+      toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
       dataSource: [{ itemDescription: 'item description 1' }, { itemDescription: 'item description 2' }],
       filterRow: {},
     };
@@ -155,9 +154,10 @@ describe('MEPGridComponent', () => {
     const fixture = TestBed.createComponent(MEPGridComponent);
     fixture.componentInstance.gridOptions = <any>{
       columns: [{}],
-      toolbarOptions: { showColumnGrouping: false },
+      toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
       filterRow: {},
     };
+
     fixture.detectChanges();
 
     expect(fixture.componentInstance.dxGrid).toBeDefined();
@@ -180,23 +180,32 @@ describe('MEPGridComponent', () => {
       const rowValidSignal = signal(false).asReadonly();
       const rowHasChangesSignal = signal(false).asReadonly();
       const rowIsEditingSignal = signal(false).asReadonly();
-      spyOnProperty(rowService, 'isNewRowActive', 'get').and.returnValue(newRowActiveSignal);
-      spyOnProperty(rowService, 'isRowValid', 'get').and.returnValue(rowValidSignal);
-      spyOnProperty(rowService, 'isRowDirty', 'get').and.returnValue(rowHasChangesSignal);
-      spyOnProperty(rowService, 'isRowEditing', 'get').and.returnValue(rowIsEditingSignal);
+      Object.defineProperty(rowService, 'isNewRowActive', {
+        get: jest.fn().mockReturnValue(newRowActiveSignal),
+      });
+      Object.defineProperty(rowService, 'isRowValid', {
+        get: jest.fn().mockReturnValue(rowValidSignal),
+      });
+      Object.defineProperty(rowService, 'isRowDirty', {
+        get: jest.fn().mockReturnValue(rowHasChangesSignal),
+      });
+      Object.defineProperty(rowService, 'isRowEditing', {
+        get: jest.fn().mockReturnValue(rowIsEditingSignal),
+      });
+
       const { fixture } = initComponent(false);
-      const emitSpy = spyOn(fixture.componentInstance.gridApiReady, 'emit');
+      const emitSpy = jest.spyOn(fixture.componentInstance.gridApiReady, 'emit');
 
       fixture.detectChanges();
 
       expect(emitSpy).toHaveBeenCalled();
-      const api = emitSpy.calls.mostRecent().args[0];
+      const api = emitSpy.mock.lastCall[0];
       expect(api).toEqual(
-        jasmine.objectContaining({
+        expect.objectContaining({
           isNewRowActive: newRowActiveSignal,
           isRowValid: rowValidSignal,
           isRowDirty: rowHasChangesSignal,
-          isRowEditing: rowIsEditingSignal
+          isRowEditing: rowIsEditingSignal,
         })
       );
     });
@@ -206,20 +215,26 @@ describe('MEPGridComponent', () => {
       const newRowActiveSignal = signal(false).asReadonly();
       const newRowValidSignal = signal(false).asReadonly();
       const newRowHasChangesSignal = signal(false).asReadonly();
-      spyOnProperty(rowService, 'isNewRowActive', 'get').and.returnValue(newRowActiveSignal);
-      spyOnProperty(rowService, 'isRowValid', 'get').and.returnValue(newRowValidSignal);
-      spyOnProperty(rowService, 'isRowDirty', 'get').and.returnValue(newRowHasChangesSignal);
+      Object.defineProperty(rowService, 'isNewRowActive', {
+        get: jest.fn().mockReturnValue(newRowActiveSignal),
+      });
+      Object.defineProperty(rowService, 'isRowValid', {
+        get: jest.fn().mockReturnValue(newRowValidSignal),
+      });
+      Object.defineProperty(rowService, 'isRowDirty', {
+        get: jest.fn().mockReturnValue(newRowHasChangesSignal),
+      });
       const { fixture, component } = initComponent(false);
 
-      const emitSpy = spyOn(component.gridApiReady, 'emit');
+      const emitSpy = jest.spyOn(component.gridApiReady, 'emit');
       fixture.detectChanges();
-      const api = emitSpy.calls.mostRecent().args[0];
+      const api = emitSpy.mock.lastCall[0];
       const lastFocusedCell = document.createElement('div');
       component.dxGrid = {
         instance: {
-          editCell: jasmine.createSpy('editCell'),
-          focus: jasmine.createSpy('focus'),
-          getCellElement: jasmine.createSpy('getCellElement').and.returnValue(lastFocusedCell),
+          editCell: jest.fn().mockName('editCell'),
+          focus: jest.fn().mockName('focus'),
+          getCellElement: jest.fn().mockName('getCellElement').mockReturnValue(lastFocusedCell),
         },
         focusedRowIndex: 0,
         focusedColumnIndex: 2,
@@ -233,10 +248,122 @@ describe('MEPGridComponent', () => {
     });
   });
 
+  describe('Row Moved', () => {
+    const gridRows = [{ data: { id: 'A' } }, { data: { id: 'B' } }, { data: { id: 'C' } }, { data: { id: 'D' } }];
+
+    it('should emit moving an item between two lists in an upward direction', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const component = fixture.componentInstance;
+      component.gridOptions = {
+        columns: [{}],
+        toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
+        showSelectedItemsCount: true,
+      } as any;
+      component.dxGrid = <any>{
+        instance: {
+          getKeyByRowIndex: jest.fn().mockImplementation((index) => gridRows[index].data.id),
+        },
+      };
+
+      // Act (move C upward / forward be between A and B)
+      const rowMoved = { fromIndex: 2, toIndex: 1, itemData: { id: 'A' } };
+      const emitSpy = jest.spyOn(fixture.componentInstance.onRowMoved, 'emit');
+      component.onDragEnd(rowMoved as any);
+
+      // Assert
+      expect(emitSpy).toHaveBeenCalledWith({
+        itemToMove: rowMoved.itemData,
+        lowerBoundKey: 'A',
+        upperBoundKey: 'B',
+      });
+    });
+
+    it('should emit moving an item between two lists in a downward direction', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const component = fixture.componentInstance;
+      component.gridOptions = {
+        columns: [{}],
+        toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
+        showSelectedItemsCount: true,
+      } as any;
+      component.dxGrid = <any>{
+        instance: {
+          getKeyByRowIndex: jest.fn().mockImplementation((index) => gridRows[index].data.id),
+        },
+      };
+
+      // Act (move B downward / backward to be between C and D)
+      const rowMoved = { fromIndex: 1, toIndex: 2, itemData: { id: 'B' } };
+      const emitSpy = jest.spyOn(fixture.componentInstance.onRowMoved, 'emit');
+      component.onDragEnd(rowMoved as any);
+
+      // Assert
+      expect(emitSpy).toHaveBeenCalledWith({
+        itemToMove: rowMoved.itemData,
+        lowerBoundKey: 'C',
+        upperBoundKey: 'D',
+      });
+    });
+
+    it('should emit moving an item at the top of the grid', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const component = fixture.componentInstance;
+      component.gridOptions = {
+        columns: [{}],
+        toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
+        showSelectedItemsCount: true,
+      } as any;
+      component.dxGrid = <any>{
+        instance: {
+          getKeyByRowIndex: jest.fn().mockImplementation((index) => (gridRows[index] ? gridRows[index].data.id : null)),
+        },
+      };
+
+      // Act (move A to be last item)
+      const rowMoved = { fromIndex: 0, toIndex: 3, itemData: { id: 'A' } };
+      const emitSpy = jest.spyOn(fixture.componentInstance.onRowMoved, 'emit');
+      component.onDragEnd(rowMoved as any);
+
+      // Assert
+      expect(emitSpy).toHaveBeenCalledWith({
+        itemToMove: rowMoved.itemData,
+        lowerBoundKey: 'D',
+        upperBoundKey: null,
+      });
+    });
+
+    it('should emit moving an item at the bottom of the grid', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const component = fixture.componentInstance;
+      component.gridOptions = {
+        columns: [{}],
+        toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
+        showSelectedItemsCount: true,
+      } as any;
+      component.dxGrid = <any>{
+        instance: {
+          getKeyByRowIndex: jest.fn().mockImplementation((index) => (gridRows[index] ? gridRows[index].data.id : null)),
+        },
+      };
+
+      // Act (move D to be first item)
+      const rowMoved = { fromIndex: 3, toIndex: 0, itemData: { id: 'D' } };
+      const emitSpy = jest.spyOn(fixture.componentInstance.onRowMoved, 'emit');
+      component.onDragEnd(rowMoved as any);
+
+      // Assert
+      expect(emitSpy).toHaveBeenCalledWith({
+        itemToMove: rowMoved.itemData,
+        lowerBoundKey: null,
+        upperBoundKey: 'A',
+      });
+    });
+  });
+
   describe('Row Editing', () => {
     it('should configure the row editing service with the editing options', () => {
       const rowService = TestBed.inject(MepGridRowEditingService);
-      spyOn(rowService, 'setEditingOptions');
+      jest.spyOn(rowService, 'setEditingOptions');
       const { component } = initComponent();
 
       expect(rowService.setEditingOptions).toHaveBeenCalledWith(component.gridOptions.editing);
@@ -250,11 +377,11 @@ describe('MEPGridComponent', () => {
       'onRowValidating',
       'onEditorPreparing',
       'onEditingStart',
-      'onCellPrepared'
+      'onCellPrepared',
     ].forEach((eventName: keyof MepGridRowEditingService) => {
       it(`should delegate the event: ${eventName} to the row editing service`, () => {
         const rowService = TestBed.inject(MepGridRowEditingService);
-        const eventSpy = spyOn(rowService, eventName as any);
+        const eventSpy = jest.spyOn(rowService, eventName as any);
         const { component } = initComponent();
         const eventArgs = {};
 
@@ -272,7 +399,7 @@ describe('MEPGridComponent', () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
         fixture.componentInstance.gridOptions = <any>{
           columns: [{}],
-          toolbarOptions: { showColumnGrouping: false },
+          toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
           filterRow: {},
         };
         fixture.detectChanges();
@@ -286,7 +413,7 @@ describe('MEPGridComponent', () => {
 
         fixture.componentInstance.gridOptions = <any>{
           columns: [{}],
-          toolbarOptions: { showColumnGrouping: false },
+          toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
           filterRow: {},
         };
         fixture.detectChanges();
@@ -301,7 +428,7 @@ describe('MEPGridComponent', () => {
         fixture.componentInstance.gridOptions = <any>{
           currencySymbol: '$',
           columns: [{}],
-          toolbarOptions: { showColumnGrouping: false },
+          toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
           filterRow: {},
         };
         fixture.detectChanges();
@@ -318,7 +445,7 @@ describe('MEPGridComponent', () => {
         fixture.componentInstance.gridOptions = <any>{
           extensionMethods: createExtensionMethods(),
           columns: [{}],
-          toolbarOptions: { showColumnGrouping: false },
+          toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
           filterRow: {},
         };
         fixture.detectChanges();
@@ -329,216 +456,22 @@ describe('MEPGridComponent', () => {
         expect(commonCellTemplates.extensionMethods).toEqual(defaultMEPExtensionMethods);
       });
     });
+  });
 
-    describe('custom templates', () => {
-      it(`should create the cell template and configure the cellTemplate name`, () => {
-        const fixture = TestBed.createComponent(MEPGridComponent);
-        fixture.componentInstance.gridOptions = <any>{
-          columns: [{ customCellTemplate: { templateName: 'cell-template', component: MockCellTemplateComponent } }],
-          toolbarOptions: { showColumnGrouping: false },
-          filterRow: {},
-        };
-        fixture.detectChanges();
+  describe('Custom templates', () => {
+    it('should call the loadCustomCellTemplates with the correct parameters', () => {
+      const { component } = initComponent();
+      const customCellTemplateLoaderService = TestBed.inject(CustomCellTemplateLoaderService);
 
-        const templateElement = fixture.debugElement.query(By.directive(MockCellTemplateComponent));
-        expect(templateElement).toBeTruthy();
-        expect(fixture.componentInstance.gridOptions.columns[0].cellTemplate).toEqual('cell-template');
-      });
+      const loadCustomCellTemplatesSpy = jest.spyOn(customCellTemplateLoaderService, 'loadCustomCellTemplates');
 
-      it(`should create the cell template and configure the cellTemplate name for child column`, () => {
-        const fixture = TestBed.createComponent(MEPGridComponent);
-        fixture.componentInstance.gridOptions = <any>{
-          columns: [
-            {
-              columns: [
-                { customCellTemplate: { templateName: 'cell-template', component: MockCellTemplateComponent } },
-              ],
-            },
-          ],
-          toolbarOptions: { showColumnGrouping: false },
-          filterRow: {},
-        };
-        fixture.detectChanges();
+      component.ngOnInit();
 
-        const templateElement = fixture.debugElement.query(By.directive(MockCellTemplateComponent));
-        expect(templateElement).toBeTruthy();
-        expect((fixture.componentInstance.gridOptions.columns[0].columns[0] as MEPColumnOptions).cellTemplate).toEqual(
-          'cell-template'
-        );
-      });
-
-      it(`should create the editCellTemplate and configure the editCellTemplate name`, () => {
-        const fixture = TestBed.createComponent(MEPGridComponent);
-        fixture.componentInstance.gridOptions = <any>{
-          columns: [
-            {
-              customEditCellTemplate: { templateName: 'edit-cell-template', component: MockEditCellTemplateComponent },
-            },
-          ],
-          toolbarOptions: { showColumnGrouping: false },
-          filterRow: {},
-        };
-        fixture.detectChanges();
-
-        const templateElement = fixture.debugElement.query(By.directive(MockEditCellTemplateComponent));
-        expect(templateElement).toBeTruthy();
-        expect(fixture.componentInstance.gridOptions.columns[0].editCellTemplate).toEqual('edit-cell-template');
-      });
-
-      it(`should create the editCellTemplate and configure the editCellTemplate name for child column`, () => {
-        const fixture = TestBed.createComponent(MEPGridComponent);
-        fixture.componentInstance.gridOptions = <any>{
-          columns: [
-            {
-              columns: [
-                {
-                  customEditCellTemplate: {
-                    templateName: 'edit-cell-template',
-                    component: MockEditCellTemplateComponent,
-                  },
-                },
-              ],
-            },
-          ],
-          toolbarOptions: { showColumnGrouping: false },
-          filterRow: {},
-        };
-        fixture.detectChanges();
-
-        const templateElement = fixture.debugElement.query(By.directive(MockEditCellTemplateComponent));
-        expect(templateElement).toBeTruthy();
-        expect(
-          (fixture.componentInstance.gridOptions.columns[0].columns[0] as MEPColumnOptions).editCellTemplate
-        ).toEqual('edit-cell-template');
-      });
-
-      it(`should create the headerCellTemplate and configure the headerCellTemplate name`, () => {
-        const fixture = TestBed.createComponent(MEPGridComponent);
-        fixture.componentInstance.gridOptions = <any>{
-          columns: [
-            {
-              customHeaderCellTemplate: {
-                templateName: 'header-cell-template',
-                component: MockHeaderCellTemplateComponent,
-              },
-            },
-          ],
-          toolbarOptions: { showColumnGrouping: false },
-          filterRow: {},
-        };
-        fixture.detectChanges();
-
-        const templateElement = fixture.debugElement.query(By.directive(MockHeaderCellTemplateComponent));
-        expect(templateElement).toBeTruthy();
-        expect(fixture.componentInstance.gridOptions.columns[0].headerCellTemplate).toEqual('header-cell-template');
-      });
-
-      it(`should create the headerCellTemplate and configure the headerCellTemplate name for child column`, () => {
-        const fixture = TestBed.createComponent(MEPGridComponent);
-        fixture.componentInstance.gridOptions = <any>{
-          columns: [
-            {
-              columns: [
-                {
-                  customHeaderCellTemplate: {
-                    templateName: 'header-cell-template',
-                    component: MockHeaderCellTemplateComponent,
-                  },
-                },
-              ],
-            },
-          ],
-          toolbarOptions: { showColumnGrouping: false },
-          filterRow: {},
-        };
-        fixture.detectChanges();
-
-        const templateElement = fixture.debugElement.query(By.directive(MockHeaderCellTemplateComponent));
-        expect(templateElement).toBeTruthy();
-        expect(
-          (fixture.componentInstance.gridOptions.columns[0].columns[0] as MEPColumnOptions).headerCellTemplate
-        ).toEqual('header-cell-template');
-      });
-
-      it(`should create the cell template with extension methods`, () => {
-        const fixture = TestBed.createComponent(MEPGridComponent);
-        fixture.componentInstance.gridOptions = <any>{
-          columns: [{ customCellTemplate: { templateName: 'cell-template', component: MockCellTemplateComponent } }],
-          extensionMethods: createExtensionMethods(),
-          toolbarOptions: { showColumnGrouping: false },
-          filterRow: {},
-        };
-        fixture.detectChanges();
-
-        const templateElement = fixture.debugElement
-          .query(By.directive(MockCellTemplateComponent))
-          .injector.get(MockCellTemplateComponent);
-        expect(templateElement.extensionMethods).toEqual(defaultMEPExtensionMethods);
-      });
-
-      it(`should create the editCellTemplate with extension methods`, () => {
-        const fixture = TestBed.createComponent(MEPGridComponent);
-        fixture.componentInstance.gridOptions = <any>{
-          columns: [
-            {
-              customEditCellTemplate: { templateName: 'edit-cell-template', component: MockEditCellTemplateComponent },
-            },
-          ],
-          extensionMethods: createExtensionMethods(),
-          toolbarOptions: { showColumnGrouping: false },
-          filterRow: {},
-        };
-        fixture.detectChanges();
-
-        const templateElement = fixture.debugElement
-          .query(By.directive(MockEditCellTemplateComponent))
-          .injector.get(MockEditCellTemplateComponent);
-        expect(templateElement.extensionMethods).toEqual(defaultMEPExtensionMethods);
-      });
-
-      it(`should create the headerCellTemplate with extension methods`, () => {
-        const fixture = TestBed.createComponent(MEPGridComponent);
-        fixture.componentInstance.gridOptions = <any>{
-          columns: [
-            {
-              customHeaderCellTemplate: {
-                templateName: 'header-cell-template',
-                component: MockHeaderCellTemplateComponent,
-              },
-            },
-          ],
-          toolbarOptions: { showColumnGrouping: false },
-          extensionMethods: createExtensionMethods(),
-          filterRow: {},
-        };
-        fixture.detectChanges();
-
-        const templateElement = fixture.debugElement
-          .query(By.directive(MockHeaderCellTemplateComponent))
-          .injector.get(MockHeaderCellTemplateComponent);
-        expect(templateElement.extensionMethods).toEqual(defaultMEPExtensionMethods);
-      });
-
-      it(`should create the groupCellTemplate and configure the groupCellTemplate name`, () => {
-        const fixture = TestBed.createComponent(MEPGridComponent);
-        fixture.componentInstance.gridOptions = <any>{
-          columns: [
-            {
-              customGroupCellTemplate: {
-                templateName: 'groupedHeaderCell',
-                component: MockGroupCellTemplateComponent,
-              },
-            },
-          ],
-          toolbarOptions: { showColumnGrouping: false },
-          filterRow: {},
-        };
-        fixture.detectChanges();
-
-        const templateElement = fixture.debugElement.query(By.directive(MockGroupCellTemplateComponent));
-        expect(templateElement).toBeTruthy();
-        expect(fixture.componentInstance.gridOptions.columns[0].groupCellTemplate).toEqual('groupedHeaderCell');
-      });
+      expect(loadCustomCellTemplatesSpy).toHaveBeenCalledWith(
+        component.gridOptions.columns,
+        component.gridOptions.extensionMethods,
+        component.templateHost
+      );
     });
   });
 
@@ -563,7 +496,7 @@ describe('MEPGridComponent', () => {
       fixture.componentInstance.gridOptions = <any>{
         summary: { totalsLabelText: 'Totals' },
         columns: [],
-        toolbarOptions: { showColumnGrouping: false },
+        toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
         filterRow: {},
       };
       fixture.detectChanges();
@@ -571,7 +504,7 @@ describe('MEPGridComponent', () => {
       fixture.componentInstance.onGridContentReady(contentReadyEventArgs);
       tick(5);
 
-      expect(totalLabelContainer.innerText).toEqual('Totals');
+      expect(totalLabelContainer.textContent).toEqual('Totals');
       expect(totalLabelContainer.children.length).toEqual(1);
       expect(totalLabelContainer.children[0].className).toEqual('overall-total-label');
     }));
@@ -596,7 +529,7 @@ describe('MEPGridComponent', () => {
       fixture.componentInstance.gridOptions = <any>{
         summary: { totalsLabelText: 'Totals' },
         columns: [],
-        toolbarOptions: { showColumnGrouping: false },
+        toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
         filterRow: {},
       };
       fixture.detectChanges();
@@ -604,7 +537,7 @@ describe('MEPGridComponent', () => {
       fixture.componentInstance.onGridContentReady(contentReadyEventArgs);
       tick(5);
 
-      expect(totalLabelContainer.innerText).toEqual('');
+      expect(totalLabelContainer.innerHTML).toEqual('');
     }));
 
     it('should not add the totals label within the footer when summary in null', fakeAsync(() => {
@@ -627,7 +560,7 @@ describe('MEPGridComponent', () => {
       fixture.componentInstance.gridOptions = <any>{
         summary: null,
         columns: [],
-        toolbarOptions: { showColumnGrouping: false },
+        toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
         filterRow: {},
       };
       fixture.detectChanges();
@@ -635,7 +568,7 @@ describe('MEPGridComponent', () => {
       fixture.componentInstance.onGridContentReady(contentReadyEventArgs);
       tick(5);
 
-      expect(totalLabelContainer.innerText).toEqual('');
+      expect(totalLabelContainer.innerHTML).toEqual('');
     }));
 
     it('should apply the overall totals styling in addition to any custom styling that has been defined for summary total items', () => {
@@ -645,7 +578,7 @@ describe('MEPGridComponent', () => {
         summary: {
           totalItems: [{ cssClass: 'custom-class' }],
         },
-        toolbarOptions: { showColumnGrouping: false },
+        toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
         filterRow: {},
       };
       fixture.componentInstance.gridOptions = options;
@@ -656,17 +589,103 @@ describe('MEPGridComponent', () => {
   });
 
   describe('Selection change', () => {
+    it('should update the count of the selected items in the dedicated label text in the toolbar, if an item is selected or deselected', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const component = fixture.componentInstance;
+      component.gridOptions = {
+        columns: [{}],
+        toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
+        showSelectedItemsCount: true,
+      } as any;
+      component.dxGrid = {
+        instance: {
+          option: jest
+            .fn()
+            .mockName('toolbar')
+            .mockReturnValue({
+              items: [{ id: 'selectedItemsCount', text: '1 selected items' }] as MEPToolbarItem[],
+            }),
+        },
+      } as any;
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = jest
+        .fn()
+        .mockName('translate')
+        .mockImplementation((key) => {
+          if (key === 'mepGrid.toolbar.selectedItemsCount') {
+            return 'selected items';
+          }
+          return '';
+        });
+      const expectedLabelText = '2 selected items';
+      const onSelectionChangedEvent = {
+        selectedRowKeys: ['key1', 'key2'],
+        selectedRowsData: [
+          { id: 1, name: 'Row 1' },
+          { id: 2, name: 'Row 2' },
+        ],
+      };
+
+      component.onSelectionChanged(onSelectionChangedEvent);
+
+      const toolbarItems = component.dxGrid.instance.option('toolbar').items as MEPToolbarItem[];
+      const selectedItemsCountItem = toolbarItems.find((item) => item.id === 'selectedItemsCount');
+      expect(selectedItemsCountItem).toBeDefined();
+      expect(selectedItemsCountItem.text).toEqual(expectedLabelText);
+      expect(component.dxGrid.instance.option).toHaveBeenCalledWith('toolbar.items', toolbarItems);
+    });
+
+    it('should not update the count of the selected items showSelectedItemsCount options is not enabled', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const component = fixture.componentInstance;
+      component.gridOptions = {
+        columns: [{}],
+        toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
+        showSelectedItemsCount: false,
+      } as any;
+      component.dxGrid = {
+        instance: {
+          option: jest
+            .fn()
+            .mockName('toolbar')
+            .mockReturnValue({
+              items: [] as MEPToolbarItem[],
+            }),
+        },
+      } as any;
+      const onSelectionChangedEvent = {
+        selectedRowKeys: ['key1', 'key2'],
+        selectedRowsData: [
+          { id: 1, name: 'Row 1' },
+          { id: 2, name: 'Row 2' },
+        ],
+      };
+
+      component.onSelectionChanged(onSelectionChangedEvent);
+
+      const toolbarItems = component.dxGrid.instance.option('toolbar').items as MEPToolbarItem[];
+      expect(component.dxGrid.instance.option).not.toHaveBeenCalledWith('toolbar.items', toolbarItems);
+    });
+
     it('should emit when onSelectionChanged is called and update isRowSelected', () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
       const component = fixture.componentInstance;
       component.gridOptions = <any>{
         columns: [{}],
         editing: {},
-        toolbarOptions: { showColumnGrouping: false },
+        toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
         filterRow: {},
       };
+      component.dxGrid = <any>{
+        instance: {
+          option: jest.fn().mockName('toolbar').mockReturnValue({
+            items: [],
+          }),
+          repaint: jest.fn().mockName('repaint'),
+        },
+      };
 
-      spyOn(component.selectedRowEvent, 'emit');
+      jest.spyOn(component.selectedRowEvent, 'emit');
 
       const row = <any>{
         selectedRowKeys: '12',
@@ -692,11 +711,19 @@ describe('MEPGridComponent', () => {
         component.gridOptions = <any>{
           columns: [{}],
           editing: {},
-          toolbarOptions: { showColumnGrouping: false },
+          toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
           filterRow: {},
         };
+        component.dxGrid = <any>{
+          instance: {
+            option: jest.fn().mockName('toolbar').mockReturnValue({
+              items: [],
+            }),
+            repaint: jest.fn().mockName('repaint'),
+          },
+        };
 
-        spyOn(component.selectedRowEvent, 'emit');
+        jest.spyOn(component.selectedRowEvent, 'emit');
         component.isRowSelected = true;
 
         component.onSelectionChanged(<any>testCase.event);
@@ -716,7 +743,7 @@ describe('MEPGridComponent', () => {
       component.gridOptions = <any>{
         columns: [] as MEPColumnOptions[],
         editing: {},
-        toolbarOptions: { showColumnGrouping: false },
+        toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
         filterRow: {},
       };
 
@@ -746,7 +773,7 @@ describe('MEPGridComponent', () => {
         cellElement: <any>cellElement,
       } as CellPreparedEvent;
 
-      spyOn(cellElement, 'addEventListener');
+      jest.spyOn(cellElement, 'addEventListener');
 
       component.onCellPrepared(cellPreparedEventWrongType);
       expect(cellElement.addEventListener).not.toHaveBeenCalled();
@@ -769,7 +796,7 @@ describe('MEPGridComponent', () => {
       component.gridOptions = <any>{
         columns: [] as MEPColumnOptions[],
         editing: {},
-        toolbarOptions: { showColumnGrouping: false },
+        toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
         filterRow: {},
       };
 
@@ -802,7 +829,7 @@ describe('MEPGridComponent', () => {
         cellElement: <any>cellElement,
       } as CellPreparedEvent;
 
-      spyOn(component, 'setCellElementDisabled');
+      jest.spyOn(component, 'setCellElementDisabled');
 
       component.onCellPrepared(cellPreparedEventDataBadColumn);
       expect(component.setCellElementDisabled).not.toHaveBeenCalled();
@@ -828,7 +855,7 @@ describe('MEPGridComponent', () => {
         return undefined;
       };
 
-      spyOn(cellElement, 'setAttribute');
+      jest.spyOn(cellElement, 'setAttribute');
       cellElement.querySelector = () => {
         return textElement;
       };
@@ -843,7 +870,7 @@ describe('MEPGridComponent', () => {
       const column1 = createColumnOptions({ caption: 'caption1', dataField: 'description' });
       const cellElement = document.createElement('div');
 
-      spyOn(component, 'setElementTooltipFromColumn');
+      jest.spyOn(component, 'setElementTooltipFromColumn');
       component.mouseOverCellHandler(cellElement, column1);
       expect(component.setElementTooltipFromColumn).toHaveBeenCalled();
     });
@@ -883,7 +910,7 @@ describe('MEPGridComponent', () => {
       component.gridOptions = <any>{
         columns: [] as MEPColumnOptions[],
         editing: {},
-        toolbarOptions: { showColumnGrouping: false },
+        toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
         filterRow: {},
         disableCellEditor: undefined,
       };
@@ -891,9 +918,14 @@ describe('MEPGridComponent', () => {
       fixture.detectChanges();
 
       const epEventWrongType = { parentType: '' } as EditorPreparingEvent;
-      const epEvent = { parentType: 'dataRow', editorOptions: { disabled: false }, row: {} } as EditorPreparingEvent;
+      const epEvent = {
+        parentType: 'dataRow',
+        editorElement: { style: {} },
+        editorOptions: { disabled: false },
+        row: {},
+      } as EditorPreparingEvent;
 
-      spyOn(component, 'setEditorEventDisabled');
+      jest.spyOn(component, 'setEditorEventDisabled');
 
       component.onEditorPreparing(epEventWrongType);
       expect(component.setEditorEventDisabled).not.toHaveBeenCalled();
@@ -935,7 +967,7 @@ describe('MEPGridComponent', () => {
             allowEditing: false,
           },
         ],
-        toolbarOptions: { showColumnGrouping: false },
+        toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
         filterRow: {},
       };
       fixture.detectChanges();
@@ -959,7 +991,7 @@ describe('MEPGridComponent', () => {
             allowEditing: true,
           },
         ],
-        toolbarOptions: { showColumnGrouping: false },
+        toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
         filterRow: {},
       };
       fixture.detectChanges();
@@ -976,13 +1008,20 @@ describe('MEPGridComponent', () => {
       component = fixture.componentInstance;
       component.dxGrid = <any>{
         instance: {
-          on: jasmine.createSpy('on'),
-          option: jasmine.createSpy('option'),
-          repaint: jasmine.createSpy('repaint'),
-          getVisibleColumns: jasmine.createSpy('getVisibleColumns').and.returnValue([{ name: 'itemId' }]),
-          element: jasmine.createSpy('element').and.returnValue({
-            querySelector: jasmine.createSpy('querySelector'),
-          }),
+          on: jest.fn().mockName('on'),
+          option: jest.fn().mockName('option'),
+          repaint: jest.fn().mockName('repaint'),
+          columnOption: jest.fn().mockName('columnOption'),
+          getVisibleColumns: jest
+            .fn()
+            .mockName('getVisibleColumns')
+            .mockReturnValue([{ name: 'itemId' }]),
+          element: jest
+            .fn()
+            .mockName('element')
+            .mockReturnValue({
+              querySelector: jest.fn().mockName('querySelector'),
+            }),
         },
       };
     });
@@ -1000,39 +1039,23 @@ describe('MEPGridComponent', () => {
           toolbarOptions: {
             items: [{ template: '123456', location: 'after' }],
             visible: true,
+            reorderItems: { isVisible: signal(false) },
           },
           searchPanel: { visible: true },
           filterRow: {},
+          selection: { showRowSelector: true },
         };
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
-        const toolbarArgs = (component.dxGrid.instance.option as any as jasmine.Spy).calls.argsFor(0)[1];
-        expect(toolbarArgs.items).toEqual([
-          { name: 'searchPanel', location: 'before', locateInMenu: 'never', sortIndex: 40 },
-          { template: '123456', location: 'after' },
-        ]);
-      });
-
-      it('should set the grids toolbar to the mep toolbar if toolbar is visible', () => {
-        component.gridOptions = <any>{
-          editing: {
-            allowUpdating: false,
-          },
-          columns: [
-            {
-              dataField: 'itemId',
-            },
-          ],
-          toolbarOptions: {
-            items: [{ template: '123456', location: 'after' }],
-            visible: true,
-          },
-          filterRow: {},
-        };
-        component.ngAfterViewInit();
-
-        const toolbarArgs = (component.dxGrid.instance.option as any as jasmine.Spy).calls.argsFor(0)[1];
-        expect(toolbarArgs.items).toEqual([{ template: '123456', location: 'after' }]);
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+        const searchPanelItem = toolbarArgs.items.find((item) => item.name === 'searchPanel');
+        expect(searchPanelItem).toEqual({
+          name: 'searchPanel',
+          location: 'before',
+          locateInMenu: 'never',
+          sortIndex: 40,
+        });
       });
 
       it('should not set the grid toolbar if visible is false', () => {
@@ -1048,6 +1071,7 @@ describe('MEPGridComponent', () => {
           toolbarOptions: {
             items: [{ template: '123456' }],
             visible: false,
+            reorderItems: { isVisible: signal(false) },
           },
           filterRow: {},
         };
@@ -1084,57 +1108,12 @@ describe('MEPGridComponent', () => {
               dataField: 'itemId',
             },
           ],
-          toolbarOptions: { showColumnGrouping: false },
+          toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
           filterRow: {},
         };
         component.ngAfterViewInit();
 
         expect(component.dxGrid.instance.repaint).not.toHaveBeenCalled();
-      });
-
-      it('should set the grid toolbar if column picker it is defined', () => {
-        component.gridOptions = <any>{
-          editing: {
-            allowUpdating: false,
-          },
-          columns: [
-            {
-              name: 'itemId',
-            },
-          ],
-          toolbarOptions: {
-            items: [{ template: '123456', id: 'columnPicker' }],
-            visible: true,
-            showColumnPicker: true,
-          },
-          filterRow: {},
-        };
-        component.ngAfterViewInit();
-
-        const toolbarArgs = (component.dxGrid.instance.option as any as jasmine.Spy).calls.argsFor(0)[1];
-        expect(toolbarArgs.items).toEqual([{ id: 'columnPicker', template: '123456' }]);
-      });
-
-      it('should set the grid toolbar if columnGrouping its defined', () => {
-        component.gridOptions = <any>{
-          editing: {
-            allowUpdating: false,
-          },
-          columns: [
-            {
-              name: 'itemId',
-            },
-          ],
-          toolbarOptions: {
-            items: [{ template: '123456', id: 'columnGrouping' }],
-            visible: true,
-          },
-          filterRow: {},
-        };
-        component.ngAfterViewInit();
-
-        const toolbarArgs = (component.dxGrid.instance.option as any as jasmine.Spy).calls.argsFor(0)[1];
-        expect(toolbarArgs.items).toEqual([{ id: 'columnGrouping', template: '123456' }]);
       });
 
       it('should add custom class and id to the toolbar element', () => {
@@ -1146,10 +1125,13 @@ describe('MEPGridComponent', () => {
               class: 'custom-toolbar-class',
               id: 'custom-toolbar-id',
             },
+            reorderItems: { isVisible: signal(false) },
           },
+          selection: { showRowSelector: true },
         };
         const toolbarElementMock: HTMLElement = document.createElement('div');
-        component.dxGrid.instance.element().querySelector = jasmine.createSpy().and.returnValue(toolbarElementMock);
+        component.dxGrid.instance.element().querySelector = jest.fn().mockReturnValue(toolbarElementMock);
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
         expect(toolbarElementMock.classList.contains('custom-toolbar-class')).toBe(true);
@@ -1165,9 +1147,12 @@ describe('MEPGridComponent', () => {
               class: 'custom-toolbar-class',
               id: 'custom-toolbar-id',
             },
+            reorderItems: { isVisible: signal(false) },
           },
+          selection: { showRowSelector: true },
         };
-        component.dxGrid.instance.element().querySelector = jasmine.createSpy().and.returnValue(null);
+        component.dxGrid.instance.element().querySelector = jest.fn().mockReturnValue(null);
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
         expect(component.dxGrid.instance.element().querySelector).toHaveBeenCalled();
@@ -1178,9 +1163,12 @@ describe('MEPGridComponent', () => {
           toolbarOptions: {
             items: [{ template: '123456', id: 'columnGrouping' }],
             visible: true,
+            reorderItems: { isVisible: signal(false) },
           },
+          selection: { showRowSelector: true },
         };
-        component.dxGrid.instance.element().querySelector = jasmine.createSpy().and.returnValue('div');
+        component.dxGrid.instance.element().querySelector = jest.fn().mockReturnValue('div');
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
         expect(component.dxGrid.instance.element().querySelector).toHaveBeenCalled();
@@ -1198,11 +1186,13 @@ describe('MEPGridComponent', () => {
             items: [{ template: '123456' }],
             visible: true,
             toolbarItemClicked() {},
+            reorderItems: { isVisible: signal(false) },
           },
           filterRow: {},
+          selection: { showRowSelector: true },
         };
 
-        spyOn(component.gridOptions.toolbarOptions, 'toolbarItemClicked');
+        jest.spyOn(component.gridOptions.toolbarOptions, 'toolbarItemClicked');
         fixture.detectChanges();
         component.onToolbarItemClicked('');
 
@@ -1222,9 +1212,9 @@ describe('MEPGridComponent', () => {
         ],
         selection: {
           showRowSelector: true,
-          showCheckBoxesMode: 'none'
+          showCheckBoxesMode: 'none',
         },
-        toolbarOptions: { showColumnGrouping: false },
+        toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
         filterRow: {},
       };
       fixture.detectChanges();
@@ -1242,9 +1232,9 @@ describe('MEPGridComponent', () => {
         ],
         selection: {
           showRowSelector: true,
-          showCheckBoxesMode: 'always'
+          showCheckBoxesMode: 'always',
         },
-        toolbarOptions: { showColumnGrouping: false },
+        toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
         filterRow: {},
       };
       fixture.detectChanges();
@@ -1265,17 +1255,21 @@ describe('MEPGridComponent', () => {
           showRowSelector: true,
           mode: 'single',
         },
-        toolbarOptions: { showColumnGrouping: false },
+        toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
         filterRow: {},
       };
       component.gridOptions = gridOptions;
       fixture.detectChanges();
 
       const gridInstance = {
-        getSelectedRowKeys: jasmine.createSpy('getSelectedRowKeys').and.returnValue(['id-1']),
-        clearSelection: jasmine.createSpy('clearSelection'),
-        repaintRows: jasmine.createSpy('repaintRows'),
-        getKeyByRowIndex: jasmine.createSpy('getKeyByRowIndex').withArgs(1).and.returnValue('id-1'),
+        getSelectedRowKeys: jest.fn().mockName('getSelectedRowKeys').mockReturnValue(['id-1']),
+        clearSelection: jest.fn().mockName('clearSelection'),
+        repaintRows: jest.fn().mockName('repaintRows'),
+        getKeyByRowIndex: jest
+          .fn()
+          .mockName('getKeyByRowIndex')
+          .mockImplementation(() => 1)
+          .mockReturnValue('id-1'),
       };
       const args = <any>{
         rowIndex: 1,
@@ -1305,17 +1299,21 @@ describe('MEPGridComponent', () => {
             showRowSelector: true,
             mode: 'single',
           },
-          toolbarOptions: { showColumnGrouping: false },
+          toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
           filterRow: {},
         };
         component.gridOptions = gridOptions;
         fixture.detectChanges();
 
         const gridInstance = {
-          getSelectedRowKeys: jasmine.createSpy('getSelectedRowKeys').and.returnValue(['id-1']),
-          clearSelection: jasmine.createSpy('clearSelection'),
-          repaintRows: jasmine.createSpy('repaintRows'),
-          getKeyByRowIndex: jasmine.createSpy('getKeyByRowIndex').withArgs(1).and.returnValue('id-1'),
+          getSelectedRowKeys: jest.fn().mockName('getSelectedRowKeys').mockReturnValue['id-1'],
+          clearSelection: jest.fn().mockName('clearSelection'),
+          repaintRows: jest.fn().mockName('repaintRows'),
+          getKeyByRowIndex: jest
+            .fn()
+            .mockName('getKeyByRowIndex')
+            .mockImplementation(() => 1)
+            .mockReturnValue('id-1'),
         };
         const args = <any>{
           rowIndex: testCase.rowIndex,
@@ -1332,7 +1330,7 @@ describe('MEPGridComponent', () => {
       });
     });
 
-    it('should not clear selection when rowselector cell click of row which is not already selected row', () => {
+    it('should not clear selection when row selector cell click of row which is not already selected row', () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
       const component = fixture.componentInstance;
       const gridOptions = <any>{
@@ -1345,17 +1343,21 @@ describe('MEPGridComponent', () => {
           showRowSelector: true,
           mode: 'single',
         },
-        toolbarOptions: { showColumnGrouping: false },
+        toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
         filterRow: {},
       };
       component.gridOptions = gridOptions;
       fixture.detectChanges();
 
       const gridInstance = {
-        getSelectedRowKeys: jasmine.createSpy('getSelectedRowKeys').and.returnValue(['id-1']),
-        clearSelection: jasmine.createSpy('clearSelection'),
-        repaintRows: jasmine.createSpy('repaintRows'),
-        getKeyByRowIndex: jasmine.createSpy('getKeyByRowIndex').withArgs(1).and.returnValue('id-2'),
+        getSelectedRowKeys: jest.fn().mockName('getSelectedRowKeys').mockReturnValue(['id-1']),
+        clearSelection: jest.fn().mockName('clearSelection'),
+        repaintRows: jest.fn().mockName('repaintRows'),
+        getKeyByRowIndex: jest
+          .fn()
+          .mockName('getKeyByRowIndex')
+          .mockImplementation(() => 1)
+          .mockReturnValue('id-2'),
       };
       const args = <any>{
         rowIndex: 1,
@@ -1384,15 +1386,15 @@ describe('MEPGridComponent', () => {
           showRowSelector: true,
           mode: 'single',
         },
-        toolbarOptions: { showColumnGrouping: false },
+        toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
         filterRow: {},
       };
       component.gridOptions = gridOptions;
       fixture.detectChanges();
 
       const gridInstance = {
-        clearSelection: jasmine.createSpy('clearSelection'),
-        repaintRows: jasmine.createSpy('repaintRows'),
+        clearSelection: jest.fn().mockName('clearSelection'),
+        repaintRows: jest.fn().mockName('repaintRows'),
       };
       const args = <any>{
         rowIndex: 1,
@@ -1409,13 +1411,361 @@ describe('MEPGridComponent', () => {
     });
   });
 
+  describe('Grid row reordering', () => {
+    const setupReOrderingFixture = () => {
+      fixture = TestBed.createComponent(MEPGridComponent);
+      component = fixture.componentInstance;
+      component.gridOptions = <any>{
+        columns: [
+          {
+            dataField: 'itemId',
+          },
+        ],
+        selection: {
+          showRowSelector: true,
+          mode: 'single',
+        },
+        toolbarOptions: {
+          visible: true,
+          showColumnGrouping: false,
+          reorderItems: { isVisible: signal(true), isDisabled: signal(false) },
+          items: [],
+        },
+        filterRow: {},
+      };
+
+      return fixture;
+    };
+
+    describe('Toolbar item', () => {
+      it('should display the toolbar item as active when the item is clicked', () => {
+        setupReOrderingFixture();
+        fixture.detectChanges();
+
+        jest.spyOn(component.dxGrid.instance, 'option');
+        jest.spyOn(component.dxGrid.instance, 'clearSorting');
+        component.ngAfterViewInit();
+
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+        const reorderItems = toolbarArgs.items.find((item) => item.id === 'reorderItems');
+
+        reorderItems.itemClicked();
+
+        expect(reorderItems.templateClass()).toEqual('reorder-items-active');
+      });
+
+      it('should not display the toolbar item as active when item is toggled', () => {
+        setupReOrderingFixture();
+        fixture.detectChanges();
+
+        jest.spyOn(component.dxGrid.instance, 'option');
+        component.ngAfterViewInit();
+
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+        const reorderItems = toolbarArgs.items.find((item) => item.id === 'reorderItems');
+
+        reorderItems.itemClicked();
+        reorderItems.itemClicked();
+
+        expect(reorderItems.templateClass()).toEqual('');
+      });
+
+      it('should disable the toolbar item when the grid is empty', () => {
+        setupReOrderingFixture();
+        component.gridOptions.noDataInfoGraphic = {
+          imageSrc: 'noData.svg',
+          message: 'no data',
+          title: 'no data title',
+          showOnlyOnInitialLoad: true,
+        };
+        fixture.detectChanges();
+
+        jest.spyOn(component.dxGrid.instance, 'option');
+        component.ngAfterViewInit();
+
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+        const reorderItems = toolbarArgs.items.find((item) => item.id === 'reorderItems');
+
+        component.dxGrid.onOptionChanged.emit(<any>{
+          fullName: 'dataSource',
+          value: [],
+        });
+
+        expect(reorderItems.isDisabled()).toBeTruthy();
+      });
+
+      describe('Tooltip', () => {
+        it('should display default disabled text when reordering was disabled by the consumer and no disabled text was provided', () => {
+          setupReOrderingFixture();
+          component.gridOptions.toolbarOptions.reorderItems = {
+            isVisible: signal(true),
+            isDisabled: signal(true),
+            disabledText: null,
+          };
+          fixture.detectChanges();
+
+          jest.spyOn(component.dxGrid.instance, 'option');
+          component.ngAfterViewInit();
+
+          const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+          const reorderItems = toolbarArgs.items.find((item) => item.id === 'reorderItems');
+
+          expect(reorderItems.tooltip()).toEqual('mepGrid.toolbar.reorderItemsDisabled');
+        });
+
+        it('should display the provided disabled text when reordering was disabled by the consumer', () => {
+          setupReOrderingFixture();
+          component.gridOptions.toolbarOptions.reorderItems = {
+            isVisible: signal(true),
+            isDisabled: signal(true),
+            disabledText: signal('disabledText'),
+          };
+          fixture.detectChanges();
+
+          jest.spyOn(component.dxGrid.instance, 'option');
+          component.ngAfterViewInit();
+
+          const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+          const reorderItems = toolbarArgs.items.find((item) => item.id === 'reorderItems');
+
+          expect(reorderItems.tooltip()).toEqual('disabledText');
+        });
+
+        it('should display disabled text when grid is empty', () => {
+          setupReOrderingFixture();
+          component.gridOptions.noDataInfoGraphic = {
+            imageSrc: 'noData.svg',
+            message: 'no data',
+            title: 'no data title',
+            showOnlyOnInitialLoad: true,
+          };
+          fixture.detectChanges();
+
+          jest.spyOn(component.dxGrid.instance, 'option');
+          component.ngAfterViewInit();
+
+          const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+          const reorderItems = toolbarArgs.items.find((item) => item.id === 'reorderItems');
+
+          component.dxGrid.onOptionChanged.emit(<any>{
+            fullName: 'dataSource',
+            value: [],
+          });
+
+          expect(reorderItems.tooltip()).toEqual('mepGrid.toolbar.reorderItemsDisabledEmptyGrid');
+        });
+
+        it('should display disabled text when a new row is being added', () => {
+          setupReOrderingFixture();
+          const rowEditingService = TestBed.inject(MepGridRowEditingService);
+          Object.defineProperty(rowEditingService, 'isNewRowActive', {
+            get: jest.fn().mockReturnValue(signal(true)),
+          });
+          component.gridOptions.noDataInfoGraphic = {
+            imageSrc: 'noData.svg',
+            message: 'no data',
+            title: 'no data title',
+            showOnlyOnInitialLoad: true,
+          };
+          fixture.detectChanges();
+
+          jest.spyOn(component.dxGrid.instance, 'option');
+          component.ngAfterViewInit();
+
+          const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+          const reorderItems = toolbarArgs.items.find((item) => item.id === 'reorderItems');
+
+          expect(reorderItems.tooltip()).toEqual('mepGrid.toolbar.reorderItemsDisabledAddingRow');
+        });
+
+        it('should show default text when the toolbar item is active', () => {
+          setupReOrderingFixture();
+          fixture.detectChanges();
+
+          jest.spyOn(component.dxGrid.instance, 'option');
+          component.ngAfterViewInit();
+
+          const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+          const reorderItems = toolbarArgs.items.find((item) => item.id === 'reorderItems');
+
+          expect(reorderItems.tooltip()).toEqual('mepGrid.toolbar.reorderItems');
+        });
+      });
+    });
+
+    describe('Row selector', () => {
+      it('should hide the row selector column when reordering is activated', () => {
+        setupReOrderingFixture();
+        fixture.detectChanges();
+
+        jest.spyOn(component.dxGrid.instance, 'columnOption');
+        component.ngAfterViewInit();
+        component.dxGrid.onOptionChanged.emit({ fullName: 'rowDragging.showDragIcons', value: true } as any);
+
+        expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith('rowSelector', 'visible', false);
+      });
+
+      it('should show the row selector column when reordering is not activated and show row selector is enabled', () => {
+        const fixture = TestBed.createComponent(MEPGridComponent);
+        const component = fixture.componentInstance;
+        component.gridOptions = <any>{
+          columns: [
+            {
+              dataField: 'itemId',
+            },
+          ],
+          selection: {
+            showRowSelector: true,
+            mode: 'single',
+          },
+          toolbarOptions: {
+            visible: true,
+            showColumnGrouping: false,
+            reorderItems: { isVisible: signal(true), isDisabled: signal(false) },
+            items: [],
+          },
+          filterRow: {},
+        };
+        fixture.detectChanges();
+
+        jest.spyOn(component.dxGrid.instance, 'columnOption');
+        component.ngAfterViewInit();
+        component.dxGrid.onOptionChanged.emit({ fullName: 'rowDragging.showDragIcons', value: false } as any);
+
+        expect(component.dxGrid.instance.columnOption).toHaveBeenCalledWith('rowSelector', 'visible', true);
+      });
+    });
+
+    describe('Row drag icons', () => {
+      it('should show the drag icons when the reorder option is clicked', () => {
+        setupReOrderingFixture();
+        fixture.detectChanges();
+        jest.spyOn(component.dxGrid.instance, 'option');
+
+        component.ngAfterViewInit();
+
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+        const reorderItemOption = toolbarArgs.items.find((item) => item.id === 'reorderItems');
+
+        // Act
+        reorderItemOption.itemClicked();
+
+        // Assert
+        expect(component.showRowDragAndDropIcons()).toBeTrue();
+      });
+
+      it('should hide the drag icons when the reorder option is clicked while already active', () => {
+        setupReOrderingFixture();
+        fixture.detectChanges();
+        jest.spyOn(component.dxGrid.instance, 'option');
+
+        component.ngAfterViewInit();
+
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+        const reorderItemOption = toolbarArgs.items.find((item) => item.id === 'reorderItems');
+
+        // Act
+        reorderItemOption.itemClicked(); // Show
+        reorderItemOption.itemClicked(); // Hide
+
+        // Assert
+        expect(component.showRowDragAndDropIcons()).toBeFalse();
+      });
+
+      it('should hide the row drag icons when a column sort option is changed', () => {
+        setupReOrderingFixture();
+        fixture.detectChanges();
+        const optionChangedEvent = new EventEmitter<OptionChangedEvent>();
+        component.dxGrid.onOptionChanged = optionChangedEvent;
+        jest.spyOn(component.dxGrid.instance, 'option');
+
+        component.ngAfterViewInit();
+
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+        const reorderItemOption = toolbarArgs.items.find((item) => item.id === 'reorderItems');
+        reorderItemOption.itemClicked(); // Show
+
+        // Act
+        optionChangedEvent.next({ fullName: 'columns[0].sortOrder', value: 'asc' } as any);
+
+        // Assert
+        expect(component.showRowDragAndDropIcons()).toBeFalse();
+      });
+
+      it('should NOT hide the row drag icons when some other option is changed', () => {
+        setupReOrderingFixture();
+        fixture.detectChanges();
+        const optionChangedEvent = new EventEmitter<OptionChangedEvent>();
+        component.dxGrid.onOptionChanged = optionChangedEvent;
+        jest.spyOn(component.dxGrid.instance, 'option');
+        component.ngAfterViewInit();
+
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+        const reorderItemOption = toolbarArgs.items.find((item) => item.id === 'reorderItems');
+        reorderItemOption.itemClicked(); // Show
+
+        // Act
+        optionChangedEvent.next({ fullName: 'other', value: 'asc' } as any);
+
+        // Assert
+        expect(component.showRowDragAndDropIcons()).toBeTrue();
+      });
+
+      it('should cancel row ordering when a new row is being inserted', () => {
+        setupReOrderingFixture();
+        const newRowActiveSignal = signal(false);
+        const rowEditingService = TestBed.inject(MepGridRowEditingService);
+        Object.defineProperty(rowEditingService, 'isNewRowActive', {
+          get: jest.fn().mockReturnValue(newRowActiveSignal),
+        });
+        fixture.detectChanges();
+        const optionChangedEvent = new EventEmitter<OptionChangedEvent>();
+        component.dxGrid.onOptionChanged = optionChangedEvent;
+        jest.spyOn(component.dxGrid.instance, 'option');
+
+        component.ngAfterViewInit();
+
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+        const reorderItemOption = toolbarArgs.items.find((item) => item.id === 'reorderItems');
+        reorderItemOption.itemClicked(); // Show
+
+        // Act
+        newRowActiveSignal.set(true);
+        component.onNewRowInitialized({} as any);
+
+        // Assert
+        expect(component.showRowDragAndDropIcons()).toBeFalse();
+        expect(component.isRowOrderingDisabled()).toBeTrue();
+      });
+    });
+
+    describe('Column sorting', () => {
+      it('should remove all applied column sorts when item reordering is enabled', () => {
+        setupReOrderingFixture();
+        fixture.detectChanges();
+        jest.spyOn(component.dxGrid.instance, 'option');
+        component.ngAfterViewInit();
+
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+        const reorderItemOption = toolbarArgs.items.find((item) => item.id === 'reorderItems');
+        jest.spyOn(component.dxGrid.instance, 'clearSorting');
+
+        // Act
+        reorderItemOption.itemClicked();
+
+        // Assert
+        expect(component.dxGrid.instance.clearSorting).toHaveBeenCalled();
+      });
+    });
+  });
+
   describe('noDataInfoGraphic', () => {
     it('should NOT show when there is no configuration', () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
       fixture.componentInstance.gridOptions = <any>{
         columns: [{}],
         dataSource: [],
-        toolbarOptions: { showColumnGrouping: false },
+        toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
         filterRow: {},
       };
       fixture.detectChanges();
@@ -1435,7 +1785,7 @@ describe('MEPGridComponent', () => {
           title: 'no data title',
           showOnlyOnInitialLoad: false,
         },
-        toolbarOptions: { showColumnGrouping: false },
+        toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
         filterRow: {},
       };
 
@@ -1454,7 +1804,7 @@ describe('MEPGridComponent', () => {
     });
 
     describe('Initial load', () => {
-      it('should show when the datsource has NO data', () => {
+      it('should show when the datasource has NO data', () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
         fixture.componentInstance.gridOptions = <any>{
           columns: [{}],
@@ -1464,7 +1814,7 @@ describe('MEPGridComponent', () => {
             message: 'no data',
             title: 'no data title',
           },
-          toolbarOptions: { showColumnGrouping: false },
+          toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
           filterRow: {},
         };
 
@@ -1479,7 +1829,7 @@ describe('MEPGridComponent', () => {
         expect(noDataPlaceholder.title).toEqual('no data title');
       });
 
-      it('should NOT show when the datsource has data', () => {
+      it('should NOT show when the datasource has data', () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
         fixture.componentInstance.gridOptions = <any>{
           columns: [{}],
@@ -1489,7 +1839,7 @@ describe('MEPGridComponent', () => {
             message: 'no data',
             title: 'no data title',
           },
-          toolbarOptions: { showColumnGrouping: false },
+          toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
           filterRow: {},
         };
 
@@ -1503,9 +1853,12 @@ describe('MEPGridComponent', () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
         const dataSource = new DataSource([]);
         let dataSourceDataChangedCallBack;
-        dataSource.on = jasmine.createSpy('on').and.callFake((eventName, eventCallBack) => {
-          dataSourceDataChangedCallBack = eventCallBack;
-        });
+        dataSource.on = jest
+          .fn()
+          .mockName('on')
+          .mockImplementation((eventName, eventCallBack) => {
+            dataSourceDataChangedCallBack = eventCallBack;
+          });
         fixture.componentInstance.gridOptions = <any>{
           columns: [{}],
           dataSource: dataSource,
@@ -1514,14 +1867,14 @@ describe('MEPGridComponent', () => {
             message: 'no data',
             title: 'no data title',
           },
-          toolbarOptions: { showColumnGrouping: false },
+          toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
           filterRow: {},
         };
         fixture.componentInstance.gridOptions.dataSource;
         fixture.detectChanges();
 
         fixture.componentInstance.dxGrid.instance = {
-          totalCount: jasmine.createSpy('totalCount').and.returnValue(0),
+          totalCount: jest.fn().mockName('totalCount').mockReturnValue(0),
         } as any;
 
         dataSourceDataChangedCallBack();
@@ -1537,9 +1890,12 @@ describe('MEPGridComponent', () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
         const dataSource = new DataSource([]);
         let dataSourceDataChangedCallBack;
-        dataSource.on = jasmine.createSpy('on').and.callFake((eventName, eventCallBack) => {
-          dataSourceDataChangedCallBack = eventCallBack;
-        });
+        dataSource.on = jest
+          .fn()
+          .mockName('on')
+          .mockImplementation((eventName, eventCallBack) => {
+            dataSourceDataChangedCallBack = eventCallBack;
+          });
         fixture.componentInstance.gridOptions = <any>{
           columns: [{}],
           dataSource: dataSource,
@@ -1548,14 +1904,14 @@ describe('MEPGridComponent', () => {
             message: 'no data',
             title: 'no data title',
           },
-          toolbarOptions: { showColumnGrouping: false },
+          toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
           filterRow: {},
         };
         fixture.componentInstance.gridOptions.dataSource;
         fixture.detectChanges();
 
         fixture.componentInstance.dxGrid.instance = {
-          totalCount: jasmine.createSpy('totalCount').and.returnValue(1),
+          totalCount: jest.fn().mockName('totalCount').mockReturnValue(1),
         } as any;
 
         dataSourceDataChangedCallBack();
@@ -1569,9 +1925,12 @@ describe('MEPGridComponent', () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
         const dataSource = new CustomStore(<any>{}) as any;
         let dataSourceDataChangedCallBack: (e: { data: any[]; totalCount: number }) => void;
-        dataSource.on = jasmine.createSpy('on').and.callFake((loaded, eventCallBack) => {
-          dataSourceDataChangedCallBack = eventCallBack;
-        });
+        dataSource.on = jest
+          .fn()
+          .mockName('on')
+          .mockImplementation((loaded, eventCallBack) => {
+            dataSourceDataChangedCallBack = eventCallBack;
+          });
         fixture.componentInstance.gridOptions = <any>{
           columns: [{}],
           dataSource: dataSource,
@@ -1580,7 +1939,7 @@ describe('MEPGridComponent', () => {
             message: 'no data',
             title: 'no data title',
           },
-          toolbarOptions: { showColumnGrouping: false },
+          toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
           filterRow: {},
         };
         fixture.detectChanges();
@@ -1599,9 +1958,12 @@ describe('MEPGridComponent', () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
         const dataSource = new CustomStore();
         let dataSourceDataChangedCallBack: (e: { data: any[]; totalCount: number }) => void;
-        dataSource.on = jasmine.createSpy('on').and.callFake((loaded, eventCallBack) => {
-          dataSourceDataChangedCallBack = eventCallBack;
-        });
+        dataSource.on = jest
+          .fn()
+          .mockName('on')
+          .mockImplementation((loaded, eventCallBack) => {
+            dataSourceDataChangedCallBack = eventCallBack;
+          });
         fixture.componentInstance.gridOptions = <any>{
           columns: [{}],
           dataSource: dataSource,
@@ -1610,7 +1972,7 @@ describe('MEPGridComponent', () => {
             message: 'no data',
             title: 'no data title',
           },
-          toolbarOptions: { showColumnGrouping: false },
+          toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
           filterRow: {},
         };
         fixture.detectChanges();
@@ -1635,7 +1997,7 @@ describe('MEPGridComponent', () => {
             message: 'no data',
             title: 'no data title',
           },
-          toolbarOptions: { showColumnGrouping: false },
+          toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
           filterRow: {},
         };
 
@@ -1655,7 +2017,7 @@ describe('MEPGridComponent', () => {
         expect(noDataPlaceholder).toBeDefined();
       });
 
-      it('should NOT show when the datasource is replaced with an empty datsource and has been configured to show on inital load ONLY', () => {
+      it('should NOT show when the datasource is replaced with an empty datasource and has been configured to show on initial load ONLY', () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
         fixture.componentInstance.gridOptions = <any>{
           columns: [{}],
@@ -1666,7 +2028,7 @@ describe('MEPGridComponent', () => {
             title: 'no data title',
             showOnlyOnInitialLoad: true,
           },
-          toolbarOptions: { showColumnGrouping: false },
+          toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
           filterRow: {},
         };
 
@@ -1687,9 +2049,12 @@ describe('MEPGridComponent', () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
         const dataSource = new DataSource([]);
         let dataSourceDataChangedCallBack;
-        dataSource.on = jasmine.createSpy('on').and.callFake((eventName, eventCallBack) => {
-          dataSourceDataChangedCallBack = eventCallBack;
-        });
+        dataSource.on = jest
+          .fn()
+          .mockName('on')
+          .mockImplementation((eventName, eventCallBack) => {
+            dataSourceDataChangedCallBack = eventCallBack;
+          });
         fixture.componentInstance.gridOptions = <any>{
           columns: [{}],
           dataSource: dataSource,
@@ -1698,17 +2063,18 @@ describe('MEPGridComponent', () => {
             message: 'no data',
             title: 'no data title',
           },
-          toolbarOptions: { showColumnGrouping: false },
+          toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
           filterRow: {},
         };
         fixture.componentInstance.gridOptions.dataSource;
         fixture.detectChanges();
 
         fixture.componentInstance.dxGrid.instance = {
-          totalCount: jasmine
-            .createSpy('totalCount')
-            .and.returnValue(1) // first call has data
-            .and.returnValue(0), // second call does not have data
+          totalCount: jest
+            .fn()
+            .mockName('totalCount')
+            .mockReturnValue(1) // first call has data
+            .mockReturnValue(0), // second call does not have data
         } as any;
 
         dataSourceDataChangedCallBack(); // initial load
@@ -1722,13 +2088,16 @@ describe('MEPGridComponent', () => {
         expect(noDataPlaceholder).toBeDefined();
       });
 
-      it('should NOT show when the datasource finishes re-loading with NO data and has been configured to show on inital load ONLY', () => {
+      it('should NOT show when the datasource finishes re-loading with NO data and has been configured to show on initial load ONLY', () => {
         const fixture = TestBed.createComponent(MEPGridComponent);
         const dataSource = new DataSource([]);
         let dataSourceDataChangedCallBack;
-        dataSource.on = jasmine.createSpy('on').and.callFake((eventName, eventCallBack) => {
-          dataSourceDataChangedCallBack = eventCallBack;
-        });
+        dataSource.on = jest
+          .fn()
+          .mockName('on')
+          .mockImplementation((eventName, eventCallBack) => {
+            dataSourceDataChangedCallBack = eventCallBack;
+          });
         fixture.componentInstance.gridOptions = <any>{
           columns: [{}],
           dataSource: dataSource,
@@ -1738,17 +2107,18 @@ describe('MEPGridComponent', () => {
             title: 'no data title',
             showOnlyOnInitialLoad: true,
           },
-          toolbarOptions: { showColumnGrouping: false },
+          toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
           filterRow: {},
         };
         fixture.componentInstance.gridOptions.dataSource;
         fixture.detectChanges();
 
         fixture.componentInstance.dxGrid.instance = {
-          totalCount: jasmine
-            .createSpy('totalCount')
-            .and.returnValue(1) // first call has data
-            .and.returnValue(0), // second call does not have data
+          totalCount: jest
+            .fn()
+            .mockName('totalCount')
+            .mockReturnValue(1) // first call has data
+            .mockReturnValue(0), // second call does not have data
         } as any;
 
         dataSourceDataChangedCallBack(); // initial load
@@ -1773,47 +2143,59 @@ describe('MEPGridComponent', () => {
       });
       component.dxGrid = <any>{
         instance: {
-          on: jasmine.createSpy('on'),
-          option: jasmine.createSpy('option'),
-          repaint: jasmine.createSpy('repaint'),
-          getVisibleColumns: jasmine.createSpy('getVisibleColumns').and.returnValue([{ name: 'itemId' }]),
-          element: jasmine.createSpy('element').and.returnValue({
-            querySelector: jasmine.createSpy('querySelector'),
-          }),
+          on: jest.fn().mockName('on'),
+          option: jest.fn().mockName('option'),
+          repaint: jest.fn().mockName('repaint'),
+          columnOption: jest.fn().mockName('columnOption'),
+          getVisibleColumns: jest
+            .fn()
+            .mockName('getVisibleColumns')
+            .mockReturnValue([{ name: 'itemId' }]),
+          element: jest
+            .fn()
+            .mockName('element')
+            .mockReturnValue({
+              querySelector: jest.fn().mockName('querySelector'),
+            }),
         },
       };
       component.gridOptions.toolbarOptions.visible = true;
+      component.gridOptions.toolbarOptions.reorderItems.isVisible = signal(false);
       component.gridOptions.toolbarOptions.showColumnPicker = true;
     });
+
     describe('Toolbar button', () => {
       it('should NOT show when the picker is disabled', () => {
         component.gridOptions.toolbarOptions.showColumnPicker = false;
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
-        const toolbarArgs = (component.dxGrid.instance.option as any as jasmine.Spy).calls.argsFor(0)[1];
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
 
         expect(toolbarArgs.items).not.toEqual(
-          jasmine.arrayContaining([jasmine.objectContaining({ id: columnPickerActionId })])
+          expect.arrayContaining([expect.objectContaining({ id: columnPickerActionId })])
         );
       });
 
       it('should be positioned in the left side of the toolbar', () => {
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
-        const toolbarArgs = (component.dxGrid.instance.option as any as jasmine.Spy).calls.argsFor(0)[1];
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
 
         const columnPickerItem = toolbarArgs.items.find((i) => i.id === columnPickerActionId);
-        expect(columnPickerItem).toEqual(jasmine.objectContaining({ id: columnPickerActionId, location: 'before' }));
+        expect(columnPickerItem).toEqual(expect.objectContaining({ id: columnPickerActionId, location: 'before' }));
       });
 
       it('should display the column picker image', () => {
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
-        const toolbarArgs = (component.dxGrid.instance.option as any as jasmine.Spy).calls.argsFor(0)[1];
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
 
         const columnPickerItem = toolbarArgs.items.find((i) => i.id === columnPickerActionId);
         expect(columnPickerItem).toEqual(
-          jasmine.objectContaining({
+          expect.objectContaining({
             id: columnPickerActionId,
             template: 'customAction',
             imageSrc: 'assets/shared/images/column-picker.svg',
@@ -1822,13 +2204,14 @@ describe('MEPGridComponent', () => {
       });
 
       it('should open the toolbar popup containing the column picker when clicked', () => {
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
-        const toolbarArgs = (component.dxGrid.instance.option as any as jasmine.Spy).calls.argsFor(0)[1];
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
 
         const columnPickerItem = toolbarArgs.items.find((i) => i.id === columnPickerActionId);
         expect(columnPickerItem).toEqual(
-          jasmine.objectContaining({
+          expect.objectContaining({
             id: columnPickerActionId,
             showPopupOnClick: true,
             popupTemplateRef: component.columnPickerTemplate,
@@ -1839,19 +2222,24 @@ describe('MEPGridComponent', () => {
       it('should display a translated tooltip', () => {
         const transloco = TestBed.inject(TranslocoService);
 
-        transloco.translate = jasmine
-          .createSpy('translate')
-          .and.returnValue('')
-          .withArgs('mepGrid.toolbar.showHideColumns')
-          .and.returnValue('translated-tooltip');
+        transloco.translate = jest
+          .fn()
+          .mockName('translate')
+          .mockImplementation((key) => {
+            if (key === 'mepGrid.toolbar.showHideColumns') {
+              return 'translated-tooltip';
+            }
+            return '';
+          });
 
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
-        const toolbarArgs = (component.dxGrid.instance.option as any as jasmine.Spy).calls.argsFor(0)[1];
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
 
         const columnPickerItem = toolbarArgs.items.find((i) => i.id === columnPickerActionId);
         expect(columnPickerItem).toEqual(
-          jasmine.objectContaining({
+          expect.objectContaining({
             id: 'columnPicker',
             tooltipText: 'translated-tooltip',
           })
@@ -1870,14 +2258,15 @@ describe('MEPGridComponent', () => {
       });
 
       it('should set the maximum height of the picker based on the current size of the grid when clicking on the column picker button, that takes into account a static toolbar offset of 45px', () => {
-        const dxGridElementRefSpy = jasmine.createSpyObj('dxGridElementRef', ['nativeElement']);
-        dxGridElementRefSpy.nativeElement = {
-          offsetHeight: 200,
+        component.dxGridElementRef = {
+          nativeElement: {
+            offsetHeight: 200,
+          } as HTMLElement,
         };
-        component.dxGridElementRef = dxGridElementRefSpy;
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
-        const toolbarArgs = (component.dxGrid.instance.option as any as jasmine.Spy).calls.argsFor(0)[1];
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
         const columnPickerItem = toolbarArgs.items.find((i) => i.id === columnPickerActionId);
         columnPickerItem.itemClicked();
 
@@ -1909,20 +2298,21 @@ describe('MEPGridComponent', () => {
             showInColumnChooser: false,
           },
         ];
-        const dxGridElementRefSpy = jasmine.createSpyObj('dxGridElementRef', ['nativeElement']);
-        dxGridElementRefSpy.nativeElement = {
-          offsetHeight: 200,
+        component.dxGridElementRef = {
+          nativeElement: {
+            offsetHeight: 200,
+          } as HTMLElement,
         };
-        component.dxGridElementRef = dxGridElementRefSpy;
         component.dxGrid.instance.getVisibleColumns = () => [];
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
-        const toolbarArgs = (component.dxGrid.instance.option as any as jasmine.Spy).calls.argsFor(0)[1];
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
         const columnPickerItem = toolbarArgs.items.find((i) => i.id === columnPickerActionId);
         columnPickerItem.itemClicked();
 
         expect(component.columnPickerItems).not.toEqual(
-          jasmine.arrayContaining([jasmine.objectContaining({ key: 'columnB' })])
+          expect.arrayContaining([expect.objectContaining({ key: 'columnB' })])
         );
       });
 
@@ -1937,20 +2327,21 @@ describe('MEPGridComponent', () => {
             visible: false,
           },
         ];
-        const dxGridElementRefSpy = jasmine.createSpyObj('dxGridElementRef', ['nativeElement']);
-        dxGridElementRefSpy.nativeElement = {
-          offsetHeight: 200,
+        component.dxGridElementRef = {
+          nativeElement: {
+            offsetHeight: 200,
+          } as HTMLElement,
         };
-        component.dxGridElementRef = dxGridElementRefSpy;
         component.dxGrid.instance.getVisibleColumns = () => [{ name: 'columnA' }];
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
-        const toolbarArgs = (component.dxGrid.instance.option as any as jasmine.Spy).calls.argsFor(0)[1];
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
         const columnPickerItem = toolbarArgs.items.find((i) => i.id === columnPickerActionId);
         columnPickerItem.itemClicked();
 
         expect(component.columnPickerItems).not.toEqual(
-          jasmine.arrayContaining([jasmine.objectContaining({ key: 'columnB' })])
+          expect.arrayContaining([expect.objectContaining({ key: 'columnB' })])
         );
       });
 
@@ -1975,20 +2366,67 @@ describe('MEPGridComponent', () => {
             visible: true,
           },
         ];
-        const dxGridElementRefSpy = jasmine.createSpyObj('dxGridElementRef', ['nativeElement']);
-        dxGridElementRefSpy.nativeElement = {
-          offsetHeight: 200,
+        component.dxGridElementRef = {
+          nativeElement: {
+            offsetHeight: 200,
+          } as HTMLElement,
         };
-        component.dxGridElementRef = dxGridElementRefSpy;
         component.dxGrid.instance.getVisibleColumns = () => [{ name: 'columnA' }, { name: 'columnB' }];
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
-        const toolbarArgs = (component.dxGrid.instance.option as any as jasmine.Spy).calls.argsFor(0)[1];
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
         const columnPickerItem = toolbarArgs.items.find((i) => i.id === columnPickerActionId);
         columnPickerItem.itemClicked();
 
         expect(component.columnPickerItems.filter((c) => !c.isSelected)).toEqual([
-          jasmine.objectContaining({ key: 'columnC' }),
+          expect.objectContaining({ key: 'columnC' }),
+        ]);
+      });
+
+      it('should disable column picker item when column can hide as false', () => {
+        component.gridOptions.columns = [
+          {
+            caption: '',
+            name: 'columnA',
+            showInColumnChooser: true,
+            visible: true,
+            allowHiding: true,
+          },
+          {
+            caption: '',
+            name: 'columnB',
+            showInColumnChooser: true,
+            visible: true,
+            allowHiding: true,
+          },
+          {
+            caption: '',
+            name: 'columnC',
+            showInColumnChooser: true,
+            visible: true,
+            allowHiding: false,
+          },
+        ];
+        component.dxGridElementRef = {
+          nativeElement: {
+            offsetHeight: 200,
+          } as HTMLElement,
+        };
+        component.dxGrid.instance.getVisibleColumns = () => [
+          { name: 'columnA' },
+          { name: 'columnB' },
+          { name: 'columnC' },
+        ];
+        component.dxGrid.onOptionChanged = new EventEmitter();
+        component.ngAfterViewInit();
+
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+        const columnPickerItem = toolbarArgs.items.find((i) => i.id === columnPickerActionId);
+        columnPickerItem.itemClicked();
+
+        expect(component.columnPickerItems.filter((c) => c.disabled)).toEqual([
+          expect.objectContaining({ key: 'columnC' }),
         ]);
       });
 
@@ -2021,11 +2459,11 @@ describe('MEPGridComponent', () => {
             ],
           },
         ];
-        const dxGridElementRefSpy = jasmine.createSpyObj('dxGridElementRef', ['nativeElement']);
-        dxGridElementRefSpy.nativeElement = {
-          offsetHeight: 200,
+        component.dxGridElementRef = {
+          nativeElement: {
+            offsetHeight: 200,
+          } as HTMLElement,
         };
-        component.dxGridElementRef = dxGridElementRefSpy;
         component.dxGrid.instance.getVisibleColumns = ((key: any) => {
           if (key === null) {
             return [{ name: 'columnA' }];
@@ -2034,9 +2472,10 @@ describe('MEPGridComponent', () => {
           }
           return [];
         }) as any;
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
-        const toolbarArgs = (component.dxGrid.instance.option as any as jasmine.Spy).calls.argsFor(0)[1];
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
         const columnPickerItem = toolbarArgs.items.find((i) => i.id === columnPickerActionId);
         columnPickerItem.itemClicked();
 
@@ -2048,6 +2487,7 @@ describe('MEPGridComponent', () => {
             isIndeterminate: false,
             expanded: false,
             parentKey: undefined,
+            disabled: true,
             children: [
               {
                 key: 'columnC',
@@ -2057,6 +2497,7 @@ describe('MEPGridComponent', () => {
                 expanded: true,
                 children: undefined,
                 parentKey: 'columnBand',
+                disabled: true,
               },
               {
                 key: 'columnD',
@@ -2066,6 +2507,7 @@ describe('MEPGridComponent', () => {
                 expanded: true,
                 children: undefined,
                 parentKey: 'columnBand',
+                disabled: true,
               },
             ],
           },
@@ -2073,6 +2515,7 @@ describe('MEPGridComponent', () => {
       });
 
       it('should show columns that are currently visible as selected', () => {
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.gridOptions.columns = [
           {
             caption: '',
@@ -2091,11 +2534,11 @@ describe('MEPGridComponent', () => {
             visible: true,
           },
         ];
-        const dxGridElementRefSpy = jasmine.createSpyObj('dxGridElementRef', ['nativeElement']);
-        dxGridElementRefSpy.nativeElement = {
-          offsetHeight: 200,
+        component.dxGridElementRef = {
+          nativeElement: {
+            offsetHeight: 200,
+          } as HTMLElement,
         };
-        component.dxGridElementRef = dxGridElementRefSpy;
         component.dxGrid.instance.getVisibleColumns = () => [
           { name: 'columnA' },
           { name: 'columnA-1' },
@@ -2103,7 +2546,7 @@ describe('MEPGridComponent', () => {
         ];
         component.ngAfterViewInit();
 
-        const toolbarArgs = (component.dxGrid.instance.option as any as jasmine.Spy).calls.argsFor(0)[1];
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
         const columnPickerItem = toolbarArgs.items.find((i) => i.id === columnPickerActionId);
         columnPickerItem.itemClicked();
 
@@ -2111,12 +2554,13 @@ describe('MEPGridComponent', () => {
 
         expect(columnA.isSelected).toEqual(true);
         expect(columnA.children.filter((c) => c.isSelected)).toEqual([
-          jasmine.objectContaining({ key: 'columnA-1' }),
-          jasmine.objectContaining({ key: 'columnA-2' }),
+          expect.objectContaining({ key: 'columnA-1' }),
+          expect.objectContaining({ key: 'columnA-2' }),
         ]);
       });
 
       it('should set indeterminate to true for the parent when a child is unselected', () => {
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.gridOptions.columns = [
           {
             caption: '',
@@ -2129,26 +2573,40 @@ describe('MEPGridComponent', () => {
             ],
           },
         ];
-        const dxGridElementRefSpy = jasmine.createSpyObj('dxGridElementRef', ['nativeElement']);
-        dxGridElementRefSpy.nativeElement = {
-          offsetHeight: 200,
+        component.dxGridElementRef = {
+          nativeElement: {
+            offsetHeight: 200,
+          } as HTMLElement,
         };
-        component.dxGridElementRef = dxGridElementRefSpy;
         component.dxGrid.instance.getVisibleColumns = () => [{ name: 'columnA' }, { name: 'columnA-2' }];
         component.ngAfterViewInit();
 
-        const toolbarArgs = (component.dxGrid.instance.option as any as jasmine.Spy).calls.argsFor(0)[1];
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
         const columnPickerItem = toolbarArgs.items.find((i) => i.id === columnPickerActionId);
         columnPickerItem.itemClicked();
 
         const columnA = component.columnPickerItems.find((c) => c.key === 'columnA');
 
         expect(columnA.isIndeterminate).toEqual(true);
-        expect(columnA.children.filter((c) => c.isSelected)).toEqual([jasmine.objectContaining({ key: 'columnA-2' })]);
-        expect(columnA.children.filter((c) => !c.isSelected)).toEqual([jasmine.objectContaining({ key: 'columnA-1' })]);
+        expect(columnA.children.filter((c) => c.isSelected)).toEqual([expect.objectContaining({ key: 'columnA-2' })]);
+        expect(columnA.children.filter((c) => !c.isSelected)).toEqual([expect.objectContaining({ key: 'columnA-1' })]);
       });
 
       it('should set indeterminate to false for the parent when it has all children selected', () => {
+        const customCellTemplateLoaderService = TestBed.inject(CustomCellTemplateLoaderService);
+        jest.spyOn(customCellTemplateLoaderService, 'loadCustomCellTemplates').mockReturnValue([
+          {
+            instance: {
+              isGroupingApplied: false,
+            },
+          },
+          {
+            instance: {
+              isGroupingApplied: false,
+            },
+          },
+        ]);
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.gridOptions.columns = [
           {
             caption: '',
@@ -2161,11 +2619,11 @@ describe('MEPGridComponent', () => {
             ],
           },
         ];
-        const dxGridElementRefSpy = jasmine.createSpyObj('dxGridElementRef', ['nativeElement']);
-        dxGridElementRefSpy.nativeElement = {
-          offsetHeight: 200,
+        component.dxGridElementRef = {
+          nativeElement: {
+            offsetHeight: 200,
+          } as HTMLElement,
         };
-        component.dxGridElementRef = dxGridElementRefSpy;
         component.dxGrid.instance.getVisibleColumns = () => [
           { name: 'columnA' },
           { name: 'columnA-1' },
@@ -2173,7 +2631,7 @@ describe('MEPGridComponent', () => {
         ];
         component.ngAfterViewInit();
 
-        const toolbarArgs = (component.dxGrid.instance.option as any as jasmine.Spy).calls.argsFor(0)[1];
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
         const columnPickerItem = toolbarArgs.items.find((i) => i.id === columnPickerActionId);
         columnPickerItem.itemClicked();
 
@@ -2181,12 +2639,13 @@ describe('MEPGridComponent', () => {
 
         expect(columnA.isIndeterminate).toEqual(false);
         expect(columnA.children.filter((c) => c.isSelected)).toEqual([
-          jasmine.objectContaining({ key: 'columnA-1' }),
-          jasmine.objectContaining({ key: 'columnA-2' }),
+          expect.objectContaining({ key: 'columnA-1' }),
+          expect.objectContaining({ key: 'columnA-2' }),
         ]);
       });
 
       it('should provide the columns alphabetically sorted', () => {
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.gridOptions.columns = [
           {
             caption: 'columnC',
@@ -2208,15 +2667,15 @@ describe('MEPGridComponent', () => {
             visible: true,
           },
         ];
-        const dxGridElementRefSpy = jasmine.createSpyObj('dxGridElementRef', ['nativeElement']);
-        dxGridElementRefSpy.nativeElement = {
-          offsetHeight: 200,
+        component.dxGridElementRef = {
+          nativeElement: {
+            offsetHeight: 200,
+          } as HTMLElement,
         };
-        component.dxGridElementRef = dxGridElementRefSpy;
         component.dxGrid.instance.getVisibleColumns = () => [];
         component.ngAfterViewInit();
 
-        const toolbarArgs = (component.dxGrid.instance.option as any as jasmine.Spy).calls.argsFor(0)[1];
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
         const columnPickerItem = toolbarArgs.items.find((i) => i.id === columnPickerActionId);
         columnPickerItem.itemClicked();
 
@@ -2228,9 +2687,9 @@ describe('MEPGridComponent', () => {
     describe('Columns selected', () => {
       it('should show columns that have been selected', () => {
         fixture.detectChanges();
-        component.dxGrid.instance.beginUpdate = jasmine.createSpy('beginUpdate');
-        component.dxGrid.instance.endUpdate = jasmine.createSpy('endUpdate');
-        component.dxGrid.instance.columnOption = jasmine.createSpy('columnOption');
+        component.dxGrid.instance.beginUpdate = jest.fn().mockName('beginUpdate');
+        component.dxGrid.instance.endUpdate = jest.fn().mockName('endUpdate');
+        component.dxGrid.instance.columnOption = jest.fn().mockName('columnOption');
 
         // Act
         component.onColumnPickerSelectionChanged({
@@ -2242,12 +2701,12 @@ describe('MEPGridComponent', () => {
 
         // Assert
         expect(component.dxGrid.instance.beginUpdate).toHaveBeenCalledTimes(1);
-        expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)[0]).toEqual('columnA');
-        expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)[1]).toEqual('visible');
-        expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)[2]).toEqual(true);
-        expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(1)[0]).toEqual('columnB');
-        expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(1)[1]).toEqual('visible');
-        expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(1)[2]).toEqual(true);
+        expect((component.dxGrid.instance.columnOption as jest.Mock).mock.calls[0][0]).toEqual('columnA');
+        expect((component.dxGrid.instance.columnOption as jest.Mock).mock.calls[0][1]).toEqual('visible');
+        expect((component.dxGrid.instance.columnOption as jest.Mock).mock.calls[0][2]).toEqual(true);
+        expect((component.dxGrid.instance.columnOption as jest.Mock).mock.calls[1][0]).toEqual('columnB');
+        expect((component.dxGrid.instance.columnOption as jest.Mock).mock.calls[1][1]).toEqual('visible');
+        expect((component.dxGrid.instance.columnOption as jest.Mock).mock.calls[1][2]).toEqual(true);
         expect(component.dxGrid.instance.endUpdate).toHaveBeenCalledTimes(1);
       });
     });
@@ -2255,9 +2714,9 @@ describe('MEPGridComponent', () => {
     describe('Columns deselected', () => {
       it('should hide columns that have been de-selected', () => {
         fixture.detectChanges();
-        component.dxGrid.instance.beginUpdate = jasmine.createSpy('beginUpdate');
-        component.dxGrid.instance.endUpdate = jasmine.createSpy('endUpdate');
-        component.dxGrid.instance.columnOption = jasmine.createSpy('columnOption');
+        component.dxGrid.instance.beginUpdate = jest.fn().mockName('beginUpdate');
+        component.dxGrid.instance.endUpdate = jest.fn().mockName('endUpdate');
+        component.dxGrid.instance.columnOption = jest.fn().mockName('columnOption');
 
         // Act
         component.onColumnPickerSelectionChanged({
@@ -2269,12 +2728,12 @@ describe('MEPGridComponent', () => {
 
         // Assert
         expect(component.dxGrid.instance.beginUpdate).toHaveBeenCalledTimes(1);
-        expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)[0]).toEqual('columnA');
-        expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)[1]).toEqual('visible');
-        expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)[2]).toEqual(false);
-        expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(1)[0]).toEqual('columnB');
-        expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(1)[1]).toEqual('visible');
-        expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(1)[2]).toEqual(false);
+        expect((component.dxGrid.instance.columnOption as jest.Mock).mock.calls[0][0]).toEqual('columnA');
+        expect((component.dxGrid.instance.columnOption as jest.Mock).mock.calls[0][1]).toEqual('visible');
+        expect((component.dxGrid.instance.columnOption as jest.Mock).mock.calls[0][2]).toEqual(false);
+        expect((component.dxGrid.instance.columnOption as jest.Mock).mock.calls[1][0]).toEqual('columnB');
+        expect((component.dxGrid.instance.columnOption as jest.Mock).mock.calls[1][1]).toEqual('visible');
+        expect((component.dxGrid.instance.columnOption as jest.Mock).mock.calls[1][2]).toEqual(false);
         expect(component.dxGrid.instance.endUpdate).toHaveBeenCalledTimes(1);
       });
     });
@@ -2322,48 +2781,57 @@ describe('MEPGridComponent', () => {
       });
       component.dxGrid = <any>{
         instance: {
-          on: jasmine.createSpy('on'),
-          option: jasmine.createSpy('option'),
-          repaint: jasmine.createSpy('repaint'),
-          getVisibleColumns: jasmine
-            .createSpy('getVisibleColumns')
-            .and.returnValue([{ name: 'itemType' }, { name: 'supplier' }, { name: 'area' }, { name: 'manufacturer' }]),
-          element: jasmine.createSpy('element').and.returnValue({
-            querySelector: jasmine.createSpy('querySelector'),
-          }),
+          on: jest.fn().mockName('on'),
+          option: jest.fn().mockName('option'),
+          repaint: jest.fn().mockName('repaint'),
+          columnOption: jest.fn().mockName('columnOption'),
+          getVisibleColumns: jest
+            .fn()
+            .mockName('getVisibleColumns')
+            .mockReturnValue([{ name: 'itemType' }, { name: 'supplier' }, { name: 'area' }, { name: 'manufacturer' }]),
+          element: jest
+            .fn()
+            .mockName('element')
+            .mockReturnValue({
+              querySelector: jest.fn().mockName('querySelector'),
+            }),
         },
       };
       component.gridOptions.toolbarOptions.visible = true;
       component.gridOptions.toolbarOptions.showColumnGrouping = true;
+      component.gridOptions.toolbarOptions.reorderItems.isVisible = signal(false);
     });
 
     describe('Toolbar button', () => {
       it('should NOT show when the grouping selection is disabled', () => {
         component.gridOptions.toolbarOptions.showColumnGrouping = false;
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
-        const toolbarArgs = (component.dxGrid.instance.option as any as jasmine.Spy).calls.argsFor(0)[1];
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
 
         expect(toolbarArgs.items).not.toEqual(
-          jasmine.arrayContaining([jasmine.objectContaining({ id: columnGroupingActionId })])
+          expect.arrayContaining([expect.objectContaining({ id: columnGroupingActionId })])
         );
       });
 
       it('should display a translated tooltip', () => {
         const transloco = TestBed.inject(TranslocoService);
 
-        transloco.translate = jasmine
-          .createSpy('translate')
-          .and.returnValue('')
-          .withArgs('mepGrid.grouping.groupings')
-          .and.returnValue('translated-tooltip');
+        jest.spyOn(transloco, 'translate').mockImplementation((key) => {
+          if (key === 'mepGrid.grouping.groupings') {
+            return 'translated-tooltip';
+          }
+          return '';
+        });
 
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
-        const toolbarArgs = (component.dxGrid.instance.option as any as jasmine.Spy).calls.argsFor(0)[1];
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
         const columnPickerItem = toolbarArgs.items.find((i) => i.id === columnGroupingActionId);
         expect(columnPickerItem).toEqual(
-          jasmine.objectContaining({
+          expect.objectContaining({
             id: 'columnGrouping',
             tooltipText: 'translated-tooltip',
           })
@@ -2371,22 +2839,22 @@ describe('MEPGridComponent', () => {
       });
 
       it('should be positioned in the left side of the toolbar', () => {
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
-        const toolbarArgs = (component.dxGrid.instance.option as any as jasmine.Spy).calls.argsFor(0)[1];
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
         const columnGroupingItem = toolbarArgs.items.find((i) => i.id === columnGroupingActionId);
-        expect(columnGroupingItem).toEqual(
-          jasmine.objectContaining({ id: columnGroupingActionId, location: 'before' })
-        );
+        expect(columnGroupingItem).toEqual(expect.objectContaining({ id: columnGroupingActionId, location: 'before' }));
       });
 
       it('should display the grouping selection image', () => {
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
-        const toolbarArgs = (component.dxGrid.instance.option as any as jasmine.Spy).calls.argsFor(0)[1];
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
         const columnGroupingItem = toolbarArgs.items.find((i) => i.id === columnGroupingActionId);
         expect(columnGroupingItem).toEqual(
-          jasmine.objectContaining({
+          expect.objectContaining({
             id: columnGroupingActionId,
             template: 'customAction',
             imageSrc: 'assets/shared/images/grouping.svg',
@@ -2395,12 +2863,13 @@ describe('MEPGridComponent', () => {
       });
 
       it('should open the toolbar popup containing the column picker when clicked', () => {
+        component.dxGrid.onOptionChanged = new EventEmitter();
         component.ngAfterViewInit();
 
-        const toolbarArgs = (component.dxGrid.instance.option as any as jasmine.Spy).calls.argsFor(0)[1];
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
         const columnGroupingItem = toolbarArgs.items.find((i) => i.id === columnGroupingActionId);
         expect(columnGroupingItem).toEqual(
-          jasmine.objectContaining({
+          expect.objectContaining({
             id: columnGroupingActionId,
             showPopupOnClick: true,
             popupTemplateRef: component.columnGroupingTemplate,
@@ -2412,7 +2881,7 @@ describe('MEPGridComponent', () => {
         it('should emit event while grouping selection change', () => {
           fixture.detectChanges();
           component.groupByColumns = ['itemType', 'supplier'];
-          spyOn(component.gridOptions.grouping, 'onGroupingSelectionChanged');
+          jest.spyOn(component.gridOptions.grouping, 'onGroupingSelectionChanged');
 
           component.onGroupingChanged();
 
@@ -2422,56 +2891,61 @@ describe('MEPGridComponent', () => {
           ]);
         });
 
-        it('should apply column grouping while grouping selection change', () => {
+        it('should correctly call columnOption for each grouped column', () => {
           fixture.detectChanges();
           component.groupByColumns = ['itemType', 'supplier'];
           component.gridOptions.grouping = {};
           component.dxGrid = <any>{
             instance: {
-              columnOption: jasmine.createSpy('columnOption'),
-              beginUpdate: jasmine.createSpy('beginUpdate'),
-              endUpdate: jasmine.createSpy('endUpdate'),
+              columnOption: jest.fn().mockName('columnOption'),
+              beginUpdate: jest.fn().mockName('beginUpdate'),
+              endUpdate: jest.fn().mockName('endUpdate'),
             },
           };
 
           component.onGroupingChanged();
 
           expect(component.dxGrid.instance.beginUpdate).toHaveBeenCalledTimes(1);
-          expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)[0]).toEqual('itemType');
-          expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)[1]).toEqual('groupIndex');
-          expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(0)[2]).toEqual(0);
-          expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(1)[0]).toEqual('supplier');
-          expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(1)[1]).toEqual('groupIndex');
-          expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(1)[2]).toEqual(1);
-          expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(2)[0]).toEqual('area');
-          expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(2)[1]).toEqual('groupIndex');
-          expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(2)[2]).toEqual(undefined);
-          expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(3)[0]).toEqual(undefined);
-          expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(3)[1]).toEqual(undefined);
-          expect((component.dxGrid.instance.columnOption as jasmine.Spy).calls.argsFor(3)[2]).toEqual(undefined);
+          expect((component.dxGrid.instance.columnOption as jest.Mock).mock.calls[0][0]).toEqual('itemType');
+          expect((component.dxGrid.instance.columnOption as jest.Mock).mock.calls[0][1]).toEqual('groupIndex');
+          expect((component.dxGrid.instance.columnOption as jest.Mock).mock.calls[0][2]).toEqual(0);
+          expect((component.dxGrid.instance.columnOption as jest.Mock).mock.calls[1][0]).toEqual('supplier');
+          expect((component.dxGrid.instance.columnOption as jest.Mock).mock.calls[1][1]).toEqual('groupIndex');
+          expect((component.dxGrid.instance.columnOption as jest.Mock).mock.calls[1][2]).toEqual(1);
+          expect((component.dxGrid.instance.columnOption as jest.Mock).mock.calls[2][0]).toEqual('area');
+          expect((component.dxGrid.instance.columnOption as jest.Mock).mock.calls[2][1]).toEqual('groupIndex');
+          expect((component.dxGrid.instance.columnOption as jest.Mock).mock.calls[2][2]).toEqual(undefined);
+          expect((component.dxGrid.instance.columnOption as jest.Mock).mock.calls[3]).toEqual(undefined);
 
           expect(component.dxGrid.instance.endUpdate).toHaveBeenCalledTimes(1);
         });
 
         it('should apply column grouping while grouping selection change', () => {
+          let mockCustomCellTemplateComponent = {
+            instance: {
+              isGroupingApplied: false,
+            },
+          };
+          const customCellTemplateLoaderService = TestBed.inject(CustomCellTemplateLoaderService);
+          jest
+            .spyOn(customCellTemplateLoaderService, 'loadCustomCellTemplates')
+            .mockReturnValue([mockCustomCellTemplateComponent]);
+
           fixture.detectChanges();
           component.groupByColumns = ['itemType', 'supplier'];
           component.gridOptions.grouping = {};
           component.dxGrid = <any>{
             instance: {
-              columnOption: jasmine.createSpy('columnOption'),
-              beginUpdate: jasmine.createSpy('beginUpdate'),
-              endUpdate: jasmine.createSpy('endUpdate'),
+              columnOption: jest.fn().mockName('columnOption'),
+              beginUpdate: jest.fn().mockName('beginUpdate'),
+              endUpdate: jest.fn().mockName('endUpdate'),
             },
           };
 
           component.onGroupingChanged();
           fixture.detectChanges();
 
-          const templateElement = fixture.debugElement
-            .query(By.directive(MockCellTemplateComponent))
-            .injector.get(MockCellTemplateComponent);
-          expect(templateElement.isGroupingApplied).toEqual(true);
+          expect(mockCustomCellTemplateComponent.instance.isGroupingApplied).toBeTrue();
         });
       });
     });
@@ -2480,24 +2954,38 @@ describe('MEPGridComponent', () => {
   describe('Load Grouping Selection From State Storage', () => {
     let fixture: ComponentFixture<MEPGridComponent>;
     let component: MEPGridComponent;
+    let mockCustomCellTemplateComponent = {
+      instance: {
+        isGroupingApplied: false,
+      },
+    };
 
     beforeEach(() => {
+      const customCellTemplateLoaderService = TestBed.inject(CustomCellTemplateLoaderService);
+      jest
+        .spyOn(customCellTemplateLoaderService, 'loadCustomCellTemplates')
+        .mockReturnValue([mockCustomCellTemplateComponent]);
+
       fixture = TestBed.createComponent(MEPGridComponent);
       component = fixture.componentInstance;
       component.gridOptions = <any>{
         columns: [
           {
-            dataField: 'itemType',
-            caption: 'Item Type',
-            allowGrouping: true,
-            customCellTemplate: {
-              templateName: 'cell-template',
-              component: MockCellTemplateComponent,
-            },
+            columns: [
+              {
+                dataField: 'itemType',
+                caption: 'Item Type',
+                allowGrouping: true,
+                customCellTemplate: {
+                  templateName: 'cell-template',
+                  component: MockCellTemplateComponent,
+                },
+              },
+            ],
           },
         ],
         grouping: { onGroupingSelectionChanged() {} },
-        toolbarOptions: { showColumnGrouping: false },
+        toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
         filterRow: {},
       };
       fixture.detectChanges();
@@ -2510,7 +2998,8 @@ describe('MEPGridComponent', () => {
       ];
       component.dxGrid = <any>{
         instance: {
-          on: jasmine.createSpy('on'),
+          on: jest.fn().mockName('on'),
+          columnOption: jest.fn().mockName('columnOption'),
           getVisibleColumns: () => {
             return [
               {
@@ -2527,8 +3016,9 @@ describe('MEPGridComponent', () => {
             ];
           },
         },
+        onOptionChanged: new EventEmitter(),
       };
-      spyOn(component.gridOptions.grouping, 'onGroupingSelectionChanged');
+      jest.spyOn(component.gridOptions.grouping, 'onGroupingSelectionChanged');
 
       component.gridOptions.toolbarOptions.showColumnGrouping = true;
       component.ngAfterViewInit();
@@ -2543,7 +3033,8 @@ describe('MEPGridComponent', () => {
       ];
       component.dxGrid = <any>{
         instance: {
-          on: jasmine.createSpy('on'),
+          on: jest.fn().mockName('on'),
+          columnOption: jest.fn().mockName('columnOption'),
           getVisibleColumns: () => {
             return [
               {
@@ -2560,20 +3051,18 @@ describe('MEPGridComponent', () => {
             ];
           },
         },
+        onOptionChanged: new EventEmitter(),
       };
-      spyOn(component.gridOptions.grouping, 'onGroupingSelectionChanged');
 
       component.gridOptions.toolbarOptions.showColumnGrouping = true;
       component.ngAfterViewInit();
 
-      const customComponent = fixture.debugElement
-        .query(By.directive(MockCellTemplateComponent))
-        .injector.get(MockCellTemplateComponent);
-      expect(component.isGroupingApplied).toBeTruthy();
-      expect(customComponent.isGroupingApplied).toBeTruthy();
+      expect(component.isGroupingApplied).toBeTrue();
+      expect(mockCustomCellTemplateComponent.instance.isGroupingApplied).toBeTrue();
     });
 
     it('should show selected groupings in selection popup if column have allow grouping enabled', () => {
+      component.gridOptions.selection = { showRowSelector: true };
       component.gridOptions.columns = [
         {
           name: 'itemType',
@@ -2595,8 +3084,10 @@ describe('MEPGridComponent', () => {
       ];
 
       component.dxGrid = <any>{
+        onOptionChanged: new EventEmitter(),
         instance: {
-          on: jasmine.createSpy('on'),
+          on: jest.fn().mockName('on'),
+          columnOption: jest.fn().mockName('columnOption'),
           getVisibleColumns: () => {
             return [
               {
@@ -2612,14 +3103,17 @@ describe('MEPGridComponent', () => {
               },
             ];
           },
-          option: jasmine.createSpy('option'),
-          repaint: jasmine.createSpy('repaint'),
-          element: jasmine.createSpy('element').and.returnValue({
-            querySelector: jasmine.createSpy('querySelector'),
-          }),
+          option: jest.fn().mockName('option'),
+          repaint: jest.fn().mockName('repaint'),
+          element: jest
+            .fn()
+            .mockName('element')
+            .mockReturnValue({
+              querySelector: jest.fn().mockName('querySelector'),
+            }),
         },
       };
-      spyOn(component.gridOptions.grouping, 'onGroupingSelectionChanged');
+      jest.spyOn(component.gridOptions.grouping, 'onGroupingSelectionChanged');
 
       component.gridOptions.toolbarOptions.showColumnGrouping = true;
       component.gridOptions.toolbarOptions.visible = true;
@@ -2637,24 +3131,135 @@ describe('MEPGridComponent', () => {
 
   describe('Filter Row', () => {
     it('should configure the filter row descriptions', () => {
+      const filterRowConfigurationService = TestBed.inject(FilterRowConfigurationService);
+      const translatedFilterRow: FilterRow = { operationDescriptions: { between: 'translated' } } as FilterRow;
       const fixture = TestBed.createComponent(MEPGridComponent);
       const component = fixture.componentInstance;
+
       component.gridOptions = <any>{
         columns: [],
-        toolbarOptions: { showColumnGrouping: false },
+        toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
         trimValues: false,
         filterRow: {},
       };
+
+      jest.spyOn(filterRowConfigurationService, 'performFilterRowTranslations').mockReturnValue(translatedFilterRow);
       fixture.detectChanges();
 
-      expect(component.gridOptions.filterRow.operationDescriptions.contains).toBeDefined();
-      expect(component.gridOptions.filterRow.operationDescriptions.notContains).toBeDefined();
-      expect(component.gridOptions.filterRow.operationDescriptions.startsWith).toBeDefined();
-      expect(component.gridOptions.filterRow.operationDescriptions.endsWith).toBeDefined();
-      expect(component.gridOptions.filterRow.operationDescriptions.equal).toBeDefined();
-      expect(component.gridOptions.filterRow.operationDescriptions.notEqual).toBeDefined();
-      expect(component.gridOptions.filterRow.resetOperationText).toBeDefined();
-      expect(component.gridOptions.filterRow.showAllText).toBeDefined();
+      expect(component.gridOptions.filterRow).toBe(translatedFilterRow);
+    });
+  });
+
+  describe('onGridContextMenuPreparing()', () => {
+    it('should emit the context menu preparing event', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const component = fixture.componentInstance;
+      component.gridOptions = {
+        columns: [],
+        toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
+        trimValues: false,
+        filterRow: {},
+      } as any;
+      fixture.detectChanges();
+
+      jest.spyOn(component.onContextMenuPreparing, 'emit').mockImplementation();
+      const event: ContextMenuPreparingEvent = { items: [] } as ContextMenuPreparingEvent;
+
+      component.onGridContextMenuPreparing(event);
+
+      expect(component.onContextMenuPreparing.emit).toHaveBeenCalledWith(event);
+    });
+  });
+
+  describe('Selected Items Count', () => {
+    const selectedItemsCountId = 'selectedItemsCount';
+
+    beforeEach(() => {
+      fixture = TestBed.createComponent(MEPGridComponent);
+      component = fixture.componentInstance;
+      component.gridOptions = {
+        toolbarOptions: { visible: true, items: [], reorderItems: { isVisible: false } },
+        showSelectedItemsCount: true,
+        selection: { showRowSelector: false },
+      } as any;
+      component.dxGrid = <any>{
+        instance: {
+          on: jest.fn().mockName('on'),
+          option: jest.fn().mockName('option'),
+          repaint: jest.fn().mockName('repaint'),
+          element: jest
+            .fn()
+            .mockName('element')
+            .mockReturnValue({
+              querySelector: jest.fn().mockName('querySelector'),
+            }),
+        },
+      };
+    });
+
+    it('should not show when the selected items count grid option is disabled', () => {
+      component.gridOptions.showSelectedItemsCount = false;
+      component.ngAfterViewInit();
+
+      const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+
+      expect(toolbarArgs.items).not.toEqual(
+        expect.arrayContaining([expect.objectContaining({ id: selectedItemsCountId })])
+      );
+    });
+
+    it('should be positioned in the left side of the toolbar', () => {
+      component.dxGrid.instance.getSelectedRowKeys = jest.fn().mockName('getSelectedRowKeys').mockReturnValue([]);
+      component.ngAfterViewInit();
+
+      const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+
+      const selectedItemsCountItem = toolbarArgs.items.find((i) => i.id === selectedItemsCountId);
+      expect(selectedItemsCountItem).toEqual(expect.objectContaining({ id: selectedItemsCountId, location: 'before' }));
+    });
+
+    it('should not be added as a toolbar item if it already exists', () => {
+      component.dxGrid.instance.getSelectedRowKeys = jest.fn().mockName('getSelectedRowKeys').mockReturnValue([]);
+      component.gridOptions.toolbarOptions.items = [{ id: selectedItemsCountId }];
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = jest
+        .fn()
+        .mockName('translate')
+        .mockImplementation((key) => {
+          if (key === 'mepGrid.toolbar.selectedItemsCount') {
+            return 'selected items';
+          }
+          return '';
+        });
+      component.ngAfterViewInit();
+
+      const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+
+      const selectedItemsCountItem = toolbarArgs.items.find((i) => i.id === selectedItemsCountId);
+      expect(selectedItemsCountItem).toBeDefined();
+      expect(transloco.translate).not.toHaveBeenCalled();
+    });
+
+    it('should show initially that no item is selected', () => {
+      component.dxGrid.instance.getSelectedRowKeys = jest.fn().mockName('getSelectedRowKeys').mockReturnValue([]);
+      const transloco = TestBed.inject(TranslocoService);
+      transloco.translate = jest
+        .fn()
+        .mockName('translate')
+        .mockImplementation((key) => {
+          if (key === 'mepGrid.toolbar.selectedItemsCount') {
+            return 'selected items';
+          }
+          return '';
+        });
+      const expectedLabelText = '0 selected items';
+      component.ngAfterViewInit();
+
+      const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+
+      const selectedItemsCountItem = toolbarArgs.items.find((i) => i.id === selectedItemsCountId);
+      expect(selectedItemsCountItem).toEqual(expect.objectContaining({ id: selectedItemsCountId, location: 'before' }));
+      expect(selectedItemsCountItem.text).toEqual(expectedLabelText);
     });
   });
 });

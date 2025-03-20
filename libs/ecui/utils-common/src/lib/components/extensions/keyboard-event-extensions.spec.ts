@@ -1,5 +1,3 @@
-import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
-
 describe('KeyboardEventExtensions', () => {
   it('isArrowKey() success', () => {
     const subject = new KeyboardEvent('isArrowKey', { key: 'ArrowLeft' });
@@ -9,7 +7,7 @@ describe('KeyboardEventExtensions', () => {
   it('check event key is ArrowKey', () => {
     const subject = new KeyboardEvent('isArrowKey', { key: 'ArrowLeft' });
 
-    spyOnProperty(subject, 'keyCode').and.returnValue(37);
+    Object.defineProperty(subject, 'keyCode', { get: () => 37 });
     expect(subject.isArrowKey()).toBe(true);
   });
 });

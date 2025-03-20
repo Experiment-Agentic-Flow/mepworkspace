@@ -73,7 +73,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   @Input() showSelectedItemHasNoResultsImage = false;
 
   @Output() pageChanged: EventEmitter<PageChangeParams> = new EventEmitter();
-  @Output() componentBusy: EventEmitter<boolean> = new EventEmitter();
+  @Output() componentBusyChange: EventEmitter<boolean> = new EventEmitter();
   @Output() rowDblClicked: EventEmitter<void> = new EventEmitter();
 
   private results$ = new BehaviorSubject({ data: [], pageNumber: 0, totalCount: 0 });
@@ -92,6 +92,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   private unableLoadData$ = this.unableLoadDataSubject.asObservable();
   private contentReadySubject = new BehaviorSubject<boolean>(false);
   private contentReady$ = this.contentReadySubject.asObservable();
+  private readonly noDataText: string;
 
   constructor(
     private translocoService: TranslocoService,
@@ -103,6 +104,10 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     private viewContainerRef: ViewContainerRef,
     private mepGridHelperService: MEPGridHelperService,
   ) {
+    this.noDataText = this.translocoService.translateObject(
+      'itemLibrary.trimbleContentExplorer.searchResults.noResultsText'
+    );
+
     this.trimbleContentExplorerFacade.extendedDataLoadedSuccessfully$.pipe(takeUntilDestroyed()).subscribe((value) => {
       this.extendedDataLoadedSuccessfully = value;
     });
@@ -211,10 +216,6 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
       })
     );
     this.gridOptions.errorRowEnabled = false;
-
-    this.gridOptions.noDataText = this.translocoService.translateObject(
-      'itemLibrary.trimbleContentExplorer.searchResults.noResultsText'
-    );
     this.gridOptions.wordWrapEnabled = false;
     this.gridOptions.headerFilter = {
       allowSearch: true,
@@ -233,24 +234,25 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     this.gridOptions.onContentReady = (e) => this.gridContentReady(e);
   }
 
+  clearSearchResults() {
+    if (this.gridDataSource) {
+      this.resultsGrid.dxGrid.instance.option('noDataText', '');
+      this.gridDataSource.pageIndex(0);
+      this.results$.next({ data: [], pageNumber: 0, totalCount: 0 });
+      this.gridDataSource.reload();
+    }
+  }
+
   setSearchResults(results: DiscoveryItem[]) {
     this.setPagedSearchResults(results, 1, results.length);
   }
 
   setPagedSearchResults(results: DiscoveryItem[], pageNumber: number, totalCount: number) {
-    // After changing page we immediately get a call to this function with the current page data
-    // followed by a subsequent call with the data for the page that was requested
-    //
-    // When a search is performed we receive two invocations of this method. The first has a totalCount but no data
-    // the second has the data and the totalCount. The below is a workaround for that scenario.
-    //
-    // Both of the above issues should be fixed upstream.
-    if ((results.length === 0 && totalCount > 0) || (results.length > 0 && totalCount === 0) || !this.gridDataSource) {
-      return;
-    }
-
     if (results.length > 0) {
       this.emitComponentBusy(true);
+    }
+    else {
+      this.resultsGrid.dxGrid.instance.option('noDataText', this.noDataText);
     }
 
     // Need to clear the current page index when receiving data for first page and we are not currently on the first page
@@ -277,7 +279,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
 
   private emitComponentBusy(isBusy: boolean) {
     if (!this.showBeginYourSearchImage) {
-      this.componentBusy.emit(isBusy);
+      this.componentBusyChange.emit(isBusy);
     }
   }
 

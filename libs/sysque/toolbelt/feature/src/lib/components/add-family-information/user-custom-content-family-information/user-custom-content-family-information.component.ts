@@ -27,6 +27,7 @@ import { AlertStatus, IAlert } from "../../../../../../../shared/ui/src/lib/comp
   selector: 'sysque-user-custom-content-family-information',
   templateUrl: './user-custom-content-family-information.component.html',
   styleUrl: './user-custom-content-family-information.component.scss',
+  standalone: false
 })
 export class UserCustomContentFamilyInformation implements OnInit {
   public alertStatus = AlertStatus.Warning;

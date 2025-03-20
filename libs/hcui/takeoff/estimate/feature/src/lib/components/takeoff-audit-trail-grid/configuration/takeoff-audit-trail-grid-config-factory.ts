@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Signal } from '@angular/core';
 import { CatalogTranslated } from '@hcworkspace/data-models/estimate-models';
 import { OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
@@ -10,24 +10,24 @@ import { StateService } from '../../../application-services/state.service';
 import { TakeoffAuditTrailGridNaElectricalConfig } from './takeoff-audit-trail-grid-na-electrical.config';
 import { TakeoffAuditTrailGridNaMechanicalConfig } from './takeoff-audit-trail-grid-na-mechanical.config';
 import { TakeoffAuditTrailGridUkConfig } from './takeoff-audit-trail-grid-uk.config';
+import { FeatureFlags } from '../../../../../../takeoff-flags';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable()
 export class TakeoffAuditTrailGridConfigFactory {
   isModelBased: boolean;
-  isAutomaticFittingsEnabled: boolean;
+  isAutomaticFittingsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_AutomaticFittings);
 
   constructor(
     private gridConfigNAMechancial: TakeoffAuditTrailGridNaMechanicalConfig,
     private gridConfigNAElectrical: TakeoffAuditTrailGridNaElectricalConfig,
     private gridConfigUK: TakeoffAuditTrailGridUkConfig,
     private translocoService: TranslocoService,
-    private stateService: StateService
+    private stateService: StateService,
+    private featureFlagsApi: FeatureFlagsApi,
   ) {
     this.stateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
       this.isModelBased = selectedEstimate.isModelBased;
-    });
-    this.stateService.isAutomaticFittingsEnabled$.pipe(take(1)).subscribe((isAutomaticFittingsEnabled) => {
-      this.isAutomaticFittingsEnabled = isAutomaticFittingsEnabled;
     });
   }
 
@@ -66,7 +66,7 @@ export class TakeoffAuditTrailGridConfigFactory {
         translation: this.translocoService.translate('origin.Model3D'),
       });
     }
-    if (this.isAutomaticFittingsEnabled) {
+    if (this.isAutomaticFittingsEnabled()) {
       originValues.push({
         key: Origin.Automatic,
         translation: this.translocoService.translate(`origin.${Origin.Automatic}`),

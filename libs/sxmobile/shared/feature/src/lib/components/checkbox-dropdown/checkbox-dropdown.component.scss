@@ -5,6 +5,8 @@
 
   .button-content {
     font-size: $font-size-14;
+    color: $tb_button_secondary_color;
+    font-weight: $font-weight-semi-bold;
   }
 }
 
@@ -74,7 +76,7 @@
       border: 1px solid $col_gray_4;
     }
 
-    .dropdown-checkbox-icon-checked {
+    .icon-checkbox-checked {
       border: 0;
     }
   }

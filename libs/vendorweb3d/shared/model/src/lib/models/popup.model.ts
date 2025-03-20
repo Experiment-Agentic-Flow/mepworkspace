@@ -9,7 +9,18 @@ export interface PopupConfig {
   contentClass: string;
 }
 
-export interface PopupDescription {
+export interface ReplaceFilesPopupDescription {
   fileName: string;
-  fileCount: number;
+  filesCount: number;
+}
+
+export interface ConfirmDownloadPopupDescription {
+  fileType: string;
+  filesCount: number;
+  selectedFilesCount: number;
+}
+
+export interface PopupState {
+  screenType: string;
+  visible: boolean;
 }

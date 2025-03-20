@@ -42,7 +42,7 @@ export const reducer = createReducer(
     ...state,
     isTypicalSuccessfullyCreated: false,
     isTypicalSuccessfullyUpdated: false,
-    itemsSuccesfullyAddedToTypical:false,
+    itemsSuccesfullyAddedToTypical: false,
     typicalDefinition: undefined,
     isErrorOnTypical: false,
     isExistingTypical: undefined,
@@ -58,7 +58,7 @@ export const reducer = createReducer(
   on(TypicalsActions.editTypicalSuccess, (state) => ({
     ...state,
     isTypicalSuccessfullyUpdated: true,
-    isExistingTypical: undefined
+    isExistingTypical: undefined,
   })),
   on(TypicalsActions.getTypicalDefinitionSuccess, (state, action) => ({
     ...state,

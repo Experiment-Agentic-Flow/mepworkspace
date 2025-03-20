@@ -1,12 +1,4 @@
-import { FilterData, Filters } from '../models/filter.model';
-
-export const FILTERS_DATA_MOCK: Filters = {
-  categories: ['Category1', 'Category2'],
-  manufacturers: ['Manufacturer1'],
-  materials: ['Material1', 'Material2', 'Material3'],
-  installTypes: ['Type1'],
-  productTypes: ['ProductType1'],
-};
+import { FilterData } from '../models/filter.model';
 
 export const FILTERS_DATA_EMPTY_MOCK = {
   categories: [],
@@ -108,3 +100,56 @@ export const FILTER_DATA_ADAPTED_MOCK: FilterData[] = [
     ],
   },
 ];
+
+export const FILTERS_TEST_DATA_MOCK = {
+  categories: [
+    {
+      name: 'Category1',
+      value: 'Category1',
+      count: null,
+    },
+    {
+      name: 'Category2',
+      value: 'Category2',
+      count: null,
+    },
+  ],
+  manufacturers: [
+    {
+      name: 'Manufacturer1',
+      value: 'Manufacturer1',
+      count: null,
+    },
+  ],
+  materials: [
+    {
+      name: 'Material1',
+      value: 'Material1',
+      count: null,
+    },
+    {
+      name: 'Material2',
+      value: 'Material2',
+      count: null,
+    },
+    {
+      name: 'Material3',
+      value: 'Material3',
+      count: null,
+    },
+  ],
+  installTypes: [
+    {
+      name: 'Type1',
+      value: 'Type1',
+      count: null,
+    },
+  ],
+  productTypes: [
+    {
+      name: 'ProductType1',
+      value: 'ProductType1',
+      count: null,
+    },
+  ],
+};

@@ -1,6 +1,6 @@
 import { FieldPath } from '../field/fieldpath';
-import { ChangeMethod } from './change-method';
-import { ChangeType } from './change-type';
+import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
+import { ChangeType } from '@hcworkspace/ecui/utils-common-model';
 
 export class TrackableChange {
   public baseItemId: string;

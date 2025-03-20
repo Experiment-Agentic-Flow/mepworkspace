@@ -1,7 +1,7 @@
 import { initialState, quickListReducer, SxmobileQuickListState } from './quick-list.reducer';
 import { Action } from '@ngrx/store';
 import * as QuickListActions from './quick-list.actions';
-import { QuantityUom, CUSTOM_ITEM, MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/shared/model';
+import { CUSTOM_ITEM, MOCK_PURCHASE_LIST_ITEMS, QuantityUom } from '@hcworkspace/sxmobile/shared/model';
 
 describe('Quick List Reducer', () => {
   const mockProductItem = MOCK_PURCHASE_LIST_ITEMS[0];
@@ -283,6 +283,32 @@ describe('Quick List Reducer', () => {
 
         expect(result.quickLists).toEqual(expectedQuickList);
       });
+
+      it('should add a comment of the product, empty existingList ', () => {
+        const initialStateWithProduct = {
+          ...initialState,
+          quickLists: {
+            [mockProjectId]: {
+              items: [],
+            },
+          },
+        };
+
+        const action = QuickListActions.addQuickListItemComment({
+          projectId: mockProjectId,
+          productItem: mockProductItem,
+          comment: 'comment',
+        });
+
+        const result = quickListReducer(initialStateWithProduct, action);
+        const expectedQuickList = {
+          [mockProjectId]: {
+            items: [],
+          },
+        };
+
+        expect(result.quickLists).toEqual(expectedQuickList);
+      });
     });
 
     describe('updateQuickListComment', () => {
@@ -310,6 +336,33 @@ describe('Quick List Reducer', () => {
           },
         };
 
+        expect(result.quickLists).toEqual(expectedQuickList);
+      });
+
+      it('should add a comment of the quickList, empty existingList', () => {
+        const initialStateWithProduct = {
+          ...initialState,
+          quickLists: {
+            ['2']: {
+              items: [{ ...mockProductItem }],
+              comment: 'comment',
+            },
+          },
+        };
+
+        const action = QuickListActions.updateQuickListComment({
+          projectId: mockProjectId,
+          comment: 'comment',
+        });
+
+        const result = quickListReducer(initialStateWithProduct, action);
+        const expectedQuickList = {
+          ['1']: [],
+          ['2']: {
+            items: [{ ...mockProductItem }],
+            comment: 'comment',
+          },
+        };
         expect(result.quickLists).toEqual(expectedQuickList);
       });
     });
@@ -545,6 +598,32 @@ describe('Quick List Reducer', () => {
 
       expect(result.quickLists).toEqual(expectedQuickList);
     });
+
+    it('should add a comment of the product, empty existingList', () => {
+      const initialStateWithProduct = {
+        ...initialState,
+        quickLists: {
+          [mockProjectId]: {
+            items: [],
+          },
+        },
+      };
+
+      const action = QuickListActions.updateCustomQuickListItemName({
+        projectId: mockProjectId,
+        productItem: CUSTOM_ITEM,
+        name: 'name',
+      });
+
+      const result = quickListReducer(initialStateWithProduct, action);
+      const expectedQuickList = {
+        [mockProjectId]: {
+          items: [],
+        },
+      };
+
+      expect(result.quickLists).toEqual(expectedQuickList);
+    });
   });
 
   describe('updateRequisitionName', () => {
@@ -576,6 +655,32 @@ describe('Quick List Reducer', () => {
       };
 
       expect(result.quickLists[mockProjectId]).toEqual(expectedQuickList[mockProjectId]);
+    });
+
+    it('should update an existing quickList entry with a new name value, empty existingList', () => {
+      const initialStateWithExistingQuickList = {
+        ...initialState,
+        quickLists: null,
+      };
+
+      const action = QuickListActions.updateRequisitionName({
+        projectId: mockProjectId,
+        name: 'test name',
+      });
+
+      const result = quickListReducer(initialStateWithExistingQuickList, action);
+
+      expect(result.quickLists[mockProjectId]).toEqual([]);
+    });
+  });
+
+  describe('resetState', () => {
+    it('should reset current state to initial', () => {
+      const expectedResult = { ...initialState, quickLists: null };
+      const action = QuickListActions.resetState();
+      const result = quickListReducer(initialState, action);
+
+      expect(result).toEqual(expectedResult);
     });
   });
 });

@@ -2,16 +2,14 @@ import { Guid } from 'guid-typescript';
 import { EstimateItem } from '../../data/EstimateItem';
 import { 
     EstimateItemService, MEPEstimateDto, MEPEstimateCustomPayload,
-    MEPAuditViewEstimateItemDto as TakeoffServiceEstimateItemDto,
-    TakeoffServiceEstimateItem,
     EstimateTotalsService
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { 
-    WbsDto, WbsService, WbsTypeService,
+    WbsItemDto, WbsService, WbsTypeService,
     WbsTypeDto, WbsTypeClients, WbsEstimateIntersectDto
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { EstimateItemHelper } from '../../components/estimate/helpers/EstimateItemHelper';
-import { ChangeMethod, TrackableChange } from "@hcworkspace/ecui/utils-common";
+import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 import { EstimateDataAccess } from "../../services/EstimateDataAccess";
 import { TotalsPageItem } from "../../data/totalspageitem";
 import { TotalsPageItemDto } from "../../data/totalspageitemdto";
@@ -19,7 +17,7 @@ import { TotalsPageItemDto } from "../../data/totalspageitemdto";
 class LevelInfo {
     constructor(public readonly source: WbsTypeDto) {}
     clone: WbsTypeDto;
-    wbses: {source: WbsDto, clone: WbsDto}[] = [];
+    wbses: {source: WbsItemDto, clone: WbsItemDto}[] = [];
 } 
 class HierInfo {
     // Est WT and its whole hierarchy
@@ -54,7 +52,7 @@ export class EstDataCloner {
     constructor(private readonly oldEst: MEPEstimateDto, 
       private readonly newEst: MEPEstimateDto,
       private readonly allWbsTypes: WbsTypeDto[], 
-      private readonly allWbses: WbsDto[], 
+      private readonly allWbses: WbsItemDto[], 
       private readonly wtSvc: WbsTypeService, 
       private readonly wbsSvc: WbsService, 
       private readonly eiSvc: EstimateItemService,
@@ -194,7 +192,7 @@ export class EstDataCloner {
             //console.log(`wbses`, wbses)
     
             wbses.forEach(wbs => {
-                const cloneWbs = new WbsDto();
+                const cloneWbs = new WbsItemDto();
                 Object.assign(cloneWbs, wbs);
                 // Reset id
                 cloneWbs.id = Guid.create().toString();
@@ -233,7 +231,7 @@ export class EstDataCloner {
 
         this.wtSvc.addHierarchy(hierToAdd).subscribe((addedHier) => {
             // Add cloned wbses
-            const cloneWbses: WbsDto[] = [];
+            const cloneWbses: WbsItemDto[] = [];
             hierInfo.levels.forEach(lvl => {
                 lvl.wbses.forEach(pair => cloneWbses.push(pair.clone));
             });
@@ -253,7 +251,7 @@ export class EstDataCloner {
     }
 
     // Post Wbs iteratively
-    private postWbs(start: number, cloneWbses: WbsDto[], startHier: number) {
+    private postWbs(start: number, cloneWbses: WbsItemDto[], startHier: number) {
         const wbs = cloneWbses[start];
         //console.log("postWbs", start, startHier)
 
@@ -425,7 +423,7 @@ export class EstDataCloner {
             clones.push(clone);
         });
         if (clones.length > 0) {
-            this.wbsSvc.addWbsEstimateIntersects(clones).subscribe(() => {});
+            this.wbsSvc.addOrUpdateWbsEstimateIntersects(clones).subscribe(() => {});
         }
     }
 

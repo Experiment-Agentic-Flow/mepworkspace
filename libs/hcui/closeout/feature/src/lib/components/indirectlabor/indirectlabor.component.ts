@@ -5,13 +5,14 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { Observable } from 'rxjs';
 import { take } from 'rxjs/operators';
-import { CloseoutStateService } from '../../application-services/closeout-state.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Component({
   selector: 'mep-indirectlabor',
   templateUrl: './indirectlabor.component.html',
   styleUrls: ['./indirectlabor.component.scss'],
   providers: [GridRowManagerService],
+  standalone: false
 })
 export class IndirectlaborComponent implements AfterViewInit {
   @ViewChild('indirectLaborGrid') dataGrid: DxDataGridComponent;
@@ -41,7 +42,7 @@ export class IndirectlaborComponent implements AfterViewInit {
 
   constructor(
     private closeoutFacade: CloseoutFacade,
-    private stateService: CloseoutStateService,
+    private featureFlagApi: FeatureFlagsApi,
     private gridService: GridRowManagerService<IndirectLaborCrewItemModel>,
     private translocoService: TranslocoService
   ) {
@@ -77,8 +78,8 @@ export class IndirectlaborComponent implements AfterViewInit {
   }
 
   ngAfterViewInit() {
-    this.stateService.featureFlagData$.pipe(take(1)).subscribe((featureFlagData) => {
-      if (featureFlagData.TruEst_UKLicense) {
+    this.featureFlagApi.isUkLicenseFlag$.pipe(take(1)).subscribe((isUKLicense) => {
+      if (isUKLicense) {
         this.dataGrid.instance.columnOption('burden', 'visible', false);
         this.dataGrid.instance.columnOption('fringe', 'visible', false);
         this.dataGrid.instance.columnOption('hourlyCost', 'visible', false);

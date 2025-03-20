@@ -1,4 +1,4 @@
-import { createAction, props } from '@ngrx/store';
+import { createAction, createActionGroup, emptyProps, props } from '@ngrx/store';
 import { ApplyResponse, ElectricalConnectionType, MaxDisconnectionTimeMode } from '../../../../../common/data-access/src/lib/common.models';
 import { LoadEntity, Loading, ViewLoad } from './load.models';
 
@@ -7,7 +7,7 @@ export const getLoadOptions = createAction('[Get Load Options]', props<{ project
 export const getLoadOptionsSuccess = createAction('[Load/API] Load Load Success', props<{ projectId: string, loadId: string, load: LoadEntity }>());
 export const getLoadOptionsFailure = createAction('[Load/API] Load Load Failure', props<{ error: any }>());
 
-export const updateLoadOptions = createAction('[Update Load Options]', props<{ projectId: string, loadId: string, load: ViewLoad }>());
+export const updateLoadOptions = createAction('[Update Load Options]', props<{ projectId: string, loadId: string, load: ViewLoad, loadTypeChanged: boolean }>());
 export const updateLoadOptionsSuccess = createAction('[Update Load Options] Success', props<{ load: LoadEntity }>());
 export const updateLoadOptionsFailure = createAction('[Update Load Options] Failure', props<{ error: any }>());
 
@@ -60,3 +60,8 @@ export const calculateTruePowerFailure = createAction('[Calculate Load True Powe
 export const calculateCurrent = createAction('[Calculate Load Current]');
 export const calculateCurrentSuccess = createAction('[Calculate Load Current Success]', props<{ current: number }>());
 export const calculateCurrentFailure = createAction('[Calculate Load Current Failure]', props<{ error: any }>());
+
+export const validityChecked = createAction(
+    '[Load Settings] Validity Checked',
+     props<{ isValid: boolean, validationSection:string, validationGroup:string, validationName: string }>()
+);

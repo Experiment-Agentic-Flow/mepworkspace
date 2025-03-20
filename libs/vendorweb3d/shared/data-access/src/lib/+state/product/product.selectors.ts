@@ -7,10 +7,7 @@ export const selectProductDetails = createSelector(selectProductState, (state) =
 
 export const selectProductDetailsLoading = createSelector(selectProductState, (state) => state.loading);
 
-export const selectProductDetailsError = createSelector(selectProductState, (state) => state.errorMessage);
-
 export const productQuery = {
   selectProductDetails,
-  selectProductDetailsLoading,
-  selectProductDetailsError,
+  selectProductDetailsLoading
 };

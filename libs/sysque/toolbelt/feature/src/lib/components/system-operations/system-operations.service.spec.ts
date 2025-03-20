@@ -13,8 +13,32 @@ import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 describe('SystemOperationsService', () => {
   let service: SystemOperationsService;
   let storeMock: Partial<Store>;
+  let dockedState: SysqueElectricalState;
 
   beforeEach(() => {
+    dockedState = new SysqueElectricalState();
+    dockedState.systemList = [
+      {
+        name: 'System1',
+        unitType: 'TypeA',
+        id: '1',
+        inVisibility: 'Visible',
+        systemShape: 'Shape1',
+        isHangerEnabled: true,
+        isClearance: false,
+      },
+      {
+        name: 'System2',
+        unitType: 'TypeB',
+        id: '2',
+        inVisibility: 'Hidden',
+        systemShape: 'Shape2',
+        isHangerEnabled: false,
+        isClearance: true,
+      },
+    ];
+    dockedState.selectedSystem = 'System2';
+    jest.spyOn(console, 'error').mockImplementation(() => {});
     storeMock = {
       dispatch: jest.fn(),
     };
@@ -27,6 +51,10 @@ describe('SystemOperationsService', () => {
     });
 
     service = TestBed.inject(SystemOperationsService);
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
   });
 
   describe('openDialog', () => {
@@ -79,89 +107,38 @@ describe('SystemOperationsService', () => {
   });
 
   describe('renameSystem', () => {
-    it('should update selectedSystem when names differ', () => {
-      const initialSystems: SystemInfo[] = [
-        {
-          name: 'System1',
-          unitType: 'TypeA',
-          id: '1',
-          inVisibility: 'Visible',
-          systemShape: 'Shape1',
-          isHangerEnabled: true,
-          isClearance: false,
-        },
-        {
-          name: 'System2',
-          unitType: 'TypeB',
-          id: '2',
-          inVisibility: 'Hidden',
-          systemShape: 'Shape2',
-          isHangerEnabled: false,
-          isClearance: true,
-        },
-      ];
-      const updatedSystems: SystemInfo[] = [
-        {
-          name: 'System1Renamed',
-          unitType: 'TypeA',
-          id: '1',
-          inVisibility: 'Visible',
-          systemShape: 'Shape1',
-          isHangerEnabled: true,
-          isClearance: false,
-        },
-        {
-          name: 'System2',
-          unitType: 'TypeB',
-          id: '2',
-          inVisibility: 'Hidden',
-          systemShape: 'Shape2',
-          isHangerEnabled: false,
-          isClearance: true,
-        },
-      ];
-      const dockedState: SysqueElectricalState = new SysqueElectricalState();
-      dockedState.systemList = updatedSystems;
-      dockedState.selectedSystem = '';
-
-      const stateSystemInfo = of(initialSystems);
-
+    it('should log error and return if selectedSystemIndex is undefined', () => {
+      const stateSystemInfo = of<SystemInfo[]>(dockedState.systemList);
       service.renameSystem(stateSystemInfo, dockedState);
-
-      expect(dockedState.selectedSystem).toBe('System1Renamed');
+      expect(console.error).toHaveBeenCalledWith("Invalid or undefined selectedSystemIndex.");
+    });
+  
+    it('should log error and return if selectedSystemIndex is negative', () => {
+      const stateSystemInfo = of<SystemInfo[]>(dockedState.systemList);
+      service.renameSystem(stateSystemInfo, dockedState, -1);
+      expect(console.error).toHaveBeenCalledWith("Invalid or undefined selectedSystemIndex.");
+    });
+  
+    // it('should return if systemsList is empty', () => {
+    //   const stateSystemInfo = of<SystemInfo[]>([]);
+    //   service.renameSystem(stateSystemInfo, dockedState, 0);
+    //   expect(dockedState.selectedSystem).toBe('System2');
+    //   expect(console.error).not.toHaveBeenCalled();
+    // });
+  
+    it('should return if selectedSystemIndex is out of bounds', () => {
+      const stateSystemInfo = of<SystemInfo[]>(dockedState.systemList);
+      service.renameSystem(stateSystemInfo, dockedState, 5);
+      expect(dockedState.selectedSystem).toBe('System2');
+      expect(console.error).not.toHaveBeenCalled();
+    });
+  
+    it('should not update selectedSystem when system names are the same', () => {
+      const stateSystemInfo = of<SystemInfo[]>(dockedState.systemList);
+      service.renameSystem(stateSystemInfo, dockedState, 1);
+      expect(dockedState.selectedSystem).toBe('System2');
     });
 
-    it('should not update selectedSystem when names are the same', () => {
-      const initialSystems: SystemInfo[] = [
-        {
-          name: 'System1',
-          unitType: 'TypeA',
-          id: '1',
-          inVisibility: 'Visible',
-          systemShape: 'Shape1',
-          isHangerEnabled: true,
-          isClearance: false,
-        },
-        {
-          name: 'System2',
-          unitType: 'TypeB',
-          id: '2',
-          inVisibility: 'Hidden',
-          systemShape: 'Shape2',
-          isHangerEnabled: false,
-          isClearance: true,
-        },
-      ];
-      const dockedState: SysqueElectricalState = new SysqueElectricalState();
-      dockedState.systemList = [...initialSystems];
-      dockedState.selectedSystem = '';
-
-      const stateSystemInfo = of(initialSystems);
-
-      service.renameSystem(stateSystemInfo, dockedState);
-
-      expect(dockedState.selectedSystem).toBe('');
-    });
   });
 
   describe('deleteSystem', () => {

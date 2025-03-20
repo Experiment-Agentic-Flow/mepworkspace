@@ -7,7 +7,8 @@ import { Subject } from 'rxjs';
 @Component({
   selector: 'mep-sxui-contractors-relationship-details',
   templateUrl: './relationship-details.component.html',
-  styleUrls: ['./relationship-details.component.scss']
+  styleUrls: ['./relationship-details.component.scss'],
+  standalone: false
 })
 export class RelationshipDetailsComponent implements OnInit, OnDestroy {
   @Input() rowData: Contractor;

@@ -7,7 +7,8 @@ import {
   MoreKeys,
   SnackbarService
 } from "@hcworkspace/ecui/ui-common"
-import { FieldPath, SimpleColumnInfo } from "@hcworkspace/ecui/utils-common";
+import { FieldPath } from "@hcworkspace/ecui/utils-common";
+import { SimpleColumnInfo } from "@hcworkspace/ecui/utils-common-model";
 
 export enum TableType {
   databases = "databases",
@@ -61,10 +62,7 @@ export class LabEqDbTableDefinition {
     this.initializeTitles();
     this.findState = new FindState(translation, snackbarService);
     this.columnInfos = this.createTableColumnInfos();    
-    /*
-    this.columns = columnInfos.map(ci => ci.fieldName);
-    this.columns.pop(); // remove the lastModified column
-    */
+
     this.hasCodeField = this.columnInfos.any(ci => ci.fieldName == FieldPath.nameof<LabEqItemRow>("code"));
     this.initialSortFieldName = this.columnInfos[0].fieldName;
     if (this.hasCodeField)

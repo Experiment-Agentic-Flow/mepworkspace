@@ -1,10 +1,10 @@
 import { DOWNLOAD_FILES_FEATURE_KEY, Vendorweb3dDownloadFilesState } from './download-files.reducer';
 import { getDownloadFilesState, downloadFilesQuery } from './download-files.selectors';
 import {
-  ProductDetailsFile,
   DOWNLOAD_HISTORY_PAGINATED_OBJECT,
   DOWNLOAD_HISTORY_EMPTY_STATE,
   MOCK_DOWNLOAD_FILES,
+  ScreenDownloads,
 } from '@hcworkspace/vendorweb3d/shared/model';
 
 describe('Download Files Selectors', () => {
@@ -12,10 +12,14 @@ describe('Download Files Selectors', () => {
     downloadFiles: Vendorweb3dDownloadFilesState;
   };
 
-  const MOCK_DOWNLOAD_LIST: ProductDetailsFile[] = [
-    { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
-    { id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 },
-  ];
+  const MOCK_DOWNLOAD_LIST: ScreenDownloads = {
+    items: [
+      { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
+      { id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 },
+    ],
+    screenType: null,
+    addedItemsCount: null,
+  };
 
   beforeEach(() => {
     storeState = {

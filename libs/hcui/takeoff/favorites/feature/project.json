@@ -15,11 +15,10 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
-      "options": {
-        "main": "libs/hcui/takeoff/favorites/feature/src/test.ts",
+      "executor": "@nx/jest:jest",
+      "options": {        
         "tsConfig": "libs/hcui/takeoff/favorites/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/hcui/takeoff/favorites/feature/karma.conf.js"
+        "jestConfig": "libs/hcui/takeoff/favorites/feature/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-favorites-feature"]
     }

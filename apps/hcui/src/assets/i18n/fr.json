@@ -57,9 +57,9 @@
     "multiplier": "Facteur",
     "changeMultiplier": "Modifier le facteur",
     "changeDiscountMultiplier": "Modifier le facteur de réduction",
-    "discountMultiplierGreater": "Le facteur de réduction doit être un nombre supérieur ou égal à 0",
+    "discountMultiplierGreater": "La valeur doit être comprise entre 0 et 10",
     "discountMultiplierARequiredValue": "Le facteur de réduction est une valeur requise",
-    "netPrice": "Le prix net doit être compris entre 0,00 et 99999,00",
+    "netPrice": "Prix net défini doit être un nombre supérieur ou égal à 0.00",
     "netPriceARequiredValue": "Le prix net est une valeur requise",
     "laborGreater": "La main d'œuvre doit être une valeur égale à 0,0 ou plus",
     "laborNumber": "La main d'œuvre doit être un nombre",
@@ -561,6 +561,7 @@
     "auditTrail": "Liste d'articles",
     "favoritesTakeoff": "Favoris",
     "assembliesTakeoff": "Assemblages",
+    "designationsTakeoff": "Désignations",
     "estimateAssembliesTakeoff": "Assemblages d’estimation",
     "library": "Bibliothèque",
     "customItemText": "Articles personnalisés",
@@ -678,6 +679,7 @@
       "note": "Note",
       "highlighter": "Surligneur",
       "freeHandHighlighter": "Surligneur à main levée",
+      "pen": "Stylo",
       "linkedView": "Vue associée",
       "count": "Nombre",
       "length": "Longueur",
@@ -989,6 +991,7 @@
     "deleteTag": "Supprimer une étiquette",
     "tagName": "Nom de l'étiquette",
     "selectTagToDelete": "Pour supprimer une étiquette, sélectionnez une ligne",
+    "noTagsFound": "Pas d'étiquettes trouvées",
     "treeNames": {
       "Work Breakdown": "Subdivision",
       "WorkBreakdown2": "Système",
@@ -997,7 +1000,6 @@
       "emptyCategory": "Veuillez ajouter une étiquette à cette catégorie"
     },
     "workBreakdownSelection": {
-      "workBreakdownSection": "Subdivision",
       "workBreakdownPlaceholder": "Filtrer ou ajouter un nouvelle étiquette",
       "selectPlaceholder": "Sélectionner une étiquette",
       "manageWorkBreakdownOption": "Gérer les groupes de subdivision",

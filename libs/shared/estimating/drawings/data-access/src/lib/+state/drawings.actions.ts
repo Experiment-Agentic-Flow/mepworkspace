@@ -53,7 +53,7 @@ export const convertDrawingSuccess = createAction('[Drawings] Convert Drawing Su
 
 export const drawingCreated = createAction(
   '[Drawings] Convert Page Success',
-  props<{ drawingId: string; estimateId: string; isFileConverted: boolean }>()
+  props<{ documentId: string; drawingId: string; estimateId: string; isFileConverted: boolean }>()
 );
 
 export const drawingsLoadError = createAction('[Drawings] Drawings Load Error', props<{ error: any }>());
@@ -163,21 +163,22 @@ export const convertDrawings = createAction(
   props<{ totalDrawingsToConvert: number }>()
 );
 
-export const resetConvertDrawings = createAction(
-  '[Drawings] Reset Convert Drawings'  
+export const resetTotalDrawingsToConvert = createAction(
+  '[Drawings] Reset Total Drawings to Convert',
 );
 
-export const createDrawingVersion = createAction(
-  '[Drawings] Create Drawing Version',
-  props<{ originalDrawingId: string; revisedDrawingId: string; revisedDrawingMatrix: TransformMatrix }>()
+export const resetDrawingsConverted = createAction(
+  '[Drawings] Reset Drawings Converted'
+);
+
+export const dismissFailedConversionSummary = createAction(
+  '[Drawings] Dismiss Failed Conversion Summary'
 );
 
 export const createDrawingVersionSuccess = createAction(
   '[Drawings] Create Drawing Version Success',
   props<{ activeVersionId: string; inactiveVersionId: string }>()
 );
-
-export const createDrawingVersionError = createAction('[Drawings] Create Drawing Version Error');
 
 export const editDrawingStatus = createAction(
   '[Drawings] Edit Drawing Status',

@@ -9,6 +9,7 @@ import { MockService } from 'ng-mocks';
 import { EMPTY } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { CreateEditLayerTemplateComponent } from './create-edit-layer-template.component';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('CreateEditLayerTemplateComponent', () => {
   let component: CreateEditLayerTemplateComponent;
@@ -35,8 +36,8 @@ describe('CreateEditLayerTemplateComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
         FormsModule,
         ReactiveFormsModule.withConfig({ warnOnNgModelWithFormControl: 'never' }),
@@ -272,7 +273,7 @@ describe('CreateEditLayerTemplateComponent', () => {
 
       component.onSaveLayerTemplate();
 
-      expect(layersFacade.createLayerTemplate).toHaveBeenCalledOnceWith({
+      expect(layersFacade.createLayerTemplate).toHaveBeenCalledExactlyOnceWith({
         name: 'name',
         metadata: {
           description: 'description',
@@ -317,7 +318,7 @@ describe('CreateEditLayerTemplateComponent', () => {
 
       component.onSaveLayerTemplate();
 
-      expect(layersFacade.updateLayerTemplate).toHaveBeenCalledOnceWith({
+      expect(layersFacade.updateLayerTemplate).toHaveBeenCalledExactlyOnceWith({
         id: 'layerTemplateId',
         name: 'name',
         metadata: {
@@ -364,7 +365,7 @@ describe('CreateEditLayerTemplateComponent', () => {
 
       component.onSaveLayerTemplate();
 
-      expect(layersFacade.updateLayerTemplate).toHaveBeenCalledOnceWith({
+      expect(layersFacade.updateLayerTemplate).toHaveBeenCalledExactlyOnceWith({
         id: 'layerTemplateId',
         name: 'name',
         metadata: {
@@ -422,17 +423,20 @@ describe('CreateEditLayerTemplateComponent', () => {
     it('should scroll down layers table', fakeAsync(() => {
       createComponent();
 
-      const scrollToSpy = spyOn(component.layersTableBody.nativeElement, 'scrollTo');
+      Object.assign(component.layersTableBody.nativeElement, {
+        scrollTo: jest.fn(),
+      });
+      const scrollToSpy = jest.spyOn(component.layersTableBody.nativeElement, 'scrollTo');
 
       tick(1);
 
-      scrollToSpy.calls.reset();
+      scrollToSpy.mockReset();
 
       component.addLayerControl();
 
       tick(1);
 
-      expect(scrollToSpy).toHaveBeenCalledOnceWith(0, component.layersTableBody.nativeElement.scrollHeight);
+      expect(scrollToSpy).toHaveBeenCalledExactlyOnceWith(0, component.layersTableBody.nativeElement.scrollHeight);
     }));
   });
 });

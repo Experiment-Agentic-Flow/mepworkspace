@@ -1,11 +1,11 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ChangeHistoryRowComponent } from './change-history-row.component';
-import { ChangeType, UtilsCommonModule } from '@hcworkspace/ecui/utils-common'; 
-import { ChangeHistoryRow, ChangeHistoryRowEntry } from './change-history-row'; 
+import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common'; 
+import { ChangeType, ChangeHistoryRow, ChangeHistoryRowEntry } from '@hcworkspace/ecui/utils-common-model'; 
  
 describe(ChangeHistoryRowComponent.name, () => { 
     let component: ChangeHistoryRowComponent; 

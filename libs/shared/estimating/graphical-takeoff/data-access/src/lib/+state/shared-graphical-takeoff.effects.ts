@@ -3,6 +3,7 @@ import * as LayersActions from '@hcworkspace/shared/estimating/annotation-layers
 import * as StylesActions from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
+import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
   DrawingsFacade,
@@ -264,17 +265,31 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
     { dispatch: false }
   );
 
+  renameCurrentDrawing$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SharedGraphicalTakeoffActions.renameCurrentDrawing),
+        withLatestFrom(this.drawingsFacade.renameContext$),
+        map(([_, renameContext]) => {
+          this.autoRenameApi.cancelAutoRename();
+          this.drawingsFacade.setRenameDrawingContext(renameContext === 'none' ? 'chooseManualOrAuto' : 'none');
+        })
+      ),
+    { dispatch: false }
+  );
+
   constructor(
     private readonly actions$: Actions,
-    private store: Store<any>,
     private readonly annotationsFacade: AnnotationsFacade,
     private readonly autocountFacade: AutocountFacade,
+    private readonly autoRenameApi: AutoRenameApi,
     private readonly canvasManager: CanvasManager,
     private readonly drawingsFacade: DrawingsFacade,
     private readonly estimatesFacade: EstimatesFacade,
     private readonly sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private readonly toastService: MepToastService,
-    private readonly translocoService: TranslocoService
+    private readonly translocoService: TranslocoService,
+    private store: Store<any>
   ) {}
 
   ngrxOnInitEffects(): Action {

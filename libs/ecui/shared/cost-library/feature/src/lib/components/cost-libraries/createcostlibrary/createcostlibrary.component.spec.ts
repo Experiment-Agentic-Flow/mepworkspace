@@ -9,7 +9,6 @@ import {
   CostCenter,
   CostLibrariesFacade,
   CostLibraryService,
-  SystemwbsesFacade,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { ChipComponent, ChipItem, ChipWbsBoxComponent, InputLabelComponent, KeyboardEventKey, PrimaryButtonComponent, TextInputComponent, TextInputErrorComponent } from '@hcworkspace/ecui/ui-common';
@@ -21,6 +20,7 @@ import { MockComponent } from 'ng-mocks';
 import { TestScheduler } from 'rxjs/testing';
 import { CostLibraryComponent } from '../../../containers/cost-library/cost-library.component';
 import { CreateCostlibraryComponent } from './createcostlibrary.component';
+import { WbsLoadSaveServiceStub, WbsLoadSaveService } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 describe(CreateCostlibraryComponent.name, () => {
   let component: CreateCostlibraryComponent;
@@ -32,13 +32,6 @@ describe(CreateCostlibraryComponent.name, () => {
   });
 
   beforeEach(async() => {
-    const systemWbsesFacadeStub = <any>{
-      get allSystemWbses$() {
-        return of([]);
-      },
-
-      loadAllSystemWbses() { }
-    };
 
     const costLibraryServiceStub = <any>{
       createCostLibrary(costLibrary: any) {
@@ -89,7 +82,7 @@ describe(CreateCostlibraryComponent.name, () => {
         { provide: Store },
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
         { provide: CostLibrariesFacade, useFactory: () => costLibrariesFacadestub },
-        { provide: SystemwbsesFacade, useFactory: () => systemWbsesFacadeStub }
+        WbsLoadSaveServiceStub.provide(),
       ]
     }).compileComponents();
   });
@@ -106,8 +99,8 @@ describe(CreateCostlibraryComponent.name, () => {
 
   describe('onInit', () => {
     it('should assign systemwbses observables.', () => {
-      const systemWbsesFacadeStub = TestBed.inject(SystemwbsesFacade);
-      spyOnProperty(systemWbsesFacadeStub, 'allSystemWbses$').and.returnValue(
+      const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
+      spyOn(wbsLoadSaveStub, 'getWbsHierarchies').and.returnValue(
         of([
           { isOnline: true, wbsTypeClient: WbsTypeClients.system, name: 'name1' },
           { isOnline: true, wbsTypeClient: WbsTypeClients.system, name: 'name2' }
@@ -118,7 +111,7 @@ describe(CreateCostlibraryComponent.name, () => {
       const subject = testFixture.componentInstance;
       testFixture.detectChanges();
 
-      expect(subject.systemWbsTypes).toBeTruthy();
+      expect(subject.wbsHierarchies).toBeTruthy();
     });
 
     it('should assign costlibraries observables.', () => {
@@ -216,8 +209,8 @@ describe(CreateCostlibraryComponent.name, () => {
     component.onTogglePlaceholder([{ id: '1' } as ChipItem]);
     component.name.value = 'test';
     component.costCenters = [{ id: '1', name: 'east' }, { id: '2', name: 'west' }];
-    component.selectedSystemWbsTypes({ id: '1', isSelected: true } as ChipItem);
-    component.selectedSystemWbsTypes({ id: '2', isSelected: true } as ChipItem);
+    component.selectedWbsChip({ id: '1', isSelected: true } as ChipItem);
+    component.selectedWbsChip({ id: '2', isSelected: true } as ChipItem);
     component.enableOrDisableButtons = true;
 
     costLibraryService = TestBed.inject(CostLibraryService);
@@ -286,13 +279,13 @@ describe(CreateCostlibraryComponent.name, () => {
 
   it('should select available system wbses to create for cost library', () => {
     const item = { id: '1', isSelected: true } as ChipItem;
-    component.selectedSystemWbsTypes(item);
+    component.selectedWbsChip(item);
     expect(item.isSelected).toBeTruthy();
   });
 
   it('unselect the selected system wbses to create for cost library', () => {
     const item = { id: '1', isSelected: false } as ChipItem;
-    component.selectedSystemWbsTypes(item);
+    component.selectedWbsChip(item);
     expect(item.isSelected).toBeFalsy();
   });
 

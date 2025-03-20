@@ -1,7 +1,7 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { AppComponent } from './app.component';
 import { RouterTestingModule } from '@angular/router/testing';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { MockComponent, MockService } from 'ng-mocks';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -17,11 +17,17 @@ import { NavigationEnd, Router } from '@angular/router';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { Directive, ElementRef, Input, Renderer2 } from '@angular/core';
-import ValueChangedEvent = DevExpress.ui.dxDropDownBox.ValueChangedEvent;
 import { SidebarComponent } from './sidebar/sidebar.component';
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
+import { environment } from '../environments/environment';
+import { SxmobileRequisitionsFacade } from '@hcworkspace/sxmobile/requisitions/data-access';
+import { SwUpdate, VersionEvent } from '@angular/service-worker';
+import ValueChangedEvent = DevExpress.ui.dxDropDownBox.ValueChangedEvent;
 
-@Directive({ selector: '[mepSpinner]' })
+@Directive({
+  selector: '[mepSpinner]',
+  standalone: false
+})
 class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
   @Input() mepSpinnerSize;
@@ -32,14 +38,30 @@ describe('AppComponent', () => {
   let fixture: ComponentFixture<AppComponent>;
   let projectsFacade: SxmobileProjectsFacade;
   let quickListFacade: SxmobileQuickListFacade;
+  let requisitionsFacade: SxmobileRequisitionsFacade;
   let renderer2: Renderer2;
   let elementRef: ElementRef;
+  let mockMepAuthenticateFacade: Partial<MepAuthenticateFacade>;
+  let mockAptrinsicService: Partial<AptrinsicService>;
+  let mockSwUpdate: Partial<SwUpdate>;
+
+  const windowMatchMediaMock = jest.fn().mockImplementation((query) => {
+    return {
+      matches: query === '(orientation: landscape)',
+      media: query,
+      onchange: null,
+      addListener: jest.fn(),
+      removeListener: jest.fn(),
+      addEventListener: jest.fn(),
+      removeEventListener: jest.fn(),
+      dispatchEvent: jest.fn(),
+    };
+  });
 
   const mockProjects: ProcurementProject[] = [
     {
       id: '1',
       projectName: 'Westminster Building',
-      managerName: 'Tom Green',
       formattedAddress: '123 A St. Beverly Hills, CA 90210',
       createdAt: new Date('01 July 2001').toDateString(),
       startDate: new Date('17 July 2001').toDateString(),
@@ -47,7 +69,6 @@ describe('AppComponent', () => {
     {
       id: '2',
       projectName: 'Children’s Hospital #223',
-      managerName: 'Tom Green',
       formattedAddress: '123 Hospital ln., Cambridge, AL, 89098',
       createdAt: new Date('01 July 2001').toDateString(),
       startDate: new Date('17 July 2001').toDateString(),
@@ -77,6 +98,14 @@ describe('AppComponent', () => {
     const mockElement = document.createElement('div');
     mockElement.innerHTML = '<div id="quick-list"></div>';
 
+    mockMepAuthenticateFacade = {
+      sessionToken$: new Subject<SessionToken>(),
+      authenticatedLogin: jest.fn(),
+    };
+    mockAptrinsicService = {
+      initializeGainsight: jest.fn(),
+    };
+
     projectsFacade = MockService(SxmobileProjectsFacade, {
       allUserProjects$: of(),
       allUserProjectsItems$: of(),
@@ -88,6 +117,17 @@ describe('AppComponent', () => {
       setActiveQuickList: jest.fn(),
       getQuickLists$: of(),
     });
+
+    requisitionsFacade = MockService(SxmobileRequisitionsFacade, {
+      setActiveTabId: jest.fn(),
+    });
+
+    mockSwUpdate = {
+      isEnabled: true,
+      versionUpdates: of({ type: 'VERSION_READY' } as VersionEvent),
+      activateUpdate: jest.fn(() => Promise.resolve(true)),
+      checkForUpdate: jest.fn(() => Promise.resolve(true)),
+    };
 
     await TestBed.configureTestingModule({
       imports: [
@@ -139,6 +179,7 @@ describe('AppComponent', () => {
           useFactory: () => MockService<NavigationStateService>(NavigationStateService, navigationStateServiceStub),
         },
         { provide: SxmobileProjectsFacade, useValue: projectsFacade },
+        { provide: SxmobileRequisitionsFacade, useValue: requisitionsFacade },
         { provide: SxmobileQuickListFacade, useValue: quickListFacade },
         {
           provide: Renderer2,
@@ -151,8 +192,13 @@ describe('AppComponent', () => {
           },
         },
         { provide: ElementRef, useValue: { nativeElement: mockElement } },
+        { provide: MepAuthenticateFacade, useValue: mockMepAuthenticateFacade },
+        { provide: AptrinsicService, useValue: mockAptrinsicService },
+        { provide: SwUpdate, useValue: mockSwUpdate },
       ],
     }).compileComponents();
+
+    jest.spyOn(window, 'alert').mockImplementation(() => true);
 
     fixture = TestBed.createComponent(AppComponent);
     component = fixture.componentInstance;
@@ -160,8 +206,21 @@ describe('AppComponent', () => {
     elementRef = TestBed.inject(ElementRef);
   });
 
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
   it('should create the app', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should initialize Gainsight with aptrinsic key on ngOnInit', () => {
+    const testToken: SessionToken = { expires: new Date(Date.now() + 3600000).toISOString() } as any;
+    mockMepAuthenticateFacade.sessionToken$ = of(testToken);
+
+    component.ngOnInit();
+
+    expect(mockAptrinsicService.initializeGainsight).toHaveBeenCalledWith(environment.aptrinsicKey);
   });
 
   it('should return truncated searchPlaceholderTxt when in mobile view', () => {
@@ -178,6 +237,46 @@ describe('AppComponent', () => {
     component['searchPlaceholderTxt'] = searchPlaceholderTxt;
 
     expect(component.searchPlaceholder).toEqual(searchPlaceholderTxt);
+  });
+
+  describe('ngOnInit', () => {
+    it('should call handleVersionUpdates and schedulePeriodicUpdateChecks when swUpdate.isEnabled is true', () => {
+      const handleVersionUpdatesSpy = jest.spyOn(fixture.componentInstance, 'handleVersionUpdates');
+      const schedulePeriodicUpdateChecksSpy = jest.spyOn(fixture.componentInstance, 'schedulePeriodicUpdateChecks');
+
+      fixture.componentInstance.ngOnInit();
+
+      expect(handleVersionUpdatesSpy).toHaveBeenCalled();
+      expect(schedulePeriodicUpdateChecksSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('handleVersionUpdates', () => {
+    it('should show an alert and reload the page when a new version is ready', async () => {
+      jest.spyOn(window, 'alert').mockImplementation(() => {});
+      Object.defineProperty(window, 'location', {
+        value: { reload: jest.fn() },
+        writable: true,
+      });
+
+      await fixture.componentInstance.handleVersionUpdates();
+
+      expect(window.alert).toHaveBeenCalledWith('A new version is available. The page will now reload.');
+      expect(window.location.reload).toHaveBeenCalled();
+    });
+  });
+
+  describe('schedulePeriodicUpdateChecks', () => {
+    it('should call swUpdate.checkForUpdate periodically', (done) => {
+      const checkForUpdateSpy = jest.spyOn(mockSwUpdate, 'checkForUpdate');
+
+      fixture.componentInstance.schedulePeriodicUpdateChecks();
+
+      setTimeout(() => {
+        expect(checkForUpdateSpy).toHaveBeenCalled();
+        done();
+      }, 100);
+    });
   });
 
   describe('Project dropdown change', () => {
@@ -289,7 +388,11 @@ describe('AppComponent', () => {
         {} as any,
         {} as any,
         {} as any,
+        {} as any,
+        {} as any,
         mockActivatedRoute,
+        {} as any,
+        {} as any,
         {} as any,
         {} as any
       );
@@ -324,7 +427,11 @@ describe('AppComponent', () => {
       component = new AppComponent(
         {} as any,
         {} as any,
+        {} as any,
         mockProjectsFacade,
+        {} as any,
+        {} as any,
+        {} as any,
         {} as any,
         {} as any,
         {} as any,
@@ -369,7 +476,19 @@ describe('AppComponent', () => {
         },
       } as any as ElementRef;
 
-      component = new AppComponent({} as any, {} as any, {} as any, {} as any, {} as any, {} as any, {} as any);
+      component = new AppComponent(
+        {} as any,
+        {} as any,
+        {} as any,
+        {} as any,
+        {} as any,
+        {} as any,
+        {} as any,
+        {} as any,
+        {} as any,
+        {} as any,
+        {} as any
+      );
     });
 
     it('should call searchSubject with event value when search input is not empty', () => {
@@ -405,6 +524,8 @@ describe('AppComponent', () => {
   describe('mobileView', () => {
     it('should set mobileView to true when window width is less than DeviceWidth.cardViewMobileMaxWidth', () => {
       Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 500 });
+      Object.defineProperty(window, 'innerHeight', { writable: true, configurable: true, value: 400 });
+      window.matchMedia = windowMatchMediaMock;
       window.dispatchEvent(new Event('resize'));
 
       component.onResize();
@@ -414,6 +535,8 @@ describe('AppComponent', () => {
 
     it('should set mobileView to false when window width is greater than or equal to DeviceWidth.cardViewMobileMaxWidth', () => {
       Object.defineProperty(window, 'innerWidth', { writable: true, configurable: true, value: 1024 });
+      Object.defineProperty(window, 'innerHeight', { writable: true, configurable: true, value: 750 });
+      window.matchMedia = windowMatchMediaMock;
       window.dispatchEvent(new Event('resize'));
 
       component.onResize();

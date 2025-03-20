@@ -8,12 +8,13 @@ export const enum ComboTitleCaps {
 
 // It's a combo bar w/ search and title/editor
 @Component({
-    // tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
     selector: 'combo-title',
     templateUrl: './combo-title.component.html',
     styleUrls: [
         "./combo-title.component.css"
-    ]
+    ],
+  standalone: false
 })
 export class ComboTitleComponent {
     @Input() title: string;

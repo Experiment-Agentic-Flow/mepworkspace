@@ -2,20 +2,27 @@ import { Directive, Input } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder } from '@angular/forms';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoModule, TranslocoTestingModule } from '@ngneat/transloco';
-import { AngularSvgIconModule } from 'angular-svg-icon';
-import { DxSelectBoxModule } from 'devextreme-angular';
-import { MockModule, MockService } from 'ng-mocks';
+import { SvgIconComponent } from 'angular-svg-icon';
+import { DxSelectBoxComponent } from 'devextreme-angular';
+import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { NewLayerComponent } from './new-layer.component';
 
-@Directive({ selector: '[formGroup]' })
+@Directive({
+  selector: '[formGroup]',
+  standalone: false,
+})
 class FormGroupStubDirective {
   @Input() formGroup;
 }
 
-@Directive({ selector: '[mepUniqueItemName]' })
+@Directive({
+  selector: '[mepUniqueItemName]',
+  standalone: false,
+})
 class UniqueItemNameStubDirective {
   @Input('mepUniqueItemName') originalName;
   @Input('sourceListToCompare') sourceList$;
@@ -44,17 +51,22 @@ describe('NewLayerComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [MockModule(DxSelectBoxModule), 
+      imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        MockModule(AngularSvgIconModule.forRoot())
       ],
-      declarations: [NewLayerComponent, FormGroupStubDirective, UniqueItemNameStubDirective],
+      declarations: [
+        NewLayerComponent,
+        FormGroupStubDirective,
+        UniqueItemNameStubDirective,
+        MockComponent(DxSelectBoxComponent),
+        MockComponent(SvgIconComponent),
+      ],
       providers: [
         { provide: StateService, useValue: stateService },
         { provide: LayersFacade, useValue: layersFacade },

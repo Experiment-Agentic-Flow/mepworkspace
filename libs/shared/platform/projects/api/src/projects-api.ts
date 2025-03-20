@@ -1,5 +1,5 @@
 import { Observable } from 'rxjs';
-import { ProjectResponse } from '../../model/src';
+import { FileProcessingStatus, ProjectResponse, ValidFileProcessingFormats } from '../../model/src';
 
 /**
  * `ProjectsApi` - Defines state and operations that are exposed as part of the libraries public interface
@@ -10,6 +10,9 @@ export abstract class ProjectsApi {
    * user has tried to get the project.
    */
   abstract deletedProjectsIds$: Observable<string[]>;
+
+  abstract selectedProject$: Observable<ProjectResponse>;
+
 
   /**
    * Emits ids of projects where the user does not have permissions (probably not invited to the project). A project id
@@ -30,4 +33,10 @@ export abstract class ProjectsApi {
    * Sets the selected project in state to a project with no access
    * */
   abstract setProjectWithoutAccess(projectId: string): void;
+  
+  abstract loadCustomerProjects(): void
+
+  abstract selectProject(projectId): void
+
+  abstract getFileProcessingStatus(fieldId: string, format: ValidFileProcessingFormats): Observable<FileProcessingStatus>
 }

@@ -13,7 +13,8 @@ export const TakeoffItemsComponentConsts = {
 @Component({
   selector: 'twineworkspace-takeoff-items',
   templateUrl: './takeoff-items.component.html',
-  styleUrls: ['./takeoff-items.component.scss']
+  styleUrls: ['./takeoff-items.component.scss'],
+  standalone: false
 })
 export class TakeoffItemsComponent implements OnInit {
   @ViewChild('descriptionInput') descriptionInput: TextInputComponent;
@@ -41,10 +42,6 @@ export class TakeoffItemsComponent implements OnInit {
     this.item.descriptionLogic.validateKey = () => this.validateItemKey();
   }
 
-  // get backgroundColor(): string {
-  //   return this.item.isRowSelected ? '#cfe1ee' : '';
-  // }
-
   removeTakeoffItem(item: AddEstimateTakeoffItem) {
     this.TakeoffItemRemoveEvent.emit(item);
   }
@@ -68,10 +65,10 @@ export class TakeoffItemsComponent implements OnInit {
     }
   }
 
-  saveChanges() {
+  descriptionEditingComplete() {
     if (!this.item.descriptionLogic.hasError) {
       this.item.onEditDesc = false;
-      if (this.item instanceof ItemDto || this.item instanceof AssemblyDto)
+      if (this.item.isAssembly || this.item.isItem)
         this.item.description = this.item.descriptionLogic.value;
     }
 
@@ -134,27 +131,8 @@ export class TakeoffItemsComponent implements OnInit {
   }
 
   onItemRowFocus() {
-    //this.item.isRowSelected = true;
     this.selectSingleItem(this.item);
-
-    // no! - do not set focus to the description text input when the Takeoff item is selected !
-    // setTimeout(() => {
-    //   if (this.descriptionInput && this.descriptionInput.input && this.descriptionInput.input.nativeElement) {
-    //     this.descriptionInput.input.nativeElement.focus();
-    //   }
-    // }, 0);
   }
-
-
-  //May use in future
-  // get itemHasError(): boolean {
-  //   let item = this.items.find(i => i.descriptionLogic.hasError);
-  //   if (item) {
-  //     return true;
-  //   } else {
-  //     return false;
-  //   }
-  // }
 
   // Duplicate
   duplicateTakeoffItem(item: AddEstimateTakeoffItem) {

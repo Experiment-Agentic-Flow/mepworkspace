@@ -3,7 +3,9 @@ import { Injectable, Component } from "@angular/core";
 
 @Injectable()
 @Component({
-    template: ''})
+  template: '',
+  standalone: false
+})
 export class RedirectGuard implements CanActivate {
 
   constructor() {}

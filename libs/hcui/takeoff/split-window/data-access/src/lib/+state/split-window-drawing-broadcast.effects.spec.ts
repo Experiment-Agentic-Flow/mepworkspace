@@ -152,8 +152,8 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
   describe('broadcastStartDeleteTakeoff$', () => {
     it('should publish broadcastStartDeleteTakeoff action when updateScale action has been dispatched', () => {
       const action = SplitWindowDrawingActions.startDeleteTakeoff({
-        estimateLineItemId: 'estimateLineItemId',
-        annotationGroupId: 'annotationGroupId',
+        estimateLineItemIdList: ['estimateLineItemId'],
+        annotationGroupIdList: ['annotationGroupId'],
         estimateId: 'estimateId',
       });
 
@@ -163,8 +163,8 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
       expect(actions$).toSatisfyOnFlush(() => {
         expect(broadcastService.publish).toHaveBeenCalledWith(
           SplitWindowDrawingBroadcastActions.broadcastStartDeleteTakeoff({
-            estimateLineItemId: 'estimateLineItemId',
-            annotationGroupId: 'annotationGroupId',
+            estimateLineItemIdList: ['estimateLineItemId'],
+            annotationGroupIdList: ['annotationGroupId'],
             estimateId: 'estimateId',
           })
         );
@@ -442,7 +442,7 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
 
   describe('isWindowDrawingDisabled$', () => {
     [true, false].forEach((testCase) => {
-      it(`should publish SplitWindowDrawingBroadcastActions.broadcastSetIsWindowDrawingDisabled with ${testCase} when isWindowDrawingDisabled is dispached`, () => { 
+      it(`should publish SplitWindowDrawingBroadcastActions.broadcastSetIsWindowDrawingDisabled with ${testCase} when isWindowDrawingDisabled is dispached`, () => {
         actions$ = hot('a', {
           a: SplitWindowDrawingActions.setIsWindowDrawingDisabled({ isWindowDrawingDisabled: testCase }),
         });

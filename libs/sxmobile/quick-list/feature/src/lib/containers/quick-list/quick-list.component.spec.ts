@@ -1,16 +1,20 @@
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { QuickListComponent } from './quick-list.component';
-import { MockService } from 'ng-mocks';
-import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { EMPTY, of } from 'rxjs';
-import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, ElementRef, Input } from '@angular/core';
-import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
-import { CUSTOM_ITEM } from '@hcworkspace/sxmobile/shared/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
+import { CUSTOM_ITEM, ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { QuickListComponent } from './quick-list.component';
 
-@Directive({ selector: '[mepSpinner]' })
+@Directive({
+  selector: '[mepSpinner]',
+  standalone: false,
+})
 class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
   @Input() mepSpinnerSize;
@@ -20,31 +24,53 @@ describe('QuickListComponent', () => {
   let component: QuickListComponent;
   let fixture: ComponentFixture<QuickListComponent>;
 
+  const mockProductItems: ProductItem[] = [
+    {
+      id: '1',
+      productName: 'Product 1',
+      quantity: 1,
+    },
+    {
+      id: '2',
+      productName: 'Product 2',
+      quantity: 2,
+    },
+  ];
+
   const mockProjects: ProcurementProject[] = [
     {
       id: '1',
       projectName: 'Westminster Building',
-      managerName: 'Tom Green',
       formattedAddress: '123 A St. Beverly Hills, CA 90210',
       createdAt: new Date('01 July 2001').toDateString(),
       startDate: new Date('17 July 2001').toDateString(),
       formattedDeliveryAddresses: ['Address 1', 'Address 2'],
+      deliveryAddresses: [
+        {
+          id: 'id-1',
+          formattedString: 'Address 1',
+        },
+      ],
     },
     {
       id: '2',
       projectName: 'Westminster Building',
-      managerName: 'Tom Green',
       formattedAddress: '123 A St. Beverly Hills, CA 90210',
       createdAt: new Date('01 July 2001').toDateString(),
       startDate: new Date('17 July 2001').toDateString(),
       formattedDeliveryAddresses: ['Address 1'],
+      deliveryAddresses: [
+        {
+          id: 'id-2',
+          formattedString: 'Address 2',
+        },
+      ],
     },
   ];
 
   const mockProjectWithoutAddresses = {
     id: '3',
     projectName: 'Westminster Building',
-    managerName: 'Tom Green',
     formattedAddress: '123 A St. Beverly Hills, CA 90210',
     createdAt: new Date('01 July 2001').toDateString(),
     startDate: new Date('17 July 2001').toDateString(),
@@ -70,6 +96,9 @@ describe('QuickListComponent', () => {
       getQuickLists$: EMPTY,
     });
 
+    const mepToastService = MockService(MepToastService);
+    spyOnAllFunctions(mepToastService);
+
     await TestBed.configureTestingModule({
       imports: [FormsModule, ReactiveFormsModule],
       declarations: [QuickListComponent, MepSpinnerDirectiveStub],
@@ -84,6 +113,7 @@ describe('QuickListComponent', () => {
           provide: SxmobileQuickListFacade,
           useFactory: () => quickListFacadeStub,
         },
+        { provide: MepToastService, useValue: mepToastService },
       ],
     }).compileComponents();
 
@@ -98,6 +128,27 @@ describe('QuickListComponent', () => {
     const component = fixture.componentInstance;
 
     expect(component).toBeTruthy();
+  });
+
+  describe('isSubmitDisabled', () => {
+    it('should get isSubmitDisabled false', () => {
+      component.quickList = mockProductItems;
+      const res = component.isSubmitDisabled;
+      expect(res).toBeFalsy();
+    });
+
+    it('should get isSubmitDisabled true', () => {
+      component.quickList = [
+        ...mockProductItems,
+        {
+          id: '3',
+          productName: 'Product 3',
+          quantity: 0,
+        },
+      ];
+      const res = component.isSubmitDisabled;
+      expect(res).toBeTruthy();
+    });
   });
 
   describe('goToProject', () => {
@@ -232,10 +283,8 @@ describe('QuickListComponent', () => {
         projectsFacade.selectedProject$.subscribe((project) => {
           expect(component.showSpinner).toBe(true);
           expect(component.selectedProject).toEqual(mockProject);
-          expect(component.formattedAddresses).toEqual(mockProject.formattedDeliveryAddresses);
-          expect(component.form.get('deliverTo')?.setValue).toHaveBeenCalledWith(
-            mockProject.formattedDeliveryAddresses[0]
-          );
+          expect(component.deliveryAddresses).toEqual(mockProject.deliveryAddresses);
+          expect(component.form.get('deliverTo')?.setValue).toHaveBeenCalledWith(mockProject.deliveryAddresses[0]);
           expect(component.form.get('deliverTo')?.disable).toHaveBeenCalled();
           expect(component.form.get('deliverTo')?.enable).not.toHaveBeenCalled();
           expect(component.showSpinner).toBe(false);
@@ -257,12 +306,47 @@ describe('QuickListComponent', () => {
         projectsFacade.selectedProject$.subscribe((project) => {
           expect(component.showSpinner).toBe(true);
           expect(component.selectedProject).toEqual(undefined);
-          expect(component.formattedAddresses).toBe(undefined);
+          expect(component.deliveryAddresses).toBe(undefined);
           expect(component.form.get('deliverTo')?.setValue).not.toHaveBeenCalled();
           expect(component.form.get('deliverTo')?.disable).not.toHaveBeenCalled();
           expect(component.form.get('deliverTo')?.enable).not.toHaveBeenCalled();
           expect(component.showSpinner).toBe(false);
         });
+      });
+    });
+
+    describe('quickListsDataHandler', () => {
+      let projectsFacade: SxmobileProjectsFacade;
+      let quickListFacade: SxmobileQuickListFacade;
+
+      beforeEach(() => {
+        projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+        quickListFacade = TestBed.inject(SxmobileQuickListFacade);
+      });
+
+      it('should set proper deliverTo and needByDate', () => {
+        const dateValue = new Date().setHours(0, 0, 0, 0);
+        const mockQuickListObject = {
+          id: 'p9',
+          name: 'Product 9',
+          comment: 'Project 9 comment',
+          date: dateValue,
+          address: [
+            {
+              line1: 'line 1',
+            },
+          ],
+        };
+        const mockQuickList = {
+          [mockProjectId]: mockQuickListObject,
+        };
+        projectsFacade.selectedProject$ = of(mockProjects[0]);
+        quickListFacade.getQuickLists$ = of(mockQuickList);
+
+        component.today = dateValue;
+        component.ngOnInit();
+        expect(component.form.get('needByDate').value).toBe(dateValue);
+        expect(component.form.get('deliverTo').value).toBe(mockQuickListObject.address);
       });
     });
   });
@@ -391,7 +475,7 @@ describe('QuickListComponent', () => {
 
       expect(quickListFacade.submitQuickList).toHaveBeenCalledWith(
         expect.objectContaining({
-          comment: 'Urgent request test address',
+          comment: 'Urgent request',
         })
       );
     });
@@ -421,12 +505,10 @@ describe('QuickListComponent', () => {
 
       expect(result).toEqual([
         {
-          id: '1',
-          productName: 'Product 1',
+          upc: '123456789',
         },
         {
-          id: '2',
-          productName: 'Product 2',
+          description: 'Product 2',
         },
       ]);
     });
@@ -439,7 +521,7 @@ describe('QuickListComponent', () => {
       expect(result).toEqual([]);
     });
 
-    it('should retain fields not included in the propertiesToRemove list', () => {
+    it('should retain fields not included in the propertiesToRemove list and add description for custom items', () => {
       component.quickList = [
         {
           id: '1',
@@ -447,15 +529,21 @@ describe('QuickListComponent', () => {
           size: 'Medium',
           description: 'A great product',
         },
+        {
+          id: '2',
+          productName: 'Product 2',
+          isCustom: true,
+        },
       ];
 
       const result = component.prepareRequisitionItems();
 
       expect(result).toEqual([
         {
-          id: '1',
-          productName: 'Product 1',
           description: 'A great product',
+        },
+        {
+          description: 'Product 2',
         },
       ]);
     });
@@ -467,6 +555,11 @@ describe('QuickListComponent', () => {
           productName: 'Product 1',
           upc: '123456789',
         },
+        {
+          id: '2',
+          productName: 'Product 2',
+          isCustom: true,
+        },
       ];
 
       component.quickList = [...originalQuickList];
@@ -475,8 +568,10 @@ describe('QuickListComponent', () => {
 
       expect(result).toEqual([
         {
-          id: '1',
-          productName: 'Product 1',
+          upc: '123456789',
+        },
+        {
+          description: 'Product 2',
         },
       ]);
 

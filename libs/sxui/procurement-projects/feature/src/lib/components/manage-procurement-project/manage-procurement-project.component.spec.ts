@@ -17,8 +17,9 @@ describe('ManageProcurementProjectComponent', () => {
   let mockErpProjectResponse: Paginated<ErpProjectResponse>;
 
   @Directive({
-    selector: '[dxTemplate]',
-  })
+  selector: '[dxTemplate]',
+  standalone: false
+})
   class DxTemplateStubDirective {
     @Input() dxTemplateOf: any;
   }

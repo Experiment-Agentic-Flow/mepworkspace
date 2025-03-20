@@ -3,13 +3,17 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { RenameDrawingComponent } from './rename-drawing.component';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
-@Directive({ selector: '[formGroup]' })
+@Directive({
+  selector: '[formGroup]',
+  standalone: false
+})
 class FormGroupStubDirective {
   @Input() formGroup;
 }
@@ -106,7 +110,7 @@ describe('RenameDrawingComponent', () => {
 
   describe('ngAfterViewInit', () => {
     it('should call selectInputText', () => {
-      spyOn(component, 'selectInputText');
+      jest.spyOn(component, 'selectInputText');
 
       component.ngAfterViewInit();
 
@@ -117,7 +121,7 @@ describe('RenameDrawingComponent', () => {
   describe('selectInputText', () => {
     it('should select the entire name of the drawing', (done) => {
       const drawingName = fixture.debugElement.query(By.css('#drawingName')).nativeElement;
-      spyOn(drawingName, 'select');
+      jest.spyOn(drawingName, 'select');
 
       component.selectInputText();
 

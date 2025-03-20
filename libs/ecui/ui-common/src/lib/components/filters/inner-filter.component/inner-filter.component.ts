@@ -1,7 +1,9 @@
 import { Component, Input, Output, EventEmitter, OnDestroy, OnInit } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { FilterSource, FilterChangeEvent, FilterItem, FilterChangeTypes } from '../filter-conditions/filter-source';
-import { DataType, DataTypeUtils, FieldUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { FilterSource, FilterItem } from '../filter-conditions/filter-source';
+import { FilterChangeEvent, FilterChangeTypes } from '@hcworkspace/ecui/ui-common-model';
+import { DataTypeUtils, FieldUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FilterConditionTypes, FilterConditionTypeUtils, NoneCondition } from '../filter-conditions/filter-conditions';
 import { KeyboardEventKey } from '../../common/keyboard';
 
@@ -9,7 +11,8 @@ import { KeyboardEventKey } from '../../common/keyboard';
   // tslint:disable-next-line: component-selector
   selector: 'inner-filter',
   templateUrl: './inner-filter.component.html',
-  styleUrls: ['../filter-combobox-component/filter-combobox-component.css']
+  styleUrls: ['../filter-combobox-component/filter-combobox-component.css'],
+  standalone: false
 })
 export class InnerFilterComponent implements OnInit, OnDestroy{
   @Input() id: string;
@@ -95,33 +98,7 @@ export class InnerFilterComponent implements OnInit, OnDestroy{
         return;
 
     this.conditions.clear();
-/*
-        const keys = Object.keys(FilterConditionTypeUtils.filterConditionInfos);
-    const none = keys[0];
-        let condInfo = FilterConditionTypeUtils.filterConditionInfos[none];
-    this.conditions.push({ id: none, name: condInfo.text });
 
-    // Add 2 nullables if applicable
-    if (this.filterSource.isDataNullable) {
-      [1, 2].forEach(ix => {
-        let key = keys[ix];
-                condInfo = FilterConditionTypeUtils.filterConditionInfos[key];
-        this.conditions.push({ id: key, name: condInfo.text });
-      });
-    }
-
-    // Then mine
-    if (this.filterSource.dataType != ConditionDateTypes.Boolean) {
-            for (let key in FilterConditionTypeUtils.filterConditionInfos){
-                condInfo = FilterConditionTypeUtils.filterConditionInfos[key];
-        if (condInfo.dataType == this.filterSource.dataType) {
-          this.conditions.push({ id: key, name: condInfo.text });
-        }
-      }
-    } else {
-            ['Equal', 'NotEqual'].forEach(key => this.conditions.push({id: key, name: fc.filterConditionInfos[key].text}));
-        }
-*/
   const emptyKey = FilterConditionTypeUtils.getTypeAsString(FilterConditionTypes.Empty);
   const notEmptyKey = FilterConditionTypeUtils.getTypeAsString(FilterConditionTypes.NotEmpty);
   
@@ -192,11 +169,6 @@ export class InnerFilterComponent implements OnInit, OnDestroy{
       this.filterChecked(filter);
     }
   }
-
-  /* What is it for?
-    searchfunction(x: any, filter: FilterItem) {
-        return x.filterItem.value.toString().trim() == filter.value.toString().trim() && x.columnName === this.filterSource.displayName;
-    }*/
 
   onExpandCollapseClick() {
     if (!this.notifyFilterChanged)

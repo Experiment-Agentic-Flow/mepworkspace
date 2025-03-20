@@ -1,11 +1,16 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Pages;
+using MEP.automation.graphicalTakeoff.TestData;
+using System.Threading;
+using Xunit;
 
 namespace MEP.automation.graphicalTakeoff.Helper
 {
   public class SecondaryDrawingWindowHelper
   {
+    private CanvasAnnotationHelper _canvasAnnotationHelper;
+    private CanvasContextMenuPage _canvasContextMenuPage;
     private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private WaitHelper _waitHelper;
@@ -14,6 +19,8 @@ namespace MEP.automation.graphicalTakeoff.Helper
     public SecondaryDrawingWindowHelper(WebDriverManager webDriverManager)
     {
       _webDriverManager = webDriverManager;
+      _canvasAnnotationHelper = new CanvasAnnotationHelper(webDriverManager);
+      _canvasContextMenuPage = new CanvasContextMenuPage(webDriverManager);
       _canvasDrawingDropdownPage = new CanvasDrawingDropdownPage(webDriverManager);
       _canvasLeftHandNavigationToolbarPage = new CanvasLeftHandNavigationToolbarPage(webDriverManager);
       _waitHelper = new WaitHelper(webDriverManager);
@@ -41,6 +48,14 @@ namespace MEP.automation.graphicalTakeoff.Helper
     {
       _canvasLeftHandNavigationToolbarPage.ClickCanvasDrawingsList();
       _canvasLeftHandNavigationToolbarPage.ClickSecondaryDrawingWindowButton(index);
+    }
+
+    public void SelectAnnotationOnDetached(int xCoord, int yCoord)
+    {
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _canvasAnnotationHelper.MoveMouseToXYCoordFromTopLeftRightClick(xCoord, yCoord);
+      _canvasContextMenuPage.WaitForVisibilityOfCanvasContextMenu();
+      Assert.True(_canvasContextMenuPage.IsContextMenuVisible());
     }
 
     public void SwitchToSecondaryDrawingWindowTab(int index)

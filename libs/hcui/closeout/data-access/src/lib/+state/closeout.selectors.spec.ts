@@ -1,5 +1,6 @@
 import { closeoutQuery } from './closeout.selectors';
-import { LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel, BreakdownPayloadModel } from '../models';
+import { LaborPayloadModel, EquipmentPayloadModel, GeneralExpensePayloadModel, ContractPayloadModel, BreakdownPayloadModel, Breakdown } from '../models';
+import { SortingService } from '@hcworkspace/shared/utilities/sorting';
 
 describe('Closeout Selectors', () => {
   const ERROR_MSG = 'No Error Available';
@@ -58,7 +59,8 @@ describe('Closeout Selectors', () => {
       drawingBreakdowns: [],
       unfactoredLaborHours: 0,
       totalLaborFactor: 0,
-      totalLaborHours: 0
+      totalLaborHours: 0,
+      wbsBreakdowns: []
     });
 
     storeState = {
@@ -331,12 +333,48 @@ describe('Closeout Selectors', () => {
   });
 
   describe('getBreakdown()', () => {
-    it('should return breakdown', () => {
-      const result = closeoutQuery.getBreakdown(storeState);
+    it('should return breakdown with sorted wbsBreakdowns', () => {
+      const wbsBreakdowns = [
+        { id: '1', name: 'test' },
+        { id: '2', name: 'Test' },
+        { id: '3', name: 'test 12' },
+        { id: '4', name: 'a     b    c    f' },
+        { id: '5', name: 'test 14' },
+        { id: '6', name: 'test 1' },
+        { id: '7', name: 'a  b    c    d  e' },
+      ] as Breakdown[];
+
+      const expectedWbsBreakdown = [
+        { id: '7', name: 'a  b    c    d  e' },
+        { id: '4', name: 'a     b    c    f' },
+        { id: '1', name: 'test' },
+        { id: '2', name: 'Test' },
+        { id: '6', name: 'test 1' },
+        { id: '3', name: 'test 12' },
+        { id: '5', name: 'test 14' },
+      ] as Breakdown[];
+
+      const modifiedStoreState = {
+        closeout: {
+          ...storeState,
+          breakdown: {
+            ...storeState.closeout.breakdown,
+            wbsBreakdowns: wbsBreakdowns
+          },
+          breakdownLoaded: true
+        }
+      };
+
+      SortingService.sortDataByProperty = jest.fn().mockReturnValue(expectedWbsBreakdown);
+
+      const result = closeoutQuery.getBreakdown(modifiedStoreState);
+
       expect(result.id).toEqual('EEE');
+      expect(result.wbsBreakdowns).toEqual(expectedWbsBreakdown);
+      expect(SortingService.sortDataByProperty).toHaveBeenCalledWith(wbsBreakdowns, 'name');
     });
 
-    it('should return null', () => {
+    it('should return null when breakdownLoaded not loaded', () => {
       storeState.closeout.breakdownLoaded = false;
       const result = closeoutQuery.getBreakdown(storeState);
       expect(result).toBeNull();

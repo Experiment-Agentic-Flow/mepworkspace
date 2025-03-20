@@ -11,7 +11,6 @@ import ActiveMode from '../+state/active-mode';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Constants from '../config/constants';
 import { StyleConstants } from '../config/style-constants';
-import CallbackInvoker from '../core/callback-invoker';
 import Connection from '../core/connection';
 import DataSerializer from '../core/data-serializer';
 import { ObjectFactory } from '../core/object-factory';
@@ -42,8 +41,16 @@ describe('LineHighlighterAnnotationToolHandler', () => {
     connection = MockService(Connection);
     spyOnAllFunctions(connection);
 
-    dataSerializer = MockService(DataSerializer);
-    spyOnAllFunctions(dataSerializer);
+    dataSerializer = MockService(DataSerializer, {
+      saveObjects: jest
+        .fn()
+        .mockName('dataSerializer.saveObjects')
+        .mockImplementation((objects) => objects),
+      serializeAllObjects: jest
+        .fn()
+        .mockName('dataSerializer.serializeAllObjects')
+        .mockImplementation((objects) => objects),
+    });
 
     objectFactory = MockService(ObjectFactory);
     spyOnAllFunctions(objectFactory);
@@ -70,9 +77,6 @@ describe('LineHighlighterAnnotationToolHandler', () => {
         .mockImplementation(() => ({ x: 37, y: 240 })),
       requestRenderAll: jest.fn().mockName('canvas.requestRenderAll'),
     } as any;
-
-    CallbackInvoker.invoke = () => {};
-    jest.spyOn(CallbackInvoker, 'invoke');
 
     connection.connect = jest.fn().mockImplementation((obj) => {
       obj.removeConnection = jest.fn().mockName('obj.removeConnection');
@@ -191,7 +195,8 @@ describe('LineHighlighterAnnotationToolHandler', () => {
           })
         );
         expect(connection.connect).toHaveBeenCalledWith(circle, [{ attach: 'start', line }]);
-
+        expect(dataSerializer.serializeAllObjects).toHaveBeenCalledWith(addedObjects);
+        expect(sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup).toHaveBeenCalledWith(addedObjects);
         expect(canvas.requestRenderAll).toHaveBeenCalled();
       });
 

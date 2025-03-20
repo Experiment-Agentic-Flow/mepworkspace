@@ -6,7 +6,8 @@ import {
   LabEqTradeDto,
 } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { TextInputLogic, TextInputValidator } from '@hcworkspace/ecui/ui-common';
-import { DataType, FieldPath, FieldUtils, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common';
+import { FieldPath, FieldUtils } from '@hcworkspace/ecui/utils-common';
+import { DataType, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 import { TableType } from './tables';
 import { cloneDeep } from 'lodash';
 
@@ -218,9 +219,9 @@ export class LabEqItemRow {
         this.createColumnInfo(nameFieldName, nameLabel, 90, DataType.String, LabEqDbDto.constraints.name.maxLength + 1)
       );
     }
-
-    // this is just an idea to present to the team
-    if (bShowStatsColumns) {
+      
+     // this is just an idea to present to the team
+     if (bShowStatsColumns) {
       /*
       const numberOfTradesFieldName = FieldPath.nameof<LabEqItemRow>("numberOfTradesOrPieces");
       const numberOfCrewsFieldName = FieldPath.nameof<LabEqItemRow>("numberOfCrewsOrFleets");
@@ -250,7 +251,7 @@ export class LabEqItemRow {
         labEqItemColumnInfos.push(this.createColumnInfo(numberOfRateTablesFieldName, numberOfRateTablesLabel, 10, DataType.Number));
       }
 */
-    }
+     }
 
     labEqItemColumnInfos.push(this.createColumnInfo(lastModifiedFieldName, lastModifiedLabel, 30, DataType.Date));
     return labEqItemColumnInfos;

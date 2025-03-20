@@ -1,15 +1,16 @@
 import { Component, OnInit } from '@angular/core';
-import { CloseoutStateService } from '../../../application-services/closeout-state.service';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
   selector: 'mep-estimate-closeout-final-pricing',
   templateUrl: './estimate-closeout-final-pricing.component.html',
   styleUrls: ['./estimate-closeout-final-pricing.component.scss'],
+  standalone: false
 })
 export class EstimateCloseoutFinalPricingComponent implements OnInit {
-  currency$ = this.stateService.currency$;
+  currency$ = this.estimatesApi.currency$;
 
-  constructor(private stateService: CloseoutStateService) {}
+  constructor(private estimatesApi: EstimatesApi) {}
 
   ngOnInit() {}
 }

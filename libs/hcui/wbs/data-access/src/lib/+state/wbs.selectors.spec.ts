@@ -1,9 +1,10 @@
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { Tier, WbsNode } from '@hcworkspace/hcui/wbs/model';
+import { SortingService } from '@hcworkspace/shared/utilities/sorting';
+import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import { WbsReferenceData } from './../models/wbsReferenceData';
 import { WbsState } from './wbs.reducer';
 import { wbsQuery } from './wbs.selectors';
-import { WbsTreeResponse } from '../models/wbsTreeResponse';
 
 describe('Wbs Selectors', () => {
   let storeState: {
@@ -48,7 +49,8 @@ describe('Wbs Selectors', () => {
         customerForest: 'customer_forest',
         customerTrees: [],
         nodesLoaded: true,
-        selectedNodesExtended: [],
+        suggestedTags: [],
+        selectedTags: [],
         additionalTreesToCreate: [],
         isWbsUpdateInProgress: false,
         defaultNodeCopies: [<any>{ id: '2', nodeName: 'defaultTestNode', deleted: true }],
@@ -217,8 +219,13 @@ describe('Wbs Selectors', () => {
     expect(result).toEqual(true);
   });
 
-  it('getSelectedNodesExtended should return if the nodes are loaded', () => {
-    const result = wbsQuery.getSelectedNodesExtended(storeState);
+  it('getSuggestedTags should return if the nodes are loaded', () => {
+    const result = wbsQuery.getSuggestedTags(storeState);
+    expect(result).toEqual([]);
+  });
+
+  it('selectedTags should return if the nodes are loaded', () => {
+    const result = wbsQuery.getSelectedTags(storeState);
     expect(result).toEqual([]);
   });
 
@@ -261,9 +268,42 @@ describe('Wbs Selectors', () => {
     });
   });
 
-  it('getFilteredActiveNodes should return the active nodes from state by filtering the nodes that are default nodes copies marked as deleted', () => {
-    const result = wbsQuery.getFilteredActiveNodes(storeState);
-    expect(result).toEqual([<any>{ id: '1', nodeName: 'activeTestNode' }]);
+  describe('getFilteredActiveNodes', () => {
+    it('should return the active tags sorted by node name alphabetically and logically', () => {
+      const wbsNodes = [
+        { id: '1', nodeName: 'test' },
+        { id: '2', nodeName: 'Test' },
+        { id: '3', nodeName: 'test 12' },
+        { id: '4', nodeName: 'a     b    c    f' },
+        { id: '5', nodeName: 'test 14' },
+        { id: '6', nodeName: 'test 1' },
+        { id: '7', nodeName: 'a  b    c    d  e' },
+      ] as WbsNode[];
+
+      const storeState = {
+        workBreakdownStructures: {
+          defaultNodeCopies: [{ id: '8', nodeName: 'defaultTestNodeCopy', deleted: true }],
+          activeNodes: [...wbsNodes, { id: '8', nodeName: 'defaultTestNodeCopy' }],
+        },
+      };
+
+      const expectedWbsNodes = [
+        { id: '7', nodeName: 'a  b    c    d  e' },
+        { id: '4', nodeName: 'a     b    c    f' },
+        { id: '1', nodeName: 'test' },
+        { id: '2', nodeName: 'Test' },
+        { id: '6', nodeName: 'test 1' },
+        { id: '3', nodeName: 'test 12' },
+        { id: '5', nodeName: 'test 14' },
+      ] as WbsNode[];
+
+      SortingService.sortDataByProperty = jest.fn().mockReturnValue(expectedWbsNodes);
+
+      const result = wbsQuery.getFilteredActiveNodes(storeState);
+
+      expect(result).toEqual(expectedWbsNodes);
+      expect(SortingService.sortDataByProperty).toHaveBeenCalledWith(wbsNodes, 'nodeName');
+    });
   });
 
   it('getSelectedCategory should return the selectedCategory from state', () => {
@@ -343,14 +383,45 @@ describe('Wbs Selectors', () => {
     expect(result).toBeNull();
   });
 
-  it('getAllWbsNodes should return the combined list of active and deleted nodes', () => {
-    const result = wbsQuery.getAllWbsNodes(storeState);
-    const expectedNodes = [
-      { id: '1', nodeName: 'activeTestNode' },
-      { id: '2', nodeName: 'defaultTestNode' },
-      { nodeName: 'deletedTestNode' },
-    ];
+  describe('getAllWbsNodes', () => {
+    it('should return the combined list of active and deleted nodes sorted by node name alphabetically and logically', () => {
+      const activeNodes = [
+        { id: '1', nodeName: 'test' },
+        { id: '3', nodeName: 'test 12' },
+        { id: '4', nodeName: 'a     b    c    f' },
+        { id: '5', nodeName: 'test 14' },
+      ] as WbsNode[];
 
-    expect(result).toEqual(expectedNodes);
+      const deletedNodes = [
+        { id: '7', nodeName: 'a  b    c    d  e' },
+        { id: '2', nodeName: 'Test' },
+        { id: '6', nodeName: 'test 1' },
+      ] as WbsNode[];
+
+      const storeState = {
+        workBreakdownStructures: {
+          defaultNodeCopies: [],
+          activeNodes: activeNodes,
+          deletedNodes: deletedNodes,
+        },
+      }
+
+      const expectedWbsNodes = [
+        { id: '7', nodeName: 'a  b    c    d  e' },
+        { id: '4', nodeName: 'a     b    c    f' },
+        { id: '1', nodeName: 'test' },
+        { id: '2', nodeName: 'Test' },
+        { id: '6', nodeName: 'test 1' },
+        { id: '3', nodeName: 'test 12' },
+        { id: '5', nodeName: 'test 14' },
+      ];
+
+      SortingService.sortDataByProperty = jest.fn().mockReturnValue(expectedWbsNodes);
+
+      const result = wbsQuery.getAllWbsNodes(storeState);
+
+      expect(result).toEqual(expectedWbsNodes);
+      expect(SortingService.sortDataByProperty).toHaveBeenCalledWith(activeNodes.concat(deletedNodes), 'nodeName');
+    });
   });
 });

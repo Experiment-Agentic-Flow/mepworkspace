@@ -1,4 +1,4 @@
-import { copyJobFailure, copyJobSuccess, manageJobWithNewProject } from './jobs.actions';
+import { copyJobFailure, copyJobSuccess, manageJobWithNewProject, setIsOnEditJob } from './jobs.actions';
 import { jobsReducer, LivecountJobsState } from './jobs.reducer';
 
 describe('LivecountJobsReducer', () => {
@@ -32,9 +32,24 @@ describe('LivecountJobsReducer', () => {
         pendingJob: null,
       } as LivecountJobsState;
 
-      const result = jobsReducer(state, manageJobWithNewProject({ pendingJob: {name: "Test 1", id: "1", projectId: "1234"} } as any));
+      const result = jobsReducer(
+        state,
+        manageJobWithNewProject({ pendingJob: { name: 'Test 1', id: '1', projectId: '1234' } } as any)
+      );
 
-      expect(result.pendingJob).toEqual({name: "Test 1", id: "1", projectId: "1234"} as any);
+      expect(result.pendingJob).toEqual({ name: 'Test 1', id: '1', projectId: '1234' } as any);
+    });
+  });
+
+  describe('setIsOnEditJob', () => {
+    it('should set the isOnEditJob', () => {
+      const state = {
+        isOnEditJob: false,
+      } as LivecountJobsState;
+
+      const result = jobsReducer(state, setIsOnEditJob({ isOnEditJob: true }));
+
+      expect(result.isOnEditJob).toEqual(true);
     });
   });
 });

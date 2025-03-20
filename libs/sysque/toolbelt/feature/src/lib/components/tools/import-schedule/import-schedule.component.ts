@@ -5,7 +5,7 @@
 import { Component, EventEmitter, Inject, OnDestroy, OnInit, Output } from '@angular/core';
 import { ImportScheduleInfo } from '../../../models/import-schedule-model';
 import { ImportScheduleReturnCodes } from '../../../models/import-schedule-return-codes';
-import { Observable, Subscription } from 'rxjs';
+import { filter, Observable, Subscription } from 'rxjs';
 import {
   IImportScheduleFacade,
   IMPORT_SCHEDULE_FACADE_TOKEN
@@ -18,6 +18,7 @@ import { AlertStatus, IAlert } from '../../../../../../../shared/ui/src/lib/comp
   selector: 'sysque-import-schedule',
   templateUrl: './import-schedule.component.html',
   styleUrls: ['./import-schedule.component.scss'],
+  standalone: false
 })
 export class ImportScheduleComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();
@@ -65,7 +66,9 @@ export class ImportScheduleComponent implements OnInit, OnDestroy {
   }
 
   onBrowseClick() {
-    this.selectedFileName$ = this.importScheduleFacade.browseImportSchedule();
+    this.selectedFileName$ = this.importScheduleFacade.browseImportSchedule().pipe(
+      filter(response => response !== 'initial file name')
+    );
     this.selectedFileNameSub = this.selectedFileName$.subscribe((response) => {
       if (response === ImportScheduleReturnCodes[ImportScheduleReturnCodes.NoFileSelected]) {
         return;

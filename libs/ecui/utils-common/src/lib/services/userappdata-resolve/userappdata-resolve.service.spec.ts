@@ -26,7 +26,7 @@ describe('UserAppDataResolverService', () => {
 
   it('should call isUserSettingsLoaded$ on resolve', () => {
     const stateService = TestBed.inject(StateService);
-    spyOnProperty(stateService, 'isUserSettingsLoaded$').and.returnValue(of(true));
+    Object.defineProperty(stateService, 'isUserSettingsLoaded$', { get: () => of(true) });
 
     const service: UserAppDataResolverService = TestBed.inject(UserAppDataResolverService);
     const emits = [];

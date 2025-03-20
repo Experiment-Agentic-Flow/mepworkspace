@@ -11,6 +11,7 @@
       <li
         *ngFor="let link of section.links"
         [ngClass]="link.name === selectedSetting ? 'navigation-link-selected' : 'navigation-link'"
+        attr.data-product-menu="{{ link.dataProductAttribute }}"
       >
         <a (click)="selectLink(link.name)" id="{{ link.name }}">
           {{ t(link.name) }}

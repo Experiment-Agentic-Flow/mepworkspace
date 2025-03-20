@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { DrawingsEvents } from '@hcworkspace/shared/estimating/drawings/api';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { hot } from 'jasmine-marbles';
+import { hot } from 'jest-marbles';
 import { Observable } from 'rxjs';
 import { createDrawingVersionSuccess, selectDrawing } from '../drawings.actions';
 import { PublishDrawingsEventsEffects } from './publish-drawings-events.effects';

@@ -7,7 +7,8 @@ import { FieldPath } from "@hcworkspace/ecui/utils-common";
 @Component({
   selector: "twineworkspace-labeq-base-rate-column-row",
   templateUrl: "./base-rate-column-row.component.html",
-  styleUrls: ["./base-rate-column-row.component.scss"]
+  styleUrls: ["./base-rate-column-row.component.scss"],
+  standalone: false
 })
 export class LabEqBaseRateColumnRowComponent {
   @Input("row") set setBaseRateColumnRow(value: BaseRateColumnRow) {
@@ -71,24 +72,4 @@ export class LabEqBaseRateColumnRowComponent {
     }
     
   }
-/*
-  expandOrCollapseRow() {
-    this.baseRateColumnRow.isExpanded = !this.baseRateColumnRow.isExpanded;
-
-      setTimeout(() => {
-         const divRow = document.getElementById(this.bodyDivIdPrefix + this.baseRateColumnRow.id)
-         if (divRow) {
-           divRow.scrollIntoView();
-         }
-      }, 0);
-     
-  }
-
-  onExpandOrCollapseRowKeypress(event: KeyboardEvent) {
-    if (event.key === KeyboardEventKey.Space) {
-      event.stopPropagation();
-      event.preventDefault();
-    }
-  }
-*/
 }

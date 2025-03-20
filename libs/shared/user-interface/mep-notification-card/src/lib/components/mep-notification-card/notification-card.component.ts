@@ -3,7 +3,8 @@ import { Component, ContentChild, Input, TemplateRef } from '@angular/core';
 @Component({
   selector: 'mep-notification-card',
   templateUrl: './notification-card.component.html',
-  styleUrls: ['./notification-card.component.scss']
+  styleUrls: ['./notification-card.component.scss'],
+  standalone: false
 })
 export class NotificationCardComponent {
   @Input() visible = true;

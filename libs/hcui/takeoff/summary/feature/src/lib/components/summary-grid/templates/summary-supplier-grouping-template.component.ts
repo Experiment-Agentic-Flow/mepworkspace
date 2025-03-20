@@ -15,6 +15,7 @@ import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class SummarySupplierGroupingTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;

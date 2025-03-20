@@ -1,12 +1,15 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { AnnotationGroupType, ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { ActionType, AnnotationGroupType, ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
 import {
   FabricLengthTakeoffCircleAnnotation,
   FabricLengthTakeoffLineAnnotation,
   ObjectConnection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoService } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import ActiveCanvas from '../+state/active-canvas';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
@@ -16,7 +19,6 @@ import { AnnotationDeleteProcessor } from './annotation-delete.processor';
 import { AnnotationObjectStyler } from './annotation.object.styler';
 import { AnnotationReverter } from './annotation.reverter';
 import Calculate from './calculate';
-import CallbackInvoker from './callback-invoker';
 import Connection from './connection';
 import DataSerializer from './data-serializer';
 import Selector from './selector';
@@ -28,16 +30,24 @@ describe('AnnotationDeleteProcessor', () => {
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
   let annotationObjectStyler: AnnotationObjectStyler;
   let annotationReverter: AnnotationReverter;
-  let connection: Connection;
+  let annotationsApi: AnnotationsApi;
   let calculate: Calculate;
+  let connection: Connection;
   let dataSerializer: DataSerializer;
+  let destroySpy;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let toastService: MepToastService;
+  let translocoService: TranslocoService;
   let utilities: Utilities;
   let workspaceUtil: WorkspaceUtil;
-  let destroySpy;
 
   let spyResults;
   beforeEach(() => {
+    annotationsApi = MockService(AnnotationsApi, {
+      persistGroups: jest.fn(),
+      handleGroupDeletion: jest.fn(),
+    });
+
     annotationObjectStyler = MockService(AnnotationObjectStyler);
     spyOnAllFunctions(annotationObjectStyler);
 
@@ -64,6 +74,12 @@ describe('AnnotationDeleteProcessor', () => {
     utilities = MockService(Utilities);
     spyOnAllFunctions(utilities);
 
+    toastService = MockService(MepToastService);
+    spyOnAllFunctions(toastService);
+
+    translocoService = MockService(TranslocoService);
+    spyOnAllFunctions(translocoService);
+
     workspaceUtil = MockService(WorkspaceUtil);
     spyOnAllFunctions(workspaceUtil);
 
@@ -75,12 +91,6 @@ describe('AnnotationDeleteProcessor', () => {
       },
     };
 
-    jest.spyOn(CallbackInvoker, 'invoke').mockImplementation();
-    jest.spyOn(CallbackInvoker, 'invokeData').mockImplementation();
-    jest.spyOn(CallbackInvoker, 'invokeDeleteAnnotationCallBack').mockImplementation();
-    jest.spyOn(CallbackInvoker, 'invokeDeleteLinkedViewsCallBack').mockImplementation();
-    jest.spyOn(CallbackInvoker, 'invokeDeletePrevented').mockImplementation();
-
     jest.spyOn(Connection, 'disconnect');
 
     destroySpy = jest.spyOn(ObjectUtils, 'destroy');
@@ -89,6 +99,7 @@ describe('AnnotationDeleteProcessor', () => {
 
     annotationDeleteProcessor = TestBed.configureTestingModule({
       providers: [
+        { provide: AnnotationsApi, useValue: annotationsApi },
         { provide: AnnotationObjectStyler, useValue: annotationObjectStyler },
         { provide: AnnotationReverter, useValue: annotationReverter },
         { provide: Calculate, useValue: calculate },
@@ -96,6 +107,8 @@ describe('AnnotationDeleteProcessor', () => {
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: Utilities, useValue: utilities },
         { provide: WorkspaceUtil, useValue: workspaceUtil },
+        { provide: MepToastService, useValue: toastService },
+        { provide: TranslocoService, useValue: translocoService },
       ],
     }).inject(AnnotationDeleteProcessor);
   });
@@ -338,10 +351,7 @@ describe('AnnotationDeleteProcessor', () => {
         expect(annotationReverter.registerObjectToRevert).toHaveBeenCalled();
         expect(Object.getOwnPropertyNames(expectedToBeReverted).length).toBe(0);
         expect(annotationReverter.revert).toHaveBeenCalled();
-        expect(CallbackInvoker.invokeDeletePrevented).toHaveBeenCalledWith({
-          object: expect.objectContaining({ groupId: 'test-gid' }),
-          reason: 'cannotDeleteAnyMoreIndividualPoints',
-        });
+        expect(annotationsApi.handleGroupDeletion).toHaveBeenCalledWith('test-gid');
       });
 
       it('should revert deletes if action is cannotDeleteMultiDrawingLink', () => {
@@ -351,10 +361,8 @@ describe('AnnotationDeleteProcessor', () => {
 
         annotationDeleteProcessor.deleteObjects(objectsToDelete);
 
-        expect(CallbackInvoker.invokeDeletePrevented).toHaveBeenCalledWith({
-          object: expect.objectContaining({ groupId: 'test-gid' }),
-          reason: 'cannotDeleteMultiDrawingLink',
-        });
+        expect(toastService.warning).toHaveBeenCalled();
+        expect(translocoService.translate).toHaveBeenCalledWith('sharedAnnotations.multiPageRun.toast.deleteWarning');
       });
       it('should revert deletes if action is cannotDeleteMultiDrawingLink & connectedObjects less than 3', () => {
         const connectedLine = [{ multiPageId: 'test', groupId: 'test-gid' }];
@@ -363,10 +371,8 @@ describe('AnnotationDeleteProcessor', () => {
 
         annotationDeleteProcessor.deleteObjects(objectsToDelete);
 
-        expect(CallbackInvoker.invokeDeletePrevented).toHaveBeenCalledWith({
-          object: expect.objectContaining({ groupId: 'test-gid' }),
-          reason: 'cannotDeleteMultiDrawingLink',
-        });
+        expect(toastService.warning).toHaveBeenCalled();
+        expect(translocoService.translate).toHaveBeenCalledWith('sharedAnnotations.multiPageRun.toast.deleteWarning');
       });
 
       it('should revert deletes if action is cannotDeleteLastLinkedPoint', () => {
@@ -379,10 +385,7 @@ describe('AnnotationDeleteProcessor', () => {
 
         annotationDeleteProcessor.deleteObjects(objectsToDelete);
 
-        expect(CallbackInvoker.invokeDeletePrevented).toHaveBeenCalledWith({
-          object: expect.objectContaining({ groupId: 'test-gid' }),
-          reason: 'cannotDeleteLastLinkedPoint',
-        });
+        expect(annotationsApi.handleGroupDeletion).toHaveBeenCalledWith('test-gid');
       });
 
       it('should revert saves/deletes if action is prevented (cannot delete a disconnected segment)', () => {
@@ -427,10 +430,7 @@ describe('AnnotationDeleteProcessor', () => {
         expect(annotationReverter.registerObjectToRevert).toHaveBeenCalled();
         expect(Object.getOwnPropertyNames(expectedToBeReverted)).toEqual([]);
         expect(annotationReverter.revert).toHaveBeenCalled();
-        expect(CallbackInvoker.invokeDeletePrevented).toHaveBeenCalledWith({
-          object: expect.objectContaining({ groupId: 'test-gid' }),
-          reason: 'cannotDeleteAnyMoreIndividualPoints',
-        });
+        expect(annotationsApi.handleGroupDeletion).toHaveBeenCalledWith('test-gid');
       });
 
       it('should remove group if removing every circle', () => {
@@ -451,7 +451,7 @@ describe('AnnotationDeleteProcessor', () => {
 
         // ASSERT
         expect(dataSerializer.saveObjects).not.toHaveBeenCalled();
-        expect(CallbackInvoker.invokeDeleteAnnotationCallBack).toHaveBeenCalled();
+        expect(annotationsApi.handleGroupDeletion).toHaveBeenCalled();
         expect(annotationReverter.revert).not.toHaveBeenCalled();
         expect(annotationReverter.clearObjectsToRevert).toHaveBeenCalled();
       });
@@ -876,7 +876,7 @@ describe('AnnotationDeleteProcessor', () => {
 
         annotationDeleteProcessor.deleteObjects([objectToDelete]);
 
-        expect(CallbackInvoker.invokeDeleteAnnotationCallBack).toHaveBeenCalled();
+        expect(annotationsApi.handleGroupDeletion).toHaveBeenCalled();
         expect(dataSerializer.updateAndSaveCollidingObjects).toHaveBeenCalled();
       });
 
@@ -886,7 +886,7 @@ describe('AnnotationDeleteProcessor', () => {
 
         annotationDeleteProcessor.deleteObjects([objectToDelete]);
 
-        expect(CallbackInvoker.invokeDeleteAnnotationCallBack).toHaveBeenCalled();
+        expect(annotationsApi.handleGroupDeletion).toHaveBeenCalled();
         expect(dataSerializer.updateAndSaveCollidingObjects).not.toHaveBeenCalled();
       });
     });
@@ -903,10 +903,17 @@ describe('AnnotationDeleteProcessor', () => {
           linkedViewPartnerGroupId: 'GRP_567',
         },
       };
+      const annotationsPersistenceGroup = {
+        groupsToCreate: [],
+        groupsToUpdate: [],
+        groupIdsToDelete: [linkedViewObject.groupId, linkedViewObject.linkedView.linkedViewPartnerGroupId],
+        takeoffIdsToDelete: [],
+        actionType: ActionType.linkedViewDelete,
+      };
 
       annotationDeleteProcessor.deleteLinkedView([linkedViewObject]);
 
-      expect(CallbackInvoker.invokeDeleteLinkedViewsCallBack).toHaveBeenCalledWith('123', 'GRP_567');
+      expect(annotationsApi.persistGroups).toHaveBeenCalledWith(annotationsPersistenceGroup);
       expect(ObjectUtils.destroy).toHaveBeenCalledWith([linkedViewObject]);
     });
 
@@ -931,10 +938,17 @@ describe('AnnotationDeleteProcessor', () => {
         },
       };
       spyResults.Selector.getObjectGroup = [linkViewPartner];
+      const annotationsPersistenceGroup = {
+        groupsToCreate: [],
+        groupsToUpdate: [],
+        groupIdsToDelete: [linkedViewObject.groupId, linkedViewObject.linkedView.linkedViewPartnerGroupId],
+        takeoffIdsToDelete: [],
+        actionType: ActionType.linkedViewDelete,
+      };
 
       annotationDeleteProcessor.deleteLinkedView([linkedViewObject]);
 
-      expect(CallbackInvoker.invokeDeleteLinkedViewsCallBack).toHaveBeenCalledWith('123', 'GRP_567');
+      expect(annotationsApi.persistGroups).toHaveBeenCalledWith(annotationsPersistenceGroup);
       expect(destroySpy.mock.calls[0]).toEqual([[linkViewPartner]]);
       expect(destroySpy.mock.calls[1]).toEqual([[linkedViewObject]]);
     });
@@ -960,10 +974,17 @@ describe('AnnotationDeleteProcessor', () => {
         },
       };
       spyResults.Selector.getObjectGroup = [linkViewPartner];
+      const annotationsPersistenceGroup = {
+        groupsToCreate: [],
+        groupsToUpdate: [],
+        groupIdsToDelete: [linkedViewObject.groupId, linkedViewObject.linkedView.linkedViewPartnerGroupId],
+        takeoffIdsToDelete: [],
+        actionType: ActionType.linkedViewDelete,
+      };
 
       annotationDeleteProcessor.deleteLinkedView([linkedViewObject]);
 
-      expect(CallbackInvoker.invokeDeleteLinkedViewsCallBack).toHaveBeenCalledWith('123', 'GRP_567');
+      expect(annotationsApi.persistGroups).toHaveBeenCalledWith(annotationsPersistenceGroup);
       expect(destroySpy).toHaveBeenCalledTimes(1);
       expect(destroySpy).toHaveBeenCalledWith([linkedViewObject]);
     });

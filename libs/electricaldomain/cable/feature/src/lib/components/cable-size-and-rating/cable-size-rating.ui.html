@@ -5,7 +5,6 @@
             <label class="cable-label-text" style="width: 200px;">{{t('cable.details.sizeRating')}}</label>
             <div class="override-button-container">
                 <mep-electricaldomain-override-button [shouldOverride]="!cableSize.setting.isAuto"
-                    [unlockBtnToolTip]="t('cable.general.manual')" [lockBtnToolTip]="t('cable.general.auto')"
                     (updateOverride)="onUpdateAuto($event)">
                 </mep-electricaldomain-override-button>
             </div>

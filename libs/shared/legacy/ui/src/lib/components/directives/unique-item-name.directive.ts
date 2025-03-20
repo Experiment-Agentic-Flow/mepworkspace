@@ -12,6 +12,7 @@ import { catchError, map, take } from 'rxjs/operators';
       multi: true,
     },
   ],
+  standalone: false
 })
 export class UniqueItemNameDirective implements AsyncValidator {
   @Input('mepUniqueItemName') originalItemName: string;

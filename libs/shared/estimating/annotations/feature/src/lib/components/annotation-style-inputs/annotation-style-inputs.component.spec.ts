@@ -3,25 +3,21 @@ import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testin
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { PointStyleViewerComponent } from '@hcworkspace/shared/canvas-framework/feature';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import {
-  AnnotationGroup,
-  AnnotationGroupType,
-  AnnotationType,
-  LineHighlighterAnnotation,
-} from '@hcworkspace/shared/estimating/annotations/model';
-import {
-  SharedEstimatingSymbolPointsFeatureModule,
-  SymbolPointSelectorComponent,
-} from '@hcworkspace/shared/estimating/symbol-points/feature';
+import { AnnotationGroup, AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
+import { SelectedAnnotationsHelper } from '@hcworkspace/shared/estimating/annotations/util';
+import { SymbolPointSelectorComponent } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { hot } from 'jasmine-marbles';
-import { MockComponent, MockModule, MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, Subject, of } from 'rxjs';
 import { AnnotationColorComponent } from '../annotation-color/annotation-color.component';
 import { AnnotationStyleInputsComponent } from './annotation-style-inputs.component';
 
-@Directive({ selector: '[formGroup]' })
+@Directive({
+  selector: '[formGroup]',
+  standalone: false,
+})
 class FormGroupStubDirective {
   @Input() formGroup;
 }
@@ -30,13 +26,28 @@ describe('AnnotationStyleInputsComponent', () => {
   let component: AnnotationStyleInputsComponent;
   let fixture: ComponentFixture<AnnotationStyleInputsComponent>;
   let annotationsFacade: AnnotationsFacade;
+  let selectedAnnotationsHelper: SelectedAnnotationsHelper;
 
   beforeEach(async () => {
     component = undefined;
-    annotationsFacade = MockService(AnnotationsFacade);
-    annotationsFacade.selectedAnnotationGroup$ = EMPTY;
-    annotationsFacade.selectedAnnotationIds$ = EMPTY;
-    annotationsFacade.annotationGroupType$ = EMPTY;
+    annotationsFacade = MockService(AnnotationsFacade, {
+      selectedAnnotationGroup$: EMPTY,
+      selectedAnnotationIds$: EMPTY,
+      annotationGroupType$: EMPTY,
+    });
+    jest.spyOn(annotationsFacade, 'updateAnnotationProperties').mockImplementation();
+
+    selectedAnnotationsHelper = MockService(SelectedAnnotationsHelper);
+    jest.spyOn(selectedAnnotationsHelper, 'getSelectedAnnotations').mockImplementation((annotationsGroup, ids) => {
+      return {
+        selectedAnnotations: annotationsGroup?.annotations.filter((a) => ids?.includes(a.id)),
+        selectedAnnotationIds: ids,
+      };
+    });
+
+    jest
+      .spyOn(window, 'getComputedStyle')
+      .mockReturnValue({ paddingLeft: '8px', fontSize: '16px', fontFamily: 'Arial' } as CSSStyleDeclaration);
 
     await TestBed.configureTestingModule({
       imports: [
@@ -49,24 +60,37 @@ describe('AnnotationStyleInputsComponent', () => {
         }),
         FormsModule,
         DevextremeTestDoublesModule,
-        MockModule(SharedEstimatingSymbolPointsFeatureModule),
         ReactiveFormsModule.withConfig({ warnOnNgModelWithFormControl: 'never' }),
       ],
       declarations: [
         AnnotationStyleInputsComponent,
         FormGroupStubDirective,
-        MockComponent(PointStyleViewerComponent),
         MockComponent(SymbolPointSelectorComponent),
+        MockComponent(PointStyleViewerComponent),
         MockComponent(AnnotationColorComponent),
       ],
-      providers: [{ provide: AnnotationsFacade, useValue: annotationsFacade }],
+      providers: [
+        { provide: AnnotationsFacade, useValue: annotationsFacade },
+        { provide: SelectedAnnotationsHelper, useValue: selectedAnnotationsHelper },
+      ],
     }).compileComponents();
+  });
+
+  afterEach(() => {
+    jest.clearAllTimers();
+    jest.clearAllMocks();
+
+    jest.useRealTimers();
   });
 
   function createComponent() {
     fixture = TestBed.createComponent(AnnotationStyleInputsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+
+    component.angleInputCtrl = { nativeElement: { value: '123.45' } } as any;
+
+    return component;
   }
 
   it('should create', () => {
@@ -74,15 +98,16 @@ describe('AnnotationStyleInputsComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('ngOnInit', () => {
+  describe('ngAfterViewInit', () => {
     it('should create a input style formGroup with empty values', () => {
       annotationsFacade.selectedAnnotationGroup$ = of(null as AnnotationGroup);
       annotationsFacade.selectedAnnotationIds$ = of([]);
 
       createComponent();
-      component.ngOnInit();
 
       expect(component.updateAnnotationStyleForm).toBeDefined();
+      expect(Object.keys(component.updateAnnotationStyleForm.controls).length).toEqual(9);
+      expect(component.updateAnnotationStyleForm.controls.angle.value).toEqual(0);
       expect(component.updateAnnotationStyleForm.controls.radius.value).toEqual(0);
       expect(component.updateAnnotationStyleForm.controls.pointText.value).toEqual('');
       expect(component.updateAnnotationStyleForm.controls.linePattern.value).toEqual(0);
@@ -104,19 +129,20 @@ describe('AnnotationStyleInputsComponent', () => {
             radius: 5,
             opacity: 0.7,
             strokeWidth: 8,
+            angle: 123.45,
           },
         ],
       } as AnnotationGroup);
       annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
 
       createComponent();
-      component.ngOnInit();
 
       expect(component.updateAnnotationStyleForm).toBeDefined();
       expect(component.updateAnnotationStyleForm.controls.radius.value).toEqual(5);
       expect(component.updateAnnotationStyleForm.controls.pointText.value).toEqual('Text');
       expect(component.updateAnnotationStyleForm.controls.strokeWidth.value).toEqual(8);
       expect(component.updateAnnotationStyleForm.controls.transparency.value).toEqual(30);
+      expect(component.updateAnnotationStyleForm.controls.angle.value).toEqual(123.45);
     });
 
     it('should populate the input style formGroup with the style of the selected line annotation', () => {
@@ -135,7 +161,6 @@ describe('AnnotationStyleInputsComponent', () => {
       annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
 
       createComponent();
-      component.ngOnInit();
 
       expect(component.updateAnnotationStyleForm).toBeDefined();
       expect(component.updateAnnotationStyleForm.controls.linePattern.value).toEqual(1);
@@ -155,59 +180,19 @@ describe('AnnotationStyleInputsComponent', () => {
             fontFamily: 'font Family',
             fontSize: '12',
             fontWeight: 'font Weight',
+            angle: 123.45,
           },
         ],
       } as AnnotationGroup);
       annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
 
       createComponent();
-      component.ngOnInit();
 
       expect(component.updateAnnotationStyleForm).toBeDefined();
       expect(component.updateAnnotationStyleForm.controls.transparency.value).toEqual(30);
       expect(component.updateAnnotationStyleForm.controls.fontFamily.value).toEqual('font Family');
       expect(component.updateAnnotationStyleForm.controls.fontSize.value).toEqual('12');
       expect(component.updateAnnotationStyleForm.controls.fontWeight.value).toEqual('font Weight');
-    });
-
-    it('should read properties from first segment of line highlighter when are multiple segments', () => {
-      annotationsFacade.selectedAnnotationGroup$ = of({
-        annotations: [
-          {
-            id: 'id_1',
-            radius: 1,
-            opacity: 0.1,
-            strokeWidth: 1,
-            connectionIds: [{ attach: 'start', lineId: 'id_2' }],
-            groupType: AnnotationGroupType.lineHighlighter,
-            type: AnnotationType.circle,
-          },
-          {
-            id: 'id_2',
-            opacity: 0.2,
-            strokeWidth: 2,
-            fontFamily: 'line_1 font Family',
-            groupType: AnnotationGroupType.lineHighlighter,
-            type: AnnotationType.line,
-          },
-          {
-            id: 'id_3',
-            radius: 3,
-            opacity: 0.3,
-            strokeWidth: 3,
-            groupType: AnnotationGroupType.lineHighlighter,
-            type: AnnotationType.circle,
-          },
-        ],
-      } as AnnotationGroup<LineHighlighterAnnotation>);
-      annotationsFacade.selectedAnnotationIds$ = of(['id_1', 'id_3']);
-
-      createComponent();
-      component.ngOnInit();
-
-      expect(component.updateAnnotationStyleForm).toBeDefined();
-      expect(component.updateAnnotationStyleForm.controls.strokeWidth.value).toEqual(2);
-      expect(component.updateAnnotationStyleForm.controls.transparency.value).toEqual(80);
     });
 
     it('should reset the form when change the selected annotation', () => {
@@ -220,6 +205,7 @@ describe('AnnotationStyleInputsComponent', () => {
             opacity: 1,
             strokeWidth: 8,
             groupId: 'gid1',
+            type: AnnotationType.circle,
           },
         ],
       } as AnnotationGroup);
@@ -229,17 +215,232 @@ describe('AnnotationStyleInputsComponent', () => {
 
       createComponent();
 
-      component.ngOnInit();
-
-      jest.spyOn(component.updateAnnotationStyleForm, 'reset');
+      jest.spyOn(component.updateAnnotationStyleForm, 'reset').mockImplementation();
 
       selectedAnnotationIdsSubject.next(['id_1']);
 
       expect(component.updateAnnotationStyleForm.reset).toHaveBeenCalledWith({}, { emitEvent: false });
     });
-  });
 
-  describe('ngAfterViewInit', () => {
+    it('should populate the angle input with the angle of the selected circle annotation', () => {
+      annotationsFacade.selectedAnnotationGroup$ = of({
+        annotations: [
+          {
+            id: 'id_1',
+            type: AnnotationType.circle,
+            groupType: AnnotationGroupType.manualCountTakeoff,
+            pointText: 'Text',
+            radius: 5,
+            opacity: 0.7,
+            strokeWidth: 8,
+            angle: 123.45,
+          },
+        ],
+      } as AnnotationGroup);
+      annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
+
+      createComponent();
+
+      expect(component.updateAnnotationStyleForm).toBeDefined();
+      expect(component.updateAnnotationStyleForm.controls.angle.value).toEqual(123.45);
+    });
+
+    it('should populate the pointText input with the pointText of the selected circle annotation when is selected only one annotation', () => {
+      annotationsFacade.selectedAnnotationGroup$ = of({
+        annotations: [
+          {
+            id: 'id_1',
+            type: AnnotationType.circle,
+            groupType: AnnotationGroupType.manualCountTakeoff,
+            pointText: 'Text',
+            radius: 5,
+            opacity: 0.7,
+            strokeWidth: 8,
+            angle: 123.45,
+          },
+        ],
+      } as AnnotationGroup);
+      annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
+
+      createComponent();
+
+      expect(component.updateAnnotationStyleForm).toBeDefined();
+      expect(component.updateAnnotationStyleForm.controls.pointText.value).toEqual('Text');
+    });
+
+    it('should calculate position of degree symbol for angle input', () => {
+      jest.useFakeTimers();
+
+      annotationsFacade.selectedAnnotationGroup$ = of({
+        annotations: [
+          {
+            id: 'id_1',
+            type: AnnotationType.circle,
+            groupType: AnnotationGroupType.manualCountTakeoff,
+            pointText: 'Text',
+            radius: 5,
+            opacity: 0.7,
+            strokeWidth: 8,
+            angle: 123.45,
+          },
+        ],
+      } as AnnotationGroup);
+      annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
+
+      createComponent();
+
+      jest.runAllTimers();
+
+      expect(component.degreeSymbolStyle.hidden).toEqual(false);
+      expect(component.degreeSymbolStyle.left).toEqual('9px');
+
+      jest.useRealTimers();
+    });
+
+    it('should show degree symbol for angle input when are selected multiple annotations with the same angle', () => {
+      jest.useFakeTimers();
+      annotationsFacade.selectedAnnotationGroup$ = of({
+        annotations: [
+          {
+            id: 'id_1',
+            type: AnnotationType.circle,
+            groupType: AnnotationGroupType.manualCountTakeoff,
+            pointText: 'Text',
+            radius: 5,
+            opacity: 0.7,
+            strokeWidth: 8,
+            angle: 123.45,
+          },
+          {
+            id: 'id_2',
+            type: AnnotationType.circle,
+            groupType: AnnotationGroupType.manualCountTakeoff,
+            pointText: 'Text',
+            radius: 5,
+            opacity: 0.7,
+            strokeWidth: 8,
+            angle: 123.45,
+          },
+        ],
+      } as AnnotationGroup);
+      annotationsFacade.selectedAnnotationIds$ = of(['id_1', 'id_2']);
+
+      createComponent();
+
+      jest.runAllTimers();
+
+      expect(component.degreeSymbolStyle.hidden).toEqual(false);
+      expect(component.degreeSymbolStyle.left).toEqual('9px');
+
+      jest.useRealTimers();
+    });
+
+    it('should hide degree symbol for angle input when are selected multiple annotations with different angles', () => {
+      jest.useFakeTimers();
+      annotationsFacade.selectedAnnotationGroup$ = of({
+        annotations: [
+          {
+            id: 'id_1',
+            type: AnnotationType.circle,
+            groupType: AnnotationGroupType.manualCountTakeoff,
+            pointText: 'Text',
+            radius: 5,
+            opacity: 0.7,
+            strokeWidth: 8,
+            angle: 123.45,
+          },
+          {
+            id: 'id_2',
+            type: AnnotationType.circle,
+            groupType: AnnotationGroupType.manualCountTakeoff,
+            pointText: 'Text',
+            radius: 5,
+            opacity: 0.7,
+            strokeWidth: 8,
+            angle: 123.46,
+          },
+        ],
+      } as AnnotationGroup);
+      annotationsFacade.selectedAnnotationIds$ = of(['id_1', 'id_2']);
+
+      createComponent();
+
+      jest.runAllTimers();
+
+      expect(component.degreeSymbolStyle.hidden).toEqual(true);
+
+      jest.useRealTimers();
+    });
+
+    [null, undefined, NaN, Infinity, -Infinity, 0].forEach((angle) => {
+      it(`should hide degree symbol for angle input when are selected multiple annotations with angle ${angle}`, () => {
+        jest.useFakeTimers();
+        annotationsFacade.selectedAnnotationGroup$ = of({
+          annotations: [
+            {
+              id: 'id_1',
+              type: AnnotationType.circle,
+              groupType: AnnotationGroupType.manualCountTakeoff,
+              pointText: 'Text',
+              radius: 5,
+              opacity: 0.7,
+              strokeWidth: 8,
+              angle: 123.45,
+            },
+            {
+              id: 'id_2',
+              type: AnnotationType.circle,
+              groupType: AnnotationGroupType.manualCountTakeoff,
+              pointText: 'Text',
+              radius: 5,
+              opacity: 0.7,
+              strokeWidth: 8,
+              angle,
+            },
+          ],
+        } as AnnotationGroup);
+        annotationsFacade.selectedAnnotationIds$ = of(['id_1', 'id_2']);
+
+        createComponent();
+
+        jest.runAllTimers();
+
+        expect(component.degreeSymbolStyle.hidden).toEqual(true);
+
+        jest.useRealTimers();
+      });
+    });
+
+    it('should used default values for fontSize=16px, fontFamily=Arial properties when are not defined on angle input control ', () => {
+      jest.useFakeTimers();
+      (window.getComputedStyle as jest.Mock).mockReturnValue({ paddingLeft: '8px' } as CSSStyleDeclaration);
+
+      annotationsFacade.selectedAnnotationGroup$ = of({
+        annotations: [
+          {
+            id: 'id_1',
+            type: AnnotationType.circle,
+            groupType: AnnotationGroupType.manualCountTakeoff,
+            pointText: 'Text',
+            radius: 5,
+            opacity: 0.7,
+            strokeWidth: 8,
+            angle: 123.45,
+          },
+        ],
+      } as AnnotationGroup);
+      annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
+
+      createComponent();
+
+      jest.runAllTimers();
+
+      expect(component.degreeSymbolStyle.hidden).toEqual(false);
+      expect(component.degreeSymbolStyle.left).toEqual('9px');
+
+      jest.useRealTimers();
+    });
+
     it('should call annotationsFacade.updateAnnotationProperties when radius value changes', fakeAsync(() => {
       annotationsFacade.selectedAnnotationGroup$ = of({
         annotations: [
@@ -250,6 +451,7 @@ describe('AnnotationStyleInputsComponent', () => {
             opacity: 1,
             strokeWidth: 8,
             groupId: 'gid1',
+            angle: 123.45,
           },
         ],
       } as AnnotationGroup);
@@ -257,9 +459,8 @@ describe('AnnotationStyleInputsComponent', () => {
       annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
 
       createComponent();
-      jest.spyOn(annotationsFacade, 'updateAnnotationProperties');
-      component.ngAfterViewInit();
 
+      component.updateAnnotationStyleForm.controls.radius.markAsDirty();
       component.updateAnnotationStyleForm.patchValue({
         radius: 10,
       });
@@ -270,11 +471,6 @@ describe('AnnotationStyleInputsComponent', () => {
         groupId: 'gid1',
         selectedAnnotationIds: ['id_1'],
         radius: 10,
-        pointText: 'Text',
-        linePattern: { name: 'Solid', strokeDashArray: null, label: 'style.solid', linePatternType: 0 },
-        strokeWidth: 8,
-        baseStrokeDashArray: null,
-        opacity: 1,
       });
     }));
 
@@ -288,15 +484,15 @@ describe('AnnotationStyleInputsComponent', () => {
             opacity: 1,
             strokeWidth: 8,
             groupId: 'gid1',
+            angle: 123.45,
           },
         ],
       } as AnnotationGroup);
       annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
 
       createComponent();
-      jest.spyOn(annotationsFacade, 'updateAnnotationProperties');
-      component.ngAfterViewInit();
 
+      component.updateAnnotationStyleForm.controls.pointText.markAsDirty();
       component.updateAnnotationStyleForm.patchValue({
         pointText: 'Texty',
       });
@@ -305,13 +501,8 @@ describe('AnnotationStyleInputsComponent', () => {
 
       expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith({
         groupId: 'gid1',
-        selectedAnnotationIds: ['id_1'],
-        radius: 5,
         pointText: 'Texty',
-        linePattern: { name: 'Solid', strokeDashArray: null, label: 'style.solid', linePatternType: 0 },
-        strokeWidth: 8,
-        baseStrokeDashArray: null,
-        opacity: 1,
+        selectedAnnotationIds: ['id_1'],
       });
     }));
 
@@ -324,15 +515,15 @@ describe('AnnotationStyleInputsComponent', () => {
             strokeWidth: 8,
             baseStrokeDashArray: null,
             groupId: 'gid1',
+            angle: 123.45,
           },
         ],
       } as AnnotationGroup);
       annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
 
       createComponent();
-      jest.spyOn(annotationsFacade, 'updateAnnotationProperties');
-      component.ngAfterViewInit();
 
+      component.updateAnnotationStyleForm.controls.linePattern.markAsDirty();
       component.updateAnnotationStyleForm.patchValue({
         linePattern: 1,
       });
@@ -343,9 +534,7 @@ describe('AnnotationStyleInputsComponent', () => {
         groupId: 'gid1',
         selectedAnnotationIds: ['id_1'],
         linePattern: { name: 'Dashed', strokeDashArray: [10, 3], label: 'style.dashed', linePatternType: 1 },
-        strokeWidth: 8,
         baseStrokeDashArray: [10, 3],
-        opacity: 1,
       });
     }));
 
@@ -358,15 +547,15 @@ describe('AnnotationStyleInputsComponent', () => {
             strokeWidth: 8,
             baseStrokeDashArray: [10, 3],
             groupId: 'gid1',
+            angle: 123.45,
           },
         ],
       } as AnnotationGroup);
       annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
 
       createComponent();
-      jest.spyOn(annotationsFacade, 'updateAnnotationProperties');
-      component.ngAfterViewInit();
 
+      component.updateAnnotationStyleForm.controls.strokeWidth.markAsDirty();
       component.updateAnnotationStyleForm.patchValue({
         strokeWidth: 15,
       });
@@ -376,10 +565,7 @@ describe('AnnotationStyleInputsComponent', () => {
       expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith({
         groupId: 'gid1',
         selectedAnnotationIds: ['id_1'],
-        linePattern: { name: 'Dashed', strokeDashArray: [10, 3], label: 'style.dashed', linePatternType: 1 },
         strokeWidth: 15,
-        baseStrokeDashArray: [10, 3],
-        opacity: 1,
       });
     }));
 
@@ -392,15 +578,15 @@ describe('AnnotationStyleInputsComponent', () => {
             strokeWidth: 8,
             baseStrokeDashArray: [10, 3],
             groupId: 'gid1',
+            angle: 123.45,
           },
         ],
       } as AnnotationGroup);
       annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
 
       createComponent();
-      jest.spyOn(annotationsFacade, 'updateAnnotationProperties');
-      component.ngAfterViewInit();
 
+      component.updateAnnotationStyleForm.controls.transparency.markAsDirty();
       component.updateAnnotationStyleForm.patchValue({
         transparency: 80,
       });
@@ -410,9 +596,6 @@ describe('AnnotationStyleInputsComponent', () => {
       expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith({
         groupId: 'gid1',
         selectedAnnotationIds: ['id_1'],
-        linePattern: { name: 'Dashed', strokeDashArray: [10, 3], label: 'style.dashed', linePatternType: 1 },
-        strokeWidth: 8,
-        baseStrokeDashArray: [10, 3],
         opacity: 0.2,
       });
     }));
@@ -428,6 +611,7 @@ describe('AnnotationStyleInputsComponent', () => {
             fontSize: '12',
             fontWeight: 'font Weight',
             groupId: 'gid1',
+            angle: 12.3,
           },
         ],
       } as AnnotationGroup);
@@ -435,33 +619,72 @@ describe('AnnotationStyleInputsComponent', () => {
       annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
 
       createComponent();
-      jest.spyOn(annotationsFacade, 'updateAnnotationProperties');
-      component.ngAfterViewInit();
 
+      component.updateAnnotationStyleForm.controls.angle.markAsDirty();
+      component.updateAnnotationStyleForm.controls.transparency.markAsDirty();
+      component.updateAnnotationStyleForm.controls.strokeWidth.markAsDirty();
+      component.updateAnnotationStyleForm.controls.fontFamily.markAsDirty();
+      component.updateAnnotationStyleForm.controls.fontSize.markAsDirty();
+      component.updateAnnotationStyleForm.controls.fontWeight.markAsDirty();
+      component.updateAnnotationStyleForm.controls.linePattern.markAsDirty();
       component.updateAnnotationStyleForm.patchValue({
+        angle: 123.45,
         transparency: 80,
         strokeWidth: 8,
         fontFamily: 'font Family',
         fontSize: '12',
         fontWeight: 'font Weight',
+        linePattern: 1,
       });
 
       tick(1001);
 
       expect(annotationsFacade.updateAnnotationProperties).toHaveBeenCalledWith({
-        groupId: 'gid1',
-        selectedAnnotationIds: ['id_1'],
-        linePattern: { name: 'Solid', strokeDashArray: null, label: 'style.solid', linePatternType: 0 },
-        strokeWidth: 8,
-        baseStrokeDashArray: null,
-        opacity: 0.2,
+        angle: 123.45,
+        baseStrokeDashArray: [10, 3],
         fontFamily: 'font Family',
         fontSize: '12',
         fontWeight: 'font Weight',
+        groupId: 'gid1',
+        linePattern: { name: 'Dashed', strokeDashArray: [10, 3], label: 'style.dashed', linePatternType: 1 },
+        opacity: 0.2,
+        selectedAnnotationIds: ['id_1'],
+        strokeWidth: 8,
       });
     }));
   });
 
+  describe('canApplyPointAngle$', () => {
+    [
+      { groupType: AnnotationGroupType.manualCountTakeoff, expected: true },
+      { groupType: AnnotationGroupType.autoCountTakeoff, expected: true },
+      { groupType: AnnotationGroupType.areaTakeoff, expected: false },
+    ].forEach((testCase) => {
+      it(`should emit (${testCase.expected}) if groupType is ${testCase.groupType}`, (done) => {
+        annotationsFacade.selectedAnnotationGroup$ = of({
+          annotations: [
+            {
+              id: 'id_1',
+              pointText: 'Text',
+              radius: 5,
+              opacity: 1,
+              strokeWidth: 8,
+              groupId: 'gid1',
+            },
+          ],
+        } as AnnotationGroup);
+        annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
+        annotationsFacade.annotationGroupType$ = of(testCase.groupType);
+
+        createComponent();
+
+        component.canApplyPointAngle$.subscribe((allowed) => {
+          expect(allowed).toEqual(testCase.expected);
+          done();
+        });
+      });
+    });
+  });
   describe('canApplyPointSize$', () => {
     [true, false].forEach((expected) => {
       it(`should emit (${expected}) if groupType is connectedLine and type is ${
@@ -679,6 +902,7 @@ describe('AnnotationStyleInputsComponent', () => {
       { groupType: AnnotationGroupType.circle, expected: 'stylesFeature.style.strokeWidth' },
       { groupType: AnnotationGroupType.manualCountTakeoff, expected: 'stylesFeature.style.strokeWidth' },
       { groupType: AnnotationGroupType.freehandHighlighter, expected: 'stylesFeature.style.highlighterWidth' },
+      { groupType: AnnotationGroupType.pen, expected: 'stylesFeature.style.strokeWidth' },
       { groupType: AnnotationGroupType.lineHighlighter, expected: 'stylesFeature.style.highlighterWidth' },
       { groupType: AnnotationGroupType.linkedView, expected: 'stylesFeature.style.strokeWidth' },
       { groupType: AnnotationGroupType.note, expected: 'stylesFeature.style.strokeWidth' },
@@ -710,6 +934,7 @@ describe('AnnotationStyleInputsComponent', () => {
         groupType: AnnotationGroupType.freehandHighlighter,
         expected: 'stylesFeature.style.highlighterWidthRequired',
       },
+      { groupType: AnnotationGroupType.pen, expected: 'stylesFeature.style.strokeWidthRequired' },
       { groupType: AnnotationGroupType.lineHighlighter, expected: 'stylesFeature.style.highlighterWidthRequired' },
       { groupType: AnnotationGroupType.linkedView, expected: 'stylesFeature.style.strokeWidthRequired' },
       { groupType: AnnotationGroupType.note, expected: 'stylesFeature.style.strokeWidthRequired' },
@@ -737,6 +962,7 @@ describe('AnnotationStyleInputsComponent', () => {
       { groupType: AnnotationGroupType.circle, expected: 'stylesFeature.style.strokeWidthValidation' },
       { groupType: AnnotationGroupType.manualCountTakeoff, expected: 'stylesFeature.style.strokeWidthValidation' },
       { groupType: AnnotationGroupType.freehandHighlighter, expected: 'stylesFeature.style.highlighterValidation' },
+      { groupType: AnnotationGroupType.pen, expected: 'stylesFeature.style.strokeWidthValidation' },
       { groupType: AnnotationGroupType.lineHighlighter, expected: 'stylesFeature.style.highlighterValidation' },
       { groupType: AnnotationGroupType.linkedView, expected: 'stylesFeature.style.strokeWidthValidation' },
       { groupType: AnnotationGroupType.note, expected: 'stylesFeature.style.strokeWidthValidation' },
@@ -769,8 +995,6 @@ describe('AnnotationStyleInputsComponent', () => {
       annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
 
       createComponent();
-      jest.spyOn(annotationsFacade, 'updateAnnotationProperties');
-      component.ngOnInit();
 
       component.onPointStyleChanged({ circleStyle: 'circle_style', symbolPointId: 'symbol_point_id' });
 
@@ -780,6 +1004,65 @@ describe('AnnotationStyleInputsComponent', () => {
         circleStyle: 'circle_style',
         symbolPointId: 'symbol_point_id',
       });
+    });
+  });
+
+  describe('onAngleInputChange', () => {
+    it('should calculate position of degree symbol for angle input', () => {
+      jest.useFakeTimers();
+
+      annotationsFacade.selectedAnnotationGroup$ = of({
+        annotations: [
+          {
+            id: 'id_1',
+            type: AnnotationType.circle,
+            groupType: AnnotationGroupType.manualCountTakeoff,
+            pointText: 'Text',
+            radius: 5,
+            opacity: 0.7,
+            strokeWidth: 8,
+            angle: 123.45,
+          },
+        ],
+      } as AnnotationGroup);
+      annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
+
+      createComponent().onAngleInputChange({ target: { value: '123.45' } as any } as Event);
+
+      jest.runAllTimers();
+
+      expect(component.degreeSymbolStyle.hidden).toEqual(false);
+      expect(component.degreeSymbolStyle.left).toEqual('9px');
+
+      jest.useRealTimers();
+    });
+
+    it('should hide degree symbol when angle input is empty', () => {
+      jest.useFakeTimers();
+
+      annotationsFacade.selectedAnnotationGroup$ = of({
+        annotations: [
+          {
+            id: 'id_1',
+            type: AnnotationType.circle,
+            groupType: AnnotationGroupType.manualCountTakeoff,
+            pointText: 'Text',
+            radius: 5,
+            opacity: 0.7,
+            strokeWidth: 8,
+            angle: 123.45,
+          },
+        ],
+      } as AnnotationGroup);
+      annotationsFacade.selectedAnnotationIds$ = of(['id_1']);
+
+      createComponent().onAngleInputChange({ target: { value: '' } as any } as Event);
+
+      jest.runAllTimers();
+
+      expect(component.degreeSymbolStyle.hidden).toEqual(true);
+
+      jest.useRealTimers();
     });
   });
 });

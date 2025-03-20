@@ -19,7 +19,6 @@ export class FieldPath {
             for (let ix = 0; ix < parts.length; ++ix) {
                 const part = parts[ix] as string;
                 if (part[0] >= "0" && part[0] <= "9") {
-                    // tslint:disable-next-line: radix
                     const index = parseInt(part);
                     if (!isNaN(index)) {
                         parts[ix] = index;

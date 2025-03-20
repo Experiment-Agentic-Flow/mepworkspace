@@ -1,5 +1,5 @@
 import { FilterSource, ValueChecked } from './filter-source';
-import { NoneCondition } from '@hcworkspace/ecui/ui-common';
+import { NoneCondition } from './filter-conditions';
 
 describe(FilterSource.name, () => {
     it('should cover the rest', () => {

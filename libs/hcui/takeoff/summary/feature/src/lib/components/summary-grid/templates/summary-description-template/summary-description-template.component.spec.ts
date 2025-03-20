@@ -23,6 +23,7 @@ validateDevExtremeLicense();
     <dxi-column dataField="itemDescription" cellTemplate="summaryDescriptionTemplate"></dxi-column>
     <mep-summary-description-template></mep-summary-description-template>
   </dx-data-grid>`,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [

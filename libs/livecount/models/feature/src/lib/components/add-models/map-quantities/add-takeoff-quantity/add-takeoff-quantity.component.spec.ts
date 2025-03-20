@@ -1,12 +1,13 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AddTakeoffQuantityComponent } from './add-takeoff-quantity.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { DxPopupModule, DxScrollViewComponent, DxScrollViewModule } from 'devextreme-angular';
+import { DxScrollViewComponent, DxScrollViewModule } from 'devextreme-angular';
 import { provideMockStore } from '@ngrx/store/testing';
-import { MappingQuantities } from '../../../../assets/default-data/mapping-quantities';
-import { SimpleChanges } from '@angular/core';
-import { QuantityField } from '@hcworkspace/livecount/models/model';
+import { CUSTOM_ELEMENTS_SCHEMA, SimpleChanges } from '@angular/core';
+import { SelectedQuantityFieldMapping } from '@hcworkspace/livecount/models/model';
 import { MockComponent } from 'ng-mocks';
+import { getQuantityFields } from '../../../../services/add-model-dialog.service';
+import { MappingQuantities } from '../../../../assets/default-data/mapping-quantities';
 
 describe('AddTakeoffQuantityComponent', () => {
   let component: AddTakeoffQuantityComponent;
@@ -14,10 +15,7 @@ describe('AddTakeoffQuantityComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [
-        AddTakeoffQuantityComponent,
-        MockComponent(DxScrollViewComponent),
-      ],
+      declarations: [AddTakeoffQuantityComponent, MockComponent(DxScrollViewComponent)],
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -29,11 +27,10 @@ describe('AddTakeoffQuantityComponent', () => {
         DxScrollViewModule,
       ],
       providers: [provideMockStore()],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
     fixture = TestBed.createComponent(AddTakeoffQuantityComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
   });
   function createComponent() {
     fixture = TestBed.createComponent(AddTakeoffQuantityComponent);
@@ -43,16 +40,34 @@ describe('AddTakeoffQuantityComponent', () => {
 
   it('should create', () => {
     createComponent();
+    
     expect(component).toBeTruthy();
-    Object.keys(MappingQuantities).map((key) => {
-      return { id: key, name: MappingQuantities[key] };
-    });
-    expect(component.quantityFields).toEqual(
-      Object.keys(MappingQuantities).map((key) => {
-        return { id: key, name: MappingQuantities[key] };
-      })
-    );
     expect(component.dropdownOpen).toBeFalse();
+  });
+
+  it('should initialize quantityFields from getQuantityFields', () => {
+    createComponent();
+    expect(component.quantityFields).toEqual(getQuantityFields());
+  });
+
+  it('should update appliedFields on ngOnChanges', () => {
+    createComponent();
+    const changes: SimpleChanges = {
+      selectedQuantityFields: {
+        currentValue: [
+          { id: 'length', name: 'Length', mappingFields: [] },
+        ],
+        previousValue: [],
+        firstChange: true,
+        isFirstChange: () => true,
+      },
+    };
+
+    component.ngOnChanges(changes);
+
+    expect(component.appliedFields).toEqual([
+      { id: 'length', name: 'Length', mappingFields: [] },
+    ]);
   });
 
   it('should toggle dropdown', () => {
@@ -63,46 +78,45 @@ describe('AddTakeoffQuantityComponent', () => {
     expect(component.dropdownOpen).toBeFalse();
   });
 
-  describe('Change selectedQuantityFields', () => {
-    it('should add quantity field ', () => {
+  describe('onChange', () => {
+    it('should add field to selectedQuantityFields on onChange when checked', () => {
       createComponent();
-      const quantityField1 = { id: '1', name: 'length' };
-      const quantityField2 = { id: '2', name: 'width' };
-      component.selectedQuantityFields = [quantityField2];
-      let event = { target: { checked: true } };
-      component.onChange(quantityField1, event);
-      expect(component.selectedQuantityFields).toEqual([quantityField2, quantityField1]);
-      expect(component.disabled).toBeFalse();
+      const quantityField: SelectedQuantityFieldMapping = { id: 'length', name: 'Length' as MappingQuantities, mappingFields: [] };
+      const event = { target: { checked: true } };
+  
+      component.onChange(quantityField, event);
+  
+      expect(component.selectedQuantityFields).toEqual([quantityField]);
+      expect(component.disabled).toBe(false);
     });
-    it('should remove quantity field ', () => {
+
+    it('should remove field from selectedQuantityFields on onChange when unchecked', () => {
       createComponent();
-      const quantityField1 = { id: '1', name: 'length' };
-      const quantityField2 = { id: '2', name: 'width' };
-      component.selectedQuantityFields = [quantityField2];
-      let event = { target: { checked: false } };
-      component.onChange(quantityField1, event);
-      expect(component.selectedQuantityFields).toEqual([quantityField2]);
-      expect(component.disabled).toBeFalse();
-    });
-    it('should disable apply fields', () => {
-      createComponent();
-      const quantityField1 = { id: '1', name: 'length' };
-      component.selectedQuantityFields = [quantityField1];
-      let event = { target: { checked: false } };
-      component.onChange(quantityField1, event);
+      const quantityField: SelectedQuantityFieldMapping = { id: 'length', name: 'Length' as MappingQuantities, mappingFields: [] };
+      component.selectedQuantityFields = [quantityField];
+      const event = { target: { checked: false } };
+  
+      component.onChange(quantityField, event);
+  
       expect(component.selectedQuantityFields).toEqual([]);
-      expect(component.disabled).toBeTrue();
+      expect(component.disabled).toBe(true);
     });
   });
 
   it('should close dropdown onCancel', () => {
     createComponent();
-    component.selectedQuantityFields = [{ id: '1', name: 'length' }];
-    component.appliedFields = [{ id: '2', name: 'width' }];
+    component.selectedQuantityFields = [
+      { id: 'length', name: 'Length' as MappingQuantities, mappingFields: [] },
+    ];
+    component.appliedFields = [
+      { id: 'width', name: 'Width' as MappingQuantities, mappingFields: [] },
+    ];
     component.dropdownOpen = true;
-    spyOn(component, 'closeDropdownEventListener');
+    jest.spyOn(component, 'closeDropdownEventListener').mockImplementation(() => {});
     component.onDropdownClose();
-    expect(component.selectedQuantityFields).toEqual([{ id: '2', name: 'width' }]);
+    expect(component.selectedQuantityFields).toEqual([
+      { id: 'width', name: 'Width' as MappingQuantities, mappingFields: [] },
+    ]);
     expect(component.dropdownOpen).toBeFalse();
     expect(component.disabled).toBeFalse();
     expect(component.closeDropdownEventListener).toHaveBeenCalled();
@@ -110,32 +124,21 @@ describe('AddTakeoffQuantityComponent', () => {
 
   it('should close dropdown and set appliedFields onApplyFields', () => {
     createComponent();
-    component.selectedQuantityFields = [{ id: '1', name: 'length' }];
+    component.selectedQuantityFields = [
+      { id: 'length', name: 'Length' as MappingQuantities, mappingFields: [] },
+    ];
     component.dropdownOpen = true;
     component.onApplyFields();
-    expect(component.appliedFields).toEqual([{ id: '1', name: 'length' }]);
+    expect(component.appliedFields).toEqual([
+      { id: 'length', name: 'Length' as MappingQuantities, mappingFields: [] },
+    ]);
     expect(component.dropdownOpen).toBeFalse();
-  });
-
-  it('should set current Value on ngOnChanges', () => {
-    createComponent();
-    let field: QuantityField = { id: '2', name: 'width' };
-    let changes: SimpleChanges = {
-      selectedQuantityFields: {
-        previousValue: {},
-        firstChange: false,
-        isFirstChange: () => false,
-        currentValue: [field],
-      },
-    };
-    component.ngOnChanges(changes);
-    expect(component.appliedFields).toEqual([field]);
   });
 
   it('should add event listener on open dropdown', () => {
     createComponent();
     component.dropdownOpen = true;
-    spyOn(document, 'addEventListener');
+    jest.spyOn(document, 'addEventListener').mockImplementation(() => {});
     component.closeDropdownEventListener();
     expect(document.addEventListener).toHaveBeenCalled();
   });
@@ -143,7 +146,7 @@ describe('AddTakeoffQuantityComponent', () => {
   it('should remove event listener on close dropdown', () => {
     createComponent();
     component.dropdownOpen = false;
-    spyOn(document, 'removeEventListener');
+    jest.spyOn(document, 'removeEventListener').mockImplementation(() => {});
     component.closeDropdownEventListener();
     expect(document.removeEventListener).toHaveBeenCalled();
   });
@@ -152,10 +155,55 @@ describe('AddTakeoffQuantityComponent', () => {
     createComponent();
     component.dropdownOpen = true;
     let event = new MouseEvent('click');
-    spyOn(document, 'getElementById').and.returnValue(document.createElement('div'));
-    spyOn(document, 'removeEventListener');
+    jest.spyOn(document, 'getElementById').mockReturnValue(document.createElement('div'));
+    jest.spyOn(document, 'removeEventListener').mockImplementation(() => {});
     component.closeDropdownIfClickedOutside(event);
     expect(component.dropdownOpen).toBeFalse();
     expect(document.removeEventListener).toHaveBeenCalled();
+  });
+
+  it('should apply fields and emit applyFields event on onApplyFields', () => {
+    createComponent();
+    component.selectedQuantityFields = [
+      { id: 'length', name: 'Length' as MappingQuantities, mappingFields: [] },
+    ];
+    jest.spyOn(component.applyFields, 'emit');
+
+    component.onApplyFields();
+
+    expect(component.appliedFields).toEqual([
+      { id: 'length', name: 'Length' as MappingQuantities, mappingFields: [] },
+    ]);
+    expect(component.applyFields.emit).toHaveBeenCalledWith([
+      { id: 'length', name: 'Length' as MappingQuantities, mappingFields: [] },
+    ]);
+  });
+
+  describe('isSelected', () => {
+    it('should return true if the field is selected', () => {
+      // Arrange
+      createComponent();
+      const quantityField: SelectedQuantityFieldMapping = { id: 'length', name: 'Length' as MappingQuantities, mappingFields: [] };
+      component.selectedQuantityFields = [quantityField];
+
+      // Act
+      const result = component.isSelected(quantityField);
+
+      // Assert
+      expect(result).toBe(true);
+    });
+
+    it('should return false if the field is not selected', () => {
+      // Arrange
+      createComponent();
+      const quantityField: SelectedQuantityFieldMapping = { id: 'length', name: 'Length' as MappingQuantities, mappingFields: [] };
+      component.selectedQuantityFields = [{ id: 'width', name: 'Width' as MappingQuantities, mappingFields: [] }];
+
+      // Act
+      const result = component.isSelected(quantityField);
+
+      // Assert
+      expect(result).toBe(false);
+    });
   });
 });

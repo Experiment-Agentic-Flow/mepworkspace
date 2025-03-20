@@ -12,6 +12,7 @@ import { DrawingGridColumnDefinition } from '@hcworkspace/shared/estimating/draw
   templateUrl: './compare-drawings-list.component.html',
   styleUrls: ['./compare-drawings-list.component.scss'],
   providers: [CompareDrawingsListGridConfig, DrawingGridColumnDefinition],
+  standalone: false
 })
 export class CompareDrawingsListComponent implements OnInit, OnDestroy {
   gridOptions: MEPGridOptions;

@@ -1,10 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { BreadcrumbData } from '@hcworkspace/hcui/shared/ui';
 import { HcuiCloseoutFeatureModule, estimateCloseoutRoutes } from './hcui-closeout-feature.module';
+import { ActivatedRouteSnapshot } from '@angular/router';
 
 describe('HcuiCloseoutFeatureModule', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
+  beforeEach(() => {
+    TestBed.configureTestingModule({
       imports: [HcuiCloseoutFeatureModule],
     }).compileComponents();
   });
@@ -75,33 +76,51 @@ describe('HcuiCloseoutFeatureModule', () => {
       const label = route.data.breadcrumb.label({}, activatedRouteSnapshot);
       expect(label).toEqual([testcase.expectedBreadcrumb]);
     });
+
+    it('should return true on runGuardsAndResolvers', () => {
+      const activatedRouteSnapshot = {
+        data: {
+          breadcrumbData: [testcase.expectedBreadcrumb],
+        },
+        fragment: testcase.fragment,
+      };
+      const menuType = {
+        estimates: 'Estimates',
+      };
+      const routes = estimateCloseoutRoutes(menuType)[0].children;
+      const route = routes.find((route) => route.path === 'labor');
+      const label = route.data.breadcrumb.label({}, activatedRouteSnapshot);
+
+      const result = route.runGuardsAndResolvers({} as ActivatedRouteSnapshot, {} as ActivatedRouteSnapshot);
+      expect(result).toBeTruthy();
+    });
   });
-});
 
-[
-  { path: 'rental-equipment', routeTranslationKey: 'rentalEquipment' },
-  { path: 'general-expenses', routeTranslationKey: 'generalExpenses' },
-  { path: 'sub-contractors', routeTranslationKey: 'subContractors' },
-  { path: 'final-pricing', routeTranslationKey: 'finalPricing' },
-].forEach((testcase) => {
-  it(`${testcase.path} path should have a breadcrumb`, () => {
-    const closeoutBreadCrumb: BreadcrumbData = {
-      name: testcase.routeTranslationKey,
-      path: testcase.path,
-    };
+  [
+    { path: 'rental-equipment', routeTranslationKey: 'rentalEquipment' },
+    { path: 'general-expenses', routeTranslationKey: 'generalExpenses' },
+    { path: 'sub-contractors', routeTranslationKey: 'subContractors' },
+    { path: 'final-pricing', routeTranslationKey: 'finalPricing' },
+  ].forEach((testcase) => {
+    it(`${testcase.path} path should have a breadcrumb`, () => {
+      const closeoutBreadCrumb: BreadcrumbData = {
+        name: testcase.routeTranslationKey,
+        path: testcase.path,
+      };
 
-    const activatedRouteSnapshot = {
-      data: {
-        breadcrumbData: [closeoutBreadCrumb],
-      },
-    };
+      const activatedRouteSnapshot = {
+        data: {
+          breadcrumbData: [closeoutBreadCrumb],
+        },
+      };
 
-    const menuType = {
-      estimates: 'Estimates',
-    };
-    const routes = estimateCloseoutRoutes(menuType)[0].children;
-    const route = routes.find((route) => route.path === testcase.path);
-    const label = route.data.breadcrumb.label({}, activatedRouteSnapshot);
-    expect(label).toEqual([closeoutBreadCrumb]);
+      const menuType = {
+        estimates: 'Estimates',
+      };
+      const routes = estimateCloseoutRoutes(menuType)[0].children;
+      const route = routes.find((route) => route.path === testcase.path);
+      const label = route.data.breadcrumb.label({}, activatedRouteSnapshot);
+      expect(label).toEqual([closeoutBreadCrumb]);
+    });
   });
 });

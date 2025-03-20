@@ -13,6 +13,7 @@ import * as LoadSelectors from './load.selectors';
 import { HttpClientModule } from '@angular/common/http';
 import { LoadDataAccessConfig } from '../config/load.config';
 import { Observable } from 'rxjs';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 interface TestSchema {
   load: LoadState;
@@ -37,7 +38,19 @@ describe('LoadFacade', () => {
       class CustomFeatureModule { }
 
       @NgModule({
-        imports: [StoreModule.forRoot({}), EffectsModule.forRoot([]), CustomFeatureModule, HttpClientModule],
+        imports: [
+          StoreModule.forRoot({}),
+          EffectsModule.forRoot([]),
+          CustomFeatureModule,
+          HttpClientModule,
+          TranslocoTestingModule.forRoot({
+            langs: { en: {} },
+            translocoConfig: {
+              availableLangs: ['en'],
+              defaultLang: 'en',
+            }
+          })
+        ],
         providers: [LoadDataAccessConfig]
       })
       class RootModule { }
