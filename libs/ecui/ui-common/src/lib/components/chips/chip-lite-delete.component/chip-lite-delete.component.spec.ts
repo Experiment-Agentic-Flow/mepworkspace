@@ -33,26 +33,26 @@ describe('ChipLiteDeleteComponent', () => {
   });
 
   it("can delete", () => {
-      const spy = spyOn(component.delete, 'emit');
+      const spy = jest.spyOn(component.delete, 'emit');
       component.executeDelete();
       expect(spy).toHaveBeenCalled();
   });
   
   it("can handle keyup Enter", () => { 
-    const spy = spyOn(component.delete, 'emit'); 
+    const spy = jest.spyOn(component.delete, 'emit'); 
     component.onKeyUp({ key: KeyboardEventKey.Enter } as KeyboardEvent,); 
     fixture.detectChanges(); 
     expect(spy).toHaveBeenCalled(); 
   });
 
   it("can handle keyup Space", () => { 
-    const spy = spyOn(component.delete, 'emit'); 
+    const spy = jest.spyOn(component.delete, 'emit'); 
     component.onKeyUp({ key: KeyboardEventKey.Space } as KeyboardEvent,); 
     fixture.detectChanges(); 
     expect(spy).toHaveBeenCalled();
   });
   it("else part for keyup", () => { 
-    const spy = spyOn(component.delete, 'emit'); 
+    const spy = jest.spyOn(component.delete, 'emit'); 
     component.onKeyUp({ key: KeyboardEventKey.Tab } as KeyboardEvent,); 
     fixture.detectChanges(); 
     expect(spy).not.toHaveBeenCalled(); 
