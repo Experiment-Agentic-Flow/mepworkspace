@@ -37,6 +37,12 @@
             }
         }
     },
-    "distributionboard": {},
+    "distributionboard": {
+        "navigation": {
+            "protection": {
+                "visible": false
+            }
+        }
+    },
     "load": {}
 }
