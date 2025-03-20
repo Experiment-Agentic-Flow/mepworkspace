@@ -228,6 +228,8 @@ export class CanvasCallbackHandler implements OnDestroy {
         tx: viewport.absolutePanX,
         ty: viewport.absolutePanY,
       };
+      annotationGroup.annotations[0].linkedView.linkedViewUseRadius = true;
+
       this.annotationsFacade.updateLinkedViewAnnotation(annotationGroup, transform);
     } else {
       this.annotationsFacade.saveNonTakeoffAnnotations(annotationGroup);

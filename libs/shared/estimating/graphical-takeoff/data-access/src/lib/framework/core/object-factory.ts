@@ -264,6 +264,7 @@ export class ObjectFactory {
     const properties = this.buildProperties(options);
     properties.radius = radius;
     const result = new fabric.LinkedView(properties);
+    result.linkedView = { linkedViewUseRadius : true };
     return result as FabricLinkedViewAnnotation;
   }
 

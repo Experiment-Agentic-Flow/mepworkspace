@@ -104,6 +104,7 @@ describe('objectFactory', () => {
       expect(result.top).toEqual(options.top);
       expect(result.drawingId).toBe('test-drawing-id');
       expect(result.radius).toEqual(options.radius);
+      expect(result.linkedView.linkedViewUseRadius).toBe(true);
     });
   });
 

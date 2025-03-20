@@ -670,6 +670,9 @@ describe('CanvasCallbackHandler', () => {
           groupType: 'linkedView',
           groupId: 'a1',
           id: 'foo42',
+          linkedView: {
+            linkedViewUseRadius: false,
+          },
         } as Annotation;
         const mockCanvasObjects = [mockObject, { ...mockObject, id: 'foo43' }] as SerializedAnnotationObject[];
 
