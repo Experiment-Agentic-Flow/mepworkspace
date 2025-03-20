@@ -8,6 +8,7 @@ import { Store } from '@ngrx/store';
 import { map, Observable } from 'rxjs';
 import { estimatesQuery } from '../+state/estimates.selectors';
 import { Currency } from '@ngneat/transloco-locale';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 /**
  * `EstimatesApiService`
@@ -29,6 +30,7 @@ export class EstimatesApiService implements EstimatesApi {
   selectedEstimateProjectId$: Observable<string>;
   readonly loaded: Signal<boolean>;
   readonly currency: Signal<string>;
+  readonly selectedEstimateIndustry: Signal<DiscriminatorIndustry>;
   
 
   constructor(private store: Store) {
@@ -38,6 +40,7 @@ export class EstimatesApiService implements EstimatesApi {
     this.selectedSubJob$ = store.select(estimatesQuery.getSelectedSubJob);
     this.selectedSubJob = toSignal(this.selectedSubJob$);
     this.currency = toSignal(this.store.select(estimatesQuery.getCurrency));
+    this.selectedEstimateIndustry = toSignal(this.store.select(estimatesQuery.getIndustry));
 
     this.loaded = toSignal(this.store.select(estimatesQuery.getLoaded));    
 
