@@ -412,7 +412,7 @@ describe('ObjectEventsProcessor', () => {
     });
 
     describe('onObjectsModified', () => {
-      it(`should call resizeToScale when annotation group type is linkedView`, () => {
+      it(`should call resizeToScale when annotation group type is linkedView and set linkedView.linkedViewUseRadius to true`, () => {
         const linkedView = {
           id: 'test-id',
           type: AnnotationType.circle,
@@ -420,6 +420,7 @@ describe('ObjectEventsProcessor', () => {
           top: 2,
           groupType: AnnotationGroupType.linkedView,
           canvas: {},
+          linkedView: { linkedViewUseRadius: false },
           resizeToScale: () => {},
         };
 
@@ -428,6 +429,7 @@ describe('ObjectEventsProcessor', () => {
         objectEventsProcessor.onObjectsModified({ target: linkedView });
 
         expect(resizeToScaleSpy).toHaveBeenCalled();
+        expect(linkedView.linkedView.linkedViewUseRadius).toBeTruthy();
       });
     });
 
