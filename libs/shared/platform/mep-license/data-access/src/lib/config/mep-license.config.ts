@@ -4,4 +4,5 @@ export abstract class MepLicenseConfig {
   features: Feature[];
   maxPooledLicenseRenewalLimit?: number;
   useLicenseV4: LicenseV4Using;
+  hideFailureToast?: boolean;
 }
