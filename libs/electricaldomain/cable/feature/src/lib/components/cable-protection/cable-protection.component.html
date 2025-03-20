@@ -1,4 +1,4 @@
-<div class="common-nav-content-area" style="width:100%">
+<div *uiconfig="'cable.navigation.protection'" class="common-nav-content-area" style="width:100%">
     <div class="common-item-content-area">
         <div class="common-content-area" *ngIf="deviceCombinationEntity$ | async as deviceCombinationEntity">
             <div *ngIf="showPdc(deviceCombinationEntity)">

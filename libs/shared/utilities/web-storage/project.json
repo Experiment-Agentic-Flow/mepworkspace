@@ -12,11 +12,9 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/utilities/web-storage/src/test.ts",
-        "tsConfig": "libs/shared/utilities/web-storage/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/utilities/web-storage/karma.conf.js"
+        "jestConfig": "libs/shared/utilities/web-storage/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-utilities-web-storage"]
     }
