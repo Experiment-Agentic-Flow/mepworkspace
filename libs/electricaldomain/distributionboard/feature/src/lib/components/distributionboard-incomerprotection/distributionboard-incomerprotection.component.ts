@@ -10,6 +10,7 @@ import { CircuitProtectionDeviceType, DeviceCombinationEntity } from 'libs/elect
 import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
 import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
+import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
 
 @Component({
   selector: 'mep-distributionboard-incomerprotection',
@@ -26,8 +27,12 @@ export class DistributionBoardIncomerProtectionComponent implements OnInit, OnDe
   deviceCombinationEntity$: Observable<DeviceCombinationEntity | undefined>;
   subscriptions: Subscription[] = []
 
-  constructor(private protectivedeviceFacade: ProtectivedeviceFacade, route: ActivatedRoute,
-    private navigationService: ProtectivedeviceSelectorNavigationService, private saveService: ProtectivedeviceSaveService) {
+  constructor(private protectivedeviceFacade: ProtectivedeviceFacade, 
+    route: ActivatedRoute,
+    private navigationService: ProtectivedeviceSelectorNavigationService, 
+    private saveService: ProtectivedeviceSaveService, 
+    private uiConfigReaderService: UiConfigReaderService) {
+
     this.projectId = route.parent?.snapshot.paramMap.get('projectId') ?? '';
     this.dbId = route.parent?.snapshot.paramMap.get('dbId') ?? '';
     this.locationId = 'INPUT';
@@ -38,6 +43,10 @@ export class DistributionBoardIncomerProtectionComponent implements OnInit, OnDe
   }
 
   ngOnInit(): void {
+    if(!this.uiConfigReaderService.getUiConfig('distributionboard.navigation.protection').visible) {
+      return;
+    }
+
     this.protectivedeviceFacade.handleNavigationAction(this.projectId, this.dbId, this.locationId);
 
     let subscription0$ = this.saveService.saveProtectionEvent.subscribe(() => {
