@@ -25,7 +25,7 @@ describe(SnackbarService.name, () => {
     showEmptyData(subject, 'caller', 'A', SnackbarEntryMessageType.Success, SnackbarEntryActionType.Retry);
     expect(subject.entry).toBeDefined();
 
-    const entry = Object.throwIfUndefined(subject.entry);
+    const entry = subject.entry;
     expect(entry.caller).toBe('caller');
     expect(entry.message).toBe('A');
   });
@@ -54,7 +54,7 @@ describe(SnackbarService.name, () => {
     showEmptyData(subject, 'caller', 'B', SnackbarEntryMessageType.Success, SnackbarEntryActionType.Retry);
 
     expect(subject.entry).toBeDefined();
-    expect(Object.throwIfUndefined(subject.entry).message).toBe('B');
+    expect(subject.entry.message).toBe('B');
   });
 
   it('should work properly for router switch', () => {

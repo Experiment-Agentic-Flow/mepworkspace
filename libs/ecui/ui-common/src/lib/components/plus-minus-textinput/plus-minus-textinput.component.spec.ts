@@ -164,11 +164,17 @@ describe(PlusMinusTextInputComponent.name, () => {
   it('numericOnlyKeyPress & numericOnlyPaste', () => {
     const event = { key: "a" } as KeyboardEvent;
     component.numericOnlyKeyPress(event);
-    const dt1 = new DataTransfer();
-    const event1 = new ClipboardEvent('paste', { clipboardData: dt1 });
-    event1.clipboardData.setData('text/plain', '');
-    component.numericOnlyPaste(event1);
+
+    // Mock ClipboardEvent type
+    const mockClipboardEvent = {
+      clipboardData: {
+        getData: jest.fn().mockReturnValue('123')
+      },
+    };
+    
+    component.numericOnlyPaste(mockClipboardEvent as unknown as ClipboardEvent);
     expect(component.numericOnlyPaste).toBeTruthy();
+    expect(mockClipboardEvent.clipboardData.getData).toHaveBeenCalledWith('text/plain');
   });
 
   it('onButtonKeyPress', () => {

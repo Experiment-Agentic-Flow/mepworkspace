@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-import { RouterTestingModule } from '@angular/router/testing';
+import { provideRouter } from '@angular/router';
 import { TranslocoTestingModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
 import { Router } from '@angular/router';
@@ -16,7 +16,7 @@ describe('CreationWizardComponent', () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       declarations: [CreationWizardComponent],
-      imports: [FormsModule, RouterTestingModule, 
+      imports: [FormsModule, 
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -25,13 +25,16 @@ describe('CreationWizardComponent', () => {
           }
         }),
         TranslocoLocaleModule
-      ]
+      ],
+      providers: [provideRouter([])]
     }).compileComponents();
   });
 
   beforeEach(() => {
     fixture = TestBed.createComponent(CreationWizardComponent);
     component = fixture.componentInstance;
+    component.callerUrl = 'dummy-caller-url';
+    component.returnUrl = 'dummy-return-url';
     fixture.detectChanges();
   });
 
@@ -66,11 +69,9 @@ describe('CreationWizardComponent', () => {
 });
 
 it("should be onTabKeyEscape1", () => {
-
   const spy = jest.spyOn(component, 'cancel');
   component.onTabKeyEscape({ key: KeyboardEventKey.Space } as KeyboardEvent);
   expect(spy).toHaveBeenCalled();
-
 });
 
 it("should be onTabKeyEscape2", () => {
@@ -91,9 +92,5 @@ it("should be cancel", () => {
     const spy=jest.spyOn(router , 'navigate');
     component.cancel();
     expect(spy).toHaveBeenCalledWith([returnedUrl] as any);
-});
-
-afterAll(() => {
-  TestBed.resetTestingModule();
 });
 });

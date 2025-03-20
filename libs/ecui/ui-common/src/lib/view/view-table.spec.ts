@@ -1,4 +1,4 @@
-import { ViewTable, AddSubtractZero } from './view-table';
+import { ViewTable } from './view-table';
 import { ViewRec, ViewGroupRec, ViewRecGroupType } from './view-rec';
 import {
   ViewSortInfo,
@@ -12,7 +12,6 @@ import { DataType, SortCompare, ConditionCriteria } from '@hcworkspace/ecui/util
 import { ViewRow, ViewGroupRow, ViewGroupEndRow } from './view-row';
 import { ConditionUtils,  } from '@hcworkspace/ecui/utils-common';
 import { TestBed } from '@angular/core/testing';
-import { combineAll } from 'rxjs/operators';
 import { Guid } from 'guid-typescript';
 
 class SimpleGroupRec implements ViewGroupRec {

@@ -5,6 +5,9 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ListManagerComponent } from './list-manager.component';
 import { UiCommonModule } from '../../ui-common.module';
 
+// Mock scrollIntoView for JSDOM
+Element.prototype.scrollIntoView = jest.fn();
+
 describe(ListManagerComponent.name, () => {
   let component: ListManagerComponent;
   let fixture: ComponentFixture<ListManagerComponent>;
