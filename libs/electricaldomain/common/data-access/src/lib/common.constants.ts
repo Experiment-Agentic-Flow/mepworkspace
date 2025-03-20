@@ -1,3 +1,6 @@
+import { InjectionToken } from "@angular/core";
+import { ProviderUiConfig } from "./common.models";
+
 export const Phase: string = 'Phase';
 export const Earth: string = 'Earth';
 
@@ -13,3 +16,5 @@ export const phaseFaultLevel: string = 'phaseFaultLevel';
 export const earthFaultLevel: string = 'earthFaultLevel';
 
 export const customerConfigRoute = "custcfg";
+export const supportedClientCfgs = ["nova"];
+export const UICONFIG_TOKEN = new InjectionToken<ProviderUiConfig>('');
