@@ -5,6 +5,7 @@ import { CommonAnnotationProps } from './common-annotation-props';
 export type LinkedViewAnnotation = CommonAnnotationProps & {
   type: AnnotationType.linkedView;
   groupType: AnnotationGroupType.linkedView;
+  radius: number;
   linkedView: LinkedView;
 };
 
@@ -12,7 +13,7 @@ export type LinkedView = {
   linkedViewPartnerDrawingId: string;
   linkedViewPartnerGroupId: string;
   viewport: LinkedViewTransformMatrix;
-  linkedViewResizable: boolean;
+  linkedViewUseRadius: boolean;
 };
 
 /**
