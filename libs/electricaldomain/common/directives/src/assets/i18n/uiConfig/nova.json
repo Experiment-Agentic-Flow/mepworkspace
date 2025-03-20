@@ -33,7 +33,7 @@
                 "visible": true
             },
             "armour": {
-                "visible": false
+                "visible": true
             }
         }
     },
