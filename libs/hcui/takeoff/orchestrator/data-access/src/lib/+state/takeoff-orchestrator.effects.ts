@@ -22,7 +22,7 @@ import {
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
 import { EMPTY, merge, of } from 'rxjs';
-import { catchError, filter, map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
+import { catchError, filter, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.service';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import { TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
@@ -145,7 +145,7 @@ export class TakeoffOrchestratorEffects {
         const onUpdateTakeoffSuccess$ = hub
           .on<{ success: boolean; annotationUpdates: AnnotationGroup[] }>('UpdateTakeoffCompleted')
           .pipe(
-            map((updateResultInformation) => {
+            mergeMap((updateResultInformation) => {
               return [
                 TakeoffOrchestratorActions.updateTakeoffSuccess({ updateInformation: updateResultInformation }),
                 TakeoffOrchestratorEvents.updateTakeoffCompleted(
@@ -164,11 +164,11 @@ export class TakeoffOrchestratorEffects {
         const onUpdateTakeoffError$ = hub
           .on<{ errorMessage: string; annotationUpdates: AnnotationGroup[] }>('UpdateTakeoffError')
           .pipe(
-            map((updateErrorInformation) => {
-              return [
+            mergeMap((updateErrorInformation) => {
+              return of([
                 TakeoffOrchestratorActions.updateTakeoffFailed({ updateErrorInformation: updateErrorInformation }),
                 TakeoffOrchestratorEvents.updateTakeoffFailed({ updateErrorInformation: updateErrorInformation }),
-              ];
+              ]);
             })
           );
 
