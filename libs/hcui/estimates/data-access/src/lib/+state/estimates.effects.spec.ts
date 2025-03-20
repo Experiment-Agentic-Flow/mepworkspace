@@ -1,4 +1,3 @@
-import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
@@ -99,8 +98,7 @@ describe('HcuiEstimatesEffects', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [
-        HttpClientTestingModule,
+      imports: [        
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
