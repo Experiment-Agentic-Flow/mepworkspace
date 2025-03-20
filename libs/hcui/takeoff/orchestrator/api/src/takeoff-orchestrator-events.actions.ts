@@ -1,12 +1,15 @@
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { createAction, union } from '@ngrx/store';
+import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
+import { createAction, props, union } from '@ngrx/store';
 
 export const updateTakeoffCompleted = createAction(
   '[TakeoffOrchestrator API] Update Takeoff Completed',
-  (payload: AnnotationGroup) => ({ payload })
+  (payload: AnnotationGroupSaveObject[]) => ({ payload })
 );
 
-export const updateTakeoffFailed = createAction('[TakeoffOrchestrator API] Update Takeoff Failed');
+export const updateTakeoffFailed = createAction(
+  '[TakeoffOrchestrator API] Update Takeoff Failed',
+  props<{ updateErrorInformation: { errorMessage: string; annotationGroups?: AnnotationGroup[] } }>()
+);
 
 export const TakeoffOrchestratorEvents = {
   updateTakeoffCompleted,

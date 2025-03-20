@@ -1,5 +1,6 @@
 import { AnnotationCommands, AnnotationCommandsUnion } from '@hcworkspace/shared/estimating/annotations/api';
 import {
+  ActionType,
   Annotation,
   AnnotationFilterState,
   AnnotationGroup,
@@ -293,7 +294,8 @@ export function annotationsReducer(
       }
       break;
     }
-
+    
+    case updateAnnotationGroupFromUpdateTakeoffSagaSuccess.type:
     case saveAnnotationGroupsSuccess.type:
     case splitSaveAnnotationGroupsSuccess.type:
     case mergeSaveAnnotationGroupsSuccess.type: {
@@ -359,6 +361,13 @@ export function annotationsReducer(
         state.filterTakeoffIds.length > 0
           ? Array.from(new Set(state.filterTakeoffIds.concat(savedTakeoffIds)))
           : state.filterTakeoffIds;
+
+      if (action.payload.some((x) => x.actionType === ActionType.updateTakeoffSagaWorkflow)) {
+        state = {
+          ...state,
+          isAnnotationGroupUpdated: true,
+        };
+      }
 
       state = {
         ...state,
@@ -565,7 +574,6 @@ export function annotationsReducer(
       };
       break;
     }
-    case updateAnnotationGroupFromUpdateTakeoffSagaSuccess.type:
     case updateAnnotationGroupSuccess.type: {
       const group = action.payload;
       const updatedList = [...state.annotationGroups];

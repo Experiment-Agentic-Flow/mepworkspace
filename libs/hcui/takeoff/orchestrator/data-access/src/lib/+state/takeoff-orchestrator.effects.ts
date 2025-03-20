@@ -2,7 +2,13 @@ import { Inject, Injectable } from '@angular/core';
 import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { TAKEOFF_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationGroup, TakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationGroup,
+  TakeoffAnnotation,
+  CrudOperation,
+  ActionType,
+  AnnotationGroupSaveObject,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { SharedGraphicalTakeoffCommands } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
@@ -137,23 +143,32 @@ export class TakeoffOrchestratorEffects {
           );
 
         const onUpdateTakeoffSuccess$ = hub
-          .on<{ success: boolean; annotationGroup: AnnotationGroup }>('UpdateTakeoffCompleted')
+          .on<{ success: boolean; annotationGroups: AnnotationGroup[] }>('UpdateTakeoffCompleted')
           .pipe(
             map((updateResultInformation) => {
               return [
                 TakeoffOrchestratorActions.updateTakeoffSuccess({ updateInformation: updateResultInformation }),
-                TakeoffOrchestratorEvents.updateTakeoffCompleted(updateResultInformation.annotationGroup)
+                TakeoffOrchestratorEvents.updateTakeoffCompleted(
+                  updateResultInformation.annotationGroups.map(
+                    (group) =>
+                      ({
+                        annotationGroup: group,
+                        crudOperation: CrudOperation.save,
+                        actionType: ActionType.updateTakeoffSagaWorkflow,
+                      }) as AnnotationGroupSaveObject
+                  )
+                ),
               ];
             })
           );
 
         const onUpdateTakeoffError$ = hub
-          .on<{ errorMessage: string; annotationGroup: AnnotationGroup }>('UpdateTakeoffError')
+          .on<{ errorMessage: string; annotationGroups: AnnotationGroup[] }>('UpdateTakeoffError')
           .pipe(
             map((updateErrorInformation) => {
               return [
                 TakeoffOrchestratorActions.updateTakeoffFailed({ updateErrorInformation: updateErrorInformation }),
-                TakeoffOrchestratorEvents.updateTakeoffFailed()
+                TakeoffOrchestratorEvents.updateTakeoffFailed({ updateErrorInformation: updateErrorInformation }),
               ];
             })
           );
@@ -389,23 +404,11 @@ export class TakeoffOrchestratorEffects {
           catchError((error) => {
             return of(
               TakeoffOrchestratorActions.updateTakeoffFailed({ updateErrorInformation: error }),
-              TakeoffOrchestratorEvents.updateTakeoffFailed()
+              TakeoffOrchestratorEvents.updateTakeoffFailed({ updateErrorInformation: error })
             );
           })
         )
       )
-    )
-  );
-
-  updateTakeoffFailed$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(TakeoffOrchestratorActions.updateTakeoffFailed),
-      map((action) => {
-        this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.updateItem.failedUpdate'));
-        return SharedGraphicalTakeoffCommands.restoreAnnotationGroupInCanvas({
-          groupId: action.updateErrorInformation.annotationGroup.id,
-        });
-      })
     )
   );
 

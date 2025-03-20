@@ -1,3 +1,4 @@
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 
 describe('TakeoffOrchestrator Actions', () => {
@@ -175,7 +176,9 @@ describe('TakeoffOrchestrator Actions', () => {
   });
 
   it('should return updateScaleCompleted action', () => {
-    expect(TakeoffOrchestratorActions.updateScaleCompleted().type).toBe('[TakeoffOrchestrator] Update Estimate Line Items Scale Completed');
+    expect(TakeoffOrchestratorActions.updateScaleCompleted().type).toBe(
+      '[TakeoffOrchestrator] Update Estimate Line Items Scale Completed'
+    );
   });
 
   it('should return updateTakeoff action', () => {
@@ -183,14 +186,16 @@ describe('TakeoffOrchestrator Actions', () => {
       TakeoffOrchestratorActions.updateTakeoff({
         updateTakeoffInformation: {
           estimateId: 'estimateId',
-          estimateLineItemQuantityUpdates: [{
-            estimateLineItemId: 'lineItemId',
-            length: 10,
-            count: 2,
-            quantity: 20
-          }],
-          annotationUpdates: []
-        }
+          estimateLineItemQuantityUpdates: [
+            {
+              estimateLineItemId: 'lineItemId',
+              length: 10,
+              count: 2,
+              quantity: 20,
+            },
+          ],
+          annotationUpdates: [],
+        },
       }).type
     ).toBe('[TakeoffOrchestrator] Update Takeoff');
   });
@@ -206,8 +211,17 @@ describe('TakeoffOrchestrator Actions', () => {
       TakeoffOrchestratorActions.updateTakeoffSuccess({
         updateInformation: {
           success: true,
-          annotationGroup: {} as any
-        }
+          annotationGroups: [
+            {
+              id: 'test-group-id',
+              annotations: [],
+              drawingId: 'test-drawing-id',
+              estimateId: 'test-estimate-id',
+              estimateLineItemId: 'test-line-item-id',
+              order: 1,
+            },
+          ] as AnnotationGroup[],
+        },
       }).type
     ).toBe('[TakeoffOrchestrator] Update Takeoff Success');
   });
@@ -217,8 +231,17 @@ describe('TakeoffOrchestrator Actions', () => {
       TakeoffOrchestratorActions.updateTakeoffFailed({
         updateErrorInformation: {
           errorMessage: 'error',
-          annotationGroup: {} as any
-        }
+          annotationGroups: [
+            {
+              id: 'test-group-id',
+              annotations: [],
+              drawingId: 'test-drawing-id',
+              estimateId: 'test-estimate-id',
+              estimateLineItemId: 'test-line-item-id',
+              order: 1,
+            },
+          ] as AnnotationGroup[],
+        },
       }).type
     ).toBe('[TakeoffOrchestrator] Update Takeoff Failed');
   });

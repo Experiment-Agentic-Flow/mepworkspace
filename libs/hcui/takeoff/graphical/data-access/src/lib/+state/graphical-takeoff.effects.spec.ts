@@ -1,7 +1,13 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  ActionType,
+  Annotation,
+  AnnotationGroup,
+  AnnotationGroupSaveObject,
+  CrudOperation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
@@ -632,7 +638,7 @@ describe('GraphicalTakeoffEffects', () => {
       );
     });
 
-    it('should map TakeoffOrchestratorEvents.updateTakeoffCompleted to GraphicalTakeoffActions.updateTakeoffSuccess', () => {
+    it('should dispatch GraphicalTakeoffActions.updateTakeoffSuccess when TakeoffOrchestratorEvents.updateTakeoffCompleted is catch in the effect', () => {
       const annotationGroup: AnnotationGroup = {
         id: 'test-group-id',
         annotations: [],
@@ -640,10 +646,18 @@ describe('GraphicalTakeoffEffects', () => {
         estimateId: 'test-estimate-id',
         estimateLineItemId: 'test-line-item-id',
         order: 1,
-      };
+      } as AnnotationGroup;
+
+      const annotationGroupsSaveObject: AnnotationGroupSaveObject[] = [
+        {
+          annotationGroup: annotationGroup,
+          crudOperation: CrudOperation.save,
+          actionType: ActionType.updateTakeoffSagaWorkflow,
+        },
+      ];
 
       actions$ = hot('a', {
-        a: TakeoffOrchestratorEvents.updateTakeoffCompleted(annotationGroup),
+        a: TakeoffOrchestratorEvents.updateTakeoffCompleted(annotationGroupsSaveObject),
       });
 
       const effects = TestBed.inject(GraphicalTakeoffEffects);
@@ -654,9 +668,21 @@ describe('GraphicalTakeoffEffects', () => {
       );
     });
 
-    it('should map TakeoffOrchestratorEvents.updateTakeoffFailed to GraphicalTakeoffActions.updateTakeoffFailed', () => {
+    it('should dispatch GraphicalTakeoffActions.updateTakeoffFailed when TakeoffOrchestratorEvents.updateTakeoffFailed is catch in the effect', () => {
+      const annotationGroups: AnnotationGroup[] = [
+        {
+          id: 'test-group-id',
+          annotations: [],
+          drawingId: 'test-drawing-id',
+          estimateId: 'test-estimate-id',
+          estimateLineItemId: 'test-line-item-id',
+        },
+      ] as AnnotationGroup[];
+
       actions$ = hot('a', {
-        a: TakeoffOrchestratorEvents.updateTakeoffFailed(),
+        a: TakeoffOrchestratorEvents.updateTakeoffFailed({
+          updateErrorInformation: { errorMessage: 'test-error-message', annotationGroups: annotationGroups },
+        }),
       });
 
       const effects = TestBed.inject(GraphicalTakeoffEffects);

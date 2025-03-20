@@ -454,7 +454,7 @@ export const updateAnnotationGroupFromUpdateTakeoffSaga = createAction(
 
 export const updateAnnotationGroupFromUpdateTakeoffSagaSuccess = createAction(
   '[Annotations] Update Annotation Group From Update Takeoff Saga Success',
-  (payload: AnnotationGroup) => ({ payload })
+  (payload: AnnotationGroupSaveObject[]) => ({ payload })
 );
 
 const allAnnotationActions = union({

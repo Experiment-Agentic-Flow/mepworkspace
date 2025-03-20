@@ -149,12 +149,12 @@ export const updateTakeoffCompleted = createAction('[TakeoffOrchestrator] Update
 
 export const updateTakeoffSuccess = createAction(
   '[TakeoffOrchestrator] Update Takeoff Success',
-  props<{ updateInformation: { success: boolean; annotationGroup: AnnotationGroup } }>()
+  props<{ updateInformation: { success: boolean; annotationGroups: AnnotationGroup[] } }>()
 );
 
 export const updateTakeoffFailed = createAction(
   '[TakeoffOrchestrator] Update Takeoff Failed',
-  props<{ updateErrorInformation: { errorMessage?: string; annotationGroup: AnnotationGroup  } }>()
+  props<{ updateErrorInformation: { errorMessage: string; annotationGroups?: AnnotationGroup[] } }>()
 );
 
 const takeoffOrchestratorActions = union({
