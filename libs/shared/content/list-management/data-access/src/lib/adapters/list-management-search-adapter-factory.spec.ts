@@ -54,7 +54,33 @@ describe('ListManagementSearchAdapterFactory', () => {
     const adapter = subject.createAdapter(listCategories, sourceFilters, searchFields);
 
     expect(adapter).toEqual(
-      new ListManagementSearchAdapter(contentListManagementService, listCategories, sourceFilters, searchFields)
+      new ListManagementSearchAdapter(
+        contentListManagementService,
+        listCategories,
+        sourceFilters,
+        searchFields,
+      )
+    );
+  });
+
+  it('should provide a search adapter with the order key', () => {
+    const subject = TestBed.inject(ListManagementSearchAdapterFactory);
+    const contentListManagementService = TestBed.inject(ContentListManagementService);
+
+    const listCategories = ['listA', 'listB'];
+    const sourceFilters = ['source-1', 'source-2'];
+    const searchFields = ['fieldA', 'fieldB'];
+    const orderKey = 'orderKey';
+    const adapter = subject.createAdapter(listCategories, sourceFilters, searchFields, orderKey);
+
+    expect(adapter).toEqual(
+      new ListManagementSearchAdapter(
+        contentListManagementService,
+        listCategories,
+        sourceFilters,
+        searchFields,
+        orderKey
+      )
     );
   });
 });

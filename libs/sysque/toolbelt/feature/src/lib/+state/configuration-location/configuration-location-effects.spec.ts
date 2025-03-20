@@ -4,7 +4,7 @@
 
 import { Observable, of } from "rxjs";
 import { DataInitializerService } from '../../../../../utils/src/lib/sysque-backend/data-initializer.service';
-import { ConfigurationLocationPathPickerObject, ConfigurationLocationReturnCodes } from "../../models/configuration-location-return-codes";
+import { ConfigurationLocationPathPicker, ConfigurationLocationReturnCodes } from "../../models/configuration-location-return-codes";
 import { GetFolderPath, GetFolderSuccess } from "./configuration-location-actions";
 import { ConfigurationLocationEffects } from './configuration-location-effects';
 import { TestBed } from "@angular/core/testing";
@@ -16,7 +16,7 @@ describe('ConfigurationLocationEffects', () => {
     let effects: ConfigurationLocationEffects;
     const dataInitializerService = <DataInitializerService>{};
 
-    dataInitializerService.getFolderPath = jest.fn(() => of(new ConfigurationLocationPathPickerObject()));
+    dataInitializerService.getFolderPath = jest.fn(() => of(new ConfigurationLocationPathPicker()));
 
     beforeEach(() => {
       TestBed.configureTestingModule({
