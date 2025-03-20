@@ -57,6 +57,14 @@ namespace MEP.automation.settings.Helper
       _waitHelper.PowerNap("large");
     }
 
+    public void DeleteLayerTemplate(string layerTemplateName)
+    {
+      _layerTemplatesPage.ClickLayerTemplateListRowByName(layerTemplateName);
+      _layerTemplatesPage.ClickDeleteLayerTemplateButton();
+      _layerTemplatesPage.ClickConfirmDeleteLayerTemplateButton();
+      _waitHelper.PowerNap("large");
+    }
+
     public void ValidateEnterUniqueTemplateName(string layerTemplateName)
     {
       _layerTemplatesPage.ClickCreateNewLayerTemplateButton();
@@ -68,47 +76,39 @@ namespace MEP.automation.settings.Helper
       _layerTemplatesPage.ClickCancelCreateNewlayerTemplateButton();
     }
 
-    public void DeleteLayerTemplate(string layerTemplateName)
-    {
-      _layerTemplatesPage.ClickLayerTemplateListRow(layerTemplateName);
-      _layerTemplatesPage.ClickDeleteLayerTemplateButton();
-      _layerTemplatesPage.ClickConfirmDeleteLayerTemplateButton();
-      _waitHelper.PowerNap("large");
-    }
+    //  public void DeleteLayerTemplateIfOneExistsThenCreate(string[] layerTemplateNames, string industry, string templateDescription, string layer1, string layer2, string style1, string style2)
+    //  {
+    //    for (int i = 0; i <= layerTemplateNames.Length - 1; i++)
+    //    {
+    //      var namedLayerTemplateVisible = _layerTemplatesPage.WaitUntilLayerTemplateListRowVisible(layerTemplateNames[i]);
 
-    public void DeleteLayerTemplateIfOneExistsThenCreate(string[] layerTemplateNames, string industry, string templateDescription, string layer1, string layer2, string style1, string style2)
-    {
-      for (int i = 0; i <= layerTemplateNames.Length - 1; i++)
-      {
-        var namedLayerTemplateVisible = _layerTemplatesPage.WaitUntilLayerTemplateListRowVisible(layerTemplateNames[i]);
+    //      if (namedLayerTemplateVisible == true)
+    //      {
+    //        DeleteLayerTemplate(layerTemplateNames[i]);
+    //      }
 
-        if (namedLayerTemplateVisible == true)
-        {
-          DeleteLayerTemplate(layerTemplateNames[i]);
-        }
+    //      if (namedLayerTemplateVisible == false)
+    //      {
+    //      _waitHelper.PowerNap("medium");
+    //      CreateLayerTemplate(layerTemplateNames[2], industry, templateDescription, layer1, layer2, style1, style2);
+    //      }
+    //    }
+    //  }
 
-        if (namedLayerTemplateVisible == false)
-        { 
-        _waitHelper.PowerNap("medium");
-        CreateLayerTemplate(layerTemplateNames[2], industry, templateDescription, layer1, layer2, style1, style2);
-        }
-      }
-    }
-
-    public void EditExistingLayerTemplate(string layerTemplateName, string updatedLayerTemplateName, string industry, string templateDescription)
-    {
-      _waitHelper.PowerNap("large");
-      _layerTemplatesPage.ClickLayerTemplateListRow(layerTemplateName);
-      _waitHelper.PowerNap("xlarge");
-      _layerTemplatesPage.ClickEditLayerTemplateTemplateButton();
-      _waitHelper.PowerNap("large");
-      _layerTemplatesPage.SendKeysLayerTemplateNameField(updatedLayerTemplateName);
-      _layerTemplatesPage.ClickIndustryDropdown();
-      _layerTemplatesPage.ClickSpecificRecordIndustryDropdown(industry);
-      _waitHelper.PowerNap("large");
-      _layerTemplatesPage.SendKeysDescriptionTextField(templateDescription);
-      _layerTemplatesPage.ClickSaveTemplateButton();
-      _waitHelper.PowerNap("large");
-    }
+    //  public void EditExistingLayerTemplate(string layerTemplateName, string updatedLayerTemplateName, string industry, string templateDescription)
+    //  {
+    //    _waitHelper.PowerNap("large");
+    //    _layerTemplatesPage.ClickLayerTemplateListRow(layerTemplateName);
+    //    _waitHelper.PowerNap("xlarge");
+    //    _layerTemplatesPage.ClickEditLayerTemplateTemplateButton();
+    //    _waitHelper.PowerNap("large");
+    //    _layerTemplatesPage.SendKeysLayerTemplateNameField(updatedLayerTemplateName);
+    //    _layerTemplatesPage.ClickIndustryDropdown();
+    //    _layerTemplatesPage.ClickSpecificRecordIndustryDropdown(industry);
+    //    _waitHelper.PowerNap("large");
+    //    _layerTemplatesPage.SendKeysDescriptionTextField(templateDescription);
+    //    _layerTemplatesPage.ClickSaveTemplateButton();
+    //    _waitHelper.PowerNap("large");
+    //  }
   }
 }
