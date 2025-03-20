@@ -41,6 +41,12 @@ namespace liveCount_e2e.Helper
 
     #region Helper Methods
 
+    public enum VersioningActionType
+    {
+      duplicate,
+      edit
+    }
+
     public void NavigateToDrawingsAndVerifyAnnotations()
     {
       _leftHandNavigationPanelPage.ClickDrawingsLink();
@@ -129,6 +135,53 @@ namespace liveCount_e2e.Helper
 
         default:
           throw new ArgumentException("Invalid action. Please provide 'Clear' or 'Update'.");
+      }
+    }
+
+    public void UpdateVersionNumbers(VersioningActionType actionType)
+    {
+      const int currentVersionNumber = 0;
+      const int previousVersionNumber = 1;
+
+      void EditCurrentDrawingVersion(string versionNumber)
+      {
+        _drawingsPage.ClickDrawingVersionNumber(currentVersionNumber);
+        _drawingsPage.EnterDrawingVersionNumber(versionNumber);
+        _waitHelper.PowerNap("xlarge");
+      }
+
+      void EditPreviousDrawingVersion(string versionNumber)
+      {
+        _drawingsPage.ClickDrawingVersionNumber(previousVersionNumber);
+        _drawingsPage.EnterPreviousVersionedDrawingVersionNumber(versionNumber);
+        _waitHelper.PowerNap("xlarge");
+      }
+
+      switch (actionType)
+      {
+        case VersioningActionType.duplicate:
+
+          EditCurrentDrawingVersion("v1");
+          EditCurrentDrawingVersion("v2");
+
+          _drawingsPage.ClickShowPreviousVersionsButton();
+          _waitHelper.PowerNap("xlarge");
+
+          EditPreviousDrawingVersion("v2");
+          break;
+
+        case VersioningActionType.edit:
+
+          EditCurrentDrawingVersion("This is a New Version");
+
+          _drawingsPage.ClickShowPreviousVersionsButton();
+          _waitHelper.PowerNap("xlarge");
+
+          EditPreviousDrawingVersion("This is a Previous Version");
+          break;
+
+        default:
+          throw new ArgumentOutOfRangeException(nameof(actionType), actionType, null);
       }
     }
 
