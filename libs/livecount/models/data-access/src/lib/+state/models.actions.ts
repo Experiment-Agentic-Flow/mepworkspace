@@ -1,4 +1,10 @@
-import { AddModelDetails, Model3D, PropertyInfo, Update3DModelRequest, Template } from '@hcworkspace/livecount/models/model';
+import {
+  AddModelDetails,
+  Model3D,
+  PropertyInfo,
+  Update3DModelRequest,
+  Template,
+} from '@hcworkspace/livecount/models/model';
 import { createAction, props } from '@ngrx/store';
 
 export enum ModelsActionTypes {
@@ -24,6 +30,9 @@ export enum ModelsActionTypes {
   deleteTemplate = '[Models] Delete Template',
   deleteTemplateSuccess = '[Models] Delete Template Success',
   deleteTemplateFailure = '[Models] Delete Template Failure',
+  updateTemplate = '[Models] Update Template',
+  updateTemplateSuccess = '[Models] Update Template Success',
+  updateTemplateFailure = '[Models] Update Template Failure',
   getAllTemplates = '[Models] Get All Templates',
   getAllTemplatesSuccess = '[Models] Get All Templates Success',
 }
@@ -55,20 +64,29 @@ export const modelPropertiesLoaded = createAction(
   ModelsActionTypes.ModelPropertiesLoaded,
   props<{ properties: PropertyInfo[] }>()
 );
-export const saveTemplate = createAction(
-  ModelsActionTypes.saveTemplate,
-  props<{template: Template }>()
+export const saveTemplate = createAction(ModelsActionTypes.saveTemplate, props<{ template: Template }>());
+export const saveTemplateSuccess = createAction(ModelsActionTypes.saveTemplateSuccess, props<{ template: Template }>());
+export const saveTemplateFailure = createAction(ModelsActionTypes.saveTemplateFailure, props<{ template: Template }>());
+export const deleteTemplate = createAction(ModelsActionTypes.deleteTemplate, props<{ template: Template }>());
+export const deleteTemplateSuccess = createAction(
+  ModelsActionTypes.deleteTemplateSuccess,
+  props<{ template: Template }>()
 );
-export const saveTemplateSuccess = createAction(
-  ModelsActionTypes.saveTemplateSuccess,
-  props<{template: Template }>()
+export const deleteTemplateFailure = createAction(
+  ModelsActionTypes.deleteTemplateFailure,
+  props<{ template: Template }>()
 );
-export const saveTemplateFailure = createAction(
-  ModelsActionTypes.saveTemplateFailure,
-  props<{template: Template }>()
+export const updateTemplate = createAction(ModelsActionTypes.updateTemplate, props<{ template: Template }>());
+export const updateTemplateSuccess = createAction(
+  ModelsActionTypes.updateTemplateSuccess,
+  props<{ template: Template }>()
 );
-export const deleteTemplate = createAction(ModelsActionTypes.deleteTemplate, props<{template: Template }>());
-export const deleteTemplateSuccess = createAction(ModelsActionTypes.deleteTemplateSuccess, props<{template: Template }>());
-export const deleteTemplateFailure = createAction(ModelsActionTypes.deleteTemplateFailure, props<{template: Template }>());
+export const updateTemplateFailure = createAction(
+  ModelsActionTypes.updateTemplateFailure,
+  props<{ template: Template }>()
+);
 export const getAllTemplates = createAction(ModelsActionTypes.getAllTemplates);
-export const getAllTemplatesSuccess = createAction(ModelsActionTypes.getAllTemplatesSuccess, props<{templates: Template[] }>());
+export const getAllTemplatesSuccess = createAction(
+  ModelsActionTypes.getAllTemplatesSuccess,
+  props<{ templates: Template[] }>()
+);

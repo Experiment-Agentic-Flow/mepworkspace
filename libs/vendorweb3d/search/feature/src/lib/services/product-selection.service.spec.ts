@@ -162,4 +162,19 @@ describe('ProductSelectionService', () => {
 
     expect(result).toBe(false);
   });
+
+  it('removeItemsFromAllPages should remove products by id from the selected set', () => {
+    const pageNumber = 1;
+    const itemsToRemove = [1, 2, 3];
+    const productIds = [1, 2, 3, 4];
+
+    service.selectAllProductsOnPage(productIds, pageNumber);
+
+    service.removeItemsFromAllPages(itemsToRemove);
+
+    expect(service.selectedProductsPerPage[pageNumber].has(1)).toBe(false);
+    expect(service.selectedProductsPerPage[pageNumber].has(2)).toBe(false);
+    expect(service.selectedProductsPerPage[pageNumber].has(3)).toBe(false);
+    expect(service.selectedProductsPerPage[pageNumber].has(4)).toBe(true);
+  });
 });

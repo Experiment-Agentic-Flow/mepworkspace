@@ -331,6 +331,13 @@ describe('EstimateTakeoff Reducer', () => {
 
       expect(result.isAuditTrailLoaded).toBe(true);
     });
+
+    it('auditTrailLoadedSuccess should set isLineItemQuantitiesUpdated on false when called', () => {
+      const action = EstimateTakeoffActions.auditTrailLoadedSuccess();
+      const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
+
+      expect(result.isLineItemQuantitiesUpdated).toBe(false);
+    });
   });
 
   describe('createAssembly & createAssemblySuccess', () => {

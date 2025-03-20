@@ -151,7 +151,7 @@
     align-items: flex-start;
     gap: 12px;
     align-self: stretch;
-    min-width: 725px;
+    min-width: 500px;
     max-height: 100%; // Ensure it does not exceed the height of the parent
     overflow-y: auto; // Allow vertical scrolling if content exceeds height
     overflow-x: hidden; // Hide horizontal scrolling if content exceeds height
@@ -164,7 +164,7 @@
 
 .pd-sel-card-container {
     display: flex;
-    min-width: 725px;
+    min-width: 500px;
     padding: 8px 8px 8px 12px;
     align-items: flex-end;
     gap: 10px;
@@ -172,6 +172,7 @@
     border-radius: 8px;
     background: #FFF;
     box-shadow: 0px 0px 10px 0px rgba(0, 0, 0, 0.17);
+    word-break: break-word; // Ensure long words break within the container    
 }
 
 .pd-sel-content-current-sel-text {
@@ -197,14 +198,17 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 1px;
-    flex: 1 0 0;
+    flex-grow: 1; // Allow this container to take most of the available space
+    flex-shrink: 1; // Allow it to shrink if necessary
 }
 
 .pd-sel-card-details-header {
     display: flex;
-    height: 31px;
     align-items: center;
     gap: 6px;
+    height: auto;
+    flex-wrap: wrap; // Allow items to wrap to the next line
+    row-gap: 0px; // Set a specific gap for rows (wrapped items)
 }
 
 .pd-sel-card-details-header-text {
@@ -222,6 +226,9 @@
     display: flex;
     align-items: center;
     gap: 8px;
+    height: auto;
+    flex-wrap: wrap; // Allow items to wrap to the next line
+    row-gap: 0px; // Set a specific gap for rows (wrapped items)
 }
 
 .pd-sel-card-details-body-text {
@@ -254,7 +261,8 @@
     display: flex;
     justify-content: flex-end;
     gap: 8px;
-    flex: 1 0 0;
+    flex-grow: 0; // Prevent it from growing
+    flex-shrink: 0; // Prevent this container from shrinking
     height: 34px
 }
 
@@ -331,9 +339,7 @@ pd-sel-content-selection-cards-sub-container-grid::-webkit-scrollbar-corner {
 .pd-sel-card-container-grid {
     display: flex;
     min-height: var(--PD-SEL-GRID-MIN-HEIGHT, 175px);
-    max-height: var(--PD-SEL-GRID-MAX-HEIGHT, 175px);
-    ;
-    height: var(--PD-SEL-GRID-HEIGHT, 175px);
+    height: var(--PD-SEL-GRID-HEIGHT, auto);
     min-width: var(--PD-SEL-GRID-MIN-WIDTH, 384px);
     max-width: var(--PD-SEL-GRID-MAX-WIDTH, 384px);
     width: var(--PD-SEL-GRID-WIDTH, 384px);
@@ -346,6 +352,7 @@ pd-sel-content-selection-cards-sub-container-grid::-webkit-scrollbar-corner {
     border-radius: 8px;
     background: #FFF;
     box-shadow: 0px 0px 10px 0px rgba(0, 0, 0, 0.17);
+    word-break: break-word; // Ensure long words break within the container
 }
 
 .pd-sel-card-details-container-grid {

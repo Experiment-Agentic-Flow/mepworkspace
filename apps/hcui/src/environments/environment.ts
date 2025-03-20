@@ -10,7 +10,6 @@ export const environment: IEnvironment = {
   region: 'NA',
   type: 'dev',
   production: false,
-  showToasts: true,
   tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_hcui_local&response_type=code&redirect_uri=',
   redirectUrl: 'http://localhost:4200/login',
@@ -74,9 +73,6 @@ export const environment: IEnvironment = {
   },
   get lmpURI() {
     return 'https://lmp-stg.mepdevelopment.com';
-  },
-  get loggerURI() {
-    return '';
   },
   get logoutUrl() {
     return 'https://stage.id.trimblecloud.com/oauth/logout';

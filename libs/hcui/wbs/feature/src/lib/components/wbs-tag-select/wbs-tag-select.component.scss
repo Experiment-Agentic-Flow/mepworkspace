@@ -11,6 +11,10 @@
 
   .ng-dropdown-panel .ng-dropdown-panel-items {
     max-height: 175px;
+
+    div.ng-option.ng-option-disabled {
+      font-size: $font-size-12;
+    }
   }
 
   .ng-dropdown-footer {
@@ -18,12 +22,15 @@
   }
 }
 
+::ng-deep .ng-dropdown-panel.custom-dropdown-simple-mode {
+  width: 300px !important;
+}
+
 .preserve-whitespace {
   white-space: pre;
 }
 
 .create-tag {
-  line-height: 18px;
   font-weight: $font-weight-regular;
   padding: 3px 0px;
   vertical-align: middle;
@@ -32,14 +39,10 @@
   align-items: center;
   cursor: pointer;
 
-  &>i {
+  & > i {
     font-size: $font-size-16;
     padding-right: $spacing-01;
     line-height: 0;
-  }
-
-  span {
-    font-size: $font-size-12;
   }
 }
 
@@ -60,6 +63,7 @@
 
   input {
     border-radius: 4px;
+    font-size: $font-size-12;
   }
 
   & div.theme-input-icon {

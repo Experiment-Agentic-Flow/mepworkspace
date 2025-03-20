@@ -1,62 +1,62 @@
-import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
-import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { AssemblyBuilderGuard } from '../services/assembly-builder.guard';
-import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
-import { RouterTestingModule } from '@angular/router/testing';
 import { TestBed } from '@angular/core/testing';
+import { ActivatedRouteSnapshot, GuardResult, Router, UrlTree } from '@angular/router';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { MockService } from 'ng-mocks';
+import { firstValueFrom, Observable, of } from 'rxjs';
+import { canActivateAssemblyBuilder } from './assembly-builder.guard';
 
-describe('AssemblyBuilderGuard', () => {
-  let guard: AssemblyBuilderGuard;
+describe('canActivateAssemblyBuilder', () => {
   let router: Router;
   let assembliesFacade: AssembliesFacade;
 
   beforeEach(() => {
+    router = MockService(Router, {
+      parseUrl: (url) => {
+        return {
+          toString: () => url,
+        } as UrlTree;
+      },
+    });
+
     assembliesFacade = MockService(AssembliesFacade);
 
     TestBed.configureTestingModule({
-      imports: [RouterTestingModule],
-      providers: [{ provide: AssembliesFacade, useValue: assembliesFacade }],
+      providers: [
+        { provide: AssembliesFacade, useValue: assembliesFacade },
+        { provide: Router, useValue: router },
+      ],
     });
-    guard = TestBed.inject(AssemblyBuilderGuard);
     router = TestBed.inject(Router);
   });
 
-  it('should be created', () => {
-    expect(guard).toBeTruthy();
+  it('should activate the route if the selectedList is initialized', async () => {
+    const route: ActivatedRouteSnapshot = <any>{
+      data: {
+        assemblyBuilderGuard: { redirectTo: 'assemblies' },
+      },
+    };
+    assembliesFacade.selectedList$ = of({ id: '1' } as ContentList);
+
+    const result = await TestBed.runInInjectionContext(() =>
+      firstValueFrom(canActivateAssemblyBuilder(route, undefined) as Observable<GuardResult>)
+    );
+
+    expect(result).toBe(true);
   });
 
-  describe('canActivate', () => {
-    it('should activate the route if the selectedList is initialized', (done) => {
-      const route: ActivatedRouteSnapshot = <any>{
-        data: {
-          assemblyBuilderGuard: { redirectTo: 'assemblies' },
-        },
-      };
+  it('should navigate to redirect route if the selectedList is initialized', async () => {
+    const route: ActivatedRouteSnapshot = <any>{
+      data: {
+        assemblyBuilderGuard: { redirectTo: 'assemblies' },
+      },
+    };
+    assembliesFacade.selectedList$ = of(undefined as ContentList);
 
-      assembliesFacade.selectedList$ = of({id: '1'} as ContentList);
+    const result = await TestBed.runInInjectionContext(() =>
+      firstValueFrom(canActivateAssemblyBuilder(route, undefined) as Observable<GuardResult>)
+    );
 
-      guard.canActivate(route).subscribe((result) => {
-        expect(result).toBe(true);
-        done();
-      });
-    });
-
-    it('should navigate to redirect route if the selectedList is initialized', (done) => {
-      const route: ActivatedRouteSnapshot = <any>{
-        data: {
-          assemblyBuilderGuard: { redirectTo: 'assemblies' },
-        },
-      };
-
-      assembliesFacade.selectedList$ = of(undefined as ContentList);
-
-      guard.canActivate(route).subscribe((result) => {
-        let expected = router.parseUrl(`assemblies`);
-        expect(result as UrlTree).toEqual(expected);
-        done();
-      });
-    });
+    expect((result as UrlTree).toString()).toBe('assemblies');
   });
 });

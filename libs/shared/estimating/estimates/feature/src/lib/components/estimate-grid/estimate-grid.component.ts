@@ -5,6 +5,7 @@ import {
   Input,
   OnChanges,
   OnDestroy,
+  output,
   Output,
   SimpleChanges,
   TemplateRef,
@@ -47,6 +48,7 @@ export class EstimateGridComponent implements OnChanges, OnDestroy {
   @Output() createEstimateEvent: EventEmitter<void> = new EventEmitter();
   @Output() editEstimateEvent: EventEmitter<Estimate> = new EventEmitter<Estimate>();
   @Output() copyEstimateEvent: EventEmitter<Estimate> = new EventEmitter<Estimate>();
+  copyEstimateTakeoffEvent = output<Estimate>();
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
@@ -121,8 +123,10 @@ export class EstimateGridComponent implements OnChanges, OnDestroy {
         disableItem$: this.selectedRowsBehavior.pipe(map((rows) => !(rows.length > 0))),
         id: 'copyEstimateTakeoff',
         tooltipText$: this.copyTooltip(),
-        templateCssClass: 'theme-input-icon ticons ticons-file_copy action-icon icon-small',
-        iconOnly: true,
+        templateCssClass: 'theme-input-icon ticons ticons-file_copy action-icon',
+        itemClicked: (action: MEPToolbarItem) => {
+          this.copyEstimateTakeoff();
+        },
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -193,6 +197,10 @@ export class EstimateGridComponent implements OnChanges, OnDestroy {
 
   private copyEstimate() {
     this.copyEstimateEvent.next({ ...this.selectedRowsBehavior?.value[0] });
+  }
+
+  private copyEstimateTakeoff() {
+    this.copyEstimateTakeoffEvent.emit({ ...this.selectedRowsBehavior?.value[0] });
   }
 
   private deleteEstimate(estimate: Estimate) {

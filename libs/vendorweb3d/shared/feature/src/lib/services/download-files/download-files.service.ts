@@ -20,10 +20,12 @@ import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/
 })
 export class DownloadFilesService {
   downloadFilesInit = new BehaviorSubject<DownloadFilesInitState>({ screenType: '', initDownload: false });
-  downloadFilesSuccess = new BehaviorSubject<DownloadFilesData>({ screenType: '', ids: [] });
-  downloadFilesFailed = new BehaviorSubject<DownloadFilesData>({ screenType: '', ids: [] });
+  downloadFilesSuccess = new BehaviorSubject<DownloadFilesData>({ screenType: '', filesIds: [], productsIds: [] });
+  downloadFilesFailed = new BehaviorSubject<DownloadFilesData>({ screenType: '', filesIds: [], productsIds: [] });
   successedDownloadedFilesIds: string[] = [];
+  successedDownloadedProductsIds: number[] = [];
   failedDownloadedFilesIds: string[] = [];
+  failedDownloadedProductsIds: number[] = [];
   stopDownload: boolean;
   downloading = new BehaviorSubject<DownloadState>({ screenType: '', isDownloading: false });
   browserNotSupportError = new Subject<string>();
@@ -63,10 +65,10 @@ export class DownloadFilesService {
           await this.handleFileDownloads(files, directoryHandle);
         }
 
-        this.downloadFilesSuccess.next({ screenType, ids: this.successedDownloadedFilesIds });
+        this.downloadFilesSuccess.next({ screenType, filesIds: this.successedDownloadedFilesIds, productsIds: this.successedDownloadedProductsIds });
       }
     } catch {
-      this.downloadFilesFailed.next({ screenType, ids: this.failedDownloadedFilesIds });
+      this.downloadFilesFailed.next({ screenType, filesIds: this.failedDownloadedFilesIds, productsIds: this.failedDownloadedProductsIds });
     } finally {
       this.downloading.next({ screenType, isDownloading: false });
       this.resetObservables();
@@ -193,6 +195,7 @@ export class DownloadFilesService {
         }
 
         this.successedDownloadedFilesIds.push(productId + fileType);
+        this.successedDownloadedProductsIds.push(productId);
       } catch {
         this.failedDownloadedFilesIds.push(productId + fileType);
       }
@@ -316,13 +319,15 @@ export class DownloadFilesService {
 
   resetObservables(): void {
     this.downloadFilesInit.next({ screenType: '', initDownload: false });
-    this.downloadFilesSuccess.next({ screenType: '', ids: [] });
-    this.downloadFilesFailed.next({ screenType: '', ids: [] });
+    this.downloadFilesSuccess.next({ screenType: '', filesIds: [], productsIds: [] });
+    this.downloadFilesFailed.next({ screenType: '', filesIds: [], productsIds: [] });
   }
 
   resetValues(): void {
     this.successedDownloadedFilesIds = [];
+    this.successedDownloadedProductsIds = [];
     this.failedDownloadedFilesIds = [];
+    this.failedDownloadedProductsIds = [];
     this.stopDownload = false;
   }
 

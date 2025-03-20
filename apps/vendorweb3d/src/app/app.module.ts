@@ -30,8 +30,6 @@ import { Vendorweb3dManufacturersDataAccessModule } from '@hcworkspace/vendorweb
 import { Vendorweb3dManufacturersFeatureModule } from '@hcworkspace/vendorweb3d/manufacturers/feature';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
-import { loggerConfig } from './module-configs/logger.config';
-import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
@@ -55,6 +53,8 @@ import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { ErrorHandlingInterceptorService } from './module-services/error-handling-interceptor.service';
 import { DxToastModule } from 'devextreme-angular';
+import { LOGGER_CONFIG } from '@hcworkspace/shared/utilities/logger';
+import LogRocket from 'logrocket';
 
 @NgModule({
   declarations: [AppComponent],
@@ -80,7 +80,6 @@ import { DxToastModule } from 'devextreme-angular';
     SharedApplicationLoginOrchestrationDataAccessModule,
     SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
-    SharedLegacyLoggerModule.forRoot(loggerConfig),
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
     !env.environment.production ? StoreDevtoolsModule.instrument({ connectInZone: true }) : [],
@@ -119,6 +118,29 @@ import { DxToastModule } from 'devextreme-angular';
       provide: HTTP_INTERCEPTORS,
       useClass: ErrorHandlingInterceptorService,
       multi: true,
+    },
+    {
+      provide: LOGGER_CONFIG,
+      useFactory: () => ({
+        error: (message: string, err?: any, extra?: Record<string, string | boolean | number>) => {
+          try {
+            if (err instanceof Error) {
+              err.name = message;
+            } else if (err) {
+              err = new Error(JSON.stringify(err));
+              err.name = message;
+            } else {
+              err = new Error(message);
+            }
+
+            console.error(message, err, extra);
+
+            LogRocket.captureException(err, { extra });
+          } catch (e) {
+            console.error(e);
+          }
+        },
+      }),
     },
     {
       provide: NAVIGATION_STATE_SERVICE,

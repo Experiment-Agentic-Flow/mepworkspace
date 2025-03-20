@@ -260,6 +260,7 @@ describe('DownloadFilesService', () => {
 
       expect(service['saveFile']).not.toHaveBeenCalled();
       expect(service.successedDownloadedFilesIds).not.toContain('1txt');
+      expect(service.successedDownloadedProductsIds).not.toContain([1]);
     });
 
     it('should add productId to failedDownloadedFilesIds if saveFile throws an error', async () => {

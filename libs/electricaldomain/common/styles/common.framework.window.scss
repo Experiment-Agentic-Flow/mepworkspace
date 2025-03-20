@@ -299,3 +299,8 @@
 }
 
 /* #endregion */
+
+.common-whiteSpacePreLine{
+    // white-space: pre-line; is needed for the label, in order for the text to support multiple new lines
+    white-space: pre-line;
+}

@@ -6,7 +6,6 @@ export const environment = {
   applicationId: 'EstimationConstruct',
   isUnitTestEnvironment: false,
   production: true,
-  showToasts: false,
   tpassUrl:
     'https://id.trimble.com/oauth/authorize?scope=MEPWorkspace_prod_twine:all+openid&response_type=code&redirect_uri=',
   redirectUrl: 'https://estimationconstruct.trimble.com/login',

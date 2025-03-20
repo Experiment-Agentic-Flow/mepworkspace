@@ -1,236 +1,310 @@
-<div class="faultlevels-container" *transloco="let t">
-    <div class="system-network-container">
-        <label class="common-content-area-section-header-text">{{t('supply.faultLevels.supplySystemNetwork')}}</label>
-        <div class="system-network-type" *ngIf="showSystemNetworkType()">
-            <mat-chip-listbox class="system-network-type" [selectable]="true">
-                <mat-chip id="tnSystemNetwork" class="common-chip" disableRipple
-                    [highlighted]="systemEarthing === SystemEarthing.Tn" (click)="onClickTN()">{{t('supply.faultLevels.tn')}}</mat-chip>
-                <mat-chip id="ttSystemNetwork" class="common-chip" disableRipple
-                    [highlighted]="systemEarthing === SystemEarthing.Tt" (click)="onClickTT()">{{t('supply.faultLevels.tt')}}</mat-chip>
-            </mat-chip-listbox>
-        </div>
-
-        <modus-checkbox id="protectiveEquipotentialBonding" class="compliance-checkbox"
-            checked="ttEarthingSettings.protectiveEquipotentialBonding"
-            [disabled]="!enableProtectiveEquipotentialBonding(systemEarthing!)"
-            (checkboxClick)="onUpdateProtectiveEquipotentialBonding()"
-            label="{{t('supply.faultLevels.protectiveEquipotentialBonding')}}">
-        </modus-checkbox>
-
-        <div class="faultlevelssection">
-            <label class="common-content-area-section-header-text">{{t('supply.faultLevels.faultLevels')}}</label>
-            <div style="display: flex;
-                            padding: 16px 0px;
-                            align-items: flex-start;
-                            gap: 16px;
-
-                            align-self: stretch;">
-                <!--Working text input with suffix and with modus styles-->
-                <!--Line Fault-->
-                <div class="modus-text-input" style="width: 106px">
-                    <div class="label-container">
-                        <label>{{t('supply.faultLevels.lineFault')}} (kA)</label>
-                    </div>
-                    <div class="input-container medium"
-                        [ngClass]="{'error' : isValidPhaseFaultLevelFaultCurrent === false }">
-                        <input id="lineFault" inputmode="numeric" maxlength="10" type="number" name="linefault"
-                            [(ngModel)]="phaseFaultLevelFaultCurrent"
-                            (change)="onUpdatePhaseFaultLevelFaultCurrent()" />
-                    </div>
-                    <label *ngIf="!isValidPhaseFaultLevelFaultCurrent" class="sub-text error">
-                        {{t('supply.faultLevels.errorWithMeasurementUnit', {
-                            propertyName: t('supply.faultLevels.lineFault'),
-                            decimalPlaces: 3,
-                            min: 0.01, minComparison: '≤',
-                            max: 200, maxComparison: '≤',
-                            measurementUnit: 'kA'})}}
-                    </label>
-                </div>
-
-                <!--Ze-->
-                <div class="modus-text-input" style="width: 106px">
-                    <div class="label-container">
-                        <label>{{t('supply.faultLevels.lineFaultImpedance')}} (Ω)</label>
-                    </div>
-                    <div class="input-container medium" [ngClass]="{'error' : isValidPhaseFaultLevelZe === false }">
-                        <input id="zeLineFault" inputmode="numeric" maxlength="10" type="number" name="zelinefault"
-                            [(ngModel)]="phaseFaultLevelZe" (change)="onUpdatePhaseFaultLevelZe()" />
-                    </div>
-                    <label *ngIf="!isValidPhaseFaultLevelZe" class="sub-text error">
-                        {{t('supply.faultLevels.errorWithMeasurementUnit', {
-                            propertyName: t('supply.faultLevels.lineFaultImpedance'),
-                            decimalPlaces: phaseFaultLevelsOptions!.ze.decimalPlaces,
-                            min: phaseFaultLevelsOptions!.ze.minValue | number: '1.0-4', minComparison: '≤',
-                            max: phaseFaultLevelsOptions!.ze.maxValue | number: '1.0-4', maxComparison: '≤',
-                            measurementUnit: 'Ω'})}}
-                    </label>
-                </div>
-
-                <!--PF-->
-                <div class="modus-text-input" style="width: 106px">
-                    <div class="label-container">
-                        <label>{{t('supply.faultLevels.pf')}}</label>
-                    </div>
-                    <div class="input-container medium"
-                        [ngClass]="{'error' : isValidPhaseFaultLevelPowerFactor === false }">
-                        <input id="pfLineFault" inputmode="numeric" maxlength="5" type="number" name="pflinefault"
-                            [(ngModel)]="phaseFaultLevelPowerFactor" (change)="onUpdatePhaseFaultLevelPowerFactor()" />
-                    </div>
-                    <label *ngIf="isValidPhaseFaultLevelPowerFactor === false" class="sub-text error">
-                        {{t('supply.faultLevels.error', {
-                            propertyName: t('supply.faultLevels.powerFactor'),
-                            decimalPlaces: 2,
-                            min: 0.01, minComparison: '≤',
-                            max: 1, maxComparison: '≤'})}}
-                    </label>
-                </div>
-
-                <!--Xe-->
-                <div class="modus-text-input" style="width: 106px">
-                    <div class="label-container">
-                        <label>{{t('supply.faultLevels.lineFaultReactance')}} (Ω)</label>
-                    </div>
-                    <div class="input-container medium" [ngClass]="{'error' : isValidPhaseFaultLevelXe === false }">
-                        <input id="xeLineFault" inputmode="numeric" maxlength="10" type="number" placeholder="xyz"
-                            name="xelinefault" [(ngModel)]="phaseFaultLevelXe" (change)="onUpdatePhaseFaultLevelXe()" />
-                    </div>
-                    <label *ngIf="!isValidPhaseFaultLevelXe" class="sub-text error">
-                        {{t('supply.faultLevels.errorWithMeasurementUnit', {
-                            propertyName: t('supply.faultLevels.lineFaultReactance'),
-                            decimalPlaces: phaseFaultLevelsOptions!.xe.decimalPlaces,
-                            min: phaseFaultLevelsOptions!.xe.minValue | number: '1.0-4', minComparison: '≤',
-                            max: phaseFaultLevelsOptions!.xe.maxValue | number: '1.0-4', maxComparison: '≤',
-                            measurementUnit: 'Ω'})}}
-                    </label>
-                </div>
-
-                <!--Re-->
-                <div class="modus-text-input" style="width: 106px">
-                    <div class="label-container">
-                        <label>{{t('supply.faultLevels.lineFaultResistance')}} (Ω)</label>
-                    </div>
-                    <div class="input-container medium" [ngClass]="{'error' : isValidPhaseFaultLevelRe === false }">
-                        <input id="reLineFault" inputmode="numeric" maxlength="10" type="number" placeholder="xyz"
-                            name="relinefault" [(ngModel)]="phaseFaultLevelRe" (change)="onUpdatePhaseFaultLevelRe()" />
-                    </div>
-                    <label *ngIf="!isValidPhaseFaultLevelRe" class="sub-text error">
-                        {{t('supply.faultLevels.errorWithMeasurementUnit', {
-                            propertyName: t('supply.faultLevels.lineFaultResistance'),
-                            decimalPlaces: phaseFaultLevelsOptions!.re.decimalPlaces,
-                            min: phaseFaultLevelsOptions!.re.minValue | number: '1.0-4', minComparison: '≤',
-                            max: phaseFaultLevelsOptions!.re.maxValue | number: '1.0-4', maxComparison: '≤',
-                            measurementUnit: 'Ω'})}}
-                    </label>
-                </div>
-
+@if (phaseFaultLevels && phaseFaultLevelsOptions && earthFaultLevels && earthFaultLevelsOptions) {
+    <div class="faultlevels-container" *transloco="let t">
+        <div class="system-network-container">
+            <label class="common-content-area-section-header-text">{{t('supply.faultLevels.supplySystemNetwork')}}</label>
+            <div class="system-network-type" *ngIf="showSystemNetworkType()">
+                <mat-chip-listbox class="system-network-type" [selectable]="true">
+                    <mat-chip id="tnSystemNetwork" class="common-chip" disableRipple
+                        [highlighted]="systemEarthing === SystemEarthing.Tn" (click)="onClickTN()">{{t('supply.faultLevels.tn')}}</mat-chip>
+                    <mat-chip id="ttSystemNetwork" class="common-chip" disableRipple
+                        [highlighted]="systemEarthing === SystemEarthing.Tt" (click)="onClickTT()">{{t('supply.faultLevels.tt')}}</mat-chip>
+                </mat-chip-listbox>
             </div>
-
-            <!--Earth fault-->
-            <div style="display: flex;
-                            padding: 16px 0px;
-                            align-items: flex-start;
-                            gap: 16px;
-
-                            align-self: stretch;">
-                <div class="modus-text-input" style="width: 106px">
-                    <div class="label-container">
-                        <label>{{t('supply.faultLevels.earthFault')}} (kA)</label>
+    
+            <modus-checkbox id="protectiveEquipotentialBonding" class="compliance-checkbox"
+                checked="ttEarthingSettings.protectiveEquipotentialBonding"
+                [disabled]="!enableProtectiveEquipotentialBonding(systemEarthing!)"
+                (checkboxClick)="onUpdateProtectiveEquipotentialBonding()"
+                label="{{t('supply.faultLevels.protectiveEquipotentialBonding')}}">
+            </modus-checkbox>
+    
+            <div class="faultlevelssection">
+                <label class="common-content-area-section-header-text">{{t('supply.faultLevels.faultLevels')}}</label>
+                <div style="display: flex;
+                                padding: 16px 0px;
+                                align-items: flex-start;
+                                gap: 16px;
+                                align-self: stretch;">
+                    <!--Working text input with suffix and with modus styles-->
+                    <!--Line Fault-->
+                    <div class="modus-text-input" style="width: 106px">
+                        <div class="label-container">
+                            <label>{{t('supply.faultLevels.lineFault')}} (kA)</label>
+                        </div>
+                        <div class="input-container medium"
+                            [ngClass]="{'error' : isValidPhaseFaultLevelFaultCurrent === false }">
+    
+                            <input id="phaseFaultLevelFaultCurrent" 
+                                name="{{phaseFaultLevelFaultCurrentInputName}}"
+                                type="number" 
+                                placeholder="{{t('supply.faultLevels.lineFault')}}"
+                                #phaseFaultLevelFaultCurrentModel="ngModel"
+                                [(ngModel)]="phaseFaultLevelFaultCurrent"
+                                (input)="onPhaseFaultLevelFaultCurrentEditing(phaseFaultLevelFaultCurrentModel)"
+                                (change)="onPhaseFaultLevelFaultCurrentEditComplete(phaseFaultLevelFaultCurrentModel.value)" 
+                                />
+                        </div>
+                        <label *ngIf="!isValidPhaseFaultLevelFaultCurrent" class="sub-text error">
+                            {{t('supply.faultLevels.errorWithMeasurementUnit', {
+                                propertyName: t('supply.faultLevels.lineFault'),
+                                decimalPlaces: 3,
+                                min: 0.01, minComparison: '≤',
+                                max: 200, maxComparison: '≤',
+                                measurementUnit: 'kA'})}}
+                        </label>
                     </div>
-                    <div class="input-container medium"
-                        [ngClass]="{'error' : isValidEarthFaultLevelFaultCurrent === false }">
-                        <input id="earthFault" inputmode="numeric" maxlength="10" type="number" placeholder="xyz"
-                            name="earthfault" [(ngModel)]="earthFaultLevelFaultCurrent"
-                            (change)="onUpdateEarthFaultLevelFaultCurrent()" />
+    
+                    <!--Ze-->
+                    <div class="modus-text-input" style="width: 106px">
+                        <div class="label-container">
+                            <label>{{t('supply.faultLevels.lineFaultImpedance')}} (Ω)</label>
+                        </div>
+                        <div class="input-container medium" [ngClass]="{'error' : isValidPhaseFaultLevelZe === false }">
+    
+                            <input id="phaseFaultLevelZe"
+                                name="{{phaseFaultLevelZeInputName}}"
+                                type="number" 
+                                placeholder="{{t('supply.faultLevels.lineFaultImpedance')}}"
+                                #phaseFaultLevelZeModel="ngModel"
+                                [(ngModel)]="phaseFaultLevelZe" 
+                                (input)="onPhaseFaultLevelZeEditing(phaseFaultLevelZeModel)"
+                                (change)="onPhaseFaultLevelZeEditComplete(phaseFaultLevelZeModel.value)" 
+                                />
+                        </div>
+                        <label *ngIf="!isValidPhaseFaultLevelZe" class="sub-text error">
+                            {{t('supply.faultLevels.errorWithMeasurementUnit', {
+                                propertyName: t('supply.faultLevels.lineFaultImpedance'),
+                                decimalPlaces: phaseFaultLevelsOptions!.ze.decimalPlaces,
+                                min: phaseFaultLevelsOptions!.ze.minValue | number: '1.0-4', minComparison: '≤',
+                                max: phaseFaultLevelsOptions!.ze.maxValue | number: '1.0-4', maxComparison: '≤',
+                                measurementUnit: 'Ω'})}}
+                        </label>
                     </div>
-                    <label *ngIf="!isValidEarthFaultLevelFaultCurrent" class="sub-text error">
-                        {{t('supply.faultLevels.errorWithMeasurementUnit', {
-                            propertyName: t('supply.faultLevels.earthFault'),
-                            decimalPlaces: 3,
-                            min: 0.01, minComparison: '≤',
-                            max: 200, maxComparison: '≤',
-                            measurementUnit: 'kA'})}}
-                    </label>
+    
+                    <!--PF-->
+                    <div class="modus-text-input" style="width: 106px">
+                        <div class="label-container">
+                            <label>{{t('supply.faultLevels.pf')}}</label>
+                        </div>
+                        <div class="input-container medium"
+                            [ngClass]="{'error' : isValidPhaseFaultLevelPowerFactor === false }">
+    
+                            <input id="phaseFaultLevelPowerFactor"
+                                name="{{phaseFaultLevelPowerFactorInputName}}"
+                                type="number"
+                                placeholder="{{t('supply.faultLevels.pf')}}"
+                                #phaseFaultLevelPowerFactorModel="ngModel"
+                                [(ngModel)]="phaseFaultLevelPowerFactor" 
+                                (input)="onPhaseFaultLevelPowerFactorEditing(phaseFaultLevelPowerFactorModel)"
+                                (change)="onPhaseFaultLevelPowerFactorEditComplete(phaseFaultLevelPowerFactorModel.value)" 
+                                />
+                        </div>
+                        <label *ngIf="isValidPhaseFaultLevelPowerFactor === false" class="sub-text error">
+                            {{t('supply.faultLevels.error', {
+                                propertyName: t('supply.faultLevels.powerFactor'),
+                                decimalPlaces: 2,
+                                min: 0.01, minComparison: '≤',
+                                max: 1, maxComparison: '≤'})}}
+                        </label>
+                    </div>
+    
+                    <!--Xe-->
+                    <div class="modus-text-input" style="width: 106px">
+                        <div class="label-container">
+                            <label>{{t('supply.faultLevels.lineFaultReactance')}} (Ω)</label>
+                        </div>
+                        <div class="input-container medium" [ngClass]="{'error' : isValidPhaseFaultLevelXe === false }">
+
+                            <input id="phaseFaultLevelXe"
+                                name="{{phaseFaultLevelXeInputName}}"
+                                type="number" 
+                                placeholder="{{t('supply.faultLevels.lineFaultReactance')}}"
+                                #phaseFaultLevelXeModel="ngModel"
+                                [(ngModel)]="phaseFaultLevelXe" 
+                                (input)="onPhaseFaultLevelXeEditing(phaseFaultLevelXeModel)"
+                                (change)="onPhaseFaultLevelXeEditComplete(phaseFaultLevelXeModel.value)"
+                                />
+                        </div>
+                        <label *ngIf="!isValidPhaseFaultLevelXe" class="sub-text error">
+                            {{t('supply.faultLevels.errorWithMeasurementUnit', {
+                                propertyName: t('supply.faultLevels.lineFaultReactance'),
+                                decimalPlaces: phaseFaultLevelsOptions!.xe.decimalPlaces,
+                                min: phaseFaultLevelsOptions!.xe.minValue | number: '1.0-4', minComparison: '≤',
+                                max: phaseFaultLevelsOptions!.xe.maxValue | number: '1.0-4', maxComparison: '≤',
+                                measurementUnit: 'Ω'})}}
+                        </label>
+                    </div>
+    
+                    <!--Re-->
+                    <div class="modus-text-input" style="width: 106px">
+                        <div class="label-container">
+                            <label>{{t('supply.faultLevels.lineFaultResistance')}} (Ω)</label>
+                        </div>
+                        <div class="input-container medium" [ngClass]="{'error' : isValidPhaseFaultLevelRe === false }">
+
+                            <input id="phaseFaultLevelRe"
+                                name="{{phaseFaultLevelReInputName}}"
+                                type="number" 
+                                placeholder="{{t('supply.faultLevels.lineFaultResistance')}}"
+                                #phaseFaultLevelReModel="ngModel"
+                                [(ngModel)]="phaseFaultLevelRe"
+                                (input)="onPhaseFaultLevelReEditing(phaseFaultLevelReModel)"
+                                (change)="onPhaseFaultLevelReEditComplete(phaseFaultLevelReModel.value)"
+                                />
+                        </div>
+                        <label *ngIf="!isValidPhaseFaultLevelRe" class="sub-text error">
+                            {{t('supply.faultLevels.errorWithMeasurementUnit', {
+                                propertyName: t('supply.faultLevels.lineFaultResistance'),
+                                decimalPlaces: phaseFaultLevelsOptions!.re.decimalPlaces,
+                                min: phaseFaultLevelsOptions!.re.minValue | number: '1.0-4', minComparison: '≤',
+                                max: phaseFaultLevelsOptions!.re.maxValue | number: '1.0-4', maxComparison: '≤',
+                                measurementUnit: 'Ω'})}}
+                        </label>
+                    </div>
                 </div>
-
-                <!--Ze-->
-                <div class="modus-text-input" style="width: 106px">
-                    <div class="label-container">
-                        <label>{{t('supply.faultLevels.earthFaultImpedance')}} (Ω)</label>
+    
+                <!--Earth fault-->
+                <div style="display: flex;
+                                padding: 16px 0px;
+                                align-items: flex-start;
+                                gap: 16px;
+                                align-self: stretch;">
+                    <div class="modus-text-input" style="width: 106px">
+                        <div class="label-container">
+                            <label>{{t('supply.faultLevels.earthFault')}} (kA)</label>
+                        </div>
+                        <div class="input-container medium"
+                            [ngClass]="{'error' : isValidEarthFaultLevelFaultCurrent === false }">
+    
+                            <input id="earthFaultLevelFaultCurrent"
+                                name="{{earthFaultLevelFaultCurrentInputName}}" 
+                                type="number" 
+                                placeholder="{{t('supply.faultLevels.earthFault')}}"
+                                #earthFaultLevelFaultCurrentModel="ngModel"
+                                [(ngModel)]="earthFaultLevelFaultCurrent"
+                                (input)="onEarthFaultLevelFaultCurrentEditing(earthFaultLevelFaultCurrentModel)"
+                                (change)="onEarthFaultLevelFaultCurrentEditComplete(earthFaultLevelFaultCurrentModel.value)"
+                                />
+                        </div>
+                        <label *ngIf="!isValidEarthFaultLevelFaultCurrent" class="sub-text error">
+                            {{t('supply.faultLevels.errorWithMeasurementUnit', {
+                                propertyName: t('supply.faultLevels.earthFault'),
+                                decimalPlaces: 3,
+                                min: 0.01, minComparison: '≤',
+                                max: 200, maxComparison: '≤',
+                                measurementUnit: 'kA'})}}
+                        </label>
                     </div>
-                    <div class="input-container medium" [ngClass]="{'error' : isValidEarthFaultLevelZe === false }">
-                        <input id="zeEarthFault" inputmode="numeric" maxlength="10" type="number" placeholder="xyz"
-                            name="zeearthfault" [(ngModel)]="earthFaultLevelZe"
-                            (change)="onUpdateEarthFaultLevelZe()" />
+    
+                    <!--Ze-->
+                    <div class="modus-text-input" style="width: 106px">
+                        <div class="label-container">
+                            <label>{{t('supply.faultLevels.earthFaultImpedance')}} (Ω)</label>
+                        </div>
+                        <div class="input-container medium" [ngClass]="{'error' : isValidEarthFaultLevelZe === false }">
+    
+                            <input id="earthFaultLevelZe" 
+                                name="{{earthFaultLevelZeInputName}}"
+                                type="number" 
+                                placeholder="{{t('supply.faultLevels.earthFaultImpedance')}}"
+                                #earthFaultLevelZeModel="ngModel"
+                                [(ngModel)]="earthFaultLevelZe"
+                                (input)="onEarthFaultLevelZeEditing(earthFaultLevelZeModel)"
+                                (change)="onEarthFaultLevelZeEditComplete(earthFaultLevelZeModel.value)"
+                                />
+                        </div>
+                        <label *ngIf="!isValidEarthFaultLevelZe" class="sub-text error">
+                            {{t('supply.faultLevels.errorWithMeasurementUnit', {
+                                propertyName: t('supply.faultLevels.earthFaultImpedance'),
+                                decimalPlaces: earthFaultLevelsOptions!.ze.decimalPlaces,
+                                min: earthFaultLevelsOptions!.ze.minValue | number: '1.0-4', minComparison: '≤',
+                                max: earthFaultLevelsOptions!.ze.maxValue | number: '1.0-4', maxComparison: '≤',
+                                measurementUnit: 'Ω'})}}
+                        </label>
                     </div>
-                    <label *ngIf="!isValidEarthFaultLevelZe" class="sub-text error">
-                        {{t('supply.faultLevels.errorWithMeasurementUnit', {
-                            propertyName: t('supply.faultLevels.earthFaultImpedance'),
-                            decimalPlaces: earthFaultLevelsOptions!.ze.decimalPlaces,
-                            min: earthFaultLevelsOptions!.ze.minValue | number: '1.0-4', minComparison: '≤',
-                            max: earthFaultLevelsOptions!.ze.maxValue | number: '1.0-4', maxComparison: '≤',
-                            measurementUnit: 'Ω'})}}
-                    </label>
-                </div>
-
-                <!--PF-->
-                <div class="modus-text-input" style="width: 106px">
-                    <div class="label-container">
-                        <label>{{t('supply.faultLevels.pf')}}</label>
+    
+                    <!--PF-->
+                    <div class="modus-text-input" style="width: 106px">
+                        <div class="label-container">
+                            <label>{{t('supply.faultLevels.pf')}}</label>
+                        </div>
+                        <div class="input-container medium"
+                            [ngClass]="{'error' : isValidEarthFaultLevelPowerFactor === false }">
+                            
+                            <input id="earthFaultLevelPowerFactor" 
+                                name="{{earthFaultLevelPowerFactorInputName}}" 
+                                type="number"
+                                placeholder="{{t('supply.faultLevels.pf')}}"
+                                #earthFaultLevelPowerFactorModel="ngModel"
+                                [(ngModel)]="earthFaultLevelPowerFactor"
+                                (input)="onEarthFaultLevelPowerFactorEditing(earthFaultLevelPowerFactorModel)"
+                                (change)="onEarthFaultLevelPowerFactorEditComplete(earthFaultLevelPowerFactorModel.value)"
+                                />
+                        </div>
+                        <label *ngIf="!isValidEarthFaultLevelPowerFactor" class="sub-text error">                     
+                            {{t('supply.faultLevels.error', {
+                                propertyName: t('supply.faultLevels.powerFactor'),
+                                decimalPlaces: 2,
+                                min: 0.01, minComparison: '≤',
+                                max: 1, maxComparison: '≤'})}}
+                        </label>
                     </div>
-                    <div class="input-container medium"
-                        [ngClass]="{'error' : isValidEarthFaultLevelPowerFactor === false }">
-                        <input id="pfEarthFault" inputmode="numeric" maxlength="10" type="number" name="pfearthfault"
-                            [(ngModel)]="earthFaultLevelPowerFactor" (change)="onUpdateEarthFaultLevelPowerFactor()" />
+    
+                    <!--Xe-->
+                    <div class="modus-text-input" style="width: 106px">
+                        <div class="label-container">
+                            <label>{{t('supply.faultLevels.earthFaultReactance')}} (Ω)</label>
+                        </div>
+                        <div class="input-container medium" [ngClass]="{'error' : isValidEarthFaultLevelXe === false }">
+    
+                            <input id="earthFaultLevelXe" 
+                                name="{{earthFaultLevelXeInputName}}"
+                                type="number" 
+                                placeholder="{{t('supply.faultLevels.earthFaultReactance')}}"
+                                #earthFaultLevelXeModel="ngModel"
+                                [(ngModel)]="earthFaultLevelXe"
+                                (input)="onEarthFaultLevelXeEditing(earthFaultLevelXeModel)"
+                                (change)="onEarthFaultLevelXeEditComplete(earthFaultLevelXeModel.value)"
+                                />
+                        </div>
+                        <label *ngIf="!isValidEarthFaultLevelXe" class="sub-text error">
+                            {{t('supply.faultLevels.errorWithMeasurementUnit', {
+                                propertyName: t('supply.faultLevels.earthFaultReactance'),
+                                decimalPlaces: earthFaultLevelsOptions!.xe.decimalPlaces,
+                                min: earthFaultLevelsOptions!.xe.minValue | number: '1.0-4', minComparison: '≤',
+                                max: earthFaultLevelsOptions!.xe.maxValue | number: '1.0-4', maxComparison: '≤',
+                                measurementUnit: 'Ω'})}}
+                        </label>
                     </div>
-                    <label *ngIf="!isValidEarthFaultLevelPowerFactor" class="sub-text error">                     
-                        {{t('supply.faultLevels.error', {
-                            propertyName: t('supply.faultLevels.powerFactor'),
-                            decimalPlaces: 2,
-                            min: 0.01, minComparison: '≤',
-                            max: 1, maxComparison: '≤'})}}
-                    </label>
-                </div>
-
-                <!--Xe-->
-                <div class="modus-text-input" style="width: 106px">
-                    <div class="label-container">
-                        <label>{{t('supply.faultLevels.earthFaultReactance')}} (Ω)</label>
+    
+                    <!--Re-->
+                    <div class="modus-text-input" style="width: 106px">
+                        <div class="label-container">
+                            <label>{{t('supply.faultLevels.earthFaultResistance')}} (Ω)</label>
+                        </div>
+                        <div class="input-container medium" [ngClass]="{'error' : isValidEarthFaultLevelRe === false }">
+    
+                            <input id="earthFaultLevelRe" 
+                                name="{{earthFaultLevelReInputName}}"
+                                type="number" 
+                                placeholder="{{t('supply.faultLevels.earthFaultResistance')}}"
+                                #earthFaultLevelReModel="ngModel"
+                                [(ngModel)]="earthFaultLevelRe"
+                                (input)="onEarthFaultLevelReEditing(earthFaultLevelReModel)"
+                                (change)="onEarthFaultLevelReEditComplete(earthFaultLevelReModel.value)"
+                                />
+                        </div>
+                        <label *ngIf="!isValidEarthFaultLevelRe" class="sub-text error">
+                            {{t('supply.faultLevels.errorWithMeasurementUnit', {
+                                propertyName: t('supply.faultLevels.earthFaultResistance'),
+                                decimalPlaces: earthFaultLevelsOptions!.re.decimalPlaces,
+                                min: earthFaultLevelsOptions!.re.minValue | number: '1.0-4', minComparison: '≤',
+                                max: earthFaultLevelsOptions!.re.maxValue | number: '1.0-4', maxComparison: '≤',
+                                measurementUnit: 'Ω'})}}
+                        </label>
                     </div>
-                    <div class="input-container medium" [ngClass]="{'error' : isValidEarthFaultLevelXe === false }">
-                        <input id="xeEarthFault" inputmode="numeric" maxlength="10" type="number" placeholder="xyz"
-                            name="xeearthfault" [(ngModel)]="earthFaultLevelXe"
-                            (change)="onUpdateEarthFaultLevelXe()" />
-                    </div>
-                    <label *ngIf="!isValidEarthFaultLevelXe" class="sub-text error">
-                        {{t('supply.faultLevels.errorWithMeasurementUnit', {
-                            propertyName: t('supply.faultLevels.earthFaultReactance'),
-                            decimalPlaces: earthFaultLevelsOptions!.xe.decimalPlaces,
-                            min: earthFaultLevelsOptions!.xe.minValue | number: '1.0-4', minComparison: '≤',
-                            max: earthFaultLevelsOptions!.xe.maxValue | number: '1.0-4', maxComparison: '≤',
-                            measurementUnit: 'Ω'})}}
-                    </label>
-                </div>
-
-                <!--Re-->
-                <div class="modus-text-input" style="width: 106px">
-                    <div class="label-container">
-                        <label>{{t('supply.faultLevels.earthFaultResistance')}} (Ω)</label>
-                    </div>
-                    <div class="input-container medium" [ngClass]="{'error' : isValidEarthFaultLevelRe === false }">
-                        <input id="reEarthFault" inputmode="numeric" maxlength="10" type="number" placeholder="xyz"
-                            name="reearthfault" [(ngModel)]="earthFaultLevelRe"
-                            (change)="onUpdateEarthFaultLevelRe()" />
-                    </div>
-                    <label *ngIf="!isValidEarthFaultLevelRe" class="sub-text error">
-                        {{t('supply.faultLevels.errorWithMeasurementUnit', {
-                            propertyName: t('supply.faultLevels.earthFaultResistance'),
-                            decimalPlaces: earthFaultLevelsOptions!.re.decimalPlaces,
-                            min: earthFaultLevelsOptions!.re.minValue | number: '1.0-4', minComparison: '≤',
-                            max: earthFaultLevelsOptions!.re.maxValue | number: '1.0-4', maxComparison: '≤',
-                            measurementUnit: 'Ω'})}}
-                    </label>
                 </div>
             </div>
         </div>
     </div>
-</div>
+}
