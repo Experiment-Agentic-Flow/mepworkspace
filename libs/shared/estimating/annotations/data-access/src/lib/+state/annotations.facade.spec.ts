@@ -14,10 +14,11 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MemoizedSelector, Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
-import { EMPTY, Observable, of } from 'rxjs';
+import { EMPTY, firstValueFrom, Observable, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import * as annotationsActions from './annotations.actions';
 import { AnnotationsFacade } from './annotations.facade';
@@ -35,7 +36,7 @@ describe('AnnotationsFacade', () => {
 
     annotationQuantityProcessor = MockService(AnnotationQuantityProcessor);
     spyOnAllFunctions(annotationQuantityProcessor);
-    (annotationQuantityProcessor.getGroupQuantities as jasmine.Spy).and.returnValue({
+    (annotationQuantityProcessor.getGroupQuantities as jest.Mock).mockReturnValue({
       countedLength: 12.3456789,
       totalSegments: 2,
       countedSegments: 1,
@@ -63,20 +64,24 @@ describe('AnnotationsFacade', () => {
     annotationsSelectors = TestBed.inject(AnnotationsSelectors);
   });
 
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
   function fakeSelector<T>(selector: MemoizedSelector<any, T>, fakeResult: Observable<T>) {
     fakeSelectors([[selector, fakeResult]]);
   }
 
   function fakeSelectors(selectorAndResultsPair: SelectorAndResultsPair<any>[]) {
     const mockStore = TestBed.inject(Store);
-    (mockStore.select as jasmine.Spy).and.callFake((_selector) => {
+    (mockStore.select as jest.Mock).mockImplementation((_selector) => {
       const item = selectorAndResultsPair.find((x) => x[0] === _selector);
       if (item) {
         return item[1];
       }
       return EMPTY;
     });
-    (mockStore.selectSignal as jasmine.Spy).and.callFake((_selector) => {
+    (mockStore.selectSignal as jest.Mock).mockImplementation((_selector) => {
       const item = selectorAndResultsPair.find((x) => x[0] === _selector);
       if (item) {
         const selectedSignal = signal<any>(undefined);
@@ -91,8 +96,8 @@ describe('AnnotationsFacade', () => {
 
   beforeEach(() => {
     const mockStore = TestBed.inject(Store);
-    spyOn(mockStore, 'select');
-    spyOn(mockStore, 'selectSignal');
+    jest.spyOn(mockStore, 'select').mockImplementation();
+    jest.spyOn(mockStore, 'selectSignal').mockImplementation();
 
     // ensure that selectors return an EMPTY observable rather than undefined
     fakeSelectors([]);
@@ -106,58 +111,58 @@ describe('AnnotationsFacade', () => {
   describe('setCurrentAnnotationGroup', () => {
     it('should dispatch an action to update the current annotation group', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(AnnotationsFacade);
 
       subject.setCurrentAnnotationGroup(null);
 
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.setCurrentAnnotationGroup(null));
+      expect(dispatchSpy.mock.lastCall[0]).toEqual(annotationsActions.setCurrentAnnotationGroup(null));
     });
   });
 
   describe('resetCurrentAnnotationGroup', () => {
     it('should dispatch an action to reset the current annotation group', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(AnnotationsFacade);
 
       subject.resetCurrentAnnotationGroup();
 
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.resetCurrentAnnotationGroup());
+      expect(dispatchSpy.mock.lastCall[0]).toEqual(annotationsActions.resetCurrentAnnotationGroup());
     });
   });
 
   describe('updateAnnotationGroup', () => {
     it('should dispatch an action to update an annotation group', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(AnnotationsFacade);
 
       subject.updateAnnotationGroup(<any>{ id: '12345' });
 
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.updateAnnotationGroup(<any>{ id: '12345' }));
+      expect(dispatchSpy.mock.lastCall[0]).toEqual(annotationsActions.updateAnnotationGroup(<any>{ id: '12345' }));
     });
   });
 
   describe('loadAnnotationsForDrawing', () => {
     it('should dispatch an action to load the annotations for a drawing', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(AnnotationsFacade);
       subject.loadAnnotationsForDrawing(null);
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.loadDrawingAnnotations(null));
+      expect(dispatchSpy.mock.lastCall[0]).toEqual(annotationsActions.loadDrawingAnnotations(null));
     });
   });
 
   describe('deleteAnnotationGroupByEstimateLineItemId', () => {
     it('should dispatch an action to delete the annotations for an estimate line item', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(AnnotationsFacade);
 
       subject.deleteAnnotationGroupByEstimateLineItemId('123456');
 
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(
+      expect(dispatchSpy.mock.lastCall[0]).toEqual(
         annotationsActions.deleteAnnotationGroupByEstimateLineItemId('123456')
       );
     });
@@ -166,19 +171,19 @@ describe('AnnotationsFacade', () => {
   describe('deleteAnnotationGroupById', () => {
     it('should dispatch an action to delete the annotations group by its id', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(AnnotationsFacade);
 
       subject.deleteAnnotationGroupById('123456');
 
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.deleteAnnotationGroupById('123456'));
+      expect(dispatchSpy.mock.lastCall[0]).toEqual(annotationsActions.deleteAnnotationGroupById('123456'));
     });
   });
 
   describe('saveAnnotationGroups', () => {
     it('should dispatch an action to save a split annotation group', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(AnnotationsFacade);
       const expected = <any>{ id: 'test' };
 
@@ -191,7 +196,7 @@ describe('AnnotationsFacade', () => {
   describe('setPendingAnnotationGroup', () => {
     it('should dispatch an action to set a pending annotation group', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(AnnotationsFacade);
       const expected = <AnnotationGroup>{ id: 'test' };
 
@@ -204,7 +209,7 @@ describe('AnnotationsFacade', () => {
   describe('commitPendingAnnotationGroup', () => {
     it('should dispatch commitPendingAnnotationGroup with patched group', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(AnnotationsFacade);
 
       const pendingAnnotationGroup = {
@@ -231,9 +236,9 @@ describe('AnnotationsFacade', () => {
       // just error handling, should not happen
 
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(AnnotationsFacade);
-      spyOn(console, 'error').and.callThrough();
+      jest.spyOn(console, 'error').mockImplementation();
 
       subject.pendingAnnotationGroupsById$ = of({
         // no pending groups
@@ -250,7 +255,7 @@ describe('AnnotationsFacade', () => {
   describe('discardPendingAnnotationGroup', () => {
     it('should dispatch an action to discard a pending annotation group', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(AnnotationsFacade);
       const expected = 'test-string';
 
@@ -263,7 +268,7 @@ describe('AnnotationsFacade', () => {
   describe('splitSaveAnnotationGroups', () => {
     it('should dispatch an action to save a split annotation group', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(AnnotationsFacade);
       const expected = <any>{ id: 'test' };
 
@@ -276,7 +281,7 @@ describe('AnnotationsFacade', () => {
   describe('mergeSaveAnnotationGroups', () => {
     it('should dispatch an action to save a split annotation group', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(AnnotationsFacade);
       const expected = <any>{ id: 'test' };
 
@@ -289,7 +294,7 @@ describe('AnnotationsFacade', () => {
   describe('saveAnnotationGroupsByAction', () => {
     it('should not dispatch an action if annotation group is empty', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(AnnotationsFacade);
       const annotationGroups = [] as AnnotationGroupSaveObject[];
 
@@ -299,7 +304,7 @@ describe('AnnotationsFacade', () => {
     });
     it('should dispatch an action to save a split annotation group if action type is split', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(AnnotationsFacade);
       const annotationGroups = [
         { annotationGroup: { id: 'test' } as AnnotationGroup, actionType: ActionType.split },
@@ -312,7 +317,7 @@ describe('AnnotationsFacade', () => {
 
     it('should dispatch an action to save a merge annotation group if action type is merge', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(AnnotationsFacade);
       const annotationGroups = [
         { annotationGroup: { id: 'test' } as AnnotationGroup, actionType: ActionType.merge },
@@ -325,7 +330,7 @@ describe('AnnotationsFacade', () => {
 
     it('should dispatch an action to delete linked views if action type is delete linkedViewDelete', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(AnnotationsFacade);
       const annotationGroups = [
         { annotationGroup: { id: 'test' } as AnnotationGroup, actionType: ActionType.linkedViewDelete },
@@ -339,7 +344,7 @@ describe('AnnotationsFacade', () => {
     [{ actionType: ActionType.addPoint }, { actionType: ActionType.linkedViewUpdate }].forEach((testCase) => {
       it(`should dispatch an action to save annotation group if action type is ${testCase.actionType}`, () => {
         const storeStub = TestBed.inject(Store);
-        const dispatchSpy = spyOn(storeStub, 'dispatch');
+        const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
         const subject = TestBed.inject(AnnotationsFacade);
         const annotationGroups = [
           { annotationGroup: { id: 'test' } as AnnotationGroup, actionType: testCase.actionType },
@@ -355,7 +360,7 @@ describe('AnnotationsFacade', () => {
   describe('updateAnnotationsScale', () => {
     it('updateAnnotationsScale should dispatch a updateAnnotationScale action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const mockDrawingId = 'drawing-id';
       const mockMultiplier = 0.5;
       const facade = TestBed.inject(AnnotationsFacade);
@@ -411,7 +416,7 @@ describe('AnnotationsFacade', () => {
   });
 
   describe('annotationQtyOrLinkChanged$', () => {
-    it('should emit if no group was replaced', (done) => {
+    it('should emit if no group was replaced', async () => {
       const savedGroup0 = {
         id: 'testGroupId0',
       } as AnnotationGroup;
@@ -429,10 +434,9 @@ describe('AnnotationsFacade', () => {
 
       const subject = TestBed.inject(AnnotationsFacade);
 
-      subject.annotationQtyOrLinkChanged$.subscribe((result) => {
-        expect(result.changedAnnotationGroupIds).toEqual([savedGroup0.id]);
-        done();
-      });
+      const result = await firstValueFrom(subject.annotationQtyOrLinkChanged$);
+
+      expect(result.changedAnnotationGroupIds).toEqual([savedGroup0.id]);
     });
 
     describe('if group was replaced', () => {
@@ -452,11 +456,11 @@ describe('AnnotationsFacade', () => {
           ],
           [annotationsSelectors.getAnnotationGroups, of([savedGroup0])],
         ]);
-        (annotationQuantityProcessor.areQuantitiesEqual as jasmine.Spy).and.returnValue(true);
+        (annotationQuantityProcessor.areQuantitiesEqual as jest.Mock).mockReturnValue(true);
+        jest.spyOn(console, 'error').mockImplementation();
 
         const subject = TestBed.inject(AnnotationsFacade);
 
-        spyOn(console, 'error').and.callThrough();
         expectObservableNotToEmit(subject.annotationQtyOrLinkChanged$);
         expect(console.error).not.toHaveBeenCalled();
       }));
@@ -477,16 +481,16 @@ describe('AnnotationsFacade', () => {
           ],
           [annotationsSelectors.getAnnotationGroups, of([])],
         ]);
-        (annotationQuantityProcessor.areQuantitiesEqual as jasmine.Spy).and.returnValue(false);
+        (annotationQuantityProcessor.areQuantitiesEqual as jest.Mock).mockReturnValue(false);
 
         const subject = TestBed.inject(AnnotationsFacade);
 
-        spyOn(console, 'error').and.callThrough();
+        jest.spyOn(console, 'error').mockImplementation();
         expectObservableNotToEmit(subject.annotationQtyOrLinkChanged$);
         expect(console.error).toHaveBeenCalledWith('Failed to find saved group by id among current annotation groups.');
       }));
 
-      it('should emit if group quantities are equal and but takeoff ids are not', (done) => {
+      it('should emit if group quantities are equal and but takeoff ids are not', async () => {
         const savedGroup0 = {
           id: 'testGroupId0',
           estimateLineItemId: 'testTakeoffId0',
@@ -503,17 +507,16 @@ describe('AnnotationsFacade', () => {
           ],
           [annotationsSelectors.getAnnotationGroups, of([savedGroup0])],
         ]);
-        (annotationQuantityProcessor.areQuantitiesEqual as jasmine.Spy).and.returnValue(true);
+        (annotationQuantityProcessor.areQuantitiesEqual as jest.Mock).mockReturnValue(true);
 
         const subject = TestBed.inject(AnnotationsFacade);
 
-        subject.annotationQtyOrLinkChanged$.subscribe((result) => {
-          expect(result.changedAnnotationGroupIds).toEqual([savedGroup0.id]);
-          done();
-        });
+        const result = await firstValueFrom(subject.annotationQtyOrLinkChanged$);
+
+        expect(result.changedAnnotationGroupIds).toEqual([savedGroup0.id]);
       });
 
-      it('should emit if group takeoff ids are equal and but quantities are not', (done) => {
+      it('should emit if group takeoff ids are equal and but quantities are not', async () => {
         const savedGroup0 = {
           id: 'testGroupId0',
           estimateLineItemId: 'testTakeoffId0',
@@ -530,31 +533,30 @@ describe('AnnotationsFacade', () => {
           ],
           [annotationsSelectors.getAnnotationGroups, of([savedGroup0])],
         ]);
-        (annotationQuantityProcessor.areQuantitiesEqual as jasmine.Spy).and.returnValue(false);
+        (annotationQuantityProcessor.areQuantitiesEqual as jest.Mock).mockReturnValue(false);
 
         const subject = TestBed.inject(AnnotationsFacade);
 
-        subject.annotationQtyOrLinkChanged$.subscribe((result) => {
-          expect(result.changedAnnotationGroupIds).toEqual([savedGroup0.id]);
-          done();
-        });
+        const result = await firstValueFrom(subject.annotationQtyOrLinkChanged$);
+
+        expect(result.changedAnnotationGroupIds).toEqual([savedGroup0.id]);
       });
     });
   });
 
   describe('currentAnnotationLinkedQty$', () => {
-    it('should return undefined if currentAnnotation is null', (done) => {
+    it('should return undefined if currentAnnotation is null', async () => {
       const group = null as AnnotationGroup;
       fakeSelector(annotationsSelectors.getCurrentAnnotationGroup, of(group));
 
       const subject = TestBed.inject(AnnotationsFacade);
-      subject.currentAnnotationLinkedQty$.subscribe((result) => {
-        expect(result).toBeUndefined();
-        done();
-      });
+
+      const result = await firstValueFrom(subject.currentAnnotationLinkedQty$);
+
+      expect(result).toBeUndefined();
     });
 
-    it('should return undefined if currentAnnotation is not linked', (done) => {
+    it('should return undefined if currentAnnotation is not linked', async () => {
       const group = {
         estimateLineItemId: null,
         annotations: [],
@@ -562,13 +564,13 @@ describe('AnnotationsFacade', () => {
       fakeSelector(annotationsSelectors.getCurrentAnnotationGroup, of(group));
 
       const subject = TestBed.inject(AnnotationsFacade);
-      subject.currentAnnotationLinkedQty$.subscribe((result) => {
-        expect(result).toBeUndefined();
-        done();
-      });
+
+      const result = await firstValueFrom(subject.currentAnnotationLinkedQty$);
+
+      expect(result).toBeUndefined();
     });
 
-    it('should return undefined if currentAnnotation has no annotations', (done) => {
+    it('should return undefined if currentAnnotation has no annotations', async () => {
       const group = {
         estimateLineItemId: 'test-takeoff-id',
         annotations: null,
@@ -576,13 +578,13 @@ describe('AnnotationsFacade', () => {
       fakeSelector(annotationsSelectors.getCurrentAnnotationGroup, of(group));
 
       const subject = TestBed.inject(AnnotationsFacade);
-      subject.currentAnnotationLinkedQty$.subscribe((result) => {
-        expect(result).toBeUndefined();
-        done();
-      });
+
+      const result = await firstValueFrom(subject.currentAnnotationLinkedQty$);
+
+      expect(result).toBeUndefined();
     });
 
-    it('should return counted length and counted count', (done) => {
+    it('should return counted length and counted count', async () => {
       const group = {
         estimateLineItemId: 'test-takeoff-id',
         annotations: [],
@@ -590,53 +592,53 @@ describe('AnnotationsFacade', () => {
       fakeSelector(annotationsSelectors.getCurrentAnnotationGroup, of(group));
 
       const subject = TestBed.inject(AnnotationsFacade);
-      subject.currentAnnotationLinkedQty$.subscribe((result) => {
-        expect(result).toEqual(jasmine.objectContaining({ countedLength: 12.3456789, countedCount: 3 }));
-        done();
-      });
+
+      const result = await firstValueFrom(subject.currentAnnotationLinkedQty$);
+
+      expect(result).toEqual(expect.objectContaining({ countedLength: 12.3456789, countedCount: 3 }));
     });
   });
 
   describe('annotationGroupType$', () => {
-    it('should return current annotation Type', () => {
+    it('should return current annotation Type', async () => {
       fakeSelector(annotationsSelectors.getAnnotationGroupType, of('test-type'));
 
       const subject = TestBed.inject(AnnotationsFacade);
 
-      const emits = [];
-      subject.annotationGroupType$.subscribe((result) => emits.push(result));
-      expect(emits[0]).toEqual('test-type');
+      const result = await firstValueFrom(subject.annotationGroupType$);
+
+      expect(result).toEqual('test-type');
     });
   });
 
   describe('annotationLength$', () => {
-    it('should return undefined when no group is selected', (done) => {
+    it('should return undefined when no group is selected', async () => {
       const group = undefined as AnnotationGroup;
       fakeSelector(annotationsSelectors.getSelectedAnnotationGroup, of(group));
 
       const subject = TestBed.inject(AnnotationsFacade);
-      subject.annotationLength$.subscribe((result) => {
-        expect(result).toBeUndefined();
-        done();
-      });
+
+      const result = await firstValueFrom(subject.annotationLength$);
+
+      expect(result).toBeUndefined();
     });
 
     [AnnotationGroupType.dimension, AnnotationGroupType.lengthTakeoff].forEach((groupType) =>
-      it(`if selected group is ${groupType}, should return counted length with 2 decimals`, (done) => {
+      it(`if selected group is ${groupType}, should return counted length with 2 decimals`, async () => {
         const group = {
           annotations: [{ groupType }],
         } as AnnotationGroup;
         fakeSelector(annotationsSelectors.getSelectedAnnotationGroup, of(group));
 
         const subject = TestBed.inject(AnnotationsFacade);
-        subject.annotationLength$.subscribe((result) => {
-          expect(result).toEqual(12.35);
-          done();
-        });
+
+        const result = await firstValueFrom(subject.annotationLength$);
+
+        expect(result).toEqual(12.35);
       })
     );
 
-    it(`should return undefined if groupType is not dimensionLine or connectedLine`, (done) => {
+    it(`should return undefined if groupType is not dimensionLine or connectedLine`, async () => {
       const group = {
         annotations: [{}],
       } as AnnotationGroup;
@@ -644,56 +646,56 @@ describe('AnnotationsFacade', () => {
       fakeSelector(annotationsSelectors.getSelectedAnnotationGroup, of(group));
 
       const subject = TestBed.inject(AnnotationsFacade);
-      subject.annotationLength$.subscribe((result) => {
-        expect(result).toBeUndefined();
-        done();
-      });
+
+      const result = await firstValueFrom(subject.annotationLength$);
+
+      expect(result).toBeUndefined();
     });
   });
 
   describe('annotationCount$', () => {
-    it('if selected group is countable, should return its counted count and total count', (done) => {
-      (annotationObjectInfo.isCountable as jasmine.Spy).and.returnValue(true);
+    it('if selected group is countable, should return its counted count and total count', async () => {
+      (annotationObjectInfo.isCountable as jest.Mock).mockReturnValue(true);
       const group = {
         annotations: [],
       } as AnnotationGroup;
       fakeSelector(annotationsSelectors.getSelectedAnnotationGroup, of(group));
 
       const subject = TestBed.inject(AnnotationsFacade);
-      subject.annotationCount$.subscribe((result) => {
-        expect(result).toEqual({ counted: 3, totalCount: 4 });
-        done();
-      });
+
+      const result = await firstValueFrom(subject.annotationCount$);
+
+      expect(result).toEqual({ counted: 3, totalCount: 4 });
     });
 
-    it('if selected group is NOT countable, should return undefined', (done) => {
-      (annotationObjectInfo.isCountable as jasmine.Spy).and.returnValue(false);
+    it('if selected group is NOT countable, should return undefined', async () => {
+      (annotationObjectInfo.isCountable as jest.Mock).mockReturnValue(false);
       const group = {
         annotations: [],
       } as AnnotationGroup;
       fakeSelector(annotationsSelectors.getSelectedAnnotationGroup, of(group));
 
       const subject = TestBed.inject(AnnotationsFacade);
-      subject.annotationCount$.subscribe((result) => {
-        expect(result).toBeUndefined();
-        done();
-      });
+
+      const result = await firstValueFrom(subject.annotationCount$);
+
+      expect(result).toBeUndefined();
     });
 
-    it('if selected group is null, should return undefined', (done) => {
+    it('if selected group is null, should return undefined', async () => {
       const group = null as AnnotationGroup;
       fakeSelector(annotationsSelectors.getSelectedAnnotationGroup, of(group));
 
       const subject = TestBed.inject(AnnotationsFacade);
-      subject.annotationCount$.subscribe((result) => {
-        expect(result).toEqual(undefined);
-        done();
-      });
+
+      const result = await firstValueFrom(subject.annotationCount$);
+
+      expect(result).toEqual(undefined);
     });
   });
 
   describe('selectedGroupAdderInfo$', () => {
-    it('happy', (done) => {
+    it('happy path', async () => {
       const group = {
         annotations: [{ groupType: AnnotationGroupType.lengthTakeoff }],
       } as AnnotationGroup;
@@ -710,81 +712,80 @@ describe('AnnotationsFacade', () => {
       ]);
 
       const subject = TestBed.inject(AnnotationsFacade);
-      subject.selectedGroupAdderInfo$.pipe(take(1)).subscribe((result) => {
-        expect(result.adders).toEqual([
-          { value: 1, count: 2 },
-          { value: 5, count: 1 },
-        ]);
-        expect(result.countedLengthWithoutAdders).toEqual(5.35);
-        done();
-      });
+      const result = await firstValueFrom(subject.selectedGroupAdderInfo$);
+
+      expect(result.adders).toEqual([
+        { value: 1, count: 2 },
+        { value: 5, count: 1 },
+      ]);
+      expect(result.countedLengthWithoutAdders).toEqual(5.35);
     });
 
-    it('should return undefined if there are no adders', (done) => {
+    it('should return undefined if there are no adders', async () => {
       fakeSelector(annotationsSelectors.getSelectedGroupAdders, of([]));
 
       const subject = TestBed.inject(AnnotationsFacade);
-      subject.selectedGroupAdderInfo$.pipe(take(1)).subscribe((result) => {
-        expect(result).toBeUndefined();
-        done();
-      });
+
+      const result = await firstValueFrom(subject.selectedGroupAdderInfo$);
+
+      expect(result).toBeUndefined();
     });
   });
 
   describe('selectedAnnotationSegmentsCount$', () => {
-    it('should return segments of a selected connected line', (done) => {
+    it('should return segments of a selected connected line', async () => {
       const group = {
         annotations: [{ groupType: AnnotationGroupType.lengthTakeoff }],
       } as AnnotationGroup;
       fakeSelector(annotationsSelectors.getSelectedAnnotationGroup, of(group));
 
       const subject = TestBed.inject(AnnotationsFacade);
-      subject.selectedAnnotationSegmentsCount$.subscribe((result) => {
-        expect(result).toEqual({ countedSegments: 1, totalCount: 2 });
-        done();
-      });
+
+      const result = await firstValueFrom(subject.selectedAnnotationSegmentsCount$);
+
+      expect(result).toEqual({ countedSegments: 1, totalCount: 2 });
     });
 
-    it(`if selected group is null or groupType is NOT ${AnnotationGroupType.lengthTakeoff}, should return 0`, (done) => {
+    it(`if selected group is null or groupType is NOT ${AnnotationGroupType.lengthTakeoff}, should return 0`, async () => {
       const group = null as AnnotationGroup;
       fakeSelector(annotationsSelectors.getSelectedAnnotationGroup, of(group));
 
       const subject = TestBed.inject(AnnotationsFacade);
-      subject.selectedAnnotationSegmentsCount$.subscribe((result) => {
-        expect(result).toEqual({ countedSegments: 0, totalCount: 0 });
-        done();
-      });
+
+      const result = await firstValueFrom(subject.selectedAnnotationSegmentsCount$);
+
+      expect(result).toEqual({ countedSegments: 0, totalCount: 0 });
     });
 
-    it(`if groupType is NOT ${AnnotationGroupType.lengthTakeoff}, should return 0`, (done) => {
+    it(`if groupType is NOT ${AnnotationGroupType.lengthTakeoff}, should return 0`, async () => {
       const group = {
         annotations: [{ groupType: 'not_' + AnnotationGroupType.lengthTakeoff }],
       } as AnnotationGroup;
       fakeSelector(annotationsSelectors.getSelectedAnnotationGroup, of(group));
 
       const subject = TestBed.inject(AnnotationsFacade);
-      subject.selectedAnnotationSegmentsCount$.subscribe((result) => {
-        expect(result).toEqual({ countedSegments: 0, totalCount: 0 });
-        done();
-      });
+
+      const result = await firstValueFrom(subject.selectedAnnotationSegmentsCount$);
+
+      expect(result).toEqual({ countedSegments: 0, totalCount: 0 });
     });
   });
 
   describe('annotationSegmentsCount$', () => {
-    it('should return undefined when no group is selected', (done) => {
+    it('should return undefined when no group is selected', async () => {
       const group = undefined as AnnotationGroup;
       fakeSelector(annotationsSelectors.getSelectedAnnotationGroup, of(group));
 
       const subject = TestBed.inject(AnnotationsFacade);
-      subject.annotationLength$.subscribe((result) => {
-        expect(result).toBeUndefined();
-        done();
-      });
+
+      const result = await firstValueFrom(subject.annotationLength$);
+
+      expect(result).toBeUndefined();
     });
   });
 
   describe('annotationDetails$', () => {
-    it('should return current annotation', () => {
+    it('should return current annotation', async () => {
       const groupDetail = <AnnotationGroup>{
         id: 'id-2',
         annotations: [<Annotation>{ type: 'line', length: 25 }, <Annotation>{ type: 'line', length: 75 }],
@@ -793,88 +794,88 @@ describe('AnnotationsFacade', () => {
 
       const subject = TestBed.inject(AnnotationsFacade);
 
-      const emits = [];
-      subject.selectedAnnotationGroup$.subscribe((result) => emits.push(result));
-      expect(emits[0]).toEqual(groupDetail);
+      const result = await firstValueFrom(subject.selectedAnnotationGroup$);
+
+      expect(result).toEqual(groupDetail);
     });
   });
 
   describe('setSelectedAnnotation', () => {
     it('should dispatch a setSelectedAnnotation action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const facade = TestBed.inject(AnnotationsFacade);
 
       facade.setSelectedAnnotations(['456']);
 
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.setSelectedAnnotations(['456'], false));
+      expect(dispatchSpy.mock.lastCall[0]).toEqual(annotationsActions.setSelectedAnnotations(['456'], false));
     });
   });
 
   describe('clearSelectedAnnotation', () => {
     it('clearSelectedAnnotation should dispatch a clearSelectedAnnotation action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const facade = TestBed.inject(AnnotationsFacade);
 
       facade.clearSelectedAnnotations();
 
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.clearSelectedAnnotations());
+      expect(dispatchSpy.mock.lastCall[0]).toEqual(annotationsActions.clearSelectedAnnotations());
     });
   });
 
   describe('selectedAnnotationStyleChanged', () => {
     it('should dispatch a annotationJobStyleChanged action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const facade = TestBed.inject(AnnotationsFacade);
 
       facade.selectedAnnotationJobStyleChanged('id-1');
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.annotationJobStyleChanged('id-1'));
+      expect(dispatchSpy.mock.lastCall[0]).toEqual(annotationsActions.annotationJobStyleChanged('id-1'));
     });
   });
 
   describe('includeInCount', () => {
     it('includeInCount should dispatch a includeInCount action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const facade = TestBed.inject(AnnotationsFacade);
       facade.includeInCount(true);
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.includeInCount(true));
+      expect(dispatchSpy.mock.lastCall[0]).toEqual(annotationsActions.includeInCount(true));
     });
   });
 
   describe('includeInLength', () => {
     it('includeInLength should dispatch a includeInLength action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const facade = TestBed.inject(AnnotationsFacade);
       facade.includeInLength(true);
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.includeInLength(true));
+      expect(dispatchSpy.mock.lastCall[0]).toEqual(annotationsActions.includeInLength(true));
     });
   });
 
   describe('selectedAnnotationWorkspaceLabelChanged', () => {
     it('should dispatch a annotationWorkspaceLabelChanged action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const facade = TestBed.inject(AnnotationsFacade);
       const label = 'workspace test';
 
       facade.selectedAnnotationWorkspaceLabelChanged(label);
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.annotationWorkspaceLabelChanged(label));
+      expect(dispatchSpy.mock.lastCall[0]).toEqual(annotationsActions.annotationWorkspaceLabelChanged(label));
     });
   });
 
   describe('selectedAnnotationWorkspaceDetailScaleChanged', () => {
     it('should dispatch a annotationWorkspaceDetailScaleChanged action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const facade = TestBed.inject(AnnotationsFacade);
       const detailScale = { id: '1', name: '1: 100' };
 
       facade.selectedAnnotationWorkspaceDetailScaleChanged(<any>detailScale);
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(
+      expect(dispatchSpy.mock.lastCall[0]).toEqual(
         annotationsActions.annotationWorkspaceDetailScaleChanged(<any>detailScale)
       );
     });
@@ -883,12 +884,12 @@ describe('AnnotationsFacade', () => {
   describe('selectedAnnotationNoteTextChanged', () => {
     it('should dispatch a annotationNoteTextChanged action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const facade = TestBed.inject(AnnotationsFacade);
       const text = 'test';
 
       facade.selectedAnnotationNoteTextChanged(text);
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.annotationNoteTextChanged(text));
+      expect(dispatchSpy.mock.lastCall[0]).toEqual(annotationsActions.annotationNoteTextChanged(text));
     });
   });
 
@@ -905,23 +906,23 @@ describe('AnnotationsFacade', () => {
   describe('selectedAnnotationLayerChanged', () => {
     it('should dispatch a annotationLayerChanged action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const facade = TestBed.inject(AnnotationsFacade);
 
       facade.selectedAnnotationLayerChanged('id-1');
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.annotationLayerChanged('id-1'));
+      expect(dispatchSpy.mock.lastCall[0]).toEqual(annotationsActions.annotationLayerChanged('id-1'));
     });
   });
 
   describe('selectedAnnotationAdderElevationChanged', () => {
     it('should dispatch a annotationAdderElevationValueChanged action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const facade = TestBed.inject(AnnotationsFacade);
       const value = 12;
 
       facade.selectedAnnotationAdderElevationChanged(value, 'adder');
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(
+      expect(dispatchSpy.mock.lastCall[0]).toEqual(
         annotationsActions.annotationAdderElevationValueChanged(value, 'adder')
       );
     });
@@ -943,7 +944,7 @@ describe('AnnotationsFacade', () => {
   describe('setAnnotationsVisibilityByTakeoffId', () => {
     it('should dispatch a setAnnotationsVisibilityByTakeoffId action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const facade = TestBed.inject(AnnotationsFacade);
       const takeOffIdsByDrawingIds: TakeOffIdsByDrawingId[] = [
         {
@@ -957,14 +958,14 @@ describe('AnnotationsFacade', () => {
       };
 
       facade.setAnnotationsVisibilityByTakeoffId(takeOffIdsByDrawingIds, false);
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.setAnnotationsVisibilityByTakeoffId(payload));
+      expect(dispatchSpy.mock.lastCall[0]).toEqual(annotationsActions.setAnnotationsVisibilityByTakeoffId(payload));
     });
   });
 
   describe('setAnnotationsVisibilityByGroupIds', () => {
     it('should dispatch a setAnnotationsVisibilityByGroupIds action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const facade = TestBed.inject(AnnotationsFacade);
 
       const groupIds: string[] = ['groupId1', 'groupId2'];
@@ -974,18 +975,18 @@ describe('AnnotationsFacade', () => {
       };
 
       facade.setAnnotationsVisibilityByGroupIds(groupIds, false);
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.setAnnotationsVisibilityByGroupIds(payload));
+      expect(dispatchSpy.mock.lastCall[0]).toEqual(annotationsActions.setAnnotationsVisibilityByGroupIds(payload));
     });
   });
 
   describe('manuallyAlignDrawings', () => {
     it('should dispatch a manuallyAlignDrawings action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const facade = TestBed.inject(AnnotationsFacade);
 
       facade.manuallyAlignDrawings([{ key: 'a', value: 456 }]);
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(
+      expect(dispatchSpy.mock.lastCall[0]).toEqual(
         annotationsActions.manuallyAlignDrawings([{ key: 'a', value: 456 }])
       );
     });
@@ -994,22 +995,22 @@ describe('AnnotationsFacade', () => {
   describe('automaticallyAlignDrawings', () => {
     it('should dispatch a automaticallyAlignDrawings action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const facade = TestBed.inject(AnnotationsFacade);
 
       facade.automaticallyAlignDrawings('a', 'b', 1, 2, '[1,2,3,4,5]', -90);
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(
+      expect(dispatchSpy.mock.lastCall[0]).toEqual(
         annotationsActions.automaticallyAlignDrawings('a', 'b', 1, 2, '[1,2,3,4,5]', -90)
       );
     });
 
     it('should dispatch a automaticallyAlignDrawings action and set the matrix and rotation to default values if not set', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const facade = TestBed.inject(AnnotationsFacade);
 
       facade.automaticallyAlignDrawings('a', 'b', 1, 2);
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(
+      expect(dispatchSpy.mock.lastCall[0]).toEqual(
         annotationsActions.automaticallyAlignDrawings('a', 'b', 1, 2, null, 0)
       );
     });
@@ -1018,11 +1019,11 @@ describe('AnnotationsFacade', () => {
   describe('resetDrawingCompareMatrix', () => {
     it('should dispatch a resetDrawingCompareMatrix action', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch').and.callThrough();
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const facade = TestBed.inject(AnnotationsFacade);
 
       facade.resetDrawingCompareMatrix();
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.resetDrawingCompareMatrix());
+      expect(dispatchSpy.mock.lastCall[0]).toEqual(annotationsActions.resetDrawingCompareMatrix());
     });
   });
 
@@ -1110,7 +1111,7 @@ describe('AnnotationsFacade', () => {
   describe('linkAnnotationGroup', () => {
     it('should dispatch linkAnnotationGroup', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(AnnotationsFacade);
 
       subject.linkAnnotationGroup('groupId', 'takeoffId');
@@ -1124,7 +1125,7 @@ describe('AnnotationsFacade', () => {
   describe('unlinkTakeoffs', () => {
     it('should dispatch an action to unlink takeoff annotations', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(AnnotationsFacade);
 
       subject.unlinkTakeoffs([{ takeoffId: 'takeoffId', groupId: 'groupId' }]);
@@ -1138,7 +1139,7 @@ describe('AnnotationsFacade', () => {
   describe('saveLinkedViewAnnotations', () => {
     it('should dispatch an action to save linked view annotations', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(AnnotationsFacade);
 
       subject.saveLinkedViewAnnotations(<any>[{ id: '123' }, { id: '456' }]);
@@ -1170,7 +1171,7 @@ describe('AnnotationsFacade', () => {
       };
 
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(AnnotationsFacade);
 
       subject.updateLinkedViewAnnotation(linkedView, viewport);
@@ -1182,7 +1183,7 @@ describe('AnnotationsFacade', () => {
   describe('deleteLinkedViewAnnotations', () => {
     it('should dispatch an action to delete linked view annotations', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(AnnotationsFacade);
 
       subject.deleteLinkedViewAnnotations(<any>[{ id: '123' }, { id: '456' }]);
@@ -1196,7 +1197,7 @@ describe('AnnotationsFacade', () => {
   describe('updateDescriptionsByTakeoffIds', () => {
     it('should dispatch an action to update descriptions on annotations groups by takeoffIds', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(AnnotationsFacade);
 
       const descriptionsByTakeoffIds: DescriptionByTakeoffIds[] = [
@@ -1221,7 +1222,7 @@ describe('AnnotationsFacade', () => {
   describe('updateAnnotationProperties', () => {
     it('should dispatch updateAnnotationProperties', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(AnnotationsFacade);
 
       subject.updateAnnotationProperties({ groupId: 'test-group-id', baseFill: 'pink' });
@@ -1235,7 +1236,7 @@ describe('AnnotationsFacade', () => {
   describe('pinAnnotationDetailsPanel', () => {
     it('should dispatch action to pin the annotation details panel', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(AnnotationsFacade);
 
       subject.pinAnnotationDetailsPanel(true);
@@ -1246,7 +1247,7 @@ describe('AnnotationsFacade', () => {
   describe('toggleAnnotationDetailsPanel', () => {
     it('should dispatch action to toggle annotation details panel', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(AnnotationsFacade);
 
       subject.toggleAnnotationDetailsPanel(true);
@@ -1257,7 +1258,7 @@ describe('AnnotationsFacade', () => {
   describe('toggleEstimationFilters', () => {
     it('should dispatch action to toggle annotation estimation filters off', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(AnnotationsFacade);
 
       subject.toggleEstimatingFilters(false);
@@ -1268,7 +1269,7 @@ describe('AnnotationsFacade', () => {
   describe('updateCurrentAdderOrElevationValue', () => {
     it('should dispatch action to update current adder or elevation value', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(AnnotationsFacade);
 
       subject.updateCurrentAdderOrElevationValue(25.56);
@@ -1280,7 +1281,7 @@ describe('AnnotationsFacade', () => {
   describe('handleGroupDeletion', () => {
     it('should dispatch an action to delete an annotation group by id', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(AnnotationsFacade);
 
       const groupId = 'groupId';
@@ -1292,7 +1293,7 @@ describe('AnnotationsFacade', () => {
         annotations: [{ id: 'test' } as Annotation],
         order: 1,
       };
-      spyOn(subject, 'annotationGroups').and.returnValue([group]);
+      subject.annotationGroups = signal([group]);
 
       subject.handleGroupDeletion(groupId);
 
@@ -1301,7 +1302,7 @@ describe('AnnotationsFacade', () => {
 
     it('should dispatch an action with linked groups that should be handled at app level', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(AnnotationsFacade);
 
       const groupId = 'groupId';
@@ -1313,7 +1314,7 @@ describe('AnnotationsFacade', () => {
         annotations: [{ id: 'test', takeoffId: 'takeoffId' } as Annotation],
         order: 1,
       };
-      spyOn(subject, 'annotationGroups').and.returnValue([linkedView]);
+      subject.annotationGroups = signal([linkedView]);
 
       subject.handleGroupDeletion(groupId);
 
@@ -1326,12 +1327,12 @@ describe('AnnotationsFacade', () => {
   describe('deleteAnnotationGroupsByItemIds', () => {
     it('should dispatch an action to delete the list of annotations group by its id', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(AnnotationsFacade);
 
       subject.deleteAnnotationGroupsByItemIds(['123456']);
 
-      expect(dispatchSpy.calls.argsFor(0)[0]).toEqual(annotationsActions.deleteAnnotationGroupsByItemIds(['123456']));
+      expect(dispatchSpy.mock.lastCall[0]).toEqual(annotationsActions.deleteAnnotationGroupsByItemIds(['123456']));
     });
   });
 
@@ -1350,7 +1351,7 @@ describe('AnnotationsFacade', () => {
   describe('setOrderAndSaveAnnotationGroups', () => {
     it('should dispatch an action to set order and save annotation groups', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(AnnotationsFacade);
 
       const groupIds = ['testGroupId0', 'testGroupId1'];
@@ -1367,7 +1368,7 @@ describe('AnnotationsFacade', () => {
   describe('handleGroupPersistence', () => {
     it('should dispatch an action to handle linked groups to create persistence', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(AnnotationsFacade);
       const annotationGroup = {
         id: 'annotationGroupId',
@@ -1388,7 +1389,7 @@ describe('AnnotationsFacade', () => {
 
     it('should dispatch an action to handle linked groups to create persistence', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(AnnotationsFacade);
       const annotationGroup = {
         id: 'annotationGroupId',
@@ -1409,7 +1410,7 @@ describe('AnnotationsFacade', () => {
 
     it('should persist groups to create directly', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(AnnotationsFacade);
       const annotationGroup = {
         id: 'annotationGroupId',
@@ -1420,7 +1421,7 @@ describe('AnnotationsFacade', () => {
         groupsToUpdate: [],
       } as AnnotationGroupPersistenceData;
 
-      spyOn(subject, 'persistGroups');
+      jest.spyOn(subject, 'persistGroups').mockImplementation();
 
       subject.handleGroupPersistence(annotationGroupPersistenceData);
 
@@ -1444,7 +1445,7 @@ describe('AnnotationsFacade', () => {
         actionType: ActionType.split,
       } as AnnotationGroupPersistenceData;
 
-      spyOn(subject, 'saveAnnotationGroupsByAction');
+      jest.spyOn(subject, 'saveAnnotationGroupsByAction').mockImplementation();
 
       subject.persistGroups(annotationGroupPersistenceData);
 
@@ -1471,7 +1472,7 @@ describe('AnnotationsFacade', () => {
         actionType: ActionType.split,
       } as AnnotationGroupPersistenceData;
 
-      spyOn(subject, 'saveAnnotationGroupsByAction');
+      jest.spyOn(subject, 'saveAnnotationGroupsByAction').mockImplementation();
 
       subject.persistGroups(annotationGroupPersistenceData);
 
@@ -1495,7 +1496,7 @@ describe('AnnotationsFacade', () => {
         actionType: ActionType.split,
       } as AnnotationGroupPersistenceData;
 
-      spyOn(subject, 'saveAnnotationGroupsByAction');
+      jest.spyOn(subject, 'saveAnnotationGroupsByAction').mockImplementation();
 
       subject.persistGroups(annotationGroupPersistenceData);
 
@@ -1512,7 +1513,7 @@ describe('AnnotationsFacade', () => {
   describe('updateFilterTakeoffIds', () => {
     it('should dispatch an action to update the filter takeoff ids', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(AnnotationsFacade);
       const takeoffIds = ['takeoff-id-1', 'takeoff-id-2'];
 
@@ -1525,7 +1526,7 @@ describe('AnnotationsFacade', () => {
   describe('updateAnnotationBaseFilters', () => {
     it('should dispatch an action to update the base filters', () => {
       const storeStub = TestBed.inject(Store);
-      const dispatchSpy = spyOn(storeStub, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(AnnotationsFacade);
       const baseFilters = {
         users: {
