@@ -1,6 +1,8 @@
 <div *transloco="let t; read: 'hcuiWbsFeature'">
   <ng-select
     #ngSelect
+    [appendTo]="isSimpleMode() ? 'body' : undefined"
+    [ngClass]="{ 'custom-dropdown-simple-mode': isSimpleMode() }"
     [items]="filteredWbsTags()"
     [searchable]="false"
     [multiple]="false"
