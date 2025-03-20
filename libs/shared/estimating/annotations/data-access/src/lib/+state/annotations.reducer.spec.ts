@@ -3701,21 +3701,4 @@ describe('Annotations Reducer', () => {
     Object.values(obj).forEach((value) => Object.isFrozen(value) || deepFreeze(value));
     return Object.freeze(obj);
   }
-
-  describe('updateAnnotationGroupFromUpdateTakeoffSaga', () => {
-    it('should reset error and update flags', () => {
-      const state = <any>{
-        ...initialState,
-        isAnnotationGroupError: true,
-        isAnnotationGroupUpdated: true,
-      };
-
-      const action = annotationsActions.updateAnnotationGroupFromUpdateTakeoffSaga();
-      const result: AnnotationsState = annotationsReducer(state, action);
-
-      expect(result).toBeDefined();
-      expect(result.isAnnotationGroupError).toBe(false);
-      expect(result.isAnnotationGroupUpdated).toBe(false);
-    });
-  });
 });

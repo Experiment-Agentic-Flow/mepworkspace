@@ -475,7 +475,6 @@ describe('TakeoffOrchestratorEffects', () => {
           ({
             annotationGroup: group,
             crudOperation: CrudOperation.save,
-            actionType: ActionType.updateTakeoffSagaWorkflow,
           }) as AnnotationGroupSaveObject
       );
 

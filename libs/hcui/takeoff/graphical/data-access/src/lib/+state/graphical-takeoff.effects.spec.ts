@@ -652,8 +652,7 @@ describe('GraphicalTakeoffEffects', () => {
         {
           annotationGroup: annotationGroup,
           crudOperation: CrudOperation.save,
-          actionType: ActionType.updateTakeoffSagaWorkflow,
-        },
+        } as AnnotationGroupSaveObject,
       ];
 
       actions$ = hot('a', {

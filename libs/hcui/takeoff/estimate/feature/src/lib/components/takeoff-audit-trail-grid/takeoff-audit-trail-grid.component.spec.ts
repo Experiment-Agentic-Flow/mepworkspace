@@ -7,26 +7,27 @@ import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent, MEPTemplateDirective } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
+import { FeatureFlags } from '../../../../../takeoff-flags';
 import { StateService } from '../../application-services/state.service';
 import { UnableToEditAssemblyPopup } from '../unable-to-edit-assembly-pop-up/unable-to-edit-assembly-pop-up.component';
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlags } from '../../../../../takeoff-flags';
-import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('TakeoffAuditTrailGridComponent', () => {
   const getMockGridOptions = () => {
@@ -69,9 +70,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
   };
 
   @Directive({
-  selector: '[mepSpinner]',
-  standalone: false
-})
+    selector: '[mepSpinner]',
+    standalone: false,
+  })
   class MepSpinnerDirectiveStub {
     @Input() mepSpinner;
     @Input() mepSpinnerSize;
@@ -86,6 +87,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
   let authenticateApi: AuthenticateApi;
   let estimatesApi: EstimatesApi;
   let selectedItemsSignalService: SelectedItemsSignalService;
+  let graphicalTakeoffFacade: GraphicalTakeoffFacade;
 
   beforeEach(() => {
     const stateServiceStub = {
@@ -142,10 +144,12 @@ describe('TakeoffAuditTrailGridComponent', () => {
       get isTypicalSuccessfullyUpdated$() {
         return of(false);
       },
-      
+
       getTypicalDefinition() {},
       resetTypical() {},
-      getTypicalRowDetails() {return EMPTY},
+      getTypicalRowDetails() {
+        return EMPTY;
+      },
     };
 
     const gridConfigFactoryStub = {
@@ -199,6 +203,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
     selectedItemsSignalService = MockService(SelectedItemsSignalService);
     spyOnAllFunctions(selectedItemsSignalService);
 
+    graphicalTakeoffFacade = MockService(GraphicalTakeoffFacade);
+    spyOnAllFunctions(graphicalTakeoffFacade);
+    graphicalTakeoffFacade.updateTakeoffSuccess$ = EMPTY;
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -222,6 +230,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         { provide: AssemblyTakeoffFacade, useFactory: () => assemblyTakeoffFacadeStub },
         { provide: TakeoffAuditTrailGridConfigFactory, useFactory: () => gridConfigFactoryStub },
         { provide: EstimateTakeoffFacade, useValue: estimateTakeoffFacade },
+        { provide: GraphicalTakeoffFacade, useValue: graphicalTakeoffFacade },
         { provide: TypicalsApi, useFactory: () => typicalsApiStub },
         { provide: TakeoffAuditTrailGridColumnDefinition, useFactory: () => columnDefinitionsStub },
         { provide: AssemblyTakeoffService, useFactory: () => assemblyTakeoffService },
@@ -272,7 +281,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledWith([]);
     });
   });
-  
+
   it('should set clear the expanded row details on construct', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     jest.spyOn(estimateTakeoffFacade, 'clearAuditTrailExpandedRowDetails');
@@ -1059,7 +1068,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       expect(event.rowElement.querySelector).toHaveBeenCalledWith('.dx-command-expand');
     });
-   
+
     it('should show the expand arrow if an assembly and isExpandAssembliesEnabled is true', () => {
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
         if (arg === FeatureFlags.TruEst_ExpandAssemblies) {
@@ -1110,7 +1119,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const event = {
         rowType: 'data',
-        data: { 
+        data: {
           isAssembly: false,
           catalog: Catalog.Typical,
         },
@@ -1122,7 +1131,6 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       expect(event.rowElement.querySelector).not.toHaveBeenCalled();
     });
-
   });
 
   describe('onRowUpdated', () => {
@@ -1132,12 +1140,11 @@ describe('TakeoffAuditTrailGridComponent', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
 
-      component.onRowUpdated({ key: "123456" });
+      component.onRowUpdated({ key: '123456' });
 
-      expect(estimateTakeoffFacade.auditTrailRowUpdated).toHaveBeenCalledWith("123456");
+      expect(estimateTakeoffFacade.auditTrailRowUpdated).toHaveBeenCalledWith('123456');
     });
   });
-
 
   describe('Window Resize', () => {
     it('should prepare no data text on window resize', () => {
@@ -3236,37 +3243,37 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       expect(component.reloadGrid).toHaveBeenCalledTimes(1);
     });
-    
+
     it('should clear selection, reset page index, reload data source and repaint grid when isDeleteTakeoffSuccessfully$ is true', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       const stateService = TestBed.inject(StateService);
       jest.spyOn(stateService, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(true));
       jest.spyOn(stateService, 'deleteErrorInformation$', 'get').mockReturnValue(of(undefined));
-      
+
       const mockGridInstance = {
         clearSelection: jest.fn(),
         pageIndex: jest.fn(),
         getDataSource: jest.fn().mockReturnValue({
-          reload: jest.fn()
+          reload: jest.fn(),
         }),
-        repaint: jest.fn()
+        repaint: jest.fn(),
       };
-      
+
       component.mepGrid = {
         dxGrid: {
-          instance: mockGridInstance
-        }
+          instance: mockGridInstance,
+        },
       } as any;
-  
+
       fixture.detectChanges();
-  
+
       expect(mockGridInstance.clearSelection).toHaveBeenCalledTimes(1);
       expect(mockGridInstance.pageIndex).toHaveBeenCalledWith(0);
       expect(mockGridInstance.pageIndex).toHaveBeenCalledTimes(1);
       expect(mockGridInstance.getDataSource).toHaveBeenCalledTimes(1);
       expect(mockGridInstance.getDataSource().reload).toHaveBeenCalledTimes(1);
-      expect(mockGridInstance.repaint).toHaveBeenCalledTimes(1);;
+      expect(mockGridInstance.repaint).toHaveBeenCalledTimes(1);
     });
 
     it('should stop the spinner when isDeleteTakeoffSuccessfully$ is true', () => {
@@ -3907,5 +3914,47 @@ describe('TakeoffAuditTrailGridComponent', () => {
     toolbarItem.itemClicked({});
 
     expect(component.deleteSelectedRows).not.toHaveBeenCalled();
+  });
+
+  it('should call reloadGrid when updateTakeoffSuccess$ emits and FF isUpdateFaultToleranceEnabled is true', () => {
+    const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+    jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+      if (flag === FeatureFlags.TruEst_DEV_FaultToleranceUpdate) {
+        return signal(true);
+      }
+      return signal(false);
+    });
+
+    const graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
+    graphicalTakeoffFacade.updateTakeoffSuccess$ = new BehaviorSubject(undefined);
+
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+    component.reloadGrid = jest.fn();
+
+    fixture.detectChanges();
+
+    expect(component.reloadGrid).toHaveBeenCalled();
+  });
+
+  it('should not call reloadGrid when updateTakeoffSuccess$ emits and FF isUpdateFaultToleranceEnabled is false', () => {
+    const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+    jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+      if (flag === FeatureFlags.TruEst_DEV_FaultToleranceUpdate) {
+        return signal(false);
+      }
+      return signal(true);
+    });
+
+    const graphicalTakeoffFacade = TestBed.inject(GraphicalTakeoffFacade);
+    graphicalTakeoffFacade.updateTakeoffSuccess$ = new BehaviorSubject(undefined);
+
+    const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+    const component = fixture.componentInstance;
+    component.reloadGrid = jest.fn();
+
+    fixture.detectChanges();
+
+    expect(component.reloadGrid).not.toHaveBeenCalled();
   });
 });

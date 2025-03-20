@@ -2516,38 +2516,6 @@ describe('AnnotationsEffects', () => {
       );
     });
   });
-  describe('updateAnnotationGroupFromUpdateTakeoffSaga$', () => {
-    it('should map updateTakeoff command to updateAnnotationGroupFromUpdateTakeoffSaga action', () => {
-      const updateTakeoffInformation: UpdateTakeoffSagaRequest = {
-        estimateId: 'estimateId',
-        estimateLineItemQuantityUpdates: [
-          {
-            estimateLineItemId: 'lineItemId',
-            length: 10,
-            count: 2,
-          },
-        ],
-        annotationUpdates: [
-          {
-            id: 'annotationGroup1Id',
-            estimateId: 'estimate1Id',
-            estimateLineItemId: 'estimateLineItemId',
-          } as AnnotationGroup,
-        ],
-      };
-
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-      actions$ = hot('a', {
-        a: TakeoffOrchestratorCommands.updateTakeoff({ updateTakeoffInformation }),
-      });
-
-      expect(annotationsEffects.updateAnnotationGroupFromUpdateTakeoffSaga$).toBeObservable(
-        hot('a', {
-          a: AnnotationActions.updateAnnotationGroupFromUpdateTakeoffSaga(),
-        })
-      );
-    });
-  });
 
   describe('updateAnnotationGroupFromUpdateTakeoffSagaSuccess$', () => {
     it('should map updateTakeoffCompleted event to updateAnnotationGroupFromUpdateTakeoffSagaSuccess action', () => {
@@ -2560,8 +2528,7 @@ describe('AnnotationsEffects', () => {
       const annotationGroupSaveObject: AnnotationGroupSaveObject []= [{
         annotationGroup: annotationGroup,
         crudOperation: CrudOperation.save,
-        actionType: ActionType.updateTakeoffSagaWorkflow,
-      }];
+      } as AnnotationGroupSaveObject];
 
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
