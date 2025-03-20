@@ -1,3 +1,4 @@
+import { EventEmitter, signal } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import {
@@ -8,13 +9,12 @@ import {
 } from '@hcworkspace/shared/content/list-management/data-access';
 import { ListItemOptions, createContentListOptions } from '@hcworkspace/shared/content/list-management/model';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import { AngularSplitModule } from 'angular-split';
-import { MockComponent, MockModule, MockService } from 'ng-mocks';
+import { SplitAreaDirective, SplitComponent } from 'angular-split';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { AddListItemComponent } from '../components/add-list-item/add-list-item.component';
 import { ContentListItemsGridComponent } from '../components/content-list-items-grid/content-list-items-grid.component';
 import { ContentListTreeComponent } from '../components/content-list-tree/content-list-tree.component';
 import { ContentListContainerComponent } from './content-list-container.component';
-import { EventEmitter, signal } from '@angular/core';
 
 describe('ContentListContainerComponent', () => {
   let component: ContentListContainerComponent;
@@ -28,12 +28,13 @@ describe('ContentListContainerComponent', () => {
     });
     const contentListManagementFacade = MockService(ContentListManagementFacade);
     TestBed.configureTestingModule({
-      imports: [MockModule(AngularSplitModule)],
       declarations: [
         ContentListContainerComponent,
         MockComponent(AddListItemComponent),
         MockComponent(ContentListTreeComponent),
         MockComponent(ContentListItemsGridComponent),
+        MockComponent(SplitComponent),
+        MockDirective(SplitAreaDirective),
       ],
       providers: [
         { provide: ScopeService, useFactory: () => scopeService },

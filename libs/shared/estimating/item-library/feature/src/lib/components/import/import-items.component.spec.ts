@@ -1,20 +1,19 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { ImportItemsComponent } from './import-items.component';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { CUSTOM_ELEMENTS_SCHEMA, signal, SimpleChange } from '@angular/core';
-import { MockModule, MockService } from 'ng-mocks';
-import {
-  DxFileUploaderComponent,
-  DxFileUploaderModule,
-  DxProgressBarComponent,
-  DxProgressBarModule,
-  DxTooltipModule,
-} from 'devextreme-angular';
+import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ImportItemsFacade, ImportItemsStatus } from '@hcworkspace/shared/estimating/item-library/data-access';
-import { AngularSvgIconModule, SvgIconComponent } from 'angular-svg-icon';
-import { WithoutFileExtensionPipe } from '@hcworkspace/shared/utilities/file';
 import { IMPORT_ITEMS_EXPORT_TOOL_LINK } from '@hcworkspace/shared/estimating/item-library/tokens';
+import { WithoutFileExtensionPipe } from '@hcworkspace/shared/utilities/file';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { SvgIconComponent } from 'angular-svg-icon';
+import {
+  DxFileUploaderComponent,
+  DxProgressBarComponent,
+  DxTemplateDirective,
+  DxTooltipComponent,
+} from 'devextreme-angular';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { ImportItemsComponent } from './import-items.component';
 
 describe('ImportItemsComponent', () => {
   let component: ImportItemsComponent;
@@ -38,12 +37,15 @@ describe('ImportItemsComponent', () => {
           },
         }),
         WithoutFileExtensionPipe,
-        MockModule(DxFileUploaderModule),
-        MockModule(DxProgressBarModule),
-        MockModule(DxTooltipModule),
-        MockModule(AngularSvgIconModule),
       ],
-      declarations: [ImportItemsComponent],
+      declarations: [
+        ImportItemsComponent,
+        MockComponent(DxFileUploaderComponent),
+        MockComponent(DxTooltipComponent),
+        MockComponent(DxProgressBarComponent),
+        MockComponent(SvgIconComponent),
+        MockDirective(DxTemplateDirective),
+      ],
       providers: [
         { provide: ImportItemsFacade, useFactory: () => importItemsFacadeStub },
         {

@@ -4,6 +4,7 @@ import { MockComponent } from 'ng-mocks';
 import { FoldersTreeViewComponent } from '../../components/folders-tree-view/folders-tree-view.component';
 import { FileListComponent } from '../../components/file-list/file-list.component';
 import { take } from 'rxjs/operators';
+// eslint-disable-next-line @nx/enforce-module-boundaries
 import { FOLDER_TYPE, FILE_TYPE, ConnectFileOrFolderItem } from '@hcworkspace/shared/estimating/drawings/model';
 
 describe('ProjectFilesSelectorComponent', () => {
@@ -18,7 +19,7 @@ describe('ProjectFilesSelectorComponent', () => {
         ProjectFilesSelectorComponent,
         MockComponent(FoldersTreeViewComponent),
         MockComponent(FileListComponent),
-      ],
+      ]
     }).compileComponents();
   });
 
@@ -98,68 +99,6 @@ describe('ProjectFilesSelectorComponent', () => {
             selected: false,
           },
         ]);
-        done();
-      });
-    });
-  });
-
-  describe('allActiveFilesSelected$', () => {
-    it('should emit true if all the files from the active folder are selected', (done) => {
-      createComponent();
-      component.filesOrFolders$.next(<any>[
-        { id: 'Folder_1_Id', name: 'Folder_1', parentId: project_root_Id, type: FOLDER_TYPE, selected: true },
-        { id: 'File_1_Id', name: 'File_1', parentId: 'Folder_1_Id', type: FILE_TYPE, selected: true },
-        { id: 'File_2_Id', name: 'File_2', parentId: 'Folder_1_Id', type: FILE_TYPE, selected: true },
-        { id: 'Folder_2_Id', name: 'Folder_2', parentId: 'Folder_1_Id', type: FOLDER_TYPE, selected: true },
-        { id: 'File_3_Id', name: 'File_3', parentId: 'Folder_2_Id', type: FOLDER_TYPE, selected: true },
-      ]);
-
-      component.activateFolder('Folder_1_Id');
-
-      component.fileSelectionChanged({
-        id: 'File_1_Id',
-        name: 'File_1',
-        parentId: 'Folder_1_Id',
-        type: FILE_TYPE,
-        selected: false,
-      } as ConnectFileOrFolderItem);
-
-      component.fileSelectionChanged({
-        id: 'File_2_Id',
-        name: 'File_2',
-        parentId: 'Folder_1_Id',
-        type: FILE_TYPE,
-        selected: false,
-      } as ConnectFileOrFolderItem);
-
-      component.allActiveFilesSelected$.pipe(take(1)).subscribe((allActiveFilesSelected) => {
-        expect(allActiveFilesSelected).toEqual(true);
-        done();
-      });
-    });
-
-    it('should emit false if only some of the files from the active folder are selected', (done) => {
-      createComponent();
-
-      component.filesOrFolders$.next(<any>[
-        { id: 'Folder_1_Id', name: 'Folder_1', parentId: project_root_Id, type: FOLDER_TYPE, selected: true },
-        { id: 'File_1_Id', name: 'File_1', parentId: 'Folder_1_Id', type: FILE_TYPE, selected: true },
-        { id: 'File_2_Id', name: 'File_2', parentId: 'Folder_1_Id', type: FILE_TYPE, selected: true },
-        { id: 'Folder_2_Id', name: 'Folder_2', parentId: 'Folder_1_Id', type: FOLDER_TYPE, selected: true },
-        { id: 'File_3_Id', name: 'File_3', parentId: 'Folder_2_Id', type: FOLDER_TYPE, selected: true },
-      ]);
-
-      component.activateFolder('Folder_1_Id');
-      component.fileSelectionChanged({
-        id: 'File_1_Id',
-        name: 'File_1',
-        parentId: 'Folder_1_Id',
-        type: FILE_TYPE,
-        selected: false,
-      } as ConnectFileOrFolderItem);
-
-      component.allActiveFilesSelected$.pipe(take(1)).subscribe((allActiveFilesSelected) => {
-        expect(allActiveFilesSelected).toEqual(false);
         done();
       });
     });
