@@ -36,6 +36,7 @@ namespace MEP.automation.drawingUpload.Pages
     private By _byAutomatedTakeoffCompleteIcon = By.Id("ai-detection-icon-0");
     private By _byCheckedDrawing = By.CssSelector("[aria-colindex=\"1\"] [aria-checked=\"true\"]");
     private By _byConfirmDrawingDeleteButton = By.CssSelector("[class=\"btn btn-primary modal-button\"]");
+    private By _byCurrentDrawingVersion = By.CssSelector("[aria-colindex=\"5\"] .dx-texteditor-input");
     private By _byDeleteDrawingsButton = By.Id("new-drawing-list-delete-button");
     private By _byDocumentManagerFileItemLabel = By.CssSelector(".file-item-label");
     private By _byDocumentManagerRootFolder = By.CssSelector("[class=\"tree-item\"]");
@@ -50,17 +51,19 @@ namespace MEP.automation.drawingUpload.Pages
     private By _byDrawingStatus = By.CssSelector("[title=\"New Version\"]");
     private By _byDrawingThumbnail = By.CssSelector("#newDrawingsListGrid .thumbnail-body");
     private By _byDrawingUploadedDate = By.CssSelector("[data-test-field=\"createdDate\"]");
-    private By _byDrawingVersion = By.CssSelector("[data-test-field=\"versionText\"]");
+    private By _byHidePreviousVersions = By.Id("hidePreviousVersions");
     private By _byJobNameTextHeader = By.ClassName("center-side-navigation");
     private By _byNoDrawingsMessage = By.CssSelector("[class=\"infographic-title\"]");
     private By _byNonActivatedScalesComboBox = By.CssSelector("[data-test-row='0'][title='No Scale Selected']");
     private By _byNonActivatedStatusComboBox = By.CssSelector("[data-test-field=\"status\"]");
+    private By _byPreviousDrawingVersion = By.CssSelector("[aria-colindex=\"4\"] .dx-texteditor-input");
     private By _byPreviousVersionedDrawingNameTextBox = By.CssSelector("[aria-colindex=\"3\"] .dx-texteditor-input");
     private By _byRunAutomatedTakeoffButton = By.CssSelector("[class=\"theme-button-primary btn-primary\"]");
     private By _byScaleDropdown = By.CssSelector("[class=\"scaleSelectionDropdownWrapper dx-template-wrapper\"]");
     private By _byScalesCombobox = By.CssSelector("[class=\"ng-option-label\"]");
     private By _byScalesFlyout = By.CssSelector("[class=\"dx-template-wrapper dx-item-content dx-menu-item-content\"]");
     private By _bySelectAllDrawingsCheckBox = By.CssSelector("[class=\"dx-checkbox-icon\"]");
+    private By _bySelectDrawingVersion = By.CssSelector("[data-test-field=\"versionText\"]");
     private By _bySelectPreviousVersionedDrawingName = By.CssSelector("[data-test-field=\"name\"][data-test-row=\"0\"]");
     private By _bySetMultipleDrawingScaleButton = By.Id("setScaleOnDrawingsMenuButtonContainer");
     private By _bySetScaleButtonDisabled = By.CssSelector("#setScaleOnDrawingsMenuButton.ticons-scale.btn-disabled");
@@ -118,11 +121,15 @@ namespace MEP.automation.drawingUpload.Pages
 
     public void ClickDrawingScaleDropdownByIndex(int index) => ActionsHelper.Click(_byScaleDropdown, index: index);
 
+    public void ClickDrawingVersionNumber(int index) => ActionsHelper.Click(_bySelectDrawingVersion, index: index);
+
     public void ClickFileItemLabel(int index) => ActionsHelper.Click(_byDocumentManagerFileItemLabel, index: index);
 
     public void ClickFirstDrawingThumbnail() => ActionsHelper.Click(_byDrawingThumbnail);
 
     public void ClickFlyoutScaleByIndex(int index) => ActionsHelper.Click(_byScalesFlyout, index: index);
+
+    public void ClickHidePreviousVersionsButton() => ActionsHelper.Click(_byHidePreviousVersions);
 
     public void ClickNonActivatedScalesComboBox()
     {
@@ -158,6 +165,10 @@ namespace MEP.automation.drawingUpload.Pages
 
     public void ClickVersionDrawingsMenuButton() => ActionsHelper.Click(_byVersionDrawingsMenuButton);
 
+    public void EnterDrawingVersionNumber(string versionNumber) => ActionsHelper.SendKeys(_byCurrentDrawingVersion, versionNumber + Keys.Enter);
+
+    public void EnterPreviousVersionedDrawingVersionNumber(string versionNumber) => ActionsHelper.SendKeys(_byPreviousDrawingVersion, versionNumber + Keys.Enter);
+
     public bool IsDrawingAlreadySelected() => ActionsHelper.IsElementDisplayed(_byCheckedDrawing);
 
     public void IsDrawingContainsTakeoffAnnotations() => ActionsHelper.IsElementDisplayed(_byDrawingContainsTakeoffAnnotations);
@@ -186,7 +197,7 @@ namespace MEP.automation.drawingUpload.Pages
 
     public string ReturnDrawingStatus(int index) => ActionsHelper.ReturnText(_byDrawingStatus, index);
 
-    public string ReturnDrawingsVersion(int index) => ActionsHelper.ReturnText(_byDrawingVersion, index);
+    public string ReturnDrawingsVersion(int index) => ActionsHelper.ReturnText(_bySelectDrawingVersion, index);
 
     public string ReturnDrawingUploadedDate(int index) => ActionsHelper.ReturnText(_byDrawingUploadedDate, index);
 
