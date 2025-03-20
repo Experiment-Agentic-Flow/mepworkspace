@@ -13,8 +13,11 @@ import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-a
 import { Observable } from 'rxjs';
 import { CableFacade } from "../../../../../data-access/src/lib/+state/cable.facade";
 import { CableEntity, ViewCable } from "../../../../../data-access/src/lib/+state/cable.models";
-import { loader } from '../../transloco.scope';
+import { loader, providerUiConfig } from '../../transloco.scope';
 import { UiconfigDirective } from 'electricaldomain-common-directives';
+import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
+import { provideUiConfig } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { customerConfigRoute } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 
 defineCustomElements();
 
@@ -41,6 +44,7 @@ defineCustomElements();
       scope: 'common',
       loader: loader,
     }),
+    provideUiConfig(...providerUiConfig)
   ]
 })
 
@@ -58,8 +62,8 @@ export class CableComponent implements OnInit {
 
   isApplyEnabled$: Observable<boolean>;
 
-  constructor(private cableFacade: CableFacade, private readonly store: Store<CableEntity>, route: ActivatedRoute, translocoService: TranslocoService,
-    private saveService: ProtectivedeviceSaveService) {
+  constructor(private cableFacade: CableFacade, private readonly store: Store<CableEntity>, route: ActivatedRoute, private translocoService: TranslocoService,
+    private saveService: ProtectivedeviceSaveService, private uiConfigReaderService: UiConfigReaderService) {
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
     this.cableId = route.snapshot.paramMap.get('cableId') ?? '';
     this.cable = {} as ViewCable;
@@ -80,7 +84,13 @@ export class CableComponent implements OnInit {
       lang = 'en';
     }
     translocoService.setActiveLang(lang);
-    console.log("Language set to: ", lang);
+
+    //TODO: Move this to service?
+    let configKey = route.snapshot.queryParamMap.get(customerConfigRoute) ?? "";
+    if(configKey.length > 0){
+      this.uiConfigReaderService.setClientConfiguration(configKey);
+    }
+
   }
 
   ngOnInit(): void {

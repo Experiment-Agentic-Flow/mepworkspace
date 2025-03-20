@@ -44,6 +44,7 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { IEvent } from 'fabric/fabric-impl';
@@ -826,6 +827,31 @@ describe('CanvasManager', () => {
         return x;
       });
       expect(result).toEqual(expected);
+    });
+
+    it('it should throw error when enlivened is falsy', () => {
+      jest.spyOn(fabric.util, 'getKlass').mockImplementation((type) => {
+        if (!spies.fabric.util.getKlass[type]) {
+          spies.fabric.util.getKlass[type] = {};
+        }
+        if (!spies.fabric.util.getKlass[type].fromObject) {
+          spies.fabric.util.getKlass[type].fromObject = jest
+            .fn()
+            .mockName(`[${type}]fromObject`)
+            .mockImplementation((o, cb) => cb(undefined));
+        }
+
+        return { fromObject: spies.fabric.util.getKlass[type].fromObject };
+      });
+      const annotationObject = { objects: buildDocs(2) as (Annotation & { order: number })[] };
+
+      const canvasManager = TestBed.inject(CanvasManager);
+      canvasManager.enlivenObjects(annotationObject.objects);
+
+      expect(TestBed.inject(Logger).error).toHaveBeenCalledWith(
+        'Failed to enliven deserialized annotation object.',
+        new Error('Enlivened object is falsy.')
+      );
     });
   });
 
@@ -3483,7 +3509,7 @@ describe('CanvasManager', () => {
       expect(sharedGraphicalTakeoffFacade.calculateCanvasViewPort).toHaveBeenCalled();
     });
 
-    it('should call the dialog service if the originalImage is undefined', async () => {
+    it('should call the dialog service if the revisedImage is undefined', async () => {
       const transformMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
       const originalMatrix = { a: 2, b: 3, c: 4, d: 5, tx: 6, ty: 7 };
       const drawingsConfig = <any>{
@@ -3530,16 +3556,19 @@ describe('CanvasManager', () => {
       const configureSpy = drawingCompareProcessor.configureImages as jest.Mock;
       configureSpy.mockReturnValue([originalImageConfig, revisedImageConfig]);
       const loadImageSpy = drawingCompareProcessor.loadImage as jest.Mock;
-      loadImageSpy.mockReturnValueOnce(Promise.resolve(<any>revisedImg)).mockReturnValueOnce(Promise.reject());
+      loadImageSpy
+        .mockReturnValueOnce(Promise.resolve(<any>revisedImg))
+        .mockReturnValueOnce(Promise.reject(new Error('😥')));
       jest.spyOn(ActiveCanvas, 'fitImageToViewport').mockClear();
 
       expect(await canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix)).toBe(false);
 
       expect(confirmSpy).toHaveBeenCalledTimes(1);
       expect(ActiveCanvas.fitImageToViewport).not.toHaveBeenCalled();
+      expect(TestBed.inject(Logger).error).toHaveBeenCalledWith('Revised image could not be loaded', new Error('😥'));
     });
 
-    it('should call the dialog service if the revisedImage is undefined', async () => {
+    it('should call the dialog service if the originalImage is undefined', async () => {
       const transformMatrix = { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 };
       const originalMatrix = { a: 2, b: 3, c: 4, d: 5, tx: 6, ty: 7 };
       const drawingsConfig = <any>{
@@ -3585,12 +3614,15 @@ describe('CanvasManager', () => {
       const configureSpy = drawingCompareProcessor.configureImages as jest.Mock;
       configureSpy.mockReturnValue([originalImageConfig, revisedImageConfig]);
       const loadImageSpy = (drawingCompareProcessor.loadImage as jest.Mock).mockImplementation();
-      loadImageSpy.mockReturnValueOnce(Promise.reject()).mockReturnValueOnce(Promise.resolve(<any>revisedImg));
+      loadImageSpy
+        .mockReturnValueOnce(Promise.reject(new Error('😥')))
+        .mockReturnValueOnce(Promise.resolve(<any>revisedImg));
 
       expect(await canvasManager.loadDrawingsForCompare(drawingsConfig, transformMatrix)).toBe(false);
 
       expect(confirmSpy).toHaveBeenCalledTimes(1);
       expect(ActiveCanvas.fitImageToViewport).not.toHaveBeenCalled();
+      expect(TestBed.inject(Logger).error).toHaveBeenCalledWith('Original image could not be loaded', new Error('😥'));
     });
 
     it('should do nothing upon negative confirmation of notification with image undefined (this should never happen)', async () => {
@@ -3758,23 +3790,21 @@ describe('CanvasManager', () => {
     });
 
     it('should throw error if textureSize is to large', () => {
-      const consoleErrorSpy = jest.spyOn(console, 'error');
       jest.spyOn(fabric, 'isWebglSupported').mockReturnValue(false);
 
       const canvasManager = TestBed.inject(CanvasManager);
       canvasManager.setTextureSize(60000);
 
-      expect(consoleErrorSpy).toHaveBeenCalledWith('Unsupported textureSize, failed with size 60000');
+      expect(TestBed.inject(Logger).error).toHaveBeenCalledWith('Unsupported textureSize, failed with size 60000');
     });
 
     it('should NOT throw error if textureSize is NOT to large', () => {
-      const consoleErrorSpy = jest.spyOn(console, 'error').mockClear();
       jest.spyOn(fabric, 'isWebglSupported').mockReturnValue(true);
 
       const canvasManager = TestBed.inject(CanvasManager);
       canvasManager.setTextureSize(2048);
 
-      expect(consoleErrorSpy).not.toHaveBeenCalled();
+      expect(TestBed.inject(Logger).error).not.toHaveBeenCalled();
     });
   });
 

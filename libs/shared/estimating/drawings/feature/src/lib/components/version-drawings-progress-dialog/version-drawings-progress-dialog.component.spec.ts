@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { DxPopupModule } from 'devextreme-angular';
-import { MockModule } from 'ng-mocks';
+import { DxPopupComponent, DxTemplateDirective } from 'devextreme-angular';
+import { MockComponent, MockDirective } from 'ng-mocks';
 import { VersionDrawingsProgressDialogComponent } from './version-drawings-progress-dialog.component';
 
 describe('VersionDrawingsLinkComponent', () => {
@@ -10,7 +10,11 @@ describe('VersionDrawingsLinkComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [VersionDrawingsProgressDialogComponent],
+      declarations: [
+        VersionDrawingsProgressDialogComponent,
+        MockComponent(DxPopupComponent),
+        MockDirective(DxTemplateDirective),
+      ],
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -19,7 +23,6 @@ describe('VersionDrawingsLinkComponent', () => {
             defaultLang: 'en',
           },
         }),
-        MockModule(DxPopupModule),
       ],
       providers: [],
     }).compileComponents();

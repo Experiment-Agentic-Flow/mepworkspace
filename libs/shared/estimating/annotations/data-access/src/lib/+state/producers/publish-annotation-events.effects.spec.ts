@@ -1,9 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationCommands, AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { hot } from 'jasmine-marbles';
+import { hot } from 'jest-marbles';
 import { Observable } from 'rxjs';
-import * as AnnotationsActions from '../annotations.actions';
 import { PublishAnnotationEventsEffects } from './publish-annotation-events.effects';
 
 describe('PublishAnnotationEventsEffects', () => {

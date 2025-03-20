@@ -9,7 +9,7 @@
     title="{{ t('newWbsTag.createTagTitle') }}"
     id="createWbsTagPopup"
     [showCloseButton]="false"
-    [wrapperAttr]="{ class: 'create-wbs-tag-configuration' }"
+    [wrapperAttr]="{ class: 'create-wbs-tag-configuration dx-dropdowneditor-overlay' }"
     (onShown)="onShown()"
   >
     <dxi-toolbar-item toolbar="top" location="after">
@@ -34,13 +34,13 @@
             mepClearButton
             (ngModelChange)="onTextChanged()"
           />
-          @if(this.onSubmit && this.newWbsTagForm.controls.tagName.errors?.required) {
-            <label class="theme-input-error-message" >
+          @if (this.onSubmit && this.newWbsTagForm.controls.tagName.errors?.required) {
+            <label class="theme-input-error-message">
               {{ t('newWbsTag.validations.required') }}
             </label>
           }
-          @if(this.onSubmit && this.newWbsTagForm.controls.tagName.errors?.existingWbs) {
-            <label  class="theme-input-error-message" >
+          @if (this.onSubmit && this.newWbsTagForm.controls.tagName.errors?.existingWbs) {
+            <label class="theme-input-error-message">
               {{ t('newWbsTag.validations.alreadyExists') }}
             </label>
           }

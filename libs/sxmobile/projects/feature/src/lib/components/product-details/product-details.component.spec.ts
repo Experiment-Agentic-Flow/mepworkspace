@@ -1,20 +1,21 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ProductDetailsComponent } from './product-details.component';
-import { MockComponent, MockService } from 'ng-mocks';
-import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { BehaviorSubject, EMPTY, of, skip } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
-import { MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/shared/model';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepBreadcrumbComponent } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
-import { NgSelectModule } from '@ng-select/ng-select';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { PurchaseList } from '@hcworkspace/sxmobile/projects/model';
-import { ProcurementProject, QuantityUom } from '@hcworkspace/sxmobile/shared/model';
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
+import { MOCK_PURCHASE_LIST_ITEMS, ProcurementProject, QuantityUom } from '@hcworkspace/sxmobile/shared/model';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { MockComponent, MockService } from 'ng-mocks';
+import { BehaviorSubject, EMPTY, of } from 'rxjs';
+import { ProductDetailsComponent } from './product-details.component';
 
 @Directive({
   selector: '[mepSpinner]',
-  standalone: false
+  standalone: false,
 })
 class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
@@ -94,6 +95,9 @@ describe('PurchaseListItemDetailsComponent', () => {
       changeProductQuantity: jest.fn(),
     });
 
+    const mepToastService = MockService(MepToastService);
+    spyOnAllFunctions(mepToastService);
+
     await TestBed.configureTestingModule({
       imports: [FormsModule, ReactiveFormsModule, MepSpinnerDirectiveStub, NgSelectModule],
       declarations: [ProductDetailsComponent, MockComponent(MepBreadcrumbComponent)],
@@ -105,6 +109,7 @@ describe('PurchaseListItemDetailsComponent', () => {
           useFactory: () => projectsFacadeStub,
         },
         { provide: SxmobileQuickListFacade, useFactory: () => quickListFacadeStub },
+        { provide: MepToastService, useValue: mepToastService },
       ],
     }).compileComponents();
 
