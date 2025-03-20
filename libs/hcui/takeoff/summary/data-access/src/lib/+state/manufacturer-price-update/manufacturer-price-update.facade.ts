@@ -3,17 +3,19 @@ import { ManufacturerPriceUpdatePartialState } from './manufacturer-price-update
 import { Observable } from 'rxjs';
 import { manufacturerPriceUpdateQuery } from './manufacturer-price-update.selectors';
 import * as ManufacturerPriceUpdateActions from './manufacturer-price-update.actions';
-import { Injectable } from '@angular/core';
+import { Injectable, Signal } from '@angular/core';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ManufacturerPriceUpdateFacade {
   pricingUpdateStatus$: Observable<{ progress: number; progressText: string }>;
+  signalRConnected: Signal<boolean>;
 
   constructor(private store: Store<ManufacturerPriceUpdatePartialState>) {
     this.store = store;
     this.pricingUpdateStatus$ = this.store.select(manufacturerPriceUpdateQuery.getPricingUpdateStatus);
+    this.signalRConnected = this.store.selectSignal(manufacturerPriceUpdateQuery.getSignalRConnected);
   }
 
   createManufacturerPriceUpdateConnection(manufacturerPriceUpdateId: string) {

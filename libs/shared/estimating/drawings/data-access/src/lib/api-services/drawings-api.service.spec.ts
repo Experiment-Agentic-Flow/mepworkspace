@@ -1,6 +1,8 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Drawing, DrawingOverlay, StatusType, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { DrawingsFacade } from '../+state/drawings.facade';
@@ -17,7 +19,9 @@ describe('DrawingsApiService', () => {
   beforeEach(() => {
     drawingsService = MockService(DrawingsService);
 
-    drawingsFacade = MockService(DrawingsFacade);
+    drawingsFacade = MockService(DrawingsFacade, {
+      selectedDrawing: signal(undefined),
+    });
     spyOnAllFunctions(drawingsFacade);
 
     estimatesApi = MockService(EstimatesApi, {});
@@ -137,7 +141,7 @@ describe('DrawingsApiService', () => {
       estimatesApi.selectedEstimateId$ = of('estimate-id');
 
       const drawingService = TestBed.inject(DrawingsService);
-      spyOn(drawingService, 'drawingNameExists').and.returnValue(of(true));
+      jest.spyOn(drawingService, 'drawingNameExists').mockReturnValue(of(true));
 
       const subject = TestBed.inject(DrawingsApiService);
       let drawingExists;
@@ -217,6 +221,20 @@ describe('DrawingsApiService', () => {
     });
   });
 
+  describe('rotateSelectedDrawing', () => {
+    it('should edit selected drawing rotation', () => {
+      (drawingsFacade.selectedDrawing as any as jest.Mock).mockReturnValue({
+        id: 'test-drawing-id',
+        rotation: 270,
+      } as Drawing);
+
+      const subject = TestBed.inject(DrawingsApiService);
+      subject.rotateSelectedDrawing(90);
+
+      expect(drawingsFacade.editDrawingRotation).toHaveBeenCalledWith('test-drawing-id', 0, 270);
+    });
+  });
+
   describe('saveCalibratedDrawingScale()', () => {
     it('should call saveCalibratedDrawingScale on the drawings facade', () => {
       const subject = TestBed.inject(DrawingsApiService);
@@ -224,23 +242,6 @@ describe('DrawingsApiService', () => {
       subject.saveCalibratedDrawingScale(<any>{ id: '1234' });
 
       expect(drawingsFacade.saveCalibratedDrawingScale).toHaveBeenCalledWith(<any>{ id: '1234' });
-    });
-  });
-
-  describe('createDrawingVersion()', () => {
-    it('should call createDrawingVersion on the drawings facade', () => {
-      const subject = TestBed.inject(DrawingsApiService);
-
-      subject.createDrawingVersion('drawing1', 'drawing2', { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 });
-
-      expect(drawingsFacade.createDrawingVersion).toHaveBeenCalledWith('drawing1', 'drawing2', {
-        a: 1,
-        b: 2,
-        c: 3,
-        d: 4,
-        tx: 5,
-        ty: 6,
-      });
     });
   });
 

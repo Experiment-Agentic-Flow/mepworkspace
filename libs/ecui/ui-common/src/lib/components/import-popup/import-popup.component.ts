@@ -1,8 +1,10 @@
 /* eslint-disable @typescript-eslint/no-inferrable-types */
-import { Component, Input, Output, EventEmitter, OnDestroy, OnInit, ViewChild, OnChanges } from '@angular/core';
+import { Component, Input, Output, EventEmitter, OnDestroy, ViewChild } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { FieldInfoBase, FieldPath, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
-import { KeyboardEventKey, ListManagerComponent } from '@hcworkspace/ecui/ui-common';
+import { FieldPath, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
+import { FieldInfoBase } from '@hcworkspace/ecui/utils-common-model';
+import { KeyboardEventKey } from '../common/keyboard';
+import { ListManagerComponent } from '../list-manager/list-manager.component';
 
 export class ImportOptions {
   filename: string = "";
@@ -34,7 +36,8 @@ export class ImportOptions {
   styleUrls: [
     "./import-popup.component.scss",
     "../modals/bs-modal.css"
-  ]
+  ],
+  standalone: false
 })
 export class ImportPopupComponent implements OnDestroy {
   @Input() importOptions = new ImportOptions();
@@ -99,7 +102,7 @@ export class ImportPopupComponent implements OnDestroy {
     const missingMandatoryFields: string[] = [];
     if (this.importOptions.mandatoryFieldNames?.length) {
       this.importOptions.mandatoryFieldNames.forEach(fieldName => {
-        if ( ! this.importOptions.mappedItems?.find(item => item[keyPath] === fieldName)) {
+        if ( ! this.importOptions.mappedItems?.find(item => item && item[keyPath] === fieldName)) {
           const item = this.importOptions.availableItems.firstOrDefault(item => item[keyPath] === fieldName)
           if (item)
             missingMandatoryFields.push(item[textPath]);

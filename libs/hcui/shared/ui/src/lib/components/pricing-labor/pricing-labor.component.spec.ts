@@ -146,17 +146,17 @@ describe('PricingLaborComponent', () => {
         closeEditCell() {},
       },
     };
-    const closeEditCellSpy = spyOn(component.pricingGrid.instance, 'closeEditCell');
+    const closeEditCellSpy = jest.spyOn(component.pricingGrid.instance, 'closeEditCell');
 
     fixture.detectChanges();
     const data = { data: { price: 34.162, priceLaborUnit: 100, totalPrice: 3, quantity: 1 }, setValue: () => {} };
-    const setSpy = spyOn(data, 'setValue');
+    const setSpy = jest.spyOn(data, 'setValue');
     component.onPriceChanged(data, newPrice);
 
     expect(component.priceLaborQuantity.price.price).toEqual(newPrice);
     expect(component.priceDataSource[0].price).toEqual(newPrice);
     expect(closeEditCellSpy).toHaveBeenCalled();
-    expect(setSpy as jasmine.Spy).toHaveBeenCalledWith(newPrice);
+    expect(setSpy).toHaveBeenCalledWith(newPrice);
   });
 
   it('onPriceChanged()  should not set the value of price if new value is less than 0', async () => {
@@ -183,12 +183,12 @@ describe('PricingLaborComponent', () => {
 
     fixture.detectChanges();
     const data = { data: { price: 34.162, priceLaborUnit: 100, totalPrice: 3, quantity: 1 }, setValue: () => {} };
-    const setSpy = spyOn(data, 'setValue');
+    const setSpy = jest.spyOn(data, 'setValue');
     component.onPriceChanged(data, newPrice);
 
     expect(component.priceLaborQuantity.price.price).toEqual(30);
     expect(component.priceDataSource[0].price).toEqual(30);
-    expect(setSpy as jasmine.Spy).toHaveBeenCalledWith(newPrice);
+    expect(setSpy).toHaveBeenCalledWith(newPrice);
   });
 
   [undefined, -1].forEach((newPriceUnit) =>
@@ -218,12 +218,12 @@ describe('PricingLaborComponent', () => {
         data: { price: 34.162, priceUnit: 2, priceLaborUnit: 100, totalPrice: 3, quantity: 1 },
         setValue: () => {},
       };
-      const setSpy = spyOn(data, 'setValue');
+      const setSpy = jest.spyOn(data, 'setValue');
       component.onPriceUnitChanged(data, newPriceUnit);
 
       expect(component.priceLaborQuantity.priceUnit).toEqual(1);
       expect(component.priceDataSource[0].priceUnit).toEqual(1);
-      expect(setSpy as jasmine.Spy).toHaveBeenCalledWith(newPriceUnit);
+      expect(setSpy).toHaveBeenCalledWith(newPriceUnit);
     })
   );
 
@@ -248,20 +248,20 @@ describe('PricingLaborComponent', () => {
         closeEditCell() {},
       },
     };
-    const closeEditCellSpy = spyOn(component.pricingGrid.instance, 'closeEditCell');
+    const closeEditCellSpy = jest.spyOn(component.pricingGrid.instance, 'closeEditCell');
 
     fixture.detectChanges();
     const data = {
       data: { price: 34.162, priceUnit: 100, priceLaborUnit: 100, totalPrice: 3, quantity: 1 },
       setValue: () => {},
     };
-    const setSpy = spyOn(data, 'setValue');
+    const setSpy = jest.spyOn(data, 'setValue');
     component.onPriceUnitChanged(data, newPriceUnit);
 
     expect(component.priceLaborQuantity.priceUnit).toEqual(newPriceUnit);
     expect(component.priceDataSource[0].priceUnit).toEqual(newPriceUnit);
     expect(closeEditCellSpy).toHaveBeenCalled();
-    expect(setSpy  as jasmine.Spy).toHaveBeenCalledWith(newPriceUnit);
+    expect(setSpy).toHaveBeenCalledWith(newPriceUnit);
   });
 
   it('onLaborChanged() should update the priceLaborQuantity, laborDatasource and close the edited cell', async () => {
@@ -285,18 +285,18 @@ describe('PricingLaborComponent', () => {
         closeEditCell() {},
       },
     };
-    const closeEditCellSpy = spyOn(component.laborGrid.instance, 'closeEditCell');
+    const closeEditCellSpy = jest.spyOn(component.laborGrid.instance, 'closeEditCell');
 
     fixture.detectChanges();
     const data = { data: { labor: 34.162, priceLaborUnit: 100, totalPrice: 3, quantity: 1 }, setValue: () => {} };
-    const setSpy = spyOn(data, 'setValue');
+    const setSpy = jest.spyOn(data, 'setValue');
 
     component.onLaborChanged(data, newLabor);
 
     expect(component.priceLaborQuantity.labor.labor).toEqual(newLabor);
     expect(component.laborDataSource[0].labor).toEqual(newLabor);
     expect(closeEditCellSpy).toHaveBeenCalled();
-    expect(setSpy as jasmine.Spy).toHaveBeenCalledWith(newLabor);
+    expect(setSpy).toHaveBeenCalledWith(newLabor);
   });
 
   it('onLaborChanged() should not set the value of labor if new value is less than 0', async () => {
@@ -320,17 +320,17 @@ describe('PricingLaborComponent', () => {
         closeEditCell() {},
       },
     };
-    const closeEditCellSpy = spyOn(component.laborGrid.instance, 'closeEditCell');
+    const closeEditCellSpy = jest.spyOn(component.laborGrid.instance, 'closeEditCell');
 
     fixture.detectChanges();
     const data = { data: { labor: 34.162, priceLaborUnit: 100, totalPrice: 3, quantity: 1 }, setValue: () => {} };
-    const setSpy = spyOn(data, 'setValue');
+    const setSpy = jest.spyOn(data, 'setValue');
 
     component.onLaborChanged(data, newLabor);
 
     expect(component.priceLaborQuantity.labor.labor).toEqual(40);
     expect(component.laborDataSource[0].labor).toEqual(40);
-    expect(setSpy as jasmine.Spy).toHaveBeenCalledWith(newLabor);
+    expect(setSpy).toHaveBeenCalledWith(newLabor);
   });
 
   it('onLaborUnitChanged() should update the priceLaborQuantity, laborDatasource and close the edited cell', async () => {
@@ -354,21 +354,21 @@ describe('PricingLaborComponent', () => {
         closeEditCell() {},
       },
     };
-    const closeEditCellSpy = spyOn(component.laborGrid.instance, 'closeEditCell');
+    const closeEditCellSpy = jest.spyOn(component.laborGrid.instance, 'closeEditCell');
 
     fixture.detectChanges();
     const data = {
       data: { labor: 34.162, laborUnit: 21, priceLaborUnit: 100, totalPrice: 3, quantity: 1 },
       setValue: () => {},
     };
-    const setSpy = spyOn(data, 'setValue');
+    const setSpy = jest.spyOn(data, 'setValue');
 
     component.onLaborUnitChanged(data, newLaborUnit);
 
     expect(component.priceLaborQuantity.laborUnit).toEqual(newLaborUnit);
     expect(component.laborDataSource[0].laborUnit).toEqual(newLaborUnit);
     expect(closeEditCellSpy).toHaveBeenCalled();
-    expect(setSpy as jasmine.Spy).toHaveBeenCalledWith(newLaborUnit);
+    expect(setSpy).toHaveBeenCalledWith(newLaborUnit);
   });
 
   [undefined, -1].forEach(newLaborUnit =>
@@ -398,13 +398,13 @@ describe('PricingLaborComponent', () => {
         data: { labor: 34.162, laborUnit: 21, priceLaborUnit: 100, totalPrice: 3, quantity: 1 },
         setValue: () => {},
       };
-      const setSpy = spyOn(data, 'setValue');
+      const setSpy = jest.spyOn(data, 'setValue');
 
       component.onLaborUnitChanged(data, newLaborUnit);
 
       expect(component.priceLaborQuantity.laborUnit).toEqual(1);
       expect(component.laborDataSource[0].laborUnit).toEqual(1);
-      expect(setSpy as jasmine.Spy).toHaveBeenCalledWith(newLaborUnit);
+      expect(setSpy).toHaveBeenCalledWith(newLaborUnit);
     })
   );
 
@@ -412,7 +412,7 @@ describe('PricingLaborComponent', () => {
     it('should calculate total price and set the new price for priceLaborQuantity', async () => {
       const fixture = TestBed.createComponent(PricingLaborComponent);
       const component = fixture.componentInstance;
-      component.priceLaborQuantityEvent.emit = jasmine.createSpy('emit');
+      component.priceLaborQuantityEvent.emit = jest.fn().mockName('emit');
 
       component.priceLaborQuantity = {
         price: { price: 30, totalPrice: 20 },
@@ -427,8 +427,8 @@ describe('PricingLaborComponent', () => {
       component.calculateTotalPrice(rowData);
 
       expect(component.priceLaborQuantityEvent.emit).toHaveBeenCalledWith(
-        jasmine.objectContaining({
-          price: jasmine.objectContaining({
+        expect.objectContaining({
+          price: expect.objectContaining({
             price: 30,
             totalPrice: 20,
           }),
@@ -439,7 +439,7 @@ describe('PricingLaborComponent', () => {
     it('should calculate total price of 0 when the price is 0', async () => {
       const fixture = TestBed.createComponent(PricingLaborComponent);
       const component = fixture.componentInstance;
-      component.priceLaborQuantityEvent.emit = jasmine.createSpy('emit');
+      component.priceLaborQuantityEvent.emit = jest.fn().mockName('emit');
 
       component.priceLaborQuantity = {
         price: { price: 0, totalPrice: 20 },
@@ -454,8 +454,8 @@ describe('PricingLaborComponent', () => {
       component.calculateTotalPrice(rowData);
 
       expect(component.priceLaborQuantityEvent.emit).toHaveBeenCalledWith(
-        jasmine.objectContaining({
-          price: jasmine.objectContaining({
+        expect.objectContaining({
+          price: expect.objectContaining({
             totalPrice: 0,
           }),
         })
@@ -465,7 +465,7 @@ describe('PricingLaborComponent', () => {
     it('should calculate total price of 0 when the priceLaborUnit is not set', async () => {
       const fixture = TestBed.createComponent(PricingLaborComponent);
       const component = fixture.componentInstance;
-      component.priceLaborQuantityEvent.emit = jasmine.createSpy('emit');
+      component.priceLaborQuantityEvent.emit = jest.fn().mockName('emit');
 
       component.priceLaborQuantity = {
         price: { price: 10, totalPrice: 20 },
@@ -480,8 +480,8 @@ describe('PricingLaborComponent', () => {
       component.calculateTotalPrice(rowData);
 
       expect(component.priceLaborQuantityEvent.emit).toHaveBeenCalledWith(
-        jasmine.objectContaining({
-          price: jasmine.objectContaining({
+        expect.objectContaining({
+          price: expect.objectContaining({
             totalPrice: 0,
           }),
         })
@@ -491,7 +491,7 @@ describe('PricingLaborComponent', () => {
     it('should calculate total price of 0 when the quantity is not set', async () => {
       const fixture = TestBed.createComponent(PricingLaborComponent);
       const component = fixture.componentInstance;
-      component.priceLaborQuantityEvent.emit = jasmine.createSpy('emit');
+      component.priceLaborQuantityEvent.emit = jest.fn().mockName('emit');
 
       component.priceLaborQuantity = {
         price: { price: 10, totalPrice: 20 },
@@ -506,8 +506,8 @@ describe('PricingLaborComponent', () => {
       component.calculateTotalPrice(rowData);
 
       expect(component.priceLaborQuantityEvent.emit).toHaveBeenCalledWith(
-        jasmine.objectContaining({
-          price: jasmine.objectContaining({
+        expect.objectContaining({
+          price: expect.objectContaining({
             totalPrice: 0,
           }),
         })
@@ -517,7 +517,7 @@ describe('PricingLaborComponent', () => {
     it('should calculate total price and terms are valid', () => {
       const fixture = TestBed.createComponent(PricingLaborComponent);
       const component = fixture.componentInstance;
-      component.priceLaborQuantityEvent.emit = jasmine.createSpy('emit');
+      component.priceLaborQuantityEvent.emit = jest.fn().mockName('emit');
       component.priceLaborQuantity = {
         price: { price: 0, totalPrice: 20 },
         labor: { labor: 40, totalLabor: 200 },
@@ -531,8 +531,8 @@ describe('PricingLaborComponent', () => {
       component.calculateTotalPrice(rowData);
 
       expect(component.priceLaborQuantityEvent.emit).toHaveBeenCalledWith(
-        jasmine.objectContaining({
-          price: jasmine.objectContaining({
+        expect.objectContaining({
+          price: expect.objectContaining({
             totalPrice: 1,
           }),
         })
@@ -542,7 +542,7 @@ describe('PricingLaborComponent', () => {
     it('should NOT calculate total price and terms are NOT valid', () => {
       const fixture = TestBed.createComponent(PricingLaborComponent);
       const component = fixture.componentInstance;
-      component.priceLaborQuantityEvent.emit = jasmine.createSpy('emit');
+      component.priceLaborQuantityEvent.emit = jest.fn().mockName('emit');
       component.priceLaborQuantity = {
         price: { price: 0, totalPrice: 20 },
         labor: { labor: 40, totalLabor: 200 },
@@ -556,8 +556,8 @@ describe('PricingLaborComponent', () => {
       component.calculateTotalPrice(rowData);
 
       expect(component.priceLaborQuantityEvent.emit).toHaveBeenCalledWith(
-        jasmine.objectContaining({
-          price: jasmine.objectContaining({
+        expect.objectContaining({
+          price: expect.objectContaining({
             totalPrice: 0,
           }),
         })
@@ -587,7 +587,7 @@ describe('PricingLaborComponent', () => {
     it('should calculate total labor and set the new labor for priceLaborQuantity', async () => {
       const fixture = TestBed.createComponent(PricingLaborComponent);
       const component = fixture.componentInstance;
-      component.priceLaborQuantityEvent.emit = jasmine.createSpy('emit');
+      component.priceLaborQuantityEvent.emit = jest.fn().mockName('emit');
 
       component.priceLaborQuantity = <any>{
         price: {},
@@ -600,8 +600,8 @@ describe('PricingLaborComponent', () => {
       component.calculateTotalLabor(rowData);
 
       expect(component.priceLaborQuantityEvent.emit).toHaveBeenCalledWith(
-        jasmine.objectContaining({
-          labor: jasmine.objectContaining({
+        expect.objectContaining({
+          labor: expect.objectContaining({
             labor: 40,
             totalLabor: 80,
           }),
@@ -621,13 +621,13 @@ describe('PricingLaborComponent', () => {
         quantity: 10,
       };
 
-      component.priceLaborQuantityEvent.emit = jasmine.createSpy('emit');
+      component.priceLaborQuantityEvent.emit = jest.fn().mockName('emit');
 
       component.calculateTotalLabor(rowData);
 
       expect(component.priceLaborQuantityEvent.emit).toHaveBeenCalledWith(
-        jasmine.objectContaining({
-          labor: jasmine.objectContaining({
+        expect.objectContaining({
+          labor: expect.objectContaining({
             totalLabor: 0,
           }),
         })
@@ -648,13 +648,13 @@ describe('PricingLaborComponent', () => {
         quantity: 10,
       };
 
-      component.priceLaborQuantityEvent.emit = jasmine.createSpy('emit');
+      component.priceLaborQuantityEvent.emit = jest.fn().mockName('emit');
 
       component.calculateTotalLabor(rowData);
 
       expect(component.priceLaborQuantityEvent.emit).toHaveBeenCalledWith(
-        jasmine.objectContaining({
-          labor: jasmine.objectContaining({
+        expect.objectContaining({
+          labor: expect.objectContaining({
             totalLabor: 0,
           }),
         })
@@ -676,13 +676,13 @@ describe('PricingLaborComponent', () => {
         priceLaborUnit: 1,
       };
 
-      component.priceLaborQuantityEvent.emit = jasmine.createSpy('emit');
+      component.priceLaborQuantityEvent.emit = jest.fn().mockName('emit');
 
       component.calculateTotalLabor(rowData);
 
       expect(component.priceLaborQuantityEvent.emit).toHaveBeenCalledWith(
-        jasmine.objectContaining({
-          labor: jasmine.objectContaining({
+        expect.objectContaining({
+          labor: expect.objectContaining({
             totalLabor: 0,
           }),
         })
@@ -702,13 +702,13 @@ describe('PricingLaborComponent', () => {
         priceLaborUnit: 1,
       };
 
-      component.priceLaborQuantityEvent.emit = jasmine.createSpy('emit');
+      component.priceLaborQuantityEvent.emit = jest.fn().mockName('emit');
 
       component.calculateTotalLabor(rowData);
 
       expect(component.priceLaborQuantityEvent.emit).toHaveBeenCalledWith(
-        jasmine.objectContaining({
-          labor: jasmine.objectContaining({
+        expect.objectContaining({
+          labor: expect.objectContaining({
             totalLabor: 40,
           }),
         })
@@ -728,13 +728,13 @@ describe('PricingLaborComponent', () => {
         priceLaborUnit: 0,
       };
 
-      component.priceLaborQuantityEvent.emit = jasmine.createSpy('emit');
+      component.priceLaborQuantityEvent.emit = jest.fn().mockName('emit');
 
       component.calculateTotalLabor(rowData);
 
       expect(component.priceLaborQuantityEvent.emit).toHaveBeenCalledWith(
-        jasmine.objectContaining({
-          labor: jasmine.objectContaining({
+        expect.objectContaining({
+          labor: expect.objectContaining({
             totalLabor: 0,
           }),
         })

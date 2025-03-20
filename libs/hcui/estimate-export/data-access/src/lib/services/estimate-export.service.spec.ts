@@ -13,7 +13,6 @@ import { FinalPricingWorksheet } from './excel-worksheets/final-pricing/final-pr
 import { DrawingsWorksheet } from './excel-worksheets/drawings/drawings-worksheet';
 import { BomWorksheet } from './excel-worksheets/bom/bom-worksheet';
 
-
 describe('EstimateExportService', () => {
   let estimateExportStateServiceStub: StateService;
   const finalPricingWorksheet: FinalPricingWorksheet = MockService(FinalPricingWorksheet);
@@ -28,11 +27,10 @@ describe('EstimateExportService', () => {
       loadedSub$: of(true),
       loadedEquipment$: of(true),
       loadedGeneralExpense$: of(true),
-      loadSubcontractors(){},
-      loadEquipment(){},
-      loadGeneralExpense(){},
+      loadSubcontractors() {},
+      loadEquipment() {},
+      loadGeneralExpense() {},
     });
-
 
     TestBed.configureTestingModule({
       imports: [
@@ -41,10 +39,10 @@ describe('EstimateExportService', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
       providers: [
         EstimateExportService,
@@ -58,16 +56,15 @@ describe('EstimateExportService', () => {
   });
 
   describe('exportEstimate', () => {
-
     it('Should continue and create the spreadsheet and use the reloaded closeout state when all state is reloaded', () => {
       const stateService = TestBed.inject(StateService);
 
       const estimate = <any>{ id: '9101112' };
       const allActiveDrawings = <any>{ id: '13141516' };
       const bomList = <any>{ id: '171819' };
-      jest.spyOn(stateService, "loadSubcontractors");
-      jest.spyOn(stateService, "loadEquipment");
-      jest.spyOn(stateService, "loadGeneralExpense");
+      jest.spyOn(stateService, 'loadSubcontractors');
+      jest.spyOn(stateService, 'loadEquipment');
+      jest.spyOn(stateService, 'loadGeneralExpense');
       jest.spyOn(FinalPricingWorksheet.prototype, 'export');
       jest.spyOn(DrawingsWorksheet.prototype, 'export');
       jest.spyOn(BomWorksheet.prototype, 'export');
@@ -85,12 +82,10 @@ describe('EstimateExportService', () => {
         expect(stateService.loadSubcontractors).toHaveBeenCalled();
         expect(stateService.loadEquipment).toHaveBeenCalled();
         expect(stateService.loadGeneralExpense).toHaveBeenCalled();
-
       });
     });
   });
   describe('getExcelTemplate()', () => {
-
     it('should get the new Excel template from the assets folder', () => {
       const stateService = TestBed.inject(StateService);
       const estimateExportService = TestBed.inject(EstimateExportService);
@@ -114,6 +109,7 @@ describe('EstimateExportService', () => {
           manufacturer: 'testTestTesttestTestTesttestTestTest',
           quantity: 1,
           unitPrice: 0,
+          componentProperties: { installationType: 'None', material: 'material1', color: 'color1', finish: 'finish1' },
           discountMultiplier: 1,
           netPrice: 0,
           priceQuantity: 1,
@@ -131,6 +127,7 @@ describe('EstimateExportService', () => {
           manufacturer: 'test',
           quantity: 1,
           unitPrice: 1,
+          componentProperties: { installationType: 'None2', material: 'material2', color: 'color2', finish: 'finish2' },
           discountMultiplier: 1,
           netPrice: 1,
           priceQuantity: 1,
@@ -147,6 +144,10 @@ describe('EstimateExportService', () => {
           catalogNumber: 'testTestTesttestTestTesttestTestTest',
           itemDescription: 'testTestTesttestTestTesttestTestTest',
           size: 'testTestTesttestTestTesttestTestTest',
+          installType: 'None',
+          material: 'material1',
+          color: 'color1',
+          finish: 'finish1',
           manufacturer: 'testTestTesttestTestTesttestTestTest',
           supplier: 'testTestTesttestTestTesttestTestTest',
           quantity: 1,
@@ -164,6 +165,10 @@ describe('EstimateExportService', () => {
           catalogNumber: 'test',
           itemDescription: 'test',
           size: 'test',
+          installType: 'None2',
+          material: 'material2',
+          color: 'color2',
+          finish: 'finish2',
           manufacturer: 'test',
           supplier: undefined,
           quantity: 1,
@@ -186,7 +191,6 @@ describe('EstimateExportService', () => {
   });
 
   describe('downloadEstimateReport', () => {
-
     it('should combine projectName and estimateName and strip bad characters before saving', () => {
       const estimateExportService = TestBed.inject(EstimateExportService);
       estimateExportService.fileSaver.saveAs = jest.fn(() => 'saveAs');
@@ -195,8 +199,8 @@ describe('EstimateExportService', () => {
 
       estimateExportService.downloadEstimateReport(buffer, 'type', 'project name', 'estimate name');
 
-      expect (estimateExportService.fileSaver.saveAs).toHaveBeenCalledTimes(1);
-      expect (estimateExportService.fileSaver.saveAs).toHaveBeenCalledWith(expectedBlob, 'project name - estimate name');
+      expect(estimateExportService.fileSaver.saveAs).toHaveBeenCalledTimes(1);
+      expect(estimateExportService.fileSaver.saveAs).toHaveBeenCalledWith(expectedBlob, 'project name - estimate name');
     });
-  })
+  });
 });

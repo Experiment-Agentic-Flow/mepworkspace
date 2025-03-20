@@ -69,7 +69,7 @@ describe('SymbolPointsEffects', () => {
     });
 
     store = TestBed.inject(Store) as MockStore<SymbolPointsState>;
-    spyOn(store, 'dispatch').and.callThrough();
+    jest.spyOn(store, 'dispatch');
   });
 
   it('should be created', () => {
@@ -83,10 +83,10 @@ describe('SymbolPointsEffects', () => {
       const mockSymbolPoints = [
         { id: '1', name: 'Point 1', fileType: 'type', tags: [], url: 'url', isDefault: false },
       ] as SymbolPoint[];
-      const getAllIdsSpy = spyOn(symbolPointsService, 'getAllIds').and.returnValue(of(mockSymbolIDs));
-      const getByIdsSpy = spyOn(symbolPointsService, 'getByIds').and.returnValue(
-        of({ status: 'status', message: 'message', data: mockSymbolPoints })
-      );
+      const getAllIdsSpy = jest.spyOn(symbolPointsService, 'getAllIds').mockReturnValue(of(mockSymbolIDs));
+      const getByIdsSpy = jest
+        .spyOn(symbolPointsService, 'getByIds')
+        .mockReturnValue(of({ status: 'status', message: 'message', data: mockSymbolPoints }));
 
       actions$ = hot('a', { a: SymbolPointsActions.loadSymbolPoints });
 
@@ -103,8 +103,8 @@ describe('SymbolPointsEffects', () => {
     });
 
     it('should call getAllIds() dispatch the action loadSymbolPointsFailure()', () => {
-      spyOn(symbolPointsService, 'getAllIds').and.returnValues(<any>throwError(EMPTY));
-      spyOn(symbolPointsService, 'getByIds').and.returnValues(<any>throwError(EMPTY));
+      jest.spyOn(symbolPointsService, 'getAllIds').mockReturnValue(<any>throwError(EMPTY));
+      jest.spyOn(symbolPointsService, 'getByIds').mockReturnValue(<any>throwError(EMPTY));
       const subject = TestBed.inject<SymbolPointsEffects>(SymbolPointsEffects);
 
       actions$ = hot('a', { a: SymbolPointsActions.loadSymbolPoints });
@@ -114,8 +114,8 @@ describe('SymbolPointsEffects', () => {
 
     it('should call getAllIds() and dispatch loadSymbolPointsFailure() when getByIds() fails', () => {
       const mockSymbolIDs = { status: 'status', message: 'message', data: ['1', '2'] } as JSend<string[]>;
-      const getAllIdsSpy = spyOn(symbolPointsService, 'getAllIds').and.returnValue(of(mockSymbolIDs));
-      const getByIdsSpy = spyOn(symbolPointsService, 'getByIds').and.returnValue(throwError(() => EMPTY));
+      const getAllIdsSpy = jest.spyOn(symbolPointsService, 'getAllIds').mockReturnValue(of(mockSymbolIDs));
+      const getByIdsSpy = jest.spyOn(symbolPointsService, 'getByIds').mockReturnValue(throwError(() => EMPTY));
 
       actions$ = hot('a', { a: SymbolPointsActions.loadSymbolPoints });
 
@@ -131,8 +131,11 @@ describe('SymbolPointsEffects', () => {
       const mockSymbolIDsEmpty = { status: 'status', message: 'message', data: [] } as JSend<string[]>;
       const mockSymbolIDsNull = { status: 'status', message: 'message', data: null } as JSend<string[]>;
 
-      spyOn(symbolPointsService, 'getAllIds').and.returnValues(of(mockSymbolIDsEmpty), of(mockSymbolIDsNull));
-      const getByIdsSpy = spyOn(symbolPointsService, 'getByIds').and.stub();
+      jest
+        .spyOn(symbolPointsService, 'getAllIds')
+        .mockReturnValueOnce(of(mockSymbolIDsEmpty))
+        .mockReturnValueOnce(of(mockSymbolIDsNull));
+      const getByIdsSpy = jest.spyOn(symbolPointsService, 'getByIds').mockImplementation();
 
       actions$ = hot('a', { a: SymbolPointsActions.loadSymbolPoints });
 
@@ -157,9 +160,9 @@ describe('SymbolPointsEffects', () => {
         data: { chosenSymbolPointIds: ['1', '2'], chosenDefaultSymbolPointIds: ['3', '4'] },
       };
       actions$ = hot('a', { a: SymbolPointsActions.loadCompanySettings });
-      const serviceSpy = spyOn(symbolPointsService, 'getCompanySettings').and.returnValue(
-        of(selectedCompanySymbolPointIds)
-      );
+      const serviceSpy = jest
+        .spyOn(symbolPointsService, 'getCompanySettings')
+        .mockReturnValue(of(selectedCompanySymbolPointIds));
       effects = TestBed.inject(SymbolPointsEffects);
       expect(effects.loadCompanySelectedSymbolPoints$).toBeObservable(
         hot('a', {
@@ -174,7 +177,7 @@ describe('SymbolPointsEffects', () => {
 
     it('should dispatch LoadCompanySelectedSymbolPointIdsFailure action when service return result invalid', () => {
       actions$ = hot('a', { a: SymbolPointsActions.loadCompanySettings });
-      spyOn(symbolPointsService, 'getCompanySettings').and.returnValue(<any>throwError(''));
+      jest.spyOn(symbolPointsService, 'getCompanySettings').mockReturnValue(<any>throwError(''));
       effects = TestBed.inject(SymbolPointsEffects);
       expect(effects.loadCompanySelectedSymbolPoints$).toBeObservable(
         hot('a', { a: SymbolPointsActions.loadCompanySettingsFailure() })
@@ -184,9 +187,15 @@ describe('SymbolPointsEffects', () => {
 
   describe('saveCompanySettings$', () => {
     it('should save company settings to server after 4 seconds - success', (done) => {
-      spyOnProperty(symbolPointsFacade, 'selectedDefaultSymbolPointIds$').and.returnValue(of(['default1', 'default2']));
-      spyOnProperty(symbolPointsFacade, 'selectedCompanySymbolPointIds$').and.returnValue(of(['company1', 'company2']));
-      spyOn(symbolPointsService, 'saveCompanySettings').and.returnValue(of({} as JSend<SymbolPointCompanySetting>));
+      jest
+        .spyOn(symbolPointsFacade, 'selectedDefaultSymbolPointIds$', 'get')
+        .mockReturnValue(of(['default1', 'default2']));
+      jest
+        .spyOn(symbolPointsFacade, 'selectedCompanySymbolPointIds$', 'get')
+        .mockReturnValue(of(['company1', 'company2']));
+      jest
+        .spyOn(symbolPointsService, 'saveCompanySettings')
+        .mockReturnValue(of({} as JSend<SymbolPointCompanySetting>));
 
       const scheduler = getTestScheduler();
       scheduler.run(() => {
@@ -206,10 +215,14 @@ describe('SymbolPointsEffects', () => {
     });
 
     it('should save company settings to server after 4 seconds - success', (done) => {
-      spyOnProperty(symbolPointsFacade, 'selectedDefaultSymbolPointIds$').and.returnValue(of(['default1', 'default2']));
-      spyOnProperty(symbolPointsFacade, 'selectedCompanySymbolPointIds$').and.returnValue(of(['company1', 'company2']));
-      spyOn(symbolPointsService, 'saveCompanySettings').and.returnValue(throwError(() => new Error('😭')));
-      spyOn(toastService, 'error');
+      jest
+        .spyOn(symbolPointsFacade, 'selectedDefaultSymbolPointIds$', 'get')
+        .mockReturnValue(of(['default1', 'default2']));
+      jest
+        .spyOn(symbolPointsFacade, 'selectedCompanySymbolPointIds$', 'get')
+        .mockReturnValue(of(['company1', 'company2']));
+      jest.spyOn(symbolPointsService, 'saveCompanySettings').mockReturnValue(throwError(() => new Error('😭')));
+      jest.spyOn(toastService, 'error');
 
       const scheduler = getTestScheduler();
       scheduler.run(() => {
@@ -266,7 +279,9 @@ describe('SymbolPointsEffects', () => {
         a: SymbolPointsActions.createCustomCompanySymbolPoint({ name: 'test', svgSymbolContent: '' }),
       });
 
-      const serviceSpy = spyOn(symbolPointsService, 'createCompanySymbolPoint').and.returnValue(of(customSymbolPoint));
+      const serviceSpy = jest
+        .spyOn(symbolPointsService, 'createCompanySymbolPoint')
+        .mockReturnValue(of(customSymbolPoint));
 
       effects = TestBed.inject(SymbolPointsEffects);
 
@@ -285,7 +300,7 @@ describe('SymbolPointsEffects', () => {
         a: SymbolPointsActions.createCustomCompanySymbolPoint({ name: 'test', svgSymbolContent: '' }),
       });
 
-      spyOn(symbolPointsService, 'createCompanySymbolPoint').and.returnValue(throwError(''));
+      jest.spyOn(symbolPointsService, 'createCompanySymbolPoint').mockReturnValue(throwError(''));
 
       effects = TestBed.inject(SymbolPointsEffects);
 
@@ -326,9 +341,9 @@ describe('SymbolPointsEffects', () => {
         a: SymbolPointsActions.deleteCompanySymbolPoints({ symbolPointIds: ['1', '2'] }),
       });
 
-      spyOn(symbolPointsService, 'deleteSymbolPoints').and.returnValue(
-        of({ status: 'success', message: 'message', data: true })
-      );
+      jest
+        .spyOn(symbolPointsService, 'deleteSymbolPoints')
+        .mockReturnValue(of({ status: 'success', message: 'message', data: true }));
 
       effects = TestBed.inject(SymbolPointsEffects);
 
@@ -344,9 +359,9 @@ describe('SymbolPointsEffects', () => {
         a: SymbolPointsActions.deleteCompanySymbolPoints({ symbolPointIds: ['1', '2'] }),
       });
 
-      spyOn(symbolPointsService, 'deleteSymbolPoints').and.returnValue(
-        of({ status: 'success', message: 'message', data: false })
-      );
+      jest
+        .spyOn(symbolPointsService, 'deleteSymbolPoints')
+        .mockReturnValue(of({ status: 'success', message: 'message', data: false }));
 
       effects = TestBed.inject(SymbolPointsEffects);
 
@@ -362,7 +377,7 @@ describe('SymbolPointsEffects', () => {
         a: SymbolPointsActions.deleteCompanySymbolPoints({ symbolPointIds: ['1', '2'] }),
       });
 
-      spyOn(symbolPointsService, 'deleteSymbolPoints').and.returnValue(throwError(''));
+      jest.spyOn(symbolPointsService, 'deleteSymbolPoints').mockReturnValue(throwError(''));
 
       effects = TestBed.inject(SymbolPointsEffects);
 
@@ -382,10 +397,10 @@ describe('SymbolPointsEffects', () => {
 
       actions$ = hot('a', { a: action });
 
-      spyOn(symbolPointsService, 'updateSymbolPoint').and.returnValue(
-        of({ status: 'success', message: null, data: null })
-      );
-      spyOn(toastService, 'success');
+      jest
+        .spyOn(symbolPointsService, 'updateSymbolPoint')
+        .mockReturnValue(of({ status: 'success', message: null, data: null }));
+      jest.spyOn(toastService, 'success');
 
       effects = TestBed.inject(SymbolPointsEffects);
 
@@ -406,8 +421,8 @@ describe('SymbolPointsEffects', () => {
 
       actions$ = hot('a', { a: action });
 
-      spyOn(symbolPointsService, 'updateSymbolPoint').and.returnValue(throwError(() => new Error('Error')));
-      spyOn(toastService, 'error');
+      jest.spyOn(symbolPointsService, 'updateSymbolPoint').mockReturnValue(throwError(() => new Error('Error')));
+      jest.spyOn(toastService, 'error');
 
       effects = TestBed.inject(SymbolPointsEffects);
 
@@ -426,10 +441,10 @@ describe('SymbolPointsEffects', () => {
 
       actions$ = hot('a', { a: action });
 
-      spyOn(symbolPointsService, 'updateSymbolPoint');
-      spyOnProperty(symbolPointsFacade, 'allSymbolPoints$').and.returnValue(
-        of([{ id: '2', name: 'Existing Point' } as SymbolPoint])
-      );
+      jest.spyOn(symbolPointsService, 'updateSymbolPoint');
+      jest
+        .spyOn(symbolPointsFacade, 'allSymbolPoints$', 'get')
+        .mockReturnValue(of([{ id: '2', name: 'Existing Point' } as SymbolPoint]));
 
       effects = TestBed.inject(SymbolPointsEffects);
 
@@ -445,7 +460,7 @@ describe('SymbolPointsEffects', () => {
     });
 
     it('should dispatch loadSymbolPoints and loadCompanySettings actions when licenseAccountId$ emits truthy', () => {
-      spyOnProperty(licenseApi, 'licenseAccountId$').and.returnValue(of('id'));
+      jest.spyOn(licenseApi, 'licenseAccountId$', 'get').mockReturnValue(of('id'));
       effects = TestBed.inject(SymbolPointsEffects);
 
       const actions = [SymbolPointsActions.loadSymbolPoints(), SymbolPointsActions.loadCompanySettings()];

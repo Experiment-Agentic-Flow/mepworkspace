@@ -6,13 +6,14 @@ import { takeWhile, take } from 'rxjs/operators';
 import { cloneDeep } from 'lodash';
 import { Observable } from 'rxjs';
 import { LaborPayloadModel, NewLaborCrewItemModel, LaborRateType } from '@hcworkspace/hcui/closeout/data-access';
-import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { Guid } from 'guid-typescript';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Component({
   selector: 'mep-crewrate',
   templateUrl: './crewrate.component.html',
   styleUrls: ['./crewrate.component.scss'],
+  standalone: false
 })
 export class CrewrateComponent implements OnInit, OnDestroy {
   @Input() currencySymbol$: Observable<string>;
@@ -29,7 +30,7 @@ export class CrewrateComponent implements OnInit, OnDestroy {
 
   constructor(
     private closeoutFacade: CloseoutFacade,
-    private stateService: CloseoutStateService
+    private featureFlagApi: FeatureFlagsApi
   ) {}
 
   ngOnInit() {
@@ -48,8 +49,8 @@ export class CrewrateComponent implements OnInit, OnDestroy {
       this.dataSource.load().done(() => {});
     });
 
-    this.stateService.featureFlagData$.pipe(take(1)).subscribe((featureFlagData) => {
-      this.isUkLicense = featureFlagData.TruEst_UKLicense;
+    this.featureFlagApi.isUkLicenseFlag$.pipe(take(1)).subscribe((isUKLicense) => {
+      this.isUkLicense = isUKLicense;
     });
   }
 

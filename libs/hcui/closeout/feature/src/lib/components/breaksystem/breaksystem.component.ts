@@ -13,6 +13,7 @@ import { Breakdown, BreakdownPayloadModel, NewSystemBreakdownViewModel } from '@
   selector: 'mep-breaksystem',
   templateUrl: './breaksystem.component.html',
   styleUrls: ['./breaksystem.component.scss'],
+  standalone: false
 })
 export class BreaksystemComponent implements OnInit, OnDestroy {
   @Output() systemBreakdownsChanged: EventEmitter<Breakdown[]> = new EventEmitter();

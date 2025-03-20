@@ -9,6 +9,7 @@ import { OrderTotalCostCellTemplateComponent } from './order-total-cost-cell-tem
     <dxi-column [dataField]="dataField" [caption]="caption" cellTemplate="orderTotalCostCellTemplate"></dxi-column>
     <order-total-cost-cell-template></order-total-cost-cell-template>
   </dx-data-grid>`,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [

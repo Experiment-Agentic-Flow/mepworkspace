@@ -8,6 +8,7 @@ import { DefaultValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
   selector: 'dx-tag-box',
   template: '',
   providers: [{ provide: NG_VALUE_ACCESSOR, useClass: DefaultValueAccessor, multi: true }],
+  standalone: false
 })
 export class DxTagBoxTestDoubleComponent {
   @Input() dataSource;

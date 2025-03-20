@@ -1,14 +1,14 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TotalsPageEditItem } from '../manage-totalspageitem.component';
-import { ConditionCriteria, DataType } from '@hcworkspace/ecui/utils-common';
+import { ConditionCriteria, DataType, ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 import { EditMarkupComponent } from './edit-markup.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { NameSearchProvider, NameSearchType, SuggestionSelection, TextInputLogic, ViewConditionInfo, FilterModel, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { SimpleChange } from '@angular/core';
 import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/feature';
 import { MarkupCalcType, TotalsPageItem, TotalsPageItemType } from '../../../../data/totalspageitem';
-import { ChangeMethod, UndoRedoStack } from '@hcworkspace/ecui/utils-common';
+import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 
 describe('EditMarkupComponent', () => {
   let component: EditMarkupComponent;
@@ -110,44 +110,14 @@ describe('EditMarkupComponent', () => {
     component.valueLogic.validateKey();
   });
 
-  // it('get tooltip', () => {
-  //   component.nameLogic.value = 'name';
-  //   component.valueLogic.value = 'value';
-
-  //   expect(component.toolTipName).toEqual('name');
-  //   expect(component.toolTipValue).toEqual('value');
-  // });
-
   xit('validate name on blur', () => {
     component.markup = new TotalsPageEditItem();
     fixture.detectChanges();
     component.nameLogic = new TextInputLogic();
 
-    /* names are not required and do not need to be unique 
-
-    expect(component.validateNameBlur()).toBeFalsy();
-    expect(component.nameLogic.errorCode).toBe('fieldIsRequired');
-
-    component.nameLogic.value = 'name';
-    component.validateNameBlur();
-    expect(component.nameLogic.errorCode).toBe('');
-    */
-
    const totalPageItem = new TotalsPageEditItem();
     totalPageItem.totalsPageItem.id = '2'
     totalPageItem.totalsPageItem.name = 'name1';
-    // component.totalsPageItemList = [];    
-    // component.totalsPageItemList.push(totalPageItem);
-    // component.markupToEdit = totalPageItem;
-    // component.nameLogic.value = 'name1';
-    // fixture.detectChanges();
-    // component.validateNameBlur();
-    // expect(component.nameLogic.errorCode).toBe('');
-
-    //   component.nameLogic.value =
-    //   'very Large value to test Name validation abcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcdefghijklmnopqrstuvwxyzABCDEFGHIJabcddsdsdsd';
-    // component.validateNameBlur();
-    // expect(component.nameLogic.errorCode).toBe('fieldMustBeFewerChars');
 
     component.totalsPageItemList = [totalPageItem];
     expect(component.totalsPageItems.length).toBeGreaterThan(0);
@@ -170,27 +140,6 @@ describe('EditMarkupComponent', () => {
     component.validateNameKey();
     expect(component.nameLogic.value).toBe(null);
   });
-
-  /* this should just be handled by TextInputLogic(TextInputLogicMode.FloatingPoint)
-  it('validate value on key', () => {
-    component.valueLogic.value = '124';
-    component.validateValueKey();
-    expect(component.valueLogic.errorCode).toBe('');
-
-    component.valueLogic.value =
-      '12345678901234567890123456789012';
-    component.validateValueKey();
-    expect(component.valueLogic.errorCode).toBe('fieldMustBeFewerChars');
-
-    component.valueLogic.value = 'name';
-    component.validateValueKey();
-    expect(component.valueLogic.errorCode).toBe('fieldMustBeNumeric');
-      
-    component.valueLogic.value = null;
-    component.validateValueKey();
-    expect(component.valueLogic.value).toBe(null);
-  });
-  */
 
   it('should change the type field', () => {
     component.calcTypes = [
@@ -351,19 +300,6 @@ describe('EditMarkupComponent', () => {
     component.markup.totalsPageItem.conditions = undefined;
     component.onRemoveCondition(fm);
   });
-
-  // it('should check  items keys', () => {
-  //   component.checkedItemsKeys = ['1', '2', '3']
-  //   component.checkBoxClicked('1');
-  //   expect(component.checkedItemsKeys.length).toBe(2);
-
-  //   component.checkBoxClicked('0');
-  //   expect(component.checkedItemsKeys.length).toBe(3);
-
-  //   component.checkedItemsKeys = undefined;
-  //   component.checkBoxClicked('0');
-  //   expect(component.checkedItemsKeys).toBe(undefined);
-  // })
 
   it('handle undo', ()=> {
     const undoRedoStack = new UndoRedoStack();

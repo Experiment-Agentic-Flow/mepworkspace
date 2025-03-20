@@ -4,6 +4,7 @@ import { Component, ContentChild, Input, OnInit, TemplateRef } from '@angular/co
   selector: 'mep-infographic',
   templateUrl: './mep-infographic.component.html',
   styleUrls: ['./mep-infographic.component.scss'],
+  standalone: false
 })
 export class MepInfographicComponent implements OnInit {
   @ContentChild('buttonTemplate') public buttonTemplate: TemplateRef<any>;

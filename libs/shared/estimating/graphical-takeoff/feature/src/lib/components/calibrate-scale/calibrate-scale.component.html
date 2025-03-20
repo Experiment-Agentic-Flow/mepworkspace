@@ -1,4 +1,4 @@
-@if (isCalibratePaneVisible) {
+@if (isCalibrationPending()) {
   <div class="docked-pane" id="dockedPane" *transloco="let d; read: 'sharedGraphicalTakeoffFeature.drawings.calibrate'">
     <div class="pane-header" id="paneHeader">
       <h2 id="paneHeaderText">{{ titleText }}</h2>
@@ -18,9 +18,7 @@
           class="theme-input pane-input-field form-control input-with-icon input-with-clear"
           [placeholder]="d('placeholder')"
           [required]="true"
-          (focus)="onInputChanged($event)"
-          (keyup)="onInputChanged($event)"
-          (change)="onInputChanged($event)"
+          (input)="onInputChanged($event)"
           min="0.001"
           autocomplete="off"
           formControlName="paneInput"
@@ -57,7 +55,7 @@
         id="pane-button-primary"
         class="theme-button-primary"
         (click)="onCalibrateComplete()"
-        [disabled]="isSubmitDisabled"
+        [disabled]="isSubmitDisabled()"
       >
         {{ d('setScale') }}
       </button>

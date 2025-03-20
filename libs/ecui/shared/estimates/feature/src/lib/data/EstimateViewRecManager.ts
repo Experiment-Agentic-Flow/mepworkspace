@@ -1,9 +1,9 @@
 import { Injectable, EventEmitter } from '@angular/core';
-import { iif, Subject, Subscription } from 'rxjs';
+import { Subject, Subscription } from 'rxjs';
 import { Estimate } from './Estimate';
 import { EstimateItem, EstimateItemGroupRow, EstimateItemParentFooter, EstimateItemParentHeader } from './EstimateItem';
 import { EstimatingEntity } from './TwineRec';
-import { ConversionUnitKey, CostItem, CostItemValueToTextMaps } from './CostItem';
+import { ConversionUnitKey, CostItem } from './CostItem';
 import { TotalsPageEngine } from './TotalsPageEngine';
 import {
   EstimateComponent,
@@ -12,33 +12,32 @@ import {
 } from '@hcworkspace/ecui/shared/estimates/feature';
 import { AddSubtractZero, CssStyleOverride, ViewRecManager, ViewState, ViewTableRowsChangedReason } from '@hcworkspace/ecui/ui-common';
 import {
-  ChangeType,
   TrackableChangeUpdate,
   UndoRedoStack,
   TrackableChangeDeleteRecord,
-  UndoableChangeField,
-  UndoableChangeAddRecord,
-  UndoableChangeDeleteRecord,
   RepositoryById,
   TrackableChange,
   TrackableChangeAddRecord,
   FieldUtils,
-  FormatParse,
-  ValueToText
+  FormatParse,  
 } from '@hcworkspace/ecui/utils-common';
 import { ViewRec, ViewRecParent, ViewGroupRec, ViewRecGroupType, ViewRow } from '@hcworkspace/ecui/ui-common';
-import { DataType, FormatValue } from '@hcworkspace/ecui/utils-common';
-import { FieldPath } from '@hcworkspace/ecui/utils-common';
+import { DataType, ValueToText,
+  ChangeType,
+  UndoableChangeField,
+  UndoableChangeAddRecord,
+  UndoableChangeDeleteRecord,
+ } from '@hcworkspace/ecui/utils-common-model';
+import { FieldPath, FormatValue } from '@hcworkspace/ecui/utils-common';
 import { TypeId } from './TypeId';
 import { TotalsPageRowItem, TotalsPageRowItemType } from './totalspagerowitem';
-import { ChangeMethod } from '@hcworkspace/ecui/ui-common';
+import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 import { TotalsPageItem } from './totalspageitem';
 import { WbsItem } from './WbsItem';
 import { TranslocoService } from '@ngneat/transloco';
-//import { environment } from 'apps/ecui/src/environments/environment';
-import { SpreadsheetComponent } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet.component';
+import { SpreadsheetComponent } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { EstimateInfoComponent } from '../components/estimate/estimate-info/estimate-info.component';
-import { Pass, PassType, PassValue } from "./pass";
+import { Pass } from "./pass";
 import { PassesChange, TakeoffCalculatorService, TakeoffCalculatorMessageKey } from "@hcworkspace/ecui/shared/takeoff-calculator/feature";
 
 export class EstimateViewRecManager implements ViewRecManager {
@@ -72,8 +71,8 @@ export class EstimateViewRecManager implements ViewRecManager {
   public uiContextActiveComponent: { component: object; data: any };
   public estimateDataAccess: EstimateDataAccess;
   public viewGroupRecFactoryParams: any;
-  public totalingFieldNames: string[];
-  public totalsBarAdditionalFieldNames: string[];
+  public totalingFieldNames: string[] = [];
+  public totalsBarAdditionalFieldNames: string[] = [];
   public descriptionOrNameFieldName: string;
   public estimate: Estimate;
   public viewRecParent: ViewRecParent | undefined;
@@ -164,13 +163,12 @@ export class EstimateViewRecManager implements ViewRecManager {
           const conversionUnitName = CostItem.nameof("conversionUnit");
           if (
             dataType === DataType.String &&
-            EstimateItem.isCostItemFieldName(headerFieldName, conversionUnitName) &&
-            this.translation
+            EstimateItem.isCostItemFieldName(headerFieldName, conversionUnitName)
           ) {
             if (value === ConversionUnitKey.TimePerQty)
-              text = this.translation.translate("productivityUnit.timeOverQuantity");
+              text = this.prodUnitTimeOverQuantity;
             else if (value === ConversionUnitKey.QtyPerTime)
-              text = this.translation.translate("productivityUnit.quantityOverTime");
+              text = this.prodUnitQuantityOverTime;
           }
         }
       } else if (EstimateItem.isWbsMappableFieldName(fieldName)) {
@@ -380,65 +378,6 @@ export class EstimateViewRecManager implements ViewRecManager {
 
   public estimateItemFieldChangesEffectTotalsPage(entity: EstimateItem, fieldNames: string[]) {
     return true;
-
-    // the code below is being WAY too judgy and is incorrect in a number of cases
-
-    // let calculateTotalsPage = false;
-    // // check if any of the the changed fields is among the conditions
-    // fieldNames.forEach(fn => {
-    //   const cifn = entity.getCostItemAndFieldName(fn);
-    //   if (cifn) {
-    //     if (cifn.fieldName == CostItem.nameof("totalAdjusted")) {
-    //       calculateTotalsPage = true;
-    //     } else if (cifn.fieldName == CostItem.nameof("quantity")) {
-    //       let costType = cifn.costItem?.costType;
-    //       if ( ! costType) {
-    //         const cict = entity.getCostItemAndTypeFromFieldName(fn);
-    //         costType = cict?.costType;
-    //       }
-
-    //       if ( ! costType)
-    //         calculateTotalsPage = true;
-    //       else
-    //         calculateTotalsPage = costType.hasHours;
-    //     }
-    //   } else {
-    //     if (fn == EstimateItem.nameof("isTaxable")) {
-    //       const applyTaxableMarkups = this.estimate.totalsPageItems
-    //         .getAll()
-    //         .filter((tpi) => tpi.isMarkup && tpi.active && tpi.applyToOnlyTaxableItems);
-    //       if (applyTaxableMarkups.length > 0) 
-    //         calculateTotalsPage = true;
-    //     }
-    //   }
-    // });
-
-    // if (calculateTotalsPage == false) {
-    //   // gather all the fields in markup conditions
-    //   const markups = this.estimate.totalsPageItems
-    //     .getAll()
-    //     .filter((tpi) => tpi.isMarkup && tpi.active && tpi.conditions?.length);
-    //   const conditionFieldNames: string[] = [];
-    //   markups.forEach((tpi) => {
-    //     tpi.conditions.forEach((condition) => {
-    //       if (condition.fieldName) conditionFieldNames.push(condition.fieldName);
-    //     });
-    //   });
-
-    //   // check if any of the the changed fields is among the conditions
-    //   conditionFieldNames.forEach((condField) => {
-    //     if (calculateTotalsPage == false) {
-    //       fieldNames.forEach((changedField) => {
-    //         const matchCount = FieldPath.matchPartialPaths(condField, changedField);
-    //         if (EstimateItem.isWbsItemFieldName(condField) ? matchCount > 1 : matchCount > 0) {
-    //           calculateTotalsPage = true;
-    //         }
-    //       });
-    //     }
-    //   });
-    // }
-
-    // return calculateTotalsPage;
   }
 
   // One source is the grid
@@ -752,14 +691,12 @@ export class EstimateViewRecManager implements ViewRecManager {
     return true;
   }
 
-  //public resolveToRecsAndField(recType: number, id: number, fieldName, recTypeTo: number): { viewRecs: ViewRec[], fieldName: string } {
   public resolveToRecsAndField(
     entity: EstimatingEntity,
     fieldName: string,
     recTypeIdTo: string
   ): { viewRecs: ViewRec[]; fieldName: string } {
     const entities: EstimatingEntity[] = [];
-    // let estimate: Estimate;
     const typeId = entity.typeId;
 
     if (recTypeIdTo === typeId) {
@@ -986,7 +923,6 @@ export class EstimateViewRecManager implements ViewRecManager {
         restoreUIContext = false;
       }
 
-      //repository.removeById(entity.id);
       vrm.estimateDataAccess.deleteItem(entity.typeId, entity, method);
 
       const trackableChangeDelete = new TrackableChangeDeleteRecord(entity, ChangeMethod.Undo);

@@ -20,7 +20,7 @@ describe('ProductPopupFilesComponent', () => {
 
   beforeEach(async () => {
     downloadFilesFacadeMock = {
-      downloadsList$: of([]),
+      downloadsList$: of({ items: [], screenType: '', addedItemsCount: null }),
     };
 
     await TestBed.configureTestingModule({
@@ -67,5 +67,13 @@ describe('ProductPopupFilesComponent', () => {
 
     component.onAdd(mockEvent);
     expect(addSpy).toHaveBeenCalledWith(1);
+  });
+
+  it('should set product file image loaded state', () => {
+    component.productFilesImageLoadStateMap = {};
+
+    component.setFileImageLoadedState('testId');
+
+    expect(component.productFilesImageLoadStateMap['testId']).toBeTruthy();
   });
 });

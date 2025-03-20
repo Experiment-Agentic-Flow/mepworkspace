@@ -3,6 +3,9 @@ import { CableDepthOfLayUi } from './cable-depth-of-lay.ui';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CableFacade, InGroundProperties, InGroundPropertiesOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { of } from 'rxjs';
+import { signal } from '@angular/core';
+import { ElectableNumberWithOptions, NumberWithOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { defNumberOptions } from '../../../test';
 
 describe('CableDepthOfLayUi', () => {
   let component: CableDepthOfLayUi;
@@ -16,7 +19,7 @@ describe('CableDepthOfLayUi', () => {
     overrideCs: 0
   }
   let inGroundPropertiesOpts : InGroundPropertiesOptions = {
-    depthOfLay: { additionalInfo: "", available: true, decimalPlaces: 4, maxValue: 2, maxValueInclusive:true, minValue: 0.1, minValueInclusive: true, notAvailableReason: "" },
+    depthOfLay: { additionalInfo: "", available: true, decimalPlaces: 4, maxValue: 2, maxValueInclusive:true, minValue: 0.1, minValueInclusive: true, notAvailableReason: "", selectAlternativeStep: 1, preferredAlternativeValue: 0.1 },
     shouldOverrideCd: { available: false,  notAvailableReason: '' },
     overrideCd: {
       minValue: 0,
@@ -26,7 +29,9 @@ describe('CableDepthOfLayUi', () => {
       available: false,
       notAvailableReason: '',
       decimalPlaces: 0,
-      additionalInfo: null
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: 0,
+      additionalInfo: ''
     },
     calculatedCd: 0,
     soilThermalResistivity: {
@@ -37,7 +42,9 @@ describe('CableDepthOfLayUi', () => {
       available: false,
       notAvailableReason: '',
       decimalPlaces: 0,
-      additionalInfo: null
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: 0,
+      additionalInfo: ''
     },
     shouldOverrideCs: {
       available: false,
@@ -51,7 +58,9 @@ describe('CableDepthOfLayUi', () => {
       available: false,
       notAvailableReason: '',
       decimalPlaces: 0,
-      additionalInfo: null
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: 0,
+      additionalInfo: ''
     },
     soilThermalResistivitySelOptions: {
       availableOptions: [],
@@ -64,6 +73,9 @@ describe('CableDepthOfLayUi', () => {
   let cableFacade : Partial<CableFacade> = {
     inGroudProperties$ : of(inGroudProperties),
     fetchedInGroundPropertiesOptions$ : of(inGroundPropertiesOpts),
+    depthOfLayWithOptionsSignal : signal<NumberWithOptions>({value: 1, options: defNumberOptions}),
+    updateDetailsValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void { },
+    overrideCdWithOptionsSignal: signal<ElectableNumberWithOptions>({value: 15, options: defNumberOptions, elected: false}),
   };
 
   beforeEach(async () => {

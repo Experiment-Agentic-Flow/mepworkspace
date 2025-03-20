@@ -1,10 +1,10 @@
 import { DefaultTwineViews } from './DefaultTwineViews';
-import { FieldInfo } from "@hcworkspace/ecui/utils-common";
+import { FieldInfo } from '@hcworkspace/ecui/utils-common-model';
 import { EstimateFieldsLoader } from '../data/EstimateFieldsLoader';
 import { EstimateFieldInfoTemplates } from '../data/EstimateFieldInfoTemplates';
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
-import { DataType } from "@hcworkspace/ecui/utils-common";
-import { TestBed, waitForAsync } from '@angular/core/testing';
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
+import { TestBed } from '@angular/core/testing';
 import { Estimate } from "../data/Estimate";
 import { WbsType } from '../data/WbsType';
 import { CostType } from '../data/CostType';
@@ -14,7 +14,7 @@ import { TranslocoService, TranslocoTestingModule, } from '@ngneat/transloco';
 import { of } from 'rxjs';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoHelper } from 'libs/ecui/utils-common/src/lib/test/transloco-helper';
-import { ViewColumnInfo } from '../../../../../../ui-common/src/lib/components/spreadsheet/view/view.module';
+import { ViewColumnInfo } from '@hcworkspace/ecui/ui-common';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { FormulaRepository, FormulaService } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { FormulaDto} from '@hcworkspace/ecui/shared/formulas/model';
@@ -104,29 +104,6 @@ describe('DefaultTwineViews', () => {
         const lv = defaultTwineViews.createLaborView();
         expect(lv).toBeTruthy();
 
-        /*const costType = laborCostType;
-        const columnNames: string[] = [
-            EstimateItem.composeWbsItemFieldName(keyWbsType, CostItem.nameof("code")),
-            //EstimateItem.nameof("code"),
-            EstimateItem.nameof("description"),
-            EstimateItem.nameof("takeoffQuantity"),
-            EstimateItem.nameof("takeoffUnit"),
-
-            EstimateItem.composeCostItemFieldName(costType, CostItem.nameof("conversion")),
-            EstimateItem.composeCostItemFieldName(costType, CostItem.nameof("quantity")),
-            EstimateItem.composeCostItemFieldName(costType, CostItem.nameof("rate")),
-            EstimateItem.composeCostItemFieldName(costType, CostItem.nameof("unitCost")),
-            EstimateItem.composeCostItemFieldName(costType, CostItem.nameof("total")),
-        ];*/
-
-        // for (let ix = 0; ix < columnNames.length; ++ix) {
-        //     let name = columnNames[ix];
-        //     let nameInView = lv.columns[ix].fieldName;
-        //     console.log(name+" "+nameInView);
-        //     expect(nameInView == name).toBeTruthy();
-        // }
-
-        // TODO: and so on
     });
 
     // TODO: Uncomment when needed

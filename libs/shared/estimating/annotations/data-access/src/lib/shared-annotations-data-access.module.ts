@@ -12,7 +12,6 @@ import { AnnotationsApiService } from './api-services/annotations-api.service';
 import { AnnotationsConfig } from './config/annotations.config';
 import { AnnotationsService } from './services/annotations.service';
 import { DrawingCompareService } from './services/drawing-compare.service';
-import { MeasurementReportService } from './services/measurement-report.service';
 
 @NgModule({
   imports: [
@@ -24,7 +23,6 @@ import { MeasurementReportService } from './services/measurement-report.service'
     AnnotationsFacade,
     AnnotationsService,
     DrawingCompareService,
-    MeasurementReportService,
     { provide: AnnotationsApi, useExisting: AnnotationsApiService },
   ],
 })

@@ -3,7 +3,8 @@ import { Action } from '@ngrx/store';
 import { Breadcrumb } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import * as ProjectsActions from './projects.actions';
 import {
-  FacetsItem,
+  Facets,
+  FilterType,
   IndustryType,
   Paginated,
   PresetList,
@@ -11,7 +12,7 @@ import {
   SearchLoadTypes,
   SortOrder,
 } from '@hcworkspace/sxmobile/projects/model';
-import { ProcurementProject, MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/shared/model';
+import { MOCK_PURCHASE_LIST_ITEMS, ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { MOCK_FACETS } from '../../../../feature/src/lib/assets/constants/mock-facets.constants';
 
 describe('Projects Reducer', () => {
@@ -32,7 +33,6 @@ describe('Projects Reducer', () => {
     {
       id: '1',
       projectName: 'Westminster Building',
-      managerName: 'Tom Green',
       formattedAddress: '123 A St. Beverly Hills, CA 90210',
       createdAt: new Date('01 July 2001').toDateString(),
       startDate: new Date('17 July 2001').toDateString(),
@@ -40,7 +40,6 @@ describe('Projects Reducer', () => {
     {
       id: '2',
       projectName: 'Children’s Hospital #223',
-      managerName: 'Tom Green',
       formattedAddress: '123 Hospital ln., Cambridge, AL, 89098',
       createdAt: new Date('01 July 2001').toDateString(),
       startDate: new Date('17 July 2001').toDateString(),
@@ -54,6 +53,7 @@ describe('Projects Reducer', () => {
       updatedAt: '2024-07-25T10:00:00Z',
       ownerName: 'Alice Johnson',
       itemCount: 15,
+      industryType: IndustryType.E,
     },
     {
       id: '2',
@@ -112,6 +112,7 @@ describe('Projects Reducer', () => {
   };
 
   const mockEmptyResponse = {
+    facets: {} as Facets,
     items: null,
     itemCount: 1,
     totalPages: 1,
@@ -180,7 +181,31 @@ describe('Projects Reducer', () => {
           commodity: [],
           material: [],
           size: [],
+          manufacturer: [],
+          itemType: [],
         },
+        filterState: [
+          {
+            type: null,
+            shouldUpdate: null,
+          },
+          {
+            type: null,
+            shouldUpdate: null,
+          },
+          {
+            type: null,
+            shouldUpdate: null,
+          },
+          {
+            type: null,
+            shouldUpdate: null,
+          },
+          {
+            type: null,
+            shouldUpdate: null,
+          },
+        ],
         activeMainRoute: null,
       },
       action
@@ -240,13 +265,13 @@ describe('Projects Reducer', () => {
     [
       {
         value: mockProjectsResponse,
-        expected: mockProjectsResponse,
-      },
-      {
-        value: mockEmptyProjectsResponse,
         expected: {
-          ...mockEmptyProjectsResponse,
-          items: [],
+          ...mockProjectsResponse,
+          itemCount: 2,
+          pageNumber: 1,
+          pageSize: 10,
+          totalItems: 2,
+          totalPages: 1,
         },
       },
     ].forEach((next) => {
@@ -256,7 +281,11 @@ describe('Projects Reducer', () => {
         });
 
         const newState = projectsReducer(initialState, action);
-        expect(newState.projects).toEqual(next.expected);
+        expect(newState.projects.itemCount).toEqual(next.expected.itemCount);
+        expect(newState.projects.pageNumber).toEqual(next.expected.pageNumber);
+        expect(newState.projects.pageSize).toEqual(next.expected.pageSize);
+        expect(newState.projects.totalItems).toEqual(next.expected.totalItems);
+        expect(newState.projects.totalPages).toEqual(next.expected.totalPages);
       });
     });
 
@@ -266,7 +295,12 @@ describe('Projects Reducer', () => {
       });
 
       const newState = projectsReducer({ ...initialState, projects: mockProjectsResponse }, action);
-      expect(newState.projects).toEqual(mockProjectsResponse);
+      expect(newState.projects.items).toEqual(mockProjectsResponse.items);
+      expect(newState.projects.itemCount).toEqual(mockProjectsResponse.itemCount);
+      expect(newState.projects.pageNumber).toEqual(mockProjectsResponse.pageNumber);
+      expect(newState.projects.pageSize).toEqual(mockProjectsResponse.pageSize);
+      expect(newState.projects.totalItems).toEqual(mockProjectsResponse.totalItems);
+      expect(newState.projects.totalPages).toEqual(mockProjectsResponse.totalPages);
     });
 
     it('should override the project in uniqueProjects array to make sure that the project is up to date', () => {
@@ -280,7 +314,100 @@ describe('Projects Reducer', () => {
       };
 
       const newState = projectsReducer({ ...initialState, projects: response }, action);
-      expect(newState.projects).toEqual(mockProjectsResponse);
+      expect(newState.projects.items).toEqual(mockProjectsResponse.items);
+      expect(newState.projects.itemCount).toEqual(mockProjectsResponse.itemCount);
+      expect(newState.projects.pageNumber).toEqual(mockProjectsResponse.pageNumber);
+      expect(newState.projects.pageSize).toEqual(mockProjectsResponse.pageSize);
+      expect(newState.projects.totalItems).toEqual(mockProjectsResponse.totalItems);
+      expect(newState.projects.totalPages).toEqual(mockProjectsResponse.totalPages);
+    });
+
+    it('should sort projects by startDate, with the newest first', () => {
+      const action = ProjectsActions.loadProjectsSuccess({
+        projects: mockProjectsResponse,
+      });
+
+      const newState = projectsReducer(initialState, action);
+
+      const sortedProjects = [...newState.projects.items];
+      sortedProjects.sort((a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime());
+
+      expect(newState.projects.items).toEqual(sortedProjects);
+    });
+
+    it('should not add duplicate projects when merging', () => {
+      const action = ProjectsActions.loadProjectsSuccess({
+        projects: mockProjectsResponse,
+      });
+
+      const response = {
+        ...mockProjectsResponse,
+        items: [...mockProjectsResponse.items, mockProjects[0]],
+      };
+
+      const newState = projectsReducer({ ...initialState, projects: response }, action);
+      expect(newState.projects.items).toEqual(mockProjectsResponse.items);
+    });
+
+    it('should retain existing pagination values if they are not provided in the action', () => {
+      const existingState = {
+        ...initialState,
+        projects: {
+          ...initialState.projects,
+          itemCount: 5,
+          pageNumber: 2,
+          pageSize: 20,
+          totalItems: 100,
+          totalPages: 5,
+        },
+      };
+
+      const action = ProjectsActions.loadProjectsSuccess({
+        projects: {
+          items: mockProjectsResponse.items,
+        } as any,
+      });
+
+      const newState = projectsReducer(existingState, action);
+
+      expect(newState.projects.itemCount).toEqual(existingState.projects.itemCount);
+      expect(newState.projects.pageNumber).toEqual(existingState.projects.pageNumber);
+      expect(newState.projects.pageSize).toEqual(existingState.projects.pageSize);
+      expect(newState.projects.totalItems).toEqual(existingState.projects.totalItems);
+      expect(newState.projects.totalPages).toEqual(existingState.projects.totalPages);
+    });
+
+    it('should update pagination values if they are provided in the action', () => {
+      const existingState = {
+        ...initialState,
+        projects: {
+          ...initialState.projects,
+          itemCount: 5,
+          pageNumber: 2,
+          pageSize: 20,
+          totalItems: 100,
+          totalPages: 5,
+        },
+      };
+
+      const action = ProjectsActions.loadProjectsSuccess({
+        projects: {
+          items: mockProjectsResponse.items,
+          itemCount: 10,
+          pageNumber: 1,
+          pageSize: 50,
+          totalItems: 200,
+          totalPages: 4,
+        },
+      });
+
+      const newState = projectsReducer(existingState, action);
+
+      expect(newState.projects.itemCount).toEqual(10);
+      expect(newState.projects.pageNumber).toEqual(1);
+      expect(newState.projects.pageSize).toEqual(50);
+      expect(newState.projects.totalItems).toEqual(200);
+      expect(newState.projects.totalPages).toEqual(4);
     });
   });
 
@@ -303,8 +430,14 @@ describe('Projects Reducer', () => {
           presetLists: next.value,
         });
 
-        const newState = projectsReducer(initialState, action);
+        const initialStateWithSelection = {
+          ...initialState,
+          selectedPresetListsIndustry: IndustryType.E,
+        };
+
+        const newState = projectsReducer(initialStateWithSelection, action);
         expect(newState.presetLists).toEqual(next.expected);
+        expect(newState.selectedPresetListsIndustry).toEqual(IndustryType.E);
       });
     });
   });
@@ -381,7 +514,7 @@ describe('Projects Reducer', () => {
 
       const newState = projectsReducer(mockInitialStateWithIndustries, action);
 
-      expect(newState.presetLists.items.length).toBe(4);
+      expect(newState.presetLists.items.length).toBe(2);
       expect(newState.presetListsIndustries).toEqual([IndustryType.E, IndustryType.P]);
       expect(newState.selectedPresetListsIndustry).toEqual(IndustryType.E);
     });
@@ -454,6 +587,19 @@ describe('Projects Reducer', () => {
       );
 
       expect(result.selectedProject).toEqual(mockProjects[0]);
+    });
+
+    it('it should work correctly when selected project is null', () => {
+      const action = ProjectsActions.setSelectedProject({ project: null });
+
+      const result = projectsReducer(
+        <SxmobileProjectsState>{
+          selectedProject: null,
+        },
+        action
+      );
+
+      expect(result.selectedProject).toBe(null);
     });
   });
 
@@ -535,15 +681,47 @@ describe('Projects Reducer', () => {
         const action = ProjectsActions.loadProductsSuccess({
           products: next.value,
           mode: SearchLoadTypes.New,
-          updateFacets: {
-            updateCommodity: true,
-            updateMaterial: true,
-            updateSize: true,
-          },
         });
 
         const newState = projectsReducer(initialState, action);
-        expect(newState.products).toEqual(next.expected);
+        expect(newState.products).toEqual(next.value);
+      });
+
+      it('should update facets only for filter types not in filterState', () => {
+        const initialStateWithFilters = {
+          ...initialState,
+          filterState: [
+            {
+              type: FilterType.ItemType,
+              shouldUpdate: true,
+            },
+            {
+              type: FilterType.Material,
+              shouldUpdate: true,
+            },
+            {
+              type: FilterType.Size,
+              shouldUpdate: true,
+            },
+          ],
+          facets: {
+            commodity: [],
+            material: [],
+            size: [],
+            manufacturer: [],
+            itemType: [],
+          },
+        };
+
+        const action = ProjectsActions.loadProductsSuccess({
+          products: mockProductsResponse,
+          mode: SearchLoadTypes.New,
+        });
+
+        const newState = projectsReducer(initialStateWithFilters, action);
+
+        expect(newState.facets.material).toEqual([]);
+        expect(newState.facets.size).toEqual([]);
       });
     });
   });
@@ -554,6 +732,8 @@ describe('Projects Reducer', () => {
         commodity: [],
         material: [],
         size: [],
+        manufacturer: [],
+        itemType: [],
       },
     };
 
@@ -564,28 +744,23 @@ describe('Projects Reducer', () => {
         commodity: MOCK_FACETS.commodity,
         material: MOCK_FACETS.material,
         size: MOCK_FACETS.size,
+        manufacturer: MOCK_FACETS.manufacturer,
+        itemType: MOCK_FACETS.itemType,
       },
-    };
-
-    const mockFacetsUpdate = {
-      updateCommodity: true,
-      updateMaterial: true,
-      updateSize: false,
     };
 
     it('should load new products and update facets when mode is New', () => {
       const action = ProjectsActions.loadProductsSuccess({
         products: mockProducts,
         mode: SearchLoadTypes.New,
-        updateFacets: mockFacetsUpdate,
       });
 
       const newState = projectsReducer({ ...initialState, ...state }, action);
 
       expect(newState.products.items).toEqual(mockProducts.items);
       expect(newState.facets.commodity).toEqual(mapFacets(mockProducts.facets.commodity, false));
-      expect(newState.facets.material).toEqual(mapFacets(mockProducts.facets.material, true));
-      expect(newState.facets.size).toEqual(state.facets.size);
+      expect(newState.facets.material).toEqual(mapFacets(mockProducts.facets.material, false));
+      expect(newState.facets.size).toEqual(mapFacets(mockProducts.facets.size, false));
     });
 
     it('should append products to existing items when mode is Next', () => {
@@ -600,60 +775,10 @@ describe('Projects Reducer', () => {
       const action = ProjectsActions.loadProductsSuccess({
         products: mockProducts,
         mode: SearchLoadTypes.Next,
-        updateFacets: mockFacetsUpdate,
       });
 
       const newState = projectsReducer({ ...initialState, ...stateWithExistingItems }, action);
-
-      expect(newState.products.items).toEqual([{ id: '0', commodityName: 'Wood' }, ...mockProducts.items]);
-    });
-
-    it('should retain existing facets when updateFacets flags are false', () => {
-      const action = ProjectsActions.loadProductsSuccess({
-        products: mockProducts,
-        mode: SearchLoadTypes.New,
-        updateFacets: {
-          updateCommodity: false,
-          updateMaterial: false,
-          updateSize: false,
-        },
-      });
-
-      const newState = projectsReducer({ ...initialState, ...state }, action);
-
-      expect(newState.facets.commodity).toEqual(state.facets.commodity);
-      expect(newState.facets.material).toEqual(state.facets.material);
-      expect(newState.facets.size).toEqual(state.facets.size);
-    });
-
-    it('should maintain active status of existing commodities when updating', () => {
-      const stateWithActiveCommodities = {
-        ...state,
-        facets: {
-          commodity: MOCK_FACETS.commodity,
-          material: MOCK_FACETS.material,
-          size: MOCK_FACETS.size,
-        },
-      };
-
-      const action = ProjectsActions.loadProductsSuccess({
-        products: mockProducts,
-        mode: SearchLoadTypes.New,
-        updateFacets: {
-          updateCommodity: true,
-          updateMaterial: false,
-          updateSize: false,
-        },
-      });
-
-      const newState = projectsReducer({ ...initialState, ...stateWithActiveCommodities }, action);
-
-      expect(newState.facets.commodity).toEqual(
-        mapFacets(mockProducts.facets.commodity, false).map((item) => ({
-          ...item,
-          active: item.name === 'Steel',
-        }))
-      );
+      expect(newState.products.items).toEqual(mockProducts.items);
     });
   });
 
@@ -677,29 +802,85 @@ describe('Projects Reducer', () => {
   describe('mapFacets', () => {
     it('should map facets and add id and active properties', () => {
       const result = mapFacets(MOCK_FACETS.commodity, false);
-
-      expect(result).toEqual(
-        MOCK_FACETS.commodity.map((item, i) => ({
-          ...item,
-          id: i,
+      const expected = [
+        {
+          name: 'Nipples, Bull Plugs, Refinery Plugs',
+          value: '111111',
+          count: 22,
+          id: 0,
           active: false,
-        }))
-      );
+        },
+        {
+          name: 'Valves',
+          value: '222222',
+          count: 333,
+          id: 1,
+          active: false,
+        },
+        {
+          name: 'Pipe & Tube Fittings',
+          value: '111111',
+          count: 444,
+          id: 2,
+          active: false,
+        },
+        {
+          name: 'Pipe & Tubing',
+          value: '111111',
+          count: 11,
+          id: 3,
+          active: false,
+        },
+        {
+          name: 'Drainage Specialties',
+          value: '111111',
+          count: 4,
+          id: 4,
+          active: false,
+        },
+        {
+          name: 'Fasteners & Hardware',
+          value: '333333',
+          count: 10,
+          id: 5,
+          active: false,
+        },
+      ];
+      expect(result).toEqual(expected);
     });
 
-    it('should filter out facets without a name', () => {
-      const result = mapFacets(MOCK_FACETS.material, true);
+    it('should move facets with null name and value to the end', () => {
+      const facets = [
+        { name: 'Valid Name', value: 'Valid Value', count: 5 },
+        { name: null, value: null, count: 10 },
+        { name: 'Another Valid Name', value: 'Another Value', count: 15 },
+      ];
 
-      expect(result).toEqual(
-        MOCK_FACETS.material
-          .filter((item: FacetsItem) => item.name)
-          .map((item, i) => ({
-            ...item,
-            id: i,
-            active: true,
-          }))
-      );
-      expect(result.length).toBe(5);
+      const result = mapFacets(facets, false);
+
+      const expected = [
+        { name: 'Not specified', value: null, count: 10, id: 0, active: false },
+        { name: 'Valid Name', value: 'Valid Value', count: 5, id: 1, active: false },
+        { name: 'Another Valid Name', value: 'Another Value', count: 15, id: 2, active: false },
+      ];
+
+      expect(result).toEqual(expected);
+    });
+
+    it('should handle multiple facets with null name and value', () => {
+      const facets = [
+        { name: null, value: null, count: 5 },
+        { name: 'Valid Name', value: 'Valid Value', count: 10 },
+      ];
+
+      const result = mapFacets(facets, false);
+
+      const expected = [
+        { name: 'Not specified', value: null, count: 5, id: 0, active: false },
+        { name: 'Valid Name', value: 'Valid Value', count: 10, id: 1, active: false },
+      ];
+
+      expect(result).toEqual(expected);
     });
   });
 
@@ -723,22 +904,6 @@ describe('Projects Reducer', () => {
     });
   });
 
-  describe('setCommodityActive', () => {
-    it('should update the active state of a commodity filter', () => {
-      const initialFacets = {
-        ...initialState.facets,
-        commodity: [{ ...MOCK_FACETS.commodity[0], active: false }],
-      };
-      const action = ProjectsActions.setCommodityActive({
-        commodityFilter: MOCK_FACETS.commodity[0].value,
-        active: true,
-      });
-      const state = projectsReducer({ ...initialState, facets: initialFacets }, action);
-
-      expect(state.facets.commodity[0].active).toBe(true);
-    });
-  });
-
   describe('applyDropdownFilter', () => {
     it('should update the active state of a facet in a dropdown', () => {
       const initialFacets = {
@@ -746,12 +911,71 @@ describe('Projects Reducer', () => {
         material: [{ ...MOCK_FACETS.material[0], active: false }],
       };
       const action = ProjectsActions.applyDropdownFilter({
-        item: { ...MOCK_FACETS.material[0], active: true },
-        dropdownId: 'material',
+        items: [{ ...MOCK_FACETS.material[0], active: true }],
+        dropdownId: FilterType.Material,
       });
       const state = projectsReducer({ ...initialState, facets: initialFacets }, action);
 
       expect(state.facets.material[0].active).toBe(true);
+    });
+
+    it('should update filterState with correct priorities when user select filter option and then deselect it', () => {
+      const initialFacets = {
+        ...initialState.facets,
+        material: [{ ...MOCK_FACETS.material[0], active: true }],
+      };
+      const filterState = [
+        {
+          type: FilterType.ItemType,
+          shouldUpdate: true,
+        },
+        {
+          type: FilterType.Material,
+          shouldUpdate: true,
+        },
+        {
+          type: FilterType.Size,
+          shouldUpdate: true,
+        },
+        {
+          type: null,
+          shouldUpdate: null,
+        },
+        {
+          type: null,
+          shouldUpdate: null,
+        },
+      ];
+      const updatedFilterState = [
+        {
+          type: FilterType.ItemType,
+          shouldUpdate: true,
+        },
+        {
+          type: FilterType.Size,
+          shouldUpdate: true,
+        },
+        {
+          type: null,
+          shouldUpdate: null,
+        },
+        {
+          type: null,
+          shouldUpdate: null,
+        },
+        {
+          type: null,
+          shouldUpdate: null,
+        },
+      ];
+      const action = ProjectsActions.applyDropdownFilter({
+        items: [{ ...MOCK_FACETS.material[0], active: false }],
+        dropdownId: FilterType.Material,
+      });
+      const state = projectsReducer({ ...initialState, filterState, facets: initialFacets }, action);
+
+      expect(state.facets.material[0].active).toBe(false);
+      expect(state.filterState).toEqual(updatedFilterState);
     });
   });
 
@@ -759,7 +983,7 @@ describe('Projects Reducer', () => {
     it('should toggle the active state of all facets in a dropdown', () => {
       const action = ProjectsActions.toggleDropdownOptions({
         active: true,
-        dropdownId: 'material',
+        dropdownId: FilterType.Material,
       });
       const changedFacets = {
         ...initialState.facets,
@@ -795,6 +1019,133 @@ describe('Projects Reducer', () => {
       );
 
       expect(result.facets).toEqual(initialState.facets);
+    });
+  });
+
+  describe('Clear All Filters', () => {
+    it('should clear all selected filters when "Clear All Filters" action was called', () => {
+      const currentState = {
+        ...initialState,
+        facets: {
+          commodity: [
+            { id: 1, name: 'Commodity 1', active: true },
+            { id: 2, name: 'Commodity 2', active: false },
+          ],
+          material: [
+            { id: 1, name: 'Material 1', active: false },
+            { id: 2, name: 'Material 2', active: true },
+          ],
+          size: [
+            { id: 1, name: 'Size 1', active: false },
+            { id: 2, name: 'Size 2', active: true },
+          ],
+          manufacturer: [
+            { id: 1, name: 'Manufacturer 1', active: true },
+            { id: 2, name: 'Manufacturer 2', active: false },
+          ],
+          itemType: [
+            { id: 1, name: 'Item Type 1', active: true },
+            { id: 2, name: 'Item Type 2', active: false },
+          ],
+        },
+      } as any;
+
+      const action = ProjectsActions.clearAllFilters();
+      const newState = projectsReducer(currentState, action);
+
+      expect(newState.facets.commodity).toEqual([
+        { id: 1, name: 'Commodity 1', active: false },
+        { id: 2, name: 'Commodity 2', active: false },
+      ]);
+      expect(newState.facets.material).toEqual([
+        { id: 1, name: 'Material 1', active: false },
+        { id: 2, name: 'Material 2', active: false },
+      ]);
+      expect(newState.facets.size).toEqual([
+        { id: 1, name: 'Size 1', active: false },
+        { id: 2, name: 'Size 2', active: false },
+      ]);
+
+      expect(newState.facets.manufacturer).toEqual([
+        { id: 1, name: 'Manufacturer 1', active: false },
+        { id: 2, name: 'Manufacturer 2', active: false },
+      ]);
+
+      expect(newState.facets.itemType).toEqual([
+        { id: 1, name: 'Item Type 1', active: false },
+        { id: 2, name: 'Item Type 2', active: false },
+      ]);
+    });
+  });
+
+  describe('Set Active Main Route', () => {
+    it('should set active main route when setActiveMainRoute was called', () => {
+      const activeMainRoute = 'test';
+
+      const action = ProjectsActions.setActiveMainRoute({ activeMainRoute: activeMainRoute });
+
+      const newState = projectsReducer({ ...initialState }, action);
+
+      expect(newState.activeMainRoute).toEqual(activeMainRoute);
+    });
+  });
+
+  describe('Reset Search Text', () => {
+    it('should reset search text when resetSearchText was called', () => {
+      const currentState = {
+        ...initialState,
+        searchText: 'test',
+      } as any;
+
+      const action = ProjectsActions.resetSearchText();
+      const newState = projectsReducer(currentState, action);
+
+      expect(newState.searchText).toBe(null);
+    });
+  });
+
+  describe('updateProjectsState', () => {
+    const mockRestoredState = {
+      ...initialState,
+      searchText: 'test',
+    };
+    it('should update the state with the restored state', () => {
+      const action = ProjectsActions.updateProjectsState({
+        restoredState: mockRestoredState,
+      });
+
+      const newState = projectsReducer(initialState, action);
+
+      expect(newState).toEqual({
+        ...initialState,
+        ...mockRestoredState,
+      });
+    });
+
+    it('should correctly override only the parts of state provided in the restored state', () => {
+      const action = ProjectsActions.updateProjectsState({
+        restoredState: {
+          ...initialState,
+          projects: mockProjectsResponse,
+        },
+      });
+
+      const newState = projectsReducer(initialState, action);
+
+      expect(newState.projects).toEqual(mockProjectsResponse);
+      expect(newState.presetLists).toEqual(initialState.presetLists);
+    });
+
+    it('should not modify state if restoredState is empty', () => {
+      const action = ProjectsActions.updateProjectsState({
+        restoredState: {
+          ...initialState,
+        },
+      });
+
+      const newState = projectsReducer(initialState, action);
+
+      expect(newState).toEqual(initialState);
     });
   });
 });

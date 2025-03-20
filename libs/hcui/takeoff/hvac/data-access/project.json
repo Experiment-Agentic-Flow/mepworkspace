@@ -15,11 +15,10 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/hcui/takeoff/hvac/data-access/src/test.ts",
         "tsConfig": "libs/hcui/takeoff/hvac/data-access/tsconfig.spec.json",
-        "karmaConfig": "libs/hcui/takeoff/hvac/data-access/karma.conf.js"
+        "jestConfig": "libs/hcui/takeoff/hvac/data-access/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/hcui-takeoff-hvac-data-access"]
     }

@@ -8,8 +8,9 @@ describe('Shared Content Distributor Pricing Status Module', () => {
   let statusServiceFactoryStub;
   beforeEach(
     waitForAsync(() => {
+      jest.clearAllMocks();
       pricingStatusServiceStub = MockService(PricingStatusService);
-      statusServiceFactoryStub = jasmine.createSpy('useFactory').and.returnValue(pricingStatusServiceStub);
+      statusServiceFactoryStub = jest.fn().mockName('useFactory').mockReturnValue(pricingStatusServiceStub);
       TestBed.configureTestingModule({
         imports: [SharedContentDistributorPricingStatusModule],
         providers: [

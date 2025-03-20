@@ -112,7 +112,7 @@ describe('DeviceEquipmentFamilyInformationComponent', () => {
       unit: DisplayUnit.Metric,
       returnCode : DeviceEquipmentDetailsReturnCodes.ValidSelection};
       inputData = inputDataMock;
-    // jest.spyOn(addFamilyInformationFacade, 'validateAndGetData').mockReturnValue(of(inputData));
+      jest.spyOn(addFamilyInformationFacade, 'validateAndGetData').mockReturnValue(of(inputDataMock));
     component.itemData = inputDataMock;
     component.ngOnInit();
     expect(addFamilyInformationFacade.validateAndGetData).toHaveBeenCalled();
@@ -127,7 +127,7 @@ describe('DeviceEquipmentFamilyInformationComponent', () => {
       connectorCount : 2,
       unit: DisplayUnit.Metric,
       returnCode : DeviceEquipmentDetailsReturnCodes.SelectionMismatchEquipment};
-       // jest.spyOn(addFamilyInformationFacade, 'validateAndGetData').mockReturnValue(of(inputData));
+       jest.spyOn(addFamilyInformationFacade, 'validateAndGetData').mockReturnValue(of(inputDataMock));
        component.itemData = inputDataMock;
     component.ngOnInit();
     expect(addFamilyInformationFacade.validateAndGetData).toHaveBeenCalled();
@@ -143,7 +143,7 @@ describe('DeviceEquipmentFamilyInformationComponent', () => {
       connectorCount : 2,
       unit: DisplayUnit.Metric,
       returnCode : DeviceEquipmentDetailsReturnCodes.FamilyNotExists};
-       // jest.spyOn(addFamilyInformationFacade, 'validateAndGetData').mockReturnValue(of(inputData));
+       jest.spyOn(addFamilyInformationFacade, 'validateAndGetData').mockReturnValue(of(inputDataMock));
        component.itemData = inputDataMock;
     component.ngOnInit();
     expect(addFamilyInformationFacade.validateAndGetData).toHaveBeenCalled();

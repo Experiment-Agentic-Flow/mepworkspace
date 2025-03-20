@@ -3,7 +3,8 @@
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "projectType": "library",
   "sourceRoot": "libs/ecui/graphical-takeoff/feature/src",
-  "prefix": "hcworkspace",
+  "prefix": "twineworkspace",
+  "tags": ["scope:ecui", "type:feature"],
   "targets": {
     "lint": {
       "executor": "@angular-eslint/builder:lint",
@@ -28,6 +29,5 @@
     "@schematics/angular:component": {
       "style": "scss"
     }
-  },
-  "tags": ["scope:ecui", "type:feature"]
+  }
 }

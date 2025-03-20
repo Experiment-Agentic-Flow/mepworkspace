@@ -4,7 +4,8 @@ import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   templateUrl: './my-quotes-and-orders.component.html',
-  styleUrls: ['./my-quotes-and-orders.component.scss']
+  styleUrls: ['./my-quotes-and-orders.component.scss'],
+  standalone: false
 })
 export class MyQuotesAndOrdersComponent implements OnInit {
   constructor(private ordersFacade: OrdersFacade,

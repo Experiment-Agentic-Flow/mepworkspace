@@ -9,6 +9,7 @@ import { Observable, Subject } from 'rxjs';
   templateUrl: './custom-items-takeoff-search.component.html',
   styleUrls: ['./custom-items-takeoff-search.component.scss'],
   providers: [CustomItemsTakeoffSearchFacade],
+  standalone: false
 })
 export class CustomItemsTakeoffSearchComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();

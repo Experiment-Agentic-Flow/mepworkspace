@@ -7,6 +7,7 @@ import { featureScopeName } from '../../transloco.scope';
   selector: 'mep-takeoff-search',
   templateUrl: './takeoff-search.component.html',
   styleUrls: ['./takeoff-search.component.scss'],
+  standalone: false
 })
 export class TakeoffSearchComponent implements OnInit {
   @Input() providerConfigs: ContentSearchProviderConfig[];

@@ -58,7 +58,7 @@ describe('MepCredentialService', () => {
     it('should login and error', () => {
       const authenticationBaseURI = TestBed.inject(AUTHENTICATION_BASE_URI);
       const router = TestBed.inject(Router);
-      const routerSpy = spyOn(router, 'navigate');
+      const routerSpy = jest.spyOn(router, 'navigate');
       credentialsService.loginAuthViaTpaas('code', 'product').subscribe((_) => {});
 
       const req = httpTestingController

@@ -115,4 +115,17 @@ describe('FilterItemComponent', () => {
     expect(mockEvent.event.stopPropagation).toHaveBeenCalled();
     expect(mockQueryParamsService.setFilterQuery).toHaveBeenCalledWith(component.filterType, null);
   });
+
+  it('should reset activeValue to DEFAULT_FILTER_VALUE and prevent event propagation', () => {
+    const mockEvent = {
+      preventDefault: jest.fn(),
+      stopPropagation: jest.fn(),
+    } as unknown as MouseEvent;
+
+    component.clearFilterSelection(mockEvent);
+
+    expect(mockEvent.preventDefault).toHaveBeenCalledTimes(1);
+    expect(mockEvent.stopPropagation).toHaveBeenCalledTimes(1);
+    expect(component.activeValue).toBe(DEFAULT_FILTER_VALUE);
+  });
 });

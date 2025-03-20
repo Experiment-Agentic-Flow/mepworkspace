@@ -9,6 +9,7 @@ import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/
 import { GlobalConstants } from '../../constants/global-constants';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { SystemStateManager } from '../../../../../utils/src/lib/system-state-manager.service';
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -62,15 +63,15 @@ export class SysQueGaugeFacade implements ISysQueGaugeFacade {
    * Rotates the SysQue connect with the specified angle.
    * @param angle - The angle to rotate the SysQue connect.
    */
-  public rotateSysQueConnect(angle: string): void {
-    this.gaugeService.rotateSysQueConnect(angle);
+  public rotateSysQueConnect(angle: string): Observable<any> {
+    return this.gaugeService.rotateSysQueConnect(angle);
   }
 
   /**
    * Initializes the SysQue gauge.
    */
-  public initializeSysQueGauge(): void {
-    this.gaugeService.initializeSysQueGauge();
+  public initializeSysQueGauge(): Observable<any> {
+    return this.gaugeService.initializeSysQueGauge();
   }
 
   /**

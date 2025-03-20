@@ -13,6 +13,7 @@ import { AssemblyItemQuantityCellTemplateComponent } from './assembly-item-quant
       [isGroupingApplied]="isGroupingApplied"
     ></mep-assembly-quantity-cell-template>
   </dx-data-grid>`,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [
@@ -65,9 +66,9 @@ describe('AssemblyItemQuantityCellTemplateComponent', () => {
     fixture.detectChanges();
     tick(100);
 
-    const quantityCell = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+    const quantityCell = fixture.nativeElement.querySelector('.dx-template-wrapper');
 
-    expect(quantityCell.innerText).toEqual('1.12');
+    expect(quantityCell.innerHTML).toEqual(' 1.12 ');
   }));
 
   it('should show tooltip for quantity cell', fakeAsync(() => {

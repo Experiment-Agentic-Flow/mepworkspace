@@ -19,7 +19,6 @@ describe('DebugToolsPanelComponent', () => {
 
   beforeEach(async () => {
     annotationsFacade = MockService(AnnotationsFacade, {
-      activeCanvasCommand$: EMPTY,
       annotationCount$: EMPTY,
       annotationGroups$: EMPTY,
       annotationGroupType$: EMPTY,

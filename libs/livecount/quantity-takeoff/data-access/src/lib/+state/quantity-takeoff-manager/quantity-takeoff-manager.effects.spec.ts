@@ -77,10 +77,10 @@ describe('QuantityTakeoffManagerEffects', () => {
       const effect = TestBed.inject(QuantityTakeoffManagerEffects);
       const emits = [];
       let service = TestBed.inject(QuantityTakeoffService);
-      spyOn(service, 'deleteTakeoffItem').and.returnValue(of(['item1', 'item2']));
+      jest.spyOn(service, 'deleteTakeoffItem').mockReturnValue(of(['item1', 'item2']));
 
       const store = TestBed.inject(Store) as MockStore<QuantityTakeoffItem>;
-      spyOn(store, 'select').and.callFake((selector) => {
+      jest.spyOn(store, 'select').mockImplementation((selector) => {
         if (selector === quantityTakeoffQuery.getIsTakeoffItemDeleted) {
           return of(true);
         }
@@ -89,20 +89,20 @@ describe('QuantityTakeoffManagerEffects', () => {
       effect.deleteTakeoffItem$.subscribe((action) => emits.push(action));
       actions$.next(QuantityTakeoffAction.itemDelete);
 
-      expect(emits[0]).toEqual(QuantityTakeoffAction.itemDeleteSuccess({ annotationTakeoffIds: ['item1', 'item2'] }));
+      expect(emits[0]).toEqual(QuantityTakeoffAction.itemDeleteSuccess({ quantityTakeoffIds: ['item1', 'item2'] }));
     });
 
     it('should emit error on failure', () => {
       const effect = TestBed.inject(QuantityTakeoffManagerEffects);
       const emits = [];
       const store = TestBed.inject(Store) as MockStore<QuantityTakeoffItem>;
-      spyOn(store, 'select').and.callFake((selector) => {
+      jest.spyOn(store, 'select').mockImplementation((selector) => {
         if (selector === quantityTakeoffQuery.getIsTakeoffItemDeleted) {
           return of(false);
         }
       });
       let service = TestBed.inject(QuantityTakeoffService);
-      let spy = spyOn(service, 'deleteTakeoffItem').and.returnValue(throwError('error'));
+      let spy = jest.spyOn(service, 'deleteTakeoffItem').mockReturnValue(throwError('error'));
       effect.deleteTakeoffItem$.subscribe((action) => emits.push(action));
       actions$.next(QuantityTakeoffAction.itemDelete);
 
@@ -127,14 +127,14 @@ describe('QuantityTakeoffManagerEffects', () => {
         origin: '3D Model',
         parentId: null,
       } as QuantityTakeoffItem;
-      spyOn(store, 'select').and.callFake((selector) => {
+      jest.spyOn(store, 'select').mockImplementation((selector) => {
         if (selector === quantityTakeoffQuery.getSelectedRowItem) {
           return of({ id: '1', itemDescription: 'item', itemType: 'other' });
         }
       });
 
       let service = TestBed.inject(QuantityTakeoffService);
-      spyOn(service, 'getModel3DIndicesAssociatedWithTakeoffItem').and.returnValue(of([1, 2, 3]));
+      jest.spyOn(service, 'getModel3DIndicesAssociatedWithTakeoffItem').mockReturnValue(of([1, 2, 3]));
 
       effect.highlight3DObjects$.subscribe((action) => emits.push(action));
       actions$.next(QuantityTakeoffAction.rowSelected({ value: row }));
@@ -153,14 +153,14 @@ describe('QuantityTakeoffManagerEffects', () => {
         origin: 'Varies',
         parentId: null,
       } as QuantityTakeoffItem;
-      spyOn(store, 'select').and.callFake((selector) => {
+      jest.spyOn(store, 'select').mockImplementation((selector) => {
         if (selector === quantityTakeoffQuery.getSelectedRowItem) {
           return of({ id: '1', itemDescription: 'item', itemType: 'other' });
         }
       });
 
       let service = TestBed.inject(QuantityTakeoffService);
-      spyOn(service, 'getModel3DIndicesAssociatedWithTakeoffItem').and.returnValue(of([1, 2, 3]));
+      jest.spyOn(service, 'getModel3DIndicesAssociatedWithTakeoffItem').mockReturnValue(of([1, 2, 3]));
 
       effect.highlight3DObjects$.subscribe((action) => emits.push(action));
       actions$.next(QuantityTakeoffAction.rowSelected({ value: row }));
@@ -179,14 +179,14 @@ describe('QuantityTakeoffManagerEffects', () => {
         origin: '3D Model',
         parentId: null,
       } as QuantityTakeoffItem;
-      spyOn(store, 'select').and.callFake((selector) => {
+      jest.spyOn(store, 'select').mockImplementation((selector) => {
         if (selector === quantityTakeoffQuery.getSelectedRowItem) {
           return of({ id: '1', itemDescription: 'item', itemType: 'other' });
         }
       });
 
       let service = TestBed.inject(QuantityTakeoffService);
-      spyOn(service, 'getModel3DIndicesAssociatedWithTakeoffItem').and.returnValue(throwError('error'));
+      jest.spyOn(service, 'getModel3DIndicesAssociatedWithTakeoffItem').mockReturnValue(throwError('error'));
 
       effect.highlight3DObjects$.subscribe((action) => emits.push(action));
       actions$.next(QuantityTakeoffAction.rowSelected({ value: row }));
@@ -210,7 +210,7 @@ describe('QuantityTakeoffManagerEffects', () => {
         parentId: 'id',
         model3DItemIdIndex: { idx: 1 },
       } as QuantityTakeoffItem;
-      spyOn(store, 'select').and.callFake((selector) => {
+      jest.spyOn(store, 'select').mockImplementation((selector) => {
         if (selector === quantityTakeoffQuery.getSelectedRowItem) {
           return of({ id: '1', itemDescription: 'item', itemType: 'other' });
         }
@@ -226,7 +226,7 @@ describe('QuantityTakeoffManagerEffects', () => {
       const effect = TestBed.inject(QuantityTakeoffManagerEffects);
       const emits = [];
       const store = TestBed.inject(Store) as MockStore<QuantityTakeoffItem>;
-      spyOn(store, 'select').and.callFake((selector) => {
+      jest.spyOn(store, 'select').mockImplementation((selector) => {
         if (selector === quantityTakeoffQuery.getSelectedRowItem) {
           return of(undefined);
         }
@@ -249,7 +249,7 @@ describe('QuantityTakeoffManagerEffects', () => {
         origin: 'Manual',
         parentId: 'id',
       } as QuantityTakeoffItem;
-      spyOn(store, 'select').and.callFake((selector) => {
+      jest.spyOn(store, 'select').mockImplementation((selector) => {
         if (selector === quantityTakeoffQuery.getSelectedRowItem) {
           return of({ id: '1', itemDescription: 'item', itemType: 'other' });
         }
@@ -268,13 +268,34 @@ describe('QuantityTakeoffManagerEffects', () => {
     const restoreRequest: RestoreTakeoffQuantity = { id: '1', fieldName: 'count', updatedQtyValue: '10' };
 
     let service = TestBed.inject(QuantityTakeoffService);
-    spyOn(service, 'restoreTakeoffQuantity').and.returnValue(of(true));
+    jest.spyOn(service, 'restoreTakeoffQuantity').mockReturnValue(of(true));
 
     effect.restoreQuantity$.subscribe((action) => emits.push(action));
     actions$.next(QuantityTakeoffAction.restoreQuantity({ restoreRequest }));
 
     expect(emits[0]).toEqual(QuantityTakeoffAction.restoreQuantitySuccess({ restoreStatus: true }));
   });
+
+  describe('updateItemType$', () => { 
+    it('should set the quantity takeoff ids to be deleted', () => {
+      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
+      const emits = [];
+      const updateItemTypeRequest = {
+        estimateId: 'estimateId',
+        proposedItemTypeChange : QuantityTakeoffItemType.door,
+        itemId: 'itemId',
+      };
+
+      let service = TestBed.inject(QuantityTakeoffService);
+      jest.spyOn(service, 'fetchNonApplicableQuantityTakeoffIdsByItemType').mockReturnValue(of(['id1', 'id2']));
+
+      effect.updateItemType$.subscribe((action) => emits.push(action));
+      actions$.next(QuantityTakeoffAction.updateItemType({ updateItemTypeRequest }));
+
+      expect(emits[0]).toEqual(QuantityTakeoffAction.setQuantityTakeoffIdsForDeletion({ quantityTakeoffIds: ['id1', 'id2'] }));
+    });
+  });
+
 
   describe('loadColumnOptions$', () => {
     it('should dispatch columnOptionsLoaded', () => {
@@ -286,7 +307,7 @@ describe('QuantityTakeoffManagerEffects', () => {
         defaultVisibleColumns: ['prop1,pset'],
         itemTypes: ['door', 'slab'],
       };
-      spyOn(serviceStub, 'loadColumnOptions').and.returnValue(of(columnOptions));
+      jest.spyOn(serviceStub, 'loadColumnOptions').mockReturnValue(of(columnOptions));
       effect.loadColumnOptions$.subscribe((action) => emits.push(action));
       actions$.next(QuantityTakeoffAction.loadColumnOptions({ estimateId: 'estimateId' }));
 

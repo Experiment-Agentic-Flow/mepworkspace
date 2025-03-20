@@ -1,6 +1,7 @@
 import { AssembliesHelper } from './assemblies.helper';
 import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { AssemblyItemUi, ContentListItem, MeasureType, OperationType, TopazItem, ItemRequest, CalculationBaseType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { is } from 'date-fns/locale';
 
 describe('AssembliesHelper', () => {
   describe('updateTopazAssemblyItems', () => {
@@ -16,15 +17,15 @@ describe('AssembliesHelper', () => {
             laborHours: 2,
             priceQuantity: 1,
             laborQuantity: 1,
-            catalogNumber: '',
-            color: '',
-            finish: '',
+            catalogNumber: 'catalogNumber',
+            color: 'color',
+            finish: 'finish',
             itemType: '',
-            installationType: '',
+            installationType: 'installationType',
             laborValues: undefined,
-            manufacturerName: '',
-            material: '',
-            modelSources: []
+            manufacturerName: 'manufacturerName',
+            material: 'material',
+            modelSources: [],
           },
         ],
       ];
@@ -45,6 +46,13 @@ describe('AssembliesHelper', () => {
           quantity: 0,
           frequency: 0,
           sanitizedProps: {},
+          catalogNumber: 'catalogNumber',
+          manufacturerName: 'manufacturerName',
+          installationType: 'installationType',
+          color: 'color',
+          material: 'material',
+          finish: 'finish',
+          isQuotedItem: false,
         },
       ];
 
@@ -66,11 +74,18 @@ describe('AssembliesHelper', () => {
           quantity: 0,
           frequency: 0,
           sanitizedProps: {},
+          catalogNumber: 'catalogNumber',
+          manufacturerName: 'manufacturerName',
+          installationType: 'installationType',
+          color: 'color',
+          material: 'material',
+          finish: 'finish',
+          isQuotedItem: false,
         },
       ]);
     });
   });
-  
+
   describe('updateContentListAssemblyItems', () => {
     it('should update content list items to assembly items', () => {
       const updatedContentListItems: ContentListItem[] = [
@@ -118,6 +133,13 @@ describe('AssembliesHelper', () => {
           quantity: 1,
           frequency: 1,
           sanitizedProps: {},
+          catalogNumber: 'catalogNumber',
+          manufacturerName: 'manufacturerName',
+          installationType: 'installationType',
+          color: 'color',
+          material: 'material',
+          finish: 'finish',
+          isQuotedItem: false,
         },
         {
           id: '2',
@@ -134,6 +156,13 @@ describe('AssembliesHelper', () => {
           quantity: 2,
           frequency: 2,
           sanitizedProps: {},
+          catalogNumber: 'catalogNumber',
+          manufacturerName: 'manufacturerName',
+          installationType: 'installationType',
+          color: 'color',
+          material: 'material',
+          finish: 'finish',
+          isQuotedItem: false,
         },
       ];
 
@@ -155,6 +184,13 @@ describe('AssembliesHelper', () => {
           quantity: 1,
           frequency: 1,
           sanitizedProps: {},
+          catalogNumber: undefined,
+          manufacturerName: undefined,
+          installationType: null,
+          color: null,
+          material: undefined,
+          finish: null,
+          isQuotedItem: false,
         },
         {
           id: '2',
@@ -171,6 +207,13 @@ describe('AssembliesHelper', () => {
           quantity: 2,
           frequency: 2,
           sanitizedProps: {},
+          catalogNumber: undefined,
+          manufacturerName: undefined,
+          installationType: null,
+          color: null,
+          material: undefined,
+          finish: null,
+          isQuotedItem: false,
         },
       ]);
     });
@@ -194,6 +237,13 @@ describe('AssembliesHelper', () => {
           quantity: 0,
           frequency: 0,
           sanitizedProps: {},
+          catalogNumber: 'catalogNumber',
+          manufacturerName: 'manufacturerName',
+          installationType: 'installationType',
+          color: 'color',
+          material: 'material',
+          finish: 'finish',
+          isQuotedItem: false,
         },
         {
           id: '2',
@@ -210,6 +260,13 @@ describe('AssembliesHelper', () => {
           quantity: 0,
           frequency: 0,
           sanitizedProps: {},
+          catalogNumber: 'catalogNumber',
+          manufacturerName: 'manufacturerName',
+          installationType: 'installationType',
+          color: 'color',
+          material: 'material',
+          finish: 'finish',
+          isQuotedItem: false,
         },
       ];
 
@@ -229,6 +286,13 @@ describe('AssembliesHelper', () => {
           quantity: 0,
           frequency: 0,
           sanitizedProps: {},
+          catalogNumber: 'catalogNumber',
+          manufacturerName: 'manufacturerName',
+          installationType: 'installationType',
+          color: 'color',
+          material: 'material',
+          finish: 'finish',
+          isQuotedItem: false,
         },
         {
           id: '3',
@@ -245,6 +309,13 @@ describe('AssembliesHelper', () => {
           quantity: 0,
           frequency: 0,
           sanitizedProps: {},
+          catalogNumber: 'catalogNumber',
+          manufacturerName: 'manufacturerName',
+          installationType: 'installationType',
+          color: 'color',
+          material: 'material',
+          finish: 'finish',
+          isQuotedItem: false,
         },
       ];
 
@@ -261,6 +332,7 @@ describe('AssembliesHelper', () => {
             quantity: 0,
             frequency: 0,
             sanitizedProps: {},
+            isQuotedItem: false,
           },
         },
         {
@@ -273,13 +345,14 @@ describe('AssembliesHelper', () => {
             quantity: 0,
             frequency: 0,
             sanitizedProps: {},
+            isQuotedItem: false,
           },
         },
         {
           operation: OperationType.Delete,
           itemId: '3',
           item: null,
-      },
+        },
       ]);
     });
 

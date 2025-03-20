@@ -12,11 +12,9 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/livecount/jobs/data-access/src/test.ts",
-        "tsConfig": "libs/livecount/jobs/data-access/tsconfig.spec.json",
-        "karmaConfig": "libs/livecount/jobs/data-access/karma.conf.js"
+        "jestConfig": "libs/livecount/jobs/data-access/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/livecount-jobs-data-access"]
     }

@@ -1,4 +1,5 @@
 using liveCount_e2e.Helper;
+using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Helper;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
@@ -16,6 +17,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedViews.BasicDraw
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
     private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private LinkedViewHelper _linkedViewHelper;
+    private WaitHelper _waitHelper;
 
     public BasicDrawLinkedViewsFeatureSteps
      (
@@ -25,7 +27,8 @@ namespace liveCount_e2e.Steps.Annotations.LinkedViews.BasicDraw
      DrawingRenameHelper drawingRenameHelper,
      GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage,
      GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
-     LinkedViewHelper linkedViewHelper
+     LinkedViewHelper linkedViewHelper,
+     WaitHelper waitHelper
 
      )
     {
@@ -36,6 +39,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedViews.BasicDraw
       _graphicalTakeoffAnnotationPage = graphicalTakeoffAnnotationPage;
       _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _linkedViewHelper = linkedViewHelper;
+      _waitHelper = waitHelper;
     }
 
     [Then(@"the estimator creates and accesses a linked view on a different drawing")]
@@ -45,8 +49,10 @@ namespace liveCount_e2e.Steps.Annotations.LinkedViews.BasicDraw
       PointCoords[] xyCoords1 = { new(200, 205) };
 
       _linkedViewHelper.CreateLinkedViewOnDifferentDrawing();
+      _waitHelper.PowerNap("large");
       _linkedViewHelper.VerifyLinkedViewLinkText(xyCoords, xyCoords1, "MultiPageDrawing1");
       _graphicalTakeoffAnnotationPage.ClickLinkedViewLinkText();
+      _waitHelper.PowerNap("large");
       _linkedViewHelper.VerifyContextMenuForLinkedView(300, 300);
     }
 
@@ -72,8 +78,10 @@ namespace liveCount_e2e.Steps.Annotations.LinkedViews.BasicDraw
       _canvasSetupHelper.CreateJobUploadMultipleDrawings();
       _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
       _linkedViewHelper.CreateLinkedViewOnSameDrawing();
+      _waitHelper.PowerNap("large");
       _linkedViewHelper.VerifyLinkedViewLinkText(xyCoords, xyCoords1, "MultiPageDrawing1");
       _graphicalTakeoffAnnotationPage.ClickLinkedViewLinkText();
+      _waitHelper.PowerNap("large");
       _linkedViewHelper.VerifyContextMenuForLinkedView(85, 85);
     }
   }

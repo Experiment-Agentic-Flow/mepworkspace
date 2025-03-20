@@ -1,6 +1,7 @@
 {
   "scaleChange": {
     "failedScaleChangeQuantityUpdateOnEstimateItems": "Failed to update item quantities after scale change"
-  }
+  },
+  "multipleValues": "< Multiple Values >"
 }
 

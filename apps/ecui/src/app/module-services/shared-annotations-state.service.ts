@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { EstimatesFacade, MEPEstimateDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
@@ -10,7 +11,7 @@ import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/
 import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-access';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { CanvasSettings, defaultData } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Observable, combineLatest, of } from 'rxjs';
@@ -34,6 +35,7 @@ export class SharedAnnotationStateService extends StateService {
   currentDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
   enableAddersElevation$: Observable<boolean>;
   canvasSettings$: Observable<CanvasSettings>;
+  canvasSettings: Signal<CanvasSettings>;
   isMetric$: Observable<boolean>;
   isCurrentDrawingScaleIsometric$: Observable<boolean>;
   showFlyoutForCurrentRun$ = of(false);
@@ -82,8 +84,9 @@ export class SharedAnnotationStateService extends StateService {
       map((data) => data.TruEst_DEV_ShowSourceName)
     );
     this.canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
-      map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
+      map((userSettings) => this.ensureCanvasSettings(userSettings?.canvasSettings))
     );
+    this.canvasSettings = toSignal(this.canvasSettings$);
     this.isMetric$ = of(false);
     this.isCurrentDrawingScaleIsometric$ = this.drawingsFacade.activeDrawingScale$.pipe(
       map((scale) => scale?.scaleType === ScaleType.NoScale)
@@ -94,10 +97,6 @@ export class SharedAnnotationStateService extends StateService {
     if (scale && activeDrawing) {
       this.drawingsFacade.editDrawingScale(activeDrawing.id, scale, activeDrawing.scaleId);
     }
-  }
-
-  public canDeleteLinkedAnnotations() {
-    return true;
   }
 
   handleDebugMessage(message: { action: string; actionParams: { [key: string]: any } }): void {
@@ -114,5 +113,14 @@ export class SharedAnnotationStateService extends StateService {
 
   updateCurrentAdderOrElevationValue(currentAdderOrElevationValue?: number) {
     this.annotationsFacade.updateCurrentAdderOrElevationValue(currentAdderOrElevationValue);
+  }
+
+  ensureCanvasSettings(canvasSettings: CanvasSettings): CanvasSettings {
+    if ( ! canvasSettings) {
+      canvasSettings = defaultData.canvasSettings;
+    } else if ( ! canvasSettings.polarSettings) {
+      canvasSettings.polarSettings = defaultData.canvasSettings.polarSettings;
+    }
+    return canvasSettings;
   }
 }

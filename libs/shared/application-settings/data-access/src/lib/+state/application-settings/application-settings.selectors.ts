@@ -25,20 +25,10 @@ const getRegion = createSelector(getApplicationSettings, (applicationSettings: A
 
 const getIsValidRegion = createSelector(getRegion, (region: Region) => (region == null ? false : true));
 
-const getIndustry = createSelector(getApplicationSettings, (applicationSettings: ApplicationSettings) =>
-  applicationSettings ? applicationSettings.industry : null
-);
-
-const getSelectedIndustries = createSelector(getApplicationSettings, (applicationSettings: ApplicationSettings) =>
-  applicationSettings ? applicationSettings.selectedIndustries : null
-);
-
 export const applicationSettingsQuery = {
   getApplicationSettings,
   getRegionSettings,
   getApplicationSettingsPending,
   getRegion,
   getIsValidRegion,
-  getIndustry,
-  getSelectedIndustries,
 };

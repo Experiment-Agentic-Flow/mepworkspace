@@ -4,6 +4,7 @@ import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { HcuiTakeoffAssembliesFeatureModule } from '@hcworkspace/hcui/takeoff/assemblies/feature';
+import { DesignationTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/designations/feature';
 import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/feature';
 import { HcuiTakeoffCustomItemsFeatureModule } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import { HcuiTakeoffEstimateAssembliesFeatureModule } from '@hcworkspace/hcui/takeoff/estimate-assemblies/feature';
@@ -11,7 +12,7 @@ import { HcuiTakeoffFavoritesFeatureModule } from '@hcworkspace/hcui/takeoff/fav
 import { HcuiTakeoffHvacFeatureModule } from '@hcworkspace/hcui/takeoff/hvac/feature';
 import { HcuiTakeoffLibraryFeatureModule } from '@hcworkspace/hcui/takeoff/library/feature';
 import { HcuiTakeoffRecommendedFeatureModule } from '@hcworkspace/hcui/takeoff/recommended/feature';
-import { HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
+import { HcuiWbsFeatureModule, WbsTagSelectCellTemplateComponent } from '@hcworkspace/hcui/wbs/feature';
 import { SharedContentUnifiedSearchFeatureModule } from '@hcworkspace/shared/content/unified-search/feature';
 import { SharedDrawingsFeatureModule } from '@hcworkspace/shared/estimating/drawings/feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
@@ -56,7 +57,10 @@ import { UnableToEditAssemblyPopup } from './components/unable-to-edit-assembly-
 import { EstimateTakeoffComponent } from './containers/estimate-takeoff/estimate-takeoff.component';
 import { featureScopeFactory } from './transloco.scope';
 import { TypicalDropdownComponent } from '@hcworkspace/hcui/typicals/feature';
-import { TakeoffMultipleDuplicateItemsComponent } from './components/takeoff-multiple-duplicate-items/takeoff-multiple-duplicate-items.component';
+import { TakeoffDuplicateMultipleItemsComponent } from './components/takeoff-duplicate-multiple-items/takeoff-duplicate-multiple-items.component';
+import { TakeoffAuditTrailMasterDetailFactoryComponent } from './components/takeoff-audit-trail-master-detail-factory/takeoff-audit-trail-master-detail-factory.component';
+import { TakeoffAuditTrailAssemblyDetailGridComponent } from './components/takeoff-audit-trail-assembly-detail-grid/takeoff-audit-trail-assembly-detail-grid.component';
+import { TakeoffAuditTrailTypicalDetailGridComponent } from './components/takeoff-audit-trail-typical-detail-grid/takeoff-audit-trail-typical-detail-grid.component';
 
 @NgModule({
   imports: [
@@ -103,7 +107,9 @@ import { TakeoffMultipleDuplicateItemsComponent } from './components/takeoff-mul
     DxPopupModule,
     HcuiTakeoffRecommendedFeatureModule,
     TypicalDropdownComponent,
-    TakeoffMultipleDuplicateItemsComponent
+    TakeoffDuplicateMultipleItemsComponent,
+    DesignationTakeoffSearchComponent,
+    WbsTagSelectCellTemplateComponent
   ],
   declarations: [
     EstimateTakeoffComponent,
@@ -121,6 +127,9 @@ import { TakeoffMultipleDuplicateItemsComponent } from './components/takeoff-mul
     SourceCellTemplateComponent,
     TakeoffContainerComponent,
     UnableToEditAssemblyPopup,
+    TakeoffAuditTrailMasterDetailFactoryComponent,
+    TakeoffAuditTrailAssemblyDetailGridComponent,
+    TakeoffAuditTrailTypicalDetailGridComponent
   ],
   providers: [
     TakeoffAuditTrailGridConfigFactory,

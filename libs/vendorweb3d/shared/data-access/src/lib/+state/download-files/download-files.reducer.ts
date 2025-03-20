@@ -1,12 +1,12 @@
 import { createReducer, on } from '@ngrx/store';
 import * as downloadFilesActions from './download-files.actions';
-import { DownloadFile, DownloadHistory, Paginated, ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
+import { DownloadFile, DownloadHistory, Paginated, ScreenDownloads } from '@hcworkspace/vendorweb3d/shared/model';
 import { uniqBy } from 'lodash';
 
 export const DOWNLOAD_FILES_FEATURE_KEY = 'downloadFiles';
 
 export interface Vendorweb3dDownloadFilesState {
-  downloadsList: ProductDetailsFile[];
+  downloadsList: ScreenDownloads;
   downloadHistory: Paginated<DownloadHistory>;
   downloadFiles: DownloadFile[];
   downloadCSV: string;
@@ -26,25 +26,63 @@ export const downloadFilesInitialState: Vendorweb3dDownloadFilesState = {
     pageSize: null,
     loading: true,
   },
-  downloadsList: [],
+  downloadsList: {
+    items: [],
+    screenType: null,
+    addedItemsCount: null,
+    testField: null,
+  },
+  downloadFiles: [],
+  downloadCSV: null,
+};
+
+const emptyStateCopy: Vendorweb3dDownloadFilesState = {
+  downloadHistory: {
+    items: [],
+    itemCount: null,
+    totalPages: null,
+    totalItems: null,
+    pageNumber: null,
+    pageSize: null,
+    loading: true,
+  },
+  downloadsList: {
+    items: [],
+    screenType: null,
+    addedItemsCount: null,
+    testField: null,
+  },
   downloadFiles: [],
   downloadCSV: null,
 };
 
 export const downloadFilesReducer = createReducer(
   downloadFilesInitialState,
-  on(downloadFilesActions.addDownloads, (state, { productFiles }) => ({
+  on(downloadFilesActions.updateDownloadsState, (state, { restoredState }) => ({
     ...state,
-    downloadsList: uniqBy([...state.downloadsList, ...productFiles], 'id'),
+    ...restoredState,
+  })),
+  on(downloadFilesActions.addDownloads, (state, { productFiles, screenType }) => ({
+    ...state,
+    downloadsList: {
+      ...state.downloadsList,
+      items: uniqBy([...state.downloadsList.items, ...productFiles], 'id'),
+      screenType: screenType,
+      addedItemsCount: productFiles.length,
+    },
   })),
   on(downloadFilesActions.removeDownload, (state, { productFileId }) => ({
     ...state,
-    downloadsList: state.downloadsList.filter((file) => file.id !== productFileId),
+    downloadsList: {
+      items: state.downloadsList.items.filter((file) => file.id !== productFileId),
+      screenType: state.downloadsList.screenType,
+      addedItemsCount: null,
+    },
   })),
   on(downloadFilesActions.clearDownloadsList, (state) => {
     return {
       ...state,
-      downloadsList: downloadFilesInitialState.downloadsList,
+      downloadsList: emptyStateCopy.downloadsList,
     };
   }),
   on(downloadFilesActions.loadDownloadHistory, (state) => ({
@@ -78,13 +116,13 @@ export const downloadFilesReducer = createReducer(
   on(downloadFilesActions.clearDownloadFiles, (state) => {
     return {
       ...state,
-      downloadFiles: downloadFilesInitialState.downloadFiles,
+      downloadFiles: emptyStateCopy.downloadFiles,
     };
   }),
   on(downloadFilesActions.clearDownloadsHistory, (state) => {
     return {
       ...state,
-      downloadHistory: downloadFilesInitialState.downloadHistory,
+      downloadHistory: emptyStateCopy.downloadHistory,
     };
   }),
   on(downloadFilesActions.downloadCSVSuccess, (state, { text }) => ({
@@ -96,5 +134,8 @@ export const downloadFilesReducer = createReducer(
       ...state,
       downloadCSV: null,
     };
+  }),
+  on(downloadFilesActions.resetState, () => {
+    return emptyStateCopy;
   })
 );

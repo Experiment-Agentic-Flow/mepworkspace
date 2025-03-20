@@ -15,11 +15,9 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/platform/project-files/feature/src/test.ts",
-        "tsConfig": "libs/shared/platform/project-files/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/platform/project-files/feature/karma.conf.js"
+        "jestConfig": "libs/shared/platform/project-files/feature/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-platform-project-files-feature"]
     }

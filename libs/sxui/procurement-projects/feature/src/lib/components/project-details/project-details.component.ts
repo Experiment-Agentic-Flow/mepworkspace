@@ -10,6 +10,7 @@ import { SlicePipe } from '@angular/common';
   templateUrl: './project-details.component.html',
   styleUrls: ['./project-details.component.scss'],
   providers: [SlicePipe],
+  standalone: false
 })
 export class ProjectDetailsComponent implements OnInit, OnChanges, OnDestroy {
   @Input() projectDetails: ProcurementProject;

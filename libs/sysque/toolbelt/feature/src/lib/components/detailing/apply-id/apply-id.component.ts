@@ -19,6 +19,7 @@ import { AlertStatus, IAlert } from "../../../../../../../shared/ui/src/lib/comp
   selector: 'sysque-apply-id',
   templateUrl: './apply-id.component.html',
   styleUrls: ['./apply-id.component.scss'],
+  standalone: false
 })
 export class ApplyIdComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();

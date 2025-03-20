@@ -1,13 +1,13 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ItemExplorerComponent } from './item-explorer.component';
 import {
-  GrandCostItem, ItemRow, ItemRowCollections
+  ItemRow, ItemRowCollections
 } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { of, throwError } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { /*SystemwbsesFacade, */CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { UnitsFacade, UnitOfMeasureAndMetadata, UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
+import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { UnitsFacade, UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
@@ -16,19 +16,16 @@ import {
   EstimateItemService,
   EstimateTotalsService
 } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { ItemFormCostRowComponent, ItemFormItemRowComponent, ItemFormGrandRowComponent } from '@hcworkspace/ecui/shared/components';
-import { UiCommonModule, KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
-import { WbsRowComponent } from 'libs/ecui/ui-common/src/lib/components/wbs-row/wbs-row';
-import { WbsType } from 'libs/ecui/shared/work-breakdown-structures/data-access/src/lib/models/viewmodel/wbstype';
-import { WbsTypeClients, WbsTypeDto } from 'libs/ecui/shared/work-breakdown-structures/data-access/src/lib/models/dto/wbstype';
+import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { WbsRowComponent } from '@hcworkspace/ecui/shared/components';
+import { WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { Estimate } from '../../data/Estimate';
 import { EstimateDataSource } from '../../data/EstimateDataSource';
 import { EstimateItem } from '../../data/EstimateItem';
-import { Item, CostCenter, CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { Item, CostLibraryItemService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { CostTypeTemplates } from '@hcworkspace/ecui/shared/cost-types/feature';
 import { CostType, WbsHierarchy } from '@hcworkspace/ecui/shared/estimates/feature';
-import { CostType as MockCostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { CostItem } from '../../data/CostItem'; //estimate view model
 import { Cost } from '@hcworkspace/ecui/shared/cost-library/data-access'; //cost library viewmodel
 import { LaborEquipDatabasesConfig } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
@@ -76,11 +73,6 @@ describe('ItemExplorerComponent', () => {
         return of(item);
       }
     };
-    // const systemWbsesFacadeStub = <any>{
-    //   get allSystemWbses$() {
-    //     return of([]);
-    //   }
-    // };
     const estimateTotalsServiceStub = <any>{
 
     };
@@ -118,12 +110,6 @@ describe('ItemExplorerComponent', () => {
         { provide: EstimateItemService, useFactory: () => estimateItemServiceStub },
         { provide: UnitsFacade, useFactory: () => unitsFacadeStub },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
-        //{ provide: SharedEstimateService, useFactory: () => sharedEstimateServiceStub },
-        // { provide: UnitsFacade, useFactory: () => unitsFacadeStub },
-        // {
-        //   provide: SystemwbsesFacade,
-        //   useFactory: () => systemWbsesFacadeStub
-        // },
         { provide: CostLibraryConfig, useValue: {} },
         {
           provide: EstimateTotalsService,
@@ -142,12 +128,14 @@ describe('ItemExplorerComponent', () => {
     EstimateDataSource.buildMockEstimate(estimate);
     const item = new Item();
     const wbsTypes = [];
+    const wbsHierarchies = [];
     const keyQuantityTypes = [];
     const costCenters = [];
     const formulas = [];
     const units = [];
 
     const collections: ItemRowCollections = {
+      wbsHierarchies: wbsHierarchies,
       wbsTypes: wbsTypes,
       costCenters: costCenters,
       systemCostTypes: systemCostTypes,
@@ -195,8 +183,6 @@ describe('ItemExplorerComponent', () => {
 
   it('should filterWbsTypes', () => {
     // tslint:disable-next-line: deprecation
-    //const systemWbsesFacade = TestBed.get(SystemwbsesFacade);
-
     const wbses: WbsHierarchy[] = [];
     let wbs = new WbsHierarchy("estid", '1', "code1", "name1");
     wbs.id = '1';
@@ -213,14 +199,12 @@ describe('ItemExplorerComponent', () => {
     component.wbsHierarchies = wbses;
 
     component.estimateItem = new EstimateItem('3', '3');
-    //spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(wbses));
     component.filterWbsTypes();
     expect(component.wbsTypes).toBeDefined();
   });
 
   it('should filterWbsTypes', () => {
     // tslint:disable-next-line: deprecation
-    //const systemWbsesFacade = TestBed.get(SystemwbsesFacade);
     const wbses = [];
     const wbs = new WbsHierarchy("estid", "2", "code2", "name2");
     wbs.id = '2';
@@ -231,7 +215,6 @@ describe('ItemExplorerComponent', () => {
     component.wbsHierarchies = wbses;
 
     component.estimateItem = new EstimateItem('2', '3');
-    //spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(wbses));
     component.filterWbsTypes();
     expect(wbs.clientId).not.toEqual('2');
   });
@@ -312,20 +295,6 @@ describe('ItemExplorerComponent', () => {
       fieldName: 'flags',
       values: {}
     });
-  });
-
-  xit('else part with ngOnInit', () => {
-    // tslint:disable-next-line: deprecation
-    //const systemWbsesFacade = TestBed.get(SystemwbsesFacade);
-    //spyOnProperty(systemWbsesFacade, 'allSystemWbses$', 'get').and.returnValue(of(undefined));
-
-    // tslint:disable-next-line: deprecation
-    // const unitsFacade = TestBed.get(UnitsFacade);
-    // const unit = new UnitOfMeasureAndMetadata();
-    // unit.uom = [new UnitDto()];
-    // const spy3 = spyOnProperty(unitsFacade, 'allUnitOfMeasureAndMetadata$', 'get').and.returnValue(of(unit));
-    // component.ngOnInit();
-    // expect(spy3).toHaveBeenCalled();
   });
 
   it('should set estimate item', () => {

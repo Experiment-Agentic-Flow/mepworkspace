@@ -1,45 +1,42 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { DrawingCompareMode } from '@hcworkspace/shared/estimating/annotations/model';
-import { ManualAlignStep } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { map } from 'rxjs';
+import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
+import { DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
 
 @Component({
   selector: 'mep-compare-drawings-toolbar',
   templateUrl: './compare-drawings-toolbar.component.html',
   styleUrls: ['./compare-drawings-toolbar.component.scss'],
+  standalone: false
 })
 export class CompareDrawingsToolbarComponent {
-  @Input() originalDrawingName: string;
-  @Input() revisedDrawingName: string;
-  @Input() drawingCompareMode: DrawingCompareMode;
   @Input() isInManualAlignMode: boolean;
-  @Input() isInRealignMode: boolean;
-  @Input() manualAlignStep: ManualAlignStep;
   @Input() isNextBtnDisabled: boolean;
   @Input() canCopyAllAnnotations: boolean;
 
   @Output() cancelDrawingCompareMode = new EventEmitter<void>();
-  @Output() activateManualAlignMode = new EventEmitter<void>();
   @Output() manualAlignCancel = new EventEmitter<void>();
-  @Output() manualAlignNext = new EventEmitter<void>();
   @Output() copyAllAnnotations = new EventEmitter<void>();
   @Output() saveOverlay = new EventEmitter<void>();
   @Output() realignDrawingOverlay = new EventEmitter<void>();
 
+  readonly drawingCompareConfig = this.drawingCompareFacade.drawingCompareConfig;
+  readonly DrawingCompareContextType = DrawingCompareContextType;
+  readonly drawingCompareActiveContext = this.drawingCompareFacade.activeContext;
+
   constructor(
-    private annotationsFacade: AnnotationsFacade
+    private annotationsFacade: AnnotationsFacade,
+    private drawingCompareFacade: DrawingCompareFacade
   ) {}
 
-  DrawingCompareMode: any = DrawingCompareMode;
   isAutoAlignComplete$ = this.annotationsFacade.isAutoAlignComplete$;
 
   get showCopyAllAnnotationsButton() {
-    return !this.isInManualAlignMode && !this.isInRealignMode && this.canCopyAllAnnotations
+    return !this.isInManualAlignMode && !this.drawingCompareConfig().realignMode && this.canCopyAllAnnotations;
   }
 
   get showSaveOverlayButton() {
-    return !this.isInManualAlignMode && !this.isInRealignMode;
+    return !this.isInManualAlignMode && !this.drawingCompareConfig().realignMode;
   }
 
   get saveOverlayButtonIsPrimary() {
@@ -59,11 +56,15 @@ export class CompareDrawingsToolbarComponent {
   }
 
   onManualAlignNext(): void {
-    this.manualAlignNext.emit();
+    if (this.drawingCompareActiveContext().type === DrawingCompareContextType.AlignmentManualStep1) {
+      this.drawingCompareFacade.manualAlignStep2();
+    } else {
+      this.drawingCompareFacade.closeContext();
+    }
   }
 
   beginManualAlignment(): void {
-    this.activateManualAlignMode.emit();
+    this.drawingCompareFacade.manualAlignStep1();
   }
 
   onCopyAllAnnotations() {

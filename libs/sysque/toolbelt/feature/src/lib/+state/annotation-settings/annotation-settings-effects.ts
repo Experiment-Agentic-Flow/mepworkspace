@@ -21,12 +21,15 @@ import {
   SaveAnnotationSettingsToXmlFile,
   SaveAnnotationSettingsToXmlFileSuccess,
 } from './annotation-settings-actions';
-import { concatMap, map, of } from 'rxjs';
+import { concatMap, from, map } from 'rxjs';
 import { AnnotationSettingsService } from '../../../../../utils/src/lib/sysque-backend/annotation-settings.service';
 
 @Injectable()
 export class AnnotationSettingsEffects {
-  constructor(private readonly actions$: Actions, private annotationSettingService: AnnotationSettingsService) {}
+  constructor(
+    private readonly actions$: Actions,
+    private annotationSettingService: AnnotationSettingsService
+  ) {}
 
   getAnnotationSettings$ = createEffect(() => {
     return this.actions$.pipe(
@@ -44,7 +47,7 @@ export class AnnotationSettingsEffects {
       ofType(SaveAnnotationSettingsToXmlFile),
       concatMap((action) => {
         this.annotationSettingService.saveAnnotationSettings(action.annotationSettings);
-        return of(SaveAnnotationSettingsToXmlFileSuccess({ response: 'OK' }));
+        return from([SaveAnnotationSettingsToXmlFileSuccess({ response: 'OK' })]);
       })
     );
   });
@@ -98,7 +101,7 @@ export class AnnotationSettingsEffects {
       ofType(ApplyData),
       concatMap((action) => {
         this.annotationSettingService.applyData(action.selectedTab);
-        return of(ApplyDataSuccess({ response: 'OK' }));
+        return from([ApplyDataSuccess({ response: 'OK' })]);
       })
     );
   });

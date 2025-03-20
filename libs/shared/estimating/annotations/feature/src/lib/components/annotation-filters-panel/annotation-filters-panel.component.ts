@@ -10,6 +10,7 @@ import { map, takeUntil } from 'rxjs/operators';
   selector: 'mep-annotation-filters-panel',
   templateUrl: './annotation-filters-panel.component.html',
   styleUrls: ['./annotation-filters-panel.component.scss'],
+  standalone: false
 })
 export class AnnotationFiltersPanelComponent implements OnInit, OnDestroy {
   baseFilters: AnnotationFilterState;

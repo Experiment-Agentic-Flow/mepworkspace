@@ -9,7 +9,8 @@ import { takeUntil } from 'rxjs/operators';
   selector: 'mep-custom-items-takeoff-detail',
   templateUrl: './custom-items-takeoff-detail.component.html',
   styleUrls: ['./custom-items-takeoff-detail.component.scss'],
-  providers: [CustomItemsTakeoffDetailFacade]
+  providers: [CustomItemsTakeoffDetailFacade],
+  standalone: false
 })
 export class CustomItemsTakeoffDetailComponent implements OnInit, OnDestroy {
   @Input() takeoffForm: FormGroup;

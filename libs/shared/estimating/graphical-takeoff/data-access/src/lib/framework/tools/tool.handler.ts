@@ -21,13 +21,12 @@ export abstract class CanvasToolHandler {
   onKeyDown?(ev: IEvent): void;
   onKeyUp?(ev: IEvent): void;
   endRun?(args?: { continueRun?: boolean; notify?: boolean }): void;
-  cancelRun?(args: { isExternal?: boolean }): CancelRunData;
+  abstract cancelRun(args: { isExternal?: boolean }): CancelRunData;
   undoInRun?(): void;
   onObjectModified?(): void;
   setElevation?(args: { elevation: number }): void;
   onPathCreated?(args: { path: fabric.Path }): void;
   calculateCalibration?(): void;
-  cleanupCalibration?(): void;
 
   isActive(methodName?: string): boolean {
     return !ActiveMode.isPanning && this.sharedGraphicalTakeoffFacade.canvasMode() !== MODES.pan;

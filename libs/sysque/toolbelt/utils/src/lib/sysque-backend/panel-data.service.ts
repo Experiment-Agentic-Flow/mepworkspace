@@ -26,7 +26,7 @@ export class PanelDataService {
     return from<Promise<boolean>>(this.messageHandler.sendRequestAsync('OnCloseWindow'));
   }
 
-  public changeDialogDimensions(height: number) {
+  public changeDialogDimensions(height: number): Observable<string> {
     this.messageHandler.sendRequestAsync('ChangeDialogDimensions', [height]);
     return of('OK');
   }

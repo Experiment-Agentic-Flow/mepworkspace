@@ -2,7 +2,7 @@ import { Component, Inject, OnInit } from '@angular/core';
 import { QuantityTakeoffApi } from '@hcworkspace/livecount/quantity-takeoff/api';
 import { Objects3DIdentifier } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { Subject, combineLatest } from 'rxjs';
-import { takeUntil, withLatestFrom } from 'rxjs/operators';
+import { takeUntil, withLatestFrom, filter } from 'rxjs/operators';
 import { connect, getConnectEmbedUrl } from 'trimble-connect-workspace-api';
 import { ConnectViewerStateService } from '../../application-services/connect-viewer-state.service';
 import { ConnectViewerConfig } from '../../config/connect-viewer.config';
@@ -14,6 +14,7 @@ export const workspaceAPI = {
   selector: 'connect-viewer',
   templateUrl: './connect-viewer.component.html',
   styleUrls: ['./connect-viewer.component.scss'],
+  standalone: false
 })
 export class ConnectViewerComponent implements OnInit {
   public connectToken: string;
@@ -30,6 +31,19 @@ export class ConnectViewerComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+
+    this.stateService.accessToken$
+    .pipe(
+      filter((token) => token !== undefined),
+      takeUntil(this.unsubscribe$)
+    )
+    .subscribe(async (token) => {
+      this.connectToken = token;
+      if (this.wsApi) {
+        await this.wsApi.embed.setTokens({ accessToken: this.connectToken });
+      }
+    });
+
     combineLatest([
       this.stateService.selectedConnectFileId$,
       this.stateService.selectedProjectId$,

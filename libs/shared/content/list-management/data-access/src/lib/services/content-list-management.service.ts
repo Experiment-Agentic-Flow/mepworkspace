@@ -56,11 +56,19 @@ export class ContentListManagementService {
     );
   }
 
-  loadLists(categories: string[], parentId: string = undefined): Observable<ContentList[]> {
+  loadLists(
+    categories: string[],
+    parentId: string = undefined,
+    orderBy: string = undefined
+  ): Observable<ContentList[]> {
     const queryParams = new URLSearchParams();
     categories.forEach((category) => queryParams.append('categories', category));
     if (parentId) {
       queryParams.append('parentId', parentId);
+    }
+
+    if (orderBy) {
+      queryParams.append('orderBy', orderBy);
     }
 
     return this.httpClient.get<ContentList[]>(
@@ -72,10 +80,19 @@ export class ContentListManagementService {
     return this.httpClient.delete<boolean>(`${this.listManagementBaseURI}/contentlist/lists/${listId}`);
   }
 
-  moveList(listId: string, newParentId: string): Observable<void> {
-    const body = [{ op: 'replace', path: '/parentId', value: newParentId }];
+  moveList(
+    listId: string,
+    lowerBoundId?: string,
+    upperBoundId?: string,
+    destinationListId?: string
+  ): Observable<void> {
+    const body = {
+      lowerBoundId,
+      upperBoundId,
+      destinationListId,
+    };
 
-    return this.httpClient.patch<void>(`${this.listManagementBaseURI}/contentlist/lists/${listId}`, body);
+    return this.httpClient.post<void>(`${this.listManagementBaseURI}/contentlist/lists/${listId}/move`, body);
   }
 
   renameList(listId: string, newDescription: string): Observable<boolean> {
@@ -84,15 +101,24 @@ export class ContentListManagementService {
     return this.httpClient.patch<boolean>(`${this.listManagementBaseURI}/contentlist/lists/${listId}`, body);
   }
 
-  loadListItems(listId: string, sourceFilters: string[] = []): Observable<ContentListItem[]> {
-    let queryParams = '';
+  loadListItems(listId: string, sourceFilters: string[] = [], orderBy?: string): Observable<ContentListItem[]> {
+    const queryParams = new URLSearchParams();
+    sourceFilters.forEach((filter) => queryParams.append('sourceFilters', `${encodeURIComponent(filter)}`));
 
-    if (sourceFilters.length > 0) {
-      queryParams = '?' + sourceFilters.map((filter) => `sourceFilters=${encodeURIComponent(filter)}`).join('&');
+    if (!!orderBy) {
+      queryParams.append('orderBy', orderBy);
     }
 
     return this.httpClient
-      .get<{ data: ContentListItem[] }>(`${this.listManagementBaseURI}/contentlist/lists/${listId}/items${queryParams}`)
+      .get<{
+        data: ContentListItem[];
+      }>(`${this.listManagementBaseURI}/contentlist/lists/${listId}/items?${queryParams.toString()}`)
+      .pipe(map((response) => response.data));
+  }
+
+  loadSanitizedListItems(): Observable<ContentListItem[]> {
+    return this.httpClient
+      .get<{ data: ContentListItem[] }>(`${this.listManagementBaseURI}/contentlist/items/sanitized`)
       .pipe(map((response) => response.data));
   }
 
@@ -127,6 +153,24 @@ export class ContentListManagementService {
 
   sanitizedItemsCount() {
     return this.httpClient.get<number>(`${this.listManagementBaseURI}/contentlist/items/sanitizedcount`);
+  }
+
+  acceptAllSanitizedItems(categories: string[]): Observable<boolean> {
+    const body = { categories };
+
+    return this.httpClient.post<boolean>(
+      `${this.listManagementBaseURI}/contentlist/items/unsetSanitizedProperties`,
+      body
+    );
+  }
+
+  moveListItem(itemId: string, lowerBoundId?: string, upperBoundId?: string): Observable<void> {
+    const body = {
+      lowerBoundId,
+      upperBoundId,
+    };
+
+    return this.httpClient.post<void>(`${this.listManagementBaseURI}/contentlist/items/${itemId}/move`, body);
   }
 
   private generatePatchOperationsFromPartial(partial: any, basePath: string = ''): any[] {

@@ -41,7 +41,6 @@ describe('NavigationStateService', () => {
           useFactory: () =>
             MockService(FeatureFlagsApi, {
               featureFlagData$: EMPTY,
-              featureLMP$: EMPTY,
               isEmsV4$: of(false),
             }),
         },
@@ -99,35 +98,6 @@ describe('NavigationStateService', () => {
     const subject = TestBed.inject(NavigationStateService);
 
     expect(subject.companyName$).toBeObservable(cold('a', { a: undefined }));
-  });
-
-  it('should set showMyTrimbleAccountMenuLink to true by default when lmpURL is defined in environment file', () => {
-    const subject = TestBed.inject(NavigationStateService);
-    subject.showMyTrimbleAccountMenuLink$.subscribe((res) => {
-      expect(res).toBeTruthy();
-    });
-  });
-
-  [
-    { uri: environment.lmpURI, isEmsv4: false, licenseType: LicenseType.EmsPooled },
-    { uri: environment.lmpURI, isEmsv4: true, licenseType: LicenseType.EmsPooled },
-    { uri: environment.lmpURI, isEmsv4: false, licenseType: LicenseType.EmsNamed },
-    { uri: environment.lmpURI, isEmsv4: false, licenseType: LicenseType.Unknown },
-    { uri: environment.myTrimbleURI, isEmsv4: true, licenseType: LicenseType.EmsNamed },
-    { uri: environment.myTrimbleURI, isEmsv4: true, licenseType: LicenseType.Unknown },
-  ].forEach(({ uri, isEmsv4, licenseType }) => {
-    it(`should set myTrimbleAccountURI to ${uri} when licenseType is ${licenseType} and isEmsv4 is ${isEmsv4}`, () => {
-      const licenseFacade = TestBed.inject(LicenseFacade);
-      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-      featureFlagsApi.featureLMP$ = cold('a', { a: true });
-      featureFlagsApi.isEmsV4$ = of(isEmsv4);
-      licenseFacade.license$ = of(<any>{ licenseType: licenseType });
-
-      const subject = TestBed.inject(NavigationStateService);
-      subject.myTrimbleAccountURI$.subscribe((link) => {
-        expect(link).toBe(uri);
-      });
-    });
   });
 
   [true, false].forEach((hasIdToken) => {

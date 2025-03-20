@@ -33,7 +33,7 @@ describe('RenameDrawingComponent', () => {
       const fixture = TestBed.createComponent(RenameDrawingMenuComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      const emitSpy = spyOn(component.selectedOption, 'emit');
+      const emitSpy = jest.spyOn(component.selectedOption, 'emit');
 
       const autoRenameMenuItem = fixture.debugElement.query(By.css('#autoRenameMenuItem'))
         .nativeElement as HTMLButtonElement;
@@ -48,7 +48,7 @@ describe('RenameDrawingComponent', () => {
       const fixture = TestBed.createComponent(RenameDrawingMenuComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
-      const emitSpy = spyOn(component.selectedOption, 'emit');
+      const emitSpy = jest.spyOn(component.selectedOption, 'emit');
 
       const manualRenameMenuItem = fixture.debugElement.query(By.css('#manualRenameMenuItem'))
         .nativeElement as HTMLButtonElement;

@@ -1,0 +1,140 @@
+import { CommonModule } from '@angular/common';
+import { Component, computed, ElementRef, inject, input, signal, ViewChild, WritableSignal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
+import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { WbsFacade } from '@hcworkspace/hcui/wbs/data-access';
+import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
+import { TranslocoModule } from '@ngneat/transloco';
+import { DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
+import { filter, Subject, withLatestFrom } from 'rxjs';
+import { CreateWbsTagComponent } from '../create-wbs-tag/create-wbs-tag.component';
+
+@Component({
+  selector: 'mep-wbs-tag-select',
+  standalone: true,
+  imports: [
+    FormsModule,
+    CommonModule,
+    NgSelectModule,
+    NgSelectComponent,
+    DxTooltipModule,
+    DxTemplateModule,
+    TranslocoModule,
+    CreateWbsTagComponent,
+  ],
+  templateUrl: './wbs-tag-select.component.html',
+  styleUrl: './wbs-tag-select.component.scss',
+})
+export class WbsTagSelectComponent {
+  @ViewChild('ngSelect') ngSelect: NgSelectComponent;
+  @ViewChild('txtSearch') txtSearch!: ElementRef;
+  private wbsFacade = inject(WbsFacade);
+
+  readonly MULTIPLE_VALUES = 'Multiple Values';
+  readonly noWbsTagsFoundText = input<string>('');
+  readonly wbsTree = input<Partial<WorkBreakdownTree>>({});
+  readonly useSuggestedTags = input<boolean>(false);
+  readonly isSimpleMode = input<boolean>(false); // used to determine whether is in edit mode from grid
+
+  searchText: WritableSignal<string> = signal('');
+  isCreateWbsPopupVisible = signal(false);
+  readonly unsubscribe$ = new Subject<void>();
+
+  constructor() {
+    this.wbsFacade.createNodeSuccess$
+      .pipe(
+        withLatestFrom(this.wbsFacade.lastCreatedNode$),
+        filter(([_, node]) => !!node && node.treeId === this.wbsTree().id),
+        takeUntilDestroyed()
+      )
+      .subscribe(([_, node]) => {
+        this.onTagChanged(node);
+      });
+  }
+
+  private readonly wbsTags = computed<WbsNode[]>(() => {
+    const tags = this.wbsFacade.wbsNodes().filter((tag) => tag.treeId === this.wbsTree().id);
+    return this.trimValues(tags);
+  });
+
+  readonly selectedTag = computed<WbsNodeExtended>(() => {
+    const tag = this.useSuggestedTags()
+      ? this.wbsFacade.suggestedTags()?.find((tag) => tag.treeId === this.wbsTree().id)
+      : this.wbsFacade.selectedTags()?.find((tag) => tag.treeId === this.wbsTree().id);
+
+    return tag || ({ treeId: this.wbsTree().id, treeName: this.wbsTree().name } as WbsNodeExtended);
+  });
+
+  readonly isClearIconVisible = computed<boolean>(() => {
+    return !!this.selectedTag()?.nodeName;
+  });
+
+  readonly filteredWbsTags = computed<WbsNode[]>(() => {
+    const searchTerm = this.searchText()?.toLowerCase();
+    return this.wbsTags().filter((tag) => tag.nodeName.toLowerCase().includes(searchTerm));
+  });
+
+  onSearchTextChanged(searchText) {
+    this.searchText.set(searchText);
+  }
+
+  onClearSearch() {
+    this.searchText.set('');
+  }
+
+  onClose() {
+    this.searchText.set('');
+  }
+
+  onTagChanged(selectedWbsTag: WbsNode) {
+    let newSelection: WbsNodeExtended;
+    if (!selectedWbsTag) {
+      newSelection = { treeId: this.wbsTree().id, treeName: this.wbsTree().name } as WbsNodeExtended;
+    } else {
+      if (selectedWbsTag.treeId === this.wbsTree().id) {
+        newSelection = {
+          ...selectedWbsTag,
+          treeName: this.wbsTree().name,
+        } as WbsNodeExtended;
+      }
+    }
+
+    let updatedTags = this.useSuggestedTags() ? this.wbsFacade.suggestedTags() : this.wbsFacade.selectedTags();
+
+    if (!updatedTags.find((tag) => tag.treeId === newSelection.treeId)) {
+      updatedTags = [...updatedTags, newSelection];
+    } else {
+      updatedTags = updatedTags.map((tag) => (tag.treeId === newSelection.treeId ? newSelection : tag));
+    }
+
+    this.useSuggestedTags()
+      ? this.wbsFacade.setSuggestedTags(updatedTags)
+      : this.wbsFacade.setSelectedTags(updatedTags);
+  }
+
+  onCreateNewTagClick() {
+    this.isCreateWbsPopupVisible.set(true);
+    this.wbsFacade.categoryWbsTagId.set(this.selectedTag().treeId);
+    this.ngSelect.close();
+  }
+
+  closeCreateNewTagPopUp() {
+    this.isCreateWbsPopupVisible.set(false);
+  }
+
+  private trimValues(wbsNodes: WbsNode[]): WbsNode[] {
+    return wbsNodes.map((tag) => ({
+      ...tag,
+      nodeName: tag.nodeName.trim(),
+    }));
+  }
+
+  onOpenWbsSelect() {
+    setTimeout(() => {
+      if (this.txtSearch) {
+        this.txtSearch.nativeElement.focus();
+      }
+    }, 100);
+  }
+}

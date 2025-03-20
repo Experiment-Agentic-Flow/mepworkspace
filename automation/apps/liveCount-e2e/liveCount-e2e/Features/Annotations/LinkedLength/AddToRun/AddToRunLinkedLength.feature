@@ -4,8 +4,6 @@ Feature: Add To Run Linked Length Annotation
 @addToRun
 Scenario: Draw linked length annotation by Add to Run using context menu
   Given the estimator for <regionIndustry> has logged in
-  And the estimator creates a new <unitOfMeasure> job
-  And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws three segment linked length annotation on default layer with default style 
   And the estimator activates add to run by context menu
   And the estimator draws additional segment
@@ -18,8 +16,6 @@ Scenario: Draw linked length annotation by Add to Run using context menu
 @addToRun
 Scenario: Draw linked length annotation by Add to Run using shortcut key
   Given the estimator for <regionIndustry> has logged in
-  And the estimator creates a new <unitOfMeasure> job
-  And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws three segment linked length annotation on default layer with default style 
   And the estimator activates add to run by shortcut key
   Then the estimator validates the Annotation Properties Side Panel for linked length increased by add to run 
@@ -31,8 +27,6 @@ Scenario: Draw linked length annotation by Add to Run using shortcut key
 @addToRunCancel
 Scenario: Cancel Add to Run linked length draw by undo
   Given the estimator for <regionIndustry> has logged in
-  And the estimator creates a new <unitOfMeasure> job
-  And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws three segment linked length annotation on default layer with default style  
   And the estimator activates add to run by context menu
   And the estimator draws additional segment and remains in draw operation
@@ -46,8 +40,6 @@ Scenario: Cancel Add to Run linked length draw by undo
 @addToRunCancel
 Scenario: Cancel Add to Run linked length draw by annotation toolbar
   Given the estimator for <regionIndustry> has logged in
-  And the estimator creates a new <unitOfMeasure> job
-  And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws three segment linked length annotation on default layer with default style  
   And the estimator activates add to run by context menu
   And the estimator draws additional segment and remains in draw operation
@@ -61,8 +53,6 @@ Scenario: Cancel Add to Run linked length draw by annotation toolbar
 @addToRunCancel
 Scenario: Cancel Add to Run linked length draw by context menu
   Given the estimator for <regionIndustry> has logged in
-  And the estimator creates a new <unitOfMeasure> job
-  And the estimator uploads the drawing and set <unitOfMeasure> scale
   When the estimator draws three segment linked length annotation on default layer with default style   
   And the estimator activates add to run by context menu
   And the estimator draws additional segment and remains in draw operation

@@ -10,5 +10,9 @@ describe('Undefined', () => {
 
     expect(Undefined.toValue(undefined, 0)).toEqual(0);
     expect(Undefined.toValue(1, 0)).toEqual(1);
+
+    expect(Undefined.toFalse(undefined)).toEqual(false);
+    expect(Undefined.toFalse(false)).toEqual(false);
+    expect(Undefined.toFalse(true)).toEqual(true);
   });
 });

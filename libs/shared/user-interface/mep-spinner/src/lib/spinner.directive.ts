@@ -2,6 +2,7 @@ import { Directive, Input, Renderer2, ElementRef, OnChanges, SimpleChanges } fro
 
 @Directive({
   selector: '[mepSpinner]',
+  standalone: false
 })
 export class SpinnerDirective implements OnChanges {
   constructor(elementRef: ElementRef, private renderer: Renderer2) {

@@ -6,13 +6,12 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
 import { EditFormulaComponent } from './edit-formula.component';
-//import { FormulaService } from '../../services/formula.service';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { FormulaEngineService } from '@hcworkspace/ecui/shared/formula-engine/data-access';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
-import { FormulaMetaData, Variable } from '@hcworkspace/ecui/shared/formulas/model';
+import { FormulaDefinitionChanges, FormulaMetaData, Variable } from '@hcworkspace/ecui/shared/formulas/model';
 import { UnitDto, UnitOfMeasureAndMetadata, UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { BsConfirmModalComponent, FormulaDefinitionChanges, UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { BsConfirmModalComponent, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 
 describe('EditFormulaComponent', () => {
   let component: EditFormulaComponent;
@@ -26,15 +25,6 @@ describe('EditFormulaComponent', () => {
   unit = new UnitDto();
   unit.code = 'meter';
   const unitsFromUnitRepository = units.uom.map(dto => new UnitWithCode(dto.code, undefined));
-
-//   units.uom.push(unit);
-
-//   const unitsFacadeStub = <any>{
-//     get allUnitOfMeasureAndMetadata$() {
-//       return of(units);
-//     },
-//     loadAllUnitOfMeasureAndMetadata() {}
-//   };
 
   const unitRepositoryStub = <any>{
     getUnits: () => {
@@ -208,7 +198,7 @@ describe('EditFormulaComponent', () => {
 
     //change variable1 name
     let event = { fieldName: 'name', oldValue: "", newValue: 'test' };
-    component.onChangeVariable(event);
+    component.onChangedVariable(event);
     expect(component.formula.variables[0].name).toBe("test");
 
     //select variable2
@@ -217,7 +207,7 @@ describe('EditFormulaComponent', () => {
 
     //change variable2 name
     event = { fieldName: 'name', oldValue: "", newValue: 'test2' };
-    component.onChangeVariable(event);
+    component.onChangedVariable(event);
     expect(component.formula.variables[1].name).toBe("test2");
 
     //select variable1
@@ -226,12 +216,12 @@ describe('EditFormulaComponent', () => {
 
     //change variable1 unit
     event = { fieldName: 'unit', oldValue: "", newValue: 'each' };
-    component.onChangeVariable(event);
+    component.onChangedVariable(event);
     expect(component.formula.variables[0].unit).toBe("each");
 
     //change variable1 maximum
     const event2 = { fieldName: 'maximum', oldValue: 0, newValue: 24 };
-    component.onChangeVariable(event2);
+    component.onChangedVariable(event2);
     expect(component.formula.variables[0].maximum).toBe(24);
 
     //change order

@@ -1,24 +1,29 @@
-import { Component, Input } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Observable, of } from 'rxjs';
-import { CloseoutStateService } from '../../../application-services/closeout-state.service';
-
+import { NEVER, Observable, of } from 'rxjs';
 import { EstimateCloseoutFinalPricingComponent } from './estimate-closeout-final-pricing.component';
-@Component({ template: '', selector: 'mep-finalmaster' })
+import { MockService } from 'ng-mocks';
+import { Component, Input } from '@angular/core';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+
+@Component({
+  selector: 'mep-finalmaster', 
+  template: '',
+  standalone: false
+})
 class DirectLaborMockComponent {
   @Input() currencySymbol$: Observable<string>;
 }
+
 describe('EstimateCloseoutFinalPricingComponent', () => {
-  const closeoutStateService = <any>{
-    get currency$() {
-      return of();
-    },
-  };
+  let estimatesApi: EstimatesApi;
 
   beforeEach(() => {
+    estimatesApi = MockService(EstimatesApi);
+    estimatesApi.currency$ = NEVER;
+
     TestBed.configureTestingModule({
       declarations: [EstimateCloseoutFinalPricingComponent, DirectLaborMockComponent],
-      providers: [{ provide: CloseoutStateService, useFactory: () => closeoutStateService }],
+      providers: [{ provide: EstimatesApi, useValue: estimatesApi }],
     }).compileComponents();
   });
 
@@ -30,8 +35,7 @@ describe('EstimateCloseoutFinalPricingComponent', () => {
   });
 
   it('should return the currency coming from the state service', () => {
-    const stateService = TestBed.inject(CloseoutStateService);
-    spyOnProperty(stateService, 'currency$').and.returnValue(of('USD'));
+    estimatesApi.currency$ = of('USD');
 
     const fixture = TestBed.createComponent(EstimateCloseoutFinalPricingComponent);
     const component = fixture.componentInstance;

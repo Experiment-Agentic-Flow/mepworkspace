@@ -2,6 +2,7 @@ using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.Pages.Estimates;
 using hcui_e2e.Pages.ItemLibrary;
+using hcui_e2e.Pages.NavigationMenu;
 using hcui_e2e.Pages.Summary;
 using hcui_e2e.TestData;
 using MEP.automation.core.Pages;
@@ -10,6 +11,7 @@ using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Xunit;
 
 namespace hcui_e2e.Helpers.AssertHelper
@@ -19,18 +21,20 @@ namespace hcui_e2e.Helpers.AssertHelper
     private AuditTrailPage _auditTrailPage;
     private ContentSearchPage _contentSearchPage;
     private EstimatesPage _estimatesPage;
-    private int index = 0;
-    private int[] xyCoords = { 0, 0, 500, 0 };
+    private int[] xyCoords = { 0, 0, 348, 0 };
     private ItemsPage _itemsPage;
+    private NavigationMenuPage _navigationMenuPage;
     private ProjectFields projectFields = JsonConvert.DeserializeObject<List<ProjectFields>>(File.ReadAllText(@"../../../TestData/ProjectData.json"))[0];
     private ProjectHelper _projectHelper;
     private Spinners _spinner;
     private SummaryPage _summaryPage;
+    private int index = 0;
 
-    public AssertHelper(AuditTrailPage auditTrailPage, ProjectHelper projectHelper, SummaryPage summaryPage, ItemsPage ItemsPage, Spinners spinner, ContentSearchPage contentSearchPage, EstimatesPage estimatesPage)
+    public AssertHelper(AuditTrailPage auditTrailPage, NavigationMenuPage navigationMenuPage, ProjectHelper projectHelper, SummaryPage summaryPage, ItemsPage ItemsPage, Spinners spinner, ContentSearchPage contentSearchPage, EstimatesPage estimatesPage)
     {
       _auditTrailPage = auditTrailPage;
       _contentSearchPage = contentSearchPage;
+      _navigationMenuPage = navigationMenuPage;
       _projectHelper = projectHelper;
       _spinner = spinner;
       _itemsPage = ItemsPage;
@@ -47,123 +51,308 @@ namespace hcui_e2e.Helpers.AssertHelper
       _projectHelper.DeleteAllProjects();
     }
 
-    public void AssertHelper_AuditTrailGrid(string regionIndustry, EstimateLineItemData estimateLineItemData, int lineItemRowindex, bool companyWBS = false, string wbsTag = "WBS", bool scrollRequired = true)
+    public void AssertHelper_AuditTrailGrid(
+      string regionIndustry,
+      EstimateLineItemData estimateLineItemData,
+      int lineItemRowIndex,
+      bool companyWBS = false,
+      string wbsTag = "WBS",
+      bool scrollRequired = true,bool typicalGraphical=false)
     {
-      Assert.Equal(estimateLineItemData.CatalogNumber, _auditTrailPage.ReturnTextForCatalogNumber(lineItemRowindex));
-      Assert.Equal(estimateLineItemData.ItemDescription, _auditTrailPage.ReturnTextForItemDescription(lineItemRowindex));
+      var assertionFailures = new List<string>();
+
+      void AddFailure(string propertyName, string expected, string actual)
+      {
+        assertionFailures.Add($"{propertyName} mismatch | Expected: {expected}, Actual: {actual}");
+      }
+
+      void AssertEqual(string propertyName, string expected, string actual)
+      {
+        try
+        {
+          Assert.Equal(expected, actual);
+        }
+        catch (Exception)
+        {
+          AddFailure(propertyName, expected, actual);
+        }
+      }
+
+      AssertEqual("Catalog Number", estimateLineItemData.CatalogNumber, _auditTrailPage.ReturnTextForCatalogNumber(lineItemRowIndex));
+      AssertEqual("Item Description", estimateLineItemData.ItemDescription, _auditTrailPage.ReturnTextForItemDescription(lineItemRowIndex));
+
       if (!(regionIndustry == Hooks.RegionHooks.RegionIndustry.CHElec.ToString() || regionIndustry == Hooks.RegionHooks.RegionIndustry.CHMech.ToString()))
       {
-        Assert.Equal(estimateLineItemData.Size, _auditTrailPage.ReturnTextForSize(lineItemRowindex));
+        AssertEqual("Size", estimateLineItemData.Size, _auditTrailPage.ReturnTextForSize(lineItemRowIndex));
       }
-      Assert.Equal(estimateLineItemData.Manufacturer, _auditTrailPage.ReturnTextForManufacturer(lineItemRowindex));
 
-      Assert.Equal(estimateLineItemData.Drawing, _auditTrailPage.ReturnTextForDrawing(lineItemRowindex));
-
-      if (scrollRequired)
+      AssertEqual("Drawing", estimateLineItemData.Drawing, _auditTrailPage.ReturnTextForDrawing(lineItemRowIndex));
+      if(!typicalGraphical)
       {
-        _auditTrailPage.ClickScrollBar(estimateLineItemData.Drawing == "No drawing" ? index : index + 1);
-        _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
+        if (scrollRequired)
+        {
+          if (lineItemRowIndex == 0)
+          {
+            _auditTrailPage.ClickScrollBar(estimateLineItemData.Drawing == "No drawing" ? lineItemRowIndex : lineItemRowIndex + 1);
+            _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
+          }
+          else
+          {
+            if (lineItemRowIndex != 0 && estimateLineItemData.Drawing == "No drawing")
+            {
+              _auditTrailPage.ClickScrollBar(index);
+              _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
+            }
+          }
+        }
+      }
+      else
+      {
+        if (scrollRequired)
+        {
+          _auditTrailPage.ClickScrollBar(index : index + 1);
+          _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
+        }
       }
 
       if (estimateLineItemData.MeasureType == "Count Based")
       {
-        Assert.Equal(estimateLineItemData.Count, _auditTrailPage.ReturnTextForCount(lineItemRowindex));
+        AssertEqual("Count", estimateLineItemData.Count, _auditTrailPage.ReturnTextForCount(lineItemRowIndex));
       }
       else if (estimateLineItemData.MeasureType == "Length Based")
       {
-        Assert.Equal(estimateLineItemData.Length, _auditTrailPage.ReturnTextForLength(lineItemRowindex));
+        AssertEqual("Length", estimateLineItemData.Length, _auditTrailPage.ReturnTextForLength(lineItemRowIndex));
       }
       else
       {
-        Assert.Equal(estimateLineItemData.Count, _auditTrailPage.ReturnTextForCount(lineItemRowindex));
-        Assert.Equal(estimateLineItemData.Length, _auditTrailPage.ReturnTextForLength(lineItemRowindex));
+        AssertEqual("Count", estimateLineItemData.Count, _auditTrailPage.ReturnTextForCount(lineItemRowIndex));
+        AssertEqual("Length", estimateLineItemData.Length, _auditTrailPage.ReturnTextForLength(lineItemRowIndex));
       }
+
       if (!string.IsNullOrEmpty(estimateLineItemData.Area))
       {
-        Assert.Equal(estimateLineItemData.Area, _auditTrailPage.ReturnTextForArea(lineItemRowindex));
+        AssertEqual("Area", estimateLineItemData.Area, _auditTrailPage.ReturnTextForArea(lineItemRowIndex));
       }
+
+      if (!string.IsNullOrEmpty(estimateLineItemData.Manufacturer))
+      {
+        AssertEqual("Manufacturer", estimateLineItemData.Manufacturer, _auditTrailPage.ReturnTextForManufacturer(lineItemRowIndex));
+      }
+
       if (companyWBS)
       {
-        Assert.Equal(wbsTag, _auditTrailPage.ReturnTextForArea(lineItemRowindex));
+        AssertEqual("WBS", wbsTag, _auditTrailPage.ReturnTextForArea(lineItemRowIndex));
       }
-      Assert.Equal(estimateLineItemData.Price, _auditTrailPage.ReturnTextForPrice(lineItemRowindex));
-      Assert.Equal(estimateLineItemData.DiscountMultiplier, _auditTrailPage.ReturnTextForDiscountMultiplier(lineItemRowindex));
-      Assert.Equal(estimateLineItemData.NetPrice, _auditTrailPage.ReturnTextForNetPrice(lineItemRowindex));
-      Assert.Equal(estimateLineItemData.Labor, _auditTrailPage.ReturnTextForLaborHrs(lineItemRowindex));
-      Assert.Equal(estimateLineItemData.PriceUnit, _auditTrailPage.ReturnTextForPriceUnit(lineItemRowindex));
-      Assert.Equal(estimateLineItemData.LaborUnit, _auditTrailPage.ReturnTextForLaborUnit(lineItemRowindex));
-      Assert.Equal(estimateLineItemData.TotalPrice, _auditTrailPage.ReturnTextForTotalPrice(lineItemRowindex));
-      Assert.Equal(estimateLineItemData.TotalLabor, _auditTrailPage.ReturnTextForTotalLaborHrs(lineItemRowindex));
-      Assert.Equal(estimateLineItemData.Origin, _auditTrailPage.ReturnTextForOrigin(lineItemRowindex));
-      Assert.Equal(estimateLineItemData.Source, _auditTrailPage.ReturnTextForSource(lineItemRowindex));
+
+      AssertEqual("Price", estimateLineItemData.Price, _auditTrailPage.ReturnTextForPrice(lineItemRowIndex));
+      AssertEqual("Discount Multiplier", estimateLineItemData.DiscountMultiplier, _auditTrailPage.ReturnTextForDiscountMultiplier(lineItemRowIndex));
+      AssertEqual("Net Price", estimateLineItemData.NetPrice, _auditTrailPage.ReturnTextForNetPrice(lineItemRowIndex));
+      AssertEqual("Labor", estimateLineItemData.Labor, _auditTrailPage.ReturnTextForLaborHrs(lineItemRowIndex));
+      AssertEqual("Price Unit", estimateLineItemData.PriceUnit, _auditTrailPage.ReturnTextForPriceUnit(lineItemRowIndex));
+      AssertEqual("Labor Unit", estimateLineItemData.LaborUnit, _auditTrailPage.ReturnTextForLaborUnit(lineItemRowIndex));
+      AssertEqual("Total Price", estimateLineItemData.TotalPrice, _auditTrailPage.ReturnTextForTotalPrice(lineItemRowIndex));
+      AssertEqual("Total Labor", estimateLineItemData.TotalLabor, _auditTrailPage.ReturnTextForTotalLaborHrs(lineItemRowIndex));
+      AssertEqual("Origin", estimateLineItemData.Origin, _auditTrailPage.ReturnTextForOrigin(lineItemRowIndex));
+      AssertEqual("Source", estimateLineItemData.Source, _auditTrailPage.ReturnTextForSource(lineItemRowIndex));
+      if (scrollRequired&& typicalGraphical)
+      {
+        _auditTrailPage.ClickScrollBar(index : index + 1);
+        _auditTrailPage.MoveSummaryScrollbarToLeft(xyCoords);
+      }
+      if (assertionFailures.Any())
+      {
+        throw new AggregateException("One or more assertion errors occurred:", assertionFailures.Select(f => new Exception(f)));
+      }
     }
 
     public void AssertHelper_SummaryGrid(EstimateLineItemData summaryGridData, int lineItemRowindex, bool scrollRequired = false)
     {
-      Assert.Equal(summaryGridData.ItemType, _summaryPage.ReturnTextForItemType(lineItemRowindex));
-      Assert.Equal(summaryGridData.CatalogNumber, _summaryPage.ReturnTextForCatalogNumber(lineItemRowindex));
-      Assert.Equal(summaryGridData.ItemDescription, _summaryPage.ReturnTextForItemDescription(lineItemRowindex));
-      Assert.Equal(summaryGridData.Size, _summaryPage.ReturnTextForSizeString(lineItemRowindex));
-      Assert.Equal(summaryGridData.Manufacturer, _summaryPage.ReturnTextForManufacturer(lineItemRowindex));
-      Assert.Equal(summaryGridData.Supplier, _summaryPage.ReturnTextForSupplier(lineItemRowindex));
-      Assert.Equal(summaryGridData.QuoteRequest, _summaryPage.ReturnTextForQuotes(lineItemRowindex));
-      Assert.Equal(summaryGridData.Quantity, _summaryPage.ReturnTextForQuantity(lineItemRowindex));
-      Assert.Equal(summaryGridData.Price, _summaryPage.ReturnTextForUnitPrice(lineItemRowindex));
-      Assert.Equal(summaryGridData.DiscountMultiplier, _summaryPage.ReturnTextForDiscountMultiplier(lineItemRowindex));
-      Assert.Equal(summaryGridData.NetPrice, _summaryPage.ReturnTextForNetPrice(lineItemRowindex));
+      var assertionFailures = new List<string>();
+
+      void AddFailure(string propertyName, string expected, string actual)
+      {
+        assertionFailures.Add($"{propertyName} mismatch | Expected: {expected}, Actual: {actual}");
+      }
+
+      void AssertEqual(string propertyName, string expected, string actual)
+      {
+        try
+        {
+          Assert.Equal(expected, actual);
+        }
+        catch (Exception)
+        {
+          AddFailure(propertyName, expected, actual);
+        }
+      }
+
+      AssertEqual("Item Type", summaryGridData.ItemType, _summaryPage.ReturnTextForItemType(lineItemRowindex));
+      AssertEqual("Catalog Number", summaryGridData.CatalogNumber, _summaryPage.ReturnTextForCatalogNumber(lineItemRowindex));
+      AssertEqual("Item Description", summaryGridData.ItemDescription, _summaryPage.ReturnTextForItemDescription(lineItemRowindex));
+      AssertEqual("Size", summaryGridData.Size, _summaryPage.ReturnTextForSizeString(lineItemRowindex));
+      AssertEqual("Manufacturer", summaryGridData.Manufacturer, _summaryPage.ReturnTextForManufacturer(lineItemRowindex));
+      AssertEqual("Supplier", summaryGridData.Supplier, _summaryPage.ReturnTextForSupplier(lineItemRowindex));
+      AssertEqual("Quote Request", summaryGridData.QuoteRequest, _summaryPage.ReturnTextForQuotes(lineItemRowindex));
+      AssertEqual("Quantity", summaryGridData.Quantity, _summaryPage.ReturnTextForQuantity(lineItemRowindex));
+      AssertEqual("Price", summaryGridData.Price, _summaryPage.ReturnTextForUnitPrice(lineItemRowindex));
+      AssertEqual("Discount Multiplier", summaryGridData.DiscountMultiplier, _summaryPage.ReturnTextForDiscountMultiplier(lineItemRowindex));
+      AssertEqual("Net Price", summaryGridData.NetPrice, _summaryPage.ReturnTextForNetPrice(lineItemRowindex));
+
       if (scrollRequired)
       {
         _summaryPage.MoveSummaryScrollbarToRight(xyCoords);
       }
-      Assert.Equal(summaryGridData.Labor, _summaryPage.ReturnTextForLabor(lineItemRowindex));
-      Assert.Equal(summaryGridData.PriceUnit, _summaryPage.ReturnTextForPriceQuantity(lineItemRowindex));
-      Assert.Equal(summaryGridData.LaborUnit, _summaryPage.ReturnTextForLaborQuantity(lineItemRowindex));
-      Assert.Equal(summaryGridData.TotalPrice, _summaryPage.ReturnTextForTotalPrice(lineItemRowindex));
-      Assert.Equal(summaryGridData.TotalLabor, _summaryPage.ReturnTextForTotalLabor(lineItemRowindex));
+
+      AssertEqual("Labor", summaryGridData.Labor, _summaryPage.ReturnTextForLabor(lineItemRowindex));
+      AssertEqual("Price Unit", summaryGridData.PriceUnit, _summaryPage.ReturnTextForPriceQuantity(lineItemRowindex));
+      AssertEqual("Labor Unit", summaryGridData.LaborUnit, _summaryPage.ReturnTextForLaborQuantity(lineItemRowindex));
+      AssertEqual("Total Price", summaryGridData.TotalPrice, _summaryPage.ReturnTextForTotalPrice(lineItemRowindex));
+      AssertEqual("Total Labor", summaryGridData.TotalLabor, _summaryPage.ReturnTextForTotalLabor(lineItemRowindex));
+
+      if (assertionFailures.Any())
+      {
+        throw new AggregateException("One or more assertion errors occurred:", assertionFailures.Select(f => new Exception(f)));
+      }
     }
 
     public void AssertSummaryGridWithGrouping(EstimateLineItemData summaryGridData, int index)
     {
-      Assert.Equal(summaryGridData.DrawingName, _summaryPage.ReturnTextForDrawingFilter(index));
+      var assertionFailures = new List<string>();
+
+      void AddFailure(string propertyName, string expected, string actual)
+      {
+        assertionFailures.Add($"{propertyName} mismatch | Expected: {expected}, Actual: {actual}");
+      }
+
+      void AssertEqual(string propertyName, string expected, string actual)
+      {
+        try
+        {
+          Assert.Equal(expected, actual);
+        }
+        catch (Exception)
+        {
+          AddFailure(propertyName, expected, actual);
+        }
+      }
+
+      AssertEqual("Drawing Name", summaryGridData.DrawingName, _summaryPage.ReturnTextForDrawingFilter(index));
 
       int totalPriceIndex = index + index;
       int laborIndex = totalPriceIndex + 1;
 
-      Assert.Equal(summaryGridData.TotalPrice, _summaryPage.ReturnTextForTotalPriceWithGrouping(totalPriceIndex));
-      Assert.Equal(summaryGridData.TotalLabor, _summaryPage.ReturnTextForTotalLaboreWithGrouping(laborIndex));
+      AssertEqual("Total Price", summaryGridData.TotalPrice, _summaryPage.ReturnTextForTotalPriceWithGrouping(totalPriceIndex));
+      AssertEqual("Total Labor", summaryGridData.TotalLabor, _summaryPage.ReturnTextForTotalLaboreWithGrouping(laborIndex));
+
+      if (assertionFailures.Any())
+      {
+        throw new AggregateException("One or more assertion errors occurred:", assertionFailures.Select(f => new Exception(f)));
+      }
     }
 
     public void AssertSummaryGridWithItemTypeGrouping(EstimateLineItemData summaryGridData, int index)
     {
-      Assert.Equal(summaryGridData.ItemType, _summaryPage.ReturnTextForItemTypeFilter(index));
+      var assertionFailures = new List<string>();
+
+      void AddFailure(string propertyName, string expected, string actual)
+      {
+        assertionFailures.Add($"{propertyName} mismatch | Expected: {expected}, Actual: {actual}");
+      }
+
+      void AssertEqual(string propertyName, string expected, string actual)
+      {
+        try
+        {
+          Assert.Equal(expected, actual);
+        }
+        catch (Exception)
+        {
+          AddFailure(propertyName, expected, actual);
+        }
+      }
+
+      AssertEqual("Item Type", summaryGridData.ItemType, _summaryPage.ReturnTextForItemTypeFilter(index));
 
       int totalPriceIndex = index + index;
       int laborIndex = totalPriceIndex + 1;
 
-      Assert.Equal(summaryGridData.TotalPrice, _summaryPage.ReturnTextForTotalPriceWithGrouping(totalPriceIndex));
-      Assert.Equal(summaryGridData.TotalLabor, _summaryPage.ReturnTextForTotalLaboreWithGrouping(laborIndex));
+      AssertEqual("Total Price", summaryGridData.TotalPrice, _summaryPage.ReturnTextForTotalPriceWithGrouping(totalPriceIndex));
+      AssertEqual("Total Labor", summaryGridData.TotalLabor, _summaryPage.ReturnTextForTotalLaboreWithGrouping(laborIndex));
+
+      if (assertionFailures.Any())
+      {
+        throw new AggregateException("One or more assertion errors occurred:", assertionFailures.Select(f => new Exception(f)));
+      }
     }
 
     public void AssertSummaryGridWithManufacturerGrouping(EstimateLineItemData summaryGridData, int index)
     {
-      Assert.Equal(summaryGridData.Manufacturer, _summaryPage.ReturnTextForManufacturerFilter(index));
+      var assertionFailures = new List<string>();
+
+      void AddFailure(string propertyName, string expected, string actual)
+      {
+        assertionFailures.Add($"{propertyName} mismatch | Expected: {expected}, Actual: {actual}");
+      }
+
+      void AssertEqual(string propertyName, string expected, string actual)
+      {
+        try
+        {
+          Assert.Equal(expected, actual);
+        }
+        catch (Exception)
+        {
+          AddFailure(propertyName, expected, actual);
+        }
+      }
+
+      AssertEqual("Manufacturer", summaryGridData.Manufacturer, _summaryPage.ReturnTextForManufacturerFilter(index));
 
       int totalPriceIndex = index + index;
       int laborIndex = totalPriceIndex + 1;
 
-      Assert.Equal(summaryGridData.TotalPrice, _summaryPage.ReturnTextForTotalPriceWithGrouping(totalPriceIndex));
-      Assert.Equal(summaryGridData.TotalLabor, _summaryPage.ReturnTextForTotalLaboreWithGrouping(laborIndex));
+      AssertEqual("Total Price", summaryGridData.TotalPrice, _summaryPage.ReturnTextForTotalPriceWithGrouping(totalPriceIndex));
+      AssertEqual("Total Labor", summaryGridData.TotalLabor, _summaryPage.ReturnTextForTotalLaboreWithGrouping(laborIndex));
+
+      if (assertionFailures.Any())
+      {
+        throw new AggregateException("One or more assertion errors occurred:", assertionFailures.Select(f => new Exception(f)));
+      }
     }
 
     public void AssertSummaryGridWithMaterialGrouping(EstimateLineItemData summaryGridData, int index)
     {
-      Assert.Equal(summaryGridData.Material, _summaryPage.ReturnTextForMaterialFilter(index));
+      var assertionFailures = new List<string>();
+
+      void AddFailure(string propertyName, string expected, string actual)
+      {
+        assertionFailures.Add($"{propertyName} mismatch | Expected: {expected}, Actual: {actual}");
+      }
+
+      void AssertEqual(string propertyName, string expected, string actual)
+      {
+        try
+        {
+          Assert.Equal(expected, actual);
+        }
+        catch (Exception)
+        {
+          AddFailure(propertyName, expected, actual);
+        }
+      }
+
+      AssertEqual("Material", summaryGridData.Material, _summaryPage.ReturnTextForMaterialFilter(index));
 
       int totalPriceIndex = index + index;
       int laborIndex = totalPriceIndex + 1;
 
-      Assert.Equal(summaryGridData.TotalPrice, _summaryPage.ReturnTextForTotalPriceWithGrouping(totalPriceIndex));
-      Assert.Equal(summaryGridData.TotalLabor, _summaryPage.ReturnTextForTotalLaboreWithGrouping(laborIndex));
+      AssertEqual("Total Price", summaryGridData.TotalPrice, _summaryPage.ReturnTextForTotalPriceWithGrouping(totalPriceIndex));
+      AssertEqual("Total Labor", summaryGridData.TotalLabor, _summaryPage.ReturnTextForTotalLaboreWithGrouping(laborIndex));
+
+      if (assertionFailures.Any())
+      {
+        throw new AggregateException("One or more assertion errors occurred:", assertionFailures.Select(f => new Exception(f)));
+      }
     }
 
     public void VerifyEstimateLineItemDataInTheAuditTrailAndTearDown(string regionIndustry, EstimateLineItemData estimateLineItemData, int lineItemRowIndex)
@@ -187,53 +376,270 @@ namespace hcui_e2e.Helpers.AssertHelper
 
     public void AssertAllEstimatesGrid(CreateEstimateDataModel estimateGridData, int estimateIndex)
     {
-      Assert.Equal(estimateGridData.EstimateName + "_" + DateTime.Now.ToString("yyyyMMddHH"), _estimatesPage.ReturnTextForEstimateName(estimateIndex));
-      Assert.Equal(projectFields.Name, _estimatesPage.ReturnTextForProjectName(estimateIndex));
-      Assert.Equal(estimateGridData.Status, _estimatesPage.ReturnTextForEstimateStatus(estimateIndex));
-      Assert.Equal(DateTime.Today.ToString("MM/dd/yyyy"), _estimatesPage.ReturnTextForEstimateSubmitDateTime(estimateIndex));
+      var assertionFailures = new List<string>();
+
+      void AddFailure(string propertyName, string expected, string actual)
+      {
+        assertionFailures.Add($"{propertyName} mismatch | Expected: {expected}, Actual: {actual}");
+      }
+
+      void AssertEqual(string propertyName, string expected, string actual)
+      {
+        try
+        {
+          Assert.Equal(expected, actual);
+        }
+        catch (Exception)
+        {
+          AddFailure(propertyName, expected, actual);
+        }
+      }
+
+      AssertEqual("Estimate Name", estimateGridData.EstimateName + "_" + DateTime.Now.ToString("yyyyMMddHH"), _estimatesPage.ReturnTextForEstimateName(estimateIndex));
+      AssertEqual("Project Name", projectFields.Name, _estimatesPage.ReturnTextForProjectName(estimateIndex));
+      AssertEqual("Status", estimateGridData.Status, _estimatesPage.ReturnTextForEstimateStatus(estimateIndex));
+      AssertEqual("Submit Date", DateTime.Today.ToString("MM/dd/yyyy"), _estimatesPage.ReturnTextForEstimateSubmitDateTime(estimateIndex));
+
+      if (assertionFailures.Any())
+      {
+        throw new AggregateException("One or more assertion errors occurred:", assertionFailures.Select(f => new Exception(f)));
+      }
     }
 
     public void AssertEstimateGrid(CreateEstimateDataModel estimateGridData, int estimateIndex)
     {
-      Assert.Equal(estimateGridData.EstimateName + "_" + DateTime.Now.ToString("yyyyMMddHH"), _estimatesPage.ReturnTextForEstimateName(estimateIndex));
-      Assert.Equal(estimateGridData.EstimateId + "_" + DateTime.Now.ToString("yyyyMMddHH"), _estimatesPage.ReturnTextForEstimateId(estimateIndex));
-      Assert.Equal(estimateGridData.Status, _estimatesPage.ReturnTextForEstimateStatus(estimateIndex));
-      Assert.Equal(estimateGridData.Industry, _estimatesPage.ReturnTextForEstimateIndustry(estimateIndex));
-      Assert.Equal(DateTime.Today.ToString("MM/dd/yyyy"), _estimatesPage.ReturnTextForEstimateSubmitDateTime(estimateIndex));
+      var assertionFailures = new List<string>();
+
+      void AddFailure(string propertyName, string expected, string actual)
+      {
+        assertionFailures.Add($"{propertyName} mismatch | Expected: {expected}, Actual: {actual}");
+      }
+
+      void AssertEqual(string propertyName, string expected, string actual)
+      {
+        try
+        {
+          Assert.Equal(expected, actual);
+        }
+        catch (Exception)
+        {
+          AddFailure(propertyName, expected, actual);
+        }
+      }
+
+      AssertEqual("Estimate Name", estimateGridData.EstimateName + "_" + DateTime.Now.ToString("yyyyMMddHH"), _estimatesPage.ReturnTextForEstimateName(estimateIndex));
+      AssertEqual("Estimate ID", estimateGridData.EstimateId + "_" + DateTime.Now.ToString("yyyyMMddHH"), _estimatesPage.ReturnTextForEstimateId(estimateIndex));
+      AssertEqual("Status", estimateGridData.Status, _estimatesPage.ReturnTextForEstimateStatus(estimateIndex));
+      AssertEqual("Industry", estimateGridData.Industry, _estimatesPage.ReturnTextForEstimateIndustry(estimateIndex));
+      AssertEqual("Submit Date", DateTime.Today.ToString("MM/dd/yyyy"), _estimatesPage.ReturnTextForEstimateSubmitDateTime(estimateIndex));
+
+      if (assertionFailures.Any())
+      {
+        throw new AggregateException("One or more assertion errors occurred:", assertionFailures.Select(f => new Exception(f)));
+      }
     }
 
     public void AssertEstimateAssembliesGrid(string estimateAssemblyName)
     {
-      Assert.Equal(estimateAssemblyName, _contentSearchPage.ReturnTextForEstimateAssembliesDescription());
-      Assert.Contains(DateTime.Today.ToString("MM/dd/yyyy"), _contentSearchPage.ReturnTextForEstimateAssembliesCreatedDate());
-      Assert.Contains(DateTime.Today.ToString("MM/dd/yyyy"), _contentSearchPage.ReturnTextForEstimateAssembliesModifiedDate());
+      var assertionFailures = new List<string>();
+
+      void AddFailure(string propertyName, string expected, string actual)
+      {
+        assertionFailures.Add($"{propertyName} mismatch | Expected: {expected}, Actual: {actual}");
+      }
+
+      void AssertEqual(string propertyName, string expected, string actual, bool compareDateOnly = false)
+      {
+        try
+        {
+          if (compareDateOnly)
+          {
+            var expectedDate = DateTime.Parse(expected).Date;
+            var actualDate = DateTime.Parse(actual).Date;
+
+            if (expectedDate != actualDate)
+            {
+              AddFailure(propertyName, expectedDate.ToString("MM/dd/yyyy"), actualDate.ToString("MM/dd/yyyy"));
+            }
+          }
+          else
+          {
+            Assert.Equal(expected, actual);
+          }
+        }
+        catch (Exception)
+        {
+          AddFailure(propertyName, expected, actual);
+        }
+      }
+      AssertEqual("Assemblies Description", estimateAssemblyName, _contentSearchPage.ReturnTextForEstimateAssembliesDescription());
+      AssertEqual(
+          "Created Date",
+          DateTime.Today.ToString("MM/dd/yyyy"),
+          _contentSearchPage.ReturnTextForEstimateAssembliesCreatedDate(),
+          compareDateOnly: true
+      );
+      AssertEqual(
+          "Modified Date",
+          DateTime.Today.ToString("MM/dd/yyyy"),
+          _contentSearchPage.ReturnTextForEstimateAssembliesModifiedDate(),
+          compareDateOnly: true
+      );
+      if (assertionFailures.Any())
+      {
+        throw new AggregateException("One or more assertion errors occurred:", assertionFailures.Select(f => new Exception(f)));
+      }
     }
 
     public void AssertItemsGrid(EstimateLineItemData estimateLineItemData, int lineItemRowindex)
     {
-      Assert.Equal(estimateLineItemData.CatalogNumber, _itemsPage.ReturnTextForCatalogNumber(lineItemRowindex));
+      var assertionFailures = new List<string>();
 
-      Assert.Equal(estimateLineItemData.ItemDescription, _itemsPage.ReturnTextForItemDescription(lineItemRowindex));
+      void AddFailure(string propertyName, string expected, string actual)
+      {
+        assertionFailures.Add($"{propertyName} mismatch | Expected: {expected}, Actual: {actual}");
+      }
 
-      Assert.Equal(estimateLineItemData.Size, _itemsPage.ReturnTextForSize(lineItemRowindex));
+      void AssertEqual(string propertyName, string expected, string actual)
+      {
+        try
+        {
+          Assert.Equal(expected, actual);
+        }
+        catch (Exception)
+        {
+          AddFailure(propertyName, expected, actual);
+        }
+      }
 
-      Assert.Equal(estimateLineItemData.Material, _itemsPage.ReturnTextForMaterial(lineItemRowindex));
-
-      Assert.Equal(estimateLineItemData.ItemType, _itemsPage.ReturnTextForItemType(lineItemRowindex));
-
-      Assert.Equal(estimateLineItemData.Manufacturer, _itemsPage.ReturnTextForManufacturer(lineItemRowindex));
-
-      Assert.Equal(estimateLineItemData.Price, _itemsPage.ReturnTextForPrice(lineItemRowindex));
-
-      Assert.Equal(estimateLineItemData.PriceUnit, _itemsPage.ReturnTextForPriceUnit(lineItemRowindex));
-
-      Assert.Equal(estimateLineItemData.Labor, _itemsPage.ReturnTextForLabor(lineItemRowindex));
-
-      Assert.Equal(estimateLineItemData.LaborUnit, _itemsPage.ReturnTextForLaborUnit(lineItemRowindex));
-
-      Assert.Equal(estimateLineItemData.MeasureType, _itemsPage.ReturnTextForTakeoffBase(lineItemRowindex));
+      AssertEqual("Catalog Number", estimateLineItemData.CatalogNumber, _itemsPage.ReturnTextForCatalogNumber(lineItemRowindex));
+      AssertEqual("Item Description", estimateLineItemData.ItemDescription, _itemsPage.ReturnTextForItemDescription(lineItemRowindex));
+      AssertEqual("Size", estimateLineItemData.Size, _itemsPage.ReturnTextForSize(lineItemRowindex));
+      AssertEqual("Material", estimateLineItemData.Material, _itemsPage.ReturnTextForMaterial(lineItemRowindex));
+      AssertEqual("Item Type", estimateLineItemData.ItemType, _itemsPage.ReturnTextForItemType(lineItemRowindex));
+      AssertEqual("Manufacturer", estimateLineItemData.Manufacturer, _itemsPage.ReturnTextForManufacturer(lineItemRowindex));
+      AssertEqual("Price", estimateLineItemData.Price, _itemsPage.ReturnTextForPrice(lineItemRowindex));
+      AssertEqual("Price Unit", estimateLineItemData.PriceUnit, _itemsPage.ReturnTextForPriceUnit(lineItemRowindex));
+      AssertEqual("Labor", estimateLineItemData.Labor, _itemsPage.ReturnTextForLabor(lineItemRowindex));
+      AssertEqual("Labor Unit", estimateLineItemData.LaborUnit, _itemsPage.ReturnTextForLaborUnit(lineItemRowindex));
+      AssertEqual("Measure Type", estimateLineItemData.MeasureType, _itemsPage.ReturnTextForTakeoffBase(lineItemRowindex));
 
       _itemsPage.IsCreateItemButtonEnabled();
+
+      if (assertionFailures.Any())
+      {
+        throw new AggregateException("One or more assertion errors occurred:", assertionFailures.Select(f => new Exception(f)));
+      }
+    }
+
+    // This method is for handling any number of row pairs, whether it's a single row or multiple rows being duplicated.
+    public void AssertDuplicatedRowsMatchOriginals(List<int> originalRowIndices, List<int> duplicateRowIndices)
+    {
+      if (originalRowIndices.Count != duplicateRowIndices.Count)
+        throw new ArgumentException("The number of original rows and duplicated rows must be the same.");
+
+      var propertyGetters = new Func<int, string>[] {
+        _auditTrailPage.ReturnTextForCatalogNumber,
+        _auditTrailPage.ReturnTextForItemDescription,
+        _auditTrailPage.ReturnTextForSize,
+        _auditTrailPage.ReturnTextForManufacturer,
+        _auditTrailPage.ReturnTextForArea,
+        _auditTrailPage.ReturnTextForPhase,
+        _auditTrailPage.ReturnTextForSystem,
+        _auditTrailPage.ReturnTextForDrawing,
+        _auditTrailPage.ReturnTextForCount,
+        _auditTrailPage.ReturnTextForLength,
+        _auditTrailPage.ReturnTextForPrice,
+        _auditTrailPage.ReturnTextForDiscountMultiplier,
+        _auditTrailPage.ReturnTextForNetPrice,
+        _auditTrailPage.ReturnTextForLaborHrs,
+        _auditTrailPage.ReturnTextForPriceUnit,
+        _auditTrailPage.ReturnTextForLaborUnit,
+        _auditTrailPage.ReturnTextForTotalPrice,
+        _auditTrailPage.ReturnTextForTotalLaborHrs,
+        _auditTrailPage.ReturnTextForOrigin,
+        _auditTrailPage.ReturnTextForSource
+    };
+
+      for (int i = 0; i < originalRowIndices.Count; i++)
+      {
+        int originalRowIndex = originalRowIndices[i];
+        int duplicateRowIndex = duplicateRowIndices[i];
+
+        foreach (var propertyGetter in propertyGetters)
+        {
+          Assert.Equal(propertyGetter(originalRowIndex), propertyGetter(duplicateRowIndex));
+        }
+      }
+    }
+
+    public void AssertHelper_TypicalItems_SummaryGrid(EstimateLineItemData summaryGridData, int lineItemRowindex, bool scrollRequired = false)
+    {
+      var assertionFailures = new List<string>();
+      int[] xyCoords1 = { 0, 0, 500, 0 };
+
+      void AddFailure(string propertyName, string expected, string actual)
+      {
+        assertionFailures.Add($"{propertyName} mismatch | Expected: {expected}, Actual: {actual}");
+      }
+
+      void AssertEqual(string propertyName, string expected, string actual)
+      {
+        try
+        {
+          Assert.Equal(expected, actual);
+        }
+        catch (Exception)
+        {
+          AddFailure(propertyName, expected, actual);
+        }
+      }
+      AssertEqual("Item Type", summaryGridData.ItemType, _summaryPage.ReturnTextForItemType(lineItemRowindex));
+      AssertEqual("Catalog Number", summaryGridData.CatalogNumber, _summaryPage.ReturnTextForCatalogNumber(lineItemRowindex));
+      AssertEqual("Item Description", summaryGridData.ItemDescription, _summaryPage.ReturnTextForItemDescription(lineItemRowindex));
+      AssertEqual("Size", summaryGridData.Size, _summaryPage.ReturnTextForSizeString(lineItemRowindex));
+      AssertEqual("Manufacturer", summaryGridData.Manufacturer, _summaryPage.ReturnTextForManufacturer(lineItemRowindex));
+      AssertEqual("Supplier", summaryGridData.Supplier, _summaryPage.ReturnTextForSupplier(lineItemRowindex));
+      AssertEqual("Quote Request", summaryGridData.QuoteRequest, _summaryPage.ReturnTextForQuotes(lineItemRowindex));
+      if (scrollRequired)
+      {
+        _summaryPage.MoveSummaryScrollbarToRight(xyCoords1);
+      }
+      AssertEqual("Quantity", summaryGridData.Quantity, _summaryPage.ReturnTextForQuantity(lineItemRowindex));
+      AssertEqual("Price", summaryGridData.Price, _summaryPage.ReturnTextForUnitPrice(lineItemRowindex));
+      AssertEqual("Discount Multiplier", summaryGridData.DiscountMultiplier, _summaryPage.ReturnTextForDiscountMultiplier(lineItemRowindex));
+      AssertEqual("Net Price", summaryGridData.NetPrice, _summaryPage.ReturnTextForNetPrice(lineItemRowindex));
+      AssertEqual("Labor", summaryGridData.Labor, _summaryPage.ReturnTextForLabor(lineItemRowindex));
+      AssertEqual("Price Unit", summaryGridData.PriceUnit, _summaryPage.ReturnTextForPriceQuantity(lineItemRowindex));
+      AssertEqual("Labor Unit", summaryGridData.LaborUnit, _summaryPage.ReturnTextForLaborQuantity(lineItemRowindex));
+      AssertEqual("Total Price", summaryGridData.TotalPrice, _summaryPage.ReturnTextForTotalPrice(lineItemRowindex));
+      AssertEqual("Total Labor", summaryGridData.TotalLabor, _summaryPage.ReturnTextForTotalLabor(lineItemRowindex));
+      if (scrollRequired)
+      {
+        _summaryPage.MoveSummaryScrollbarToLeft(xyCoords1);
+      }
+      if (assertionFailures.Any())
+      {
+        throw new AggregateException("One or more assertion errors occurred:", assertionFailures.Select(f => new Exception(f)));
+      }
+    }
+
+    public void VerifyCompanyValuesAreUpdatedWithUserValuesInSummmary(string regionIndustry, EstimateLineItemData userValueData, bool graphicalTakeOff = false)
+    {
+      AssertHelper_SummaryGrid(userValueData, 0);
+      Assert.Equal(userValueData.TotalPriceInFooter, _summaryPage.ReturnTotalPriceInFooter());
+      Assert.Equal(userValueData.TotalLabor, _summaryPage.ReturnTotalLaborInFooter());
+
+      if (graphicalTakeOff)
+      {
+        _navigationMenuPage.ClickTakeoffGraphicalLink();
+      }
+      else
+      {
+        _navigationMenuPage.ClickTakeoffLink();
+      }
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      AssertHelper_AuditTrailGrid(regionIndustry, userValueData, 0);
     }
   }
 }

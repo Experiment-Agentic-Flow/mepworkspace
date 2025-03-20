@@ -12,6 +12,7 @@ import { getMaxContentWidth } from '../../../../../../../shared/ui/src/lib/utils
   selector: 'sysque-panel-system',
   templateUrl: './panel-system.component.html',
   styleUrls: ['./panel-system.component.scss'],
+  standalone: false
 })
 export class PanelSystemComponent {
   @Input() checkBoxConfigs: CheckBoxConfig[];

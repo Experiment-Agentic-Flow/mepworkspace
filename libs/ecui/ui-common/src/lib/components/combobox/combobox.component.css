@@ -54,13 +54,6 @@
     min-width: 150px;
 }
 
-/*
-.disabled {
-    color: pink;
-    cursor: not-allowed;
-}
-*/
-
 .placeholder-text {
     font-style: italic;
     font-size: 16px;

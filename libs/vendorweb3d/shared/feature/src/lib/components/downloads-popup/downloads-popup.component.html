@@ -28,8 +28,9 @@
         <div class="tab-content" *ngIf="downloadListFiles.length; else emptyDownloadList">
           <mep-downloads-files
             [files]="downloadListFiles"
-            (delete)="deleteFile($event)"
-            (load)="initiateFileDownload($event)"
+            (selectFile)="setSelectedFiles($event)"
+            (deleteFile)="deleteFile($event)"
+            (loadFile)="initiateFileDownload($event)"
           ></mep-downloads-files>
         </div>
         <ng-template #emptyDownloadList>
@@ -42,15 +43,15 @@
 
       <ng-container *ngIf="selectedTabIndex === 1">
         <div *ngIf="historyLoading$ | async" [mepSpinner]="historyLoading$ | async" mepSpinnerSize="large"></div>
-        <div class="tab-content" *ngIf="!(historyLoading$ | async) && historyFiles.length; else emptyDownloadHistory">
+        <div class="tab-content" *ngIf="(historyLoading$ | async) === false && historyFiles.length; else emptyDownloadHistory">
           <div class="download-csv-container" (click)="downloadCSV()">
             Get product information 
             <div class="download-csv"> Download .CSV <img [src]="'/assets/images/icons/download-indigo.svg'" alt="Download Icon" /></div>
           </div>
           <mep-history-files
             [files]="historyFiles"
-            (select)="setSelectedFiles($event)"
-            (add)="addFilesToDownloadList($event)"
+            (selectFile)="setSelectedFiles($event)"
+            (addFile)="addFilesToDownloadList($event)"
           ></mep-history-files>
         </div>
 
@@ -68,7 +69,7 @@
         <div
           *ngIf="showActions"
           class="actions-container"
-          [ngClass]="currentContentType === contentType.DownloadHistory ? 'downloadHistory' : 'downloadList'"
+          [ngClass]="currentContentType === contentType.DownloadHistory ? 'download-history' : 'download-list'"
         >
           <span *ngIf="selectedFiles.length" class="selected-files">
             Selected {{ selectedFiles.length }}
@@ -80,7 +81,8 @@
           <mep-downloads-popup-actions
             class="actions"
             [downloadsPopupContentType]="currentContentType"
-            [downloading]="downloading$ | async"
+            [downloading]="downloading"
+            [hasSelectedFiles]="selectedFiles.length"
             (add)="addSelectedFilesToDownloadList()"
             (clear)="clearDownloads()"
             (download)="initiateFileDownload()"

@@ -27,6 +27,32 @@ export const editAssemblySuccess = createAction(
   props<{ assembly: EstimateLineItem }>()
 );
 
+export const getAssemblyLineItemDetails  = createAction(
+  '[EstimateTakeoff] Get Assembly Line Item Details',
+  props<{ estimateId: string; assemblyLineItemId: string }>()
+);
+
+export const getTypicalLineItemDetails  = createAction(
+  '[EstimateTakeoff] Get Typical Line Item Details',
+  props<{ estimateId: string; typicalLineItemId: string }>()
+);
+
+export const auditTrailRowUpdated  = createAction(
+  '[EstimateTakeoff] Audit Trail Row Updated',
+  props<{ lineItemId: string }>()
+);
+
+export const clearAuditTrailExpandedRowDetails  = createAction(
+  '[EstimateTakeoff] Clear Audit Trail Expanded Row Details'
+);
+
+export const expandedRowItemDetailsLoaded  = createAction(
+  '[EstimateTakeoff] Expanded Row Item Details Loaded',
+  props<{ items: EstimateLineItem[], rowId: string }>()
+);
+
+export const expandedRowItemDetailsError = createAction('[EstimateTakeoff] Expanded Row Item Details Error');
+
 export const deleteLineItem = createAction('[EstimateTakeoff] Delete Line Item', props<{ itemId: string }>());
 
 export const deleteLineItemsByAnnotations = createAction(
@@ -68,6 +94,7 @@ export const duplicateAssembly = createAction(
   '[EstimateTakeoff] Duplicate Assembly',
   props<{ assembly: EstimateLineItem }>()
 );
+
 export const duplicateAssemblySuccess = createAction(
   '[EstimateTakeoff] Duplicate Assembly Success',
   props<{ assembly: EstimateLineItem }>()
@@ -77,10 +104,22 @@ export const duplicateEstimateLineItem = createAction(
   '[EstimateTakeoff] Duplicate Estimate Line Item',
   props<{ lineItem: EstimateLineItem }>()
 );
+
 export const duplicateEstimateLineItemSuccess = createAction(
   '[EstimateTakeoff] Duplicate Estimate Line Item Success',
   props<{ lineItem: EstimateLineItem }>()
 );
+
+export const duplicateEstimateLineItems = createAction(
+  '[EstimateTakeoff] Duplicate Estimate Line Items',
+  props<{ estimateId: string; lineItems: EstimateLineItem[] }>()
+);
+
+export const duplicateEstimateLineItemsSuccess = createAction(
+  '[EstimateTakeoff] Duplicate Estimate Line Items Success'
+);
+
+export const resetIsDuplicatedSuccessfully = createAction('[EstimateTakeoff] Reset Is Duplicated Successfully');
 
 export const estimateTakeoffError = createAction('[EstimateTakeoff] Error');
 
@@ -101,7 +140,9 @@ export const updateLineItemQuantities = createAction(
 
 export const updateLineItemQuantitySuccess = createAction('[EstimateTakeoff] Update Line Item Quantity Success');
 
-export const updateLineItemQuantitiesSuccess = createAction('[EstimateTakeoff] Update Line Item Quantities Success');
+export const updateLineItemQuantitiesSuccess = createAction('[EstimateTakeoff] Update Line Item Quantities Success',
+  props<{ lineItemId: string }>()
+);
 
 export const setAvailableLineItemSizes = createAction(
   '[EstimateTakeoff] Set Available Line Item Sizes',
@@ -121,6 +162,12 @@ export const setIsLineItemDescriptionUniqueError = createAction(
 export const resetIsAuditTrailLoaded = createAction('[EstimateTakeoff] Reset Is Audit Trail Loaded');
 
 export const auditTrailLoadedSuccess = createAction('[EstimateTakeoff] Audit Trail Loaded Success');
+
+export const getItemsByAnnotationGroupIds = createAction(
+  '[EstimateTakeoff] Get Items By Annotation Group Ids',
+  props<{ annotationGroupIds: string[] }>()
+);
+
 export const saveLineItemsSuccess = createAction(
   '[EstimateTakeoff] Save Line Item Success',
   props<{ lineItems: EstimateLineItem[] }>()
@@ -146,6 +193,8 @@ export const linkAnnotation = createAction(
 );
 
 export const toggleTakeoff = createAction('[EstimateTakeoff] Toggle Takeoff', props<{ toggleTakeoff: boolean }>());
+export const loadItemsForTypicalDialog = createAction('[EstimateTakeoff] Load Items For Typical Dialog', props<{selectedItems: EstimateLineItem[]}>());
+export const typicalItemsLoadedSuccess = createAction('[EstimateTakeoff] Typical Items Loaded Success');
 
 const estimateTakeoffActions = union({
   clearSelectedLineItem,
@@ -163,6 +212,9 @@ const estimateTakeoffActions = union({
   duplicateAssemblySuccess,
   duplicateEstimateLineItem,
   duplicateEstimateLineItemSuccess,
+  duplicateEstimateLineItems,
+  duplicateEstimateLineItemsSuccess,
+  resetIsDuplicatedSuccessfully,
   estimateTakeoffError,
   setSelectedLineItem,
   updateLineItemQuantity,
@@ -182,6 +234,14 @@ const estimateTakeoffActions = union({
   editAssemblySuccess,
   linkAnnotation,
   toggleTakeoff,
+  getAssemblyLineItemDetails,
+  expandedRowItemDetailsLoaded,
+  getItemsByAnnotationGroupIds,
+  loadItemsForTypicalDialog,
+  typicalItemsLoadedSuccess,
+  auditTrailRowUpdated,
+  clearAuditTrailExpandedRowDetails,
+  getTypicalLineItemDetails
 });
 
 export type EstimateTakeoffActionsUnion = typeof estimateTakeoffActions;

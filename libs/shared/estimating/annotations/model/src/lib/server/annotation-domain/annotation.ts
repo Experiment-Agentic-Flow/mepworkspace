@@ -10,6 +10,7 @@ import { LineHighlighterAnnotation } from './annotations/line-highlighter-annota
 import { LinkedViewAnnotation } from './annotations/linked-view-annotation';
 import { ManualCountTakeoffAnnotation } from './annotations/manual-count-takeoff-annotation';
 import { NoteAnnotation } from './annotations/note-annotation';
+import { PenAnnotation } from './annotations/pen-annotation';
 import { PolygonAnnotation } from './annotations/polygon-annotation';
 import { PolygonWorkspaceAnnotation } from './annotations/polygon-workspace-annotation';
 import { RectangleAnnotation } from './annotations/rectangle-annotation';
@@ -30,6 +31,7 @@ export type NonTakeoffAnnotation =
   | ArrowAnnotation
   | LineHighlighterAnnotation
   | FreehandHighlighterAnnotation
+  | PenAnnotation
   | DimensionAnnotation
   | LinkedViewAnnotation
   | ImageAnnotation;

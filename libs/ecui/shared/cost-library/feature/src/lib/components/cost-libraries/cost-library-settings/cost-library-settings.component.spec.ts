@@ -20,7 +20,7 @@ import {
   CostCenter as CostCenterVM,
   CostLibraryService
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { WbsHierarchy, WbsType as WbsTypeVM } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { WbsHierarchy, WbsType } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import {
   BsConfirmModalComponent,
   BsSimpleModalComponent,
@@ -325,7 +325,7 @@ describe(CostLibrarySettingsComponent.name, () => {
   });
 
   it('should be able to Remove WbsHierarchy', () => {
-    const wbsType = new WbsTypeVM();
+    const wbsType = new WbsType();
     wbsType.id = '1';
     wbsType.name = 'Test Hierarchy Level 1';
     wbsType.order = 1;

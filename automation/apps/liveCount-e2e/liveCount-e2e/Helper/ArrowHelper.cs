@@ -94,16 +94,22 @@ namespace liveCount_e2e.Helper
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
     }
 
+    // PowerNap code lines are added temporarily until task HON-30325 is resolved.
     public void UpdateArrowAnnotationStyleProperties()
     {
       RectangleCoords selectRecArrowCoords = new(50, 50, 150, 250);
 
       _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(selectRecArrowCoords);
       _graphicalTakeoffAnnotationSidePanelHelper.SetFillColorPink();
+      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelHelper.SetOutlineColorPurple();
+      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelHelper.SetLinePattern("Dashed");
+      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelHelper.SetStrokeWidth("15");
+      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelPage.MoveSidePanelTransparencySlider(50);
+      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
       _waitHelper.PowerNap("large");
     }

@@ -82,7 +82,7 @@ export default class AnnotationsHelper {
         counted: true,
         hidden: false,
         set: function (extension) {
-          this.parent = $.extend(this, extension);
+          this.parent = Object.assign(this, extension);
         },
         visible: true,
         ...rawShapeObject,

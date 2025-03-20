@@ -1,9 +1,22 @@
+@import 'breakpoints.scss';
+
 .categories-list-container {
   .categories-list {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
     gap: 16px;
     margin-top: 16px;
+
+    @include ultra {
+      grid-template-columns: repeat(9, 1fr);
+    }
+
+    mep-categories-item:nth-child(n+9) {
+      display: none;
+
+      @include ultra {
+        display: block;
+      }
+    }
   }
 }

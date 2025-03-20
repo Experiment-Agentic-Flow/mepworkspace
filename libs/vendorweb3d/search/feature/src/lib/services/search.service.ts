@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
-import { TreeNode, TreeViewNode } from '@hcworkspace/vendorweb3d/search/model';
+import { TreeNode, TreeViewNode, ParentNode } from '@hcworkspace/vendorweb3d/search/model';
 import { BehaviorSubject } from 'rxjs';
 
 @Injectable({
@@ -20,16 +20,14 @@ export class SearchService {
       id: parentId ? `${parentId}/${index}` : index.toString(),
       text: node.name,
       hasItems: !!node.folders?.length,
-      isLeaf: !node.folders,
       schedulePath: !node.folders ? node.path : null,
     }));
   }
 
-  getChildren(nodeMap: TreeNode[], parentNode: any): TreeViewNode[] {
+  getChildren(nodeMap: TreeNode[], parentNode: ParentNode): TreeViewNode[] {
     if (!parentNode) {
       return this.transformNodes(nodeMap, null);
     }
-
     const id = parentNode?.itemData.id;
     const ids = id.includes('/') ? id.split('/') : [id];
     const targetNode = this.findTargetNode(nodeMap, ids);

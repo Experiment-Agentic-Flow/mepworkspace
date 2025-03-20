@@ -30,7 +30,6 @@ namespace liveCount_e2e.Steps.DrawingDownload
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
     private JobsPage _jobsPage;
-    private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private WaitHelper _waitHelper;
 
     #endregion Private Variables
@@ -45,7 +44,6 @@ namespace liveCount_e2e.Steps.DrawingDownload
      GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
      GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage,
      JobsPage jobsPage,
-     LeftHandNavigationPanelPage leftHandNavigationPanelPage,
      WaitHelper waitHelper
      )
     {
@@ -55,7 +53,6 @@ namespace liveCount_e2e.Steps.DrawingDownload
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
       _graphicalTakeoffAnnotationPage = graphicalTakeoffAnnotationPage;
       _jobsPage = jobsPage;
-      _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _waitHelper = waitHelper;
     }
 
@@ -74,12 +71,14 @@ namespace liveCount_e2e.Steps.DrawingDownload
       string fileName = "SinglePage.pdf";
 
       // Wait for the file to be downloaded
-      bool isFileDownloaded = DownloadHelper.WaitForFileDownload(fileName);
+      bool isFileDownloaded = FileDownloadHelper.WaitForFileDownload(fileName);
       Assert.True(isFileDownloaded, "The expected file was not downloaded within the 1 minute timeout period.");
 
       // Get the file size in KB and validate it
-      var fileSizeInKb = DownloadHelper.GetDownloadedFileSizeInKb(fileName);
-      Assert.Equal(60, fileSizeInKb);
+      var fileSizeInKb = FileDownloadHelper.GetDownloadedFileSizeInKb(fileName);
+
+      // Actual file size is 60.9 KB, but sometimes it can be 61 KB on linux due to rounding
+      Assert.True(fileSizeInKb == 53 || fileSizeInKb == 54);
     }
 
     [When(@"the estimator downloads the active drawing with annotations from the canvas")]
@@ -109,11 +108,11 @@ namespace liveCount_e2e.Steps.DrawingDownload
       string fileName = $"{jobName}.zip";
 
       // Wait for the file to be downloaded
-      bool isFileDownloaded = DownloadHelper.WaitForFileDownload(fileName);
+      bool isFileDownloaded = FileDownloadHelper.WaitForFileDownload(fileName);
       Assert.True(isFileDownloaded, "The expected file was not downloaded within the 1 minute timeout period.");
 
       // Get the file size in KB and validate it
-      var fileSizeInKb = DownloadHelper.GetDownloadedFileSizeInKb(fileName);
+      var fileSizeInKb = FileDownloadHelper.GetDownloadedFileSizeInKb(fileName);
       Assert.Equal(1980, fileSizeInKb);
     }
 

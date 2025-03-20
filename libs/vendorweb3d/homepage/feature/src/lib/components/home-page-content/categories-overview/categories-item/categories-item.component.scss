@@ -7,12 +7,14 @@
 
 .category-item {
   height: 154px;
-  width: 130px;
-  background-color: $neutral-prog-grey0_5;
+  min-width: 130px;
+  max-width: 164px;
+  background-color: $primaty-prog-white;
   border-radius: 8px;
   display: flex;
   flex-direction: column;
   padding: 8px;
+  box-shadow: 0 0 2px 0 #3635454D;
   cursor: pointer;
 }
 
@@ -41,4 +43,8 @@
   -webkit-box-orient: vertical;
   overflow-wrap: anywhere;
   overflow: hidden;
+}
+
+.hide-logo {
+  display: none;
 }

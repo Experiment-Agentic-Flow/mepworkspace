@@ -38,10 +38,11 @@ import { DOCUMENT, Location } from "@angular/common";
 import { Step } from "../stepper/step.model";
 
 @Component({
-    selector: 'mep-sxui-order-items-card',
+  selector: 'mep-sxui-order-items-card',
     templateUrl: './order-items-card.component.html',
     styleUrls: ['./order-items-card.component.scss'],
     providers: [OrderItemsCardGridConfig, OrderItemsCardGridColumnDefinitions],
+  standalone: false
 })
 export class OrderItemsCardComponent implements OnInit, OnChanges, OnDestroy {
     @ViewChild(MEPGridComponent) set setGridInitialization(mepGrid: MEPGridComponent) {

@@ -1,1 +1,5 @@
 @import 'trimbleThemes/theme.scss';
+
+:host ::ng-deep .wbs-select-wrapper {
+  margin: $spacing-02;
+}

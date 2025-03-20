@@ -81,7 +81,6 @@ namespace liveCount_e2e.Steps.CanvasDrawingList
       _waitHelper.PowerNap("large");
       _leftHandNavigationPanelPage.ClickTakeoffLink();
       _waitHelper.WaitUntilUrlContains("graphical-takeoff");
-      _canvasLeftHandNavigationToolbarPage.ClickCanvasDrawingsList();
       Assert.Equal(drawingStatus.completed, _canvasLeftHandNavigationToolbarPage.ReturnTextCanvasDrawingListDrawingStatus());
     }
 

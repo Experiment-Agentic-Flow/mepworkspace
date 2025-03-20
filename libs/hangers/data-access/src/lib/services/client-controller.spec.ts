@@ -49,7 +49,7 @@ describe('HangersConfigService', () => {
     it('should be true', () => {
       const subject = TestBed.inject(ClientController);
       const messageService = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
-      spyOn(messageService, 'messageHandlerAvailable').and.callFake(() => true);
+      jest.spyOn(messageService, 'messageHandlerAvailable').mockImplementation(() => true);
 
       const res = subject.isAvailable();
 
@@ -61,7 +61,7 @@ describe('HangersConfigService', () => {
     it('should send Request', () => {
       const subject = TestBed.inject(ClientController);
       const messageService = TestBed.inject<DotNetRequestMessageService>(DotNetRequestMessageService);
-      const spyMessageService = spyOn(messageService, 'sendRequestAsync').and.returnValue(Promise.resolve('response'));
+      const spyMessageService = jest.spyOn(messageService, 'sendRequestAsync').mockReturnValue(Promise.resolve('response'));
 
       subject.applyModel();
 

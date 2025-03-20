@@ -28,12 +28,12 @@ export class DrawingsApiService implements DrawingsApi {
   readonly allActiveDrawings$ = this.drawingsFacade.allActiveDrawings$;
   readonly drawingOverlays$ = this.drawingsFacade.drawingOverlays$;
   readonly selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
+  readonly selectedDrawing = this.drawingsFacade.selectedDrawing;
   readonly activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
   readonly allActiveAndInactiveDrawings$ = this.drawingsFacade.allActiveAndInactiveDrawings$;
   readonly renameContext$ = this.drawingsFacade.renameContext$;
   readonly isLoadDrawingsWithAnnotationsSuccess$ = this.drawingsFacade.isLoadDrawingsWithAnnotationsSuccess$;
   readonly drawingsRealigned$ = this.drawingsFacade.drawingsRealigned$;
-  readonly isDrawingsLoaded$ = this.drawingsFacade.loaded$;
   readonly isReviewingPages$ = this.trimbleConversionPageReviewer.reviewingPage$;
 
   constructor(
@@ -93,12 +93,14 @@ export class DrawingsApiService implements DrawingsApi {
     this.drawingsFacade.selectDrawing(drawingId);
   }
 
-  saveCalibratedDrawingScale(calibratedScale: Scale) {
-    this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
+  rotateSelectedDrawing(rotation: number): void {
+    const drawing = this.drawingsFacade.selectedDrawing();
+    const newRotation = (drawing.rotation + rotation) % 360;
+    this.drawingsFacade.editDrawingRotation(drawing.id, newRotation, drawing.rotation);
   }
 
-  createDrawingVersion(originalDrawingId, revisedDrawingId, revisedDrawingMatrix) {
-    this.drawingsFacade.createDrawingVersion(originalDrawingId, revisedDrawingId, revisedDrawingMatrix);
+  saveCalibratedDrawingScale(calibratedScale: Scale) {
+    this.drawingsFacade.saveCalibratedDrawingScale(calibratedScale);
   }
 
   saveDrawingOverlay(overlay: DrawingOverlay, onCopyAnnotations: boolean) {

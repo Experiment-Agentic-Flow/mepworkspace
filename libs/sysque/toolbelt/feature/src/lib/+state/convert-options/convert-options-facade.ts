@@ -11,7 +11,7 @@ import { ConvertOptionReturnCodes } from '../../models/place-coupling-return-cod
 import { ConvertOptionState } from '../../models/convert-option-state';
 import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { PlaceCouplingReceiveController } from '../../receive-controllers/place-coupling-receive-controller';
-import { from, Observable } from 'rxjs';
+import { from, Observable, take } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -24,19 +24,23 @@ export class ConvertOptionsFacade implements IConvertOptionsFacade {
   ) {}
 
   public changeHeight(height: number): void {
-    this.backendService.changeDialogHeight(height);
+    this.backendService.changeDialogHeight(height).pipe(take(1)).subscribe();
   }
 
-  public saveData(convertSystemInfo: ConvertSystemInfo): void {
-    this.backendService.messageHandler.sendRequestAsync(GlobalConstants.ApplyBtnClick, [convertSystemInfo]);
+  public saveData(convertSystemInfo: ConvertSystemInfo): Observable<void> {
+    return from(
+      this.backendService.messageHandler.sendRequestAsync<void>(GlobalConstants.ApplyBtnClick, [convertSystemInfo])
+    );
   }
 
-  public updateRetainValue(value: boolean): void {
-    this.backendService.messageHandler.sendRequestAsync(GlobalConstants.UpdateRetainValue, [value]);
+  public updateRetainValue(value: boolean): Observable<void> {
+    return from(this.backendService.messageHandler.sendRequestAsync<void>(GlobalConstants.UpdateRetainValue, [value]));
   }
 
-  public updateIsIgnoreValue(value: boolean): void {
-    this.backendService.messageHandler.sendRequestAsync(GlobalConstants.UpdateIsIgnoreValue, [value]);
+  public updateIsIgnoreValue(value: boolean): Observable<void> {
+    return from(
+      this.backendService.messageHandler.sendRequestAsync<void>(GlobalConstants.UpdateIsIgnoreValue, [value])
+    );
   }
 
   public getInitialData(): Observable<ConvertSystemInfo> {
@@ -67,7 +71,9 @@ export class ConvertOptionsFacade implements IConvertOptionsFacade {
     return this.localStorageService.getStorage(key);
   }
 
-  public updateCouplingAlignment(value: boolean): void {
-    this.backendService.messageHandler.sendRequestAsync(GlobalConstants.UpdateCouplingAlignmentValue, [value]);
+  public updateCouplingAlignment(value: boolean): Observable<any> {
+    return from(
+      this.backendService.messageHandler.sendRequestAsync(GlobalConstants.UpdateCouplingAlignmentValue, [value])
+    );
   }
 }

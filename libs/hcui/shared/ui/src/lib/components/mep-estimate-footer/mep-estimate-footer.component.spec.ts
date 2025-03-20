@@ -7,7 +7,10 @@ describe('MepEstimateFooterComponent', () => {
   let component: MepEstimateFooterComponent;
   let fixture: ComponentFixture<MepEstimateFooterComponent>;
 
-  @Directive({ selector: '[routerLink]' })
+  @Directive({
+  selector: '[routerLink]',
+  standalone: false
+})
   class RouterLinkStubDirective {
     @Input() routerLink;
   }

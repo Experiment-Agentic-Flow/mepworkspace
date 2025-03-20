@@ -6,15 +6,16 @@ import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
 import { AssemblyTakeoffPanelComponent } from '../../components/assembly-takeoff-panel/assembly-takeoff-panel.component';
 import { AssemblyTakeoffSearchComponent } from './assembly-takeoff-search.component';
+import { AssembliesTakeoffSearchConfigFactoryService } from '../../services/assemblies-takeoff-search-config-factory.service';
 
 describe('AssemblyTakeoffSearchComponent', () => {
+  let assembliesTakeoffSearchConfigFactoryService = MockService(AssembliesTakeoffSearchConfigFactoryService);
   beforeEach(async () => {
-    const stateServiceStub = MockService(TakeoffAssembliesFeatureStateServiceInterface, {
-      searchProviderConfigs$: EMPTY,
-    });
+
+    assembliesTakeoffSearchConfigFactoryService.searchProviderConfigs$ = EMPTY;
+
     const assemblyFacade = MockService(AssemblyFacade);
 
     TestBed.configureTestingModule({
@@ -33,7 +34,7 @@ describe('AssemblyTakeoffSearchComponent', () => {
         MockComponent(AssemblyTakeoffPanelComponent),
       ],
       providers: [
-        { provide: TakeoffAssembliesFeatureStateServiceInterface, useFactory: () => stateServiceStub },
+        { provide: AssembliesTakeoffSearchConfigFactoryService, useFactory: () => assembliesTakeoffSearchConfigFactoryService },
         { provide: AssemblyFacade, useFactory: () => assemblyFacade },
       ],
     })
@@ -60,7 +61,7 @@ describe('AssemblyTakeoffSearchComponent', () => {
     it('should unsubscribe from observables', () => {
       const fixture = TestBed.createComponent(AssemblyTakeoffSearchComponent);
       const component = fixture.componentInstance;
-      const unsubscribeSpy = spyOn(component.unsubscribe$, 'next');
+      const unsubscribeSpy = jest.spyOn(component.unsubscribe$, 'next');
 
       component.ngOnDestroy();
 
@@ -70,14 +71,14 @@ describe('AssemblyTakeoffSearchComponent', () => {
 
   describe('Takeoff Search', () => {
     it('should add the content search configuration for each content provider', () => {
-      const stateService: TakeoffAssembliesFeatureStateServiceInterface = TestBed.inject(
-        TakeoffAssembliesFeatureStateServiceInterface
+      const assembliesTakeoffSearchConfigFactoryService: AssembliesTakeoffSearchConfigFactoryService = TestBed.inject(
+        AssembliesTakeoffSearchConfigFactoryService
       );
       var providerSearchConfigs = [
         { providerKey: 'assemblies1' },
         { providerKey: 'assemblies2' },
       ] as ContentSearchProviderConfig[];
-      stateService.searchProviderConfigs$ = of(providerSearchConfigs);
+      assembliesTakeoffSearchConfigFactoryService.searchProviderConfigs$ = of(providerSearchConfigs);
 
       const fixture = TestBed.createComponent(AssemblyTakeoffSearchComponent);
       fixture.detectChanges();
@@ -91,7 +92,7 @@ describe('AssemblyTakeoffSearchComponent', () => {
 
     it('should call the facade with details of the item that was selected for takeoff', () => {
       const assemblyFacade = TestBed.inject(AssemblyFacade);
-      spyOn(assemblyFacade, 'assemblySelectedForTakeoff');
+      jest.spyOn(assemblyFacade, 'assemblySelectedForTakeoff').mockImplementation();
 
       const fixture = TestBed.createComponent(AssemblyTakeoffSearchComponent);
       fixture.detectChanges();

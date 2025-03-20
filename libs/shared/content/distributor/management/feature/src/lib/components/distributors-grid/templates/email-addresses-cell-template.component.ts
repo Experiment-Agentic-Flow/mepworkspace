@@ -51,7 +51,8 @@ import { Component } from '@angular/core';
       margin: 0px;
     }
   `
-  ]
+  ],
+  standalone: false
 })
 export class EmailAddressesCellTemplateComponent {
   dispalyEmails(contacts) {

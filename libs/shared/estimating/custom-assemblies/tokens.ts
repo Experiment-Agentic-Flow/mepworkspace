@@ -20,7 +20,7 @@ export const LIST_MANAGER_HOST_OVERRIDE_URI = new InjectionToken<string>('LIST_M
 export const ASSEMBLY_BASE_URI = new InjectionToken<string>('ASSEMBLY_BASE_URI', {
   providedIn: 'root',
   factory: () => {
-    const serviceHostOverrideURI = inject(ASSEMBLY_HOST_OVERRIDE_URI);
+    const serviceHostOverrideURI = inject(ASSEMBLY_HOST_URI_OVERRIDE);
     const uriFactory = inject(TRIMBLE_CLOUD_API_URI_FACTORY);
     let cloudApiURI = `${uriFactory(inject(ENVIRONMENT_TYPE), inject(ENVIRONMENT_REGION))}/estimation-mep/assemblies/v1`;
 
@@ -28,7 +28,7 @@ export const ASSEMBLY_BASE_URI = new InjectionToken<string>('ASSEMBLY_BASE_URI',
   },
 });
 
-export const ASSEMBLY_HOST_OVERRIDE_URI = new InjectionToken<string>('ASSEMBLY_HOST_OVERRIDE_URI', {
+export const ASSEMBLY_HOST_URI_OVERRIDE = new InjectionToken<string>('ASSEMBLY_HOST_URI_OVERRIDE', {
   providedIn: 'root',
   factory: () => '',
 });

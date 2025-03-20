@@ -36,15 +36,4 @@ describe(ErrorMessagesComponent.name, () => {
   it('should create', () => {
     expect(component).toBeDefined();
   });
-
-  /*it('Twine Common- hide dropdown on scroll', () => {
-    document.body.append('<div class="dropdown show"><button class="dropdown-toggle user-icon-button"></button></div>');
-    document.body.append('<ul class="dropdown-list show"><div class="dropdown-item"></div></ul>');
-    fixture.detectChanges();
-
-    //TwineCommon.hideDropdownOnScroll();
-    //TODO: Couldn't able to access elements to write expect
-  });*/
-
-  // Auto test will cover user interaction
 });

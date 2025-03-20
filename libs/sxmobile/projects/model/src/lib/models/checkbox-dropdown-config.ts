@@ -1,7 +1,9 @@
-import { FacetsItem } from "@hcworkspace/sxmobile/projects/model";
+import { FacetsItem, FilterType } from "@hcworkspace/sxmobile/projects/model";
 
 export interface CheckboxDropdownConfig {
-  text: string;
-  id: string;
+  id: FilterType;
   items: FacetsItem[];
+  text?: string;
+  dropdownOpen?: boolean;
+  loading?: boolean;
 }

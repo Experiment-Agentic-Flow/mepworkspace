@@ -2,9 +2,9 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DisclaimerPopupComponent } from './disclaimer-popup.component';
 import { DisclaimerPopupTitleComponent } from './disclaimer-popup-title/disclaimer-popup-title.component';
 import { DisclaimerPopupContentComponent } from './disclaimer-popup-content/disclaimer-popup-content.component';
-import { PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
+import { PopupControlService } from '../../services/popup/popup-control.service';
 import { BehaviorSubject } from 'rxjs';
-import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
+import { PopupType, ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
 import { DxPopupModule } from 'devextreme-angular';
 import { BasePopupComponent } from '../base-popup/base-popup.component';
 
@@ -13,11 +13,11 @@ describe('DisclaimerPopupComponent', () => {
   let fixture: ComponentFixture<DisclaimerPopupComponent>;
   let popupControlService: PopupControlService;
   let showPopupSubject: BehaviorSubject<boolean>;
-  let dataSubject: BehaviorSubject<any>;
+  let dataSubject: BehaviorSubject<ProductDetails>;
 
   beforeEach(async () => {
     showPopupSubject = new BehaviorSubject<boolean>(false);
-    dataSubject = new BehaviorSubject<any>(null);
+    dataSubject = new BehaviorSubject<ProductDetails>(null);
 
     const popupControlServiceMock = {
       showDisclaimerPopup: showPopupSubject.asObservable(),

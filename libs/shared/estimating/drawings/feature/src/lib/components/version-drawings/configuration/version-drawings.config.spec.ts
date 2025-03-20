@@ -49,7 +49,7 @@ describe('VersionDrawingsConfig', () => {
 
   it('should call getGridOptions()', () => {
     const config = TestBed.inject(VersionDrawingsConfig);
-    const spy = spyOn(config, 'getGridOptions').and.callThrough();
+    const spy = jest.spyOn(config, 'getGridOptions');
     config.getGridOptions();
     expect(spy).toHaveBeenCalled();
   });

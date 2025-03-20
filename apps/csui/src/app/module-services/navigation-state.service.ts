@@ -6,7 +6,6 @@ import { MenuOptions } from '@hcworkspace/shared/application/navigation/model';
 import { MenuConfigFactory } from '../menu/menu-config-factory';
 import { combineLatest, Observable, of } from 'rxjs';
 import { filter, map, switchMap } from 'rxjs/operators';
-import { environment } from '../../environments/environment';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 
 @Injectable({ providedIn: 'root' })
@@ -15,8 +14,6 @@ export class NavigationStateService implements StateService {
   canSignOut$: Observable<boolean>;
   userName$: Observable<string>;
   companyName$: Observable<string>;
-  showMyTrimbleAccountMenuLink$: Observable<boolean>;
-  myTrimbleAccountURI$: Observable<string>;
   menuOptions$: Observable<MenuOptions>;
   headerText$: Observable<string>;
 
@@ -35,9 +32,6 @@ export class NavigationStateService implements StateService {
       filter(([menuType, isLoaded]) => menuType && isLoaded),
       switchMap(([menuType, isLoaded]) => this.menuConfigFactory.getMenuOptions(menuType))
     );
-    this.showMyTrimbleAccountMenuLink$ = of(true);
-
-    this.myTrimbleAccountURI$ = of(environment.ampURI);
 
     this.headerText$ = of('');
   }

@@ -6,6 +6,7 @@ using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
 using MEP.automation.settings.Helper;
 using MEP.automation.settings.Pages;
+using System.Linq;
 using TechTalk.SpecFlow;
 using Xunit;
 
@@ -49,15 +50,20 @@ namespace liveCount_e2e.Steps.Settings
         "a", "b", "c", "d", "e", "f", "g", "h",
         "i", "j", "k", "l", "m", "n", "o"};
 
+    private static string[] customShortCutsActual = {
+        "1", "2", "3", "4", "5", "6", "7", "8", "9",
+        "A", "B", "C", "D", "E", "F", "G", "H",
+        "I", "J", "K", "L", "M", "N", "O"};
+
     private static string[] customShortCutsCanvas = {
-        "?", "4", "3", "5", "f", "o", "2", "1", "e",
+        "?", "2", "1", "e", "4", "3", "5", "f", "o",
         "b", "c", "d", "a", "7", "8", "9", "6",
         "g", "h", "i", "j", "k", "l", "m", "n"};
 
     private static string[] defaultShortCutKeys = {
-        "p", "s", "c", "l", "a", "f", "g", "Shift", "Control",
-        "Controlz", "Escape", "Controlc", "Controlv", "Control0", "h", "Controla", "pagedown",
-        "pageup", "left", "right", "Shiftl", "Shifts", "space", "f2"
+        "L", "C", "F", "A", "Control", "Shift", "G", "Space", "Control + Z",
+        "Esc", "Pagedown", "Pageup", "Left", "Right", "F2", "Control + 0", "P",
+        "S", "Control + C", "Control + V", "Control + A", "Shift + L", "Shift + S", "H"
     };
 
     #endregion Data
@@ -68,8 +74,10 @@ namespace liveCount_e2e.Steps.Settings
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _leftHandNavigationPanelPage.ClickSettingsLink();
       _keyboardShortcutPage.ClickKeyboardShortcutsLink();
-      _keyboardShortcutPage.WaitForKeyboardShortcutsGrid();
-      _waitHelper.PowerNap();
+      _keyboardShortcutPage.WaitForKeyboardShortcutsTable();
+      _keyboardShortcutPage.ClickResetToDefaultsButton();
+      _keyboardShortcutPage.ClickSaveButton();
+      _waitHelper.PowerNap("large");
       Assert.Equal(defaultShortCutKeys, _keyboardShortcutsHelper.ReturnTextOfAllSettingsKeyboardShortCuts());
     }
 
@@ -79,17 +87,16 @@ namespace liveCount_e2e.Steps.Settings
       _waitHelper.PowerNap();
       _keyboardShortcutPage.ClickResetToDefaultsButton();
       _keyboardShortcutPage.ClickSaveButton();
+      _waitHelper.PowerNap("large");
       Assert.Equal(defaultShortCutKeys, _keyboardShortcutsHelper.ReturnTextOfAllSettingsKeyboardShortCuts());
     }
 
     [Then(@"the estimator verifies duplicate keyboard shortcuts are restricted")]
     public void ThenTheEstimatorVerifiesDuplicateKeyboardShortcutsAreRestricted()
     {
-      PointCoords[] deSelectArrowCoords = { new(150, 150) };
-      _canvasAnnotatonHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectArrowCoords);
       _leftHandNavigationPanelPage.ClickSettingsLink();
       _keyboardShortcutPage.ClickKeyboardShortcutsLink();
-      _keyboardShortcutPage.WaitForKeyboardShortcutsGrid();
+      _keyboardShortcutPage.WaitForKeyboardShortcutsTable();
       _waitHelper.PowerNap();
       _keyboardShortcutPage.ClickKeyboardShortcutsTextField(0);
       _keyboardShortcutPage.SendKeysKeyboardShortcutsTextField("a", 0);
@@ -100,7 +107,7 @@ namespace liveCount_e2e.Steps.Settings
     public void WhenTheEstimatorSetsCustomKeyboardShortcuts()
     {
       _keyboardShortcutsHelper.DefineAllCustomShortcuts(customShortCuts);
-      Assert.Equal(customShortCuts, _keyboardShortcutsHelper.ReturnTextOfAllSettingsKeyboardShortCuts());
+      Assert.Equal(customShortCutsActual, _keyboardShortcutsHelper.ReturnTextOfAllSettingsKeyboardShortCuts());
     }
 
     [When(@"the estimator verifies the canvas custom keyboard shortcut list")]
@@ -109,7 +116,9 @@ namespace liveCount_e2e.Steps.Settings
       _headerPage.ClickGoBackLink();
       _waitHelper.PowerNap("medium");
       _canvasAnnotatonHelper.LaunchCanvasKeyboardShortCutList();
-      Assert.Equal(customShortCutsCanvas, _keyboardShortcutsHelper.ReturnTextOfAllCanvasKeyboardShortCuts());
+      // Equality assert with HashSet to ignore order
+      // source of info : https://xunit.net/docs/hash-sets-vs-linear-containers
+      Assert.Equal(customShortCutsCanvas.ToHashSet(), _keyboardShortcutsHelper.ReturnTextOfAllCanvasKeyboardShortCuts().ToHashSet());
     }
   }
 }

@@ -5,6 +5,7 @@ import { TopazAssembliesProvider } from '@hcworkspace/shared/estimating/content-
 
 describe('ContentFilterFactory', () => {
   beforeEach(() => {
+    jest.clearAllMocks();
     const scopes = [];
     TestBed.configureTestingModule({
       imports: [

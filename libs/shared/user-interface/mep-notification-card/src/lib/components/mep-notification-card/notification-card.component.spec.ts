@@ -7,6 +7,7 @@ import { NotificationCardComponent } from './notification-card.component';
   template: `<mep-notification-card>
     <ng-template #notificationActions> <div class="notification-actions"></div> </ng-template>
   </mep-notification-card>`,
+  standalone: false
 })
 class WrapperComponent {}
 

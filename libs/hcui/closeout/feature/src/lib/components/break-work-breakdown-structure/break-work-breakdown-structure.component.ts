@@ -12,13 +12,14 @@ import DataSource from 'devextreme/data/data_source';
 import { Observable, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 import { cloneDeep } from 'lodash';
-import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 
 @Component({
   selector: 'mep-break-work-breakdown-structure',
   templateUrl: './break-work-breakdown-structure.component.html',
   styleUrls: ['./break-work-breakdown-structure.component.scss'],
+  standalone: false
 })
 export class BreakWorkBreakdownStructureComponent implements OnInit, OnDestroy {
   @Output() wbsBreakdownsChanged: EventEmitter<Breakdown[]> = new EventEmitter();
@@ -44,7 +45,7 @@ export class BreakWorkBreakdownStructureComponent implements OnInit, OnDestroy {
 
   constructor(
     private closeoutFacade: CloseoutFacade,
-    private stateService: CloseoutStateService
+    private hcuiEstimatesApi: HcuiEstimatesApi
   ) {}
 
   ngOnInit() {
@@ -55,9 +56,9 @@ export class BreakWorkBreakdownStructureComponent implements OnInit, OnDestroy {
         (data) =>
           new DataSource({
             store: new ArrayStore({
-              data: this.sortBreakdownsByName(
-                data.wbsBreakdowns.filter((wbs) => wbs.treeName === data.selectedBreakdown)
-              ).map((wbsBreakdownItem) => new NewSystemBreakdownViewModel(wbsBreakdownItem)),
+              data: data.wbsBreakdowns
+                .filter((wbs) => wbs.treeName === data.selectedBreakdown)
+                .map((wbsBreakdownItem) => new NewSystemBreakdownViewModel(wbsBreakdownItem)),
               key: this.keyFieldName,
               onUpdating: (key, update) => this.dataSourceUpdating(key, update),
             }),
@@ -70,7 +71,7 @@ export class BreakWorkBreakdownStructureComponent implements OnInit, OnDestroy {
       this.selectedBreakdown = data.selectedBreakdown;
     });
 
-    this.stateService.estimateWbsTreeList$.pipe(takeUntil(this.unsubscribe$)).subscribe((wbsTreeList) => {
+    this.hcuiEstimatesApi.estimateWbsTreeList$.pipe(takeUntil(this.unsubscribe$)).subscribe((wbsTreeList) => {
       this.workBreakdownTrees = wbsTreeList;
     });
   }
@@ -101,19 +102,6 @@ export class BreakWorkBreakdownStructureComponent implements OnInit, OnDestroy {
     }
     return currentLangWidths;
   }
-
-  sortBreakdownsByName(wbsBreakdowns: Breakdown[]) {
-    const sortFn = (a: Breakdown, b: Breakdown) => {
-      if (a.name == null) {
-        return -1;
-      } else if (b.name == null) {
-        return 1;
-      }
-      return a.name.localeCompare(b.name);
-    };
-    return wbsBreakdowns.sort(sortFn);
-  }
-
   ngOnDestroy() {
     this.unsubscribe$.next();
   }

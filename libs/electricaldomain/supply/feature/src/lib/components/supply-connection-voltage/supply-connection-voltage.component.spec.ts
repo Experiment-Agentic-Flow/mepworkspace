@@ -30,6 +30,8 @@ describe('SupplyConnectionVoltageComponent', () => {
     maxValueInclusive: true,
     minValue: 230,
     minValueInclusive: true,
+    selectAlternativeStep: 1,
+    preferredAlternativeValue: 230, 
     notAvailableReason: ''
   }
 

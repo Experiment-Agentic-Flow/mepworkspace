@@ -6,10 +6,11 @@ import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import * as CableActions from './cable.actions';
 
 import { WebViewService } from 'libs/electricaldomain/common/data-access/src/lib/web-view-service';
-import { ApplyResponse, ProjectSettingsRegulatoryAuthority } from '../../../../../common/data-access/src/lib/common.models';
+import { ApplyResponse } from '../../../../../common/data-access/src/lib/common.models';
 import { CableService } from '../services/cable.services';
 import { CableFacade } from './cable.facade';
 import { CableEntity, CableEuroClassificationOptions, CdCalculationRequest, CiCalculationRequest, CsCalculationRequest } from './cable.models';
+import { convertRegulationToRegAuth } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 
 @Injectable()
 export class CableEffects {
@@ -148,23 +149,14 @@ getCalculatedCd$ = createEffect(() =>
 this.actions$.pipe(
   ofType(CableActions.getCalculatedCd),
   withLatestFrom(this.cableFacade$.fetchedCable$),
+  withLatestFrom(this.cableFacade$.regulation$),
   switchMap(
-    ([action, cable]) => {
+    ([[action, cable],reg]) => {
       let cdCalculationRequest = {} as CdCalculationRequest;
-
-      // console.log("depthOfLay: " +  cable?.inGroundProperties?.depthOfLay!);
-      // //TODO add real RegulatoryAuthority
-      // console.log("regulatoryAuthority: " + ProjectSettingsRegulatoryAuthority);
-      // console.log("cableTypeId: " +  cable?.cableType?.id!);
-      // console.log("installationMethodId: " +  cable?.installationMethod?.id!);
-      // console.log("cablePhase: " +  cable?.phase!);
-      // console.log("cableSizeId: " +  cable?.size?.id!);
-      // console.log("isCableSizeAuto: " +  cable?.size?.isAuto!);
 
       cdCalculationRequest = {
         depthOfLay: cable?.inGroundProperties?.depthOfLay!,
-        //TODO add real RegulatoryAuthority
-        regulatoryAuthority: ProjectSettingsRegulatoryAuthority,
+        regulatoryAuthority: convertRegulationToRegAuth(reg), //TODO: Replace with Regulation?
         cableTypeId: cable?.cableType?.id!,
         installationMethodId: cable?.installationMethod?.id!,
         connectionType: cable?.connectionType!,
@@ -175,7 +167,6 @@ this.actions$.pipe(
       return this.cableService$.getCalculatedCd(cdCalculationRequest!).pipe(
         map(
           (response: number | undefined) => {
-            // console.log("response: " + response);
             return CableActions.getCalculatedCdSuccess({calculatedCd: response})
           }
         ),
@@ -204,23 +195,13 @@ getCalculatedCs$ = createEffect(() =>
 this.actions$.pipe(
   ofType(CableActions.getCalculatedCs),
   withLatestFrom(this.cableFacade$.fetchedCable$),
+  withLatestFrom(this.cableFacade$.regulation$),
   switchMap(
-    ([action, cable]) => {
+    ([[action, cable], reg]) => {
       let csCalculationRequest = {} as CsCalculationRequest;
-
-      // console.log("soilThermalResistivity: " +  cable?.inGroundProperties?.soilThermalResistivity!);
-      // //TODO add real RegulatoryAuthority
-      // console.log("regulatoryAuthority: " + ProjectSettingsRegulatoryAuthority);
-      // console.log("cableTypeId: " +  cable?.cableType?.id!);
-      // console.log("installationMethodId: " +  cable?.installationMethod?.id!);
-      // console.log("cablePhase: " +  cable?.phase!);
-      // console.log("cableSizeId: " +  cable?.size?.id!);
-      // console.log("isCableSizeAuto: " +  cable?.size?.isAuto!);
-
       csCalculationRequest = {
         thermalResistivity: cable?.inGroundProperties?.soilThermalResistivity!,
-        //TODO add real RegulatoryAuthority
-        regulatoryAuthority: ProjectSettingsRegulatoryAuthority,
+        regulatoryAuthority: convertRegulationToRegAuth(reg), //TODO: Replace with Regulation?
         cableTypeId: cable?.cableType?.id!,
         installationMethodId: cable?.installationMethod?.id!,
         connectionType: cable?.connectionType!,
@@ -231,7 +212,6 @@ this.actions$.pipe(
       return this.cableService$.getCalculatedCs(csCalculationRequest!).pipe(
         map(
           (response: number | undefined) => {
-            // console.log("response: " + response);
             return CableActions.getCalculatedCsSuccess({calculatedCs: response})
           }
         ),
@@ -266,8 +246,9 @@ setIndividualCpc$ = createEffect(() =>
     withLatestFrom(this.cableFacade$.cpcOpts$),
     switchMap(
       
-      ([[action, cpc], cpcOpts]) => [CableActions.setApplyEnabled({isApplyEnabled: !this.cableFacade$.isSepAndIntChecked(cpc!,cpcOpts!) && 
-                                                                                   !this.cableFacade$.areNoneChecked(cpc!,cpcOpts!)})]
+      ([[action, cpc], cpcOpts]) => [CableActions.cpcChecked({
+        isCpcChecked: !this.cableFacade$.isSepAndIntChecked(cpc!,cpcOpts!) &&
+        !this.cableFacade$.areNoneChecked(cpc!,cpcOpts!)})]
     )        
   )
 );
@@ -279,8 +260,6 @@ this.actions$.pipe(
   switchMap(
     ([action, cable]) => {
       let ciCalculationRequest = {} as CiCalculationRequest;
-
-      // console.log("distance: " +  cable?.thermalInsulation?.distance!);
       ciCalculationRequest = {
         distance: cable?.thermalInsulation?.distance!
       };
@@ -288,7 +267,6 @@ this.actions$.pipe(
       return this.cableService$.getCalculatedCi(ciCalculationRequest!).pipe(
         map(
           (response: number | undefined) => {
-            // console.log("response: " + response);
             return CableActions.getCalculatedCiSuccess({calculatedCi: response})
           }
         ),
@@ -318,14 +296,14 @@ getCalculatedCa$ = createEffect(() =>
     ofType(CableActions.getCalculatedCa),
     withLatestFrom(this.cableFacade$.fetchedCable$),
     withLatestFrom(this.cableFacade$.fetchedCableThermalSettingsOptions$),
+    withLatestFrom(this.cableFacade$.regulation$),
     switchMap(
-      ([[action, cable], options]) => {
+      ([[[action, cable], options], reg]) => {
         let request: any;
        
         request =
         {
-          //TODO add real RegulatoryAuthority
-          regulatoryAuthority: ProjectSettingsRegulatoryAuthority,
+          regulatoryAuthority: convertRegulationToRegAuth(reg),
           cableTypeId: cable?.cableType?.id as number,
           connectionType: cable?.connectionType,
           installationMethodId: cable?.installationMethod?.id,
@@ -336,8 +314,6 @@ getCalculatedCa$ = createEffect(() =>
           return this.cableService$.getCalculatedCtg(request).pipe(
             map(
               (response: number | undefined) => {
-                // console.log(`in \getCalculatedCa$\ request=${request} response:${response}  `);
-  
                 return CableActions.getCalculatedCaSuccess({ calculatedCa: response })
               }
             ),

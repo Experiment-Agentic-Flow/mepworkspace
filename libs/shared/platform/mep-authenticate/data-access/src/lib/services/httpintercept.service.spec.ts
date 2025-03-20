@@ -37,7 +37,7 @@ describe('HttpInterceptService', () => {
     mepAuthenticateFacade.token$ = of('auth-token');
 
     const nextHandlerStub = { handle: () => {} };
-    nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(of());
+    nextHandlerStub.handle = jest.fn(() => of());
 
     const fakeRequest = <any>{
       clone(request) {
@@ -50,12 +50,12 @@ describe('HttpInterceptService', () => {
       },
     };
 
-    const hasSpy = spyOn(fakeRequest.headers, 'has').and.callThrough();
-    const headerDeleteSpy = spyOn(fakeRequest.headers, 'delete');
+    const hasSpy = jest.spyOn(fakeRequest.headers, 'has');
+    const headerDeleteSpy = jest.spyOn(fakeRequest.headers, 'delete');
 
     const translation = TestBed.inject(TranslocoService);
-    const activeLangSpyOn = spyOn(translation, 'getActiveLang');
-    activeLangSpyOn.and.returnValue('fr-CH');
+    const activeLangSpyOn = jest.spyOn(translation, 'getActiveLang');
+    activeLangSpyOn.mockReturnValue('fr-CH');
 
     const subject: HttpInterceptService = TestBed.inject(HttpInterceptService);
     subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(
@@ -72,7 +72,7 @@ describe('HttpInterceptService', () => {
     mepAuthenticateFacade.token$ = of('auth-token');
 
     const nextHandlerStub = { handle: () => {} };
-    nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(of());
+    nextHandlerStub.handle = jest.fn(() => of());
 
     const fakeHeader = {
       delete() {},
@@ -89,12 +89,12 @@ describe('HttpInterceptService', () => {
       },
     };
 
-    const hasSpy = spyOn(fakeRequest.headers, 'has').and.callThrough();
-    const headerDeleteSpy = spyOn(fakeRequest.headers, 'delete').and.returnValue(fakeHeader);
+    const hasSpy = jest.spyOn(fakeRequest.headers, 'has');
+    const headerDeleteSpy = jest.spyOn(fakeRequest.headers, 'delete').mockReturnValue(fakeHeader);
 
     const translation = TestBed.inject(TranslocoService);
-    const activeLangSpyOn = spyOn(translation, 'getActiveLang');
-    activeLangSpyOn.and.returnValue('fr-CH');
+    const activeLangSpyOn = jest.spyOn(translation, 'getActiveLang');
+    activeLangSpyOn.mockReturnValue('fr-CH');
 
     const subject: HttpInterceptService = TestBed.inject(HttpInterceptService);
     subject.intercept(fakeRequest, <any>nextHandlerStub).subscribe(
@@ -111,7 +111,7 @@ describe('HttpInterceptService', () => {
     mepAuthenticateFacade.token$ = of('auth-token');
 
     const nextHandlerStub = { handle: () => {} };
-    nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(of());
+    nextHandlerStub.handle = jest.fn(() => of());
 
     const fakeRequest = {
       clone(request) {
@@ -121,8 +121,8 @@ describe('HttpInterceptService', () => {
     } as any;
 
     const translation = TestBed.inject(TranslocoService);
-    const activeLangSpyOn = spyOn(translation, 'getActiveLang');
-    activeLangSpyOn.and.returnValue('fr-CH');
+    const activeLangSpyOn = jest.spyOn(translation, 'getActiveLang');
+    activeLangSpyOn.mockReturnValue('fr-CH');
 
     const subject: HttpInterceptService = TestBed.inject(HttpInterceptService);
     subject.intercept(fakeRequest, nextHandlerStub as any).subscribe(
@@ -130,7 +130,7 @@ describe('HttpInterceptService', () => {
       () => {}
     );
 
-    expect((nextHandlerStub.handle as jasmine.Spy).calls.argsFor(0)).toEqual([
+    expect((nextHandlerStub.handle as jest.Mock).mock.calls[0]).toEqual([
       {
         setHeaders: {
           Authorization: 'Bearer auth-token',
@@ -145,7 +145,7 @@ describe('HttpInterceptService', () => {
     mepAuthenticateFacade.token$ = of('test-token');
 
     const nextHandlerStub = { handle: () => {} };
-    nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(of());
+    nextHandlerStub.handle = jest.fn(() => of());
 
     const fakeRequest = {
       clone(request) {
@@ -155,9 +155,9 @@ describe('HttpInterceptService', () => {
     } as any;
 
     const translation = TestBed.inject(TranslocoService);
-    const activeLangSpyOn = spyOn(translation, 'getActiveLang');
+    const activeLangSpyOn = jest.spyOn(translation, 'getActiveLang');
     const activeLanguage = 'en-US';
-    activeLangSpyOn.and.returnValue(activeLanguage);
+    activeLangSpyOn.mockReturnValue(activeLanguage);
 
     const subject = TestBed.inject(HttpInterceptService);
     subject.intercept(fakeRequest, nextHandlerStub as any).subscribe(
@@ -165,7 +165,7 @@ describe('HttpInterceptService', () => {
       () => {}
     );
 
-    expect((nextHandlerStub.handle as jasmine.Spy).calls.argsFor(0)).toEqual([
+    expect((nextHandlerStub.handle as jest.Mock).mock.calls[0]).toEqual([
       {
         setHeaders: {
           Authorization: 'Bearer test-token',
@@ -191,11 +191,11 @@ describe('HttpInterceptService', () => {
         } as any;
   
         const translation = TestBed.inject(TranslocoService);
-        const activeLangSpyOn = spyOn(translation, 'getActiveLang');
-        activeLangSpyOn.and.returnValue('fr-CH');
+        const activeLangSpyOn = jest.spyOn(translation, 'getActiveLang');
+        activeLangSpyOn.mockReturnValue('fr-CH');
   
         const nextHandlerStub = { handle: () => {} };
-        nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(of());
+        nextHandlerStub.handle = jest.fn(() => of());
   
         const subject: HttpInterceptService = TestBed.inject(HttpInterceptService);
         subject.intercept(fakeRequest, nextHandlerStub as any).subscribe(
@@ -203,7 +203,7 @@ describe('HttpInterceptService', () => {
           () => {}
         );
   
-        expect((nextHandlerStub.handle as jasmine.Spy).calls.argsFor(0)).toEqual([
+        expect((nextHandlerStub.handle as jest.Mock).mock.calls[0]).toEqual([
           {
             setHeaders: {
               Authorization: 'Bearer new-token',
@@ -224,7 +224,7 @@ describe('HttpInterceptService', () => {
       mepAuthenticateFacade.token$ = of('new-auth-token');
 
       const nextHandlerStub = { handle: () => {} };
-      nextHandlerStub.handle = jasmine.createSpy('handle').and.returnValue(of());
+      nextHandlerStub.handle = jest.fn(() => of());
 
       const fakeRequest = {
         clone(request) {
@@ -245,7 +245,7 @@ describe('HttpInterceptService', () => {
         () => {}
       );
 
-      expect((nextHandlerStub.handle as jasmine.Spy).calls.argsFor(0)[0]).toEqual(fakeRequest);
+      expect((nextHandlerStub.handle as jest.Mock).mock.calls[0][0]).toEqual(fakeRequest);
       expect(fakeRequest.headers.get('Authorization')).toEqual('Existing Bearer token');
     });
   });

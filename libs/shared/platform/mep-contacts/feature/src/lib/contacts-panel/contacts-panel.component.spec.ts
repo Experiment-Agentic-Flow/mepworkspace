@@ -45,7 +45,10 @@ describe('ContactsPanelComponent', () => {
     country: '',
   };
 
-  @Component({ selector: 'mep-slider-panel', template: '' })
+  @Component({
+  selector: 'mep-slider-panel', template: '',
+  standalone: false
+})
   class SliderPanelStub {
     @Input() canTrapFocus = true;
     @Input() isOpen = false;

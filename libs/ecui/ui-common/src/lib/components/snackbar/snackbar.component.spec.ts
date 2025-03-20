@@ -1,6 +1,6 @@
 import { RouterModule } from "@angular/router";
-import { ComponentFixture, TestBed, waitForAsync } from "@angular/core/testing"
-import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper"
+import { ComponentFixture, TestBed } from "@angular/core/testing"
+import { TestHelper } from '../../test-helper';
 import { SnackbarEntryMessageType, SnackbarEntryActionType } from "./snackbar-entry"
 import { SnackbarComponent } from "./snackbar.component"
 import { TranslocoTestingModule } from "@ngneat/transloco";
@@ -49,10 +49,10 @@ describe(SnackbarComponent.name, () => {
 
         const helper = new TestHelper(fixture.debugElement);
         let elem = helper.getById("snackbar-text");
-        expect(elem.innerText).toBe(comp.service.entry.message);
+        expect(elem.innerHTML.trim()).toBe(comp.service.entry.message);
 
         elem = helper.getById("snackbar-btn-txt");
-        expect(elem.innerText).toContain("retry");
+        expect(elem.innerHTML).toContain("retry");
 
         showEmptyData("caller", "B", SnackbarEntryMessageType.Warning, SnackbarEntryActionType.Undo);
         fixture.detectChanges();
@@ -63,11 +63,11 @@ describe(SnackbarComponent.name, () => {
         expect(comp.service.backGroundColor).toBe(SnackbarColors.error);
 
         elem = helper.getById("snackbar-btn-txt");
-        expect(elem.innerText).toContain("undo");
+        expect(elem.innerHTML).toContain("undo");
     });
 
     it("invoke Action should call service",()=>{
-        const spy = spyOn(comp.service,'invokeAction');
+        const spy = jest.spyOn(comp.service,'invokeAction');
         comp.invokeAction();
         expect(spy).toHaveBeenCalled();
     });

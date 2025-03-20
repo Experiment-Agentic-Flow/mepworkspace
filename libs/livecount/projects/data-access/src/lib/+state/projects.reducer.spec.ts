@@ -37,7 +37,7 @@ describe('Projects Reducer', () => {
 
       // Assert
       expect(newState.projects).toEqual(
-        jasmine.arrayContaining([
+        expect.arrayContaining([
           { name: 'project1', id: 'project1' },
           { name: 'project2', id: 'project2' },
         ])

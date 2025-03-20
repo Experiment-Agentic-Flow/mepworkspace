@@ -1,9 +1,7 @@
-import { initialState, homePageReducer } from '@hcworkspace/vendorweb3d/homepage/data-access';
+import { homePageReducer, initialState } from './homepage.reducer';
 import { Action } from '@ngrx/store';
 import * as HomePageActions from './homepage.actions';
 import { categoriesMockData } from '@hcworkspace/vendorweb3d/homepage/model';
-import * as ManufacturersActions from '../../../../../manufacturers/data-access/src/lib/+state/manufacturers.actions';
-import { manufacturersReducer } from '@hcworkspace/vendorweb3d/manufacturers/data-access';
 
 describe('HomePage Reducer', () => {
   it('should return the initial state', () => {
@@ -18,8 +16,7 @@ describe('HomePage Reducer', () => {
           pageNumber: null,
           pageSize: null,
         },
-        loading: false,
-        errorMessage: null
+        loading: false
       },
       action
     );
@@ -27,12 +24,48 @@ describe('HomePage Reducer', () => {
     expect(result).toStrictEqual(initialState);
   });
 
+  describe('Update Home Page State', () => {
+    it('should update the state with the restored state', () => {
+      const restoredState = {
+        categoriesData: {
+          itemCount: 2,
+          totalPages: null,
+          totalItems: null,
+          items: [],
+          pageNumber: null,
+          pageSize: null,
+        },
+        loading: false
+      };
+
+      const action = HomePageActions.updateHomePageState({ restoredState });
+      const currentState = {
+        ...initialState,
+        categoriesData: {
+          itemCount: 2,
+          totalPages: null,
+          totalItems: null,
+          items: [],
+          pageNumber: null,
+          pageSize: null,
+        },
+      };
+
+      const newState = homePageReducer(currentState, action);
+
+      expect(newState).toEqual({
+        ...currentState,
+        ...restoredState,
+      });
+    });
+  });
+
   describe('Load Categories', () => {
     it('should update the state with the load categories', () => {
       const props = {
         pageNum: 1,
         pageSize: 10,
-        apiVer: '1.0'
+        apiVer: '1.0',
       };
       const action = HomePageActions.loadCategories(props);
 
@@ -52,14 +85,23 @@ describe('HomePage Reducer', () => {
   });
 
   describe('Load Categories Failure', () => {
-    it('should set categories loading to false and set errorMessage', () => {
+    it('should set categories loading to false', () => {
       const errorMessage = 'Test Error';
       const action = HomePageActions.loadCategoriesFailure({ errorMessage });
 
       const result = homePageReducer(initialState, action);
 
       expect(result.loading).toBeFalsy();
-      expect(result.errorMessage).toEqual(errorMessage);
-    })
+    });
+  });
+
+  describe('resetState', () => {
+    it('should reset current state to initial', () => {
+      const expectedResult = { ...initialState };
+      const action = HomePageActions.resetState();
+      const result = homePageReducer(initialState, action);
+
+      expect(result).toEqual(expectedResult);
+    });
   });
 });

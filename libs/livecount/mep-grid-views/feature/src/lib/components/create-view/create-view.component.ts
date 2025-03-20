@@ -10,6 +10,7 @@ import { View } from '@hcworkspace/livecount/mep-grid-views/model';
   selector: 'mep-create-view',
   templateUrl: './create-view.component.html',
   styleUrls: ['./create-view.component.scss'],
+  standalone: false
 })
 export class CreateViewComponent implements OnInit {
   @Input() gridState: any;

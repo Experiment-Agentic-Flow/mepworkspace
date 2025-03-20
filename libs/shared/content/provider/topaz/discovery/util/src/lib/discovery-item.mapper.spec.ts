@@ -5,7 +5,6 @@ import {
   DiscoveryItemResponse,
   DiscoveryProduct,
   DiscoveryReference,
-  NECAData,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from './discovery-item.mapper';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
@@ -286,14 +285,11 @@ describe('Discovery Item Mapper', () => {
           contributors: [
             {
               provider: Contributor.NECA,
-              data: {
-                normalRate: 2.0,
-                difficultRate: 3.0,
-                veryDifficultRate: 4.0,
+              labor: {
+                rates: [{ type: 'Normal', value: 2.0 }, { type: 'Difficult', value: 3.0 }, { type: 'VeryDifficult', value: 4.0 }],
                 uomQuantity: 100,
-                uom: 'C',
               },
-            } as NECAData,
+            },
           ],
           product: {},
           references: {},

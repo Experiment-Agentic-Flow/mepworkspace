@@ -31,7 +31,7 @@ describe('TakeoffLibraryStateService', () => {
   it('should provide searchProviderConfigs$', () => {
     const expectedConfigs = <any>[{ provider: 'A' }, { provider: 'B' }];
     const configFactory = TestBed.inject(LibraryTakeoffSearchConfigFactory);
-    spyOn(configFactory, 'getSearchConfigs').and.returnValue(of(expectedConfigs));
+    jest.spyOn(configFactory, 'getSearchConfigs').mockReturnValue(of(expectedConfigs));
 
     let actualConfigs: ContentSearchProviderConfig[];
     const subject = TestBed.inject(TakeoffLibraryStateService) as TakeoffLibraryStateService;

@@ -2,8 +2,8 @@
 import { Directive, AfterViewInit, ElementRef, Renderer2, DoCheck } from "@angular/core"
 
 @Directive({
-    // tslint:disable-next-line: directive-selector
-    selector: "[size-to-parent]"
+  selector: "[size-to-parent]",
+  standalone: false
 })
 export class SizeToParentDirective implements AfterViewInit, DoCheck {
 

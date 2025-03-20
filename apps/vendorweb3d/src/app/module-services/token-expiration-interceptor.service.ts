@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
-import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent } from '@angular/common/http';
-import { Observable, of } from 'rxjs';
+import { HttpInterceptor, HttpRequest, HttpHandler, HttpEvent, HttpSentEvent } from '@angular/common/http';
+import { Observable } from 'rxjs';
 import { switchMap, take } from 'rxjs/operators';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
@@ -10,7 +10,7 @@ export class TokenExpirationInterceptorService implements HttpInterceptor {
 
   constructor(private mepAuthenticateFacade: MepAuthenticateFacade) {}
 
-  intercept(req: HttpRequest<any>, next: HttpHandler): Observable<HttpEvent<any>> {
+  intercept(req: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<HttpSentEvent>> {
     return this.mepAuthenticateFacade.sessionToken$.pipe(
       take(1),
       switchMap((token: SessionToken) => {

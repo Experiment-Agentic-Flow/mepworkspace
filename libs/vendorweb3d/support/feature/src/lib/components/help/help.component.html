@@ -1,10 +1,29 @@
 <div class="help-container">
-  <mep-home-breadcrumb [isHideCategoriesBtnAvailable]=false></mep-home-breadcrumb>
-  <h2>Help</h2>
-  <div class="faq-section">
-    <h3>Buildable Content&Ferguson Connector FAQ</h3>
-    <ng-container *ngFor="let textBlock of helpTextBlocks">
-      <mep-help-text-block [helpTextBlock]="textBlock"></mep-help-text-block>
-    </ng-container>
+  <div class="faq-section-container">
+    <h2>Help</h2>
+    <div class="title-description">Here you can find frequently asked questions on Buildable Content.</div>
+    <dx-accordion
+      [dataSource]="helpTextBlocks"
+      [collapsible]="true"
+      [multiple]="true"
+      [selectedItem]="null"
+    >
+      <div *dxTemplate="let helpInfo of 'title'" style="height: 59px" class="accordion-custom-title">
+        <div class="header">{{ helpInfo.title }}</div>
+      </div>
+      <div *dxTemplate="let helpInfo of 'item'" class="accordion-custom-body">
+        <ng-container *ngFor="let item of helpInfo.text; let i = index">
+          <div class="text">
+          <ng-container *ngIf="helpInfo.text.length > 1">
+            {{ i | letterList }}.
+          </ng-container>
+          {{ item }}
+          </div>
+        </ng-container>
+      </div>
+    </dx-accordion>
+  </div>
+  <div class="contact-us-container">
+    <mep-contact-us-block></mep-contact-us-block>
   </div>
 </div>

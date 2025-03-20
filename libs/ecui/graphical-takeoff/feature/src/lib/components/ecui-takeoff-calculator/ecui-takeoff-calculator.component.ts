@@ -16,18 +16,19 @@ import { BsComponentModalComponent } from '@hcworkspace/ecui/ui-common';
 import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Message, MultiWindowService } from 'ngx-multi-window';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { Pass } from 'libs/ecui/shared/estimates/feature/src/lib/data/pass';
 
 //Note: This component used as template child of existing annotation properties
 @Component({
   selector: 'ecui-takeoff-calculator',
   templateUrl: './ecui-takeoff-calculator.component.html',
   styleUrls: ['./ecui-takeoff-calculator.component.scss'],
+  standalone: false
 })
 export class EcuiTakeoffCalculatorComponent implements OnInit {
   @ViewChild('estimateAddItemPopup') estimateAddItemPopup: BsComponentModalComponent;
@@ -53,7 +54,6 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
   showInputConsoleMessages = true;
 
   estimate: Estimate;
-  //showOnlyTakeoffCalc = false;
   showItemPicker = true;
   disableItemPicker = false;
 
@@ -67,7 +67,7 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
   keepAnnotationSelected: boolean;
 
   public itemCalculatorHeaderPrefix = '';
-  public passes: object; // just to feed
+  public passesByNumber: { [passNumberAsString: string]: Pass };
 
   @ViewChild('ecuiAnnotationPropertiesTakeoff') takeoffCalculator: TakeoffCalculatorComponent;
   showAnnotationDetails = false;
@@ -76,14 +76,13 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
     public stateService: StateService,
     private translocoService: TranslocoService,
     public takeoffCalculatorService: TakeoffCalculatorService,
-    private canvasManager: CanvasManager,
     private graphicalTakeoffApi: SharedGraphicalTakeoffApi,
     private multiWindowService: MultiWindowService
   ) {}
 
   setSelectedEstimateItem(value: EstimateItem) {
     this.selectedEstimateItem = value;
-    this.passes = value ? value.passesByNumber : {};
+    this.passesByNumber = value ? value.passesByNumber : {};
   }
 
   ngOnInit() {
@@ -104,10 +103,7 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
     });
 
     this.multiWindowService.onMessage().subscribe((value: Message) => {
-      //console.log("EcuiTakeoffCalculatorComponent.multiWindowService:" + value.event);
       if (value.event === 'estimateItemSelected') {
-        //this.showOnlyTakeoffCalc = true;
-        //this.showItemPicker = false;
         this.keepAnnotationSelected = false;
         this.parentTabId = value.senderId;
 
@@ -145,13 +141,13 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
     this.unsubscribe$.next();
   }
 
-  onAdd(results: TakeoffCalculatorResult) {
+  onAddToQuantity(results: TakeoffCalculatorResult) {
     this.takeoffCalculatorService.clear(TakeoffCalculatorMessageKey.Add);
 
     this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.Add, results);
   }
 
-  onSubtract(results: TakeoffCalculatorResult) {
+  onSubtractFromQuantity(results: TakeoffCalculatorResult) {
     this.takeoffCalculatorService.clear(TakeoffCalculatorMessageKey.Subtract);
 
     this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.Subtract, results);
@@ -175,24 +171,22 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
     this.takeoffCalculatorService.store(TakeoffCalculatorMessageKey.UpdatePass, results);
   }
 
-  onReviewPass(pass: { passNumber: number; type: string }) {
+  onShowPassReview(pass: { passNumber: number; type: string }) {
     this.itemCalculatorHeaderPrefix = '';
     if (pass) {
-      //const key = "passes.passNumberTitle" + FieldUtils.toCapitalized(pass.type);
-      //this.itemCalculatorHeaderPrefix = this.translocoService.translate(key).replace("[[value]]", pass.passNumber.toString()) + " - ";
       const key = 'passes.passReviewPrefix';
       this.itemCalculatorHeaderPrefix = this.translocoService.translate(key) + ' - ';
     }
-    // this.takeoffCalculatorService.clear(TakeoffQuantityResultKey.PassReview);
-    // this.takeoffCalculatorService.store(TakeoffQuantityResultKey.PassReview, reviewPass);
   }
 
   public processTakeoffCalculatorServiceChange(key: string, value: any) {
     if (key === TakeoffCalculatorMessageKey.AnnotationsChanged) {
       if (value) {
         let changes: AnnotationsChange[];
-        if (typeof value === 'string') changes = JSON.parse(value) as AnnotationsChange[];
-        else changes = value;
+        if (typeof value === 'string') 
+          changes = JSON.parse(value) as AnnotationsChange[];
+        else 
+          changes = value;
 
         if (Array.isArray(changes)) {
           GraphicalTakeoffUtils.annotationsChanged(this.stateService, changes);
@@ -202,10 +196,13 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
       if (value) {
         let changes: PassesChange;
 
-        if (this.showInputConsoleMessages) console.log('GTC Received passes A');
+        if (this.showInputConsoleMessages) 
+          console.log('GTC Received passes A');
 
-        if (typeof value === 'string') changes = JSON.parse(value) as PassesChange;
-        else changes = value;
+        if (typeof value === 'string') 
+          changes = JSON.parse(value) as PassesChange;
+        else 
+          changes = value;
 
         if (
           this.selectedEstimateItem &&
@@ -215,7 +212,7 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
           if (this.showInputConsoleMessages)
             console.log('GTC Received passes B: ' + Object.keys(changes.passesByNumber).length);
 
-          this.passes = changes.passesByNumber;
+          this.passesByNumber = changes.passesByNumber;
         }
       }
     }
@@ -229,14 +226,14 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
     }
   }
 
-  hideAddItemPopup(event: [AddEstimateTakeoffItem[], string[]], type: string) {
+  hideAddItemPopup(event: { takeoffItems?: AddEstimateTakeoffItem[], attributeWbsTypeIds?: string[] }, confirmClicked: boolean) {
     if (this.estimateAddItemPopup) {
       // Hide it first or it'll cover busy spinner
       this.estimateAddItemPopup.hide();
     }
 
-    if (type === 'ok') {
-      const addEstimateTakeoffItems = event[0] as AddEstimateTakeoffItem[];
+    if (confirmClicked && event?.takeoffItems?.length) {
+      const addEstimateTakeoffItems = event.takeoffItems;
       const added = new AddEstimateItemFromTakeoffCalculator(
         addEstimateTakeoffItems[0].costLibraryId,
         addEstimateTakeoffItems[0].id,
@@ -265,7 +262,6 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
 
   onEmptyEstimateItemSelected(value?: Message) {
     this.selectedEstimateItem = undefined;
-    //this.showItemPicker = true;
 
     if (value) {
       this.estimate = value.data;

@@ -14,6 +14,7 @@ export class HcuiEstimatesApiService implements HcuiEstimatesApi, OnDestroy {
   readonly estimateWbsTreeList$: Observable<WorkBreakdownTree[]>;
   readonly currencySymbol$: Observable<string>;
   readonly selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
+  readonly estimateWbsTreeList = this.hcuiEstimatesFacade.wbsTreeList;
 
   constructor(private hcuiEstimatesFacade: HcuiEstimatesFacade) {
     this.estimateWbsTreeList$ = this.hcuiEstimatesFacade.wbsTreeList$;

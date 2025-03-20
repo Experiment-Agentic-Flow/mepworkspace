@@ -53,7 +53,7 @@ describe('QuantityTakeoffItemDetailsFacade', () => {
   describe('descriptionUpdated', () => {
     it('should dispatch the description updated action containing the description', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffItemDetailsFacade);
       subject.descriptionUpdated('new');
@@ -67,7 +67,7 @@ describe('QuantityTakeoffItemDetailsFacade', () => {
   describe('itemTypeUpdated', () => {
     it('should dispatch the itemType updated action containing the item type', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffItemDetailsFacade);
       subject.itemTypeUpdated(QuantityTakeoffItemType.other);
@@ -81,12 +81,12 @@ describe('QuantityTakeoffItemDetailsFacade', () => {
   describe('clearItemDetails', () => {
     it('should dispatch a clearItemDetails action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffItemDetailsFacade);
       subject.clearItemDetails();
 
-      const action = dispatchSpy.calls.first().args[0];
+      const action = dispatchSpy.mock.calls[0][0];
       expect(action).toEqual(QuantityTakeoffItemDetailsAction.clearItemDetails());
     });
   });
@@ -94,12 +94,12 @@ describe('QuantityTakeoffItemDetailsFacade', () => {
   describe('referenceIdUpdate', () => {
     it('should dispatch a referenceIdUpdate action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffItemDetailsFacade);
       subject.updateReferenceId('referenceId', 'jobModelId');
 
-      const action = dispatchSpy.calls.first().args[0];
+      const action = dispatchSpy.mock.calls[0][0];
       expect(action).toEqual(
         QuantityTakeoffItemDetailsAction.updateQuantityTakeoffItemFileIds({
           referenceId: 'referenceId',
@@ -112,12 +112,12 @@ describe('QuantityTakeoffItemDetailsFacade', () => {
   describe('parentIdUpdate', () => {
     it('should dispatch a parentIdUpdate action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
 
       const subject = TestBed.inject(QuantityTakeoffItemDetailsFacade);
       subject.updateParentId('parentId');
 
-      const action = dispatchSpy.calls.first().args[0];
+      const action = dispatchSpy.mock.calls[0][0];
       expect(action).toEqual(
         QuantityTakeoffItemDetailsAction.updateParentId({
           parentId: 'parentId',

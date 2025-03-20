@@ -29,6 +29,7 @@ import { TranslocoService } from '@ngneat/transloco';
     }
   `],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class DistributorStockCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;

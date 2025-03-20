@@ -1,12 +1,15 @@
 import { SimpleChange, SimpleChanges } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { NewVersionDrawingsGridComponent } from './new-version-drawings-grid.component';
-import { MockComponent, MockService } from 'ng-mocks';
-import { NewVersionDrawingsGridConfig } from './configuration/new-version-drawings-grid-config';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { validateDevExtremeLicense } from 'devextreme-validator';
+import { CellHoverChangedEvent, SelectionChangedEvent } from 'devextreme/ui/data_grid';
+import { MockComponent } from 'ng-mocks';
 import { ExtendedDrawing } from '../../models/extended-drawing';
-import { CellHoverChangedEvent, FocusedRowChangedEvent, SelectionChangedEvent } from 'devextreme/ui/data_grid';
+import { NewVersionDrawingsGridConfig } from './configuration/new-version-drawings-grid-config';
+import { NewVersionDrawingsGridComponent } from './new-version-drawings-grid.component';
+
+validateDevExtremeLicense();
 
 describe('NewVersionDrawingsGridComponent', () => {
   let component: NewVersionDrawingsGridComponent;
@@ -30,20 +33,20 @@ describe('NewVersionDrawingsGridComponent', () => {
         },
         selection: {
           mode: '',
-          showRowSelector : false,
+          showRowSelector: false,
         },
         toolbarOptions: {
-          visible : false,
+          visible: false,
           items: [],
         },
-        searchPanel : {
-          visible : false,
+        searchPanel: {
+          visible: false,
           placeHolder: '',
         },
         selectedRowKeys: [],
         hoverStateEnabled: false,
         showColumnHeaders: true,
-       };
+      };
     },
   };
 
@@ -54,7 +57,7 @@ describe('NewVersionDrawingsGridComponent', () => {
     keyExpr: 'id',
     selection: {
       mode: 'single',
-      showRowSelector : true,
+      showRowSelector: true,
     },
     scrolling: {
       showScrollbar: 'onHover',
@@ -65,22 +68,19 @@ describe('NewVersionDrawingsGridComponent', () => {
     showColumnLines: false,
     showColumnHeaders: false,
     toolbarOptions: {
-      visible : true,
+      visible: true,
       items: [],
     },
   };
 
   beforeEach(async () => {
     drawings = [
-      { id: '1', name: 'drawing1', showLinkButton: false } as ExtendedDrawing, 
-      { id: '2', name: 'drawing2', showLinkButton: false } as ExtendedDrawing
+      { id: '1', name: 'drawing1', showLinkButton: false } as ExtendedDrawing,
+      { id: '2', name: 'drawing2', showLinkButton: false } as ExtendedDrawing,
     ];
 
     await TestBed.configureTestingModule({
-      declarations: [
-        NewVersionDrawingsGridComponent,
-        MockComponent(MEPGridComponent),
-      ],
+      declarations: [NewVersionDrawingsGridComponent, MockComponent(MEPGridComponent)],
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -90,9 +90,7 @@ describe('NewVersionDrawingsGridComponent', () => {
           },
         }),
       ],
-      providers: [
-        { provide: NewVersionDrawingsGridConfig, useFactory: () => newVersionDrawingsGridConfigMock },
-      ],
+      providers: [{ provide: NewVersionDrawingsGridConfig, useFactory: () => newVersionDrawingsGridConfigMock }],
     }).compileComponents();
   });
 
@@ -111,10 +109,10 @@ describe('NewVersionDrawingsGridComponent', () => {
     it('should configure the grid options', () => {
       createComponent();
 
-      expect(component.gridOptions).toEqual(jasmine.objectContaining(partialExpectedGridOptions));
+      expect(component.gridOptions).toEqual(expect.objectContaining(partialExpectedGridOptions));
     });
   });
- 
+
   describe('ngOnChanges', () => {
     it('should apply the changes', () => {
       let changes: SimpleChanges = {};
@@ -132,7 +130,7 @@ describe('NewVersionDrawingsGridComponent', () => {
 
   describe('onCellHoverChanged', () => {
     it('should leave', () => {
-      let event = {eventType: 'mouseout'} as CellHoverChangedEvent;
+      let event = { eventType: 'mouseout' } as CellHoverChangedEvent;
 
       createComponent();
       component.drawings = drawings;
@@ -143,7 +141,7 @@ describe('NewVersionDrawingsGridComponent', () => {
     });
 
     it('should enter', () => {
-      let event = {eventType: 'mouseover', data: drawings[1]} as CellHoverChangedEvent;
+      let event = { eventType: 'mouseover', data: drawings[1] } as CellHoverChangedEvent;
 
       createComponent();
       component.drawings = drawings;
@@ -158,16 +156,15 @@ describe('NewVersionDrawingsGridComponent', () => {
 
       expect(component.hoveredRow).toBe(drawings[1]);
       expect(component.hoveredRow.showLinkButton).toBe(true);
-    });    
-
+    });
   });
 
   describe('focus', () => {
     it('should onSelectionChanged', () => {
-      let event = { selectedRowsData: [ drawings[1] ] } as SelectionChangedEvent;
+      let event = { selectedRowsData: [drawings[1]] } as SelectionChangedEvent;
 
       createComponent();
-      spyOn(component, 'updateFocusRow');
+      jest.spyOn(component, 'updateFocusRow');
       component.onSelectionChanged(event);
 
       expect(component.updateFocusRow).toHaveBeenCalled();
@@ -182,22 +179,21 @@ describe('NewVersionDrawingsGridComponent', () => {
 
       component.focusedRow.showLinkButton = true;
       component.updateFocusRow(drawings[1]);
-      
+
       expect(component.focusedRow).toBe(drawings[1]);
       expect(component.focusedRow.showLinkButton).toBe(false);
 
       component.allowLinking = true;
       component.updateFocusRow(drawings[0]);
       expect(component.focusedRow).toBe(drawings[0]);
-      expect(component.focusedRow.showLinkButton).toBe(true);      
-    });        
+      expect(component.focusedRow.showLinkButton).toBe(true);
+    });
   });
 
   describe('onLinkDrawingsClicked', () => {
     it('should onLinkDrawingsClicked', () => {
-
       createComponent();
-      spyOn(component.drawingLinkClicked, 'emit');
+      jest.spyOn(component.drawingLinkClicked, 'emit');
       component.onLinkDrawingsClicked(drawings[0]);
 
       expect(component.drawingLinkClicked.emit).toHaveBeenCalled();

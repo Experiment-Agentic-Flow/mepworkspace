@@ -12,7 +12,7 @@ import { Observable } from 'rxjs';
 import { Distributor } from '@hcworkspace/shared/content/distributor/management/model';
 import DataSource from 'devextreme/data/data_source';
 import { createStore, Options } from 'devextreme-aspnet-data-nojquery';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Injectable({
   providedIn: 'root',
@@ -21,7 +21,7 @@ export class DistributorPricingService {
   constructor(
     @Inject(PRICING_MANAGER_BASE_URI) private pricingManagerBaseURI: string,
     private httpClient: HttpClient,
-    private logsFacade: LogsFacade
+    private mepToastService: MepToastService
   ) {}
 
   publishItemsForDistributorPricing(
@@ -106,6 +106,6 @@ export class DistributorPricingService {
   }
 
   private onErrorHandler(error: Error) {
-    this.logsFacade.saveLog(`There was an issue with the request: ${error.message}`, 'error');
+    this.mepToastService.error('Something went wrong. Please try again later.');
   }
 }

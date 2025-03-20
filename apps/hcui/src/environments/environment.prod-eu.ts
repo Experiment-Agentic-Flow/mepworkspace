@@ -1,6 +1,4 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
-import { RegionIndustries } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 import { IEnvironment } from './ienvironment';
 
@@ -10,7 +8,6 @@ export const environment: IEnvironment = {
   production: true,
   region: 'EU',
   type: 'prod',
-  showToasts: true,
   tpaasUrl: 'https://id.trimble.com/oauth/authorize?scope=openid%20mep_hcui_prod_eu&response_type=code&redirect_uri=',
   redirectUrl: 'https://estimationmep-eu.trimble.com/login',
   clientIdQ: '&client_id=',
@@ -23,7 +20,6 @@ export const environment: IEnvironment = {
     addersElevation: false,
     settings: true,
     layerTemplates: false,
-    autoCountTool: false,
     automateTakeoffTool: false,
     areaTool: false,
     mergeSplit: false,
@@ -52,12 +48,10 @@ export const environment: IEnvironment = {
     drawingCompareFeatureCount: 5000,
     drawingCompareFeaturePercent: 40,
   },
-  extendedProjectsURI: 'https://euservices.trimbleplatform.ninja/extendedprojects/project',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
   ipServiceURI: 'https://api.ipify.org?format=json',
   licenseFeatures: [{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
   lmpURI: 'https://meplicensing.trimble.com',
-  loggerURI: '',
   logoutUrl: 'https://id.trimble.com/oauth/logout',
   myTrimbleURI: 'https://my.trimble.com',
   organizerURI: 'https://org-api.eu-west-1.connect.trimble.com/v1/',
@@ -67,9 +61,6 @@ export const environment: IEnvironment = {
   trimbleEcom:
     'https://ecom-prd.trimblepaas.com/cart/#/buy?sku=SUB-TRIMMET-BR-12M&returnUrl=https%3A%2F%2Fmetrics.trimble.com',
   viewsURI: 'https://euservices.trimbleplatform.com/drawings/view',
-  workbenchRegionsIndustries: <RegionIndustries[]>[
-    { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
-  ],
 
   mantaEmailServiceURI: 'https://services.trimbleplatform.com/emails',
 

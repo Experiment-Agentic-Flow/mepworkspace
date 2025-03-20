@@ -6,6 +6,7 @@ import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
   selector: 'mep-length-count-assembly',
   templateUrl: './length-count-assembly.component.html',
   styleUrls: ['./length-count-assembly.component.scss'],
+  standalone: false
 })
 export class LengthCountAssemblyComponent implements OnInit {
   @Input() isImperialMeasurement: boolean;

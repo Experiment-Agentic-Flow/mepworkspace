@@ -4,7 +4,8 @@ import { TextInputLogic, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { TotalsPageEditItem } from '../manage-totalspageitem.component';
 import { EditSpacerComponent } from './edit-spacer.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { ChangeMethod, ChangeModel, UndoRedoStack } from '@hcworkspace/ecui/utils-common';
+import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
+import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
 
 describe('EditSpacerComponent', () => {
   let component: EditSpacerComponent;

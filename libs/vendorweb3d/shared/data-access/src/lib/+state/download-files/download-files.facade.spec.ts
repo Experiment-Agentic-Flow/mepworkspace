@@ -6,10 +6,15 @@ import { Vendorweb3dDownloadFilesFacade } from './download-files.facade';
 import * as DownloadFilesActions from './download-files.actions';
 import { DownloadFilesPartialState } from './download-files.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { MOCK_RECORD_COUNT, MOCK_START_INDEX, ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
+import {
+  DownloadScreenType,
+  MOCK_RECORD_COUNT,
+  MOCK_START_INDEX,
+  ProductDetailsFile,
+} from '@hcworkspace/vendorweb3d/shared/model';
 
 describe('DownloadFilesFacade', () => {
-  let actions$: ReplaySubject<any>;
+  let actions$: ReplaySubject<number>;
   let store: MockStore<DownloadFilesPartialState>;
   let downloadFilesFacade: Vendorweb3dDownloadFilesFacade;
 
@@ -40,8 +45,14 @@ describe('DownloadFilesFacade', () => {
       const productFiles: ProductDetailsFile[] = [
         { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
       ];
-      downloadFilesFacade.addDownloads(productFiles);
-      expect(store.dispatch).toHaveBeenCalledWith(DownloadFilesActions.addDownloads({ productFiles }));
+      downloadFilesFacade.addDownloads(productFiles, DownloadScreenType.DownloadPopup);
+      expect(store.dispatch).toHaveBeenCalledWith(
+        DownloadFilesActions.addDownloads({
+          productFiles,
+          screenType: DownloadScreenType.DownloadPopup,
+          addedItemsCount: productFiles.length,
+        })
+      );
     });
 
     it('should dispatch removeDownload action', () => {

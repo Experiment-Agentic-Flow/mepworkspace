@@ -3,14 +3,34 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as ProjectsActions from '../+state/projects.actions';
 import { projectsQuery } from '../+state/projects.selectors';
 import { ProjectsApiService } from './projects-api.service';
+import { MockService } from 'ng-mocks';
+import { ProjectsFacade } from '../+state/projects.facade';
+import { firstValueFrom, of } from 'rxjs';
+import { ProjectsService } from '../services/projects.service';
+import { FileProcessingStatus } from '@hcworkspace/shared/platform/projects/model';
 
 describe('ProjectsApiService', () => {
   let store: MockStore;
   let projectsApiService: ProjectsApiService;
+  let projectsFacade: ProjectsFacade;
+  const projectsServiceMock = {
+    getFileProcessingStatus: jest.fn() as any
+  } as ProjectsService
 
   beforeEach(() => {
+    projectsFacade = MockService(ProjectsFacade,
+      {
+        selectedProject$: of(<any>{id: 'testId'}),
+      } 
+    );
+
     TestBed.configureTestingModule({
-      providers: [ProjectsApiService, provideMockStore()],
+      providers: [
+        ProjectsApiService, 
+        provideMockStore(),
+        { provide: ProjectsFacade, useValue: projectsFacade },
+        { provide: ProjectsService, useValue: projectsServiceMock },
+      ],
     });
     store = TestBed.inject(MockStore);
     projectsApiService = TestBed.inject(ProjectsApiService);
@@ -29,6 +49,15 @@ describe('ProjectsApiService', () => {
 
       projectsApiService.deletedProjectsIds$.subscribe((result) => {
         expect(result).toEqual(deletedProjectsIds);
+        done();
+      });
+    });
+  });
+
+  describe('selectedProject$', () => {
+    it('should return the selectedProject from the projects facade', (done) => {
+      projectsApiService.selectedProject$.subscribe((result) => {
+        expect(result).toEqual({id: 'testId'});
         done();
       });
     });
@@ -62,6 +91,28 @@ describe('ProjectsApiService', () => {
     });
   });
 
+  describe('loadCustomerProjects', () => {
+    it('should call loadCustomerProjects on the projects facade', () => {
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      jest.spyOn(projectsFacade, 'loadCustomerProjects').mockImplementation(() => {});
+      
+      projectsApiService.loadCustomerProjects();
+
+      expect(projectsFacade.loadCustomerProjects).toHaveBeenCalled();
+    });
+  });
+
+  describe('selectProject', () => {
+    it('should call selectProject on the projects facade', () => {
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      jest.spyOn(projectsFacade, 'selectProject').mockImplementation(() => {});
+      
+      projectsApiService.selectProject("123456");
+
+      expect(projectsFacade.selectProject).toHaveBeenCalledWith("123456");
+    });
+  });
+
   describe('isProjectsLoaded$', () => {
     it('should provide the current state for isProjectsLoaded', (done) => {
       const isProjectsLoaded = true;
@@ -83,6 +134,20 @@ describe('ProjectsApiService', () => {
         expect(result).toEqual(allUserProjects);
         done();
       });
+    });
+  });
+
+  describe('getFileProcessingStatus', () => {
+    it('should return the file processing status', async () => {
+      const fileId = 'fileId';
+      const expectedStatus = 100;
+      (projectsServiceMock.getFileProcessingStatus as unknown as jest.SpyInstance)
+        .mockReturnValueOnce(of({ fileId, status: expectedStatus } as FileProcessingStatus))
+      
+      const result = await firstValueFrom(projectsApiService.getFileProcessingStatus(fileId, 'trb'));
+
+      expect(projectsServiceMock.getFileProcessingStatus).toHaveBeenCalledWith(fileId, 'trb');
+      expect(result).toEqual({ fileId, status: expectedStatus });
     });
   });
 });

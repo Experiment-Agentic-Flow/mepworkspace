@@ -51,7 +51,7 @@ describe('ColumnOptionsContainerComponent', () => {
   });
 
   it('should emit cancel clicked event on Cancel Button Click', () => {
-    let cancelSpy = spyOn(component.columnOptionsPanelClosed, 'emit');
+    let cancelSpy = jest.spyOn(component.columnOptionsPanelClosed, 'emit');
     component.onCancelButtonClick();
 
     expect(cancelSpy).toHaveBeenCalled();
@@ -145,8 +145,8 @@ describe('ColumnOptionsContainerComponent', () => {
 
   it('on Apply Changes, should emit the changes done', () => {
     component.visibleColumnsList = [{ id: 'itemType', text: 'Item Type' }];
-    let applyChangesSpy = spyOn(component.columnOptionsApplyChanges, 'emit');
-    let panelCloseSpy = spyOn(component.columnOptionsPanelClosed, 'emit');
+    let applyChangesSpy = jest.spyOn(component.columnOptionsApplyChanges, 'emit');
+    let panelCloseSpy = jest.spyOn(component.columnOptionsPanelClosed, 'emit');
     component.onApplyChanges();
 
     expect(applyChangesSpy).toHaveBeenCalledWith({ visibleList: [...component.visibleColumnsList] });
@@ -155,8 +155,10 @@ describe('ColumnOptionsContainerComponent', () => {
 
   it('on reordered Column Details event, should update the visibleColumnList', () => {
     component.visibleColumnsList = [{ id: 'itemType', text: 'Item Type' }];
+    component.fixedVisibleColumnsList = [{ id: 'itemType2', text: 'Item Type 2' }];
+     
     component.reorderedColumnDetails({ List: [{ id: 'itemType', text: 'Item Type' }, { id: 'origin', text: 'origin' }] });
 
-   expect(component.visibleColumnsList).toEqual([{ id: 'itemType', text: 'Item Type' }, { id: 'origin', text: 'origin' }]);
+    expect(component.visibleColumnsList).toEqual([{ id: 'itemType2', text: 'Item Type 2' }, { id: 'itemType', text: 'Item Type' }, { id: 'origin', text: 'origin' }]);
   });
 });

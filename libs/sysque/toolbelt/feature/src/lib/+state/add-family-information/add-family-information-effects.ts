@@ -5,7 +5,7 @@
 import { Injectable } from "@angular/core";
 import { Actions, createEffect, ofType } from "@ngrx/effects";
 import { ApplyDeviceEquipmentDetails, ApplyDeviceEquipmentDetailsSuccess, ChangeFamilyInformationDialogDimensions, ChangeFamilyInformationDialogDimensionsSuccess, DeleteServiceType, DeleteServiceTypeSuccess, GetAddFamilyInformationDialogType, GetAddFamilyInformationDialogTypeSuccess, GetPdfLocationPath, GetPdfLocationPathSuccess, GetUserCustomImage, GetUserCustomImageSuccess, OpenPdfFile, OpenPdfFileSuccess, SaveFamilyInformationInXml, SaveFamilyInformationInXmlSuccess, SaveServiceType, SaveServiceTypeSuccess, SendClosePopupAction, SendClosePopupActionSuccess, ValidateAndGetData, ValidateAndGetDataSuccess } from "./add-family-information-actions";
-import { concatMap, map, of } from "rxjs";
+import { concatMap, from, map } from "rxjs";
 import { FamilyInformationService } from '../../../../../utils/src/lib/sysque-backend/family-information.service';
 
 @Injectable()
@@ -15,9 +15,9 @@ export class FamilyInformationEffects {
   getAddFamilyInformationDialogType$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(GetAddFamilyInformationDialogType),
-      concatMap((action) => {
+      concatMap(action => {
         this.familyInformationService.getAddFamilyInformationDialogType(action.data);
-        return of(GetAddFamilyInformationDialogTypeSuccess({ response: 'OK' }));
+        return from([GetAddFamilyInformationDialogTypeSuccess({ response: 'OK' })]);
       })
     );
   });
@@ -25,25 +25,20 @@ export class FamilyInformationEffects {
   saveFamilyInformationInXml$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(SaveFamilyInformationInXml),
-      concatMap((action) => {
-        this.familyInformationService
-          .saveFamilyInformationInXml(action.item)
-        return of(SaveFamilyInformationInXmlSuccess({ response: 'OK' }))
-      }
-
-      )
+      concatMap(action => {
+        this.familyInformationService.saveFamilyInformationInXml(action.item);
+        return from([SaveFamilyInformationInXmlSuccess({ response: 'OK' })]);
+      })
     );
   });
 
   changeDialogDimensions$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(ChangeFamilyInformationDialogDimensions),
-      concatMap((action) => {
-        this.familyInformationService
-          .changeDialogDimensions(action.height)
-        return of(ChangeFamilyInformationDialogDimensionsSuccess({ response: 'OK' }))
-      }
-      )
+      concatMap(action => {
+        this.familyInformationService.changeDialogDimensions(action.height);
+        return from([ChangeFamilyInformationDialogDimensionsSuccess({ response: 'OK' })]);
+      })
     );
   });
 
@@ -74,7 +69,7 @@ export class FamilyInformationEffects {
       ofType(SendClosePopupAction),
       concatMap(() => {
         this.familyInformationService.sendClosePopupAction();
-        return of(SendClosePopupActionSuccess({ response: 'OK' }));
+        return from([SendClosePopupActionSuccess({ response: 'OK' })]);
       })
     );
   });
@@ -82,10 +77,9 @@ export class FamilyInformationEffects {
   saveServiceTypeAction$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(SaveServiceType),
-      concatMap((action) => {
-        this.familyInformationService
-          .saveServiceType(action.serviceTypeToSave);
-        return of(SaveServiceTypeSuccess({ response: 'OK' }));
+      concatMap(action => {
+        this.familyInformationService.saveServiceType(action.serviceTypeToSave);
+        return from([SaveServiceTypeSuccess({ response: 'OK' })]);
       })
     );
   });
@@ -93,10 +87,9 @@ export class FamilyInformationEffects {
   deleteServiceTypeAction$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(DeleteServiceType),
-      concatMap((action) => {
-        this.familyInformationService
-          .deleteServiceType(action.serviceTypeToDelete);
-        return of(DeleteServiceTypeSuccess({ response: 'OK' }));
+      concatMap(action => {
+        this.familyInformationService.deleteServiceType(action.serviceTypeToDelete);
+        return from([DeleteServiceTypeSuccess({ response: 'OK' })]);
       })
     );
   });
@@ -117,20 +110,18 @@ export class FamilyInformationEffects {
       ofType(ValidateAndGetData),
       concatMap(() => 
         this.familyInformationService.validateAndGetData()
-        .pipe(map((data) => data && ValidateAndGetDataSuccess({ response: data })))
-      )  
+          .pipe(map((data) => data && ValidateAndGetDataSuccess({ response: data })))
+      )
     );
   });
 
   applyDeviceEquipmentDetails$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(ApplyDeviceEquipmentDetails),
-      concatMap((action) => {
-        this.familyInformationService
-          .deviceEquipmentDetailsApplyData(action.item);
-        return of(ApplyDeviceEquipmentDetailsSuccess({ response: 'OK' }));
-      }
-      )
+      concatMap(action => {
+        this.familyInformationService.deviceEquipmentDetailsApplyData(action.item);
+        return from([ApplyDeviceEquipmentDetailsSuccess({ response: 'OK' })]);
+      })
     );
   });
 }

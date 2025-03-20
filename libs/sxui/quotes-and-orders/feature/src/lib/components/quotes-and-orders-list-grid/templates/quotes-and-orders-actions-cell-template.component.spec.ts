@@ -11,8 +11,9 @@ describe('QuotesAndOrdersActionsCellTemplateComponent', () => {
   let fixture: ComponentFixture<QuotesAndOrdersActionsCellTemplateComponent>;
 
   @Directive({
-    selector: '[dxTemplate]',
-  })
+  selector: '[dxTemplate]',
+  standalone: false
+})
   class DxTemplateStubDirective {
     @Input() dxTemplateOf: any;
   }

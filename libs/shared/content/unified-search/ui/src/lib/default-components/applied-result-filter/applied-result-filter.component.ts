@@ -10,6 +10,7 @@ import {
   selector: 'mep-applied-result-filter',
   templateUrl: './applied-result-filter.component.html',
   styleUrls: ['./applied-result-filter.component.scss'],
+  standalone: false
 })
 export class AppliedResultFilterComponent implements IAppliedResultFilterPanelComponent, OnInit {
   @Input() appliedResultFilters: Array<AppliedResultFilter> = [];

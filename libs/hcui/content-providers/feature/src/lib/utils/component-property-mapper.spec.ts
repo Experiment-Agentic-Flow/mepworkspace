@@ -56,6 +56,10 @@ describe('ComponentPropertyMapper', () => {
           priceQuantity: item.priceQuantity,
         },
         size: item.size,
+        material: item.material,
+        color: item.color,
+        finish: item.finish,
+        installationType: item.installationType
       });
     });
 
@@ -68,98 +72,4 @@ describe('ComponentPropertyMapper', () => {
       });
     });
   });
-
-  describe('mapItemLibraryItemToComponent', () => {
-    it('should map the properties from the item library item', () => {
-      const subject = TestBed.inject(ComponentPropertyMapper);
-      const item = {
-        parentId: '',
-        pricePer: '',
-        catalogNumber: 'catalog-number',
-        description: 'description',
-        id: 'item-id',
-        itemType: 'item-type',
-        labor: 1.123,
-        laborQuantity: 1,
-        manufacturer: 'manufacturer',
-        material: 'material',
-        quantityIs: '1',
-        sizeString: 'size',
-        priceQuantity: 100,
-        price: 3.21,
-        itemDescription: 'description',
-      };
-      const result = subject.mapLibraryItemToComponent(item);
-
-      expect(result).toEqual({
-        catalogNumber: item.catalogNumber,
-        description: item.description,
-        itemId: item.id,
-        itemType: item.itemType,
-        manufacturerName: item.manufacturer,
-        material: item.material,
-        measureType: ItemMeasureType.Length,
-        labor: {
-          laborHours: item.labor,
-          laborQuantity: item.laborQuantity,
-        },
-        pricing: {
-          unitPrice: item.price,
-          priceQuantity: item.priceQuantity,
-        },
-        size: item.sizeString,
-      });
-    });
-
-    
-    it('should map the properties from the item library item', () => {
-      const subject = TestBed.inject(ComponentPropertyMapper);
-      const item = {
-        parentId: '',
-        pricePer: '',
-        catalogNumber: 'catalog-number',
-        description: 'description',
-        id: 'item-id',
-        itemType: 'item-type',
-        labor: undefined,
-        laborQuantity: 1,
-        manufacturer: 'manufacturer',
-        material: 'material',
-        quantityIs: '1',
-        sizeString: 'size',
-        priceQuantity: 100,
-        price: 3.21,
-        itemDescription: 'description',
-      };
-      const result = subject.mapLibraryItemToComponent(item);
-
-      expect(result).toEqual({
-        catalogNumber: item.catalogNumber,
-        description: item.description,
-        itemId: item.id,
-        itemType: item.itemType,
-        manufacturerName: item.manufacturer,
-        material: item.material,
-        measureType: ItemMeasureType.Length,
-        labor: {
-          laborHours: 0,
-          laborQuantity: item.laborQuantity,
-        },
-        pricing: {
-          unitPrice: item.price,
-          priceQuantity: item.priceQuantity,
-        },
-        size: item.sizeString,
-      });
-    });
-
-    [null, undefined].forEach(testValue => {
-      it(`should not map any properties when the item specified is ${testValue}`, () => {
-        const subject = TestBed.inject(ComponentPropertyMapper);
-        const result = subject.mapLibraryItemToComponent(testValue);
-  
-        expect(result).toEqual(null);
-      });
-    });
-  })
 });

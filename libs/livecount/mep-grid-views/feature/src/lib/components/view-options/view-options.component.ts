@@ -12,6 +12,7 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
   selector: 'mep-view-options',
   templateUrl: './view-options.component.html',
   styleUrls: ['./view-options.component.scss'],
+  standalone: false
 })
 export class ViewOptionsComponent implements OnInit, OnDestroy {
   optionsIds = { viewOptions: 'view-options', saveChanges: 'save-changes',saveAs: 'save-as', discardChanges: "discard-changes",deleteView: 'delete-view' };
@@ -55,7 +56,7 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
         this.viewSettingsGroupKey = viewSettingsGroupKey;
       });
 
-      this.mepGridViewsFacade.deletedView$
+      this.mepGridViewsFacade.deleteMepGridViewSuccessEvent$
       .pipe(
         takeUntil(this.unsubscribe$),
         filter((deletedView) => !!deletedView)
@@ -65,6 +66,16 @@ export class ViewOptionsComponent implements OnInit, OnDestroy {
 
         const message = this.translocoService.translate('mepGridViewsFeature.deleteDialog.viewDeleted', {
           viewName: deletedView.name,
+        });
+        this.toastService.success(message);
+      });
+
+      this.mepGridViewsFacade.saveMepGridViewSuccessEvent$.pipe(
+        takeUntil(this.unsubscribe$),
+        filter(view => !view.isDefaultView)
+      ).subscribe((createdView) => {
+        const message = this.translocoService.translate('mepGridViewsFeature.createView.successMessage', {
+          viewName: createdView.name,
         });
         this.toastService.success(message);
       });

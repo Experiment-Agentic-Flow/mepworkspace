@@ -1,42 +1,49 @@
 import { createAction, props } from '@ngrx/store';
-import { TreeNode } from '@hcworkspace/vendorweb3d/search/model';
-import { Paginated, Product } from '@hcworkspace/vendorweb3d/shared/model';
+import { PaginatedProduct, TreeNode } from '@hcworkspace/vendorweb3d/search/model';
+import { Product } from '@hcworkspace/vendorweb3d/shared/model';
 import { Schedule } from '@hcworkspace/vendorweb3d/search/model';
 import { FilterParam, Filters, FiltersState } from '@hcworkspace/vendorweb3d/search/model';
+import { Vendorweb3dSearchState } from './search.reducer';
 
 export const loadTreeData = createAction('[TreeView] Load Tree Data');
 export const loadTreeDataSuccess = createAction('[TreeView] Load Tree Data Success', props<{ nodes: TreeNode[] }>());
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const loadTreeDataFailure = createAction('[TreeView] Load Tree Data Failure', props<{ errorMessage: any }>());
 
 export const selectSchedule = createAction('[TreeView] Select Schedule', props<{ selectedSchedule: Schedule }>());
+export const clearSelectedSchedule = createAction('[TreeView] Clear Selected Schedule');
 
 export const toggleTreeView = createAction('[TreeView] Toggle Tree View', props<{ toggleTreeView: boolean }>());
 export const resetToggleTreeView = createAction('[TreeView] Reset Toggle Tree View');
 
-export const projectsEffectsInit = createAction('[Search] Init');
+export const searchEffectsInit = createAction('[Search] Init');
+export const updateSearchState = createAction(
+  '[Search] Update State',
+  props<{ restoredState: Vendorweb3dSearchState }>()
+);
+export const resetState = createAction('[Search] Reset Search State');
 
 export const loadProducts = createAction(
   '[Search] Load Products',
   props<{ mode: string; searchWords: string; pageSize: number; pageNumber: number; filters?: FilterParam[] }>()
 );
-
 export const loadProductsSuccess = createAction(
   '[Search] Load Products Success',
-  props<{ products: Paginated<Product>; mode: string }>()
+  props<{ products: PaginatedProduct; mode: string; filters: Filters }>()
 );
-
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const loadProductsFailure = createAction('[Search] Load Products Failure', props<{ errorMessage: any }>());
 
 export const clearSearchResults = createAction('[Search] Clear Search Results');
 
-export const setGridColumnCount = createAction('[Search] Grid Column Count', props<{ count: number }>());
 export const setFiltersState = createAction('[Filter] Set Filters State', props<{ filtersState: FiltersState }>());
-export const loadFiltersData = createAction('[Filters] Load Filters Data');
-export const loadFiltersDataSuccess = createAction(
-  '[Filters] Load Filters Data Success',
-  props<{ filters: Filters }>()
+
+export const selectProductsWithFiles = createAction(
+  '[Products] Select Products With Files',
+  props<{ productFiles: Product[] }>()
 );
-export const loadFiltersDataFailure = createAction(
-  '[Filters] Load Filters Data Failure',
-  props<{ errorMessage: any }>()
+export const removeSelectedProductsWithFiles = createAction(
+  '[Products] Remove Selected Products With Files',
+  props<{ productIds: number[] }>()
 );
+export const clearSelectedProductsWithFiles = createAction('[Products] Clear Selected Products With Files');

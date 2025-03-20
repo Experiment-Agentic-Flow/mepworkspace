@@ -18,9 +18,17 @@ export const initialState: SxmobileQuickListState = {
   activeQuickList: null,
 };
 
+const emptyStateCopy: SxmobileQuickListState = {
+  quickLists: null,
+  activeQuickList: null,
+};
+
 export const quickListReducer = createReducer(
   initialState,
-
+  on(quickListActions.updateQuickListState, (state, { restoredState }) => ({
+    ...state,
+    ...restoredState,
+  })),
   on(quickListActions.setActiveQuickList, (state, action) => ({
     ...state,
     activeQuickList: action.activeQuickList,
@@ -240,5 +248,8 @@ export const quickListReducer = createReducer(
         [projectId]: existingList,
       },
     };
+  }),
+  on(quickListActions.resetState, () => {
+    return emptyStateCopy;
   })
 );

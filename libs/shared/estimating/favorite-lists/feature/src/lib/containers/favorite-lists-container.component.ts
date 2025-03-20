@@ -11,6 +11,7 @@ import { FEATURE_SCOPE_IDENTIFIER } from '../../feature-scope';
   selector: 'mep-favorite-lists-container',
   templateUrl: './favorite-lists-container.component.html',
   styleUrls: ['./favorite-lists-container.component.scss'],
+  standalone: false
 })
 export class FavoriteListsContainerComponent {
   contentListOptions$: Observable<ContentListOptions>;
@@ -27,7 +28,6 @@ export class FavoriteListsContainerComponent {
             const options = createContentListOptions({
               scope: FEATURE_SCOPE_IDENTIFIER,
               categories: [FEATURE_SCOPE_IDENTIFIER, applicationSettings.region],
-              isImportEnabled: false,
               listItemOptions: {
                 isCreateItemEnabled: signal(false),
                 isAddItemEnabled: signal(true),

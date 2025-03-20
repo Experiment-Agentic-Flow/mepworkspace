@@ -1,4 +1,4 @@
-import { DataType } from './datatype';
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { DisplayCategory } from './displaycategory';
 import { FieldFormat, FieldFormatBooleanMode, FieldFormatMode, FieldFormatShow } from './fieldformat';
 

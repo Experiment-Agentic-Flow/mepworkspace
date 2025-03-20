@@ -2,11 +2,8 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { FormsModule } from '@angular/forms';
 
 import { EventEmitter } from "@angular/core";
-import { UnitDto } from "@hcworkspace/ecui/shared/units/data-access";
 import { TranslocoTestingModule } from "@ngneat/transloco";
 import { TranslocoLocaleModule } from "@ngneat/transloco-locale";
-import { ErrorMessagesComponent } from "libs/ecui/utils-common/src/lib/components/errormessages/error-messages.component";
-import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper";
 import { KeyboardEventKey } from "../common/keyboard";
 import { InputLabelComponent } from "../input-label/input-label.component";
 import { TextInputLogic } from "../textinput/logic/text-input-logic";
@@ -14,6 +11,15 @@ import { TextInputErrorComponent } from "../textinput/text-input-error/textinput
 import { TextInputComponent } from "../textinput/textinput.component";
 import { AutoCompleteComponent } from "./auto-complete.component";
 import { ISearchType, UnitSearchProvider } from "./search-providers";
+import { ErrorMessagesComponent } from "@hcworkspace/ecui/utils-common";
+import { TestHelper } from '../../test-helper';
+
+class UnitDto {
+  id: string;
+  name: string;
+  code: string;
+  aliasCodes: string;
+}
 
 describe(AutoCompleteComponent.name, () => {
   let component: AutoCompleteComponent;
@@ -95,7 +101,7 @@ describe(AutoCompleteComponent.name, () => {
   it('on textinput KeyUp', () => {
     component.textInput.value = "";
     component.shouldGetSuggestions = false;
-    const gotSuggestionsSpy = spyOn<any>(component,'gotSuggestions');
+    const gotSuggestionsSpy = jest.spyOn(component,'gotSuggestions' as any); // TODOSS
     component.onKeyUp({key: KeyboardEventKey.ArrowLeft} as KeyboardEvent);
     expect(gotSuggestionsSpy).toHaveBeenCalled();
     component.id = "ac";
@@ -140,9 +146,7 @@ describe(AutoCompleteComponent.name, () => {
     component.onKeyDown({key: ">"} as KeyboardEvent);
     component.onKeyUp({key: ">"} as KeyboardEvent);
     fixture.detectChanges();
-    // expect(component.textInput.errorCode).toBe('fieldMustBeSpecial3');
-    expect(component.textInput.errorCode).toBe('noMatchesFound');
-    
+    expect(component.textInput.errorCode).toBe('fieldMustBeSpecial3');
   })
 
   it('ngAfterViewInit', () => {
@@ -199,7 +203,7 @@ describe(AutoCompleteComponent.name, () => {
     expect(component.keyIndex).toBe(1);
 
     component.tabPressed = false;
-    const enterSuggestionSpy= spyOn<any>(component,'enterSuggestion');
+    const enterSuggestionSpy= jest.spyOn(component, 'enterSuggestion' as any); // TODOSS
     component.onKeyDown({key: KeyboardEventKey.Tab} as KeyboardEvent)
     expect(enterSuggestionSpy).toHaveBeenCalled();
     expect(component.textInput.value).toBe(component.searchProvider.suggestions[0].text);
@@ -228,8 +232,8 @@ describe(AutoCompleteComponent.name, () => {
     expect(component.textInput.focused).toBe(true);
 
     component.focusEventAutoComplete = new EventEmitter();
-    const spy = spyOn(component.focusEventAutoComplete, 'emit')
-    // const suggestionEnteredSpy = spyOn(component.suggestionEntered, 'emit')
+    const spy = jest.spyOn(component.focusEventAutoComplete, 'emit')
+    // const suggestionEnteredSpy = jest.spyOn(component.suggestionEntered, 'emit')
     component.onFocus()
     expect(spy).toHaveBeenCalled();
     // expect(suggestionEnteredSpy).toHaveBeenCalled();
@@ -259,7 +263,7 @@ describe(AutoCompleteComponent.name, () => {
     expect(component.textInput.errorCode).toBe("");
     expect(component.dropdownFocused).toBe(true);
 
-    const checkForClosedSpy = spyOn(component, 'checkForClosed');
+    const checkForClosedSpy = jest.spyOn(component, 'checkForClosed');
     component.onBlurDropdown();
     expect(component.dropdownFocused).toBeFalsy();
     //expect(component.textInput.errorCode).toBe('noMatchesFound');
@@ -328,18 +332,25 @@ describe(AutoCompleteComponent.name, () => {
     component.onRowLeave(item);    
     component.onWheel(e);
     component.onKeyDownItem({ key: KeyboardEventKey.End } as KeyboardEvent, item);
-    let spy = spyOn(component, 'selectSuggestion')
-    component.onKeyDownItem(({ key: KeyboardEventKey.Enter } || { key: KeyboardEventKey.Space }) as KeyboardEvent, item);
+    let spy = jest.spyOn(component, 'selectSuggestion')
+    component.onKeyDownItem(({ key: KeyboardEventKey.Enter }) as KeyboardEvent, item);
     fixture.detectChanges();
     
     expect(document.getElementById(`${component.id}Input`).focus).toBeTruthy();
     expect(component.clickOnEnter).toBe(false);
+
+    component.onKeyDownItem(({ key: KeyboardEventKey.Space }) as KeyboardEvent, item);
+    fixture.detectChanges();
+    
+    expect(document.getElementById(`${component.id}Input`).focus).toBeTruthy();
+    expect(component.clickOnEnter).toBe(false);
+    
     component.onKeyDownItem({ key: KeyboardEventKey.ArrowDown } as KeyboardEvent, item);
     component.onKeyDownItem({ key: KeyboardEventKey.ArrowUp, stopPropagation: ()=>{}, preventDefault: ()=>{} } as KeyboardEvent, item);
     
     component.escapeKeyReverts = true;
     let event = { key: KeyboardEventKey.Escape } as KeyboardEvent;
-    const spy1 = spyOn(component.textInput,'revertToOriginal');
+    const spy1 = jest.spyOn(component.textInput,'revertToOriginal');
     component.onKeyUpItem(event);
     expect(spy1).toHaveBeenCalled();
     component.onKeyDownItem(event, item);
@@ -368,7 +379,7 @@ describe(AutoCompleteComponent.name, () => {
   });
 
   it('on BsDropdown',()=>{
-    const spy = spyOn(component.dropdownChanged,'emit');
+    const spy = jest.spyOn(component.dropdownChanged,'emit');
     component.onBsDropdown(true);
     expect(spy).toHaveBeenCalled();
   });
@@ -385,7 +396,7 @@ describe(AutoCompleteComponent.name, () => {
   });
 
   it('on editing Complete',()=>{
-    const spy = spyOn(component.editingComplete,'emit')
+    const spy = jest.spyOn(component.editingComplete,'emit')
     component.editingCompleted();
     expect(spy).toHaveBeenCalled();
   });
@@ -416,8 +427,8 @@ describe(AutoCompleteComponent.name, () => {
   it('on Key Up Item, prevent event propagation',()=>{
     component.escapeKeyReverts = true;
     let event = { key: KeyboardEventKey.Escape, stopPropagation: ()=>{}, preventDefault: ()=>{} } as KeyboardEvent;
-    const spy1 = spyOn(component.textInput,'revertToOriginal');
-    let spy = spyOn(component.editingComplete,'emit')
+    const spy1 = jest.spyOn(component.textInput,'revertToOriginal');
+    let spy = jest.spyOn(component.editingComplete,'emit')
     component.onKeyUpItem(event);
     expect(spy1).toHaveBeenCalled();
     expect(spy).toHaveBeenCalled();
@@ -426,8 +437,8 @@ describe(AutoCompleteComponent.name, () => {
     component.onKeyUpItem(event);
 
     event = { key: KeyboardEventKey.ArrowUp, stopPropagation: ()=>{}, preventDefault: ()=>{} } as KeyboardEvent;
-    spy = spyOn(event,'preventDefault');
-    const stopPropagationSpy = spyOn(event,'stopPropagation');
+    spy = jest.spyOn(event,'preventDefault');
+    const stopPropagationSpy = jest.spyOn(event,'stopPropagation');
     component.onKeyUpItem(event);
 
     expect(spy).toHaveBeenCalled();

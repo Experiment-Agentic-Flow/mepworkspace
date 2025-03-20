@@ -52,13 +52,13 @@ describe('HttpInterceptorService', () => {
 
     store.overrideSelector(getAccessToken, 'tokenA');
 
-    jasmine.clock().uninstall();
-    jasmine.clock().install();
+    jest.clearAllTimers();
+    jest.useFakeTimers({ legacyFakeTimers: true });
   });
 
   afterEach(() => {
     TestBed.inject(MockStore).resetSelectors();
-    jasmine.clock().uninstall();
+    jest.clearAllTimers();
   });
 
   it('intercept should add bearer token', () => {
@@ -69,7 +69,7 @@ describe('HttpInterceptorService', () => {
     const expectedToken = 'tokenA';
     const dummyRequest: HttpRequest<any> = new HttpRequest<any>('GET', 'url');
     let actual: HttpRequest<any> = null;
-    spyOn(handlerMock, 'handle').and.callFake((request) => {
+    jest.spyOn(handlerMock, 'handle').mockImplementation((request) => {
       actual = request;
       return null;
     });

@@ -308,6 +308,7 @@ describe('AnnotationPropertiesComponent', () => {
 
       { groupType: AnnotationGroupType.freehandHighlighter, expected: false },
       { groupType: AnnotationGroupType.lineHighlighter, expected: false },
+      { groupType: AnnotationGroupType.pen, expected: false },
       { groupType: AnnotationGroupType.linkedView, expected: false },
       { groupType: AnnotationGroupType.dimension, expected: false },
     ].forEach((testCase) => {
@@ -335,6 +336,7 @@ describe('AnnotationPropertiesComponent', () => {
       { groupType: AnnotationGroupType.rectangle, expected: true },
 
       { groupType: AnnotationGroupType.freehandHighlighter, expected: false },
+      { groupType: AnnotationGroupType.pen, expected: false },
       { groupType: AnnotationGroupType.lineHighlighter, expected: false },
       { groupType: AnnotationGroupType.linkedView, expected: false },
       { groupType: AnnotationGroupType.note, expected: false },
@@ -356,6 +358,7 @@ describe('AnnotationPropertiesComponent', () => {
       { groupType: AnnotationGroupType.arrow, expected: true },
       { groupType: AnnotationGroupType.dimension, expected: true },
       { groupType: AnnotationGroupType.freehandHighlighter, expected: true },
+      { groupType: AnnotationGroupType.pen, expected: true },
       { groupType: AnnotationGroupType.lineHighlighter, expected: true },
 
       { groupType: AnnotationGroupType.rectangularWorkspace, expected: false },
@@ -394,7 +397,7 @@ describe('AnnotationPropertiesComponent', () => {
       { groupType: AnnotationGroupType.linkedView, expected: 'sharedAnnotations.sidebar.line-label' },
       { groupType: AnnotationGroupType.note, expected: 'sharedAnnotations.sidebar.line-label' },
       { groupType: AnnotationGroupType.autoCountTakeoff, expected: 'sharedAnnotations.sidebar.line-label' },
-
+      { groupType: AnnotationGroupType.pen, expected: 'sharedAnnotations.sidebar.line-label' },
       {
         groupType: AnnotationGroupType.freehandHighlighter,
         expected: 'sharedAnnotations.sidebar.highlighter-label',

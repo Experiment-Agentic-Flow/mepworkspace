@@ -32,6 +32,7 @@ enum BackgroundColor {
       ></mep-chip>
     </div>
   `,
+  standalone: false
 })
 export class MatchStatusCellTemplateComponent {  
   public getTextColor = (cellValue: string) => {

@@ -98,6 +98,26 @@ namespace liveCount_e2e.Helper
       }
     }
 
+    public void DeleteAllJobsFromProject()
+    {
+      _waitHelper.PowerNap("medium");
+      var firstJobDisplayed = _jobsPage.IsFirstJobDisplayed();
+
+      if (firstJobDisplayed == true)
+      {
+        var count = _jobsPage.CountOfAllJobsDisplayed();
+        var internalCount = count;
+        for (var i = 0; i < count; i++)
+        {
+          _jobsPage.ClickFirstJobDisplayed();
+          _waitHelper.PowerNap();
+          _jobsPage.ClickDeleteJobButton();
+          _deleteJobPopUpPage.ClickConfirmJobDelete();
+          _jobsPage.WaitForCountOfJobsToBe(--internalCount);
+        }
+      }
+    }
+
     public string GetUrl()
     {
       return _webDriverManager.WebDriver.Url;

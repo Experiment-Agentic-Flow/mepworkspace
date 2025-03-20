@@ -1,7 +1,13 @@
 import { Signal } from '@angular/core';
 import { AnnotationGroupType, CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
-import { CanvasTool, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  CanvasTool,
+  DrawingViewport,
+  FabricWorkspaceAnnotation,
+  LeftNavigationContext,
+  MultiPageRunInfo,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Observable } from 'rxjs';
 
 export abstract class SharedGraphicalTakeoffApi {
@@ -47,6 +53,21 @@ export abstract class SharedGraphicalTakeoffApi {
    */
   abstract readonly annotationsLoaded$: Observable<void>;
 
+  /**
+   * The value indicating if the vertical length is enabled.
+   */
+  abstract readonly verticalLengthEnabled: Signal<boolean>;
+
+  /**
+   * The value indicating if the vertical length is elevation.
+   */
+  abstract readonly isElevationEnabled: Signal<boolean>;
+
+  /**
+   * The value of the vertical length.
+   */
+  abstract readonly adderOrElevationValue: Signal<number>;
+
   abstract readonly mergeMode: Signal<boolean>;
 
   abstract readonly splitMode: Signal<boolean>;
@@ -70,6 +91,11 @@ export abstract class SharedGraphicalTakeoffApi {
    * The current value indicating if canvas manager is initialized or not initialized.
    */
   abstract readonly isInitializedCanvasManager: Signal<boolean>;
+
+  /**
+   * Emits the current value indicating if annotations are hidden or visible.
+   */
+  abstract readonly areAnnotationsHidden$: Observable<boolean>;
 
   /**
    * The current value indicating if the annotations are hidden or visible.
@@ -100,6 +126,16 @@ export abstract class SharedGraphicalTakeoffApi {
    * The current value indicating if a multi page is in progress or not.
    */
   abstract readonly isMultiPageRunInProgress: Signal<boolean>;
+
+  /**
+   * The workspace to be created.
+   */
+  abstract readonly workspaceToCreate: Signal<WorkspaceToCreate>;
+
+  /**
+   * Emits the current value of the left navigation context.
+   */
+  abstract readonly leftNavigationContext: Signal<LeftNavigationContext>;
 
   /**
    * Sets the active canvas tool.
@@ -142,6 +178,20 @@ export abstract class SharedGraphicalTakeoffApi {
    */
   abstract selectAnnotationsByGroupIds(groupIds: string[], isExternal?: boolean): void;
 
+  /**
+   * Selects annotations by measurement id
+   * @param measurementIds The ids of the measurements to be selected
+   * @param drawingId The id of the drawing on which the measurements are to be selected
+   * @param isExternal  If true, will emit that annotation selection is external. This can be used to check
+   * if the selection was made by an external system (e.g. desktop application), so that applications do not notify each other
+   * in a loop for what is selected.
+   */
+  abstract selectAnnotationsByMeasurementIdsOnDrawing(
+    measurementIds: string[],
+    drawingId: string,
+    isExternal?: boolean
+  ): void;
+
   abstract setMergeMode(mergeMode: boolean): void;
 
   abstract setSplitMode(splitMode: boolean): void;
@@ -179,6 +229,15 @@ export abstract class SharedGraphicalTakeoffApi {
    * Disable takeoff editing.
    */
   abstract disableTakeoffEditing(): void;
+
+  abstract setNextDrawingViewport(nextDrawingViewport: DrawingViewport): void;
+
+  /**
+   * Resets the workspace to create.
+   */
+  abstract resetWorkspaceToCreate(): void;
+
+  abstract toggleLeftNavigation(leftNavigationContext: LeftNavigationContext): void;
 }
 
 /**
@@ -222,4 +281,10 @@ export interface TakeoffInProgress {
 export interface CancelRunData {
   isExternal?: boolean;
   groupId?: string;
+}
+
+export interface WorkspaceToCreate {
+  workspace: FabricWorkspaceAnnotation;
+  saveCallback: (detailScale?: any) => void;
+  cancelCallback: () => void;
 }

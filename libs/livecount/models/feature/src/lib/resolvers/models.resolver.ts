@@ -3,7 +3,7 @@ import { ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/ro
 import { Actions, ofType } from '@ngrx/effects';
 import { StateService } from '../application-services/state.service';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
-import { take, mapTo, filter, switchMapTo,  } from 'rxjs/operators';
+import { take, mapTo, filter, switchMapTo } from 'rxjs/operators';
 import * as ModelsActions from '@hcworkspace/livecount/models/data-access';
 import { combineLatest, merge, of, throwError, switchMap } from 'rxjs';
 

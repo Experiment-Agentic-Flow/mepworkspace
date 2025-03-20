@@ -11,6 +11,7 @@ import { CanComponentDeactivate } from '@hcworkspace/shared/utilities/routing';
   selector: 'mep-estimates',
   templateUrl: './estimates.component.html',
   styleUrls: ['./estimates.component.scss'],
+  standalone: false
 })
 export class EstimatesComponent implements OnInit, OnDestroy, CanComponentDeactivate {
   readonly createEstimateUrlFragmentPath = 'create-estimate';
@@ -88,7 +89,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, CanComponentDeacti
   }
 
   canDeactivate(): boolean {
-    return !this.isOnManageEstimate;
+    return !this.isOnManageEstimate && !this.estimatesFacade.isOnCopyEstimateTakeoff();
   }
 
   ngOnDestroy() {

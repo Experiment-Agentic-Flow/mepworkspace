@@ -1,6 +1,7 @@
 import {
   AfterViewInit,
   Component,
+  computed,
   ContentChildren,
   ElementRef,
   EventEmitter,
@@ -8,35 +9,53 @@ import {
   Input,
   OnDestroy,
   OnInit,
+  output,
   Output,
   QueryList,
+  Signal,
+  signal,
   TemplateRef,
-  Type,
-  ViewChild
+  ViewChild,
 } from '@angular/core';
-import { MEPToolbarItem, defaultCustomButtonToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { toSignal } from '@angular/core/rxjs-interop';
+import {
+  defaultCustomButtonToolbarItem,
+  defaultLabelToolbarItem,
+  getDefaultCustomButtonToolbarItem,
+  MEPToolbarItem,
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { DxDataGridComponent } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
-import dxDataGrid, { CellPreparedEvent, Column, EditorPreparingEvent } from 'devextreme/ui/data_grid';
+import dxDataGrid, {
+  CellPreparedEvent,
+  Column,
+  ContextMenuPreparingEvent,
+  EditorPreparingEvent,
+} from 'devextreme/ui/data_grid';
 import $ from 'jquery';
 import { BehaviorSubject, Observable, Subject } from 'rxjs';
-import { map, takeUntil, tap } from 'rxjs/operators';
+import { filter, map, takeUntil, tap } from 'rxjs/operators';
 import { MepGridApi } from '../../models/mep-grid-api';
 import { MepGridRowEditingService } from '../../services/mep-grid-row-editing.service';
 import { ColumnPickerItem } from '../column-picker/column-picker-item.model';
 import { GroupingSelectionModel } from '../grouping-selection/grouping-selection.model';
-import { MEPColumnOptions, addOrRemoveReadOnlyCSS, rowSelectorColumn } from './options/column-options';
+import { addOrRemoveReadOnlyCSS, MEPColumnOptions, rowSelectorColumn } from './options/column-options';
 import { MEPGridOptions } from './options/grid-options';
+import { CustomCellTemplateLoaderService } from './services/custom-cell-template-loader.service';
+import { FilterRowConfigurationService } from './services/filter-row-configuration.service';
+import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
 import { ContentHostDirective } from './templates/content-host.directive';
 import { MEPTemplateDirective } from './templates/mep-template.directive';
+import { RowMove } from '../../models/row-move.model';
 
 @Component({
   selector: 'mep-grid',
   templateUrl: './mep-grid.component.html',
   styleUrls: ['./mep-grid.component.scss'],
-  providers: [MepGridRowEditingService],
+  providers: [MepGridRowEditingService, CustomCellTemplateLoaderService, FilterRowConfigurationService],
+  standalone: false,
 })
 export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild('grid') dxGrid: DxDataGridComponent;
@@ -51,9 +70,10 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   // HON-12954: Remove this event, consumer should use native selectionChanged event to determine if there is a selected row
   @Output() selectedRowEvent = new EventEmitter();
   @Output() gridApiReady = new EventEmitter<MepGridApi>();
+  @Output() onContextMenuPreparing = new EventEmitter<ContextMenuPreparingEvent>();
+  onRowMoved = output<RowMove>();
 
   isGroupingApplied = false;
-  private isDataGridEmpty$ = new BehaviorSubject(false);
   isInfoGraphicVisible$: Observable<boolean>;
   columnPickerItems: ColumnPickerItem[];
   get columnPickerMaxHeight() {
@@ -62,17 +82,27 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   allGroups: GroupingSelectionModel[] = [];
   groupByColumns: string[] = [];
   isRowSelected = false;
+  isRowOrderingDisabled: Signal<boolean>;
+  showRowDragAndDropIcons: Signal<boolean>;
 
+  private isDataGridEmpty$ = new BehaviorSubject(false);
+  private isRowOrderingActive = signal(false);
   private destroyed$: Subject<void> = new Subject();
   private customCellTemplateComponents = [];
   private renderedGridHeight;
   private readonly toolbarHeightOffset = 45;
   private readonly disabledColor = '#F1F1F6';
+  private isGridEmpty: Signal<boolean>;
+  private readonly SELECTED_ITEMS_COUNT_ID = 'selectedItemsCount';
 
   constructor(
     private translocoService: TranslocoService,
-    private mepGridRowEditingService: MepGridRowEditingService
+    private mepGridRowEditingService: MepGridRowEditingService,
+    private filterRowConfigurationService: FilterRowConfigurationService,
+    private customCellTemplateLoaderService: CustomCellTemplateLoaderService
   ) {
+    this.onDragEnd = this.onDragEnd.bind(this);
+    this.isGridEmpty = toSignal(this.isDataGridEmpty$);
   }
 
   onSaved(e) {
@@ -88,6 +118,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   onNewRowInitialized(e) {
+    this.isRowOrderingActive.set(false);
     this.mepGridRowEditingService.onNewRowInitialized(e);
   }
 
@@ -97,6 +128,24 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   onRowValidating(e: any) {
     this.mepGridRowEditingService.onRowValidating(e);
+  }
+
+  onDragEnd(e: DxDataGridTypes.RowDraggingEndEvent) {
+    const itemToMove = e.itemData;
+
+    var lowerBoundKey = null;
+    var upperBoundKey = null;
+    if (e.toIndex > e.fromIndex) {
+      // Moved down / back
+      lowerBoundKey = this.dxGrid.instance.getKeyByRowIndex(e.toIndex);
+      upperBoundKey = this.dxGrid.instance.getKeyByRowIndex(e.toIndex + 1);
+    } else {
+      // Moved up / forward
+      lowerBoundKey = this.dxGrid.instance.getKeyByRowIndex(e.toIndex - 1);
+      upperBoundKey = this.dxGrid.instance.getKeyByRowIndex(e.toIndex);
+    }
+
+    this.onRowMoved.emit({ itemToMove, lowerBoundKey, upperBoundKey });
   }
 
   ngOnInit() {
@@ -117,7 +166,12 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       this.gridOptions.columns = [{ ...rowSelectorColumn }, ...columns];
     }
 
-    this.loadCustomCellTemplates(this.gridOptions.columns);
+    this.customCellTemplateComponents = this.customCellTemplateLoaderService.loadCustomCellTemplates(
+      this.gridOptions.columns,
+      this.gridOptions.extensionMethods,
+      this.templateHost
+    );
+
     this.applySummaryTotalsStyles();
     this.applyReadOnlyColumnStyles(this.gridOptions.columns);
 
@@ -125,7 +179,20 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       this.setupInfoGraphic();
     }
 
-    this.performFilterRowTranslations();
+    this.gridOptions.filterRow = this.filterRowConfigurationService.performFilterRowTranslations(
+      this.gridOptions.filterRow
+    );
+
+    this.showRowDragAndDropIcons = computed(() => {
+      return !this.isRowOrderingDisabled() && this.isRowOrderingActive();
+    });
+
+    this.isRowOrderingDisabled = computed(
+      () =>
+        !!this.gridOptions.toolbarOptions.reorderItems.isDisabled?.() ||
+        this.isGridEmpty() ||
+        this.mepGridRowEditingService.isNewRowActive()
+    );
   }
 
   ngAfterViewInit() {
@@ -206,6 +273,10 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   onSelectionChanged(event: { selectedRowKeys: string[]; selectedRowsData: any[] }) {
+    if (this.gridOptions.showSelectedItemsCount) {
+      this.updateSelectedItemsCountLabel(event?.selectedRowKeys?.length);
+    }
+
     if (event?.selectedRowKeys?.length) {
       this.isRowSelected = true;
       this.selectedRowEvent.emit(event.selectedRowsData);
@@ -257,6 +328,14 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
       this.setupConsumerToolbarItems(toolbarItems);
 
+      if (this.gridOptions.showSelectedItemsCount) {
+        this.setupGridSelectedItemsCountLabel(toolbarItems);
+      }
+
+      if (this.gridOptions.toolbarOptions.reorderItems.isVisible) {
+        this.setupReorderItems(toolbarItems);
+      }
+
       if (this.gridOptions.toolbarOptions.showColumnGrouping) {
         this.setupGridGroupSelectionPicker(toolbarItems);
       }
@@ -275,6 +354,10 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   onToolbarItemClicked(e) {
     this.gridOptions.toolbarOptions.toolbarItemClicked?.call(e);
+  }
+
+  onGridContextMenuPreparing(e: ContextMenuPreparingEvent) {
+    this.onContextMenuPreparing.emit(e);
   }
 
   @HostListener('window:resize', ['$event'])
@@ -337,55 +420,6 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     });
   }
 
-  // HON-25924 - Move responsibility into a custom cell templater loader service
-  /**
-   * Dynamically load any custom templates defined in the specified column options and set
-   * the appropriate cellTemplate name to match that of the custom template.
-   */
-  private loadColumnsCellTemplates(
-    columns: any[],
-    customCellTemplates: { templateName: string; component: Type<any> }[]
-  ) {
-    columns.forEach((column) => {
-      if (column.columns) {
-        this.loadColumnsCellTemplates(column.columns, customCellTemplates);
-      }
-      if (column.customCellTemplate) {
-        customCellTemplates.push(column.customCellTemplate);
-        column.cellTemplate = <any>column.customCellTemplate.templateName;
-      }
-      if (column.customEditCellTemplate) {
-        customCellTemplates.push(column.customEditCellTemplate);
-        column.editCellTemplate = <any>column.customEditCellTemplate.templateName;
-      }
-      if (column.customHeaderCellTemplate) {
-        customCellTemplates.push(column.customHeaderCellTemplate);
-        column.headerCellTemplate = <any>column.customHeaderCellTemplate.templateName;
-      }
-      if (column.customGroupCellTemplate) {
-        customCellTemplates.push(column.customGroupCellTemplate);
-        column.groupCellTemplate = <any>column.customGroupCellTemplate.templateName;
-      }
-    });
-  }
-
-  /**
-   * Dynamically load any custom templates defined in the specified column options and set
-   * the appropriate cellTemplate name to match that of the custom template.
-   */
-  private loadCustomCellTemplates(columns: MEPColumnOptions[]) {
-    const customCellTemplates: { templateName: string; component: Type<any> }[] = [];
-
-    this.loadColumnsCellTemplates(columns, customCellTemplates);
-
-    const templateViewContainerRef = this.templateHost.viewContainerRef;
-    customCellTemplates.forEach((template) => {
-      const component = templateViewContainerRef.createComponent(template.component);
-      component.instance.extensionMethods = this.gridOptions.extensionMethods;
-      this.customCellTemplateComponents.push(component);
-    });
-  }
-
   private setupGridColumnPicker(gridToolbarItems: any[]) {
     const columnPickerId = 'columnPicker';
     if (gridToolbarItems.some((item) => item.id === columnPickerId)) return;
@@ -423,6 +457,68 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       showPopupOnClick: true,
       popupTemplateRef: this.columnGroupingTemplate,
     } as MEPToolbarItem);
+  }
+
+  private setupReorderItems(gridToolbarItems: any[]) {
+    const reorderItemsId = 'reorderItems';
+
+    this.dxGrid.instance.columnOption(rowSelectorColumn.name, 'visible', this.gridOptions.selection.showRowSelector);
+
+    gridToolbarItems.unshift(
+      getDefaultCustomButtonToolbarItem({
+        id: reorderItemsId,
+        location: 'before',
+        isVisible: this.gridOptions.toolbarOptions.reorderItems.isVisible,
+        isDisabled: this.isRowOrderingDisabled,
+        tooltip: computed(() => {
+          if (this.gridOptions.toolbarOptions.reorderItems.isDisabled()) {
+            return (
+              this.gridOptions.toolbarOptions.reorderItems.disabledText?.() ||
+              this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabled') // fallback to default text when consumer hasn't configured
+            );
+          } else {
+            if (this.isGridEmpty()) {
+              return this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabledEmptyGrid');
+            } else if (this.mepGridRowEditingService.isNewRowActive()) {
+              return this.translocoService.translate('mepGrid.toolbar.reorderItemsDisabledAddingRow');
+            }
+
+            return this.translocoService.translate('mepGrid.toolbar.reorderItems');
+          }
+        }),
+        imageSrc: 'assets/shared/images/content-ordering.svg',
+        templateClass: computed(() =>
+          !this.isRowOrderingDisabled() && this.isRowOrderingActive() ? 'reorder-items-active' : ''
+        ),
+        itemClicked: () => {
+          this.isRowOrderingActive.set(!this.isRowOrderingActive());
+          this.dxGrid.instance.clearSorting();
+        },
+      })
+    );
+
+    this.dxGrid.onOptionChanged
+      .pipe(
+        filter((option) => option.fullName === 'rowDragging.showDragIcons'),
+        takeUntil(this.destroyed$)
+      )
+      .subscribe((showDragIconsEvent) => {
+        this.dxGrid.instance.columnOption(
+          rowSelectorColumn.name,
+          'visible',
+          !showDragIconsEvent.value && this.gridOptions.selection.showRowSelector
+        );
+      });
+
+    const columnSortChangedRegex = /^columns\[\d+\]\.sortOrder$/;
+    this.dxGrid.onOptionChanged
+      .pipe(
+        takeUntil(this.destroyed$),
+        filter((event) => columnSortChangedRegex.test(event.fullName) && !!event.value)
+      )
+      .subscribe(() => {
+        this.isRowOrderingActive.set(false);
+      });
   }
 
   // HON-25925 - Move functionality into column picker setup service
@@ -481,6 +577,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       isSelected: !!isVisibleColumn(column),
       children: parentColumn ? column.columns : [],
       isIndeterminate: notAllChildrenSelected && !!isVisibleColumn(column),
+      disabled: !column.allowHiding,
     };
   }
 
@@ -559,31 +656,35 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
     }
   }
 
-  // HON-25927 - Create a filter row configuration service to handle this
-  private performFilterRowTranslations() {
-    this.gridOptions.filterRow.operationDescriptions = {
-      between: this.translocoService.translate('mepGrid.filterRow.between'),
-      contains: this.translocoService.translate('mepGrid.filterRow.contains'),
-      endsWith: this.translocoService.translate('mepGrid.filterRow.endsWith'),
-      equal: this.translocoService.translate('mepGrid.filterRow.equals'),
-      greaterThan: this.translocoService.translate('mepGrid.filterRow.greaterThan'),
-      greaterThanOrEqual: this.translocoService.translate('mepGrid.filterRow.greaterThanOrEqual'),
-      lessThan: this.translocoService.translate('mepGrid.filterRow.lessThan'),
-      lessThanOrEqual: this.translocoService.translate('mepGrid.filterRow.lessThanOrEqual'),
-      notContains: this.translocoService.translate('mepGrid.filterRow.notContains'),
-      notEqual: this.translocoService.translate('mepGrid.filterRow.notEquals'),
-      startsWith: this.translocoService.translate('mepGrid.filterRow.startsWith'),
-    };
-    this.gridOptions.filterRow.resetOperationText = this.translocoService.translate('mepGrid.filterRow.reset');
-    this.gridOptions.filterRow.showAllText = '(' + this.translocoService.translate('allText') + ')';
-  }
-
   private focusLastEditedCell() {
     const columnIndex = this.dxGrid.focusedColumnIndex;
     const rowIndex = this.dxGrid.focusedRowIndex;
     this.dxGrid.instance.editCell(rowIndex, columnIndex);
     const lastFocusedCell = this.dxGrid.instance.getCellElement(rowIndex, columnIndex);
     this.dxGrid.instance.focus(lastFocusedCell);
+  }
+
+  private setupGridSelectedItemsCountLabel(gridToolbarItems: any[]) {
+    if (gridToolbarItems.some((item) => item.id === this.SELECTED_ITEMS_COUNT_ID)) {
+      return;
+    }
+
+    const selectedItemsCount = this.dxGrid.instance.getSelectedRowKeys().length;
+
+    gridToolbarItems.unshift({
+      ...defaultLabelToolbarItem,
+      location: 'before',
+      id: this.SELECTED_ITEMS_COUNT_ID,
+      text: `${selectedItemsCount} ${this.translocoService.translate('mepGrid.toolbar.selectedItemsCount')}`,
+      visible: true,
+    } as MEPToolbarItem);
+  }
+
+  private updateSelectedItemsCountLabel(selectedItemsCount: number) {
+    const toolbarItems = this.dxGrid.instance.option('toolbar').items as MEPToolbarItem[];
+    const selectedItemsCountItem = toolbarItems.find((item) => item.id === this.SELECTED_ITEMS_COUNT_ID);
+    selectedItemsCountItem.text = `${selectedItemsCount} ${this.translocoService.translate('mepGrid.toolbar.selectedItemsCount')}`;
+    this.dxGrid.instance.option('toolbar.items', toolbarItems);
   }
 
   ngOnDestroy(): void {

@@ -9,11 +9,13 @@ import { take, takeUntil } from 'rxjs/operators';
 import { LabEqItem } from '../../models/labeqitemrow';
 import { LabEqDbTableDefinition, TableType } from '../../models/tables';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { TitleBarMode, TitleBarService } from '@hcworkspace/ecui/ui-common';
 
 @Component({
   selector: 'twineworkspace-labeqdb-tables',
   templateUrl: './db-tables-container.html',
-  styleUrls: ['./db-tables-container.scss']
+  styleUrls: ['./db-tables-container.scss'],
+  standalone: false
 })
 export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   readonly breadcrumbItems: BreadcrumbItem[] = [];
@@ -57,6 +59,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     private featureFlagsApi: FeatureFlagsApi,
     private router: Router,
     private _snackbarService: SnackbarService,
+    private readonly titleBarService: TitleBarService,
     private translation: TranslocoService
   ) {
   
@@ -118,7 +121,9 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     if (this.database) {
       this.isEquipment = this.database.type === LabEqType.Equipment; 
       this.databaseNameLogic.value = this.database.name;
-    }    
+    }
+    
+    this.setupTitleBarItem();
   }
 
   parseDatabaseFromUrl(url: string): { databaseId: string; labEqType: LabEqType } {
@@ -216,8 +221,14 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
   ngOnDestroy(): void {
     this.unsubscribe.next();
     this.translationLanguageChanged.destroy();
+    this.titleBarService.clear();
   }
 
+  setupTitleBarItem() {
+    this.titleBarService.titleBarMode = TitleBarMode.LabEqDatabase;
+    this.titleBarService.setTitleBarItem(this.database);
+  }
+    
   languageChanged() {
     // if you have an UI in this panel, update translated UI here
   }

@@ -1,10 +1,9 @@
 import { SEARCH_FEATURE_KEY, Vendorweb3dSearchState } from './search.reducer';
 import { getSearchState, searchQuery } from './search.selectors';
-import { PRODUCTS_EMPTY_STATE, PRODUCTS_PAGINATED_OBJECT } from '@hcworkspace/vendorweb3d/shared/model';
+import { MOCK_PRODUCTS, PRODUCTS_EMPTY_STATE, PRODUCTS_PAGINATED_OBJECT } from '@hcworkspace/vendorweb3d/shared/model';
 import {
-  GRID_COLUMN_COUNT_THREE,
   FILTER_INITIAL_STATE,
-  FILTERS_DATA_MOCK,
+  FILTERS_TEST_DATA_MOCK,
   MOCK_TREE_DATA_RESPONSE,
 } from '@hcworkspace/vendorweb3d/search/model';
 
@@ -23,8 +22,8 @@ describe('Search Selectors', () => {
         toggleTreeView: true,
         products: PRODUCTS_PAGINATED_OBJECT,
         filtersState: FILTER_INITIAL_STATE,
-        filtersData: FILTERS_DATA_MOCK,
-        gridColumnCount: GRID_COLUMN_COUNT_THREE,
+        filtersData: FILTERS_TEST_DATA_MOCK,
+        selectedProductsWithFiles: MOCK_PRODUCTS,
       },
     };
   });
@@ -37,8 +36,8 @@ describe('Search Selectors', () => {
         toggleTreeView: true,
         products: PRODUCTS_EMPTY_STATE,
         filtersState: FILTER_INITIAL_STATE,
-        filtersData: FILTERS_DATA_MOCK,
-        gridColumnCount: GRID_COLUMN_COUNT_THREE,
+        filtersData: FILTERS_TEST_DATA_MOCK,
+        selectedProductsWithFiles: MOCK_PRODUCTS,
       };
       const state = {
         [SEARCH_FEATURE_KEY]: mockSearchState,
@@ -144,28 +143,10 @@ describe('Search Selectors', () => {
     });
   });
 
-  describe('getGridColumnCount', () => {
-    it('should return grid column count', () => {
-      const result = searchQuery.getGridColumnCount(storeState);
-      expect(result).toEqual(GRID_COLUMN_COUNT_THREE);
-    });
-
-    it('should handle null grid column count', () => {
-      storeState = {
-        search: {
-          ...storeState.search,
-          gridColumnCount: null,
-        },
-      };
-      const result = searchQuery.getGridColumnCount(storeState);
-      expect(result).toBeNull();
-    });
-  });
-
   describe('getFiltersData', () => {
     it('should return filters data', () => {
       const result = searchQuery.getFiltersData(storeState);
-      expect(result).toEqual(FILTERS_DATA_MOCK);
+      expect(result).toEqual(FILTERS_TEST_DATA_MOCK);
     });
 
     it('should handle null filters data', () => {
@@ -195,6 +176,13 @@ describe('Search Selectors', () => {
       };
       const result = searchQuery.getFiltersState(storeState);
       expect(result).toBeNull();
+    });
+  });
+
+  describe('getSelectProductsWithFiles', () => {
+    it('should return selected products', () => {
+      const result = searchQuery.getSelectProductsWithFiles(storeState);
+      expect(result).toEqual(MOCK_PRODUCTS);
     });
   });
 });

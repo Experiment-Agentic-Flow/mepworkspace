@@ -300,9 +300,10 @@ describe('Estimate', () => {
     parts.estimateItems = MockEstimate.getEstItemsMockEstimate(estimate.id, 100);
 
     parts.costTypes = MockEstimate.getCostTypesMockEstimate(estimate.id);
-    parts.wbsTypes = MockEstimate.getWbsTypesMockEstimate(estimate.id);
+    parts.wbsTypesMock = MockEstimate.getWbsTypesMockEstimate(estimate.id);
+    //parts.wbsHierarchiesMock = MockEstimate.getWbsHierarchyMockEstimate(estimate.id);
     parts.costItems = MockEstimate.getCostItemsMockEstimate(estimate.id);
-    parts.wbsItems = MockEstimate.getWbsItemsMockEstimate(estimate.id);
+    parts.wbsItemsMock = MockEstimate.getWbsItemsMockEstimate(estimate.id);
     //parts.wbsLinks = MockEstimate.getWbsLinkMockEstimate(estimate.id);
 
     const wbsItems = item.getWbsItemsAsArray();

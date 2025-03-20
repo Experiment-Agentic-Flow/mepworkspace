@@ -23,6 +23,7 @@ import { DxNumberBoxComponent } from 'devextreme-angular';
   templateUrl: './takeoff-measure.component.html',
   styleUrls: ['./takeoff-measure.component.scss'],
   providers: [TakeoffMeasureFacade],
+  standalone: false
 })
 export class TakeoffMeasureComponent implements OnInit, OnDestroy, AfterViewInit {
   @Input() takeoffForm: FormGroup;

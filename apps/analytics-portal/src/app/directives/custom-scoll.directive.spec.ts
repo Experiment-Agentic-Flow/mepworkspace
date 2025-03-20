@@ -14,7 +14,8 @@ class MockElementRef {
 @Component({
   template: `
   <div appCustomScroll  ></div>
-  `
+  `,
+  standalone: false
 })
 class DirectiveTestComponent {
 

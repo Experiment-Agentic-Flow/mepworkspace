@@ -320,6 +320,8 @@ export class AnnotationSplitProcessor implements OnDestroy {
       context: null,
       actionType: ActionType.split,
     });
+
+    this.sharedGraphicalTakeoffFacade.setSplitMode(false);
   }
 
   addCircleToLine(line, newCircle: any, attachPoint) {

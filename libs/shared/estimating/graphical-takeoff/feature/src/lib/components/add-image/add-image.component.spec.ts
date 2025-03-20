@@ -110,6 +110,7 @@ describe('AddImageComponent', () => {
 
       await component.onOpenFiles({ target: { files: [new File([], 'file.png')] } } as any);
 
+      expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalled();
       expect(closeSpy).toHaveBeenCalled();
     });
 
@@ -118,6 +119,7 @@ describe('AddImageComponent', () => {
 
       await component.onOpenFiles({ target: {} } as any);
 
+      expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalled();
       expect(imageAnnotationProcessor.createImageAnnotation).not.toHaveBeenCalled();
     });
 
@@ -133,6 +135,7 @@ describe('AddImageComponent', () => {
 
       await component.onOpenFiles(event);
 
+      expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalled();
       expect(imageAnnotationProcessor.createImageAnnotation).toHaveBeenCalledExactlyOnceWith(file);
     });
 
@@ -148,6 +151,7 @@ describe('AddImageComponent', () => {
 
       await component.onOpenFiles(event);
 
+      expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalled();
       expect(input.value).toEqual('');
     });
 
@@ -163,6 +167,8 @@ describe('AddImageComponent', () => {
       createComponent();
 
       await component.onOpenFiles(event);
+
+      expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalled();
       expect(input.value).toEqual('');
     });
   });
@@ -175,6 +181,7 @@ describe('AddImageComponent', () => {
 
       component.onCancel();
 
+      expect(sharedGraphicalTakeoffFacade.resetActiveTool).toHaveBeenCalled();
       expect(closeSpy).toHaveBeenCalledExactlyOnceWith();
     });
   });

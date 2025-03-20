@@ -1,26 +1,30 @@
-import { inject, TestBed } from '@angular/core/testing';
-import { ActivatedRouteSnapshot, Router } from '@angular/router';
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { ActivatedRouteSnapshot, GuardResult, Router, UrlTree } from '@angular/router';
+import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
-import { WbsStateService, WbsFacade, WbsTreeResponse } from '@hcworkspace/hcui/wbs/data-access';
-import { hot } from 'jasmine-marbles';
-import { using } from 'jasmine-test-cases';
-import { of } from 'rxjs';
-import { take } from 'rxjs/operators';
-import { EstimateWbsGuard } from './estimate-wbs.guard';
-import { CompanySettings, DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { WbsFacade, WbsStateService, WbsTreeResponse } from '@hcworkspace/hcui/wbs/data-access';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { MockService } from 'ng-mocks';
+import { firstValueFrom, Observable, of } from 'rxjs';
+import { canActivateEstimateWbs } from './estimate-wbs.guard';
 
-describe('Estimates Wbs Guard', () => {
-  let subject: EstimateWbsGuard;
+describe('canActivateEstimateWbs', () => {
+  const featureFlagsApiStub = MockService(FeatureFlagsApi, {
+    getFlagStatus: () => signal(false),
+  });
 
   beforeEach(() => {
     const estimatesFacadeStub = <any>{};
-    const routerStub: Router = <any>{
-      parseUrl() {
-        return of();
+    const routerStub = MockService(Router, {
+      parseUrl: (url) => {
+        return {
+          toString: () => url,
+        } as UrlTree;
       },
-    };
+    });
     const region = 'UK';
     const companyCategories = [
       <WbsTreeResponse>{
@@ -39,9 +43,6 @@ describe('Estimates Wbs Guard', () => {
       get companySettings$() {
         return of(companySettings);
       },
-      get featureHvacIndustry$() {
-        return of([true]);
-      },
     };
 
     const wbsFacadeStub: WbsFacade = <any>{
@@ -52,59 +53,53 @@ describe('Estimates Wbs Guard', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        EstimateWbsGuard,
         { provide: HcuiEstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: WbsFacade, useFactory: () => wbsFacadeStub },
         { provide: WbsStateService, useFactory: () => wbsStateServiceStub },
         { provide: Router, useFactory: () => routerStub },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
       ],
     });
-
-    subject = TestBed.inject(EstimateWbsGuard);
-  });
-
-  it('should inject the guard', inject([EstimateWbsGuard], (guard: EstimateWbsGuard) => {
-    expect(guard).toBeTruthy();
-  }));
-
-  it('should build a tree', async () => {
-    const tree = await subject.buildTree('url').pipe(take(1)).toPromise();
-    expect(tree).toBeTruthy();
   });
 
   it('should activate, when empty estimate is loaded', async () => {
     const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-    const emits = [];
     const next: ActivatedRouteSnapshot = <any>{
       data: {
-        redirectTo: 'estimates',
+        redirectTo: 'estimates-fake',
       },
     };
 
     estimatesFacade.selectedEstimate$ = of(<HcuiEstimate>{});
-    subject.canActivate(next).subscribe((result) => emits.push(result));
 
-    expect(emits).toEqual([true]);
+    const result = await TestBed.runInInjectionContext(() =>
+      firstValueFrom(canActivateEstimateWbs(next, undefined) as Observable<GuardResult>)
+    );
+
+    expect(result).toBe(true);
   });
 
-  it('should activate, when no estimate loaded', () => {
+  it('should activate, when no estimate loaded', async () => {
     const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
 
-    const emits = [];
     const next: ActivatedRouteSnapshot = <any>{
       data: {
-        estimateWbsGuard: { redirectTo: 'estimates' },
+        estimateWbsGuard: { redirectTo: 'estimates-fake' },
       },
     };
 
     estimatesFacade.selectedEstimate$ = of(undefined);
-    subject.canActivate(next).subscribe((result) => emits.push(result));
 
-    expect(emits).toEqual([true]);
+    const result = await TestBed.runInInjectionContext(() =>
+      firstValueFrom(canActivateEstimateWbs(next, undefined) as Observable<GuardResult>)
+    );
+
+    expect(result).toBe(true);
   });
 
   [{ hvac: true }, { hvac: false }].forEach((featureEnabled) =>
-    it('should activate, when estimate not contain company wbs', () => {
+    it('should activate, when estimate not contain company wbs', async () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
       const region = 'UK';
       const companyCategories = [
         <WbsTreeResponse>{
@@ -135,7 +130,7 @@ describe('Estimates Wbs Guard', () => {
 
       const wbsStateService = TestBed.inject(WbsStateService);
       jest.spyOn(wbsStateService, 'companySettings$', 'get').mockReturnValue(of(companySettings));
-      jest.spyOn(wbsStateService, 'featureHvacIndustry$', 'get').mockReturnValue(of(featureEnabled.hvac));
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(featureEnabled.hvac));
 
       const wbsFacade = TestBed.inject(WbsFacade);
       jest.spyOn(wbsFacade, 'getCompanyCategoriesWithoutTier').mockReturnValue(of(companyCategories));
@@ -155,22 +150,23 @@ describe('Estimates Wbs Guard', () => {
         version: 2,
       } as HcuiEstimate);
 
-      const emits = [];
-
       const next: ActivatedRouteSnapshot = <any>{
         data: {
-          estimateWbsGuard: { redirectTo: 'estimates' },
+          estimateWbsGuard: { redirectTo: 'estimates-fake' },
         },
       };
 
-      subject.canActivate(next).subscribe((result) => emits.push(result));
+      const result = await TestBed.runInInjectionContext(() =>
+        firstValueFrom(canActivateEstimateWbs(next, undefined) as Observable<GuardResult>)
+      );
 
-      expect(emits).toEqual([true]);
+      expect(result).toBe(true);
     })
   );
 
   [true, false].forEach((hvacEnabled) =>
-    it('should redirect, when estimate contain company wbs', () => {
+    it('should redirect, when estimate contain company wbs', async () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
       const region = 'UK';
       const companyCategories = [
         <WbsTreeResponse>{
@@ -201,7 +197,7 @@ describe('Estimates Wbs Guard', () => {
 
       const wbsStateService = TestBed.inject(WbsStateService);
       jest.spyOn(wbsStateService, 'companySettings$', 'get').mockReturnValue(of(companySettings));
-      jest.spyOn(wbsStateService, 'featureHvacIndustry$', 'get').mockReturnValue(of(hvacEnabled));
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(hvacEnabled));
 
       const wbsFacade = TestBed.inject(WbsFacade);
       jest.spyOn(wbsFacade, 'getCompanyCategoriesWithoutTier').mockReturnValue(of(companyCategories));
@@ -221,19 +217,17 @@ describe('Estimates Wbs Guard', () => {
         version: 2,
       } as HcuiEstimate);
 
-      const emits = [];
-      const expected$ = hot('d|', { d: 'test/test' });
       const next: ActivatedRouteSnapshot = <any>{
         data: {
-          estimateWbsGuard: { redirectTo: 'estimates' },
+          estimateWbsGuard: { redirectTo: 'estimates-fake' },
         },
       };
 
-      subject.canActivate(next).subscribe((result) => emits.push(result));
+      const result = await TestBed.runInInjectionContext(() =>
+        firstValueFrom(canActivateEstimateWbs(next, undefined) as Observable<GuardResult>)
+      );
 
-      jest.spyOn(subject, 'buildTree').mockImplementation(() => expected$);
-
-      expect(subject.canActivate(next)).toBeObservable(expected$);
+      expect((result as UrlTree).toString()).toEqual('estimates-fake');
     })
   );
 
@@ -241,14 +235,14 @@ describe('Estimates Wbs Guard', () => {
     { data: undefined },
     { data: { estimateWbsGuard: undefined } },
     { data: { estimateWbsGuard: { redirectTo: undefined } } },
-  ])('should not activate, when next data is undefined', (next: Partial<ActivatedRouteSnapshot>) => {
+  ])('should not activate, when next data is undefined', async (next: Partial<ActivatedRouteSnapshot>) => {
     const estimatesFacade = TestBed.inject(HcuiEstimatesFacade);
-    const emits = [];
-
     estimatesFacade.selectedEstimate$ = of(undefined);
-    const guard = TestBed.inject(EstimateWbsGuard);
-    guard.canActivate(next as ActivatedRouteSnapshot).subscribe((result) => emits.push(result));
 
-    expect(emits).toEqual([true]);
+    const result = await TestBed.runInInjectionContext(() =>
+      firstValueFrom(canActivateEstimateWbs(next as ActivatedRouteSnapshot, undefined) as Observable<GuardResult>)
+    );
+
+    expect(result).toBe(true);
   });
 });

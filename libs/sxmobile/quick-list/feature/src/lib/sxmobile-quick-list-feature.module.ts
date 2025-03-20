@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { Route, RouterModule } from '@angular/router';
-import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { canActivateWithValidAuthentication } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { featureScopeFactory } from './transloco.scope';
@@ -13,11 +13,12 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { DxDateBoxModule } from 'devextreme-angular';
 import { SxmobileSharedDataAccessModule } from '@hcworkspace/sxmobile/shared/data-access';
+import { SxmobileSharedFeatureModule } from '@hcworkspace/sxmobile/shared/feature';
 
 export const quickListRoutes: Route[] = [
   {
     path: ':projectId',
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [canActivateWithValidAuthentication],
     component: QuickListComponent,
     resolve: { data: QuickListProjectResolverService },
   },
@@ -36,6 +37,7 @@ export const quickListRoutes: Route[] = [
     NgSelectModule,
     DxDateBoxModule,
     SxmobileSharedDataAccessModule,
+    SxmobileSharedFeatureModule,
   ],
   declarations: [QuickListComponent, QuickListItemComponent],
   exports: [],

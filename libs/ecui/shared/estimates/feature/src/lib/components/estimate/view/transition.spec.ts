@@ -1,10 +1,9 @@
-import { WbsDto as WbsItemDto } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
-import { WbsTypeDto } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
+import { WbsHierarchy } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
 import { CostTypeDto } from "@hcworkspace/ecui/shared/cost-types/data-access";
 import { Transition } from "./transition";
 import { TranslocoService, TranslocoTestingModule } from "@ngneat/transloco";
-import { of } from "rxjs";
-import { waitForAsync, TestBed } from "@angular/core/testing";
+import { EMPTY, empty, of } from "rxjs";
+import { TestBed } from "@angular/core/testing";
 import { RouterTestingModule } from "@angular/router/testing";
 import { FormulasModule } from "@hcworkspace/ecui/shared/formulas/feature";
 import { FormulaDto } from "@hcworkspace/ecui/shared/formulas/model";
@@ -13,11 +12,11 @@ import { FormulaRepository } from "@hcworkspace/ecui/shared/formulas/data-access
 import { Estimate, EstimateLoader, EstimateDataSource, EstimateItem } from "@hcworkspace/ecui/shared/estimates/feature";
 import { ViewState } from "@hcworkspace/ecui/ui-common";
 import { TranslocoHelper } from "libs/ecui/utils-common/src/lib/test/transloco-helper";
-import { ViewInfoLoader } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info-loader';
+import { ViewInfoLoader } from '../../../views/view-info-loader';
 import { TypeId } from "../../../data/TypeId";
 import { MEPEstimateDto } from "@hcworkspace/ecui/shared/estimates/data-access";
 import { StateService } from "../../../application-services/state.service";
-import { UserAppSettingManager } from "@hcworkspace/ecui/shared/components";
+import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 import { StoreModule } from "@ngrx/store";
 import { EffectsModule } from "@ngrx/effects";
 import { LaborEquipDatabasesConfig } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
@@ -38,9 +37,12 @@ describe('transition', () => {
 
       const stateServiceStub = <any>{
         get userSettings$() {
-          return of({ value: { settings: { Views: <any>{} } } });
+          return of({ value: { views: { pinnedViews: [], userViews: [], defaultViewId: "" }}});
         },
-        saveUserSettings: () => {}
+        saveUserSettings: () => {},
+        get isUserSettingsLoaded$() {
+          return of(EMPTY);
+        }
       };
 
       const userAppSettingManagerStub = <any>{
@@ -87,7 +89,7 @@ describe('transition', () => {
         const vil = new ViewInfoLoader(trans, service, settings);
         const el = new EstimateLoader(undefined);
         //let eis = new EstimateItemService(undefined, {takeoffURI: ""});
-        transition = new Transition(new ViewState(), el, undefined, undefined, undefined, trans, vil, undefined, undefined, undefined, undefined, undefined);
+        transition = new Transition(new ViewState(), el, undefined, undefined, undefined, trans, vil, undefined, undefined, undefined, undefined);
     });
 
     it('should be created', () => {
@@ -98,12 +100,12 @@ describe('transition', () => {
 
     it('should get-set-WbsTypes', () => {
         EstimateDataSource.buildMockEstimate(estimate);
-        transition.setWbsTypes([],'');
-        let got = transition.getWbsTypes(estimate);
+        transition.setWbsHierarchies([],'');
+        let got = transition.getWbsHierarchies();
         expect(got.length).toBe(0);
 
-        transition.setWbsTypes([],undefined);
-        got = transition.getWbsTypes(estimate);
+        transition.setWbsHierarchies([],undefined);
+        got = transition.getWbsHierarchies();
         expect(got.length).toBe(0);
     });
 
@@ -126,17 +128,6 @@ describe('transition', () => {
         transition.setCostTypes(costTypes);
         got = transition.getCostTypes(est);
         expect(got.length).toBe(1);
-    });
-
-    xit('should get-set-WbsItems', () => {
-        EstimateDataSource.buildMockEstimate(estimate);
-        const wbsItem = new WbsItemDto();
-        wbsItem.id= '1';
-        const wbsItemArray: WbsItemDto[]=[];
-        wbsItemArray.push(wbsItem);
-        transition.setWbsItems(wbsItemArray);
-        const got = transition.getWbsItems(estimate);
-        expect(got.length).toBe(0);
     });
 
     it('should get-set-estimate', () => {
@@ -167,9 +158,9 @@ describe('transition', () => {
         EstimateDataSource.buildMockEstimate(estimate);
         transition.setEstimates(estimate, new MEPEstimateDto());
 
-        const wbsType = new WbsTypeDto();
-        wbsType.name = "test wbs";
-        transition.loadNewWbsTypes([wbsType]);
+        const wbsHierarchy = new WbsHierarchy();
+        wbsHierarchy.name = "test wbs";
+        transition.loadNewWbsHierarchy(wbsHierarchy, TypeId.EstimateItem);
 
         expect(transition.viewState.viewRecFieldInfos).toBeTruthy();
     });
@@ -177,12 +168,10 @@ describe('transition', () => {
      it('should handle estimatePartAdded', () => {
         EstimateDataSource.buildMockEstimate(estimate);
         transition.setEstimates(estimate, new MEPEstimateDto());
-        const wbsType = new WbsTypeDto();
-        transition.setWbsTypes([ wbsType],'');
+        const wbsHierarchy = new WbsHierarchy();
+        transition.setWbsHierarchies([ wbsHierarchy],'');
         const costType = new CostTypeDto();
         transition.setCostTypes([ costType]);
-        const wbsItem = new WbsItemDto();
-        transition.setWbsItems([ wbsItem]);
 
         const estimateItem = new EstimateItem(estimate, "");
         transition.setEstimateItems([estimateItem]);

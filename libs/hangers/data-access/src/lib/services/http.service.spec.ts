@@ -17,7 +17,7 @@ describe('HttpService', () => {
     // Arrange
     const httpClient = new HttpClient(null);
     const element: Element = { id: 1, propertySet: null, connectors: null };
-    spyOn(httpClient, 'get').and.returnValue(of(element));
+    jest.spyOn(httpClient, 'get').mockReturnValue(of(element));
     const service = new HttpService(httpClient);
     const getRequest: HttpRequest = { httpMethod: HttpMethod.GET, path: 'api', body: null };
 
@@ -35,7 +35,7 @@ describe('HttpService', () => {
     // Arrange
     const httpClient = new HttpClient(null);
     const element: Element = { id: 1, propertySet: null, connectors: null };
-    spyOn(httpClient, 'post').and.returnValue(of(element));
+    jest.spyOn(httpClient, 'post').mockReturnValue(of(element));
     const service = new HttpService(httpClient);
     const expectedBody = { test: 'test' };
     const postRequest: HttpRequest = { httpMethod: HttpMethod.POST, path: 'api', body: expectedBody };
@@ -54,7 +54,7 @@ describe('HttpService', () => {
     // Arrange
     const httpClient = new HttpClient(null);
     const element: Element = { id: 1, propertySet: null, connectors: null };
-    spyOn(httpClient, 'put').and.returnValue(of(element));
+    jest.spyOn(httpClient, 'put').mockReturnValue(of(element));
     const service = new HttpService(httpClient);
     const expectedBody = { test: 'test' };
     const postRequest: HttpRequest = { httpMethod: HttpMethod.PUT, path: 'api', body: expectedBody };
@@ -73,7 +73,7 @@ describe('HttpService', () => {
     // Arrange
     const httpClient = new HttpClient(null);
     const element: Element = { id: 1, propertySet: null, connectors: null };
-    spyOn(httpClient, 'delete').and.returnValue(of(element));
+    jest.spyOn(httpClient, 'delete').mockReturnValue(of(element));
     const service = new HttpService(httpClient);
     const getRequest: HttpRequest = { httpMethod: HttpMethod.DELETE, path: 'api', body: null };
 

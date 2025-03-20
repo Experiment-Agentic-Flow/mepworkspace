@@ -15,12 +15,23 @@ export const initialState: RequestLicenseState = {
   requestedLicense: false,
 };
 
+const emptyStateCopy: RequestLicenseState = {
+  requestedLicense: false,
+};
+
 export const requestLicenseReducer = createReducer(
   initialState,
+  on(requestLicenseActions.updateRequestedLicenseState, (state, { restoredState }) => ({
+    ...state,
+    ...restoredState,
+  })),
   on(requestLicenseActions.setRequestedLicense, (state, { value }) => {
     return {
       ...state,
       requestedLicense: value,
     };
+  }),
+  on(requestLicenseActions.resetState, () => {
+    return emptyStateCopy;
   })
 );

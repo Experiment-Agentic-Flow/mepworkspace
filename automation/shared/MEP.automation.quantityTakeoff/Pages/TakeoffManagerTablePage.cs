@@ -1,7 +1,9 @@
 using Io.Cucumber.Messages;
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Pages;
 using MEP.automation.core.Values;
+using MEP.automation.quantityTakeoff.Configs;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
 using OpenQA.Selenium.Internal;
@@ -15,12 +17,14 @@ namespace MEP.automation.quantityTakeoff.Pages
     private Actions _actions;
     private WebDriverManager _webDriverManager;
     private WaitHelper _waitHelper;
+    private Spinners _spinners;
 
-    public TakeoffManagerTablePage(WebDriverManager webDriverManager, WaitHelper waitHelper) : base(webDriverManager)
+    public TakeoffManagerTablePage(WebDriverManager webDriverManager, WaitHelper waitHelper, Spinners spinners) : base(webDriverManager)
     {
       _webDriverManager = webDriverManager;
       _actions = new Actions(_webDriverManager.WebDriver);
       _waitHelper = waitHelper;
+      _spinners = spinners;
     }
 
     #region By Elements
@@ -63,12 +67,40 @@ namespace MEP.automation.quantityTakeoff.Pages
     private By _byColumnHeader = By.CssSelector("tr[class='dx-row dx-column-lines dx-header-row'] td[role='columnheader']");
     private By _byViewMenuDropDown = By.XPath("//*[@id=\"viewMenus\"]/mep-view-options");
     private By _byAddNewTakeoffElementToSelectedTakeoffItemButton = By.Id("addTakeoffElementButtonContainer");
+    private By _byTakeoffElementQuantityCountCell = By.CssSelector("[class='takeoff-quantity-cell-validation-template dx-template-wrapper'][data-test-field='count.value']");
+    private By _byTakeoffItemQuantityCountCell = By.CssSelector("[class='takeoff-quantity-cell-validation-template highlight-text dx-template-wrapper'][data-test-field='count.value']");
+    private By _byTakeoffElementContainer = By.Id("takeoff-item-element-container");
+    private By _byRestoreIconContainer = By.Id("restoreIconContainer");
+    private By _byViewName = By.XPath("//div[@class='option-div']/span");
+    private By _byViewOptionList = By.CssSelector(".ng-dropdown-panel.ng-select-bottom");
+    private By _byModelPropertiesColumnHeader = By.XPath("//td[@role='columnheader']//div[@class='dx-datagrid-text-content dx-text-content-alignment-right']/div");
+    private By _byLiveCountPropertiesElementCellValue = By.XPath("//tr[@class='dx-row dx-column-lines dx-master-detail-row']//td//div[@class='custom-cell-template dx-template-wrapper']//span");
+    private By _byElementCellConvertedValue = By.XPath("//div[contains(@class, 'takeoff-quantity-cell-validation-template')]");
 
     #endregion By Elements
 
     #region Methods
 
-    public void ClickColumnHeaderToSort(int index) => ActionsHelper.Click(_byColumnHeader, index);
+    public void ClickColumnHeaderToSort(int index)
+    {
+      ActionsHelper.Click(_byColumnHeader, index);
+      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
+    public void ClickTakeoffElementCountCellByIndex(int index) => ActionsHelper.Click(_byTakeoffElementQuantityCountCell, index);
+
+    public void EditTakeoffElementCount(int count, int index)
+    {
+      ClickTakeoffElementCountCellByIndex(index);
+      _waitHelper.PowerNap("xlarge");
+      _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys(Keys.Backspace);
+      _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys(count.ToString());
+      _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys(Keys.Tab);
+      _waitHelper.PowerNap("xlarge");
+      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      WaitHelper.WaitUntilElementIsVisible(_byTakeoffElementContainer);
+    }
 
     public void ClickAddTakeoffButton() => ActionsHelper.Click(_byAddTakeoffButton);
 
@@ -90,7 +122,12 @@ namespace MEP.automation.quantityTakeoff.Pages
 
     public void ClickDiscardChangesButtonInDiscardChangesPopup() => ActionsHelper.Click(_byDiscardChangesButtonDiscardChangesPopup);
 
-    public void ClickExpandCollapseIcon(int index) => ActionsHelper.Click(_byExpandCollapseIcon, index);
+    public void ClickExpandCollapseIcon(int index)
+    {
+      ActionsHelper.Click(_byExpandCollapseIcon, index);
+      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+    }
 
     public void ClickSelectRow(int index) => ActionsHelper.Click(_bySelectrow, index);
 
@@ -122,7 +159,21 @@ namespace MEP.automation.quantityTakeoff.Pages
 
     public void ClickViewOptionsButton() => ActionsHelper.Click(_byViewOptionsButton);
 
-    public void ClickViewSelectorDropdown() => ActionsHelper.Click(_byViewSelectorDropdown);
+    public void ClickCustomView()
+    {
+      ClickViewSelectorDropdown();
+      ClickViewName(1);
+    }
+
+    public bool IsViewOptionDropdownIsDispalyed() => ActionsHelper.IsElementDisplayed(_byViewOptionList, 1000);
+
+    public void ClickViewSelectorDropdown()
+    {
+      if (!IsViewOptionDropdownIsDispalyed())
+      {
+        ActionsHelper.Click(_byViewSelectorDropdown);
+      }
+    }
 
     public void EditTakeoffItemDescription(string description, int index)
     {
@@ -282,6 +333,54 @@ namespace MEP.automation.quantityTakeoff.Pages
     public void WaitUntilColumnPickerPopoverIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byColumnPickerPopover);
 
     public void ClickDeleteModalSubmit() => ActionsHelper.Click(_byDeleteModelSubmit);
+
+    public string ReturnTakeoffItemQuantityCountCell() => ActionsHelper.ReturnText(_byTakeoffItemQuantityCountCell);
+
+    public void ClickRestoreIcon()
+    {
+      ActionsHelper.Click(_byRestoreIconContainer);
+      _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys(Keys.Tab);
+    }
+    public int ReturnNumberOfViews() => ActionsHelper.ReturnCount(_byViewName, 5000);
+
+    public string ReturnViewName(int index = 0) => ActionsHelper.ReturnText(_byViewName, index);
+
+    public void ClickViewName(int index = 0) => ActionsHelper.Click(_byViewName, index);
+
+    public void DeleteAllUserViews()
+    {
+      ClickViewSelectorDropdown();
+      var count = ReturnNumberOfViews();
+      for (int i = 0; i < count; i++)
+      {
+        ClickViewSelectorDropdown();
+        var viewName = ReturnViewName(i);
+        if (viewName != "Default" && viewName != "Automation" && viewName != "Default Edited")
+        {
+          ClickViewName(i);
+          ClickViewMenuDropDown();
+          _spinners.WaitForWhiteBlueSpinnerToBeVisible();
+          _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+          SelectDeleteViewFromViewOptionsMenu();
+          ClickDeleteViewButtonInConfirmationDialog();
+        }
+      }
+    }
+
+    public void SelectDefaultView()
+    {
+      ClickViewSelectorDropdown();
+      ClickViewName(0);
+    }
+
+    public List<string> RetrieveThePropertiesColumnHeader()
+    {
+      return ActionsHelper.ReturnTextFromWebElementsCollection(_byModelPropertiesColumnHeader);
+    }
+
+    public string ReturnLiveCountPropertiesElementCellValue(int index) => ActionsHelper.ReturnText(_byLiveCountPropertiesElementCellValue, index);
+
+    public string ReturnElementCellConvertedValue(int index) => ActionsHelper.ReturnText(_byElementCellConvertedValue, index);
 
     #endregion Methods
   }

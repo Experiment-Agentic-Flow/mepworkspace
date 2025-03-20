@@ -7,7 +7,10 @@ import { SwitchWithLabelVComponent } from './switch-with-label-v.component';
 import { CUSTOM_ELEMENTS_SCHEMA, Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
-@Component({ selector: 'modus-switch', template: '' })
+@Component({
+  selector: 'modus-switch', template: '',
+  standalone: false
+})
 export class ModusTabsComponentStub {
   @Input() label: string;
 }

@@ -10,19 +10,19 @@ describe('IndustryToolbarComponent', () => {
   let fixture: ComponentFixture<IndustryToolbarComponent>;
 
   beforeEach(() => {
+    jest.clearAllMocks();
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [IndustryToolbarComponent],
-      providers: [
-      ],
+      providers: [],
       schemas: [NO_ERRORS_SCHEMA],
     }).compileComponents();
   });
@@ -49,7 +49,7 @@ describe('IndustryToolbarComponent', () => {
         DiscriminatorIndustry.Mechanical,
         DiscriminatorIndustry.HVAC,
       ];
-      component.selectedIndustry = DiscriminatorIndustry.Mechanical
+      component.selectedIndustry = DiscriminatorIndustry.Mechanical;
 
       component.ngOnInit();
 
@@ -85,7 +85,7 @@ describe('IndustryToolbarComponent', () => {
       const selectedIndustry = DiscriminatorIndustry.Electrical;
       component.activeIndustryTab = selectedIndustry;
 
-      spyOn(component.industryTabClicked, 'emit');
+      jest.spyOn(component.industryTabClicked, 'emit');
 
       component.onToolbarItemClick(selectedIndustry);
 
@@ -103,7 +103,7 @@ describe('IndustryToolbarComponent', () => {
         component.activeIndustryTab = testCase.initialValue;
         component.selectedIndustry = testCase.newValue;
 
-        spyOn(component.industryTabClicked, 'emit');
+        jest.spyOn(component.industryTabClicked, 'emit');
 
         component.onToolbarItemClick(testCase.newValue);
 

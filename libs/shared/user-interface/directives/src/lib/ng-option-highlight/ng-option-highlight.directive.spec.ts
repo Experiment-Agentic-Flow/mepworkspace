@@ -11,7 +11,8 @@ import { By } from '@angular/platform-browser';
         <span id="test4" [mepNgOptionHighlight]="term">My ťëxť is highlighted text</span>
         <span id="test5" *ngIf="showNew" [mepNgOptionHighlight]="term">New label</span>
         <span id="test6" [mepNgOptionHighlight]="term">+My text is) high\\lighted</span>
-    `
+    `,
+  standalone: false
 })
 class TestComponent {
   term: string;

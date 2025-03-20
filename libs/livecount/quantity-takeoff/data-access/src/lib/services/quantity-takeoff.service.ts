@@ -18,6 +18,7 @@ import {
   QuantityTakeoffItem,
   RestoreTakeoffQuantity,
   ColumnOptions,
+  UpdateItemType,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
@@ -37,8 +38,7 @@ export class QuantityTakeoffService {
     private httpClient: HttpClient,
     private translocoService: TranslocoService,
     private estimatesApi: EstimatesApi
-  ) {
-  }
+  ) {}
 
   getDataSourceConfiguration(requestOptions: RequestOptions) {
     const dataSource = new DataSource({
@@ -74,6 +74,19 @@ export class QuantityTakeoffService {
     });
   }
 
+  fetchNonApplicableQuantityTakeoffIdsByItemType(
+    updateItemTypeRequest: UpdateItemType
+  ): Observable<string[]> {
+    const url = `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/NonApplicableQuantityTakeoffIds`;
+    const params = {
+      estimateId: updateItemTypeRequest.estimateId,
+      itemId: updateItemTypeRequest.itemId,
+      proposedItemTypeChange: updateItemTypeRequest.proposedItemTypeChange
+    };
+
+    return this.httpClient.get<string[]>(url, { params });
+  }
+
   getItemTypes(): ItemType[] {
     let itemTypeKeys = Object.keys(QuantityTakeoffItemType) as QuantityTakeoffItemType[];
     return itemTypeKeys.map((key) => ({
@@ -100,13 +113,15 @@ export class QuantityTakeoffService {
   }
 
   loadColumnOptions(estimateId: string): Observable<ColumnOptions> {
-    return this.httpClient.get<ColumnOptions>(`${this.quantityTakeoffBaseURI}/Connect3DModel/columnoptions/${estimateId}`);
+    return this.httpClient.get<ColumnOptions>(
+      `${this.quantityTakeoffBaseURI}/Connect3DModel/columnoptions/${estimateId}`
+    );
   }
 
-  private beforeSendFn =  async (method: any, options: any) => {
+  private beforeSendFn = async (method: any, options: any) => {
     this.store.dispatch(loadTakeoffManager());
     const accessToken = await firstValueFrom(this.stateService.accessToken$);
-    options.headers = { Authorization: `Bearer ${accessToken}` };    
+    options.headers = { Authorization: `Bearer ${accessToken}` };
 
     // the method is "update" when there is a change in any value of the grid
     // also note, the updateUrl is what will be called
@@ -114,10 +129,10 @@ export class QuantityTakeoffService {
       const selectedEstimate = await firstValueFrom(this.estimatesApi.selectedEstimate$);
       options.data = {
         ...options.data,
-        isMetricJob: selectedEstimate?.measurementSystem === MeasurementSystem.MetricScale
-      }
+        isMetricJob: selectedEstimate?.measurementSystem === MeasurementSystem.MetricScale,
+      };
     }
-  }
+  };
 
   private onErrorHandler(error: Error) {
     this.mepToastService.error(error.message);

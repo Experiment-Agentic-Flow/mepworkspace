@@ -6,13 +6,8 @@ import { SxmobileProjectsFacade } from './projects.facade';
 import { ProjectsPartialState } from './projects.reducer';
 import { provideMockActions } from '@ngrx/effects/testing';
 import * as ProjectsActions from './projects.actions';
-import {
-  FacetsItem,
-  IndustryType,
-  PurchaseList,
-  SortOrder,
-} from '@hcworkspace/sxmobile/projects/model';
-import { ProcurementProject, MOCK_PURCHASE_LIST_ITEMS } from '@hcworkspace/sxmobile/shared/model';
+import { FacetsItem, FilterType, IndustryType, PurchaseList, SortOrder } from '@hcworkspace/sxmobile/projects/model';
+import { MOCK_PURCHASE_LIST_ITEMS, ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 
 describe('ProjectsFacade', () => {
   let actions$: ReplaySubject<any>;
@@ -23,7 +18,6 @@ describe('ProjectsFacade', () => {
     {
       id: '1',
       projectName: 'Westminster Building',
-      managerName: 'Tom Green',
       formattedAddress: '123 A St. Beverly Hills, CA 90210',
       createdAt: new Date('01 July 2001').toDateString(),
       startDate: new Date('17 July 2001').toDateString(),
@@ -31,7 +25,6 @@ describe('ProjectsFacade', () => {
     {
       id: '2',
       projectName: 'Children’s Hospital #223',
-      managerName: 'Tom Green',
       formattedAddress: '123 Hospital ln., Cambridge, AL, 89098',
       createdAt: new Date('01 July 2001').toDateString(),
       startDate: new Date('17 July 2001').toDateString(),
@@ -205,17 +198,6 @@ describe('ProjectsFacade', () => {
     });
   });
 
-  describe('setCommodityActive', () => {
-    it('should dispatch a setCommodityActive action', () => {
-      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
-      projectsFacade.setCommodityActive('test', true);
-
-      expect(store.dispatch).toHaveBeenCalledWith(
-        ProjectsActions.setCommodityActive({ commodityFilter: 'test', active: true })
-      );
-    });
-  });
-
   describe('refreshFacets', () => {
     it('should dispatch a refreshFacets action', () => {
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
@@ -235,10 +217,10 @@ describe('ProjectsFacade', () => {
         id: 0,
         active: false,
       };
-      projectsFacade.applyDropdownFilter(facetsItem, 'material');
+      projectsFacade.applyDropdownFilter([facetsItem], FilterType.Material);
 
       expect(store.dispatch).toHaveBeenCalledWith(
-        ProjectsActions.applyDropdownFilter({ item: facetsItem, dropdownId: 'material' })
+        ProjectsActions.applyDropdownFilter({ items: [facetsItem], dropdownId: FilterType.Material })
       );
     });
   });
@@ -278,14 +260,74 @@ describe('ProjectsFacade', () => {
     it('should dispatch a toggleDropdownOptions action', () => {
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
 
-      projectsFacade.toggleDropdownOptions(true, 'material');
+      projectsFacade.toggleDropdownOptions(true, FilterType.Material);
 
       expect(store.dispatch).toHaveBeenCalledWith(
         ProjectsActions.toggleDropdownOptions({
           active: true,
-          dropdownId: 'material',
+          dropdownId: FilterType.Material,
         })
       );
+    });
+  });
+
+  describe('clearAllFilters', () => {
+    it('should dispatch a clearAllFilters action', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+
+      projectsFacade.clearAllFilters();
+
+      expect(store.dispatch).toHaveBeenCalled();
+    });
+  });
+
+  describe('resetSearchText', () => {
+    it('should dispatch a resetSearchText action', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+
+      projectsFacade.resetSearchText();
+
+      expect(store.dispatch).toHaveBeenCalled();
+    });
+  });
+
+  describe('refreshProducts', () => {
+    it('should dispatch a refreshProducts action', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+
+      projectsFacade.refreshProducts();
+
+      expect(store.dispatch).toHaveBeenCalled();
+    });
+  });
+
+  describe('getProjectById', () => {
+    it('should dispatch a getProjectById action', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+
+      projectsFacade.getProjectById('testProject');
+
+      expect(store.dispatch).toHaveBeenCalled();
+    });
+  });
+
+  describe('loadProducts', () => {
+    it('should dispatch a loadProducts action', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+
+      projectsFacade.loadProducts('testMode', 'testSearchText', 1, 1);
+
+      expect(store.dispatch).toHaveBeenCalled();
+    });
+  });
+
+  describe('updateChildFilters', () => {
+    it('should dispatch a updateChildFilters action', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+
+      projectsFacade.updateChildFilters(FilterType.Commodity, [FilterType.Manufacturer], 'test', 20, 1);
+
+      expect(store.dispatch).toHaveBeenCalled();
     });
   });
 });

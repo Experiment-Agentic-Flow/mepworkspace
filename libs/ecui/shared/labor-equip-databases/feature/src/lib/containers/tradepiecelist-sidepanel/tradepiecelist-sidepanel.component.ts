@@ -31,10 +31,11 @@ export class TradePieceListCheckBoxChange {
 }
 
 @Component({
-    // tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
     selector: "tradepiecelist-sidepanel",
     templateUrl: "./tradepiecelist-sidepanel.component.html",
-    styleUrls: ["./tradepiecelist-sidepanel.component.css"]
+    styleUrls: ["./tradepiecelist-sidepanel.component.css"],
+  standalone: false
 })
 export class TradePieceListSidePanelComponent implements /*OnInit,*/ OnDestroy /*, AfterViewChecked*/ {
     allCheckBoxId = TradePieceListCheckBoxChange.allCheckBoxId; // non-static property for access inside this component's HTML
@@ -72,7 +73,6 @@ export class TradePieceListSidePanelComponent implements /*OnInit,*/ OnDestroy /
   allTradesCheckbox: TradePieceListCheckBox;
 
     private translationLanguageChanged: TranslationLanguageChanged;
-    //private focusHelper = new FocusHelper();
     public allCheckBoxLabel: string = "All";
     searchTextLogic: TextInputLogic = new TextInputLogic();
 
@@ -81,9 +81,6 @@ export class TradePieceListSidePanelComponent implements /*OnInit,*/ OnDestroy /
         this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
     }
 
-    //ngOnInit() {
-    //}
-
     languageChanged() {
       this.allCheckBoxLabel = this.translate(this.labEqType == LabEqType.Equipment ? "allEquipment" : "allTrades");
     }
@@ -91,11 +88,6 @@ export class TradePieceListSidePanelComponent implements /*OnInit,*/ OnDestroy /
     ngOnDestroy() {
         this.translationLanguageChanged.destroy();
     }
-
-    //ngAfterViewChecked() {
-    //    this.focusHelper.setFocusOnPendingId();
-    //}
-
     translate(key: string): string {
         return this.translation.translate("labEqRateTable." + key);
     }

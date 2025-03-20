@@ -23,7 +23,3 @@ export const ROUTE_PATHS = {
   MANAGE_PROJECT: 'manage-project',
   QUANTITY_TAKEOFF: 'quantity-takeoff',
 };
-
-export const FeatureFlags = {
-  LC_AllJobsPage: 'LC_AllJobsPage',
-};

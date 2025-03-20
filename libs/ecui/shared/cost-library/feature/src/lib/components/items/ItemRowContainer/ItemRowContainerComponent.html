@@ -10,19 +10,6 @@
     class="item-row centerVertical"
     [style.background-color]="bgColor"
   >
-    <!-- 37 = 40 - 3-->
-    <div
-      [id]="id + ':expand-collapse'"
-      style="font-size: 24px; margin-left: 2px; margin-top: 3px; cursor: pointer; width: 37px"
-      class="centerVertical"
-      tabindex="0"
-      (click)="onExpandCollapseClick()"
-      click-on-enter-or-space
-      [style.cursor]="itemRow?.isNewRow? 'default' : 'pointer'"
-    >
-      <i class="ticons ticons-chevron_down" style="color: #7B7A86"></i>
-    </div>
-
     <item-form-item-row
       style="width: 100%"
       [itemRow]="itemRow"
@@ -119,13 +106,13 @@
           <!-- Ditto -->
           <!-- [style.height]="tabContentHeight(id + '-tab2content')"-->
           <div
-            *ngIf="(selectedHierWbsTypes && selectedHierWbsTypes.length) || (selectedFlatWbsTypes && selectedFlatWbsTypes.length); else noWbs"
+            *ngIf="(selectedWbsHierarchies && selectedWbsHierarchies.length) || (selectedFlatWbsTypes && selectedFlatWbsTypes.length); else noWbs"
             id="{{id}}-tab2content"
             class="tab-div"
             (click)="collapseWbsLists()"
           >
             <div style="padding-bottom: 8px; margin-left: 16px">
-              <ng-container *ngFor="let wbsHierarchy of selectedHierWbsTypes">
+              <ng-container *ngFor="let wbsHierarchy of selectedWbsHierarchies">
                 <wbs-row
                   [wbsHierarchy]="wbsHierarchy"
                   [item]="item"

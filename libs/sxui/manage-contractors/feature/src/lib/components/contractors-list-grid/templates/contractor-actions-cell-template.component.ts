@@ -38,6 +38,7 @@ import { AssignPopupRequest, UploadPopupRequest, EditPopupRequest, Contractor } 
       </div>
     </div>
   `,
+  standalone: false
 })
 export class ContractorActionsCellTemplateComponent {
   constructor(private manageContractorsFacade: ManageContractorsFacade) { }

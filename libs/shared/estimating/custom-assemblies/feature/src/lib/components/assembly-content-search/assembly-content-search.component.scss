@@ -1,10 +1,10 @@
 @import 'trimbleThemes/theme.scss';
 
-#assemblyContentSearchContainer {
+.content-search-container {
   min-height: 200px;
 }
 
-:host ::ng-deep #assemblyContentSearch {
+:host ::ng-deep .content-search {
   #header-container {
     border-left: 1px solid $col_gray_2;
     border-right: 1px solid $col_gray_2;

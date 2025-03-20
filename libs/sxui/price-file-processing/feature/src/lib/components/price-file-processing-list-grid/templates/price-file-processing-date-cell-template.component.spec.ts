@@ -12,6 +12,7 @@ import { of } from 'rxjs';
     <dxi-column [dataField]="dataField" [caption]="caption" cellTemplate="dateTemplate"></dxi-column>
     <mep-price-file-processing-date-cell-template></mep-price-file-processing-date-cell-template>
   </dx-data-grid>`,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [

@@ -30,7 +30,7 @@ describe('ColorSelectorComponent', () => {
     const fixture = TestBed.createComponent(ColorSelectorComponent);
     const component = fixture.componentInstance;
     const event = <any>{ component: { content() {} } };
-    const contentSpy = spyOn(event.component, 'content').and.returnValue({ style: {} });
+    const contentSpy = jest.spyOn(event.component, 'content').mockReturnValue({ style: {} });
 
     component.onContentReady(event);
 

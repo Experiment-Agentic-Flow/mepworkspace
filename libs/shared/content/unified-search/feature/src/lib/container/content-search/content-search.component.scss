@@ -25,12 +25,12 @@
     display: flex;
     flex: 0 0 285px;
     flex-direction: column;
-    background-color: $col_neutral_gray_light;
+    background-color: $col_neutral_white ;
     height: 100%;
 
     .search-panel {
       border-bottom: 1px solid $col_gray_3;
-      padding: 8px;
+      padding: 8px 8px 5px 8px;
     }
 
     .search-filter-panel {

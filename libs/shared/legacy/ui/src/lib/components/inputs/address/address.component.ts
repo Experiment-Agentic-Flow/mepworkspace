@@ -5,6 +5,7 @@ import { FormGroup } from '@angular/forms';
   selector: 'mep-address-inputs',
   templateUrl: './address.component.html',
   styleUrls: ['./address.component.scss'],
+  standalone: false
 })
 export class AddressComponent {
   @Input() form: FormGroup;

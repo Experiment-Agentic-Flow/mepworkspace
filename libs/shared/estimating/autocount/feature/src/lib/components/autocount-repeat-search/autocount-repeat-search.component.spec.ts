@@ -5,6 +5,7 @@ import { RepeatSearchTarget, SearchResult } from '@hcworkspace/shared/estimating
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { PatternUtils } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DxScrollViewTestDoubleComponent } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
@@ -44,8 +45,8 @@ describe('AutocountRepeatSearchComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [AutocountRepeatSearchComponent, DxScrollViewTestDoubleComponent],
@@ -149,7 +150,7 @@ describe('AutocountRepeatSearchComponent', () => {
         annotations: [{ groupType: 'rectangleWorkspace' } as Annotation],
       } as AnnotationGroup;
 
-      (stateService.getWorkspacesByEstimateId as jasmine.Spy).and.returnValue(of([group1, group2]));
+      jest.spyOn(stateService, 'getWorkspacesByEstimateId').mockReturnValue(of([group1, group2]));
 
       createComponent();
 
@@ -159,7 +160,7 @@ describe('AutocountRepeatSearchComponent', () => {
 
   describe('onCancel', () => {
     it('should emit close', () => {
-      const cancelSpy = spyOn(component.close, 'emit');
+      const cancelSpy = jest.spyOn(component.close, 'emit');
 
       component.onCancel();
 
@@ -187,10 +188,10 @@ describe('AutocountRepeatSearchComponent', () => {
       component.selectedSearches = new Set(searchIds);
       component.repeatTargets = [{ pngPath: 'path1' }, { pngPath: 'path2' }];
 
-      spyOn(patternUtils, 'buildRequestTargetData').and.returnValue(
-        Promise.resolve([{ fileUrl: 'path1' }, { fileUrl: 'path2' }])
-      );
-      spyOn(component.close, 'emit');
+      jest
+        .spyOn(patternUtils, 'buildRequestTargetData')
+        .mockReturnValue(Promise.resolve([{ fileUrl: 'path1' }, { fileUrl: 'path2' }]));
+      jest.spyOn(component.close, 'emit');
 
       await component.onSearch();
 
@@ -243,8 +244,8 @@ describe('AutocountRepeatSearchComponent', () => {
         },
       ];
 
-      spyOn(patternUtils, 'buildRequestTargetData').and.returnValue(Promise.resolve(repeatSearchTargets));
-      spyOn(component.close, 'emit');
+      jest.spyOn(patternUtils, 'buildRequestTargetData').mockReturnValue(Promise.resolve(repeatSearchTargets));
+      jest.spyOn(component.close, 'emit');
 
       await component.onSearch();
 
@@ -263,7 +264,7 @@ describe('AutocountRepeatSearchComponent', () => {
         { pngPath: 'pngPath2', svgPath: 'svgPath2', workspace: { id: 'workspace2' } as WorkspaceAnnotation },
       ];
 
-      const cancelSpy = spyOn(component.close, 'emit');
+      const cancelSpy = jest.spyOn(component.close, 'emit');
 
       await component.onSearch();
 

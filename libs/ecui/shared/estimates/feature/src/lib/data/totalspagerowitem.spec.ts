@@ -2,7 +2,7 @@ import { TotalsPageRowItem, TotalsPageRowItemType, TotalsPageRowItemGroupRow } f
 import { MarkupCalcType, TotalsPageItem, TotalsPageItemType  } from "./totalspageitem";
 import { Estimate } from "./Estimate";
 import { EstimateDataSource } from "./EstimateDataSource";
-import { ChangeMethod } from '@hcworkspace/ecui/ui-common';
+import { ChangeMethod } from  '@hcworkspace/ecui/utils-common-model';
 
 describe('TotalsPageRowItem', () => {
     it('Coverage', () => {

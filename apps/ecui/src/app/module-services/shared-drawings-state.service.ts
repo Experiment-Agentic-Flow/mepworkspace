@@ -5,14 +5,13 @@ import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenti
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Estimate, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
-import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Observable, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class SharedDrawingsStateService extends StateService {
-  featureBatchDrawingVersioning$: Observable<boolean>;
   enableMultiSelection$: Observable<boolean> = of(false);
   enableReordering$: Observable<boolean> = of(false);
   userId$: Observable<string>;
@@ -53,21 +52,14 @@ export class SharedDrawingsStateService extends StateService {
 
     this.featureFlags$ = this.featureFlagsApi.featureFlagData$;
     this.isMetric$ = of(false);
-    this.featureBatchDrawingVersioning$ = this.featureFlagsApi.featureBatchDrawingVersioning$;
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {
-    // TODO: the takeoffService will be injected on Graphical takeoff component
-    // return this.takeoffService.getAllTakeoffRecordsByDrawingId(id).pipe(map((takeoff) => takeoff.auditList.length < 1));
     return of(false);
   }
 
   updateAnnotationsScale(drawingId: string, scaleMultiplierRatio: number) {
     this.annotationsFacade.updateAnnotationsScale(drawingId, scaleMultiplierRatio);
-  }
-
-  updateEstimateItemsScale(drawingId: string, scaleMultiplierRatio: number) {
-   // this.graphicalTakeoffFacade.updateScale(drawingId, scaleMultiplierRatio);
   }
 
   clearSession() {
@@ -77,6 +69,10 @@ export class SharedDrawingsStateService extends StateService {
   exportDrawings(drawingIds: string[], estimateName: string): Promise<void> {
     return this.exportService.exportDrawings(drawingIds, estimateName);
   }
+
+  updateEstimateItemsScale(drawingId: string, scaleMultiplierRatio: number) {
+    // this.graphicalTakeoffFacade.updateScale(drawingId, scaleMultiplierRatio);
+   }
 
   saveEstimate(estimate: MEPEstimateDto) {
     // this.estimatesFacade.updateEstimate(estimate);

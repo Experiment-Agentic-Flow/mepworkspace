@@ -1,8 +1,15 @@
 @import 'trimbleThemes/theme.scss';
 
 :host ::ng-deep {
-  .estimate-select .ng-dropdown-panel .ng-dropdown-footer {
-    padding: 0;
+  .estimate-select .ng-dropdown-panel {
+    .ng-dropdown-footer {
+      padding: 0;
+    }
+
+    .ng-option {
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
   }
 }
 

@@ -2,7 +2,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { HomePageService } from '../services/homepage.service';
 import { MockModule } from 'ng-mocks';
-import { Vendorweb3dHomePageDataAccessModule } from '@hcworkspace/vendorweb3d/homepage/data-access';
+import { Vendorweb3dHomePageDataAccessModule } from '../vendorweb3d-homepage-data-access.module';
 import { of } from 'rxjs';
 import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 import { HttpClient } from '@angular/common/http';

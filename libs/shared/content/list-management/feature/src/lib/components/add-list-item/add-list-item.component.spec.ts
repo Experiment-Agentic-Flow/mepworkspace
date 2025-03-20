@@ -11,6 +11,7 @@ import {
 } from '@hcworkspace/shared/content/unified-search/feature';
 import { By } from '@angular/platform-browser';
 import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
+import { signal } from '@angular/core';
 
 describe('AddListItemComponent', () => {
   let component: AddListItemComponent;
@@ -20,7 +21,7 @@ describe('AddListItemComponent', () => {
     const contentListItemFacade = MockService(ContentListItemFacade, {
       itemAddedSuccess$: EMPTY,
       itemAddedFailure$: EMPTY,
-      isAddItemSpinnerVisible$: EMPTY,
+      isAddItemSpinnerVisible: signal(undefined),
     });
     TestBed.configureTestingModule({
       imports: [
@@ -54,7 +55,7 @@ describe('AddListItemComponent', () => {
 
   it('should show spinner on the panel when adding item to list', () => {
     const contentListItemFacade = TestBed.inject(ContentListItemFacade);
-    contentListItemFacade.isAddItemSpinnerVisible$ = of(true);
+    contentListItemFacade.isAddItemSpinnerVisible = signal(true);
     setupFixture().detectChanges();
 
     // Act

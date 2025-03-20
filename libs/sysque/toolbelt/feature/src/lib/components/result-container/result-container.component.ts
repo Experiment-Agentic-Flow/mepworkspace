@@ -23,6 +23,7 @@ import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electric
   selector: 'sysque-result-container',
   templateUrl: './result-container.component.html',
   styleUrls: ['./result-container.component.scss'],
+  standalone: false
 })
 export class ResultContainerComponent implements OnInit, OnDestroy {
   public resultsFromCurate: ResultInformation[] = [];

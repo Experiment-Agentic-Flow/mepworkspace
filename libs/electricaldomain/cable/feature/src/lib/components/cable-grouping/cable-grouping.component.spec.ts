@@ -10,7 +10,9 @@ import { CableGroupedSpacingComponent } from '../cable-grouped-spacing/cable-gro
 import { CableParallelCablesUi } from '../cable-parallel-cables/cable-parallel-cables.ui';
 import { CableSupportUi } from '../cable-support/cable-support.ui';
 import { provideMockStore } from '@ngrx/store/testing';
-import { BooleanOptions, NumberOptions, SelectionOptions, SpacingOptions, SpacingOptionsMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { BooleanOptions, ElectableNumberWithOptions, NumberOptions, NumberWithOptions, SelectionOptions, SpacingOptions, SpacingOptionsMode } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { signal } from '@angular/core';
+import { defNumberOptions } from '../../../test';
 
 describe('CableGroupingComponent', () => {
   let component: CableGroupingComponent;
@@ -29,7 +31,9 @@ describe('CableGroupingComponent', () => {
       available: false,
       notAvailableReason: '',
       decimalPlaces: 0,
-      additionalInfo: null
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: 0,
+      additionalInfo: ""
     },
     isSpacedMoreThanTwo: {
       available: false,
@@ -44,7 +48,9 @@ describe('CableGroupingComponent', () => {
     available: true,
     notAvailableReason: '',
     decimalPlaces: 0,
-    additionalInfo: null
+    selectAlternativeStep: 1,
+    preferredAlternativeValue: 1,
+    additionalInfo: ""
   }
   let grpSimOverloadOpts: BooleanOptions = {
     available: true,
@@ -89,7 +95,9 @@ describe('CableGroupingComponent', () => {
       available: true,
       notAvailableReason: '',
       decimalPlaces: 2,
-      additionalInfo: null
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: 0.1,
+      additionalInfo: ""
     }
   }
 
@@ -102,7 +110,13 @@ describe('CableGroupingComponent', () => {
     groupedIsLiableToSimLoadOpts$: of(grpSimOverloadOpts),
     groupedNoOfSupportsOpts$: of(spcOpts),
     groupingArrangementOpts$: of(arrOpts),
-    spacingOpts$: of(spacingOpts)
+    spacingOpts$: of(spacingOpts),
+    updateGroupingValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void { },
+    noInParallelWithOptionsSignal: signal<NumberWithOptions>({value: 15, options: defNumberOptions}),
+    noInGroupWithOptionsSignal: signal<NumberWithOptions>({value: 15, options: defNumberOptions}),
+    spacingWithRangeOptionsSignal : signal<NumberWithOptions>({value: 15, options: defNumberOptions}),
+    overrideCgWithOptionsSignal: signal<ElectableNumberWithOptions>({value: 15, options: defNumberOptions, elected: false}),
+    overrideCg$: of(1),
   }
 
 

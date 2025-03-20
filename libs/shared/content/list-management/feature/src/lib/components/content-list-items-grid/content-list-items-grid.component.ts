@@ -6,6 +6,8 @@ import {
   OnDestroy,
   OnInit,
   Output,
+  Signal,
+  TemplateRef,
   ViewChild,
   computed,
   effect,
@@ -16,6 +18,7 @@ import {
 import {
   ContentListFacade,
   ContentListItemFacade,
+  ContextFacade,
   CustomStoreProviderService,
   ListItemResolverProvider,
 } from '@hcworkspace/shared/content/list-management/data-access';
@@ -30,8 +33,13 @@ import {
   createSelectionOptions,
   amberCellNotificationOption,
   createExtensionMethods,
+  RowMove,
 } from '@hcworkspace/shared/user-interface/mep-grid';
-import { getDeleteToolbarItem, getPrimaryToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import {
+  getDefaultCustomHtmlToolbarItem,
+  getDeleteToolbarItem,
+  getPrimaryToolbarItem,
+} from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable, Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
@@ -47,24 +55,28 @@ import { Column } from 'devextreme/ui/data_grid';
   templateUrl: './content-list-items-grid.component.html',
   styleUrls: ['./content-list-items-grid.component.scss'],
   providers: [CustomStoreProviderService],
+  standalone: false,
 })
 export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   private environmentInjector = inject(EnvironmentInjector);
 
   private readonly unsubscribe$ = new Subject<void>();
   private readonly selectedItemId = signal(null);
-  private readonly isReadonlyContentList = signal(false);
+  private isReadonlyContentList = signal(false);
   private mepGridApi: MepGridApi;
   private isDeleteInProgress = false;
 
   hasNoLists = false;
   selectedListId: string;
+
   gridOptions: MEPGridOptions;
+  isSanitizedContentShown: Signal<boolean> = signal(false);
 
   @Input() listItemOptions: ListItemOptions;
   @Output() addItemClicked: EventEmitter<boolean> = new EventEmitter();
   @Output() itemEditingChanged: EventEmitter<boolean> = new EventEmitter();
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
+  @ViewChild('clearSanitizedFilter', { static: true }) clearSanitizedFilter: TemplateRef<any>;
 
   constructor(
     private translocoService: TranslocoService,
@@ -76,7 +88,8 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     private operationToastService: OperationToastService,
     private tooltipProvider: TooltipProvider,
     private applicationSettingsApi: ApplicationSettingsApi,
-    private regionService: RegionService
+    private regionService: RegionService,
+    private contextFacade: ContextFacade
   ) {
     this.operationToastService.toastOnOperationFailure({
       created: {
@@ -113,16 +126,25 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     this.listItemOptions.canComponentDeactivate = () => this.canComponentDeactivate();
     this.configureGridOptions();
 
-    this.contentListFacade.selectedList$.pipe(takeUntil(this.unsubscribe$)).subscribe((list) => {
-      this.mepGrid?.dxGrid.instance.cancelEditData();
-      this.selectedListId = list?.id;
-      this.isReadonlyContentList.set(list?.isSeeded);
-      this.reloadGrid();
+    this.isReadonlyContentList = computed(() => this.contentListFacade.selectedList()?.isSeeded) as any;
+
+    runInInjectionContext(this.environmentInjector, () => {
+      effect(() => {
+        this.selectedListId = this.contentListFacade.selectedList()?.id;
+        this.mepGrid?.dxGrid?.instance.cancelEditData();
+        this.reloadGrid();
+      });
+
+      this.contentListItemFacade.itemAddedSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+        this.reloadGrid();
+      });
+
+      this.contentListItemFacade.itemMovedSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+        this.reloadGrid();
+      });
     });
 
-    this.contentListItemFacade.itemAddedSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
-      this.reloadGrid();
-    });
+    this.isSanitizedContentShown = this.contextFacade.isSanitizedContentShown;
   }
 
   onGridApiReady(gridApi) {
@@ -139,6 +161,14 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     });
   }
 
+  clearFilter() {
+    this.contextFacade.clearSanitizedView();
+  }
+
+  onRowMoved(e: RowMove) {
+    this.contentListItemFacade.moveListItem(e.itemToMove.id, e.lowerBoundKey, e.upperBoundKey);
+  }
+
   private configureGridOptions() {
     this.gridOptions = createGridOptions({
       columns: this.listItemOptions.columnOptions, // HON-25724: Add check for columns or provide a default column when not configured
@@ -152,7 +182,9 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     this.gridOptions.selection = createSelectionOptions({
       showRowSelector: this.listItemOptions.isCreateItemEnabled(),
     });
+
     this.gridOptions.dataSource = this.customStoreProviderService.createCustomStore(() => this.selectedListId);
+
     this.gridOptions.errorRowEnabled = false;
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.showColumnPicker = true;
@@ -237,6 +269,11 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
 
   // HON-25599: Improve encapsulation of toolbar configuration
   private setupToolbarOptions() {
+    this.gridOptions.toolbarOptions.reorderItems.isVisible = this.listItemOptions.isReorderingEnabled;
+    this.gridOptions.toolbarOptions.reorderItems.isDisabled = this.contextFacade.isSanitizedContentShown;
+    this.gridOptions.toolbarOptions.reorderItems.disabledText = signal(
+      this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.reorderDisabledTooltip`)
+    );
     this.gridOptions.toolbarOptions.items = [
       getDeleteToolbarItem({
         id: 'deleteContentListItem',
@@ -255,7 +292,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
       getPrimaryToolbarItem({
         id: 'addContentListItem',
         text: this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.addItem`),
-        isDisabled: this.isReadonlyContentList.asReadonly(),
+        isDisabled: computed(() => this.isReadonlyContentList() || this.contextFacade.isSanitizedContentShown()),
         isVisible: this.listItemOptions.isAddItemEnabled,
         tooltip: computed(() => this.tooltipProvider.getAddItemTooltip(this.isReadonlyContentList)),
         itemClicked: () => this.addItemClicked.emit(true),
@@ -263,12 +300,23 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
       getPrimaryToolbarItem({
         id: 'createContentListItem',
         text: this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.createItem`),
-        isDisabled: computed(() => this.mepGridApi.isNewRowActive() || this.isReadonlyContentList()),
+        isDisabled: computed(
+          () =>
+            this.mepGridApi.isNewRowActive() ||
+            this.isReadonlyContentList() ||
+            this.contextFacade.isSanitizedContentShown()
+        ),
         isVisible: this.listItemOptions.isCreateItemEnabled,
         tooltip: computed(() =>
           this.tooltipProvider.getCreateItemTooltip(this.isReadonlyContentList, this.mepGridApi?.isNewRowActive())
         ),
         itemClicked: () => this.mepGrid.dxGrid.instance.addRow(),
+      }),
+      getDefaultCustomHtmlToolbarItem({
+        id: 'clearSanitizedFilter',
+        location: 'before',
+        isVisible: this.contextFacade.isSanitizedContentShown,
+        htmlTemplateRef: this.clearSanitizedFilter,
       }),
     ];
   }

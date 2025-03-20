@@ -2,7 +2,7 @@
   <ng-container *ngIf="hasNoLists; else selectedContentList"> </ng-container>
 
   <ng-template #selectedContentList>
-    <ng-container *ngIf="selectedListId; else noSelectedContentList">
+    <ng-container *ngIf="selectedListId || isSanitizedContentShown(); else noSelectedContentList">
       <mep-grid
         id="itemsGrid"
         class="mep-grid"
@@ -10,6 +10,7 @@
         [class.mep-grid-compact]="listItemOptions.isCreateItemEnabled()"
         [gridOptions]="gridOptions"
         (gridApiReady)="onGridApiReady($event)"
+        (onRowMoved)="onRowMoved($event)"
       ></mep-grid>
     </ng-container>
   </ng-template>
@@ -25,5 +26,11 @@
         </div>
       </div>
     </div>
+  </ng-template>
+  <ng-template #clearSanitizedFilter>
+    <span class="clear-sanitized-filter" *transloco="let t; read: 'listManagement.contentListsGrid.toolbar'">
+      {{ t('itemsFiltered') }}
+      <a id="clearSanitizedFilter" href="javascript:;" (click)="clearFilter()">{{ t('clearFilter') }}</a>
+    </span>
   </ng-template>
 </div>

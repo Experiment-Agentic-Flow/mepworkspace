@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { AutocountContext, AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { ToggleButtonComponent } from '@hcworkspace/shared/user-interface/toggle-button';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { SearchResult } from 'libs/shared/estimating/autocount/model/src/lib/search-result.model';
@@ -95,7 +96,7 @@ describe('AutocountReviewOnDrawingBottomPanelComponent', () => {
       createComponent();
       autocountFacade.selectedSearch$ = of({ searchId: 'expectedSearchId' } as SearchResult);
       autocountFacade.remainingSelectionCount$ = of(150);
-      spyOn(component.autoDrawComponent, 'init');
+      jest.spyOn(component.autoDrawComponent, 'init');
 
       component.init('searchId', undefined, 90);
 
@@ -108,7 +109,7 @@ describe('AutocountReviewOnDrawingBottomPanelComponent', () => {
       createComponent();
       autocountFacade.selectedSearch$ = of({ searchId: 'expectedSearchId' } as SearchResult);
       autocountFacade.remainingSelectionCount$ = of(150);
-      spyOn(component.autoDrawComponent, 'init');
+      jest.spyOn(component.autoDrawComponent, 'init');
 
       component.init('searchId', 'subSearchId', 90);
 
@@ -140,9 +141,7 @@ describe('AutocountReviewOnDrawingBottomPanelComponent', () => {
       },
     ].forEach(({ eventValue, contextType }) => {
       it(`should toggle adding missed symbols if toggle event value is ${eventValue} and active context type is ${contextType}`, () => {
-        spyOnProperty(autocountFacade, 'activeContext').and.returnValue(
-          signal({ type: contextType } as AutocountContext)
-        );
+        jest.spyOn(autocountFacade, 'activeContext').mockReturnValue({ type: contextType } as AutocountContext);
 
         createComponent();
 
@@ -163,9 +162,7 @@ describe('AutocountReviewOnDrawingBottomPanelComponent', () => {
       },
     ].forEach(({ eventValue, contextType }) => {
       it(`should NOT toggle adding missed symbols if toggle event value is ${eventValue} and active context type is ${contextType}`, () => {
-        spyOnProperty(autocountFacade, 'activeContext').and.returnValue(
-          signal({ type: contextType } as AutocountContext)
-        );
+        jest.spyOn(autocountFacade, 'activeContext').mockReturnValue({ type: contextType } as AutocountContext);
 
         createComponent();
 

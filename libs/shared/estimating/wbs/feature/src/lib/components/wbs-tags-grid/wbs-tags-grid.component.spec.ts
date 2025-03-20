@@ -17,9 +17,9 @@ describe('WbsTagsGridComponent', () => {
   let dialogServiceStub: MepDialogService;
   
   @Component({
-    selector: 'mep-grid',
+  selector: 'mep-grid',
     standalone: true,
-  })
+})
   class MepGridComponentStub {}
 
   beforeEach(async () => {

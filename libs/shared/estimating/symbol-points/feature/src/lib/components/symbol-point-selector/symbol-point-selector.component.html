@@ -7,7 +7,7 @@
     [ngModel]="selectedPointStyle"
     bindLabel="label"
     (change)="onSelectedPointStyleChanged($event)"
-    placeholder="{{ t('selectPointStyle') }}"
+    placeholder="{{ areDifferentValuesForCircleStyle ? t('multipleValues') : t('selectPointStyle') }}"
   >
     <ng-template ng-label-tmp let-data="item">
       <div class="point-style-container">

@@ -114,6 +114,7 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(500, 500, "paste");
       _waitHelper.PowerNap("medium");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
+      _waitHelper.PowerNap("medium");
       _assertHelper.CanvasStylePropertiesAssertHelper(_updatedStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_type);
       _assertHelper.WorkspaceAssertHelper("Polygon Workspace 2", "1/8\" = 1'");
@@ -241,7 +242,8 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(200, 375, "delete");
       _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
       Assert.Equal(deleteAnnotation.toasterMessage, _canvasToasterPage.ReturnTextToasterMessageBox());
-
+      // wait was added as test was flaky. Without the wait, the annotation quantities may not be updated in time for the assertion
+      _waitHelper.PowerNap("large");
       ValidateUnlinkedLengthAnnotationForPolygonWorkspace("8.00 ft");
       ValidateDimensionAnnotationForPolygonWorkspace("5.33 ft");
       ValidateCircleAnnotationForPolygonWorkspace("22.34 ft", "16.76 ft");
@@ -286,8 +288,10 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
     {
       PointCoords[] selectWSCoords = { new(90, 90) };
       PointCoords[] calibrationCoords = { new(450, 50), new(625, 50) };
-      _polygonWorkspaceHelper.CalibrateExistingPolygonWorkspace(selectWSCoords, calibrationCoords, "25");
 
+      _polygonWorkspaceHelper.CalibrateExistingPolygonWorkspace(selectWSCoords, calibrationCoords, "25");
+      _waitHelper.PowerNap("large");
+      _waitHelper.PowerNap("large");
       ValidateUnlinkedLengthAnnotationForPolygonWorkspace("21.44 m");
       ValidateDimensionAnnotationForPolygonWorkspace("14.29 m");
       ValidateCircleAnnotationForPolygonWorkspace("160.42 m", "44.90 m");
@@ -304,6 +308,7 @@ namespace liveCount_e2e.Steps.Annotations.PolygonWorkspace.BasicDraw
 
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectWSCoords);
       _graphicalTakeoffAnnotationSidePanelHelper.UpdateWorkspaceScaleAnnotationSidePanel("metric");
+      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectWSCoords);
 
       ValidateUnlinkedLengthAnnotationForPolygonWorkspace("1.27 m");

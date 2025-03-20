@@ -12,6 +12,7 @@ import { selectSysquePopup } from '../+state/tool-belt.selector';
   selector: 'sysque-popup-routing',
   templateUrl: './popup-routing.component.html',
   styleUrls: ['./popup-routing.component.scss'],
+  standalone: false
 })
 export class PopupRoutingComponent implements OnInit {
 

@@ -6,6 +6,7 @@ import { IResultFilterPanelComponent } from '../../models/result-filter-panel-co
   selector: 'mep-result-filter',
   templateUrl: './result-filter.component.html',
   styleUrls: ['./result-filter.component.scss'],
+  standalone: false
 })
 export class ResultFilterComponent implements IResultFilterPanelComponent {
   @Input() filterCategories: Array<ResultFilterCategory> = [];

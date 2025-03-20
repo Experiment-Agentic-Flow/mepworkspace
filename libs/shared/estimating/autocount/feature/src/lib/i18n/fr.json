@@ -11,7 +11,8 @@
     "toastContent": "Tracez un rectangle autour de la zone graphique que vous souhaitez utiliser pour le comptage automatique",
     "toastContentDefineSecondarySearchArea": "Dessinez un rectangle autour de la zone graphique que vous souhaitez utiliser pour votre recherche secondaire",
     "cancelButton": "Annuler",
-    "secondarySearchAreaOutside": "La zone de recherche secondaire ne peut pas être en dehors de la zone de recherche primaire définie. Veuillez dessiner un rectangle dans la zone que vous avez utilisée pour votre recherche primaire existante"
+    "secondarySearchAreaOutside": "La zone de recherche secondaire ne peut pas être en dehors de la zone de recherche primaire définie. Veuillez dessiner un rectangle dans la zone que vous avez utilisée pour votre recherche primaire existante",
+    "toastContentAISymbolRequest": "Dessinez un rectangle autour du symbole que vous souhaitez suggérer pour la reconnaissance de l’IA"
   },
   "autoTakeoffReviewOnDrawing": {
     "weAutomaticallyDetected": "Nous avons automatiquement détecté",
@@ -27,7 +28,9 @@
     "automateTakeoffCannotBeDeleted": "Les recherches trouvées à l'aide du processus Automate Takeoff ne peuvent pas être supprimées",
     "AISymbolRecognition": "Reconnaissance de symboles par l'IA",
     "customAutoCounts": "Autres comptages automatiques",
-    "beta": "Beta"
+    "beta": "Beta",
+    "suggestSymbolForAIRecognition": "Proposer un symbole pour la reconnaissance de l'IA",
+    "suggestSymbolForAIRecognitionTooltip": "Un symbole manque-t-il dans les résultats de l'IA ? Proposez un nouveau symbole à détecter pour la reconnaissance de l'IA."
   },
   "search": {
     "cancelButton": "Annuler",
@@ -84,5 +87,12 @@
     "previousSearchesLabel": "Recherches précédentes",
     "drawingsLabel": "Dessins",
     "repeatSearchesToaster": "Le comptage automatique est lancé. Les résultats se trouvent dans le panneau latéral lorsque la recherche est terminée"
+  },
+  "aiSymbolRequest": {
+    "title": "Demande de symbole AI",
+    "description": "Soumettre un nouveau symbole de suggestion pour la reconnaissance de l'IA",
+    "graphicalElementPreview": "Aperçu des éléments graphiques",
+    "cancelButton": "Annuler",
+    "submitButton": "Soumettre"
   }
 }

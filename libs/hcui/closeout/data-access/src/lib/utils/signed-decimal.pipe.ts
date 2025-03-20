@@ -2,7 +2,8 @@ import { Pipe, PipeTransform } from '@angular/core';
 import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 
 @Pipe({
-  name: 'signedDecimal'
+  name: 'signedDecimal',
+  standalone: false
 })
 export class SignedDecimalPipe implements PipeTransform {
   constructor(private translocoLocaleService: TranslocoLocaleService) {}

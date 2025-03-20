@@ -35,7 +35,7 @@ export interface StylesPartialState {
 }
 
 const DEFAULT_STYLE_ID = 'default';
-const DEFAULT_STYLE_NAME = 'Default';
+export const DEFAULT_STYLE_NAME = 'Default';
 
 const defaultCompanyStyle: Style = {
   id: DEFAULT_STYLE_ID,
@@ -67,27 +67,28 @@ const stylesReducer = createReducer(
 
   on(stylesActions.loadCompanyStylesSuccess, (state, action) => {
     const styles = action.payload;
-    const existingDefaultStyle = getExistingDefaultStyle(styles);
-    const adjustedStyles = adjustStyles(styles, existingDefaultStyle);
+    const existingCompanyDefaultStyle = getExistingDefaultStyle(styles);
+    const companyStylesWithDefault = includeDefaultStyle(styles, Boolean(existingCompanyDefaultStyle));
+    const adjustedCompanyStylesWithDefault = adjustStyles(companyStylesWithDefault);
 
     return {
       ...state,
-      companyStyles: adjustedStyles,
+      companyStyles: adjustedCompanyStylesWithDefault,
       stylesLoaded: true,
-      activeStyleId: existingDefaultStyle?.id || DEFAULT_STYLE_ID,
     };
   }),
 
-  on(stylesActions.loadJobStylesSuccess, (state, action) => {
-    const styles = action.payload;
-    const existingDefaultStyle = getExistingDefaultStyle(styles);
-    const adjustedStyles = adjustStyles(styles, existingDefaultStyle);
+  on(stylesActions.loadJobStylesSuccess, stylesActions.copyCompanyStylesToJobSuccess, (state, action) => {
+    const styles = 'styles' in action ? action.styles : action.payload;
+    const existingJobDefaultStyle = getExistingDefaultStyle(styles);
+    const jobStylesWithDefault = includeDefaultStyle(styles, Boolean(existingJobDefaultStyle));
+    const adjustedJobStylesWithDefault = adjustStyles(jobStylesWithDefault);
 
     return {
       ...state,
-      jobStyles: adjustedStyles,
+      jobStyles: adjustedJobStylesWithDefault,
       stylesLoaded: true,
-      activeStyleId: existingDefaultStyle?.id || DEFAULT_STYLE_ID,
+      activeStyleId: existingJobDefaultStyle?.id || DEFAULT_STYLE_ID,
     };
   }),
 
@@ -119,7 +120,7 @@ const stylesReducer = createReducer(
     const activePopupType = state.activePopupType;
     return {
       ...state,
-      activePopupType: activePopupType === PopupType.AddStyleDialog ? PopupType.None : PopupType.AddStyleDialog
+      activePopupType: activePopupType === PopupType.AddStyleDialog ? PopupType.None : PopupType.AddStyleDialog,
     };
   }),
 
@@ -212,19 +213,6 @@ const stylesReducer = createReducer(
       jobStyles: adjustedStyles,
       stylesLoaded: true,
       activePopupType: PopupType.None,
-    };
-  }),
-
-  on(stylesActions.copyCompanyStylesToJobSuccess, (state, action) => {
-    const migratedStyles = action.styles;
-    const existingDefaultStyle = getExistingDefaultStyle(migratedStyles);
-    const adjustedStyles = adjustStyles(migratedStyles, existingDefaultStyle);
-
-    return {
-      ...state,
-      jobStyles: adjustedStyles,
-      stylesLoaded: true,
-      activeStyleId: existingDefaultStyle?.id || DEFAULT_STYLE_ID,
     };
   }),
 
@@ -342,17 +330,22 @@ const getExistingDefaultStyle = (styles: Style[]) => {
   return styles.find((style) => style.name?.toLocaleLowerCase() === DEFAULT_STYLE_NAME.toLocaleLowerCase());
 };
 
-const adjustStyles = (styles: Style[], existingDefaultStyle: Style) => {
-  const isJobStylesActive = isJobStyles(styles);
-  const requiredDefaultStyle = isJobStylesActive ? defaultJobStyle : defaultCompanyStyle;
-  let adjustedStyles: Style[];
-  adjustedStyles = !existingDefaultStyle ? [requiredDefaultStyle, ...styles] : [...styles];
-
-  adjustedStyles.forEach(function (style, index, array) {
+const adjustStyles = (styles: Style[]) => {
+  styles.forEach((style, index, array) => {
     array[index] = { ...style, opacity: transparencyToOpacity(style.transparency) };
   });
 
-  adjustedStyles.sort((a, b) => ((a && a.name) || 'Z').localeCompare((b && b.name) || 'Z'));
+  styles.sort((a, b) => ((a && a.name) || 'Z').localeCompare((b && b.name) || 'Z'));
 
-  return adjustedStyles;
+  return styles;
+};
+
+const includeDefaultStyle = (styles: Style[], existingDefaultStyle: boolean) => {
+  if (!existingDefaultStyle) {
+    const isJobStylesActive = isJobStyles(styles);
+    const requiredDefaultStyle = isJobStylesActive ? defaultJobStyle : defaultCompanyStyle;
+    return [requiredDefaultStyle, ...styles];
+  }
+
+  return styles;
 };

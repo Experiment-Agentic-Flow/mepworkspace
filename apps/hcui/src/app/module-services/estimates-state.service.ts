@@ -1,7 +1,8 @@
 import { Inject, Injectable, OnDestroy } from '@angular/core';
 import { CompanySettings, DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '@hcworkspace/hcui/estimates/feature';
-import { McaaAuthDetails, McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
+import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
+import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/models';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import {
@@ -24,7 +25,6 @@ export class EstimatesStateService extends StateService implements OnDestroy {
   alive = true;
   allActiveDrawings$: Observable<Drawing[]>;
   isUkLicense$: Observable<boolean>;
-  featureMCAALabor$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   featureFlagData$: Observable<FeatureToggleData>;
   region$: Observable<Region>;
@@ -55,11 +55,9 @@ export class EstimatesStateService extends StateService implements OnDestroy {
   ) {
     super();
     this.isUkLicense$ = featureFlagsApi.isUkLicenseFlag$;
-    this.featureMCAALabor$ = featureFlagsApi.featureMCAALabor$;
     this.isEUContent$ = featureFlagsApi.isEUContent$;
     this.featureFlagData$ = featureFlagsApi.featureFlagData$;
     this.region$ = applicationSettingsFacade.region$;
-    this.industry$ = applicationSettingsFacade.industry$;
     this.mcaaAuthDetails$ = mcaaFacade.mcaaAuthDetails$;
     this.isAuthenticated$ = mepAuthenticateFacade.isAuthenticated$;
     this.companySettings$ = applicationSettingsFacade.applicationSettings$;

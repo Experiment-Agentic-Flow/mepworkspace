@@ -9,8 +9,6 @@ import { navigationConfig } from './app/module-configs/navigation.config';
 import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
-import { loggerConfig } from './app/module-configs/logger.config';
-import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
 import { TranslocoModule, provideTransloco } from '@ngneat/transloco';
 import { TranslocoHttpLoader, getTranslocoConfig } from './app/transloco-root.module';
@@ -60,11 +58,7 @@ import {
   SharedApplicationLoginOrchestrationDataAccessModule,
 } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { projectsConfig } from './app/module-configs/projects.config';
-import {
-  ProjectsConfig,
-  ProjectsService,
-  ProjectsEffects,
-} from '@hcworkspace/shared/platform/projects/data-access';
+import { ProjectsConfig, ProjectsService, ProjectsEffects } from '@hcworkspace/shared/platform/projects/data-access';
 import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/gainsight/util';
 import { TermsStateService } from './app/module-services/terms-state.service';
 import {
@@ -76,16 +70,8 @@ import {
   NAVIGATION_STATE_SERVICE,
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
-import {
-  SharedFeatureFlagsDataAccessModule,
-} from '@hcworkspace/shared/feature-flags/data-access';
-import { ApplicationSettingsDataAccessStateService } from './app/module-services/application-settings-data-access-state.service';
-import {
-  StateService as AppSettingsDataAccessStateServiceInterface,
-  SharedApplicationSettingsDataAccessModule,
-} from '@hcworkspace/shared/application-settings/data-access';
-import { ApplicationSettingsStateService } from './app/module-services/application-settings-state.service';
-import { StateService as AppSettingsStateServiceInterface } from '@hcworkspace/shared/application-settings/feature';
+import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
+import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import {
   HttpInterceptService,
   MepAuthenticateEffects,
@@ -94,7 +80,6 @@ import {
 import { HTTP_INTERCEPTORS, withInterceptorsFromDi, provideHttpClient, HttpClient } from '@angular/common/http';
 import { RouterModule } from '@angular/router';
 import { routes } from './app/routes';
-import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
@@ -107,7 +92,6 @@ if (environment.production) {
 
 bootstrapApplication(AppComponent, {
   providers: [
-    RedirectGuard,
     DatePipe,
     importProvidersFrom(
       AppEndpointModule,
@@ -135,7 +119,7 @@ bootstrapApplication(AppComponent, {
       EffectsModule.forFeature([ProjectsEffects]),
       EffectsModule.forRoot([LoginOrchestrationEffects, MepAuthenticateEffects]),
       SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
-      !environment.production ? StoreDevtoolsModule.instrument({connectInZone: true}) : [],
+      !environment.production ? StoreDevtoolsModule.instrument({ connectInZone: true }) : [],
       SharedMepLicenseFeatureModule,
       SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
       SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
@@ -144,7 +128,6 @@ bootstrapApplication(AppComponent, {
       SharedUserSettingsDataAccessModule.forRoot(userSettingsConfig),
       TranslocoModule,
       TranslocoLocaleModule,
-      SharedLegacyLoggerModule.forRoot(loggerConfig),
       SharedApplicationLoginOrchestrationDataAccessModule,
       SharedLegacyUiModule,
       SharedUserInterfaceMepNavigationBreadcrumbsModule,
@@ -169,7 +152,7 @@ bootstrapApplication(AppComponent, {
     },
     provideTransloco({
       config: getTranslocoConfig(),
-      loader: TranslocoHttpLoader
+      loader: TranslocoHttpLoader,
     }),
     provideTranslocoLocale(),
     {
@@ -177,8 +160,6 @@ bootstrapApplication(AppComponent, {
       useClass: HttpInterceptService,
       multi: true,
     },
-    { provide: AppSettingsStateServiceInterface, useExisting: ApplicationSettingsStateService },
-    { provide: AppSettingsDataAccessStateServiceInterface, useExisting: ApplicationSettingsDataAccessStateService },
     {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,

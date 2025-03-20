@@ -90,7 +90,8 @@ export class AnnotationObjectStyler {
       }
     } else if (
       obj.groupType === AnnotationGroupType.freehandHighlighter ||
-      obj.groupType === AnnotationGroupType.lineHighlighter
+      obj.groupType === AnnotationGroupType.lineHighlighter ||
+      obj.groupType === AnnotationGroupType.pen
     ) {
       objectStyles.strokeDashArray = null;
       if (obj.type === AnnotationType.circle) {

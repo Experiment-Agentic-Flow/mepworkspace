@@ -14,8 +14,9 @@ describe('UploadPriceFileComponent', () => {
   let fixture: ComponentFixture<UploadPriceFileComponent>;
 
   @Directive({
-    selector: '[dxTemplate]',
-  })
+  selector: '[dxTemplate]',
+  standalone: false
+})
   class DxTemplateStubDirective {
     @Input() dxTemplateOf: any;
   }

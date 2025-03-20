@@ -22,4 +22,11 @@ describe('LicenseApiService', () => {
       expect(service.licenseAccountId$).toBe(licenseFacade.licenseAccountId$);
     });
   });
+
+  describe('licenseAccountId', () => {
+    it('should be LicenseFacade.licenseAccountId', () => {
+      const service = TestBed.inject(LicenseApiService);
+      expect(service.licenseAccountId()).toBe('customer-id');
+    });
+  });
 });

@@ -1,24 +1,21 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ProductTileComponent } from './product-tile.component';
-import { ProductTileType, VirtualProduct, ProductTilePosition } from '@hcworkspace/vendorweb3d/shared/model';
+import { Product } from '@hcworkspace/vendorweb3d/shared/model';
 import { DxButtonModule } from 'devextreme-angular';
-import { ImageFallbackDirective } from '@hcworkspace/vendorweb3d/shared/feature';
+import { ImageFallbackDirective } from '../../directives/image-fallback.directive';
+import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { ValueChangedEvent } from 'devextreme/ui/check_box';
 
-const MOCK_ITEM: VirtualProduct = {
-  data: {
-    id: 1,
-    manufacturer: 'Manufacturer 1',
-    description: 'Material 1',
-    productLine: 'Line 1',
-    image: 'Image 1',
-    path: '',
-    isFergusonApproved: false,
-  },
+const MOCK_ITEM: Product = {
+  id: 1,
+  manufacturer: 'Manufacturer 1',
+  description: 'Material 1',
+  productLine: 'Line 1',
+  image: 'Image 1',
+  path: '',
+  isFergusonApproved: false,
+  fileTypes: ['itm'],
 };
-
-const MOCKED_TYPE = ProductTileType.Search;
-const MOCKED_ITEM_HEIGHT = 100;
-const MOCKED_POSITION = ProductTilePosition.Absolute;
 
 describe('ProductTileComponent', () => {
   let component: ProductTileComponent;
@@ -28,14 +25,12 @@ describe('ProductTileComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [ProductTileComponent, ImageFallbackDirective],
       imports: [DxButtonModule],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ProductTileComponent);
     component = fixture.componentInstance;
     component.item = MOCK_ITEM;
-    component.type = MOCKED_TYPE;
-    component.itemHeight = MOCKED_ITEM_HEIGHT;
-    component.position = MOCKED_POSITION;
     fixture.detectChanges();
   });
 
@@ -47,28 +42,45 @@ describe('ProductTileComponent', () => {
     expect(component.item).toEqual(MOCK_ITEM);
   });
 
-  it('should set type property', () => {
-    expect(component.type).toBe(MOCKED_TYPE);
+  it('should emit productClicked when the product is clicked', () => {
+    const productClickedSpy = jest.spyOn(component.productClicked, 'emit');
+    const mockData = MOCK_ITEM;
+
+    component.handleProductClick(mockData);
+
+    expect(productClickedSpy).toHaveBeenCalledWith(mockData);
   });
 
-  it('should set itemHeight property', () => {
-    expect(component.itemHeight).toBe(MOCKED_ITEM_HEIGHT);
+  describe('handleCheckboxClick', () => {
+    it('should emit selectProducts when the checkbox is checked', () => {
+      const selectProductsSpy = jest.spyOn(component.selectProducts, 'emit');
+      const mockEvent = { value: true } as unknown as ValueChangedEvent;
+      const mockData = MOCK_ITEM;
+
+      component.handleCheckboxClick(mockEvent, mockData);
+
+      expect(selectProductsSpy).toHaveBeenCalledWith(mockData);
+    });
+
+    it('should emit removeSelectedProduct when the checkbox is unchecked', () => {
+      const removeSelectedProductSpy = jest.spyOn(component.removeSelectedProduct, 'emit');
+      const mockEvent = { value: false } as unknown as ValueChangedEvent;
+      const mockData = MOCK_ITEM;
+
+      component.handleCheckboxClick(mockEvent, mockData);
+
+      expect(removeSelectedProductSpy).toHaveBeenCalledWith(mockData.id);
+    });
   });
 
-  it('should set position property', () => {
-    expect(component.position).toBe(MOCKED_POSITION);
-  });
-
-  it('should expose ProductTileType', () => {
-    expect(component['ProductTileType']).toBe(ProductTileType);
-  });
-
-  it('should emit productClicked event with the correct product when handleProductClick is called', () => {
-    const product: VirtualProduct = { id: 1, name: 'Sample Product' } as any;
-    jest.spyOn(component.productClicked, 'emit');
-
-    component.handleProductClick(product);
-
-    expect(component.productClicked.emit).toHaveBeenCalledWith(product);
+  describe('preventClickIfDisabled', () => {
+    it('should call stopPropagation on the event', () => {
+      const event = new Event('click');
+      jest.spyOn(event, 'stopPropagation');
+  
+      component.preventClickIfDisabled(event);
+  
+      expect(event.stopPropagation).toHaveBeenCalled();
+    });
   });
 });

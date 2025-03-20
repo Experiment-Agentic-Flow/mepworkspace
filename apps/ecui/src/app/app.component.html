@@ -1,7 +1,7 @@
 <div *transloco="let tl; read: 'app'" class="row h-100 min-width" [ngClass]="disableApplication ? 'disable-app': ''">
   <div class="col d-flex flex-column h-100">
     <div id="header" class="row" *ngIf="!isModal" style="background-color: #FFFFFF; height: 39px;">
-      <div class="col">
+      <div class="col-auto">
         <!-- <twine-header></twine-header> -->
         <div
           *ngIf="(featureFlagLoaded$ | async) && (isSidebarShown$ | async)"
@@ -24,7 +24,7 @@
           <img src="../assets/images/estimation-construct.svg" />
         </div>
       </div>
-      <div *ngIf="titleBarItem" class="col-4 row-header h-100">
+      <div *ngIf="titleBarItem" class="col-8 row-header h-100">
         <div class="flexColumnContainer header-alignment col ml-4">
           <titlebar-dropdown
             id="titleBarNameId"

@@ -14,11 +14,17 @@ import {
   LicenseFacade,
 } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { map, tap, withLatestFrom } from 'rxjs/operators';
+import { map, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { GainsightAccount, GainsightUser } from '@hcworkspace/shared/platform/gainsight/model';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 import * as OrchestrationActions from '../orchestration.actions';
+import { of } from 'rxjs';
+import { DownloadFilesActions, GuestTermsActions, ProductActions } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { HomePageActions } from '@hcworkspace/vendorweb3d/homepage/data-access';
+import { ManufacturersActions } from '@hcworkspace/vendorweb3d/manufacturers/data-access';
+import { RequestLicenseActions } from '@hcworkspace/vendorweb3d/request-license/data-access';
+import { SearchActions } from '@hcworkspace/vendorweb3d/search/data-access';
 
 @Injectable()
 export class LoginOrchestrationEffects {
@@ -67,10 +73,7 @@ export class LoginOrchestrationEffects {
 
   dispatchGainSight$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(
-        LicenseActions.loadLicenseSuccess,
-        CustomerActions.NoCustomerAvailable
-      ),
+      ofType(LicenseActions.loadLicenseSuccess, CustomerActions.NoCustomerAvailable),
       map(() => OrchestrationActions.sendGainsightInfo())
     )
   );
@@ -105,7 +108,7 @@ export class LoginOrchestrationEffects {
           userFields.BrowserLanguage = getBrowserCultureLang();
 
           let accountFields = null;
-          if (customer){
+          if (customer) {
             accountFields = new GainsightAccount();
             accountFields.id = customer.accountId;
             accountFields.name = customer.accountName;
@@ -142,5 +145,28 @@ export class LoginOrchestrationEffects {
         tap(() => this.router.navigate(['request-license']))
       ),
     { dispatch: false }
+  );
+
+  loggedOut$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(MepAuthenticateActionTypes.LogoutSuccess),
+      switchMap(() => {
+        window.localStorage.clear();
+
+        caches.keys().then((keys) => {
+          keys.forEach((key) => caches.delete(key));
+        });
+
+        return of(
+          DownloadFilesActions.resetState(),
+          GuestTermsActions.resetState(),
+          ProductActions.resetState(),
+          HomePageActions.resetState(),
+          ManufacturersActions.resetState(),
+          RequestLicenseActions.resetState(),
+          SearchActions.resetState()
+        );
+      })
+    )
   );
 }

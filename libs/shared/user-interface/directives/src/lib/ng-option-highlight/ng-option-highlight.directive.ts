@@ -8,7 +8,8 @@ import {
 } from '@angular/core';
 
 @Directive({
-  selector: '[mepNgOptionHighlight]'
+  selector: '[mepNgOptionHighlight]',
+  standalone: false
 })
 export class NgOptionHighlightDirective implements OnChanges, AfterViewInit {
 

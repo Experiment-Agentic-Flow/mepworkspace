@@ -23,6 +23,7 @@ import { JobDetails } from '@hcworkspace/sxui/job-analysis/model';
       </div>
     </div>
   `,
+  standalone: false
 })
 export class DistributorPriceItemCellTemplateComponent {
   constructor() {}

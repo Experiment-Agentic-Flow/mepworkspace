@@ -10,6 +10,7 @@ validateDevExtremeLicense();
     <dxi-column dataField="sizes" caption="Size" cellTemplate="sizeCellTemplate"></dxi-column>
     <mep-size-cell-template></mep-size-cell-template>
   </dx-data-grid>`,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [

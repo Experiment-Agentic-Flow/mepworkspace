@@ -6,6 +6,7 @@ import { TranslocoService } from '@ngneat/transloco';
   selector: 'mep-bom-componentid-grouping-template',
   templateUrl: './bom-componentid-grouping-template.component.html',
   styleUrls: ['./bom-componentid-grouping-template.component.scss'],
+  standalone: false
 })
 export class BomComponentIdGroupingTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;

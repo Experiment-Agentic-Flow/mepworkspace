@@ -35,7 +35,8 @@ import { ReleaseNotesComponent } from './components/release-notes/release-notes.
 @Component({
   selector: 'app-help',
   templateUrl: './help.component.html',
-  styleUrls: ['./help.component.scss']
+  styleUrls: ['./help.component.scss'],
+  standalone: false
 })
 export class HelpComponent implements OnInit, OnDestroy{
 

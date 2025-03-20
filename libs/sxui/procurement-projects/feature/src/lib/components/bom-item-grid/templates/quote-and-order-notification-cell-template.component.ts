@@ -40,6 +40,7 @@ import { OrdersFacade } from '@hcworkspace/sxui/orders/data-access';
   `,
   styleUrls: ['./quote-and-order-notification-cell-template.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class QuoteAndOrderNotificationCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;

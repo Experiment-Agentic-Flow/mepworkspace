@@ -8,6 +8,7 @@ import { TranslocoService } from '@ngneat/transloco';
   selector: 'mep-contacts-panel',
   templateUrl: './contacts-panel.component.html',
   styleUrls: ['./contacts-panel.component.scss'],
+  standalone: false
 })
 export class ContactsPanelComponent{
   private currentSelectedContact: Contact;

@@ -2,6 +2,8 @@ export * from './lib/api-services/content-list-management-api.service';
 export * from './lib/shared-content-list-management-data-access.module';
 export * from './lib/+state/list-item/content-list-item.facade';
 export * from './lib/+state/list/content-list.facade';
+export * from './lib/+state/context/context.facade';
+export * from './lib/+state/content-list-management.facade';
 export * from './lib/services/content-list-management.service';
 export * from './lib/services/custom-store-provider.service';
 export * from './lib/services/scope.service';

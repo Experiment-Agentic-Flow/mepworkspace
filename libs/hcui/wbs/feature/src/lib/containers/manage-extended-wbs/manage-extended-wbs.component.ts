@@ -27,6 +27,7 @@ import { WBSGridExtensionMethods } from '../../components/configuration/wbs-grid
   templateUrl: './manage-extended-wbs.component.html',
   styleUrls: ['./manage-extended-wbs.component.scss'],
   providers: [ManageExtendedWbsGridColumnDefinition],
+  standalone: false
 })
 export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges {
   @Input() isSliderOpened: boolean;

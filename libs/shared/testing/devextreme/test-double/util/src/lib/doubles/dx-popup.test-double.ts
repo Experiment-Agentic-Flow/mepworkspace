@@ -31,6 +31,7 @@ import { DxPopupComponent } from 'devextreme-angular';
       useExisting: forwardRef(() => DxPopupTestDoubleComponent),
     },
   ],
+  standalone: false
 })
 export class DxPopupTestDoubleComponent {
   @Input() container: any;

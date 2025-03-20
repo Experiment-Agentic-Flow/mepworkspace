@@ -21,6 +21,7 @@ export interface KeyboardShortcutData {
 @Component({
   selector: 'mep-gt-keyboard-shortcuts',
   template: '',
+  standalone: false
 })
 export class KeyboardShortcutsComponent {
   readonly dataSource = input<KeyboardShortcutData[]>([]);

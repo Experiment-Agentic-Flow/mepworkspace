@@ -83,7 +83,8 @@ describe('CableCpcComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
 
-      imports: [CableCpcComponent,
+      imports: [
+        CableCpcComponent,
         CableSeparateCpcComponent, CableArmouredCpcComponent, CableSheathedCpcComponent,
         CableMetallicConduitCpcComponent, CableMetallicTrunkingCpcComponent, CableIntegralCpcComponent,
 

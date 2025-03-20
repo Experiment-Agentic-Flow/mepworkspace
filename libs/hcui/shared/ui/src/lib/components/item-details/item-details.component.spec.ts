@@ -6,7 +6,10 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Directive, Input } from '@angular/core';
 import { NgSelectModule } from '@ng-select/ng-select';
 
-@Directive({ selector: '[formGroup]' })
+@Directive({
+  selector: '[formGroup]',
+  standalone: false
+})
 class FormGroupStubDirective {
   @Input() formGroup;
 }

@@ -93,6 +93,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Merge
     {
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "merge");
       _waitHelper.PowerNap("large");
+      _canvasSnackbarPage.IsSnackbarCancelButtonVisible();
       _canvasSnackbarPage.ClickSnackbarCancelButton();
       _waitHelper.PowerNap("large");
     }
@@ -198,6 +199,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.Merge
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
       _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("UnlinkedLength", xyPointCoords1);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      _waitHelper.PowerNap("large");
     }
   }
 }

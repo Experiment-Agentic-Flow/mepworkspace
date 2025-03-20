@@ -1,7 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { ReplaySubject } from 'rxjs';
-import { MockService } from 'ng-mocks';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { MockService } from 'ng-mocks';
+import { ReplaySubject } from 'rxjs';
 import { DrawingsFacade } from '../+state/drawings.facade';
 import { VersionDrawingsFacade } from '../+state/version-drawings/version-drawings.facade';
 import { VersionDrawingsApiService } from './version-drawings-api.service';
@@ -32,7 +33,7 @@ describe('VersionDrawingsApiService', () => {
   describe('orchestrateCopyAnnotationsToNewDrawingsCompleted', () => {
     it('should call orchestrateCopyAnnotationsToNewDrawingsCompleted function', () => {
       const versionDrawingFacade = TestBed.inject(VersionDrawingsFacade);
-      spyOn(versionDrawingFacade, 'orchestrateCopyAnnotationsToNewDrawingsCompleted');
+      jest.spyOn(versionDrawingFacade, 'orchestrateCopyAnnotationsToNewDrawingsCompleted').mockImplementation();
 
       const subject = TestBed.inject(VersionDrawingsApiService);
       subject.orchestrateCopyAnnotationsToNewDrawingsCompleted();
@@ -44,12 +45,10 @@ describe('VersionDrawingsApiService', () => {
   describe('orchestrateCopyAnnotations()', () => {
     it('should call orchestrateCopyAnnotations on the drawings facade', () => {
       const versionDrawingFacade = TestBed.inject(VersionDrawingsFacade);
-      spyOn(versionDrawingFacade, 'orchestrateCopyAnnotations');
+      jest.spyOn(versionDrawingFacade, 'orchestrateCopyAnnotations').mockImplementation();
 
       const subject = TestBed.inject(VersionDrawingsApiService);
-      subject.orchestrateCopyAnnotations(<any>[
-        { originalDrawingId: 'drawing1', estimateId: 'estimateId' },
-      ]);
+      subject.orchestrateCopyAnnotations(<any>[{ originalDrawingId: 'drawing1', estimateId: 'estimateId' }]);
 
       expect(versionDrawingFacade.orchestrateCopyAnnotations).toHaveBeenCalledWith(<any>[
         { originalDrawingId: 'drawing1', estimateId: 'estimateId' },
@@ -60,7 +59,7 @@ describe('VersionDrawingsApiService', () => {
   describe('orchestrateCopyAnnotationsToNewDrawingsCanceled()', () => {
     it('should call orchestrateCopyAnnotationsToNewDrawingsCancelled on the drawings facade', () => {
       const versionDrawingFacade = TestBed.inject(VersionDrawingsFacade);
-      spyOn(versionDrawingFacade, 'orchestrateCopyAnnotationsToNewDrawingsCancelled');
+      jest.spyOn(versionDrawingFacade, 'orchestrateCopyAnnotationsToNewDrawingsCancelled').mockImplementation();
 
       const correlationIds = ['correlationId1', 'correlationId2'];
       const estimateId = 'estimateId';
@@ -68,8 +67,10 @@ describe('VersionDrawingsApiService', () => {
       const subject = TestBed.inject(VersionDrawingsApiService);
       subject.orchestrateCopyAnnotationsToNewDrawingsCanceled(correlationIds, estimateId);
 
-      expect(versionDrawingFacade.orchestrateCopyAnnotationsToNewDrawingsCancelled).toHaveBeenCalledWith(correlationIds, estimateId);
+      expect(versionDrawingFacade.orchestrateCopyAnnotationsToNewDrawingsCancelled).toHaveBeenCalledWith(
+        correlationIds,
+        estimateId
+      );
     });
   });
-
 });

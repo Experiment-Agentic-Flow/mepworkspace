@@ -442,26 +442,7 @@ describe('WbsTagsService', () => {
       expect(error).not.toBeNull();
       expect(error.message).toEqual('Failure Error');
     });
-  });
-
-  describe('sortTagsByName', () => {
-    it('should sort tags by name', () => {
-      const subject = TestBed.inject(WbsTagsService);
-      const tags = [
-        { id: '1', name: 'tag1', forestId: 'f1', treeId: 't1' },
-        { id: '2', name: 'tag2', forestId: 'f2', treeId: 't2' },
-        { id: '3', name: 'tag3', forestId: 'f3', treeId: 't3' },
-      ];
-
-      subject.sortTagsByName(tags);
-
-      expect(tags).toEqual([
-        { id: '1', name: 'tag1', forestId: 'f1', treeId: 't1' },
-        { id: '2', name: 'tag2', forestId: 'f2', treeId: 't2' },
-        { id: '3', name: 'tag3', forestId: 'f3', treeId: 't3' },
-      ]);
-    });
-  });
+  });  
 
   it('should handle tagCreatedSuccess$ emitting a series of falsy values before emitting a truthy value', () => {
     const wbsFacade: WbsFacade = TestBed.inject(WbsFacade);

@@ -1,4 +1,3 @@
-//import { UserDto } from "common/dto/User"
 import { UserDto } from './User';
 import { BaseInputLogic } from '@hcworkspace/ecui/ui-common';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';

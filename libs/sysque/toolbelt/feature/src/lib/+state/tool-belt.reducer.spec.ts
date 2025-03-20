@@ -9,7 +9,6 @@ import {
   ShowSysquePopupAction,
   setAddFittingModeAction,
   setManageModeAction,
-  getCategoryListActionSuccess,
   UpdateSystemInfoSuccess,
   getFittingsListActionSuccess,
   UpdateRootPathSuccess,
@@ -152,20 +151,6 @@ describe('ToolBelt Reducer', () => {
     const action = setManageModeAction({ mode: false });
     const state = toolbeltReducer(initialState, action);
     expect(state.manageMode).toEqual(false);
-  });
-
-  it('should show category combo box', () => {
-    const categoryList: TabDescription[] = [
-      {
-        tabName: '',
-        tabType: '',
-        isCustomContent: '',
-      },
-    ];
-    const action = getCategoryListActionSuccess({ categoryList: categoryList });
-    const result = toolbeltReducer(state, action);
-
-    expect(result.categoryList).toEqual(categoryList);
   });
 
   it('should show fittings list', () => {

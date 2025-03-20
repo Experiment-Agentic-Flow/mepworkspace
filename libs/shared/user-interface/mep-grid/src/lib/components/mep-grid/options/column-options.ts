@@ -45,6 +45,7 @@ export const defaultColumnOptions: MEPColumnOptions = {
   allowEditing: false,
   allowGrouping: false,
   showInColumnChooser: true,
+  allowHiding: true,
 };
 
 /**

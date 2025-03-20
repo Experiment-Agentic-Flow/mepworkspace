@@ -147,7 +147,7 @@ describe('FilterPanelComponent', () => {
       expect(filterComponentMock.selectedFilterIds).toEqual(<any>['1']);
     });
 
-    it('should search items on each catagory', () => {
+    it('should search items on each catagory when search level configured as "all"', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
       searchProviderFacade.selectedSearchProvider$ = of(<any>{
         id: '1',
@@ -169,11 +169,33 @@ describe('FilterPanelComponent', () => {
       expect(filterComponentMock.categorySearchLevel).toEqual('all');
     });
 
-    it('should search items on leaf catagory', () => {
+    it('should search items on leaf catagory when search level configured as "leaf"', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
       searchProviderFacade.selectedSearchProvider$ = of(<any>{
         id: '1',
         searchAdapter: { categorySearchLevel: 'leaf' },
+      });
+
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+      componentCreatorService.loadComponent = () => of(filterComponentMock);
+
+      const searchFilterFacade = TestBed.inject(SearchFilterFacade);
+      searchFilterFacade.filterCategories$ = of(<any>[{ id: '1' }]);
+      searchFilterFacade.selectedFilterCategories$ = of(<any>[{ id: '1' }]);
+
+      // Act
+      const fixture = TestBed.createComponent(FilterPanelComponent);
+      fixture.detectChanges();
+
+      // Assert
+      expect(filterComponentMock.categorySearchLevel).toEqual('leaf');
+    });
+
+    it('should search items on leaf catagory when search level was not configured', () => {
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{
+        id: '1',
+        searchAdapter: { categorySearchLevel: null },
       });
 
       const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;

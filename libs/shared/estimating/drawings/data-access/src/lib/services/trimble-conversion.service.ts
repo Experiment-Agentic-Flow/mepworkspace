@@ -3,6 +3,7 @@ import { Inject, Injectable } from '@angular/core';
 import { PNG_CONVERSION_DPI } from '@hcworkspace/shared/estimating/drawings/model';
 import { CONVERSION_BASE_URI } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { PdfLoader } from '@hcworkspace/shared/utilities/pdf';
+import { firstValueFrom } from 'rxjs';
 import { switchMap, take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 
@@ -21,13 +22,13 @@ export class TrimbleConversionService {
     files: { blob: Blob; fileName: string; connectFileId: string | Promise<string> }[],
     fileUploadedCallback: (fileName: string, drawingId: string, connectFileId: string | Promise<string>) => void
   ) {
-    const newUploads = await this.getNewUploads(files.length).toPromise();
+    const newUploads = await firstValueFrom(this.getNewUploads(files.length));
 
     for (let i = 0; i < files.length; i++) {
       const file = files[i];
 
       const uploadUrl = newUploads[i].uploadUrl;
-      await this.uploadFile(file.blob, uploadUrl).toPromise();
+      await firstValueFrom(this.uploadFile(file.blob, uploadUrl));
 
       const drawingId = newUploads[i].drawingId;
       fileUploadedCallback(file.fileName, drawingId, file.connectFileId);

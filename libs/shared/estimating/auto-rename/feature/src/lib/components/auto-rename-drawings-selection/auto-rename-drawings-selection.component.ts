@@ -10,6 +10,7 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
   templateUrl: './auto-rename-drawings-selection.component.html',
   styleUrls: ['./auto-rename-drawings-selection.component.scss'],
   providers: [AutoRenameDrawingsSelectionFacade],
+  standalone: false
 })
 export class AutoRenameDrawingsSelectionComponent {
   drawingImages$: Observable<DrawingImage[]>;

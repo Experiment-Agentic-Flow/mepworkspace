@@ -64,7 +64,7 @@ describe('PreviousDrawingsGridConfig', () => {
       'createdDate',
       'blank3',
       'downloadPreviousVersion',
-      'blank4'
+      'blank4',
     ];
     const config = TestBed.inject(PreviousDrawingsGridConfig);
 
@@ -81,7 +81,7 @@ describe('PreviousDrawingsGridConfig', () => {
 
   it('should call getGridOptions()', () => {
     const config = TestBed.inject(PreviousDrawingsGridConfig);
-    const spy = spyOn(config, 'getGridOptions').and.callThrough();
+    const spy = jest.spyOn(config, 'getGridOptions');
     config.getGridOptions();
     expect(spy).toHaveBeenCalled();
   });

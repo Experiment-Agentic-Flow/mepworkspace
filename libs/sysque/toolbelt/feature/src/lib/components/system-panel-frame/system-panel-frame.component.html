@@ -79,11 +79,9 @@
         [isClearance]="dockedState.isCableTrayClearanceNeeded"
         (updateIsClearance)="updateIsClearance($event)"
         (projectFocusIn)="onProjectFocusIn()"
-        [needToShow]="showClearance"
-        [isClearance]="dockedState.isCableTrayClearanceNeeded"
+        [needToShow]="isClearanceCategory"
         (numberBoxItemsChanged)="onTextInputChanged($event)"
         (onWireFillChanged)="onWireFillValueChanged($event)"
-        [needToShow]="showClearance"
       ></sysque-cable-tray-system>
 
       <div class="apply-container mt-2" *ngIf="isPanelSystem">

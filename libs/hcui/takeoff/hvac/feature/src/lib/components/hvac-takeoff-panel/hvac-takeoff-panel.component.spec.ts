@@ -117,7 +117,7 @@ describe('HvacTakeoffPanelComponent', () => {
   it('should onTakeoffItemCommitted', () => {
     const fixture = TestBed.createComponent(HvacTakeoffPanelComponent);
     const component = fixture.componentInstance;
-    spyOn(hvacTakeoffFacade, 'takeoffCommitted');
+    jest.spyOn(hvacTakeoffFacade, 'takeoffCommitted');
 
     fixture.detectChanges();
     component.onTakeoffItemCommitted();
@@ -253,7 +253,7 @@ describe('HvacTakeoffPanelComponent', () => {
     it('should unsubscribe observables', () => {
       const fixture = TestBed.createComponent(HvacTakeoffPanelComponent);
       const component = fixture.componentInstance;
-      spyOn(component.unsubscribe$, 'next');
+      jest.spyOn(component.unsubscribe$, 'next');
 
       component.ngOnDestroy();
 

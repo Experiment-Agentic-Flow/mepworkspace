@@ -1,10 +1,12 @@
 // This file is required by karma.conf.js and loads recursively all the .spec and framework files
+import '@hcworkspace/shared/testing/utilities/jest-extensions';
 
-import 'zone.js';
 
-import 'zone.js/testing';
-import { getTestBed } from '@angular/core/testing';
-import { BrowserDynamicTestingModule, platformBrowserDynamicTesting } from '@angular/platform-browser-dynamic/testing';
-
-// First, initialize the Angular testing environment.
-getTestBed().initTestEnvironment(BrowserDynamicTestingModule, platformBrowserDynamicTesting());
+jest.mock('ngrx-signalr', () => ({
+ createSignalRHub: jest.fn().mockImplementation((hub) => {
+   return {
+     ...hub,
+     type: '@ngrx/signalr/createHub',
+   };
+ }),
+}));

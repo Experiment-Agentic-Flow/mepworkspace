@@ -1,4 +1,5 @@
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
+import { Component, signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
@@ -24,6 +25,7 @@ import {
   patternSearchToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import {
   FeatureSnackbarConfig,
   SnackbarComponent,
@@ -39,7 +41,13 @@ import { AutocountReviewOnDrawingBottomPanelComponent } from '../components/auto
 import { AutoCountSearchPopupComponent } from '../components/autocount-search-popup/autocount-search-popup.component';
 import { AutoCountSidePanelComponent } from '../components/autocount-side-panel/autocount-side-panel.component';
 import { AutoCountContainerComponent } from './autocount-container.component';
-import { signal } from '@angular/core';
+
+// Mock AiSymbolRequestComponent
+@Component({
+  selector: 'mep-ai-symbol-request',
+  template: '<div>Mock AI Symbol Request Component</div>',
+})
+class MockAiSymbolRequestComponent {}
 
 describe('AutoCountContainerComponent', () => {
   let autocountFacade: AutocountFacade;
@@ -79,8 +87,9 @@ describe('AutoCountContainerComponent', () => {
       get loadedDrawingId$() {
         return new BehaviorSubject<string>(null) as Observable<string>;
       },
-      cancelRun: jasmine.createSpy('cancelRun'),
-      setCanvasTool: jasmine.createSpy('setCanvasTool'),
+      cancelRun: jest.fn().mockName('cancelRun'),
+      setCanvasTool: jest.fn().mockName('setCanvasTool'),
+      getExistingCounts: jest.fn().mockName('getExistingCounts'),
     });
 
     annotationObjectInfo = MockService(AnnotationObjectInfo);
@@ -104,13 +113,11 @@ describe('AutoCountContainerComponent', () => {
         MockComponent(AutoCountSidePanelComponent),
         MockComponent(SnackbarComponent),
         MockComponent(AutocountRepeatSearchComponent),
+        MockAiSymbolRequestComponent,
       ],
       providers: [
         { provide: AutocountFacade, useValue: autocountFacade },
-        {
-          provide: SharedGraphicalTakeoffApi,
-          useValue: sharedGraphicalTakeoffApi,
-        },
+        { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
@@ -134,7 +141,7 @@ describe('AutoCountContainerComponent', () => {
     it('should emit feature snackbar config if all conditions are met', async () => {
       const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
       autocountFacade.activeContext$ = activeContext$;
-      autocountFacade.closeContext = jasmine.createSpy('closeContext');
+      autocountFacade.closeContext = jest.fn().mockName('closeContext');
 
       const autoCountDrawSnackbarConfig: SnackbarConfig = {
         id: 'autoCountDraw',
@@ -174,6 +181,20 @@ describe('AutoCountContainerComponent', () => {
         expect(result.config).toEqual(autoCountDrawSecondarySnackbarConfig);
         expect(autocountFacade.closeContext).toHaveBeenCalled();
       }
+
+      const autoCountDrawAISymbolRequestSnackbarConfig: SnackbarConfig = {
+        id: 'autoCountDrawAISymbolRequest',
+        content: 'autoCount.toast.toastContentAISymbolRequest',
+        type: 'snack-info',
+        cancelBtnText: 'autoCount.toast.cancelButton',
+      };
+      activeContext$.next({ type: AutocountContextType.DrawingAISymbolRequest });
+      {
+        const result = await firstValueFrom(component.autoCountSnackbarConfig$);
+        result.onCancel();
+
+        expect(result.config).toEqual(autoCountDrawAISymbolRequestSnackbarConfig);
+      }
     });
   });
 
@@ -181,7 +202,7 @@ describe('AutoCountContainerComponent', () => {
     it('should draw results', () => {
       const drawResultsS = new Subject<any>();
       autocountFacade.drawResults$ = drawResultsS.asObservable();
-      sharedGraphicalTakeoffApi.drawSearchResults = jasmine.createSpy('drawSearchResults');
+      sharedGraphicalTakeoffApi.drawSearchResults = jest.fn().mockName('drawSearchResults');
 
       createComponent();
       drawResultsS.next({ resultsToDraw: { searchId: 'searchId' } as ResultsToDraw });
@@ -349,14 +370,14 @@ describe('AutoCountContainerComponent', () => {
     });
 
     describe('on DefiningPrimarySearch', () => {
-      it('should close tool and snackbar, and initialize the search popup', () => {
+      it('should close tool and snackbar, and initialize the search popup', async () => {
         const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
         autocountFacade.activeContext$ = activeContext$;
         const canvasTool = signal(undefined);
-        spyOnProperty(sharedGraphicalTakeoffApi, 'canvasTool', 'get').and.returnValue(canvasTool);
+        jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool').mockImplementation(() => canvasTool());
         createComponent();
-        sharedGraphicalTakeoffApi.cancelRun = jasmine.createSpy('cancelRun');
-        component.autoCountSearchPopupComponent.init = jasmine.createSpy('init');
+        jest.spyOn(sharedGraphicalTakeoffApi, 'cancelRun');
+        jest.spyOn(component.autoCountSearchPopupComponent, 'init');
         component.activeDrawing = { pngPath: 'test-png-path', rotation: 270 } as Drawing;
 
         const area = { source: 'test' } as PatternSearchArea;
@@ -377,14 +398,14 @@ describe('AutoCountContainerComponent', () => {
         const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
         autocountFacade.activeContext$ = activeContext$;
         const canvasTool = signal(undefined);
-        spyOnProperty(sharedGraphicalTakeoffApi, 'canvasTool', 'get').and.returnValue(canvasTool);
+        jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool').mockImplementation(() => canvasTool());
         createComponent();
-        canvasTool.set({ source: CanvasToolSource.autoCountSearch, name: patternSearchToolName });
-        sharedGraphicalTakeoffApi.cancelRun = jasmine.createSpy('cancelRun');
-        component.autoCountSearchPopupComponent.init = jasmine.createSpy('init');
+        sharedGraphicalTakeoffApi.cancelRun = jest.fn().mockName('cancelRun');
+        component.autoCountSearchPopupComponent.init = jest.fn().mockName('init');
         component.activeDrawing = { pngPath: 'test-png-path', rotation: 270 } as Drawing;
 
         const area = { source: 'test', secondarySearchArea: { searchId: 'test-search-id' } } as PatternSearchArea;
+        canvasTool.set({ source: CanvasToolSource.autoCountSearch, name: patternSearchToolName });
         activeContext$.next({ type: AutocountContextType.DefiningSecondarySearch, area });
 
         // close tool
@@ -423,11 +444,11 @@ describe('AutoCountContainerComponent', () => {
         autocountFacade.activeDrawingSearches$ = of([searchResult]);
         autocountFacade.selectedSearchId$ = of('test-search-id');
         autocountFacade.isCountedUpdated$ = of(true);
-        spyOnProperty(sharedGraphicalTakeoffApi, 'loadedDrawingId$').and.returnValue(of('test-drawing-id'));
+        jest.spyOn(sharedGraphicalTakeoffApi, 'loadedDrawingId$', 'get').mockReturnValue(of('test-drawing-id'));
         annotationsFacade.annotationGroups$ = of([]);
         createComponent();
 
-        spyOn(component.autoCountSearchPopupComponent, 'init');
+        jest.spyOn(component.autoCountSearchPopupComponent, 'init');
         component.activeDrawing = { pngPath: 'test-png-path', rotation: 270 } as Drawing;
 
         activeContext$.next({ type: AutocountContextType.EditingSearch });
@@ -453,10 +474,10 @@ describe('AutoCountContainerComponent', () => {
         });
         autocountFacade.activeContext$ = activeContext$;
         createComponent();
-        sharedGraphicalTakeoffApi.cancelRun = jasmine.createSpy('cancelRun');
+        sharedGraphicalTakeoffApi.cancelRun = jest.fn().mockName('cancelRun');
 
         activeContext$.next({ type: AutocountContextType.NotifyingAutomatedFound });
-        spyOnProperty(sharedGraphicalTakeoffApi, 'canvasTool$').and.returnValue(
+        jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool$', 'get').mockReturnValue(
           of({
             name: AnnotationGroupType.lengthTakeoff,
           })
@@ -482,13 +503,32 @@ describe('AutoCountContainerComponent', () => {
         );
       });
     });
+
+    describe('on DrawingAISymbolRequest', () => {
+      it('should activate pattern search tool with ai symbol request source', () => {
+        const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
+        autocountFacade.activeContext$ = activeContext$;
+
+        createComponent();
+
+        activeContext$.next({ type: AutocountContextType.DrawingAISymbolRequest });
+
+        expect(sharedGraphicalTakeoffApi.setCanvasTool).toHaveBeenCalledWith(
+          {
+            name: patternSearchToolName,
+            source: CanvasToolSource.aiSymbolRequest,
+          },
+          false
+        );
+      });
+    });
   });
 
   describe('handleAutoCountToolCancelled', () => {
     it('should cancel drawing primary search when autocount tool cancelled', () => {
       autocountFacade.activeContext$ = of({ type: AutocountContextType.DrawingPrimarySearch });
       const activeToolSubject = new Subject<CanvasTool>();
-      spyOnProperty(sharedGraphicalTakeoffApi, 'canvasTool$').and.returnValue(activeToolSubject);
+      jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool$', 'get').mockReturnValue(activeToolSubject);
 
       createComponent();
       activeToolSubject.next({
@@ -507,7 +547,7 @@ describe('AutoCountContainerComponent', () => {
         secondarySearchArea: {} as SecondarySearchArea,
       });
       const activeToolSubject = new Subject<CanvasTool>();
-      spyOnProperty(sharedGraphicalTakeoffApi, 'canvasTool$').and.returnValue(activeToolSubject);
+      jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool$', 'get').mockReturnValue(activeToolSubject);
 
       createComponent();
       activeToolSubject.next({
@@ -526,7 +566,7 @@ describe('AutoCountContainerComponent', () => {
 
       autocountFacade.activeContext$ = of({ type: AutocountContextType.ListingResults });
       const activeToolSubject = new Subject<CanvasTool>();
-      spyOnProperty(sharedGraphicalTakeoffApi, 'canvasTool$').and.returnValue(activeToolSubject);
+      jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool$', 'get').mockReturnValue(activeToolSubject);
 
       createComponent();
       activeToolSubject.next({
@@ -544,7 +584,7 @@ describe('AutoCountContainerComponent', () => {
     it('should toggle adding missed symbols off if missed symbols tool cancelled', () => {
       autocountFacade.activeContext$ = of({ type: AutocountContextType.AddingMissedSymbols, radius: 50 });
       const activeToolSubject = new Subject<CanvasTool>();
-      spyOnProperty(sharedGraphicalTakeoffApi, 'canvasTool$').and.returnValue(activeToolSubject);
+      jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool$', 'get').mockReturnValue(activeToolSubject);
 
       createComponent();
       activeToolSubject.next({ name: MiscFabricGroupType.autocountMissedSymbol });
@@ -559,7 +599,7 @@ describe('AutoCountContainerComponent', () => {
 
       autocountFacade.activeContext$ = of({ type: AutocountContextType.ReviewingOnDrawing });
       const activeToolSubject = new Subject<CanvasTool>();
-      spyOnProperty(sharedGraphicalTakeoffApi, 'canvasTool$').and.returnValue(activeToolSubject);
+      jest.spyOn(sharedGraphicalTakeoffApi, 'canvasTool$', 'get').mockReturnValue(activeToolSubject);
 
       createComponent();
       activeToolSubject.next({ name: MiscFabricGroupType.autocountMissedSymbol });
@@ -572,7 +612,7 @@ describe('AutoCountContainerComponent', () => {
   describe('onAutoContextCancelled', () => {
     it('should close the AutoCount context', () => {
       createComponent();
-      autocountFacade.closeContext = jasmine.createSpy('closeContext');
+      autocountFacade.closeContext = jest.fn().mockName('closeContext');
 
       component.closeContext();
 
@@ -609,11 +649,11 @@ describe('AutoCountContainerComponent', () => {
 
     it('should open search result dialog or review on drawing dialog', () => {
       createComponent();
-      component.autoCountReviewInGridComponent.init = jasmine.createSpy('init');
-      sharedGraphicalTakeoffApi.cancelRun = jasmine.createSpy('cancelRun');
+      component.autoCountReviewInGridComponent.init = jest.fn().mockName('init');
+      sharedGraphicalTakeoffApi.cancelRun = jest.fn().mockName('cancelRun');
       component.activeDrawing = { pngPath: 'test-png-path', rotation: 90 } as Drawing;
       autocountFacade.selectedSearch$ = of(searchResult);
-      autocountFacade.review = jasmine.createSpy('review');
+      autocountFacade.review = jest.fn().mockName('review');
 
       component.onShowAutoCountSearchResult({ searchId: searchResult.searchId });
 
@@ -622,8 +662,8 @@ describe('AutoCountContainerComponent', () => {
 
     it('should initialize search result dialog', () => {
       createComponent();
-      component.autoCountReviewInGridComponent.init = jasmine.createSpy('init');
-      sharedGraphicalTakeoffApi.cancelRun = jasmine.createSpy('cancelRun');
+      component.autoCountReviewInGridComponent.init = jest.fn().mockName('init');
+      sharedGraphicalTakeoffApi.cancelRun = jest.fn().mockName('cancelRun');
       component.activeDrawing = { pngPath: 'test-png-path', rotation: 90 } as Drawing;
 
       component.onShowAutoCountSearchResult({ searchId: searchResult.searchId, subSearchId: 'subSearchId' });
@@ -637,9 +677,9 @@ describe('AutoCountContainerComponent', () => {
 
     it('should reset active tool if not review on drawing is in progress', () => {
       createComponent();
-      component.autoCountReviewInGridComponent.init = jasmine.createSpy('init');
-      component.autoCountReviewOnDrawingPanelComponent.init = jasmine.createSpy('init');
-      sharedGraphicalTakeoffApi.cancelRun = jasmine.createSpy('cancelRun');
+      component.autoCountReviewInGridComponent.init = jest.fn().mockName('init');
+      component.autoCountReviewOnDrawingPanelComponent.init = jest.fn().mockName('init');
+      sharedGraphicalTakeoffApi.cancelRun = jest.fn().mockName('cancelRun');
       component.activeDrawing = { pngPath: 'test-png-path', rotation: 90 } as Drawing;
       autocountFacade.selectedSearch$ = of(searchResult);
 
@@ -652,8 +692,8 @@ describe('AutoCountContainerComponent', () => {
       createComponent();
       const subSearchId = '_subSearchId_';
       component.activeDrawing = { pngPath: 'test-png-path', rotation: 90 } as Drawing;
-      sharedGraphicalTakeoffApi.cancelRun = jasmine.createSpy('cancelRun');
-      autocountFacade.setSelectedSearchId = jasmine.createSpy('setSelectedSearchId');
+      sharedGraphicalTakeoffApi.cancelRun = jest.fn().mockName('cancelRun');
+      autocountFacade.setSelectedSearchId = jest.fn().mockName('setSelectedSearchId');
 
       component.onShowAutoCountSearchResult({ searchId: searchResult.searchId, subSearchId });
 
@@ -678,6 +718,11 @@ describe('AutoCountContainerComponent', () => {
         autoCountContextType: AutocountContextType.ReviewingInGrid,
         result: '0px',
       },
+      {
+        input: 'aiSymbolRequestPopupId',
+        autoCountContextType: AutocountContextType.DefiningAISymbolRequest,
+        result: '0px',
+      },
     ].forEach((testCase) => {
       it(`should set padding for dx-popup with id="${testCase.input}"`, () => {
         autocountFacade.activeContext$ = of({ type: testCase.autoCountContextType } as AutocountContext);
@@ -700,49 +745,49 @@ describe('AutoCountContainerComponent', () => {
       });
     });
 
-    it('it should set the overflow visible for the container of the dx-popup with id = autoCountSearchPatternPopup', () => {
-      createComponent();
-      const popup = fixture.debugElement.query(By.css('#autoCountSearchPatternPopup'))
-        .componentInstance as DxPopupComponent;
+    ['autoCountSearchPatternPopup', 'aiSymbolRequestPopupId'].forEach((id) => {
+      it(`it should set the overflow visible for the container of the dx-popup with id = ${id}`, () => {
+        createComponent();
+        const popup = fixture.debugElement.query(By.css(`#${id}`)).componentInstance as DxPopupComponent;
 
-      const parentElement = document.createElement('div');
-      parentElement.classList.add('dx-popup-normal');
-      parentElement.style.overflow = undefined;
+        const parentElement = document.createElement('div');
+        parentElement.classList.add('dx-popup-normal');
+        parentElement.style.overflow = undefined;
 
-      const contentElement = document.createElement('div');
-      parentElement.appendChild(contentElement);
+        const contentElement = document.createElement('div');
+        parentElement.appendChild(contentElement);
 
-      const args = {
-        component: { _$content: [{ style: {} }], content: () => contentElement },
-        element: { id: 'autoCountSearchPatternPopup' },
-      };
+        const args = {
+          component: { _$content: [{ style: {} }], content: () => contentElement },
+          element: { id },
+        };
 
-      popup.onContentReady.emit(args);
+        popup.onContentReady.emit(args);
 
-      expect(contentElement.parentElement.style.overflow).toEqual('visible');
-      expect(contentElement.parentElement.classList.contains('dx-popup-normal')).toEqual(false);
-      expect(contentElement.style.padding).toEqual('0px');
-    });
+        expect(contentElement.parentElement.style.overflow).toEqual('visible');
+        expect(contentElement.parentElement.classList.contains('dx-popup-normal')).toEqual(false);
+        expect(contentElement.style.padding).toEqual('0px');
+      });
 
-    it('it should disable the native scrolling for the container of the dx-popup with id = autoCountSearchPatternPopup', () => {
-      createComponent();
-      const popup = fixture.debugElement.query(By.css('#autoCountSearchPatternPopup'))
-        .componentInstance as DxPopupComponent;
+      it(`it should disable the native scrolling for the container of the dx-popup with id = ${id}`, () => {
+        createComponent();
+        const popup = fixture.debugElement.query(By.css(`#${id}`)).componentInstance as DxPopupComponent;
 
-      const parentElement = document.createElement('div');
+        const parentElement = document.createElement('div');
 
-      const contentElement = document.createElement('div');
-      contentElement.classList.add('dx-popup-content-scrollable');
-      parentElement.appendChild(contentElement);
+        const contentElement = document.createElement('div');
+        contentElement.classList.add('dx-popup-content-scrollable');
+        parentElement.appendChild(contentElement);
 
-      const args = {
-        component: { _$content: [{ style: {} }], content: () => contentElement },
-        element: { id: 'autoCountSearchPatternPopup' },
-      };
+        const args = {
+          component: { _$content: [{ style: {} }], content: () => contentElement },
+          element: { id },
+        };
 
-      popup.onContentReady.emit(args);
+        popup.onContentReady.emit(args);
 
-      expect(contentElement.classList.contains('dx-popup-content-scrollable')).toEqual(false);
+        expect(contentElement.classList.contains('dx-popup-content-scrollable')).toEqual(false);
+      });
     });
 
     it('it should let the dropdown from ng-select to be scrollable', () => {
@@ -763,7 +808,7 @@ describe('AutoCountContainerComponent', () => {
       target.className = 'ng-option';
       const e = {
         target,
-        stopPropagation: jasmine.createSpy(),
+        stopPropagation: jest.fn(),
       };
 
       popup.onContentReady.emit(args);
@@ -790,7 +835,7 @@ describe('AutoCountContainerComponent', () => {
       target.className = '';
       const e = {
         target,
-        stopPropagation: jasmine.createSpy(),
+        stopPropagation: jest.fn(),
       };
 
       popup.onContentReady.emit(args);
@@ -801,7 +846,8 @@ describe('AutoCountContainerComponent', () => {
   });
 
   describe('getDifferenceBetweenOldAndNewAnnotationsByPosition', () => {
-    it('should update position of counts', fakeAsync(() => {
+    it('should update position of counts', async () => {
+      jest.useFakeTimers();
       const searchResult = {
         isDone: true,
         url: 'test-_pngPath_-path',
@@ -837,40 +883,52 @@ describe('AutoCountContainerComponent', () => {
       autocountFacade.activeDrawingSearches$ = of([searchResult]);
       autocountFacade.isCountedUpdated$ = of(true);
       drawingsApi.selectedDrawing$ = of({ pngPath: 'test-_pngPath_-path', id: 'test-drawing-id' } as Drawing);
-      spyOnProperty(sharedGraphicalTakeoffApi, 'loadedDrawingId$').and.returnValue(of<string>('test-drawing-id'));
-      autocountFacade.updateCounts = jasmine.createSpy('updateCounts');
-      annotationObjectInfo.getCountableAnnotationsForGroups = jasmine.createSpy().and.returnValue(oldAnnotations);
-      sharedGraphicalTakeoffApi.getExistingCounts = jasmine.createSpy('getExistingCounts').and.returnValue(count);
+      jest.spyOn(sharedGraphicalTakeoffApi, 'loadedDrawingId$', 'get').mockReturnValue(of<string>('test-drawing-id'));
+      autocountFacade.updateCounts = jest.fn().mockName('updateCounts');
+      annotationObjectInfo.getCountableAnnotationsForGroups = jest.fn().mockReturnValue(oldAnnotations);
+      sharedGraphicalTakeoffApi.getExistingCounts = jest.fn().mockResolvedValue(count);
 
       createComponent();
       component.allCountableAnnotations = oldAnnotations;
       annotations$.next(newGroups);
 
-      tick();
+      await jest.runAllTimersAsync();
 
-      expect(autocountFacade.updateCounts as jasmine.Spy).toHaveBeenCalledWith('test-_pngPath_-path', count);
-    }));
+      expect(autocountFacade.updateCounts).toHaveBeenCalledWith('test-_pngPath_-path', count);
+
+      jest.useRealTimers();
+    });
   });
 
   describe('updateCounted', () => {
+    beforeEach(() => {
+      jest.useFakeTimers();
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
     it('should not update counts if active drawing is not loaded', () => {
       const searchResult = {
         isDone: true,
       } as SearchResult;
 
       drawingsApi.selectedDrawing$ = of({ pngPath: 'test-_pngPath_-path', id: 'test-drawing-id' } as Drawing);
-      spyOnProperty(sharedGraphicalTakeoffApi, 'loadedDrawingId$').and.returnValue(of<string>('not-test-drawing-id'));
+      jest
+        .spyOn(sharedGraphicalTakeoffApi, 'loadedDrawingId$', 'get')
+        .mockReturnValue(of<string>('not-test-drawing-id'));
 
       autocountFacade.isCountedUpdated$ = of(false);
       autocountFacade.activeDrawingSearches$ = of([searchResult]);
-      autocountFacade.updateCounts = jasmine.createSpy('updateCounts');
+      autocountFacade.updateCounts = jest.fn().mockName('updateCounts');
 
       createComponent();
 
-      expect(autocountFacade.updateCounts as jasmine.Spy).not.toHaveBeenCalled();
+      expect(autocountFacade.updateCounts).not.toHaveBeenCalled();
     });
 
-    it('should update counts if there are difference between old and new counted annotations ', fakeAsync(() => {
+    it('should update counts if there are differences between old and new counted annotations', async () => {
       const searchResult = {
         isDone: true,
         url: 'test-_pngPath_-path',
@@ -897,21 +955,21 @@ describe('AutoCountContainerComponent', () => {
       autocountFacade.activeDrawingSearches$ = of([searchResult]);
       autocountFacade.isCountedUpdated$ = of(false);
       drawingsApi.selectedDrawing$ = of({ pngPath: 'test-_pngPath_-path', id: 'test-drawing-id' } as Drawing);
-      spyOnProperty(sharedGraphicalTakeoffApi, 'loadedDrawingId$').and.returnValue(of<string>('test-drawing-id'));
-      autocountFacade.updateCounts = jasmine.createSpy('updateCounts');
-      sharedGraphicalTakeoffApi.getExistingCounts = jasmine.createSpy('getExistingCounts').and.returnValue([]);
 
-      annotationObjectInfo.getCountableAnnotationsForGroups = jasmine.createSpy().and.returnValue(expected);
+      jest.spyOn(sharedGraphicalTakeoffApi, 'loadedDrawingId$', 'get').mockReturnValue(of<string>('test-drawing-id'));
+      jest.spyOn(autocountFacade, 'updateCounts');
+      jest.spyOn(sharedGraphicalTakeoffApi, 'getExistingCounts').mockResolvedValue([]);
+      jest.spyOn(annotationObjectInfo, 'getCountableAnnotationsForGroups').mockReturnValue(expected);
 
       createComponent();
       component.allCountableAnnotations = oldAnnotations;
 
-      tick();
+      await jest.runAllTimersAsync();
 
-      expect(autocountFacade.updateCounts as jasmine.Spy).toHaveBeenCalled();
-    }));
+      expect(autocountFacade.updateCounts).toHaveBeenCalled();
+    });
 
-    it('should not update counts if no search result is done', () => {
+    it('should not update counts if no search result is done', async () => {
       const searchResult = {
         isDone: false,
         url: '_url_',
@@ -935,18 +993,20 @@ describe('AutoCountContainerComponent', () => {
       autocountFacade.activeDrawingSearches$ = of([searchResult]);
       autocountFacade.isCountedUpdated$ = of(false);
       drawingsApi.selectedDrawing$ = of({ pngPath: 'test-_pngPath_-path', id: 'test-drawing-id' } as Drawing);
-      spyOnProperty(sharedGraphicalTakeoffApi, 'loadedDrawingId$').and.returnValue(of<string>('test-drawing-id'));
-      autocountFacade.updateCounts = jasmine.createSpy('updateCounts');
-      sharedGraphicalTakeoffApi.getExistingCounts = jasmine.createSpy('getExistingCounts').and.returnValue([]);
+      jest.spyOn(sharedGraphicalTakeoffApi, 'loadedDrawingId$', 'get').mockReturnValue(of<string>('test-drawing-id'));
+      autocountFacade.updateCounts = jest.fn().mockName('updateCounts');
+      sharedGraphicalTakeoffApi.getExistingCounts = jest.fn().mockResolvedValue([]);
 
-      annotationObjectInfo.getCountableAnnotationsForGroups = jasmine.createSpy().and.returnValue(expected);
+      annotationObjectInfo.getCountableAnnotationsForGroups = jest.fn().mockReturnValue(expected);
 
       createComponent();
 
-      expect(autocountFacade.updateCounts as jasmine.Spy).not.toHaveBeenCalled();
+      await jest.runAllTimersAsync();
+
+      expect(autocountFacade.updateCounts).not.toHaveBeenCalled();
     });
 
-    it('should not update counts if no search result does not belong to active drawing', () => {
+    it('should not update counts if no search result does not belong to active drawing', async () => {
       const searchResult = {
         isDone: true,
         url: '_other_url_',
@@ -970,46 +1030,46 @@ describe('AutoCountContainerComponent', () => {
       autocountFacade.activeDrawingSearches$ = of([searchResult]);
       autocountFacade.isCountedUpdated$ = of(false);
       drawingsApi.selectedDrawing$ = of({ pngPath: 'test-_pngPath_-path', id: 'test-drawing-id' } as Drawing);
-      spyOnProperty(sharedGraphicalTakeoffApi, 'loadedDrawingId$').and.returnValue(of<string>('test-drawing-id'));
-      autocountFacade.updateCounts = jasmine.createSpy('updateCounts');
-      sharedGraphicalTakeoffApi.getExistingCounts = jasmine.createSpy('getExistingCounts').and.returnValue([]);
+      jest.spyOn(sharedGraphicalTakeoffApi, 'loadedDrawingId$', 'get').mockReturnValue(of<string>('test-drawing-id'));
+      autocountFacade.updateCounts = jest.fn().mockName('updateCounts');
+      sharedGraphicalTakeoffApi.getExistingCounts = jest.fn().mockResolvedValue([]);
 
-      annotationObjectInfo.getCountableAnnotationsForGroups = jasmine.createSpy().and.returnValue(expected);
+      annotationObjectInfo.getCountableAnnotationsForGroups = jest.fn().mockReturnValue(expected);
 
       createComponent();
 
-      expect(autocountFacade.updateCounts as jasmine.Spy).not.toHaveBeenCalled();
+      await jest.runAllTimersAsync();
+
+      expect(autocountFacade.updateCounts).not.toHaveBeenCalled();
     });
 
-    it('should update counts if search result is done, drawing is loaded on canvas and counted is not updated', fakeAsync(() => {
+    it('should update counts if search result is done, drawing is loaded on canvas and counted is not updated', async () => {
       const searchResult = {
         isDone: true,
         url: 'test-_pngPath_-path',
       } as SearchResult;
-      const count: Count = {
+      const count = {
         centerX: 20,
         centerY: 40,
         height: 100,
         width: 200,
       };
-      spyOnProperty(sharedGraphicalTakeoffApi, 'loadedDrawingId$').and.returnValue(of<string>('test-drawing-id'));
-      sharedGraphicalTakeoffApi.getExistingCounts = jasmine.createSpy('getExistingCounts').and.returnValue([count]);
-      (sharedGraphicalTakeoffApi.getExistingCounts as jasmine.Spy).and.returnValue([count]);
+
+      jest.spyOn(sharedGraphicalTakeoffApi, 'loadedDrawingId$', 'get').mockReturnValue(of<string>('test-drawing-id'));
+      jest.spyOn(sharedGraphicalTakeoffApi, 'getExistingCounts').mockReturnValue(Promise.resolve([count]));
       autocountFacade.isCountedUpdated$ = of(false);
       autocountFacade.activeDrawingSearches$ = of([searchResult]);
-      autocountFacade.updateCounts = jasmine.createSpy('updateCounts');
+      jest.spyOn(autocountFacade, 'updateCounts');
       annotationsFacade.annotationGroups$ = of([]);
       drawingsApi.selectedDrawing$ = of({ pngPath: 'test-_pngPath_-path', id: 'test-drawing-id' } as Drawing);
-      annotationObjectInfo.getCountableAnnotationsForGroups = jasmine
-        .createSpy('getCountableAnnotationsForGroups')
-        .and.returnValue([]);
+      jest.spyOn(annotationObjectInfo, 'getCountableAnnotationsForGroups').mockReturnValue([]);
 
       createComponent();
 
-      tick();
+      await jest.runAllTimersAsync();
 
-      expect(autocountFacade.updateCounts as jasmine.Spy).toHaveBeenCalledWith('test-_pngPath_-path', [count]);
-    }));
+      expect(autocountFacade.updateCounts).toHaveBeenCalledWith('test-_pngPath_-path', [count]);
+    });
 
     it('should not update counts if there are no changes for counted ', () => {
       const oldAnnotations = <any>[
@@ -1028,25 +1088,25 @@ describe('AutoCountContainerComponent', () => {
         },
       ];
       annotationsFacade.annotationGroups$ = of(groups);
+
+      createComponent();
       component.allCountableAnnotations = oldAnnotations;
 
       drawingsApi.selectedDrawing$ = of({ pngPath: 'test-_pngPath_-path', id: 'test-drawing-id' } as Drawing);
-      spyOnProperty(sharedGraphicalTakeoffApi, 'loadedDrawingId$').and.returnValue(of<string>('test-drawing-id'));
+      jest.spyOn(sharedGraphicalTakeoffApi, 'loadedDrawingId$', 'get').mockReturnValue(of<string>('test-drawing-id'));
       autocountFacade.isCountedUpdated$ = of(true);
 
-      annotationObjectInfo.getCountableAnnotationsForGroups = jasmine.createSpy().and.returnValue(oldAnnotations);
-      autocountFacade.updateCounts = jasmine.createSpy('updateCounts');
+      annotationObjectInfo.getCountableAnnotationsForGroups = jest.fn().mockReturnValue(oldAnnotations);
+      autocountFacade.updateCounts = jest.fn().mockName('updateCounts');
 
-      createComponent();
-
-      expect(autocountFacade.updateCounts as jasmine.Spy).not.toHaveBeenCalled();
+      expect(autocountFacade.updateCounts).not.toHaveBeenCalled();
     });
   });
 
   describe('onShowRepeatSearch()', () => {
     it('should define repeat search and reset active tool', () => {
-      sharedGraphicalTakeoffApi.cancelRun = jasmine.createSpy('cancelRun');
-      autocountFacade.defineRepeatSearch = jasmine.createSpy('defineRepeatSearch');
+      sharedGraphicalTakeoffApi.cancelRun = jest.fn().mockName('cancelRun');
+      autocountFacade.defineRepeatSearch = jest.fn().mockName('defineRepeatSearch');
       createComponent();
 
       component.onRepeatSearchClicked();
@@ -1058,8 +1118,8 @@ describe('AutoCountContainerComponent', () => {
 
   describe('drawAutocountSearch()', () => {
     it('should draw primaru search results', () => {
-      autocountFacade.drawPrimarySearch = jasmine.createSpy('drawSearchResults');
-      autocountFacade.drawSecondarySearch = jasmine.createSpy('drawSearchResults');
+      autocountFacade.drawPrimarySearch = jest.fn().mockName('drawPrimarySearch');
+      autocountFacade.drawSecondarySearch = jest.fn().mockName('drawSecondarySearch');
       createComponent();
 
       component.drawAutocountSearch();
@@ -1072,8 +1132,8 @@ describe('AutoCountContainerComponent', () => {
       const searchResult = {
         searchId: 'searchId',
       } as SecondarySearchArea;
-      autocountFacade.drawPrimarySearch = jasmine.createSpy('drawSearchResults');
-      autocountFacade.drawSecondarySearch = jasmine.createSpy('drawSearchResults');
+      autocountFacade.drawPrimarySearch = jest.fn().mockName('drawPrimarySearch');
+      autocountFacade.drawSecondarySearch = jest.fn().mockName('drawSecondarySearch');
       createComponent();
 
       component.drawAutocountSearch(searchResult);
@@ -1086,7 +1146,7 @@ describe('AutoCountContainerComponent', () => {
   describe('onAutoTakeoffReviewOpened()', () => {
     it('should toggle listing results', () => {
       createComponent();
-      autocountFacade.toggleListingResults = jasmine.createSpy('toggleListingResults');
+      autocountFacade.toggleListingResults = jest.fn().mockName('toggleListingResults');
 
       component.onAutoTakeoffReviewOpened();
 
@@ -1099,7 +1159,7 @@ describe('AutoCountContainerComponent', () => {
       createComponent();
       const popup = fixture.debugElement.query(By.css('#autoCountSearchPatternPopup'))
         .componentInstance as DxPopupComponent;
-      spyOn(component.autoCountSearchPopupComponent, 'selectNameInput');
+      jest.spyOn(component.autoCountSearchPopupComponent, 'selectNameInput');
 
       popup.onShown.emit();
 

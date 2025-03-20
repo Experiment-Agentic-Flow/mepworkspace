@@ -7,6 +7,7 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
   styleUrls: ['./auto-rename-result-cell-template.component.scss'],
 
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class AutoRenameResultCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;

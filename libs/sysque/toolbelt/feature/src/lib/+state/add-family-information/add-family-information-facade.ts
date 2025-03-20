@@ -36,7 +36,7 @@ import { FieldFabConduitSizeRangeVM, HandAndMachineBendSizeRangeVM, IFamilyInfor
 import { AddFamilyInformationData, AddFamilyInformationReturnCodes, FamilyInformationItem, ServiceType, connectorDescription } from "../../models/family-information-model";
 import { Store } from "@ngrx/store";
 import { ApplyDeviceEquipmentDetails, ChangeFamilyInformationDialogDimensions, DeleteServiceType, GetPdfLocationPath, GetUserCustomImage, OpenPdfFile, SaveFamilyInformationInXml, SaveServiceType, SendClosePopupAction, ValidateAndGetData } from "./add-family-information-actions";
-import { Observable, of } from "rxjs";
+import { from, Observable } from "rxjs";
 import { selectDeviceEquipmentInputData, selectOpenPdfFile, selectPdfLocationPath, selectUserCustomImage } from "./add-family-information-selector";
 import { AddFamilyInformationState } from "./add-family-information-reducer";
 import { sendPopupRoutingAction } from '../toolbelt.actions';
@@ -249,7 +249,7 @@ export class AddFamilyInformationFacade implements IAddFamilyInformationFacade {
   }
 
   public getPatterns(): Observable<string[]> {
-    return of(this.backendService.messageHandler.sendRequest(GlobalConstants.GetPatterns));
+    return from<Promise<string[]>>(this.backendService.messageHandler.sendRequestAsync(GlobalConstants.GetPatterns));
   }
 
   public applyChangesForLineGraphics(

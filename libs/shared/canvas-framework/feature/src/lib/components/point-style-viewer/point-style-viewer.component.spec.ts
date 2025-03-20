@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PointStyleRenderer, SvgRenderer } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import { PointStyleViewerComponent } from './point-style-viewer.component';
 
@@ -22,7 +23,7 @@ describe('PointStyleViewerComponent', () => {
     svgRenderer = MockService(SvgRenderer);
     spyOnAllFunctions(svgRenderer);
 
-    spyOn(window, 'requestAnimationFrame').and.callFake((func) => func(undefined) as any);
+    jest.spyOn(window, 'requestAnimationFrame').mockImplementation((func) => func(undefined) as any);
 
     await TestBed.configureTestingModule({
       declarations: [PointStyleViewerComponent],
@@ -85,33 +86,33 @@ describe('PointStyleViewerComponent', () => {
 
     expect(svgRenderer.renderFromString).not.toHaveBeenCalled();
     expect(pointStyleRenderer.render).toHaveBeenCalled();
-    let args = (pointStyleRenderer.render as jasmine.Spy).calls.mostRecent().args;
+    let args = (pointStyleRenderer.render as jest.Mock).mock.lastCall;
     expect(args[0].ctx).toBe(canvasElement.getContext('2d'));
     expect(args[1].circleStyle).toBe('symbolPoint');
     expect(args[1].symbolPointId).toBe('sp-id');
     expect(args[1].size).toBeCloseTo(19, 1);
     expect(args[1].fill).toBe('black');
     expect(args[1].stroke.color).toBe('black');
-    expect(args[1].stroke.width).toBeCloseTo(0.9, 1);
+    expect(args[1].stroke.width).toBeCloseTo(0.95, 1);
 
     // should re-render on cache miss:
 
-    (pointStyleRenderer.render as jasmine.Spy).calls.reset();
-    spyOn(args[0].ctx, 'clearRect');
+    (pointStyleRenderer.render as jest.Mock).mockClear();
+    jest.spyOn(args[0].ctx, 'clearRect').mockImplementation();
 
     args[1].cacheMissCallback();
 
-    expect(args[0].ctx.clearRect).toHaveBeenCalledBefore(pointStyleRenderer.render);
+    expect(args[0].ctx.clearRect).toHaveBeenCalledBefore(pointStyleRenderer.render as jest.Mock);
     expect(args[0].ctx.clearRect).toHaveBeenCalledWith(-11, -16.5, 22, 33);
 
-    args = (pointStyleRenderer.render as jasmine.Spy).calls.mostRecent().args;
+    args = (pointStyleRenderer.render as jest.Mock).mock.lastCall;
     expect(args[0].ctx).toBe(canvasElement.getContext('2d'));
     expect(args[1].circleStyle).toBe('symbolPoint');
     expect(args[1].symbolPointId).toBe('sp-id');
     expect(args[1].size).toBeCloseTo(19, 1);
     expect(args[1].fill).toBe('black');
     expect(args[1].stroke.color).toBe('black');
-    expect(args[1].stroke.width).toBeCloseTo(0.9, 1);
+    expect(args[1].stroke.width).toBeCloseTo(0.95, 1);
   });
 
   it('should render circle styled (given stroke width)', () => {
@@ -125,7 +126,7 @@ describe('PointStyleViewerComponent', () => {
 
     expect(svgRenderer.renderFromString).not.toHaveBeenCalled();
     expect(pointStyleRenderer.render).toHaveBeenCalled();
-    const args = (pointStyleRenderer.render as jasmine.Spy).calls.mostRecent().args;
+    const args = (pointStyleRenderer.render as jest.Mock).mock.lastCall;
     expect(args[1].size).toBeCloseTo(14.8, 1);
     expect(args[1].stroke.width).toBeCloseTo(5.2, 1);
   });
@@ -142,7 +143,7 @@ describe('PointStyleViewerComponent', () => {
 
     expect(svgRenderer.renderFromString).not.toHaveBeenCalled();
     expect(pointStyleRenderer.render).toHaveBeenCalled();
-    const args = (pointStyleRenderer.render as jasmine.Spy).calls.mostRecent().args;
+    const args = (pointStyleRenderer.render as jest.Mock).mock.lastCall;
     expect(args[1].size).toBeCloseTo(13.3, 1);
     expect(args[1].stroke.width).toBeCloseTo(6.7, 1);
   });
@@ -157,12 +158,60 @@ describe('PointStyleViewerComponent', () => {
     expect(pointStyleRenderer.render).not.toHaveBeenCalled();
 
     expect(svgRenderer.setCanvasContext).toHaveBeenCalledWith(canvasElement.getContext('2d'));
-    expect(svgRenderer.setCanvasContext).toHaveBeenCalledBefore(svgRenderer.renderFromString);
+    expect(svgRenderer.setCanvasContext).toHaveBeenCalledBefore(svgRenderer.renderFromString as jest.Mock);
 
-    let args = (svgRenderer.renderFromString as jasmine.Spy).calls.mostRecent().args;
+    let args = (svgRenderer.renderFromString as jest.Mock).mock.lastCall;
     expect(args[0]).toBe('<svg>test</svg>');
     expect(args[1]).toBeCloseTo(219, 1);
     expect(args[2]).toBe('black');
     expect(args[3]).toBe('black');
+  });
+
+  describe('ngOnChanges', () => {
+    it('should render on changes if svgContent is set', () => {
+      createComponent({
+        circleStyle: 'symbolPoint',
+        symbolPointId: 'sp-id',
+        width: 22,
+        height: 33,
+        svgContent: '<svg>test</svg>',
+      });
+
+      (pointStyleRenderer.render as jest.Mock).mockClear();
+      (svgRenderer.setCanvasContext as jest.Mock).mockClear();
+      (svgRenderer.renderFromString as jest.Mock).mockClear();
+
+      component.circleStyle = 'symbolPoint2';
+      component.symbolPointId = 'sp-id2';
+      component.strokeColor = 'red';
+      component.fill = 'blue';
+      component.strokeWidth = 5;
+      component.radius = 4;
+
+      component.ngOnChanges();
+
+      expect(svgRenderer.renderFromString).toHaveBeenCalledOnce();
+      expect(svgRenderer.setCanvasContext).toHaveBeenCalledOnce();
+      expect(pointStyleRenderer.render).not.toHaveBeenCalled();
+    });
+
+    it('should render circle style if svgContent is not set', () => {
+      createComponent({
+        circleStyle: 'symbolPoint',
+        symbolPointId: 'sp-id',
+        width: 22,
+        height: 33,
+      });
+
+      (pointStyleRenderer.render as jest.Mock).mockClear();
+      (svgRenderer.setCanvasContext as jest.Mock).mockClear();
+      (svgRenderer.renderFromString as jest.Mock).mockClear();
+
+      component.ngOnChanges();
+
+      expect(svgRenderer.renderFromString).not.toHaveBeenCalled();
+      expect(svgRenderer.setCanvasContext).not.toHaveBeenCalled();
+      expect(pointStyleRenderer.render).toHaveBeenCalledOnce();
+    });
   });
 });

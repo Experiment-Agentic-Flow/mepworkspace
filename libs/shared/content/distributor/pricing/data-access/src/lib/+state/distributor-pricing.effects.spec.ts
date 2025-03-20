@@ -17,6 +17,7 @@ describe('DistributorPricingEffects', () => {
   let actions$: ReplaySubject<any>;
 
   beforeEach(() => {
+    jest.clearAllMocks();
     const distributorPricingServiceStub = MockService(DistributorPricingService, {
       publishItemsForDistributorPricing: () => EMPTY,
       publishDistributors: () => EMPTY,
@@ -58,9 +59,9 @@ describe('DistributorPricingEffects', () => {
 
       const distributorPricingService = TestBed.inject(DistributorPricingService);
 
-      spyOn(distributorPricingService, 'publishItemsForDistributorPricing').and.returnValue(
-        of(<PublishItemsForDistributorPricingResponse>{ pricingRequestId: '1' })
-      );
+      jest
+        .spyOn(distributorPricingService, 'publishItemsForDistributorPricing')
+        .mockReturnValue(of(<PublishItemsForDistributorPricingResponse>{ pricingRequestId: '1' }));
 
       const effects = TestBed.inject(DistributorPricingEffects);
 
@@ -86,9 +87,9 @@ describe('DistributorPricingEffects', () => {
         },
       ];
       const distributorPricingService = TestBed.inject(DistributorPricingService);
-      spyOn(distributorPricingService, 'publishItemsForDistributorPricing').and.returnValue(
-        throwError('Publish pricing items error')
-      );
+      jest
+        .spyOn(distributorPricingService, 'publishItemsForDistributorPricing')
+        .mockReturnValue(throwError('Publish pricing items error'));
       const effects = TestBed.inject(DistributorPricingEffects);
 
       const emits = [];
@@ -114,9 +115,20 @@ describe('DistributorPricingEffects', () => {
       const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
       distributorPricingFacade.pricingRequestId$ = new BehaviorSubject('1').asObservable();
       const distributorPricingService = TestBed.inject(DistributorPricingService);
-      spyOn(distributorPricingService, 'publishDistributors')
-        .withArgs('1', dummyDistributors, false)
-        .and.returnValue(of(true));
+      jest
+        .spyOn(distributorPricingService, 'publishDistributors')
+        .mockImplementation((pricingRequestId, distributors, flag) => {
+          if (
+            pricingRequestId === '1' &&
+            JSON.stringify(distributors) === JSON.stringify(dummyDistributors) &&
+            flag === false
+          ) {
+            return of(true);
+          } else {
+            return of(false);
+          }
+        });
+
       const effects = TestBed.inject(DistributorPricingEffects);
       const emits = [];
       effects.publishDistributors$.subscribe((result) => emits.push(result));
@@ -141,9 +153,20 @@ describe('DistributorPricingEffects', () => {
       const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
       distributorPricingFacade.pricingRequestId$ = new BehaviorSubject('1').asObservable();
       const distributorPricingService = TestBed.inject(DistributorPricingService);
-      spyOn(distributorPricingService, 'publishDistributors')
-        .withArgs('1', dummyDistributors, true)
-        .and.returnValue(of(true));
+      jest
+        .spyOn(distributorPricingService, 'publishDistributors')
+        .mockImplementation((pricingRequestId, distributors, includeAlternates) => {
+          if (
+            pricingRequestId === '1' &&
+            JSON.stringify(distributors) === JSON.stringify(dummyDistributors) &&
+            includeAlternates === true
+          ) {
+            return of(true);
+          } else {
+            return of(false);
+          }
+        });
+
       const effects = TestBed.inject(DistributorPricingEffects);
       const emits = [];
       effects.publishDistributors$.subscribe((result) => emits.push(result));
@@ -168,9 +191,19 @@ describe('DistributorPricingEffects', () => {
       const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
       distributorPricingFacade.pricingRequestId$ = new BehaviorSubject('1').asObservable();
       const distributorPricingService = TestBed.inject(DistributorPricingService);
-      spyOn(distributorPricingService, 'publishDistributors')
-        .withArgs('1', dummyDistributors, false)
-        .and.returnValue(throwError('Error'));
+      jest
+        .spyOn(distributorPricingService, 'publishDistributors')
+        .mockImplementation((pricingRequestId, distributors, includeAlternates) => {
+          if (
+            pricingRequestId === '1' &&
+            JSON.stringify(distributors) === JSON.stringify(dummyDistributors) &&
+            includeAlternates === false
+          ) {
+            return throwError(() => new Error('Error'));
+          }
+          return of(false);
+        });
+
       const emits = [];
       const effects = TestBed.inject(DistributorPricingEffects);
       effects.publishDistributors$.subscribe((result) => emits.push(result));
@@ -191,7 +224,13 @@ describe('DistributorPricingEffects', () => {
       const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
       distributorPricingFacade.pricingRequestId$ = new BehaviorSubject('1').asObservable();
       const distributorPricingService = TestBed.inject(DistributorPricingService);
-      spyOn(distributorPricingService, 'applyPricingSelections').withArgs('1').and.returnValue(of(true));
+      jest.spyOn(distributorPricingService, 'applyPricingSelections').mockImplementation((pricingRequestId) => {
+        if (pricingRequestId === '1') {
+          return of(true);
+        }
+        return of(false);
+      });
+
       const effects = TestBed.inject(DistributorPricingEffects);
       const emits = [];
       effects.applyPricingSelections$.subscribe((result) => emits.push(result));
@@ -207,7 +246,12 @@ describe('DistributorPricingEffects', () => {
       const distributorPricingFacade = TestBed.inject(DistributorPricingFacade);
       distributorPricingFacade.pricingRequestId$ = new BehaviorSubject('1').asObservable();
       const distributorPricingService = TestBed.inject(DistributorPricingService);
-      spyOn(distributorPricingService, 'selectLowestPrice').withArgs('1').and.returnValue(of(100));
+      jest.spyOn(distributorPricingService, 'selectLowestPrice').mockImplementation((pricingRequestId) => {
+        if (pricingRequestId === '1') {
+          return of(100);
+        }
+        return of(null);
+      });
       const effects = TestBed.inject(DistributorPricingEffects);
       const emits = [];
       effects.selectLowestPrice$.subscribe((result) => emits.push(result));

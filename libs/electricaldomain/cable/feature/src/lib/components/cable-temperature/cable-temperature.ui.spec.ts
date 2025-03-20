@@ -3,6 +3,9 @@ import { CableTemperatureUi } from './cable-temperature.ui';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { CableFacade, CableThermalProperties, CableThermalPropertiesOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { of } from 'rxjs';
+import { ElectableNumberWithOptions, NumberOptions, NumberWithOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { signal } from '@angular/core';
+import { defNumberOptions } from '../../../test'
 
 describe('CableTemperatureUi', () => {
   let component: CableTemperatureUi;
@@ -21,7 +24,9 @@ describe('CableTemperatureUi', () => {
       decimalPlaces: 0,
       maxValue : 60,
       maxValueInclusive: true,
-      notAvailableReason: ''
+      notAvailableReason: '',
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: 15
     },
     calculatedCa : 1.5,
     overrideCa: {
@@ -32,7 +37,9 @@ describe('CableTemperatureUi', () => {
       decimalPlaces: 0,
       maxValue : 15,
       maxValueInclusive: true,
-      notAvailableReason: ''
+      notAvailableReason: '',
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: 0
     },
     shouldOverrideCa: {
       available: true,
@@ -44,7 +51,10 @@ describe('CableTemperatureUi', () => {
   let cableFacade: Partial<CableFacade> = {
     thermalSettings$ : of(thermalSettings),
     fetchedCableThermalSettingsOptions$ : of(opts),
-    fetchedCalculatedCa$: of(1.5)
+    fetchedCalculatedCa$: of(1.5),
+    updateDetailsValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void { },
+    temperatureWithOptionsSignal: signal<NumberWithOptions>({value: 15, options: defNumberOptions}),
+    overrideCaWithOptionsSignal: signal<ElectableNumberWithOptions>({value: 15, options: defNumberOptions, elected: false}),
   }
 
   beforeEach(async () => {

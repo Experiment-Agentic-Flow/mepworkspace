@@ -18,7 +18,7 @@ describe('HcuiSplitPrimaryDrawingFeatureStateService', () => {
   let takeoffOrchestratorFacade: TakeoffOrchestratorFacade;
   let drawingsFacade: DrawingsFacade;
 
-  beforeEach(async () => {
+  beforeEach(()=>{
     featureFlagsApi = MockService(FeatureFlagsApi, {
       featureFlagData$: EMPTY,
     });
@@ -42,7 +42,7 @@ describe('HcuiSplitPrimaryDrawingFeatureStateService', () => {
       selectedDrawing$: EMPTY,
     });
 
-    await TestBed.configureTestingModule({
+     TestBed.configureTestingModule({
       providers: [
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: AnnotationsFacade, useValue: annotationFacade },

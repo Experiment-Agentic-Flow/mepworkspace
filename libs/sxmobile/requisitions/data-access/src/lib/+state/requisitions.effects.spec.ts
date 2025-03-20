@@ -3,13 +3,14 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { EMPTY, of, ReplaySubject, throwError } from 'rxjs';
 import { HttpEventType, HttpResponse } from '@angular/common/http';
 import { MockService } from 'ng-mocks';
-import { SxmobileRequisitionsEffects } from "./requisitions.effects";
-import { SxmobileRequisitionsService } from "../services/requisitions.service";
-import { SxmobileRequisitionsFacade } from "@hcworkspace/sxmobile/requisitions/data-access";
-import { MOBILE_PROCUREMENT_BASE_URI } from "@hcworkspace/sxmobile/requisitions/tokens";
-import { mockRequisitions } from "../assets/constants/mock-requisition-items.const";
-import { Paginated, RequisitionDetails, RequisitionStatuses } from "@hcworkspace/sxmobile/requisitions/model";
+import { SxmobileRequisitionsEffects } from './requisitions.effects';
+import { SxmobileRequisitionsService } from '../services/requisitions.service';
+import { SxmobileRequisitionsFacade } from '@hcworkspace/sxmobile/requisitions/data-access';
+import { MOBILE_PROCUREMENT_BASE_URI } from '@hcworkspace/sxmobile/requisitions/tokens';
+import { mockRequisitions } from '../assets/constants/mock-requisition-items.const';
+import { Paginated, RequisitionDetails, RequisitionStatuses } from '@hcworkspace/sxmobile/requisitions/model';
 import * as RequisitionsActions from './requisitions.actions';
+import { Store } from '@ngrx/store';
 
 describe('SxmobileRequisitionsEffects', () => {
   let actions$: ReplaySubject<any>;
@@ -28,7 +29,15 @@ describe('SxmobileRequisitionsEffects', () => {
       getRequisitions() {
         return of([]);
       },
+      getRequisitionById() {
+        return of([]);
+      },
     };
+
+    const storeStub = {
+      select: () => EMPTY,
+      dispatch: () => {},
+    } as any;
 
     TestBed.configureTestingModule({
       imports: [],
@@ -37,6 +46,7 @@ describe('SxmobileRequisitionsEffects', () => {
         { provide: SxmobileRequisitionsFacade, useFactory: () => requisitionsFacadeStub },
         { provide: MOBILE_PROCUREMENT_BASE_URI, useFactory: () => 'http://mobile-procurement/v1' },
         { provide: SxmobileRequisitionsService, useFactory: () => serviceStub },
+        { provide: Store, useValue: storeStub },
         provideMockActions(() => actions$),
       ],
     });
@@ -121,6 +131,50 @@ describe('SxmobileRequisitionsEffects', () => {
 
       expect(service.getRequisitions).toHaveBeenCalledTimes(1);
       expect(result).toEqual(RequisitionsActions.loadRequisitionsFailure({ errorMessage: 'error' }));
+    });
+  });
+
+  describe('loadRequisitionById$', () => {
+    it('should fetch a requisition by ID and dispatch loadRequisitionByIdSuccess with requisition data', () => {
+      const response = { body: mockRequisitions[0] } as HttpResponse<RequisitionDetails>;
+
+      jest.spyOn(service, 'getRequisitionById').mockReturnValue(of(response));
+      let result;
+      effects.loadRequisitionById$.subscribe((action) => (result = action));
+
+      actions$.next(RequisitionsActions.loadRequisitionById({ id: '1' }));
+
+      expect(service.getRequisitionById).toHaveBeenCalledWith('1');
+      expect(result).toEqual(RequisitionsActions.loadRequisitionByIdSuccess({ requisition: mockRequisitions[0] }));
+    });
+
+    it('should return 204(NoContent) and dispatch loadRequisitionByIdSuccess with null', () => {
+      const response = {
+        status: 204,
+        statusText: 'NoContent',
+        ok: false,
+        type: HttpEventType.Response,
+      };
+
+      jest.spyOn(service, 'getRequisitionById').mockReturnValue(of(response as HttpResponse<RequisitionDetails>));
+      let result;
+      effects.loadRequisitionById$.subscribe((action) => (result = action));
+
+      actions$.next(RequisitionsActions.loadRequisitionById({ id: '1' }));
+
+      expect(service.getRequisitionById).toHaveBeenCalledWith('1');
+      expect(result).toEqual(RequisitionsActions.loadRequisitionByIdSuccess({ requisition: null }));
+    });
+
+    it('should dispatch loadRequisitionByIdFailure when the service throws an error', () => {
+      jest.spyOn(service, 'getRequisitionById').mockReturnValue(throwError('error'));
+      let result;
+      effects.loadRequisitionById$.subscribe((action) => (result = action));
+
+      actions$.next(RequisitionsActions.loadRequisitionById({ id: '1' }));
+
+      expect(service.getRequisitionById).toHaveBeenCalledWith('1');
+      expect(result).toEqual(RequisitionsActions.loadRequisitionByIdFailure({ errorMessage: 'error' }));
     });
   });
 });

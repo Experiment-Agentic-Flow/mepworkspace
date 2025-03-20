@@ -1,10 +1,11 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ImportOptions, ImportPopupComponent } from './import-popup.component';
 import { HttpClientModule } from '@angular/common/http';
-import { KeyboardEventKey, UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { KeyboardEventKey } from '../common/keyboard';
+import { UiCommonModule } from '../../ui-common.module';
 
 describe(ImportPopupComponent.name, () => {
   let component: ImportPopupComponent;
@@ -38,7 +39,7 @@ describe(ImportPopupComponent.name, () => {
   });
 
   it('onOk', () => {
-    //const spy = spyOn(component.close, 'emit');
+    //const spy = jest.spyOn(component.close, 'emit');
     const id = component.id + "-okButton";
     const button = fixture.nativeElement.querySelector("#" + id);
 
@@ -57,7 +58,7 @@ describe(ImportPopupComponent.name, () => {
   });
 
   it('onCancel', () => {
-    //const spy = spyOn(component.close, 'emit');
+    //const spy = jest.spyOn(component.close, 'emit');
     const id = component.id + "-cancelButton";
     const button = fixture.nativeElement.querySelector("#" + id);
     button.click();

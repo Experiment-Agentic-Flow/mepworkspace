@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { translocoScopeFactoryProvider } from '@hcworkspace/shared/utilities/transloco';
 
 export const featureScopeName = 'vendorweb3dSearchContentProvider';

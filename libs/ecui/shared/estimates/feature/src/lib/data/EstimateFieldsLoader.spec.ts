@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule, } from '@ngneat/transloco';
-import { DataType } from "@hcworkspace/ecui/utils-common";
-import { FieldInfo, ValueToText } from "@hcworkspace/ecui/utils-common";
-import { TemplateFieldInfo } from "@hcworkspace/ecui/utils-common";
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
+import { FieldInfo, ValueToText } from "@hcworkspace/ecui/utils-common-model";
+import { TemplateFieldInfo } from  '@hcworkspace/ecui/utils-common-model';
 import { EstimateFieldInfoTemplates } from '../data/EstimateFieldInfoTemplates';
 import { EstimateItem } from "../data/EstimateItem";
 import { EstimateFieldsLoader } from './EstimateFieldsLoader';

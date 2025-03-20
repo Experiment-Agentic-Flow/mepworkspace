@@ -14,6 +14,9 @@ export interface ContentListItem {
   /** Identifier of the item in relation to the source */
   sourceIdentifier?: string;
 
+  /** The order of the item in the list */
+  orderKey?: number;
+
   /** Set of additional properties relating to the item */
   itemProps: any;
 

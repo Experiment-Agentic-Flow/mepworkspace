@@ -6,7 +6,10 @@ export interface ContentHost { viewContainerRef: ViewContainerRef }
   * creating components and injecting them into the viewRef.
   * Any element attributed with this directive can have content loaded dynamically by using the angular ViewContainerRef.createComponent function.
  */
-@Directive({ selector: '[mepContentHost]' })
+@Directive({
+  selector: '[mepContentHost]',
+  standalone: false
+})
 export class ContentHostDirective implements ContentHost {
   constructor(public viewContainerRef: ViewContainerRef) { }
 }

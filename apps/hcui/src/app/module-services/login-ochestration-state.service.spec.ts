@@ -27,12 +27,8 @@ describe('LoginOrchestrationStateService', () => {
         sku: 'TEST_SKU',
         uuid: '111',
       }),
-      featureFlagData$: of({ TruEst_HCUI_ClearLocalStorage: true }),
     };
 
-    const featureFlagsApiStub = {     
-      featureFlagData$: of({ TruEst_HCUI_ClearLocalStorage: true }),
-    };
 
     TestBed.configureTestingModule({
       providers: [
@@ -40,7 +36,6 @@ describe('LoginOrchestrationStateService', () => {
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacadeStub },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: LicenseFacade, useFactory: () => licenseFacadeStub },
-        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApiStub },
       ],
     });
   });
@@ -80,19 +75,6 @@ describe('LoginOrchestrationStateService', () => {
     });
   });
 
-  describe('clearLocalStorage$', () => {
-    [true, false].forEach((value) => {
-      it(`should provide clearLocalStorage flag value from featureFlagsApi: value=${value}`, () => {
-        const facade = TestBed.inject(FeatureFlagsApi);
-        facade.featureFlagData$ = of({ TruEst_HCUI_ClearLocalStorage: value } as FeatureToggleData);
-
-        const subject = TestBed.inject(LoginOrchestrationStateService);
-        const emits = [];
-        subject.clearLocalStorage$.subscribe((e) => emits.push(e));
-        expect(emits[0]).toEqual(value);
-      });
-    });
-  });
   describe('subscriptionIdSKU$', () => {
     it('should provide the subscriptionIdSKU', () => {
       const subject = TestBed.inject(LoginOrchestrationStateService);

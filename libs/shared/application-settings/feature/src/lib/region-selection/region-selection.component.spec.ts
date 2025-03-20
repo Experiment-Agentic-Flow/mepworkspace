@@ -10,13 +10,14 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 
 import { ApplicationSettingsConfig, ApplicationSettingsConfigService, ApplicationSettingsFacade } from '@hcworkspace/shared/application-settings/data-access';
-import { ApplicationSettings, DiscriminatorIndustry, Region } from '@hcworkspace/shared/application-settings/model';
+import { ApplicationSettings, Region } from '@hcworkspace/shared/application-settings/model';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 
-import { StateService } from '../application-services/state.service';
 import { featureScopeName } from '../transloco.scope';
 import { RegionSelectionComponent } from './region-selection.component';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { signal } from '@angular/core';
+import { CustomerApi } from '@hcworkspace/shared/platform/mep-license/api';
 
 describe('RegionSelectionComponent', () => {
   let component: RegionSelectionComponent;
@@ -24,6 +25,11 @@ describe('RegionSelectionComponent', () => {
   let location: Location;
 
   beforeEach(() => {
+    const customerApiStub = {
+      get customer(){
+        return signal(null);
+      }
+    }
     const scopes = [];
     const translocoServiceStub: TranslocoService = {
       selectTranslate(key) {
@@ -82,14 +88,7 @@ describe('RegionSelectionComponent', () => {
       declarations: [RegionSelectionComponent, MockDirective(SpinnerDirective), MockComponent(NgSelectComponent)],
       providers: [
         { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
-        {
-          provide: StateService,
-          useFactory: () =>
-            MockService(StateService, {
-              customer$: of(<any>{ accountId: 'testId123' }),
-              hvacIndustryEnabled$: of(false),
-            }),
-        },
+        { provide: CustomerApi, useValue: customerApiStub },
         {
           provide: ApplicationSettingsFacade,
           useFactory: () =>
@@ -114,123 +113,10 @@ describe('RegionSelectionComponent', () => {
       const component = fixture.componentInstance;
       expect(component).toBeTruthy();
     });
-
-    it('should set selectedIndustries to an empty array if current industry has not been set', () => {
-      const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.applicationSettings$ = of({
-        region: 'UK',
-        selectedIndustries: null,
-        industry: null,
-      } as ApplicationSettings);
-
-      const fixture = TestBed.createComponent(RegionSelectionComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(component.applicationSettingsModel.selectedIndustries.length).toEqual(0);
-    });
-
-    it('should set selectedIndustries to the current industry if an industry has been set', () => {
-      const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.applicationSettings$ = of({
-        region: 'UK',
-        selectedIndustries: null,
-        industry: DiscriminatorIndustry.Electrical,
-      } as ApplicationSettings);
-
-      const fixture = TestBed.createComponent(RegionSelectionComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(component.applicationSettingsModel.selectedIndustries).toEqual([DiscriminatorIndustry.Electrical]);
-    });
-
-    it('should set selectedIndustries to the current industry if an industry has been set, when selectedIndustries=[]', () => {
-      const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.applicationSettings$ = of({
-        region: 'UK',
-        selectedIndustries: [],
-        industry: DiscriminatorIndustry.Electrical,
-      } as ApplicationSettings);
-
-      const fixture = TestBed.createComponent(RegionSelectionComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(component.applicationSettingsModel.selectedIndustries).toEqual([DiscriminatorIndustry.Electrical]);
-    });
-
-    it('should set selectedIndustries to all industries when the company data is setting up', () => {
-      const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-      appSettingsFacade.applicationSettings$ = of({
-        region: undefined,
-        selectedIndustries: [],
-        industry: undefined,
-      } as ApplicationSettings);
-
-      const router = TestBed.inject(Router);
-      jest.spyOn(router, 'url', 'get').mockReturnValue('/region');
-
-      const facadeSpy = jest.spyOn(appSettingsFacade, 'buildApplicationSettingsByRegion');
-
-      const fixture = TestBed.createComponent(RegionSelectionComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      component.onRegionSelectionFormSubmit({ preventDefault() {} });
-
-      expect(component.applicationSettingsModel.selectedIndustries).toEqual([DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.HVAC]);
-      expect(component.applicationSettingsModel.industry).toEqual(DiscriminatorIndustry.Electrical);
-      expect(facadeSpy).toHaveBeenCalledWith(component.applicationSettingsModel);
-    });
-
-    [
-      {
-        industry: DiscriminatorIndustry.Mechanical,
-        selectedIndustries: [DiscriminatorIndustry.Mechanical],
-        expectedIndustry: DiscriminatorIndustry.Mechanical,
-      },
-      {
-        industry: DiscriminatorIndustry.HVAC,
-        selectedIndustries: [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.HVAC],
-        expectedIndustry: DiscriminatorIndustry.HVAC,
-      },
-      {
-        industry: DiscriminatorIndustry.Mechanical,
-        selectedIndustries: [DiscriminatorIndustry.Electrical],
-        expectedIndustry: DiscriminatorIndustry.Electrical,
-      },
-      {
-        industry: null,
-        selectedIndustries: [DiscriminatorIndustry.Mechanical, DiscriminatorIndustry.Electrical],
-        expectedIndustry: DiscriminatorIndustry.Mechanical,
-      },
-      {
-        industry: undefined,
-        selectedIndustries: [DiscriminatorIndustry.HVAC, DiscriminatorIndustry.Electrical],
-        expectedIndustry: DiscriminatorIndustry.HVAC,
-      },
-    ].forEach((testData) => {
-      it('onRegionSelectionFormSubmit should make sure applicationSettingsModel.industry is one of selectedIndustries', () => {
-        const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-        const facadeSpy = jest.spyOn(appSettingsFacade, 'buildApplicationSettingsByRegion');
-
-        const fixture = TestBed.createComponent(RegionSelectionComponent);
-        const component = fixture.componentInstance;
-        fixture.detectChanges();
-
-        component.applicationSettingsModel.region = 'UK';
-        component.applicationSettingsModel.industry = testData.industry;
-        component.applicationSettingsModel.selectedIndustries = testData.selectedIndustries;
-        component.onRegionSelectionFormSubmit({ preventDefault() {} });
-
-        component.applicationSettingsModel.industry = testData.expectedIndustry;
-        expect(facadeSpy).toHaveBeenCalledWith(component.applicationSettingsModel);
-      })
-    });
   });
 
-  describe('in Insert mode', () => {
+
+    describe('in Insert mode', () => {
     it('should create', () => {
       const fixture = TestBed.createComponent(RegionSelectionComponent);
       const component = fixture.componentInstance;
@@ -239,6 +125,8 @@ describe('RegionSelectionComponent', () => {
     });
 
     it('should set applicationSettingsModel default values on init when the customer is set', () => {
+      const customerApi = TestBed.inject(CustomerApi);
+      jest.spyOn(customerApi, 'customer').mockImplementation(signal(<any>{ accountId: 'testId123' }));
       const fixture = TestBed.createComponent(RegionSelectionComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
@@ -247,12 +135,11 @@ describe('RegionSelectionComponent', () => {
       expect(component.applicationSettingsModel.regionSettings).toBeNull();
       expect(component.applicationSettingsModel.region).toBeNull();
       expect(component.applicationSettingsModel.tenant).toEqual('testId123');
-      expect(component.applicationSettingsModel.selectedIndustries).toEqual([]);
     });
 
     it('should set applicationSettingsModel default values on init when the customer is not set', () => {
-      const stateService = TestBed.inject(StateService);
-      stateService.customer$ = of(null);
+      const customerApi = TestBed.inject(CustomerApi);
+      jest.spyOn(customerApi, 'customer').mockImplementation(signal(null));
 
       const fixture = TestBed.createComponent(RegionSelectionComponent);
       const component = fixture.componentInstance;
@@ -262,7 +149,6 @@ describe('RegionSelectionComponent', () => {
       expect(component.applicationSettingsModel.regionSettings).toBeNull();
       expect(component.applicationSettingsModel.region).toBeNull();
       expect(component.applicationSettingsModel.tenant).toBeNull();
-      expect(component.applicationSettingsModel.selectedIndustries).toEqual([]);
     });
 
     it('should populate region options on init', () => {
@@ -356,7 +242,7 @@ describe('RegionSelectionComponent', () => {
   describe('in Edit mode', () => {
     beforeEach(() => {
       const appSettingsFacadeStub = {
-        applicationSettings$: of({ region: 'US', industry: 'Mechanical' } as ApplicationSettings),
+        applicationSettings$: of({ region: 'US' } as ApplicationSettings),
         isApplicationSettingsPending$: of(false),
       };
 
@@ -386,24 +272,7 @@ describe('RegionSelectionComponent', () => {
 
     it('should set applicationSettingsModel default values on init when in edit mode', () => {
       expect(component.applicationSettingsModel.region).toEqual('US');
-      expect(component.applicationSettingsModel.industry).toEqual('Mechanical');
     });
-  });
-
-  it('should set estimationSettings from ApplicationSettings state', () => {
-    const appSettingsFacade = TestBed.inject(ApplicationSettingsFacade);
-    appSettingsFacade.applicationSettings$ = of({
-      region: 'UK',
-      selectedIndustries: null,
-      industry: DiscriminatorIndustry.Electrical,
-      estimationSettings: { wbsForestId: 'forestId1'}
-    } as ApplicationSettings);
-
-    const fixture = TestBed.createComponent(RegionSelectionComponent);
-    const component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    expect(component.applicationSettingsModel.estimationSettings).toEqual({ wbsForestId: 'forestId1'});
   });
 
   describe('In Progress', () => {
@@ -450,6 +319,19 @@ describe('RegionSelectionComponent', () => {
       component.initRegions();
 
       expect(component.regions).toEqual(expectedPairs);
+    });
+  });
+
+  describe('onRegionSelectionFormSubmit', () => {
+    it('should set isEditMode', () => {
+      fixture = TestBed.createComponent(RegionSelectionComponent);
+      component = fixture.componentInstance;
+
+      component.onRegionSelectionFormSubmit({
+        preventDefault: () => {},
+      });
+
+      expect(component.applicationSettingsModel.isEditMode).toEqual(component.isEditOrReset);
     });
   });
 });

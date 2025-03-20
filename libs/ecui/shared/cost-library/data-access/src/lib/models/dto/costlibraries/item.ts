@@ -28,11 +28,6 @@ export class ItemDto {
     workBreakDownIds: { [wbsTypeCode: string] : string; };
     isDeleted: boolean;
     isTaxable: boolean;
-
-    static removeCostCenterFromCostKey(key: string): string {
-        const tokens = key.split('@');
-        return tokens[0];
-    }
 }
 
 export enum ItemFieldNames {

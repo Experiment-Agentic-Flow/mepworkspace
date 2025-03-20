@@ -1,6 +1,6 @@
 <div class="flexRowContainer w-100 m-0 p-0">
   <div id="libraries-title" class="flexRowStatic m-0">
-    <combo-title title="{{ 'projects.title' | transloco }}" isSearchIconVisible="true" style="width: 100%">
+    <combo-title *ngIf="!showTitleInTitleBar" title="{{ 'projects.title' | transloco }}" isSearchIconVisible="true" style="width: 100%">
     </combo-title>
   </div>
   <div class="flexRowFill flexRowContainer m-3" style="background-color: white">

@@ -1,22 +1,20 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DrawingsFacade, VersionDrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing, LinkedDrawingItem, VersionDrawingRequestStatus } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, LinkedDrawingItem } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { provideTranslocoLocale, TranslocoLocaleModule, TranslocoLocaleService } from '@ngneat/transloco-locale';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { provideTranslocoLocale, TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { Guid } from 'guid-typescript';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ExtendedDrawing } from '../../models/extended-drawing';
 import { NewVersionDrawingsGridComponent } from '../new-version-drawings/new-version-drawings-grid.component';
-import { VersionDrawingsFailuresDialogComponent } from '../version-drawings-failures-dialog/version-drawings-failures-dialog.component';
 import { VersionDrawingsLinkedGridComponent } from '../version-drawings-linked-grid/version-drawings-linked-grid.component';
-import { VersionDrawingsProgressDialogComponent } from '../version-drawings-progress-dialog/version-drawings-progress-dialog.component';
 import { VersionDrawingsSelectionGridComponent } from '../version-drawings-selection-grid/version-drawings-selection-grid.component';
 import { VersionDrawingsLinkComponent } from './version-drawings-link.component';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { Guid } from 'guid-typescript';
-import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { version } from 'os';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { signal } from '@angular/core';
 
 describe('VersionDrawingsLinkComponent', () => {
   let component: VersionDrawingsLinkComponent;
@@ -24,6 +22,7 @@ describe('VersionDrawingsLinkComponent', () => {
   let drawingsFacade: DrawingsFacade;
   let versionDrawingsFacade: VersionDrawingsFacade;
   let estimatesApi: EstimatesApi;
+  let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(async () => {
     drawingsFacade = MockService(DrawingsFacade, {
@@ -38,12 +37,16 @@ describe('VersionDrawingsLinkComponent', () => {
       selectedEstimateId$: of('estimate-id'),
     } as EstimatesApi;
 
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: jest.fn().mockReturnValue(signal(false)),
+    });
+
     await TestBed.configureTestingModule({
       declarations: [
         VersionDrawingsLinkComponent,
         MockComponent(NewVersionDrawingsGridComponent),
         MockComponent(VersionDrawingsSelectionGridComponent),
-        MockComponent(VersionDrawingsLinkedGridComponent),        
+        MockComponent(VersionDrawingsLinkedGridComponent),
       ],
       imports: [
         TranslocoTestingModule.forRoot({
@@ -59,6 +62,7 @@ describe('VersionDrawingsLinkComponent', () => {
         { provide: DrawingsFacade, useFactory: () => drawingsFacade },
         { provide: VersionDrawingsFacade, useFactory: () => versionDrawingsFacade },
         { provide: EstimatesApi, useFactory: () => estimatesApi },
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
         provideTranslocoLocale(),
       ],
     }).compileComponents();
@@ -69,7 +73,7 @@ describe('VersionDrawingsLinkComponent', () => {
     component = fixture.componentInstance;
     fixture.detectChanges();
 
-    spyOn(component.close, 'emit');
+    jest.spyOn(component.close, 'emit');
   }
 
   it('should create', () => {
@@ -122,10 +126,10 @@ describe('VersionDrawingsLinkComponent', () => {
       ]);
     });
 
-    it(`should filter avaliableNewDrawings by removing items that are version greater than 1`, () => {
+    it(`should filter availableNewDrawings by removing items that are version greater than 1`, () => {
       createComponent();
       const drawingsFacade = TestBed.inject(DrawingsFacade);
-      component.selectedDrawings = [<any>{ id: '1' }, ];
+      component.selectedDrawings = [<any>{ id: '1' }];
       drawingsFacade.currentActiveDrawings$ = of(<any>[
         { id: '1', isDigitalDrawing: true, hasAnnotations: false },
         { id: '2', isDigitalDrawing: true, hasAnnotations: false },
@@ -155,16 +159,16 @@ describe('VersionDrawingsLinkComponent', () => {
   describe('copyAnnotationsToNewVersions', () => {
     it('should start the orchestration process with an array of requests created from the selected linked items and emit copyingAnnotations', () => {
       const translocoService = TestBed.inject(TranslocoService);
-      spyOn(translocoService,'translate');
-      Guid.create = jasmine.createSpy().and.returnValue('correlationId');
+      jest.spyOn(translocoService, 'translate');
+      Guid.create = jest.fn().mockName('Guid.create').mockReturnValue('correlationId');
       createComponent();
-      spyOn(component.copyingAnnotations, 'emit');
+      jest.spyOn(component.copyingAnnotations, 'emit');
       component.estimateId = 'estimate-id';
       component.selectedLinkedDrawings = <any>[
         { currentDrawing: <any>{ id: '1234', name: 'current_drawing_1' }, newDrawing: <any>{ id: '567' } },
         { currentDrawing: <any>{ id: '5678', name: 'current_drawing_2' }, newDrawing: <any>{ id: '91011' } },
       ];
-      const orchestrateCopyAnnotationsSpy = spyOn(versionDrawingsFacade, 'orchestrateCopyAnnotations');
+      const orchestrateCopyAnnotationsSpy = jest.spyOn(versionDrawingsFacade, 'orchestrateCopyAnnotations');
 
       component.copyAnnotationsToNewVersions();
       expect(orchestrateCopyAnnotationsSpy).toHaveBeenCalledWith([
@@ -175,7 +179,8 @@ describe('VersionDrawingsLinkComponent', () => {
           revisedDrawingId: '567',
           transformMatrix: null,
           estimateId: 'estimate-id',
-          status: null
+          status: null,
+          useServiceEndpoint: false,
         },
         {
           correlationId: 'correlationId',
@@ -185,18 +190,19 @@ describe('VersionDrawingsLinkComponent', () => {
           transformMatrix: null,
           estimateId: 'estimate-id',
           status: null,
+          useServiceEndpoint: false,
         },
       ]);
       expect(component.copyingAnnotations.emit).toHaveBeenCalledWith(2);
     });
 
-    it('should do nothing if no drawing have been chosen for linking', () => {     
-      Guid.create = jasmine.createSpy().and.returnValue('correlationId');
+    it('should do nothing if no drawing have been chosen for linking', () => {
+      Guid.create = jest.fn().mockName('Guid.create').mockReturnValue('correlationId');
       createComponent();
-      spyOn(component.copyingAnnotations, 'emit');
+      jest.spyOn(component.copyingAnnotations, 'emit');
       component.estimateId = 'estimate-id';
-      component.selectedLinkedDrawings = <any>[ ];
-      const orchestrateCopyAnnotationsSpy = spyOn(versionDrawingsFacade, 'orchestrateCopyAnnotations');
+      component.selectedLinkedDrawings = <any>[];
+      const orchestrateCopyAnnotationsSpy = jest.spyOn(versionDrawingsFacade, 'orchestrateCopyAnnotations');
 
       component.copyAnnotationsToNewVersions();
       expect(orchestrateCopyAnnotationsSpy).not.toHaveBeenCalled();
@@ -207,7 +213,7 @@ describe('VersionDrawingsLinkComponent', () => {
   describe('onCurrentDrawingSelected', () => {
     it('should set the current selected Drawing', () => {
       createComponent();
-      spyOn(component, 'addLinkedDrawingItem').and.returnValue();
+      jest.spyOn(component, 'addLinkedDrawingItem').mockReturnValue();
 
       component.onCurrentDrawingSelected(<any>{ id: '5678' });
 
@@ -218,7 +224,7 @@ describe('VersionDrawingsLinkComponent', () => {
   describe('onNewDrawingLinkClicked', () => {
     it('should set the new selected Drawing only if a current drawing has already been selected', () => {
       createComponent();
-      spyOn(component, 'addLinkedDrawingItem').and.returnValue();
+      jest.spyOn(component, 'addLinkedDrawingItem').mockReturnValue();
       component.selectedCurrentDrawing = <any>{ id: '1234' };
 
       component.onNewDrawingLinkClicked(<any>{ id: '5678' });
@@ -228,7 +234,7 @@ describe('VersionDrawingsLinkComponent', () => {
 
     it('should not set the new selected Drawing if a current drawing has not already been selected', () => {
       createComponent();
-      spyOn(component, 'addLinkedDrawingItem').and.returnValue();
+      jest.spyOn(component, 'addLinkedDrawingItem').mockReturnValue();
       component.selectedCurrentDrawing = null;
 
       component.onNewDrawingLinkClicked(<any>{ id: '5678' });
@@ -319,7 +325,7 @@ describe('VersionDrawingsLinkComponent', () => {
   describe('ngOnDestroy', () => {
     it('should unsubscribe from all subscriptions', () => {
       createComponent();
-      spyOn(component.unsubscribe$, 'next');
+      jest.spyOn(component.unsubscribe$, 'next');
       component.ngOnDestroy();
 
       expect(component.unsubscribe$.next).toHaveBeenCalled();

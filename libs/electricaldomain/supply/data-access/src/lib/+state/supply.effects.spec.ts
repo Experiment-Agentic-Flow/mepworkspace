@@ -6,12 +6,12 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jasmine-marbles';
 import { Observable, throwError } from 'rxjs';
 import { SupplyDataAccessConfig } from '../config/supply.config';
-
 import * as SupplyActions from './supply.actions';
 import { SupplyEffects } from './supply.effects';
 import { SupplyService } from './supply.services';
 import { SupplyEntity } from './supply.models';
 import { SupplyFacade } from './supply.facade';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 
 describe('SupplyEffects', () => {
@@ -28,7 +28,16 @@ describe('SupplyEffects', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [HttpClientModule],
+      imports: [
+        HttpClientModule,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        })
+      ],
       providers: [provideMockActions(() => actions$), 
                  provideMockStore(), 
                  SupplyDataAccessConfig,        

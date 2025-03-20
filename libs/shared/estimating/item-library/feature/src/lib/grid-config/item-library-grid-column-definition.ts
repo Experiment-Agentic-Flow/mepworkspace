@@ -75,6 +75,7 @@ export class ItemLibraryGridColumnDefinition {
           message: this.translocoService.translate(`${featureScopeName}.columns.description.requiredError`),
         }),
       ],
+      allowHiding: false,
     });
   }
 
@@ -119,11 +120,11 @@ export class ItemLibraryGridColumnDefinition {
       dataType: 'number',
       cellTemplate: 'precisionTwoCell',
       headerCellTemplate: 'currencyHeaderCell',
-      editorOptions: { format: '#0.00', step: 0, showClearButton: false, min: 0 },
+      editorOptions: { format: '#0.00', step: 0, showClearButton: false },
       validationRules: [
         createRangeRule({
           min: 0.0,
-          max: 99999.0,
+          max: 999999999999.0,
           message: `${this.translocoService.translate(`${featureScopeName}.columns.price.maxRangeError`)}`,
         }),
       ],
@@ -132,6 +133,7 @@ export class ItemLibraryGridColumnDefinition {
         // Math.floor is used to avoid floating point arithmetic errors
         newData.itemProps.netPrice = Math.floor(value * currentRowData.itemProps.discountMultiplier * 100) / 100;
       },
+      allowHiding: false,
     });
   }
 
@@ -143,12 +145,12 @@ export class ItemLibraryGridColumnDefinition {
       dataField: 'itemProps.discountMultiplier',
       dataType: 'number',
       cellTemplate: 'precisionThreeCell',
-      editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+      editorOptions: { format: '#0.000', step: 0, showClearButton: false },
       validationRules: [
         createRangeRule({
           min: 0.0,
-          max: 99999.0,
-          message: `${this.translocoService.translate(`${featureScopeName}.columns.discountMultiplier.minRangeError`)}`,
+          max: 10.0,
+          message: `${this.translocoService.translate(`${featureScopeName}.columns.discountMultiplier.maxRangeError`)}`,
         }),
       ],
       setCellValue: (newData, value, currentRowData) => {
@@ -156,6 +158,7 @@ export class ItemLibraryGridColumnDefinition {
         // Math.floor is used to avoid floating point arithmetic errors
         newData.itemProps.netPrice = Math.floor(value * currentRowData.itemProps.unitPrice * 100) / 100;
       },
+      allowHiding: false,
     });
   }
 
@@ -168,12 +171,11 @@ export class ItemLibraryGridColumnDefinition {
       dataType: 'number',
       cellTemplate: 'precisionTwoCell',
       headerCellTemplate: 'currencyHeaderCell',
-      editorOptions: { format: '#0.00', step: 0, showClearButton: false, min: 0 },
+      editorOptions: { format: '#0.00', step: 0, showClearButton: false },
       validationRules: [
         createRangeRule({
           min: 0.0,
-          max: 99999.0,
-          message: `${this.translocoService.translate(`${featureScopeName}.columns.netPrice.maxRangeError`)}`,
+          message: `${this.translocoService.translate(`${featureScopeName}.columns.netPrice.minRangeError`)}`,
         }),
       ],
       setCellValue: (newData, value, currentRowData) => {
@@ -187,6 +189,7 @@ export class ItemLibraryGridColumnDefinition {
           newData.itemProps.unitPrice = value;
         }
       },
+      allowHiding: false,
     });
   }
 
@@ -198,6 +201,7 @@ export class ItemLibraryGridColumnDefinition {
       dataField: 'itemProps.priceQuantity',
       dataType: 'number',
       editorOptions: { step: 0, showClearButton: false, min: 1 },
+      allowHiding: false,
     });
   }
 
@@ -209,7 +213,7 @@ export class ItemLibraryGridColumnDefinition {
       cellTemplate: 'precisionThreeCell',
       dataField: 'itemProps.laborHours',
       dataType: 'number',
-      editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+      editorOptions: { format: '#0.000', step: 0, showClearButton: false },
       validationRules: [
         createRangeRule({
           min: 0.0,
@@ -217,6 +221,7 @@ export class ItemLibraryGridColumnDefinition {
           message: `${this.translocoService.translate(`${featureScopeName}.columns.laborHours.maxRangeError`)}`,
         }),
       ],
+      allowHiding: false,
     });
   }
 
@@ -228,7 +233,7 @@ export class ItemLibraryGridColumnDefinition {
       cellTemplate: 'precisionThreeCell',
       dataField: 'itemProps.labor2Hours',
       dataType: 'number',
-      editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+      editorOptions: { format: '#0.000', step: 0, showClearButton: false },
       validationRules: [
         createRangeRule({
           min: 0.0,
@@ -247,7 +252,7 @@ export class ItemLibraryGridColumnDefinition {
       cellTemplate: 'precisionThreeCell',
       dataField: 'itemProps.labor3Hours',
       dataType: 'number',
-      editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+      editorOptions: { format: '#0.000', step: 0, showClearButton: false },
       validationRules: [
         createRangeRule({
           min: 0.0,
@@ -266,7 +271,7 @@ export class ItemLibraryGridColumnDefinition {
       cellTemplate: 'precisionThreeCell',
       dataField: 'itemProps.necaNormal',
       dataType: 'number',
-      editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+      editorOptions: { format: '#0.000', step: 0, showClearButton: false },
       validationRules: [
         createRangeRule({
           min: 0.0,
@@ -285,7 +290,7 @@ export class ItemLibraryGridColumnDefinition {
       cellTemplate: 'precisionThreeCell',
       dataField: 'itemProps.necaDifficult',
       dataType: 'number',
-      editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+      editorOptions: { format: '#0.000', step: 0, showClearButton: false },
       validationRules: [
         createRangeRule({
           min: 0.0,
@@ -304,7 +309,7 @@ export class ItemLibraryGridColumnDefinition {
       cellTemplate: 'precisionThreeCell',
       dataField: 'itemProps.necaVeryDifficult',
       dataType: 'number',
-      editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+      editorOptions: { format: '#0.000', step: 0, showClearButton: false },
       validationRules: [
         createRangeRule({
           min: 0.0,
@@ -323,6 +328,7 @@ export class ItemLibraryGridColumnDefinition {
       dataField: 'itemProps.laborQuantity',
       dataType: 'number',
       editorOptions: { step: 0, showClearButton: false, min: 1 },
+      allowHiding: false
     });
   }
 
@@ -345,6 +351,7 @@ export class ItemLibraryGridColumnDefinition {
         displayExpr: 'text',
         valueExpr: 'key',
       },
+      allowHiding: false,
     });
   }
 }

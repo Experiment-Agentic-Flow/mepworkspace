@@ -5,13 +5,6 @@ import { PanelToolbarItem } from './panel-toolbar.component';
 export class PanelToolbarHelper {
     constructor(public items: PanelToolbarItem[]) {
     }
-/*
-    changeView(isEstimateItemView: boolean, isTakeoffView: boolean) {
-        this.panelToolbarItemFilter.disabled = ! (isEstimateItemView && ! isTakeoffView);
-        this.panelToolbarItemGroupSort.disabled = ! (isEstimateItemView && ! isTakeoffView);
-        this.panelToolbarItemTakeoffCalc.disabled = ! (isEstimateItemView && isTakeoffView);
-    }
-*/
     updateItemTexts(prefix: string, translation: TranslocoService) {
       this.items.forEach(pti => {
         let nameKey = pti.translateKey ? pti.translateKey : pti.name;
@@ -74,35 +67,4 @@ export class PanelToolbarHelper {
         const item = this.items.firstOrDefault(it => it.selected);
         if (item) item.selected = false;
     }
-/*
-    get panelToolbarItemEstimateInfo(): PanelToolbarItem {
-        return this.items[0];
-    }
-    get panelToolbarItemEstimateWbs(): PanelToolbarItem {
-        return this.items[1];
-    }
-    get panelToolbarItemGroupSort(): PanelToolbarItem {
-        return this.items[2];
-    }
-    get panelToolbarItemFilter(): PanelToolbarItem {
-        return this.items[3];
-    }
-    get panelToolbarItemTakeoffCalc(): PanelToolbarItem {
-        return this.items[4];
-    }
-    get panelToolbarItemChangeHistory(): PanelToolbarItem {
-        return this.items[5];
-    }
-    get panelToolbarItemAlternate(): PanelToolbarItem {
-        return this.items[6];
-    }
-
-    get activeTakeoffPanel(): boolean {
-        return (
-          this.panelToolbarItemTakeoffCalc.visible &&
-          this.panelToolbarItemTakeoffCalc.selected &&
-          !this.panelToolbarItemTakeoffCalc.disabled
-        );
-    }
-    */
 }

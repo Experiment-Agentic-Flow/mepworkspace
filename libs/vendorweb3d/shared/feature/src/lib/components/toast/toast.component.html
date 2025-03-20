@@ -1,8 +1,9 @@
 <div
   class="custom-toast"
   [ngClass]="{
-    'error-toast': toastConfig.mode === 'error',
-    'success-toast': toastConfig.mode === 'success',
+    'error-toast': toastConfig.mode === toastMode.Error,
+    'success-toast': toastConfig.mode === toastMode.Success,
+    'warning-toast': toastConfig.mode === toastMode.Warning,
   }"
   [ngStyle]="{ width: toastConfig.width }"
 >

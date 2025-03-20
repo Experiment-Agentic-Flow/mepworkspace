@@ -11,7 +11,10 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockModule, MockService } from 'ng-mocks';
 import { SymbolPointCreateComponent } from './symbol-point-create.component';
 
-@Directive({ selector: '[mepUniqueItemName]' })
+@Directive({
+  selector: '[mepUniqueItemName]',
+  standalone: false
+})
 class UniqueItemNameStubDirective {
   @Input('mepUniqueItemName') originalName;
   @Input('sourceListToCompare') sourceList$;

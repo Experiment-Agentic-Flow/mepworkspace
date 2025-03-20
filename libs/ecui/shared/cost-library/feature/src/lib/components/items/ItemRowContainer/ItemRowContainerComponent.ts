@@ -1,6 +1,6 @@
 import { Component, Input, ViewChild, Output, EventEmitter, OnChanges, OnDestroy, SimpleChanges, ElementRef } from '@angular/core';
 import { Expanded } from '../ItemsContainer/ItemsContainerComponent';
-import { Wbs as WbsItem, WbsHierarchy, WbsType as WbsTypeVM } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { WbsHierarchy } from '../../../item-row';
 import { ItemRow, GrandCostItem, Item, RecalcedChanges, ItemUpdate } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { Subject, Observable, Subscription } from 'rxjs';
 import { LibraryData as LibraryDataVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -20,10 +20,9 @@ import {
   SnackbarEntryActionType,
   SnackbarEntryMessageType,
   SnackbarService,
-  TrackableChangeUpdate,
   BsComponentModalComponent,
 } from '@hcworkspace/ecui/ui-common';
-import { RowHelperColors, RowHelper, FieldUtils, nameof } from '@hcworkspace/ecui/utils-common';
+import { RowHelperColors, RowHelper, FieldUtils, nameof, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { ChooseCrewComponent, ChooseCrewResult, LabEqAllData } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { LabEqCrewDto, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
@@ -33,6 +32,7 @@ import { LabEqCrewDto, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-da
   selector: 'item-row-container',
   templateUrl: './ItemRowContainerComponent.html',
   styleUrls: ['./ItemRowContainerComponent.scss'],
+  standalone: false
 })
 export class ItemRowContainerComponent implements OnChanges, OnDestroy {
   //private itemUpdateSub: any;
@@ -93,7 +93,7 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
   private _flatWbsTypes: WbsHierarchy[] = [];
   private _wbsHierarchies: WbsHierarchy[] = [];
 
-  get selectedHierWbsTypes(): WbsHierarchy[] {
+  get selectedWbsHierarchies(): WbsHierarchy[] {
     this._wbsHierarchies = [];
 
     if (!this.selectedChipWbsHierarchies) 

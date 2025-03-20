@@ -113,10 +113,5 @@
   "selectProject": "Selecteer project",
   "createNewProject": "Nieuw project aanmaken",
   "changeAssociatedProject": "Gekoppeld project wijzigen",
-  "notInvitedToProject": "Niet uitgenodigd voor project",
-  "projectUnavailable": {
-    "title": "Project niet beschikbaar",
-    "message": "Het project van deze job is niet langer beschikbaar omdat het is verwijderd in Trimble Connect.<br><br> U kunt <b>deze job naar een ander project verplaatsen</b> door de job te bewerken.",
-    "okButtonMessage": "OK, ik begrijp het"
-  }
+  "notInvitedToProject": "Niet uitgenodigd voor project"
 }

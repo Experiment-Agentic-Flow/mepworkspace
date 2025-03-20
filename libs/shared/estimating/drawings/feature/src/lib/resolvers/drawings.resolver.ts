@@ -4,7 +4,7 @@ import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { DrawingsFacade, drawingsLoadError, drawingsLoaded } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Actions, ofType } from '@ngrx/effects';
 import { Observable, merge, of, throwError } from 'rxjs';
-import { filter, switchMap, take } from 'rxjs/operators';
+import { switchMap, take } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 
 @Injectable({
@@ -20,22 +20,10 @@ export class DrawingsResolver {
   ) {}
 
   resolve(): Observable<boolean> {
-    let selectedEstimateId;
-
     this.stateService.selectedEstimateId$.pipe(take(1)).subscribe((estimateId) => {
-      selectedEstimateId = estimateId;
       this.drawingsFacade.loadAll(estimateId);
       this.autocountApi.loadDoneAIDetectionsForEstimate(estimateId);
     });
-
-    this.drawingsFacade.loaded$
-      .pipe(
-        filter((x) => x === true),
-        take(1)
-      )
-      .subscribe((_) => {
-        this.drawingsFacade.getDrawingsWithAnnotations(selectedEstimateId);
-      });
 
     const waitForResolver = this.router.getCurrentNavigation().extras?.state?.waitForResolver ?? false;
     if (!waitForResolver) {

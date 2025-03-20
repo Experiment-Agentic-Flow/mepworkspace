@@ -7,6 +7,7 @@ import {
   GetSession,
   MepAuthenticateActionTypes,
   MepAuthenticateFacade,
+  SessionToken,
   TokenParserService,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import * as ApplicationSettingsActionTypes from '@hcworkspace/shared/application-settings/data-access';
@@ -24,22 +25,22 @@ import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { getBrowserCultureLang } from '@ngneat/transloco';
 
 describe('LoginOrchestrationEffects', () => {
-  let actions$: Observable<any>;
+  let actions$: Observable<unknown>;
 
   beforeEach(() => {
-    const router: Router = {
-      navigate: () => {},
-    } as any;
+    const router: Partial<Router> = {
+      navigate: () => Promise.resolve(true),
+    };
 
-    const customerFacadeStub = <any>{
+    const customerFacadeStub: Partial<CustomerFacade> = {
       customer$: EMPTY,
     };
 
-    const authenticateFacadeStub = {
+    const authenticateFacadeStub: Partial<MepAuthenticateFacade> = {
       logout: () => {},
-    } as any;
+    };
 
-    const licenseFacadeStub: LicenseFacade = <any>{
+    const licenseFacadeStub: Partial<LicenseFacade> = {
       license$: EMPTY,
     };
 
@@ -96,13 +97,22 @@ describe('LoginOrchestrationEffects', () => {
   });
 
   it('should dispatch CheckoutLicense on CustomerActions.CustomerSelected action', () => {
-    const customer = { accountId: '1234' } as any;
+    const customer: Customer = {
+      accountId: '1234',
+      accountName: 'foo',
+      expiration: '',
+      sku: '',
+      uuid: '',
+      productName: '',
+      ebsAccountNumber: '',
+      licenseType: LicenseType.EmsPooled,
+    };
     const customerFacade: CustomerFacade = TestBed.inject(CustomerFacade);
     customerFacade.customer$ = of(customer);
 
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
-    actions$ = hot('a', { a: CustomerActions.CustomerSelected(customer) });
+    actions$ = hot('a', { a: CustomerActions.CustomerSelected({ customer }) });
 
     expect(subject.loadLicense$).toBeObservable(
       hot('a', { a: LicenseActions.loadLicense({ customerId: customer.accountId, licenseType: customer.licenseType }) })
@@ -111,11 +121,15 @@ describe('LoginOrchestrationEffects', () => {
 
   it('should dispatch CustomerSelected on newCustomerSelection action', () => {
     const customer: Customer = {
-      id: '123',
-      name: 'foo',
+      accountId: '123',
+      accountName: 'foo',
+      expiration: '',
+      sku: '',
+      uuid: '',
+      productName: '',
       ebsAccountNumber: '',
       licenseType: LicenseType.EmsPooled,
-    } as any;
+    };
     const effects = TestBed.inject(LoginOrchestrationEffects);
 
     actions$ = hot('a', { a: LicenseActions.newCustomerSelection({ customer }) });
@@ -173,11 +187,11 @@ describe('LoginOrchestrationEffects', () => {
   describe('sendGainSightInfo$', () => {
     it(`should setup the Gainsight with customer details when customer available`, () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-      mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
+      mepAuthenticateFacade.sessionToken$ = of(<SessionToken>{ uuid: 'uuid', email: 'email', name: 'name' });
       const licenseFacade = TestBed.inject(LicenseFacade);
-      licenseFacade.license$ = of(<any>{ productSku: 'productSku' });
+      licenseFacade.license$ = of(<TrimbleLicense>{ productSku: 'productSku' });
       const customerFacade = TestBed.inject(CustomerFacade);
-      customerFacade.customer$ = of(<any>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' });
+      customerFacade.customer$ = of(<Customer>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' });
       const aptrinsicService = TestBed.inject(AptrinsicService);
       jest.spyOn(aptrinsicService, 'aptrinsicIdentify');
       const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
@@ -212,7 +226,7 @@ describe('LoginOrchestrationEffects', () => {
 
     it(`should setup the Gainsight without customer details when no customer`, () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-      mepAuthenticateFacade.sessionToken$ = of(<any>{ uuid: 'uuid', email: 'email', name: 'name' });
+      mepAuthenticateFacade.sessionToken$ = of(<SessionToken>{ uuid: 'uuid', email: 'email', name: 'name' });
       const licenseFacade = TestBed.inject(LicenseFacade);
       licenseFacade.license$ = of(null);
       const customerFacade = TestBed.inject(CustomerFacade);

@@ -10,6 +10,7 @@ import { HcuiTakeoffLibraryFeatureStateService } from '../../application-service
   templateUrl: './library-takeoff-search.component.html',
   styleUrls: ['./library-takeoff-search.component.scss'],
   providers: [LibraryTakeoffSearchFacade],
+  standalone: false
 })
 export class LibraryTakeoffSearchComponent implements OnInit, OnDestroy {
   @Input() isAutoFittingsEnabled = false;

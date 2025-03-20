@@ -9,9 +9,9 @@ Scenario: Delete a Takeoff Item that does not have annotations linked
   And clicks on delete icon and click  Yes Delete button in the prompt
   Then the delete confirmation toast should be displayed
 
-  Examples: 
-    | regionIndustry | unitOfMeasure                | 
-    | LcQaVenkat     | Imperial (feet, inches)      |
+Examples:
+  | regionIndustry | unitOfMeasure           |
+  | LcQaVenkat     | Imperial (feet, inches) |
 
 Scenario: Delete a Takeoff Item that has annotations linked
   Given the estimator for <regionIndustry> has logged in
@@ -21,7 +21,7 @@ Scenario: Delete a Takeoff Item that has annotations linked
   Then the delete confirmation toast should be displayed
   And the annotation linked to the Count quantity field should be deleted
 
-  Examples: 
-    | regionIndustry | unitOfMeasure                | 
-    | LcQaVenkat     | Metric (centimeters, meters) |
+Examples:
+  | regionIndustry | unitOfMeasure                |
+  | LcQaVenkat     | Metric (centimeters, meters) |
 

@@ -6,7 +6,6 @@ import { Vendorweb3dSearchDataAccessModule } from '../vendorweb3d-search-data-ac
 import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 import { TreeNode } from '@hcworkspace/vendorweb3d/search/model';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
-import { FILTERS_DATA_MOCK } from '@hcworkspace/vendorweb3d/search/model';
 
 describe('SearchService', () => {
   let httpTestingController: HttpTestingController;
@@ -93,34 +92,6 @@ describe('SearchService', () => {
       });
 
       const req = httpTestingController.expectOne(`${baseUri}/products/searches?pageSize=10&pageNumber=1`);
-      req.flush('Invalid request', { status: 400, statusText: 'Bad Request' });
-    });
-  });
-
-  describe('getFilters', () => {
-    beforeEach(() => {
-      setupTestBed('dev');
-    });
-
-    it('should get filters successfully', () => {
-      searchService.getFilters().subscribe((data) => {
-        expect(data).toEqual(FILTERS_DATA_MOCK);
-      });
-
-      const req = httpTestingController.expectOne(`${baseUri}/filters`);
-      expect(req.request.method).toEqual('GET');
-      req.flush(FILTERS_DATA_MOCK);
-    });
-
-    it('should handle errors when getting filters', () => {
-      searchService.getFilters().subscribe({
-        next: () => fail('should have failed with a 400 error'),
-        error: (error) => {
-          expect(error.status).toEqual(400);
-        },
-      });
-
-      const req = httpTestingController.expectOne(`${baseUri}/filters`);
       req.flush('Invalid request', { status: 400, statusText: 'Bad Request' });
     });
   });

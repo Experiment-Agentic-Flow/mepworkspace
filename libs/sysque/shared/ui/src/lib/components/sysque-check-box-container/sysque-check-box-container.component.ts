@@ -9,6 +9,7 @@ import { CheckBoxConfig } from '../../models/check-box-config';
   selector: 'sysque-check-box-container',
   templateUrl: './check-box-container.component.html',
   styleUrls: ['./check-box-container.component.scss'],
+  standalone: false
 })
 export class SysqueCheckBoxContainerComponent {
   @Input() data: CheckBoxConfig[];

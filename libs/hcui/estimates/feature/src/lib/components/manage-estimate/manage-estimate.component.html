@@ -28,7 +28,7 @@
       mepSpinnerSize="medium"
     >
       <ng-container>
-        <form [formGroup]="estimateForm" id="formEstimate" (ngSubmit)="onSubmit()" (keydown.enter)="onSubmit()">
+        <form [formGroup]="estimateForm" id="formEstimate" (ngSubmit)="onSubmit()">
           <input type="hidden" name="id" formControlName="id" />
           <div class="form-group">
             <label class="theme-input-label theme-input-required-asterisk">{{

@@ -15,6 +15,7 @@ import { SxuiProjectsFacade } from '@hcworkspace/sxui/procurement-projects/data-
   selector: 'mep-search',
   templateUrl: './search.component.html',
   styleUrls: ['./search.component.scss'],
+  standalone: false
 })
 export class SearchComponent implements OnInit, OnDestroy {
   contentSearchOptions = new ContentSearchOptions();

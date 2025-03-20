@@ -39,7 +39,12 @@ namespace hcui_e2e.Model
     public string UnfactoredLaborHours { get; set; }
     public string TotalLaborFactor { get; set; }
     public string TotalLaborHoursFactoringFooter { get; set; }
-
+    public string WorkBreakdown { get; set; }
+    public string WorkBreakdownFactor { get; set; }
+    public string WorkBreakdownAdjHours { get; set; }
+    public string GlobalAdjHoursInWorkBreakdown { get; set; }
+    public string TotalWorkBreakdownHours { get; set; }
+    
     //Sub-Contractors
     public string SubContractorGroup { get; set; }
     public string SubContractorName { get; set; }

@@ -7,28 +7,18 @@
       height: 48px;
     }
 
-    .footer-buttons-section {
-      button {
-        margin: 4px;
-      }
-    }
-
     #closePanel {
       background-color: $col_gray_light;
       padding: 8px;
       margin: 0px;
-      font-size: 20px;
+      font-size: $font-size-20;
     }
 
     .title {
-      font-size: 18px;
+      font-size: $font-size-18;
       color: $col_gray_8;
       padding: 8px;
       margin: 4px 0 0 0;
-    }
-
-    .panel-content {
-      height: calc(100% - 48px);
     }
 
     .search-results-category {
@@ -64,15 +54,6 @@
       cursor: pointer;
       padding-left: 12px;
       padding-right: $spacing-04;
-
-      .automated-search-icon {
-        color: $col_yellow;
-
-        .modus-icons {
-          display: flex;
-          width: 24px;
-        }
-      }
 
       .nameContainer {
         justify-content: flex-start;
@@ -141,13 +122,57 @@
       }
     }
 
-    .panel-footer {
+    .automated-search-icon {
+      color: $col_yellow;
+
+      .modus-icons {
+        display: flex;
+        width: 24px;
+        height: 24px;
+      }
+    }
+
+    .help-icon {
+      .modus-icons {
+        display: flex;
+        font-size: $font-size-18;
+      }
+    }
+
+    .suggest-symbol-container {
+      width: 100%;
+      position: absolute;
+      bottom: 62px;
+      z-index: 1;
+    }
+
+    .suggest-symbol {
       display: flex;
-      height: 48px;
-      min-height: 48px;
-      padding-right: 5px;
-      background-color: $col_white;
-      border-left: 1px solid $col_gray_2;
+      align-items: center;
+      background-color: $col_blue_pale;
+      border-radius: 8px;
+      margin: $spacing-03;
+      padding: $spacing-02;
+      cursor: pointer;
+
+      .suggest-symbol-text {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 1;
+      }
+    }
+
+    .panel-footer {
+      padding: 0;
+      border-top: 1px solid $col_neutral_gray_4;
+
+      .footer-buttons-section {
+        display: flex;
+        justify-content: flex-end;
+        padding: $spacing-03;
+        gap: $spacing-02;
+      }
     }
 
     .dx-accordion-item-title {
@@ -175,5 +200,12 @@
   // overrides for Chrome 67 used in Classic 15 - see HON-28460
   .dx-accordion-item-title::before {
     right: 12px;
+  }
+}
+
+::ng-deep .autocount-panel-help-icon-tooltip-wrapper {
+  .dx-template-wrapper {
+    max-width: 225px !important;
+    text-wrap: wrap !important;
   }
 }

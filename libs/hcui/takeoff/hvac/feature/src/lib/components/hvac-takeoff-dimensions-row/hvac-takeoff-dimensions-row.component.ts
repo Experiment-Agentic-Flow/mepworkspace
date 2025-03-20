@@ -17,7 +17,8 @@ import { TranslocoService } from '@ngneat/transloco';
       multi: true,
       useExisting: HvacTakeoffDimensionsRowComponent
     }
-  ]
+  ],
+  standalone: false
 })
 export class HvacTakeoffDimensionsRowComponent implements ControlValueAccessor, Validator {
   @Input() label1: string;

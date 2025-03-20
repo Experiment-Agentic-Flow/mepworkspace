@@ -2,11 +2,19 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import * as LayerActions from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
+import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import * as StyleActions from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { IndustryType, Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import * as AnnotationActions from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { Annotation, AnnotationGroup, LinkedView } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  Annotation,
+  AnnotationGroup,
+  LinkedView,
+  MeasurementReportRequest,
+} from '@hcworkspace/shared/estimating/annotations/model';
+import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
@@ -17,6 +25,7 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import {
   SharedGraphicalTakeoffCommands,
   TakeoffInProgress,
@@ -47,6 +56,8 @@ describe('SharedGraphicalTakeoffEffects', () => {
   let canvasManager: CanvasManager;
   let estimatesFacade: EstimatesFacade;
   let toastService: MepToastService;
+  let autoRenameApi: AutoRenameApi;
+  let layersFacade: LayersFacade;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
 
   beforeEach(() => {
@@ -55,6 +66,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
       annotationsDeleted$: NEVER,
       annotationGroups$: NEVER,
     });
+    spyOnAllFunctions(annotationsFacade);
 
     autoCountFacade = MockService(AutocountFacade, {
       resultsToReviewOnDrawing$: NEVER,
@@ -71,6 +83,12 @@ describe('SharedGraphicalTakeoffEffects', () => {
 
     toastService = MockService(MepToastService);
     spyOnAllFunctions(toastService);
+
+    autoRenameApi = MockService(AutoRenameApi);
+    spyOnAllFunctions(autoRenameApi);
+
+    layersFacade = MockService(LayersFacade);
+    spyOnAllFunctions(layersFacade);
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       get isInitializedCanvasManager() {
@@ -104,6 +122,8 @@ describe('SharedGraphicalTakeoffEffects', () => {
         { provide: EstimatesFacade, useValue: estimatesFacade },
         { provide: TranslocoService, useFactory: () => translocoService },
         { provide: MepToastService, useValue: toastService },
+        { provide: AutoRenameApi, useValue: autoRenameApi },
+        { provide: LayersFacade, useValue: layersFacade },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         provideMockActions(() => actions),
         provideMockStore(),

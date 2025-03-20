@@ -1,10 +1,8 @@
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, NgModule } from '@angular/core';
 import { Route, RouterModule } from '@angular/router';
-import {
-  MepAuthenticateGuard,
-  SharedMepAuthenticateDataAccessModule,
-} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { SharedMepAuthenticateDataAccessModule } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { canActivateWithValidAuthentication } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedUserInterfaceMepNavigationBreadcrumbsModule } from '@hcworkspace/shared/user-interface/mep-navigation-breadcrumbs';
 import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-common';
@@ -32,7 +30,6 @@ import { ProjectListsResolverService } from './services/project-lists-resolver.s
 import { PurchaseListDetailsComponent } from './components/purchase-list-details/purchase-list-details.component';
 import { ProductDetailsComponent } from './components/product-details/product-details.component';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { ProductsGridComponent } from './components/product-grid/products-grid.component';
 import { ProductTileComponent } from './components/product-tile/product-tile.component';
 import { SxmobileSharedFeatureModule } from '@hcworkspace/sxmobile/shared/feature';
 import { SxmobileSharedDataAccessModule } from '@hcworkspace/sxmobile/shared/data-access';
@@ -40,7 +37,7 @@ import { SxmobileSharedDataAccessModule } from '@hcworkspace/sxmobile/shared/dat
 export const projectRoutes: Route[] = [
   {
     path: '',
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [canActivateWithValidAuthentication],
     component: ProjectsComponent,
     resolve: { data: ProjectsResolverService },
   },
@@ -109,7 +106,6 @@ export const projectRoutes: Route[] = [
     PurchaseListItemComponent,
     PurchaseListDetailsComponent,
     ProductDetailsComponent,
-    ProductsGridComponent,
     ProductTileComponent,
   ],
   exports: [ProjectsComponent, PurchaseListsComponent],

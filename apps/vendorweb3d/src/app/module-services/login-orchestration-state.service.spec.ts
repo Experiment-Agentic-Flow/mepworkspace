@@ -3,21 +3,23 @@ import { ApplicationSettingsFacade } from '@hcworkspace/shared/application-setti
 import { CustomerFacade, LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { of } from 'rxjs';
 import { LoginOrchestrationStateService } from './login-orchestration-state.service';
+import { Customer } from '@hcworkspace/shared/platform/mep-license/model';
 
 describe('LoginOrchestrationStateService', () => {
   beforeEach(() => {
-    const appSettingsFacadeStub: ApplicationSettingsFacade = <any>{
+    const appSettingsFacadeStub: Partial<ApplicationSettingsFacade> = {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       applicationSettings$: of(<any>{ region: 'region', industry: 'industry' }),
     };
 
-    const customerFacadeStub = {
+    const customerFacadeStub: Partial<CustomerFacade> = {
       get sku$() {
-        return '';
+        return of('');
       },
       get customer$() {
-        return of(<any>{ id: 'accountId', name: 'accountName', sku: 'sku' });
+        return of(<Customer>{ accountId: 'accountId', accountName: 'accountName', sku: 'sku' });
       },
-    } as any;
+    };
 
     const licenseFacadeStub = {
       license$: of({
@@ -47,7 +49,7 @@ describe('LoginOrchestrationStateService', () => {
       const subject = TestBed.inject(LoginOrchestrationStateService);
       const emits = [];
       subject.customer$.subscribe((e) => emits.push(e));
-      expect(emits[0]).toEqual({ id: 'accountId', name: 'accountName', sku: 'sku' });
+      expect(emits[0]).toEqual({ accountId: 'accountId', accountName: 'accountName', sku: 'sku' });
     });
   });
 
@@ -68,14 +70,6 @@ describe('LoginOrchestrationStateService', () => {
         accountId: '123456',
         sku: 'TEST_SKU',
         uuid: '111',
-      });
-    });
-    describe('clearLocalStorage$', () => {
-      it('should provide clearLocalStorage', () => {
-        const subject = TestBed.inject(LoginOrchestrationStateService);
-        const emits = [];
-        subject.clearLocalStorage$.subscribe((e) => emits.push(e));
-        expect(emits[0]).toEqual(false);
       });
     });
     describe('subscriptionIdSKU$', () => {

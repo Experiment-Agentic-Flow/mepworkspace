@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
+import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { MockModule } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ScalesService } from '../../../services/scales.service';
-import { MockModule } from 'ng-mocks';
 import { PreviousDrawingsGridColumnDefinition } from './previous-drawings-grid-column-definition';
-import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 
 describe('PreviousDrawingsGridColumnDefinition', () => {
   beforeEach(() => {
@@ -21,13 +21,14 @@ describe('PreviousDrawingsGridColumnDefinition', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [MockModule(NgSelectModule),
+      imports: [
+        MockModule(NgSelectModule),
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -47,7 +48,7 @@ describe('PreviousDrawingsGridColumnDefinition', () => {
       },
       {
         propertyName: 'blank1',
-        expected: { dataField: 'blank1', dataType: 'string', cssClass: 'read-only-cell', width: '20%'},
+        expected: { dataField: 'blank1', dataType: 'string', cssClass: 'read-only-cell', width: '20%' },
       },
       {
         propertyName: 'name',
@@ -66,12 +67,12 @@ describe('PreviousDrawingsGridColumnDefinition', () => {
           allowSorting: true,
           cssClass: 'read-only-cell',
           width: '10%',
-          sortOrder: 'desc'
+          sortOrder: 'desc',
         },
       },
       {
         propertyName: 'blank2',
-        expected: { dataField: 'blank2', dataType: 'string', cssClass: 'read-only-cell', width: '15%'},
+        expected: { dataField: 'blank2', dataType: 'string', cssClass: 'read-only-cell', width: '15%' },
       },
       {
         propertyName: 'scale',
@@ -95,19 +96,19 @@ describe('PreviousDrawingsGridColumnDefinition', () => {
       },
       {
         propertyName: 'blank3',
-        expected: { dataField: 'blank3', dataType: 'string', cssClass: 'read-only-cell', width: '5%'},
+        expected: { dataField: 'blank3', dataType: 'string', cssClass: 'read-only-cell', width: '5%' },
       },
       {
         propertyName: 'downloadPreviousVersion',
         expected: {
           dataField: 'downloadPreviousVersion',
           cssClass: 'read-only-cell',
-          width: '11%'
+          width: '11%',
         },
       },
       {
         propertyName: 'blank4',
-        expected: { dataField: 'blank4', dataType: 'string', cssClass: 'read-only-cell', width: '1%'},
+        expected: { dataField: 'blank4', dataType: 'string', cssClass: 'read-only-cell', width: '1%' },
       },
     ];
     cases.forEach((testData) => {
@@ -150,7 +151,7 @@ describe('PreviousDrawingsGridColumnDefinition', () => {
   describe('VersionText calculateCellValue', () => {
     it(`should set to the version number preceded by a v or equivalent for the locale if version text is null`, () => {
       const definitions = TestBed.inject(PreviousDrawingsGridColumnDefinition);
-      spyOn(definitions, "formatVersionText").and.callThrough();
+      jest.spyOn(definitions, 'formatVersionText');
 
       var result = definitions.versionText.calculateCellValue({ versionText: null, versionNumber: 5 });
 
@@ -160,7 +161,7 @@ describe('PreviousDrawingsGridColumnDefinition', () => {
 
     it(`should set to the version number to 1 preceded by a v or equivalent for the locale if version text and version number are null`, () => {
       const definitions = TestBed.inject(PreviousDrawingsGridColumnDefinition);
-      spyOn(definitions, "formatVersionText").and.callThrough();
+      jest.spyOn(definitions, 'formatVersionText');
 
       var result = definitions.versionText.calculateCellValue({ versionText: null, versionNumber: null });
 
@@ -232,7 +233,7 @@ describe('PreviousDrawingsGridColumnDefinition', () => {
       };
       const drawingsService = TestBed.inject(DrawingsService);
 
-      const spy = spyOn(drawingsService, 'drawingNameExists').and.returnValue(of(true));
+      const spy = jest.spyOn(drawingsService, 'drawingNameExists').mockReturnValue(of(true));
       definitions.validateUniqueName(eventArg2);
 
       expect(spy).toHaveBeenCalledTimes(1);

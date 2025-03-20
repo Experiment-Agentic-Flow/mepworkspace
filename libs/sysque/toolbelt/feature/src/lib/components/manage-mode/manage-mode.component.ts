@@ -22,6 +22,7 @@ import { IFamilyInformationItem } from '../add-family-information/add-family-inf
   selector: 'sysque-manage-mode',
   templateUrl: './manage-mode.component.html',
   styleUrls: ['./manage-mode.component.scss'],
+  standalone: false
 })
 export class ManageModeComponent implements OnInit, OnDestroy {
   @Output() notifyDoneClick: EventEmitter<void> = new EventEmitter();
@@ -192,7 +193,7 @@ export class ManageModeComponent implements OnInit, OnDestroy {
       }
 
       this.facade.executePasteItemsAction(this.duplicateItemList);
-      this.cdr.detectChanges();
+      this.cdr.markForCheck();
     }
     if (this.duplicateItemList.length > 0) {
       this.copyPasteService.setDuplicateItemsList(this.duplicateItemList);

@@ -7,6 +7,7 @@ import {
   CountTakeoffAnnotation,
   TakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
+import { FabricObject, FabricTakeoffAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { PENDING_MULTI_DRAWING_LINK_ID } from '@hcworkspace/shared/estimating/annotations/model';
 
 /**
@@ -18,8 +19,10 @@ import { PENDING_MULTI_DRAWING_LINK_ID } from '@hcworkspace/shared/estimating/an
   providedIn: 'root',
 })
 export class AnnotationObjectInfo {
-  isTakeoffType(annotation: Annotation): annotation is TakeoffAnnotation {
-    if (!annotation?.groupType) {
+  isTakeoffType(annotation: Annotation): annotation is TakeoffAnnotation;
+  isTakeoffType(annotation: FabricObject): annotation is FabricTakeoffAnnotation;
+  isTakeoffType(annotation: Annotation | FabricObject): annotation is TakeoffAnnotation | FabricTakeoffAnnotation {
+    if (!(annotation && 'groupType' in annotation)) {
       return false;
     }
 
@@ -68,7 +71,9 @@ export class AnnotationObjectInfo {
         return groupType === AnnotationGroupType.lengthTakeoff;
       }
       case AnnotationGroupType.manualCountTakeoff: {
-        return groupType === AnnotationGroupType.manualCountTakeoff || groupType === AnnotationGroupType.autoCountTakeoff;
+        return (
+          groupType === AnnotationGroupType.manualCountTakeoff || groupType === AnnotationGroupType.autoCountTakeoff
+        );
       }
       case AnnotationGroupType.areaTakeoff: {
         return groupType === AnnotationGroupType.areaTakeoff;
@@ -127,6 +132,7 @@ export class AnnotationObjectInfo {
       case AnnotationGroupType.circle:
       case AnnotationGroupType.dimension:
       case AnnotationGroupType.freehandHighlighter:
+      case AnnotationGroupType.pen:
       case AnnotationGroupType.image:
       case AnnotationGroupType.lengthTakeoff:
       case AnnotationGroupType.lineHighlighter:

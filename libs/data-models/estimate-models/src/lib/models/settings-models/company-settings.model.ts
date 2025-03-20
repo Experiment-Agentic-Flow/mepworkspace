@@ -1,20 +1,12 @@
-import { DiscriminatorIndustry } from '../discriminator.model';
-
 export class CompanySettings {
   region: Region;
-  industry: DiscriminatorIndustry;
   tenant: string;
   regionSettings: RegionalSettings;
   isEditMode = false;
-  estimationSettings?: EstimationSettings;
-  selectedIndustries: DiscriminatorIndustry[];
 }
 
 export type Region = 'UK' | 'US' | 'CA' | 'NL' | 'BE';
 
-export class EstimationSettings {
-  wbsForestId: string;
-}
 export class UserData {
   id: string;
   value: any;

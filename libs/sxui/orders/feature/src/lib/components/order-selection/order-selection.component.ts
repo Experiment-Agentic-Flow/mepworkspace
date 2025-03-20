@@ -9,6 +9,7 @@ import { PhaseTypeEnum } from '@hcworkspace/sxui/orders/model';
   selector: 'mep-sxui-order-selection',
   templateUrl: './order-selection.component.html',
   styleUrls: ['./order-selection.component.scss'],
+  standalone: false
 })
 export class OrderSelectionComponent implements OnInit, OnDestroy {
   @Output() orderSelected = new EventEmitter<string>();

@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { PopupControlService } from './popup-control.service';
-import { PopupResponse, PopupType, PRODUCT_MOCK, ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
+import { PopupResponse, PopupType, PRODUCT_DETAILS_MOCK, ProductDetails } from '@hcworkspace/vendorweb3d/shared/model';
 
 describe('PopupControlService', () => {
   let service: PopupControlService;
@@ -64,6 +64,11 @@ describe('PopupControlService', () => {
     service.showFileReplacePopup.subscribe((value) => {
       expect(value).toBe(true);
     });
+
+    service.switchPopup(true, PopupType.ConfirmDownload);
+    service.showConfirmDownloadPopup.subscribe((value) => {
+      expect(value).toBe(true);
+    });
   });
 
   it('should have initial data value as null', () => {
@@ -73,7 +78,7 @@ describe('PopupControlService', () => {
   });
 
   it('should set data value', () => {
-    const product: ProductDetails = PRODUCT_MOCK as any;
+    const product: ProductDetails = PRODUCT_DETAILS_MOCK;
     service.setData(product);
     service.data.subscribe((value) => {
       expect(value).toEqual(product);
@@ -88,17 +93,25 @@ describe('PopupControlService', () => {
     });
   });
 
-  it('should set popupDescription value', () => {
-    const popupDescription = { fileName: test, fileCount: 2 };
-    service.setPopupDescription('test', 2);
-    service.popupDescription.subscribe((value) => {
+  it('should set replaceFilesPopupDescription value', () => {
+    const popupDescription = { fileName: test, filesCount: 2 };
+    service.setReplaceFilesPopupDescription('test', 2);
+    service.replaceFilesPopupDescription.subscribe((value) => {
+      expect(value).toEqual(popupDescription);
+    });
+  });
+
+  it('should set confirmDownloadPopupDescription value', () => {
+    const popupDescription = { fileType: 'rfa', filesCount: 2, selectedFilesCount: 3 };
+    service.setConfirmDownloadPopupDescription('rfa', 2, 3);
+    service.confirmDownloadPopupDescription.subscribe((value) => {
       expect(value).toEqual(popupDescription);
     });
   });
 
   it('should reset response value', () => {
     service.resetPopupResponse();
-    service.popupDescription.subscribe((value) => {
+    service.replaceFilesPopupDescription.subscribe((value) => {
       expect(value).toEqual(null);
     });
   });

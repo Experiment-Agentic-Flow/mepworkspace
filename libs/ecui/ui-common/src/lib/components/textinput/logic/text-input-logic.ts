@@ -198,22 +198,6 @@ export class TextInputLogic extends BaseInputLogic {
     if (isValid)
       this.clearError();
 
-    // if (isValid) {
-    //     if (this.logicMode == TextInputLogicMode.FloatingPoint) {
-    //         const result = this._numberFormatterParser.parseNumber(this._value, this._floatingPointFormat);
-    //         isValid = ! isNaN(result);
-    //     } else if (this.logicMode == TextInputLogicMode.Integer) {
-    //         const result = this._numberFormatterParser.parseNumber(this._value, "N0");
-    //         isValid = ! isNaN(result);
-    //     }
-
-    //     if (isValid)
-    //         this.clearError();
-    //     else {
-    //         this.errorCode = TextInputErrorCodes.FieldMustBeNumeric;
-    //     }
-    // }
-
     return isValid;
   }
 

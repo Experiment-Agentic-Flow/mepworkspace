@@ -4,14 +4,16 @@ import { CommonModule } from "@angular/common";
 import { SimpleComboBoxComponent } from "./simple-combo-box/simple-combo-box.component";
 import { SimpleTextInputComponent } from "./simple-text-input/simple-text-input.component";
 import { SimpleTextInputWithAutoSuggestOptionsComponent } from "./simple-text-input-with-auto-suggest-options/simple-text-input-with-auto-suggest-options.component";
-import { TwineDataSourcesModule } from "libs/ecui/utils-common/src/lib/components/data-sources/twine-data-sources.module";
-import { TwineCommonDirectivesModule } from "libs/ecui/utils-common/src/lib/components/directives/twine-common-directives.module";
+import { TwineCommonDirectivesModule } from '@hcworkspace/ecui/utils-common';
+import { GetSuggestionsDataSourceComponent } from "../get-suggestions-data-source/get-suggestions-data-source";
+import { SelectedItemDataSourceComponent } from "../selected-item-data-source/selected-item-data-source.component";
 
 @NgModule({
   imports: [
     CommonModule,
     TwineCommonDirectivesModule,
-    TwineDataSourcesModule
+    GetSuggestionsDataSourceComponent,
+    SelectedItemDataSourceComponent,
   ],
   declarations: [
     SimpleComboBoxComponent,

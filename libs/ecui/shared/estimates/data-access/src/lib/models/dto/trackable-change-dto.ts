@@ -1,4 +1,4 @@
-import { ChangeMethod, ChangeType } from "@hcworkspace/ecui/utils-common";
+import { ChangeMethod, ChangeType } from "@hcworkspace/ecui/utils-common-model";
 
 // TODO: Sync up w/ backend's
 export class TrackableChangeDto {

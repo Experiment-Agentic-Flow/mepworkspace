@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Output } from '@angular/core';
-import { Drawing, DrawingOverlay, StatusType } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, StatusType } from '@hcworkspace/shared/estimating/drawings/model';
 import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
@@ -13,9 +13,10 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
   selector: 'mep-drawing-compare-setup-container',
   templateUrl: './drawing-compare-setup-container.component.html',
   styleUrls: ['./drawing-compare-setup-container.component.scss'],
+  standalone: false
 })
 export class DrawingCompareSetupContainerComponent {
-  @Output() activateDrawingCompareMode: EventEmitter<DrawingCompareConfig> = new EventEmitter<any>(); //TODO: Set in drawing compare state to avoid output HON-29716
+  @Output() activateDrawingCompareMode = new EventEmitter<any>();
 
   activeDrawing: Drawing;
   allActiveAndInactiveDrawings: Drawing[];
@@ -33,8 +34,10 @@ export class DrawingCompareSetupContainerComponent {
 
   readonly activeDrawing$ = this.drawingsApi.selectedDrawing$;
   readonly allActiveAndInactiveDrawings$ = this.drawingsApi.allActiveAndInactiveDrawings$;
-  readonly showNewVersionToast$ = this.drawingCompareFacade.showNewVersionToast$
+
+  readonly realignDrawingOverlay = this.drawingCompareFacade.realignDrawingOverlay;
   readonly showDrawingCompareSidePanel = this.drawingCompareFacade.drawingCompareMode;
+  readonly showNewVersionToast = this.drawingCompareFacade.showNewVersionToast;
 
   constructor(
     private drawingCompareFacade: DrawingCompareFacade,
@@ -109,9 +112,9 @@ export class DrawingCompareSetupContainerComponent {
     this.showScaleChangeNotificationPopUp = false;
   }
 
-  realignDrawings(overlay: DrawingOverlay) {
-    const initialDrawing = this.allActiveAndInactiveDrawings.find((drawing) => drawing.id === overlay.initialDrawingId);
-    const revisedDrawing = this.allActiveAndInactiveDrawings.find((drawing) => drawing.id === overlay.revisedDrawingId);
+  realignDrawings() {
+    const initialDrawing = this.allActiveAndInactiveDrawings.find((drawing) => drawing.id === this.realignDrawingOverlay().initialDrawingId);
+    const revisedDrawing = this.allActiveAndInactiveDrawings.find((drawing) => drawing.id === this.realignDrawingOverlay().revisedDrawingId);
 
     if (initialDrawing && revisedDrawing) {
       const drawingCompareConfig: DrawingCompareConfig = {
@@ -119,7 +122,8 @@ export class DrawingCompareSetupContainerComponent {
         revisedDrawing: revisedDrawing,
         realignMode: true,
       };
-      this.activateDrawingCompareMode.emit(drawingCompareConfig);
+      this.drawingCompareFacade.drawingCompareActivated(drawingCompareConfig);
+      this.activateDrawingCompareMode.emit();
     }
   }
 
@@ -144,7 +148,8 @@ export class DrawingCompareSetupContainerComponent {
         revisedDrawing: this.revisedDrawingForCompare,
         realignMode: false,
       };
-      this.activateDrawingCompareMode.emit(drawingCompareConfig);
+      this.drawingCompareFacade.drawingCompareActivated(drawingCompareConfig);
+      this.activateDrawingCompareMode.emit();
     }
   }
 }

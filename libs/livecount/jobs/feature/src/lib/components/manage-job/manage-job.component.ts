@@ -29,6 +29,7 @@ import { EstimationStatusTypes } from '../../containers/jobs/configuration/proje
   selector: 'mep-manage-job',
   templateUrl: './manage-job.component.html',
   styleUrls: ['./manage-job.component.scss'],
+  standalone: false
 })
 export class ManageJobComponent implements OnInit, OnDestroy {
   @Input() isPopUpVisible: boolean;
@@ -170,12 +171,6 @@ export class ManageJobComponent implements OnInit, OnDestroy {
         } else {
           this.stateService.createEstimate(job);
         }
-      }
-
-      // Needed to fix an issue when creating a Job from the Jobs without a projects page
-      // Can be removed with the Jobs without project page
-      if (!this.isOnAllJobsPage) {
-        this.isNoProjectSelected = false;
       }
 
       this.close.emit(true);

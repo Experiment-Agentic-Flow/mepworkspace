@@ -1,9 +1,6 @@
-import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { WbsReferenceData } from '../models/wbsReferenceData';
 import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import * as fromWbs from './wbs.actions';
-import { Tier, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import { WbsFilter } from '../models/wbsFilter';
 
 describe('Wbs Actions', () => {
   it('should return checkforCustomerWbsForest action', () => {
@@ -108,7 +105,13 @@ describe('Wbs Actions', () => {
   });
 
   it('should return checkAdditionalTreesForForest action', () => {
-    expect(fromWbs.checkAdditionalTreesForForest().type).toBe('[Wbs] Check Additional Trees For Forest');
+    expect(
+      fromWbs.checkAdditionalTreesForForest({
+        forestId: '1234_testId',
+        additionalTreeIdNameList: [],
+        existingTrees: [],
+      }).type
+    ).toBe('[Wbs] Check Additional Trees For Forest');
   });
 
   it('should return additionalTreesForForestChecked action', () => {
@@ -119,12 +122,6 @@ describe('Wbs Actions', () => {
     expect(fromWbs.checkAndCreateCustomerWbsForest({ customerId: '1234', referenceTreeIdNameList: [] }).type).toBe(
       '[Wbs] Check And Create Customer Wbs Forest'
     );
-  });
-
-  it('should return updateWbsForestAndTrees action', () => {
-    expect(
-      fromWbs.updateWbsForestAndTrees({ forestId: '1234_testId', additionalTreeIdNameList: [], existingTrees: [] }).type
-    ).toBe('[Wbs] Update Wbs Forest And Trees');
   });
 
   it('should return bulkUpdateNodes action', () => {

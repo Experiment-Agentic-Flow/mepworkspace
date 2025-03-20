@@ -9,7 +9,7 @@ import {
   Output,
   SimpleChanges,
   OnChanges,
-  effect
+  effect,
 } from '@angular/core';
 import { TypicalItemsGridConfig } from './configuration/typical-items-grid-config';
 import { TypicalItemsGridColumnDefinition } from './configuration/typical-items-grid-column-definition';
@@ -34,6 +34,7 @@ import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule, TranslocoService 
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { featureScopeFactory } from '../transloco.scope';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
+import { ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'mep-typical-items-grid',
@@ -73,6 +74,7 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
   private selectedRows = new BehaviorSubject<EstimateLineItem[]>([]);
   selectedWbsCategoryName: string;
   items: EstimateLineItem[];
+  isEditTypical: boolean;
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
@@ -81,7 +83,8 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
     private typicalItemsColumnDefinition: TypicalItemsGridColumnDefinition,
     private hcuiEstimatesApi: HcuiEstimatesApi,
     private translocoService: TranslocoService,
-    private estimateTakeoffApi: EstimateTakeoffApi
+    private estimateTakeoffApi: EstimateTakeoffApi,
+    private route: ActivatedRoute
   ) {
     this.items = this.estimateTakeoffApi.getSelectedItems();
     effect(() => {
@@ -93,6 +96,8 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
     this.hcuiEstimatesApi.estimateWbsTreeList$.pipe(take(1)).subscribe((estimateTrees) => {
       this.estimateWbsTrees = estimateTrees;
     });
+
+    this.isEditTypical = this.route.snapshot.queryParamMap.get('isEditTypicals') === 'true' ? true : false;
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -105,6 +110,7 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
 
   configureGrid() {
     this.gridOptions = this.typicalItemsGridConfig.getGridOptions();
+    this.items.sort((a, b) => new Date(b.metadata.createdDate).getTime() - new Date(a.metadata.createdDate).getTime());
 
     this.dataSource = new DataSource({
       store: new ArrayStore({
@@ -149,13 +155,15 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
     const lengthColumn = this.typicalItemsColumnDefinition.length.dataField;
     const countColumn = this.typicalItemsColumnDefinition.count.dataField;
     let quantityToDisplay = null;
+    let showAnnotation = false;
 
     switch (cell.column.name) {
       case lengthColumn:
       case countColumn: {
-        quantityToDisplay = this.getCountLengthInfo(cell);
+        [quantityToDisplay, showAnnotation] = this.getCountLengthInfo(cell);
         return {
           cellText: quantityToDisplay,
+          showAnnotationIcon: showAnnotation,
         };
       }
     }
@@ -163,9 +171,11 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
 
   getCountLengthInfo(cellData) {
     let quantityToDisplay = null;
+    let shouldDisplayAnnotationIcon = true;
 
     const currentLineItem: EstimateLineItem = cellData.data;
     const columnName = cellData.column.name;
+    const isWithAnnotation = !!currentLineItem.annotationGroupId;
 
     switch (columnName) {
       case 'count': {
@@ -176,6 +186,8 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
           quantityToDisplay = currentLineItem.assemblyCount;
         } else if (currentLineItem.measureType.toLowerCase() === ItemMeasureType.Count) {
           quantityToDisplay = currentLineItem.quantity;
+        } else {
+          shouldDisplayAnnotationIcon = false;
         }
         break;
       }
@@ -187,12 +199,16 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
           quantityToDisplay = currentLineItem.assemblyLength;
         } else if (currentLineItem.measureType.toLowerCase() === ItemMeasureType.Length) {
           quantityToDisplay = currentLineItem.quantity;
+        } else {
+          shouldDisplayAnnotationIcon = false;
         }
         break;
       }
     }
 
-    return quantityToDisplay;
+    const showAnnotation = shouldDisplayAnnotationIcon && isWithAnnotation;
+
+    return [quantityToDisplay, showAnnotation];
   }
 
   loadWbsLookUpData = (cell) => {
@@ -230,16 +246,69 @@ export class TypicalItemsGridComponent implements OnInit, OnDestroy, OnChanges {
 
   deleteSelectedRows() {
     const gridInstance = this.mepGrid.dxGrid.instance;
-    const selectedRowKeys = gridInstance.getSelectedRowKeys();
+    const selectedItems = gridInstance.getSelectedRowsData();
     const dataSource = gridInstance.getDataSource();
     const store = dataSource.store();
+    let selectedItemsIds = [];
 
-    const removePromises = selectedRowKeys.map((key) => store.remove(key));
+    const validAnnotationGroupIds = selectedItems
+      .filter((item) => item.annotationGroupId)
+      .map((item) => item.annotationGroupId);
 
-    Promise.all(removePromises).then(() => {
-      dataSource.reload();
-      this.onItemRemoved.emit(selectedRowKeys);
-    });
+    if (this.isEditTypical) {
+      selectedItemsIds = this.getIdsForEditTypical(selectedItems, validAnnotationGroupIds);
+    } else {
+      selectedItemsIds = this.getIdsForCreateTypical(selectedItems, validAnnotationGroupIds);
+    }
+    selectedItemsIds.forEach((key) => store.remove(key));
+    dataSource.reload();
+    this.onItemRemoved.emit(selectedItemsIds);
+    this.items = this.items.filter((item) => !selectedItemsIds.includes(item.id));
+  }
+
+  private getIdsForEditTypical(selectedItems: EstimateLineItem[], validAnnotationGroupIds: string[]): string[] {
+    const ids: string[] = [];
+
+    // Get parent item linked to an annotation group
+    const selectedLengthItemIds  = this.items.filter(
+      (item) =>
+        item.measureType === ItemMeasureType.Length &&
+        validAnnotationGroupIds.includes(item.annotationGroupId) &&
+        selectedItems.some((selectedItem) => selectedItem.id === item.id)
+    );
+
+    // Add IDs of parent items linked to an annotation group and their automatic fittings
+    if (selectedLengthItemIds .length > 0) {
+      ids.push(
+        ...this.items
+          .filter((item) =>
+            selectedLengthItemIds .some(
+              (lengthItem) => lengthItem.annotationGroupId === item.annotationGroupId
+            )
+          )
+          .map((item) => item.id)
+      );
+    }
+
+    // Add IDs of selected items
+    ids.push(
+      ...this.items
+        .filter((item) => selectedItems.some((selectedItem) => selectedItem.id === item.id))
+        .map((item) => item.id)
+    );
+
+    // remove duplicates if they exist using Set (only needed in edit mode)
+    return [...new Set(ids)];
+  }
+
+  private getIdsForCreateTypical(selectedItems: EstimateLineItem[], validAnnotationGroupIds: string[]): string[] {
+    return this.items
+      .filter(
+        (item) =>
+          validAnnotationGroupIds.includes(item.annotationGroupId) ||
+          selectedItems.some((selectedItem) => selectedItem.id === item.id)
+      )
+      .map((item) => item.id);
   }
 
   private prepareGridToolBar() {

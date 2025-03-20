@@ -6,4 +6,5 @@ export interface AssemblyItemUpdate {
     frequency: number;
     calculationBase: CalculationBaseType;
     sanitizedProps?: any;
+    isQuotedItem?: boolean;
 }

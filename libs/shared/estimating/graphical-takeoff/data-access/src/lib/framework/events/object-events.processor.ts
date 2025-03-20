@@ -1,5 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
+import { AutocountContextType, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
 import {
   FabricAreaTakeoffAnnotation,
   FabricObject,
@@ -8,6 +10,7 @@ import {
   FabricPolygonCircle,
   FabricPolygonWorkspaceAnnotation,
   FabricPolygonWorkspaceCircle,
+  FabricReviewCircle,
   FabricTakeoffAnnotation,
   MiscFabricGroupType,
   MiscFabricType,
@@ -37,6 +40,7 @@ export class ObjectEventsProcessor {
   private readonly MIN_LEGEND_SCALE = 0.5;
 
   constructor(
+    private autocountApi: AutocountApi,
     private annotationDeleteProcessor: AnnotationDeleteProcessor,
     private annotationOutlineManager: AnnotationOutlineManager,
     private calculate: Calculate,
@@ -101,6 +105,7 @@ export class ObjectEventsProcessor {
       case AnnotationGroupType.autoCountTakeoff:
       case AnnotationGroupType.lineHighlighter:
       case AnnotationGroupType.freehandHighlighter:
+      case AnnotationGroupType.pen:
       case AnnotationGroupType.arrow: {
         Selector.getObjectGroup(object.groupId).forEach((objToSave) => {
           objectsToSave.add(objToSave);
@@ -179,9 +184,9 @@ export class ObjectEventsProcessor {
      * If all objects are de-selected, a selection cleared event is fired instead.
      */
     deselected?: FabricObject[];
-  }) {
+  }): void {
     const canvas = e.selected[0]?.canvas || e.deselected[0].canvas;
-    const selectedObjects = canvas.getActiveObjects() as FabricObject[];
+    const selectedObjects: FabricObject[] = canvas.getActiveObjects() as FabricObject[];
     const firstSelectedObject = selectedObjects[0];
 
     // this is used for the second item to confirm that it was a valid selection after merge was clicked
@@ -192,10 +197,51 @@ export class ObjectEventsProcessor {
       } else {
         this.pendingSelectionManager.completeSelection(firstSelectedObject);
       }
+
       return;
     }
 
     if (this.isCircleOfPolygon(firstSelectedObject)) {
+      return;
+    }
+
+    const autocountContext = this.autocountApi.activeContext();
+
+    if (autocountContext.type === AutocountContextType.ReviewingOnDrawing) {
+      const areAllReviewCircles = selectedObjects.every(
+        (obj) => 'groupType' in obj && obj.groupType === MiscFabricGroupType.reviewCircle
+      );
+
+      if (areAllReviewCircles) {
+        const reviewCircles = selectedObjects as FabricReviewCircle[];
+        const areAllSelected = reviewCircles.filter((x) => !x.counted).every((t) => t.selected);
+
+        const matchSelections: MatchSelection[] = [];
+
+        reviewCircles.forEach((reviewCircle) => {
+          if (reviewCircle.counted) {
+            return;
+          }
+
+          reviewCircle.selected = !areAllSelected;
+
+          this.utilities.setObjectSpecialStyle(reviewCircle);
+
+          matchSelections.push({
+            searchId: reviewCircle.searchId,
+            className: reviewCircle.className,
+            selected: reviewCircle.selected,
+          });
+        });
+
+        if (matchSelections.length > 0) {
+          this.autocountApi.updateSelectedMatches(matchSelections);
+        }
+      }
+
+      canvas.discardActiveObject();
+      canvas.requestRenderAll();
+
       return;
     }
 
@@ -206,18 +252,12 @@ export class ObjectEventsProcessor {
       this.utilities.deselectObjectsByGroup(ActiveCanvas.activeSelectionGroupId);
     } else if (ActiveCanvas.activeSelectionGroupId === groupId) {
       this.styleAndNotifySelection(selectedObjects);
+
       return;
     }
 
     if (!ActiveCanvas.processEvent.select || this.sharedGraphicalTakeoffFacade.canvasMode() === MODES.pan) {
       return;
-    }
-
-    let toggleCount = false;
-    if (e.e !== undefined) {
-      if (UncountUtils.isUncountActive()) {
-        toggleCount = true;
-      }
     }
 
     if (firstSelectedObject.type === 'text') {
@@ -242,22 +282,7 @@ export class ObjectEventsProcessor {
       }
     }
 
-    const activeTool = this.sharedGraphicalTakeoffFacade.canvasTool();
-    if (!activeTool) {
-      if (toggleCount) {
-        const obj = firstSelectedObject as FabricTakeoffAnnotation;
-        obj.counted = !obj.counted;
-        this.utilities.setObjectSpecialStyle(obj);
-        this.dataSerializer.saveGroupByObject(obj, {
-          isNew: false,
-          unCount: false,
-          notify: true,
-          context: null,
-          runEnded: false,
-        });
-      }
-      this.styleAndNotifySelection(selectedObjects, Boolean(e.e?.isExternal));
-    }
+    this.styleAndNotifySelection(selectedObjects, Boolean(e.e?.isExternal));
   }
 
   private styleAndNotifySelection(selectedObjects: FabricObject[], isExternal: boolean = false) {
@@ -303,11 +328,7 @@ export class ObjectEventsProcessor {
   }
 
   onObjectsMoving(e: any) {
-    if (
-      !ActiveCanvas.processEvent.moving ||
-      this.sharedGraphicalTakeoffFacade.canvasMode() === MODES.pan ||
-      this.sharedGraphicalTakeoffFacade.canvasTool()
-    ) {
+    if (!ActiveCanvas.processEvent.moving || this.sharedGraphicalTakeoffFacade.canvasMode() === MODES.pan) {
       return;
     }
 

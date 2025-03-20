@@ -6,6 +6,7 @@ import { Observable, take } from 'rxjs';
   selector: 'mep-user-settings',
   templateUrl: './user-settings.component.html',
   styleUrl: './user-settings.component.scss',
+  standalone: false
 })
 export class UserSettingsComponent implements OnInit {
   isVisible = false;

@@ -17,6 +17,7 @@ import { BaseCellTemplateComponent, MEPExtensionMethods } from '@hcworkspace/sha
       </span>
     </div>
   `,
+  standalone: false
 })
 export class MeasureTypeCellTemplateComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;

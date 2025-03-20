@@ -8,6 +8,7 @@ describe('GroupItemSelectorComponent', () => {
   let component: GroupItemSelectorComponent;
 
   beforeEach(waitForAsync(() => {
+    jest.clearAllMocks();
     TestBed.configureTestingModule({
       declarations: [GroupItemSelectorComponent, MockComponent(DxSelectBoxComponent)],
     }).compileComponents();
@@ -24,7 +25,7 @@ describe('GroupItemSelectorComponent', () => {
   });
 
   it('should emit selectionChanged event when a grouping selection has changed', () => {
-    const selectionChangedSpy = spyOn(component.selectionChanged, 'emit');
+    const selectionChangedSpy = jest.spyOn(component.selectionChanged, 'emit');
 
     component.index = 0;
     component.onValueChanged({ previousValue: 'id-1', value: 'id-2' });
@@ -34,7 +35,7 @@ describe('GroupItemSelectorComponent', () => {
 
   it('should emit deleteItem event when deleting a grouping item', () => {
     component.index = 1;
-    const deleteItemSpy = spyOn(component.deleteItem, 'emit');
+    const deleteItemSpy = jest.spyOn(component.deleteItem, 'emit');
 
     component.deleteGrouping();
 

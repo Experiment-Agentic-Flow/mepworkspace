@@ -1,0 +1,9 @@
+{
+  "name": "hcui-mcaa-models",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/hcui/mcaa/models/src",
+  "prefix": "lib",
+  "projectType": "library",
+  "targets": {},
+  "tags": ["scope:hcui", "type:model"]
+}

@@ -15,11 +15,10 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/canvas-framework/feature/src/test.ts",
         "tsConfig": "libs/shared/canvas-framework/feature/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/canvas-framework/feature/karma.conf.js",
+        "jestConfig": "libs/shared/canvas-framework/feature/jest.config.ts",
         "stylePreprocessorOptions": {
           "includePaths": ["trimbleThemes"]
         }

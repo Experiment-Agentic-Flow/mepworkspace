@@ -56,7 +56,7 @@ describe('ConvertOptionsFacade', () => {
   it('should call save data', () => {
     // Arrange
     const convertSystemInfo = new ConvertSystemInfo();
-    backendService.messageHandler.sendRequestAsync = jest.fn();
+    backendService.messageHandler.sendRequestAsync = jest.fn().mockReturnValue(Promise.resolve());
 
     // Act
     facade.saveData(convertSystemInfo);
@@ -68,7 +68,7 @@ describe('ConvertOptionsFacade', () => {
   it('should call update retain value', () => {
     // Arrange
     const value = true;
-    backendService.messageHandler.sendRequestAsync = jest.fn();
+    backendService.messageHandler.sendRequestAsync = jest.fn().mockReturnValue(Promise.resolve());
 
     // Act
     facade.updateRetainValue(value);
@@ -80,7 +80,7 @@ describe('ConvertOptionsFacade', () => {
   it('should call update ignore value', () => {
     // Arrange
     const value = true;
-    backendService.messageHandler.sendRequestAsync = jest.fn();
+    backendService.messageHandler.sendRequestAsync = jest.fn().mockReturnValue(Promise.resolve());
 
     // Act
     facade.updateIsIgnoreValue(value);

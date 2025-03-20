@@ -8,18 +8,22 @@ import { SharedEstimatingGraphicalTakeoffMainFeatureStateService } from './share
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlagsApiService } from '@hcworkspace/shared/feature-flags/data-access';
+import { CanvasSettings, defaultData } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 
 describe('SharedEstimatingGraphicalTakeoffMainFeatureStateService', () => {
   let sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService;
   let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(() => {
-
     sharedGraphicalTakeoffSettingsStateService = MockService(SharedGraphicalTakeoffSettingsStateService, {
       userSettings$: of({
         canvasSettings: {
           canvasWidth: 100,
           canvasHeight: 100,
+          polarSettings: {
+            polarCountEnabled: false,
+            angleInterval: 45
+          }
         },
       }),
     });
@@ -43,7 +47,7 @@ describe('SharedEstimatingGraphicalTakeoffMainFeatureStateService', () => {
           provide: SharedGraphicalTakeoffSettingsStateService,
           useValue: sharedGraphicalTakeoffSettingsStateService,
         },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApi }
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
       ],
     });
   });
@@ -52,13 +56,6 @@ describe('SharedEstimatingGraphicalTakeoffMainFeatureStateService', () => {
     const service = TestBed.inject(SharedEstimatingGraphicalTakeoffMainFeatureStateService);
     expect(service).toBeTruthy();
   });
-  
-  it('Should call canDeleteLinkedAnnotations to toBeFalsy', () => {
-    const service = TestBed.inject(SharedEstimatingGraphicalTakeoffMainFeatureStateService);
-    service.canDeleteLinkedAnnotations();
-
-    expect(service.canDeleteLinkedAnnotations()).toBeFalsy();
-  });
 
   it('Should get canvas settings from the sharedGraphicalTakeoffSettingsStateService', () => {
     const service = TestBed.inject(SharedEstimatingGraphicalTakeoffMainFeatureStateService);
@@ -66,10 +63,8 @@ describe('SharedEstimatingGraphicalTakeoffMainFeatureStateService', () => {
 
     service.canvasSettings$.subscribe((canvasSettings) => emits.push(canvasSettings));
 
-    expect(emits[0]).toEqual({
-      canvasWidth: 100,
-      canvasHeight: 100,
-    });
+    expect(emits[0].canvasWidth).toEqual(100);
+    expect(emits[0].canvasHeight).toEqual(100);
   });
 
   describe('enableAddersElevation$', () => {
@@ -86,5 +81,22 @@ describe('SharedEstimatingGraphicalTakeoffMainFeatureStateService', () => {
     );
   });
 
+    it('should ensureCanvasSettings', () => {
+      const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffMainFeatureStateService);
+      let canvasSettingsResult: CanvasSettings;
+      canvasSettingsResult = subject.ensureCanvasSettings(undefined);
+      expect(canvasSettingsResult).toBeDefined();
+      expect(canvasSettingsResult.polarSettings).toBeDefined();
+      
+      let emptySettings = {} as CanvasSettings;
+      canvasSettingsResult = subject.ensureCanvasSettings(emptySettings);
+      expect(canvasSettingsResult).toBeDefined();
+      expect(canvasSettingsResult.polarSettings).toBeDefined();
+  
+      let settings = defaultData.canvasSettings;
+      canvasSettingsResult = subject.ensureCanvasSettings(settings);
+      expect(canvasSettingsResult).toBeDefined();
+      expect(canvasSettingsResult.polarSettings).toBeDefined();
+      expect(canvasSettingsResult).toEqual(settings);
+    });  
 });
-

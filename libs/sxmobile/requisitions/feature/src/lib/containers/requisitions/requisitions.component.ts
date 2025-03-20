@@ -1,13 +1,16 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Observable, Subject, takeUntil, tap } from 'rxjs';
 import { Paginated, RequisitionDetails, RequisitionStatuses } from '@hcworkspace/sxmobile/requisitions/model';
-import { SxmobileRequisitionsFacade } from "@hcworkspace/sxmobile/requisitions/data-access";
-import { SxmobileProjectsFacade } from "@hcworkspace/sxmobile/projects/data-access";
+import { SxmobileRequisitionsFacade } from '@hcworkspace/sxmobile/requisitions/data-access';
+import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
+import { Router } from '@angular/router';
+import { requisitionTabsConst } from '@hcworkspace/sxmobile/shared/model';
 
 @Component({
   selector: 'mep-requisitions',
   templateUrl: './requisitions.component.html',
   styleUrl: './requisitions.component.scss',
+  standalone: false
 })
 export class RequisitionsComponent implements OnDestroy, OnInit {
   private unsubscribe$ = new Subject<void>();
@@ -15,32 +18,32 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
   showSpinner: boolean;
   tabs = [
     {
-      id: 1,
+      id: requisitionTabsConst.Submitted.id,
       label: RequisitionStatuses.Submitted,
     },
     {
-      id: 2,
+      id: requisitionTabsConst.Approved.id,
       label: RequisitionStatuses.Approved,
     },
     {
-      id: 3,
+      id: requisitionTabsConst.Rejected.id,
       label: RequisitionStatuses.Rejected,
     },
   ];
-  paginationDetails: { pageNumber: number; pageSize: number } = { pageNumber: 1, pageSize: 25 };
-  activeTabId: number = 1;
+  paginationDetails: { pageNumber: number; pageSize: number } = { pageNumber: 1, pageSize: 10 };
+  activeTabId: number;
   activeTabName: string = this.tabs.find((tab) => tab.id === this.activeTabId)?.label;
   requisitionItems$: Observable<Paginated<RequisitionDetails>>;
 
-  constructor(private requisitionsFacade: SxmobileRequisitionsFacade,
-              private projectFacade: SxmobileProjectsFacade
+  constructor(
+    private requisitionsFacade: SxmobileRequisitionsFacade,
+    private projectFacade: SxmobileProjectsFacade,
+    private router: Router
   ) {
     this.requisitionItems$ = this.requisitionsFacade.getRequisitionItems$;
   }
 
   ngOnInit() {
-    this.loadRequisitions();
-
     this.requisitionsFacade.isRequisitionsLoadSuccess$
       .pipe(
         takeUntil(this.unsubscribe$),
@@ -54,6 +57,11 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
         tap(() => (this.showSpinner = false))
       )
       .subscribe();
+
+    this.requisitionsFacade.getActiveTabId$.pipe(takeUntil(this.unsubscribe$)).subscribe((tabId: number) => {
+      this.activeTabId = tabId ?? requisitionTabsConst.Submitted.id;
+      this.loadRequisitionsHandler(this.activeTabId);
+    });
   }
 
   ngOnDestroy() {
@@ -63,7 +71,16 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
 
   onTabChange(index: number) {
     this.activeTabId = index;
+    this.requisitionsFacade.setActiveTabId(index);
 
+    const selectedTab = this.tabs.find((tab) => tab.id === index);
+
+    if (selectedTab) {
+      this.activeTabName = selectedTab.label;
+    }
+  }
+
+  loadRequisitionsHandler(index: number) {
     const selectedTab = this.tabs.find((tab) => tab.id === index);
 
     if (selectedTab) {
@@ -93,6 +110,12 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
   onPageChange(event: CustomEvent) {
     this.paginationDetails.pageNumber = event.detail;
 
-    this.loadRequisitions();
+    this.loadRequisitions(this.activeTabName?.toLowerCase());
+  }
+
+  onItemClick(requisitionId: string) {
+    this.requisitionsFacade.setSelectedRequisitionId(requisitionId);
+
+    this.router.navigate(['requisitions', requisitionId]);
   }
 }

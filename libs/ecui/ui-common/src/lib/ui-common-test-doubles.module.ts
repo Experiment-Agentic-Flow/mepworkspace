@@ -5,7 +5,8 @@ import { CommonModule } from '@angular/common';
 @Component({
   // tslint:disable-next-line:component-selector
   selector: 'trimble-button',
-  template: ''
+  template: '',
+  standalone: false
 })
 export class TrimbleButtonTestDoubleComponent {
   @Input() className = '';

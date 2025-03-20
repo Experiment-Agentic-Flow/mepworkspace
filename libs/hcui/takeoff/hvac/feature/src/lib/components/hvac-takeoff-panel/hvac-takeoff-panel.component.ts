@@ -11,6 +11,7 @@ import { HvacTakeoffToolbarOptions } from '../../models/HvacTakeoffToolbarOption
   selector: 'mep-hvac-takeoff-panel',
   templateUrl: './hvac-takeoff-panel.component.html',
   styleUrls: ['./hvac-takeoff-panel.component.scss'],
+  standalone: false
 })
 export class HvacTakeoffPanelComponent {
 

@@ -6,6 +6,7 @@ import { TranslocoService } from '@ngneat/transloco';
   selector: 'twineworkspace-costlibraries',
   templateUrl: './costlibraries.component.html',
   styleUrls: ['./costlibraries.component.scss'],
+  standalone: false
 })
 export class CostLibrariesComponent {
   isNotFound = false;

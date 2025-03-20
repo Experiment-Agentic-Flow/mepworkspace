@@ -6,20 +6,7 @@ export interface Product {
   image: string;
   path: string;
   isFergusonApproved: boolean;
-}
-
-export interface ProductListConfig {
-  perPage: number;
-  itemHeight: number;
-  itemWidth: number;
-  rows: number;
-  margin: number;
-}
-
-export interface VirtualProduct {
-  data: Product;
-  offsetTop?: number;
-  offsetLeft?: number;
+  fileTypes: string[];
 }
 
 export interface ProductDetails {

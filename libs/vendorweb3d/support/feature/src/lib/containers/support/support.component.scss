@@ -5,9 +5,19 @@
 .support-container {
   display: flex;
   flex-direction: column;
+  min-height: 100vh;
+
+  .header-wrapper {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1000;
+    width: 100%;
+  }
 
   .content-container {
-    padding: 16px 54px 64px 54px;
+    padding: 40px 64px 64px 54px;
+    margin-top: 64px; //height of header
   }
 
   .footer-container {

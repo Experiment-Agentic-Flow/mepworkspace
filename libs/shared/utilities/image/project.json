@@ -12,11 +12,9 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/utilities/image/src/test.ts",
-        "tsConfig": "libs/shared/utilities/image/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/utilities/image/karma.conf.js"
+        "jestConfig": "libs/shared/utilities/image/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-utilities-image"]
     }

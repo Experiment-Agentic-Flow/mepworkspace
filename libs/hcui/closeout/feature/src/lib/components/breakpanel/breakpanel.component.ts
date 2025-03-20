@@ -4,9 +4,9 @@ import { DxFormComponent } from 'devextreme-angular';
 import { takeWhile, take } from 'rxjs/operators';
 import { BreakdownType } from '@hcworkspace/hcui/closeout/data-access';
 import { TranslocoService } from '@ngneat/transloco';
-import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 export class LocalizedBreakdownType {
   text: string;
@@ -16,6 +16,7 @@ export class LocalizedBreakdownType {
   selector: 'mep-breakpanel',
   templateUrl: './breakpanel.component.html',
   styleUrls: ['./breakpanel.component.scss'],
+  standalone: false
 })
 export class BreakpanelComponent implements OnInit, OnDestroy {
   @Output() showBreakdownType: EventEmitter<string> = new EventEmitter();
@@ -33,12 +34,12 @@ export class BreakpanelComponent implements OnInit, OnDestroy {
   constructor(
     private closeoutFacade: CloseoutFacade,
     private translocoService: TranslocoService,
-    private closeoutStateService: CloseoutStateService
+    private estimatesApi: EstimatesApi
   ) {
     this.onValueChanged = this.onValueChanged.bind(this);
     this.translator = this.translocoService.translateObject('breakdownFactoring');
 
-    this.closeoutStateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
+    this.estimatesApi.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
       let isV2Estimate = false;
       if (selectedEstimate?.version === 2) {
         isV2Estimate = true;

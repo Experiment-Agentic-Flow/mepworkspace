@@ -1,7 +1,7 @@
 <div *transloco="let tl" class="justify-content-between" style="margin: 0px 15px 0px 15px;">
   <div class="row" style="margin-right: 40px" style="align-items: center; display: flex; margin: 16px 16px 0px 0px;">
     <div id="edit-member-title" class="edit-member-title">
-      {{ tl('costLibrary.createAssembly.assemblyEditItemMemberTitle') | uppercase }}
+      {{ tl('costLibrary.createAssembly.assemblyEditItemMemberTitle') }}
     </div>
   </div>
   <twn-tabs tabWidth="50%" linePadding="2px" [reselectTab]="true" [forceTabActive]="setActiveTabIndex" [backgroundColor]="backgroundColor">
@@ -45,7 +45,7 @@
             [darkGreyBgColor]="true"
             [isButtonMedium]="true"            
             [disabled]="isAssemblyNameHasError"
-            (onButton)="showAddItemPopup()"
+            (onButton)="showChangeMemberBrowserPopup()"
           ></secondary-button>          
         </div> 
       </div> 
@@ -158,20 +158,21 @@
   </twn-tabs>
 </div>
 <twineworkspace-bs-component-modal
+    #changeMemberBrowserPopup
     [id]="'add-item-estimate-modal'"
     [backgroundColor]="'#F3F3F7'"
     [class]="['h-100', 'p-4']"
-    [style]="{ width: '1000px', left: 'calc(50% - 500px)' }"
-    #estimateAddItemPopup
+    [style]="{ width: '80%', left: '10%' }"
   >
     <twineworkspace-add-estimate-item
-      *ngIf="showAddItemScreen"
+      #changeMemberBrowser
+      *ngIf="showingChangeMemberBrowserPopup"
       [id]="'add-item-estimate'"
       [attributeWbsTypeIds]="attributeWbsTypeIds"
       [singleSelectFromItemsOnly]="true"
+      [singleSelectOnlyTitle]="chooseItemDialogLabel"
       [libraryId]="library.id"
-      (okClicked)="hideAddItemPopup($event, 'ok')"
-      (cancelClicked)="hideAddItemPopup($event, 'cancel')"
-      #estimateAddItem
+      (okClicked)="closeChangeMemberBrowserPopup($event, true)"
+      (cancelClicked)="closeChangeMemberBrowserPopup($event, false)"
     ></twineworkspace-add-estimate-item>
   </twineworkspace-bs-component-modal>

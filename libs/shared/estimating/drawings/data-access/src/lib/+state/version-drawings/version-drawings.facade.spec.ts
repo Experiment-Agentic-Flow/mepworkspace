@@ -1,14 +1,13 @@
-import { TestBed } from "@angular/core/testing";
-import { VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE } from "@hcworkspace/shared/estimating/drawings/tokens";
-import { Store, StoreModule } from "@ngrx/store";
-import { provideMockStore } from "@ngrx/store/testing";
-import { VersionDrawingsFacade, ngrxSignalrFacade } from "./version-drawings.facade";
-import { ISignalRHub } from "ngrx-signalr-core";
+import { TestBed } from '@angular/core/testing';
+import { VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/drawings/tokens';
+import { Store, StoreModule } from '@ngrx/store';
+import { provideMockStore } from '@ngrx/store/testing';
 import {
-  orchestrateCopyAnnotationsToNewDrawing,
   orchestrateCopyAnnotationsCancelRequested,
-  orchestrateCopyAnnotationsToNewDrawingsCompleted
-} from "./version-drawings.actions";
+  orchestrateCopyAnnotationsToNewDrawing,
+  orchestrateCopyAnnotationsToNewDrawingsCompleted,
+} from './version-drawings.actions';
+import { VersionDrawingsFacade } from './version-drawings.facade';
 
 describe('VersionDrawingsFacade', () => {
   const versionDrawingsSagaHub = {
@@ -16,10 +15,9 @@ describe('VersionDrawingsFacade', () => {
   };
 
   beforeEach(() => {
-
     TestBed.configureTestingModule({
-    imports: [StoreModule.forRoot({})],
-    providers: [
+      imports: [StoreModule.forRoot({})],
+      providers: [
         provideMockStore(),
         { provide: VERSION_DRAWINGS_SAGA_HUB_HOST_URI_BASE, useFactory: () => versionDrawingsSagaHub },
       ],
@@ -29,21 +27,27 @@ describe('VersionDrawingsFacade', () => {
   describe('orchestrateCopyAnnotations', () => {
     it('should dispatch a orchestrateCopyAnnotationsToNewDrawing action', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(VersionDrawingsFacade);
 
       subject.orchestrateCopyAnnotations(<any>[
         {
-          originalDrawingId: 'drawing1', revisedDrawingId: 'drawing2', matrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 }
-        }
-      ]);
-
-      expect(mockStore.dispatch).toHaveBeenCalledWith(
-        orchestrateCopyAnnotationsToNewDrawing({versionDrawingRequests: <any>[{
           originalDrawingId: 'drawing1',
           revisedDrawingId: 'drawing2',
           matrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
-        }]})
+        },
+      ]);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        orchestrateCopyAnnotationsToNewDrawing({
+          versionDrawingRequests: <any>[
+            {
+              originalDrawingId: 'drawing1',
+              revisedDrawingId: 'drawing2',
+              matrix: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+            },
+          ],
+        })
       );
     });
   });
@@ -51,7 +55,7 @@ describe('VersionDrawingsFacade', () => {
   describe('orchestrateCopyAnnotationsToNewDrawingsCancelled', () => {
     it('should dispatch a orchestrateCopyAnnotationsCancelRequested action', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(VersionDrawingsFacade);
 
       const correlationIds = ['correlationId1', 'correlationId2'];
@@ -60,7 +64,7 @@ describe('VersionDrawingsFacade', () => {
       subject.orchestrateCopyAnnotationsToNewDrawingsCancelled(correlationIds, estimateId);
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        orchestrateCopyAnnotationsCancelRequested({correlationIds, estimateId})
+        orchestrateCopyAnnotationsCancelRequested({ correlationIds, estimateId })
       );
     });
   });
@@ -68,14 +72,12 @@ describe('VersionDrawingsFacade', () => {
   describe('orchestrateCopyAnnotationsToNewDrawingsCompleted', () => {
     it('should dispatch a orchestrateCopyAnnotationsToNewDrawingsCompleted action', () => {
       const mockStore = TestBed.inject(Store);
-      mockStore.dispatch = jasmine.createSpy('dispatch');
+      mockStore.dispatch = jest.fn().mockName('dispatch');
       const subject = TestBed.inject(VersionDrawingsFacade);
 
       subject.orchestrateCopyAnnotationsToNewDrawingsCompleted();
 
-      expect(mockStore.dispatch).toHaveBeenCalledWith(
-        orchestrateCopyAnnotationsToNewDrawingsCompleted()
-      );
+      expect(mockStore.dispatch).toHaveBeenCalledWith(orchestrateCopyAnnotationsToNewDrawingsCompleted());
     });
   });
 });

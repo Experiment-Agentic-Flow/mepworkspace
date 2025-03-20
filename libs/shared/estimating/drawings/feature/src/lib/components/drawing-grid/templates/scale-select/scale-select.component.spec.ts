@@ -5,8 +5,8 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { DxTooltipModule } from 'devextreme-angular';
-import { MockModule, MockService } from 'ng-mocks';
+import { DxTooltipComponent } from 'devextreme-angular';
+import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { StateService } from '../../../../application-services/state.service';
 import { ScalesService } from '../../../../services/scales.service';
 import { ScaleSelectComponent } from './scale-select.component';
@@ -28,6 +28,8 @@ describe('ScaleSelectComponent', () => {
     });
 
     await TestBed.configureTestingModule({
+      declarations: [MockComponent(DxTooltipComponent)],
+
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -36,7 +38,6 @@ describe('ScaleSelectComponent', () => {
             defaultLang: 'en',
           },
         }),
-        MockModule(DxTooltipModule),
         MockModule(NgSelectModule),
       ],
 
@@ -152,8 +153,8 @@ describe('ScaleSelectComponent', () => {
 
       scalesService.scales = signal(sampleScales);
 
-      spyOn(drawingsFacade, 'editDrawingScale');
-      spyOn(stateService, 'updateAnnotationsScale');
+      jest.spyOn(drawingsFacade, 'editDrawingScale');
+      jest.spyOn(stateService, 'updateAnnotationsScale');
 
       createComponent({ drawingId: 'drawing1' });
       component.onValueChanged(sampleScales[1]);
@@ -170,8 +171,8 @@ describe('ScaleSelectComponent', () => {
         { id: 'scale2-id', scaleType: ScaleType.NoScale },
       ] as Scale[]);
 
-      spyOn(drawingsFacade, 'editDrawingScale');
-      spyOn(stateService, 'updateAnnotationsScale');
+      jest.spyOn(drawingsFacade, 'editDrawingScale');
+      jest.spyOn(stateService, 'updateAnnotationsScale');
 
       createComponent({ drawingId: 'drawing1' });
       component.onValueChanged({ id: 'scale2-id' } as Scale);

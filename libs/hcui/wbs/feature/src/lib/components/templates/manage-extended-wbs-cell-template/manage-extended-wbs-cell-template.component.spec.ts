@@ -7,9 +7,10 @@ describe('ManageExtendedWbsCellTemplateComponent', () => {
   let fixture: ComponentFixture<ManageExtendedWbsCellTemplateComponent>;
 
   @Directive({
-    // eslint-disable-next-line @angular-eslint/directive-selector
+  // eslint-disable-next-line @angular-eslint/directive-selector
     selector: '[dxTemplate]',
-  })
+  standalone: false
+})
   class DxTemplateStubDirective {
     @Input() dxTemplateOf: any;
   }

@@ -11,6 +11,7 @@ import dxDataGrid from 'devextreme/ui/data_grid';
   selector: 'mep-applied-result-filter',
   templateUrl: './mep-applied-result-filter.component.html',
   styleUrls: ['./mep-applied-result-filter.component.scss'],
+  standalone: false
 })
 export class MEPAppliedResultFilterComponent implements OnInit {
   @Input() appliedResultFilters: Array<MEPAppliedResultFilter> = [];

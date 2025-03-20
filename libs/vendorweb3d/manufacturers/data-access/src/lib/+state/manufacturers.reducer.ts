@@ -7,7 +7,6 @@ export const MANUFACTURERS_FEATURE_KEY = 'manufacturers';
 export interface ManufacturersState {
   manufacturersData: ManufacturersData;
   loading: boolean;
-  errorMessage: any;
 }
 
 export interface ManufacturersPartialState {
@@ -23,13 +22,28 @@ export const initialState: ManufacturersState = {
     pageNumber: null,
     pageSize: null,
   },
-  loading: false,
-  errorMessage: null,
+  loading: false
+};
+
+const emptyStateCopy: ManufacturersState = {
+  manufacturersData: {
+    itemCount: null,
+    totalPages: null,
+    totalItems: null,
+    items: [],
+    pageNumber: null,
+    pageSize: null,
+  },
+  loading: false
 };
 
 export const manufacturersReducer = createReducer(
   initialState,
-  on(manufacturersActions.loadManufacturers, (state, { pageNum, pageSize, apiVer }) => {
+  on(manufacturersActions.updateManufecturersState, (state, { restoredState }) => ({
+    ...state,
+    ...restoredState,
+  })),
+  on(manufacturersActions.loadManufacturers, (state) => {
     return {
       ...state,
       loading: true,
@@ -44,11 +58,13 @@ export const manufacturersReducer = createReducer(
     };
   }),
 
-  on(manufacturersActions.loadManufacturersFailure, (state, { errorMessage }) => {
+  on(manufacturersActions.loadManufacturersFailure, (state) => {
     return {
       ...state,
-      loading: false,
-      errorMessage,
+      loading: false
     };
+  }),
+  on(manufacturersActions.resetState, () => {
+    return emptyStateCopy;
   })
 );

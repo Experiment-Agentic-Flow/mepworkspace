@@ -11,6 +11,7 @@ import { SearchedDistributor } from '@hcworkspace/shared/content/distributor/man
   selector: 'mep-request-connection-dialog',
   templateUrl: './request-connection-dialog.component.html',
   styleUrls: ['./request-connection-dialog.component.scss'],
+  standalone: false
 })
 export class RequestConnectionDialogComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();

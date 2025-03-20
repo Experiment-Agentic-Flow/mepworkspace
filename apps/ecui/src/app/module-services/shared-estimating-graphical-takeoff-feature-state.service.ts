@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
@@ -8,6 +9,7 @@ import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import {
   CanvasSettings,
+  defaultData,
   KeyboardShortcuts,
   SegmentLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
@@ -27,8 +29,9 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   allActiveDrawings$ = this.drawingsFacade.allActiveDrawings$;
   currentActiveDrawings$ = this.drawingsFacade.currentActiveDrawings$;
   canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
-    map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
+    map((userSettings) => this.ensureCanvasSettings(userSettings?.canvasSettings))
   );
+  canvasSettings = toSignal(this.canvasSettings$);
 
   drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
   enableAddersElevation$ = this.featureFlagsApi.featureFlagData$.pipe(
@@ -36,9 +39,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   );
   enableAreaTool$ = this.featureFlagsApi.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_AreaAnnotation || environment.features.areaTool)
-  );
-  enableAutoCountTool$ = this.featureFlagsApi.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_AutoCount || environment.features.autoCountTool)
   );
   enableDebugTool$ = of(environment.features.debugTools);
   enableMergeSplitAnnotations$ = this.featureFlagsApi.featureFlagData$.pipe(
@@ -97,4 +97,13 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   linkAnnotationGroup() {
     throw new Error('linkAnnotationGroup is not implemented');
   }
+
+  ensureCanvasSettings(canvasSettings: CanvasSettings): CanvasSettings {
+    if ( ! canvasSettings) {
+      canvasSettings = defaultData.canvasSettings;
+    } else if ( ! canvasSettings.polarSettings) {
+      canvasSettings.polarSettings = defaultData.canvasSettings.polarSettings;
+    }
+    return canvasSettings;
+  }  
 }

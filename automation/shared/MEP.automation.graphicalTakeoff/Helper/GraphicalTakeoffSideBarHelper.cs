@@ -37,15 +37,8 @@ namespace MEP.automation.graphicalTakeoff.Helper
 
     public void LaunchCanvasSetActualSize()
     {
-      try
-      {
-        _drawingsPage.ClickFirstDrawingThumbnail();
-      }
-      catch (StaleElementReferenceException)
-      {
-        // retry once if stale element (TODO: HON-23591)
-        _drawingsPage.ClickFirstDrawingThumbnail();
-      }
+      _drawingsPage.ClickFirstDrawingThumbnail();
+
       try
       {
         _waitHelper.WaitUntilUrlContains("graphical-takeoff");
@@ -54,32 +47,8 @@ namespace MEP.automation.graphicalTakeoff.Helper
       {
         _waitHelper.WaitUntilUrlContains("quantity-takeoff");
       }
-      
-      _waitHelper.PowerNap();
-      _canvasLeftHandNavigationToolbarPage.WaitUntilInvisibilityOfDisabledLeftHandToolBar();
-      _spinner.WaitForBigBlueSpinnerToBeVisible();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
-    }
-
-    public void LaunchCanvasSetFitToWindow()
-    {
-      try
-      {
-        _drawingsPage.ClickFirstDrawingThumbnail();
-      }
-      catch (StaleElementReferenceException)
-      {
-        // retry once if stale element (TODO: HON-23591)
-        _drawingsPage.ClickFirstDrawingThumbnail();
-      }
-
-      _waitHelper.WaitUntilUrlContains("graphical-takeoff");
-      _waitHelper.PowerNap();
-      _canvasLeftHandNavigationToolbarPage.WaitUntilInvisibilityOfDisabledLeftHandToolBar();
-      _spinner.WaitForBigBlueSpinnerToBeVisible();
-      _spinner.WaitForBigBlueSpinnerToBeInvisible();
-      _canvasLeftHandNavigationToolbarPage.ClickFitToWindowButton();
     }
   }
 }

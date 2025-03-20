@@ -25,7 +25,7 @@ describe('AutocountImageService', () => {
     } as SearchResult;
 
     imageService = MockService(ImageService);
-    spyOn(imageService, 'getCroppedImageDataURLs').and.returnValue(Promise.resolve([dataUrl]));
+    jest.spyOn(imageService, 'getCroppedImageDataURLs').mockReturnValue(Promise.resolve([dataUrl]));
 
     TestBed.configureTestingModule({
       imports: [],

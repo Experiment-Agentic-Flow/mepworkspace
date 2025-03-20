@@ -6,11 +6,11 @@
   "prefix": "mep",
   "targets": {
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
         "main": "libs/shared/legacy/utils-common/src/test.ts",
         "tsConfig": "libs/shared/legacy/utils-common/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/legacy/utils-common/karma.conf.js"
+        "jestConfig": "libs/shared/legacy/utils-common/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-legacy-utils-common"]
     },

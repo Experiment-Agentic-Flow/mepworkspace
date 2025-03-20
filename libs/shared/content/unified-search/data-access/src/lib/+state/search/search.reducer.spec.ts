@@ -33,6 +33,14 @@ describe('Content Search Reducer', () => {
 
       expect(newState.isSearching).toBeFalsy();
     });
+
+    it('should reset the search results cleared flag when the search completes', () => {
+      const initialState: SearchState = <any>{ searchResultsCleared: true };
+      const action = SearchActions.loadSearchResultsSuccess({ results: ['search-b-result-1', 'search-b-result-2'] });
+      const newState: SearchState = searchReducer(initialState, action);
+
+      expect(newState.searchResultsCleared).toBeFalse();
+    });
   });
 
   describe('loadSearchResultsFailed', () => {
@@ -78,6 +86,22 @@ describe('Content Search Reducer', () => {
 
       expect(newState.selectedSearchResultsKeys).toEqual([]);
     });
+
+    it('should flag results as having been cleared when term is empty', () => {
+      const initialState = <SearchState>{ searchResultsCleared: false };
+      const action = SearchActions.searchTermUpdated({ searchTerm: '' });
+      const newState: SearchState = searchReducer(initialState, action);
+
+      expect(newState.searchResultsCleared).toBeTrue();
+    });
+
+    it('should NOT flag results as having been cleared when term has a value', () => {
+      const initialState = <SearchState>{ searchResultsCleared: false };
+      const action = SearchActions.searchTermUpdated({ searchTerm: 'search term' });
+      const newState: SearchState = searchReducer(initialState, action);
+
+      expect(newState.searchResultsCleared).toBeFalse();
+    });
   });
 
   describe('pageSizeUpdated', () => {
@@ -119,7 +143,7 @@ describe('Content Search Reducer', () => {
         searchResults: [],
         pageNumber: 0,
         isSearching: true,
-        searchFailed: false
+        searchFailed: false,
       };
       const action = SearchActions.loadPagedSearchResultsSuccess({
         pageNumber: 1,
@@ -144,6 +168,18 @@ describe('Content Search Reducer', () => {
       const newState: SearchState = searchReducer(initialState, action);
 
       expect(newState.searchFailed).toBeFalsy();
+    });
+
+    it('should reset the search results cleared flag when the search completes', () => {
+      const initialState: SearchState = <SearchState>{ searchResultsCleared: true };
+      const action = SearchActions.loadPagedSearchResultsSuccess({
+        pageNumber: 0,
+        results: [],
+        totalCount: 0,
+      });
+      const newState: SearchState = searchReducer(initialState, action);
+
+      expect(newState.searchResultsCleared).toBeFalse();
     });
   });
 
@@ -181,8 +217,9 @@ describe('Content Search Reducer', () => {
       SearchFilterActions.filterCategoriesSelected({ selectedFilterIds: ['1'] }),
       SearchFilterActions.loadFilterCategoriesSuccess({ filters: [] }),
     ].forEach((action) => {
-      it('should reset the entire search state to default', () => {
+      it('should clear the search state and mark the the search results as having been cleared', () => {
         const initialState: SearchState = <any>{
+          searchResultsCleared: false,
           isSearching: true,
           searchResults: ['1'],
           selectedSearchResultsKeys: ['1'],
@@ -194,7 +231,7 @@ describe('Content Search Reducer', () => {
 
         const newState: SearchState = searchReducer(initialState, action);
 
-        expect(newState).toEqual(initialSearchState);
+        expect(newState).toEqual({ ...initialSearchState, searchResultsCleared: true });
       });
     });
   });
@@ -227,6 +264,15 @@ describe('Content Search Reducer', () => {
       const newState: SearchState = searchReducer(initialState, action);
 
       expect(newState.isSearching).toBeTruthy();
+    });
+
+    it('should clear the existing search results and update mark the results as having been cleared', () => {
+      const initialState: SearchState = <any>{ filterCategories: [], searchResults: [{}], searchResultsCleared: false };
+      const action = SearchFilterActions.filterSearch();
+      const newState: SearchState = searchReducer(initialState, action);
+
+      expect(newState.searchResultsCleared).toBeTruthy();
+      expect(newState.searchResults.length).toEqual(0);
     });
   });
 

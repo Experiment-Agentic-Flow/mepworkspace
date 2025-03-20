@@ -25,7 +25,7 @@ describe('ColumnOptionsRowComponent', () => {
 
     fixture = TestBed.createComponent(ColumnOptionsRowComponent);
     component = fixture.componentInstance;
-    component.columnDetails = [{ id: 'property,pset', text: 'Property,Pset' }];
+    component.dataSource = [{ id: 'property,pset', text: 'Property,Pset' }];
     fixture.detectChanges();
   });
 
@@ -34,7 +34,7 @@ describe('ColumnOptionsRowComponent', () => {
   });
 
   it('on Row Button Click, should emit the column name', () => {
-    let itemClickSpy = spyOn(component.onItemButtonClick, 'emit');
+    let itemClickSpy = jest.spyOn(component.onItemButtonClick, 'emit');
     component.onRowButtonClick('itemType');
 
     expect(itemClickSpy).toHaveBeenCalledWith('itemType');
@@ -69,31 +69,29 @@ describe('ColumnOptionsRowComponent', () => {
       toData: ['item4', 'item5'],
       toIndex: 1,
     };
-    component.id = 'visibleColumnSection';
-    let reorderedColumnsSpy = spyOn(component.reorderedColumns, 'emit');
+    component.enableDragging = true;
+    let reorderedColumnsSpy = jest.spyOn(component.reorderedColumns, 'emit');
     component.onReorder(reorderEvent as any);
 
     expect(reorderEvent.toData).toEqual(['item4', 'item2', 'item5']);
     expect(reorderedColumnsSpy).toHaveBeenCalledWith({
       List: [{ id: 'property,pset', text: 'Property,Pset' }],
     });
+  });
 
-    component.fixedVisibleColumnsList = [{ id: 'item1', text: 'Item1' }];
-    reorderEvent = {
+  it('should not reorder the list on reorder, if enableDragging is false', () => {
+    let reorderedColumnsSpy = jest.spyOn(component.reorderedColumns, 'emit');
+    const reorderEvent = {
       itemData: 'item1',
       fromData: ['item1', 'item2', 'item3'],
       fromIndex: 0,
       toData: ['item4', 'item5'],
       toIndex: 1,
     };
+    component.enableDragging = false;
+
     component.onReorder(reorderEvent as any);
 
-    expect(reorderEvent.toData).toEqual(['item4', 'item1', 'item5']);
-    expect(reorderedColumnsSpy).toHaveBeenCalledWith({
-      List: [
-        { id: 'item1', text: 'Item1' },
-        { id: 'property,pset', text: 'Property,Pset' },
-      ],
-    });
+    expect(reorderedColumnsSpy).not.toHaveBeenCalled();
   });
 });

@@ -6,12 +6,19 @@
                     <label class="label-text-normal" style="line-height: 32px; width: 276px;">{{t('cable.grouping.spacing') }}</label>
                 </div>
                 <div class="input-container medium"
-                    [ngClass]="{'error' : checkIfSpacingValid(spc.val, spc.opts.rangeOptions) === false }">
-                    <input inputmode="numeric" maxlength="10" type="number" name="spacing" id="spacing"
-                        [(ngModel)]="spc.val" (change)="onUpdateSpacing(spc.val,spc.opts.rangeOptions)"
-                        (keyup)="checkApplyBtnStatus()" />
+                    [ngClass]="{'error' : !checkIfSpacingValid(spacingModel.value, spc.opts.rangeOptions) }">
+
+                    <input id="spacing"
+                        name="{{spacingInputName}}" 
+                        type="number" 
+                        maxlength="10"
+                        #spacingModel="ngModel"
+                        [(ngModel)]="spc.val" 
+                        (input)="onSpacingEditing(spacingModel, spc.opts.rangeOptions)" 
+                        (change)="onSpacingEditComplete(spacingModel.value, spc.opts.rangeOptions)"
+                        />
                 </div>
-                <label *ngIf="!checkIfSpacingValid(spc.val, spc.opts.rangeOptions)"
+                <label *ngIf="!checkIfSpacingValid(spacingModel.value, spc.opts.rangeOptions)"
                     class="sub-text error">{{t('cable.grouping.errors.spacing',
                     {min:spc.opts.rangeOptions.minValue, max: spc.opts.rangeOptions.maxValue})}}</label>
             </div>

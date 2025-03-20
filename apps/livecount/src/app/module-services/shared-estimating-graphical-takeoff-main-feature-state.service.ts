@@ -1,7 +1,5 @@
 import { Injectable } from '@angular/core';
-import {
-  CanvasSettings,
-} from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
@@ -18,12 +16,11 @@ export class SharedEstimatingGraphicalTakeoffMainFeatureStateService extends Sta
   enableAddersElevation$ = this.featureFlagsApi.featureFlagData$.pipe(
     map((data) => data.TruEst_LC_AddersElevation || environment.features.addersElevation)
   );
- 
+
   constructor(
     private featureFlagsApi: FeatureFlagsApi,
-    private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService  ) {
+    private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService
+  ) {
     super();
   }
-
-  canDeleteLinkedAnnotations = () => false;
 }

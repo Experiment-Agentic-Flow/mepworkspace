@@ -43,6 +43,7 @@ enum BackgroundColor {
       }
     `,
   ],
+  standalone: false
 })
 
 export class OrderStatusCellTemplateComponent {

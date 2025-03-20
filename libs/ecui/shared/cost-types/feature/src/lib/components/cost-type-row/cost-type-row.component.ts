@@ -24,7 +24,8 @@ import { CostTypeTemplate, CostTypeTemplates } from '../../cost-type-templates';
 @Component({
   selector: 'twineworkspace-cost-type-row',
   templateUrl: './cost-type-row.component.html',
-  styleUrls: ['./cost-type-row.component.scss']
+  styleUrls: ['./cost-type-row.component.scss'],
+  standalone: false
 })
 export class CostTypeRowComponent implements OnInit, OnDestroy {
   @Input('costType') set setCostType(value: EditingCostTypeRow) {
@@ -58,10 +59,10 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
   @Output() hasError: EventEmitter<boolean> = new EventEmitter();
 
   // ED: Added to fix prod compile error.
-  @ViewChild('bsComboBoxCostType') comboBoxCostType: BsComboBoxComponent;
+  //@ViewChild('bsComboBoxCostType') comboBoxCostType: BsComboBoxComponent;
   @ViewChild('costTypeCantChangeModal') costTypeCantChangeModal: BsSimpleModalComponent;
   @ViewChild('costCategoryCantChangeModal') costCategoryCantChangeModal: BsSimpleModalComponent;
-  @ViewChild('wbsRowItem') costTypeRowItem: ElementRef;
+  @ViewChild('costTypeRowItem') costTypeRowItem: ElementRef;
 
   costType: EditingCostTypeRow;
   allCostTypes: EditingCostTypeRow[];
@@ -251,15 +252,6 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
     this.costTypesFacade.editCostType(costTypeDto, patch);
   }
 
-  templateComboBoxChanged(key: string) {
-    const costTypeTemplates = CostTypeTemplates.getTemplates();
-    const selectedTemplate = costTypeTemplates.find(x => x.id === key);
-    if (selectedTemplate) {
-      this.costType.costTypeTemplate = selectedTemplate;
-      this.saveOrUpdate();
-    }
-  }
-
   get moreMenuItemsToDisplay(): DropdownItem[] {
     const available: DropdownItem[] = [];
     if (this.moreMenuItems != undefined && this.moreMenuItems.length > 0) {
@@ -421,13 +413,6 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
     );
   }
 
-  onCostTypeFocusOut() {
-    if (!this.costType.costTypeTemplate) {
-      this.comboBoxCostType.dropDownErrorCode = 'fieldIsRequired';
-    }
-    this.onFocusOut();
-  }
-
   costTypeRowFocusOut(event: FocusEvent) {
     const element = event.relatedTarget as HTMLElement;
 
@@ -438,7 +423,6 @@ export class CostTypeRowComponent implements OnInit, OnDestroy {
         !document.getElementById('costtype-' + this.costType.costType.id)?.contains(element))
     ) {
       this.costType.nameLogic.validateBlur();
-      this.onCostTypeFocusOut();
     }
   }
 

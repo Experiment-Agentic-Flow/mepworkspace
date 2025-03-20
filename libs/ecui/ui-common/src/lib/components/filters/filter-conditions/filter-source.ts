@@ -1,7 +1,8 @@
 import { TranslocoService } from '@ngneat/transloco';
 import { FilterCondition, FilterConditionTypes, FilterConditionTypeUtils } from "./filter-conditions"
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { FieldPath, ProvidedValue, DataType, FieldUtils } from '@hcworkspace/ecui/utils-common';
+import { FieldPath, ProvidedValue, FieldUtils } from '@hcworkspace/ecui/utils-common';
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 
 export class FilterItem {
     value: string;
@@ -136,21 +137,6 @@ export class FilterSource {
         });
         return values;
     }
-}
-
-export enum FilterChangeTypes {
-    ItemChecked,
-    ItemUnchecked,
-    ClearAll,
-    SelectAll,
-    ConditionChanged,
-    ConditionInputChanged,
-    AndOr
-}
-
-export class FilterChangeEvent {
-    constructor(public fieldName: string, public changeType: FilterChangeTypes) {}
-    data: any;
 }
 
 export function updateConditionTexts(translation: TranslocoService) {

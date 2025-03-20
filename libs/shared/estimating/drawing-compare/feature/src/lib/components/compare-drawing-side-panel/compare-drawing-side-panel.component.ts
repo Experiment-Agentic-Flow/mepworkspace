@@ -14,6 +14,7 @@ import { SavedOverlaysComponent } from '../saved-overlays/saved-overlays.compone
   selector: 'mep-drawing-compare-side-panel',
   templateUrl: './compare-drawing-side-panel.component.html',
   styleUrls: ['./compare-drawing-side-panel.component.scss'],
+  standalone: false
 })
 export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
   @ViewChild('savedOverlays') savedOverlaysComponent: SavedOverlaysComponent;
@@ -135,7 +136,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
   }
 
   onChangedOverlaySettings(event: { isOverlayImage: boolean; color?: string, transparency?: number }) {
-    if (this.currentOverlay && event) {      
+    if (this.currentOverlay && event) {
       this.currentOverlay = this.cloneAndReplaceOverlay(this.overlaysForDrawing, this.currentOverlay);
 
       if (this.activeDrawing.id === this.currentOverlay.initialDrawingId) {
@@ -152,7 +153,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
         }else{
           this.updateOverlayProperties('initialDrawingColor', 'initialDrawingTransparency', event.color, event.transparency);
         }
-        
+
       }
       this.drawingsApi.updateDrawingOverlay(this.currentOverlay);
     }
@@ -185,8 +186,8 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
     return newOverlay;
   }
 
-  onRealignDrawingsClicked(overlay: DrawingOverlay) {
-    this.realignClicked.emit(overlay);
+  onRealignDrawingsClicked() {
+    this.realignClicked.emit();
   }
 
   ngOnDestroy(): void {
@@ -198,7 +199,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
     let overlayMatrix: TransformMatrix;
     let invertOverlayMatrix = false;
     this.activeDrawingName = this.activeDrawing.name;
-    
+
     this.activeDrawingTransparency = drawingOverlay.initialDrawingTransparency;
 
     if (drawingOverlay.revisedDrawingId === this.activeDrawing.id) {
@@ -246,6 +247,7 @@ export class DrawingCompareSidePanelComponent implements OnDestroy, OnInit {
         activeColor: this.activeDrawingColor,
         overlayOpacity: overlayOpacity,
         activeOpacity: activeOpacity,
+        overlayRotation: drawingOverlay.initialDrawingRotation,
       })
       .catch(() => {
         console.error('Setting overlay image on canvas failed.');

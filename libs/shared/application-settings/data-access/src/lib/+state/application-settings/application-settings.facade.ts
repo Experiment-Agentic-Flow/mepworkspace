@@ -16,8 +16,6 @@ export class ApplicationSettingsFacade {
   region = toSignal(this.region$);
 
   isValidRegion$ = this.store.select(applicationSettingsQuery.getIsValidRegion);
-  industry$ = this.store.select(applicationSettingsQuery.getIndustry);
-  selectedIndustries$ = this.store.select(applicationSettingsQuery.getSelectedIndustries);
 
   loadApplicationSettings() {
     this.store.dispatch(ApplicationSettingsActions.loadApplicationSettings());

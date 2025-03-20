@@ -8,6 +8,7 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ContentViewTypeService } from '../services/content-view-type.service';
 import { TakeoffCustomItemsStateService } from './takeoff-custom-items-state.service';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('TakeoffCustomItemsStateService', () => {
   let hcuiEstimatesFacade: HcuiEstimatesFacade;

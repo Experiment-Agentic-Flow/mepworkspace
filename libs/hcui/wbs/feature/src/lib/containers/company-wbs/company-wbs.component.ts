@@ -1,5 +1,5 @@
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Component, Inject } from '@angular/core';
+import { Component, Inject, Signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { WbsCategoryGridComponent, WbsGridColumnDefinition } from '@hcworkspace/shared/estimating/wbs/feature';
 import { ProviderScope, TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
@@ -13,6 +13,8 @@ import { TranslocoService } from '@ngneat/transloco';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { Router } from '@angular/router';
 import { featureScopeFactory, featureScopeName } from '@hcworkspace/shared/estimating/wbs/feature';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../../../../wbs-flags';
 
 @Component({
   selector: 'mep-company-wbs',
@@ -35,6 +37,7 @@ export class CompanyWbsComponent {
   wbsList: { id: string; name: string; treeName: string; forestId: string; industry: DiscriminatorIndustry }[];
   translationScope: ProviderScope;
   isTranslationLoaded$: Observable<boolean> = of(false);
+  readonly hvacIndustryEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_HVAC);
 
   constructor(
     private companyCategoryGridConfig: CompanyCategoryGridConfig,
@@ -42,18 +45,18 @@ export class CompanyWbsComponent {
     private wbsStateService: WbsStateService,
     private translocoService: TranslocoService,
     private router: Router,
+    private featureFlagsApi: FeatureFlagsApi,
     @Inject(TRANSLOCO_SCOPE) readonly translationScopes: ProviderScope[]) {
 
     this.translationScope = translationScopes.find((x) => x.scope === featureScopeName);
 
     combineLatest([
       this.wbsStateService.companySettings$,
-      this.wbsStateService.featureHvacIndustry$,
       this.translocoService.selectTranslate('grid.name', {}, this.translationScope)
     ]).pipe(
       takeUntilDestroyed(),
-      switchMap(([companySettings, hvacIndustryEnabled]) => {
-        const availableIndustry = this.setAvailableIndustry(hvacIndustryEnabled);
+      switchMap(([companySettings]) => {
+        const availableIndustry = this.setAvailableIndustry(this.hvacIndustryEnabled());
         return this.wbsFacade.getCompanyCategoriesWithoutTier(companySettings.region, availableIndustry)
       })
     ).subscribe((companyCategories) => {

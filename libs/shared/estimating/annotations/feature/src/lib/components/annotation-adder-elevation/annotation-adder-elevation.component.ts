@@ -3,13 +3,14 @@ import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { fromEvent, Subject } from 'rxjs';
-import { debounceTime, distinctUntilChanged, filter, map, takeUntil } from 'rxjs/operators';
+import { debounceTime, distinctUntilChanged, map, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-annotation-adder-elevation',
   templateUrl: './annotation-adder-elevation.component.html',
   styleUrls: ['./annotation-adder-elevation.component.scss'],
+  standalone: false
 })
 export class AnnotationAdderElevationComponent implements AfterViewInit, OnDestroy {
   updateAdderElevationForm: FormGroup;
@@ -57,7 +58,7 @@ export class AnnotationAdderElevationComponent implements AfterViewInit, OnDestr
         } else {
           this.adderElevationControl.setValue('');
           this.editAdderElevation.nativeElement.placeholder = this.translocoService.translate(
-            'sharedAnnotations.annotationDetails.multipleValues'
+            'stylesFeature.style.multipleValues'
           );
         }
       });

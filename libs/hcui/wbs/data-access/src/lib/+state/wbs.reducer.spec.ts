@@ -56,7 +56,7 @@ describe('Wbs Reducer', () => {
     expect(newState.customerForest).toEqual(forestId);
   });
 
-  it('should clear activeNodes, deletedNodes and set nodesLoaded to false on loadNodes action', () => {
+  it('should clear activeNodes, deletedNodes set nodesLoaded to false, suggestedTags and selectedTags to [] on loadNodes action', () => {
     const activeNodes: WbsNode[] = [
       <any>{
         forestId: 'testForestId',
@@ -81,6 +81,8 @@ describe('Wbs Reducer', () => {
     expect(newState.activeNodes).toEqual([]);
     expect(newState.deletedNodes).toEqual([]);
     expect(newState.nodesLoaded).toEqual(false);
+    expect(newState.suggestedTags).toEqual([]);
+    expect(newState.selectedTags).toEqual([]);
   });
 
   describe('loadNodesSuccess', () => {
@@ -357,7 +359,7 @@ describe('Wbs Reducer', () => {
       { treeId: 'testTree2', treeName: 'Tree 2' },
     ];
 
-    const action = WbsActions.updateWbsForestAndTrees({
+    const action = WbsActions.checkAdditionalTreesForForest({
       forestId: expectedForestId,
       existingTrees: expectedCustomerTrees,
       additionalTreeIdNameList: expectedAdditionalTreesToCreate,
@@ -633,16 +635,28 @@ describe('Wbs Reducer', () => {
     });
   });
 
-  it('setSelectedNodesExtended action should set selectedNodesExtended in state', () => {
+  it('setSuggestedTags action should set suggestedTags in state', () => {
     const initialState: WbsState = {
-      selectedNodesExtended: [],
+      suggestedTags: [],
     } as any;
     const newNodesExtended: WbsNodeExtended[] = [{ id: '10' }, { id: '20' }] as WbsNodeExtended[];
 
-    const action = WbsActions.setSelectedNodesExtended({ wbsNodesExtended: newNodesExtended });
+    const action = WbsActions.setSuggestedTags({ wbsNodesExtended: newNodesExtended });
     const newState = wbsReducer(initialState, action);
 
-    expect(newState.selectedNodesExtended).toEqual(newNodesExtended);
+    expect(newState.suggestedTags).toEqual(newNodesExtended);
+  });
+
+  it('setSelectedTags action should set selectedTags in state', () => {
+    const initialState: WbsState = {
+      selectedTags: [],
+    } as any;
+    const newNodesExtended: WbsNodeExtended[] = [{ id: '10' }, { id: '20' }] as WbsNodeExtended[];
+
+    const action = WbsActions.setSelectedTags({ wbsNodesExtended: newNodesExtended });
+    const newState = wbsReducer(initialState, action);
+
+    expect(newState.selectedTags).toEqual(newNodesExtended);
   });
 
   it('categorySelected action should set selectedCategory in state', () => {

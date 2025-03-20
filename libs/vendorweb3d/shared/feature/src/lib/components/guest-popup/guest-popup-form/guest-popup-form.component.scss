@@ -76,6 +76,12 @@
 }
 
 :host ::ng-deep {
+  .altcha {
+    bottom: 0 !important;
+    left: 0 !important;
+    top: auto !important;
+  }
+
   .dx-texteditor.dx-editor-outlined {
     margin-bottom: 16px;
   }
@@ -97,18 +103,6 @@
   .dx-widget input {
     color: $neutral-prog-grey8;
     min-height: 32px;
-  }
-
-  .dx-checkbox-icon {
-    width: 16px;
-    height: 16px;
-    border: 2px solid $buildable-content-primary !important;
-    border-radius: 2px;
-    margin-top: 4px;
-  }
-
-  .dx-checkbox.dx-checkbox-checked .dx-checkbox-icon {
-    background-color: $buildable-content-primary;
   }
 
   .dx-button.dx-state-disabled {

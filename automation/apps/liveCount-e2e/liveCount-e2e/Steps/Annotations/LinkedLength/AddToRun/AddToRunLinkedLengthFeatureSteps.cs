@@ -56,6 +56,9 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.AddToRun
     [When(@"the estimator activates add to run by context menu")]
     public void WhenTheEstimatorActivatesAddToRunByContextMenu()
     {
+      PointCoords[] xyPointCoordsSelect = { new(85, 85) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoordsSelect);
+      _waitHelper.PowerNap();
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(150, 85, "addToRun");
     }
 
@@ -65,6 +68,7 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.AddToRun
       PointCoords[] xyPointCoordsAddToRun = { new(300, 150) };
       PointCoords[] xyPointCoordsSelect = { new(85, 85) };
 
+      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoordsSelect);
       _waitHelper.PowerNap("large");
       _canvasKeyboardShortcutsHelper.AddToRunDefaultKeyboardShortcut();
@@ -72,9 +76,9 @@ namespace liveCount_e2e.Steps.Annotations.LinkedLength.AddToRun
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoordsAddToRun);
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
-      _waitHelper.PowerNap("medium");
+      _waitHelper.PowerNap("large");
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoordsSelect);
-      _waitHelper.PowerNap("medium");
+      _waitHelper.PowerNap("large");
     }
 
     [When(@"the estimator cancels the add to run by annotation toolbar and selects the annotation")]

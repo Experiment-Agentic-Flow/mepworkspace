@@ -7,7 +7,7 @@ import { IImportSystemsFacade } from '../../../../../data-access/src/lib/domain/
 import { BackendService, LocalStorageService } from '../../../../../utils/src';
 import { GlobalConstants } from '../../constants/global-constants';
 import { SystemManagerExportReturnCodes } from '../../../../../../shared/ui/src/lib/enums/system-manager-export-return-codes';
-import { Observable, from } from 'rxjs';
+import { Observable, from, take } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -19,7 +19,7 @@ export class ImportSystemsFacade implements IImportSystemsFacade {
   ) {}
 
   public closeWindow(): void {
-    this.backendService.onCloseWindow();
+    this.backendService.onCloseWindow().pipe(take(1)).subscribe();
   }
 
   public windowResize(height: number, width: number): void {

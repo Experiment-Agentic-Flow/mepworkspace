@@ -3,18 +3,25 @@ import { Location } from '@angular/common';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { combineLatest, debounceTime, distinctUntilChanged, map, Subject, takeUntil, tap } from 'rxjs';
-import { CreateRequisitionRequest, ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
+import {
+  CreateRequisitionRequest,
+  CUSTOM_ITEM,
+  DeliveryAddresses,
+  mainRoutes,
+  ProcurementProject,
+  ProductItem,
+} from '@hcworkspace/sxmobile/shared/model';
 import { filter } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
-import { CUSTOM_ITEM } from '@hcworkspace/sxmobile/shared/model';
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
 
 @Component({
   selector: 'mep-quick-list',
   templateUrl: './quick-list.component.html',
   styleUrl: './quick-list.component.scss',
+  standalone: false
 })
 export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild('editNameInput') editNameInput!: ElementRef;
@@ -28,9 +35,10 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
   today = new Date().setHours(0, 0, 0, 0);
   isMobile: boolean = false;
   isTablet: boolean = false;
-  formattedAddresses: string[] = [];
+  deliveryAddresses: DeliveryAddresses[] = [];
   isNameEditing: boolean = false;
   quickListName: string = '';
+  maxRequisitionNameLength = 100;
 
   get isSubmitDisabled(): boolean {
     return this.quickList.some((item) => item?.quantity <= 0);
@@ -75,7 +83,9 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
 
       this.showSpinner = false;
 
-      this.router.navigate([`/requisitions`]);
+      this.projectFacade.setActiveMainRoute(mainRoutes[1].id);
+      this.projectFacade.setSelectedProject(null);
+      this.router.navigate([mainRoutes[1].route]);
     });
 
     this.quickListFacade.isSubmitRequisitionFailure$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
@@ -120,12 +130,12 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
     this.projectFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((project) => {
       this.showSpinner = true;
 
-      if (project?.formattedDeliveryAddresses?.length > 0) {
+      if (project?.deliveryAddresses?.length > 0) {
         this.selectedProject = project;
-        this.form.get('deliverTo')?.setValue(project?.formattedDeliveryAddresses[0]);
-        this.formattedAddresses = project?.formattedDeliveryAddresses;
+        this.form.get('deliverTo')?.setValue(project?.deliveryAddresses[0].id);
+        this.deliveryAddresses = project?.deliveryAddresses;
 
-        if (project?.formattedDeliveryAddresses.length <= 1) {
+        if (project?.deliveryAddresses.length <= 1) {
           this.form.get('deliverTo')?.disable();
         } else {
           this.form.get('deliverTo')?.enable();
@@ -153,18 +163,17 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
           if (!!quickLists[selectedProject?.id]?.date && selectedDate !== quickLists[selectedProject?.id]?.date) {
             this.form
               .get('needByDate')
-              ?.patchValue(
-                quickLists[selectedProject?.id]?.date
-                  ? new Date(quickLists[selectedProject?.id]?.date).setHours(0, 0, 0, 0)
-                  : this.today
-              );
+              ?.patchValue(new Date(quickLists[selectedProject?.id]?.date).setHours(0, 0, 0, 0));
           }
 
           if (quickLists[selectedProject?.id]?.address && quickLists[selectedProject?.id]?.address?.length > 0) {
             this.form.get('deliverTo')?.patchValue(quickLists[selectedProject?.id]?.address);
           }
 
-          if (quickLists[selectedProject?.id]?.name) {
+          if (
+            quickLists[selectedProject?.id]?.name &&
+            quickLists[selectedProject?.id]?.name.length <= this.maxRequisitionNameLength
+          ) {
             this.form.get('name')?.setValue(quickLists[selectedProject?.id]?.name);
           } else {
             const date = new Date();
@@ -195,22 +204,26 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
 
   onFormSubmit(): void {
     this.showSpinner = true;
+    const needByDateValue = this.form.get('needByDate')?.value;
+
+    const selectedDate = new Date(needByDateValue);
+    const utcMidnight = new Date(
+      Date.UTC(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate())
+    ).toISOString();
 
     let payload: CreateRequisitionRequest = {
       projectId: this.selectedProject.id,
       requisitionName: this.quickListName,
+      deliveryAddressId: this.form.get('deliverTo')?.value,
       items: this.prepareRequisitionItems(),
-      needByDate: new Date(this.form.get('needByDate')?.value).toISOString(),
+      needByDate: utcMidnight,
     };
 
     if (this.form.get('comment')?.value?.trim() !== '') {
       payload = { ...payload, comment: this.form.get('comment')?.value };
     }
 
-    // merge comment field with selected address
-    const selectedAddress = this.form.get('deliverTo')?.value;
-
-    payload = { ...payload, comment: `${payload.comment?.trim() || ''} ${selectedAddress}` };
+    payload = { ...payload, comment: `${payload.comment?.trim() || ''}` };
 
     this.quickListFacade.submitQuickList(payload);
   }
@@ -218,21 +231,28 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
   prepareRequisitionItems(): ProductItem[] {
     const propertiesToRemove = [
       'commodityName',
-      'upc',
       'countryOfOriginName',
       'size',
       'material',
       'thumbnail',
       'isCustom',
+      'id',
+      'image',
     ];
 
     return this.quickList.map((item) => {
-      return Object.keys(item)
-        .filter((key) => !propertiesToRemove.includes(key))
+      const transformedItem = Object.keys(item)
+        .filter((key) => !propertiesToRemove.includes(key) && key !== 'productName')
         .reduce((obj, key) => {
           obj[key] = item[key];
           return obj;
         }, {} as ProductItem);
+
+      if (item.isCustom) {
+        transformedItem.description = item.productName;
+      }
+
+      return transformedItem;
     });
   }
 

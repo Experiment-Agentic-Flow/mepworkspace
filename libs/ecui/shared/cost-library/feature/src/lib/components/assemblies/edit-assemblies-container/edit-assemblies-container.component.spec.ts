@@ -1,9 +1,10 @@
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { EditAssembliesContainerComponent } from './edit-assemblies-container.component';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { of, throwError } from 'rxjs';
+import { of } from 'rxjs';
 import {
+  FormulaDefinitionChanges,
   Variable
 } from '@hcworkspace/ecui/shared/formulas/model';
 import {
@@ -11,16 +12,15 @@ import {
   LibraryData as LibraryDataVM,
   AssembliesFacade,
   AssemblyToggleItem,
-  CostLibraryConfig
+  CostLibraryConfig,
+  BrowserListItem,
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { Wbs, WbsHierarchy, WbsType as WbsTypeVM } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { WbsHierarchy, WbsType, WbsItem } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { RouterTestingModule } from '@angular/router/testing';
-import { AddEstimateTakeoffItem, BrowserListItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { FormulaEngineManager } from '@hcworkspace/ecui/shared/estimates/feature';
 import {
   BsConfirmModalComponent,
   TableComponent,
-  FormulaDefinitionChanges,
   MoreKeys,
   UiCommonModule
 } from '@hcworkspace/ecui/ui-common';
@@ -38,30 +38,9 @@ import { Router } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { UnitBase, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 
-/* TODO: REvisit
-Commented out due to strange error below:
-02 02 2022 13:56:21.762:ERROR [Chrome Headless 77.0.3844.0 (Windows 10) | EditAssembliesContainerComponent | should add new assembly member]: Uncaught TypeError: Cannot set property 'membersERROR: HttpErrorResponse{headers: HttpHeaders{normalizedNames: Map{}, lazyUpdate: null, headers: Map{}}, status: 0, statusText: 'Unknown Error', url: 'http://localhost:49792/costlibraries/items/1', ok: false, name: 'HttpErrorResponse', message: 'Http failure response for http://localhost:49792/costlibraries/items/1: 0 Unknown Error', error: ProgressEvent{isTrusted: true}}      
-Chrome Headless 77.0.3844.0 (Windows 10): Executed 106 of 297 (1 FAILED) (skipped 5) (0 secs / 5.654 secs)
-*/
 describe(EditAssembliesContainerComponent.name, () => {
   let component: EditAssembliesContainerComponent;
   let fixture: ComponentFixture<EditAssembliesContainerComponent>;
-  //   let units = new UnitOfMeasureAndMetadata();
-  //   let unit = new UnitDto();
-  //   unit.unit = 'sqft';
-  //   units.uom = new Array<UnitDto>();
-  //   units.uom.push(unit);
-  //   unit = new UnitDto();
-  //   unit.unit = 'meter';
-  //   units.uom.push(unit);
-
-  //   const unitsFacadeStub = <any>{
-  //     get allUnitOfMeasureAndMetadata$() {
-  //       return of(units);
-  //     },
-  //     loadAllUnitOfMeasureAndMetadata() {}
-  //     };
-
   const assembliesFacadeStub = <any>{
     addAssembly: (value: any) => {},
     createdAssembly: () => {},
@@ -144,7 +123,6 @@ describe(EditAssembliesContainerComponent.name, () => {
 
     component.assembly = new Assembly();
     component.assembly.id = '1234';
-    component.assembly.formulaMetaData =  '{"isProcedure": false, "hasDefinitionError": false, "variablesUsed": [], "formulasUsed": [], "errors": []}';
     component.assembly.members = [];
     component.assembly.variables = [];
 
@@ -189,19 +167,17 @@ describe(EditAssembliesContainerComponent.name, () => {
     let variable = new Variable();
     variable.id = '1';
     component.assemblyVariables = [variable];
-    component.addNewVariable(/*AssemblyVariableType.Dimensional*/);
+    component.addNewVariable();
     expect(component.assemblyVariables.length).toBeGreaterThan(0);
   });
 
   it('should return selected hier wbs types', () => {
-    //component.library.systemWbsTypes = new Array<WbsTypeVM>();
-    //component.library.wbsTypes = new Array<WbsTypeVM>();
     component.library.wbsHierarchies = [];
 
     const wbsHierarchy = WbsHierarchy.createSimpleHierarchy("Test 1", 2);
     component.library.wbsHierarchies.push(wbsHierarchy);
 
-    expect(component.selectedHierWbsTypes.length).toBe(1);
+    expect(component.selectedWbsHierarchies.length).toBe(1);
 
     expect(component.wbsHierarchies.length).toBeGreaterThan(0);
     expect(component.showWbs).toBe(false);
@@ -209,17 +185,16 @@ describe(EditAssembliesContainerComponent.name, () => {
     // else part
     component.library.wbsHierarchies = [];
 
-    expect(component.selectedHierWbsTypes.length).toBe(0);
+    expect(component.selectedWbsHierarchies.length).toBe(0);
 
     component.library.wbsHierarchies = undefined;
-    expect(component.selectedHierWbsTypes.length).toBe(0);
+    expect(component.selectedWbsHierarchies.length).toBe(0);
 
     component.assembly = undefined;
     expect(component.showWbs).toBe(true);
   });
 
   it('should return selected flat wbs types', () => {
-    //component.library.systemWbsTypes = new Array<WbsTypeVM>();
     expect(component.selectedFlatWbsTypes.length).toBe(0);
     component.library.wbsHierarchies = [];
 
@@ -237,7 +212,7 @@ describe(EditAssembliesContainerComponent.name, () => {
     expect(component.selectedFlatWbsTypes.length).toBe(0);
 
     component.library.wbsHierarchies = undefined;
-    expect(component.selectedHierWbsTypes.length).toBe(0);
+    expect(component.selectedWbsHierarchies.length).toBe(0);
   });
 
   it('should collapse Wbs lists', () => {
@@ -266,7 +241,7 @@ describe(EditAssembliesContainerComponent.name, () => {
   });
 
   it('On suggestion selected', () => {
-    component.assembly.wbses = {};
+    component.assembly.wbsItemsByCode = {};
     component.assemblyMember = new AssemblyMember();
     component.assemblyMember.id = '1';
     component.assembly.formulaMetaData =
@@ -285,7 +260,7 @@ describe(EditAssembliesContainerComponent.name, () => {
   });
 
   it('On variable name and note change', () => {
-    component.assembly.wbses = {};
+    component.assembly.wbsItemsByCode = {};
     component.assembly.formulaMetaData =
       '{"isProcedure": false, "hasDefinitionError": false, "variablesUsed": [], "formulasUsed": [], "errors": []}';
     component.assemblyMember = new AssemblyMember();
@@ -356,12 +331,12 @@ describe(EditAssembliesContainerComponent.name, () => {
     itemDto.code = 'code'; //takeoffCode = 'code';
     itemDto.description = 'desc';
 
-    const assemblyMemberData = BrowserListItem.createFromItemDto(itemDto, "").toAddEstimateTakeoffItem();
+    const assemblyMemberData = BrowserListItem.createFromItemDto(itemDto, "");
 
-    component.assembly.wbses = {};
+    component.assembly.wbsItemsByCode = {};
 
     component.assemblyMember = new AssemblyMember();
-    component.onSetMemberItem(new AddEstimateTakeoffItem());
+    component.onSetMemberItem(new BrowserListItem());
 
     component.onSetMemberItem(assemblyMemberData);
     expect(component.assemblyMember.description).toBe('desc');
@@ -376,6 +351,9 @@ describe(EditAssembliesContainerComponent.name, () => {
   });
 
   it('setAssembly data', () => {
+    component.setAssembly = undefined;
+    expect(component.assembly).toBeDefined();
+
     let assembly = new Assembly();
     assembly.id = '1';
     assembly.code = '1';
@@ -840,18 +818,18 @@ describe(EditAssembliesContainerComponent.name, () => {
   it('should remove deleted wbses', () => {  
     component.removeWbsHierarchyIds = undefined;
 
-    let wbsItem = new Wbs();
+    let wbsItem = new WbsItem();
     wbsItem.id = "001";
-    wbsItem.wbsType = new WbsTypeVM();
+    wbsItem.wbsType = new WbsType();
     wbsItem.wbsType.code = 'testWbs';
     wbsItem.wbsType.wbsHierarchyId = 'removewbs';
     component.removeWbsHierarchyIds = ['removewbs'];
 
-    component.assembly.wbses = { ['testWbs']: wbsItem };
+    component.assembly.wbsItemsByCode = { ['testWbs']: wbsItem };
     component.removeWbsHierarchyIds = ['remove'];
 
     component.removeWbsHierarchyIds = ['removewbs'];
-    expect(component.assembly.wbses[wbsItem.wbsType.code]).toBeUndefined();
+    expect(component.assembly.wbsItemsByCode[wbsItem.wbsType.code]).toBeUndefined();
   });
 
   it("to String Safe",()=>{
@@ -904,7 +882,7 @@ describe(EditAssembliesContainerComponent.name, () => {
     
     component.assembly = new Assembly();
     component.assembly.id = '1234';
-    component.assembly.formulaMetaData = 'formula 1';
+    component.assembly.formulaMetaData = '{"isProcedure": false, "hasDefinitionError": false, "variablesUsed": [], "formulasUsed": [], "errors": []}';
 
     let member1 = new AssemblyMember();
     member1.id = undefined;

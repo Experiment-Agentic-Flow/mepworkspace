@@ -23,8 +23,8 @@ namespace hcui_e2e.Pages.Closeout
     private By _bySelectBreakdownDropdown = By.CssSelector(".dx-dropdowneditor-input-wrapper.dx-selectbox-container");
     private By _byBreakdownOptions = By.CssSelector(".dx-item-content.dx-list-item-content");
     private By _byDrawing = By.CssSelector("#gridDrawingBreakdown .dx-datagrid-rowsview [aria-colindex=\"1\"]");
-    private By _byDrawingFactor = By.CssSelector("[data-test-field=\"factor\"]");
-    private By _byDrawingAdjHours = By.CssSelector("[data-test-field=\"adjHoursDisplay\"]");
+    private By _byFactor = By.CssSelector("[data-test-field=\"factor\"]");
+    private By _byAdjHours = By.CssSelector("[data-test-field=\"adjHoursDisplay\"]");
     private By _byGlobalAdjHoursInDrawingBreakdown = By.CssSelector("[data-test-field=\"globalAdjHoursDisplay\"]");
     private By _byTotalDrawingHours = By.CssSelector("[data-test-field=\"totalHours\"]");
     private By _byDrawingFactorTxtBox = By.CssSelector("[class=\"dx-texteditor-input\"][aria-valuenow=\"1\"]");
@@ -32,6 +32,11 @@ namespace hcui_e2e.Pages.Closeout
     private By _byDeleteBreakdownIcon = By.Id("deleteBreakdownImage");
     private By _byRemoveBreakdownButton = By.Id("btnRemoveBreakdown");
     private By _byRemoveBreakdownText = By.CssSelector(".breakdown-sidebar .remove-breakdown-text");
+    private By _byWorkBreakdownNoDataGrid = By.CssSelector("#gridContainerSystemBreakdown .dx-datagrid-nodata");
+    private By _byWorkBreakdown = By.CssSelector("#gridContainerSystemBreakdown .dx-datagrid-rowsview [aria-colindex=\"1\"]");
+    private By _byWorkBreakdownInitialHours = By.CssSelector("#gridContainerSystemBreakdown [data-test-field=\"initialHours\"]");
+    private By _byWorkBreakdownGlobalAdjHours = By.CssSelector("#gridContainerSystemBreakdown [data-test-field=\"globalAdjHoursDisplay\"]");
+    private By _byTotalWorkBreakdownHours = By.CssSelector("[data-test-field=\"totalHours\"]");
     #endregion By locators
 
     #region methods
@@ -69,14 +74,14 @@ namespace hcui_e2e.Pages.Closeout
       ActionsHelper.ClickOnEqualText(_byBreakdownOptions, breakdownName);
     }
     public string ReturnDrawing() => ActionsHelper.ReturnText(_byDrawing);
-    public string ReturnDrawingFactor() => ActionsHelper.ReturnText(_byDrawingFactor);
-    public string ReturnDrawingAdjHours() => ActionsHelper.ReturnText(_byDrawingAdjHours);
+    public string ReturnFactor() => ActionsHelper.ReturnText(_byFactor);
+    public string ReturnAdjHours() => ActionsHelper.ReturnText(_byAdjHours);
     public string ReturnGlobalAdjHoursInDrawingBreakdown() => ActionsHelper.ReturnText(_byGlobalAdjHoursInDrawingBreakdown);
     public string ReturnTotalDrawingHours() => ActionsHelper.ReturnText(_byTotalDrawingHours);
     public void EnterDrawingFactor(string drawingFactor)
     {
       WaitHelper.PowerNap("large");
-      ActionsHelper.Click(_byDrawingFactor);
+      ActionsHelper.Click(_byFactor);
       ActionsHelper.SendKeys(_byDrawingFactorTxtBox, drawingFactor + Keys.Enter);
     }
     public void ClickDeleteBreakdownIcon() => ActionsHelper.Click(_byDeleteBreakdownIcon);
@@ -86,6 +91,11 @@ namespace hcui_e2e.Pages.Closeout
       ActionsHelper.Click(_byRemoveBreakdownButton);
     }
     public bool IsRemoveBreakdownTextDisplayed() => ActionsHelper.IsElementTextPresent(_byRemoveBreakdownText, "You can always remove your breakdown.");
+    public bool IsNoDataTextInGridDisplayed() => ActionsHelper.IsElementTextPresent(_byWorkBreakdownNoDataGrid, "No data");
+    public string ReturnWorkBreakdown() => ActionsHelper.ReturnText(_byWorkBreakdown);
+    public string ReturnWorkBreakdownInitialHrs() => ActionsHelper.ReturnText(_byWorkBreakdownInitialHours);
+    public string ReturnWorkBreakdownGlobalAdjHours() => ActionsHelper.ReturnText(_byWorkBreakdownGlobalAdjHours);
+    public string ReturnTotalWorkBreakdownHours() => ActionsHelper.ReturnText(_byTotalWorkBreakdownHours);
     #endregion methods
   }
 }

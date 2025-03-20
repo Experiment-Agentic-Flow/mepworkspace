@@ -1,25 +1,26 @@
-import { Component, EventEmitter, Input, Output, OnChanges, SimpleChanges, OnDestroy, Signal } from '@angular/core';
+import { Component, EventEmitter, Input, Output, OnChanges, SimpleChanges, OnDestroy } from '@angular/core';
 import { DrawingOverlay } from "@hcworkspace/shared/estimating/drawings/model";
 import { FeatureFlags } from '../../../../../drawing-compare-flags';
 import { SavedOverlaysService } from '../../services/saved-overlays.service';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { combineLatest, map, Subject, take, takeUntil, withLatestFrom } from 'rxjs';
-import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 
 @Component({
   selector: 'mep-saved-overlays',
   templateUrl: './saved-overlays.component.html',
   styleUrls: ['./saved-overlays.component.scss'],
-  providers: [SavedOverlaysService]
+  providers: [SavedOverlaysService],
+  standalone: false
 })
 export class SavedOverlaysComponent implements OnChanges, OnDestroy {
   @Input() overlaysForDrawing: DrawingOverlay[];
   @Output() selectedItemChanged = new EventEmitter<DrawingOverlay>();
   @Output() compareDrawingClicked = new EventEmitter();
   @Output() showOverlayClicked = new EventEmitter<{ show: boolean; overlayId: string }>();
-  @Output() realignDrawingsClicked = new EventEmitter<DrawingOverlay>();
+  @Output() realignDrawingsClicked = new EventEmitter();
 
   selectedItem: DrawingOverlay;
   selectedKeys: DrawingOverlay[] = [];
@@ -27,14 +28,13 @@ export class SavedOverlaysComponent implements OnChanges, OnDestroy {
   currentOverlayToggleComponent: { component?: {id: string}, option?: (key: string, value?: boolean) => boolean};
   lastItemClicked : string;
   currentToggledOnId : string;
-  featureRealignDrawingsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_LC_RealignDrawings);
   showNewVersionOverlay: boolean = false;
   unsubscribe = new Subject<void>();
 
   constructor(
     private savedOverlaysService: SavedOverlaysService,
     private featureFlagsApi: FeatureFlagsApi,
-    private drawingCompareApi: DrawingCompareApi,
+    private drawingCompareFacade:DrawingCompareFacade,
     private drawingsApi: DrawingsApi
   ) {
 
@@ -44,7 +44,7 @@ export class SavedOverlaysComponent implements OnChanges, OnDestroy {
     })
 
     combineLatest([
-      this.drawingCompareApi.showNewVersionOverlay$,
+      this.drawingCompareFacade.showNewVersionOverlay$,
       this.drawingsApi.selectedDrawing$
     ])
     .pipe(
@@ -105,7 +105,7 @@ export class SavedOverlaysComponent implements OnChanges, OnDestroy {
   // value property binding *changes*, so we talk to it directly.
   getCurrentOverlayToggleState(): boolean {
     let state = false;
-    this.drawingCompareApi.toggleNewVersionOverlay(false);
+    this.drawingCompareFacade.toggleNewVersionOverlay(false);
     if (this.currentOverlayToggleComponent?.option)
       state = this.currentOverlayToggleComponent.option('value');
 
@@ -174,7 +174,8 @@ export class SavedOverlaysComponent implements OnChanges, OnDestroy {
   }
 
   onRealignButtonClick(overlay: DrawingOverlay) {
-    this.realignDrawingsClicked.emit(overlay);
+    this.drawingCompareFacade.realignDrawingActivated(overlay);
+    this.realignDrawingsClicked.emit();
   }
 
   deselectAll(){

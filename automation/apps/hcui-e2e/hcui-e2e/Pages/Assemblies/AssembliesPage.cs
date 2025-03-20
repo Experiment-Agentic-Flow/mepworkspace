@@ -1,5 +1,6 @@
 using MEP.automation.core;
 using MEP.automation.core.Helpers;
+using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using System;
 
@@ -123,12 +124,11 @@ namespace hcui_e2e.Pages.Assemblies
       {
         ActionsHelper.Click(_byFolderName, index: index);
       }
-
     }
 
     public void WaitForCreateFolderDialogToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byCreateFolderDialog);
-        
-    public void WaitUntilCreateAssemblyButtonIsInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byCreateAssemblyButton);
+
+    public void WaitUntilCreateAssemblyButtonIsInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byCreateAssemblyButton, Times.THREE_SECONDS);
 
     public void WaitUntilNoDataMessageIsVisible() => WaitHelper.WaitUntilElementIsVisible(_byNoDataMessage);
 

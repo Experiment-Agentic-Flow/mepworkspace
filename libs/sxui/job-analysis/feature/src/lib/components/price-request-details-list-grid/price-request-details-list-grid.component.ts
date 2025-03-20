@@ -14,6 +14,7 @@ import { MepToastService } from "@hcworkspace/shared/user-interface/mep-toast";
   selector: 'mep-price-request-details-list-grid',
   templateUrl: './price-request-details-list-grid.component.html',
   styleUrls: ['./price-request-details-list-grid.component.scss'],
+  standalone: false
 })
 export class PriceRequestDetailsListGridComponent implements OnInit, AfterContentChecked, OnDestroy {
   priceRequestDetailsDataSource: DataSource;

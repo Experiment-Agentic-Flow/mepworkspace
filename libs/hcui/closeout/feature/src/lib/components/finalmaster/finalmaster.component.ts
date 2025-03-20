@@ -14,11 +14,13 @@ import {
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { aptrinsicEvents } from '../../aptrinsic/aptrinsic-events';
 import { filter } from 'rxjs/operators';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
   selector: 'mep-finalmaster',
   templateUrl: './finalmaster.component.html',
   styleUrls: ['./finalmaster.component.scss'],
+  standalone: false
 })
 export class FinalmasterComponent implements OnInit, OnDestroy {
   @Input() currencySymbol$: Observable<string>;
@@ -27,7 +29,7 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
   constructor(
     private closeoutFacade: CloseoutFacade,
     private aptrinsic: AptrinsicService,
-    private estimatesFacade: HcuiEstimatesFacade
+    private estimatesApi: EstimatesApi
   ) {}
   alive = true;
   materialPricingModel: MaterialPricingModel;
@@ -70,7 +72,7 @@ export class FinalmasterComponent implements OnInit, OnDestroy {
 
     });
 
-    this.estimatesFacade.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {
+    this.estimatesApi.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {
       if (selectedEstimate?.version === 2) {
         this.isV2Estimate = true;
       } else {

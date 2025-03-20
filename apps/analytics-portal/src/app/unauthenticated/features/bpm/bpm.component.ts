@@ -22,7 +22,8 @@ import { environment } from '../../../../../src/environments/environment';
 @Component({
   selector: 'app-bpm',
   templateUrl: './bpm.component.html',
-  styleUrls: ['../features.scss']
+  styleUrls: ['../features.scss'],
+  standalone: false
 })
 export class BpmComponent implements OnInit {
 

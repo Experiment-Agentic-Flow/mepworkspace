@@ -12,15 +12,24 @@ import {
 import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService, ngMocks } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
-import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
+import { of } from 'rxjs';
 import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assembly-takeoff-detail.component';
 import { AssemblyTakeoffPanelComponent } from './assembly-takeoff-panel.component';
-import { TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
-import { fi } from 'date-fns/locale';
+import { signal } from '@angular/core';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('AssemblyTakeoffPanelComponent', () => {
   const assemblyFacade = MockService(AssemblyFacade, { takeoffCommitted: () => {} });
+  const estimatesApi = MockService(EstimatesApi, {
+    get currency() {
+      return signal(null);
+    },
+  });
+
+  const featureFlagsApi = MockService(FeatureFlagsApi, {
+    getFlagStatus: () => signal(false),
+  });
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -45,10 +54,8 @@ describe('AssemblyTakeoffPanelComponent', () => {
       ],
       providers: [
         { provide: AssemblyFacade, useFactory: () => assemblyFacade },
-        {
-          provide: TakeoffAssembliesFeatureStateServiceInterface,
-          useFactory: () => MockService(TakeoffAssembliesFeatureStateServiceInterface),
-        },
+        { provide: EstimatesApi, useFactory: () => estimatesApi},
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
       ],
     })
       .overrideComponent(AssemblyTakeoffPanelComponent, {
@@ -82,7 +89,7 @@ describe('AssemblyTakeoffPanelComponent', () => {
     const fixture = TestBed.createComponent(AssemblyTakeoffPanelComponent);
     const component = fixture.componentInstance;
     const assemblyFacade = TestBed.inject(AssemblyFacade);
-    spyOn(assemblyFacade, 'takeoffCommitted');
+    jest.spyOn(assemblyFacade, 'takeoffCommitted').mockImplementation();
 
     component.onTakeoffCommitted();
     expect(assemblyFacade.takeoffCommitted).toHaveBeenCalled();
@@ -132,8 +139,8 @@ describe('AssemblyTakeoffPanelComponent', () => {
   describe('TakeoffPricingAndLaborComponent', () => {
     it('should not show the price and labor quantity and set the currency and the price and labor captions', () => {
       const expectedCurrency = 'USD';
-      let stateService = TestBed.inject(TakeoffAssembliesFeatureStateServiceInterface);
-      stateService.currency$ = of(expectedCurrency);
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      jest.spyOn(estimatesApi, 'currency').mockImplementation(signal(expectedCurrency));
       const fixture = TestBed.createComponent(AssemblyTakeoffPanelComponent);
       fixture.detectChanges();
       const expectedForm = new FormGroup({});

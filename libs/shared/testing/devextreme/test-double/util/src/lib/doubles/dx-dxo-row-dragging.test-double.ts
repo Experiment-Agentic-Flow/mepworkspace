@@ -4,7 +4,10 @@
 
 import { Component, Input } from '@angular/core';
 
-@Component({ selector: 'dxo-row-dragging', template: '' })
+@Component({
+  selector: 'dxo-row-dragging', template: '',
+  standalone: false
+})
 export class DxDxoRowDraggingTestDoubleComponent {
   @Input() allowReordering;
   @Input() showDragIcons;

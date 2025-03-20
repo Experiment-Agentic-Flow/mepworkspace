@@ -1,0 +1,47 @@
+[
+  // versioned drawing
+
+  {
+    "DrawingName": "MultiPageDrawing2",
+    "Version": "v2",
+    "Status": "New Version",
+    "Scale": "1/8\" = 1'",
+    "UploadedDate": "",
+    "SnackBarMessage": "1 drawings have been successfully versioned and annotations copied."
+  },
+
+  // previous drawing
+
+  {
+    "DrawingName": "MultiPageDrawing1",
+    "Version": "v1",
+    "Scale": "1/8\" = 1'",
+    "UploadedDate": ""
+  },
+  //  Re versioned drawing v3
+
+  {
+    "DrawingName": "MultiPageDrawing3",
+    "Version": "v3",
+    "Status": "New Version",
+    "Scale": "1/8\" = 1'",
+    "UploadedDate": ""
+  },
+  //  Re versioned drawing v2
+
+  {
+    "DrawingName": "MultiPageDrawing2",
+    "Version": "v2",
+    "Scale": "1/8\" = 1'",
+    "UploadedDate": ""
+  },
+  //  Re versioned drawing v1
+
+  {
+    "DrawingName": "MultiPageDrawing1",
+    "Version": "v1",
+    "Scale": "1/8\" = 1'",
+    "UploadedDate": ""
+  }
+
+]

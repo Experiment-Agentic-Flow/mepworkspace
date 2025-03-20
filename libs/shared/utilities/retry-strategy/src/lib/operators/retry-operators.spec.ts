@@ -27,7 +27,7 @@ describe('retryRequestWithIncrementalDelay operator', () => {
       })
     );
 
-    request.subscribe(() => {});
+    request.subscribe();
   });
 
   it('Request is set to be retried 5 times and succeeds after 3 tries', (done) => {

@@ -90,7 +90,7 @@ describe('QuantityTakeoffEffects', () => {
         parentId: 'parentId',
       };
       const store = TestBed.inject(Store) as MockStore<QuantityTakeoffItem>;
-      spyOn(store, 'select').and.callFake((selector) => {
+      jest.spyOn(store, 'select').mockImplementation((selector) => {
         if (selector === quantityTakeoffQuery.getQuantityTakeoff) {
           return of({
             id: '1',
@@ -138,7 +138,7 @@ describe('QuantityTakeoffEffects', () => {
         estimateId: '',
       };
       let service = TestBed.inject(QuantityTakeoffService);
-      spyOn(service, 'addTakeoffItem').and.returnValue(of(true));
+      jest.spyOn(service, 'addTakeoffItem').mockReturnValue(of(true));
 
       effect.addTakeoff$.subscribe((action) => emits.push(action));
       actions$.next(QuantityTakeoffAction.commitQuantityTakeoff);
@@ -150,7 +150,7 @@ describe('QuantityTakeoffEffects', () => {
       const emits = [];
       stateService.selectedEstimateId$ = of('est_1234');
       const store = TestBed.inject(Store) as MockStore<QuantityTakeoffItem>;
-      spyOn(store, 'select').and.callFake((selector) => {
+      jest.spyOn(store, 'select').mockImplementation((selector) => {
         if (selector === quantityTakeoffQuery.getQuantityTakeoff) {
           return of({
             id: '1',
@@ -160,7 +160,7 @@ describe('QuantityTakeoffEffects', () => {
         }
       });
       let service = TestBed.inject(QuantityTakeoffService);
-      spyOn(service, 'addTakeoffItem').and.returnValue(of(false));
+      jest.spyOn(service, 'addTakeoffItem').mockReturnValue(of(false));
 
       effect.addTakeoff$.subscribe((action) => emits.push(action));
       actions$.next(QuantityTakeoffAction.commitQuantityTakeoff);
@@ -174,13 +174,13 @@ describe('QuantityTakeoffEffects', () => {
       stateService.selectedEstimateId$ = of('est_1234');
 
       const store = TestBed.inject(Store) as MockStore<QuantityTakeoffItem>;
-      spyOn(store, 'select').and.callFake((selector) => {
+      jest.spyOn(store, 'select').mockImplementation((selector) => {
         if (selector === quantityTakeoffQuery.getQuantityTakeoff) {
           return of({} as QuantityTakeoffItem);
         }
       });
       let service = TestBed.inject(QuantityTakeoffService);
-      let spy = spyOn(service, 'addTakeoffItem').and.returnValue(throwError('error'));
+      let spy = jest.spyOn(service, 'addTakeoffItem').mockReturnValue(throwError('error'));
       effect.addTakeoff$.subscribe((action) => emits.push(action));
       actions$.next(QuantityTakeoffAction.commitQuantityTakeoff);
 

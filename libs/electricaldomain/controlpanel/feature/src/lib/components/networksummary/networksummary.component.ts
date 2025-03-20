@@ -9,6 +9,7 @@ import { Store } from '@ngrx/store';
   selector: 'mep-networksummary',
   templateUrl: './networksummary.component.html',
   styleUrls: ['./networksummary.component.scss'],
+  standalone: false
 })
 export class NetworkSummaryComponent implements OnInit {
   @Input()

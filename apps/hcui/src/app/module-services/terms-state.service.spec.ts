@@ -44,7 +44,7 @@ describe('TermsStateService', () => {
   it('should log out on logout', () => {
     const subject: TermsStateService = TestBed.inject(TermsStateService);
     const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    const spy = spyOn(mepAuthenticateFacade, 'logout');
+    const spy = jest.spyOn(mepAuthenticateFacade, 'logout');
 
     subject.logout();
     expect(spy).toHaveBeenCalled();

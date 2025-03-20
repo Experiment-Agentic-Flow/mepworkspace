@@ -199,15 +199,6 @@ describe('ProjectsEffects', () => {
         equal to the customers current account id and product sku`, () => {
       const licenses = [
         {
-          id: '564798',
-          accounts: [
-            {
-              accountId: 'ACC_123',
-            },
-          ],
-          sku: 'WRONG_SKU',
-        },
-        {
           id: '123456',
           accounts: [
             {
@@ -231,7 +222,7 @@ describe('ProjectsEffects', () => {
       effects.setCustomersConnectLicenseId$.subscribe((action) => (result = action));
 
       //Act
-      actions$.next(ProjectsActions.setCustomersConnectLicenseId({ accountId: 'ACC_123', productSku: 'TEST_SKU' }));
+      actions$.next(ProjectsActions.setCustomersConnectLicenseId({ accountId: 'ACC_123' }));
 
       //Assert
       expect(service.getConnectLicenses).toHaveBeenCalledTimes(1);
@@ -270,7 +261,7 @@ describe('ProjectsEffects', () => {
       effects.setCustomersConnectLicenseId$.subscribe((action) => (result = action));
 
       //Act
-      actions$.next(ProjectsActions.setCustomersConnectLicenseId({ accountId: 'ACC_123', productSku: 'TEST-SKU' }));
+      actions$.next(ProjectsActions.setCustomersConnectLicenseId({ accountId: 'ACC_123' }));
 
       //Assert
       expect(service.getConnectLicenses).toHaveBeenCalledTimes(1);
@@ -285,7 +276,7 @@ describe('ProjectsEffects', () => {
       effects.setCustomersConnectLicenseId$.subscribe((action) => (result = action));
 
       //Act
-      actions$.next(ProjectsActions.setCustomersConnectLicenseId({ accountId: 'ACC_123', productSku: 'TEST-SKU' }));
+      actions$.next(ProjectsActions.setCustomersConnectLicenseId({ accountId: 'ACC_123' }));
 
       //Assert
       expect(service.getConnectLicenses).toHaveBeenCalledTimes(1);

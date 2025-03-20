@@ -1,11 +1,11 @@
 import { EstimatingEntity } from './TwineRec'
 import { Estimate } from './Estimate'
 import { CostItem } from './CostItem'
-import { TrackableChangeUpdate, ViewRecParent } from '@hcworkspace/ecui/ui-common'
-import { FieldValueRec, FlagField } from "@hcworkspace/ecui/utils-common";
+import { ViewRecParent } from '@hcworkspace/ecui/ui-common'
+import { FieldValueRec, FlagField, TrackableChangeUpdate } from "@hcworkspace/ecui/utils-common";
 import { RepositoryById } from  "@hcworkspace/ecui/utils-common";
 import { TypeId } from './TypeId'
-import { CostType as CostTypeVM, CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/data-access';
+import { CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { CostTypeFlags, CostCategory } from '@hcworkspace/ecui/shared/cost-library/data-access'
 
 // tslint:disable:member-ordering
@@ -48,7 +48,6 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
     static typeId = TypeId.CostType;
     static nameof = (name: keyof CostType) => name; // safe way of referencing field names as strings - Intellisense and compiler will complain if name not valid
     static typeDisplayName = "Cost Type"; // TODO: nomenclature // only for debugging, at this point.
-    //static serverRoute = "estimating/estimatecosttypes";
 
     // this is the list of all costItems in the estimate, excluding those that are part of assembly headers or totalling group rows.
     // So any value in these cost items is contributing to the total for the estimate.
@@ -291,10 +290,6 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
     get typeDisplayName(): string {
         return CostType.typeDisplayName;
     }
-
-    // get serverRoute(): string {
-    //     return CostType.serverRoute;
-    // }
 
     get isDefaultType(): boolean {
         return FlagField.testFlag(this.costTypeFlags, CostTypeFlags.IsDefaultCostType);

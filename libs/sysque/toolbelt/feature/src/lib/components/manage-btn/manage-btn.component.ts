@@ -10,6 +10,7 @@ import { Store } from '@ngrx/store';
   selector: 'sysque-manage-btn',
   templateUrl: './manage-btn.component.html',
   styleUrls: ['./manage-btn.component.scss'],
+  standalone: false
 })
 export class ManageBtnComponent {
   rootPathValue="";

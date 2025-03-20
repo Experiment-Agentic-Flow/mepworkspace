@@ -1,6 +1,4 @@
 import { LocalesRecord } from '@hcworkspace/data-models/estimate-models';
-import { Discriminator, DiscriminatorIndustry } from '@hcworkspace/shared/application-settings/model';
-import { RegionIndustries } from '@hcworkspace/shared/estimating/utilities/regions-industries';
 import { LicenseType, LicenseV4Using } from '@hcworkspace/shared/platform/mep-license/model';
 
 import { IEnvironment } from './ienvironment';
@@ -12,7 +10,6 @@ export const environment: IEnvironment = {
   region: 'NA',
   type: 'dev',
   production: false,
-  showToasts: true,
   tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20mep_hcui_local&response_type=code&redirect_uri=',
   redirectUrl: 'http://localhost:4200/login',
@@ -27,7 +24,6 @@ export const environment: IEnvironment = {
     addersElevation: false,
     settings: true,
     layerTemplates: false,
-    autoCountTool: false,
     automateTakeoffTool: false,
     areaTool: false,
     mergeSplit: false,
@@ -44,11 +40,6 @@ export const environment: IEnvironment = {
   },
   logRocketKey: 'nrtgow/estimationmeplocal',
   termsCommonTag: 'MEP-COMMON',
-  workbenchRegionsIndustries: <RegionIndustries[]>[
-    { region: Discriminator.US, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
-    { region: Discriminator.CA, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
-    { region: Discriminator.UK, industries: [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical] },
-  ],
   licenseFeatures: [{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
   get ampURI() {
     return 'https://ecom-stg.trimblepaas.com/account';
@@ -74,10 +65,6 @@ export const environment: IEnvironment = {
       drawingCompareFeaturePercent: 40,
     };
   },
-  get extendedProjectsURI() {
-    return 'https://dev-services.trimbleplatform.ninja/extendedprojects/project';
-    //return "http://localhost:35663/extendedprojects/project";
-  },
   get featureFlagURI() {
     return 'https://dev-services.trimbleplatform.ninja/featureflags';
   },
@@ -86,9 +73,6 @@ export const environment: IEnvironment = {
   },
   get lmpURI() {
     return 'https://lmp-stg.mepdevelopment.com';
-  },
-  get loggerURI() {
-    return '';
   },
   get logoutUrl() {
     return 'https://stage.id.trimblecloud.com/oauth/logout';

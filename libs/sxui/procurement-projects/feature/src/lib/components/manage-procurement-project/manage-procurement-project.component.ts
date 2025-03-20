@@ -11,6 +11,7 @@ import { StateService } from '../../application-services/state.service';
   selector: 'mep-manage-procurement-project',
   templateUrl: './manage-procurement-project.component.html',
   styleUrls: ['./manage-procurement-project.component.scss'],
+  standalone: false
 })
 export class ManageProcurementProjectComponent implements OnInit, OnDestroy {
   @Input() loadErpProjectsEvent: EventEmitter<boolean> = new EventEmitter<boolean>();

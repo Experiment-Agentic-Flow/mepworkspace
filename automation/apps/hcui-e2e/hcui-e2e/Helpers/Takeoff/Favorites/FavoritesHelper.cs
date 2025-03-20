@@ -201,6 +201,9 @@ namespace hcui_e2e.Helpers.Takeoff.favoritesHelper
 
       _favoritesListsPage.WaitForInputTextBoxToBeVisible();
 
+      //added for empty list name, happens only when the entire suite of a feature is run
+      _waitHelper.PowerNap("small");
+
       if (_favoritesListsPage.IsInputTextboxEnabled())
       {
         _favoritesListsPage.IsDeleteButtonEnabled();

@@ -10,6 +10,7 @@ import { StateService } from '../../application-services/state.service';
   selector: 'mep-annotation-flyout',
   templateUrl: './annotation-flyout.component.html',
   styleUrls: ['./annotation-flyout.component.scss'],
+  standalone: false
 })
 export class AnnotationFlyoutComponent implements OnDestroy {
   currentRunAnnotationGroup: AnnotationGroup;

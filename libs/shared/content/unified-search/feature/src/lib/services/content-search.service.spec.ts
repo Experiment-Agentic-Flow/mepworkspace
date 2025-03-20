@@ -77,9 +77,10 @@ class MockSearchResultsComponent implements ISearchResultsPanelComponent {
   pageNumber: number;
   paginationMode: 'client' | 'server';
   totalCount: number;
+  clearSearchResults: () => void;
   setSearchResults: (results: any[]) => void;
   setPagedSearchResults: (results: any[], pageNumber: number, totalCount: number) => void;
-  componentBusy: EventEmitter<boolean>;
+  componentBusyChange: EventEmitter<boolean>;
   rowDblClicked: EventEmitter<any>;
   enableColumnFilter: true;
   enableMultiSelect: false;

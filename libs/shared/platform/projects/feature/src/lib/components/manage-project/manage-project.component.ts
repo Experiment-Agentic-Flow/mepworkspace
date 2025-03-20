@@ -36,6 +36,7 @@ import { ManageProjectService } from '../../services/manage-project.service';
   selector: 'mep-manage-project',
   templateUrl: './manage-project.component.html',
   styleUrls: ['./manage-project.component.scss'],
+  standalone: false
 })
 export class ManageProjectComponent implements OnInit, OnDestroy, OnChanges {
   @ViewChild(EmailInputComponent) emailInput: EmailInputComponent;

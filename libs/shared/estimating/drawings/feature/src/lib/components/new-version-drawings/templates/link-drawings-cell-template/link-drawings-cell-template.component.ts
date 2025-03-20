@@ -7,6 +7,7 @@ import { NewVersionDrawingsGridExtensionMethods } from '../../configuration/new-
   templateUrl: './link-drawings-cell-template.component.html',
   styleUrls: ['./link-drawings-cell-template.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  standalone: false
 })
 export class LinkDrawingsCellTemplateComponent extends BaseCellTemplateComponent{
   isGroupingApplied = false;

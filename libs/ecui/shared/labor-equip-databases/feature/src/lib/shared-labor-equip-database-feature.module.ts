@@ -4,8 +4,6 @@ import { RouterModule } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TwineSpreadsheetModule } from '@hcworkspace/ecui/ui-common';
-import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { SharedLabEqDbDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
@@ -21,6 +19,8 @@ import { LabEqFleetContainerComponent } from "./containers/crewfleet-container/l
 import { ChooseCrewComponent } from './components/choose-crew/choose-crew.component';
 import { LabEqCrewFleetComponent } from"./components/labeq-crewfleet/labeq-crewfleet.component";
 import { LabEqRateTableInfoComponent } from './containers/labeqratetable/labeq-rate-table-info/labeq-rate-table-info-component';
+import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { TwineSpreadsheetModule } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 @NgModule({
   imports: [
     CommonModule,
@@ -28,14 +28,13 @@ import { LabEqRateTableInfoComponent } from './containers/labeqratetable/labeq-r
     FormsModule,
     UiCommonModule,
     UtilsCommonModule,
-    TwineSpreadsheetModule,    
+    TwineSpreadsheetModule,
     TranslocoModule,
     DragDropModule,
     SharedLabEqDbDataAccessModule,
     TranslocoLocaleModule
   ],
   declarations: [
-    
     TradePieceListSidePanelComponent,
     LabEqUserRateColumnRowComponent,
     LabEqBaseRateColumnRowComponent,

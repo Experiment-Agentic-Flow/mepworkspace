@@ -9,6 +9,8 @@ import { DrawingsWorksheet } from './services/excel-worksheets/drawings/drawings
 import { BomWorksheet } from './services/excel-worksheets/bom/bom-worksheet';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { featureScopeFactory } from './transloco.scope';
+import { HcuiEstimateExportApi } from '@hcworkspace/hcui/estimate-export/api';
+import { HcuiEstimateExportApiService } from './api-services/hcui-estimate-export-api.service';
 
 @NgModule({
   imports: [CommonModule,
@@ -20,6 +22,7 @@ import { featureScopeFactory } from './transloco.scope';
       useFactory: featureScopeFactory,
       multi: true,
     },
+    { provide: HcuiEstimateExportApi, useClass: HcuiEstimateExportApiService },
     EstimateExportFacade,
     EstimateExportService,
     FinalPricingWorksheet,

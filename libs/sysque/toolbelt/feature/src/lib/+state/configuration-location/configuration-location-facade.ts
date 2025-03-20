@@ -50,21 +50,12 @@ export class ConfigurationLocationFacade implements IConfigurationLocationFacade
   }
 
   public windowResize(height: number): void {
-    this.backendCallsService.onWindowResize(GlobalConstants.ChangeHeight, height);
+    this.backendCallsService.onWindowResize(GlobalConstants.ChangeHeight, height).subscribe();
   }
 
-  public folderSelection(): void {
+  public folderSelection(): Observable<ConfigurationLocationPathPicker> {
     this.store.dispatch(GetFolderPath());
-  }
-
-  public revertConfigurationLocation(): Observable<string> {
-    return from<Promise<string>>(
-      this.backendCallsService.messageHandler.sendRequestAsync(GlobalConstants.RevertConfigurationLocation)
-    );
-  }
-
-  public getNewFolderPath(): Observable<ConfigurationLocationPathPicker> {
-      return this.store
+    return this.store
       .select(ConfigurationLocationSelector.selectFolderPath)
       .pipe(
         map((response) => ({
@@ -72,7 +63,13 @@ export class ConfigurationLocationFacade implements IConfigurationLocationFacade
           returnCode: response.statusCode
         }))
       );
-    }
+  }
+
+  public revertConfigurationLocation(): Observable<string> {
+    return from<Promise<string>>(
+      this.backendCallsService.messageHandler.sendRequestAsync(GlobalConstants.RevertConfigurationLocation)
+    );
+  }
 
   public getFolderPath(): Observable<ConfigurationLocationPath> {
     return from<Promise<ConfigurationLocationPath>>(
@@ -92,8 +89,8 @@ export class ConfigurationLocationFacade implements IConfigurationLocationFacade
     );
   }
 
-  public setTetheredConfiguration(path: string): Observable<void> {
-    return from<Promise<void>>(
+  public setTetheredConfiguration(path: string): Observable<any> {
+    return from<Promise<any>>(
       this.backendCallsService.messageHandler.sendRequestAsync(GlobalConstants.SetTetherConfigurationLocationPath, [
         path,
       ])

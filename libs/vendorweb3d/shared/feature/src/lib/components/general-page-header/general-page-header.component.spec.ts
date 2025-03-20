@@ -8,15 +8,13 @@ import { of } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { EnvironmentsService } from '../../services/environments/environments.service';
 
 describe('GeneralPageHeaderComponent', () => {
   let component: GeneralPageHeaderComponent;
   let fixture: ComponentFixture<GeneralPageHeaderComponent>;
   let popupControlService: PopupControlService;
-  let mepAuthenticateFacade: MepAuthenticateFacade;
-  let downloadFilesFacade: Vendorweb3dDownloadFilesFacade;
   let router: Router;
-  let licenseFacade: LicenseFacade;
 
   beforeEach(async () => {
     const popupControlServiceMock = {
@@ -24,7 +22,7 @@ describe('GeneralPageHeaderComponent', () => {
     };
 
     const mepAuthenticateFacadeMock = {
-      isAuthenticated$: of(true),
+      validAuthentication$: of(true),
     };
 
     const mockLicenseFacade = {
@@ -32,11 +30,15 @@ describe('GeneralPageHeaderComponent', () => {
     };
 
     const downloadFilesFacadeMock = {
-      downloadsList$: of([{ name: 'file1' }, { name: 'file2' }]),
+      downloadsList$: of({ items: [{ name: 'file1' }, { name: 'file2' }], screenType: '' }),
     };
 
     const routerMock = {
       navigate: jest.fn(),
+    };
+
+    const mockEnvironmentService = {
+      isNotProduction: jest.fn()
     };
 
     await TestBed.configureTestingModule({
@@ -47,6 +49,7 @@ describe('GeneralPageHeaderComponent', () => {
         { provide: Router, useValue: routerMock },
         { provide: Vendorweb3dDownloadFilesFacade, useValue: downloadFilesFacadeMock },
         { provide: LicenseFacade, useValue: mockLicenseFacade },
+        { provide: EnvironmentsService, useValue: mockEnvironmentService },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -54,10 +57,7 @@ describe('GeneralPageHeaderComponent', () => {
     fixture = TestBed.createComponent(GeneralPageHeaderComponent);
     component = fixture.componentInstance;
     popupControlService = TestBed.inject(PopupControlService);
-    mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
-    downloadFilesFacade = TestBed.inject(Vendorweb3dDownloadFilesFacade);
     router = TestBed.inject(Router);
-    licenseFacade = TestBed.inject(LicenseFacade);
     fixture.detectChanges();
   });
 

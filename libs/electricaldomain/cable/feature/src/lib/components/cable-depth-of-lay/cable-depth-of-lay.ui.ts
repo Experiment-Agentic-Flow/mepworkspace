@@ -1,12 +1,13 @@
-import { CUSTOM_ELEMENTS_SCHEMA, Component } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { CableFacade, InGroundProperties, InGroundPropertiesOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { Observable } from 'rxjs';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgModel } from '@angular/forms';
 import { OverrideButtonsComponent } from '@hcworkspace/electricaldomain/common/components/override-buttons';
 import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { TranslocoDirective } from '@ngneat/transloco';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-cable-depth-of-lay-ui',
@@ -16,10 +17,17 @@ import { TranslocoDirective } from '@ngneat/transloco';
   templateUrl: './cable-depth-of-lay.ui.html',
   styleUrls: ['./cable-depth-of-lay.ui.scss'],
 })
-export class CableDepthOfLayUi {
+export class CableDepthOfLayUi implements OnInit {
+  static validationGroup = 'DepthOfLay';
+
+  readonly depthOfLayInputName: string = 'depthOfLay';
+  readonly cdInputName: string = 'cd';
+
   inGroudProperties$: Observable<InGroundProperties | undefined>;
   inGroudPropertiesOptions$: Observable<InGroundPropertiesOptions | undefined>;
   calculatedCd$: Observable<number | undefined>;
+
+  overrideCd: number | null = null;
 
   private isDepthOfLayValid: boolean;
   private isOverrideCdValid: boolean;
@@ -30,38 +38,98 @@ export class CableDepthOfLayUi {
     this.calculatedCd$ = cableFacade.fetchedCalculatedCd$;
     this.isDepthOfLayValid = true;
     this.isOverrideCdValid = true;
+
+    cableFacade.inGroudProperties$.pipe(takeUntilDestroyed()).subscribe(igp => this.overrideCd = igp?.overrideCd ?? null);
   }
 
+  ngOnInit() {
+    const depthOfLayWithOptions = this.cableFacade.depthOfLayWithOptionsSignal();
 
-  checkIfDepthOfLayValid(dol: number, opts: NumberOptions): boolean {
-    this.isDepthOfLayValid = dol !== null && isNumberValid(dol, opts);
+    if(depthOfLayWithOptions.options){
+
+      const isValid = this.checkIfDepthOfLayValid(depthOfLayWithOptions.value, depthOfLayWithOptions.options);
+
+      this.cableFacade.updateDetailsValidationErrors(
+        isValid,
+        CableDepthOfLayUi.validationGroup,
+        this.depthOfLayInputName
+      );
+    }
+
+    const overrideCdWithOptions = this.cableFacade.overrideCdWithOptionsSignal();
+
+    if(overrideCdWithOptions.options && (overrideCdWithOptions.elected != null)){
+
+      const isValid = this.checkIfCdValid(
+        overrideCdWithOptions.value, 
+        overrideCdWithOptions.options, 
+        overrideCdWithOptions.elected
+      );
+
+      this.cableFacade.updateDetailsValidationErrors(
+        isValid,
+        CableDepthOfLayUi.validationGroup,
+        this.cdInputName
+      );
+    }
+  }
+
+  checkIfDepthOfLayValid(dol: number | null, opts: NumberOptions): boolean {
+    this.isDepthOfLayValid = isNumberValid(dol, opts);
     return this.isDepthOfLayValid;
   }
 
-  checkIfCdValid(cd: string, cdOpts: NumberOptions, shouldOverrideCd: boolean): boolean {
-    this.isOverrideCdValid = shouldOverrideCd ? isNumberValid(Number(cd), cdOpts) : true;
+  onDepthOfLayEditing(model: NgModel, opts: NumberOptions): void {
+ 
+    const isValid = this.checkIfDepthOfLayValid(model.value, opts);
+ 
+    this.cableFacade.updateDetailsValidationErrors(
+      isValid,
+      CableDepthOfLayUi.validationGroup,
+      model.name
+    );
+  }
+
+  onDepthOfLayEditComplete(depthOfLay: number | null, opts: NumberOptions): void {
+ 
+    const isValid = this.checkIfDepthOfLayValid(depthOfLay, opts);
+ 
+    if ((depthOfLay !== null) && isValid) {
+      this.cableFacade.depthOfLayUpdated(depthOfLay);
+    }
+  }
+
+  checkIfCdValid(cd: number | null, cdOpts: NumberOptions, shouldOverrideCd: boolean): boolean {
+    
+    this.isOverrideCdValid = shouldOverrideCd ? isNumberValid(cd, cdOpts) : true;
     return this.isOverrideCdValid;
   }
 
-  onUpdateDepthOfLay(dol: number): void {
-    if (this.isDepthOfLayValid) {
-      this.cableFacade.depthOfLayUpdated(dol);
+  onOverrideCdEditing(model: NgModel, opts: NumberOptions, shouldOverrideCd: boolean): void {
+ 
+    const isValid = this.checkIfCdValid(model.value, opts, shouldOverrideCd);
+ 
+    this.cableFacade.updateDetailsValidationErrors(
+      isValid,
+      CableDepthOfLayUi.validationGroup,
+      model.name
+    );
+  }
+
+  onOverrideCdEditComplete(overrideCd: number | null, opts: NumberOptions, shouldOverrideCd: boolean): void {
+ 
+    const isValid = this.checkIfCdValid(overrideCd, opts, shouldOverrideCd);
+ 
+    if ((overrideCd !== null) && isValid) {
+      this.cableFacade.overrideCdUpdated(overrideCd);
     }
   }
 
-  onUpdateOverrideCd(overrideCdValue: string): void {
-    if (this.isOverrideCdValid) {
-      this.cableFacade.overrideCdUpdated(Number(overrideCdValue));
+  onUpdateShouldOverrideCd(shouldOverrideCd: boolean) {
+    this.cableFacade.updateShouldOverrideCd(shouldOverrideCd);
+
+    if (!shouldOverrideCd) {
+      this.cableFacade.updateDetailsValidationErrors(true, CableDepthOfLayUi.validationGroup, this.cdInputName);
     }
   }
-
-  checkApplyBtnStatus() : void {
-    this.cableFacade.updateApplyEnable( this.isOverrideCdValid && this.isDepthOfLayValid );
-  }
-
-  onUpdateShouldOverrideCd(updatedValue: boolean) {
-    this.cableFacade.updateShouldOverrideCd(updatedValue);
-  }
-
 }
-

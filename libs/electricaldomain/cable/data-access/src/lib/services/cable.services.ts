@@ -40,10 +40,11 @@ applyCableChanges(projectId: string, cableId: string, proposedState: ViewCable):
 }
 
 getCableEuroClassificationOptions(euroClass: EuroClass): Observable<CableEuroClassificationOptions> {
+    let lang = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
     console.log('%cGetCableEuroClassificationOptions URL:', 'background: black; color: Orange');
     var url = `${this.env.cableLogic_URI}/${CABLE_ENDPOINT}/cableEuroClassificationOptions/${euroClass}`;
     console.log(url);
-    return this.httpClient.get<CableEuroClassificationOptions>(url);
+    return this.httpClient.get<CableEuroClassificationOptions>(url, { headers: { 'Accept-Language': lang } });
 }
 
 getCalculatedCd(cdCalculationRequest: CdCalculationRequest): Observable<number | undefined>{

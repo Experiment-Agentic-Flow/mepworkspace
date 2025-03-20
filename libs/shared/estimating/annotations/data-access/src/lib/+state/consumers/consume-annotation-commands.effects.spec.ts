@@ -1,22 +1,22 @@
 import { TestBed } from '@angular/core/testing';
 import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
-import {  
+import {
   AnnotationGroupSaveObject,
   CrudOperation,
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
-import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { BroadcastService } from '@hcworkspace/shared/utilities/broadcast-channel';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
-import { getTestScheduler, hot } from 'jasmine-marbles';
+import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
-import { BehaviorSubject, Observable } from 'rxjs';
-import { ConsumeAnnotationCommandsEffects } from './consume-annotation-commands.effects';
+import { Observable } from 'rxjs';
 import * as AnnotationActions from '../annotations.actions';
+import { ConsumeAnnotationCommandsEffects } from './consume-annotation-commands.effects';
 
 describe('ConsumeAnnotationCommandsEffects', () => {
   let actions$: Observable<Action>;
@@ -60,22 +60,21 @@ describe('ConsumeAnnotationCommandsEffects', () => {
     expect(effects).toBeTruthy();
   });
 
-  describe('syncDeletedAnnotationGroup$', () => {
-    it('should show delete success toast message on syncDeletedAnnotationGroup action', () => {
+  describe('syncDeletedAnnotationGroups$', () => {
+    it('should show delete success toast message on syncDeletedAnnotationGroups action', () => {
       const successMessage = 'delete success message';
       const args = 'sharedAnnotationsDataAccess.deleteTakeoff.successDelete';
-      const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(successMessage);
+      const translateSpy = jest.spyOn(translocoServiceStub, 'translate').mockReturnValue(successMessage);
 
-      const deletedAnnotationGroupId = 'test-id';
+      const deletedAnnotationGroupIds = ['test-id'];
       actions$ = hot('a', {
-        a: AnnotationCommands.syncDeletedAnnotationGroup(deletedAnnotationGroupId),
+        a: AnnotationCommands.syncDeletedAnnotationGroups(deletedAnnotationGroupIds),
       });
 
-      effects.syncDeletedAnnotationGroup$.subscribe();
-      getTestScheduler().flush();
-
-      expect(mepToastServiceStub.success).toHaveBeenCalledOnceWith(successMessage);
-      expect(translateSpy).toHaveBeenCalledOnceWith(args);
+      expect(effects.syncDeletedAnnotationGroups$).toSatisfyOnFlush(() => {
+        expect(mepToastServiceStub.success).toHaveBeenCalledExactlyOnceWith(successMessage);
+        expect(translateSpy).toHaveBeenCalledExactlyOnceWith(args);
+      });
     });
   });
 
@@ -83,7 +82,7 @@ describe('ConsumeAnnotationCommandsEffects', () => {
     it('should show link success toast message on broadcastedLinkAnnotationSuccess action', () => {
       const successMessage = 'link success message';
       const args = 'sharedAnnotationsDataAccess.linkAnnotation.successLink';
-      const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(successMessage);
+      const translateSpy = jest.spyOn(translocoServiceStub, 'translate').mockReturnValue(successMessage);
 
       actions$ = hot('a', {
         a: AnnotationCommands.syncLinkedAnnotationGroup(
@@ -93,11 +92,10 @@ describe('ConsumeAnnotationCommandsEffects', () => {
         ),
       });
 
-      effects.syncLinkedAnnotationGroup$.subscribe();
-      getTestScheduler().flush();
-
-      expect(mepToastServiceStub.success).toHaveBeenCalledOnceWith(successMessage);
-      expect(translateSpy).toHaveBeenCalledOnceWith(args);
+      expect(effects.syncLinkedAnnotationGroup$).toSatisfyOnFlush(() => {
+        expect(mepToastServiceStub.success).toHaveBeenCalledExactlyOnceWith(successMessage);
+        expect(translateSpy).toHaveBeenCalledExactlyOnceWith(args);
+      });
     });
   });
 
@@ -105,7 +103,7 @@ describe('ConsumeAnnotationCommandsEffects', () => {
     it('should show unlink annotation success toast message on AnnotationCommands.syncUnlinkedAnnotationGroup action', () => {
       const successMessage = 'unlink annotation success message';
       const args = 'sharedAnnotationsDataAccess.unlinkAnnotation.successUnlink';
-      const translateSpy = spyOn(translocoServiceStub, 'translate').withArgs(args).and.returnValue(successMessage);
+      const translateSpy = jest.spyOn(translocoServiceStub, 'translate').mockReturnValue(successMessage);
       const unlinkTakeoffIds: UnlinkTakeoffId[] = [
         { takeoffId: 'takeoff_Id1', groupId: 'group_Id1' },
         { takeoffId: 'takeoff_Id2', groupId: 'group_Id2' },
@@ -114,11 +112,10 @@ describe('ConsumeAnnotationCommandsEffects', () => {
         a: AnnotationCommands.syncUnlinkedAnnotationGroup(unlinkTakeoffIds),
       });
 
-      effects.syncUnlinkedAnnotationGroup$.subscribe();
-      getTestScheduler().flush();
-
-      expect(mepToastServiceStub.success).toHaveBeenCalledOnceWith(successMessage);
-      expect(translateSpy).toHaveBeenCalledOnceWith(args);
+      expect(effects.syncUnlinkedAnnotationGroup$).toSatisfyOnFlush(() => {
+        expect(mepToastServiceStub.success).toHaveBeenCalledExactlyOnceWith(successMessage);
+        expect(translateSpy).toHaveBeenCalledExactlyOnceWith(args);
+      });
     });
   });
 
@@ -144,6 +141,22 @@ describe('ConsumeAnnotationCommandsEffects', () => {
       });
 
       expect(effects.saveAnnotationGroups$).toBeObservable(expected);
+    });
+  });
+
+  describe('deleteAnnotationGroupsByItemIdsFromTypical$', () => {
+    it('should dispatch deleteAnnotationGroupsByItemIdsFromTypical action from AnnotationCommands', () => {
+      const deletedLineItemIdsWithLinkedAnnotations = ['id1', 'id2'];
+
+      actions$ = hot('a', {
+        a: AnnotationCommands.deleteAnnotationGroupsByItemIdsFromTypical(deletedLineItemIdsWithLinkedAnnotations),
+      });
+
+      const expected = hot('a', {
+        a: AnnotationActions.deleteAnnotationGroupsByItemIdsFromTypical(deletedLineItemIdsWithLinkedAnnotations),
+      });
+
+      expect(effects.deleteAnnotationGroupsByItemIdsFromTypical$).toBeObservable(expected);
     });
   });
 });

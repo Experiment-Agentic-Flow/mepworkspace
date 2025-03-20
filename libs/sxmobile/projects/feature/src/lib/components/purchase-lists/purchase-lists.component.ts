@@ -11,6 +11,7 @@ import { Router } from '@angular/router';
   selector: 'mep-purchase-lists',
   templateUrl: './purchase-lists.component.html',
   styleUrl: './purchase-lists.component.scss',
+  standalone: false
 })
 export class PurchaseListsComponent implements OnInit, OnDestroy {
   private readonly unsubscribe$ = new Subject<void>();
@@ -104,6 +105,7 @@ export class PurchaseListsComponent implements OnInit, OnDestroy {
     this.projectsFacade.resetSearchText();
     this.projectsFacade.refreshFacets();
     this.projectsFacade.refreshProducts();
+    this.projectsFacade.clearAllFilters();
     this.projectsFacade.setSelectedList(list);
     this.router.navigate([`projects/${this.selectedProject.id}/purchaselist/${list.id}`]);
   }

@@ -9,6 +9,7 @@ import {
   defaultQuitCreatingConfirmationDialog,
   defaultQuitEditingConfirmationDialog,
   MEPDialogOptions,
+  defaultDeleteMultipleItemsConfirmationDialog,
 } from '../components/custom-dialog/models/dialog-options';
 import { featureScopeName } from '../transloco.scope';
 import { MepDialogService } from './mep-dialog.service';
@@ -27,6 +28,7 @@ describe('MepDialogService', () => {
   };
 
   beforeEach(async () => {
+    jest.clearAllMocks();
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -55,7 +57,7 @@ describe('MepDialogService', () => {
 
   describe('customDialog', () => {
     it('should call open on the dialog service with given options', () => {
-      const dialogSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
+      const dialogSpy = jest.spyOn(dialogServiceStub, 'open');
       const options: MEPDialogOptions = {
         title: 'title',
         message: 'message',
@@ -93,7 +95,7 @@ describe('MepDialogService', () => {
 
   describe('deleteConfirmation', () => {
     it('should call open on the dialog service with specific defaults', () => {
-      const dialogSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
+      const dialogSpy = jest.spyOn(dialogServiceStub, 'open');
 
       mepDialogService.deleteConfirmation();
 
@@ -120,7 +122,7 @@ describe('MepDialogService', () => {
 
   describe('quitEditingConfirmation', () => {
     it('should call open on the dialog service with specific defaults', () => {
-      const dialogSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
+      const dialogSpy = jest.spyOn(dialogServiceStub, 'open');
 
       mepDialogService.quitEditingConfirmation();
 
@@ -147,7 +149,7 @@ describe('MepDialogService', () => {
 
   describe('quitCreatingConfirmation', () => {
     it('should call open on the dialog service with specific defaults', () => {
-      const dialogSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
+      const dialogSpy = jest.spyOn(dialogServiceStub, 'open');
 
       mepDialogService.quitCreatingConfirmation();
 
@@ -174,7 +176,7 @@ describe('MepDialogService', () => {
 
   describe('cancelWarningConfirmation', () => {
     it('should call open on the dialog service with specific defaults', () => {
-      const dialogSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
+      const dialogSpy = jest.spyOn(dialogServiceStub, 'open');
 
       mepDialogService.cancelWarningConfirmation();
 
@@ -201,7 +203,7 @@ describe('MepDialogService', () => {
 
   describe('discardChangesConfirmation', () => {
     it('should call open on the dialog service with specific defaults', () => {
-      const dialogSpy = spyOn(dialogServiceStub, 'open').and.callThrough();
+      const dialogSpy = jest.spyOn(dialogServiceStub, 'open');
 
       mepDialogService.discardChangesConfirmation();
 
@@ -221,6 +223,33 @@ describe('MepDialogService', () => {
           isCloseButtonDisabled: defaultDiscardChangesConfirmationDialog.isCloseDisabled,
           useInnerHTML: defaultDiscardChangesConfirmationDialog.useInnerHTML,
           wrapperClass: defaultCancelWarningConfirmationDialog.wrapperClass,
+        },
+      });
+    });
+  });
+
+  describe('defaultDeleteMultipleItemsConfirmationDialog', () => {
+    it('should call open on the dialog service with specific defaults', () => {
+      const dialogSpy = jest.spyOn(dialogServiceStub, 'open');
+
+      mepDialogService.deleteMultipleItemsConfirmation();
+
+      const translationKey = `${featureScopeName}.`;
+      expect(dialogSpy).toHaveBeenCalledWith(CustomDialogComponent, {
+        closeButton: false,
+        enableClose: false,
+        width: defaultDeleteMultipleItemsConfirmationDialog.dialogWidth,
+        height: defaultDeleteMultipleItemsConfirmationDialog.dialogHeight,
+        minHeight: defaultDeleteMultipleItemsConfirmationDialog.dialogMinHeight,
+        data: {
+          title: translationKey + defaultDeleteMultipleItemsConfirmationDialog.title,
+          message: translationKey + defaultDeleteMultipleItemsConfirmationDialog.message,
+          icon: undefined,
+          primaryButtonText: translationKey + defaultDeleteMultipleItemsConfirmationDialog.primaryButtonText,
+          secondaryButtonText: translationKey + defaultDeleteMultipleItemsConfirmationDialog.secondaryButtonText,
+          isCloseButtonDisabled: defaultDeleteMultipleItemsConfirmationDialog.isCloseDisabled,
+          useInnerHTML: defaultDeleteMultipleItemsConfirmationDialog.useInnerHTML,
+          wrapperClass: defaultDeleteMultipleItemsConfirmationDialog.wrapperClass,
         },
       });
     });

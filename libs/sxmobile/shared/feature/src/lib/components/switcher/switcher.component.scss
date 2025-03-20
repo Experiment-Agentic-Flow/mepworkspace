@@ -65,3 +65,12 @@
   }
 }
 
+#switcherFirstBtn .button-content {
+  color: $tb_button_secondary_color;
+  font-weight: $font-weight-semi-bold;
+}
+
+#switcherSecondBtn .button-content {
+  font-weight: $font-weight-regular;
+}
+

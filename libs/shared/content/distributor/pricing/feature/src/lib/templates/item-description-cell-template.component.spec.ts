@@ -13,7 +13,8 @@ validateDevExtremeLicense();
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource">
     <dxi-column dataField="itemDescription" caption="Item Description" cellTemplate="itemDescriptionTemplate"></dxi-column>
     <mep-item-description-cell-template></mep-item-description-cell-template>
-  </dx-data-grid>`
+  </dx-data-grid>`,
+  standalone: false
 }) class WrapperComponent {
   dataSource = [
     {

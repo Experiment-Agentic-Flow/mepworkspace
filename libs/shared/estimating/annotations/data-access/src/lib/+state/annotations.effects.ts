@@ -1,5 +1,6 @@
 import { Injectable, OnDestroy } from '@angular/core';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
+import { AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   ActionType,
   AnnotationGroup,
@@ -16,15 +17,13 @@ import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { retryRequestWithIncrementalDelay } from '@hcworkspace/shared/utilities/retry-strategy';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
-import { Store } from '@ngrx/store';
-import { format } from 'date-fns';
+import { Action, Store } from '@ngrx/store';
 import { cloneDeep } from 'lodash';
-import { EMPTY, Subject, combineLatest, of } from 'rxjs';
-import { catchError, concatMap, filter, map, switchMap, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { EMPTY, Subject, of } from 'rxjs';
+import { catchError, concatMap, map, mergeMap, switchMap, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../application-services/state.service';
 import { AnnotationsService } from '../services/annotations.service';
 import { DrawingCompareService } from '../services/drawing-compare.service';
-import { MeasurementReportService } from '../services/measurement-report.service';
 import * as AnnotationActions from './annotations.actions';
 import { AnnotationsFacade } from './annotations.facade';
 import { AnnotationsPartialState } from './annotations.reducer';
@@ -41,7 +40,6 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
     private stateService: StateService,
     private stylesFacade: StylesFacade,
     private drawingCompareService: DrawingCompareService,
-    private measurementReportService: MeasurementReportService,
     private drawingsFacade: DrawingsFacade,
     private store: Store<AnnotationsPartialState>,
     private toastService: MepToastService
@@ -201,44 +199,6 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
     )
   );
 
-  saveNonTakeoffAnnotations$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AnnotationActions.saveNonTakeoffAnnotations),
-      withLatestFrom(
-        this.stateService.userId$,
-        this.stateService.userName$,
-        this.annotationsFacade.pendingAnnotationGroupsById$
-      ),
-      // for HTTP requests, we use concatMap to dispatch them in sequence so that the latest annotation state reflects the latest saveAnnotations request
-      concatMap(([action, userId, userName, pendingAnnotationGroupsById]) => {
-        if (pendingAnnotationGroupsById[action.payload.id]) {
-          return of(AnnotationActions.setPendingAnnotationGroup(action.payload));
-        }
-
-        if (!action.payload.user) {
-          action.payload.user = {
-            id: userId,
-            name: userName,
-          };
-        }
-
-        return this.annotationsService.saveNonTakeoffAnnotationGroup(action.payload).pipe(
-          retryRequestWithIncrementalDelay(5, 500),
-          map((_) => {
-            this.stateService.notifyActiveAnnotationsUpdated();
-            return AnnotationActions.saveNonTakeoffAnnotationsSuccess(action.payload);
-          }),
-          catchError((_) => {
-            this.toastService.error(
-              this.translocoService.translate('sharedAnnotationsDataAccess.failedToSaveAnnotations')
-            );
-            return of(AnnotationActions.saveNonTakeoffAnnotationsError());
-          })
-        );
-      })
-    )
-  );
-
   commitPendingAnnotationGroup$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AnnotationActions.commitPendingAnnotationGroup),
@@ -253,7 +213,15 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
           };
         }
 
-        return this.annotationsService.saveNonTakeoffAnnotationGroup(group).pipe(
+        const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
+          {
+            annotationGroup: group,
+            actionType: undefined,
+            crudOperation: CrudOperation.save,
+          },
+        ];
+
+        return this.annotationsService.saveAnnotationGroups(annotationGroupSaveObjects).pipe(
           retryRequestWithIncrementalDelay(5, 500),
           map((_) => {
             this.stateService.notifyActiveAnnotationsUpdated();
@@ -273,10 +241,16 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
   saveAnnotationGroups$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AnnotationActions.saveAnnotationGroups),
-      withLatestFrom(this.stateService.userId$, this.stateService.userName$),
-      concatMap(([action, userId, userName]) => {
-        // Known issue: if the payload includes pending annotation groups they will be sent to the server instead of
-        // being updated as pending, resulting in duplicated annotations until the pending one is committed.
+      withLatestFrom(
+        this.stateService.userId$,
+        this.stateService.userName$,
+        this.annotationsFacade.pendingAnnotationGroupsById$
+      ),
+      // for HTTP requests, we use concatMap to dispatch them in sequence so that the latest annotation state reflects the latest saveAnnotations request
+      concatMap(([action, userId, userName, pendingAnnotationGroupsById]) => {
+        const pendingAnnotationGroups = action.payload
+          .filter((saveObject) => pendingAnnotationGroupsById[saveObject.annotationGroup.id])
+          .map((saveObject) => saveObject.annotationGroup);
 
         action.payload.forEach((saveObject) => {
           if (!saveObject.annotationGroup.user) {
@@ -287,7 +261,28 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
           }
         });
 
+        const nonPendingAnnotationGroups = action.payload.filter(
+          (saveObject) => !pendingAnnotationGroupsById[saveObject.annotationGroup.id]
+        );
+
+        const result: Action[] = [];
+        if (pendingAnnotationGroups.length) {
+          result.push(AnnotationActions.setPendingAnnotationGroups(pendingAnnotationGroups));
+        }
+        if (nonPendingAnnotationGroups.length) {
+          result.push(AnnotationActions.saveNonPendingAnnotationGroups(nonPendingAnnotationGroups));
+        }
+        return result;
+      })
+    )
+  );
+
+  saveNonPendingAnnotationGroups$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.saveNonPendingAnnotationGroups),
+      concatMap((action) => {
         return this.annotationsService.saveAnnotationGroups(action.payload).pipe(
+          retryRequestWithIncrementalDelay(5, 500),
           map((_) => {
             this.stateService.notifyActiveAnnotationsUpdated();
             return AnnotationActions.saveAnnotationGroupsSuccess(action.payload);
@@ -541,44 +536,6 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
     )
   );
 
-  cloneAndUnlinkAnnotations$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AnnotationActions.cloneAndUnlinkAnnotations),
-      concatMap((action) => {
-        const { isDrawingSwapComplete$, isDrawingSwapError$ } = this.drawingsFacade;
-
-        const drawingSwapSuccess$ = combineLatest([isDrawingSwapComplete$, isDrawingSwapError$]).pipe(
-          filter(([isComplete, isError]) => isComplete || isError),
-          take(1),
-          map(([isComplete, isError]) => isComplete || !isError)
-        );
-
-        return drawingSwapSuccess$.pipe(
-          take(1),
-          concatMap((swapDrawingsSuccess) => {
-            if (swapDrawingsSuccess) {
-              // At this point the IDs for the original and revised drawings have been swapped in the drawings DB
-              // So the annotations that referenced the old/original drawing now reference the new/revised drawing
-              const newDrawingId = action.originalDrawingId;
-              const oldDrawingId = action.revisedDrawingId;
-              return this.annotationsService.cloneAndUnlinkAnnotations(newDrawingId, oldDrawingId).pipe(
-                map(() => {
-                  this.stateService.notifyActiveAnnotationsUpdated();
-                  return AnnotationActions.cloneAndUnlinkAnnotationsSuccess();
-                }),
-                catchError((_) => {
-                  return of(AnnotationActions.cloneAndUnlinkAnnotationsError());
-                })
-              );
-            } else {
-              return EMPTY;
-            }
-          })
-        );
-      })
-    )
-  );
-
   linkAnnotationGroup$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AnnotationActions.linkAnnotationGroup),
@@ -667,31 +624,6 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
     )
   );
 
-  getMeasurementReportData$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AnnotationActions.getMeasurementReportData),
-      concatMap((action) => {
-        return this.measurementReportService.getMeasurementReportData(action.measurementReportRequestObject).pipe(
-          map((data: Blob) => {
-            var filename = this.buildExcelFileName(action.estimateName);
-            this.downloadExcelBlob(data, filename);
-            this.toastService.success(
-              this.translocoService.translate('sharedAnnotations.measurementSummary.toast.completeMsg'),
-              'success'
-            );
-            return AnnotationActions.getMeasurementReportDataSuccess(filename);
-          }),
-          catchError((_) => {
-            this.toastService.error(
-              this.translocoService.translate('sharedAnnotations.measurementSummary.toast.errorNotification')
-            );
-            return of(AnnotationActions.getMeasurementReportDataError());
-          })
-        );
-      })
-    )
-  );
-
   deleteAnnotationGroupsByItemIds$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AnnotationActions.deleteAnnotationGroupsByItemIds),
@@ -708,6 +640,26 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
     )
   );
 
+  deleteAnnotationGroupsByItemIdsFromTypical$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AnnotationActions.deleteAnnotationGroupsByItemIdsFromTypical),
+      concatMap((action) => {
+        return this.annotationsService.deleteAnnotationGroupsByItemIds(action.payload).pipe(
+          mergeMap(() => [
+            AnnotationActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(action.payload),
+            AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(),
+          ]),
+          catchError((_) => {
+            return of(
+              AnnotationActions.deleteAnnotationGroupsByItemIdsFromTypicalError(),
+              AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalError()
+            );
+          })
+        );
+      })
+    )
+  );
+
   setOrderAndSaveAnnotationGroups$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AnnotationActions.setOrderAndSaveAnnotationGroups),
@@ -717,7 +669,8 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
         this.annotationsFacade.minOrder$
       ),
       concatMap(([action, annotationGroups, maxOrder, minOrder]) => {
-        const annotationGroupsClone = [...annotationGroups];
+        //ensures that each object in the new array is a separate clone of the original object, allowing the modifying of the order property without violating immutability.
+        const annotationGroupsClone = annotationGroups.map((group) => ({ ...group }));
         const annotationGroupsToChange = action.groupIds
           .map((gId) => annotationGroupsClone.find((g) => g.id === gId))
           .filter((g) => g);
@@ -798,20 +751,6 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
       .subscribe((annotationGroups) => {
         this.store.dispatch(AnnotationActions.updateAnnotationFilterCategories(annotationGroups));
       });
-  }
-
-  private buildExcelFileName(estimateName: string) {
-    var currentDate = format(new Date(), 'yyyyMMdd');
-    var fileName = estimateName + '_' + currentDate + '.xlsx';
-    return fileName;
-  }
-
-  private downloadExcelBlob(response, fileName) {
-    // Doing it this way allows you to name the file
-    var link = document.createElement('a');
-    link.href = window.URL.createObjectURL(response);
-    link.download = fileName;
-    link.click();
   }
 
   ngOnDestroy(): void {

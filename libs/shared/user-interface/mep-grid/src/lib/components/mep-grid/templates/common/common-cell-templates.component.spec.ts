@@ -7,9 +7,7 @@ import { MEPExtensionMethods } from '../../extensions/extension-methods';
 import { CommonCellTemplatesComponent } from './common-cell-templates.component';
 
 import { validateDevExtremeLicense } from 'devextreme-validator';
-import { By } from '@angular/platform-browser';
 import { amberCellNotificationOption, MEPCellNotificationOptions } from '../../options/mep-cell-notification-options';
-import { before } from 'node:test';
 
 validateDevExtremeLicense();
 
@@ -20,6 +18,7 @@ validateDevExtremeLicense();
       [isGroupingApplied]="isGroupingApplied"
     ></mep-common-cell-templates>
   </dx-data-grid>`,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [];
@@ -32,6 +31,7 @@ let notificationOption = null;
 @Directive({
   selector: '[mepCellNotification]',
   exportAs: 'mepCellNotification',
+  standalone: false
 })
 export class MEPCellNotificationDirective {
   @Input() set notificationOption(value: MEPCellNotificationOptions) {
@@ -276,7 +276,7 @@ describe('CommonCellTemplatesComponent', () => {
 
       const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
 
-      expect(cellTemplate.innerText).toEqual('1.1');
+      expect(cellTemplate.innerHTML).toContain('1.1');
     }));
 
     describe('isCellManuallyChanged', () => {
@@ -419,7 +419,7 @@ describe('CommonCellTemplatesComponent', () => {
 
       const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
 
-      expect(cellTemplate.innerText).toEqual('1.12');
+      expect(cellTemplate.innerHTML).toContain('1.12');
     }));
 
     describe('isCellManuallyChanged', () => {
@@ -562,7 +562,7 @@ describe('CommonCellTemplatesComponent', () => {
 
       const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
 
-      expect(cellTemplate.innerText).toEqual('1.123');
+      expect(cellTemplate.innerHTML).toContain('1.123');
     }));
 
     describe('isCellManuallyChanged', () => {

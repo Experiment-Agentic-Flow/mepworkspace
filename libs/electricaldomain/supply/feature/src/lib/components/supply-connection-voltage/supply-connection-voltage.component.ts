@@ -3,30 +3,32 @@ import { Component, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatChip, MatChipsModule } from '@angular/material/chips';
 import { SupplyEntity, SupplyFacade, setFrequency } from '@hcworkspace/electricaldomain/supply/data-access';
+import { TranslocoDirective } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { SelectionOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { SupplyConnectionTypeComponent } from '../supply-connection-type/supply-connection-type.component';
+import { SupplyParallelSuppliesComponent } from '../supply-parallel-supplies/supply-parallel-supplies.component';
+import { SupplyPhaseConductorSizingComponent } from '../supply-phase-conductor-sizing/supply-phase-conductor-sizing.component';
 import { SupplySpecificPhaseComponent } from '../supply-specific-phase/supply-specific-phase.component';
 import { SupplyVoltageComponent } from '../supply-voltage/supply-voltage.component';
-import { SupplyPhaseConductorSizingComponent } from '../supply-phase-conductor-sizing/supply-phase-conductor-sizing.component';
 import { SupplyVoltagedropSettingComponent } from '../supply-voltagedrop-setting/supply-voltagedrop-setting.component';
-import { SupplyParallelSuppliesComponent } from '../supply-parallel-supplies/supply-parallel-supplies.component';
 
 @Component({
   selector: 'mep-supply-connection-voltage',
   templateUrl: './supply-connection-voltage.component.html',
   styleUrls: ['./supply-connection-voltage.component.scss'],
   standalone: true,
-  imports: [CommonModule, 
-            FormsModule, 
-            MatChipsModule,
-            SupplyConnectionTypeComponent, 
-            SupplySpecificPhaseComponent,
-            SupplyVoltageComponent,
-            SupplyPhaseConductorSizingComponent,
-            SupplyVoltagedropSettingComponent,
-            SupplyParallelSuppliesComponent
-          ]
+  imports: [CommonModule,
+    FormsModule,
+    MatChipsModule,
+    SupplyConnectionTypeComponent,
+    SupplySpecificPhaseComponent,
+    SupplyVoltageComponent,
+    SupplyPhaseConductorSizingComponent,
+    SupplyVoltagedropSettingComponent,
+    SupplyParallelSuppliesComponent,
+    TranslocoDirective
+  ]
 })
 
 export class SupplyConnectionVoltageComponent implements OnInit {

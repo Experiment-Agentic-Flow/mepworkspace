@@ -14,7 +14,8 @@
     "enterName": "Weergavenaam invoeren",
     "nameRequired": "Naam is vereist",
     "saveView": "Weergave opslaan",
-    "cancel": "Annuleren"
+    "cancel": "Annuleren",
+    "successMessage": "Uw weergave \"{{viewName}}\" is opgeslagen."
   },
   "discardDialog": {
     "discardChanges": "Wijzigingen ongedaan maken",

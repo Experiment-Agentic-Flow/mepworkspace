@@ -16,7 +16,7 @@ import { componentSpecificLoader } from 'libs/electricaldomain/common/components
     provideTranslocoScope({
       scope: 'common',
       loader: componentSpecificLoader,
-    }),
+}),
   ]
 })
 export class SpecificPhaseComponent {

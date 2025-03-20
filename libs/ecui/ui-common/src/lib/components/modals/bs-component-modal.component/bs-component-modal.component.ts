@@ -1,12 +1,11 @@
 import { Component, Input, OnDestroy, Output, EventEmitter } from '@angular/core';
-import * as $ from "jquery";
-//import { EventEmitter } from 'stream';
-import { KeyboardEventKey } from '../../common/keyboard';
+import $ from "jquery";
 
 @Component({
   selector: 'twineworkspace-bs-component-modal',
   templateUrl: './bs-component-modal.component.html',
-  styleUrls: ['./bs-component-modal.component.scss']
+  styleUrls: ['./bs-component-modal.component.scss'],
+  standalone: false
 })
 export class BsComponentModalComponent implements OnDestroy{
 

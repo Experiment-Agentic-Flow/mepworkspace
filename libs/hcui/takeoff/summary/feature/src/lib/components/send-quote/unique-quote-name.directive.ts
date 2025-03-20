@@ -14,6 +14,7 @@ import { of } from 'rxjs';
       multi: true,
     },
   ],
+  standalone: false
 })
 @Injectable()
 export class UniqueQuoteNameValidatorDirective implements AsyncValidator, OnDestroy {

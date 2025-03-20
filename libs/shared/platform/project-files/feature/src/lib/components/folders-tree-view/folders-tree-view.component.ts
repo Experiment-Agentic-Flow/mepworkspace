@@ -15,6 +15,7 @@ import { DxTreeViewComponent } from 'devextreme-angular';
   selector: 'mep-tree-view-folders',
   templateUrl: './folders-tree-view.component.html',
   styleUrls: ['./folders-tree-view.component.scss'],
+  standalone: false
 })
 export class FoldersTreeViewComponent implements OnChanges, AfterViewInit {
   @Input() filesOrFolders: ConnectFileOrFolderItem[];

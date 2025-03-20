@@ -45,7 +45,7 @@ describe('ManageViewComponent', () => {
   });
 
   it('should call showCreateViewDialog with false when cancel button is clicked', () => {
-    const showCreateViewDialogSpy = spyOn(
+    const showCreateViewDialogSpy = jest.spyOn(
       mepGridViewsFacadeStub,
       'showCreateViewDialog'
     );

@@ -12,9 +12,9 @@ import { Drawing, DrawingOverlay } from "@hcworkspace/shared/estimating/drawings
 import { MockService } from 'ng-mocks';
 import { By } from '@angular/platform-browser';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { validateDevExtremeLicense } from 'devextreme-validator';
+import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 
 validateDevExtremeLicense();
 
@@ -23,7 +23,7 @@ describe('SavedOverlaysComponent', () => {
   let component: SavedOverlaysComponent;
   let fixture: ComponentFixture<SavedOverlaysComponent>;
   let savedOverlaysService;
-  let drawingCompareApi: DrawingCompareApi;
+  let drawingCompareFacade: DrawingCompareFacade;
   let drawingsApi: DrawingsApi;
   let featureFlagsApi: FeatureFlagsApi;
 
@@ -49,9 +49,10 @@ describe('SavedOverlaysComponent', () => {
       notifyOverlayClosed$: new Subject<any>(),
     };
 
-    drawingCompareApi = MockService(DrawingCompareApi, {
+    drawingCompareFacade = MockService(DrawingCompareFacade, {
       showNewVersionOverlay$: new Subject<boolean>(),
       toggleNewVersionOverlay: () => {},
+      realignDrawingActivated: () => {},
     });
 
     drawingsApi = MockService(DrawingsApi, {
@@ -87,7 +88,7 @@ describe('SavedOverlaysComponent', () => {
       providers: [
         { provide: SavedOverlaysService, useFactory: () => savedOverlaysService },
         { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
-        { provide: DrawingCompareApi, useFactory: () => drawingCompareApi },
+        { provide: DrawingCompareFacade, useFactory: () => drawingCompareFacade },
         { provide: DrawingsApi, useFactory: () => drawingsApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
       ],
@@ -403,10 +404,12 @@ describe('SavedOverlaysComponent', () => {
         name: 'Test 1'
       } as DrawingOverlay;
 
+      jest.spyOn(drawingCompareFacade, 'realignDrawingActivated');
       jest.spyOn(component.realignDrawingsClicked, 'emit');
       component.onRealignButtonClick(event);
 
-      expect(component.realignDrawingsClicked.emit).toHaveBeenCalledWith({ name: 'Test 1' });
+      expect(drawingCompareFacade.realignDrawingActivated).toHaveBeenCalledWith({ name: 'Test 1' });
+      expect(component.realignDrawingsClicked.emit).toHaveBeenCalled();
     });
   });
 
@@ -460,17 +463,17 @@ describe('SavedOverlaysComponent', () => {
 
   describe('getCurrentOverlayToggleState', () => {
     it('should call toggleNewVersionOverlay', () => {
-      jest.spyOn(drawingCompareApi, 'toggleNewVersionOverlay');
+      jest.spyOn(drawingCompareFacade, 'toggleNewVersionOverlay');
 
       component.getCurrentOverlayToggleState();
 
-      expect(drawingCompareApi.toggleNewVersionOverlay).toHaveBeenCalledWith(false);
+      expect(drawingCompareFacade.toggleNewVersionOverlay).toHaveBeenCalledWith(false);
     });
   });
 
   describe('New version overlay', () => {
     it('should emit showOverlayClicked with correct overlayId when toggleState is true and newOverlay exists', () => {
-      const showNewVersionOverlay$ = drawingCompareApi.showNewVersionOverlay$ as Subject<boolean>;
+      const showNewVersionOverlay$ = drawingCompareFacade.showNewVersionOverlay$ as Subject<boolean>;
       const selectedDrawing$ = drawingsApi.selectedDrawing$ as Subject<Drawing>;
       const activeDrawings$ = drawingsApi.allActiveDrawings$ as Subject<Drawing[]>;
       jest.spyOn(component.showOverlayClicked, 'emit');
@@ -486,7 +489,7 @@ describe('SavedOverlaysComponent', () => {
     });
 
     it('should NOT emit showOverlayClicked when overlay is from another active drawing', () => {
-      const showNewVersionOverlay$ = drawingCompareApi.showNewVersionOverlay$ as Subject<boolean>;
+      const showNewVersionOverlay$ = drawingCompareFacade.showNewVersionOverlay$ as Subject<boolean>;
       const selectedDrawing$ = drawingsApi.selectedDrawing$ as Subject<Drawing>;
       const activeDrawings$ = drawingsApi.allActiveDrawings$ as Subject<Drawing[]>;
       jest.spyOn(component.showOverlayClicked, 'emit');
@@ -502,7 +505,7 @@ describe('SavedOverlaysComponent', () => {
     });
 
     it('should NOT emit showOverlayClicked when toggleState is false', () => {
-      const showNewVersionOverlay$ = drawingCompareApi.showNewVersionOverlay$ as Subject<boolean>;
+      const showNewVersionOverlay$ = drawingCompareFacade.showNewVersionOverlay$ as Subject<boolean>;
       const selectedDrawing$ = drawingsApi.selectedDrawing$ as Subject<Drawing>;
       jest.spyOn(component.showOverlayClicked, 'emit');
 
@@ -516,7 +519,7 @@ describe('SavedOverlaysComponent', () => {
     });
 
     it('should NOT emit showOverlayClicked when newOverlay does not exist', () => {
-      const showNewVersionOverlay$ = drawingCompareApi.showNewVersionOverlay$ as Subject<boolean>;
+      const showNewVersionOverlay$ = drawingCompareFacade.showNewVersionOverlay$ as Subject<boolean>;
       const selectedDrawing$ = drawingsApi.selectedDrawing$ as Subject<Drawing>;
       jest.spyOn(component.showOverlayClicked, 'emit');
 

@@ -1,19 +1,19 @@
 import { TestBed } from '@angular/core/testing';
-import { HttpEvent, HttpHandler, HttpRequest } from '@angular/common/http';
+import { HttpEvent, HttpHandler, HttpRequest, HttpSentEvent } from '@angular/common/http';
 import { of } from 'rxjs';
 import { TokenExpirationInterceptorService } from './token-expiration-interceptor.service';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 
 describe('TokenExpirationInterceptorService', () => {
   let service: TokenExpirationInterceptorService;
-  let mockMepAuthenticateFacade: jest.Mocked<MepAuthenticateFacade>;
+  let mockMepAuthenticateFacade: Partial<MepAuthenticateFacade>;
   let mockHttpHandler: jest.Mocked<HttpHandler>;
 
   beforeEach(() => {
     mockMepAuthenticateFacade = {
       sessionToken$: of(),
       logout: jest.fn(),
-    } as any;
+    };
 
     mockHttpHandler = {
       handle: jest.fn(),
@@ -31,10 +31,14 @@ describe('TokenExpirationInterceptorService', () => {
   });
 
   it('should call next.handle() and not call logout if token is valid', () => {
-    const token: SessionToken = { expires: new Date(Date.now() + 10000).toISOString() } as any;
+    const token = {
+      expires: new Date(Date.now() + 10000).toISOString(),
+      name: 'Test-Name',
+      email: 'Test-Email',
+    } as SessionToken;
     const httpRequest = new HttpRequest('GET', '/test');
     mockMepAuthenticateFacade.sessionToken$ = of(token);
-    mockHttpHandler.handle.mockReturnValue(of({} as HttpEvent<any>));
+    mockHttpHandler.handle.mockReturnValue(of({} as HttpEvent<HttpSentEvent>));
 
     service.intercept(httpRequest, mockHttpHandler).subscribe();
 
@@ -43,10 +47,14 @@ describe('TokenExpirationInterceptorService', () => {
   });
 
   it('should call logout if token is expired', () => {
-    const token: SessionToken = { expires: new Date(Date.now() - 10000).toISOString() } as any;
+    const token = {
+      expires: new Date(Date.now() - 10000).toISOString(),
+      name: 'Test-Name',
+      email: 'Test-Email',
+    } as SessionToken;
     const httpRequest = new HttpRequest('GET', '/test');
     mockMepAuthenticateFacade.sessionToken$ = of(token);
-    mockHttpHandler.handle.mockReturnValue(of({} as HttpEvent<any>));
+    mockHttpHandler.handle.mockReturnValue(of({} as HttpEvent<HttpSentEvent>));
 
     service.intercept(httpRequest, mockHttpHandler).subscribe();
 

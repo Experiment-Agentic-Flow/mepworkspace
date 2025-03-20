@@ -10,6 +10,7 @@ import { AlertStatus, IAlert } from '../../../../../../../shared/ui/src/lib/comp
   selector: 'sysque-create-service-type',
   templateUrl: './create-service-type.component.html',
   styleUrl: './create-service-type.component.scss',
+  standalone: false
 })
 export class CreateServiceTypeComponent implements OnInit {
   @Input() config: CreateServiceTypeDialogConfig;

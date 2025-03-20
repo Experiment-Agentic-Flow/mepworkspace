@@ -195,9 +195,11 @@ describe('AnnotationSelectionManager', () => {
       const takeoffIds = ['1', '2', '3'];
       const isExternal = false;
 
-      const selectorGetObjectsByTakeoffIdSpy = jest.spyOn(Selector, 'getObjectsByTakeoffId').mockImplementation((takeoffId) => {
-        return [{ id: takeoffId, selectable: true } as FabricObjectWith<'takeoffId'>];
-      });
+      const selectorGetObjectsByTakeoffIdSpy = jest
+        .spyOn(Selector, 'getObjectsByTakeoffId')
+        .mockImplementation((takeoffId) => {
+          return [{ id: takeoffId, selectable: true } as FabricObjectWith<'takeoffId'>];
+        });
 
       // Act
       service.selectAnnotationsByTakeoffIds(takeoffIds, isExternal);
@@ -239,9 +241,11 @@ describe('AnnotationSelectionManager', () => {
       const takeoffIds = ['1', '2', '1', '3', '2', '3'];
       const isExternal = false;
 
-      const selectorGetObjectsByTakeoffIdSpy = jest.spyOn(Selector, 'getObjectsByTakeoffId').mockImplementation((takeoffId) => {
-        return [{ id: takeoffId, selectable: true } as FabricObjectWith<'takeoffId'>];
-      });
+      const selectorGetObjectsByTakeoffIdSpy = jest
+        .spyOn(Selector, 'getObjectsByTakeoffId')
+        .mockImplementation((takeoffId) => {
+          return [{ id: takeoffId, selectable: true } as FabricObjectWith<'takeoffId'>];
+        });
 
       // Act
       service.selectAnnotationsByTakeoffIds(takeoffIds, isExternal);
@@ -282,9 +286,11 @@ describe('AnnotationSelectionManager', () => {
       // Arrange
       const takeoffIds = ['1', '2', '3'];
 
-      const selectorGetObjectsByTakeoffIdSpy = jest.spyOn(Selector, 'getObjectsByTakeoffId').mockImplementation((takeoffId) => {
-        return [{ id: takeoffId, selectable: false } as FabricObjectWith<'takeoffId'>];
-      });
+      const selectorGetObjectsByTakeoffIdSpy = jest
+        .spyOn(Selector, 'getObjectsByTakeoffId')
+        .mockImplementation((takeoffId) => {
+          return [{ id: takeoffId, selectable: false } as FabricObjectWith<'takeoffId'>];
+        });
 
       // Act
       service.selectAnnotationsByTakeoffIds(takeoffIds);
@@ -336,6 +342,103 @@ describe('AnnotationSelectionManager', () => {
       expect(selectorGetObjectsByTakeoffIdSpy).not.toHaveBeenCalled();
       expect(fabric.ActiveSelection).not.toHaveBeenCalled();
       expect(ActiveCanvas.canvas.setActiveObject).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('selectAnnotationsByMeasurementIds', () => {
+    beforeEach(() => {
+      jest.clearAllMocks();
+    });
+    it('should select annotations by measurement ids on canvas', () => {
+      // Arrange
+      const measurementIds = ['1', '2', '3'];
+      const isExternal = false;
+
+      const selectorGetObjectsByMeasurementIdSpy = jest
+        .spyOn(Selector, 'getObjectsByMeasurementId')
+        .mockImplementation((measurementId) => {
+          return [{ id: measurementId, selectable: true } as FabricObjectWith<'multiPageId'>];
+        });
+
+      // Act
+      service.selectAnnotationsByMeasurementIds(measurementIds, isExternal);
+
+      // Assert
+      expect(selectorGetObjectsByMeasurementIdSpy).toHaveBeenCalledTimes(3);
+      measurementIds.forEach((measurementId) => {
+        expect(selectorGetObjectsByMeasurementIdSpy).toHaveBeenCalledWith(measurementId);
+      });
+      expect(ActiveCanvas.canvas.discardActiveObject).toHaveBeenCalled();
+      expect(fabric.ActiveSelection).toHaveBeenCalledWith(
+        [
+          { id: '1', selectable: true },
+          { id: '2', selectable: true },
+          { id: '3', selectable: true },
+        ],
+        {
+          canvas: ActiveCanvas.canvas,
+        }
+      );
+      expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: 'mockActiveSelection',
+          canvas: ActiveCanvas.canvas,
+          _objects: [
+            { id: '1', selectable: true },
+            { id: '2', selectable: true },
+            { id: '3', selectable: true },
+          ],
+        }),
+        { isExternal } as any
+      );
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+    });
+
+    it('should select annotations by measurement ids on canvas with distinct measurement ids', () => {
+      // Arrange
+      const measurementIds = ['1', '2', '1', '3', '2', '3'];
+      const isExternal = false;
+
+      const selectorGetObjectsByMeasurementIdSpy = jest
+        .spyOn(Selector, 'getObjectsByMeasurementId')
+        .mockImplementation((measurementId) => {
+          return [{ id: measurementId, selectable: true } as FabricObjectWith<'multiPageId'>];
+        });
+
+      // Act
+      service.selectAnnotationsByMeasurementIds(measurementIds, isExternal);
+
+      // Assert
+      expect(selectorGetObjectsByMeasurementIdSpy).toHaveBeenCalledTimes(3);
+      measurementIds.forEach((measurementId) => {
+        expect(selectorGetObjectsByMeasurementIdSpy).toHaveBeenCalledWith(measurementId);
+      });
+
+      expect(ActiveCanvas.canvas.discardActiveObject).toHaveBeenCalled();
+
+      expect(fabric.ActiveSelection).toHaveBeenCalledWith(
+        [
+          { id: '1', selectable: true },
+          { id: '2', selectable: true },
+          { id: '3', selectable: true },
+        ],
+        {
+          canvas: ActiveCanvas.canvas,
+        }
+      );
+      expect(ActiveCanvas.canvas.setActiveObject).toHaveBeenCalledWith(
+        expect.objectContaining({
+          type: 'mockActiveSelection',
+          canvas: ActiveCanvas.canvas,
+          _objects: [
+            { id: '1', selectable: true },
+            { id: '2', selectable: true },
+            { id: '3', selectable: true },
+          ],
+        }),
+        { isExternal } as any
+      );
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
     });
   });
 });

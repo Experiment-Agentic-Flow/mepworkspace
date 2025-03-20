@@ -10,6 +10,7 @@ import { PricingStatusService } from '../../services/pricing-status.service';
   selector: 'mep-pricing-status',
   templateUrl: './pricing-status.component.html',
   styleUrls: ['./pricing-status.component.scss'],
+  standalone: false
 })
 export class PricingStatusComponent implements OnInit, OnDestroy {
   statusHeading = '';

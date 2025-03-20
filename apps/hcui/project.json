@@ -307,12 +307,11 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "apps/hcui/src/test.ts",
         "polyfills": "apps/hcui/src/polyfills.ts",
         "tsConfig": "apps/hcui/tsconfig.spec.json",
-        "karmaConfig": "apps/hcui/karma.conf.js",
+        "jestConfig": "apps/hcui/jest.config.ts",
         "styles": ["apps/hcui/src/styles.scss"],
         "scripts": [],
         "assets": ["apps/hcui/src/favicon.ico", "apps/hcui/src/assets"],

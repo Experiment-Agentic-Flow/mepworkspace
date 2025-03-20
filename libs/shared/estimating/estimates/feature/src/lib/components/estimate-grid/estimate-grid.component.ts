@@ -5,6 +5,7 @@ import {
   Input,
   OnChanges,
   OnDestroy,
+  output,
   Output,
   SimpleChanges,
   TemplateRef,
@@ -27,11 +28,13 @@ import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { BehaviorSubject, Subject, of } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
-
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../../../../estimate-flags';
 @Component({
   selector: 'mep-estimate-grid',
   templateUrl: './estimate-grid.component.html',
   styleUrls: ['./estimate-grid.component.scss'],
+  standalone: false
 })
 export class EstimateGridComponent implements OnChanges, OnDestroy {
   @Input() gridOptions: MEPGridOptions;
@@ -39,11 +42,13 @@ export class EstimateGridComponent implements OnChanges, OnDestroy {
   @Input() hideCreateEstimateButton = true;
   @Input() hideCopyEstimateButton = true;
   @Input() hideEditEstimateButton = true;
+  @Input() hideCopyEstimateTakeoffButton = true;
 
   @Output() rowDoubleClickEvent: EventEmitter<Estimate> = new EventEmitter<Estimate>();
   @Output() createEstimateEvent: EventEmitter<void> = new EventEmitter();
   @Output() editEstimateEvent: EventEmitter<Estimate> = new EventEmitter<Estimate>();
   @Output() copyEstimateEvent: EventEmitter<Estimate> = new EventEmitter<Estimate>();
+  copyEstimateTakeoffEvent = output<Estimate>();
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
@@ -55,14 +60,16 @@ export class EstimateGridComponent implements OnChanges, OnDestroy {
   readonly hideCreateEstimateButton$ = new BehaviorSubject(true);
   readonly hideCopyEstimateButton$ = new BehaviorSubject(true);
   readonly hideEditEstimateButton$ = new BehaviorSubject(true);
-
+  readonly hideCopyEstimateTakeoffButton$ = new BehaviorSubject(true);
   private readonly selectedRowsBehavior = new BehaviorSubject<Estimate[]>([]);
   readonly unsubscribe$ = new Subject<void>();
+  readonly isCopyButtonEnabled = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_CopyEstimateWithTakeoff);
 
   constructor(
     private dialogService: MepDialogService,
     private estimatesFacade: EstimatesFacade,
-    private translocoService: TranslocoService
+    private translocoService: TranslocoService,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.setToolbarItems();
   }
@@ -96,6 +103,10 @@ export class EstimateGridComponent implements OnChanges, OnDestroy {
     if (changes.hideEditEstimateButton) {
       this.hideEditEstimateButton$.next(Boolean(changes.hideEditEstimateButton.currentValue));
     }
+
+    if (changes.hideCopyEstimateTakeoffButton && this.isCopyButtonEnabled()) {
+      this.hideCopyEstimateTakeoffButton$.next(Boolean(changes.hideCopyEstimateTakeoffButton.currentValue));
+    }
   }
 
   private configureGridOptions() {
@@ -106,6 +117,17 @@ export class EstimateGridComponent implements OnChanges, OnDestroy {
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.elementAttr = { id: 'estimateGridToolbar' };
     this.gridOptions.toolbarOptions.items = [
+      {
+        ...defaultCustomButtonToolbarItem,
+        hideItem$: this.hideCopyEstimateTakeoffButton$,
+        disableItem$: this.selectedRowsBehavior.pipe(map((rows) => !(rows.length > 0))),
+        id: 'copyEstimateTakeoff',
+        tooltipText$: this.copyTooltip(),
+        templateCssClass: 'theme-input-icon ticons ticons-file_copy action-icon',
+        itemClicked: (action: MEPToolbarItem) => {
+          this.copyEstimateTakeoff();
+        },
+      },
       {
         ...defaultCustomButtonToolbarItem,
         hideItem$: this.hideCopyEstimateButton$,
@@ -175,6 +197,10 @@ export class EstimateGridComponent implements OnChanges, OnDestroy {
 
   private copyEstimate() {
     this.copyEstimateEvent.next({ ...this.selectedRowsBehavior?.value[0] });
+  }
+
+  private copyEstimateTakeoff() {
+    this.copyEstimateTakeoffEvent.emit({ ...this.selectedRowsBehavior?.value[0] });
   }
 
   private deleteEstimate(estimate: Estimate) {

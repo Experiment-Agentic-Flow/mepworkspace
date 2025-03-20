@@ -196,7 +196,8 @@ namespace analyticsPortal_e2e.Helper
     {
       Regex rx = new Regex(@"[$a-zA-Z0-9\s\,.()]+$");       // valid data includes: $ sign, letters, numbers, white space, comma, period, ()
       bool rxDataFormat = rx.IsMatch(data);
-      string pattern = "[0-1]?[0-9]/[0-9]{2}/[0-9]{4}";     // verify a date string with format: dd/mm/yyyy  in the row of data
+      //string pattern = "[0-1]?[0-9]/[0-9]{2}/[0-9]{4}";     // verify a date string with format: dd/mm/yyyy  in the row of data
+      string pattern = "day,\\s\\w*\\s\\d{1,2},\\s\\d{4}$";     // verify a date string with format: month(text), day(d), year(d)
       bool rxContainsDateString = Regex.IsMatch(data, pattern);
       return rxDataFormat && rxContainsDateString;
     }
@@ -242,7 +243,6 @@ namespace analyticsPortal_e2e.Helper
       }
       _waitHelper.PowerNap("medium");
       _mfgReportsPage.FindChevronUpElement();
-      _mfgReportsPage.FindSelectAllCheckboxText();
       _mfgReportsPage.ClickAllFilterCheckbox(15);    // clicks the 3rd checkbox on second filter selection
       _mfgReportsPage.ClickChevronUp();
       _waitHelper.PowerNap("medium");

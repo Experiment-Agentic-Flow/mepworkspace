@@ -1,6 +1,4 @@
-import { LocalizationManager, TransUnit, Translation, LocaleId } from './LocalizationManager';
-// Note: Must match supported language
-import { GermanTranslation } from './strings.de-DE';
+import { LocalizationManager, Translation, LocaleId, GermanTranslation } from './LocalizationManager';
 
 describe(LocalizationManager.name, () => {
   it('Should find Generic_Project', () => {

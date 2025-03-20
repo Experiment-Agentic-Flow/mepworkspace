@@ -1,8 +1,4 @@
-// import "../common/extensions/ArrayExtensions";
-// import "../common/extensions/StringExtensions";
-// import "../common/extensions/ObjectExtensions";
-
-import { TextInputRules, TextInputRulesCharacterTest } from '@hcworkspace/ecui/utils-common';
+import { TextInputRules, TextInputRulesCharacterTest } from '../textinputrules/textinputrules';
 import { RepositoryByCode, RepositoryById } from './repositorybyid';
 
 describe('RepositoryById', () => {

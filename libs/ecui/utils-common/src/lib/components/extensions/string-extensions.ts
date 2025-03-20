@@ -44,20 +44,9 @@ String.undefinedOrEmpty = function(value: string): boolean {
   return value === undefined || value === '';
 };
 
-// this depends on the locale, so I don't it really is not al that useful as a string extension
-/*
-String.prototype.isNumber = function(): boolean {
-    const me = <string>this;
-    const valAsNumber = parseFloat(me);
-    return !isNaN(valAsNumber) && me == valAsNumber.toString();
-}
-*/
-
 String.prototype.isInt = function(): boolean {
   const me = <string>this;
-   // tslint:disable-next-line: radix
    const valAsNumber = parseInt(me); // TODO: FormatParse.parseIntegerFromFormat(me, 'N');
-  // tslint:disable-next-line: triple-equals
   return !isNaN(valAsNumber) && me == valAsNumber.toString(); // TODO: FormatParse.getFormattedNumberText(valAsNumber, '')
 };
 
@@ -251,24 +240,22 @@ String.prototype.replaceAll = function(fromStr, toStr){
     return this.replace(fromStr, toStr);
   }
 
- // If a string
- if (typeof this === "string")   {
-    let replaceResult = this as string;
-    let appendTo = "";
+  if (!(typeof fromStr === "string" && typeof toStr === "string")) 
+    return this;
 
-    while (replaceResult.includes(fromStr)) {
-      let index = replaceResult.indexOf(fromStr);
-      appendTo += replaceResult.substring(0, index);
-      appendTo += toStr;
-      replaceResult = replaceResult.substring(index + fromStr.length);
-    }
+  let replaceResult = this as string;
+  let appendTo = "";
 
-    appendTo += replaceResult;
-
-    return appendTo;
+  while (replaceResult.includes(fromStr)) {
+    let index = replaceResult.indexOf(fromStr);
+    appendTo += replaceResult.substring(0, index);
+    appendTo += toStr;
+    replaceResult = replaceResult.substring(index + fromStr.length);
   }
 
-  return this.toString();
+  appendTo += replaceResult;
+
+  return appendTo;
 };
 
 String.prototype.toTitleCase = function() {

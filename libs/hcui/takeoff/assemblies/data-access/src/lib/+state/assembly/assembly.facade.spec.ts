@@ -39,7 +39,7 @@ describe('AssemblyFacade', () => {
   describe('assemblySelectedForTakeoff', () => {
     it('should dispatch the assemblySelectedForTakeoff action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
 
       const subject = TestBed.inject(AssemblyFacade);
       subject.assemblySelectedForTakeoff('catalog', 'item-id', 'assembly-name');
@@ -53,7 +53,7 @@ describe('AssemblyFacade', () => {
   describe('countChanged', () => {
     it('should dispatch the assemblyCountChanged action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
 
       const subject = TestBed.inject(AssemblyFacade);
       subject.countChanged(123);
@@ -65,7 +65,7 @@ describe('AssemblyFacade', () => {
   describe('lengthChanged', () => {
     it('should dispatch the assemblyLengthChanged action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
 
       const subject = TestBed.inject(AssemblyFacade);
       subject.lengthChanged(111);
@@ -77,7 +77,7 @@ describe('AssemblyFacade', () => {
   describe('takeoffCommitted', () => {
     it('should dispatch the takeoff committed action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
 
       const subject = TestBed.inject(AssemblyFacade);
       subject.takeoffCommitted();
@@ -89,7 +89,7 @@ describe('AssemblyFacade', () => {
   describe('takeoffEdited', () => {
     it('should dispatch the takeoff save changes action', () => {
       const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = spyOn(storeMock, 'dispatch');
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
 
       const subject = TestBed.inject(AssemblyFacade);
       subject.takeoffEdited();

@@ -1,6 +1,6 @@
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { DxSelectBoxTypes } from 'devextreme-angular/ui/select-box';
-import { DEFAULT_FILTER_VALUE, FilterItem } from '@hcworkspace/vendorweb3d/search/model';
+import { DEFAULT_FILTER_VALUE, FilterItem, MIN_OPTIONS_TO_ENABLE_FILTER } from '@hcworkspace/vendorweb3d/search/model';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { QueryParamsService, SearchControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 import { Subject, takeUntil } from 'rxjs';
@@ -9,14 +9,17 @@ import { Subject, takeUntil } from 'rxjs';
   selector: 'mep-filter-item',
   templateUrl: './filter-item.component.html',
   styleUrl: './filter-item.component.scss',
+  standalone: false
 })
-export class FilterItemComponent implements OnInit {
+export class FilterItemComponent implements OnInit, OnDestroy {
   @Input() filters: FilterItem[];
   @Input() filterType: string;
+  @Input() showCategories: boolean;
   private unsubscribe = new Subject<void>();
   isExpanded = false;
   isPathActive = false;
   activeValue: string;
+  readonly minOptions = MIN_OPTIONS_TO_ENABLE_FILTER;
   protected readonly DEFAULT_FILTER_VALUE = DEFAULT_FILTER_VALUE;
 
   constructor(
@@ -49,15 +52,22 @@ export class FilterItemComponent implements OnInit {
     }
   }
 
-  onOpened() {
+  onOpened(): void {
     this.isExpanded = true;
   }
 
-  onClosed() {
+  onClosed(): void {
     this.isExpanded = false;
   }
 
   ngOnDestroy(): void {
     this.unsubscribe.next();
+  }
+
+  clearFilterSelection($event: MouseEvent): void {
+    $event.preventDefault();
+    $event.stopPropagation();
+
+    this.activeValue = DEFAULT_FILTER_VALUE;
   }
 }

@@ -12,7 +12,8 @@ import { ContactSelectComponent } from "@hcworkspace/shared-platform-mep-contact
 @Component({
   selector: 'mep-edit-relationship-dialog',
   templateUrl: './edit-relationship-dialog.component.html',
-  styleUrls: ['./edit-relationship-dialog.component.scss']
+  styleUrls: ['./edit-relationship-dialog.component.scss'],
+  standalone: false
 })
 export class EditRelationshipComponent implements OnInit, OnDestroy {
   @Input() erpVendors: ErpVendorResponse[];

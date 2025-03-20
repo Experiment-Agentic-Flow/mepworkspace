@@ -6,7 +6,7 @@
 // import { estCompBeforeEachAsync, setupGrid } from './estimate.component.spec';
 // import { of, throwError } from 'rxjs';
 
-// import { ChangeMethod, ChangeType } from '@hcworkspace/ecui/utils-common';
+// import { ChangeMethod, ChangeType} from '@hcworkspace/ecui/utils-common-model';
 // import { Estimate } from '../../..';
 // import { EstimateItemHistoryService } from '@hcworkspace/ecui/shared/estimates/data-access';
 // import { SidePanelComponent, ViewInfoKeys } from '@hcworkspace/ecui/ui-common';

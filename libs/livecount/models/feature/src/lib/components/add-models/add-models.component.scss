@@ -1,5 +1,4 @@
 @import 'trimbleThemes/theme.scss';
-
 ::ng-deep .add-model-dialog {
   #selectItemTypesTitle {
     padding-left: 20px;
@@ -82,6 +81,47 @@
       }
     }
   }
+
+  .template-container {
+    padding: 20px 20px 0 20px;
+  }
+  .template-label{
+    font-family: $sans-serif;
+    font-weight: $font-weight-bold;
+    font-size: $font-size-small;
+    line-height: 18px;
+    letter-spacing: 0.15px;
+    color:  $col_gray_8;
+    margin: 0;
+  }
+
+  .template-dropdown-header {
+    color: $col_neutral_gray_10;
+    font-size: $font-size-regular;
+    font-family: $primary-font;
+    padding-left: 3px;
+  }
+
+  .add-model-templates-count{
+    font-size: $font-size-regular;
+    font-weight: $font-weight-regular;
+  }
+
+  .ng-dropdown-header {
+    border: none;
+    padding-top: 7px;
+  }
+
+  .edited-tag {
+    padding: 2px 8px 2px 4px;
+    align-items: center;
+    width: auto;
+    border-radius: 2px;
+    background-color: $col_gray_11;
+    color: $col_gray_13;
+    font-weight: bold;
+    margin-left: 10px;
+  }
 }
 
 ::ng-deep .propertyListItems-shared {
@@ -126,3 +166,12 @@
     null
   );
 }
+
+.header {
+  font-weight: bold;
+}
+
+.form-group {
+  margin: 0;
+}
+

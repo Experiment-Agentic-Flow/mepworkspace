@@ -15,7 +15,6 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
-import { CanvasCommand, COMMAND } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject } from 'rxjs';
 import { ANNOTATIONS_FEATURE_KEY, AnnotationsState } from './annotations.reducer';
@@ -34,13 +33,12 @@ describe('AnnotationsSelectors', () => {
       [ANNOTATIONS_FEATURE_KEY]: {
         drawingId: 'test-drawingId',
         annotationGroups: [],
+        loaded: false,
         pendingAnnotationGroupsById: {},
         currentAnnotation: null,
         isAnnotationGroupError: true,
         isAnnotationGroupUpdated: true,
         isAnnotationGroupDeleted: true,
-
-        activeCommand: null,
         isAnnotationScaleUpdated: false,
         selectedAnnotationIds: [],
         selectionFromExternal: false,
@@ -55,12 +53,9 @@ describe('AnnotationsSelectors', () => {
           correlationId: '',
         },
         currentDrawingCompareMatrix: null,
-        isCloneAndUnlinkAnnotationsComplete: true,
-        isCloneAndUnlinkAnnotationsError: false,
         isDetailsPanelPinned: true,
         showAnnotationDetailsPanel: true,
         isEstimatingFilteringEnabled: false,
-        isMeasurementReportInProgress: false,
         currentAdderOrElevationValue: 37.25,
         isAutoAlignComplete: false,
         isDrawingAlignError: false,
@@ -257,6 +252,32 @@ describe('AnnotationsSelectors', () => {
     });
   });
 
+  describe('getAnnotationLoadData', () => {
+    it('should return the load data without annotation groups if not loaded', () => {
+      state[ANNOTATIONS_FEATURE_KEY].drawingId = 'loaded-drawing-id';
+      state[ANNOTATIONS_FEATURE_KEY].loaded = false;
+      state[ANNOTATIONS_FEATURE_KEY].annotationGroups = [];
+
+      const result = annotationsSelectors.getAnnotationLoadData(state);
+
+      expect(result).toEqual({ drawingId: 'loaded-drawing-id', loaded: false });
+    });
+
+    it('should return the load data with annotation groups if loaded', () => {
+      state[ANNOTATIONS_FEATURE_KEY].drawingId = 'loaded-drawing-id';
+      state[ANNOTATIONS_FEATURE_KEY].loaded = true;
+      state[ANNOTATIONS_FEATURE_KEY].annotationGroups = [{ id: 'loaded-group-id' }] as AnnotationGroup[];
+
+      const result = annotationsSelectors.getAnnotationLoadData(state);
+
+      expect(result).toEqual({
+        drawingId: 'loaded-drawing-id',
+        loaded: true,
+        annotationGroups: [{ id: 'loaded-group-id' }] as AnnotationGroup[],
+      });
+    });
+  });
+
   describe('getMaxOrder', () => {
     it('should return the max order value', () => {
       state = {
@@ -355,20 +376,6 @@ describe('AnnotationsSelectors', () => {
     });
   });
 
-  describe('getIsCloneAndUnlinkAnnotationsComplete', () => {
-    it('should return isCloneAndUnlinkAnnotationsComplete value', () => {
-      const result = annotationsSelectors.getIsCloneAndUnlinkAnnotationsComplete(state);
-      expect(result).toBe(true);
-    });
-  });
-
-  describe('getIsCloneAndUnlinkAnnotationsError', () => {
-    it('should return isCloneAndUnlinkAnnotationsError value', () => {
-      const result = annotationsSelectors.getIsCloneAndUnlinkAnnotationsError(state);
-      expect(result).toBe(false);
-    });
-  });
-
   describe('getIsAnnotationDetailsPanelPinned', () => {
     it('should return isAnnotationDetailsPanelPinned value', () => {
       const result = annotationsSelectors.getIsAnnotationDetailsPanelPinned(state);
@@ -387,24 +394,6 @@ describe('AnnotationsSelectors', () => {
     it('should return isEstimationFilteringToggled value', () => {
       const result = annotationsSelectors.getIsEstimatingFilteringEnabled(state);
       expect(result).toBe(false);
-    });
-  });
-
-  describe('getIsMeasurementReportInProgress', () => {
-    it('should return isMeasurementReportInProgress value', () => {
-      const result = annotationsSelectors.getIsMeasurementReportInProgress(state);
-      expect(result).toBe(false);
-    });
-  });
-
-  describe('getActiveCanvasCommand', () => {
-    it('should return activeCommand', () => {
-      const activeCommand = <CanvasCommand>{
-        command: COMMAND.addImage,
-      };
-      state[ANNOTATIONS_FEATURE_KEY].activeCommand = activeCommand;
-      const results = annotationsSelectors.getActiveCanvasCommand(state);
-      expect(results).toBe(activeCommand);
     });
   });
 
@@ -1527,31 +1516,14 @@ describe('AnnotationsSelectors', () => {
         [ANNOTATIONS_FEATURE_KEY]: {
           ...state[ANNOTATIONS_FEATURE_KEY],
           annotationGroups: [
-            { id: 'annotation-group-id-1', subJobId: 'sub-job-id', annotations: [] } as AnnotationGroup,
-            { id: 'annotation-group-id-2', annotations: [] } as AnnotationGroup,
-          ],
-        },
-      };
-
-      selectedSubJobSubject.next({ id: 'sub-job-id' } as SubJob);
-
-      const result = annotationsSelectors.getFilterableAnnotationGroups(state);
-
-      expect(result).toEqual([
-        { id: 'annotation-group-id-1', subJobId: 'sub-job-id', annotations: [] } as AnnotationGroup,
-      ]);
-    });
-
-    it('should return the annotation groups that contain the selected sub job id or are non-takeoff', () => {
-      state = {
-        [ANNOTATIONS_FEATURE_KEY]: {
-          ...state[ANNOTATIONS_FEATURE_KEY],
-          annotationGroups: [
-            { id: 'annotation-group-id-1', subJobId: 'sub-job-id', annotations: [] } as AnnotationGroup,
-            { id: 'annotation-group-id-2', annotations: [] } as AnnotationGroup,
             {
-              id: 'annotation-group-id-3',
-              annotations: [{ groupType: AnnotationGroupType.rectangle }],
+              id: 'annotation-group-id-1',
+              subJobId: 'sub-job-id',
+              annotations: [{ visible: true, groupType: AnnotationGroupType.lengthTakeoff }],
+            } as AnnotationGroup,
+            {
+              id: 'annotation-group-id-2',
+              annotations: [{ visible: true, groupType: AnnotationGroupType.lengthTakeoff }],
             } as AnnotationGroup,
           ],
         },
@@ -1562,10 +1534,49 @@ describe('AnnotationsSelectors', () => {
       const result = annotationsSelectors.getFilterableAnnotationGroups(state);
 
       expect(result).toEqual([
-        { id: 'annotation-group-id-1', subJobId: 'sub-job-id', annotations: [] } as AnnotationGroup,
+        {
+          id: 'annotation-group-id-1',
+          subJobId: 'sub-job-id',
+          annotations: [{ visible: true, groupType: AnnotationGroupType.lengthTakeoff }],
+        } as AnnotationGroup,
+      ]);
+    });
+
+    it('should return the annotation groups that contain the selected sub job id or are non-takeoff', () => {
+      state = {
+        [ANNOTATIONS_FEATURE_KEY]: {
+          ...state[ANNOTATIONS_FEATURE_KEY],
+          annotationGroups: [
+            {
+              id: 'annotation-group-id-1',
+              subJobId: 'sub-job-id',
+              annotations: [{ visible: true, groupType: AnnotationGroupType.lengthTakeoff }],
+            } as AnnotationGroup,
+            {
+              id: 'annotation-group-id-2',
+              annotations: [{ visible: true, groupType: AnnotationGroupType.lengthTakeoff }],
+            } as AnnotationGroup,
+            {
+              id: 'annotation-group-id-3',
+              annotations: [{ visible: true, groupType: AnnotationGroupType.rectangle }],
+            } as AnnotationGroup,
+          ],
+        },
+      };
+
+      selectedSubJobSubject.next({ id: 'sub-job-id' } as SubJob);
+
+      const result = annotationsSelectors.getFilterableAnnotationGroups(state);
+
+      expect(result).toEqual([
+        {
+          id: 'annotation-group-id-1',
+          subJobId: 'sub-job-id',
+          annotations: [{ visible: true, groupType: AnnotationGroupType.lengthTakeoff }],
+        } as AnnotationGroup,
         {
           id: 'annotation-group-id-3',
-          annotations: [{ groupType: AnnotationGroupType.rectangle }],
+          annotations: [{ visible: true, groupType: AnnotationGroupType.rectangle }],
         } as AnnotationGroup,
       ]);
     });
@@ -1575,8 +1586,12 @@ describe('AnnotationsSelectors', () => {
         [ANNOTATIONS_FEATURE_KEY]: {
           ...state[ANNOTATIONS_FEATURE_KEY],
           annotationGroups: [
-            { id: 'annotation-group-id-1', subJobId: 'sub-job-id' } as AnnotationGroup,
-            { id: 'annotation-group-id-2' } as AnnotationGroup,
+            {
+              id: 'annotation-group-id-1',
+              subJobId: 'sub-job-id',
+              annotations: [{ visible: true }],
+            } as AnnotationGroup,
+            { id: 'annotation-group-id-2', annotations: [{ visible: true }] } as AnnotationGroup,
           ],
         },
       };
@@ -1584,9 +1599,31 @@ describe('AnnotationsSelectors', () => {
       const result = annotationsSelectors.getFilterableAnnotationGroups(state);
 
       expect(result).toEqual([
-        { id: 'annotation-group-id-1', subJobId: 'sub-job-id' } as AnnotationGroup,
-        { id: 'annotation-group-id-2' } as AnnotationGroup,
+        { id: 'annotation-group-id-1', subJobId: 'sub-job-id', annotations: [{ visible: true }] } as AnnotationGroup,
+        { id: 'annotation-group-id-2', annotations: [{ visible: true }] } as AnnotationGroup,
       ]);
+    });
+
+    it('should return the annotation groups that are visible', () => {
+      state = {
+        [ANNOTATIONS_FEATURE_KEY]: {
+          ...state[ANNOTATIONS_FEATURE_KEY],
+          annotationGroups: [
+            {
+              id: 'gid1',
+              annotations: [{ id: 'aid1', visible: true }],
+            } as AnnotationGroup,
+            {
+              id: 'gid2',
+              annotations: [{ id: 'aid2', visible: false }],
+            } as AnnotationGroup,
+          ],
+        },
+      };
+
+      const result = annotationsSelectors.getFilterableAnnotationGroups(state);
+
+      expect(result).toEqual([{ id: 'gid1', annotations: [{ id: 'aid1', visible: true }] } as AnnotationGroup]);
     });
   });
 
@@ -1600,6 +1637,7 @@ describe('AnnotationsSelectors', () => {
               annotations: [
                 {
                   groupType: AnnotationGroupType.lengthTakeoff,
+                  visible: true,
                 } as Annotation,
               ],
               estimateLineItemId: 'estimateLineItemId',
@@ -1608,6 +1646,7 @@ describe('AnnotationsSelectors', () => {
               annotations: [
                 {
                   groupType: AnnotationGroupType.lengthTakeoff,
+                  visible: true,
                 } as Annotation,
               ],
               estimateLineItemId: null,
@@ -1616,6 +1655,7 @@ describe('AnnotationsSelectors', () => {
               annotations: [
                 {
                   groupType: AnnotationGroupType.circle,
+                  visible: true,
                 } as Annotation,
               ],
               estimateLineItemId: null,
@@ -1648,6 +1688,7 @@ describe('AnnotationsSelectors', () => {
           annotations: [
             {
               groupType: AnnotationGroupType.lengthTakeoff,
+              visible: true,
             } as Annotation,
           ],
           estimateLineItemId: 'estimateLineItemId',
@@ -1656,6 +1697,7 @@ describe('AnnotationsSelectors', () => {
           annotations: [
             {
               groupType: AnnotationGroupType.lengthTakeoff,
+              visible: true,
             } as Annotation,
           ],
           estimateLineItemId: null,
@@ -1664,6 +1706,7 @@ describe('AnnotationsSelectors', () => {
           annotations: [
             {
               groupType: AnnotationGroupType.circle,
+              visible: true,
             } as Annotation,
           ],
           estimateLineItemId: null,
@@ -1677,7 +1720,7 @@ describe('AnnotationsSelectors', () => {
           ...state[ANNOTATIONS_FEATURE_KEY],
           annotationGroups: [
             {
-              annotations: [{ layerId: 'layerId1', groupType: AnnotationGroupType.arrow } as Annotation],
+              annotations: [{ layerId: 'layerId1', groupType: AnnotationGroupType.arrow, visible: true } as Annotation],
               user: { id: 'userId1' } as AnnotationGroupUser,
             } as AnnotationGroup,
             {
@@ -1686,6 +1729,7 @@ describe('AnnotationsSelectors', () => {
                   layerId: 'layerId1',
                   groupType: AnnotationGroupType.lengthTakeoff,
                   takeoffId: 'takeoffId',
+                  visible: true,
                 } as Annotation,
               ],
               user: { id: 'userId1' } as AnnotationGroupUser,
@@ -1696,19 +1740,20 @@ describe('AnnotationsSelectors', () => {
                   layerId: 'layerId1',
                   groupType: AnnotationGroupType.lengthTakeoff,
                   takeoffId: null,
+                  visible: true,
                 } as Annotation,
               ],
               user: { id: 'userId1' } as AnnotationGroupUser,
             } as AnnotationGroup,
             {
-              annotations: [{ layerId: 'layerId2', groupType: AnnotationGroupType.arrow } as Annotation],
+              annotations: [{ layerId: 'layerId2', groupType: AnnotationGroupType.arrow, visible: true } as Annotation],
               user: { id: 'userId2' } as AnnotationGroupUser,
             } as AnnotationGroup,
             {
-              annotations: [{ groupType: AnnotationGroupType.arrow } as Annotation],
+              annotations: [{ groupType: AnnotationGroupType.arrow, visible: true } as Annotation],
             } as AnnotationGroup,
             {
-              annotations: [{ groupType: AnnotationGroupType.arrow } as Annotation],
+              annotations: [{ groupType: AnnotationGroupType.arrow, visible: true } as Annotation],
               user: { id: 'userId3' } as AnnotationGroupUser,
             } as AnnotationGroup,
           ] as AnnotationGroup[],
@@ -1737,7 +1782,7 @@ describe('AnnotationsSelectors', () => {
 
       expect(result).toEqual([
         {
-          annotations: [{ layerId: 'layerId1', groupType: AnnotationGroupType.arrow } as Annotation],
+          annotations: [{ layerId: 'layerId1', groupType: AnnotationGroupType.arrow, visible: true } as Annotation],
           user: { id: 'userId1' } as AnnotationGroupUser,
         } as AnnotationGroup,
       ] as AnnotationGroup[]);
@@ -1749,7 +1794,7 @@ describe('AnnotationsSelectors', () => {
           ...state[ANNOTATIONS_FEATURE_KEY],
           annotationGroups: [
             {
-              annotations: [{ layerId: 'layerId1', groupType: AnnotationGroupType.arrow } as Annotation],
+              annotations: [{ layerId: 'layerId1', groupType: AnnotationGroupType.arrow, visible: true } as Annotation],
               user: { id: 'userId1' } as AnnotationGroupUser,
             } as AnnotationGroup,
             {
@@ -1758,6 +1803,7 @@ describe('AnnotationsSelectors', () => {
                   layerId: 'layerId1',
                   groupType: AnnotationGroupType.lengthTakeoff,
                   takeoffId: 'takeoffId',
+                  visible: true,
                 } as Annotation,
               ],
               user: { id: 'userId1' } as AnnotationGroupUser,
@@ -1768,19 +1814,20 @@ describe('AnnotationsSelectors', () => {
                   layerId: 'layerId1',
                   groupType: AnnotationGroupType.lengthTakeoff,
                   takeoffId: null,
+                  visible: true,
                 } as Annotation,
               ],
               user: { id: 'userId1' } as AnnotationGroupUser,
             } as AnnotationGroup,
             {
-              annotations: [{ layerId: 'layerId2', groupType: AnnotationGroupType.arrow } as Annotation],
+              annotations: [{ layerId: 'layerId2', groupType: AnnotationGroupType.arrow, visible: true } as Annotation],
               user: { id: 'userId2' } as AnnotationGroupUser,
             } as AnnotationGroup,
             {
-              annotations: [{ groupType: AnnotationGroupType.arrow } as Annotation],
+              annotations: [{ groupType: AnnotationGroupType.arrow, visible: true } as Annotation],
             } as AnnotationGroup,
             {
-              annotations: [{ groupType: AnnotationGroupType.arrow } as Annotation],
+              annotations: [{ groupType: AnnotationGroupType.arrow, visible: true } as Annotation],
               user: { id: 'userId3' } as AnnotationGroupUser,
             } as AnnotationGroup,
           ] as AnnotationGroup[],
@@ -1814,6 +1861,7 @@ describe('AnnotationsSelectors', () => {
               layerId: 'layerId1',
               groupType: AnnotationGroupType.lengthTakeoff,
               takeoffId: 'takeoffId',
+              visible: true,
             } as Annotation,
           ],
           user: { id: 'userId1' } as AnnotationGroupUser,
@@ -1827,7 +1875,7 @@ describe('AnnotationsSelectors', () => {
           ...state[ANNOTATIONS_FEATURE_KEY],
           annotationGroups: [
             {
-              annotations: [{ layerId: 'layerId1', groupType: AnnotationGroupType.arrow } as Annotation],
+              annotations: [{ layerId: 'layerId1', groupType: AnnotationGroupType.arrow, visible: true } as Annotation],
               user: { id: 'userId1' } as AnnotationGroupUser,
             } as AnnotationGroup,
             {
@@ -1836,6 +1884,7 @@ describe('AnnotationsSelectors', () => {
                   layerId: 'layerId1',
                   groupType: AnnotationGroupType.lengthTakeoff,
                   takeoffId: 'takeoffId',
+                  visible: true,
                 } as Annotation,
               ],
               user: { id: 'userId1' } as AnnotationGroupUser,
@@ -1846,19 +1895,20 @@ describe('AnnotationsSelectors', () => {
                   layerId: 'layerId1',
                   groupType: AnnotationGroupType.lengthTakeoff,
                   takeoffId: null,
+                  visible: true,
                 } as Annotation,
               ],
               user: { id: 'userId1' } as AnnotationGroupUser,
             } as AnnotationGroup,
             {
-              annotations: [{ layerId: 'layerId2', groupType: AnnotationGroupType.arrow } as Annotation],
+              annotations: [{ layerId: 'layerId2', groupType: AnnotationGroupType.arrow, visible: true } as Annotation],
               user: { id: 'userId2' } as AnnotationGroupUser,
             } as AnnotationGroup,
             {
-              annotations: [{ groupType: AnnotationGroupType.arrow } as Annotation],
+              annotations: [{ groupType: AnnotationGroupType.arrow, visible: true } as Annotation],
             } as AnnotationGroup,
             {
-              annotations: [{ groupType: AnnotationGroupType.arrow } as Annotation],
+              annotations: [{ groupType: AnnotationGroupType.arrow, visible: true } as Annotation],
               user: { id: 'userId3' } as AnnotationGroupUser,
             } as AnnotationGroup,
           ] as AnnotationGroup[],
@@ -1892,6 +1942,7 @@ describe('AnnotationsSelectors', () => {
               layerId: 'layerId1',
               groupType: AnnotationGroupType.lengthTakeoff,
               takeoffId: null,
+              visible: true,
             } as Annotation,
           ],
           user: { id: 'userId1' } as AnnotationGroupUser,
@@ -1905,7 +1956,7 @@ describe('AnnotationsSelectors', () => {
           ...state[ANNOTATIONS_FEATURE_KEY],
           annotationGroups: [
             {
-              annotations: [{ layerId: 'layerId1', groupType: AnnotationGroupType.arrow } as Annotation],
+              annotations: [{ layerId: 'layerId1', groupType: AnnotationGroupType.arrow, visible: true } as Annotation],
               user: { id: 'userId1' } as AnnotationGroupUser,
             } as AnnotationGroup,
             {
@@ -1914,6 +1965,7 @@ describe('AnnotationsSelectors', () => {
                   layerId: 'layerId1',
                   groupType: AnnotationGroupType.lengthTakeoff,
                   takeoffId: 'takeoffId',
+                  visible: true,
                 } as Annotation,
               ],
               user: { id: 'userId1' } as AnnotationGroupUser,
@@ -1924,19 +1976,20 @@ describe('AnnotationsSelectors', () => {
                   layerId: 'layerId1',
                   groupType: AnnotationGroupType.lengthTakeoff,
                   takeoffId: null,
+                  visible: true,
                 } as Annotation,
               ],
               user: { id: 'userId1' } as AnnotationGroupUser,
             } as AnnotationGroup,
             {
-              annotations: [{ layerId: 'layerId2', groupType: AnnotationGroupType.arrow } as Annotation],
+              annotations: [{ layerId: 'layerId2', groupType: AnnotationGroupType.arrow, visible: true } as Annotation],
               user: { id: 'userId2' } as AnnotationGroupUser,
             } as AnnotationGroup,
             {
-              annotations: [{ groupType: AnnotationGroupType.arrow } as Annotation],
+              annotations: [{ groupType: AnnotationGroupType.arrow, visible: true } as Annotation],
             } as AnnotationGroup,
             {
-              annotations: [{ groupType: AnnotationGroupType.arrow } as Annotation],
+              annotations: [{ groupType: AnnotationGroupType.arrow, visible: true } as Annotation],
               user: { id: 'userId3' } as AnnotationGroupUser,
             } as AnnotationGroup,
           ] as AnnotationGroup[],
@@ -1965,7 +2018,7 @@ describe('AnnotationsSelectors', () => {
 
       expect(result).toEqual([
         {
-          annotations: [{ layerId: 'layerId1', groupType: AnnotationGroupType.arrow } as Annotation],
+          annotations: [{ layerId: 'layerId1', groupType: AnnotationGroupType.arrow, visible: true } as Annotation],
           user: { id: 'userId1' } as AnnotationGroupUser,
         } as AnnotationGroup,
         {
@@ -1974,6 +2027,7 @@ describe('AnnotationsSelectors', () => {
               layerId: 'layerId1',
               groupType: AnnotationGroupType.lengthTakeoff,
               takeoffId: 'takeoffId',
+              visible: true,
             } as Annotation,
           ],
           user: { id: 'userId1' } as AnnotationGroupUser,
@@ -1984,6 +2038,7 @@ describe('AnnotationsSelectors', () => {
               layerId: 'layerId1',
               groupType: AnnotationGroupType.lengthTakeoff,
               takeoffId: null,
+              visible: true,
             } as Annotation,
           ],
           user: { id: 'userId1' } as AnnotationGroupUser,
@@ -1997,7 +2052,7 @@ describe('AnnotationsSelectors', () => {
           ...state[ANNOTATIONS_FEATURE_KEY],
           annotationGroups: [
             {
-              annotations: [{ layerId: 'layerId1', groupType: AnnotationGroupType.arrow } as Annotation],
+              annotations: [{ layerId: 'layerId1', groupType: AnnotationGroupType.arrow, visible: true } as Annotation],
               user: { id: 'userId1' } as AnnotationGroupUser,
             } as AnnotationGroup,
             {
@@ -2006,6 +2061,7 @@ describe('AnnotationsSelectors', () => {
                   layerId: 'layerId1',
                   groupType: AnnotationGroupType.lengthTakeoff,
                   takeoffId: 'takeoffId',
+                  visible: true,
                 } as Annotation,
               ],
               user: { id: 'userId1' } as AnnotationGroupUser,
@@ -2016,19 +2072,20 @@ describe('AnnotationsSelectors', () => {
                   layerId: 'layerId1',
                   groupType: AnnotationGroupType.lengthTakeoff,
                   takeoffId: null,
+                  visible: true,
                 } as Annotation,
               ],
               user: { id: 'userId1' } as AnnotationGroupUser,
             } as AnnotationGroup,
             {
-              annotations: [{ layerId: 'layerId2', groupType: AnnotationGroupType.arrow } as Annotation],
+              annotations: [{ layerId: 'layerId2', groupType: AnnotationGroupType.arrow, visible: true } as Annotation],
               user: { id: 'userId2' } as AnnotationGroupUser,
             } as AnnotationGroup,
             {
-              annotations: [{ groupType: AnnotationGroupType.arrow } as Annotation],
+              annotations: [{ groupType: AnnotationGroupType.arrow, visible: true } as Annotation],
             } as AnnotationGroup,
             {
-              annotations: [{ groupType: AnnotationGroupType.arrow } as Annotation],
+              annotations: [{ groupType: AnnotationGroupType.arrow, visible: true } as Annotation],
               user: { id: 'userId3' } as AnnotationGroupUser,
             } as AnnotationGroup,
           ] as AnnotationGroup[],
@@ -2054,7 +2111,7 @@ describe('AnnotationsSelectors', () => {
 
       expect(result).toEqual([
         {
-          annotations: [{ groupType: AnnotationGroupType.arrow } as Annotation],
+          annotations: [{ groupType: AnnotationGroupType.arrow, visible: true } as Annotation],
         } as AnnotationGroup,
       ] as AnnotationGroup[]);
     });

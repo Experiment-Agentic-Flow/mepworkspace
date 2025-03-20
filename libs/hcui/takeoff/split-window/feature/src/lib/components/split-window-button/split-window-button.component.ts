@@ -7,6 +7,7 @@ import { PrimaryDrawingStateService } from '../../application-services/primary-d
   selector: 'mep-split-window-button',
   templateUrl: './split-window-button.component.html',
   styleUrls: ['./split-window-button.component.scss'],
+  standalone: false
 })
 export class SplitWindowButtonComponent {
   isPrimaryDrawingDetached: boolean;

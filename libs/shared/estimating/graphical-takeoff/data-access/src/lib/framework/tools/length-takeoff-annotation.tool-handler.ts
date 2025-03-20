@@ -8,7 +8,6 @@ import {
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
-  CANVAS_CALLBACK_NAME,
   FabricLengthTakeoffAnnotation,
   FabricLengthTakeoffCircleAnnotation,
   FabricLengthTakeoffLineAnnotation,
@@ -18,12 +17,10 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { cloneDeep } from 'lodash';
 import ActiveCanvas from '../+state/active-canvas';
-import ActiveRun from '../+state/active-run';
 import { SharedGraphicalTakeoffFacade } from '../../+state/shared-graphical-takeoff.facade';
 import Config from '../config/config';
 import Constants from '../config/constants';
 import Calculate from '../core/calculate';
-import CallbackInvoker from '../core/callback-invoker';
 import Connection from '../core/connection';
 import DataSerializer from '../core/data-serializer';
 import Decoration from '../core/decoration';
@@ -194,8 +191,8 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
     this.canvas.add(this.lineInProgress);
 
     // Call after adding circle so decorations get attached to the correct canvas
-    if (ActiveCanvas.isInAdderMode) {
-      circle.adder = ActiveCanvas.adderValue;
+    if (this.sharedGraphicalTakeoffFacade.isAdderEnabled()) {
+      circle.adder = this.sharedGraphicalTakeoffFacade.adderOrElevationValue();
 
       const adderText = Decoration.drawAdderText(
         circle.adder + this.sharedGraphicalTakeoffFacade.loadedDrawingScale().drawingUoM.abbreviation,
@@ -215,7 +212,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
 
     if (circle.pointText) {
       const pointText = Decoration.drawText(circle.pointText, <any>{
-        position: ActiveCanvas.isInAdderMode || ActiveCanvas.isElevationMode ? 'bottom-right' : 'top-right',
+        position: this.sharedGraphicalTakeoffFacade.verticalLengthEnabled() ? 'bottom-right' : 'top-right',
       });
       this.decoration.attach(circle, pointText, Config.showPointText);
       circle.updateDecorations(false);
@@ -239,11 +236,9 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
 
     this.options.ordinal = this.options.ordinal + 1;
 
-    ActiveRun.run = this.objectsToSave;
+    const serializesObjects = this.dataSerializer.serializeAllObjects(this.objectsToSave);
+    this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializesObjects);
 
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.getCurrentRunCallBack, {
-      currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run),
-    });
     this.canvas.requestRenderAll();
   }
 
@@ -278,7 +273,6 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
   }
 
   setElevation(args: { elevation: number }) {
-    this.sharedGraphicalTakeoffFacade.setElevationValue(args.elevation); // TODO: this is already set in CanvasManager. consider if this method could just be an effect on elevation change if the tool is active
     this.options.elevation = args.elevation;
 
     // show elevation indicator if the run has at least one point
@@ -307,11 +301,8 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
       this.lineInProgress.elevation = args.elevation;
     }
 
-    ActiveRun.run = this.objectsToSave;
-
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.getCurrentRunCallBack, {
-      currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run),
-    });
+    const serializesObjects = this.dataSerializer.serializeAllObjects(this.objectsToSave);
+    this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializesObjects);
   }
 
   endRun(args?: { continueRun?: boolean; notify?: boolean }) {
@@ -336,9 +327,6 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
       const lastCircle = this.objectsToSave[this.objectsToSave.length - 1] as FabricLengthTakeoffCircleAnnotation;
       lastCircle.removeConnection(this.lineInProgress.id);
       this.removeLineInProgress();
-
-      ActiveCanvas.isInAdderMode = false;
-      ActiveCanvas.isElevationMode = false;
 
       const tool = this.sharedGraphicalTakeoffFacade.canvasTool() as LengthTakeoffAnnotationTool;
 
@@ -479,9 +467,6 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
 
     this.removeLineInProgress();
 
-    ActiveCanvas.isInAdderMode = false;
-    ActiveCanvas.isElevationMode = false;
-
     this.canvas.requestRenderAll();
 
     const data = {
@@ -517,11 +502,8 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
     if (this.lineInProgress) {
       this.options.ordinal = this.options.ordinal - 2;
 
-      ActiveRun.run = this.objectsToSave;
-
-      CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.getCurrentRunCallBack, {
-        currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run),
-      });
+      const serializesObjects = this.dataSerializer.serializeAllObjects(this.objectsToSave);
+      this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup(serializesObjects);
 
       const newLastCircle = this.objectsToSave[this.objectsToSave.length - 1];
       this.options.elevation = newLastCircle.elevation;
@@ -557,11 +539,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
     this.objectsToSave.length = 0;
     this.runStarted = false;
 
-    ActiveRun.run = this.objectsToSave;
-
-    CallbackInvoker.invokeNotify(CANVAS_CALLBACK_NAME.getCurrentRunCallBack, {
-      currentRun: this.dataSerializer.serializeAllObjects(ActiveRun.run),
-    });
+    this.sharedGraphicalTakeoffFacade.setCurrentRunAnnotationGroup([]);
   }
 
   resetToolState() {
@@ -572,8 +550,6 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
     this.lineInProgress = null;
     this.objectsToSave.length = 0;
     this.runStarted = false;
-
-    this.sharedGraphicalTakeoffFacade.setElevationValue(0);
 
     super.resetToolState();
   }

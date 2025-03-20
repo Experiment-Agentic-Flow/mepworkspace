@@ -1,5 +1,4 @@
 import { Component, Input, Output, SimpleChanges, EventEmitter, ChangeDetectorRef, OnInit, OnChanges, AfterContentChecked } from "@angular/core";
-import { Key } from "@grapecity/wijmo";
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { BaseDropdown, BsBaseItem } from "../../bs-dropdown/base-dropdown/base-dropdown";
 import { KeyboardEventKey } from '../../common/keyboard';
@@ -12,14 +11,15 @@ export class SelectAllCheckbox {
 // Checkbox combo box based on Bootstrap 4 and supporting built-in types and objects with text/key properties
 // Note: Callers must set icon since BaseDropdown no longer does it
 @Component({
-    // tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
     selector: "bs-check-box-combo-box",
     templateUrl: "./bs-checkbox-combobox.component.html",
     styleUrls: [
         "./../../bs-dropdown/base-dropdown/base-dropdown.css",
         "./../bs-combobox.component.css",
         "./bs-checkbox-combobox.component.css"
-    ]
+    ],
+  standalone: false
 })
 export class BsCheckBoxComboBoxComponent extends BaseDropdown implements OnInit, OnChanges, AfterContentChecked {
     // Optional

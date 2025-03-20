@@ -15,16 +15,18 @@ namespace liveCount_e2e.Pages.DebugToolsSidePanel
 
     private By _byAddTakeoffButton = By.XPath("//button[.='addTakeoff']");
     private By _byCanvasDisabledAlert = By.CssSelector("[class=\"canvas-alert-text\"]");
-    private By _byDebugToolsButton = By.Id("canvasToolDebugTool");
+    private By _byDebugToolsButton = By.CssSelector("button[data-test-id='canvasDebugTool']");
     private By _byDisableTakeoffEditingButton = By.XPath("//button[.='disableTakeoffEditing']");
     private By _byEnableTakeoffEditingButton = By.XPath("//button[.='enableTakeoffEditing']");
     private By _byFilterAnnotationsByIdButton = By.XPath("//button[.='filterAnnotationsByTakeoffIds']");
     private By _byLinkExistingTakeoffAnnotationButton = By.ClassName("theme-button-primary");
     private By _bySelectTakeoffButton = By.XPath("//button[.='selectTakeoffs']");
+    private By _byTakeoffDescriptionTextField = By.XPath("//*[@id=\"debugToolSidePanelContainer\"]//label[contains(.,'description:')]//input");
     private By _byTakeoffIdTextField = By.XPath("//*[@id=\"debugToolSidePanelContainer\"]//label[contains(.,'takeoffId:')]//input");
     private By _byTakeoffModeCombobox = By.CssSelector("[class=\"ng-option-label\"]");
     private By _byTakeoffModeDropdown = By.CssSelector("[class=\"ng-input\"]");
     private By _byUnlinkTakeoffAnnotationButton = By.XPath("//button[.='unlinkTakeoff']");
+    private By _byUpdateDescriptionButton = By.XPath("//button[.='updateDescriptionByTakeoffIds']");
 
     #endregion By Locators
 
@@ -42,7 +44,7 @@ namespace liveCount_e2e.Pages.DebugToolsSidePanel
 
     public void ClickFilterAnnotationsByIdButton() => ActionsHelper.Click(_byFilterAnnotationsByIdButton);
 
-    public void ClickLinkExistingTakeoffAnnotationButton() => ActionsHelper.Click(_byLinkExistingTakeoffAnnotationButton, index: 1);
+    public void ClickLinkExistingTakeoffAnnotationButton() => ActionsHelper.Click(_byLinkExistingTakeoffAnnotationButton, index: 0);
 
     public void ClickSelectTakeoffButton() => ActionsHelper.Click(_bySelectTakeoffButton);
 
@@ -52,7 +54,11 @@ namespace liveCount_e2e.Pages.DebugToolsSidePanel
 
     public void ClickUnlinkTakeoffAnnotationButton() => ActionsHelper.Click(_byUnlinkTakeoffAnnotationButton);
 
+    public void ClickUpdateDescriptionButton() => ActionsHelper.Click(_byUpdateDescriptionButton);
+
     public string ReturnCanvasDisabledAlertText() => ActionsHelper.ReturnText(_byCanvasDisabledAlert);
+
+    public void SendKeysDescriptionField(string description) => ActionsHelper.SendKeys(_byTakeoffDescriptionTextField, description);
 
     public void SendKeysTakeoffIdField(string takeoffId) => ActionsHelper.SendKeys(_byTakeoffIdTextField, takeoffId);
 

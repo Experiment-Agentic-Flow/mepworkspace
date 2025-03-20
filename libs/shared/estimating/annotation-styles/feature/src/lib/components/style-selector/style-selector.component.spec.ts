@@ -8,10 +8,10 @@ import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { MockService, MockModule } from 'ng-mocks';
+import { DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StyleSelectorComponent } from './style-selector.component';
-import { DxTooltipModule } from 'devextreme-angular';
 
 describe('StyleSelectorComponent', () => {
   let component: StyleSelectorComponent;
@@ -38,13 +38,12 @@ describe('StyleSelectorComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
         TranslocoLocaleModule,
-        MockModule(DxTooltipModule)
       ],
-      declarations: [StyleSelectorComponent],
+      declarations: [StyleSelectorComponent, MockComponent(DxTooltipComponent), MockDirective(DxTemplateDirective)],
       providers: [
         { provide: StylesFacade, useValue: stylesFacade },
         { provide: Router, useValue: router },
@@ -225,6 +224,18 @@ describe('StyleSelectorComponent', () => {
       fixture.detectChanges();
 
       expect(event.stopPropagation).toHaveBeenCalled();
+    });
+  });
+
+  describe('clearStyleSearch', () => {
+    it('should clear searchValue and filterStyles', () => {
+      createComponent();
+      component.searchValue = 'test';
+      jest.spyOn(component, 'filterStyles').mockImplementation();
+      component.clearStyleSearch();
+
+      expect(component.searchValue).toEqual('');
+      expect(component.filterStyles).toHaveBeenCalledWith('');
     });
   });
 });

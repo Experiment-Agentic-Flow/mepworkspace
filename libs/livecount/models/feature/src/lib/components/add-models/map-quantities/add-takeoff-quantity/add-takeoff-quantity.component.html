@@ -16,7 +16,7 @@
             <input
               class="add-takeoff-quantity-checkbox"
               type="checkbox"
-              [checked]="selectedQuantityFields.includes(field)"
+              [checked]="isSelected(field)"
               (change)="onChange(field, $event)"
             />
             {{ field.name }}

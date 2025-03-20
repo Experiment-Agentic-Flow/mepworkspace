@@ -1,0 +1,14 @@
+import jestConfigBuilder from '../../../../jest.config-builder';
+
+export default jestConfigBuilder('hcui/closeout/feature', {
+    coverageThreshold: {
+      global: {
+        statements: 96,
+        branches: 91,
+        functions: 93,
+        lines: 96
+      },
+    },
+  });
+  
+

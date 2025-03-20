@@ -1,17 +1,29 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DistributionboardNoofwaysComponent } from './distributionboard-noofways.component';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockStore } from '@ngrx/store/testing';
-import { DistributionBoardFacade } from '../../../../../data-access/src/lib/+state/distributionboard.facade';
 import { MockService } from 'ng-mocks';
+import { DistributionBoardFacade } from '../../../../../data-access/src/lib/+state/distributionboard.facade';
+import { DistributionboardNoofwaysComponent } from './distributionboard-noofways.component';
 
 describe('DistributionboardNoofwaysComponent', () => {
   let component: DistributionboardNoofwaysComponent;
   let fixture: ComponentFixture<DistributionboardNoofwaysComponent>;
-  const dbFacadeStub = MockService(DistributionBoardFacade);
-
+  const dbFacadeStub = MockService(DistributionBoardFacade, {
+    updateDetailsValidationErrors: jasmine.createSpy('updateDetailsValidationErrors')
+  });
+  
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DistributionboardNoofwaysComponent],      
+      imports: [
+        DistributionboardNoofwaysComponent,
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          }
+        })
+      ],      
       providers: [
         {provide: DistributionBoardFacade, useFactory: () => dbFacadeStub},
          provideMockStore()
@@ -37,9 +49,11 @@ describe('DistributionboardNoofwaysComponent', () => {
       minValueInclusive: true,
       maxValueInclusive: true,
       decimalPlaces: 0,
-      additionalInfo: null
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: 1,
+      additionalInfo: ""
     };
-    expect(component.checkIfNoOfWaysValid(noOfWays, noOfWaysOptions)).toBeTrue();
+    expect(component.isNoOfWaysValid(noOfWays, noOfWaysOptions)).toBeTrue();
   });
 
   it('should no of ways be invalid', ()=>{
@@ -52,9 +66,11 @@ describe('DistributionboardNoofwaysComponent', () => {
       minValueInclusive: true,
       maxValueInclusive: true,
       decimalPlaces: 0,
-      additionalInfo: null
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: 8,
+      additionalInfo: ""
     };
-    expect(component.checkIfNoOfWaysValid(noOfWays, noOfWaysOptions)).toBeFalse();
+    expect(component.isNoOfWaysValid(noOfWays, noOfWaysOptions)).toBeFalse();
   });
 
   it('should update no of ways be called', ()=>{
@@ -67,11 +83,13 @@ describe('DistributionboardNoofwaysComponent', () => {
       minValueInclusive: true,
       maxValueInclusive: true,
       decimalPlaces: 0,
-      additionalInfo: null
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: 4,
+      additionalInfo: ""
     };
 
     var spy = spyOn(dbFacadeStub, 'updateNoOfWays');
-    component.onUpdateNoOfWays(noOfWays, noOfWaysOptions);
+    component.onNoOfWaysEditComplete(noOfWays, noOfWaysOptions);
     expect(spy).toHaveBeenCalled();
   });
 
@@ -85,30 +103,14 @@ describe('DistributionboardNoofwaysComponent', () => {
       minValueInclusive: true,
       maxValueInclusive: true,
       decimalPlaces: 0,
-      additionalInfo: null
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: 8,
+      additionalInfo: ""
     };
 
     var spy = spyOn(dbFacadeStub, 'updateNoOfWays');
-    component.onUpdateNoOfWays(noOfWays, noOfWaysOptions);
+    component.onNoOfWaysEditComplete(noOfWays, noOfWaysOptions);
     expect(spy).not.toHaveBeenCalled();
-  });
-
-  it('should apply button status be called', ()=>{
-    let noOfWays = 5;
-    let noOfWaysOptions = {
-      available: true,
-      notAvailableReason: '',
-      minValue: 8,
-      maxValue: 100,
-      minValueInclusive: true,
-      maxValueInclusive: true,
-      decimalPlaces: 0,
-      additionalInfo: null
-    };
-
-    var spy = spyOn(dbFacadeStub, 'updateApplyEnable');
-    component.checkApplyBtnStatus(noOfWays, noOfWaysOptions);
-    expect(spy).toHaveBeenCalled();
   });
 
   it('should return no of ways error message', ()=>{
@@ -120,7 +122,9 @@ describe('DistributionboardNoofwaysComponent', () => {
       minValueInclusive: true,
       maxValueInclusive: true,
       decimalPlaces: 0,
-      additionalInfo: null
+      selectAlternativeStep: 1,
+      preferredAlternativeValue: 8,
+      additionalInfo: ""
     };
     expect(component.getNoOfWaysError('Number Of Ways', noOfWaysOptions)).toBeDefined();
   });

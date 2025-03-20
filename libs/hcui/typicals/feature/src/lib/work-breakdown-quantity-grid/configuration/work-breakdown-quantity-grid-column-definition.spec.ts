@@ -34,6 +34,7 @@ describe('WorkBreakdownQuantityGridColumnDefinition', () => {
         expected: {
           dataField: 'name',
           allowSorting: false,
+          width: 480,
           alignment: 'left',
         },
       },
@@ -42,7 +43,7 @@ describe('WorkBreakdownQuantityGridColumnDefinition', () => {
         expected: {
           dataField: 'quantity',
           alignment: 'right',
-          width: 95,
+          width: 80,
           allowSorting: false,
           allowEditing: true,
         },

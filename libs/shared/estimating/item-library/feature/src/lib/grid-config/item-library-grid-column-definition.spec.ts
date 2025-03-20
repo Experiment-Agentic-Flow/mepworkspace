@@ -126,6 +126,11 @@ describe('ItemLibraryGridColumnDefinition', () => {
         })
       );
     });
+
+    it('should not hide the column', () => {
+      const column = getColumn(descriptionField);
+      expect(column.allowHiding).toBeFalsy();
+    });
   });
 
   describe('Unit price', () => {
@@ -152,10 +157,10 @@ describe('ItemLibraryGridColumnDefinition', () => {
       );
     });
 
-    it('should only allow postive numbers to be entered, up to a maximum of 2dp', () => {
+    it('should only allow numbers up to a maximum of 2dp', () => {
       expect(column).toEqual(
         expect.objectContaining({
-          editorOptions: { format: '#0.00', step: 0, showClearButton: false, min: 0 },
+          editorOptions: { format: '#0.00', step: 0, showClearButton: false },
         })
       );
     });
@@ -168,14 +173,14 @@ describe('ItemLibraryGridColumnDefinition', () => {
       );
     });
 
-    it('should allow only numbers with maximum value of 99999', () => {
+    it('should allow only numbers with maximum value of 999999999999', () => {
       expect(column).toEqual(
         expect.objectContaining({
           validationRules: [
             {
               type: 'range',
               min: 0,
-              max: 99999,
+              max: 999999999999,
               message: 'itemLibrary.columns.price.maxRangeError',
             },
           ],
@@ -187,6 +192,10 @@ describe('ItemLibraryGridColumnDefinition', () => {
       const newData = {} as any;
       column.setCellValue(newData, 40.111, { itemProps: { unitPrice: 20, discountMultiplier: 2, netPrice: 40 } });
       expect(newData.itemProps.netPrice).toEqual(80.22);
+    });
+
+    it('should not hide the column', () => {
+      expect(column.allowHiding).toBeFalsy();
     });
   });
 
@@ -214,10 +223,10 @@ describe('ItemLibraryGridColumnDefinition', () => {
       );
     });
 
-    it('should only allow postive numbers to be entered, up to a maximum of 2dp', () => {
+    it('should only allow numbers up to a maximum of 2dp', () => {
       expect(column).toEqual(
         expect.objectContaining({
-          editorOptions: { format: '#0.00', step: 0, showClearButton: false, min: 0 },
+          editorOptions: { format: '#0.00', step: 0, showClearButton: false },
         })
       );
     });
@@ -230,15 +239,14 @@ describe('ItemLibraryGridColumnDefinition', () => {
       );
     });
 
-    it('should allow only numbers with maximum value of 99999', () => {
+    it('should allow only numbers greater than or equal to 0', () => {
       expect(column).toEqual(
         expect.objectContaining({
           validationRules: [
             {
               type: 'range',
               min: 0,
-              max: 99999,
-              message: 'itemLibrary.columns.netPrice.maxRangeError',
+              message: 'itemLibrary.columns.netPrice.minRangeError',
             },
           ],
         })
@@ -258,6 +266,10 @@ describe('ItemLibraryGridColumnDefinition', () => {
       expect(newData.itemProps.discountMultiplier).toEqual(1)
       expect(newData.itemProps.netPrice).toEqual(80);
       expect(newData.itemProps.unitPrice).toEqual(80);
+    });
+
+    it('should not hide the column', () => {
+      expect(column.allowHiding).toBeFalsy();
     });
   });
 
@@ -285,10 +297,10 @@ describe('ItemLibraryGridColumnDefinition', () => {
       );
     });
 
-    it('should only allow positive numbers to be entered, up to a maximum of 3dp', () => {
+    it('should only allow numbers up to a maximum of 3dp', () => {
       expect(column).toEqual(
         expect.objectContaining({
-          editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+          editorOptions: { format: '#0.000', step: 0, showClearButton: false },
         })
       );
     });
@@ -308,8 +320,8 @@ describe('ItemLibraryGridColumnDefinition', () => {
             {
               type: 'range',
               min: 0,
-              max: 99999,
-              message: 'itemLibrary.columns.discountMultiplier.minRangeError',
+              max: 10.0,
+              message: 'itemLibrary.columns.discountMultiplier.maxRangeError',
             },
           ],
         })
@@ -320,6 +332,10 @@ describe('ItemLibraryGridColumnDefinition', () => {
       const newData = {} as any;
       column.setCellValue(newData, 1, { itemProps: { unitPrice: 20, discountMultiplier: 2, netPrice: 40 } });
       expect(newData.itemProps.netPrice).toEqual(20);
+    });
+
+    it('should not hide the column', () => {
+      expect(column.allowHiding).toBeFalsy();
     });
   });
 
@@ -353,6 +369,11 @@ describe('ItemLibraryGridColumnDefinition', () => {
         })
       );
     });
+
+    it('should not hide the column', () => {
+      const column = getColumn(priceQuantity);
+      expect(column.allowHiding).toBeFalsy();
+    });
   });
 
   describe('Labor hours', () => {
@@ -377,11 +398,11 @@ describe('ItemLibraryGridColumnDefinition', () => {
       );
     });
 
-    it('should only allow positive numbers to be entered, up to a maximum of 3dp', () => {
+    it('should only allow numbers up to a maximum of 3dp', () => {
       const column = getColumn(laborHours);
       expect(column).toEqual(
         expect.objectContaining({
-          editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+          editorOptions: { format: '#0.000', step: 0, showClearButton: false },
         })
       );
     });
@@ -409,6 +430,11 @@ describe('ItemLibraryGridColumnDefinition', () => {
           ],
         })
       );
+    });
+
+    it('should not hide the column', () => {
+      const column = getColumn(laborHours);
+      expect(column.allowHiding).toBeFalsy();
     });
   });
 
@@ -461,11 +487,11 @@ describe('ItemLibraryGridColumnDefinition', () => {
         );
       });
 
-      it(`should only allow positive numbers to be entered, up to a maximum of 3dp for ${testCase.column}`, () => {
+      it(`should only allow numbers up to a maximum of 3dp for ${testCase.column}`, () => {
         const column = getColumn(testCase.column);
         expect(column).toEqual(
           expect.objectContaining({
-            editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+            editorOptions: { format: '#0.000', step: 0, showClearButton: false },
           })
         );
       });
@@ -527,6 +553,11 @@ describe('ItemLibraryGridColumnDefinition', () => {
         })
       );
     });
+
+    it('should not hide the column', () => {
+      const column = getColumn(laborQuantity);
+      expect(column.allowHiding).toBeFalsy();
+    });
   });
 
   describe('MeasureType', () => {
@@ -571,6 +602,11 @@ describe('ItemLibraryGridColumnDefinition', () => {
           })
         );
       });
+    });
+
+    it('should not hide the column', () => {
+      const column = getColumn(measureType);
+      expect(column.allowHiding).toBeFalsy();
     });
   });
 });

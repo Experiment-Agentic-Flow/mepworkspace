@@ -12,13 +12,17 @@ import { StateService } from '../../application-services/state.service';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 import { DistributorPricingFacade } from '@hcworkspace/shared/content/distributor/pricing/data-access';
 
-@Component({ template: '' })
+@Component({
+  template: '',
+  standalone: false
+})
 class StubComponent {}
 
 describe('DistributorPricingComponent', () => {
   let router: Router;
 
   beforeEach(waitForAsync(() => {
+    jest.clearAllMocks();
     const routes: Routes = [
       {
         path: '',
@@ -47,15 +51,15 @@ describe('DistributorPricingComponent', () => {
 
     TestBed.configureTestingModule({
       imports: [
-        RouterTestingModule.withRoutes(routes), 
+        RouterTestingModule.withRoutes(routes),
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
       declarations: [DistributorPricingComponent, StubComponent, MockComponent(MepBreadcrumbComponent)],
       providers: [
@@ -174,10 +178,14 @@ describe('DistributorPricingComponent', () => {
       const stateService = TestBed.inject(StateService);
       stateService.startingBreadcrumb$ = of([{ name: 'name', path: startPath }]);
       routerNavigateSubject = new Subject<NavigationStart>();
-      spyOnProperty(router, 'events').and.returnValue(routerNavigateSubject.asObservable());
+      Object.defineProperty(router, 'events', {
+        writable: true,
+        configurable: true,
+        value: routerNavigateSubject.asObservable(),
+      });
 
       pricingFacade = TestBed.inject(DistributorPricingFacade);
-      pricingFacade.pricingRequestCancelled = jasmine.createSpy('pricingRequestCancelled');
+      pricingFacade.pricingRequestCancelled = jest.fn().mockName('pricingRequestCancelled');
     });
 
     it('should cancel the current pricing request when the user navigates away and has not yet requested to apply any prices', () => {
@@ -212,7 +220,7 @@ describe('DistributorPricingComponent', () => {
       stateService.startingBreadcrumb$ = of([{ name: 'start-route-name', path: 'start-path' }]);
 
       const router = TestBed.inject(Router);
-      router.navigate = jasmine.createSpy('navigate');
+      router.navigate = jest.fn().mockName('navigate');
 
       const fixture = TestBed.createComponent(DistributorPricingComponent);
 
@@ -231,7 +239,7 @@ describe('DistributorPricingComponent', () => {
       stateService.startingBreadcrumb$ = of([{ name: 'start-route-name', path: 'start-path' }]);
 
       const router = TestBed.inject(Router);
-      router.navigate = jasmine.createSpy('navigate');
+      router.navigate = jest.fn().mockName('navigate');
 
       const fixture = TestBed.createComponent(DistributorPricingComponent);
 
@@ -250,7 +258,7 @@ describe('DistributorPricingComponent', () => {
       stateService.startingBreadcrumb$ = of(undefined);
 
       const router = TestBed.inject(Router);
-      router.navigate = jasmine.createSpy('navigate');
+      router.navigate = jest.fn().mockName('navigate');
 
       const fixture = TestBed.createComponent(DistributorPricingComponent);
 
@@ -270,7 +278,7 @@ describe('DistributorPricingComponent', () => {
       stateService.startingBreadcrumb$ = of([{ name: 'start-route-name', path: 'start-path' }]);
 
       const router = TestBed.inject(Router);
-      router.navigate = jasmine.createSpy('navigate');
+      router.navigate = jest.fn().mockName('navigate');
 
       const fixture = TestBed.createComponent(DistributorPricingComponent);
       fixture.detectChanges();

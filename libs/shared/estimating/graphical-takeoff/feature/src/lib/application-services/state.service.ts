@@ -1,3 +1,4 @@
+import { Signal } from '@angular/core';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import {
@@ -5,7 +6,6 @@ import {
   KeyboardShortcuts,
   PolarSettings,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { CanvasStyle } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Observable } from 'rxjs';
 
 export abstract class StateService {
@@ -13,11 +13,11 @@ export abstract class StateService {
   abstract activeStyleId$: Observable<string>;
   abstract allActiveDrawings$: Observable<Drawing[]>;
   abstract canvasSettings$: Observable<CanvasSettings>;
+  abstract canvasSettings: Signal<CanvasSettings>;
   abstract currentActiveDrawings$: Observable<Drawing[]>;
   abstract drawingsListFilterText$: Observable<string>;
   abstract enableAddersElevation$: Observable<boolean>;
   abstract enableAreaTool$: Observable<boolean>;
-  abstract enableAutoCountTool$: Observable<boolean>;
   abstract enableDebugTool$: Observable<boolean>;
   abstract enableMergeSplitAnnotations$: Observable<boolean>;
   abstract enableMultiPageRuns$: Observable<boolean>;

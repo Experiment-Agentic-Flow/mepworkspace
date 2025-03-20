@@ -22,6 +22,7 @@ import { AlertStatus, IAlert } from "../../../../../../shared/ui/src/lib/compone
   selector: 'sysque-add-project-parameter',
   templateUrl: './add-project-parameter.component.html',
   styleUrls: ['./add-project-parameter.component.scss'],
+  standalone: false
 })
 export class AddProjectParameterComponent implements OnInit {
   public categories: string[] = [];

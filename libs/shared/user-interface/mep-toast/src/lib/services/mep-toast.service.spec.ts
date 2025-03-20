@@ -1,16 +1,15 @@
 import { TestBed, inject } from '@angular/core/testing';
+import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { MepToastService, devextremeUi } from './mep-toast.service';
 
 describe('MepToastService', () => {
   beforeEach(() => {
+    jest.resetAllMocks();
     TestBed.configureTestingModule({
       providers: [MepToastService],
     });
-    spyOn(window.console, 'log');
-    spyOn(window.console, 'error');
-    spyOn(window.console, 'warn');
 
-    spyOn(devextremeUi, 'notify');
+    jest.spyOn(devextremeUi, 'notify');
   });
 
   it('should be created', inject([MepToastService], (service: MepToastService) => {
@@ -20,7 +19,7 @@ describe('MepToastService', () => {
   it('should call info if a create toast of type info is called', inject(
     [MepToastService],
     (service: MepToastService) => {
-      spyOn(service, 'info');
+      jest.spyOn(service, 'info');
 
       service.createToast('test', 'info');
 
@@ -31,7 +30,7 @@ describe('MepToastService', () => {
   it('should call error if a create toast of type error is called', inject(
     [MepToastService],
     (service: MepToastService) => {
-      spyOn(service, 'error');
+      jest.spyOn(service, 'error');
 
       service.createToast('test', 'error');
 
@@ -42,7 +41,7 @@ describe('MepToastService', () => {
   it('should call success if a create toast of type success is called', inject(
     [MepToastService],
     (service: MepToastService) => {
-      spyOn(service, 'success');
+      jest.spyOn(service, 'success');
 
       service.createToast('test', 'success');
 
@@ -53,7 +52,7 @@ describe('MepToastService', () => {
   it('should call warning if a create toast of type warning is called', inject(
     [MepToastService],
     (service: MepToastService) => {
-      spyOn(service, 'warning');
+      jest.spyOn(service, 'warning');
 
       service.createToast('test', 'warning');
 
@@ -64,7 +63,7 @@ describe('MepToastService', () => {
   it('should call custom if a create toast of type custom is called', inject(
     [MepToastService],
     (service: MepToastService) => {
-      spyOn(service, 'custom');
+      jest.spyOn(service, 'custom');
 
       service.createToast('test', 'custom');
 
@@ -75,7 +74,7 @@ describe('MepToastService', () => {
   it('should call info if a create toast is called with no type', inject(
     [MepToastService],
     (service: MepToastService) => {
-      spyOn(service, 'info');
+      jest.spyOn(service, 'info');
 
       service.createToast('test', '');
 
@@ -83,50 +82,35 @@ describe('MepToastService', () => {
     }
   ));
 
-  it('should log to the console when an info toast is created', inject(
-    [MepToastService],
-    (service: MepToastService) => {
-      service.info('test');
+  it('should log when an info toast is created', inject([MepToastService], (service: MepToastService) => {
+    service.info('test');
 
-      expect(window.console.log).toHaveBeenCalled();
-    }
-  ));
+    expect(TestBed.inject(Logger).log).toHaveBeenCalled();
+  }));
 
-  it('should log to the console when an error toast is created', inject(
-    [MepToastService],
-    (service: MepToastService) => {
-      service.error('test');
+  it('should log when an error toast is created', inject([MepToastService], (service: MepToastService) => {
+    service.error('test');
 
-      expect(window.console.error).toHaveBeenCalled();
-    }
-  ));
+    expect(TestBed.inject(Logger).error).toHaveBeenCalled();
+  }));
 
-  it('should log to the console when a success toast is created', inject(
-    [MepToastService],
-    (service: MepToastService) => {
-      service.success('test');
+  it('should log when a success toast is created', inject([MepToastService], (service: MepToastService) => {
+    service.success('test');
 
-      expect(window.console.log).toHaveBeenCalled();
-    }
-  ));
+    expect(TestBed.inject(Logger).log).toHaveBeenCalled();
+  }));
 
-  it('should log to the console when a warning toast is created', inject(
-    [MepToastService],
-    (service: MepToastService) => {
-      service.warning('test');
+  it('should log when a warning toast is created', inject([MepToastService], (service: MepToastService) => {
+    service.warning('test');
 
-      expect(window.console.warn).toHaveBeenCalled();
-    }
-  ));
+    expect(TestBed.inject(Logger).warn).toHaveBeenCalled();
+  }));
 
-  it('should log to the console when a custom toast is created', inject(
-    [MepToastService],
-    (service: MepToastService) => {
-      service.custom('test');
+  it('should log when a custom toast is created', inject([MepToastService], (service: MepToastService) => {
+    service.custom('test');
 
-      expect(window.console.warn).toHaveBeenCalled();
-    }
-  ));
+    expect(TestBed.inject(Logger).warn).toHaveBeenCalled();
+  }));
 
   describe('multiLineToastTemplate()', () => {
     it('should generate HTML for a multi-line toast message using the provided array of strings', () => {
@@ -147,7 +131,7 @@ describe('MepToastService', () => {
     it('should use multiLineToastTemplate for a multi-line error message', (done) => {
       const service = TestBed.inject(MepToastService);
       const multilineErrorMessage = ['Error Number 1', 'Error Number 2'];
-      (devextremeUi.notify as jasmine.Spy).and.callFake((messageOptions) => {
+      jest.spyOn(devextremeUi, 'notify').mockImplementation((messageOptions) => {
         expect(messageOptions.contentTemplate).toBe(service.multiLineToastTemplate);
         done();
       });

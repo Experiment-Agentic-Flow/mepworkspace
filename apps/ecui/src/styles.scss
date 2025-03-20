@@ -1,5 +1,5 @@
 @import url('https://fonts.googleapis.com/css?family=Open+Sans:600');
-@import '@grapecity/wijmo.styles/wijmo.css';
+@import '@mescius/wijmo.styles/wijmo.css';
 
 @import './styles/variables';
 @import './styles/bootstrap-overrides';
@@ -11,6 +11,15 @@
 @import 'trimbleThemes/core/font.scss';
 @import 'trimbleThemes/core/buttons.scss';
 @import 'trimbleThemes/core/inputs.scss';
+
+@font-face {
+	font-family: "trimble-icons";
+	src: url("../../../assets/shared/icons/trimble-icons.eot?#iefix") format("embedded-opentype"),
+       url("../../../assets/shared/icons/trimble-icons.woff") format("woff"),
+       url("../../../assets/shared/icons/trimble-icons.woff2") format("woff2"),
+       url("../../../assets/shared/icons/trimble-icons.ttf") format("truetype"),
+       url("../../../assets/shared/icons/trimble-icons.svg#trimble-icons") format("svg");
+}
 
 .ticksheetItemSelect.ng-dropdown-panel {
   width: auto !important;
@@ -50,14 +59,6 @@ input {
   color: #7b7a86;
   cursor: pointer;
 }
-/* Commented out to allow button to disable hover circle
-.icon-button:hover {
-  background-color: rgb(23, 125, 134, 0.15);
-  border-radius: 50%;
-}*/
-/* END - Pure CSS Icon Button */
-
-/* TODO: (ED - 060319)  I think the below were just copied from HCUI.  Which ones are actually needed? */
 
 .footer {
   position: fixed;
@@ -113,7 +114,6 @@ input {
 
 /* Fixed positioning classes */
 /* Used primarily on the takeoff canvas to float action bars and panels*/
-
 /* Drawing Select and scale change inside app header */
 .fixed-top-left-header {
   position: fixed;
@@ -247,8 +247,6 @@ input {
   font-size: 14px;
   line-height: 19px;
   height: 26.38px;
-  /* width adjusting dynamically */
-  /* width: 292px; */
 }
 
 .ctx-menu .wj-state-selected {

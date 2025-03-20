@@ -5,6 +5,7 @@ import { DrawingVersioningFailure, DrawingVersioningResults } from '@hcworkspace
   selector: 'mep-version-drawings-failures-dialog',
   templateUrl: './version-drawings-failures-dialog.component.html',
   styleUrls: ['./version-drawings-failures-dialog.component.scss'],
+  standalone: false
 })
 export class VersionDrawingsFailuresDialogComponent  {
 

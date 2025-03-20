@@ -4,9 +4,9 @@
 
 import { Component, EventEmitter, Inject, OnDestroy, OnInit, Output } from '@angular/core';
 import { ConfigurationLocationInfo } from '../../../models/configuration-location-model';
-import { ConfigurationLocationApplyReturnCodes, ConfigurationLocationReturnCodes } from '../../../models/configuration-location-return-codes';
-import { EMPTY, Subject } from 'rxjs';
-import { skip, switchMap, take, takeUntil } from 'rxjs/operators';
+import { ConfigurationLocationApplyReturnCodes, ConfigurationLocationPathPicker, ConfigurationLocationReturnCodes } from '../../../models/configuration-location-return-codes';
+import { EMPTY, Observable, Subject, Subscription } from 'rxjs';
+import { filter, switchMap, take, takeUntil } from 'rxjs/operators';
 import {
   CONFIGURATION_LOCATION_FACADE_TOKEN,
   IConfigurationLocationFacade,
@@ -22,6 +22,7 @@ import { AlertStatus, IAlert } from "../../../../../../../shared/ui/src/lib/comp
   selector: 'sysque-configuration-location',
   templateUrl: './configuration-location.component.html',
   styleUrls: ['./configuration-location.component.scss'],
+  standalone: false
 })
 export class ConfigurationLocationComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();
@@ -52,7 +53,8 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
     };
   }
 
-
+  private selectedFolderName$: Observable<ConfigurationLocationPathPicker>;
+  private selectedFolderNameSub: Subscription;
   private readonly closed$ = new Subject<void>();
 
   constructor(
@@ -82,6 +84,9 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
   public ngOnDestroy(): void {
     this.closed$.next();
     this.closed$.complete();
+    if (this.selectedFolderNameSub) {
+      this.selectedFolderNameSub.unsubscribe();
+    }
   }
 
   public linkConfigurationToProject(isChecked: boolean): void {
@@ -103,11 +108,11 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
   }
 
   public onFileSelected(): void {
-    this.configurationLocationFacade
-      .getNewFolderPath()
-      .pipe(skip(1), take(1))
-      .subscribe((response) => {
-        this.alertName = 'Failure';
+    this.selectedFolderName$ = this.configurationLocationFacade.folderSelection().pipe(
+      filter(response => response.path !== 'initial folder path')
+    );
+    this.selectedFolderNameSub = this.selectedFolderName$.subscribe((response) => {
+      this.alertName = 'Failure';
         switch (response.returnCode) {
           case ConfigurationLocationReturnCodes.DirectoryNotFound: {
             this.showAlert('Directory does not exist.', AlertStatus.Warning);
@@ -124,8 +129,7 @@ export class ConfigurationLocationComponent implements OnInit, OnDestroy {
             break;
           }
         }
-      });
-    this.configurationLocationFacade.folderSelection();
+    });
   }
 
   public onDismissClick(): void {

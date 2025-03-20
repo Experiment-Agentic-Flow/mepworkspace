@@ -1,4 +1,4 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { SubquoteComponent } from './subquote.component';
 import { SubContractor } from '@hcworkspace/hcui/closeout/data-access';
@@ -10,10 +10,7 @@ import { MockModule } from 'ng-mocks';
 describe('SubquoteComponent', () => {
   let component: SubquoteComponent;
   let fixture: ComponentFixture<SubquoteComponent>;
-
-  let foo: SubContractor;
-
-  foo = {
+  const subContractor: SubContractor = {
     id: '',
     name: '',
     using: false,
@@ -22,31 +19,26 @@ describe('SubquoteComponent', () => {
     active: false,
   };
 
-  beforeEach(
-    waitForAsync(() => {
-      TestBed.configureTestingModule({
-        imports: [
-          FormsModule, 
-          MockModule(DxNumberBoxModule), 
-          TranslocoTestingModule.forRoot({
-            langs: { en: {} },
-            translocoConfig: {
-              availableLangs: ['en'],
-               defaultLang: 'en',
-            }
-          }),
-        
-        ],
-
-        declarations: [SubquoteComponent],
-        }).compileComponents();
-    })
-  );
-
   beforeEach(() => {
+    TestBed.configureTestingModule({
+      imports: [
+        FormsModule,
+        MockModule(DxNumberBoxModule),
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+      ],
+
+      declarations: [SubquoteComponent],
+    }).compileComponents();
+
     fixture = TestBed.createComponent(SubquoteComponent);
     component = fixture.componentInstance;
-    component.subContractor = foo;
+    component.subContractor = subContractor;
     component.currencySymbol$ = of('USD');
     fixture.detectChanges();
   });
@@ -56,13 +48,13 @@ describe('SubquoteComponent', () => {
   });
 
   it('useQuoteForSubContractor() should emit', () => {
-    const emitSpy = spyOn(component.useQuote, 'emit');
+    const emitSpy = jest.spyOn(component.useQuote, 'emit');
     component.useQuoteForSubContractor(null);
     expect(emitSpy).toHaveBeenCalled();
   });
 
   it('updateQuoteValue() should emit', () => {
-    const emitSpy = spyOn(component.updateQuote, 'emit');
+    const emitSpy = jest.spyOn(component.updateQuote, 'emit');
     component.updateQuoteValue(null);
     expect(emitSpy).toHaveBeenCalled();
   });

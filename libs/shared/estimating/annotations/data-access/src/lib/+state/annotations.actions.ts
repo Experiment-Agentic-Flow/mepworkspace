@@ -1,10 +1,10 @@
+import { AnnotationGroupPersistenceData } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   AnnotationFilterState,
   AnnotationGroup,
   AnnotationGroupSaveObject,
   AnnotationPropertiesToUpdate,
   DescriptionByTakeoffIds,
-  MeasurementReportRequest,
   OrderDirection,
   TakeOffIdsByDrawingId,
   TakeOffIdsByDrawingIdAndMultiPageId,
@@ -12,7 +12,6 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { CanvasCommand } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { createAction, props, union } from '@ngrx/store';
 
 export const ANNOTATIONS_ACTIONS_SOURCE = 'Annotations';
@@ -28,21 +27,14 @@ export const resetCurrentAnnotationGroup = createAction('[Annotations] Reset Cur
 
 export const saveAnnotationGroup = createAction('[Annotations] Save Annotations');
 
-export const saveNonTakeoffAnnotations = createAction(
-  '[Annotations] Save Non-Takeoff Annotations',
-  (payload: AnnotationGroup) => ({ payload })
+export const setPendingAnnotationGroups = createAction(
+  '[Annotations] Set Pending Annotation Groups',
+  (groups: AnnotationGroup[]) => ({ groups })
 );
 
-export const saveNonTakeoffAnnotationsSuccess = createAction(
-  '[Annotations] Save Non-Takeoff Annotations Success',
-  (payload: AnnotationGroup) => ({ payload })
-);
-
-export const saveNonTakeoffAnnotationsError = createAction('[Annotations] Save Non-Takeoff Annotations Error');
-
-export const setPendingAnnotationGroup = createAction(
-  '[Annotations] Set Pending Annotation Group',
-  (group: AnnotationGroup) => ({ group })
+export const saveNonPendingAnnotationGroups = createAction(
+  '[Annotations] Save Non Pending Annotation Groups',
+  (payload: AnnotationGroupSaveObject[]) => ({ payload })
 );
 
 export const commitPendingAnnotationGroup = createAction(
@@ -116,13 +108,6 @@ export const updateAnnotationGroupSuccess = createAction(
   '[Annotations] Update Annotation Group Success',
   (payload: AnnotationGroup) => ({ payload })
 );
-
-export const setActiveCanvasCommand = createAction(
-  '[Annotations] Set Active Canvas Command',
-  (payload: CanvasCommand) => ({ payload })
-);
-
-export const clearActiveCanvasCommand = createAction('[Annotations] Clear Active Canvas Command');
 
 export const updateAnnotationScale = createAction(
   '[Annotations] Update Annotations Scale',
@@ -289,15 +274,6 @@ export const automaticallyAlignDrawingsError = createAction('[Annotations] Autom
 
 export const resetDrawingCompareMatrix = createAction('[Annotations] Reset Drawing Compare Matrix');
 
-export const cloneAndUnlinkAnnotations = createAction(
-  '[Annotations] Clone And Unlink Annotations',
-  (originalDrawingId: string, revisedDrawingId: string) => ({ originalDrawingId, revisedDrawingId })
-);
-
-export const cloneAndUnlinkAnnotationsSuccess = createAction('[Annotations] Clone And Unlink Annotations Success');
-
-export const cloneAndUnlinkAnnotationsError = createAction('[Annotations] Clone And Unlink Annotations Error');
-
 export const linkAnnotationGroup = createAction(
   '[Annotations] Link Annotation Group',
   (payload: { groupId: string; takeoffId: string }) => payload
@@ -407,29 +383,14 @@ export const manuallyAlignDrawingsSuccess = createAction(
 
 export const manuallyAlignDrawingsError = createAction('[Annotations] Manual Align Drawings Error');
 
-export const getMeasurementReportData = createAction(
-  '[Annotations] Get Measurement Report Data',
-  (measurementReportRequestObject: MeasurementReportRequest, estimateName: string) => ({
-    measurementReportRequestObject,
-    estimateName,
-  })
-);
-
-export const getMeasurementReportDataSuccess = createAction(
-  '[Annotations] Get Measurement Report Data Success',
-  (filename: string) => ({ filename })
-);
-
 export const updateCurrentAdderOrElevationValue = createAction(
   '[Annotations] Update Current Adder and Elevation Value',
   (currentAdderOrElevationValue?: number) => ({ currentAdderOrElevationValue })
 );
 
-export const getMeasurementReportDataError = createAction('[Annotations] Measurement Report Data Error');
-
 export const deleteTakeoffSuccess = createAction(
   '[Annotations] Delete Takeoff Success',
-  (deletedAnnotationGroupId: string) => ({ deletedAnnotationGroupId })
+  (deletedAnnotationGroupIds: string[]) => ({ deletedAnnotationGroupIds })
 );
 
 export const unlinkAnnotationSuccess = createAction(
@@ -451,6 +412,20 @@ export const deleteAnnotationGroupsByItemIdsError = createAction(
   '[Annotations] Delete Annotation Groups By Item ids Error'
 );
 
+export const deleteAnnotationGroupsByItemIdsFromTypical = createAction(
+  '[Annotations] Delete Annotation Groups By Item ids from typical',
+  (payload: string[]) => ({ payload })
+);
+
+export const deleteAnnotationGroupsByItemIdsFromTypicalSuccess = createAction(
+  '[Annotations] Delete Annotation Groups By Item ids from typical Success',
+  (payload: string[]) => ({ payload })
+);
+
+export const deleteAnnotationGroupsByItemIdsFromTypicalError = createAction(
+  '[Annotations] Delete Annotation Groups By Item ids from typical Error'
+);
+
 export const setOrderAndSaveAnnotationGroups = createAction(
   '[Annotations] Set Order And Save Annotation Groups',
   (groupIds: string[], orderDirection: OrderDirection) => ({
@@ -459,16 +434,18 @@ export const setOrderAndSaveAnnotationGroups = createAction(
   })
 );
 
-export const promptDeleteLinkedGroupId = createAction(
-  '[Annotations] Prompt Delete Linked Group Id',
-  (groupId: string) => ({ groupId })
+export const linkedAnnotationGroupsPersistenceRequiresHandling = createAction(
+  '[Annotations] Linked Annotation Groups Persistence Requires Handling',
+  (data: AnnotationGroupPersistenceData) => ({
+    data,
+  })
 );
 
-export const deleteLinkedGroupCancelled = createAction('[Annotations] Delete Linked Group Cancelled');
-
-export const deleteLinkedGroupConfirmed = createAction(
-  '[Annotations] Delete Linked Group Confirmed',
-  (annotationGroup: AnnotationGroup) => ({ annotationGroup })
+export const linkedAnnotationGroupsDeletionRequiresHandling = createAction(
+  '[Annotations] Linked Annotation Groups Deletion Requires Handling',
+  (data: AnnotationGroup) => ({
+    data,
+  })
 );
 
 const allAnnotationActions = union({
@@ -487,11 +464,6 @@ const allAnnotationActions = union({
   deleteAnnotationGroupByIdError,
   updateAnnotationGroup,
   updateAnnotationGroupSuccess,
-  saveNonTakeoffAnnotations,
-  saveNonTakeoffAnnotationsSuccess,
-  saveNonTakeoffAnnotationsError,
-  setActiveCanvasCommand,
-  clearActiveCanvasCommand,
   updateAnnotationScale,
   updateAnnotationScaleSuccess,
   updateAnnotationScaleFailure,
@@ -506,7 +478,7 @@ const allAnnotationActions = union({
   saveAnnotationGroups,
   saveAnnotationGroupsSuccess,
   saveAnnotationGroupsError,
-  setPendingAnnotationGroup,
+  setPendingAnnotationGroup: setPendingAnnotationGroups,
   commitPendingAnnotationGroup,
   commitPendingAnnotationGroupSuccess,
   discardPendingAnnotationGroup,
@@ -529,9 +501,6 @@ const allAnnotationActions = union({
   automaticallyAlignDrawings,
   automaticallyAlignDrawingsSuccess,
   automaticallyAlignDrawingsError,
-  cloneAndUnlinkAnnotations,
-  cloneAndUnlinkAnnotationsSuccess,
-  cloneAndUnlinkAnnotationsError,
   linkAnnotationGroup,
   linkAnnotationSuccess,
   unlinkTakeoffs,
@@ -558,18 +527,15 @@ const allAnnotationActions = union({
   updateAnnotationFilterCategories,
   updateFilterTakeoffIds,
   updateAnnotationBaseFilters,
-  getMeasurementReportData,
-  getMeasurementReportDataSuccess,
-  getMeasurementReportDataError,
   updateCurrentAdderOrElevationValue,
   deleteTakeoffSuccess,
   unlinkAnnotationSuccess,
   deleteAnnotationGroupsByItemIds,
   deleteAnnotationGroupsByItemIdsSuccess,
   deleteAnnotationGroupsByItemIdsError,
-  promptDeleteLinkedGroupId,
-  deleteLinkedGroupCancelled,
-  deleteLinkedGroupConfirmed,
+  deleteAnnotationGroupsByItemIdsFromTypical,
+  deleteAnnotationGroupsByItemIdsFromTypicalSuccess,
+  deleteAnnotationGroupsByItemIdsFromTypicalError,
 });
 
 export type AnnotationActionsUnion = typeof allAnnotationActions;

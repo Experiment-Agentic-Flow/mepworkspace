@@ -58,9 +58,9 @@ describe('QuotationBreadcrumbResolver', () => {
       parentUrl: '/estimate-closeout/final-pricing',
     };
 
-    spyOn(mainPageBreadcrumbResolver, 'resolve').and.returnValue(of([projectsBreadCrumb, projectNameBreadCrumb]));
-    spyOn(estimateNameBreadcrumbResolver, 'resolve').and.returnValue(of([estimateBreadcrumb]));
-    spyOn(translocoService, 'translate').and.returnValues('finalPricing', 'quotationByArea');
+    jest.spyOn(mainPageBreadcrumbResolver, 'resolve').mockReturnValue(of([projectsBreadCrumb, projectNameBreadCrumb]));
+    jest.spyOn(estimateNameBreadcrumbResolver, 'resolve').mockReturnValue(of([estimateBreadcrumb]));
+    jest.spyOn(translocoService, 'translate').mockReturnValueOnce('finalPricing').mockReturnValueOnce('quotationByArea');
 
     let expectedBreadcrumbs;
     resolver.resolve({} as ActivatedRouteSnapshot).subscribe((breadcrumbsData) => {

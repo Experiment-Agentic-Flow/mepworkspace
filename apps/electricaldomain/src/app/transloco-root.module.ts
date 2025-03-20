@@ -8,7 +8,7 @@ import { environment } from '../environments/environment';
   providers: [
     provideTransloco({
       config: {
-        availableLangs: ['en', 'nl'],
+        availableLangs: ['en', 'nl', 'de'],
         defaultLang: 'en',
         // Remove this option if your application doesn't support changing language in runtime.
         reRenderOnLangChange: true,

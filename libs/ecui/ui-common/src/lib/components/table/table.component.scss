@@ -36,17 +36,10 @@ table tbody tr {
   height: 40px;
 }
 
-// tbody > tr:last-child > td {
-//   border-bottom: 0;
-// }
-
 tbody {
   overflow-y: auto;
   overflow-x: hidden !important;
   display: block;
-  // min-height: 150px;
-  // height: 214px;
-  // resize: vertical;
 }
 
 thead,
@@ -55,34 +48,6 @@ tbody tr {
   width: 100%;
   table-layout: fixed; /* even columns width, fix width of table too*/
 }
-
-// ::-webkit-scrollbar {
-//   width: 8px;
-//   height: 8px;
-//   border-width: 0px;
-// }
-
-// ::-webkit-scrollbar-track {
-//   background-color: #f9f9fb;
-//   width: 8px;
-//   height: 8px;
-//   border-width: 0px;
-// }
-
-// ::-webkit-scrollbar-track:hover {
-//   background-color: #eee;
-// }
-
-// ::-webkit-scrollbar-thumb {
-//   background-color: #7b7a86;
-//   border-radius: 4px;
-// }
-
-// ::-webkit-scrollbar-thumb:hover {
-//   background-color: #7b7a86;
-//   overflow-y: auto;
-//   overflow-x: hidden;
-// }
 
 /* Animation for drag and drop */
 .cdk-drag-preview {

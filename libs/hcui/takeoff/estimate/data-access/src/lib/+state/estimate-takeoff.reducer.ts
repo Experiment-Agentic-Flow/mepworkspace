@@ -1,6 +1,7 @@
 import { ContentItemSize } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
+import { AuditTrailExpandedRowDetails } from '../models/audit-trail-assembly-details';
 
 export const ESTIMATETAKEOFF_FEATURE_KEY = 'estimateTakeoff';
 
@@ -10,13 +11,13 @@ export interface EstimateTakeoffState {
   isEstimateItemCreated: boolean;
   isEstimateItemQuantityUpdated: boolean;
   isEstimateItemDeleted: boolean;
-  isEstimateItemDuplicated: boolean;
+  isDuplicatedSuccessfully: boolean;
   isEstimateItemError: boolean;
   availableLineItemSizes: ContentItemSize[];
   isLineItemDescriptionUniqueError: boolean;
   isLineItemQuantitiesUpdated: boolean;
   isEstimateItemReplaced: boolean;
-  selectedItems: EstimateLineItem[];
+  auditTrailExpandedRowDetails: AuditTrailExpandedRowDetails[];
 }
 
 export interface EstimateTakeoffPartialState {
@@ -29,14 +30,14 @@ export const initialState: EstimateTakeoffState = {
   isEstimateItemCreated: false,
   isEstimateItemQuantityUpdated: false,
   isEstimateItemDeleted: false,
-  isEstimateItemDuplicated: false,
+  isDuplicatedSuccessfully: false,
   isEstimateItemError: false,
   availableLineItemSizes: [],
   isLineItemDescriptionUniqueError: false,
   isAuditTrailLoaded: false,
   isLineItemQuantitiesUpdated: false,
   isEstimateItemReplaced: false,
-  selectedItems: [],
+  auditTrailExpandedRowDetails: [],
 };
 
 export function estimatesTakeoffReducer(
@@ -71,7 +72,6 @@ export function estimatesTakeoffReducer(
     }
     case EstimateTakeoffActions.saveLineItemsSuccess.type:
     case EstimateTakeoffActions.createAssemblySuccess.type:
-    case EstimateTakeoffActions.editAssemblySuccess.type:
     case EstimateTakeoffActions.createLineItemSuccess.type: {
       state = {
         ...state,
@@ -82,10 +82,27 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
+    case EstimateTakeoffActions.editAssemblySuccess.type:{
+      const auditTrailExpandedDetails = [...state.auditTrailExpandedRowDetails];
+      const index = auditTrailExpandedDetails.findIndex((item) => item.lineItemId === action.assembly.id);
+      if (index > -1) {
+        const updatedAssemblyDetails = { ...auditTrailExpandedDetails[index], rowUpdated: true };
+        auditTrailExpandedDetails.splice(index,1,updatedAssemblyDetails);
+      }
+      state = {
+        ...state,
+        selectedEstimateLineItem: undefined,
+        availableLineItemSizes: [],
+        isEstimateItemCreated: true,
+        isLineItemDescriptionUniqueError: false,
+        auditTrailExpandedRowDetails: auditTrailExpandedDetails,
+      };
+      break;
+    }
     case EstimateTakeoffActions.duplicateAssembly.type: {
       state = {
         ...state,
-        isEstimateItemDuplicated: false,
+        isDuplicatedSuccessfully: false,
         isEstimateItemError: false,
       };
       break;
@@ -94,25 +111,34 @@ export function estimatesTakeoffReducer(
       state = {
         ...state,
         selectedEstimateLineItem: undefined,
-        isEstimateItemDuplicated: true,
+        isDuplicatedSuccessfully: true,
         isEstimateItemError: false,
       };
       break;
     }
+    case EstimateTakeoffActions.duplicateEstimateLineItems.type:
     case EstimateTakeoffActions.duplicateEstimateLineItem.type: {
       state = {
         ...state,
-        isEstimateItemDuplicated: false,
+        isDuplicatedSuccessfully: false,
         isEstimateItemError: false,
       };
       break;
     }
+    case EstimateTakeoffActions.duplicateEstimateLineItemsSuccess.type:
     case EstimateTakeoffActions.duplicateEstimateLineItemSuccess.type: {
       state = {
         ...state,
         selectedEstimateLineItem: undefined,
-        isEstimateItemDuplicated: true,
+        isDuplicatedSuccessfully: true,
         isEstimateItemError: false,
+      };
+      break;
+    }
+    case EstimateTakeoffActions.resetIsDuplicatedSuccessfully.type: {
+      state = {
+        ...state,
+        isDuplicatedSuccessfully: false,
       };
       break;
     }
@@ -164,6 +190,46 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
+    case EstimateTakeoffActions.auditTrailRowUpdated.type: {
+      const auditTrailExpandedDetails = [...state.auditTrailExpandedRowDetails];
+      const index = auditTrailExpandedDetails.findIndex((item) => item.lineItemId === action.lineItemId);
+      if (index > -1) {
+        const updatedAssemblyDetails = { ...auditTrailExpandedDetails[index], rowUpdated: true };
+        auditTrailExpandedDetails.splice(index,1,updatedAssemblyDetails);
+      }
+
+      state = {
+        ...state,
+        auditTrailExpandedRowDetails: auditTrailExpandedDetails,
+      };
+      break;
+    }
+    case EstimateTakeoffActions.clearAuditTrailExpandedRowDetails.type: {
+      state = {
+        ...state,
+        auditTrailExpandedRowDetails: [],
+      };
+      break;
+    }
+    case EstimateTakeoffActions.expandedRowItemDetailsLoaded.type: {
+      const auditTrailExpandedDetails = [...state.auditTrailExpandedRowDetails];
+      const lineItemDetails =  {} as AuditTrailExpandedRowDetails;
+      lineItemDetails.lineItemId = action.rowId;
+      lineItemDetails.lineItems = action.items;
+      lineItemDetails.rowUpdated = false;
+      const index = auditTrailExpandedDetails.findIndex((item) => item.lineItemId === action.rowId);
+      if (index === -1) {
+        auditTrailExpandedDetails.push(lineItemDetails);
+      }
+      else{
+        auditTrailExpandedDetails.splice(index,1,lineItemDetails);
+      }
+      state = {
+        ...state,
+        auditTrailExpandedRowDetails: auditTrailExpandedDetails,
+      };
+      break;
+    }
     case EstimateTakeoffActions.setAvailableLineItemSizes.type: {
       state = {
         ...state,
@@ -204,6 +270,8 @@ export function estimatesTakeoffReducer(
       state = {
         ...state,
         isAuditTrailLoaded: true,
+        //Temporarily fix for HON-31174 issue
+        isLineItemQuantitiesUpdated: false,
       };
       break;
     }
@@ -216,9 +284,16 @@ export function estimatesTakeoffReducer(
       break;
     }
     case EstimateTakeoffActions.updateLineItemQuantitiesSuccess.type: {
+      const auditTrailExpandedDetails = [...state.auditTrailExpandedRowDetails];
+      const index = auditTrailExpandedDetails.findIndex((item) => item.lineItemId === action.lineItemId);
+      if (index > -1) {
+        const updatedAssemblyDetails = { ...auditTrailExpandedDetails[index], rowUpdated: true };
+        auditTrailExpandedDetails.splice(index,1,updatedAssemblyDetails);
+      }
       state = {
         ...state,
         isLineItemQuantitiesUpdated: true,
+        auditTrailExpandedRowDetails: auditTrailExpandedDetails,
       };
       break;
     }

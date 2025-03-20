@@ -27,6 +27,19 @@
   .dx-button-has-icon .dx-button-content {
     padding: 0;
   }
+
+  ::ng-deep .arrow-btn {
+    &.dx-button-mode-text.dx-state-hover, &.dx-button-mode-text.dx-state-active {
+      background-color: $buildable-content-primary;
+    }
+    img {
+      margin: 4px;
+    }
+    width: 32px;
+    height: 32px;
+    background-color: $buildable-content-primary;
+    border-radius: 4px;
+  }
 }
 
 .popup-content {
@@ -97,19 +110,6 @@ ul li {
   font-size: $font-size-12;
   line-height: 18px;
   font-weight: $font-weight-regular;
-}
-
-::ng-deep .arrow-btn {
-  &.dx-button-mode-text.dx-state-hover, &.dx-button-mode-text.dx-state-active {
-    background-color: $buildable-content-primary;
-  }
-  img {
-    margin: 4px;
-  }
-  width: 32px;
-  height: 32px;
-  background-color: $buildable-content-primary;
-  border-radius: 4px;
 }
 
 .free-label {

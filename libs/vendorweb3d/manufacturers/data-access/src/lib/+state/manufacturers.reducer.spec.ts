@@ -1,4 +1,4 @@
-import { initialState, manufacturersReducer } from '@hcworkspace/vendorweb3d/manufacturers/data-access';
+import { manufacturersReducer, initialState } from './manufacturers.reducer';
 import { Action } from '@ngrx/store';
 import * as ManufacturersActions from './manufacturers.actions';
 import { manufacturersMockData } from '@hcworkspace/vendorweb3d/manufacturers/model';
@@ -16,8 +16,7 @@ describe('Manufacturers Reducer', () => {
           pageNumber: null,
           pageSize: null,
         },
-        loading: false,
-        errorMessage: null
+        loading: false
       },
       action
     );
@@ -30,13 +29,49 @@ describe('Manufacturers Reducer', () => {
       const props = {
         pageNum: 1,
         pageSize: 10,
-        apiVer: '1.0'
+        apiVer: '1.0',
       };
       const action = ManufacturersActions.loadManufacturers(props);
 
       const newState = manufacturersReducer(initialState, action);
 
       expect(newState.loading).toBeTruthy();
+    });
+  });
+
+  describe('Update Manufacturers State', () => {
+    it('should update the state with the restored state', () => {
+      const restoredState = {
+        manufacturersData: {
+          itemCount: 1,
+          totalPages: null,
+          totalItems: null,
+          items: [],
+          pageNumber: null,
+          pageSize: null,
+        },
+        loading: false
+      };
+
+      const action = ManufacturersActions.updateManufecturersState({ restoredState });
+      const currentState = {
+        ...initialState,
+        manufacturersData: {
+          itemCount: null,
+          totalPages: null,
+          totalItems: null,
+          items: [],
+          pageNumber: null,
+          pageSize: null,
+        },
+      };
+
+      const newState = manufacturersReducer(currentState, action);
+
+      expect(newState).toEqual({
+        ...currentState,
+        ...restoredState,
+      });
     });
   });
 
@@ -50,14 +85,23 @@ describe('Manufacturers Reducer', () => {
   });
 
   describe('Load Manufacturers Failure', () => {
-    it('should set manufacturers loading to false and set errorMessage', () => {
+    it('should set manufacturers loading to false', () => {
       const errorMessage = 'Test Error';
       const action = ManufacturersActions.loadManufacturersFailure({ errorMessage });
 
       const result = manufacturersReducer(initialState, action);
 
       expect(result.loading).toBeFalsy();
-      expect(result.errorMessage).toEqual(errorMessage);
-    })
+    });
+  });
+
+  describe('resetState', () => {
+    it('should reset current state to initial', () => {
+      const expectedResult = { ...initialState };
+      const action = ManufacturersActions.resetState();
+      const result = manufacturersReducer(initialState, action);
+
+      expect(result).toEqual(expectedResult);
+    });
   });
 });

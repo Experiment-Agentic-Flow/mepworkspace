@@ -28,7 +28,8 @@ import { CustomerFeatureType } from '../models/customer-feature-type';
 @Component({
   selector: 'app-home-component',
   templateUrl: 'home.component.html',
-  styleUrls: ['./home.component.scss']
+  styleUrls: ['./home.component.scss'],
+  standalone: false
 })
 export class HomeComponent implements OnInit, OnDestroy {
   @HostBinding('class') class = 'modus-content-rows';

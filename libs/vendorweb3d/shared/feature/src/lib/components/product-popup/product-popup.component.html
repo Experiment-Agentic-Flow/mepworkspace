@@ -17,7 +17,7 @@
           *ngIf="productFilesList.length"
           class="actions"
           [hasExtendedAccess]="hasExtendedAccess"
-          [downloading]="downloading$ | async"
+          [downloading]="downloading"
           (add)="addFilesToDownloadList()"
           (download)="initiateFileDownload()"
         ></mep-product-popup-actions>

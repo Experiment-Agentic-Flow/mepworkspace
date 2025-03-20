@@ -5,7 +5,8 @@ import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-
 @Component({
   selector: 'twineworkspace-estimate-cl-item-row',
   templateUrl: './estimate-cl-item-row.component.html',
-  styleUrls: ['./estimate-cl-item-row.component.scss']
+  styleUrls: ['./estimate-cl-item-row.component.scss'],
+  standalone: false
 })
 export class EstimateClItemRowComponent implements OnInit {
   @Input() isSelected: boolean;

@@ -1,12 +1,12 @@
-import { Component, Pipe, PipeTransform } from '@angular/core';
+import { Component } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { MEPExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxDataGridModule, DxTooltipModule } from 'devextreme-angular';
-import { UnlinkDrawingsCellTemplateComponent } from './unlink-drawings-cell-template.component';
+import { validateDevExtremeLicense } from 'devextreme-validator';
 import { VersionDrawingsLinkedGridExtensionMethods } from '../../configuration/version-drawings-linked-grid-extension-methods';
-import { validateDevExtremeLicense } from 'devextreme-license-validator';
+import { UnlinkDrawingsCellTemplateComponent } from './unlink-drawings-cell-template.component';
 
 validateDevExtremeLicense();
 
@@ -14,6 +14,7 @@ validateDevExtremeLicense();
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
     <mep-unlink-drawings-cell-template> </mep-unlink-drawings-cell-template>
   </dx-data-grid>`,
+  standalone: false
 })
 class WrapperComponent {
   dataSource = [];
@@ -108,7 +109,7 @@ describe('UnlinkDrawingsCellTemplateComponent', () => {
         unlinkDrawingsClicked: () => {},
       };
       const component = fixture.componentInstance;
-      spyOn(<any>component.extensionMethods, 'unlinkDrawingsClicked');
+      jest.spyOn(<any>component.extensionMethods, 'unlinkDrawingsClicked');
 
       component.unlinkDrawingsClicked({});
 

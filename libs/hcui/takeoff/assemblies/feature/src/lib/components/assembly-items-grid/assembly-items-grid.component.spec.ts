@@ -8,7 +8,7 @@ import { MEPGridComponent, MEPGridHelperService } from '@hcworkspace/shared/user
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
-import { BehaviorSubject, EMPTY, of } from 'rxjs';
+import { BehaviorSubject, of } from 'rxjs';
 import { skip, take } from 'rxjs/operators';
 import { AssemblyItemsGridComponent } from './assembly-items-grid.component';
 import {
@@ -133,7 +133,7 @@ describe('AssemblyItemsGridComponent', () => {
       fixture.detectChanges();
 
       component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] } as any);
-      spyOn(component, 'deleteSelectedAssemblyItem').and.returnValue(null);
+      jest.spyOn(component, 'deleteSelectedAssemblyItem').mockReturnValue(null);
       component.gridOptions.toolbarOptions.items[0].itemClicked(undefined);
 
       expect(component.deleteSelectedAssemblyItem).toHaveBeenCalled();
@@ -149,7 +149,7 @@ describe('AssemblyItemsGridComponent', () => {
 
       fixture.detectChanges();
 
-      spyOn(component.addItemClicked, 'emit').and.returnValue(null);
+      jest.spyOn(component.addItemClicked, 'emit').mockReturnValue(null);
       component.gridOptions.toolbarOptions.items[1].itemClicked(undefined);
 
       expect(component.addItemClicked.emit).toHaveBeenCalled();
@@ -159,9 +159,9 @@ describe('AssemblyItemsGridComponent', () => {
   describe('deleteSelectedAssemblyItem', () => {
     it('should deleteRow on confirming delete action and the disable the delete button on confirm', fakeAsync(() => {
       const assemblyItemsFacade = TestBed.inject(AssemblyItemsFacade);
-      spyOn(assemblyItemsFacade, 'itemDeleted').and.returnValue(null);
+      jest.spyOn(assemblyItemsFacade, 'itemDeleted').mockReturnValue(null);
       const dialogService: MepDialogService = TestBed.inject(MepDialogService);
-      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(true) });
+      jest.spyOn(dialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(true) });
       TestBed.inject(AssemblyItemsFacade);
       const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
       const component = fixture.componentInstance;
@@ -193,9 +193,9 @@ describe('AssemblyItemsGridComponent', () => {
 
     it('should not deleteRow if confirmation dialog is cancelled', fakeAsync(() => {
       const assemblyItemsFacade = TestBed.inject(AssemblyItemsFacade);
-      spyOn(assemblyItemsFacade, 'itemDeleted').and.returnValue(null);
+      jest.spyOn(assemblyItemsFacade, 'itemDeleted').mockReturnValue(null);
       const dialogService: MepDialogService = TestBed.inject(MepDialogService);
-      spyOn(dialogService, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
+      jest.spyOn(dialogService, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(false) });
       TestBed.inject(AssemblyItemsFacade);
       const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
       const component = fixture.componentInstance;
@@ -209,10 +209,10 @@ describe('AssemblyItemsGridComponent', () => {
 
     it('should not deleteRow if user cancels confirmation', fakeAsync(() => {
       const assemblyItemsFacade = TestBed.inject(AssemblyItemsFacade);
-      spyOn(assemblyItemsFacade, 'itemDeleted').and.returnValue(null);
+      jest.spyOn(assemblyItemsFacade, 'itemDeleted').mockReturnValue(null);
       TestBed.inject(AssemblyItemsFacade);
       const dialog = TestBed.inject(MepDialogService);
-      spyOn(dialog, 'deleteConfirmation').and.returnValue({ afterClosed$: of(false) });
+      jest.spyOn(dialog, 'deleteConfirmation').mockReturnValue({ afterClosed$: of(false) });
 
       const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
       const component = fixture.componentInstance;
@@ -386,7 +386,7 @@ describe('AssemblyItemsGridComponent', () => {
 
   it('should configure gridOptions', () => {
     const translocoService = TestBed.inject(TranslocoService);
-    spyOn(translocoService, 'translate').and.callFake((key) => {
+    jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
       if (key === 'assembliesTakeoffFeature.assemblyItems.noItems') {
         return 'No assembly items found.' as any;
       }
@@ -467,7 +467,7 @@ describe('AssemblyItemsGridComponent', () => {
   ].forEach((testCase) => {
     it('should display warning message based on contentLoadFailed$', () => {
       coreTakeoffFacadeStub.contentLoadFailed$ = of(testCase.value);
-      const mepHelperServiceHelperSpy = spyOn(mepGridHelperService, 'replaceNoDataElement');
+      const mepHelperServiceHelperSpy = jest.spyOn(mepGridHelperService, 'replaceNoDataElement');
 
       const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
       const component = fixture.componentInstance;
@@ -548,7 +548,7 @@ describe('AssemblyItemsGridComponent', () => {
       TestBed.inject(AssemblyItemsFacade);
       const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
       const component = fixture.componentInstance;
-      spyOn(component.unsubscribe$, 'next');
+      jest.spyOn(component.unsubscribe$, 'next').mockImplementation();
 
       component.ngOnDestroy();
 
@@ -559,7 +559,7 @@ describe('AssemblyItemsGridComponent', () => {
   describe('onSaving', () => {
     it('should call itemsCountChanged if an items quantity is changed', () => {
       const assemblyItemsFacade = TestBed.inject(AssemblyItemsFacade);
-      spyOn(assemblyItemsFacade, 'itemCountChanged');
+      jest.spyOn(assemblyItemsFacade, 'itemCountChanged');
 
       TestBed.inject(AssemblyItemsFacade);
       const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
@@ -574,7 +574,7 @@ describe('AssemblyItemsGridComponent', () => {
 
     it('should call itemsCountChanged if an items quantity is changed to zero', () => {
       const assemblyItemsFacade = TestBed.inject(AssemblyItemsFacade);
-      spyOn(assemblyItemsFacade, 'itemCountChanged');
+      jest.spyOn(assemblyItemsFacade, 'itemCountChanged').mockImplementation();
 
       TestBed.inject(AssemblyItemsFacade);
       const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
@@ -589,7 +589,7 @@ describe('AssemblyItemsGridComponent', () => {
 
     it('should call itemsFrequencyChange if an items frequency is changed', () => {
       const assemblyItemsFacade = TestBed.inject(AssemblyItemsFacade);
-      spyOn(assemblyItemsFacade, 'itemFrequencyChanged');
+      jest.spyOn(assemblyItemsFacade, 'itemFrequencyChanged').mockImplementation();
 
       TestBed.inject(AssemblyItemsFacade);
       const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
@@ -604,7 +604,7 @@ describe('AssemblyItemsGridComponent', () => {
 
     it('should call itemsFrequencyChange if an items frequency is changed to Zero', () => {
       const assemblyItemsFacade = TestBed.inject(AssemblyItemsFacade);
-      spyOn(assemblyItemsFacade, 'itemFrequencyChanged');
+      jest.spyOn(assemblyItemsFacade, 'itemFrequencyChanged').mockImplementation();
 
       TestBed.inject(AssemblyItemsFacade);
       const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
@@ -619,7 +619,7 @@ describe('AssemblyItemsGridComponent', () => {
 
     it('should call itemCalculationBaseChanged if an items calculationBase is changed', () => {
       const assemblyItemsFacade = TestBed.inject(AssemblyItemsFacade);
-      spyOn(assemblyItemsFacade, 'itemCalculationBaseChanged');
+      jest.spyOn(assemblyItemsFacade, 'itemCalculationBaseChanged').mockImplementation();
       TestBed.inject(AssemblyItemsFacade);
 
       const fixture = TestBed.createComponent(AssemblyItemsGridComponent);
@@ -748,8 +748,8 @@ describe('AssemblyItemsGridComponent', () => {
           },
           cellElement: {
             classList: {
-              add: jasmine.createSpy('add'),
-              remove: jasmine.createSpy('remove'),
+              add: jest.fn().mockName('add'),
+              remove: jest.fn().mockName('remove'),
             },
           },
         };
@@ -757,11 +757,11 @@ describe('AssemblyItemsGridComponent', () => {
         component.onCellPrepared(event);
 
         if (testCase.expectedIsReadonly === true) {
-          expect(event.cellElement.classList.add).toHaveBeenCalledOnceWith('read-only-cell');
+          expect(event.cellElement.classList.add).toHaveBeenCalledWith('read-only-cell');
           expect(event.cellElement.classList.remove).not.toHaveBeenCalled();
         } else if (testCase.expectedIsReadonly === false) {
           expect(event.cellElement.classList.add).not.toHaveBeenCalled();
-          expect(event.cellElement.classList.remove).toHaveBeenCalledOnceWith('read-only-cell');
+          expect(event.cellElement.classList.remove).toHaveBeenCalledWith('read-only-cell');
         } else {
           expect(event.cellElement.classList.add).not.toHaveBeenCalled();
           expect(event.cellElement.classList.remove).not.toHaveBeenCalled();

@@ -6,7 +6,8 @@ import { GeneralExpensePricingModel } from '@hcworkspace/hcui/closeout/data-acce
 @Component({
   selector: 'mep-finalgeneralexpense',
   templateUrl: './finalgeneralexpense.component.html',
-  styleUrls: ['./finalgeneralexpense.component.scss', '../finalmaster/finalmaster.component.scss']
+  styleUrls: ['./finalgeneralexpense.component.scss', '../finalmaster/finalmaster.component.scss'],
+  standalone: false
 })
 
 export class FinalgeneralexpenseComponent implements OnInit {

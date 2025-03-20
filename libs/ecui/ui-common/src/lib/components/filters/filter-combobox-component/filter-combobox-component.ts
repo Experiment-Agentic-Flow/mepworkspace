@@ -2,12 +2,13 @@ import { Component, Input, Output, EventEmitter } from "@angular/core";
 import { FilterItem, FilterSource } from "../filter-conditions/filter-source";
 
 @Component({
-    // tslint:disable-next-line: component-selector
+  // tslint:disable-next-line: component-selector
     selector: "filter-combobox",
     templateUrl: "./filter-combobox-component.html",
     styleUrls: [
         "./filter-combobox-component.css"
-    ]
+    ],
+  standalone: false
 })
 export class FilterComboBoxComponent {
 
@@ -72,16 +73,6 @@ export class FilterComboBoxComponent {
     }
 
     cancelFilter() {
-        //Commented below line to fix bug - MEPTW-2984
-        //this.clearFilter.emit(this.filterSource.displayName);
         this.closeDropdown();
-        // Clear backup - commented below line because on cancel, the selected values in the filter 
-        // are getting deselected even if there is selected records
-        //this.backupItems = [];
     }
-
-    //uncomment when required, for now OK button should always be in enabled state
-    // get okDisabled(){
-    //     return this.filterSource.filterCount === 0 || this.filterSource.useCondition && !this.filterSource.condition.hasInputs;
-    // }
 }

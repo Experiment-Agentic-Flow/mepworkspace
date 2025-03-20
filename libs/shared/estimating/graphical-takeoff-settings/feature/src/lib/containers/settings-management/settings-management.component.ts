@@ -15,6 +15,7 @@ import { StateService } from '../../application-services/state.service';
   selector: 'mep-settings-management',
   templateUrl: './settings-management.component.html',
   styleUrls: ['./settings-management.component.scss'],
+  standalone: false
 })
 export class SettingsManagementComponent implements OnInit, OnDestroy {
   alive = true;
@@ -58,17 +59,19 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
         }
       });
 
-    companySettingsSection.links.push({ template: 'scalesList', name: 'scales' });
+    companySettingsSection.links.push({ template: 'scalesList', name: 'scales', dataProductAttribute: 'scalesTab', });
     companySettingsSection.links.push({
       template: 'customSymbolPoints',
       name: 'canvasSettings.customSymbolPoints',
+      dataProductAttribute: 'symbolPointsTab'
     });
 
-    companySettingsSection.links.push({ template: 'stylesList', name: 'canvasSettings.stylesSettings' });
+    companySettingsSection.links.push({ template: 'stylesList', name: 'canvasSettings.stylesSettings', dataProductAttribute: 'stylesTab' });
 
     companySettingsSection.links.push({
       template: 'layerTemplates',
       name: 'canvasSettings.layerTemplatesSettings',
+      dataProductAttribute: 'layerTemplatesTab'
     });
 
     userSettingsSection.links.push({
@@ -76,6 +79,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
       name: 'keyboardShortcutsSettings.keyboardShortcuts',
     });
     userSettingsSection.links.push({ template: 'performance', name: 'performanceSettings.performance' });
+
 
     this.settingsToolbarSections.push(userSettingsSection);
     this.settingsToolbarSections.push(companySettingsSection);

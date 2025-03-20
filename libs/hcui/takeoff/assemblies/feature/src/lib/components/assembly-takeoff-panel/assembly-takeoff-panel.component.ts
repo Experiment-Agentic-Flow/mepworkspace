@@ -1,27 +1,35 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, Signal } from '@angular/core';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
-import { Observable, Subject } from 'rxjs';
-import { TakeoffAssembliesFeatureStateServiceInterface } from '../../application-services/state.service';
+import { Subject } from 'rxjs';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../../../../assemblies-flags';
 
 @Component({
   selector: 'mep-assembly-takeoff-panel',
   templateUrl: './assembly-takeoff-panel.component.html',
   styleUrls: ['./assembly-takeoff-panel.component.scss'],
   providers: [AssemblyFacade],
+  standalone: false,
 })
 export class AssemblyTakeoffPanelComponent implements OnInit, OnDestroy {
   isDestroyed$ = new Subject<void>();
-  currency$: Observable<string>;
+  currency: Signal<string>;
   isAssemblyItemSearchVisible = false;
   assemblyTakeoffPanelStorageKey = 'assembly-takeoff-panel';
 
+  readonly isTruEst_DEV_ImproveWBS_TakeoffPanel: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_DEV_ImproveWBS_TakeoffPanel
+  );
+
   constructor(
-    private stateService: TakeoffAssembliesFeatureStateServiceInterface,
+    private estimatesApi: EstimatesApi,
     private assemblyFacade: AssemblyFacade,
-  ) { }
+    private featureFlagsApi: FeatureFlagsApi
+  ) {}
 
   ngOnInit() {
-    this.currency$ = this.stateService.currency$;
+    this.currency = this.estimatesApi.currency;
   }
 
   onTakeoffCommitted() {

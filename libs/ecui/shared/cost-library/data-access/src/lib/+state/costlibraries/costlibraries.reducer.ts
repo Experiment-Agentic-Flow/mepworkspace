@@ -25,22 +25,8 @@ export interface CostLibrary {
 
 /* tslint:disable:no-empty-interface */
 export interface LibraryForSpreadsheet extends CostLibrary {
-  // TODO: Correct type
   costCenters: any[];
-  // TODO: Other props
 }
-
-// this model is used to bind the data to the edit and create cost library
-// export class CostLibraryViewModel implements CostLibrary {
-//   constructor() {
-//     this.name = '';
-//     this.isOnline = false;
-//   }
-
-//   id: string; //uniqueid
-//   name: string;
-//   isOnline: boolean;
-// }
 
 export interface CostLibrariesState {
   // The list is updated everytime libraries are loaded

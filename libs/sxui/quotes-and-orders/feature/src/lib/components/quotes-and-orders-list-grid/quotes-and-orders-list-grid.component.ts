@@ -16,6 +16,7 @@ import { DxDataGridComponent } from 'devextreme-angular';
   templateUrl: './quotes-and-orders-list-grid.component.html',
   styleUrls: ['./quotes-and-orders-list-grid.component.scss'],
   providers: [QuotesAndOrdersListGridConfig, QuotesAndOrdersListGridColumnDefinition],
+  standalone: false
 })
 export class QuotesAndOrdersListGridComponent implements OnInit, AfterViewInit {
   quotesAndOrdersListDataSource: DataSource;

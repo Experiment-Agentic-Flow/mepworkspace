@@ -1,4 +1,4 @@
-import { ChangeType } from "./change-type";
+import { ChangeType } from '@hcworkspace/ecui/utils-common-model';
 import { TrackableChangeUpdate } from "./trackable-change";
 import { UndoRedoStack } from "./undo-redo";
 

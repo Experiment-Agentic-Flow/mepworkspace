@@ -72,7 +72,10 @@ describe('ProjectsComponent', () => {
     },
   ];
 
-  @Directive({ selector: '[mepSpinner]' })
+  @Directive({
+  selector: '[mepSpinner]',
+  standalone: false
+})
   class MepSpinnerDirectiveStub {
     @Input() mepSpinner;
     @Input() mepSpinnerSize;

@@ -16,15 +16,12 @@ import { LaborHelperService } from '@hcworkspace/shared/estimating/content-provi
 import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { StateService } from '../../application-services/state.service';
 import { WorkbenchAssembliesContentProvider } from './workbench-assemblies-content-provider';
-import { signal } from '@angular/core';
 describe('WorkbenchAssembliesContentProvider', () => {
   let laborUnits$: BehaviorSubject<LaborUnits>;
   let featureAssemblyItemsEnhancemfent$: BehaviorSubject<boolean>;
-  let featureFlagApi: FeatureFlagsApi;
   let estimatesApi: EstimatesApi;
   let laborHelperService: LaborHelperService;
 
@@ -34,11 +31,6 @@ describe('WorkbenchAssembliesContentProvider', () => {
     id: '1111',
     laborUnits: LaborUnits.TrimbleLabor,
   } as Estimate);
-
-  featureFlagApi = MockService(FeatureFlagsApi, {
-    featureTopazUserPricing$: of(false),
-  });
-  featureFlagApi.getFlagStatus = () => signal(false);
 
   beforeEach(() => {
     const translocoServiceStub: TranslocoService = <any>{
@@ -83,7 +75,6 @@ describe('WorkbenchAssembliesContentProvider', () => {
         { provide: MepToastService, useFactory: () => MockService(MepToastService) },
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: EstimatesApi, useValue: estimatesApi },
-        { provide: FeatureFlagsApi, useValue: featureFlagApi },
         { provide: LaborHelperService, useValue: laborHelperService },
       ],
     });
@@ -272,7 +263,6 @@ describe('WorkbenchAssembliesContentProvider', () => {
         ],
       };
       searchService.getAssemblyDetails = jasmine.createSpy('getAssemblyDetails').and.returnValue(of(assemblyDetails));
-      featureFlagApi.featureTopazUserPricing$ = of(false);
       const subject = TestBed.inject(WorkbenchAssembliesContentProvider);
 
       subject.getContentDetails('42336').subscribe((assemblyDetail) => {
@@ -360,7 +350,6 @@ describe('WorkbenchAssembliesContentProvider', () => {
         spyOn(assemblyLibrarySearchService, 'getAssemblyDetails')
           .withArgs('42336')
           .and.returnValue(of(assemblyDetails));
-        featureFlagApi.featureTopazUserPricing$ = of(false);
         subject.getContentDetails('42336').subscribe((assemblyDetail) => {
           expect(assemblyDetail.children).toEqual(
             jasmine.arrayContaining([
@@ -601,7 +590,6 @@ describe('WorkbenchAssembliesContentProvider', () => {
             .withArgs('42336')
             .and.returnValue(of(assemblyDetails));
           laborUnits$.next(testCase.laborUnits);
-          featureFlagApi.featureTopazUserPricing$ = of(false);
 
           subject.getContentDetails('42336').subscribe((assemblyDetail) => {
             expect(assemblyDetail.children).toEqual(

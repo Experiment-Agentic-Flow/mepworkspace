@@ -8,5 +8,6 @@ namespace MEP.automation.quantityTakeoff.Models
     public string Description { get; set; }
     public ItemType ItemType { get; set; }
     public Dictionary<Quantity, decimal> Quantities { get; set; }
+    public int Count { get; set; }
   }
 }

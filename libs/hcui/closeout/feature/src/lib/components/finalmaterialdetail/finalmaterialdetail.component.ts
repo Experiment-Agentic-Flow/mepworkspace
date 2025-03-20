@@ -6,7 +6,8 @@ import { Observable } from 'rxjs';
 @Component({
   selector: 'mep-finalmaterialdetail',
   templateUrl: './finalmaterialdetail.component.html',
-  styleUrls: ['./finalmaterialdetail.component.scss', '../finalmaster/finalmaster.component.scss']
+  styleUrls: ['./finalmaterialdetail.component.scss', '../finalmaster/finalmaster.component.scss'],
+  standalone: false
 })
 export class FinalmaterialdetailComponent implements OnInit {
   @Input() currencySymbol$: Observable<string>;

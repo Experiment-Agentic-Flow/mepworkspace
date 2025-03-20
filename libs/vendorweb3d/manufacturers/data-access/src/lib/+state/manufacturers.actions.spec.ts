@@ -28,4 +28,9 @@ describe('Manufacturers Actions', () => {
     expect(action.type).toBe('[Manufacturers] Load Manufacturers Failure');
     expect(action.errorMessage).toBe(errorMessage);
   });
+
+  it('should create manufecturersEffectsInit action', () => {
+    const action = ManufacturersActions.manufecturersEffectsInit();
+    expect(action.type).toBe('[Manufacturers] Init');
+  });
 });

@@ -23,7 +23,8 @@ export class ConfirmModalData extends BaseModalData
   templateUrl: "./bs-confirm-modal.component.html",
   styleUrls: [
       "./../bs-modal.css"
-  ]
+  ],
+  standalone: false
 })
 export class BsConfirmModalComponent extends BsBaseModal {
   validatorKey: (logic: any) => boolean;

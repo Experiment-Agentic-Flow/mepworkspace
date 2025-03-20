@@ -69,7 +69,7 @@ describe(BsBaseItem.name, () => {
 
         const textPath = "name";
         const keyPath = "id";
-        expect(() => BsBaseItem.sourceToItems(source, text => new BsBaseItem(text), textPath, keyPath)).toThrow(`Properties ${textPath} and ${keyPath} not found`);
+        expect(() => BsBaseItem.sourceToItems(source, text => new BsBaseItem(text), textPath, keyPath)).toThrow(`Properties or getters were not found for ${textPath} and ${keyPath}`);
     });
 });
 
@@ -85,7 +85,7 @@ describe(HierarchicalItem.name, () => {
         [1, 2, 3].forEach(i => childSource.push({ id: i, text: `Item${i}` }));
 
         const source = [{ name: "name", id: "1", key: "1", text: "name", textPath, keyPath, disabled : false }, { name: "name1", id: "2", key: "2", text: "name1", textPath, keyPath }, { name: "name2", id: "3", key: "3", text: "name3", textPath, keyPath }];
-        const items = HierarchicalItem.sourceToHierachichalItems(source, text => new HierarchicalItem(text), textPath, keyPath, "1", child, "name", "id");
+        const items = HierarchicalItem.sourceToHierachichalItems(source, text => new HierarchicalItem(text), textPath, keyPath, "@", "1", child, "name", "id");
 
         expect(items).toBeDefined();
         expect(items.length).toBe(source.length);
@@ -118,7 +118,7 @@ describe(HierarchicalItem.name, () => {
         const source = new Array<any>();
         [1, 2, 3].forEach(i => source.push({ id: i, text: `Item${i}` }));
 
-        expect(() => HierarchicalItem.sourceToHierachichalItems(source, text => new HierarchicalItem(text))).toThrow("textPath and keyPath are required");
+        expect(() => HierarchicalItem.sourceToHierachichalItems(source, text => new HierarchicalItem(text), undefined, undefined)).toThrow("textPath and keyPath are required");
     });
 
     it("cannot convert objects without text and key properties", () => {
@@ -127,7 +127,7 @@ describe(HierarchicalItem.name, () => {
 
         const textPath = "name";
         const keyPath = "id";
-        expect(() => HierarchicalItem.sourceToHierachichalItems(source, text => new HierarchicalItem(text), textPath, keyPath)).toThrow(`Properties ${textPath} and ${keyPath} not found`);
+        expect(() => HierarchicalItem.sourceToHierachichalItems(source, text => new HierarchicalItem(text), textPath, keyPath)).toThrow(`Properties or getters were not found for ${textPath} and ${keyPath}`);
     });
 });
 

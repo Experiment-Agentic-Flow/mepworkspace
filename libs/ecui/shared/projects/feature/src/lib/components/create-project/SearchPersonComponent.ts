@@ -13,7 +13,8 @@ import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
   styleUrls: [
     '../../../../../../../ui-common/src/lib/components/bs-dropdown/base-dropdown/base-dropdown.css',
     '../../../../../../../ui-common/src/lib/components/textinput/textinput.component.css'
-  ]
+  ],
+  standalone: false
 })
 export class SearchPersonComponent {
   @Input() id: string;

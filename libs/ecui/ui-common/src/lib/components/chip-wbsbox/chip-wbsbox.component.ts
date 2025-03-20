@@ -38,7 +38,8 @@ export const ChipWbsBoxConsts = {
   // tslint:disable-next-line: component-selector
   selector: 'chip-wbsbox',
   templateUrl: './chip-wbsbox.component.html',
-  styleUrls: ['./chip-wbsbox.component.css']
+  styleUrls: ['./chip-wbsbox.component.css'],
+  standalone: false
 })
 export class ChipWbsBoxComponent implements OnInit, AfterViewInit, OnChanges, AfterViewChecked {
   @Input() id: string;

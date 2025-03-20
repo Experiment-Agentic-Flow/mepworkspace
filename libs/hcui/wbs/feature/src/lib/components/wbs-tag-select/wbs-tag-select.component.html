@@ -1,0 +1,70 @@
+<div *transloco="let t; read: 'hcuiWbsFeature'">
+  <ng-select
+    #ngSelect
+    [appendTo]="isSimpleMode() ? 'body' : undefined"
+    [ngClass]="{ 'custom-dropdown-simple-mode': isSimpleMode() }"
+    [items]="filteredWbsTags()"
+    [searchable]="false"
+    [multiple]="false"
+    bindLabel="nodeName"
+    [ngModel]="selectedTag()"
+    (ngModelChange)="onTagChanged($event)"
+    [notFoundText]="noWbsTagsFoundText()"
+    (close)="onClose()"
+    [closeOnSelect]="true"
+    (open)="onOpenWbsSelect()"
+    [clearOnBackspace]="false"
+    [clearable]="isClearIconVisible()"
+  >
+    <ng-template ng-header-tmp *transloco="let tc">
+      <div class="drawing-select-filter">
+        <div class="theme-input-icon ticons ticons-search"></div>
+        <input
+          #txtSearch
+          type="text"
+          class="theme-input input-with-icon"
+          [ngModel]="searchText()"
+          (ngModelChange)="onSearchTextChanged($event)"
+          autocomplete="off"
+        />
+        @if (searchText() !== '') {
+          <button #btnClear class="btn-clear theme-input-icon clear ticons ticons-clear" (click)="onClearSearch()">
+            <dx-tooltip [target]="btnClear" position="top" showEvent="dxhoverstart" hideEvent="dxhoverend">
+              <div *dxTemplate="let data of 'content'">
+                {{ tc('clear') }}
+              </div>
+            </dx-tooltip>
+          </button>
+        }
+      </div>
+    </ng-template>
+    <ng-template ng-label-tmp let-item="item">
+      <span
+        #tooltipWbsTag
+        id="tagName"
+        class="preserve-whitespace tag-name font-size-12"
+        [ngClass]="{ 'italic-text': selectedTag()?.id === MULTIPLE_VALUES }"
+        >{{ item.nodeName }}</span
+      >
+      <dx-tooltip [target]="tooltipWbsTag" position="bottom" [showEvent]="'mouseenter'" [hideEvent]="'mouseleave'">
+        <span class="preserve-whitespace">{{ item.nodeName }}</span>
+      </dx-tooltip>
+    </ng-template>
+    <ng-template ng-option-tmp let-item="item" let-index="index">
+      <span class="preserve-whitespace font-size-12">{{ item.nodeName }}</span>
+    </ng-template>
+    <ng-template ng-footer-tmp>
+      <div class="btn create-tag" (click)="onCreateNewTagClick()">
+        <i class="ticons ticons-add"></i>
+        <span class="font-size-12"> {{ t('newWbsTag.createTag') }}</span>
+      </div>
+    </ng-template>
+  </ng-select>
+
+  @if (isCreateWbsPopupVisible()) {
+    <mep-create-wbs-tag
+      [visible]="isCreateWbsPopupVisible()"
+      (canDestroyPopup)="closeCreateNewTagPopUp()"
+    ></mep-create-wbs-tag>
+  }
+</div>

@@ -1,7 +1,5 @@
 import { CostType as CostTypeVM } from '../../../../../../cost-types/data-access/src/lib/models/viewmodel/costtype';
-import {  WbsType as WbsTypeVM } from 'libs/ecui/shared/work-breakdown-structures/data-access/src/lib/models/viewmodel/wbstype';
-import { Wbs as WbsVM } from 'libs/ecui/shared/work-breakdown-structures/data-access/src/lib/models/viewmodel/wbs';
-//TODO: Import should start with @hcworkspace/ecui/
+import { WbsItem, WbsType } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { CostCenter as CostCenterVM } from './costcenter';
 import { FlagField, RepositoryById } from '@hcworkspace/ecui/utils-common';
 import { CostDto } from '../dto/costlibraries/cost';
@@ -15,7 +13,7 @@ export class Cost {
   quantityAdjustment: number;
   unitCost: number;
   //total: number;
-  jobCostCategory: WbsVM;
+  jobCostCategory: WbsItem;
   costType: CostTypeVM;
   costCenter: CostCenterVM;
 
@@ -81,7 +79,7 @@ export class Cost {
 
   static fromDto(
     dto: CostDto,
-    systemWbsTypes: WbsTypeVM[] | RepositoryById<WbsTypeVM>,
+    systemWbsTypes: WbsType[] | RepositoryById<WbsType>,
     systemCostTypes: CostTypeVM[] | undefined,
     costCenters: CostCenterVM[] | undefined
   ): Cost {
@@ -97,8 +95,8 @@ export class Cost {
     if (dto.jobCostCategoryId) {
       //@ts-ignore
       const jccWbsType = systemWbsTypes.firstOrDefault(wbsType => wbsType.isJobCostCategory === true);
-      if (jccWbsType && jccWbsType.wbses)
-        vm.jobCostCategory = jccWbsType.wbses.firstOrDefault(jcc => jcc.id === dto.jobCostCategoryId);
+      if (jccWbsType && jccWbsType.wbsItems)
+        vm.jobCostCategory = jccWbsType.wbsItems.firstOrDefault(jcc => jcc.id === dto.jobCostCategoryId);
     }
 
     if (dto.costCenterId && costCenters) {

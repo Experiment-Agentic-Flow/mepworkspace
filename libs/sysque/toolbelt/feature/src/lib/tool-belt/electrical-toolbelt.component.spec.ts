@@ -83,9 +83,8 @@ describe('ElectricalToolbeltComponent', () => {
   it('should call updateOnlyFitting when event key is ProcessFittingsOnlyKey', () => {
     const event = [GlobalConstants.ProcessFittingsOnlyKey, true];
     const spy = jest.spyOn(facade, 'updateOnlyFitting');
-    jest.spyOn(facade, 'getLocalStorage').mockReturnValue({ selectedCategory: 'category' });
     component.onProcessToggleChange(event);
-    expect(spy).toHaveBeenCalledWith('category', true);
+    expect(spy).toHaveBeenCalledWith('Conduit', true);
   });
 
   it('should call showNonStandard when event key is ShowNonStandard', () => {

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
 
@@ -6,8 +6,11 @@ import { PopupType } from '@hcworkspace/vendorweb3d/shared/model';
   selector: 'mep-route-folder-popup',
   templateUrl: './route-folder-popup.component.html',
   styleUrl: './route-folder-popup.component.scss',
+  standalone: false
 })
 export class RouteFolderPopupComponent {
+  @Input() screenType: string;
+  
   popupConfig = {
     class: 'route-folder-popup',
     width: '448px',

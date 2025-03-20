@@ -14,11 +14,13 @@ import {
 } from '@hcworkspace/hcui/closeout/data-access';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { aptrinsicEvents } from '../../aptrinsic/aptrinsic-events';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
   selector: 'mep-subgrouplist',
   templateUrl: './subgrouplist.component.html',
   styleUrls: ['./subgrouplist.component.scss'],
+  standalone: false
 })
 export class SubgrouplistComponent implements OnInit {
   @Input() currencySymbol$: Observable<string>;
@@ -38,11 +40,11 @@ export class SubgrouplistComponent implements OnInit {
   constructor(
     private closeoutFacade: CloseoutFacade,
     private aptrinsic: AptrinsicService,
-    private estimatesFacade: HcuiEstimatesFacade
+    private estimatesApi: EstimatesApi
   ) {}
 
   ngOnInit(): void {
-    this.estimatesFacade.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {
+    this.estimatesApi.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {
       this.estimateId = selectedEstimate.id;
       if (selectedEstimate?.version === 2) {
         this.isV2Estimate = true;

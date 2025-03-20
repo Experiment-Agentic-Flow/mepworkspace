@@ -33,6 +33,7 @@ export enum CosttypesActionTypes {
   ClearRestoredCostType = '[CostType] Clear Restored CostType',
   ClearDeletedCostType = '[CostType] Clear Deleted CostType',
   ClearCostTypeEditError = '[CostType] Clear CostType Edit Error',
+  ClearCostTypeLoadError = '[CostType] Clear CostType Load Error',
   ClearCostType = '[CostType] Clear CostType',
   ClearCostTypeError = '[CostType] Clear CostType Error',
   ClearDuplicatedCostType = '[CostType] Clear Duplicated CostType',
@@ -150,6 +151,10 @@ export class ClearCostTypeEditError implements Action {
   readonly type = CosttypesActionTypes.ClearCostTypeEditError;
 }
 
+export class ClearCostTypeLoadError implements Action {
+  readonly type = CosttypesActionTypes.ClearCostTypeLoadError;
+}
+
 export class ClearCostType implements Action {
   readonly type = CosttypesActionTypes.ClearCostType;
 }
@@ -178,13 +183,14 @@ export class ClearUpdatedCostType implements Action {
 }
 
 export type CosttypesAction = LoadCosttypes | CosttypesLoaded | CosttypesLoadError | CreateCostType | CostTypeCreated | CostTypeEdit | CostTypeEdited | CostTypeEditError
-  | CostTypeDelete | CostTypeDeleted | CostTypeDeleteError | DuplicateCostType | CostTypeDuplicated | CostTypeDuplicateError | ClearCostTypeEditError | ClearCreatedCostType |
+  | CostTypeDelete | CostTypeDeleted | CostTypeDeleteError | DuplicateCostType | CostTypeDuplicated | CostTypeDuplicateError | ClearCostTypeEditError | ClearCostTypeLoadError | ClearCreatedCostType |
   RestoreCostType | CostTypeRestored | CostTypeRestoreError | CostTypeHardDelete | CostTypeHardDeleted | CostTypeHardDeleteError | ClearRestoredCostType | ClearDeletedCostType | ClearCostType | ClearDuplicatedCostType | ClearUpdatedCostType;
 
 export const fromCosttypesActions = {
   LoadCosttypes,
   CosttypesLoaded,
   CosttypesLoadError,
+  ClearCostTypeLoadError,
   CreateCostType,
   CostTypeCreated,
   CostTypeEdit,

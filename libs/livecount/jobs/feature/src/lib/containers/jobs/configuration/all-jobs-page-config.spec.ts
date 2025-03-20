@@ -96,22 +96,4 @@ describe('AllJobsPageConfig', () => {
   it('should have storageKey to all-jobs-user-state', () => {
     expect(allJobsPageConfig.storageKey).toEqual('all-jobs-user-state');
   });
-
-  describe('resetSelectedData', () => {
-    it('should call "resetSelectedProject" from projectsApi', () => {
-      const resetSelectedProjectSpy = spyOn(projectsApi, 'resetSelectedProject');
-
-      allJobsPageConfig.resetSelectedData();
-
-      expect(resetSelectedProjectSpy).toHaveBeenCalled();
-    });
-
-    it('should call "clearSelectedEstimate" from estimateApi', () => {
-      const clearSelectedEstimateSpy = spyOn(estimateApi, 'clearSelectedEstimate');
-
-      allJobsPageConfig.resetSelectedData();
-
-      expect(clearSelectedEstimateSpy).toHaveBeenCalled();
-    });
-  });
 });

@@ -8,7 +8,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import * as HomePageActions from './homepage.actions';
 
 describe('HomepageFacade', () => {
-  let actions$: ReplaySubject<any>;
+  let actions$: ReplaySubject<{ pageNum: number; pageSize: number; apiVer: string }>;
   let store: MockStore<HomePagePartialState>;
   let homePageFacade: Vendorweb3dHomePageFacade;
 

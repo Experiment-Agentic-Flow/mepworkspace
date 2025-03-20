@@ -13,6 +13,7 @@ import {
   DxPopupTestDoubleComponent,
   DxSliderTestDoubleComponent,
 } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { NgSelectModule } from '@ng-select/ng-select';
 import {
   ProviderScope,
@@ -43,7 +44,7 @@ describe('AutocountSearchPopupComponent', () => {
     autocountFacade.isTranslationLoaded$ = of(false);
 
     autocountImageService = MockService(AutocountImageService);
-    spyOn(autocountImageService, 'getCroppedImageDataURLs').and.returnValue(Promise.resolve(dataUrls));
+    jest.spyOn(autocountImageService, 'getCroppedImageDataURLs').mockReturnValue(Promise.resolve(dataUrls));
 
     translocoService = MockService(TranslocoService, {
       config: {
@@ -51,8 +52,8 @@ describe('AutocountSearchPopupComponent', () => {
       } as TranslocoConfig,
       langChanges$: EMPTY,
     });
-    spyOn(translocoService, 'selectTranslate').and.returnValue(of('autoCount.search'));
-    spyOn(translocoService, 'translate').and.callFake((key) => `${key}` as any);
+    jest.spyOn(translocoService, 'selectTranslate').mockReturnValue(of('autoCount.search'));
+    jest.spyOn(translocoService, 'translate').mockImplementation((key) => `${key}` as any);
 
     await TestBed.configureTestingModule({
       imports: [
@@ -107,7 +108,7 @@ describe('AutocountSearchPopupComponent', () => {
   describe('constructor', () => {
     it('should setTranslationLoaded if selectTranslate emits', () => {
       const selectTranslateSubject = new Subject<any>();
-      (translocoService.selectTranslate as jasmine.Spy).and.returnValue(selectTranslateSubject);
+      jest.spyOn(translocoService, 'selectTranslate').mockReturnValue(selectTranslateSubject);
 
       expect(autocountFacade.setTranslationLoaded).not.toHaveBeenCalled();
       createComponent();
@@ -121,11 +122,11 @@ describe('AutocountSearchPopupComponent', () => {
       let translocoScopes = TestBed.inject<ProviderScope[]>(TRANSLOCO_SCOPE);
       translocoScopes.push({ scope: 'other-feature-scope' }, expectedScope);
 
-      const selectTranslateSpy = (translocoService.selectTranslate as jasmine.Spy).and.returnValue(of(''));
+      const selectTranslateSpy = jest.spyOn(translocoService, 'selectTranslate').mockReturnValue(of(''));
 
       createComponent();
 
-      expect(selectTranslateSpy).toHaveBeenCalledWith(jasmine.anything(), jasmine.anything(), expectedScope);
+      expect(selectTranslateSpy).toHaveBeenCalledWith(expect.anything(), expect.anything(), expectedScope);
     });
 
     it('should call translation if translation is loaded', () => {
@@ -534,7 +535,7 @@ describe('AutocountSearchPopupComponent', () => {
     it('should reset search data and emit close event', () => {
       createComponent();
 
-      const closedSpy = spyOn(component.close, 'emit');
+      const closedSpy = jest.spyOn(component.close, 'emit');
 
       component.cancel();
 
@@ -577,7 +578,7 @@ describe('AutocountSearchPopupComponent', () => {
     it('if primary, should emit editSearchArea event without secondary area', () => {
       createComponent();
 
-      spyOn(component.editSearchArea, 'emit');
+      jest.spyOn(component.editSearchArea, 'emit');
 
       component.editSelection();
 
@@ -587,7 +588,7 @@ describe('AutocountSearchPopupComponent', () => {
     it('if secondary, should emit editSearchArea event with secondary area', () => {
       createComponent();
 
-      spyOn(component.editSearchArea, 'emit');
+      jest.spyOn(component.editSearchArea, 'emit');
       const secondarySearchArea: SecondarySearchArea = {
         searchId: 'parent-search-id',
         centerX: 8,

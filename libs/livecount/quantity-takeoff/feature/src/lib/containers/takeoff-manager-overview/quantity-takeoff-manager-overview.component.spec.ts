@@ -20,6 +20,8 @@ import { StateService } from '../../application-services/state.service';
 import { TakeoffItemGridComponent } from '../../components/takeoff-item-grid/quantity-takeoff-item-grid.component';
 import { TakeoffPanelComponent } from '../../components/takeoff-panel/quantity-takeoff-panel.component';
 import { TakeoffManagerOverviewComponent } from './quantity-takeoff-manager-overview.component';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { SimpleChange } from '@angular/core';
 
 describe('TakeoffManagerOverviewComponent', () => {
   let component: TakeoffManagerOverviewComponent;
@@ -65,7 +67,7 @@ describe('TakeoffManagerOverviewComponent', () => {
       viewSelector: EMPTY,
       mepGrid: <any>{
         dxGrid: {
-          instance: { option() {} },
+          instance: { updateDimensions: jest.fn()},
         },
       },
     };
@@ -102,6 +104,7 @@ describe('TakeoffManagerOverviewComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(TakeoffManagerOverviewComponent);
     component = fixture.componentInstance;
+    fixture.detectChanges();
     component.takeoffItemGrid = takeoffItemGridStub;
 
     fixture.detectChanges();
@@ -111,22 +114,35 @@ describe('TakeoffManagerOverviewComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  describe('onChanges', () => {
+    it('should call updateDimensions when resizedGridHeight changes', () => {
+      const updateDimensionsSpy = jest.spyOn(component.takeoffItemGrid.mepGrid.dxGrid.instance, 'updateDimensions');
+
+      component.resizedGridHeight = 100;
+      component.ngOnChanges({
+        resizedGridHeight: new SimpleChange(50, 100, false)
+      });
+
+      expect(updateDimensionsSpy).toHaveBeenCalled();
+    });
+  });
+
   it('should open slider panel on AddTakeoff Button Click', () => {
     let facade = TestBed.inject(QuantityTakeoffFacade);
-    let facadeSpy = spyOn(facade, 'onAddQuantityTakeoffButtonClick');
+    let facadeSpy = jest.spyOn(facade, 'onAddQuantityTakeoffButtonClick');
     component.onAddTakeoffButtonClick({ isTakeoffElementButtonClick: false });
     expect(facadeSpy).toHaveBeenCalled();
   });
 
   it('should add the new Item on TakeoffPanel Add Takeoff', () => {
     let facade = TestBed.inject(QuantityTakeoffFacade);
-    let commitSpy = spyOn(facade, 'commitQuantityTakeoff');
+    let commitSpy = jest.spyOn(facade, 'commitQuantityTakeoff');
     component.onTakeoffPanelAddTakeoff();
     expect(commitSpy).toHaveBeenCalled();
   });
 
   it('should emit selected Takeoff Id From Grid', () => {
-    let spy = spyOn(component.takeoffIdToSelect, 'emit');
+    let spy = jest.spyOn(component.takeoffIdToSelect, 'emit');
     component.selectedTakeoffIdFromGrid('123');
     expect(spy).toHaveBeenCalledWith('123');
   });
@@ -154,7 +170,7 @@ describe('TakeoffManagerOverviewComponent', () => {
 
   it('should open takeoff Element slider panel on AddTakeoff Element Button Click', () => {
     let facade = TestBed.inject(QuantityTakeoffFacade);
-    let facadeSpy = spyOn(facade, 'onAddQuantityTakeoffButtonClick');
+    let facadeSpy = jest.spyOn(facade, 'onAddQuantityTakeoffButtonClick');
     component.onAddTakeoffButtonClick({ isTakeoffElementButtonClick: true });
     expect(facadeSpy).toHaveBeenCalled();
     expect(component.isTakeoffElementButtonClick).toBeTruthy();

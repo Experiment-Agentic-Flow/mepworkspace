@@ -1,7 +1,8 @@
+import { Tier } from '@hcworkspace/hcui/wbs/model';
+import { SortingService } from '@hcworkspace/shared/utilities/sorting';
 import { createFeatureSelector, createSelector } from '@ngrx/store';
 import { WbsReferenceData } from './../models/wbsReferenceData';
 import { WBS_FEATURE_KEY, WbsState } from './wbs.reducer';
-import { Tier } from '@hcworkspace/hcui/wbs/model';
 
 const getWbsState = createFeatureSelector<WbsState>(WBS_FEATURE_KEY);
 
@@ -13,12 +14,12 @@ const getWbsReferenceDataTree = createSelector(
   (wbsReferenceData: WbsReferenceData[], props: { region: string; industry: string; tier: Tier; treeName: string }) =>
     wbsReferenceData
       ? wbsReferenceData.find(
-          (data) =>
-            data.region === props.region &&
-            data.industry === props.industry &&
-            data.tier === props.tier &&
-            data.treeName === props.treeName
-        )
+        (data) =>
+          data.region === props.region &&
+          data.industry === props.industry &&
+          data.tier === props.tier &&
+          data.treeName === props.treeName
+      )
       : null
 );
 
@@ -33,7 +34,7 @@ const getWbsByRegionTier = createSelector(
 const getWbsByRegion = createSelector(
   getAllWbsReferenceData,
   (wbsReferenceData: WbsReferenceData[], props: { region: string }) =>
-    wbsReferenceData ? wbsReferenceData.filter((data) => data.region === props.region ) : null
+    wbsReferenceData ? wbsReferenceData.filter((data) => data.region === props.region) : null
 );
 
 const getWbsByIndustryRegionTier = createSelector(
@@ -50,9 +51,15 @@ const getAdditionalTreesToCreate = createSelector(getWbsState, (state) => state.
 
 //WBS nodes
 const getNodesLoaded = createSelector(getWbsState, (state) => state.nodesLoaded);
-const getSelectedNodesExtended = createSelector(getWbsState, (state) => state.selectedNodesExtended);
+const getSuggestedTags = createSelector(getWbsState, (state) => state.suggestedTags);
+const getSelectedTags = createSelector(
+  getWbsState,
+  (state) => state.selectedTags
+);
 
-const getAllWbsNodes = createSelector(getWbsState, (state) => state.activeNodes.concat(state.deletedNodes));
+const getAllWbsNodes = createSelector(getWbsState, (state) =>
+  SortingService.sortDataByProperty(state.activeNodes.concat(state.deletedNodes), 'nodeName')
+);
 
 //getActiveNodes - returns the default nodes and customer nodes
 //a default node is always considered active because is managed by the application and not the customer
@@ -67,8 +74,11 @@ const getDefaultNodeCopies = createSelector(getWbsState, (state) =>
 //getFilteredActiveNodes - returns filtered active nodes (default nodes and customer nodes) which are still active
 //a default node is not active if it is copied in defaultNodeCopies array and has the deleted property set to true
 const getFilteredActiveNodes = createSelector(getActiveNodes, getDefaultNodeCopies, (activeNodes, defaultNodeCopies) =>
-  activeNodes.filter(
-    (node) => !defaultNodeCopies.some((defaultNode) => defaultNode.id === node.id && defaultNode.deleted === true)
+  SortingService.sortDataByProperty(
+    activeNodes.filter(
+      (node) => !defaultNodeCopies.some((defaultNode) => defaultNode.id === node.id && defaultNode.deleted === true)
+    ),
+    'nodeName'
   )
 );
 
@@ -93,7 +103,8 @@ export const wbsQuery = {
   getDefaultNodeCopies,
   getFilteredActiveNodes,
   getIsWbsUpdateInProgress,
-  getSelectedNodesExtended,
+  getSuggestedTags,
+  getSelectedTags,
   getSelectedCategory,
   getCustomerTrees,
   getAllWbsNodes,

@@ -1,11 +1,14 @@
 import { Component, Input } from "@angular/core"
 
 @Component({
-    selector: "twineworkspace-empty-state",
+  selector: "twineworkspace-empty-state",
     templateUrl: "./empty-state.component.html",
-    styleUrls: [ "./empty-state.component.css" ]
+    styleUrls: [ "./empty-state.component.css" ],
+  standalone: false
 })
 export class EmptyStateComponent {
+    noIcon = EmptyStateData.noIcon;
+
     @Input() id: string;
     @Input() iconWidth: string = "120px"
     // For different icon (like empty-wbs.svg)
@@ -22,6 +25,7 @@ export class EmptyStateComponent {
 
 // optional way to pass state info
 export class EmptyStateData {
+  static noIcon = "noIcon";
   title: string;
   iconWidth: string = "120px"
   icon: string = "common-empty-state-item.svg";

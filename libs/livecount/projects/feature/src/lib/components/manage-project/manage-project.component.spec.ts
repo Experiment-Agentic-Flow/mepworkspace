@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { MockService } from 'ng-mocks';
 import { ManageProjectComponent } from './manage-project.component';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('ManageProjectComponent', () => {
   let component: ManageProjectComponent;
@@ -35,7 +36,7 @@ describe('ManageProjectComponent', () => {
     it('should remove outlet route', () => {
       createComponent().onCloseManageProjectPopup();
 
-      expect(router.navigate).toHaveBeenCalledOnceWith([{ outlets: { aux: null } }]);
+      expect(router.navigate).toHaveBeenCalledExactlyOnceWith([{ outlets: { aux: null } }]);
     });
   });
 });

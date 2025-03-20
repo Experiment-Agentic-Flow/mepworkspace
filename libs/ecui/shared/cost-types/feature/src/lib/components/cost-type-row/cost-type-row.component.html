@@ -40,6 +40,7 @@
       </text-input>
     </div>
     <div class="col-4" style="width: 360px">
+<!-- 
       <div
         *ngIf="costType?.isNewCostType"
         id="cost-types"
@@ -69,8 +70,15 @@
         >
         </bs-combo-box>
       </div>
+
       <div
         *ngIf="!costType?.isNewCostType"
+        id="cost-types"
+        style="pointer-events: none; padding: 1px; padding-right: 20px"
+        [ngClass]="isDisabled ? 'disabledExistingRows' : 'enabledExistingDiv'"
+      >
+ -->
+      <div
         id="cost-types"
         style="pointer-events: none; padding: 1px; padding-right: 20px"
         [ngClass]="isDisabled ? 'disabledExistingRows' : 'enabledExistingDiv'"

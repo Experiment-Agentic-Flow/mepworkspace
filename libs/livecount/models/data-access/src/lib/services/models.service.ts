@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { AddModelDetails, Model3D, Update3DModelRequest, add3DModelTakeoffItemsInput } from '@hcworkspace/livecount/models/model';
+import { AddModelDetails, AdditionalPsets, Model3D, PresentationLayersPsetProperties, ProductPsetProperties, PropertyInfo, ReferenceObjectPsetProperties, Update3DModelRequest, add3DModelTakeoffItemsInput } from '@hcworkspace/livecount/models/model';
 import { HttpClient } from '@angular/common/http';
 import { Models3DConfig } from '../config/models.config';
 import { switchMap } from 'rxjs/operators';
@@ -80,4 +80,16 @@ export class ModelsService {
     };
     return model3DInput;
   }
+}
+
+export function getPropertiesForAdditionalPSet(setName: AdditionalPsets): PropertyInfo[] {
+  const propertyType =
+    setName === AdditionalPsets.ReferenceObject
+      ? ReferenceObjectPsetProperties
+      : setName === AdditionalPsets.Product
+        ? ProductPsetProperties
+        : PresentationLayersPsetProperties;
+
+  return Object.values(propertyType)
+    .map((name) => ({ id: `${name},${setName}`, name, setName, type: 'string'}));
 }

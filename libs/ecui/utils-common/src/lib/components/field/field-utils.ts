@@ -1,10 +1,11 @@
-import { FieldInfo, FieldInfoBase, FieldValueGetter, ValueToText } from "./fieldinfo"
-import { SortCompare, SortCompareMode } from './sortinfo'
+import { FieldInfo, FieldInfoBase } from '@hcworkspace/ecui/utils-common-model';
+import { SortCompare, SortCompareMode } from '@hcworkspace/ecui/utils-common-model';
 import { TwineException } from "../common/twineexception";
-import { DataType } from "./datatype"
+import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FieldPath } from "./fieldpath";
 import { FormatParse } from "../localization/formatparse";
 import { Guid } from "guid-typescript";
+import { FieldValueGetter } from './fieldinfo';
 
 export class FieldUtils {
 
@@ -16,6 +17,7 @@ export class FieldUtils {
 
     // TODO: LOC we need a setting to let user control this behavior
     static set comparisonLocale(comparisonLocale: string) {
+        FieldUtils._comparisonLocale = comparisonLocale;
         FieldUtils._comparisonCollator = new Intl.Collator(comparisonLocale, { sensitivity: "variant" });
         FieldUtils._comparisonCollatorSmartNumber = new Intl.Collator(comparisonLocale, { sensitivity: "variant", numeric: true });
         FieldUtils._comparisonCollatorBase = new Intl.Collator(comparisonLocale, { sensitivity: "base", numeric: false });
@@ -33,14 +35,13 @@ export class FieldUtils {
         
     static  getFieldValue(item: Object, fieldName: string): number |string | boolean | object {
         return FieldPath.getValueFromPropertyPath(item, fieldName);
-        //if (item.hasOwnProperty(fieldName))
-        //     return item[fieldName];
-        //
-        //return undefined;
     }
 
     static findTextIn(findIn: string, textToFind: string, matchCase: boolean, matchWholeWord: boolean) : boolean {
-      if (!matchCase) {
+        if (!findIn)
+            return false;
+
+        if (!matchCase) {
           findIn = FieldUtils.toLocaleLowerCase(findIn);
       }
   
@@ -123,6 +124,17 @@ export class FieldUtils {
       return text.toLocaleUpperCase(locale);
     }
 
+
+    static hasOwnPropertyOrGetter(obj: object, prop: string): boolean {
+        if (obj.hasOwnProperty(prop))
+          return true;
+        
+        const protoType = Object.getPrototypeOf(obj);
+        const desc = Object.getOwnPropertyDescriptor(protoType, prop);
+    
+        return desc?.get != undefined;
+      }
+    
     static setFieldValue(item: Object, fieldName: string, value: number | string | boolean | Date) {
         FieldPath.setValueFromPropertyPath(item, fieldName, value);
         //item[fieldName] = value;
@@ -186,7 +198,6 @@ export class FieldUtils {
                 value = value ?  FormatParse.getTrueText() : FormatParse.getFalseText();  
             }
 
-            // tslint:disable-next-line: triple-equals
             if (value != undefined)
                 output += value.toString();
 
@@ -289,14 +300,10 @@ export class FieldUtils {
             if (orderOverride) {
                 cmp = orderOverride(entity1, fieldName, dataType, value1);
                 if (cmp) {
-                    // if (descending)
-                    //     cmp = -cmp;
                     break;
                 }
                 cmp = -orderOverride(entity2, fieldName, dataType, value2);
                 if (cmp) {
-                    // if (descending)
-                    //     cmp = -cmp;
                     break;
                 }
             }
@@ -404,17 +411,10 @@ export class FieldUtils {
 
 
             if (numberCompare) {
-
-                // if (number1 == 0 && number2 != 0) {
-                //     cmp = -1;
-                // } else if (number1 != 0 && number2 == 0) {
-                //     cmp = 1;
-                // } else {
                     if (number1 < number2)
                         cmp = -1;
                     else if (number1 > number2)
                         cmp = 1;
-//                }
 
                 if (cmp === 0)
                     continue;
@@ -488,17 +488,17 @@ export class FieldUtils {
         return path;
     }
 
-    static applyJsonPatch(dataItem: object, patchItem: any) {
+    static applyJsonPatch(dataItem: object, patchItem: { op: string, path: string, value?: any, from?: string}) {
+        const fieldName = FieldUtils.slashPathToDottedPath(patchItem.path ?? "");
+        const op = patchItem.op;
 
-        const fieldName = FieldUtils.slashPathToDottedPath(patchItem["path"]);
-        const op = patchItem["op"];
         if (op === "replace" || op === "add") {
-            const value = patchItem["value"];
+            const value = patchItem.value;
             FieldPath.setValueFromPropertyPath(dataItem, fieldName, value);
         } else if (op === "remove") {
             FieldPath.setValueFromPropertyPath(dataItem, fieldName, undefined);
         } else if (op === "move") {
-            const fieldNameFrom = FieldUtils.slashPathToDottedPath(patchItem["from"]);
+            const fieldNameFrom = FieldUtils.slashPathToDottedPath(patchItem.from);
 
             const value = FieldPath.getValueFromPropertyPath(dataItem, fieldNameFrom);
             FieldPath.setValueFromPropertyPath(dataItem, fieldName, value as any);
@@ -562,28 +562,4 @@ export class FieldUtils {
         text += "0" + (index % 10).toString();
       return text;
     }
-}
-
-// reconsider where this should live
-export class QuantityAndUnit {
-  constructor(public quantity: number, public unitCode: string) {
-  }
-}
-
-// reconsider where this should live
-export interface NameAndId {
-  id: string;
-  name: string;
-}
-
-
-// reconsider where this should live
-export class FieldChange {
-  constructor(public fieldName: string, public fromValue: any, public toValue: any) {
-  }
-  // For Change Management only
-  fieldDisplayName: string;
-  dataType: DataType;
-  formatString: string;
-  valueToTextMap: ValueToText[];
 }

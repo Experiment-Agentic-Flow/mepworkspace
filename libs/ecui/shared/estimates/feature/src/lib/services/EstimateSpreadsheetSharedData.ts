@@ -13,8 +13,6 @@ export class EstimateSpreadsheetSharedData {
     public estimateId: string;
 
     public populateFromParamMap(map: ParamMap): void {
-        //this.organizationId = Object.throwIfUndefined(map.get("organizationId"));
-        //this.projectId = parseInt(Object.throwIfUndefined(map.get("projectId")));
         this.estimateId = Object.throwIfUndefined(map.get("estimateId"));
     }
 }

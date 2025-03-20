@@ -9,12 +9,12 @@ import { ManufacturerPriceUpdateEffects, ngrxSignalr } from './manufacturer-pric
 import { PRICING_UPDATE_SIGNALR_BASE_CONFIG } from '@hcworkspace/hcui/takeoff/summary/tokens';
 import { ManufacturerPriceUpdateService } from '../../services/manufacturer-price-update.service';
 import { ManufacturerPriceUpdateStatus } from '../../models/manufacturer-price-update-status.model';
-import { ISignalRHub, signalrDisconnected, signalrHubUnstarted } from 'ngrx-signalr-core';
+import { ISignalRHub, signalrConnected, signalrDisconnected, signalrHubUnstarted } from 'ngrx-signalr-core';
 
 describe('ManufacturerPriceUpdateEffects', () => {
   let actions$: ReplaySubject<any>;
 
-  const pricingUpdateHubConfig = { hubName: 'pricingUpdateTest', url: 'test_url' };
+  const pricingUpdateHubConfig = { hubName: 'pricingUpdateTest', url: 'test_url', connectionId: 'test_connectionId' };
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
@@ -147,6 +147,18 @@ describe('ManufacturerPriceUpdateEffects', () => {
           })
         );
       });
+    });
+  });
+
+  describe('hubConnected$', () => {
+    it('should return ManufacturerPricingUpdateConnected on signalrConnected', () => {
+      actions$.next(signalrConnected(pricingUpdateHubConfig));
+      const subject = TestBed.inject(ManufacturerPriceUpdateEffects);
+
+      const emits = [];
+      subject.hubConnected$.subscribe((result) => emits.push(result));
+
+      expect(emits).toEqual([ManufacturerPriceUpdateActions.manufacturerPricingUpdateConnected()]);
     });
   });
 

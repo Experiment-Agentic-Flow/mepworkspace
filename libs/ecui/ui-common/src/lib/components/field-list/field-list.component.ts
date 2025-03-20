@@ -1,33 +1,18 @@
 import { Component, Input, Output, EventEmitter, ViewChild, ElementRef, OnChanges, SimpleChange } from '@angular/core';
 import { FieldChooserFieldInfo, FieldInfoSelectionMode, FieldInfoHeaderMode, FieldInfoHeader } from './field-list.model';
-import * as $ from "jquery";
-// tslint:disable-next-line: nx-enforce-module-boundaries
+import $ from "jquery";
 import { DisplayCategory } from "@hcworkspace/ecui/utils-common";
 import { KeyboardEventKey } from '../common/keyboard';
-import { SearchPipe } from 'libs/ecui/utils-common/src/lib/components/pipes/search.pipe';
+import { SearchPipe } from '@hcworkspace/ecui/utils-common';
 
 @Component({
   selector: 'twineworkspace-field-list',
   templateUrl: './field-list.component.html',
-  styleUrls: ['./field-list.component.scss']
+  styleUrls: ['./field-list.component.scss'],
+  standalone: false
 })
 export class FieldListComponent implements OnChanges {
   @ViewChild('fieldContainer') fieldContainer: ElementRef;
-/*
-  @Input() keyPath: string = 'id';
-  @Input() displayPath: string = 'dispayName';
-
-  private dataSource: any;
-  @Input('dataSource') set setData(values: any[]) {
-    if (values && values.length > 0) {
-      this.dataSource = values;
-      this.getFieldInfoItems();
-    }
-    else {
-      this.data = [];
-    }
-  }
-*/
   @Input() displayCategories: DisplayCategory[] = [];
   @Input() disabledMembers: string[] = [];
   @Input() selectionMode: FieldInfoSelectionMode = FieldInfoSelectionMode.Multiple;

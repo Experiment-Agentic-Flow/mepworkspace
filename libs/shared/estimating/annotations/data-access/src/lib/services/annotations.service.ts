@@ -37,10 +37,6 @@ export class AnnotationsService {
     });
   }
 
-  saveNonTakeoffAnnotationGroup(annotationGroup: AnnotationGroup) {
-    return this.httpClient.post(this.annotationsBaseUri + '/annotations/nontakeoffannotations', annotationGroup);
-  }
-
   saveAnnotationGroups(annotationGroupSaveObjectRequests: AnnotationGroupSaveObjectRequest[]) {
     return this.httpClient.post(
       this.annotationsBaseUri + '/annotations/annotationgroups',
@@ -104,11 +100,6 @@ export class AnnotationsService {
       isVisible,
     };
     return this.httpClient.post<string[]>(`${this.annotationsBaseUri}/annotations/visibility-by-groupids`, body);
-  }
-
-  cloneAndUnlinkAnnotations(newDrawingId: string, oldDrawingId: string) {
-    const body = { newDrawingId, oldDrawingId };
-    return this.httpClient.post(`${this.annotationsBaseUri}/annotations/cloned-unlinked-annotations`, body);
   }
 
   unlinkTakeoffs(unlinkTakeoffs: UnlinkTakeoffId[]) {

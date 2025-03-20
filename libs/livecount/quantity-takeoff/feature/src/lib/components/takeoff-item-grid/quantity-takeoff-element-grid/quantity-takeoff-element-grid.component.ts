@@ -16,6 +16,7 @@ import { CellClickEvent } from 'devextreme/ui/data_grid';
   selector: 'mep-quantity-takeoff-element-grid',
   templateUrl: './quantity-takeoff-element-grid.component.html',
   styleUrls: ['./quantity-takeoff-element-grid.component.scss'],
+  standalone: false
 })
 export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) elementGrid: MEPGridComponent;
@@ -96,7 +97,7 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
 
   private setGridState() {
     this.elementGrid.dxGrid?.instance.state(this._gridState);
-    this._gridState?.columns.forEach((col) => {
+    this._gridState?.columns?.forEach((col) => {
       this.elementGrid.dxGrid?.instance.columnOption(
         col.dataField,
         'width',
@@ -114,6 +115,7 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
     this.gridOptions = createGridOptions({
       columns: gridColumns,
     });
+    this.gridOptions.showColumnHeaders = false;
     this.gridOptions.scrolling = {
       showScrollbar: 'onHover',
       rowRenderingMode: 'virtual',

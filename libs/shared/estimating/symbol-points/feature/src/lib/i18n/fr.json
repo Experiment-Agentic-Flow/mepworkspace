@@ -33,5 +33,6 @@
   "deleteSymbolPointsConfirmationMessage": "Les symboles de l’entreprise sont mondiaux. Cette action supprimera les points de symbole sélectionnés pour tous les utilisateurs et les remplacera par des points de cercle génériques sur les dessins sur lesquels ils sont utilisés.<br/><br/>Êtes-vous sûr de vouloir supprimer ? Ça ne peut pas être annulé.",
   "deleteSymbols": "Supprimer les symboles",
   "delete": "Supprimer",
-  "symbolNameRequired": "Le nom du symbole est requis"
+  "symbolNameRequired": "Le nom du symbole est requis",
+  "multipleValues": "Valeurs multiples"
 }

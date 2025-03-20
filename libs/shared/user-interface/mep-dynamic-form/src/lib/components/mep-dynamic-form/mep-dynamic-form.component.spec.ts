@@ -44,16 +44,14 @@ describe('MepDynamicFormComponent', () => {
         },
       ];
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
+  beforeEach(() => {
+    TestBed.configureTestingModule({
       declarations: [
         MepDynamicFormComponent,
         MockComponent(FormlyForm),
       ]
     }).compileComponents();
-  });
 
-  beforeEach(() => {
     fixture = TestBed.createComponent(MepDynamicFormComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -73,7 +71,7 @@ describe('MepDynamicFormComponent', () => {
       component = fixture.componentInstance;
       component.formModel = expectedModel;
       fixture.detectChanges();
-    
+
       const formlyForm = fixture.debugElement
         .query(By.directive(FormlyForm))
         .injector.get(FormlyForm);
@@ -87,7 +85,7 @@ describe('MepDynamicFormComponent', () => {
       component.fields = formFields;
 
       fixture.detectChanges();
-      
+
       const formlyForm = fixture.debugElement
         .query(By.directive(FormlyForm))
         .injector.get(FormlyForm);
@@ -105,9 +103,9 @@ describe('MepDynamicFormComponent', () => {
           });
         });
       });
-      
+
       expect(formlyForm.fields.length).toEqual(1);
-      expect(formlyForm.fields[0].fieldGroup.length).toEqual(2);     
+      expect(formlyForm.fields[0].fieldGroup.length).toEqual(2);
       expect(formlyForm.fields).toBe(component.fields);
     });
 
@@ -117,7 +115,7 @@ describe('MepDynamicFormComponent', () => {
       component = fixture.componentInstance;
       component.form = expectedForm;
       fixture.detectChanges();
-    
+
       const formlyForm = fixture.debugElement
         .query(By.directive(FormlyForm))
         .injector.get(FormlyForm);

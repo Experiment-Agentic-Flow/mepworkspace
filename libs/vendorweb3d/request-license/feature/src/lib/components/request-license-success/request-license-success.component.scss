@@ -3,7 +3,7 @@
 
 .request-license-success {
   margin-left: 355px;
-  margin-top: 220px;
+  padding-top: 220px;
 
   .request-license-success-header {
     display: flex;
@@ -31,7 +31,6 @@
 :host ::ng-deep {
   .dx-button.btn-continue {
     margin-top: 40px;
-    width: 295px;
     height: 48px;
     padding-top: 12px;
     padding-bottom: 12px;

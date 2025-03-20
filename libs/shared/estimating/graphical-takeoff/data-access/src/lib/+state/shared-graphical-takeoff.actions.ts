@@ -1,11 +1,22 @@
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { CountTakeoffAnnotation, UngroupedAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  AnnotationGroup,
+  CountTakeoffAnnotation,
+  LengthTakeoffAnnotation,
+  UngroupedAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { CancelRunData, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { CanvasTool, MODES, MultiPageRunInfo } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  CanvasTool,
+  CanvasTooltipInfo,
+  DrawingViewport,
+  MODES,
+  MultiPageRunInfo,
+  PendingCalibrationScale,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
-import { PendingCalibration } from './shared-graphical-takeoff.reducer';
 
 export const SHARED_GRAPHICAL_TAKEOFF_ACTIONS_SOURCE = 'SharedGraphicalTakeoff Page';
 
@@ -35,11 +46,11 @@ export const SharedGraphicalTakeoffActions = createActionGroup({
     'Clear Multi Page Run Info': emptyProps(),
     'Reset Canvas Tool': emptyProps(),
     'Change Canvas Mode': props<{ mode: MODES }>(),
-    'Set Elevation Value': props<{ elevationValue: number }>(),
-    'Set Pending Calibration': props<{ calibration: PendingCalibration }>(),
+    'Zoom Canvas With Step': props<{ step: number }>(),
+    'Zoom Canvas To Actual Size': emptyProps(),
+    'Zoom Canvas To Fit Viewport': emptyProps(),
     'Set Point Text': props<{ isActive: boolean }>(),
-    'Show Annotations': emptyProps(),
-    'Hide Annotations': emptyProps(),
+    'Toggle Annotations': emptyProps(),
     'Enable Takeoff Editing': emptyProps(),
     'Disable Takeoff Editing': emptyProps(),
     'Set Polar Mode': props<{ isActive: boolean }>(),
@@ -49,6 +60,7 @@ export const SharedGraphicalTakeoffActions = createActionGroup({
     'Open Layer Selector': emptyProps(),
     'Open Style Selector': emptyProps(),
     'Uncount Annotation': emptyProps(),
+    'Request Iso Input': props<{ group: AnnotationGroup<LengthTakeoffAnnotation> }>(),
     Disconnect: emptyProps(),
     'Toggle Polar Override': emptyProps(),
     'Toggle Adders And Elevations': emptyProps(),
@@ -56,7 +68,20 @@ export const SharedGraphicalTakeoffActions = createActionGroup({
     'Annotations Loaded': props<{ annotations: UngroupedAnnotation[] }>(),
     'Set Dpi': props<{ dpi: number }>(),
     'Toggle Legend': emptyProps(),
+    'Set Pending Calibration Scale': props<{
+      pendingCalibrationScale: PendingCalibrationScale;
+    }>(),
     'Set Merge Mode': props<{ isMerged: boolean }>(),
     'Set Split Mode': props<{ isSplit: boolean }>(),
+    'Calculate Canvas View Port': emptyProps(),
+    nextDrawingViewport: props<{ nextDrawingViewport: DrawingViewport }>(),
+    'Download Active Drawing': props<{ annotations: UngroupedAnnotation[] }>(),
+    'Rename Current Drawing': emptyProps(),
+    'Display Canvas Tooltip': props<CanvasTooltipInfo>(),
+    'Select Annotations By Measurement Ids On Drawing': props<{
+      measurementIds: string[];
+      drawingId: string;
+      isExternal?: boolean;
+    }>(),
   },
 });

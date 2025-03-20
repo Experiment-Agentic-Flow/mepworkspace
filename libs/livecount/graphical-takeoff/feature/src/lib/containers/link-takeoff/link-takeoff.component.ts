@@ -9,6 +9,7 @@ import { map, take } from 'rxjs/operators';
   selector: 'mep-link-takeoff',
   templateUrl: './link-takeoff.component.html',
   styleUrls: ['./link-takeoff.component.scss'],
+  standalone: false
 })
 export class LinkTakeoffComponent {
   readonly takeoffInProgress$ = this.graphicalTakeoffApi.takeoffInProgress$;

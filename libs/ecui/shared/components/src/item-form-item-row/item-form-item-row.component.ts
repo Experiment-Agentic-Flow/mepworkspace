@@ -11,12 +11,12 @@ import {
   Cost as CostLibraryCostItem
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
-  DataType,
   DataTypeUtils,
   FieldPath,
   FormatParse,
   TranslationLanguageChanged
 } from '@hcworkspace/ecui/utils-common';
+import { DataType, AlignText } from '@hcworkspace/ecui/utils-common-model';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 //TODO: import should be start with '@hcworkspace/ecui/'
 import {
@@ -32,13 +32,14 @@ import { CostItem as EstimateCostItem } from 'libs/ecui/shared/estimates/feature
 import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { nameof } from '@hcworkspace/ecui/utils-common';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
-import { TextInputRules } from '@hcworkspace/ecui/utils-common';
-import { DataEntryMode } from '@hcworkspace/ecui/utils-common';
+import { TextInputRules, TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
+import { DataEntryMode } from  '@hcworkspace/ecui/utils-common-model';
 import { TranslocoService } from '@ngneat/transloco';
-import { DataEntryInfo, DataEntryLogic, SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TextInputLogicMode, TrackableChangeUpdate } from '@hcworkspace/ecui/ui-common';
+import { SnackbarEntryActionType, SnackbarEntryMessageType, SnackbarService, TextInputLogicMode } from '@hcworkspace/ecui/ui-common';
 import { Router } from '@angular/router';
 import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
+import { DataEntryInfo, DataEntryLogic } from '../data-entry/data-entry-logic';
 
 @Component({
   // Below [] is required as attribute directive for the component to be used as table row, and isn"t in other cases.
@@ -46,7 +47,8 @@ import { JsonPatch } from '@hcworkspace/ecui/utils-common';
   // tslint:disable-next-line: component-selector
   selector: 'item-form-item-row',
   templateUrl: './item-form-item-row.component.html',
-  styleUrls: ['./item-form-item-row.component.css']
+  styleUrls: ['./item-form-item-row.component.css'],
+  standalone: false
 })
 export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
   @Input() itemRow: ItemRow;
@@ -55,14 +57,9 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
   @Input() isEstimateItem = false; //to format estimate dialog styles
   @Output() fieldChanged = new EventEmitter<{ itemRow: ItemRow, item: Item, trackableChangeUpdate: TrackableChangeUpdate }>();
   @Output() itemRowFieldChanged = new EventEmitter<boolean>()
-  //@Output() costItemAdded = new EventEmitter<CostType>();
-  //@Output() costItemRemoved = new EventEmitter<CostType>();
   @Output() focusChanged = new EventEmitter<boolean>();
-  //@Output() wbsChanged = new EventEmitter<object>();
 
-  //public formulas: {id: string, name: string}[];
   public columnInfos: ColumnInfo[] = [];
-  //public includeJcc = true;
   public dataEntryLogics: DataEntryLogic[] = [];
   public dataEntryLogicBlocks: DataEntryLogic[][];
   public label: string;
@@ -108,11 +105,9 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
   }
 
   constructor(public itemService: CostLibraryItemService, private readonly translation: TranslocoService, private readonly _snackbarService: SnackbarService, private router: Router) {
-    //, private readonly itemRowService: ItemRowService) {
     this.label = '';
     this.iconName = '';
     this.columnInfos = [];
-    //this.irsSub = itemRowService.rowCollapsed.subscribe((data: ItemRow) => this.onRowCollapsed(data));
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
     }
 
@@ -141,7 +136,6 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
   }
 
   ngOnDestroy() {
-    //this.irsSub.unsubscribe();
     this.unsubscribeUpdated();
     this.unsubscribe.next();
     this.unsubscribe.complete();
@@ -337,24 +331,6 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
               }
             }
           } 
-          
-          // else if (entry.fieldName === nameof<Item>("takeoffUnit")) {
-          //   if (this.itemRow.collections.units && this.itemRow.item.takeoffUnit && this.itemRow.item.takeoffUnit !== "") {
-          //     //const unit = this.itemRow.collections.units.find(u => u.code === this.itemRow.item.takeoffUnit);
-          //     //if (!unit) {
-          //       //value = "";
-          //      // this.updateItem(entry.fieldName, value);
-          //     //}
-          //   }
-          // } else if (entry.fieldName === nameof<Item>("keyQuantityType")) {
-          //   if (this.itemRow.collections.keyQuantityTypes && this.itemRow.item.keyQuantityType && this.itemRow.item.keyQuantityType !== "") {
-          //     //const kqt = this.itemRow.collections.keyQuantityTypes.find(kqt => kqt.name === this.itemRow.item.keyQuantityType);
-          //     //if (!kqt) {
-          //      // value = "";
-          //     //  this.updateItem(entry.fieldName, value);
-          //    // }
-          //   }
-          // }
 
           logic = new DataEntryLogic(elementId, value, entry, this.valueChanged);
           logic.errorStateChanged = this.errorStateChanged;
@@ -387,13 +363,6 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
           } else if (entry.dataType == DataType.Boolean) {
             logic.setUpBooleanFieldComboBox(this.booleanComboBoxEntries);
           }
-          //  else if (entry.fieldName.toLowerCase() === nameof<Item>("wbs").toLowerCase()) {
-          //     // logic.setUpUnits(this.itemRow.collections.units);
-          // }
-          /*else if (entry.fieldName === nameof<Item>("description")) {
-                                  // Uncomment to compact spaces in description
-                                  logic.shouldCompactSpaces = false;
-                              }*/
         }
 
         if (logic) {
@@ -445,14 +414,6 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
         this.changeSetOfCostsForItem(selectedIds);
       }
       this.itemRowFieldChanged.emit();
-    // } else if (fieldName === ItemFieldNames.wbsTypes) {
-    //   let selectedIds: string[]; // = newValue;
-    //   if (Array.isArray(newValue)) selectedIds = newValue;
-    //   console.log('selected ids');
-    //   console.log(selectedIds);
-    //   if (selectedIds !== undefined) {
-    //     this.changeSetOfWbsForItem(selectedIds);
-    //   }
     } else {
       // regular fields
       let oldValue = FieldUtils.getFieldValue(this.item, fieldName);
@@ -530,7 +491,8 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
 
   // This only happen for cost library items
   private addItem(itemKeyFieldName: string, itemKeyValue: string) {
-    if (!(this.item instanceof CLItem)) return;
+    if (!(this.item instanceof CLItem)) 
+      return;
 
     const values = {};
     values[itemKeyFieldName] = itemKeyValue;
@@ -557,12 +519,13 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     values[nameof<ItemDto>('costs')] = costs;
 
     // gather up any assigned wbs ids
-    if (this.itemRow.item['wbses'] && this.itemRow.item['wbses'] != undefined) {
+    if (this.itemRow.item.wbsItemsByCode && this.itemRow.item.wbsItemsByCode != undefined) {
       let wbsItemIds: { [wbsTypeCode: string]: string } = {};
-      Object.keys(this.itemRow.item['wbses']).forEach(wbsTypeCode => {
-        const wbsItem = this.itemRow.item['wbses'][wbsTypeCode];
+      Object.keys(this.itemRow.item.wbsItemsByCode).forEach(wbsTypeCode => {
+        const wbsItem = this.itemRow.item.wbsItemsByCode[wbsTypeCode];
         wbsItemIds = { ...wbsItemIds, [wbsItem.wbsType.code]: wbsItem.id };
       });
+      
       values[nameof<ItemDto>('workBreakDownIds')] = wbsItemIds;
     }
 
@@ -695,17 +658,6 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     const trackableChangeUpdate = new TrackableChangeUpdate(this.itemRow.id, this.item.id, this.itemRow.typeId, fieldName);
     if (arguments.length > 1)
         trackableChangeUpdate.addFieldChange(fieldName, oldValue, newValue);
-        
-    // const values = {};
-    // // Required
-    // values['fieldName'] = fieldName;
-    // // Optional
-    // if (newValue) {
-    //   values[fieldName] = newValue;
-    // }
-    // if (oldValue) {
-    //   values['oldValue'] = oldValue;
-    // }
 
     this.fieldChanged.emit({ itemRow: this.itemRow, item: this.item, trackableChangeUpdate: trackableChangeUpdate });
   }
@@ -943,48 +895,6 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     }
   }
 
-  // changeSetOfWbsForItem(selectedIds: string[]): void {
-  //   const wbsTypes = this.itemRow.collections.wbsTypes;
-  //   const wbsTypesToAdd: string[] = [];
-  //   const wbsTypesToRemove: string[] = [];
-  //   const wbsTypesInUse: string[] = [];
-
-  //   // figure out which types are in use already
-  //   //const wbsItemsObject = this.itemRow.getWbsItemsObject();
-  //   const item = this.itemRow.item;
-  //   if (item && item.wbsItemsByCode) {
-  //     Object.keys(item.wbsItemsByCode).forEach(key => {
-  //       const wbsItem = item.wbsItemsByCode[key] as WbsItem;
-  //       const wbsHierarchy = wbsItem.wbsType.wbsHierarchy;
-  //       const wbsType = wbsTypes.firstOrDefault(ct => wbsHierarchy && ct.id === wbsHierarchy.id);
-  //       if (!wbsTypesInUse.includes(wbsType.id)) wbsTypesInUse.push(wbsType.id);
-  //     });
-  //   }    
-
-  //   // figure out which types are in the new list
-  //   // Changed to costTypes from allCostTypes
-  //   // TODO: Find out where allCostTypes comes from
-  //   const wbsTypesInSelectedList = wbsTypes.filter(wbsType => selectedIds.any(id => id === wbsType.id));
-
-  //   // now find the ones to add and the ones to remove
-  //   wbsTypes.forEach(wbsType => {
-  //     if (!wbsTypesInUse.includes(wbsType.id) && wbsTypesInSelectedList.includes(wbsType))
-  //       wbsTypesToAdd.push(wbsType.id);
-
-  //     if (wbsTypesInUse.includes(wbsType.id) && !wbsTypesInSelectedList.includes(wbsType))
-  //       wbsTypesToRemove.push(wbsType.id);
-  //   });
-  //   let wbsIds: { [wbsTypeCode: string]: string } = {};
-  //   if (wbsTypesToAdd) {
-  //     wbsTypesToAdd.forEach(x => {
-  //       const wbsTypeCode = this.itemRow.collections.wbsTypes.firstOrDefault(item => item.id === x).code;
-  //       wbsIds = { ...wbsIds, [wbsTypeCode]: x };
-  //     });
-  //   }
-  //   const wbsChanges = { wbsAdded: wbsIds, wbsRemoved: wbsTypesToRemove };
-  //   this.wbsChanged.emit(wbsChanges);
-  // }
-
   costItemAdd(costType: CostType) {
     const costCenters = this.costCentersOrNotArray();
     if (!(this.itemRow.item instanceof CLItem)) this.updateOnCostItemAdd(costType, costCenters);
@@ -1126,15 +1036,6 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     return costCenters;
   }
 
-  //use this if formulas are combo box instead of autocomplete
-  // setupFormulaLogic(formulaLogic: DataEntryLogic) {
-  //     if (formulaLogic && formulaLogic.dataEntryInfo.dataEntryMode === DataEntryMode.ComboBox) {
-  //         formulaLogic.comboBoxSelectedId = this.item.formulaId;
-  //         formulaLogic.comboBoxSource = this.itemRow.collections.formulas;
-  //         formulaLogic.disabled = false;
-  //     }
-  // }
-
   // TODO: move this elsewhere
   defaultValueFromDataType(dataType: DataType): any {
     let result: any = '';
@@ -1149,23 +1050,13 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
 
     return result;
   }
-  /*
-      private irsSub: Subscription;
-
-      private onRowCollapsed(itemRow: ItemRow) {
-          if (itemRow && this.itemRow && itemRow === this.itemRow){
-              this.initFromInputs();
-              this.itemRowService.clearCollapsedRow();
-          }
-      }
-  */
 }
 
 interface ColumnInfo {
   fieldName: string;
   fieldDisplayName: string;
   dataType: DataType;
-  align: string;
+  align: AlignText;
   width: number;
   format: string;
   dataEntryMode: DataEntryMode;
@@ -1362,16 +1253,6 @@ class ItemFormRowColumns {
       width: 100,
       dataEntryMode: DataEntryMode.ComboBox
     },
-
-    // {
-    //   fieldDisplayName: 'WBS',
-    //   fieldName: ItemFieldNames.wbsTypes,
-    //   dataType: DataType.Object,
-    //   format: '',
-    //   align: 'left',
-    //   width: '19%',
-    //   dataEntryMode: DataEntryMode.CheckboxComboBox
-    // }
   ];
 
   //static columnInfos: Map<string, object>;
