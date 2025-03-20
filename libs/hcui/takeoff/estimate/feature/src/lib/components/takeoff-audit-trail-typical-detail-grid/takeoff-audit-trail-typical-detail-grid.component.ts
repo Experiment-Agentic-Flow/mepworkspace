@@ -30,7 +30,7 @@ export class TakeoffAuditTrailTypicalDetailGridComponent implements OnInit, OnDe
   dataLoaded = false;
   wbsTreeActiveNodesDictionary: { [key: string]: WbsNode[] } = {};
   estimateWbsTrees: WorkBreakdownTree[] = [];
-  selectedWbsCategoryName: string;
+  selectedWbsCategoryName: string = '';
 
   constructor(
     private gridConfig: TakeoffAuditTrailTypicalDetailGridConfig,
