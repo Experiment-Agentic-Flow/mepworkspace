@@ -1,4 +1,5 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, Signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { MatListModule } from '@angular/material/list';
 import { MatSidenavModule } from '@angular/material/sidenav';
@@ -44,15 +45,19 @@ defineCustomElements();
     provideUiConfig(...providerUiConfig)
   ]
 })
-export class DistributionBoardComponent implements OnInit {
+export class DistributionBoardComponent {
 
   projectId: string;
   dbId: string;
   distributionBoard: ViewDistributionBoard;
   isLoaded$: Observable<boolean>;
   isApplying$: Observable<boolean>;
-  isApplyEnabled$: Observable<boolean>;
 
+  hasDetailsValidationErrorsSignal: Signal<boolean>;
+  hasBoardLoadingMethodValidationErrorsSignal: Signal<boolean>;
+
+  isApplyEnabledSignal: Signal<Boolean>;
+  
   /**
    *
    */
@@ -67,7 +72,11 @@ export class DistributionBoardComponent implements OnInit {
     this.distributionBoard = {} as ViewDistributionBoard;
     this.isLoaded$ = distributionBoardFacade.isLoaded$;
     this.isApplying$ = distributionBoardFacade.applying$;
-    this.isApplyEnabled$ = distributionBoardFacade.applyEnabled$;
+
+    this.hasDetailsValidationErrorsSignal = distributionBoardFacade.hasDetailsValidationErrorsSignal;
+    this.hasBoardLoadingMethodValidationErrorsSignal = distributionBoardFacade.hasBoardLoadingMethodValidationErrorsSignal;
+    
+    this.isApplyEnabledSignal = distributionBoardFacade.isApplyEnabledSignal;
 
     translocoService.setFallbackLangForMissingTranslation({ fallbackLang: 'en' });
     translocoService.setDefaultLang('en');
@@ -84,12 +93,10 @@ export class DistributionBoardComponent implements OnInit {
     if(configKey.length > 0){
       this.uiConfigReaderService.setClientConfiguration(configKey);
     }
-  }
 
-  ngOnInit(): void {
     this.distributionBoardFacade.getDbOptions(this.projectId, this.dbId);
-    this.distributionBoardFacade.distributionBoard$.pipe().subscribe(db => {
-      if (db !== null && db !== undefined) {
+    this.distributionBoardFacade.distributionBoard$.pipe(takeUntilDestroyed()).subscribe(db => {
+      if (db) {
         this.distributionBoard = db;
       }
     });
