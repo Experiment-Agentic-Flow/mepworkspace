@@ -1,8 +1,8 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { StateService } from '../../../application-services/state.service';
-import { BehaviorSubject, combineLatest } from 'rxjs';
-import { filter, map, take, withLatestFrom } from 'rxjs/operators';
-import { ConnectFileOrFolderItem, FILE_TYPE, FOLDER_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
+import { BehaviorSubject, combineLatest, concat, Observable, of } from 'rxjs';
+import { catchError, filter, map, shareReplay, take, withLatestFrom } from 'rxjs/operators';
+import { ConnectFileOrFolderItem, FILE_TYPE, FileOrFolderSelectionDisabledInfo, FOLDER_TYPE } from '@hcworkspace/shared/estimating/drawings/model';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ModelsFacade, ModelsService } from '@hcworkspace/livecount/models/data-access';
 import { MODEL_3D_ACCEPTED_FILE_EXTENSIONS } from '@hcworkspace/livecount/models/model';
@@ -12,6 +12,8 @@ import {
 } from '@hcworkspace/shared/platform/project-files/util';
 import { TranslocoService } from '@ngneat/transloco';
 import { featureScopeName } from '../../../transloco.scope';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
+import { FileProcessingStatus, ProcessedStatusCode } from '@hcworkspace/shared/platform/projects/model';
 
 @Component({
   selector: 'mep-select-model',
@@ -41,6 +43,8 @@ export class SelectModelComponent {
   selectedCustomerId: string;
   rootFolderId: string;
   fileName: string;
+  private readonly modelSelectionDisabledFileTooltip =
+    this.translocoService.translate(`${featureScopeName}.modelSelectionDisabledFileTooltip`);
 
   readonly modelsFilesOrFolders$ = combineLatest([
     this.stateService.filesAndFolders$,
@@ -61,14 +65,20 @@ export class SelectModelComponent {
       };
       fileOrFolderItems.push(rootFolder);
 
-      const itemsFilteredByExtension = fileOrFolderItems.filter((fileOrFolder) => {
-        if (fileOrFolder.type === FILE_TYPE) {
-          const extensionOfFile = fileOrFolder.name.split('.').pop().toLowerCase();
-          return MODEL_3D_ACCEPTED_FILE_EXTENSIONS.includes(extensionOfFile);
+      const itemsFilteredByExtension = fileOrFolderItems.reduce((acc, fileOrFolder) => {
+        if (fileOrFolder.type === FOLDER_TYPE) {
+          acc.push(fileOrFolder)
         } else {
-          return true;
+          const extensionOfFile = fileOrFolder.name.split('.').pop().toLowerCase();
+          if(MODEL_3D_ACCEPTED_FILE_EXTENSIONS.includes(extensionOfFile)) {
+            acc.push({
+              ...fileOrFolder,
+              selectionDisabled$: this.initializeSelectionDisabledObservable(fileOrFolder)
+            })
+          }
         }
-      });
+        return acc;
+      }, [] as ConnectFileOrFolderItem[]);
 
       return excludeFilesAndEmptyFoldersAndSortByName(itemsFilteredByExtension);
     })
@@ -78,7 +88,8 @@ export class SelectModelComponent {
     private readonly stateService: StateService,
     private readonly modelsService: ModelsService,
     private translocoService: TranslocoService,
-    private modelsFacade: ModelsFacade
+    private modelsFacade: ModelsFacade,
+    private readonly projectsApi: ProjectsApi
   ) {
     this.fileName = this.translocoService.translate(`${featureScopeName}.newModelList.modelName`);
 
@@ -96,6 +107,24 @@ export class SelectModelComponent {
       this.stateService.getFilesAndFolders();
       this.rootFolderId = selectedProject.rootId;
     });
+  }
+
+  private initializeSelectionDisabledObservable(fileOrFolder: ConnectFileOrFolderItem): Observable<FileOrFolderSelectionDisabledInfo> {
+    return concat(
+      of({ disabled: true }),
+      this.projectsApi.getFileProcessingStatus(fileOrFolder.id, 'trb')
+      .pipe(
+        catchError(() => of({ fileId: fileOrFolder.id, status: -1 } as FileProcessingStatus)),
+        map(fileStatusInfo => {
+          const shouldDisable = fileStatusInfo.status !== ProcessedStatusCode;
+
+          return {
+            disabled: shouldDisable,
+            disabledReason: shouldDisable ? this.modelSelectionDisabledFileTooltip : '',
+          };
+        })
+      )
+    ).pipe(shareReplay(1));
   }
 
   onFileSelectionChanged(files: ConnectFileOrFolderItem[]) {

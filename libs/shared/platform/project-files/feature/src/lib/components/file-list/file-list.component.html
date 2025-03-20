@@ -4,7 +4,7 @@
       <input
         id="all-files-checkbox"
         type="checkbox"
-        [checked]="allActiveFilesSelected"
+        [checked]="allActiveFilesSelected()"
         (change)="toggleAllActiveFilesSelection()"
       />
     }
@@ -23,7 +23,7 @@
     </div>
   } @else {
     <dx-scroll-view>
-      <div class="active-file" *ngFor="let file of activeFiles">
+      <div class="active-file" *ngFor="let file of activeFiles()">
         <label class="file-item-label">
           @if (multiSelectionEnabled) {
             <input
@@ -31,6 +31,7 @@
               type="checkbox"
               [checked]="file.selected"
               (change)="fileSelectionChanged(file)"
+              [disabled]="(file.selectionDisabled$ | async)?.disabled"
             />
           } @else {
             <input
@@ -41,14 +42,34 @@
               [value]="file.id"
               [checked]="file.selected"
               (change)="fileSelectionChanged(file)"
+              [disabled]="(file.selectionDisabled$ | async)?.disabled"
             />
           }
           <span class="activeFileName">{{ file.name }}</span>
+          
         </label>
 
         @if (file.isAdded) {
           <div class="addedLabel">{{ t('newFileList.added') }}</div>
         }
+
+        <ng-container *ngIf="file.selectionDisabled$ | async as disabledData">
+          <div *ngIf="disabledData?.disabled && disabledData?.disabledReason">
+            <i id="warning-icon{{file.id}}" class="modus-icons" tooltip="">alert_outlined</i>
+            <dx-tooltip
+              target="#warning-icon{{file.id}}"
+              showEvent="mouseenter"
+              hideEvent="mouseleave"
+              [hideOnOutsideClick]="false"
+              position="top">
+              <div *dxTemplate="let data of 'content'" class="tooltip-wrapper">
+                <span>
+                  {{ disabledData.disabledReason }}
+                </span>
+              </div>
+            </dx-tooltip>
+          </div>
+        </ng-container>
       </div>
     </dx-scroll-view>
   }
