@@ -863,6 +863,7 @@
   "changeHistory": {
     "estimate": "nl - Estimate",
     "item": "nl - Item",
+    "wbsItem": "nl - WBS Item",
     "filterByField": "nl - Filter by field",
     "recalculatedChanges": "nl - Recalculated Changes",
     "changes": "nl - Changes",
