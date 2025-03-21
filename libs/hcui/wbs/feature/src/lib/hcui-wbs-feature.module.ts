@@ -34,6 +34,8 @@ import { EstimateTagsComponent } from './containers/estimate-tags/estimate-tags.
 import { EstimateWbsBreadcrumbResolver } from './services/estimate-wbs-breadcrumb.resolver';
 import { canActivateEstimateWbs } from './services/estimate-wbs.guard';
 import { HcuiWbsDataAccessModule } from '@hcworkspace/hcui/wbs/data-access';
+import { WbsTagSelectComponent } from './components/wbs-tag-select/wbs-tag-select.component';
+import { WbsTagSelectCellTemplateComponent } from './components/templates/wbs-tag-select-cell-template/wbs-tag-select-cell-template.component';
 
 export const companyWbsRoutes: Route[] = [
   {
@@ -147,6 +149,8 @@ export const estimateWbsRoutes: Route[] = [
     SharedUserInterfaceMepSliderPanelModule,
     SharedLegacyUiModule,
     SharedUserInterfaceMepChipsModule,
+    WbsTagSelectComponent,
+    WbsTagSelectCellTemplateComponent
   ],
   declarations: [
     WbsExtendedSelectionComponent,

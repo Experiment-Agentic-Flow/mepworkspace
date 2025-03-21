@@ -1,9 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { MockModule } from 'ng-mocks';
-import { ManageAnnotationLayersGridConfig } from './manage-annotation-layer.grid.config';
 import { ManageAnnotationLayersGridColumnDefinition } from './manage-annotation-layer.column.definition';
+import { ManageAnnotationLayersGridConfig } from './manage-annotation-layer.grid.config';
 
 describe('ManageAnnotationLayersGridConfig', () => {
   const ColumnDefinitionMock = {
@@ -17,13 +15,13 @@ describe('ManageAnnotationLayersGridConfig', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [MockModule(NgSelectModule), 
+      imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [

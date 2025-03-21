@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from "@angular/router/testing";
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper";
+import { TestHelper } from '../../../test-helper';
 
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -67,7 +67,7 @@ describe(FilterComboBoxComponent.name, () => {
 
         const elem = helper.getById(`${component.id}-filter${i}-text`);
         expect(elem).toBeDefined();
-        expect(elem.innerText).toBe(component.filterSource.source[i].name);
+        expect(elem.innerHTML).toBe(component.filterSource.source[i].name);
       }
 
     });
@@ -89,7 +89,7 @@ describe(FilterComboBoxComponent.name, () => {
       component.openDropDown();
       fixture.detectChanges();
 
-      const spy = spyOn(component.searchFilter, 'emit').and.callThrough();
+      const spy = jest.spyOn(component.searchFilter, 'emit');
       component.filterData();
       expect(spy).toHaveBeenCalled();
       item.checked = false;
@@ -123,7 +123,7 @@ describe(FilterComboBoxComponent.name, () => {
 
     it("can check onKeyUpFilterChecked2", () => {
       const event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as unknown as MouseEvent;
-      spyOn(event, 'stopPropagation');
+      jest.spyOn(event, 'stopPropagation');
       component.onClickEvent(event);
       expect(event.stopPropagation).toHaveBeenCalled();
     });

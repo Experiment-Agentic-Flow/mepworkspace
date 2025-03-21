@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from "@angular/router/testing";
 // tslint:disable-next-line: nx-enforce-module-boundaries
-import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper";
+import { TestHelper } from '../../../test-helper';
 
 import { SimpleChange } from '@angular/core';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -71,7 +71,7 @@ describe(FilterComponent.name, () => {
 
       const elem = helper.getById("fcb0-text");
       expect(elem).toBeDefined();
-      expect(elem.innerText).toBe(data1.displayName);
+      expect(elem.innerHTML).toBe(data1.displayName);
     });
 
     it("can search", () => {
