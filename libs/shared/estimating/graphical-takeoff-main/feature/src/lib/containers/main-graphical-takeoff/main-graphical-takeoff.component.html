@@ -37,6 +37,8 @@
   <mep-canvas-layout
     [leftPanelTitle]="leftCanvasPanelTitleText()"
     (leftPanelClose)="closeLeftCanvasPanel()"
+    [rightPanelTitle]="rightNavigationContext()?.title"
+    (rightPanelClose)="closeRightCanvasPanel()"
     [isBottomPanelOpen]="isMeasurementSummaryOpen()"
   >
     <mep-drawings-list-panel
@@ -60,6 +62,11 @@
       leftCanvasPanel
       *ngIf="leftNavigationContext().type === LeftNavigationType.Debug"
     ></mep-debug-tool-panel>
+
+    <ng-container
+      *ngTemplateOutlet="rightNavigationContext()?.templateRef"
+      ngProjectAs="[rightCanvasPanel]"
+    ></ng-container>
 
     <mep-found-scale-ai-notification [activeDrawing]="activeDrawing"> </mep-found-scale-ai-notification>
 
@@ -110,7 +117,8 @@
     >
     </mep-infographic>
 
-    <mep-canvas-navigation-toolbar id="sidePanelToolbar"></mep-canvas-navigation-toolbar>
+    <mep-canvas-navigation-toolbar id="canvasNavigationToolbar"></mep-canvas-navigation-toolbar>
+    <mep-canvas-workflow-toolbar id="canvasWorkflowToolbar"></mep-canvas-workflow-toolbar>
 
     <mep-hover-panel
       [display]="displayHoverPanel"
@@ -134,6 +142,10 @@
 -->
 <ng-container>
   <mep-gt-keyboard-shortcuts [dataSource]="keyboardShortcutsDataSource$ | async"></mep-gt-keyboard-shortcuts>
+
+  <ng-template #manageLayersPanelTemplate>
+    <mep-manage-annotation-layer></mep-manage-annotation-layer>
+  </ng-template>
 
   <mep-rename-drawing-popup
     containerElement="mep-toolbar-buttons button[data-test-id='canvasRenameCurrentDrawing']"

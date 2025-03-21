@@ -1,4 +1,4 @@
-import { Signal } from '@angular/core';
+import { Signal, WritableSignal } from '@angular/core';
 import { AnnotationGroupType, CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import {
@@ -7,6 +7,7 @@ import {
   FabricWorkspaceAnnotation,
   LeftNavigationContext,
   MultiPageRunInfo,
+  RightNavigationContext,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Observable } from 'rxjs';
 
@@ -132,10 +133,12 @@ export abstract class SharedGraphicalTakeoffApi {
    */
   abstract readonly workspaceToCreate: Signal<WorkspaceToCreate>;
 
-  /**
-   * Emits the current value of the left navigation context.
-   */
   abstract readonly leftNavigationContext: Signal<LeftNavigationContext>;
+
+  /**
+   * The currently open right canvas panel. `undefined` if no panel is open.
+   */
+  abstract readonly rightNavigationContext: Signal<RightNavigationContext>;
 
   /**
    * Sets the active canvas tool.
@@ -238,6 +241,19 @@ export abstract class SharedGraphicalTakeoffApi {
   abstract resetWorkspaceToCreate(): void;
 
   abstract toggleLeftNavigation(leftNavigationContext: LeftNavigationContext): void;
+
+  /**
+   * Use this to display a component in the right canvas panel. Only one such component can be displayed at a time.
+   * If a component is already displayed, this will close it.
+   */
+  abstract setRightNavigation(rightNavigationContext: RightNavigationContext): void;
+
+  /**
+   * Use this to close the right canvas panel.
+   * @param idOfNavToClose The id of the navigation to close. If provided, it will only close it if this specific
+   * panel, otherwise it will close any open panel.
+   */
+  abstract closeRightNavigation(idOfNavToClose?: string): void;
 }
 
 /**

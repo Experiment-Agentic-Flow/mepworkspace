@@ -1,5 +1,5 @@
 import { effect, Injectable } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import {
   LayerTemplateToCreate,
@@ -23,7 +23,8 @@ export class LayersFacade {
   activeLayers$ = this.store.pipe(select(layersQuery.getActiveLayers));
   layers$ = this.store.pipe(select(layersQuery.getAllSortedLayers));
   isCreateOrEditLayerPopupVisible$ = this.store.select(layersQuery.isCreateOrEditLayerPopupVisible);
-  isManageLayersVisible$ = this.store.select(layersQuery.isManageLayersVisible);
+  isManageLayersVisible = this.store.selectSignal(layersQuery.isManageLayersVisible);
+  isManageLayersVisible$ = toObservable(this.isManageLayersVisible);
   isLayerSaveInProgress$ = this.store.select(layersQuery.isLayerSaveInProgress);
   isBusy$ = this.store.select(layersQuery.isBusy);
   IsDisableDeleteOrEdit$ = this.store.select(layersQuery.IsDisableDeleteOrEdit);

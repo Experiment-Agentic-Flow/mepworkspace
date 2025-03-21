@@ -1,11 +1,11 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Component, computed, effect, EventEmitter, Output } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { Observable, Subject, combineLatest } from 'rxjs';
-import { filter, map, takeUntil } from 'rxjs/operators';
+import { combineLatest, Observable } from 'rxjs';
+import { filter, map } from 'rxjs/operators';
 import { AutocountFeatureFlags } from '../../../../../autocount-feature-flags';
 import { AutocountImageService } from '../../application-services/autocount-image.service';
 import { SearchResultService } from '../../application-services/search-result.service';
@@ -19,27 +19,29 @@ export const AUTOCOUNT_POLL_INTERVAL_MS = 4000;
   styleUrls: ['./autocount-side-panel.component.scss'],
   standalone: false,
 })
-export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
-  @Input() isOpen: boolean;
-
+export class AutoCountSidePanelComponent {
   @Output() autoCountPanelCancelled = new EventEmitter();
   @Output() showAutoCountSearchResult = new EventEmitter<{ searchId: string; subSearchId?: string }>();
   @Output() newSearchClicked = new EventEmitter();
   @Output() repeatSearchClicked = new EventEmitter();
-  private url: string;
-  private reloadTimeoutId = -1;
+
   patternDataUrls = [];
   private drawingRotation: number;
 
-  private readonly unsubscribe = new Subject<void>();
-
-  searchResults$: Observable<SearchResult[]>;
-  automatedSearchResults: SearchResult[] = [];
-  customSearchResults: SearchResult[] = [];
+  readonly searches = this.autocountFacade.activeDrawingSearches;
+  readonly automatedSearchResults = computed(() => {
+    return (
+      this.searches()
+        ?.filter((search) => Boolean(search?.isAutomated))
+        .sort((a, b) => (a.name || '').localeCompare(b.name || '')) || []
+    );
+  });
+  readonly customSearchResults = computed(() => {
+    return this.searches()?.filter((search) => !Boolean(search?.isAutomated)) || [];
+  });
   doneAndRepeatableSearches$: Observable<SearchResult[]>;
   targetDrawings$: Observable<Drawing[]>;
   selectedSearches: SearchResult[] = [];
-  searches: SearchResult[] = [];
   enableAISymbolSuggestion = this.featureFlagsApi.getFlagStatus(
     AutocountFeatureFlags.TruEst_LC_2DCanvas_AISymbolSuggestion
   )();
@@ -51,19 +53,6 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
     private searchResultService: SearchResultService,
     private stateService: StateService
   ) {
-    this.searchResults$ = this.autocountFacade.activeDrawingSearches$;
-
-    this.autocountFacade.activeDrawingSearches$.pipe(takeUntilDestroyed()).subscribe((searches) => {
-      this.automatedSearchResults = Array.isArray(searches)
-        ? searches
-            .filter((search) => Boolean(search?.isAutomated))
-            .sort((a, b) => (a.name || '').localeCompare(b.name || ''))
-        : [];
-      this.customSearchResults = Array.isArray(searches)
-        ? searches.filter((search) => !Boolean(search?.isAutomated))
-        : [];
-    });
-
     this.doneAndRepeatableSearches$ = this.autocountFacade.activeDrawingSearches$.pipe(
       map((searches) => searches?.filter((search) => search && search.isDone && search.isRepeatable))
     );
@@ -74,81 +63,28 @@ export class AutoCountSidePanelComponent implements OnInit, OnDestroy {
         allActiveDrawings.filter((d) => d.isDigitalDrawing && d.id !== activeDrawing.id)
       )
     );
-  }
 
-  ngOnDestroy(): void {
-    this.unsubscribe.next();
-  }
-
-  ngOnInit(): void {
-    this.stateService.activeDrawing$.pipe(takeUntil(this.unsubscribe)).subscribe((drawing) => {
+    this.stateService.activeDrawing$.pipe(takeUntilDestroyed()).subscribe((drawing) => {
       this.drawingRotation = drawing?.rotation ?? 0;
-      this.generatePatternDataUrlForAllSearches(this.searches, drawing?.pngPath);
-      const url = drawing?.pngPath;
-      if (url === this.url) {
-        return;
-      }
-
-      this.url = url;
-      this.autocountFacade.loadSearchResults(this.url);
     });
 
-    this.searchResults$.pipe(takeUntil(this.unsubscribe)).subscribe((searches) => {
-      this.searches = searches;
-      this.generatePatternDataUrlForAllSearches(this.searches, this.url);
-
-      this.reloadPendingSearches(searches);
-      this.restoreSelectedItems(searches);
+    effect(() => {
+      const searches = this.searches();
+      if (Array.isArray(searches) && searches.length > 0) {
+        searches.forEach((search) => this.generatePatternDataUrl(search, undefined));
+      }
     });
-  }
 
-  private generatePatternDataUrlForAllSearches(searches: SearchResult[], url: string) {
-    if (Array.isArray(searches) && searches.length > 0 && searches[0].url === url) {
-      searches.forEach((search) => this.generatePatternDataUrl(search, undefined));
-    }
-  }
-
-  private reloadPendingSearches(searches: SearchResult[]) {
-    if (!Array.isArray(searches)) {
-      return;
-    }
-
-    const anyPending = searches.some((search) => {
-      if (!search) {
-        return false;
-      }
-
-      if (!search.isAbandoned && !search.isDone) {
-        return true;
-      }
-
-      return search.subSearches?.some((subSearch) => !subSearch.isAbandoned && !subSearch.isDone);
-    });
-    if (!anyPending) {
-      return;
-    }
-
-    const url = this.url;
-
-    window.clearTimeout(this.reloadTimeoutId);
-    this.reloadTimeoutId = window.setTimeout(() => {
-      if (this.url !== url) {
-        // drawing changed
-        return;
-      }
-
-      this.autocountFacade.loadSearchResults(url);
-    }, AUTOCOUNT_POLL_INTERVAL_MS);
-  }
-
-  private restoreSelectedItems(searches: SearchResult[]) {
-    const selectedItemsClone = [...this.selectedSearches];
-    this.selectedSearches = [];
-    selectedItemsClone.forEach((item) => {
-      const searchResult = searches.find((result) => result.searchId === item.searchId);
-      if (searchResult) {
-        this.selectedSearches.push(searchResult);
-      }
+    effect(() => {
+      const searches = this.searches();
+      const selectedItemsClone = [...this.selectedSearches];
+      this.selectedSearches = [];
+      selectedItemsClone.forEach((item) => {
+        const searchResult = searches.find((result) => result.searchId === item.searchId);
+        if (searchResult) {
+          this.selectedSearches.push(searchResult);
+        }
+      });
     });
   }
 
