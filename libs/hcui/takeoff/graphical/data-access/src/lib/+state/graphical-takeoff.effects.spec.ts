@@ -638,7 +638,10 @@ describe('GraphicalTakeoffEffects', () => {
       );
     });
 
-    it('should dispatch GraphicalTakeoffActions.updateTakeoffSuccess when TakeoffOrchestratorEvents.updateTakeoffCompleted is catch in the effect', () => {
+    it('should dispatch GraphicalTakeoffActions.updateTakeoffSuccess when TakeoffOrchestratorEvents.updateTakeoffSuccess is catch in the effect', () => {
+      const toastService = TestBed.inject(MepToastService);
+      toastService.success = jest.fn(() => 'success');
+
       const annotationGroup: AnnotationGroup = {
         id: 'test-group-id',
         annotations: [],
@@ -656,7 +659,7 @@ describe('GraphicalTakeoffEffects', () => {
       ];
 
       actions$ = hot('a', {
-        a: TakeoffOrchestratorEvents.updateTakeoffCompleted(annotationGroupsSaveObject),
+        a: TakeoffOrchestratorEvents.updateTakeoffSuccess(annotationGroupsSaveObject),
       });
 
       const effects = TestBed.inject(GraphicalTakeoffEffects);
@@ -665,23 +668,17 @@ describe('GraphicalTakeoffEffects', () => {
           a: GraphicalTakeoffActions.updateTakeoffSuccess(),
         })
       );
+      expect(toastService.success).toHaveBeenCalledTimes(1);
     });
 
     it('should dispatch GraphicalTakeoffActions.updateTakeoffFailed when TakeoffOrchestratorEvents.updateTakeoffFailed is catch in the effect', () => {
-      const annotationGroups: AnnotationGroup[] = [
-        {
-          id: 'test-group-id',
-          annotations: [],
-          drawingId: 'test-drawing-id',
-          estimateId: 'test-estimate-id',
-          estimateLineItemId: 'test-line-item-id',
-        },
-      ] as AnnotationGroup[];
+      const toastService = TestBed.inject(MepToastService);
+      toastService.error = jest.fn(() => 'error');
+
+      const error = { errorMessage: 'test-error-message' };
 
       actions$ = hot('a', {
-        a: TakeoffOrchestratorEvents.updateTakeoffFailed({
-          updateErrorInformation: { errorMessage: 'test-error-message', annotationGroups: annotationGroups },
-        }),
+        a: TakeoffOrchestratorEvents.updateTakeoffFailed(error),
       });
 
       const effects = TestBed.inject(GraphicalTakeoffEffects);
@@ -690,6 +687,7 @@ describe('GraphicalTakeoffEffects', () => {
           a: GraphicalTakeoffActions.updateTakeoffFailed(),
         })
       );
+      expect(toastService.error).toHaveBeenCalledTimes(1);
     });
   });
 });

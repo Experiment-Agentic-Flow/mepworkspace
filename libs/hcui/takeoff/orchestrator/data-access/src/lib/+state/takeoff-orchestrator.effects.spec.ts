@@ -458,7 +458,7 @@ describe('TakeoffOrchestratorEffects', () => {
       );
     });
 
-    it('should start hub, handle "UpdateTakeoffCompleted" event and dispatch updateTakeoffSuccess action and updateTakeoffCompleted event', () => {
+    it('should start hub, handle "UpdateTakeoffCompleted" event and dispatch updateTakeoffSuccess action and updateTakeoffSuccess event', () => {
       const updateResultInformation = {
         success: true,
         annotationUpdates: [
@@ -510,23 +510,14 @@ describe('TakeoffOrchestratorEffects', () => {
       expect(takeoffOrchestratorEffect.listenToTakeoffEvents$).toBeObservable(
         hot('(abc|)', {
           a: TakeoffOrchestratorActions.updateTakeoffSuccess({ updateInformation: updateResultInformation }),
-          b: TakeoffOrchestratorEvents.updateTakeoffCompleted(annotationGroupSaveObject),
+          b: TakeoffOrchestratorEvents.updateTakeoffSuccess(annotationGroupSaveObject),
           c: { type: 'fake-startSignalRHub', hub },
         })
       );
     });
 
     it('should start hub, handle "UpdateTakeoffError" event and dispatch updateTakeoffFailed action and updateTakeoffFailed event', () => {
-      const updateErrorInformation = {
-        errorMessage: 'Error message',
-        annotationUpdates: [
-          {
-            id: 'annotationGroupId',
-            estimateId: 'estimateId',
-            estimateLineItemId: 'estimateLineItemId',
-          } as AnnotationGroup,
-        ],
-      };
+      const error = { errorMessage: 'Error message' };
 
       const hub: any = {
         on: jest.fn(),
@@ -534,7 +525,7 @@ describe('TakeoffOrchestratorEffects', () => {
 
       hub.on.mockImplementation((eventName) => {
         if (eventName === 'UpdateTakeoffError') {
-          return of(updateErrorInformation);
+          return of(error);
         } else {
           return EMPTY;
         }
@@ -559,8 +550,8 @@ describe('TakeoffOrchestratorEffects', () => {
 
       expect(takeoffOrchestratorEffect.listenToTakeoffEvents$).toBeObservable(
         hot('(abc|)', {
-          a: TakeoffOrchestratorActions.updateTakeoffFailed({ updateErrorInformation: updateErrorInformation }),
-          b: TakeoffOrchestratorEvents.updateTakeoffFailed({ updateErrorInformation: updateErrorInformation }),
+          a: TakeoffOrchestratorActions.updateTakeoffFailed(error),
+          b: TakeoffOrchestratorEvents.updateTakeoffFailed(error),
           c: { type: 'fake-startSignalRHub', hub },
         })
       );
@@ -1239,19 +1230,17 @@ describe('TakeoffOrchestratorEffects', () => {
       });
 
       const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
-      const errorMessage = <any>{ message: 'Server error' };
+      const error = { errorMessage: 'Server error' };
       const serviceSpy = jest
         .spyOn(takeoffOrchestratorService, 'updateTakeoff')
-        .mockReturnValue(throwError(errorMessage));
+        .mockReturnValue(throwError(error));
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
 
       expect(effect.updateTakeoff$).toBeObservable(
         hot('(ab)', {
-          a: TakeoffOrchestratorActions.updateTakeoffFailed({
-            updateErrorInformation: errorMessage,
-          }),
-          b: TakeoffOrchestratorEvents.updateTakeoffFailed({ updateErrorInformation: errorMessage }),
+          a: TakeoffOrchestratorActions.updateTakeoffFailed(error),
+          b: TakeoffOrchestratorEvents.updateTakeoffFailed(error),
         })
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);

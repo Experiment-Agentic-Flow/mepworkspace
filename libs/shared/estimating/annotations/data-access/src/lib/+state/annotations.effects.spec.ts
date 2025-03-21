@@ -2518,7 +2518,7 @@ describe('AnnotationsEffects', () => {
   });
 
   describe('updateAnnotationGroupsUpdateTakeoffSagaSuccess$', () => {
-    it('should map updateTakeoffCompleted event to updateAnnotationGroupsUpdateTakeoffSagaSuccess action', () => {
+    it('should map updateTakeoffSuccess event to updateAnnotationGroupsUpdateTakeoffSagaSuccess action', () => {
       const annotationGroup: AnnotationGroup = {
         id: 'annotationGroup1Id',
         estimateId: 'estimate1Id',
@@ -2533,7 +2533,7 @@ describe('AnnotationsEffects', () => {
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
       actions$ = hot('a', {
-        a: TakeoffOrchestratorEvents.updateTakeoffCompleted(annotationGroupSaveObject),
+        a: TakeoffOrchestratorEvents.updateTakeoffSuccess(annotationGroupSaveObject),
       });
 
       expect(annotationsEffects.updateAnnotationGroupsUpdateTakeoffSagaSuccess$).toBeObservable(
