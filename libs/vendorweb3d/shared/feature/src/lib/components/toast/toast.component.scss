@@ -11,6 +11,7 @@
   background: $green-prog-pale;
   color: $buildable-content-primary;
   padding: 4px 32px 4px 16px;
+  border-radius: 4px;
 
   img {
     margin-right: 10px;
@@ -23,6 +24,16 @@
 
 .success-toast {
   background: $green-prog-pale;
+}
+
+.warning-toast {
+  font-size: $font-size-10;
+  line-height: 16px;
+  font-weight: $font-weight-semi-bold;
+  background-color: $yellow-prog-pale;
+  border: 1px solid $yellow-prog-dark;
+  -webkit-box-shadow: 1px 1px 1px 1px #252A2E4D;
+  box-shadow: 1px 1px 1px 1px #252A2E4D;
 }
 
 .review-link {
