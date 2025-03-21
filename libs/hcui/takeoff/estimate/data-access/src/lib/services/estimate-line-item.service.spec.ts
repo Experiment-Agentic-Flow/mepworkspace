@@ -174,7 +174,7 @@ describe('EstimateLineItemService', () => {
     subject.createAssembly(assembly).subscribe();
 
     const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-    const request = httpTestingController.expectOne(`${estimateLineItemURI}/assemblylineitem`);
+    const request = httpTestingController.expectOne(`${estimateLineItemURI}/v2/assemblylineitem`);
     expect(request.request.method).toEqual('POST');
     expect(request.request.body).toEqual(assembly);
   });
