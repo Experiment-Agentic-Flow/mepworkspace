@@ -96,7 +96,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   isMultipleDeleteEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_MultipleDeleteAuditTrail
   );
-  isExpandAssembliesEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_ExpandAssemblies);
   isTypicalsGraphicalTakeoffEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_DEV_TypicalsGraphicalTakeoff
   );
@@ -173,12 +172,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   private createGridOptions() {
-    if (this.isExpandAssembliesEnabled()) {
-      this.gridOptions.masterDetail = {
-        enabled: true,
-        template: 'expandedRowTemplate',
-      };
-    }
+    this.gridOptions.masterDetail = {
+      enabled: true,
+      template: 'expandedRowTemplate',
+    };
 
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
@@ -261,12 +258,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   }
 
   onRowPrepared(e) {
-    if (this.isExpandAssembliesEnabled()) {
-      //To remove the expand/collapse icon for non assembly rows
-      if (e.rowType === "data" && !this.isExpandableRow(e.data)) {  
-        e.rowElement.querySelector(".dx-command-expand")?.firstChild?.classList.remove("dx-datagrid-group-closed");  
-        e.rowElement.querySelector(".dx-command-expand")?.classList?.remove("dx-datagrid-expand");  
-      }
+    //To remove the expand/collapse icon for non assembly rows
+    if (e.rowType === "data" && !this.isExpandableRow(e.data)) {  
+      e.rowElement.querySelector(".dx-command-expand")?.firstChild?.classList.remove("dx-datagrid-group-closed");  
+      e.rowElement.querySelector(".dx-command-expand")?.classList?.remove("dx-datagrid-expand");  
     }
   }
 
