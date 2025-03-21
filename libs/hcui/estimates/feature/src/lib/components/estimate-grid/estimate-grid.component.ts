@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnDestroy, OnInit, computed, inject } from '@angular/core';
+import { Component, DestroyRef, Inject, OnDestroy, OnInit, computed, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
@@ -12,6 +12,8 @@ import { filter, take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
 import { TranslocoService } from '@ngneat/transloco';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 
 @Component({
   selector: 'mep-hcui-estimate-grid',
@@ -67,7 +69,9 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
     private gridConfig: EstimateGridConfig,
     private estimatesFacade: HcuiEstimatesFacade,
     private route: ActivatedRoute,
-    private stateService: StateService
+    private stateService: StateService,
+    private applicationSettingsApi: ApplicationSettingsApi,
+    @Inject(ENVIRONMENT_TYPE) private environmentType: string,
   ) {
     this.gridOptions = this.gridConfig.options;
 
@@ -220,6 +224,12 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
 
   onCopyEstimateTakeoff(estimate: Estimate) {
     this.estimatesFacade.selectEstimate(estimate.id);
+    this.estimatesFacade.setEstimateToCreateForCopy({
+      transactionId: "",
+      estimateViewModel: { id: estimate.id, name: estimate.name, industry: estimate.industry, region: this.applicationSettingsApi.applicationSettings().region } as Estimate,
+      generateNewProject: false,
+      customerForest: `MepWbsCustomerForest_${this.applicationSettingsApi.applicationSettings().tenant}_${this.environmentType}`,
+    })
     this.estimatesFacade.setIsOnCopyEstimateTakeoff(true);
   }
 

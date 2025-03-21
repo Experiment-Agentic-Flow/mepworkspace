@@ -11,8 +11,32 @@ export const startCreateEstimate = createAction(
       projectInfo?: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string };
       templateEstimateId?: string;
       customerForest: string;
-    }
+    };
   }>()
+);
+
+export const setEstimateToCreateForCopy = createAction(
+  '[Estimates] Set Estimate To Create For Copy',
+  props<{
+    estimateToCreate: {
+      transactionId: string;
+      estimateViewModel: Estimate;
+      generateNewProject: boolean;
+      projectInfo?: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string };
+      templateEstimateId?: string;
+      customerForest: string;
+    };
+  }>()
+);
+
+export const createEstimateWithTakeoffSuccess = createAction(
+  '[Estimates] Create Estimate With Takeoff Success',
+  props<{ createEstimateInformation: { success: boolean; estimate?: Estimate; errorMessage?: string } }>()
+);
+
+export const createEstimateWithTakeoffFailed = createAction(
+  '[Estimates] Create Estimate With Takeoff Failed',
+  props<{ createEstimateInformation: { success: boolean; estimate?: Estimate; errorMessage?: string } }>()
 );
 
 export const clearEstimateToCreate = createAction('[Estimates] Clear Estimate To Create');
@@ -66,11 +90,8 @@ export const setIsInvalidMcaaToken = createAction(
   props<{ invalid: boolean }>()
 );
 
-export const startCopyEstimateTakeoff = createAction(
-  '[Estimates] Start Copy Estimate Takeoff')
+export const startCopyEstimateTakeoff = createAction('[Estimates] Start Copy Estimate Takeoff');
 
-export const copyEstimateTakeoffSuccess = createAction(
-  '[Estimates] Copy Estimate Takeoff Success');
+export const copyEstimateTakeoffSuccess = createAction('[Estimates] Copy Estimate Takeoff Success');
 
-export const copyEstimateTakeoffFailed  = createAction('[Estimates] Copy Estimate Takeoff Failed');
-
+export const copyEstimateTakeoffFailed = createAction('[Estimates] Copy Estimate Takeoff Failed');
