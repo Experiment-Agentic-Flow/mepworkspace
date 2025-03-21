@@ -28,6 +28,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
     private GraphicalTakeoffAnnotationSidePanelHelper _graphicalTakeoffAnnotationSidePanelHelper;
+    private bool _isMetric;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private LengthHelper _lengthHelper;
     private ManualCountHelper _manualCountHelper;
@@ -64,7 +65,8 @@ namespace liveCount_e2e.Steps.MeasurementSummary
      LengthHelper lengthHelper,
      ManualCountHelper manualCountHelper,
      WaitHelper waitHelper,
-     MeasurementSummaryHelper measurementSummaryHelper
+     MeasurementSummaryHelper measurementSummaryHelper,
+     ScenarioContext scenarioContext
      )
     {
       _areaHelper = areaHelper;
@@ -84,6 +86,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       _manualCountHelper = manualCountHelper;
       _waitHelper = waitHelper;
       _measurementSummaryHelper = measurementSummaryHelper;
+      _isMetric = scenarioContext.IsMetric();
     }
 
     #endregion Constructor
@@ -125,14 +128,29 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     [Then(@"the estimator validates the quantities increased by add to run")]
     public void ThenTheEstimatorValidatesTheQuantitiesIncreasedByAddToRun()
     {
-      var options = new MeasurementSummaryOptions { IncludeCount = true, IncludeLength = true };
+      var options = new MeasurementSummaryOptions { IncludeCount = true, IncludeLength = true, IncludeUOM = true };
       _waitHelper.PowerNap("large");
+
+      string expectedLength;
+      string expectedUOM;
+
+      if (_isMetric)
+      {
+        expectedLength = "20.32";
+        expectedUOM = "Meter";
+      }
+      else
+      {
+        expectedLength = "12.80";
+        expectedUOM = "Feet";
+      }
       _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary
         (
           rowIndex: 0,
           options: options,
           expectedCount: "5",
-          expectedLength: "12.80"
+          expectedLength: expectedLength,
+          expectedUOM: expectedUOM
         );
     }
 
@@ -152,16 +170,32 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     [Then(@"the estimator validates the quantities of the run with moved point")]
     public void ThenTheEstimatorValidatesTheQuantitiesOfTheRunWithMovedPoint()
     {
-      var options = new MeasurementSummaryOptions { IncludeCount = true, IncludeLength = true };
+      var options = new MeasurementSummaryOptions { IncludeCount = true, IncludeLength = true, IncludeUOM = true };
       PointCoords[] deSelectCoords = { new(200, 200) };
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
       _waitHelper.PowerNap("large");
+
+      string expectedLength;
+      string expectedUOM;
+
+      if (_isMetric)
+      {
+        expectedLength = "26.73";
+        expectedUOM = "Meter";
+      }
+      else
+      {
+        expectedLength = "16.84";
+        expectedUOM = "Feet";
+      }
+
       _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary
         (
           rowIndex: 0,
           options: options,
           expectedCount: "5",
-          expectedLength: "16.84"
+          expectedLength: expectedLength,
+          expectedUOM: expectedUOM
         );
     }
 
@@ -198,6 +232,20 @@ namespace liveCount_e2e.Steps.MeasurementSummary
         IncludeUserName = true
       };
 
+      string expectedLength;
+      string expectedUOM;
+
+      if (_isMetric)
+      {
+        expectedLength = "13.97";
+        expectedUOM = "Meter";
+      }
+      else
+      {
+        expectedLength = "8.80";
+        expectedUOM = "Feet";
+      }
+
       _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary(
           rowIndex: 0,
           options: options,
@@ -207,8 +255,8 @@ namespace liveCount_e2e.Steps.MeasurementSummary
           expectedAnnotationType: "Length",
           expectedArea: "",
           expectedCount: "4",
-          expectedLength: "8.80",
-          expectedUOM: "Feet",
+          expectedLength: expectedLength,
+          expectedUOM: expectedUOM,
           expectedUserName: "lcselenium@trimbleautomation.com trimbleautomation.com"
       );
     }
@@ -220,14 +268,30 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     [Then(@"the estimator validates the quantities of the run with adders")]
     public void ThenTheEstimatorValidatesTheQuantitiesOfTheRunWithAdders()
     {
-      var options = new MeasurementSummaryOptions { IncludeCount = true, IncludeLength = true };
+      var options = new MeasurementSummaryOptions { IncludeCount = true, IncludeLength = true, IncludeUOM = true };
       _waitHelper.PowerNap("large");
+
+      string expectedLength;
+      string expectedUOM;
+
+      if (_isMetric)
+      {
+        expectedLength = "107.26";
+        expectedUOM = "Meter";
+      }
+      else
+      {
+        expectedLength = "93.46";
+        expectedUOM = "Feet";
+      }
       _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary
         (
           rowIndex: 1,
           options: options,
           expectedCount: "6",
-          expectedLength: "93.46"
+          expectedLength: expectedLength,
+          expectedUOM: expectedUOM
+
         );
     }
 
@@ -248,14 +312,29 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     [Then(@"the estimator validates the quantities of the run with elevation")]
     public void ThenTheEstimatorValidatesTheQuantitiesOfTheRunWithElevation()
     {
-      var options = new MeasurementSummaryOptions { IncludeCount = true, IncludeLength = true };
+      var options = new MeasurementSummaryOptions { IncludeCount = true, IncludeLength = true, IncludeUOM = true };
       _waitHelper.PowerNap("large");
+
+      string expectedLength;
+      string expectedUOM;
+
+      if (_isMetric)
+      {
+        expectedLength = "62.26";
+        expectedUOM = "Meter";
+      }
+      else
+      {
+        expectedLength = "48.46";
+        expectedUOM = "Feet";
+      }
       _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary
         (
           rowIndex: 2,
           options: options,
           expectedCount: "8",
-          expectedLength: "48.46"
+          expectedLength: expectedLength,
+          expectedUOM: expectedUOM
         );
     }
 
@@ -276,14 +355,30 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     [Then(@"the estimator validates the quantities of the run with added point")]
     public void ThenTheEstimatorValidatesTheQuantitiesOfTheRunWithAddedPoint()
     {
-      var options = new MeasurementSummaryOptions { IncludeCount = true, IncludeLength = true };
+      var options = new MeasurementSummaryOptions { IncludeCount = true, IncludeLength = true, IncludeUOM = true };
       _waitHelper.PowerNap("large");
+
+      string expectedLength;
+      string expectedUOM;
+
+      if (_isMetric)
+      {
+        expectedLength = "107.26";
+        expectedUOM = "Meter";
+      }
+      else
+      {
+        expectedLength = "93.46";
+        expectedUOM = "Feet";
+      }
+
       _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary
         (
           rowIndex: 0,
           options: options,
           expectedCount: "6",
-          expectedLength: "93.46"
+          expectedLength: expectedLength,
+          expectedUOM: expectedUOM
         );
     }
 
@@ -303,14 +398,30 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     [Then(@"the estimator validates the quantities of the run with deleted point")]
     public void ThenTheEstimatorValidatesTheQuantitiesOfTheRunWithDeletedPoint()
     {
-      var options = new MeasurementSummaryOptions { IncludeCount = true, IncludeLength = true };
+      var options = new MeasurementSummaryOptions { IncludeCount = true, IncludeLength = true, IncludeUOM = true };
       _waitHelper.PowerNap("xlarge");
+
+      string expectedLength;
+      string expectedUOM;
+
+      if (_isMetric)
+      {
+        expectedLength = "13.96";
+        expectedUOM = "Meter";
+      }
+      else
+      {
+        expectedLength = "8.81";
+        expectedUOM = "Feet";
+      }
+
       _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary
         (
           rowIndex: 1,
           options: options,
           expectedCount: "5",
-          expectedLength: "8.81"
+          expectedLength: expectedLength,
+          expectedUOM: expectedUOM
         );
     }
 
@@ -355,6 +466,21 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     {
       var options = new MeasurementSummaryOptions { GetAll = true };
       _waitHelper.PowerNap("xlarge");
+
+      string expectedLength;
+      string expectedUOM;
+
+      if (_isMetric)
+      {
+        expectedLength = "28.79";
+        expectedUOM = "Meter";
+      }
+      else
+      {
+        expectedLength = "18.13";
+        expectedUOM = "Feet";
+      }
+
       _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary(
           rowIndex: 3,
           options: options,
@@ -366,8 +492,8 @@ namespace liveCount_e2e.Steps.MeasurementSummary
           expectedCount: "4",
           expectedIsLinked: "Yes",
           expectedItemDescription: "",
-          expectedLength: "18.13",
-          expectedUOM: "Feet",
+          expectedLength: expectedLength,
+          expectedUOM: expectedUOM,
           expectedUserName: "lcselenium@trimbleautomation.com trimbleautomation.com"
       );
     }
@@ -443,23 +569,43 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     [Then(@"the estimator validates the linked and unlinked runs")]
     public void ThenTheEstimatorValidatesTheLinkedAndUnlinkedRuns()
     {
-      var options = new MeasurementSummaryOptions { IncludeLength = true, IncludeCount = true, IncludeIsLinked = true };
+      var options = new MeasurementSummaryOptions { IncludeLength = true, IncludeCount = true, IncludeIsLinked = true, IncludeUOM = true };
       _waitHelper.PowerNap("xlarge");
+
+      string expectedLength1;
+      string expectedLength2;
+      string expectedUOM;
+
+      if (_isMetric)
+      {
+        expectedLength1 = "14.82";
+        expectedLength2 = "12.27";
+        expectedUOM = "Meter";
+      }
+      else
+      {
+        expectedLength1 = "9.33";
+        expectedLength2 = "7.74";
+        expectedUOM = "Feet";
+      }
+
       _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary
         (
           rowIndex: 3,
           options: options,
-          expectedLength: "9.33",
+          expectedLength: expectedLength1,
           expectedCount: "3",
-          expectedIsLinked: "Yes"
+          expectedIsLinked: "Yes",
+          expectedUOM: expectedUOM
         );
       _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary
         (
           rowIndex: 4,
           options: options,
-          expectedLength: "7.74",
+          expectedLength: expectedLength2,
           expectedCount: "3",
-          expectedIsLinked: "No"
+          expectedIsLinked: "No",
+          expectedUOM: expectedUOM
         );
     }
 
@@ -483,15 +629,31 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     [Then(@"the estimator validates the quantities of the merged run")]
     public void ThenTheEstimatorValidatesTheQuantitiesOfTheMergedRun()
     {
-      var options = new MeasurementSummaryOptions { IncludeLength = true, IncludeCount = true, IncludeIsLinked = true };
+      var options = new MeasurementSummaryOptions { IncludeLength = true, IncludeCount = true, IncludeIsLinked = true, IncludeUOM = true };
       _waitHelper.PowerNap("large");
+
+      string expectedLength;
+      string expectedUOM;
+
+      if (_isMetric)
+      {
+        expectedLength = "28.78";
+        expectedUOM = "Meter";
+      }
+      else
+      {
+        expectedLength = "18.14";
+        expectedUOM = "Feet";
+      }
+
       _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary
         (
           rowIndex: 2,
           options: options,
-          expectedLength: "18.14",
+          expectedLength: expectedLength,
           expectedCount: "8",
-          expectedIsLinked: "Yes"
+          expectedIsLinked: "Yes",
+          expectedUOM: expectedUOM
         );
     }
 
@@ -514,15 +676,31 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     [Then(@"the estimator validates the link status of the length run")]
     public void ThenTheEstimatorValidatesTheLinkStatusOfTheLengthRun()
     {
-      var options = new MeasurementSummaryOptions { IncludeLength = true, IncludeCount = true, IncludeIsLinked = true };
+      var options = new MeasurementSummaryOptions { IncludeLength = true, IncludeCount = true, IncludeIsLinked = true, IncludeUOM = true };
       _waitHelper.PowerNap("large");
+
+      string expectedLength;
+      string expectedUOM;
+
+      if (_isMetric)
+      {
+        expectedLength = "107.26";
+        expectedUOM = "Meter";
+      }
+      else
+      {
+        expectedLength = "93.46";
+        expectedUOM = "Feet";
+      }
+
       _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary
         (
           rowIndex: 1,
           options: options,
-          expectedLength: "93.46",
+          expectedLength: expectedLength,
           expectedCount: "6",
-          expectedIsLinked: "Yes"
+          expectedIsLinked: "Yes",
+          expectedUOM: expectedUOM
         );
     }
 

@@ -8,9 +8,9 @@ import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphi
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { DxNumberBoxModule, DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
+import { DxNumberBoxComponent, DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
 import { validateDevExtremeLicense } from 'devextreme-validator';
-import { MockModule, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { StateService } from '../../application-services/state.service';
 import { AdderElevationPaneComponent } from './adder-elevation-pane.component';
 
@@ -49,11 +49,13 @@ describe('AdderElevationPaneComponent', () => {
         TranslocoLocaleModule,
         FormsModule,
         ReactiveFormsModule,
-        MockModule(DxTooltipModule),
-        MockModule(DxTemplateModule),
-        DxNumberBoxModule,
       ],
-      declarations: [AdderElevationPaneComponent],
+      declarations: [
+        AdderElevationPaneComponent,
+        MockComponent(DxTooltipComponent),
+        MockComponent(DxNumberBoxComponent),
+        MockDirective(DxTemplateDirective),
+      ],
       providers: [
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
@@ -66,6 +68,11 @@ describe('AdderElevationPaneComponent', () => {
     fixture = TestBed.createComponent(AdderElevationPaneComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+    if (component.adderElevationNumberInput) {
+      Object.assign(component.adderElevationNumberInput, {
+        instance: { focus: jest.fn() },
+      });
+    }
     return component;
   }
 
@@ -74,16 +81,11 @@ describe('AdderElevationPaneComponent', () => {
     fixture = undefined;
   });
 
-  it('should create', () => {
-    expect(createComponent()).toBeTruthy();
-  });
-
   describe('constructor()', () => {
     it('should open the adder or elevation pane', fakeAsync(() => {
       jest.spyOn(sharedGraphicalTakeoffApi, 'verticalLengthEnabled').mockReturnValue(true);
 
       createComponent();
-      jest.spyOn(component.adderElevationNumberInput.instance, 'focus');
 
       flush();
       expect(component.adderElevationNumberInput.instance.focus).toHaveBeenCalled();
