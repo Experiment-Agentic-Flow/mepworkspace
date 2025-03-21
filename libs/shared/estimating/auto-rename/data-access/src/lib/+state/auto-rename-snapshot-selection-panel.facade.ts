@@ -8,7 +8,6 @@ import * as AutoRenameSelectors from './auto-rename.selectors';
 export class AutoRenameSnapshotSelectionPanelFacade {
   drawingNameSnapshotImageUrl$ = this.store.select(AutoRenameSelectors.getDrawingNameSnapshotImageUrl);
   isDrawingNameSnapshotAreaSelected$ = this.store.select(AutoRenameSelectors.getIsDrawingNameSnapshotAreaSelected);
-  isOpen$ = this.store.select(AutoRenameSelectors.getIsSnapshotSelectionPanelOpen);
   isSheetNumberSnapshotAreaSelected$ = this.store.select(AutoRenameSelectors.getIsSheetNumberSnapshotAreaSelected);
   sheetNumberSnapshotImageUrl$ = this.store.select(AutoRenameSelectors.getSheetNumberSnapshotImageUrl);
 

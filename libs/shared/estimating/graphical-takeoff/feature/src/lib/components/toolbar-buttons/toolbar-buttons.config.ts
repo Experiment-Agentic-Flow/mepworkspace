@@ -434,40 +434,6 @@ export class ToolbarButtonsConfig {
     dataTestId: 'canvasToolPolar',
   };
 
-  readonly drawingCompare: ToolbarButtonData = {
-    onClick: () => {
-      const drawingCompareMode = this.drawingCompareApi.drawingCompareMode();
-      this.drawingCompareApi.setDrawingCompareMode(!drawingCompareMode);
-    },
-    isActive$: this.drawingCompareApi.drawingCompareMode$,
-    isDisabled$: combineLatest([
-      this.canDrawAnnotations$,
-      this.sharedGraphicalTakeoffFacade.takeoffEditingDisabled$,
-    ]).pipe(map(([canDraw, takeoffEditingDisabled]) => !canDraw || takeoffEditingDisabled)),
-    tooltipText$: of(this.translocoService.translate('canvas.drawingCompare')),
-    icon$: of({ svgSrc: this.assetPath('drawing_compare.svg') }),
-    dataTestId: 'canvasDrawingCompare',
-  };
-
-  readonly renameCurrentDrawing: ToolbarButtonData = {
-    onClick: () => {
-      this.sharedGraphicalTakeoffFacade.renameCurrentDrawing();
-    },
-    isActive$: this.drawingsApi.renameContext$.pipe(
-      map((renameDrawingContext) => {
-        return renameDrawingContext !== 'none';
-      })
-    ),
-    isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
-    tooltipText$: of(this.translocoService.translate('canvas.renameDrawing')),
-    icon$: of({ svgSrc: this.assetPath('rename-drawing.svg') }),
-    dataTestId: 'canvasRenameCurrentDrawing',
-    keyboardShortcut: {
-      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.renameDrawing)),
-      description: this.translocoService.translate('canvas.renameDrawing'),
-    },
-  };
-
   private readonly enableInAppMeasurementSummary = computed(
     () =>
       this.featureFlagsApi.getFlagStatus(FeatureFlags.LC_InAppMeasurementSummary)() &&

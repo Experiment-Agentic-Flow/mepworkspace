@@ -20,7 +20,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     private By _byAddNewLayerButton = By.Id("addButton");
     private By _byAnnotationDetailsLayerDropdown = By.CssSelector("#annotationPropertiesSlider #layer-selector");
-    private By _byCloseLayerSliderButton = By.Id("btnCloseManageLayer");
+    private By _byCloseLayerSliderButton = By.Id("closeRightCanvasPanelBtn");
     private By _byConfirmImportButton = By.CssSelector("[class=\"btn btn-primary\"]");
     private By _byCreateLayerButton = By.CssSelector(".btn-primary");
     private By _byCustomLayer = By.XPath("//div[@data-test-field='nodeName' and contains(text(), 'LCN Auto Layer')]");

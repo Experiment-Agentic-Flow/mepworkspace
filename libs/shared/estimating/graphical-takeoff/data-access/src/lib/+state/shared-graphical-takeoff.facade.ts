@@ -1,4 +1,4 @@
-import { computed, Injectable, signal, Signal } from '@angular/core';
+import { computed, Injectable, signal, Signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
@@ -33,6 +33,7 @@ import {
   MODES,
   MultiPageRunInfo,
   PendingCalibrationScale,
+  RightNavigationContext,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Actions, ofType } from '@ngrx/effects';
@@ -183,6 +184,7 @@ export class SharedGraphicalTakeoffFacade {
   readonly canvasTooltip = signal<CanvasTooltipInfo>(null);
 
   readonly leftNavigationContext = signal<LeftNavigationContext>({ type: LeftNavigationType.None });
+  readonly rightNavigationContext = signal<RightNavigationContext>(undefined);
 
   toggleAddImageNoProjectPopup(showAddImageNoProjectPopup: boolean) {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleAddImageNoProjectPopup(showAddImageNoProjectPopup));
@@ -288,6 +290,25 @@ export class SharedGraphicalTakeoffFacade {
       this.leftNavigationContext.set({ type: LeftNavigationType.None });
     } else {
       this.leftNavigationContext.set(leftNavigationContext);
+    }
+  }
+
+  setRightNavigation(rightNavigationContext: RightNavigationContext) {
+    this.rightNavigationContext.update((existingNav) => {
+      if (existingNav && existingNav.id !== rightNavigationContext.id) {
+        existingNav.onClose();
+      }
+
+      return rightNavigationContext;
+    });
+  }
+
+  closeRightNavigation(idOfNavToClose?: string) {
+    if (!idOfNavToClose || this.rightNavigationContext()?.id === idOfNavToClose) {
+      this.rightNavigationContext.update((existingNav) => {
+        existingNav?.onClose();
+        return undefined;
+      });
     }
   }
 

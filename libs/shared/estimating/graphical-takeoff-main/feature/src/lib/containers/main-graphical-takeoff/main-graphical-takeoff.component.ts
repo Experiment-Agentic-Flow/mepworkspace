@@ -11,8 +11,9 @@ import {
   computed,
   effect,
   untracked,
+  viewChild,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -79,6 +80,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild('mainToolbar') mainToolbar: MainGraphicalTakeoffToolbarComponent;
   @ViewChild(CanvasComponent) canvasComponent: CanvasComponent;
   @ViewChild(CanvasNavigationToolbarComponent) drawingViewToolbarComponent: CanvasNavigationToolbarComponent;
+
+  readonly manageLayersPanelTemplate = viewChild.required('manageLayersPanelTemplate', { read: TemplateRef });
 
   @ContentChild('actionBarTemplate') actionBarTemplate: TemplateRef<any>;
 
@@ -245,6 +248,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     }
   });
 
+  readonly rightNavigationContext = this.sharedGraphicalTakeoffApi.rightNavigationContext;
+
   displayHoverPanel = false;
   hoverInfo = null;
   hoverPanelPosition = {
@@ -302,6 +307,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         return result;
       })
     );
+
+  readonly isManageLayersVisible = toSignal(this.annotationLayersApi.isManageLayersVisible$);
 
   constructor(
     private annotationLayersApi: AnnotationLayersApi,
@@ -363,6 +370,29 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       const tooltipInfo = this.sharedGraphicalTakeoffFacade.canvasTooltip();
       this.toggleHoverPanel(tooltipInfo);
     });
+
+    effect(
+      () => {
+        const annotationLayersNavId = 'annotationLayers';
+
+        const manageLayersVisible = this.isManageLayersVisible();
+        if (manageLayersVisible) {
+          this.sharedGraphicalTakeoffApi.setRightNavigation({
+            id: annotationLayersNavId,
+            title: this.translocoService.translate('layersFeature.layerSection.manageLayer'),
+            templateRef: this.manageLayersPanelTemplate(),
+            onClose: () => {
+              if (this.isManageLayersVisible()) {
+                this.annotationLayersApi.toggleManageLayers();
+              }
+            },
+          });
+        } else {
+          this.sharedGraphicalTakeoffApi.closeRightNavigation(annotationLayersNavId);
+        }
+      },
+      { allowSignalWrites: true }
+    );
   }
 
   ngOnInit(): void {
@@ -619,6 +649,10 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   closeLeftCanvasPanel() {
     this.sharedGraphicalTakeoffApi.toggleLeftNavigation({ type: LeftNavigationType.None });
+  }
+
+  closeRightCanvasPanel() {
+    this.sharedGraphicalTakeoffApi.closeRightNavigation();
   }
 
   //canvas toolbar related

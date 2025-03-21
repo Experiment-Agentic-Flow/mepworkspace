@@ -1,22 +1,25 @@
-import { Component, EventEmitter, Output } from '@angular/core';
-import { Drawing, StatusType } from '@hcworkspace/shared/estimating/drawings/model';
-import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
+import { Component, effect, EventEmitter, Output, TemplateRef, untracked, viewChild } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
+import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { FeatureSnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
-import { filter, take } from 'rxjs/operators';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { TranslocoService } from '@ngneat/transloco';
+import { Drawing, StatusType } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { FeatureSnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
+import { TranslocoService } from '@ngneat/transloco';
+import { filter, take } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-drawing-compare-setup-container',
   templateUrl: './drawing-compare-setup-container.component.html',
   styleUrls: ['./drawing-compare-setup-container.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class DrawingCompareSetupContainerComponent {
   @Output() activateDrawingCompareMode = new EventEmitter<any>();
+
+  readonly rightCanvasPanelTemplate = viewChild.required('rightCanvasPanelTemplate', { read: TemplateRef });
 
   activeDrawing: Drawing;
   allActiveAndInactiveDrawings: Drawing[];
@@ -42,26 +45,51 @@ export class DrawingCompareSetupContainerComponent {
   constructor(
     private drawingCompareFacade: DrawingCompareFacade,
     private drawingsApi: DrawingsApi,
-    private translocoService: TranslocoService,
-    private estimatesApi: EstimatesApi
+    private estimatesApi: EstimatesApi,
+    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
+    private translocoService: TranslocoService
   ) {
-    this.activeDrawing$.pipe(takeUntilDestroyed())
-    .subscribe((activeDrawing) => {
+    this.estimatesApi.selectedEstimateId$.pipe(takeUntilDestroyed()).subscribe((estimateId) => {
+      this.drawingsApi.getDrawingOverlays(estimateId);
+    });
+
+    this.activeDrawing$.pipe(takeUntilDestroyed()).subscribe((activeDrawing) => {
       this.activeDrawing = activeDrawing;
 
       this.drawingCompareFacade.toggleNewVersionOverlay(false);
       this.drawingCompareFacade.toggleNewVersionToast(this.activeDrawing?.status == StatusType.NewVersion);
     });
 
-    this.allActiveAndInactiveDrawings$.pipe(takeUntilDestroyed())
-    .subscribe((allActiveAndInactiveDrawings) => {
+    this.allActiveAndInactiveDrawings$.pipe(takeUntilDestroyed()).subscribe((allActiveAndInactiveDrawings) => {
       this.allActiveAndInactiveDrawings = allActiveAndInactiveDrawings;
     });
 
-    this.estimatesApi.selectedEstimateId$.pipe(takeUntilDestroyed())
-    .subscribe((selectedEstimateId) => {
+    this.estimatesApi.selectedEstimateId$.pipe(takeUntilDestroyed()).subscribe((selectedEstimateId) => {
       this.selectedEstimateId = selectedEstimateId;
     });
+
+    effect(
+      () => {
+        const drawingCompareNavId = 'drawingCompare';
+
+        const showDrawingCompareSidePanel = this.showDrawingCompareSidePanel();
+        if (showDrawingCompareSidePanel) {
+          this.sharedGraphicalTakeoffApi.setRightNavigation({
+            id: drawingCompareNavId,
+            title: this.translocoService.translate('sharedDrawingCompareFeature.compareDrawingsSidePanel.title'),
+            templateRef: this.rightCanvasPanelTemplate(),
+            onClose: () => {
+              if (this.showDrawingCompareSidePanel()) {
+                this.drawingCompareFacade.setDrawingCompareMode(false);
+              }
+            },
+          });
+        } else {
+          this.sharedGraphicalTakeoffApi.closeRightNavigation(drawingCompareNavId);
+        }
+      },
+      { allowSignalWrites: true }
+    );
   }
 
   cancelDrawingCompareDialog() {
@@ -113,8 +141,12 @@ export class DrawingCompareSetupContainerComponent {
   }
 
   realignDrawings() {
-    const initialDrawing = this.allActiveAndInactiveDrawings.find((drawing) => drawing.id === this.realignDrawingOverlay().initialDrawingId);
-    const revisedDrawing = this.allActiveAndInactiveDrawings.find((drawing) => drawing.id === this.realignDrawingOverlay().revisedDrawingId);
+    const initialDrawing = this.allActiveAndInactiveDrawings.find(
+      (drawing) => drawing.id === this.realignDrawingOverlay().initialDrawingId
+    );
+    const revisedDrawing = this.allActiveAndInactiveDrawings.find(
+      (drawing) => drawing.id === this.realignDrawingOverlay().revisedDrawingId
+    );
 
     if (initialDrawing && revisedDrawing) {
       const drawingCompareConfig: DrawingCompareConfig = {

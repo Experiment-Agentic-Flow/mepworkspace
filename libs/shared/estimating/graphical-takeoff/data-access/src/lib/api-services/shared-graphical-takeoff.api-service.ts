@@ -6,6 +6,7 @@ import {
   CanvasTool,
   DrawingViewport,
   LeftNavigationContext,
+  RightNavigationContext,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { map } from 'rxjs';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
@@ -64,6 +65,8 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
   workspaceToCreate = this.sharedGraphicalTakeoffFacade.workspaceToCreate;
 
   readonly leftNavigationContext = this.sharedGraphicalTakeoffFacade.leftNavigationContext;
+
+  readonly rightNavigationContext = this.sharedGraphicalTakeoffFacade.rightNavigationContext;
 
   constructor(private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade) {}
 
@@ -129,5 +132,13 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   toggleLeftNavigation(leftNavigationContext: LeftNavigationContext): void {
     this.sharedGraphicalTakeoffFacade.toggleLeftNavigation(leftNavigationContext);
+  }
+
+  setRightNavigation(rightNavigationContext: RightNavigationContext): void {
+    this.sharedGraphicalTakeoffFacade.setRightNavigation(rightNavigationContext);
+  }
+
+  closeRightNavigation(idOfNavToClose?: string): void {
+    this.sharedGraphicalTakeoffFacade.closeRightNavigation(idOfNavToClose);
   }
 }

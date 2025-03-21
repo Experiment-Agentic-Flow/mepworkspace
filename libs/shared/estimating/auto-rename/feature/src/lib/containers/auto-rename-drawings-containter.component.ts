@@ -1,7 +1,10 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, effect, OnDestroy, TemplateRef, viewChild } from '@angular/core';
 
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { AutoRenameDrawingsContainerFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import {
+  AutoRenameDrawingsContainerFacade,
+  AutoRenameSnapshotSelectionPanelFacade,
+} from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { SnapshotMode } from '@hcworkspace/shared/estimating/auto-rename/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasToolSource, patternSearchToolName } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -13,8 +16,8 @@ import { map } from 'rxjs/operators';
   selector: 'mep-auto-rename-drawings-container',
   templateUrl: './auto-rename-drawings-container.component.html',
   styleUrls: ['./auto-rename-drawings-container.component.scss'],
-  providers: [AutoRenameDrawingsContainerFacade],
-  standalone: false
+  providers: [AutoRenameDrawingsContainerFacade, AutoRenameSnapshotSelectionPanelFacade],
+  standalone: false,
 })
 export class AutoRenameDrawingsContainerComponent implements OnDestroy {
   readonly isDrawingsSelectionPopupOpen$ = this.autoRenameDrawingsContainerFacade.isDrawingsSelectionPopupOpen$;
@@ -24,6 +27,8 @@ export class AutoRenameDrawingsContainerComponent implements OnDestroy {
       activeSnapshotMode != null ? this.getSnapshotSelectionSnackbarConfig(activeSnapshotMode) : undefined
     )
   );
+
+  readonly rightCanvasPanelTemplate = viewChild.required('rightCanvasPanelTemplate', { read: TemplateRef });
 
   constructor(
     private autoRenameDrawingsContainerFacade: AutoRenameDrawingsContainerFacade,
@@ -51,6 +56,28 @@ export class AutoRenameDrawingsContainerComponent implements OnDestroy {
           }
         }
       });
+
+    effect(
+      () => {
+        const autoRenameNavId = 'autoRename';
+
+        if (this.autoRenameDrawingsContainerFacade.isSnapshotSelectionPanelOpen()) {
+          this.sharedGraphicalTakeoffApi.setRightNavigation({
+            id: autoRenameNavId,
+            title: this.translocoService.translate('sharedAutoRenameFeature.autoRenameSnapshotSelectionPanel.title'),
+            templateRef: this.rightCanvasPanelTemplate(),
+            onClose: () => {
+              if (this.autoRenameDrawingsContainerFacade.isSnapshotSelectionPanelOpen()) {
+                this.autoRenameDrawingsContainerFacade.cancelled();
+              }
+            },
+          });
+        } else {
+          this.sharedGraphicalTakeoffApi.closeRightNavigation(autoRenameNavId);
+        }
+      },
+      { allowSignalWrites: true }
+    );
   }
 
   onSnapshotSelectionSnackbarCancelClicked() {
