@@ -199,33 +199,4 @@ describe('TakeoffOrchestrator Actions', () => {
       }).type
     ).toBe('[TakeoffOrchestrator] Update Takeoff');
   });
-
-  it('should return updateTakeoffSuccess action', () => {
-    expect(
-      TakeoffOrchestratorActions.updateTakeoffSuccess({
-        updateInformation: {
-          success: true,
-          annotationUpdates: [
-            {
-              id: 'test-group-id',
-              annotations: [],
-              drawingId: 'test-drawing-id',
-              estimateId: 'test-estimate-id',
-              estimateLineItemId: 'test-line-item-id',
-              order: 1,
-            },
-          ] as AnnotationGroup[],
-        },
-      }).type
-    ).toBe('[TakeoffOrchestrator] Update Takeoff Success');
-  });
-
-  it('should return updateTakeoffFailed action', () => {
-    expect(
-      TakeoffOrchestratorActions.updateTakeoffFailed({
-          errorMessage: 'error',
-        
-      }).type
-    ).toBe('[TakeoffOrchestrator] Update Takeoff Failed');
-  });
 });

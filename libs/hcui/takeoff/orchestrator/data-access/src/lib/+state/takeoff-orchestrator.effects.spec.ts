@@ -508,8 +508,7 @@ describe('TakeoffOrchestratorEffects', () => {
       const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
 
       expect(takeoffOrchestratorEffect.listenToTakeoffEvents$).toBeObservable(
-        hot('(abc|)', {
-          a: TakeoffOrchestratorActions.updateTakeoffSuccess({ updateInformation: updateResultInformation }),
+        hot('(ab|)', {
           b: TakeoffOrchestratorEvents.updateTakeoffSuccess(annotationGroupSaveObject),
           c: { type: 'fake-startSignalRHub', hub },
         })
@@ -549,8 +548,7 @@ describe('TakeoffOrchestratorEffects', () => {
       const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
 
       expect(takeoffOrchestratorEffect.listenToTakeoffEvents$).toBeObservable(
-        hot('(abc|)', {
-          a: TakeoffOrchestratorActions.updateTakeoffFailed(error),
+        hot('(ab|)', {
           b: TakeoffOrchestratorEvents.updateTakeoffFailed(error),
           c: { type: 'fake-startSignalRHub', hub },
         })
@@ -1238,9 +1236,8 @@ describe('TakeoffOrchestratorEffects', () => {
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
 
       expect(effect.updateTakeoff$).toBeObservable(
-        hot('(ab)', {
-          a: TakeoffOrchestratorActions.updateTakeoffFailed(error),
-          b: TakeoffOrchestratorEvents.updateTakeoffFailed(error),
+        hot('a', {
+          a: TakeoffOrchestratorEvents.updateTakeoffFailed(error),
         })
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);

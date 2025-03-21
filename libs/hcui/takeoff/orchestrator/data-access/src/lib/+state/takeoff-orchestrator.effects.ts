@@ -145,28 +145,22 @@ export class TakeoffOrchestratorEffects {
         const onUpdateTakeoffSuccess$ = hub
           .on<{ success: boolean; annotationUpdates: AnnotationGroup[] }>('UpdateTakeoffCompleted')
           .pipe(
-            mergeMap((updateResultInformation) => {
-              return [
-                TakeoffOrchestratorActions.updateTakeoffSuccess({ updateInformation: updateResultInformation }),
-                TakeoffOrchestratorEvents.updateTakeoffSuccess(
-                  updateResultInformation.annotationUpdates.map(
-                    (group) =>
-                      ({
-                        annotationGroup: group,
-                        crudOperation: CrudOperation.save,
-                      }) as AnnotationGroupSaveObject
-                  )
-                ),
-              ];
+            map((updateResultInformation) => {
+              return TakeoffOrchestratorEvents.updateTakeoffSuccess(
+                updateResultInformation.annotationUpdates.map(
+                  (group) =>
+                    ({
+                      annotationGroup: group,
+                      crudOperation: CrudOperation.save,
+                    }) as AnnotationGroupSaveObject
+                )
+              );
             })
           );
 
         const onUpdateTakeoffError$ = hub.on<{ errorMessage: string }>('UpdateTakeoffError').pipe(
-          mergeMap((errorMessage) => {
-            return [
-              TakeoffOrchestratorActions.updateTakeoffFailed(errorMessage),
-              TakeoffOrchestratorEvents.updateTakeoffFailed(errorMessage),
-            ];
+          map((errorMessage) => {
+            return TakeoffOrchestratorEvents.updateTakeoffFailed(errorMessage);
           })
         );
 
@@ -400,7 +394,6 @@ export class TakeoffOrchestratorEffects {
           }),
           catchError((error) => {
             return of(
-              TakeoffOrchestratorActions.updateTakeoffFailed(error),
               TakeoffOrchestratorEvents.updateTakeoffFailed(error)
             );
           })
