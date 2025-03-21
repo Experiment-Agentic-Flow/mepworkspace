@@ -1,4 +1,4 @@
-import { Injectable, OnDestroy } from '@angular/core';
+import { inject, Injectable, OnDestroy } from '@angular/core';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { DiscountMultiplierCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
@@ -15,31 +15,34 @@ import {
   WbsAuditTrailExtendedCellTemplateComponent,
   WbsExtendedEditCellTemplateComponent,
 } from '@hcworkspace/hcui/wbs/feature';
-import { Subject } from 'rxjs';
+import { combineLatest, Subject } from 'rxjs';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SourceCellTemplateComponent } from '../../templates/source-cell-template/source-cell-template.component';
 import { CountLengthCellTemplateComponent } from '../../templates/count-length-cell-template/count-length-cell-template.component';
 import { CountLengthEditCellTemplateComponent } from '../../templates/count-length-edit-cell-template/count-length-edit-cell-template.component';
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 
 @Injectable()
 export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
   isAlive = true;
   workBreakdownExtendedColumns: MEPColumnOptions[] = [];
 
+  private readonly hcuiWbsApi = inject(HcuiWbsApi);
   private readonly unsubscribe$ = new Subject<void>();
 
   drawings: Drawing[];
   selectedEstimatePhysicalDrawings: PhysicalDrawing[];
 
   constructor(private translocoService: TranslocoService, private stateService: StateService) {
-    this.stateService.estimateWbsTrees$
+    combineLatest([this.stateService.estimateWbsTrees$, this.hcuiWbsApi.wbsNodesList$])
       .pipe(
-        filter((wbsTrees) => wbsTrees && wbsTrees.length > 0),
+        filter(([ wbsTrees, _ ]) => wbsTrees && wbsTrees.length > 0),
         takeWhile(() => this.isAlive)
       )
-      .subscribe((wbsTrees) => {
+      .subscribe(([wbsTrees, wbsNodes]) => {
         this.workBreakdownExtendedColumns = wbsTrees.map((tree) => {
+          let nodes = wbsNodes.filter((node) => node.treeId === tree.id);
           return createColumnOptions({
             dataField: this.formatWbsField(tree.name),
             caption: this.translocoService.translate('workBreakdownStructure.treeNames.' + tree.name),
@@ -54,6 +57,15 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
             allowEditing: true,
             minWidth: 100,
             allowFiltering: true,
+            lookup: {
+              dataSource: (options) =>{
+                return {
+                  store: nodes,
+                }
+              },
+              valueExpr: 'nodeName',
+              displayExpr: 'nodeName',
+            }
           });
         });
       });
