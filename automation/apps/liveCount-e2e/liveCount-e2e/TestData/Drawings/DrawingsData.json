@@ -18,6 +18,7 @@
     "Scale": "1/8\" = 1'",
     "UploadedDate": ""
   },
+
   //  Re versioned drawing v3
 
   {
@@ -27,6 +28,7 @@
     "Scale": "1/8\" = 1'",
     "UploadedDate": ""
   },
+
   //  Re versioned drawing v2
 
   {
@@ -35,11 +37,50 @@
     "Scale": "1/8\" = 1'",
     "UploadedDate": ""
   },
+
   //  Re versioned drawing v1
 
   {
     "DrawingName": "MultiPageDrawing1",
     "Version": "v1",
+    "Scale": "1/8\" = 1'",
+    "UploadedDate": ""
+  },
+
+  // Duplicate Version Number for versioned drawing
+
+  {
+    "DrawingName": "MultiPageDrawing2",
+    "Version": "v2",
+    "Status": "New Version",
+    "Scale": "1/8\" = 1'",
+    "UploadedDate": ""
+  },
+
+  // Duplicate Version Number for previous drawing
+
+  {
+    "DrawingName": "MultiPageDrawing1",
+    "Version": "v2",
+    "Scale": "1/8\" = 1'",
+    "UploadedDate": ""
+  },
+
+  // Edit Version Number for versioned drawing
+
+  {
+    "DrawingName": "MultiPageDrawing2",
+    "Version": "This is a New Version",
+    "Status": "New Version",
+    "Scale": "1/8\" = 1'",
+    "UploadedDate": ""
+  },
+
+  // Edit Version Number for previous drawing
+
+  {
+    "DrawingName": "MultiPageDrawing1",
+    "Version": "This is a Previous Version",
     "Scale": "1/8\" = 1'",
     "UploadedDate": ""
   }
