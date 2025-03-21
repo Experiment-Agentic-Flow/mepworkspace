@@ -14,12 +14,13 @@ import { EstimateGridConfig } from './configuration/estimate-grid-config';
 import { TranslocoService } from '@ngneat/transloco';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'mep-hcui-estimate-grid',
   templateUrl: './estimate-grid.component.html',
   styleUrls: ['./estimate-grid.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
   private readonly createEstimateUrlFragmentPath = 'create-estimate';
@@ -52,6 +53,7 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
   autoCreateBasePath = '';
   noValidGuidForQueryParamId = false;
   invalidMcaaSnackbarConfig = null;
+  isBusy = false;
 
   isInvalidMcaaSnackbarVisible = computed(() => {
     const invalid = this.estimatesFacade.isInvalidMcaaToken();
@@ -71,7 +73,7 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private stateService: StateService,
     private applicationSettingsApi: ApplicationSettingsApi,
-    @Inject(ENVIRONMENT_TYPE) private environmentType: string,
+    @Inject(ENVIRONMENT_TYPE) private environmentType: string
   ) {
     this.gridOptions = this.gridConfig.options;
 
@@ -124,14 +126,18 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
         }
       });
 
+    this.estimatesFacade.copyEstimateTakeoffStatus$.pipe(takeUntilDestroyed()).subscribe((status) => {
+      this.isBusy = false;
+    });
+
     this.invalidMcaaSnackbarConfig = {
       id: 'copyEstimateTakeoffInvalidMcaa',
       icon: 'ticons ticons-solid_alert',
       content: this.translocoService.translate('mepEstimates.copyEstimateWithMcaa.invalidMcaaToken'),
       type: 'snack-warning',
       okBtnText: this.translocoService.translate('mepEstimates.copyEstimateWithMcaa.addMcaaTokenBtn'),
-      showCloseBtn: true
-    }
+      showCloseBtn: true,
+    };
 
     this.estimatesFacade.loadAllEstimatesInfo(null);
   }
@@ -223,13 +229,24 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
   }
 
   onCopyEstimateTakeoff(estimate: Estimate) {
-    this.estimatesFacade.selectEstimate(estimate.id);
+    this.isBusy = true;
+    // TODO needs refactoring so a call for getting estimate is done if certain criteria is met
+    this.estimatesFacade.selectEstimate(estimate.id); 
+
     this.estimatesFacade.setEstimateToCreateForCopy({
-      transactionId: "",
-      estimateViewModel: { id: estimate.id, name: estimate.name, industry: estimate.industry, region: this.applicationSettingsApi.applicationSettings().region } as Estimate,
+      transactionId: Guid.create().toString(),
+      estimateViewModel: {
+        id: estimate.id,
+        name: estimate.name,
+        industry: estimate.industry,
+        region: this.applicationSettingsApi.applicationSettings().region,
+      } as Estimate,
+      projectInfo: { projectName: estimate.projectName, projectId: estimate.projectId },
       generateNewProject: false,
       customerForest: `MepWbsCustomerForest_${this.applicationSettingsApi.applicationSettings().tenant}_${this.environmentType}`,
-    })
+      withTakeoff: true,
+    });
+    
     this.estimatesFacade.setIsOnCopyEstimateTakeoff(true);
   }
 
