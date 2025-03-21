@@ -300,13 +300,13 @@ export class AutoCountContainerComponent implements OnDestroy {
         this.sharedGraphicalTakeoffApi.cancelRun(false);
       }
 
-      const autoCountNavId = 'autoCount';
-      this.sharedGraphicalTakeoffApi.closeRightNavigation(autoCountNavId);
+      const autoCountCanvasPanelId = 'autoCount';
+      this.sharedGraphicalTakeoffApi.closeRightCanvasPanel(autoCountCanvasPanelId);
 
       switch (context?.type) {
         case AutocountContextType.ListingResults: {
-          this.sharedGraphicalTakeoffApi.setRightNavigation({
-            id: autoCountNavId,
+          this.sharedGraphicalTakeoffApi.setRightCanvasPanel({
+            id: autoCountCanvasPanelId,
             title: this.translocoService.translate('autoCount.panel.autoCount'),
             templateRef: this.rightCanvasPanelTemplate(),
             onClose: () => {

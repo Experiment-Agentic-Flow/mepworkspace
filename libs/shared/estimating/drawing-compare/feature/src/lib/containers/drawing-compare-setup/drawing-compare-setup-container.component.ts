@@ -70,12 +70,12 @@ export class DrawingCompareSetupContainerComponent {
 
     effect(
       () => {
-        const drawingCompareNavId = 'drawingCompare';
+        const drawingCompareCanvasPanelId = 'drawingCompare';
 
         const showDrawingCompareSidePanel = this.showDrawingCompareSidePanel();
         if (showDrawingCompareSidePanel) {
-          this.sharedGraphicalTakeoffApi.setRightNavigation({
-            id: drawingCompareNavId,
+          this.sharedGraphicalTakeoffApi.setRightCanvasPanel({
+            id: drawingCompareCanvasPanelId,
             title: this.translocoService.translate('sharedDrawingCompareFeature.compareDrawingsSidePanel.title'),
             templateRef: this.rightCanvasPanelTemplate(),
             onClose: () => {
@@ -85,7 +85,7 @@ export class DrawingCompareSetupContainerComponent {
             },
           });
         } else {
-          this.sharedGraphicalTakeoffApi.closeRightNavigation(drawingCompareNavId);
+          this.sharedGraphicalTakeoffApi.closeRightCanvasPanel(drawingCompareCanvasPanelId);
         }
       },
       { allowSignalWrites: true }

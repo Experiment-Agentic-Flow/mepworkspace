@@ -1,4 +1,4 @@
-export enum LeftNavigationType {
+export enum LeftCanvasPanelType {
   None = 'None',
   Drawings = 'Drawings',
   AnnotationFilters = 'AnnotationFilters',

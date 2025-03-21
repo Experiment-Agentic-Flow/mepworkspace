@@ -77,8 +77,8 @@ import {
   CanvasTool,
   CanvasToolSource,
   CanvasTooltipInfo,
-  LeftNavigationContext,
-  LeftNavigationType,
+  LeftCanvasPanelContext,
+  LeftCanvasPanelType,
   LinkType,
   MultiPageRunInfo,
   patternSearchToolName,
@@ -148,7 +148,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       setCanvasTool: jest.fn(),
       setSplitMode: jest.fn(),
       setMergeMode: jest.fn(),
-      toggleLeftNavigation: jest.fn(),
+      toggleLeftCanvasPanel: jest.fn(),
       canvasTool: signal<CanvasTool>(undefined),
       get splitMode() {
         return signal(undefined);
@@ -177,8 +177,8 @@ describe('MainGraphicalTakeoffComponent', () => {
       get isMultiPageRunInProgress() {
         return signal(false);
       },
-      get leftNavigationContext() {
-        return signal({ type: LeftNavigationType.None });
+      get leftCanvasPanelContext() {
+        return signal({ type: LeftCanvasPanelType.None });
       },
     });
 
@@ -601,27 +601,27 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(component.isOpenAddImage).toBeTrue();
     });
 
-    it('should set leftCanvasPanelTitleText based on leftNavigationContext', () => {
-      const leftNavigationContextSignal = signal<LeftNavigationContext>({ type: LeftNavigationType.None });
-      jest.spyOn(sharedGraphicalTakeoffApi, 'leftNavigationContext').mockImplementation(leftNavigationContextSignal);
+    it('should set leftCanvasPanelTitleText based on leftCanvasPanelContext', () => {
+      const leftCanvasPanelContextSignal = signal<LeftCanvasPanelContext>({ type: LeftCanvasPanelType.None });
+      jest.spyOn(sharedGraphicalTakeoffApi, 'leftCanvasPanelContext').mockImplementation(leftCanvasPanelContextSignal);
 
       createComponent();
 
       expect(component.leftCanvasPanelTitleText()).toBeNull();
 
-      leftNavigationContextSignal.set({ type: LeftNavigationType.Drawings });
+      leftCanvasPanelContextSignal.set({ type: LeftCanvasPanelType.Drawings });
       fixture.detectChanges();
       expect(component.leftCanvasPanelTitleText()).toBe('sharedAnnotations.drawingsPanel.drawings');
 
-      leftNavigationContextSignal.set({ type: LeftNavigationType.AnnotationFilters });
+      leftCanvasPanelContextSignal.set({ type: LeftCanvasPanelType.AnnotationFilters });
       fixture.detectChanges();
       expect(component.leftCanvasPanelTitleText()).toBe('sharedAnnotations.filters.annotationFilters');
 
-      leftNavigationContextSignal.set({ type: LeftNavigationType.Views });
+      leftCanvasPanelContextSignal.set({ type: LeftCanvasPanelType.Views });
       fixture.detectChanges();
       expect(component.leftCanvasPanelTitleText()).toBe('sharedAnnotations.views.views');
 
-      leftNavigationContextSignal.set({ type: LeftNavigationType.Debug });
+      leftCanvasPanelContextSignal.set({ type: LeftCanvasPanelType.Debug });
       fixture.detectChanges();
       expect(component.leftCanvasPanelTitleText()).toBe('Debug');
     });
@@ -1221,12 +1221,12 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('closeLeftCanvasPanel', () => {
     it(`should reset left navigation context`, () => {
       createComponent();
-      (sharedGraphicalTakeoffApi.toggleLeftNavigation as jest.Mock).mockClear();
+      (sharedGraphicalTakeoffApi.toggleLeftCanvasPanel as jest.Mock).mockClear();
 
       component.closeLeftCanvasPanel();
 
-      expect(sharedGraphicalTakeoffApi.toggleLeftNavigation).toHaveBeenCalledExactlyOnceWith({
-        type: LeftNavigationType.None,
+      expect(sharedGraphicalTakeoffApi.toggleLeftCanvasPanel).toHaveBeenCalledExactlyOnceWith({
+        type: LeftCanvasPanelType.None,
       });
     });
   });
@@ -1335,8 +1335,8 @@ describe('MainGraphicalTakeoffComponent', () => {
         drawingsApi.selectedDrawing$ = selectedDrawing$;
 
         jest
-          .spyOn(sharedGraphicalTakeoffApi, 'leftNavigationContext')
-          .mockReturnValue({ type: LeftNavigationType.AnnotationFilters });
+          .spyOn(sharedGraphicalTakeoffApi, 'leftCanvasPanelContext')
+          .mockReturnValue({ type: LeftCanvasPanelType.AnnotationFilters });
 
         createComponent();
 
@@ -1356,8 +1356,8 @@ describe('MainGraphicalTakeoffComponent', () => {
         drawingsApi.selectedDrawing$ = selectedDrawing$;
 
         jest
-          .spyOn(sharedGraphicalTakeoffApi, 'leftNavigationContext')
-          .mockReturnValue({ type: LeftNavigationType.AnnotationFilters });
+          .spyOn(sharedGraphicalTakeoffApi, 'leftCanvasPanelContext')
+          .mockReturnValue({ type: LeftCanvasPanelType.AnnotationFilters });
 
         createComponent();
 
@@ -1588,8 +1588,8 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     it('should not toggle the drawing tab when multi-page run and drawing panel is open', () => {
       jest
-        .spyOn(sharedGraphicalTakeoffApi, 'leftNavigationContext')
-        .mockImplementation(signal({ type: LeftNavigationType.Drawings }));
+        .spyOn(sharedGraphicalTakeoffApi, 'leftCanvasPanelContext')
+        .mockImplementation(signal({ type: LeftCanvasPanelType.Drawings }));
 
       const multiPageRunInfo$ = new Subject<MultiPageRunInfo>();
       jest.spyOn(sharedGraphicalTakeoffApi, 'multiPageRunInfo$', 'get').mockReturnValue(multiPageRunInfo$);

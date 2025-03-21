@@ -5,9 +5,9 @@ import {
   CanvasTool,
   DrawingViewport,
   FabricWorkspaceAnnotation,
-  LeftNavigationContext,
+  LeftCanvasPanelContext,
   MultiPageRunInfo,
-  RightNavigationContext,
+  RightCanvasPanelData,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Observable } from 'rxjs';
 
@@ -133,12 +133,12 @@ export abstract class SharedGraphicalTakeoffApi {
    */
   abstract readonly workspaceToCreate: Signal<WorkspaceToCreate>;
 
-  abstract readonly leftNavigationContext: Signal<LeftNavigationContext>;
+  abstract readonly leftCanvasPanelContext: Signal<LeftCanvasPanelContext>;
 
   /**
    * The currently open right canvas panel. `undefined` if no panel is open.
    */
-  abstract readonly rightNavigationContext: Signal<RightNavigationContext>;
+  abstract readonly rightCanvasPanelData: Signal<RightCanvasPanelData>;
 
   /**
    * Sets the active canvas tool.
@@ -240,20 +240,20 @@ export abstract class SharedGraphicalTakeoffApi {
    */
   abstract resetWorkspaceToCreate(): void;
 
-  abstract toggleLeftNavigation(leftNavigationContext: LeftNavigationContext): void;
+  abstract toggleLeftCanvasPanel(leftCanvasPanelContext: LeftCanvasPanelContext): void;
 
   /**
    * Use this to display a component in the right canvas panel. Only one such component can be displayed at a time.
    * If a component is already displayed, this will close it.
    */
-  abstract setRightNavigation(rightNavigationContext: RightNavigationContext): void;
+  abstract setRightCanvasPanel(rightCanvasPanelData: RightCanvasPanelData): void;
 
   /**
    * Use this to close the right canvas panel.
-   * @param idOfNavToClose The id of the navigation to close. If provided, it will only close it if this specific
+   * @param idOfPanelToClose The id of the panel to close. If provided, it will only close it if this specific
    * panel, otherwise it will close any open panel.
    */
-  abstract closeRightNavigation(idOfNavToClose?: string): void;
+  abstract closeRightCanvasPanel(idOfPanelToClose?: string): void;
 }
 
 /**

@@ -55,7 +55,7 @@ import {
 import {
   CanvasToolSource,
   CanvasTooltipInfo,
-  LeftNavigationType,
+  LeftCanvasPanelType,
   LinkType,
   patternSearchToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -229,26 +229,26 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     })
   );
 
-  readonly LeftNavigationType = LeftNavigationType;
-  readonly leftNavigationContext = this.sharedGraphicalTakeoffApi.leftNavigationContext;
+  readonly LeftCanvasPanelType = LeftCanvasPanelType;
+  readonly leftCanvasPanelContext = this.sharedGraphicalTakeoffApi.leftCanvasPanelContext;
   readonly leftCanvasPanelTitleText = computed(() => {
-    const leftNavigationContext = this.leftNavigationContext();
+    const leftCanvasPanelContext = this.leftCanvasPanelContext();
 
-    switch (leftNavigationContext.type) {
-      case LeftNavigationType.Drawings:
+    switch (leftCanvasPanelContext.type) {
+      case LeftCanvasPanelType.Drawings:
         return this.translocoService.translate('sharedAnnotations.drawingsPanel.drawings');
-      case LeftNavigationType.Views:
+      case LeftCanvasPanelType.Views:
         return this.translocoService.translate('sharedAnnotations.views.views');
-      case LeftNavigationType.AnnotationFilters:
+      case LeftCanvasPanelType.AnnotationFilters:
         return this.translocoService.translate('sharedAnnotations.filters.annotationFilters');
-      case LeftNavigationType.Debug:
+      case LeftCanvasPanelType.Debug:
         return 'Debug';
       default:
         return null;
     }
   });
 
-  readonly rightNavigationContext = this.sharedGraphicalTakeoffApi.rightNavigationContext;
+  readonly rightCanvasPanelData = this.sharedGraphicalTakeoffApi.rightCanvasPanelData;
 
   displayHoverPanel = false;
   hoverInfo = null;
@@ -359,9 +359,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     });
 
     this.sharedGraphicalTakeoffApi.multiPageRunInfo$.pipe(takeUntilDestroyed()).subscribe((multiPageRunInfo) => {
-      const leftNavigationContext = this.sharedGraphicalTakeoffApi.leftNavigationContext();
+      const leftCanvasPanelContext = this.sharedGraphicalTakeoffApi.leftCanvasPanelContext();
 
-      if (multiPageRunInfo && leftNavigationContext.type !== LeftNavigationType.Drawings) {
+      if (multiPageRunInfo && leftCanvasPanelContext.type !== LeftCanvasPanelType.Drawings) {
         this.drawingTab.toggleMenu();
       }
     });
@@ -377,7 +377,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
         const manageLayersVisible = this.isManageLayersVisible();
         if (manageLayersVisible) {
-          this.sharedGraphicalTakeoffApi.setRightNavigation({
+          this.sharedGraphicalTakeoffApi.setRightCanvasPanel({
             id: annotationLayersNavId,
             title: this.translocoService.translate('layersFeature.layerSection.manageLayer'),
             templateRef: this.manageLayersPanelTemplate(),
@@ -388,7 +388,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
             },
           });
         } else {
-          this.sharedGraphicalTakeoffApi.closeRightNavigation(annotationLayersNavId);
+          this.sharedGraphicalTakeoffApi.closeRightCanvasPanel(annotationLayersNavId);
         }
       },
       { allowSignalWrites: true }
@@ -648,11 +648,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   );
 
   closeLeftCanvasPanel() {
-    this.sharedGraphicalTakeoffApi.toggleLeftNavigation({ type: LeftNavigationType.None });
+    this.sharedGraphicalTakeoffApi.toggleLeftCanvasPanel({ type: LeftCanvasPanelType.None });
   }
 
   closeRightCanvasPanel() {
-    this.sharedGraphicalTakeoffApi.closeRightNavigation();
+    this.sharedGraphicalTakeoffApi.closeRightCanvasPanel();
   }
 
   //canvas toolbar related
