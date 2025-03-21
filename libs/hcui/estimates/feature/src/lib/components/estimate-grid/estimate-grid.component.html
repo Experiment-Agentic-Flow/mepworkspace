@@ -9,6 +9,9 @@
     (createEstimateEvent)="onCreateEstimate()"
     (editEstimateEvent)="onEditEstimate($event)"
     (copyEstimateTakeoffEvent)="onCopyEstimateTakeoff($event)"
+    [mepSpinner]="isBusy"
+    mepSpinnerSize="large"
+    mepSpinnerPosition="centre"
   >
     <mep-manage-estimate
       manageEstimateComponent

@@ -1,31 +1,18 @@
+import { EstimateToCreate } from '@hcworkspace/hcui/estimates/model';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { createAction, props } from '@ngrx/store';
 
 export const startCreateEstimate = createAction(
   '[Estimates] Start Create Estimate',
   props<{
-    estimateToCreate: {
-      transactionId: string;
-      estimateViewModel: Estimate;
-      generateNewProject: boolean;
-      projectInfo?: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string };
-      templateEstimateId?: string;
-      customerForest: string;
-    };
+    estimateToCreate: EstimateToCreate;
   }>()
 );
 
 export const setEstimateToCreateForCopy = createAction(
   '[Estimates] Set Estimate To Create For Copy',
   props<{
-    estimateToCreate: {
-      transactionId: string;
-      estimateViewModel: Estimate;
-      generateNewProject: boolean;
-      projectInfo?: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string };
-      templateEstimateId?: string;
-      customerForest: string;
-    };
+    estimateToCreate: EstimateToCreate;
   }>()
 );
 
@@ -89,6 +76,8 @@ export const setIsInvalidMcaaToken = createAction(
   '[Estimates] Set Is Invalid Mcaa Token',
   props<{ invalid: boolean }>()
 );
+
+export const createEstimateByOrchestrator = createAction('[Estimates] Create Estimate By Orchestrator');
 
 export const startCopyEstimateTakeoff = createAction('[Estimates] Start Copy Estimate Takeoff');
 

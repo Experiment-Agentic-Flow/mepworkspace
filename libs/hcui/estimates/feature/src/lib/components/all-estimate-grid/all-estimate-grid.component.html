@@ -13,6 +13,9 @@
       (editEstimateEvent)="onEditEstimate($event)"
       (rowDoubleClickEvent)="onRowDblClick($event)"
       (copyEstimateTakeoffEvent)="onCopyEstimateTakeoff($event)"
+      [mepSpinner]="isBusy"
+      mepSpinnerSize="large"
+      mepSpinnerPosition="centre"
     >
     </mep-estimate-grid>
 

@@ -126,7 +126,7 @@ export class EstimateDataService {
     const customerForestId = estimateToCreate.customerForest;
 
     const request = {
-      transactionId: Guid.create().toString(),
+      transactionId: estimateToCreate.transactionId,
       isNewProject: estimateToCreate.generateNewProject,
       correlationId: Guid.create().toString(),
       templateEstimateId: estimate.id,
