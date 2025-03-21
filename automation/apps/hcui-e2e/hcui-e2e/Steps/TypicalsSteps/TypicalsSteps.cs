@@ -263,6 +263,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
     [Then(@"the count and total should be updated in audit trail grid")]
     public void ThenTheCountAndTotalShouldBeUpdatedInAuditTrailGrid()
     {
+      _typicalsPage.WaitUntilScrollBarIsVisible();
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[3], 0);
     }
 
