@@ -1,12 +1,14 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ContactUsFormComponent } from './contact-us-form.component';
-import { ReactiveFormsModule } from '@angular/forms';
+import { HttpResponse } from '@angular/common/http';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { ContactUsService } from '../../../services/contact-us/contact-us.service';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ReactiveFormsModule } from '@angular/forms';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { CONTACT_US_MOCK } from '@hcworkspace/vendorweb3d/support/model';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { CONTACT_US_MOCK } from '@hcworkspace/vendorweb3d/support/model';
-import { HttpResponse } from '@angular/common/http';
+import { ContactUsService } from '../../../services/contact-us/contact-us.service';
+import { ContactUsFormComponent } from './contact-us-form.component';
 
 const mockHttpResponse = new HttpResponse<{ status: number }>({
   body: { status: 202 },
@@ -34,9 +36,15 @@ describe('ContactUsFormComponent', () => {
   });
 
   beforeEach(async () => {
+    const mepToastService = MockService(MepToastService);
+    spyOnAllFunctions(mepToastService);
+
     await TestBed.configureTestingModule({
       declarations: [ContactUsFormComponent],
-      providers: [{ provide: ContactUsService, useValue: contactUsServiceStub }],
+      providers: [
+        { provide: ContactUsService, useValue: contactUsServiceStub },
+        { provide: MepToastService, useValue: mepToastService },
+      ],
       imports: [ReactiveFormsModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

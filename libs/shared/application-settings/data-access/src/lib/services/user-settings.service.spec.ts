@@ -2,12 +2,12 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { TestBed } from '@angular/core/testing';
 import { UserData } from '@hcworkspace/data-models/estimate-models';
 import { APPLICATION_SETTINGS_BASE_URI } from '@hcworkspace/shared/application-settings/tokens';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { StoreModule } from '@ngrx/store';
 import { UserSettingsService } from './user-settings.service';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
-let logsFacade: LogsFacade = <any>{
-  saveLog() {},
+let mepToastService: MepToastService = <any>{
+  error() {},
 };
 
 describe('UserSettingsService', () => {
@@ -17,7 +17,7 @@ describe('UserSettingsService', () => {
       providers: [
         UserSettingsService,
         { provide: APPLICATION_SETTINGS_BASE_URI, useFactory: () => 'https://applicationsettings' },
-        { provide: LogsFacade, useFactory: () => logsFacade },
+        { provide: MepToastService, useFactory: () => mepToastService },
       ],
     })
   );

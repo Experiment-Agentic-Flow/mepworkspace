@@ -423,13 +423,17 @@ describe('LoadVoltageDropLimitComponent_With_VoltageDrop_Data', () => {
 
   it('should return value with given decimal places for limit percentage', () => {
     createComponent();
-    let limitpercentage = 5.54678;
-    let decimalPlaces = 2;
-    expect(component.uiLimitPercentage(limitpercentage, decimalPlaces)).toBe(5.55);
+    component.limitPercentage = 5.54678;
+    component.formatLimitPercentage = true;
+
+    expect(component.limitPercentageUi).toBe(5.55);
   });
 
   it('should update limit percentage', ()=>{
     createComponent();
+
+    const limitPercentage = 1
+    component.limitPercentage = limitPercentage;
 
     const model: Partial<NgModel> = {
       control: new FormControl(),
@@ -455,7 +459,7 @@ describe('LoadVoltageDropLimitComponent_With_VoltageDrop_Data', () => {
       hasError: () => false,
       getError: () => null,
       get value(): any {
-        return 1;
+        return limitPercentage;
       }
     };
 
@@ -549,6 +553,9 @@ describe('LoadVoltageDropLimitComponent_With_VoltageDrop_Data', () => {
   it('should update local min voltage', ()=>{
     createComponent();
 
+    const localMinVoltage = 1
+    component.localMinVoltage = localMinVoltage;
+
     const model: Partial<NgModel> = {
       control: new FormControl(),
       name: 'mockName',
@@ -573,7 +580,7 @@ describe('LoadVoltageDropLimitComponent_With_VoltageDrop_Data', () => {
       hasError: () => false,
       getError: () => null,
       get value(): any {
-        return 1;
+        return localMinVoltage;
       }
     };
 

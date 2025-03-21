@@ -1,11 +1,10 @@
 import { Component } from '@angular/core';
-import { TestBed, inject } from '@angular/core/testing';
-
-import { CanComponentDeactivate, CanDeactivateGuard } from './can-deactivate.guard';
+import { TestBed } from '@angular/core/testing';
+import { CanComponentDeactivate, canDeactivate } from './can-deactivate.guard';
 
 @Component({
   template: '',
-  standalone: false
+  standalone: false,
 })
 class FakeWithoutCanDeactivateComponent {}
 
@@ -16,50 +15,36 @@ class FakeWithCanDeactivateComponent {
   }
 }
 
-describe('CanDeactivateGuard', () => {
+describe('canDeactivate', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [CanDeactivateGuard],
       declarations: [FakeWithoutCanDeactivateComponent, FakeWithCanDeactivateComponent],
     });
   });
 
-  it('should be created', inject([CanDeactivateGuard], (guard: CanDeactivateGuard) => {
-    expect(guard).toBeTruthy();
-  }));
+  it('should return true if the component associated does not implement a canDeactivate method', async () => {
+    const component = TestBed.createComponent(FakeWithoutCanDeactivateComponent);
+    const componentAsCanComponentCanDeactivate = component.componentInstance as CanComponentDeactivate;
 
-  it('should return true if the component asociated does not implement a canDeactivate method', inject(
-    [CanDeactivateGuard],
-    (guard: CanDeactivateGuard) => {
-      const component = TestBed.createComponent(FakeWithoutCanDeactivateComponent);
-      const componentAsCanComponentCanDeactivate = component.componentInstance as CanComponentDeactivate;
+    const result = canDeactivate(componentAsCanComponentCanDeactivate, null, null, null);
 
-      const result = guard.canDeactivate(componentAsCanComponentCanDeactivate, null, null, null);
+    expect(result).toBeTruthy();
+  });
 
-      expect(result).toBeTruthy();
-    }
-  ));
+  it('should return true if the component associated returns a true value on canDeactivate method', () => {
+    const component = TestBed.createComponent(FakeWithCanDeactivateComponent);
 
-  it('should return true if the component asociated returns a true value on canDeactivate method', inject(
-    [CanDeactivateGuard],
-    (guard: CanDeactivateGuard) => {
-      const component = TestBed.createComponent(FakeWithCanDeactivateComponent);
+    const result = canDeactivate(component.componentInstance, null, null, null);
 
-      const result = guard.canDeactivate(component.componentInstance, null, null, null);
+    expect(result).toBeTruthy();
+  });
 
-      expect(result).toBeTruthy();
-    }
-  ));
+  it('should return false if the component associated returns a falsy value on canDeactivate method', () => {
+    const component = TestBed.createComponent(FakeWithCanDeactivateComponent);
+    jest.spyOn(component.componentInstance, 'canDeactivate').mockReturnValue(false);
 
-  it('should return false if the component asociated returns a falsy value on canDeactivate method', inject(
-    [CanDeactivateGuard],
-    (guard: CanDeactivateGuard) => {
-      const component = TestBed.createComponent(FakeWithCanDeactivateComponent);
-      jest.spyOn(component.componentInstance, 'canDeactivate').mockReturnValue(false);
+    const result = canDeactivate(component.componentInstance, null, null, null);
 
-      const result = guard.canDeactivate(component.componentInstance, null, null, null);
-
-      expect(result).toBeFalsy();
-    }
-  ));
+    expect(result).toBeFalsy();
+  });
 });

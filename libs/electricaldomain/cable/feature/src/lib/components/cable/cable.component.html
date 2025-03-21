@@ -22,7 +22,7 @@
                         [routerLinkActive]="['is-active']">
                         <span [ngClass]="{'error':  hasGroupingValidationErrorsSignal()}">{{ t('cable.navigation.grouping')}}</span>
                     </mat-list-item>
-                    <mat-list-item id="cableProtectionTab" routerLink="protection" class="common-nav-list-item"
+                    <mat-list-item id="cableProtectionTab" *uiconfig="'cable.navigation.protection'" routerLink="protection" class="common-nav-list-item"
                         [routerLinkActive]="['is-active']">
                         {{ t('cable.navigation.protection')}}
                     </mat-list-item>

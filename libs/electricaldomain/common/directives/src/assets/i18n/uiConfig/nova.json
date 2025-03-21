@@ -1,0 +1,48 @@
+{
+    "nav": {},
+    "supply": {
+        "navigation": {
+            "connectionAndVoltage": {
+                "visible": true
+            },
+            "faultConditions": {
+                "visible": true
+            },
+            "protection": {
+                "visible": false
+            }
+        }
+    },
+    "cable": {
+        "navigation": {
+            "details": {
+                "visible": true
+            },
+            "connection": {
+                "visible": true
+            },
+            "grouping": {
+                "visible": true
+            },
+            "protection": {
+                "visible": false
+            }
+        },
+        "cpc": {
+            "sheathed": {
+                "visible": true
+            },
+            "armour": {
+                "visible": true
+            }
+        }
+    },
+    "distributionboard": {
+        "navigation": {
+            "protection": {
+                "visible": false
+            }
+        }
+    },
+    "load": {}
+}

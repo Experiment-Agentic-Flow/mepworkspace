@@ -8,7 +8,6 @@ import {
   LayerTemplateTreeToUpdate,
   LayerTreeToCreate,
 } from '@hcworkspace/shared/estimating/annotation-layers/model';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { retryRequestWithIncrementalDelay } from '@hcworkspace/shared/utilities/retry-strategy';
 import { TranslocoService } from '@ngneat/transloco';
@@ -36,7 +35,6 @@ export class LayersEffects implements OnInitEffects {
     private organizerService: LayersOrganizerService,
     private layersFacade: LayersFacade,
     private stateService: LayersStateService,
-    private logsFacade: LogsFacade,
     private toastService: MepToastService,
     private translocoService: TranslocoService,
     @Inject(LayersConfig) private layersConfig: LayersConfig
@@ -56,7 +54,7 @@ export class LayersEffects implements OnInitEffects {
           return LayersActions.initializeLayersForestSuccess({ forestId: customerLayersForestId });
         },
         onError: (action, error) => {
-          this.logsFacade.saveLog(`${error.message}`, 'error');
+          this.toastService.error('Something went wrong. Please try again later.');
           return LayersActions.initializeLayersForestFailure({ error });
         },
       })
@@ -73,7 +71,7 @@ export class LayersEffects implements OnInitEffects {
           return LayersActions.initializeEstimateTreeSuccess({ treeId: estimateTreeId });
         },
         onError: (action, error) => {
-          this.logsFacade.saveLog(`${error.message}`, 'error');
+          this.toastService.error('Something went wrong. Please try again later.');
           return LayersActions.initializeEstimateTreeFailure({ error });
         },
       })
@@ -119,7 +117,7 @@ export class LayersEffects implements OnInitEffects {
                 })
               );
             }
-            this.logsFacade.saveLog(`${error.message}`, 'error');
+            this.toastService.error('Something went wrong. Please try again later.');
             return of(LayersActions.checkAndCreateLayersTreeFailure({ error }));
           })
         );
@@ -183,12 +181,12 @@ export class LayersEffects implements OnInitEffects {
               return LayersActions.addLayerNodeSuccess({ node: resultNode });
             } else {
               const statusText = result.response.statusText;
-              this.logsFacade.saveLog(`${statusText} - ${result.response.status}`);
+              this.toastService.error('Something went wrong. Please try again later.');
               return LayersActions.addLayerNodeFailure({ error: statusText });
             }
           }),
           catchError((error) => {
-            this.logsFacade.saveLog(`${error.message}`, 'error');
+            this.toastService.error('Something went wrong. Please try again later.');
             return of(LayersActions.addLayerNodeFailure({ error }));
           })
         );
@@ -224,12 +222,12 @@ export class LayersEffects implements OnInitEffects {
               return LayersActions.editLayerNodeSuccess({ node: resultNode });
             } else {
               const statusText = result.response.statusText;
-              this.logsFacade.saveLog(`${statusText} - ${result.response.status}`);
+              this.toastService.error('Something went wrong. Please try again later.');
               return LayersActions.editLayerNodeFailure({ error: statusText });
             }
           }),
           catchError((error) => {
-            this.logsFacade.saveLog(`${error.message}`, 'error');
+            this.toastService.error('Something went wrong. Please try again later.');
             return of(LayersActions.editLayerNodeFailure({ error }));
           })
         );
@@ -262,12 +260,12 @@ export class LayersEffects implements OnInitEffects {
               return LayersActions.bulkUpdateLayerNodesStylesSuccess({ layerNodes: updatedNodes });
             } else {
               const statusText = result.response.statusText;
-              this.logsFacade.saveLog(`${statusText} - ${result.response.status}`);
+              this.toastService.error('Something went wrong. Please try again later.');
               return LayersActions.bulkUpdateLayerNodesStylesFailure({ error: statusText });
             }
           }),
           catchError((error) => {
-            this.logsFacade.saveLog(`${error.message}`, 'error');
+            this.toastService.error('Something went wrong. Please try again later.');
             return of(LayersActions.bulkUpdateLayerNodesStylesFailure({ error }));
           })
         );
@@ -313,12 +311,11 @@ export class LayersEffects implements OnInitEffects {
               return LayersActions.loadLayerNodesSuccess({ layerNodes: resultNode });
             } else {
               const statusText = result.response.statusText;
-              this.logsFacade.saveLog(`${statusText} - ${result.response.status}`);
+              this.toastService.error('Something went wrong. Please try again later.');
               return LayersActions.loadLayerNodesFailure({ error: statusText });
             }
           }),
           catchError((error) => {
-            this.logsFacade.saveLog(`${error.message}`, 'error');
             this.toastService.error(this.translocoService.translate('layersDataAccess.loadLayersFailed'));
             return of(LayersActions.loadLayerNodesFailure({ error }));
           })
@@ -348,12 +345,12 @@ export class LayersEffects implements OnInitEffects {
               return LayersActions.deleteLayerSuccess({ node: resultNode });
             } else {
               const statusText = result.response.statusText;
-              this.logsFacade.saveLog(`${statusText} - ${result.response.status}`);
+              this.toastService.error('Something went wrong. Please try again later.');
               return LayersActions.deleteLayerFailure({ error: statusText });
             }
           }),
           catchError((error) => {
-            this.logsFacade.saveLog(`${error.message}`, 'error');
+            this.toastService.error('Something went wrong. Please try again later.');
             return of(LayersActions.deleteLayerFailure({ error }));
           })
         );
@@ -391,12 +388,12 @@ export class LayersEffects implements OnInitEffects {
               });
             } else {
               const statusText = result.response.statusText;
-              this.logsFacade.saveLog(`${statusText} - ${result.response.status}`);
+              this.toastService.error('Something went wrong. Please try again later.');
               return LayersActions.setLayerStyleFailure({ error: statusText });
             }
           }),
           catchError((error) => {
-            this.logsFacade.saveLog(`${error.message}`, 'error');
+            this.toastService.error('Something went wrong. Please try again later.');
             return of(LayersActions.setLayerStyleFailure({ error }));
           })
         );
@@ -440,14 +437,14 @@ export class LayersEffects implements OnInitEffects {
               }));
               return LayersActions.loadLayerTemplatesSuccess({ layerTemplates });
             } else {
-              this.logsFacade.saveLog(`${result.response.statusText}`, 'error');
+              this.toastService.error('Something went wrong. Please try again later.');
               return LayersActions.loadLayerTemplatesFailure({
                 error: result.response.statusText,
               });
             }
           }),
           catchError((error) => {
-            this.logsFacade.saveLog(`${error?.message}`, 'error');
+            this.toastService.error('Something went wrong. Please try again later.');
             return of(LayersActions.loadLayerTemplatesFailure({ error }));
           })
         );
@@ -486,11 +483,11 @@ export class LayersEffects implements OnInitEffects {
                 }),
               ];
             }
-            this.logsFacade.saveLog(`${result.response.statusText}`, 'error');
+            this.toastService.error('Something went wrong. Please try again later.');
             return [LayersActions.createLayerTemplateFailure({ error: result.response.statusText })];
           }),
           catchError((error) => {
-            this.logsFacade.saveLog(`${error.message}`, 'error');
+            this.toastService.error('Something went wrong. Please try again later.');
             return of(LayersActions.createLayerTemplateFailure({ error }));
           })
         );
@@ -530,12 +527,11 @@ export class LayersEffects implements OnInitEffects {
                 }),
               ];
             }
-
-            this.logsFacade.saveLog(`${result.response.statusText}`, 'error');
+            this.toastService.error('Something went wrong. Please try again later.');
             return [LayersActions.updateLayerTemplateFailure({ error: result.response.statusText })];
           }),
           catchError((error) => {
-            this.logsFacade.saveLog(`${error.message}`, 'error');
+            this.toastService.error('Something went wrong. Please try again later.');
             return of(LayersActions.updateLayerTemplateFailure({ error }));
           })
         );
@@ -576,12 +572,12 @@ export class LayersEffects implements OnInitEffects {
               });
             } else {
               const statusText = result.response.statusText;
-              this.logsFacade.saveLog(`${statusText} - ${result.response.status}`);
+              this.toastService.error('Something went wrong. Please try again later.');
               return LayersActions.changeLayerTemplateLayerNodesFailure({ error: statusText });
             }
           }),
           catchError((error) => {
-            this.logsFacade.saveLog(`${error.message}`, 'error');
+            this.toastService.error('Something went wrong. Please try again later.');
             return of(LayersActions.changeLayerTemplateLayerNodesFailure({ error }));
           })
         );
@@ -606,12 +602,12 @@ export class LayersEffects implements OnInitEffects {
               });
             } else {
               const statusText = result.response.statusText;
-              this.logsFacade.saveLog(`${statusText} - ${result.response.status}`);
+              this.toastService.error('Something went wrong. Please try again later.');
               return LayersActions.loadLayerTemplateLayerNodesFailure({ error: statusText });
             }
           }),
           catchError((error) => {
-            this.logsFacade.saveLog(`${error.message}`, 'error');
+            this.toastService.error('Something went wrong. Please try again later.');
             return of(LayersActions.loadLayerTemplateLayerNodesFailure({ error }));
           })
         );
@@ -631,14 +627,14 @@ export class LayersEffects implements OnInitEffects {
 
               return LayersActions.deleteLayerTemplateSuccess({ deletedLayerTemplateId });
             } else {
-              this.logsFacade.saveLog(`${result.response.statusText}`, 'error');
+              this.toastService.error('Something went wrong. Please try again later.');
               return LayersActions.deleteLayerTemplateFailure({
                 error: result.response.statusText,
               });
             }
           }),
           catchError((error) => {
-            this.logsFacade.saveLog(`${error?.message}`, 'error');
+            this.toastService.error('Something went wrong. Please try again later.');
             return of(LayersActions.deleteLayerTemplateFailure({ error }));
           })
         );
@@ -670,12 +666,12 @@ export class LayersEffects implements OnInitEffects {
               return LayersActions.importLayersFromLayerTemplateSuccess({ importedLayers: layerNodes });
             } else {
               const statusText = result.response.statusText;
-              this.logsFacade.saveLog(`${statusText} - ${result.response.status}`);
+              this.toastService.error('Something went wrong. Please try again later.');
               return LayersActions.importLayersFromLayerTemplateFailure({ error: statusText });
             }
           }),
           catchError((error) => {
-            this.logsFacade.saveLog(`${error.message}`, 'error');
+            this.toastService.error('Something went wrong. Please try again later.');
             return of(LayersActions.importLayersFromLayerTemplateFailure({ error }));
           })
         );

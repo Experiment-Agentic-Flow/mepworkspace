@@ -65,4 +65,6 @@ export abstract class AutocountApi {
   abstract definePrimarySearch(area: PatternSearchArea): void;
 
   abstract defineSecondarySearch(area: PatternSearchArea): void;
+
+  abstract defineAISymbolRequest(area: PatternSearchArea): void;
 }

@@ -8,7 +8,7 @@ import { AssembliesFacade } from './+state/assemblies.facade';
 import { AssembliesEffects } from './+state/assemblies.effects';
 import * as fromAssemblies from './+state/assemblies.reducer';
 import { ContentListManagerService } from './services/content-list-manager.service';
-import { ItemConverterFactoryService } from './services/item-converter-factory,service';
+import { ItemConverterFactoryService } from './services/item-converter-factory.service';
 import { ItemLibraryConverterService } from './services/item-library-converter.service';
 import { TopazLibraryConverterService } from './services/topaz-library-converter.service';
 import { TopazAssemblyItemConverterService } from './services/topaz-assembly-item-converter.service';

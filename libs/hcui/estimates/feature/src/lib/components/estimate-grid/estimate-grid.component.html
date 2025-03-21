@@ -8,6 +8,7 @@
     (rowDoubleClickEvent)="onRowDblClick($event)"
     (createEstimateEvent)="onCreateEstimate()"
     (editEstimateEvent)="onEditEstimate($event)"
+    (copyEstimateTakeoffEvent)="onCopyEstimateTakeoff($event)"
   >
     <mep-manage-estimate
       manageEstimateComponent
@@ -31,4 +32,12 @@
       </ng-container>
     </ng-template>
   </mep-estimate-grid>
+
+  @if (isInvalidMcaaSnackbarVisible()) {
+    <mep-snackbar
+      [config]="invalidMcaaSnackbarConfig"
+      (snackbarOk)="onSnackbarAddMcaaTokenClicked()"
+      (snackbarClose)="onInvalidMcaaSnackbarCloseClicked()"
+    ></mep-snackbar>
+  }
 </ng-container>

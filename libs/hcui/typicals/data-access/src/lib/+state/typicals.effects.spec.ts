@@ -1,5 +1,4 @@
 import { TestBed } from '@angular/core/testing';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Observable, of } from 'rxjs';
@@ -14,10 +13,6 @@ import { AnnotationCommands, AnnotationEvents } from '@hcworkspace/shared/estima
 describe('TypicalsEffects', () => {
   let actions$: Observable<any>;
   let effects: TypicalsEffects;
-
-  const logsFacadeStub = <any>{
-    saveLog() {},
-  };
 
   let typicalsServiceStub: TypicalsService = <any>{
     createTypical() {},
@@ -45,7 +40,6 @@ describe('TypicalsEffects', () => {
       ],
       providers: [
         TypicalsEffects,
-        { provide: LogsFacade, useFactory: () => logsFacadeStub },
         { provide: TypicalsService, useFactory: () => typicalsServiceStub },
         { provide: MepToastService, useValue: toastServiceStub },
         provideMockActions(() => actions$),

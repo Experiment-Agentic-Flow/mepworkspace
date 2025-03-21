@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit, Signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatListModule } from '@angular/material/list';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -10,10 +10,13 @@ import { SupplyEntity, SupplyFacade, ViewSupply, initializeSupply, updateSupply 
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
-import { isConnectionType3Phase, } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { isConnectionType3Phase, provideUiConfig, } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
 import { Observable, of } from 'rxjs';
-import { loader } from '../../transloco.scope';
+import { loader, providerUiConfig } from '../../transloco.scope';
+import { UiconfigDirective } from 'electricaldomain-common-directives';
+import { customerConfigRoute } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
 
 defineCustomElements();
 
@@ -28,7 +31,8 @@ defineCustomElements();
     MatSidenavModule,
     MatListModule,
     MatProgressSpinnerModule,
-    TranslocoDirective
+    TranslocoDirective,
+    UiconfigDirective
   ],
   styleUrls: ['./supply.component.scss'],
   standalone: true,
@@ -37,17 +41,19 @@ defineCustomElements();
     provideTranslocoScope({
       scope: 'supply',
       loader: loader,
-}),
+    }),
     provideTranslocoScope({
       scope: 'common',
       loader: loader,
     }),
+    provideUiConfig(...providerUiConfig)
   ]
 })
 export class SupplyComponent implements OnInit {
 
   constructor(private supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>,
-    private route: ActivatedRoute, private saveService: ProtectivedeviceSaveService, translocoService: TranslocoService) {
+    private route: ActivatedRoute, private saveService: ProtectivedeviceSaveService, translocoService: TranslocoService,
+    private uiConfigReaderService : UiConfigReaderService) {
     this.supplies = [];
     this.supply = {};
     this.supplyEntity = {};
@@ -77,6 +83,16 @@ export class SupplyComponent implements OnInit {
     this.isValidPhaseFaultLevels = true;
     this.isValidEarthFaultLevels = true;
     this.loaded = false;
+
+    this.hasConnectionAndVoltageValidationErrorsSignal = supplyFacade.hasConnectionAndVoltageValidationErrorsSignal;
+    this.hasFaultConditionsValidationErrorsSignal = supplyFacade.hasFaultConditionsValidationErrorsSignal;
+    
+    this.isApplyEnabledSignal = supplyFacade.isApplyEnabledSignal;   
+    //TODO: Move this to service?
+    let configKey = route.snapshot.queryParamMap.get(customerConfigRoute) ?? "";
+    if (configKey.length > 0) {
+      this.uiConfigReaderService.setClientConfiguration(configKey);
+    } 
   }
 
   supplies: SupplyEntity[];
@@ -102,6 +118,11 @@ export class SupplyComponent implements OnInit {
   isValidPhaseFaultLevels: boolean;
   isValidEarthFaultLevels: boolean;
 
+  hasConnectionAndVoltageValidationErrorsSignal: Signal<boolean>;
+  hasFaultConditionsValidationErrorsSignal: Signal<boolean>;
+
+  isApplyEnabledSignal: Signal<Boolean>;
+
   ngOnInit(): void {
 
     this.supplyFacade.isLoaded$.pipe().subscribe(isloaded => this.loaded = isloaded);
@@ -112,8 +133,6 @@ export class SupplyComponent implements OnInit {
       console.log('InitializeSupply Params:' + 'ProjectId:', this.projectId + ' SupplyId:' + this.supplyId);
       this.initializeSupply(this.projectId, this.supplyId);
     });
-
-
   }
 
   initializeSupply(prjId: string, supId: string): void {

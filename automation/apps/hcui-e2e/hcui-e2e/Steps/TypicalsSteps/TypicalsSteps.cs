@@ -462,6 +462,14 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _typicalsHelper.CreateTypical(index2, typicalsDataList[24], wbsAreaTag);
       _typicalsHelper.CreateTypical(index3, typicalsDataList[25], wbsAreaTag);
     }
+
+    [Then(@"created typicals should be displayed in audit trail grid")]
+    public void ThenCreatedTypicalsShouldBeDisplayedInAuditTrailGrid()
+    {
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[25], 0, typicalGraphical: true);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[24], 1, typicalGraphical: true);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[23], 2, typicalGraphical: true);
+    }
    
     [Then("the price in audit trail should be updated after changing the values in Summary page")]
     public void ThenThePriceInAuditTrailShouldBeUpdatedAfterChangingTheValuesInSummaryPage()

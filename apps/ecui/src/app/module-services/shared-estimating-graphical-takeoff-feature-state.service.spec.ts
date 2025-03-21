@@ -11,7 +11,7 @@ import {
   PolarSettings,
   SegmentLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { CanvasStyle } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CanvasSettings, defaultData } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { hot } from 'jasmine-marbles';
@@ -218,13 +218,13 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         });
     });
 
-    it('should emit undefined if canvas user settings are not defined', (done) => {
+    it('should emit default polar settings if canvas user settings are not defined', (done) => {
       sharedGraphicalTakeoffSettingsStateService.userSettings$ = of({});
 
       TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
         .polarSettings$.pipe(take(1))
         .subscribe((polarSettings) => {
-          expect(polarSettings).toEqual(undefined);
+          expect(polarSettings).toEqual(defaultData.canvasSettings.polarSettings);
           done();
         });
     });
@@ -254,18 +254,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         },
       });
       drawingsFacade.selectedDrawing$ = of({ scale: { scaleType: ScaleType.NoScale } } as Drawing);
-
-      TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
-        .showSegmentLength$.pipe(take(1))
-        .subscribe((showSegmentLength) => {
-          expect(showSegmentLength).toBeFalse();
-          done();
-        });
-    });
-
-    it('should emit false if user settings are not defined', (done) => {
-      sharedGraphicalTakeoffSettingsStateService.userSettings$ = of(undefined);
-      drawingsFacade.selectedDrawing$ = of({ scale: { scaleType: ScaleType.Imperial } } as Drawing);
 
       TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
         .showSegmentLength$.pipe(take(1))
@@ -349,4 +337,23 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
 
     expect(subject.linkAnnotationGroup).toThrowError(Error, 'linkAnnotationGroup is not implemented');
   });
+
+  it('should ensureCanvasSettings', () => {
+    const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+    let canvasSettingsResult: CanvasSettings;
+    canvasSettingsResult = subject.ensureCanvasSettings(undefined);
+    expect(canvasSettingsResult).toBeDefined();
+    expect(canvasSettingsResult.polarSettings).toBeDefined();
+    
+    let emptySettings = {} as CanvasSettings;
+    canvasSettingsResult = subject.ensureCanvasSettings(emptySettings);
+    expect(canvasSettingsResult).toBeDefined();
+    expect(canvasSettingsResult.polarSettings).toBeDefined();
+
+    let settings = defaultData.canvasSettings;
+    canvasSettingsResult = subject.ensureCanvasSettings(settings);
+    expect(canvasSettingsResult).toBeDefined();
+    expect(canvasSettingsResult.polarSettings).toBeDefined();
+    expect(canvasSettingsResult).toEqual(settings);
+  });  
 });

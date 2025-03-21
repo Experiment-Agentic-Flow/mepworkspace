@@ -24,23 +24,25 @@ import { SharedUserInterfaceMepChipsModule } from '@hcworkspace/shared/user-inte
 import { Route } from '@angular/router';
 import { CompanyWbsComponent } from './containers/company-wbs/company-wbs.component';
 import { CompanyTagsComponent } from './containers/company-tags/company-tags.component';
-import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { canActivateWithValidAuthentication } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { CompanyWbsBreadcrumbResolver } from './services/company-wbs-breadcrumb.resolver';
-import { AccessGuard } from '@hcworkspace/shared/application/guard/data-access';
+import { canActivateWithValidSelectedCustomerRegionAndAcceptedTerms } from '@hcworkspace/shared/application/guard/feature';
 import { CompanyWbsTagsResolver } from './services/company-wbs-tags.resolver';
 import { EstimateWbsComponent } from './containers/estimate-wbs/estimate-wbs.component';
 import { featureScopeFactory } from './transloco.scope';
 import { EstimateTagsComponent } from './containers/estimate-tags/estimate-tags.component';
 import { EstimateWbsBreadcrumbResolver } from './services/estimate-wbs-breadcrumb.resolver';
-import { EstimateWbsGuard } from './services/estimate-wbs.guard';
+import { canActivateEstimateWbs } from './services/estimate-wbs.guard';
 import { HcuiWbsDataAccessModule } from '@hcworkspace/hcui/wbs/data-access';
+import { WbsTagSelectComponent } from './components/wbs-tag-select/wbs-tag-select.component';
+import { WbsTagSelectCellTemplateComponent } from './components/templates/wbs-tag-select-cell-template/wbs-tag-select-cell-template.component';
 
 export const companyWbsRoutes: Route[] = [
   {
     path: '',
     component: CompanyWbsComponent,
     pathMatch: 'full',
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [canActivateWithValidAuthentication, canActivateWithValidSelectedCustomerRegionAndAcceptedTerms],
     data: {
       menuType: 'Home',
       menuItemIds: ['menuCompanyWBS'],
@@ -59,7 +61,7 @@ export const companyWbsRoutes: Route[] = [
     path: ':companyWbsCategory',
     component: CompanyTagsComponent,
     pathMatch: 'full',
-    canActivate: [MepAuthenticateGuard, AccessGuard],
+    canActivate: [canActivateWithValidAuthentication, canActivateWithValidSelectedCustomerRegionAndAcceptedTerms],
     data: {
       menuType: 'Home',
       menuItemIds: ['menuCompanyWBS'],
@@ -81,7 +83,11 @@ export const estimateWbsRoutes: Route[] = [
     path: '',
     component: EstimateWbsComponent,
     pathMatch: 'full',
-    canActivate: [MepAuthenticateGuard, AccessGuard, EstimateWbsGuard],
+    canActivate: [
+      canActivateWithValidAuthentication,
+      canActivateWithValidSelectedCustomerRegionAndAcceptedTerms,
+      canActivateEstimateWbs,
+    ],
     data: {
       estimateWbsGuard: {
         redirectTo: '/all-estimates',
@@ -104,7 +110,11 @@ export const estimateWbsRoutes: Route[] = [
     path: ':estimateWbsCategory',
     component: EstimateTagsComponent,
     pathMatch: 'full',
-    canActivate: [MepAuthenticateGuard, AccessGuard, EstimateWbsGuard],
+    canActivate: [
+      canActivateWithValidAuthentication,
+      canActivateWithValidSelectedCustomerRegionAndAcceptedTerms,
+      canActivateEstimateWbs,
+    ],
     data: {
       menuType: 'Estimates',
       menuItemIds: ['menuEstimateWBS'],
@@ -139,6 +149,8 @@ export const estimateWbsRoutes: Route[] = [
     SharedUserInterfaceMepSliderPanelModule,
     SharedLegacyUiModule,
     SharedUserInterfaceMepChipsModule,
+    WbsTagSelectComponent,
+    WbsTagSelectCellTemplateComponent
   ],
   declarations: [
     WbsExtendedSelectionComponent,
@@ -158,7 +170,6 @@ export const estimateWbsRoutes: Route[] = [
     WbsExtendedEditCellTemplateComponent,
   ],
   providers: [
-    EstimateWbsGuard,
     {
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,

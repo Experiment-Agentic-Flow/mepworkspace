@@ -18,7 +18,7 @@ export const setSelectedCategories = createAction(
 
 export const deleteAssemblyItem = createAction(
   '[Assemblies] Delete Assembly Item',
-  props<{ id: string }>()
+  props<{ id: string, assemblyCategory: string }>()
 );
 
 export const loadAssemblyItems = createAction(
@@ -48,17 +48,17 @@ export const createAssembly = createAction('[Assemblies] Create Assembly', props
 export const createAssemblySuccess = createAction('[Assemblies] Create Assembly Success');
 export const createAssemblyFailure = createAction('[Assemblies] Create Assembly Failure', props<{ error: any }>());
 
-export const saveAssembly = createAction('[Assemblies] Save Assembly', props<{ name: string, assemblyItems: AssemblyItemUi[] }>());
+export const saveAssembly = createAction('[Assemblies] Save Assembly', props<{ name: string, assemblyItems: AssemblyItemUi[], assemblyCategory: string }>());
 export const saveNewAssembly = createAction('[Assemblies] Save New Assembly', props<{ name: string, assemblyCategory: string, assemblyItems: AssemblyItemUi[] }>());
 export const saveAssemblySuccess = createAction('[Assemblies] Save Assembly Success', props<{ assembly: Assembly, itemsResponse: ItemsResponse }>());
 export const saveAssemblyFailure = createAction('[Assemblies] Save Assembly Failure', props<{ error: any }>());
-export const saveAssemblyEditAssembly = createAction('[Assemblies] Save Assembly Edit Assembly', props<{ replaceAssemblyRequest: ReplaceAssemblyRequest }>());
+export const saveAssemblyEditAssembly = createAction('[Assemblies] Save Assembly Edit Assembly', props<{ replaceAssemblyRequest: ReplaceAssemblyRequest, assemblyCategory: string }>());
 export const saveAssemblyEditAssemblySucces = createAction('[Assemblies] Save Assembly Edit Assembly Success', props<{ assembly: Assembly }>());
 export const saveAssemblyItemsSuccessEditAssemblyFailure = createAction('[Assemblies] Save Assembly Items Success Edit Assembly Failure', props<{ itemsResponse: ItemsResponse }>());
 export const saveAssemblyEditAssemblySuccessItemsFailure = createAction('[Assemblies] Save Assembly Edit Assembly Success Items Failure', props<{ assembly: Assembly }>());
 
 export const addSearchItem = createAction('[Assemblies] Add Search Item', 
-  props<{ item: any }>()
+  props<{ item: any, assemblyCategory: string }>()
 );
 
 export const addSearchedAssemblyItems = createAction('[Assemblies] Add Searched Assembly Items', 

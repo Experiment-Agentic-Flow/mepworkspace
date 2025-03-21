@@ -303,9 +303,7 @@ describe('EstimateDataService', () => {
         measurementSystem: null,
         laborUnits: null,
 
-
         datePriceUpdateAvailable: new Date(),
-
       } as Estimate;
 
       const estimate: Estimate = {
@@ -330,7 +328,7 @@ describe('EstimateDataService', () => {
         status: DRAFT,
         contentLanguage: 'en',
         isModelBased: false,
-        projectId: ''
+        projectId: '',
       } as Estimate;
 
       const result = service.updateEstimate(estimate);
@@ -456,7 +454,9 @@ describe('EstimateDataService', () => {
       };
       const transactionId = 'transactionId';
 
-      subject.createEstimateByOrchestrator(estimate, isNewEstimate, projectInfo, templateEstimateId, transactionId).subscribe();
+      subject
+        .createEstimateByOrchestrator(estimate, isNewEstimate, projectInfo, templateEstimateId, transactionId)
+        .subscribe();
 
       const requestResult = httpTestingController.expectOne(estimateDataUri + '/estimateorchestrator/estimate');
       expect(requestResult.request.method).toEqual('POST');
@@ -467,6 +467,25 @@ describe('EstimateDataService', () => {
       expect(requestResult.request.body.projectId).toEqual(projectInfo.projectId);
       expect(requestResult.request.body.projectName).toEqual(projectInfo.projectName);
       expect(requestResult.request.body.trimbleConnectLicenseId).toEqual(projectInfo.trimbleConnectLicenseId);
+    });
+  });
+
+  describe('copyEstimate', () => {
+    it('should make a httpClient POST request with correct URL to copy estimate endpoint', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject = TestBed.inject(EstimateDataService);
+      const estimateDataUri = TestBed.inject(ESTIMATE_DATA_BASE_URI);
+
+      const estimateId = 'estimateId';
+      const customerForestId = 'customerForestId';
+      subject.copyEstimate(estimateId, customerForestId).subscribe();
+
+      const requestResult = httpTestingController.expectOne(estimateDataUri + '/estimateorchestrator/copy');
+      expect(requestResult.request.method).toEqual('POST');
+      expect(requestResult.request.body.correlationId).toBeDefined();
+      expect(requestResult.request.body.estimateId).toEqual(estimateId);
+      expect(requestResult.request.body.customerForestId).toEqual(customerForestId);
+      expect(requestResult.request.body.transactionId).toBeDefined();
     });
   });
 });
