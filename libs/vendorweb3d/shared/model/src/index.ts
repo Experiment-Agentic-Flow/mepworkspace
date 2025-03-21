@@ -2,6 +2,7 @@ export * from './lib/constants/email-pattern';
 export * from './lib/constants/product.constant';
 export * from './lib/constants/route-folder-popup.constant';
 export * from './lib/constants/search.constant';
+export * from './lib/constants/selection-limit.constant';
 export * from './lib/enums/download/download-screen.enum';
 export * from './lib/enums/form/form-valid-types';
 export * from './lib/enums/popup/downloads-popup-content-type.enum';

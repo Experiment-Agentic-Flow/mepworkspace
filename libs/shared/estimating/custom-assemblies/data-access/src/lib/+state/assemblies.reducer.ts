@@ -169,10 +169,12 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.addSearchItemSuccess, (state, action) => ({
     ...state,
     assemblyItems: [action.assemblyItem, ...state.assemblyItems],
+    isSpinnerVisible: false,
   })),
   on(AssembliesActions.addSearchedAssemblyItemsSuccess, (state, action) => ({
     ...state,
     assemblyItems: [...action.assemblyItems, ...state.assemblyItems],
+    isSpinnerVisible: false,
   })),
   on(AssembliesActions.addAssemblyItems, (state, action) => ({
     ...state,
@@ -233,7 +235,12 @@ const assembliesReducer = createReducer(
       isSpinnerVisible: false,
     };
   }),
-  on(AssembliesActions.saveAssembly, AssembliesActions.saveNewAssembly, (state) => ({
+  on(
+    AssembliesActions.saveAssembly, 
+    AssembliesActions.saveNewAssembly, 
+    AssembliesActions.addSearchedAssemblyItems,
+    AssembliesActions.addSearchItem,
+    (state) => ({
     ...state,
     isSpinnerVisible: true,
   })),
