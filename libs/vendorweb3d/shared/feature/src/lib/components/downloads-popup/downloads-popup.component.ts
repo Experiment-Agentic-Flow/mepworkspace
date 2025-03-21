@@ -320,7 +320,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   private getFilesToDownload(): ProductDetailsFile[] {
     return this.selectedFileId
       ? this.downloadListFiles.filter((file) => file.id === this.selectedFileId)
-      : this.downloadListFiles;
+      : this.selectedFiles;
   }
 
   private loadDownloadHistory(): void {

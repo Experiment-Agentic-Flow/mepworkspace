@@ -19,7 +19,8 @@ export class EstimateDataService {
     @Inject(EstimatesConfig) private env: EstimatesConfig,
     @Inject(ESTIMATE_DATA_BASE_URI) private estimateDataURI,
     @Inject(COPYJOB_ORCHESTRATOR_URI_BASE) private copyjobURI,
-    private httpClient: HttpClient) {
+    private httpClient: HttpClient
+  ) {
     this.requestOptions = { headers: { 'X-Application': env.applicationId ?? this.defaultApplicationId } };
   }
 
@@ -48,7 +49,11 @@ export class EstimateDataService {
   }
 
   createEstimate(estimate: Estimate): Observable<Estimate> {
-    return this.httpClient.post<Estimate>(`${this.estimateDataURI}/${this.estimateDataV2}`, estimate, this.requestOptions);
+    return this.httpClient.post<Estimate>(
+      `${this.estimateDataURI}/${this.estimateDataV2}`,
+      estimate,
+      this.requestOptions
+    );
   }
 
   deleteEstimate(estimateId: string): Observable<boolean> {
@@ -69,10 +74,10 @@ export class EstimateDataService {
     projectInfo: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string },
     templateEstimateId?: string,
     customerForestId?: string,
-    transactionId? : string,
+    transactionId?: string
   ): Observable<any> {
     const request = {
-      transactionId : transactionId,
+      transactionId: transactionId,
       isNewProject: isNewProject,
       correlationId: Guid.create().toString(),
       templateEstimateId: templateEstimateId,
@@ -80,7 +85,7 @@ export class EstimateDataService {
       projectId: projectInfo.projectId,
       projectName: projectInfo.projectName,
       trimbleConnectLicenseId: projectInfo.trimbleConnectLicenseId,
-      customerForestId: customerForestId
+      customerForestId: customerForestId,
     };
 
     return this.httpClient.post<any>(`${this.copyjobURI}/copyjob/estimate`, request);
@@ -92,10 +97,10 @@ export class EstimateDataService {
     projectInfo: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string },
     templateEstimateId?: string,
     customerForestId?: string,
-    transactionId? : string,
+    transactionId?: string
   ): Observable<any> {
     const request = {
-      transactionId : transactionId,
+      transactionId: transactionId,
       isNewProject: isNewProject,
       correlationId: Guid.create().toString(),
       templateEstimateId: templateEstimateId,
@@ -103,14 +108,27 @@ export class EstimateDataService {
       projectId: projectInfo.projectId,
       projectName: projectInfo.projectName,
       trimbleConnectLicenseId: projectInfo.trimbleConnectLicenseId,
-      customerForestId: customerForestId
+      customerForestId: customerForestId,
     };
 
     return this.httpClient.post<any>(`${this.estimateDataURI}/estimateorchestrator/estimate`, request);
   }
 
   loadCustomerEstimates(): Observable<EstimateInfo[]> {
+    return this.httpClient.get<EstimateInfo[]>(
+      `${this.estimateDataURI}/estimateinfo/allEstimates`,
+      this.requestOptions
+    );
+  }
 
-    return this.httpClient.get<EstimateInfo[]>(`${this.estimateDataURI}/estimateinfo/allEstimates`, this.requestOptions);
+  copyEstimate(estimateId: string, customerForestId?: string): Observable<void> {
+    const request = {
+      transactionId: Guid.create().toString(),
+      correlationId: Guid.create().toString(),
+      estimateId: estimateId,
+      customerForestId: customerForestId,
+    };
+
+    return this.httpClient.post<void>(`${this.estimateDataURI}/estimateorchestrator/copy`, request);
   }
 }

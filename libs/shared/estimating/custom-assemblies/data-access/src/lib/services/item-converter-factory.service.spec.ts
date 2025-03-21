@@ -4,7 +4,7 @@ import { ItemLibraryConverterService } from './item-library-converter.service';
 import { TopazAssemblyItemConverterService } from './topaz-assembly-item-converter.service';
 import { TopazLibraryConverterService } from './topaz-library-converter.service';
 import { WorkbenchAssemblyItemConverterService } from './workbbench-assembly-item-converter.service';
-import { ItemConverterFactoryService } from './item-converter-factory,service';
+import { ItemConverterFactoryService } from './item-converter-factory.service';
 
 describe('ItemConverterFactoryService ', () => {
   let itemLibraryConverterService: ItemLibraryConverterService;

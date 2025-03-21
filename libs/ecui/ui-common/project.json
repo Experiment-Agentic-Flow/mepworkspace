@@ -7,11 +7,10 @@
   "tags": ["scope:ecui-common", "type:ui"],
   "targets": {
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/ecui/ui-common/src/test.ts",
         "tsConfig": "libs/ecui/ui-common/tsconfig.spec.json",
-        "karmaConfig": "libs/ecui/ui-common/karma.conf.js"
+        "jestConfig": "libs/ecui/ui-common/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/ecui-ui-common"]
     },
