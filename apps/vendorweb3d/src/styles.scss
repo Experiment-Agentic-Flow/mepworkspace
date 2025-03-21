@@ -25,3 +25,12 @@ body {
     padding: 10px;
   }
 }
+
+.tooltip-text-wrap {
+  white-space: normal;
+  word-wrap: break-word;
+}
+
+.dx-overlay-content[role='tooltip'] {
+  max-width: 30% !important;
+}

@@ -10,7 +10,7 @@ Scenario: Download Measurement Summary
 
 
   @InAppMeasurementSummary
-  Scenario: Validate Imperial Length Quantities for In App Measurement Summary
+  Scenario: Validate Length Quantities for In App Measurement Summary
     Given the estimator for LcSelenium has logged in
 
     When the estimator draws an unlinked length with item description
@@ -55,8 +55,10 @@ Scenario: Download Measurement Summary
     When the estimator links an unlinked annotation
     Then the estimator validates the link status of the length run
 
-
-
+    Examples: 
+    | unitOfMeasure                | 
+    | Imperial (feet, inches)      |
+    | Metric (centimeters, meters) |
 
 
 
