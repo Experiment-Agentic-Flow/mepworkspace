@@ -1,6 +1,7 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Signal } from '@angular/core';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { ApplicationSettingsFacade } from '../+state/application-settings/application-settings.facade';
+import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 
 /**
  * `ApplicationSettingsApiService`
@@ -15,6 +16,7 @@ import { ApplicationSettingsFacade } from '../+state/application-settings/applic
 export class ApplicationSettingsApiService implements ApplicationSettingsApi {
   region = this.applicationSettingsFacade.region;
   applicationSettings$ = this.applicationSettingsFacade.applicationSettings$;
+  applicationSettings = this.applicationSettingsFacade.applicationSettings;
 
   constructor(private applicationSettingsFacade: ApplicationSettingsFacade) {}
 }

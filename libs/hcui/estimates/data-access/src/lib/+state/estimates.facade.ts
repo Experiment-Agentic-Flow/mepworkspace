@@ -55,4 +55,15 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
   }) {
     this.store.dispatch(HcuiEstimateActions.startCreateEstimate({ estimateToCreate }));
   }
+
+  setEstimateToCreateForCopy(estimateToCreate: {
+    transactionId: string;
+    estimateViewModel: Estimate,
+    generateNewProject: boolean,
+    projectInfo?: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string },
+    templateEstimateId?: string,
+    customerForest: string,
+  }) {
+    this.store.dispatch(HcuiEstimateActions.setEstimateToCreateForCopy({ estimateToCreate }));
+  }
 }

@@ -121,10 +121,13 @@ export class EstimateDataService {
     );
   }
 
-  copyEstimate(estimate: Estimate, customerForestId?: string): Observable<void> {
+  copyEstimate(estimateToCreate: any): Observable<void> {
+    const estimate = estimateToCreate.estimateViewModel;
+    const customerForestId = estimateToCreate.customerForest;
+
     const request = {
       transactionId: Guid.create().toString(),
-      isNewProject: false,
+      isNewProject: estimateToCreate.generateNewProject,
       correlationId: Guid.create().toString(),
       templateEstimateId: estimate.id,
       newEstimate: { name: estimate.name, industry: estimate.industry, region: estimate.region } as Estimate,

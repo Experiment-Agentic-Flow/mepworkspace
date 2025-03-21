@@ -23,7 +23,7 @@ import {
   switchMapHubToAction,
 } from 'ngrx-signalr-core';
 import { EMPTY, merge, of } from 'rxjs';
-import { catchError, filter, first, map, mapTo, mergeMap, switchMap,withLatestFrom } from 'rxjs/operators';
+import { catchError, concatMap, filter, first, map, mapTo, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesFacade } from './estimates.facade';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
@@ -112,17 +112,45 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
           .on<{ success: boolean; estimate?: Estimate; errorMessage?: string }>('CreateEstimateCompleted')
           .pipe(
             map((createResult) => {
-              return HcuiEstimateActions.createEstimateByOrchestratorSuccess({ createEstimateInformation: createResult });
+              return HcuiEstimateActions.createEstimateByOrchestratorSuccess({
+                createEstimateInformation: createResult,
+              });
             })
           );
         const onCreateEstimateError$ = hub
           .on<{ success: boolean; estimate?: Estimate; errorMessage?: string }>('CreateEstimateFailed')
           .pipe(
             map((createResult) => {
-              return HcuiEstimateActions.createEstimateByOrchestratorFailed({ createEstimateInformation: createResult });
+              return HcuiEstimateActions.createEstimateByOrchestratorFailed({
+                createEstimateInformation: createResult,
+              });
             })
           );
-        return merge(onCreateEstimateSuccess$, onCreateEstimateError$, of(ngrxSignalr.startSignalRHub(hub))); // this dispatches signalrConnected
+        const onCreateEstimateWithTakeoffSuccess$ = hub
+          .on<{ success: boolean; estimate?: Estimate; errorMessage?: string }>('CreateEstimateWithTakeoffCompleted')
+          .pipe(
+            map((createResult) => {
+              return HcuiEstimateActions.createEstimateWithTakeoffSuccess({
+                createEstimateInformation: createResult,
+              });
+            })
+          );
+        const onCreateEstimateWithTakeoffError$ = hub
+          .on<{ success: boolean; estimate?: Estimate; errorMessage?: string }>('CreateEstimateWithTakeoffFailed')
+          .pipe(
+            map((createResult) => {
+              return HcuiEstimateActions.createEstimateWithTakeoffFailed({
+                createEstimateInformation: createResult,
+              });
+            })
+          );
+        return merge(
+          onCreateEstimateSuccess$,
+          onCreateEstimateError$,
+          onCreateEstimateWithTakeoffSuccess$,
+          onCreateEstimateWithTakeoffError$,
+          of(ngrxSignalr.startSignalRHub(hub))
+        ); // this dispatches signalrConnected
       })
     )
   );
@@ -133,24 +161,23 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       filter((action) => action.hubName == this.hubName()),
       withLatestFrom(this.authenticateApi.userId$, this.estimatesFacade.estimateToCreate$),
       switchMap(([_, userId, estimateToCreate]) => {
-
         const serviceResponse = this.isTruEst_DEV_EstimateOrchestration()
           ? this.estimateDataService.createEstimateByOrchestrator(
-            estimateToCreate.estimateViewModel,
-            estimateToCreate.generateNewProject,
-            estimateToCreate.projectInfo,
-            estimateToCreate.templateEstimateId,
-            estimateToCreate.customerForest,
-            estimateToCreate.transactionId
-          )
+              estimateToCreate.estimateViewModel,
+              estimateToCreate.generateNewProject,
+              estimateToCreate.projectInfo,
+              estimateToCreate.templateEstimateId,
+              estimateToCreate.customerForest,
+              estimateToCreate.transactionId
+            )
           : this.estimateDataService.createEstimateSaga(
-            estimateToCreate.estimateViewModel,
-            estimateToCreate.generateNewProject,
-            estimateToCreate.projectInfo,
-            estimateToCreate.templateEstimateId,
-            estimateToCreate.customerForest,
-            estimateToCreate.transactionId
-          );
+              estimateToCreate.estimateViewModel,
+              estimateToCreate.generateNewProject,
+              estimateToCreate.projectInfo,
+              estimateToCreate.templateEstimateId,
+              estimateToCreate.customerForest,
+              estimateToCreate.transactionId
+            );
 
         return serviceResponse.pipe(
           switchMap(() => {
@@ -243,16 +270,23 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     this.actions$.pipe(
       ofType(HcuiEstimateActions.setIsOnCopyEstimateTakeoff),
       filter((action) => action.isOnCopyEstimateTakeoff),
-      switchMap((_) =>
-        this.estimatesFacade.selectedEstimate$.pipe(
+      withLatestFrom(this.authenticateApi.userId$, this.estimatesFacade.estimateToCreate$),
+      switchMap(([_, userId, estimateToCreate]) => {
+        const hub = {
+          url: `${this.sagaHubUrl()}?userId=${userId}&transactionId=${estimateToCreate.transactionId}`,
+          hubName: this.hubName(),
+          automaticReconnect: true,
+        };
+
+        return this.estimatesFacade.selectedEstimate$.pipe(
           first((selectedEstimate) => !!selectedEstimate),
           switchMap((selectedEstimate) =>
             this.hcuiEstimateService.isValidMcaaToken(selectedEstimate)
-              ? of(HcuiEstimateActions.startCopyEstimateTakeoff())
+              ? merge(of(ngrxSignalr.createSignalRHub(hub)), of(HcuiEstimateActions.startCopyEstimateTakeoff()))
               : of(HcuiEstimateActions.setIsInvalidMcaaToken({ invalid: true }))
           )
-        )
-      ),
+        );
+      }),
       catchError((error) => {
         console.error('Error getting selected estimate:', error);
         return of(HcuiEstimateActions.copyEstimateTakeoffFailed());
@@ -263,13 +297,11 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
   startCopyEstimateTakeoff$ = createEffect(() =>
     this.actions$.pipe(
       ofType(HcuiEstimateActions.startCopyEstimateTakeoff),
-      withLatestFrom(this.estimatesFacade.selectedEstimate$, this.applicationSettingsApi.applicationSettings$),
-      switchMap(([_, selectedEstimate, applicationSettings]) => {
-
-        const customerForestId = `MepWbsCustomerForest_${applicationSettings.tenant}_${this.environmentType}`;
-        return this.estimateDataService.copyEstimate(selectedEstimate, customerForestId).pipe(
+      withLatestFrom(this.estimatesFacade.estimateToCreate$, this.applicationSettingsApi.applicationSettings$),
+      switchMap(([_, estimateToCreate, applicationSettings]) => {
+        return this.estimateDataService.copyEstimate(estimateToCreate).pipe(
           map(() => {
-            this.toastService.success(this.translocoService.translate('mepEstimates.estimates.copyEstimateSuccess'));            
+            this.toastService.success(this.translocoService.translate('mepEstimates.estimates.copyEstimateSuccess'));
             return HcuiEstimateActions.copyEstimateTakeoffSuccess();
           }),
           catchError(() => {
@@ -277,6 +309,44 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
             return of(HcuiEstimateActions.copyEstimateTakeoffFailed());
           })
         );
+      })
+    )
+  );
+
+  createEstimateWithTakeoffSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(HcuiEstimateActions.createEstimateWithTakeoffSuccess),
+      withLatestFrom(this.authenticateApi.userId$, this.estimatesFacade.estimateToCreate$),
+      mergeMap(([_, userId, estimateToCreate]) => {
+        const hub = {
+          url: `${this.sagaHubUrl()}?userId=${userId}&transactionId=${estimateToCreate.transactionId}`,
+          hubName: this.hubName(),
+          automaticReconnect: true,
+        };
+
+        return [
+          ngrxSignalr.stopSignalRHub(hub), // this dispatches signalrDisconnected\
+          HcuiEstimateActions.clearEstimateToCreate(),
+        ];
+      })
+    )
+  );
+
+  createEstimateWithTakeoffFailed$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(HcuiEstimateActions.createEstimateWithTakeoffFailed),
+      withLatestFrom(this.authenticateApi.userId$, this.estimatesFacade.estimateToCreate$),
+      switchMap(([_, userId, estimateToCreate]) => {
+        const hub = {
+          url: `${this.sagaHubUrl()}?userId=${userId}&transactionId=${estimateToCreate.transactionId}`,
+          hubName: this.hubName(),
+          automaticReconnect: true,
+        };
+
+        return [
+          ngrxSignalr.stopSignalRHub(hub), // this dispatches signalrDisconnected
+          HcuiEstimateActions.clearEstimateToCreate(),
+        ];
       })
     )
   );

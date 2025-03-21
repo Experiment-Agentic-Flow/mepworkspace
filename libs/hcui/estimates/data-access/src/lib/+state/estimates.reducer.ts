@@ -85,6 +85,10 @@ const estimatesReducer = createReducer(
     ...state,
     estimateToCreate: null,
   })),
+  on(HcuiEstimateActions.setEstimateToCreateForCopy, (state, action) => ({
+    ...state,
+    estimateToCreate: action.estimateToCreate,
+  })),
   on(HcuiEstimateActions.createEstimateByOrchestratorFailed, (state, action) => ({
     ...state,
     createEstimateInformation: action.createEstimateInformation,
