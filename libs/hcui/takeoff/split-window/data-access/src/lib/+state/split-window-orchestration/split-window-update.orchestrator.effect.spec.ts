@@ -54,33 +54,35 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
     [
       { action: EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess },
       { action: GraphicalTakeoffActions.updateAnnotationGroupSuccess },
+      { action: GraphicalTakeoffActions.updateTakeoffSuccess }
     ].forEach((testCase) => {
-      it(`should publish SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess via broadcastService when isWindowDrawingDetached and ${testCase.action} is dispatched`, () => {
+      it(`should publish SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess via broadcastService when isWindowDrawingDetached and ${testCase.action.name} is dispatched`, () => {
         (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
-        actions$ = hot('a', {
-          a: testCase.action({
-            annotationDetails: { annotationGroup: null, countedCount: 0, countedLength: 0 },
-          }),
-        });
+        const action = testCase.action === GraphicalTakeoffActions.updateTakeoffSuccess 
+          ? testCase.action()
+          : testCase.action({
+              annotationDetails: { annotationGroup: null, countedCount: 0, countedLength: 0 },
+            });
+
+        actions$ = hot('a', { a: action });
+
+        const expected = hot('a', { a: action });
 
         effects.updateLineItemByChangingAnnotationGroupSuccess$.subscribe();
         expect(actions$).toSatisfyOnFlush(() => {
           expect(broadcastService.publish).toHaveBeenCalledWith(
             SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess()
           );
+          expect(actions$).toBeObservable(expected);
         });
       });
 
       it(`should NOT publish SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess via broadcastService when
- isWindowDrawingDetached is false and ${testCase.action} is dispatched`, () => {
+ isWindowDrawingDetached is false and ${testCase.action.name} is dispatched`, () => {
         (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 
-        actions$ = hot('a', {
-          a: testCase.action({
-            annotationDetails: { annotationGroup: null, countedCount: 0, countedLength: 0 },
-          }),
-        });
+        actions$ = hot('a', { a: testCase.action });
         effects.updateLineItemByChangingAnnotationGroupSuccess$.subscribe();
         expect(actions$).toSatisfyOnFlush(() => {
           expect(broadcastService.publish).not.toHaveBeenCalled();
@@ -93,29 +95,33 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
     [
       { action: EstimateTakeoffActions.estimateTakeoffError },
       { action: GraphicalTakeoffActions.updateAnnotationGroupFailure },
+      { action: GraphicalTakeoffActions.updateTakeoffFailed }
     ].forEach((testCase) => {
-      it(`should publish SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure via broadcastService when isWindowDrawingDetached and ${testCase.action} is dispatched`, () => {
+      it(`should publish SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure via broadcastService when isWindowDrawingDetached and ${testCase.action.name} is dispatched`, () => {
         (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
 
-        actions$ = hot('a', {
-          a: testCase.action,
-        });
+        const action = testCase.action === GraphicalTakeoffActions.updateTakeoffFailed 
+          ? testCase.action()
+          : testCase.action({ message: new Error('Test error') });
+
+        actions$ = hot('a', { a: action });
+
+        const expected = hot('a', { a: action });
 
         effects.updateLineItemByChangingAnnotationGroupFailure$.subscribe();
         expect(actions$).toSatisfyOnFlush(() => {
           expect(broadcastService.publish).toHaveBeenCalledWith(
             SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure()
           );
+          expect(actions$).toBeObservable(expected);
         });
       });
 
       it(`should NOT publish SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure via broadcastService
-      when isWindowDrawingDetached is false and ${testCase.action} is dispatched`, () => {
+      when isWindowDrawingDetached is false and ${testCase.action.name} is dispatched`, () => {
         (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 
-        actions$ = hot('a', {
-          a: testCase.action,
-        });
+        actions$ = hot('a', { a: testCase.action });
 
         effects.updateLineItemByChangingAnnotationGroupFailure$.subscribe();
         expect(actions$).toSatisfyOnFlush(() => {
