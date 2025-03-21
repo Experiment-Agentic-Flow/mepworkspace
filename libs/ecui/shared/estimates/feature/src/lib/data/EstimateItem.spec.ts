@@ -383,6 +383,27 @@ describe('EstimateItem', () => {
         expect(item.fieldChangeAllowed('code', ChangeMethod.CellEdit)).toBeTruthy();
     });
 
+    it('should check fieldChangeAllowed on item fields that should fail', () => {
+        const recs = estimate.estimateItems.getAll();
+        const item = recs[0];
+
+        expect(item.fieldChangeAllowed('grossTotal', ChangeMethod.CellEdit)).toBeFalse();
+        expect(item.fieldChangeAllowed('grossUnitCost', ChangeMethod.CellEdit)).toBeFalse();
+        expect(item.fieldChangeAllowed('createdOn', ChangeMethod.CellEdit)).toBeFalse();
+        expect(item.fieldChangeAllowed('lastModifiedOn', ChangeMethod.CellEdit)).toBeFalse();
+        expect(item.fieldChangeAllowed('isActive', ChangeMethod.CellEdit)).toBeFalse();
+
+        item.isAssemblyMember = false;
+        item.isAssemblyHeader = false;
+        expect(item.fieldChangeAllowed('formulaName', ChangeMethod.CellEdit)).toBeTrue();
+        item.isAssemblyMember = true;
+        item.isAssemblyHeader = false;
+        expect(item.fieldChangeAllowed('formulaName', ChangeMethod.CellEdit)).toBeFalse();
+        item.isAssemblyMember = false;
+        item.isAssemblyHeader = true;
+        expect(item.fieldChangeAllowed('formulaName', ChangeMethod.CellEdit)).toBeFalse();
+    });
+
     it('isUnassignedField',() => {
         const recs = estimate.estimateItems.getAll();
         const item = recs.firstOrDefault(i => i.getCostItemsAsArray().length > 0);

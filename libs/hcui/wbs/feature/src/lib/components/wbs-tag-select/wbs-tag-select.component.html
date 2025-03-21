@@ -1,6 +1,8 @@
 <div *transloco="let t; read: 'hcuiWbsFeature'">
   <ng-select
     #ngSelect
+    [appendTo]="isSimpleMode() ? 'body' : undefined"
+    [ngClass]="{ 'custom-dropdown-simple-mode': isSimpleMode() }"
     [items]="filteredWbsTags()"
     [searchable]="false"
     [multiple]="false"
@@ -40,8 +42,11 @@
       <span
         #tooltipWbsTag
         id="tagName"
-        class="preserve-whitespace tag-name"
-        [ngClass]="{ 'italic-text': selectedTag()?.id === MULTIPLE_VALUES }"
+        class="preserve-whitespace tag-name font-size-12"
+        [ngClass]="{
+          'italic-text': selectedTag()?.id === MULTIPLE_VALUES,
+          'custom-dropdown-simple-mode': isSimpleMode(),
+        }"
         >{{ item.nodeName }}</span
       >
       <dx-tooltip [target]="tooltipWbsTag" position="bottom" [showEvent]="'mouseenter'" [hideEvent]="'mouseleave'">
@@ -49,12 +54,12 @@
       </dx-tooltip>
     </ng-template>
     <ng-template ng-option-tmp let-item="item" let-index="index">
-      <span class="preserve-whitespace">{{ item.nodeName }}</span>
+      <span class="preserve-whitespace font-size-12">{{ item.nodeName }}</span>
     </ng-template>
     <ng-template ng-footer-tmp>
       <div class="btn create-tag" (click)="onCreateNewTagClick()">
         <i class="ticons ticons-add"></i>
-        <span> {{ t('newWbsTag.createTag') }}</span>
+        <span class="font-size-12"> {{ t('newWbsTag.createTag') }}</span>
       </div>
     </ng-template>
   </ng-select>
@@ -63,6 +68,7 @@
     <mep-create-wbs-tag
       [visible]="isCreateWbsPopupVisible()"
       (canDestroyPopup)="closeCreateNewTagPopUp()"
+      [isSimpleMode]="isSimpleMode()"
     ></mep-create-wbs-tag>
   }
 </div>

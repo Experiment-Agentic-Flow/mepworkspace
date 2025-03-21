@@ -12,9 +12,7 @@ import {
   TemplateRef,
   ViewChild,
   ViewContainerRef,
-  effect,
   inject,
-  runInInjectionContext,
   Signal,
 } from '@angular/core';
 import { Router } from '@angular/router';
@@ -39,7 +37,7 @@ import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audi
 import { AssemblyType, Catalog, CatalogTranslated, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
-import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem, OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
@@ -55,6 +53,8 @@ import { FeatureFlags } from '../../../../../takeoff-flags';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
+import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -108,6 +108,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     FeatureFlags.TruEst_MultipleDuplicateAuditTrail
   );
 
+  private readonly isTruEst_DEV_ImproveWBS_TakeoffPanel = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_DEV_ImproveWBS_TakeoffPanel
+  );
+
   selectedItemIds: string[] = [];
   injector = inject(Injector);
   @Input() dataSource: DataSource;
@@ -139,7 +143,9 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private featureFlagsApi: FeatureFlagsApi,
     private dialogService: MepDialogService,
     private authenticateApi: AuthenticateApi,
-    private estimatesApi: EstimatesApi
+    private estimatesApi: EstimatesApi,
+    private hcuiWbsApi: HcuiWbsApi,
+    private takeoffWbsBuilderService: TakeoffWbsBuilderService
   ) {
     this.estimateTakeoffFacade.clearAuditTrailExpandedRowDetails();
     this.stateService.contentViewType$.pipe(takeWhile(() => this.isAlive)).subscribe((viewType) => {
@@ -220,7 +226,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       loadWbsLookUpData: this.loadWbsLookUpData,
     });
 
-    this.gridOptions.onEditingStart = this.onEditingStart;
+    this.gridOptions.onEditingStart = (event) => this.onEditingStart(event);
     this.gridOptions.onEditorPreparing = (event) => this.onEditorPreparing(event);
     this.gridOptions.onOptionChanged = (event) => this.onOptionChanged(event);
     this.gridOptions.onSelectionChanged = (event) => this.onSelectionChanged(event);
@@ -747,11 +753,22 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     }
   }
 
-  //Prevent the user from editing the typicals cells
   onEditingStart(event) {
+    //Prevent the user from editing the typicals cells
     if (event.data?.catalog === Catalog.Typical) {
       event.cancel = true;
       event.component.cancelEditData();
+      return;
+    }
+
+    if (this.isTruEst_DEV_ImproveWBS_TakeoffPanel() && this.checkEditColumnDataFieldForWbs(event.column.dataField)) {
+      const treeName = this.getWbsTreeNameFromDatafield(event.column.dataField);
+
+      const tree = this.estimateWbsTrees.find((tree) => tree.name === treeName);
+
+      const selectedWbsTag = this.takeoffWbsBuilderService.getWbsTagsForLineItems([event.data], [tree]).shift();
+
+      this.hcuiWbsApi.setSelectedTags([selectedWbsTag]);
     }
   }
 
@@ -919,6 +936,11 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     const selectedRowsData = dxGridInstance.getSelectedRowsData();
 
     return cloneDeep(selectedRowsData);
+  }
+
+  private checkEditColumnDataFieldForWbs(dataField: string) {
+    const treeName = this.getWbsTreeNameFromDatafield(dataField);
+    return this.estimateWbsTrees.some((tree) => tree.name === treeName);
   }
 
   ngOnDestroy() {

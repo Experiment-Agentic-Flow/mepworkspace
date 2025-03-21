@@ -7,14 +7,14 @@ import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { By } from '@angular/platform-browser';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
-import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { MockService } from 'ng-mocks';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 
 describe('SubgroupfooterComponent', () => {
   let component: SubgroupfooterComponent;
   let fixture: ComponentFixture<SubgroupfooterComponent>;
-  let stateServiceStub: CloseoutStateService;
+  let featureFlagsApi: FeatureFlagsApi;
   const subContractorGroup: SubContractorGroup = {
     id: '',
     name: '',
@@ -29,8 +29,8 @@ describe('SubgroupfooterComponent', () => {
   };
 
   beforeEach(() => {
-    stateServiceStub = MockService(CloseoutStateService);
-    stateServiceStub.featureFlagData$ = of({
+    featureFlagsApi = MockService(FeatureFlagsApi);
+    featureFlagsApi.featureFlagData$ = of({
       TruEst_UKLicense: false,
     } as FeatureToggleData);
 
@@ -48,7 +48,10 @@ describe('SubgroupfooterComponent', () => {
         TranslocoLocaleModule,
       ],
       declarations: [SubgroupfooterComponent],
-      providers: [{ provide: CloseoutStateService, useValue: stateServiceStub }, provideTranslocoLocale()],
+      providers: [
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi }, 
+        provideTranslocoLocale()
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SubgroupfooterComponent);

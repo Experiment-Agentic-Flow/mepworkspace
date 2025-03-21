@@ -39,7 +39,7 @@ describe(ImportPopupComponent.name, () => {
   });
 
   it('onOk', () => {
-    //const spy = spyOn(component.close, 'emit');
+    //const spy = jest.spyOn(component.close, 'emit');
     const id = component.id + "-okButton";
     const button = fixture.nativeElement.querySelector("#" + id);
 
@@ -58,7 +58,7 @@ describe(ImportPopupComponent.name, () => {
   });
 
   it('onCancel', () => {
-    //const spy = spyOn(component.close, 'emit');
+    //const spy = jest.spyOn(component.close, 'emit');
     const id = component.id + "-cancelButton";
     const button = fixture.nativeElement.querySelector("#" + id);
     button.click();

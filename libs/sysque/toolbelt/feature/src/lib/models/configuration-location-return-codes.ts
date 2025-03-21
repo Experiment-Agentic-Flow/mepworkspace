@@ -30,3 +30,7 @@ export class ConfigurationLocationPathPicker {
   path!: string;
   returnCode!: ConfigurationLocationReturnCodes;
 }
+
+export class ConfigurationLocationPathPickerObject {
+  result!: ConfigurationLocationPathPicker;
+}

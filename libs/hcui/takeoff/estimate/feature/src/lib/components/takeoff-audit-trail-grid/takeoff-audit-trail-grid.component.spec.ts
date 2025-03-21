@@ -6,7 +6,7 @@ import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
-import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MEPGridComponent, MEPTemplateDirective } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -27,6 +27,8 @@ import { FeatureFlags } from '../../../../../takeoff-flags';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
+import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
 
 describe('TakeoffAuditTrailGridComponent', () => {
   const getMockGridOptions = () => {
@@ -71,7 +73,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
   @Directive({
   selector: '[mepSpinner]',
   standalone: false
-})
+  })
   class MepSpinnerDirectiveStub {
     @Input() mepSpinner;
     @Input() mepSpinnerSize;
@@ -86,6 +88,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
   let authenticateApi: AuthenticateApi;
   let estimatesApi: EstimatesApi;
   let selectedItemsSignalService: SelectedItemsSignalService;
+  let hcuiWbsApi: HcuiWbsApi;
+  let takeoffWbsBuilderService: TakeoffWbsBuilderService;
 
   beforeEach(() => {
     const stateServiceStub = {
@@ -199,6 +203,14 @@ describe('TakeoffAuditTrailGridComponent', () => {
     selectedItemsSignalService = MockService(SelectedItemsSignalService);
     spyOnAllFunctions(selectedItemsSignalService);
 
+    hcuiWbsApi = MockService(HcuiWbsApi, {
+      setSelectedTags: jest.fn(),
+    });
+
+    takeoffWbsBuilderService = MockService(TakeoffWbsBuilderService, {
+      getWbsTagsForLineItems: jest.fn(),
+    });
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -231,6 +243,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
         { provide: AuthenticateApi, useValue: authenticateApi },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: SelectedItemsSignalService, useValue: selectedItemsSignalService },
+        { provide: HcuiWbsApi, useValue: hcuiWbsApi },
+        { provide: TakeoffWbsBuilderService, useValue: takeoffWbsBuilderService },
       ],
     })
       .overrideComponent(TakeoffAuditTrailGridComponent, {
@@ -1223,6 +1237,100 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   describe('onEditingStart', () => {
+    describe('TruEst_DEV_ImproveWBS_TakeoffPanel', () => {
+      it('should set treeId and treeName in selected tags state when editing starts for wbs column and FF is true', () => {
+        const stateService = TestBed.inject(StateService);
+        jest.spyOn(stateService, 'estimateWbsTrees$', 'get').mockReturnValue(
+          of([
+            {
+              id: 'testTreeId2',
+              name: 'WorkBreakdown2',
+              color: 'blue',
+            } as WorkBreakdownTree,
+          ])
+        );
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+          if (arg === FeatureFlags.TruEst_DEV_ImproveWBS_TakeoffPanel) {
+            return signal(true);
+          }
+          return signal(false);
+        });
+        const hcuiWbsApiSpy = jest.spyOn(hcuiWbsApi, 'setSelectedTags');
+        const takeoffWbsBuilderServiceSpy = jest
+          .spyOn(takeoffWbsBuilderService, 'getWbsTagsForLineItems')
+          .mockReturnValue([{ treeId: 'testTreeId2', treeName: 'workBreakdown2' } as WbsNodeExtended]);
+
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        fixture.detectChanges();
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
+        const editingEvent = {
+          column: { dataField: 'workBreakdown2' },
+          data: { wbsMetadata: { workBreakdown2: { treeId: 'testTreeId2', forestId: '456' } }, workBreakdown2: '1234' },
+        } as any;
+
+        mepGrid.gridOptions.onEditingStart(editingEvent);
+
+        expect(takeoffWbsBuilderServiceSpy).toHaveBeenCalledWith(
+          [{ wbsMetadata: { workBreakdown2: { treeId: 'testTreeId2', forestId: '456' } }, workBreakdown2: '1234' }],
+          [
+            {
+              id: 'testTreeId2',
+              name: 'WorkBreakdown2',
+              color: 'blue',
+            } as WorkBreakdownTree,
+          ]
+        );
+
+        expect(hcuiWbsApiSpy).toHaveBeenCalledWith([{ treeId: 'testTreeId2', treeName: 'workBreakdown2' }]);
+      });
+
+      it('should not set treeId and treeName in selected tags state when editing starts for wbs column and FF is false', () => {
+        const hcuiWbsApiSpy = jest.spyOn(hcuiWbsApi, 'setSelectedTags');
+        const takeoffWbsBuilderServiceSpy = jest.spyOn(takeoffWbsBuilderService, 'getWbsTagsForLineItems');
+
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        fixture.detectChanges();
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
+        const editingEvent = {
+          column: { dataField: 'workBreakdown2' },
+          data: { wbsMetadata: { workBreakdown2: { treeId: 'testTreeId2', forestId: '456' } }, workBreakdown2: '1234' },
+        } as any;
+
+        mepGrid.gridOptions.onEditingStart(editingEvent);
+
+        expect(takeoffWbsBuilderServiceSpy).not.toHaveBeenCalled();
+        expect(hcuiWbsApiSpy).not.toHaveBeenCalled();
+      });
+
+      it('should not set treeId and treeName in selected tags state when editing starts for non wbs column', () => {
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+          if (arg === FeatureFlags.TruEst_DEV_ImproveWBS_TakeoffPanel) {
+            return signal(true);
+          }
+          return signal(false);
+        });
+        const hcuiWbsApiSpy = jest.spyOn(hcuiWbsApi, 'setSelectedTags');
+        const takeoffWbsBuilderServiceSpy = jest.spyOn(takeoffWbsBuilderService, 'getWbsTagsForLineItems');
+
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        fixture.detectChanges();
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
+        const editingEvent = {
+          column: { dataField: 'count' },
+        } as any;
+
+        mepGrid.gridOptions.onEditingStart(editingEvent);
+
+        expect(takeoffWbsBuilderServiceSpy).not.toHaveBeenCalled();
+        expect(hcuiWbsApiSpy).not.toHaveBeenCalled();
+      });
+    });
     it('should cancel discount multiplier edit when is typical item', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       fixture.detectChanges();
