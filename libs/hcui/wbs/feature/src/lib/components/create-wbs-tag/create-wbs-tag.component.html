@@ -18,7 +18,7 @@
       </button>
     </dxi-toolbar-item>
 
-    <div *dxTemplate="let data of 'content'">
+    <div *dxTemplate="let data of 'content'" [mepSpinner]="isBusy" mepSpinnerSize="medium" mepSpinnerPosition="centre">
       <form
         [formGroup]="newWbsTagForm"
         id="newWbsTagForm"
@@ -57,6 +57,7 @@
             [multiple]="false"
             [clearable]="false"
             [searchable]="false"
+            [disabled]="isSimpleMode()"
             ngDefaultControl
           >
           </ng-select>
