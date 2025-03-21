@@ -14,7 +14,7 @@ import {
   LinkedViewService,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { CanvasTool, LeftNavigationType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { CanvasTool, LeftCanvasPanelType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MeasurementsApi } from '@hcworkspace/shared/estimating/measurements/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -76,7 +76,7 @@ describe('ToolbarButtonsConfig', () => {
       isCrossHairEnabled: signal(false),
       polarMode: signal(false),
       takeoffEditingDisabled: signal(false),
-      leftNavigationContext: signal({ type: LeftNavigationType.None }),
+      leftCanvasPanelContext: signal({ type: LeftCanvasPanelType.None }),
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -3075,13 +3075,13 @@ describe('ToolbarButtonsConfig', () => {
   });
 
   describe('debug', () => {
-    it('should call toggleLeftNavigation when clicked', () => {
+    it('should call toggleLeftCanvasPanel when clicked', () => {
       const config = TestBed.inject(ToolbarButtonsConfig);
 
       config.debug.onClick();
 
-      expect(sharedGraphicalTakeoffFacade.toggleLeftNavigation).toHaveBeenCalledExactlyOnceWith({
-        type: LeftNavigationType.Debug,
+      expect(sharedGraphicalTakeoffFacade.toggleLeftCanvasPanel).toHaveBeenCalledExactlyOnceWith({
+        type: LeftCanvasPanelType.Debug,
       });
     });
 
@@ -3107,8 +3107,8 @@ describe('ToolbarButtonsConfig', () => {
 
     it('should be active when left navigation context is Debug', async () => {
       jest
-        .spyOn(sharedGraphicalTakeoffFacade, 'leftNavigationContext')
-        .mockReturnValue({ type: LeftNavigationType.Debug });
+        .spyOn(sharedGraphicalTakeoffFacade, 'leftCanvasPanelContext')
+        .mockReturnValue({ type: LeftCanvasPanelType.Debug });
 
       const config = TestBed.inject(ToolbarButtonsConfig);
 

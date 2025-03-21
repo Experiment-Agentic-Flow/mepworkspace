@@ -11,7 +11,7 @@ import {
   LinkedViewService,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { LeftNavigationType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { LeftCanvasPanelType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MeasurementsApi } from '@hcworkspace/shared/estimating/measurements/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoService } from '@ngneat/transloco';
@@ -471,10 +471,10 @@ export class ToolbarButtonsConfig {
 
   readonly debug: ToolbarButtonData = {
     onClick: () => {
-      this.sharedGraphicalTakeoffFacade.toggleLeftNavigation({ type: LeftNavigationType.Debug });
+      this.sharedGraphicalTakeoffFacade.toggleLeftCanvasPanel({ type: LeftCanvasPanelType.Debug });
     },
     isActive$: toObservable(
-      computed(() => this.sharedGraphicalTakeoffFacade.leftNavigationContext().type === LeftNavigationType.Debug)
+      computed(() => this.sharedGraphicalTakeoffFacade.leftCanvasPanelContext().type === LeftCanvasPanelType.Debug)
     ),
     isDisabled$: of(false),
     tooltipText$: of('Debug'),

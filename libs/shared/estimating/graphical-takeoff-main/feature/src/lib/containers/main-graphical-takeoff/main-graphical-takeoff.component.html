@@ -37,34 +37,34 @@
   <mep-canvas-layout
     [leftPanelTitle]="leftCanvasPanelTitleText()"
     (leftPanelClose)="closeLeftCanvasPanel()"
-    [rightPanelTitle]="rightNavigationContext()?.title"
+    [rightPanelTitle]="rightCanvasPanelData()?.title"
     (rightPanelClose)="closeRightCanvasPanel()"
     [isBottomPanelOpen]="isMeasurementSummaryOpen()"
   >
     <mep-drawings-list-panel
       leftCanvasPanel
-      *ngIf="leftNavigationContext().type === LeftNavigationType.Drawings"
+      *ngIf="leftCanvasPanelContext().type === LeftCanvasPanelType.Drawings"
       [activeDrawing]="activeDrawing"
     ></mep-drawings-list-panel>
     <mep-annotation-filters-panel
       leftCanvasPanel
-      *ngIf="leftNavigationContext().type === LeftNavigationType.AnnotationFilters"
+      *ngIf="leftCanvasPanelContext().type === LeftCanvasPanelType.AnnotationFilters"
     >
     </mep-annotation-filters-panel>
     <mep-views-panel
       leftCanvasPanel
-      *ngIf="leftNavigationContext().type === LeftNavigationType.Views"
+      *ngIf="leftCanvasPanelContext().type === LeftCanvasPanelType.Views"
       [drawingId]="activeDrawing.id"
       [estimateJobId]="selectedEstimateId"
     >
     </mep-views-panel>
     <mep-debug-tool-panel
       leftCanvasPanel
-      *ngIf="leftNavigationContext().type === LeftNavigationType.Debug"
+      *ngIf="leftCanvasPanelContext().type === LeftCanvasPanelType.Debug"
     ></mep-debug-tool-panel>
 
     <ng-container
-      *ngTemplateOutlet="rightNavigationContext()?.templateRef"
+      *ngTemplateOutlet="rightCanvasPanelData()?.templateRef"
       ngProjectAs="[rightCanvasPanel]"
     ></ng-container>
 

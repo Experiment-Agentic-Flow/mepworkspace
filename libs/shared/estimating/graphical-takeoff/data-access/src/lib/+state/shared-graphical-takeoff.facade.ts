@@ -28,12 +28,12 @@ import {
   DrawingViewport,
   ISO_IMPERIAL_SCALE_ID,
   ISO_METRIC_SCALE_ID,
-  LeftNavigationContext,
-  LeftNavigationType,
+  LeftCanvasPanelContext,
+  LeftCanvasPanelType,
   MODES,
   MultiPageRunInfo,
   PendingCalibrationScale,
-  RightNavigationContext,
+  RightCanvasPanelData,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Actions, ofType } from '@ngrx/effects';
@@ -183,8 +183,8 @@ export class SharedGraphicalTakeoffFacade {
 
   readonly canvasTooltip = signal<CanvasTooltipInfo>(null);
 
-  readonly leftNavigationContext = signal<LeftNavigationContext>({ type: LeftNavigationType.None });
-  readonly rightNavigationContext = signal<RightNavigationContext>(undefined);
+  readonly leftCanvasPanelContext = signal<LeftCanvasPanelContext>({ type: LeftCanvasPanelType.None });
+  readonly rightCanvasPanelData = signal<RightCanvasPanelData>(undefined);
 
   toggleAddImageNoProjectPopup(showAddImageNoProjectPopup: boolean) {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleAddImageNoProjectPopup(showAddImageNoProjectPopup));
@@ -285,27 +285,27 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.resetCanvasTool());
   }
 
-  toggleLeftNavigation(leftNavigationContext: LeftNavigationContext) {
-    if (this.leftNavigationContext().type === leftNavigationContext.type) {
-      this.leftNavigationContext.set({ type: LeftNavigationType.None });
+  toggleLeftCanvasPanel(leftCanvasPanelContext: LeftCanvasPanelContext) {
+    if (this.leftCanvasPanelContext().type === leftCanvasPanelContext.type) {
+      this.leftCanvasPanelContext.set({ type: LeftCanvasPanelType.None });
     } else {
-      this.leftNavigationContext.set(leftNavigationContext);
+      this.leftCanvasPanelContext.set(leftCanvasPanelContext);
     }
   }
 
-  setRightNavigation(rightNavigationContext: RightNavigationContext) {
-    this.rightNavigationContext.update((existingNav) => {
-      if (existingNav && existingNav.id !== rightNavigationContext.id) {
+  setRightCanvasPanel(rightCanvasPanelData: RightCanvasPanelData) {
+    this.rightCanvasPanelData.update((existingNav) => {
+      if (existingNav && existingNav.id !== rightCanvasPanelData.id) {
         existingNav.onClose();
       }
 
-      return rightNavigationContext;
+      return rightCanvasPanelData;
     });
   }
 
-  closeRightNavigation(idOfNavToClose?: string) {
-    if (!idOfNavToClose || this.rightNavigationContext()?.id === idOfNavToClose) {
-      this.rightNavigationContext.update((existingNav) => {
+  closeRightCanvasPanel(idOfPanelToClose?: string) {
+    if (!idOfPanelToClose || this.rightCanvasPanelData()?.id === idOfPanelToClose) {
+      this.rightCanvasPanelData.update((existingNav) => {
         existingNav?.onClose();
         return undefined;
       });

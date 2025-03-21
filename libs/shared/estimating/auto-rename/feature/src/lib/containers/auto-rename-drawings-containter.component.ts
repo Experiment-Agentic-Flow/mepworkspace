@@ -59,11 +59,11 @@ export class AutoRenameDrawingsContainerComponent implements OnDestroy {
 
     effect(
       () => {
-        const autoRenameNavId = 'autoRename';
+        const autoRenameCanvasPanelId = 'autoRename';
 
         if (this.autoRenameDrawingsContainerFacade.isSnapshotSelectionPanelOpen()) {
-          this.sharedGraphicalTakeoffApi.setRightNavigation({
-            id: autoRenameNavId,
+          this.sharedGraphicalTakeoffApi.setRightCanvasPanel({
+            id: autoRenameCanvasPanelId,
             title: this.translocoService.translate('sharedAutoRenameFeature.autoRenameSnapshotSelectionPanel.title'),
             templateRef: this.rightCanvasPanelTemplate(),
             onClose: () => {
@@ -73,7 +73,7 @@ export class AutoRenameDrawingsContainerComponent implements OnDestroy {
             },
           });
         } else {
-          this.sharedGraphicalTakeoffApi.closeRightNavigation(autoRenameNavId);
+          this.sharedGraphicalTakeoffApi.closeRightCanvasPanel(autoRenameCanvasPanelId);
         }
       },
       { allowSignalWrites: true }

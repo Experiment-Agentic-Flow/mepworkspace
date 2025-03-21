@@ -1,11 +1,11 @@
 import { TemplateRef } from '@angular/core';
-import { LeftNavigationType } from './enums/left-navigation-type.enum';
+import { LeftCanvasPanelType } from './enums/canvas-panel-type.enum';
 
-export type LeftNavigationContext = {
-  type: LeftNavigationType;
+export type LeftCanvasPanelContext = {
+  type: LeftCanvasPanelType;
 };
 
-export type RightNavigationContext = {
+export type RightCanvasPanelData = {
   /** Unique identifier */
   id: string;
 

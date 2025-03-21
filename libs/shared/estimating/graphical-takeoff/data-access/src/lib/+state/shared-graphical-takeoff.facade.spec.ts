@@ -30,7 +30,7 @@ import {
   CanvasTooltipInfo,
   DrawingViewport,
   ISO_IMPERIAL_SCALE_ID,
-  LeftNavigationType,
+  LeftCanvasPanelType,
   MODES,
   MultiPageRunInfo,
   PendingCalibrationScale,
@@ -1740,24 +1740,24 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
-  describe('toggleLeftNavigation()', () => {
+  describe('toggleLeftCanvasPanel()', () => {
     it('should reset left navigation context for the same value', () => {
       const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
-      expect(facade.leftNavigationContext()).toEqual({ type: LeftNavigationType.None });
+      expect(facade.leftCanvasPanelContext()).toEqual({ type: LeftCanvasPanelType.None });
 
-      facade.toggleLeftNavigation({ type: LeftNavigationType.Drawings });
-      expect(facade.leftNavigationContext()).toEqual({ type: LeftNavigationType.Drawings });
+      facade.toggleLeftCanvasPanel({ type: LeftCanvasPanelType.Drawings });
+      expect(facade.leftCanvasPanelContext()).toEqual({ type: LeftCanvasPanelType.Drawings });
 
-      facade.toggleLeftNavigation({ type: LeftNavigationType.Drawings });
-      expect(facade.leftNavigationContext()).toEqual({ type: LeftNavigationType.None });
+      facade.toggleLeftCanvasPanel({ type: LeftCanvasPanelType.Drawings });
+      expect(facade.leftCanvasPanelContext()).toEqual({ type: LeftCanvasPanelType.None });
     });
 
     it('should set left navigation context for different value', () => {
       const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
-      expect(facade.leftNavigationContext()).toEqual({ type: LeftNavigationType.None });
+      expect(facade.leftCanvasPanelContext()).toEqual({ type: LeftCanvasPanelType.None });
 
-      facade.toggleLeftNavigation({ type: LeftNavigationType.Drawings });
-      expect(facade.leftNavigationContext()).toEqual({ type: LeftNavigationType.Drawings });
+      facade.toggleLeftCanvasPanel({ type: LeftCanvasPanelType.Drawings });
+      expect(facade.leftCanvasPanelContext()).toEqual({ type: LeftCanvasPanelType.Drawings });
     });
   });
 });
