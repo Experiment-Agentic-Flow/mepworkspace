@@ -425,14 +425,14 @@ describe('DownloadsPopupComponent', () => {
       expect(result).toEqual([{ id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 }]);
     });
 
-    it('should return all files when selectedFileId is not set', () => {
+    it('should return selectedFiles files when selectedFileId is not set', () => {
       const mockedFiles = [
         { id: '1', fileName: 'file1', fileType: '', image: '', sizeInBytes: 60 },
         { id: '2', fileName: 'file2', fileType: '', image: '', sizeInBytes: 60 },
       ];
 
       component.selectedFileId = undefined;
-      component.downloadListFiles = mockedFiles;
+      component.selectedFiles = mockedFiles;
 
       const result = component['getFilesToDownload']();
 

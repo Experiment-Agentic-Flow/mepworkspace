@@ -1,19 +1,19 @@
 import { Component, EventEmitter, signal, ViewChild } from '@angular/core';
-import { ComponentFixture, fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
-import { DxToolbarModule } from 'devextreme-angular';
-import { of } from 'rxjs';
-import { ToolbarTemplatesComponent } from './toolbar-templates.component';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
+import { DxToolbarModule } from 'devextreme-angular';
 import { MockModule } from 'ng-mocks';
+import { of } from 'rxjs';
+import { ToolbarTemplatesComponent } from './toolbar-templates.component';
 
 @Component({
   template: `<dx-toolbar [hoverStateEnabled]="true" [items]="toolbarItems" [ngStyle]="{ height: '55px' }">
     <mep-toolbar-templates id="templates" (toolbarItemClicked)="onToolbarItemClicked($event)"></mep-toolbar-templates>
   </dx-toolbar>`,
-  standalone: false
+  standalone: false,
 })
 class WrapperComponent {
   @ViewChild(ToolbarTemplatesComponent) targetComponent: ToolbarTemplatesComponent;

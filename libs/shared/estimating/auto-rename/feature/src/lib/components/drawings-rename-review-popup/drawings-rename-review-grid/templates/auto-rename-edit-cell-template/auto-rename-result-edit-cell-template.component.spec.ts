@@ -1,11 +1,11 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ReactiveFormsModule } from '@angular/forms';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { DxTemplateModule } from 'devextreme-angular';
-import { MockModule } from 'ng-mocks';
-import { AutoRenameResultEditCellTemplateComponent } from './auto-rename-result-edit-cell-template.component';
-import { ReactiveFormsModule } from '@angular/forms';
+import { DxTemplateDirective } from 'devextreme-angular';
+import { MockDirective } from 'ng-mocks';
 import { of } from 'rxjs';
+import { AutoRenameResultEditCellTemplateComponent } from './auto-rename-result-edit-cell-template.component';
 
 describe('AutoRenameResultEditCellTemplateComponent', () => {
   let component: AutoRenameResultEditCellTemplateComponent;
@@ -15,18 +15,17 @@ describe('AutoRenameResultEditCellTemplateComponent', () => {
     jest.clearAllMocks();
     await TestBed.configureTestingModule({
       imports: [
-        MockModule(DxTemplateModule),
         ReactiveFormsModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
         TranslocoLocaleModule,
       ],
-      declarations: [AutoRenameResultEditCellTemplateComponent],
+      declarations: [AutoRenameResultEditCellTemplateComponent, MockDirective(DxTemplateDirective)],
     }).compileComponents();
   });
 

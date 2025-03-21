@@ -12,7 +12,7 @@
     <div class="col">
         <auto-complete
             [id]="group.id + '-combo'"
-            rightIconIsMaterial="true"
+            [rightIconIsMaterial]="true"
             [rightIcon]="'arrow_drop_down'"
             iconSize="24px"
             inputDivHeight="30px"
@@ -26,7 +26,7 @@
             placeHolder="{{tl('changeHistory.filterByField')}}"
             [textInput]="filterLogic"
             [searchProvider]="filterProvider"
-            [itemsSource]="group.filters"
+            [items]="group.filters"
             (suggestionSelected)="onFilterSelected($event)"
             (editingComplete)="onSuggestionEntered($event)">
         </auto-complete>
