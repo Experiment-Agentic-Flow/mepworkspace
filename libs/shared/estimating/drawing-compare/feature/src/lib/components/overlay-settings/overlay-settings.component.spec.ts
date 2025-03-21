@@ -2,17 +2,16 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ToggleButtonComponent } from '@hcworkspace/shared/user-interface/toggle-button';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { MockComponent, MockModule, MockService } from 'ng-mocks';
-import { ColorPickerModule } from 'ngx-color-picker';
-import { OverlaySettingsComponent } from './overlay-settings.component';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { ColorPickerDirective } from 'ngx-color-picker';
 import { OverlaySettingsService } from '../../services/overlay-settings.service';
-import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { OverlaySettingsComponent } from './overlay-settings.component';
 
 describe('OverlaySettingsComponent', () => {
   let component: OverlaySettingsComponent;
   let fixture: ComponentFixture<OverlaySettingsComponent>;
   let overlaySettingsService: OverlaySettingsService;
- 
+
   beforeEach(async () => {
     overlaySettingsService = MockService(OverlaySettingsService);
     TestBed.overrideProvider(OverlaySettingsService, { useFactory: () => overlaySettingsService }); // Required when overiding providers at component level.
@@ -22,15 +21,17 @@ describe('OverlaySettingsComponent', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
-        TranslocoLocaleModule, MockModule(ColorPickerModule)
+        TranslocoLocaleModule,
       ],
-      declarations: [OverlaySettingsComponent, MockComponent(ToggleButtonComponent)],
-      providers: [
-        { provide: OverlaySettingsService, useFactory: () => overlaySettingsService },
+      declarations: [
+        OverlaySettingsComponent,
+        MockComponent(ToggleButtonComponent),
+        MockDirective(ColorPickerDirective),
       ],
+      providers: [{ provide: OverlaySettingsService, useFactory: () => overlaySettingsService }],
     }).compileComponents();
   });
 

@@ -1,18 +1,14 @@
 import { HttpClientModule } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
-// import { NgModule } from "@angular/core"
-// import { DomSanitizer } from "@angular/platform-browser"
 import { ActionChipConfig, ChipComponent, ChipItem, CostCenterErrorCodes, FilterChipConfig, InputChipConfig, InputChipItem, chipColors } from './chip.component';
 
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
-// import { LocalizationManager } from "common/localization/LocalizationManager"
-// import { ChipComponent, ChipItem, Type1ChipItem, ChipTypes, Type1ChipConfig, Type2ChipConfig, Type3ChipConfig } from "./ChipComponent"
 import { EventEmitter } from '@angular/core';
 import { UiCommonModule } from '../../ui-common.module';
 import { KeyboardEventKey } from '../common/keyboard';
+import { TestHelper } from '../../test-helper';
 
 describe(`Filter ${ChipComponent.name}`, () => {
   let comp: ChipComponent;
@@ -48,24 +44,24 @@ describe(`Filter ${ChipComponent.name}`, () => {
   it('should have right icon and colors', () => {
     const helper = new TestHelper(fixture.debugElement);
 
-    expect(comp.bgColor).toBe(chipColors.background, 'Chip has wrong default background color');
-    expect(comp.textColor).toBe(chipColors.text, 'Chip has wrong default text color');
+    expect(comp.bgColor).toBe(chipColors.background);
+    expect(comp.textColor).toBe(chipColors.text);
     helper.cantHaveIds([`${comp.id}-chip-left-icon`]);
 
     comp.item.select();
     fixture.detectChanges();
-    expect(comp.bgColor).toBe(chipColors.selected, 'Chip has wrong selected background color');
-    expect(comp.textColor).toBe('white', 'Chip has wrong selected text color');
+    expect(comp.bgColor).toBe(chipColors.selected);
+    expect(comp.textColor).toBe('white');
     helper.mustHaveIds([`${comp.id}-chip-left-icon`]);
 
     comp.onFocus();
     fixture.detectChanges();
-    expect(comp.bgColor).toBe(chipColors.focused, 'Chip has wrong focused background color');
+    expect(comp.bgColor).toBe(chipColors.focused);
 
     comp.onFocusOut();
     comp.onMouseEnter();
     fixture.detectChanges();
-    expect(comp.bgColor).toBe(chipColors.focused, 'Chip has wrong hover background color');
+    expect(comp.bgColor).toBe(chipColors.focused);
   });
 
   it('it should do deselect', () => {
@@ -186,8 +182,8 @@ describe(`Input ${ChipComponent.name}`, () => {
 
   it('can check onKeyDown', () => {
     const event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
-    spyOn(event, 'preventDefault');
-    spyOn(event, 'stopPropagation');
+    jest.spyOn(event, 'preventDefault');
+    jest.spyOn(event, 'stopPropagation');
     comp.onKeyDown(event);
     expect(event.preventDefault).toHaveBeenCalled();
     //expect(event.stopPropagation).toHaveBeenCalled();
@@ -195,8 +191,8 @@ describe(`Input ${ChipComponent.name}`, () => {
 
   it('can check onKeyDown1', () => {
     const event = { key: KeyboardEventKey.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
-    spyOn(event, 'preventDefault');
-    spyOn(event, 'stopPropagation');
+    jest.spyOn(event, 'preventDefault');
+    jest.spyOn(event, 'stopPropagation');
     comp.onKeyDown(event);
     expect(event.preventDefault).toHaveBeenCalled();
     //expect(event.stopPropagation).toHaveBeenCalled();
@@ -204,8 +200,8 @@ describe(`Input ${ChipComponent.name}`, () => {
 
   it('can check onKeyDown2', () => {
     const event = { key: KeyboardEventKey.F1, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
-    spyOn(event, 'preventDefault');
-    spyOn(event, 'stopPropagation');
+    jest.spyOn(event, 'preventDefault');
+    jest.spyOn(event, 'stopPropagation');
     comp.onKeyDown(event);
     //expect(event.preventDefault).not.toHaveBeenCalled();
     //expect(event.stopPropagation).toHaveBeenCalled();
@@ -215,9 +211,9 @@ describe(`Input ${ChipComponent.name}`, () => {
     const mi: [string, string] = ['0', '1'];
 
     const event = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
-    const spy = spyOn(comp, 'menuItemClicked');
-    spyOn(event, 'preventDefault');
-    spyOn(event, 'stopPropagation');
+    const spy = jest.spyOn(comp, 'menuItemClicked');
+    jest.spyOn(event, 'preventDefault');
+    jest.spyOn(event, 'stopPropagation');
     comp.onMenuKeyUp(event, mi);
     expect(spy).toHaveBeenCalledWith(mi);
   });
@@ -225,9 +221,9 @@ describe(`Input ${ChipComponent.name}`, () => {
   it('can check onMenuKeyUp1', () => {
     const mi: [string, string] = ['0', '1'];
     const event = { key: KeyboardEventKey.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
-    const spy = spyOn(comp, 'menuItemClicked');
-    spyOn(event, 'preventDefault');
-    spyOn(event, 'stopPropagation');
+    const spy = jest.spyOn(comp, 'menuItemClicked');
+    jest.spyOn(event, 'preventDefault');
+    jest.spyOn(event, 'stopPropagation');
     comp.onMenuKeyUp(event, mi);
     expect(spy).toHaveBeenCalledWith(mi);
   });
@@ -235,27 +231,27 @@ describe(`Input ${ChipComponent.name}`, () => {
   it('can check onMenuKeyUp2', () => {
     const mi: [string, string] = ['0', '1'];
     const event = { key: KeyboardEventKey.F1, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
-    const spy = spyOn(comp, 'menuItemClicked');
-    spyOn(event, 'preventDefault');
-    spyOn(event, 'stopPropagation');
+    const spy = jest.spyOn(comp, 'menuItemClicked');
+    jest.spyOn(event, 'preventDefault');
+    jest.spyOn(event, 'stopPropagation');
     comp.onMenuKeyUp(event, mi);
     expect(spy).not.toHaveBeenCalledWith(mi);
   });
 
   it('it should do onRightButton', () => {
-    const spy = spyOn(comp, 'onRightBtnClick');
+    const spy = jest.spyOn(comp, 'onRightBtnClick');
     comp.onRightBtnKeyDown({ key: KeyboardEventKey.Enter } as KeyboardEvent);
     expect(spy).toBeTruthy();
   });
 
   it('it should do onRightButton1', () => {
-    const spy = spyOn(comp, 'onRightBtnClick');
+    const spy = jest.spyOn(comp, 'onRightBtnClick');
     comp.onRightBtnKeyDown({ key: KeyboardEventKey.Space } as KeyboardEvent);
     expect(spy).toBeTruthy();
   });
 
   it('it should do onRightButton2', () => {
-    const spy = spyOn(comp, 'onRightBtnClick');
+    const spy = jest.spyOn(comp, 'onRightBtnClick');
     comp.onRightBtnKeyDown({ key: KeyboardEventKey.F1 } as KeyboardEvent);
     expect(spy).not.toHaveBeenCalled();
   });
@@ -268,7 +264,7 @@ describe(`Input ${ChipComponent.name}`, () => {
   });
 
   it('it should do onRightBtnClick', () => {
-    const spy = spyOn(comp, 'remove');
+    const spy = jest.spyOn(comp, 'remove');
     comp.onRightBtnClick();
     expect(spy).toBeTruthy();
   });
@@ -338,7 +334,7 @@ describe(`Input ${ChipComponent.name}`, () => {
 
     const config1 = new ActionChipConfig(true);
     comp.item = config1.createChipItem('chip1', 'Chip');
-    const spy = spyOn(comp, 'remove');
+    const spy = jest.spyOn(comp, 'remove');
     chip = new ChipItem('chip','text',config1);
     comp.onRightBtnClick()
     comp.onAllowEditingWhileAdding = undefined;
@@ -360,199 +356,3 @@ describe(`Input ${ChipComponent.name}`, () => {
     TestBed.resetTestingModule();
   });
 });
-
-// describe(`Type1 ${ChipComponent.name}`,
-//     () => {
-//         let comp: ChipComponent;
-//         let fixture: ComponentFixture<ChipComponent>;
-
-//         beforeEach(async(() => {
-//             TestBed.configureTestingModule({
-//                 declarations: [
-//                     ChipComponent
-//                 ],
-//                 imports: [
-//                     FormsModule,
-//                     HttpClientModule,
-//                     CommonComponentsModule
-//                 ]
-//             });
-//         }));
-
-//         beforeEach(() => {
-//             fixture = TestBed.createComponent(ChipComponent);
-//             comp = fixture.componentInstance;
-//             let config = new Type1ChipConfig(false);
-//             comp.item = config.createChipItem("chip1", "Chip");
-//             fixture.detectChanges();
-//         });
-
-//         it("should have required UI items",
-//             () => {
-//                 expect(comp.isEditing).toBeFalsy();
-
-//                 const helper = new TestHelper(fixture.debugElement);
-//                 // Must have these
-//                 helper.mustHaveIds([comp.id, comp.id + "-text", comp.id + "-chip-right-icon"]);
-//             });
-
-//         it("should have required editor UI items",
-//             () => {
-//                 comp.isEditing = true;
-//                 fixture.detectChanges();
-
-//                 const helper = new TestHelper(fixture.debugElement);
-//                 // Must have these
-//                 helper.mustHaveIds([comp.id + "-editor"]);
-//             });
-
-//         it("should have right colors", () => {
-//             expect(comp.bgColor).toBe(comp.colors.chipBackground, "Chip has wrong background color");
-//             expect(comp.textColor).toBe(comp.colors.text, "Chip has wrong text color");
-//             expect(comp.rightBtnColor).toBe(comp.colors.rightBtn, "Chip has wrong default color for right button");
-
-//             comp.onMouseEnter();
-//             expect(comp.rightBtnColor).toBe(comp.colors.chipHover, "Chip has wrong hover color for right button");
-//         });
-//     });
-
-// describe(`Type3 filter ${ChipComponent.name}`,
-//     () => {
-//         let comp: ChipComponent;
-//         let fixture: ComponentFixture<ChipComponent>;
-
-//         beforeEach(async(() => {
-//             TestBed.configureTestingModule({
-//                 declarations: [
-//                     ChipComponent
-//                 ],
-//                 imports: [
-//                     FormsModule,
-//                     HttpClientModule,
-//                     CommonComponentsModule
-//                 ]
-//             });
-//         }));
-
-//         beforeEach(() => {
-//             fixture = TestBed.createComponent(ChipComponent);
-//             comp = fixture.componentInstance;
-
-//             let config = new Type3ChipConfig(true);
-//             config.menuItems.push(["rename", LocalizationManager.getElementText("Generic_Rename")]);
-//             config.menuItems.push(["remove", LocalizationManager.getElementText("Generic_Remove")]);
-
-//             comp.item = config.createChipItem("chip1", "Chip");
-//             fixture.detectChanges();
-//         });
-
-//         it("should have required UI items",
-//             () => {
-//                 expect(comp.item.isSelected).toBeFalsy();
-//                 expect((comp.item.config as Type3ChipConfig).menuItems.length).toBeGreaterThan(0);
-
-//                 const helper = new TestHelper(fixture.debugElement);
-//                 // Must have these
-//                 helper.mustHaveIds([comp.id, `${comp.id}-chip-right-button`, `${comp.id}-list`]);
-
-//                 comp.item.select();
-//                 fixture.detectChanges();
-//                 helper.mustHaveIds([`${comp.id}-chip-left-icon`]);
-//             });
-
-//         it("should have right colors for focus", () => {
-//             comp.onFocus();
-//             expect(comp.bgColor).toBe(comp.colors.chipFocus, "Chip has wrong background color");
-//             expect(comp.textColor).toBe("white", "Chip has wrong text color");
-//             expect(comp.rightBtnColor).toBe("white", "Chip has wrong color for right button");
-//         });
-
-//         it("should have right colors for select", () => {
-//             comp.item.isSelected = true;
-//             expect(comp.bgColor).toBe(comp.colors.chipHover, "Chip has wrong background color");
-//             expect(comp.textColor).toBe("white", "Chip has wrong text color");
-//             expect(comp.rightBtnColor).toBe("white", "Chip has wrong color for right button");
-//         });
-//     });
-
-// // Chip configs
-// describe(`${Type1ChipConfig.name}`,
-//     () => {
-//         it("should be created properly", () => {
-//             const config = new Type1ChipConfig(false);
-//             expect(config.chipType).toBe(ChipTypes.Type1);
-//             expect(config.isReadOnly).toBeFalsy();
-//             expect(config.canFilter).toBeFalsy();
-//             expect(config.useBsDropdown).toBeFalsy();
-//         });
-
-//         it("should create chip item properly", () => {
-//             const config = new Type1ChipConfig(true);
-//             let subject = config.createChipItem("id", "text");
-
-//             expect(subject.isSelected).toBeFalsy();
-//             expect(subject.showRightIcon).toBeTruthy("Wrong showRightIcon");
-//             expect(subject.rightIcon).toBe(ChipItem.type1RightIcon, "Wrong rightIcon");
-//             expect(subject instanceof Type1ChipItem).toBeTruthy("Wrong instance");
-
-//             let t1 = subject as Type1ChipItem;
-//             expect(t1.textInput).toBeDefined("Missing textInput");
-//         });
-//     });
-
-// describe(`${Type2ChipConfig.name}`,
-//     () => {
-//         it("should be created properly", () => {
-//             const config = new Type2ChipConfig();
-//             expect(config.chipType).toBe(ChipTypes.Type2);
-//             expect(config.isReadOnly).toBeTruthy();
-//             expect(config.canFilter).toBeTruthy();
-//             expect(config.useBsDropdown).toBeFalsy();
-//         });
-
-//         it("should create Type2 item properly", () => {
-//             const config = new Type2ChipConfig();
-//             let subject = config.createChipItem("id", "text");
-
-//             expect(subject.id).toBe("id");
-//             expect(subject.text).toBe("text");
-//             expect(subject.showRightIcon).toBeFalsy("Wrong showRightIcon");
-//             expect(subject.rightIcon).toBeUndefined("Shouldn't have rightIcon");
-//         });
-//     });
-
-// describe(`${Type3ChipConfig.name}`,
-//     () => {
-//         it("should be created properly", () => {
-//             const config = new Type3ChipConfig(true);
-//             expect(config.chipType).toBe(ChipTypes.Type3);
-//             expect(config.isReadOnly).toBeTruthy();
-//             expect(config.canFilter).toBeTruthy();
-//             expect(config.useBsDropdown).toBeTruthy();
-//         });
-
-//         it("should create Type3 item properly", () => {
-//             const config = new Type3ChipConfig(true);
-//             let subject = config.createChipItem("id", "text");
-
-//             expect(subject.showLeftIcon).toBeFalsy("Wrong showLeftIcon");
-//             expect(subject.showRightIcon).toBeFalsy("Wrong showRightIcon");
-//             expect(subject.rightIcon).toBe(ChipItem.type3RightIcon, "Wrong rightIcon");
-//         });
-//     });
-
-// // Chip items
-// describe(`${ChipItem.name}`,
-//     () => {
-//         it("should work properly with filter", () => {
-//             const config = new Type2ChipConfig();
-//             let subject = config.createChipItem("id", "text");
-
-//             subject.select();
-//             expect(subject.showLeftIcon).toBeTruthy("Should show left icon");
-//             expect(subject.leftIcon).toBe(ChipItem.checkLeftIcon, "Wrong leftIcon");
-
-//             subject.deselect();
-//             expect(subject.showLeftIcon).toBeFalsy("Should hide left icon");
-//         });
-//     });

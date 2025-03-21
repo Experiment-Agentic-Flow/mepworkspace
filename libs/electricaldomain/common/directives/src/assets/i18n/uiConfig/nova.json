@@ -33,10 +33,16 @@
                 "visible": true
             },
             "armour": {
+                "visible": true
+            }
+        }
+    },
+    "distributionboard": {
+        "navigation": {
+            "protection": {
                 "visible": false
             }
         }
     },
-    "distributionboard": {},
     "load": {}
 }

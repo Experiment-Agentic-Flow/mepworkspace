@@ -9,7 +9,7 @@
     title="{{ t('newWbsTag.createTagTitle') }}"
     id="createWbsTagPopup"
     [showCloseButton]="false"
-    [wrapperAttr]="{ class: 'create-wbs-tag-configuration' }"
+    [wrapperAttr]="{ class: 'create-wbs-tag-configuration dx-dropdowneditor-overlay' }"
     (onShown)="onShown()"
   >
     <dxi-toolbar-item toolbar="top" location="after">
@@ -18,7 +18,7 @@
       </button>
     </dxi-toolbar-item>
 
-    <div *dxTemplate="let data of 'content'">
+    <div *dxTemplate="let data of 'content'" [mepSpinner]="isBusy" mepSpinnerSize="medium" mepSpinnerPosition="centre">
       <form
         [formGroup]="newWbsTagForm"
         id="newWbsTagForm"
@@ -34,13 +34,13 @@
             mepClearButton
             (ngModelChange)="onTextChanged()"
           />
-          @if(this.onSubmit && this.newWbsTagForm.controls.tagName.errors?.required) {
-            <label class="theme-input-error-message" >
+          @if (this.onSubmit && this.newWbsTagForm.controls.tagName.errors?.required) {
+            <label class="theme-input-error-message">
               {{ t('newWbsTag.validations.required') }}
             </label>
           }
-          @if(this.onSubmit && this.newWbsTagForm.controls.tagName.errors?.existingWbs) {
-            <label  class="theme-input-error-message" >
+          @if (this.onSubmit && this.newWbsTagForm.controls.tagName.errors?.existingWbs) {
+            <label class="theme-input-error-message">
               {{ t('newWbsTag.validations.alreadyExists') }}
             </label>
           }
@@ -57,6 +57,7 @@
             [multiple]="false"
             [clearable]="false"
             [searchable]="false"
+            [disabled]="isSimpleMode()"
             ngDefaultControl
           >
           </ng-select>
