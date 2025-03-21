@@ -2540,7 +2540,8 @@ describe('AnnotationsEffects', () => {
         hot('a', {
           a: AnnotationActions.updateAnnotationGroupsUpdateTakeoffSagaSuccess(annotationGroupSaveObject),
         })
-      );
+      );      
+      expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
     });
   });
 
