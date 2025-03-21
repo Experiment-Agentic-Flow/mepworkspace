@@ -165,10 +165,10 @@ export class TakeoffOrchestratorEffects {
           .on<{ errorMessage: string; annotationUpdates: AnnotationGroup[] }>('UpdateTakeoffError')
           .pipe(
             mergeMap((updateErrorInformation) => {
-              return of([
+              return [
                 TakeoffOrchestratorActions.updateTakeoffFailed({ updateErrorInformation: updateErrorInformation }),
                 TakeoffOrchestratorEvents.updateTakeoffFailed({ updateErrorInformation: updateErrorInformation }),
-              ]);
+              ];
             })
           );
 

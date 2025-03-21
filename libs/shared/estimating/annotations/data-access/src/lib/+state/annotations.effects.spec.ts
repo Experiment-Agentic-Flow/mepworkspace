@@ -2517,8 +2517,8 @@ describe('AnnotationsEffects', () => {
     });
   });
 
-  describe('updateAnnotationGroupFromUpdateTakeoffSagaSuccess$', () => {
-    it('should map updateTakeoffCompleted event to updateAnnotationGroupFromUpdateTakeoffSagaSuccess action', () => {
+  describe('updateAnnotationGroupsUpdateTakeoffSagaSuccess$', () => {
+    it('should map updateTakeoffCompleted event to updateAnnotationGroupsUpdateTakeoffSagaSuccess action', () => {
       const annotationGroup: AnnotationGroup = {
         id: 'annotationGroup1Id',
         estimateId: 'estimate1Id',
@@ -2536,9 +2536,9 @@ describe('AnnotationsEffects', () => {
         a: TakeoffOrchestratorEvents.updateTakeoffCompleted(annotationGroupSaveObject),
       });
 
-      expect(annotationsEffects.updateAnnotationGroupFromUpdateTakeoffSagaSuccess$).toBeObservable(
+      expect(annotationsEffects.updateAnnotationGroupsUpdateTakeoffSagaSuccess$).toBeObservable(
         hot('a', {
-          a: AnnotationActions.updateAnnotationGroupFromUpdateTakeoffSagaSuccess(annotationGroupSaveObject),
+          a: AnnotationActions.updateAnnotationGroupsUpdateTakeoffSagaSuccess(annotationGroupSaveObject),
         })
       );
     });
