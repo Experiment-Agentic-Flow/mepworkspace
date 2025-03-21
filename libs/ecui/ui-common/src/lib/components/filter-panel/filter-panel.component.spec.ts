@@ -84,8 +84,8 @@ describe('FilterPanelComponent', () => {
     // expect(component.isActiveState).toBe(true);
     // expect(component.filters.length).toBe(0);
 
-    const spy1 = spyOn(component.conditionsUpdated, 'emit');
-    const spy2 = spyOn(component.editingInfoAdded, 'emit');
+    const spy1 = jest.spyOn(component.conditionsUpdated, 'emit');
+    const spy2 = jest.spyOn(component.editingInfoAdded, 'emit');
 
     filter.id = Guid.create().toString();
     filter.filterSource = new FilterSource('name','Name');
