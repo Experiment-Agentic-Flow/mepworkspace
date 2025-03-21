@@ -106,6 +106,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   );
   activeDrawing: Drawing = null;
   allDrawings: Drawing[];
+  readonly isManualDrawingRenamePopupOpen = toSignal(
+    this.drawingsApi.renameContext$.pipe(map((context) => context === 'manual'))
+  );
 
   readonly multipleAnnotationGroupsSelectedConfig$: Observable<SnackbarConfig> =
     this.annotationsFacade.selectedAnnotationGroups$.pipe(
