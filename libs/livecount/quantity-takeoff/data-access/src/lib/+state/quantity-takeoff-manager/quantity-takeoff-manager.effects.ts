@@ -22,7 +22,7 @@ export class QuantityTakeoffManagerEffects {
     this.actions$.pipe(
       ofType(QuantityTakeoffManagerAction.itemDelete),
       concatMap((action) =>
-        this.quantityTakeoffService.deleteTakeoffItem(action.id).pipe(
+        this.quantityTakeoffService.deleteTakeoffItem(action.id,action.deleteItem).pipe(
           map((quantityTakeoffIds) => {
             return QuantityTakeoffManagerAction.itemDeleteSuccess({ quantityTakeoffIds: quantityTakeoffIds });
           }),
