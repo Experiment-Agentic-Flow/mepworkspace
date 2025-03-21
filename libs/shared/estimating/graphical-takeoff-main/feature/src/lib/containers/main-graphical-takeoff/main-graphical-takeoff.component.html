@@ -81,6 +81,10 @@
       <mep-canvas-alert *ngIf="takeoffEditingDisabled()" message="{{ d('canvasDisabled') }}"></mep-canvas-alert>
     </div>
 
+    @if (isManualDrawingRenamePopupOpen()) {
+      <mep-rename-drawing></mep-rename-drawing>
+    }
+
     <div>
       <ng-template [ngTemplateOutlet]="actionBarTemplate"></ng-template>
     </div>
