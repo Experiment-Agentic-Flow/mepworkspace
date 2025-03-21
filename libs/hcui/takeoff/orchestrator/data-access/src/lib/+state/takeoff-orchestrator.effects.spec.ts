@@ -466,8 +466,8 @@ describe('TakeoffOrchestratorEffects', () => {
             id: 'annotationGroupId',
             estimateId: 'estimateId',
             estimateLineItemId: 'estimateLineItemId',
-          },
-        ] as AnnotationGroup[],
+          } as AnnotationGroup,
+        ],
       };
 
       const annotationGroupSaveObject: AnnotationGroupSaveObject[] = updateResultInformation.annotationUpdates.map(
@@ -508,12 +508,10 @@ describe('TakeoffOrchestratorEffects', () => {
       const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
 
       expect(takeoffOrchestratorEffect.listenToTakeoffEvents$).toBeObservable(
-        hot('(ab|)', {
-          a: [
-            TakeoffOrchestratorActions.updateTakeoffSuccess({ updateInformation: updateResultInformation }),
-            TakeoffOrchestratorEvents.updateTakeoffCompleted(annotationGroupSaveObject),
-          ],
-          b: { type: 'fake-startSignalRHub', hub },
+        hot('(abc|)', {
+          a: TakeoffOrchestratorActions.updateTakeoffSuccess({ updateInformation: updateResultInformation }),
+          b: TakeoffOrchestratorEvents.updateTakeoffCompleted(annotationGroupSaveObject),
+          c: { type: 'fake-startSignalRHub', hub },
         })
       );
     });
@@ -526,8 +524,8 @@ describe('TakeoffOrchestratorEffects', () => {
             id: 'annotationGroupId',
             estimateId: 'estimateId',
             estimateLineItemId: 'estimateLineItemId',
-          },
-        ] as AnnotationGroup[],
+          } as AnnotationGroup,
+        ],
       };
 
       const hub: any = {
@@ -560,12 +558,10 @@ describe('TakeoffOrchestratorEffects', () => {
       const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
 
       expect(takeoffOrchestratorEffect.listenToTakeoffEvents$).toBeObservable(
-        hot('(ab|)', {
-          a: [
-            TakeoffOrchestratorActions.updateTakeoffFailed({ updateErrorInformation: updateErrorInformation }),
-            TakeoffOrchestratorEvents.updateTakeoffFailed({ updateErrorInformation: updateErrorInformation }),
-          ],
-          b: { type: 'fake-startSignalRHub', hub },
+        hot('(abc|)', {
+          a: TakeoffOrchestratorActions.updateTakeoffFailed({ updateErrorInformation: updateErrorInformation }),
+          b: TakeoffOrchestratorEvents.updateTakeoffFailed({ updateErrorInformation: updateErrorInformation }),
+          c: { type: 'fake-startSignalRHub', hub },
         })
       );
     });
