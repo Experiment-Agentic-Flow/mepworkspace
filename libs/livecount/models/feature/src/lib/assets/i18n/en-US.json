@@ -88,12 +88,21 @@
     "deleteSuccess": "Your template '{{templateName}}' has been deleted.",
     "deleteFail": "Failed to delete"
   },
-  "templateOptions": {
+ "templateOptions": {
     "buttonText": "Template options",
     "headerText": "Template Options",
     "saveAs":"Save as new template",
-    "saveChanges":"Save changes"
+    "saveChanges":"Save changes",
+    "discardChanges": "Discard changes for all steps"
   },
+  "discardChangesDialog": {
+    "title": "Discard Changes",
+    "message": "Are you sure you wish to discard changes made to '{{templateName}}' template? This cannot be undone.",
+    "cancel": "Cancel",
+    "discard": "Discard changes"
+  },
+
+
   "saveAs": {
     "copy": "Copy",
     "label": "Enter a name for your new template",
@@ -109,5 +118,6 @@
   },
   "validations": {
     "modelNameRequiredMessage": "Model name is required"
-  }
+  },
+  "modelSelectionDisabledFileTooltip": "This file needs to be converted to TrimBIM format before it can be added to a job. To check status or initiate the conversion open this file in Trimble Connect or at Document Manager in LiveCount."
 }

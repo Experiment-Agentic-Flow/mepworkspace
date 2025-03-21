@@ -1,0 +1,28 @@
+<ng-container *transloco="let t; read: 'autoCount.aiSymbolRequest'">
+  <div id="aiSymbolRequestContainer">
+    <div id="aiSymbolRequestContentLeft">
+      <div id="aiSymbolRequestContentLeftHeader">
+        <h2>{{ t('title') }}</h2>
+        <h3>{{ t('description') }}</h3>
+      </div>
+
+      <div id="aiSymbolRequestContentLeftButtons">
+        <button id="aiSymbolRequestCancelButton" type="button" class="theme-button-secondary" (click)="cancel()">
+          {{ t('cancelButton') }}
+        </button>
+        <button id="aiSymbolRequestSubmitButton" type="button" class="theme-button-primary" (click)="submit()">
+          {{ t('submitButton') }}
+        </button>
+      </div>
+    </div>
+
+    <div id="aiSymbolRequestContentRight">
+      <div id="aiSymbolRequestGraphicalElementInfo">
+        <h4>{{ t('graphicalElementPreview') }}</h4>
+      </div>
+      <div id="aiSymbolRequestGraphicalElement">
+        <img id="aiSymbolRequestGraphicalElementImage" [src]="imgDataURL" />
+      </div>
+    </div>
+  </div>
+</ng-container>

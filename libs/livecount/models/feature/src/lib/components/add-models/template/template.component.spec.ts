@@ -12,6 +12,8 @@ import {
   Template,
   TemplateOptions,
 } from '@hcworkspace/livecount/models/model';
+import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { DialogRef } from '@ngneat/dialog';
 
 describe('TemplateComponent', () => {
   let component: TemplateComponent;
@@ -26,6 +28,13 @@ describe('TemplateComponent', () => {
     selectedTemplate$: new Subject<Template>(),
     setSelectedTemplate: jest.fn(),
     getCurrentSelectedData: jest.fn(),
+    discardChangesToTemplate: jest.fn(),
+  };
+
+  const dialogService = <Partial<MepDialogService>>{
+    customDialog: () => ({
+      afterClosed$: of(true),
+    }),
   };
 
   beforeEach(async () => {
@@ -53,6 +62,7 @@ describe('TemplateComponent', () => {
         { provide: AddModelDialogService, useValue: addModelDialogServiceMock },
         { provide: TranslocoService, useValue: translocoServiceSpy },
         { provide: MepToastService, useValue: mepToastServiceSpy },
+        { provide: MepDialogService, useValue: dialogService }
       ],
     })
       .overrideComponent(TemplateComponent, {
@@ -163,6 +173,22 @@ describe('TemplateComponent', () => {
       component.onTemplateOptionClicked('abc' as any);
 
       expect(component.isSaveAsNewTemplateProcessInitiated).toBeFalse();
+    });
+
+    describe('When option clicked is "discard changes"', () => {
+      let discardChangesSpy: jest.SpyInstance;
+      const mockTemplate: Template = { name: 'Test Template' } as Template;
+
+      beforeEach(() => {
+        discardChangesSpy = jest.spyOn(component as any, 'discardChanges');
+        component.selectedTemplate = mockTemplate;
+      });
+
+      it('should open the discard confirmation dialog with the selected template', () => {
+        component.onTemplateOptionClicked(TemplateOptions.discardChanges);
+
+        expect(discardChangesSpy).toHaveBeenCalled();
+      });
     });
   });
 
@@ -285,6 +311,63 @@ describe('TemplateComponent', () => {
           expect(component.saveAsTemplateName).toBe('');
         });
       });
+    });
+  });
+
+  describe('discardChanges()', () => {
+    let translateSpy: jest.SpyInstance;
+    let dialogSpy: jest.SpyInstance;
+    let discardChangesToTemplate: jest.SpyInstance;
+    const mockTemplate: Template = { name: 'Test Template' } as Template;
+    beforeEach(() => {
+      jest.clearAllMocks();
+      createComponent();
+      component.selectedTemplate = mockTemplate;
+      dialogSpy = jest.spyOn(dialogService, 'customDialog');
+      dialogSpy.mockReturnValue({
+        afterClosed$: of(true),
+      } as DialogRef);
+      // Spy on the discardChangesToTemplate method
+      discardChangesToTemplate = jest.spyOn(addModelDialogService, 'discardChangesToTemplate');
+      translateSpy = jest.spyOn(component['translocoService'], 'translate');
+    });
+    it('should open the confirmation dialog with expected parameters', async () => {
+      const translatedTitle = 'Discard changes for all steps';
+      const translatedMessage = 'Are you sure you wish to discard changes made to sample template? This cannot be undone.';
+      const translatedDiscardChangesButton = 'Discard changes';
+      const translatedCancelButton = 'Cancel';
+      translateSpy
+        .mockReturnValueOnce(translatedTitle)
+        .mockReturnValueOnce(translatedMessage)
+        .mockReturnValueOnce(translatedDiscardChangesButton)
+        .mockReturnValueOnce(translatedCancelButton);
+
+      await component[`discardChanges`]();
+
+      expect(dialogSpy).toHaveBeenCalledWith({
+        isCloseDisabled: true,
+        dialogHeight: '170px',
+        dialogMinHeight: '120px',
+        dialogWidth: '420px',
+        title: translatedTitle,
+        message: translatedMessage,
+        primaryButtonText: translatedDiscardChangesButton,
+        secondaryButtonText: translatedCancelButton,
+      });
+    });
+
+    it('should call resetToInitialState when user confirms the dialog', async () => {
+      await component[`discardChanges`]();
+
+      expect(discardChangesToTemplate).toHaveBeenCalled();
+    });
+
+    it('should NOT call resetToInitialState when user cancels the dialog', async () => {
+      dialogSpy.mockReturnValue({ afterClosed$: of(false) } as DialogRef);
+
+      await component[`discardChanges`]();
+
+      expect(discardChangesToTemplate).not.toHaveBeenCalled();
     });
   });
 

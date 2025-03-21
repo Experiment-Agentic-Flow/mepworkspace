@@ -11,7 +11,8 @@
     "toastContent": "Teken een rechthoek rond het gebied dat u wilt gebruiken voor de Auto Count",
     "toastContentDefineSecondarySearchArea": "Teken een rechthoek rond het grafische gebied dat u wilt gebruiken voor uw secundaire zoekopdracht",
     "cancelButton": "Annuleren",
-    "secondarySearchAreaOutside": "Het secundaire zoekgebied kan niet buiten het gedefinieerde primaire zoekgebied liggen. Teken een rechthoek in het gebied dat u hebt gebruikt voor uw bestaande primaire zoekopdracht."
+    "secondarySearchAreaOutside": "Het secundaire zoekgebied kan niet buiten het gedefinieerde primaire zoekgebied liggen. Teken een rechthoek in het gebied dat u hebt gebruikt voor uw bestaande primaire zoekopdracht.",
+    "toastContentAISymbolRequest": "Teken een rechthoek rond het symbool dat u wilt voorstellen voor AI-herkenning"
   },
   "autoTakeoffReviewOnDrawing": {
     "weAutomaticallyDetected": "We hebben automatisch gedetecteerd",
@@ -86,5 +87,12 @@
     "previousSearchesLabel": "Eerdere zoekopdrachten",
     "drawingsLabel": "Tekeningen",
     "repeatSearchesToaster": "Auto Count geïnitieerd. Resultaten zijn te vinden in het zijpaneel wanneer de zoekopdracht is voltooid"
+  },
+  "aiSymbolRequest": {
+    "title": "AI-symboolverzoek",
+    "description": "Dien een nieuw suggestiesymbool in voor AI-herkenning",
+    "graphicalElementPreview": "Voorbeeld van grafisch element",
+    "cancelButton": "Annuleren",
+    "submitButton": "Indienen"
   }
 }

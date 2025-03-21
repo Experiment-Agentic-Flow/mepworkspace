@@ -4,18 +4,17 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { FormsModule } from "@angular/forms";
 import { RouterTestingModule } from "@angular/router/testing";
 import { ComboBoxComponent } from "./combobox.component";
-// tslint:disable-next-line: nx-enforce-module-boundaries
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { TestHelper } from '../../test-helper';
 import { KeyboardEventKey } from '../common/keyboard';
 import { ComboHelper } from "./base-combo.component";
-
+import { UtilsCommonModule } from "@hcworkspace/ecui/utils-common";
 describe(ComboBoxComponent.name, () => {
   let component: ComboBoxComponent;
   let fixture: ComponentFixture<ComboBoxComponent>;
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, FormsModule, HttpClientModule],
+      imports: [RouterTestingModule, FormsModule, HttpClientModule, UtilsCommonModule],
       declarations: [ComboBoxComponent]
     }).compileComponents();
   });
@@ -38,7 +37,7 @@ describe(ComboBoxComponent.name, () => {
     component.validateSelectedValue();
     expect( component.OnValidateSelectedValue).toBeUndefined();
     component.OnValidateSelectedValue = new EventEmitter();
-    const spy = spyOn(component.OnValidateSelectedValue, 'emit')
+    const spy = jest.spyOn(component.OnValidateSelectedValue, 'emit');
     component.validateSelectedValue();
     expect(spy).toHaveBeenCalled();
   });
@@ -54,7 +53,7 @@ describe(ComboBoxComponent.name, () => {
     component.onFocusMethod(event)
     expect(component.OnFocusEvent).toBeUndefined();
     component.OnFocusEvent = new EventEmitter();
-    const spy = spyOn(component.OnFocusEvent, 'emit')
+    const spy = jest.spyOn(component.OnFocusEvent, 'emit')
     // tslint:disable-next-line: deprecation
     component.onFocusMethod(event)
     expect(spy).toHaveBeenCalled();

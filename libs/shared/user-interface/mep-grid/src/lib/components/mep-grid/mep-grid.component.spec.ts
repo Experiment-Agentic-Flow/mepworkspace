@@ -249,17 +249,114 @@ describe('MEPGridComponent', () => {
   });
 
   describe('Row Moved', () => {
-    it('should emit the rowMoved event when a row is moved', () => {
+    const gridRows = [{ data: { id: 'A' } }, { data: { id: 'B' } }, { data: { id: 'C' } }, { data: { id: 'D' } }];
+
+    it('should emit moving an item between two lists in an upward direction', () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
-      fixture.componentInstance.gridOptions = <any>{
+      const component = fixture.componentInstance;
+      component.gridOptions = {
         columns: [{}],
         toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
-        filterRow: {},
+        showSelectedItemsCount: true,
+      } as any;
+      component.dxGrid = <any>{
+        instance: {
+          getKeyByRowIndex: jest.fn().mockImplementation((index) => gridRows[index].data.id),
+        },
       };
-      fixture.detectChanges();
+
+      // Act (move C upward / forward be between A and B)
+      const rowMoved = { fromIndex: 2, toIndex: 1, itemData: { id: 'A' } };
       const emitSpy = jest.spyOn(fixture.componentInstance.onRowMoved, 'emit');
-      fixture.componentInstance.onDragEnd({ toIndex: 2 } as any);
-      expect(emitSpy).toHaveBeenCalledWith({ toIndex: 2 });
+      component.onDragEnd(rowMoved as any);
+
+      // Assert
+      expect(emitSpy).toHaveBeenCalledWith({
+        itemToMove: rowMoved.itemData,
+        lowerBoundKey: 'A',
+        upperBoundKey: 'B',
+      });
+    });
+
+    it('should emit moving an item between two lists in a downward direction', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const component = fixture.componentInstance;
+      component.gridOptions = {
+        columns: [{}],
+        toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
+        showSelectedItemsCount: true,
+      } as any;
+      component.dxGrid = <any>{
+        instance: {
+          getKeyByRowIndex: jest.fn().mockImplementation((index) => gridRows[index].data.id),
+        },
+      };
+
+      // Act (move B downward / backward to be between C and D)
+      const rowMoved = { fromIndex: 1, toIndex: 2, itemData: { id: 'B' } };
+      const emitSpy = jest.spyOn(fixture.componentInstance.onRowMoved, 'emit');
+      component.onDragEnd(rowMoved as any);
+
+      // Assert
+      expect(emitSpy).toHaveBeenCalledWith({
+        itemToMove: rowMoved.itemData,
+        lowerBoundKey: 'C',
+        upperBoundKey: 'D',
+      });
+    });
+
+    it('should emit moving an item at the top of the grid', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const component = fixture.componentInstance;
+      component.gridOptions = {
+        columns: [{}],
+        toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
+        showSelectedItemsCount: true,
+      } as any;
+      component.dxGrid = <any>{
+        instance: {
+          getKeyByRowIndex: jest.fn().mockImplementation((index) => (gridRows[index] ? gridRows[index].data.id : null)),
+        },
+      };
+
+      // Act (move A to be last item)
+      const rowMoved = { fromIndex: 0, toIndex: 3, itemData: { id: 'A' } };
+      const emitSpy = jest.spyOn(fixture.componentInstance.onRowMoved, 'emit');
+      component.onDragEnd(rowMoved as any);
+
+      // Assert
+      expect(emitSpy).toHaveBeenCalledWith({
+        itemToMove: rowMoved.itemData,
+        lowerBoundKey: 'D',
+        upperBoundKey: null,
+      });
+    });
+
+    it('should emit moving an item at the bottom of the grid', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const component = fixture.componentInstance;
+      component.gridOptions = {
+        columns: [{}],
+        toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
+        showSelectedItemsCount: true,
+      } as any;
+      component.dxGrid = <any>{
+        instance: {
+          getKeyByRowIndex: jest.fn().mockImplementation((index) => (gridRows[index] ? gridRows[index].data.id : null)),
+        },
+      };
+
+      // Act (move D to be first item)
+      const rowMoved = { fromIndex: 3, toIndex: 0, itemData: { id: 'D' } };
+      const emitSpy = jest.spyOn(fixture.componentInstance.onRowMoved, 'emit');
+      component.onDragEnd(rowMoved as any);
+
+      // Assert
+      expect(emitSpy).toHaveBeenCalledWith({
+        itemToMove: rowMoved.itemData,
+        lowerBoundKey: null,
+        upperBoundKey: 'A',
+      });
     });
   });
 
@@ -619,12 +716,9 @@ describe('MEPGridComponent', () => {
         };
         component.dxGrid = <any>{
           instance: {
-            option: jest
-              .fn()
-              .mockName('toolbar')
-              .mockReturnValue({
-                items: [],
-              }),
+            option: jest.fn().mockName('toolbar').mockReturnValue({
+              items: [],
+            }),
             repaint: jest.fn().mockName('repaint'),
           },
         };

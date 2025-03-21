@@ -424,20 +424,23 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords2);
       Assert.Equal("4 of 4", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
       Assert.Equal("3 of 3", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
-      Assert.Equal("320.49 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+      Assert.Equal("321.67 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
       Assert.Equal("4 @ 75 m = 300 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAddersValues(0));
 
-      _assertHelper.LengthAdderAssertHelper("Total Length without Adders: 20.49 m");
+      _assertHelper.LengthAdderAssertHelper("Total Length without Adders: 21.67 m");
     }
 
     [When(@"the estimator draws an unlinked length annotation with unique adder values")]
     public void WhenTheEstimatorDrawsAnUnlinkedLengthAnnotationWithUniqueAdderValues()
     {
+      PointCoords[] DrawCoords1 = { new(85, 85), new(150, 85) };
+      PointCoords[] DrawCoords2 = { new(250, 85), new(350, 85) };
+      PointCoords[] DrawCoords3 = { new(450, 85), new(550, 85) };
       PointCoords[] selectCoords = { new(85, 85) };
 
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _lengthHelper.SetVerticalTakeoffMode("adders");
-      _lengthHelper.DrawUnlinkedLengthWithVerticalTakeoff("adders");
+      _lengthHelper.DrawUnlinkedLengthWithVerticalTakeoff("adders", DrawCoords1, DrawCoords2, DrawCoords3);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _assertHelper.CanvasStylePropertiesAssertHelper(_defaultStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
@@ -511,17 +514,20 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords2);
       Assert.Equal("8 of 6", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
       Assert.Equal("5 of 5", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
-      Assert.Equal("120.57 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+      Assert.Equal("121.32 ft", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
     }
 
     [When(@"the estimator draws an unlinked length run with elevation changes")]
     public void WhenTheEstimatorDrawsAnUnlinkedLengthRunWithElevationChanges()
     {
+      PointCoords[] DrawCoords1 = { new(85, 85), new(150, 85) };
+      PointCoords[] DrawCoords2 = { new(250, 85), new(350, 85) };
+      PointCoords[] DrawCoords3 = { new(450, 85), new(550, 85) };
       PointCoords[] selectPoint = { new(85, 85) };
 
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _lengthHelper.SetVerticalTakeoffMode("elevation");
-      _lengthHelper.DrawUnlinkedLengthWithVerticalTakeoff("elevation");
+      _lengthHelper.DrawUnlinkedLengthWithVerticalTakeoff("elevation", DrawCoords1, DrawCoords2, DrawCoords3);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPoint);
       _assertHelper.CanvasStylePropertiesAssertHelper(_defaultStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);

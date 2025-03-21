@@ -7,9 +7,8 @@ import { MatInputModule } from '@angular/material/input';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { LoadFacade, Loading, LoadingOptions, TruePowerOptions } from '@hcworkspace/electricaldomain/load/data-access';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
-
-import { decimalPlaceFormatter, isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
-import { MAX_DECIMAL_PLACES_FOR_DISPLAY, NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { decimalPlaceFormatter, isNumberValid, numberValidationErrorShort, numberValidationErrorShortWithIntegerCheck } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { loader } from '../../transloco.scope';
 
 @Component({
@@ -49,8 +48,12 @@ export class LoadLoadingComponent implements OnInit {
   loading: Loading | null | undefined;
   loadingOptions: LoadingOptions | null | undefined;
   truePowerOptions: TruePowerOptions | undefined;
-  maxDecimalPlaces: number = MAX_DECIMAL_PLACES_FOR_DISPLAY;
   truePowerPlaceholder: string;
+  designCurrent: number | undefined;
+  calculatedTruePower: number | undefined;
+
+  formatDesignCurrent!: boolean;
+  formatCalculatedTruePower!: boolean;
 
   constructor(private readonly loadFacade: LoadFacade, private translocoService: TranslocoService) {
     this.isValidDesignCurrent = true;
@@ -58,6 +61,8 @@ export class LoadLoadingComponent implements OnInit {
     this.isValidThirdHarmonic = true;
     this.isValidTruePower = true;
     this.truePowerPlaceholder = this.translocoService.translate("load.loading.truePower");
+
+    this.initializeFormating();
     
     this.loadFacade.fetchedLoadingOptions$.pipe(takeUntilDestroyed()).subscribe(loadingOptions => {
       //console.log('%cIn fetchedLoadingOptions$.pipe()', 'background: black; color: LightGreen');
@@ -82,7 +87,8 @@ export class LoadLoadingComponent implements OnInit {
         return;
       }
 
-      this.loading = load.loading;
+      this.loading = load.loading ? { ...load.loading } : null;
+      this.initializeDesignCurrent();
 
       this.ValidateLoading();
       
@@ -98,6 +104,7 @@ export class LoadLoadingComponent implements OnInit {
       }
 
       this.truePowerOptions = truePowerOpts;
+      this.initializeCalculatedTruePower();
 
       //console.log("%ctruePowerOptions %o", "background: black; color: LightGreen", this.truePowerOptions);
 
@@ -116,6 +123,47 @@ export class LoadLoadingComponent implements OnInit {
     });
   }
 
+  initializeFormating(): void {
+    // During the initialization of the component, the designCurrent (i.e. "Design Current (A)") is formated to the correct number of decimal places.
+    // Case 1: If the value of the designCurrent was obtained during a calculation i.e. when the user modifies the calculatedTruePower (i.e. "True Power (W)")
+    // then the formating is needed.
+    // Case 2: However, if the value of the designCurrent was set by the user, then the formating is not needed.
+    // Currently we do not have a mechanism to determine if we are dealing with case 1 or 2, so we will always format the value to the correct number of decimal places.
+    // TODO: We could add a flag to the loading object in the state to determine if the value was calculated or set by the user as a future improvement.
+    this.formatDesignCurrent = true;
+
+    // During the initialization of the component, the calculatedTruePower (i.e. "True Power (W)") is formated to the correct number of decimal places.
+    // Case 1: If the value of the calculatedTruePower was obtained during a calculation
+    // i.e. when the user modifies the designCurrent (i.e. "Design Current (A)") or the loading!.powerFactor (i.e. "Power Factor")
+    // then the formating is needed.
+    // Case 2: However, if the value of the calculatedTruePower was set by the user, then the formating is not needed.
+    // Currently we do not have a mechanism to determine if we are dealing with case 1 or 2, so we will always format the value to the correct number of decimal places.
+    // TODO: We could add a flag to the truePowerOptions object in the state to determine if the value was calculated or set by the user as a future improvement.
+    this.formatCalculatedTruePower = true;
+  }
+
+  initializeDesignCurrent(): void {
+    if (!this.loading || !this.loadingOptions) { return; }
+
+    if (this.formatDesignCurrent) {
+      this.designCurrent = decimalPlaceFormatter(this.loading.current, this.loadingOptions.current.decimalPlaces);
+    }
+    else {
+      this.designCurrent = this.loading.current;
+    }
+  }
+
+  initializeCalculatedTruePower(): void {
+    if (!this.truePowerOptions) { return; }
+
+    if (this.formatCalculatedTruePower) {
+      this.calculatedTruePower = decimalPlaceFormatter(this.truePowerOptions.calculatedTruePower, this.truePowerOptions.decimalPlaces);
+    }
+    else {
+      this.calculatedTruePower = this.truePowerOptions.calculatedTruePower;
+    }
+  }
+
   ValidateLoading(): void {
     if (!this.loadingOptions || !this.loading) { return; }
 
@@ -132,7 +180,7 @@ export class LoadLoadingComponent implements OnInit {
 
     if (this.loadingOptions.powerFactor) {
 
-      this.isValidPowerFactor = isNumberValid(this.powerFactor, this.loadingOptions.powerFactor);
+      this.isValidPowerFactor = isNumberValid(this.loading.powerFactor, this.loadingOptions.powerFactor);
     }
 
     this.loadFacade.updateDetailsValidationErrors(
@@ -143,7 +191,7 @@ export class LoadLoadingComponent implements OnInit {
 
     if (this.loadingOptions.thirdHarmonic) {
 
-      this.isValidThirdHarmonic = isNumberValid(this.thirdHarmonic, this.loadingOptions.thirdHarmonic);
+      this.isValidThirdHarmonic = isNumberValid(this.loading.thirdHarmonic, this.loadingOptions.thirdHarmonic);
     }
 
     this.loadFacade.updateDetailsValidationErrors(
@@ -151,47 +199,6 @@ export class LoadLoadingComponent implements OnInit {
       LoadLoadingComponent.validationGroup,
       this.thirdHarmonicInputName
     );
-  }
-
-  get designCurrent(): number {
-    var uiDesignCurrent = decimalPlaceFormatter(Number(this.loading!.current), this.loadingOptions!.current.decimalPlaces);
-    return uiDesignCurrent;
-  }
-  set designCurrent(value: number) {
-    this.loading!.current = value;
-  }
-
-  get powerFactor(): number {
-    var uiPowerFactor = decimalPlaceFormatter(
-      Number(this.loading!.powerFactor),
-      this.loadingOptions!.powerFactor.decimalPlaces
-    );
-    return uiPowerFactor;
-  }
-  set powerFactor(value: number) {
-    this.loading!.powerFactor = value;
-  }
-
-  get thirdHarmonic(): number {
-    var uiThirdHarmonic = decimalPlaceFormatter(
-      Number(this.loading!.thirdHarmonic),
-      this.loadingOptions!.thirdHarmonic.decimalPlaces
-    );
-    return uiThirdHarmonic;
-  }
-  set thirdHarmonic(value: number) {
-    this.loading!.thirdHarmonic = value;
-  }
-
-  get calculatedTruePower(): number | null {
-    //console.log(this.truePowerOptions?.calculatedTruePower);
-    return this.hasVoltage()
-      ? decimalPlaceFormatter(Number(this.truePowerOptions?.calculatedTruePower!),
-          this.truePowerOptions?.decimalPlaces!)
-      : null;
-  }
-  set calculatedTruePower(calculatedTruePower: number | null){
-    this.truePowerOptions!.calculatedTruePower = calculatedTruePower ?? 0;
   }
 
   ngOnInit(): void {}
@@ -209,7 +216,7 @@ export class LoadLoadingComponent implements OnInit {
     //console.log(this.truePowerOptions?.voltage);
     return this.truePowerOptions !== undefined ? this.truePowerOptions?.voltage != 0 : false;
   }
-
+  
   onDesignCurrentEditing(model: NgModel): void {
     
     if (!this.loadingOptions?.current) { return; }
@@ -230,8 +237,21 @@ export class LoadLoadingComponent implements OnInit {
     this.isValidDesignCurrent = isNumberValid(designCurrent, this.loadingOptions.current);
 
     if (this.isValidDesignCurrent) {
+      this.formatDesignCurrent = false;
+      this.formatCalculatedTruePower = true;
       this.loadFacade.updateDesignCurrent(designCurrent!);
     }
+  }
+
+  get truePower(): number | null {
+    if (!this.calculatedTruePower) { return null; }
+
+    return this.hasVoltage()
+      ? this.calculatedTruePower
+      : null;
+  }
+  set truePower(truePower: number | null){
+    this.calculatedTruePower = truePower ?? 0;
   }
 
   onTruePowerEditing(model: NgModel) {
@@ -254,6 +274,8 @@ export class LoadLoadingComponent implements OnInit {
     this.isValidTruePower = isNumberValid(truePower, this.truePowerOptions);
 
     if (this.isValidTruePower) {
+      this.formatDesignCurrent = true;
+      this.formatCalculatedTruePower = false;
       this.loadFacade.updateTruePower(truePower!);
     }
   }
@@ -278,6 +300,7 @@ export class LoadLoadingComponent implements OnInit {
     this.isValidPowerFactor = isNumberValid(powerFactor, this.loadingOptions.powerFactor);
 
     if (this.isValidPowerFactor) {
+      this.formatCalculatedTruePower = true;
       this.loadFacade.updatePowerFactor(powerFactor!);
     }
   }
@@ -304,5 +327,13 @@ export class LoadLoadingComponent implements OnInit {
     if (this.isValidThirdHarmonic) {
       this.loadFacade.updateThirdHarmonic(thirdHarmonic!);
     }
+  }
+
+  getStringError(propertyName: string, numberOpts: NumberOptions): string {
+    return numberValidationErrorShort(propertyName, numberOpts);
+  }
+  
+  getStringErrorWithIntegerCheck(propertyName: string, value: number, numberOpts: NumberOptions): string {
+    return numberValidationErrorShortWithIntegerCheck(propertyName, value, numberOpts, this.translocoService);
   }
 }

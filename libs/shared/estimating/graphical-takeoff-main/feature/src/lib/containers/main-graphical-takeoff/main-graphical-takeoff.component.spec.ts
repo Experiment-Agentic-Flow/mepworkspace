@@ -1,5 +1,5 @@
 import { Directive, Input, signal } from '@angular/core';
-import { ComponentFixture, TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
@@ -20,9 +20,7 @@ import {
   ScalesService,
 } from '@hcworkspace/shared/estimating/annotations/feature';
 import {
-  Annotation,
   AnnotationGroup,
-  AnnotationGroupSaveObject,
   AnnotationGroupType,
   CountTakeoffAnnotation,
   DetachedMessage,
@@ -70,10 +68,10 @@ import {
   DrawingsListPanelComponent,
   GraphicalTakeoffKeyboardShortcutConfig,
   HoverPanelComponent,
+  IsoQuantityPopupComponent,
   KeyboardShortcutData,
   KeyboardShortcutsComponent,
   MainGraphicalTakeoffToolbarComponent,
-  IsoQuantityPopupComponent,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import {
   CanvasTool,
@@ -404,9 +402,9 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
 
     @Directive({
-  selector: '[mepSpinner]',
-  standalone: false
-})
+      selector: '[mepSpinner]',
+      standalone: false,
+    })
     class MepSpinnerDirectiveStub {
       @Input() mepSpinner;
       @Input() mepSpinnerSize;

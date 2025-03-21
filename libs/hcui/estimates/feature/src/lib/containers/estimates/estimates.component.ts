@@ -89,7 +89,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, CanComponentDeacti
   }
 
   canDeactivate(): boolean {
-    return !this.isOnManageEstimate;
+    return !this.isOnManageEstimate && !this.estimatesFacade.isOnCopyEstimateTakeoff();
   }
 
   ngOnDestroy() {

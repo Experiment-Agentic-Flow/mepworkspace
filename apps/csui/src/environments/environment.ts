@@ -15,7 +15,6 @@ export const environment: IEnvironment = {
   shopDcsURI: 'https://cloud.dev.api.trimblecloud.com/construction-hvac/shop-dcs/v1',
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
   licenseFeatures: [<Feature>{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
-  loggerURI: '',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
   logRocketKey: 'nrtgow/csui',
   productId: '54293f71-d243-4087-bce4-d12196da027f',
@@ -23,7 +22,6 @@ export const environment: IEnvironment = {
   redirectUrl: 'http://localhost:4200/login',
   regionLocales:  <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
   region: 'NA',
-  showToasts: false,
   termsCommonTag: 'MEP-COMMON',
   tpaasUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20Construction-Specifications-UI-preprod&response_type=code&redirect_uri=',
