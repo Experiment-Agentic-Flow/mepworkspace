@@ -1,4 +1,5 @@
 using MEP.automation.core;
+using MEP.automation.settings.TestData;
 using OpenQA.Selenium;
 
 namespace MEP.automation.settings.Pages
@@ -48,6 +49,8 @@ namespace MEP.automation.settings.Pages
 
     private By _byLayerTemplateListRowName(int rowIndex) => By.CssSelector($"div[data-test-row='{rowIndex}'][data-test-field='name']");
 
+    private By _byLayerTemplateName(string name) => By.CssSelector($"[data-test-field='name'][title='{name}']");
+
     #endregion By Locators
 
     #region Methods
@@ -86,13 +89,10 @@ namespace MEP.automation.settings.Pages
 
     public string ReturnTextErrorMessagesNewLayerTemplate(int index) => ActionsHelper.ReturnText(_byErrorMessagesNewLayerTemplate, index: index);
 
-    //public string ReturnTextLayerTemplateListRowDescription(int index) => ActionsHelper.ReturnText(_byLayerTemplateListRowProperty, index: index);
     public string ReturnTextLayerTemplateListRowDescription(int index) => ActionsHelper.ReturnText(_byLayerTemplateListRowDescription(index));
 
-    //public string ReturnTextLayerTemplateListRowIndustry(int index) => ActionsHelper.ReturnText(_byLayerTemplateListRowProperty, index: index);
     public string ReturnTextLayerTemplateListRowIndustry(int index) => ActionsHelper.ReturnText(_byLayerTemplateListRowIndustry(index));
 
-    //public string ReturnTextLayerTemplateListRowName(int index) => ActionsHelper.ReturnText(_byLayerTemplateListRowProperty, index: index);
     public string ReturnTextLayerTemplateListRowName(int index) => ActionsHelper.ReturnText(_byLayerTemplateListRowName(index));
 
     public void SendKeysDescriptionTextField(string description)
@@ -109,7 +109,7 @@ namespace MEP.automation.settings.Pages
 
     public void SendKeysLayerTextField(string layer, int index) => ActionsHelper.SendKeys(_byLayerTextField, layer, index: index);
 
-    public bool WaitUntilLayerTemplateListRowVisible(string layerTemplate) => ActionsHelper.IsElementTextPresent(_byLayerTemplateListName, layerTemplate, 1000);
+    public bool WaitUntilNamedLayerTemplateVisible(string layerTemplate) => ActionsHelper.IsElementVisible(_byLayerTemplateName(layerTemplate), 500);
 
     #endregion Methods
   }

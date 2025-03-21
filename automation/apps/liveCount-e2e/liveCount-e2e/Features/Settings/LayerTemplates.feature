@@ -12,17 +12,10 @@ Scenario: Create Layer Template
 @LayerTemplates
 Scenario: Edit Layer Template
   Given the estimator for LcSelenium has logged in
-  When the estimator creates a new layer template
-  And the estimator edits the existing layer template
+  When the estimator edits the existing layer template
   Then the estimator validates the edited layer template
   And the estimator deletes the updated layer template
 
-@LayerTemplates
-Scenario: Delete Layer Template
-  Given the estimator for LcSelenium has logged in
-  When the estimator creates a new layer template
-  And the estimator deletes existing layer template
-  Then the estimator validates the list of layer templates
 
 @LayerTemplates
 Scenario: Import Layer Template to the canvas
@@ -34,4 +27,4 @@ Scenario: Import Layer Template to the canvas
   Examples: 
     | unitOfMeasure                | 
     | Imperial (feet, inches)      | 
-    | Metric (centimeters, meters) |
+

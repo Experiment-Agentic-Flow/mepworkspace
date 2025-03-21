@@ -78,6 +78,8 @@ namespace liveCount_e2e.Steps.Settings
     {
       _layerTemplatesHelper.ValidateEnterUniqueTemplateName(LayerTemplateProperties.layerTemplateName);
       _layerTemplatesHelper.DeleteLayerTemplate(LayerTemplateProperties.layerTemplateName);
+      Assert.Equal(2, _layerTemplatesPage.ReturnCountOfAllLayerTemplatesDisplayed());
+      DeleteDefaultLayerTemplates();
     }
 
     [Then(@"the estimator validates the created layer template")]
@@ -93,7 +95,7 @@ namespace liveCount_e2e.Steps.Settings
     [When(@"the estimator creates a new layer template")]
     public void WhenTheEstimatorCreatesANewLayerTemplate()
     {
-      //add delete custom layer template if it exists _layerTemplatesHelper.DeleteLayerTemplateIfOneExistsThenCreate
+      _layerTemplatesHelper.DeleteLayerTemplateIfOneExists(LayerTemplateProperties.layerTemplateName);
       _layerTemplatesHelper.CreateLayerTemplate
         (
         LayerTemplateProperties.layerTemplateName,
@@ -109,79 +111,102 @@ namespace liveCount_e2e.Steps.Settings
 
     #region Scenario: Edit Layer Template
 
-    //[Then(@"the estimator deletes the updated layer template")]
-    //public void ThenTheEstimatorDeletesTheUpdatedLayerTemplate()
-    //{
-    //  _layerTemplatesHelper.DeleteLayerTemplate(LayerTemplateProperties.updatedLayerTemplateName);
-    //}
+    [Then(@"the estimator deletes the updated layer template")]
+    public void ThenTheEstimatorDeletesTheUpdatedLayerTemplate()
+    {
+      _layerTemplatesHelper.DeleteLayerTemplate(LayerTemplateProperties.updatedLayerTemplateName);
+      Assert.Equal(2, _layerTemplatesPage.ReturnCountOfAllLayerTemplatesDisplayed());
+      DeleteDefaultLayerTemplates();
+    }
 
-    //[Then(@"the estimator validates the edited layer template")]
-    //public void ThenTheEstimatorValidatesTheEditedLayerTemplate()
-    //{
-    //  LayerTemplatesAssertHelper(LayerTemplateProperties.updatedLayerTemplateName, LayerTemplateProperties.updatedIndustry, LayerTemplateProperties.updatedTemplateDescription);
-    //}
+    [Then(@"the estimator validates the edited layer template")]
+    public void ThenTheEstimatorValidatesTheEditedLayerTemplate()
+    {
+      LayerTemplatesAssertHelper
+        (2,
+        LayerTemplateProperties.updatedLayerTemplateName,
+        LayerTemplateProperties.updatedIndustry,
+        LayerTemplateProperties.updatedTemplateDescription
+        );
+    }
 
-    //[When(@"the estimator edits the existing layer template")]
-    //public void WhenTheEstimatorEditsTheExistingLayerTemplate()
-    //{
-    //  _layerTemplatesHelper.EditExistingLayerTemplate
-    //    (
-    //    LayerTemplateProperties.layerTemplateNames[2],
-    //    LayerTemplateProperties.updatedLayerTemplateName,
-    //    LayerTemplateProperties.industryElectrical,
-    //    LayerTemplateProperties.updatedTemplateDescription
-    //    );
-    //}
+    [When(@"the estimator edits the existing layer template")]
+    public void WhenTheEstimatorEditsTheExistingLayerTemplate()
+    {
+      _leftHandNavigationPanelPage.ClickSettingsLink();
+      _layerTemplatesPage.ClickLayerTemplatesLink();
+      _layerTemplatesHelper.DeleteLayerTemplateIfOneExists(LayerTemplateProperties.layerTemplateName);
+      _layerTemplatesHelper.CreateLayerTemplate
+        (
+        LayerTemplateProperties.layerTemplateName,
+        LayerTemplateProperties.industryMechanical,
+        LayerTemplateProperties.newLayerTemplateDescription,
+        LayerTemplateProperties.layer1,
+        LayerTemplateProperties.layer2,
+        LayerTemplateProperties.style1,
+        LayerTemplateProperties.style2
+        );
+      _layerTemplatesHelper.EditExistingLayerTemplate
+      (
+      LayerTemplateProperties.layerTemplateName,
+      LayerTemplateProperties.updatedLayerTemplateName,
+      LayerTemplateProperties.industryElectrical,
+      LayerTemplateProperties.updatedTemplateDescription
+      );
+    }
 
     #endregion Scenario: Edit Layer Template
 
-    //#region Scenario: Delete Layer Template
-
-    //[Then(@"the estimator validates the list of layer templates")]
-    //public void ThenTheEstimatorValidatesTheListOfLayerTemplates()
-    //{
-    //  Assert.Equal(0, _layerTemplatesPage.ReturnCountOfAllLayerTemplatesDisplayed());
-    //}
-
-    //[When(@"the estimator deletes existing layer template")]
-    //public void WhenTheEstimatorDeletesExistingLayerTemplate()
-    //{
-    //  _waitHelper.PowerNap("large");
-    //  _layerTemplatesHelper.DeleteLayerTemplate(LayerTemplateProperties.layerTemplateNames[2]);
-    //}
-
-    //#endregion Scenario: Delete Layer Template
-
     #region Scenario: Import Layer Template to the canvas
 
-    //[Then(@"the estimator deletes the imported layer template")]
-    //public void ThenTheEstimatorDeletesTheImportedLayerTemplate()
-    //{
-    //  _leftHandNavigationPanelPage.ClickSettingsLink();
-    //  _layerTemplatesPage.ClickLayerTemplatesLink();
-    //  _layerTemplatesHelper.DeleteLayerTemplate(LayerTemplateProperties.layerTemplateNames[2]);
-    //}
+    [Then(@"the estimator deletes the imported layer template")]
+    public void ThenTheEstimatorDeletesTheImportedLayerTemplate()
+    {
+      _leftHandNavigationPanelPage.ClickSettingsLink();
+      _layerTemplatesPage.ClickLayerTemplatesLink();
+      _layerTemplatesHelper.DeleteLayerTemplate(LayerTemplateProperties.layerTemplateName);
+      Assert.Equal(2, _layerTemplatesPage.ReturnCountOfAllLayerTemplatesDisplayed());
+      DeleteDefaultLayerTemplates();
+    }
 
-    //[Then(@"the estimator validates the imported layer template")]
-    //public void ThenTheEstimatorValidatesTheImportedLayerTemplate()
-    //{
-    //  _waitHelper.PowerNap("large");
-    //  Assert.Equal(LayerTemplateProperties.layer1, _canvasLayerPage.ReturnTextFromLayerList(1));
-    //  _waitHelper.PowerNap("large");
-    //  Assert.Equal(LayerTemplateProperties.layer2, _canvasLayerPage.ReturnTextFromLayerList(2));
-    //}
+    [Then(@"the estimator validates the imported layer template")]
+    public void ThenTheEstimatorValidatesTheImportedLayerTemplate()
+    {
+      _waitHelper.PowerNap("large");
+      Assert.Equal(LayerTemplateProperties.layer1, _canvasLayerPage.ReturnTextFromLayerList(1));
+      _waitHelper.PowerNap("large");
+      Assert.Equal(LayerTemplateProperties.layer2, _canvasLayerPage.ReturnTextFromLayerList(2));
+    }
 
-    //[When(@"the estimator imports a layer template to the canvas")]
-    //public void WhenTheEstimatorImportsALayerTemplateToTheCanvas()
-    //{
-    //  _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
-    //  CreateLayerTemplate();
-    //  _headerPage.ClickGoBackLink();
-    //  _waitHelper.PowerNap("large");
-    //  _canvasLayerHelper.ImportLayerTemplate(LayerTemplateProperties.layerTemplateNames[2]);
-    //}
+    [When(@"the estimator imports a layer template to the canvas")]
+    public void WhenTheEstimatorImportsALayerTemplateToTheCanvas()
+    {
+      _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+      _leftHandNavigationPanelPage.ClickSettingsLink();
+      _layerTemplatesPage.ClickLayerTemplatesLink();
+      _layerTemplatesHelper.DeleteLayerTemplateIfOneExists(LayerTemplateProperties.layerTemplateName);
+      _layerTemplatesHelper.CreateLayerTemplate
+        (
+        LayerTemplateProperties.layerTemplateName,
+        LayerTemplateProperties.industryMechanical,
+        LayerTemplateProperties.newLayerTemplateDescription,
+        LayerTemplateProperties.layer1,
+        LayerTemplateProperties.layer2,
+        LayerTemplateProperties.style1,
+        LayerTemplateProperties.style2
+        );
+      _headerPage.ClickGoBackLink();
+      _waitHelper.PowerNap("large");
+      _canvasLayerHelper.ImportLayerTemplate(LayerTemplateProperties.layerTemplateName);
+    }
 
     #endregion Scenario: Import Layer Template to the canvas
+
+    private void DeleteDefaultLayerTemplates()
+    {
+      _layerTemplatesHelper.DeleteLayerTemplate(LayerTemplateProperties.layerTemplateNames[0]);
+      _layerTemplatesHelper.DeleteLayerTemplate(LayerTemplateProperties.layerTemplateNames[1]);
+    }
 
     private void LayerTemplatesAssertHelper(int rowIndex, string name, string industry, string description)
     {
