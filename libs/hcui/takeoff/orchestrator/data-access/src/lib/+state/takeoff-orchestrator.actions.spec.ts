@@ -200,12 +200,6 @@ describe('TakeoffOrchestrator Actions', () => {
     ).toBe('[TakeoffOrchestrator] Update Takeoff');
   });
 
-  it('should return updateTakeoffCompleted action', () => {
-    expect(TakeoffOrchestratorActions.updateTakeoffCompleted().type).toBe(
-      '[TakeoffOrchestrator] Update Takeoff Completed'
-    );
-  });
-
   it('should return updateTakeoffSuccess action', () => {
     expect(
       TakeoffOrchestratorActions.updateTakeoffSuccess({
@@ -229,19 +223,8 @@ describe('TakeoffOrchestrator Actions', () => {
   it('should return updateTakeoffFailed action', () => {
     expect(
       TakeoffOrchestratorActions.updateTakeoffFailed({
-        updateErrorInformation: {
           errorMessage: 'error',
-          annotationUpdates: [
-            {
-              id: 'test-group-id',
-              annotations: [],
-              drawingId: 'test-drawing-id',
-              estimateId: 'test-estimate-id',
-              estimateLineItemId: 'test-line-item-id',
-              order: 1,
-            },
-          ] as AnnotationGroup[],
-        },
+        
       }).type
     ).toBe('[TakeoffOrchestrator] Update Takeoff Failed');
   });

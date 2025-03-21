@@ -145,8 +145,6 @@ export const updateTakeoff = createAction(
   props<{ updateTakeoffInformation: UpdateTakeoffSagaRequest }>()
 );
 
-export const updateTakeoffCompleted = createAction('[TakeoffOrchestrator] Update Takeoff Completed');
-
 export const updateTakeoffSuccess = createAction(
   '[TakeoffOrchestrator] Update Takeoff Success',
   props<{ updateInformation: { success: boolean; annotationUpdates: AnnotationGroup[] } }>()
@@ -154,7 +152,7 @@ export const updateTakeoffSuccess = createAction(
 
 export const updateTakeoffFailed = createAction(
   '[TakeoffOrchestrator] Update Takeoff Failed',
-  props<{ updateErrorInformation: { errorMessage: string; annotationUpdates?: AnnotationGroup[] } }>()
+  props<{  errorMessage: string }>()
 );
 
 const takeoffOrchestratorActions = union({
@@ -181,7 +179,6 @@ const takeoffOrchestratorActions = union({
   updateTakeoff,
   updateTakeoffSuccess,
   updateTakeoffFailed,
-  updateTakeoffCompleted,
 });
 
 export type TakeoffOrchestratorActions = typeof takeoffOrchestratorActions;

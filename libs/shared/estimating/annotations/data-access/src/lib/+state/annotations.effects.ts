@@ -739,7 +739,7 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
 
   updateAnnotationGroupsUpdateTakeoffSagaSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(TakeoffOrchestratorEvents.updateTakeoffCompleted),
+      ofType(TakeoffOrchestratorEvents.updateTakeoffSuccess),
       map((action) => {
         return AnnotationActions.updateAnnotationGroupsUpdateTakeoffSagaSuccess(action.payload);
       })

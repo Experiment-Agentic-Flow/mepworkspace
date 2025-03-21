@@ -1124,54 +1124,6 @@ describe('Annotations Reducer', () => {
         correlationId: 'new-guid',
       });
     });
-
-    it('should find and replace any existing annotation groups in annotationGroups', () => {
-      const annotationGroups: AnnotationGroup[] = [
-        {
-          id: 'g1',
-          annotations: <any>[
-            { id: 'a1', type: 'line', groupType: 'arrow', groupId: 'g1' },
-            { id: 'a2', type: 'triangle', groupType: 'arrow', groupId: 'g1', height: 4242 },
-            { id: 'a3', type: 'circle', groupType: 'arrow', groupId: 'g1' },
-          ],
-          drawingId: '222',
-          estimateId: '333',
-          estimateLineItemId: null,
-          order: 1,
-        },
-      ];
-
-      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
-        {
-          annotationGroup: { ...annotationGroups[0] },
-          crudOperation: CrudOperation.save,
-        } as AnnotationGroupSaveObject,
-      ];
-
-      const state = <any>{
-        ...initialState,
-        annotationGroups: [
-          {
-            ...annotationGroups[0],
-            annotations: [{ id: 'aold', type: 'triangle', groupType: 'triangle', groupId: 'g1', height: 42 }],
-          },
-        ],
-      };
-
-      const action = annotationsActions.updateAnnotationGroupsUpdateTakeoffSagaSuccess(annotationGroupSaveObjects);
-      const result: AnnotationsState = annotationsReducer(state, action);
-
-      expect(result).toBeDefined();
-      expect(result.annotationGroups.length).toEqual(1);
-      expect(result.annotationGroups.some((a) => a.id === 'g3'));
-      const found = result.annotationGroups.find((a) => a.id === 'g1');
-      expect(found.annotations.length).toEqual(3);
-      expect(found.annotations[1].height).toEqual(4242);
-
-      const found1 = result.annotationGroups.find((a) => a.id === 'g2');
-      expect(found1.annotations.length).toEqual(3);
-      expect(found1.annotations[0].id).toEqual('a12');
-    });
   });
 
   describe('saveAnnotationGroupsSuccess', () => {

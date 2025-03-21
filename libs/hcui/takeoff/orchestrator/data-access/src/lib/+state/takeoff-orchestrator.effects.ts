@@ -148,7 +148,7 @@ export class TakeoffOrchestratorEffects {
             mergeMap((updateResultInformation) => {
               return [
                 TakeoffOrchestratorActions.updateTakeoffSuccess({ updateInformation: updateResultInformation }),
-                TakeoffOrchestratorEvents.updateTakeoffCompleted(
+                TakeoffOrchestratorEvents.updateTakeoffSuccess(
                   updateResultInformation.annotationUpdates.map(
                     (group) =>
                       ({
@@ -161,16 +161,14 @@ export class TakeoffOrchestratorEffects {
             })
           );
 
-        const onUpdateTakeoffError$ = hub
-          .on<{ errorMessage: string; annotationUpdates: AnnotationGroup[] }>('UpdateTakeoffError')
-          .pipe(
-            mergeMap((updateErrorInformation) => {
-              return [
-                TakeoffOrchestratorActions.updateTakeoffFailed({ updateErrorInformation: updateErrorInformation }),
-                TakeoffOrchestratorEvents.updateTakeoffFailed({ updateErrorInformation: updateErrorInformation }),
-              ];
-            })
-          );
+        const onUpdateTakeoffError$ = hub.on<{ errorMessage: string }>('UpdateTakeoffError').pipe(
+          mergeMap((errorMessage) => {
+            return [
+              TakeoffOrchestratorActions.updateTakeoffFailed(errorMessage),
+              TakeoffOrchestratorEvents.updateTakeoffFailed(errorMessage),
+            ];
+          })
+        );
 
         return merge(
           onTakeoffCreated$,
@@ -402,8 +400,8 @@ export class TakeoffOrchestratorEffects {
           }),
           catchError((error) => {
             return of(
-              TakeoffOrchestratorActions.updateTakeoffFailed({ updateErrorInformation: error }),
-              TakeoffOrchestratorEvents.updateTakeoffFailed({ updateErrorInformation: error })
+              TakeoffOrchestratorActions.updateTakeoffFailed(error),
+              TakeoffOrchestratorEvents.updateTakeoffFailed(error)
             );
           })
         )

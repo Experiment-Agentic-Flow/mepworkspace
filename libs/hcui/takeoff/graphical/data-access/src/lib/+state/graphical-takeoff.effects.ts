@@ -191,9 +191,9 @@ export class GraphicalTakeoffEffects {
 
   updateTakeoffSuccess$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(TakeoffOrchestratorEvents.updateTakeoffCompleted),
+      ofType(TakeoffOrchestratorEvents.updateTakeoffSuccess),
       map(() => {
-        this.toastService.success(this.translocoService.translate('estimateTakeoffFeature.updateTakeoff.updateTakeoffSuccess'));
+        this.toastService.success(this.translocoService.translate('graphicalTakeoffFeature.takeoff.updateTakeoffSuccess'));
         return GraphicalTakeoffActions.updateTakeoffSuccess();
       })
     )
@@ -203,7 +203,7 @@ export class GraphicalTakeoffEffects {
     this.actions$.pipe(
       ofType(TakeoffOrchestratorEvents.updateTakeoffFailed),
       map(() => {
-        this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.updateTakeoff.failedTakeoff'));
+        this.toastService.error(this.translocoService.translate('graphicalTakeoffFeature.takeoff.failedTakeoff'));
         return GraphicalTakeoffActions.updateTakeoffFailed();
       })
     )
