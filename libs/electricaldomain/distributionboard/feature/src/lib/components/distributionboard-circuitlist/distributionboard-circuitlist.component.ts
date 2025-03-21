@@ -43,10 +43,6 @@ export class DistributionboardCircuitlistComponent implements OnInit {
     }
   }
 
-  showCircuits(circuits: Circuit[] | undefined, deviceByLocationId: DeviceCombinationEntityByLocationId | undefined): boolean {
-    return circuits !== undefined && deviceByLocationId !== undefined;
-  }
-
   getDevicesName(deviceByLocationId: DeviceCombinationEntityByLocationId, locationId: string | null | undefined): DeviceNamePart[] {
     if (locationId === undefined || locationId === null) {
       return [];

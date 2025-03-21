@@ -1,7 +1,7 @@
 @let circuits = circuits$ | async;
 @let deviceByLocationId = deviceByLocationId$ | async;
 
-@if (circuits && deviceByLocationId && showCircuits(circuits, deviceByLocationId)) {
+@if (circuits && deviceByLocationId) {
   <div class="mat-elevation-z0">
     <div class="mat-table" *transloco="let t">
       <div class="mat-header-row">
