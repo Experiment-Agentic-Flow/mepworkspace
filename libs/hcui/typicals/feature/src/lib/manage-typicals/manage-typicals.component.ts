@@ -258,9 +258,8 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
             item.isAutomaticFitting === null && !this.estimateLineItemIds.includes(item.id) && item.annotationGroupId
         )
         .map((item) => item.id);
-
-      this.typicalsFacade.editTypical(this.editTypicalRequest, deletedLineItemIdsWithLinkedAnnotations);
     }
+    this.typicalsFacade.editTypical(this.editTypicalRequest, deletedLineItemIdsWithLinkedAnnotations);
   }
 
   onCategoryChanged(category: { id: string; name: string }) {

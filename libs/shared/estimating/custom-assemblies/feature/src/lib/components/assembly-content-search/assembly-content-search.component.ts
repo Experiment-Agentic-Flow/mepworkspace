@@ -124,7 +124,7 @@ export class AssemblyContentSearchComponent implements OnInit {
             })
           );
         } else {          
-          this.assembliesFacade.addSearchItem(item);
+          this.assembliesFacade.addSearchItem(item, this.assemblyCategory);
         }
       });
   }

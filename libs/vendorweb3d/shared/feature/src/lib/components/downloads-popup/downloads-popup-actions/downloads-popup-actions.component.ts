@@ -10,6 +10,7 @@ import { DownloadsPopupContentType } from '@hcworkspace/vendorweb3d/shared/model
 export class DownloadsPopupActionsComponent {
   @Input() downloadsPopupContentType: DownloadsPopupContentType;
   @Input() downloading: boolean;
+  @Input() hasSelectedFiles: boolean;
   @Output() clear: EventEmitter<boolean> = new EventEmitter<boolean>();
   @Output() add: EventEmitter<void> = new EventEmitter<void>();
   @Output() download: EventEmitter<void> = new EventEmitter<void>();

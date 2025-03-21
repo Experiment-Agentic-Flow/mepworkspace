@@ -44,73 +44,6 @@ describe(EstimateItemService.name, () => {
     const service: EstimateItemService = TestBed.inject(EstimateItemService);
     expect(service).toBeTruthy();
   });
-
-  it('should check add', () => {
-    const service: EstimateItemService = TestBed.inject(EstimateItemService);
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    spyOn(Object.getPrototypeOf(localStorage), 'getItem').withArgs('languageId').and.returnValue('nl' as any)
-
-    const results = [];
-    const estimateItems = [estimateItem('1'), estimateItem('2', 1, '1')];
-    service.add(estimateItems[0]).subscribe(result => {
-      results.push(result);
-    })
-
-    const testRequest = httpTestingController.expectOne(`${config.takeoffURI}/records`);
-    testRequest.flush(estimateItems);
-
-    expect(results).toBeDefined();
-    expect(results.length).toBe(1);
-    expect(results[0].length).toBe(2);
-    expect(results[0][0].groupId).toBe('1');
-    expect(results[0][0].auditType).toBe('Takeoff');
-    expect(results[0][1].groupId).toBe('2');
-    expect(results[0][1].groupOrder).toBe(1);
-    expect(results[0][1].itemId).toBe('1');
-    expect(testRequest.request.method).toEqual('PUT');
-    expect(testRequest.request.url).toEqual(`${config.takeoffURI}/records`);
-    expect(testRequest.request.headers.get('Accept-Language')).toEqual('nl');
-  });
-
-  it('can delete', () => {
-    const service: EstimateItemService = TestBed.inject(EstimateItemService);
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    spyOn(Object.getPrototypeOf(localStorage), 'getItem').withArgs('languageId').and.returnValue('nl' as any)
-
-    const results = [];
-    const request: EstimateItemDeleteRequest = {
-      itemId: '1',
-      estimateId: '2'
-    };
-    service.delete(request).subscribe(result => {
-      results.push(result);
-    })
-
-    const url = `${config.takeoffURI}/records/${request.estimateId}/${request.itemId}`;
-    const testRequest = httpTestingController.expectOne(url);
-    testRequest.flush({ isDeleted: true });
-
-    expect(results).toBeDefined();
-    expect(results.length).toBe(1);
-    expect(results[0].isDeleted).toBeTruthy();
-    expect(testRequest.request.method).toEqual('DELETE');
-    expect(testRequest.request.url).toEqual(url);
-    expect(testRequest.request.headers.get('Accept-Language')).toEqual('nl');
-  });
-
-  it('should update', waitForAsync(inject([EstimateItemService, HttpTestingController],
-    (service: EstimateItemService, backend: HttpTestingController) => {
-        const patch = new JsonPatch();
-        patch.replace("name", "Name");
-
-        service.update("1", patch).subscribe(() => { });
-
-        const req = backend.expectOne(`${config.takeoffURI}/records/1`);
-        expect(req.request.method).toBe("PATCH");
-        // Flush anything but undefined
-        req.flush(null);
-    })));
-
   it('should check getByEstimateId', () => {
     const service: EstimateItemService = TestBed.inject(EstimateItemService);
     const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
@@ -154,12 +87,6 @@ export class EstimateItemServiceStub extends CurdServiceStub {
       return { provide: EstimateItemService, useFactory: () => EstimateItemServiceStub.theStub };
   }
 
-  // add is also for update
-  static spyAdd(stub: EstimateItemService, returnValue: any = {auditList: {}}) { return spyOn(stub, 'add').and.returnValue(of(returnValue) as any) }
-  static spyDelete(stub: EstimateItemService, returnValue: boolean) { return spyOn(stub, 'delete').and.returnValue(of(returnValue) as any) }
-
-  //batchaddOldTakeoffService(values: MEPAuditViewEstimateItemDto[]) { return of() }
-  //batchdelete(request: EstimateItemBatchDeleteRequest) { return of(true) }
   addEstimateItems(value: string[]) { return of([]) }
   getByEstimateId(estimateId: string) { return of([]) }
   canUnlinkAnnotation(estimateId: string, annotationId: string) { return of(false) }

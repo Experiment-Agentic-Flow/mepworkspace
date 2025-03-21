@@ -166,7 +166,12 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     this.saveButtonTooltipEntries = [];
     // Prevent saving and display proper tooltip when no items
     if (this.assemblyItems.length === 0) {
-      this.saveButtonTooltipEntries.push({ key: 'disabledSaveButtonTooltip', value: undefined });
+      this.saveButtonTooltipEntries.push({ 
+        key: (this.assemblyCategory === AssemblyCategory.Designation)
+          ? 'disabledDesignationSaveButtonTooltip' 
+          : 'disabledSaveButtonTooltip',
+        value: undefined 
+      });
       return false;
     }
 
@@ -192,7 +197,12 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     }
 
     if (nameMissing) {
-      this.saveButtonTooltipEntries.push({ key: 'disabledSaveButtonTooltip', value: undefined });
+      this.saveButtonTooltipEntries.push({ 
+        key: (this.assemblyCategory === AssemblyCategory.Designation) 
+          ? 'disabledDesignationSaveButtonTooltip' 
+          : 'disabledSaveButtonTooltip',
+        value: undefined 
+      });
     }
 
     if (itemsExceedLimit) {
@@ -277,7 +287,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     if (this.isNewAssembly) {
       this.assembliesFacade.saveNewAssembly(this.assemblyName, this.assemblyCategory, this.assemblyItems);
     } else {
-      this.assembliesFacade.saveAssembly(this.assemblyName, this.assemblyItems);
+      this.assembliesFacade.saveAssembly(this.assemblyName, this.assemblyItems, this.assemblyCategory);
     }
   }
 

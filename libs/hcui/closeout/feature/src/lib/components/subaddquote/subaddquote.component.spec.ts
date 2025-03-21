@@ -10,12 +10,13 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('SubaddquoteComponent', () => {
   let component: SubaddquoteComponent;
   let fixture: ComponentFixture<SubaddquoteComponent>;
   let closeoutFacadeStub: CloseoutFacade;
-  let estimateFacadeStub: HcuiEstimatesFacade;
+  let estimatesApi: EstimatesApi;
 
   const dummyContractPayload: NewContractPayloadModel = {
     id: null,
@@ -38,8 +39,8 @@ describe('SubaddquoteComponent', () => {
     spyOnAllFunctions(closeoutFacadeStub);
     closeoutFacadeStub.sub$ = NEVER;
 
-    estimateFacadeStub = MockService(HcuiEstimatesFacade);
-    estimateFacadeStub.selectedEstimate$ = NEVER;
+    estimatesApi = MockService(EstimatesApi);
+    estimatesApi.selectedEstimate$ = NEVER;
 
     TestBed.configureTestingModule({
       declarations: [SubaddquoteComponent],
@@ -57,7 +58,7 @@ describe('SubaddquoteComponent', () => {
       providers: [
         { provide: CloseoutFacade, useValue: closeoutFacadeStub },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
-        { provide: HcuiEstimatesFacade, useValue: estimateFacadeStub },
+        { provide: EstimatesApi, useValue: estimatesApi },
       ],
     }).compileComponents();
 
@@ -109,7 +110,7 @@ describe('SubaddquoteComponent', () => {
         const testEstimate = {
           version: testCase.estimateVersion,
         } as Estimate;
-        estimateFacadeStub.selectedEstimate$ = of(testEstimate);
+        estimatesApi.selectedEstimate$ = of(testEstimate);
 
         const fixture = TestBed.createComponent(SubaddquoteComponent);
         const component = fixture.componentInstance;
@@ -120,7 +121,7 @@ describe('SubaddquoteComponent', () => {
     });
 
     it('should set isV2Estimate to false if selectedEstimate is undefined', () => {
-      estimateFacadeStub.selectedEstimate$ = of(undefined);
+      estimatesApi.selectedEstimate$ = of(undefined);
 
       const fixture = TestBed.createComponent(SubaddquoteComponent);
       const component = fixture.componentInstance;
