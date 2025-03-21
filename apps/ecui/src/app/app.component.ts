@@ -283,9 +283,11 @@ export class AppComponent implements OnInit {
     this.menuData = [{ text: 'Dashboard', link: '/dashboard', dataTest: 'dashboard-link' }];
 
     this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe((lang) => {
-      this.loadMenuItems();
       localStorage.setItem('languageId', lang);
-      document.title = this.translation.translate('appName');
+      if (this.isTranslationLoaded) {
+        this.loadMenuItems();
+        document.title = this.translation.translate('appName');
+      }
     });
 
     this.translation.events$
