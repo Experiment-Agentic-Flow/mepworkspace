@@ -20,5 +20,5 @@ export enum ActionType {
   addPoint = 'addPoint',
   linkedViewUpdate = 'linkedViewUpdate',
   linkedViewDelete = 'linkedViewDelete',
-  setOrder = 'setOrder'
+  setOrder = 'setOrder',
 }

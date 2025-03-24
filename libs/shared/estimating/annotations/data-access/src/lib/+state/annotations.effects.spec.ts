@@ -2518,7 +2518,7 @@ describe('AnnotationsEffects', () => {
   });
 
   describe('updateAnnotationGroupsUpdateTakeoffSagaSuccess$', () => {
-    it('should map updateTakeoffSuccess event to updateAnnotationGroupsUpdateTakeoffSagaSuccess action', () => {
+    it('should map updateTakeoffSuccess event to updateAnnotationGroupsUpdateTakeoffSagaSuccess action and notify active annotations updated', () => {
       const annotationGroup: AnnotationGroup = {
         id: 'annotationGroup1Id',
         estimateId: 'estimate1Id',
