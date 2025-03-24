@@ -16,9 +16,7 @@ export class DataEntryComponent {
     @Input() isLocked = false;
     @Input() textColor = "";
     @Input() backgroundColor = "";
-    // tslint:disable-next-line: no-output-on-prefix
     @Output() onFocusEvent = new EventEmitter();    
-    // tslint:disable-next-line: no-output-on-prefix
     @Output() onFocusOutEvent = new EventEmitter();
 
     //TODO: this is not being used

@@ -70,7 +70,6 @@ export class UnitComponent implements OnInit, OnDestroy {
 
 
   ngOnInit() {
-    //tslint:disable-next-line: deprecation
     this.unitsFacade.allUnitOfMeasureAndMetadata$.pipe(takeUntil(this.unsubscribe)).subscribe(results => {
       if (results) {
         results.unitType.forEach(ut => UnitTypeDto.transitionRepair(ut));
@@ -121,7 +120,6 @@ export class UnitComponent implements OnInit, OnDestroy {
 
     this.setBreadcrumbs(this.translation.translate('units.breadcrumbTableName'));
 
-    //tslint:disable-next-line: deprecation
     this.unitsFacade.deletedUnit$.pipe(takeUntil(this.unsubscribe)).subscribe((id: string) => {
       if (id) {
         const unitRow = this.allUnitRows.find(unitRow => unitRow.unit.id === id);
@@ -157,7 +155,6 @@ export class UnitComponent implements OnInit, OnDestroy {
 
     this.unitsFacade.unitOfMeasureAndMetadataError$
       .pipe(takeUntil(this.unsubscribe))
-      //tslint:disable-next-line: deprecation
       .subscribe((error: { id: string; message: string; type: string }) => {
         if (error) {
           if (error.type === 'load') {
@@ -196,7 +193,6 @@ export class UnitComponent implements OnInit, OnDestroy {
         }
       });
 
-    //tslint:disable-next-line: deprecation
     this.unitsFacade.restoredUnit$.pipe(takeUntil(this.unsubscribe)).subscribe((id: string) => {
       if (id) {
         const unit = this.allUnitRows.find(unit => unit.unit.id === id);
@@ -212,7 +208,6 @@ export class UnitComponent implements OnInit, OnDestroy {
       }
     });
 
-    //tslint:disable-next-line: deprecation
     this.unitsFacade.unitOfMeasureAndMetadataLoaded$.pipe(takeUntil(this.unsubscribe)).subscribe((loaded: boolean) => {
       if (loaded) {
         this.unitsLoaded = true;

@@ -46,7 +46,6 @@ export class Expanded {
   lastTabIndex: number = 0;
 
   get isExpanded(): boolean {
-    // tslint:disable-next-line: triple-equals
     return this.itemRow != undefined;
   }
 }
@@ -76,7 +75,6 @@ export class TestCollectionField<T> {
 }
 
 @Component({
-  // tslint:disable-next-line: component-selector
   selector: 'items-container',
   templateUrl: './ItemsContainerComponent.html',
   styleUrls: ['./ItemsContainerComponent.css'],

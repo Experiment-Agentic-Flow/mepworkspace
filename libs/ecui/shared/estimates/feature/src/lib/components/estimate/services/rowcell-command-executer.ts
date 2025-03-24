@@ -164,7 +164,6 @@ export abstract class RowCellCommandExecuter extends SpreadsheetRowCellCommandEx
         return true;
     }
 
-    // tslint:disable-next-line: member-ordering
     // canPasteEntity(entity: EstimatingEntity, viewRecTypeId: string): boolean {
     //     if (!(entity instanceof EstimatingEntity) || viewRecTypeId !== entity.typeId)
     //         return false;

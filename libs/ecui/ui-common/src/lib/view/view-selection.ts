@@ -1,7 +1,5 @@
 import { FlexGrid, CellRange as WjCellRange } from '@mescius/wijmo.grid';
 
-// tslint:disable:member-ordering
-// tslint:disable: no-use-before-declare
 export class ViewSelection {
   constructor(rowIndex?: number, columnIndex?: number) {
     this.ranges = [];

@@ -59,7 +59,6 @@ import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-
 
 
 @Component({
-  // tslint:disable-next-line: component-selector
   selector: "wbs-item-row",
   templateUrl: './wbs-item-row.component.html',
   styleUrls: ['./wbs-item-row.component.scss'],

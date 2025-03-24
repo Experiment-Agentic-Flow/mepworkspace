@@ -327,7 +327,6 @@ export class ViewConditionInfo implements ConditionInfo {
         // TODO: more?
     }*/
 
-  // tslint:disable-next-line:member-ordering
   static conditionsMatch(cond1: ViewConditionInfo, cond2: ViewConditionInfo): boolean {
     if (cond1.fieldName !== cond2.fieldName)
         return false;
