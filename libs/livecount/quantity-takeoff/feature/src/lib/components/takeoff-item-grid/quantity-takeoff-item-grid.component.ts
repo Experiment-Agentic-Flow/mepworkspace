@@ -99,7 +99,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
   @Output() viewHiddenColumnInfo: EventEmitter<{ hiddenColumnInfo?: string[] }> = new EventEmitter();
   @Output() selectedTakeoffRow: EventEmitter<QuantityTakeoffItem> = new EventEmitter();
-  isOnlyRemainingChild: boolean = false;
+  deleteItem: boolean = false;
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -890,13 +890,13 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   
     deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
       if (deleteConfirmed) {
-        this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem(deleteItemId);
+        this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem(deleteItemId, this.deleteItem);
       }
     });
   }
-
-  onChildDeletionStatus(event){
-    this.isOnlyRemainingChild = event;
+  
+  handleItemDelete(event) {
+    this.deleteItem = event;
   }
   
 }
