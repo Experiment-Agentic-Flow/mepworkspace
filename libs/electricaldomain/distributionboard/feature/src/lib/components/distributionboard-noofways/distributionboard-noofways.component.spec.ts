@@ -4,6 +4,7 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { DistributionBoardFacade } from '../../../../../data-access/src/lib/+state/distributionboard.facade';
 import { DistributionboardNoofwaysComponent } from './distributionboard-noofways.component';
+import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
 
 describe('DistributionboardNoofwaysComponent', () => {
   let component: DistributionboardNoofwaysComponent;
@@ -11,6 +12,7 @@ describe('DistributionboardNoofwaysComponent', () => {
   const dbFacadeStub = MockService(DistributionBoardFacade, {
     updateDetailsValidationErrors: jasmine.createSpy('updateDetailsValidationErrors')
   });
+  const pdFacadeStub = MockService(ProtectivedeviceFacade);
   
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -26,6 +28,7 @@ describe('DistributionboardNoofwaysComponent', () => {
       ],      
       providers: [
         {provide: DistributionBoardFacade, useFactory: () => dbFacadeStub},
+        {provide: ProtectivedeviceFacade, useFactory: () => pdFacadeStub},
          provideMockStore()
       ]
     }).compileComponents();
