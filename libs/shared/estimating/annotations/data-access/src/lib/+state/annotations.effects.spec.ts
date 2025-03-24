@@ -1,5 +1,4 @@
 import { fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { TakeoffOrchestratorCommands, TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
@@ -12,7 +11,7 @@ import {
   CrudOperation,
   DescriptionByTakeoffIds,
   TakeOffIdsByDrawingId,
-  UnlinkTakeoffId,  
+  UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -27,13 +26,11 @@ import { EMPTY, firstValueFrom, Observable, of, ReplaySubject, Subject, throwErr
 import { StateService } from '../application-services/state.service';
 import { AnnotationsService } from '../services/annotations.service';
 import { DrawingCompareService } from '../services/drawing-compare.service';
-import * as AnnotationActions from './annotations.actions';
 import * as AnnotationsActions from './annotations.actions';
 import { updateAnnotationFilterCategories } from './annotations.actions';
 import { AnnotationsEffects } from './annotations.effects';
 import { AnnotationsFacade } from './annotations.facade';
 import { AnnotationsPartialState } from './annotations.reducer';
-import { UpdateTakeoffSagaRequest } from '@hcworkspace/takeoff/orchestrator/data-access';
 
 describe('AnnotationsEffects', () => {
   let actions$: Observable<any>;
@@ -2476,34 +2473,6 @@ describe('AnnotationsEffects', () => {
       expect(annotationsEffects.setOrderAndSaveAnnotationGroups$).toBeObservable(
         hot('a', { a: AnnotationsActions.saveAnnotationGroups(annotationGroupSaveObjects) })
       );
-    });
-  });
-
-  describe('updateAnnotationGroupsUpdateTakeoffSagaSuccess$', () => {
-    it('should map updateTakeoffSuccess event to updateAnnotationGroupsUpdateTakeoffSagaSuccess action and notify active annotations updated', () => {
-      const annotationGroup: AnnotationGroup = {
-        id: 'annotationGroup1Id',
-        estimateId: 'estimate1Id',
-        estimateLineItemId: 'estimateLineItemId',
-      } as AnnotationGroup;
-
-      const annotationGroupSaveObject: AnnotationGroupSaveObject []= [{
-        annotationGroup: annotationGroup,
-        crudOperation: CrudOperation.save,
-      } as AnnotationGroupSaveObject];
-
-      const annotationsEffects = TestBed.inject(AnnotationsEffects);
-
-      actions$ = hot('a', {
-        a: TakeoffOrchestratorEvents.updateTakeoffSuccess(annotationGroupSaveObject),
-      });
-
-      expect(annotationsEffects.updateAnnotationGroupsUpdateTakeoffSagaSuccess$).toBeObservable(
-        hot('a', {
-          a: AnnotationActions.updateAnnotationGroupsUpdateTakeoffSagaSuccess(annotationGroupSaveObject),
-        })
-      );      
-      expect(stateService.notifyActiveAnnotationsUpdated).toHaveBeenCalled();
     });
   });
 

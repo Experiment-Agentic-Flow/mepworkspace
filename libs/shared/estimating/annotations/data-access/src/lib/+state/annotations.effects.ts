@@ -27,7 +27,6 @@ import { DrawingCompareService } from '../services/drawing-compare.service';
 import * as AnnotationActions from './annotations.actions';
 import { AnnotationsFacade } from './annotations.facade';
 import { AnnotationsPartialState } from './annotations.reducer';
-import { TakeoffOrchestratorCommands, TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 
 @Injectable()
 export class AnnotationsEffects implements OnInitEffects, OnDestroy {
@@ -733,16 +732,6 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
           }));
 
         return of(AnnotationActions.saveAnnotationGroups(saveAnnotationGroups));
-      })
-    )
-  );
-
-  updateAnnotationGroupsUpdateTakeoffSagaSuccess$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(TakeoffOrchestratorEvents.updateTakeoffSuccess),
-      map((action) => {        
-        this.stateService.notifyActiveAnnotationsUpdated();
-        return AnnotationActions.updateAnnotationGroupsUpdateTakeoffSagaSuccess(action.payload);
       })
     )
   );
