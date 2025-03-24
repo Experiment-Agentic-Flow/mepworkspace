@@ -1,38 +1,37 @@
-import { inject, Injectable, OnDestroy, Signal } from '@angular/core';
+import { inject, Injectable, Signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
+import {
+  WbsAuditTrailExtendedCellTemplateComponent,
+  WbsExtendedEditCellTemplateComponent,
+  WbsTagSelectCellTemplateComponent,
+} from '@hcworkspace/hcui/wbs/feature';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
-import { DiscountMultiplierCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import {
   createColumnOptions,
   createCustomRule,
   createRangeRule,
   MEPColumnOptions,
 } from '@hcworkspace/shared/user-interface/mep-grid';
+import { Origin } from '@hcworkspace/takeoff/estimate/model';
+import { DiscountMultiplierCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
 import { TranslocoService } from '@ngneat/transloco';
-import { filter, takeUntil, takeWhile } from 'rxjs/operators';
+import { combineLatest } from 'rxjs';
+import { filter } from 'rxjs/operators';
+import { FeatureFlags } from '../../../../../../takeoff-flags';
 import { StateService } from '../../../application-services/state.service';
-import {
-  WbsAuditTrailExtendedCellTemplateComponent,
-  WbsExtendedEditCellTemplateComponent,
-  WbsTagSelectCellTemplateComponent,
-} from '@hcworkspace/hcui/wbs/feature';
-import { combineLatest, Subject } from 'rxjs';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { SourceCellTemplateComponent } from '../../templates/source-cell-template/source-cell-template.component';
 import { CountLengthCellTemplateComponent } from '../../templates/count-length-cell-template/count-length-cell-template.component';
 import { CountLengthEditCellTemplateComponent } from '../../templates/count-length-edit-cell-template/count-length-edit-cell-template.component';
-import { Origin } from '@hcworkspace/takeoff/estimate/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { FeatureFlags } from '../../../../../../takeoff-flags';
-import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
+import { SourceCellTemplateComponent } from '../../templates/source-cell-template/source-cell-template.component';
 
 @Injectable()
-export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
-  isAlive = true;
+export class TakeoffAuditTrailGridColumnDefinition {
   workBreakdownExtendedColumns: MEPColumnOptions[] = [];
 
   private readonly hcuiWbsApi = inject(HcuiWbsApi);
-  private readonly unsubscribe$ = new Subject<void>();
   readonly isTruEst_DEV_ImproveWBS_TakeoffPanel: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_DEV_ImproveWBS_TakeoffPanel
   );
@@ -47,12 +46,12 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
   ) {
     combineLatest([this.stateService.estimateWbsTrees$, this.hcuiWbsApi.wbsNodesList$])
       .pipe(
-        filter(([ wbsTrees, _ ]) => wbsTrees && wbsTrees.length > 0),
-        takeWhile(() => this.isAlive)
+        filter(([wbsTrees, _]) => wbsTrees && wbsTrees.length > 0),
+        takeUntilDestroyed()
       )
-      .subscribe(([wbsTrees, wbsNodes]) => {
+      .subscribe(([wbsTrees, wbsTags]) => {
         this.workBreakdownExtendedColumns = wbsTrees.map((tree) => {
-          let nodes = wbsNodes.filter((node) => node.treeId === tree.id);
+          let tags = wbsTags.filter((node) => node.treeId === tree.id);
           return createColumnOptions({
             dataField: this.formatWbsField(tree.name),
             caption: this.translocoService.translate('workBreakdownStructure.treeNames.' + tree.name),
@@ -60,35 +59,33 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
               templateName: 'wbsAuditTrailExtendedCellTemplate',
               component: WbsAuditTrailExtendedCellTemplateComponent,
             },
-            customEditCellTemplate: this.isTruEst_DEV_ImproveWBS_TakeoffPanel() ? {
-              templateName: 'wbsTagSelectCellTemplate',
-              component: WbsTagSelectCellTemplateComponent,
-            } : {
-              templateName: 'wbsExtendedEditCellTemplate',
-              component: WbsExtendedEditCellTemplateComponent,
-            },
+            customEditCellTemplate: this.isTruEst_DEV_ImproveWBS_TakeoffPanel()
+              ? {
+                  templateName: 'wbsTagSelectCellTemplate',
+                  component: WbsTagSelectCellTemplateComponent,
+                }
+              : {
+                  templateName: 'wbsExtendedEditCellTemplate',
+                  component: WbsExtendedEditCellTemplateComponent,
+                },
             allowEditing: true,
             minWidth: 100,
             allowFiltering: true,
             lookup: {
-              dataSource: (options) =>{
-                return {
-                  store: nodes,
-                }
-              },
+              dataSource: tags,
               valueExpr: 'nodeName',
               displayExpr: 'nodeName',
-            }
+            },
           });
         });
       });
 
     this.stateService.allActiveDrawings$
-      .pipe(takeUntil(this.unsubscribe$))
+      .pipe(takeUntilDestroyed())
       .subscribe((allActiveDrawings: Drawing[]) => (this.drawings = allActiveDrawings));
 
     this.stateService.selectedEstimatePhysicalDrawings$
-      .pipe(takeUntil(this.unsubscribe$))
+      .pipe(takeUntilDestroyed())
       .subscribe(
         (selectedEstimatePhysicalDrawings) => (this.selectedEstimatePhysicalDrawings = selectedEstimatePhysicalDrawings)
       );
@@ -335,7 +332,6 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     allowFiltering: true,
   });
 
-
   origin = createColumnOptions({
     dataField: 'origin',
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.origin'),
@@ -377,11 +373,6 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
       : defaultTreeName.charAt(0).toLowerCase() + defaultTreeName.slice(1);
   }
 
-  ngOnDestroy(): void {
-    this.isAlive = false;
-    this.unsubscribe$.next();
-  }
-
   originFilterExpression(value) {
     return value === Origin.Manual
       ? [['Origin', '=', Origin.Manual], 'or', ['Origin', '=', null]]
@@ -393,8 +384,8 @@ export class TakeoffAuditTrailGridColumnDefinition implements OnDestroy {
     return lineItem.origin === Origin.Model3D
       ? this.selectedEstimatePhysicalDrawings.find((physicalDrawing) => physicalDrawing.id === lineItem.drawingId)?.name
       : drawing == null
-      ? this.translocoService.translate('estimateTakeoffFeature.grid.noDrawing')
-      : drawing.name;
+        ? this.translocoService.translate('estimateTakeoffFeature.grid.noDrawing')
+        : drawing.name;
   }
 
   drawingFilterExpression(value) {
