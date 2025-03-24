@@ -8,13 +8,19 @@ describe('MepNoDataPlaceHolderComponent', () => {
 
    beforeEach(() => {
     TestBed.configureTestingModule({
-      imports: [MepNoDataPlaceholderComponent], 
+      imports: [MepNoDataPlaceholderComponent],
     }).compileComponents();
   });
 
-  function createComponent() {
+  function createComponent(
+    inputs: { title?: string; message?: string; } = {}
+  ) {
     fixture = TestBed.createComponent(MepNoDataPlaceholderComponent);
     component = fixture.componentInstance;
+
+    Object.keys(inputs).forEach((key) => {
+      fixture.componentRef.setInput(key, inputs[key]);
+    });
     fixture.detectChanges();
 
     return component;
@@ -26,10 +32,8 @@ describe('MepNoDataPlaceHolderComponent', () => {
   });
 
   it('should set the title correctly', () => {
-    createComponent()
     const title = 'No data title';
-
-    component.title = title;
+    createComponent({title: title})
     fixture.detectChanges();
 
     const titleElement = fixture.debugElement.query(By.css('h2')).nativeElement;
@@ -37,10 +41,8 @@ describe('MepNoDataPlaceHolderComponent', () => {
   });
 
   it('should set the message correctly', () => {
-    createComponent()
     const message = 'No data message';
-
-    component.message = message;
+    createComponent({message: message})
     fixture.detectChanges();
 
     const messageElement = fixture.debugElement.query(By.css('#noDataMessage')).nativeElement;

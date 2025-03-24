@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, input,  } from '@angular/core';
 
 @Component({
   selector: 'mep-no-data-placeholder',
@@ -7,8 +7,6 @@ import { Component, Input } from '@angular/core';
   standalone: true
 })
 export class MepNoDataPlaceholderComponent{
-  @Input() title: string;
-  @Input() message: string;
-
-  constructor() {}
+  readonly title = input<string>('');
+  readonly message = input<string>('');
 }
