@@ -2,7 +2,6 @@ import { Observable } from 'rxjs';
 import { filter, startWith, take, takeWhile } from 'rxjs/operators';
 import { CloseoutFacade, BreakdownsPayload, FinalPricingPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
 import { Component, OnInit, OnDestroy, Signal } from '@angular/core';
-import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { combineLatest } from 'rxjs';
 import { NavigationEnd, Router } from '@angular/router';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
@@ -12,6 +11,8 @@ import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { aptrinsicEvents } from '../../aptrinsic/aptrinsic-events';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ReportsApi } from '@hcworkspace/hcui/shared/reports/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { HcuiEstimateExportApi } from '@hcworkspace/hcui/estimate-export/api';
 
 @Component({
   selector: 'mep-estimate-closeout',
@@ -23,7 +24,7 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
   isBusy$: Observable<boolean>;
   labor$ = this.closeoutFacade.labor$;
   breakdown$ = this.closeoutFacade.breakdown$;
-  currency$ = this.stateService.currency$;
+  currency$ = this.estimatesApi.currency$;
   isFinalPricingLoaded$ = this.closeoutFacade.loadedFinalPricing$;
 
   alive = true;
@@ -51,10 +52,11 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
   constructor(
     private aptrinsic: AptrinsicService,
     private closeoutFacade: CloseoutFacade,
-    private router: Router,
-    private stateService: CloseoutStateService,
+    private router: Router,    
     private featureFlagsApi: FeatureFlagsApi,
-    private reportsApi: ReportsApi
+    private reportsApi: ReportsApi,
+    private estimatesApi: EstimatesApi,
+    private hcuiEstimateExportApi: HcuiEstimateExportApi,  
   ) {
     this.router.events
       .pipe(
@@ -68,7 +70,7 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.stateService.selectedEstimateId$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimateId) => {
+    this.estimatesApi.selectedEstimateId$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimateId) => {
       this.selectedEstimateId = selectedEstimateId;
       this.closeoutFacade.loadTotalLaborAndTotalPriceFromLineItem(selectedEstimateId);
       this.closeoutFacade.loadLaborDetailFromLineItem(selectedEstimateId);
@@ -95,7 +97,7 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
         this.closeoutFacade.loadBreakdownUsingLineItemData(lineItemPayload, this.selectedEstimateId);
       });
 
-    this.stateService.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((estimate) => {
+    this.estimatesApi.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((estimate) => {
       this.selectedEstimate = estimate;
     });
 
@@ -113,7 +115,7 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
   }
 
   exportEstimate() {
-    this.stateService.exportEstimate(this.selectedEstimate);
+    this.hcuiEstimateExportApi.exportEstimate(this.selectedEstimate);
   }
 
   generateQuotation() {

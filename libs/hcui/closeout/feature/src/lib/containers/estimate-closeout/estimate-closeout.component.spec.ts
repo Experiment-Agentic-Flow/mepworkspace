@@ -1,8 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { CloseoutFacade, BreakdownsPayload, FinalPricingPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
-import { NEVER, of, Subject } from 'rxjs';
-import { CloseoutStateService } from '../../application-services/closeout-state.service';
+import { EMPTY, NEVER, of, Subject } from 'rxjs';
 import { cloneDeep } from 'lodash';
 
 import { EstimateCloseoutComponent } from './estimate-closeout.component';
@@ -16,6 +15,8 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ReportsApi } from '@hcworkspace/hcui/shared/reports/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { HcuiEstimateExportApi } from '@hcworkspace/hcui/estimate-export/api';
 
 describe('EstimateCloseoutComponent', () => {
   let component: EstimateCloseoutComponent;
@@ -23,9 +24,10 @@ describe('EstimateCloseoutComponent', () => {
   let closeoutFacade: CloseoutFacade;
   let reportsApi: ReportsApi;
   let aptrinsicService: AptrinsicService;
-  let closeoutStateService: CloseoutStateService;
   let router: Router;
   let routerEvents: Subject<NavigationEnd>;
+  let estimatesApi: EstimatesApi;
+  let hcuiEstimateExportApi: HcuiEstimateExportApi;
 
   beforeEach(() => {
     closeoutFacade = MockService(CloseoutFacade);
@@ -47,12 +49,16 @@ describe('EstimateCloseoutComponent', () => {
     aptrinsicService = MockService(AptrinsicService);
     spyOnAllFunctions(aptrinsicService);
 
-    closeoutStateService = MockService(CloseoutStateService, {
+    hcuiEstimateExportApi = MockService(HcuiEstimateExportApi, {
       exportEstimate: jest.fn(),
     });
-    closeoutStateService.selectedEstimate$ = NEVER;
-    closeoutStateService.selectedEstimateId$ = NEVER;
-    closeoutStateService.currency$ = NEVER;
+
+    estimatesApi = MockService(EstimatesApi, {
+      selectedEstimate$: EMPTY,
+      selectedEstimateId$: EMPTY,
+      currency$: EMPTY,
+    });
+   
 
     routerEvents = new Subject<NavigationEnd>();
     router = MockService(Router, {
@@ -65,7 +71,8 @@ describe('EstimateCloseoutComponent', () => {
       declarations: [EstimateCloseoutComponent, MockDirective(SpinnerDirective)],
       providers: [
         { provide: CloseoutFacade, useValue: closeoutFacade },
-        { provide: CloseoutStateService, useValue: closeoutStateService },
+        { provide: EstimatesApi, useValue: estimatesApi },
+        { provide: HcuiEstimateExportApi, useValue: hcuiEstimateExportApi },
         { provide: AptrinsicService, useValue: aptrinsicService },
         { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
         { provide: ReportsApi, useValue: reportsApi },
@@ -116,7 +123,7 @@ describe('EstimateCloseoutComponent', () => {
 
   it('should set selectedEstimate', () => {
     const estimate = { id: 'id' } as Estimate;
-    closeoutStateService.selectedEstimate$ = of(estimate);
+    estimatesApi.selectedEstimate$ = of(estimate);
 
     initComponent();
 
@@ -137,7 +144,7 @@ describe('EstimateCloseoutComponent', () => {
   });
 
   it('should dispatch actions to fetch the labor and price data on init', () => {
-    closeoutStateService.selectedEstimateId$ = of('test');
+    estimatesApi.selectedEstimateId$ = of('test');
 
     initComponent();
 
@@ -154,7 +161,7 @@ describe('EstimateCloseoutComponent', () => {
       wbsBreakdowns: [{ name: 'wbs', summaryLaborHours: 1.66 }],
     };
     const estimateId = 'test';
-    closeoutStateService.selectedEstimateId$ = of(estimateId);
+    estimatesApi.selectedEstimateId$ = of(estimateId);
     closeoutFacade.lineItemTotalLaborAndTotalPrice$ = of({
       totalLabor: 1.66,
       totalPrice: 28,
@@ -173,12 +180,12 @@ describe('EstimateCloseoutComponent', () => {
   });
 
   it('exportEstimate method from CloseoutStateService service should be called on exportButton button click', () => {
-    closeoutStateService.selectedEstimate$ = of({ id: '1' } as Estimate);
+    estimatesApi.selectedEstimate$ = of({ id: '1' } as Estimate);
     initComponent();
 
     component.exportEstimate();
 
-    expect(closeoutStateService.exportEstimate).toHaveBeenCalled();
+    expect(hcuiEstimateExportApi.exportEstimate).toHaveBeenCalled();
   });
 
   it('should call aptrinsicHandleDataChange and updateTotals on onDataChange', () => {

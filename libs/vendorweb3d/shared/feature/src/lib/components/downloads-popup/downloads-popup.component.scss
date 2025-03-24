@@ -9,14 +9,10 @@
 .actions-container {
   padding: 16px 16px;
 
-  &.downloadHistory {
+  &.download-history, &.download-list {
     display: flex;
     justify-content: end;
     align-items: center;
-  }
-
-  &.downloadList {
-    display: block;
   }
 }
 

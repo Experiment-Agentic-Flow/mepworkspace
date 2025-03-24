@@ -1,6 +1,6 @@
-import { waitForAsync, ComponentFixture, TestBed } from "@angular/core/testing"
+import { ComponentFixture, TestBed } from "@angular/core/testing"
 import { RouterTestingModule } from "@angular/router/testing"
-import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper"
+import { TestHelper } from '../../test-helper';
 
 import { BsDropdownComponent } from "./bs-dropdown.component"
 import { Router } from "@angular/router";
@@ -43,7 +43,7 @@ describe(BsDropdownComponent.name, () => {
     const helper = new TestHelper(fixture.debugElement);
     const elem = helper.getById(`${component.id}Text`);
     expect(elem).toBeDefined();
-    expect(elem.innerText).toBe(component.text);
+    expect(elem.innerHTML).toBe(component.text);
   });
 
   it('should create with given char icon', () => {
@@ -53,31 +53,31 @@ describe(BsDropdownComponent.name, () => {
     const helper = new TestHelper(fixture.debugElement);
     const elem = helper.getById(`${component.id}CharIcon`);
     expect(elem).toBeDefined();
-    expect(elem.innerText).toBe(component.charIcon);
+    expect(elem.innerHTML).toBe(component.charIcon);
   });
 
   it('should get focus', () => {
-    const spy= spyOn(component.focus, 'emit')
+    const spy= jest.spyOn(component.focus, 'emit')
     const event = new FocusEvent('');
     component.onFocus(event);
     expect(spy).toHaveBeenCalled();
   })
 
   it('should get blur', () => {
-    const spy= spyOn(component.blur, 'emit')
+    const spy= jest.spyOn(component.blur, 'emit')
     const event = new FocusEvent('');
     component.onBlur(event);
     expect(spy).toHaveBeenCalled();
   })
 
   it('should do actions when item clicked', () => {
-    const spy = spyOn(component.onItem, 'emit')
+    const spy = jest.spyOn(component.onItem, 'emit')
     component.itemClicked({text:'item', key:'1'} as DropdownItem);
     fixture.detectChanges();
     expect(spy).toHaveBeenCalled();
 
     const router = TestBed.inject(Router);
-    const routerSpy = spyOn(router, 'navigate');
+    const routerSpy = jest.spyOn(router, 'navigate');
     component.itemClicked({text:'item', key:'1', url: 'item', action: () => {}} as DropdownItem);
     fixture.detectChanges();
     expect(routerSpy).toHaveBeenCalled();
