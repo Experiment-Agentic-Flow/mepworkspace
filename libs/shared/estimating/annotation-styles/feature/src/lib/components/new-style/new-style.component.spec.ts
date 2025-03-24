@@ -15,15 +15,15 @@ import { SymbolPointsFacade } from '@hcworkspace/shared/estimating/symbol-points
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { MockModule, MockService } from 'ng-mocks';
-import { ColorPickerModule } from 'ngx-color-picker';
+import { MockDirective, MockService } from 'ng-mocks';
+import { ColorPickerDirective } from 'ngx-color-picker';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { NewStyleComponent } from './new-style.component';
 
 @Directive({
   selector: '[formGroup]',
-  standalone: false
+  standalone: false,
 })
 class FormGroupStubDirective {
   @Input() formGroup;
@@ -31,7 +31,7 @@ class FormGroupStubDirective {
 
 @Directive({
   selector: '[mepUniqueItemName]',
-  standalone: false
+  standalone: false,
 })
 class UniqueItemNameStubDirective {
   @Input('mepUniqueItemName') originalName;
@@ -43,8 +43,9 @@ class UniqueItemNameStubDirective {
 }
 
 @Component({
-  selector: 'mep-point-style-viewer', template: '',
-  standalone: false
+  selector: 'mep-point-style-viewer',
+  template: '',
+  standalone: false,
 })
 class PointStyleViewerStubComponent {
   @Input() circleStyle;
@@ -243,7 +244,6 @@ describe('NewStyleComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        MockModule(ColorPickerModule),
         DevextremeTestDoublesModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -260,6 +260,7 @@ describe('NewStyleComponent', () => {
         FormGroupStubDirective,
         UniqueItemNameStubDirective,
         PointStyleViewerStubComponent,
+        MockDirective(ColorPickerDirective),
       ],
       providers: [
         FormBuilder,

@@ -51,9 +51,7 @@ import {
   CustomAssembliesApiService,
   SharedAssembliesDataAccessModule,
 } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import {
-  AssemblyItemsUpdateMonitor,
-} from '@hcworkspace/shared/estimating/custom-assemblies/feature';
+import { AssemblyItemsUpdateMonitor } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
@@ -63,7 +61,6 @@ import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-int
 import { SharedEstimatesDataAccessModule } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
-import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { UtilsCommonStateService } from './app/module-services/utils-common-state.service';
 import {
   StateService as UtilsCommonStateServiceInterface,
@@ -82,7 +79,6 @@ if (environment.production) {
 
 bootstrapApplication(AppComponent, {
   providers: [
-    RedirectGuard,
     DatePipe,
     importProvidersFrom(
       AppEndpointModule,
@@ -126,14 +122,14 @@ bootstrapApplication(AppComponent, {
       SharedContentListManagementFeatureModule,
       SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
       SharedPlatformGainsightUtilModule,
-      SharedEstimatingItemLibraryDataAccessModule,      
+      SharedEstimatingItemLibraryDataAccessModule,
       SharedAssembliesDataAccessModule,
       SharedContentProviderTopazDiscoveryDataAccessModule,
       CtuiContentProvidersFeatureModule,
       SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
       SharedEstimatingContentProviderTopazComponentFeatureModule,
       SharedLegacyUtilsCommonModule,
-      SharedEstimatesDataAccessModule,      
+      SharedEstimatesDataAccessModule
     ),
     {
       provide: ENVIRONMENT_TYPE,
@@ -165,7 +161,7 @@ bootstrapApplication(AppComponent, {
     { provide: CustomAssembliesApi, useExisting: CustomAssembliesApiService },
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
-    { provide: ContentListManagementApi, useExisting: ContentListManagementApiService },    
-    { provide: CONTENT_LIST_ITEM_RESOLVER, useValue:{} }
+    { provide: ContentListManagementApi, useExisting: ContentListManagementApiService },
+    { provide: CONTENT_LIST_ITEM_RESOLVER, useValue: {} },
   ],
 }).catch((err) => console.error(err));

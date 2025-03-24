@@ -25,6 +25,10 @@ export class ItemLibrarySearchConfigFactory {
   private readonly featureMigrateLegacyItems: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_DEV_MigrateLegacyItems
   );
+  private readonly featureUserDefinedOrder: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_DEV_UserDefinedOrder
+  );
+
   constructor(
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[],
     private listManagementSearchAdapterFactory: ListManagementSearchAdapterFactory,
@@ -51,7 +55,8 @@ export class ItemLibrarySearchConfigFactory {
         const searchAdapter = this.listManagementSearchAdapterFactory.createAdapter(
           listCategories,
           sourceFilters,
-          searchFields
+          searchFields,
+          this.featureUserDefinedOrder() ? 'orderKey' : null
         );
         searchAdapter.keywordSearchSupported = true;
         const currencySymbol = this.regionService.getCurrencySymbolBasedOnRegion(region);

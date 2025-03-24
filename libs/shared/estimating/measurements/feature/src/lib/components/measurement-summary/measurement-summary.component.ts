@@ -183,6 +183,7 @@ export class MeasurementSummaryComponent {
         sortOrder: 'asc',
         sortIndex: 2,
         visible: anyLinked,
+        width: '20%',
       }),
       createColumnOptions({
         dataField: 'annotationDescription',
@@ -191,6 +192,7 @@ export class MeasurementSummaryComponent {
         sortOrder: 'asc',
         sortIndex: 3,
         allowEditing: true,
+        width: '20%',
       }),
       createColumnOptions({
         alignment: 'center',

@@ -22,7 +22,7 @@ import { annotationsReducer, AnnotationsState, initialState } from './annotation
 
 describe('Annotations Reducer', () => {
   beforeEach(() => {
-    spyOn(Guid, 'create').and.returnValue({ toString: () => 'new-guid' } as Guid);
+    jest.spyOn(Guid, 'create').mockReturnValue({ toString: () => 'new-guid' } as Guid);
   });
 
   describe('default', () => {
@@ -618,7 +618,7 @@ describe('Annotations Reducer', () => {
           });
         });
 
-        it('should find and replace an existing continuation points from other annotations group with in the same multipage ', () => {
+        it('should find and replace an existing continuation points from other annotations group with in the same multi-page ', () => {
           const mockNewAnnotationGroup1: AnnotationGroup = {
             id: 'g1',
             multiPageId: 'multiPageId',
@@ -635,7 +635,7 @@ describe('Annotations Reducer', () => {
                 type: 'circle',
                 groupType: 'arrow',
                 groupId: 'g1',
-                multiDrawingLink: { allCounts: [{ count: 1, lenght: 2, segment: 3 }] },
+                multiDrawingLink: { allCounts: [{ count: 1, length: 2, segment: 3 }] },
               },
             ],
             drawingId: 'test-drawingId',
@@ -655,8 +655,8 @@ describe('Annotations Reducer', () => {
                 groupId: 'g2',
                 multiDrawingLink: {
                   allCounts: [
-                    { count: 1, lenght: 2, segment: 3 },
-                    { count: 4, lenght: 5, segment: 6 },
+                    { count: 1, length: 2, segment: 3 },
+                    { count: 4, length: 5, segment: 6 },
                   ],
                 },
               },
@@ -715,7 +715,7 @@ describe('Annotations Reducer', () => {
                 type: 'circle',
                 groupType: 'arrow',
                 groupId: 'g1',
-                multiDrawingLink: { allCounts: [{ count: 1, lenght: 2, segment: 3 }] },
+                multiDrawingLink: { allCounts: [{ count: 1, length: 2, segment: 3 }] },
               },
             ],
             drawingId: 'test-drawingId',
@@ -769,7 +769,7 @@ describe('Annotations Reducer', () => {
           expect(contPoint.multiDrawingLink.allCounts).toEqual(undefined);
         });
 
-        it('should update estimate line item and takeoff for groups in the same multipage ', () => {
+        it('should update estimate line item and takeoff for groups in the same multi-page ', () => {
           const mockNewAnnotationGroup1: AnnotationGroup = {
             id: 'g1',
             multiPageId: 'multiPageId',
@@ -789,7 +789,7 @@ describe('Annotations Reducer', () => {
                 groupType: 'arrow',
                 groupId: 'g1',
                 takeoffId: 'estimateLineItemId1',
-                multiDrawingLink: { allCounts: [{ count: 1, lenght: 2, segment: 3 }] },
+                multiDrawingLink: { allCounts: [{ count: 1, length: 2, segment: 3 }] },
               },
             ],
             drawingId: 'test-drawingId',
@@ -808,8 +808,8 @@ describe('Annotations Reducer', () => {
                 groupId: 'g2',
                 multiDrawingLink: {
                   allCounts: [
-                    { count: 1, lenght: 2, segment: 3 },
-                    { count: 4, lenght: 5, segment: 6 },
+                    { count: 1, length: 2, segment: 3 },
+                    { count: 4, length: 5, segment: 6 },
                   ],
                 },
               },
@@ -2197,7 +2197,7 @@ describe('Annotations Reducer', () => {
       });
     });
 
-    it('should find and replace an existing continuation points from other annotations group with in the same multipage ', () => {
+    it('should find and replace an existing continuation points from other annotations group with in the same multi-page ', () => {
       const mockNewAnnotationGroup1: AnnotationGroup = {
         id: 'g1',
         multiPageId: 'multiPageId',
@@ -2214,7 +2214,7 @@ describe('Annotations Reducer', () => {
             type: 'circle',
             groupType: 'arrow',
             groupId: 'g1',
-            multiDrawingLink: { allCounts: [{ count: 1, lenght: 2, segment: 3 }] },
+            multiDrawingLink: { allCounts: [{ count: 1, length: 2, segment: 3 }] },
           },
         ],
         drawingId: '222',
@@ -2234,8 +2234,8 @@ describe('Annotations Reducer', () => {
             groupId: 'g2',
             multiDrawingLink: {
               allCounts: [
-                { count: 1, lenght: 2, segment: 3 },
-                { count: 4, lenght: 5, segment: 6 },
+                { count: 1, length: 2, segment: 3 },
+                { count: 4, length: 5, segment: 6 },
               ],
             },
           },
@@ -2275,7 +2275,7 @@ describe('Annotations Reducer', () => {
       );
     });
 
-    it('should update estimate line item and takeoff for groups in the same multipage ', () => {
+    it('should update estimate line item and takeoff for groups in the same multi-page ', () => {
       const mockNewAnnotationGroup1: AnnotationGroup = {
         id: 'g1',
         multiPageId: 'multiPageId',
@@ -2295,7 +2295,7 @@ describe('Annotations Reducer', () => {
             groupType: 'arrow',
             groupId: 'g1',
             takeoffId: 'estimateLineItemId1',
-            multiDrawingLink: { allCounts: [{ count: 1, lenght: 2, segment: 3 }] },
+            multiDrawingLink: { allCounts: [{ count: 1, length: 2, segment: 3 }] },
           },
         ],
         drawingId: '222',
@@ -2314,8 +2314,8 @@ describe('Annotations Reducer', () => {
             groupId: 'g2',
             multiDrawingLink: {
               allCounts: [
-                { count: 1, lenght: 2, segment: 3 },
-                { count: 4, lenght: 5, segment: 6 },
+                { count: 1, length: 2, segment: 3 },
+                { count: 4, length: 5, segment: 6 },
               ],
             },
           },
@@ -2620,7 +2620,7 @@ describe('Annotations Reducer', () => {
       })
     );
 
-    it('should change visibility for updated annotations which are in the same multipage', () => {
+    it('should change visibility for updated annotations which are in the same multi-page', () => {
       const takeOffIdsByDrawingIds: TakeOffIdsByDrawingIdAndMultiPageId[] = [
         { drawingId: 'drawingId5', takeoffIds: ['estimateLineItemId1'], multiPageId: 'multiPageId' },
       ];
@@ -2730,7 +2730,7 @@ describe('Annotations Reducer', () => {
       })
     );
 
-    it('should change visibility for updated annotations which are in the same multipage', () => {
+    it('should change visibility for updated annotations which are in the same multi-page', () => {
       const groupIds: string[] = ['groupId3'];
       const payload = {
         groupIds: groupIds,

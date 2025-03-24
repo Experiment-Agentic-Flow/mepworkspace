@@ -37,7 +37,6 @@ import { SelectEstimateComponent } from './components/select-estimate/select-est
 import { AllEstimatesComponent } from './containers/all-estimates/all-estimates.component';
 import { EstimatesComponent } from './containers/estimates/estimates.component';
 import { CreateEstimateResolverService } from './services/create-estimate-resolver.service';
-import { EstimatesProjectGuard } from './services/estimates-project.guard';
 import { UserResolverService } from './services/user-resolver.service';
 import { featureScopeFactory } from './transloco.scope';
 
@@ -86,7 +85,6 @@ import { featureScopeFactory } from './transloco.scope';
   providers: [
     CreateEstimateResolverService,
     UserResolverService,
-    EstimatesProjectGuard,
     {
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,
@@ -94,4 +92,4 @@ import { featureScopeFactory } from './transloco.scope';
     },
   ],
 })
-export class HcuiEstimatesFeatureModule { }
+export class HcuiEstimatesFeatureModule {}

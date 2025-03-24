@@ -1,5 +1,12 @@
 import { Injectable } from '@angular/core';
-import { ActionType, LinkMessage, ToastConfig, ToastMessage, ToastMode } from '@hcworkspace/vendorweb3d/shared/model';
+import {
+  ActionType,
+  LinkMessage,
+  MAX_SELECTION_LIMIT_MESSAGE,
+  ToastConfig,
+  ToastMessage,
+  ToastMode,
+} from '@hcworkspace/vendorweb3d/shared/model';
 
 @Injectable({
   providedIn: 'root',
@@ -9,7 +16,7 @@ export class ToastControlService {
 
   private getToastMessage(text: string, downloadedFilesCount: number): string {
     const itemWord = downloadedFilesCount === 1 ? 'item' : 'items';
-    const verb = downloadedFilesCount === 1 ? 'has' : 'have'
+    const verb = downloadedFilesCount === 1 ? 'has' : 'have';
     return `${itemWord} ${verb} ${text}`;
   }
 
@@ -49,6 +56,15 @@ export class ToastControlService {
       filesCount: downloadedFilesCount,
       message: ToastMessage.DownloadFailed,
       icon: '/assets/images/icons/error-icon.svg',
+    };
+  }
+
+  getSelectionWarningToastConfig(): ToastConfig {
+    return {
+      mode: ToastMode.Warning,
+      message: MAX_SELECTION_LIMIT_MESSAGE,
+      width: '510px',
+      icon: '/assets/images/icons/alert-icon.svg',
     };
   }
 

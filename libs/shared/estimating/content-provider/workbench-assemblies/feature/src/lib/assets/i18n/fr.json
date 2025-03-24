@@ -3,5 +3,12 @@
     "name": "Nom de l'assemblage",
     "path": "Chemin d'accès d'un dossier"
   },
-  "providerName": "Bibliothèque des assemblages"
+  "designationColumns": {
+    "name": "Nom",
+    "path": "Chemin d'accès d'un dossier"
+  },
+  "providerName": "Bibliothèque des assemblages",
+  "designationProviderName": "Désignations",
+  "beginYourSearchTextTitle": "Sélectionnez une liste",
+  "beginYourSearchTextMessage": "Sélectionnez une liste sur la gauche pour voir vos désignations."
 }
