@@ -11,7 +11,6 @@ import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { aptrinsicEvents } from '../../aptrinsic/aptrinsic-events';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ReportsApi } from '@hcworkspace/hcui/shared/reports/api';
-import { FeatureFlags } from '../../../../../closeout-flags';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { HcuiEstimateExportApi } from '@hcworkspace/hcui/estimate-export/api';
 
@@ -33,8 +32,6 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
   isOnFinalPricing = false;
   selectedEstimate: Estimate;
   selectedEstimateId: string;
-
-  readonly hasQuotationbyAreaReportEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_QuotationbyAreaReport);
 
   private _finalPricingPayloadModel: FinalPricingPayloadModel;
 
@@ -121,7 +118,7 @@ export class EstimateCloseoutComponent implements OnInit, OnDestroy {
     this.hcuiEstimateExportApi.exportEstimate(this.selectedEstimate);
   }
 
-  generateQuotation() {  
+  generateQuotation() {
     // this is done because the final pricing payload model gets reset in state when the user navigates to the reports page
     this.reportsApi.setCloseoutFinalPrice(this.finalPricingPayloadModel.footerProjectTotal);
     this.router.navigateByUrl('/quotation');

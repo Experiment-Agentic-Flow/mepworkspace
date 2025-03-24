@@ -13,6 +13,7 @@
     [notFoundText]="t('notFoundText')"
     [closeOnSelect]="true"
     (close)="onCloseDrawingSelect()"
+    [attr.data-test-field]="'openDrawingSelect'"
     (open)="onOpenDrawingSelect()"
   >
     <ng-template ng-header-tmp>
@@ -27,6 +28,7 @@
           [ngModel]="drawingSearchText()"
           (ngModelChange)="handleDrawingSearch($event)"
           autocomplete="off"
+          [attr.data-test-field]="'drawingSearchFilter'"
         />
         <button
           id="btnClear"
@@ -34,6 +36,7 @@
           *ngIf="drawingSearchText() !== ''"
           class="theme-input-icon clear ticons ticons-clear"
           (click)="clearDrawingSearch()"
+          [attr.data-test-field]="'clearDrawingSearchFilter'"
         >
           <dx-tooltip
             id="btnClearTooltip"
@@ -53,6 +56,7 @@
       <div
         class="drawing-option"
         [ngClass]="{ 'drawing-option-selected': item.id === selectedDrawing().id, 'no-drawing': item.isDigitalDrawing }"
+        [attr.data-test-field]="item.name"
       >
         <div class="drawing-option-namescale">
           <div class="drawing-option-name font-size-12">

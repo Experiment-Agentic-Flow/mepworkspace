@@ -8,6 +8,9 @@ import * as CommonConstants from 'libs/electricaldomain/common/data-access/src/l
 import { isNumberValid, numberValidationErrorShort, validateNumberModel } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 import { NumberOptions } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { DistributionBoardFacade } from 'libs/electricaldomain/distributionboard/data-access/src/lib/+state/distributionboard.facade';
+import { Circuit } from 'libs/electricaldomain/distributionboard/data-access/src/lib/+state/distributionboard.models';
+import { DeviceCombinationEntityByLocationId } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
 
 @Component({
   selector: 'mep-db-noofways',
@@ -25,13 +28,18 @@ export class DistributionboardNoofwaysComponent {
 
   noOfWays$: Observable<number | undefined>;
   noOfWaysOptions$: Observable<NumberOptions | undefined>;
-
-  constructor(private distributionBoardFacade: DistributionBoardFacade) {
+  circuits$: Observable<Circuit[] | undefined>;
+  deviceByLocationId$: Observable<DeviceCombinationEntityByLocationId | undefined>;
+  
+  constructor(private distributionBoardFacade: DistributionBoardFacade, protectivedeviceFacade: ProtectivedeviceFacade) {
 
     this.isInputEnabledSignal = distributionBoardFacade.isInputEnabledSignal;
 
     this.noOfWays$ = distributionBoardFacade.noOfWays$;
     this.noOfWaysOptions$ = distributionBoardFacade.noOfWaysOptions$;
+
+    this.circuits$ = distributionBoardFacade.circuits$;
+    this.deviceByLocationId$ = protectivedeviceFacade.getBulkCombinationOptionsResponse$;
         
     this.distributionBoardFacade.updateDetailsValidationErrors(
       true,
