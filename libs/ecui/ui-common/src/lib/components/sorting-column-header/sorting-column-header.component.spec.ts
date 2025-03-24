@@ -142,7 +142,7 @@ describe('SortingColumnHeaderComponent', () => {
     expect(component.showSortArrow).toBeTruthy();
     
     component.onSortBy = new EventEmitter();
-    const spy = spyOn(component.onSortBy, 'emit').and.callThrough();
+    const spy = jest.spyOn(component.onSortBy, 'emit');
     component.onClick(new MouseEvent("click"));
     expect(spy).toHaveBeenCalled();
   });
@@ -153,7 +153,7 @@ describe('SortingColumnHeaderComponent', () => {
 
     component.id = '1';
     component.onFocusEvent = new EventEmitter();
-    const spy = spyOn(component.onFocusEvent, 'emit').and.callThrough();
+    const spy = jest.spyOn(component.onFocusEvent, 'emit');
     component.onFocus();
     expect(spy).toHaveBeenCalled();
 
@@ -162,7 +162,7 @@ describe('SortingColumnHeaderComponent', () => {
     component.onFocusOut();
 
     component.onFocusOutEvent = new EventEmitter();
-    const spy1 = spyOn(component.onFocusOutEvent, 'emit').and.callThrough();
+    const spy1 = jest.spyOn(component.onFocusOutEvent, 'emit');
     component.onFocusOut();
     expect(spy1).toHaveBeenCalled();
   });

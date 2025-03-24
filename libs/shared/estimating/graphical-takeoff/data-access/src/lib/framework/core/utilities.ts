@@ -567,7 +567,6 @@ export default class Utilities implements OnDestroy {
   }
 
   clearSelection() {
-    ActiveCanvas.canvas.discardActiveObject();
     this.deselectObjectsByGroup(ActiveCanvas.activeSelectionGroupId);
     ActiveCanvas.canvas.requestRenderAll();
   }

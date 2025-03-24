@@ -14,7 +14,7 @@ export interface ConfigurationLocationState {
 }
 
 export const initialConfigurationLocationState: ConfigurationLocationState = {
-  folderPath: '',
+  folderPath: 'initial folder path',
   statusCode: ConfigurationLocationReturnCodes.Success,
 };
 

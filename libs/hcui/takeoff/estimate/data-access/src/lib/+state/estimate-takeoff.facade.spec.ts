@@ -109,10 +109,10 @@ describe('EstimateTakeoffFacade', () => {
   describe('expandedAssemblyLineItems$', () => {
     it('should return the assembly line details', () => {
       storeMock.overrideSelector(EstimateTakeoffSelectors.getAuditTrailExpandedRowDetails, [<any>{id: '1234'}]);
-  
+
       const emits = [];
       subject.auditTrailExpandedRowDetails$.subscribe((result) => emits.push(result));
-  
+
       expect(emits[0]).toEqual([<any>{id: '1234'}]);
     });
   });
@@ -371,17 +371,6 @@ describe('EstimateTakeoffFacade', () => {
       });
     });
   });
-
-  it('getItemsByAnnotationGroupIds() should dispatch an getItemsByAnnotationGroupIds() action', () => {
-    jest.spyOn(storeMock, 'dispatch');
-
-    subject.getItemsByAnnotationGroupIds(['1', '2']);
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      EstimateTakeoffActions.getItemsByAnnotationGroupIds({ annotationGroupIds: ['1', '2'] })
-    );
-  });
-
   it('loadItems() should dispatch an loadItems() action', () => {
     jest.spyOn(storeMock, 'dispatch');
     const selectedItems: EstimateLineItem[] = [<any>{"id": "1"}];

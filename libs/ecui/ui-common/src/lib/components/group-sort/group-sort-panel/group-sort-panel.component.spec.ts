@@ -85,8 +85,8 @@ describe('GroupSortPanelComponent', () => {
     sortInfo.id = undefined;
     sortInfo.fieldComboBox = new FieldListDropdownComponent();
     sortInfo.fieldComboBox.fieldListButton = { input: { nativeElement: document.createElement('div') } } as TextInputComponent;
-    const fromViewSortInfo = spyOn(EditingViewSortInfo, 'fromViewSortInfo');
-    fromViewSortInfo.and.returnValue(sortInfo as any);
+    const fromViewSortInfo = jest.spyOn(EditingViewSortInfo, 'fromViewSortInfo');
+    fromViewSortInfo.mockReturnValue(sortInfo as any);
     component.addNewSortRow();
     expect(component.allEditingViewSortInfo.length).toBe(1);
   });
@@ -97,8 +97,8 @@ describe('GroupSortPanelComponent', () => {
     const newSort = sortInfo;
     newSort.id = undefined;
     newSort.divSortGroupRow = document.createElement('div');
-    const fromSortVM = spyOn(EditingViewSortInfo, 'fromViewSortInfo');
-    fromSortVM.and.returnValue(newSort as any);
+    const fromSortVM = jest.spyOn(EditingViewSortInfo, 'fromViewSortInfo');
+    fromSortVM.mockReturnValue(newSort as any);
     component.addNewSortRow();
     expect(component.allEditingViewSortInfo.length).toBe(1);
   });

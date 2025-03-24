@@ -7,8 +7,8 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { DxPopupModule } from 'devextreme-angular';
-import { MockModule, MockService } from 'ng-mocks';
+import { DxPopupComponent } from 'devextreme-angular';
+import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { IsoQuantityPopupComponent } from './iso-quantity-pop.component';
 
@@ -45,9 +45,8 @@ describe('IsoQuantityPopupComponent', () => {
             defaultLang: 'en',
           },
         }),
-        MockModule(DxPopupModule),
       ],
-      declarations: [IsoQuantityPopupComponent],
+      declarations: [IsoQuantityPopupComponent, MockComponent(DxPopupComponent)],
       providers: [
         FormBuilder,
         { provide: FormBuilder, useFactory: () => formBuilder },
