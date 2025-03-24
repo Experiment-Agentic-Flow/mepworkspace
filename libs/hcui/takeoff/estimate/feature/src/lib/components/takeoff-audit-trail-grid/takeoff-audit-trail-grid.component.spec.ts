@@ -149,6 +149,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         return of(false);
       },
 
+
       getTypicalDefinition() {},
       resetTypical() {},
       getTypicalRowDetails() {
@@ -1021,7 +1022,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   describe('Expand Row', () => {
-    it('should configure the master detail template', () => {      
+    it('should configure the master detail template', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.isAlive = true;
@@ -1032,7 +1033,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   describe('onRowPrepared', () => {
-    it('should hide the expand arrow if not an assembly or a typical', () => {      
+    it('should hide the expand arrow if not an assembly or a typical', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.isAlive = true;
@@ -1080,7 +1081,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(event.rowElement.querySelector).not.toHaveBeenCalled();
     });
 
-    it('should show the expand arrow if a typical', () => {     
+    it('should show the expand arrow if a typical', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.isAlive = true;
@@ -3588,10 +3589,14 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       toolbarItem.itemClicked({});
       expect(assemblyTakeoffFacade.assemblySelectedForEdit).not.toHaveBeenCalled();
+      expect(selectedItemsSignalService.setSelectedItems).not.toHaveBeenCalled();
 
       assemblyProperties.itemFrequency = 1;
       toolbarItem.itemClicked({});
       expect(assemblyTakeoffFacade.assemblySelectedForEdit).toHaveBeenCalled();
+      expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledWith([
+        { id: '1', quantity: 10 }
+       ] as EstimateLineItem[]);
     });
 
     it('should enable editAssemblyOrTypical if grid row selected and isAssembly', () => {
