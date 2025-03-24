@@ -30,14 +30,14 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   @Input() id: any;
   @Input() selectedEstimateId: string;
   @Input() gridState: any;
-  isLastElement: boolean = false;
+  isOnlyRemainingChild: boolean = false;
   @Input() set scrollLeft(value: number) {
     this.parentGridScrollValue = value;
     this.elementGrid.dxGrid?.instance.getScrollable()?.scrollTo({ left: value });
   }
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
   @Output() elementUpdated: EventEmitter<string> = new EventEmitter();
-  @Output() isItemDelete: EventEmitter<boolean> = new EventEmitter();
+  @Output() childDeletionStatus: EventEmitter<boolean> = new EventEmitter();
   isRowSelected: boolean;
   isItemRowSelected: boolean;
   doNotTriggerOnSelectionChanged = false;
@@ -165,8 +165,8 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
       this.selectedRows.next(e.selectedRowsData || []);
       this.selectedRow = selectedData;
       this.isRowSelected = false;
-      this.isLastElement = e.component.getDataSource().items().length > 1 ? false : true;
-      this.isItemDelete.emit(this.isLastElement);
+      this.isOnlyRemainingChild = e.component.getDataSource().items().length > 1 ? false : true;
+      this.childDeletionStatus.emit(this.isOnlyRemainingChild);
     }
   }
 
