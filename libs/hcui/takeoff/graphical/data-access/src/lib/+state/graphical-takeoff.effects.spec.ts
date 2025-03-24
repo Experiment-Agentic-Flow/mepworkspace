@@ -610,7 +610,7 @@ describe('GraphicalTakeoffEffects', () => {
             count: 100,
           },
         ],
-        annotationUpdates: [
+        annotationGroupUpdates: [
           {
             id: 'test-group-id',
             annotations: [],
@@ -642,24 +642,8 @@ describe('GraphicalTakeoffEffects', () => {
       const toastService = TestBed.inject(MepToastService);
       toastService.success = jest.fn(() => 'success');
 
-      const annotationGroup: AnnotationGroup = {
-        id: 'test-group-id',
-        annotations: [],
-        drawingId: 'test-drawing-id',
-        estimateId: 'test-estimate-id',
-        estimateLineItemId: 'test-line-item-id',
-        order: 1,
-      } as AnnotationGroup;
-
-      const annotationGroupsSaveObject: AnnotationGroupSaveObject[] = [
-        {
-          annotationGroup: annotationGroup,
-          crudOperation: CrudOperation.save,
-        } as AnnotationGroupSaveObject,
-      ];
-
       actions$ = hot('a', {
-        a: TakeoffOrchestratorEvents.updateTakeoffSuccess(annotationGroupsSaveObject),
+        a: TakeoffOrchestratorEvents.updateTakeoffSuccess(),
       });
 
       const effects = TestBed.inject(GraphicalTakeoffEffects);

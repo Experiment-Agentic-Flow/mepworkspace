@@ -461,7 +461,7 @@ describe('TakeoffOrchestratorEffects', () => {
     it('should start hub, handle "UpdateTakeoffCompleted" event and dispatch updateTakeoffSuccess action and updateTakeoffSuccess event', () => {
       const updateResultInformation = {
         success: true,
-        annotationUpdates: [
+        annotationGroupUpdates: [
           {
             id: 'annotationGroupId',
             estimateId: 'estimateId',
@@ -470,7 +470,7 @@ describe('TakeoffOrchestratorEffects', () => {
         ],
       };
 
-      const annotationGroupSaveObject: AnnotationGroupSaveObject[] = updateResultInformation.annotationUpdates.map(
+      const annotationGroupSaveObject: AnnotationGroupSaveObject[] = updateResultInformation.annotationGroupUpdates.map(
         (group) =>
           ({
             annotationGroup: group,
@@ -1182,7 +1182,7 @@ describe('TakeoffOrchestratorEffects', () => {
             count: 2,
           },
         ],
-        annotationUpdates: [
+        annotationGroupUpdates: [
           {
             id: 'annotationGroup1Id',
             estimateId: 'estimate1Id',

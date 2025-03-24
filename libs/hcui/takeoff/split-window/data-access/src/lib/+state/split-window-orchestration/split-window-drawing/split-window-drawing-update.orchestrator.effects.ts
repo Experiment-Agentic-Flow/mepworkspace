@@ -39,7 +39,7 @@ export class SplitWindowDrawingUpdateOrchestratorEffects {
                 count: action.payload.annotationDetails.countedCount,
               },
             ],
-            annotationUpdates: [action.payload.annotationDetails.annotationGroup],
+            annotationGroupUpdates: [action.payload.annotationDetails.annotationGroup],
           };
           return GraphicalTakeoffActions.updateTakeoff({
             updateTakeoffInformation: updateTakeoffInformation,

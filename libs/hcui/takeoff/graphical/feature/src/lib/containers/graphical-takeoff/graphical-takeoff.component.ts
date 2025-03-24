@@ -432,7 +432,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         estimateLineItemQuantityUpdates: [
           { estimateLineItemId: annotationGroup.estimateLineItemId, length: countedLength, count: countedCount },
         ],
-        annotationUpdates: [annotationGroup],
+        annotationGroupUpdates: [annotationGroup],
       };
       this.graphicalTakeoffFacade.updateTakeoff(updateTakeoffInformation);
     } else {

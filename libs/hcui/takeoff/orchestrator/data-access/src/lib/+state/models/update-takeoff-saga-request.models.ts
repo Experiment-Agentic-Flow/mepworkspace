@@ -11,5 +11,5 @@ export interface UpdateTakeoffSagaRequest {
     count?: number;
     quantity?: number;
   }[];
-  annotationUpdates?: AnnotationGroup[];
+  annotationGroupUpdates?: AnnotationGroup[];
 }

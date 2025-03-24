@@ -33,7 +33,7 @@ describe('ConsumeTakeoffOrchestratorCommandsEffects', () => {
             count: 2,
           },
         ],
-        annotationUpdates: [
+        annotationGroupUpdates: [
           {
             id: 'annotationGroup1Id',
             estimateId: 'estimate1Id',
