@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
+import { AnnotationGroupType, AnnotationType, LinkedViewAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { fabric } from 'fabric';
 import { LinkedView } from 'fabric/fabric-impl';
 import { SvgRenderer } from '../renderers/svg-renderer';
@@ -19,11 +19,14 @@ export class FabricExtensionsLinkedView {
     const extension: Partial<LinkedView> = {
       type: AnnotationType.linkedView,
       groupType: AnnotationGroupType.linkedView,
+      linkedView: null,
 
       _render(this: LinkedView, ctx: CanvasRenderingContext2D) {
         try {
           svgRenderer.setCanvasContext(ctx);
-          svgRenderer.renderFromCacheByUrl(`${LINKED_VIEW_SVG}`, 25, FILL_COLOR, FILL_COLOR, () =>
+          const renderRadius = this?.linkedView?.linkedViewUseRadius ? this.radius : 12.5;
+          this.set("radius", renderRadius); // needed to fix bounding box for "default" sized linked views before we allowed resizing
+          svgRenderer.renderFromCacheByUrl(`${LINKED_VIEW_SVG}`, renderRadius * 2, FILL_COLOR, FILL_COLOR, () =>
             this._requestRerender()
           );
         } catch (e) {
