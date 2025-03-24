@@ -544,6 +544,11 @@ export class ObjectEventsProcessor {
       this.calculate.setAndRenderPolygonArea(object.polygon);
       this.calculate.setAndRenderPolygonPerimeter(object.polygon);
     }
+
+    if (object.groupType === AnnotationGroupType.linkedView) {
+      object.resizeToScale();
+      object.linkedView.linkedViewUseRadius = true;
+    }
   }
 
   private getTargetGroupId(target): string {
