@@ -1,17 +1,17 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { SearchFilterCategory } from '@hcworkspace/shared/content/unified-search/data-access';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { MockService } from 'ng-mocks';
-import { EMPTY, of, throwError } from 'rxjs';
-import { AssemblySearchService } from '../services/assembly-search.service';
-import { AssemblySearchAdapter } from './assembly-search.adapter';
 import {
   AssemblyClassification,
   AssemblyPropertyFilter,
   AssemblySearchFilter,
 } from '@hcworkspace/shared/content/provider/topaz/assemblies/model';
+import { SearchFilterCategory } from '@hcworkspace/shared/content/unified-search/data-access';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of, throwError } from 'rxjs';
+import { AssemblySearchService } from '../services/assembly-search.service';
+import { AssemblySearchAdapter } from './assembly-search.adapter';
 
 describe('AssemblySearchAdapter', () => {
   let contentFilters: AssemblyPropertyFilter[];

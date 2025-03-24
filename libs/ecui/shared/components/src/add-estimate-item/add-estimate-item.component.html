@@ -296,7 +296,7 @@
                   <i class="ticons ticons-model_tree"></i>
                   {{ tl('addFromCostLibraryBrowser.attributesTitle', { count: attributesCount }) }}
                 </div>
-                <div [ngStyle]="{ 'pointer-events': selectedTakeoffItems.length > 0 ? '': 'none'}" id="add-attribute-button" class="col-auto title add-attributes-title">
+                <div id="add-attribute-button" class="col-auto title add-attributes-title">
                   <a (click)="onAddAttributes()" tabindex="0" (keydown)="onKeyAddAttributes($event)"
                     >+ {{ tl('addFromCostLibraryBrowser.addAttributeButton') }}</a
                   >
