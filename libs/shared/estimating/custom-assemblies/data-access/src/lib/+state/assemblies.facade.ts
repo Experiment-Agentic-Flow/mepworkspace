@@ -45,8 +45,8 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.setSelectedCategories({ categories }));
   }
 
-  deleteAssemblyItem(id: string) {
-    this.store.dispatch(AssembliesActions.deleteAssemblyItem({ id }));
+  deleteAssemblyItem(id: string, assemblyCategory: string) {
+    this.store.dispatch(AssembliesActions.deleteAssemblyItem({ id, assemblyCategory }));
   }
 
   loadAssemblyItems(selectedAssemblyId: string, assemblyCategory: string) {
@@ -65,8 +65,8 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.createAssembly({assemblyCategory}));
   }
 
-  saveAssembly(name: string, assemblyItems: AssemblyItemUi[]) {
-    this.store.dispatch(AssembliesActions.saveAssembly({ name, assemblyItems }));
+  saveAssembly(name: string, assemblyItems: AssemblyItemUi[], assemblyCategory: string) {
+    this.store.dispatch(AssembliesActions.saveAssembly({ name, assemblyItems, assemblyCategory }));
   }
 
   saveNewAssembly(name: string, assemblyCategory: string, assemblyItems: AssemblyItemUi[]) {
@@ -81,8 +81,8 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.searchForItems({ assemblyItems }));
   }
 
-  addSearchItem(item: any) {
-    this.store.dispatch(AssembliesActions.addSearchItem({ item }));
+  addSearchItem(item: any, assemblyCategory: string) {
+    this.store.dispatch(AssembliesActions.addSearchItem({ item, assemblyCategory }));
   }
 
   addSearchedAssemblyItems(item: any) {

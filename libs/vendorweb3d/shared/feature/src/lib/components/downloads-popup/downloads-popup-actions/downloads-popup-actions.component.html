@@ -1,7 +1,7 @@
 <div
   class="actions"
   [ngClass]="
-    downloadsPopupContentType === contentType.DownloadHistory || downloading ? 'downloadHistory' : 'downloadList'
+    downloadsPopupContentType === contentType.DownloadHistory || downloading ? 'download-history' : 'download-list'
   "
 >
   <ng-container *ngIf="downloadsPopupContentType === contentType.DownloadHistory">
@@ -25,10 +25,10 @@
       (onClick)="clearList()"
     ></dx-button>
     <dx-button
-      *ngIf="!downloading"
+      *ngIf="!downloading && hasSelectedFiles"
       icon="/assets/images/icons/icon-download.svg"
       class="btn"
-      text="Download Files"
+      text="Download Selected"
       type="default"
       (onClick)="downloadFiles()"
     ></dx-button>

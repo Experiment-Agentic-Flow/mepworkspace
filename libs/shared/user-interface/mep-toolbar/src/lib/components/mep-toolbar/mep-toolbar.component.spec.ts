@@ -1,10 +1,10 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DxToolbarModule } from 'devextreme-angular';
-import { MockComponent, MockModule } from 'ng-mocks';
+import { DxToolbarComponent } from 'devextreme-angular';
+import { MockComponent } from 'ng-mocks';
 
+import { validateDevExtremeLicense } from 'devextreme-validator';
 import { MepToolbarComponent } from './mep-toolbar.component';
 import { ToolbarTemplatesComponent } from './templates/toolbar-templates.component';
-import { validateDevExtremeLicense } from 'devextreme-validator';
 validateDevExtremeLicense();
 
 describe('MepToolbarComponent', () => {
@@ -13,8 +13,7 @@ describe('MepToolbarComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [MockModule(DxToolbarModule)],
-      declarations: [MepToolbarComponent, MockComponent(ToolbarTemplatesComponent)],
+      declarations: [MepToolbarComponent, MockComponent(ToolbarTemplatesComponent), MockComponent(DxToolbarComponent)],
     }).compileComponents();
   });
 

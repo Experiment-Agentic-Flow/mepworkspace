@@ -10,13 +10,20 @@ import {
   TakeoffPanelComponent,
   TakeoffPricingAndLaborComponent,
 } from '@hcworkspace/hcui/takeoff/core/feature';
-import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
+import { WbsExtendedSelectionComponent, WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockComponent, MockDirective, MockService, ngMocks } from 'ng-mocks';
 import { EditAssemblyPanelComponent } from './edit-assembly-panel.component';
 import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assembly-takeoff-detail.component';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('EditAssemblyPanelComponent', () => {
   const assemblyFacade = MockService(AssemblyFacade);
@@ -25,8 +32,38 @@ describe('EditAssemblyPanelComponent', () => {
       return signal(null);
     },
   });
+  let hcuiWbsApi: HcuiWbsApi;
+  let hcuiEstimatesApi: HcuiEstimatesApi;
+  let selectedItemsSignalService: SelectedItemsSignalService;
+  let takeoffWbsService: TakeoffWbsBuilderService;
+  let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(async () => {
+
+    selectedItemsSignalService = MockService(SelectedItemsSignalService, {
+      get getSelectedItems() {
+        return signal([]);
+      },
+    });
+    spyOnAllFunctions(selectedItemsSignalService);
+
+    hcuiEstimatesApi = MockService(HcuiEstimatesApi, {
+      estimateWbsTreeList: signal<WorkBreakdownTree[]>([]),
+    });
+
+    takeoffWbsService = MockService(TakeoffWbsBuilderService, {
+      getWbsTagsForLineItems: jest.fn(),
+      setWbsPropertiesForLineItem: jest.fn(),
+    });
+
+    hcuiWbsApi = MockService(HcuiWbsApi, {
+      selectedTags: signal<WbsNodeExtended[]>([]),
+      setSelectedTags: jest.fn(),
+    });
+
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: () => signal(false),
+    });
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -47,14 +84,20 @@ describe('EditAssemblyPanelComponent', () => {
         MockComponent(TakeoffPricingAndLaborComponent),
         MockComponent(AssemblyTakeoffDetailComponent),
         MockComponent(AccordionComponent),
+        MockComponent(WbsSelectComponent),
       ],
       providers: [
         Store,
-        { provide: EstimatesApi, useFactory: () => estimatesApi},
+        { provide: EstimatesApi, useFactory: () => estimatesApi },
         {
           provide: AssemblyFacade,
           useFactory: () => assemblyFacade,
         },
+        { provide: SelectedItemsSignalService, useValue: selectedItemsSignalService },
+        { provide: HcuiEstimatesApi, useValue: hcuiEstimatesApi },
+        { provide: TakeoffWbsBuilderService, useValue: takeoffWbsService },
+        { provide: HcuiWbsApi, useValue: hcuiWbsApi },
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
       ],
     }).compileComponents();
     TestBed.overrideProvider(AssemblyFacade, { useFactory: () => assemblyFacade });
@@ -62,7 +105,7 @@ describe('EditAssemblyPanelComponent', () => {
 
   it('should create', () => {
     const estimatesApi = TestBed.inject(EstimatesApi);
-      jest.spyOn(estimatesApi, 'currency').mockImplementation(signal(''));
+    jest.spyOn(estimatesApi, 'currency').mockImplementation(signal(''));
     const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
     const component = fixture.componentInstance;
     expect(component).toBeTruthy();
@@ -70,7 +113,7 @@ describe('EditAssemblyPanelComponent', () => {
 
   it('should set a translated panel title', () => {
     const estimatesApi = TestBed.inject(EstimatesApi);
-      jest.spyOn(estimatesApi, 'currency').mockImplementation(signal(''));
+    jest.spyOn(estimatesApi, 'currency').mockImplementation(signal(''));
 
     const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
     fixture.detectChanges();
@@ -256,14 +299,67 @@ describe('EditAssemblyPanelComponent', () => {
   describe('Disable Save', () => {
     it('should disable the save button when first loaded', fakeAsync(() => {
       const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
-      const takeoffForm = { setErrors: () => {} };
-      fixture.componentInstance.detailComponent  = { takeoffForm } as any;
+      const takeoffForm = { setErrors: () => { } };
+      fixture.componentInstance.detailComponent = { takeoffForm } as any;
 
       jest.spyOn(takeoffForm, 'setErrors').mockImplementation();
       fixture.componentInstance.ngAfterViewInit();
       tick(101);
-      
+
       expect(takeoffForm.setErrors).toHaveBeenCalled();
     }));
   });
+
+  it('should set the selected wbs tags for selected line items', () => {
+    const selectedTags = [
+      {
+        id: '1234',
+        nodeName: 'node1',
+        treeName: 'WorkBreakdown2',
+        forestId: 'forest1',
+        treeId: 'treeId1',
+      } as WbsNodeExtended,
+      {
+        id: '1111',
+        nodeName: 'node2',
+        isSelected: true,
+        treeName: 'WorkBreakdown3',
+        forestId: 'forest1',
+        treeId: 'treeId2',
+      } as WbsNodeExtended,
+      {
+        id: '1115',
+        nodeName: 'node2',
+        isSelected: true,
+        treeName: 'WorkBreakdown4',
+        forestId: 'forest1',
+        treeId: 'treeId3',
+      } as WbsNodeExtended,
+    ];
+    jest.spyOn(takeoffWbsService, 'getWbsTagsForLineItems').mockReturnValue(selectedTags);
+
+    const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
+    fixture.detectChanges();
+
+    expect(hcuiWbsApi.setSelectedTags).toHaveBeenCalledWith(selectedTags);
+  });
+
+  describe('TruEst_DEV_ImproveWBS_TakeoffPanel enabled', () => {
+    it('should use WbsSelectComponent and have title and useSuggestedTags on false when TruEst_DEV_ImproveWBS_TakeoffPanel is true', () => {
+      featureFlagsApi.getFlagStatus = () => signal(true);
+
+      const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
+      fixture.detectChanges();
+      const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
+      ngMocks.render(mockDirective, mockDirective, new FormGroup({}));
+
+      let wbsComponent = fixture.debugElement
+        .query(By.directive(WbsSelectComponent))
+        .injector.get(WbsSelectComponent);
+
+      expect(wbsComponent.isTitleVisible).toBe(true);
+      expect(wbsComponent.useSuggestedTags).toBe(false);
+    });
+  });
+
 });
