@@ -140,7 +140,7 @@ describe('TakeoffOrchestratorService', () => {
             count: 2,
           },
         ],
-        annotationUpdates: [
+        annotationGroupUpdates: [
           {
             id: 'annotationGroup1Id',
             estimateId: 'estimate1Id',
@@ -161,7 +161,7 @@ describe('TakeoffOrchestratorService', () => {
       expect(requestResult.request.body.correlationId).toBeDefined();
       expect(requestResult.request.body.estimateId).toEqual(updateTakeoffInformation.estimateId);
       expect(requestResult.request.body.estimateLineItemQuantityUpdates).toEqual(updateTakeoffInformation.estimateLineItemQuantityUpdates);
-      expect(requestResult.request.body.annotationUpdates).toEqual(updateTakeoffInformation.annotationUpdates);
+      expect(requestResult.request.body.annotationGroupUpdates).toEqual(updateTakeoffInformation.annotationGroupUpdates);
     });
   });
 });

@@ -143,10 +143,10 @@ export class TakeoffOrchestratorEffects {
           );
 
         const onUpdateTakeoffSuccess$ = hub
-          .on<{ success: boolean; annotationUpdates: AnnotationGroup[] }>('UpdateTakeoffCompleted')
+          .on<{ success: boolean; annotationGroupUpdates: AnnotationGroup[] }>('UpdateTakeoffCompleted')
           .pipe(
             mergeMap((updateResultInformation) => {
-              const annotationGroupSaveObjects = updateResultInformation.annotationUpdates.map(
+              const annotationGroupSaveObjects = updateResultInformation.annotationGroupUpdates.map(
                 (group) =>
                   ({
                     annotationGroup: group,

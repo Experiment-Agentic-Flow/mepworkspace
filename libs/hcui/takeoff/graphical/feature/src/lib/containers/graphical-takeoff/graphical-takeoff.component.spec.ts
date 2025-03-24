@@ -1485,7 +1485,7 @@ describe('GraphicalTakeoffComponent', () => {
           {
             estimateId: 'estimate1Id',
             estimateLineItemQuantityUpdates: [{ estimateLineItemId: 'estimateLineItemId', length: 2, count: 1 }],
-            annotationUpdates: [linkedAnnotationGroupToUpdate],
+            annotationGroupUpdates: [linkedAnnotationGroupToUpdate],
           },
         ]);
       });
