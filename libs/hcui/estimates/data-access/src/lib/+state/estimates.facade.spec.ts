@@ -3,21 +3,25 @@ import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/m
 import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { Estimate, EstimateViewModel } from '@hcworkspace/shared/estimating/estimates/model';
-import { Store } from '@ngrx/store';
+import { Action, Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesFacade } from './estimates.facade';
 import { EstimatesPartialState } from './estimates.reducer';
 import { hcuiEstimatesQuery } from './estimates.selectors';
+import { ReplaySubject } from 'rxjs';
+import { provideMockActions } from '@ngrx/effects/testing';
 
 describe('HcuiEstimatesFacade', () => {
   let store: MockStore;
   let hcuiEstimatesFacade: HcuiEstimatesFacade;
+  let actions$: ReplaySubject<Action>;
 
   beforeEach(() => {
+    actions$ = new ReplaySubject<Action>(null);
     TestBed.configureTestingModule({
       imports: [],
-      providers: [HcuiEstimatesFacade, provideMockStore({})],
+      providers: [HcuiEstimatesFacade, provideMockStore({}), provideMockActions(() => actions$)],
     });
     store = TestBed.inject(MockStore);
     hcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
@@ -172,7 +176,7 @@ describe('HcuiEstimatesFacade', () => {
   describe('setIsOnManageEstimate', () => {
     [true, false].forEach((value) =>
       it('should dispatch a setIsOnManageEstimate action', () => {
-        const dispatchSpy = jest.spyOn(store, 'dispatch').mockImplementation(() => { });
+        const dispatchSpy = jest.spyOn(store, 'dispatch').mockImplementation(() => {});
 
         hcuiEstimatesFacade.setIsOnManageEstimate(value);
 
@@ -186,7 +190,7 @@ describe('HcuiEstimatesFacade', () => {
   describe('setIsOnCopyEstimateTakeoff', () => {
     [true, false].forEach((value) =>
       it('should dispatch a setIsOnCopyEstimateTakeoff action', () => {
-        const dispatchSpy = jest.spyOn(store, 'dispatch').mockImplementation(() => { });
+        const dispatchSpy = jest.spyOn(store, 'dispatch').mockImplementation(() => {});
 
         hcuiEstimatesFacade.setIsOnCopyEstimateTakeoff(value);
 
@@ -200,13 +204,11 @@ describe('HcuiEstimatesFacade', () => {
   describe('setIsInvalidMcaaToken', () => {
     [true, false].forEach((value) =>
       it('should dispatch a setIsInvalidMcaaToken action', () => {
-        const dispatchSpy = jest.spyOn(store, 'dispatch').mockImplementation(() => { });
+        const dispatchSpy = jest.spyOn(store, 'dispatch').mockImplementation(() => {});
 
         hcuiEstimatesFacade.setIsInvalidMcaaToken(value);
 
-        expect(dispatchSpy).toHaveBeenCalledWith(
-          HcuiEstimateActions.setIsInvalidMcaaToken({ invalid: value })
-        );
+        expect(dispatchSpy).toHaveBeenCalledWith(HcuiEstimateActions.setIsInvalidMcaaToken({ invalid: value }));
       })
     );
   });
@@ -286,5 +288,42 @@ describe('HcuiEstimatesFacade', () => {
         HcuiEstimateActions.startCreateEstimate({ estimateToCreate: estimateToCreate })
       );
     });
+  });
+
+  describe('setEstimateToCreateForCopy', () => {
+    it('should dispatch a setEstimateToCreateForCopy action', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
+      const estimateToCreate = {
+        transactionId: '1',
+        estimateViewModel: {} as Estimate,
+        generateNewProject: false,
+        projectInfo: undefined,
+        templateEstimateId: 'estimateId',
+      };
+
+      hcuiEstimatesFacade.setEstimateToCreateForCopy(estimateToCreate);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        HcuiEstimateActions.setEstimateToCreateForCopy({ estimateToCreate: estimateToCreate })
+      );
+    });
+  });
+
+  describe('copyEstimateTakeoffStatus$', () => {
+    [HcuiEstimateActions.copyEstimateTakeoffSuccess, HcuiEstimateActions.copyEstimateTakeoffFailed].forEach(
+      (actionTestData) => {
+        it('should return copyEstimateTakeoffStatus$ from state', () => {
+          const emits = [];
+          hcuiEstimatesFacade.copyEstimateTakeoffStatus$.subscribe((result) => {
+            emits.push(result);
+          });
+
+          actions$.next(actionTestData);
+
+          expect(emits[0]).toEqual(actionTestData);
+        });
+      }
+    );
   });
 });
