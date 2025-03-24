@@ -13,12 +13,13 @@ import { Store } from '@ngrx/store';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesPartialState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
+import { Actions, ofType } from '@ngrx/effects';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AssembliesFacade {
-  constructor(protected store: Store<AssembliesPartialState>) {}
+  constructor(protected store: Store<AssembliesPartialState>, private actions$: Actions,) {}
 
   selectedCategories$ = this.store.select(assembliesQuery.getSelectedCategories);
   selectedList$ = this.store.select(assembliesQuery.getSelectedList);
@@ -36,6 +37,9 @@ export class AssembliesFacade {
   splitterConfigurationForAssemblyBuilder$ = this.store.select(
     assembliesQuery.getSplitterConfigurationForAssemblyBuilder
   );
+
+  assemblyHeaderMovedSuccess$ = this.actions$.pipe(ofType(AssembliesActions.moveAssemblyHeaderSuccess));
+  isOrderedContentShown = this.store.selectSignal(assembliesQuery.getIsOrderedContentShown);
 
   setSelectedCategories(categories: ListCategories) {
     this.store.dispatch(AssembliesActions.setSelectedCategories({ categories }));
@@ -107,5 +111,13 @@ export class AssembliesFacade {
 
   saveSplitterConfiguration(config: SplitterConfig) {
     this.store.dispatch(AssembliesActions.saveSplitterConfiguration({ config }));
+  }
+
+  moveAssemblyHeader(assemblyHeaderId: string, lowerBoundId?: string, upperBoundId?: string) {
+    this.store.dispatch(AssembliesActions.moveAssemblyHeader({ assemblyHeaderId, lowerBoundId, upperBoundId }));
+  }
+
+  showOrderedContent() {
+    this.store.dispatch(AssembliesActions.showOrderedContent());
   }
 }

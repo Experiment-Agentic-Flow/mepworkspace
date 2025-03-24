@@ -57,21 +57,19 @@ export const saveAssemblyEditAssemblySucces = createAction('[Assemblies] Save As
 export const saveAssemblyItemsSuccessEditAssemblyFailure = createAction('[Assemblies] Save Assembly Items Success Edit Assembly Failure', props<{ itemsResponse: ItemsResponse }>());
 export const saveAssemblyEditAssemblySuccessItemsFailure = createAction('[Assemblies] Save Assembly Edit Assembly Success Items Failure', props<{ assembly: Assembly }>());
 
-export const addSearchItem = createAction('[Assemblies] Add Search Item', 
+export const addSearchItem = createAction('[Assemblies] Add Search Item',
   props<{ item: any }>()
 );
 
-export const addSearchedAssemblyItems = createAction('[Assemblies] Add Searched Assembly Items', 
+export const addSearchedAssemblyItems = createAction('[Assemblies] Add Searched Assembly Items',
   props<{ item: any }>()
 );
 
-export const addSearchedAssemblyItemsSuccess = createAction('[Assemblies] Add Searched Assembly Items Success', 
+export const addSearchedAssemblyItemsSuccess = createAction('[Assemblies] Add Searched Assembly Items Success',
   props<{ assemblyItems: AssemblyItemUi[] }>()
 );
 
-
-
-export const addSearchItemSuccess = createAction('[Assemblies] Add Assembly Item Success', 
+export const addSearchItemSuccess = createAction('[Assemblies] Add Assembly Item Success',
   props<{ assemblyItem: AssemblyItemUi }>()
 );
 
@@ -122,3 +120,14 @@ export const saveSplitterConfiguration = createAction(
   '[Assemblies] Save Splitter Configuration',
   props<{ config: SplitterConfig }>()
 );
+
+export const moveAssemblyHeader = createAction(
+  '[Assemblies] Move Assembly Header',
+  props<{ assemblyHeaderId: string; lowerBoundId?: string; upperBoundId?: string }>()
+);
+
+export const moveAssemblyHeaderSuccess = createAction('[Assemblies] Move Assembly Header Success');
+
+export const moveAssemblyHeaderFailure = createAction('[Assemblies] Move Assembly Header Failure');
+
+export const showOrderedContent = createAction('[Assemblies] Show ordered content');
