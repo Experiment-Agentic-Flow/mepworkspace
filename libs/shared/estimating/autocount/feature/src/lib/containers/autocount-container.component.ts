@@ -26,6 +26,8 @@ import { AutoCountReviewInGridComponent } from '../components/autocount-review-i
 import { AutocountReviewOnDrawingBottomPanelComponent } from '../components/autocount-review-on-drawing-bottom-panel/autocount-review-on-drawing-bottom-panel.component';
 import { AutoCountSearchPopupComponent } from '../components/autocount-search-popup/autocount-search-popup.component';
 
+export const AUTOCOUNT_POLL_INTERVAL_MS = 4000;
+
 @Component({
   selector: 'mep-autocount-container',
   templateUrl: './autocount-container.component.html',
@@ -40,7 +42,7 @@ export class AutoCountContainerComponent implements OnDestroy {
 
   @ViewChild(AutoCountReviewInGridComponent) autoCountReviewInGridComponent: AutoCountReviewInGridComponent;
 
-  readonly rightCanvasPanelTemplate = viewChild.required('rightCanvasPanelTemplate', { read: TemplateRef });
+  private readonly rightCanvasPanelTemplate = viewChild.required('rightCanvasPanelTemplate', { read: TemplateRef });
 
   readonly unsubscribe = new Subject<void>();
   readonly autoCountReviewInGridPopupId = 'autoCountReviewInGridPopup';
@@ -418,12 +420,14 @@ export class AutoCountContainerComponent implements OnDestroy {
     const activeDrawingUrl = computed(() => this.drawingsApi.selectedDrawing()?.pngPath);
     effect(
       () => {
-        this.autocountFacade.loadSearchResults(activeDrawingUrl());
+        const url = activeDrawingUrl();
+        if (url) {
+          this.autocountFacade.loadSearchResults(url);
+        }
       },
       { allowSignalWrites: true }
     );
 
-    const AUTOCOUNT_POLL_INTERVAL_MS = 4000;
     let reloadTimeoutId = -1;
 
     this.autocountFacade.activeDrawingSearches$.pipe(takeUntilDestroyed()).subscribe((searches) => {

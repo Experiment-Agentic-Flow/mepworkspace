@@ -1,17 +1,12 @@
 import { Component, computed, effect, EventEmitter, Output } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { combineLatest, Observable } from 'rxjs';
-import { filter, map } from 'rxjs/operators';
 import { AutocountFeatureFlags } from '../../../../../autocount-feature-flags';
 import { AutocountImageService } from '../../application-services/autocount-image.service';
 import { SearchResultService } from '../../application-services/search-result.service';
-import { StateService } from '../../application-services/state.service';
-
-export const AUTOCOUNT_POLL_INTERVAL_MS = 4000;
 
 @Component({
   selector: 'mep-autocount-side-panel',
@@ -26,9 +21,9 @@ export class AutoCountSidePanelComponent {
   @Output() repeatSearchClicked = new EventEmitter();
 
   patternDataUrls = [];
-  private drawingRotation: number;
 
   readonly searches = this.autocountFacade.activeDrawingSearches;
+
   readonly automatedSearchResults = computed(() => {
     return (
       this.searches()
@@ -36,55 +31,38 @@ export class AutoCountSidePanelComponent {
         .sort((a, b) => (a.name || '').localeCompare(b.name || '')) || []
     );
   });
+
   readonly customSearchResults = computed(() => {
     return this.searches()?.filter((search) => !Boolean(search?.isAutomated)) || [];
   });
-  doneAndRepeatableSearches$: Observable<SearchResult[]>;
-  targetDrawings$: Observable<Drawing[]>;
-  selectedSearches: SearchResult[] = [];
-  enableAISymbolSuggestion = this.featureFlagsApi.getFlagStatus(
+
+  readonly doneAndRepeatableSearches = computed(() =>
+    this.searches()?.filter((search) => search && search.isDone && search.isRepeatable)
+  );
+
+  private readonly allActiveDrawings = toSignal(this.drawingsApi.allActiveDrawings$);
+
+  readonly targetDrawings = computed(() => {
+    const selectedDrawingId = this.drawingsApi.selectedDrawing()?.id;
+    return this.allActiveDrawings().filter((d) => d.isDigitalDrawing && d.id !== selectedDrawingId);
+  });
+
+  readonly enableAISymbolSuggestion = this.featureFlagsApi.getFlagStatus(
     AutocountFeatureFlags.TruEst_LC_2DCanvas_AISymbolSuggestion
   )();
 
   constructor(
     private autocountFacade: AutocountFacade,
     private autoCountImageService: AutocountImageService,
+    private drawingsApi: DrawingsApi,
     private featureFlagsApi: FeatureFlagsApi,
-    private searchResultService: SearchResultService,
-    private stateService: StateService
+    private searchResultService: SearchResultService
   ) {
-    this.doneAndRepeatableSearches$ = this.autocountFacade.activeDrawingSearches$.pipe(
-      map((searches) => searches?.filter((search) => search && search.isDone && search.isRepeatable))
-    );
-
-    this.targetDrawings$ = combineLatest([this.stateService.activeDrawing$, this.stateService.allActiveDrawings$]).pipe(
-      filter(([activeDrawing, _]) => Boolean(activeDrawing)),
-      map(([activeDrawing, allActiveDrawings]) =>
-        allActiveDrawings.filter((d) => d.isDigitalDrawing && d.id !== activeDrawing.id)
-      )
-    );
-
-    this.stateService.activeDrawing$.pipe(takeUntilDestroyed()).subscribe((drawing) => {
-      this.drawingRotation = drawing?.rotation ?? 0;
-    });
-
     effect(() => {
       const searches = this.searches();
       if (Array.isArray(searches) && searches.length > 0) {
         searches.forEach((search) => this.generatePatternDataUrl(search, undefined));
       }
-    });
-
-    effect(() => {
-      const searches = this.searches();
-      const selectedItemsClone = [...this.selectedSearches];
-      this.selectedSearches = [];
-      selectedItemsClone.forEach((item) => {
-        const searchResult = searches.find((result) => result.searchId === item.searchId);
-        if (searchResult) {
-          this.selectedSearches.push(searchResult);
-        }
-      });
     });
   }
 
@@ -121,25 +99,16 @@ export class AutoCountSidePanelComponent {
   }
 
   async generatePatternDataUrl(search: SearchResult, subSearchId?: string) {
+    const selectedDrawing = this.drawingsApi.selectedDrawing();
+    if (!selectedDrawing) {
+      return;
+    }
+
     this.patternDataUrls[search?.searchId] = await this.autoCountImageService.generatePatternDataUrl(
       search,
       subSearchId,
-      this.drawingRotation
+      selectedDrawing.rotation
     );
-  }
-
-  onSelectionChanged(e) {
-    if (e.addedItems.length > 0) {
-      if (this.selectedSearches.findIndex((item) => item.searchId === e.addedItems[0].searchId) === -1) {
-        this.selectedSearches.push(e.addedItems[0]);
-      }
-    } else if (e.removedItems.length > 0) {
-      this.selectedSearches.forEach((item, index) => {
-        if (item.searchId === e.removedItems[0].searchId) {
-          this.selectedSearches.splice(index, 1);
-        }
-      });
-    }
   }
 
   getSearchTitle(searchResult: SearchResult) {
