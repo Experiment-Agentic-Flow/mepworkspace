@@ -23,7 +23,6 @@ export class LabEqBaseRateColumnRowComponent {
     }
   }
 
-  // tslint:disable-next-line: no-output-on-prefix
   @Output() rowUpdated = new EventEmitter<{ row: BaseRateColumnRow, fieldName: string, oldValue: string}>();
   @Output() rowDeleted = new EventEmitter<{ row: BaseRateColumnRow}>();
 

@@ -18,7 +18,6 @@ export class ConfirmModalData extends BaseModalData
 }
 
 @Component({
-  // tslint:disable-next-line: component-selector
   selector: "bs-confirm-modal",
   templateUrl: "./bs-confirm-modal.component.html",
   styleUrls: [

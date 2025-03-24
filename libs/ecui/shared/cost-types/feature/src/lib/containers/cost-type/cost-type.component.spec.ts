@@ -8,7 +8,6 @@ import { StoreModule } from '@ngrx/store';
 import { Store } from '@ngrx/store';
 import { of } from 'rxjs';
 import { CosttypesFacade } from '@hcworkspace/ecui/shared/cost-types/data-access';
-// tslint:disable-next-line: nx-enforce-module-boundaries
 import { CostTypeDto, CosttypeService } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -158,7 +157,6 @@ describe('CostTypeTableComponent', () => {
     allCostTypesOverride = [];
     allCostTypeDtos = [];
 
-    // tslint:disable: no-bitwise
     //All CostType
     let costType = new CostTypeDto();
     costType.id = '1';

@@ -122,7 +122,6 @@ export class FieldListComponent implements OnChanges {
           index = elements.length - 1;
         }
 
-        // tslint:disable-next-line: deprecation
         $(elements[index]).focus();
       }
       else if (event.key === KeyboardEventKey.ArrowDown) {
@@ -130,7 +129,6 @@ export class FieldListComponent implements OnChanges {
         if (index >= elements.length) {
           index = 0;
         }
-        // tslint:disable-next-line: deprecation
         $(elements[index]).focus();
       }
     }
