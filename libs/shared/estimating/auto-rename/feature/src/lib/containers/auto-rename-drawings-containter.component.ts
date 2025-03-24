@@ -1,6 +1,5 @@
-import { Component, effect, OnDestroy, TemplateRef, viewChild } from '@angular/core';
-
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { Component, effect, OnDestroy, TemplateRef, ViewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   AutoRenameDrawingsContainerFacade,
   AutoRenameSnapshotSelectionPanelFacade,
@@ -28,7 +27,7 @@ export class AutoRenameDrawingsContainerComponent implements OnDestroy {
     )
   );
 
-  readonly rightCanvasPanelTemplate = viewChild.required('rightCanvasPanelTemplate', { read: TemplateRef });
+  @ViewChild('rightCanvasPanelTemplate') rightCanvasPanelTemplate: TemplateRef<any>;
 
   constructor(
     private autoRenameDrawingsContainerFacade: AutoRenameDrawingsContainerFacade,
@@ -65,10 +64,10 @@ export class AutoRenameDrawingsContainerComponent implements OnDestroy {
           this.sharedGraphicalTakeoffApi.setRightCanvasPanel({
             id: autoRenameCanvasPanelId,
             title: this.translocoService.translate('sharedAutoRenameFeature.autoRenameSnapshotSelectionPanel.title'),
-            templateRef: this.rightCanvasPanelTemplate(),
+            templateRef: this.rightCanvasPanelTemplate,
             onClose: () => {
               if (this.autoRenameDrawingsContainerFacade.isSnapshotSelectionPanelOpen()) {
-                this.autoRenameDrawingsContainerFacade.cancelled();
+                this.autoRenameDrawingsContainerFacade.snapshotSelectionPanelClosed();
               }
             },
           });
