@@ -9,7 +9,8 @@ describe('TestGridComponent', () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      declarations: [WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate, TestGridComponent]
+      declarations: [WjFlexGrid, WjFlexGridColumn, WjFlexGridCellTemplate],
+      imports: [TestGridComponent]
     }).compileComponents();
   });
 

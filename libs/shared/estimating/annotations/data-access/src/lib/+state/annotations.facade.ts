@@ -282,7 +282,9 @@ export class AnnotationsFacade {
   }
 
   updateAnnotationsScale(drawingId: string, scaleMultiplierRatio: number) {
-    this.store.dispatch(AnnotationActions.updateAnnotationScale(drawingId, scaleMultiplierRatio));
+    if (scaleMultiplierRatio && isFinite(scaleMultiplierRatio) && scaleMultiplierRatio !== 1) {
+      this.store.dispatch(AnnotationActions.updateAnnotationScale(drawingId, scaleMultiplierRatio));
+    }
   }
 
   setSelectedAnnotations(annotationIds: string[], isExternal: boolean = false) {

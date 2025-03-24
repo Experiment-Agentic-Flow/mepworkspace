@@ -2074,6 +2074,8 @@ export class EstimateItem extends EstimateItemBase {
             allowed = false;
           else if (fieldName == EstimateItem.nameof("createdOn") || fieldName == EstimateItem.nameof("lastModifiedOn")) 
             allowed = false;
+          else if (fieldName === EstimateItem.nameof("isActive")) 
+            allowed = false;
         }
 
     return allowed;

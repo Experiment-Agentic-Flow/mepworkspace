@@ -9,6 +9,7 @@ import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import {
   CanvasSettings,
+  defaultData,
   KeyboardShortcuts,
   SegmentLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
@@ -28,7 +29,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   allActiveDrawings$ = this.drawingsFacade.allActiveDrawings$;
   currentActiveDrawings$ = this.drawingsFacade.currentActiveDrawings$;
   canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
-    map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
+    map((userSettings) => this.ensureCanvasSettings(userSettings?.canvasSettings))
   );
   canvasSettings = toSignal(this.canvasSettings$);
 
@@ -96,4 +97,13 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   linkAnnotationGroup() {
     throw new Error('linkAnnotationGroup is not implemented');
   }
+
+  ensureCanvasSettings(canvasSettings: CanvasSettings): CanvasSettings {
+    if ( ! canvasSettings) {
+      canvasSettings = defaultData.canvasSettings;
+    } else if ( ! canvasSettings.polarSettings) {
+      canvasSettings.polarSettings = defaultData.canvasSettings.polarSettings;
+    }
+    return canvasSettings;
+  }  
 }

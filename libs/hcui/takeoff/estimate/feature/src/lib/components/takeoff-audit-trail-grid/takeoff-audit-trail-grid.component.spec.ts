@@ -6,7 +6,7 @@ import { AssemblyType, Catalog, ItemMeasureType } from '@hcworkspace/data-models
 import { ContentViewType } from '@hcworkspace/hcui/shared/ui';
 import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
-import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -28,6 +28,8 @@ import { UnableToEditAssemblyPopup } from '../unable-to-edit-assembly-pop-up/una
 import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-audit-trail-grid-column-definition';
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
+import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
 
 describe('TakeoffAuditTrailGridComponent', () => {
   const getMockGridOptions = () => {
@@ -72,7 +74,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
   @Directive({
     selector: '[mepSpinner]',
     standalone: false,
-  })
+    })
   class MepSpinnerDirectiveStub {
     @Input() mepSpinner;
     @Input() mepSpinnerSize;
@@ -88,6 +90,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
   let estimatesApi: EstimatesApi;
   let selectedItemsSignalService: SelectedItemsSignalService;
   let graphicalTakeoffFacade: GraphicalTakeoffFacade;
+  let hcuiWbsApi: HcuiWbsApi;
+  let takeoffWbsBuilderService: TakeoffWbsBuilderService;
 
   beforeEach(() => {
     const stateServiceStub = {
@@ -203,6 +207,14 @@ describe('TakeoffAuditTrailGridComponent', () => {
     selectedItemsSignalService = MockService(SelectedItemsSignalService);
     spyOnAllFunctions(selectedItemsSignalService);
 
+    hcuiWbsApi = MockService(HcuiWbsApi, {
+      setSelectedTags: jest.fn(),
+    });
+
+    takeoffWbsBuilderService = MockService(TakeoffWbsBuilderService, {
+      getWbsTagsForLineItems: jest.fn(),
+    });
+
     graphicalTakeoffFacade = MockService(GraphicalTakeoffFacade);
     spyOnAllFunctions(graphicalTakeoffFacade);
     graphicalTakeoffFacade.updateTakeoffSuccess$ = EMPTY;
@@ -240,6 +252,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
         { provide: AuthenticateApi, useValue: authenticateApi },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: SelectedItemsSignalService, useValue: selectedItemsSignalService },
+        { provide: HcuiWbsApi, useValue: hcuiWbsApi },
+        { provide: TakeoffWbsBuilderService, useValue: takeoffWbsBuilderService },
       ],
     })
       .overrideComponent(TakeoffAuditTrailGridComponent, {
@@ -1007,13 +1021,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   describe('Expand Row', () => {
-    it('should configure the master detail template if isExpandAssembliesEnabled is true ', () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-        if (arg === FeatureFlags.TruEst_ExpandAssemblies) {
-          return signal(true);
-        }
-        return signal(true);
-      });
+    it('should configure the master detail template', () => {      
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.isAlive = true;
@@ -1021,31 +1029,10 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       expect(component.gridOptions.masterDetail.template).toEqual('expandedRowTemplate');
     });
-
-    it('should not configure the master detail template if isExpandAssembliesEnabled is false ', () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-        if (arg === FeatureFlags.TruEst_ExpandAssemblies) {
-          return signal(false);
-        }
-        return signal(true);
-      });
-      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
-      const component = fixture.componentInstance;
-      component.isAlive = true;
-      fixture.detectChanges();
-
-      expect(component.gridOptions.masterDetail).toBeUndefined();
-    });
   });
 
   describe('onRowPrepared', () => {
-    it('should hide the expand arrow if not an assembly or a typical and isExpandAssembliesEnabled is true', () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-        if (arg === FeatureFlags.TruEst_ExpandAssemblies) {
-          return signal(true);
-        }
-        return signal(true);
-      });
+    it('should hide the expand arrow if not an assembly or a typical', () => {      
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.isAlive = true;
@@ -1069,13 +1056,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(event.rowElement.querySelector).toHaveBeenCalledWith('.dx-command-expand');
     });
 
-    it('should show the expand arrow if an assembly and isExpandAssembliesEnabled is true', () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-        if (arg === FeatureFlags.TruEst_ExpandAssemblies) {
-          return signal(true);
-        }
-        return signal(true);
-      });
+    it('should show the expand arrow if an assembly', () => {      
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.isAlive = true;
@@ -1099,13 +1080,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(event.rowElement.querySelector).not.toHaveBeenCalled();
     });
 
-    it('should show the expand arrow if a typical and isExpandAssembliesEnabled is true', () => {
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
-        if (arg === FeatureFlags.TruEst_ExpandAssemblies) {
-          return signal(true);
-        }
-        return signal(true);
-      });
+    it('should show the expand arrow if a typical', () => {     
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.isAlive = true;
@@ -1230,6 +1205,100 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   describe('onEditingStart', () => {
+    describe('TruEst_DEV_ImproveWBS_TakeoffPanel', () => {
+      it('should set treeId and treeName in selected tags state when editing starts for wbs column and FF is true', () => {
+        const stateService = TestBed.inject(StateService);
+        jest.spyOn(stateService, 'estimateWbsTrees$', 'get').mockReturnValue(
+          of([
+            {
+              id: 'testTreeId2',
+              name: 'WorkBreakdown2',
+              color: 'blue',
+            } as WorkBreakdownTree,
+          ])
+        );
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+          if (arg === FeatureFlags.TruEst_DEV_ImproveWBS_TakeoffPanel) {
+            return signal(true);
+          }
+          return signal(false);
+        });
+        const hcuiWbsApiSpy = jest.spyOn(hcuiWbsApi, 'setSelectedTags');
+        const takeoffWbsBuilderServiceSpy = jest
+          .spyOn(takeoffWbsBuilderService, 'getWbsTagsForLineItems')
+          .mockReturnValue([{ treeId: 'testTreeId2', treeName: 'workBreakdown2' } as WbsNodeExtended]);
+
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        fixture.detectChanges();
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
+        const editingEvent = {
+          column: { dataField: 'workBreakdown2' },
+          data: { wbsMetadata: { workBreakdown2: { treeId: 'testTreeId2', forestId: '456' } }, workBreakdown2: '1234' },
+        } as any;
+
+        mepGrid.gridOptions.onEditingStart(editingEvent);
+
+        expect(takeoffWbsBuilderServiceSpy).toHaveBeenCalledWith(
+          [{ wbsMetadata: { workBreakdown2: { treeId: 'testTreeId2', forestId: '456' } }, workBreakdown2: '1234' }],
+          [
+            {
+              id: 'testTreeId2',
+              name: 'WorkBreakdown2',
+              color: 'blue',
+            } as WorkBreakdownTree,
+          ]
+        );
+
+        expect(hcuiWbsApiSpy).toHaveBeenCalledWith([{ treeId: 'testTreeId2', treeName: 'workBreakdown2' }]);
+      });
+
+      it('should not set treeId and treeName in selected tags state when editing starts for wbs column and FF is false', () => {
+        const hcuiWbsApiSpy = jest.spyOn(hcuiWbsApi, 'setSelectedTags');
+        const takeoffWbsBuilderServiceSpy = jest.spyOn(takeoffWbsBuilderService, 'getWbsTagsForLineItems');
+
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        fixture.detectChanges();
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
+        const editingEvent = {
+          column: { dataField: 'workBreakdown2' },
+          data: { wbsMetadata: { workBreakdown2: { treeId: 'testTreeId2', forestId: '456' } }, workBreakdown2: '1234' },
+        } as any;
+
+        mepGrid.gridOptions.onEditingStart(editingEvent);
+
+        expect(takeoffWbsBuilderServiceSpy).not.toHaveBeenCalled();
+        expect(hcuiWbsApiSpy).not.toHaveBeenCalled();
+      });
+
+      it('should not set treeId and treeName in selected tags state when editing starts for non wbs column', () => {
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+          if (arg === FeatureFlags.TruEst_DEV_ImproveWBS_TakeoffPanel) {
+            return signal(true);
+          }
+          return signal(false);
+        });
+        const hcuiWbsApiSpy = jest.spyOn(hcuiWbsApi, 'setSelectedTags');
+        const takeoffWbsBuilderServiceSpy = jest.spyOn(takeoffWbsBuilderService, 'getWbsTagsForLineItems');
+
+        const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+        fixture.detectChanges();
+
+        const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent))
+          .componentInstance as MEPGridComponent;
+        const editingEvent = {
+          column: { dataField: 'count' },
+        } as any;
+
+        mepGrid.gridOptions.onEditingStart(editingEvent);
+
+        expect(takeoffWbsBuilderServiceSpy).not.toHaveBeenCalled();
+        expect(hcuiWbsApiSpy).not.toHaveBeenCalled();
+      });
+    });
     it('should cancel discount multiplier edit when is typical item', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       fixture.detectChanges();

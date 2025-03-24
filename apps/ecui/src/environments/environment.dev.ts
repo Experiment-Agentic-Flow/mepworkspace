@@ -13,8 +13,6 @@ export const environment = {
   consumerKey: '8ca04dc6-a1cb-4942-b751-c4543e5bd9b9',
   productId: '92295166-2d31-4d61-a8df-c3d62793c311',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
-  takeoffURI: 'https://dev-services.trimbleplatform.ninja/takeoffs/v2/takeoff',
-  batchTakeoffURI: 'https://dev-services.trimbleplatform.ninja/takeoffs/v2/batchtakeoff',
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
   projectURI: 'https://dev-services.trimbleplatform.ninja/projects',
   costLibraryURI: 'https://dev-services.trimbleplatform.ninja/costlibraries',

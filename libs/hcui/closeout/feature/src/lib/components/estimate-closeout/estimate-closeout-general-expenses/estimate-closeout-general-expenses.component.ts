@@ -1,7 +1,6 @@
 import { cloneDeep } from 'lodash';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { CloseoutFacade, GeneralExpensePayloadModel } from '@hcworkspace/hcui/closeout/data-access';
-import { CloseoutStateService } from '../../../application-services/closeout-state.service';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Observable } from 'rxjs';
 import { combineLatest } from 'rxjs';
@@ -9,8 +8,8 @@ import { diff } from 'deep-object-diff';
 import { filter } from 'rxjs/operators';
 import { getCurrencySymbol } from '@angular/common';
 import { map, take, takeWhile } from 'rxjs/operators';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { aptrinsicEvents } from '../../../aptrinsic/aptrinsic-events';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
   selector: 'mep-estimate-closeout-general-expenses',
@@ -19,7 +18,7 @@ import { aptrinsicEvents } from '../../../aptrinsic/aptrinsic-events';
   standalone: false
 })
 export class EstimateCloseoutGeneralExpensesComponent implements OnInit, OnDestroy {
-  currency$ = this.stateService.currency$;
+  currency$ = this.estimatesApi.currency$;
   currencySymbol$: Observable<string>;
 
   alive = true;
@@ -33,10 +32,9 @@ export class EstimateCloseoutGeneralExpensesComponent implements OnInit, OnDestr
   value: number;
 
   constructor(
-    private stateService: CloseoutStateService,
     private closeoutFacade: CloseoutFacade,
     private aptrinsic: AptrinsicService,
-    private estimatesFacade: HcuiEstimatesFacade
+    private estimatesApi: EstimatesApi
   ) {}
 
   ngOnInit() {
@@ -59,7 +57,7 @@ export class EstimateCloseoutGeneralExpensesComponent implements OnInit, OnDestr
         this.expenseState = generalExpenses;
       });
 
-    this.estimatesFacade.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {
+    this.estimatesApi.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {
       this.estimateId = selectedEstimate.id;
     });
   }

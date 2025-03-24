@@ -3,5 +3,12 @@
     "name": "Baugruppenname",
     "path": "Ordnerpfad"
   },
-  "providerName": "Baugruppenbibliothek"
+  "designationColumns": {
+    "name": "[Name]",
+    "path": "[Folder Path]"
+  },
+  "providerName": "Baugruppenbibliothek",
+  "designationProviderName": "[Name]",
+  "beginYourSearchTextTitle": "[Select a List]",
+  "beginYourSearchTextMessage": "[Select a list on the left to see your designations]"
 }

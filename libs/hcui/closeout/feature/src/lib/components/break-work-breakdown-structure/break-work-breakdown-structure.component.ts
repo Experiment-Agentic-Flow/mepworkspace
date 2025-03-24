@@ -12,8 +12,8 @@ import DataSource from 'devextreme/data/data_source';
 import { Observable, Subject } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
 import { cloneDeep } from 'lodash';
-import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 
 @Component({
   selector: 'mep-break-work-breakdown-structure',
@@ -45,7 +45,7 @@ export class BreakWorkBreakdownStructureComponent implements OnInit, OnDestroy {
 
   constructor(
     private closeoutFacade: CloseoutFacade,
-    private stateService: CloseoutStateService
+    private hcuiEstimatesApi: HcuiEstimatesApi
   ) {}
 
   ngOnInit() {
@@ -71,7 +71,7 @@ export class BreakWorkBreakdownStructureComponent implements OnInit, OnDestroy {
       this.selectedBreakdown = data.selectedBreakdown;
     });
 
-    this.stateService.estimateWbsTreeList$.pipe(takeUntil(this.unsubscribe$)).subscribe((wbsTreeList) => {
+    this.hcuiEstimatesApi.estimateWbsTreeList$.pipe(takeUntil(this.unsubscribe$)).subscribe((wbsTreeList) => {
       this.workBreakdownTrees = wbsTreeList;
     });
   }

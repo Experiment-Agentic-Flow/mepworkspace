@@ -1,35 +1,78 @@
 import { Routes } from '@angular/router';
+import { LoginComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import {
-  MepAuthenticateGuard,
-  MepLoginAuthenticateGuard,
-} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
+  canActivateWithValidAuthentication,
+  LogoutComponent,
+} from '@hcworkspace/shared-platform-mep-authenticate-feature';
+import { canActivateWithValidSelectedCustomerRegionAndAcceptedTerms } from '@hcworkspace/shared/application/guard/feature';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
-import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
-import { AccessGuard } from '@hcworkspace/shared/application/guard/data-access';
-import { FeatureFlagGuard } from '@hcworkspace/shared/legacy/utils-common';
-import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
-import {
-  MaterialsComponent,
-  HvacProjectsComponent,
-  ShellComponent,
-  UnderConstructionComponent,
-  StandardsComponent,
-} from '@hcworkspace/shared/hvac/standards/feature';
 import { UserSettingsComponent } from '@hcworkspace/shared/hvac/hvac-settings/feature';
-import { menuType } from './menu/menu-type';
-import { ProjectsResolverService } from '@hcworkspace/shared/platform/projects/feature';
 import { ProjectIdGuard, ShopGuard } from '@hcworkspace/shared/hvac/standards/data-access';
+import {
+  HvacProjectsComponent,
+  MaterialsComponent,
+  ShellComponent,
+  StandardsComponent,
+  UnderConstructionComponent,
+} from '@hcworkspace/shared/hvac/standards/feature';
+import { canActivateWithFeatureFlag } from '@hcworkspace/shared/legacy/utils-common';
+import { CustomerResolverService, MepCustomerComponent } from '@hcworkspace/shared/platform/mep-license/feature';
+import { ProjectsResolverService } from '@hcworkspace/shared/platform/projects/feature';
+import { RedirectComponent } from '@hcworkspace/shared/utilities/routing';
+import { menuType } from './menu/menu-type';
 
 export const routes: Routes = [
-  { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
-  { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
-  { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
+  {
+    path: 'externalRedirect',
+    component: RedirectComponent,
+    data: {
+      breadcrumb: { skip: true },
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      },
+      isSidebarShown: false,
+    },
+  },
+  {
+    path: 'login',
+    component: LoginComponent,
+    data: {
+      breadcrumb: { skip: true },
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      },
+      isSidebarShown: false,
+    },
+  },
+  {
+    path: 'login/:code',
+    component: LoginComponent,
+    data: {
+      breadcrumb: { skip: true },
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      },
+      isSidebarShown: false,
+    },
+  },
   { path: '', redirectTo: 'home', pathMatch: 'full' },
   {
     path: 'home',
     component: ShellComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard],
+    canActivate: [
+      canActivateWithValidAuthentication,
+      canActivateWithValidSelectedCustomerRegionAndAcceptedTerms,
+      canActivateWithFeatureFlag,
+    ],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -37,7 +80,11 @@ export const routes: Routes = [
         isGainsightHidden: true,
         isUserSettingsHidden: false,
       } as TopBarElements,
-      featureFlagGuard: { name: 'CSUI_ShowSiteUnderConstruction', redirectTo: 'underconstruction', useDefaultRedirect: false },
+      featureFlagGuard: {
+        name: 'CSUI_ShowSiteUnderConstruction',
+        redirectTo: 'underconstruction',
+        useDefaultRedirect: false,
+      },
       menuType: menuType.home,
       //menuItemIds: ['menuCompanyHVAC'], The menu item ids is disabled since the user cannot navigate from the menu to the home page (since parent items cannot be navigated to)
     },
@@ -45,7 +92,12 @@ export const routes: Routes = [
   {
     path: 'materials',
     component: MaterialsComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, ShopGuard],
+    canActivate: [
+      canActivateWithValidAuthentication,
+      canActivateWithValidSelectedCustomerRegionAndAcceptedTerms,
+      canActivateWithFeatureFlag,
+      ShopGuard,
+    ],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -53,7 +105,11 @@ export const routes: Routes = [
         isGainsightHidden: true,
         isUserSettingsHidden: false,
       } as TopBarElements,
-      featureFlagGuard: { name: 'CSUI_ShowSiteUnderConstruction', redirectTo: 'underconstruction', useDefaultRedirect: false },
+      featureFlagGuard: {
+        name: 'CSUI_ShowSiteUnderConstruction',
+        redirectTo: 'underconstruction',
+        useDefaultRedirect: false,
+      },
       menuType: menuType.home,
       menuItemIds: ['menuMaterials'],
     },
@@ -61,7 +117,12 @@ export const routes: Routes = [
   {
     path: 'standards',
     component: StandardsComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, ShopGuard],
+    canActivate: [
+      canActivateWithValidAuthentication,
+      canActivateWithValidSelectedCustomerRegionAndAcceptedTerms,
+      canActivateWithFeatureFlag,
+      ShopGuard,
+    ],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -69,7 +130,11 @@ export const routes: Routes = [
         isGainsightHidden: true,
         isUserSettingsHidden: false,
       } as TopBarElements,
-      featureFlagGuard: { name: 'CSUI_ShowSiteUnderConstruction', redirectTo: 'underconstruction', useDefaultRedirect: false },
+      featureFlagGuard: {
+        name: 'CSUI_ShowSiteUnderConstruction',
+        redirectTo: 'underconstruction',
+        useDefaultRedirect: false,
+      },
       menuType: menuType.home,
       menuItemIds: ['menuStandards'],
     },
@@ -77,7 +142,12 @@ export const routes: Routes = [
   {
     path: 'projects',
     component: HvacProjectsComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, ShopGuard],
+    canActivate: [
+      canActivateWithValidAuthentication,
+      canActivateWithValidSelectedCustomerRegionAndAcceptedTerms,
+      canActivateWithFeatureFlag,
+      ShopGuard,
+    ],
     resolve: { data: ProjectsResolverService },
     data: {
       topBarElements: {
@@ -86,7 +156,11 @@ export const routes: Routes = [
         isGainsightHidden: true,
         isUserSettingsHidden: false,
       } as TopBarElements,
-      featureFlagGuard: { name: 'CSUI_ShowSiteUnderConstruction', redirectTo: 'underconstruction', useDefaultRedirect: false },
+      featureFlagGuard: {
+        name: 'CSUI_ShowSiteUnderConstruction',
+        redirectTo: 'underconstruction',
+        useDefaultRedirect: false,
+      },
       menuType: menuType.home,
       menuItemIds: ['menuProjects'],
     },
@@ -94,7 +168,13 @@ export const routes: Routes = [
   {
     path: 'projects/:projectId/standards',
     component: StandardsComponent,
-    canActivate: [MepAuthenticateGuard, AccessGuard, FeatureFlagGuard, ShopGuard, ProjectIdGuard],
+    canActivate: [
+      canActivateWithValidAuthentication,
+      canActivateWithValidSelectedCustomerRegionAndAcceptedTerms,
+      canActivateWithFeatureFlag,
+      ShopGuard,
+      ProjectIdGuard,
+    ],
     data: {
       topBarElements: {
         isToggleAndTitleHidden: false,
@@ -102,7 +182,11 @@ export const routes: Routes = [
         isGainsightHidden: true,
         isUserSettingsHidden: false,
       } as TopBarElements,
-      featureFlagGuard: { name: 'CSUI_ShowSiteUnderConstruction', redirectTo: 'underconstruction', useDefaultRedirect: false },
+      featureFlagGuard: {
+        name: 'CSUI_ShowSiteUnderConstruction',
+        redirectTo: 'underconstruction',
+        useDefaultRedirect: false,
+      },
       menuType: menuType.home,
       menuItemIds: ['menuProjects'],
     },
@@ -148,7 +232,7 @@ export const routes: Routes = [
   },
   {
     path: 'customers',
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [canActivateWithValidAuthentication],
     component: MepCustomerComponent,
     data: {
       topBarElements: {
@@ -163,7 +247,7 @@ export const routes: Routes = [
   },
   {
     path: 'region',
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [canActivateWithValidAuthentication],
     loadChildren: () =>
       import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
     data: {
@@ -178,7 +262,7 @@ export const routes: Routes = [
   },
   {
     path: 'usersettings',
-    canActivate: [MepAuthenticateGuard, FeatureFlagGuard],
+    canActivate: [canActivateWithValidAuthentication, canActivateWithFeatureFlag],
     component: UserSettingsComponent,
     data: {
       topBarElements: {
@@ -188,7 +272,11 @@ export const routes: Routes = [
         isUserSettingsHidden: true,
       } as TopBarElements,
       isSidebarShown: false,
-      featureFlagGuard: { name: 'CSUI_ShowSiteUnderConstruction', redirectTo: 'underconstruction', useDefaultRedirect: false },
+      featureFlagGuard: {
+        name: 'CSUI_ShowSiteUnderConstruction',
+        redirectTo: 'underconstruction',
+        useDefaultRedirect: false,
+      },
     },
   },
   {
@@ -203,7 +291,6 @@ export const routes: Routes = [
         isUserSettingsHidden: false,
       } as TopBarElements,
       isSidebarShown: false,
-    }
+    },
   },
 ];
-

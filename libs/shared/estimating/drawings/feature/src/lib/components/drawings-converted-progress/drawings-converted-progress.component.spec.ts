@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { DxPopupModule } from 'devextreme-angular';
-import { MockModule } from 'ng-mocks';
+import { DxPopupComponent } from 'devextreme-angular';
+import { MockComponent } from 'ng-mocks';
 import { DrawingsConvertedProgressComponent } from './drawings-converted-progress.component';
 
 describe('DrawingsConvertedProgressComponent', () => {
@@ -10,7 +10,7 @@ describe('DrawingsConvertedProgressComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [DrawingsConvertedProgressComponent],
+      declarations: [DrawingsConvertedProgressComponent, MockComponent(DxPopupComponent)],
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -19,7 +19,6 @@ describe('DrawingsConvertedProgressComponent', () => {
             defaultLang: 'en',
           },
         }),
-        MockModule(DxPopupModule),
       ],
       providers: [],
     }).compileComponents();
