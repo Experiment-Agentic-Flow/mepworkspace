@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SliderPanelComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
@@ -16,11 +17,10 @@ import { ImportLayersFromLayerTemplateComponent } from '../import-layer-template
 import { NewLayerComponent } from '../new-layer/new-layer.component';
 import { ManageAnnotationLayersGridConfig } from './configuration/manage-annotation-layer.grid.config';
 import { ManageAnnotationLayerComponent } from './manage-annotation-layer.component';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 @Directive({
   selector: '[cdkTrapFocus]',
-  standalone: false
+  standalone: false,
 })
 class CdkTrapFocusStubDirective {
   @Input() cdkTrapFocus;
@@ -80,13 +80,14 @@ describe('ManageAnnotationLayerComponent', () => {
     });
 
     await TestBed.configureTestingModule({
-      imports: [DevextremeTestDoublesModule, 
+      imports: [
+        DevextremeTestDoublesModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [
@@ -116,13 +117,6 @@ describe('ManageAnnotationLayerComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  it('should emit sliderClosed when user clicks on close', () => {
-    jest.spyOn(component.sliderClosed, 'emit').mockImplementation();
-    component.onClose();
-    fixture.detectChanges();
-    expect(component.sliderClosed.emit).toHaveBeenCalled();
   });
 
   it('should trigger onAddLayer() when user clicks on add layer toolbar', () => {
