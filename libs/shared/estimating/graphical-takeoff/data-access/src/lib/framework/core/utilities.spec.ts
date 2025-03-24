@@ -1520,4 +1520,21 @@ describe('Utilities', () => {
       });
     });
   });
+
+  describe('clearSelection()', () => {
+    it('should clear the active selection', () => {
+      const utilities = TestBed.inject(Utilities);
+      const activeSelectionGroupId = 'activeSelectionGroupId';
+      ActiveCanvas.activeSelectionGroupId = activeSelectionGroupId;
+
+      const mockObjects = [] as any;
+
+      jest.spyOn(Selector, 'getObjectGroup').mockReturnValue(mockObjects);
+
+      utilities.clearSelection();
+
+      expect(ActiveCanvas.activeSelectionGroupId).toBe('');
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+    });
+  });
 });

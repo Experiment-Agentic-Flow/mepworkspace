@@ -7,6 +7,7 @@ import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MockComponent, MockService } from 'ng-mocks';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { SubquoteComponent } from '../subquote/subquote.component';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 class SubContractorMock implements SubContractor {
   id: string;
@@ -28,20 +29,20 @@ describe('SubquotelistComponent', () => {
   let component: SubquotelistComponent;
   let fixture: ComponentFixture<SubquotelistComponent>;
   let closeoutFacadeStub: CloseoutFacade;
-  let estimatesFacadeStub: HcuiEstimatesFacade;
+  let estimatesApi: EstimatesApi;
 
   beforeEach(() => {
     closeoutFacadeStub = MockService(CloseoutFacade);
     spyOnAllFunctions(closeoutFacadeStub);
 
-    estimatesFacadeStub = MockService(HcuiEstimatesFacade);
-    estimatesFacadeStub.selectedEstimate$ = NEVER;
+    estimatesApi = MockService(EstimatesApi);
+    estimatesApi.selectedEstimate$ = NEVER;
 
     TestBed.configureTestingModule({
       declarations: [SubquotelistComponent, MockComponent(SubquoteComponent)],
       providers: [
         { provide: CloseoutFacade, useValue: closeoutFacadeStub },
-        { provide: HcuiEstimatesFacade, useValue: estimatesFacadeStub },
+        { provide: EstimatesApi, useValue: estimatesApi },
       ],
     }).compileComponents();
 
@@ -62,7 +63,7 @@ describe('SubquotelistComponent', () => {
       const testEstimate = <any>{
         version: testCase.estimateVersion,
       };
-      estimatesFacadeStub.selectedEstimate$ = of(testEstimate);
+      estimatesApi.selectedEstimate$ = of(testEstimate);
 
       const fixture = TestBed.createComponent(SubquotelistComponent);
       const component = fixture.componentInstance;
@@ -73,7 +74,7 @@ describe('SubquotelistComponent', () => {
   });
 
   it('should set isV2Estimate to false if selectedEstimate is undefined', () => {
-    estimatesFacadeStub.selectedEstimate$ = of(undefined);
+    estimatesApi.selectedEstimate$ = of(undefined);
 
     const fixture = TestBed.createComponent(SubquotelistComponent);
     const component = fixture.componentInstance;

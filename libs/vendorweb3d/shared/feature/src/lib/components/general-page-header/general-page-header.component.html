@@ -10,8 +10,9 @@
       <ng-container *ngIf="hasExtendedAccess && isNotProduction">
         <mep-navbar-icon></mep-navbar-icon>
       </ng-container>
-      <div id="download-icon" class="list-icon" (click)="hasExtendedAccess ? openDownloadsPopup() : openSingInPopup()">
+      <div class="list-icon" (click)="hasExtendedAccess ? openDownloadsPopup() : openSingInPopup()">
         <img
+          id="download-icon"
           [src]="
             hasExtendedAccess
               ? '/assets/images/icons/downloadable-list-icon.svg'
@@ -26,7 +27,7 @@
           [position]="{
             my: 'center',
             at: 'bottom',
-            offset: '-6 10',
+            offset: '0 10',
           }"
           [hideOnOutsideClick]="false"
         >

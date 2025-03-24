@@ -37,6 +37,17 @@
             }
         }
     },
-    "distributionboard": {},
+    "distributionboard": {
+        "navigation": {
+            "protection": {
+                "visible": false
+            }
+        },
+        "circuitList": {
+            "protectiveDevice": {
+                "visible": false
+            }
+        }
+    },
     "load": {}
 }

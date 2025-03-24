@@ -5,12 +5,8 @@
   display: flex;
   gap: 8px;
 
-  &.downloadHistory {
+  &.download-history, &.download-list {
     justify-content: end;
-  }
-
-  &.downloadList {
-    justify-content: space-between;
   }
 
   .downloading-container {
