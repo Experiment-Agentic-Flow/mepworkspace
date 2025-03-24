@@ -55,7 +55,7 @@ describe('ColumnFactory', () => {
       },
       {
         caption: 'installType',
-        dataField: 'itemProps.installType',
+        dataField: 'itemProps.installationType',
         expectedHeading: 'Installation Type',
       },
       {
