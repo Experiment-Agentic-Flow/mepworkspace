@@ -6,6 +6,7 @@ import { Observable, of } from 'rxjs';
 import { EstimatesConfig } from '../config/estimates.config';
 import { Guid } from 'guid-typescript';
 import { COPYJOB_ORCHESTRATOR_URI_BASE, ESTIMATE_DATA_BASE_URI } from '@hcworkspace/shared/estimating/estimates/tokens';
+import { EstimateToCreate } from '@hcworkspace/hcui/estimates/model';
 
 @Injectable({
   providedIn: 'root',
@@ -121,7 +122,7 @@ export class EstimateDataService {
     );
   }
 
-  copyEstimate(estimateToCreate: any): Observable<void> {
+  copyEstimate(estimateToCreate: EstimateToCreate): Observable<void> {
     const estimate = estimateToCreate.estimateViewModel;
     const customerForestId = estimateToCreate.customerForest;
 

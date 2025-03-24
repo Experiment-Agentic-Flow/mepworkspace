@@ -270,7 +270,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
 
   hubError$ = createEffect(() =>
     this.actionsHub$.pipe(
-      ofType(signalrError), // si el error es de signalr
+      ofType(signalrError),
       filter((action) => action.hubName == this.hubName()),
       withLatestFrom(this.estimatesFacade.estimateToCreate$),
       map(([status, estimateToCreate]) => {
@@ -365,7 +365,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
         this.toastService.success(this.translocoService.translate('mepEstimates.estimates.copyEstimateSuccess'));
 
         return [
-          ngrxSignalr.stopSignalRHub(hub), // this dispatches signalrDisconnected\
+          ngrxSignalr.stopSignalRHub(hub), // this dispatches signalrDisconnected
           HcuiEstimateActions.clearEstimateToCreate(),
           HcuiEstimateActions.copyEstimateTakeoffSuccess(),
         ];

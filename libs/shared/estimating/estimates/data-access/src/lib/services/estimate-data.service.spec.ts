@@ -7,6 +7,7 @@ import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 import { EstimatesConfig } from '../config/estimates.config';
 import { EstimateDataService } from './estimate-data.service';
 import { COPYJOB_ORCHESTRATOR_URI_BASE, ESTIMATE_DATA_BASE_URI } from '@hcworkspace/shared/estimating/estimates/tokens';
+import { EstimateToCreate } from '@hcworkspace/hcui/estimates/model';
 
 describe('EstimateDataService', () => {
   let httpTestingController: HttpTestingController;
@@ -476,15 +477,22 @@ describe('EstimateDataService', () => {
       const subject = TestBed.inject(EstimateDataService);
       const estimateDataUri = TestBed.inject(ESTIMATE_DATA_BASE_URI);
 
-      const estimate = { id: 'estimateId', name: 'copy estimate', industry: 'Electrical', region: 'US' } as Estimate;
-      const customerForestId = 'customerForestId';
-      subject.copyEstimate(estimate, customerForestId).subscribe();
+      const estimateToCreate = {
+        transactionId: 'transactionId',
+        generateNewProject: false,
+        withTakeoff: true,
+        estimateViewModel: { id: 'estimateId', name: 'copy estimate', industry: 'Electrical', region: 'US' },
+        customerForest: 'customerForestId',
+      } as EstimateToCreate;
+      
+      subject.copyEstimate(estimateToCreate).subscribe();
 
       const requestResult = httpTestingController.expectOne(estimateDataUri + '/estimateorchestrator/copy');
       expect(requestResult.request.method).toEqual('POST');
       expect(requestResult.request.body.correlationId).toBeDefined();
       expect(requestResult.request.body.templateEstimateId).toEqual('estimateId');
       expect(requestResult.request.body.customerForestId).toEqual('customerForestId');
+      expect(requestResult.request.body.options.withTakeoffs).toEqual(true);
       expect(requestResult.request.body.transactionId).toBeDefined();
       expect(requestResult.request.body.isNewProject).toEqual(false);
       expect(requestResult.request.body.newEstimate).toEqual({

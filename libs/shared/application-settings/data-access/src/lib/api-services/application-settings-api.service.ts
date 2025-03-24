@@ -1,7 +1,6 @@
-import { Injectable, Signal } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { ApplicationSettingsFacade } from '../+state/application-settings/application-settings.facade';
-import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 
 /**
  * `ApplicationSettingsApiService`
