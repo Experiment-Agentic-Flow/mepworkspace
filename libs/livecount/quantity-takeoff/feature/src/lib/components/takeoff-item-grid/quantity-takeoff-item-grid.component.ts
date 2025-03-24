@@ -879,8 +879,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       dialogWidth: '316px',
       useInnerHTML: true,
     });
-  
-    // Set the message based on conditions
+
     dialogOptions.message = this.deleteItem
       ? this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffLastElementMessage')
       : !!this.selectedRow.parentId
