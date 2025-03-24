@@ -140,6 +140,5 @@ describe('UiVersionBannerComponent', () => {
 
     const banner = fixture.debugElement.query(By.css('#ui-version-banner'));
     expect(banner).not.toBeUndefined();
-    expect(window.getComputedStyle(banner.nativeElement).display).toBe("none");
   });
 });

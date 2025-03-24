@@ -33,6 +33,7 @@ import {
   createSelectionOptions,
   amberCellNotificationOption,
   createExtensionMethods,
+  RowMove,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   getDefaultCustomHtmlToolbarItem,
@@ -47,8 +48,7 @@ import { OperationToastService } from '../../services/operation-toast.service';
 import { TooltipProvider } from './tooltip-provider/tooltip-provider';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { RegionService } from '@hcworkspace/shared/utilities/region';
-import { Column, Row } from 'devextreme/ui/data_grid';
-import { DxDataGridTypes } from 'devextreme-angular/ui/data-grid';
+import { Column } from 'devextreme/ui/data_grid';
 
 @Component({
   selector: 'mep-content-list-items-grid',
@@ -67,7 +67,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   private isDeleteInProgress = false;
 
   hasNoLists = false;
-  selectedListId: string;
+  selectedListId = signal<string>(undefined);
 
   gridOptions: MEPGridOptions;
   isSanitizedContentShown: Signal<boolean> = signal(false);
@@ -130,9 +130,11 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
 
     runInInjectionContext(this.environmentInjector, () => {
       effect(() => {
-        this.selectedListId = this.contentListFacade.selectedList()?.id;
+        this.selectedListId.set(this.contentListFacade.selectedList()?.id);
         this.mepGrid?.dxGrid?.instance.cancelEditData();
         this.reloadGrid();
+      }, {
+        allowSignalWrites: true,
       });
 
       this.contentListItemFacade.itemAddedSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
@@ -165,22 +167,8 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     this.contextFacade.clearSanitizedView();
   }
 
-  onRowMoved(e: DxDataGridTypes.RowDraggingEndEvent) {
-    const itemToMove = e.itemData as ContentListItem;
-
-    var lowerBoundKey = null;
-    var upperBoundKey = null;
-    if (e.toIndex > e.fromIndex) {
-      // Moved down / back
-      lowerBoundKey = this.mepGrid.dxGrid.instance.getKeyByRowIndex(e.toIndex);
-      upperBoundKey = this.mepGrid.dxGrid.instance.getKeyByRowIndex(e.toIndex + 1);
-    } else {
-      // Moved up / forward
-      lowerBoundKey = this.mepGrid.dxGrid.instance.getKeyByRowIndex(e.toIndex - 1);
-      upperBoundKey = this.mepGrid.dxGrid.instance.getKeyByRowIndex(e.toIndex);
-    }
-
-    this.contentListItemFacade.moveListItem(itemToMove.id, lowerBoundKey, upperBoundKey);
+  onRowMoved(e: RowMove) {
+    this.contentListItemFacade.moveListItem(e.itemToMove.id, e.lowerBoundKey, e.upperBoundKey);
   }
 
   private configureGridOptions() {
@@ -197,7 +185,7 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
       showRowSelector: this.listItemOptions.isCreateItemEnabled(),
     });
 
-    this.gridOptions.dataSource = this.customStoreProviderService.createCustomStore(() => this.selectedListId);
+    this.gridOptions.dataSource = this.customStoreProviderService.createCustomStore(this.selectedListId);
 
     this.gridOptions.errorRowEnabled = false;
     this.gridOptions.toolbarOptions.visible = true;

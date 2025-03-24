@@ -68,7 +68,7 @@ describe(ChipPanelComponent.name,
       expect(panelService.chipAdded).toBeDefined();
       expect(component.items.length).toBe(2);
 
-      const spy = spyOn(component, 'doneAdding')
+      const spy = jest.spyOn(component, 'doneAdding')
       panelService.doneAdding.emit("3");
       expect(panelService.doneAdding).toBeDefined();
       expect(component.items.length).toBe(2);
@@ -92,7 +92,7 @@ describe(ChipPanelComponent.name,
 
     it('add', () => {
       component.onBeginAdd = new EventEmitter();
-      const spy = spyOn(component.onBeginAdd, 'emit')
+      const spy = jest.spyOn(component.onBeginAdd, 'emit')
       component.add();
       expect(spy).toHaveBeenCalled();
       expect(component.expando.isExpanded).toBeTruthy();
@@ -100,7 +100,7 @@ describe(ChipPanelComponent.name,
 
     it('doneAdding', () => {
       component.onEndAdd = new EventEmitter();
-      const spy = spyOn(component.onEndAdd, 'emit')
+      const spy = jest.spyOn(component.onEndAdd, 'emit')
       component.doneAdding();
       expect(spy).toHaveBeenCalled();
     });
@@ -164,7 +164,7 @@ describe(ChipPanelComponent.name,
       const obj1 = new ChipItem('2', 'east', component.config);
       component.items.push(obj1);
       component.onSelect = new EventEmitter();
-      const spy = spyOn(component.onSelect, 'next')
+      const spy = jest.spyOn(component.onSelect, 'next')
       component.chipClicked([component.items[0].id, { shiftKey: true } as MouseEvent]);
       component.chipClicked([component.items[1].id, { shiftKey: true } as MouseEvent]);
       fixture.detectChanges();
@@ -180,7 +180,7 @@ describe(ChipPanelComponent.name,
       const obj1 = new ChipItem('2', 'east', component.config);
       component.items.push(obj1);
       component.onSelect = new EventEmitter();
-      const spy = spyOn(component.onSelect, 'next')
+      const spy = jest.spyOn(component.onSelect, 'next')
       component.chipClicked([component.items[1].id, { shiftKey: true } as MouseEvent]);
       fixture.detectChanges();
       expect(spy).toHaveBeenCalled()
@@ -195,7 +195,7 @@ describe(ChipPanelComponent.name,
       obj1.isSelected = true;
       component.items.push(obj1);
       component.onSelect = new EventEmitter();
-      const spy = spyOn(component.onSelect, 'next')
+      const spy = jest.spyOn(component.onSelect, 'next')
       component.multiple = true;
       component.chipClicked(['2', { shiftKey: false } as MouseEvent]);
       expect(spy).toHaveBeenCalled();
