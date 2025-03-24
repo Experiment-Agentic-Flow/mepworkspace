@@ -449,7 +449,7 @@ export const linkedAnnotationGroupsDeletionRequiresHandling = createAction(
 );
 
 export const updateAnnotationGroupsUpdateTakeoffSagaSuccess = createAction(
-  '[Annotations] Update Annotation Group From Update Takeoff Saga Success',
+  '[Annotations] Update Annotation Group Update Takeoff Saga Success',
   (payload: AnnotationGroupSaveObject[]) => ({ payload })
 );
 

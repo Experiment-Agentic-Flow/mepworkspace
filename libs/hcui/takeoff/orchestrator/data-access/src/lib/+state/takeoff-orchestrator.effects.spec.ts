@@ -2,9 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
 import { TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { TAKEOFF_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
+import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
-  ActionType,
   AnnotationGroup,
   AnnotationGroupSaveObject,
   CrudOperation,
@@ -508,14 +508,15 @@ describe('TakeoffOrchestratorEffects', () => {
       const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
 
       expect(takeoffOrchestratorEffect.listenToTakeoffEvents$).toBeObservable(
-        hot('(ab|)', {
-          b: TakeoffOrchestratorEvents.updateTakeoffSuccess(annotationGroupSaveObject),
+        hot('(abc|)', {
+          a: TakeoffOrchestratorEvents.updateTakeoffSuccess(),
+          b: AnnotationCommands.updateAnnotationGroupsUpdateTakeoffSagaSuccess(annotationGroupSaveObject),
           c: { type: 'fake-startSignalRHub', hub },
         })
       );
     });
 
-    it('should start hub, handle "UpdateTakeoffError" event and dispatch updateTakeoffFailed action and updateTakeoffFailed event', () => {
+    it('should start hub, handle "UpdateTakeoffError" event and dispatch updateTakeoffFailed event', () => {
       const error = { errorMessage: 'Error message' };
 
       const hub: any = {
@@ -549,8 +550,8 @@ describe('TakeoffOrchestratorEffects', () => {
 
       expect(takeoffOrchestratorEffect.listenToTakeoffEvents$).toBeObservable(
         hot('(ab|)', {
-          b: TakeoffOrchestratorEvents.updateTakeoffFailed(error),
-          c: { type: 'fake-startSignalRHub', hub },
+          a: TakeoffOrchestratorEvents.updateTakeoffFailed(error),
+          b: { type: 'fake-startSignalRHub', hub },
         })
       );
     });
@@ -1229,9 +1230,7 @@ describe('TakeoffOrchestratorEffects', () => {
 
       const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
       const error = { errorMessage: 'Server error' };
-      const serviceSpy = jest
-        .spyOn(takeoffOrchestratorService, 'updateTakeoff')
-        .mockReturnValue(throwError(error));
+      const serviceSpy = jest.spyOn(takeoffOrchestratorService, 'updateTakeoff').mockReturnValue(throwError(error));
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
 

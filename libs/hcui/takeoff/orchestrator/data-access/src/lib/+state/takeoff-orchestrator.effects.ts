@@ -1,13 +1,14 @@
 import { Inject, Injectable } from '@angular/core';
 import { AutomaticFittingsFacade } from '@hcworkspace/hcui/takeoff/automatic-fittings/data-access';
+import { TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { TAKEOFF_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/takeoff/orchestrator/tokens';
+import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AnnotationGroup,
-  TakeoffAnnotation,
-  CrudOperation,
-  ActionType,
   AnnotationGroupSaveObject,
+  CrudOperation,
+  TakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { SharedGraphicalTakeoffCommands } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -25,7 +26,6 @@ import { EMPTY, merge, of } from 'rxjs';
 import { catchError, filter, map, mergeMap, switchMap, tap, withLatestFrom } from 'rxjs/operators';
 import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.service';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
-import { TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -145,15 +145,18 @@ export class TakeoffOrchestratorEffects {
         const onUpdateTakeoffSuccess$ = hub
           .on<{ success: boolean; annotationUpdates: AnnotationGroup[] }>('UpdateTakeoffCompleted')
           .pipe(
-            map((updateResultInformation) => {
-              return TakeoffOrchestratorEvents.updateTakeoffSuccess(
-                updateResultInformation.annotationUpdates.map(
-                  (group) =>
-                    ({
-                      annotationGroup: group,
-                      crudOperation: CrudOperation.save,
-                    }) as AnnotationGroupSaveObject
-                )
+            mergeMap((updateResultInformation) => {
+              const annotationGroupSaveObjects = updateResultInformation.annotationUpdates.map(
+                (group) =>
+                  ({
+                    annotationGroup: group,
+                    crudOperation: CrudOperation.save,
+                  }) as AnnotationGroupSaveObject
+              );
+
+              return of(
+                TakeoffOrchestratorEvents.updateTakeoffSuccess(),
+                AnnotationCommands.updateAnnotationGroupsUpdateTakeoffSagaSuccess(annotationGroupSaveObjects)
               );
             })
           );
@@ -393,9 +396,7 @@ export class TakeoffOrchestratorEffects {
             return EMPTY;
           }),
           catchError((error) => {
-            return of(
-              TakeoffOrchestratorEvents.updateTakeoffFailed(error)
-            );
+            return of(TakeoffOrchestratorEvents.updateTakeoffFailed(error));
           })
         )
       )
