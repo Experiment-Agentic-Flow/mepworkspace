@@ -16,7 +16,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffItemGridConfig, ValidEditOperations } from './configuration/takeoff-item-grid-config';
 import { TranslocoService } from '@ngneat/transloco';
-import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityTakeoffItem, StandardColumns } from '@hcworkspace/livecount/quantity-takeoff/model';
 import {
   defaultCreateToolbarItem,
   defaultCustomButtonToolbarItem,
@@ -757,7 +757,13 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   private mapColumnDetails(columnDetails: any) {
-    const standardColumns = new Set(['itemDescription', 'itemType', 'origin', 'documentName']);
+    const standardColumns = new Set<string>([
+      StandardColumns.ItemDescription,
+      StandardColumns.ItemType,
+      StandardColumns.Origin,
+      StandardColumns.DocumentName,
+    ]);
+  
     return {
       text: standardColumns.has(columnDetails.name)
         ? columnDetails.caption

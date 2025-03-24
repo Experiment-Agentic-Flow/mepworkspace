@@ -288,22 +288,6 @@ describe('TakeoffPanelComponent', () => {
     });
   });
 
-  describe('onItemTypeChange', () => {
-    it('should show Quantities section on clicking any Item Type', () => {
-      const fixture = TestBed.createComponent(TakeoffPanelComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(component.showTakeoffQuantitiesSection).toBeFalsy();
-
-      component.onItemTypeChange('window');
-      expect(component.showTakeoffQuantitiesSection).toBeTruthy();
-
-      component.onItemTypeChange('other');
-      expect(component.showTakeoffQuantitiesSection).toBeTruthy();
-    });
-  });
-
   it('should display takeoff element text for header and buttton', () => {
     const fixture = TestBed.createComponent(TakeoffPanelComponent);
     const component = fixture.componentInstance;

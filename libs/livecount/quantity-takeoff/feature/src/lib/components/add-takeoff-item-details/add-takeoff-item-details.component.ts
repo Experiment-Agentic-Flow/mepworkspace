@@ -7,7 +7,6 @@ import {
   QuantityTakeoffItemDetailsFacade,
   QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { takeUntil } from 'rxjs/operators';
 import { ItemType, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 @Component({
