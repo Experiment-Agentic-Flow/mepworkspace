@@ -16,8 +16,8 @@ export class AutoRenameDrawingsContainerFacade {
     this.store.dispatch(AutoRenameActions.autoRenameContainerDestroyed());
   }
 
-  cancelled() {
-    this.store.dispatch(AutoRenameActions.autoRenameCancelled());
+  snapshotSelectionPanelClosed() {
+    this.store.dispatch(AutoRenameActions.snapshotSelectionPanelClosed());
   }
 
   snapshotSelectionSnackbarCancelClicked() {

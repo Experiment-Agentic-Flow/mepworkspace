@@ -1,4 +1,4 @@
-import { Component, computed, effect, OnDestroy, TemplateRef, viewChild, ViewChild } from '@angular/core';
+import { Component, computed, effect, OnDestroy, TemplateRef, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { Annotation, CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
@@ -42,7 +42,7 @@ export class AutoCountContainerComponent implements OnDestroy {
 
   @ViewChild(AutoCountReviewInGridComponent) autoCountReviewInGridComponent: AutoCountReviewInGridComponent;
 
-  private readonly rightCanvasPanelTemplate = viewChild.required('rightCanvasPanelTemplate', { read: TemplateRef });
+  @ViewChild('rightCanvasPanelTemplate') rightCanvasPanelTemplate: TemplateRef<any>;
 
   readonly unsubscribe = new Subject<void>();
   readonly autoCountReviewInGridPopupId = 'autoCountReviewInGridPopup';
@@ -310,7 +310,7 @@ export class AutoCountContainerComponent implements OnDestroy {
           this.sharedGraphicalTakeoffApi.setRightCanvasPanel({
             id: autoCountCanvasPanelId,
             title: this.translocoService.translate('autoCount.panel.autoCount'),
-            templateRef: this.rightCanvasPanelTemplate(),
+            templateRef: this.rightCanvasPanelTemplate,
             onClose: () => {
               if (this.autocountFacade.activeContext().type === AutocountContextType.ListingResults) {
                 this.autocountFacade.closeContext();

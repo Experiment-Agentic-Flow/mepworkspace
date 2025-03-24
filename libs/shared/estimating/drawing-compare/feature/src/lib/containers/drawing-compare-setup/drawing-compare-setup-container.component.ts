@@ -1,5 +1,5 @@
-import { Component, effect, EventEmitter, Output, TemplateRef, untracked, viewChild } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { Component, effect, EventEmitter, Output, TemplateRef, ViewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
 import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
@@ -19,7 +19,7 @@ import { filter, take } from 'rxjs/operators';
 export class DrawingCompareSetupContainerComponent {
   @Output() activateDrawingCompareMode = new EventEmitter<any>();
 
-  readonly rightCanvasPanelTemplate = viewChild.required('rightCanvasPanelTemplate', { read: TemplateRef });
+  @ViewChild('rightCanvasPanelTemplate') rightCanvasPanelTemplate: TemplateRef<any>;
 
   activeDrawing: Drawing;
   allActiveAndInactiveDrawings: Drawing[];
@@ -77,7 +77,7 @@ export class DrawingCompareSetupContainerComponent {
           this.sharedGraphicalTakeoffApi.setRightCanvasPanel({
             id: drawingCompareCanvasPanelId,
             title: this.translocoService.translate('sharedDrawingCompareFeature.compareDrawingsSidePanel.title'),
-            templateRef: this.rightCanvasPanelTemplate(),
+            templateRef: this.rightCanvasPanelTemplate,
             onClose: () => {
               if (this.showDrawingCompareSidePanel()) {
                 this.drawingCompareFacade.setDrawingCompareMode(false);
