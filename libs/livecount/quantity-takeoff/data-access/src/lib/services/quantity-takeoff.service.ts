@@ -95,7 +95,7 @@ export class QuantityTakeoffService {
     }));
   }
 
-  deleteTakeoffItem(id: string,deleteItem: boolean) {
+  deleteTakeoffItem(id: string, deleteItem: boolean) {
     return this.httpClient.delete<string[]>(`${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/${id}?deleteItem=${deleteItem}`);
   }
 
