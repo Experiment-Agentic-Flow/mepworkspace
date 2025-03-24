@@ -24,7 +24,7 @@ export class ColumnFactory {
       caption: 'size',
     }),
     createColumnOptions({
-      dataField: 'itemProps.installType',
+      dataField: 'itemProps.installationType',
       caption: 'installType',
     }),
     createColumnOptions({
