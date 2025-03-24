@@ -26,6 +26,10 @@
   width: 300px !important;
 }
 
+::ng-deep .tag-name.custom-dropdown-simple-mode {
+  padding-top: 12px !important;
+}
+
 .preserve-whitespace {
   white-space: pre;
 }

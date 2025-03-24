@@ -358,14 +358,32 @@ describe('AnnotationsFacade', () => {
   });
 
   describe('updateAnnotationsScale', () => {
-    it('updateAnnotationsScale should dispatch a updateAnnotationScale action', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
-      const mockDrawingId = 'drawing-id';
-      const mockMultiplier = 0.5;
-      const facade = TestBed.inject(AnnotationsFacade);
-      facade.updateAnnotationsScale(mockDrawingId, mockMultiplier);
-      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.updateAnnotationScale(mockDrawingId, mockMultiplier));
+    [
+      { scaleMultiplierRatio: 0.5, expected: true },
+      { scaleMultiplierRatio: 1.78, expected: true },
+      { scaleMultiplierRatio: 0, expected: false },
+      { scaleMultiplierRatio: 1, expected: false },
+      { scaleMultiplierRatio: Infinity, expected: false },
+      { scaleMultiplierRatio: NaN, expected: false },
+      { scaleMultiplierRatio: null, expected: false },
+      { scaleMultiplierRatio: undefined, expected: false },
+    ].forEach((testCase) => {
+      it(`should ${testCase.expected ? '' : 'NOT'} dispatch a updateAnnotationScale action with scaleMultiplierRatio = ${testCase.scaleMultiplierRatio}`, () => {
+        const storeStub = TestBed.inject(Store);
+        const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
+        const mockDrawingId = 'drawing-id';
+        const mockMultiplier = testCase.scaleMultiplierRatio;
+        const facade = TestBed.inject(AnnotationsFacade);
+        facade.updateAnnotationsScale(mockDrawingId, mockMultiplier);
+
+        if (testCase.expected) {
+          expect(dispatchSpy).toHaveBeenCalledExactlyOnceWith(
+            annotationsActions.updateAnnotationScale(mockDrawingId, mockMultiplier)
+          );
+        } else {
+          expect(dispatchSpy).not.toHaveBeenCalled();
+        }
+      });
     });
   });
 
