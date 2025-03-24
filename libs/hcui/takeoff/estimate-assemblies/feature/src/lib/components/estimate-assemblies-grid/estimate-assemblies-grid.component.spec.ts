@@ -5,6 +5,7 @@ import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxDataGridComponent } from 'devextreme-angular';
+import { MepNoDataPlaceholderComponent} from '@hcworkspace/shared/user-interface/mep-no-data-placeholder'
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
@@ -50,7 +51,9 @@ describe('EstimateAssembliesGridComponent', () => {
         }),
         TranslocoLocaleModule
       ],
-      declarations: [EstimateAssembliesGridComponent, MockComponent(MEPGridComponent)],
+      declarations: [EstimateAssembliesGridComponent, 
+        MockComponent(MepNoDataPlaceholderComponent),
+        MockComponent(MEPGridComponent)],
       providers: [
         EstimateAssembliesGridColumnDefinition,
         { provide: EstimateAssemblyValidationService, useFactory: () => estimateAssemblyValidationServiceStub },
