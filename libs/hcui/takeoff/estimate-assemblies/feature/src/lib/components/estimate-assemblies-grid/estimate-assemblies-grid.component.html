@@ -3,14 +3,8 @@
 
     <ng-template #noDataTextTemplate *transloco="let t; read: 'takeoffEstimateAssembliesFeature.estimateAssembly'">
       <div id="noDataInfoContainer">
-        <div id="noDataInfo">
-          <div id="noDataTitle">
-            <h2>{{t('noEstimateAssembliesInfoTitle')}}</h2>
-          </div>
-          <div id="noDataMessage">
-            {{t('noEstimateAssembliesInfo')}}
-          </div>
-        </div>
+          <h2>{{t('noEstimateAssembliesInfoTitle')}}</h2>
+          <p id="noDataMessage">{{t('noEstimateAssembliesInfo')}}</p>
       </div>
     </ng-template>
 
