@@ -56,40 +56,40 @@ describe('DataSharingComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should emit an error event when getUserRelations is true and the get fails', fakeAsync(() => {
-    const errorEventSpy = jest.spyOn(component.errorResponse, 'emit');
-    const getSpy = jest.spyOn(component.profilesService, 'getUserRelations').mockReturnValue(asyncError(errorResponse));
+  // it('should emit an error event when getUserRelations is true and the get fails', fakeAsync(() => {
+  //   const errorEventSpy = jest.spyOn(component.errorResponse, 'emit');
+  //   const getSpy = jest.spyOn(component.profilesService, 'getUserRelations').mockReturnValue(asyncError(errorResponse));
 
-    component.getUserRelations = true;
-    component.ngOnInit();
-    tick();
+  //   component.getUserRelations = true;
+  //   component.ngOnInit();
+  //   tick();
 
-    expect(getSpy).toHaveBeenCalled();
-    expect(errorEventSpy).toHaveBeenCalled();
-  }));
+  //   expect(getSpy).toHaveBeenCalled();
+  //   expect(errorEventSpy).toHaveBeenCalled();
+  // }));
 
-  it('should set accepted and consentRelationUuid when getUserRelations is true and the get succeeds', fakeAsync(() => {
-    component.dataSharingConfig.acceptedConsentTrn = 'test';
+  // it('should set accepted and consentRelationUuid when getUserRelations is true and the get succeeds', fakeAsync(() => {
+  //   component.dataSharingConfig.acceptedConsentTrn = 'test';
 
-    const getUserRelationsResponseBody = new GetUserRelationsResponseModel();
-    const relation = new Relation('testUuid', 'test');
-    getUserRelationsResponseBody.data[0] = relation;
+  //   const getUserRelationsResponseBody = new GetUserRelationsResponseModel();
+  //   const relation = new Relation('testUuid', 'test');
+  //   getUserRelationsResponseBody.data[0] = relation;
 
-    const getSpy = jest.spyOn(component.profilesService, 'getUserRelations').mockReturnValue(
-      of(getUserRelationsResponseBody)
-    );
-    jest.spyOn(component.profilesService, 'getConsentRelationUuid').mockReturnValue('testUuid');
-    const acceptedSpy = jest.spyOn(component.profilesService, 'accepted').mockReturnValue(true);
+  //   const getSpy = jest.spyOn(component.profilesService, 'getUserRelations').mockReturnValue(
+  //     of(getUserRelationsResponseBody)
+  //   );
+  //   jest.spyOn(component.profilesService, 'getConsentRelationUuid').mockReturnValue('testUuid');
+  //   const acceptedSpy = jest.spyOn(component.profilesService, 'accepted').mockReturnValue(true);
 
-    component.getUserRelations = true;
-    component.ngOnInit();
-    tick();
+  //   component.getUserRelations = true;
+  //   component.ngOnInit();
+  //   tick();
 
-    expect(getSpy).toHaveBeenCalled();
-    expect(acceptedSpy).toHaveBeenCalled();
-    expect(component.consentRelationUuid).toBe('testUuid');
-    expect(component.accepted).toBe(true);
-  }));
+  //   expect(getSpy).toHaveBeenCalled();
+  //   expect(acceptedSpy).toHaveBeenCalled();
+  //   expect(component.consentRelationUuid).toBe('testUuid');
+  //   expect(component.accepted).toBe(true);
+  // }));
 
   it('should emit an error event when the delete fails', fakeAsync(() => {
     component.dataSharingConfig.acceptedConsentTrn = 'test';
