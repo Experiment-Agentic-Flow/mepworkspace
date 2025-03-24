@@ -141,7 +141,7 @@
       id="openRepeatSearchDialogButton"
       type="button"
       class="theme-button-secondary"
-      [disabled]="!((doneAndRepeatableSearches$ | async)?.length > 0) || !((targetDrawings$ | async)?.length > 0)"
+      [disabled]="!(doneAndRepeatableSearches()?.length > 0) || !(targetDrawings()?.length > 0)"
       (click)="onRepeatSearchClicked()"
     >
       {{ t('repeatSearch') }}
