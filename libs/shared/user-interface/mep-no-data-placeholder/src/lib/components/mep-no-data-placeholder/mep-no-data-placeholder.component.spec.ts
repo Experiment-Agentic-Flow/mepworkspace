@@ -1,15 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
 import { MepNoDataPlaceholderComponent } from './mep-no-data-placeholder.component';
+import { By } from '@angular/platform-browser';
 
-describe('FeatureCardsComponent', () => {
+describe('MepNoDataPlaceHolderComponent', () => {
   let component: MepNoDataPlaceholderComponent;
   let fixture: ComponentFixture<MepNoDataPlaceholderComponent>;
 
-  beforeEach(() => {
+   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [MepNoDataPlaceholderComponent],
-      providers: [{ provide: Router, useValue: { navigateByUrl: jest.fn() } }],
+      imports: [MepNoDataPlaceholderComponent], 
     }).compileComponents();
   });
 
@@ -26,4 +25,25 @@ describe('FeatureCardsComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should set the title correctly', () => {
+    createComponent()
+    const title = 'No data title';
+
+    component.title = title;
+    fixture.detectChanges();
+
+    const titleElement = fixture.debugElement.query(By.css('h2')).nativeElement;
+    expect(titleElement.textContent).toContain(title);
+  });
+
+  it('should set the message correctly', () => {
+    createComponent()
+    const message = 'No data message';
+
+    component.message = message;
+    fixture.detectChanges();
+
+    const messageElement = fixture.debugElement.query(By.css('#noDataMessage')).nativeElement;
+    expect(messageElement.textContent).toContain(message);
+  });
 });
