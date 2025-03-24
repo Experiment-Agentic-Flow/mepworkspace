@@ -47,6 +47,10 @@ export class LayersFacade {
     private defaultLayersProvider: DefaultLayersProvider,
     private annotationStylesApi: AnnotationStylesApi
   ) {
+    this.createDefaultLayerTemplates();
+  }
+
+  private createDefaultLayerTemplates() {
     effect(
       async () => {
         const licenseAccountId = this.licenseApi.licenseAccountId();
@@ -75,10 +79,22 @@ export class LayersFacade {
           return;
         }
 
-        const layerTemplatesWithMappedStyles = this.mapStyleIdsToLayers(companyStyles, defaultLayerTemplates);
+        defaultLayerTemplates.forEach((template) => {
+          const layerTemplateToCreate = {
+            ...template,
+            layers: template.layers.map((layer) => {
+              const style = companyStyles.find((style) => style.name === layer.nodeName);
+              return {
+                ...layer,
+                metadata: {
+                  ...layer.metadata,
+                  styleReferenceId: style.id,
+                },
+              };
+            }),
+          };
 
-        layerTemplatesWithMappedStyles.forEach((layerTemplate) => {
-          this.store.dispatch(LayersActions.createLayerTemplate({ layerTemplateToCreate: layerTemplate }));
+          this.store.dispatch(LayersActions.createLayerTemplate({ layerTemplateToCreate }));
         });
       },
       { allowSignalWrites: true }
@@ -150,26 +166,5 @@ export class LayersFacade {
 
   importLayersFromLayerTemplate(layersToImport: LayerToImport[]) {
     this.store.dispatch(LayersActions.importLayersFromLayerTemplate({ layersToImport }));
-  }
-
-  private mapStyleIdsToLayers(
-    companyStyles: Style[],
-    defaultLayerTemplatesByRegion: LayerTemplateToCreate[]
-  ): LayerTemplateToCreate[] {
-    return defaultLayerTemplatesByRegion.map((template) => ({
-      ...template,
-      layers: template.layers.map((layerNode) => {
-        const style = companyStyles.find((style) => style.name === layerNode.nodeName);
-        return style
-          ? {
-              ...layerNode,
-              metadata: {
-                ...layerNode.metadata,
-                styleReferenceId: style.id,
-              },
-            }
-          : layerNode;
-      }),
-    }));
   }
 }
