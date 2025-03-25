@@ -47,9 +47,9 @@ export class TakeoffAuditTrailGridColumnDefinition {
     this.workBreakdownExtendedColumns = computed(() =>{
       const wbsTrees = this.hcuiEstimatesApi.estimateWbsTreeList();
       const wbsTags = this.hcuiWbsApi.wbsNodesList();
-      if (wbsTrees && wbsTrees.length > 0){
+      if (wbsTrees?.length){
         return wbsTrees.map((tree) => {
-          let tags = wbsTags.filter((node) => node.treeId === tree.id);
+          const tags = wbsTags.filter((node) => node.treeId === tree.id);
           return createColumnOptions({
             dataField: this.formatWbsField(tree.name),
             caption: this.translocoService.translate('workBreakdownStructure.treeNames.' + tree.name),
