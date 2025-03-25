@@ -110,7 +110,6 @@ describe('SortingColumnHeaderComponent', () => {
     component.columnHeadersLogic.addSort('name', DataType.String);
     expect(component.columnHeadersLogic.rows).toEqual([]);
     
-    // tslint:disable-next-line: arrow-return-shorthand
     component.columnHeadersLogic.comparer = (ow1: object, row2: object, fieldName: string, dataType: DataType)=>{ return 1;}
     component.columnHeadersLogic.rows = [...rows];
     component.columnHeadersLogic.sortRows();
@@ -119,7 +118,6 @@ describe('SortingColumnHeaderComponent', () => {
   });
 
   it('sort Rows else case',()=>{
-     // tslint:disable-next-line: arrow-return-shorthand
      component.columnHeadersLogic.comparer = (ow1: object, row2: object, fieldName: string, dataType: DataType)=>{ return 0;}
      component.columnHeadersLogic.rows = [];
      component.columnHeadersLogic.rows = [...rows];

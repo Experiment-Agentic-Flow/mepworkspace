@@ -50,7 +50,6 @@ export class GroupSortRowComponent {
   @Input() fieldInfoDisplayCategories: DisplayCategory[] = [];
   @Input() showTrashIcon = false;
 
-  // tslint:disable-next-line: no-output-on-prefix
   @Output() onEditingViewSortInfoUpdate = new EventEmitter<EditingViewSortInfo>();
   @Output() sortRemoved = new EventEmitter<EditingViewSortInfo>();
 

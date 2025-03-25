@@ -15,7 +15,6 @@ export const ECUI_PROJECTS_FEATURE_KEY = 'ecui-projects';
  *  Note: replace if already defined in another module
  */
 
-/* tslint:disable:no-empty-interface */
 export interface Entity {}
 
 export interface ProjectsState {

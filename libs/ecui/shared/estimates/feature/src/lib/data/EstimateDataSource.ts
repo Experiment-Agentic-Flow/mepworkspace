@@ -139,7 +139,6 @@ export class EstimateDataSource {
                 allWbsTypes.forEach(wtl => {
                     const wt = wtl as WbsType;
                     const addToAncestorList = !ancestorOrder.any(awt => awt === wt) &&
-                        // tslint:disable-next-line: triple-equals
                         (wt.parentWbsType == undefined || ancestorOrder.any(awt => awt === wt.parentWbsType));
                     if (addToAncestorList)
                         ancestorOrder.push(wt);
@@ -418,7 +417,6 @@ export class EstimateDataSource {
             allWbsTypes.forEach(wtl => {
                 const wt = wtl as WbsType;
                 const addToAncestorList = !ancestorOrder.any(awt => awt === wt) &&
-                    // tslint:disable-next-line: triple-equals
                     (wt.parentWbsType == undefined || ancestorOrder.any(awt => awt === wt.parentWbsType));
                 if (addToAncestorList)
                     ancestorOrder.push(wt);
@@ -577,7 +575,6 @@ export class EstimateDataSource {
             allWbsTypesAdded.forEach(wtl => {
                 const wt = wtl as WbsType;
                 const addToAncestorList = !ancestorOrder.any(awt => awt === wt) &&
-                    // tslint:disable-next-line: triple-equals
                     (wt.parentWbsType == undefined || ancestorOrder.any(awt => awt === wt.parentWbsType));
                 if (addToAncestorList)
                     ancestorOrder.push(wt);

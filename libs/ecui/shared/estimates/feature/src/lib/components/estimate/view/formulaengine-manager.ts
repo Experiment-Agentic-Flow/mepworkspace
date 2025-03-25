@@ -17,7 +17,6 @@ import { FormulaEngineService } from '@hcworkspace/ecui/shared/formula-engine/da
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { FormatParse } from '@hcworkspace/ecui/utils-common';
 
-// tslint:disable: member-ordering
 
 @Injectable({
   providedIn: 'root'

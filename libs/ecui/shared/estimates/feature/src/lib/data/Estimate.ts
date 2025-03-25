@@ -24,7 +24,6 @@ import { TotalsPageItem, TotalsPageItemCalculatedValue } from "./totalspageitem"
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 import { LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
-// tslint:disable: member-ordering
 
 export class EstimateBase extends TwineRec {
     id: string;
@@ -383,7 +382,6 @@ export class Estimate extends EstimateBase implements ViewRecParent {
         return id;
     }
 
-    // tslint:disable-next-line:member-ordering
     public static isPseudoId(id: string): boolean {
         return id && id.startsWith("@");
     }

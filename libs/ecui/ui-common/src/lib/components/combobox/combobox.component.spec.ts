@@ -49,18 +49,15 @@ describe(ComboBoxComponent.name, () => {
     expect(component.source).toBeUndefined();
 
     component.OnFocusEvent = undefined;
-    // tslint:disable-next-line: deprecation
     component.onFocusMethod(event)
     expect(component.OnFocusEvent).toBeUndefined();
     component.OnFocusEvent = new EventEmitter();
     const spy = jest.spyOn(component.OnFocusEvent, 'emit')
-    // tslint:disable-next-line: deprecation
     component.onFocusMethod(event)
     expect(spy).toHaveBeenCalled();
   });
 
   it('should work with loadSelectedText, showMagicLabel & onCick', () => {
-    // tslint:disable-next-line: deprecation
     component.onScroll(event);
     component.selectedValue = "1"
     component.source = [{ name: "name", id: "1", key: "1", text: "name" }, { name: "name1", id: "2", key: "2", text: "name1" }, { name: "name3", id: "4", key: "4", text: "name3" }];
@@ -275,7 +272,6 @@ describe(ComboBoxComponent.name, () => {
   it('onWheel', () => {
     component.isIconItemList = true;
     component.itemListWidth = "732px"
-    // tslint:disable-next-line: deprecation
     component.onWheel(event as WheelEvent);
     expect(component.isIconItemList).toBeTruthy();
     expect(component.divComboItems.style.width).toBe('732px')
@@ -284,7 +280,6 @@ describe(ComboBoxComponent.name, () => {
   it('onWelse part with onWheelheel', () => {
     component.userOption = true;
     component.isIconItemList = false;
-    // tslint:disable-next-line: deprecation
     component.onWheel(event as WheelEvent);
     expect(component.userOption).toBeTruthy();
     expect(component.divComboItems.style.width).toBe('230px')
