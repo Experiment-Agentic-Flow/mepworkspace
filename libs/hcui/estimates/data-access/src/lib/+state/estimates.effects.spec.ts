@@ -987,7 +987,7 @@ describe('HcuiEstimatesEffects', () => {
       });
     });
 
-    it('should dispatch copyEstimateTakeoffFailed action when selectedEstimate emits only null', (done) => {
+    it('should dispatch copyEstimateWithTakeoffFailed action when selectedEstimate emits only null', (done) => {
       const action = HcuiEstimateActions.setIsOnCopyEstimateTakeoff({ isOnCopyEstimateTakeoff: true });
       authenticateApi.userId$ = of('userId');
       estimatesFacade.estimateToCreate$ = of({ transactionId: 'transactionId' } as EstimateToCreate);
@@ -997,7 +997,7 @@ describe('HcuiEstimatesEffects', () => {
       estimatesFacade.selectedEstimate$ = of(null);
 
       effects.initializeCopyEstimateTakeoff$.subscribe((result) => {
-        expect(result).toEqual(HcuiEstimateActions.copyEstimateTakeoffFailed());
+        expect(result).toEqual(HcuiEstimateActions.copyEstimateWithTakeoffFailed());
         done();
       });
     });
@@ -1059,7 +1059,7 @@ describe('HcuiEstimatesEffects', () => {
   });
 
   describe('createEstimateWithTakeoffSuccess$', () => {
-    it('should dispatch signalrDisconnected, clearEstimateToCreate and copyEstimateTakeoffSuccess actions when createEstimateWithTakeoffSuccess is dispatched', () => {
+    it('should dispatch signalrDisconnected, clearEstimateToCreate and copyEstimateWithTakeoffSuccess actions when createEstimateWithTakeoffSuccess is dispatched', () => {
       const userId = 'userId';
       const transactionId = 'transactionId';
       authenticateApi.userId$ = of(userId);
@@ -1091,7 +1091,7 @@ describe('HcuiEstimatesEffects', () => {
       const expectedEmits = [
         { type: 'fake-stopSignalRHub', hub: expectedHub },
         HcuiEstimateActions.clearEstimateToCreate(),
-        HcuiEstimateActions.copyEstimateTakeoffSuccess(),
+        HcuiEstimateActions.copyEstimateWithTakeoffSuccess(),
       ];
 
       const subject = TestBed.inject(HcuiEstimatesEffects);
@@ -1107,7 +1107,7 @@ describe('HcuiEstimatesEffects', () => {
   });
 
   describe('createEstimateWithTakeoffFailed$', () => {
-    it('should dispatch signalrDisconnected, clearEstimateToCreate and copyEstimateTakeoffFailed actions when createEstimateWithTakeoffFailed is dispatched', () => {
+    it('should dispatch signalrDisconnected, clearEstimateToCreate and copyEstimateWithTakeoffFailed actions when createEstimateWithTakeoffFailed is dispatched', () => {
       const userId = 'userId';
       const transactionId = 'transactionId';
       authenticateApi.userId$ = of(userId);
@@ -1143,7 +1143,7 @@ describe('HcuiEstimatesEffects', () => {
       const expectedEmits = [
         { type: 'fake-stopSignalRHub', hub: expectedHub },
         HcuiEstimateActions.clearEstimateToCreate(),
-        HcuiEstimateActions.copyEstimateTakeoffFailed(),
+        HcuiEstimateActions.copyEstimateWithTakeoffFailed(),
       ];
 
       const subject = TestBed.inject(HcuiEstimatesEffects);

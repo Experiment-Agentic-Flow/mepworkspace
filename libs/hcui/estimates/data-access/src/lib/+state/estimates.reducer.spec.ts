@@ -314,7 +314,7 @@ describe('HcuiEstimatesReducer', () => {
     });
   });
 
-  describe('copyEstimateTakeoffSuccess', () => {
+  describe('copyEstimateWithTakeoffSuccess', () => {
     it('should set isOnCopyEstimateTakeoff to false', () => {
       const state = {
         isOnCopyEstimateTakeoff: true,
@@ -322,7 +322,7 @@ describe('HcuiEstimatesReducer', () => {
 
       const result = reducer(
         state,
-        HcuiEstimateActions.copyEstimateTakeoffSuccess()
+        HcuiEstimateActions.copyEstimateWithTakeoffSuccess()
       );
 
       expect(result.isOnCopyEstimateTakeoff).toBe(false);
@@ -344,7 +344,7 @@ describe('HcuiEstimatesReducer', () => {
     });
   });
 
-  describe('HcuiEstimateActions.copyEstimateTakeoffFailed', () => {
+  describe('HcuiEstimateActions.copyEstimateWithTakeoffFailed', () => {
     it('should set isInvalidMcaaToken and isOnCopyEstimateTakeoff to false', () => {
       const state = {
         isInvalidMcaaToken: true,
@@ -353,7 +353,7 @@ describe('HcuiEstimatesReducer', () => {
 
       const result = reducer(
         state,
-        HcuiEstimateActions.copyEstimateTakeoffFailed()
+        HcuiEstimateActions.copyEstimateWithTakeoffFailed()
       );
 
       expect(result.isInvalidMcaaToken).toBe(false);

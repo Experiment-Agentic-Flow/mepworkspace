@@ -28,7 +28,7 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
   estimateToCreate$ = this.store.select(hcuiEstimatesQuery.getEstimateToCreate);
   isOnCopyEstimateTakeoff = this.store.selectSignal(hcuiEstimatesQuery.getIsOnCopyEstimateTakeoff);
   isInvalidMcaaToken = this.store.selectSignal(hcuiEstimatesQuery.getIsInvalidMcaaToken);
-  copyEstimateTakeoffStatus$ = this.actions$.pipe(ofType(HcuiEstimateActions.copyEstimateTakeoffSuccess, HcuiEstimateActions.copyEstimateTakeoffFailed));
+  copyEstimateTakeoffStatus$ = this.actions$.pipe(ofType(HcuiEstimateActions.copyEstimateWithTakeoffSuccess, HcuiEstimateActions.copyEstimateWithTakeoffFailed));
 
   constructor(
     protected store: Store<fromEstimates.EstimatesPartialState>,

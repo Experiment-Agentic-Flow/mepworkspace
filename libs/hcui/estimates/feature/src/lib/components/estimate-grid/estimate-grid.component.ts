@@ -228,7 +228,7 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
     this.estimatesFacade.setIsOnManageEstimate(false);
   }
 
-  onCopyEstimateTakeoff(estimate: Estimate) {
+  onCopyEstimateWithTakeoff(estimate: Estimate) {
     this.isBusy = true;
     // TODO needs refactoring so a call for getting estimate is done if certain criteria is met
     this.estimatesFacade.selectEstimate(estimate.id); 
