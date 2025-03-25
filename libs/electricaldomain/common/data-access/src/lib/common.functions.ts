@@ -1,7 +1,9 @@
 import { NgModel, ValidationErrors } from '@angular/forms';
 import { TranslocoService, isNumber } from "@ngneat/transloco";
 import { Observable, throwError } from "rxjs";
-import { DefaultRegulation, ElectricalConnectionType, NumberOptions, ProtectiveDevice, Regulation, RegulatoryAuthority, SelectionOption, SystemEarthing } from './common.models';
+import { DefaultRegulation, ElectricalConnectionType, NumberOptions, ProtectiveDevice, ProviderUiConfig, Regulation, RegulatoryAuthority, SelectionOption, SystemEarthing } from './common.models';
+import { supportedClientCfgs, UICONFIG_TOKEN } from './common.constants';
+import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
 
 /**
 * Determines the Phase count of the ConnectionType
@@ -500,4 +502,16 @@ export function convertRegulationToRegAuth (regulation: Regulation | null | unde
 
   return RegulatoryAuthority.UKAMD2;
 
+}
+
+/**
+ * Provides the UiConfig using the UICONFIG_TOKEN.
+ * @param provider The array of providers for the supported clients.
+  */
+export function provideUiConfig( ...provider: ProviderUiConfig[]) {
+  return provider.map(prov => ({
+    provide: UICONFIG_TOKEN,
+    useValue: prov,
+    multi: true,
+  }));    
 }

@@ -1,4 +1,4 @@
-import { Inject, Injectable, InjectionToken } from '@angular/core';
+import { Inject, Injectable, InjectionToken, Optional } from '@angular/core';
 
 export interface LoggerConfig {
   log?: (...data: any[]) => void;
@@ -13,7 +13,7 @@ export const LOGGER_CONFIG = new InjectionToken<LoggerConfig>('LOGGER_CONFIG');
   providedIn: 'root',
 })
 export class Logger implements LoggerConfig {
-  constructor(@Inject(LOGGER_CONFIG) private config: LoggerConfig) {}
+  constructor(@Optional() @Inject(LOGGER_CONFIG) private config: LoggerConfig) {}
 
   log = this.config?.log || console.log;
   warn = this.config?.warn || console.warn;

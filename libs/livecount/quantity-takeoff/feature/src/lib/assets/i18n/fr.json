@@ -4,30 +4,7 @@
     "itemType": "Type d'élément",
     "origin": "Origine",
     "documentName": "Nom du document",
-    "count": "Compter",
-    "length": "Longueur",
-    "width": "Largeur",
-    "height": "Hauteur",
-    "netVolume": "Volume net",
-    "grossVolume": "Volume brut",
-    "bottomSurfaceArea": "Surface inférieure",
-    "topSurfaceArea": "Surface supérieure",
-    "endsSurfaceArea": "Met fin à la surface de la surface",
-    "referenceSideOpeningSurfaceArea": "Surface d'ouverture du côté référence",
-    "oppositeReferenceSideOpeningSurfaceArea": "Surface d'ouverture du côté de référence opposée",
-    "perimeter": "Périmètre",
-    "edgePerimeter": "Périmètre de bord",
-    "edgeSurfaceArea": "Surface de bord",
-    "holeCount": "Nombre de trou",
-    "holePerimeter": "Périmètre de trou",
-    "holeSurfaceArea": "Surface de trou",
-    "referenceSideSurfaceArea": "Surface de référence sur la surface",
-    "oppositeReferenceSideSurfaceArea": "Surface côté référence opposée",
-    "verticalSurfaceArea": "Surface verticale",
-    "elementSurfaceArea": "Surface d'élément",
-    "floorSurfaceArea": "Surface au sol",
-    "treadSurfaceArea": "Faire marche sur la surface",
-    "sideSurfaceArea": "Surface latérale"
+    "count": "Compter"
   },
   "itemTypes": {
     "other": "Autre",
@@ -60,34 +37,7 @@
       "itemType": "Type d'élément",
       "itemDescriptionPlaceHolder": "Description",
       "itemTypePlaceHolder": "Sélectionnez le type d'élément",
-      "addTakeoff": "Ajouter le décollage",
-      "takeoffQuantities": {
-        "header": "Quantités de décollage",
-        "count": "Compter",
-        "length": "Longueur",
-        "width": "Largeur",
-        "height": "Hauteur",
-        "perimeter": "Périmètre",
-        "elementSurfaceArea": "Surface d'élément",
-        "netVolume": "Volume net",
-        "grossVolume": "Volume brut",
-        "bottomSurfaceArea": "Surface inférieure",
-        "topSurfaceArea": "Surface supérieure",
-        "endsSurfaceArea": "Met fin à la surface de la surface",
-        "referenceSideOpeningSurfaceArea": "Surface d'ouverture du côté référence",
-        "oppositeReferenceSideOpeningSurfaceArea": "Surface d'ouverture du côté de référence opposée",
-        "edgePerimeter": "Périmètre de bord",
-        "edgeSurfaceArea": "Surface de bord",
-        "holeCount": "Nombre de trou",
-        "holePerimeter": "Périmètre de trou",
-        "holeSurfaceArea": "Surface de trou",
-        "referenceSideSurfaceArea": "Surface de référence sur la surface",
-        "oppositeReferenceSideSurfaceArea": "Surface côté référence opposée",
-        "verticalSurfaceArea": "Surface verticale",
-        "floorSurfaceArea": "Surface au sol",
-        "treadSurfaceArea": "Faire marche sur la surface",
-        "sideSurfaceArea": "Surface latérale"
-      }
+      "addTakeoff": "Ajouter le décollage"
     },
     "addTakeoffElement": {
       "addTakeoffElementToolTipText": "Ajouter un nouvel composante de relevé à l'élément de relevé sélectionné",
@@ -102,11 +52,6 @@
     "deleteTakeoffMessage": "Cette action supprimera l'élément de relevé ainsi que les éléments de relevé associés et toutes les annotations liées. Êtes-vous sur de vouloir continuer?",
     "delete": "Oui, supprimer",
     "deleteTakeoffElementMessage": "Cette action supprimera l'composante de relevé et toutes les annotations liées. Êtes-vous sur de vouloir continuer?"
-  },
-  "changeItemType": {
-    "title": "Modifier le type d'élément",
-    "message": "Toutes les quantités de relevé et toutes les annotations liées qui ne s'appliquent pas au nouveau type d'élément seront définitivement perdues. Êtes-vous sûr de vouloir continuer ? Cette action est irréversible.",
-    "confirm": "Confirmer la modification"
   },
   "takeoffManager": {
     "noDataClearFiltersText": "Il n'y a pas d'éléments à afficher. Effacer les filtres."
