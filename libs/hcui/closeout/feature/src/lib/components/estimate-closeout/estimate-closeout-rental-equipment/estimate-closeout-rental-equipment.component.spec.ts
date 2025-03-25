@@ -2,13 +2,12 @@ import { TestBed } from '@angular/core/testing';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { CloseoutFacade, EquipmentPayloadModel, RateType } from '@hcworkspace/hcui/closeout/data-access';
 import { NEVER, of } from 'rxjs';
-import { CloseoutStateService } from '../../../application-services/closeout-state.service';
 import { EstimateCloseoutRentalEquipmentComponent } from './estimate-closeout-rental-equipment.component';
 import { cloneDeep } from 'lodash';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EquipmenttabComponent } from '../../equipmenttab/equipmenttab.component';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('EstimateCloseoutRentalEquipmentComponent', () => {
   const rentalEquipmentModelMock: EquipmentPayloadModel = {
@@ -34,9 +33,8 @@ describe('EstimateCloseoutRentalEquipmentComponent', () => {
     equipmentTotalCost: 1,
   };
   let closeoutFacadeStub: CloseoutFacade;
-  let closeoutStateServiceStub: CloseoutStateService;
+  let estimatesApi: EstimatesApi;
   let aptrinsicStub: AptrinsicService;
-  let estimatesFacadeStub: HcuiEstimatesFacade;
 
   beforeEach(() => {
     closeoutFacadeStub = MockService(CloseoutFacade);
@@ -44,21 +42,19 @@ describe('EstimateCloseoutRentalEquipmentComponent', () => {
     closeoutFacadeStub.loadedEquipment$ = NEVER;
     spyOnAllFunctions(closeoutFacadeStub);
 
-    closeoutStateServiceStub = MockService(CloseoutStateService);
-    closeoutStateServiceStub.currency$ = NEVER;
+    estimatesApi = MockService(EstimatesApi);
+    estimatesApi.currency$ = NEVER;
+    estimatesApi.selectedEstimate$ = NEVER;
 
     aptrinsicStub = MockService(AptrinsicService);
     aptrinsicStub.aptrinsicTrack = jest.fn();
 
-    estimatesFacadeStub = MockService(HcuiEstimatesFacade);
-    estimatesFacadeStub.selectedEstimate$ = NEVER;
     TestBed.configureTestingModule({
       declarations: [EstimateCloseoutRentalEquipmentComponent, MockComponent(EquipmenttabComponent)],
       providers: [
         { provide: AptrinsicService, useValue: aptrinsicStub },
         { provide: CloseoutFacade, useValue: closeoutFacadeStub },
-        { provide: CloseoutStateService, useValue: closeoutStateServiceStub },
-        { provide: HcuiEstimatesFacade, useValue: estimatesFacadeStub },
+        { provide: EstimatesApi, useValue: estimatesApi }
       ],
     }).compileComponents();
   });
@@ -103,7 +99,7 @@ describe('EstimateCloseoutRentalEquipmentComponent', () => {
   });
 
   it('should set currency symbol with what is coming from the state', () => {
-    closeoutStateServiceStub.currency$ = of('USD');
+    estimatesApi.currency$ = of('USD');
     const fixture = TestBed.createComponent(EstimateCloseoutRentalEquipmentComponent);
     const component = fixture.componentInstance;
     fixture.detectChanges();

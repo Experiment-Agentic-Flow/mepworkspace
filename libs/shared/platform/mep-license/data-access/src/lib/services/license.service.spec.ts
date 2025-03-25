@@ -127,6 +127,34 @@ describe('LicenseService', () => {
         expect(data.length).toEqual(0);
       });
     });
+
+    [undefined, false].forEach((hideFailureToast) => {
+      it(`should show toast error message, when there is no license and hideFailureToast is set as ${hideFailureToast} in config`, () => {
+        const config = TestBed.inject(MepLicenseConfig);
+        config.hideFailureToast = hideFailureToast;
+        const toastService = TestBed.inject(MepToastService);
+        const errorSpy = jest.spyOn(toastService, 'error');
+        const service: LicenseService = TestBed.inject(LicenseService);
+
+        jest.spyOn(service as any, 'getCustomerData').mockReturnValue(throwError('error'));
+
+        service.getCustomers(true).subscribe();
+        expect(errorSpy).toHaveBeenCalledWith('Something went wrong. Please try again later.');
+      });
+    });
+
+    it('should not show toast error message, when there is no license and hideFailureToast is set on true in config', () => {
+      const config = TestBed.inject(MepLicenseConfig);
+      config.hideFailureToast = true;
+      const toastService = TestBed.inject(MepToastService);
+      const errorSpy = jest.spyOn(toastService, 'error');
+      const service: LicenseService = TestBed.inject(LicenseService);
+
+      jest.spyOn(service as any, 'getCustomerData').mockReturnValue(throwError('error'));
+
+      service.getCustomers(true).subscribe();
+      expect(errorSpy).not.toHaveBeenCalled();
+    });
   });
 
   describe('saveCustomer', () => {

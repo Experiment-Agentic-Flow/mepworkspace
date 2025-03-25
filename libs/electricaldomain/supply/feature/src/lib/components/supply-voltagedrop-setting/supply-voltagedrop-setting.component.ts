@@ -151,9 +151,9 @@ export class SupplyVoltagedropSettingComponent implements OnInit, OnDestroy {
   }
 
   updateLimitsPercentDataSource(spVoltage: number, voltageDropLimits: VoltageDropLimit[]): LimitsPercentTable[] {
-    var option = voltageDropLimits.find(obj => obj.value == this.voltageDropSettings!.supplyType);
-    var ligtingVoltage = calcVoltageDropVoltageLimit(this.nominalSinglePhaseVoltage!, option?.lightingLimitPercent!);
-    var otherVoltage = calcVoltageDropVoltageLimit(this.nominalSinglePhaseVoltage!, option?.othersLimitPercent!);
+    let option = voltageDropLimits.find(obj => obj.value == this.voltageDropSettings!.supplyType);
+    let ligtingVoltage = calcVoltageDropVoltageLimit(this.nominalSinglePhaseVoltage!, option?.lightingLimitPercent!);
+    let otherVoltage = calcVoltageDropVoltageLimit(this.nominalSinglePhaseVoltage!, option?.othersLimitPercent!);
     this.limitsTableDataSource = [{ limit: this.stringLighting, percentage: option?.lightingLimitPercent!, voltage: ligtingVoltage },
     { limit: this.stringOther, percentage: option?.othersLimitPercent!, voltage: otherVoltage }]
 
@@ -257,11 +257,11 @@ export class SupplyVoltagedropSettingComponent implements OnInit, OnDestroy {
     if(this.showLimitVoltageValidationError(isMinVolt, opts)){
       return;
     }
-    var value = isMinVolt ? this.minVoltage! : this.limitVoltage!;
-    var numberOpt = isMinVolt ? this.voltageDropSettingsOptions?.minVoltageDropLimits! : this.voltageDropSettingsOptions?.voltageDropLimits!;
+    let value = isMinVolt ? this.minVoltage! : this.limitVoltage!;
+    let numberOpt = isMinVolt ? this.voltageDropSettingsOptions?.minVoltageDropLimits! : this.voltageDropSettingsOptions?.voltageDropLimits!;
     if (isNumberValid(value, numberOpt)) {
       this.isValidLimitPercent = true;
-      var actualVoltage = this.getActualSinglePhaseVoltage(isMinVolt);
+      let actualVoltage = this.getActualSinglePhaseVoltage(isMinVolt);
       if (isMinVolt) {
         this.voltageDropSettings!.limitsPercent = decimalPlaceFormatter(calcVoltageDropLimitPercent(actualVoltage, value, isMinVolt), this.voltageDropSettingsOptions?.limitsPercent.decimalPlaces!);
         this.limitVoltage = decimalPlaceFormatter(calcVoltageDropVoltageLimit(actualVoltage, this.voltageDropSettings?.limitsPercent!), this.voltageDropSettingsOptions?.voltageDropLimits.decimalPlaces!);

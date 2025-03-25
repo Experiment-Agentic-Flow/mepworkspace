@@ -34,7 +34,6 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
   isPanelBusy$: Observable<boolean>;
   takeoffPanelForm: FormGroup;
   isFormSubmitted = false;
-  showTakeoffQuantitiesSection = false;
 
   saveAnnotationGroups$ = new Subject<void>();
   addTakeoffInProgress: boolean;
@@ -60,12 +59,6 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
     this.quantityTakeoffPanelFacade.cancelQuantityTakeoff$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.handlePanelCancelled();
     });
-
-    this.quantityTakeoffItemDetailsFacade.takeoffItemTypeUpdated$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((itemType) => {
-        this.onItemTypeChange(itemType);
-      });
 
     this.stateService.activeDrawing$
       .pipe(takeUntil(this.unsubscribe$))
@@ -118,14 +111,6 @@ export class TakeoffPanelComponent implements OnInit, OnDestroy {
     return this.isAddTakeoffElement
       ? this.translocoService.translate('quantityTakeoffFeature.addTakeoff.addTakeoffElement.addTakeoffElement')
       : this.translocoService.translate('quantityTakeoffFeature.addTakeoff.addTakeoffPanel.addTakeoff');
-  }
-
-  onItemTypeChange(itemType: string) {
-    if (QuantityTakeoffItemType[itemType]) {
-      this.showTakeoffQuantitiesSection = true;
-      return;
-    }
-    this.showTakeoffQuantitiesSection = false;
   }
 
   onPanelCloseClick() {

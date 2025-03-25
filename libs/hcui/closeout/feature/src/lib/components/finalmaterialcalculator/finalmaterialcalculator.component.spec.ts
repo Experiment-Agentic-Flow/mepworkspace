@@ -7,15 +7,15 @@ import { By } from '@angular/platform-browser';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { MockComponent, MockService } from 'ng-mocks';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { FinalmaterialdetailComponent } from '../finalmaterialdetail/finalmaterialdetail.component';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('FinalmaterialcalculatorComponent', () => {
   let component: FinalmaterialcalculatorComponent;
   let fixture: ComponentFixture<FinalmaterialcalculatorComponent>;
-  let stateService: CloseoutStateService;
+  let featureFlagsApi: FeatureFlagsApi;
 
   const dummyMaterialPricingModel: MaterialPricingModel = {
       subtotal: 0,
@@ -32,7 +32,7 @@ describe('FinalmaterialcalculatorComponent', () => {
   } as FeatureToggleData;
 
   beforeEach(() => {
-    stateService = MockService(CloseoutStateService, {
+    featureFlagsApi = MockService(FeatureFlagsApi, {
       featureFlagData$: of(featureToggleData),
     });
 
@@ -50,7 +50,7 @@ describe('FinalmaterialcalculatorComponent', () => {
         TranslocoLocaleModule,
       ],
       declarations: [FinalmaterialcalculatorComponent, MockComponent(FinalmaterialdetailComponent)],
-      providers: [{ provide: CloseoutStateService, useValue: stateService }],
+      providers: [{ provide: FeatureFlagsApi, useValue: featureFlagsApi }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(FinalmaterialcalculatorComponent);

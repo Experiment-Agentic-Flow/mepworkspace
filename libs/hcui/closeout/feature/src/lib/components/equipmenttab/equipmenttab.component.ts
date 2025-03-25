@@ -6,7 +6,7 @@ import { DxDataGridComponent } from 'devextreme-angular';
 import { GridRowManagerService, NewRowConfig } from '@hcworkspace/shared/legacy/utils-common';
 import { EquipmentPayloadModel, RateType, EquipmentViewModel } from '@hcworkspace/hcui/closeout/data-access';
 import { TranslocoService, getBrowserCultureLang } from '@ngneat/transloco';
-import { CloseoutStateService } from '../../application-services/closeout-state.service';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Component({
   selector: 'mep-equipmenttab',
@@ -51,8 +51,12 @@ export class EquipmenttabComponent implements OnInit {
   };
   currentColumnWidths;
 
-  constructor(private stateService: CloseoutStateService, private closeoutFacade: CloseoutFacade,
-    private gridService: GridRowManagerService<EquipmentViewModel>, private translocoService: TranslocoService) {
+  constructor(
+    private closeoutFacade: CloseoutFacade,
+    private gridService: GridRowManagerService<EquipmentViewModel>, 
+    private translocoService: TranslocoService,
+    private featureFlagApi: FeatureFlagsApi
+  ) {
 
     // Multiple users editing the same list of items will keep overwiting each others changes as we only
     // publish our local snapshot of state without updating from the server.
@@ -96,15 +100,12 @@ export class EquipmenttabComponent implements OnInit {
   }
 
   ngAfterViewInit() {
-    const isUkLicenseFlag$ = this.stateService.featureFlagData$.pipe(map(data => data.TruEst_UKLicense));
-    isUkLicenseFlag$.pipe(
-      take(1))
-      .subscribe(isUkFlag => {
-        if (isUkFlag) {
-          this.dataGrid.instance.columnOption("tax", "visible", false);
-          this.dataGrid.instance.columnOption("overhead", "visible", false);
-        }
-      });
+    this.featureFlagApi.isUkLicenseFlag$.pipe(take(1)).subscribe((isUKLicense) => {
+      if (isUKLicense) {
+        this.dataGrid.instance.columnOption("tax", "visible", false);
+        this.dataGrid.instance.columnOption("overhead", "visible", false);
+      }
+    });
 
     const config = new NewRowConfig<EquipmentViewModel>();
     config.newRowPosition = 'top';

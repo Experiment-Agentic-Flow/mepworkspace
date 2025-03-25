@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { DxPopupComponent, DxPopupModule } from 'devextreme-angular';
-import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
+import { DxPopupComponent } from 'devextreme-angular';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 
 import { DrawingsRenameReviewPopupFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
@@ -62,11 +62,11 @@ describe('DrawingsRenameReviewPopupComponent', () => {
             defaultLang: 'en',
           },
         }),
-        MockModule(DxPopupModule),
       ],
       declarations: [
         DrawingsRenameReviewPopupComponent,
         MockComponent(DrawingsRenameReviewGridComponent),
+        MockComponent(DxPopupComponent),
         MockDirective(SpinnerDirective),
       ],
       providers: [
