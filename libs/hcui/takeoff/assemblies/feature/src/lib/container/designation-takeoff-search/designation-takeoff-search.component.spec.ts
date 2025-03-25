@@ -5,11 +5,12 @@ import { DesignationTakeoffSearchComponent } from './designation-takeoff-search.
 import { DesignationTakeoffSearchConfigFactoryService } from '../../services/designation-takeoff-search-config-factory.service';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/feature';
-import { MockModule, MockService } from 'ng-mocks';
+import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AssemblyTakeoffPanelComponent } from '../../components/assembly-takeoff-panel/assembly-takeoff-panel.component';
 
 describe('DesignationTakeoffSearchComponent', () => {
   let component: DesignationTakeoffSearchComponent;
@@ -38,7 +39,10 @@ describe('DesignationTakeoffSearchComponent', () => {
         }),
         MockModule(HcuiTakeoffCoreFeatureModule),
       ],
-      declarations: [],
+      declarations: [
+        MockComponent(AssemblyTakeoffPanelComponent),
+        
+      ],
       providers: [
         { provide: DesignationTakeoffSearchConfigFactoryService, useValue: designationTakeoffSearchConfigFactoryService },
         { provide: AssemblyFacade, useFactory: () => assemblyFacade },

@@ -9,6 +9,7 @@
   "assemblyItems": {
     "header": "Details",
     "noItems": "Keine Baugruppenelemente gefunden",
+    "noDesignationItems": "[No designation items found]",
     "listCannotBeEmpty": "Liste der Elemente in einer Baugruppe darf nicht leer sein",
     "deleteButtonTooltip": "Löschen",
     "selectRowToDelete": "Wählen Sie zum Löschen eines Elements zuerst eine Zeile aus",
