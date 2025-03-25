@@ -15,6 +15,7 @@ namespace hcui_e2e.Pages.AuditTrail
     #region By elements
 
     private By _byArea = By.CssSelector("[data-test-field=\"workBreakdown4\"]");
+    private By _byAreaInputField = By.CssSelector("[data-test-field=\"WorkBreakdown4\"]");
     private By _byAssembliesLink = By.Id("assembliesTakeoff");
     private By _byAuditTrailLink = By.Id("estimateTakeoffAuditTrail");
     private By _byCatalogNumber = By.CssSelector("[data-test-field='catalogNumber']");
@@ -22,6 +23,9 @@ namespace hcui_e2e.Pages.AuditTrail
     private By _byCount = By.CssSelector("[data-test-field='count']");
     private By _byCountTextbox = By.CssSelector("#countInput .dx-texteditor-input");
     private By _byCustomItemLink = By.Id("estimateTakeoffCustomItem");
+    private By _byCreateNewAreaTag = By.CssSelector("[data-test-field=\"createNewTag\"]");
+    private By _byCreateNewAreaTagButton = By.Id("btnCreateWbsTag");
+    private By _byCreateNewTagInputField = By.CssSelector("[data-test-field=\"tagName\"]");
     private By _byDeleteButton = By.CssSelector("#auditTrailGridToolbar #deleteButton");
     private By _byDiscountMultiplier = By.CssSelector("[data-test-field='discountMultiplier']");
     private By _byDrawing = By.CssSelector("[data-test-field='drawingId']");
@@ -129,6 +133,16 @@ namespace hcui_e2e.Pages.AuditTrail
       ActionsHelper.Clear(_byInput);
       ActionsHelper.SendKeys(_byInput, data + Keys.Enter);
       WaitHelper.PowerNap("large");
+    }
+
+    public void EnterNameForNewWbsTag(string data)
+    {
+      ActionsHelper.Click(_byAreaInputField);
+      WaitHelper.WaitUntilElementIsVisible(_byCreateNewAreaTag);
+      ActionsHelper.Click(_byCreateNewAreaTag);
+      WaitHelper.WaitUntilElementIsVisible(_byCreateNewTagInputField);
+      ActionsHelper.SendKeys(_byCreateNewTagInputField, data);
+      ActionsHelper.Click(_byCreateNewAreaTagButton);
     }
     public bool IsAuditTrailLinkDisplayed() => ActionsHelper.IsElementVisible(_byAuditTrailLink);
 

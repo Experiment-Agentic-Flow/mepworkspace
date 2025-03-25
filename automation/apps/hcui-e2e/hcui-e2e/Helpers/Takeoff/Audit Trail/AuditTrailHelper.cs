@@ -67,6 +67,18 @@ namespace hcui_e2e.Helpers.AuditTrail
       _auditTrailPage.IsGreenToastDisplayed();
     }
 
+    public void MultiDuplicateSelectedItemsInAuditWithNewWBS(int noofLineItems, string data)
+    {
+      _auditTrailPage.ClickOnMultipleLineItem(noofLineItems);
+      _auditTrailPage.ClickDuplicateButton();
+      _auditTrailPage.EnterNameForNewWbsTag(data);
+      _auditTrailPage.WaitForDuplicateButtonToBeClickableAndVisible();
+      _auditTrailPage.ClickMultipleDuplicateButton();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _auditTrailPage.IsGreenToastDisplayed();
+    }
+
     public void CommonStepsToVerifyTheScaleChangeInAuditTrailGrid(string contentType, EstimateLineItemData estimateLineItemDataList)
     {
       switch (contentType)
