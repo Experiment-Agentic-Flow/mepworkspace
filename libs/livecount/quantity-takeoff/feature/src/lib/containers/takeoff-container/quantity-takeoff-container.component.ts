@@ -86,7 +86,8 @@ export class TakeoffContainerComponent implements OnInit {
           const groupToCreate = data.groupsToCreate[0];
 
           // Update area annotation quantity takeoff state
-          this.updateTakeoffWithAreaAnnotation(groupToCreate as AnnotationGroup<AreaTakeoffAnnotation>);
+          // TODO: Temporarily disabled - not in current scope, will be re-enabled at a later stage if area annotation functionality is implemented
+          // this.updateTakeoffWithAreaAnnotation(groupToCreate as AnnotationGroup<AreaTakeoffAnnotation>);
 
           // Save committed annotation group to state
           this.quantityTakeoffItemQuantitiesFacade.commitAnnotationGroup(groupToCreate);
@@ -116,7 +117,6 @@ export class TakeoffContainerComponent implements OnInit {
     this.resetOnTakeoffFinished();
     this.resetOnQuantityCleared();
     this.updateTakeoffCountOnAnnotationDrawn();
-    this.updateTakeoffLengthOnAnnotationDrawn();
   }
 
   ngOnDestroy(): void {
@@ -203,22 +203,6 @@ export class TakeoffContainerComponent implements OnInit {
       });
   }
 
-  private updateTakeoffLengthOnAnnotationDrawn() {
-    this.stateService.currentAnnotationLinkedQty$
-      .pipe(
-        filter((qty) => Boolean(qty?.countedLength && this.activeQuantity)),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((qty) => {
-        if (this.quantitiesUnitTypeMapping.lengthTypeQuantities.includes(QuantityNames[this.activeQuantity.name])) {
-          this.quantityTakeoffFacade.updateTakeoffQuantity(this.activeQuantity.name, {
-            quantityTakeoffId: this.activeQuantityTakeoffId,
-            value: qty.countedLength,
-          });
-        }
-      });
-  }
-
   private setTakeoffTool() {
     const annotationGroupType = this.getAnnotationGroupTypeFromQuantityAnnotationType(
       this.activeQuantity.annotationType
@@ -276,26 +260,6 @@ export class TakeoffContainerComponent implements OnInit {
         this.quantityTakeoffFacade.cancelQuantityTakeoff();
       }
     });
-  }
-
-  updateTakeoffWithAreaAnnotation(annotationGroup: AnnotationGroup<AnnotationWith<'area'>>) {
-    if (this.activeQuantity.annotationType === 'area') {
-      if (this.quantitiesUnitTypeMapping.areaTypeQuantities.includes(QuantityNames[this.activeQuantity.name])) {
-        this.quantityTakeoffFacade.updateTakeoffQuantity(this.activeQuantity.name, {
-          quantityTakeoffId: this.activeQuantityTakeoffId,
-          value: annotationGroup.annotations[0].area,
-          annotationId: annotationGroup.id,
-        });
-      } else if (
-        this.quantitiesUnitTypeMapping.perimeterTypesQuantities.includes(QuantityNames[this.activeQuantity.name])
-      ) {
-        this.quantityTakeoffFacade.updateTakeoffQuantity(this.activeQuantity.name, {
-          quantityTakeoffId: this.activeQuantityTakeoffId,
-          value: annotationGroup.annotations[0].length,
-          annotationId: annotationGroup.id,
-        });
-      }
-    }
   }
 
   private getLatestSplitSize() {
