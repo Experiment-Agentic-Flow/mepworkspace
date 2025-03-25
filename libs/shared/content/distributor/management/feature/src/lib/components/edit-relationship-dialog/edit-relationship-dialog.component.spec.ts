@@ -1,17 +1,16 @@
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { EditRelationshipComponent } from './edit-relationship-dialog.component';
-import { MockDirective, MockModule, MockService } from 'ng-mocks';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { DistributorManagementFacade } from '@hcworkspace/shared/content/distributor/management/data-access';
-import { EMPTY, Subject, of } from 'rxjs';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import {  FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { UpdateRelationshipRequest } from '@hcworkspace/shared/content/distributor/management/model';
-import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
-import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { DevExtremeModule } from 'devextreme-angular';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { DxPopupComponent, DxScrollViewComponent, DxSelectBoxComponent, DxTemplateDirective } from 'devextreme-angular';
+import { DxiToolbarItemComponent } from 'devextreme-angular/ui/nested';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { EMPTY, Subject, of } from 'rxjs';
+import { EditRelationshipComponent } from './edit-relationship-dialog.component';
 
 describe('EditRelationshipDialog', () => {
   let component: EditRelationshipComponent;
@@ -22,7 +21,7 @@ describe('EditRelationshipDialog', () => {
       success: () => {},
       error: () => {},
     });
-    
+
     const distributorFacade = MockService(DistributorManagementFacade, {
       selectedRelationship$: EMPTY,
       isUpdatedRelationshipSuccess$: EMPTY,
@@ -33,7 +32,6 @@ describe('EditRelationshipDialog', () => {
 
     await TestBed.configureTestingModule({
       imports: [
-        MockModule(DevExtremeModule),
         FormsModule,
         ReactiveFormsModule,
         TranslocoTestingModule.forRoot({
@@ -43,9 +41,17 @@ describe('EditRelationshipDialog', () => {
             defaultLang: 'en',
           },
         }),
-        TranslocoLocaleModule
+        TranslocoLocaleModule,
       ],
-      declarations: [EditRelationshipComponent, MockDirective(SpinnerDirective)],
+      declarations: [
+        EditRelationshipComponent,
+        MockDirective(SpinnerDirective),
+        MockComponent(DxPopupComponent),
+        MockComponent(DxScrollViewComponent),
+        MockComponent(DxSelectBoxComponent),
+        MockComponent(DxiToolbarItemComponent),
+        MockDirective(DxTemplateDirective),
+      ],
       providers: [
         { provide: DistributorManagementFacade, useFactory: () => distributorFacade },
         { provide: MepToastService, useFactory: () => toastServiceStub },

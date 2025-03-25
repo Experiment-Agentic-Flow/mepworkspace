@@ -7,14 +7,17 @@
 >
   <div *mepFormTemplate="let form of 'details'">
     <mep-assembly-takeoff-detail [takeoffForm]="form"></mep-assembly-takeoff-detail>
-    
+
     <div class="panel-bottom-spacing"></div>
-    <mep-wbs-extended-selection 
+    @if (isTruEst_DEV_ImproveWBS_TakeoffPanel()) {
+      <mep-wbs-select [isTitleVisible]="true" [useSuggestedTags]="false"></mep-wbs-select>
+    } @else {
+    <mep-wbs-extended-selection
       [form]="form"
       #wbsSelectionPro
       [selectedKeys]="selectedWbsKeys"
     ></mep-wbs-extended-selection>
-
+    }
     <div id="assemblyItemsSection">
       <mep-accordion
         id="assemblyItemsAccordion"
@@ -28,7 +31,7 @@
         </ng-template>
       </mep-accordion>
     </div>
-    
+
     <div class="panel-bottom-spacing"></div>
     <mep-takeoff-pricing-and-labor
       [currency]="currency()"

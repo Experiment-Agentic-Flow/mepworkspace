@@ -7,7 +7,7 @@ import { DOWNLOAD_HISTORY_EMPTY_STATE, DOWNLOAD_HISTORY_PAGINATED_OBJECT } from 
 import { DownloadFilesService } from '../../../services/download-files/download-files.service';
 import { ImageFallbackDirective } from '../../../directives/image-fallback.directive';
 import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
-import { OptionChangedEvent } from 'devextreme/ui/data_grid';
+import { Column, OptionChangedEvent, RowClickEvent, SelectionChangedEvent } from 'devextreme/ui/data_grid';
 
 describe('HistoryFilesComponent', () => {
   let component: HistoryFilesComponent;
@@ -28,6 +28,20 @@ describe('HistoryFilesComponent', () => {
 
   const downloadFilesFacadeMock = {
     downloadHistoryList$: of(DOWNLOAD_HISTORY_EMPTY_STATE),
+  };
+
+  const rowClickEvent: RowClickEvent = {
+    component: {} as RowClickEvent['component'], 
+    element: document.createElement('div'), 
+    model: {}, 
+    data: { id: '1' }, 
+    key: '1', 
+    values: [],
+    rowIndex: 0, 
+    columns: [] as Column[], 
+    rowType: 'data', 
+    rowElement: document.createElement('tr'),
+    handled: false, 
   };
 
   beforeEach(async () => {
@@ -53,22 +67,28 @@ describe('HistoryFilesComponent', () => {
 
   it('should emit selected files on selection change', () => {
     const emitSpy = jest.spyOn(component.selectFile, 'emit');
-    const event = { selectedRowsData: [DOWNLOAD_HISTORY_PAGINATED_OBJECT.items[0]] };
+    const event: SelectionChangedEvent = {
+      component: {} as SelectionChangedEvent['component'],
+      element: document.createElement('div'),
+      model: {},
+      selectedRowsData: [DOWNLOAD_HISTORY_PAGINATED_OBJECT.items[0]],
+      selectedRowKeys: [],
+      currentSelectedRowKeys: [], 
+      currentDeselectedRowKeys: [],
+    };
     component.onSelectionChanged(event);
     expect(emitSpy).toHaveBeenCalledWith(event.selectedRowsData);
   });
 
   it('should emit the added file ID', () => {
     const emitSpy = jest.spyOn(component.addFile, 'emit');
-    const event = { data: { id: '1' } };
-    component.onAdd(event);
+    component.onAdd(rowClickEvent);
     expect(emitSpy).toHaveBeenCalledWith('1');
   });
 
   it('should handle selection correctly when adding a file', () => {
-    const event = { data: { id: '1' } };
     jest.spyOn(component, 'handleSelection');
-    component.onAdd(event);
+    component.onAdd(rowClickEvent);
     expect(component.handleSelection).toHaveBeenCalledWith('1');
   });
 

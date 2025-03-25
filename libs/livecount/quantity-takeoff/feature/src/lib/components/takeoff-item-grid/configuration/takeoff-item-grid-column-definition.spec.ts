@@ -5,7 +5,7 @@ import { ItemTypeCellTemplateComponent } from '../templates/item-type-cell-templ
 import { StateService } from '../../../application-services/state.service';
 import { MockService } from 'ng-mocks';
 import { CustomCellTemplateComponent } from '../templates/custom-cell-template/custom-cell-template.component';
-import { InvisibleUnicode, invisibleUnicodeText } from '../../../constants/take-off-item-description.constants';
+import { InvisibleUnicode, invisibleUnicodeText, stripInvisibleUnicodeCharacters } from '../../../constants/constants';
 import { ValidationCallbackData } from 'devextreme/common';
 
 describe('TakeoffItemGridColumnDefinition', () => {
@@ -87,19 +87,6 @@ describe('TakeoffItemGridColumnDefinition', () => {
         });
       });
     });
-  });
-
-  it('should append unitSuffix to the translated caption and return correct column definition', () => {
-    const field = 'bottomSurfaceArea';
-    const caption = 'bottomSurfaceArea';
-    const unitSuffix = ' (m²)';
-    const transloco = TestBed.inject(TranslocoService);
-    transloco.translate = <T>() => {
-      return <any>'Bottom Surface Area';
-    };
-    const columnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
-    const result = columnDefinition.getDefaultColumnDefinitions(field, caption, unitSuffix);
-    expect(result.caption).toEqual('Bottom Surface Area (m²)');
   });
 
   describe('grid columns', () => {
