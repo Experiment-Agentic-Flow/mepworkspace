@@ -746,6 +746,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
           tx: 5,
           ty: 6,
         },
+        linkedViewUseRadius: true,
       };
       const annotationFacade = TestBed.inject(AnnotationsFacade);
       annotationFacade.selectedAnnotationGroups$ = of([

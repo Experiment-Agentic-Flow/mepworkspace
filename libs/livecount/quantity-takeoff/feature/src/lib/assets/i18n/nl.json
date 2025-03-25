@@ -4,30 +4,7 @@
     "itemType": "Item Type",
     "origin": "Oorsprong",
     "documentName": "Documentnaam",
-    "count": "Aantal",
-    "length": "Lengte",
-    "width": "Breedte",
-    "height": "Hoogte",
-    "netVolume": "Netto volume",
-    "grossVolume": "Bruto volume",
-    "bottomSurfaceArea": "Oppervlakte onderzijde",
-    "topSurfaceArea": "Oppervlakte bovenzijde",
-    "endsSurfaceArea": "Oppervlakte kopse kant",
-    "referenceSideOpeningSurfaceArea": "Oppervlakte opening eerste zijde",
-    "oppositeReferenceSideOpeningSurfaceArea": "Oppervlakte opening tweede zijde",
-    "perimeter": "Omtrek",
-    "edgePerimeter": "Omtrek vloer",
-    "edgeSurfaceArea": "Oppervlakte zijkant",
-    "holeCount": "Aantal openingen",
-    "holePerimeter": "Omtrek opening",
-    "holeSurfaceArea": "Oppervlakte opening",
-    "referenceSideSurfaceArea": "Oppervlakte eerste zijde",
-    "oppositeReferenceSideSurfaceArea": "Oppervlakte tweede zijde",
-    "verticalSurfaceArea": "Oppervlakte verticale zijde",
-    "elementSurfaceArea": "Element oppervlakte",
-    "floorSurfaceArea": "Oppervlakte vloer",
-    "treadSurfaceArea": "Oppervlakte aantrede",
-    "sideSurfaceArea": "Oppervlakte zijkant"
+    "count": "Aantal"
   },
   "itemTypes": {
     "other": "Overig",
@@ -60,34 +37,7 @@
       "itemType": "Elementtype",
       "itemDescriptionPlaceHolder": "Beschrijving",
       "itemTypePlaceHolder": "Elementtype selecteren",
-      "addTakeoff": "Hoeveelheid toevoegen",
-      "takeoffQuantities": {
-        "header": "Hoeveelheden",
-        "count": "Aantal",
-        "length": "Lengte",
-        "width": "Breedte",
-        "height": "Hoogte",
-        "perimeter": "Omtrek",
-        "elementSurfaceArea": "Element oppervlakte",
-        "netVolume": "Netto volume",
-        "grossVolume": "Bruto volume",
-        "bottomSurfaceArea": "Oppervlakte onderzijde",
-        "topSurfaceArea": "Oppervlakte bovenzijde",
-        "endsSurfaceArea": "Oppervlakte kopse kant",
-        "referenceSideOpeningSurfaceArea": "Oppervlakte opening eerste zijde",
-        "oppositeReferenceSideOpeningSurfaceArea": "Oppervlakte opening tweede zijde",
-        "edgePerimeter": "Omtrek vloer",
-        "edgeSurfaceArea": "Oppervlakte zijkant",
-        "holeCount": "Aantal openingen",
-        "holePerimeter": "Omtrek opening",
-        "holeSurfaceArea": "Oppervlakte opening",
-        "referenceSideSurfaceArea": "Oppervlakte eerste zijde",
-        "oppositeReferenceSideSurfaceArea": "Oppervlakte tweede zijde",
-        "verticalSurfaceArea": "Oppervlakte verticale zijde",
-        "floorSurfaceArea": "Oppervlakte vloer",
-        "treadSurfaceArea": "Oppervlakte aantrede",
-        "sideSurfaceArea": "Oppervlakte zijkant"
-      }
+      "addTakeoff": "Hoeveelheid toevoegen"
     },
     "addTakeoffElement":{
       "addTakeoffElementToolTipText": "Nieuw element aan geselecteerde item toevoegen",
@@ -102,11 +52,6 @@
     "deleteTakeoffMessage":"Met deze actie wordt het item samen met de bijbehorende element(en) en eventuele gelinkte annotaties verwijderd. Weet u zeker dat u verder wilt gaan?",
     "delete":"Ja, verwijderen",
     "deleteTakeoffElementMessage":"Met deze actie wordt het element en eventuele gelinkte annotaties verwijderd. Weet u zeker dat u verder wilt gaan?"
-  },
-  "changeItemType": {
-    "title": "Itemtype wijzigen",
-    "message": "Alle hoeveelheden en eventuele gelinkte annotaties die niet van toepassing zijn op het nieuwe itemtype gaan definitief verloren. Weet u zeker dat u wilt doorgaan? Dit kan niet ongedaan worden gemaakt.",
-    "confirm": "Wijziging bevestigen"
   },
   "takeoffManager": {
     "noDataClearFiltersText": "Er zijn geen items om weer te geven. Wis de filters."

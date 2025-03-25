@@ -37,7 +37,7 @@ export class UiConfigReaderService {
       return cached;
     }
     let loaderClient = inlineLoader;
-    var loadConfig$ = from(loaderClient);
+    let loadConfig$ = from(loaderClient);
     this.cache.set(client, loadConfig$);
     const load$ = loadConfig$.pipe(
       tap(
