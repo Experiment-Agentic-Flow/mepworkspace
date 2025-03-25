@@ -1,9 +1,10 @@
-import { Directive, Input, signal } from '@angular/core';
+import { Directive, Input, TemplateRef, signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
+import { ManageAnnotationLayerComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StylesFacade } from '@hcworkspace/shared/estimating/annotation-styles/data-access';
 import { PopupType, Style, StyleLevel } from '@hcworkspace/shared/estimating/annotation-styles/model';
@@ -64,6 +65,7 @@ import {
   CanvasComponent,
   CanvasLayoutComponent,
   CanvasNavigationToolbarComponent,
+  CanvasWorkflowToolbarComponent,
   DrawingCanvasSnackbarService,
   DrawingsListPanelComponent,
   GraphicalTakeoffKeyboardShortcutConfig,
@@ -149,6 +151,8 @@ describe('MainGraphicalTakeoffComponent', () => {
       setSplitMode: jest.fn(),
       setMergeMode: jest.fn(),
       toggleLeftCanvasPanel: jest.fn(),
+      setRightCanvasPanel: jest.fn(),
+      closeRightCanvasPanel: jest.fn(),
       canvasTool: signal<CanvasTool>(undefined),
       get splitMode() {
         return signal(undefined);
@@ -180,6 +184,9 @@ describe('MainGraphicalTakeoffComponent', () => {
       get leftCanvasPanelContext() {
         return signal({ type: LeftCanvasPanelType.None });
       },
+      get rightCanvasPanelData() {
+        return signal(undefined);
+      },
     });
 
     estimatesApi = MockService(EstimatesApi, {
@@ -190,6 +197,8 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     annotationLayersApi = MockService(AnnotationLayersApi, {
       layers$: of([]),
+      isManageLayersVisible$: of(false),
+      toggleManageLayers: jest.fn(),
     });
 
     authenticateApi = MockService(AuthenticateApi, {
@@ -345,7 +354,9 @@ describe('MainGraphicalTakeoffComponent', () => {
         },
       ] as Drawing[]),
       selectedDrawing$: of(drawing),
-      renameContext$: new BehaviorSubject('none' as RenameDrawingContext),
+      get renameContext$() {
+        return of<RenameDrawingContext>('none');
+      },
       loadAll: jest.fn(),
       selectDrawing: jest.fn(),
       setScaleOnDrawing: jest.fn(),
@@ -432,6 +443,8 @@ describe('MainGraphicalTakeoffComponent', () => {
         MockComponent(DrawingTabComponent),
         MockComponent(DrawingCompareSetupContainerComponent),
         MockComponent(CanvasNavigationToolbarComponent),
+        MockComponent(CanvasWorkflowToolbarComponent),
+        MockComponent(ManageAnnotationLayerComponent),
         MockComponent(HoverPanelComponent),
         MockComponent(MainGraphicalTakeoffToolbarComponent),
         MockComponent(MepInfographicComponent),
@@ -625,7 +638,42 @@ describe('MainGraphicalTakeoffComponent', () => {
       fixture.detectChanges();
       expect(component.leftCanvasPanelTitleText()).toBe('Debug');
     });
-    0;
+
+    describe('right canvas panel', () => {
+      it('should set the right canvas panel to manage layers when managing layers should be visible', () => {
+        const isManageLayersVisible$ = new BehaviorSubject<boolean>(false);
+        annotationLayersApi.isManageLayersVisible$ = isManageLayersVisible$;
+
+        createComponent();
+
+        expect(sharedGraphicalTakeoffApi.setRightCanvasPanel).not.toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffApi.closeRightCanvasPanel).toHaveBeenCalledWith('annotationLayers');
+
+        (sharedGraphicalTakeoffApi.setRightCanvasPanel as jest.Mock).mockReset();
+        (sharedGraphicalTakeoffApi.closeRightCanvasPanel as jest.Mock).mockReset();
+
+        isManageLayersVisible$.next(true);
+        fixture.detectChanges();
+
+        expect(sharedGraphicalTakeoffApi.setRightCanvasPanel).toHaveBeenCalledWith(
+          expect.objectContaining({
+            id: 'annotationLayers',
+            title: 'layersFeature.layerSection.manageLayer',
+          })
+        );
+        expect(sharedGraphicalTakeoffApi.closeRightCanvasPanel).not.toHaveBeenCalled();
+
+        const onClose = (sharedGraphicalTakeoffApi.setRightCanvasPanel as jest.Mock).mock.calls[0][0].onClose;
+        onClose();
+        expect(annotationLayersApi.toggleManageLayers).toHaveBeenCalled(); // should toggle manage layers if still active
+
+        isManageLayersVisible$.next(false);
+        (annotationLayersApi.toggleManageLayers as jest.Mock).mockReset();
+
+        onClose();
+        expect(annotationLayersApi.toggleManageLayers).not.toHaveBeenCalled(); // should not toggle manage layers if not active
+      });
+    });
   });
 
   describe('loadViewsForEstimate', () => {
@@ -1138,6 +1186,19 @@ describe('MainGraphicalTakeoffComponent', () => {
     });
   });
 
+  describe('isManualDrawingRenamePopupOpen', () => {
+    it('should return true if the manual drawing rename popup is open', () => {
+      const renameContext$ = new BehaviorSubject<RenameDrawingContext>('auto');
+      jest.spyOn(drawingsApi, 'renameContext$', 'get').mockReturnValue(renameContext$);
+
+      createComponent();
+      expect(component.isManualDrawingRenamePopupOpen()).toBe(false);
+
+      renameContext$.next('manual');
+      expect(component.isManualDrawingRenamePopupOpen()).toBe(true);
+    });
+  });
+
   describe('filteredAnnotationGroups$', () => {
     it('should return empty array when annotations are hidden', (done) => {
       jest.spyOn(sharedGraphicalTakeoffApi, 'areAnnotationsHidden$', 'get').mockReturnValue(of(true));
@@ -1219,7 +1280,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   });
 
   describe('closeLeftCanvasPanel', () => {
-    it(`should reset left navigation context`, () => {
+    it(`should reset left canvas panel`, () => {
       createComponent();
       (sharedGraphicalTakeoffApi.toggleLeftCanvasPanel as jest.Mock).mockClear();
 
@@ -1228,6 +1289,17 @@ describe('MainGraphicalTakeoffComponent', () => {
       expect(sharedGraphicalTakeoffApi.toggleLeftCanvasPanel).toHaveBeenCalledExactlyOnceWith({
         type: LeftCanvasPanelType.None,
       });
+    });
+  });
+
+  describe('closeRightCanvasPanel', () => {
+    it(`should close right canvas panel`, () => {
+      createComponent();
+      (sharedGraphicalTakeoffApi.closeRightCanvasPanel as jest.Mock).mockClear();
+
+      component.closeRightCanvasPanel();
+
+      expect(sharedGraphicalTakeoffApi.closeRightCanvasPanel).toHaveBeenCalledWith();
     });
   });
 
@@ -1369,6 +1441,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       });
     });
   });
+
   describe('onMergeModeCancelled', () => {
     it('should call cancelMerge', () => {
       createComponent();
@@ -1661,6 +1734,17 @@ describe('MainGraphicalTakeoffComponent', () => {
         expect(data).toBeFalsy();
         done();
       });
+    });
+  });
+
+  describe('onManageSymbolPointsCancelled', () => {
+    it('should set symbol point context to none', () => {
+      createComponent();
+      symbolPointsApi.activeContext = signal<SymbolPointContext>({ type: SymbolPointContextType.drawing });
+
+      component.onManageSymbolPointsCancelled();
+
+      expect(symbolPointsApi.activeContext()).toEqual({ type: SymbolPointContextType.none });
     });
   });
 
