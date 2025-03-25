@@ -99,7 +99,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
   @Output() viewHiddenColumnInfo: EventEmitter<{ hiddenColumnInfo?: string[] }> = new EventEmitter();
   @Output() selectedTakeoffRow: EventEmitter<QuantityTakeoffItem> = new EventEmitter();
-  deleteItem: boolean = false;
+  isOnlyRemainingChild: boolean = false;
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -879,24 +879,23 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       dialogWidth: '316px',
       useInnerHTML: true,
     });
-
-    dialogOptions.message = this.deleteItem
-      ? this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffLastElementMessage')
-      : !!this.selectedRow.parentId
-        ? this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffElementMessage')
-        : this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffMessage');
+    dialogOptions.message = this.isOnlyRemainingChild
+    ? this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffLastElementMessage')
+    : !!this.selectedRow.parentId
+      ? this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffElementMessage')
+      : this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffMessage');
   
     const deleteDialog = this.dialogService.customDialog(dialogOptions);
   
     deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
       if (deleteConfirmed) {
-        this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem(deleteItemId, this.deleteItem);
+        this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem(deleteItemId);
       }
     });
   }
   
-  handleItemDelete(event) {
-    this.deleteItem = event;
+  onChildDeletionStatus(event){
+    this.isOnlyRemainingChild = event;
   }
   
 }
