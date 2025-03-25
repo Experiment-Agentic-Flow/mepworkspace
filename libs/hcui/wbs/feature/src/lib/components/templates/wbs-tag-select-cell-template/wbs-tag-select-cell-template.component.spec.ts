@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { WbsTagSelectCellTemplateComponent } from './wbs-tag-select-cell-template.component';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { MockModule, MockService } from 'ng-mocks';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { signal } from '@angular/core';
 import { WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { DxTemplateModule } from 'devextreme-angular';
@@ -52,5 +52,36 @@ describe('WbsTagSelectCellTemplateComponent', () => {
     jest.spyOn(hcuiWbsApi, 'selectedTags').mockReturnValue([wbsNodeExtended]);
 
     expect(component.wbsTree()).toEqual({ id: '1', name: 'test' });
+  });
+
+  it('onWbsTagSelectionChanged should call setValue() method on dx grid when a node is selected', () => {
+    const translocoService = TestBed.inject(TranslocoService);
+
+    const wbsNodeExtended = { treeId: '1', treeName: 'test', forestId: 'forest1', id: 'id1', nodeName: 'node1' } as WbsNodeExtended;
+    const cellInfo = {
+      column: {
+        dataField: 'workBreakdown2',
+      },
+      setValue: () => {},
+    } as any;
+
+    const setValueSpy = jest.spyOn(cellInfo, 'setValue');
+    jest.spyOn(translocoService, 'translate').mockReturnValue('workBreakdown2');
+
+    const expectedResult = {
+      isUpdated: true,
+      key: 'workBreakdown2',
+      categoryName: 'workBreakdown2',
+      nodeId: 'id1',
+      value: 'node1',
+      forestId: 'forest1',
+      treeId: '1',
+    }
+
+    createComponent();
+    
+    component.onWbsTagSelectionChanged(wbsNodeExtended, cellInfo);
+
+    expect(setValueSpy).toHaveBeenCalledWith(expectedResult);
   });
 });
