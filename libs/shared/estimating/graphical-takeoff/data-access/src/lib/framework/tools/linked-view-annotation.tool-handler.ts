@@ -65,13 +65,14 @@ export class LinkedViewAnnotationToolHandler extends CanvasToolHandler {
     if (event.e.button !== 0) {
       return;
     }
-
     const tool = this.sharedGraphicalTakeoffFacade.canvasTool() as LinkedViewAnnotationTool;
+    
     if (!tool.paused) {
       this.addLink(event);
     } else {
       this.options = this.resetOptions();
     }
+
   }
 
   addLink(event) {

@@ -434,6 +434,18 @@ describe('MeasurementSummaryComponent', () => {
         expect(itemDescriptionColumn.visible).toEqual(false);
         expect(isLinkedColumn.visible).toEqual(false);
       });
+
+      it('should have the width set correctly', () => {
+        createComponent();
+
+        const gridOptions = component.gridOptions();
+        const itemDescriptionColumn = gridOptions.columns.find((column) => column.dataField === 'itemDescription');
+        const annotationDescriptionColumn = gridOptions.columns.find(
+          (column) => column.dataField === 'annotationDescription'
+        );
+        expect(itemDescriptionColumn.width).toEqual('20%');
+        expect(annotationDescriptionColumn.width).toEqual('20%');
+      });
     });
   });
 
