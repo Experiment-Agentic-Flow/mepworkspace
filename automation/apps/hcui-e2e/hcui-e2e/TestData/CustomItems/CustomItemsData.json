@@ -379,7 +379,7 @@
     "Supplier": "",
     "QuoteRequest": ""
   },
-  //13 Edit net price of a typical line item
+  //13 Edit values of typical line item
   {
     "ItemDescription": "CustomItem1",
     "CatalogNumber": "Cat123",
@@ -394,12 +394,12 @@
     "Manufacturer": "Manufacturer1",
     "Price": "9.99",
     "PriceUnit": "1",
-    "Labor": "2.250",
+    "Labor": "5.000",
     "LaborUnit": "1",
     "DiscountMultiplier": "0.254",
     "NetPrice": "2.54",
     "TotalPrice": "8.46",
-    "TotalLabor": "7.492",
+    "TotalLabor": "16.650",
     "Origin": "Manual",
     "Source": "Estimate Items",
     "Measure": "L",
@@ -407,6 +407,7 @@
     "Length": "3.33",
     "Count": ""
   },
+  // Edit values of typical line item
   {
     "ItemDescription": "CustomItem2",
     "CatalogNumber": "Cat456",
