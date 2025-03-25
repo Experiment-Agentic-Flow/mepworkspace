@@ -1,15 +1,15 @@
 @import 'trimbleThemes/theme.scss';
 
-:host ::ng-deep .takeoff-audit-trail-container {
-  .dx-datagrid-search-panel {
+.takeoff-audit-trail-container {
+  ::ng-deep.dx-datagrid-search-panel {
     margin: 0;
   }
-  .dx-datagrid {
+  ::ng-deep.dx-datagrid {
     .dx-datagrid-rowsview {
       border-bottom: 0;
     }
   }
-  .dx-datagrid-header-panel {
+  ::ng-deep.dx-datagrid-header-panel {
     .dx-toolbar {
       margin-bottom: 0px;
     }
