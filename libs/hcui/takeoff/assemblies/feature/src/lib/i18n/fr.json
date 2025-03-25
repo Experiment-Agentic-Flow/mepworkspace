@@ -12,6 +12,7 @@
   "assemblyItems": {
     "header": "Détails",
     "noItems": "Aucun article d'assemblage trouvé",
+    "noDesignationItems": "Aucun élément de désignation trouvé",
     "listCannotBeEmpty": "La liste d'articles d'assemblage ne peut pas être vide",
     "selectRowToDelete": "Pour supprimer un article, sélectionnez d'abord une ligne",
     "deleteButtonTooltip": "Supprimer le article",

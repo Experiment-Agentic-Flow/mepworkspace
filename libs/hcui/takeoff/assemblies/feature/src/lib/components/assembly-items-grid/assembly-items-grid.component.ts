@@ -258,7 +258,9 @@ export class AssemblyItemsGridComponent implements OnInit, OnDestroy {
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.editing.refreshMode = 'repaint';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
-    this.gridOptions.noDataText = this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.noItems');
+    this.gridOptions.noDataText = this.assemblyCategory !== AssemblyCategory.Designation ? 
+      this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.noItems') : 
+      this.translocoService.translate('assembliesTakeoffFeature.assemblyItems.noDesignationItems');
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.repaintChangesOnly = true;
     this.gridOptions.allowColumnReordering = false;

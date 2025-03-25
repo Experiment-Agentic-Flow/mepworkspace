@@ -455,6 +455,28 @@ describe('AssemblyItemsGridComponent', () => {
       expect(component.gridOptions.toolbarOptions.visible).toEqual(false);
     });
 
+    it('should set the noDataText different when a designation', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      jest.spyOn(translocoService, 'translate').mockImplementation((key) => {
+        if (key === 'assembliesTakeoffFeature.assemblyItems.noItems') {
+          return 'No assembly items found.' as any;
+        }
+        if (key === 'assembliesTakeoffFeature.assemblyItems.noDesignationItems') {
+          return 'No designation items found.' as any;
+        }
+        return '' as any;
+      });
+      TestBed.inject(AssemblyItemsFacade);
+      fixture = TestBed.createComponent(AssemblyItemsGridComponent);
+      component = fixture.componentInstance;
+      component.assemblyCategory = AssemblyCategory.Designation;
+      fixture.detectChanges();
+      
+      component.ngOnInit();
+  
+      expect(component.gridOptions.noDataText).toEqual('No designation items found.');
+    });
+
   });
 
 
