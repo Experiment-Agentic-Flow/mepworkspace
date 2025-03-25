@@ -13,13 +13,7 @@ import {
 import { QuantityTakeoffPartialState } from '../+state/quantity-takeoff.reducer';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { firstValueFrom, Observable } from 'rxjs';
-import {
-  ItemType,
-  QuantityTakeoffItem,
-  RestoreTakeoffQuantity,
-  ColumnOptions,
-  UpdateItemType,
-} from '@hcworkspace/livecount/quantity-takeoff/model';
+import { ItemType, QuantityTakeoffItem, RestoreTakeoffQuantity } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { createStore, Options } from 'devextreme-aspnet-data-nojquery';
@@ -74,19 +68,6 @@ export class QuantityTakeoffService {
     });
   }
 
-  fetchNonApplicableQuantityTakeoffIdsByItemType(
-    updateItemTypeRequest: UpdateItemType
-  ): Observable<string[]> {
-    const url = `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/NonApplicableQuantityTakeoffIds`;
-    const params = {
-      estimateId: updateItemTypeRequest.estimateId,
-      itemId: updateItemTypeRequest.itemId,
-      proposedItemTypeChange: updateItemTypeRequest.proposedItemTypeChange
-    };
-
-    return this.httpClient.get<string[]>(url, { params });
-  }
-
   getItemTypes(): ItemType[] {
     let itemTypeKeys = Object.keys(QuantityTakeoffItemType) as QuantityTakeoffItemType[];
     return itemTypeKeys.map((key) => ({
@@ -109,12 +90,6 @@ export class QuantityTakeoffService {
     return this.httpClient.put<boolean>(
       `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/restoreQuantity`,
       restoreRequest
-    );
-  }
-
-  loadColumnOptions(estimateId: string): Observable<ColumnOptions> {
-    return this.httpClient.get<ColumnOptions>(
-      `${this.quantityTakeoffBaseURI}/Connect3DModel/columnoptions/${estimateId}`
     );
   }
 

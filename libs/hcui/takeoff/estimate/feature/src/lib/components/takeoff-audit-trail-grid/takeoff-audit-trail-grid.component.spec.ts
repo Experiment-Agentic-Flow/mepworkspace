@@ -146,7 +146,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       get isTypicalSuccessfullyUpdated$() {
         return of(false);
       },
-      
+
       getTypicalDefinition() {},
       resetTypical() {},
       getTypicalRowDetails() {return EMPTY},
@@ -286,7 +286,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledWith([]);
     });
   });
-  
+
   it('should set clear the expanded row details on construct', () => {
     const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
     jest.spyOn(estimateTakeoffFacade, 'clearAuditTrailExpandedRowDetails');
@@ -1012,7 +1012,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   describe('Expand Row', () => {
-    it('should configure the master detail template', () => {      
+    it('should configure the master detail template', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.isAlive = true;
@@ -1023,7 +1023,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
   });
 
   describe('onRowPrepared', () => {
-    it('should hide the expand arrow if not an assembly or a typical', () => {      
+    it('should hide the expand arrow if not an assembly or a typical', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.isAlive = true;
@@ -1046,8 +1046,8 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       expect(event.rowElement.querySelector).toHaveBeenCalledWith('.dx-command-expand');
     });
-   
-    it('should show the expand arrow if an assembly', () => {      
+
+    it('should show the expand arrow if an assembly', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.isAlive = true;
@@ -1071,7 +1071,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(event.rowElement.querySelector).not.toHaveBeenCalled();
     });
 
-    it('should show the expand arrow if a typical', () => {     
+    it('should show the expand arrow if a typical', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       component.isAlive = true;
@@ -1085,7 +1085,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       const event = {
         rowType: 'data',
-        data: { 
+        data: {
           isAssembly: false,
           catalog: Catalog.Typical,
         },
@@ -3305,14 +3305,14 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       expect(component.reloadGrid).toHaveBeenCalledTimes(1);
     });
-    
+
     it('should clear selection, reset page index, reload data source and repaint grid when isDeleteTakeoffSuccessfully$ is true', () => {
       const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
       const component = fixture.componentInstance;
       const stateService = TestBed.inject(StateService);
       jest.spyOn(stateService, 'isDeleteTakeoffSuccessfully$', 'get').mockReturnValue(of(true));
       jest.spyOn(stateService, 'deleteErrorInformation$', 'get').mockReturnValue(of(undefined));
-      
+
       const mockGridInstance = {
         clearSelection: jest.fn(),
         pageIndex: jest.fn(),
@@ -3321,15 +3321,15 @@ describe('TakeoffAuditTrailGridComponent', () => {
         }),
         repaint: jest.fn()
       };
-      
+
       component.mepGrid = {
         dxGrid: {
           instance: mockGridInstance
         }
       } as any;
-  
+
       fixture.detectChanges();
-  
+
       expect(mockGridInstance.clearSelection).toHaveBeenCalledTimes(1);
       expect(mockGridInstance.pageIndex).toHaveBeenCalledWith(0);
       expect(mockGridInstance.pageIndex).toHaveBeenCalledTimes(1);
@@ -3581,10 +3581,14 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
       toolbarItem.itemClicked({});
       expect(assemblyTakeoffFacade.assemblySelectedForEdit).not.toHaveBeenCalled();
+      expect(selectedItemsSignalService.setSelectedItems).not.toHaveBeenCalled();
 
       assemblyProperties.itemFrequency = 1;
       toolbarItem.itemClicked({});
       expect(assemblyTakeoffFacade.assemblySelectedForEdit).toHaveBeenCalled();
+      expect(selectedItemsSignalService.setSelectedItems).toHaveBeenCalledWith([
+        { id: '1', quantity: 10 }
+       ] as EstimateLineItem[]);
     });
 
     it('should enable editAssemblyOrTypical if grid row selected and isAssembly', () => {
