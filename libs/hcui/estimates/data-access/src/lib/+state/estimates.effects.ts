@@ -135,19 +135,14 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
               const allUSerProject = this.projectsApi.allProjects();
 
               const projectForEstimate = allUSerProject.find((p) => p.id === createResult.estimate.projectId);
-              if (projectForEstimate) {
-                createResult.estimate = {
-                  ...createResult.estimate,
-                  projectName: projectForEstimate.name,
-                  hasAccessToProject: true,
-                };
-              } else {
-                createResult.estimate = {
-                  ...createResult.estimate,
-                  projectName: this.translocoService.translate('mepEstimates.notInvitedToProject'),
-                  hasAccessToProject: false,
-                };
-              }
+              
+              createResult.estimate = {
+                ...createResult.estimate,
+                projectName: projectForEstimate
+                  ? projectForEstimate.name
+                  : this.translocoService.translate('mepEstimates.notInvitedToProject'),
+                hasAccessToProject: !!projectForEstimate,
+              };
 
               return HcuiEstimateActions.createEstimateWithTakeoffSuccess({
                 createEstimateInformation: createResult,
