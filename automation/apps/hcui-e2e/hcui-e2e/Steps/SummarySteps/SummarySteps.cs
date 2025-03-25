@@ -496,6 +496,7 @@ namespace hcui_e2e.Steps.SummarySteps
       _summaryPage.WaitForSummaryToolBarToBeVisible();
       _summaryHelper.UpdateNetPrice(EditNetPrice.UpdatedNetPrice, index, false);
       _summaryHelper.UpdateDiscountMultiplierBasedOnIndex(EditNetPrice.UpdatedDiscountMultiplier, index, false, 1);
+      _summaryHelper.UpdateLabor(EditNetPrice.UpdatedLaborHrs, index, false);
     }
   }
 }
