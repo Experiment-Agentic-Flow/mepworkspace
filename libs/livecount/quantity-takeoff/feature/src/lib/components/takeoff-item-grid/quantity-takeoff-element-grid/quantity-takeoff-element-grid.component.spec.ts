@@ -361,7 +361,7 @@ describe('TakeoffElementGridComponent', () => {
         getDataSource: jest.fn().mockReturnValue(mockDataSource),
       };
     
-      const childDeletionStatusSpy = jest.spyOn(component.childDeletionStatus, 'emit');
+      const childDeletionStatusSpy = jest.spyOn(component.isOnlyRemainingElement, 'emit');
     
       const event = {
         component: mockGridInstance,
@@ -371,7 +371,6 @@ describe('TakeoffElementGridComponent', () => {
       component.gridOptions.onSelectionChanged(event as any);
       fixture.detectChanges(); 
       
-      expect(component.isOnlyRemainingChild).toBe(true);
       expect(childDeletionStatusSpy).toHaveBeenCalledWith(true);
     });
     
@@ -393,7 +392,7 @@ describe('TakeoffElementGridComponent', () => {
         getDataSource: jest.fn().mockReturnValue(mockDataSource),
       };
   
-      const childDeletionStatusSpy = jest.spyOn(component.childDeletionStatus, 'emit');
+      const childDeletionStatusSpy = jest.spyOn(component.isOnlyRemainingElement, 'emit');
 
       const event = {
         component: mockGridInstance,
@@ -402,7 +401,6 @@ describe('TakeoffElementGridComponent', () => {
       
       component.gridOptions.onSelectionChanged(event as any);
     
-      expect(component.isOnlyRemainingChild).toBe(false);
       expect(childDeletionStatusSpy).toHaveBeenCalledWith(false);
     });
    
@@ -411,7 +409,7 @@ describe('TakeoffElementGridComponent', () => {
       createComponent();
       component.isRowSelected = true;
       fixture.detectChanges();
-      const childDeletionStatusSpy = jest.spyOn(component.childDeletionStatus, 'emit');
+      const childDeletionStatusSpy = jest.spyOn(component.isOnlyRemainingElement, 'emit');
 
       const mockDataSource = {
         items: jest.fn().mockReturnValue([
@@ -429,7 +427,6 @@ describe('TakeoffElementGridComponent', () => {
       component.gridOptions.onSelectionChanged(event as any);
 
       expect(childDeletionStatusSpy).toHaveBeenCalledWith(true);
-      expect(component.isOnlyRemainingChild).toBe(true);
     });
   });
 

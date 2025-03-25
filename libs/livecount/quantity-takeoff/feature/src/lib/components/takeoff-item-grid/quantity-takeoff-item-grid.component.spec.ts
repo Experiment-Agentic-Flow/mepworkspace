@@ -396,7 +396,7 @@ describe(TakeoffItemGridComponent.name, () => {
             component.takeoffItems = {
               items: jest.fn(),
             } as unknown as DataSource;
-            component.isOnlyRemainingChild = false;
+            component.isOnlyRemainingElement = false;
           });
         
           it('should show dialog with the message for takeoff item if item is being deleted', () => {
@@ -414,7 +414,7 @@ describe(TakeoffItemGridComponent.name, () => {
           it('should show dialog with the message for takeoff element if element is being deleted', () => {
             selectedRow.parentId = 'parent';
             component.selectedRow = selectedRow;
-            component.isOnlyRemainingChild = false;
+            component.isOnlyRemainingElement = false;
         
             component.deleteTakeoffItem();
         
@@ -427,7 +427,7 @@ describe(TakeoffItemGridComponent.name, () => {
           it('should show dialog with the correct message for deleting the last element of a parent', () => {
             selectedRow.parentId = 'parent';
             component.selectedRow = selectedRow;
-            component.isOnlyRemainingChild = true;
+            component.isOnlyRemainingElement = true;
         
             component.takeoffItems.items = jest.fn().mockReturnValue([
               { id: '123456', parentId: 'parent' },
@@ -443,7 +443,7 @@ describe(TakeoffItemGridComponent.name, () => {
         
           it('should delete the item if confirmation is provided from the dialog', (done) => {
             component.selectedRow = selectedRow;
-            component.isOnlyRemainingChild = false; // Ensure this is set correctly
+            component.isOnlyRemainingElement = false; // Ensure this is set correctly
             component.deleteTakeoffItem();
         
             dialogResult.afterClosed$.pipe(take(1)).subscribe(() => {
@@ -1482,17 +1482,17 @@ describe(TakeoffItemGridComponent.name, () => {
             it('should set deleteItem to the provided event value', () => {
               const eventValue = true;
 
-              component.onChildDeletionStatus(eventValue);
+              component.updateIsOnlyRemainingElement(eventValue);
 
-              expect(component.isOnlyRemainingChild).toBe(eventValue);
+              expect(component.isOnlyRemainingElement).toBe(eventValue);
             });
 
             it('should set deleteItem to false when event value is false', () => {
               const eventValue = false;
 
-              component.onChildDeletionStatus(eventValue);
+              component.updateIsOnlyRemainingElement(eventValue);
 
-              expect(component.isOnlyRemainingChild).toBe(eventValue);
+              expect(component.isOnlyRemainingElement).toBe(eventValue);
             });
             
 

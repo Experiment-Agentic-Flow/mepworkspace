@@ -99,7 +99,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
   @Output() viewHiddenColumnInfo: EventEmitter<{ hiddenColumnInfo?: string[] }> = new EventEmitter();
   @Output() selectedTakeoffRow: EventEmitter<QuantityTakeoffItem> = new EventEmitter();
-  isOnlyRemainingChild: boolean = false;
+  isOnlyRemainingElement: boolean = false;
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -433,6 +433,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   private onSelectionChanged(e) {
     if (this.isRowSelected || this.rowDeselected(e)) {
+      this.isOnlyRemainingElement = false;
       this.quantityTakeoffManagerFacade.rowSelected(e.selectedRowsData[0]);
       this.selectedRows.next(e.selectedRowsData || []);
     }
@@ -879,11 +880,11 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       dialogWidth: '316px',
       useInnerHTML: true,
     });
-    dialogOptions.message = this.isOnlyRemainingChild
+    dialogOptions.message = !Boolean(this.selectedRow.parentId)
+    ? this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffMessage')
+    : this.isOnlyRemainingElement
     ? this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffLastElementMessage')
-    : !!this.selectedRow.parentId
-      ? this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffElementMessage')
-      : this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffMessage');
+    : this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffElementMessage');
   
     const deleteDialog = this.dialogService.customDialog(dialogOptions);
   
@@ -894,8 +895,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     });
   }
   
-  onChildDeletionStatus(event){
-    this.isOnlyRemainingChild = event;
+  updateIsOnlyRemainingElement(event){
+    this.isOnlyRemainingElement = event;
   }
   
 }
