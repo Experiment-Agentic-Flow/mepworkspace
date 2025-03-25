@@ -264,6 +264,7 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
         hcuiEstimateApi.estimateWbsTreeList$ = of(estimateWbsTrees);
 
         initComponent();
+        component.selectedWbsCategoryName = '';
         component.wbsTreeActiveNodesDictionary[testCase.name] = wbsNodes;
 
         fixture.detectChanges();
@@ -297,6 +298,7 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
       hcuiEstimateApi.estimateWbsTreeList$ = of(estimateWbsTrees);
 
       initComponent();
+      component.selectedWbsCategoryName = '';
       component.wbsTreeActiveNodesDictionary[treeName] = null;
 
       fixture.detectChanges();
@@ -304,6 +306,45 @@ describe('TakeoffAuditTrailTypicalDetailGridComponent ', () => {
       const result = component.loadWbsLookUpData({ column: { dataField: dataField } });
 
       expect(result).toEqual({ wbsNodes: [], color: color });
+    });
+
+    it('should set isHidden property to true and return it when a wbsCategory is selected', () => {
+      const wbsNodes: WbsNode[] = [
+        <WbsNode>{
+          forestId: 'testForestId',
+          treeId: 'id3',
+          nodeName: 'Area 7',
+        },
+      ];
+
+      const estimateWbsTrees: WorkBreakdownTree[] = [
+        <WorkBreakdownTree>{
+          id: 'id3',
+          name: 'WorkBreakdown3',
+          color: 'blue',
+        },
+      ];
+
+      const columnDefinitions = TestBed.inject(TakeoffAuditTrailTypicalDetailGridColumnDefinition);
+      columnDefinitions.wbsColumns = [{ dataField: 'workBreakdown3' }];
+      columnDefinitions.length = { dataField: 'length' };
+      columnDefinitions.count = { dataField: 'count' };
+
+      const hcuiEstimateApi = TestBed.inject(HcuiEstimatesApi);
+      hcuiEstimateApi.estimateWbsTreeList$ = of(estimateWbsTrees);
+
+      initComponent();
+     
+      component.wbsTreeActiveNodesDictionary['WorkBreakdown3'] = wbsNodes;
+      component.selectedWbsCategoryName = 'WorkBreakdown3';
+
+      fixture.detectChanges();
+
+      
+
+      const result = component.loadWbsLookUpData({ column: { name: 'workBreakdown3', dataField: 'WorkBreakdown3' } });
+
+      expect(result).toEqual({ isHidden: true });
     });
   });
 });

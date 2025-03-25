@@ -30,6 +30,7 @@ export class TakeoffAuditTrailTypicalDetailGridComponent implements OnInit, OnDe
   dataLoaded = false;
   wbsTreeActiveNodesDictionary: { [key: string]: WbsNode[] } = {};
   estimateWbsTrees: WorkBreakdownTree[] = [];
+  selectedWbsCategoryName: string = '';
 
   constructor(
     private gridConfig: TakeoffAuditTrailTypicalDetailGridConfig,
@@ -53,6 +54,7 @@ export class TakeoffAuditTrailTypicalDetailGridComponent implements OnInit, OnDe
             const lineItems = [...lineItem.lineItems];
             lineItems.sort((a, b) => new Date(b.metadata.createdDate).getTime() - new Date(a.metadata.createdDate).getTime());
 
+            this.selectedWbsCategoryName = lineItem.selectedWbsCategoryName;
             this.gridOptions.dataSource = lineItems;
             //Stop all the rows from refreshing when a new row is expanded
             this.dataLoaded = true;          
@@ -76,6 +78,12 @@ export class TakeoffAuditTrailTypicalDetailGridComponent implements OnInit, OnDe
     const activeCategoryNodes: WbsNode[] = this.wbsTreeActiveNodesDictionary[treeName] ?? [];
     const categoryColor = this.estimateWbsTrees.find((tree) => tree.name === treeName)?.color;
     const wbsColumn = this.takeoffAuditTrailTypicalDetailGridColumnDefinition.wbsColumns.find((col) => col.name === cell.column.name);
+    
+    if (cell.column.name?.toLowerCase() === this.selectedWbsCategoryName?.toLocaleLowerCase()) {
+      return {
+        isHidden: true,
+      };
+    }
 
     if (cell.column.name === wbsColumn?.name) {
       return {
