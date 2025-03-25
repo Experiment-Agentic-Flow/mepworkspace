@@ -1,12 +1,16 @@
 {
-  
+
   "beginYourSearchTextTitle": "Select a List",
   "beginYourSearchTextMessage": "Select a Favourite List to show the items that can be quickly taken off from it",
   "columns": {
     "catalogNumber": "Catalogue Number",
     "description": "Item Description",
     "size": "Size",
+    "installType": "Installation Type",
     "itemType": "Item Type",
+    "material": "Material",
+    "color": "Colour",
+    "finish": "Finish",
     "manufacturerName": "Manufacturer",
     "source": "Source"
   },
@@ -16,7 +20,7 @@
     "Assemblies": "Trimble Assemblies",
     "BuildingData": "Trade Service",
     "Custom": "Custom",
-    "EstimateItems": "Estimate Items", 
+    "EstimateItems": "Estimate Items",
     "Luckins": "Luckins",
     "LuckinsIGH": "IGH",
     "TopazNaElectrical": "Trade Service",
