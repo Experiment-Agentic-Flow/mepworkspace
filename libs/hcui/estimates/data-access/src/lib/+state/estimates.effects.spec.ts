@@ -9,7 +9,7 @@ import {
   ESTIMATE_DATA_SAGA_HUB_HOST_URI_BASE,
 } from '@hcworkspace/shared/estimating/estimates/tokens';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
@@ -37,7 +37,7 @@ describe('HcuiEstimatesEffects', () => {
   let authenticateApi: AuthenticateApi;
   let featureFlagsApi: FeatureFlagsApi;
   let hcuiEstimateDataService: { isValidMcaaToken: jest.Mock };
-  let toastService: MepToastService;
+  let toastService: ToastService;
 
   const copyJobOrchestratorConfigStub = {
     hubName: 'createEstimateHub',
@@ -50,7 +50,7 @@ describe('HcuiEstimatesEffects', () => {
   };
 
   beforeEach(() => {
-    toastService = MockService(MepToastService);
+    toastService = MockService(ToastService);
     spyOnAllFunctions(toastService);
 
     const initialState = {
@@ -98,7 +98,7 @@ describe('HcuiEstimatesEffects', () => {
     };
 
     TestBed.configureTestingModule({
-      imports: [        
+      imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -109,8 +109,8 @@ describe('HcuiEstimatesEffects', () => {
       ],
       providers: [
         HcuiEstimatesEffects,
-        { provide: EstimateDataService, useFactory: () => MockService(EstimateDataService) },        
-        { provide: MepToastService, useValue: toastService },
+        { provide: EstimateDataService, useFactory: () => MockService(EstimateDataService) },
+        { provide: ToastService, useValue: toastService },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: AptrinsicService, useFactory: () => MockService(AptrinsicService) },
         { provide: AnnotationsApi, useFactory: () => MockService(AnnotationsApi) },

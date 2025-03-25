@@ -5,7 +5,7 @@ import { EstimateDataService, EstimatesEffects } from '@hcworkspace/shared/estim
 import { EstimateDataService as HcuiEstimateDataService } from '../services/estimate-data.service';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { COPYJOB_SAGA_HUB_HOST_URI_BASE, ESTIMATE_DATA_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/estimates/tokens';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { TranslocoService } from '@ngneat/transloco';
@@ -66,7 +66,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     protected estimateDataService: EstimateDataService,
     protected estimatesFacade: HcuiEstimatesFacade,
     protected projectsFacade: ProjectsFacade,
-    protected toastService: MepToastService,
+    protected toastService: ToastService,
     protected translocoService: TranslocoService,
     @Inject(COPYJOB_SAGA_HUB_HOST_URI_BASE) private copyJobSagaHub,
     @Inject(ESTIMATE_DATA_SAGA_HUB_HOST_URI_BASE) private estimateDataSagaHub,
@@ -269,7 +269,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
         const customerForestId = `MepWbsCustomerForest_${applicationSettings.tenant}_${this.environmentType}`;
         return this.estimateDataService.copyEstimate(selectedEstimate, customerForestId).pipe(
           map(() => {
-            this.toastService.success(this.translocoService.translate('mepEstimates.estimates.copyEstimateSuccess'));            
+            this.toastService.success(this.translocoService.translate('mepEstimates.estimates.copyEstimateSuccess'));
             return HcuiEstimateActions.copyEstimateTakeoffSuccess();
           }),
           catchError(() => {
