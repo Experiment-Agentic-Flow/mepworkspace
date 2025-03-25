@@ -230,7 +230,7 @@ describe('AssembliesService', () => {
     });
   });
 
-  it('moveAssemblyHeader', async () => {
+  it('moveAssemblyHeader - should move assembly header position in the list, by adjusting the orderKey property', async () => {
     const assemblyURI = TestBed.inject(ASSEMBLY_BASE_URI);
     const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
     const service: AssembliesService = TestBed.inject(AssembliesService);
