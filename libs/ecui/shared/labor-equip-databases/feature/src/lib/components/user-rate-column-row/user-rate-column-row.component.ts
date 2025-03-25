@@ -42,7 +42,6 @@ export class LabEqUserRateColumnRowComponent {
     }
   }
 
-  // tslint:disable-next-line: no-output-on-prefix
   @Output() rowUpdated = new EventEmitter<{ row: UserRateColumnRow, fieldName: string, oldValue?: string}>();
   @Output() rowDeleted = new EventEmitter<{ row: UserRateColumnRow}>();
 

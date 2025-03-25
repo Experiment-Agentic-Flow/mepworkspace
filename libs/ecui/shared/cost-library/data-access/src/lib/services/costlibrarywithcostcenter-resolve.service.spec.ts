@@ -40,7 +40,6 @@ describe('CostLibraryWithCostCenterResolverService', () => {
 
   it('should provide true on action CostLibrariesLoaded', () => {
     const service = TestBed.inject(CostLibraryWithCostCenterResolverService);
-    // tslint:disable-next-line: deprecation
     const costLibrariesFacadeStub = TestBed.get(CostLibrariesFacade);
     let hasLoaded = false;
     service.resolve().subscribe(() => {
