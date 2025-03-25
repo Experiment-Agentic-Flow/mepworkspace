@@ -50,19 +50,6 @@ describe('AutoRenameSnapshotSelectionPanelFacade', () => {
     });
   });
 
-  describe('isOpen$', () => {
-    it('should provide the snapshot selection panel open from state', () => {
-      const store = TestBed.inject(MockStore);
-      store.overrideSelector(AutoRenameSelectors.getIsSnapshotSelectionPanelOpen, true);
-
-      const subject = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
-      let isOpen;
-      subject.isOpen$.subscribe((response) => (isOpen = response));
-
-      expect(isOpen).toBeTruthy();
-    });
-  });
-
   describe('isSheetNumberSnapshotAreaSelected$', () => {
     it('should provide the sheet number snapshot area selected from state', () => {
       const store = TestBed.inject(MockStore);
