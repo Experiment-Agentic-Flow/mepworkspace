@@ -11,7 +11,6 @@ import {
   computed,
   effect,
   untracked,
-  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
@@ -81,7 +80,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild(CanvasComponent) canvasComponent: CanvasComponent;
   @ViewChild(CanvasNavigationToolbarComponent) drawingViewToolbarComponent: CanvasNavigationToolbarComponent;
 
-  readonly manageLayersPanelTemplate = viewChild.required('manageLayersPanelTemplate', { read: TemplateRef });
+  @ViewChild('manageLayersPanelTemplate') manageLayersPanelTemplate: TemplateRef<any>;
 
   @ContentChild('actionBarTemplate') actionBarTemplate: TemplateRef<any>;
 
@@ -383,7 +382,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
           this.sharedGraphicalTakeoffApi.setRightCanvasPanel({
             id: annotationLayersNavId,
             title: this.translocoService.translate('layersFeature.layerSection.manageLayer'),
-            templateRef: this.manageLayersPanelTemplate(),
+            templateRef: this.manageLayersPanelTemplate,
             onClose: () => {
               if (this.isManageLayersVisible()) {
                 this.annotationLayersApi.toggleManageLayers();
