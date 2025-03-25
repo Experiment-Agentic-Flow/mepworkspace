@@ -396,26 +396,28 @@ describe(TakeoffItemGridComponent.name, () => {
             component.takeoffItems = {
               items: jest.fn(),
             } as unknown as DataSource;
+            component.isOnlyRemainingChild = false;
           });
-
+        
           it('should show dialog with the message for takeoff item if item is being deleted', () => {
             selectedRow.parentId = null;
             component.selectedRow = selectedRow;
-
+        
             component.deleteTakeoffItem();
-
+        
             expect(dialogService.customDialog).toHaveBeenCalledWith({
               ...deleteTakeoffItemDialogOptions,
               message: 'quantityTakeoffFeature.deleteTakeoff.deleteTakeoffMessage'
             });
           });
-
+        
           it('should show dialog with the message for takeoff element if element is being deleted', () => {
             selectedRow.parentId = 'parent';
             component.selectedRow = selectedRow;
-
+            component.isOnlyRemainingChild = false;
+        
             component.deleteTakeoffItem();
-
+        
             expect(dialogService.customDialog).toHaveBeenCalledWith({
               ...deleteTakeoffItemDialogOptions,
               message: 'quantityTakeoffFeature.deleteTakeoff.deleteTakeoffElementMessage'
@@ -426,57 +428,59 @@ describe(TakeoffItemGridComponent.name, () => {
             selectedRow.parentId = 'parent';
             component.selectedRow = selectedRow;
             component.isOnlyRemainingChild = true;
-
-            // Mock the takeoffItems to simulate the last child scenario
+        
             component.takeoffItems.items = jest.fn().mockReturnValue([
-              { id: '123456', parentId: 'parent' }, // Only one child exists
+              { id: '123456', parentId: 'parent' },
             ]);
-
+        
             component.deleteTakeoffItem();
-
+        
             expect(dialogService.customDialog).toHaveBeenCalledWith({
-              ...deleteTakeoffItemDialogOptions,
+              ...deleteTakeoffItemDialogOptions, 
               message: 'quantityTakeoffFeature.deleteTakeoff.deleteTakeoffLastElementMessage',
             });
           });
+        
           it('should delete the item if confirmation is provided from the dialog', (done) => {
             component.selectedRow = selectedRow;
+            component.isOnlyRemainingChild = false; // Ensure this is set correctly
             component.deleteTakeoffItem();
-
+        
             dialogResult.afterClosed$.pipe(take(1)).subscribe(() => {
-              expect(quantityTakeoffManagerFacade.deleteQuantityTakeoffItem).toHaveBeenCalledWith(selectedRow.id, component.isOnlyRemainingChild);
+              expect(quantityTakeoffManagerFacade.deleteQuantityTakeoffItem)
+                .toHaveBeenCalledWith(selectedRow.id); // Assert only the id is passed
               done();
             });
-
+        
             dialogResult.afterClosed$.next(true);
           });
-
+        
           it('should NOT delete the item if delete is canceled on confirmation prompt', (done) => {
             component.selectedRow = selectedRow;
             component.deleteTakeoffItem();
         
             dialogResult.afterClosed$.pipe(take(1)).subscribe(() => {
-              expect(quantityTakeoffManagerFacade.deleteQuantityTakeoffItem).not.toHaveBeenCalledWith(selectedRow.id, component.isOnlyRemainingChild);
+              expect(quantityTakeoffManagerFacade.deleteQuantityTakeoffItem)
+                .not.toHaveBeenCalled();
               done();
             });
         
             dialogResult.afterClosed$.next(false);
           });
- 
+        
           it('should be triggered from toolbar item click', () => {
             const deleteMethodSpy = jest.spyOn(component, 'deleteTakeoffItem');
             selectedRow.parentId = null;
             component.selectedRow = selectedRow;
             const item = component.gridOptions.toolbarOptions.items.find(
-              (x) => x.id === 'deleteItemButton'
+              (x) => x.id === 'deleteItemButton'  
             );
-
+        
             item.itemClicked({});
-  
+        
             expect(deleteMethodSpy).toHaveBeenCalled();
           });
         });
-
         describe('deleteButton', () => {
           it('should be disabled if no rows are selected', (done) => {
             component[`selectedRows`].next([]);
