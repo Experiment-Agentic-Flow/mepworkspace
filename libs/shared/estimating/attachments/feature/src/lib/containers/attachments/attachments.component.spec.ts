@@ -1,23 +1,26 @@
-import { ComponentFixture, TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { LinkEstimateWithoutProjectComponent } from '@hcworkspace/shared/estimating/estimates/feature';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, firstValueFrom, of } from 'rxjs';
 import { EmbedAPI, WorkspaceAPI } from 'trimble-connect-workspace-api';
-import { StateService } from '../../application-services/state.service';
 import { AttachmentsConfig } from '../../config/attachments.config';
 import { AttachmentsComponent, workspaceAPI } from './attachments.component';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
+import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('AttachmentsComponent', () => {
   let fixture: ComponentFixture<AttachmentsComponent>;
   let component: AttachmentsComponent;
-  let stateService: StateService;
-  let estimatesFacadeStub: EstimatesFacade;
+  let authenticateApi: AuthenticateApi;
+  let projectsApi: ProjectsApi;
+  let estimatesApiStub: EstimatesApi;
   let trimbleWorkspaceAPI: WorkspaceAPI;
   let workspaceAPIConnectSpy: jest.SpyInstance;
+  let openSpy: jest.SpyInstance;
 
   beforeEach(() => {
     const attachmentsConfigStub: AttachmentsConfig = {
@@ -38,22 +41,34 @@ describe('AttachmentsComponent', () => {
       return Promise.resolve<WorkspaceAPI>(trimbleWorkspaceAPI);
     });
 
-    stateService = MockService(StateService, {
+    authenticateApi = MockService(AuthenticateApi, {
       accessToken$: of('testToken'),
-      connectProject$: of({ id: 'connectProjectId', name: 'connectProjectName', rootId: 'connectProjectRootId' }),
     });
-    spyOnAllFunctions(stateService);
 
-    estimatesFacadeStub = MockService(EstimatesFacade, {
+    projectsApi = MockService(ProjectsApi, {
+      selectedProject$: of({ id: 'connectProjectId', name: 'connectProjectName', rootId: 'connectProjectRootId' }),
+    });
+
+    estimatesApiStub = MockService(EstimatesApi, {
       selectedEstimate$: of(undefined),
     });
 
     TestBed.configureTestingModule({
+      imports: [
+        TranslocoTestingModule.forRoot({
+          langs: { en: {} },
+          translocoConfig: {
+            availableLangs: ['en'],
+            defaultLang: 'en',
+          },
+        }),
+      ],
       declarations: [AttachmentsComponent, MockComponent(LinkEstimateWithoutProjectComponent)],
       providers: [
-        { provide: StateService, useValue: stateService },
         { provide: AttachmentsConfig, useValue: attachmentsConfigStub },
-        { provide: EstimatesFacade, useValue: estimatesFacadeStub },
+        { provide: AuthenticateApi, useValue: authenticateApi },
+        { provide: ProjectsApi, useValue: projectsApi },
+        { provide: EstimatesApi, useValue: estimatesApiStub },
       ],
     }).compileComponents();
   });
@@ -79,10 +94,12 @@ describe('AttachmentsComponent', () => {
   });
 
   beforeAll(() => {
+    openSpy = jest.spyOn(window, 'open').mockImplementation(() => null);
     jest.useFakeTimers();
   });
 
   afterAll(() => {
+    openSpy.mockRestore();
     jest.useRealTimers();
   });
 
@@ -143,7 +160,7 @@ describe('AttachmentsComponent', () => {
         rootId: undefined,
         access: 'NO_ACCESS',
       } as ProjectResponse;
-      stateService.connectProject$ = of(connectProject);
+      projectsApi.selectedProject$ = of(connectProject);
       trimbleWorkspaceAPI.embed.initFileExplorer = jest.fn().mockRejectedValue(false);
 
       createComponent();
@@ -156,7 +173,7 @@ describe('AttachmentsComponent', () => {
 
     it('should retry connection on failure if connectProject is a project with access', async () => {
       const connectProject = { id: 'idProject', name: '', rootId: '', access: 'FULL_ACCESS' } as ProjectResponse;
-      stateService.connectProject$ = of(connectProject);
+      projectsApi.selectedProject$ = of(connectProject);
       trimbleWorkspaceAPI.embed.initFileExplorer = jest.fn().mockRejectedValue(false);
 
       createComponent();
@@ -199,7 +216,7 @@ describe('AttachmentsComponent', () => {
         projectId: NO_PROJECT,
       };
 
-      estimatesFacadeStub.selectedEstimate$ = of(estimate);
+      estimatesApiStub.selectedEstimate$ = of(estimate);
       createComponent();
 
       component.estimateRequiresProject$.subscribe((estimateRequiresProject) => {
@@ -215,7 +232,7 @@ describe('AttachmentsComponent', () => {
         projectId: 'projectId',
       };
 
-      estimatesFacadeStub.selectedEstimate$ = of(estimate);
+      estimatesApiStub.selectedEstimate$ = of(estimate);
 
       createComponent();
 
@@ -233,7 +250,7 @@ describe('AttachmentsComponent', () => {
           projectId: testCase,
         };
 
-        estimatesFacadeStub.selectedEstimate$ = of(estimate);
+        estimatesApiStub.selectedEstimate$ = of(estimate);
 
         createComponent();
 
@@ -246,13 +263,13 @@ describe('AttachmentsComponent', () => {
 
     it('should update value after selecting or creating a project and initialize file explorer', async () => {
       const connectProject$ = new BehaviorSubject({ id: NO_PROJECT, name: '', rootId: '' } as ProjectResponse);
-      stateService.connectProject$ = connectProject$;
+      projectsApi.selectedProject$ = connectProject$;
 
       const selectedEstimate$ = new BehaviorSubject({
         id: 'id',
         name: 'name',
       } as Estimate);
-      estimatesFacadeStub.selectedEstimate$ = selectedEstimate$;
+      estimatesApiStub.selectedEstimate$ = selectedEstimate$;
 
       createComponent();
 
