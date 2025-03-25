@@ -5,7 +5,11 @@
     "catalogNumber": "Référence catalogue",
     "description": "Description de l'article",
     "size": "Dimension",
+    "installType": "Type d'installation",
     "itemType": "Type d'article",
+    "material": "Matériel",
+    "color": "Couleur",
+    "finish": "Finition",
     "manufacturerName": "Fabricant",
     "source": "Source de l'article"
   },
