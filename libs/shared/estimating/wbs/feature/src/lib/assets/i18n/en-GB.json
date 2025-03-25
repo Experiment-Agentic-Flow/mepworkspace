@@ -25,5 +25,10 @@
     "WorkBreakdown3": "Phase",
     "WorkBreakdown4": "Area",
     "emptyCategory": "Please add a tag to this category"
-  }
+  },
+  "wbsInfoMessage": {
+    "companyWbsInfo": "Company work breakdowns will be automatically copied to all new estimates when created.",
+    "estimateWbsInfo": "Estimate work breakdowns are applied to this estimate only. To make changes to your global work breakdowns go to {{boldPart}}.",
+    "estimateWbsInfoBoldPart": "My Content > Work Breakdown"
+  } 
 }

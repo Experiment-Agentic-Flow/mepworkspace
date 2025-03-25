@@ -1,10 +1,9 @@
 import { createReducer, on } from '@ngrx/store';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
-import { ColumnOptions, QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 export interface QuantityTakeoffManagerState {
   selectedRowTakeoffItem: QuantityTakeoffItem;
-  updatedItemType: string;
   isTakeoffManagerLoaded: boolean;
   currentGridState: any;
   isGridEdited: boolean;
@@ -12,13 +11,11 @@ export interface QuantityTakeoffManagerState {
   objects3DToBeHighlighted: number[];
   isQuantityRestored: boolean;
   isTakeoffItemDeleted: boolean;
-  columnOptions: ColumnOptions;
   isDrawingSelected: boolean;
 }
 
 export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
   selectedRowTakeoffItem: undefined,
-  updatedItemType: undefined,
   isTakeoffManagerLoaded: false,
   currentGridState: undefined,
   isGridEdited: false,
@@ -26,7 +23,6 @@ export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
   objects3DToBeHighlighted: undefined,
   isQuantityRestored: undefined,
   isTakeoffItemDeleted: undefined,
-  columnOptions: undefined,
   isDrawingSelected: false,
 };
 
@@ -35,14 +31,6 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
   on(quantityTakeoffManagerAction.rowSelected, (state, action) => ({
     ...state,
     selectedRowTakeoffItem: action.value,
-  })),
-  on(quantityTakeoffManagerAction.setUpdatedItemType, (state, action) => ({
-    ...state,
-    updatedItemType: action.value,
-  })),
-  on(quantityTakeoffManagerAction.clearUpdatedItemType, (state) => ({
-    ...state,
-    updatedItemType: undefined,
   })),
   on(quantityTakeoffManagerAction.takeoffManagerLoadedSuccess, (state) => ({
     ...state,
@@ -66,10 +54,6 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
     ...state,
     quantityTakeoffIdsForDeletion: undefined,
     isTakeoffItemDeleted: undefined,
-  })),
-  on(quantityTakeoffManagerAction.setQuantityTakeoffIdsForDeletion, (state, action) => ({
-    ...state,
-    quantityTakeoffIdsForDeletion: action.quantityTakeoffIds,
   })),
   on(quantityTakeoffManagerAction.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted, (state) => ({
     ...state,
@@ -99,14 +83,6 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
   on(quantityTakeoffManagerAction.restoreQuantitySuccess, (state, action) => ({
     ...state,
     isQuantityRestored: action.restoreStatus,
-  })),
-  on(quantityTakeoffManagerAction.loadColumnOptions, (state) => ({
-    ...state,
-    columnOptions: undefined,
-  })),
-  on(quantityTakeoffManagerAction.columnOptionsLoaded, (state, action) => ({
-    ...state,
-    columnOptions: action.columnOptions,
   })),
   on(quantityTakeoffManagerAction.setDrawingSelected, (state, action) => ({
     ...state,
