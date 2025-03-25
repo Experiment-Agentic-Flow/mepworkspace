@@ -21,12 +21,14 @@ import { StateService } from '../../../application-services/state.service';
 import { CountLengthCellTemplateComponent } from '../../templates/count-length-cell-template/count-length-cell-template.component';
 import { SourceCellTemplateComponent } from '../../templates/source-cell-template/source-cell-template.component';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 
 describe('TakeoffAuditTrailGridColumnDefinition', () => {
   let translocoService: TranslocoService;
   let stateService: StateService;
   let featureFlagsApi: FeatureFlagsApi;
   let hcuiWbsApi: HcuiWbsApi;
+  let hcuiEstimatesApi: HcuiEstimatesApi;
 
   beforeEach(() => {
     translocoService = MockService(TranslocoService, {
@@ -35,7 +37,6 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       },
     });
     stateService = MockService(StateService, {
-      estimateWbsTrees$: EMPTY,
       allActiveDrawings$: EMPTY,
       selectedEstimatePhysicalDrawings$: EMPTY,
     });
@@ -45,7 +46,11 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
     });
 
     hcuiWbsApi = MockService(HcuiWbsApi, {
-      wbsNodesList$: EMPTY,
+      wbsNodesList: signal([]),
+    });
+
+    hcuiEstimatesApi = MockService(HcuiEstimatesApi, {
+      estimateWbsTreeList: signal([]),
     });
 
     TestBed.configureTestingModule({
@@ -64,6 +69,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         { provide: StateService, useFactory: () => stateService },
         { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
         { provide: HcuiWbsApi, useFactory: () => hcuiWbsApi },
+        { provide: HcuiEstimatesApi, useFactory: () => hcuiEstimatesApi },
       ],
     });
   });
@@ -379,7 +385,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
   });
 
   describe('TruEst_DEV_ImproveWBS_TakeoffPanel', () => {
-    it('workBreakdownExtendedColumns should contain workBreakdown columns based on estimateWbsTrees$ and have correct filter', () => {
+    it('workBreakdownExtendedColumns should contain workBreakdown columns based on estimateWbsTreeList and have correct filter', () => {
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
         if (arg === FeatureFlags.TruEst_DEV_ImproveWBS_TakeoffPanel) {
           return signal(true);
@@ -397,7 +403,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           name: 'WorkBreakdown3',
         },
       ];
-      stateService.estimateWbsTrees$ = of(wbsTreeList);
+      hcuiEstimatesApi.estimateWbsTreeList = signal(wbsTreeList);
 
       const tagsList = [
         { id: '1', nodeName: 'tag1', forestId: '485', treeId: '1232-1312-3123-4587', quantity: 0 },
@@ -413,7 +419,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         { id: '5', nodeName: 'tag5', forestId: '485', treeId: '4587-1312-3123-', quantity: 0 },
         { id: '3', nodeName: 'tag3', forestId: '485', treeId: '4587-1312-3123-', quantity: 0 },
       ];
-      hcuiWbsApi.wbsNodesList$ = of(tagsList);
+      hcuiWbsApi.wbsNodesList = signal(tagsList);
 
       const expectedColumns = [
         {
@@ -470,7 +476,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
   });
 
   describe('workBreakdown columns', () => {
-    it('workBreakdownExtendedColumns should contain workBreakdown columns based on estimateWbsTrees$', () => {
+    it('workBreakdownExtendedColumns should contain workBreakdown columns based on estimateWbsTreeList', () => {
       const wbsTreeList: WorkBreakdownTree[] = [
         <WorkBreakdownTree>{
           id: '1232-1312-3123-4587',
@@ -481,7 +487,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           name: 'WorkBreakdown3',
         },
       ];
-      stateService.estimateWbsTrees$ = of(wbsTreeList);
+      hcuiEstimatesApi.estimateWbsTreeList = signal(wbsTreeList);
 
       const tagsList = [
         { id: '1', nodeName: 'tag1', forestId: '485', treeId: '1232-1312-3123-4587', quantity: 0 },
@@ -497,7 +503,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         { id: '5', nodeName: 'tag5', forestId: '485', treeId: '4587-1312-3123-', quantity: 0 },
         { id: '3', nodeName: 'tag3', forestId: '485', treeId: '4587-1312-3123-', quantity: 0 },
       ];
-      hcuiWbsApi.wbsNodesList$ = of(tagsList);
+      hcuiWbsApi.wbsNodesList = signal(tagsList);
 
       const expectedColumns = [
         {
@@ -552,9 +558,9 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       });
     });
 
-    it('workBreakdownExtendedColumns should be empty when estimateWbsTrees$ is empty', () => {
-      stateService.estimateWbsTrees$ = of([]);
-      hcuiWbsApi.wbsNodesList$ = of([]);
+    it('workBreakdownExtendedColumns should be empty when estimateWbsTreeList is empty', () => {
+      hcuiEstimatesApi.estimateWbsTreeList = signal([]);
+      hcuiWbsApi.wbsNodesList = signal([]);
 
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
 

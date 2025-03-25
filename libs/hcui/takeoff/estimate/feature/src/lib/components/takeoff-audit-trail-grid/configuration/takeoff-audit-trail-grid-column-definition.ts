@@ -1,6 +1,7 @@
-import { inject, Injectable, Signal } from '@angular/core';
+import { computed, inject, Injectable, Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import {
   WbsAuditTrailExtendedCellTemplateComponent,
@@ -19,8 +20,6 @@ import {
 import { Origin } from '@hcworkspace/takeoff/estimate/model';
 import { DiscountMultiplierCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
 import { TranslocoService } from '@ngneat/transloco';
-import { combineLatest } from 'rxjs';
-import { filter } from 'rxjs/operators';
 import { FeatureFlags } from '../../../../../../takeoff-flags';
 import { StateService } from '../../../application-services/state.service';
 import { CountLengthCellTemplateComponent } from '../../templates/count-length-cell-template/count-length-cell-template.component';
@@ -32,6 +31,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
   workBreakdownExtendedColumns: MEPColumnOptions[] = [];
 
   private readonly hcuiWbsApi = inject(HcuiWbsApi);
+  private readonly hcuiEstimatesApi = inject(HcuiEstimatesApi);
   readonly isTruEst_DEV_ImproveWBS_TakeoffPanel: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_DEV_ImproveWBS_TakeoffPanel
   );
@@ -44,13 +44,11 @@ export class TakeoffAuditTrailGridColumnDefinition {
     private stateService: StateService,
     private featureFlagsApi: FeatureFlagsApi
   ) {
-    combineLatest([this.stateService.estimateWbsTrees$, this.hcuiWbsApi.wbsNodesList$])
-      .pipe(
-        filter(([wbsTrees, _]) => wbsTrees && wbsTrees.length > 0),
-        takeUntilDestroyed()
-      )
-      .subscribe(([wbsTrees, wbsTags]) => {
-        this.workBreakdownExtendedColumns = wbsTrees.map((tree) => {
+    this.workBreakdownExtendedColumns = computed(() =>{
+      const wbsTrees = this.hcuiEstimatesApi.estimateWbsTreeList();
+      const wbsTags = this.hcuiWbsApi.wbsNodesList();
+      if (wbsTrees && wbsTrees.length > 0){
+        return wbsTrees.map((tree) => {
           let tags = wbsTags.filter((node) => node.treeId === tree.id);
           return createColumnOptions({
             dataField: this.formatWbsField(tree.name),
@@ -78,7 +76,9 @@ export class TakeoffAuditTrailGridColumnDefinition {
             },
           });
         });
-      });
+      }
+      return [];
+    })();
 
     this.stateService.allActiveDrawings$
       .pipe(takeUntilDestroyed())
