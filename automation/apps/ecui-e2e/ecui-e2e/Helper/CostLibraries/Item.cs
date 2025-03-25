@@ -1,9 +1,3 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
 namespace ecui_e2e.Helper.CostLibraries
 {
   public class Cost
@@ -25,6 +19,5 @@ namespace ecui_e2e.Helper.CostLibraries
     public string Note { get; set; }
     public Dictionary<string, Cost> Costs { get; set; }
     public Dictionary<string, string> WorkBreakDowns { get; set; }
-
   }
 }

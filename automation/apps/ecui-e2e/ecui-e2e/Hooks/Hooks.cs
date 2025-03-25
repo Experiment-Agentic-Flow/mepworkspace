@@ -62,7 +62,6 @@ namespace ecui_e2e.Hooks
         loginHelper.LoginToSite(
                    login.UserName,
                    login.Password);
-
         waitHelper.WaitUntilUrlContains("estimates");
         webDriverManager.SetDriverLoggedIn(scenarioRegionIndustry);
       }

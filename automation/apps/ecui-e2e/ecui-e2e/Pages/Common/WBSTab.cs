@@ -10,30 +10,28 @@ namespace ecui_e2e.Pages.Common
     }
 
     #region // By Locators
-
-    private By _byWBSEmptyState = By.CssSelector("div[id*='-nowbstypes']");
     private By _byWBSTabHeader = By.CssSelector("div[id*='-tab2'][class*='tab-header']");
+    private By _byWbsDivision = By.Id("wbs2f434405-19fa-4841-b6ce-5372a97d260c");
+    private By _byWbsMajorSectio = By.Id("wbscf56a56c-de4f-4a6e-bf7f-f3372a769f68");
+    private By _byWbsMinorSection = By.Id("wbs4e3f328a-f699-45b6-9e50-a66bbbcc8fe6");
+    private By _bywbsDropdownTrigger = By.CssSelector("div.wbs-combo-inner");
 
     #endregion // By Locators
 
     #region // Methods
 
     public void ClickWBSTabHeader() => ActionsHelper.Click(_byWBSTabHeader);
+    public void ClickWbsDivision() => ActionsHelper.Click(_byWbsDivision);
+    public void ClickWbsMajorSection() => ActionsHelper.Click(_byWbsMajorSectio);
+    public void ClickWbsMinorSection() => ActionsHelper.Click(_byWbsMinorSection);
+    public void ClickWbsDropdownTrigger() => ActionsHelper.Click(_bywbsDropdownTrigger);
 
-    public void ClickWBSTypeDropdown(string wbsHierarchyName, int wbsTypeDropDownIndex)
+    public void SelectWbsDivision()
     {
-      var byWBSTypeDropDowns = By.XPath(String.Format("//div[contains(@id,'hierwbsType')]//child::div[@class='hierarchy-name'][contains(text(),'{0}')]//ancestor::div[contains(@id,'hierwbsType')]//child::input[@class='wbs-cell']", wbsHierarchyName));
-      ActionsHelper.Click(byWBSTypeDropDowns, wbsTypeDropDownIndex);
+      ClickWbsDropdownTrigger();
+      By inputLocator = By.CssSelector("[class='wbs-droplist-container']");
+      ActionsHelper.Click(inputLocator, index: 1);
     }
-
-    public List<string> GetSelectedWBSHierarchy(string wbsHierarchyName)
-    {
-      var byWBSTypeDropDowns = By.XPath(String.Format("//div[contains(@id,'hierwbsType')]//child::div[@class='hierarchy-name'][contains(text(),'{0}')]//ancestor::div[contains(@id,'hierwbsType')]//child::input[@class='wbs-cell']", wbsHierarchyName));
-      return ActionsHelper.ReturnAttributeValueFromACollectionOfWebElements(byWBSTypeDropDowns, "title");
-    }
-
-    public bool IsWBSHierarchyAdded() => ActionsHelper.IsElementDisplayed(_byWBSEmptyState);
-
     #endregion // Methods
   }
 }
