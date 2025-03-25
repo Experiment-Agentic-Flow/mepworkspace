@@ -7,15 +7,15 @@ import { By } from '@angular/platform-browser';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideTranslocoLocale, TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { MockComponent, MockService } from 'ng-mocks';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { FinallabordetailComponent } from '../finallabordetail/finallabordetail.component';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('FinallaborcalculatorComponent', () => {
   let component: FinallaborcalculatorComponent;
   let fixture: ComponentFixture<FinallaborcalculatorComponent>;
-  let closeoutStateServiceStub: CloseoutStateService;
+  let featureFlagsApi: FeatureFlagsApi;
 
   const featureToggleData = {
     TruEst_UKLicense: false,
@@ -33,8 +33,8 @@ describe('FinallaborcalculatorComponent', () => {
   };
 
   beforeEach(waitForAsync(() => {
-    closeoutStateServiceStub = MockService(CloseoutStateService);
-    closeoutStateServiceStub.featureFlagData$ = of(featureToggleData);
+    featureFlagsApi = MockService(FeatureFlagsApi);
+    featureFlagsApi.featureFlagData$ = of(featureToggleData);
 
     TestBed.configureTestingModule({
       imports: [
@@ -50,7 +50,7 @@ describe('FinallaborcalculatorComponent', () => {
         TranslocoLocaleModule,
       ],
       declarations: [FinallaborcalculatorComponent, MockComponent(FinallabordetailComponent)],
-      providers: [provideTranslocoLocale(), { provide: CloseoutStateService, useValue: closeoutStateServiceStub }],
+      providers: [provideTranslocoLocale(), { provide: FeatureFlagsApi, useValue: featureFlagsApi }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(FinallaborcalculatorComponent);

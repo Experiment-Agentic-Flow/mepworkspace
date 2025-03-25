@@ -15,11 +15,9 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
-        "main": "libs/shared/estimating/annotations/data-access/src/test.ts",
-        "tsConfig": "libs/shared/estimating/annotations/data-access/tsconfig.spec.json",
-        "karmaConfig": "libs/shared/estimating/annotations/data-access/karma.conf.js"
+        "jestConfig": "libs/shared/estimating/annotations/data-access/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/shared-estimating-annotations-data-access"]
     }

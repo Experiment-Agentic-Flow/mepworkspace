@@ -172,6 +172,7 @@ namespace hcui_e2e.Helpers.SearchReplace
       _searchAndReplacePage.WaitForReplaceItemButtontoBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+      _auditTrailPage.WaitForGreenToastMessageToBeInVisible();
       _assertHelper.AssertHelper_AuditTrailGrid(region, estimateLineItemData, lineItemRowindex);
       _projectHelper.DeleteAllProjects();
     }

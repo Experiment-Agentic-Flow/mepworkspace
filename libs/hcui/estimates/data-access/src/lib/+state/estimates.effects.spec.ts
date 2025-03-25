@@ -1,11 +1,13 @@
-import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { EstimateDataService } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, EstimateViewModel } from '@hcworkspace/shared/estimating/estimates/model';
-import { COPYJOB_SAGA_HUB_HOST_URI_BASE, ESTIMATE_DATA_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/estimates/tokens';
+import {
+  COPYJOB_SAGA_HUB_HOST_URI_BASE,
+  ESTIMATE_DATA_SAGA_HUB_HOST_URI_BASE,
+} from '@hcworkspace/shared/estimating/estimates/tokens';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
@@ -25,6 +27,7 @@ import { HcuiEstimatesFacade } from './estimates.facade';
 import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('HcuiEstimatesEffects', () => {
   let actions$;
@@ -33,7 +36,8 @@ describe('HcuiEstimatesEffects', () => {
   let estimatesFacade: HcuiEstimatesFacade;
   let authenticateApi: AuthenticateApi;
   let featureFlagsApi: FeatureFlagsApi;
-  let hcuiEstimateDataService: { isValidMcaaToken: jest.Mock };;
+  let hcuiEstimateDataService: { isValidMcaaToken: jest.Mock };
+  let toastService: ToastService;
 
   const copyJobOrchestratorConfigStub = {
     hubName: 'createEstimateHub',
@@ -46,6 +50,9 @@ describe('HcuiEstimatesEffects', () => {
   };
 
   beforeEach(() => {
+    toastService = MockService(ToastService);
+    spyOnAllFunctions(toastService);
+
     const initialState = {
       estimates: {
         loadedEstimates: [{ id: 'id112', status: 'Pending' }],
@@ -53,7 +60,7 @@ describe('HcuiEstimatesEffects', () => {
     };
 
     const translocoServiceStub: TranslocoService = <any>{
-      translate() { },
+      translate() {},
       config: {
         availableLangs: ['en-GB', 'en-US'],
         defaultLang: 'en-US',
@@ -82,10 +89,9 @@ describe('HcuiEstimatesEffects', () => {
     });
     const appSettingsApiStub = {
       get applicationSettings$() {
-        return of({ tenant: "tenant" } as ApplicationSettings);
+        return of({ tenant: 'tenant' } as ApplicationSettings);
       },
     };
-
 
     hcuiEstimateDataService = {
       isValidMcaaToken: jest.fn(),
@@ -93,7 +99,6 @@ describe('HcuiEstimatesEffects', () => {
 
     TestBed.configureTestingModule({
       imports: [
-        HttpClientTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -105,7 +110,7 @@ describe('HcuiEstimatesEffects', () => {
       providers: [
         HcuiEstimatesEffects,
         { provide: EstimateDataService, useFactory: () => MockService(EstimateDataService) },
-        { provide: ToastService, useFactory: () => MockService(ToastService, { success() { }, error() { } }) },
+        { provide: ToastService, useValue: toastService },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: AptrinsicService, useFactory: () => MockService(AptrinsicService) },
         { provide: AnnotationsApi, useFactory: () => MockService(AnnotationsApi) },
@@ -686,8 +691,6 @@ describe('HcuiEstimatesEffects', () => {
         const errorMessage = { message: 'Create estimate failed' };
         const userId = 'userId';
         const transactionId = 'transactionId';
-        const toastService = TestBed.inject(ToastService);
-        jest.spyOn(toastService, 'error');
         const translocoService = TestBed.inject(TranslocoService);
         jest.spyOn(translocoService, 'translate').mockReturnValue(errorMessage.message);
 
@@ -843,52 +846,56 @@ describe('HcuiEstimatesEffects', () => {
   });
 
   describe('startCopyEstimateTakeoff$', () => {
-    it('should show success toaster and called copyEstimate from EstimateDataService and return startCopyEstimateTakeoffSuccess', () => {
-      const toastService = TestBed.inject(ToastService);
-      const toastServiceSpy = jest.spyOn(toastService, 'success');
+    it('should show success toaster and called copyEstimate from EstimateDataService and return startCopyEstimateTakeoffSuccess', (done) => {
       const estimateDataService = TestBed.inject(EstimateDataService);
-      const estimateDataServiceSpy = jest
-        .spyOn(estimateDataService, 'copyEstimate').mockReturnValue(of(void 0) );
+      const estimateDataServiceSpy = jest.spyOn(estimateDataService, 'copyEstimate').mockReturnValue(of(void 0));
 
       const applicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
-      jest.spyOn(applicationSettingsApi, 'applicationSettings$', 'get').mockReturnValue(of({ tenant: "tenantTest" } as ApplicationSettings));
+      jest
+        .spyOn(applicationSettingsApi, 'applicationSettings$', 'get')
+        .mockReturnValue(of({ tenant: 'tenantTest' } as ApplicationSettings));
       const estimate: Estimate = { id: '1', name: 'Test Estimate' } as Estimate;
       estimatesFacade.selectedEstimate$ = of(estimate);
 
+      const action = HcuiEstimateActions.startCopyEstimateTakeoff();
+      const output = HcuiEstimateActions.copyEstimateTakeoffSuccess();
+
+      actions$ = of(action);
+
       const subject = TestBed.inject(HcuiEstimatesEffects);
-
-      actions$ = of(HcuiEstimateActions.startCopyEstimateTakeoff());
-
-      expect(actions$).toSatisfyOnFlush(() => {
-        subject.startCopyEstimateTakeoff$.subscribe((result) => {
-          expect(toastServiceSpy).toHaveBeenCalledWith('mepEstimates.estimates.copyEstimateSuccess');
-          expect(result).toEqual(HcuiEstimateActions.copyEstimateTakeoffSuccess());
-          const customerForestId = `MepWbsCustomerForest_tenantTest_test`;
-
-          expect(estimateDataServiceSpy).toHaveBeenCalledWith(1, customerForestId);
-        });
+      subject.startCopyEstimateTakeoff$.subscribe((result) => {
+        expect(result).toEqual(output);
+        expect(toastService.success).toHaveBeenCalled();
+        expect(estimateDataServiceSpy).toHaveBeenCalledWith(estimate, `MepWbsCustomerForest_tenantTest_test`);
+        done();
       });
     });
 
-    it('should emit copyEstimateTakeoffFailed action when there has been error on copy an estimate', () => {
+    it('should emit copyEstimateTakeoffFailed action when there has been error on copy an estimate', (done) => {
       const estimateDataService = TestBed.inject(EstimateDataService);
-      jest
+      const estimateDataServiceSpy = jest
         .spyOn(estimateDataService, 'copyEstimate')
-        .mockReturnValue(throwError('Error copying estimate'));
+        .mockReturnValue(throwError(() => new Error('error')));
 
       const applicationSettingsApi = TestBed.inject(ApplicationSettingsApi);
-      jest.spyOn(applicationSettingsApi, 'applicationSettings$', 'get').mockReturnValue(of({ tenant: "tenantTest" } as ApplicationSettings));
+      jest
+        .spyOn(applicationSettingsApi, 'applicationSettings$', 'get')
+        .mockReturnValue(of({ tenant: 'tenantTest' } as ApplicationSettings));
       const estimate: Estimate = { id: '1', name: 'Test Estimate' } as Estimate;
       estimatesFacade.selectedEstimate$ = of(estimate);
 
-      const effect = TestBed.inject(HcuiEstimatesEffects);
+      const action = HcuiEstimateActions.startCopyEstimateTakeoff();
+      const output = HcuiEstimateActions.copyEstimateTakeoffFailed();
 
-      actions$ = of(HcuiEstimateActions.startCopyEstimateTakeoff());
+      actions$ = of(action);
 
-      expect(actions$).toSatisfyOnFlush(() => {
-        effect.startCopyEstimateTakeoff$.subscribe((result) => {
-          expect(result).toEqual(HcuiEstimateActions.copyEstimateTakeoffFailed());
-        });
+      const subject = TestBed.inject(HcuiEstimatesEffects);
+
+      subject.startCopyEstimateTakeoff$.subscribe((result) => {
+        expect(result).toEqual(output);
+        expect(toastService.error).toHaveBeenCalled();
+        expect(estimateDataServiceSpy).toHaveBeenCalledWith(estimate, `MepWbsCustomerForest_tenantTest_test`);
+        done();
       });
     });
   });
