@@ -397,25 +397,25 @@ describe(TakeoffItemGridComponent.name, () => {
               items: jest.fn(),
             } as unknown as DataSource;
           });
-        
+
           it('should show dialog with the message for takeoff item if item is being deleted', () => {
             selectedRow.parentId = null;
             component.selectedRow = selectedRow;
-        
+
             component.deleteTakeoffItem();
-        
+
             expect(dialogService.customDialog).toHaveBeenCalledWith({
               ...deleteTakeoffItemDialogOptions,
               message: 'quantityTakeoffFeature.deleteTakeoff.deleteTakeoffMessage'
             });
           });
-        
+
           it('should show dialog with the message for takeoff element if element is being deleted', () => {
             selectedRow.parentId = 'parent';
             component.selectedRow = selectedRow;
-        
+
             component.deleteTakeoffItem();
-        
+
             expect(dialogService.customDialog).toHaveBeenCalledWith({
               ...deleteTakeoffItemDialogOptions,
               message: 'quantityTakeoffFeature.deleteTakeoff.deleteTakeoffElementMessage'
@@ -425,7 +425,7 @@ describe(TakeoffItemGridComponent.name, () => {
           it('should show dialog with the correct message for deleting the last element of a parent', () => {
             selectedRow.parentId = 'parent';
             component.selectedRow = selectedRow;
-            component.deleteItem = true;
+            component.isOnlyRemainingChild = true;
 
             // Mock the takeoffItems to simulate the last child scenario
             component.takeoffItems.items = jest.fn().mockReturnValue([
@@ -439,32 +439,30 @@ describe(TakeoffItemGridComponent.name, () => {
               message: 'quantityTakeoffFeature.deleteTakeoff.deleteTakeoffLastElementMessage',
             });
           });
-          
-        
           it('should delete the item if confirmation is provided from the dialog', (done) => {
             component.selectedRow = selectedRow;
             component.deleteTakeoffItem();
-        
+
             dialogResult.afterClosed$.pipe(take(1)).subscribe(() => {
-              expect(quantityTakeoffManagerFacade.deleteQuantityTakeoffItem).toHaveBeenCalledWith(selectedRow.id, component.deleteItem);
+              expect(quantityTakeoffManagerFacade.deleteQuantityTakeoffItem).toHaveBeenCalledWith(selectedRow.id, component.isOnlyRemainingChild);
               done();
             });
-        
+
             dialogResult.afterClosed$.next(true);
           });
-        
+
           it('should NOT delete the item if delete is canceled on confirmation prompt', (done) => {
             component.selectedRow = selectedRow;
             component.deleteTakeoffItem();
         
             dialogResult.afterClosed$.pipe(take(1)).subscribe(() => {
-              expect(quantityTakeoffManagerFacade.deleteQuantityTakeoffItem).not.toHaveBeenCalledWith(selectedRow.id, component.deleteItem);
+              expect(quantityTakeoffManagerFacade.deleteQuantityTakeoffItem).not.toHaveBeenCalledWith(selectedRow.id, component.isOnlyRemainingChild);
               done();
             });
         
             dialogResult.afterClosed$.next(false);
           });
-        
+ 
           it('should be triggered from toolbar item click', () => {
             const deleteMethodSpy = jest.spyOn(component, 'deleteTakeoffItem');
             selectedRow.parentId = null;
@@ -472,9 +470,9 @@ describe(TakeoffItemGridComponent.name, () => {
             const item = component.gridOptions.toolbarOptions.items.find(
               (x) => x.id === 'deleteItemButton'
             );
-        
+
             item.itemClicked({});
-        
+  
             expect(deleteMethodSpy).toHaveBeenCalled();
           });
         });
@@ -1480,19 +1478,19 @@ describe(TakeoffItemGridComponent.name, () => {
             it('should set deleteItem to the provided event value', () => {
               const eventValue = true;
 
-              component.handleItemDelete(eventValue);
+              component.onChildDeletionStatus(eventValue);
 
-              expect(component.deleteItem).toBe(eventValue);
+              expect(component.isOnlyRemainingChild).toBe(eventValue);
             });
 
             it('should set deleteItem to false when event value is false', () => {
               const eventValue = false;
 
-              component.handleItemDelete(eventValue);
+              component.onChildDeletionStatus(eventValue);
 
-              expect(component.deleteItem).toBe(eventValue);
+              expect(component.isOnlyRemainingChild).toBe(eventValue);
             });
-
+            
 
           });
         });
