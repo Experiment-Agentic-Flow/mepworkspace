@@ -7,13 +7,13 @@ using Xunit;
 namespace ecui_e2e.Steps.LoginSteps
 {
   [Binding]
-  public class LogginFeatureSteps
+  public class LoginFeatureSteps
   {
     private WebDriverManager _webDriverManager;
     private WaitHelper _waitHelper;
     private NavigationHelper _navigationHelper;
 
-    public LogginFeatureSteps(WebDriverManager webDriverManager, WaitHelper waitHelper, NavigationHelper navigation)
+    public LoginFeatureSteps(WebDriverManager webDriverManager, WaitHelper waitHelper, NavigationHelper navigation)
     {
       _webDriverManager = webDriverManager;
       _waitHelper = waitHelper;

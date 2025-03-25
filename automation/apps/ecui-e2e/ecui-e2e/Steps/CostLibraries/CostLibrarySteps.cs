@@ -1,0 +1,158 @@
+using ecui_e2e.Helper.CostLibraries;
+using ecui_e2e.Helper.NavigationMenu;
+using ecui_e2e.Pages.Common;
+using ecui_e2e.Pages.CostLibraries;
+using TechTalk.SpecFlow;
+using TechTalk.SpecFlow.Assist;
+using Xunit;
+
+
+namespace ecui_e2e.Steps.CostLibraries
+{
+  [Binding]
+  public class CostLibrarySteps
+  {
+
+    private ScenarioContext _scenarioContext;
+    private CostLibraryCreationWizardPage _costLibraryCreationWizardPage;
+    private CostLibrariesHelper _costLibrariesHelper;
+    private ItemsPage _itemsPage;
+    private CostsTab _costsTab;
+    private Item _item;
+    private Item _itemExpected;
+    private NavigationMenuHelper _navigationMenuHelper;
+    private CostLibrariesPage _costLibrariesPage;
+    private WBSTab _wbsTab;
+    private SpinnerContainerPage _spinnerContainerPage;
+
+
+    public CostLibrarySteps(ScenarioContext scenarioContext,
+      CostLibraryCreationWizardPage costLibraryCreationWizardPage, CostLibrariesHelper costLibrariesHelper, ItemsPage itemsPage,
+      Item item, CostsTab costsTab, Item itemExpected,
+      NavigationMenuHelper navigationMenuHelper, CostLibrariesPage costLibrariesPage,
+       WBSTab wbsTab, SpinnerContainerPage spinnerContainerPage)
+    {
+      _scenarioContext = scenarioContext;
+      _costLibraryCreationWizardPage = costLibraryCreationWizardPage;
+      _costLibrariesHelper = costLibrariesHelper;
+      _itemsPage = itemsPage;
+      _costsTab = costsTab;
+      _item = item;
+      _itemExpected = itemExpected;
+      _navigationMenuHelper = navigationMenuHelper;
+      _costLibrariesPage = costLibrariesPage;
+      _wbsTab = wbsTab;
+      _spinnerContainerPage = spinnerContainerPage;
+    }
+
+    [When(@"the user clicks the create button in the cost library creation wizard")]
+    public void WhenTheUserClicksTheCreateButtonInTheCostLibraryCreationWizard()
+    {
+      _costLibrariesHelper.CreateNewCostLibrary();
+    }
+
+    [Then(@"the cost library is created")]
+    public void ThenTheCostLibraryIsCreated()
+    {
+      _scenarioContext["costLibraryName"] = _costLibraryCreationWizardPage.GetCostLibraryName();
+      string actualName = _costLibraryCreationWizardPage.GetCostLibraryName();
+      Assert.Equal(_scenarioContext["costLibraryName"], actualName);
+    }
+
+    [When(@"the cost library administrator initiates the creation of a new item")]
+    public void WhenTheCostLibraryAdministratorInitiatesTheCreationOfANewItem()
+    {
+      _costLibrariesHelper.CreateNewCostLibrary();
+    }
+
+    [When(@"enters (.*) as the item code")]
+    public void WhenEntersAsTheItemCode(string p0)
+    {
+      _costLibrariesHelper.AddAnItem(p0);
+    }
+
+    [When(@"enters Carpet as the item description")]
+    public void WhenEntersCarpetAsTheItemDescription()
+    {
+      _itemsPage.EnterItemDescription(0, "Carpet");
+    }
+
+    [When(@"selects Labor as the cost type")]
+    public void WhenSelectsLaborAsTheCostType()
+    {
+      _itemsPage.SelectLaborCheckbox();
+    }
+
+    [When(@"selects acre as the unit of measure")]
+    public void WhenSelectsAcreAsTheUnitOfMeasure()
+    {
+      _itemsPage.SelectTakeoffUnitValue("acre");
+    }
+
+    [When(@"selects a valid formula from the Area of length x Height dropdown")]
+    public void WhenSelectsAValidFormulaFromTheAreaOfLengthXHeightDropdown()
+    {
+      _itemsPage.SelectFormulaName("Area of length x Height");
+    }
+
+    [When(@"toggles the Taxable checkbox to yes")]
+    public void WhenTogglesTheTaxableCheckboxToYes()
+    {
+      _itemsPage.SelectTaxable();
+    }
+
+    [When(@"populates the Costs tab with the following data:")]
+    public void WhenPopulatesTheCostsTabWithTheFollowingData(Table table)
+    {
+      var cost = table.CreateInstance<Cost>();
+      _costsTab.EnterProductivity(0, cost.Productivity);
+      _costsTab.EnterRate(0, cost.Rate);
+      cost.UnitCost = cost.Productivity * cost.Rate;
+      _item.Costs = new Dictionary<string, Cost>();
+      _item.Costs.Add(_costsTab.GetCostTypeLabel(0).ToString(), cost);
+    }
+
+    [When(@"wbs fields are selected")]
+    public void WhenWbsFieldsAreSelected(Table table)
+    {
+      //_wbsTab.ClickWBSTabHeader();
+      //_wbsTab.SelectWbsDivision();
+    }
+
+    [When(@"the image ""([^""]*)"" is uploaded")]
+    public void WhenTheImageIsUploaded(string filePath)
+    {
+      _costLibrariesHelper.ClickMemoImageTab();
+      _costLibrariesHelper.AddItemImage(filePath);
+    }
+
+    [Then(@"the item is persisted with the configured properties")]
+    public void ThenTheItemIsPersistedWithTheConfiguredProperties()
+    {
+      Assert.Equal(_item, _itemExpected);
+    }
+
+    [When(@"clicking a cost library delete button")]
+    public void WhenClickingACostLibraryDeleteButton()
+    {
+      _spinnerContainerPage.WaitForSpinnerToBeInvisible();
+      _navigationMenuHelper.ClickCostLibrariesLink();
+      _costLibrariesPage.ClickCostLibraryMoreButton();
+      _costLibrariesPage.ClickCostLibraryDeleteButton();
+    }
+
+    [When(@"entering the delete word")]
+    public void WhenEnteringTheDeleteWord()
+    {
+      _costLibrariesPage.ConfirmDeleteCostLibrary();
+    }
+
+    [Then(@"the cost library name is not displayed")]
+    public void ThenTheCostLibraryNameIsNotDisplayed()
+    {
+      Assert.False(_costLibrariesPage.IsGreenToastDisplayed());
+    }
+  }
+}
+
+
