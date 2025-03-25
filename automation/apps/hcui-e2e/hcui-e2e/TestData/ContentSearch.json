@@ -1773,5 +1773,29 @@
     "SearchString": "THHN-12-RED-19STR-CU-500S/R",
     "CatalogNumber": "THHN-12-RED-19STR-CU-500S/R",
     "Source": "Trade Service"
+  },
+  // 76 NA Elec L&C Assembly - updated wbs
+  {
+    "SearchString": "3/4\" PVC in Trench 6 #12 THHN Copper",
+    "CatalogNumber": "",
+    "DiscountMultiplier": "1.000",
+    "Drawing": "No drawing",
+    "ItemDescription": "3/4\" PVC in Trench 6 #12 THHN Copper",
+    "Labor": "0.455",
+    "MeasureType": "",
+    "NetPrice": "14.24",
+    "Count": "10.00",
+    "Length": "10.00",
+    "NoData": "Your Audit Trail is Currently Empty",
+    "Origin": "Manual",
+    "Price": "14.24",
+    "PriceUnit": "1",
+    "LaborUnit": "1",
+    "Quantity": "10.00",
+    "TotalLabor": "4.547",
+    "Size": "",
+    "Source": "Trimble Assemblies",
+    "TotalPrice": "142.38",
+    "Area": "new"
   }
 ]

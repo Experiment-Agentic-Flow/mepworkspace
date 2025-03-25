@@ -820,9 +820,11 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsToDrawInCanvasAndContextMenuCommit();
     }
 
-    public void CommonStepsToTakeoffACountOnlyAssemblyInFullscreen()
+    public void CommonStepsToTakeoffACountOnlyAssemblyInFullscreen(bool notNecessaryToMultiDuplicate = true)
     {
-      CommonStepsTillTakeOffWithoutDrawings();
+      if (notNecessaryToMultiDuplicate)
+        CommonStepsTillTakeOffWithoutDrawings();
+
       _assembliesHelper.SearchForAssembly(_countBasedAssembly.Source, _countBasedAssembly.SearchString);
       Takeoff(_countBasedAssembly, quantity, true);
     }
@@ -879,9 +881,11 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsToDrawInCanvasUsingCanvasToolCountIcon();
     }
 
-    public void CommonStepsToTakeoffALengthAndCountAssemblyInFullscreen()
+    public void CommonStepsToTakeoffALengthAndCountAssemblyInFullscreen(bool notNecessaryToMultiDuplicate = true)
     {
-      CommonStepsTillTakeOffWithoutDrawings();
+      if (notNecessaryToMultiDuplicate)
+        CommonStepsTillTakeOffWithoutDrawings();
+
       _assembliesHelper.SearchForAssembly(_lengthAndCountBasedAssembly.Source, _lengthAndCountBasedAssembly.SearchString);
       Takeoff(_lengthAndCountBasedAssembly, quantity, true);
     }
@@ -1095,9 +1099,11 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsToDrawInCanvasAndContextMenuCommit();
     }
 
-    public void CommonStepsToTakeoffALengthOnlyAssemblyItemInFullscreen()
+    public void CommonStepsToTakeoffALengthOnlyAssemblyItemInFullscreen(bool notNecessaryToMultiDuplicate = true)
     {
+      if (notNecessaryToMultiDuplicate)
       CommonStepsTillTakeOffWithoutDrawings();
+
       _assembliesHelper.SearchForAssembly(_lengthBasedAssembly.Source, _lengthBasedAssembly.SearchString);
       Takeoff(_lengthBasedAssembly, quantity, true);
     }
