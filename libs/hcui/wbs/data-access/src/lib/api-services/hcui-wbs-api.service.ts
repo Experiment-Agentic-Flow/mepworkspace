@@ -3,7 +3,6 @@ import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
 import { Observable } from 'rxjs';
 import { WbsFacade } from '../+state/wbs.facade';
 import { HcuiWbsApi } from '../../../../api/src';
-import { toSignal } from '@angular/core/rxjs-interop';
 
 @Injectable({
   providedIn: 'root',
@@ -19,7 +18,7 @@ export class HcuiWbsApiService implements HcuiWbsApi, OnDestroy {
 
   constructor(private wbsFacade: WbsFacade) {
     this.wbsNodesList$ = this.wbsFacade.wbsNodes$;
-    this.wbsNodesList = toSignal(this.wbsFacade.wbsNodes$);
+    this.wbsNodesList = this.wbsFacade.wbsNodes;
     this.allWbsNodesList$ = this.wbsFacade.allWbsNodes$;
     this.customerForestId$ = this.wbsFacade.customerForestId$;
     this.selectedTags = this.wbsFacade.selectedTags;
