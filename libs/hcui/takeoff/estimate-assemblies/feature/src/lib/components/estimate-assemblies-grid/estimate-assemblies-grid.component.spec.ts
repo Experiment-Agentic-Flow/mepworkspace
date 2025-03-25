@@ -549,7 +549,6 @@ describe('EstimateAssembliesGridComponent', () => {
 
   describe('OnContentReady', () => {
     it('should prepare no data text on content ready', () => {
-      jest.useFakeTimers();
       const translocoService = TestBed.inject(TranslocoService);
       jest.spyOn(translocoService, 'translate').mockImplementation((translationKey) => {
         switch (translationKey) {
@@ -562,8 +561,7 @@ describe('EstimateAssembliesGridComponent', () => {
         }
       });
 
-      const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
-
+      const fixture = TestBed.createComponent(EstimateAssembliesGridComponent)
       const grid = document.createElement('div');
       const noDataDiv = document.createElement('div');
       noDataDiv.className = 'dx-datagrid-nodata';
@@ -581,13 +579,9 @@ describe('EstimateAssembliesGridComponent', () => {
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
       mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
 
-      jest.advanceTimersByTime(100);
-
       fixture.detectChanges();
       expect(noDataDiv.innerHTML).toContain('noEstimateAssembliesInfoTitle');
       expect(noDataDiv.innerHTML).toContain('noEstimateAssembliesInfo');
-      jest.clearAllTimers();
-
     });
 
     it('should not show the no data text when the grid has items', () => {
