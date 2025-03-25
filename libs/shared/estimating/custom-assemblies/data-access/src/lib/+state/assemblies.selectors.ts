@@ -26,7 +26,7 @@ const getSplitterConfigurationForAssemblyBuilder = createSelector(getSplitterCon
   state.find((item) => item.name === 'AssemblyBuilder')
 );
 
-export const getIsOrderedContentShown = createSelector(getAssembliesState, (state) => state.showOrderedContent);
+const getIsOrderedContentShown = createSelector(getAssembliesState, (state) => state.showOrderedContent);
 
 export const assembliesQuery = {
   getSelectedCategories,
