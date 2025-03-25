@@ -51,7 +51,7 @@ describe('EstimateAssembliesGridComponent', () => {
         }),
         TranslocoLocaleModule
       ],
-      declarations: [EstimateAssembliesGridComponent, 
+      declarations: [EstimateAssembliesGridComponent,
         MockComponent(MepNoDataPlaceholderComponent),
         MockComponent(MEPGridComponent)],
       providers: [
@@ -585,6 +585,8 @@ describe('EstimateAssembliesGridComponent', () => {
     });
 
     it('should not show the no data text when the grid has items', () => {
+      const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+
       const grid = document.createElement('div');
       const noDataDiv = document.createElement('span');
       noDataDiv.className = 'dx-datagrid-nodata';
@@ -597,7 +599,6 @@ describe('EstimateAssembliesGridComponent', () => {
         },
       };
 
-      const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
       fixture.detectChanges();
 
       const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
