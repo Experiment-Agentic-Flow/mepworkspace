@@ -81,6 +81,6 @@ export const createEstimateByOrchestrator = createAction('[Estimates] Create Est
 
 export const startCopyEstimateTakeoff = createAction('[Estimates] Start Copy Estimate Takeoff');
 
-export const copyEstimateTakeoffSuccess = createAction('[Estimates] Copy Estimate Takeoff Success');
+export const copyEstimateWithTakeoffSuccess = createAction('[Estimates] Copy Estimate Takeoff Success');
 
-export const copyEstimateTakeoffFailed = createAction('[Estimates] Copy Estimate Takeoff Failed');
+export const copyEstimateWithTakeoffFailed = createAction('[Estimates] Copy Estimate Takeoff Failed');

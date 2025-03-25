@@ -135,7 +135,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
               const allUSerProject = this.projectsApi.allProjects();
 
               const projectForEstimate = allUSerProject.find((p) => p.id === createResult.estimate.projectId);
-              
+
               createResult.estimate = {
                 ...createResult.estimate,
                 projectName: projectForEstimate
@@ -320,7 +320,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       }),
       catchError((error) => {
         console.error('Error getting selected estimate:', error);
-        return of(HcuiEstimateActions.copyEstimateTakeoffFailed());
+        return of(HcuiEstimateActions.copyEstimateWithTakeoffFailed());
       })
     )
   );
@@ -362,7 +362,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
         return [
           ngrxSignalr.stopSignalRHub(hub), // this dispatches signalrDisconnected
           HcuiEstimateActions.clearEstimateToCreate(),
-          HcuiEstimateActions.copyEstimateTakeoffSuccess(),
+          HcuiEstimateActions.copyEstimateWithTakeoffSuccess(),
         ];
       })
     )
@@ -384,7 +384,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
         return [
           ngrxSignalr.stopSignalRHub(hub), // this dispatches signalrDisconnected
           HcuiEstimateActions.clearEstimateToCreate(),
-          HcuiEstimateActions.copyEstimateTakeoffFailed(),
+          HcuiEstimateActions.copyEstimateWithTakeoffFailed(),
         ];
       })
     )

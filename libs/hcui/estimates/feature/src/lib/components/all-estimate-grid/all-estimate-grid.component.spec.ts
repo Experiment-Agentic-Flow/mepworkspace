@@ -445,7 +445,7 @@ describe('HcuiAllEstimateGridComponent', () => {
     });
   });
 
-  describe('onCopyEstimateTakeoff', () => {
+  describe('onCopyEstimateWithTakeoff', () => {
     it('should set the estimate to create in the estimates state for the copy of an estimate action', () => {
       const environmentType = TestBed.inject(ENVIRONMENT_TYPE);
       const customerId = 'customerId';
@@ -479,7 +479,7 @@ describe('HcuiAllEstimateGridComponent', () => {
         projectInfo: { projectId: estimate.projectId, projectName: estimate.projectName },
       } as EstimateToCreate;
 
-      component.onCopyEstimateTakeoff(estimate);
+      component.onCopyEstimateWithTakeoff(estimate);
 
       expect(component.isBusy).toBe(true);
       expect(estimatesFacade.selectEstimate).toHaveBeenCalledWith(estimate.id);

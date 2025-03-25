@@ -311,7 +311,7 @@ describe('HcuiEstimatesFacade', () => {
   });
 
   describe('copyEstimateTakeoffStatus$', () => {
-    [HcuiEstimateActions.copyEstimateTakeoffSuccess, HcuiEstimateActions.copyEstimateTakeoffFailed].forEach(
+    [HcuiEstimateActions.copyEstimateWithTakeoffSuccess, HcuiEstimateActions.copyEstimateWithTakeoffFailed].forEach(
       (actionTestData) => {
         it('should return copyEstimateTakeoffStatus$ from state', () => {
           const emits = [];
