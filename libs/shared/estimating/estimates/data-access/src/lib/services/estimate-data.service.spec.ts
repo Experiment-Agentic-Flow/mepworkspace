@@ -442,10 +442,10 @@ describe('EstimateDataService', () => {
       const estimateDataUri = TestBed.inject(ESTIMATE_DATA_BASE_URI);
 
       const templateEstimateId = '112';
-      const estimate: Estimate = <any>{
+      const estimate = {
         id: 'estimateId',
         name: 'estimateName',
-      };
+      } as Estimate;
       const isNewEstimate = true;
       const projectInfo = {
         projectId: '112',
@@ -476,16 +476,23 @@ describe('EstimateDataService', () => {
       const subject = TestBed.inject(EstimateDataService);
       const estimateDataUri = TestBed.inject(ESTIMATE_DATA_BASE_URI);
 
-      const estimateId = 'estimateId';
+      const estimate = { id: 'estimateId', name: 'copy estimate', industry: 'Electrical', region: 'US' } as Estimate;
       const customerForestId = 'customerForestId';
-      subject.copyEstimate(estimateId, customerForestId).subscribe();
+      subject.copyEstimate(estimate, customerForestId).subscribe();
 
       const requestResult = httpTestingController.expectOne(estimateDataUri + '/estimateorchestrator/copy');
       expect(requestResult.request.method).toEqual('POST');
       expect(requestResult.request.body.correlationId).toBeDefined();
-      expect(requestResult.request.body.estimateId).toEqual(estimateId);
-      expect(requestResult.request.body.customerForestId).toEqual(customerForestId);
+      expect(requestResult.request.body.templateEstimateId).toEqual('estimateId');
+      expect(requestResult.request.body.customerForestId).toEqual('customerForestId');
       expect(requestResult.request.body.transactionId).toBeDefined();
+      expect(requestResult.request.body.isNewProject).toEqual(false);
+      expect(requestResult.request.body.newEstimate).toEqual({
+        name: 'copy estimate',
+        industry: 'Electrical',
+        region: 'US',
+      });
+      expect(requestResult.request.body.options.withTakeoffs).toEqual(true);
     });
   });
 });

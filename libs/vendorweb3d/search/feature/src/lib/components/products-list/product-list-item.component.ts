@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { Component, Input, Output, EventEmitter, SimpleChanges, OnChanges } from '@angular/core';
 import { DEFAULT_IMAGE, MAX_SELECTION_LIMIT_MESSAGE, Product } from '@hcworkspace/vendorweb3d/shared/model';
 import { ValueChangedEvent } from 'devextreme/ui/check_box';
 
@@ -8,7 +8,7 @@ import { ValueChangedEvent } from 'devextreme/ui/check_box';
   styleUrl: './product-list-item.component.scss',
   standalone: false,
 })
-export class ProductListItemComponent implements OnInit {
+export class ProductListItemComponent implements OnChanges {
   @Input() item: Product;
   @Input() hasExtendedAccess: boolean;
   @Input() selected = false;
@@ -23,8 +23,8 @@ export class ProductListItemComponent implements OnInit {
   isDisabled = false;
   selectionLimitWarning = MAX_SELECTION_LIMIT_MESSAGE;
 
-  ngOnInit() {
-    this.isDisabled = !this.selected && this.isMaxSelectionReached;
+  ngOnChanges({ selected, isMaxSelectionReached }: SimpleChanges): void {
+    this.isDisabled = selected?.currentValue === false && isMaxSelectionReached?.currentValue;
   }
 
   handleProductClick(product: Product) {

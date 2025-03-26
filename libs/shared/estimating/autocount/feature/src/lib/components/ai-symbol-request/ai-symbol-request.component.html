@@ -5,6 +5,46 @@
         <h2>{{ t('title') }}</h2>
         <h3>{{ t('description') }}</h3>
       </div>
+      <div id="aiSymbolRequestContentLeftForm">
+        <form [formGroup]="aiSymbolRequestForm">
+          <div class="form-group">
+            <label for="aiSymbolRequestCategory" class="theme-input-required-asterisk">{{ t('categoryLabel') }}</label>
+            <ng-select
+              id="aiSymbolRequestCategory"
+              [items]="categories()"
+              formControlName="category"
+              bindLabel="label"
+              [multiple]="false"
+              [clearable]="false"
+              [searchable]="false"
+              placeholder="{{ t('categoryPlaceholder') }}"
+            ></ng-select>
+            <label
+              class="theme-input-error-message"
+              *ngIf="submitForm && aiSymbolRequestForm.controls.category.errors?.required"
+            >
+              {{ t('categoryRequired') }}
+            </label>
+          </div>
+          <div class="form-group">
+            <label for="aiSymbolRequestDescription" class="theme-input-required-asterisk">{{
+              t('categoryDescriptionLabel')
+            }}</label>
+            <textarea
+              id="aiSymbolRequestDescription"
+              class="theme-input"
+              formControlName="description"
+              placeholder="{{ t('categoryDescriptionPlaceholder') }}"
+            ></textarea>
+            <label
+              class="theme-input-error-message"
+              *ngIf="submitForm && aiSymbolRequestForm.controls.description.errors?.required"
+            >
+              {{ t('categoryDescriptionRequired') }}
+            </label>
+          </div>
+        </form>
+      </div>
 
       <div id="aiSymbolRequestContentLeftButtons">
         <button id="aiSymbolRequestCancelButton" type="button" class="theme-button-secondary" (click)="cancel()">

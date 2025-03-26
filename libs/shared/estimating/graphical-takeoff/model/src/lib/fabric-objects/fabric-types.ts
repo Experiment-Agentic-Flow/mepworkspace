@@ -74,6 +74,9 @@ declare global {
     export class LinkedView extends fabric.Circle {
       readonly type: AnnotationType.linkedView;
       readonly groupType: AnnotationGroupType.linkedView;
+      linkedView?: {
+        linkedViewUseRadius: boolean;
+      };
     }
 
     export class PolygonWorkspace extends fabric.Polygon {

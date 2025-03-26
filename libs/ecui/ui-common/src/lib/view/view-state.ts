@@ -693,7 +693,6 @@ export class ViewState {
           this.refreshGrid(this._batchForRefresh.reason, () => this.gridSelectedItemChangedHandler());
           this._viewTable.totalizeTable(this.sorts);
           if (this._batchForRefresh.selectedId) {
-              // tslint:disable-next-line: triple-equals
               if (this._batchForRefresh.selectedFieldName == undefined)
                 this.setSelectionByRow(this._batchForRefresh.selectedId);
               else

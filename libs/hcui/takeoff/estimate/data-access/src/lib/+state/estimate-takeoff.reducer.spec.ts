@@ -1,6 +1,7 @@
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { EstimateTakeoffState, estimatesTakeoffReducer, initialState } from './estimate-takeoff.reducer';
+import { select } from '@ngrx/store';
 
 describe('EstimateTakeoff Reducer', () => {
   it('should set the selectedEstimateLineItem in state when setSelectedLineItem is executed', () => {
@@ -108,7 +109,7 @@ describe('EstimateTakeoff Reducer', () => {
   describe('assemblyLineItemDetailsLoaded', () => {
     it('should add the assembly details if doesnt already exist in the auditTrailExpandedDetails array', () => {
       const action = EstimateTakeoffActions.expandedRowItemDetailsLoaded(
-        {items: <any>[{drawingId: "DRAW_123"}], rowId: '123456'});
+        {items: <any>[{drawingId: "DRAW_123"}], rowId: '123456', selectedWbsCategoryName: 'test_category'});
       const currentState: EstimateTakeoffState = {
         ...initialState,
         auditTrailExpandedRowDetails: [],
@@ -119,13 +120,14 @@ describe('EstimateTakeoff Reducer', () => {
       expect(updatedState.auditTrailExpandedRowDetails).toEqual([{
         lineItemId: "123456",
         rowUpdated: false,
-        lineItems: [{drawingId: "DRAW_123"}]
+        lineItems: [{drawingId: "DRAW_123"}],
+        selectedWbsCategoryName: 'test_category'
       }]);
     });
 
     it('should update the assembly details if already exist in the expandedAssemblyLineItems array', () => {
       const action = EstimateTakeoffActions.expandedRowItemDetailsLoaded(
-        {items: <any>[{drawingId: "DRAW_567"}], rowId: '123456'});
+        {items: <any>[{drawingId: "DRAW_567"}], rowId: '123456', selectedWbsCategoryName: 'test_category'});
       const currentState: EstimateTakeoffState = {
         ...initialState,
         auditTrailExpandedRowDetails: [
@@ -137,7 +139,8 @@ describe('EstimateTakeoff Reducer', () => {
           <any>{
             lineItemId: "7891011",
             rowUpdated: true,
-            lineItems: [<any>{drawingId: "DRAW_101112"}]
+            lineItems: [<any>{drawingId: "DRAW_101112"}],
+             selectedWbsCategoryName: ''
           }
         ],
       };
@@ -148,12 +151,14 @@ describe('EstimateTakeoff Reducer', () => {
         <any>{
           lineItemId: "123456",
           rowUpdated: false,
-          lineItems: [<any>{ drawingId: "DRAW_567"}]
+          lineItems: [<any>{ drawingId: "DRAW_567"}],
+           selectedWbsCategoryName: 'test_category'
         },
         <any>{
           lineItemId: "7891011",
           rowUpdated: true,
-          lineItems: [<any>{drawingId: "DRAW_101112"}]
+          lineItems: [<any>{drawingId: "DRAW_101112"}],
+          selectedWbsCategoryName: ''
         }
       ]);
     });
