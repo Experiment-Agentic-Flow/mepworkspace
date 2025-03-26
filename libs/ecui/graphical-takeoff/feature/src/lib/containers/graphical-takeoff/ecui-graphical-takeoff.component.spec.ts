@@ -224,10 +224,13 @@ describe('EcuiGraphicalTakeoffComponent', () => {
 
     const mockModal = new BsSimpleModalComponent();
     component.annotationCantLinkModal = mockModal;
-    const showOkModalSpy = spyOn(component, 'showAnnotationCantLinkModal');
+    const showOkModalSpy = spyOn(component, 'showAnnotationCantLinkModal').and.callThrough();
     component.isInvalidLink({value: undefined, unit: "ft", annotationUnitTypeName: UnitTypeTypeName.Length});
+    component.isInvalidLink({value: undefined, unit: "", annotationUnitTypeName: UnitTypeTypeName.Length});
+    component.isInvalidLink({value: undefined, unit: "ft", annotationUnitTypeName: ""});
+    component.isInvalidLink({value: undefined, unit: "", annotationUnitTypeName: ""});
 
-    expect(showOkModalSpy).toHaveBeenCalled();
+    expect(showOkModalSpy).toHaveBeenCalledTimes(4);
   });
 
   it('should init and show annotation modal', () => {
