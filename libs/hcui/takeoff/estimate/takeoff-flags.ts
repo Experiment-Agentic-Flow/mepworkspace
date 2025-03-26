@@ -11,4 +11,5 @@ export const FeatureFlags = {
   TruEst_DEV_FaultToleranceUpdate: 'TruEst_DEV_FaultToleranceUpdate',
   TruEst_Designations: 'TruEst_Designations',
   TruEst_DEV_ImproveWBS_TakeoffPanel: 'TruEst_DEV_ImproveWBS_TakeoffPanel',
+  TruEst_DEV_ScaleChange: 'TruEst_DEV_ScaleChange',
 };

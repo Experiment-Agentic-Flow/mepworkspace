@@ -53,4 +53,10 @@ export class TakeoffOrchestratorFacade {
       TakeoffOrchestratorActions.updateScale({ drawingId: drawingId, scaleMultiplierRatio: scaleMultiplierRatio })
     );
   }
+
+  updateTakeoffByScaleChange(updateByScale: {drawingId: string, scaleMultiplierRatio: number}) {
+    this.store.dispatch(
+      TakeoffOrchestratorActions.updateTakeoffByScaleChange({ updateByScaleChange: updateByScale })
+    );
+  }
 }
