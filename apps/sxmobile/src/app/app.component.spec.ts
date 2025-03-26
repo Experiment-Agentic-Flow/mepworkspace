@@ -1,4 +1,4 @@
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AppComponent } from './app.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { MepAuthenticateFacade, SessionToken } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -12,18 +12,16 @@ import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-ac
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { DxSelectBoxModule, DxTemplateModule } from 'devextreme-angular';
-import DevExpress from 'devextreme';
-import { NavigationEnd, Router } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, NavigationStart, Router } from '@angular/router';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
-import { Directive, ElementRef, Input, Renderer2 } from '@angular/core';
+import { ProcurementProject, requisitionTabsConst, RoutesEnum } from '@hcworkspace/sxmobile/shared/model';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, ElementRef, Input, Renderer2 } from '@angular/core';
 import { SidebarComponent } from './sidebar/sidebar.component';
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
 import { environment } from '../environments/environment';
 import { SxmobileRequisitionsFacade } from '@hcworkspace/sxmobile/requisitions/data-access';
 import { SwUpdate, VersionEvent } from '@angular/service-worker';
 import { CustomToastComponent, CustomToastControlService } from '@hcworkspace/sxmobile/shared/feature';
-import ValueChangedEvent = DevExpress.ui.dxDropDownBox.ValueChangedEvent;
 
 @Directive({
   selector: '[mepSpinner]',
@@ -44,6 +42,9 @@ describe('AppComponent', () => {
   let mockAptrinsicService: Partial<AptrinsicService>;
   let mockSwUpdate: Partial<SwUpdate>;
   let toastServiceMock: jest.Mocked<CustomToastControlService>;
+  let router: Router;
+  let mockRouter: any;
+  let mockActivatedRoute: any;
 
   const windowMatchMediaMock = jest.fn().mockImplementation((query) => {
     return {
@@ -93,6 +94,28 @@ describe('AppComponent', () => {
   beforeEach(async () => {
     const mockElement = document.createElement('div');
     mockElement.innerHTML = '<div id="quick-list"></div>';
+    mockRouter = {
+      events: new Subject<any>(),
+      url: '/requisitions',
+      routerState: { root: '' },
+      navigate: jest.fn(),
+    };
+
+    mockActivatedRoute = {
+      firstChild: {
+        data: of({ navigationBar: true }),
+        firstChild: {
+          data: of({ navigationBar: true }),
+        },
+      },
+    };
+
+    Object.defineProperty(window, 'location', {
+      writable: true,
+      value: {
+        reload: jest.fn(),
+      },
+    });
 
     mockMepAuthenticateFacade = {
       sessionToken$: new Subject<SessionToken>(),
@@ -197,7 +220,10 @@ describe('AppComponent', () => {
         { provide: AptrinsicService, useValue: mockAptrinsicService },
         { provide: SwUpdate, useValue: mockSwUpdate },
         { provide: CustomToastControlService, useValue: toastServiceMock },
+        { provide: Router, useValue: mockRouter },
+        { provide: ActivatedRoute, useValue: mockActivatedRoute },
       ],
+      schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 
     jest.spyOn(window, 'alert').mockImplementation(() => true);
@@ -206,6 +232,7 @@ describe('AppComponent', () => {
     component = fixture.componentInstance;
 
     component.toastComponent = {} as CustomToastComponent;
+    router = TestBed.inject(Router);
   });
 
   afterEach(() => {
@@ -235,6 +262,22 @@ describe('AppComponent', () => {
       expect(handleVersionUpdatesSpy).toHaveBeenCalled();
       expect(schedulePeriodicUpdateChecksSpy).toHaveBeenCalled();
     });
+
+    it('should set active tab id to Submitted if not on requisition route', () => {
+      jest.spyOn(component, 'isRequisitionRoute').mockReturnValue(false);
+      component.ngOnInit();
+      mockRouter.events.next(new NavigationEnd(1, '/requisitions', '/requisitions'));
+      fixture.detectChanges();
+      expect(requisitionsFacade.setActiveTabId).toHaveBeenCalledWith(requisitionTabsConst.Submitted.id);
+    });
+
+    it('should run check for update', () => {
+      const checkForUpdateSpy = jest.spyOn(mockSwUpdate, 'checkForUpdate');
+      component.ngOnInit();
+      mockRouter.events.next(new NavigationStart(1, '/requisitions'));
+      fixture.detectChanges();
+      expect(checkForUpdateSpy).toHaveBeenCalled();
+    });
   });
 
   describe('handleVersionUpdates', () => {
@@ -246,9 +289,15 @@ describe('AppComponent', () => {
       });
 
       await fixture.componentInstance.handleVersionUpdates();
-
       expect(window.alert).toHaveBeenCalledWith('A new version is available. The page will now reload.');
       expect(window.location.reload).toHaveBeenCalled();
+    });
+  });
+
+  describe('isRequisitionRoute', () => {
+    it('should return true if requisition route exist', async () => {
+      const result = component.isRequisitionRoute();
+      expect(result).toBeTruthy();
     });
   });
 

@@ -1,5 +1,4 @@
 import { Action } from '@ngrx/store';
-
 import * as RequisitionsActions from './requisitions.actions';
 import { initialState, requisitionsReducer } from './requisitions.reducer';
 import { mockRequisitions } from '../assets/constants/mock-requisition-items.const';
@@ -42,6 +41,52 @@ describe('Requisitions Reducer', () => {
     );
 
     expect(result).toStrictEqual(initialState);
+  });
+
+  describe('updateRequisitionsState', () => {
+    const mockRestoredState = {
+      ...initialState,
+      selectedRequisitionId: 'test',
+    };
+    it('should update the state with the restored state', () => {
+      const action = RequisitionsActions.updateRequisitionsState({
+        restoredState: mockRestoredState,
+      });
+      const newState = requisitionsReducer(initialState, action);
+      expect(newState).toEqual({
+        ...initialState,
+        ...mockRestoredState,
+      });
+    });
+
+    it('should correctly override only the parts of state provided in the restored state', () => {
+      const mockedRequisitions = {
+        items: [...mockRequisitions],
+        itemCount: 3,
+        totalPages: 0,
+        totalItems: 3,
+        pageNumber: 1,
+        pageSize: 25,
+      } as Paginated<RequisitionDetails>;
+      const action = RequisitionsActions.updateRequisitionsState({
+        restoredState: {
+          ...initialState,
+          requisitions: mockedRequisitions,
+        },
+      });
+      const newState = requisitionsReducer(initialState, action);
+      expect(newState.requisitions).toEqual(mockedRequisitions);
+    });
+
+    it('should not modify state if restoredState is empty', () => {
+      const action = RequisitionsActions.updateRequisitionsState({
+        restoredState: {
+          ...initialState,
+        },
+      });
+      const newState = requisitionsReducer(initialState, action);
+      expect(newState).toEqual(initialState);
+    });
   });
 
   describe('loadRequisitionsSuccess', () => {
