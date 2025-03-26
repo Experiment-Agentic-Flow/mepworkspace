@@ -164,7 +164,6 @@ describe(LabEqRateTableComponent.name, () => {
 
     let allLabEqRateTableDtos: LabEqRateTableDto[] = [];
 
-    // tslint:disable: no-bitwise
     //All LabEqRateTable
     let labEqRateTableDto = new LabEqRateTableDto();
     labEqRateTableDto.id = "1";

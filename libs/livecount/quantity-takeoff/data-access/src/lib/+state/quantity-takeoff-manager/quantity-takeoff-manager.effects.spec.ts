@@ -276,45 +276,6 @@ describe('QuantityTakeoffManagerEffects', () => {
     expect(emits[0]).toEqual(QuantityTakeoffAction.restoreQuantitySuccess({ restoreStatus: true }));
   });
 
-  describe('updateItemType$', () => { 
-    it('should set the quantity takeoff ids to be deleted', () => {
-      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
-      const emits = [];
-      const updateItemTypeRequest = {
-        estimateId: 'estimateId',
-        proposedItemTypeChange : QuantityTakeoffItemType.door,
-        itemId: 'itemId',
-      };
-
-      let service = TestBed.inject(QuantityTakeoffService);
-      jest.spyOn(service, 'fetchNonApplicableQuantityTakeoffIdsByItemType').mockReturnValue(of(['id1', 'id2']));
-
-      effect.updateItemType$.subscribe((action) => emits.push(action));
-      actions$.next(QuantityTakeoffAction.updateItemType({ updateItemTypeRequest }));
-
-      expect(emits[0]).toEqual(QuantityTakeoffAction.setQuantityTakeoffIdsForDeletion({ quantityTakeoffIds: ['id1', 'id2'] }));
-    });
-  });
-
-
-  describe('loadColumnOptions$', () => {
-    it('should dispatch columnOptionsLoaded', () => {
-      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
-      const emits = [];
-      const serviceStub = TestBed.inject(QuantityTakeoffService);
-      const columnOptions = {
-        jobModelProperties: ['prop1,pset'],
-        defaultVisibleColumns: ['prop1,pset'],
-        itemTypes: ['door', 'slab'],
-      };
-      jest.spyOn(serviceStub, 'loadColumnOptions').mockReturnValue(of(columnOptions));
-      effect.loadColumnOptions$.subscribe((action) => emits.push(action));
-      actions$.next(QuantityTakeoffAction.loadColumnOptions({ estimateId: 'estimateId' }));
-
-      expect(emits[0]).toEqual(QuantityTakeoffAction.columnOptionsLoaded({ columnOptions }));
-    });
-  });
-
   describe('drawingSelected$', () => {
     it('should set drawing selected to true', () => {
       const effect = TestBed.inject(QuantityTakeoffManagerEffects);

@@ -30,7 +30,6 @@ export class BaseChipConfig {
   }
 
   createChipItem(id: string, text: string) {
-    // tslint:disable-next-line: no-use-before-declare
     return new ChipItem(id, text, this);
   }
 }
@@ -45,7 +44,6 @@ export class InputChipConfig extends BaseChipConfig {
   }
 
   createChipItem(id: string, text: string) {
-    // tslint:disable-next-line: no-use-before-declare
     const item = new InputChipItem(id, text, this);
     item.itemExists = this.itemExists;
     return item;
@@ -279,7 +277,6 @@ export const chipColors = {
 
 // Simple component for chip (WBS/cost center); caller must handle chip removal and update
 @Component({
-  // tslint:disable-next-line: component-selector
   selector: 'chip',
   templateUrl: './chip.component.html',
   styleUrls: [
@@ -294,21 +291,14 @@ export class ChipComponent implements AfterViewChecked, AfterViewInit {
   @Input() items: ChipItem[];
   @Input() maxWidth?: number;
   // Fire w/ id
-  // tslint:disable-next-line: no-output-on-prefix
   @Output() onSave = new EventEmitter<ChipItem>();
-  // tslint:disable-next-line: no-output-on-prefix
   @Output() onRemove = new EventEmitter<string>();
   // [chip id, event]
-  // tslint:disable-next-line: no-output-on-prefix
   @Output() onClick = new EventEmitter<[string, MouseEvent]>();
   // [chip id, menu id]
-  // tslint:disable-next-line: no-output-on-prefix
   @Output() onRemoveWhileEditing = new EventEmitter<string>();
-  // tslint:disable-next-line: no-output-on-prefix
   @Output() onMenuItem = new EventEmitter<[string, string]>();
-  // tslint:disable-next-line: no-output-on-prefix
   @Output() onErrorWhileEditing = new EventEmitter<any>();
-  // tslint:disable-next-line: no-output-on-prefix
   @Output() onAllowEditingWhileAdding = new EventEmitter<{ onResult: Function }>();
 
   isEditing = false;
