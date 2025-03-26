@@ -14,11 +14,6 @@ export const getSelectedRowItem = createSelector(
   (state: QuantityTakeoffManagerState) => state.selectedRowTakeoffItem
 );
 
-export const getUpdatedItemType = createSelector(
-  getQuantityTakeoffManagerState,
-  (state: QuantityTakeoffManagerState) => state.updatedItemType
-);
-
 export const getTakeoffManagerLoaded = createSelector(
   getQuantityTakeoffManagerState,
   (state: QuantityTakeoffManagerState) => state.isTakeoffManagerLoaded
@@ -57,11 +52,6 @@ export const getObjects3DToHighlight = createSelector(
 export const getRestoreQuantityStatus = createSelector(
   getQuantityTakeoffManagerState,
   (state: QuantityTakeoffManagerState) => state.isQuantityRestored
-);
-
-export const getColumnOptions = createSelector(
-  getQuantityTakeoffManagerState,
-  (state: QuantityTakeoffManagerState) => state.columnOptions
 );
 
 export const getDrawingSelection = createSelector(

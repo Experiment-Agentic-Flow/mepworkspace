@@ -6,7 +6,6 @@ import { SortCompareMode, SortInfo } from "@hcworkspace/ecui/utils-common-model"
 
 // Copied from oldtwine
 @Component({
-  // tslint:disable-next-line: component-selector
     selector: 'sorting-column-header',
     templateUrl: './sorting-column-header.component.html',
     styleUrls: ['./sorting-column-header.component.css'],
@@ -20,11 +19,8 @@ export class SortingColumnHeaderComponent<T extends object> {
     @Input() dataType = DataType.String;
     @Input() descending = false;
     @Input() columnHeadersLogic: SortingColumnHeadersLogic<T>;
-    // tslint:disable-next-line: no-output-on-prefix
     @Output() onSortBy = new EventEmitter<string>();
-    // tslint:disable-next-line: no-output-on-prefix
     @Output() onFocusEvent = new EventEmitter<string>();
-    // tslint:disable-next-line: no-output-on-prefix
     @Output() onFocusOutEvent = new EventEmitter<string>();
     @Input() backgroundColor: string;
     @Input() isCssMedium = false;

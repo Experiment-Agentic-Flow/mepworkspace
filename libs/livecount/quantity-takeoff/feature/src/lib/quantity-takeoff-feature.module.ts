@@ -29,7 +29,6 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AngularSplitModule } from 'angular-split';
 import { TakeoffContainerComponent } from './containers/takeoff-container/quantity-takeoff-container.component';
 import { CellValidationComponent } from './components/takeoff-item-grid/templates/cell-validation/cell-validation.component';
-import { AddTakeoffItemQuantitiesComponent } from './components/add-takeoff-item-quantities/add-takeoff-item-quantities.component';
 import { CellValidationEditTemplateComponent } from './components/takeoff-item-grid/templates/cell-validation-edit-template/cell-validation-edit-template.component';
 import { SharedEstimatingGraphicalTakeoffFeatureModule } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { SharedEstimatingDrawingCompareFeatureModule } from '@hcworkspace/shared/estimating/drawing-compare/feature';
@@ -105,7 +104,6 @@ export const takeoffRoutes: Route[] = [
     TakeoffContainerComponent,
     TakeoffPanelComponent,
     AddTakeoffItemDetailsComponent,
-    AddTakeoffItemQuantitiesComponent,
     CellValidationComponent,
     CellValidationEditTemplateComponent,
     TakeoffElementGridComponent,

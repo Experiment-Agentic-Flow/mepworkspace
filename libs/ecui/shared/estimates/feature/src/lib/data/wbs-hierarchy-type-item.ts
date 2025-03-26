@@ -20,8 +20,6 @@ import { RepositoryById } from '@hcworkspace/ecui/utils-common';
 import { WbsItemFlags } from './WbsItemFlags';
 import { WbsEstimateIntersectDto } from 'libs/ecui/shared/work-breakdown-structures/data-access/src/lib/models/dto/wbs-estimate-intersect';
 
-// tslint:disable:member-ordering
-// tslint:disable: no-inferrable-types
 
 export class WbsHierarchyBase extends EstimatingEntity {
   name: string;
@@ -395,7 +393,6 @@ export class WbsType extends WbsTypeBase implements FieldValueRec, ViewRecParent
   }
 
   get wbsItemsHaveCodes(): boolean {
-    // tslint:disable-next-line: no-bitwise
     return !FlagField.testFlag(this.wbsTypeFlags, WbsTypeFlags.NoCodeField);
   }
 
@@ -534,7 +531,6 @@ export class WbsItem extends WbsItemBase {
 
   private _level: number;
   get level(): number {
-    // tslint:disable-next-line: triple-equals
     if (this._level == undefined) {
       if (this.wbsType?.wbsHierarchy?.wbsTypes)
         this._level = this.wbsType.wbsHierarchy.wbsTypes.indexOf(this.wbsType);

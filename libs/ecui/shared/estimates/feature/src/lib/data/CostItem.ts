@@ -12,7 +12,6 @@ import { TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import { ChangeMethod, ValueToText } from '@hcworkspace/ecui/utils-common-model';
 import { LabEqType } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
 
-// tslint:disable:member-ordering
 
 export enum AdjustmentMethod {
     None = 0,
@@ -398,7 +397,6 @@ export class CostItem extends CostItemBase {
     static defaultCostCategoryFlags(costCategory: string): number {
       let costTypeFlags = 0  
       if (costCategory === CostCategory.Material)
-          // tslint:disable-next-line: no-bitwise
           costTypeFlags = CostTypeFlags.HasUnit | CostTypeFlags.ConversionZeroIsOne | CostTypeFlags.ConversionDoNotRecalc | CostTypeFlags.QuantityIsNotTotalizable;
       else if (costCategory === CostCategory.Labor || costCategory === CostCategory.Equipment)
           costTypeFlags = CostTypeFlags.HasRate;
@@ -406,7 +404,6 @@ export class CostItem extends CostItemBase {
       return costTypeFlags;
     }
 
-    // tslint:disable-next-line:member-ordering
     static initializeCalculationValues(costItem: CostItemBase, costTypeFlags: number, takeoffQuantityAdjusted?: number) {
         let previousValue = 0;
         let breakpoint = 0;
@@ -501,7 +498,6 @@ export class CostItem extends CostItemBase {
         return false;
     }
 
-    // tslint:disable: no-bitwise
     public recalcFromTakeoffQuantity(takeoffQuantityAdjusted: number, isGroupRow: boolean): TrackableChangeUpdate {
         const costItem = this.cloneForCalculation();
         const costTypeFlags = costItem.costType.costTypeFlags;
@@ -1427,7 +1423,6 @@ export class CostItem extends CostItemBase {
         return CostItem.calculateAdjustedFromBase(baseValue, this.quantityAdjustment, this.quantityAdjustmentMethod);
     }
 
-    // tslint:disable-next-line:member-ordering
     public static calculateAdjustedFromBase(baseValue: number, adjustment: number, method: AdjustmentMethod): number {
         // in case any of these are coming in as undefined rather than 0 (which is allowed in theory)
         baseValue = Undefined.toValue(baseValue, 0);
@@ -1474,7 +1469,6 @@ export class CostItem extends CostItemBase {
         return CostItem.calculateBaseFromAdjusted(adjustedValue, this.quantityAdjustment, this.quantityAdjustmentMethod);
     }
 
-    // tslint:disable-next-line:member-ordering
     public static calculateBaseFromAdjusted(adjustedValue: number, adjustment: number, method: AdjustmentMethod): number {
         // in case any of these are coming in as undefined rather than 0 (which is allowed in theory)
         adjustedValue = Undefined.toValue(adjustedValue, 0);

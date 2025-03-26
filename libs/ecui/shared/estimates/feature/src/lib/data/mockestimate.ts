@@ -6046,7 +6046,6 @@ export class MockEstimate {
     return estimateItems;
   }
 
-  // tslint:disable: no-bitwise
   static getWbsHierarchyMockEstimate(estimateId: string): Array<WbsHierarchy> {
     const wbsHierachies = new Array<WbsHierarchy>();
     const wbsTypes = new Array<WbsType>();

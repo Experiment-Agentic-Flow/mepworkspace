@@ -9,25 +9,23 @@ import {
 import { NEVER, of, ReplaySubject } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
-import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { GridRowManagerService } from '@hcworkspace/shared/legacy/utils-common';
 import { MockService } from 'ng-mocks';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('GetabComponent', () => {
   let closeoutFacadeStub: CloseoutFacade;
-  let closeoutStateServiceStub: CloseoutStateService;
   let gridServiceStub: GridRowManagerService<GeneralExpenseViewModel>;
+  let featureFlagsApi: FeatureFlagsApi
 
   beforeEach(() => {
     closeoutFacadeStub = MockService(CloseoutFacade);
     closeoutFacadeStub.generalExpense$ = NEVER;
 
-    closeoutStateServiceStub = MockService(CloseoutStateService);
-    closeoutStateServiceStub.featureFlagData$ = of({
-      TruEst_UKLicense: true,
-    } as FeatureToggleData);
+    featureFlagsApi = MockService(FeatureFlagsApi);
+    featureFlagsApi.isUkLicenseFlag$ = of(true);
 
     gridServiceStub = MockService(GridRowManagerService);
     spyOnAllFunctions(gridServiceStub);
@@ -51,7 +49,7 @@ describe('GetabComponent', () => {
       ],
       providers: [
         { provide: CloseoutFacade, useValue: closeoutFacadeStub },
-        { provide: CloseoutStateService, useValue: closeoutStateServiceStub },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: GridRowManagerService, useValue: gridServiceStub },
         provideTranslocoLocale(),
       ],
@@ -302,7 +300,7 @@ describe('GetabComponent', () => {
     });
 
     it('should display "Tax" and "Overhead" columns for US license', () => {
-      closeoutStateServiceStub.featureFlagData$ = of({ TruEst_UKLicense: false } as FeatureToggleData);
+      featureFlagsApi.isUkLicenseFlag$ = of(false)
 
       const fixture = TestBed.createComponent(GetabComponent);
       const subject = fixture.componentInstance;
