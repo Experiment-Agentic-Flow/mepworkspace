@@ -54,7 +54,7 @@ export class SearchState {
 
   public onToggleSearchClicked(): void { 
     this.showSearch = ! this.showSearch;
-    this.notifyStateChanged();
+    this.notifyStateChanged("showSearch");
   }
 
   public onMatchCaseClicked(): void { 
