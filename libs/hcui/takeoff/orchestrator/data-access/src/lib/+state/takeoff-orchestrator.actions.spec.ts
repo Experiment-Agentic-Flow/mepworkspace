@@ -194,7 +194,7 @@ describe('TakeoffOrchestrator Actions', () => {
               quantity: 20,
             },
           ],
-          annotationGroupUpdates: [],
+          annotationGroups: [],
         },
       }).type
     ).toBe('[TakeoffOrchestrator] Update Takeoff');

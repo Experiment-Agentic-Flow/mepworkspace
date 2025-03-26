@@ -126,7 +126,7 @@ describe('ItemManagerFacade', () => {
             count: 100,
           },
         ],
-        annotationGroupUpdates: [
+        annotationGroups: [
           {
             id: 'test-group-id',
             annotations: [],
