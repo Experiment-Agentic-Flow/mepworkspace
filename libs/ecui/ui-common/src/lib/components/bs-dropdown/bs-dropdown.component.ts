@@ -6,7 +6,6 @@ import { BaseDropdown, BsBaseItem, DropdownItem } from "./base-dropdown/base-dro
 // Wijmo ComboBox can't be customized to use our down arrow and remove the vertical line on the left
 // Note: Callers must set icon since BaseDropdown no longer does it
 @Component({
-  // tslint:disable-next-line: component-selector
     selector: "bs-dropdown",
     templateUrl: "./bs-dropdown.component.html",
     styleUrls: [

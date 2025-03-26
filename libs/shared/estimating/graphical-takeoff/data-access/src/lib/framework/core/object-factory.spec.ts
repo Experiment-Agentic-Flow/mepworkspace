@@ -102,12 +102,15 @@ describe('objectFactory', () => {
         groupType: 'linkedVew',
         left: 150,
         top: 25,
+        radius: 12.5
       };
       const result = objectFactory.buildLinkedView(options);
 
       expect(result.left).toEqual(options.left);
       expect(result.top).toEqual(options.top);
       expect(result.drawingId).toBe('test-drawing-id');
+      expect(result.radius).toEqual(options.radius);
+      expect(result.linkedView.linkedViewUseRadius).toBe(true);
     });
   });
 

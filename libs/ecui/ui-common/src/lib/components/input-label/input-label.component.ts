@@ -1,7 +1,6 @@
 import { Component, Input } from "@angular/core"
 
 @Component({
-  // tslint:disable-next-line: component-selector
     selector: "input-label",
     templateUrl: "./input-label.component.html",
     styleUrls: [

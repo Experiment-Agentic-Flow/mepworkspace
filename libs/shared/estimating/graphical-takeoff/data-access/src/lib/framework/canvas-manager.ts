@@ -639,6 +639,7 @@ export class CanvasManager {
       this.disableAllTakeoffSelection();
       this.disableSelectionByGroupType('linkedView');
     } else if (this.sharedGraphicalTakeoffFacade.takeoffEditingDisabled()) {
+      this.clearSelection();
       this.disableAllTakeoffSelection();
     }
 

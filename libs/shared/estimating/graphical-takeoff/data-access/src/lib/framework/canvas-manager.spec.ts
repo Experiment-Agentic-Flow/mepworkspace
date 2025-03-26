@@ -4083,6 +4083,7 @@ describe('CanvasManager', () => {
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
       expect(canvasManager.bindConnectedObjects).toHaveBeenCalled();
 
+      expect(utilities.clearSelection).toHaveBeenCalled();
       expect(canvasManager.disableAllTakeoffSelection).toHaveBeenCalled();
       expect(sharedGraphicalTakeoffFacade.annotationsLoaded).toHaveBeenCalled();
     });

@@ -70,22 +70,6 @@ describe('DistributionboardCircuitlistComponent', () => {
     expect(protectivedeviceFacadeStub.getBulkCombinationOptions).toHaveBeenCalledOnceWith(projectId, dbId, navigationService.action);
   });
 
-  it('should showCircuits', () => {
-    let circuits: Circuit[] | undefined = undefined;
-    let deviceByLocationId: DeviceCombinationEntityByLocationId | undefined = {};
-    let result = component.showCircuits(circuits, deviceByLocationId);
-    expect(result).toBe(false);
-
-    circuits = [];
-    deviceByLocationId = undefined;
-    result = component.showCircuits(circuits, deviceByLocationId);
-    expect(result).toBe(false);
-
-    deviceByLocationId = {};
-    result = component.showCircuits(circuits, deviceByLocationId);
-    expect(result).toBe(true);
-  });
-
   describe('getDeviceName', () => {
     it('should getDevicesName: undefined or null key', () => {
       const deviceByLocationId: DeviceCombinationEntityByLocationId = {
