@@ -9,7 +9,6 @@ export interface UpdateTakeoffSagaRequest {
     estimateLineItemId?: string;
     length?: number;
     count?: number;
-    quantity?: number;
   }[];
   annotationGroups?: AnnotationGroup[];
 }

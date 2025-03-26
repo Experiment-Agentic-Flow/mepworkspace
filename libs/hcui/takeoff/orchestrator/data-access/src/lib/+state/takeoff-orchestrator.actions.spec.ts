@@ -191,7 +191,6 @@ describe('TakeoffOrchestrator Actions', () => {
               estimateLineItemId: 'lineItemId',
               length: 10,
               count: 2,
-              quantity: 20,
             },
           ],
           annotationGroups: [],
