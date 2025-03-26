@@ -44,7 +44,7 @@ export class CanvasLayoutComponent {
   @Output() leftPanelClose = new EventEmitter<void>();
   @Output() rightPanelClose = new EventEmitter<void>();
 
-  horizontalSizes: IOutputAreaSizes = this.localStorageService.get(HORIZONTAL_SIZES_STORAGE_KEY) || [225, '*', 225];
+  horizontalSizes: IOutputAreaSizes = this.localStorageService.get(HORIZONTAL_SIZES_STORAGE_KEY) || [225, '*', 382];
   verticalSizes: IOutputAreaSizes = this.localStorageService.get(VERTICAL_SIZES_STORAGE_KEY) || ['*', 400];
 
   constructor(private localStorageService: LocalStorageService) {}

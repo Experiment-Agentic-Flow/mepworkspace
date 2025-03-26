@@ -1,51 +1,66 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
+import { AutocountContext, AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
-import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/api';
-import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { LeftNavigationType, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoService } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, firstValueFrom, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
-import { NavigationToolbarButtonsConfig } from './navigation-toolbar-buttons.config';
+import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config';
+import { WorkflowToolbarButtonsConfig } from './workflow-toolbar-buttons.config';
 
 describe('WorkflowToolbarButtonsConfig', () => {
+  let annotationLayersApi: AnnotationLayersApi;
   let annotationsApi: AnnotationsApi;
-  let drawingsApi: DrawingsApi;
+  let autocountApi: AutocountApi;
   let drawingCompareApi: DrawingCompareApi;
-  let drawingViewsApi: DrawingViewsApi;
+  let drawingsApi: DrawingsApi;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let stateService: StateService;
   let translocoService: TranslocoService;
 
   beforeEach(() => {
+    annotationLayersApi = MockService(AnnotationLayersApi, {
+      toggleManageLayers: jest.fn(),
+    });
+
     annotationsApi = MockService(AnnotationsApi, {
       get annotationGroups$() {
         return of([]);
       },
     });
 
-    drawingsApi = MockService(DrawingsApi, {
-      rotateSelectedDrawing() {},
+    autocountApi = MockService(AutocountApi, {
+      toggleListingResults: jest.fn(),
+      get activeContext$() {
+        return of({
+          type: AutocountContextType.None,
+        } as AutocountContext);
+      },
     });
-    spyOnAllFunctions(drawingsApi);
 
     drawingCompareApi = MockService(DrawingCompareApi, {
-      isAlignmentInProgress: signal(false),
+      drawingCompareMode$: EMPTY,
+      get drawingCompareMode() {
+        return signal(false);
+      },
+      setDrawingCompareMode: jest.fn(),
     });
 
-    drawingViewsApi = MockService(DrawingViewsApi, {});
+    drawingsApi = MockService(DrawingsApi, {
+      renameContext$: of(undefined),
+      activeDrawingScale$: of(undefined),
+    });
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
-      canvasMode: signal(MODES.select),
-      leftNavigationContext: signal({ type: LeftNavigationType.None }),
+      isDigitalDrawingLoaded$: of(false),
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -58,404 +73,205 @@ describe('WorkflowToolbarButtonsConfig', () => {
 
     TestBed.configureTestingModule({
       providers: [
+        { provide: AnnotationLayersApi, useValue: annotationLayersApi },
         { provide: AnnotationsApi, useValue: annotationsApi },
-        { provide: DrawingsApi, useValue: drawingsApi },
+        { provide: AutocountApi, useValue: autocountApi },
         { provide: DrawingCompareApi, useValue: drawingCompareApi },
-        { provide: DrawingViewsApi, useValue: drawingViewsApi },
+        { provide: DrawingsApi, useValue: drawingsApi },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: StateService, useValue: stateService },
+        { provide: ToolbarButtonsConfig, useValue: config },
         { provide: TranslocoService, useValue: translocoService },
       ],
     });
   });
 
   function config() {
-    return TestBed.inject(NavigationToolbarButtonsConfig);
+    return TestBed.inject(WorkflowToolbarButtonsConfig);
   }
 
-  describe('select', () => {
-    it('should change canvas mode to select on click', () => {
-      const { select } = config();
-      select.onClick();
-      expect(sharedGraphicalTakeoffFacade.changeCanvasMode).toHaveBeenCalledWith(MODES.select);
-    });
+  describe('drawingCompare', () => {
+    [{ enabled: true }, { enabled: false }].forEach((drawingCompareMode) => {
+      it('should toggle drawingCompare mode when clicked', () => {
+        jest.spyOn(drawingCompareApi, 'drawingCompareMode').mockImplementation(signal(drawingCompareMode.enabled));
 
-    it('should be active when canvas mode is select', async () => {
-      const canvasMode = signal(MODES.select);
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasMode').mockImplementation(canvasMode);
+        config().drawingCompare.onClick();
 
-      const { select } = config();
-      expect(await firstValueFrom(select.isActive$)).toBe(true);
-
-      canvasMode.set(MODES.pan);
-      await Promise.resolve();
-
-      expect(await firstValueFrom(select.isActive$)).toBe(false);
-    });
-
-    it('should be disabled if selected drawing is not loaded on canvas and drawing compare alignment is not in progress', async () => {
-      drawingsApi.selectedDrawing$ = of({ id: 'test-drawing-id' } as Drawing);
-      const loadedDrawingId$ = new BehaviorSubject('test-drawing-id');
-      sharedGraphicalTakeoffFacade.loadedDrawingId$ = loadedDrawingId$;
-      const isAlignmentInProgress = signal(false);
-      jest.spyOn(drawingCompareApi, 'isAlignmentInProgress').mockImplementation(isAlignmentInProgress);
-
-      const { select } = config();
-      expect(await firstValueFrom(select.isDisabled$)).toBe(false);
-
-      loadedDrawingId$.next('another-drawing-id');
-      expect(await firstValueFrom(select.isDisabled$)).toBe(true);
-
-      loadedDrawingId$.next('test-drawing-id');
-      isAlignmentInProgress.set(true);
-      expect(await firstValueFrom(select.isDisabled$)).toBe(false);
-    });
-  });
-
-  describe('pan', () => {
-    it('should change canvas mode to pan on click', () => {
-      const { pan } = config();
-      pan.onClick();
-      expect(sharedGraphicalTakeoffFacade.changeCanvasMode).toHaveBeenCalledWith(MODES.pan);
-    });
-
-    it('should be active when canvas mode is pan', async () => {
-      const canvasMode = signal(MODES.pan);
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasMode').mockImplementation(canvasMode);
-
-      const { pan } = config();
-      expect(await firstValueFrom(pan.isActive$)).toBe(true);
-
-      canvasMode.set(MODES.select);
-      await Promise.resolve();
-
-      expect(await firstValueFrom(pan.isActive$)).toBe(false);
-    });
-
-    it('should be disabled if selected drawing is not loaded on canvas and drawing compare alignment is not in progress', async () => {
-      drawingsApi.selectedDrawing$ = of({ id: 'test-drawing-id' } as Drawing);
-      const loadedDrawingId$ = new BehaviorSubject('test-drawing-id');
-      sharedGraphicalTakeoffFacade.loadedDrawingId$ = loadedDrawingId$;
-      const isAlignmentInProgress = signal(false);
-      jest.spyOn(drawingCompareApi, 'isAlignmentInProgress').mockImplementation(isAlignmentInProgress);
-
-      const { pan } = config();
-      expect(await firstValueFrom(pan.isDisabled$)).toBe(false);
-
-      loadedDrawingId$.next('another-drawing-id');
-      expect(await firstValueFrom(pan.isDisabled$)).toBe(true);
-
-      loadedDrawingId$.next('test-drawing-id');
-      isAlignmentInProgress.set(true);
-      expect(await firstValueFrom(pan.isDisabled$)).toBe(false);
-    });
-  });
-
-  describe('zoomIn', () => {
-    it('should zoom canvas with positive step', () => {
-      const { zoomIn } = config();
-      zoomIn.onClick();
-      expect(sharedGraphicalTakeoffFacade.zoomCanvasWithStep).toHaveBeenCalledWith(1.25);
-    });
-
-    it('should be disabled if selected drawing is not loaded on canvas and drawing compare alignment is not in progress', async () => {
-      drawingsApi.selectedDrawing$ = of({ id: 'test-drawing-id' } as Drawing);
-      const loadedDrawingId$ = new BehaviorSubject('test-drawing-id');
-      sharedGraphicalTakeoffFacade.loadedDrawingId$ = loadedDrawingId$;
-      const isAlignmentInProgress = signal(false);
-      jest.spyOn(drawingCompareApi, 'isAlignmentInProgress').mockImplementation(isAlignmentInProgress);
-
-      const { zoomIn } = config();
-      expect(await firstValueFrom(zoomIn.isDisabled$)).toBe(false);
-
-      loadedDrawingId$.next('another-drawing-id');
-      expect(await firstValueFrom(zoomIn.isDisabled$)).toBe(true);
-
-      loadedDrawingId$.next('test-drawing-id');
-      isAlignmentInProgress.set(true);
-      expect(await firstValueFrom(zoomIn.isDisabled$)).toBe(false);
-    });
-  });
-
-  describe('zoomOut', () => {
-    it('should zoom canvas with negative step', () => {
-      const { zoomOut } = config();
-      zoomOut.onClick();
-      expect(sharedGraphicalTakeoffFacade.zoomCanvasWithStep).toHaveBeenCalledWith(-1.25);
-    });
-
-    it('should be disabled if selected drawing is not loaded on canvas and drawing compare alignment is not in progress', async () => {
-      drawingsApi.selectedDrawing$ = of({ id: 'test-drawing-id' } as Drawing);
-      const loadedDrawingId$ = new BehaviorSubject('test-drawing-id');
-      sharedGraphicalTakeoffFacade.loadedDrawingId$ = loadedDrawingId$;
-      const isAlignmentInProgress = signal(false);
-      jest.spyOn(drawingCompareApi, 'isAlignmentInProgress').mockImplementation(isAlignmentInProgress);
-
-      const { zoomOut } = config();
-      expect(await firstValueFrom(zoomOut.isDisabled$)).toBe(false);
-
-      loadedDrawingId$.next('another-drawing-id');
-      expect(await firstValueFrom(zoomOut.isDisabled$)).toBe(true);
-
-      loadedDrawingId$.next('test-drawing-id');
-      isAlignmentInProgress.set(true);
-      expect(await firstValueFrom(zoomOut.isDisabled$)).toBe(false);
-    });
-  });
-
-  describe('actualSize', () => {
-    it('should zoom canvas to actual size', () => {
-      const { actualSize } = config();
-      actualSize.onClick();
-      expect(sharedGraphicalTakeoffFacade.zoomCanvasToActualSize).toHaveBeenCalled();
-    });
-
-    it('should be disabled if selected drawing is not loaded on canvas', async () => {
-      drawingsApi.selectedDrawing$ = of({ id: 'test-drawing-id' } as Drawing);
-      const loadedDrawingId$ = new BehaviorSubject('test-drawing-id');
-      sharedGraphicalTakeoffFacade.loadedDrawingId$ = loadedDrawingId$;
-
-      const { actualSize } = config();
-      expect(await firstValueFrom(actualSize.isDisabled$)).toBe(false);
-
-      loadedDrawingId$.next('another-drawing-id');
-      expect(await firstValueFrom(actualSize.isDisabled$)).toBe(true);
-    });
-  });
-
-  describe('fitToWindow', () => {
-    it('should zoom canvas to fit viewport', () => {
-      const { fitToWindow } = config();
-      fitToWindow.onClick();
-      expect(sharedGraphicalTakeoffFacade.zoomCanvasToFitViewport).toHaveBeenCalled();
-    });
-
-    it('should be disabled if selected drawing is not loaded on canvas', async () => {
-      drawingsApi.selectedDrawing$ = of({ id: 'test-drawing-id' } as Drawing);
-      const loadedDrawingId$ = new BehaviorSubject('test-drawing-id');
-      sharedGraphicalTakeoffFacade.loadedDrawingId$ = loadedDrawingId$;
-
-      const { fitToWindow } = config();
-      expect(await firstValueFrom(fitToWindow.isDisabled$)).toBe(false);
-
-      loadedDrawingId$.next('another-drawing-id');
-      expect(await firstValueFrom(fitToWindow.isDisabled$)).toBe(true);
-    });
-  });
-
-  describe('rotateDrawingLeft', () => {
-    it('should rotate selected drawing by -90 deg', () => {
-      const { rotateDrawingLeft } = config();
-      rotateDrawingLeft.onClick();
-      expect(drawingsApi.rotateSelectedDrawing).toHaveBeenCalledWith(-90);
-    });
-
-    it('should be disabled if selected drawing is not loaded, it has annotations, it has views or uses a transform matrix', async () => {
-      const loadedDrawingId$ = new BehaviorSubject('test-drawing-id');
-      sharedGraphicalTakeoffFacade.loadedDrawingId$ = loadedDrawingId$;
-      const selectedDrawing$ = new BehaviorSubject({ id: 'test-drawing-id' } as Drawing);
-      drawingsApi.selectedDrawing$ = selectedDrawing$;
-      const annotationGroups$ = new BehaviorSubject<AnnotationGroup[]>([]);
-      jest.spyOn(annotationsApi, 'annotationGroups$', 'get').mockReturnValue(annotationGroups$);
-      const allViews$ = new BehaviorSubject<View[]>([]);
-      drawingViewsApi.allViews$ = allViews$;
-
-      const { rotateDrawingLeft } = config();
-
-      const enabledText = 'drawingsFeature.takeoff.footer.rotateLeft';
-      const disabledText = 'drawingsFeature.takeoff.footer.unableToRotate';
-
-      // enabled
-      expect(await firstValueFrom(rotateDrawingLeft.isDisabled$)).toBe(false);
-      expect(await firstValueFrom(rotateDrawingLeft.tooltipText$)).toBe(enabledText);
-
-      // disabled: drawing not loaded
-      loadedDrawingId$.next('another-drawing-id');
-      expect(await firstValueFrom(rotateDrawingLeft.isDisabled$)).toBe(true);
-      expect(await firstValueFrom(rotateDrawingLeft.tooltipText$)).toBe(enabledText);
-      loadedDrawingId$.next('test-drawing-id');
-
-      // disabled: drawing has annotations
-      annotationGroups$.next([{ id: 'test-annotation-group' } as AnnotationGroup]);
-      expect(await firstValueFrom(rotateDrawingLeft.isDisabled$)).toBe(true);
-      expect(await firstValueFrom(rotateDrawingLeft.tooltipText$)).toBe(disabledText);
-      annotationGroups$.next([]);
-
-      // disabled: drawing has views
-      allViews$.next([{ drawingId: 'test-drawing-id' } as View]);
-      expect(await firstValueFrom(rotateDrawingLeft.isDisabled$)).toBe(true);
-      expect(await firstValueFrom(rotateDrawingLeft.tooltipText$)).toBe(disabledText);
-      allViews$.next([]);
-
-      // disabled: drawing has transform matrix
-      selectedDrawing$.next({
-        id: 'test-drawing-id',
-        transformMatrix: { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 },
-      } as Drawing);
-      expect(await firstValueFrom(rotateDrawingLeft.isDisabled$)).toBe(true);
-      expect(await firstValueFrom(rotateDrawingLeft.tooltipText$)).toBe(disabledText);
-    });
-  });
-
-  describe('rotateDrawingRight', () => {
-    it('should rotate selected drawing by 90 deg', () => {
-      const { rotateDrawingRight } = config();
-      rotateDrawingRight.onClick();
-      expect(drawingsApi.rotateSelectedDrawing).toHaveBeenCalledWith(90);
-    });
-
-    it('should be disabled if selected drawing is not loaded, it has annotations, it has views or uses a transform matrix', async () => {
-      const loadedDrawingId$ = new BehaviorSubject('test-drawing-id');
-      sharedGraphicalTakeoffFacade.loadedDrawingId$ = loadedDrawingId$;
-      const selectedDrawing$ = new BehaviorSubject({ id: 'test-drawing-id' } as Drawing);
-      drawingsApi.selectedDrawing$ = selectedDrawing$;
-      const annotationGroups$ = new BehaviorSubject<AnnotationGroup[]>([]);
-      jest.spyOn(annotationsApi, 'annotationGroups$', 'get').mockReturnValue(annotationGroups$);
-      const allViews$ = new BehaviorSubject<View[]>([]);
-      drawingViewsApi.allViews$ = allViews$;
-
-      const { rotateDrawingRight } = config();
-
-      const enabledText = 'drawingsFeature.takeoff.footer.rotateRight';
-      const disabledText = 'drawingsFeature.takeoff.footer.unableToRotate';
-
-      // enabled
-      expect(await firstValueFrom(rotateDrawingRight.isDisabled$)).toBe(false);
-      expect(await firstValueFrom(rotateDrawingRight.tooltipText$)).toBe(enabledText);
-
-      // disabled: drawing not loaded
-      loadedDrawingId$.next('another-drawing-id');
-      expect(await firstValueFrom(rotateDrawingRight.isDisabled$)).toBe(true);
-      expect(await firstValueFrom(rotateDrawingRight.tooltipText$)).toBe(enabledText);
-      loadedDrawingId$.next('test-drawing-id');
-
-      // disabled: drawing has annotations
-      annotationGroups$.next([{ id: 'test-annotation-group' } as AnnotationGroup]);
-      expect(await firstValueFrom(rotateDrawingRight.isDisabled$)).toBe(true);
-      expect(await firstValueFrom(rotateDrawingRight.tooltipText$)).toBe(disabledText);
-      annotationGroups$.next([]);
-
-      // disabled: drawing has views
-      allViews$.next([{ drawingId: 'test-drawing-id' } as View]);
-      expect(await firstValueFrom(rotateDrawingRight.isDisabled$)).toBe(true);
-      expect(await firstValueFrom(rotateDrawingRight.tooltipText$)).toBe(disabledText);
-      allViews$.next([]);
-
-      // disabled: drawing has transform matrix
-      selectedDrawing$.next({
-        id: 'test-drawing-id',
-        transformMatrix: { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 },
-      } as Drawing);
-      expect(await firstValueFrom(rotateDrawingRight.isDisabled$)).toBe(true);
-      expect(await firstValueFrom(rotateDrawingRight.tooltipText$)).toBe(disabledText);
-    });
-  });
-
-  describe('drawingsPanel', () => {
-    it('should toggle left navigation to drawings panel', () => {
-      const { drawingsPanel } = config();
-      drawingsPanel.onClick();
-      expect(sharedGraphicalTakeoffFacade.toggleLeftNavigation).toHaveBeenCalledWith({
-        type: LeftNavigationType.Drawings,
+        expect(drawingCompareApi.setDrawingCompareMode).toHaveBeenCalledWith(!drawingCompareMode.enabled);
       });
     });
 
-    it('should be disabled if selected drawing is not loaded', async () => {
-      const loadedDrawingId$ = new BehaviorSubject('test-drawing-id');
-      sharedGraphicalTakeoffFacade.loadedDrawingId$ = loadedDrawingId$;
-      const selectedDrawing$ = new BehaviorSubject({ id: 'test-drawing-id' } as Drawing);
-      drawingsApi.selectedDrawing$ = selectedDrawing$;
+    [
+      { enabled: true, description1: 'be active', description2: 'enabled' },
+      { enabled: false, description1: 'not be active', description2: 'disabled' },
+    ].forEach((drawingCompareMode) => {
+      it(`should ${drawingCompareMode.description1} when drawing compare mode is ${drawingCompareMode.description2}`, async () => {
+        drawingCompareApi.drawingCompareMode$ = of(drawingCompareMode.enabled);
 
-      const { drawingsPanel } = config();
-      expect(await firstValueFrom(drawingsPanel.isDisabled$)).toEqual(false);
-
-      loadedDrawingId$.next('another-drawing-id');
-      expect(await firstValueFrom(drawingsPanel.isDisabled$)).toEqual(true);
-    });
-
-    it(`should be active when left navigation context is ${LeftNavigationType.Drawings}`, async () => {
-      const leftNavigationContext = signal({ type: LeftNavigationType.Drawings });
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'leftNavigationContext').mockImplementation(leftNavigationContext);
-
-      const { drawingsPanel } = config();
-
-      expect(await firstValueFrom(drawingsPanel.isActive$)).toBe(true);
-
-      leftNavigationContext.set({ type: LeftNavigationType.None });
-      await Promise.resolve();
-      expect(await firstValueFrom(drawingsPanel.isActive$)).toEqual(false);
-    });
-  });
-
-  describe('annotationFiltersPanel', () => {
-    it('should toggle left navigation to annotation filters panel', () => {
-      const { annotationFiltersPanel } = config();
-      annotationFiltersPanel.onClick();
-      expect(sharedGraphicalTakeoffFacade.toggleLeftNavigation).toHaveBeenCalledWith({
-        type: LeftNavigationType.AnnotationFilters,
+        expect(await firstValueFrom(config().drawingCompare.isActive$)).toBe(drawingCompareMode.enabled);
       });
     });
 
-    it('should be disabled if selected drawing is not loaded', async () => {
-      const loadedDrawingId$ = new BehaviorSubject('test-drawing-id');
-      sharedGraphicalTakeoffFacade.loadedDrawingId$ = loadedDrawingId$;
-      const selectedDrawing$ = new BehaviorSubject({ id: 'test-drawing-id' } as Drawing);
-      drawingsApi.selectedDrawing$ = selectedDrawing$;
+    it('should be disabled when isDigitalDrawingLoaded is true', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+      sharedGraphicalTakeoffFacade.takeoffEditingDisabled$ = of(false);
 
-      const { annotationFiltersPanel } = config();
-      expect(await firstValueFrom(annotationFiltersPanel.isDisabled$)).toEqual(false);
-
-      loadedDrawingId$.next('another-drawing-id');
-      expect(await firstValueFrom(annotationFiltersPanel.isDisabled$)).toEqual(true);
+      expect(await firstValueFrom(config().drawingCompare.isDisabled$)).toBeTrue();
     });
 
-    it(`should be active when left navigation context is ${LeftNavigationType.AnnotationFilters}`, async () => {
-      const leftNavigationContext = signal({ type: LeftNavigationType.AnnotationFilters });
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'leftNavigationContext').mockImplementation(leftNavigationContext);
+    it('should be disabled when activeDrawingScale is not set', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      sharedGraphicalTakeoffFacade.takeoffEditingDisabled$ = of(false);
+      drawingsApi.activeDrawingScale$ = of(undefined);
 
-      const { annotationFiltersPanel } = config();
-
-      expect(await firstValueFrom(annotationFiltersPanel.isActive$)).toBe(true);
-
-      leftNavigationContext.set({ type: LeftNavigationType.None });
-      await Promise.resolve();
-      expect(await firstValueFrom(annotationFiltersPanel.isActive$)).toEqual(false);
+      expect(await firstValueFrom(config().drawingCompare.isDisabled$)).toBeTrue();
     });
-  });
 
-  describe('viewsPanel', () => {
-    it('should toggle left navigation to views panel', () => {
-      const { viewsPanel } = config();
-      viewsPanel.onClick();
-      expect(sharedGraphicalTakeoffFacade.toggleLeftNavigation).toHaveBeenCalledWith({
-        type: LeftNavigationType.Views,
+    it('should be disabled when autocountContext is ReviewingOnDrawing', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      sharedGraphicalTakeoffFacade.takeoffEditingDisabled$ = of(false);
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({
+          type: AutocountContextType.ReviewingOnDrawing,
+        })
+      );
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+
+      expect(await firstValueFrom(config().drawingCompare.isDisabled$)).toBeTrue();
+    });
+
+    it('should be disabled when autocountContext is AddingMissedSymbols', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      sharedGraphicalTakeoffFacade.takeoffEditingDisabled$ = of(false);
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({
+          type: AutocountContextType.AddingMissedSymbols,
+        } as AutocountContext)
+      );
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+
+      expect(await firstValueFrom(config().drawingCompare.isDisabled$)).toBeTrue();
+    });
+
+    it('should be disabled when isDigitalDrawingLoaded is true and activeDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols and takeoffEditingDisabled is true', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+      sharedGraphicalTakeoffFacade.takeoffEditingDisabled$ = of(true);
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+
+      expect(await firstValueFrom(config().drawingCompare.isDisabled$)).toBeTrue();
+    });
+
+    it('should be enabled when isDigitalDrawingLoaded is true and activeDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+      sharedGraphicalTakeoffFacade.takeoffEditingDisabled$ = of(false);
+
+      expect(await firstValueFrom(config().drawingCompare.isDisabled$)).toBeFalse();
+    });
+
+    it('should have the correct tooltip', async () => {
+      expect(await firstValueFrom(config().drawingCompare.tooltipText$)).toBe('canvas.drawingCompare');
+    });
+
+    it('should have correct icon', async () => {
+      expect(await firstValueFrom(config().drawingCompare.icon$)).toEqual({
+        svgSrc: '/assets/estimation/images/drawing_compare.svg',
       });
     });
 
-    it('should be disabled if selected drawing is not loaded', async () => {
-      const loadedDrawingId$ = new BehaviorSubject('test-drawing-id');
-      sharedGraphicalTakeoffFacade.loadedDrawingId$ = loadedDrawingId$;
-      const selectedDrawing$ = new BehaviorSubject({ id: 'test-drawing-id' } as Drawing);
-      drawingsApi.selectedDrawing$ = selectedDrawing$;
+    it('should have correct dataTestId', () => {
+      expect(config().drawingCompare.dataTestId).toBe('canvasDrawingCompare');
+    });
+  });
 
-      const { viewsPanel } = config();
-      expect(await firstValueFrom(viewsPanel.isDisabled$)).toEqual(false);
+  describe('renameCurrentDrawing', () => {
+    it(`should be enabled when rename context mode is not none`, async () => {
+      drawingsApi.renameContext$ = of('auto');
 
-      loadedDrawingId$.next('another-drawing-id');
-      expect(await firstValueFrom(viewsPanel.isDisabled$)).toEqual(true);
+      expect(await firstValueFrom(config().renameCurrentDrawing.isActive$)).toBe(true);
+    });
+    it('should call renameCurrentDrawing when clicked', () => {
+      config().renameCurrentDrawing.onClick();
+
+      expect(sharedGraphicalTakeoffFacade.renameCurrentDrawing).toHaveBeenCalled();
     });
 
-    it(`should be active when left navigation context is ${LeftNavigationType.Views}`, async () => {
-      const leftNavigationContext = signal({ type: LeftNavigationType.Views });
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'leftNavigationContext').mockImplementation(leftNavigationContext);
+    it('should be disabled when isDigitalDrawingLoaded is true', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
 
-      const { viewsPanel } = config();
+      expect(await firstValueFrom(config().renameCurrentDrawing.isDisabled$)).toBeTrue();
+    });
 
-      expect(await firstValueFrom(viewsPanel.isActive$)).toBe(true);
+    it('should be disabled when activeDrawingScale is not set', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      drawingsApi.activeDrawingScale$ = of(undefined);
 
-      leftNavigationContext.set({ type: LeftNavigationType.None });
-      await Promise.resolve();
-      expect(await firstValueFrom(viewsPanel.isActive$)).toEqual(false);
+      expect(await firstValueFrom(config().renameCurrentDrawing.isDisabled$)).toBeTrue();
+    });
+
+    it('should be disabled when autocountContext is ReviewingOnDrawing', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({
+          type: AutocountContextType.ReviewingOnDrawing,
+        })
+      );
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+
+      expect(await firstValueFrom(config().renameCurrentDrawing.isDisabled$)).toBeTrue();
+    });
+
+    it('should be disabled when autocountContext is AddingMissedSymbols', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({
+          type: AutocountContextType.AddingMissedSymbols,
+        } as AutocountContext)
+      );
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+
+      expect(await firstValueFrom(config().renameCurrentDrawing.isDisabled$)).toBeTrue();
+    });
+
+    it('should be enabled when isDigitalDrawingLoaded is true and activeDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+
+      expect(await firstValueFrom(config().renameCurrentDrawing.isDisabled$)).toBeFalse();
+    });
+
+    it('should have the correct tooltip', async () => {
+      expect(await firstValueFrom(config().renameCurrentDrawing.tooltipText$)).toBe('canvas.renameDrawing');
+    });
+
+    it('should have correct icon', async () => {
+      expect(await firstValueFrom(config().renameCurrentDrawing.icon$)).toEqual({
+        svgSrc: '/assets/estimation/images/rename-drawing.svg',
+      });
+    });
+
+    it('should have correct dataTestId', () => {
+      expect(config().renameCurrentDrawing.dataTestId).toBe('canvasRenameCurrentDrawing');
+    });
+  });
+
+  describe('manageLayers', () => {
+    it('should toggle manage layers on click', () => {
+      const { manageLayers } = config();
+      manageLayers.onClick();
+      expect(annotationLayersApi.toggleManageLayers).toHaveBeenCalled();
+    });
+
+    it('should be active when manage layers is visible', async () => {
+      const isManageLayersVisible$ = new BehaviorSubject(true);
+      annotationLayersApi.isManageLayersVisible$ = isManageLayersVisible$;
+
+      const { manageLayers } = config();
+      expect(await firstValueFrom(manageLayers.isActive$)).toBe(true);
+
+      isManageLayersVisible$.next(false);
+
+      expect(await firstValueFrom(manageLayers.isActive$)).toBe(false);
     });
   });
 });
