@@ -16,9 +16,6 @@ import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assembli
 
 describe('Assemblies Reducer', () => {
   let initialState: AssembliesState;
-  const mockCategories: ListCategories = {
-    rootIdentifier: 'dummyRootIdentifier',
-  };
 
   beforeEach(() => {
     initialState = {
@@ -34,6 +31,7 @@ describe('Assemblies Reducer', () => {
       assemblies: [],
       assembliesLoaded: false,
       splitterConfigurations: [],
+      showOrderedContent: false,
     };
   });
 
@@ -1055,6 +1053,18 @@ describe('Assemblies Reducer', () => {
         expect(newState).toEqual({
           ...state,
           splitterConfigurations: expanded,
+        });
+      });
+    });
+
+    describe('showOrderedContent', () => {
+      it('should set showOrderedContent to true', () => {
+        const state = Object.freeze({ ...initialState });
+
+        const newState = reducer(state, AssembliesActions.showOrderedContent());
+        expect(newState).toEqual({
+          ...state,
+          showOrderedContent: true,
         });
       });
     });
