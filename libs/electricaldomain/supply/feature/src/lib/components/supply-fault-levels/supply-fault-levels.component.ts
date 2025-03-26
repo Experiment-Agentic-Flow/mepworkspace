@@ -322,7 +322,7 @@ export class SupplyFaultLevelsComponent {
     console.log("Called the \"setFaultLevelFaultCurrent\" action");
 
     this.store.dispatch(setFaultLevelFaultCurrent({typeOfFaultLevel:CommonConstants.Phase, faultLevelFaultCurrent: faultCurrent!}));
-    this.updateFormating(this.phaseFaultLevelFaultCurrentInputName);
+    this.updateFormating(CommonConstants.Phase, this.phaseFaultLevelFaultCurrentInputName);
   }
 
   onPhaseFaultLevelPowerFactorEditing(model: NgModel): void {
@@ -348,7 +348,7 @@ export class SupplyFaultLevelsComponent {
     console.log("Called the \"setFaultLevelPowerFactor\" action");
 
     this.store.dispatch(setFaultLevelPowerFactor({typeOfFaultLevel:CommonConstants.Phase, faultLevelPowerFactor: powerFactor!}));
-    this.updateFormating(this.phaseFaultLevelPowerFactorInputName);
+    this.updateFormating(CommonConstants.Phase, this.phaseFaultLevelPowerFactorInputName);
   }
 
   onPhaseFaultLevelZeEditing(model: NgModel): void {
@@ -374,7 +374,7 @@ export class SupplyFaultLevelsComponent {
     console.log("Called the \"setFaultLevelZe\" action");
     
     this.store.dispatch(setFaultLevelZe({typeOfFaultLevel:CommonConstants.Phase, faultLevelZe: ze!}));
-    this.updateFormating(this.phaseFaultLevelZeInputName);
+    this.updateFormating(CommonConstants.Phase, this.phaseFaultLevelZeInputName);
   }
 
   onPhaseFaultLevelReEditing(model: NgModel): void {
@@ -400,7 +400,7 @@ export class SupplyFaultLevelsComponent {
     console.log("Called the \"setFaultLevelRe\" action");
 
     this.store.dispatch(setFaultLevelRe({typeOfFaultLevel:CommonConstants.Phase, faultLevelRe: re!}));
-    this.updateFormating(this.phaseFaultLevelReInputName);
+    this.updateFormating(CommonConstants.Phase, this.phaseFaultLevelReInputName);
   }
 
   onPhaseFaultLevelXeEditing(model: NgModel): void {
@@ -426,7 +426,7 @@ export class SupplyFaultLevelsComponent {
     console.log("Called the \"setFaultLevelXe\" action");
 
     this.store.dispatch(setFaultLevelXe({typeOfFaultLevel:CommonConstants.Phase, faultLevelXe: xe!}));
-    this.updateFormating(this.phaseFaultLevelXeInputName);
+    this.updateFormating(CommonConstants.Phase, this.phaseFaultLevelXeInputName);
   }
 
   //
@@ -456,7 +456,7 @@ export class SupplyFaultLevelsComponent {
     console.log("Called the \"setFaultLevelFaultCurrent\" action");
 
     this.store.dispatch(setFaultLevelFaultCurrent({typeOfFaultLevel:CommonConstants.Earth, faultLevelFaultCurrent: faultCurrent!}));
-    this.updateFormating(this.earthFaultLevelFaultCurrentInputName);
+    this.updateFormating(CommonConstants.Earth, this.earthFaultLevelFaultCurrentInputName);
   }
 
   onEarthFaultLevelPowerFactorEditing(model: NgModel): void {
@@ -482,7 +482,7 @@ export class SupplyFaultLevelsComponent {
     console.log("Called the \"setFaultLevelPowerFactor\" action");
 
     this.store.dispatch(setFaultLevelPowerFactor({typeOfFaultLevel:CommonConstants.Earth, faultLevelPowerFactor: powerFactor!}));
-    this.updateFormating(this.earthFaultLevelPowerFactorInputName);
+    this.updateFormating(CommonConstants.Earth, this.earthFaultLevelPowerFactorInputName);
   }
 
   onEarthFaultLevelZeEditing(model: NgModel): void {
@@ -508,7 +508,7 @@ export class SupplyFaultLevelsComponent {
     console.log("Called the \"setFaultLevelZe\" action");
 
     this.store.dispatch(setFaultLevelZe({typeOfFaultLevel:CommonConstants.Earth, faultLevelZe: ze!}));
-    this.updateFormating(this.earthFaultLevelZeInputName);
+    this.updateFormating(CommonConstants.Earth, this.earthFaultLevelZeInputName);
   }
 
   onEarthFaultLevelReEditing(model: NgModel): void {
@@ -534,7 +534,7 @@ export class SupplyFaultLevelsComponent {
     console.log("Called the \"setFaultLevelRe\" action");
 
     this.store.dispatch(setFaultLevelRe({typeOfFaultLevel:CommonConstants.Earth, faultLevelRe: re!}));
-    this.updateFormating(this.earthFaultLevelReInputName);
+    this.updateFormating(CommonConstants.Earth, this.earthFaultLevelReInputName);
   }
 
   onEarthFaultLevelXeEditing(model: NgModel): void {
@@ -560,7 +560,7 @@ export class SupplyFaultLevelsComponent {
     console.log("Called the \"setFaultLevelXe\" action");
 
     this.store.dispatch(setFaultLevelXe({typeOfFaultLevel:CommonConstants.Earth, faultLevelXe: xe!}));
-    this.updateFormating(this.earthFaultLevelXeInputName);
+    this.updateFormating(CommonConstants.Earth, this.earthFaultLevelXeInputName);
   }
   
   showSystemNetworkType(): boolean {
@@ -679,99 +679,66 @@ export class SupplyFaultLevelsComponent {
     this.formatEarthFaultLevelXe = true;
   }
 
-  updateFormating(modifiedFaultLevel: string): void {
+  updateFormating(typeOfFaultLevel: string, modifiedFaultLevel: string): void {
+    switch (typeOfFaultLevel) {
+      case CommonConstants.Phase: {
+        this.formatPhaseFaultLevelFaultCurrent = true;
+        this.formatPhaseFaultLevelPowerFactor = true;
+        this.formatPhaseFaultLevelZe = true;
+        this.formatPhaseFaultLevelRe = true;
+        this.formatPhaseFaultLevelXe = true;
+        break;
+      }
+      case CommonConstants.Earth: {
+        this.formatEarthFaultLevelFaultCurrent = true;
+        this.formatEarthFaultLevelPowerFactor = true;
+        this.formatEarthFaultLevelZe = true;
+        this.formatEarthFaultLevelRe = true;
+        this.formatEarthFaultLevelXe = true;
+        break;
+      }
+    }
+
     switch (modifiedFaultLevel) {
       case this.phaseFaultLevelFaultCurrentInputName: {
         this.formatPhaseFaultLevelFaultCurrent = false;
-        this.formatPhaseFaultLevelPowerFactor = true;
-        this.formatPhaseFaultLevelZe = true;
-        this.formatPhaseFaultLevelRe = true;
-        this.formatPhaseFaultLevelXe = true;
         break;
       }
       case this.phaseFaultLevelPowerFactorInputName: {
-        this.formatPhaseFaultLevelFaultCurrent = true;
         this.formatPhaseFaultLevelPowerFactor = false;
-        this.formatPhaseFaultLevelZe = true;
-        this.formatPhaseFaultLevelRe = true;
-        this.formatPhaseFaultLevelXe = true;
         break;
       }
       case this.phaseFaultLevelZeInputName: {
-        this.formatPhaseFaultLevelFaultCurrent = true;
-        this.formatPhaseFaultLevelPowerFactor = true;
         this.formatPhaseFaultLevelZe = false;
-        this.formatPhaseFaultLevelRe = true;
-        this.formatPhaseFaultLevelXe = true;
         break;
       }
       case this.phaseFaultLevelReInputName: {
-        this.formatPhaseFaultLevelFaultCurrent = true;
-        this.formatPhaseFaultLevelPowerFactor = true;
-        this.formatPhaseFaultLevelZe = true;
         this.formatPhaseFaultLevelRe = false;
-        this.formatPhaseFaultLevelXe = true;
         break;
       }
       case this.phaseFaultLevelXeInputName: {
-        this.formatPhaseFaultLevelFaultCurrent = true;
-        this.formatPhaseFaultLevelPowerFactor = true;
-        this.formatPhaseFaultLevelZe = true;
-        this.formatPhaseFaultLevelRe = true;
         this.formatPhaseFaultLevelXe = false;
         break;
       }
       case this.earthFaultLevelFaultCurrentInputName: {
         this.formatEarthFaultLevelFaultCurrent = false;
-        this.formatEarthFaultLevelPowerFactor = true;
-        this.formatEarthFaultLevelZe = true;
-        this.formatEarthFaultLevelRe = true;
-        this.formatEarthFaultLevelXe = true;
         break;
       }
       case this.earthFaultLevelPowerFactorInputName: {
-        this.formatEarthFaultLevelFaultCurrent = true;
         this.formatEarthFaultLevelPowerFactor = false;
-        this.formatEarthFaultLevelZe = true;
-        this.formatEarthFaultLevelRe = true;
-        this.formatEarthFaultLevelXe = true;
         break;
       }
       case this.earthFaultLevelZeInputName: {
-        this.formatEarthFaultLevelFaultCurrent = true;
-        this.formatEarthFaultLevelPowerFactor = true;
         this.formatEarthFaultLevelZe = false;
-        this.formatEarthFaultLevelRe = true;
-        this.formatEarthFaultLevelXe = true;
         break;
       }
       case this.earthFaultLevelReInputName: {
-        this.formatEarthFaultLevelFaultCurrent = true;
-        this.formatEarthFaultLevelPowerFactor = true;
-        this.formatEarthFaultLevelZe = true;
         this.formatEarthFaultLevelRe = false;
-        this.formatEarthFaultLevelXe = true;
         break;
       }
       case this.earthFaultLevelXeInputName: {
-        this.formatEarthFaultLevelFaultCurrent = true;
-        this.formatEarthFaultLevelPowerFactor = true;
-        this.formatEarthFaultLevelZe = true;
-        this.formatEarthFaultLevelRe = true;
         this.formatEarthFaultLevelXe = false;
         break;
-      }
-      default: {
-        this.formatPhaseFaultLevelFaultCurrent = true;
-        this.formatPhaseFaultLevelPowerFactor = true;
-        this.formatPhaseFaultLevelZe = true;
-        this.formatPhaseFaultLevelRe = true;
-        this.formatPhaseFaultLevelXe = true;
-        this.formatEarthFaultLevelFaultCurrent = true;
-        this.formatEarthFaultLevelPowerFactor = true;
-        this.formatEarthFaultLevelZe = true;
-        this.formatEarthFaultLevelRe = true;
-        this.formatEarthFaultLevelXe = true;
       }
     }
   }
