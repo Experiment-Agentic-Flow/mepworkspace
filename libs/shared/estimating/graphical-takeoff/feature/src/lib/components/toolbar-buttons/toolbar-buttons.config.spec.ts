@@ -4,7 +4,6 @@ import { DetachedWindowService } from '@hcworkspace/shared/estimating/annotation
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountContext, AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
-import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
@@ -28,7 +27,6 @@ import { ToolbarButtonsConfig } from './toolbar-buttons.config';
 describe('ToolbarButtonsConfig', () => {
   let autocountApi: AutocountApi;
   let drawingsApi: DrawingsApi;
-  let drawingCompareApi: DrawingCompareApi;
   let linkedViewService: LinkedViewService;
   let measurementsApi: MeasurementsApi;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
@@ -50,14 +48,6 @@ describe('ToolbarButtonsConfig', () => {
     drawingsApi = MockService(DrawingsApi, {
       renameContext$: of(undefined),
       activeDrawingScale$: of(undefined),
-    });
-
-    drawingCompareApi = MockService(DrawingCompareApi, {
-      drawingCompareMode$: EMPTY,
-      get drawingCompareMode() {
-        return signal(false);
-      },
-      setDrawingCompareMode: jest.fn(),
     });
 
     detachedWindowService = MockService(DetachedWindowService, {
@@ -106,7 +96,6 @@ describe('ToolbarButtonsConfig', () => {
         ToolbarButtonsConfig,
         { provide: AutocountApi, useValue: autocountApi },
         { provide: DetachedWindowService, useValue: detachedWindowService },
-        { provide: DrawingCompareApi, useValue: drawingCompareApi },
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: LinkedViewService, useValue: linkedViewService },
         { provide: MeasurementsApi, useValue: measurementsApi },
@@ -2655,210 +2644,6 @@ describe('ToolbarButtonsConfig', () => {
       const config = TestBed.inject(ToolbarButtonsConfig);
 
       expect(config.polar.dataTestId).toBe('canvasToolPolar');
-    });
-  });
-
-  describe('drawingCompare', () => {
-    [{ enabled: true }, { enabled: false }].forEach((drawingCompareMode) => {
-      it('should toggle drawingCompare mode when clicked', () => {
-        jest.spyOn(drawingCompareApi, 'drawingCompareMode').mockImplementation(signal(drawingCompareMode.enabled));
-        const config = TestBed.inject(ToolbarButtonsConfig);
-
-        config.drawingCompare.onClick();
-
-        expect(drawingCompareApi.setDrawingCompareMode).toHaveBeenCalledWith(!drawingCompareMode.enabled);
-      });
-    });
-
-    [
-      { enabled: true, description1: 'be active', description2: 'enabled' },
-      { enabled: false, description1: 'not be active', description2: 'disabled' },
-    ].forEach((drawingCompareMode) => {
-      it(`should ${drawingCompareMode.description1} when drawing compare mode is ${drawingCompareMode.description2}`, async () => {
-        drawingCompareApi.drawingCompareMode$ = of(drawingCompareMode.enabled);
-
-        const config = TestBed.inject(ToolbarButtonsConfig);
-
-        expect(await firstValueFrom(config.drawingCompare.isActive$)).toBe(drawingCompareMode.enabled);
-      });
-    });
-
-    it('should be disabled when isDigitalDrawingLoaded is true', async () => {
-      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
-      sharedGraphicalTakeoffFacade.takeoffEditingDisabled$ = of(false);
-
-      const config = TestBed.inject(ToolbarButtonsConfig);
-
-      expect(await firstValueFrom(config.drawingCompare.isDisabled$)).toBeTrue();
-    });
-
-    it('should be disabled when activeDrawingScale is not set', async () => {
-      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
-      sharedGraphicalTakeoffFacade.takeoffEditingDisabled$ = of(false);
-      drawingsApi.activeDrawingScale$ = of(undefined);
-
-      const config = TestBed.inject(ToolbarButtonsConfig);
-      expect(await firstValueFrom(config.drawingCompare.isDisabled$)).toBeTrue();
-    });
-
-    it('should be disabled when autocountContext is ReviewingOnDrawing', async () => {
-      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
-      sharedGraphicalTakeoffFacade.takeoffEditingDisabled$ = of(false);
-      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
-        of({
-          type: AutocountContextType.ReviewingOnDrawing,
-        })
-      );
-      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
-
-      const config = TestBed.inject(ToolbarButtonsConfig);
-
-      expect(await firstValueFrom(config.drawingCompare.isDisabled$)).toBeTrue();
-    });
-
-    it('should be disabled when autocountContext is AddingMissedSymbols', async () => {
-      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
-      sharedGraphicalTakeoffFacade.takeoffEditingDisabled$ = of(false);
-      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
-        of({
-          type: AutocountContextType.AddingMissedSymbols,
-        } as AutocountContext)
-      );
-      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
-
-      const config = TestBed.inject(ToolbarButtonsConfig);
-
-      expect(await firstValueFrom(config.drawingCompare.isDisabled$)).toBeTrue();
-    });
-
-    it('should be disabled when isDigitalDrawingLoaded is true and activeDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols and takeoffEditingDisabled is true', async () => {
-      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
-      sharedGraphicalTakeoffFacade.takeoffEditingDisabled$ = of(true);
-      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
-
-      const config = TestBed.inject(ToolbarButtonsConfig);
-
-      expect(await firstValueFrom(config.drawingCompare.isDisabled$)).toBeTrue();
-    });
-
-    it('should be enabled when isDigitalDrawingLoaded is true and activeDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', async () => {
-      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
-      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
-      sharedGraphicalTakeoffFacade.takeoffEditingDisabled$ = of(false);
-
-      const config = TestBed.inject(ToolbarButtonsConfig);
-
-      expect(await firstValueFrom(config.drawingCompare.isDisabled$)).toBeFalse();
-    });
-
-    it('should have the correct tooltip', async () => {
-      const config = TestBed.inject(ToolbarButtonsConfig);
-
-      expect(await firstValueFrom(config.drawingCompare.tooltipText$)).toBe('canvas.drawingCompare');
-    });
-
-    it('should have correct icon', async () => {
-      const config = TestBed.inject(ToolbarButtonsConfig);
-
-      expect(await firstValueFrom(config.drawingCompare.icon$)).toEqual({
-        svgSrc: '/assets/estimation/images/drawing_compare.svg',
-      });
-    });
-
-    it('should have correct dataTestId', () => {
-      const config = TestBed.inject(ToolbarButtonsConfig);
-
-      expect(config.drawingCompare.dataTestId).toBe('canvasDrawingCompare');
-    });
-  });
-
-  describe('renameCurrentDrawing', () => {
-    it(`should be enabled when rename context mode is not none`, async () => {
-      drawingsApi.renameContext$ = of('auto');
-
-      const config = TestBed.inject(ToolbarButtonsConfig);
-
-      expect(await firstValueFrom(config.renameCurrentDrawing.isActive$)).toBe(true);
-    });
-    it('should call renameCurrentDrawing when clicked', () => {
-      const config = TestBed.inject(ToolbarButtonsConfig);
-
-      config.renameCurrentDrawing.onClick();
-
-      expect(sharedGraphicalTakeoffFacade.renameCurrentDrawing).toHaveBeenCalled();
-    });
-
-    it('should be disabled when isDigitalDrawingLoaded is true', async () => {
-      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
-
-      const config = TestBed.inject(ToolbarButtonsConfig);
-
-      expect(await firstValueFrom(config.renameCurrentDrawing.isDisabled$)).toBeTrue();
-    });
-
-    it('should be disabled when activeDrawingScale is not set', async () => {
-      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
-      drawingsApi.activeDrawingScale$ = of(undefined);
-
-      const config = TestBed.inject(ToolbarButtonsConfig);
-      expect(await firstValueFrom(config.renameCurrentDrawing.isDisabled$)).toBeTrue();
-    });
-
-    it('should be disabled when autocountContext is ReviewingOnDrawing', async () => {
-      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
-      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
-        of({
-          type: AutocountContextType.ReviewingOnDrawing,
-        })
-      );
-      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
-
-      const config = TestBed.inject(ToolbarButtonsConfig);
-
-      expect(await firstValueFrom(config.renameCurrentDrawing.isDisabled$)).toBeTrue();
-    });
-
-    it('should be disabled when autocountContext is AddingMissedSymbols', async () => {
-      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
-      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
-        of({
-          type: AutocountContextType.AddingMissedSymbols,
-        } as AutocountContext)
-      );
-      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
-
-      const config = TestBed.inject(ToolbarButtonsConfig);
-
-      expect(await firstValueFrom(config.renameCurrentDrawing.isDisabled$)).toBeTrue();
-    });
-
-    it('should be enabled when isDigitalDrawingLoaded is true and activeDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', async () => {
-      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
-      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
-
-      const config = TestBed.inject(ToolbarButtonsConfig);
-
-      expect(await firstValueFrom(config.renameCurrentDrawing.isDisabled$)).toBeFalse();
-    });
-
-    it('should have the correct tooltip', async () => {
-      const config = TestBed.inject(ToolbarButtonsConfig);
-
-      expect(await firstValueFrom(config.renameCurrentDrawing.tooltipText$)).toBe('canvas.renameDrawing');
-    });
-
-    it('should have correct icon', async () => {
-      const config = TestBed.inject(ToolbarButtonsConfig);
-
-      expect(await firstValueFrom(config.renameCurrentDrawing.icon$)).toEqual({
-        svgSrc: '/assets/estimation/images/rename-drawing.svg',
-      });
-    });
-
-    it('should have correct dataTestId', () => {
-      const config = TestBed.inject(ToolbarButtonsConfig);
-
-      expect(config.renameCurrentDrawing.dataTestId).toBe('canvasRenameCurrentDrawing');
     });
   });
 

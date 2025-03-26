@@ -82,7 +82,7 @@ export class WorkflowToolbarButtonsConfig {
       this.annotationLayersApi.toggleManageLayers();
     },
     isActive$: this.annotationLayersApi.isManageLayersVisible$,
-    isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
+    isDisabled$: of(false),
     tooltipText$: of(this.translocoService.translate('layersFeature.layerSection.manageLayer')),
     icon$: of({ svgSrc: this.assetPath('manage-layers.svg') }),
     dataTestId: 'manageLayers',
