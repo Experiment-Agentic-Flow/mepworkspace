@@ -92,7 +92,7 @@ describe('SplitWindowDrawingUpdateOrchestratorEffects', () => {
                   count: 10,
                 },
               ],
-              annotationGroupUpdates: [annotationGroup],
+              annotationGroups: [annotationGroup],
             },
           }),
         })
