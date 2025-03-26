@@ -19,6 +19,47 @@ describe('Quick List Reducer', () => {
     expect(result).toStrictEqual(initialState);
   });
 
+  describe('updateQuickListState', () => {
+    const mockRestoredState = {
+      ...initialState,
+      activeQuickList: 'test',
+    };
+    it('should update the state with the restored state', () => {
+      const action = QuickListActions.updateQuickListState({
+        restoredState: mockRestoredState,
+      });
+      const newState = quickListReducer(initialState, action);
+      expect(newState).toEqual({
+        ...initialState,
+        ...mockRestoredState,
+      });
+    });
+
+    it('should correctly override only the parts of state provided in the restored state', () => {
+      const mockedQuickLists = {
+        name: 'QuickList',
+      };
+      const action = QuickListActions.updateQuickListState({
+        restoredState: {
+          ...initialState,
+          quickLists: mockedQuickLists,
+        },
+      });
+      const newState = quickListReducer(initialState, action);
+      expect(newState.quickLists).toEqual(mockedQuickLists);
+    });
+
+    it('should not modify state if restoredState is empty', () => {
+      const action = QuickListActions.updateQuickListState({
+        restoredState: {
+          ...initialState,
+        },
+      });
+      const newState = quickListReducer(initialState, action);
+      expect(newState).toEqual(initialState);
+    });
+  });
+
   describe('Projects Reducer - QuickList Actions', () => {
     const mockProjectId = '1';
     const mockActiveQuickList = '1';

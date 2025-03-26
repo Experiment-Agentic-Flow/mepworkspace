@@ -1,15 +1,22 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SidebarComponent } from './sidebar.component';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, of, Subject } from 'rxjs';
 import { Renderer2 } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { DOCUMENT } from '@angular/common';
-import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
+import { ProcurementProject, RoutesEnum } from '@hcworkspace/sxmobile/shared/model';
 import { MockService } from 'ng-mocks';
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
-import { filter } from 'rxjs/operators';
+
+const mockProject = {
+  id: '1',
+  projectName: 'Westminster Building',
+  formattedAddress: '123 A St. Beverly Hills, CA 90210',
+  createdAt: new Date('01 July 2001').toDateString(),
+  startDate: new Date('17 July 2001').toDateString(),
+};
 
 describe('SidebarComponent', () => {
   let component: SidebarComponent;
@@ -17,7 +24,8 @@ describe('SidebarComponent', () => {
   let mockProjectsFacade: jest.Mocked<SxmobileProjectsFacade>;
   let mockQuickListFacade: jest.Mocked<SxmobileQuickListFacade>;
   let mockRenderer: jest.Mocked<Renderer2>;
-  let mockDocument: Document;
+  let renderer: Renderer2;
+  let mockRouter: any;
 
   beforeEach(async () => {
     mockProjectsFacade = {
@@ -50,16 +58,32 @@ describe('SidebarComponent', () => {
       },
     };
 
-    const router: Router = {
+    mockRouter = {
       navigate: () => {},
-      events: of(new NavigationEnd(0, 'url', '/url')).pipe(filter((event) => event instanceof NavigationEnd)),
+      events: new Subject<any>(),
+      url: '/projects/123',
     } as any;
 
     mockRenderer = {
       listen: jest.fn(),
     } as unknown as jest.Mocked<Renderer2>;
 
-    mockDocument = document;
+    const documentMock = {
+      querySelector: jest.fn().mockReturnValue({
+        setAttribute: jest.fn(),
+        contains: jest.fn().mockReturnValue(false),
+        remove: jest.fn(),
+        appendChild: jest.fn(),
+      }),
+      querySelectorAll: jest.fn().mockReturnValue([
+        {
+          setAttribute: jest.fn(),
+          contains: jest.fn().mockReturnValue(false),
+          remove: jest.fn(),
+          appendChild: jest.fn(),
+        },
+      ]),
+    };
 
     const navigationFacadeStub = {
       menuType$: EMPTY,
@@ -73,20 +97,34 @@ describe('SidebarComponent', () => {
         { provide: SxmobileProjectsFacade, useValue: mockProjectsFacade },
         { provide: SxmobileQuickListFacade, useValue: mockQuickListFacade },
         { provide: NavigationFacade, useValue: mockNavigationFacade },
-        { provide: Router, useFactory: () => router },
+        { provide: Router, useFactory: () => mockRouter },
         { provide: Renderer2, useValue: mockRenderer },
-        { provide: DOCUMENT, useValue: mockDocument },
         { provide: NavigationFacade, useFactory: () => MockService(NavigationFacade, navigationFacadeStub) },
       ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SidebarComponent);
     component = fixture.componentInstance;
-    fixture.detectChanges(); // Trigger ngOnInit lifecycle
+    fixture.detectChanges();
+    renderer = TestBed.inject(Renderer2);
+    const doc = TestBed.inject(DOCUMENT);
+    Object.assign(doc, documentMock);
   });
 
   it('should create the component', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should call onClickOutside when document is clicked', () => {
+    jest.spyOn(component, 'onClickOutside');
+    const event = new MouseEvent('click');
+    (renderer.listen as jest.Mock).mockImplementation((target, eventName, callback) => {
+      if (target === 'document' && eventName === 'click') {
+        callback(event);
+      }
+    });
+    document.dispatchEvent(event);
+    expect(component.onClickOutside).toHaveBeenCalledWith(event);
   });
 
   describe('ngOnInit', () => {
@@ -98,6 +136,37 @@ describe('SidebarComponent', () => {
       expect(component.projectsExpanded).toBe(true);
       expect(changeActiveProjectSpy).toHaveBeenCalled();
       expect(changeActiveQuickListSpy).toHaveBeenCalled();
+    });
+
+    it('should handle route change on NavigationEnd event', () => {
+      jest.spyOn(component, 'handleRouteChange');
+      component.ngOnInit();
+      mockRouter.events.next(new NavigationEnd(1, '/projects/123', '/projects/123'));
+      fixture.detectChanges();
+      expect(component.handleRouteChange).toHaveBeenCalledWith('projects', ['', 'projects', '123']);
+    });
+  });
+
+  describe('handleRouteChange', () => {
+    it('should handle route change for Requisitions', () => {
+      component.projects = [mockProject];
+      component.handleRouteChange(RoutesEnum.Requisitions, ['requisitions']);
+      expect(mockProjectsFacade.resetSelectedProject).toHaveBeenCalled();
+      expect(mockProjectsFacade.setActiveMainRoute).toHaveBeenCalledWith(RoutesEnum.Requisitions);
+    });
+
+    it('should handle route change for Projects', () => {
+      jest.spyOn(component, 'selectProject');
+      component.projects = [mockProject];
+      component.handleRouteChange(RoutesEnum.Projects, ['', 'projects', '123']);
+      expect(component.selectProject).toHaveBeenCalledWith('123');
+      expect(mockProjectsFacade.setActiveMainRoute).toHaveBeenCalledWith(RoutesEnum.Projects);
+    });
+
+    it('should handle route change for QuickList', () => {
+      component.projects = [mockProject];
+      component.handleRouteChange(RoutesEnum.QuickList, ['', 'quick-list', '456']);
+      expect(component.activeQuickList).toBe('456');
     });
   });
 
@@ -149,13 +218,33 @@ describe('SidebarComponent', () => {
   describe('onClickOutside', () => {
     it('should hide the sidebar when clicking outside', () => {
       const event = new MouseEvent('click');
-      jest.spyOn(mockDocument, 'querySelector').mockReturnValue({
-        contains: jest.fn().mockReturnValue(false),
-      } as unknown as HTMLElement);
-
       const hideSidebarSpy = jest.spyOn(component, 'hideSidebar');
       component.onClickOutside(event);
       expect(hideSidebarSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('isActiveProject', () => {
+    it('should return is active project', () => {
+      const mockId = 'mockId';
+      component.activeProject = {
+        id: mockId,
+        projectName: '',
+        formattedAddress: '',
+        createdAt: '',
+        startDate: '',
+      };
+      const result = component.isActiveProject(mockId);
+      expect(result).toBeTruthy();
+    });
+  });
+
+  describe('isActiveQuickList', () => {
+    it('should return is active quick list', () => {
+      const mockActiveQuickList = 'mockActiveQuickList';
+      component.activeQuickList = mockActiveQuickList;
+      const result = component.isActiveQuickList(mockActiveQuickList);
+      expect(result).toBeTruthy();
     });
   });
 });
