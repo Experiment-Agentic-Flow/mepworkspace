@@ -1578,6 +1578,7 @@ describe('MainGraphicalTakeoffComponent', () => {
             linkedViewPartnerDrawingId: 'drawingId',
             linkedViewPartnerGroupId: 'groupId',
             viewport: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+            linkedViewUseRadius: false,
           },
         };
 

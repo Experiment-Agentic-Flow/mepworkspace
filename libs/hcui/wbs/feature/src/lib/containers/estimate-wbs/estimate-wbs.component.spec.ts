@@ -12,13 +12,13 @@ import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { Router, Routes } from '@angular/router';
 import { RouterTestingModule } from '@angular/router/testing';
-import { IndustryType } from '@hcworkspace/shared/estimating/annotation-styles/model';
+import { By } from '@angular/platform-browser';
 
 describe('EstimateWbsComponent', () => {
   @Component({
-  selector: 'mep-estimate-category-grid',
+    selector: 'mep-estimate-category-grid',
     standalone: true,
-})
+  })
   class WbsCategoryGridComponentStub {}
 
   beforeEach(() => {
@@ -150,6 +150,47 @@ describe('EstimateWbsComponent', () => {
     expect(estimateCategoryGridConfig.getGridOptions).toHaveBeenCalledTimes(1);
     expect(component.gridOptions.columns.length).toEqual(columns.length);
     expect(component.gridOptions.columns).toEqual(columns);
+  });
+
+  describe('wbsInfoMessage', () => {
+    it('should split the translation of wbs info message for displaying a bold part on the page', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      const boldPart = 'Bold My Content > Work Breakdown';
+      const fullText = `Make changes via ${boldPart}.`;
+
+      jest.spyOn(translocoService, 'translate').mockImplementation((key, params) => {
+        if (key === 'wbs.wbsInfoMessage.estimateWbsInfoBoldPart') {
+          return boldPart;
+        }
+        if (key === 'wbs.wbsInfoMessage.estimateWbsInfo' && params?.boldPart === boldPart) {
+          return fullText;
+        }
+        return '';
+      });
+      const fixture = TestBed.createComponent(EstimateWbsComponent);
+      const component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      expect(component.wbsInfoMessageBoldPart).toBe(boldPart);
+      expect(translocoService.translate).toHaveBeenCalledWith('wbs.wbsInfoMessage.estimateWbsInfoBoldPart');
+      expect(translocoService.translate).toHaveBeenCalledWith('wbs.wbsInfoMessage.estimateWbsInfo', { boldPart });
+      expect(component.wbsInfoMessage).toBe('Make changes via ');
+      expect(component.wbsInfoMessageBoldPart).toBe(boldPart);
+      expect(component.wbsInfoMessageSuffix).toBe('.');
+    });
+
+    it('should apply bold-text for the bold part of the wbs info message', () => {
+      const fixture = TestBed.createComponent(EstimateWbsComponent);
+      fixture.detectChanges();
+
+      const h4Element = fixture.debugElement.query(By.css('#wbsInfoMessage'));
+      const boldPart = h4Element.query(By.css('b'));
+      expect(boldPart).toBeTruthy();
+
+      const boldPartElement = boldPart.nativeElement;
+      const fontWeight = window.getComputedStyle(boldPartElement).fontWeight;
+      expect(fontWeight).toBe('bold');
+    });
   });
 
   describe('openSelectedCategory ', () => {

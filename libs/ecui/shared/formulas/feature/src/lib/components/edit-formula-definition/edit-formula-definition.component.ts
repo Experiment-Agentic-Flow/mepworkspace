@@ -162,7 +162,6 @@ export class EditFormulaDefinitionComponent implements OnInit, AfterViewInit {
             }
 
             if (digitText.length > 0 && dollarSignFound) {
-                // tslint:disable-next-line: radix
                 let varNum = parseInt(digitText);
                 if (varNum >= 1 && varNum <= variables.length) {
                     varNum--; // 0-based index
@@ -219,7 +218,6 @@ export class EditFormulaDefinitionComponent implements OnInit, AfterViewInit {
     }
 
     updateDefinition() {
-        // tslint:disable-next-line: no-use-before-declare
         const changes = new FormulaDefinitionChanges(this.id);
         const definition = this.formulaDefinitionLogic.hasValue ? this.formulaDefinitionLogic.value : "";
 
@@ -228,7 +226,6 @@ export class EditFormulaDefinitionComponent implements OnInit, AfterViewInit {
     }
 
     updateUnit() {
-        // tslint:disable-next-line: no-use-before-declare
         const changes = new FormulaDefinitionChanges(this.id);
         const unit = this.unitLogic.hasValue ? this.unitLogic.value : "";
 

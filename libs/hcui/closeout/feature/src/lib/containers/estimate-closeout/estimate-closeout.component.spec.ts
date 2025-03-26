@@ -12,7 +12,6 @@ import { NO_ERRORS_SCHEMA } from '@angular/core';
 import { Component, signal } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import * as FeatureFlagsData from '@hcworkspace/shared/feature-flags/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { ReportsApi } from '@hcworkspace/hcui/shared/reports/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -24,7 +23,6 @@ describe('EstimateCloseoutComponent', () => {
   let fixture: ComponentFixture<EstimateCloseoutComponent>;
   let closeoutFacade: CloseoutFacade;
   let reportsApi: ReportsApi;
-  let featureFlagsApi: FeatureFlagsApi;
   let aptrinsicService: AptrinsicService;
   let router: Router;
   let routerEvents: Subject<NavigationEnd>;
@@ -323,26 +321,13 @@ describe('EstimateCloseoutComponent', () => {
     });
   });
 
-  describe('TruEst_DEV_QuotationbyAreaReport', () => {
-    [true, false].forEach((hasQuotationbyAreaReportEnabled) => {
-      it(`should set hasQuotationbyAreaReportEnabled to ${hasQuotationbyAreaReportEnabled} based on TruEst_DEV_QuotationbyAreaReport`, () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockReturnValue(signal(hasQuotationbyAreaReportEnabled));
-
-        initComponent();
-
-        expect(component.hasQuotationbyAreaReportEnabled()).toEqual(hasQuotationbyAreaReportEnabled);
-      });
-    });
-  });
-
   it('should navigate to /quotation and setCloseoutFinalPrice into reports state on generateQuotation call', () => {
     const model = { id: '1', footerProjectTotal: 10 } as FinalPricingPayloadModel;
     closeoutFacade.finalPricing$ = of(model);
     initComponent();
 
     component.generateQuotation();
-    
+
     expect(router.navigateByUrl).toHaveBeenCalledWith('/quotation');
     expect(reportsApi.setCloseoutFinalPrice).toHaveBeenCalledWith(10);
   });

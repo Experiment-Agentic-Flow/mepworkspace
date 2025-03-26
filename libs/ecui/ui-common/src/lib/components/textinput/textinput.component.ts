@@ -17,7 +17,6 @@ import { SpreadsheetClipboard } from '../../spreadsheet-clipboard/spreadsheet-cl
 import { TextInputLogic } from './logic/text-input-logic';
 
 @Component({
-  // tslint:disable-next-line: component-selector
   selector: 'text-input',
   templateUrl: './textinput.component.html',
   styleUrls: ['./textinput.component.css'],
