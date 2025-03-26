@@ -7,7 +7,11 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { DrawingViewport, LeftCanvasPanelType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  DrawingViewport,
+  LeftCanvasPanelType,
+  RightCanvasPanelData,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { Action } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
@@ -336,6 +340,28 @@ describe('SharedGraphicalTakeoffApiService', () => {
       api.toggleLeftCanvasPanel(leftCanvasPanelContext);
 
       expect(sharedGraphicalTakeoffFacade.toggleLeftCanvasPanel).toHaveBeenCalledWith(leftCanvasPanelContext);
+    });
+  });
+
+  describe('setRightCanvasPanel()', () => {
+    it('should call setRightCanvasPanel from facade', () => {
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+      const rightCanvasPanelData = { id: 'id' } as RightCanvasPanelData;
+
+      api.setRightCanvasPanel(rightCanvasPanelData);
+
+      expect(sharedGraphicalTakeoffFacade.setRightCanvasPanel).toHaveBeenCalledWith(rightCanvasPanelData);
+    });
+  });
+
+  describe('closeRightCanvasPanel()', () => {
+    it('should call closeRightCanvasPanel from facade', () => {
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+      const idToClose = 'id';
+
+      api.closeRightCanvasPanel(idToClose);
+
+      expect(sharedGraphicalTakeoffFacade.closeRightCanvasPanel).toHaveBeenCalledWith(idToClose);
     });
   });
 });
