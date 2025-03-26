@@ -84,3 +84,5 @@ export const startCopyEstimateTakeoff = createAction('[Estimates] Start Copy Est
 export const copyEstimateWithTakeoffSuccess = createAction('[Estimates] Copy Estimate Takeoff Success');
 
 export const copyEstimateWithTakeoffFailed = createAction('[Estimates] Copy Estimate Takeoff Failed');
+
+export const buildEstimateToCreateForCopy = createAction('[Estimates] Build Estimate To Create For Copy');

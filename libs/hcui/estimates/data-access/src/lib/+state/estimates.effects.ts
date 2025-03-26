@@ -4,12 +4,17 @@ import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { EstimateDataService, EstimatesEffects } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { EstimateDataService as HcuiEstimateDataService } from '../services/estimate-data.service';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { COPYJOB_SAGA_HUB_HOST_URI_BASE, ESTIMATE_DATA_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/shared/estimating/estimates/tokens';
+import {
+  COPYJOB_SAGA_HUB_HOST_URI_BASE,
+  ESTIMATE_DATA_SAGA_HUB_HOST_URI_BASE,
+} from '@hcworkspace/shared/estimating/estimates/tokens';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 
 import {
   HubAction,
@@ -29,6 +34,7 @@ import { HcuiEstimatesFacade } from './estimates.facade';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../estimates-flags';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
+import { Guid } from 'guid-typescript';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -71,7 +77,9 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     protected translocoService: TranslocoService,
     @Inject(COPYJOB_SAGA_HUB_HOST_URI_BASE) private copyJobSagaHub,
     @Inject(ESTIMATE_DATA_SAGA_HUB_HOST_URI_BASE) private estimateDataSagaHub,
-    private featureFlagsApi: FeatureFlagsApi
+    private featureFlagsApi: FeatureFlagsApi,
+    @Inject(ENVIRONMENT_TYPE) private environmentType: string,
+    private applicationSettingsApi: ApplicationSettingsApi
   ) {
     super(
       actions$,
@@ -298,19 +306,13 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     this.actions$.pipe(
       ofType(HcuiEstimateActions.setIsOnCopyEstimateTakeoff),
       filter((action) => action.isOnCopyEstimateTakeoff),
-      withLatestFrom(this.authenticateApi.userId$, this.estimatesFacade.estimateToCreate$),
-      switchMap(([_, userId, estimateToCreate]) => {
-        const hub = {
-          url: `${this.sagaHubUrl()}?userId=${userId}&transactionId=${estimateToCreate.transactionId}`,
-          hubName: this.hubName(),
-          automaticReconnect: true,
-        };
-
+      withLatestFrom(this.authenticateApi.userId$),
+      switchMap(([_, userId]) => {
         return this.estimatesFacade.selectedEstimate$.pipe(
           first((selectedEstimate) => !!selectedEstimate),
           map((selectedEstimate) =>
             this.hcuiEstimateService.isValidMcaaToken(selectedEstimate)
-              ? ngrxSignalr.createSignalRHub(hub)
+              ? HcuiEstimateActions.buildEstimateToCreateForCopy()
               : HcuiEstimateActions.setIsInvalidMcaaToken({ invalid: true })
           )
         );
@@ -318,6 +320,38 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       catchError((error) => {
         console.error('Error getting selected estimate:', error);
         return of(HcuiEstimateActions.copyEstimateWithTakeoffFailed());
+      })
+    )
+  );
+
+  buildEstimateToCreateForCopy$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(HcuiEstimateActions.buildEstimateToCreateForCopy),
+      withLatestFrom(this.authenticateApi.userId$, this.estimatesFacade.selectedEstimate$),
+      switchMap(([_, userId, selectedEstimate]) => {
+        const transactionId = Guid.create().toString();
+
+        this.estimatesFacade.setEstimateToCreateForCopy({
+          transactionId: transactionId,
+          estimateViewModel: {
+            id: selectedEstimate.id,
+            name: selectedEstimate.name,
+            industry: selectedEstimate.industry,
+            region: selectedEstimate.region,
+          } as Estimate,
+          projectInfo: { projectName: selectedEstimate.projectName, projectId: selectedEstimate.projectId },
+          generateNewProject: false,
+          customerForest: `MepWbsCustomerForest_${this.applicationSettingsApi.applicationSettings().tenant}_${this.environmentType}`,
+          withTakeoff: true,
+        });
+
+        const hub = {
+          url: `${this.sagaHubUrl()}?userId=${userId}&transactionId=${transactionId}`,
+          hubName: this.hubName(),
+          automaticReconnect: true,
+        };
+
+        return of(ngrxSignalr.createSignalRHub(hub));
       })
     )
   );

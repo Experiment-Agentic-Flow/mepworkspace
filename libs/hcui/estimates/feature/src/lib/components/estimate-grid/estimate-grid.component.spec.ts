@@ -13,16 +13,12 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, Subject, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ManageEstimateComponent } from '../manage-estimate/manage-estimate.component';
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
 import { HcuiEstimateGridComponent } from './estimate-grid.component';
-import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
-import { ApplicationSettings, Region } from '@hcworkspace/shared/application-settings/model';
-import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
-import { Guid } from 'guid-typescript';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 describe('HcuiEstimateGridComponent', () => {
@@ -31,7 +27,6 @@ describe('HcuiEstimateGridComponent', () => {
   let estimates: EstimateInfo[];
   let estimatesFacade: HcuiEstimatesFacade;
   let router: Router;
-  let applicationSettingsApi: ApplicationSettingsApi;
 
   beforeEach(() => {
     estimates = [
@@ -96,13 +91,6 @@ describe('HcuiEstimateGridComponent', () => {
     router = MockService(Router);
     router.navigate = jest.fn();
 
-    applicationSettingsApi = MockService(ApplicationSettingsApi, {
-      applicationSettings: signal({
-        region: 'US' as Region,
-        tenant: 'tenant',
-      } as ApplicationSettings),
-    });
-
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -141,8 +129,6 @@ describe('HcuiEstimateGridComponent', () => {
           },
         },
         { provide: Router, useValue: router },
-        { provide: ApplicationSettingsApi, useFactory: () => applicationSettingsApi },
-        { provide: ENVIRONMENT_TYPE, useFactory: () => 'test' },
       ],
     }).compileComponents();
   });
@@ -568,13 +554,6 @@ describe('HcuiEstimateGridComponent', () => {
 
   describe('onCopyEstimateWithTakeoff', () => {
     it('should set the estimate to create in the estimates state for the copy of an estimate action', () => {
-      const environmentType = TestBed.inject(ENVIRONMENT_TYPE);
-      const customerId = 'customerId';
-      jest.spyOn(Guid, 'create').mockReturnValue('transactionId' as any);
-      jest
-        .spyOn(applicationSettingsApi, 'applicationSettings')
-        .mockReturnValue({ region: 'US', tenant: customerId } as ApplicationSettings);
-
       initComponent();
       const estimate = {
         id: 'estimateId',
@@ -585,26 +564,10 @@ describe('HcuiEstimateGridComponent', () => {
         projectName: 'projectName',
       } as Estimate;
 
-      const expectedCustomerForest = `MepWbsCustomerForest_${customerId}_${environmentType}`;
-      const estimateToCreate = {
-        transactionId: 'transactionId',
-        generateNewProject: false,
-        withTakeoff: true,
-        estimateViewModel: {
-          id: estimate.id,
-          name: estimate.name,
-          industry: estimate.industry,
-          region: estimate.region,
-        },
-        customerForest: expectedCustomerForest,
-        projectInfo: { projectId: estimate.projectId, projectName: estimate.projectName },
-      } as EstimateToCreate;
-
       component.onCopyEstimateWithTakeoff(estimate);
 
       expect(component.isBusy).toBe(true);
       expect(estimatesFacade.selectEstimate).toHaveBeenCalledWith(estimate.id);
-      expect(estimatesFacade.setEstimateToCreateForCopy).toHaveBeenCalledWith(estimateToCreate);
       expect(estimatesFacade.setIsOnCopyEstimateTakeoff).toHaveBeenCalledWith(true);
     });
   });

@@ -311,19 +311,21 @@ describe('HcuiEstimatesFacade', () => {
   });
 
   describe('copyEstimateTakeoffStatus$', () => {
-    [HcuiEstimateActions.copyEstimateWithTakeoffSuccess, HcuiEstimateActions.copyEstimateWithTakeoffFailed].forEach(
-      (actionTestData) => {
-        it('should return copyEstimateTakeoffStatus$ from state', () => {
-          const emits = [];
-          hcuiEstimatesFacade.copyEstimateTakeoffStatus$.subscribe((result) => {
-            emits.push(result);
-          });
-
-          actions$.next(actionTestData);
-
-          expect(emits[0]).toEqual(actionTestData);
+    [
+      HcuiEstimateActions.copyEstimateWithTakeoffSuccess,
+      HcuiEstimateActions.copyEstimateWithTakeoffFailed,
+      HcuiEstimateActions.setIsInvalidMcaaToken,
+    ].forEach((actionTestData) => {
+      it('should return copyEstimateTakeoffStatus$ from state', () => {
+        const emits = [];
+        hcuiEstimatesFacade.copyEstimateTakeoffStatus$.subscribe((result) => {
+          emits.push(result);
         });
-      }
-    );
+
+        actions$.next(actionTestData);
+
+        expect(emits[0]).toEqual(actionTestData);
+      });
+    });
   });
 });

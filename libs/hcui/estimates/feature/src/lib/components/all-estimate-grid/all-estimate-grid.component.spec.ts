@@ -21,10 +21,6 @@ import { StateService } from '../../application-services/state.service';
 import { ManageEstimateComponent } from '../manage-estimate/manage-estimate.component';
 import { HcuiAllEstimateGridComponent } from './all-estimate-grid.component';
 import { AllEstimateGridConfig } from './configuration/all-estimate-grid-config';
-import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
-import { ApplicationSettings, Region } from '@hcworkspace/shared/application-settings/model';
-import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
-import { Guid } from 'guid-typescript';
 
 describe('HcuiAllEstimateGridComponent', () => {
   let component: HcuiAllEstimateGridComponent;
@@ -34,7 +30,6 @@ describe('HcuiAllEstimateGridComponent', () => {
   let projectsApi: ProjectsApi;
   let authenticateApi: AuthenticateApi;
   let router: Router;
-  let applicationSettingsApi: ApplicationSettingsApi;
 
   beforeEach(() => {
     const gridConfigFactoryStub = {
@@ -91,13 +86,6 @@ describe('HcuiAllEstimateGridComponent', () => {
     router = MockService(Router);
     router.navigate = jest.fn();
 
-    applicationSettingsApi = MockService(ApplicationSettingsApi, {
-      applicationSettings: signal({
-        region: 'US' as Region,
-        tenant: 'tenant',
-      } as ApplicationSettings),
-    });
-
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -131,9 +119,7 @@ describe('HcuiAllEstimateGridComponent', () => {
         },
         { provide: ProjectsApi, useFactory: () => projectsApi },
         { provide: AuthenticateApi, useValue: authenticateApi },
-        { provide: Router, useValue: router },
-        { provide: ApplicationSettingsApi, useFactory: () => applicationSettingsApi },
-        { provide: ENVIRONMENT_TYPE, useFactory: () => 'test' },
+        { provide: Router, useValue: router },        
       ],
     }).compileComponents();
   });
@@ -447,13 +433,6 @@ describe('HcuiAllEstimateGridComponent', () => {
 
   describe('onCopyEstimateWithTakeoff', () => {
     it('should set the estimate to create in the estimates state for the copy of an estimate action', () => {
-      const environmentType = TestBed.inject(ENVIRONMENT_TYPE);
-      const customerId = 'customerId';
-      jest.spyOn(Guid, 'create').mockReturnValue('transactionId' as any);
-      jest
-        .spyOn(applicationSettingsApi, 'applicationSettings')
-        .mockReturnValue({ region: 'US', tenant: customerId } as ApplicationSettings);
-
       initComponent();
       const estimate = {
         id: 'estimateId',
@@ -462,28 +441,12 @@ describe('HcuiAllEstimateGridComponent', () => {
         region: 'US',
         projectId: 'projectId',
         projectName: 'projectName',
-      } as Estimate;
-
-      const expectedCustomerForest = `MepWbsCustomerForest_${customerId}_${environmentType}`;
-      const estimateToCreate = {
-        transactionId: 'transactionId',
-        generateNewProject: false,
-        withTakeoff: true,
-        estimateViewModel: {
-          id: estimate.id,
-          name: estimate.name,
-          industry: estimate.industry,
-          region: estimate.region,
-        },
-        customerForest: expectedCustomerForest,
-        projectInfo: { projectId: estimate.projectId, projectName: estimate.projectName },
-      } as EstimateToCreate;
+      } as Estimate; 
 
       component.onCopyEstimateWithTakeoff(estimate);
 
       expect(component.isBusy).toBe(true);
       expect(estimatesFacade.selectEstimate).toHaveBeenCalledWith(estimate.id);
-      expect(estimatesFacade.setEstimateToCreateForCopy).toHaveBeenCalledWith(estimateToCreate);
       expect(estimatesFacade.setIsOnCopyEstimateTakeoff).toHaveBeenCalledWith(true);
     });
   });

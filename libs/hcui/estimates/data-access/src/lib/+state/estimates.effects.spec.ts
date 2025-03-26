@@ -29,6 +29,9 @@ import { ApplicationSettings } from '@hcworkspace/shared/application-settings/mo
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { EstimateToCreate } from '@hcworkspace/hcui/estimates/model';
+import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { Guid } from 'guid-typescript';
+import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 
 describe('HcuiEstimatesEffects', () => {
   let actions$;
@@ -40,6 +43,7 @@ describe('HcuiEstimatesEffects', () => {
   let hcuiEstimateDataService: { isValidMcaaToken: jest.Mock };
   let toastService: ToastService;
   let projectApi: ProjectsApi;
+  let applicationSettingsApi: ApplicationSettingsApi;
 
   const copyJobOrchestratorConfigStub = {
     hubName: 'createEstimateHub',
@@ -74,6 +78,7 @@ describe('HcuiEstimatesEffects', () => {
     estimatesFacade = MockService(HcuiEstimatesFacade, {
       estimateToCreate$: EMPTY,
       selectedEstimate$: of(null),
+      setEstimateToCreateForCopy: jest.fn(),
     });
 
     authenticateApi = MockService(AuthenticateApi, {
@@ -103,6 +108,12 @@ describe('HcuiEstimatesEffects', () => {
       allProjects: signal([]),
     });
 
+    applicationSettingsApi = MockService(ApplicationSettingsApi, {
+      applicationSettings: signal({
+        tenant: 'tenant',
+      } as ApplicationSettings),
+    });
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -130,6 +141,8 @@ describe('HcuiEstimatesEffects', () => {
         { provide: ESTIMATE_DATA_SAGA_HUB_HOST_URI_BASE, useFactory: () => estimateDataConfigStub },
         { provide: ApplicationSettingsApi, useFactory: () => appSettingsApiStub },
         { provide: ProjectsApi, useFactory: () => projectApi },
+        { provide: ApplicationSettingsApi, useFactory: () => applicationSettingsApi },
+        { provide: ENVIRONMENT_TYPE, useFactory: () => 'test' },
         provideMockActions(() => actions$),
         provideMockStore({ initialState }),
       ],
@@ -931,40 +944,26 @@ describe('HcuiEstimatesEffects', () => {
   });
 
   describe('initializeCopyEstimateTakeoff$', () => {
-    it('should dispatch createSignalRHub when setIsOnCopyEstimateTakeoff is true and selectedEstimate is valid and token is valid', (done) => {
+    it('should dispatch buildEstimateToCreateForCopy when setIsOnCopyEstimateTakeoff is true and selectedEstimate is valid and token is valid', (done) => {
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
         if (flag === 'TruEst_DEV_EstimateOrchestration') {
           return signal(true);
         }
       });
-      const estimate: Estimate = { id: '1', name: 'Test Estimate' } as Estimate;
+      const estimate = { id: '1', name: 'Test Estimate' } as Estimate;
       const userId = 'userId';
-      const transactionId = 'transactionId';
       const action = HcuiEstimateActions.setIsOnCopyEstimateTakeoff({ isOnCopyEstimateTakeoff: true });
 
       hcuiEstimateDataService.isValidMcaaToken.mockReturnValue(true);
       authenticateApi.userId$ = of(userId);
-      estimatesFacade.estimateToCreate$ = of({ transactionId: transactionId } as EstimateToCreate);
-      jest.spyOn(ngrxSignalr, 'createSignalRHub').mockImplementation(((_hub: ISignalRHub) => {
-        return {
-          type: 'fake-createSignalRHub',
-          hub: _hub,
-        };
-      }) as any);
 
       const effects = TestBed.inject(HcuiEstimatesEffects);
       actions$ = of(action);
 
-      const expectedHub = {
-        url: `${estimateDataConfigStub.url}?userId=${userId}&transactionId=${transactionId}`,
-        hubName: estimateDataConfigStub.hubName,
-        automaticReconnect: true,
-      };
-
       estimatesFacade.selectedEstimate$ = of(null);
       estimatesFacade.selectedEstimate$ = of(estimate);
       effects.initializeCopyEstimateTakeoff$.subscribe((result) => {
-        expect(result).toEqual({ type: 'fake-createSignalRHub', hub: expectedHub });
+        expect(result).toEqual(HcuiEstimateActions.buildEstimateToCreateForCopy());
         done();
       });
       expect(hcuiEstimateDataService.isValidMcaaToken).toHaveBeenNthCalledWith(1, estimate);
@@ -998,6 +997,69 @@ describe('HcuiEstimatesEffects', () => {
 
       effects.initializeCopyEstimateTakeoff$.subscribe((result) => {
         expect(result).toEqual(HcuiEstimateActions.copyEstimateWithTakeoffFailed());
+        done();
+      });
+    });
+  });
+
+  describe('buildEstimateToCreateForCopy$', () => {
+    it('should create estimate to create for copy and start signalr hub', (done) => {
+      const environmentType = TestBed.inject(ENVIRONMENT_TYPE);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === 'TruEst_DEV_EstimateOrchestration') {
+          return signal(true);
+        }
+      });
+      jest.spyOn(ngrxSignalr, 'createSignalRHub').mockImplementation(((_hub: ISignalRHub) => {
+        return {
+          type: 'fake-createSignalRHub',
+          hub: _hub,
+        };
+      }) as any);
+
+      const estimate = {
+        id: 'id1',
+        name: 'estimate1',
+        industry: 'Electrical' as DiscriminatorIndustry,
+        region: 'US' as Region,
+        projectName: 'project1',
+        projectId: 'projectid1',
+      } as Estimate;
+
+      const userId = 'userId';
+      const transactionId = 'transactionId';
+      jest.spyOn(Guid, 'create').mockReturnValue(transactionId as any);
+      const customerId = 'customerId';
+      jest
+        .spyOn(applicationSettingsApi, 'applicationSettings')
+        .mockReturnValue({ tenant: customerId } as ApplicationSettings);
+
+      const action = HcuiEstimateActions.buildEstimateToCreateForCopy();
+
+      authenticateApi.userId$ = of(userId);
+      estimatesFacade.selectedEstimate$ = of(estimate);
+
+      const effects = TestBed.inject(HcuiEstimatesEffects);
+      actions$ = of(action);
+
+      const expectedHub = {
+        url: `${estimateDataConfigStub.url}?userId=${userId}&transactionId=${transactionId}`,
+        hubName: estimateDataConfigStub.hubName,
+        automaticReconnect: true,
+      };
+
+      const expectedEstimateToCreate = {
+        transactionId,
+        estimateViewModel: { id: estimate.id, name: estimate.name, industry: estimate.industry, region: estimate.region } as Estimate,
+        projectInfo: { projectId: estimate.projectId, projectName: estimate.projectName },
+        generateNewProject: false,
+        customerForest: `MepWbsCustomerForest_${customerId}_${environmentType}`,
+        withTakeoff: true,
+      } as EstimateToCreate;
+
+      effects.buildEstimateToCreateForCopy$.subscribe((result) => {
+        expect(result).toEqual({ type: 'fake-createSignalRHub', hub: expectedHub });
+        expect(estimatesFacade.setEstimateToCreateForCopy).toHaveBeenCalledWith(expectedEstimateToCreate);
         done();
       });
     });

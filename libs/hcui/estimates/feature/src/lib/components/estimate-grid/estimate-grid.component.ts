@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
-import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
+import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { cloneDeep } from 'lodash';
@@ -12,9 +12,6 @@ import { filter, take, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
 import { TranslocoService } from '@ngneat/transloco';
-import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
-import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
-import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'mep-hcui-estimate-grid',
@@ -72,8 +69,6 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
     private estimatesFacade: HcuiEstimatesFacade,
     private route: ActivatedRoute,
     private stateService: StateService,
-    private applicationSettingsApi: ApplicationSettingsApi,
-    @Inject(ENVIRONMENT_TYPE) private environmentType: string
   ) {
     this.gridOptions = this.gridConfig.options;
 
@@ -228,24 +223,9 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
     this.estimatesFacade.setIsOnManageEstimate(false);
   }
 
-  onCopyEstimateWithTakeoff(estimate: Estimate) {
+  onCopyEstimateWithTakeoff(estimate: EstimateInfo) {
     this.isBusy = true;
-    // TODO needs refactoring so a call for getting estimate is done if certain criteria is met
     this.estimatesFacade.selectEstimate(estimate.id); 
-
-    this.estimatesFacade.setEstimateToCreateForCopy({
-      transactionId: Guid.create().toString(),
-      estimateViewModel: {
-        id: estimate.id,
-        name: estimate.name,
-        industry: estimate.industry,
-        region: this.applicationSettingsApi.applicationSettings().region,
-      } as Estimate,
-      projectInfo: { projectName: estimate.projectName, projectId: estimate.projectId },
-      generateNewProject: false,
-      customerForest: `MepWbsCustomerForest_${this.applicationSettingsApi.applicationSettings().tenant}_${this.environmentType}`,
-      withTakeoff: true,
-    });
     
     this.estimatesFacade.setIsOnCopyEstimateTakeoff(true);
   }
