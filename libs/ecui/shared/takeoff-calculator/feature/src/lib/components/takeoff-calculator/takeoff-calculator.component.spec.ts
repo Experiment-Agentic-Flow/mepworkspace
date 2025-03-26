@@ -943,8 +943,9 @@ describe('TakeoffCalculatorComponent', () => {
     const ac = new AnnotationsChange('1', [], []);
     expect(ac.takeoffId).toBe('1');
 
-    expect(component.getDrawingAreaUnit()).toBeTruthy();
-    expect(component.getDrawingLengthUnit()).toBeTruthy();
+    expect(component.getDrawingAreaUnit()).toBe("sqft");
+    expect(component.getDrawingLengthUnit()).toBe("ft");
+    expect(component.getDrawingCountUnit()).toBe("each");
     expect(component.trimAnnotationValue(1.12345)).toBe(1.123);
 
     component.getAnnotationValueByUnit(undefined, 'ft');

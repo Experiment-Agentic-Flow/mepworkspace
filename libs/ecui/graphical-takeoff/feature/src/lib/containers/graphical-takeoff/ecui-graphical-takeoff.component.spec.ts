@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
-import { UnitDto, UnitRepository, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
+import { UnitDto, UnitRepository, UnitTypeDto, UnitTypeTypeName } from '@hcworkspace/ecui/shared/units/data-access';
 import { BsSimpleModalComponent, TitleBarService } from '@hcworkspace/ecui/ui-common';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
@@ -225,7 +225,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     const mockModal = new BsSimpleModalComponent();
     component.annotationCantLinkModal = mockModal;
     const showOkModalSpy = spyOn(component, 'showAnnotationCantLinkModal');
-    component.isInvalidLink(true);
+    component.isInvalidLink({value: undefined, unit: "ft", annotationUnitTypeName: UnitTypeTypeName.Length});
 
     expect(showOkModalSpy).toHaveBeenCalled();
   });
@@ -237,7 +237,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     const mockModal = new BsSimpleModalComponent();
     const initSpy = spyOn(mockModal, 'init');
     const showSpy = spyOn(mockModal, 'show');
-    component.showAnnotationCantLinkModal(mockModal);
+    component.showAnnotationCantLinkModal(mockModal, "", "");
 
     expect(initSpy).toHaveBeenCalled();
     expect(showSpy).toHaveBeenCalled();
