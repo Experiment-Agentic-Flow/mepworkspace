@@ -6,11 +6,10 @@ import { MatTableModule } from '@angular/material/table';
 import { SupplyEntity, SupplyFacade, ViewSupply, fetchVoltageDropSettingsOptions, setVoltageDropSettings } from '@hcworkspace/electricaldomain/supply/data-access';
 import { TranslocoDirective, TranslocoService } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
-import { Observable, Subscription } from 'rxjs';
-
-import { calcVoltageDropLimitPercent, calcVoltageDropMinVoltageLimit, calcVoltageDropVoltageLimit, decimalPlaceFormatter, isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
-import { NumberOptions, SelectionOption, VoltageDropLimit, VoltageDropMode, VoltageDropSettings, VoltageDropSettingsOptions, VoltageDropSupplyType } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import * as CommonConstants from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { calcVoltageDropLimitPercent, calcVoltageDropMinVoltageLimit, calcVoltageDropVoltageLimit, decimalPlaceFormatter, isNumberValid, numberValidationErrorShort } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { NumberOptions, SelectionOption, VoltageDropLimit, VoltageDropMode, VoltageDropSettings, VoltageDropSettingsOptions, VoltageDropSupplyType } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { Observable, Subscription } from 'rxjs';
 
 export enum VoltageDropSupplyTypeMode {
   Private,
@@ -62,7 +61,12 @@ export class SupplyVoltagedropSettingComponent implements OnInit, OnDestroy {
   otherVoltage: number;
   minVoltage: number | undefined;
   limitVoltage: number | undefined;
+  limitsPercent: number | undefined;
   VoltageDropMode = VoltageDropMode;
+
+  formatLimitsPercent!: boolean;
+  formatLimitVoltage!: boolean;
+  formatMinVoltage!: boolean;
 
   supply$: Observable<ViewSupply | null | undefined>;
   voltageDropSettingsOptions$: Observable<VoltageDropSettingsOptions | undefined>;
@@ -84,6 +88,8 @@ export class SupplyVoltagedropSettingComponent implements OnInit, OnDestroy {
     this.voltageDropChips = null;
     this.nom1pVoltage$ = supplyFacade.nominalSinglePhaseVoltage$;
 
+    this.initializeFormating();
+
     this.initializePropertiesFromState();
 
     this.supply$ = supplyFacade.fetchedSupply$;
@@ -96,6 +102,35 @@ export class SupplyVoltagedropSettingComponent implements OnInit, OnDestroy {
     this.stringUserDefinedLimit = translocoService.translate("supply.voltageDropSetting.userDefinedLimit");
     this.stringLighting = translocoService.translate("supply.voltageDropSetting.lighting");
     this.stringOther = translocoService.translate("supply.voltageDropSetting.other");
+  }
+
+  initializeFormating(): void {
+    // During the initialization of the component, the limitsPercent (i.e. "Limit" in %) is formated to the correct number of decimal places.
+    // Case 1: If the value of the limitsPercent was obtained during a calculation
+    // i.e. when the user modifies the limitVoltage (i.e. "Limit" in Volts) or minVoltage (i.e. "Minimum voltage at load terminals" in Volts)
+    // then the formating is needed.
+    // Case 2: However, if the value of the limitsPercent was set by the user, then the formating is not needed.
+    // Currently we do not have a mechanism to determine if we are dealing with case 1 or 2, so we will always format the value to the correct number of decimal places.
+    // TODO: We could add a flag to the VoltageDropSetting object in the state to determine if the value was calculated or set by the user as a future improvement.
+    this.formatLimitsPercent = true;
+
+    // During the initialization of the component, the limitVoltage (i.e. "Limit" in Volts) is formated to the correct number of decimal places.
+    // Case 1: If the value of the limitVoltage was obtained during a calculation
+    // i.e. when the user modifies the limitsPercent (i.e. "Limit" in %) or minVoltage (i.e. "Minimum voltage at load terminals" in Volts)
+    // then the formating is needed.
+    // Case 2: However, if the value of the limitVoltage was set by the user, then the formating is not needed.
+    // Currently we do not have a mechanism to determine if we are dealing with case 1 or 2, so we will always format the value to the correct number of decimal places.
+    // TODO: We could add a flag to the VoltageDropSetting object in the state to determine if the value was calculated or set by the user as a future improvement.
+    this.formatLimitVoltage = true;
+
+    // During the initialization of the component, the minVoltage (i.e. "Minimum voltage at load terminals" in Volts is formated to the correct number of decimal places.
+    // Case 1: If the value of the minVoltage was obtained during a calculation
+    // i.e. when the user modifies the limitsPercent (i.e. "Limit" in %) or limitVoltage (i.e. "Limit" in Volts)
+    // then the formating is needed.
+    // Case 2: However, if the value of the minVoltage was set by the user, then the formating is not needed.
+    // Currently we do not have a mechanism to determine if we are dealing with case 1 or 2, so we will always format the value to the correct number of decimal places.
+    // TODO: We could add a flag to the VoltageDropSetting object in the state to determine if the value was calculated or set by the user as a future improvement.
+    this.formatMinVoltage = true;
   }
 
   ngOnInit(): void {
@@ -119,6 +154,7 @@ export class SupplyVoltagedropSettingComponent implements OnInit, OnDestroy {
   initializePropertiesFromState(): void {
     this.supplyFacade.fetchedSupply$.pipe().subscribe(supply => {
       this.voltageDropSettings = supply?.voltageDropSettings
+      this.limitsPercent = this.voltageDropSettings?.limitsPercent;
       this.initializeCalculatedValues();
     });
 
@@ -180,12 +216,26 @@ export class SupplyVoltagedropSettingComponent implements OnInit, OnDestroy {
     this.store.dispatch(fetchVoltageDropSettingsOptions({ voltageDropSettings: this.voltageDropSettings! }));
   }
 
-  triggerSetVoltageDropSettingInState(): void {
-    this.store.dispatch(setVoltageDropSettings({ voltageDropSettings: this.voltageDropSettings! }));
+  triggerSetVoltageDropSettingInState(vds: VoltageDropSettings): void {
+    this.store.dispatch(setVoltageDropSettings({ voltageDropSettings: vds }));
   }
 
   onUpdateSupplyType(vds: VoltageDropSettings, options: VoltageDropSettingsOptions): void {
     this.store.dispatch(setVoltageDropSettings({ voltageDropSettings: vds }));
+  }
+
+  get limitsPercentUi(): number {
+    if (!this.limitsPercent || !this.voltageDropSettingsOptions) {
+      return 0;
+    }
+
+    return this.formatLimitsPercent
+      ? this.limitsPercent = decimalPlaceFormatter(this.limitsPercent, this.voltageDropSettingsOptions.limitsPercent.decimalPlaces)
+      : this.limitsPercent;
+  }
+  set limitsPercentUi(limitsPercentUi: number) {
+    this.limitsPercent = limitsPercentUi;
+    this.formatLimitsPercent = false;
   }
 
   onLimitPercentEditing(model: NgModel, options: NumberOptions): void {
@@ -199,19 +249,24 @@ export class SupplyVoltagedropSettingComponent implements OnInit, OnDestroy {
     );
   }
 
-  onLimitPercentEditComplete(vds: VoltageDropSettings, options: VoltageDropSettingsOptions): void {
+  onLimitPercentEditComplete(limitsPercent: number, vds: VoltageDropSettings, options: VoltageDropSettingsOptions): void {
     console.log("Entered the \"onUpdateLimitPercent\" function");
 
-    this.calculateUserDefinedVoltageDrops(vds, options);
+    const voltageDropSettings = { ...vds, limitsPercent };
+    this.calculateUserDefinedVoltageDrops(voltageDropSettings, options);
     console.log(this.isValidLimitPercent);
   }
 
   calculateUserDefinedVoltageDrops(vds: VoltageDropSettings, options: VoltageDropSettingsOptions): void {
     if (isNumberValid(vds.limitsPercent, options.limitsPercent)) {
       this.isValidLimitPercent = true;
-      this.limitVoltage = decimalPlaceFormatter(calcVoltageDropVoltageLimit(this.nominalSinglePhaseVoltage!, vds.limitsPercent), options.voltageDropLimits.decimalPlaces);
-      this.minVoltage = decimalPlaceFormatter(calcVoltageDropMinVoltageLimit(this.nominalSinglePhaseVoltage!, vds.limitsPercent), options.minVoltageDropLimits.decimalPlaces);
-      vds.limitsPercent = decimalPlaceFormatter(vds.limitsPercent, options.limitsPercent.decimalPlaces);
+
+      this.limitVoltage = calcVoltageDropVoltageLimit(this.nominalSinglePhaseVoltage!, vds.limitsPercent);
+      this.formatLimitVoltage = true;
+
+      this.minVoltage = calcVoltageDropMinVoltageLimit(this.nominalSinglePhaseVoltage!, vds.limitsPercent);
+      this.formatMinVoltage = true;
+
       this.store.dispatch(setVoltageDropSettings({ voltageDropSettings: vds }));
     }
     else {
@@ -236,8 +291,36 @@ export class SupplyVoltagedropSettingComponent implements OnInit, OnDestroy {
     return isMinVolt ? this.voltageDropSettingsOptions?.minVoltageDropLimits.maxValue! : this.voltageDropSettingsOptions?.voltageDropLimits.maxValue!;
   }
 
-  showLimitPercentValidationError(vdsLP: number, vdsOptLP: NumberOptions): boolean {
-    return !isNumberValid(vdsLP, vdsOptLP);
+  showLimitPercentValidationError(vdsOptLP: NumberOptions): boolean {
+    return !isNumberValid(this.limitsPercent, vdsOptLP);
+  }
+
+  get limitVoltageUi(): number {
+    if (!this.limitVoltage || !this.voltageDropSettingsOptions) {
+      return 0;
+    }
+
+    return this.formatLimitVoltage
+      ? this.limitVoltage = decimalPlaceFormatter(this.limitVoltage, this.voltageDropSettingsOptions.voltageDropLimits.decimalPlaces)
+      : this.limitVoltage;
+  }
+  set limitVoltageUi(limitVoltageUi: number) {
+    this.limitVoltage = limitVoltageUi;
+    this.formatLimitVoltage = false;
+  }
+
+  get minVoltageUi(): number {
+    if (!this.minVoltage || !this.voltageDropSettingsOptions) {
+      return 0;
+    }
+
+    return this.formatMinVoltage
+      ? decimalPlaceFormatter(this.minVoltage, this.voltageDropSettingsOptions.minVoltageDropLimits.decimalPlaces)
+      : this.minVoltage;
+  }
+  set minVoltageUi(minVoltageUi: number) {
+    this.minVoltage = minVoltageUi;
+    this.formatMinVoltage = false;
   }
 
   onVoltageEditing(model: NgModel, options: NumberOptions): void {
@@ -251,7 +334,7 @@ export class SupplyVoltagedropSettingComponent implements OnInit, OnDestroy {
     );
   }
 
-  onVoltageEditComplete(isMinVolt: boolean, opts: VoltageDropSettingsOptions): void {
+  onVoltageEditComplete(isMinVolt: boolean, vds: VoltageDropSettings, opts: VoltageDropSettingsOptions): void {
     console.log("Entered the \"onUpdateLimitVoltage\" function");
     this.suppressUDErrorMessage = false;
     if(this.showLimitVoltageValidationError(isMinVolt, opts)){
@@ -262,17 +345,21 @@ export class SupplyVoltagedropSettingComponent implements OnInit, OnDestroy {
     if (isNumberValid(value, numberOpt)) {
       this.isValidLimitPercent = true;
       let actualVoltage = this.getActualSinglePhaseVoltage(isMinVolt);
+
+      const limitsPercent = calcVoltageDropLimitPercent(actualVoltage, value, isMinVolt);
+      this.formatLimitsPercent = true;
+
       if (isMinVolt) {
-        this.voltageDropSettings!.limitsPercent = decimalPlaceFormatter(calcVoltageDropLimitPercent(actualVoltage, value, isMinVolt), this.voltageDropSettingsOptions?.limitsPercent.decimalPlaces!);
-        this.limitVoltage = decimalPlaceFormatter(calcVoltageDropVoltageLimit(actualVoltage, this.voltageDropSettings?.limitsPercent!), this.voltageDropSettingsOptions?.voltageDropLimits.decimalPlaces!);
-        this.minVoltage = decimalPlaceFormatter(this.minVoltage!, this.voltageDropSettingsOptions?.minVoltageDropLimits.decimalPlaces!);
+        this.limitVoltage = calcVoltageDropVoltageLimit(actualVoltage, limitsPercent);
+        this.formatLimitVoltage = true;
       }
       else {
-        this.voltageDropSettings!.limitsPercent = decimalPlaceFormatter(calcVoltageDropLimitPercent(actualVoltage, value, isMinVolt), this.voltageDropSettingsOptions?.limitsPercent.decimalPlaces!);
-        this.minVoltage = decimalPlaceFormatter(calcVoltageDropMinVoltageLimit(actualVoltage, this.voltageDropSettings?.limitsPercent!), this.voltageDropSettingsOptions?.minVoltageDropLimits.decimalPlaces!);
-        this.limitVoltage = decimalPlaceFormatter(this.limitVoltage!, this.voltageDropSettingsOptions?.voltageDropLimits.decimalPlaces!);
+        this.minVoltage = calcVoltageDropMinVoltageLimit(actualVoltage, limitsPercent);
+        this.formatMinVoltage = true;
       }
-      this.triggerSetVoltageDropSettingInState();
+
+      const voltageDropSettings = { ...vds, limitsPercent };
+      this.triggerSetVoltageDropSettingInState(voltageDropSettings);
     }
     else {
       this.isValidLimitPercent = false;
@@ -334,5 +421,9 @@ export class SupplyVoltagedropSettingComponent implements OnInit, OnDestroy {
         break;
       }
     }
+  }
+
+  getStringError(propertyName: string, numberOpts: NumberOptions): string {
+    return numberValidationErrorShort(propertyName, numberOpts);
   }
 }

@@ -128,7 +128,6 @@ export class FlexGridUpdatableWrapper {
                     const viewRec = s.rows[e.row].dataItem as ViewRec;
 
                     //for some reason e.data is now undefined, where it used to be a reference to the dom event object
-                    // tslint:disable-next-line: deprecation
                     const evt = (e.data || window.event) as KeyboardEvent;
 
                     //weed out some keys that wijmo does not handle correctly

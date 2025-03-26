@@ -77,7 +77,6 @@ enum DefaultWidth {
     default = 150,
 }
 
-// tslint:disable: member-ordering
 
 export class EstimateFieldInfoTemplates {
     static templateFieldsEstimateItems: TemplateFieldInfo[] = [

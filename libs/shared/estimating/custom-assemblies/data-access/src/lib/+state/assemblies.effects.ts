@@ -30,6 +30,8 @@ import { AssembliesHelper } from './assemblies.helper';
 import { ItemConverterFactoryService } from '../services/item-converter-factory.service';
 import { AssembliesContentSearchProviders } from '../services/assemblies-content-search-providers';
 import { AssemblyCategory } from '../util/assembly-category.enum';
+import { Store } from '@ngrx/store';
+import { assembliesQuery } from './assemblies.selectors';
 
 @Injectable()
 export class AssembliesEffects {
@@ -45,8 +47,8 @@ export class AssembliesEffects {
     private customAssembliesService: CustomAssembliesApi,
     private trimbleContentExplorerApi: TrimbleContentExplorerApi,
     private itemConverterFactoryService: ItemConverterFactoryService,
-    private assembliesContentSearchProviders: AssembliesContentSearchProviders
-
+    private assembliesContentSearchProviders: AssembliesContentSearchProviders,
+    private store: Store
   ) {}
 
   loadAssemblyItems$ = createEffect(() =>
@@ -55,7 +57,11 @@ export class AssembliesEffects {
       switchMap((action) =>
         this.assembliesService.getAllItems(action.selectedAssemblyId).pipe(
           map((items: AssemblyItemUi[]) => {
-            return AssembliesActions.loadAssemblyItemsSuccess({ assemblyId: action.selectedAssemblyId, items: items, assemblyCategory: action.assemblyCategory });
+            return AssembliesActions.loadAssemblyItemsSuccess({
+              assemblyId: action.selectedAssemblyId,
+              items: items,
+              assemblyCategory: action.assemblyCategory,
+            });
           }),
           catchError((error) => {
             this.toastService.error(error.message);
@@ -92,8 +98,7 @@ export class AssembliesEffects {
       switchMap((action) => {
         if (action.assemblyCategory === AssemblyCategory.Designation) {
           this.router.navigate([ROUTE_PATHS.DESIGNATION_BUILDER]);
-        }
-        else{
+        } else {
           this.router.navigate([ROUTE_PATHS.ASSEMBLY_BUILDER]);
         }
         return of(AssembliesActions.searchForItems({ assemblyItems: action.items }));
@@ -190,8 +195,10 @@ export class AssembliesEffects {
   loadAssemblies$ = createEffect(() =>
     this.actions$.pipe(
       ofType(AssembliesActions.loadAssemblies),
-      switchMap((action) =>
-        this.assembliesService.getAllAssemblies(action.listId).pipe(
+      withLatestFrom(this.store.select(assembliesQuery.getIsOrderedContentShown)),
+      switchMap(([action, isOrderedContentShown]) => {
+        const orderBy = isOrderedContentShown ? 'orderKey' : null;
+        return this.assembliesService.getAllAssemblies(action.listId, orderBy).pipe(
           map((assembliesResponse: AssemblyResponse[]) => {
             const assemblies = assembliesResponse.map((assemblyResponse) => {
               const assembly: Assembly = {
@@ -208,8 +215,8 @@ export class AssembliesEffects {
             this.toastService.error(error.message);
             return of(AssembliesActions.loadAssembliesFailure({ error }));
           })
-        )
-      )
+        );
+      })
     )
   );
 
@@ -219,10 +226,9 @@ export class AssembliesEffects {
         ofType(AssembliesActions.createAssembly),
         tap((action) => {
           if (action.assemblyCategory === AssemblyCategory.Designation) {
-            this.router.navigate([ROUTE_PATHS.DESIGNATION_BUILDER])
-          }
-          else{
-            this.router.navigate([ROUTE_PATHS.ASSEMBLY_BUILDER])
+            this.router.navigate([ROUTE_PATHS.DESIGNATION_BUILDER]);
+          } else {
+            this.router.navigate([ROUTE_PATHS.ASSEMBLY_BUILDER]);
           }
         })
       ),
@@ -398,15 +404,19 @@ export class AssembliesEffects {
         const deleteAssemblyId = action.assemblyId;
         return this.assembliesService.deleteAssembly(deleteAssemblyId).pipe(
           map(() => {
-            (action.assemblyCategory === AssemblyCategory.Designation) ?
-              this.toastService.success(this.translocoService.translate('assemblies.assembliesGrid.successDeleteDesignation'))
-              : this.toastService.success(this.translocoService.translate('assemblies.assembliesGrid.successDelete'))
+            action.assemblyCategory === AssemblyCategory.Designation
+              ? this.toastService.success(
+                  this.translocoService.translate('assemblies.assembliesGrid.successDeleteDesignation')
+                )
+              : this.toastService.success(this.translocoService.translate('assemblies.assembliesGrid.successDelete'));
             return AssembliesActions.deleteAssemblySuccess({ assemblyId: deleteAssemblyId });
           }),
           catchError(() => {
-            (action.assemblyCategory === AssemblyCategory.Designation) ?
-              this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.failureDeleteDesignation'))
-              : this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.failureDelete'))
+            action.assemblyCategory === AssemblyCategory.Designation
+              ? this.toastService.error(
+                  this.translocoService.translate('assemblies.assembliesGrid.failureDeleteDesignation')
+                )
+              : this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.failureDelete'));
             return of(AssembliesActions.deleteAssemblyFailure());
           })
         );
@@ -416,19 +426,20 @@ export class AssembliesEffects {
 
   addSearchItem$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AssembliesActions.addSearchItem),      
+      ofType(AssembliesActions.addSearchItem),
       map((action) => {
         const assemblyItem = this.itemConverterFactoryService.convertItem(action.item.providerKey, action.item);
         (action.assemblyCategory === AssemblyCategory.Designation) ?
           this.toastService.success(this.translocoService.translate('assemblies.assembliesContentSearch.successDesignationAddItem'))
           : this.toastService.success(this.translocoService.translate('assemblies.assembliesContentSearch.successAddItem'));
         return AssembliesActions.addSearchItemSuccess({ assemblyItem });
-      }),
-  ));
+      })
+    )
+  );
 
   addSearchedAssemblyItems$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(AssembliesActions.addSearchedAssemblyItems),      
+      ofType(AssembliesActions.addSearchedAssemblyItems),
       withLatestFrom(this.assembliesContentSearchProviders.assembliesContentProviders$),
       switchMap(([action, providers]) =>
         providers
@@ -453,8 +464,7 @@ export class AssembliesEffects {
       )
     )
   );
-     
-   
+
   deleteAssemblyItem$ = createEffect(
     () =>
       this.actions$.pipe(
@@ -492,6 +502,24 @@ export class AssembliesEffects {
             return of(AssembliesActions.duplicateAssemblyFailure());
           })
         );
+      })
+    )
+  );
+
+  moveAssemblyHeader$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(AssembliesActions.moveAssemblyHeader),
+      switchMap((action) => {
+        return this.assembliesService
+          .moveAssemblyHeader(action.assemblyHeaderId, action.lowerBoundId, action.upperBoundId)
+          .pipe(
+            map(() => {
+              return AssembliesActions.moveAssemblyHeaderSuccess();
+            }),
+            catchError(() => {
+              return of(AssembliesActions.moveAssemblyHeaderFailure());
+            })
+          );
       })
     )
   );

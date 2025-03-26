@@ -8,7 +8,6 @@ import { TypeId } from './TypeId'
 import { CostType as CostTypeVM } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { CostTypeFlags, CostCategory } from '@hcworkspace/ecui/shared/cost-library/data-access'
 
-// tslint:disable:member-ordering
 
 export class CostTypeBase extends EstimatingEntity {
     public name: string;
@@ -208,7 +207,6 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
 
         return dto;
     }
-    // tslint:disable: no-bitwise
 
     fromDto(dto: object, sparse: boolean = false): void {
         const defaultCostType = CostType.defaultRecord();
@@ -261,7 +259,6 @@ export class CostType extends CostTypeBase implements FieldValueRec, ViewRecPare
         }
     }
 
-    // tslint:disable-next-line: member-ordering
     static decomposeCostKey(key: string): string[] {
       return key.split("@");
     }

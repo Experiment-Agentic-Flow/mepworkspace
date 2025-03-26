@@ -74,7 +74,6 @@ describe('WbsItemsEffects', () => {
   });
 
   it('should emit actions for cost library created, with the payload of the created cost library', () => {
-    // tslint:disable-next-line: deprecation
     const serviceStub = TestBed.get(WbsService);
     const createdWbsItemResponse = cold('a', { a: <any>{ id: 'wbsItem-id' } });
     spyOn(serviceStub, 'add').and.callFake((wbsItem) => {
@@ -98,7 +97,6 @@ describe('WbsItemsEffects', () => {
   });
 
   it('should emit actions for cost library delete, with the payload of the deleted cost library', () => {
-    // tslint:disable-next-line: deprecation
     const serviceStub = TestBed.get(WbsService);
     const deletedWbsItemResponse = cold('a', { a: <any>{ id: 'wbsItem-id' } });
     spyOn(serviceStub, 'delete').and.callFake((wbsItem) => {
