@@ -951,17 +951,15 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   itemFieldChanged(id: string, fieldName: string, method: ChangeMethod) {
-    if (this.takeoffCalculator) {
+    if (this.takeoffCalculator && this.takeoffCalculatorEstimateItem && this.takeoffCalculatorEstimateItem.id === id) {
       if (
         fieldName == FieldPath.nameof<EstimateItem>("formulaId") ||
         fieldName == FieldPath.nameof<EstimateItem>("formulaName")
       ) {
         this.takeoffCalculator.setupTakeoffCalculatorOnEstmateItem(this.takeoffCalculatorEstimateItem);
-      } else if (fieldName == FieldPath.nameof<EstimateItem>("takeoffUnit") && this.takeoffCalculatorEstimateItem) {
-        if (this.takeoffCalculatorEstimateItem.id === id) {
-          if (this.takeoffCalculator.isAutoFormulaLoaded()) {
-            this.takeoffCalculator.setupTakeoffCalculatorOnEstmateItem(this.takeoffCalculatorEstimateItem);
-          }
+      } else if (fieldName == FieldPath.nameof<EstimateItem>("takeoffUnit")) {
+        if (this.takeoffCalculator.isAutoFormulaLoaded()) {
+          this.takeoffCalculator.setupTakeoffCalculatorOnEstmateItem(this.takeoffCalculatorEstimateItem);
         }
       }
     }
@@ -3249,10 +3247,13 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   hideItemExplorer(estimateItem: EstimateItem) {
     const modalAdapter = this.modalAdapters.firstOrDefault(mw => mw.id == "estimateItemExplorer");
     if (modalAdapter) {
-      if (estimateItem)
-        modalAdapter.confirmClicked(estimateItem);
-      else
+      if (estimateItem) {
+          modalAdapter.confirmClicked(estimateItem);
+          const estimateItemDto = this.getEstimateItemDtoWithChildItems(estimateItem);
+          this.sendMultiWindowMessage("estimateItemSelected", estimateItemDto);
+      } else {
         modalAdapter.cancelClicked();
+      }
     }
   }
 
