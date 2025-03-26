@@ -56,16 +56,25 @@ export class DownloadsFilesComponent {
   }
 
   onSelectionChanged(event: SelectionChangedEvent) {
-    if (event.selectedRowsData.length >= MAX_SELECTION_LIMIT) {
+    const selectedRowKeys = event.selectedRowKeys.slice(0, MAX_SELECTION_LIMIT);
+    const deselectedKeys = event.currentDeselectedRowKeys;
+
+    if (event.currentSelectedRowKeys.length === MAX_SELECTION_LIMIT && !deselectedKeys.length) {
+      this.selectedRowKeys = [];
+      this.isMaxSelectionReached = false;
+      return;
+    }
+
+    if (selectedRowKeys.length === MAX_SELECTION_LIMIT) {
       this.isMaxSelectionReached = true;
       this.showWarningSelectionToast();
-      event.component.deselectRows(event.selectedRowKeys.slice(MAX_SELECTION_LIMIT));
+      this.toggleCheckboxesDisabledState();
     } else {
       this.isMaxSelectionReached = false;
     }
-    this.selectedRowKeys = event.selectedRowKeys;
+
+    this.selectedRowKeys = selectedRowKeys;
     this.selectFile.emit(event.selectedRowsData.slice(0, MAX_SELECTION_LIMIT));
-    this.toggleCheckboxesDisabledState();
   }
 
   onCellPrepared(e: CellPreparedEvent) {
