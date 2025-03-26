@@ -441,7 +441,7 @@ describe(TakeoffItemGridComponent.name, () => {
           it('should show dialog with the correct message for deleting the last element of a parent', () => {
             selectedRow.parentId = 'parent';
             component.selectedRow = selectedRow;
-            component.isOnlyRemainingChild = true;
+            component.isOnlyRemainingElement = true;
         
             component.takeoffItems.items = jest.fn().mockReturnValue([
               { id: '123456', parentId: 'parent' },
