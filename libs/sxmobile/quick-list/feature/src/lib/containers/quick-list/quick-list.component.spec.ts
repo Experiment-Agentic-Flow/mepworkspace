@@ -313,6 +313,25 @@ describe('QuickListComponent', () => {
           expect(component.showSpinner).toBe(false);
         });
       });
+
+      it('should enable deliverTo control when deliveryAddresses length is greater than 1', () => {
+        const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+        const mockProject = mockProjects[1];
+        mockProject.deliveryAddresses = [
+          {
+            id: 'id-1',
+            formattedString: 'Address 1',
+          },
+          {
+            id: 'id-2',
+            formattedString: 'Address 2',
+          },
+        ];
+        projectsFacade.selectedProject$ = of(mockProject);
+        component.selectedProjectChangeHandler();
+        fixture.detectChanges();
+        expect(component.form.get('deliverTo')?.enabled).toBeTruthy();
+      });
     });
 
     describe('quickListsDataHandler', () => {

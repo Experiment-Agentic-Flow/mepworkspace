@@ -12,15 +12,15 @@ import { filter } from 'rxjs/operators';
   selector: 'mep-sidebar',
   templateUrl: './sidebar.component.html',
   styleUrl: './sidebar.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class SidebarComponent implements OnInit, OnDestroy {
   @ViewChild('sidebar') sidebar: ElementRef;
   @Input() projects: ProcurementProject[];
   projectsExpanded: boolean = false;
   allUserProjectsItems: ProcurementProject[];
-  private activeProject: ProcurementProject;
-  private activeQuickList: string;
+  activeProject: ProcurementProject;
+  activeQuickList: string;
   private activeMainRoute: string;
   private documentClickListener: () => void;
   private unsubscribe$ = new Subject<void>();
@@ -74,7 +74,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
     });
   }
 
-  private handleRouteChange(mainRouteName: string, paramsArray: string[]): void {
+  handleRouteChange(mainRouteName: string, paramsArray: string[]): void {
     switch (mainRouteName) {
       case RoutesEnum.Requisitions:
         this.projectsFacade.resetSelectedProject();
@@ -95,7 +95,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
     this.projectsFacade.setActiveMainRoute(routeId);
   }
 
-  private selectProject(projectId: string): void {
+  selectProject(projectId: string): void {
     const activeProject = this.projects.find((project) => project.id === projectId);
     this.projectsFacade.setSelectedProject(activeProject);
   }
