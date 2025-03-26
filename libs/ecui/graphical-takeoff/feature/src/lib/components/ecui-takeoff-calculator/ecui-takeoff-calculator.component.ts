@@ -44,7 +44,7 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
     this.setSelectedEstimateItem(value);
   }
   @Input() unitByCodeRepository: RepositoryByKey<UnitWithCode>;
-  @Output() isInvalidLink = new EventEmitter<boolean>();
+  @Output() isInvalidLink = new EventEmitter<{ value: number, unit: string, annotationUnitTypeName: string }>();
   @Output() onSelectedAnnotationGroup = new EventEmitter<AnnotationGroup>();
 
   selectedEstimateItem: EstimateItem;
@@ -118,7 +118,9 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
       if (value.event === 'estimateItemAddedSuccessfully') {
         if (this.estimateItemAddInProgress && this.selectedAnnotationGroup) {
           this.keepAnnotationSelected = true;
+          setTimeout(() => {
           this.selectAnnotationAndValue();
+          }, 100);
         }
         this.estimateItemAddInProgress = false;
       }
@@ -277,8 +279,8 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
     }
   }
 
-  setInvalidLink(isInvalid: boolean) {
-    this.isInvalidLink.emit(isInvalid);
+  setInvalidLink(result: { value: number, unit: string, annotationUnitTypeName: string }) {
+    this.isInvalidLink.emit(result);
   }
 
   selectAnnotationAndValue() {
