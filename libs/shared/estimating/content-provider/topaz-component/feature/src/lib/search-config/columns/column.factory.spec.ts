@@ -4,9 +4,16 @@ import { ColumnFactory } from './column.factory';
 import { BehaviorSubject, of } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { signal } from '@angular/core';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { MockService } from 'ng-mocks';
 
 describe('ColumnFactory', () => {
   beforeEach(() => {
+    const featureFlagsApiStub = MockService(FeatureFlagsApi,{
+      getFlagStatus: () => signal(false),
+    });
+
     jest.clearAllMocks();
     const scopes = [];
     TestBed.configureTestingModule({
@@ -19,7 +26,11 @@ describe('ColumnFactory', () => {
           },
         }),
       ],
-      providers: [ColumnFactory, { provide: TRANSLOCO_SCOPE, useFactory: () => scopes }],
+      providers: [
+        ColumnFactory, 
+        { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
+      ],
     });
   });
 
@@ -84,6 +95,25 @@ describe('ColumnFactory', () => {
 
       expect(columns).toEqual(expect.arrayContaining([expect.objectContaining(expectedColumn)]));
     });
+  });
+
+  it(`should allow filtering on the manufacturer column if TruEst_DEV_FilterTopazResults is enabled`, () => {
+    const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+    jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+      if (arg === 'TruEst_DEV_FilterTopazResults') {
+        return signal(true);
+      }   
+      return signal(false);   
+    });
+    const subject = TestBed.inject(ColumnFactory);
+    let columns: MEPColumnOptions[];
+
+    // Act
+    subject.getColumns().subscribe((result) => (columns = result));
+    
+    // Assert
+    const manufacturerColumn = columns.find((c) => c.dataField === 'manufacturerName');
+    expect(manufacturerColumn.allowFiltering).toEqual(true);
   });
 
   it(`should not leave any active translation subscriptions`, () => {

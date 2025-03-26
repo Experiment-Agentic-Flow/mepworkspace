@@ -190,7 +190,6 @@ describe(ItemFormItemRowComponent.name, () => {
 
     component.fieldChanged.subscribe((fg: { itemRow: ItemRow; item: Item; values: Object }) => {
       if (fieldName) expect(fg.values['fieldName'] === 'id' ? 'code' : fg.values['fieldName']).toEqual(fieldName);
-      // tslint:disable-next-line: no-use-before-declare
       else expect(fg.values['fieldName']).toEqual(field);
     });
 

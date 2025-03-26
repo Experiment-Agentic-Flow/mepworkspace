@@ -283,4 +283,12 @@ describe('Assemblies Selectors', () => {
       expect(result).toEqual(expected);
     });
   });
+
+  it("getIsOrderedContentShown should return 'showOrderedContent' value", () => {
+    storeState[ASSEMBLIES_FEATURE_KEY].showOrderedContent = true;
+
+    const result = assembliesQuery.getIsOrderedContentShown(storeState);
+
+    expect(result).toBeTruthy();
+  });
 });

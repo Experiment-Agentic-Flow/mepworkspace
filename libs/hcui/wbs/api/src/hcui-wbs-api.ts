@@ -7,6 +7,7 @@ import { Observable } from 'rxjs';
  */
 export abstract class HcuiWbsApi {
   wbsNodesList$: Observable<WbsNode[]>;
+  wbsNodesList: Signal<WbsNode[]>;
   allWbsNodesList$: Observable<WbsNode[]>;
   customerForestId$: Observable<string>;
   abstract selectedTags: Signal<WbsNodeExtended[]>;

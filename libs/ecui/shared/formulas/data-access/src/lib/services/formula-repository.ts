@@ -115,7 +115,6 @@ export class FormulaRepository {
     }
     
     update(id: string, patch: JsonPatch): Observable<FormulaDto> {
-        // tslint:disable-next-line: prefer-const
         let formula: Formula;
         if (this._repository) {
             const formula = this._repository.getById(id);

@@ -6,7 +6,6 @@ import { FieldInfoBase } from '@hcworkspace/ecui/utils-common-model';
 
 
 @Component({
-  // tslint:disable-next-line: component-selector
   selector: "list-manager",
   templateUrl: "./list-manager.component.html",
   styleUrls: [

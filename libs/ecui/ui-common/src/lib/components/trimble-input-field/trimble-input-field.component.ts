@@ -1,7 +1,6 @@
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 
 @Component({
-  // tslint:disable-next-line: component-selector
   selector: 'trimble-input-field',
   templateUrl: './trimble-input-field.component.html',
   styleUrls: ['./trimble-input-field.component.scss'],

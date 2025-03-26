@@ -11,7 +11,6 @@ export const WBSITEMS_FEATURE_KEY = 'wbsItems';
  *  Note: replace if already defined in another module
  */
 
-/* tslint:disable:no-empty-interface */
 
 export interface WbsItemsState {
   wbsItemList: WbsItemDto[]; // list of WbsItems; analogous to a sql normalized table
