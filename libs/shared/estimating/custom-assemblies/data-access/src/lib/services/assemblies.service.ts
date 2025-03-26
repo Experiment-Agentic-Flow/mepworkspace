@@ -21,14 +21,18 @@ import { ASSEMBLY_BASE_URI } from '@hcworkspace/shared/estimating/custom-assembl
 export class AssembliesService {
   constructor(@Inject(ASSEMBLY_BASE_URI) private assemblyBaseURI, private httpClient: HttpClient) { }
 
-  private getAssemblies(listId: string, pageNumber: number, pageSize: number = 100): Observable<PageResponse<AssemblyResponse>> {
-    return this.httpClient.get<PageResponse<AssemblyResponse>>(`${this.assemblyBaseURI}/assemblies?listId=${listId}&pageNumber=${pageNumber}&pageSize=${pageSize}`);
+  private getAssemblies(listId: string, pageNumber: number, pageSize: number = 100, orderBy?: string): Observable<PageResponse<AssemblyResponse>> {
+    let uri = `${this.assemblyBaseURI}/assemblies?listId=${listId}&pageNumber=${pageNumber}&pageSize=${pageSize}`;
+    if (!!orderBy) {
+      uri = uri.concat(`&orderBy=${orderBy}`);
+    }
+    return this.httpClient.get<PageResponse<AssemblyResponse>>(uri);
   }
 
-  getAllAssemblies(listId: string): Observable<AssemblyResponse[]> {
+  getAllAssemblies(listId: string, orderBy?: string): Observable<AssemblyResponse[]> {
     const pageNumber = 1;
     // call getassemblies for first page to get the total pages number
-    return this.getAssemblies(listId, pageNumber).pipe(
+    return this.getAssemblies(listId, pageNumber, undefined, orderBy).pipe(
       mergeMap((firstAssembliesPage) => {
 
         if (!firstAssembliesPage || firstAssembliesPage.totalItems == 0) {
@@ -43,7 +47,7 @@ export class AssembliesService {
         const assembliesRequests: Observable<PageResponse<AssemblyResponse>>[] = [];
 
         for (let page = 2; page <= firstAssembliesPage.totalPages; page++) {
-          assembliesRequests.push(this.getAssemblies(listId, page));
+          assembliesRequests.push(this.getAssemblies(listId, page, undefined, orderBy));
         }
 
         //combine all requests together, including the first page result
@@ -52,7 +56,7 @@ export class AssembliesService {
 
       // extractItemsFromPages method checks if are duplicates in responses
       // we can have duplicates if other assemblies are added, updated or deleted in the same time, that will influence the page items resulted.
-      // For example if we have pageSize=2 and items: assembly1, assembly2 and assembly3 and someone will add assembly0 while we try get the second page assembly, assembly2 will be duplicated. 
+      // For example if we have pageSize=2 and items: assembly1, assembly2 and assembly3 and someone will add assembly0 while we try get the second page assembly, assembly2 will be duplicated.
       map((pageResponses: PageResponse<AssemblyResponse>[]) => {
         const duplicateValidationMethod = (assembly1: AssemblyResponse, assembly2: AssemblyResponse) => {
           return assembly1.id === assembly2.id;
@@ -94,7 +98,7 @@ export class AssembliesService {
 
       // extractItemsFromPages method checks if are duplicates in responses
       // we can have duplicates if other assemblies are added, updated or deleted in the same time, that will influence the page items resulted.
-      // For example if we have pageSize=2 and items: assembly1, assembly2 and assembly3 and someone will add assembly0 while we try get the second page assembly, assembly2 will be duplicated. 
+      // For example if we have pageSize=2 and items: assembly1, assembly2 and assembly3 and someone will add assembly0 while we try get the second page assembly, assembly2 will be duplicated.
       map((pageResponses: PageResponse<AssemblyItemUi>[]) => {
         const duplicateValidationMethod = (item1: AssemblyItemUi, item2: AssemblyItemUi) => {
           return item1.id === item2.id;
@@ -137,5 +141,14 @@ export class AssembliesService {
 
   saveAssemblyItems(request: ItemsRequest): Observable<ItemsResponse> {
     return this.httpClient.post<ItemsResponse>(`${this.assemblyBaseURI}/items/`, request);
+  }
+
+  moveAssemblyHeader(assemblyHeaderId: string, lowerBoundId?: string, upperBoundId?: string): Observable<void> {
+    const body = {
+      lowerBoundId,
+      upperBoundId,
+    };
+
+    return this.httpClient.post<void>(`${this.assemblyBaseURI}/assemblies/${assemblyHeaderId}/move`, body);
   }
 }
