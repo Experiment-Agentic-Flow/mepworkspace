@@ -899,7 +899,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
           (formulas) => {
             this.checkAndCalculateQuantityResult(formulas, values);
           },
-          // tslint:disable-next-line: no-unused-expression
           (error) => {
             this.takeoffCalculatorState.setErrorMessage(JSON.stringify(error));
             this.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;

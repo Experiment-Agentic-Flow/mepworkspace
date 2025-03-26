@@ -144,7 +144,7 @@ describe('MepCustomerComponent', () => {
 
   it('should call sameCustomerSelection when the same customer was selected and license is not null', () => {
     const customerFacade = TestBed.inject(CustomerFacade);
-    const customer = <Customer>{ accountId: '1234' };
+    const customer = <Customer>{ accountId: '1234', sku: 'sku_1' };
     customerFacade.customer$ = of(customer);
     const licenseFacade = TestBed.inject(LicenseFacade);
     const sameCustomerSelectionSpy = jest.spyOn(licenseFacade, 'sameCustomerSelection');
@@ -162,7 +162,7 @@ describe('MepCustomerComponent', () => {
 
   it('should call newCustomerSelection when the same customer was selected and license is null', () => {
     const customerFacade = TestBed.inject(CustomerFacade);
-    const customer = <Customer>{ accountId: '1234' };
+    const customer = <Customer>{ accountId: '1234', sku: 'sku_1' };
     customerFacade.customer$ = of(customer);
     const licenseFacade = TestBed.inject(LicenseFacade);
     licenseFacade.license$ = of(null);
@@ -179,39 +179,28 @@ describe('MepCustomerComponent', () => {
     expect(newCustomerSelectionSpy).toHaveBeenCalled();
   });
 
-  it('should call newCustomerSelection when the customer selected is different from the current one', () => {
-    const customerFacade = TestBed.inject(CustomerFacade);
-    const currentCustomer = <Customer>{ accountId: '1234' };
-    customerFacade.customer$ = of(currentCustomer);
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    const newCustomerSelectionSpy = jest.spyOn(licenseFacade, 'newCustomerSelection');
-    fixture = TestBed.createComponent(MepCustomerComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+  [
+    { currentcustomer: { accountId: '1234', sku: 'sku_1' }, newCustomer: { accountId: '1234', sku: 'sku_2' } },
+    { currentcustomer: { accountId: '1234', sku: 'sku_1' }, newCustomer: { accountId: '4321', sku: 'sku_1' } },
+    { currentcustomer: null, newCustomer: { accountId: '1234', sku: 'sku_2' } },
+  ].forEach((testCase) => {
+    it('should call newCustomerSelection and start busy indicator when the customer selected is different from the current one', () => {
+      const customerFacade = TestBed.inject(CustomerFacade);
+      const currentCustomer = <Customer>testCase.currentcustomer;
+      customerFacade.customer$ = of(currentCustomer);
+      const licenseFacade = TestBed.inject(LicenseFacade);
+      const newCustomerSelectionSpy = jest.spyOn(licenseFacade, 'newCustomerSelection');
+      fixture = TestBed.createComponent(MepCustomerComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
 
-    const selectedCustomer = <Customer>{ accountId: '4321' };
-    component.onValueChanged(selectedCustomer);
-    component.onCompanySelectionFormSubmit(<any>{});
+      const selectedCustomer = <Customer>testCase.newCustomer;
+      component.onValueChanged(selectedCustomer);
+      component.onCompanySelectionFormSubmit(<any>{});
 
-    expect(newCustomerSelectionSpy).toHaveBeenCalledWith(selectedCustomer);
-  });
-
-  it('should call newCustomerSelection and start busy indicator when there is no current selected customer', () => {
-    const customerFacade = TestBed.inject(CustomerFacade);
-    customerFacade.customer$ = of(null);
-    const licenseFacade = TestBed.inject(LicenseFacade);
-    const newCustomerSelectionSpy = jest.spyOn(licenseFacade, 'newCustomerSelection');
-
-    fixture = TestBed.createComponent(MepCustomerComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-
-    const selectedCustomer = <Customer>{ accountId: '4321' };
-    component.onValueChanged(selectedCustomer);
-    component.onCompanySelectionFormSubmit(<any>{});
-
-    expect(newCustomerSelectionSpy).toHaveBeenCalledWith(selectedCustomer);
-    expect(component.showBusy).toEqual(true);
+      expect(newCustomerSelectionSpy).toHaveBeenCalledWith(selectedCustomer);
+      expect(component.showBusy).toEqual(true);
+    });
   });
 
   it('should display the correct content in ng-option', async () => {

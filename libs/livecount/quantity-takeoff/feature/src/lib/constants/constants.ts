@@ -1,7 +1,7 @@
 export enum InvisibleUnicode {
-    ZeroWidthSpace = '\u200B',
-    ZeroWidthNonJoiner = '\u200C',
-    ZeroWidthJoiner = '\u200D'
+  ZeroWidthSpace = '\u200B',
+  ZeroWidthNonJoiner = '\u200C',
+  ZeroWidthJoiner = '\u200D',
 }
 
 export const invisibleUnicodeText = `${InvisibleUnicode.ZeroWidthSpace}${InvisibleUnicode.ZeroWidthNonJoiner}${InvisibleUnicode.ZeroWidthJoiner}`;
@@ -16,3 +16,5 @@ export function stripInvisibleUnicodeCharacters(value: string): string {
 
   return result;
 }
+
+export const clearSelectedAnnotation: string = 'clearSelectedAnnotation';

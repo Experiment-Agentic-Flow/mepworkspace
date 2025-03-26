@@ -6,7 +6,6 @@
 
 // //callback interfaces
 // export interface IsChoosable {
-//   // tslint:disable-next-line: callable-types
 //   (item: object, fieldName: string): { isChoosableColumn: boolean, canOpenChooser: boolean; isReadOnly: boolean };
 // }
 
@@ -22,7 +21,6 @@
 // }
 
 // export interface GetChooseBoxData {
-//   // tslint:disable-next-line: callable-types
 //   (item: object, fieldName: string, value: any): ChooseBoxData;
 // }
 
@@ -32,12 +30,10 @@
 // }
 
 // export interface ChooseBoxSelection {
-//   // tslint:disable-next-line: callable-types
 //   (choice: ChoiceSelected, data: ChooseBoxData): void;
 // }
 
 // export interface ChooseBoxAccept {
-//   // tslint:disable-next-line: callable-types
 //   (data: ChooseBoxData): void;
 // }
 

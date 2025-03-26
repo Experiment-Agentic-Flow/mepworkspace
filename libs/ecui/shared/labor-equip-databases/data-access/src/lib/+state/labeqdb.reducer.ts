@@ -1,4 +1,3 @@
-// tslint:disable-next-line: nx-enforce-module-boundaries
 import { LabEqDbDto } from '../models/dto/labeqdbdto';
 import * as LabEqActions from './labeqdb.actions';
 import { Action, createReducer, on } from '@ngrx/store';

@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-// tslint:disable-next-line: nx-enforce-module-boundaries
 import { TestHelper } from '../../../test-helper';
 import { KeyboardEventKey } from '../../common/keyboard';
 
@@ -11,7 +10,6 @@ import { InputLabelComponent } from '../../input-label/input-label.component';
 import { TextInputErrorComponent } from '../../textinput/text-input-error/textinput-error.component';
 import { TextInputComponent } from '../../textinput/textinput.component';
 import { BsHierarchicalComboBoxComponent } from './bs-hierarchical-combobox.component';
-// tslint:disable-next-line: nx-enforce-module-boundaries
 import { ErrorMessagesComponent } from '@hcworkspace/ecui/utils-common';
 import { BsBaseItem, HierarchicalItem } from '../../bs-dropdown/base-dropdown/base-dropdown';
 import { TextInputLogic } from '../../textinput/logic/text-input-logic';
@@ -72,9 +70,7 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
         component.textPath,
         component.keyPath
       );
-    // tslint:disable-next-line: deprecation
     event = { preventDefault: () => {}, stopPropagation: () => {} } as MouseEvent;
-    // tslint:disable-next-line: deprecation
     component.itemClicked(component.items[1], event);
     fixture.detectChanges();
 
@@ -247,7 +243,6 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
       },
       { text: 'item3', key: '3' }
     ] as unknown as BsBaseItem[];
-    // tslint:disable-next-line: deprecation
     component.itemClicked(items[3], event);
     expect(component.items.length).toBe(3);
   });

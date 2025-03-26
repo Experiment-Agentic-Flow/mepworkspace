@@ -17,7 +17,6 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, Subject, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { AddTakeoffItemDetailsComponent } from '../add-takeoff-item-details/add-takeoff-item-details.component';
-import { AddTakeoffItemQuantitiesComponent } from '../add-takeoff-item-quantities/add-takeoff-item-quantities.component';
 import { TakeoffPanelComponent } from './quantity-takeoff-panel.component';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
@@ -101,7 +100,6 @@ describe('TakeoffPanelComponent', () => {
         MockDirective(CdkTrapFocus),
         MockDirective(SpinnerDirective),
         MockComponent(AddTakeoffItemDetailsComponent),
-        MockComponent(AddTakeoffItemQuantitiesComponent),
         FormGroupDirective,
       ],
       providers: [
@@ -287,22 +285,6 @@ describe('TakeoffPanelComponent', () => {
 
       expect(component.takeoffCommitted.emit).not.toHaveBeenCalled();
       expect(takeoffPanelFacade.quantityTakeoffPanelCommitted).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('onItemTypeChange', () => {
-    it('should show Quantities section on clicking any Item Type', () => {
-      const fixture = TestBed.createComponent(TakeoffPanelComponent);
-      const component = fixture.componentInstance;
-      fixture.detectChanges();
-
-      expect(component.showTakeoffQuantitiesSection).toBeFalsy();
-
-      component.onItemTypeChange('window');
-      expect(component.showTakeoffQuantitiesSection).toBeTruthy();
-
-      component.onItemTypeChange('other');
-      expect(component.showTakeoffQuantitiesSection).toBeTruthy();
     });
   });
 

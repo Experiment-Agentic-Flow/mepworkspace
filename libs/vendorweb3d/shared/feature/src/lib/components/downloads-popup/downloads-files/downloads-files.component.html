@@ -25,6 +25,7 @@
       #dataGrid
       id="product-grid-container"
       [dataSource]="dataSource"
+      [selectedRowKeys]="selectedRowKeys"
       keyExpr="id"
       [paging]="{ pageSize: 10 }"
       [showBorders]="false"
