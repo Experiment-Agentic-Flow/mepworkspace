@@ -8,7 +8,7 @@
         [scrollLeft]="scrollLeft"
         (elementUpdated)="onElementUpdated($event)"
         (selectedTakeoffId)="selectedElementTakeoffId($event)"
-        (childDeletionStatus)="onChildDeletionStatus($event)"
+        (isOnlyRemainingElement)="updateIsOnlyRemainingElement($event)"
       ></mep-quantity-takeoff-element-grid>
     </div>
   </mep-grid>
