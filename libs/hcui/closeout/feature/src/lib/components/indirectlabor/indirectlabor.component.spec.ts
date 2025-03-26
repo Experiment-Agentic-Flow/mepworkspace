@@ -6,30 +6,25 @@ import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextr
 import { GridRowManagerService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { By } from '@angular/platform-browser';
 import { MockService } from 'ng-mocks';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('IndirectlaborComponent', () => {
   let closeoutFacade: CloseoutFacade;
-  let stateService: CloseoutStateService;
   let gridServiceStub: GridRowManagerService<IndirectLaborCrewItemModel>;
+  let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(() => {
     closeoutFacade = MockService(CloseoutFacade);
     closeoutFacade.LaborLandingShow = jest.fn();
     closeoutFacade.DirectLaborTotalsShow = jest.fn();
     spyOnAllFunctions(closeoutFacade);
-
-    const featureToggleData = {
-      TruEst_UKLicense: false,
-    } as FeatureToggleData;
-
-    stateService = MockService(CloseoutStateService, {
-      featureFlagData$: of(featureToggleData),
-    });
+   
+    featureFlagsApi = MockService(FeatureFlagsApi);
+    featureFlagsApi.isUkLicenseFlag$ = of(false);
 
     gridServiceStub = MockService(GridRowManagerService);
 
@@ -56,7 +51,7 @@ describe('IndirectlaborComponent', () => {
       providers: [
         IndirectlaborComponent,
         { provide: CloseoutFacade, useValue: closeoutFacade },
-        { provide: CloseoutStateService, useValue: stateService },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: GridRowManagerService, useValue: gridServiceStub },
       ],
     }).compileComponents();
@@ -285,7 +280,7 @@ describe('IndirectlaborComponent', () => {
 
   describe('licensing', () => {
     it('should hide "Burden" column for UK license', () => {
-      stateService.featureFlagData$ = of({ TruEst_UKLicense: true } as FeatureToggleData);
+      featureFlagsApi.isUkLicenseFlag$ = of(true);
 
       const fixture = TestBed.createComponent(IndirectlaborComponent);
       const subject = fixture.componentInstance;
@@ -302,7 +297,7 @@ describe('IndirectlaborComponent', () => {
     });
 
     it('should hide "Fringe" column for UK license', () => {
-      stateService.featureFlagData$ = of({ TruEst_UKLicense: true } as FeatureToggleData);
+      featureFlagsApi.isUkLicenseFlag$ = of(true);
 
       const fixture = TestBed.createComponent(IndirectlaborComponent);
       const subject = fixture.componentInstance;
@@ -316,7 +311,7 @@ describe('IndirectlaborComponent', () => {
     });
 
     it('should hide "Hourly Cost" column for UK license', () => {
-      stateService.featureFlagData$ = of({ TruEst_UKLicense: true } as FeatureToggleData);
+      featureFlagsApi.isUkLicenseFlag$ = of(true);
 
       const fixture = TestBed.createComponent(IndirectlaborComponent);
       const subject = fixture.componentInstance;

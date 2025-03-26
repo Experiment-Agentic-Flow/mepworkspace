@@ -7,6 +7,8 @@ import { ChangeHistoryGroup } from '@hcworkspace/ecui/utils-common-model';
 import { ChangeFilterComponent } from './change-filter.component';
 import { SuggestionSelection, NameSearchType } from '../../autoComplete/search-providers';
 import { AutoCompleteComponent } from '../../autoComplete/auto-complete.component';
+import { TextInputErrorComponent } from '../../textinput/text-input-error/textinput-error.component';
+import { TextInputComponent } from '../../textinput/textinput.component';
 
 describe(ChangeFilterComponent.name, () => {
     let component: ChangeFilterComponent;
@@ -26,8 +28,8 @@ describe(ChangeFilterComponent.name, () => {
               }),
             
             ],
-            declarations: [ChangeFilterComponent, AutoCompleteComponent],
-                      }).compileComponents();
+            declarations: [ChangeFilterComponent, AutoCompleteComponent, TextInputErrorComponent, TextInputComponent],
+      }).compileComponents();
     });
 
     beforeEach(() => {

@@ -484,6 +484,6 @@ export const projectsReducer = createReducer(
   })),
 
   on(projectsActions.resetState, () => {
-    return initialState;
+    return emptyStateCopy;
   })
 );

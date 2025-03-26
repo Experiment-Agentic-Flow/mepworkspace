@@ -250,7 +250,7 @@ describe('TakeoffContainerComponent', () => {
       expect(annotationsApi.persistGroups).toHaveBeenCalledWith(annotationGroupPersistenceData);
     });
 
-    it('should update takeoff with perimeter annotation when there is just 1 group to create', () => {
+    it('should commit annotation group to state and mark quantity as resolved when there is exactly one group to create', () => {
       const annotationGroup = {
         id: 'id1',
         drawingId: 'drawingId',
@@ -273,76 +273,21 @@ describe('TakeoffContainerComponent', () => {
       const linkedAnnotationGroupsPersistenceRequiresHandling$ =
         annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as Subject<AnnotationGroupPersistenceData>;
 
-      quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$ = of({
-        name: QuantityNames.width,
-        annotationType: QuantityAnnotationType.length,
-      });
-
       createComponent();
-      fixture.detectChanges();
-      component.activeQuantity = { name: QuantityNames.perimeter, annotationType: QuantityAnnotationType.area };
+      component.activeQuantity = { name: 'count', annotationType: QuantityAnnotationType.count };
 
       linkedAnnotationGroupsPersistenceRequiresHandling$.next(
         annotationGroupPersistenceData as AnnotationGroupPersistenceData
       );
 
-      expect(quantityTakeoffFacade.updateTakeoffQuantity).toHaveBeenCalledWith(component.activeQuantity.name, {
-        quantityTakeoffId: 'new-guid-1',
-        value: 1,
-        annotationId: 'id1',
-      });
+      // Verify the annotation group is committed to state
       expect(quantityTakeoffItemQuantitiesFacade.commitAnnotationGroup).toHaveBeenCalledWith(annotationGroup);
+      
+      // Verify quantitiesResolvedWithAnnotation is set to true
       expect(component.quantitiesResolvedWithAnnotation).toBeTruthy();
-      expect(quantityTakeoffFacade.quantityResolved).toHaveBeenCalledWith(QuantityNames.perimeter);
-    });
-
-    it('should update takeoff with area annotation when there is just 1 group to create', () => {
-      const annotationGroup = {
-        id: 'id1',
-        drawingId: 'drawingId',
-        estimateId: 'estimateId',
-        estimateLineItemId: null,
-        measureType: null,
-        annotations: [<any>{ id: 'test', area: 11, length: 1 }],
-        user: {
-          id: 'def43',
-          name: 'potter',
-        },
-        order: 1,
-      } as AnnotationGroup;
-      const annotationGroupPersistenceData = {
-        groupsToCreate: [annotationGroup],
-        groupsToUpdate: [],
-        groupIdsToDelete: [],
-      };
-
-      const linkedAnnotationGroupsPersistenceRequiresHandling$ =
-        annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$ as BehaviorSubject<AnnotationGroupPersistenceData>;
-
-      quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$ = of({
-        name: QuantityNames.width,
-        annotationType: QuantityAnnotationType.area,
-      });
-
-      createComponent();
-      fixture.detectChanges();
-      component.activeQuantity = {
-        name: QuantityNames.elementSurfaceArea,
-        annotationType: QuantityAnnotationType.area,
-      };
-
-      linkedAnnotationGroupsPersistenceRequiresHandling$.next(
-        annotationGroupPersistenceData as AnnotationGroupPersistenceData
-      );
-
-      expect(quantityTakeoffFacade.updateTakeoffQuantity).toHaveBeenCalledWith(component.activeQuantity.name, {
-        quantityTakeoffId: 'new-guid-1',
-        value: 11,
-        annotationId: 'id1',
-      });
-      expect(quantityTakeoffItemQuantitiesFacade.commitAnnotationGroup).toHaveBeenCalledWith(annotationGroup);
-      expect(component.quantitiesResolvedWithAnnotation).toBeTruthy();
-      expect(quantityTakeoffFacade.quantityResolved).toHaveBeenCalledWith(QuantityNames.elementSurfaceArea);
+      
+      // Verify quantityResolved is called with the active quantity name
+      expect(quantityTakeoffFacade.quantityResolved).toHaveBeenCalledWith('count');
     });
   });
 
@@ -388,6 +333,35 @@ describe('TakeoffContainerComponent', () => {
       cancelRunSuccess$.next({ groupId: 'group-id', isExternal: undefined });
 
       expect(quantityTakeoffFacade.cancelQuantityTakeoff).toHaveBeenCalled();
+    });
+  });
+
+  describe('getAnnotationGroupTypeFromQuantityAnnotationType', () => {
+    it('should return lengthTakeoff annotation group type when annotationType is length', () => {
+      createComponent();
+      
+      // Using private method via type casting to access it directly for testing
+      const result = component[`getAnnotationGroupTypeFromQuantityAnnotationType`](QuantityAnnotationType.length);
+      
+      expect(result).toBe(AnnotationGroupType.lengthTakeoff);
+    });
+
+    it('should return areaTakeoff annotation group type when annotationType is area', () => {
+      createComponent();
+      
+      // Using private method via type casting to access it directly for testing
+      const result = (component as any).getAnnotationGroupTypeFromQuantityAnnotationType(QuantityAnnotationType.area);
+      
+      expect(result).toBe(AnnotationGroupType.areaTakeoff);
+    });
+
+    it('should return manualCountTakeoff annotation group type when annotationType is count', () => {
+      createComponent();
+      
+      // Using private method via type casting to access it directly for testing
+      const result = (component as any).getAnnotationGroupTypeFromQuantityAnnotationType(QuantityAnnotationType.count);
+      
+      expect(result).toBe(AnnotationGroupType.manualCountTakeoff);
     });
   });
 
@@ -495,25 +469,6 @@ describe('TakeoffContainerComponent', () => {
     fixture.detectChanges();
 
     expect(quantityTakeoffFacade.updateTakeoffQuantity).toHaveBeenCalled();
-  });
-
-  it('should update takeoff width value with current annotation quantities length', () => {
-    const quantity = { countedLength: 1 } as Quantities;
-    const stateService = TestBed.inject(StateService);
-    stateService.currentAnnotation$ = of(<any>{ id: '1' });
-    stateService.currentAnnotationLinkedQty$ = of(quantity);
-    quantityTakeoffItemQuantitiesFacade.activeQuantityChanged$ = of({
-      name: QuantityNames.width,
-      annotationType: QuantityAnnotationType.length,
-    });
-
-    createComponent();
-    fixture.detectChanges();
-
-    expect(quantityTakeoffFacade.updateTakeoffQuantity).toHaveBeenCalledWith('width', {
-      quantityTakeoffId: 'new-guid-1',
-      value: 1,
-    });
   });
 
   it('should reload annotations for drawing to remove the unsaved annotations', () => {

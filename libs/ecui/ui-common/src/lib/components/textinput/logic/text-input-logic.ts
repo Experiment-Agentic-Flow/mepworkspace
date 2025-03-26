@@ -22,7 +22,6 @@ export class TextInputLogic extends BaseInputLogic {
   constructor(
     logicMode: TextInputLogicMode = TextInputLogicMode.Text,
     floatingPointFormat: string = '',
-    // tslint:disable-next-line: no-unnecessary-initializer
     numberFormatterParser: NumberFormatterParser | undefined = undefined,
     public errorStateChanged?: (inErrorState: boolean) => void
   ) {

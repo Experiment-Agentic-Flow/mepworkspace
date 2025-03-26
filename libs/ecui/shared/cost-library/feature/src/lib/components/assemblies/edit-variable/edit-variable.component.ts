@@ -9,7 +9,6 @@ import { TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { DataType, SimpleColumnInfo } from '@hcworkspace/ecui/utils-common-model';
 
 @Component({
-  // tslint:disable-next-line: component-selector
     selector: 'edit-variable',
     templateUrl: './edit-variable.component.html',
     styleUrls: ['./edit-variable.component.scss'],

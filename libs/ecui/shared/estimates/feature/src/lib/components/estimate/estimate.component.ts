@@ -214,7 +214,6 @@ export enum PtbItemNames {
 
 // = Old TWINE's PageComponent
 @Component({
-  // tslint:disable-next-line: component-selector
   selector: "twine-estimate",
   templateUrl: "./estimate.component.html",
   styleUrls: ["./estimate.component.css"],
@@ -385,7 +384,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   ];
 
   // Helpers
-  // tslint:disable: member-ordering
   readonly chipHelper: ChipHelper = new ChipHelper(this.viewState);
   readonly panelToolbarHelper: PanelToolbarHelper = new PanelToolbarHelper(this.createPanelToolbarItems());
   readonly toolbarHelper: ToolbarHelper = new ToolbarHelper(this.translation, this.toolbarItems);
@@ -412,7 +410,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   // Alias so can be refereneces by angular HTML
-  // tslint:disable-next-line: member-ordering
   public createGroupOrSortHeadingTotals = EstimateViewSortOrGroup.createGroupOrSortHeadingTotals;
   private changesLoaded = false;
   isCanvasTabOpening = false;
@@ -2190,7 +2187,6 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   // Item exclusion for print/export
-  // tslint:disable-next-line: member-ordering
   private readonly totalFunctors = {
     itemExcludedFunc: (dataItem: TotalsPageRowItem): boolean => dataItem.excludeFromReports,
     beforePrintFunc: (dataItem: TotalsPageRowItem): void => {

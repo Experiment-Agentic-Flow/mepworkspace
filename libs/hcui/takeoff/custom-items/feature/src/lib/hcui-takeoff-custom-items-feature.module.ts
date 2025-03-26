@@ -54,4 +54,4 @@ import { HcuiWbsFeatureModule, WbsSelectComponent } from '@hcworkspace/hcui/wbs/
   ],
   exports: [CustomItemsTakeoffSearchComponent, CustomItemGridComponent, CustomItemsTakeoffPanelComponent],
 })
-export class HcuiTakeoffCustomItemsFeatureModule {}
+export class HcuiTakeoffCustomItemsFeatureModule { }

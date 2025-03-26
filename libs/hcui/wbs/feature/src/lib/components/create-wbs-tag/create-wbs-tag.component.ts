@@ -9,6 +9,8 @@ import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { Guid } from 'guid-typescript';
+import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'mep-create-wbs-tag',
@@ -22,6 +24,7 @@ import { Guid } from 'guid-typescript';
     NgSelectModule,
     ReactiveFormsModule,
     SharedLegacyUiModule,
+    SharedUserInterfaceMepSpinnerModule,
   ],
   templateUrl: './create-wbs-tag.component.html',
   styleUrl: './create-wbs-tag.component.scss',
@@ -35,10 +38,15 @@ export class CreateWbsTagComponent {
   currentBreakdown: { categoryId: string; name: string };
   availableBreakdowns: { categoryId: string; name: string }[] = [];
   onSubmit = false;
+  isBusy = false;
   visible = input<boolean>(false);
   canDestroyPopup = output();
+  isSimpleMode = input<boolean>(false);
 
-  constructor(private formBuilder: FormBuilder, private translocoService: TranslocoService) {
+  constructor(
+    private formBuilder: FormBuilder,
+    private translocoService: TranslocoService
+  ) {
     this.newWbsTagForm = this.formBuilder.group({
       tagName: ['', [Validators.required, this.whitespaceValidator, this.wbsAlreadyExists.bind(this)]],
     });
@@ -57,10 +65,15 @@ export class CreateWbsTagComponent {
         this.currentBreakdown = this.availableBreakdowns.find((breakdown) => breakdown.categoryId === categoryId);
       }
     });
+
+    this.wbsFacade.createNodeSuccess$.pipe(takeUntilDestroyed()).subscribe((_) => {
+      this.closePopUp();
+    });
   }
 
   closePopUp() {
     this.onSubmit = false;
+    this.isBusy = false;
     this.wbsFacade.categoryWbsTagId.set('');
     this.currentBreakdown = null;
     this.newWbsTagForm.reset();
@@ -82,6 +95,7 @@ export class CreateWbsTagComponent {
       this.onShown();
       return;
     }
+    this.isBusy = true;
 
     const wbsNode: WbsNode = {
       id: Guid.create().toString(),
@@ -91,7 +105,6 @@ export class CreateWbsTagComponent {
       deleted: false,
     };
     this.wbsFacade.createNode(wbsNode);
-    this.closePopUp();
   }
 
   private getTranslatedWbsTreeName(wbsTreeName: string): string {
@@ -104,11 +117,12 @@ export class CreateWbsTagComponent {
   }
 
   private wbsAlreadyExists(control: AbstractControl) {
-    const wbsTagNamesForCurrentTree = this.wbsFacade.wbsNodes()
+    const wbsTagNamesForCurrentTree = this.wbsFacade
+      .wbsNodes()
       .filter((tag) => tag.treeId === this.currentBreakdown?.categoryId)
       .map((tag) => tag.nodeName);
 
     const tagName = control?.value?.trim();
-    return (wbsTagNamesForCurrentTree.includes(tagName) ? { existingWbs: true } : null);
+    return wbsTagNamesForCurrentTree.includes(tagName) ? { existingWbs: true } : null;
   }
 }

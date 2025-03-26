@@ -449,7 +449,6 @@ export class EditMarkupComponent implements OnInit, OnChanges, AfterViewChecked 
     if (typeEntry) {
       const fieldName = FieldPath.nameof<TotalsPageItem>('calcType');
       this.selectedCalcType = typeEntry;
-      // tslint:disable-next-line: radix
       const newCalcType = parseInt(typeEntry.id);
       this.onChange(fieldName, newCalcType);
     }

@@ -44,7 +44,6 @@ import { DataEntryInfo, DataEntryLogic } from '../data-entry/data-entry-logic';
 @Component({
   // Below [] is required as attribute directive for the component to be used as table row, and isn"t in other cases.
   // See https://angular.io/guide/attribute-directives
-  // tslint:disable-next-line: component-selector
   selector: 'item-form-item-row',
   templateUrl: './item-form-item-row.component.html',
   styleUrls: ['./item-form-item-row.component.css'],
@@ -158,7 +157,6 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
 
     if (!this.updated$) return;
 
-    // tslint:disable-next-line: deprecation
     this._updatedSubscription = this.updated$.subscribe(
       update => {
         if (update.item === this.item) {
@@ -547,7 +545,6 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
       this.itemService
         .add(values)
         .pipe(takeUntil(this.unsubscribe))
-        // tslint:disable-next-line: deprecation
         .subscribe(
           itemReturned => {
             const idFieldName = nameof<Item>('id');
@@ -622,7 +619,6 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     // replace works for existing ones, use add for new ones
     patch.replace(fieldName, newValue);
     if (this.itemService) {
-      // tslint:disable-next-line: deprecation
       this.itemService.update(itemId, patch).subscribe(
         () => {
           //console.log("itemService patch succeeded: " + JSON.stringify(patch));
@@ -914,7 +910,6 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
         patch.add(costPath, costs);
       });
 
-      // tslint:disable-next-line: deprecation
       this.itemService.update(this.item.id, patch).subscribe(
         () => {
           //console.log("itemService patch succeeded: " + JSON.stringify(patch));
@@ -993,7 +988,6 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
         }
       });
 
-      // tslint:disable-next-line: deprecation
       this.itemService.update(this.item.id, patch).subscribe(
         () => {
           //console.log("itemService patch succeeded: " + JSON.stringify(patch));
