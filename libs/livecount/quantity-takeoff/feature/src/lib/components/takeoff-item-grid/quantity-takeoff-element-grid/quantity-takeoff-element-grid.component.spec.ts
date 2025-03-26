@@ -151,7 +151,7 @@ describe('TakeoffElementGridComponent', () => {
         deselectAll: jest.fn(),
         deselectRows: jest.fn(),
         getScrollable: jest.fn(() => ({
-          scrollTo: jest.fn()
+          scrollTo: jest.fn(),
         })),
       },
       dataSource: new DataSource({
@@ -251,183 +251,146 @@ describe('TakeoffElementGridComponent', () => {
 
   describe('onGridRowSelectionChange', () => {
     let rowSelectedSpy: jest.SpyInstance;
+    const itemsMock = jest.fn();
+    const selectionEventComponentMock = {
+      getDataSource: () => ({ items: itemsMock }),
+    };
+    let event;
+  
     beforeEach(() => {
       rowSelectedSpy = jest.spyOn(TestBed.inject(QuantityTakeoffManagerFacade), 'rowSelected');
       rowSelectedSpy.mockClear();
+      event = {
+        selectedRowsData: [],
+        currentDeselectedRowKeys: [],
+        component: selectionEventComponentMock,
+      };
     });
-
+  
     it('should update the selected row data on change', () => {
       createComponent();
       component.isRowSelected = true;
       fixture.detectChanges();
-
-      let row = {
+  
+      const row = {
         id: '1',
         itemDescription: 'item',
         itemType: QuantityTakeoffItemType.other,
         origin: OriginType.manual,
         estimateId: '1',
       };
-
-      const mockDataSource = {
-        items: jest.fn().mockReturnValue([row]),
-      };
-
-      const event = {
-        selectedRowsData: [row],
-        component: {
-          getDataSource: jest.fn().mockReturnValue(mockDataSource)
-        }
-      };
-
-      component.gridOptions.onSelectionChanged(event as any);
-
+  
+      itemsMock.mockReturnValue([row]);
+      event.selectedRowsData = [row];
+  
+      component.gridOptions.onSelectionChanged(event);
+  
       expect(rowSelectedSpy).toHaveBeenCalledWith(row);
       expect(component.isRowSelected).toBeFalsy();
     });
-
+  
     it('should not update selectedRow, if the isRowSelected is set to false', () => {
       createComponent();
       component.isRowSelected = false;
       fixture.detectChanges();
-      component.gridOptions.onSelectionChanged({ selectedRowsData: undefined } as any);
+  
+      component.gridOptions.onSelectionChanged(event);
+  
       expect(rowSelectedSpy).toHaveBeenCalledTimes(0);
     });
-
+  
     it('should update the selected row data on change if the row is deselected', () => {
       createComponent();
       component.isRowSelected = false;
       component.isItemRowSelected = false;
       fixture.detectChanges();
-      
-      let row = {
+  
+      const row = {
         id: '1',
         itemDescription: 'item',
         itemType: QuantityTakeoffItemType.other,
         origin: OriginType.manual,
         estimateId: '1',
       };
-
-      const mockDataSource = {
-        items: jest.fn().mockReturnValue([row]),
-      };
-
-      const event = {
-        selectedRowsData: [],
-        currentDeselectedRowKeys: [row.id],
-        component: {
-          getDataSource: jest.fn().mockReturnValue(mockDataSource)
-        }
-      };
-
-      component.gridOptions.onSelectionChanged(event as any);
-      
+  
+      itemsMock.mockReturnValue([row]);
+      event.currentDeselectedRowKeys = [row.id];
+  
+      component.gridOptions.onSelectionChanged(event);
+  
       expect(rowSelectedSpy).toHaveBeenCalledWith(undefined);
       expect(component.isRowSelected).toBeFalsy();
     });
-
+  
     it('should not update the selected row data on change if doNotTriggerOnSelectionChanged is set to true', () => {
       createComponent();
       component.isRowSelected = false;
       component.isItemRowSelected = false;
       component.doNotTriggerOnSelectionChanged = true;
       fixture.detectChanges();
-      let row = {
+  
+      const row = {
         id: '1',
         itemDescription: 'item',
         itemType: QuantityTakeoffItemType.other,
         origin: OriginType.manual,
         estimateId: '1',
       };
-
-      // Simulate row deselection event
-      const event = {
-        selectedRowsData: [],
-        currentDeselectedRowKeys: [row.id],
-      };
-      component.gridOptions.onSelectionChanged(event as any);
+  
+      event.currentDeselectedRowKeys = [row.id];
+  
+      component.gridOptions.onSelectionChanged(event);
+  
       expect(rowSelectedSpy).not.toHaveBeenCalled();
     });
+  
     it('should emit isOnlyRemainingChild as true when only one item exists in the data source', () => {
       createComponent();
       component.isRowSelected = true;
       fixture.detectChanges();
-      
-      const mockDataSource = {
-        items: jest.fn().mockReturnValue([{ id: '1', parentId: 'parent' }]),
-      };
-    
-      const mockGridInstance = {
-        getDataSource: jest.fn().mockReturnValue(mockDataSource),
-      };
-    
+  
+      itemsMock.mockReturnValue([{ id: '1', parentId: 'parent' }]);
+      event.selectedRowsData = [{ id: '1', parentId: 'parent' }];
+  
       const childDeletionStatusSpy = jest.spyOn(component.childDeletionStatus, 'emit');
-    
-      const event = {
-        component: mockGridInstance,
-        selectedRowsData: [{ id: '1', parentId: 'parent' }],
-      };
-    
-      component.gridOptions.onSelectionChanged(event as any);
-      fixture.detectChanges(); 
-      
+  
+      component.gridOptions.onSelectionChanged(event);
+      fixture.detectChanges();
+  
       expect(component.isOnlyRemainingChild).toBe(true);
       expect(childDeletionStatusSpy).toHaveBeenCalledWith(true);
     });
-    
-
-    it('should emit isOnlyRemainingChild as false when multiple items exist in the data source', () => {
   
+    it('should emit isOnlyRemainingChild as false when multiple items exist in the data source', () => {
       createComponent();
       component.isRowSelected = true;
       fixture.detectChanges();
-      
-      const mockDataSource = {
-        items: jest.fn().mockReturnValue([
-          { id: '1', parentId: 'parent' },
-          { id: '2', parentId: 'parent' }
-        ]),
-      };
-      
-      const mockGridInstance = {
-        getDataSource: jest.fn().mockReturnValue(mockDataSource),
-      };
+  
+      itemsMock.mockReturnValue([
+        { id: '1', parentId: 'parent' },
+        { id: '2', parentId: 'parent' },
+      ]);
+      event.selectedRowsData = [{ id: '1', parentId: 'parent' }];
   
       const childDeletionStatusSpy = jest.spyOn(component.childDeletionStatus, 'emit');
-
-      const event = {
-        component: mockGridInstance,
-        selectedRowsData: [{ id: '1', parentId: 'parent' }],
-      };
-      
-      component.gridOptions.onSelectionChanged(event as any);
-    
+  
+      component.gridOptions.onSelectionChanged(event);
+  
       expect(component.isOnlyRemainingChild).toBe(false);
       expect(childDeletionStatusSpy).toHaveBeenCalledWith(false);
     });
-   
+  
     it('should emit childDeletionStatus when selection changes with empty selectedRowsData array', () => {
-
       createComponent();
       component.isRowSelected = true;
       fixture.detectChanges();
+  
+      itemsMock.mockReturnValue([{ id: '1', parentId: 'parent' }]);
+  
       const childDeletionStatusSpy = jest.spyOn(component.childDeletionStatus, 'emit');
-
-      const mockDataSource = {
-        items: jest.fn().mockReturnValue([
-          { id: '1', parentId: 'parent' }
-        ])
-      };
-
-      const event = {
-        selectedRowsData: [],
-        component: {
-          getDataSource: jest.fn().mockReturnValue(mockDataSource)
-        }
-      };
-
-      component.gridOptions.onSelectionChanged(event as any);
-
+  
+      component.gridOptions.onSelectionChanged(event);
+  
       expect(childDeletionStatusSpy).toHaveBeenCalledWith(true);
       expect(component.isOnlyRemainingChild).toBe(true);
     });
@@ -582,7 +545,7 @@ describe('TakeoffElementGridComponent', () => {
     } as any;
     component.ngOnChanges({ gridState: { currentValue: component.gridState, previousValue: null } });
     expect(component.gridState).toEqual(component.gridState);
-    expect(component.elementGrid.dxGrid.instance.state).toHaveBeenCalledWith(component.gridState);    
+    expect(component.elementGrid.dxGrid.instance.state).toHaveBeenCalledWith(component.gridState);
   });
 
   describe('scrollLeft', () => {
@@ -591,7 +554,9 @@ describe('TakeoffElementGridComponent', () => {
       fixture.detectChanges();
       component.scrollLeft = 10;
       const scrollSpy = jest.fn();
-      jest.spyOn(component.elementGrid.dxGrid.instance, 'getScrollable').mockReturnValueOnce({ scrollTo: scrollSpy } as any)
+      jest
+        .spyOn(component.elementGrid.dxGrid.instance, 'getScrollable')
+        .mockReturnValueOnce({ scrollTo: scrollSpy } as any);
 
       component.elementGrid.gridOptions.onContentReady({} as any);
 
