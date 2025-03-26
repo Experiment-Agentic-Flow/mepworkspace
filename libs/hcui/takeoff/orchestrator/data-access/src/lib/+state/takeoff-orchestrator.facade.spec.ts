@@ -196,4 +196,20 @@ describe('Service: TakeoffOrchestrator', () => {
     subject.updateScaleInformation$.subscribe((result) => emits.push(result));
     expect(emits[0]).toEqual(true);
   });
+
+  it('updateTakeoffByScaleChange() should dispatch an updateTakeoffByScaleChange() action', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jest.fn(() => 'dispatch');
+    const subject = TestBed.inject(TakeoffOrchestratorFacade);
+    const drawingId = 'drawingId';
+    const scaleMultiplierRatio = 1;
+
+    const updateByScale = {drawingId, scaleMultiplierRatio};
+
+    subject.updateTakeoffByScaleChange(updateByScale);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      TakeoffOrchestratorActions.updateTakeoffByScaleChange({updateByScaleChange: updateByScale})
+    );
+  });
 });

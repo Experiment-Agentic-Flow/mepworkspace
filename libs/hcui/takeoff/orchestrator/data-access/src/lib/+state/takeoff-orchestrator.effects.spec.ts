@@ -1064,4 +1064,141 @@ describe('TakeoffOrchestratorEffects', () => {
       expect(toastService.error).toHaveBeenCalledWith(message);
     });
   });
+
+  it('should start hub, handle "UpdateByScaleChangeCompleted" event and dispatch updateTakeoffByScaleChangeSuccess action', () => {
+    const updateInformation = {
+      success: true,
+      drawingId: 'drawingId',
+    };
+
+    const hub: any = {
+      on: jest.fn(),
+    };
+
+    hub.on.mockImplementation((eventName) => {
+      if (eventName === 'UpdateByScaleChangeCompleted') {
+        return of(updateInformation);
+      } else {
+        return EMPTY;
+      }
+    });
+
+    jest.spyOn(ngrxSignalr, 'switchMapHubToAction').mockImplementation(((callback) => {
+      const result = callback({ hub });
+      return () => result;
+    }) as any);
+    jest.spyOn(ngrxSignalr, 'startSignalRHub').mockImplementation(((_hub: ISignalRHub) => {
+      return {
+        type: 'fake-startSignalRHub',
+        hub: _hub,
+      };
+    }) as any);
+
+    actions$ = hot('a|', {
+      a: signalrHubUnstarted,
+    });
+
+    const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
+
+    expect(takeoffOrchestratorEffect.listenToTakeoffEvents$).toBeObservable(
+      hot('(ab|)', {
+        a: TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess({
+          updateInformation: updateInformation,
+        }),
+        b: { type: 'fake-startSignalRHub', hub },
+      })
+    );
+  });
+
+  it('should start hub, handle "UpdateByScaleChangeError" event and dispatch updateTakeoffByScaleChangeFailed action', () => {
+    const updateErrorInformation: {
+      errorMessage?: string;
+    } = {
+      errorMessage: 'Error message',
+    };
+
+    const hub: any = {
+      on: jest.fn(),
+    };
+
+    hub.on.mockImplementation((eventName) => {
+      if (eventName === 'UpdateByScaleChangeError') {
+        return of(updateErrorInformation);
+      } else {
+        return EMPTY;
+      }
+    });
+
+    jest.spyOn(ngrxSignalr, 'switchMapHubToAction').mockImplementation(((callback) => {
+      const result = callback({ hub });
+      return () => result;
+    }) as any);
+    jest.spyOn(ngrxSignalr, 'startSignalRHub').mockImplementation(((_hub: ISignalRHub) => {
+      return {
+        type: 'fake-startSignalRHub',
+        hub: _hub,
+      };
+    }) as any);
+
+    actions$ = hot('a|', {
+      a: signalrHubUnstarted,
+    });
+
+    const takeoffOrchestratorEffect = TestBed.inject(TakeoffOrchestratorEffects);
+
+    expect(takeoffOrchestratorEffect.listenToTakeoffEvents$).toBeObservable(
+      hot('(ab|)', {
+        a: TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed(
+           { errorMessage: updateErrorInformation.errorMessage },
+        ),
+        b: { type: 'fake-startSignalRHub', hub },
+      })
+    );
+  });
+
+  describe('updateTakeoffByScaleChange$', () => {
+    it('should call updateTakeoffByScaleChange() method', () => {
+      const updateByScaleChange = {
+        drawingId: 'drawingId',
+        scaleMultiplierRatio: 1,
+      };
+
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.updateTakeoffByScaleChange({ updateByScaleChange }),
+      });
+
+      const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
+      const serviceSpy = jest.spyOn(takeoffOrchestratorService, 'updateTakeoffByScaleChange').mockReturnValue(of(<any>{}));
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      expect(effect.updateTakeoffByScaleChange$).toBeObservable(cold(''));
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+      expect(serviceSpy).toHaveBeenCalledWith(updateByScaleChange);
+    });
+
+    it('should dispatch updateTakeoffByScaleChangeFailed when there is an error thrown by takeoffOrchestratorService.updateTakeoffByScaleChange()', () => {
+      const updateByScaleChange = {
+        drawingId: 'drawingId',
+        scaleMultiplierRatio: 1,
+      };
+
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorActions.updateTakeoffByScaleChange({ updateByScaleChange }),
+      });
+
+      const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
+      const error = { errorMessage: 'Server error' };
+      const serviceSpy = jest.spyOn(takeoffOrchestratorService, 'updateTakeoffByScaleChange').mockReturnValue(throwError(error));
+
+      const effect = TestBed.inject(TakeoffOrchestratorEffects);
+
+      expect(effect.updateTakeoffByScaleChange$).toBeObservable(
+        hot('a', {
+          a: TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({errorMessage:error}),
+        })
+      );
+      expect(serviceSpy).toHaveBeenCalledTimes(1);
+    });
+  });
 });

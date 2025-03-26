@@ -114,6 +114,8 @@ import { Message, MultiWindowModule, MultiWindowService } from 'ngx-multi-window
 import { BehaviorSubject, EMPTY, Observable, Subject, firstValueFrom, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { MainGraphicalTakeoffComponent } from './main-graphical-takeoff.component';
+import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('MainGraphicalTakeoffComponent', () => {
   let annotationLayersApi: AnnotationLayersApi;
@@ -138,6 +140,8 @@ describe('MainGraphicalTakeoffComponent', () => {
   let stylesFacade: StylesFacade;
   let symbolPointsApi: SymbolPointsApi;
   let toastService: MepToastService;
+  let takeoffOrchestratorApi: TakeoffOrchestratorApi;
+  let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(() => {
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
@@ -401,6 +405,14 @@ describe('MainGraphicalTakeoffComponent', () => {
         } as KeyboardShortcutData;
       });
 
+      featureFlagsApi = MockService(FeatureFlagsApi, {
+        getFlagStatus: () => signal(false),
+      });
+
+      takeoffOrchestratorApi = MockService(TakeoffOrchestratorApi, {
+        updateTakeoffByScaleChange:  jest.fn(),
+      });
+
     @Directive({
       selector: '[mepSpinner]',
       standalone: false,
@@ -490,6 +502,8 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: Store, useValue: { select: () => EMPTY, dispatch: () => {}, pipe: () => {} } },
         { provide: StylesFacade, useValue: stylesFacade },
         { provide: SymbolPointsApi, useValue: symbolPointsApi },
+        { provide: TakeoffOrchestratorApi, useValue: takeoffOrchestratorApi },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
       ],
     }).compileComponents();
   });
@@ -1019,6 +1033,42 @@ describe('MainGraphicalTakeoffComponent', () => {
           component.onScaleChanged(<any>{ id: 'test-scale' });
 
           expect(drawingsApi.setScaleOnDrawing).toHaveBeenCalled();
+        });
+
+        it('should call updateTakeoffByScaleChange when isScaleChangeEnabled is true', () => {
+          const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+          jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+            if (flag === 'TruEst_DEV_ScaleChange') {
+              return signal(true);
+            }
+            return signal(false);
+          });
+
+          createComponent();
+          component.activeDrawing = <any>{ id: 'drawing1' };
+          jest.spyOn(takeoffOrchestratorApi, 'updateTakeoffByScaleChange');
+
+          component.onScaleChanged(<any>{ id: 'test-scale' });
+
+          expect(takeoffOrchestratorApi.updateTakeoffByScaleChange).toHaveBeenCalled();
+        });
+
+        it('should NOT call updateTakeoffByScaleChange when isScaleChangeEnabled is false', () => {
+          const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+          jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+            if (flag === 'TruEst_DEV_ScaleChange') {
+              return signal(false);
+            }
+            return signal(false);
+          });
+          
+          createComponent();
+          component.activeDrawing = <any>{ id: 'drawing1' };
+          jest.spyOn(takeoffOrchestratorApi, 'updateTakeoffByScaleChange');
+
+          component.onScaleChanged(<any>{ id: 'test-scale' });
+
+          expect(takeoffOrchestratorApi.updateTakeoffByScaleChange).not.toHaveBeenCalled();
         });
       });
 

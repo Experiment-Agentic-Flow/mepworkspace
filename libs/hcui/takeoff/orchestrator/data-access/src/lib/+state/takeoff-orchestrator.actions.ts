@@ -137,6 +137,25 @@ export const updateScaleFailure = createAction(
   props<{ message: any }>()
 );
 
+export const updateTakeoffByScaleChange = createAction(
+  '[TakeoffOrchestrator] Update Takeoff By Scale Change',
+  props<{ updateByScaleChange: { drawingId: string; scaleMultiplierRatio: number; } }>()
+);
+
+export const updateTakeoffByScaleChangeSuccess = createAction(
+  '[TakeoffOrchestrator] Update Takeoff By Scale Change Success',
+  props<{
+    updateInformation: {
+      drawingId: string;
+    };
+  }>()
+);
+
+export const updateTakeoffByScaleChangeFailed = createAction(
+  '[TakeoffOrchestrator] Update Takeoff By Scale Change Failed',
+  props<{ errorMessage: any }>()
+);
+
 export const updateScaleCompleted = createAction('[TakeoffOrchestrator] Update Estimate Line Items Scale Completed');
 
 const takeoffOrchestratorActions = union({
@@ -160,6 +179,9 @@ const takeoffOrchestratorActions = union({
   updateScaleSuccess,
   updateScaleFailure,
   updateScaleCompleted,
+  updateTakeoffByScaleChange,
+  updateTakeoffByScaleChangeSuccess,
+  updateTakeoffByScaleChangeFailed
 });
 
 export type TakeoffOrchestratorActions = typeof takeoffOrchestratorActions;
