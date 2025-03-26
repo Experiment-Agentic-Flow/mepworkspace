@@ -121,12 +121,17 @@ export class EstimateDataService {
     );
   }
 
-  copyEstimate(estimateId: string, customerForestId?: string): Observable<void> {
+  copyEstimate(estimate: Estimate, customerForestId?: string): Observable<void> {
     const request = {
       transactionId: Guid.create().toString(),
+      isNewProject: false,
       correlationId: Guid.create().toString(),
-      estimateId: estimateId,
+      templateEstimateId: estimate.id,
+      newEstimate: { name: estimate.name, industry: estimate.industry, region: estimate.region } as Estimate,
       customerForestId: customerForestId,
+      options: {
+        withTakeoffs: true,
+      },
     };
 
     return this.httpClient.post<void>(`${this.estimateDataURI}/estimateorchestrator/copy`, request);

@@ -187,7 +187,6 @@ describe('EstimateItem', () => {
         subject.description = undefined;
         const dto = subject.toDto(true);
 
-        // tslint:disable-next-line: prefer-const
         let dtoExpected;
         expect(subject.description).toEqual(dtoExpected);
 

@@ -22,6 +22,7 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { TakeoffItemGridConfig } from '../configuration/takeoff-item-grid-config';
 import { Scrollable } from 'devextreme/common';
+import { clearSelectedAnnotation } from '../../../constants/constants';
 
 describe('TakeoffElementGridComponent', () => {
   let component: TakeoffElementGridComponent;
@@ -30,18 +31,21 @@ describe('TakeoffElementGridComponent', () => {
   let quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade;
   let stateService: StateService;
 
-  const takeoffManagerFacade = MockService(QuantityTakeoffManagerFacade, {
-    columnOptions$: EMPTY,
-    rowSelected: () => {
-      return of(undefined);
-    },
-    selectedRowItem$: of({
+  const takeoffManagerFacade = MockService<QuantityTakeoffManagerFacade>(QuantityTakeoffManagerFacade);
+  
+  beforeEach(() => {
+    // Set properties after creation
+    (takeoffManagerFacade as any).selectedRowItem$ = of({
       id: '1',
       itemDescription: 'item',
       itemType: QuantityTakeoffItemType.other,
       estimateId: '1',
       origin: OriginType.manual,
-    }),
+    });
+    
+    takeoffManagerFacade.rowSelected = jest.fn().mockImplementation(() => {
+      return of(undefined);
+    });
   });
 
   const columnDefinitionsStub = MockService(TakeoffItemGridColumnDefinition, {
@@ -427,13 +431,12 @@ describe('TakeoffElementGridComponent', () => {
       fixture.detectChanges();
 
       const emitterSpy = jest.spyOn(component.selectedTakeoffId, 'emit');
-      let gridConfig = TestBed.inject(TakeoffItemGridConfig);
 
       component.onCellClick({
         column: { name: 'count' },
         data: { count: { annotationId: '1234' } },
       } as any);
-      expect(emitterSpy).toHaveBeenCalledWith(gridConfig.clearSelectedAnnotation);
+      expect(emitterSpy).toHaveBeenCalledWith(clearSelectedAnnotation);
     });
   });
 

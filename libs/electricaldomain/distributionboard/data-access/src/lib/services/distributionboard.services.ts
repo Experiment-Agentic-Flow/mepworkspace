@@ -16,7 +16,7 @@ export class DistributionBoardService {
 
     getDbOptions(projectId: string, dbId: string): Observable<DistributionBoardEntity> {
         console.log('%cGetDBOptions URL:', 'background: black; color: Orange');
-        var url = `${this.env.distributionBoardLogic_URI}/${DB_ENDPOINT}/${projectId}/${dbId}`;
+        const url = `${this.env.distributionBoardLogic_URI}/${DB_ENDPOINT}/${projectId}/${dbId}`;
         console.log(url);
 
         let lang = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
@@ -25,7 +25,7 @@ export class DistributionBoardService {
 
     getDbOptionsWithCurrentState(projectId: string, dbId: string, currentState: ViewDistributionBoard): Observable<DistributionBoardEntity> {
         console.log('%cGetDBOptionsWithCurrentState URL:', 'background: black; color: Orange');
-        var url = `${this.env.distributionBoardLogic_URI}/${DB_ENDPOINT}/${projectId}/${dbId}`;
+        const url = `${this.env.distributionBoardLogic_URI}/${DB_ENDPOINT}/${projectId}/${dbId}`;
         console.log(url);
 
         let lang = this.translocoService.getActiveLang() ?? this.translocoService.getDefaultLang();
@@ -34,7 +34,7 @@ export class DistributionBoardService {
 
     applyDbChanges(projectId: string, dbId: string, proposedState: ViewDistributionBoard): Observable<ApplyResponse> {
         console.log('%cApplyDBChanges URL:', 'background: black; color: Orange');
-        var url = `${this.env.distributionBoardLogic_URI}/${DB_ENDPOINT}/apply/${projectId}/${dbId}`;
+        const url = `${this.env.distributionBoardLogic_URI}/${DB_ENDPOINT}/apply/${projectId}/${dbId}`;
         console.log(url);
         return this.httpClient.post<ApplyResponse>(url, proposedState);
     }

@@ -1038,7 +1038,7 @@ describe('ContentListItemsGridComponent', () => {
     };
     it('should show a "compact" view when editing of list items is enabled', () => {
       initializeComponent(false);
-      component.selectedListId = 'listId';
+      component.selectedListId.set('listId');
       component.listItemOptions.isCreateItemEnabled = signal(true);
       fixture.detectChanges();
       const mepGridElement = mepGridElementQuery();
@@ -1048,7 +1048,7 @@ describe('ContentListItemsGridComponent', () => {
 
     it('should show a "list" view when editing of list items is disabled', () => {
       initializeComponent(false);
-      component.selectedListId = 'listId';
+      component.selectedListId.set('listId');
       component.listItemOptions.isCreateItemEnabled = signal(false);
       fixture.detectChanges();
       const mepGridElement = mepGridElementQuery();

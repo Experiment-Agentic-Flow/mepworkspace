@@ -114,13 +114,11 @@ describe(InnerFilterComponent.name, () => {
       expect(component.filterSource.foundItems.length).toBe(3);
 
       const helper = new TestHelper(fixture.debugElement);
-      // tslint:disable-next-line: no-unused-expression
       helper.mustHaveIds["clearsearch"];
 
       component.clearSearch();
       fixture.detectChanges();
       expect(component.filterSource.foundItems.length).toBe(component.filterSource.source.length);
-      // tslint:disable-next-line: no-unused-expression
       helper.cantHaveIds["clearsearch"];
 
       component.input = "X";
