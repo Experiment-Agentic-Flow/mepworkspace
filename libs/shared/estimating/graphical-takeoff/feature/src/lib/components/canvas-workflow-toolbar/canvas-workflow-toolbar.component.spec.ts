@@ -1,34 +1,34 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { ToolbarButtonData, ToolbarButtonsComponent } from '../toolbar-buttons/toolbar-buttons.component';
-import { CanvasNavigationToolbarComponent } from './canvas-navigation-toolbar.component';
-import { NavigationToolbarButtonsConfig } from './navigation-toolbar-buttons.config';
+import { CanvasWorkflowToolbarComponent } from './canvas-workflow-toolbar.component';
+import { WorkflowToolbarButtonsConfig } from './workflow-toolbar-buttons.config';
 
-describe('CanvasNavigationToolbarComponent', () => {
-  let component: CanvasNavigationToolbarComponent;
-  let fixture: ComponentFixture<CanvasNavigationToolbarComponent>;
+describe('CanvasWorkflowToolbarComponent', () => {
+  let component: CanvasWorkflowToolbarComponent;
+  let fixture: ComponentFixture<CanvasWorkflowToolbarComponent>;
 
-  let navigationToolbarButtonsConfig: NavigationToolbarButtonsConfig;
+  let featureFlagsApi: FeatureFlagsApi;
+  let workflowToolbarButtonsConfig: WorkflowToolbarButtonsConfig;
 
   beforeEach(async () => {
-    navigationToolbarButtonsConfig = MockService(NavigationToolbarButtonsConfig, {
-      annotationFiltersPanel: { dataTestId: 'annotationFiltersPanel' } as ToolbarButtonData,
-      drawingsPanel: { dataTestId: 'drawingsPanel' } as ToolbarButtonData,
-      viewsPanel: { dataTestId: 'viewsPanel' } as ToolbarButtonData,
-      actualSize: { dataTestId: 'actualSize' } as ToolbarButtonData,
-      fitToWindow: { dataTestId: 'fitToWindow' } as ToolbarButtonData,
-      pan: { dataTestId: 'pan' } as ToolbarButtonData,
-      rotateDrawingLeft: { dataTestId: 'rotateDrawingLeft' } as ToolbarButtonData,
-      rotateDrawingRight: { dataTestId: 'rotateDrawingRight' } as ToolbarButtonData,
-      select: { dataTestId: 'select' } as ToolbarButtonData,
-      zoomIn: { dataTestId: 'zoomIn' } as ToolbarButtonData,
-      zoomOut: { dataTestId: 'zoomOut' } as ToolbarButtonData,
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: jest.fn().mockReturnValue(signal(true)),
     });
-    spyOnAllFunctions(navigationToolbarButtonsConfig);
+
+    workflowToolbarButtonsConfig = MockService(WorkflowToolbarButtonsConfig, {
+      autoCount: { dataTestId: 'autoCount' } as ToolbarButtonData,
+      drawingCompare: { dataTestId: 'drawingCompare' } as ToolbarButtonData,
+      renameCurrentDrawing: { dataTestId: 'renameCurrentDrawing' } as ToolbarButtonData,
+      manageLayers: { dataTestId: 'manageLayers' } as ToolbarButtonData,
+    });
+    spyOnAllFunctions(workflowToolbarButtonsConfig);
 
     await TestBed.configureTestingModule({
       imports: [
@@ -42,84 +42,45 @@ describe('CanvasNavigationToolbarComponent', () => {
         }),
         MockModule(AngularSvgIconModule.forRoot()),
       ],
-      declarations: [CanvasNavigationToolbarComponent, MockComponent(ToolbarButtonsComponent)],
-      providers: [{ provide: NavigationToolbarButtonsConfig, useValue: navigationToolbarButtonsConfig }],
+      declarations: [CanvasWorkflowToolbarComponent, MockComponent(ToolbarButtonsComponent)],
+      providers: [
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        { provide: WorkflowToolbarButtonsConfig, useValue: workflowToolbarButtonsConfig },
+      ],
     }).compileComponents();
   });
 
   function createComponent() {
-    fixture = TestBed.createComponent(CanvasNavigationToolbarComponent);
+    fixture = TestBed.createComponent(CanvasWorkflowToolbarComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   }
 
-  it('should set navButtonsDataSource depending on input isInDrawingCompareMode', () => {
+  it('should set navButtonsDataSources depending on autocount feature flag', () => {
+    const enableAutoCountTool = signal(false);
+    jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flagName) => {
+      if (flagName === 'TruEst_LC_AutoCount') {
+        return enableAutoCountTool;
+      }
+      return signal(false);
+    });
+
     createComponent();
 
-    // isInDrawingCompareMode === false
-    expect(component.navButtonsDataSource()).toEqual([
-      navigationToolbarButtonsConfig.drawingsPanel,
-      navigationToolbarButtonsConfig.select,
-      navigationToolbarButtonsConfig.pan,
-      navigationToolbarButtonsConfig.zoomIn,
-      navigationToolbarButtonsConfig.zoomOut,
-      navigationToolbarButtonsConfig.actualSize,
-      navigationToolbarButtonsConfig.fitToWindow,
-      navigationToolbarButtonsConfig.annotationFiltersPanel,
-      navigationToolbarButtonsConfig.viewsPanel,
-      navigationToolbarButtonsConfig.rotateDrawingLeft,
-      navigationToolbarButtonsConfig.rotateDrawingRight,
+    expect(component.navButtonsDataSources()).toEqual([
+      [workflowToolbarButtonsConfig.drawingCompare, workflowToolbarButtonsConfig.renameCurrentDrawing],
+      [workflowToolbarButtonsConfig.manageLayers],
     ]);
 
-    fixture.componentRef.setInput('isInDrawingCompareMode', true);
-    fixture.detectChanges();
-    expect(component.navButtonsDataSource()).toEqual([
-      navigationToolbarButtonsConfig.select,
-      navigationToolbarButtonsConfig.pan,
-      navigationToolbarButtonsConfig.zoomIn,
-      navigationToolbarButtonsConfig.zoomOut,
-    ]);
-  });
+    enableAutoCountTool.set(true);
 
-  it('should set navButtonsDataSource depending on input isInDrawingCompareMode and detachedMode = false', () => {
-    createComponent();
-
-    // isInDrawingCompareMode === false
-    // detachedMode === false
-    expect(component.navButtonsDataSource()).toEqual([
-      navigationToolbarButtonsConfig.drawingsPanel,
-      navigationToolbarButtonsConfig.select,
-      navigationToolbarButtonsConfig.pan,
-      navigationToolbarButtonsConfig.zoomIn,
-      navigationToolbarButtonsConfig.zoomOut,
-      navigationToolbarButtonsConfig.actualSize,
-      navigationToolbarButtonsConfig.fitToWindow,
-      navigationToolbarButtonsConfig.annotationFiltersPanel,
-      navigationToolbarButtonsConfig.viewsPanel,
-      navigationToolbarButtonsConfig.rotateDrawingLeft,
-      navigationToolbarButtonsConfig.rotateDrawingRight,
-    ]);
-  });
-
-  it('should set navButtonsDataSource depending on input isInDrawingCompareMode and detachedMode = true', () => {
-    createComponent();
-
-    // isInDrawingCompareMode === false
-    // detachedMode === true
-
-    fixture.componentRef.setInput('detachedMode', true);
-    fixture.detectChanges();
-    expect(component.navButtonsDataSource()).toEqual([
-      navigationToolbarButtonsConfig.drawingsPanel,
-      navigationToolbarButtonsConfig.select,
-      navigationToolbarButtonsConfig.pan,
-      navigationToolbarButtonsConfig.zoomIn,
-      navigationToolbarButtonsConfig.zoomOut,
-      navigationToolbarButtonsConfig.actualSize,
-      navigationToolbarButtonsConfig.fitToWindow,
-      navigationToolbarButtonsConfig.viewsPanel,
-      navigationToolbarButtonsConfig.rotateDrawingLeft,
-      navigationToolbarButtonsConfig.rotateDrawingRight,
+    expect(component.navButtonsDataSources()).toEqual([
+      [
+        workflowToolbarButtonsConfig.autoCount,
+        workflowToolbarButtonsConfig.drawingCompare,
+        workflowToolbarButtonsConfig.renameCurrentDrawing,
+      ],
+      [workflowToolbarButtonsConfig.manageLayers],
     ]);
   });
 });
