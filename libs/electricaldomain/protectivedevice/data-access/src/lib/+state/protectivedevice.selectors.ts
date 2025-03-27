@@ -13,3 +13,8 @@ export const getCurrentlySelectedDeviceResponse = createSelector(selectProtectiv
 export const deviceCombinationEntity = createSelector(selectProtectivedeviceState, (state: ProtectivedeviceState) => state.deviceCombinationEntity);
 export const deviceCombination = createSelector(selectProtectivedeviceState, (state: ProtectivedeviceState) => state.deviceCombinationEntity?.currentState);
 export const getBulkCombinationOptionsResponse = createSelector(selectProtectivedeviceState, (state: ProtectivedeviceState) => state.getBulkCombinationOptionsResponse);
+
+export const selectIsApplying = createSelector(
+  selectProtectivedeviceState, 
+  (state: ProtectivedeviceState) => state.isApplying
+);
