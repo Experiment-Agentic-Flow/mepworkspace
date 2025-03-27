@@ -4,9 +4,8 @@ import { OriginType, QuantityTakeoffItemType } from '@hcworkspace/livecount/quan
 import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
 import { DxSelectBoxModule, DxTemplateDirective } from 'devextreme-angular';
 import { MockDirective, MockModule, MockService } from 'ng-mocks';
-import { of, Subject } from 'rxjs';
+import { of } from 'rxjs';
 import { ItemTypeCellTemplateComponent } from './item-type-cell-template.component';
-import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { NO_ERRORS_SCHEMA } from '@angular/core';
@@ -14,10 +13,8 @@ import { NO_ERRORS_SCHEMA } from '@angular/core';
 describe('ItemTypeCellTemplateComponent', () => {
   let component: ItemTypeCellTemplateComponent;
   let fixture: ComponentFixture<ItemTypeCellTemplateComponent>;
-  let dialogService: MepDialogService;
 
   const takeoffManagerFacade = MockService(QuantityTakeoffManagerFacade, {
-    getUpdatedItemType$: of(QuantityTakeoffItemType.other),
     selectedRowItem$: of({
       id: '1',
       itemDescription: 'item',
@@ -28,7 +25,6 @@ describe('ItemTypeCellTemplateComponent', () => {
   });
 
   beforeEach(async () => {
-    dialogService = MockService(MepDialogService);
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -44,7 +40,6 @@ describe('ItemTypeCellTemplateComponent', () => {
       declarations: [ItemTypeCellTemplateComponent, MockDirective(DxTemplateDirective)],
       providers: [
         { provide: QuantityTakeoffManagerFacade, useFactory: () => takeoffManagerFacade },
-        { provide: MepDialogService, useValue: dialogService },
       ],
       schemas: [NO_ERRORS_SCHEMA]
     }).compileComponents();
@@ -74,62 +69,14 @@ describe('ItemTypeCellTemplateComponent', () => {
     expect(result).toEqual(cellLookupData);
   });
 
-  it('should handle itemTypeChanged correctly when dialog response is true', () => {
+  it('should handle itemTypeChanged correctly', () => {
     createComponent();
-    const cell = { value: ['window'], setValue: jest.fn(), component: { saveEditData: jest.fn(), cancelEditData: jest.fn() } };
+    const cell = { setValue: jest.fn() };
     const event = { value: QuantityTakeoffItemType.other };
-    let dialogOptions = {
-      isCloseDisabled: false,
-      title: 'quantityTakeoffFeature.changeItemType.title',
-      message: 'quantityTakeoffFeature.changeItemType.message',
-      primaryButtonText: 'quantityTakeoffFeature.changeItemType.confirm',
-      secondaryButtonText: 'quantityTakeoffFeature.cancel',
-      dialogHeight: 'auto',
-      dialogMinHeight: '120px',
-      dialogWidth: '316px',
-      useInnerHTML: true,
-    };
-
-    const dialogServiceSpy = jest.spyOn(dialogService, 'customDialog').mockReturnValue({ afterClosed$: of(true) });
-    const setUpdatedItemTypeSpy = jest.spyOn(takeoffManagerFacade, 'setUpdatedItemType');
 
     component.itemTypeChanged(cell, event);
 
-    expect(dialogServiceSpy).toHaveBeenCalledWith(dialogOptions);
     expect(cell.setValue).toHaveBeenCalledWith(QuantityTakeoffItemType.other);
-    expect(cell.component.saveEditData).toHaveBeenCalled();
-    expect(setUpdatedItemTypeSpy).toHaveBeenCalledWith(QuantityTakeoffItemType.other);
-    expect(cell.component.cancelEditData).not.toHaveBeenCalled();
-  });
-
-  it('should handle itemTypeChanged correctly when dialog response is false', () => {
-    createComponent();
-    const cell = { value: ['window'], setValue: jest.fn(), component: { saveEditData: jest.fn(), cancelEditData: jest.fn() } };
-    const event = { value: QuantityTakeoffItemType.other };
-    let dialogOptions = {
-      isCloseDisabled: false,
-      title: 'quantityTakeoffFeature.changeItemType.title',
-      message: 'quantityTakeoffFeature.changeItemType.message',
-      primaryButtonText: 'quantityTakeoffFeature.changeItemType.confirm',
-      secondaryButtonText: 'quantityTakeoffFeature.cancel',
-      dialogHeight: 'auto',
-      dialogMinHeight: '120px',
-      dialogWidth: '316px',
-      useInnerHTML: true,
-    };
-
-    const dialogServiceSpy = jest.spyOn(dialogService, 'customDialog').mockReturnValue({ afterClosed$: of(false) });
-    const setUpdatedItemTypeSpy = jest.spyOn(takeoffManagerFacade, 'setUpdatedItemType');
-    cell.setValue.mockClear();
-    setUpdatedItemTypeSpy.mockClear();
-
-    component.itemTypeChanged(cell, event);
-
-    expect(dialogServiceSpy).toHaveBeenCalledWith(dialogOptions);
-    expect(cell.setValue).not.toHaveBeenCalled();
-    expect(cell.component.saveEditData).not.toHaveBeenCalled();
-    expect(setUpdatedItemTypeSpy).not.toHaveBeenCalled();
-    expect(cell.component.cancelEditData).toHaveBeenCalled();
   });
 
   it('isElement() should return true if the item has parentId', () => {

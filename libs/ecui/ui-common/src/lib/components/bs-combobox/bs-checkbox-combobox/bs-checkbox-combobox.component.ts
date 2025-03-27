@@ -11,7 +11,6 @@ export class SelectAllCheckbox {
 // Checkbox combo box based on Bootstrap 4 and supporting built-in types and objects with text/key properties
 // Note: Callers must set icon since BaseDropdown no longer does it
 @Component({
-  // tslint:disable-next-line: component-selector
     selector: "bs-check-box-combo-box",
     templateUrl: "./bs-checkbox-combobox.component.html",
     styleUrls: [
@@ -150,11 +149,8 @@ export class BsCheckBoxComboBoxComponent extends BaseDropdown implements OnInit,
             }
 
             this.focused = true;
-            // tslint:disable-next-line: deprecation
             if (event) {
-                // tslint:disable-next-line: deprecation
                 event.preventDefault();
-                // tslint:disable-next-line: deprecation
                 event.stopPropagation();
             }
         }

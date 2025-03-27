@@ -544,7 +544,6 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
   fileBrowse(event: MouseEvent) {
     const fileInput = document.querySelector('#file') as HTMLInputElement;
     if (!this.file) {
-      // tslint:disable-next-line: deprecation
       event.stopImmediatePropagation();
       fileInput.click();
     }
@@ -553,7 +552,6 @@ export class ItemExplorerComponent implements OnInit, OnDestroy, AfterViewChecke
   fileRemove(event: MouseEvent) {
     const fileInput = document.querySelector('#file') as HTMLInputElement;
     if (this.file || this.imgSrc) {
-      // tslint:disable-next-line: deprecation
       event.stopImmediatePropagation();
       this.file = null;
       // Remove file from input and state

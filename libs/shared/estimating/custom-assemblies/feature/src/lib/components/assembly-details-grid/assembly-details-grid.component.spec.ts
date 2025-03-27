@@ -10,7 +10,8 @@ import { MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
 
 import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
-import { AssembliesFacade, AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import {
   AssemblyItemUi,
   AssemblyItemUpdate,

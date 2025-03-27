@@ -4,7 +4,6 @@ import { KeyboardEventKey } from '../common/keyboard';
 import { SpreadsheetClipboard } from "../../spreadsheet-clipboard/spreadsheet-clipboard";
 
 @Component({
-  // tslint:disable-next-line: component-selector
     selector: "plusminus-text-input",
     templateUrl: "./plus-minus-textinput.component.html",
     styleUrls: [
@@ -23,13 +22,10 @@ export class PlusMinusTextInputComponent extends TextInputComponent implements A
     @Input() marginLeft: String= '30px';
     @Input() labelPositionChange = false;
     @Input() border: string;
-    // tslint:disable-next-line: no-output-on-prefix
     @Output() onClickPlusEvent = new EventEmitter<any>();
-    // tslint:disable-next-line: no-output-on-prefix
     @Output() onClickMinusEvent = new EventEmitter<any>();
     @Output() index = new EventEmitter<any>();
     @Output() keyup = new EventEmitter<any>();
-    // tslint:disable-next-line: no-output-on-prefix
     @Output() onFocusOutEvent = new EventEmitter<any>();
 
     public increment: number;

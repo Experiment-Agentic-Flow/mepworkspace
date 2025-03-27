@@ -35,7 +35,6 @@ export class PercentStep {
 // these items from the list of active markups and subtotals
 // 
 
-// tslint:disable: member-ordering
 
 export class TotalsPageItemCalculatedValue {
     public total: number;
@@ -279,9 +278,7 @@ export class TotalsPageItem extends TotalsPageItemBase {
         estimate.totalsPageItems.clear(); 
         let netCost = totalsPageItems.firstOrDefault(tpi => tpi.isNetCosts);
         let grandTotal = totalsPageItems.firstOrDefault(tpi => tpi.isGrandTotal);
-        // tslint:disable-next-line: triple-equals
         const oldNetCost = totalsPageItems.firstOrDefault(tpi => tpi.type == TotalsPageItemType.Subtotal && tpi.name === "Net Costs");
-        // tslint:disable-next-line: triple-equals
         const oldGrandTotal = totalsPageItems.firstOrDefault(tpi => tpi.type == TotalsPageItemType.Subtotal && tpi.name === "Grand Total");
 
         if (oldNetCost) { 

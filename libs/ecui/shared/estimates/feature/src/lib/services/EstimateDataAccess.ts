@@ -973,7 +973,6 @@ export class EstimateDataAccess {
   }
 
   // DEV: Sync up w/ ECH.parseStringifiedFields
-  // tslint:disable-next-line: member-ordering
   static stringifyFields(trackableChangeUpdate: TrackableChangeUpdate, estimateId: string) {
     trackableChangeUpdate.baseItemId = trackableChangeUpdate.baseItemId ? trackableChangeUpdate.baseItemId : estimateId;
 

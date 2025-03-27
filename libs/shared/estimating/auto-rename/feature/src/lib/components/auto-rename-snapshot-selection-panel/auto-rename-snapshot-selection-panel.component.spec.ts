@@ -1,10 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { AutoRenameSnapshotSelectionPanelFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
-import {
-  SliderPanelComponent,
-  SliderPanelTestDoubleComponent,
-} from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
@@ -17,7 +13,6 @@ describe('AutoRenameSnapshotSelectionPanelComponent', () => {
 
     const autoRenameSnapshotSelectionPanelFacadeStub = MockService(AutoRenameSnapshotSelectionPanelFacade, {
       drawingNameSnapshotImageUrl$: EMPTY,
-      isOpen$: EMPTY,
       isDrawingNameSnapshotAreaSelected$: EMPTY,
       isSheetNumberSnapshotAreaSelected$: EMPTY,
       sheetNumberSnapshotImageUrl$: EMPTY,
@@ -32,11 +27,7 @@ describe('AutoRenameSnapshotSelectionPanelComponent', () => {
           },
         }),
       ],
-      declarations: [
-        AutoRenameSnapshotSelectionPanelComponent,
-        SliderPanelTestDoubleComponent,
-        MockComponent(AutoRenameSelectionPreviewComponent),
-      ],
+      declarations: [AutoRenameSnapshotSelectionPanelComponent, MockComponent(AutoRenameSelectionPreviewComponent)],
       providers: [
         {
           provide: AutoRenameSnapshotSelectionPanelFacade,
@@ -65,68 +56,9 @@ describe('AutoRenameSnapshotSelectionPanelComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  describe('Snapshot Selection Side Panel Configuration', () => {
-    let snapshotSelectionSidePanel: SliderPanelComponent;
-    let autoRenameSnapshotSelectionPanelFacade: AutoRenameSnapshotSelectionPanelFacade;
-    beforeEach(() => {
-      autoRenameSnapshotSelectionPanelFacade = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
-      autoRenameSnapshotSelectionPanelFacade.isOpen$ = of(true);
-      const fixture = TestBed.createComponent(AutoRenameSnapshotSelectionPanelComponent);
-      fixture.detectChanges();
-      snapshotSelectionSidePanel = fixture.debugElement
-        .query(By.directive(SliderPanelComponent))
-        .injector.get(SliderPanelComponent);
-    });
-
-    it('should open snapshot selection side panel ', () => {
-      expect(snapshotSelectionSidePanel.isOpen).toBeTruthy();
-    });
-
-    it('should set trab focus as false', () => {
-      expect(snapshotSelectionSidePanel.canTrapFocus).toBeFalsy();
-    });
-
-    it('should set height', () => {
-      expect(snapshotSelectionSidePanel.panelHeight).toEqual('calc(100% - 119px)');
-    });
-
-    it('should set top position', () => {
-      expect(snapshotSelectionSidePanel.panelTopPosition).toEqual('119px');
-    });
-
-    it('should set width', () => {
-      expect(snapshotSelectionSidePanel.panelWidth).toEqual('382');
-    });
-
-    it('should set direction to right', () => {
-      expect(snapshotSelectionSidePanel.slideDirection).toEqual('right');
-    });
-
-    it('should show close button', () => {
-      expect(snapshotSelectionSidePanel.showCloseBtn).toBeTruthy();
-    });
-
-    it('should not hide header section of the panel', () => {
-      expect(snapshotSelectionSidePanel.isHeaderHidden).toBeFalsy();
-    });
-
-    it('should not hide footer section of the panel', () => {
-      expect(snapshotSelectionSidePanel.isFooterHidden).toBeFalsy();
-    });
-
-    it('should cancel auto rename process when panel close button is clicked', () => {
-      jest.spyOn(autoRenameSnapshotSelectionPanelFacade, 'cancelClicked');
-
-      snapshotSelectionSidePanel.close.emit();
-
-      expect(autoRenameSnapshotSelectionPanelFacade.cancelClicked).toHaveBeenCalled();
-    });
-  });
-
   describe('Drawing name snapshot selection preview', () => {
     it('should set the image url to show drawing name selection preview', () => {
       const autoRenameSnapshotSelectionPanelFacade = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
-      autoRenameSnapshotSelectionPanelFacade.isOpen$ = of(true);
       autoRenameSnapshotSelectionPanelFacade.drawingNameSnapshotImageUrl$ = of('url');
 
       const fixture = TestBed.createComponent(AutoRenameSnapshotSelectionPanelComponent);
@@ -140,7 +72,6 @@ describe('AutoRenameSnapshotSelectionPanelComponent', () => {
 
     it('should highlight the selection preview panel as selected', () => {
       const autoRenameSnapshotSelectionPanelFacade = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
-      autoRenameSnapshotSelectionPanelFacade.isOpen$ = of(true);
       autoRenameSnapshotSelectionPanelFacade.isDrawingNameSnapshotAreaSelected$ = of(true);
 
       const fixture = TestBed.createComponent(AutoRenameSnapshotSelectionPanelComponent);
@@ -154,7 +85,6 @@ describe('AutoRenameSnapshotSelectionPanelComponent', () => {
 
     it('should emit event when drawing name preview panel is selected', () => {
       const autoRenameSnapshotSelectionPanelFacade = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
-      autoRenameSnapshotSelectionPanelFacade.isOpen$ = of(true);
       jest.spyOn(autoRenameSnapshotSelectionPanelFacade, 'drawingNameSnapshotAreaSelected');
       const fixture = TestBed.createComponent(AutoRenameSnapshotSelectionPanelComponent);
       fixture.detectChanges();
@@ -169,7 +99,6 @@ describe('AutoRenameSnapshotSelectionPanelComponent', () => {
 
     it('should emit event when drawing name preview panel edit selection is clicked', () => {
       const autoRenameSnapshotSelectionPanelFacade = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
-      autoRenameSnapshotSelectionPanelFacade.isOpen$ = of(true);
       jest.spyOn(autoRenameSnapshotSelectionPanelFacade, 'drawingNameSnapshotEditSelectionClicked');
       const fixture = TestBed.createComponent(AutoRenameSnapshotSelectionPanelComponent);
       fixture.detectChanges();
@@ -186,7 +115,6 @@ describe('AutoRenameSnapshotSelectionPanelComponent', () => {
   describe('Sheet number snapshot selection preview', () => {
     it('should set the image url to show sheet number selection preview', () => {
       const autoRenameSnapshotSelectionPanelFacade = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
-      autoRenameSnapshotSelectionPanelFacade.isOpen$ = of(true);
       autoRenameSnapshotSelectionPanelFacade.sheetNumberSnapshotImageUrl$ = of('url');
 
       const fixture = TestBed.createComponent(AutoRenameSnapshotSelectionPanelComponent);
@@ -200,7 +128,6 @@ describe('AutoRenameSnapshotSelectionPanelComponent', () => {
 
     it('should highlight the selection preview panel as selected', () => {
       const autoRenameSnapshotSelectionPanelFacade = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
-      autoRenameSnapshotSelectionPanelFacade.isOpen$ = of(true);
       autoRenameSnapshotSelectionPanelFacade.isSheetNumberSnapshotAreaSelected$ = of(true);
 
       const fixture = TestBed.createComponent(AutoRenameSnapshotSelectionPanelComponent);
@@ -214,7 +141,6 @@ describe('AutoRenameSnapshotSelectionPanelComponent', () => {
 
     it('should emit event when sheet number preview panel is selected', () => {
       const autoRenameSnapshotSelectionPanelFacade = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
-      autoRenameSnapshotSelectionPanelFacade.isOpen$ = of(true);
       jest.spyOn(autoRenameSnapshotSelectionPanelFacade, 'sheetNumberSnapshotAreaSelected');
       const fixture = TestBed.createComponent(AutoRenameSnapshotSelectionPanelComponent);
       fixture.detectChanges();
@@ -229,7 +155,6 @@ describe('AutoRenameSnapshotSelectionPanelComponent', () => {
 
     it('should emit event when sheet number preview panel edit selection is clicked', () => {
       const autoRenameSnapshotSelectionPanelFacade = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
-      autoRenameSnapshotSelectionPanelFacade.isOpen$ = of(true);
       jest.spyOn(autoRenameSnapshotSelectionPanelFacade, 'sheetNumberSnapshotEditSelectionClicked');
       const fixture = TestBed.createComponent(AutoRenameSnapshotSelectionPanelComponent);
       fixture.detectChanges();
@@ -246,7 +171,6 @@ describe('AutoRenameSnapshotSelectionPanelComponent', () => {
   describe('Snapshot Selection Side Panel Footer', () => {
     it('should cancel auto rename process when cancel button is clicked', () => {
       const autoRenameSnapshotSelectionPanelFacade = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
-      autoRenameSnapshotSelectionPanelFacade.isOpen$ = of(true);
       jest.spyOn(autoRenameSnapshotSelectionPanelFacade, 'cancelClicked');
       const fixture = TestBed.createComponent(AutoRenameSnapshotSelectionPanelComponent);
       fixture.detectChanges();
@@ -260,7 +184,6 @@ describe('AutoRenameSnapshotSelectionPanelComponent', () => {
 
     it('should continue auto rename process with selected snapshot when continue button is clicked', () => {
       const autoRenameSnapshotSelectionPanelFacade = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
-      autoRenameSnapshotSelectionPanelFacade.isOpen$ = of(true);
       jest.spyOn(autoRenameSnapshotSelectionPanelFacade, 'continueClicked');
       const fixture = TestBed.createComponent(AutoRenameSnapshotSelectionPanelComponent);
       fixture.detectChanges();
@@ -274,7 +197,6 @@ describe('AutoRenameSnapshotSelectionPanelComponent', () => {
 
     it('should be enabled the continue auto rename continue button when sheet number snapshot and drawing name are selected', () => {
       const autoRenameSnapshotSelectionPanelFacade = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
-      autoRenameSnapshotSelectionPanelFacade.isOpen$ = of(true);
       autoRenameSnapshotSelectionPanelFacade.sheetNumberSnapshotImageUrl$ = of('sheet-url');
       autoRenameSnapshotSelectionPanelFacade.drawingNameSnapshotImageUrl$ = of('name-url');
 
@@ -297,7 +219,6 @@ describe('AutoRenameSnapshotSelectionPanelComponent', () => {
       } or drawing name is ${testCases.drawingNameSnapshotImageUrl ? 'selected' : 'not selected'}
       }`, () => {
         const autoRenameSnapshotSelectionPanelFacade = TestBed.inject(AutoRenameSnapshotSelectionPanelFacade);
-        autoRenameSnapshotSelectionPanelFacade.isOpen$ = of(true);
         autoRenameSnapshotSelectionPanelFacade.sheetNumberSnapshotImageUrl$ = of(testCases.sheetNumberSnapshotImageUrl);
         autoRenameSnapshotSelectionPanelFacade.drawingNameSnapshotImageUrl$ = of(testCases.drawingNameSnapshotImageUrl);
 

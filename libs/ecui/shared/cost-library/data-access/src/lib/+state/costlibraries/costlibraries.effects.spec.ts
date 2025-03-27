@@ -170,7 +170,6 @@ describe(CostLibrariesEffects.name, () => {
     });
 
     it('should emit actions for get library for spreadsheet, with the payload of the got library for spreadsheet', () => {
-      // tslint:disable-next-line: deprecation
       const serviceStub = TestBed.get(CostLibraryService);
 
       const gotCostLibraryForSpreadSheetResponse = cold('a', { a: <any>{ id: 'costLibrary-id', items: [] } });
@@ -271,7 +270,6 @@ describe(CostLibrariesEffects.name, () => {
     });
 
     it('should work', () => {
-      // tslint:disable-next-line: deprecation
       const serviceStub = TestBed.get(CostLibraryService);
       const id = '2';
       spyOn(serviceStub, 'delete').and.returnValue(of(id) as Observable<unknown>);
@@ -311,12 +309,10 @@ describe(CostLibrariesEffects.name, () => {
         ],
       });
 
-      // tslint:disable-next-line: deprecation
       effects = TestBed.get(CostLibrariesEffects);
     });
 
     it('should emit actions for load cost library with cost centers, with the payload of the cost libraries with cost centers', () => {
-      // tslint:disable-next-line: deprecation
       const serviceStub = TestBed.get(CostLibraryService);
 
       const data = [{ id: 1 }];

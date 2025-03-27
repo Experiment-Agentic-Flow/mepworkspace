@@ -11,7 +11,6 @@ export enum FormulaLanguage {
 }
 
 export class VariableUtilities {
-    // tslint:disable: no-bitwise
     constructor(private translation: TranslocoService) {
     }
 

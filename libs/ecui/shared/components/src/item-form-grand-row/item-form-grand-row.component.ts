@@ -73,7 +73,6 @@ export class ItemFormGrandRowComponent implements OnInit, OnChanges, OnDestroy {
         if  ( ! this.updated$)
           return;
 
-        // tslint:disable-next-line: deprecation
         this._updatedSubscription = this.updated$.subscribe(update => {
             if (update.item === this.grandCostItem) {
                 this.dataEntryLogics.forEach(logic => {

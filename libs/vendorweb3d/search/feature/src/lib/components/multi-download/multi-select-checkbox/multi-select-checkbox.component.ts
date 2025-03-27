@@ -16,7 +16,7 @@ export class MultiSelectCheckboxComponent implements OnChanges {
   isDisabled = false;
 
   ngOnChanges({selectionState, isMaxSelectionReached }: SimpleChanges): void {
-    this.isDisabled = selectionState.currentValue === false && isMaxSelectionReached.currentValue;
+    this.isDisabled = selectionState?.currentValue === false && isMaxSelectionReached?.currentValue;
   }
 
   handleCheckboxClick(event: ValueChangedEvent): void {
