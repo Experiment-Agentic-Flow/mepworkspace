@@ -5,7 +5,7 @@ using MEP.automation.graphicalTakeoff.TestData;
 
 namespace liveCount_e2e.Helper
 {
-  internal class PenHelper
+  public class PenHelper
   {
     #region Private Variables
 
@@ -30,7 +30,7 @@ namespace liveCount_e2e.Helper
         GraphicalTakeoffAnnotationSidePanelHelper graphicalTakeoffAnnotationSidePanelHelper,
         LeftHandNavigationPanelPage leftHandNavigationPanelPage,
         WaitHelper waitHelper
-       )
+      )
     {
       _canvasSetupHelper = canvasSetupHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
@@ -79,3 +79,4 @@ namespace liveCount_e2e.Helper
     }
   }
 }
+
