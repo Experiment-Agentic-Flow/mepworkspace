@@ -152,6 +152,44 @@ namespace ecui_e2e.Steps.CostLibraries
     {
       Assert.False(_costLibrariesPage.IsGreenToastDisplayed());
     }
+
+    [When(@"the user selects the item to delete")]
+    public void WhenTheUserSelectsTheItemToDelete()
+    {
+      FirstStepsToDeleteOrDuplicateItem();
+      _itemsPage.ClickMoreDelete(0);
+    }
+
+    [Then(@"the item is removed from the cost library")]
+    public void ThenTheItemIsRemovedFromTheCostLibrary()
+    {
+      Assert.True(_itemsPage.IsGreenMessageDisplayed());
+    }
+
+    [When(@"the user selects the item to duplicate")]
+    public void WhenTheUserSelectsTheItemToDuplicate()
+    {
+      FirstStepsToDeleteOrDuplicateItem();
+      _itemsPage.ClickMoreDuplicate(0);
+    }
+
+    [When(@"the user enters a new (.*)")]
+    public void WhenTheUserEntersANew(int p0)
+    {
+      _itemsPage.EnterItemCodeForUndefinedRow(p0.ToString());
+    }
+
+    [Then(@"the item is duplicated in the cost library")]
+    public void ThenTheItemIsDuplicatedInTheCostLibrary()
+    {
+      Assert.Equal(_item, _itemExpected);
+    }
+    private void FirstStepsToDeleteOrDuplicateItem()
+    {
+      _navigationMenuHelper.ClickCostLibrariesLink();
+      _costLibrariesPage.ClickCostLibraryName(1);
+      _itemsPage.ClickMoreButton(0);
+    }
   }
 }
 
