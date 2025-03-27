@@ -4,6 +4,7 @@ import * as AssemblyAction from './assembly.actions';
 import { AssemblyFacade } from './assembly.facade';
 import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import * as AssemblyTakeoffQuery from '../assembly-takeoff.selectors';
+import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 describe('AssemblyFacade', () => {
   beforeEach(() => {
@@ -42,10 +43,10 @@ describe('AssemblyFacade', () => {
       const dispatchSpy = jest.spyOn(storeMock, 'dispatch').mockImplementation();
 
       const subject = TestBed.inject(AssemblyFacade);
-      subject.assemblySelectedForTakeoff('catalog', 'item-id', 'assembly-name');
+      subject.assemblySelectedForTakeoff('catalog', 'item-id', 'assembly-name', AssemblyCategory.Designation);
 
       expect(dispatchSpy).toHaveBeenCalledWith(
-        AssemblyAction.assemblySelected({ catalog: 'catalog', itemId: 'item-id', assemblyName: 'assembly-name' })
+        AssemblyAction.assemblySelected({ catalog: 'catalog', itemId: 'item-id', assemblyName: 'assembly-name', assemblyCategory: AssemblyCategory.Designation })
       );
     });
   });
