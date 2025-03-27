@@ -31,7 +31,7 @@ import {
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import { distributorsFeatureRoutes } from '@hcworkspace/shared/content/distributor/management/feature';
 import { attachmentsFeatureRoutes } from '@hcworkspace/shared/estimating/attachments/feature';
-import { AssemblyCategory, ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import {
   AssembliesComponent,
   AssemblyBuilderComponent,
@@ -63,6 +63,7 @@ import { ROUTE_PATHS as APP_ROUTE_PATHS } from './app.constants';
 import { McaaUserSettingComponent } from './mcaa-user-setting/mcaa-user-setting.component';
 import { menuType } from './menu/menu-type';
 import { BreadcrumbRoutingResolver } from './services/breadcrumb-resolvers/breadcrumb-routing.resolver';
+import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 const appRoutes: Routes = [
   {

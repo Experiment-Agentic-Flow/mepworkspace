@@ -5,9 +5,12 @@ import { DesignationTakeoffSearchComponent } from './designation-takeoff-search.
 import { DesignationTakeoffSearchConfigFactoryService } from '../../services/designation-takeoff-search-config-factory.service';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/feature';
-import { MockModule, MockService } from 'ng-mocks';
+import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
+import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { AssemblyTakeoffPanelComponent } from '../../components/assembly-takeoff-panel/assembly-takeoff-panel.component';
 
 describe('DesignationTakeoffSearchComponent', () => {
   let component: DesignationTakeoffSearchComponent;
@@ -18,6 +21,8 @@ describe('DesignationTakeoffSearchComponent', () => {
     designationTakeoffSearchConfigFactoryService = MockService(DesignationTakeoffSearchConfigFactoryService, {
       searchProviderConfigs$: of([]),
     });
+
+    const assemblyFacade = MockService(AssemblyFacade);
 
     await TestBed.configureTestingModule({
       imports: [
@@ -34,9 +39,13 @@ describe('DesignationTakeoffSearchComponent', () => {
         }),
         MockModule(HcuiTakeoffCoreFeatureModule),
       ],
-      declarations: [],
+      declarations: [
+        MockComponent(AssemblyTakeoffPanelComponent),
+        
+      ],
       providers: [
         { provide: DesignationTakeoffSearchConfigFactoryService, useValue: designationTakeoffSearchConfigFactoryService },
+        { provide: AssemblyFacade, useFactory: () => assemblyFacade },
       ]
     }).compileComponents();
 
@@ -62,15 +71,19 @@ describe('DesignationTakeoffSearchComponent', () => {
         expect(configs).toBeDefined();
         expect(configs.length).toBe(1);
         expect(configs[0].providerName).toBe('test');
+        
       });
     });
   });
 
   describe('onTakeoffClicked', () => {
-    it('should handle takeoff click event', () => {
-      const event = new Event('click');
-      component.onTakeoffClicked(event);
-      // HON-30778 Designation takeoff side panel - add tests
+    it('should call designationSelectedForTakeoff on the assembly facade', () => {
+      const assemblyFacade = TestBed.inject(AssemblyFacade);
+      jest.spyOn(assemblyFacade, 'assemblySelectedForTakeoff').mockImplementation();
+
+      component.onTakeoffClicked(<any>{providerKey: 'key_test', item: {id: '123456', name: 'test_name'}});
+
+      expect(assemblyFacade.assemblySelectedForTakeoff).toHaveBeenCalledWith('key_test','123456','test_name', AssemblyCategory.Designation);
     });
   });
 });

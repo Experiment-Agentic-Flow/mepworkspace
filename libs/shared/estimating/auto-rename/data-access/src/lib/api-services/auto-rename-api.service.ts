@@ -17,7 +17,6 @@ import * as AutoRenameSelectors from '../+state/auto-rename.selectors';
  */
 @Injectable({ providedIn: 'root' })
 export class AutoRenameApiService implements AutoRenameApi {
-  
   isAutoRenameSnapshotPanelOpen$: Observable<boolean>;
   autoRenameCancelled$: Observable<void>;
   autoRenameCompleted$: Observable<void>;
@@ -34,7 +33,10 @@ export class AutoRenameApiService implements AutoRenameApi {
     this.store.dispatch(AutoRenameActions.snapshotTaken({ coordinates }));
   }
 
-  constructor(private store: Store, private actions$: Actions) {
+  constructor(
+    private store: Store,
+    private actions$: Actions
+  ) {
     this.isAutoRenameSnapshotPanelOpen$ = this.store.select(AutoRenameSelectors.getIsSnapshotSelectionPanelOpen);
 
     // The event streams below are being used as a mechanism to propagate feature level events without having to go through the component hierarchy
@@ -44,7 +46,11 @@ export class AutoRenameApiService implements AutoRenameApi {
     // The consumer would subscribe to this status and react accordingly just as it does to the individual event streams. The main difference being the consumer
     // would need some additional filtering for specific statuses.
     this.autoRenameCancelled$ = this.actions$.pipe(
-      ofType(AutoRenameActions.autoRenameContainerDestroyed, AutoRenameActions.snapshotSelectionPanelCancelClicked)
+      ofType(
+        AutoRenameActions.autoRenameContainerDestroyed,
+        AutoRenameActions.snapshotSelectionPanelCancelClicked,
+        AutoRenameActions.snapshotSelectionPanelClosed
+      )
     );
     this.autoRenameCompleted$ = this.actions$.pipe(ofType(AutoRenameActions.renameDrawingsSuccess));
   }

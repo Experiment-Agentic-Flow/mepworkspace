@@ -12,7 +12,7 @@ import {
   effect,
   untracked,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -54,7 +54,7 @@ import {
 import {
   CanvasToolSource,
   CanvasTooltipInfo,
-  LeftNavigationType,
+  LeftCanvasPanelType,
   LinkType,
   patternSearchToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -80,6 +80,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild(CanvasComponent) canvasComponent: CanvasComponent;
   @ViewChild(CanvasNavigationToolbarComponent) drawingViewToolbarComponent: CanvasNavigationToolbarComponent;
 
+  @ViewChild('manageLayersPanelTemplate') manageLayersPanelTemplate: TemplateRef<any>;
+
   @ContentChild('actionBarTemplate') actionBarTemplate: TemplateRef<any>;
 
   @Input() customAnnotationPropertiesPanel: TemplateRef<any>;
@@ -103,6 +105,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   );
   activeDrawing: Drawing = null;
   allDrawings: Drawing[];
+  readonly isManualDrawingRenamePopupOpen = toSignal(
+    this.drawingsApi.renameContext$.pipe(map((context) => context === 'manual'))
+  );
 
   readonly multipleAnnotationGroupsSelectedConfig$: Observable<SnackbarConfig> =
     this.annotationsFacade.selectedAnnotationGroups$.pipe(
@@ -226,24 +231,26 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     })
   );
 
-  readonly LeftNavigationType = LeftNavigationType;
-  readonly leftNavigationContext = this.sharedGraphicalTakeoffApi.leftNavigationContext;
+  readonly LeftCanvasPanelType = LeftCanvasPanelType;
+  readonly leftCanvasPanelContext = this.sharedGraphicalTakeoffApi.leftCanvasPanelContext;
   readonly leftCanvasPanelTitleText = computed(() => {
-    const leftNavigationContext = this.leftNavigationContext();
+    const leftCanvasPanelContext = this.leftCanvasPanelContext();
 
-    switch (leftNavigationContext.type) {
-      case LeftNavigationType.Drawings:
+    switch (leftCanvasPanelContext.type) {
+      case LeftCanvasPanelType.Drawings:
         return this.translocoService.translate('sharedAnnotations.drawingsPanel.drawings');
-      case LeftNavigationType.Views:
+      case LeftCanvasPanelType.Views:
         return this.translocoService.translate('sharedAnnotations.views.views');
-      case LeftNavigationType.AnnotationFilters:
+      case LeftCanvasPanelType.AnnotationFilters:
         return this.translocoService.translate('sharedAnnotations.filters.annotationFilters');
-      case LeftNavigationType.Debug:
+      case LeftCanvasPanelType.Debug:
         return 'Debug';
       default:
         return null;
     }
   });
+
+  readonly rightCanvasPanelData = this.sharedGraphicalTakeoffApi.rightCanvasPanelData;
 
   displayHoverPanel = false;
   hoverInfo = null;
@@ -303,6 +310,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       })
     );
 
+  readonly isManageLayersVisible = toSignal(this.annotationLayersApi.isManageLayersVisible$);
+
   constructor(
     private annotationLayersApi: AnnotationLayersApi,
     private annotationsApi: AnnotationsApi,
@@ -352,9 +361,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     });
 
     this.sharedGraphicalTakeoffApi.multiPageRunInfo$.pipe(takeUntilDestroyed()).subscribe((multiPageRunInfo) => {
-      const leftNavigationContext = this.sharedGraphicalTakeoffApi.leftNavigationContext();
+      const leftCanvasPanelContext = this.sharedGraphicalTakeoffApi.leftCanvasPanelContext();
 
-      if (multiPageRunInfo && leftNavigationContext.type !== LeftNavigationType.Drawings) {
+      if (multiPageRunInfo && leftCanvasPanelContext.type !== LeftCanvasPanelType.Drawings) {
         this.drawingTab.toggleMenu();
       }
     });
@@ -363,6 +372,29 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       const tooltipInfo = this.sharedGraphicalTakeoffFacade.canvasTooltip();
       this.toggleHoverPanel(tooltipInfo);
     });
+
+    effect(
+      () => {
+        const annotationLayersNavId = 'annotationLayers';
+
+        const manageLayersVisible = this.isManageLayersVisible();
+        if (manageLayersVisible) {
+          this.sharedGraphicalTakeoffApi.setRightCanvasPanel({
+            id: annotationLayersNavId,
+            title: this.translocoService.translate('layersFeature.layerSection.manageLayer'),
+            templateRef: this.manageLayersPanelTemplate,
+            onClose: () => {
+              if (this.isManageLayersVisible()) {
+                this.annotationLayersApi.toggleManageLayers();
+              }
+            },
+          });
+        } else {
+          this.sharedGraphicalTakeoffApi.closeRightCanvasPanel(annotationLayersNavId);
+        }
+      },
+      { allowSignalWrites: true }
+    );
   }
 
   ngOnInit(): void {
@@ -618,7 +650,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   );
 
   closeLeftCanvasPanel() {
-    this.sharedGraphicalTakeoffApi.toggleLeftNavigation({ type: LeftNavigationType.None });
+    this.sharedGraphicalTakeoffApi.toggleLeftCanvasPanel({ type: LeftCanvasPanelType.None });
+  }
+
+  closeRightCanvasPanel() {
+    this.sharedGraphicalTakeoffApi.closeRightCanvasPanel();
   }
 
   //canvas toolbar related
