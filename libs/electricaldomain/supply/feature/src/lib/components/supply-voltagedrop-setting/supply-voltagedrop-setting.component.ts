@@ -230,7 +230,7 @@ export class SupplyVoltagedropSettingComponent implements OnInit, OnDestroy {
     }
 
     return this.formatLimitsPercent
-      ? this.limitsPercent = decimalPlaceFormatter(this.limitsPercent, this.voltageDropSettingsOptions.limitsPercent.decimalPlaces)
+      ? decimalPlaceFormatter(this.limitsPercent, this.voltageDropSettingsOptions.limitsPercent.decimalPlaces)
       : this.limitsPercent;
   }
   set limitsPercentUi(limitsPercentUi: number) {
@@ -301,7 +301,7 @@ export class SupplyVoltagedropSettingComponent implements OnInit, OnDestroy {
     }
 
     return this.formatLimitVoltage
-      ? this.limitVoltage = decimalPlaceFormatter(this.limitVoltage, this.voltageDropSettingsOptions.voltageDropLimits.decimalPlaces)
+      ? decimalPlaceFormatter(this.limitVoltage, this.voltageDropSettingsOptions.voltageDropLimits.decimalPlaces)
       : this.limitVoltage;
   }
   set limitVoltageUi(limitVoltageUi: number) {
