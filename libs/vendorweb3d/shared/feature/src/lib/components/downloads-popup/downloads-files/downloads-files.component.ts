@@ -24,6 +24,10 @@ export class DownloadsFilesComponent {
   @Input()
   set files(value: ProductDetailsFile[]) {
     this.dataSource = value;
+    this.isMaxSelectionReached = false;
+    setTimeout(() => {
+      this.toggleCheckboxesDisabledState();
+    });
   }
   @Output() selectFile: EventEmitter<ProductDetailsFile[]> = new EventEmitter<ProductDetailsFile[]>();
   @Output() deleteFile: EventEmitter<number> = new EventEmitter<number>();
@@ -59,7 +63,7 @@ export class DownloadsFilesComponent {
     const selectedRowKeys = event.selectedRowKeys.slice(0, MAX_SELECTION_LIMIT);
     const deselectedKeys = event.currentDeselectedRowKeys;
     const selectionDifference = event.selectedRowKeys.length - event.currentSelectedRowKeys.length;
-    
+
     if (!deselectedKeys.length && selectionDifference === MAX_SELECTION_LIMIT) {
       this.selectedRowKeys = [];
       this.isMaxSelectionReached = false;
@@ -107,10 +111,9 @@ export class DownloadsFilesComponent {
     Array.from(checkboxes).forEach((checkbox) => {
       const instance = dxCheckBox.getInstance(checkbox);
 
-      if (this.isMaxSelectionReached && instance.option('value') === false) {
-        instance.option('disabled', true);
-      } else {
-        instance.option('disabled', false);
+      if (instance) {
+        const shouldDisable = this.isMaxSelectionReached && instance.option('value') === false;
+        instance.option('disabled', shouldDisable);
       }
     });
   }
