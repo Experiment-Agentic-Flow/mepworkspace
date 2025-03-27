@@ -57,7 +57,7 @@ namespace hcui_e2e.Helpers.AssertHelper
       int lineItemRowIndex,
       bool companyWBS = false,
       string wbsTag = "WBS",
-      bool scrollRequired = true,bool typicalGraphical=false)
+      bool scrollRequired = true,bool typicalGraphical=false, bool necessaryToMultiDuplicate = false)
     {
       var assertionFailures = new List<string>();
 
@@ -154,9 +154,14 @@ namespace hcui_e2e.Helpers.AssertHelper
       AssertEqual("Total Labor", estimateLineItemData.TotalLabor, _auditTrailPage.ReturnTextForTotalLaborHrs(lineItemRowIndex));
       AssertEqual("Origin", estimateLineItemData.Origin, _auditTrailPage.ReturnTextForOrigin(lineItemRowIndex));
       AssertEqual("Source", estimateLineItemData.Source, _auditTrailPage.ReturnTextForSource(lineItemRowIndex));
-      if (scrollRequired&& typicalGraphical)
+      if (scrollRequired && typicalGraphical)
       {
         _auditTrailPage.ClickScrollBar(index : index + 1);
+        _auditTrailPage.MoveSummaryScrollbarToLeft(xyCoords);
+      }
+      if (necessaryToMultiDuplicate)
+      {
+        _auditTrailPage.ClickScrollBar(index);
         _auditTrailPage.MoveSummaryScrollbarToLeft(xyCoords);
       }
       if (assertionFailures.Any())

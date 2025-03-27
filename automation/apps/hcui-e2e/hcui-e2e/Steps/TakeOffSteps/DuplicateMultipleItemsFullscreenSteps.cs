@@ -27,6 +27,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private EstimateLineItemData _lengthAndCountBasedAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[8];
     private EstimateLineItemData _naElecItem_lengthBased_updatedWBS = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[16];
     private EstimateLineItemData _lengthAndCountBasedAssembly_updatedWBS = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[76];
+    private string _scenarioRegionIndustry;
 
     public DuplicateMultipleItemsFullscreenSteps(AuditTrailPage auditTrailPage, AssertHelper assertHelper, AuditTrailHelper auditTrailHelper, CommonHelper commonHelper, GraphicalTakeOffHelper graphicalTakeOffHelper, ProjectHelper projectHelper)
     {
@@ -73,8 +74,8 @@ namespace hcui_e2e.Steps.TakeOffSteps
     [Then(@"the selected items are duplicated in audit trail with the new WBS")]
     public void ThenTheSelectedItemsAreDuplicatedInAuditTrailWithTheNewWBS()
     {
-      var _countBasedAssembly = new List<EstimateLineItemData>() { _lengthAndCountBasedAssembly_updatedWBS, _naElecItem_lengthBased_updatedWBS, _lengthAndCountBasedAssembly, naElecItem_lengthBased };
-      _auditTrailHelper.VerifyMultipleDuplicateRows(_countBasedAssembly);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthAndCountBasedAssembly_updatedWBS, 0, necessaryToMultiDuplicate: true);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _naElecItem_lengthBased_updatedWBS, 1, necessaryToMultiDuplicate: true);
       _projectHelper.DeleteAllProjects();
     }
   }

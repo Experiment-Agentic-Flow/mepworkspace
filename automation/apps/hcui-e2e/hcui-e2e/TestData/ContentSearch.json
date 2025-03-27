@@ -1797,5 +1797,29 @@
     "Source": "Trimble Assemblies",
     "TotalPrice": "142.38",
     "Area": "new"
-  }
+  },
+  // 77 NA Elec L&C Assembly - updated wbs -in graphical
+  {
+    "SearchString": "3/4\" PVC in Trench 6 #12 THHN Copper",
+    "CatalogNumber": "",
+    "DiscountMultiplier": "1.000",
+    "Drawing": "SinglePage",
+    "ItemDescription": "3/4\" PVC in Trench 6 #12 THHN Copper",
+    "Labor": "0.455",
+    "MeasureType": "",
+    "NetPrice": "14.24",
+    "Count": "2.00",
+    "Length": "15.08",
+    "NoData": "Your Audit Trail is Currently Empty",
+    "Origin": "Manual",
+    "Price": "14.24",
+    "PriceUnit": "1",
+    "LaborUnit": "1",
+    "Quantity": "10.00",
+    "TotalLabor": "1.887",
+    "Size": "",
+    "Source": "Trimble Assemblies",
+    "TotalPrice": "105.75",
+    "Area": "new"
+  },
 ]
