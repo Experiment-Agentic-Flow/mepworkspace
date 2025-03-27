@@ -373,29 +373,37 @@ describe('TakeoffElementGridComponent', () => {
       
       expect(childDeletionStatusSpy).toHaveBeenCalledWith(true);
     });
-  
-    // it('should emit isOnlyRemainingChild as false when multiple items exist in the data source', () => {
-    //   createComponent();
-    //   component.isRowSelected = true;
-    //   fixture.detectChanges();
-  
-    //   itemsMock.mockReturnValue([
-    //     { id: '1', parentId: 'parent' },
-    //     { id: '2', parentId: 'parent' },
-    //   ]);
-    //   event.selectedRowsData = [{ id: '1', parentId: 'parent' }];
-  
-    //   const childDeletionStatusSpy = jest.spyOn(component.isOnlyRemainingElement, 'emit');
 
-    //   const event = {
-    //     component: mockGridInstance,
-    //     selectedRowsData: [{ id: '1', parentId: 'parent' }],
-    //   };
+    it('should emit isOnlyRemainingChild as false when multiple items exist in the data source', () => {
+      createComponent();
+      component.isRowSelected = true;
+      fixture.detectChanges();
       
-    //   component.gridOptions.onSelectionChanged(event as any);
+      const mockDataSource = {
+        items: jest.fn().mockReturnValue([
+          { id: '1', parentId: 'parent' },
+          { id: '2', parentId: 'parent' }
+        ]),
+      };
+    
+      const mockGridInstance = {
+        getDataSource: jest.fn().mockReturnValue(mockDataSource),
+      };
+    
+      const childDeletionStatusSpy = jest.spyOn(component.isOnlyRemainingElement, 'emit');
+    
+      const mockEvent = {
+        component: mockGridInstance,
+        selectedRowsData: [{ id: '1', parentId: 'parent' }],
+      };
+      
+      component.gridOptions.onSelectionChanged(mockEvent as any);
+      fixture.detectChanges(); 
+      
+      expect(childDeletionStatusSpy).toHaveBeenCalledWith(false);
+    });
+    
 
-    //   expect(childDeletionStatusSpy).toHaveBeenCalledWith(false);
-    // });
   
     it('should emit childDeletionStatus when selection changes with empty selectedRowsData array', () => {
       createComponent();
@@ -577,5 +585,7 @@ describe('TakeoffElementGridComponent', () => {
 
       expect(scrollSpy).toHaveBeenCalledWith({ left: 10 });
     });
+
+
   });
 });

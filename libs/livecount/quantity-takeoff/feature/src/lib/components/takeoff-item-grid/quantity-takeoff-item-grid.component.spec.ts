@@ -402,7 +402,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
             expect(dialogService.customDialog).toHaveBeenCalledWith({
               ...deleteTakeoffItemDialogOptions,
-              message: 'quantityTakeoffFeature.deleteTakeoff.deleteTakeoffLastElementMessage',
+              message: 'quantityTakeoffFeature.deleteTakeoff.deleteOnlyRemainingElementMessage ',
             });
           });
 

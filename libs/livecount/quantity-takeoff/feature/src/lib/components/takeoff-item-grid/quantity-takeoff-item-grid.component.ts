@@ -828,7 +828,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     dialogOptions.message = !Boolean(this.selectedRow.parentId)
     ? this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffMessage')
     : this.isOnlyRemainingElement
-    ? this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffLastElementMessage')
+    ? this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteOnlyRemainingElementMessage ')
     : this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffElementMessage');
   
     const deleteDialog = this.dialogService.customDialog(dialogOptions);
