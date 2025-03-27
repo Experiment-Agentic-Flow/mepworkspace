@@ -1,33 +1,35 @@
 import { Route } from '@angular/router';
-import {
-  DistributionBoardComponent,
-  DistributionBoardDetailsComponent,
-  DistributionBoardIncomerProtectionComponent,
-  DistributionBoardLoadingMethodComponent,
-} from '@hcworkspace/electricaldomain/distributionboard/feature';
-import {
-  ProtectivedeviceCombinationComponent,
-  ProtectivedeviceSelectorComponent,
-} from '@hcworkspace/electricaldomain/protectivedevice/feature';
-import { SupplyComponent, SupplyProtectionComponent } from '@hcworkspace/electricaldomain/supply/feature';
-import { CableConnectionComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-connection/cable-connection.component';
-import { CableDetailsComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-details/cable-details.component';
-import { CableGroupingComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-grouping/cable-grouping.component';
-import { CableProtectionComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-protection/cable-protection.component';
-import { CableComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable/cable.component';
-import { LoadConnectionComponent } from 'libs/electricaldomain/load/feature/src/lib/components/load-connection/load-connection.component';
-import { LoadDetailsComponent } from 'libs/electricaldomain/load/feature/src/lib/components/load-details/load-details.component';
-import { LoadVoltageDropComponent } from 'libs/electricaldomain/load/feature/src/lib/components/load-voltage-drop/load-voltage-drop.component';
-import { LoadComponent } from 'libs/electricaldomain/load/feature/src/lib/components/load/load.component';
-import { SupplyConnectionVoltageComponent } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-connection-voltage/supply-connection-voltage.component';
-import { SupplyFaultLevelsComponent } from 'libs/electricaldomain/supply/feature/src/lib/components/supply-fault-levels/supply-fault-levels.component';
 
-import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
-import { RedirectComponent } from '@hcworkspace/shared/utilities/routing';
-import { PageNotFoundComponent } from 'electricaldomain/common/components/page-not-found';
-import { SingleLineDiagramComponent } from 'libs/electricaldomain/singlelinediagram/feature/src/lib/components/singlelinediagram/singlelinediagram.component';
+import { DistributionBoardComponent } from '../../../../libs/electricaldomain/distributionboard/feature/src/lib/components/distributionboard/distributionboard.component';
+import { DistributionBoardDetailsComponent } from '../../../../libs/electricaldomain/distributionboard/feature/src/lib/components/distributionboard-details/distributionboard-details.component';
+import { DistributionBoardIncomerProtectionComponent } from '../../../../libs/electricaldomain/distributionboard/feature/src/lib/components/distributionboard-incomerprotection/distributionboard-incomerprotection.component';
+import { DistributionBoardLoadingMethodComponent } from '../../../../libs/electricaldomain/distributionboard/feature/src/lib/components/distributionboard-loadingmethod/distributionboard-loadingmethod.component';
+import { ProtectivedeviceCombinationComponent } from '../../../../libs/electricaldomain/protectivedevice/feature/src/lib/components/protectivedevice-combination/protectivedevice-combination.component';
+import { ProtectivedeviceSelectorComponent } from '../../../../libs/electricaldomain/protectivedevice/feature/src/lib/components/protectivedevice-selector/protectivedevice-selector.component';
+import { SupplyComponent } from '../../../../libs/electricaldomain/supply/feature/src/lib/components/supply/supply.component';
+import { SupplyProtectionComponent } from '../../../../libs/electricaldomain/supply/feature/src/lib/components/supply-protection/supply-protection.component';
+import { CableConnectionComponent } from '../../../../libs/electricaldomain/cable/feature/src/lib/components/cable-connection/cable-connection.component';
+import { CableDetailsComponent } from '../../../../libs/electricaldomain/cable/feature/src/lib/components/cable-details/cable-details.component';
+import { CableGroupingComponent } from '../../../../libs/electricaldomain/cable/feature/src/lib/components/cable-grouping/cable-grouping.component';
+import { CableProtectionComponent } from '../../../../libs/electricaldomain/cable/feature/src/lib/components/cable-protection/cable-protection.component';
+import { CableComponent } from '../../../../libs/electricaldomain/cable/feature/src/lib/components/cable/cable.component';
+import { LoadConnectionComponent } from '../../../../libs/electricaldomain/load/feature/src/lib/components/load-connection/load-connection.component';
+import { LoadDetailsComponent } from '../../../../libs/electricaldomain/load/feature/src/lib/components/load-details/load-details.component';
+import { LoadVoltageDropComponent } from '../../../../libs/electricaldomain/load/feature/src/lib/components/load-voltage-drop/load-voltage-drop.component';
+import { LoadComponent } from '../../../../libs/electricaldomain/load/feature/src/lib/components/load/load.component';
+import { SupplyConnectionVoltageComponent } from '../../../../libs/electricaldomain/supply/feature/src/lib/components/supply-connection-voltage/supply-connection-voltage.component';
+import { SupplyFaultLevelsComponent } from '../../../../libs/electricaldomain/supply/feature/src/lib/components/supply-fault-levels/supply-fault-levels.component';
+
+import { TopBarElements } from '../../../../libs/shared/application/navigation/model/src/lib/models/top-bar-elements';
+import { RedirectComponent } from '../../../../libs/shared/utilities/routing/src/lib/guards/redirect.component';
+
+import { PageNotFoundComponent } from '../../../../libs/electricaldomain/common/components/page-not-found/src/lib/page-not-found/page-not-found.component';
+import { SingleLineDiagramComponent } from '../../../../libs/electricaldomain/singlelinediagram/feature/src/lib/components/singlelinediagram/singlelinediagram.component';
 import { DesktopAccessTokenLoginGuard } from './guards/desktop-access-token-login.guard';
 import { DesktopAccessTokenGuard } from './guards/desktop-access-token.guard';
+
+import { ProtectivedeviceOcpdComponent } from '../../../../libs/electricaldomain/protectivedevice/feature/src/lib/components/protectivedevice-ocpd/protectivedevice-ocpd.component';
+
 export const appRoutes: Route[] = [
   {
     path: 'externalRedirect',
@@ -68,7 +70,7 @@ export const appRoutes: Route[] = [
   {
     path: 'project',
     loadChildren: () =>
-      import('@hcworkspace/electricaldomain/controlpanel/feature').then(
+      import('../../../../libs/electricaldomain/controlpanel/feature/src/lib/electricaldomain-controlpanel-feature.module').then(
         (m) => m.ElectricaldomainControlpanelFeatureModule
       ),
     data: {
@@ -127,7 +129,7 @@ export const appRoutes: Route[] = [
   {
     path: 'singlelinediagram/:projectId',
     loadChildren: () =>
-      import('@hcworkspace/electricaldomain/singlelinediagram/feature').then(
+      import('../../../../libs/electricaldomain/singlelinediagram/feature/src/lib/electricaldomain-singlelinediagram-feature.module').then(
         (m) => m.ElectricaldomainSinglelinediagramFeatureModule
       ),
     data: {
@@ -144,6 +146,11 @@ export const appRoutes: Route[] = [
   {
     path: 'pd/combination/:projectId/:ownerId/:locationId',
     component: ProtectivedeviceCombinationComponent,
+    canActivate: [DesktopAccessTokenGuard],
+  },
+  {
+    path: 'pd/oc/:projectId/:ownerId/:locationId',
+    component: ProtectivedeviceOcpdComponent,
     canActivate: [DesktopAccessTokenGuard],
   },
   //This should always be the last entry in the Paths
