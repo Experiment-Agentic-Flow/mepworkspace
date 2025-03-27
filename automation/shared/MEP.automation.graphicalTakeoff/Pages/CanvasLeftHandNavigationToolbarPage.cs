@@ -12,7 +12,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     #region By Locators
 
     private By _byActiveDrawingSidePanel = By.CssSelector("[class=\"drawing-item-container active-drawing\"]");
-    private By _byActualSizeButton = By.CssSelector("#sidePanelToolbar button[data-test-id='canvasToolZoomActualSize']");
+    private By _byActualSizeButton = By.CssSelector("#canvasNavigationToolbar mep-toolbar-buttons button[title='Actual Size']");
     private By _byCanvasDrawingListDrawingName = By.ClassName("drawing-name");
     private By _byCanvasDrawingListDrawingScale = By.ClassName("scale-name");
     private By _byCanvasDrawingListDrawingStatus = By.CssSelector("#status-selector .drawing-status-badge-drop-down-label");
