@@ -74,14 +74,15 @@
 >
 </mep-autocount-review-on-drawing-bottom-panel>
 
-<mep-autocount-side-panel
-  [isOpen]="(autocountContextType$ | async) === AutocountContextType.ListingResults"
-  (autoCountPanelCancelled)="closeContext()"
-  (showAutoCountSearchResult)="onShowAutoCountSearchResult($event)"
-  (newSearchClicked)="drawAutocountSearch()"
-  (repeatSearchClicked)="onRepeatSearchClicked()"
->
-</mep-autocount-side-panel>
+<ng-template #rightCanvasPanelTemplate>
+  <mep-autocount-side-panel
+    (autoCountPanelCancelled)="closeContext()"
+    (showAutoCountSearchResult)="onShowAutoCountSearchResult($event)"
+    (newSearchClicked)="drawAutocountSearch()"
+    (repeatSearchClicked)="onRepeatSearchClicked()"
+  >
+  </mep-autocount-side-panel>
+</ng-template>
 
 <mep-snackbar
   *ngIf="autoCountSnackbarConfig$ | async as autoCountSnackbarConfig"

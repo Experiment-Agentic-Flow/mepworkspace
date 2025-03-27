@@ -93,7 +93,6 @@ export class BaseGridWrapper {
 }
 
 @Component({
-  // tslint:disable-next-line: component-selector
   selector: 'test-grid',
   templateUrl: './test-grid.component.html',
   standalone: true,

@@ -62,7 +62,6 @@ export class FormulaMetaData {
     }
 
     static getIconInfo(formulaDefinition: string, formulaMetaData: FormulaMetaData | string): { iconName: string, iconColor: string } {
-        // tslint:disable-next-line: triple-equals
         const hasFormula = (formulaDefinition != undefined && formulaDefinition?.trim() != "");
         const obj: { iconName: string, iconColor: string } = { iconName: '', iconColor: '' };
 
@@ -207,7 +206,6 @@ export class Formula {
           });
         }
 
-        // tslint:disable-next-line: triple-equals
         if (formula.unit == undefined)
             formula.unit = "";
 

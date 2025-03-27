@@ -115,7 +115,6 @@ export enum PtbItemNames {
 }
 
 @Component({
-  // tslint:disable-next-line: component-selector
   selector: 'twineworkspace-labeq-rate-table',
   templateUrl: './labeqratetable.component.html',
   styleUrls: ['./labeqratetable.component.scss'],
@@ -293,7 +292,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   ];
 
   // Helpers
-  // tslint:disable: member-ordering
   panelToolbarHelper: PanelToolbarHelper;
   readonly toolbarHelper: ToolbarHelper = new ToolbarHelper(this.translation, this.toolbarItems);
 
@@ -311,7 +309,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   }
 
   // Alias so can be refereneces by angular HTML
-  // tslint:disable-next-line: member-ordering
   //private changesLoaded = false;
 
   constructor(
@@ -1311,7 +1308,6 @@ export class LabEqRateTableComponent implements OnInit, OnDestroy, AfterViewInit
   }
 
   // // Item exclusion for print/export
-  // // tslint:disable-next-line: member-ordering
   // private readonly specialFunctors = {
   //   itemExcludedFunc: (dataItem: object): boolean => false,
   //   beforePrintFunc: (dataItem: object): void => {

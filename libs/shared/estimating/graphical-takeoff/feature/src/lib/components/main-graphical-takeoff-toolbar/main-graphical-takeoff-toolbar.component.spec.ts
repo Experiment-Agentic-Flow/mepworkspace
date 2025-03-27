@@ -16,7 +16,6 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
 import { ScalesService } from '../../../../../../annotations/feature/src/lib/services/scales.service';
-import { FeatureFlags } from '../../../../../graphical-takeoff-flags';
 import { StateService } from '../../application-services/state.service';
 import { ToolbarButtonData, ToolbarButtonsComponent } from '../toolbar-buttons/toolbar-buttons.component';
 import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config';
@@ -161,24 +160,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
         tooltipText$: of('autoCount'),
         icon$: of({ svgSrc: 'auto-count.svg' }),
         dataTestId: 'canvasToolAutoCount',
-      } as ToolbarButtonData,
-
-      drawingCompare: {
-        onClick: jest.fn(),
-        isActive$: of(false),
-        isDisabled$: of(false),
-        tooltipText$: of('drawingCompare'),
-        icon$: of({ svgSrc: 'drawingCompare.svg' }),
-        dataTestId: 'canvasToolDrawingCompare',
-      } as ToolbarButtonData,
-
-      renameCurrentDrawing: {
-        onClick: jest.fn(),
-        isActive$: of(false),
-        isDisabled$: of(false),
-        tooltipText$: of('renameCurrentDrawing'),
-        icon$: of({ svgSrc: 'renameCurrentDrawing.svg' }),
-        dataTestId: 'canvasToolRenameCurrentDrawing',
       } as ToolbarButtonData,
 
       measurementSummary: {
@@ -497,8 +478,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
   it('should define dataSource for drawingUtilitySettings toolbar buttons', () => {
     createComponent();
     expect(component.drawingUtilitySettingsDataSource).toEqual([
-      toolbarButtonsConfig.drawingCompare,
-      toolbarButtonsConfig.renameCurrentDrawing,
       toolbarButtonsConfig.measurementSummary,
       toolbarButtonsConfig.downloadActiveDrawing,
     ]);

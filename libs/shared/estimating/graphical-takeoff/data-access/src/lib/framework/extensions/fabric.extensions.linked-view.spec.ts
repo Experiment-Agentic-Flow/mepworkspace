@@ -47,7 +47,7 @@ describe('fabricExtensionsLinkedView', () => {
       expect(svgRenderer.setCanvasContext).toHaveBeenCalledWith(ctx);
       expect(svgRenderer.renderFromCacheByUrl).toHaveBeenCalledWith(
         '/assets/estimation/images/play2.svg',
-        25,
+        linkedView.radius * 2,
         '#009ad9',
         '#009ad9',
         expect.any(Function)
@@ -66,6 +66,48 @@ describe('fabricExtensionsLinkedView', () => {
       linkedView._render(<any>{ id: '1234' });
 
       expect(console.warn).toHaveBeenCalledWith('linked view _render error', expect.any(Error));
+    });
+
+    it('should set the radius of the object to radius if linkedViewUseRadius is true', () => {
+      jest.spyOn(svgRenderer, 'setCanvasContext');
+      jest.spyOn(svgRenderer, 'renderFromCacheByUrl');
+
+      const ctx = { font: 'test' } as CanvasRenderingContext2D;
+
+      const linkedView = new fabric.LinkedView();
+      linkedView.linkedView = { linkedViewUseRadius: true };
+      linkedView.radius = 10;
+      linkedView._render(ctx);
+
+      expect(svgRenderer.renderFromCacheByUrl).toHaveBeenCalledWith(
+        '/assets/estimation/images/play2.svg',
+        linkedView.radius * 2,
+        '#009ad9',
+        '#009ad9',
+        expect.any(Function)
+      );
+      expect(linkedView.radius).toEqual(10);
+    });
+
+    it('should set the radius of the object to 25 if linkedViewUseRadius is false', () => {
+      jest.spyOn(svgRenderer, 'setCanvasContext');
+      jest.spyOn(svgRenderer, 'renderFromCacheByUrl');
+
+      const ctx = { font: 'test' } as CanvasRenderingContext2D;
+
+      const linkedView = new fabric.LinkedView();
+      linkedView.linkedView = { linkedViewUseRadius: false };
+      linkedView.radius = 10;
+      linkedView._render(ctx);
+
+      expect(svgRenderer.renderFromCacheByUrl).toHaveBeenCalledWith(
+        '/assets/estimation/images/play2.svg',
+        25,
+        '#009ad9',
+        '#009ad9',
+        expect.any(Function)
+      );
+      expect(linkedView.radius).toEqual(12.5);
     });
   });
 });

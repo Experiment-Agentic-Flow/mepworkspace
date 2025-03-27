@@ -1,8 +1,6 @@
 import { Injectable, Inject } from '@angular/core';
-// tslint:disable-next-line: nx-enforce-module-boundaries
 import { Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
-// tslint:disable-next-line: nx-enforce-module-boundaries
 import { CostTypeDto } from '../models/dto/costtype';
 import { CrudService } from '@hcworkspace/ecui/utils-common';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';

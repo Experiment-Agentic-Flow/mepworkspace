@@ -20,4 +20,5 @@ export interface RequisitionDetails {
   projectName?: string;
   needByDate?: string;
   comment?: string;
+  formattedAddress?: string;
 }

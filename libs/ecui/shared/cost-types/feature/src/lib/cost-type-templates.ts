@@ -10,7 +10,6 @@ export type CostTypeTemplate = CostTypeDto;
 // TODO: someday provide users a way to edit these
 // TODO: localize
 export class CostTypeTemplates {
-  // tslint:disable: no-bitwise
 
   static templates: CostTypeTemplate[] = [
     {

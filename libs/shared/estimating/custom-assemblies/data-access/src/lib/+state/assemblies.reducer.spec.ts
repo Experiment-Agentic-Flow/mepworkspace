@@ -12,13 +12,10 @@ import {
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesState, initialState as defaultInitialState, reducer } from './assemblies.reducer';
-import { AssemblyCategory } from '../util/assembly-category.enum';
+import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 describe('Assemblies Reducer', () => {
   let initialState: AssembliesState;
-  const mockCategories: ListCategories = {
-    rootIdentifier: 'dummyRootIdentifier',
-  };
 
   beforeEach(() => {
     initialState = {
@@ -34,6 +31,7 @@ describe('Assemblies Reducer', () => {
       assemblies: [],
       assembliesLoaded: false,
       splitterConfigurations: [],
+      showOrderedContent: false,
     };
   });
 
@@ -1055,6 +1053,18 @@ describe('Assemblies Reducer', () => {
         expect(newState).toEqual({
           ...state,
           splitterConfigurations: expanded,
+        });
+      });
+    });
+
+    describe('showOrderedContent', () => {
+      it('should set showOrderedContent to true', () => {
+        const state = Object.freeze({ ...initialState });
+
+        const newState = reducer(state, AssembliesActions.showOrderedContent());
+        expect(newState).toEqual({
+          ...state,
+          showOrderedContent: true,
         });
       });
     });

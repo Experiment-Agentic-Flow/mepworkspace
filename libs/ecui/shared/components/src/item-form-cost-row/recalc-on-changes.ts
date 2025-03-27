@@ -9,7 +9,6 @@ import {
   SimpleChanges,
   SimpleChange
 } from '@angular/core';
-// tslint:disable-next-line: nx-enforce-module-boundaries
 import {
   Cost as CostItem,
   CostTypeFlags,
@@ -95,7 +94,6 @@ export class RecalcOnChanges {
     return this.fixFractionalErrors(baseValue);
   }
 
-  // tslint:disable: no-bitwise
   // NOTE: this does not actually change any fields - it returns a set of changes to apply
   static recalcCostItem(costItem: CostItem, fieldName: string, newValue: number): TrackableChangeUpdate {
     const nameof = <T>(name: keyof T) => name;

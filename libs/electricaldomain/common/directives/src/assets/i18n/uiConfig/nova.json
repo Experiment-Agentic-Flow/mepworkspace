@@ -42,6 +42,11 @@
             "protection": {
                 "visible": false
             }
+        },
+        "circuitList": {
+            "protectiveDevice": {
+                "visible": false
+            }
         }
     },
     "load": {}
