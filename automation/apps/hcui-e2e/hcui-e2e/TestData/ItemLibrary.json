@@ -296,7 +296,7 @@
   {
     "CatalogNumber": "TP7102723",
     "ItemDescription": "Aluminum Gray",
-    "Price": "2804.82",
+    "Price": "2,804.82",
     "Labor": "0.500",
     "LaborUnit": "1",
     "PriceUnit": "100",
@@ -315,5 +315,29 @@
     "Size": "2xDx1/2",
     "TotalLabor": "5.000",
     "TotalPrice": "280.48"
+  },
+  // 17 Length based Item Library item - Sample Data 1 - updated WBS -in graphical
+  {
+    "CatalogNumber": "TP7102723",
+    "ItemDescription": "Aluminum Gray",
+    "Price": "2,804.82",
+    "Labor": "0.500",
+    "LaborUnit": "1",
+    "PriceUnit": "100",
+    "Material": "material",
+    "ItemType": "item type",
+    "Manufacturer": "manufacturer",
+    "Source": "Custom Library",
+    "MeasureType": "Length Based",
+    "Drawing": "SinglePage",
+    "Origin": "Manual",
+    "DiscountMultiplier": "1.000",
+    "Area": "new",
+    "NetPrice": "2,804.82",
+    "Length": "15.08",
+    "Count": "",
+    "Size": "2xDx1/2",
+    "TotalLabor": "7.540",
+    "TotalPrice": "422.97"
   }
 ]

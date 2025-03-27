@@ -890,11 +890,14 @@ namespace hcui_e2e.Helpers.Common
       Takeoff(_lengthAndCountBasedAssembly, quantity, true);
     }
 
-    public void CommonStepsToTakeoffALengthAndCountAssemblyInGraphical()
+    public void CommonStepsToTakeoffALengthAndCountAssemblyInGraphical(bool notNecessaryToMultiDuplicate = true)
     {
-      CommonStepsTillTakeOffWithDrawings();
-      CommonStepsToUploadASinglePageDrawingAndSetScale();
-      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      if (notNecessaryToMultiDuplicate)
+      {
+        CommonStepsTillTakeOffWithDrawings();
+        CommonStepsToUploadASinglePageDrawingAndSetScale();
+        _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      }
       _assembliesHelper.SearchForAssemblyInGraphicalTakeOff(_lengthAndCountBasedAssembly.Source, _lengthAndCountBasedAssembly.SearchString);
       _assembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
       CommonStepsToDrawInCanvasAndContextMenuCommit();

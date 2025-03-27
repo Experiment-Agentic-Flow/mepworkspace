@@ -21,7 +21,10 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
         private CommonHelper _commonHelper;
         private GraphicalTakeOffHelper _graphicalTakeOffHelper;
         private ProjectHelper _projectHelper;
+        string _scenarioRegionIndustry;
         private EstimateLineItemData _countBasedAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
+        private EstimateLineItemData _naElecItem_lengthBased_updatedWBS = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[17];
+        private EstimateLineItemData _lengthAndCountBasedAssembly_updatedWBS = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[77];
     public DuplicateMultipleItemsGraphicalSteps(AuditTrailPage auditTrailPage, AssertHelper assertHelper, AuditTrailHelper auditTrailHelper, CommonHelper commonHelper, GraphicalTakeOffHelper graphicalTakeOffHelper, ProjectHelper projectHelper)
         {
             _auditTrailPage = auditTrailPage;
@@ -56,13 +59,26 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
             _commonHelper.CommonStepsToTakeoffACountOnlyAssemblyInGraphical(_countBasedAssembly.Source, _countBasedAssembly.SearchString, true, false);
         }
 
+        [Given(@"the estimator takeoff a Length and Count Assembly item in Graphical Takeoff with WBS data")]
+        public void GivenTheEstimatorTakeoffALengthAndCountAssemblyItemInGraphicalTakeoffWithWBSData()
+        {
+            _commonHelper.CommonStepsToTakeoffALengthAndCountAssemblyInGraphical(false);
+        }
+
         [When(@"the estimator selects all items to multi duplicate with existing WBS")]
         public void WhenTheEstimatorSelectsAllItemsToMultiDuplicateWithExistingWBS()
         {
             _auditTrailHelper.MultiDuplicateSelectedItemsInAuditTrail(2);
         }
 
-        [Then(@"the selected items are duplicated in audit trail")]
+        [When(@"the estimator selects all items to multi duplicate with new WBS in graphical")]
+        public void WhenTheEstimatorSelectsAllItemsToMultiDuplicateWithNewWBSInGraphical()
+        {
+            _auditTrailHelper.MultiDuplicateSelectedItemsInAuditWithNewWBS(2, "newWbs", true);
+        }
+
+
+    [Then(@"the selected items are duplicated in audit trail")]
         public void ThenTheSelectedItemsAreDuplicatedInAuditTrail()
         {
             _graphicalTakeOffHelper.SeparateWindows();
@@ -73,5 +89,20 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
             _graphicalTakeOffHelper.CombineWindows();
             _projectHelper.DeleteAllProjects();
         }
+
+        [Then(@"the selected items are duplicated in audit trail with new WBS")]
+        public void ThenTheSelectedItemsAreDuplicatedInAuditTrailWithNewWBS()
+        {
+      //_graphicalTakeOffHelper.SeparateWindows();
+      //_graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
+      //_auditTrailPage.WaitForItemDescriptionToBeVisible();
+      //_assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthAndCountBasedAssembly_updatedWBS, 0, necessaryToMultiDuplicate: true);
+      //_assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _naElecItem_lengthBased_updatedWBS, 1, necessaryToMultiDuplicate: true);
+      //_graphicalTakeOffHelper.CombineWindows();
+      //_projectHelper.DeleteAllProjects();
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthAndCountBasedAssembly_updatedWBS, 0, typicalGraphical: true);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _naElecItem_lengthBased_updatedWBS, 1, typicalGraphical: true);
     }
+
+  }
 }

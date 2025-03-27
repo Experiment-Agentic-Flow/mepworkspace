@@ -67,8 +67,10 @@ namespace hcui_e2e.Helpers.AuditTrail
       _auditTrailPage.IsGreenToastDisplayed();
     }
 
-    public void MultiDuplicateSelectedItemsInAuditWithNewWBS(int noofLineItems, string data)
+    public void MultiDuplicateSelectedItemsInAuditWithNewWBS(int noofLineItems, string data, bool graphical = false)
     {
+      if(graphical)
+        _auditTrailPage.ClickAuditTrailLink();
       _auditTrailPage.ClickOnMultipleLineItem(noofLineItems);
       _auditTrailPage.ClickDuplicateButton();
       _auditTrailPage.EnterNameForNewWbsTag(data);
