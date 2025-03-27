@@ -326,8 +326,8 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
     input.value =
       this._wbsItems[level].id === '' ? this.unassignText : this._wbsItems[level].code + ' ' + this._wbsItems[level].name;
 
-    if (this.collapseLists) 
-      this.collapseLists.emit(1);
+    if (this.collapseLists) {}
+    //  this.collapseLists.emit(1);
   }
 
   // create a placeholder wbs that has the given wbsType
