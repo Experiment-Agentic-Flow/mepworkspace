@@ -58,8 +58,9 @@ export class DownloadsFilesComponent {
   onSelectionChanged(event: SelectionChangedEvent) {
     const selectedRowKeys = event.selectedRowKeys.slice(0, MAX_SELECTION_LIMIT);
     const deselectedKeys = event.currentDeselectedRowKeys;
-
-    if (event.currentSelectedRowKeys.length === MAX_SELECTION_LIMIT && !deselectedKeys.length) {
+    const selectionDifference = event.selectedRowKeys.length - event.currentSelectedRowKeys.length;
+    
+    if (!deselectedKeys.length && selectionDifference === MAX_SELECTION_LIMIT) {
       this.selectedRowKeys = [];
       this.isMaxSelectionReached = false;
       return;
