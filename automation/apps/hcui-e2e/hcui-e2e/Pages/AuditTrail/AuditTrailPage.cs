@@ -3,6 +3,7 @@ using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using System.Collections.Generic;
+using System.Threading;
 
 namespace hcui_e2e.Pages.AuditTrail
 {
@@ -140,8 +141,31 @@ namespace hcui_e2e.Pages.AuditTrail
       ActionsHelper.Click(_byAreaInputField);
       WaitHelper.WaitUntilElementIsVisible(_byCreateNewAreaTag);
       ActionsHelper.Click(_byCreateNewAreaTag);
-      WaitHelper.WaitUntilElementIsVisible(_byCreateNewTagInputField);
-      ActionsHelper.SendKeys(_byCreateNewTagInputField, data);
+
+      const int maxRetries = 5;
+      int retryCount = 0;
+      bool success = false;
+
+      while (!success && retryCount < maxRetries)
+      {
+        WaitHelper.WaitUntilElementIsVisible(_byCreateNewTagInputField);
+        ActionsHelper.SendKeys(_byCreateNewTagInputField, data);
+
+        if (ActionsHelper.ReturnAttributeValue(_byCreateNewTagInputField, "value") == data)
+        {
+          success = true;
+        }
+        else
+        {
+          retryCount++;
+        }
+
+        if (retryCount < maxRetries)
+        {
+          WaitHelper.PowerNap("large");
+        }
+
+      }
       ActionsHelper.Click(_byCreateNewAreaTagButton);
     }
     public bool IsAuditTrailLinkDisplayed() => ActionsHelper.IsElementVisible(_byAuditTrailLink);

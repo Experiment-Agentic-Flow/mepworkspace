@@ -6,7 +6,6 @@ using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.TestData;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
-using System;
 using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
@@ -20,22 +19,18 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private AssertHelper _assertHelper;
     private AuditTrailHelper _auditTrailHelper;
     private CommonHelper _commonHelper;
-    private GraphicalTakeOffHelper _graphicalTakeOffHelper;
     private ProjectHelper _projectHelper;
-    private EstimateLineItemData _countBasedAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
-    private EstimateLineItemData naElecItem_lengthBased = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[3];
-    private EstimateLineItemData _lengthAndCountBasedAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[8];
     private EstimateLineItemData _naElecItem_lengthBased_updatedWBS = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[16];
     private EstimateLineItemData _lengthAndCountBasedAssembly_updatedWBS = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[76];
     private string _scenarioRegionIndustry;
+    private string _wbsData = "new";
 
-    public DuplicateMultipleItemsFullscreenSteps(AuditTrailPage auditTrailPage, AssertHelper assertHelper, AuditTrailHelper auditTrailHelper, CommonHelper commonHelper, GraphicalTakeOffHelper graphicalTakeOffHelper, ProjectHelper projectHelper)
+    public DuplicateMultipleItemsFullscreenSteps(AuditTrailPage auditTrailPage, AssertHelper assertHelper, AuditTrailHelper auditTrailHelper, CommonHelper commonHelper, ProjectHelper projectHelper)
     {
       _auditTrailPage = auditTrailPage;
       _assertHelper = assertHelper;
       _auditTrailHelper = auditTrailHelper;
       _commonHelper = commonHelper;
-      _graphicalTakeOffHelper = graphicalTakeOffHelper;
       _projectHelper = projectHelper;
     }
     [Given(@"the estimator takeoff a Length only Assembly item in Fullscreen Takeoff with WBS data")]
@@ -59,7 +54,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     [When(@"the estimator selects all items to multi duplicate with new WBS")]
     public void WhenTheEstimatorSelectsAllItemsToMultiDuplicateWithNewWBS()
     {
-      _auditTrailHelper.MultiDuplicateSelectedItemsInAuditWithNewWBS(2, "newWbs");
+      _auditTrailHelper.MultiDuplicateSelectedItemsInAuditWithNewWBS(2, _wbsData);
     }
 
     [Then(@"the selected items are duplicated in audit trail in fullscreen")]
