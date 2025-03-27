@@ -1,4 +1,4 @@
-import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
+import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import {
   AnnotationGroup,
   AnnotationGroupSaveObject,

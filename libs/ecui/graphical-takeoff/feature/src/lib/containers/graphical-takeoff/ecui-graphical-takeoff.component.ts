@@ -72,7 +72,7 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.unitByCodeRepository = this.unitRepository.getRepositoryByKey();
       });
 
-    this.stateService.selectedEstimateItem$.pipe(takeUntil(this.unsubscribe)).subscribe((selectedEstimateItem) => {
+    this.stateService.selectedEstimateItem$.pipe(takeUntil(this.unsubscribe)).subscribe((selectedEstimateItem: EstimateItem) => {
       if (selectedEstimateItem) {
         this.selectedEstimateItem = selectedEstimateItem;
       }

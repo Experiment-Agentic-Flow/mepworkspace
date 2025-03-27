@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { StateService } from '@hcworkspace/ecui/graphical-takeoff/feature';
-import { EstimateItemsFacade, EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
+import { EstimateItemsFacade, EstimatesFacade, EstimateItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AnnotationGroup,
