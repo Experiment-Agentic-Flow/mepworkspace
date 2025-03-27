@@ -1,5 +1,6 @@
-import { Component, Inject, Input, OnDestroy, OnInit, Signal, signal, ViewChild } from '@angular/core';
-import { AssembliesFacade, AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { Component, Inject, Input, OnDestroy, OnInit, Signal, ViewChild } from '@angular/core';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
   createScrollOptions,

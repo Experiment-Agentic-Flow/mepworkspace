@@ -138,10 +138,10 @@ describe('DownloadsFilesComponent', () => {
     expect(component.isMaxSelectionReached).toBe(MOCK_FILES.length >= MAX_SELECTION_LIMIT);
   });
   
-  it('should clear selection and reset isMaxSelectionReached when all 60 rows are selected again', () => {
+  it('should clear selection and reset isMaxSelectionReached when 60 more rows are selected', () => {
     const mockEvent: SelectionChangedEvent = {
-      selectedRowsData: new Array(MAX_SELECTION_LIMIT).fill({}),
-      selectedRowKeys: Array.from({ length: MAX_SELECTION_LIMIT }, (_, i) => i + 1),
+      selectedRowsData: new Array(MAX_SELECTION_LIMIT * 2).fill({}),
+      selectedRowKeys: Array.from({ length: MAX_SELECTION_LIMIT * 2 }, (_, i) => i + 1),
       component: {} as SelectionChangedEvent['component'],
       element: document.createElement('div'),
       currentSelectedRowKeys: Array.from({ length: MAX_SELECTION_LIMIT }, (_, i) => i + 1),
@@ -152,7 +152,11 @@ describe('DownloadsFilesComponent', () => {
   
     expect(component.selectedRowKeys).toEqual([]);
     expect(component.isMaxSelectionReached).toBe(false);
+  
+    const selectionDifference = mockEvent.selectedRowKeys.length - mockEvent.currentSelectedRowKeys.length;
+    expect(selectionDifference).toBe(60);
   });
+  
   
   it('should set isMaxSelectionReached to true and limit selection when more than 60 rows are selected', () => {
     const mockEvent: SelectionChangedEvent = {

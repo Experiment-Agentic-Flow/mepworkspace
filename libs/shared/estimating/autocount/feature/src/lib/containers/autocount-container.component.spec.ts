@@ -1,5 +1,5 @@
-import { Component, signal } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Component, signal, TemplateRef } from '@angular/core';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
@@ -40,7 +40,8 @@ import { AutoCountReviewInGridComponent } from '../components/autocount-review-i
 import { AutocountReviewOnDrawingBottomPanelComponent } from '../components/autocount-review-on-drawing-bottom-panel/autocount-review-on-drawing-bottom-panel.component';
 import { AutoCountSearchPopupComponent } from '../components/autocount-search-popup/autocount-search-popup.component';
 import { AutoCountSidePanelComponent } from '../components/autocount-side-panel/autocount-side-panel.component';
-import { AutoCountContainerComponent } from './autocount-container.component';
+import { AUTOCOUNT_POLL_INTERVAL_MS, AutoCountContainerComponent } from './autocount-container.component';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 // Mock AiSymbolRequestComponent
 @Component({
@@ -75,6 +76,7 @@ describe('AutoCountContainerComponent', () => {
 
     drawingsApi = MockService(DrawingsApi, {
       selectedDrawing$: EMPTY,
+      selectedDrawing: signal(undefined),
     });
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
@@ -90,6 +92,8 @@ describe('AutoCountContainerComponent', () => {
       cancelRun: jest.fn().mockName('cancelRun'),
       setCanvasTool: jest.fn().mockName('setCanvasTool'),
       getExistingCounts: jest.fn().mockName('getExistingCounts'),
+      setRightCanvasPanel: jest.fn(),
+      closeRightCanvasPanel: jest.fn(),
     });
 
     annotationObjectInfo = MockService(AnnotationObjectInfo);
@@ -330,6 +334,38 @@ describe('AutoCountContainerComponent', () => {
   });
 
   describe('handleAutoCountContextChange', () => {
+    describe('on ListingResults', () => {
+      it('should set right canvas panel', () => {
+        const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
+        autocountFacade.activeContext$ = activeContext$;
+        const activeContext = signal<AutocountContext>({ type: AutocountContextType.None });
+        autocountFacade.activeContext = activeContext;
+
+        createComponent();
+
+        activeContext$.next({ type: AutocountContextType.ListingResults });
+        activeContext.set({ type: AutocountContextType.ListingResults });
+
+        expect(sharedGraphicalTakeoffApi.setRightCanvasPanel).toHaveBeenCalledWith({
+          id: 'autoCount',
+          title: 'autoCount.panel.autoCount',
+          templateRef: expect.any(TemplateRef),
+          onClose: expect.any(Function),
+        });
+
+        const onClose = (sharedGraphicalTakeoffApi.setRightCanvasPanel as jest.Mock).mock.calls[0][0].onClose;
+        onClose();
+        expect(autocountFacade.closeContext).toHaveBeenCalled(); // should close context if listing results
+
+        activeContext$.next({ type: AutocountContextType.DrawingPrimarySearch });
+        activeContext.set({ type: AutocountContextType.DrawingPrimarySearch });
+        (autocountFacade.closeContext as jest.Mock).mockReset();
+
+        onClose();
+        expect(autocountFacade.closeContext).not.toHaveBeenCalled(); // should not close context if not listing results
+      });
+    });
+
     describe('on DrawingPrimarySearch', () => {
       it('should activate the autocount tool and primary search snackbar', () => {
         const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
@@ -606,6 +642,219 @@ describe('AutoCountContainerComponent', () => {
       activeToolSubject.next(undefined);
 
       expect(autocountFacade.closeContext).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('loadSearchResults', () => {
+    it('should load search results for the active drawing url', fakeAsync(() => {
+      drawingsApi.selectedDrawing = signal({ pngPath: 'test-path' } as Drawing);
+      createComponent();
+      expect(autocountFacade.loadSearchResults).toHaveBeenCalledWith('test-path');
+    }));
+
+    it('should NOT load search results if there is not an active drawing', fakeAsync(() => {
+      drawingsApi.selectedDrawing = signal(null);
+      createComponent();
+      expect(autocountFacade.loadSearchResults).not.toHaveBeenCalled();
+    }));
+
+    it('should reload search results if the active drawing url has changed', fakeAsync(() => {
+      const selectedDrawing = signal({ pngPath: 'original-test-path' } as Drawing);
+      drawingsApi.selectedDrawing = selectedDrawing;
+
+      jest.spyOn(autocountFacade, 'loadSearchResults');
+
+      createComponent();
+      selectedDrawing.set({ pngPath: 'updated-test-path' } as Drawing);
+
+      tick();
+      expect(autocountFacade.loadSearchResults).toHaveBeenCalledTimes(2);
+
+      expect((autocountFacade.loadSearchResults as jest.Mock).mock.calls.map((args) => args[0])).toEqual([
+        'original-test-path',
+        'updated-test-path',
+      ]);
+    }));
+
+    it('should NOT reload search results if the active drawing url has NOT changed', fakeAsync(() => {
+      const selectedDrawing = signal({ pngPath: 'test-path' } as Drawing);
+      drawingsApi.selectedDrawing = selectedDrawing;
+
+      jest.spyOn(autocountFacade, 'loadSearchResults');
+
+      createComponent();
+      selectedDrawing.set({ pngPath: 'test-path' } as Drawing);
+
+      expect(autocountFacade.loadSearchResults).toHaveBeenCalledWith('test-path');
+      expect(autocountFacade.loadSearchResults).toHaveBeenCalledTimes(1);
+    }));
+
+    describe('reloadPendingSearches', () => {
+      it('should NOT poll if there are no loaded active searches', fakeAsync(() => {
+        autocountFacade.activeDrawingSearches$ = of(null);
+
+        createComponent();
+        (autocountFacade.loadSearchResults as jest.Mock).mockReset();
+
+        tick(AUTOCOUNT_POLL_INTERVAL_MS);
+        expect(autocountFacade.loadSearchResults).not.toHaveBeenCalled();
+      }));
+
+      it('should poll for a pending search', fakeAsync(() => {
+        drawingsApi.selectedDrawing = signal({ pngPath: 'test-path' } as Drawing);
+        autocountFacade.activeDrawingSearches$ = of([
+          {
+            isAbandoned: false,
+            isDone: false,
+          } as SearchResult,
+        ]);
+
+        createComponent();
+        (autocountFacade.loadSearchResults as jest.Mock).mockReset();
+
+        tick(AUTOCOUNT_POLL_INTERVAL_MS);
+        expect(autocountFacade.loadSearchResults).toHaveBeenCalledWith('test-path');
+      }));
+
+      it('should NOT poll for an abandoned search', fakeAsync(() => {
+        autocountFacade.activeDrawingSearches$ = of([
+          {
+            isAbandoned: true,
+            isDone: false,
+          } as SearchResult,
+        ]);
+
+        createComponent();
+        (autocountFacade.loadSearchResults as jest.Mock).mockReset();
+
+        tick(AUTOCOUNT_POLL_INTERVAL_MS);
+        expect(autocountFacade.loadSearchResults).not.toHaveBeenCalled();
+      }));
+
+      it('should NOT poll for a done search', fakeAsync(() => {
+        autocountFacade.activeDrawingSearches$ = of([
+          {
+            isAbandoned: false,
+            isDone: true,
+          } as SearchResult,
+        ]);
+
+        createComponent();
+        (autocountFacade.loadSearchResults as jest.Mock).mockReset();
+
+        tick(AUTOCOUNT_POLL_INTERVAL_MS);
+        expect(autocountFacade.loadSearchResults).not.toHaveBeenCalled();
+      }));
+
+      it('should NOT poll for an undefined search', fakeAsync(() => {
+        autocountFacade.activeDrawingSearches$ = of([
+          {
+            isAbandoned: false,
+            isDone: true,
+          } as SearchResult,
+          undefined,
+        ]);
+
+        createComponent();
+        (autocountFacade.loadSearchResults as jest.Mock).mockReset();
+
+        tick(AUTOCOUNT_POLL_INTERVAL_MS);
+        expect(autocountFacade.loadSearchResults).not.toHaveBeenCalled();
+      }));
+
+      it('should poll for a pending sub-search', fakeAsync(() => {
+        drawingsApi.selectedDrawing = signal({ pngPath: 'test-path' } as Drawing);
+        autocountFacade.activeDrawingSearches$ = of([
+          {
+            isAbandoned: false,
+            isDone: true,
+            subSearches: [{ isAbandoned: false, isDone: false }],
+          } as SearchResult,
+        ]);
+
+        createComponent();
+        (autocountFacade.loadSearchResults as jest.Mock).mockReset();
+
+        tick(AUTOCOUNT_POLL_INTERVAL_MS);
+        expect(autocountFacade.loadSearchResults).toHaveBeenCalledWith('test-path');
+      }));
+
+      it('should NOT poll for an abandoned sub-search', fakeAsync(() => {
+        autocountFacade.activeDrawingSearches$ = of([
+          {
+            isAbandoned: false,
+            isDone: true,
+            subSearches: [{ isAbandoned: true, isDone: false }],
+          } as SearchResult,
+        ]);
+
+        createComponent();
+        (autocountFacade.loadSearchResults as jest.Mock).mockReset();
+
+        tick(AUTOCOUNT_POLL_INTERVAL_MS);
+        expect(autocountFacade.loadSearchResults).not.toHaveBeenCalled();
+      }));
+
+      it('should NOT poll for a done sub-search', fakeAsync(() => {
+        autocountFacade.activeDrawingSearches$ = of([
+          {
+            isAbandoned: false,
+            isDone: true,
+            subSearches: [{ isAbandoned: false, isDone: true }],
+          } as SearchResult,
+        ]);
+
+        createComponent();
+        (autocountFacade.loadSearchResults as jest.Mock).mockReset();
+
+        tick(AUTOCOUNT_POLL_INTERVAL_MS);
+        expect(autocountFacade.loadSearchResults).not.toHaveBeenCalled();
+      }));
+
+      it('should cancel poll if url changed', fakeAsync(() => {
+        const activeDrawing = signal({ pngPath: 'original-test-path' } as Drawing);
+        drawingsApi.selectedDrawing = activeDrawing;
+
+        autocountFacade.activeDrawingSearches$ = of([
+          {
+            isAbandoned: false,
+            isDone: false,
+          } as SearchResult,
+        ]);
+
+        createComponent();
+        (autocountFacade.loadSearchResults as jest.Mock).mockReset();
+
+        activeDrawing.set({ pngPath: 'updated-test-path' } as Drawing); // changing url
+
+        tick(AUTOCOUNT_POLL_INTERVAL_MS);
+
+        expect(autocountFacade.loadSearchResults).not.toHaveBeenCalledWith('original-test-path');
+      }));
+
+      it('should cancel pending poll if initiating another poll', fakeAsync(() => {
+        const searchesSubject = new BehaviorSubject([
+          {
+            isAbandoned: false,
+            isDone: false,
+          } as SearchResult,
+        ]);
+        autocountFacade.activeDrawingSearches$ = searchesSubject.asObservable();
+
+        jest.spyOn(autocountFacade, 'loadSearchResults').mockImplementation();
+
+        createComponent();
+        (autocountFacade.loadSearchResults as jest.Mock).mockReset();
+
+        searchesSubject.next([
+          {
+            isAbandoned: false,
+            isDone: false,
+          } as SearchResult,
+        ]); // initiating another poll
+        tick(AUTOCOUNT_POLL_INTERVAL_MS);
+        expect(autocountFacade.loadSearchResults).toHaveBeenCalledTimes(1);
+      }));
     });
   });
 

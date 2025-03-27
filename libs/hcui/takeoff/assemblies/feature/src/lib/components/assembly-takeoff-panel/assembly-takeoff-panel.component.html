@@ -1,12 +1,15 @@
 <mep-takeoff-panel
   id="assemblyTakeoffPanel"
   data-test="assemblyTakeoffPanel"
-  [title]="'assembliesTakeoffFeature.takeoffPanel.takeoffAssembly' | transloco"
+  [title]="(assemblyCategory !== 'designation' ? 'assembliesTakeoffFeature.takeoffPanel.takeoffAssembly' : 'assembliesTakeoffFeature.takeoffPanel.takeoffDesignation') | transloco"
   (committed)="onTakeoffCommitted()"
   [panelWidth]="'574'"
 >
   <div *mepFormTemplate="let form of 'details'">
-    <mep-assembly-takeoff-detail [takeoffForm]="form"></mep-assembly-takeoff-detail>
+    <mep-assembly-takeoff-detail 
+      [takeoffForm]="form"
+      [assemblyCategory]="assemblyCategory"
+    ></mep-assembly-takeoff-detail>
 
     <div class="panel-bottom-spacing"></div>
     @if (isTruEst_DEV_ImproveWBS_TakeoffPanel()) {
@@ -23,21 +26,26 @@
       >
         <ng-template #sectionContents>
           <div class="assembly-items-container">
-            <mep-assembly-items (addItemClicked)="onAddAssemblyItemClicked()"></mep-assembly-items>
+            <mep-assembly-items 
+            (addItemClicked)="onAddAssemblyItemClicked()"
+            [assemblyCategory]="assemblyCategory"
+          ></mep-assembly-items>
           </div>
         </ng-template>
       </mep-accordion>
     </div>
-
-    <div class="panel-bottom-spacing"></div>
-    <mep-takeoff-pricing-and-labor
-      [currency]="currency()"
-      [showPriceQuantity]="false"
-      [showLaborQuantity]="false"
-      [priceColumnCaption]="'assembliesTakeoffFeature.takeoffPanel.priceColumnCaption' | transloco"
-      [laborColumnCaption]="'assembliesTakeoffFeature.takeoffPanel.laborColumnCaption' | transloco"
-    ></mep-takeoff-pricing-and-labor>
-    <div class="panel-bottom-spacing"></div>
+    @if (assemblyCategory !== 'designation') {
+      <div class="panel-bottom-spacing"></div>
+      <mep-takeoff-pricing-and-labor
+        [currency]="currency()"
+        [showPriceQuantity]="false"
+        [showLaborQuantity]="false"
+        [priceColumnCaption]="'assembliesTakeoffFeature.takeoffPanel.priceColumnCaption' | transloco"
+        [laborColumnCaption]="'assembliesTakeoffFeature.takeoffPanel.laborColumnCaption' | transloco"
+      ></mep-takeoff-pricing-and-labor>
+      <div class="panel-bottom-spacing"></div>
+    }
+   
   </div>
 </mep-takeoff-panel>
 

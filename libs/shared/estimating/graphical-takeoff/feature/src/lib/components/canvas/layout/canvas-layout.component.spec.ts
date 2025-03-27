@@ -41,17 +41,17 @@ describe('CanvasLayoutComponent', () => {
 
   describe('constructor', () => {
     it('should get horizontal sizes from local storage if available', () => {
-      localStorageService.set(HORIZONTAL_SIZES_STORAGE_KEY, [300, '*']);
+      localStorageService.set(HORIZONTAL_SIZES_STORAGE_KEY, [300, '*', 400]);
 
       createComponent();
 
-      expect(component.horizontalSizes).toEqual([300, '*']);
+      expect(component.horizontalSizes).toEqual([300, '*', 400]);
     });
 
     it('should set default horizontal sizes if not available in local storage', () => {
       createComponent();
 
-      expect(component.horizontalSizes).toEqual([225, '*']);
+      expect(component.horizontalSizes).toEqual([225, '*', 382]);
     });
 
     it('should get vertical sizes from local storage if available', () => {
@@ -81,14 +81,41 @@ describe('CanvasLayoutComponent', () => {
   });
 
   describe('onHorizontalDragEnd', () => {
-    it('should remember horizontal sizes and save to local storage', () => {
+    it('when left panel is open, should remember horizontal sizes and save to local storage', () => {
+      localStorageService.set(HORIZONTAL_SIZES_STORAGE_KEY, [300, '*', 400]);
       createComponent();
-      const dragEndData = { sizes: [500, '*'] } as IOutputData;
+      fixture.componentRef.setInput('leftPanelTitle', 'Left Panel');
 
+      const dragEndData = { sizes: [500, '*'] } as IOutputData;
       component.onHorizontalDragEnd(dragEndData);
 
-      expect(component.horizontalSizes).toEqual([500, '*']);
-      expect(localStorageService.get(HORIZONTAL_SIZES_STORAGE_KEY)).toEqual([500, '*']);
+      expect(component.horizontalSizes).toEqual([500, '*', 400]);
+      expect(localStorageService.get(HORIZONTAL_SIZES_STORAGE_KEY)).toEqual([500, '*', 400]);
+    });
+
+    it('when right panel is open, should remember horizontal sizes and save to local storage', () => {
+      localStorageService.set(HORIZONTAL_SIZES_STORAGE_KEY, [300, '*', 400]);
+      createComponent();
+      fixture.componentRef.setInput('rightPanelTitle', 'Right Panel');
+
+      const dragEndData = { sizes: ['*', 600] } as IOutputData;
+      component.onHorizontalDragEnd(dragEndData);
+
+      expect(component.horizontalSizes).toEqual([300, '*', 600]);
+      expect(localStorageService.get(HORIZONTAL_SIZES_STORAGE_KEY)).toEqual([300, '*', 600]);
+    });
+
+    it('when both panels are open, should remember horizontal sizes and save to local storage', () => {
+      localStorageService.set(HORIZONTAL_SIZES_STORAGE_KEY, [300, '*', 400]);
+      createComponent();
+      fixture.componentRef.setInput('leftPanelTitle', 'Left Panel');
+      fixture.componentRef.setInput('rightPanelTitle', 'Right Panel');
+
+      const dragEndData = { sizes: [500, '*', 600] } as IOutputData;
+      component.onHorizontalDragEnd(dragEndData);
+
+      expect(component.horizontalSizes).toEqual([500, '*', 600]);
+      expect(localStorageService.get(HORIZONTAL_SIZES_STORAGE_KEY)).toEqual([500, '*', 600]);
     });
   });
 
