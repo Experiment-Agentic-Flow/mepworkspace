@@ -14,7 +14,7 @@
   class="grid"
   [wjContextMenu]="ctxMenu"
   (initialized)="initializeGrid()"
-  [autoRowHeights]="false"
+  [autoRowHeights]="true"
   [anchorCursor]="true"
   [showMarquee]="true"
   [selectionMode]="selectionMode"
@@ -103,7 +103,14 @@
 
     <!-- Grid cells -->
     <ng-template wjFlexGridCellTemplate [cellType]="'Cell'" let-item="item" let-cell="cell" [autoSizeRows]="false">
-      <div class="row align-items-center" [style.margin-top]="(cell.row.height-rowHeightBase)/2 + 'px'" [id]="'cell' + column.fieldName" *ngIf="!columnUsesCustomEditor(column)">
+      <div class="row" 
+        [style.padding-left]="'4px'" 
+        [style.padding-right]="'4px'" 
+        [style.padding-top]="topAndBottomCellPadding" 
+        [style.padding-bottom]="'0px'" 
+        [style.overflow]="hidden" 
+        [id]="'cell' + column.fieldName" 
+        *ngIf="! (isDataRow(cell.row) && columnUsesCustomEditor(column) && !notCustomEditing(cell.row.index, cell.col.index))">
         <!-- UX will come up w/ right cue for rows deactivated for Alternate -->
         <div *ngIf="!textEditing(cell.row.index, cell.col.index)"
           class="col cellText useEllipses text-display"
@@ -130,7 +137,10 @@
           [style.background-color]="textEditBackgroundColor"
           style="width:100%; outline:none; border:none; position:relative; top:0px; display:inline-block;"/>
       </div>
-      <div class="row align-items-center" [style.margin-top]="(cell.row.height-rowHeightBase)/2 + 'px'" [id]="'cell' + column.fieldName" *ngIf="isDataRow(cell.row) && columnUsesCustomEditor(column)">
+      <div class="row align-items-center" 
+        [id]="'cell' + column.fieldName" 
+        [style.padding]="'0px'" 
+        *ngIf="isDataRow(cell.row) && columnUsesCustomEditor(column) && !notCustomEditing(cell.row.index, cell.col.index)">
         <!-- Explicit component declaration is a bit clunky; See below or old TWINE's ribbonbar for example:
           https://www.grapecity.com/wijmo/api/classes/wijmo_angular2_core.wjcomponentloader.html
         -->
@@ -292,7 +302,11 @@
     <!-- Column footer -->
     <!-- just using basic display like oldtwine for now -->
     <ng-template wjFlexGridCellTemplate [cellType]="'ColumnFooter'" let-item="item" let-cell="cell">
-      <div class="row align-items-center" [id]="'cell' + column.fieldName" [style.margin-top]="(cell.row.height-rowHeightBase)/2 + 'px'">
+      <div class="row align-items-center" 
+        [id]="'cell' + column.fieldName" 
+        [style.margin-left]="'4px'"
+        [style.margin-right]="'4px'"
+        [style.margin-top]="'6px'">
         <div
           [ngClass]="['col', 'cellText', 'centerVertical', 'text-truncate']"
           [ngStyle]="{
@@ -328,24 +342,29 @@
 
   <!-- Grid row headers -->
   <ng-template wjFlexGridCellTemplate [cellType]="'RowHeader'" let-cell="cell" let-isGroupRow="cell.row.level != undefined">
-    <div class="row h-50"
+    <div class="row"
+      [style.backgroundColor]="rowHeaderBackgroundColor(cell.row.index)"
       (click)="rowHeaderWasClicked($event, cell.row)"
       (dblclick)="rowHeaderWasDblClicked($event, cell.row)"
       >
        <!-- Setting padding to rowHeightBase/2 as the cell.row.height keep increasing -->
       <div class="col align-items-start"
         [style.backgroundColor]="rowHeaderBackgroundColor(cell.row.index)"
-        [style.padding-top]="rowHeightBase/2 + 'px'"
-        [style.padding-bottom]="rowHeightBase/2 + 'px'"
+        [style.padding-left]="'4px'"
+        [style.padding-right]="'4px'"
+        [style.padding-top]="topAndBottomRowHeaderPadding"
+        [style.padding-bottom]="topAndBottomRowHeaderPadding"
       >
-      {{ getRowHeaderIcon(cell.row) }}
+        {{ getRowHeaderIcon(cell.row) }}
       </div>
       <div class="col align-items-end"
         [style.backgroundColor]="rowHeaderBackgroundColor(cell.row.index)"
-        [style.padding-top]="rowHeightBase/2 + 'px'"
-        [style.padding-bottom]="rowHeightBase/2 + 'px'"
+        [style.padding-left]="'4px'"
+        [style.padding-right]="'4px'"
+        [style.padding-top]="topAndBottomRowHeaderPadding"
+        [style.padding-bottom]="topAndBottomRowHeaderPadding"
       >
-      {{ getRowHeaderText(cell.row) }}
+        {{ getRowHeaderText(cell.row) || '&nbsp;' }}
       </div>
     </div>
   </ng-template>

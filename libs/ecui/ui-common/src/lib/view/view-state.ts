@@ -223,12 +223,9 @@ export class ViewState {
     }
 
     public setRowHeight(rowHeight: number) {
-      const rows = this?._grid?.grid?.rows;
-      if (rows) {
-        rows.forEach(row => {
-          row.height = rowHeight;
-        });
-      }
+        const rows = this?._grid?.grid?.rows;
+        if (rows)
+            rows.defaultSize = rowHeight;
     }
 
     public getSelectedRows(): ViewRow[] {

@@ -259,6 +259,10 @@ export class FlexGridUpdatableWrapper {
     return this._flexGrid;
   }
 
+  set grid(flexGrid: FlexGrid) {
+    this._flexGrid = flexGrid;
+  }
+
   get columns(): ColumnInfo[] {
     return this._columns;
   }
@@ -346,8 +350,6 @@ export class FlexGridUpdatableWrapper {
 
       this._flexGrid.rows.endUpdate();
     }
-
-    //this.invalidate(false);
   }
 
   private calcDynamicRows(): number {

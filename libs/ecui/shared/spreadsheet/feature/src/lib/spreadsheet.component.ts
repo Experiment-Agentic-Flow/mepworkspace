@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, ViewChild, OnInit, OnDestroy } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ViewChild, OnInit, AfterViewInit, OnDestroy } from '@angular/core';
 import { StateService } from "@hcworkspace/ecui/ui-common";
 import {
   FlexGrid, Row, SelectionMode, KeyAction, CellType, FormatItemEventArgs, CellRangeEventArgs
@@ -66,9 +66,9 @@ export interface AutoCompleteCustomEditor {
   styleUrls: ['./spreadsheet.component.css'],
   standalone: false
 })
-export class SpreadsheetComponent implements OnInit, OnDestroy {
+export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
   // Public for UT
-  @ViewChild('flex') flexGrid: FlexGrid;
+  @ViewChild('flex', {static : true}) flexGrid: FlexGrid;
   @ViewChild('ctxMenu') ctxMenu: ContextMenu;
   // Generic modals like print or insertColumn can be here; others should stay at like EstimateComponent
   @ViewChild('insertColumnModal') insertColumnModal: BsComponentModalComponent;
@@ -125,7 +125,18 @@ export class SpreadsheetComponent implements OnInit, OnDestroy {
   public columnCommandExecuter: SpreadsheetColumnCommandExecuter;
 
   rowHeightBase = 38; //cell padding and margins are calculated based on this magic number
+  rowHeight = ViewRow.rowHeight;
   gridSettings:UserAppSettingsGridSettings;
+
+  get topAndBottomRowHeaderPadding() {
+    var padding = Math.floor((this.rowHeight - 18) / 2) + "px";
+    return padding;
+  }
+
+  get topAndBottomCellPadding() {
+    var padding = Math.floor((this.rowHeight - 21) / 2) + "px";
+    return padding;
+  }
 
   setGridOptions(gridOptions: GridOptions) {
     if (gridOptions.rowHeight == RowHeight.thin) {
@@ -135,6 +146,8 @@ export class SpreadsheetComponent implements OnInit, OnDestroy {
     } else if (gridOptions.rowHeight == RowHeight.tall) {
       ViewRow.rowHeight = 38;
     }
+
+    this.rowHeight = ViewRow.rowHeight;
 
     this.viewState.setRowHeight(ViewRow.rowHeight);
 
@@ -148,7 +161,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy {
 
     const userDataModelValue = {} as UserDataModelValue;
     userDataModelValue.gridSettings = this.gridSettings;
-    this.userAppSettingManager.setSettingByKeys(userDataModelValue.gridSettings.gridOptions, FieldPath.nameof<UserDataModelValue>("gridSettings")+'.'+FieldPath.nameof<UserAppSettingsGridSettings>("gridOptions"));    
+    this.userAppSettingManager.setSettingByKeys(userDataModelValue.gridSettings.gridOptions, FieldPath.nameof<UserDataModelValue>("gridSettings")+'.'+FieldPath.nameof<UserAppSettingsGridSettings>("gridOptions"));
   }
   
   getGridOptions(): GridOptions {
@@ -485,16 +498,25 @@ export class SpreadsheetComponent implements OnInit, OnDestroy {
     if (!this.clipboard.browserClipboard.canReadText) {
       this.handleClipboard();
     }
+  }
 
+  ngAfterViewInit() {
     this.userAppSettingManager
     .getSettings()
     .pipe(take(1))
     .subscribe((userDataModelValue) => {
       this.gridSettings = userDataModelValue?.gridSettings;
       if (this.gridSettings && this.gridSettings?.gridOptions) {
+        this.initializeGrid();
+
+        if (this.gridWrapper)
+          this.gridWrapper.grid = this.flexGrid;
+
         this.setGridOptions(this.gridSettings.gridOptions);
+        if (this.flexGrid?.rows)
+          this.flexGrid.rows.defaultSize = 23;
       }
-    });   
+    });
   }
 
   handleClipboard() {
@@ -1391,11 +1413,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy {
   }
 
   formatItem(e: FormatItemEventArgs) {
-    e.cell.style.overflow = "visible";
-
-    if(!this.notCustomEditing(e.row, e.col)) {
       e.cell.style.padding = "0px";
-    }
 
     if (this.unitComboEnabled && e.panel.cellType === CellType.Cell) {
       const twCol = this.viewState.getColumnAtIndex(e.col);
@@ -1444,7 +1462,7 @@ export class SpreadsheetComponent implements OnInit, OnDestroy {
         //this is to ensure the grid has keyboard focus after closing a custom editor
         cell.focus();
       }, 1);
-      cell.style.padding = "";
+      this.viewState.invalidateGrid(false);
     }
 
     this.textEditInvalidEntry = false;
