@@ -25,7 +25,6 @@ import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/m
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
 import { SharedTermsOfServiceDataAccessModule } from '@hcworkspace/shared/platform/terms-of-service/data-access';
-import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
 import { SharedApplicationLoginOrchestrationDataAccessModule } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import {
@@ -45,7 +44,6 @@ import { mepAuthenticateDataAccessConfig } from './app/module-configs/mep-authen
 import { mepLicenseConfig } from './app/module-configs/mep-license.config';
 import { applicationSettingsConfig } from './app/module-configs/application-settings.config';
 import { featureFlagsConfig } from './app/module-configs/feature-flags.config';
-import { loggerConfig } from './app/module-configs/logger.config';
 import { navigationConfig } from './app/module-configs/navigation.config';
 import { logrocketDataAccessConfig } from './app/module-configs/logrocket-data-access.config';
 import { StateService as TermsStateServiceInterface } from '@hcworkspace/shared/platform/terms-of-service/data-access';
@@ -53,9 +51,7 @@ import {
   CustomAssembliesApiService,
   SharedAssembliesDataAccessModule,
 } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import {
-  AssemblyItemsUpdateMonitor,
-} from '@hcworkspace/shared/estimating/custom-assemblies/feature';
+import { AssemblyItemsUpdateMonitor } from '@hcworkspace/shared/estimating/custom-assemblies/feature';
 import { StateService as SharedLoginOrchestrationStateServiceInterface } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
@@ -65,7 +61,6 @@ import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-int
 import { SharedEstimatesDataAccessModule } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
-import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { UtilsCommonStateService } from './app/module-services/utils-common-state.service';
 import {
   StateService as UtilsCommonStateServiceInterface,
@@ -84,7 +79,6 @@ if (environment.production) {
 
 bootstrapApplication(AppComponent, {
   providers: [
-    RedirectGuard,
     DatePipe,
     importProvidersFrom(
       AppEndpointModule,
@@ -122,21 +116,20 @@ bootstrapApplication(AppComponent, {
       SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
       SharedTermsOfServiceDataAccessModule,
       SharedApplicationLoginOrchestrationDataAccessModule,
-      SharedLegacyLoggerModule.forRoot(loggerConfig),
       AssemblyItemsUpdateMonitor,
       SharedLegacyUiModule,
       SharedApplicationNavigationFeatureModule,
       SharedContentListManagementFeatureModule,
       SharedApplicationNavigationDataAccessModule.forRoot(navigationConfig),
       SharedPlatformGainsightUtilModule,
-      SharedEstimatingItemLibraryDataAccessModule,      
+      SharedEstimatingItemLibraryDataAccessModule,
       SharedAssembliesDataAccessModule,
       SharedContentProviderTopazDiscoveryDataAccessModule,
       CtuiContentProvidersFeatureModule,
       SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
       SharedEstimatingContentProviderTopazComponentFeatureModule,
       SharedLegacyUtilsCommonModule,
-      SharedEstimatesDataAccessModule,      
+      SharedEstimatesDataAccessModule
     ),
     {
       provide: ENVIRONMENT_TYPE,
@@ -168,7 +161,7 @@ bootstrapApplication(AppComponent, {
     { provide: CustomAssembliesApi, useExisting: CustomAssembliesApiService },
     { provide: SharedLoginOrchestrationStateServiceInterface, useExisting: LoginOrchestrationStateService },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
-    { provide: ContentListManagementApi, useExisting: ContentListManagementApiService },    
-    { provide: CONTENT_LIST_ITEM_RESOLVER, useValue:{} }
+    { provide: ContentListManagementApi, useExisting: ContentListManagementApiService },
+    { provide: CONTENT_LIST_ITEM_RESOLVER, useValue: {} },
   ],
 }).catch((err) => console.error(err));

@@ -1,7 +1,7 @@
 import { ContentItemSize } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
-import { AuditTrailExpandedRowDetails } from '../models/audit-trail-assembly-details';
+import { AuditTrailExpandedRowDetails } from '../models/audit-trail-expanded-row-details';
 
 export const ESTIMATETAKEOFF_FEATURE_KEY = 'estimateTakeoff';
 
@@ -217,6 +217,7 @@ export function estimatesTakeoffReducer(
       lineItemDetails.lineItemId = action.rowId;
       lineItemDetails.lineItems = action.items;
       lineItemDetails.rowUpdated = false;
+      lineItemDetails.selectedWbsCategoryName = action.selectedWbsCategoryName;
       const index = auditTrailExpandedDetails.findIndex((item) => item.lineItemId === action.rowId);
       if (index === -1) {
         auditTrailExpandedDetails.push(lineItemDetails);
@@ -270,6 +271,8 @@ export function estimatesTakeoffReducer(
       state = {
         ...state,
         isAuditTrailLoaded: true,
+        //Temporarily fix for HON-31174 issue
+        isLineItemQuantitiesUpdated: false,
       };
       break;
     }

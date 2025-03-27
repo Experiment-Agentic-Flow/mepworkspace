@@ -504,4 +504,31 @@ describe('AutocountFacade', () => {
       expect(store.dispatch).not.toHaveBeenCalled();
     });
   });
+
+  describe('defineAISymbolRequest', () => {
+    it('should dispatch defineAISymbolRequest action', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      const area = {
+        patternHeight: 1,
+        patternWidth: 2,
+        patternX: 3,
+        patternY: 4,
+      } as PatternSearchArea;
+
+      autocountFacade.defineAISymbolRequest(area);
+
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.defineAISymbolRequest(area));
+    });
+  });
+
+  describe('drawAISymbolRequest', () => {
+    it('should dispatch drawAISymbolRequest action', () => {
+      autocountFacade = TestBed.inject(AutocountFacade);
+
+      autocountFacade.drawAISymbolRequest();
+
+      expect(store.dispatch).toHaveBeenCalledWith(AutocountActions.drawAISymbolRequest());
+    });
+  });
 });

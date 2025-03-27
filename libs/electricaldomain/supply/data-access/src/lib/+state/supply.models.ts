@@ -47,7 +47,7 @@ import {SelectionOptions, BooleanOptions, NumberOptions, FaultLevelOptions, TtEa
       hasNeutral?: boolean;
       numberInParallel?: number;
       nominalThreePhaseVoltage?: number;
-      nominalSinglePhaseVoltage ?: number;
+      nominalSinglePhaseVoltage?: number;
       frequency?: number;
       phaseFaultLevels?: FaultLevels | null
       earthFaultLevels?: FaultLevels | null

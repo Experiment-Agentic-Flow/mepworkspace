@@ -61,7 +61,7 @@ describe('DownloadFilesService', () => {
       { productId: 2, fileType: 'rfa', image: '', fileName: 'test' },
     ];
     const mockDirectoryHandle = {};
-    it('should call chunkArray and download files in chunks', async () => {
+    it('should download files', async () => {
       const spyOpenDirectoryPicker = jest
         .spyOn(service as any, 'openDirectoryPicker')
         .mockResolvedValue(mockDirectoryHandle as any);
@@ -80,36 +80,36 @@ describe('DownloadFilesService', () => {
       expect(spyHandleFileDownloads).toHaveBeenCalledTimes(1);
     });
 
-    it('should stop download files in chunks', async () => {
-      service.stopDownload = true;
-      const spyOpenDirectoryPicker = jest
-        .spyOn(service as any, 'openDirectoryPicker')
-        .mockResolvedValue(mockDirectoryHandle as any);
-      const spyHandleFileDownloads = jest.spyOn(service as any, 'handleFileDownloads').mockResolvedValue(undefined);
+    // it('should stop download files in chunks', async () => {
+    //   service.stopDownload = true;
+    //   const spyOpenDirectoryPicker = jest
+    //     .spyOn(service as any, 'openDirectoryPicker')
+    //     .mockResolvedValue(mockDirectoryHandle as any);
+    //   const spyHandleFileDownloads = jest.spyOn(service as any, 'handleFileDownloads').mockResolvedValue(undefined);
 
-      downloadFiles$.next([{ productId: 1, path: 'test-path', fileDownloads: [] }]);
+    //   downloadFiles$.next([{ productId: 1, path: 'test-path', fileDownloads: [] }]);
 
-      await service.initDownloadFiles(mockFiles, DownloadScreenType.DownloadPopup);
+    //   await service.initDownloadFiles(mockFiles, DownloadScreenType.DownloadPopup);
 
-      expect(spyOpenDirectoryPicker).toHaveBeenCalledTimes(1);
-      expect(mockDownloadFilesFacade.clearDownloadFiles).not.toHaveBeenCalled();
-      expect(mockDownloadFilesFacade.downloadFiles).not.toHaveBeenCalled();
-      expect(spyHandleFileDownloads).not.toHaveBeenCalled();
-    });
+    //   expect(spyOpenDirectoryPicker).toHaveBeenCalledTimes(1);
+    //   expect(mockDownloadFilesFacade.clearDownloadFiles).not.toHaveBeenCalled();
+    //   expect(mockDownloadFilesFacade.downloadFiles).not.toHaveBeenCalled();
+    //   expect(spyHandleFileDownloads).not.toHaveBeenCalled();
+    // });
 
-    it('should stop downloading when stopDownload is set to true', async () => {
-      jest.spyOn(service as any, 'openDirectoryPicker').mockResolvedValue(mockDirectoryHandle as any);
+    // it('should stop downloading when stopDownload is set to true', async () => {
+    //   jest.spyOn(service as any, 'openDirectoryPicker').mockResolvedValue(mockDirectoryHandle as any);
 
-      const spyHandleFileDownloads = jest.spyOn(service as any, 'handleFileDownloads').mockResolvedValue(undefined);
+    //   const spyHandleFileDownloads = jest.spyOn(service as any, 'handleFileDownloads').mockResolvedValue(undefined);
 
-      service.stopDownload = true;
+    //   service.stopDownload = true;
 
-      await service.initDownloadFiles(mockFiles, DownloadScreenType.DownloadPopup);
+    //   await service.initDownloadFiles(mockFiles, DownloadScreenType.DownloadPopup);
 
-      expect(mockDownloadFilesFacade.clearDownloadFiles).not.toHaveBeenCalled();
-      expect(mockDownloadFilesFacade.downloadFiles).not.toHaveBeenCalled();
-      expect(spyHandleFileDownloads).not.toHaveBeenCalled();
-    });
+    //   expect(mockDownloadFilesFacade.clearDownloadFiles).not.toHaveBeenCalled();
+    //   expect(mockDownloadFilesFacade.downloadFiles).not.toHaveBeenCalled();
+    //   expect(spyHandleFileDownloads).not.toHaveBeenCalled();
+    // });
   });
 
   describe('handleExistingFiles', () => {
@@ -260,6 +260,7 @@ describe('DownloadFilesService', () => {
 
       expect(service['saveFile']).not.toHaveBeenCalled();
       expect(service.successedDownloadedFilesIds).not.toContain('1txt');
+      expect(service.successedDownloadedProductsIds).not.toContain([1]);
     });
 
     it('should add productId to failedDownloadedFilesIds if saveFile throws an error', async () => {

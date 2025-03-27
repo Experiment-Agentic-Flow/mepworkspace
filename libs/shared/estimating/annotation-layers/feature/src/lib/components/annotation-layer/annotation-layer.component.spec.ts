@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
-import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { MockComponent, MockModule, MockService } from 'ng-mocks';
+import { DxTemplateDirective } from 'devextreme-angular';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { LayerSelectorComponent } from '../layer-selector/layer-selector.component';
@@ -26,19 +26,20 @@ describe('AnnotationLayerComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [MockModule(NgSelectModule), 
+      imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       declarations: [
         AnnotationLayerComponent,
         MockComponent(ManageAnnotationLayerComponent),
         MockComponent(LayerSelectorComponent),
+        MockDirective(DxTemplateDirective),
       ],
       providers: [
         { provide: StateService, useValue: stateService },

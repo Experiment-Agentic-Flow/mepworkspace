@@ -1,6 +1,15 @@
-<div *transloco="let t; read: 'workBreakdownStructure.treeNames'">
+@if (isTitleVisible()) {
+  <div class="wbs-title-section" *transloco="let t; read: 'hcuiWbsFeature'">
+    <h3 class="wbs-title">{{ t('wbsSelection.sectionTitle') }}</h3>
+  </div>
+}
+<div class="wbs-select-wrapper" *transloco="let t; read: 'workBreakdownStructure.treeNames'">
   @for (wbsTree of wbsTreeList(); track $index) {
     <label class="theme-input-label">{{ t(wbsTree.name) }}</label>
-    <mep-wbs-tag-select [wbsTreeId]="wbsTree.id" [noWbsTagsFoundText]="noWbsTagsFoundText"></mep-wbs-tag-select>
+    <mep-wbs-tag-select
+      [wbsTree]="{ id: wbsTree.id, name: wbsTree.name }"
+      [noWbsTagsFoundText]="noWbsTagsFoundText"
+      [useSuggestedTags]="useSuggestedTags()"
+    ></mep-wbs-tag-select>
   }
 </div>

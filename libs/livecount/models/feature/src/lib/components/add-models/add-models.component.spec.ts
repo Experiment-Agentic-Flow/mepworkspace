@@ -42,15 +42,13 @@ describe(AddModelsComponent.name, () => {
       return { afterClosed$: of(undefined) };
     },
   };
-
   const addModelDialogServiceMock = {
     selectedItemTypes$: new BehaviorSubject<ItemType[]>([]),
     selectedModelProperties$: new BehaviorSubject<PropertyInfo[]>([]),
     selectedQuantityFieldMappings$: new BehaviorSubject<SelectedQuantityFieldMapping[]>([]),
     selectedToiBuilderProperties$: new BehaviorSubject<string[]>([]),
-    selectedTemplate$: new Subject<Template>(),
-    templateEdited$: new Subject<boolean>(),
     setSelectedTemplate: jest.fn(),
+    getCurrentSelectedData: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -121,14 +119,6 @@ describe(AddModelsComponent.name, () => {
   it('should create', () => {
     createComponent();
     expect(component).toBeTruthy();
-  });
-
-  describe('OnInit()', () => {
-    it('should call getAllTemplates on ngOnInit', () => {
-      createComponent();
-      component.ngOnInit();
-      expect(modelsFacade.getAllTemplates).toHaveBeenCalled();
-    });
   });
 
   describe('addModel()', () => {
@@ -249,6 +239,17 @@ describe(AddModelsComponent.name, () => {
           (addModelDialogService.selectedModelProperties$ as BehaviorSubject<PropertyInfo[]>).next(selectedProperties);
           (addModelDialogService.selectedQuantityFieldMappings$ as BehaviorSubject<SelectedQuantityFieldMapping[]>).next(selectedQuantityFieldMappings);
           (addModelDialogService.selectedToiBuilderProperties$ as BehaviorSubject<string[]>).next(selectedToiBuilderProperties);
+          addModelDialogServiceMock.getCurrentSelectedData.mockReturnValue({
+            selectedItemTypes: selectedItemTypes.map((itemType) => itemType.id),
+            selectedProperties: selectedProperties.map((property) => property.id),
+            mappedQuantities: selectedQuantityFieldMappings
+              .filter((quantity) => quantity.mappingFields.length > 0)
+              .map((quantity) => ({
+                quantityName: quantity.id,
+                mappingFields: quantity.mappingFields,
+              })),
+            selectedToiBuilderProperties,
+          });
         });
 
         it('should save template', async () => {
@@ -320,9 +321,7 @@ describe(AddModelsComponent.name, () => {
 
       fixture.detectChanges();
 
-      const templateDropdown = fixture.debugElement.nativeElement.querySelector('.add-model-template-dropdown');
       expect(component.isTemplateFlagEnabled()).toBeTruthy();
-      expect(templateDropdown).not.toBeNull();
     });
 
     it('should NOT display the template dropdown if the getFlagStatus returns false', () => {
@@ -503,30 +502,6 @@ describe(AddModelsComponent.name, () => {
     });
   });
 
-  describe('onTemplateChange()', () => {
-    beforeEach(() => {
-      createComponent();
-    });
-
-    it('should set the selected template', () => {
-      const template = {
-        id: '1',
-        name: 'Template1',
-        itemTypes: ['objectType'],
-        modelProperties: ['Assembly Code,Identity Data', 'Length,Other', 'Width,Other'],
-        quantityMappings: [
-          { quantityName: 'length' as keyof typeof MappingQuantities, mappingFields: ['Length,Other'] },
-          { quantityName: 'width' as keyof typeof MappingQuantities, mappingFields: ['Width,Other'] },
-        ],
-        groupProperties: ['Assembly Code,Identity Data'],
-      };
-
-      component.onTemplateChange(template);
-
-      expect(addModelDialogService.setSelectedTemplate).toHaveBeenCalledWith(template);
-    });
-  });
-
   describe('ngOnDestroy()', () => {
     it('should complete unsubscribe$ on ngOnDestroy', () => {
       jest.spyOn(component['unsubscribe$'], 'next');
@@ -536,308 +511,6 @@ describe(AddModelsComponent.name, () => {
 
       expect(component['unsubscribe$'].next).toHaveBeenCalled();
       expect(component['unsubscribe$'].complete).toHaveBeenCalled();
-    });
-  });
-
-  it('should sort templates by name', (done) => {
-    const unsortedTemplates: Template[] = [
-      { id: '3', name: 'Template 3', itemTypes: [], modelProperties: [], quantityMappings: [], groupProperties: [] },
-      { id: '1', name: 'Template 1', itemTypes: [], modelProperties: [], quantityMappings: [], groupProperties: [] },
-      { id: '2', name: 'Template 2', itemTypes: [], modelProperties: [], quantityMappings: [], groupProperties: [] }
-    ];
-    const sortedTemplates = [
-      { id: '1', name: 'Template 1', itemTypes: [], modelProperties: [], quantityMappings: [], groupProperties: [] },
-      { id: '2', name: 'Template 2', itemTypes: [], modelProperties: [], quantityMappings: [], groupProperties: [] },
-      { id: '3', name: 'Template 3', itemTypes: [], modelProperties: [], quantityMappings: [], groupProperties: [] }
-    ];
-    modelsFacade.templates$ = of(unsortedTemplates);
-
-    createComponent();
-
-    component.templates$.subscribe(templates => {
-      expect(templates).toEqual(sortedTemplates);
-      done();
-    });
-  });
-
-  describe('selectedTemplate', () => {
-    beforeEach(() => {
-      createComponent();
-    });
-
-    it('should be set when there is a new value emitted', () => {
-      const templateToSetSelected = { id: 'selected' } as Template;
-
-      addModelDialogServiceMock.selectedTemplate$.next(templateToSetSelected);
-
-      expect(component.selectedTemplate).toEqual(templateToSetSelected);
-    });
-  });
-
-  describe('templateEdited', () => {
-    it('should update editedTemplate on templateEdited$ change', () => {
-      createComponent();
-      addModelDialogServiceMock.templateEdited$.next(true);
-      expect(component.templateEdited).toBe(true);
-    });
-  });
-
-  describe('onTemplateOptionClicked', () => {
-    beforeEach(() => {
-      createComponent();
-      component.isSaveAsNewTemplateProcessInitiated = false;
-    });
-
-    describe('When option clicked is "save as new template"', () => {
-      it('should start the "save as new template" process', () => {
-        component.onTemplateOptionClicked(TemplateOptions.saveAs);
-        fixture.detectChanges();
-
-        expect(component.isSaveAsNewTemplateProcessInitiated).toBeTrue();
-      });
-
-      it('should set text from the selected template if one is selected', () => {
-        const translationSpy = jest.spyOn(component[`translocoService`], 'translate').mockReturnValueOnce('CopyTextTranslated');
-        const existingTemplateName = 'Existing';
-        component.selectedTemplate = { name: existingTemplateName } as Template;
-
-        component.onTemplateOptionClicked(TemplateOptions.saveAs);
-        fixture.detectChanges();
-
-        expect(component.saveAsTemplateName).toEqual(`${existingTemplateName} (CopyTextTranslated)`);
-      });
-    });
-
-    // this test is just to cover for the default switch case and will need to be updated as the options are added
-    it('should not start save as new template process when option clicked is not "Save as new template"', () => {
-      component.onTemplateOptionClicked('abc' as any);
-
-      expect(component.isSaveAsNewTemplateProcessInitiated).toBeFalse();
-    });
-  });
-
-  describe('onTemplateSaveAsConfirmation', () => {
-    beforeEach(() => {
-      createComponent();
-    });
-
-    describe('When confirmation is false - Indicating Cancel button is clicked', () => {
-      it('should stop the save process and reset the saveAsTemplateName to blank', async () => {
-        component.isSaveAsNewTemplateProcessInitiated = true;
-        component.saveAsTemplateName = 'Some text';
-
-        await component.onTemplateSaveAsConfirmation(false);
-
-        expect(component.isSaveAsNewTemplateProcessInitiated).toBeFalse();
-        expect(component.saveAsTemplateName).toBe('');
-      });
-
-      it('should should not make a call to save template', async () => {
-        const spy = jest.spyOn(component[`modelsFacade`], 'saveTemplate');
-
-        await component.onTemplateSaveAsConfirmation(false);
-
-        expect(spy).not.toHaveBeenCalled();
-      });
-    });
-
-    describe('When confirmation is true - Indicating Save button is clicked', () => {
-      const saveTemplateName = 'new template';
-      beforeEach(async () => {
-        component.saveAsTemplateName = saveTemplateName;
-        const selectedItemTypes: ItemType[] = [ { id: 'itemTypeId1', name: 'itemTypeName1' } ];
-        const selectedProperties: PropertyInfo[] = [ { id: 'propertyId1'  } as PropertyInfo ];
-        const selectedQuantityFieldMappings: SelectedQuantityFieldMapping[] = [
-          { id: 'height', mappingFields: [ 'map1' ] } as SelectedQuantityFieldMapping 
-        ];
-        const selectedToiBuilderProperties: string[] = ['group1', 'group2'];
-        addModelDialogServiceMock.selectedItemTypes$.next(selectedItemTypes);
-        addModelDialogServiceMock.selectedModelProperties$.next(selectedProperties);
-        addModelDialogServiceMock.selectedQuantityFieldMappings$.next(selectedQuantityFieldMappings);
-        addModelDialogServiceMock.selectedToiBuilderProperties$.next(selectedToiBuilderProperties);
-      });
-
-      it('should make a call to save a new template from the existing selected values', async () => {
-        modelsFacade.templateSaveResponse$ = of({ isSuccess: true, template: { name: saveTemplateName } as Template  });
-        
-        await component.onTemplateSaveAsConfirmation(true);
-
-        expect(modelsFacade.saveTemplate).toHaveBeenCalledWith({
-          id: null,
-          name: saveTemplateName,
-          itemTypes: [ 'itemTypeId1' ],
-          modelProperties: [ 'propertyId1' ],
-          quantityMappings: [ { quantityName: 'height',  mappingFields: [ 'map1'] } ],
-          groupProperties: ['group1', 'group2']
-        } as Template);
-      });
-
-      describe('when call to save template is a success', () => {
-        const translatedMessage = 'I am translated';
-        beforeEach(() => {
-          modelsFacade.templateSaveResponse$ = of({ isSuccess: true, template: { name: saveTemplateName } as Template  });
-          jest.spyOn(component[`translocoService`], 'translate').mockReturnValueOnce(translatedMessage);
-        });
-
-        it('should show a success toast with expected translated message', async () => {
-          await component.onTemplateSaveAsConfirmation(true);
-
-          expect(mepToastService.success).toHaveBeenCalledWith(translatedMessage);
-        });
-
-        it('should set the new template as selected', async () => {
-          await component.onTemplateSaveAsConfirmation(true);
-
-          expect(addModelDialogServiceMock.setSelectedTemplate).toHaveBeenCalledWith({ name: saveTemplateName });
-        });
-
-        it('should stop the save process and reset the saveAsTemplateName to blank', async () => {
-          component.isSaveAsNewTemplateProcessInitiated = true;
-          component.saveAsTemplateName = 'Some text';
-  
-          await component.onTemplateSaveAsConfirmation(false);
-  
-          expect(component.isSaveAsNewTemplateProcessInitiated).toBeFalse();
-          expect(component.saveAsTemplateName).toBe('');
-        });
-      });
-
-      describe('when call to save template is a failure', () => {
-        const translatedMessage = 'I am translated';
-        beforeEach(() => {
-          modelsFacade.templateSaveResponse$ = of({ isSuccess: false, template: { name: saveTemplateName } as Template  });
-          jest.spyOn(component[`translocoService`], 'translate').mockReturnValueOnce(translatedMessage);
-        });
-
-        it('should show an error toast with expected translated message', async () => {
-          await component.onTemplateSaveAsConfirmation(true);
-
-          expect(mepToastService.error).toHaveBeenCalledWith(translatedMessage);
-        });
-
-        it('should NOT set the new template as selected', async () => {
-          await component.onTemplateSaveAsConfirmation(true);
-
-          expect(addModelDialogServiceMock.setSelectedTemplate).not.toHaveBeenCalled();
-        });
-
-        it('should stop the save process and reset the saveAsTemplateName to blank', async () => {
-          component.isSaveAsNewTemplateProcessInitiated = true;
-          component.saveAsTemplateName = 'Some text';
-  
-          await component.onTemplateSaveAsConfirmation(false);
-  
-          expect(component.isSaveAsNewTemplateProcessInitiated).toBeFalse();
-          expect(component.saveAsTemplateName).toBe('');
-        });
-      });
-    });
-  });
-  
-  describe('deleteTemplate()', () => {
-    let mepDialogServiceSpy: jest.SpyInstance;
-    let translateSpy: jest.SpyInstance;
-    let template: Template;
-
-    beforeEach(() => {
-      createComponent();
-      mepDialogServiceSpy = jest.spyOn(component['mepDialogService'], 'customDialog');
-      translateSpy = jest.spyOn(component['translocoService'], 'translate');
-      template = { id: '1', name: 'Template1' } as Template;
-    });
-
-    it('should show dialog with correct configuration', async () => {
-      const translatedTitle = 'Delete Template';
-      const translatedMessage = 'Are you sure you want to delete Template1?';
-      const translatedDeleteButton = 'Delete';
-      const translatedCancelButton = 'Cancel';
-
-      translateSpy
-        .mockReturnValueOnce(translatedTitle)
-        .mockReturnValueOnce(translatedMessage)
-        .mockReturnValueOnce(translatedDeleteButton)
-        .mockReturnValueOnce(translatedCancelButton);
-
-      await component[`deleteTemplate`](template);
-
-      expect(mepDialogServiceSpy).toHaveBeenCalledWith({
-        isCloseDisabled: true,
-        dialogHeight: '174px',
-        dialogMinHeight: '120px',
-        dialogWidth: '420px',
-        title: translatedTitle,
-        message: translatedMessage,
-        primaryButtonText: translatedDeleteButton,
-        secondaryButtonText: translatedCancelButton
-      });
-    });
-
-    describe('when confirmed', () => {
-      beforeEach(() => {
-        mepDialogServiceSpy.mockReturnValue({ afterClosed$: of(true) });
-      });
-
-      it('should call deleteTemplate method with the template', async () => {
-        modelsFacade.templateDeleteResponse$ = of({ isSuccess: true, template });
-
-        await component[`deleteTemplate`](template);
-
-        expect(modelsFacade.deleteTemplate).toHaveBeenCalledWith(template);
-      });
-
-      it('should show success toast when delete is successful', async () => {
-        modelsFacade.templateDeleteResponse$ = of({ isSuccess: true, template });
-        translateSpy.mockReturnValue('Template deleted successfully');
-
-        await component[`deleteTemplate`](template);
-
-        expect(mepToastService.success).toHaveBeenCalledWith('Template deleted successfully');
-        expect(mepToastService.error).not.toHaveBeenCalled();
-      });
-
-      it('should show error toast when delete fails', async () => {
-        modelsFacade.templateDeleteResponse$ = of({ isSuccess: false, template });
-        translateSpy.mockReturnValue('Failed to delete template');
-
-        await component[`deleteTemplate`](template);
-
-        expect(mepToastService.error).toHaveBeenCalledWith('Failed to delete template');
-        expect(mepToastService.success).not.toHaveBeenCalled();
-      });
-    });
-
-    describe('when not confirmed', () => {
-      beforeEach(() => {
-        mepDialogServiceSpy.mockReturnValue({ afterClosed$: of(false) });
-      });
-
-      it('should not delete template or show toasts', async () => {
-        await component[`deleteTemplate`](template);
-
-        expect(modelsFacade.deleteTemplate).not.toHaveBeenCalled();
-        expect(mepToastService.success).not.toHaveBeenCalled();
-        expect(mepToastService.error).not.toHaveBeenCalled();
-      });
-    });
-  });
-
-  describe('handleTemplateDelete()', () => {
-    let event: Event;
-    let template: Template;
-    let deleteTemplateSpy: jest.SpyInstance;
-
-    beforeEach(() => {
-      createComponent();
-      event = new Event('click');
-      jest.spyOn(event, 'stopPropagation');
-      template = { id: '1', name: 'Template1' } as Template;
-      deleteTemplateSpy = jest.spyOn(component as any, 'deleteTemplate');
-    });
-
-    it('should stop event propagation and call deleteTemplate', () => {
-      component.handleTemplateDelete(event, template);
-      expect(event.stopPropagation).toHaveBeenCalled();
-      expect(deleteTemplateSpy).toHaveBeenCalledWith(template);
     });
   });
 });

@@ -215,7 +215,7 @@ export class AssemblyDetailsGridComponent implements OnInit, OnDestroy {
   }
 
   private deleteSelectedAssemblyItem(id: string) {
-    this.assembliesFacade.deleteAssemblyItem(id);
+    this.assembliesFacade.deleteAssemblyItem(id, this.assemblyCategory);
     this.selectedRow.next(undefined);
   }
 

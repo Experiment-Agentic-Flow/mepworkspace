@@ -50,13 +50,6 @@ import { BsConfirmModalComponent } from './components/modals/bs-confirm-modal.co
 import { MoreMenuComponent } from './components/more-menu/more-menu.component';
 import { PanelToolbarComponent } from './components/panel-toolbar/panel-toolbar.component';
 import { PlusMinusTextInputComponent } from './components/plus-minus-textinput/plus-minus-textinput.component';
-import { RibbonBarComponent } from './components/ribbonbar/ribbonbar.component';
-import { ToolGroupComponent } from './components/ribbonbar/tool-group/tool-group.component';
-import { RibbonItemComponent } from './components/ribbonbar/ribbon-item/ribbon-item.component';
-import { RibbonButtonComponent } from './components/ribbonbar/ribbon-button/ribbon-button.component';
-import { RibbonDropDownComponent } from './components/ribbonbar/ribbon-dropdown/ribbon-dropdown.component';
-import { RibbonColorPickerComponent } from './components/ribbonbar/ribbon-color/ribbon-color.component';
-import { MoreComponent } from './components/ribbonbar/more/more.Component';
 import { SearchComponent } from './components/search/search.component';
 import { SectionHeaderComponent } from './components/section-header/section-header.component';
 import { ButtonGroupComponent } from './components/button-group/button-group.component';
@@ -87,9 +80,8 @@ import { ChangeHistoryRowComponent } from './components/change-history/change-hi
 import { ChangeFilterComponent } from './components/change-history/change-filter/change-filter.component';
 import { BannerComponent } from './components/banner/banner.component';
 import { EmptyStateComponent } from './components/empty-state/empty-state.component';
-
 import { AngularSvgIconModule } from 'angular-svg-icon';
-import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
+import { ChooseBoxComponent } from './components/choosebox/choosebox.component';
 
 @NgModule({
   imports: [
@@ -145,13 +137,6 @@ import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
     BsConfirmModalComponent,
     MoreMenuComponent,
     PlusMinusTextInputComponent,
-    RibbonBarComponent,
-    ToolGroupComponent,
-    RibbonItemComponent,
-    RibbonButtonComponent,
-    RibbonDropDownComponent,
-    RibbonColorPickerComponent,
-    MoreComponent,
     SearchComponent,
     SectionHeaderComponent,
     ButtonGroupComponent,
@@ -185,7 +170,6 @@ import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
     EmptyStateComponent,
     ImportPopupComponent,
     ListManagerComponent,
-
   ],
   exports: [
     TrimbleButtonComponent,
@@ -226,13 +210,6 @@ import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
     BsConfirmModalComponent,
     MoreMenuComponent,
     PlusMinusTextInputComponent,
-    RibbonBarComponent,
-    ToolGroupComponent,
-    RibbonItemComponent,
-    RibbonButtonComponent,
-    RibbonDropDownComponent,
-    RibbonColorPickerComponent,
-    MoreComponent,
     SearchComponent,
     SectionHeaderComponent,
     ButtonGroupComponent,

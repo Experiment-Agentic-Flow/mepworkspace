@@ -9,7 +9,7 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
 import { EditVariableComponent, VariableChoiceRow } from './edit-variable.component';
-import { UnitSearchType, SuggestionSelection, TextInputLogic, MoreComponent, TextInputComponent, AutoCompleteComponent, TabsComponent, TabComponent, InputLabelComponent, TextInputErrorComponent, MoreKeys } from '@hcworkspace/ecui/ui-common';
+import { UnitSearchType, SuggestionSelection, TextInputLogic, TextInputComponent, AutoCompleteComponent, TabsComponent, TabComponent, InputLabelComponent, TextInputErrorComponent, MoreKeys } from '@hcworkspace/ecui/ui-common';
 import { UnitDto, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { MockComponent } from 'ng-mocks';
 import { FormsModule } from '@angular/forms';
@@ -52,7 +52,6 @@ describe('EditVariableComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [
         EditVariableComponent, 
-        MockComponent(MoreComponent), 
         TextInputComponent, 
         AutoCompleteComponent, 
         TabsComponent, 

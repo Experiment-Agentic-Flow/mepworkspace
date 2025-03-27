@@ -20,9 +20,9 @@ import {
 } from '@hcworkspace/vendorweb3d/search/model';
 import { FILTER_INITIAL_STATE, SearchLoadTypes } from '@hcworkspace/vendorweb3d/search/model';
 import {
-  ActionType,
   DEFAULT_RECORD_COUNT,
   DownloadFilesData,
+  MAX_SELECTION_LIMIT,
   PRODUCT_MOCK,
   ProductDetailsFile,
   PRODUCTS_OBJECT,
@@ -141,17 +141,18 @@ describe('SearchComponent', () => {
       initDownloadNotifications: jest.fn(),
       destroy: jest.fn(),
       toastConfig$: of({ message: 'Test Toast' }),
-      actionType$: of(ActionType.Download),
+      productIds$: of([22, 34]),
     };
 
     const selectionServiceMock = {
       selectedProductsPerPage: {},
       addToSelectedProductsPerPage: jest.fn(),
-      removeFromSelectedProductsPerPage: jest.fn(),
+      removeFromSelectedProductsPerPage: jest.fn().mockReturnValue({}),
       selectAllProductsOnPage: jest.fn(),
       deselectAllProductsOnPage: jest.fn(),
       clearSelectedProductsPerPage: jest.fn(),
       getProductsPageSelectionState: jest.fn().mockReturnValue({}),
+      removeItemsFromAllPages: jest.fn().mockReturnValue({}),
     };
 
     await TestBed.configureTestingModule({
@@ -360,12 +361,51 @@ describe('SearchComponent', () => {
     expect(searchFacade.removeSelectedProductsWithFiles).not.toHaveBeenCalled();
   });
 
-  it('should call selectProductsWithFiles when event is true and not all items are selected', () => {
+  it('should call selectProductsWithFiles with a sliced array when event is true and not all items are selected', () => {
     component.productsPageSelectionState = false;
+    component.selectedProducts = [
+      {
+        id: 1,
+        manufacturer: 'Material',
+        description: 'ABB',
+        productLine: 'Line',
+        image: '',
+        path: '',
+        isFergusonApproved: false,
+        fileTypes: ['itm'],
+      },
+      {
+        id: 2,
+        manufacturer: 'Material',
+        description: 'ABB',
+        productLine: 'Line',
+        image: '',
+        path: '',
+        isFergusonApproved: false,
+        fileTypes: ['itm'],
+      },
+    ];
+    component.items = Array.from({ length: 10 }, (_, i) => ({
+      id: i + 1,
+      manufacturer: 'Material',
+      description: 'ABB',
+      productLine: 'Line',
+      image: '',
+      path: '',
+      isFergusonApproved: false,
+      fileTypes: ['itm'],
+    }));
+    jest.spyOn(searchFacade, 'selectProductsWithFiles');
+    jest.spyOn(searchFacade, 'removeSelectedProductsWithFiles');
+    jest.spyOn(selectionService, 'selectAllProductsOnPage');
 
     component.toggleProductsSelectionPerPage(true);
 
-    expect(searchFacade.selectProductsWithFiles).toHaveBeenCalledWith(component.items);
+    const expectedSlicedItems = component.items.slice(0, MAX_SELECTION_LIMIT - component.selectedProducts.length);
+    const expectedSlicedItemIds = expectedSlicedItems.map((item) => item.id);
+
+    expect(selectionService.selectAllProductsOnPage).toHaveBeenCalledWith(expectedSlicedItemIds, component.pageNumber);
+    expect(searchFacade.selectProductsWithFiles).toHaveBeenCalledWith(expectedSlicedItems);
     expect(searchFacade.removeSelectedProductsWithFiles).not.toHaveBeenCalled();
   });
 
@@ -466,16 +506,9 @@ describe('SearchComponent', () => {
 
     it('should update toastConfig and show toast notification', () => {
       component.initDownloadNotifications();
-
       expect(component.toastConfig).toEqual({ message: 'Test Toast' });
       expect(component.showToastNotification).toBe(true);
-    });
-
-    it('should clear selected products when actionType is Download', () => {
-      component.initDownloadNotifications();
-
-      expect(searchFacade.clearSelectedProductsWithFiles).toHaveBeenCalled();
-      expect(selectionService.clearSelectedProductsPerPage).toHaveBeenCalled();
+      expect(selectionService.removeItemsFromAllPages).toHaveBeenCalledWith([22, 34]);
     });
   });
 
@@ -551,6 +584,23 @@ describe('SearchComponent', () => {
         component.items,
         component.pageNumber
       );
+    });
+
+    it('should call showWarningSelectionTost when max selection reached', () => {
+      const selectedProducts = Array.from({ length: 60 }, (_, i) => ({
+        id: i + 1,
+        manufacturer: 'Material',
+        description: 'ABB',
+        productLine: 'Line',
+        image: '',
+        path: '',
+        isFergusonApproved: false,
+        fileTypes: ['itm'],
+      }));
+      searchFacade.selectProductsWithFiles$ = of(selectedProducts);
+      component.subscribeToProductSelection();
+
+      expect(component.showToastNotification).toBe(true);
     });
   });
 });

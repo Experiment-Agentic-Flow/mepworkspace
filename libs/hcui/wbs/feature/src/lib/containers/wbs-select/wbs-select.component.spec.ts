@@ -33,9 +33,14 @@ describe('WbsSelectComponent', () => {
     }).compileComponents();
   });
 
-  function initComponent() {
+  function initComponent(inputs: { isTitleVisible?: boolean } = {}) {
     fixture = TestBed.createComponent(WbsSelectComponent);
     component = fixture.componentInstance;
+
+    Object.keys(inputs).forEach(key => {
+      fixture.componentRef.setInput(key, inputs[key]);
+    });
+
     fixture.detectChanges();
   }
 
@@ -97,6 +102,22 @@ describe('WbsSelectComponent', () => {
       expect(labels[0].nativeElement.textContent).toBe('workBreakdownStructure.treeNames.area');
       expect(labels[1].nativeElement.textContent).toBe('workBreakdownStructure.treeNames.phase');
       expect(labels[2].nativeElement.textContent).toBe('workBreakdownStructure.treeNames.system');
+    });
+  });
+
+  describe('isTitleVisible', () => {
+    it('should show title if isTitleVisible is true', () => {
+      initComponent({ isTitleVisible: true });
+
+      const title = fixture.debugElement.query(By.css('.wbs-title-section'));
+      expect(title).toBeTruthy();
+    });
+
+    it('should not show title if isTitleVisible is false', () => {
+      initComponent();
+
+      const title = fixture.debugElement.query(By.css('.wbs-title-section'));
+      expect(title).toBeFalsy();
     });
   });
 });

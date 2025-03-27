@@ -1,6 +1,6 @@
 import { PendingEstimateMode } from '@hcworkspace/hcui/estimates/model';
 import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
-import { EstimatesState } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { EstimatesState, EstimateActions as SharedEstimatesActions } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesState, reducer } from './estimates.reducer';
@@ -197,6 +197,97 @@ describe('HcuiEstimatesReducer', () => {
       const result = reducer(initialState, HcuiEstimateActions.clearEstimateToCreate());
 
       expect(result.estimateToCreate).toEqual(null);
+    });
+  });
+
+  describe('setIsOnCopyEstimateTakeoff', () => {
+    [
+      { initialState: false, currentState: true },
+      { initialState: true, currentState: false },
+    ].forEach((testCase) => {
+      it('should set isOnCopyEstimateTakeoff', () => {
+        const state = {
+          isOnCopyEstimateTakeoff: testCase.initialState,
+        } as HcuiEstimatesState;
+
+        const result = reducer(
+          state,
+          HcuiEstimateActions.setIsOnCopyEstimateTakeoff({
+            isOnCopyEstimateTakeoff: testCase.currentState,
+          })
+        );
+
+        expect(result.isOnCopyEstimateTakeoff).toEqual(testCase.currentState);
+      });
+    });
+  });
+
+  describe('setIsInvalidMcaaToken', () => {
+    [
+      { initialState: false, currentState: true },
+      { initialState: true, currentState: false },
+    ].forEach((testCase) => {
+      it('should set isInvalidMcaaToken', () => {
+        const state = {
+          isInvalidMcaaToken: testCase.initialState,
+        } as HcuiEstimatesState;
+
+        const result = reducer(
+          state,
+          HcuiEstimateActions.setIsInvalidMcaaToken({
+            invalid: testCase.currentState,
+          })
+        );
+
+        expect(result.isInvalidMcaaToken).toEqual(testCase.currentState);
+      });
+    });
+  });
+
+  describe('copyEstimateTakeoffSuccess', () => {
+    it('should set isOnCopyEstimateTakeoff to false', () => {
+      const state = {
+        isOnCopyEstimateTakeoff: true,
+      } as HcuiEstimatesState;
+
+      const result = reducer(
+        state,
+        HcuiEstimateActions.copyEstimateTakeoffSuccess()
+      );
+
+      expect(result.isOnCopyEstimateTakeoff).toBe(false);
+    });
+  });
+
+  describe('SharedEstimatesActions.selectEstimate', () => {
+    it('should set isInvalidMcaaToken to false', () => {
+      const state = {
+        isInvalidMcaaToken: true,
+      } as HcuiEstimatesState;
+
+      const result = reducer(
+        state,
+        SharedEstimatesActions.selectEstimate({ id: '12' } as Estimate)
+      );
+
+      expect(result.isInvalidMcaaToken).toBe(false);
+    });
+  });
+
+  describe('HcuiEstimateActions.copyEstimateTakeoffFailed', () => {
+    it('should set isInvalidMcaaToken and isOnCopyEstimateTakeoff to false', () => {
+      const state = {
+        isInvalidMcaaToken: true,
+        isOnCopyEstimateTakeoff: true,
+      } as HcuiEstimatesState;
+
+      const result = reducer(
+        state,
+        HcuiEstimateActions.copyEstimateTakeoffFailed()
+      );
+
+      expect(result.isInvalidMcaaToken).toBe(false);
+      expect(result.isOnCopyEstimateTakeoff).toBe(false);
     });
   });
 });

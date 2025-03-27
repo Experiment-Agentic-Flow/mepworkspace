@@ -10,7 +10,6 @@ export const environment = {
   applicationId: 'EstimationConstruct',
   isUnitTestEnvironment: false,
   production: false,
-  showToasts: false,
   tpassUrl:
     'https://stage.id.trimblecloud.com/oauth/authorize?scope=twineui_local_v4:all+openid&response_type=code&redirect_uri=',
   redirectUrl: 'http://localhost:4200/login',
@@ -18,8 +17,6 @@ export const environment = {
   consumerKey: '73598169-891b-4e69-96f8-db4562543abb',
   productId: '0c86d31b-6538-431b-9593-cf572b555f8d',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
-  takeoffURI: 'https://dev-services.trimbleplatform.ninja/takeoffs/v2/takeoff', // 'https://localhost:49792/takeoffs/v2/takeoff',
-  batchTakeoffURI: 'https://dev-services.trimbleplatform.ninja/takeoffs/v2/batchtakeoff', // 'http://localhost:49792/takeoffs/v2/batchtakeoff',
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
   projectURI: 'https://dev-services.trimbleplatform.ninja/projects', // 'https://localhost:2016/projects'
   costLibraryURI: 'https://dev-services.trimbleplatform.ninja/costlibraries', // 'https://localhost:38035/costlibraries'

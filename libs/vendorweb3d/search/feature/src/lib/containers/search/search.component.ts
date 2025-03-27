@@ -12,8 +12,8 @@ import {
   SearchViewModes,
   DEFAULT_RECORD_COUNT,
   PopupState,
-  ActionType,
   ToastConfig,
+  MAX_SELECTION_LIMIT,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import {
   DEFAULT_FILTER_VALUE,
@@ -24,7 +24,11 @@ import {
   FiltersState,
   SearchLoadTypes,
 } from '@hcworkspace/vendorweb3d/search/model';
-import { DownloadFilesService, PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
+import {
+  DownloadFilesService,
+  PopupControlService,
+  ToastControlService,
+} from '@hcworkspace/vendorweb3d/shared/feature';
 import { Vendorweb3dProductFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { ActivatedRoute, Params } from '@angular/router';
 import { QueryParamsService, SearchControlService } from '@hcworkspace/vendorweb3d/shared/feature';
@@ -55,7 +59,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   transformedFilters: FilterParam[] = [];
   items: Product[] = [];
   filtersData: Filters;
-  selectedProducts: Product[];
+  selectedProducts: Product[] = [];
   productsPageSelectionState: boolean | null; // false - unchecked, true - checked, null - indeterminate
   hasExtendedAccess: boolean;
   productDetails$: Observable<ProductDetails>;
@@ -72,6 +76,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   showToastNotification: boolean;
   toastConfig: ToastConfig;
   Math = Math;
+  isMaxSelectionReached: boolean;
 
   private unsubscribe = new Subject<void>();
 
@@ -87,7 +92,8 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     private licenseFacade: LicenseFacade,
     private authenticateFacade: MepAuthenticateFacade,
     private fileDownloadService: DownloadFilesService,
-    private downloadNotificationsService: DownloadNotificationsService
+    private downloadNotificationsService: DownloadNotificationsService,
+    private toastControlService: ToastControlService
   ) {}
 
   ngOnInit() {
@@ -192,6 +198,11 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   subscribeToProductSelection(): void {
     this.searchFacade.selectProductsWithFiles$.pipe(takeUntil(this.unsubscribe)).subscribe((products) => {
       this.selectedProducts = products;
+      this.isMaxSelectionReached = this.selectedProducts.length === MAX_SELECTION_LIMIT;
+
+      if (this.isMaxSelectionReached) {
+        this.showWarningSelectionToast();
+      }
 
       if (!products.length && Object.entries(this.selectionService.selectedProductsPerPage).length) {
         this.selectionService.clearSelectedProductsPerPage();
@@ -212,13 +223,14 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
 
   toggleProductsSelectionPerPage(event: boolean): void {
     const itemIds = this.items.map((item) => item.id);
-
     if (
       (event && !this.productsPageSelectionState) ||
       (event === null && !this.selectionService.selectedProductsPerPage[this.pageNumber]?.size)
     ) {
-      this.selectionService.selectAllProductsOnPage(itemIds, this.pageNumber);
-      this.searchFacade.selectProductsWithFiles(this.items);
+      const slicedItemsIds = itemIds.slice(0, MAX_SELECTION_LIMIT);
+      const slicedItems = this.items.slice(0, MAX_SELECTION_LIMIT);
+      this.selectionService.selectAllProductsOnPage(slicedItemsIds, this.pageNumber);
+      this.searchFacade.selectProductsWithFiles(slicedItems);
     } else if (event === false && this.productsPageSelectionState) {
       this.selectionService.deselectAllProductsOnPage(this.pageNumber);
       this.searchFacade.removeSelectedProductsWithFiles(itemIds);
@@ -333,7 +345,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onPageChange(event: CustomEvent): void {
-    if(!this.areProductsLoading) this.loadProducts(this.searchKey, event.detail);
+    if (!this.areProductsLoading) this.loadProducts(this.searchKey, event.detail);
   }
 
   subscribeToElementsResize(): void {
@@ -384,14 +396,20 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
           this.showToastNotification = true;
         }
       });
-    this.downloadNotificationsService.actionType$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((actionType: string): void => {
-        if (actionType === ActionType.Download) {
-          this.searchFacade.clearSelectedProductsWithFiles();
-          this.selectionService.clearSelectedProductsPerPage();
-        }
+    this.downloadNotificationsService.productIds$
+      .pipe(
+        takeUntil(this.unsubscribe),
+        filter((productsIds) => productsIds && productsIds.length > 0)
+      )
+      .subscribe((productsIds: number[]): void => {
+        this.selectionService.removeItemsFromAllPages(productsIds);
+        this.searchFacade.removeSelectedProductsWithFiles(productsIds);
       });
+  }
+
+  showWarningSelectionToast(): void {
+    this.toastConfig = this.toastControlService.getSelectionWarningToastConfig();
+    this.showToastNotification = true;
   }
 
   private checkUserAccess(): void {

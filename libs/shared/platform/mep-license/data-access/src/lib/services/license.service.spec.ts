@@ -8,11 +8,11 @@ import {
   LicenseV4Using,
   TrimbleLicense,
 } from '@hcworkspace/shared/platform/mep-license/model';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { MepLicenseConfig } from '../config/mep-license.config';
 import { LicenseService } from './license.service';
 import { MockService } from 'ng-mocks';
 import { LICENSE_BASE_URI } from '@hcworkspace/shared/platform/mep-license/tokens';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 describe('LicenseService', () => {
   const configStub: MepLicenseConfig = <any>{
@@ -31,8 +31,8 @@ describe('LicenseService', () => {
           provide: MepLicenseConfig,
           useFactory: () => configStub,
         },
-        { provide: LogsFacade, useFactory: () => MockService(LogsFacade) },
         { provide: LICENSE_BASE_URI, useValue: 'http://service/licenses' },
+        { provide: MepToastService, useFactory: () => MockService(MepToastService) },
       ],
     });
   });
@@ -126,6 +126,34 @@ describe('LicenseService', () => {
       service.getCustomers(true).subscribe((data) => {
         expect(data.length).toEqual(0);
       });
+    });
+
+    [undefined, false].forEach((hideFailureToast) => {
+      it(`should show toast error message, when there is no license and hideFailureToast is set as ${hideFailureToast} in config`, () => {
+        const config = TestBed.inject(MepLicenseConfig);
+        config.hideFailureToast = hideFailureToast;
+        const toastService = TestBed.inject(MepToastService);
+        const errorSpy = jest.spyOn(toastService, 'error');
+        const service: LicenseService = TestBed.inject(LicenseService);
+
+        jest.spyOn(service as any, 'getCustomerData').mockReturnValue(throwError('error'));
+
+        service.getCustomers(true).subscribe();
+        expect(errorSpy).toHaveBeenCalledWith('Something went wrong. Please try again later.');
+      });
+    });
+
+    it('should not show toast error message, when there is no license and hideFailureToast is set on true in config', () => {
+      const config = TestBed.inject(MepLicenseConfig);
+      config.hideFailureToast = true;
+      const toastService = TestBed.inject(MepToastService);
+      const errorSpy = jest.spyOn(toastService, 'error');
+      const service: LicenseService = TestBed.inject(LicenseService);
+
+      jest.spyOn(service as any, 'getCustomerData').mockReturnValue(throwError('error'));
+
+      service.getCustomers(true).subscribe();
+      expect(errorSpy).not.toHaveBeenCalled();
     });
   });
 

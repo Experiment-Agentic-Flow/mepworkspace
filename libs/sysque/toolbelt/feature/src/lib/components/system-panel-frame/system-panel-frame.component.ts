@@ -405,7 +405,22 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   }
 
   public clearFittingsAndCategories(): void {
-    this.dockedState.fittingList = [];
+    this.clearCommonValues();
+    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
+  }
+
+  public updateCopyPasteValues(): void {
+    this.copiedItemList = [];
+    this.duplicateItemList = [];
+    this.selectedItems = [];
+    this.copyPasteService.setCopiedItemsName([]);
+    this.copyPasteService.setCopiedItemsList([]);
+    this.copyPasteService.setDuplicateItemsList([]);
+    this.copyPasteService.setUniqueCopiedItemsList([]);
+  }
+
+  private clearCommonValues(): void {
+    this.dockedState.fittingList = [];  
     this.categoryList$ = of([]);
     this.circuitList$ = of([]);
     this.checkedCircuit = [];
@@ -421,17 +436,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.checkBoxConfigs = [];
     this.panelsList = [];
     this.disableApplyBtn = true;
-    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
-  }
-
-  public updateCopyPasteValues(): void {
-    this.copiedItemList = [];
-    this.duplicateItemList = [];
-    this.selectedItems = [];
-    this.copyPasteService.setCopiedItemsName([]);
-    this.copyPasteService.setCopiedItemsList([]);
-    this.copyPasteService.setDuplicateItemsList([]);
-    this.copyPasteService.setUniqueCopiedItemsList([]);
   }
 
   private async initializeSystem(selectedSystem: any): Promise<void> {
@@ -694,6 +698,11 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
         break;
       case GlobalConstants.SYSTEM_NAME_GO_TO_SYSTEM:
         this.dockedState.selectedSystem = JSON.parse(event.newValue);
+        if (this.dockedState.selectedSystem === GlobalConstants.RESET_DOCK_TO_INITIAL_STATE) {
+          // If the selected system is empty, reset the dockable to the initial state          
+          this.resetDockableToTheInitialState();
+          return;
+        }
         this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
         this.cd.detectChanges();
         break;
@@ -735,6 +744,17 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
         this.cd.detectChanges();
         break;
     }
+  }
+
+  private resetDockableToTheInitialState(): void {
+    this.clearCommonValues();
+    this.showAddFittingBtn = false;
+    this.showApplyBtn = false;
+    this.dockedState.selectedCategory = '';
+    this.dockedState.selectedSystem = '';
+    this.dockedState.categoryList = [];
+    this.acrylicSurfaceService.hide();
+    this.facade.updateLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, this.dockedState);
   }
 
   //#region Systems operations
@@ -804,7 +824,6 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
       this.selectedCategory = '';
       this.dockedState = this.facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
       this.dockedState.selectedSystem = '';
-      this.dockedState.selectedCategory = '';
       this.dockedState.categoryList = [];
       this.categoryList$ = of([]);
       this.clearFittingsAndCategories();

@@ -1,14 +1,23 @@
-import { Inject, Injectable } from '@angular/core';
+import { Inject, Injectable, Signal } from '@angular/core';
 import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { forkJoin, Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
 import { featureScopeName } from '../../transloco.scope';
 import { MEPColumnOptions, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../../../../topaz-component-flags';
 
 @Injectable({ providedIn: 'root' })
 export class ColumnFactory {
   private translationScope: ProviderScope | undefined;
-  constructor(private translocoService: TranslocoService, @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[]) {
+
+  readonly newTopazResultsFilterEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_FilterTopazResults);
+
+  constructor(
+    private translocoService: TranslocoService, 
+    @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[],
+    private featureFlagsApi: FeatureFlagsApi,
+  ) {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
 
@@ -31,6 +40,7 @@ export class ColumnFactory {
       }),
       createColumnOptions({
         dataField: 'manufacturerName',
+        allowFiltering: this.newTopazResultsFilterEnabled(),
       }),
       createColumnOptions({
         dataField: 'material',

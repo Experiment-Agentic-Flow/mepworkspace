@@ -10,6 +10,7 @@ $font-size-16: 16px;
 $font-size-18: 18px;
 $font-size-20: 20px;
 $font-size-22: 22px;
+$font-size-24: 24px;
 $font-weight-regular: 400;
 $font-weight-semi-bold: 600;
 $font-weight-bold: 700;
@@ -39,6 +40,7 @@ h4 {
   margin-bottom: $space * 2;
   line-height: 1.5;
 }
+
 .sub-title {
   font-family: $sans-serif;
   color: $col_trimble_gray;
@@ -46,10 +48,16 @@ h4 {
   font-size: 14px;
   line-height: 1.3125;
 }
+
 .body-1 {
   font-family: $sans-serif;
   color: $col_trimble_gray;
   font-weight: 400;
   font-size: 14px;
   line-height: 1.3125;
+}
+
+.font-size-12 {
+  font-size: $font-size-12;
+  line-height: 1.35715;
 }

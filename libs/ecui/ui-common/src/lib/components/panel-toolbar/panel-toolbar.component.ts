@@ -14,7 +14,6 @@ export class PanelToolbarItem {
 }
 
 @Component({
-  // tslint:disable-next-line: component-selector
     selector: "panel-toolbar",
     templateUrl: "./panel-toolbar.component.html",
     styleUrls: [

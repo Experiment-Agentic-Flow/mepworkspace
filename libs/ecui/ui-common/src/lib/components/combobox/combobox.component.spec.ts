@@ -4,18 +4,17 @@ import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { FormsModule } from "@angular/forms";
 import { RouterTestingModule } from "@angular/router/testing";
 import { ComboBoxComponent } from "./combobox.component";
-// tslint:disable-next-line: nx-enforce-module-boundaries
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { TestHelper } from '../../test-helper';
 import { KeyboardEventKey } from '../common/keyboard';
 import { ComboHelper } from "./base-combo.component";
-
+import { UtilsCommonModule } from "@hcworkspace/ecui/utils-common";
 describe(ComboBoxComponent.name, () => {
   let component: ComboBoxComponent;
   let fixture: ComponentFixture<ComboBoxComponent>;
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule, FormsModule, HttpClientModule],
+      imports: [RouterTestingModule, FormsModule, HttpClientModule, UtilsCommonModule],
       declarations: [ComboBoxComponent]
     }).compileComponents();
   });
@@ -38,7 +37,7 @@ describe(ComboBoxComponent.name, () => {
     component.validateSelectedValue();
     expect( component.OnValidateSelectedValue).toBeUndefined();
     component.OnValidateSelectedValue = new EventEmitter();
-    const spy = spyOn(component.OnValidateSelectedValue, 'emit')
+    const spy = jest.spyOn(component.OnValidateSelectedValue, 'emit');
     component.validateSelectedValue();
     expect(spy).toHaveBeenCalled();
   });
@@ -50,18 +49,15 @@ describe(ComboBoxComponent.name, () => {
     expect(component.source).toBeUndefined();
 
     component.OnFocusEvent = undefined;
-    // tslint:disable-next-line: deprecation
     component.onFocusMethod(event)
     expect(component.OnFocusEvent).toBeUndefined();
     component.OnFocusEvent = new EventEmitter();
-    const spy = spyOn(component.OnFocusEvent, 'emit')
-    // tslint:disable-next-line: deprecation
+    const spy = jest.spyOn(component.OnFocusEvent, 'emit')
     component.onFocusMethod(event)
     expect(spy).toHaveBeenCalled();
   });
 
   it('should work with loadSelectedText, showMagicLabel & onCick', () => {
-    // tslint:disable-next-line: deprecation
     component.onScroll(event);
     component.selectedValue = "1"
     component.source = [{ name: "name", id: "1", key: "1", text: "name" }, { name: "name1", id: "2", key: "2", text: "name1" }, { name: "name3", id: "4", key: "4", text: "name3" }];
@@ -276,7 +272,6 @@ describe(ComboBoxComponent.name, () => {
   it('onWheel', () => {
     component.isIconItemList = true;
     component.itemListWidth = "732px"
-    // tslint:disable-next-line: deprecation
     component.onWheel(event as WheelEvent);
     expect(component.isIconItemList).toBeTruthy();
     expect(component.divComboItems.style.width).toBe('732px')
@@ -285,7 +280,6 @@ describe(ComboBoxComponent.name, () => {
   it('onWelse part with onWheelheel', () => {
     component.userOption = true;
     component.isIconItemList = false;
-    // tslint:disable-next-line: deprecation
     component.onWheel(event as WheelEvent);
     expect(component.userOption).toBeTruthy();
     expect(component.divComboItems.style.width).toBe('230px')

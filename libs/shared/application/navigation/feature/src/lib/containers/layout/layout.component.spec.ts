@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
-import { LoggerConfigService } from '@hcworkspace/shared/legacy/logger';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { UserSettingsMenuComponent } from '@hcworkspace/shared/application/navigation/feature';
 import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
@@ -107,7 +106,6 @@ describe('LayoutComponent', () => {
       providers: [
         { provide: Store, useValue: MockService(Store, { select: () => of(), dispatch: () => {}, pipe: () => of() }) },
         { provide: NavigationFacade, useValue: navigationFacade },
-        { provide: LoggerConfigService, useValue: {} },
         { provide: Router, useValue: router },
         { provide: ActivatedRoute, useValue: activatedRoute },
       ],

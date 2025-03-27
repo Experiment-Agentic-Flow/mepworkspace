@@ -62,13 +62,18 @@ namespace hcui_e2e.Pages.Estimates
       ActionsHelper.SendKeys(_byEstimateId, estimateId);
     }
 
-    //CI CD issue : Estimate name is not being entered in the text box (reproducible 2/532)
+    //CI CD issue : Estimate name is not being entered in the text box
     public void EnterEstimateName(string estimateName)
     {
       ActionsHelper.Click(_byEstimateName);
       ActionsHelper.Clear(_byEstimateName);
+
+      ActionsHelper.SendKeys(_byEstimateName, estimateName + Keys.Tab);
+
+      // After SendKeys, the focus might get lost, so we check if the clear button is present
       if (!IsEstimateNameClearButtonPresent())
       {
+        ActionsHelper.PressEndKey();
         ActionsHelper.SendKeys(_byEstimateName, estimateName + Keys.Tab);
       }
     }
