@@ -17,13 +17,16 @@ export const ngrxSignalr = {
 export class HcuiEstimatesFacade extends EstimatesFacade {
   estimatesForProjectStatus$ = this.store.select(hcuiEstimatesQuery.getEstimatesForProjectStatus);
   wbsTreeList$ = this.store.select(hcuiEstimatesQuery.getWbsTreeList);
-  wbsTreeList= toSignal(this.wbsTreeList$);
+  wbsTreeList = toSignal(this.wbsTreeList$);
   pendingEstimate$ = this.store.select(hcuiEstimatesQuery.getPendingEstimate);
   pendingEstimateMode$ = this.store.select(hcuiEstimatesQuery.getPendingEstimateMode);
   createEstimateInformation$ = this.store.select(hcuiEstimatesQuery.getCreateEstimateInformation);
   isOnManageEstimate$ = this.store.select(hcuiEstimatesQuery.getIsOnManageEstimate);
+  isOnManageEstimate = this.store.selectSignal(hcuiEstimatesQuery.getIsOnManageEstimate);
   estimateToCreate$ = this.store.select(hcuiEstimatesQuery.getEstimateToCreate);
-  
+  isOnCopyEstimateTakeoff = this.store.selectSignal(hcuiEstimatesQuery.getIsOnCopyEstimateTakeoff);
+  isInvalidMcaaToken = this.store.selectSignal(hcuiEstimatesQuery.getIsInvalidMcaaToken);
+
   constructor(
     protected store: Store<fromEstimates.EstimatesPartialState>
   ) {
@@ -32,6 +35,14 @@ export class HcuiEstimatesFacade extends EstimatesFacade {
 
   setIsOnManageEstimate(isOnManageEstimate: boolean) {
     this.store.dispatch(HcuiEstimateActions.setIsOnManageEstimate({ isOnManageEstimate }));
+  }
+
+  setIsOnCopyEstimateTakeoff(isOnCopyEstimateTakeoff: boolean) {
+    this.store.dispatch(HcuiEstimateActions.setIsOnCopyEstimateTakeoff({ isOnCopyEstimateTakeoff }));
+  }
+
+  setIsInvalidMcaaToken(invalid: boolean) {
+    this.store.dispatch(HcuiEstimateActions.setIsInvalidMcaaToken({ invalid }));
   }
 
   startCreateEstimate(estimateToCreate: {

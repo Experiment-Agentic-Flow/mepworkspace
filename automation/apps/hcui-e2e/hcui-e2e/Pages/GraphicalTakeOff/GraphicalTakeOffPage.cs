@@ -7,6 +7,7 @@ namespace hcui_e2e.Pages.GraphicalTakeOff
 {
   public class GraphicalTakeOffPage : BasePageModel
   {
+    private int[] xyCoordsToScrollLeft = { 0, 0, 0, -450 };
     public GraphicalTakeOffPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
     }
@@ -19,6 +20,9 @@ namespace hcui_e2e.Pages.GraphicalTakeOff
     private By _byDeleteAnnotation = By.Id("modalSubmit");
     private By _byDeleteTakeoffItemDialog = By.Id("deleteTakeoffItemDialog");
     private By _bySeparateWindowsButton = By.Id("btnSplitPrimaryDwg");
+    private By _byDrawingsDropdown = By.CssSelector("#drawing-tabs-container .drawing-tab-container");
+    private By _byDrawingsCombobox = By.CssSelector(".drawing-option-namescale .drawing-option-name");
+    private By _bySplitGutterIcon = By.CssSelector("#graphicalTakeoffContainer .as-split-gutter-icon");
 
     #endregion By locators
 
@@ -48,6 +52,18 @@ namespace hcui_e2e.Pages.GraphicalTakeOff
 
     public void WaitForDeleteAnnotationDialogToBeInvisible() => WaitHelper.WaitUntilElementIsInvisible(_byDeleteTakeoffItemDialog, Times.FIVE_SECONDS);
 
+    public void ClickSelectDrawingsDropdown() => ActionsHelper.Click(_byDrawingsDropdown);
+
+    public void SelectDrawings(string drawingName)
+    {
+      ClickSelectDrawingsDropdown();
+      ActionsHelper.ClickOnListOfElements(_byDrawingsCombobox, drawingName);
+    }
+
+    public void MoveSplitGutterIcon()
+    {
+      ActionsHelper.MoveScrollbar(_bySplitGutterIcon, xyCoordsToScrollLeft);
+    }
     #endregion methods
   }
 }

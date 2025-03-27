@@ -29,6 +29,8 @@ import { ContentSearchService } from '../../services/content-search.service';
 import { EventPublisherService } from '../../services/event-publisher.service';
 import { ContentSearchComponent } from './content-search.component';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { signal } from '@angular/core';
 
 describe('ContentSearchComponent', () => {
   let component: ContentSearchComponent;
@@ -51,6 +53,10 @@ describe('ContentSearchComponent', () => {
 
     const searchFilterFacadeStub = MockService(SearchFilterFacade, {
       selectedFilterCategories$: of([]),
+    });
+
+    const featureFlagsApiStub = MockService(FeatureFlagsApi,{
+      getFlagStatus: () => signal(false),
     });
 
     const searchFacadeStub = MockService(SearchFacade, {
@@ -105,6 +111,7 @@ describe('ContentSearchComponent', () => {
     TestBed.overrideProvider(SearchEffects, { useFactory: () => searchEffectsStub });
     TestBed.overrideProvider(SearchFilterEffects, { useFactory: () => filterEffectsStub });
     TestBed.overrideProvider(ResultFilterEffects, { useFactory: () => resultFilterEffectsStub });
+    TestBed.overrideProvider(FeatureFlagsApi, { useFactory: () => featureFlagsApiStub });
   }));
 
   beforeEach(() => {
@@ -115,6 +122,25 @@ describe('ContentSearchComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should set resultsFilterIcon.isVisible to false when newTopazResultsFilterEnabled is true', () => {
+    const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+    jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+      if (arg === 'TruEst_DEV_FilterTopazResults') {
+        return signal(true);
+      }   
+      return signal(false);   
+    });
+    const configuredOptions = new ContentSearchOptions();
+    configuredOptions.actions.resultsFilterIcon.isVisible = true;
+    const testFixture = TestBed.createComponent(ContentSearchComponent);
+    component = testFixture.componentInstance;
+    component.options = configuredOptions;
+   
+    testFixture.detectChanges();
+
+    expect(component.options.actions.resultsFilterIcon.isVisible).toBe(false);
   });
 
   it('should add feature scope for the current instance', () => {

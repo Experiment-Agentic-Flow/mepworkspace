@@ -38,13 +38,11 @@ export class BsBaseItem {
         return items;
       }
 
-      // tslint:disable-next-line: no-string-throw
       if (!textPath || !keyPath) {
         throw 'textPath and keyPath are required';
       }
 
       if (!FieldUtils.hasOwnPropertyOrGetter(first, textPath) || ! FieldUtils.hasOwnPropertyOrGetter(first, keyPath)) {
-        // tslint:disable-next-line: no-string-throw
         throw `Properties or getters were not found for ${textPath} and ${keyPath}`;
       }
 
@@ -96,13 +94,11 @@ export class HierarchicalItem extends BsBaseItem {
     if (itemsSource.length > 0) {
       const first = itemsSource[0];
 
-      // tslint:disable-next-line: no-string-throw
       if (!textPath || !keyPath) {
         throw 'textPath and keyPath are required';
       }
       
       if (!FieldUtils.hasOwnPropertyOrGetter(first, textPath) || ! FieldUtils.hasOwnPropertyOrGetter(first, keyPath)) {
-        // tslint:disable-next-line: no-string-throw
         throw `Properties or getters were not found for ${textPath} and ${keyPath}`;
       }
 
@@ -166,7 +162,6 @@ export class HierarchicalItem extends BsBaseItem {
 @Directive({
   standalone: false
 })
-// tslint:disable-next-line: directive-class-suffix
 export class BaseDropdown {
   // Required
   // Callers must set it
@@ -201,7 +196,6 @@ export class BaseDropdown {
   @Input() hierarchyKeyPath = 'id';
 
   // TODO: Rename itemClicked?
-  // tslint:disable-next-line: no-output-on-prefix
   @Output() onItem = new EventEmitter<string>();
 
   @Input() dropDownErrorCode: string;

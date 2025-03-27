@@ -39,7 +39,11 @@ defineCustomElements();
     provideTranslocoScope({
       scope: 'load',
       loader: loader,
-}),
+    }),
+    provideTranslocoScope({
+      scope: 'common',
+      loader: loader,
+    }),
     { provide: LoadFacade },
   ],
 })

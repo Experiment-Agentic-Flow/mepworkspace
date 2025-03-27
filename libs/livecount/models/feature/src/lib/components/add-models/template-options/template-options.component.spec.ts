@@ -24,7 +24,6 @@ describe(TemplateOptionsComponent.name, () => {
         }),
         MockModule(DxMenuModule),
       ],
-      providers: [ ],
       schemas: [],
     }).compileComponents();
 

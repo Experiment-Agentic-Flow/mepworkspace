@@ -3,11 +3,10 @@ import { DataEntryMode } from '@hcworkspace/ecui/utils-common-model';
 import { DataEntryLogic } from "./data-entry-logic";
 
 @Component({
-  // tslint:disable-next-line: component-selector
     selector: "data-entry",
     templateUrl: "./data-entry.component.html",
     styleUrls: [
-        ".//data-entry.component.css"
+        "./data-entry.component.css"
     ],
   standalone: false
 })
@@ -17,9 +16,7 @@ export class DataEntryComponent {
     @Input() isLocked = false;
     @Input() textColor = "";
     @Input() backgroundColor = "";
-    // tslint:disable-next-line: no-output-on-prefix
     @Output() onFocusEvent = new EventEmitter();    
-    // tslint:disable-next-line: no-output-on-prefix
     @Output() onFocusOutEvent = new EventEmitter();
 
     //TODO: this is not being used
@@ -117,9 +114,4 @@ export class DataEntryComponent {
         
         return this.logic.disabled;
     }
-
-    /* Example of using BS4 template
-    onItemClicked(event: MouseEvent) {
-        event.stopPropagation();
-    }*/
 }

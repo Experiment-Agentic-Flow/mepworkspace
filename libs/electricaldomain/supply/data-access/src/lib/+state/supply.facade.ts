@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
-import { select, Store, Action } from '@ngrx/store';
+import { select, Store } from '@ngrx/store';
 
 import * as SupplyActions from './supply.actions';
-import * as SupplyFeature from './supply.reducer';
 import * as SupplySelectors from './supply.selectors';
+import * as CommonConstants from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import { ElectricalConnectionType, Phase, SpecificPhase } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Injectable()
@@ -38,6 +38,11 @@ export class SupplyFacade {
   earthFaultLevels$ = this.store.select(SupplySelectors.earthFaultLevels);
   earthFaultLevelsOptions$ = this.store.select(SupplySelectors.earthFaultLevelsOptions);
 
+  hasConnectionAndVoltageValidationErrorsSignal = this.store.selectSignal(SupplySelectors.selectHasConnectionAndVoltageValidationErrors);
+  hasFaultConditionsValidationErrorsSignal = this.store.selectSignal(SupplySelectors.selectHasFaultConditionsValidationErrors);
+  
+  isApplyEnabledSignal = this.store.selectSignal(SupplySelectors.isApplyEnabled);
+
   // "mep-supply-tnsystem" is disabled for the moment, so there is no need to use fetchedTnEarthingSettingOptions
   // fetchedTnEarthingSettingOptions$ = this.store.pipe(select(SupplySelectors.fetchedTnEarthingSettingOptions));
 
@@ -61,4 +66,35 @@ export class SupplyFacade {
     this.store.dispatch(SupplyActions.setSpecificPhase({specificPhase}));
   }
 
+  updateConnectionAndVoltageValidationErrors(isValid: boolean, validationGroup:string, validationName: string): void {
+    this.store.dispatch(
+      SupplyActions.validityChecked({ 
+        isValid: isValid, validationSection: CommonConstants.ConnectionAndVoltage, validationGroup: validationGroup, validationName: validationName })
+    );
+  }
+  
+  updateFaultConditionsValidationErrors(isValid: boolean, validationGroup:string, validationName: string): void {
+    this.store.dispatch(
+      SupplyActions.validityChecked({ 
+        isValid: isValid, validationSection: CommonConstants.FaultConditions, validationGroup: validationGroup, validationName: validationName })
+    );
+  }
+  
+  clearFaultConditionsValidationErrors(validationGroup:string): void {
+    this.store.dispatch(
+      SupplyActions.groupValidityAsserted({ validationSection: CommonConstants.FaultConditions, validationGroup: validationGroup })
+    );
+  }
+
+  updateNoParallelSupplies(noParallelSupplies: number) {
+    this.store.dispatch(SupplyActions.setNumberInParallel({ numberInParallel: noParallelSupplies }));
+  }
+
+  update3PhaseVoltage(threePhasevoltage: number) {
+    this.store.dispatch(SupplyActions.set3PhaseVoltage({ voltage: threePhasevoltage }));
+  }
+
+  update1PhaseVoltage(onePhasevoltage: number) {
+    this.store.dispatch(SupplyActions.set1PhaseVoltage({ voltage: onePhasevoltage }));
+  }
 }

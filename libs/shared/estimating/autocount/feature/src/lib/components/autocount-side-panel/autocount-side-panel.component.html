@@ -19,7 +19,7 @@
     <ng-template #panelContent>
       @if (enableAISymbolSuggestion) {
         <div class="suggest-symbol-container">
-          <div class="suggest-symbol">
+          <div class="suggest-symbol" (click)="onSuggestSymbolClicked()">
             <span class="automated-search-icon"> <i class="modus-icons" aria-hidden="true">stars</i> </span>
             <div class="suggest-symbol-text">{{ t('suggestSymbolForAIRecognition') }}</div>
             <span id="helpIconSpan" class="help-icon">

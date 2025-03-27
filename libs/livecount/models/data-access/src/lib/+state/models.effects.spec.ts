@@ -376,7 +376,60 @@ describe(ModelsEffects.name, () => {
       );
     });
   });
+
+  describe('updateTemplate$', () => {
+    it('should dispatch updateTemplateSuccess', () => {
+      const { template, appSetting: response } = getSampleTemplateAndAppSettingData();
+      const updateSpy = jest
+        .spyOn(applicationSettingsGroupService, 'updateApplicationSettingById')
+        .mockReturnValue(of(response));
+
+      actions = hot('-a-|', { a: ModelsActions.updateTemplate({ template }) });
+      const expected = hot('-a-|', {
+        a: ModelsActions.updateTemplateSuccess({ template: mapSettingsGroupToTemplate(response) }),
+      });
+
+      expect(effects.updateTemplate$).toBeObservable(expected);
+      expect(updateSpy).toHaveBeenCalledWith(
+        `${customerId}.${applicationId}.${MODELS_TEMPLATE_APP_SETTING_KEY}`,
+        template.id,
+        'Value',
+        {
+          itemTypes: template.itemTypes,
+          modelProperties: template.modelProperties,
+          quantityMappings: template.quantityMappings,
+          groupProperties: template.groupProperties,
+        }
+      );
+    });
+
+    it('should dispatch updateTemplateFailure when api fails to update', () => {
+      const { template } = getSampleTemplateAndAppSettingData();
+      const updateSpy = jest
+        .spyOn(applicationSettingsGroupService, 'updateApplicationSettingById')
+        .mockReturnValueOnce(throwError(() => new Error('API Error')));
+
+      actions = hot('-a-|', { a: ModelsActions.updateTemplate({ template }) });
+      const expected = hot('-a-|', {
+        a: ModelsActions.updateTemplateFailure({ template }),
+      });
+
+      expect(effects.updateTemplate$).toBeObservable(expected);
+      expect(updateSpy).toHaveBeenCalledWith(
+        `${customerId}.${applicationId}.${MODELS_TEMPLATE_APP_SETTING_KEY}`,
+        template.id,
+        'Value',
+        {
+          itemTypes: template.itemTypes,
+          modelProperties: template.modelProperties,
+          quantityMappings: template.quantityMappings,
+          groupProperties: template.groupProperties,
+        }
+      );
+    });
+  });
 });
+  
 
 function getSampleTemplateAndAppSettingData(): { template: Template; appSetting: ApplicationSettingsGroup } {
   const template: Template = {

@@ -14,7 +14,7 @@ namespace hcui_e2e.Pages.Typicals
     #region By locators
     private By _byTypicalIcon = By.Id("dropDownIconButton");
     private By _byCreateTypicalButton = By.Id("createTypicalButton");
-    private By _byTypicalNameTextbox = By.Id("typicalsName");
+    private By _byTypicalNameTextbox = By.CssSelector("#manageTypicalsForm #typicalsName");
     private By _byCreateButton = By.Id("btnCreateTypicals");
     public By _byItemDescription = By.CssSelector("#typicalItemsSection [data-test-field='itemDescription']");
     private By _byDeleteIcon = By.CssSelector("#typicalItemsSection #deleteButton");

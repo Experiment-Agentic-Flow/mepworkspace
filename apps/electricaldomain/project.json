@@ -24,14 +24,8 @@
         "prod": {
           "budgets": [
             {
-              "type": "initial",
-              "maximumWarning": "500kb",
-              "maximumError": "1mb"
-            },
-            {
               "type": "anyComponentStyle",
-              "maximumWarning": "2kb",
-              "maximumError": "4kb"
+              "maximumWarning": "6kb"
             }
           ],
           "fileReplacements": [
@@ -41,6 +35,27 @@
             }
           ],
           "outputHashing": "all"
+        },
+        "stg": {
+          "budgets": [
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "6kb"
+            }
+          ],
+          "fileReplacements": [
+            {
+              "replace": "apps/electricaldomain/src/environments/environment.ts",
+              "with": "apps/electricaldomain/src/environments/environment.stg.ts"
+            }
+          ],
+          "optimization": true,
+          "outputHashing": "all",
+          "sourceMap": false,
+          "namedChunks": false,
+          "extractLicenses": true,
+          "vendorChunk": false,
+          "buildOptimizer": true
         },
         "dev": {
           "buildOptimizer": false,
@@ -66,6 +81,9 @@
       "configurations": {
         "prod": {
           "buildTarget": "electricaldomain:build:prod"
+        },
+        "stg": {
+          "buildTarget": "electricaldomain:build:stg"
         },
         "dev": {
           "buildTarget": "electricaldomain:build:dev"

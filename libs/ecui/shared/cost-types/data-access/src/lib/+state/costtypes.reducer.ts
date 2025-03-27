@@ -1,6 +1,5 @@
 import { CostTypeDto } from '../models/dto/costtype';
 import { CosttypesAction, CosttypesActionTypes } from './costtypes.actions';
-// tslint:disable-next-line: nx-enforce-module-boundaries
 
 export const COSTTYPES_FEATURE_KEY = 'costtypes';
 

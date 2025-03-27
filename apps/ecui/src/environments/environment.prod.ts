@@ -6,7 +6,6 @@ export const environment = {
   applicationId: 'EstimationConstruct',
   isUnitTestEnvironment: false,
   production: true,
-  showToasts: false,
   tpassUrl:
     'https://id.trimble.com/oauth/authorize?scope=MEPWorkspace_prod_twine:all+openid&response_type=code&redirect_uri=',
   redirectUrl: 'https://estimationconstruct.trimble.com/login',
@@ -14,8 +13,6 @@ export const environment = {
   consumerKey: 'e3e67240-f964-42fd-8121-f3937a426ac0',
   productId: '16045d19-774b-472d-b029-aa5492dc0212',
   logoutUrl: 'https://id.trimble.com/oauth/logout',
-  takeoffURI: 'https://services.trimbleplatform.com/takeoffs/v2/takeoff',
-  batchTakeoffURI: 'https://services.trimbleplatform.com/takeoffs/v2/batchtakeoff',
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
   projectURI: 'https://services.trimbleplatform.com/projects',
   costLibraryURI: 'https://services.trimbleplatform.com/costlibraries',

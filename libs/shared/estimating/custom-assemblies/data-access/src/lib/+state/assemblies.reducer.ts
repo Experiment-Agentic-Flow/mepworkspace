@@ -25,6 +25,7 @@ export interface AssembliesState {
   assembliesLoaded: boolean;
   splitterConfigurations: SplitterConfig[];
   selectedList: ContentList;
+  showOrderedContent: boolean;
 }
 
 export interface AssembliesPartialState {
@@ -44,6 +45,7 @@ export const initialState: AssembliesState = {
   assemblies: [],
   assembliesLoaded: false,
   splitterConfigurations: [getDefaultConfigAssemblies(), getDefaultConfigAssemblyBuilder()],
+  showOrderedContent: false,
 };
 
 function getDefaultConfigAssemblies(): SplitterConfig {
@@ -169,10 +171,12 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.addSearchItemSuccess, (state, action) => ({
     ...state,
     assemblyItems: [action.assemblyItem, ...state.assemblyItems],
+    isSpinnerVisible: false,
   })),
   on(AssembliesActions.addSearchedAssemblyItemsSuccess, (state, action) => ({
     ...state,
     assemblyItems: [...action.assemblyItems, ...state.assemblyItems],
+    isSpinnerVisible: false,
   })),
   on(AssembliesActions.addAssemblyItems, (state, action) => ({
     ...state,
@@ -233,7 +237,12 @@ const assembliesReducer = createReducer(
       isSpinnerVisible: false,
     };
   }),
-  on(AssembliesActions.saveAssembly, AssembliesActions.saveNewAssembly, (state) => ({
+  on(
+    AssembliesActions.saveAssembly, 
+    AssembliesActions.saveNewAssembly, 
+    AssembliesActions.addSearchedAssemblyItems,
+    AssembliesActions.addSearchItem,
+    (state) => ({
     ...state,
     isSpinnerVisible: true,
   })),
@@ -352,7 +361,11 @@ const assembliesReducer = createReducer(
       ...state,
       splitterConfigurations,
     };
-  })
+  }),
+  on(AssembliesActions.showOrderedContent, (state) => ({
+    ...state,
+    showOrderedContent: true,
+  })),
 );
 
 export function reducer(state: AssembliesState | undefined, action: Action) {

@@ -31,8 +31,7 @@ export class Variable {
     this.id = id;
     this.name = name;
     this.unit = unit;
-    if (choices)
-      this.choices = choices;
+    this.choices = choices ?? [];
   }
 
   static clone(variable: Variable): Variable {

@@ -155,6 +155,25 @@ export class ModelsEffects {
     )
   );
 
+  updateTemplate$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(ModelsActions.updateTemplate),
+      withLatestFrom(this.templateGroupKey$),
+      concatMap(([action, groupKey]) => {
+        const templateValue = mapTemplateToSettingsGroup(action.template).value;
+        
+        return this.applicationSettingsGroupService
+          .updateApplicationSettingById(groupKey, action.template.id, 'Value', templateValue)
+          .pipe(
+            map((response) => ModelsActions.updateTemplateSuccess({ 
+              template: mapSettingsGroupToTemplate(response) 
+            })),
+            catchError(() => of(ModelsActions.updateTemplateFailure({ template: action.template })))
+          );
+      })
+    )
+  );
+
   getAllTemplates$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ModelsActions.getAllTemplates),

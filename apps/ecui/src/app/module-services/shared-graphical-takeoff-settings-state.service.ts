@@ -50,7 +50,7 @@ export class SharedGraphicalTakeoffSettingsStateService extends StateService {
 
           // we've had cases where canvasSettings is undefined...
           if (!userSettings.canvasSettings)
-            userSettings.canvasSettings = {};
+            userSettings.canvasSettings = defaultData.canvasSettings;
 
           settings = {
             ...userSettings,
@@ -68,6 +68,7 @@ export class SharedGraphicalTakeoffSettingsStateService extends StateService {
               showOutline: userSettings.canvasSettings.showOutline ?? defaultData.canvasSettings.showOutline,
               outlineColor: userSettings.canvasSettings.outlineColor ?? defaultData.canvasSettings.outlineColor,
               strokeWidth: userSettings.canvasSettings.strokeWidth ?? defaultData.canvasSettings.strokeWidth,
+              polarSettings: userSettings.canvasSettings?.polarSettings ?? defaultData.canvasSettings.polarSettings,
             },
             keyboardShortcuts,
           };

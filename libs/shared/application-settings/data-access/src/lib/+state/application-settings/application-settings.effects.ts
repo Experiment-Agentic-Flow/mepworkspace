@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -13,6 +12,7 @@ import { RegionalSettingsService } from '../../services/regional-settings.servic
 import * as ApplicationActions from './application-settings.actions';
 import * as ApplicationSettingsActions from './application-settings.actions';
 import { ApplicationSettingsFacade } from './application-settings.facade';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Injectable()
 export class ApplicationSettingsEffects {
@@ -70,7 +70,7 @@ export class ApplicationSettingsEffects {
             return ApplicationActions.saveApplicationSettings({ applicationSettings });
           }),
           catchError((error) => {
-            this.handleError('Building the Application settings', error);
+            this.mepToastService.error('Something went wrong. Prease try again later.');
             return of(ApplicationActions.applicationSettingsFailure({ error }));
           })
         );
@@ -78,17 +78,13 @@ export class ApplicationSettingsEffects {
     )
   );
 
-  private handleError(operation, error) {
-    this.logsFacade.saveLog(`${operation} failed: ${error.message}`, 'error');
-  }
-
   constructor(
     protected actions$: Actions,
     protected applicationSettingsService: ApplicationSettingsService,
     protected toastService: ToastService,
+    protected mepToastService: MepToastService,
     protected translocoService: TranslocoService,
     protected applicationSettingsFacade: ApplicationSettingsFacade,
-    protected regionalSettingsService: RegionalSettingsService,
-    protected logsFacade: LogsFacade
+    protected regionalSettingsService: RegionalSettingsService
   ) {}
 }

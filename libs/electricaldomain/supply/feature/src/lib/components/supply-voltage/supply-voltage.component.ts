@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit, Signal } from '@angular/core';
+import { FormsModule, NgModel } from '@angular/forms';
 import { set1PhaseVoltage, set3PhaseVoltage, SupplyEntity, SupplyFacade, ViewSupply } from '@hcworkspace/electricaldomain/supply/data-access';
 import { TranslocoDirective } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
@@ -17,16 +17,20 @@ import { NumberOptions } from "../../../../../../common/data-access/src/lib/comm
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SupplyVoltageComponent implements OnInit {
-  constructor(private readonly supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>) {
-    this.options1pV$ = supplyFacade.fetchedNominalSinglePhaseVoltageOptions$;
-    this.options3pV$ = supplyFacade.fetchedNominalThreePhaseVoltageOptions$;
-    this.supply$ = supplyFacade.fetchedSupply$;
+  static validationGroup = 'Voltage';
 
-  }
+  readonly ThreePhaseVoltageInputName: string = '3phaseVoltage';
+  readonly SinglePhaseVoltageInputName: string = '1phaseVoltage';
 
   options1pV$: Observable<NumberOptions | undefined>;
   options3pV$: Observable<NumberOptions | undefined>;
   supply$: Observable<ViewSupply | null | undefined>;
+
+  constructor(private readonly supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>) {
+    this.options1pV$ = supplyFacade.fetchedNominalSinglePhaseVoltageOptions$;
+    this.options3pV$ = supplyFacade.fetchedNominalThreePhaseVoltageOptions$;
+    this.supply$ = supplyFacade.fetchedSupply$;
+  }
 
   ngOnInit(): void {
     this.options1pV$ = this.supplyFacade.fetchedNominalSinglePhaseVoltageOptions$;
@@ -34,39 +38,52 @@ export class SupplyVoltageComponent implements OnInit {
     this.supply$ = this.supplyFacade.fetchedSupply$;
   }
 
-  
-  onUpdate3pVoltage(threePhasevoltage: number, options: NumberOptions): void {
-    console.log("Entered the \"onUpdate3pVoltage\" function");
-    console.log("The new 3p Voltage is: " + threePhasevoltage);
-    console.log("min3pVoltage: " + options.minValue + ", minInclusive3pVoltage: " + options.minValueInclusive
-      + ", max3pVoltage: " + options.maxValue + ", maxInclusive3pVoltage: " + options.maxValueInclusive
-      + ", optionsAvailable3pVoltage: " + options.available
-      + ", optionsNotAvailableReason3pVoltage: " + options.notAvailableReason);
+  onVoltageEditing(model: NgModel, options: NumberOptions) {
 
-    if (this.isVoltageValid(threePhasevoltage, options)) {
+    const isValid = this.isVoltageValid(model.value, options);
+
+    this.supplyFacade.updateConnectionAndVoltageValidationErrors(
+      isValid,
+      SupplyVoltageComponent.validationGroup,
+      model.name
+    );
+  }
+
+  on3pVoltageEditComplete(threePhasevoltage: number | null, options: NumberOptions): void {
+    // console.log("Entered the \"onUpdate3pVoltage\" function");
+    // console.log("The new 3p Voltage is: " + threePhasevoltage);
+    // console.log("min3pVoltage: " + options.minValue + ", minInclusive3pVoltage: " + options.minValueInclusive
+    //   + ", max3pVoltage: " + options.maxValue + ", maxInclusive3pVoltage: " + options.maxValueInclusive
+    //   + ", optionsAvailable3pVoltage: " + options.available
+    //   + ", optionsNotAvailableReason3pVoltage: " + options.notAvailableReason);
+
+    const isValid = this.isVoltageValid(threePhasevoltage, options);
+
+    if (isValid) {
       console.log("Called the \"set3PhaseVoltage\" action");
-      this.store.dispatch(set3PhaseVoltage({ voltage: threePhasevoltage }));
 
+      this.supplyFacade.update3PhaseVoltage(threePhasevoltage!);
     }
-
   }
 
-  onUpdate1pVoltage(singlePhasevoltage: number, options: NumberOptions): void {
-    console.log("Entered the \"onUpdate1pVoltage\" function");
-    console.log("The new 1p Voltage is: " + singlePhasevoltage);
-    console.log("min1pVoltage: " + options.minValue + ", minInclusive1pVoltage: " + options.minValueInclusive
-      + ", max1pVoltage: " + options.maxValue + ", maxInclusive1pVoltage: " + options.maxValueInclusive
-      + ", optionsAvailable1pVoltage: " + options.available
-      + ", optionsNotAvailableReason1pVoltage: " + options.notAvailableReason);
+  on1pVoltageEditComplete(singlePhasevoltage: number | null, options: NumberOptions): void {
+    // console.log("Entered the \"onUpdate1pVoltage\" function");
+    // console.log("The new 1p Voltage is: " + singlePhasevoltage);
+    // console.log("min1pVoltage: " + options.minValue + ", minInclusive1pVoltage: " + options.minValueInclusive
+    //   + ", max1pVoltage: " + options.maxValue + ", maxInclusive1pVoltage: " + options.maxValueInclusive
+    //   + ", optionsAvailable1pVoltage: " + options.available
+    //   + ", optionsNotAvailableReason1pVoltage: " + options.notAvailableReason);
 
-    if (this.isVoltageValid(singlePhasevoltage, options)) {
+    const isValid = this.isVoltageValid(singlePhasevoltage, options);
+
+    if (isValid) {
       console.log("Called the \"set1PhaseVoltage\" action");
-      this.store.dispatch(set1PhaseVoltage({ voltage: singlePhasevoltage }));
-    }
 
+      this.supplyFacade.update1PhaseVoltage(singlePhasevoltage!);
+    }
   }
 
-  isVoltageValid(voltage: number, options: NumberOptions): boolean {
+  isVoltageValid(voltage: number | null, options: NumberOptions): boolean {
     return isNumberValid(voltage, options);
   }
 

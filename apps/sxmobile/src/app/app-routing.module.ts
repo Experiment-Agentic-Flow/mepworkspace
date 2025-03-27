@@ -1,27 +1,66 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouterModule, Routes } from '@angular/router';
+import { LoginComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import {
-  MepAuthenticateGuard,
-  MepLoginAuthenticateGuard,
-} from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
+  canActivateWithValidAuthentication,
+  LogoutComponent,
+} from '@hcworkspace/shared-platform-mep-authenticate-feature';
+import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
 import {
   CustomerResolverService,
   InvalidLicenseComponent,
   MepCustomerComponent,
 } from '@hcworkspace/shared/platform/mep-license/feature';
-import { LogoutComponent } from '@hcworkspace/shared-platform-mep-authenticate-feature';
-import { TopBarElements } from '@hcworkspace/shared/application/navigation/model';
-import { menuType } from './menu/menu-type';
+import { RedirectComponent } from '@hcworkspace/shared/utilities/routing';
 import { projectRoutes } from '@hcworkspace/sxmobile/projects/feature';
-import { requisitionsRoutes } from '@hcworkspace/sxmobile/requisitions/feature';
 import { quickListRoutes } from '@hcworkspace/sxmobile/quick-list/feature';
+import { requisitionsRoutes } from '@hcworkspace/sxmobile/requisitions/feature';
+import { menuType } from './menu/menu-type';
 
 const routes: Routes = [
-  { path: 'externalRedirect', component: RedirectGuard, canActivate: [RedirectGuard] },
-  { path: 'login', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
-  { path: 'login/:code', component: MepLoginAuthenticateGuard, canActivate: [MepLoginAuthenticateGuard] },
+  {
+    path: 'externalRedirect',
+    component: RedirectComponent,
+    data: {
+      breadcrumb: { skip: true },
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      },
+      isSidebarShown: false,
+    },
+  },
+  {
+    path: 'login',
+    component: LoginComponent,
+    data: {
+      breadcrumb: { skip: true },
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      },
+      isSidebarShown: false,
+    },
+  },
+  {
+    path: 'login/:code',
+    component: LoginComponent,
+    data: {
+      breadcrumb: { skip: true },
+      topBarElements: <TopBarElements>{
+        isToggleAndTitleHidden: true,
+        isApplicationIconInteractive: false,
+        isGainsightHidden: true,
+        isUserSettingsHidden: true,
+      },
+      isSidebarShown: false,
+    },
+  },
   { path: '', redirectTo: 'projects', pathMatch: 'full' },
   {
     path: 'invalid-license',
@@ -66,7 +105,7 @@ const routes: Routes = [
   },
   {
     path: 'customers',
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [canActivateWithValidAuthentication],
     component: MepCustomerComponent,
     data: {
       topBarElements: {
@@ -81,7 +120,7 @@ const routes: Routes = [
   },
   {
     path: 'region',
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [canActivateWithValidAuthentication],
     loadChildren: () =>
       import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
     data: {
@@ -96,7 +135,7 @@ const routes: Routes = [
   },
   {
     path: 'companysettings',
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [canActivateWithValidAuthentication],
     loadChildren: () =>
       import('@hcworkspace/shared/application-settings/feature').then((m) => m.SharedApplicationSettingsFeatureModule),
     data: {
@@ -126,7 +165,7 @@ const routes: Routes = [
   {
     path: 'projects',
     children: [...projectRoutes],
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [canActivateWithValidAuthentication],
     data: {
       menuType: menuType.home,
       menuItemIds: ['menuProjects'],
@@ -135,7 +174,7 @@ const routes: Routes = [
   {
     path: 'quick-list',
     children: [...quickListRoutes],
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [canActivateWithValidAuthentication],
     data: {
       headerDropdown: true,
       quickList: true,
@@ -144,14 +183,12 @@ const routes: Routes = [
   {
     path: 'requisitions',
     children: [...requisitionsRoutes],
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [canActivateWithValidAuthentication],
     pathMatch: 'full',
   },
 ];
 
 @NgModule({
-  providers: [RedirectGuard],
-  declarations: [RedirectGuard],
   imports: [BrowserModule, RouterModule.forRoot(routes, {})],
   exports: [RouterModule],
 })

@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ModuleWithProviders, NgModule } from '@angular/core';
 import { Route } from '@angular/router';
-import { MepAuthenticateGuard } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { canActivateWithValidAuthentication } from '@hcworkspace/shared-platform-mep-authenticate-feature';
 import { SharedEstimatingEstimatesFeatureModule } from '@hcworkspace/shared/estimating/estimates/feature';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { AttachmentsConfig } from './config/attachments.config';
@@ -12,7 +12,7 @@ export const attachmentsFeatureRoutes: Route[] = [
   {
     path: '',
     component: AttachmentsComponent,
-    canActivate: [MepAuthenticateGuard],
+    canActivate: [canActivateWithValidAuthentication],
   },
 ];
 

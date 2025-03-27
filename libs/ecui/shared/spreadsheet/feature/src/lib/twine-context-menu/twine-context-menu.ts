@@ -117,7 +117,6 @@ export class TwineContextMenu {
     if (this.menu) this.menu.hide();
   }
 
-  // tslint:disable: no-bitwise
   setupGrid(gridWrapper: FlexGridUpdatableWrapper) {
     this.gridWrapper = gridWrapper;
     if (gridWrapper?.grid?.hostElement)

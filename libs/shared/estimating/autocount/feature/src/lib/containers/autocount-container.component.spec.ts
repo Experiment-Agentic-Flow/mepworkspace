@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -41,6 +41,13 @@ import { AutocountReviewOnDrawingBottomPanelComponent } from '../components/auto
 import { AutoCountSearchPopupComponent } from '../components/autocount-search-popup/autocount-search-popup.component';
 import { AutoCountSidePanelComponent } from '../components/autocount-side-panel/autocount-side-panel.component';
 import { AutoCountContainerComponent } from './autocount-container.component';
+
+// Mock AiSymbolRequestComponent
+@Component({
+  selector: 'mep-ai-symbol-request',
+  template: '<div>Mock AI Symbol Request Component</div>',
+})
+class MockAiSymbolRequestComponent {}
 
 describe('AutoCountContainerComponent', () => {
   let autocountFacade: AutocountFacade;
@@ -106,13 +113,11 @@ describe('AutoCountContainerComponent', () => {
         MockComponent(AutoCountSidePanelComponent),
         MockComponent(SnackbarComponent),
         MockComponent(AutocountRepeatSearchComponent),
+        MockAiSymbolRequestComponent,
       ],
       providers: [
         { provide: AutocountFacade, useValue: autocountFacade },
-        {
-          provide: SharedGraphicalTakeoffApi,
-          useValue: sharedGraphicalTakeoffApi,
-        },
+        { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
@@ -175,6 +180,20 @@ describe('AutoCountContainerComponent', () => {
 
         expect(result.config).toEqual(autoCountDrawSecondarySnackbarConfig);
         expect(autocountFacade.closeContext).toHaveBeenCalled();
+      }
+
+      const autoCountDrawAISymbolRequestSnackbarConfig: SnackbarConfig = {
+        id: 'autoCountDrawAISymbolRequest',
+        content: 'autoCount.toast.toastContentAISymbolRequest',
+        type: 'snack-info',
+        cancelBtnText: 'autoCount.toast.cancelButton',
+      };
+      activeContext$.next({ type: AutocountContextType.DrawingAISymbolRequest });
+      {
+        const result = await firstValueFrom(component.autoCountSnackbarConfig$);
+        result.onCancel();
+
+        expect(result.config).toEqual(autoCountDrawAISymbolRequestSnackbarConfig);
       }
     });
   });
@@ -484,6 +503,25 @@ describe('AutoCountContainerComponent', () => {
         );
       });
     });
+
+    describe('on DrawingAISymbolRequest', () => {
+      it('should activate pattern search tool with ai symbol request source', () => {
+        const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
+        autocountFacade.activeContext$ = activeContext$;
+
+        createComponent();
+
+        activeContext$.next({ type: AutocountContextType.DrawingAISymbolRequest });
+
+        expect(sharedGraphicalTakeoffApi.setCanvasTool).toHaveBeenCalledWith(
+          {
+            name: patternSearchToolName,
+            source: CanvasToolSource.aiSymbolRequest,
+          },
+          false
+        );
+      });
+    });
   });
 
   describe('handleAutoCountToolCancelled', () => {
@@ -680,6 +718,11 @@ describe('AutoCountContainerComponent', () => {
         autoCountContextType: AutocountContextType.ReviewingInGrid,
         result: '0px',
       },
+      {
+        input: 'aiSymbolRequestPopupId',
+        autoCountContextType: AutocountContextType.DefiningAISymbolRequest,
+        result: '0px',
+      },
     ].forEach((testCase) => {
       it(`should set padding for dx-popup with id="${testCase.input}"`, () => {
         autocountFacade.activeContext$ = of({ type: testCase.autoCountContextType } as AutocountContext);
@@ -702,49 +745,49 @@ describe('AutoCountContainerComponent', () => {
       });
     });
 
-    it('it should set the overflow visible for the container of the dx-popup with id = autoCountSearchPatternPopup', () => {
-      createComponent();
-      const popup = fixture.debugElement.query(By.css('#autoCountSearchPatternPopup'))
-        .componentInstance as DxPopupComponent;
+    ['autoCountSearchPatternPopup', 'aiSymbolRequestPopupId'].forEach((id) => {
+      it(`it should set the overflow visible for the container of the dx-popup with id = ${id}`, () => {
+        createComponent();
+        const popup = fixture.debugElement.query(By.css(`#${id}`)).componentInstance as DxPopupComponent;
 
-      const parentElement = document.createElement('div');
-      parentElement.classList.add('dx-popup-normal');
-      parentElement.style.overflow = undefined;
+        const parentElement = document.createElement('div');
+        parentElement.classList.add('dx-popup-normal');
+        parentElement.style.overflow = undefined;
 
-      const contentElement = document.createElement('div');
-      parentElement.appendChild(contentElement);
+        const contentElement = document.createElement('div');
+        parentElement.appendChild(contentElement);
 
-      const args = {
-        component: { _$content: [{ style: {} }], content: () => contentElement },
-        element: { id: 'autoCountSearchPatternPopup' },
-      };
+        const args = {
+          component: { _$content: [{ style: {} }], content: () => contentElement },
+          element: { id },
+        };
 
-      popup.onContentReady.emit(args);
+        popup.onContentReady.emit(args);
 
-      expect(contentElement.parentElement.style.overflow).toEqual('visible');
-      expect(contentElement.parentElement.classList.contains('dx-popup-normal')).toEqual(false);
-      expect(contentElement.style.padding).toEqual('0px');
-    });
+        expect(contentElement.parentElement.style.overflow).toEqual('visible');
+        expect(contentElement.parentElement.classList.contains('dx-popup-normal')).toEqual(false);
+        expect(contentElement.style.padding).toEqual('0px');
+      });
 
-    it('it should disable the native scrolling for the container of the dx-popup with id = autoCountSearchPatternPopup', () => {
-      createComponent();
-      const popup = fixture.debugElement.query(By.css('#autoCountSearchPatternPopup'))
-        .componentInstance as DxPopupComponent;
+      it(`it should disable the native scrolling for the container of the dx-popup with id = ${id}`, () => {
+        createComponent();
+        const popup = fixture.debugElement.query(By.css(`#${id}`)).componentInstance as DxPopupComponent;
 
-      const parentElement = document.createElement('div');
+        const parentElement = document.createElement('div');
 
-      const contentElement = document.createElement('div');
-      contentElement.classList.add('dx-popup-content-scrollable');
-      parentElement.appendChild(contentElement);
+        const contentElement = document.createElement('div');
+        contentElement.classList.add('dx-popup-content-scrollable');
+        parentElement.appendChild(contentElement);
 
-      const args = {
-        component: { _$content: [{ style: {} }], content: () => contentElement },
-        element: { id: 'autoCountSearchPatternPopup' },
-      };
+        const args = {
+          component: { _$content: [{ style: {} }], content: () => contentElement },
+          element: { id },
+        };
 
-      popup.onContentReady.emit(args);
+        popup.onContentReady.emit(args);
 
-      expect(contentElement.classList.contains('dx-popup-content-scrollable')).toEqual(false);
+        expect(contentElement.classList.contains('dx-popup-content-scrollable')).toEqual(false);
+      });
     });
 
     it('it should let the dropdown from ng-select to be scrollable', () => {

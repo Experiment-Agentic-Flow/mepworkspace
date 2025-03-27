@@ -29,13 +29,11 @@ describe(WaitingTextComponent.name, () => {
 
   it('getBackgroundColor', () => {
     component.backgroundColor = undefined;
-    // tslint:disable-next-line: no-unused-expression
     component.getBackgroundColor;
     expect(component.getBackgroundColor).toBe('white')
     fixture.detectChanges();
 
     component.backgroundColor = "grey"
-    // tslint:disable-next-line: no-unused-expression
     component.getBackgroundColor;
     expect(component.getBackgroundColor).toBe('grey');
   });

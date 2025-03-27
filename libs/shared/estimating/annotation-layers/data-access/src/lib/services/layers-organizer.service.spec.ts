@@ -7,7 +7,6 @@ import {
   LayerTreeResponse,
   LayerTreeToCreate,
 } from '@hcworkspace/shared/estimating/annotation-layers/model';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
 import { EMPTY, from, of, take, throwError } from 'rxjs';
@@ -16,9 +15,10 @@ import { LayersStateService } from '../application-services/layers-state.service
 import { LayersConfig } from '../config/layersConfig';
 import { LayersOrganizerService } from './layers-organizer.service';
 import { OrganizerClient } from './organizer.client';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 describe('LayersOrganizerService', () => {
-  let logsFacade: LogsFacade;
+  let mepToastService: MepToastService;
   let organizerClient: OrganizerClient;
   let stateService: LayersStateService;
   let layersConfig: LayersConfig;
@@ -31,8 +31,8 @@ describe('LayersOrganizerService', () => {
       connectEcomURI: 'https://ecom.connect.test.com/',
     };
 
-    logsFacade = MockService(LogsFacade);
-    spyOnAllFunctions(logsFacade);
+    mepToastService = MockService(MepToastService);
+    spyOnAllFunctions(mepToastService);
 
     organizerClient = MockService(OrganizerClient, {
       config: {
@@ -54,7 +54,7 @@ describe('LayersOrganizerService', () => {
         LayersOrganizerService,
         { provide: LayersConfig, useFactory: () => layersConfig },
         { provide: OrganizerClient, useValue: organizerClient },
-        { provide: LogsFacade, useFactory: () => logsFacade },
+        { provide: MepToastService, useFactory: () => mepToastService },
         { provide: LayersStateService, useValue: stateService },
       ],
     });
@@ -90,7 +90,7 @@ describe('LayersOrganizerService', () => {
     });
 
     expect(createTreeSpy).toHaveBeenCalledTimes(1);
-    expect(logsFacade.saveLog).not.toHaveBeenCalled();
+    expect(mepToastService.error).not.toHaveBeenCalled();
   });
 
   test.each([null, undefined])('createTreeWithRetry should throw error when token is not valid', (tokenValue) => {
@@ -109,8 +109,7 @@ describe('LayersOrganizerService', () => {
     };
 
     expect(() => service.createTreeWithRetry(layerTreeToCreate)).toThrowError(fakeError);
-
-    expect(logsFacade.saveLog).toHaveBeenCalledTimes(1);
+    expect(mepToastService.error).toHaveBeenCalledTimes(1);
   });
 
   it('listNodes should list all nodes based on forest and tree id', fakeAsync(() => {
@@ -674,7 +673,7 @@ describe('LayersOrganizerService', () => {
       });
 
       expect(updateTreeSpy).toHaveBeenCalledTimes(1);
-      expect(logsFacade.saveLog).not.toHaveBeenCalled();
+      expect(mepToastService.error).not.toHaveBeenCalled();
     });
 
     it('should rethrow error in case the error does not have the 409 status code', () => {
@@ -806,7 +805,7 @@ describe('LayersOrganizerService', () => {
     };
 
     expect(() => service.updateTree(layerTemplateTreeToUpdate)).toThrowError(fakeError);
-    expect(logsFacade.saveLog).toHaveBeenCalledTimes(1);
+    expect(mepToastService.error).toHaveBeenCalledTimes(1);
   });
 
   describe('deleteTree', () => {

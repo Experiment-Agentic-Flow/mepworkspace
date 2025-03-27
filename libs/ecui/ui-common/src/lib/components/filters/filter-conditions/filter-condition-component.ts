@@ -2,7 +2,6 @@ import { Component, Input, Output, EventEmitter } from "@angular/core";
 import { FilterCondition } from "./filter-conditions"
 
 @Component({
-  // tslint:disable-next-line: component-selector
     selector: "filter-condition",
     templateUrl: "./filter-condition-component.html",
     styleUrls: [

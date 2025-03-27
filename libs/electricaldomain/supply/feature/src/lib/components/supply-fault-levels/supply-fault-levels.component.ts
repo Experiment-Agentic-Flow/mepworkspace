@@ -1,13 +1,14 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, OnInit, Output } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, EventEmitter, Output } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgModel } from '@angular/forms';
 import { MatChipsModule } from '@angular/material/chips';
 import { SupplyEntity, SupplyFacade, setFaultLevelFaultCurrent, setFaultLevelPowerFactor, setFaultLevelRe, setFaultLevelXe, setFaultLevelZe, setProtectiveEquipotentialBonding, setSystemEarthing } from '@hcworkspace/electricaldomain/supply/data-access';
 import { TranslocoDirective, TranslocoService } from '@ngneat/transloco';
 import { Store } from '@ngrx/store';
-import { FaultLevelOptions, FaultLevels, SelectionOptions, SystemEarthing, TtEarthingSettings } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
-import { decimalPlaceFormatter, isNumberValid } from "../../../../../../common/data-access/src/lib/common.functions";
+import * as CommonConstants from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { FaultLevelOptions, FaultLevels, NumberOptions, SelectionOptions, SystemEarthing, TtEarthingSettings } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { decimalPlaceFormatter, isNumberValid, numberValidationErrorShort } from "../../../../../../common/data-access/src/lib/common.functions";
 
 @Component({
   selector: 'mep-supply-fault-levels',
@@ -17,53 +18,23 @@ import { decimalPlaceFormatter, isNumberValid } from "../../../../../../common/d
   imports: [CommonModule, FormsModule, MatChipsModule, TranslocoDirective],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
-export class SupplyFaultLevelsComponent implements OnInit {
-  constructor(supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>, private translocoService: TranslocoService) {
-    this.faultLevelsTooltipText = this.translocoService.translate("supply.faultLevels.faultLevelsTooltipText")
+export class SupplyFaultLevelsComponent {
+  static validationGroup: string = CommonConstants.FaultLevels;
 
-    this.isValidPhaseFaultLevelFaultCurrent = true;
-    this.isValidPhaseFaultLevelPowerFactor = true;
-    this.isValidPhaseFaultLevelZe = true;
-    this.isValidPhaseFaultLevelRe = true;
-    this.isValidPhaseFaultLevelXe = true;
-    this.isValidEarthFaultLevelFaultCurrent = true;
-    this.isValidEarthFaultLevelPowerFactor = true;
-    this.isValidEarthFaultLevelZe = true;
-    this.isValidEarthFaultLevelRe = true;
-    this.isValidEarthFaultLevelXe = true;
+  readonly phaseFaultLevelFaultCurrentInputName: string = CommonConstants.phaseFaultLevel + 'FaultCurrent';
+  readonly phaseFaultLevelPowerFactorInputName: string = CommonConstants.phaseFaultLevel + 'PowerFactor';
+  readonly phaseFaultLevelZeInputName: string = CommonConstants.phaseFaultLevel + 'Ze';
+  readonly phaseFaultLevelReInputName: string = CommonConstants.phaseFaultLevel + 'Re';
+  readonly phaseFaultLevelXeInputName: string = CommonConstants.phaseFaultLevel + 'Xe';
 
-    supplyFacade.fetchedSupply$.pipe(takeUntilDestroyed()).subscribe(supply => {
-      this.systemEarthing = supply?.systemEarthing;
-      this.ttEarthingSettings = supply?.ttEarthingSettings;
-    });
+  readonly earthFaultLevelFaultCurrentInputName: string = CommonConstants.earthFaultLevel + 'FaultCurrent';
+  readonly earthFaultLevelPowerFactorInputName: string = CommonConstants.earthFaultLevel + 'PowerFactor';
+  readonly earthFaultLevelZeInputName: string = CommonConstants.earthFaultLevel + 'Ze';
+  readonly earthFaultLevelReInputName: string = CommonConstants.earthFaultLevel + 'Re';
+  readonly earthFaultLevelXeInputName: string = CommonConstants.earthFaultLevel + 'Xe';
 
-    supplyFacade.phaseFaultLevels$.pipe(takeUntilDestroyed()).subscribe(phaseFaultLevels => {
-      this.phaseFaultLevels = phaseFaultLevels;
-      this.validatePhaseFaultLevels();
-    });
-
-    supplyFacade.earthFaultLevels$.pipe(takeUntilDestroyed()).subscribe(earthFaultLevels => {
-      this.earthFaultLevels = earthFaultLevels;
-      this.validateEarthFaultLevels();
-    });
-
-    supplyFacade.phaseFaultLevelsOptions$.pipe(takeUntilDestroyed()).subscribe(phaseFaultLvlOpts => {
-      this.phaseFaultLevelsOptions = phaseFaultLvlOpts;
-      this.validatePhaseFaultLevels();
-    });
-
-    supplyFacade.earthFaultLevelsOptions$.pipe(takeUntilDestroyed()).subscribe(earthFaultLvlOpts => {
-      this.earthFaultLevelsOptions = earthFaultLvlOpts;
-      this.validateEarthFaultLevels();
-    });
-
-    supplyFacade.fetchedSystemEarthingOptions$.pipe(takeUntilDestroyed()).subscribe(sysEarthOpts => {
-      this.systemEarthingOptions = sysEarthOpts;
-    });
-  }
-
-  phaseFaultLevels: FaultLevels | null | undefined
-  earthFaultLevels: FaultLevels | null | undefined
+  phaseFaultLevels: FaultLevels | null = null;
+  earthFaultLevels: FaultLevels | null = null;
   phaseFaultLevelsOptions: FaultLevelOptions | undefined;
   earthFaultLevelsOptions: FaultLevelOptions | undefined;
 
@@ -88,16 +59,64 @@ export class SupplyFaultLevelsComponent implements OnInit {
   isValidEarthFaultLevelRe: boolean;
   isValidEarthFaultLevelXe: boolean;
 
-  ngOnInit(): void { 
-    this.validateFaultLevels();
+  formatPhaseFaultLevelFaultCurrent!: boolean;
+  formatPhaseFaultLevelPowerFactor!: boolean;
+  formatPhaseFaultLevelZe!: boolean;
+  formatPhaseFaultLevelRe!: boolean;
+  formatPhaseFaultLevelXe!: boolean;
+  formatEarthFaultLevelFaultCurrent!: boolean;
+  formatEarthFaultLevelPowerFactor!: boolean;
+  formatEarthFaultLevelZe!: boolean;
+  formatEarthFaultLevelRe!: boolean;
+  formatEarthFaultLevelXe!: boolean;
+
+  constructor(private supplyFacade: SupplyFacade, private readonly store: Store<SupplyEntity>, private translocoService: TranslocoService) {
+    this.faultLevelsTooltipText = this.translocoService.translate("supply.faultLevels.faultLevelsTooltipText")
+
+    this.isValidPhaseFaultLevelFaultCurrent = true;
+    this.isValidPhaseFaultLevelPowerFactor = true;
+    this.isValidPhaseFaultLevelZe = true;
+    this.isValidPhaseFaultLevelRe = true;
+    this.isValidPhaseFaultLevelXe = true;
+    this.isValidEarthFaultLevelFaultCurrent = true;
+    this.isValidEarthFaultLevelPowerFactor = true;
+    this.isValidEarthFaultLevelZe = true;
+    this.isValidEarthFaultLevelRe = true;
+    this.isValidEarthFaultLevelXe = true;
+
+    this.initializeFormating();
+
+    supplyFacade.clearFaultConditionsValidationErrors(SupplyFaultLevelsComponent.validationGroup);
+
+    supplyFacade.fetchedSupply$.pipe(takeUntilDestroyed()).subscribe(supply => {
+      this.systemEarthing = supply?.systemEarthing;
+      this.ttEarthingSettings = supply?.ttEarthingSettings;
+    });
+
+    supplyFacade.phaseFaultLevels$.pipe(takeUntilDestroyed()).subscribe(phaseFaultLevels => {
+      this.phaseFaultLevels = phaseFaultLevels ? {...phaseFaultLevels} : null;
+      this.validatePhaseFaultLevels();
+    });
+
+    supplyFacade.earthFaultLevels$.pipe(takeUntilDestroyed()).subscribe(earthFaultLevels => {
+      this.earthFaultLevels = earthFaultLevels ? {...earthFaultLevels} : null;
+      this.validateEarthFaultLevels();
+    });
+
+    supplyFacade.phaseFaultLevelsOptions$.pipe(takeUntilDestroyed()).subscribe(phaseFaultLvlOpts => {
+      this.phaseFaultLevelsOptions = phaseFaultLvlOpts;
+      this.validatePhaseFaultLevels();
+    });
+
+    supplyFacade.earthFaultLevelsOptions$.pipe(takeUntilDestroyed()).subscribe(earthFaultLvlOpts => {
+      this.earthFaultLevelsOptions = earthFaultLvlOpts;
+      this.validateEarthFaultLevels();
+    });
+
+    supplyFacade.fetchedSystemEarthingOptions$.pipe(takeUntilDestroyed()).subscribe(sysEarthOpts => {
+      this.systemEarthingOptions = sysEarthOpts;
+    });
   }
-
-  initialize(): void {
-
-  }
-
-
-
 
   //
   // region: hiding elements
@@ -128,292 +147,420 @@ export class SupplyFaultLevelsComponent implements OnInit {
     return false;
   }
 
-
-
-
   //
   // region: get and set for Phase Fault Level properties
   //
 
   get phaseFaultLevelFaultCurrent(): number {
-    //console.log("get for phaseFaultLevelFaultCurrent -> this.phaseFaultLevels!.faultCurrent: " + this.phaseFaultLevels!.faultCurrent);
-      
-    var uiPhaseFaultLevelFaultCurrent = decimalPlaceFormatter(this.phaseFaultLevels!.faultCurrent, this.phaseFaultLevelsOptions!.faultCurrent.decimalPlaces);
-    //console.log("get for phaseFaultLevelFaultCurrent -> uiPhaseFaultLevelFaultCurrent: " + uiPhaseFaultLevelFaultCurrent);
+    if (!this.phaseFaultLevels || !this.phaseFaultLevelsOptions) { return 0; }
 
-    return uiPhaseFaultLevelFaultCurrent;
+    return this.formatPhaseFaultLevelFaultCurrent
+      ? decimalPlaceFormatter(this.phaseFaultLevels.faultCurrent, this.phaseFaultLevelsOptions.faultCurrent.decimalPlaces)
+      : this.phaseFaultLevels.faultCurrent;
   }
   set phaseFaultLevelFaultCurrent(value: number) {
-    this.phaseFaultLevels!.faultCurrent = value;
-    //console.log("set for phaseFaultLevelFaultCurrent -> this.phaseFaultLevels!.faultCurrent: " + this.phaseFaultLevels!.faultCurrent);
+    if (!this.phaseFaultLevels) { return; }
+
+    this.phaseFaultLevels.faultCurrent = value;
+    this.formatPhaseFaultLevelFaultCurrent = false;
   }
 
   get phaseFaultLevelPowerFactor(): number {
-    //console.log("get for phaseFaultLevelPowerFactor -> this.phaseFaultLevels!.powerFactor: " + this.phaseFaultLevels!.powerFactor);
-      
-    var uiPhaseFaultLevelPowerFactor = decimalPlaceFormatter(this.phaseFaultLevels!.powerFactor, this.phaseFaultLevelsOptions!.powerFactor.decimalPlaces);
-    //console.log("get for phaseFaultLevelPowerFactor -> uiPhaseFaultLevelPowerFactor: " + uiPhaseFaultLevelPowerFactor);
+    if (!this.phaseFaultLevels || !this.phaseFaultLevelsOptions) { return 0; }
 
-    return uiPhaseFaultLevelPowerFactor;
+    return this.formatPhaseFaultLevelPowerFactor
+      ? decimalPlaceFormatter(this.phaseFaultLevels.powerFactor, this.phaseFaultLevelsOptions.powerFactor.decimalPlaces)
+      : this.phaseFaultLevels.powerFactor;
   }
   set phaseFaultLevelPowerFactor(value: number) {
-    this.phaseFaultLevels!.powerFactor = value;
-    //console.log("set for phaseFaultLevelPowerFactor -> this.phaseFaultLevels!.powerFactor: " + this.phaseFaultLevels!.powerFactor);
+    if (!this.phaseFaultLevels) { return; }
+
+    this.phaseFaultLevels.powerFactor = value;
+    this.formatPhaseFaultLevelPowerFactor = false;
   }
 
   get phaseFaultLevelZe(): number {
-    //console.log("get for phaseFaultLevelZe -> this.phaseFaultLevels!.ze: " + this.phaseFaultLevels!.ze);
-      
-    var uiPhaseFaultLevelZe = decimalPlaceFormatter(this.phaseFaultLevels!.ze, this.phaseFaultLevelsOptions!.ze.decimalPlaces);
-    //console.log("get for phaseFaultLevelZe -> uiPhaseFaultLevelZe: " + uiPhaseFaultLevelZe);
+    if (!this.phaseFaultLevels || !this.phaseFaultLevelsOptions) { return 0; }
 
-    return uiPhaseFaultLevelZe;
+    return this.formatPhaseFaultLevelZe
+      ? decimalPlaceFormatter(this.phaseFaultLevels.ze, this.phaseFaultLevelsOptions.ze.decimalPlaces)
+      : this.phaseFaultLevels.ze;
   }
   set phaseFaultLevelZe(value: number) {
-    this.phaseFaultLevels!.ze = value;
-    //console.log("set for phaseFaultLevelZe -> this.phaseFaultLevels!.ze: " + this.phaseFaultLevels!.ze);
+    if (!this.phaseFaultLevels) { return; }
+
+    this.phaseFaultLevels.ze = value;
+    this.formatPhaseFaultLevelZe = false;
   }
 
   get phaseFaultLevelRe(): number {
-    //console.log("get for phaseFaultLevelRe -> this.phaseFaultLevels!.re: " + this.phaseFaultLevels!.re);
-      
-    var uiPhaseFaultLevelRe = decimalPlaceFormatter(this.phaseFaultLevels!.re, this.phaseFaultLevelsOptions!.re.decimalPlaces);
-    //console.log("get for phaseFaultLevelRe -> uiPhaseFaultLevelRe: " + uiPhaseFaultLevelRe);
+    if (!this.phaseFaultLevels || !this.phaseFaultLevelsOptions) { return 0; }
 
-    return uiPhaseFaultLevelRe;
+    return this.formatPhaseFaultLevelRe
+      ? decimalPlaceFormatter(this.phaseFaultLevels.re, this.phaseFaultLevelsOptions.re.decimalPlaces)
+      : this.phaseFaultLevels.re;
   }
   set phaseFaultLevelRe(value: number) {
-    this.phaseFaultLevels!.re = value;
-    //console.log("set for phaseFaultLevelRe -> this.phaseFaultLevels!.re: " + this.phaseFaultLevels!.re);
+    if (!this.phaseFaultLevels) { return; }
+
+    this.phaseFaultLevels.re = value;
+    this.formatPhaseFaultLevelRe = false;
   }
 
   get phaseFaultLevelXe(): number {
-    //console.log("get for phaseFaultLevelXe -> this.phaseFaultLevels!.xe: " + this.phaseFaultLevels!.xe);
-      
-    var uiPhaseFaultLevelXe = decimalPlaceFormatter(this.phaseFaultLevels!.xe, this.phaseFaultLevelsOptions!.xe.decimalPlaces);
-    //console.log("get for phaseFaultLevelXe -> uiPhaseFaultLevelXe: " + uiPhaseFaultLevelXe);
+    if (!this.phaseFaultLevels || !this.phaseFaultLevelsOptions) { return 0; }
 
-    return uiPhaseFaultLevelXe;
+    return this.formatPhaseFaultLevelXe
+      ? decimalPlaceFormatter(this.phaseFaultLevels.xe, this.phaseFaultLevelsOptions.xe.decimalPlaces)
+      : this.phaseFaultLevels.xe;
   }
   set phaseFaultLevelXe(value: number) {
-    this.phaseFaultLevels!.xe = value;
-    //console.log("set for phaseFaultLevelXe -> this.phaseFaultLevels!.xe: " + this.phaseFaultLevels!.xe);
+    if (!this.phaseFaultLevels) { return; }
+
+    this.phaseFaultLevels.xe = value;
+    this.formatPhaseFaultLevelXe = false;
   }
-
-
-
 
   //
   // region: get and set for Earth Fault Level properties
   //
   
   get earthFaultLevelFaultCurrent(): number {
-    //console.log("get for earthFaultLevelFaultCurrent -> this.earthFaultLevels!.faultCurrent: " + this.earthFaultLevels!.faultCurrent);
-      
-    var uiEarthFaultLevelFaultCurrent = decimalPlaceFormatter(this.earthFaultLevels!.faultCurrent, this.earthFaultLevelsOptions!.faultCurrent.decimalPlaces);
-    //console.log("get for earthFaultLevelFaultCurrent -> uiEarthFaultLevelFaultCurrent: " + uiEarthFaultLevelFaultCurrent);
+    if (!this.earthFaultLevels || !this.earthFaultLevelsOptions) { return 0; }
 
-    return uiEarthFaultLevelFaultCurrent;
+    return this.formatEarthFaultLevelFaultCurrent
+      ? decimalPlaceFormatter(this.earthFaultLevels.faultCurrent, this.earthFaultLevelsOptions.faultCurrent.decimalPlaces)
+      : this.earthFaultLevels.faultCurrent;
   }
   set earthFaultLevelFaultCurrent(value: number) {
-    this.earthFaultLevels!.faultCurrent = value;
-    //console.log("set for earthFaultLevelFaultCurrent -> this.earthFaultLevels!.faultCurrent: " + this.earthFaultLevels!.faultCurrent);
+    if (!this.earthFaultLevels) { return; }
+
+    this.earthFaultLevels.faultCurrent = value;
+    this.formatEarthFaultLevelFaultCurrent = false;
   }
 
   get earthFaultLevelPowerFactor(): number {
-    //console.log("get for earthFaultLevelPowerFactor -> this.earthFaultLevels!.powerFactor: " + this.earthFaultLevels!.powerFactor);
-      
-    var uiEarthFaultLevelPowerFactor = decimalPlaceFormatter(this.earthFaultLevels!.powerFactor, this.earthFaultLevelsOptions!.powerFactor.decimalPlaces);
-    //console.log("get for earthFaultLevelPowerFactor -> uiEarthFaultLevelPowerFactor: " + uiEarthFaultLevelPowerFactor);
+    if (!this.earthFaultLevels || !this.earthFaultLevelsOptions) { return 0; }
 
-    return uiEarthFaultLevelPowerFactor;
+    return this.formatEarthFaultLevelPowerFactor
+      ? decimalPlaceFormatter(this.earthFaultLevels.powerFactor, this.earthFaultLevelsOptions.powerFactor.decimalPlaces)
+      : this.earthFaultLevels.powerFactor;
   }
   set earthFaultLevelPowerFactor(value: number) {
-    this.earthFaultLevels!.powerFactor = value;
-    //console.log("set for earthFaultLevelPowerFactor -> this.earthFaultLevels!.powerFactor: " + this.earthFaultLevels!.powerFactor);
+    if (!this.earthFaultLevels) { return; }
+
+    this.earthFaultLevels.powerFactor = value;
+    this.formatEarthFaultLevelPowerFactor = false;
   }
 
   get earthFaultLevelZe(): number {
-    //console.log("get for earthFaultLevelZe -> this.earthFaultLevels!.ze: " + this.earthFaultLevels!.ze);
-      
-    var uiEarthFaultLevelZe = decimalPlaceFormatter(this.earthFaultLevels!.ze, this.earthFaultLevelsOptions!.ze.decimalPlaces);
-    //console.log("get for earthFaultLevelZe -> uiEarthFaultLevelZe: " + uiEarthFaultLevelZe);
+    if (!this.earthFaultLevels || !this.earthFaultLevelsOptions) { return 0; }
 
-    return uiEarthFaultLevelZe;
+    return this.formatEarthFaultLevelZe
+      ? decimalPlaceFormatter(this.earthFaultLevels.ze, this.earthFaultLevelsOptions.ze.decimalPlaces)
+      : this.earthFaultLevels.ze;
   }
   set earthFaultLevelZe(value: number) {
-    this.earthFaultLevels!.ze = value;
-    //console.log("set for earthFaultLevelZe -> this.earthFaultLevels!.ze: " + this.earthFaultLevels!.ze);
+    if (!this.earthFaultLevels) { return; }
+
+    this.earthFaultLevels.ze = value;
+    this.formatEarthFaultLevelZe = false;
   }
 
   get earthFaultLevelRe(): number {
-    //console.log("get for earthFaultLevelRe -> this.earthFaultLevels!.re: " + this.earthFaultLevels!.re);
-      
-    var uiEarthFaultLevelRe = decimalPlaceFormatter(this.earthFaultLevels!.re, this.earthFaultLevelsOptions!.re.decimalPlaces);
-    //console.log("get for earthFaultLevelRe -> uiEarthFaultLevelRe: " + uiEarthFaultLevelRe);
+    if (!this.earthFaultLevels || !this.earthFaultLevelsOptions) { return 0; }
 
-    return uiEarthFaultLevelRe;
+    return this.formatEarthFaultLevelRe
+      ? decimalPlaceFormatter(this.earthFaultLevels.re, this.earthFaultLevelsOptions.re.decimalPlaces)
+      : this.earthFaultLevels.re;
   }
   set earthFaultLevelRe(value: number) {
-    this.earthFaultLevels!.re = value;
-    //console.log("set for earthFaultLevelRe -> this.earthFaultLevels!.re: " + this.earthFaultLevels!.re);
+    if (!this.earthFaultLevels) { return; }
+
+    this.earthFaultLevels.re = value;
+    this.formatEarthFaultLevelRe = false;
   }
 
   get earthFaultLevelXe(): number {
-    //console.log("get for earthFaultLevelXe -> this.earthFaultLevels!.xe: " + this.earthFaultLevels!.xe);
-      
-    var uiEarthFaultLevelXe = decimalPlaceFormatter(this.earthFaultLevels!.xe, this.earthFaultLevelsOptions!.xe.decimalPlaces);
-    //console.log("get for earthFaultLevelXe -> uiEarthFaultLevelXe: " + uiEarthFaultLevelXe);
+    if (!this.earthFaultLevels || !this.earthFaultLevelsOptions) { return 0; }
 
-    return uiEarthFaultLevelXe;
+    return this.formatEarthFaultLevelXe
+      ? decimalPlaceFormatter(this.earthFaultLevels.xe, this.earthFaultLevelsOptions.xe.decimalPlaces)
+      : this.earthFaultLevels.xe;
   }
   set earthFaultLevelXe(value: number) {
-    this.earthFaultLevels!.xe = value;
-    //console.log("set for earthFaultLevelXe -> this.earthFaultLevels!.xe: " + this.earthFaultLevels!.xe);
+    if (!this.earthFaultLevels) { return; }
+
+    this.earthFaultLevels.xe = value;
+    this.formatEarthFaultLevelXe = false;
   }
-  
-
-
   
   //
   // region: onUpdate Phase Fault Level properties
   //
 
-  onUpdatePhaseFaultLevelFaultCurrent(): void {
-    console.log("Entered the \"onUpdatePhaseFaultLevelFaultCurrent\" function");
+  onPhaseFaultLevelFaultCurrentEditing(model: NgModel): void {
 
-    this.isValidPhaseFaultLevelFaultCurrent = isNumberValid(this.phaseFaultLevels!.faultCurrent, this.phaseFaultLevelsOptions!.faultCurrent);
+    if (!this.phaseFaultLevelsOptions?.faultCurrent) { return; }
 
-    if(this.isValidPhaseFaultLevelFaultCurrent){
-      console.log("Called the \"setFaultLevelFaultCurrent\" action");
-      this.store.dispatch(setFaultLevelFaultCurrent({typeOfFaultLevel:"Phase", faultLevelFaultCurrent: this.phaseFaultLevels!.faultCurrent}));
-    }
-
-    this.updateIsValidPhaseFaultLevels();
-  }
-
-  onUpdatePhaseFaultLevelPowerFactor(): void {
-    console.log("Entered the \"onUpdatePhaseFaultLevelPowerFactor\" function");
-
-    this.isValidPhaseFaultLevelPowerFactor = isNumberValid(this.phaseFaultLevels!.powerFactor, this.phaseFaultLevelsOptions!.powerFactor);
-
-    if(this.isValidPhaseFaultLevelPowerFactor){
-      console.log("Called the \"setFaultLevelPowerFactor\" action");
-      this.store.dispatch(setFaultLevelPowerFactor({typeOfFaultLevel:"Phase", faultLevelPowerFactor: this.phaseFaultLevels!.powerFactor}));
-    }
+    this.isValidPhaseFaultLevelFaultCurrent = isNumberValid(model.value, this.phaseFaultLevelsOptions.faultCurrent);
+ 
+    this.supplyFacade.updateFaultConditionsValidationErrors(
+      this.isValidPhaseFaultLevelFaultCurrent,
+      SupplyFaultLevelsComponent.validationGroup,
+      model.name
+    );
 
     this.updateIsValidPhaseFaultLevels();
   }
+  onPhaseFaultLevelFaultCurrentEditComplete(faultCurrent: number | null): void {
 
-  onUpdatePhaseFaultLevelZe(): void {
-    console.log("Entered the \"onUpdatePhaseFaultLevelZe\" function");
+    console.log("Entered the \"onPhaseFaultLevelFaultCurrentEditComplete\" function");
 
-    this.isValidPhaseFaultLevelZe = isNumberValid(this.phaseFaultLevels!.ze, this.phaseFaultLevelsOptions!.ze);
+    if (!this.isValidPhaseFaultLevelFaultCurrent) { return; }
 
-    if(this.isValidPhaseFaultLevelZe){
-      console.log("Called the \"setFaultLevelZe\" action");
-      this.store.dispatch(setFaultLevelZe({typeOfFaultLevel:"Phase", faultLevelZe: this.phaseFaultLevels!.ze}));
-    }
+    console.log("Called the \"setFaultLevelFaultCurrent\" action");
+
+    this.store.dispatch(setFaultLevelFaultCurrent({typeOfFaultLevel:CommonConstants.Phase, faultLevelFaultCurrent: faultCurrent!}));
+    this.updateFormating(CommonConstants.Phase, this.phaseFaultLevelFaultCurrentInputName);
+  }
+
+  onPhaseFaultLevelPowerFactorEditing(model: NgModel): void {
+
+    if (!this.phaseFaultLevelsOptions?.powerFactor) { return; }
+
+    this.isValidPhaseFaultLevelPowerFactor = isNumberValid(model.value, this.phaseFaultLevelsOptions.powerFactor);
+ 
+    this.supplyFacade.updateFaultConditionsValidationErrors(
+      this.isValidPhaseFaultLevelPowerFactor,
+      SupplyFaultLevelsComponent.validationGroup,
+      model.name
+    );
 
     this.updateIsValidPhaseFaultLevels();
   }
+  onPhaseFaultLevelPowerFactorEditComplete(powerFactor: number | null): void {
 
-  onUpdatePhaseFaultLevelRe(): void {
-    console.log("Entered the \"onUpdatePhaseFaultLevelRe\" function");
+    console.log("Entered the \"onPhaseFaultLevelPowerFactorEditComplete\" function");
 
-    this.isValidPhaseFaultLevelRe = isNumberValid(this.phaseFaultLevels!.re, this.phaseFaultLevelsOptions!.re);
+    if (!this.isValidPhaseFaultLevelPowerFactor) { return; }
 
-    if(this.isValidPhaseFaultLevelRe){
-      console.log("Called the \"setFaultLevelRe\" action");
-      this.store.dispatch(setFaultLevelRe({typeOfFaultLevel:"Phase", faultLevelRe: this.phaseFaultLevels!.re}));
-    }
+    console.log("Called the \"setFaultLevelPowerFactor\" action");
+
+    this.store.dispatch(setFaultLevelPowerFactor({typeOfFaultLevel:CommonConstants.Phase, faultLevelPowerFactor: powerFactor!}));
+    this.updateFormating(CommonConstants.Phase, this.phaseFaultLevelPowerFactorInputName);
+  }
+
+  onPhaseFaultLevelZeEditing(model: NgModel): void {
+
+    if (!this.phaseFaultLevelsOptions?.ze) { return; }
+
+    this.isValidPhaseFaultLevelZe = isNumberValid(model.value, this.phaseFaultLevelsOptions.ze);
+
+    this.supplyFacade.updateFaultConditionsValidationErrors(
+      this.isValidPhaseFaultLevelZe,
+      SupplyFaultLevelsComponent.validationGroup,
+      model.name
+    );
 
     this.updateIsValidPhaseFaultLevels();
   }
+  onPhaseFaultLevelZeEditComplete(ze: number | null): void {
 
-  onUpdatePhaseFaultLevelXe(): void {
-    console.log("Entered the \"onUpdatePhaseFaultLevelXe\" function");
+    console.log("Entered the \"onPhaseFaultLevelZeEditComplete\" function");
 
-    this.isValidPhaseFaultLevelXe = isNumberValid(this.phaseFaultLevels!.xe, this.phaseFaultLevelsOptions!.xe);
+    if(!this.isValidPhaseFaultLevelZe){ return; }
 
-    if(this.isValidPhaseFaultLevelXe){
-      console.log("Called the \"setFaultLevelXe\" action");
-      this.store.dispatch(setFaultLevelXe({typeOfFaultLevel:"Phase", faultLevelXe: this.phaseFaultLevels!.xe}));
-    }
+    console.log("Called the \"setFaultLevelZe\" action");
+    
+    this.store.dispatch(setFaultLevelZe({typeOfFaultLevel:CommonConstants.Phase, faultLevelZe: ze!}));
+    this.updateFormating(CommonConstants.Phase, this.phaseFaultLevelZeInputName);
+  }
+
+  onPhaseFaultLevelReEditing(model: NgModel): void {
+
+    if (!this.phaseFaultLevelsOptions?.re) { return; }
+
+    this.isValidPhaseFaultLevelRe = isNumberValid(model.value, this.phaseFaultLevelsOptions.re);
+
+    this.supplyFacade.updateFaultConditionsValidationErrors(
+      this.isValidPhaseFaultLevelRe,
+      SupplyFaultLevelsComponent.validationGroup,
+      model.name
+    );
 
     this.updateIsValidPhaseFaultLevels();
   }
+  onPhaseFaultLevelReEditComplete(re: number | null): void {
+    
+    console.log("Entered the \"onPhaseFaultLevelReEditComplete\" function");
 
+    if(!this.isValidPhaseFaultLevelRe){ return; }
 
+    console.log("Called the \"setFaultLevelRe\" action");
 
+    this.store.dispatch(setFaultLevelRe({typeOfFaultLevel:CommonConstants.Phase, faultLevelRe: re!}));
+    this.updateFormating(CommonConstants.Phase, this.phaseFaultLevelReInputName);
+  }
+
+  onPhaseFaultLevelXeEditing(model: NgModel): void {
+
+    if (!this.phaseFaultLevelsOptions?.xe) { return; }
+
+    this.isValidPhaseFaultLevelXe = isNumberValid(model.value, this.phaseFaultLevelsOptions.xe);
+
+    this.supplyFacade.updateFaultConditionsValidationErrors(
+      this.isValidPhaseFaultLevelXe,
+      SupplyFaultLevelsComponent.validationGroup,
+      model.name
+    );
+
+    this.updateIsValidPhaseFaultLevels();
+  }
+  onPhaseFaultLevelXeEditComplete(xe: number | null): void {
+
+    console.log("Entered the \"onPhaseFaultLevelXeEditComplete\" function");
+
+    if (!this.isValidPhaseFaultLevelXe) { return; }
+
+    console.log("Called the \"setFaultLevelXe\" action");
+
+    this.store.dispatch(setFaultLevelXe({typeOfFaultLevel:CommonConstants.Phase, faultLevelXe: xe!}));
+    this.updateFormating(CommonConstants.Phase, this.phaseFaultLevelXeInputName);
+  }
 
   //
   // region: onUpdate Earth Fault Level properties
   //
 
-  onUpdateEarthFaultLevelFaultCurrent(): void {
-    console.log("Entered the \"onUpdateEarthFaultLevelFaultCurrent\" function");
+  onEarthFaultLevelFaultCurrentEditing(model: NgModel): void {
 
-    this.isValidEarthFaultLevelFaultCurrent = isNumberValid(this.earthFaultLevels!.faultCurrent, this.earthFaultLevelsOptions!.faultCurrent);
+    if (!this.earthFaultLevelsOptions?.faultCurrent) { return; }
 
-    if(this.isValidEarthFaultLevelFaultCurrent){
-      console.log("Called the \"setFaultLevelFaultCurrent\" action");
-      this.store.dispatch(setFaultLevelFaultCurrent({typeOfFaultLevel:"Earth", faultLevelFaultCurrent: this.earthFaultLevels!.faultCurrent}));
-    }
-
-    this.updateIsValidEarthFaultLevels();
-  }
-
-  onUpdateEarthFaultLevelPowerFactor(): void {
-    console.log("Entered the \"onUpdateEarthFaultLevelPowerFactor\" function");
-
-    this.isValidEarthFaultLevelPowerFactor = isNumberValid(this.earthFaultLevels!.powerFactor, this.earthFaultLevelsOptions!.powerFactor);
-
-    if(this.isValidEarthFaultLevelPowerFactor){
-      console.log("Called the \"setFaultLevelPowerFactor\" action");
-      this.store.dispatch(setFaultLevelPowerFactor({typeOfFaultLevel:"Earth", faultLevelPowerFactor: this.earthFaultLevels!.powerFactor}));
-    }
+    this.isValidEarthFaultLevelFaultCurrent = isNumberValid(model.value, this.earthFaultLevelsOptions.faultCurrent);
+ 
+    this.supplyFacade.updateFaultConditionsValidationErrors(
+      this.isValidEarthFaultLevelFaultCurrent,
+      SupplyFaultLevelsComponent.validationGroup,
+      model.name
+    );
 
     this.updateIsValidEarthFaultLevels();
   }
+  onEarthFaultLevelFaultCurrentEditComplete(faultCurrent: number | null): void {
 
-  onUpdateEarthFaultLevelZe(): void {
-    console.log("Entered the \"onUpdateEarthFaultLevelZe\" function");
+    console.log("Entered the \"onEarthFaultLevelFaultCurrentEditComplete\" function");
 
-    this.isValidEarthFaultLevelZe = isNumberValid(this.earthFaultLevels!.ze, this.earthFaultLevelsOptions!.ze);
+    if (!this.isValidEarthFaultLevelFaultCurrent) { return; }
 
-    if(this.isValidEarthFaultLevelZe){
-      console.log("Called the \"setFaultLevelZe\" action");
-      this.store.dispatch(setFaultLevelZe({typeOfFaultLevel:"Earth", faultLevelZe: this.earthFaultLevels!.ze}));
-    }
+    console.log("Called the \"setFaultLevelFaultCurrent\" action");
+
+    this.store.dispatch(setFaultLevelFaultCurrent({typeOfFaultLevel:CommonConstants.Earth, faultLevelFaultCurrent: faultCurrent!}));
+    this.updateFormating(CommonConstants.Earth, this.earthFaultLevelFaultCurrentInputName);
+  }
+
+  onEarthFaultLevelPowerFactorEditing(model: NgModel): void {
+
+    if (!this.earthFaultLevelsOptions?.powerFactor) { return; }
+
+    this.isValidEarthFaultLevelPowerFactor = isNumberValid(model.value, this.earthFaultLevelsOptions.powerFactor);
+ 
+    this.supplyFacade.updateFaultConditionsValidationErrors(
+      this.isValidEarthFaultLevelPowerFactor,
+      SupplyFaultLevelsComponent.validationGroup,
+      model.name
+    );
 
     this.updateIsValidEarthFaultLevels();
   }
+  onEarthFaultLevelPowerFactorEditComplete(powerFactor: number | null): void {
+    
+    console.log("Entered the \"onEarthFaultLevelPowerFactorEditComplete\" function");
 
-  onUpdateEarthFaultLevelRe(): void {
-    console.log("Entered the \"onUpdateEarthFaultLevelRe\" function");
+    if (!this.isValidEarthFaultLevelPowerFactor) { return; }
 
-    this.isValidEarthFaultLevelRe = isNumberValid(this.earthFaultLevels!.re, this.earthFaultLevelsOptions!.re);
+    console.log("Called the \"setFaultLevelPowerFactor\" action");
 
-    if(this.isValidEarthFaultLevelRe){
-      console.log("Called the \"setFaultLevelRe\" action");
-      this.store.dispatch(setFaultLevelRe({typeOfFaultLevel:"Earth", faultLevelRe: this.earthFaultLevels!.re}));
-    }
+    this.store.dispatch(setFaultLevelPowerFactor({typeOfFaultLevel:CommonConstants.Earth, faultLevelPowerFactor: powerFactor!}));
+    this.updateFormating(CommonConstants.Earth, this.earthFaultLevelPowerFactorInputName);
+  }
+
+  onEarthFaultLevelZeEditing(model: NgModel): void {
+
+    if (!this.earthFaultLevelsOptions?.ze) { return; }
+
+    this.isValidEarthFaultLevelZe = isNumberValid(model.value, this.earthFaultLevelsOptions.ze);
+ 
+    this.supplyFacade.updateFaultConditionsValidationErrors(
+      this.isValidEarthFaultLevelZe,
+      SupplyFaultLevelsComponent.validationGroup,
+      model.name
+    );
 
     this.updateIsValidEarthFaultLevels();
   }
+  onEarthFaultLevelZeEditComplete(ze: number | null): void {
 
-  onUpdateEarthFaultLevelXe(): void {
-    console.log("Entered the \"onUpdateEarthFaultLevelXe\" function");
+    console.log("Entered the \"onEarthFaultLevelZeEditComplete\" function");
 
-    this.isValidEarthFaultLevelXe = isNumberValid(this.earthFaultLevels!.xe, this.earthFaultLevelsOptions!.xe);
+    if (!this.isValidEarthFaultLevelZe) { return; }
 
-    if(this.isValidEarthFaultLevelXe){
-      console.log("Called the \"setFaultLevelXe\" action");
-      this.store.dispatch(setFaultLevelXe({typeOfFaultLevel:"Earth", faultLevelXe: this.earthFaultLevels!.xe}));
-    }
+    console.log("Called the \"setFaultLevelZe\" action");
+
+    this.store.dispatch(setFaultLevelZe({typeOfFaultLevel:CommonConstants.Earth, faultLevelZe: ze!}));
+    this.updateFormating(CommonConstants.Earth, this.earthFaultLevelZeInputName);
+  }
+
+  onEarthFaultLevelReEditing(model: NgModel): void {
+
+    if (!this.earthFaultLevelsOptions?.re) { return; }
+
+    this.isValidEarthFaultLevelRe = isNumberValid(model.value, this.earthFaultLevelsOptions.re);
+ 
+    this.supplyFacade.updateFaultConditionsValidationErrors(
+      this.isValidEarthFaultLevelRe,
+      SupplyFaultLevelsComponent.validationGroup,
+      model.name
+    );
 
     this.updateIsValidEarthFaultLevels();
+  }
+  onEarthFaultLevelReEditComplete(re: number | null): void {
+
+    console.log("Entered the \"onEarthFaultLevelReEditComplete\" function");
+
+    if(!this.isValidEarthFaultLevelRe) { return; }
+
+    console.log("Called the \"setFaultLevelRe\" action");
+
+    this.store.dispatch(setFaultLevelRe({typeOfFaultLevel:CommonConstants.Earth, faultLevelRe: re!}));
+    this.updateFormating(CommonConstants.Earth, this.earthFaultLevelReInputName);
+  }
+
+  onEarthFaultLevelXeEditing(model: NgModel): void {
+
+    if (!this.earthFaultLevelsOptions?.xe) { return; }
+
+    this.isValidEarthFaultLevelXe = isNumberValid(model.value, this.earthFaultLevelsOptions.xe);
+ 
+    this.supplyFacade.updateFaultConditionsValidationErrors(
+      this.isValidEarthFaultLevelXe,
+      SupplyFaultLevelsComponent.validationGroup,
+      model.name
+    );
+
+    this.updateIsValidEarthFaultLevels();
+  }
+  onEarthFaultLevelXeEditComplete(xe: number | null): void {
+
+    console.log("Entered the \"onEarthFaultLevelXeEditComplete\" function");
+
+    if (!this.isValidEarthFaultLevelXe) { return; }
+
+    console.log("Called the \"setFaultLevelXe\" action");
+
+    this.store.dispatch(setFaultLevelXe({typeOfFaultLevel:CommonConstants.Earth, faultLevelXe: xe!}));
+    this.updateFormating(CommonConstants.Earth, this.earthFaultLevelXeInputName);
   }
   
   showSystemNetworkType(): boolean {
@@ -433,9 +580,6 @@ export class SupplyFaultLevelsComponent implements OnInit {
     this.store.dispatch(setSystemEarthing({systemEarthing: this.systemEarthing!}));
   }
   
-
-
-
   //
   // region: Validation
   //
@@ -446,7 +590,7 @@ export class SupplyFaultLevelsComponent implements OnInit {
   }
 
   validatePhaseFaultLevels(): void {
-    if (this.phaseFaultLevels === undefined || this.phaseFaultLevelsOptions === undefined) {
+    if (this.phaseFaultLevels === null || this.phaseFaultLevelsOptions === undefined) {
       return;
     }
 
@@ -459,7 +603,7 @@ export class SupplyFaultLevelsComponent implements OnInit {
   }
 
   validateEarthFaultLevels(): void {
-    if (this.earthFaultLevels === undefined || this.earthFaultLevelsOptions === undefined) {
+    if (this.earthFaultLevels === null || this.earthFaultLevelsOptions === undefined) {
       return;
     }
 
@@ -487,6 +631,10 @@ export class SupplyFaultLevelsComponent implements OnInit {
     this.isValidEarthFaultLevels.emit(IsValidEarthFaultLevels);
   }
 
+  getStringError(propertyName: string, numberOpts: NumberOptions): string {
+    return numberValidationErrorShort(propertyName, numberOpts);
+  }
+
 
 
 
@@ -503,5 +651,83 @@ export class SupplyFaultLevelsComponent implements OnInit {
 
     console.log("Called the \"setProtectiveEquipotentialBonding\" action");
     this.store.dispatch(setProtectiveEquipotentialBonding({protectiveEquipotentialBonding: this.ttEarthingSettings!.protectiveEquipotentialBonding}));
+  }
+
+
+
+
+  //
+  // region: formating
+  //
+
+  initializeFormating(): void {
+    // During the initialization of the component, the PhaseFaultLevelFaultCurrent is formated to the correct number of decimal places.
+    // Case 1: If the value of the PhaseFaultLevelFaultCurrent was obtained during a calculation then the formating is needed.
+    // Case 2: However, if the value of the PhaseFaultLevelFaultCurrent was set by the user, then the formating is not needed.
+    // Currently we do not have a mechanism to determine if we are dealing with case 1 or 2, so we will always format the value to the correct number of decimal places.
+    // TODO: We could add a flag in the state to determine if the value was calculated or set by the user as a future improvement.
+    this.formatPhaseFaultLevelFaultCurrent = true;
+    // Remark: same comments as above apply to the following properties.
+    this.formatPhaseFaultLevelPowerFactor = true;
+    this.formatPhaseFaultLevelZe = true;
+    this.formatPhaseFaultLevelRe = true;
+    this.formatPhaseFaultLevelXe = true;
+    this.formatEarthFaultLevelFaultCurrent = true;
+    this.formatEarthFaultLevelPowerFactor = true;
+    this.formatEarthFaultLevelZe = true;
+    this.formatEarthFaultLevelRe = true;
+    this.formatEarthFaultLevelXe = true;
+  }
+
+  updateFormating(typeOfFaultLevel: string, modifiedFaultLevel: string): void {
+    if (typeOfFaultLevel === CommonConstants.Phase) {
+      this.formatPhaseFaultLevelFaultCurrent = true;
+      this.formatPhaseFaultLevelPowerFactor = true;
+      this.formatPhaseFaultLevelZe = true;
+      this.formatPhaseFaultLevelRe = true;
+      this.formatPhaseFaultLevelXe = true;
+
+      switch (modifiedFaultLevel) {
+        case this.phaseFaultLevelFaultCurrentInputName:
+          this.formatPhaseFaultLevelFaultCurrent = false;
+          break;
+        case this.phaseFaultLevelPowerFactorInputName:
+          this.formatPhaseFaultLevelPowerFactor = false;
+          break;
+        case this.phaseFaultLevelZeInputName:
+          this.formatPhaseFaultLevelZe = false;
+          break;
+        case this.phaseFaultLevelReInputName:
+          this.formatPhaseFaultLevelRe = false;
+          break;
+        case this.phaseFaultLevelXeInputName:
+          this.formatPhaseFaultLevelXe = false;
+          break;
+      }
+    } else if (typeOfFaultLevel === CommonConstants.Earth) {
+      this.formatEarthFaultLevelFaultCurrent = true;
+      this.formatEarthFaultLevelPowerFactor = true;
+      this.formatEarthFaultLevelZe = true;
+      this.formatEarthFaultLevelRe = true;
+      this.formatEarthFaultLevelXe = true;
+
+      switch (modifiedFaultLevel) {
+        case this.earthFaultLevelFaultCurrentInputName:
+          this.formatEarthFaultLevelFaultCurrent = false;
+          break;
+        case this.earthFaultLevelPowerFactorInputName:
+          this.formatEarthFaultLevelPowerFactor = false;
+          break;
+        case this.earthFaultLevelZeInputName:
+          this.formatEarthFaultLevelZe = false;
+          break;
+        case this.earthFaultLevelReInputName:
+          this.formatEarthFaultLevelRe = false;
+          break;
+        case this.earthFaultLevelXeInputName:
+          this.formatEarthFaultLevelXe = false;
+          break;
+      }
+    }
   }
 }
