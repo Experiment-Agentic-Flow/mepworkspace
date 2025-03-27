@@ -127,11 +127,6 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     this.isReplaceTakeoffPanelOpen = true;
   }
 
-  onAuditTrailGridDuplicateRowClicked(item: EstimateLineItem) {
-    this.duplicateItem = cloneDeep(item);
-    this.isDuplicateTakeoffPanelOpen = true;
-  }
-
   onMultipleDuplicateItemsPopUpVisible(isVisible: boolean) {
     this.isMultipleDuplicateItemsPopUpVisible = isVisible;
   }
@@ -174,10 +169,4 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     this.auditTrailGrid.reloadGrid();
   }
 
-  showDuplicateItemPanel(): boolean {
-    if (!this.duplicateItem?.isAssembly) {
-      return true;
-    }
-    return false;
-  }
 }

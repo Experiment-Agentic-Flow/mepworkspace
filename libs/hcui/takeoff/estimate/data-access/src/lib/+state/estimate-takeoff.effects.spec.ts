@@ -134,49 +134,6 @@ describe('EstimateTakeoffEffects', () => {
     expect(effect).toBeTruthy();
   });
 
-  describe('duplicateEstimateLineItem$', () => {
-    it('should call duplicateEstimateLineItem() method and dispatch duplicateEstimateLineItemSuccess() action when service result is valid', () => {
-      const lineItem: EstimateLineItem = <EstimateLineItem>{ id: '100', itemDescription: 'itemDescription' };
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const serviceSpy = jest.spyOn(estimateItemService, 'duplicateEstimateLineItem').mockReturnValue(of(lineItem));
-
-      const toastServiceStub = TestBed.inject(ToastService);
-      const successToastSpy = jest.spyOn(toastServiceStub, 'success');
-
-      actions$.next(EstimateTakeoffActions.duplicateEstimateLineItem({ lineItem }));
-      const effect = TestBed.inject(EstimateTakeoffEffects);
-
-      const emits = [];
-      effect.duplicateEstimateLineItem$.subscribe((action) => emits.push(action));
-      expect(emits[0]).toEqual(EstimateTakeoffActions.duplicateEstimateLineItemSuccess({ lineItem }));
-
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-      expect(successToastSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it('should dispatch estimateTakeoffError action on duplicate when there is an error thrown by estimateItemService.duplicateEstimateLineItem()', (done) => {
-      actions$.next(
-        EstimateTakeoffActions.duplicateEstimateLineItem({
-          lineItem: <EstimateLineItem>{ id: '12313', itemDescription: 'itemDescription' },
-        })
-      );
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-
-      const errorMessage = { message: '500 Server error', status: 500 };
-      jest.spyOn(estimateItemService, 'duplicateEstimateLineItem').mockReturnValue(throwError(errorMessage));
-
-      const toastServiceStub = TestBed.inject(ToastService);
-      const toastSpy = jest.spyOn(toastServiceStub, 'error');
-
-      const effect = TestBed.inject(EstimateTakeoffEffects);
-
-      effect.duplicateEstimateLineItem$.subscribe((result) => {
-        expect(toastSpy).toHaveBeenCalledTimes(1);
-        expect(result).toEqual(EstimateTakeoffActions.estimateTakeoffError());
-        done();
-      });
-    });
-  });
 
   describe('duplicateEstimateLineItems$', () => {
     it('should call duplicateEstimateLineItems() method and dispatch duplicateEstimateLineItemsSuccess() action when service result is valid', () => {

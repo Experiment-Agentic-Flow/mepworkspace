@@ -206,13 +206,6 @@ export class EstimateLineItemService {
     );
   }
 
-  duplicateEstimateLineItem(estimateLineItem: EstimateLineItem) {
-    return this.httpClient.post<EstimateLineItem>(
-      `${this.estimateLineItemBaseURI}/v2/estimatelineitem/records/duplicate`,
-      estimateLineItem
-    );
-  }
-
   duplicateEstimateLineItems(estimateId: string, estimateLineItems: EstimateLineItem[]): Observable<boolean> {
     const duplicateLineItems = estimateLineItems.map((item) => ({
       id: item.id,
@@ -221,7 +214,7 @@ export class EstimateLineItemService {
       workBreakdown1: item.workBreakdown1,
       workBreakdown2: item.workBreakdown2,
       workBreakdown3: item.workBreakdown3,
-      workBreakdown4: item.workBreakdown4,
+    workBreakdown4: item.workBreakdown4,
     }));
 
     return this.httpClient.post<boolean>(
