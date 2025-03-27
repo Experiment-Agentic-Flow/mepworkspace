@@ -12,6 +12,8 @@ import { ContentListManagementApi } from '@hcworkspace/shared/content/list-manag
 import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
 import { Subject } from 'rxjs';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../../../../custom-assemblies-flags';
 
 @Component({
   selector: 'mep-assemblies',
@@ -24,7 +26,6 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
     AngularSplitModule,
     TranslocoDirective
   ],
-  
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
@@ -37,20 +38,23 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 export class AssembliesComponent {
   assembliesDragAndDropGroup = 'AssembliesDragAndDropGroup';
   config: SplitterConfig;
- 
   selectedCategories: string[];
   selectedList: ContentList;
   unsubscribe$ = new Subject<void>();
   selectedAssemblyId: string;
-  categories = ['Estimating:Assemblies'];  
+  categories = ['Estimating:Assemblies'];
 
   @Input() assemblyCategory: string;
 
   constructor(
     private assembliesFacade: AssembliesFacade,
+    private featureFlagsApi: FeatureFlagsApi,
     private contentListManagementApi: ContentListManagementApi,
     private estimatesApi: EstimatesApi,
   ) {
+    if (this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_UserDefinedOrder)()){
+      this.contentListManagementApi.showOrderedContent();
+    }
     this.assembliesFacade.splitterConfigurationForAssemblies$.pipe(take(1)).subscribe((config) => {
       this.config = cloneDeep(config);
 
