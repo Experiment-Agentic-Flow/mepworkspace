@@ -6,7 +6,7 @@ Scenario: Create new cost library
   When  the user clicks the create button in the cost library creation wizard
   Then the cost library is created
 
-   Examples:
+  Examples:
   | regionIndustry |
   | ECUIPrimary    |
 
@@ -42,3 +42,23 @@ Scenario: Create new cost library
     Examples:
     | regionIndustry |
     | ECUIPrimary    |
+
+
+  Scenario: Delete an Item from Cost Library 
+    Given the estimator for <regionIndustry> has logged in
+    When the user selects the item to delete
+    Then the item is removed from the cost library
+
+    Examples:  
+    | regionIndustry |
+    | ECUIPrimary    |
+
+  Scenario: Duplicate an Item from Cost Library
+    Given the estimator for <regionIndustry> has logged in
+    When the user selects the item to duplicate
+    When the user enters a new <itemCode>
+    Then the item is duplicated in the cost library
+
+   Examples: 
+    | regionIndustry | itemCode |
+    | ECUIPrimary    | 111      |

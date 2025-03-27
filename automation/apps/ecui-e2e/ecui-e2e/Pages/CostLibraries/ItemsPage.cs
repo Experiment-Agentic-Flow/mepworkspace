@@ -17,9 +17,9 @@ namespace ecui_e2e.Pages.CostLibraries
     private By _byAddButton = By.Id("add-itemButton");
     private By _byItemCodeUndefinedRow = By.Id("item::code");
     private By _byItemDescriptionTextInput = By.CssSelector("input[id*=':description']");
-    //private By _byItemRows = By.ClassName("item-row-container");
     private By _byMoreButton = By.CssSelector("button[id='Button']");
     private By _byMoreDelete = By.Id("bsdropdown-noroute-item-Delete");
+    private By _byMoreDuplicate = By.Id("bsdropdown-noroute-item-Duplicate");
     private By _byCostTypeDropdownButton = By.CssSelector("button[id*=':costTypes']");
     private By _byCostTypeDropdownList = By.CssSelector("ul[id*=':costTypesList']");
     private By _byLaborCheckboxLabel = By.XPath("//span[@title='Labor']");
@@ -30,6 +30,7 @@ namespace ecui_e2e.Pages.CostLibraries
     private By _byTaxableDropdownButton = By.CssSelector("div[id*=':isTaxable'] span");
     private By _byTaxableDropdownList = By.CssSelector("ul[id*=':isTaxableList']");
     private By _byTaxableOption = By.CssSelector("span.selected-text[title='Yes']");
+    private By _byGreenMessage = By.CssSelector("div.cdk-virtual-scroll-spacer");
     #endregion // By Locators
 
     #region // Methods
@@ -37,8 +38,10 @@ namespace ecui_e2e.Pages.CostLibraries
     public void ClickAddButton() => ActionsHelper.Click(_byAddButton);
     public void ClickMoreButton(int index) => ActionsHelper.Click(_byMoreButton, index);
     public void ClickMoreDelete(int index) => ActionsHelper.Click(_byMoreDelete, index);
+    public void ClickMoreDuplicate(int index) => ActionsHelper.Click(_byMoreDuplicate, index);
     public void EnterItemCodeForUndefinedRow(string code) => ActionsHelper.SendKeys(_byItemCodeUndefinedRow, code);
     public void EnterItemDescription(int index, string description) => ActionsHelper.SendKeys(_byItemDescriptionTextInput, description, index);
+    public bool IsGreenMessageDisplayed() => ActionsHelper.IsElementDisplayed(_byGreenMessage, 10);
     public void SelectLaborCheckbox()
     {
       ActionsHelper.Click(_byCostTypeDropdownButton);

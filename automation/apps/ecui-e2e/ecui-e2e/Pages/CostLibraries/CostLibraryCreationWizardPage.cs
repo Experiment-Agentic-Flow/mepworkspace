@@ -13,7 +13,7 @@ namespace ecui_e2e.Pages.CostLibraries
     private By _byCostLibraryName = By.CssSelector("input[id='name']");
     private By _byCostLibraryNameSaved = By.Id("bcrumb1");
     private By _byCreateButton => By.Id("createButton");
-    private By _byWbsName = By.Id("03003368-749d-43fa-8812-65515947a01a");
+    private By _byWbsName = By.Id("e6ea3982-039c-4450-83c2-3a9ab761f1a9-text");
     #endregion // By Locators
 
     #region // Methods
