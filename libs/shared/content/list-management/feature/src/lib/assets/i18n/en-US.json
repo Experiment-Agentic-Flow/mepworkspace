@@ -33,6 +33,7 @@
     "selectContentListDescription": "Select a list on the left to see your items",
     "toolbar": {
       "reorderDisabledTooltip": "Cannot set order when filter is applied",
+      "reorderDisabledReadonlyListTooltip": "Trimble Recommendations lists cannot be ordered",
       "createItem": "Create Item",
       "createItemDisabledTooltip": "Item creation is already in progress",
       "addItem": "Add Item",
