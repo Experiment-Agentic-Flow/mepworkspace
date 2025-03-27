@@ -1,7 +1,11 @@
 import { Component, OnDestroy, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { Annotation, CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  Annotation,
+  AnnotationGroupType,
+  CountTakeoffAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
@@ -138,6 +142,12 @@ export class AutoCountContainerComponent implements OnDestroy {
 
     this.autocountFacade.drawResults$.pipe(takeUntilDestroyed()).subscribe((action) => {
       this.sharedGraphicalTakeoffApi.drawSearchResults(action.resultsToDraw);
+    });
+
+    this.sharedGraphicalTakeoffApi.takeoffInProgress$.pipe(takeUntilDestroyed()).subscribe((takeoffInProgress) => {
+      if (takeoffInProgress && takeoffInProgress.annotationGroupType !== AnnotationGroupType.manualCountTakeoff) {
+        this.autocountFacade.closeContext();
+      }
     });
 
     combineLatest([

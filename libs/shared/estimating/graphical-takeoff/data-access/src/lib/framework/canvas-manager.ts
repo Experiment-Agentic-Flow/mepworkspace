@@ -1307,6 +1307,9 @@ export class CanvasManager {
     options.layerId = results.layerId;
     options.customDescription = results.annotationDescription;
 
+    if (this.sharedGraphicalTakeoffFacade.takeoffInProgress()) {
+      options.takeoffId = this.sharedGraphicalTakeoffFacade.takeoffInProgress().takeoffId;
+    }
     const resultsToSave = [];
 
     for (const obj in matches) {

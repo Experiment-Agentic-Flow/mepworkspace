@@ -17,7 +17,7 @@ import {
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasTool,
   CanvasToolSource,
@@ -78,6 +78,9 @@ describe('AutoCountContainerComponent', () => {
     });
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
+      get takeoffInProgress$() {
+        return new BehaviorSubject<TakeoffInProgress>(null) as Observable<TakeoffInProgress>;
+      },
       get canvasTool$() {
         return new BehaviorSubject<CanvasTool>(null) as Observable<CanvasTool>;
       },
@@ -210,6 +213,28 @@ describe('AutoCountContainerComponent', () => {
       expect(sharedGraphicalTakeoffApi.drawSearchResults).toHaveBeenCalledWith({
         searchId: 'searchId',
       } as ResultsToDraw);
+    });
+  });
+
+  describe('takeoffInProgress$', () => {
+    it('should close the autocount context if a length takeoff is in progress', () => {
+      const takeoffInProgress = new Subject<TakeoffInProgress>();
+      jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress$', 'get').mockReturnValue(takeoffInProgress);
+
+      createComponent();
+      takeoffInProgress.next({ annotationGroupType: AnnotationGroupType.lengthTakeoff } as TakeoffInProgress);
+
+      expect(autocountFacade.closeContext).toHaveBeenCalled();
+    });
+
+    it('should close the autocount context if a area takeoff is in progress', () => {
+      const takeoffInProgress = new Subject<TakeoffInProgress>();
+      jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress$', 'get').mockReturnValue(takeoffInProgress);
+
+      createComponent();
+      takeoffInProgress.next({ annotationGroupType: AnnotationGroupType.areaTakeoff } as TakeoffInProgress);
+
+      expect(autocountFacade.closeContext).toHaveBeenCalled();
     });
   });
 
