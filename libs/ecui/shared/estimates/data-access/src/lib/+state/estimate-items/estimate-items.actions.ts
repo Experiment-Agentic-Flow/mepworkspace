@@ -1,8 +1,5 @@
 import { Action } from '@ngrx/store';
-import { MEPAuditViewEstimateItemDto } from '../../models/dto/estimate-item';
-//TODO: Import should start with @hcworkspace/ecui/
-import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
+import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 
 export enum EstimateItemsActionTypes {
   SelectEstimateItems = '[EstimateItems] Select Estimate Items',

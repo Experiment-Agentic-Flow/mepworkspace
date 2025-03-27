@@ -1,4 +1,4 @@
-import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
+import { EstimateItem } from './estimate-items.facade';
 import { EstimateError } from '../../models/model';
 import { EstimateItemsAction, EstimateItemsActionTypes } from './estimate-items.actions';
 
@@ -56,7 +56,6 @@ export function estimateItemsReducer(state: EstimateItemsState = initialEstimate
     case EstimateItemsActionTypes.SelectEstimateItem: {
       let selectedEstimateItem: EstimateItem;
       selectedEstimateItem = Object.assign({}, action.payload) as EstimateItem;
-      selectedEstimateItem.takeoffUnit = action.payload.takeoffUnit;
       state = {
         ...state,
         selectedEstimateItem: selectedEstimateItem

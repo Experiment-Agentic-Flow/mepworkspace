@@ -4,10 +4,15 @@ import { select, Store } from '@ngrx/store';
 
 import { EstimateItemsPartialState } from './estimate-items.reducer';
 import { estimateItemsQuery } from './estimate-items.selectors';
-import { SelectEstimateItems, ClearEstimateItemsState, EstimateItemDeleteRequest, SelectEstimateItem } from './estimate-items.actions';
-import { MEPAuditViewEstimateItemDto } from '../../models/dto/estimate-item';
-import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
+import { SelectEstimateItems, ClearEstimateItemsState, SelectEstimateItem } from './estimate-items.actions';
+
+// The EstimateItemsFacade is only used by ECUI's graphical takeoff, and not used by ECUI anywhere elese
+// Here is a minimal representation of the EstimateItem for the facade to use
+export interface EstimateItem {
+  id: string; 
+  estimateId: string;
+  description: string;
+}
 
 @Injectable()
 export class EstimateItemsFacade {
