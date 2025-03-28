@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { ApplicationRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import * as AnnotationsActions from '@hcworkspace/shared/estimating/annotations/data-access';
@@ -173,15 +173,15 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
       ActiveCanvas.canvas = canvas;
 
       TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      await new Promise(resolve => setTimeout(resolve, 0));
+      await TestBed.inject(ApplicationRef).whenStable();
       expect(legendProcessor.refreshLegend).toHaveBeenCalledWith(undefined, [], canvas);
 
       loadedDrawing.set({ id: 'test-drawing-id' } as Drawing);
-      await new Promise(resolve => setTimeout(resolve, 0));
+      await TestBed.inject(ApplicationRef).whenStable();
       expect(legendProcessor.refreshLegend).toHaveBeenCalledWith({ id: 'test-drawing-id' } as Drawing, [], canvas);
 
       loadedAnnotations.set([{ id: 'test-annotation-id' } as UngroupedAnnotation]);
-      await new Promise(resolve => setTimeout(resolve, 0));
+      await TestBed.inject(ApplicationRef).whenStable();
       expect(legendProcessor.refreshLegend).toHaveBeenCalledWith(
         { id: 'test-drawing-id' } as Drawing,
         [{ id: 'test-annotation-id' }],
@@ -690,7 +690,7 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
           { id: 'group-id-1' } as AnnotationGroup,
           { id: 'group-id-2' } as AnnotationGroup,
         ]);
-        await new Promise(resolve => setTimeout(resolve, 0));
+        await TestBed.inject(ApplicationRef).whenStable();
         expect(translocoService.translate).toHaveBeenCalledWith('drawings.drawingExportSuccess');
         expect(toastService.success).toHaveBeenCalled();
       });
@@ -712,7 +712,7 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
         expect(exportService.exportDrawingWithAnnotations).toHaveBeenCalledWith('testDrawing', [
           { id: 'testGroup' } as AnnotationGroup,
         ]);
-        await new Promise(resolve => setTimeout(resolve, 0));
+        await TestBed.inject(ApplicationRef).whenStable();
         expect(translocoService.translate).toHaveBeenCalledWith('drawings.drawingExportError');
         expect(toastService.error).toHaveBeenCalled();
       });
