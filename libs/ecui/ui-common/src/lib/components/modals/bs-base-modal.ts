@@ -21,7 +21,6 @@ export class BaseModalData {
 @Directive({
   standalone: false
 })
-// tslint:disable-next-line: directive-class-suffix
 export class BsBaseModal {
   @Input() id = "bs-modal";
   @Input() closeClickOutside = false;

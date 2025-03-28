@@ -32,9 +32,7 @@ describe(BsBaseItem.name, () => {
         const items = BsBaseItem.sourceToItems(source, text => new DropdownItem(text));
         expect(items).toBeDefined();
         expect(items.length).toBe(source.length);
-        // tslint:disable-next-line: triple-equals
         expect(items[0].text == source[0].toString()).toBeTruthy();
-        // tslint:disable-next-line: triple-equals
         expect(items[1].key == source[1].toString()).toBeTruthy();
 
         const first = items[0] as DropdownItem;
@@ -50,9 +48,7 @@ describe(BsBaseItem.name, () => {
         const items = BsBaseItem.sourceToItems(source, text => new BsBaseItem(text), "text", "id");
         expect(items).toBeDefined();
         expect(items.length).toBe(source.length);
-        // tslint:disable-next-line: triple-equals
         expect(items[0].text == source[0].text).toBeTruthy();
-        // tslint:disable-next-line: triple-equals
         expect(items[0].key == source[0].id.toString()).toBeTruthy();
     });
 
@@ -108,9 +104,7 @@ describe(HierarchicalItem.name, () => {
         const items = HierarchicalItem.sourceToHierachichalItems(source, text => new HierarchicalItem(text), "text", "id");
         expect(items).toBeDefined();
         expect(items.length).toBe(source.length);
-        // tslint:disable-next-line: triple-equals
         expect(items[0].text == source[0].text).toBeTruthy();
-        // tslint:disable-next-line: triple-equals
         expect(items[0].key == source[0].id.toString()).toBeTruthy();
     });
 

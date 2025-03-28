@@ -12,7 +12,7 @@
   <mep-canvas-layout [leftPanelTitle]="leftCanvasPanelTitleText()" (leftPanelClose)="closeLeftCanvasPanel()">
     <mep-views-panel
       leftCanvasPanel
-      *ngIf="leftNavigationContext().type === LeftNavigationType.Views"
+      *ngIf="leftCanvasPanelContext().type === LeftCanvasPanelType.Views"
       [drawingId]="activeDrawing.id"
       [estimateJobId]="selectedEstimateId"
     >
@@ -20,7 +20,7 @@
 
     <mep-drawings-list-panel
       leftCanvasPanel
-      *ngIf="leftNavigationContext().type === LeftNavigationType.Drawings"
+      *ngIf="leftCanvasPanelContext().type === LeftCanvasPanelType.Drawings"
       [detachedMode]="true"
       [activeDrawing]="activeDrawing"
     ></mep-drawings-list-panel>
@@ -33,7 +33,7 @@
     >
     </mep-canvas>
 
-    <mep-canvas-navigation-toolbar id="sidePanelToolbar" [detachedMode]="true"></mep-canvas-navigation-toolbar>
+    <mep-canvas-navigation-toolbar id="canvasNavigationToolbar" [detachedMode]="true"></mep-canvas-navigation-toolbar>
   </mep-canvas-layout>
 </div>
 

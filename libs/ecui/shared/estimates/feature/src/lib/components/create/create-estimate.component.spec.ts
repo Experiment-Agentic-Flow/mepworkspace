@@ -272,7 +272,6 @@ describe('CreateEstimateComponent', () => {
   });
 
   it('should create estimate with onOk()', () => {
-    // tslint:disable-next-line: deprecation
     const estimateFacade = TestBed.get(EstimatesFacade);
     const createDto = new CreateMEPEstimateDto('userName', 'name');
     createDto.initPayload(1000, 'sqft');

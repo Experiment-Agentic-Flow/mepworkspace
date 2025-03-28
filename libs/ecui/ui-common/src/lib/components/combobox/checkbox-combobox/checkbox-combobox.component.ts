@@ -2,7 +2,6 @@ import { Component, Input, Output, EventEmitter, ChangeDetectorRef } from "@angu
 import { ComboBoxComponent } from "../combobox.component";
 
 @Component({
-  // tslint:disable-next-line: component-selector
     selector: "check-box-combo-box",
     templateUrl: "./checkbox-combobox.component.html",
     styleUrls: [
@@ -18,9 +17,7 @@ import { ComboBoxComponent } from "../combobox.component";
     standalone: false
 })
 export class CheckBoxComboBoxComponent extends ComboBoxComponent {
-    // tslint:disable-next-line: no-output-on-prefix
     @Output() checkBoxChanged = new EventEmitter<string>();
-    // tslint:disable-next-line: no-output-on-prefix
     @Output() buttonClicked = new EventEmitter<boolean>();
     @Input() checkedItemIds: string[];
     @Input() includeOkCancel: boolean;
