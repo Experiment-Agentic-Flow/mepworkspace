@@ -1798,28 +1798,29 @@
     "TotalPrice": "142.38",
     "Area": "new"
   },
-  // 77 NA Elec L&C Assembly - updated wbs -in graphical
+  // 77 count based Assembly - updated wbs -in graphical
   {
-    "SearchString": "3/4\" PVC in Trench 6 #12 THHN Copper",
+    "AssemblyDescription": "30A 600V Fusible Safety Switch NEMA 1",
     "CatalogNumber": "",
+    "Count": "2.00",
     "DiscountMultiplier": "1.000",
     "Drawing": "SinglePage",
-    "ItemDescription": "3/4\" PVC in Trench 6 #12 THHN Copper",
-    "Labor": "0.455",
-    "MeasureType": "",
-    "NetPrice": "14.24",
-    "Count": "2.00",
-    "Length": "71.86",
+    "ItemDescription": "30A 600V Fusible Safety Switch NEMA 1",
+    "Labor": "1.540",
+    "MeasureType": "Count Based",
+    "NetPrice": "799.10",
     "NoData": "Your Audit Trail is Currently Empty",
     "Origin": "Manual",
-    "Price": "14.24",
+    "Price": "799.10",
     "PriceUnit": "1",
     "LaborUnit": "1",
-    "Quantity": "2",
-    "TotalLabor": "6.130",
+    "Quantity": "10.00",
+    "SearchString": "30A 600V Fusible Safety Switch NEMA 1",
     "Size": "",
     "Source": "Trimble Assemblies",
-    "TotalPrice": "441.22",
-    "Area": "new"
+    "TotalLabor": "3.080",
+    "TotalPrice": "1,598.21",
+    "Area": "new",
+    "Phase":"Phase1"
   }
 ]
