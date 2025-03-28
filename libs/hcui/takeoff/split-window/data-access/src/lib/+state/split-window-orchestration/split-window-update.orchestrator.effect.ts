@@ -21,7 +21,8 @@ export class SplitWindowUpdateOrchestratorEffects {
       this.actions$.pipe(
         ofType(
           EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess,
-          GraphicalTakeoffActions.updateAnnotationGroupSuccess
+          GraphicalTakeoffActions.updateAnnotationGroupSuccess,
+          GraphicalTakeoffActions.updateTakeoffSuccess
         ),
         withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
@@ -37,7 +38,11 @@ export class SplitWindowUpdateOrchestratorEffects {
   updateLineItemByChangingAnnotationGroupFailure$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(EstimateTakeoffActions.estimateTakeoffError, GraphicalTakeoffActions.updateAnnotationGroupFailure),
+        ofType(
+          EstimateTakeoffActions.estimateTakeoffError,
+          GraphicalTakeoffActions.updateAnnotationGroupFailure,
+          GraphicalTakeoffActions.updateTakeoffFailed
+        ),
         withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(() => {
@@ -60,5 +65,4 @@ export class SplitWindowUpdateOrchestratorEffects {
       })
     )
   );
-
 }
