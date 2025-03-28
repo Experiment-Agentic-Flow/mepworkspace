@@ -29,17 +29,29 @@ export class CableTypeUi {
 
   getCableTypeIdText(cableTypeId: number, opts: CableTypeOptions) : string {
     let cableType = opts.id.availableOptions.find((cblOpts) => cblOpts.value == cableTypeId);
-    return cableType?.description! + ' ' + cableType?.material.toString();
+    return cableType?.description! + ' ' + cableType?.material!;
   }
 
-  getCableTypeDescriptionText(cableTypeId: number, opts: CableTypeOptions) : string {
+  getCableTypeDescriptionText(cableTypeId: number | null, opts: CableTypeOptions | null | undefined): string {
+    if (!cableTypeId || !opts) {
+      return '';
+    }
     let cableType = opts.id.availableOptions.find((cblOpts) => cblOpts.value == cableTypeId);
-    return cableType?.description!;
+    if (!cableType?.description) {
+      return '';
+    }
+    return cableType.description;
   }
 
-  getCableTypeMaterialText(cableTypeId: number, opts: CableTypeOptions) : string {
+  getCableTypeMaterialText(cableTypeId: number | null, opts: CableTypeOptions | null | undefined): string {
+    if (!cableTypeId || !opts) {
+      return '';
+    }
     let cableType = opts.id.availableOptions.find((cblOpts) => cblOpts.value == cableTypeId);
-    return cableType?.material?.toString()!;
+    if (!cableType?.material) {
+      return '';
+    }
+    return cableType.material;
   }
 
   onUpdateCableType(event: MatSelectChange): void {
