@@ -106,6 +106,7 @@
     "versionTextFormat": "V{{versionNumber}}",
     "download": "Herunterladen",
     "name": "Name",
+    "numberText": "[Number]",
     "versionText": "Version",
     "status": "Status",
     "scale": "Massstab",
