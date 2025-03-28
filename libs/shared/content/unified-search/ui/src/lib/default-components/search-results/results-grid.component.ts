@@ -196,28 +196,17 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     this.gridOptions.columns.forEach((column) => {
       if (column.allowFiltering === true) {
         column.headerFilter = {
-          dataSource: (options) => {
-            var dataField = column.dataField;
-            options.dataSource.group = dataField;
-            options.dataSource.postProcess = (results) => {
-              return <any>this.getFilterCategory(dataField).pipe(take(1))
-              .toPromise()
-              .then(category => category.filterItems.map(item => ({text: item, value: null})));
-            };
-          }
+          dataSource: new CustomStore({
+              key: "id",
+              load: () => {
+                return this.getFilterCategoryItems(column.dataField).pipe(take(1)).toPromise();
+              },
+          })
         }
       }
-    });
-             
-                   
-                
-                
-             
-      
-             
-      
-     
-    
+   });
+  
+            
     this.gridOptions.stateStoring = { enabled: false };
     this.gridOptions.editing.allowUpdating = false;
     this.gridOptions.dataSource = this.gridDataSource;
@@ -251,17 +240,18 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     }
   }
 
-  getFilterCategory(dataField): Observable<any> {
+  getFilterCategoryItems(dataField) {
     return combineLatest([this.resultFilterFacade.filterCategories$, this.resultFilterFacade.isResultFiltersLoading$]).pipe(
-      filter(([filterCategories,isResultFiltersLoading]) => isResultFiltersLoading === true),
+      filter(([_,isResultFiltersLoading]) => isResultFiltersLoading === false),
       take(1),
-      map(([filterCategories]) => {         
+      map(([filterCategories]) => {    
+        let items: string[] = []     
         filterCategories.forEach((category) => {
           if (category.filterKey === dataField) {
-            return category;
+            items = category.filterItems;
           }
         });
-        return null;
+        return items.map((item => ({text: item, value: null})));
       }))
   }
 
@@ -309,7 +299,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     }
   }
 
-  gridContentReady(_) {
+  gridContentReady(e) {
     this.contentReadySubject.next(true);
     this.emitComponentBusy(false);
   }
