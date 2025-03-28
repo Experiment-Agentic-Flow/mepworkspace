@@ -25,8 +25,8 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
         private ProjectHelper _projectHelper;
         string _scenarioRegionIndustry;
         private EstimateLineItemData _countBasedAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
-        private EstimateLineItemData _naElecItem_lengthBased_updatedWBS = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[17];
-        private EstimateLineItemData _lengthAndCountBasedAssembly_updatedWBS = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[77];
+        private EstimateLineItemData _naElecItem_countBased_updatedWBS = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[17];
+        private EstimateLineItemData _countBasedAssembly_updatedWBS = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[77];
         private string _wbsData = "new";
     public DuplicateMultipleItemsGraphicalSteps(AuditTrailPage auditTrailPage, AssertHelper assertHelper, AuditTrailHelper auditTrailHelper, CommonHelper commonHelper, GraphicalTakeOffHelper graphicalTakeOffHelper, GraphicalTakeOffPage graphicalTakeoffPage, ProjectHelper projectHelper)
     {
@@ -98,8 +98,8 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
         public void ThenTheSelectedItemsAreDuplicatedInAuditTrailWithNewWBS()
         { 
             _graphicalTakeoffPage.MoveSplitGutterIcon();
-            _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _lengthAndCountBasedAssembly_updatedWBS, 0, scrollRequired: false, typicalGraphical: true, necessaryToMultiDuplicate: true);
-            _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _naElecItem_lengthBased_updatedWBS, 1, scrollRequired: false, typicalGraphical: true, necessaryToMultiDuplicate: true);
+            _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _countBasedAssembly_updatedWBS, 0, scrollRequired: false, typicalGraphical: true, necessaryToMultiDuplicate: true);
+            _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _naElecItem_countBased_updatedWBS, 1, scrollRequired: false, typicalGraphical: true, necessaryToMultiDuplicate: true);
     }
 
   }
