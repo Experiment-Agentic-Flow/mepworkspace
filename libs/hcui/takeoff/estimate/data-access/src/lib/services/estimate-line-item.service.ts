@@ -81,24 +81,6 @@ export class EstimateLineItemService {
     return this.httpClient.post<AssemblyPriceLabor>(url, request);
   }
 
-  duplicateAssembly(assembly: EstimateLineItem) {
-    const assemblyLength = assembly.assemblyLength;
-    const assemblyCount = assembly.assemblyCount;
-
-    assembly.children = <any>assembly.children.map(
-      (child) =>
-        <any>{
-          ...child,
-          quantity: this.assemblyCalculationService.calculateTotal(child, assemblyLength, assemblyCount),
-        }
-    );
-
-    return this.httpClient.post<EstimateLineItem>(
-      `${this.estimateLineItemBaseURI}/assemblylineitem/duplicate`,
-      assembly
-    );
-  }
-
   updateEstimateLineItemQuantity(estimateLineItemId: string, quantityNum: number) {
     const formData = new FormData();
 

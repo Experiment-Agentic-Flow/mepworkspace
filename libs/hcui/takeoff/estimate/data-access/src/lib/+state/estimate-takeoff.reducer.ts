@@ -99,23 +99,6 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
-    case EstimateTakeoffActions.duplicateAssembly.type: {
-      state = {
-        ...state,
-        isDuplicatedSuccessfully: false,
-        isEstimateItemError: false,
-      };
-      break;
-    }
-    case EstimateTakeoffActions.duplicateAssemblySuccess.type: {
-      state = {
-        ...state,
-        selectedEstimateLineItem: undefined,
-        isDuplicatedSuccessfully: true,
-        isEstimateItemError: false,
-      };
-      break;
-    }
     case EstimateTakeoffActions.duplicateEstimateLineItems.type: {
       state = {
         ...state,
