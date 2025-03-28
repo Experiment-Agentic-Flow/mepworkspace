@@ -83,6 +83,21 @@ export class DrawingGridColumnDefinition implements OnDestroy {
     });
   }
 
+  get numberText(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'numberText',
+      caption: this.translocoService.translate('drawingsFeature.newDrawingList.numberText'),
+      cssClass: 'read-only-cell',
+      sortOrder: 'asc',
+      sortingMethod: this.sortingMethod,
+      allowSorting: true,
+      allowEditing: true,
+      allowSearch: true,
+      width: '8%',
+      calculateCellValue: (rowData) => (rowData?.numberText?.length > 250 ? rowData?.numberText.substr(0, 250) : rowData?.numberText),
+    });
+  }
+
   get name(): MEPColumnOptions {
     return createColumnOptions({
       dataField: 'name',

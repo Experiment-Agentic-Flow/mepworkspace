@@ -107,6 +107,7 @@
     "versionTextFormat": "v{{versionNumber}}",
     "download": "Downloaden",
     "name": "Naam",
+    "numberText": "Nummer",
     "versionText": "Versie",
     "status": "Status",
     "scale": "Schaal",
