@@ -39,10 +39,8 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   currencySymbol$: Observable<string>;
   auditTrail: DataSource;
   filter: FilterOptions;
-  isDuplicateTakeoffPanelOpen = false;
   isReplaceTakeoffPanelOpen = false;
   isEditTakeoffPanelOpen = false;
-  duplicateItem: EstimateLineItem;
   editItem: EstimateLineItem;
   itemToReplace: EstimateLineItem;
   selectedEstimateId = null;
@@ -55,7 +53,6 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
 
   @Input() hasGraphicalTakeoff: boolean;
 
-  @Output() duplicateItemPanelOpenChange = new EventEmitter<boolean>();
   @Output() selectedItemId = new EventEmitter<string>();
   @ViewChild(TakeoffAuditTrailGridComponent) auditTrailGrid: TakeoffAuditTrailGridComponent;
 
@@ -136,12 +133,6 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     this.isEditTakeoffPanelOpen = true;
   }
 
-  onDuplicateItemPanelOpenChange(isOpen) {
-    this.duplicateItemPanelOpenChange.emit(isOpen);
-    if (!isOpen) {
-      this.duplicateItem = undefined;
-    }
-  }
 
   ngOnDestroy() {
     if (!this.hasGraphicalTakeoff) {

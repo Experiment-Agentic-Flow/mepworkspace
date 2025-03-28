@@ -217,38 +217,6 @@ describe('EstimateLineItemService', () => {
     expect(request.request.body).toEqual(assembly);
   });
 
-  it('duplicateAssembly() should duplicate the AssemblyLineItem', () => {
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    const subject: EstimateLineItemService = TestBed.inject(EstimateLineItemService);
-
-    const assembly: EstimateLineItem = <EstimateLineItem>{
-      id: '55',
-      isAssembly: true,
-      children: [
-        {
-          discountMultiplier: 1,
-          quantity: 2,
-          unitPrice: 3,
-          laborTotal: 5,
-          measureType: ItemMeasureType.Count,
-        },
-        {
-          discountMultiplier: 6,
-          quantity: 7,
-          unitPrice: 8,
-          laborTotal: 10,
-          measureType: ItemMeasureType.Length,
-        },
-      ],
-    };
-
-    subject.duplicateAssembly(assembly).subscribe();
-
-    const estimateLineItemURI = TestBed.inject(ESTIMATE_LINE_ITEM_BASE_URI);
-    const request = httpTestingController.expectOne(`${estimateLineItemURI}/assemblylineitem/duplicate`);
-    expect(request.request.method).toEqual('POST');
-    expect(request.request.body).toEqual(assembly);
-  });
 
   it('getDataSourceConfiguration should set the filter with estimateId and catalog', async () => {
     const auditTrailLoadService = TestBed.inject(AuditTrailLoadService);
