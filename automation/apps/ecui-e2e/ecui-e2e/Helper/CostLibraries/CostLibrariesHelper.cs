@@ -42,6 +42,7 @@ namespace ecui_e2e.Helper.CostLibraries
 
     public void CreateNewCostLibrary()
     {
+      //_waitHelper.WaitUntilUrlContains("/libraries");
       _spinnerContainerPage.WaitForSpinnerToBeInvisible();
       _navigationMenuHelper.ClickCostLibrariesLink();
       _costLibrariesPage.ClickAddCostLibraryButton();
