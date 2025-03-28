@@ -63,12 +63,6 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
             _commonHelper.CommonStepsToTakeoffACountOnlyAssemblyInGraphical(_countBasedAssembly.Source, _countBasedAssembly.SearchString, true, false);
         }
 
-        [Given(@"the estimator takeoff a Length and Count Assembly item in Graphical Takeoff with WBS data")]
-        public void GivenTheEstimatorTakeoffALengthAndCountAssemblyItemInGraphicalTakeoffWithWBSData()
-        {
-            _commonHelper.CommonStepsToTakeoffALengthAndCountAssemblyInGraphical(false);
-        }
-
         [When(@"the estimator selects all items to multi duplicate with existing WBS")]
         public void WhenTheEstimatorSelectsAllItemsToMultiDuplicateWithExistingWBS()
         {
@@ -82,15 +76,12 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
         }
 
 
-    [Then(@"the selected items are duplicated in audit trail")]
+        [Then(@"the selected items are duplicated in audit trail")]
         public void ThenTheSelectedItemsAreDuplicatedInAuditTrail()
         {
-            _graphicalTakeOffHelper.SeparateWindows();
-            _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
-            _auditTrailPage.WaitForItemDescriptionToBeVisible();
+            _graphicalTakeoffPage.MoveSplitGutterIcon();
             _assertHelper.AssertDuplicatedRowsMatchOriginals(new List<int> { 2 }, new List<int> { 0 });
             _assertHelper.AssertDuplicatedRowsMatchOriginals(new List<int> { 3 }, new List<int> { 1 });
-            _graphicalTakeOffHelper.CombineWindows();
             _projectHelper.DeleteAllProjects();
         }
 
@@ -100,6 +91,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
             _graphicalTakeoffPage.MoveSplitGutterIcon();
             _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _countBasedAssembly_updatedWBS, 0, scrollRequired: false, typicalGraphical: true, necessaryToMultiDuplicate: true);
             _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _naElecItem_countBased_updatedWBS, 1, scrollRequired: false, typicalGraphical: true, necessaryToMultiDuplicate: true);
+            _projectHelper.DeleteAllProjects();
     }
 
   }
