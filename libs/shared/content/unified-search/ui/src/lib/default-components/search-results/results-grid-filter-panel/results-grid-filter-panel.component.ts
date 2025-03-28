@@ -18,7 +18,7 @@ export class ResultsGridFilterPanelComponent {
 
 
   @Input() 
-  public set dataField(value){
+  public set filterKey(value){
     combineLatest([this.resultFilterFacade.filterCategories$, this.resultFilterFacade.isResultFiltersLoading$]).pipe(
       filter(([_,isResultFiltersLoading]) => isResultFiltersLoading === false),
       take(1),

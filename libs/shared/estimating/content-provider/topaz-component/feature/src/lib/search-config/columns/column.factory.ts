@@ -35,8 +35,7 @@ export class ColumnFactory {
   getColumns(): Observable<MEPColumnOptions[]> {
     const columns = [
       createColumnOptions({
-        dataField: 'catalogNumber',
-        allowFiltering: true,
+        dataField: 'catalogNumber',        
       }),
       createColumnOptions({
         dataField: 'itemDescription',

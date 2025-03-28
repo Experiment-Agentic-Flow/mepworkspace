@@ -48,7 +48,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   @Input() showDataLoadError = false;
 
   private _selectedItems: Array<{ id: string }>;
-  filterPanelDataField: string = null;
+  filterKey: string = null;
   get selectedItems(): Array<{ id: string }> {
     return this._selectedItems;
   }
@@ -198,19 +198,19 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
       
       
     };
-    this.gridOptions.columns.forEach((column) => {
-      if (column.allowFiltering === true) {
-        column.headerFilter = {
+  //   this.gridOptions.columns.forEach((column) => {
+  //     if (column.allowFiltering === true) {
+  //       column.headerFilter = {
           
-          dataSource: new CustomStore({
-              key: "id",
-              load: () => {
-                return this.getFilterCategoryItems(column.filterKey).pipe(take(1)).toPromise();
-              },
-          })
-        }
-      }
-   });
+  //         dataSource: new CustomStore({
+  //             key: "id",
+  //             load: () => {
+  //               return this.getFilterCategoryItems(column.filterKey).pipe(take(1)).toPromise();
+  //             },
+  //         })
+  //       }
+  //     }
+  //  });
   
             
     this.gridOptions.stateStoring = { enabled: false };
@@ -239,7 +239,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   }
 
   onCellPrepared(e) {
-    if (e.rowType === "header" && e.column.dataField === "manufacturerName") {
+    if (e.rowType === "header" && !!e.column.filterKey) {
       setTimeout(() => {
         let ele = e.cellElement.querySelector(".dx-header-filter");
 
@@ -254,10 +254,10 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
           this.showFilterPanel = !this.showFilterPanel;
           this.filterPanelPosition = {
             of: x.target,
-            offset: {x: 125, y: 182},
+            offset: {x: 125, y: 184},
             collision: 'fit',
           };
-          this.filterPanelDataField = e.column.dataField;
+          this.filterKey = e.column.filterKey;
 
           x.stopPropagation();
         });
