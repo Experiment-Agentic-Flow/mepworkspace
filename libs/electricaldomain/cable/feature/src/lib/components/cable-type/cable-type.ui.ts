@@ -53,6 +53,27 @@ export class CableTypeUi {
     }
     return cableType.material;
   }
+  
+  getCableTypeCodesText(cableTypeId: number | null, opts: CableTypeOptions | null | undefined): string {
+  
+    if (!cableTypeId || !opts) {
+      return '';
+    } 
+    let cableType = opts.id.availableOptions.find((cblOpts) => cblOpts.value == cableTypeId);
+    if (!cableType?.codes) {
+      return '';
+    }
+    let codesText = '(';
+    for (let index = 0; index < cableType.codes.length; index++) {
+      const code = cableType.codes[index];
+      codesText += code;
+      if (index < cableType.codes.length - 1) {
+        codesText += ' ';
+      }
+    }
+    codesText += ')';
+    return codesText;
+  }
 
   onUpdateCableType(event: MatSelectChange): void {
     console.log("Entered the \"onUpdateCableType\" function");
