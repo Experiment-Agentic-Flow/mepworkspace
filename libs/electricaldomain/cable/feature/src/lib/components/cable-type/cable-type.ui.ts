@@ -22,6 +22,7 @@ export class CableTypeUi {
   cableTypeId$: Observable<number | undefined>;
   cableTypeIdOpts$ : Observable<CableTypeOptions | undefined>;
   description$ : string;
+  material$ : string | undefined;
 
   constructor(private cableFacade: CableFacade) {
     this.cableTypeId$ = cableFacade.cableTypeId$;
@@ -30,7 +31,8 @@ export class CableTypeUi {
     this.cableTypeId$.subscribe(cableTypeId => {
       this.cableTypeIdOpts$.subscribe(opts => {
         if (cableTypeId !== undefined && opts !== undefined) {
-          this.description$ = this.getCableTypeIdText(cableTypeId, opts);
+          this.description$ = this.getCableTypeDescriptionText(cableTypeId, opts);
+          this.material$ = this.getCableTypeMaterialText(cableTypeId, opts);
         }
       });
     });
@@ -39,6 +41,16 @@ export class CableTypeUi {
   getCableTypeIdText(cableTypeId: number, opts: CableTypeOptions) : string {
     let cableType = opts.id.availableOptions.find((cblOpts) => cblOpts.value == cableTypeId);
     return cableType?.description! + ' ' + cableType?.material.toString();
+  }
+
+  getCableTypeDescriptionText(cableTypeId: number, opts: CableTypeOptions) : string {
+    let cableType = opts.id.availableOptions.find((cblOpts) => cblOpts.value == cableTypeId);
+    return cableType?.description!;
+  }
+
+  getCableTypeMaterialText(cableTypeId: number, opts: CableTypeOptions) : string {
+    let cableType = opts.id.availableOptions.find((cblOpts) => cblOpts.value == cableTypeId);
+    return cableType?.material?.toString()!;
   }
 
   onUpdateCableType(event: MatSelectChange): void {
