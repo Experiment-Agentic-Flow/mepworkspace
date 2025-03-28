@@ -386,7 +386,7 @@ describe('SelectModelComponent', () => {
     });
   });
 
-  describe('onContinueToAddItemTypes', () => {
+  describe('onAddModel', () => {
     it('should load file thumbnail from Trimble Connect and add model', fakeAsync(() => {
       const filesAndFolders: FSObject[] = [
         {
