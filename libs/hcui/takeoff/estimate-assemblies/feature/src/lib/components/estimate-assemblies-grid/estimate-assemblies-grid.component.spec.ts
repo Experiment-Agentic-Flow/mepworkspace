@@ -2,15 +2,17 @@ import { TestBed } from '@angular/core/testing';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { EstimateAssembliesDataSourceBuilderService, EstimateAssembliesGridFacade, EstimateAssemblyValidationService } from '@hcworkspace/hcui/takeoff/estimate-assemblies/data-access';
 import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoTestingModule } from '@ngneat/transloco';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxDataGridComponent } from 'devextreme-angular';
+import { MepNoDataPlaceholderComponent} from '@hcworkspace/shared/user-interface/mep-no-data-placeholder'
 import DataSource from 'devextreme/data/data_source';
 import { MockComponent, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Subject, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { EstimateAssembliesGridColumnDefinition } from './configuration/estimate-assemblies-grid-column-definition';
 import { EstimateAssembliesGridComponent } from './estimate-assemblies-grid.component';
+import { By } from '@angular/platform-browser';
 
 describe('EstimateAssembliesGridComponent', () => {
   let estimateAssembliesDataSourceBuilderService = MockService(EstimateAssembliesDataSourceBuilderService);
@@ -49,7 +51,9 @@ describe('EstimateAssembliesGridComponent', () => {
         }),
         TranslocoLocaleModule
       ],
-      declarations: [EstimateAssembliesGridComponent, MockComponent(MEPGridComponent)],
+      declarations: [EstimateAssembliesGridComponent,
+        MockComponent(MepNoDataPlaceholderComponent),
+        MockComponent(MEPGridComponent)],
       providers: [
         EstimateAssembliesGridColumnDefinition,
         { provide: EstimateAssemblyValidationService, useFactory: () => estimateAssemblyValidationServiceStub },
@@ -541,5 +545,66 @@ describe('EstimateAssembliesGridComponent', () => {
     fixture.detectChanges();
 
     expect(deselectSpy).toHaveBeenCalledTimes(1);
+  });
+
+  describe('OnContentReady', () => {
+    it('should prepare no data text on content ready', () => {
+      const translocoService = TestBed.inject(TranslocoService);
+      jest.spyOn(translocoService, 'translate').mockImplementation((translationKey) => {
+        switch (translationKey) {
+          case 'takeoffEstimateAssembliesFeature.estimateAssembly.noEstimateAssembliesInfoTitle':
+            return 'noEstimateAssembliesInfoTitle';
+          case 'takeoffEstimateAssembliesFeature.estimateAssembly.noEstimateAssembliesInfo':
+            return 'noEstimateAssembliesInfo';
+          default:
+            return '';
+        }
+      });
+
+      const fixture = TestBed.createComponent(EstimateAssembliesGridComponent)
+      const grid = document.createElement('div');
+      const noDataDiv = document.createElement('div');
+      noDataDiv.className = 'dx-datagrid-nodata';
+      grid.appendChild(noDataDiv);
+      const contentReadyEventArgs = {
+        component: {
+          element() {
+            return grid;
+          },
+        },
+      } as any;
+
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
+
+      fixture.detectChanges();
+      expect(noDataDiv.innerHTML).toContain('noEstimateAssembliesInfoTitle');
+      expect(noDataDiv.innerHTML).toContain('noEstimateAssembliesInfo');
+    });
+
+    it('should not show the no data text when the grid has items', () => {
+      const fixture = TestBed.createComponent(EstimateAssembliesGridComponent);
+
+      const grid = document.createElement('div');
+      const noDataDiv = document.createElement('span');
+      noDataDiv.className = 'dx-datagrid-nodata';
+      grid.appendChild(noDataDiv);
+      const contentReadyEventArgs = <any>{
+        component: {
+          element() {
+            return grid;
+          },
+        },
+      };
+
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      mepGrid.gridOptions.onContentReady(contentReadyEventArgs);
+
+      expect(grid.innerHTML).toContain('dx-datagrid-nodata');
+    });
   });
 });

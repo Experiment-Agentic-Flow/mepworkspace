@@ -1037,6 +1037,95 @@ describe('Annotations Reducer', () => {
     });
   });
 
+  describe('updateAnnotationGroupUpdateTakeoffSagaSuccess', () => {
+    it('should update annotationsSaved', () => {
+      const saveObjects = [
+        {
+          annotationGroup: {
+            id: 'saved-group1-id',
+            drawingId: 'test-drawingId',
+            estimateLineItemId: 'takeoff1-id',
+            annotations: [
+              {
+                id: 'a1',
+                type: 'line',
+                groupType: 'arrow',
+                groupId: 'g1',
+              },
+              {
+                id: 'a2',
+                type: 'circle',
+                groupType: 'arrow',
+                groupId: 'g1',
+              },
+              {
+                id: 'a3',
+                type: 'line',
+                groupType: 'arrow',
+                groupId: 'g1',
+              },
+            ],
+          } as AnnotationGroup,
+          crudOperation: CrudOperation.save,
+        },
+      ] as AnnotationGroupSaveObject[];
+
+      const action = annotationsActions.updateAnnotationGroupsUpdateTakeoffSagaSuccess(saveObjects);
+      const result: AnnotationsState = annotationsReducer(
+        {
+          ...initialState,
+          annotationGroups: [
+            {
+              id: 'saved-group1-id',
+              estimateLineItemId: 'takeoff1-id',
+              annotations: [
+                {
+                  id: 'a1',
+                  type: 'line',
+                  groupType: 'arrow',
+                  groupId: 'g1',
+                },
+                {
+                  id: 'a2',
+                  type: 'circle',
+                  groupType: 'arrow',
+                  groupId: 'g1',
+                },
+              ],
+            },
+          ] as AnnotationGroup[],
+        },
+        action
+      );
+
+      expect(result.annotationsSaved).toEqual({
+        annotationGroupIds: ['saved-group1-id'],
+        drawingId: 'test-drawingId',
+        replacedAnnotationGroups: [
+          {
+            id: 'saved-group1-id',
+            estimateLineItemId: 'takeoff1-id',
+            annotations: [
+              {
+                id: 'a1',
+                type: 'line',
+                groupType: 'arrow',
+                groupId: 'g1',
+              },
+              {
+                id: 'a2',
+                type: 'circle',
+                groupType: 'arrow',
+                groupId: 'g1',
+              },
+            ],
+          },
+        ] as AnnotationGroup[],
+        correlationId: 'new-guid',
+      });
+    });
+  });
+
   describe('saveAnnotationGroupsSuccess', () => {
     it('should add an array of annotation groups in annotationGroups', () => {
       const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [
