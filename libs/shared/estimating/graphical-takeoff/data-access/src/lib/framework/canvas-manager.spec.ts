@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { ApplicationRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import {
@@ -413,7 +413,7 @@ describe('CanvasManager', () => {
 
       const canvasManager = TestBed.inject(CanvasManager);
 
-      await new Promise(resolve => setTimeout(resolve, 0));
+      await TestBed.inject(ApplicationRef).whenStable();
 
       expect(ActiveCanvas.setPosition).toHaveBeenCalledWith({ x: 350, y: 200, scale: 5 });
     });
@@ -424,11 +424,11 @@ describe('CanvasManager', () => {
 
       TestBed.inject(CanvasManager);
 
-      await new Promise(resolve => setTimeout(resolve, 0)); // effect is executed after microtask
+      await TestBed.inject(ApplicationRef).whenStable(); // effect is executed after microtask
       expect(utilities.clearSelection).not.toHaveBeenCalled();
 
       canvasTool.set({ name: AnnotationGroupType.lengthTakeoff });
-      await new Promise(resolve => setTimeout(resolve, 0));
+      await TestBed.inject(ApplicationRef).whenStable();
       expect(utilities.clearSelection).toHaveBeenCalled();
     });
 
@@ -438,11 +438,11 @@ describe('CanvasManager', () => {
 
       TestBed.inject(CanvasManager);
 
-      await new Promise(resolve => setTimeout(resolve, 0)); // effect is executed after microtask
+      await TestBed.inject(ApplicationRef).whenStable(); // effect is executed after microtask
       expect(utilities.setAllObjectsSelectionBehavior).toHaveBeenCalledTimes(1);
 
       canvasTool.set({ name: AnnotationGroupType.note });
-      await new Promise(resolve => setTimeout(resolve, 0));
+      await TestBed.inject(ApplicationRef).whenStable();
       expect(utilities.setAllObjectsSelectionBehavior).toHaveBeenCalledTimes(2);
     });
 
@@ -451,7 +451,7 @@ describe('CanvasManager', () => {
 
       TestBed.inject(CanvasManager);
 
-      await new Promise(resolve => setTimeout(resolve, 0)); // effect is executed after microtask
+      await TestBed.inject(ApplicationRef).whenStable(); // effect is executed after microtask
       expect(PolarUtils.polarMode).toEqual(false);
     });
 
@@ -460,7 +460,7 @@ describe('CanvasManager', () => {
 
       TestBed.inject(CanvasManager);
 
-      await new Promise(resolve => setTimeout(resolve, 0)); // effect is executed after microtask
+      await TestBed.inject(ApplicationRef).whenStable(); // effect is executed after microtask
       expect(Config.showPointText).toEqual(false);
     });
 
@@ -473,7 +473,7 @@ describe('CanvasManager', () => {
 
       TestBed.inject(CanvasManager);
 
-      await new Promise(resolve => setTimeout(resolve, 0)); // effect is executed after microtask
+      await TestBed.inject(ApplicationRef).whenStable(); // effect is executed after microtask
       expect(decoration.bindObjectDecorations).toHaveBeenCalledWith(objects, scale);
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
     });

@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { ApplicationRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
@@ -88,7 +88,7 @@ describe('NavigationToolbarButtonsConfig', () => {
       expect(await firstValueFrom(select.isActive$)).toBe(true);
 
       canvasMode.set(MODES.pan);
-      await new Promise(resolve => setTimeout(resolve, 0));
+      await TestBed.inject(ApplicationRef).whenStable();
 
       expect(await firstValueFrom(select.isActive$)).toBe(false);
     });
@@ -127,7 +127,7 @@ describe('NavigationToolbarButtonsConfig', () => {
       expect(await firstValueFrom(pan.isActive$)).toBe(true);
 
       canvasMode.set(MODES.select);
-      await new Promise(resolve => setTimeout(resolve, 0));
+      await TestBed.inject(ApplicationRef).whenStable();
 
       expect(await firstValueFrom(pan.isActive$)).toBe(false);
     });
@@ -382,7 +382,7 @@ describe('NavigationToolbarButtonsConfig', () => {
       expect(await firstValueFrom(drawingsPanel.isActive$)).toBe(true);
 
       leftCanvasPanelContext.set({ type: LeftCanvasPanelType.None });
-      await new Promise(resolve => setTimeout(resolve, 0));
+      await TestBed.inject(ApplicationRef).whenStable();
       expect(await firstValueFrom(drawingsPanel.isActive$)).toEqual(false);
     });
   });
@@ -418,7 +418,7 @@ describe('NavigationToolbarButtonsConfig', () => {
       expect(await firstValueFrom(annotationFiltersPanel.isActive$)).toBe(true);
 
       leftCanvasPanelContext.set({ type: LeftCanvasPanelType.None });
-      await new Promise(resolve => setTimeout(resolve, 0));
+      await TestBed.inject(ApplicationRef).whenStable();
       expect(await firstValueFrom(annotationFiltersPanel.isActive$)).toEqual(false);
     });
   });
@@ -454,7 +454,7 @@ describe('NavigationToolbarButtonsConfig', () => {
       expect(await firstValueFrom(viewsPanel.isActive$)).toBe(true);
 
       leftCanvasPanelContext.set({ type: LeftCanvasPanelType.None });
-      await new Promise(resolve => setTimeout(resolve, 0));
+      await TestBed.inject(ApplicationRef).whenStable();
       expect(await firstValueFrom(viewsPanel.isActive$)).toEqual(false);
     });
   });

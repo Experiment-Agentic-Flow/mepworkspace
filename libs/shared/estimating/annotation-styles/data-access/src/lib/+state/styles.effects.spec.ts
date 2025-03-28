@@ -12,6 +12,7 @@ import * as StylesActions from './styles.actions';
 import { StylesActionTypes } from './styles.actions';
 import { StylesEffects } from './styles.effects';
 import { StylesFacade } from './styles.facade';
+import { ApplicationRef } from '@angular/core';
 
 describe('StylesEffects', () => {
   let actions$: Observable<any>;
@@ -70,7 +71,7 @@ describe('StylesEffects', () => {
   // describe('constructor', () => {
   //   it('should not dispatch any actions when region$$ emits false', async () => {
   //     effects = TestBed.inject(StylesEffects);
-  //     await new Promise(resolve => setTimeout(resolve, 0));
+  //     await TestBed.inject(ApplicationRef).whenStable();
 
   //     expect(store.dispatch).not.toHaveBeenCalled();
   //   });
@@ -79,7 +80,7 @@ describe('StylesEffects', () => {
   //     spyOn(applicationSettingsApiStub, 'region').and.returnValue('US');
   //     effects = TestBed.inject(StylesEffects);
 
-  //     await new Promise(resolve => setTimeout(resolve, 0));
+  //     await TestBed.inject(ApplicationRef).whenStable();
 
   //     expect(store.dispatch).toHaveBeenCalledWith(StylesActions.loadCompanyStyles({ region: 'US' }));
   //   });
@@ -101,7 +102,7 @@ describe('StylesEffects', () => {
       actions$ = hot('a', { a: StylesActions.loadCompanyStyles({ region: 'US' }) });
 
       effects = TestBed.inject(StylesEffects);
-      await new Promise(resolve => setTimeout(resolve, 0));
+      await TestBed.inject(ApplicationRef).whenStable();
 
       expect(effects.loadCompanyStyles$).toBeObservable(
         hot('a', {
@@ -121,7 +122,7 @@ describe('StylesEffects', () => {
       actions$ = hot('a', { a: StylesActions.loadCompanyStyles({ region: 'US' }) });
 
       effects = TestBed.inject(StylesEffects);
-      await new Promise(resolve => setTimeout(resolve, 0));
+      await TestBed.inject(ApplicationRef).whenStable();
 
       expect(effects.loadCompanyStyles$).toBeObservable(hot('a', { a: StylesActions.loadCompanyStylesError() }));
     });
