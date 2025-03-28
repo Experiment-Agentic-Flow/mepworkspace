@@ -115,8 +115,8 @@ namespace ecui_e2e.Steps.CostLibraries
     [When(@"wbs fields are selected")]
     public void WhenWbsFieldsAreSelected(Table table)
     {
-      //_wbsTab.ClickWBSTabHeader();
-      //_wbsTab.SelectWbsDivision();
+      _wbsTab.ClickWBSTabHeader();
+      _wbsTab.SelectWbsDivision();
     }
 
     [When(@"the image ""([^""]*)"" is uploaded")]
