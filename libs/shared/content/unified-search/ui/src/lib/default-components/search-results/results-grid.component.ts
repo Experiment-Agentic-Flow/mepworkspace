@@ -48,6 +48,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   @Input() showDataLoadError = false;
 
   private _selectedItems: Array<{ id: string }>;
+  filterPanelDataField: string = null;
   get selectedItems(): Array<{ id: string }> {
     return this._selectedItems;
   }
@@ -71,6 +72,8 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   private contentReady$ = this.contentReadySubject.asObservable();
   private readonly noDataText: '';
   private readonly unsubscribe = new Subject<void>();
+  showFilterPanel = false;
+  filterPanelPosition: any = null;
 
   constructor(
     private translocoService: TranslocoService,
@@ -224,12 +227,40 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     this.gridOptions.onRowDblClick = () => this.onRowDblClicked();
     this.gridOptions.onSelectionChanged = (e) => this.selectedRowChanged(e);
     this.gridOptions.onOptionChanged = (e) => this.onOptionChanged(e);
+    this.gridOptions.onCellPrepared = (e) => this.onCellPrepared(e);
 
     if (this.enableMultiSelect) {
       this.gridOptions.selection = createSelectionOptions({
         mode: 'multiple',
         showCheckBoxesMode: 'always',
         selectAllMode: 'page',
+      });
+    }
+  }
+
+  onCellPrepared(e) {
+    if (e.rowType === "header" && e.column.dataField === "manufacturerName") {
+      setTimeout(() => {
+        let ele = e.cellElement.querySelector(".dx-header-filter");
+
+        let old = ele;
+        let newEl = old?.cloneNode(true);
+        old?.parentNode.replaceChild(newEl, old);
+
+        newEl?.addEventListener("click", (x) => {
+          console.log("Test", x);
+          let targetElement = x.target;
+          // your custom code
+          this.showFilterPanel = !this.showFilterPanel;
+          this.filterPanelPosition = {
+            of: x.target,
+            offset: {x: 125, y: 182},
+            collision: 'fit',
+          };
+          this.filterPanelDataField = e.column.dataField;
+
+          x.stopPropagation();
+        });
       });
     }
   }
@@ -254,7 +285,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
             items = category.filterItems;
           }
         });
-        return items.map((item => ({text: item, value: [], template: 'filterPanel'})));
+        return items.map((item => ({text: item})));
       }))
   }
 

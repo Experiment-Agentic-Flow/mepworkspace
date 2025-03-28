@@ -1,0 +1,23 @@
+<dx-popup
+  #autoRenameSelectDrawingsDialog
+  [height]="'325px'"
+  [width]="'252px'"
+  [showTitle]="false"
+  [dragEnabled]="false"
+  [shading]="false"
+  [hideOnOutsideClick]="true"
+  [showCloseButton]="false"
+  [visible]="visible"
+  [position]="position"
+  >
+  <dx-list
+    [dataSource]="filterItems"
+    [height]="300"
+    selectionMode="all"
+    [showSelectionControls]="true"
+    selectAllMode="allPages"
+    pageLoadMode="scrollBottom"
+    >
+  </dx-list>
+  
+</dx-popup>

@@ -36,6 +36,7 @@ export class ColumnFactory {
     const columns = [
       createColumnOptions({
         dataField: 'catalogNumber',
+        allowFiltering: true,
       }),
       createColumnOptions({
         dataField: 'itemDescription',
