@@ -43,7 +43,7 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
 
   //the selected index of the current dropdown list
   public droplistselectedindex = 0;
-  private focusIsInList = false;
+  focusIsInList = false;
   escKeyPressed = false;
   wbsTypeId: string;
 
