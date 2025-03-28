@@ -43,8 +43,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byMeasurementSummaryDownloadButton = By.CssSelector("[title=\"Download Measurement Summary\"]");
     private By _byMeasurementSummaryToolbarButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasMeasurementSummary']");
     private By _byNoteAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolNote']");
-    private By _byPenButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolPen']");
     private By _byPolarModeButton = By.CssSelector(".canvas-toolbar-controls .control-section [data-test-id=\"canvasToolPolar\"]");
+    private By _byPenAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolPen']");
     private By _byPolygonAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolPolygon']");
     private By _byPolygonWorkspaceAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasPolygonWorkspace']");
     private By _byRectangleAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolRectangle']");
@@ -113,6 +113,10 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
         case "LinkedView":
           ActionsHelper.Click(_byLinkedView);
+          break;
+
+        case "Pen":
+          ActionsHelper.Click(_byPenAnnotationButton);
           break;
 
         case "Polygon":
