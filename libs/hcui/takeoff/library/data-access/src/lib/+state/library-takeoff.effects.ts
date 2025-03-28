@@ -133,7 +133,6 @@ export class LibraryTakeoffEffects {
             upc: state.upc,
           },
           priceOrigin: state.priceOrigin,
-          discountOrigin: state.discountOrigin,
           discountMultiplier: state.discountMultiplier,
           unitPrice: state.unitPrice,
           laborOrigin: state.laborOrigin,
