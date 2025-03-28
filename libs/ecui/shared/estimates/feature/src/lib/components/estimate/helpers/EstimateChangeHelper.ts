@@ -38,7 +38,6 @@ import { EstimatingEntity, TwineRec } from '../../../data/TwineRec';
 import { TotalsPageRowItem } from '../../../data/totalspagerowitem';
 import { cloneDeep } from 'lodash';
 
-// tslint:disable: member-ordering
 
 // Helper class to handle Estimate and EstiatemItem change history so that EstimateComponent won't be more and more complicated
 

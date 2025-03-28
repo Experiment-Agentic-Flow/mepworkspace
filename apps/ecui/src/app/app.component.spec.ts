@@ -142,14 +142,12 @@ const sharedEstimateServiceStub = {
   },
 };
 
-// tslint:disable-next-line:component-selector
 @Component({
   selector: 'mep-active-user', template: '',
   standalone: false
 })
 class MepActiveUserStubComponent {}
 
-// tslint:disable-next-line:component-selector
 @Component({ selector: 'mep-parentnav', template: '' })
 class MepParentNavStubComponent {
   @Input() menuData;

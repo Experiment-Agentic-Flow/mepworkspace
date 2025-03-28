@@ -32,7 +32,6 @@ export class SnackbarService {
 
     // caller is the router like roles or users of calling component such as RolesComponent
     // SnackbarComponent uses it to detect router change
-    // tslint:disable-next-line: no-unnecessary-initializer
     show(caller: string, messageType: SnackbarEntryMessageType, message: string, actionType: SnackbarEntryActionType, action: ((data) => void) | undefined = undefined, data: any = undefined) {
         this.entry = new SnackbarEntry(caller, messageType, message, actionType, action, data);
         this.onShow.emit();
