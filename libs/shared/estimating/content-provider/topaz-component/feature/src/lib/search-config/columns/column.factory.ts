@@ -49,20 +49,13 @@ export class ColumnFactory {
       }),
       createColumnOptions({
         dataField: 'installationType',
-        allowFiltering: this.newTopazResultsFilterEnabled(),
+        filterKey: 'installType',
+        allowFiltering: true,
       }),
       createColumnOptions({
         dataField: 'manufacturerName',
-        allowFiltering: this.newTopazResultsFilterEnabled(),
-        // headerFilter:{
-        //   dataSource: new CustomStore({
-        //     key: "id",
-        //     load: (loadOptions) => {
-        //       return []
-        //         // ...
-        //     },
-        //   })
-        // }
+        filterKey: 'manufacturerName',
+        allowFiltering: true,
       }),
       createColumnOptions({
         dataField: 'material',
