@@ -34,6 +34,7 @@ export class ColumnFactory {
       }),
       createColumnOptions({
         dataField: 'itemType',
+        allowFiltering: this.newTopazResultsFilterEnabled(),
       }),
       createColumnOptions({
         dataField: 'installationType',
