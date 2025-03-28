@@ -88,7 +88,7 @@ describe('NavigationToolbarButtonsConfig', () => {
       expect(await firstValueFrom(select.isActive$)).toBe(true);
 
       canvasMode.set(MODES.pan);
-      await Promise.resolve();
+      await new Promise(resolve => setTimeout(resolve, 0));
 
       expect(await firstValueFrom(select.isActive$)).toBe(false);
     });
@@ -127,7 +127,7 @@ describe('NavigationToolbarButtonsConfig', () => {
       expect(await firstValueFrom(pan.isActive$)).toBe(true);
 
       canvasMode.set(MODES.select);
-      await Promise.resolve();
+      await new Promise(resolve => setTimeout(resolve, 0));
 
       expect(await firstValueFrom(pan.isActive$)).toBe(false);
     });
@@ -382,7 +382,7 @@ describe('NavigationToolbarButtonsConfig', () => {
       expect(await firstValueFrom(drawingsPanel.isActive$)).toBe(true);
 
       leftCanvasPanelContext.set({ type: LeftCanvasPanelType.None });
-      await Promise.resolve();
+      await new Promise(resolve => setTimeout(resolve, 0));
       expect(await firstValueFrom(drawingsPanel.isActive$)).toEqual(false);
     });
   });
@@ -418,7 +418,7 @@ describe('NavigationToolbarButtonsConfig', () => {
       expect(await firstValueFrom(annotationFiltersPanel.isActive$)).toBe(true);
 
       leftCanvasPanelContext.set({ type: LeftCanvasPanelType.None });
-      await Promise.resolve();
+      await new Promise(resolve => setTimeout(resolve, 0));
       expect(await firstValueFrom(annotationFiltersPanel.isActive$)).toEqual(false);
     });
   });
@@ -454,7 +454,7 @@ describe('NavigationToolbarButtonsConfig', () => {
       expect(await firstValueFrom(viewsPanel.isActive$)).toBe(true);
 
       leftCanvasPanelContext.set({ type: LeftCanvasPanelType.None });
-      await Promise.resolve();
+      await new Promise(resolve => setTimeout(resolve, 0));
       expect(await firstValueFrom(viewsPanel.isActive$)).toEqual(false);
     });
   });

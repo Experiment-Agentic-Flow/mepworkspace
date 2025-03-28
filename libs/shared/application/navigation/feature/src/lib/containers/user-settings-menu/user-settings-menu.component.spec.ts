@@ -214,7 +214,7 @@ describe('UserSettingsMenuComponent', () => {
 
     component.logout();
 
-    await Promise.resolve();
+    await new Promise(resolve => setTimeout(resolve, 0));
 
     expect(mockModalElement.classList.contains('sign-out-modal')).toBe(true);
   });

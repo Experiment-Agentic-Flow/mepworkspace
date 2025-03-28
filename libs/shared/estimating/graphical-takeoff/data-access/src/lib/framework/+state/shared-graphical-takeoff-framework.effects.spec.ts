@@ -173,15 +173,15 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
       ActiveCanvas.canvas = canvas;
 
       TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-      await Promise.resolve();
+      await new Promise(resolve => setTimeout(resolve, 0));
       expect(legendProcessor.refreshLegend).toHaveBeenCalledWith(undefined, [], canvas);
 
       loadedDrawing.set({ id: 'test-drawing-id' } as Drawing);
-      await Promise.resolve();
+      await new Promise(resolve => setTimeout(resolve, 0));
       expect(legendProcessor.refreshLegend).toHaveBeenCalledWith({ id: 'test-drawing-id' } as Drawing, [], canvas);
 
       loadedAnnotations.set([{ id: 'test-annotation-id' } as UngroupedAnnotation]);
-      await Promise.resolve();
+      await new Promise(resolve => setTimeout(resolve, 0));
       expect(legendProcessor.refreshLegend).toHaveBeenCalledWith(
         { id: 'test-drawing-id' } as Drawing,
         [{ id: 'test-annotation-id' }],
@@ -690,7 +690,7 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
           { id: 'group-id-1' } as AnnotationGroup,
           { id: 'group-id-2' } as AnnotationGroup,
         ]);
-        await Promise.resolve();
+        await new Promise(resolve => setTimeout(resolve, 0));
         expect(translocoService.translate).toHaveBeenCalledWith('drawings.drawingExportSuccess');
         expect(toastService.success).toHaveBeenCalled();
       });
@@ -712,7 +712,7 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
         expect(exportService.exportDrawingWithAnnotations).toHaveBeenCalledWith('testDrawing', [
           { id: 'testGroup' } as AnnotationGroup,
         ]);
-        await Promise.resolve();
+        await new Promise(resolve => setTimeout(resolve, 0));
         expect(translocoService.translate).toHaveBeenCalledWith('drawings.drawingExportError');
         expect(toastService.error).toHaveBeenCalled();
       });

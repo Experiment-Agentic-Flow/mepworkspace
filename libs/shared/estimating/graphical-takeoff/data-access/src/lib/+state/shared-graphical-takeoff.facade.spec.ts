@@ -668,7 +668,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
       expect(dispatchSpy).not.toHaveBeenCalledWith(
         SharedGraphicalTakeoffActions.setTakeoffInProgress({ takeoffInProgress: takeoff })
       );
-      await Promise.resolve();
+      await new Promise(resolve => setTimeout(resolve, 0));
 
       expect(dispatchSpy).toHaveBeenCalledWith(
         SharedGraphicalTakeoffActions.setCanvasTool({ canvasTool: { name: AnnotationGroupType.lengthTakeoff } })
@@ -702,7 +702,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
       expect(dispatchSpy).not.toHaveBeenCalledWith(
         SharedGraphicalTakeoffActions.setTakeoffInProgress({ takeoffInProgress: takeoff })
       );
-      await Promise.resolve();
+      await new Promise(resolve => setTimeout(resolve, 0));
 
       expect(dispatchSpy).not.toHaveBeenCalledWith(
         SharedGraphicalTakeoffActions.setCanvasTool({ canvasTool: { name: AnnotationGroupType.lengthTakeoff } })
