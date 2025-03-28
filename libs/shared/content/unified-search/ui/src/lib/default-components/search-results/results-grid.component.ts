@@ -192,14 +192,17 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     this.gridOptions.headerFilter = {
       allowSearch: true,
       visible: this.enableColumnFilter,
+      
+      
     };
     this.gridOptions.columns.forEach((column) => {
       if (column.allowFiltering === true) {
         column.headerFilter = {
+          
           dataSource: new CustomStore({
               key: "id",
               load: () => {
-                return this.getFilterCategoryItems(column.dataField).pipe(take(1)).toPromise();
+                return this.getFilterCategoryItems(column.filterKey).pipe(take(1)).toPromise();
               },
           })
         }
@@ -251,7 +254,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
             items = category.filterItems;
           }
         });
-        return items.map((item => ({text: item, value: null})));
+        return items.map((item => ({text: item, value: [], template: 'filterPanel'})));
       }))
   }
 
