@@ -309,7 +309,7 @@ export class SharedGraphicalTakeoffEffects implements OnInitEffects, OnDestroy {
         // only clear takeoff in progress if it is the one being saved because
         // other takeoffs may be modified during linking with estimating
         if (takeoffIds.includes(takeoffId)) {
-          this.sharedGraphicalTakeoffFacade.clearTakeoffInProgress();
+          this.sharedGraphicalTakeoffFacade.cancelRun(true);
         }
       });
   }
