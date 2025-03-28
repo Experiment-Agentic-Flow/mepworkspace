@@ -17,12 +17,15 @@ import {
 import { TranslocoService } from '@ngneat/transloco';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, combineLatest, Observable, Subject } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { filter, map, take, withLatestFrom } from 'rxjs/operators';
+import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { ResultsComponentConfig } from '../../models/results-component-config';
 import { ISearchResultsPanelComponent, PageChangeParams } from '../../models/results-panel-component';
 import { cloneDeep } from 'lodash';
+import { ResultFilterFacade } from '@hcworkspace/shared/content/unified-search/data-access';
+import { is } from 'date-fns/locale';
+import { FilterCategory } from '../../models/filter-category';
 
 @Component({
   selector: 'mep-content-search-results',
@@ -67,11 +70,13 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   private contentReadySubject = new BehaviorSubject<boolean>(false);
   private contentReady$ = this.contentReadySubject.asObservable();
   private readonly noDataText: '';
+  private readonly unsubscribe = new Subject<void>();
 
   constructor(
     private translocoService: TranslocoService,
     private viewContainerRef: ViewContainerRef,
-    private mepGridHelperService: MEPGridHelperService
+    private mepGridHelperService: MEPGridHelperService,
+    private resultFilterFacade: ResultFilterFacade
   ) {
     this.contentReady$
       .pipe(
@@ -92,7 +97,29 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     );
   }
 
+
+  customizeHeaderFilterData(options) {
+    var group = options.dataSource.group;
+   console.log('group', group);
+   options.dataSource.postProcess = (results) => {
+      results.push({
+        text: "Weekends",
+        value: [
+                ['OrderDay', "=", 0], 
+                "or", 
+              ['OrderDay', "=", 6]
+          ]
+      });
+          return results;
+    }
+
+   }
+
+    
+   
+
   ngOnInit(): void {
+   
     this.gridOptions = cloneDeep(this.config.gridOptions);
 
     this.gridDataSource = new DataSource(
@@ -166,6 +193,31 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
       allowSearch: true,
       visible: this.enableColumnFilter,
     };
+    this.gridOptions.columns.forEach((column) => {
+      if (column.allowFiltering === true) {
+        column.headerFilter = {
+          dataSource: (options) => {
+            var dataField = column.dataField;
+            options.dataSource.group = dataField;
+            options.dataSource.postProcess = (results) => {
+              return <any>this.getFilterCategory(dataField).pipe(take(1))
+              .toPromise()
+              .then(category => category.filterItems.map(item => ({text: item, value: null})));
+            };
+          }
+        }
+      }
+    });
+             
+                   
+                
+                
+             
+      
+             
+      
+     
+    
     this.gridOptions.stateStoring = { enabled: false };
     this.gridOptions.editing.allowUpdating = false;
     this.gridOptions.dataSource = this.gridDataSource;
@@ -197,6 +249,20 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
       this.results$.next({ data: [], pageNumber: 0, totalCount: 0 });
       this.gridDataSource.reload();
     }
+  }
+
+  getFilterCategory(dataField): Observable<any> {
+    return combineLatest([this.resultFilterFacade.filterCategories$, this.resultFilterFacade.isResultFiltersLoading$]).pipe(
+      filter(([filterCategories,isResultFiltersLoading]) => isResultFiltersLoading === true),
+      take(1),
+      map(([filterCategories]) => {         
+        filterCategories.forEach((category) => {
+          if (category.filterKey === dataField) {
+            return category;
+          }
+        });
+        return null;
+      }))
   }
 
   onRowDblClicked() {
@@ -274,5 +340,9 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     if (!this.showBeginYourSearchImage) {
       this.componentBusyChange.emit(isBusy);
     }
+  }
+
+  ngOnDestroy() {
+    this.unsubscribe.next();
   }
 }
