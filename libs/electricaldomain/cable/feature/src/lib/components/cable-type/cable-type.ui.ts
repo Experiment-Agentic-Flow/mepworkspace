@@ -22,12 +22,13 @@ export class CableTypeUi {
   cableTypeId$: Observable<number | undefined>;
   cableTypeIdOpts$ : Observable<CableTypeOptions | undefined>;
   description$ : string;
-  material$ : string | undefined;
+  material$ : string;
 
   constructor(private cableFacade: CableFacade) {
     this.cableTypeId$ = cableFacade.cableTypeId$;
     this.cableTypeIdOpts$ = cableFacade.fetchedCableTypeOptions$;
     this.description$ = '';
+    this.material$ = '';
     this.cableTypeId$.subscribe(cableTypeId => {
       this.cableTypeIdOpts$.subscribe(opts => {
         if (cableTypeId !== undefined && opts !== undefined) {
