@@ -255,7 +255,7 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
 
   //when the wbs cell gets focus or click the dropdown button
   initDropDown(evt: MouseEvent, wbsTypeId: string) {
-    // this set focus on  
+    // this set focus on dropdown input field and keep the items expanded
     this.focusIsInList = true;
     const input = document.getElementById('wbs' + wbsTypeId) as HTMLInputElement;
     if (input && !this.escKeyPressed) {
