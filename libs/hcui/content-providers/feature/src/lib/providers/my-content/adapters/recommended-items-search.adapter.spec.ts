@@ -8,6 +8,8 @@ import { StateService } from '../../../application-services/state.service';
 import { AnnotationViewModel } from '../models/annotation-view.model';
 import { RecommendedItemsSearchService } from '../services/recommended-items-search.service';
 import { RecommendedItemsSearchAdapter } from './recommended-items-search.adapter';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { mock } from 'node:test';
 
 describe('RecommendedItemsSearchAdapter', () => {
   let estimate: Estimate;
@@ -15,8 +17,8 @@ describe('RecommendedItemsSearchAdapter', () => {
   beforeEach(async () => {
     estimate = { id: '12345' } as Estimate;
 
-    const mockStateService = MockService(StateService, {
-      selectedEstimate$: of({ id: '12345' } as Estimate),
+    const mockEstimatesApi = MockService(EstimatesApi, {
+      selectedEstimate$: of(estimate),
     });
 
     const recommendedItemsSearchService = MockService(RecommendedItemsSearchService);
@@ -30,7 +32,7 @@ describe('RecommendedItemsSearchAdapter', () => {
       providers: [
         RecommendedItemsSearchAdapter,
         { provide: RecommendedItemsSearchService, useFactory: () => recommendedItemsSearchService },
-        { provide: StateService, useFactory: () => mockStateService },
+        { provide: EstimatesApi, useFactory: () => mockEstimatesApi },
         { provide: SharedGraphicalTakeoffApi, useValue: graphicalTakeoffApi },
       ],
     });
