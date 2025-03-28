@@ -1,4 +1,8 @@
 {
+    "window": {
+        "applyBtn": "Anwenden",
+        "applyingState": "Anwenden"
+    },
     "device": {
         "currentDevice": "Aktuelles Gerät",
         "on": "An",
@@ -42,5 +46,8 @@
     "overrideButtons": {
         "auto": "Automatisch",
         "manual": "Manuell"
+    },
+    "cableProtection": {
+        "isNotConnectedUpstream": "Es sind keine Schutzvorrichtungen verfügbar, da das Kabel nicht mit einer vorgelagerten Komponente verbunden ist."
     }
 }

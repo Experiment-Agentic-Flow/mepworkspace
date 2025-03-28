@@ -1,4 +1,8 @@
 {
+    "window": {
+        "applyBtn": "Apply",
+        "applyingState": "Applying"
+    },
     "device": {
         "currentDevice": "Current Device",
         "on": "On",
@@ -42,5 +46,8 @@
     "overrideButtons": {
         "auto": "Auto",
         "manual": "Manual"
+    },
+    "cableProtection": {
+        "isNotConnectedUpstream": "No protection devices are available because the cable is not connected to an upstream component."
     }
 }
