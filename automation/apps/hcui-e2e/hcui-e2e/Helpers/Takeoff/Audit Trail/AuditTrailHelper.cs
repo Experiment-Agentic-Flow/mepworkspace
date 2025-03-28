@@ -69,7 +69,6 @@ namespace hcui_e2e.Helpers.AuditTrail
     {
       if(graphical)
       _auditTrailPage.ClickAuditTrailLink();
-
       _auditTrailPage.ClickOnMultipleLineItem(noofLineItems);
       _auditTrailPage.ClickDuplicateButton();
       _auditTrailPage.EnterNameForNewWbsTag(data);

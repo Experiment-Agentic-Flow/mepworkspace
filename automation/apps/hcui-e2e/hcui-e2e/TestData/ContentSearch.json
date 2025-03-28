@@ -1809,17 +1809,17 @@
     "MeasureType": "",
     "NetPrice": "14.24",
     "Count": "2.00",
-    "Length": "86.48",
+    "Length": "71.86",
     "NoData": "Your Audit Trail is Currently Empty",
     "Origin": "Manual",
     "Price": "14.24",
     "PriceUnit": "1",
     "LaborUnit": "1",
     "Quantity": "2",
-    "TotalLabor": "7.221",
+    "TotalLabor": "6.130",
     "Size": "",
     "Source": "Trimble Assemblies",
-    "TotalPrice": "570.60",
+    "TotalPrice": "441.22",
     "Area": "new"
-  },
+  }
 ]

@@ -143,7 +143,11 @@ namespace hcui_e2e.Helpers.AssertHelper
       {
         AssertEqual("WBS", wbsTag, _auditTrailPage.ReturnTextForArea(lineItemRowIndex));
       }
-
+      if (necessaryToMultiDuplicate)
+      {
+        _auditTrailPage.ClickScrollBar(index);
+        _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
+      }
       AssertEqual("Price", estimateLineItemData.Price, _auditTrailPage.ReturnTextForPrice(lineItemRowIndex));
       AssertEqual("Discount Multiplier", estimateLineItemData.DiscountMultiplier, _auditTrailPage.ReturnTextForDiscountMultiplier(lineItemRowIndex));
       AssertEqual("Net Price", estimateLineItemData.NetPrice, _auditTrailPage.ReturnTextForNetPrice(lineItemRowIndex));

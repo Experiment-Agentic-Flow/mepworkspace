@@ -3,7 +3,6 @@ using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
 using System.Collections.Generic;
-using System.Threading;
 
 namespace hcui_e2e.Pages.AuditTrail
 {
