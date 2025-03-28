@@ -21,19 +21,19 @@ export class CableTypeUi {
 
   cableTypeId$: Observable<number | undefined>;
   cableTypeIdOpts$ : Observable<CableTypeOptions | undefined>;
-  description$ : string;
-  material$ : string;
+  description : string;
+  material : string;
 
   constructor(private cableFacade: CableFacade) {
     this.cableTypeId$ = cableFacade.cableTypeId$;
     this.cableTypeIdOpts$ = cableFacade.fetchedCableTypeOptions$;
-    this.description$ = '';
-    this.material$ = '';
+    this.description = '';
+    this.material = '';
     this.cableTypeId$.subscribe(cableTypeId => {
       this.cableTypeIdOpts$.subscribe(opts => {
         if (cableTypeId !== undefined && opts !== undefined) {
-          this.description$ = this.getCableTypeDescriptionText(cableTypeId, opts);
-          this.material$ = this.getCableTypeMaterialText(cableTypeId, opts);
+          this.description = this.getCableTypeDescriptionText(cableTypeId, opts);
+          this.material = this.getCableTypeMaterialText(cableTypeId, opts);
         }
       });
     });
