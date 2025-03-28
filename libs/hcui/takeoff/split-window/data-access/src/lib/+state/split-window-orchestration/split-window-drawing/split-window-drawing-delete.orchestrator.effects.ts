@@ -26,4 +26,13 @@ export class SplitWindowDrawingDeleteOrchestratorEffects {
       })
     )
   );
+
+  broadcastDeleteAnnotationGroupsByItemIdsFromTypicalSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SplitWindowBroadcastActions.broadcastDeleteAnnotationGroupsByItemIdsFromTypicalSuccess),
+      map((action) => {
+        return AnnotationCommands.syncDeleteAnnotationGroupsByItemIdsFromTypicalSuccess(action.payload);
+      })
+    )
+  );
 }
