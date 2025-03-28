@@ -56,3 +56,10 @@
 <ng-template #unableLoadDataTemplate>
   <mep-data-load-error></mep-data-load-error>
 </ng-template>
+
+<mep-results-grid-filter-panel
+  [visible]="showFilterPanel"
+  [position]="filterPanelPosition"
+  [dataField]="filterPanelDataField"
+></mep-results-grid-filter-panel>
+
