@@ -202,7 +202,7 @@ import { CostItem } from '../../data/CostItem';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 
-import { EstimateWbsItemsCrud } from './estimate-wbsitems-crud';
+import { EstimateWbsItemsChange } from './estimate-wbsitems-change';
 
 export enum PtbItemNames {
   estimateInfo = "estimateInfo",
@@ -417,7 +417,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   isCanvasTabOpening = false;
   takeoffQuantityChange: TakeoffQuantityChange;
   estimateCommands: EstimateCommands;
-  estimateWbsItemsCrud: EstimateWbsItemsCrud;
+  estimateWbsItemsCrud: EstimateWbsItemsChange;
 
   constructor(
     public router: Router,
@@ -1123,7 +1123,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   ngOnInit() {
-    this.estimateWbsItemsCrud = new EstimateWbsItemsCrud(this.translation, this.changeHelper, this.estimateDataAccess, this.snackbarService);
+    this.estimateWbsItemsCrud = new EstimateWbsItemsChange(this.translation, this.changeHelper, this.estimateDataAccess, this.snackbarService);
 
     this.costLibraryFacade.allCostlibraries$.pipe(takeUntil(this.unsubscribe)).subscribe((costLibraries) => {
       this.costLibraries = costLibraries

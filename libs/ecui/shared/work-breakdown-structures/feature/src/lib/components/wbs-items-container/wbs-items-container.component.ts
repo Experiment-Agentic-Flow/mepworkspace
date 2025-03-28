@@ -19,7 +19,7 @@ export class WbsItemsContainerComponent {
   @Input() wbsTypes: WbsType[];
 
   public wbsItemRow: EditingWbsRow;
-  @Input('wbsItemRow') set setLevel(value: EditingWbsRow) {
+  @Input('wbsItemRow') set setWbsItemRow(value: EditingWbsRow) {
     if (value != undefined) {
       this.wbsItemRow = value;
     }

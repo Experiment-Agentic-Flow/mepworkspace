@@ -59,7 +59,15 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   static readonly constRouter = 'WBS Items';
 
   wbsTypeClient = WbsTypeClients.system;
-  @Input() wbsTypes: WbsType[];
+  wbsTypes: WbsType[] = [];
+
+  @Input("wbsTypes") set setWbsTypes(value: WbsType[]) {
+    this.wbsTypes = value ?? [];
+    if (this.wbsTypes.length) {
+      this.wbsTypeClient = this.wbsTypes[0].wbsTypeClient;
+    }
+  }
+
   @Input() queryWbsItemsInUse: (ids: string[]) => Observable<boolean>;
 
   private unsubscribe = new Subject<void>();
@@ -204,10 +212,6 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   }
 
   ngOnInit() {
-    if (this.wbsTypes.length > 0) {
-      this.wbsTypeClient = this.wbsTypes[0].wbsTypeClient;
-    }
-
     const element = this.wbsRow.codeInput?.input.nativeElement;
     if (element) {
       this.wbsRow.nameLogic.errorCode = '';
