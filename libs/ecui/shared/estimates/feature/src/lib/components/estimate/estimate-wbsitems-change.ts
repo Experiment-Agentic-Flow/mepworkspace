@@ -15,7 +15,7 @@ import {
 } from '@hcworkspace/ecui/ui-common';
 import { EstimateChangeHelper } from './helpers/EstimateChangeHelper';
 
-export class EstimateWbsItemsCrud {
+export class EstimateWbsItemsChange {
   constructor(
     private translation: TranslocoService,
     private changeHelper: EstimateChangeHelper,
@@ -123,6 +123,6 @@ export class EstimateWbsItemsCrud {
     messageType = SnackbarEntryMessageType.Success,
     actionType = SnackbarEntryActionType.None
   ) {
-    this._snackbarService.show(EstimateWbsItemsCrud.name, messageType, messageId, actionType);
+    this._snackbarService.show(EstimateWbsItemsChange.name, messageType, messageId, actionType);
   }
 }

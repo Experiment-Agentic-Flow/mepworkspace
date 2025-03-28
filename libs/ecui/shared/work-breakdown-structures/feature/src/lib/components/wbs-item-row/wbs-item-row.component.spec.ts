@@ -4,9 +4,6 @@ import { FormsModule } from '@angular/forms';
 import { StoreModule, Store } from '@ngrx/store';
 import { HttpClientModule } from '@angular/common/http';
 import { of } from 'rxjs';
-import {
-  CostLibraryItemService, CostLibraryService
-} from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { WbsItemRowComponent } from './wbs-item-row.component';
 import { WbsItemsContainerComponent } from '../wbs-items-container/wbs-items-container.component';
 import { WbsSettingsComponent } from '../wbs-settings/wbs-settings.component';
@@ -27,8 +24,8 @@ import { WbsLoadSaveService, WbsLoadSaveServiceStub } from '@hcworkspace/ecui/sh
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 
 describe('WbsItemsRowComponent', () => {
-  const wbsHierarchy = WbsHierarchy.createSimpleHierarchy("test", 1);    
-  
+  let wbsHierarchy: WbsHierarchy;    
+  let wbsItem: WbsItem;
   let component: WbsItemRowComponent;
   let fixture: ComponentFixture<WbsItemRowComponent>;
 
@@ -38,20 +35,6 @@ describe('WbsItemsRowComponent', () => {
     }
   };
   beforeEach(async() => {
-    const libraryItemsFacadeStub: CostLibraryItemService = <any>{
-      checkWbsIsInUse() {}
-    };
-
-    const costLibraryServiceStub: CostLibraryService = <any>{
-      checkWbsIsInUse() { return of(false)}
-    };
-
-    const estimateServiceStub = <any>{
-      get() { return of([]); }
-    }
-    const estimateTotalsServiceStub = <any>{
-
-    }
     await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
@@ -77,10 +60,7 @@ describe('WbsItemsRowComponent', () => {
       providers: [
         { provide: Store },
         WbsLoadSaveServiceStub.provide(),        
-        { provide: CostLibraryItemService, useFactory: () => libraryItemsFacadeStub },
-        { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
-        { provide: CostLibraryItemService, useFactory: () => libraryItemsFacadeStub },
       ]
     }).compileComponents();
   });
@@ -88,12 +68,17 @@ describe('WbsItemsRowComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(WbsItemRowComponent);
     component = fixture.componentInstance;
-    let wbsItem = wbsHierarchy.wbsTypes[0].wbsItems[0];
+    
+    wbsHierarchy = WbsHierarchy.createSimpleHierarchy("test", 1);      
+    
+    component.wbsTypes = wbsHierarchy.wbsTypes;
+
+    wbsItem = wbsHierarchy.wbsTypes[0].wbsItems[0];
+
     let wbsRow = new EditingWbsRow(wbsItem);
 
     component.setWbsItemRow = null;
     component.setWbsItemRow = wbsRow;
-    component.wbsTypes = wbsHierarchy.wbsTypes;
 
     fixture.detectChanges();
   });
@@ -149,7 +134,6 @@ describe('WbsItemsRowComponent', () => {
 
 
   it('should wbsItemCreateSucceeded', () => {
-    let wbsItem = wbsHierarchy.wbsTypes[0].wbsItems[0];
     wbsItem.id = "1";
     let wbsRow = new EditingWbsRow(wbsItem);
     component.wbsRow = wbsRow;
@@ -181,8 +165,6 @@ describe('WbsItemsRowComponent', () => {
 
 
   it('should wbsItemCreated$', () => {
-    let wbsItem = wbsHierarchy.wbsTypes[0].wbsItems[0];
-
     wbsItem.id = "1";
     let wbsRow = new EditingWbsRow(wbsItem);
     const spy = spyOn(component, 'wbsItemCreateSucceeded').and.callThrough();
@@ -194,8 +176,6 @@ describe('WbsItemsRowComponent', () => {
   });
 
   it('should wbsItemCreateFailed$', () => {
-
-    let wbsItem = wbsHierarchy.wbsTypes[0].wbsItems[0];
     wbsItem.id = "1";
     let wbsRow = new EditingWbsRow(wbsItem);
     const spy = spyOn(component.wbsLoadSave, 'clearCreateWbsItemFailed').and.callThrough();
@@ -208,8 +188,6 @@ describe('WbsItemsRowComponent', () => {
   });
 
   it('should wbsItemUpdated$', () => {
-
-    let wbsItem = wbsHierarchy.wbsTypes[0].wbsItems[0];
     wbsItem.id = "1";
     let wbsRow = new EditingWbsRow(wbsItem);
     const spy = spyOn(component, 'wbsItemUpdateSucceeded').and.callThrough();
@@ -221,8 +199,6 @@ describe('WbsItemsRowComponent', () => {
   });
 
   it('should wbsItemUpdateFailed$', () => {
-
-    let wbsItem = wbsHierarchy.wbsTypes[0].wbsItems[0];
     wbsItem.id = "1";
     let wbsRow = new EditingWbsRow(wbsItem);
     const spy = spyOn(component.wbsLoadSave, 'clearUpdateWbsItemFailed').and.callThrough();
@@ -235,7 +211,6 @@ describe('WbsItemsRowComponent', () => {
   });  
 
   it('should wbsItemDeleteFailed$', () => {
-    let wbsItem = wbsHierarchy.wbsTypes[0].wbsItems[0];
     wbsItem.id = "1";
     let wbsRow = new EditingWbsRow(wbsItem);
     const spy = spyOn(component.wbsLoadSave, 'clearDeleteWbsItemFailed').and.callThrough();
@@ -248,8 +223,8 @@ describe('WbsItemsRowComponent', () => {
   });  
 
   it('should wbsItemDeleted$', () => {
-    let wbsType = wbsHierarchy.wbsTypes[0];
-    let wbsItem = wbsType.wbsItems[0];
+    let wbsType = wbsItem.wbsType;
+    
     let wbsRow = new EditingWbsRow(wbsItem);
     const spy = spyOn(component.wbsLoadSave, 'clearDeletedWbsItem').and.callThrough();
     component.wbsRow = wbsRow;
@@ -302,7 +277,7 @@ describe('WbsItemsRowComponent', () => {
     component.onExpandOrCollapseClick();
     fixture.detectChanges();
 
-    component.wbsRow.editingWbsRowParent = new EditingWbsRow(wbsHierarchy.wbsTypes[0].wbsItems[0]);
+    component.wbsRow.editingWbsRowParent = new EditingWbsRow(wbsItem);
     component.wbsRow.editingWbsRowParent.children = [];
     const siblings = component.getSiblingWbses;
     component.wbsRowItem = undefined;
@@ -333,7 +308,7 @@ describe('WbsItemsRowComponent', () => {
   it('it should validate code and description empty', () => {
     component.wbsRow.codeLogic.value = '';
     component.wbsRow.nameLogic.value = '';
-    component.wbsRow.wbs = wbsHierarchy.wbsTypes[0].wbsItems[0];
+    component.wbsRow.wbs = wbsItem;
     component.wbsRow.wbs.id = "notblank"
     component.checkCodeAndDescriptionEmpty();
     expect(component.wbsRow.nameLogic.errorCode).toBeTruthy();
@@ -342,6 +317,7 @@ describe('WbsItemsRowComponent', () => {
 
   it('on tab add child event', () => {
     const wbsHierarchy = WbsHierarchy.createSimpleHierarchy("test", 2);
+    const wbsItem = wbsHierarchy.wbsTypes[0].wbsItems[0];    
     component.wbsTypes = wbsHierarchy.wbsTypes;
 
     component.wbsRow.isNewWbsRow = true;    
@@ -356,11 +332,11 @@ describe('WbsItemsRowComponent', () => {
     expect(component.addChildLevels).toBeTruthy();
     fixture.detectChanges();
 
-    component.wbsRow.wbs = wbsHierarchy.wbsTypes[0].wbsItems[0];
+    component.wbsRow.wbs = wbsItem;
     component.wbsRow.wbs.id = '1';
     component.wbsRow.levelNumber = 0;
     component.wbsRow.codeLogic.setInitialValue('001');
-    const wbs = new EditingWbsRow(wbsHierarchy.wbsTypes[1].wbsItems[0]);
+    const wbs = new EditingWbsRow(wbsItem);
     wbs.wbs.name = 'wbs1';
     wbs.wbs.id = '01';
     wbs.wbs.code = '001';
@@ -399,7 +375,7 @@ describe('WbsItemsRowComponent', () => {
   });
 
   it(' should validate name blur', () => {
-    const wbsRow = new EditingWbsRow(new WbsItem());
+    const wbsRow = new EditingWbsRow(wbsItem);
     wbsRow.wbs.id = '2';
     wbsRow.nameLogic.setInitialValue('1');
 
@@ -413,7 +389,7 @@ describe('WbsItemsRowComponent', () => {
   });
 
   it(' should validate code blur', () => {
-    const wbsRow = new EditingWbsRow(new WbsItem());
+    const wbsRow = new EditingWbsRow(wbsItem);
     wbsRow.wbs.id = '2';
     wbsRow.codeLogic.setInitialValue('1');
 
@@ -429,11 +405,11 @@ describe('WbsItemsRowComponent', () => {
   });
 
   it(' should validate unit blur', () => {
-    const wbsRow = new EditingWbsRow(new WbsItem());
+    const wbsRow = new EditingWbsRow(wbsItem);
     wbsRow.wbs.id = '2';
     wbsRow.unitLogic.setInitialValue('1');
 
-    component.wbsRow.wbs = new WbsItem();
+    component.wbsRow.wbs = wbsItem;
     component.wbsRow.wbs.id = '1';
     component.wbsRow.unitLogic.setInitialValue('1       ');
 
@@ -445,12 +421,11 @@ describe('WbsItemsRowComponent', () => {
   });
 
   it(' should validate keyQuantityType blur', () => {
-    const wbsRow = new EditingWbsRow(new WbsItem());
-    wbsRow.wbs = new WbsItem();
+    const wbsRow = new EditingWbsRow(wbsItem);
     wbsRow.wbs.id = '2';
     wbsRow.keyQuantityTypeLogic.setInitialValue('1');
 
-    component.wbsRow.wbs = new WbsItem();
+    component.wbsRow.wbs = wbsItem;
     component.wbsRow.wbs.id = '1';
     component.wbsRow.keyQuantityTypeLogic.setInitialValue('1       ');
 
@@ -462,6 +437,7 @@ describe('WbsItemsRowComponent', () => {
   });
 
   it('should show delete confirmation model for system level wbs', () => {
+    component.queryWbsItemsInUse = () => { return of(false)};    
     component.moreClicked(MoreKeys.Duplicate);
     component.wbsRow.wbs = new WbsItem();
     component.wbsRow.wbs.id = '1';
@@ -470,15 +446,14 @@ describe('WbsItemsRowComponent', () => {
 
     // const elem1 = document.getElementById('wbsItemsDeleteConfirmModal') as HTMLElement;
     // expect(elem1).toBeFalsy;
-    const service = TestBed.inject(CostLibraryService);
-    const checkWbsIsInUse = spyOn(service, 'checkWbsIsInUse').withArgs([component.wbsRow].map(wbs => wbs.wbs.id));
+    const queryWbsItemsInUse = spyOn(component, 'queryWbsItemsInUse').withArgs([component.wbsRow].map(wbs => wbs.wbs.id));
     spyOn(component.wbsItemsCantDeleteModal, 'show');
-    checkWbsIsInUse.and.returnValue(of(true) as any);
+    queryWbsItemsInUse.and.returnValue(of(true) as any);
 
     component.moreClicked(MoreKeys.Delete);
     expect(component.wbsItemsCantDeleteModal.show).toHaveBeenCalled();
 
-    checkWbsIsInUse.and.returnValue(of(false) as any);
+    queryWbsItemsInUse.and.returnValue(of(false) as any);
     spyOn(component.wbsItemsDeleteConfirmModal, 'show');
 
     component.moreClicked(MoreKeys.Delete);
@@ -500,12 +475,13 @@ describe('WbsItemsRowComponent', () => {
   });
 
   it('should show delete confirmation model for estimate level wbs', () => {
-    const wbsHierarchy = WbsHierarchy.createSimpleHierarchy("test", 1);
+    component.queryWbsItemsInUse = () => { return of(false)};
+
     component.wbsRow = new EditingWbsRow(new WbsItem());
     component.wbsRow.nameLogic.setInitialValue('wbs1');
     component.queryWbsItemsInUse = (ids: string[]) => { return of(true) };
     
-    component.wbsRow.wbs = wbsHierarchy.wbsTypes[0].wbsItems[0];
+    component.wbsRow.wbs = wbsItem;
 
     component.wbsTypeClient = WbsTypeClients.estimate;
 
@@ -682,13 +658,13 @@ describe('WbsItemsRowComponent', () => {
   });
 
   it('Should delete wbs', () => {
-    const wbsHierarchy = WbsHierarchy.createSimpleHierarchy("test", 2);    
-    component.wbsRow = new EditingWbsRow(wbsHierarchy.wbsTypes[1].wbsItems[0]);
+    const wbsHierarchy = WbsHierarchy.createSimpleHierarchy("test", 2);   
+    component.wbsRow = new EditingWbsRow(wbsItem);
 
     component.wbsRow.nameLogic.setInitialValue('wbs1');
     component.parentWbsRows = new Array();
     component.parentWbsRows.push(component.wbsRow);
-    const wbs = new EditingWbsRow(wbsHierarchy.wbsTypes[0].wbsItems[0]);
+    const wbs = new EditingWbsRow(wbsItem);
     wbs.wbs.id = '001';
     component.parentWbsRows.push(wbs);
     component.allWbsRows = component.parentWbsRows;
@@ -866,11 +842,10 @@ describe('WbsItemsRowComponent', () => {
   });
 
   it('Should call wbs service delete once user confirm to delete in popup', () => {
-    const wbsHierarchy = WbsHierarchy.createSimpleHierarchy("test", 1);
     component.wbsRow = new EditingWbsRow(new WbsItem());
     component.wbsRow.nameLogic.setInitialValue('wbs1');
 
-    component.wbsRow.wbs = wbsHierarchy.wbsTypes[0].wbsItems[0];
+    component.wbsRow.wbs = wbsItem;
     component.wbsRow.editingWbsRowParent = null;
 
     component.wbsTypeClient = WbsTypeClients.estimate;
