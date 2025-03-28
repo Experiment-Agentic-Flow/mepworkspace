@@ -9,9 +9,9 @@ import {
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { Observable, of } from 'rxjs';
 import { map, mergeMap, toArray } from 'rxjs/operators';
-import { StateService } from '../../../application-services/state.service';
 import { AnnotationViewModel } from '../models/annotation-view.model';
 import { RecommendedItemsSearchService } from '../services/recommended-items-search.service';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Injectable({ providedIn: 'root' })
 export class RecommendedItemsSearchAdapter implements ContentSearchAdapter {
@@ -25,10 +25,10 @@ export class RecommendedItemsSearchAdapter implements ContentSearchAdapter {
 
   constructor(
     private recommendedItemsSearchService: RecommendedItemsSearchService,
-    private stateService: StateService,
-    private graphicalTakeoffApi: SharedGraphicalTakeoffApi
+    private graphicalTakeoffApi: SharedGraphicalTakeoffApi,
+    private estimatesApi: EstimatesApi
   ) {
-    this.stateService.selectedEstimate$.pipe(takeUntilDestroyed()).subscribe((selectedEstimate) => {
+    this.estimatesApi.selectedEstimate$.pipe(takeUntilDestroyed()).subscribe((selectedEstimate) => {
       if (selectedEstimate) {
         this.selectedEstimateId = selectedEstimate.id;
       }

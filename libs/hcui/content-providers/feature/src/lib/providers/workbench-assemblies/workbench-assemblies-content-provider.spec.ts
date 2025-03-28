@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of, throwError } from 'rxjs';
@@ -25,7 +25,9 @@ describe('WorkbenchAssembliesContentProvider', () => {
   let estimatesApi: EstimatesApi;
   let laborHelperService: LaborHelperService;
 
-  estimatesApi = MockService(EstimatesApi);
+  estimatesApi = MockService(EstimatesApi, {
+    laborUnits$: of(LaborUnits.TrimbleLabor),
+  });;
   laborHelperService = MockService(LaborHelperService);
   estimatesApi.selectedEstimate$ = of({
     id: '1111',
@@ -54,10 +56,6 @@ describe('WorkbenchAssembliesContentProvider', () => {
     laborUnits$ = new BehaviorSubject(LaborUnits.TrimbleLabor);
     featureAssemblyItemsEnhancemfent$ = new BehaviorSubject(false);
 
-    const stateServiceStub = MockService(StateService, {
-      laborUnits$: laborUnits$.asObservable(),
-    });
-
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -73,7 +71,6 @@ describe('WorkbenchAssembliesContentProvider', () => {
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: AssemblyLibrarySearchService, useFactory: () => assemblyLibrarySearchService },
         { provide: MepToastService, useFactory: () => MockService(MepToastService) },
-        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: LaborHelperService, useValue: laborHelperService },
       ],
@@ -584,12 +581,15 @@ describe('WorkbenchAssembliesContentProvider', () => {
         { laborUnits: LaborUnits.NECADifficult, expectedLaborHours: 4 },
         { laborUnits: LaborUnits.NECAVeryDifficult, expectedLaborHours: 5 },
       ].forEach((testCase) => {
-        it('should assign right labor hours for selected labor units', (done) => {
+        it('should assign right labor hours for selected labor units ' + testCase.laborUnits, fakeAsync((done) => {
           const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
           spyOn(assemblyLibrarySearchService, 'getAssemblyDetails')
             .withArgs('42336')
             .and.returnValue(of(assemblyDetails));
-          laborUnits$.next(testCase.laborUnits);
+
+          const estimatesApi = TestBed.inject(EstimatesApi);
+          estimatesApi.laborUnits$ = of(testCase.laborUnits);
+          tick();
 
           subject.getContentDetails('42336').subscribe((assemblyDetail) => {
             expect(assemblyDetail.children).toEqual(
@@ -601,7 +601,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
             );
             done();
           });
-        });
+        }));
       });
 
       it('should assign right labor hours for custom item ', (done) => {
