@@ -46,6 +46,9 @@ import {
   editDrawingName,
   editDrawingNameError,
   editDrawingNameSuccess,
+  editDrawingNumberText,
+  editDrawingNumberTextError,
+  editDrawingNumberTextSuccess,
   editDrawingOrder,
   editDrawingOrderError,
   editDrawingOrderSuccess,
@@ -309,6 +312,23 @@ export class DrawingsEffects implements OnInitEffects {
           catchError((err) => {
             this.toastService.error(this.translocoService.translate('drawings.editDrawingName') + newName);
             return of(editDrawingNameError({ drawingId, oldName }));
+          })
+        );
+      })
+    )
+  );
+
+  editDrawingNumberText$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(editDrawingNumberText),
+      concatMap(({ drawingId, newNumberText, oldNumberText }) => {
+        return this.drawingService.updateDrawingNumberText(drawingId, newNumberText).pipe(
+          map(() => editDrawingNumberTextSuccess()),
+          catchError(() => {
+            this.toastService.error(this.translocoService.translate('drawings.editDrawingNumberTextUpdateError', {
+              numberText: newNumberText,
+            }));
+            return of(editDrawingNumberTextError({ drawingId, oldNumberText }));
           })
         );
       })
