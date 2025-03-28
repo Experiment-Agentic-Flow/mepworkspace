@@ -5,9 +5,6 @@ import { StoreModule, Store } from '@ngrx/store';
 import { HttpClientModule } from '@angular/common/http';
 import { of } from 'rxjs';
 import {
-  CostLibraryConfig
-} from '@hcworkspace/ecui/shared/cost-library/data-access';
-import {
   CostLibraryItemService, CostLibraryService
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { WbsItemRowComponent } from './wbs-item-row.component';
@@ -21,9 +18,6 @@ import { ElementRef } from '@angular/core';
 import { EditingWbsRow } from '../../../../../data-access/src/lib/models/wbs-model';
 import { WbsItem, WbsType, WbsHierarchy } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsTypeClients } from '../../../../../data-access/src/lib/models/dto/wbstype';
-import { MEPEstimateDto, SharedEstimateService, EstimateService, EstimateTotalsService } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { Estimate, EstimateDataAccess, EstimateDataSource, WbsHierarchy as WbsHierarchyEstimate, WbsType as WbsTypeEstimate, WbsItem as EstimateWbsItem, EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
-import { EstimatesConfig } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { TextInputComponent, MoreKeys, KeyboardEventKey, TextInputLogic, MoreMenuComponent, TextInputErrorComponent, BsSimpleModalComponent, BsConfirmModalComponent, PrimaryButtonComponent, SuggestionSelection, UnitSearchType, NameSearchType } from '@hcworkspace/ecui/ui-common';
 import { MockComponent } from 'ng-mocks';
 import { UnitDto } from "@hcworkspace/ecui/shared/units/data-access";
@@ -33,9 +27,10 @@ import { WbsLoadSaveService, WbsLoadSaveServiceStub } from '@hcworkspace/ecui/sh
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 
 describe('WbsItemsRowComponent', () => {
+  const wbsHierarchy = WbsHierarchy.createSimpleHierarchy("test", 1);    
+  
   let component: WbsItemRowComponent;
   let fixture: ComponentFixture<WbsItemRowComponent>;
-  let estimate: Estimate;
 
   const unitRepositoryStub = <any>{
     getUnits: () => {
@@ -48,7 +43,7 @@ describe('WbsItemsRowComponent', () => {
     };
 
     const costLibraryServiceStub: CostLibraryService = <any>{
-      checkWbsIsInUse() {}
+      checkWbsIsInUse() { return of(false)}
     };
 
     const estimateServiceStub = <any>{
@@ -84,11 +79,8 @@ describe('WbsItemsRowComponent', () => {
         WbsLoadSaveServiceStub.provide(),        
         { provide: CostLibraryItemService, useFactory: () => libraryItemsFacadeStub },
         { provide: CostLibraryService, useFactory: () => costLibraryServiceStub },
-        { provide: EstimatesConfig, useValue: {} },
         { provide: UnitRepository, useFactory: () => unitRepositoryStub },
         { provide: CostLibraryItemService, useFactory: () => libraryItemsFacadeStub },
-        { provide: EstimateService, useFactory: () => estimateServiceStub },
-        { provide: EstimateTotalsService, useFactory: () => estimateTotalsServiceStub}
       ]
     }).compileComponents();
   });
@@ -96,11 +88,12 @@ describe('WbsItemsRowComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(WbsItemRowComponent);
     component = fixture.componentInstance;
-    let wbsItem = new WbsItem();
+    let wbsItem = wbsHierarchy.wbsTypes[0].wbsItems[0];
     let wbsRow = new EditingWbsRow(wbsItem);
 
-    component.setWbs = null;
-    component.setWbs = wbsRow;
+    component.setWbsItemRow = null;
+    component.setWbsItemRow = wbsRow;
+    component.wbsTypes = wbsHierarchy.wbsTypes;
 
     fixture.detectChanges();
   });
@@ -114,7 +107,7 @@ describe('WbsItemsRowComponent', () => {
     component.setTextCode = new TextInputComponent(null);
     component.setTextName = new TextInputComponent(null);
     const wbsLoadSaveStub = TestBed.inject(WbsLoadSaveService);
-    const wbs = new WbsItem();
+    const wbs = wbsHierarchy.wbsTypes[0].wbsItems[0];
     wbs.name = 'wbs1';
     wbs.id = '01';
     wbs.code = '001';
@@ -123,7 +116,7 @@ describe('WbsItemsRowComponent', () => {
     component.setTextName = new TextInputComponent(null);
 
     component.wbsRow = new EditingWbsRow(wbs);
-    component.wbsRow.wbs = new WbsItem();
+    component.wbsRow.wbs = wbsHierarchy.wbsTypes[0].wbsItems[0];
     component.wbsRow.nameLogic.setInitialValue('wbs1');
     component.wbsRow.codeLogic.setInitialValue('001');
     component.wbsRow.lastFocusElement = ({ relatedTarget: new EventTarget() } as FocusEvent).relatedTarget as HTMLElement;
@@ -146,26 +139,17 @@ describe('WbsItemsRowComponent', () => {
 
     spyOnProperty(wbsLoadSaveStub, 'wbsItemUpdated$', 'get').and.returnValue(of({wbsItem: wbs, patch: new JsonPatch()}) as any);
 
-    const sharedEstimateService = TestBed.inject(SharedEstimateService);
-    const estimate = new Estimate('1', 'Test Est');
-    spyOnProperty(sharedEstimateService, 'sharedEstimate$', 'get').and.returnValue(of(estimate) as any);
-
-    // const mepEstimate = new MEPEstimateDto();
-    // spyOnProperty(sharedEstimateService, 'mepEstimate$', 'get').and.returnValue(of(mepEstimate));
-
     component.wbsRow.codeInput = new TextInputComponent(null);
     component.wbsRow.codeInput.input = { nativeElement: document.createElement('input') as HTMLElement } as ElementRef;
     
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
-    expect(component.wbsRow.estimate).toBe(estimate);
-    //expect(component.mepEstimate).toBe(mepEstimate);
     expect(component.wbsRow.codeInput.input.nativeElement.focus).toBeTruthy();
   });
 
 
   it('should wbsItemCreateSucceeded', () => {
-    let wbsItem = new WbsItem();
+    let wbsItem = wbsHierarchy.wbsTypes[0].wbsItems[0];
     wbsItem.id = "1";
     let wbsRow = new EditingWbsRow(wbsItem);
     component.wbsRow = wbsRow;
@@ -197,7 +181,8 @@ describe('WbsItemsRowComponent', () => {
 
 
   it('should wbsItemCreated$', () => {
-    let wbsItem = new WbsItem();
+    let wbsItem = wbsHierarchy.wbsTypes[0].wbsItems[0];
+
     wbsItem.id = "1";
     let wbsRow = new EditingWbsRow(wbsItem);
     const spy = spyOn(component, 'wbsItemCreateSucceeded').and.callThrough();
@@ -209,7 +194,8 @@ describe('WbsItemsRowComponent', () => {
   });
 
   it('should wbsItemCreateFailed$', () => {
-    let wbsItem = new WbsItem();
+
+    let wbsItem = wbsHierarchy.wbsTypes[0].wbsItems[0];
     wbsItem.id = "1";
     let wbsRow = new EditingWbsRow(wbsItem);
     const spy = spyOn(component.wbsLoadSave, 'clearCreateWbsItemFailed').and.callThrough();
@@ -222,7 +208,8 @@ describe('WbsItemsRowComponent', () => {
   });
 
   it('should wbsItemUpdated$', () => {
-    let wbsItem = new WbsItem();
+
+    let wbsItem = wbsHierarchy.wbsTypes[0].wbsItems[0];
     wbsItem.id = "1";
     let wbsRow = new EditingWbsRow(wbsItem);
     const spy = spyOn(component, 'wbsItemUpdateSucceeded').and.callThrough();
@@ -234,7 +221,8 @@ describe('WbsItemsRowComponent', () => {
   });
 
   it('should wbsItemUpdateFailed$', () => {
-    let wbsItem = new WbsItem();
+
+    let wbsItem = wbsHierarchy.wbsTypes[0].wbsItems[0];
     wbsItem.id = "1";
     let wbsRow = new EditingWbsRow(wbsItem);
     const spy = spyOn(component.wbsLoadSave, 'clearUpdateWbsItemFailed').and.callThrough();
@@ -247,7 +235,7 @@ describe('WbsItemsRowComponent', () => {
   });  
 
   it('should wbsItemDeleteFailed$', () => {
-    let wbsItem = new WbsItem();
+    let wbsItem = wbsHierarchy.wbsTypes[0].wbsItems[0];
     wbsItem.id = "1";
     let wbsRow = new EditingWbsRow(wbsItem);
     const spy = spyOn(component.wbsLoadSave, 'clearDeleteWbsItemFailed').and.callThrough();
@@ -260,7 +248,6 @@ describe('WbsItemsRowComponent', () => {
   });  
 
   it('should wbsItemDeleted$', () => {
-    let wbsHierarchy = WbsHierarchy.createSimpleHierarchy("test");
     let wbsType = wbsHierarchy.wbsTypes[0];
     let wbsItem = wbsType.wbsItems[0];
     let wbsRow = new EditingWbsRow(wbsItem);
@@ -315,7 +302,7 @@ describe('WbsItemsRowComponent', () => {
     component.onExpandOrCollapseClick();
     fixture.detectChanges();
 
-    component.wbsRow.editingWbsRowParent = new EditingWbsRow(new WbsItem());
+    component.wbsRow.editingWbsRowParent = new EditingWbsRow(wbsHierarchy.wbsTypes[0].wbsItems[0]);
     component.wbsRow.editingWbsRowParent.children = [];
     const siblings = component.getSiblingWbses;
     component.wbsRowItem = undefined;
@@ -346,7 +333,7 @@ describe('WbsItemsRowComponent', () => {
   it('it should validate code and description empty', () => {
     component.wbsRow.codeLogic.value = '';
     component.wbsRow.nameLogic.value = '';
-    component.wbsRow.wbs = new WbsItem();
+    component.wbsRow.wbs = wbsHierarchy.wbsTypes[0].wbsItems[0];
     component.wbsRow.wbs.id = "notblank"
     component.checkCodeAndDescriptionEmpty();
     expect(component.wbsRow.nameLogic.errorCode).toBeTruthy();
@@ -354,14 +341,8 @@ describe('WbsItemsRowComponent', () => {
   });
 
   it('on tab add child event', () => {
-    const wbsType = new WbsType();
-    wbsType.id = "1";
-    wbsType.code = "001";
-    wbsType.name = "wbs";
-
-    wbsType.wbsHierarchyId = 'wbs1';
-    wbsType.order = 1;
-    component.wbsTypes = [ wbsType ];
+    const wbsHierarchy = WbsHierarchy.createSimpleHierarchy("test", 2);
+    component.wbsTypes = wbsHierarchy.wbsTypes;
 
     component.wbsRow.isNewWbsRow = true;    
 
@@ -375,11 +356,11 @@ describe('WbsItemsRowComponent', () => {
     expect(component.addChildLevels).toBeTruthy();
     fixture.detectChanges();
 
-    component.wbsRow.wbs = new WbsItem();
+    component.wbsRow.wbs = wbsHierarchy.wbsTypes[0].wbsItems[0];
     component.wbsRow.wbs.id = '1';
     component.wbsRow.levelNumber = 0;
     component.wbsRow.codeLogic.setInitialValue('001');
-    const wbs = new EditingWbsRow(new WbsItem());
+    const wbs = new EditingWbsRow(wbsHierarchy.wbsTypes[1].wbsItems[0]);
     wbs.wbs.name = 'wbs1';
     wbs.wbs.id = '01';
     wbs.wbs.code = '001';
@@ -519,34 +500,18 @@ describe('WbsItemsRowComponent', () => {
   });
 
   it('should show delete confirmation model for estimate level wbs', () => {
-    estimate = new Estimate('@test', 'test estimate');
-    EstimateDataSource.buildMockEstimate(estimate, 10);
+    const wbsHierarchy = WbsHierarchy.createSimpleHierarchy("test", 1);
     component.wbsRow = new EditingWbsRow(new WbsItem());
     component.wbsRow.nameLogic.setInitialValue('wbs1');
-    component.wbsRow.estimate = estimate;
-    component.estimateDataAccess = new EstimateDataAccess(new MEPEstimateDto(), estimate, undefined, undefined, undefined);
-
-    const wbsItems = component.wbsRow.estimate.wbsItems.getAll();
-    if ( ! wbsItems.length)
-      wbsItems.push(new EstimateWbsItem(estimate, "1"));
+    component.queryWbsItemsInUse = (ids: string[]) => { return of(true) };
     
-    component.wbsRow.wbs = new WbsItem();
-    component.wbsRow.wbs.id = wbsItems[0].id;
-    component.wbsRow.wbs.wbsType = new WbsType();
+    component.wbsRow.wbs = wbsHierarchy.wbsTypes[0].wbsItems[0];
 
     component.wbsTypeClient = WbsTypeClients.estimate;
 
     const spy = spyOn(component, 'showEstimateWbsItemsDeleteConfirmModal');
     component.moreClicked(MoreKeys.Delete);
     expect(spy).toHaveBeenCalled();
-
-    // Else part
-    // component.wbsRow.estimate = undefined;
-    // //component.wbsRow.wbs.wbsType = undefined;
-    // component.wbsRow.wbs.id = '2';
-    // component.wbsTypeClient = WbsTypeClients.estimate;
-    // component.moreClicked(MoreKeys.Delete);
-    // expect(component.deleteWbsId).not.toBe('2');
   });
 
   it('check for duplication', () => {
@@ -717,12 +682,13 @@ describe('WbsItemsRowComponent', () => {
   });
 
   it('Should delete wbs', () => {
-    component.wbsRow = new EditingWbsRow(new WbsItem());
+    const wbsHierarchy = WbsHierarchy.createSimpleHierarchy("test", 2);    
+    component.wbsRow = new EditingWbsRow(wbsHierarchy.wbsTypes[1].wbsItems[0]);
 
     component.wbsRow.nameLogic.setInitialValue('wbs1');
     component.parentWbsRows = new Array();
     component.parentWbsRows.push(component.wbsRow);
-    const wbs = new EditingWbsRow(new WbsItem());
+    const wbs = new EditingWbsRow(wbsHierarchy.wbsTypes[0].wbsItems[0]);
     wbs.wbs.id = '001';
     component.parentWbsRows.push(wbs);
     component.allWbsRows = component.parentWbsRows;
@@ -900,27 +866,18 @@ describe('WbsItemsRowComponent', () => {
   });
 
   it('Should call wbs service delete once user confirm to delete in popup', () => {
-    estimate = new Estimate('@test', 'test estimate');
-    EstimateDataSource.buildMockEstimate(estimate, 10);
+    const wbsHierarchy = WbsHierarchy.createSimpleHierarchy("test", 1);
     component.wbsRow = new EditingWbsRow(new WbsItem());
     component.wbsRow.nameLogic.setInitialValue('wbs1');
-    component.wbsRow.estimate = estimate;
-    const wbsItems = component.wbsRow.estimate.wbsItems.getAll();
-    if ( ! wbsItems.length)
-      wbsItems.push(new EstimateWbsItem(estimate, "1"));
 
-    //component.mepEstimate = new MEPEstimateDto();
-
-    component.wbsRow.wbs = new WbsItem();
-    component.wbsRow.wbs.wbsType = new WbsType();
+    component.wbsRow.wbs = wbsHierarchy.wbsTypes[0].wbsItems[0];
     component.wbsRow.editingWbsRowParent = null;
 
     component.wbsTypeClient = WbsTypeClients.estimate;
-    component.deleteWbsItemId = wbsItems[0].id;
+    component.deleteWbsItemId = component.wbsRow.wbs.id;
 
     const wbs = new EditingWbsRow(new WbsItem());
     wbs.nameLogic.setInitialValue('wbs1');
-    wbs.estimate = estimate;
     component.parentWbsRows = new Array();
     component.parentWbsRows.push(wbs);
 
@@ -939,13 +896,6 @@ describe('WbsItemsRowComponent', () => {
     component.confirmDeleteCancel();
   });
 
-  it('Else part for Wbs item was deleted', () => {
-    estimate = new Estimate('@test1', 'test estimate 1');
-    const spy = spyOn(component, 'showSnackbar');
-    component.wbsItemWasUpdated(estimate, undefined);
-    expect(spy).not.toHaveBeenCalled();
-  });
-
   it('on focusing text input with error',()=>{
     const event = new TextInputComponent(null);
     event.textInput = new TextInputLogic();
@@ -959,90 +909,6 @@ describe('WbsItemsRowComponent', () => {
     expect(component.wbsRowItem.nativeElement.scrollIntoView).toBeDefined();
   });
 
-  it ("should wbsItemWasDeleted", () => {
-    estimate = new Estimate('@test1', 'test estimate 1');
-    const wbsHierarchy = new WbsHierarchyEstimate(estimate, "123", 'hier', "hier", [new WbsTypeEstimate(estimate, "345", "abc", "abc"), new WbsTypeEstimate(estimate, "456", "def", "def")]);
-    estimate.wbsHierarchies.add(wbsHierarchy);
-    estimate.wbsTypes.add(wbsHierarchy.wbsTypes[0]);
-    estimate.wbsTypes.add(wbsHierarchy.wbsTypes[1]);
-
-    const wbsItem = new EstimateWbsItem(estimate, "567", "wbsitem", "wbsitem", wbsHierarchy.wbsTypes.last());
-    estimate.wbsItems.add(wbsItem);
-    expect(estimate.wbsItems.length).toBe(1);
-
-    const estimateItem = new EstimateItem(estimate, "890");
-    estimate.estimateItems.add(estimateItem);
-    estimateItem.assignWbsItemByWbsTypeCode(wbsItem.wbsType.code, wbsItem);
-
-    // invalid data
-    component.deletedWbItemFromEstimate(undefined, "123");
-    expect(estimate.wbsItems.length).toBe(1);
-    component.deletedWbItemFromEstimate(estimate, "12345678");
-    expect(estimate.wbsItems.length).toBe(1);
-
-    component.estimateDataAccess = new EstimateDataAccess(new MEPEstimateDto(), estimate, undefined, undefined, undefined);
-
-    component.deletedWbItemFromEstimate(estimate, "567");
-    expect(estimate.wbsItems.length).toBe(0);
-  });
-
-  it ("should wbsItemWasUpdated", () => {
-    estimate = new Estimate('@test1', 'test estimate 1');
-    const wbsHierarchy = new WbsHierarchyEstimate(estimate, "123", 'hier', "hier", [new WbsTypeEstimate(estimate, "345", "abc", "abc"), new WbsTypeEstimate(estimate, "456", "def", "def")]);
-    estimate.wbsHierarchies.add(wbsHierarchy);
-    estimate.wbsTypes.add(wbsHierarchy.wbsTypes[0]);
-    estimate.wbsTypes.add(wbsHierarchy.wbsTypes[1]);
-
-    const wbsItem = new EstimateWbsItem(estimate, "567", "wbsitem", "wbsitem", wbsHierarchy.wbsTypes.last());
-    estimate.wbsItems.add(wbsItem);
-
-    const wbsType = new WbsType();
-    wbsType.id = "456";
-    wbsType.code = "def";
-    wbsType.name = "def";
-    const wbs = new WbsItem()
-    wbs.id = "567";
-    wbs.code = "hello";
-    wbs.name = "Hello";
-    wbs.wbsType = wbsType;
-
-    // invalid data
-    component.wbsItemWasUpdated(undefined, wbs);
-    expect(wbsItem.name).toBe("wbsitem");
-    
-    component.wbsItemWasUpdated(estimate, wbs);
-    expect(wbsItem.name).toBe("Hello");
-    
-  });
-
-  it ("should wbsItemWasAdded", () => {
-      estimate = new Estimate('@test1', 'test estimate 1');
-      const wbsHierarchy = new WbsHierarchyEstimate(estimate, "123", 'hier', "hier", [new WbsTypeEstimate(estimate, "345", "abc", "abc"), new WbsTypeEstimate(estimate, "456", "def", "def")]);
-      estimate.wbsHierarchies.add(wbsHierarchy);
-      estimate.wbsTypes.add(wbsHierarchy.wbsTypes[0]);
-      estimate.wbsTypes.add(wbsHierarchy.wbsTypes[1]);
-      expect(estimate.wbsItems.length).toBe(0);
-
-      const wbs = new WbsItem();
-
-      // invalid item
-      component.wbsItemWasAdded(undefined, wbs);
-      expect(estimate.wbsItems.length).toBe(0);
-
-      component.wbsItemWasAdded(estimate, wbs);
-      expect(estimate.wbsItems.length).toBe(0);
-
-      wbs.code = "hello"
-      wbs.name = "Hello"    
-      wbs.wbsType = new WbsType();
-      wbs.wbsType.id = "456";
-      wbs.wbsType.code = "wbstype";
-      wbs.wbsType.name = "wbstype";
-
-      component.wbsItemWasAdded(estimate, wbs);
-      expect(estimate.wbsItems.length).toBe(1);
-
-    });
 
 
     it('onUnitSelected', () => {
