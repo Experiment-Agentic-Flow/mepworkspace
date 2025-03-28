@@ -82,7 +82,7 @@ describe('StylesFacade', () => {
 
       TestBed.inject(StylesFacade);
 
-      await Promise.resolve();
+      await new Promise(resolve => setTimeout(resolve, 0));
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(action);
     });
@@ -97,7 +97,7 @@ describe('StylesFacade', () => {
 
       TestBed.inject(StylesFacade);
 
-      await Promise.resolve();
+      await new Promise(resolve => setTimeout(resolve, 0));
 
       expect(mockStore.dispatch).not.toHaveBeenCalledWith(action);
     });
@@ -112,7 +112,7 @@ describe('StylesFacade', () => {
 
       TestBed.inject(StylesFacade);
 
-      await Promise.resolve();
+      await new Promise(resolve => setTimeout(resolve, 0));
 
       expect(mockStore.dispatch).not.toHaveBeenCalledWith(action);
     });
@@ -125,16 +125,17 @@ describe('StylesFacade', () => {
       const mockStore = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(mockStore, 'dispatch');
 
-      TestBed.inject(StylesFacade);
-
-      await Promise.resolve();
+      const facade = TestBed.inject(StylesFacade);
+      
+      // Wait for the next tick to allow effects to process
+      await new Promise(resolve => setTimeout(resolve, 0));
 
       expect(dispatchSpy.mock.calls[0]).toEqual([action1]);
 
       licenseAccountIdSignal.set('test2');
 
       const action2 = StylesActions.loadCompanyStyles({ region: 'US' });
-      await Promise.resolve();
+      await new Promise(resolve => setTimeout(resolve, 0));
 
       expect(dispatchSpy.mock.calls.length).toBe(2);
       expect(dispatchSpy.mock.calls[1]).toEqual([action2]);

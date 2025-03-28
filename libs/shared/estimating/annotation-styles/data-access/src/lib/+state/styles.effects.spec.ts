@@ -70,7 +70,7 @@ describe('StylesEffects', () => {
   // describe('constructor', () => {
   //   it('should not dispatch any actions when region$$ emits false', async () => {
   //     effects = TestBed.inject(StylesEffects);
-  //     await Promise.resolve();
+  //     await new Promise(resolve => setTimeout(resolve, 0));
 
   //     expect(store.dispatch).not.toHaveBeenCalled();
   //   });
@@ -79,7 +79,7 @@ describe('StylesEffects', () => {
   //     spyOn(applicationSettingsApiStub, 'region').and.returnValue('US');
   //     effects = TestBed.inject(StylesEffects);
 
-  //     await Promise.resolve();
+  //     await new Promise(resolve => setTimeout(resolve, 0));
 
   //     expect(store.dispatch).toHaveBeenCalledWith(StylesActions.loadCompanyStyles({ region: 'US' }));
   //   });
@@ -101,7 +101,7 @@ describe('StylesEffects', () => {
       actions$ = hot('a', { a: StylesActions.loadCompanyStyles({ region: 'US' }) });
 
       effects = TestBed.inject(StylesEffects);
-      await Promise.resolve();
+      await new Promise(resolve => setTimeout(resolve, 0));
 
       expect(effects.loadCompanyStyles$).toBeObservable(
         hot('a', {
@@ -121,7 +121,7 @@ describe('StylesEffects', () => {
       actions$ = hot('a', { a: StylesActions.loadCompanyStyles({ region: 'US' }) });
 
       effects = TestBed.inject(StylesEffects);
-      await Promise.resolve();
+      await new Promise(resolve => setTimeout(resolve, 0));
 
       expect(effects.loadCompanyStyles$).toBeObservable(hot('a', { a: StylesActions.loadCompanyStylesError() }));
     });

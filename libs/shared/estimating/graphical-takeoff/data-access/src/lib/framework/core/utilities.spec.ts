@@ -130,13 +130,13 @@ describe('Utilities', () => {
 
       TestBed.inject(Utilities);
 
-      await Promise.resolve(); // effect is executed after microtask
+      await new Promise(resolve => setTimeout(resolve, 0)); // effect is executed after microtask
 
       ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
       ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
 
       canvasMode.set(MODES.select);
-      await Promise.resolve();
+      await new Promise(resolve => setTimeout(resolve, 0));
 
       expect(ActiveCanvas.canvas.defaultCursor).toBe(CURSORS.default);
       expect(ActiveCanvas.canvas.hoverCursor).toBe(CURSORS.hover);
@@ -144,7 +144,7 @@ describe('Utilities', () => {
       expect(ActiveCanvas.foregroundCanvas.hoverCursor).toBe(CURSORS.hover);
 
       canvasTool.set({ name: AnnotationGroupType.arrow });
-      await Promise.resolve();
+      await new Promise(resolve => setTimeout(resolve, 0));
 
       expect(ActiveCanvas.canvas.defaultCursor).toBe(CURSORS.activeTool);
       expect(ActiveCanvas.canvas.hoverCursor).toBe(CURSORS.activeTool);
@@ -152,7 +152,7 @@ describe('Utilities', () => {
       expect(ActiveCanvas.foregroundCanvas.hoverCursor).toBe(CURSORS.activeTool);
 
       canvasMode.set(MODES.pan);
-      await Promise.resolve();
+      await new Promise(resolve => setTimeout(resolve, 0));
 
       expect(ActiveCanvas.canvas.defaultCursor).toBe(CURSORS.pan);
       expect(ActiveCanvas.canvas.hoverCursor).toBe(CURSORS.pan);

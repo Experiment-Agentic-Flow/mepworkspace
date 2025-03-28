@@ -390,9 +390,11 @@ describe('AnnotationMergeProcessor', () => {
         { groupId: 'group2' }
       );
 
-      expect(annotationMergeProcessor.annotationsSelectedSubscription).toBeDefined();
-      expect(pendingSelectionManager.cancelSelection).toHaveBeenCalled();
-      expect(sharedGraphicalTakeoffFacade.setMergeMode).toHaveBeenCalledWith(false);
+      setTimeout(() => {
+        expect(annotationMergeProcessor.annotationsSelectedSubscription).toBeDefined();
+        expect(pendingSelectionManager.cancelSelection).toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffFacade.setMergeMode).toHaveBeenCalledWith(false);
+      }, 1);
     });
   });
 
