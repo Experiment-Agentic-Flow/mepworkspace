@@ -413,7 +413,7 @@ describe('SelectModelComponent', () => {
       createComponent();
 
       component.onFileSelectionChanged([{ id: 'file_Id', type: FILE_TYPE, selected: true } as ConnectFileOrFolderItem]);
-      component.onContinueToAddItemTypes();
+      component.onAddModel();
 
       component.selectedFileIds$.pipe(take(1)).subscribe((selFileIds) => {
         expect(selFileIds).toEqual(['file_Id']);
