@@ -28,7 +28,6 @@ import { SingleLineDiagramComponent } from '../../../../libs/electricaldomain/si
 import { DesktopAccessTokenLoginGuard } from './guards/desktop-access-token-login.guard';
 import { DesktopAccessTokenGuard } from './guards/desktop-access-token.guard';
 
-import { CableOcpdComponent } from '../../../../libs/electricaldomain/cable/feature/src/lib/components/cable-ocpd/cable-ocpd.component';
 import { ProtectivedeviceOcpdComponent } from '../../../../libs/electricaldomain/protectivedevice/feature/src/lib/components/protectivedevice-ocpd/protectivedevice-ocpd.component';
 
 export const appRoutes: Route[] = [
@@ -90,7 +89,6 @@ export const appRoutes: Route[] = [
       { path: 'grouping/', redirectTo: 'grouping', pathMatch: 'prefix' },
       { path: 'connection', component: CableConnectionComponent },
       { path: 'connection/', redirectTo: 'connection', pathMatch: 'prefix' },
-      { path: 'protection/oc', component: CableOcpdComponent },
       { path: 'protection', component: CableProtectionComponent },
       { path: 'protection/', redirectTo: 'protection', pathMatch: 'prefix' },
       { path: '', redirectTo: 'details', pathMatch: 'full' },
@@ -151,12 +149,12 @@ export const appRoutes: Route[] = [
     canActivate: [DesktopAccessTokenGuard],
   },
   {
-    path: 'pd/oc/:projectId/:ownerId/:locationId',
+    path: 'pd/ocpd/:projectId/:ownerId/:locationId',
     component: ProtectivedeviceOcpdComponent,
     canActivate: [DesktopAccessTokenGuard],
   },
   {
-    path: 'pd/oc/:projectId/:cableId',
+    path: 'pd/forconductor/ocpd/:projectId/:conductorId',
     component: ProtectivedeviceOcpdComponent,
     canActivate: [DesktopAccessTokenGuard],
   },

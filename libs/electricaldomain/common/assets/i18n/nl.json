@@ -1,4 +1,8 @@
 {
+    "window": {
+        "applyBtn": "Toepassen",
+        "applyingState": "Aan het toepassen"
+    },
     "device": {
         "currentDevice": "Huidige toestel",
         "on": "Aan",
@@ -42,5 +46,8 @@
     "overrideButtons": {
         "auto": "Automatisch",
         "manual": "Handmatig"
+    },
+    "cableProtection": {
+        "isNotConnectedUpstream": "Geen beveiligingstoestellen beschikbaar omdat de kabel niet verbonden is met een stroomopwaartse component."
     }
 }

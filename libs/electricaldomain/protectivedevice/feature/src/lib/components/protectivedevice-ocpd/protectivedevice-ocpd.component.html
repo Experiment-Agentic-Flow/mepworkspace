@@ -1,1 +1,42 @@
-<p>protectivedevice-ocpd works!</p>
+<div *transloco="let t" class="common-window-container" style="width:100%; height: 100vh;" fullscreen>
+    <div style="width:100%">
+        <mat-toolbar id="common-toolbar" class="common-toolbar" style="width:100%">
+            <span class="common-toolbar-text">{{t('common.protection.overcurrentProtectiveDevice')}}</span>
+            <span class="common-toolbar-spacer"></span>
+        </mat-toolbar>
+    </div>
+
+    <div *ngIf="showProtectiveDevice()" class="common-content-area">
+        <div>
+            <mep-electricaldomain-device header=""
+                [deviceType]=CircuitProtectionDeviceType.Ocpd
+                [isDeviceMandatory]="deviceCombinationEntity?.options?.ocpd?.isMandatory ?? false"
+                [device]="deviceCombinationEntity?.currentState?.ocpd ?? null"
+                [useCase]="lvOcpdUseCase"
+                [regulation]="deviceCombinationEntity?.options?.regulation ?? undefined"
+                (addDevice)="onAddDevice($event)" 
+                (removeDevice)="onRemoveDevice($event)">
+            </mep-electricaldomain-device>
+        </div>
+        <label *ngIf="showCableNotConnectedUpstreamWarning()" class="protection-warning-text">
+            {{t('common.cableProtection.isNotConnectedUpstream')}}
+        </label>
+    </div>
+
+    <div class="common-footer">
+        <div *ngIf="showProtectiveDevice()" class="common-footer-button-container">
+            <button id="applyCableChanges" 
+                class="common-footer-button" 
+                style="width: auto;" 
+                (click)="saveCableProtection()"
+                [disabled]="!isApplyEnabledSignal()"
+                >
+                <span *ngIf="isApplyingSignal()">
+                    <modus-spinner color="white" size=".5rem"></modus-spinner>
+                    &nbsp;{{t('common.window.applyingState')}}...
+                </span>
+                <span *ngIf="!isApplyingSignal()">{{t('common.window.applyBtn')}}</span>
+            </button>
+        </div>
+    </div>
+</div>
