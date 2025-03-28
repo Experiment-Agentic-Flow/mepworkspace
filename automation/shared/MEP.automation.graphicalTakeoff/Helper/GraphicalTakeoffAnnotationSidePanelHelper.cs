@@ -92,7 +92,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
     }
 
-    public void SetDimensionLineColorOrange()
+    public void SetLineColorOrange()
     {
       _graphicalTakeoffAnnotationSidePanelPage.ClickDimensionLineColorPicker();
       _graphicalTakeoffAnnotationSidePanelPage.ClickColorOrange();

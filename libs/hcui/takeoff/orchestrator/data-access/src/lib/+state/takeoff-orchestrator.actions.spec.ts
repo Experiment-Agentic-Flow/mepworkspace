@@ -1,3 +1,4 @@
+import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 
 describe('TakeoffOrchestrator Actions', () => {
@@ -175,6 +176,26 @@ describe('TakeoffOrchestrator Actions', () => {
   });
 
   it('should return updateScaleCompleted action', () => {
-    expect(TakeoffOrchestratorActions.updateScaleCompleted().type).toBe('[TakeoffOrchestrator] Update Estimate Line Items Scale Completed');
+    expect(TakeoffOrchestratorActions.updateScaleCompleted().type).toBe(
+      '[TakeoffOrchestrator] Update Estimate Line Items Scale Completed'
+    );
+  });
+
+  it('should return updateTakeoff action', () => {
+    expect(
+      TakeoffOrchestratorActions.updateTakeoff({
+        updateTakeoffInformation: {
+          estimateId: 'estimateId',
+          estimateLineItemQuantityUpdates: [
+            {
+              estimateLineItemId: 'lineItemId',
+              length: 10,
+              count: 2,
+            },
+          ],
+          annotationGroups: [],
+        },
+      }).type
+    ).toBe('[TakeoffOrchestrator] Update Takeoff');
   });
 });
