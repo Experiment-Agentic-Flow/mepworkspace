@@ -124,16 +124,18 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
   private textEditInvalidEntry = false;
   public columnCommandExecuter: SpreadsheetColumnCommandExecuter;
 
-  rowHeightBase = 38; //cell padding and margins are calculated based on this magic number
   rowHeight = ViewRow.rowHeight;
+  topAndBottomRowHeaderPadding = this.calctopAndBottomRowHeaderPadding();
+  topAndBottomCellPadding = this.calctopAndBottomCellPadding();
+
   gridSettings:UserAppSettingsGridSettings;
 
-  get topAndBottomRowHeaderPadding() {
+  calctopAndBottomRowHeaderPadding() {
     var padding = Math.floor((this.rowHeight - 18) / 2) + "px";
     return padding;
   }
 
-  get topAndBottomCellPadding() {
+  calctopAndBottomCellPadding() {
     var padding = Math.floor((this.rowHeight - 21) / 2) + "px";
     return padding;
   }
@@ -148,7 +150,9 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
     }
 
     this.rowHeight = ViewRow.rowHeight;
-
+    this.topAndBottomRowHeaderPadding = this.calctopAndBottomRowHeaderPadding();
+    this.topAndBottomCellPadding = this.calctopAndBottomCellPadding();
+  
     this.viewState.setRowHeight(ViewRow.rowHeight);
 
     //this.viewState.invalidateGrid();
