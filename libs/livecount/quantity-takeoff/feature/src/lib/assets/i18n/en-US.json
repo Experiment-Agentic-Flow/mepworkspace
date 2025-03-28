@@ -73,6 +73,7 @@
     "unassigned": "Unassigned"
   },
   "columnOptions": "Column Options",
+  "columnOptionsTooltip": "Property and column options",
   "downloadTakeoffData": {
     "tooltip": "Download Takeoff Data",
     "label": "Takeoff Items"
