@@ -1,26 +1,18 @@
 import { Estimate } from '../../data/Estimate';
 import { WbsItem } from '../../data/wbs-hierarchy-type-item';
 import { EstimateDataAccess } from '../../services/EstimateDataAccess';
-import { TranslocoService } from '@ngneat/transloco';
-import {
-  ChangeMethod,
-} from '@hcworkspace/ecui/utils-common-model';
-import {
-  TrackableChange
-} from '@hcworkspace/ecui/utils-common';
-import {
-  SnackbarEntryActionType,
-  SnackbarEntryMessageType,
-  SnackbarService,
-} from '@hcworkspace/ecui/ui-common';
+import { ChangeMethod } from '@hcworkspace/ecui/utils-common-model';
+import { TrackableChange } from '@hcworkspace/ecui/utils-common';
 import { EstimateChangeHelper } from './helpers/EstimateChangeHelper';
 
+
+// When editing Estimate-level WBS items, the items get added, delete, updated through the 
+// wbs services but those changes have to be applies to the estimate as well.  That is done here.
+//
 export class EstimateWbsItemsChange {
   constructor(
-    private translation: TranslocoService,
-    private changeHelper: EstimateChangeHelper,
     public estimateDataAccess: EstimateDataAccess,
-    private readonly _snackbarService: SnackbarService) {
+    public changeHelper: EstimateChangeHelper) {
   }
 
   getAllChildren(wbsItem: WbsItem, allChildren: WbsItem[]) {
@@ -30,8 +22,10 @@ export class EstimateWbsItemsChange {
     children.forEach(wi => this.getAllChildren(wi, allChildren));
   }
 
-  wbsItemWasDeleted(estimate: Estimate, wbsItemId: string) {
+  deleteWbsItemFromEstimate(estimate: Estimate, wbsItemId: string): boolean {
     let wbsItemToDelete = estimate ? estimate.wbsItems.getById(wbsItemId) : undefined;
+    let success = true;
+
     if (wbsItemToDelete) {
       const allChildren: WbsItem[] = [];
       let lowestLevelWbsItems: WbsItem[] = [];
@@ -66,7 +60,7 @@ export class EstimateWbsItemsChange {
           });
         }
       } catch {
-        this.showSnackbar(this.translation.translate("wbs.itemRowHeader.wbsItemDeleteEstimateItemUpdateFailed"), SnackbarEntryMessageType.Error);
+        success = false;
       } finally {
 
           if (this.estimateDataAccess)
@@ -82,9 +76,11 @@ export class EstimateWbsItemsChange {
         wbsItemToDelete.wbsType.wbsItems.removeById(wbsItemToDelete.id);
       }
     }
+
+    return success;
   }
 
-  wbsItemWasUpdated(estimate: Estimate, wbsItemChanged: {id: string; code: string; name: string; parentWbsItemId: string; wbsType: {id: string}}) {
+  updateWbsItemInEstimate(estimate: Estimate, wbsItemChanged: {id: string; code: string; name: string; parentWbsItemId: string; wbsType: {id: string}}) {
       const wbsItem = estimate ? estimate.wbsItems.getById(wbsItemChanged?.id) : undefined;
       if (wbsItem) {
 
@@ -94,7 +90,7 @@ export class EstimateWbsItemsChange {
       }
   }
 
-  wbsItemWasAdded(
+  addWbsItemToEstimate(
     estimate: Estimate,
     wbsItemAdded: { id: string; code: string; name: string; parentWbsItemId: string; wbsType: { id: string } }
   ) {
@@ -116,13 +112,5 @@ export class EstimateWbsItemsChange {
       );
       this.changeHelper.receiveChange(cm);
     }
-  }
-
-  public showSnackbar(
-    messageId: string,
-    messageType = SnackbarEntryMessageType.Success,
-    actionType = SnackbarEntryActionType.None
-  ) {
-    this._snackbarService.show(EstimateWbsItemsChange.name, messageType, messageId, actionType);
   }
 }
