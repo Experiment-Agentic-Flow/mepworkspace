@@ -417,7 +417,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   isCanvasTabOpening = false;
   takeoffQuantityChange: TakeoffQuantityChange;
   estimateCommands: EstimateCommands;
-  estimateWbsItemsCrud: EstimateWbsItemsChange;
+  estimateWbsItemsChange: EstimateWbsItemsChange;
 
   constructor(
     public router: Router,
@@ -554,21 +554,26 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     this.wbsLoadSave.wbsItemUpdated$.pipe(takeUntil(this.unsubscribe)).subscribe(update => {
       if (update) {
-        this.estimateWbsItemsCrud.wbsItemWasUpdated(this.estimate, update.wbsItem);
+        this.estimateWbsItemsChange.updateWbsItemInEstimate(this.estimate, update.wbsItem);
+        this.showSnackbar(this.translation.translate("wbs.itemRowHeader.wbsItemDeleteEstimateItemUpdateFailed"), SnackbarEntryMessageType.Error);
+
         this.refreshOnWbsItemAddedUpdatedDeleted(update.wbsItem.wbsType.id, update.wbsItem.id, ChangeType.Update);
       }
     });
 
     this.wbsLoadSave.wbsItemDeleted$.pipe(takeUntil(this.unsubscribe)).subscribe(deleted => {
       if (deleted) {
-        this.estimateWbsItemsCrud.wbsItemWasDeleted(this.estimate, deleted.wbsItemId);
+        if ( ! this.estimateWbsItemsChange.deleteWbsItemFromEstimate(this.estimate, deleted.wbsItemId)) {
+          this.showSnackbar(this.translation.translate("wbs.itemRowHeader.wbsItemDeleteEstimateItemUpdateFailed"), SnackbarEntryMessageType.Error);
+        }
+
         this.refreshOnWbsItemAddedUpdatedDeleted(deleted.wbsTypeId, deleted.wbsItemId, ChangeType.Delete);
       }
     });
 
     this.wbsLoadSave.wbsItemCreated$.pipe(takeUntil(this.unsubscribe)).subscribe(createdWbsItem => {
       if (createdWbsItem) {
-        this.estimateWbsItemsCrud.wbsItemWasAdded(this.estimate, createdWbsItem);
+        this.estimateWbsItemsChange.addWbsItemToEstimate(this.estimate, createdWbsItem);
         this.refreshOnWbsItemAddedUpdatedDeleted(createdWbsItem.wbsType.id, createdWbsItem.id, ChangeType.Add);
       }
     });    
@@ -1123,7 +1128,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   ngOnInit() {
-    this.estimateWbsItemsCrud = new EstimateWbsItemsChange(this.translation, this.changeHelper, this.estimateDataAccess, this.snackbarService);
+    this.estimateWbsItemsChange = new EstimateWbsItemsChange(this.estimateDataAccess, this.changeHelper);
 
     this.costLibraryFacade.allCostlibraries$.pipe(takeUntil(this.unsubscribe)).subscribe((costLibraries) => {
       this.costLibraries = costLibraries
