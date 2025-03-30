@@ -182,7 +182,6 @@ describe('ItemExplorerComponent', () => {
   });
 
   it('should filterWbsTypes', () => {
-    // tslint:disable-next-line: deprecation
     const wbses: WbsHierarchy[] = [];
     let wbs = new WbsHierarchy("estid", '1', "code1", "name1");
     wbs.id = '1';
@@ -204,7 +203,6 @@ describe('ItemExplorerComponent', () => {
   });
 
   it('should filterWbsTypes', () => {
-    // tslint:disable-next-line: deprecation
     const wbses = [];
     const wbs = new WbsHierarchy("estid", "2", "code2", "name2");
     wbs.id = '2';
@@ -255,7 +253,6 @@ describe('ItemExplorerComponent', () => {
 
   /*TODO: Uncomment when needed
   xit('check grandCostItemFieldChanged with costItemsByCode value', () => {
-    // tslint:disable-next-line: prefer-const
     let grandCostItem: GrandCostItem;
     const Labor = mockCostTypes;
     component.grandCostItemFieldChanged(component.itemRow, grandCostItem, { costItemsByCode: { Labor } });

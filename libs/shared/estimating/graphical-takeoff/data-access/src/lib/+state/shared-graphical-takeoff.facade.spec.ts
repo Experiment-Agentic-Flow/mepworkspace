@@ -30,10 +30,11 @@ import {
   CanvasTooltipInfo,
   DrawingViewport,
   ISO_IMPERIAL_SCALE_ID,
-  LeftNavigationType,
+  LeftCanvasPanelType,
   MODES,
   MultiPageRunInfo,
   PendingCalibrationScale,
+  RightCanvasPanelData,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
@@ -1740,24 +1741,101 @@ describe('SharedGraphicalTakeoffFacade', () => {
     });
   });
 
-  describe('toggleLeftNavigation()', () => {
+  describe('toggleLeftCanvasPanel()', () => {
     it('should reset left navigation context for the same value', () => {
       const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
-      expect(facade.leftNavigationContext()).toEqual({ type: LeftNavigationType.None });
+      expect(facade.leftCanvasPanelContext()).toEqual({ type: LeftCanvasPanelType.None });
 
-      facade.toggleLeftNavigation({ type: LeftNavigationType.Drawings });
-      expect(facade.leftNavigationContext()).toEqual({ type: LeftNavigationType.Drawings });
+      facade.toggleLeftCanvasPanel({ type: LeftCanvasPanelType.Drawings });
+      expect(facade.leftCanvasPanelContext()).toEqual({ type: LeftCanvasPanelType.Drawings });
 
-      facade.toggleLeftNavigation({ type: LeftNavigationType.Drawings });
-      expect(facade.leftNavigationContext()).toEqual({ type: LeftNavigationType.None });
+      facade.toggleLeftCanvasPanel({ type: LeftCanvasPanelType.Drawings });
+      expect(facade.leftCanvasPanelContext()).toEqual({ type: LeftCanvasPanelType.None });
     });
 
     it('should set left navigation context for different value', () => {
       const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
-      expect(facade.leftNavigationContext()).toEqual({ type: LeftNavigationType.None });
+      expect(facade.leftCanvasPanelContext()).toEqual({ type: LeftCanvasPanelType.None });
 
-      facade.toggleLeftNavigation({ type: LeftNavigationType.Drawings });
-      expect(facade.leftNavigationContext()).toEqual({ type: LeftNavigationType.Drawings });
+      facade.toggleLeftCanvasPanel({ type: LeftCanvasPanelType.Drawings });
+      expect(facade.leftCanvasPanelContext()).toEqual({ type: LeftCanvasPanelType.Drawings });
+    });
+  });
+
+  describe('setRightCanvasPanel()', () => {
+    it('should set right canvas panel', () => {
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      const mockOnClose = jest.fn();
+      const panelData = {
+        id: 'test-panel',
+        title: 'Test Panel',
+        templateRef: null,
+        onClose: () => mockOnClose,
+      } as RightCanvasPanelData;
+      const updateSpy = jest.spyOn(facade.rightCanvasPanelData, 'update');
+
+      facade.setRightCanvasPanel(panelData);
+
+      expect(updateSpy).toHaveBeenCalled();
+      expect(facade.rightCanvasPanelData()).toEqual(panelData);
+    });
+  });
+
+  describe('closeRightCanvasPanel()', () => {
+    it('should close right canvas panel', () => {
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      const mockOnClose = jest.fn();
+      const initialPanelData = {
+        id: 'test-panel',
+        title: 'Test Panel',
+        templateRef: null,
+        onClose: () => mockOnClose,
+      } as RightCanvasPanelData;
+      const id = 'test-panel';
+      facade.setRightCanvasPanel(initialPanelData);
+      const updateSpy = jest.spyOn(facade.rightCanvasPanelData, 'update');
+
+      facade.closeRightCanvasPanel(id);
+
+      expect(updateSpy).toHaveBeenCalled();
+      expect(facade.rightCanvasPanelData()).toBeUndefined();
+    });
+
+    it('should close right canvas panel without id', () => {
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      const mockOnClose = jest.fn();
+      const initialPanelData = {
+        id: 'test-panel',
+        title: 'Test Panel',
+        templateRef: null,
+        onClose: () => mockOnClose,
+      } as RightCanvasPanelData;
+      facade.setRightCanvasPanel(initialPanelData);
+      const updateSpy = jest.spyOn(facade.rightCanvasPanelData, 'update');
+
+      facade.closeRightCanvasPanel();
+
+      expect(updateSpy).toHaveBeenCalled();
+      expect(facade.rightCanvasPanelData()).toBeUndefined();
+    });
+
+    it('should not close right canvas panel if the id does not match', () => {
+      const facade = TestBed.inject(SharedGraphicalTakeoffFacade);
+      const mockOnClose = jest.fn();
+      const initialPanelData = {
+        id: 'test-panel',
+        title: 'Test Panel',
+        templateRef: null,
+        onClose: () => mockOnClose,
+      } as RightCanvasPanelData;
+      const id = 'test-panel-wrong';
+      facade.setRightCanvasPanel(initialPanelData);
+      const updateSpy = jest.spyOn(facade.rightCanvasPanelData, 'update');
+
+      facade.closeRightCanvasPanel(id);
+
+      expect(updateSpy).not.toHaveBeenCalled();
+      expect(facade.rightCanvasPanelData()).toBe(initialPanelData);
     });
   });
 });

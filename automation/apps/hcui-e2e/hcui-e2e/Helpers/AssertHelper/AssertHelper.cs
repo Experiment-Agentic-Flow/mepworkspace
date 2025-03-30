@@ -87,13 +87,13 @@ namespace hcui_e2e.Helpers.AssertHelper
       }
 
       AssertEqual("Drawing", estimateLineItemData.Drawing, _auditTrailPage.ReturnTextForDrawing(lineItemRowIndex));
-      if(!typicalGraphical)
+      if (!typicalGraphical)
       {
         if (scrollRequired)
         {
           if (lineItemRowIndex == 0)
           {
-            _auditTrailPage.ClickScrollBar(estimateLineItemData.Drawing == "No drawing" ? lineItemRowIndex : lineItemRowIndex + 1);
+            _auditTrailPage.ClickScrollBar(lineItemRowIndex);
             _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
           }
           else
@@ -110,7 +110,7 @@ namespace hcui_e2e.Helpers.AssertHelper
       {
         if (scrollRequired)
         {
-          _auditTrailPage.ClickScrollBar(index : index + 1);
+          _auditTrailPage.ClickScrollBar(index: index + 1);
           _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
         }
       }
@@ -160,7 +160,7 @@ namespace hcui_e2e.Helpers.AssertHelper
       AssertEqual("Source", estimateLineItemData.Source, _auditTrailPage.ReturnTextForSource(lineItemRowIndex));
       if (scrollRequired && typicalGraphical)
       {
-        _auditTrailPage.ClickScrollBar(index : index + 1);
+        _auditTrailPage.ClickScrollBar(index: index + 1);
         _auditTrailPage.MoveSummaryScrollbarToLeft(xyCoords);
       }
       if (necessaryToMultiDuplicate)

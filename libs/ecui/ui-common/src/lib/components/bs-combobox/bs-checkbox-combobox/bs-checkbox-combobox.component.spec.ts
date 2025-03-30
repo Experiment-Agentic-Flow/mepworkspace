@@ -1,6 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-// tslint:disable-next-line: nx-enforce-module-boundaries
 import { EventEmitter } from '@angular/core';
 import { TestHelper } from '../../../test-helper';
 import { BsBaseItem } from '../../bs-dropdown/base-dropdown/base-dropdown';

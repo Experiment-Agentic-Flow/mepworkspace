@@ -24,6 +24,7 @@ import { getDefaultScale, Scale, ScaleType } from '@hcworkspace/shared/estimatin
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasTool,
   CanvasToolSource,
@@ -2791,6 +2792,53 @@ describe('CanvasManager', () => {
         });
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
       });
+
+      it('should draw search results for the given matches and add takeoffIds to the annotation groups', () => {
+        jest
+          .spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress')
+          .mockImplementation(() => ({ takeoffId: 'takeoffId' }) as TakeoffInProgress);
+        const canvasManager = TestBed.inject(CanvasManager);
+        jest.spyOn(canvasManager, 'cancelRun');
+
+        canvasManager.drawSearchResults(resultsToDraw);
+
+        expect(canvasStyleMapper.mapToCanvasProperties).toHaveBeenCalledWith(resultsToDraw.style);
+
+        resultsToDraw.matches.forEach((result) => {
+          const options = {
+            baseFill: 'red',
+            baseStroke: 'blue',
+            strokeWidth: 1,
+            baseVertexStroke: 'green',
+            highlighterColor: 'yellow',
+            highlighterWidth: 2,
+            linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
+            styleId: '1',
+            takeoffId: 'takeoffId',
+            circleStyle: 'arrow',
+            radius: 3,
+            transparency: 0.5,
+            pointText: 'text1',
+            opacity: 1,
+            symbolPointId: 'id1',
+            searchId: resultsToDraw.searchId,
+            groupId: resultsToDraw.searchId,
+            groupType: AnnotationGroupType.autoCountTakeoff,
+            ordinal: 4,
+            version: 1,
+            left: coords.x,
+            top: coords.y,
+            layerId: resultsToDraw.layerId,
+            sourceName: 'recepticle',
+            customDescription: resultsToDraw.annotationDescription,
+          };
+
+          expect(objectFactory.buildCircle as jest.Mock).toHaveBeenCalledWith(options, coords.x, coords.y);
+          expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(fabricCircle);
+        });
+        expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffFacade.takeoffInProgress).toHaveBeenCalled();
+      });
     });
 
     describe('drawReviewResults', () => {
@@ -4083,6 +4131,7 @@ describe('CanvasManager', () => {
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
       expect(canvasManager.bindConnectedObjects).toHaveBeenCalled();
 
+      expect(utilities.clearSelection).toHaveBeenCalled();
       expect(canvasManager.disableAllTakeoffSelection).toHaveBeenCalled();
       expect(sharedGraphicalTakeoffFacade.annotationsLoaded).toHaveBeenCalled();
     });

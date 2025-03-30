@@ -44,6 +44,17 @@ describe('AutoRenameDrawingsContainerFacade', () => {
     });
   });
 
+  describe('isSnapshotSelectionPanelOpen', () => {
+    it('should provide the snapshot selection panel open from state ', () => {
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(AutoRenameSelectors.getIsSnapshotSelectionPanelOpen, true);
+
+      const subject = TestBed.inject(AutoRenameDrawingsContainerFacade);
+
+      expect(subject.isSnapshotSelectionPanelOpen()).toBeTruthy();
+    });
+  });
+
   describe('destroyed', () => {
     it('should dispatch the auto rename container destroyed action', () => {
       const storeMock = TestBed.inject(MockStore);
@@ -53,6 +64,18 @@ describe('AutoRenameDrawingsContainerFacade', () => {
       subject.destroyed();
 
       expect(dispatchSpy).toHaveBeenCalledWith(AutoRenameActions.autoRenameContainerDestroyed());
+    });
+  });
+
+  describe('snapshotSelectionPanelClosed', () => {
+    it('should dispatch an event when snapshot selection panel closed', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+
+      const subject = TestBed.inject(AutoRenameDrawingsContainerFacade);
+      subject.snapshotSelectionPanelClosed();
+
+      expect(dispatchSpy).toHaveBeenCalledWith(AutoRenameActions.snapshotSelectionPanelClosed());
     });
   });
 

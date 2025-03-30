@@ -370,7 +370,6 @@ export class ItemRow {
       const costCenter = this.getCostCenterFromCostItem(ci);
 
       if (costCenter && this._showTheseCostCenters) {
-        // tslint:disable-next-line: triple-equals
         show = this._showTheseCostCenters.firstOrDefault(cc => cc.id === costCenter.id) != undefined;
       }
 
@@ -429,7 +428,6 @@ export class ItemRow {
     grandCostItemsLoadFrom.forEach(gci => {
       let show = true;
       if (gci.costCenter && this._showTheseCostCenters)
-        // tslint:disable-next-line: triple-equals
         show = this._showTheseCostCenters.firstOrDefault(cc => cc.id === gci.costCenter.id) != undefined;
 
       if (show) this._grandCostItems.push(gci);
@@ -468,7 +466,6 @@ export class ItemRow {
     wbsItemsLoadFrom.forEach(wi => {
       let show = true;
       if (this._showTheseWbsTypes)
-        // tslint:disable-next-line: triple-equals
         show = this._showTheseWbsTypes.firstOrDefault(wt => wt.id === wi.wbsType.id) != undefined;
 
       if (show) this.wbsItems.push(wi);

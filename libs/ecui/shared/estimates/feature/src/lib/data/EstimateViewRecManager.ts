@@ -204,7 +204,6 @@ export class EstimateViewRecManager implements ViewRecManager {
         }
       }
     } else if (dataItem instanceof EstimateItem) {
-      // tslint:disable-next-line: triple-equals
       if (value == undefined) {
         if (dataType === DataType.Number) {
           value = 0;

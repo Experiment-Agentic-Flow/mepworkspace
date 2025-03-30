@@ -121,9 +121,8 @@ export class LoginOrchestrationEffects {
   loadLicense$ = createEffect(() =>
     this.actions$.pipe(
       ofType(CustomerActions.CustomerSelected),
-      withLatestFrom(this.customerFacade.customer$),
-      map(([_, customer]) =>
-        LicenseActions.loadLicense({ customerId: customer.accountId, licenseType: customer.licenseType })
+      map((action) =>
+        LicenseActions.loadLicense({ customerId: action.customer.accountId, licenseType: action.customer.licenseType })
       )
     )
   );

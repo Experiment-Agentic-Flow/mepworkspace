@@ -11,6 +11,8 @@
     "noDataText": "Il n'y a pas d'articles à afficher."
   },
   "estimateAssembly": {
-    "takeoff": "Ajouter"
+    "takeoff": "Ajouter",
+    "noEstimateAssembliesInfoTitle": "Pas d'offre Assemblages",
+    "noEstimateAssembliesInfo": "Les assemblages édités pendant ou après le décollage sont présentés ici pour être redécollés."
   }
 }
