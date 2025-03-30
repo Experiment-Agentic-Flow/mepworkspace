@@ -30,7 +30,6 @@ export class ImportOptions {
 }
 
 @Component({
-  // tslint:disable-next-line: component-selector
   selector: "import-popup",
   templateUrl: "./import-popup.component.html",
   styleUrls: [

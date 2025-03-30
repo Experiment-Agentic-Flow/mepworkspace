@@ -21,6 +21,7 @@ import * as AssemblyAction from './assembly/assembly.actions';
 import * as SharedAssemblyTakeoffAction from './shared/assembly-takeoff.actions';
 import { AssemblyTakeoffAction } from '../..';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
+import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 describe('AssemblyTakeoffEffects', () => {
   let actions$: Subject<Action>;
@@ -115,7 +116,7 @@ describe('AssemblyTakeoffEffects', () => {
   describe('takeoffLoading$', () => {
     [AssemblyAction.assemblySelected, SharedAssemblyTakeoffAction.takeoffAssembly].forEach((testCaseAction) => {
       it('should dispatch a contentLoading action when content has been selected for takeoff', () => {
-        const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1', assemblyName: 'assembly-name' };
+        const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1', assemblyName: 'assembly-name', assemblyCategory: AssemblyCategory.Assembly };
         const loadingContent = { catalog: 'test-catalog', itemId: 'item-id-1' };
         const effect = TestBed.inject(AssemblyTakeoffEffects);
         const emits = [];
@@ -142,7 +143,7 @@ describe('AssemblyTakeoffEffects', () => {
         effect.loadAssembly$.subscribe();
 
         // Act
-        const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1', assemblyName: 'assembly-name' };
+        const selectedContent = { catalog: 'test-catalog', itemId: 'item-id-1', assemblyName: 'assembly-name', assemblyCategory: AssemblyCategory.Assembly };
         actions$.next(testCaseAction(selectedContent));
 
         // Assert
@@ -176,7 +177,7 @@ describe('AssemblyTakeoffEffects', () => {
         effect.loadAssembly$.subscribe((action) => emits.push(action));
 
         // Act
-        const selectedContent = { catalog: 'test-catalog', itemId: 'item-id', assemblyName: 'assembly' };
+        const selectedContent = { catalog: 'test-catalog', itemId: 'item-id', assemblyName: 'assembly', assemblyCategory: AssemblyCategory.Assembly };
         actions$.next(testCaseAction(selectedContent));
 
         // Assert
@@ -210,7 +211,7 @@ describe('AssemblyTakeoffEffects', () => {
         effect.loadAssembly$.subscribe((action) => emits.push(action));
 
         // Act
-        const selectedContent = { catalog: 'test-catalog', itemId: 'item-id', assemblyName: undefined };
+        const selectedContent = { catalog: 'test-catalog', itemId: 'item-id', assemblyName: undefined, assemblyCategory: AssemblyCategory.Assembly };
         actions$.next(testCaseAction(selectedContent));
 
         // Assert
@@ -233,7 +234,7 @@ describe('AssemblyTakeoffEffects', () => {
         effect.loadAssembly$.subscribe((action) => emits.push(action));
 
         // Act
-        const selectedContent = { catalog: 'test-catalog', itemId: 'item-id', assemblyName: 'assembly' };
+        const selectedContent = { catalog: 'test-catalog', itemId: 'item-id', assemblyName: 'assembly', assemblyCategory: AssemblyCategory.Assembly };
         actions$.next(testCaseAction(selectedContent));
 
         // Assert
@@ -261,7 +262,7 @@ describe('AssemblyTakeoffEffects', () => {
         effect.loadAssembly$.subscribe((action) => emits.push(action));
 
         // Act
-        const selectedContent = { catalog: 'test-catalog', itemId: 'item-id', assemblyName: 'assembly-name' };
+        const selectedContent = { catalog: 'test-catalog', itemId: 'item-id', assemblyName: 'assembly-name', assemblyCategory: AssemblyCategory.Assembly };
         actions$.next(testCaseAction(selectedContent));
 
         // Assert

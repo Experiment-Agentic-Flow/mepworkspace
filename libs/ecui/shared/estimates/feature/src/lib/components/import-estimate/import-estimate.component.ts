@@ -51,7 +51,6 @@ export class ImportEstimateData {
 }
 
 @Component({
-  // tslint:disable-next-line: component-selector
   selector: 'import-estimate',
   templateUrl: './import-estimate.component.html',
   styleUrls: [

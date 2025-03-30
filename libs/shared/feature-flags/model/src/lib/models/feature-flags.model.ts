@@ -34,12 +34,12 @@ export interface IFeatureToggle {
   TruEst_DEV_TopazPriceUpdate_Mock: boolean;
   TruEst_DEV_RecommendedProducts: boolean;
   TruEst_DEV_ShowSourceName: boolean;
-  TruEst_DEV_QuotationbyAreaReport: boolean;
   TruEst_DEV_MigrateLegacyItems: boolean;
   TruEst_Calculations_State_Machine: boolean;
   TruEst_MultipleDuplicateAuditTrail: boolean;
   TruEst_Designations: boolean;
   TruEst_DEV_FaultToleranceUpdate: boolean;
+  TruEst_DEV_FilterTopazResults: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -83,7 +83,6 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_TopazPriceUpdate_Mock: boolean;
   TruEst_DEV_RecommendedProducts: boolean;
   TruEst_DEV_ShowSourceName: boolean;
-  TruEst_DEV_QuotationbyAreaReport: boolean;
   TruEst_DEV_MigrateLegacyItems: boolean;
   TruEst_Calculations_State_Machine: boolean;
   TruEst_DEV_Typicals: boolean;
@@ -92,6 +91,7 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_MultipleDuplicateAuditTrail: boolean;
   TruEst_Designations: boolean;
   TruEst_DEV_FaultToleranceUpdate: boolean;
+  TruEst_DEV_FilterTopazResults: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -135,7 +135,6 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_TopazPriceUpdate_Mock: false,
   TruEst_DEV_RecommendedProducts: false,
   TruEst_DEV_ShowSourceName: false,
-  TruEst_DEV_QuotationbyAreaReport: false,
   TruEst_DEV_MigrateLegacyItems: false,
   TruEst_Calculations_State_Machine: false,
   TruEst_DEV_Typicals: false,
@@ -144,4 +143,5 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_MultipleDuplicateAuditTrail: false,
   TruEst_Designations: false,
   TruEst_DEV_FaultToleranceUpdate: false,
+  TruEst_DEV_FilterTopazResults: false,
 };

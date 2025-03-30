@@ -28,7 +28,6 @@ import { ChooseCrewComponent, ChooseCrewResult, LabEqAllData } from '@hcworkspac
 import { LabEqCrewDto, LabEqType } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 
 @Component({
-  // tslint:disable-next-line: component-selector
   selector: 'item-row-container',
   templateUrl: './ItemRowContainerComponent.html',
   styleUrls: ['./ItemRowContainerComponent.scss'],
@@ -690,7 +689,6 @@ export class ItemRowContainerComponent implements OnChanges, OnDestroy {
   public fileBrowse(event: MouseEvent) {
     const fileInput = document.querySelector('#file') as HTMLInputElement;
     if (!this.file) {
-      // tslint:disable-next-line: deprecation
       event.stopImmediatePropagation();
       fileInput.click();
     }

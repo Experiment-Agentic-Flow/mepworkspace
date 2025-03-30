@@ -13,7 +13,6 @@ import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 
 @Component({
-  // tslint:disable-next-line: component-selector
   selector: 'wbs-row',
   templateUrl: './wbs-row.html',
   styleUrls: ['./wbs-row.css'],
@@ -125,7 +124,6 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
   }
 
   // Snackbar stuff
-  // tslint:disable-next-line: no-unnecessary-initializer
   public showSnackbar(message: string, messageType = SnackbarEntryMessageType.Success, actionType = SnackbarEntryActionType.None, data: any = undefined) {
     this.snackbarService.show('wbs-row', messageType, message, actionType, () => {}, data);
   }
@@ -133,7 +131,6 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
   public showSnackbarError(
     message: string,
     actionType = SnackbarEntryActionType.None,
-    // tslint:disable-next-line: no-unnecessary-initializer
     action: ((data) => void) | undefined = undefined, data: any = undefined
   ) {
     this.snackbarService.show(

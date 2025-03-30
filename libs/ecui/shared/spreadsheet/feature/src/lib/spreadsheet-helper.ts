@@ -106,7 +106,6 @@ export class SpreadsheetHelper {
         return styleBlock;
     }
 
-        // tslint:disable: no-bitwise
     // custom grid rendering function: renders grid as a table
     public renderTable(flex: FlexGrid, functors: IPrintExportFunctors = undefined) {
         // start table
@@ -408,7 +407,6 @@ export class SpreadsheetHelper {
 
     private exportRow(panel: GridPanel, r: number) {
         let tr = '',
-            // tslint:disable-next-line: prefer-const
             row = panel.rows[r];
 
         if (row.renderSize > 0) {
@@ -518,11 +516,9 @@ export class SpreadsheetHelper {
                       }
 
                       // add cell to row
-                      // tslint:disable-next-line: triple-equals
                       if (panel.cellType == GridCellType.ColumnHeader) {
                           bookCell.value = content;
                       } else {
-                          // tslint:disable-next-line: triple-equals
                           const value = panel.cellType == GridCellType.Cell?
                               this.spreadsheet.viewState.getFormattedGridText(row, ci):
                               this.spreadsheet.viewState.getFormattedGridFooterText(row, ci);

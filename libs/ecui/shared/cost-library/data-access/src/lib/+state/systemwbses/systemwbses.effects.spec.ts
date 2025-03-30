@@ -105,7 +105,6 @@ describe('systemWbses.effects', () => {
   });
 
   it('should emit actions for cost WbsTypeService created, with the payload of the created cost library', () => {
-    // tslint:disable-next-line: deprecation
     const serviceStub = TestBed.get(WbsTypeService);
     const createdSystemWbsesResponse = cold('a', { a: <any>{ id: 'wbsType-id' } });
     spyOn(serviceStub, 'addHierarchy').and.callFake((wbsType) => {

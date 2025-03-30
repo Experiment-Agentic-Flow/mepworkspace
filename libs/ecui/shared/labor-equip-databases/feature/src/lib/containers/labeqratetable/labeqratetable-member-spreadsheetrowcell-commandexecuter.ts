@@ -339,7 +339,6 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
     return false;
   }
 
-  // tslint:disable-next-line: member-ordering
   public allowPasteToCell(
     value: string | number | boolean | Date | object,
     entity: LabEqRateTableMemberRow,
@@ -366,7 +365,6 @@ export class LabEqRateTableMemberSpreadsheetRowCellCommandExecuter extends RowCe
     return allowPaste;
   }
 
-  // tslint:disable-next-line: member-ordering
   canPasteEntity(entity: LabEqRateTableMemberRow, viewRecTypeId: string): boolean {
     if (!(entity instanceof LabEqRateTableMemberRow) || viewRecTypeId !== entity.typeId)
         return false;

@@ -14,7 +14,6 @@ export const COSTLIBRARIES_FEATURE_KEY = 'costlibraries';
 // TODO: (ED - 061719) Need to rectify these with the LibraryDataDto objects.
 // Did we decide CostLibrary needed to be in the store?  Not sure it does.
 
-/* tslint:disable:no-empty-interface */
 export interface CostLibrary {
   id: string; //uniqueid
   name: string;
@@ -23,7 +22,6 @@ export interface CostLibrary {
   costCenters?: CostCenterDto[];
 }
 
-/* tslint:disable:no-empty-interface */
 export interface LibraryForSpreadsheet extends CostLibrary {
   costCenters: any[];
 }

@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { RouterModule } from '@angular/router';
+import { SharedLayersFeatureModule } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { SharedStylesFeatureModule } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { SharedAnnotationsFeatureModule } from '@hcworkspace/shared/estimating/annotations/feature';
 import { SharedEstimatingAutoRenameFeatureModule } from '@hcworkspace/shared/estimating/auto-rename/feature';
@@ -26,6 +27,7 @@ import { MainGraphicalTakeoffComponent } from './containers/main-graphical-takeo
     RouterModule,
     SharedDrawingsFeatureModule,
     SharedAnnotationsFeatureModule,
+    SharedLayersFeatureModule,
     SharedAutocountFeatureModule,
     SharedEstimatingSymbolPointsFeatureModule,
     SharedEstimatingDrawingCompareFeatureModule,

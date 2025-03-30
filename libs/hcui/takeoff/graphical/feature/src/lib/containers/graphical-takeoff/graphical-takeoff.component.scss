@@ -96,11 +96,7 @@
     z-index: 1002 !important;
   }
 
-  #annotationPropertiesSlider,
-  #manageLayerSlider,
-  #autoCountSlider,
-  #drawingCompareSlider,
-  #drawingAutoRenameSlider {
+  #annotationPropertiesSlider {
     > .side-panel-right {
       height: calc(100% - 119px) !important;
     }
@@ -117,11 +113,7 @@
       margin-top: 153px !important;
     }
 
-    #annotationPropertiesSlider,
-    #manageLayerSlider,
-    #autoCountSlider,
-    #drawingCompareSlider,
-    #drawingAutoRenameSlider {
+    #annotationPropertiesSlider {
       > .side-panel-right {
         height: calc(100% - 153px) !important;
       }

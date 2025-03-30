@@ -66,7 +66,6 @@ xdescribe(TitleBarDropdownComponent.name, () => {
     expect(component.borderBottom).toBe('none');
 
     component.focused = true;
-    // tslint:disable-next-line: no-unused-expression
     component.borderBottom;
     expect(component.borderBottom).toBe('2px solid #009AD9');
 
