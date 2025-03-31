@@ -1,16 +1,15 @@
 import { CommonModule } from '@angular/common';
-import { CUSTOM_ELEMENTS_SCHEMA, Component, Input, Signal, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, Input } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
 
 import { ProtectivedeviceFacade } from '@hcworkspace/electricaldomain/protectivedevice/data-access';
 import { DeviceComponent } from 'libs/electricaldomain/common/components/device/src/lib/device/device.component';
-import { CircuitProtectionDeviceType, DeviceCombinationEntity, DeviceType, DeviceUseCase, NavigationServiceAction, VoltageLevel } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { CircuitProtectionDeviceType, DeviceType, DeviceUseCase, VoltageLevel } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { loader } from '../../transloco.scope';
-import { setupTransloco } from '../../../../../../common/data-access/src/lib/transloco.helper';
+import { ProtectivedeviceSingleBaseComponent } from '../protectivedevice-single-base';
 
 @Component({
   selector: 'mep-protectivedevice-ocpd',
@@ -26,10 +25,7 @@ import { setupTransloco } from '../../../../../../common/data-access/src/lib/tra
     }),
   ]
 })
-export class ProtectivedeviceOcpdComponent {
-  private _projectId: string | null = null;
-  private _ownerId: string | null = null;
-  private _locationId: string | null = null;
+export class ProtectivedeviceOcpdComponent extends ProtectivedeviceSingleBaseComponent {
 
   @Input() set projectId(value: string | null | undefined) {
     this._projectId = value ?? null;
@@ -46,67 +42,19 @@ export class ProtectivedeviceOcpdComponent {
     console.log("%cthis._locationId: %s", "background:rgb(235, 248, 248); color: green;", value);
   }
 
-  deviceCombinationEntity: DeviceCombinationEntity | undefined;
+  readonly pdType: CircuitProtectionDeviceType = CircuitProtectionDeviceType.Ocpd;
 
-  isApplyingSignal: Signal<boolean> = this.protectivedeviceFacade.isApplyingSignal;  
-  isApplyEnabledSignal: Signal<boolean> = signal(true);
+  readonly useCase: DeviceUseCase = {
+    voltageLevel: VoltageLevel.LowVoltage,
+    deviceType: DeviceType.Ocpd
+  } as DeviceUseCase;
 
-    CircuitProtectionDeviceType = CircuitProtectionDeviceType;
-  
-    readonly lvOcpdUseCase: DeviceUseCase = {
-      voltageLevel: VoltageLevel.LowVoltage,
-      deviceType: DeviceType.Ocpd
-    };
-  
   constructor(
-    route: ActivatedRoute, 
+    route: ActivatedRoute,
     translocoService: TranslocoService,
-    private protectivedeviceFacade: ProtectivedeviceFacade, 
-    private navigationService: ProtectivedeviceSelectorNavigationService, 
+    protectivedeviceFacade: ProtectivedeviceFacade,
+    navigationService: ProtectivedeviceSelectorNavigationService,
   ) {
-
-    let lang = route.snapshot.queryParamMap.get('lang') ?? translocoService.getActiveLang();
-    setupTransloco(translocoService, lang);
-
-    protectivedeviceFacade.deviceCombinationEntity$.pipe(takeUntilDestroyed()).subscribe((deviceCombinationEntity) => {
-
-      if (!deviceCombinationEntity) { return; }
-
-      this.deviceCombinationEntity = deviceCombinationEntity;
-
-      this.navigationService.deviceCallerPath = `/pd/ocpd/${this._projectId}/${this._ownerId}/${this._locationId}`;
-    });
-  }
-
-  ngOnInit(): void {
-
-    if (!this._projectId || !this._ownerId || !this._locationId) { return; }
-
-    if (this.navigationService.action === NavigationServiceAction.Select) {
-      this.protectivedeviceFacade.handleNavigationAction(this._projectId, this._ownerId, this._locationId);
-    }
-    else {
-      this.protectivedeviceFacade.getCombinationOptions(this._projectId, this._ownerId, this._locationId);
-    }
-  }
-
-  showProtectiveDevice(): boolean {
-    return !!this.deviceCombinationEntity && this.navigationService.showPdc(this.deviceCombinationEntity);
-  }
-
-  onAddDevice(deviceType: CircuitProtectionDeviceType): void {
-    if (this._projectId && this._ownerId && this._locationId) {
-      this.protectivedeviceFacade.addDevice(this._projectId, this._ownerId, this._locationId, deviceType);
-    }
-  }
-
-  onRemoveDevice(deviceType: CircuitProtectionDeviceType): void {
-    this.protectivedeviceFacade.removeDevice(deviceType);
-  }
-
-  saveCableProtection(): void {
-    if (this._projectId && this._ownerId && this._locationId) {
-      this.protectivedeviceFacade.applyCombinationChanges(this._projectId, this._ownerId, this._locationId);
-    }
+    super(route, translocoService, protectivedeviceFacade, navigationService);
   }
 }
