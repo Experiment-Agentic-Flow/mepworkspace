@@ -1,24 +1,30 @@
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { inject, TestBed } from '@angular/core/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { DRAFT, Estimate, EstimateInfo, EstimateWithCustomerId } from '@hcworkspace/shared/estimating/estimates/model';
-import { Currency } from '@hcworkspace/shared/legacy/utils-common';
+import { Currency } from '@hcworkspace/shared/utilities/region';
 import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 import { EstimatesConfig } from '../config/estimates.config';
 import { EstimateDataService } from './estimate-data.service';
 import { COPYJOB_ORCHESTRATOR_URI_BASE, ESTIMATE_DATA_BASE_URI } from '@hcworkspace/shared/estimating/estimates/tokens';
-import { EstimateToCreate } from '@hcworkspace/hcui/estimates/model';
+import { provideHttpClient } from '@angular/common/http';
+import { MockService } from 'ng-mocks';
 
 describe('EstimateDataService', () => {
   let httpTestingController: HttpTestingController;
   let config: EstimatesConfig;
 
-  beforeEach(() => {
-    config = <any>{};
+  beforeEach(() => {    
+    config = MockService(EstimatesConfig, {
+      applicationId: 'testAppId',
+      licenseFeatures: [],
+    });
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
+      imports: [],
       providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
         EstimateDataService,
         { provide: EstimatesConfig, useFactory: () => config },
         { provide: COPYJOB_ORCHESTRATOR_URI_BASE, useFactory: () => 'http://service/copyjoborchestrator' },
@@ -471,36 +477,4 @@ describe('EstimateDataService', () => {
     });
   });
 
-  describe('copyEstimate', () => {
-    it('should make a httpClient POST request with correct URL to copy estimate endpoint', () => {
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject = TestBed.inject(EstimateDataService);
-      const estimateDataUri = TestBed.inject(ESTIMATE_DATA_BASE_URI);
-
-      const estimateToCreate = {
-        transactionId: 'transactionId',
-        generateNewProject: false,
-        withTakeoff: true,
-        estimateViewModel: { id: 'estimateId', name: 'copy estimate', industry: 'Electrical', region: 'US' },
-        customerForest: 'customerForestId',
-      } as EstimateToCreate;
-      
-      subject.copyEstimate(estimateToCreate).subscribe();
-
-      const requestResult = httpTestingController.expectOne(estimateDataUri + '/estimateorchestrator/copy');
-      expect(requestResult.request.method).toEqual('POST');
-      expect(requestResult.request.body.correlationId).toBeDefined();
-      expect(requestResult.request.body.templateEstimateId).toEqual('estimateId');
-      expect(requestResult.request.body.customerForestId).toEqual('customerForestId');
-      expect(requestResult.request.body.options.withTakeoffs).toEqual(true);
-      expect(requestResult.request.body.transactionId).toBeDefined();
-      expect(requestResult.request.body.isNewProject).toEqual(false);
-      expect(requestResult.request.body.newEstimate).toEqual({
-        name: 'copy estimate',
-        industry: 'Electrical',
-        region: 'US',
-      });
-      expect(requestResult.request.body.options.withTakeoffs).toEqual(true);
-    });
-  });
 });

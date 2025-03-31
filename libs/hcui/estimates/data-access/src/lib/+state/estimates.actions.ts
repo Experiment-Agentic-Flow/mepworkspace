@@ -79,10 +79,10 @@ export const setIsInvalidMcaaToken = createAction(
 
 export const createEstimateByOrchestrator = createAction('[Estimates] Create Estimate By Orchestrator');
 
-export const startCopyEstimateTakeoff = createAction('[Estimates] Start Copy Estimate Takeoff');
+export const copyEstimateWithTakeoff = createAction('[Estimates] Copy Estimate With Takeoff');
 
-export const copyEstimateWithTakeoffSuccess = createAction('[Estimates] Copy Estimate Takeoff Success');
+export const copyEstimateWithTakeoffSuccess = createAction('[Estimates] Copy Estimate With Takeoff Success');
 
-export const copyEstimateWithTakeoffFailed = createAction('[Estimates] Copy Estimate Takeoff Failed');
+export const copyEstimateWithTakeoffFailed = createAction('[Estimates] Copy Estimate With Takeoff Failed');
 
 export const buildEstimateToCreateForCopy = createAction('[Estimates] Build Estimate To Create For Copy');

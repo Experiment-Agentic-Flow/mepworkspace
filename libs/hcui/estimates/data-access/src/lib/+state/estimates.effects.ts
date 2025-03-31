@@ -2,7 +2,7 @@ import { computed, inject, Inject, Injectable, Signal } from '@angular/core';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { EstimateDataService, EstimatesEffects } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { EstimateDataService as HcuiEstimateDataService } from '../services/estimate-data.service';
+import { HcuiEstimateDataService } from '../services/estimate-data.service';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import {
   COPYJOB_SAGA_HUB_HOST_URI_BASE,
@@ -181,7 +181,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       withLatestFrom(this.estimatesFacade.estimateToCreate$),
       map(([_, estimateToCreate]) => {
         return estimateToCreate.withTakeoff
-          ? HcuiEstimateActions.startCopyEstimateTakeoff()
+          ? HcuiEstimateActions.copyEstimateWithTakeoff()
           : HcuiEstimateActions.createEstimateByOrchestrator();
       })
     )
@@ -356,12 +356,12 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     )
   );
 
-  startCopyEstimateTakeoff$ = createEffect(() =>
+  copyEstimateWithTakeoff$ = createEffect(() =>
     this.actions$.pipe(
-      ofType(HcuiEstimateActions.startCopyEstimateTakeoff),
+      ofType(HcuiEstimateActions.copyEstimateWithTakeoff),
       withLatestFrom(this.estimatesFacade.estimateToCreate$),
       switchMap(([_, estimateToCreate]) => {
-        return this.estimateDataService.copyEstimate(estimateToCreate).pipe(
+        return this.hcuiEstimateService.copyEstimate(estimateToCreate).pipe(
           switchMap(() => {
             return EMPTY;
           }),

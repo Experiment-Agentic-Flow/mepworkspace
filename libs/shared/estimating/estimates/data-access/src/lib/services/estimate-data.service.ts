@@ -2,11 +2,10 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
 import { Estimate, EstimateInfo, EstimateWithCustomerId } from '@hcworkspace/shared/estimating/estimates/model';
 import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
-import { Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 import { EstimatesConfig } from '../config/estimates.config';
 import { Guid } from 'guid-typescript';
 import { COPYJOB_ORCHESTRATOR_URI_BASE, ESTIMATE_DATA_BASE_URI } from '@hcworkspace/shared/estimating/estimates/tokens';
-import { EstimateToCreate } from '@hcworkspace/hcui/estimates/model';
 
 @Injectable({
   providedIn: 'root',
@@ -18,9 +17,9 @@ export class EstimateDataService {
 
   constructor(
     @Inject(EstimatesConfig) private env: EstimatesConfig,
-    @Inject(ESTIMATE_DATA_BASE_URI) private estimateDataURI,
+    @Inject(ESTIMATE_DATA_BASE_URI) public estimateDataURI,
     @Inject(COPYJOB_ORCHESTRATOR_URI_BASE) private copyjobURI,
-    private httpClient: HttpClient
+    public httpClient: HttpClient
   ) {
     this.requestOptions = { headers: { 'X-Application': env.applicationId ?? this.defaultApplicationId } };
   }
@@ -120,24 +119,5 @@ export class EstimateDataService {
       `${this.estimateDataURI}/estimateinfo/allEstimates`,
       this.requestOptions
     );
-  }
-
-  copyEstimate(estimateToCreate: EstimateToCreate): Observable<void> {
-    const estimate = estimateToCreate.estimateViewModel;
-    const customerForestId = estimateToCreate.customerForest;
-
-    const request = {
-      transactionId: estimateToCreate.transactionId,
-      isNewProject: estimateToCreate.generateNewProject,
-      correlationId: Guid.create().toString(),
-      templateEstimateId: estimate.id,
-      newEstimate: { name: estimate.name, industry: estimate.industry, region: estimate.region } as Estimate,
-      customerForestId: customerForestId,
-      options: {
-        withTakeoffs: true,
-      },
-    };
-
-    return this.httpClient.post<void>(`${this.estimateDataURI}/estimateorchestrator/copy`, request);
   }
 }
