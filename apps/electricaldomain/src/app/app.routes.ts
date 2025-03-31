@@ -153,11 +153,6 @@ export const appRoutes: Route[] = [
     component: ProtectivedeviceOcpdComponent,
     canActivate: [DesktopAccessTokenGuard],
   },
-  {
-    path: 'pd/forconductor/ocpd/:projectId/:conductorId',
-    component: ProtectivedeviceOcpdComponent,
-    canActivate: [DesktopAccessTokenGuard],
-  },
   //This should always be the last entry in the Paths
   //because Routes work on a first-match principle.
   {

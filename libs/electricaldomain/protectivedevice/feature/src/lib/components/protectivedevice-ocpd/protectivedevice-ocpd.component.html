@@ -6,8 +6,8 @@
         </mat-toolbar>
     </div>
 
-    <div *ngIf="showProtectiveDevice()" class="common-content-area">
-        <div>
+    @if (showProtectiveDevice()) {
+        <div class="common-content-area">
             <mep-electricaldomain-device header=""
                 [deviceType]=CircuitProtectionDeviceType.Ocpd
                 [isDeviceMandatory]="deviceCombinationEntity?.options?.ocpd?.isMandatory ?? false"
@@ -18,25 +18,28 @@
                 (removeDevice)="onRemoveDevice($event)">
             </mep-electricaldomain-device>
         </div>
-        <label *ngIf="showCableNotConnectedUpstreamWarning()" class="protection-warning-text">
-            {{t('common.cableProtection.isNotConnectedUpstream')}}
-        </label>
-    </div>
+    }
 
     <div class="common-footer">
-        <div *ngIf="showProtectiveDevice()" class="common-footer-button-container">
-            <button id="applyCableChanges" 
-                class="common-footer-button" 
-                style="width: auto;" 
-                (click)="saveCableProtection()"
-                [disabled]="!isApplyEnabledSignal()"
-                >
-                <span *ngIf="isApplyingSignal()">
-                    <modus-spinner color="white" size=".5rem"></modus-spinner>
-                    &nbsp;{{t('common.window.applyingState')}}...
-                </span>
-                <span *ngIf="!isApplyingSignal()">{{t('common.window.applyBtn')}}</span>
-            </button>
-        </div>
+        @if (showProtectiveDevice()) {
+            <div class="common-footer-button-container">
+                <button id="applyCableChanges" 
+                    class="common-footer-button" 
+                    style="width: auto;" 
+                    (click)="saveCableProtection()"
+                    [disabled]="!isApplyEnabledSignal()"
+                    >
+                    @if (isApplyingSignal()) {
+                        <span>
+                            <modus-spinner color="white" size=".5rem"></modus-spinner>
+                            &nbsp;{{t('common.window.applyingState')}}...
+                        </span>
+                    }
+                    @else {
+                        <span>{{t('common.window.applyBtn')}}</span>
+                    }
+                </button>
+            </div>
+        }
     </div>
 </div>
