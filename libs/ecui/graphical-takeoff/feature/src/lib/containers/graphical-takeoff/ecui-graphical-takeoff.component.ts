@@ -12,6 +12,7 @@ import { Message, MultiWindowService } from 'ngx-multi-window';
 import { Subject } from 'rxjs';
 import { filter, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 
 @Component({
   selector: 'mep-ecui-graphical-takeoff',
@@ -37,7 +38,8 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private titleBarService: TitleBarService,
     private translation: TranslocoService,
-    public readonly unitRepository: UnitRepository
+    public readonly unitRepository: UnitRepository,
+    private drawingsApi: DrawingsApi,
   ) {
     this.stateService.selectedEstimate$
       .pipe(
@@ -61,6 +63,14 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe))
       .subscribe((data) => {
         this.annotationsApi.persistGroups(data);
+      });
+
+      this.drawingsApi.scaleChangeRequested$.pipe(takeUntil(this.unsubscribe)).subscribe((action) => {
+        this.drawingsApi.setScaleOnDrawing(
+          action.scaleChangeInfo.scale,
+          action.scaleChangeInfo.drawing,
+          action.scaleChangeInfo.scaleMultiplier
+        );
       });
   }
 
