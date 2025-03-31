@@ -8,14 +8,14 @@
                     <mat-select id="cableType" class=" cable-type-text-input-content mat-select-type dropdown-icon-24" [(ngModel)]="cblType.typeId"
                         (selectionChange)="onUpdateCableType($event)">
                         <mat-select-trigger class="cable-type-text-input-content mat-select-trigger-type">
-                            {{getCableTypeDescriptionText(cblType.typeId, cblType.opt)}}<br>
-                            {{getCableTypeMaterialText(cblType.typeId, cblType.opt)}} {{getCableTypeCodesText(cblType.typeId, cblType.opt)}}
+                            {{getCableTypeDescriptionText(cblType.typeId, cblType.opt)}}<br/>
+                            {{getCableTypeMaterialText(cblType.typeId, cblType.opt)}}&nbsp;{{getCableTypeCodesText(cblType.typeId, cblType.opt)}}
                         </mat-select-trigger>
                         <mat-option class="cable-type-text-input-content mat-option-type"
                             *ngFor="let item of cblType.opt!.id.availableOptions" [value]="item.value"
                             [disabled]="!item.available">
-                            {{item.description}}<br>
-                            {{item.material}} {{addAndFormatCodesText(item.codes)}}
+                            {{item.description}}<br/>
+                            {{item.material}}&nbsp;{{addAndFormatCodesText(item.codes)}}
                         </mat-option>
                     </mat-select>
                 </div>
