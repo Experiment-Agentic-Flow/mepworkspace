@@ -1,5 +1,6 @@
-import { Component, Input } from '@angular/core';
-import { ResultFilterFacade } from '@hcworkspace/shared/content/unified-search/data-access';
+import { Component, Input, ViewChild } from '@angular/core';
+import { ResultFilterCategory, ResultFilterFacade } from '@hcworkspace/shared/content/unified-search/data-access';
+import { DxListComponent } from 'devextreme-angular';
 import { Position } from 'devextreme/common';
 import { combineLatest, filter, map, take } from 'rxjs';
 
@@ -11,10 +12,16 @@ import { combineLatest, filter, map, take } from 'rxjs';
 })
 export class ResultsGridFilterPanelComponent {
 
+  @ViewChild('filterItemsList') filterItemsList: DxListComponent;
+
   @Input() visible: boolean = false;
   @Input() position: Position;
 
   filterItems = [];
+  selectedFilterItems = [];
+  filterCategories = [];
+  isFilterItemsSelected = false;
+  selectedItems = [];
 
 
   @Input() 
@@ -23,8 +30,9 @@ export class ResultsGridFilterPanelComponent {
       filter(([_,isResultFiltersLoading]) => isResultFiltersLoading === false),
       take(1),
       map(([filterCategories]) => {    
-        let items: string[] = []     
-        filterCategories.forEach((category) => {
+        let items: string[] = []
+        this.filterCategories = [...filterCategories];
+        this.filterCategories.forEach((category) => {
           if (category.filterKey === value) {
             items = category.filterItems;
           }
@@ -39,6 +47,41 @@ export class ResultsGridFilterPanelComponent {
     
   }
 
+  applyResultFiltersClicked() {
+    const filterCategories: Array<ResultFilterCategory> = [];
+    this.filterCategories.forEach((filterCategory) => {
+      const filterItems = filterCategory.filterItems.filter((filterItem) => filterItem.isSelected);
+      if (filterItems.length > 0) {
+        filterCategories.push({
+          filterKey: filterCategory.filterKey,
+          filterTitle: filterCategory.filterTitle,
+          filterItems,
+        });
+      }
+    });
+
+    this.resultFilterFacade.resultFiltersApplied(
+      filterCategories.map((filterCategory) => ({
+        filterKey: filterCategory.filterKey,
+        filterTitle: filterCategory.filterTitle,
+        filterItems: filterCategory.filterItems.map((filterItem) => filterItem.description),
+      }))
+    );
  
+  }
+
+  onFilterItemSelectionChanged(e){
+    if (e.addedItems.length > 0) {
+      this.selectedItems = [...this.selectedItems, ...e.addedItems];
+    }
+    if (e.removedItems.length > 0) {
+      this.selectedItems = this.selectedItems.filter((item) => !e.removedItems.includes(item));
+    }
+    
+  }
+ 
+  onPanelClose() {
+    this.visible = false;
+  }
  
 }

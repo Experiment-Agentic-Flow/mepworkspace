@@ -248,9 +248,6 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
         old?.parentNode.replaceChild(newEl, old);
 
         newEl?.addEventListener("click", (x) => {
-          console.log("Test", x);
-          let targetElement = x.target;
-          // your custom code
           this.showFilterPanel = !this.showFilterPanel;
           this.filterPanelPosition = {
             of: x.target,

@@ -10,14 +10,37 @@
   [visible]="visible"
   [position]="position"
   >
-  <dx-list
-    [dataSource]="filterItems"
-    [height]="250"
-    selectionMode="all"
-    [showSelectionControls]="true"
-    selectAllMode="allPages"
-    pageLoadMode="scrollBottom"
-    >
-  </dx-list>
+  <div *transloco="let t; read: 'contentSearch.defaultComponents.resultFilterPanel'">
+    <dx-list
+        #filterItemsList
+        [dataSource]="filterItems"
+        [height]="225"
+        selectionMode="all"
+        [showSelectionControls]="true"
+        selectAllMode="allPages"
+        pageLoadMode="scrollBottom"
+        [searchEnabled]="true"
+        searchExpr="text"
+        searchMode="contains"
+        [selectedItems]="selectedFilterItems"
+        [selectedItemKeys]="[]"
+        (onSelectionChanged)="onFilterItemSelectionChanged($event)"
+        >
+    </dx-list>
+    <div class="result-filter-footer">
+        <button type="button" id="close-button" class="theme-button-secondary action-item" (click)="onPanelClose()">
+        {{ t('cancel') }}
+        </button>
+        <button
+        type="button"
+        id="apply-button"
+        class="theme-button-primary action-item"
+        [disabled]="selectedItems.length === 0"
+        (click)="applyResultFiltersClicked()"
+        >
+        {{ t('apply') }}
+        </button>
+    </div>
+</div>
   
 </dx-popup>
