@@ -1,7 +1,11 @@
-import { Component, OnDestroy, ViewChild } from '@angular/core';
+import { Component, computed, effect, OnDestroy, TemplateRef, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { Annotation, CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  Annotation,
+  AnnotationGroupType,
+  CountTakeoffAnnotation,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
@@ -20,11 +24,13 @@ import {
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { FeatureSnackbarConfig, SnackbarConfig } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { TranslocoService } from '@ngneat/transloco';
-import { Observable, Subject, combineLatest } from 'rxjs';
+import { combineLatest, Observable, Subject } from 'rxjs';
 import { distinctUntilChanged, filter, map, pairwise, take, takeUntil } from 'rxjs/operators';
 import { AutoCountReviewInGridComponent } from '../components/autocount-review-in-grid/autocount-review-in-grid.component';
 import { AutocountReviewOnDrawingBottomPanelComponent } from '../components/autocount-review-on-drawing-bottom-panel/autocount-review-on-drawing-bottom-panel.component';
 import { AutoCountSearchPopupComponent } from '../components/autocount-search-popup/autocount-search-popup.component';
+
+export const AUTOCOUNT_POLL_INTERVAL_MS = 4000;
 
 @Component({
   selector: 'mep-autocount-container',
@@ -39,6 +45,8 @@ export class AutoCountContainerComponent implements OnDestroy {
   @ViewChild(AutoCountSearchPopupComponent) autoCountSearchPopupComponent: AutoCountSearchPopupComponent;
 
   @ViewChild(AutoCountReviewInGridComponent) autoCountReviewInGridComponent: AutoCountReviewInGridComponent;
+
+  @ViewChild('rightCanvasPanelTemplate') rightCanvasPanelTemplate: TemplateRef<any>;
 
   readonly unsubscribe = new Subject<void>();
   readonly autoCountReviewInGridPopupId = 'autoCountReviewInGridPopup';
@@ -140,6 +148,12 @@ export class AutoCountContainerComponent implements OnDestroy {
       this.sharedGraphicalTakeoffApi.drawSearchResults(action.resultsToDraw);
     });
 
+    this.sharedGraphicalTakeoffApi.takeoffInProgress$.pipe(takeUntilDestroyed()).subscribe((takeoffInProgress) => {
+      if (takeoffInProgress && takeoffInProgress.annotationGroupType !== AnnotationGroupType.manualCountTakeoff) {
+        this.autocountFacade.closeContext();
+      }
+    });
+
     combineLatest([
       this.autocountFacade.activeDrawingSearches$,
       this.autocountFacade.isCountedUpdated$,
@@ -174,6 +188,8 @@ export class AutoCountContainerComponent implements OnDestroy {
     this.handleAutoCountContextChange();
     this.handleAutoCountToolCancelled();
     this.handleMissedSymbolsToolCancelled();
+
+    this.loadSearchResults();
   }
 
   ngOnDestroy(): void {
@@ -296,7 +312,23 @@ export class AutoCountContainerComponent implements OnDestroy {
         this.sharedGraphicalTakeoffApi.cancelRun(false);
       }
 
+      const autoCountCanvasPanelId = 'autoCount';
+      this.sharedGraphicalTakeoffApi.closeRightCanvasPanel(autoCountCanvasPanelId);
+
       switch (context?.type) {
+        case AutocountContextType.ListingResults: {
+          this.sharedGraphicalTakeoffApi.setRightCanvasPanel({
+            id: autoCountCanvasPanelId,
+            title: this.translocoService.translate('autoCount.panel.autoCount'),
+            templateRef: this.rightCanvasPanelTemplate,
+            onClose: () => {
+              if (this.autocountFacade.activeContext().type === AutocountContextType.ListingResults) {
+                this.autocountFacade.closeContext();
+              }
+            },
+          });
+          break;
+        }
         case AutocountContextType.DrawingPrimarySearch: {
           this.sharedGraphicalTakeoffApi.setCanvasTool(
             {
@@ -392,6 +424,54 @@ export class AutoCountContainerComponent implements OnDestroy {
           }
         });
       });
+  }
+
+  private loadSearchResults() {
+    const activeDrawingUrl = computed(() => this.drawingsApi.selectedDrawing()?.pngPath);
+    effect(
+      () => {
+        const url = activeDrawingUrl();
+        if (url) {
+          this.autocountFacade.loadSearchResults(url);
+        }
+      },
+      { allowSignalWrites: true }
+    );
+
+    let reloadTimeoutId = -1;
+
+    this.autocountFacade.activeDrawingSearches$.pipe(takeUntilDestroyed()).subscribe((searches) => {
+      if (!Array.isArray(searches)) {
+        return;
+      }
+
+      const anyPending = searches.some((search) => {
+        if (!search) {
+          return false;
+        }
+
+        if (!search.isAbandoned && !search.isDone) {
+          return true;
+        }
+
+        return search.subSearches?.some((subSearch) => !subSearch.isAbandoned && !subSearch.isDone);
+      });
+      if (!anyPending) {
+        return;
+      }
+
+      const url = activeDrawingUrl();
+
+      window.clearTimeout(reloadTimeoutId);
+      reloadTimeoutId = window.setTimeout(() => {
+        if (activeDrawingUrl() !== url) {
+          // drawing changed
+          return;
+        }
+
+        this.autocountFacade.loadSearchResults(url);
+      }, AUTOCOUNT_POLL_INTERVAL_MS);
+    });
   }
 
   private initEditAutoCountSearchPopup() {

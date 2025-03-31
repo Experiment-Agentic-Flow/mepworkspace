@@ -55,6 +55,7 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -70,7 +71,7 @@ import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data
     TakeoffAuditTrailGridUkConfig,
     TakeoffAuditTrailGridColumnDefinition,
   ],
-  standalone: false
+  standalone: false,
 })
 export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterViewInit {
   isAlive = true;
@@ -111,6 +112,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     FeatureFlags.TruEst_DEV_ImproveWBS_TakeoffPanel
   );
 
+  private readonly isUpdateFaultToleranceEnabled = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_DEV_FaultToleranceUpdate
+  );
+
   selectedItemIds: string[] = [];
   injector = inject(Injector);
   @Input() dataSource: DataSource;
@@ -133,6 +138,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private translocoService: TranslocoService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private assemblyTakeoffFacade: AssemblyTakeoffFacade,
+    private graphicalTakeoffFacade: GraphicalTakeoffFacade,
     private typicalsApi: TypicalsApi,
     private selectedItemsSignalService: SelectedItemsSignalService,
     private auditTrailGridColumnDefinition: TakeoffAuditTrailGridColumnDefinition,
@@ -590,6 +596,15 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.estimateTakeoffFacade.editAssemblySuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.refreshGrid();
     });
+
+    this.graphicalTakeoffFacade.updateTakeoffSuccess$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter(() => this.isUpdateFaultToleranceEnabled())
+      )
+      .subscribe(() => {
+        this.reloadGrid();
+      });
 
     combineLatest([this.stateService.isDeleteTakeoffSuccessfully$, this.stateService.deleteErrorInformation$])
       .pipe(

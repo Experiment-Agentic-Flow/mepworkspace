@@ -121,55 +121,64 @@ describe('DownloadsFilesComponent', () => {
     expect(Object.keys(component.productFilesImageLoadStateMap).length).toEqual(2);
   });
 
-  it('should toggle checkboxes disabled state on selection change', () => {
-    const toggleCheckboxesDisabledStateSpy = jest.spyOn(component, 'toggleCheckboxesDisabledState');
-    const event: SelectionChangedEvent = {
-      component: {} as SelectionChangedEvent['component'],
-      element: document.createElement('div'),
-      model: {},
-      selectedRowsData: MOCK_FILES,
-      selectedRowKeys: MOCK_FILES.map((file) => file.id),
-      currentSelectedRowKeys: [],
-      currentDeselectedRowKeys: [],
-    };
-    component.onSelectionChanged(event);
-
-    expect(toggleCheckboxesDisabledStateSpy).toHaveBeenCalled();
-  });
-
   it('should emit the selected files and toggle checkbox state when selection changes', () => {
     const selectionChangedEvent: SelectionChangedEvent = {
       selectedRowsData: MOCK_FILES,
       selectedRowKeys: MOCK_FILES.map((file) => file.id),
       component: {} as SelectionChangedEvent['component'],
       element: document.createElement('div'),
-      currentSelectedRowKeys: [],
+      currentSelectedRowKeys: MOCK_FILES.map((file) => file.id),
       currentDeselectedRowKeys: [],
     };
-
+  
     const emitSpy = jest.spyOn(component.selectFile, 'emit');
     component.onSelectionChanged(selectionChangedEvent);
-
-    expect(emitSpy).toHaveBeenCalledWith(MOCK_FILES);
-    expect(component.isMaxSelectionReached).toBeFalsy();
+  
+    expect(emitSpy).toHaveBeenCalledWith(MOCK_FILES.slice(0, MAX_SELECTION_LIMIT));
+    expect(component.isMaxSelectionReached).toBe(MOCK_FILES.length >= MAX_SELECTION_LIMIT);
   });
-
-  it('should set isMaxSelectionReached to true and deselect extra rows when selection limit is reached', () => {
-    const mockEvent = {
+  
+  it('should clear selection and reset isMaxSelectionReached when 60 more rows are selected', () => {
+    const mockEvent: SelectionChangedEvent = {
+      selectedRowsData: new Array(MAX_SELECTION_LIMIT * 2).fill({}),
+      selectedRowKeys: Array.from({ length: MAX_SELECTION_LIMIT * 2 }, (_, i) => i + 1),
+      component: {} as SelectionChangedEvent['component'],
+      element: document.createElement('div'),
+      currentSelectedRowKeys: Array.from({ length: MAX_SELECTION_LIMIT }, (_, i) => i + 1),
+      currentDeselectedRowKeys: [],
+    };
+  
+    component.onSelectionChanged(mockEvent);
+  
+    expect(component.selectedRowKeys).toEqual([]);
+    expect(component.isMaxSelectionReached).toBe(false);
+  
+    const selectionDifference = mockEvent.selectedRowKeys.length - mockEvent.currentSelectedRowKeys.length;
+    expect(selectionDifference).toBe(60);
+  });
+  
+  
+  it('should set isMaxSelectionReached to true and limit selection when more than 60 rows are selected', () => {
+    const mockEvent: SelectionChangedEvent = {
       selectedRowsData: new Array(MAX_SELECTION_LIMIT + 1).fill({}),
-      selectedRowKeys: [1, 2, 3, 4, 5, 6],
+      selectedRowKeys: Array.from({ length: MAX_SELECTION_LIMIT + 1 }, (_, i) => i + 1),
       component: { deselectRows: jest.fn() } as unknown as SelectionChangedEvent['component'],
-    } as SelectionChangedEvent;
-
+      element: document.createElement('div'),
+      currentSelectedRowKeys: Array.from({ length: MAX_SELECTION_LIMIT + 1 }, (_, i) => i + 1),
+      currentDeselectedRowKeys: [],
+    };
+  
     const deselectRowsSpy = jest.spyOn(mockEvent.component, 'deselectRows');
     const emitSpy = jest.spyOn(component.selectFile, 'emit');
-
+  
     component.onSelectionChanged(mockEvent);
-
+  
     expect(component.isMaxSelectionReached).toBe(true);
-    expect(deselectRowsSpy).toHaveBeenCalledWith(mockEvent.selectedRowKeys.slice(MAX_SELECTION_LIMIT));
+    expect(component.selectedRowKeys).toEqual(Array.from({ length: MAX_SELECTION_LIMIT }, (_, i) => i + 1));
     expect(emitSpy).toHaveBeenCalledWith(mockEvent.selectedRowsData.slice(0, MAX_SELECTION_LIMIT));
+    expect(deselectRowsSpy).not.toHaveBeenCalled();
   });
+  
 
   it('should disable unchecked checkboxes when max selection is reached', () => {
     component.isMaxSelectionReached = true;

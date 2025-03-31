@@ -140,7 +140,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
 
   public onItemClick(item: Item): Promise<void> {
     // If the active window from where the item was clicked is not Dockable return
-    if (this.key !== GlobalConstants.DockableKey || this.showTakeOffDialog) {
+    if (this.key !== GlobalConstants.DockableKey || this.showTakeOffDialog || item.isDisabled) {
       return;
     }
  

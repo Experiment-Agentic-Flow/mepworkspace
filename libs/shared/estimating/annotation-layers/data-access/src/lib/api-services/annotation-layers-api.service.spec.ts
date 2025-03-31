@@ -12,6 +12,7 @@ describe('AnnotationLayersApiService', () => {
     layersFacade = MockService(LayersFacade, {
       layers$: of([]),
       activeLayerId: signal(undefined),
+      toggleManageLayerSlider: jest.fn(),
     });
 
     TestBed.configureTestingModule({
@@ -30,6 +31,17 @@ describe('AnnotationLayersApiService', () => {
     it('should provide active layer id from facade', () => {
       const subject = TestBed.inject(AnnotationLayersApiService);
       expect(subject.activeLayerId).toBe(layersFacade.activeLayerId);
+    });
+  });
+
+  describe('toggleManageLayers', () => {
+    it('should toggle manage layers', () => {
+      layersFacade.isManageLayersVisible = signal(false);
+
+      const subject = TestBed.inject(AnnotationLayersApiService);
+      subject.toggleManageLayers();
+
+      expect(layersFacade.toggleManageLayerSlider).toHaveBeenCalledWith(true);
     });
   });
 });

@@ -1,7 +1,12 @@
 import { createReducer, on, Action, ActionReducer, INIT } from '@ngrx/store';
 
 import { PatternSearchArea } from '@hcworkspace/shared/estimating/autocount/model';
-import { DrawingImage, DrawingRename, ExtractedImageText, SnapshotMode } from '@hcworkspace/shared/estimating/auto-rename/model';
+import {
+  DrawingImage,
+  DrawingRename,
+  ExtractedImageText,
+  SnapshotMode,
+} from '@hcworkspace/shared/estimating/auto-rename/model';
 
 import * as AutoRenameActions from './auto-rename.actions';
 
@@ -108,7 +113,7 @@ const reducer = createReducer(
     batchProgressIndicator: 0,
     completedBatches: 0,
     isDrawingsSelectionPopupOpen: false,
-    isDrawingsRenameReviewPopupOpen: true
+    isDrawingsRenameReviewPopupOpen: true,
   })),
   on(AutoRenameActions.imageTextExtraction, (state, action) => ({
     ...state,
@@ -164,7 +169,10 @@ const reducer = createReducer(
       ...state,
       isImageTextExtractionInProgress: false,
       renameDrawings: [...state.renameDrawings, ...renameDrawings],
-      selectedRenameDrawings: [...state.selectedRenameDrawings, ...renameDrawings.filter((renameDrawing) => !!renameDrawing.extractedDrawingName)],
+      selectedRenameDrawings: [
+        ...state.selectedRenameDrawings,
+        ...renameDrawings.filter((renameDrawing) => !!renameDrawing.extractedDrawingName),
+      ],
     };
   }),
   on(AutoRenameActions.renameDrawingsFailure, (state, action) => ({
@@ -230,6 +238,7 @@ const clearStateActionTypes = [
   AutoRenameActions.autoRenameCancelled.type,
   AutoRenameActions.renameDrawingsSuccess.type,
   AutoRenameActions.snapshotSelectionPanelCancelClicked.type,
+  AutoRenameActions.snapshotSelectionPanelClosed.type,
 ] as string[];
 export const clearFeatureState = <T>(reducer: ActionReducer<T, Action>) => {
   return (state: T, action: Action) => {
