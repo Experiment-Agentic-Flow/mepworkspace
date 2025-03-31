@@ -291,6 +291,7 @@ describe('WbsTagSelectComponent', () => {
 
       wbsFacade.lastCreatedNode$ = of(initialSelection as WbsNode);
       createComponent({ wbsTree: { id: '1', name: 'Tree 1' } });
+      const onWbsTagSelectionChangedSpy = jest.spyOn(component.onWbsTagSelectionChanged, 'emit');
 
       component.onTagChanged(wbsTrimmedSpacesList[0]);
 
@@ -310,8 +311,10 @@ describe('WbsTagSelectComponent', () => {
           treeName: 'Tree 2',
         },
       ] as WbsNodeExtended[];
+      const expectedTagSelectionChanged =  { id: '1', treeId: '1', nodeName: 'Node 1', forestId: 'Forest 1', treeName: 'Tree 1' } as WbsNodeExtended;
 
       expect(wbsFacade.setSelectedTags).toHaveBeenCalledWith(expectedSelectedTags);
+      expect(onWbsTagSelectionChangedSpy).toHaveBeenCalledWith(expectedTagSelectionChanged);
     });
 
     [null, undefined].forEach((selectedTag) => {
