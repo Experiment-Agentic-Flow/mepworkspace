@@ -227,8 +227,12 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
       (event && !this.productsPageSelectionState) ||
       (event === null && !this.selectionService.selectedProductsPerPage[this.pageNumber]?.size)
     ) {
-      const slicedItemsIds = itemIds.slice(0, MAX_SELECTION_LIMIT);
-      const slicedItems = this.items.slice(0, MAX_SELECTION_LIMIT);
+      const selectedOnPage = this.selectionService.selectedProductsPerPage[this.pageNumber] || [];
+      const remainingSlots = [...selectedOnPage].length && this.selectedProducts.length !== MAX_SELECTION_LIMIT
+        ? MAX_SELECTION_LIMIT
+        : MAX_SELECTION_LIMIT - this.selectedProducts.length;
+      const slicedItemsIds = itemIds.slice(0, remainingSlots);
+      const slicedItems = this.items.slice(0, remainingSlots);
       this.selectionService.selectAllProductsOnPage(slicedItemsIds, this.pageNumber);
       this.searchFacade.selectProductsWithFiles(slicedItems);
     } else if (event === false && this.productsPageSelectionState) {
