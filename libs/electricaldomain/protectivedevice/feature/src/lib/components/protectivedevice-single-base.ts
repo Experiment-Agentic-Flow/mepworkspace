@@ -21,7 +21,7 @@ export abstract class ProtectivedeviceSingleBaseComponent implements OnInit {
     deviceCombinationEntity: DeviceCombinationEntity | undefined;
 
     isApplyingSignal: Signal<boolean> = this.protectivedeviceFacade.isApplyingSignal;
-    isApplyEnabledSignal: Signal<boolean> = signal(true); // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+    isApplyEnabledSignal: Signal<boolean> = this.protectivedeviceFacade.isApplyEnabledSignal;
 
     CircuitProtectionDeviceType = CircuitProtectionDeviceType;
 
