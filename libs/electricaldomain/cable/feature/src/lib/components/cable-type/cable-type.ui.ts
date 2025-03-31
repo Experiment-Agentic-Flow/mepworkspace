@@ -63,22 +63,11 @@ export class CableTypeUi {
     if (!cableType?.codes) {
       return '';
     }
-    if (cableType.codes.length == 0) {
-      return '';
-    }
-    let codesText = '(';
-    for (let index = 0; index < cableType.codes.length; index++) {
-      const code = cableType.codes[index];
-      codesText += code;
-      if (index < cableType.codes.length - 1) {
-        codesText += ' ';
-      }
-    }
-    codesText += ')';
+    let codesText = this.addAndFormatCodesText(cableType.codes);
     return codesText;
   }
 
-  addAndFormatCodesText(codes: string[]){
+  addAndFormatCodesText(codes: string[]) : string {
     if (codes.length == 0) {
       return '';
     }
