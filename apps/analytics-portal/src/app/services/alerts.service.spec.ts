@@ -1,9 +1,9 @@
 import { fakeAsync, TestBed } from '@angular/core/testing';
-import { AlertsService } from 'apps/analytics-portal/src/app/services/alerts.service';
-import { StateService } from 'apps/analytics-portal/src/app/services/state.service';
-import { MockStateService } from 'apps/analytics-portal/src/testing/mocks/mock-state.service';
+import { AlertsService } from './alerts.service';
+import { StateService } from './state.service';
+import { MockStateService } from '../../testing/mocks/mock-state.service';
 
-import { AlertViewModel } from 'apps/analytics-portal/src/app/models/alert-view-model';
+import { AlertViewModel } from '../models/alert-view-model';
 import { CreateAlertViewModel } from '../models/create-alert-view-model';
 import { of } from 'rxjs';
 import { Injectable } from '@angular/core';
@@ -44,7 +44,7 @@ describe('AlertsService', () => {
   it('should make the correct get call when get alerts is called', fakeAsync(() => {
     const response = new ResponseModel<AlertViewModel[]>();
     response.data = [new AlertViewModel()];
-    const getSpy = spyOn(http, 'get').and.returnValue(of(response));
+    const getSpy = jest.spyOn(http, 'get').mockReturnValue(of(response));
     service.getAlerts();
 
     expect(getSpy).toHaveBeenCalled();
@@ -52,7 +52,7 @@ describe('AlertsService', () => {
 
   it('should make the correct get call when createAlert is called', fakeAsync(() => {
     const req = new CreateAlertViewModel();
-    const getSpy = spyOn(http, 'post').and.returnValue(of(req));
+    const getSpy = jest.spyOn(http, 'post').mockReturnValue(of(req));
     service.createAlert(req);
 
     expect(getSpy).toHaveBeenCalled();
@@ -60,14 +60,14 @@ describe('AlertsService', () => {
 
   it('should make the correct get call when editAlert is called', fakeAsync(() => {
     const req = new AlertViewModel();
-    const getSpy = spyOn(http, 'put').and.returnValue(of(req));
+    const getSpy = jest.spyOn(http, 'put').mockReturnValue(of(req));
     service.editAlert(req);
 
     expect(getSpy).toHaveBeenCalled();
   }));
 
   it('should make the correct delete call when delete alerts is called', fakeAsync(() => {
-    const spy = spyOn(http, 'delete');
+    const spy = jest.spyOn(http, 'delete');
     service.deleteAlert('');
 
     expect(spy).toHaveBeenCalled();
