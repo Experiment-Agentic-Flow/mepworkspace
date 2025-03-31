@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, QueryList, ViewChild, ViewChildren } from '@angular/core';
+import { Component, OnDestroy, OnInit, QueryList, Signal, ViewChild, ViewChildren } from '@angular/core';
 import { NavigationStart, Router } from '@angular/router';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { CoreTakeoffFacade, TakeoffPanelFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
@@ -17,10 +17,12 @@ import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-a
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager, LinkedViewService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
@@ -34,13 +36,14 @@ import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { cloneDeep } from 'lodash';
 import { BehaviorSubject, Subject, combineLatest, firstValueFrom } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { FeatureFlags } from '../../../../../takeoff-graphical-flags';
 
 @Component({
   selector: 'mep-graphical-takeoff',
   templateUrl: './graphical-takeoff.component.html',
   styleUrls: ['./graphical-takeoff.component.scss'],
   providers: [TakeoffPanelFacade, TakeoffAutomaticFittingService],
-  standalone: false
+  standalone: false,
 })
 export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild(TakeoffContainerComponent) takeoffContainer: TakeoffContainerComponent;
@@ -82,6 +85,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     })
   );
 
+  isScaleChangeEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_ScaleChange);
+
   constructor(
     private annotationsApi: AnnotationsApi,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
@@ -104,7 +109,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     private toastService: MepToastService,
     public drawingSnackbarService: DrawingCanvasSnackbarService,
     public stateService: StateService,
-    private takeoffOrchestratorApi: TakeoffOrchestratorApi
+    private takeoffOrchestratorApi: TakeoffOrchestratorApi,
+    private drawingsApi: DrawingsApi,
+    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.handleDrawingChanged();
     this.setDetailWhenIsLinkToEstimateStep();
@@ -135,6 +142,18 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
           }
         });
       });
+
+    this.drawingsApi.scaleChangeRequested$.pipe(takeUntil(this.unsubscribe$)).subscribe((action) => {
+      if (this.isScaleChangeEnabled()) {
+        this.takeoffOrchestratorApi.updateTakeoffByScaleChange(action.scaleChangeInfo.drawing.id, 3);
+      } else {
+        this.drawingsApi.setScaleOnDrawing(
+          action.scaleChangeInfo.scale,
+          action.scaleChangeInfo.drawing,
+          action.scaleChangeInfo.scaleMultiplier
+        );
+      }
+    });
 
     this.annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$
       .pipe(takeUntil(this.unsubscribe$))

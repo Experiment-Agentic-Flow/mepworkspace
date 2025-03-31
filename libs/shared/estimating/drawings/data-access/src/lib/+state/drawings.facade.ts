@@ -64,6 +64,7 @@ import {
   setScaleDetectionVerified,
   sortDrawings,
   updateDrawingOverlay,
+  scaleChangeRequested,
 } from './drawings.actions';
 import { drawingsQuery } from './drawings.selectors';
 
@@ -362,5 +363,9 @@ export class DrawingsFacade {
 
   dismissFailedConversionSummary() {
     this.store.dispatch(dismissFailedConversionSummary());
+  }
+
+  requestScaleChange(scale: Scale, drawing: Drawing, scaleMultiplier: number) {
+    this.store.dispatch(scaleChangeRequested({scaleChangeInfo: { scale, drawing, scaleMultiplier }}));
   }
 }

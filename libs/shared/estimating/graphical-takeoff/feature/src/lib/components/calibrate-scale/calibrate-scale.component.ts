@@ -167,8 +167,7 @@ export class CalibrateScalePaneComponent implements OnInit, OnDestroy {
   private applyCalculatedScaleToActiveDrawing(calculatedScale: Scale) {
     this.drawingsApi.saveCalibratedDrawingScale(calculatedScale);
     let scaleMultiplier = this.calculateScaleMultiplierRatio(calculatedScale, this.currentScale);
-    this.drawingsApi.setScaleOnDrawing(calculatedScale, this.activeDrawing);
-    this.updateAnnotationsForScaleChange(this.activeDrawing.id, scaleMultiplier);
+    this.drawingsApi.setScaleOnDrawing(calculatedScale, this.activeDrawing, scaleMultiplier);
   }
 
   private generateScaleName(calibratedScale: Scale) {
@@ -203,12 +202,6 @@ export class CalibrateScalePaneComponent implements OnInit, OnDestroy {
       const inputElement = document.getElementById('paneInput');
       inputElement?.focus();
     }, 5);
-  }
-
-  updateAnnotationsForScaleChange(drawingId, scaleMultiplier) {
-    if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity) {
-      this.annotationsFacade.updateAnnotationsScale(drawingId, scaleMultiplier);
-    }
   }
 
   calculateScaleMultiplierRatio = (newScale: Scale, oldScale: Scale) =>

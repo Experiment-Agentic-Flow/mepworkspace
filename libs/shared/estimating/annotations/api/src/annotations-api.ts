@@ -166,4 +166,7 @@ export abstract class AnnotationsApi {
   abstract clearSelectedAnnotations(): void;
 
   abstract setSelectedAnnotations(annotationIds: string[], isExternal: boolean): void;
+
+  abstract updateAnnotationsScale(drawingId: string, scaleMultiplier: number): void;
+  
 }

@@ -68,9 +68,6 @@ import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, Observable, Subject, combineLatest, firstValueFrom } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { flags } from '../../../../../flags';
-import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -307,10 +304,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       })
     );
 
-    isScaleChangeEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-      flags.TruEst_DEV_ScaleChange
-    );
-
   constructor(
     private annotationLayersApi: AnnotationLayersApi,
     private annotationsApi: AnnotationsApi,
@@ -334,8 +327,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     public annotationsFacade: AnnotationsFacade,
     public sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     public snackbarService: DrawingCanvasSnackbarService,
-    private featureFlagsApi: FeatureFlagsApi,
-    private takeoffOrchestratorApi: TakeoffOrchestratorApi
   ) {
     effect(() => {
       const context = this.symbolPointsApi.activeContext();
@@ -635,28 +626,12 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   //Emits when the scale is changed on the canvas-toolbar.
   onScaleChanged = (scaleData) => {
     const scaleMultiplier = this.calculateScaleMultiplierRatio(scaleData.newScale, scaleData.previousScale);
-    
-    if(this.isScaleChangeEnabled()){
-      this.takeoffOrchestratorApi.updateTakeoffByScaleChange(this.activeDrawing?.id, scaleMultiplier);
-    }
-    else {
-      this.drawingsApi.setScaleOnDrawing(scaleData.newScale, this.activeDrawing);
-      if (
-        scaleData.newScale?.scaleType !== ScaleType.NoScale &&
-        scaleData.previousScale?.scaleType !== ScaleType.NoScale
-      ) {
-        this.updateAnnotationsForScaleChange(this.activeDrawing?.id, scaleMultiplier);
-      }
-       this.isScaleSet = true;
-    }
-  };
-
-  updateAnnotationsForScaleChange(drawingId, scaleMultiplier) {
     if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity) {
       this.scaleMultiplier = scaleMultiplier;
-      this.annotationsFacade.updateAnnotationsScale(drawingId, scaleMultiplier);
     }
-  }
+    this.drawingsApi.requestScaleChange(scaleData.newScale, this.activeDrawing, scaleMultiplier);
+    this.isScaleSet = true;
+  };
 
   calculateScaleMultiplierRatio = (newScale: Scale, oldScale: Scale) =>
     this.getScaleMultiplier(newScale) / this.getScaleMultiplier(oldScale);

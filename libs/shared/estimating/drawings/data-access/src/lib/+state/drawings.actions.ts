@@ -420,3 +420,8 @@ export const deleteDrawingOverlayError = createAction(
   '[Drawings] Delete Drawing Overlay Error',
   props<{ error: any }>()
 );
+
+export const scaleChangeRequested = createAction(
+  '[Drawings] Request Scale Change',
+  props<{scaleChangeInfo: { scale: Scale; drawing: Drawing, scaleMultiplier: number }}>()
+);
