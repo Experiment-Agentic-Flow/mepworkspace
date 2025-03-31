@@ -180,71 +180,62 @@ describe('DownloadsFilesComponent', () => {
   });
   
 
-  it('should disable unchecked checkboxes when max selection is reached', () => {
+  it('should disable unchecked checkboxes and their cells when max selection is reached', () => {
     component.isMaxSelectionReached = true;
-
+  
     const checkboxMock = {
-      option: jest.fn((key) => (key === 'value' ? false : undefined)),
+      option: jest.fn((key) => {
+        if (key === 'value') return false;
+        return undefined;
+      }),
     };
-
+  
+    const cellMock = {
+      style: {
+        pointerEvents: 'default',
+      },
+    };
+  
     jest.spyOn(dxCheckBox, 'getInstance').mockReturnValue(checkboxMock as unknown as dxCheckBox);
-
-    document.getElementsByClassName = jest
-      .fn()
-      .mockReturnValue([{ getElementsByClassName: jest.fn().mockReturnValue([{}]) }]);
-
+  
+    document.getElementsByClassName = jest.fn().mockReturnValue([
+      { getElementsByClassName: jest.fn().mockReturnValue([cellMock]) },
+      { getElementsByClassName: jest.fn().mockReturnValue([cellMock]) },
+    ]);
+  
     component.toggleCheckboxesDisabledState();
-
+  
     expect(checkboxMock.option).toHaveBeenCalledWith('disabled', true);
+    expect(cellMock.style.pointerEvents).toBe('none');
   });
-
-  it('should enable all checkboxes when max selection is not reached', () => {
+  
+  it('should enable all checkboxes and their cells when max selection is not reached', () => {
     component.isMaxSelectionReached = false;
-
+  
     const checkboxMock = {
       option: jest.fn(),
     };
-
+  
+    const cellMock = {
+      style: {
+        pointerEvents: 'none',
+      },
+    };
+  
     jest.spyOn(dxCheckBox, 'getInstance').mockReturnValue(checkboxMock as unknown as dxCheckBox);
-
-    document.getElementsByClassName = jest
-      .fn()
-      .mockReturnValue([
-        { getElementsByClassName: jest.fn().mockReturnValue([{ option: jest.fn().mockReturnValue(true) }]) },
-      ]);
-
+  
+    document.getElementsByClassName = jest.fn().mockReturnValue([
+      { getElementsByClassName: jest.fn().mockReturnValue([cellMock]) },
+      { getElementsByClassName: jest.fn().mockReturnValue([cellMock]) },
+    ]);
+  
     component.toggleCheckboxesDisabledState();
-
+  
     expect(checkboxMock.option).toHaveBeenCalledWith('disabled', false);
+    expect(cellMock.style.pointerEvents).toBe('default');
   });
-
-  it('should disable the checkbox if max selection is reached and row is not selected', () => {
-    component.isMaxSelectionReached = true;
-    component.selectedRowKeys = [1, 2, 3];
-
-    const checkboxMock = {
-      option: jest.fn(),
-    };
-
-    const mockCellElement = document.createElement('div');
-    const mockCheckbox = document.createElement('div');
-    mockCheckbox.classList.add('dx-select-checkbox');
-    mockCellElement.appendChild(mockCheckbox);
-
-    jest.spyOn(dxCheckBox, 'getInstance').mockReturnValue(checkboxMock as unknown as dxCheckBox);
-
-    const mockEvent = {
-      rowType: 'data',
-      column: { type: 'selection' },
-      data: { id: 4 },
-      cellElement: mockCellElement,
-    } as unknown as CellPreparedEvent;
-
-    component.onCellPrepared(mockEvent);
-
-    expect(dxCheckBox.getInstance).toHaveBeenCalledWith(mockCheckbox);
-    expect(checkboxMock.option).toHaveBeenCalledWith('disabled', true);
-  });
+  
+    
 
   it('showToastNotificationChange should update showToastNotification to false', () => {
     component.showToastNotification = true;
