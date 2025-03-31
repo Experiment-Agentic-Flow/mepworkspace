@@ -17,13 +17,12 @@ import {
 import { TranslocoService } from '@ngneat/transloco';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
-import { BehaviorSubject, combineLatest, Subject } from 'rxjs';
+import { BehaviorSubject } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter, map, take, withLatestFrom } from 'rxjs/operators';
 import { ResultsComponentConfig } from '../../models/results-component-config';
 import { ISearchResultsPanelComponent, PageChangeParams } from '../../models/results-panel-component';
 import { cloneDeep } from 'lodash';
-import { ResultFilterFacade } from '@hcworkspace/shared/content/unified-search/data-access';
 
 @Component({
   selector: 'mep-content-search-results',
@@ -77,7 +76,6 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
     private translocoService: TranslocoService,
     private viewContainerRef: ViewContainerRef,
     private mepGridHelperService: MEPGridHelperService,
-    private resultFilterFacade: ResultFilterFacade
   ) {
     this.contentReady$
       .pipe(
