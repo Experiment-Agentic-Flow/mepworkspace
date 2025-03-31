@@ -1,13 +1,11 @@
-<div *transloco="let t" class="common-window-container" style="width:100%; height: 100vh; background-color: bisque;" fullscreen>
-    <div style="width:100%; background-color: black;">
-        <mat-toolbar id="common-toolbar" class="common-toolbar" style="width:100%;  background-color: lightblue;">
-            <span class="common-toolbar-text">{{t('common.protection.overcurrentProtectiveDevice')}}</span>
-            <span class="common-toolbar-spacer"></span>
-        </mat-toolbar>
-    </div>
+<div *transloco="let t" class="common-window-container this-window-container">
+    <mat-toolbar id="common-toolbar" class="common-toolbar">
+        <span class="common-toolbar-text">{{t('common.protection.overcurrentProtectiveDevice')}}</span>
+        <span class="common-toolbar-spacer"></span>
+    </mat-toolbar>
 
     @if (showProtectiveDevice()) {
-        <div class="common-content-area" style="height: fit-content;">
+        <div class="common-content-area">
             <mep-electricaldomain-device header=""
                 [deviceType]="pdType"
                 [isDeviceMandatory]="deviceCombinationEntity?.options?.ocpd?.isMandatory ?? false"
@@ -20,12 +18,11 @@
         </div>
     }
 
-    <div class="common-footer"  style="background-color: lightgreen;">
+    <div class="common-footer">
         @if (showProtectiveDevice()) {
             <div class="common-footer-button-container">
                 <button id="applyCableChanges" 
-                    class="common-footer-button" 
-                    style="width: auto;" 
+                    class="common-footer-button this-footer-button" 
                     (click)="saveCableProtection()"
                     [disabled]="!isApplyEnabledSignal()"
                     >
