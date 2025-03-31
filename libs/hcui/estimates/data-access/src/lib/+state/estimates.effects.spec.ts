@@ -19,8 +19,8 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { ISignalRHub, signalrConnected, signalrError, signalrHubUnstarted } from 'ngrx-signalr-core';
-import { EMPTY, of, throwError } from 'rxjs';
-import { EstimateDataService as HcuiEstimateDataService } from '../services/estimate-data.service';
+import { EMPTY, Observable, of, throwError } from 'rxjs';
+import { HcuiEstimateDataService } from '../services/estimate-data.service';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesEffects, ngrxSignalr } from './estimates.effects';
 import { HcuiEstimatesFacade } from './estimates.facade';
@@ -40,7 +40,7 @@ describe('HcuiEstimatesEffects', () => {
   let estimatesFacade: HcuiEstimatesFacade;
   let authenticateApi: AuthenticateApi;
   let featureFlagsApi: FeatureFlagsApi;
-  let hcuiEstimateDataService: { isValidMcaaToken: jest.Mock };
+  let hcuiEstimateDataService: HcuiEstimateDataService;
   let toastService: ToastService;
   let projectApi: ProjectsApi;
   let applicationSettingsApi: ApplicationSettingsApi;
@@ -58,6 +58,9 @@ describe('HcuiEstimatesEffects', () => {
   beforeEach(() => {
     toastService = MockService(ToastService);
     spyOnAllFunctions(toastService);
+
+    hcuiEstimateDataService = MockService(HcuiEstimateDataService);
+    spyOnAllFunctions(hcuiEstimateDataService);
 
     const initialState = {
       estimates: {
@@ -98,10 +101,6 @@ describe('HcuiEstimatesEffects', () => {
       get applicationSettings$() {
         return of({ tenant: 'tenant' } as ApplicationSettings);
       },
-    };
-
-    hcuiEstimateDataService = {
-      isValidMcaaToken: jest.fn(),
     };
 
     projectApi = MockService(ProjectsApi, {
@@ -953,8 +952,8 @@ describe('HcuiEstimatesEffects', () => {
       const estimate = { id: '1', name: 'Test Estimate' } as Estimate;
       const userId = 'userId';
       const action = HcuiEstimateActions.setIsOnCopyEstimateTakeoff({ isOnCopyEstimateTakeoff: true });
+      jest.spyOn(hcuiEstimateDataService, 'isValidMcaaToken').mockImplementation(() => true);
 
-      hcuiEstimateDataService.isValidMcaaToken.mockReturnValue(true);
       authenticateApi.userId$ = of(userId);
 
       const effects = TestBed.inject(HcuiEstimatesEffects);
@@ -972,7 +971,7 @@ describe('HcuiEstimatesEffects', () => {
     it('should dispatch setIsInvalidMcaaToken with invalid flag true when setIsOnCopyEstimateTakeoff is true and selectedEstimate is valid and has invalid token', (done) => {
       const estimate: Estimate = { id: '1', name: 'Test Estimate' } as Estimate;
       const action = HcuiEstimateActions.setIsOnCopyEstimateTakeoff({ isOnCopyEstimateTakeoff: true });
-      hcuiEstimateDataService.isValidMcaaToken.mockReturnValue(false);
+      jest.spyOn(hcuiEstimateDataService, 'isValidMcaaToken').mockImplementation(() => false);
       authenticateApi.userId$ = of('userId');
       estimatesFacade.estimateToCreate$ = of({ transactionId: 'transactionId' } as EstimateToCreate);
 
@@ -1050,7 +1049,12 @@ describe('HcuiEstimatesEffects', () => {
 
       const expectedEstimateToCreate = {
         transactionId,
-        estimateViewModel: { id: estimate.id, name: estimate.name, industry: estimate.industry, region: estimate.region } as Estimate,
+        estimateViewModel: {
+          id: estimate.id,
+          name: estimate.name,
+          industry: estimate.industry,
+          region: estimate.region,
+        } as Estimate,
         projectInfo: { projectId: estimate.projectId, projectName: estimate.projectName },
         generateNewProject: false,
         customerForest: `MepWbsCustomerForest_${customerId}_${environmentType}`,
@@ -1065,13 +1069,12 @@ describe('HcuiEstimatesEffects', () => {
     });
   });
 
-  describe('startCopyEstimateTakeoff$', () => {
-    it('should ', () => {
+  describe('CopyEstimateWithTakeoff$', () => {
+    it('should call copy estimate', () => {
       const estimateToCreate = { transactionId: 'transactionId' } as EstimateToCreate;
       authenticateApi.userId$ = of('userId');
       estimatesFacade.estimateToCreate$ = of(estimateToCreate);
-      const estimateDataService = TestBed.inject(EstimateDataService);
-      const estimateDataServiceSpy = jest.spyOn(estimateDataService, 'copyEstimate').mockReturnValue(of(void 0));
+      (hcuiEstimateDataService.copyEstimate as jest.MockedFunction<() => Observable<void>>).mockReturnValue(of(void 0));
 
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
         if (flag === 'TruEst_DEV_EstimateOrchestration') {
@@ -1079,28 +1082,27 @@ describe('HcuiEstimatesEffects', () => {
         }
       });
 
-      const action = HcuiEstimateActions.startCopyEstimateTakeoff();
+      const action = HcuiEstimateActions.copyEstimateWithTakeoff();
       actions$ = of(action);
 
       const subject = TestBed.inject(HcuiEstimatesEffects);
       const emits = [];
-      subject.startCopyEstimateTakeoff$.subscribe((result) => {
+      subject.copyEstimateWithTakeoff$.subscribe((result) => {
         emits.push(result);
       });
 
       expect(emits).toEqual([]);
-      expect(estimateDataServiceSpy).toHaveBeenCalledWith(estimateToCreate);
+      expect(hcuiEstimateDataService.copyEstimate).toHaveBeenCalledWith(estimateToCreate);
     });
 
     it('should emit createEstimateWithTakeoffFailed action when there has been error on copy an estimate', () => {
       const estimateToCreate = { transactionId: 'transactionId' } as EstimateToCreate;
       estimatesFacade.estimateToCreate$ = of(estimateToCreate);
-      const estimateDataService = TestBed.inject(EstimateDataService);
-      const estimateDataServiceSpy = jest
-        .spyOn(estimateDataService, 'copyEstimate')
-        .mockReturnValue(throwError(() => new Error('error')));
+      hcuiEstimateDataService.copyEstimate = jest.fn(() => {
+        return throwError(() => new Error('error'));
+      });
 
-      const action = HcuiEstimateActions.startCopyEstimateTakeoff();
+      const action = HcuiEstimateActions.copyEstimateWithTakeoff();
       const createEstimateInformation = {
         success: false,
         errorMessage: 'Error copying estimate',
@@ -1112,11 +1114,11 @@ describe('HcuiEstimatesEffects', () => {
       const subject = TestBed.inject(HcuiEstimatesEffects);
 
       const emits = [];
-      subject.startCopyEstimateTakeoff$.subscribe((result) => {
+      subject.copyEstimateWithTakeoff$.subscribe((result) => {
         emits.push(result);
       });
       expect(emits).toEqual([output]);
-      expect(estimateDataServiceSpy).toHaveBeenCalledWith(estimateToCreate);
+      expect(hcuiEstimateDataService.copyEstimate).toHaveBeenCalledWith(estimateToCreate);
     });
   });
 
@@ -1224,7 +1226,7 @@ describe('HcuiEstimatesEffects', () => {
     [
       {
         createEstimateWithTakeoff: true,
-        expectedResult: HcuiEstimateActions.startCopyEstimateTakeoff(),
+        expectedResult: HcuiEstimateActions.copyEstimateWithTakeoff(),
       },
       {
         createEstimateWithTakeoff: false,
