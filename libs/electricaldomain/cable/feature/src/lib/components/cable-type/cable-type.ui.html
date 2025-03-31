@@ -15,7 +15,8 @@
                             *ngFor="let item of cblType.opt!.id.availableOptions" [value]="item.value"
                             [disabled]="!item.available">
                             <span>{{item.description}}</span><br>
-                            <span>{{item.material}} ({{item.codes}})</span>
+                            <span *ngIf="item.codes.length==0">{{item.material}}</span>
+                            <span *ngIf="item.codes.length>0">{{item.material}} ({{item.codes}})</span>
                         </mat-option>
                     </mat-select>
                 </div>
