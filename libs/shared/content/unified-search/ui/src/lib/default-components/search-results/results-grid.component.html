@@ -1,10 +1,5 @@
 <div id="resultsView">
-  <mep-grid [hidden]="showBeginYourSearchImage || showNothingToSearchForImage || showSelectedItemHasNoResultsImage" #mepGrid [gridOptions]="gridOptions">
-    <div *mepTemplate="let data of 'filterPanel'">
-      <b>{{data.text}}</b>
-    </div>
-
-  </mep-grid>
+  <mep-grid [hidden]="showBeginYourSearchImage || showNothingToSearchForImage || showSelectedItemHasNoResultsImage" #mepGrid [gridOptions]="gridOptions"></mep-grid>
 
   <div id="begin-your-search" [hidden]="!showBeginYourSearchImage || showNothingToSearchForImage || showSelectedItemHasNoResultsImage">
     <div class="search-infographic">

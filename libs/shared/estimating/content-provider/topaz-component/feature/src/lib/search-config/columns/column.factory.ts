@@ -6,9 +6,6 @@ import { featureScopeName } from '../../transloco.scope';
 import { MEPColumnOptions, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../topaz-component-flags';
-import DataSource from 'devextreme/data/data_source';
-import { FilterLookupDataSource } from 'devextreme/ui/filter_builder';
-import CustomStore from 'devextreme/data/custom_store';
 
 @Injectable({ providedIn: 'root' })
 export class ColumnFactory {
@@ -23,14 +20,6 @@ export class ColumnFactory {
   ) {
     this.translationScope = scopes.find((x) => x.scope === featureScopeName);
   }
-  datasource: DataSource = new DataSource({
-    load: (loadOptions) => {
-        return new Promise((resolve, reject) => {
-            const data = // Loading data objects
-            resolve('data');
-        });
-    },    
-});
 
   getColumns(): Observable<MEPColumnOptions[]> {
     const columns = [
