@@ -73,31 +73,31 @@ describe('TermsOfServiceComponent', () => {
   });
 
   it('should call userService.putUpdateTerms when calling accept()', async () => {
-    const spy = spyOn(component.userService, 'postUpdateTerms').and.returnValue(of(''));
+    const spy = jest.spyOn(component.userService, 'postUpdateTerms').mockReturnValue(of(''));
     component.accept();
     expect(spy).toHaveBeenCalled();
   });
 
   it('should call userService.putUserViewModel when calling decline() tosAccepted is true', async () => {
-    const spy = spyOn(component.userService, 'postUpdateTerms').and.returnValue(of(''));
+    const spy = jest.spyOn(component.userService, 'postUpdateTerms').mockReturnValue(of(''));
     component.decline();
     expect(spy).toHaveBeenCalled();
   });
 
   it('should emit a close event when calling close', () => {
-    spyOn(component.closeEvent, 'emit');
+    jest.spyOn(component.closeEvent, 'emit').mockImplementation(() => {});
     component.close();
     expect(component.closeEvent.emit).toHaveBeenCalled();
   });
 
   it('should emit a agreeEvent when calling accept', () => {
-    spyOn(component.agreeEvent, 'emit');
+    jest.spyOn(component.agreeEvent, 'emit').mockImplementation(() => {});
     component.accept();
     expect(component.agreeEvent.emit).toHaveBeenCalled();
   });
 
   it('should call identityService.logout when calling decline', () => {
-    spyOn(component.identityService, 'logout');
+    jest.spyOn(component.identityService, 'logout').mockImplementation(() => {});
     component.decline();
     expect(component.identityService.logout).toHaveBeenCalled();
   });
