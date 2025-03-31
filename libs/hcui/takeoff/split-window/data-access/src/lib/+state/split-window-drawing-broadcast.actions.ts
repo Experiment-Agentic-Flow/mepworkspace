@@ -171,7 +171,7 @@ export const broadcastDeleteTakeoffSuccess = createAction(
 
 export const broadcastDeleteAnnotationGroupsByItemIdsFromTypicalSuccess = createAction(
   '[Split Window Drawing Broadcast] Delete Annotation Groups By Item Ids From Typical Success',
-  (payload: string[]) => ({ payload })
+  (deletedLineItemIdsWithLinkedAnnotations: string[]) => ({ deletedLineItemIdsWithLinkedAnnotations })
 );
 
 export const SplitWindowBroadcastActions = {
