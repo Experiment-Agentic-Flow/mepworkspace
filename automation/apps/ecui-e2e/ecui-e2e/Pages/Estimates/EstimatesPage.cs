@@ -18,8 +18,8 @@ namespace ecui_e2e.Pages.Estimates
     #region // Methods
 
     public void ClickCreateEstimateButton() => ActionsHelper.Click(_byCreateEstimateButton);
-
-    #endregion // Methods
+    
     public void WaitUntilAddEstimateButtonIsVisible() => ActionsHelper.IsElementVisible(_byCreateEstimateButton);
+    #endregion // Methods
   }
 }

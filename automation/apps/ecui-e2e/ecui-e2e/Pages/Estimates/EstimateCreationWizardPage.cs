@@ -37,7 +37,6 @@ namespace ecui_e2e.Pages.Estimates
 
     public string GetEstimateName()
     {
-      WaitHelper.WaitUntilElementAttributeValueIsNotEqual(_byEstimateName, "title", "");
       return ActionsHelper.ReturnAttributeValue(_byEstimateName, "title");
     }
 

@@ -1,10 +1,5 @@
 using ecui_e2e.Pages.Common;
 using ecui_e2e.Pages.Estimates;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace ecui_e2e.Helper.Estimates
 {
@@ -23,6 +18,12 @@ namespace ecui_e2e.Helper.Estimates
     {
       _estimateCreationWizardPage.ClickCreateButton();
       _spinnerContainerPage.WaitForSpinnerToBeInvisible();
+    }
+    public void CreateEstimate(string name)
+    {
+      _spinnerContainerPage.WaitForSpinnerToBeInvisible();
+      _estimateCreationWizardPage.EditEstimateName(name);
+      _estimateCreationWizardPage.ClickCreateButton();
     }
   }
 }
