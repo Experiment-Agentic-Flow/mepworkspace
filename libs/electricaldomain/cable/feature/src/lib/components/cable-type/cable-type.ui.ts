@@ -33,7 +33,7 @@ export class CableTypeUi {
   }
 
   getCableTypeDescriptionText(cableTypeId: number | null, opts: CableTypeOptions | null | undefined): string {
-    if (!cableTypeId || !opts) {
+    if ((cableTypeId === null) || !opts) {
       return '';
     }
     let cableType = opts.id.availableOptions.find((cblOpts) => cblOpts.value == cableTypeId);
@@ -44,7 +44,7 @@ export class CableTypeUi {
   }
 
   getCableTypeMaterialText(cableTypeId: number | null, opts: CableTypeOptions | null | undefined): string {
-    if (!cableTypeId || !opts) {
+    if ((cableTypeId === null) || !opts) {
       return '';
     }
     let cableType = opts.id.availableOptions.find((cblOpts) => cblOpts.value == cableTypeId);
@@ -55,7 +55,7 @@ export class CableTypeUi {
   }
   
   getCableTypeCodesText(cableTypeId: number | null, opts: CableTypeOptions | null | undefined): string {
-    if (!cableTypeId || !opts) {
+    if ((cableTypeId === null) || !opts) {
       return '';
     }
     let cableType = opts.id.availableOptions.find((cblOpts) => cblOpts.value == cableTypeId);
