@@ -70,15 +70,14 @@ export class CableTypeUi {
     if (codes.length == 0) {
       return '';
     }
-    let codesText = '(';
+    let codesText = '';
     for (let index = 0; index < codes.length; index++) {
       const code = codes[index];
-      codesText += code;
+      codesText += '(' + code + ')';
       if (index < codes.length - 1) {
         codesText += ' ';
       }
     }
-    codesText += ')';
     return codesText;
   }
 
