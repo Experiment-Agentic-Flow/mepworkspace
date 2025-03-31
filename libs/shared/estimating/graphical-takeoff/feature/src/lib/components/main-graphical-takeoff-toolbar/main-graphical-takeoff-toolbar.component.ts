@@ -82,8 +82,6 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
   ];
 
   readonly drawingUtilitySettingsDataSource = [
-    this.toolbarButtonsConfig.drawingCompare,
-    this.toolbarButtonsConfig.renameCurrentDrawing,
     this.toolbarButtonsConfig.measurementSummary,
     this.toolbarButtonsConfig.downloadActiveDrawing,
   ];

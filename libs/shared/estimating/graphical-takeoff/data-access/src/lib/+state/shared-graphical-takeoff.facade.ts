@@ -1,4 +1,4 @@
-import { computed, Injectable, signal, Signal } from '@angular/core';
+import { computed, Injectable, signal, Signal, untracked } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
@@ -28,11 +28,12 @@ import {
   DrawingViewport,
   ISO_IMPERIAL_SCALE_ID,
   ISO_METRIC_SCALE_ID,
-  LeftNavigationContext,
-  LeftNavigationType,
+  LeftCanvasPanelContext,
+  LeftCanvasPanelType,
   MODES,
   MultiPageRunInfo,
   PendingCalibrationScale,
+  RightCanvasPanelData,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Actions, ofType } from '@ngrx/effects';
@@ -182,7 +183,8 @@ export class SharedGraphicalTakeoffFacade {
 
   readonly canvasTooltip = signal<CanvasTooltipInfo>(null);
 
-  readonly leftNavigationContext = signal<LeftNavigationContext>({ type: LeftNavigationType.None });
+  readonly leftCanvasPanelContext = signal<LeftCanvasPanelContext>({ type: LeftCanvasPanelType.None });
+  readonly rightCanvasPanelData = signal<RightCanvasPanelData>(undefined);
 
   toggleAddImageNoProjectPopup(showAddImageNoProjectPopup: boolean) {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleAddImageNoProjectPopup(showAddImageNoProjectPopup));
@@ -283,11 +285,30 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.resetCanvasTool());
   }
 
-  toggleLeftNavigation(leftNavigationContext: LeftNavigationContext) {
-    if (this.leftNavigationContext().type === leftNavigationContext.type) {
-      this.leftNavigationContext.set({ type: LeftNavigationType.None });
+  toggleLeftCanvasPanel(leftCanvasPanelContext: LeftCanvasPanelContext) {
+    if (this.leftCanvasPanelContext().type === leftCanvasPanelContext.type) {
+      this.leftCanvasPanelContext.set({ type: LeftCanvasPanelType.None });
     } else {
-      this.leftNavigationContext.set(leftNavigationContext);
+      this.leftCanvasPanelContext.set(leftCanvasPanelContext);
+    }
+  }
+
+  setRightCanvasPanel(rightCanvasPanelData: RightCanvasPanelData) {
+    this.rightCanvasPanelData.update((existingNav) => {
+      if (existingNav && existingNav.id !== rightCanvasPanelData.id) {
+        existingNav.onClose();
+      }
+
+      return rightCanvasPanelData;
+    });
+  }
+
+  closeRightCanvasPanel(idOfPanelToClose?: string) {
+    if (!idOfPanelToClose || this.rightCanvasPanelData()?.id === idOfPanelToClose) {
+      this.rightCanvasPanelData.update((existingNav) => {
+        existingNav?.onClose();
+        return undefined;
+      });
     }
   }
 

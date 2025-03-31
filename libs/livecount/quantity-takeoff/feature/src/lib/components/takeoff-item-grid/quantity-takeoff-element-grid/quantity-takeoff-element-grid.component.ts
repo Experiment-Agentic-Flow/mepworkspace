@@ -37,6 +37,7 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   }
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
   @Output() elementUpdated: EventEmitter<string> = new EventEmitter();
+  @Output() isOnlyRemainingElement: EventEmitter<boolean> = new EventEmitter()
   isRowSelected: boolean;
   isItemRowSelected: boolean;
   doNotTriggerOnSelectionChanged = false;
@@ -164,6 +165,7 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
       this.selectedRows.next(e.selectedRowsData || []);
       this.selectedRow = selectedData;
       this.isRowSelected = false;
+      this.isOnlyRemainingElement.emit(e.component.getDataSource().items().length === 1);
     }
   }
 

@@ -362,7 +362,7 @@ export class LabEqDatabaseTablesContainer implements OnDestroy, OnInit {
     const id = item.id;
     const laborOrEquip = this.isEquipment ? "equipment" : "labor"; 
     this.labEqDbsFacade.setSelectedRateTableId(id);
-    this.router.navigate([laborOrEquip + "/ratetable/" + id]);
+    this.router.navigate([laborOrEquip + "/ratetables/" + id]);
   }  
 
   onBlendedRateTableCreate(item: LabEqItem) {

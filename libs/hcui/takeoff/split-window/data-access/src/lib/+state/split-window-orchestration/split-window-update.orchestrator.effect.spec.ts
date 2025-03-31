@@ -54,6 +54,7 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
     [
       { action: EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess },
       { action: GraphicalTakeoffActions.updateAnnotationGroupSuccess },
+      { action: GraphicalTakeoffActions.updateTakeoffSuccess },
     ].forEach((testCase) => {
       it(`should publish SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess via broadcastService when isWindowDrawingDetached and ${testCase.action} is dispatched`, () => {
         (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
@@ -73,7 +74,7 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
       });
 
       it(`should NOT publish SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess via broadcastService when
- isWindowDrawingDetached is false and ${testCase.action} is dispatched`, () => {
+        isWindowDrawingDetached is false and ${testCase.action} is dispatched`, () => {
         (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 
         actions$ = hot('a', {
@@ -93,6 +94,7 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
     [
       { action: EstimateTakeoffActions.estimateTakeoffError },
       { action: GraphicalTakeoffActions.updateAnnotationGroupFailure },
+      { action: GraphicalTakeoffActions.updateTakeoffFailed },
     ].forEach((testCase) => {
       it(`should publish SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupFailure via broadcastService when isWindowDrawingDetached and ${testCase.action} is dispatched`, () => {
         (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(true);
@@ -113,9 +115,7 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
       when isWindowDrawingDetached is false and ${testCase.action} is dispatched`, () => {
         (splitWindowDrawingFacade.isWindowDrawingDetached$ as BehaviorSubject<boolean>).next(false);
 
-        actions$ = hot('a', {
-          a: testCase.action,
-        });
+        actions$ = hot('a', { a: testCase.action });
 
         effects.updateLineItemByChangingAnnotationGroupFailure$.subscribe();
         expect(actions$).toSatisfyOnFlush(() => {

@@ -34,9 +34,10 @@ import { GraphicalTakeoffFacade, StateService } from '@hcworkspace/takeoff/graph
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { cloneDeep } from 'lodash';
-import { BehaviorSubject, Subject, combineLatest, firstValueFrom } from 'rxjs';
+import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { FeatureFlags } from '../../../../../takeoff-graphical-flags';
+import { UpdateTakeoffSagaRequest } from '@hcworkspace/takeoff/orchestrator/data-access';
 
 @Component({
   selector: 'mep-graphical-takeoff',
@@ -84,6 +85,9 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       return !autocountContextRequiresCanvas;
     })
   );
+  isUpdateFaultToleranceEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_DEV_FaultToleranceUpdate
+  );
 
   isScaleChangeEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_ScaleChange);
 
@@ -110,8 +114,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     public drawingSnackbarService: DrawingCanvasSnackbarService,
     public stateService: StateService,
     private takeoffOrchestratorApi: TakeoffOrchestratorApi,
+    private featureFlagsApi: FeatureFlagsApi,
     private drawingsApi: DrawingsApi,
-    private featureFlagsApi: FeatureFlagsApi
   ) {
     this.handleDrawingChanged();
     this.setDetailWhenIsLinkToEstimateStep();
@@ -438,7 +442,18 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       countedCount: countedCount,
       countedLength: countedLength,
     };
-    this.graphicalTakeoffFacade.updateLineItemByChangingAnnotationGroup(idsToDelete, annotationDetails);
+    if (this.isUpdateFaultToleranceEnabled()) {
+      const updateTakeoffInformation: UpdateTakeoffSagaRequest = {
+        estimateId: annotationGroup.estimateId,
+        estimateLineItemQuantityUpdates: [
+          { estimateLineItemId: annotationGroup.estimateLineItemId, length: countedLength, count: countedCount },
+        ],
+        annotationGroups: [annotationGroup],
+      };
+      this.graphicalTakeoffFacade.updateTakeoff(updateTakeoffInformation);
+    } else {
+      this.graphicalTakeoffFacade.updateLineItemByChangingAnnotationGroup(idsToDelete, annotationDetails);
+    }
   }
 
   onSelectItemIdFromAuditTrail(id: string) {

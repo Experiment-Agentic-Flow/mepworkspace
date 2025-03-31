@@ -45,12 +45,7 @@
                                 />
                         </div>
                         <label *ngIf="!isValidPhaseFaultLevelFaultCurrent" class="sub-text error">
-                            {{t('supply.faultLevels.errorWithMeasurementUnit', {
-                                propertyName: t('supply.faultLevels.lineFault'),
-                                decimalPlaces: 3,
-                                min: 0.01, minComparison: '≤',
-                                max: 200, maxComparison: '≤',
-                                measurementUnit: 'kA'})}}
+                            {{getStringError(t('supply.faultLevels.lineFault') + ' (kA)', phaseFaultLevelsOptions.faultCurrent)}}
                         </label>
                     </div>
     
@@ -72,12 +67,7 @@
                                 />
                         </div>
                         <label *ngIf="!isValidPhaseFaultLevelZe" class="sub-text error">
-                            {{t('supply.faultLevels.errorWithMeasurementUnit', {
-                                propertyName: t('supply.faultLevels.lineFaultImpedance'),
-                                decimalPlaces: phaseFaultLevelsOptions!.ze.decimalPlaces,
-                                min: phaseFaultLevelsOptions!.ze.minValue | number: '1.0-4', minComparison: '≤',
-                                max: phaseFaultLevelsOptions!.ze.maxValue | number: '1.0-4', maxComparison: '≤',
-                                measurementUnit: 'Ω'})}}
+                            {{getStringError(t('supply.faultLevels.lineFaultImpedance') + ' (Ω)', phaseFaultLevelsOptions.ze)}}
                         </label>
                     </div>
     
@@ -100,11 +90,7 @@
                                 />
                         </div>
                         <label *ngIf="isValidPhaseFaultLevelPowerFactor === false" class="sub-text error">
-                            {{t('supply.faultLevels.error', {
-                                propertyName: t('supply.faultLevels.powerFactor'),
-                                decimalPlaces: 2,
-                                min: 0.01, minComparison: '≤',
-                                max: 1, maxComparison: '≤'})}}
+                            {{getStringError(t('supply.faultLevels.powerFactor'), phaseFaultLevelsOptions.powerFactor)}}
                         </label>
                     </div>
     
@@ -126,12 +112,7 @@
                                 />
                         </div>
                         <label *ngIf="!isValidPhaseFaultLevelXe" class="sub-text error">
-                            {{t('supply.faultLevels.errorWithMeasurementUnit', {
-                                propertyName: t('supply.faultLevels.lineFaultReactance'),
-                                decimalPlaces: phaseFaultLevelsOptions!.xe.decimalPlaces,
-                                min: phaseFaultLevelsOptions!.xe.minValue | number: '1.0-4', minComparison: '≤',
-                                max: phaseFaultLevelsOptions!.xe.maxValue | number: '1.0-4', maxComparison: '≤',
-                                measurementUnit: 'Ω'})}}
+                            {{getStringError(t('supply.faultLevels.lineFaultReactance') + ' (Ω)', phaseFaultLevelsOptions.xe)}}
                         </label>
                     </div>
     
@@ -153,12 +134,7 @@
                                 />
                         </div>
                         <label *ngIf="!isValidPhaseFaultLevelRe" class="sub-text error">
-                            {{t('supply.faultLevels.errorWithMeasurementUnit', {
-                                propertyName: t('supply.faultLevels.lineFaultResistance'),
-                                decimalPlaces: phaseFaultLevelsOptions!.re.decimalPlaces,
-                                min: phaseFaultLevelsOptions!.re.minValue | number: '1.0-4', minComparison: '≤',
-                                max: phaseFaultLevelsOptions!.re.maxValue | number: '1.0-4', maxComparison: '≤',
-                                measurementUnit: 'Ω'})}}
+                            {{getStringError(t('supply.faultLevels.lineFaultResistance') + ' (Ω)', phaseFaultLevelsOptions.re)}}
                         </label>
                     </div>
                 </div>
@@ -187,12 +163,7 @@
                                 />
                         </div>
                         <label *ngIf="!isValidEarthFaultLevelFaultCurrent" class="sub-text error">
-                            {{t('supply.faultLevels.errorWithMeasurementUnit', {
-                                propertyName: t('supply.faultLevels.earthFault'),
-                                decimalPlaces: 3,
-                                min: 0.01, minComparison: '≤',
-                                max: 200, maxComparison: '≤',
-                                measurementUnit: 'kA'})}}
+                            {{getStringError(t('supply.faultLevels.earthFault') + ' (kA)', earthFaultLevelsOptions.faultCurrent)}}
                         </label>
                     </div>
     
@@ -214,12 +185,7 @@
                                 />
                         </div>
                         <label *ngIf="!isValidEarthFaultLevelZe" class="sub-text error">
-                            {{t('supply.faultLevels.errorWithMeasurementUnit', {
-                                propertyName: t('supply.faultLevels.earthFaultImpedance'),
-                                decimalPlaces: earthFaultLevelsOptions!.ze.decimalPlaces,
-                                min: earthFaultLevelsOptions!.ze.minValue | number: '1.0-4', minComparison: '≤',
-                                max: earthFaultLevelsOptions!.ze.maxValue | number: '1.0-4', maxComparison: '≤',
-                                measurementUnit: 'Ω'})}}
+                            {{getStringError(t('supply.faultLevels.earthFaultImpedance') + ' (Ω)', earthFaultLevelsOptions.ze)}}
                         </label>
                     </div>
     
@@ -242,11 +208,7 @@
                                 />
                         </div>
                         <label *ngIf="!isValidEarthFaultLevelPowerFactor" class="sub-text error">                     
-                            {{t('supply.faultLevels.error', {
-                                propertyName: t('supply.faultLevels.powerFactor'),
-                                decimalPlaces: 2,
-                                min: 0.01, minComparison: '≤',
-                                max: 1, maxComparison: '≤'})}}
+                            {{getStringError(t('supply.faultLevels.powerFactor'), earthFaultLevelsOptions.powerFactor)}}
                         </label>
                     </div>
     
@@ -268,12 +230,7 @@
                                 />
                         </div>
                         <label *ngIf="!isValidEarthFaultLevelXe" class="sub-text error">
-                            {{t('supply.faultLevels.errorWithMeasurementUnit', {
-                                propertyName: t('supply.faultLevels.earthFaultReactance'),
-                                decimalPlaces: earthFaultLevelsOptions!.xe.decimalPlaces,
-                                min: earthFaultLevelsOptions!.xe.minValue | number: '1.0-4', minComparison: '≤',
-                                max: earthFaultLevelsOptions!.xe.maxValue | number: '1.0-4', maxComparison: '≤',
-                                measurementUnit: 'Ω'})}}
+                            {{getStringError(t('supply.faultLevels.earthFaultReactance') + ' (Ω)', earthFaultLevelsOptions.xe)}}
                         </label>
                     </div>
     
@@ -295,12 +252,7 @@
                                 />
                         </div>
                         <label *ngIf="!isValidEarthFaultLevelRe" class="sub-text error">
-                            {{t('supply.faultLevels.errorWithMeasurementUnit', {
-                                propertyName: t('supply.faultLevels.earthFaultResistance'),
-                                decimalPlaces: earthFaultLevelsOptions!.re.decimalPlaces,
-                                min: earthFaultLevelsOptions!.re.minValue | number: '1.0-4', minComparison: '≤',
-                                max: earthFaultLevelsOptions!.re.maxValue | number: '1.0-4', maxComparison: '≤',
-                                measurementUnit: 'Ω'})}}
+                            {{getStringError(t('supply.faultLevels.earthFaultResistance') + ' (Ω)', earthFaultLevelsOptions.re)}}
                         </label>
                     </div>
                 </div>
