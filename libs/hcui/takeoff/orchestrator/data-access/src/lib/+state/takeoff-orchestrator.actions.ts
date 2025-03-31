@@ -2,6 +2,7 @@ import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/mode
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { createAction, props, union } from '@ngrx/store';
 import { UpdateTakeoffSagaRequest } from './models/update-takeoff-saga-request.models';
+import { Scale } from 'libs/shared/estimating/drawing-scales/model/src/lib/models/scales.model';
 
 export const generateLineItem = createAction(
   '[TakeoffOrchestrator] Generate Line Item',
@@ -140,7 +141,7 @@ export const updateScaleFailure = createAction(
 
 export const updateTakeoffByScaleChange = createAction(
   '[TakeoffOrchestrator] Update Takeoff By Scale Change',
-  props<{ updateByScaleChange: { drawingId: string; scaleMultiplierRatio: number; } }>()
+  props<{ updateByScaleChange: { newScale: Scale, drawingId: string; scaleMultiplierRatio: number; } }>()
 );
 
 export const updateTakeoffByScaleChangeSuccess = createAction(

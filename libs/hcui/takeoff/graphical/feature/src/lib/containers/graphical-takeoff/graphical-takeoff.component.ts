@@ -149,7 +149,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     this.drawingsApi.scaleChangeRequested$.pipe(takeUntil(this.unsubscribe$)).subscribe((action) => {
       if (this.isScaleChangeEnabled()) {
-        this.takeoffOrchestratorApi.updateTakeoffByScaleChange(action.scaleChangeInfo.drawing.id, 3);
+        this.takeoffOrchestratorApi.updateTakeoffByScaleChange(action.scaleChangeInfo.scale, action.scaleChangeInfo.drawing.id, action.scaleChangeInfo.scaleMultiplier);
       } else {
         this.drawingsApi.setScaleOnDrawing(
           action.scaleChangeInfo.scale,
