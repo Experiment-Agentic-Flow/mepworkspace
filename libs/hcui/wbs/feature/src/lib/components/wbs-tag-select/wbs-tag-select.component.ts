@@ -112,7 +112,7 @@ export class WbsTagSelectComponent {
     }
 
     let updatedTags = this.useSuggestedTags() ? this.wbsFacade.suggestedTags() : this.wbsFacade.selectedTags();
-    
+
     if (!this.isSimpleMode()) {
       if (!updatedTags.find((tag) => tag.treeId === newSelection.treeId)) {
         updatedTags = [...updatedTags, newSelection];
@@ -121,8 +121,9 @@ export class WbsTagSelectComponent {
       }
     } else {
       updatedTags = [newSelection];
-      this.onWbsTagSelectionChanged.emit(newSelection);
     }
+
+    this.onWbsTagSelectionChanged.emit(newSelection);
 
     this.useSuggestedTags()
         ? this.wbsFacade.setSuggestedTags(updatedTags)
