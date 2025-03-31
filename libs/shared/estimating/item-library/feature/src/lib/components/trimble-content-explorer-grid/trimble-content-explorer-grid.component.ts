@@ -68,6 +68,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   @Input() paginationMode: 'client' | 'server';
   @Input() pageSize: number;
   @Input() enableColumnFilter: boolean;
+  @Input() enableCustomFiltering: boolean;
   @Input() showBeginYourSearchImage = true;
   @Input() showNothingToSearchForImage = false;
   @Input() showSelectedItemHasNoResultsImage = false;

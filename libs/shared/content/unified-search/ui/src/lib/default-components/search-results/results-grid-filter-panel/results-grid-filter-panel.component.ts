@@ -1,8 +1,8 @@
-import { Component, Input, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { ResultFilterCategory, ResultFilterFacade } from '@hcworkspace/shared/content/unified-search/data-access';
 import { DxListComponent } from 'devextreme-angular';
 import { Position } from 'devextreme/common';
-import { combineLatest, filter, map, take } from 'rxjs';
+import { combineLatest, filter, map, Observable, take } from 'rxjs';
 
 @Component({
   selector: 'mep-results-grid-filter-panel', 
@@ -16,12 +16,15 @@ export class ResultsGridFilterPanelComponent {
 
   @Input() visible: boolean = false;
   @Input() position: Position;
+  @Output() visibleChange = new EventEmitter<boolean>();
 
   filterItems = [];
   selectedFilterItems = [];
   filterCategories = [];
   isFilterItemsSelected = false;
-  selectedItems = [];
+  filterTitle: string = '';
+  _filterKey: string = '';
+  isLoading$: Observable<boolean>;
 
 
   @Input() 
@@ -35,53 +38,50 @@ export class ResultsGridFilterPanelComponent {
         this.filterCategories.forEach((category) => {
           if (category.filterKey === value) {
             items = category.filterItems;
+            this.filterTitle = category.filterTitle;
+            this._filterKey = category.filterKey;
           }
         });
-        return items.map((item => ({text: item})));
+        return items.map((item => ({description: item})));
       })).subscribe((items) => {
         this.filterItems = items;
       });    
   }
 
   constructor(private resultFilterFacade: ResultFilterFacade) {
-    
+    this.isLoading$ = this.resultFilterFacade.isResultFiltersLoading$;
   }
 
   applyResultFiltersClicked() {
-    const filterCategories: Array<ResultFilterCategory> = [];
-    this.filterCategories.forEach((filterCategory) => {
-      const filterItems = filterCategory.filterItems.filter((filterItem) => filterItem.isSelected);
-      if (filterItems.length > 0) {
-        filterCategories.push({
-          filterKey: filterCategory.filterKey,
-          filterTitle: filterCategory.filterTitle,
-          filterItems,
-        });
-      }
-    });
+    this.resultFilterFacade.selectedFilterCategories$.pipe(take(1))
+    .subscribe((selectedFilterCategories) => {
+      const otherSelectedFilterCategories = selectedFilterCategories.filter((selectedFilterCategory) => selectedFilterCategory.filterKey !== this._filterKey);
 
-    this.resultFilterFacade.resultFiltersApplied(
-      filterCategories.map((filterCategory) => ({
-        filterKey: filterCategory.filterKey,
-        filterTitle: filterCategory.filterTitle,
-        filterItems: filterCategory.filterItems.map((filterItem) => filterItem.description),
-      }))
-    );
- 
+      const filterCategories = [...otherSelectedFilterCategories, {
+        filterKey: this._filterKey,
+        filterTitle: this.filterTitle,
+        filterItems: this.selectedFilterItems.map((item) => item.description),
+      }];
+
+      this.resultFilterFacade.resultFiltersApplied(filterCategories);
+      this.visible = false;
+      this.visibleChange.emit(false);
+    });
   }
 
   onFilterItemSelectionChanged(e){
     if (e.addedItems.length > 0) {
-      this.selectedItems = [...this.selectedItems, ...e.addedItems];
+      this.selectedFilterItems = [...this.selectedFilterItems, ...e.addedItems];
     }
     if (e.removedItems.length > 0) {
-      this.selectedItems = this.selectedItems.filter((item) => !e.removedItems.includes(item));
+      this.selectedFilterItems = this.selectedFilterItems.filter((item) => !e.removedItems.includes(item));
     }
     
   }
  
   onPanelClose() {
     this.visible = false;
+    this.visibleChange.emit(false);
   }
  
 }

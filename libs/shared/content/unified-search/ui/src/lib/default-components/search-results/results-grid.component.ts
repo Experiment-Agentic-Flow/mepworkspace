@@ -24,8 +24,6 @@ import { ResultsComponentConfig } from '../../models/results-component-config';
 import { ISearchResultsPanelComponent, PageChangeParams } from '../../models/results-panel-component';
 import { cloneDeep } from 'lodash';
 import { ResultFilterFacade } from '@hcworkspace/shared/content/unified-search/data-access';
-import { is } from 'date-fns/locale';
-import { FilterCategory } from '../../models/filter-category';
 
 @Component({
   selector: 'mep-content-search-results',
@@ -41,6 +39,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   @Input() paginationMode: 'client' | 'server';
   @Input() pageSize: number;
   @Input() enableColumnFilter: boolean;
+  @Input() enableCustomFiltering: boolean;
   @Input() showBeginYourSearchImage = true;
   @Input() showNothingToSearchForImage = false;
   @Input() showSelectedItemHasNoResultsImage = false;
@@ -198,20 +197,6 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
       
       
     };
-  //   this.gridOptions.columns.forEach((column) => {
-  //     if (column.allowFiltering === true) {
-  //       column.headerFilter = {
-          
-  //         dataSource: new CustomStore({
-  //             key: "id",
-  //             load: () => {
-  //               return this.getFilterCategoryItems(column.filterKey).pipe(take(1)).toPromise();
-  //             },
-  //         })
-  //       }
-  //     }
-  //  });
-  
             
     this.gridOptions.stateStoring = { enabled: false };
     this.gridOptions.editing.allowUpdating = false;
@@ -239,7 +224,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   }
 
   onCellPrepared(e) {
-    if (e.rowType === "header" && !!e.column.filterKey) {
+    if (e.rowType === "header" && !!e.column.filterKey && this.enableCustomFiltering) {
       setTimeout(() => {
         let ele = e.cellElement.querySelector(".dx-header-filter");
 
