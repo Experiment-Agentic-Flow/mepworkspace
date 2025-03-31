@@ -78,6 +78,22 @@ export class CableTypeUi {
     return codesText;
   }
 
+  addAndFormatCodesText(codes: string[]){
+    if (codes.length == 0) {
+      return '';
+    }
+    let codesText = '(';
+    for (let index = 0; index < codes.length; index++) {
+      const code = codes[index];
+      codesText += code;
+      if (index < codes.length - 1) {
+        codesText += ' ';
+      }
+    }
+    codesText += ')';
+    return codesText;
+  }
+
   onUpdateCableType(event: MatSelectChange): void {
     console.log("Entered the \"onUpdateCableType\" function");
     console.log(event);
