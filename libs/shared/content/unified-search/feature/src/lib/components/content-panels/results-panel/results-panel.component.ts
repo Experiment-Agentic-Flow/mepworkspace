@@ -158,6 +158,7 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
       });
 
     component.enableColumnFilter = this.options.enableColumnFilter;
+    component.enableCustomFiltering = this.options.enableCustomFiltering;
     component.enableMultiSelect = this.options.enableMultiSelect;
   };
 
