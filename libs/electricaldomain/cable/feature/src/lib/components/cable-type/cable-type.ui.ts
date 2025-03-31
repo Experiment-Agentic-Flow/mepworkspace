@@ -55,10 +55,9 @@ export class CableTypeUi {
   }
   
   getCableTypeCodesText(cableTypeId: number | null, opts: CableTypeOptions | null | undefined): string {
-  
     if (!cableTypeId || !opts) {
       return '';
-    } 
+    }
     let cableType = opts.id.availableOptions.find((cblOpts) => cblOpts.value == cableTypeId);
     if (!cableType?.codes) {
       return '';
@@ -67,7 +66,7 @@ export class CableTypeUi {
     return codesText;
   }
 
-  addAndFormatCodesText(codes: string[]) : string {
+  addAndFormatCodesText(codes: string[]): string {
     if (codes.length == 0) {
       return '';
     }
