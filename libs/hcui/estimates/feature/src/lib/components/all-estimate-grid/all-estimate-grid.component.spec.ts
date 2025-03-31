@@ -453,7 +453,7 @@ describe('HcuiAllEstimateGridComponent', () => {
 
   describe('copyEstimateTakeoffStatus$', () => {
     it('should set isBusy to false when copyEstimateTakeoffStatus$ emits a value', () => {
-      estimatesFacade.copyEstimateTakeoffStatus$ = of({ type: '[Estimates] Copy Estimate Takeoff Success' });
+      estimatesFacade.copyEstimateTakeoffStatus$ = of({ type: '[Estimates] Copy Estimate With Takeoff Success' });
 
       initComponent();
 
