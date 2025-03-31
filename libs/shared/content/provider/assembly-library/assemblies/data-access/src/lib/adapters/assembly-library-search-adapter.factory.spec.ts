@@ -19,13 +19,14 @@ describe('AssemblyLibrarySearchAdapterFactory', () => {
     });
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule,
+      imports: [
+        HttpClientTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
       ],
       providers: [
@@ -50,8 +51,19 @@ describe('AssemblyLibrarySearchAdapterFactory', () => {
 
     const adapter = subject.createAdapter();
 
+    expect(adapter).toEqual(new AssemblyLibrarySearchAdapter(searchServiceNew, toastService, translocoService));
+  });
+
+  it('should provide a search adapter with root folder path for assemblies with orderBy', () => {
+    const subject = TestBed.inject(AssemblyLibrarySearchAdapterFactory);
+    const searchServiceNew = TestBed.inject(AssemblyLibrarySearchService);
+    const toastService = TestBed.inject(MepToastService);
+    const translocoService = TestBed.inject(TranslocoService);
+    const orderKey = 'orderKey';
+    const adapter = subject.createAdapter(orderKey);
+
     expect(adapter).toEqual(
-      new AssemblyLibrarySearchAdapter(searchServiceNew, toastService, translocoService)
+      new AssemblyLibrarySearchAdapter(searchServiceNew, toastService, translocoService, orderKey)
     );
   });
 
