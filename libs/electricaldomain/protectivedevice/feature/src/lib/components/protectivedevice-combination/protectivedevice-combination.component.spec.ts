@@ -6,12 +6,14 @@ import { CircuitProtectionDeviceType } from '../../../../../../common/data-acces
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { ProtectivedeviceFacade } from '../../../../../data-access/src/lib/+state/protectivedevice.facade';
 import { ProtectivedeviceCombinationComponent } from './protectivedevice-combination.component';
+import { UiConfigReaderService } from '../../../../../../common/directives/src/lib/services/uiconfigreader.services';
 
 describe('ProtectivedeviceCombinationComponent', () => {
   let component: ProtectivedeviceCombinationComponent;
   let fixture: ComponentFixture<ProtectivedeviceCombinationComponent>;
   let protectivedeviceFacadeStub: Partial<ProtectivedeviceFacade>;
   let navigationService: ProtectivedeviceSelectorNavigationService;
+  let uiconfigService: UiConfigReaderService;
 
   beforeEach(async () => {
     protectivedeviceFacadeStub = {
@@ -34,6 +36,7 @@ describe('ProtectivedeviceCombinationComponent', () => {
     fixture = TestBed.createComponent(ProtectivedeviceCombinationComponent);
     component = fixture.componentInstance;
     navigationService = TestBed.inject(ProtectivedeviceSelectorNavigationService);
+    uiconfigService = TestBed.inject(UiConfigReaderService);
 
     fixture.detectChanges();
   });
