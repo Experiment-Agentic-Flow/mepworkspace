@@ -2,6 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CableTypeUi } from './cable-type.ui';
 import { CableFacade, CableTypeOptions } from '@hcworkspace/electricaldomain/cable/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+
+import { MatSelectChange, MatSelectModule } from '@angular/material/select';
 import { of } from 'rxjs';
 
 describe('CableTypeUi', () => {
@@ -14,7 +16,8 @@ describe('CableTypeUi', () => {
   }
   let cableFacade: Partial<CableFacade> = {
     cableTypeId$: of(123),
-    fetchedCableTypeOptions$: of(cableTypeOpts)
+    fetchedCableTypeOptions$: of(cableTypeOpts),
+    typeIdChanged: jasmine.createSpy('typeIdChanged')
   }
 
   beforeEach(async () => {
@@ -37,6 +40,27 @@ describe('CableTypeUi', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  describe('getCableTypeIdText', () => {
+    const cableTypeOpts: CableTypeOptions = {
+      id: {
+        availableOptions: [
+          {
+            value: 123,
+            description: 'Type A',
+            material: 'Copper',
+            codes: ['DT1', 'DT2'],
+            available: true,
+          }
+        ]
+      }
+    };
+
+    it('should return the description concatenated with material when cableTypeId and opts are valid', () => {
+      const result = component.getCableTypeIdText(123, cableTypeOpts);
+      expect(result).toBe('Type A Copper');
+    });
   });
 
   describe('getCableTypeDescriptionText', () => {
@@ -176,6 +200,26 @@ describe('CableTypeUi', () => {
     it('should return an empty string when length of codes is 0', () => {
       const result = component.getCableTypeCodesText(789, cableTypeOpts);
       expect(result).toBe('');
+    });
+  });
+
+  describe('onUpdateCableType', () => {
+    it('should call onUpdateCableType with the correct event', () => {
+      const mockEvent: MatSelectChange = { value: 963, source: { placeholder: 'mock' } as any };
+
+      component.onUpdateCableType(mockEvent);
+
+      expect(cableFacade.typeIdChanged).toHaveBeenCalledWith(963);
+    });
+
+    it('should log the event to the console', () => {
+      const consoleSpy = spyOn(console, 'log');
+      const mockEvent: MatSelectChange = { value: 963, source: { placeholder: 'mock' } as any };
+
+      component.onUpdateCableType(mockEvent);
+
+      expect(consoleSpy).toHaveBeenCalledWith('Entered the "onUpdateCableType" function');
+      expect(consoleSpy).toHaveBeenCalledWith(mockEvent);
     });
   });
 });
