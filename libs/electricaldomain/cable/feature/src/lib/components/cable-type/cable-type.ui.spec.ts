@@ -8,11 +8,40 @@ import { of } from 'rxjs';
 describe('CableTypeUi', () => {
   let component: CableTypeUi;
   let fixture: ComponentFixture<CableTypeUi>;
-  let cableTypeOpts: CableTypeOptions = {
+  const cableTypeOpts: CableTypeOptions = {
     id: {
-      availableOptions: []
+      availableOptions: [
+        {
+          value: 123,
+          description: 'Type A',
+          material: 'Copper',
+          codes: ['DT1', 'DT2'],
+          available: true,
+        },
+        {
+          value: 456,
+          description: 'Type B',
+          material: 'Aluminum',
+          codes: ['DT3', 'DT5'],
+          available: true,
+        },
+        {
+          value: 789,
+          description: 'Type C',
+          material: 'Aluminum',
+          codes: [],
+          available: true,
+        },
+        {
+          value: 100,
+          description: 'Type D',
+          material: 'Cooper',
+          codes: ['4D1', 'H07Z1-U - 1', 'EN 50525-3-31', 'Z1D'],
+          available: true,
+        }
+      ]
     }
-  }
+  };
   let cableFacade: Partial<CableFacade> = {
     cableTypeId$: of(123),
     fetchedCableTypeOptions$: of(cableTypeOpts),
@@ -42,20 +71,6 @@ describe('CableTypeUi', () => {
   });
 
   describe('getCableTypeIdText', () => {
-    const cableTypeOpts: CableTypeOptions = {
-      id: {
-        availableOptions: [
-          {
-            value: 123,
-            description: 'Type A',
-            material: 'Copper',
-            codes: ['DT1', 'DT2'],
-            available: true,
-          }
-        ]
-      }
-    };
-
     it('should return the description concatenated with material when cableTypeId and opts are valid', () => {
       const result = component.getCableTypeIdText(123, cableTypeOpts);
       expect(result).toBe('Type A Copper');
@@ -63,27 +78,6 @@ describe('CableTypeUi', () => {
   });
 
   describe('getCableTypeDescriptionText', () => {
-    const cableTypeOpts: CableTypeOptions = {
-      id: {
-        availableOptions: [
-          {
-            value: 123,
-            description: 'Type A',
-            material: 'Copper',
-            codes: ['DT1', 'DT2'],
-            available: true,
-          },
-          {
-            value: 456,
-            description: 'Type B',
-            material: 'Aluminum',
-            codes: ['DT3', 'DT5'],
-            available: true,
-          }
-        ]
-      }
-    };
-
     it('should return the description when cableTypeId and opts are valid', () => {
       const result = component.getCableTypeDescriptionText(456, cableTypeOpts);
       expect(result).toBe('Type B');
@@ -106,27 +100,6 @@ describe('CableTypeUi', () => {
   });
 
   describe('getCableTypeMaterialText', () => {
-    const cableTypeOpts: CableTypeOptions = {
-      id: {
-        availableOptions: [
-          {
-            value: 123,
-            description: 'Type A',
-            material: 'Copper',
-            codes: ['DT1', 'DT2'],
-            available: true,
-          },
-          {
-            value: 456,
-            description: 'Type B',
-            material: 'Aluminum',
-            codes: ['DT3', 'DT5'],
-            available: true,
-          }
-        ]
-      }
-    };
-
     it('should return the material when cableTypeId and opts are valid', () => {
       const result = component.getCableTypeMaterialText(123, cableTypeOpts);
       expect(result).toBe('Copper');
@@ -149,36 +122,8 @@ describe('CableTypeUi', () => {
   });
 
   describe('getCableTypeCodesText', () => {
-    const cableTypeOpts: CableTypeOptions = {
-      id: {
-        availableOptions: [
-          {
-            value: 123,
-            description: 'Type A',
-            material: 'Copper',
-            codes: ['4D1', 'H07Z1-U - 1', 'EN 50525-3-31', 'Z1D'],
-            available: true,
-          },
-          {
-            value: 456,
-            description: 'Type B',
-            material: 'Aluminum',
-            codes: ['DT3', 'DT5'],
-            available: true,
-          },
-          {
-            value: 789,
-            description: 'Type C',
-            material: 'Aluminum',
-            codes: [],
-            available: true,
-          }
-        ]
-      }
-    };
-
     it('should return the formated code when cableTypeId and opts are valid', () => {
-      const result = component.getCableTypeCodesText(123, cableTypeOpts);
+      const result = component.getCableTypeCodesText(100, cableTypeOpts);
       expect(result).toBe('(4D1) (H07Z1-U - 1) (EN 50525-3-31) (Z1D)');
     });
 
@@ -188,7 +133,7 @@ describe('CableTypeUi', () => {
     });
 
     it('should return an empty string when opts is null', () => {
-      const result = component.getCableTypeCodesText(456, null);
+      const result = component.getCableTypeCodesText(123, null);
       expect(result).toBe('');
     });
 
