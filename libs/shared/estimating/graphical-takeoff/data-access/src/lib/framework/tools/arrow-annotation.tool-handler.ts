@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   FabricArrowAnnotation,
@@ -55,6 +55,7 @@ export class ArrowAnnotationToolHandler extends CanvasToolHandler {
         unCount: false,
         notify: false,
         context: null,
+        actionType: ActionType.groupCreated,
       });
       this.resetToolState();
 

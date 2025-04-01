@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import {
+  ActionType,
   AnnotationGroupType,
   DrawingCount,
   LengthTakeoffLineAnnotation,
@@ -436,6 +437,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
         notify: args.notify,
         context: null,
         runEnded: true,
+        actionType: tool.addToGroupId ? ActionType.addToRun : ActionType.groupCreated,
       });
 
       this.resetToolState();
