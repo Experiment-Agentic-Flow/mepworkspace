@@ -1,4 +1,14 @@
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnChanges,
+  OnDestroy,
+  OnInit,
+  Output,
+  SimpleChanges,
+  ViewChild,
+} from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { MultiDownloadOptions } from '@hcworkspace/vendorweb3d/search/model';
 import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
@@ -13,6 +23,7 @@ import {
   ProductDetailsFile,
   ProductFileTypeEnum,
 } from '@hcworkspace/vendorweb3d/shared/model';
+import { DownloadService } from 'libs/vendorweb3d/shared/data-access/src/lib/services/download/download.service';
 import { filter, Subject, takeUntil } from 'rxjs';
 
 @Component({
@@ -22,6 +33,7 @@ import { filter, Subject, takeUntil } from 'rxjs';
   standalone: false,
 })
 export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChanges {
+  @ViewChild('altchaWidget') altchaWidget: any;
   @Input() selectedProducts: Product[];
   @Input() totalResultCount: number;
   @Input() isMaxSelectionReached: boolean;
@@ -42,12 +54,15 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
   itmSelectedCount: number;
   rfaSelectedCount: number;
   selectionLimitWarning = MAX_SELECTION_LIMIT_MESSAGE;
+  challenge = null;
+  challengeUrl: string;
 
   constructor(
     private downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
     private searchFacade: Vendorweb3dSearchFacade,
     private popupControlService: PopupControlService,
-    private fileDownloadService: DownloadFilesService
+    private fileDownloadService: DownloadFilesService,
+    private downloadService: DownloadService
   ) {}
 
   ngOnChanges({ selectedProducts }: SimpleChanges): void {
@@ -55,6 +70,7 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
   }
 
   ngOnInit(): void {
+    this.challengeUrl = this.downloadService.getChallengeUrl();
     this.initializeDownloadProcess();
     this.subscribeToHideRoutePopup();
     this.subscribeToDownloading();
@@ -90,6 +106,17 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
+  }
+
+  onAltchaComplete(event: CustomEvent): void {
+    if (event?.detail?.state === 'verified') {
+      this.challenge = event.detail.payload;
+      if (!this.hideRoutePopup) {
+        this.showRouteFolderPopup();
+      } else {
+        this.triggerFileDownload();
+      }
+    }
   }
 
   private populateSelectedFilesList(product: Product[], downloadOption: string): ProductDetailsFile[] {
@@ -157,7 +184,7 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
   private initializeDownloadProcess(): void {
     this.fileDownloadService.downloadFilesInit.next({
       screenType: DownloadScreenType.ProductView,
-      initDownload: false,
+      initDownload: false
     });
     this.fileDownloadService.downloadFilesInit
       .pipe(
@@ -168,7 +195,8 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
         if (downloadInitState.initDownload) {
           this.fileDownloadService.initDownloadFiles(
             this.populateSelectedFilesList(this.selectedProducts, this.downloadOption),
-            DownloadScreenType.ProductView
+            DownloadScreenType.ProductView,
+            this.challenge
           );
         }
       });
@@ -227,18 +255,14 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
 
   private handleDownloadOption(downloadOption: string): void {
     this.downloadOption = downloadOption;
-
-    if (!this.hideRoutePopup) {
-      this.showRouteFolderPopup();
-    } else {
-      this.triggerFileDownload();
-    }
+    const element = this.altchaWidget.nativeElement;
+    element.verify();
   }
 
   private triggerFileDownload(): void {
     this.fileDownloadService.downloadFilesInit.next({
       screenType: DownloadScreenType.ProductView,
-      initDownload: true,
+      initDownload: true
     });
   }
 }

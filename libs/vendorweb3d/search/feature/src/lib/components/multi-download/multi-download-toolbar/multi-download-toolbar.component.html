@@ -109,6 +109,15 @@
           />
         </div>
       </dx-drop-down-box>
+      <altcha-widget
+        #altchaWidget
+        auto=off
+        challengeurl="{{ challengeUrl }}"
+        ngDefaultControl
+        floating
+        hidelogo
+        (statechange)="onAltchaComplete($event)"
+      ></altcha-widget>
     </div>
   </ng-container>
 

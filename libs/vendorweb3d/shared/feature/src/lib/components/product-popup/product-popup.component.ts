@@ -37,6 +37,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   toastConfig: ToastConfig;
   downloading: boolean;
   hideRoutePopup: boolean;
+  challenge: string;
 
   popupConfig = {
     class: 'popup',
@@ -186,7 +187,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   private startFileDownload(): void {
     this.fileDownloadService.downloadFilesInit.next({
       screenType: DownloadScreenType.ProductPopup,
-      initDownload: true,
+      initDownload: true
     });
   }
 
@@ -213,7 +214,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   private initializeDownloadProcess(): void {
     this.fileDownloadService.downloadFilesInit.next({
       screenType: DownloadScreenType.ProductPopup,
-      initDownload: false,
+      initDownload: false
     });
     this.fileDownloadService.downloadFilesInit
       .pipe(
@@ -222,7 +223,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
       )
       .subscribe((downloadInitState) => {
         if (downloadInitState.initDownload) {
-          this.fileDownloadService.initDownloadFiles(this.getFilesToDownload(), DownloadScreenType.ProductPopup);
+          this.fileDownloadService.initDownloadFiles(this.getFilesToDownload(), DownloadScreenType.ProductPopup, this.challenge);
         }
       });
 

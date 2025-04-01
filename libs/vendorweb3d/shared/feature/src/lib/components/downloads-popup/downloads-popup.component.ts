@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { DownloadFilesService } from '../../services/download-files/download-files.service';
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import {
@@ -17,14 +17,16 @@ import { ToastControlService } from '../../services/toast-control/toast-control.
 import { Store } from '@ngrx/store';
 import { Vendorweb3dDownloadFilesFacade, getDownloadHistoryLoading } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { ItemClickEvent } from 'devextreme/ui/tabs';
+import { DownloadService } from 'libs/vendorweb3d/shared/data-access/src/lib/services/download/download.service';
 
 @Component({
   selector: 'mep-downloads-popup',
   templateUrl: './downloads-popup.component.html',
   styleUrls: ['./downloads-popup.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class DownloadsPopupComponent implements OnInit, OnDestroy {
+  @ViewChild('altchaWidget') altchaWidget: any;
   private readonly unsubscribe$ = new Subject<void>();
   showPopup$: Observable<boolean>;
   selectedFiles: ProductDetailsFile[] = [];
@@ -56,6 +58,8 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   showToastNotification: boolean = false;
   historyLoading$: Observable<boolean>;
   hideRoutePopup: boolean;
+  challenge = null;
+  challengeUrl: string;
 
   tabs = [
     {
@@ -77,11 +81,13 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
     private downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
     private fileDownloadService: DownloadFilesService,
     private toastControlService: ToastControlService,
-    private store: Store
+    private store: Store,
+    private downloadService: DownloadService
   ) {}
 
   ngOnInit(): void {
     this.historyLoading$ = this.store.select(getDownloadHistoryLoading);
+    this.challengeUrl = this.downloadService.getChallengeUrl();
     this.initializeDownloadCSV();
     this.loadDownloadHistory();
     this.initializeDownloadFiles();
@@ -166,14 +172,22 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   }
 
   initiateFileDownload(fileId: string | undefined = undefined): void {
+    const element = this.altchaWidget.nativeElement;
+    element.verify();
     this.selectedFileId = fileId;
-    if (!this.hideRoutePopup) {
-      this.popupControlService.switchPopup(true, PopupType.RouteFolder, DownloadScreenType.DownloadPopup);
-    } else {
-      this.fileDownloadService.downloadFilesInit.next({
-        screenType: DownloadScreenType.DownloadPopup,
-        initDownload: true,
-      });
+  }
+
+  onAltchaComplete(event: CustomEvent): void {
+    if (event?.detail?.state === 'verified') {
+      this.challenge = event.detail.payload;
+      if (!this.hideRoutePopup) {
+        this.popupControlService.switchPopup(true, PopupType.RouteFolder, DownloadScreenType.DownloadPopup);
+      } else {
+        this.fileDownloadService.downloadFilesInit.next({
+          screenType: DownloadScreenType.DownloadPopup,
+          initDownload: true,
+        });
+      }
     }
   }
 
@@ -227,7 +241,11 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
       )
       .subscribe((downloadInitState) => {
         if (downloadInitState.initDownload) {
-          this.fileDownloadService.initDownloadFiles(this.getFilesToDownload(), DownloadScreenType.DownloadPopup);
+          this.fileDownloadService.initDownloadFiles(
+            this.getFilesToDownload(),
+            DownloadScreenType.DownloadPopup,
+            this.challenge
+          );
         }
       });
     this.handleDownloadSuccess();
