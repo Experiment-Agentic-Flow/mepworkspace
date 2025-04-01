@@ -8,8 +8,8 @@ import { getDeviceName, provideUiConfig } from '../../../../../data-access/src/l
 import { CircuitProtectionDeviceType, DefaultRegulation, DeviceUseCase, ProtectiveDevice, Regulation } from '../../../../../data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { componentSpecificLoader, providerUiConfig } from '../../../../transloco.scope';
-import { UiconfigDirective } from 'electricaldomain-common-directives';
 import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
+import { UiconfigDirective } from 'libs/electricaldomain/common/directives/src/lib/uiconfig/uiconfig.directive';
 
 @Component({
   selector: 'mep-electricaldomain-device',
