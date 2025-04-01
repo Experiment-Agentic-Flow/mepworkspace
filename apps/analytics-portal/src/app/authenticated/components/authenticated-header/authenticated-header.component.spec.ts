@@ -13,7 +13,7 @@ import { RouterModule } from '@angular/router';
 import { AuthenticatedHeaderComponent } from './authenticated-header.component';
 import { CustomerRole } from '../../../models/customer-role';
 import { ModalService } from '../../../services/modal.service';
-import { MockModalService } from 'apps/analytics-portal/src/testing/mocks/mock-modal.service';
+import { MockModalService } from '../../../../testing/mocks/mock-modal.service';
 import { MockFactory } from '../../../../testing/mock-factory';
 import { CustomerService } from '../../../services/customer.service';
 import { MockCustomerService } from '../../../../testing/mocks/mock-customer.service';
@@ -54,7 +54,7 @@ describe('AuthenticatedHeaderComponent', () => {
 
   it('should call identityService.logout when calling logout()', () => {
     const mockIdentityService = TestBed.inject(IdentityService);
-    const spy = spyOn(mockIdentityService, 'logout');
+    const spy = jest.spyOn(mockIdentityService, 'logout');
     component.logout();
     expect(spy).toHaveBeenCalled();
   });
@@ -73,7 +73,7 @@ describe('AuthenticatedHeaderComponent', () => {
     component.openModalProfile(false);
     expect(component.bsModalRef).toBeDefined();
     expect(component.bsModalRef.content).toBeDefined();
-    expect(component.bsModalRef.content).toEqual(jasmine.any(ProfileComponent));
+    expect(component.bsModalRef.content).toEqual(expect.any(ProfileComponent));
     component.bsModalRef.content.closeEvent.emit();
   });
 
@@ -86,13 +86,13 @@ describe('AuthenticatedHeaderComponent', () => {
   it('should set hasChildren to true if the user is internal', () => {
     component.stateService.setCurrentUser(MockFactory.getMockUserInternal());
     component.checkHasChildren();
-    expect(component.hasChildren).toBeTrue();
+    expect(component.hasChildren).toBe(true);
   });
 
   it('should set hasChildren to true if there are children for the users company', () => {
-    spyOn(component.customerService, 'getAllChildrenForCustomer').and.returnValue(
+    jest.spyOn(component.customerService, 'getAllChildrenForCustomer').mockReturnValue(
       of([MockFactory.getMockCustomerManufacturer(), MockFactory.getMockCustomerContractor()]));
     component.checkHasChildren();
-    expect(component.hasChildren).toBeTrue();
+    expect(component.hasChildren).toBe(true);
   });
 });

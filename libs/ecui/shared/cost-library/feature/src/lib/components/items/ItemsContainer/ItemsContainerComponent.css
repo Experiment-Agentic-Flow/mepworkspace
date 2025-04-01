@@ -68,9 +68,9 @@
     overflow: auto;
 }
 
-/* :host ::ng-deep cdk-virtual-scroll-viewport .cdk-virtual-scroll-content-wrapper {
+:host ::ng-deep cdk-virtual-scroll-viewport .cdk-virtual-scroll-content-wrapper {
   height: 100%;
-} */
+} 
 
 
 .column-header-row {
