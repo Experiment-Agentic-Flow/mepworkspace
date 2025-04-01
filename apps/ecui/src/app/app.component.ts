@@ -8,7 +8,6 @@ import {
   FormatParse,
   ModalUrlService,
   TranslationUtils,
-  TranslationLanguageChanged,
   FieldPath,
 } from '@hcworkspace/ecui/utils-common';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
@@ -31,11 +30,13 @@ import { LabEqRateTable } from '@hcworkspace/ecui/shared/labor-equip-databases/f
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 
 validateDevExtremeLicense();
 
 class FeatureMenuItem {
   text: string;
+  translocoKey: string;
   link: string;
   icon: string;
   isSvgIcon = true;
@@ -83,12 +84,14 @@ export class AppComponent implements OnInit {
   isMenuExpanded = true;
   menuWidths = ['256px', '52px'];
   menuWidth = this.menuWidths[0];
-  twine_2DTO = 'Twine_2DTO';
-  twine_Estimate = 'Twine_Estimate';
+
+  readonly featureNameTwineCostLib = FieldPath.nameof<FeatureToggleData>('Twine_CostLib');
+  readonly featureNameTwineEstimate = FieldPath.nameof<FeatureToggleData>('Twine_Estimate');
+  readonly featureNameTwineProject = FieldPath.nameof<FeatureToggleData>('Twine_Project');
+  readonly featureNameTwine2DTO = FieldPath.nameof<FeatureToggleData>('Twine_2DTO');
 
   alive = true;
 
-  translationLanguageChanged: TranslationLanguageChanged;
   testing = false;
 
   userName: string;
@@ -175,10 +178,6 @@ export class AppComponent implements OnInit {
     this.eulaURL = '/eula';
     let drawingsMenu;
 
-    this.translationLanguageChanged = new TranslationLanguageChanged(translation, (event) =>
-      this.languageChanged(event)
-    );
-
     this.estimatesFacade.allEstimates$
       .pipe(
         filter((allEstimates) => !!allEstimates),
@@ -187,6 +186,8 @@ export class AppComponent implements OnInit {
       .subscribe((allEstimates) => {
         this.allEstimates = allEstimates;
       });
+
+    this.loadMenuItems();
 
     // Set default
     this.navigationFacade.setIsSidebarShown(false);
@@ -212,10 +213,11 @@ export class AppComponent implements OnInit {
       } else {
         this.showRightNavMenu = true;
       }
-      drawingsMenu = this.graphicalTakeoffMenuItems.find((f) => f.featureName === this.twine_2DTO);
+
+      drawingsMenu = this.graphicalTakeoffMenuItems.find((f) => f.featureName === this.featureNameTwine2DTO);
       if (this.location.path().indexOf(this.estimateOpenedURL) > -1) {
         if (!this.featureMenuItems.includes(drawingsMenu)) {
-          let estimateMenuIndex = this.featureMenuItems.findIndex((f) => f.featureName === this.twine_Estimate);
+          let estimateMenuIndex = this.featureMenuItems.findIndex((f) => f.featureName === this.featureNameTwineEstimate);
           if (estimateMenuIndex > -1) {
             this.featureMenuItems.splice(estimateMenuIndex + 1, 0, drawingsMenu);
           }
@@ -224,7 +226,8 @@ export class AppComponent implements OnInit {
         this.featureMenuItems.remove(drawingsMenu);
       }
 
-      if (this.titleBarService.titleBarMode === TitleBarMode.Estimate) this.setTitleBarItem(undefined);
+      if (this.titleBarService.titleBarMode === TitleBarMode.Estimate) 
+        this.setTitleBarItem(undefined);
     });
 
     router.events.subscribe((event) => {
@@ -283,22 +286,21 @@ export class AppComponent implements OnInit {
     this.menuData = [{ text: 'Dashboard', link: '/dashboard', dataTest: 'dashboard-link' }];
 
     this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe((lang) => {
-      this.loadMenuItems();
       localStorage.setItem('languageId', lang);
-      document.title = this.translation.translate('appName');
+      
+      this.languageChanged();
     });
 
     this.translation.events$
       .pipe(filter((e) => e.type === 'translationLoadSuccess'))
       .pipe(takeUntil(this.unsubscribe))
-      .subscribe(() => {
+      .subscribe((event) => {
         this.isTranslationLoaded = true;
         if (this.disableApplication) {
           this.showAlert('app.alertMessage');
         }
-        FormatParse.translationLoaded(this.translation);
-        this.loadMenuItems();
-        document.title = this.translation.translate('appName');
+        this.languageChanged();
+        this.dumpTranslocoDifferences(event);
       });
 
     this.sharedUserSettingsFacade.userSettings$.pipe(skip(1)).subscribe((userDataModelValue) => {
@@ -313,15 +315,17 @@ export class AppComponent implements OnInit {
               if (data.Twine_Estimate && data.Twine_CostLib) {
                 if (this.location.path().match(this.projectURL) || selectedNavMenu === ROUTE_PATHS.PROJECTS) {
                   this.featureMenuItems.find((menuItem) => {
-                    if (menuItem.featureName === 'Twine_Project') menuItem.selected = true;
+                    if (menuItem.featureName === this.featureNameTwineProject) 
+                      menuItem.selected = true;
                   });
                 } else if (selectedNavMenu === ROUTE_PATHS.LIBRARIES) {
                   this.featureMenuItems.find((menuItem) => {
-                    if (menuItem.featureName === 'Twine_CostLib') menuItem.selected = true;
+                    if (menuItem.featureName === this.featureNameTwineCostLib) 
+                      menuItem.selected = true;
                   });
                 } else {
                   this.featureMenuItems.find((menuItem) => {
-                    if (menuItem.featureName === 'Twine_Estimate') {
+                    if (menuItem.featureName === this.featureNameTwineEstimate) {
                       menuItem.selected = true;
                     }
                   });
@@ -335,7 +339,8 @@ export class AppComponent implements OnInit {
               ) {
                 this.router.navigate([ROUTE_PATHS.LIBRARIES]);
                 this.featureMenuItems.find((menuItem) => {
-                  if (menuItem.featureName === 'Twine_CostLib') menuItem.selected = true;
+                  if (menuItem.featureName === this.featureNameTwineCostLib) 
+                    menuItem.selected = true;
                 });
               } else if (
                 !data.Twine_CostLib &&
@@ -346,7 +351,8 @@ export class AppComponent implements OnInit {
               ) {
                 this.router.navigate([ROUTE_PATHS.ESTIMATES]);
                 this.featureMenuItems.find((menuItem) => {
-                  if (menuItem.featureName === 'Twine_Estimate') menuItem.selected = true;
+                  if (menuItem.featureName === this.featureNameTwineEstimate) 
+                    menuItem.selected = true;
                 });
               } else if (!data.Twine_Estimate && !data.Twine_CostLib) {
                 this.router.navigate([ROUTE_PATHS.ACCESS_FORBIDDEN]);
@@ -459,7 +465,7 @@ export class AppComponent implements OnInit {
 
   onLoadingEstimates() {
     let childWindow = this.knownWindowsList.filter((tab) => tab.name === this.estimateId);
-    let drawingsMenu = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === this.twine_2DTO);
+    let drawingsMenu = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === this.featureNameTwine2DTO);
     if (childWindow.length <= 0 && drawingsMenu) {
       if (drawingsMenu.selected) {
         this.estimatesFacade.openingCanvasTab(false);
@@ -570,7 +576,6 @@ export class AppComponent implements OnInit {
     this.alive = false;
     this.unsubscribe.next();
     this.unsubscribe.complete();
-    this.translationLanguageChanged.destroy();
   }
 
   loadMenuItems() {
@@ -578,63 +583,76 @@ export class AppComponent implements OnInit {
 
     this.featureMenuItems = [
       {
-        text: this.translation.translate('libraries.costLibraries.title'),
+        text: '',
+        translocoKey: 'libraries.costLibraries.title',
         link: '/libraries',
         icon: 'monetization_on',
         isSvgIcon: true,
         selected: false,
-        featureName: 'Twine_CostLib',
+        featureName: this.featureNameTwineCostLib,
         id: 'left-nav-menu-item-cost-library',
       },
       {
-        text: this.translation.translate('estimates.title'),
+        text: '',
+        translocoKey: 'estimates.title',
         link: '/estimates',
         icon: 'folder_project',
         isSvgIcon: true,
         selected: false,
-        featureName: this.twine_Estimate,
+        featureName: this.featureNameTwineEstimate,
         id: 'left-nav-menu-item-estimate',
       },
       {
-        text: this.translation.translate('projects.title'),
+        text: '',
+        translocoKey: 'projects.title',
         link: '/projects',
         icon: 'projects',
         isSvgIcon: true,
         selected: false,
-        featureName: 'Twine_Project',
+        featureName: this.featureNameTwineProject,
         id: 'left-nav-menu-item-project',
       },
     ];
 
     this.graphicalTakeoffMenuItems = [
       {
-        text: this.translation.translate('drawings.title'),
+        text: '',
+        translocoKey: 'drawings.title',
         link: this.drawingsURL,
         icon: 'icon-drawings.svg',
         isSvgIcon: false,
         selected: false,
-        featureName: this.twine_2DTO,
+        featureName: this.featureNameTwine2DTO,
         id: 'left-nav-menu-item-drawings',
       },
       {
-        text: this.translation.translate('takeoff.title'),
+        text: '',
+        translocoKey: 'takeoff.title',
         link: this.graphicalTakeoffURL,
         icon: 'icon-takeoff.svg',
         isSvgIcon: true,
         selected: false,
-        featureName: 'Twine_2DTO',
+        featureName: this.featureNameTwine2DTO,
         id: 'left-nav-menu-item-takeoff',
       },
       {
-        text: this.translation.translate('settings'),
+        text: '',
+        translocoKey: 'settings',
         link: this.settingsURL,
         icon: 'icon-settings.svg',
         isSvgIcon: true,
         selected: false,
-        featureName: 'Twine_2DTO',
+        featureName: this.featureNameTwine2DTO,
         id: 'left-nav-menu-item-settings',
       },
     ];
+
+    this.translateMenuItems();
+  }
+
+  translateMenuItems() {
+    this.featureMenuItems.forEach((mi) => mi.text = this.translation.translate(mi.translocoKey));
+    this.graphicalTakeoffMenuItems.forEach((mi) => mi.text = this.translation.translate(mi.translocoKey));
   }
 
   clickMenu(menuText: string, menuLink: string) {
@@ -653,9 +671,9 @@ export class AppComponent implements OnInit {
       localStorage.setItem('selectedFeature', match.link);
       //de-select all
       this.deSelectAll();
-      if (this.showRightNavMenu && match.featureName === this.twine_2DTO) {
-        match = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === 'Twine_Estimate');
-        let drawingsMenu = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === this.twine_2DTO);
+      if (this.showRightNavMenu && match.featureName === this.featureNameTwine2DTO) {
+        match = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === this.featureNameTwineEstimate);
+        let drawingsMenu = this.featureMenuItems.firstOrDefault((mi) => mi.featureName === this.featureNameTwine2DTO);
         if (match) {
           match.selected = true;
         }
@@ -750,9 +768,11 @@ export class AppComponent implements OnInit {
     this.dropPanelLabelSwitchItem = prefix ? this.translation.translate(prefix + '.changeItem') : '';
   }
 
-  languageChanged(event: TranslocoEvents) {
+  languageChanged() {
+    FormatParse.translationLoaded(this.translation);
+    this.translateMenuItems();
+    document.title = this.translation.translate('appName');
     this.setTitleBarLabels();
-    this.dumpTranslocoDifferences(event);
   }
 
   dumpTranslocoDifferences(event: TranslocoEvents) {
