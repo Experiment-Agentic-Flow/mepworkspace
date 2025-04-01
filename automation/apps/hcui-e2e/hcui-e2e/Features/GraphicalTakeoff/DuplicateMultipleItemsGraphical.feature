@@ -25,14 +25,13 @@ Scenario:Multi Duplicate a length based Custom Library and a count based Trimble
   | regionIndustry |
   | USElec         |
 
-#Not ready the implemantation with the new WBS
-#Scenario:Multi Duplicate a length based Custom Library and a count and length based Trimble Assembly with new selected WBS
-#  Given the estimator for <regionIndustry> has logged in
-#  And the estimator takeoff a Length based Item Library item in Graphical Takeoff
-#  And the estimator takeoff a Length and Count Assembly item in Graphical Takeoff
-#  When the estimator selects all items to multi duplicate with new selected WBS
-#  Then the selected items are duplicated in audit trail
-#
-#   Examples:
-#  | regionIndustry |
-#  | USElec         |
+Scenario:Multi Duplicate a count based Custom Library and a count only Trimble Assembly with new selected WBS
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator takeoff a Count based Item Library item in Graphical Takeoff
+  And the estimator takeoff a Count only Assembly item in Graphical Takeoff with WBS data
+  When the estimator selects all items to multi duplicate with new WBS in graphical
+  Then the selected items are duplicated in audit trail with new WBS
+
+   Examples:
+  | regionIndustry |
+  | USElec         |

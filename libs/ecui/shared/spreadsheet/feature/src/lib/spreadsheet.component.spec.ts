@@ -983,6 +983,7 @@ describe(SpreadsheetComponent.name, () => {
     serviceSpyOn.and.returnValue(of(userDataModelValue));
 
     component.ngOnInit();
+    component.ngAfterViewInit();
     expect(serviceSpyOn).toHaveBeenCalled();
   }); 
 
