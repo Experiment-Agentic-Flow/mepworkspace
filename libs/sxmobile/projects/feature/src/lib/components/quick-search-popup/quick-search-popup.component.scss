@@ -47,24 +47,13 @@
   }
 }
 
-
-.purchase-lists-button .button-text{
-
-  white-space: nowrap; /* Prevents text from wrapping to the next line */
-  overflow: hidden;    /* Hides the overflow text */
-  text-overflow: ellipsis; /* Adds an ellipsis (...) to indicate overflow */
-  width: 144px;
-}
-
 .purchase-lists-button span {
   display: inline-flex;
   align-items: center;
 }
 
 .filters-container {
-  padding: 16px 0;
-
-  
+  padding-top: 16px;
 }
 
 .custom-item-container {
@@ -88,7 +77,6 @@
 }
 
 .products-listing {
-  // margin-top: 108px; // this is a height of the search header container
   flex-grow: 1; /* Allow this section to take the remaining space */
   position: relative;
   max-height: calc(100vh - 108px);

@@ -23,6 +23,12 @@
     letter-spacing: 0.15px;
     position: relative;
     top: -2px;
+
+
+    white-space: nowrap; /* Prevents text from wrapping to the next line */
+    overflow: hidden;    /* Hides the overflow text */
+    text-overflow: ellipsis; /* Adds an ellipsis (...) to indicate overflow */
+    max-width: 130px; /* Set a maximum width for truncation */
   }
 }
 
