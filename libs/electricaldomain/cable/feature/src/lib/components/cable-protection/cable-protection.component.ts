@@ -23,8 +23,8 @@ import { filter, Observable, Subscription } from 'rxjs';
 export class CableProtectionComponent {
   projectId: string;
   cableId: string;
-  locationId: string | null | undefined;
   ownerId: string | null | undefined;
+  locationId: string | null | undefined;
   isConnectedUpstream: boolean | undefined;
 
   deviceCombinationEntity$: Observable<DeviceCombinationEntity | undefined>;
