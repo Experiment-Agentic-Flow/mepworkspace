@@ -46,6 +46,8 @@ import {
   editDrawingMatrix,
   editDrawingName,
   editDrawingNameError,
+  editDrawingNumberText,
+  editDrawingNumberTextError,
   editDrawingOrder,
   editDrawingRotation,
   editDrawingScale,
@@ -872,6 +874,71 @@ describe('DrawingsEffects', () => {
 
       expect(toastServiceSpy).toHaveBeenCalled();
       expect(translocoSpy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('editDrawingNumberText$', () => {
+    it('should call updateDrawing with correct params', () => {
+      actions$ = hot('a', {
+        a: editDrawingNumberText({
+          drawingId: 'drawingId',
+          newNumberText: 'new numberText',
+          oldNumberText: 'old numberText',
+        }),
+      });
+
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      const updateSpy = jest.spyOn(drawingsServiceStub, 'updateDrawingNumberText').mockReturnValue(cold('a|', {}));
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(subject.editDrawingNumberText$).toSatisfyOnFlush(() => {
+        expect(updateSpy).toHaveBeenCalledWith('drawingId', 'new numberText');
+      });
+    });
+
+    it('should return a RevertDrawingNumberText action on error', () => {
+      actions$ = hot('a', {
+        a: editDrawingNumberText({
+          drawingId: 'drawingId',
+          newNumberText: 'new numberText',
+          oldNumberText: 'old numberText',
+        }),
+      });
+
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      jest.spyOn(drawingsServiceStub, 'updateDrawingNumberText').mockReturnValue(cold('#|', 'error'));
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(subject.editDrawingNumberText$).toBeObservable(
+        hot('a', { a: editDrawingNumberTextError({ drawingId: 'drawingId', oldNumberText: 'old numberText' }) })
+      );
+    });
+
+    it('should call the toast service on failure', () => {
+      actions$ = hot('a', {
+        a: editDrawingNumberText({
+          drawingId: 'drawing-id',
+          newNumberText: 'new numberText',
+          oldNumberText: 'old numberText',
+        }),
+      });
+
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      jest.spyOn(drawingsServiceStub, 'updateDrawingNumberText').mockReturnValue(cold('#|', 'error'));
+
+      const toastServiceStub = TestBed.inject(ToastService);
+      const toastServiceSpy = jest.spyOn(toastServiceStub, 'error');
+
+      const translocoService = TestBed.inject(TranslocoService);
+      const translocoSpy = jest.spyOn(translocoService, 'translate').mockImplementation();
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(subject.editDrawingNumberText$).toSatisfyOnFlush(() => {
+        expect(toastServiceSpy).toHaveBeenCalled();
+        expect(translocoSpy).toHaveBeenCalledTimes(1);
+      });
     });
   });
 

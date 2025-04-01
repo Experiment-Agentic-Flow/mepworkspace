@@ -84,8 +84,8 @@ export const environment: IEnvironment = {
     return 'https://org-api.us-east-1.stage.connect.trimble.com/v1/';
   },
   get scalesURI() {
-    return 'https://dev-services.trimbleplatform.ninja/drawings/scales';
-    //return 'http://localhost:29791/drawings/scales';
+    // return 'https://dev-services.trimbleplatform.ninja/drawings/scales';
+    return 'http://localhost:29791/drawings/scales';
   },
   get toolsURI() {
     return '';
@@ -97,8 +97,8 @@ export const environment: IEnvironment = {
     return 'https://ecom-stg.trimblepaas.com/cart/#/buy?sku=SUB-TRUEST-12M&returnUrl=https%3A%2F%2Fdev-hcui.platform.ninja';
   },
   get viewsURI() {
-    return 'https://dev-services.trimbleplatform.ninja/drawings/view';
-    //return 'http://localhost:29791/view';
+    // return 'https://dev-services.trimbleplatform.ninja/drawings/view';
+    return 'http://localhost:29791/view';
   },
   get mantaEmailServiceURI() {
     //return 'http://localhost:50015/emails';
