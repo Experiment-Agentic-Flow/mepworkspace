@@ -1,0 +1,20 @@
+@import 'trimbleThemes/theme.scss';
+
+.purchase-list {
+    display: flex;
+    align-items: center; /* Align items vertically centered */
+    justify-content: space-between; /* Space between the text and icon */
+    padding: 10px 0; /* Add vertical padding for space between rows */
+    font-family: 'Open Sans';
+    font-weight: 400;
+    font-size: 12px;
+  }
+  
+.selected-purchase-list {
+    font-weight: 700; /* Apply bold font weight to selected items */
+    font-family: 'Open Sans';
+}
+  
+.icon-checkmark-black {
+    margin-left: 12px; /* Add space between the text and the icon */
+}

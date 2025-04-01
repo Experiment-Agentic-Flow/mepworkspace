@@ -63,6 +63,11 @@ body {
   background-image: url('./assets/icons/list-bulleted.svg');
 }
 
+.icon-list-bulleted-white {
+  background-image: url('./assets/icons/list-bulleted-white.svg');
+}
+
+
 .icon-trimble-logo {
   background-image: url('./assets/icons/trimble-logo.svg');
 }
@@ -197,6 +202,10 @@ body {
 
 .icon-filter-white {
   background-image: url('assets/icons/icon-filter-white.svg');
+}
+
+.icon-checkmark-black {
+  background-image: url('assets/icons/icon-checkmark-black.svg');
 }
 
 ng-select#deliverTo {

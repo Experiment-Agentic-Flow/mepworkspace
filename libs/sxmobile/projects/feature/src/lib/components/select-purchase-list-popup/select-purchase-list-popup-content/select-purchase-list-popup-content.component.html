@@ -1,0 +1,13 @@
+<div class="test-container" style="padding: 10">
+    <ng-container *ngFor="let purchaseList of purchaseLists">
+        <div
+        (click)="selectItem(purchaseList)" 
+        [class.selected]="purchaseList === selectedList" 
+        class="purchase-list"
+        [ngClass]="{'selected-purchase-list': purchaseList === selectedList}"
+        > 
+        <div>{{purchaseList.name}}</div>
+        <i *ngIf="purchaseList === selectedList" class="icon icon-checkmark-black icon-smallest d-inline-flex"></i>
+        </div>
+    </ng-container>
+</div>
