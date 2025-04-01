@@ -21,6 +21,7 @@ import {
   RepositoryByKey,
   TranslationLanguageChanged,
   TwineException,
+  FieldUtils
 } from '@hcworkspace/ecui/utils-common';
 import { EstimateItem } from 'libs/ecui/shared/estimates/feature/src/lib/data/EstimateItem';
 import { FormulaEngineManager } from 'libs/ecui/shared/estimates/feature/src/lib/components/estimate/view/formulaengine-manager';
@@ -34,6 +35,8 @@ import { AnnotationGroup, UnlinkTakeoffId } from '@hcworkspace/shared/estimating
 import { takeUntil } from 'rxjs/operators';
 import { Pass, PassTable, PassType, PassValue } from "libs/ecui/shared/estimates/feature/src/lib/data/pass";
 import { FormulaEngineService } from "@hcworkspace/ecui/shared/formula-engine/data-access";
+import { FormulaSearchProvider } from "@hcworkspace/ecui/shared/components";
+import { SuggestionSelection } from '@hcworkspace/ecui/ui-common';
 
 export enum TakeoffCalculatorStatus {
   None = "none",
@@ -48,6 +51,7 @@ export enum TakeoffCalculatorStatus {
   standalone: false
 })
 export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, OnInit {
+  static autoformulaIdPrefix = "~autoformula:";
   readonly linkedValueDifferentErrorCode = "linkedValueDifferent";
   showInputConsoleMessages = true;
   variablesList: TakeoffVariable[] = [];
@@ -59,6 +63,10 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   public formula: Formula;
   public formulaId = "";
   public formulaName = "";
+  public formulaSelectLogic = new TextInputLogic();
+  public formulaSelectSearchProvider = new FormulaSearchProvider();
+  get formulaSelectDisabled(): boolean { return this.isAssemblyEstimateItem;};
+  public formulaSelectedOverride = false;
 
   // This appears to be the last linked variable, not sure why we keep track of this
   // Multiple variables can be linked to different annotations or even the same annotation
@@ -97,6 +105,9 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
       this.formulaId = formula.id;
       this.formulaName = formula.name;
+
+      this.formulaSelectLogic.setInitialValue(formula.name);
+
       this.takeoffCalculatorState.autoFormulaLoaded = formula.formulaMetaData?.isAutoFormula ?? false;
       this.takeoffCalculatorState.formulaLoaded(formula);
       if (formula.variables)
@@ -305,6 +316,14 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   selectedAnnotationGroup: AnnotationGroup;
   annotationGroups: AnnotationGroup[];
   allUnits: UnitWithCode[];
+  allFormulas: Formula[] = [];
+  get showFormulaSelect(): boolean {
+    return this.takeoffCalculatorEstimateItem != undefined;
+  }
+
+  get isAssemblyEstimateItem(): boolean {
+    return this.takeoffCalculatorEstimateItem && (this.takeoffCalculatorEstimateItem.isAssemblyHeader || this.takeoffCalculatorEstimateItem.isAssemblyMember);
+  }
 
   constructor(
     private translation: TranslocoService,
@@ -324,6 +343,21 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     this.unitRepository.getUnits().subscribe(results => {
       this.allUnits = results ?? [];
     });
+
+    formulaRepository.getFormulas().subscribe((formulas: Formula[]) => {
+      let autoFormula = this.allFormulas.find((f) => this.isAutoFormulaId(f.id));
+
+      this.allFormulas = [...formulas];
+
+      this.allFormulas.sort((a, b) => FieldUtils.compareStrings(a.name, b.name));      
+
+      if (autoFormula) {
+        this.allFormulas = [autoFormula, ...formulas];
+      } 
+      
+      this.formulaSelectSearchProvider.setItems(this.allFormulas, true);
+    });
+
 
     this.formulaEngineManager = new FormulaEngineManager(
       formulaRepository,
@@ -354,7 +388,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
         this.setResultValue(this.takeoffCalculatorState.result);      
         this.currentStatus =  TakeoffCalculatorStatus.None;
     });
-
 
     this.languageChanged();
   }
@@ -770,7 +803,9 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   private getFormulaFromEstItem(estimateItem: EstimateItem): Observable<Formula> {
     let result: Observable<Formula>;
 
-    if (estimateItem.formulaId) {
+    if (this.formulaSelectedOverride) {
+      result = of(this.formula);
+    } if (estimateItem.formulaId) {
       result = this.formulaRepository.getById(estimateItem.formulaId);
     } else if (estimateItem.isAssemblyMember) {
       result = this.assemblyFormulaRepository.getAssemblyMemberFormulaById(
@@ -786,6 +821,10 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     return result;
   }
 
+  isAutoFormulaId(id: string) {
+    return id.startsWith(TakeoffCalculatorComponent.autoformulaIdPrefix);
+  }
+  
   createAutoFormulaFromEstItem(estimateItem: EstimateItem): Formula {
     let formula: Formula = undefined;
     if (!estimateItem.isAssemblyHeader && !estimateItem.isAssemblyMember) {
@@ -795,8 +834,24 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
         (code: string) => this.unitByCodeRepository.getByKey(code),
         unitTypeNameOfNumber
       );
+
+      formula.id = TakeoffCalculatorComponent.autoformulaIdPrefix + estimateItem.takeoffUnit;
     }
+
     return formula;
+  }
+
+  updateAllFormulasOnAutoFormula(formula: Formula) {
+    const isAutoFormula = this.isAutoFormulaId(formula.id);
+
+    this.allFormulas = this.allFormulas.filter((f) => ! this.isAutoFormulaId(f.id));
+
+    this.allFormulas.sort((a, b) => FieldUtils.compareStrings(a.name, b.name));
+    if (isAutoFormula) {
+      this.allFormulas = [formula, ...this.allFormulas];
+    }
+
+    this.formulaSelectSearchProvider.setItems(this.allFormulas, true);    
   }
 
   setupTakeoffCalculatorOnEstmateItem(estimateItem: EstimateItem) {
@@ -809,12 +864,14 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       this.getFormulaFromEstItem(estimateItem).subscribe(
         (formula) => {
           try {
-            if (!formula) {
+            if (formula) {
+              this.updateAllFormulasOnAutoFormula(formula);
+            } else {
               this.takeoffCalculatorState.formulaNotFound = true;
               formula = this.createAutoFormulaFromEstItem(estimateItem);
 
               if (formula) {
-                // anything to do?
+                this.updateAllFormulasOnAutoFormula(formula);
               } else if (estimateItem.isAssemblyHeader || estimateItem.isAssemblyMember) {
                 this.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
                 this.takeoffCalculatorState.errorArgs = [];
@@ -825,6 +882,9 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
             if (formula) {
               this.formulaId = formula.id;
               this.formulaName = formula.name;
+
+              this.formulaSelectLogic.setInitialValue(formula.name);
+
               this.takeoffCalculatorState.autoFormulaLoaded = formula.formulaMetaData?.isAutoFormula ?? false;
               this.takeoffCalculatorState.formulaLoaded(formula);
               if (formula.variables)
@@ -894,7 +954,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       this.takeoffCalculatorState.clearErrorMessage();
       this.takeoffCalculatorState.status = TakeoffCalculatorStatus.Loading;
       
-      if (this.takeoffCalculatorEstimateItem) {
+      if (this.takeoffCalculatorEstimateItem && ! this.formulaSelectedOverride) {
         this.getFormulasFromRepository(this.takeoffCalculatorEstimateItem).subscribe(
           (formulas) => {
             this.checkAndCalculateQuantityResult(formulas, values);
@@ -981,6 +1041,43 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     }
     return true;
   }
+
+
+  onFormulaSelectSelected(selected: SuggestionSelection): void {
+    const formula = this.formulaSelectSearchProvider.getSelectedObject(selected);
+    
+    let match = this.allFormulas.firstOrDefault(f => f.id === formula?.id);
+
+    if (match) {
+      if (this.isAutoFormulaId(match.id)) {
+        this.formulaSelectedOverride = false;
+      } else {
+        this.formulaSelectedOverride = true;
+        this.set_formula = match;
+      }
+    }
+  }
+
+
+  onFormulaSelectEntered(arg: string): void {
+    if (this.formulaSelectLogic.hasValue) {
+      const formulaName = this.formulaSelectLogic.value;
+      if (formulaName) {
+        let match = this.allFormulas.firstOrDefault(f => f.name === formulaName);
+        if (match) {
+          if (this.isAutoFormulaId(match.id)) {
+            this.formulaSelectedOverride = false;
+          } else {          
+            this.formulaSelectedOverride = true;
+            this.set_formula = match;
+          }
+        } else {
+          this.formulaSelectLogic.errorCode = "noMatchesFound";
+        }
+      }
+    } 
+  };
+
 
   public getDrawingAreaUnit(): string {
     // Since we only support imperial, we always have only 'sqft' from canvas.

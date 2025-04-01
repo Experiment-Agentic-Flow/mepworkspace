@@ -24,11 +24,14 @@ export class FormulaSearchProvider extends SearchProvider {
 
     get hasItems() { return this.items.length > 0; }
 
-    setItems(value: Array<Formula>) {
+    setItems(value: Array<Formula>, noSortNeeded: boolean = false) {
         this.items.clear();
         this.suggestions.clear();
 
-        value.sort((a, b)=> FieldUtils.compareStrings(a.name, b.name));
+        if ( ! noSortNeeded) {
+            value.sort((a, b)=> FieldUtils.compareStrings(a.name, b.name));
+        }
+        
         value.forEach(v => {
             const fst = new FormulaSearchType(v, v.name);
             this.items.push(fst);

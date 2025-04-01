@@ -931,6 +931,8 @@
     "formulaNotFound": "Failed to find the formula assigned to the selected item '[[0]]'.",
     "memberItemDeleted": "Selected Member Item '[[0]]' is deleted",
     "memberItemDeletedOnHeader": "Member Item(s) '[[0]]' of the Selected Assembly is deleted",
+    "formulaSelectLabel": "Formula",
+    "assemblyFormulaSelectLabel": "Assembly Formula",
     "quantityResult": "Quantity Result",
     "result": "Result",
     "passRemark": "Remark",
