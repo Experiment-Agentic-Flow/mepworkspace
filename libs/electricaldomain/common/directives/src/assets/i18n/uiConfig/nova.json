@@ -49,5 +49,8 @@
             }
         }
     },
-    "load": {}
+    "load": {},
+    "device": {
+        "visible": false
+    }
 }

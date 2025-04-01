@@ -4,10 +4,12 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
 import { timer } from 'rxjs';
-import { getDeviceName } from '../../../../../data-access/src/lib/common.functions';
+import { getDeviceName, provideUiConfig } from '../../../../../data-access/src/lib/common.functions';
 import { CircuitProtectionDeviceType, DefaultRegulation, DeviceUseCase, ProtectiveDevice, Regulation } from '../../../../../data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../data-access/src/lib/services/protectivedevice-selector-navigation-service';
-import { loader } from '../transloco.scope';
+import { componentSpecificLoader, providerUiConfig } from '../../../../transloco.scope';
+import { UiconfigDirective } from 'electricaldomain-common-directives';
+import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
 
 @Component({
   selector: 'mep-electricaldomain-device',
@@ -15,6 +17,7 @@ import { loader } from '../transloco.scope';
   imports: [CommonModule,
     FormsModule,
     TranslocoDirective,
+    UiconfigDirective
   ],
   templateUrl: './device.component.html',
   styleUrl: './device.component.scss',
@@ -22,8 +25,9 @@ import { loader } from '../transloco.scope';
   providers: [
     provideTranslocoScope({
       scope: 'common',
-      loader: loader,
-}),
+      loader: componentSpecificLoader,
+    }),
+    provideUiConfig(...providerUiConfig)
   ]
 })
 export class DeviceComponent implements OnInit {
@@ -47,7 +51,7 @@ export class DeviceComponent implements OnInit {
   showSpinner: boolean = false;
 
   constructor(private router: Router, private translocoService: TranslocoService,
-    private navigationService: ProtectivedeviceSelectorNavigationService) {
+    private navigationService: ProtectivedeviceSelectorNavigationService, private uiConfigReaderService: UiConfigReaderService) {
 
     effect(() => {
       this.isDeviceAdded();
@@ -139,7 +143,15 @@ export class DeviceComponent implements OnInit {
   changeDevice(): void {
     this.navigationService.deviceType = this.deviceType;
     this.navigationService.deviceUseCase = this.useCase === undefined ? null : this.useCase;
-    this.router.navigate(['/pd/selector'], { queryParams: { reg: this.regulation } });
+    this.router.navigate(['/pd/selector'], { queryParams: { reg: this.regulation }, queryParamsHandling: 'merge' });
     this.navigationService.selectedDevice = this.device;
+  }
+
+  showMsgWhenCheckHidden(): boolean {
+    const uiconfig = this.uiConfigReaderService.getUiConfig("device");
+    if (uiconfig) {
+      return !uiconfig.visible && !this.showDeviceDetails() && !this.rcdCannotBeSelected() && !this.afddCannotBeSelected();
+    }
+    return false;
   }
 }
