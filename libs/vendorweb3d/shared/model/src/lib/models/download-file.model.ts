@@ -40,6 +40,7 @@ export interface DownloadFilesData {
 export interface DownloadFilesInitState {
   screenType: string;
   initDownload: boolean;
+  challenge: string;
 }
 
 export interface ScreenDownloads {
