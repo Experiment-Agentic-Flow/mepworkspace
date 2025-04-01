@@ -154,6 +154,7 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
         { provide: StateService, useValue: stateService },
         { provide: TranslocoService, useValue: translocoService },
       ],
+      teardown: { destroyAfterEach: false }
     });
   });
 
@@ -696,7 +697,7 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
       });
     });
 
-    it('should call exportService.exportDrawingWithAnnotations with errors', () => {
+    it('should call exportService.exportDrawingWithAnnotations with errors', async () => {
       const ungroupedAnnotations = [{ id: '1' }] as UngroupedAnnotation[];
       actions$ = hot('-a', {
         a: SharedGraphicalTakeoffActions.downloadActiveDrawing({ annotations: ungroupedAnnotations }),
