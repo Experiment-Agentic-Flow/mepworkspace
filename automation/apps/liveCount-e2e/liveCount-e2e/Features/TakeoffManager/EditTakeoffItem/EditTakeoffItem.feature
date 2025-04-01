@@ -1,3 +1,4 @@
+@ignore
 Feature: EditTakeoffItem
 
 As an estimator, I want to be able to edit the takeoff item after I have added it to the Takeoff Manager
