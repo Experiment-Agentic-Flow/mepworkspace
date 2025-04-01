@@ -74,6 +74,18 @@ describe('PopupControlService', () => {
     });
   });
 
+  it('should update purchaseList popup when switchPopup is called with PopupTypes.PurchaseList', () => {
+    service.switchPopup(true, PopupTypes.PurchaseList);
+    service.showPurchaseListPopup.subscribe((value) => {
+      expect(value).toBe(true);
+    });
+    
+    service.switchPopup(false, PopupTypes.PurchaseList);
+    service.showPurchaseListPopup.subscribe((value) => {
+      expect(value).toBe(false);
+    });
+  });
+
   it('should not update showProjectPopup for other popup types', () => {
     service.switchPopup(true, 'OtherPopupType');
     service.showProjectPopup.subscribe((value) => {

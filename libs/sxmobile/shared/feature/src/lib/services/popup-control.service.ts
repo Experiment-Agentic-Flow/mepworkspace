@@ -11,6 +11,7 @@ export class PopupControlService {
   showFiltersPopup = new BehaviorSubject<boolean>(false);
   showProductPopup = new BehaviorSubject<boolean>(false);
   showQuickSearchPopup = new BehaviorSubject<boolean>(false);
+  showPurchaseListPopup = new BehaviorSubject<boolean>(false);
 
   switchPopup(value: boolean, popupType: string) {
     switch (popupType) {
@@ -29,6 +30,8 @@ export class PopupControlService {
       case PopupTypes.QuickSearch:
         this.showQuickSearchPopup.next(value);
         break;
+      case PopupTypes.PurchaseList:
+        this.showPurchaseListPopup.next(value);
     }
   }
 }

@@ -6,10 +6,27 @@ import { EMPTY, of, Subject } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { PopupControlService } from '@hcworkspace/sxmobile/shared/feature';
 import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
-import { PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
 
 const mockProduct = { id: '1', name: 'Product A', quantity: 3, thumbnail: 'thumbnail1' };
-
+const mockPresetLists: PresetList[] = [
+  {
+    id: '2',
+    name: 'Electronics',
+    updatedAt: '2024-08-15T14:30:00Z',
+    ownerName: 'Bob Smith',
+    itemCount: 25,
+    description: 'A collection of electronic gadgets including laptops, tablets, and smartphones.'
+  },
+  {
+    id: '3',
+    name: 'Kitchen Essentials',
+    updatedAt: '2024-09-10T09:45:00Z',
+    ownerName: 'Carol Williams',
+    itemCount: 30,
+    description: 'A collection of kitchen essentials including pots, pans, and utensils.'
+  }
+]
 const mockPurchaseLists: PurchaseList[] = [
   {
     id: '1',
@@ -17,7 +34,7 @@ const mockPurchaseLists: PurchaseList[] = [
     updatedAt: '2024-07-25T10:00:00Z',
     ownerName: 'Alice Johnson',
     itemCount: 15,
-    description: 'A collection of office supplies including pens, notepads, and staplers.',
+    description: 'A collection of office supplies including pens, notepads, and staplers.'
   },
   {
     id: '2',
@@ -25,7 +42,7 @@ const mockPurchaseLists: PurchaseList[] = [
     updatedAt: '2024-07-25T11:00:00Z',
     ownerName: 'Bob Smith',
     itemCount: 8,
-    description: 'Various kitchen appliances like a blender, toaster, and coffee maker.',
+    description: 'Various kitchen appliances like a blender, toaster, and coffee maker.'
   },
   {
     id: '3',
@@ -33,7 +50,7 @@ const mockPurchaseLists: PurchaseList[] = [
     updatedAt: '2024-07-25T12:00:00Z',
     ownerName: 'Carol Lee',
     itemCount: 5,
-    description: 'Fitness equipment including dumbbells, yoga mats, and a resistance band set.',
+    description: 'Fitness equipment including dumbbells, yoga mats, and a resistance band set.'
   },
   {
     id: '4',
@@ -41,7 +58,7 @@ const mockPurchaseLists: PurchaseList[] = [
     updatedAt: '2024-07-25T13:00:00Z',
     ownerName: 'David Brown',
     itemCount: 20,
-    description: 'A selection of books ranging from fiction to non-fiction and educational material.',
+    description: 'A selection of books ranging from fiction to non-fiction and educational material.'
   },
 ];
 
@@ -75,6 +92,7 @@ describe('QuickSearchPopupComponent', () => {
     allProductsTotalPages$: EMPTY,
     allProductsTotalItems$: EMPTY,
     allPurchaseListItems$: EMPTY,
+    allPresetListItems$: EMPTY,
     selectedProduct$: EMPTY,
   });
 
@@ -171,18 +189,23 @@ describe('QuickSearchPopupComponent', () => {
       expect(component.selectedProduct).toEqual(mockProduct);
     }));
 
-    it('should subscribe on allPresetListItems$ and allPurchaseListItems$', () => {
+    it('should subscribe on allPresetListItems$ and allPurchaseListItems$', fakeAsync(() => {
       const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
       const setSelectedListSpy = jest.spyOn(projectsFacade, 'setSelectedList');
-
+ 
       projectsFacade.allPurchaseListItems$ = of(mockPurchaseLists) as any;
+      projectsFacade.allPresetListItems$ = of(mockPresetLists) as any;
 
       component.ngOnInit();
-      projectsFacade.allPurchaseListItems$.subscribe((res: any) => {
-        expect(res).toEqual(mockPurchaseLists);
-        expect(setSelectedListSpy).toHaveBeenCalledWith(mockPurchaseLists[0]);
-      });
-    });
+      tick();
+
+      expect(component.purchaseLists).toEqual([...mockPurchaseLists, ...mockPresetLists]);
+
+      expect(component.selectedPurchaseList).toEqual(mockPurchaseLists[0]);
+      expect(component.temporaryPurchaseList).toEqual(mockPurchaseLists[0]);
+
+      expect(setSelectedListSpy).toHaveBeenCalledWith(mockPurchaseLists[0]);
+    }));
 
     describe('allProducts$', () => {
       beforeEach(() => {
@@ -249,10 +272,6 @@ describe('QuickSearchPopupComponent', () => {
     expect(component.loadProducts).toHaveBeenCalled();
   });
 
-  it('should execute handleQuickListSelection without errors', () => {
-    expect(() => component.handleQuickListSelection()).not.toThrow();
-  });
-
   describe('onCancelClick', () => {
     it('should close the popup, reset searchString, refresh products, and clear filters', () => {
       const mockProjectsFacade = TestBed.inject(SxmobileProjectsFacade);
@@ -281,6 +300,66 @@ describe('QuickSearchPopupComponent', () => {
       component.onExtendFooter(true);
 
       expect(component.extendFooter).toBe(true);
+    });
+  });
+
+  describe('onListSelected', () => {
+    it('should update temporaryPurchaseList when onListSelected is called', () => {
+      const mockEvent = {
+          id: '1',
+          name: 'Test List',
+          updatedAt: '2025-04-01T10:00:00Z',
+          ownerName: 'John Doe',
+          itemCount: 10,
+          description: 'A test list for purchase or preset.',
+      } as any;
+    
+      component.onListSelected(mockEvent);
+  
+      expect(component.temporaryPurchaseList).toEqual(mockEvent as PurchaseList | PresetList);
+    });
+  });
+
+  describe('PopupTypes.PurchaseList', () => {
+    it('should switch puchase list popup off when popup cancelled',() => {
+      component.onCancelPurchasePopup();
+      expect(popupControlServiceSpy).toHaveBeenCalledWith(false, 'purchaselist');
+    });
+
+    it('should switch popup on when PurchaseLists button is clicked',() => {
+      component.handlePurchaseListsBtnClick();
+      expect(popupControlServiceSpy).toHaveBeenCalledWith(true, 'purchaselist');
+    });
+
+    it('should set selectedPurchaseList and close popup when onSavePurchaseList is called', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      const setSelectedListSpy = jest.spyOn(projectsFacade, 'setSelectedList');
+      component.temporaryPurchaseList = mockPurchaseLists[0];
+
+      component.onSavePurchaseList();
+
+      expect(component.selectedPurchaseList).toEqual(component.temporaryPurchaseList);
+      expect(setSelectedListSpy).toHaveBeenCalledWith(component.temporaryPurchaseList);
+      expect(popupControlServiceSpy).toHaveBeenCalledWith(false, 'purchaselist');
+
+    });
+  });
+
+  describe('onPageChange', () => {
+    it('should load products when page changed event is called', () => {
+      const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+      const loadProductsSpy = jest.spyOn(projectsFacade, 'loadProducts');
+      const mockEvent = {
+        detail: 2
+      } as CustomEvent;
+
+      component.searchString = 'test search';
+
+      component.onPageChange(mockEvent);
+
+      expect(component.paginationDetails.pageNumber).toBe(2);
+      expect(loadProductsSpy).toHaveBeenCalledWith('next', 'test search', 25, 2);
+
     });
   });
 });
