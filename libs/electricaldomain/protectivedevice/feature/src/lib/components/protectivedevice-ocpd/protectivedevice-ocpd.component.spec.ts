@@ -4,7 +4,6 @@ import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ProtectivedeviceFacade } from '../../../../../data-access/src/lib/+state/protectivedevice.facade';
-import { MockProvider } from 'ng-mocks';
 
 describe('ProtectivedeviceOcpdComponent', () => {
   let component: ProtectivedeviceOcpdComponent;
