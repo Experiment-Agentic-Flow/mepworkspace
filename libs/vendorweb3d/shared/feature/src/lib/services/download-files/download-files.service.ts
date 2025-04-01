@@ -39,13 +39,13 @@ export class DownloadFilesService {
     private popupControlService: PopupControlService
   ) {}
 
-  async initDownloadFiles(productDetailsFile: ProductDetailsFile[], screenType: string) {
+  async initDownloadFiles(productDetailsFile: ProductDetailsFile[], screenType: string, challenge: string) {
     try {
       const directoryHandle = await this.openDirectoryPicker(screenType);
       if (directoryHandle) {
         const filesToDownload = this.prepareFilesToDownload(productDetailsFile);
         this.downloadFilesFacade.clearDownloadFiles();
-        this.downloadFilesFacade.downloadFiles(filesToDownload);
+        this.downloadFilesFacade.downloadFiles(filesToDownload, challenge);
 
         this.downloading.next({ screenType, isDownloading: true });
         const files = await firstValueFrom(
