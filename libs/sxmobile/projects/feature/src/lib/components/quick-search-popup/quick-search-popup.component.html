@@ -17,7 +17,7 @@
                   [active]="purchaseListPopupVisible$ | async"
                   [buttonText]="'List: ' + selectedPurchaseList?.name"
                   (click)="handlePurchaseListsBtnClick()">
-                  <span [ngClass]="(purchaseListPopupVisible$ | async) ? 'icon icon-chevron-down-white icon-smallest d-inline-flex' : 'icon icon-chevron-down-black icon-smallest d-inline-flex'">
+                  <span [ngClass]="(purchaseListPopupVisible$ | async) ? 'icon icon-chevron-up-white icon-smallest d-inline-flex' : 'icon icon-chevron-down-black icon-smallest d-inline-flex'">
                   </span>
       </mep-button>
     </div>
