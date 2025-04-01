@@ -29,17 +29,14 @@ export class ProtectivedeviceOcpdComponent extends ProtectivedeviceSingleBaseCom
 
   @Input() set projectId(value: string | null | undefined) {
     this._projectId = value ?? null;
-    console.log("%cthis._projectId: %s", "background:rgb(235, 248, 248); color: green;", value);
   }
 
   @Input() set ownerId(value: string | null | undefined) {
     this._ownerId = value ?? null;
-    console.log("%cthis._ownerId: %s", "background:rgb(235, 248, 248); color: green;", value);
   }
 
   @Input() set locationId(value: string | null | undefined) {
     this._locationId = value ?? null;
-    console.log("%cthis._locationId: %s", "background:rgb(235, 248, 248); color: green;", value);
   }
 
   readonly pdType: CircuitProtectionDeviceType = CircuitProtectionDeviceType.Ocpd;
