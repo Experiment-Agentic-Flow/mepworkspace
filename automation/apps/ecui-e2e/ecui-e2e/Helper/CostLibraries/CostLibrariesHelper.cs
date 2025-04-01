@@ -2,7 +2,6 @@ using ecui_e2e.Helper.NavigationMenu;
 using ecui_e2e.Pages.Common;
 using ecui_e2e.Pages.CostLibraries;
 using MEP.automation.core;
-using MEP.automation.core.Helpers;
 using OpenQA.Selenium;
 
 namespace ecui_e2e.Helper.CostLibraries
@@ -15,13 +14,11 @@ namespace ecui_e2e.Helper.CostLibraries
     private ItemsPage _itemsPage;
     private MemoImageTab _memoImageTab;
     private WebDriverManager _webDriverManager;
-    private WaitHelper _waitHelper;
     private NavigationMenuHelper _navigationMenuHelper;
-
 
     public CostLibrariesHelper(CostLibraryCreationWizardPage costLibraryCreationWizardPage, SpinnerContainerPage spinnerContainerPage,
       CostLibrariesPage costLibrariesPage, ItemsPage itemsPage,
-      MemoImageTab memoImageTab, WebDriverManager webDriverManager, WaitHelper waitHelper, NavigationMenuHelper navigationMenuHelper)
+      MemoImageTab memoImageTab, WebDriverManager webDriverManager, NavigationMenuHelper navigationMenuHelper)
     {
       _costLibraryCreationWizardPage = costLibraryCreationWizardPage;
       _spinnerContainerPage = spinnerContainerPage;
@@ -29,7 +26,6 @@ namespace ecui_e2e.Helper.CostLibraries
       _itemsPage = itemsPage;
       _memoImageTab = memoImageTab;
       _webDriverManager = webDriverManager;
-      _waitHelper = waitHelper;
       _navigationMenuHelper = navigationMenuHelper;
     }
 
@@ -42,7 +38,6 @@ namespace ecui_e2e.Helper.CostLibraries
 
     public void CreateNewCostLibrary()
     {
-      //_waitHelper.WaitUntilUrlContains("/libraries");
       _spinnerContainerPage.WaitForSpinnerToBeInvisible();
       _navigationMenuHelper.ClickCostLibrariesLink();
       _costLibrariesPage.ClickAddCostLibraryButton();

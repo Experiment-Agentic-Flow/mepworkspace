@@ -70,33 +70,33 @@ namespace ecui_e2e.Steps.CostLibraries
     {
       _costLibrariesHelper.AddAnItem(p0);
     }
-
-    [When(@"enters Carpet as the item description")]
-    public void WhenEntersCarpetAsTheItemDescription()
+    [When(@"enters ""([^""]*)"" as the item description")]
+    public void WhenEntersAsTheItemDescription(string carpet)
     {
-      _itemsPage.EnterItemDescription(0, "Carpet");
+      _itemsPage.EnterItemDescription(0, carpet);
     }
 
-    [When(@"selects Labor as the cost type")]
-    public void WhenSelectsLaborAsTheCostType()
+    [When(@"selects ""([^""]*)"" as the cost type")]
+    public void WhenSelectsAsTheCostType(string labor)
     {
       _itemsPage.SelectLaborCheckbox();
     }
 
-    [When(@"selects acre as the unit of measure")]
-    public void WhenSelectsAcreAsTheUnitOfMeasure()
+    [When(@"selects ""([^""]*)"" as the unit of measure")]
+    public void WhenSelectsAsTheUnitOfMeasure(string acre)
     {
-      _itemsPage.SelectTakeoffUnitValue("acre");
+      _itemsPage.SelectTakeoffUnitValue(acre);
+
     }
 
-    [When(@"selects a valid formula from the Area of length x Height dropdown")]
-    public void WhenSelectsAValidFormulaFromTheAreaOfLengthXHeightDropdown()
+    [When(@"selects a valid formula from the ""([^""]*)"" dropdown")]
+    public void WhenSelectsAValidFormulaFromTheDropdown(string formulaName)
     {
-      _itemsPage.SelectFormulaName("Area of length x Height");
+      _itemsPage.SelectFormulaName(formulaName);
     }
 
-    [When(@"toggles the Taxable checkbox to yes")]
-    public void WhenTogglesTheTaxableCheckboxToYes()
+    [When(@"toggles the Taxable checkbox to ""([^""]*)""")]
+    public void WhenTogglesTheTaxableCheckboxTo(string yes)
     {
       _itemsPage.SelectTaxable();
     }
