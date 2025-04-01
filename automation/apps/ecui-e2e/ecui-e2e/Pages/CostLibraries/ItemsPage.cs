@@ -53,7 +53,7 @@ namespace ecui_e2e.Pages.CostLibraries
       ActionsHelper.Click(_byTakeoffUnitDropdownButton);
       ActionsHelper.Click(_byTakeoffUnitAcreOption);
     }
-    public void SelectFormulaName(string unitValue)
+    public void SelectFormulaName(string name)
     {
       ActionsHelper.Click(_byFormulaDropdownButton);
       ActionsHelper.Click(_byFormulaAreaOption);
