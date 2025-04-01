@@ -3,7 +3,7 @@ import { HcuiMcaaApi } from '@hcworkspace/hcui/mcaa/api';
 import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../estimates-flags';
-import { EstimateToCreate } from '@hcworkspace/hcui/estimates/model';
+import { EstimateToCreate, HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 import { Observable } from 'rxjs';
 import { EstimateDataService } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Guid } from 'guid-typescript';
@@ -30,7 +30,7 @@ export class HcuiEstimateDataService extends EstimateDataService {
       isNewProject: estimateToCreate.generateNewProject,
       correlationId: Guid.create().toString(),
       templateEstimateId: estimate.id,
-      newEstimate: { name: estimate.name, industry: estimate.industry, region: estimate.region } as Estimate,
+      newEstimate: { name: estimate.name, workBreakdownTreeList: estimate.workBreakdownTreeList } as HcuiEstimate,
       customerForestId: customerForestId,
       options: {
         withTakeoffs: true,

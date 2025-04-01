@@ -35,6 +35,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../estimates-flags';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { Guid } from 'guid-typescript';
+import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -330,15 +331,14 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       withLatestFrom(this.authenticateApi.userId$, this.estimatesFacade.selectedEstimate$),
       switchMap(([_, userId, selectedEstimate]) => {
         const transactionId = Guid.create().toString();
-
+        const hcuiSelectedEstimate = selectedEstimate as HcuiEstimate;
         this.estimatesFacade.setEstimateToCreateForCopy({
           transactionId: transactionId,
           estimateViewModel: {
             id: selectedEstimate.id,
             name: selectedEstimate.name,
-            industry: selectedEstimate.industry,
-            region: selectedEstimate.region,
-          } as Estimate,
+            workBreakdownTreeList: hcuiSelectedEstimate.workBreakdownTreeList,
+          } as HcuiEstimate,
           projectInfo: { projectName: selectedEstimate.projectName, projectId: selectedEstimate.projectId },
           generateNewProject: false,
           customerForest: `MepWbsCustomerForest_${this.applicationSettingsApi.applicationSettings().tenant}_${this.environmentType}`,
