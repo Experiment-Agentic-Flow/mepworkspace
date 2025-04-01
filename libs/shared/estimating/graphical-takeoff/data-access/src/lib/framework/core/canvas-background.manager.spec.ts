@@ -12,6 +12,7 @@ import Config from '../config/config';
 import { FabricPdfRenderer } from '../pdf/fabric-pdf-renderer';
 import { RequestUtils } from '../utils/request-utils';
 import { CanvasBackgroundManager } from './canvas-background.manager';
+import { ApplicationRef } from '@angular/core';
 
 describe('CanvasBackgroundManager', () => {
   let canvasBackgroundManager: CanvasBackgroundManager;
