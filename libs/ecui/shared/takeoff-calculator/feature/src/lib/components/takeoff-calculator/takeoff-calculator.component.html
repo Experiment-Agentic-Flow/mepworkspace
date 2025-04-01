@@ -9,9 +9,62 @@
         </div>
       </div>
       
-      <div *ngIf="formulaName" class="row">
+      <div *ngIf="formulaName && ! showFormulaSelect" class="row ">
         <div class="col">
           <span class="formula-name">{{formulaName}}</span>
+        </div>
+      </div>
+      
+      <div *ngIf="showFormulaSelect" class="row mt-1 mb-2">
+        <div *ngIf="!isAssemblyEstimateItem" class="col">
+          <auto-complete
+            id="formula-select"
+            [rightIconIsMaterial]="true"
+            rightIcon="arrow_drop_down"
+            iconSize="20px"
+            itemFontSize="16px"
+            height="38px"
+            width="100%"
+            menuWidth="100%"
+            menuHeight="300px"
+            label="{{tl('takeoffCalculator.' + (isAssemblyEstimateItem ? 'assemblyFormulaSelectLabel' : 'formulaSelectLabel'))}}"
+            title=""
+            [includeMagicLabel]="true"
+            [alwaysShowLabel]="true"
+            [placeHolder]=""
+            [textInput]="formulaSelectLogic"
+            [searchProvider]="formulaSelectSearchProvider"
+            [escapeKeyReverts]="true"
+            [overrideCss]="true"
+            [isCssNoBorder]="false"
+            [shouldGetSuggestions]="true"
+            [isBubbleErrorToolTip]="true"
+            [disabled]="formulaSelectDisabled"
+            (suggestionSelected)="onFormulaSelectSelected($event)"
+            (suggestionEntered)="onFormulaSelectEntered($event)"
+          >
+          </auto-complete>
+        </div>
+        <div *ngIf="isAssemblyEstimateItem" class="col" tabindex="-1">
+          <text-input
+            id="assembly-formula-select"
+            itemFontSize="16px"
+            height="38px"
+            width="100%"
+            label="{{tl('takeoffCalculator.' + (isAssemblyEstimateItem ? 'assemblyFormulaSelectLabel' : 'formulaSelectLabel'))}}"
+            title=""
+            [includeMagicLabel]="true"
+            [alwaysShowLabel]="true"
+            [placeHolder]=""
+            [textInput]="formulaSelectLogic"
+            [overrideCss]="true"
+            [isCssNoBorder]="false"
+            [isReadOnly]="formulaSelectDisabled"
+            [isRightLabelReadOnly]="formulaSelectDisabled"
+            [staticText]="true"
+            [isCssMedium]="true"
+          >
+          </text-input>
         </div>
       </div>
 
