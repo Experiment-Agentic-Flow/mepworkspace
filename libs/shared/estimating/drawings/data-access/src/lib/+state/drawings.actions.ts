@@ -423,5 +423,5 @@ export const deleteDrawingOverlayError = createAction(
 
 export const scaleChangeRequested = createAction(
   '[Drawings] Request Scale Change',
-  props<{scaleChangeInfo: { scale: Scale; drawing: Drawing, scaleMultiplier: number }}>()
+  props<{ changeScaleRequest: { scale: Scale; drawing: Drawing; scaleMultiplier: number } }>()
 );

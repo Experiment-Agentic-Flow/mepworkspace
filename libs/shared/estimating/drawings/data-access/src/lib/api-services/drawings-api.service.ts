@@ -91,16 +91,16 @@ export class DrawingsApiService implements DrawingsApi {
   setScaleOnDrawing(scale: Scale, activeDrawing: Drawing, scaleMultiplier: number): void {
     if (scale && activeDrawing) {
       this.drawingsFacade.editDrawingScale(activeDrawing.id, scale, activeDrawing.scaleId);
-    }
-    
-    const isUpdateAnnotationValid =
-      scale?.scaleType !== ScaleType.NoScale &&
-      activeDrawing.scale?.scaleType !== ScaleType.NoScale &&
-      scaleMultiplier !== 1 &&
-      scaleMultiplier !== Infinity;
 
-    if (isUpdateAnnotationValid) {
-      this.annotationsApi.updateAnnotationsScale(activeDrawing.id, scaleMultiplier);
+      const isUpdateAnnotationValid =
+        scale?.scaleType !== ScaleType.NoScale &&
+        activeDrawing?.scale?.scaleType !== ScaleType.NoScale &&
+        scaleMultiplier !== 1 &&
+        scaleMultiplier !== Infinity;
+
+      if (isUpdateAnnotationValid) {
+        this.annotationsApi.updateAnnotationsScale(activeDrawing.id, scaleMultiplier);
+      }
     }
   }
 
@@ -157,7 +157,7 @@ export class DrawingsApiService implements DrawingsApi {
   readonly scaleChangeRequested$ = this.actions$.pipe(
     ofType(DrawingActions.scaleChangeRequested),
     map((action) => ({
-      scaleChangeInfo: action.scaleChangeInfo,
+      changeScaleRequest: action.changeScaleRequest,
     }))
   );
 }

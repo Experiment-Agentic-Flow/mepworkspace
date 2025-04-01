@@ -52,6 +52,7 @@ import {
   saveDocumentToConvert,
   saveDrawingOverlay,
   saveLegend,
+  scaleChangeRequested,
   selectDrawing,
   selectDrawingIds,
   selectNextSelectedDrawing,
@@ -1077,6 +1078,21 @@ describe('DrawingsFacade', () => {
       expect(mockStore.dispatch).toHaveBeenCalledWith(
         setCurrentDrawingsSelection({ currentDrawingsSelection: { type: DrawingsSelectionOptions.unmanaged } })
       );
+    });
+  });
+
+  describe('requestScaleChange', () => {
+    it('should dispatch scaleChangeRequested action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jest.fn().mockName('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+      const scale = { id: 'scale-id' } as Scale;
+      const drawing = { id: 'drawing-id' } as Drawing;
+      const scaleMultiplier = 2;
+
+      subject.requestScaleChange(scale, drawing, scaleMultiplier);
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(scaleChangeRequested({ changeScaleRequest: { scale, drawing, scaleMultiplier }}));
     });
   });
 });

@@ -5,6 +5,7 @@ import { TakeoffOrchestratorApiService } from './takeoff-orchestrator-api.servic
 import { ISignalRHub, createSignalRHub, stopSignalRHub, findHub } from 'ngrx-signalr-core';
 import { provideMockStore } from '@ngrx/store/testing';
 import { TakeoffOrchestratorFacade } from '../+state/takeoff-orchestrator.facade';
+import { Scale } from 'libs/shared/estimating/drawing-scales/model/src/lib/models/scales.model';
 
 export const ngrxSignalr = {
   createSignalRHub,
@@ -86,10 +87,17 @@ describe('TakeoffOrchestratorApiService', () => {
       const takeoffOrchestratorApi = TestBed.inject(TakeoffOrchestratorApiService);
       const drawingId = 'drawingId';
       const scaleMultiplierRatio = 1;
+      const newScale = <Scale>{
+        id: 'scaleId',
+      };
 
-      takeoffOrchestratorApi.updateTakeoffByScaleChange(drawingId, scaleMultiplierRatio);
-      
-      expect(takeoffOrchestratorFacadeStub.updateTakeoffByScaleChange).toHaveBeenCalledWith({ drawingId, scaleMultiplierRatio });
+      takeoffOrchestratorApi.updateTakeoffByScaleChange(newScale, drawingId, scaleMultiplierRatio);
+
+      expect(takeoffOrchestratorFacadeStub.updateTakeoffByScaleChange).toHaveBeenCalledWith({
+        newScale,
+        drawingId,
+        scaleMultiplierRatio,
+      });
     });
   });
 });

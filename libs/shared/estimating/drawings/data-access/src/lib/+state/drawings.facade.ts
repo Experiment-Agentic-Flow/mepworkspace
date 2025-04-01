@@ -366,6 +366,6 @@ export class DrawingsFacade {
   }
 
   requestScaleChange(scale: Scale, drawing: Drawing, scaleMultiplier: number) {
-    this.store.dispatch(scaleChangeRequested({scaleChangeInfo: { scale, drawing, scaleMultiplier }}));
+    this.store.dispatch(scaleChangeRequested({ changeScaleRequest: { scale, drawing, scaleMultiplier } }));
   }
 }
