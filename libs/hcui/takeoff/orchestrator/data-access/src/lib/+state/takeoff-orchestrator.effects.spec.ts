@@ -22,6 +22,7 @@ import { EMPTY, Observable, of, throwError } from 'rxjs';
 import { TakeoffOrchestratorService } from '../services/takeoff-orchestrator.service';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import { TakeoffOrchestratorEffects, ngrxSignalr } from './takeoff-orchestrator.effects';
+import { Scale } from 'libs/shared/estimating/drawing-scales/model/src/lib/models/scales.model';
 describe('TakeoffOrchestratorEffects', () => {
   let actions$: Observable<any>;
 
@@ -1337,6 +1338,9 @@ describe('TakeoffOrchestratorEffects', () => {
   describe('updateTakeoffByScaleChange$', () => {
     it('should call updateTakeoffByScaleChange() method', () => {
       const updateByScaleChange = {
+        newScale: <Scale>{
+          id: 'scaleId'
+        },
         drawingId: 'drawingId',
         scaleMultiplierRatio: 1,
       };
@@ -1357,6 +1361,9 @@ describe('TakeoffOrchestratorEffects', () => {
 
     it('should dispatch updateTakeoffByScaleChangeFailed when there is an error thrown by takeoffOrchestratorService.updateTakeoffByScaleChange()', () => {
       const updateByScaleChange = {
+        newScale: <Scale>{
+          id: 'scaleId',
+        },
         drawingId: 'drawingId',
         scaleMultiplierRatio: 1,
       };
@@ -1367,13 +1374,15 @@ describe('TakeoffOrchestratorEffects', () => {
 
       const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
       const error = { errorMessage: 'Server error' };
-      const serviceSpy = jest.spyOn(takeoffOrchestratorService, 'updateTakeoffByScaleChange').mockReturnValue(throwError(error));
+      const serviceSpy = jest
+        .spyOn(takeoffOrchestratorService, 'updateTakeoffByScaleChange')
+        .mockReturnValue(throwError(error));
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
 
       expect(effect.updateTakeoffByScaleChange$).toBeObservable(
         hot('a', {
-          a: TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({errorMessage:error}),
+          a: TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({ errorMessage: error }),
         })
       );
       expect(serviceSpy).toHaveBeenCalledTimes(1);

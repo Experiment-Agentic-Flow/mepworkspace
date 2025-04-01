@@ -40,6 +40,7 @@ describe('CalibrateDrawingPaneComponent', () => {
       selectedDrawing$: new BehaviorSubject(drawing),
       saveCalibratedDrawingScale: jest.fn() as any,
       setScaleOnDrawing: jest.fn() as any,
+      requestScaleChange: jest.fn() as any,
     });
 
     estimatesApi = MockService(EstimatesApi, {
@@ -350,7 +351,7 @@ describe('CalibrateDrawingPaneComponent', () => {
         });
 
         describe('applyCalculatedScaleToActiveDrawing()', () => {
-          it('should call saveCalibratedDrawingScale, setScaleOnDrawing and updateAnnotationsForScaleChange with metric scale when isMetric is true', () => {
+          it('should call saveCalibratedDrawingScale and requestScaleChange with metric scale', () => {
             drawingsApi.activeDrawingScale$ = of(<any>{ id: 'test-scale-1' });
             jest.spyOn(sharedGraphicalTakeoffFacade, 'pendingCalibration').mockReturnValue({
               drawingId: 'activeDrawingId',
@@ -362,7 +363,6 @@ describe('CalibrateDrawingPaneComponent', () => {
             } as PendingCalibration);
 
             createComponent();
-            const updateSpy = jest.spyOn(component, 'updateAnnotationsForScaleChange').mockReturnValue(null);
             component.onCalibrateComplete();
 
             expect(drawingsApi.saveCalibratedDrawingScale).toHaveBeenCalledWith(
@@ -370,11 +370,10 @@ describe('CalibrateDrawingPaneComponent', () => {
                 name: '3.56cm = 12.34m',
               })
             );
-            expect(updateSpy).toHaveBeenCalled();
-            expect(drawingsApi.setScaleOnDrawing).toHaveBeenCalled();
+            expect(drawingsApi.requestScaleChange).toHaveBeenCalled();
           });
 
-          it('should saveCalibratedDrawingScale, setScaleOnDrawing and updateAnnotationsForScaleChange with imperial scale', () => {
+          it('should saveCalibratedDrawingScale and requestScaleChange with imperial scale', () => {
             drawingsApi.activeDrawingScale$ = of(<any>{ id: 'test-scale-1' });
             jest.spyOn(sharedGraphicalTakeoffFacade, 'pendingCalibration').mockReturnValue({
               drawingId: 'activeDrawingId',
@@ -387,7 +386,7 @@ describe('CalibrateDrawingPaneComponent', () => {
             } as PendingCalibration);
 
             createComponent();
-            const updateSpy = jest.spyOn(annotationsFacade, 'updateAnnotationsScale');
+            
             component.onCalibrateComplete();
 
             expect(drawingsApi.saveCalibratedDrawingScale).toHaveBeenCalledWith(
@@ -395,43 +394,7 @@ describe('CalibrateDrawingPaneComponent', () => {
                 name: '1" = 12.34\'',
               })
             );
-            expect(drawingsApi.setScaleOnDrawing).toHaveBeenCalled();
-            expect(updateSpy).toHaveBeenCalled();
-          });
-
-          it('should not updateAnnotationsScale with a scale multiplier of 1', () => {
-            drawingsApi.activeDrawingScale$ = of(<any>{ id: 'test-scale-1', scale: 1 });
-            jest.spyOn(sharedGraphicalTakeoffFacade, 'pendingCalibration').mockReturnValue({
-              drawingId: 'activeDrawingId',
-              scale: {
-                drawingUoM: {
-                  isMetric: false,
-                },
-                drawingLength: 12.34,
-                screenLength: 12.34,
-              } as PendingCalibrationScale,
-            } as PendingCalibration);
-
-            createComponent();
-            component.currentScale = {
-              id: 'newScaleId',
-              drawingId: 'drawingId',
-              drawingUoM: {
-                isMetric: false,
-              },
-              drawingLength: 12.34,
-              screenLength: 12.34,
-            };
-            const updateSpy = jest.spyOn(annotationsFacade, 'updateAnnotationsScale');
-            component.onCalibrateComplete();
-
-            expect(drawingsApi.saveCalibratedDrawingScale).toHaveBeenCalledWith(
-              expect.objectContaining({
-                name: '1" = 12.34\'',
-              })
-            );
-            expect(drawingsApi.setScaleOnDrawing).toHaveBeenCalled();
-            expect(updateSpy).not.toHaveBeenCalled();
+            expect(drawingsApi.requestScaleChange).toHaveBeenCalled();
           });
         });
       });

@@ -67,9 +67,9 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
       this.drawingsApi.scaleChangeRequested$.pipe(takeUntil(this.unsubscribe)).subscribe((action) => {
         this.drawingsApi.setScaleOnDrawing(
-          action.scaleChangeInfo.scale,
-          action.scaleChangeInfo.drawing,
-          action.scaleChangeInfo.scaleMultiplier
+          action.changeScaleRequest.scale,
+          action.changeScaleRequest.drawing,
+          action.changeScaleRequest.scaleMultiplier
         );
       });
   }

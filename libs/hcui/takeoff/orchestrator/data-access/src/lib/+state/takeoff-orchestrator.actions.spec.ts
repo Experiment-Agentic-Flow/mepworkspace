@@ -202,7 +202,7 @@ describe('TakeoffOrchestrator Actions', () => {
   it('should return updateTakeoffByScaleChange action', () => {
     expect(
       TakeoffOrchestratorActions.updateTakeoffByScaleChange({
-        updateByScaleChange: { drawingId: '1234', scaleMultiplierRatio: 1 },
+        updateByScaleChange: { newScale: <any>{ id: 'scaleId' }, drawingId: '1234', scaleMultiplierRatio: 1 },
       }).type
     ).toBe('[TakeoffOrchestrator] Update Takeoff By Scale Change');
   });

@@ -103,9 +103,9 @@ export class TakeoffContainerComponent implements OnInit {
 
       this.drawingsApi.scaleChangeRequested$.pipe(takeUntilDestroyed()).subscribe((action) => {
         this.drawingsApi.setScaleOnDrawing(
-          action.scaleChangeInfo.scale,
-          action.scaleChangeInfo.drawing,
-          action.scaleChangeInfo.scaleMultiplier
+          action.changeScaleRequest.scale,
+          action.changeScaleRequest.drawing,
+          action.changeScaleRequest.scaleMultiplier
         );
       });
   }

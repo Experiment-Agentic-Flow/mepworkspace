@@ -4,17 +4,23 @@ import { Drawing, DrawingOverlay, StatusType, TransformMatrix } from '@hcworkspa
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
+import { of, Subject } from 'rxjs';
 import { DrawingsFacade } from '../+state/drawings.facade';
 import { DrawingsService } from '../services/drawings.service';
 import { TrimbleConversionPageReviewer } from '../services/trimble-conversion.page-reviewer';
 import { DrawingsApiService } from './drawings-api.service';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { Actions } from '@ngrx/effects';
+import * as DrawingActions from '../+state/drawings.actions';
 
 describe('DrawingsApiService', () => {
   let drawingsService: DrawingsService;
   let drawingsFacade: DrawingsFacade;
   let estimatesApi: EstimatesApi;
   let trimbleConversionPageReviewer: TrimbleConversionPageReviewer;
+  let actions$: Subject<any>;
+  let annotationsApi: AnnotationsApi;
 
   beforeEach(() => {
     drawingsService = MockService(DrawingsService);
@@ -29,6 +35,13 @@ describe('DrawingsApiService', () => {
     trimbleConversionPageReviewer = MockService(TrimbleConversionPageReviewer);
     spyOnAllFunctions(trimbleConversionPageReviewer);
 
+    annotationsApi = MockService(AnnotationsApi, {
+      updateAnnotationsScale: () => of(true),
+    });
+    spyOnAllFunctions(annotationsApi);
+
+    actions$ = new Subject();
+
     TestBed.configureTestingModule({
       providers: [
         DrawingsApiService,
@@ -36,6 +49,8 @@ describe('DrawingsApiService', () => {
         { provide: EstimatesApi, useValue: estimatesApi },
         { provide: DrawingsService, useValue: drawingsService },
         { provide: TrimbleConversionPageReviewer, useValue: trimbleConversionPageReviewer },
+        { provide: AnnotationsApi, useValue: annotationsApi },
+        { provide: Actions, useValue: actions$ },
       ],
     });
   });
@@ -186,18 +201,53 @@ describe('DrawingsApiService', () => {
   });
 
   describe('setScaleOnDrawing()', () => {
-    it('should call editDrawingScale on the drawings facade if scale and the active drawing are truthy', () => {
+    it('should call editDrawingScale on the drawings facade and updateAnnotationsScale from annotationsApi if scale and the active drawing are truthy', () => {
       const subject = TestBed.inject(DrawingsApiService);
+      const scale = (<any>{ id: 'scale1234', scaleType: ScaleType.Custom }) as Scale;
+        const drawing = (<any>{
+          id: 'drawing5678',
+          scaleId: '91011',
+          scale: { scaleType: ScaleType.Custom },
+        }) as Drawing;
 
-      subject.setScaleOnDrawing(<any>{ id: 'scale1234' }, <any>{ id: 'drawing5678', scaleId: '91011' });
+      subject.setScaleOnDrawing(scale, drawing, 2);
 
-      expect(drawingsFacade.editDrawingScale).toHaveBeenCalledWith('drawing5678', <any>{ id: 'scale1234' }, '91011');
+      expect(drawingsFacade.editDrawingScale).toHaveBeenCalledWith(drawing.id, scale, drawing.scaleId);
+      expect(annotationsApi.updateAnnotationsScale).toHaveBeenCalledWith(drawing.id, 2);
+    });
+
+    it('should not call updateAnnotationsScale from annotationsApi if scaleType is "NoScale" ', () => {
+      const subject = TestBed.inject(DrawingsApiService);
+      const scale = <any>{ id: 'scale1234', scaleType: ScaleType.NoScale } as Scale;
+      const drawing = <any>{ id: 'drawing5678', scaleId: '91011', scale: { scaleType: ScaleType.Custom } } as Drawing; 
+
+      subject.setScaleOnDrawing(scale, drawing, 2);
+
+      expect(drawingsFacade.editDrawingScale).toHaveBeenCalledWith(drawing.id, scale, drawing.scaleId);
+      expect(annotationsApi.updateAnnotationsScale).not.toHaveBeenCalled();
+    });
+
+    [{ scaleMultiplier: 1 }, { scaleMultiplier: Infinity }].forEach((testData) => {
+      it('should not call updateAnnotationsScale from annotationsApi if scaleMultiplier is 1 or infinty ', () => {
+        const subject = TestBed.inject(DrawingsApiService);
+        const scale = (<any>{ id: 'scale1234', scaleType: ScaleType.Custom }) as Scale;
+        const drawing = (<any>{
+          id: 'drawing5678',
+          scaleId: '91011',
+          scale: { scaleType: ScaleType.Custom },
+        }) as Drawing;
+
+        subject.setScaleOnDrawing(scale, drawing, testData.scaleMultiplier);
+
+        expect(drawingsFacade.editDrawingScale).toHaveBeenCalledWith(drawing.id, scale, drawing.scaleId);
+        expect(annotationsApi.updateAnnotationsScale).not.toHaveBeenCalled();
+      });
     });
 
     it('should not call editDrawingScale on the drawings facade if scale is null and the active drawing is truthy', () => {
       const subject = TestBed.inject(DrawingsApiService);
 
-      subject.setScaleOnDrawing(null, <any>{ id: 'drawing5678', scaleId: '91011' });
+      subject.setScaleOnDrawing(null, <any>{ id: 'drawing5678', scaleId: '91011' }, 2);
 
       expect(drawingsFacade.editDrawingScale).not.toHaveBeenCalled();
     });
@@ -205,7 +255,7 @@ describe('DrawingsApiService', () => {
     it('should not call editDrawingScale on the drawings facade if scale is truhy and the active drawing is null', () => {
       const subject = TestBed.inject(DrawingsApiService);
 
-      subject.setScaleOnDrawing(<any>{ id: 'scale1234' }, null);
+      subject.setScaleOnDrawing(<any>{ id: 'scale1234' }, null, 2);
 
       expect(drawingsFacade.editDrawingScale).not.toHaveBeenCalled();
     });
@@ -364,6 +414,35 @@ describe('DrawingsApiService', () => {
       subject.selectPreviouslySelectedDrawing();
 
       expect(drawingsFacade.selectPreviouslySelectedDrawing).toHaveBeenCalled();
+    });
+  });
+
+  describe('requestScaleChange', () => {
+    it('should call drawingsFacade requestScaleChange', () => {
+      const subject = TestBed.inject(DrawingsApiService);
+      const scale = <any>{ scale: 1, drawingId: 'testDrawingId' } as Scale;
+      const drawing = <any>{ id: 'testDrawingId', scale } as Drawing;
+      const scaleMultiplier = 1;
+
+      subject.requestScaleChange(scale, drawing, scaleMultiplier);
+
+      expect(drawingsFacade.requestScaleChange).toHaveBeenCalledWith(scale, drawing, scaleMultiplier);
+    });
+  });
+
+  describe('scaleChangeRequested$', () => {
+    it('should return scale change information for update', () => {
+      const subject = TestBed.inject(DrawingsApiService);
+      const emits = [];
+      const scale = <any>{ scale: 1, drawingId: 'testDrawingId' } as Scale;
+      const drawing = <any>{ id: 'testDrawingId', scale } as Drawing;
+      const changeScaleRequest = { scale, drawing, scaleMultiplier: 1 };
+
+      subject.scaleChangeRequested$.subscribe((value) => emits.push(value));
+
+      actions$.next(DrawingActions.scaleChangeRequested({changeScaleRequest: changeScaleRequest}));
+
+      expect(emits[0]).toEqual({changeScaleRequest: changeScaleRequest});
     });
   });
 });

@@ -5,6 +5,7 @@ import { HttpClientTestingModule, HttpTestingController } from '@angular/common/
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { UpdateTakeoffSagaRequest } from '../+state/models/update-takeoff-saga-request.models';
+import { Scale } from 'libs/shared/estimating/drawing-scales/model/src/lib/models/scales.model';
 
 describe('TakeoffOrchestratorService', () => {
   beforeEach(() => {
@@ -168,6 +169,9 @@ describe('TakeoffOrchestratorService', () => {
   describe('updateTakeoffByScaleChange', () => {
     it('should update takeoff when scale is changed', () => {
       const updateByScaleChange = {
+        newScale: <Scale>{
+          id: 'scaleId'
+        },
         drawingId: 'drawingId',
         scaleMultiplierRatio: 1
       };

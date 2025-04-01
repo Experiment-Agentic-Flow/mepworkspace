@@ -7,6 +7,7 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { EMPTY, of } from 'rxjs';
 import * as TakeoffOrchestratorActions from './takeoff-orchestrator.actions';
 import * as TakeoffOrchestratorSelectors from './takeoff-orchestrator.selectors';
+import { Scale } from 'libs/shared/estimating/drawing-scales/model/src/lib/models/scales.model';
 
 describe('Service: TakeoffOrchestrator', () => {
   beforeEach(() => {
@@ -203,13 +204,16 @@ describe('Service: TakeoffOrchestrator', () => {
     const subject = TestBed.inject(TakeoffOrchestratorFacade);
     const drawingId = 'drawingId';
     const scaleMultiplierRatio = 1;
+    const newScale = <Scale>{
+      id: 'scaleId',
+    };
 
-    const updateByScale = {drawingId, scaleMultiplierRatio};
+    const updateByScale = { newScale, drawingId, scaleMultiplierRatio };
 
     subject.updateTakeoffByScaleChange(updateByScale);
 
     expect(storeMock.dispatch).toHaveBeenCalledWith(
-      TakeoffOrchestratorActions.updateTakeoffByScaleChange({updateByScaleChange: updateByScale})
+      TakeoffOrchestratorActions.updateTakeoffByScaleChange({ updateByScaleChange: updateByScale })
     );
   });
 });
