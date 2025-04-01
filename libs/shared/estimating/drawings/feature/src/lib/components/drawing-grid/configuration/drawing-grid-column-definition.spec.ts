@@ -65,6 +65,16 @@ describe('DrawingGridColumnDefinition', () => {
         expected: { dataField: 'thumbnailPath', alignment: 'left', cssClass: 'read-only-cell', width: '13%' },
       },
       {
+        propertyName: 'numberText',
+        expected: {
+          dataField: 'numberText',
+          alignment: 'left',
+          allowSorting: true,
+          cssClass: 'read-only-cell',
+          width: '8%'
+        },
+      },
+      {
         propertyName: 'name',
         expected: {
           dataField: 'name',
@@ -169,6 +179,28 @@ describe('DrawingGridColumnDefinition', () => {
 
     drawingsFacade.allActiveDrawings$.subscribe((drawings) => {
       expect(definitions.drawings).toEqual(drawings);
+    });
+  });
+
+  describe('numberText calculateCellValue', () => {
+    it(`should show first 250 characters if name exceeds 250 characters`, () => {
+      const definitions = TestBed.inject(DrawingGridColumnDefinition);
+      const langLengthText =
+        'This is a free online calculator which counts the number of characters or letters in a text, useful for your tweets on Twitter, as well as a multitude of other applications This is a free online calculator which counts the number of characters or test';
+
+      expect(definitions.numberText.calculateCellValue({ numberText: langLengthText })).not.toEqual(langLengthText);
+    });
+
+    it(`should show numberText if numberText not exceeds 250 characters`, () => {
+      const definitions = TestBed.inject(DrawingGridColumnDefinition);
+
+      expect(definitions.numberText.calculateCellValue({ numberText: 'Test' })).toEqual('Test');
+    });
+
+    it(`should check rowData have numberText property`, () => {
+      const definitions = TestBed.inject(DrawingGridColumnDefinition);
+
+      expect(definitions.numberText.calculateCellValue({ status: '' })).toBeUndefined();
     });
   });
 
