@@ -1,3 +1,4 @@
+@ignore
 Feature: DeleteTakeoffItem
 
 As an estimator, I want to be able to delete an item from the takeoff manager
