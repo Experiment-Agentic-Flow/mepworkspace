@@ -15,10 +15,21 @@ export enum CrudOperation {
 }
 
 export enum ActionType {
+  addToRun = 'addToRun',
+  includeCount = 'includeCount',
+  excludeCount = 'excludeCount',
+  deletePoint = 'deletePoint',
+  modifiedAnnotations = 'modifiedAnnotations',
   split = 'split',
   merge = 'merge',
   addPoint = 'addPoint',
   linkedViewUpdate = 'linkedViewUpdate',
   linkedViewDelete = 'linkedViewDelete',
   setOrder = 'setOrder',
+  workspaceDeleted = 'workspaceDeleted',
+  groupCreated = 'groupCreated',
+  paste = 'paste',
+  lock = 'lock',
+  unlock = 'unlock',
+  workspaceScaleChanged = 'workspaceScaleChanged',
 }

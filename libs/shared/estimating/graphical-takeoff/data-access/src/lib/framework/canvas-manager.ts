@@ -922,7 +922,15 @@ export class CanvasManager {
     });
 
     ActiveCanvas.canvas.requestRenderAll();
-    this.dataSerializer.saveObjects(objectGroup, { isNew: false, unCount: false, notify: true });
+
+    this.dataSerializer.saveObjects(objectGroup, {
+      isNew: false,
+      unCount: false,
+      notify: true,
+      // TODO: include/exclude in length?
+      actionType: properties.counted ? ActionType.includeCount : ActionType.excludeCount,
+    });
+
     this.bindObjectDecorations();
     objectGroup.length = 0;
   }
@@ -1028,7 +1036,7 @@ export class CanvasManager {
     });
 
     ActiveCanvas.canvas.requestRenderAll();
-    this.dataSerializer.saveObjects(objectGroup, { isNew: false, unCount: false, notify: true, context: null });
+    this.dataSerializer.saveObjects(objectGroup, { isNew: false, unCount: false, notify: true, context: null. actionType: ActionType. });
     this.bindObjectDecorations();
   }
 
@@ -1079,7 +1087,13 @@ export class CanvasManager {
 
     if (canSave) {
       ActiveCanvas.canvas.requestRenderAll();
-      this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
+      this.dataSerializer.saveObjects(objectsToSave, {
+        isNew: false,
+        unCount: false,
+        notify: true,
+        context: null,
+        actionType: ActionType.workspaceScaleChanged,
+      });
       this.bindObjectDecorations();
     }
   }
@@ -1105,7 +1119,13 @@ export class CanvasManager {
   private objectDetailScaleToSaveAfterCallback(obj: any, objectGroup: any[], objectsToSave: any[]) {
     objectsToSave = this.prepareObjectDetailScaleToSave(obj, objectGroup, objectsToSave);
     ActiveCanvas.canvas.requestRenderAll();
-    this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
+    this.dataSerializer.saveObjects(objectsToSave, {
+      isNew: false,
+      unCount: false,
+      notify: true,
+      context: null,
+      actionType: ActionType.workspaceScaleChanged,
+    });
     this.bindObjectDecorations();
   }
 
@@ -1332,7 +1352,7 @@ export class CanvasManager {
     ActiveCanvas.canvas.requestRenderAll();
 
     if (resultsToSave.length > 0) {
-      this.dataSerializer.saveObjects(resultsToSave, { isNew: true });
+      this.dataSerializer.saveObjects(resultsToSave, { isNew: true, actionType: ActionType.groupCreated });
     }
 
     resultsToSave.length = 0;
@@ -1450,7 +1470,7 @@ export class CanvasManager {
       });
     });
 
-    this.dataSerializer.saveAnnotationGroups(saveObjects, {});
+    this.dataSerializer.saveAnnotationGroups(saveObjects, { actionType: locked ? ActionType.lock : ActionType.unlock });
   }
 
   getViewportTransform() {
