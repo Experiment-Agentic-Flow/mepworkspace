@@ -4,7 +4,7 @@ import { ActivatedRoute } from '@angular/router';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
 
-import { ProtectivedeviceFacade } from '@hcworkspace/electricaldomain/protectivedevice/data-access';
+import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/data-access/src/index';
 import { DeviceComponent } from 'libs/electricaldomain/common/components/device/src/lib/device/device.component';
 import { CircuitProtectionDeviceType, DeviceType, DeviceUseCase, VoltageLevel } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
