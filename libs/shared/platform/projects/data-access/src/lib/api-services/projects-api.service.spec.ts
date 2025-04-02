@@ -33,7 +33,7 @@ describe('ProjectsApiService', () => {
     store = TestBed.inject(MockStore);
     projectsApiService = TestBed.inject(ProjectsApiService);
 
-    store.dispatch = jest.fn(() => 'dispatch');
+    store.dispatch = jest.fn();
   });
 
   afterEach(() => {
