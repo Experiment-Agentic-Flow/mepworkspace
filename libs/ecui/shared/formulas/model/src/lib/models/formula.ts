@@ -167,6 +167,8 @@ export class FormulaMetaData {
 
 
 export class Formula {
+    static autoformulaIdPrefix = "~autoformula:";
+
     id: string;
     name: string;
     variables: Variable[];
@@ -186,6 +188,15 @@ export class Formula {
         this.isDeleted = false;
         this.isNew = false;
       }
+
+    
+    static isAutoFormula(formula: Formula) {
+        return formula && Formula.isAutoFormulaId(formula.id);
+    }
+
+    static isAutoFormulaId(id: string) {
+        return id && id.startsWith(Formula.autoformulaIdPrefix);
+    }
 
     static fromDto(dto: FormulaDto): Formula {
         const formula = new Formula();

@@ -51,7 +51,6 @@ export enum TakeoffCalculatorStatus {
   standalone: false
 })
 export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, OnInit {
-  static autoformulaIdPrefix = "~autoformula:";
   readonly linkedValueDifferentErrorCode = "linkedValueDifferent";
   showInputConsoleMessages = true;
   variablesList: TakeoffVariable[] = [];
@@ -108,7 +107,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
       this.formulaSelectLogic.setInitialValue(formula.name);
 
-      this.takeoffCalculatorState.autoFormulaLoaded = formula.formulaMetaData?.isAutoFormula ?? false;
+      this.takeoffCalculatorState.autoFormulaLoaded = Formula.isAutoFormula(formula);
       this.takeoffCalculatorState.formulaLoaded(formula);
       if (formula.variables)
         this.takeoffCalculatorValues = formula.variables.map(
@@ -345,17 +344,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     });
 
     formulaRepository.getFormulas().subscribe((formulas: Formula[]) => {
-      let autoFormula = this.allFormulas.find((f) => this.isAutoFormulaId(f.id));
-
-      this.allFormulas = [...formulas];
-
-      this.allFormulas.sort((a, b) => FieldUtils.compareStrings(a.name, b.name));      
-
-      if (autoFormula) {
-        this.allFormulas = [autoFormula, ...formulas];
-      } 
-      
-      this.formulaSelectSearchProvider.setItems(this.allFormulas, true);
+      this.loadAllFormulas(formulas);
     });
 
 
@@ -390,6 +379,22 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     });
 
     this.languageChanged();
+  }
+
+  loadAllFormulas(formulas: Formula[]) {
+    // if there is an autoFormula, we want to keep it
+    let autoFormula = this.allFormulas.find((f) => Formula.isAutoFormulaId(f.id));
+
+    this.allFormulas = [...formulas];
+
+    this.allFormulas.sort((a, b) => FieldUtils.compareStrings(a.name, b.name));      
+
+    // add the autoformula back, if present.  Make it be the first one.
+    if (autoFormula) {
+      this.allFormulas = [autoFormula, ...formulas];
+    } 
+    
+    this.formulaSelectSearchProvider.setItems(this.allFormulas, true);
   }
 
   isNearlyEqual(value1: number, value2: number): boolean {
@@ -821,10 +826,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     return result;
   }
 
-  isAutoFormulaId(id: string) {
-    return id.startsWith(TakeoffCalculatorComponent.autoformulaIdPrefix);
-  }
-  
   createAutoFormulaFromEstItem(estimateItem: EstimateItem): Formula {
     let formula: Formula = undefined;
     if (!estimateItem.isAssemblyHeader && !estimateItem.isAssemblyMember) {
@@ -834,17 +835,16 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
         (code: string) => this.unitByCodeRepository.getByKey(code),
         unitTypeNameOfNumber
       );
-
-      formula.id = TakeoffCalculatorComponent.autoformulaIdPrefix + estimateItem.takeoffUnit;
     }
 
     return formula;
   }
 
-  updateAllFormulasOnAutoFormula(formula: Formula) {
-    const isAutoFormula = this.isAutoFormulaId(formula.id);
+  updateAllFormulas(formula: Formula) {
+    const isAutoFormula = Formula.isAutoFormulaId(formula.id);
 
-    this.allFormulas = this.allFormulas.filter((f) => ! this.isAutoFormulaId(f.id));
+    // remove any auto formula
+    this.allFormulas = this.allFormulas.filter((f) => ! Formula.isAutoFormulaId(f.id));
 
     this.allFormulas.sort((a, b) => FieldUtils.compareStrings(a.name, b.name));
     if (isAutoFormula) {
@@ -865,13 +865,13 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
         (formula) => {
           try {
             if (formula) {
-              this.updateAllFormulasOnAutoFormula(formula);
+              this.updateAllFormulas(formula);
             } else {
               this.takeoffCalculatorState.formulaNotFound = true;
               formula = this.createAutoFormulaFromEstItem(estimateItem);
 
               if (formula) {
-                this.updateAllFormulasOnAutoFormula(formula);
+                this.updateAllFormulas(formula);
               } else if (estimateItem.isAssemblyHeader || estimateItem.isAssemblyMember) {
                 this.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
                 this.takeoffCalculatorState.errorArgs = [];
@@ -1042,14 +1042,11 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     return true;
   }
 
-
   onFormulaSelectSelected(selected: SuggestionSelection): void {
     const formula = this.formulaSelectSearchProvider.getSelectedObject(selected);
-    
     let match = this.allFormulas.firstOrDefault(f => f.id === formula?.id);
-
     if (match) {
-      if (this.isAutoFormulaId(match.id)) {
+      if (Formula.isAutoFormulaId(match.id)) {
         this.formulaSelectedOverride = false;
       } else {
         this.formulaSelectedOverride = true;
@@ -1059,13 +1056,13 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   }
 
 
-  onFormulaSelectEntered(arg: string): void {
+  onFormulaSelectEntered(): void {
     if (this.formulaSelectLogic.hasValue) {
       const formulaName = this.formulaSelectLogic.value;
       if (formulaName) {
         let match = this.allFormulas.firstOrDefault(f => f.name === formulaName);
         if (match) {
-          if (this.isAutoFormulaId(match.id)) {
+          if (Formula.isAutoFormulaId(match.id)) {
             this.formulaSelectedOverride = false;
           } else {          
             this.formulaSelectedOverride = true;
