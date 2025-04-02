@@ -42,4 +42,6 @@ export abstract class ProjectsApi {
   abstract selectProject(projectId): void
 
   abstract getFileProcessingStatus(fieldId: string, format: ValidFileProcessingFormats): Observable<FileProcessingStatus>
+
+  abstract  getFilesAndFolders(): void;
 }
