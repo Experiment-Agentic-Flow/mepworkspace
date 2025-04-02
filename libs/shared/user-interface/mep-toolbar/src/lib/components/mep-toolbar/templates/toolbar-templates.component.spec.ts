@@ -3,9 +3,9 @@ import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testin
 import { RouterTestingModule } from '@angular/router/testing';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { AngularSvgIconModule } from 'angular-svg-icon';
+import { SvgIconComponent } from 'angular-svg-icon';
 import { DxToolbarModule } from 'devextreme-angular';
-import { MockModule } from 'ng-mocks';
+import { MockComponent } from 'ng-mocks';
 import { of } from 'rxjs';
 import { ToolbarTemplatesComponent } from './toolbar-templates.component';
 
@@ -36,7 +36,7 @@ describe('ToolbarTemplatesComponent', () => {
         DxToolbarModule,
         DevextremeTestDoublesModule,
         RouterTestingModule.withRoutes([]),
-        MockModule(AngularSvgIconModule),
+        MockComponent(SvgIconComponent),
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
