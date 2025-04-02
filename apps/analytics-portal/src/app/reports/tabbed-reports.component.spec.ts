@@ -58,8 +58,8 @@ describe('ReportsTabbedComponent', () => {
   });
 
   beforeEach(() => {
-    jasmine.clock().install();
-    jasmine.clock().mockDate(new Date());
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date());
     fixture = TestBed.createComponent(TabbedReportsComponent);
     component = fixture.componentInstance;
     component.stateService.setEffectiveParentCustomer(MockFactory.getParentCompany());
@@ -70,7 +70,7 @@ describe('ReportsTabbedComponent', () => {
 
   afterEach(() => {
     sessionStorage.clear();
-    jasmine.clock().uninstall();
+    jest.useRealTimers();
     fixture.destroy();
     TestBed.resetTestingModule();
   });
@@ -137,7 +137,7 @@ describe('ReportsTabbedComponent', () => {
   });
 
   it('should trigger onResize method when window is resized', () => {
-    const spy = spyOn(component, 'onResize').and.callThrough();
+    const spy = jest.spyOn(component, 'onResize');
     window.dispatchEvent(new Event('resize'));
     expect(spy).toHaveBeenCalled();
   });
@@ -145,15 +145,15 @@ describe('ReportsTabbedComponent', () => {
 
   it('should set reportLayoutType when calling handleWindowResize', () => {
     const newLayoutType = models.LayoutType.MobilePortrait;
-    spyOn(component, 'getReportLayoutType').and.returnValue(newLayoutType);
+    jest.spyOn(component, 'getReportLayoutType').mockReturnValue(newLayoutType);
     component.handleWindowResize();
     expect(component.reportLayoutType).toEqual(newLayoutType);
   });
 
   it('should not call displayReport when calling handleWindowResize with the same LayoutType', () => {
     const newLayoutType = models.LayoutType.Master;
-    spyOn(component, 'getReportLayoutType').and.returnValue(newLayoutType);
-    const spy = spyOn(component, 'displayReport');
+    jest.spyOn(component, 'getReportLayoutType').mockReturnValue(newLayoutType);
+    const spy = jest.spyOn(component, 'displayReport');
     component.handleWindowResize();
     expect(spy).not.toHaveBeenCalled();
   });
@@ -173,7 +173,7 @@ describe('ReportsTabbedComponent', () => {
     });
 
     component.activeTab.report = null;
-    const spy = spyOn(component, 'embedPowerBIReportChild');
+    const spy = jest.spyOn(component, 'embedPowerBIReportChild');
     component.displayReport();
     expect(spy).toHaveBeenCalled();
   });
@@ -184,7 +184,7 @@ describe('ReportsTabbedComponent', () => {
     component.stateService.setEffectiveRole(CustomerRole.internal);
 
     component.activeTab.report = null;
-    const spy = spyOn(component, 'embedPowerBIReportInternal');
+    const spy = jest.spyOn(component, 'embedPowerBIReportInternal');
     component.displayReport();
     expect(spy).toHaveBeenCalled();
   });
@@ -196,7 +196,7 @@ describe('ReportsTabbedComponent', () => {
     state.setEffectiveChildCustomer(MockFactory.getParentCompany());
     state.setEffectiveParentCustomer(MockFactory.getParentCompany());
     component.activeTab.report = null;
-    const spy = spyOn(component, 'embedPowerBIReport');
+    const spy = jest.spyOn(component, 'embedPowerBIReport');
     component.displayReport();
     expect(spy).toHaveBeenCalled();
   });
@@ -219,7 +219,7 @@ describe('ReportsTabbedComponent', () => {
     component.createTabs();
     component.routeChange('quotes');
     component.activeTab.report = null;
-    const spy = spyOn(component, 'embedPowerBIReport');
+    const spy = jest.spyOn(component, 'embedPowerBIReport');
     component.displayReport();
     expect(spy).not.toHaveBeenCalledWith('id', dummyElement);
   });
@@ -229,13 +229,13 @@ describe('ReportsTabbedComponent', () => {
       callback: () => { }
     };
 
-    const spy = spyOn(test, 'callback');
+    const spy = jest.spyOn(test, 'callback');
     component.displayReport(test.callback);
     expect(spy).toHaveBeenCalled();
   });
 
   it('should call logService.writeLine when calling setTokenExpirationListener', async () => {
-    const spy = spyOn(component.logService, 'writeLine');
+    const spy = jest.spyOn(component.logService, 'writeLine');
     component.embedToken = {
       token: 'token',
       expiration: (new Date()).toString()
@@ -245,7 +245,7 @@ describe('ReportsTabbedComponent', () => {
   });
 
   it('should call displayReport when calling setTokenExpirationListener after expiration', async () => {
-    const spy = spyOn(component, 'displayReport');
+    const spy = jest.spyOn(component, 'displayReport');
     const state = TestBed.inject(StateService);
     state.setCurrentUser(MockFactory.getMockUserInternal());
     component.embedToken = {
@@ -265,27 +265,27 @@ describe('ReportsTabbedComponent', () => {
   });
 
   it('should call displayReport in routeChange if a tab is being navigated to for the first time', async () => {
-    const spy = spyOn(component, 'displayReport');
+    const spy = jest.spyOn(component, 'displayReport');
     component.routeChange('quotes');
     expect(spy).toHaveBeenCalled();
   });
 
   it('should not call displayReport in routeChange if a tab is not being navigated to for the first time', async () => {
     component.routeChange('quotes');
-    const spy = spyOn(component, 'displayReport');
+    const spy = jest.spyOn(component, 'displayReport');
     component.routeChange('quotes');
     expect(spy).not.toHaveBeenCalled();
   });
 
   it('should call requestPremium in sendMarketingEmail', () => {
-    const spy = spyOn(component.internalNotificationService, 'sendRequestPremium').and.returnValue(of(''));
+    const spy = jest.spyOn(component.internalNotificationService, 'sendRequestPremium').mockReturnValue(of(''));
     component.sendMarketingEmail('test');
     expect(spy).toHaveBeenCalledWith('test');
   });
 
   it('should navigate to the error page if requestPremium fails', () => {
-    spyOn(component.internalNotificationService, 'sendRequestPremium').and.returnValue(throwError({status:500}));
-    const spy = spyOn(component.errorService, 'navigateToErrorPage');
+    jest.spyOn(component.internalNotificationService, 'sendRequestPremium').mockReturnValue(throwError({status:500}));
+    const spy = jest.spyOn(component.errorService, 'navigateToErrorPage');
     component.sendMarketingEmail('test');
     expect(spy).toHaveBeenCalled();
   });

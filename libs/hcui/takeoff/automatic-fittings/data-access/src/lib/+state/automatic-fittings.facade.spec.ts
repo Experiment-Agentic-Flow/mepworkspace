@@ -60,7 +60,7 @@ describe('AutomaticFittingsFacade', () => {
 
   it('addConnector() should dispatch a addConnector() action to set the connectors, lineSegments and groupInformation in state', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jest.fn(() => 'dispatch');
+    storeMock.dispatch = jest.fn();
     const subject = TestBed.inject(AutomaticFittingsFacade);
 
     const payload = {
@@ -75,7 +75,7 @@ describe('AutomaticFittingsFacade', () => {
 
   it('removeLastConnector() should dispatch a removeLastConnector() action', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jest.fn(() => 'dispatch');
+    storeMock.dispatch = jest.fn();
     const subject = TestBed.inject(AutomaticFittingsFacade);
 
     subject.removeLastConnector();
@@ -85,7 +85,7 @@ describe('AutomaticFittingsFacade', () => {
 
   it('clearSolutionsFromState() should dispatch a clearSolutions() action', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jest.fn(() => 'dispatch');
+    storeMock.dispatch = jest.fn();
     const subject = TestBed.inject(AutomaticFittingsFacade);
 
     subject.clearSolutionsFromState();

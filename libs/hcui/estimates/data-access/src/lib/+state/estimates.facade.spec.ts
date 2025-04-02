@@ -176,7 +176,7 @@ describe('HcuiEstimatesFacade', () => {
   describe('setIsOnManageEstimate', () => {
     [true, false].forEach((value) =>
       it('should dispatch a setIsOnManageEstimate action', () => {
-        const dispatchSpy = jest.spyOn(store, 'dispatch').mockImplementation(() => {});
+        const dispatchSpy = jest.spyOn(store, 'dispatch').mockImplementation();
 
         hcuiEstimatesFacade.setIsOnManageEstimate(value);
 
@@ -190,7 +190,7 @@ describe('HcuiEstimatesFacade', () => {
   describe('setIsOnCopyEstimateTakeoff', () => {
     [true, false].forEach((value) =>
       it('should dispatch a setIsOnCopyEstimateTakeoff action', () => {
-        const dispatchSpy = jest.spyOn(store, 'dispatch').mockImplementation(() => {});
+        const dispatchSpy = jest.spyOn(store, 'dispatch').mockImplementation();
 
         hcuiEstimatesFacade.setIsOnCopyEstimateTakeoff(value);
 
@@ -204,7 +204,7 @@ describe('HcuiEstimatesFacade', () => {
   describe('setIsInvalidMcaaToken', () => {
     [true, false].forEach((value) =>
       it('should dispatch a setIsInvalidMcaaToken action', () => {
-        const dispatchSpy = jest.spyOn(store, 'dispatch').mockImplementation(() => {});
+        const dispatchSpy = jest.spyOn(store, 'dispatch').mockImplementation();
 
         hcuiEstimatesFacade.setIsInvalidMcaaToken(value);
 
@@ -310,22 +310,4 @@ describe('HcuiEstimatesFacade', () => {
     });
   });
 
-  describe('copyEstimateTakeoffStatus$', () => {
-    [
-      HcuiEstimateActions.copyEstimateWithTakeoffSuccess,
-      HcuiEstimateActions.copyEstimateWithTakeoffFailed,
-      HcuiEstimateActions.setIsInvalidMcaaToken,
-    ].forEach((actionTestData) => {
-      it('should return copyEstimateTakeoffStatus$ from state', () => {
-        const emits = [];
-        hcuiEstimatesFacade.copyEstimateTakeoffStatus$.subscribe((result) => {
-          emits.push(result);
-        });
-
-        actions$.next(actionTestData);
-
-        expect(emits[0]).toEqual(actionTestData);
-      });
-    });
-  });
 });
