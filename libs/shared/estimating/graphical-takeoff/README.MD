@@ -152,7 +152,7 @@ The foreground canvas was initially introduced as a performance improvement: any
 Applications that implement SGTO can open multiple windows (browser tabs) with distinct responsibilities.
 
 - The **primary drawing window** offers the full SGTO functionality using [MainGraphicalTakeoffComponent](../graphical-takeoff-main/feature/src/lib/containers/main-graphical-takeoff/main-graphical-takeoff.component.ts).
-  ![Primary Drawing Window example](./docs/assets/primary-application-window.webp)
+  ![Primary Drawing Window example](./docs/assets/primary-drawing-window.webp)
   - There should only be a single window implementing this component.
 - The **secondary drawing window** has limited SGTO functionality using [DetachedGraphicalTakeoffComponent](./feature/src/lib/containers/detached-graphical-takeoff/detached-graphical-takeoff.component.ts).
   ![Secondary Drawing Window example](./docs/assets/secondary-drawing-window.webp)
