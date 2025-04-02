@@ -2,19 +2,15 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
-import { hot } from 'jasmine-marbles';
-import { Observable } from 'rxjs';
-import { NgModule } from '@angular/core';
-
+import { Observable, of } from 'rxjs';
 import { LoadFacade } from './load.facade';
-import * as LoadActions from './load.actions';
 import { LoadEffects } from './load.effects';
 import { HttpClientModule } from '@angular/common/http';
 import { LoadDataAccessConfig } from '../config/load.config';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('LoadEffects', () => {
-  let actions: Observable<Action>;
+  let actions: Observable<Action> = of();
   let effects: LoadEffects;
 
   beforeEach(() => {
