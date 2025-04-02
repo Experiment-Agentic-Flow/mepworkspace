@@ -362,7 +362,7 @@ export class DrawingsEffects implements OnInitEffects {
           map(() => setScaleDetectionVerifiedSuccess()),
           catchError(() => {
             this.toastService.error(
-              this.translocoService.translate('drawingAiScale.editDrawingAIScaleDetectionStatus')
+              this.translocoService.translate('drawingAiScale.editDrawingAIScaleDetectionFailed')
             );
             return of(setScaleDetectionVerifiedError());
           })
