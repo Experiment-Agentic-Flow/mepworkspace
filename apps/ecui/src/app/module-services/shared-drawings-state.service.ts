@@ -12,46 +12,15 @@ import { map } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
 export class SharedDrawingsStateService extends StateService {
-  enableMultiSelection$: Observable<boolean> = of(false);
-  enableReordering$: Observable<boolean> = of(false);
-  userId$: Observable<string>;
-  accessToken$: Observable<string>;
-  selectedEstimateId$: Observable<string>;
-  physicalDrawings$: Observable<PhysicalDrawing[]>;
-  featureFlags$: Observable<any>;
-  selectedEstimate$: Observable<Estimate>;
-  selectedEstimateLoaded$: Observable<boolean>;
-  selectedPhysicalDrawing$: Observable<PhysicalDrawing>;
-  selectedPhysicalDrawingId$: Observable<string>;
-  isMetric$: Observable<boolean>;
   enableTrimbleConnectProjects$ = of(false);
-  selectedProject$ = of(undefined);
-  filesAndFolders$ = of([]);
   documentManagerRouteLink = undefined;
 
   constructor(
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private annotationsFacade: AnnotationsFacade,
-    private estimatesFacade: EstimatesFacade,
     private exportService: ExportService,
-    private router: Router,
-    private featureFlagsApi: FeatureFlagsApi
   ) {
     super();
-    this.userId$ = this.mepAuthenticateFacade.userId$;
-    this.accessToken$ = this.mepAuthenticateFacade.token$;
-
-    let estimateId = this.router.getCurrentNavigation()?.extractedUrl?.queryParams?.estimateId;
-    this.selectedEstimateId$ = estimateId ? of(estimateId) : this.estimatesFacade.selectedEstimateId$;
-
-    this.selectedEstimate$ = estimateId
-      ? this.estimatesFacade.allEstimates$.pipe(
-          map((estimates) => estimates.find((estimate) => estimate.id === estimateId))
-        )
-      : this.estimatesFacade.selectedEstimate$;
-
-    this.featureFlags$ = this.featureFlagsApi.featureFlagData$;
-    this.isMetric$ = of(false);
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {

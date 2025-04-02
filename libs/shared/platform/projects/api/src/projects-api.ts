@@ -1,5 +1,6 @@
 import { Observable } from 'rxjs';
 import { FileProcessingStatus, ProjectResponse, ValidFileProcessingFormats } from '../../model/src';
+import { FSObject } from 'trimble-connect-sdk';
 
 /**
  * `ProjectsApi` - Defines state and operations that are exposed as part of the libraries public interface
@@ -12,6 +13,8 @@ export abstract class ProjectsApi {
   abstract deletedProjectsIds$: Observable<string[]>;
 
   abstract selectedProject$: Observable<ProjectResponse>;
+
+  abstract filesAndFolders$: Observable<FSObject[]>;
 
 
   /**
