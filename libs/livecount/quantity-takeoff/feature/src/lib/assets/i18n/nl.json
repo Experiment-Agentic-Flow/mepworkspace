@@ -73,7 +73,7 @@
     "unassigned": "Niet toegewezen"
   },
   "columnOptions": "Kolomopties",
-  "columnOptionsTooltip": "Eigenschappen- en kolomopties",
+  "managePropertiesColumnsTooltip": "Eigenschappen- en kolomopties",
   "downloadTakeoffData": {
     "tooltip": "Gegevens downloaden",
     "label": "Takeoff Items"

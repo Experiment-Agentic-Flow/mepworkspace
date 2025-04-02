@@ -484,7 +484,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         id: 'columnOptions',
         location: 'before',
         htmlTemplateRef: this.columnOptionsButtonTemplate,
-        tooltipText: this.translocoService.translate(featureScopeName + '.columnOptionsTooltip'),
+        tooltipText: this.translocoService.translate(featureScopeName + '.managePropertiesColumnsTooltip'),
       },
       {
         ...defaultCustomButtonToolbarItem,
