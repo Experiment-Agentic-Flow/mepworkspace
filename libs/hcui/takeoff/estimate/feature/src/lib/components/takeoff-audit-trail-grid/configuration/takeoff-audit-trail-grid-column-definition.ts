@@ -40,7 +40,7 @@ export class TakeoffAuditTrailGridColumnDefinition {
   );
 
   drawings: Drawing[];
-  selectedEstimatePhysicalDrawings: PhysicalDrawing[];
+  selectedEstimatePhysicalDrawings: PhysicalDrawing[] = this.hcuiEstimatesApi.selectedEstimatePhysicalDrawings();
 
   constructor(
     private translocoService: TranslocoService,
@@ -84,7 +84,6 @@ export class TakeoffAuditTrailGridColumnDefinition {
 
     this.drawing = computed(() => {
       this.drawings = this.drawingsApi.allActiveDrawings();
-      this.selectedEstimatePhysicalDrawings = this.hcuiEstimatesApi.selectedEstimatePhysicalDrawings();
 
       return createColumnOptions({
         dataField: 'drawingId',
