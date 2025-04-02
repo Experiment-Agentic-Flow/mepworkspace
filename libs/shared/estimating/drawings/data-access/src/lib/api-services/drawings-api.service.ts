@@ -26,6 +26,7 @@ import { TrimbleConversionPageReviewer } from '../services/trimble-conversion.pa
 })
 export class DrawingsApiService implements DrawingsApi {
   readonly allActiveDrawings$ = this.drawingsFacade.allActiveDrawings$;
+  readonly allActiveDrawings = this.drawingsFacade.allActiveDrawings;
   readonly drawingOverlays$ = this.drawingsFacade.drawingOverlays$;
   readonly selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
   readonly selectedDrawing = this.drawingsFacade.selectedDrawing;

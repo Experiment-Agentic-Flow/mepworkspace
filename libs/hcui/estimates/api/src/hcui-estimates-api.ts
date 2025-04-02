@@ -11,5 +11,6 @@ export abstract class HcuiEstimatesApi {
     estimateWbsTreeList$: Observable<WorkBreakdownTree[]>;
     currencySymbol$: Observable<string>;
     selectedEstimatePhysicalDrawings$: Observable<PhysicalDrawing[]>;
+    selectedEstimatePhysicalDrawings : Signal<PhysicalDrawing[]>;
     estimateWbsTreeList: Signal<WorkBreakdownTree[]>;
 }
