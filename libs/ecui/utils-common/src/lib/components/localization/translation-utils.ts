@@ -47,7 +47,7 @@ export class TranslationLanguageChanged {
 }
 
 export class TranslationUtils {
-  static setDisabledConsoleLoggingOfMissingTranslations(translation: TranslocoService, disable: boolean): boolean {
+  static suppressConsoleWarnings(translation: TranslocoService, disable: boolean): boolean {
     let currentValue = false;
     
     if (translation?.config) {

@@ -540,7 +540,7 @@ export class Transition {
         let costTypes: CostType[] = [];
         let wbsTypes: WbsType[] = [];
 
-        let prevLogging = TranslationUtils.setDisabledConsoleLoggingOfMissingTranslations(this.translation, true);
+        let prevSuppress = TranslationUtils.suppressConsoleWarnings(this.translation, true);
         try {
 
 
@@ -577,7 +577,7 @@ export class Transition {
                 estimate.setFieldInfosByTypeId(Estimate.typeId, this.allEstimateFields);
             }
         } finally {
-            TranslationUtils.setDisabledConsoleLoggingOfMissingTranslations(this.translation, prevLogging);
+            TranslationUtils.suppressConsoleWarnings(this.translation, prevSuppress);
         }
 
         const keyWbsType = wbsTypes.firstOrDefault(wt => wt.isKeyType);
