@@ -22,6 +22,8 @@ import {
   WbsTypeClients,
   WbsTypeService,
   WbsItemDto,
+  WbsLoadSaveService,
+  WbsHierarchy,
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { CostLibraryConfig, CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -42,6 +44,7 @@ import { WbsTypeServiceStub } from 'libs/ecui/shared/work-breakdown-structures/d
 import { EstimatesFacadeStub } from 'libs/ecui/shared/estimates/data-access/src/lib/+state/estimates.facade.spec';
 import { EstimateItem } from '../../data/EstimateItem';
 import { EstimateTotalsServiceStub } from 'libs/ecui/shared/estimates/data-access/src/lib/services/estimatetotals.service.spec';
+import { WbsLoadSaveServiceStub } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 describe('EstimatesComponent', () => {
   let component: EstimatesComponent;
@@ -116,6 +119,7 @@ describe('EstimatesComponent', () => {
           { provide: ProjectService, useFactory: () => projectServiceStub },
           WbsTypeServiceStub.provide(),
           WbsServiceStub.provide(),
+          WbsLoadSaveServiceStub.provide(),          
           { provide: EstimateItemService, useFactory: () => estimateItemServiceStub },
           EstimateTotalsServiceStub.provide(),
           { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
@@ -239,18 +243,18 @@ describe('EstimatesComponent', () => {
     const helper = new TestHelper(fixture.debugElement);
     component.estimates = [createEstimate('1', 'Estimate 1')];
 
-    // Click Delete
-    component.wbsCache.allHierarchyWbsTypes = [new WbsTypeDto()];
-    component.wbsCache.allHierarchyWbsTypes[0].clientId = component.estimates[0].id;
-    component.wbsCache.allHierarchyWbsTypes[0].wbsTypeClient = WbsTypeClients.estimate;
+    const hier = WbsHierarchy.createSimpleHierarchy("test", 1, component.estimates[0].id);
 
+    // Click Delete
+    const wbsSrv = TestBed.inject(WbsLoadSaveService);
+    const spy2 = spyOn(wbsSrv, 'getWbsHierarchies').and.returnValue(of([hier]) as any);
+    
     component.moreClicked(component.estimates[0].id, MoreKeys.Delete);
     fixture.detectChanges();
 
     const eventArg = { id: component.estimates[0].id };
     helper.mustHaveIds(['dialog-bs-confirm']);
     expect(component.estimates[0].isDeleted).toBeFalsy();
-    expect(component.allEstimateWbsTypes.length).toBe(1);
 
     //OK delete
     const facadeStub = TestBed.inject(EstimatesFacade);
@@ -264,7 +268,6 @@ describe('EstimatesComponent', () => {
     const wbsType = new WbsTypeDto();
     wbsType.clientId = component.estimates[0].id;
     wbsType.wbsTypeClient = WbsTypeClients.estimate;
-    component.allEstimateWbsTypes = [wbsType];
     const svc1 = spyOn(facadeStub, 'updateEstimate');
     component.onSnackbarUndo({ action: 'removeEstimate', item: component.estimates[0] });
     fixture.detectChanges();
@@ -745,6 +748,21 @@ describe('EstimatesComponent', () => {
     expect(routerSpy).toHaveBeenCalled();
     expect(component.isNotFound).toBeFalsy();
   });
+
+  it('should performWbsHierarchiesRequiredOperation', () => {
+    const spy = spyOn(component, 'deleteEstimate');
+    const operation = { moreKey: MoreKeys.Edit, estimateId: "1" };
+
+    component.performWbsHierarchiesRequiredOperation(operation, []);
+
+    expect(spy).not.toHaveBeenCalled();
+
+    operation.moreKey = MoreKeys.Delete;
+    component.performWbsHierarchiesRequiredOperation(operation, []);
+
+    expect(spy).toHaveBeenCalled();
+  });
+
 
   //   it('sortByColumn with "name" if sortAscending is true', () => {
   //     component.sortColumn = 'name';
