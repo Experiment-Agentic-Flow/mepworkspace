@@ -5,6 +5,7 @@ import { combineLatest, Observable, Subject, takeUntil } from 'rxjs';
 import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
 import { PresetList, PurchaseList, SearchLoadTypes } from '@hcworkspace/sxmobile/projects/model';
 import { filter } from 'rxjs/operators';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-quick-search-popup',
@@ -45,13 +46,13 @@ export class QuickSearchPopupComponent implements OnInit, OnDestroy {
 
   constructor(
     private popupControlService: PopupControlService,
-    private projectsFacade: SxmobileProjectsFacade
+    private projectsFacade: SxmobileProjectsFacade,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
     this.productsSearchHandler();
   }
-
   onCancelClick(): void {
     this.popupControlService.switchPopup(false, PopupTypes.QuickSearch);
     this.searchString = null;
@@ -196,6 +197,10 @@ export class QuickSearchPopupComponent implements OnInit, OnDestroy {
     this.unsubscribe$.next();
 
     this.projectsFacade.refreshProducts();
+  }
+
+  redirectToAddCustomItem(){
+    this.router.navigate([`quick-list/${this.selectedProject.id}`]);
   }
 
   protected readonly PopupTypes = PopupTypes;

@@ -7,6 +7,7 @@ import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { PopupControlService } from '@hcworkspace/sxmobile/shared/feature';
 import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
 import { PresetList, PurchaseList } from '@hcworkspace/sxmobile/projects/model';
+import { Router } from '@angular/router';
 
 const mockProduct = { id: '1', name: 'Product A', quantity: 3, thumbnail: 'thumbnail1' };
 const mockPresetLists: PresetList[] = [
@@ -75,6 +76,7 @@ describe('QuickSearchPopupComponent', () => {
   let component: QuickSearchPopupComponent;
   let fixture: ComponentFixture<QuickSearchPopupComponent>;
   let popupControlServiceSpy: jest.SpyInstance;
+  let router: Router;
 
   const projectsFacadeStub = MockService(SxmobileProjectsFacade, {
     selectedProject$: EMPTY,
@@ -106,6 +108,7 @@ describe('QuickSearchPopupComponent', () => {
     fixture = TestBed.createComponent(QuickSearchPopupComponent);
     component = fixture.componentInstance;
 
+    router = TestBed.inject(Router);
     const popupControlService = TestBed.inject(PopupControlService);
     popupControlServiceSpy = jest.spyOn(popupControlService, 'switchPopup');
 
@@ -271,6 +274,22 @@ describe('QuickSearchPopupComponent', () => {
     expect(component.searchInProgress).toBe(true);
     expect(component.loadProducts).toHaveBeenCalled();
   });
+
+  it('should navigate to the correct route when redirectToAddCustomItem is called', () => {
+    component.selectedProject = {
+      createdAt: '',
+      formattedAddress: '',
+      projectName: '',
+      startDate: '',
+      id: '123',
+    };
+
+    const navigateSpy = jest.spyOn(router, 'navigate');
+
+    component.redirectToAddCustomItem();
+
+    expect(navigateSpy).toHaveBeenCalledWith(['quick-list/123']);
+  })
 
   describe('onCancelClick', () => {
     it('should close the popup, reset searchString, refresh products, and clear filters', () => {
