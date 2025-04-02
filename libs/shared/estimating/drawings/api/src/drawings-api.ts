@@ -19,6 +19,10 @@ export abstract class DrawingsApi {
   allActiveDrawings$: Observable<Drawing[]>;
 
   /**
+   * Current active drawing for the currently selected estimate
+   */
+  allActiveDrawings: Signal<Drawing[] | undefined>;
+  /**
    * List of all drawings that have been loaded for the currently selected estimate whether active or inactive
    */
   allActiveAndInactiveDrawings$: Observable<Drawing[]>;
