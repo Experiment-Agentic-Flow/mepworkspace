@@ -648,7 +648,9 @@ export class AppComponent implements OnInit {
       },
     ];
 
-    this.translateMenuItems();
+    if (this.isTranslationLoaded) {
+      this.translateMenuItems();
+    }
   }
 
   translateMenuItems() {
