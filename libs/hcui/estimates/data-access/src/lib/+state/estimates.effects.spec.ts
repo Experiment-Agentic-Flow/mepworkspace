@@ -1119,8 +1119,7 @@ describe('HcuiEstimatesEffects', () => {
       };
       const expectedEmits = [
         { type: 'fake-stopSignalRHub', hub: expectedHub },
-        HcuiEstimateActions.clearEstimateToCreate(),
-        HcuiEstimateActions.copyEstimateWithTakeoffSuccess(),
+        HcuiEstimateActions.clearEstimateToCreate(),        
       ];
 
       const subject = TestBed.inject(HcuiEstimatesEffects);

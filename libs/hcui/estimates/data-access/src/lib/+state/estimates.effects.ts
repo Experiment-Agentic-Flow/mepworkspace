@@ -358,8 +358,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
 
         return [
           ngrxSignalr.stopSignalRHub(hub), // this dispatches signalrDisconnected
-          HcuiEstimateActions.clearEstimateToCreate(),
-          HcuiEstimateActions.copyEstimateWithTakeoffSuccess(),
+          HcuiEstimateActions.clearEstimateToCreate(),     
         ];
       })
     )
