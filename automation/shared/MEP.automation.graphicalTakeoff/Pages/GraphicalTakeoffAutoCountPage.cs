@@ -25,7 +25,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byAutoCountSidePanelPrimarySearchName = By.ClassName("nameContainer");
     private By _byCanvasAnnotationToolBarDisabled = By.CssSelector("[class=\"canvas-toolbar-controls toolbar-disabled\"]");
     private By _byClickCloseAutoCountModalReviewOnDrawing = By.Id("autoCountSearchResultCloseButton");
-    private By _byClickCloseAutoCountSidePanelButton = By.Id("closePanel");
+    private By _byClickCloseAutoCountSidePanelButton = By.Id("closeRightCanvasPanelBtn");
     private By _byClickDrawAndContinueButton = By.Id("autoCountSearchResultDrawAndContinueButton");
     private By _byCloseAutoCountResultsDialogButton = By.Id("autoCountSearchResultCloseButton");
     private By _byConfidenceSlider = By.CssSelector(".form-group .confidence-slider-container input[type='range']");
@@ -80,7 +80,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickCloseAutoCountResultsDialogButton() => ActionsHelper.Click(_byCloseAutoCountResultsDialogButton);
 
-    public void ClickCloseAutoCountSidePanelButton() => ActionsHelper.Click(_byClickCloseAutoCountSidePanelButton, 1);
+    public void ClickCloseAutoCountSidePanelButton() => ActionsHelper.Click(_byClickCloseAutoCountSidePanelButton);
 
     public void ClickCreatePrimarySearchButton() => ActionsHelper.Click(_byCreatePrimarySearchButton);
 

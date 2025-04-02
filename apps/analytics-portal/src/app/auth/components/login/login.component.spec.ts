@@ -49,14 +49,14 @@ describe('LoginComponent', () => {
   });
 
   it('should call router.navigate() when calling ngOnInit() when stateService.isAuthenticated is true', () => {
-    const spy = spyOn(router, 'navigate');
+    const spy = jest.spyOn(router, 'navigate');
     component.ngOnInit();
     expect(spy).toHaveBeenCalledWith([component.stateService.previousUrl]);
   });
 
   it('should call initSubscriptions() when calling ngOnInit() when stateService.isAuthenticated is false', () => {
     component.stateService.setIsAuthenticated(false);
-    const spy = spyOn(component, 'initSubscriptions');
+    const spy = jest.spyOn(component, 'initSubscriptions');
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
   });

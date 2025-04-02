@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 
 import { CableEffects } from './cable.effects';
 import { CableFacade } from './cable.facade';
@@ -11,7 +11,7 @@ import { CableDataAccessConfig } from '../config/cable.config';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 
 describe('CableEffects', () => {
-  let actions: Observable<Action>;
+  let actions: Observable<Action> = of();
   let effects: CableEffects;
 
   beforeEach(() => {
