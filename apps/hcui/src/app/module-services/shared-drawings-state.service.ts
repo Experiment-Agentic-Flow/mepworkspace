@@ -14,25 +14,10 @@ import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class SharedDrawingsStateService extends StateService {
-  enableMultiSelection$: Observable<boolean> = of(false);
-  enableReordering$: Observable<boolean> = of(false);
-  userId$: Observable<string>;
-  accessToken$: Observable<string>;
-  selectedEstimateId$: Observable<string>;
-  physicalDrawings$: Observable<PhysicalDrawing[]>;
-  featureFlags$: Observable<any>;
-  selectedEstimate$: Observable<Estimate>;
-  selectedEstimateLoaded$: Observable<boolean>;
-  selectedPhysicalDrawing$: Observable<PhysicalDrawing>;
-  selectedPhysicalDrawingId$: Observable<string>;
-  isMetric$: Observable<boolean>;
   enableTrimbleConnectProjects$ = of(true);
-  selectedProject$: Observable<ProjectResponse> = this.projectsFacade.selectedProject$;
-  filesAndFolders$ = this.projectsFacade.filesAndFolders$;
   documentManagerRouteLink = '/attachments';
 
   constructor(
-    private featureFlagsApi: FeatureFlagsApi,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private annotationsFacade: AnnotationsFacade,
     private takeoffOrchestratorFacade: TakeoffOrchestratorFacade,
@@ -42,16 +27,6 @@ export class SharedDrawingsStateService extends StateService {
   ) {
     super();
     const environmentFeatures = environment.features;
-    this.userId$ = this.mepAuthenticateFacade.userId$;
-    this.accessToken$ = this.mepAuthenticateFacade.token$;
-    this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
-    this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
-    this.selectedEstimateLoaded$ = this.estimatesFacade.selectedEstimateLoaded$;
-    this.featureFlags$ = this.featureFlagsApi.featureFlagData$;
-    this.physicalDrawings$ = this.estimatesFacade.selectedEstimatePhysicalDrawings$;
-    this.selectedPhysicalDrawing$ = this.estimatesFacade.selectedPhysicalDrawing$;
-    this.selectedPhysicalDrawingId$ = this.estimatesFacade.selectedPhysicalDrawingId$;
-    this.isMetric$ = this.estimatesFacade.isMetric$;
   }
 
   canDeleteDrawing(id: string): Observable<boolean> {

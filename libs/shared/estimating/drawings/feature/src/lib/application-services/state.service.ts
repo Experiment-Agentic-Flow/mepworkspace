@@ -5,21 +5,8 @@ import { Observable } from 'rxjs';
 import { FSObject } from 'trimble-connect-sdk';
 
 export abstract class StateService {
-  abstract enableMultiSelection$: Observable<boolean>;
-  abstract enableReordering$: Observable<boolean>;
-  abstract userId$: Observable<string>;
-  abstract accessToken$: Observable<string>;
-  abstract selectedEstimateId$: Observable<string>;
-  abstract featureFlags$: Observable<FeatureToggleData>;
-  abstract selectedEstimateLoaded$: Observable<boolean>;
-  abstract selectedEstimate$: Observable<Estimate>;
-  abstract physicalDrawings$: Observable<PhysicalDrawing[]>;
-  abstract selectedPhysicalDrawing$: Observable<PhysicalDrawing>;
-  abstract selectedPhysicalDrawingId$: Observable<string>;
-  abstract isMetric$: Observable<boolean>;
   abstract enableTrimbleConnectProjects$: Observable<boolean>;
-  abstract selectedProject$: Observable<ProjectResponse>;
-  abstract filesAndFolders$: Observable<FSObject[]>;
+  
   /** @example "/attachments" */
   abstract documentManagerRouteLink: string;
 

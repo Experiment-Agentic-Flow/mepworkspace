@@ -14,43 +14,18 @@ import { LivecountConnectLicenseService } from './livecount-connect-license.serv
 
 @Injectable({ providedIn: 'root' })
 export class SharedDrawingsStateService extends StateService {
-  enableMultiSelection$: Observable<boolean> = of(true);
-  enableReordering$: Observable<boolean> = of(true);
-  userId$: Observable<string>;
-  accessToken$: Observable<string>;
-  selectedEstimateId$: Observable<string>;
-  physicalDrawings$: Observable<PhysicalDrawing[]>;
-  featureFlags$: Observable<any>;
-  selectedEstimate$: Observable<Estimate>;
-  selectedEstimateLoaded$: Observable<boolean>;
-  selectedPhysicalDrawing$: Observable<PhysicalDrawing>;
-  selectedPhysicalDrawingId$: Observable<string>;
-  isMetric$: Observable<boolean>;
   enableTrimbleConnectProjects$: Observable<boolean>;
-  selectedProject$: Observable<ProjectResponse> = this.projectsFacade.selectedProject$;
-  filesAndFolders$ = this.projectsFacade.filesAndFolders$;
   documentManagerRouteLink = `/${ROUTE_PATHS.ATTACHMENTS}`;
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
     private estimatesFacade: EstimatesFacade,
     private exportService: ExportService,
-    private featureFlagsApi: FeatureFlagsApi,
     private mepAuthenticateFacade: MepAuthenticateFacade,
     private projectsFacade: ProjectsFacade,
     private livecountConnectLicenseService: LivecountConnectLicenseService
   ) {
     super();
-    this.userId$ = this.mepAuthenticateFacade.userId$;
-    this.accessToken$ = this.mepAuthenticateFacade.token$;
-    this.selectedEstimateId$ = this.estimatesFacade.selectedEstimateId$;
-    this.selectedEstimate$ = this.estimatesFacade.selectedEstimate$;
-    this.selectedEstimateLoaded$ = this.estimatesFacade.selectedEstimateLoaded$;
-    this.featureFlags$ = this.featureFlagsApi.featureFlagData$;
-    this.physicalDrawings$ = this.estimatesFacade.selectedEstimatePhysicalDrawings$;
-    this.selectedPhysicalDrawing$ = this.estimatesFacade.selectedPhysicalDrawing$;
-    this.selectedPhysicalDrawingId$ = this.estimatesFacade.selectedPhysicalDrawingId$;
-    this.isMetric$ = this.estimatesFacade.isMetric$;
     this.enableTrimbleConnectProjects$ = this.livecountConnectLicenseService.enableTrimbleConnectProjects$;
   }
 
