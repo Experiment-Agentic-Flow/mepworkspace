@@ -360,4 +360,19 @@ describe('HcuiEstimatesReducer', () => {
       expect(result.isOnCopyEstimateTakeoff).toBe(false);
     });
   });
+
+  describe('selectEstimateFailure', () => {
+    it('should set isOnCopyEstimateTakeoff to false', () => {
+      const state = {
+        isOnCopyEstimateTakeoff: true,
+      } as HcuiEstimatesState;
+
+      const result = reducer(
+        state,
+        SharedEstimatesActions.selectEstimateFailure({error: 'Error'})
+      );
+
+      expect(result.isOnCopyEstimateTakeoff).toBe(false);
+    });
+  })
 });
