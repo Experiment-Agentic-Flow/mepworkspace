@@ -1,6 +1,5 @@
-import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
-import { ResultFilterCategory, ResultFilterFacade } from '@hcworkspace/shared/content/unified-search/data-access';
-import { DxListComponent } from 'devextreme-angular';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { ResultFilterFacade } from '@hcworkspace/shared/content/unified-search/data-access';
 import { Position } from 'devextreme/common';
 import { combineLatest, filter, map, Observable, take } from 'rxjs';
 
@@ -10,10 +9,7 @@ import { combineLatest, filter, map, Observable, take } from 'rxjs';
   styleUrl: './results-grid-filter-panel.component.scss',
   standalone: false
 })
-export class ResultsGridFilterPanelComponent {
-
-  @ViewChild('filterItemsList') filterItemsList: DxListComponent;
-
+export class ResultsGridFilterPanelComponent {  
   @Input() visible: boolean = false;
   @Input() position: Position;
   @Output() visibleChange = new EventEmitter<boolean>();
@@ -78,10 +74,15 @@ export class ResultsGridFilterPanelComponent {
     }
     
   }
- 
-  onPanelClose() {
+
+  onCancel() {
     this.visible = false;
     this.visibleChange.emit(false);
   }
+
+  onPanelClosing(e) {
+    this.visibleChange.emit(false);
+  }
+
  
 }

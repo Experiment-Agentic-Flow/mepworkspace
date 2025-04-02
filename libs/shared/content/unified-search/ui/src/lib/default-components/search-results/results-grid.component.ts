@@ -71,6 +71,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   private readonly noDataText: '';
   showFilterPanel = false;
   filterPanelPosition: any = null;
+  currentTarget: any = null;
 
   constructor(
     private translocoService: TranslocoService,
@@ -207,15 +208,23 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
         old?.parentNode.replaceChild(newEl, old);
 
         newEl?.addEventListener("click", (x) => {
-          this.showFilterPanel = !this.showFilterPanel;
-          this.filterPanelPosition = {
-            of: x.target,
-            offset: {x: 125, y: 184},
-            collision: 'fit',
-          };
-          this.filterKey = e.column.filterKey;
+          if (this.currentTarget === x.target) {
+            // if the same target is clicked again, dont reset values
+            
+          }
+          this.currentTarget = x.target;
+          setTimeout(() => {
+            
+            this.showFilterPanel = !this.showFilterPanel;
+            this.filterPanelPosition = {
+              of: x.target,
+              offset: {x: 125, y: 184},
+              collision: 'fit',
+            };
+            this.filterKey = e.column.filterKey;
 
-          x.stopPropagation();
+            x.stopPropagation();
+          });
         });
       });
     }
