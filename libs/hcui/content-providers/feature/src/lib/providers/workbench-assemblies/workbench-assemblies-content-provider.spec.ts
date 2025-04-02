@@ -4,7 +4,7 @@ import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 
-import { AssemblyType, CalculationBaseType, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
+import { AssemblyType, CalculationBaseType, ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyLibrarySearchService } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 import {
   AssemblyDetail,
@@ -17,24 +17,22 @@ import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimatin
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { StateService } from '../../application-services/state.service';
 import { WorkbenchAssembliesContentProvider } from './workbench-assemblies-content-provider';
 describe('WorkbenchAssembliesContentProvider', () => {
-  let laborUnits$: BehaviorSubject<LaborUnits>;
   let featureAssemblyItemsEnhancemfent$: BehaviorSubject<boolean>;
   let estimatesApi: EstimatesApi;
   let laborHelperService: LaborHelperService;
 
-  estimatesApi = MockService(EstimatesApi, {
-    laborUnits$: of(LaborUnits.TrimbleLabor),
-  });;
-  laborHelperService = MockService(LaborHelperService);
-  estimatesApi.selectedEstimate$ = of({
-    id: '1111',
-    laborUnits: LaborUnits.TrimbleLabor,
-  } as Estimate);
-
   beforeEach(() => {
+    estimatesApi = MockService(EstimatesApi, {
+      laborUnits$: of(LaborUnits.TrimbleLabor),
+    });
+    laborHelperService = MockService(LaborHelperService);
+    estimatesApi.selectedEstimate$ = of({
+      id: '1111',
+      laborUnits: LaborUnits.TrimbleLabor,
+    } as Estimate);
+
     const translocoServiceStub: TranslocoService = <any>{
       events$: of({ type: 'translationLoadSuccess', payload: { scope: featureScopeName } }),
       translate(item) {
@@ -52,8 +50,6 @@ describe('WorkbenchAssembliesContentProvider', () => {
         });
       },
     });
-
-    laborUnits$ = new BehaviorSubject(LaborUnits.TrimbleLabor);
     featureAssemblyItemsEnhancemfent$ = new BehaviorSubject(false);
 
     TestBed.configureTestingModule({
@@ -71,7 +67,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: AssemblyLibrarySearchService, useFactory: () => assemblyLibrarySearchService },
         { provide: MepToastService, useFactory: () => MockService(MepToastService) },
-        { provide: EstimatesApi, useValue: estimatesApi },
+        { provide: EstimatesApi, useFactory: () => estimatesApi },
         { provide: LaborHelperService, useValue: laborHelperService },
       ],
     });
@@ -581,27 +577,28 @@ describe('WorkbenchAssembliesContentProvider', () => {
         { laborUnits: LaborUnits.NECADifficult, expectedLaborHours: 4 },
         { laborUnits: LaborUnits.NECAVeryDifficult, expectedLaborHours: 5 },
       ].forEach((testCase) => {
-        it('should assign right labor hours for selected labor units ' + testCase.laborUnits, fakeAsync((done) => {
+        it('should assign right labor hours for selected labor units ' + testCase.laborUnits, () => {
+          const estimatesApi = TestBed.inject(EstimatesApi);
+          estimatesApi.laborUnits$ = of(testCase.laborUnits);
+          
           const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
           spyOn(assemblyLibrarySearchService, 'getAssemblyDetails')
             .withArgs('42336')
             .and.returnValue(of(assemblyDetails));
 
-          const estimatesApi = TestBed.inject(EstimatesApi);
-          estimatesApi.laborUnits$ = of(testCase.laborUnits);
-          tick();
+          subject.laborUnits = testCase.laborUnits;
 
-          subject.getContentDetails('42336').subscribe((assemblyDetail) => {
-            expect(assemblyDetail.children).toEqual(
-              jasmine.arrayContaining([
-                jasmine.objectContaining({
-                  laborHours: testCase.expectedLaborHours,
-                }),
-              ])
-            );
-            done();
-          });
-        }));
+          let item: ContentItem;
+          subject.getContentDetails('42336').subscribe((content) => (item = content));
+
+          expect(item.children).toEqual(
+            jasmine.arrayContaining([
+              jasmine.objectContaining({
+                laborHours: testCase.expectedLaborHours,
+              }),
+            ])
+          );
+        });
       });
 
       it('should assign right labor hours for custom item ', (done) => {
@@ -626,7 +623,7 @@ describe('WorkbenchAssembliesContentProvider', () => {
         spyOn(assemblyLibrarySearchService, 'getAssemblyDetails')
           .withArgs('42336')
           .and.returnValue(of(assemblyDetails2));
-        laborUnits$.next(LaborUnits.Labor2);
+        estimatesApi.laborUnits$ = of(LaborUnits.Labor2);
 
         subject.getContentDetails('42336').subscribe((assemblyDetail) => {
           expect(assemblyDetail.children).toEqual(
