@@ -14,7 +14,6 @@ import {
   LengthCountAssemblyComponent,
   PricingData,
 } from '@hcworkspace/shared/content/provider/model';
-import { forEachChild } from 'typescript';
 
 describe('Discovery Item Mapper', () => {
   const getMockComponent = (contributors: Contributor[]) => {
