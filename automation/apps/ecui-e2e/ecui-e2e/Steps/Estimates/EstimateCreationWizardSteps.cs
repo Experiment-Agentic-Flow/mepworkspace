@@ -11,16 +11,16 @@ namespace ecui_e2e.Steps.Estimates
   {
     private EstimateCreationWizardHelper _estimateCreationWizardHelper;
     private ApplicationHeaderPage _applicationHeaderPage;
-    private EstimatesListPage _estimatesListPage;
+    private EstimatesPage _estimatesPage;
     private SpinnerContainerPage _spinnerContainerPage;
 
     public EstimateCreationWizardStep(EstimateCreationWizardHelper estimateCreationWizardHelper,
            ApplicationHeaderPage applicationHeaderPage,
-           EstimatesListPage estimatesListPage, SpinnerContainerPage spinnerContainerPage)
+           EstimatesPage estimatesPage, SpinnerContainerPage spinnerContainerPage)
     {
       _estimateCreationWizardHelper = estimateCreationWizardHelper;
       _applicationHeaderPage = applicationHeaderPage;
-      _estimatesListPage = estimatesListPage;
+      _estimatesPage = estimatesPage;
       _spinnerContainerPage = spinnerContainerPage;
     }
 
@@ -28,7 +28,7 @@ namespace ecui_e2e.Steps.Estimates
     public void WhenTheAdminEntersATestEstimate()
     {
       _spinnerContainerPage.WaitForSpinnerToBeInvisible();
-      _estimatesListPage.ClickCreateEstimateButton();
+      _estimatesPage.ClickCreateEstimateButton();
       _estimateCreationWizardHelper.CreateEstimate("Test Estimate");
     }
 
@@ -36,7 +36,6 @@ namespace ecui_e2e.Steps.Estimates
     public void ThenAnEstimateIsCreated()
     {
       Assert.Equal("Test Estimate", _applicationHeaderPage.GetHeaderTitle());
-      _estimateCreationWizardHelper.DeleteEstimate();
     }
   }
 }
