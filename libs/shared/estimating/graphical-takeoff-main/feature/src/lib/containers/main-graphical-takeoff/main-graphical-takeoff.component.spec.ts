@@ -1625,7 +1625,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         expect(component.displayHoverPanel).toBeFalsy();
       }));
 
-      it('should not set hoverInfo when multiDrawingLink is not set', fakeAsync(() => {
+      it('should not set hoverInfo when multiDrawingLink is not set', () => {
         const canvasTooltip = signal<CanvasTooltipInfo>(null);
         jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTooltip').mockImplementation(canvasTooltip);
         createComponent();
@@ -1641,9 +1641,9 @@ describe('MainGraphicalTakeoffComponent', () => {
         fixture.detectChanges();
 
         expect(component.hoverInfo).toBeArrayOfSize(0);
-      }));
+      });
 
-      it('should not set hoverInfo when drawing list is empty', fakeAsync(() => {
+      it('should not set hoverInfo when drawing list is empty', () => {
         drawingsApi.allActiveDrawings$ = of([]);
         const canvasTooltip = signal<CanvasTooltipInfo>(null);
         jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTooltip').mockImplementation(canvasTooltip);
@@ -1668,9 +1668,9 @@ describe('MainGraphicalTakeoffComponent', () => {
         fixture.detectChanges();
 
         expect(component.hoverInfo).toBeArrayOfSize(0);
-      }));
+      });
 
-      it('should set secondary multidrawing link hover info when intermediary point exists', fakeAsync(() => {
+      it('should set secondary multidrawing link hover info when intermediary point exists', () => {
         drawingsApi.allActiveDrawings$ = <any>of([
           { id: 'drawingId1', name: 'drawing name 1' },
           { id: 'drawingId2', name: 'drawing name 2' },
@@ -1754,7 +1754,7 @@ describe('MainGraphicalTakeoffComponent', () => {
           { linkData: { drawingId: 'drawingId1' }, title: 'drawing name 1' },
           { linkData: { drawingId: 'drawingId3' }, title: 'drawing name 3' },
         ]);
-      }));
+      });
     });
 
     it('should handle change drawing', () => {
