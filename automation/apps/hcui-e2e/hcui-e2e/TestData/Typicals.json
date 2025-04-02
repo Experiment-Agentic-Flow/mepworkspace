@@ -598,5 +598,32 @@
     "TotalLabor": "3.804",
     "Origin": "Manual",
     "Source": "Typical"
+  },
+  // [26] Add Items with Bends to Existing Typicals In Graphical Takeoff
+  {
+    "TypicalName": "Typical1",
+    "ItemDescription": "Typical1",
+    "CatalogNumber": "",
+    "Size": "",
+    "Manufacturer": "",
+    "Area": "",
+    "Phase": "",
+    "System": "",
+    "Drawing": "No drawing",
+    "MeasureType": "Count Based",
+    "Measure": "Count Based",
+    "Quantity": "4",
+    "Length": "",
+    "Count": "4.00",
+    "Price": "839.12",
+    "DiscountMultiplier": "",
+    "NetPrice": "839.12",
+    "PriceUnit": "",
+    "Labor": "1,011.644",
+    "LaborUnit": "",
+    "TotalPrice": "3,356.47",
+    "TotalLabor": "4,046.577",
+    "Origin": "Manual",
+    "Source": "Typical"
   }
 ]
