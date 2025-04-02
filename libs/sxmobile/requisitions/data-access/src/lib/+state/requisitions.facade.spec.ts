@@ -105,7 +105,7 @@ describe('SxmobileRequisitionsFacade', () => {
   describe('requisitionBreadcrumbsChanged', () => {
     it('should dispatch an action to change breadcrumbs', () => {
       const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jest.fn(() => 'dispatch');
+      storeMock.dispatch = jest.fn();
 
       const subject = TestBed.inject(SxmobileRequisitionsFacade);
       subject.requisitionBreadcrumbsChanged(2);

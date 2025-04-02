@@ -57,7 +57,7 @@ namespace hcui_e2e.Helpers.AssertHelper
       int lineItemRowIndex,
       bool companyWBS = false,
       string wbsTag = "WBS",
-      bool scrollRequired = true, bool typicalGraphical = false)
+      bool scrollRequired = true,bool typicalGraphical=false, bool necessaryToMultiDuplicate = false)
     {
       var assertionFailures = new List<string>();
 
@@ -143,7 +143,11 @@ namespace hcui_e2e.Helpers.AssertHelper
       {
         AssertEqual("WBS", wbsTag, _auditTrailPage.ReturnTextForArea(lineItemRowIndex));
       }
-
+      if (necessaryToMultiDuplicate)
+      {
+        _auditTrailPage.ClickScrollBar(index);
+        _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
+      }
       AssertEqual("Price", estimateLineItemData.Price, _auditTrailPage.ReturnTextForPrice(lineItemRowIndex));
       AssertEqual("Discount Multiplier", estimateLineItemData.DiscountMultiplier, _auditTrailPage.ReturnTextForDiscountMultiplier(lineItemRowIndex));
       AssertEqual("Net Price", estimateLineItemData.NetPrice, _auditTrailPage.ReturnTextForNetPrice(lineItemRowIndex));
@@ -157,6 +161,11 @@ namespace hcui_e2e.Helpers.AssertHelper
       if (scrollRequired && typicalGraphical)
       {
         _auditTrailPage.ClickScrollBar(index: index + 1);
+        _auditTrailPage.MoveSummaryScrollbarToLeft(xyCoords);
+      }
+      if (necessaryToMultiDuplicate)
+      {
+        _auditTrailPage.ClickScrollBar(index);
         _auditTrailPage.MoveSummaryScrollbarToLeft(xyCoords);
       }
       if (assertionFailures.Any())

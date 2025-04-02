@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { ApplicationRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
@@ -117,11 +117,10 @@ describe('MeasurementsFacade', () => {
         jest.spyOn(measurementService, 'getMeasurementsByEstimateId').mockReturnValue(of(fetchedMeasurements));
 
         const measurementsFacade = TestBed.inject(MeasurementsFacade);
-        await Promise.resolve(); // run effect fetchMeasurementsOnEstimateChange
-
+        await TestBed.inject(ApplicationRef).whenStable();
         expect(measurementService.getMeasurementsByEstimateId).toHaveBeenCalledWith('test-estimate-id');
-        await Promise.resolve(); // resolve promise getMeasurementsByEstimateId
 
+        await TestBed.inject(ApplicationRef).whenStable();
         expect(measurementsFacade.selectedEstimateMeasurements()).toEqual(fetchedMeasurements);
       });
 
@@ -132,10 +131,10 @@ describe('MeasurementsFacade', () => {
         jest.spyOn(measurementService, 'getMeasurementsByEstimateId').mockReturnValue(of(fetchedMeasurements));
 
         const measurementsFacade = TestBed.inject(MeasurementsFacade);
-        await Promise.resolve(); // run effect fetchMeasurementsOnEstimateChange
+        await TestBed.inject(ApplicationRef).whenStable(); // run effect fetchMeasurementsOnEstimateChange
 
         expect(measurementService.getMeasurementsByEstimateId).not.toHaveBeenCalled();
-        await Promise.resolve(); // resolve promise getMeasurementsByEstimateId
+        await TestBed.inject(ApplicationRef).whenStable(); // resolve promise getMeasurementsByEstimateId
 
         expect(measurementsFacade.selectedEstimateMeasurements()).toEqual([]);
       });
@@ -157,17 +156,17 @@ describe('MeasurementsFacade', () => {
         jest.spyOn(console, 'debug').mockImplementation();
 
         const measurementsFacade = TestBed.inject(MeasurementsFacade);
-        await Promise.resolve(); // run effect fetchMeasurementsOnEstimateChange
+        await TestBed.inject(ApplicationRef).whenStable(); // run effect fetchMeasurementsOnEstimateChange
 
         expect(measurementService.getMeasurementsByEstimateId).toHaveBeenCalledWith('test-estimate-id1');
 
         selectedEstimateId.set('test-estimate-id2');
-        await Promise.resolve(); // run effect fetchMeasurementsOnEstimateChange
+        await TestBed.inject(ApplicationRef).whenStable(); // run effect fetchMeasurementsOnEstimateChange
 
         expect(measurementService.getMeasurementsByEstimateId).toHaveBeenCalledWith('test-estimate-id2');
 
         fetchedMeasurements2$.next([{ id: 'test-mmt-id2' } as Measurement]);
-        await Promise.resolve(); // resolve promise getMeasurementsByEstimateId
+        await TestBed.inject(ApplicationRef).whenStable(); // resolve promise getMeasurementsByEstimateId
 
         expect(console.debug).toHaveBeenCalledWith(
           expect.stringContaining('Failed to get measurements'),
@@ -175,7 +174,7 @@ describe('MeasurementsFacade', () => {
         ); // because we unsubscribed from #1
 
         fetchedMeasurements1$.next([{ id: 'test-mmt-id1' } as Measurement]);
-        await Promise.resolve(); // nothing should really happen here if we unsubscribed correctly from #1
+        await TestBed.inject(ApplicationRef).whenStable(); // nothing should really happen here if we unsubscribed correctly from #1
 
         expect(measurementsFacade.selectedEstimateMeasurements()).toEqual([{ id: 'test-mmt-id2' } as Measurement]);
       });
@@ -233,10 +232,10 @@ describe('MeasurementsFacade', () => {
         });
 
         const measurementsFacade = TestBed.inject(MeasurementsFacade);
-        await Promise.resolve(); // run effect fetchMeasurementsOnEstimateChange
+        await TestBed.inject(ApplicationRef).whenStable(); // run effect fetchMeasurementsOnEstimateChange
 
         expect(measurementService.getMeasurementsByEstimateId).toHaveBeenCalledWith('test-estimate-id');
-        await Promise.resolve(); // resolve promise getMeasurementsByEstimateId
+        await TestBed.inject(ApplicationRef).whenStable(); // resolve promise getMeasurementsByEstimateId
 
         expect(measurementsFacade.selectedEstimateMeasurements()).toEqual(fetchedMeasurements);
 
@@ -245,7 +244,7 @@ describe('MeasurementsFacade', () => {
           loaded: true,
           annotationGroups: [{ annotations: [{ visible: true }] }] as AnnotationGroup[],
         });
-        await Promise.resolve(); // run effect updateMeasurementsOnAnnotationChanges
+        await TestBed.inject(ApplicationRef).whenStable(); // run effect updateMeasurementsOnAnnotationChanges
 
         expect(measurementsFacade.selectedEstimateMeasurements()).toEqual([
           // mid11 is updated (found below)
@@ -301,10 +300,10 @@ describe('MeasurementsFacade', () => {
         });
 
         const measurementsFacade = TestBed.inject(MeasurementsFacade);
-        await Promise.resolve(); // run effect fetchMeasurementsOnEstimateChange
+        await TestBed.inject(ApplicationRef).whenStable(); // run effect fetchMeasurementsOnEstimateChange
 
         expect(measurementService.getMeasurementsByEstimateId).toHaveBeenCalledWith('test-estimate-id');
-        await Promise.resolve(); // resolve promise getMeasurementsByEstimateId
+        await TestBed.inject(ApplicationRef).whenStable(); // resolve promise getMeasurementsByEstimateId
 
         expect(measurementsFacade.selectedEstimateMeasurements()).toEqual(fetchedMeasurements);
 
@@ -313,7 +312,7 @@ describe('MeasurementsFacade', () => {
           loaded: true,
           annotationGroups: [{ annotations: [{ visible: true }] }] as AnnotationGroup[],
         });
-        await Promise.resolve(); // run effect updateMeasurementsOnAnnotationChanges
+        await TestBed.inject(ApplicationRef).whenStable(); // run effect updateMeasurementsOnAnnotationChanges
 
         expect(measurementsFacade.selectedEstimateMeasurements()).toEqual([
           { id: 'mid12', drawingIds: ['did1', 'did2'], count: 1200 }, // updated count and added drawing did2
@@ -359,10 +358,10 @@ describe('MeasurementsFacade', () => {
         });
 
         const measurementsFacade = TestBed.inject(MeasurementsFacade);
-        await Promise.resolve(); // run effect fetchMeasurementsOnEstimateChange
+        await TestBed.inject(ApplicationRef).whenStable(); // run effect fetchMeasurementsOnEstimateChange
 
         expect(measurementService.getMeasurementsByEstimateId).toHaveBeenCalledWith('test-estimate-id');
-        await Promise.resolve(); // resolve promise getMeasurementsByEstimateId
+        await TestBed.inject(ApplicationRef).whenStable(); // resolve promise getMeasurementsByEstimateId
 
         expect(measurementsFacade.selectedEstimateMeasurements()).toEqual(fetchedMeasurements);
 
@@ -371,7 +370,7 @@ describe('MeasurementsFacade', () => {
           loaded: true,
           annotationGroups: [{ annotations: [{ visible: true }] }] as AnnotationGroup[],
         });
-        await Promise.resolve(); // run effect updateMeasurementsOnAnnotationChanges
+        await TestBed.inject(ApplicationRef).whenStable(); // run effect updateMeasurementsOnAnnotationChanges
 
         expect(measurementsFacade.selectedEstimateMeasurements()).toEqual([
           // mid11 is deleted
@@ -430,10 +429,10 @@ describe('MeasurementsFacade', () => {
         });
 
         const measurementsFacade = TestBed.inject(MeasurementsFacade);
-        await Promise.resolve(); // run effect fetchMeasurementsOnEstimateChange
+        await TestBed.inject(ApplicationRef).whenStable(); // run effect fetchMeasurementsOnEstimateChange
 
         expect(measurementService.getMeasurementsByEstimateId).toHaveBeenCalledWith('test-estimate-id');
-        await Promise.resolve(); // resolve promise getMeasurementsByEstimateId
+        await TestBed.inject(ApplicationRef).whenStable(); // resolve promise getMeasurementsByEstimateId
 
         expect(measurementsFacade.selectedEstimateMeasurements()).toEqual(fetchedMeasurements);
 
@@ -442,7 +441,7 @@ describe('MeasurementsFacade', () => {
           loaded: true,
           annotationGroups: [{ annotations: [{ visible: false }] }] as AnnotationGroup[],
         });
-        await Promise.resolve(); // run effect updateMeasurementsOnAnnotationChanges
+        await TestBed.inject(ApplicationRef).whenStable(); // run effect updateMeasurementsOnAnnotationChanges
 
         expect(measurementsMapper.fromAnnotationGroups).toHaveBeenCalledWith([]);
         expect(measurementsFacade.selectedEstimateMeasurements()).toEqual([
@@ -547,8 +546,8 @@ describe('MeasurementsFacade', () => {
 
     const measurementsFacade = TestBed.inject(MeasurementsFacade);
 
-    await Promise.resolve(); // run effect fetchMeasurementsOnEstimateChange
-    await Promise.resolve(); // resolve promise getMeasurementsByEstimateId
+    await TestBed.inject(ApplicationRef).whenStable(); // run effect fetchMeasurementsOnEstimateChange
+    await TestBed.inject(ApplicationRef).whenStable(); // resolve promise getMeasurementsByEstimateId
 
     return measurementsFacade;
   }
