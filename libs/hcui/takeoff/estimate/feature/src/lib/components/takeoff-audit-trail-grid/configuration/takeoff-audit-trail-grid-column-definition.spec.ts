@@ -15,30 +15,25 @@ import { Origin } from '@hcworkspace/takeoff/estimate/model';
 import { DiscountMultiplierCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
 import { FeatureFlags } from '../../../../../../takeoff-flags';
-import { StateService } from '../../../application-services/state.service';
 import { CountLengthCellTemplateComponent } from '../../templates/count-length-cell-template/count-length-cell-template.component';
 import { SourceCellTemplateComponent } from '../../templates/source-cell-template/source-cell-template.component';
 import { TakeoffAuditTrailGridColumnDefinition } from './takeoff-audit-trail-grid-column-definition';
 import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 
 describe('TakeoffAuditTrailGridColumnDefinition', () => {
   let translocoService: TranslocoService;
-  let stateService: StateService;
   let featureFlagsApi: FeatureFlagsApi;
   let hcuiWbsApi: HcuiWbsApi;
   let hcuiEstimatesApi: HcuiEstimatesApi;
+  let drawingsApi: DrawingsApi;
 
   beforeEach(() => {
     translocoService = MockService(TranslocoService, {
       translate() {
         return <any>'caption';
       },
-    });
-    stateService = MockService(StateService, {
-      allActiveDrawings$: EMPTY,
-      selectedEstimatePhysicalDrawings$: EMPTY,
     });
 
     featureFlagsApi = MockService(FeatureFlagsApi, {
@@ -51,6 +46,11 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
 
     hcuiEstimatesApi = MockService(HcuiEstimatesApi, {
       estimateWbsTreeList: signal([]),
+      selectedEstimatePhysicalDrawings: signal([]),
+    });
+
+    drawingsApi = MockService(DrawingsApi, {
+      allActiveDrawings: signal([]),
     });
 
     TestBed.configureTestingModule({
@@ -66,10 +66,10 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       providers: [
         TakeoffAuditTrailGridColumnDefinition,
         { provide: TranslocoService, useFactory: () => translocoService },
-        { provide: StateService, useFactory: () => stateService },
         { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
         { provide: HcuiWbsApi, useFactory: () => hcuiWbsApi },
         { provide: HcuiEstimatesApi, useFactory: () => hcuiEstimatesApi },
+        { provide: DrawingsApi, useFactory: () => drawingsApi },
       ],
     });
   });
@@ -279,15 +279,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           allowFiltering: true,
         },
       },
-      {
-        propertyName: 'drawing',
-        expected: {
-          dataField: 'drawingId',
-          filterOperations: ['contains'],
-          allowSorting: true,
-          allowFiltering: true,
-        },
-      },
+
       {
         propertyName: 'origin',
         expected: {
@@ -305,6 +297,29 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           expect(definitions[testData.propertyName][key]).toEqual(testData.expected[key]);
         });
       });
+    });
+    it('should create drawing column options with lookup', () => {
+      const mockDrawings: Drawing[] = [
+        { id: 'drawing1', name: 'Drawing 1' },
+        { id: 'drawing2', name: 'Drawing 2' },
+      ] as Drawing[];
+      drawingsApi.allActiveDrawings = signal(mockDrawings);
+
+      jest.spyOn(translocoService, 'translate').mockReturnValue('drawing');
+      const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+      const columnOptions = definitions.drawing;
+
+      expect(columnOptions.lookup).toEqual({
+        dataSource: mockDrawings,
+        valueExpr: 'id',
+        displayExpr: 'name',
+      });
+      expect(columnOptions.caption).toBe('drawing');
+      expect(columnOptions.allowFiltering).toBe(true);
+      expect(columnOptions.allowSorting).toBe(true);
+      expect(columnOptions.alignment).toBe('left');
+      expect(columnOptions.cellTemplate).toBe('defaultCell');
+      expect(columnOptions.dataField).toBe('drawingId');
     });
   });
 
@@ -621,8 +636,8 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         origin: Origin.Model3D,
         drawingId: '20',
       };
-      stateService.allActiveDrawings$ = of([]);
-      stateService.selectedEstimatePhysicalDrawings$ = of(selectedEstimatePhysicalDrawings);
+      drawingsApi.allActiveDrawings = signal([]);
+      hcuiEstimatesApi.selectedEstimatePhysicalDrawings = signal(selectedEstimatePhysicalDrawings);
 
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
       const result = definitions.drawingCalculateDisplayValue(lineItem);
@@ -630,7 +645,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
       expect(result).toEqual(selectedEstimatePhysicalDrawings[1].name);
     });
 
-    it('should display the drawingName from drawings state if it exists', () => {
+    it('should display the drawingName from drawings api if it exists', () => {
       const drawings: Drawing[] = [
         <any>{
           id: '1',
@@ -649,8 +664,8 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         origin: Origin.Manual,
         drawingId: '2',
       };
-      stateService.allActiveDrawings$ = of(drawings);
-      stateService.selectedEstimatePhysicalDrawings$ = of(<any>{});
+      drawingsApi.allActiveDrawings = signal(drawings);
+      hcuiEstimatesApi.selectedEstimatePhysicalDrawings = signal([]);
 
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
       const result = definitions.drawingCalculateDisplayValue(lineItem);
@@ -669,70 +684,14 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         origin: Origin.Manual,
         drawingId: '20',
       };
-      stateService.allActiveDrawings$ = of(drawings);
-      stateService.selectedEstimatePhysicalDrawings$ = of(<any>{});
+      drawingsApi.allActiveDrawings = signal(drawings);
+      hcuiEstimatesApi.selectedEstimatePhysicalDrawings = signal([]);
       jest.spyOn(translocoService, 'translate').mockReturnValue('No drawing');
 
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
       const result = definitions.drawingCalculateDisplayValue(lineItem);
 
       expect(result).toEqual('No drawing');
-    });
-  });
-
-  describe('drawingFilterExpression', () => {
-    [
-      { value: 't', expectedQuery: [['drawingId', '=', '2'], 'or', ['drawingId', '=', '3']] },
-      {
-        value: 'drawing',
-        expectedQuery: [
-          [
-            ['!', ['drawingId', '=', '1']],
-            'and',
-            ['!', ['drawingId', '=', '2']],
-            'and',
-            ['!', ['drawingId', '=', '3']],
-            'and',
-            ['!', ['drawingId', '=', '4']],
-          ],
-          'or',
-          ['drawingId', '=', '1'],
-          'or',
-          ['drawingId', '=', '4'],
-        ],
-      },
-    ].forEach((testCase) => {
-      it('should return a query with all drawing ids which contain in name the searched value', () => {
-        const drawings: Drawing[] = [
-          <any>{
-            id: '1',
-            name: 'Drawing 1',
-            estimateId: '4',
-          },
-          {
-            id: '2',
-            name: 'Auto',
-            estimateId: '4',
-          },
-          {
-            id: '3',
-            name: 'Note',
-            estimateId: '4',
-          },
-          {
-            id: '4',
-            name: 'No drawing',
-            estimateId: '4',
-          },
-        ];
-        stateService.allActiveDrawings$ = of(drawings);
-        stateService.selectedEstimatePhysicalDrawings$ = of(<any>{});
-
-        const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
-        const result = definitions.drawingFilterExpression(testCase.value);
-
-        expect(result).toEqual(testCase.expectedQuery);
-      });
     });
   });
 
