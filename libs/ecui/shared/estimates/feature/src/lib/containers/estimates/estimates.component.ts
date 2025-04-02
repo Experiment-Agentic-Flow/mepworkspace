@@ -2,7 +2,7 @@ import { Component, ViewChild, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { TranslocoService } from '@ngneat/transloco';
-import { forkJoin, Observable, of, Subject } from 'rxjs';
+import { BehaviorSubject, combineLatest, forkJoin, Observable, of, Subject } from 'rxjs';
 import { map, first, filter, withLatestFrom } from 'rxjs/operators';
 import { takeUntil } from 'rxjs/operators';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
@@ -22,8 +22,10 @@ import {
   WbsTypeDto,
   WbsTypeClients,
   WbsTypeService,
-  WbsService,
+  WbsService,  
+  WbsLoadSaveService,
   WbsItemDto,
+  WbsHierarchy,
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 import { EstDataCloner } from './estimate-data-cloner';
@@ -57,6 +59,11 @@ class DuplicatingEstimate {
   }
 }
 
+class WbsHierarchiesRequiredOperation {
+  moreKey: MoreKeys;
+  estimateId: string; 
+}
+
 @Component({
   selector: 'twineworkspace-estimates',
   templateUrl: './estimates.component.html',
@@ -86,7 +93,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   allEstimateWbsTypes: WbsTypeDto[];
   isEstimateRestore = false;
 
-  // These two members of the wbsCache will get loaded on demand if the user does something that needs them (e.g delete/duplicate estimate).
+  // These two members of the wbsCache will get loaded on demand if the user does something that needs them (duplicate estimate).
   // do not reference these directly, use getAllHierarchyWbsTypes() and getAllWbses();
   // NOTE: this wbsCache works outside of the WbsLoadSaveService singleton.  It exists sole to improve performance of 
   // cloning estimates.
@@ -105,6 +112,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   private userName: string;
   
   duplicatingEstimate: DuplicatingEstimate;
+  deletingEstimate = false;
 
   // create this just before we invoke the duplicate modal
   duplicateData: DuplicateEstimateData;
@@ -125,6 +133,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   copyCountOfTemplate: "";
   estimateIndex: number;
   showTitleInTitleBar = true;
+  public wbsHierarchiesRequiredOperation$ = new BehaviorSubject<{ moreKey: MoreKeys, estimateId: string}>(null);
 
   constructor(
     authFacade: MepAuthenticateFacade,
@@ -136,7 +145,8 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     // TODO: Replace facade w/ servce in future
     private readonly estimatesFacade: EstimatesFacade,
     private readonly wbsTypeService: WbsTypeService,
-    private readonly wbsService: WbsService,
+    private readonly wbsService: WbsService,    
+    private readonly wbsLoadSave: WbsLoadSaveService,
     private readonly projectService: ProjectService,
     private readonly estimateItemService: EstimateItemService,
     private readonly estimateTotalsService: EstimateTotalsService,
@@ -150,6 +160,17 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     this.setupTitleBarItem();
 
     authFacade.userName$.subscribe((data) => (this.userName = data));
+
+    combineLatest([this.wbsLoadSave.getBareWbsHierarchies(), this.wbsHierarchiesRequiredOperation$]).pipe(takeUntil(this.ngUnSubscribe)).subscribe(([wbsHierarchies, operation ]) => {
+      if (operation)
+        this.performWbsHierarchiesRequiredOperation(operation, wbsHierarchies)
+    });
+  }
+
+  performWbsHierarchiesRequiredOperation(operation: WbsHierarchiesRequiredOperation, wbsHierarchies: WbsHierarchy[]) {
+    if (operation.moreKey === MoreKeys.Delete) {
+      this.deleteEstimate(operation.estimateId, wbsHierarchies);
+    }
   }
 
   setupTitleBarItem() {
@@ -194,6 +215,8 @@ export class EstimatesComponent implements OnInit, OnDestroy {
 
     this.estimatesFacade.deletedEstimate$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((id) => {
       if (id) {
+        this.deletingEstimate = false;
+
         const estimate = this.estimates.mustFind((est) => est.id === id);
         estimate.isDeleted = true;
         this.showSnackbar(
@@ -250,6 +273,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
             console.log('Error getting estimates', error.message);
             break;
           case 'delete':
+            this.deletingEstimate = false;
             console.log('Error occured while deleting estimate', error.message);
             break;
           case 'update':
@@ -554,18 +578,12 @@ export class EstimatesComponent implements OnInit, OnDestroy {
 
     switch (key) {
       case MoreKeys.Delete:
-        this.getAllHierarchyWbsTypes().subscribe((allWbsTypes) => {
-          this.allEstimateWbsTypes = allWbsTypes.filter(
-            (wt) => wt.wbsTypeClient === WbsTypeClients.estimate && wt.clientId === id
-          );
-          this.showRemovePopup(id);
-        });
+        this.showDeleteEstimateConfirmPopup(id);
         break;
 
       case MoreKeys.Duplicate:
         const est = this.estimates.mustFind((es) => es.id === id);
         const newName = FieldUtils.getCopyOfName(est.name, this.estimates.map(e => e.name), MEPEstimateDto.constraints.name.maxLength, this.copyOfTemplate, this.copyCountOfTemplate);
-
                 
         this.duplicatingEstimate = new DuplicatingEstimate(est, newName);
         this.showDuplicateModal();
@@ -581,7 +599,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   confirmOk(event: any) {
     switch (this.confirmWhat) {
       case MoreKeys.Delete:
-        this.removeEstimate(event.id);
+        this.wbsHierarchiesRequiredOperation$.next({moreKey: MoreKeys.Delete, estimateId: event.id});
         break;
       // case MoreKeys.Duplicate:
       //   this.duplicatingEstimate.name = this.duplicatePopup.data.name;
@@ -609,7 +627,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     );
   }
 
-  private showRemovePopup(id: string) {
+  private showDeleteEstimateConfirmPopup(id: string) {
     this.confirmWhat = MoreKeys.Delete;
 
     const data = new ConfirmModalData();
@@ -640,18 +658,28 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     this.confirmModal.show();
   }
 
-  removeEstimate(id: string) {
-    const estimate = this.estimates.mustFind((est) => est.id === id);
+  deleteEstimate(estimateId: string, allWbsHierarchies: WbsHierarchy[]) {
+    const allEstimateWbsHierachies = allWbsHierarchies.filter((wbsHierarchy) => wbsHierarchy.wbsTypeClient === WbsTypeClients.estimate && wbsHierarchy.clientId === estimateId)
+    const estimate = this.estimates.mustFind((est) => est.id === estimateId);
+
+    // for undo-delete on the snackbar
+    this.allEstimateWbsTypes = [];
+    allEstimateWbsHierachies.forEach((wh) => {
+      this.allEstimateWbsTypes.push(wh.wbsHierarchyTypeDto);
+      wh.wbsTypes.forEach((wt) => this.allEstimateWbsTypes.push(wt.wbsTypeDto));
+    });
+
+    this.deletingEstimate = true;
     this.estimatesFacade.deleteEstimate(estimate.id);
-    // Do this first
-    this.wbsService.deleteIntersectsByEstimate(id).subscribe(
-      () => {},
-      (error) => console.log('Error deleting intersects for estimate', error)
-    );
-    // so that deleting estimate's WBSes doesn't have to delete their intersects
-    this.allEstimateWbsTypes.forEach((wbsType) => {
-      if (wbsType) {
-        this.wbsTypeService.delete(wbsType.id).subscribe((result) => {});
+    this.wbsLoadSave.deleteIntersectsByEstimate(estimateId).subscribe( {
+      next: () => {
+        // wait for the intersects to be deleted before we delete the wbsHierarchies
+        allEstimateWbsHierachies.forEach((wh) => {
+          this.wbsLoadSave.deleteWbsHierarchy(wh.id);
+        });
+      },
+      error: (error) => {
+        console.log('Error deleting intersects for estimate', error);
       }
     });
   }
