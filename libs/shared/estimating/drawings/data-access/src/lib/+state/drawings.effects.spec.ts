@@ -94,6 +94,7 @@ import {
   updateCustomerForDrawingsOfEstimateSuccess,
   updateDrawingOverlay,
   updateDrawingOverlayError,
+  editDrawingNumberTextSuccess,
 } from './drawings.actions';
 import { DrawingsEffects } from './drawings.effects';
 import { DrawingsFacade } from './drawings.facade';
@@ -895,6 +896,25 @@ describe('DrawingsEffects', () => {
       expect(subject.editDrawingNumberText$).toSatisfyOnFlush(() => {
         expect(updateSpy).toHaveBeenCalledWith('drawingId', 'new numberText');
       });
+    });
+
+    it('should dispatch editDrawingNumberTextSuccess action on successful update', () => {
+      actions$ = hot('a', {
+        a: editDrawingNumberText({
+          drawingId: 'drawingId',
+          newNumberText: 'new numberText',
+          oldNumberText: 'old numberText'
+        })
+      });
+
+      const drawingsServiceStub = TestBed.inject(DrawingsService);
+      jest.spyOn(drawingsServiceStub, 'updateDrawingNumberText').mockReturnValue(cold('a|', {}));
+
+      const subject: DrawingsEffects = TestBed.inject(DrawingsEffects);
+
+      expect(subject.editDrawingNumberText$).toBeObservable(
+        hot('a', { a: editDrawingNumberTextSuccess() })
+      );
     });
 
     it('should return a RevertDrawingNumberText action on error', () => {
