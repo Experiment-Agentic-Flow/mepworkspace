@@ -277,12 +277,12 @@ describe('EstimatesComponent', () => {
     component.confirmCancel();
   });
 
-  it('should navigate correctly with navToCreate & navigateToEstimate', () => {
+  it('should navigate correctly with navigateToCreate & navigateToEstimate', () => {
     const router = TestBed.inject(Router);
     const routerSpy = spyOn(router, 'navigate');
     const facadeStub = TestBed.inject(EstimatesFacade);
     const selectEstimateSpy = spyOn(facadeStub, 'selectEstimate');
-    component.navToCreate();
+    component.navigateToCreate();
     expect(routerSpy).toHaveBeenCalled();
 
     component.navigateToEstimate('123');
@@ -749,126 +749,39 @@ describe('EstimatesComponent', () => {
     expect(component.isNotFound).toBeFalsy();
   });
 
-  it('should performWbsHierarchiesRequiredOperation', () => {
-    const spy = spyOn(component, 'deleteEstimate');
-    const operation = { moreKey: MoreKeys.Edit, estimateId: "1" };
+
+  it('should performWbsHierarchiesRequiredOperation irrelevant command', () => {
+    const spy = spyOn(component, 'deleteEstimateOperation');
+    const operation = { commandKey: MoreKeys.Pin, estimateId: "1" };
 
     component.performWbsHierarchiesRequiredOperation(operation, []);
 
     expect(spy).not.toHaveBeenCalled();
-
-    operation.moreKey = MoreKeys.Delete;
-    component.performWbsHierarchiesRequiredOperation(operation, []);
-
-    expect(spy).toHaveBeenCalled();
   });
 
 
-  //   it('sortByColumn with "name" if sortAscending is true', () => {
-  //     component.sortColumn = 'name';
-  //     component.sortAscending = true;
-  //     component.estimates = [new MEPEstimateDto(), new MEPEstimateDto()];
-  //     component.sortByColumn();
-  //     fixture.detectChanges();
-  //     expect(component.estimates[0].name).toBeFalsy();
+  it('should performWbsHierarchiesRequiredOperation delete', () => {
+    const spy = spyOn(component, 'deleteEstimateOperation');
+    const operation = { commandKey: MoreKeys.Delete, estimateId: "1" };
 
-  //     let estimate = new MEPEstimateDto();
-  //     estimate.name = 'est name';
-  //     let estimate1 = new MEPEstimateDto();
-  //     estimate1.name = 'estimate name';
-  //     component.estimates = [estimate, estimate1];
-  //     component.sortByColumn();
-  //     fixture.detectChanges();
-  //     expect(component.estimates[0].name).toBeTruthy();
-  //   });
+    component.performWbsHierarchiesRequiredOperation(operation, []);
+    expect(spy).toHaveBeenCalled();
+  });
 
-  //   it('sortByColumn with "name" if sortAscending is false', () => {
-  //     component.sortColumn = 'name';
-  //     component.sortAscending = false;
-  //     component.estimates = [new MEPEstimateDto(), new MEPEstimateDto()];
-  //     component.sortByColumn();
-  //     fixture.detectChanges();
-  //     expect(component.estimates[0].name).toBeFalsy();
+  it('should performWbsHierarchiesRequiredOperation edit', () => {
+    const spy = spyOn(component, 'navigateToEstimateOperation');
+    const operation = { commandKey: MoreKeys.Edit, estimateId: "1" };
 
-  //     let estimate = new MEPEstimateDto();
-  //     estimate.name = 'est name';
-  //     let estimate1 = new MEPEstimateDto();
-  //     estimate1.name = 'estimate name';
-  //     component.estimates = [estimate, estimate1];
-  //     component.sortByColumn();
-  //     fixture.detectChanges();
-  //     expect(component.estimates[0].name).toBeTruthy();
-  //   });
+    component.performWbsHierarchiesRequiredOperation(operation, []);
+    expect(spy).toHaveBeenCalled();
+  });
 
-  //   it('sortByColumn with "estimatorName" if sortAscending is true', () => {
-  //     component.sortColumn = 'estimatorName';
-  //     component.sortAscending = true;
-  //     component.estimates = [new MEPEstimateDto(), new MEPEstimateDto()];
-  //     component.sortByColumn();
-  //     fixture.detectChanges();
-  //     expect(component.estimates[0].estimatorName).toBeFalsy();
+  it('should performWbsHierarchiesRequiredOperation create', () => {
+    const spy = spyOn(component, 'navigateToCreateOperation');
+    const operation = { commandKey: EstimatesComponent.createKey, estimateId: "1" };
 
-  //     let estimate = new MEPEstimateDto();
-  //     estimate.estimatorName = 'test estimator';
-  //     let estimate1 = new MEPEstimateDto();
-  //     estimate1.estimatorName = 'test estimator name';
-  //     component.estimates = [estimate, estimate1];
-  //     component.sortByColumn();
-  //     fixture.detectChanges();
-  //     expect(component.estimates[0].estimatorName).toBeTruthy();
-  //   });
+    component.performWbsHierarchiesRequiredOperation(operation, []);
+    expect(spy).toHaveBeenCalled();
+  });
 
-  //   it('sortByColumn with "estimatorName" if sortAscending is false', () => {
-  //     component.sortColumn = 'estimatorName';
-  //     component.sortAscending = false;
-  //     component.estimates = [new MEPEstimateDto(), new MEPEstimateDto()];
-  //     component.sortByColumn();
-  //     fixture.detectChanges();
-  //     expect(component.estimates[0].estimatorName).toBeFalsy();
-
-  //     let estimate = new MEPEstimateDto();
-  //     estimate.estimatorName = 'test estimator';
-  //     let estimate1 = new MEPEstimateDto();
-  //     estimate1.estimatorName = 'test estimator name';
-  //     component.estimates = [estimate, estimate1];
-  //     component.sortByColumn();
-  //     fixture.detectChanges();
-  //     expect(component.estimates[0].estimatorName).toBeTruthy();
-  //   });
-
-  //   it('sortByColumn with "modifiedDate" if sortAscending is true', () => {
-  //     component.sortColumn = 'modifiedDate';
-  //     component.sortAscending = true;
-  //     component.estimates = [new MEPEstimateDto(), new MEPEstimateDto()];
-  //     component.sortByColumn();
-  //     fixture.detectChanges();
-  //     expect(component.estimates[0].modifiedDate).toBeFalsy();
-
-  //     let estimate = new MEPEstimateDto();
-  //     estimate.modifiedDate = new Date(2019, 7, 21);
-  //     let estimate1 = new MEPEstimateDto();
-  //     estimate1.modifiedDate = new Date(2019, 7, 21);
-  //     component.estimates = [estimate, estimate1];
-  //     component.sortByColumn();
-  //     fixture.detectChanges();
-  //     expect(component.estimates[0].modifiedDate).toBeTruthy();
-  //   });
-
-  //   it('sortByColumn with "modifiedDate" if sortAscending is false', () => {
-  //     component.sortColumn = 'modifiedDate';
-  //     component.sortAscending = false;
-  //     component.estimates = [new MEPEstimateDto(), new MEPEstimateDto()];
-  //     component.sortByColumn();
-  //     fixture.detectChanges();
-  //     expect(component.estimates[0].modifiedDate).toBeFalsy();
-
-  //     let estimate = new MEPEstimateDto();
-  //     estimate.modifiedDate = new Date(2019, 7, 21);
-  //     let estimate1 = new MEPEstimateDto();
-  //     estimate1.modifiedDate = new Date(2019, 7, 21);
-  //     component.estimates = [estimate, estimate1];
-  //     component.sortByColumn();
-  //     fixture.detectChanges();
-  //     expect(component.estimates[0].modifiedDate).toBeTruthy();
-  //   });
 });

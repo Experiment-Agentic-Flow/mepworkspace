@@ -60,7 +60,7 @@ class DuplicatingEstimate {
 }
 
 class WbsHierarchiesRequiredOperation {
-  moreKey: MoreKeys;
+  commandKey: string;
   estimateId: string; 
 }
 
@@ -84,9 +84,6 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   projects: ProjectDto[] = [];
   projectId: string;
   projectDetails: ProjectDetails;
-  //sortColumn: string = nameof<MEPEstimateDto>('modifiedDate');
-  //sortAscending: boolean = false;
-  //arrowIcon: string;
   estimatesLoaded = false;
   loadingProjects = false;
   private ngUnSubscribe = new Subject<void>();
@@ -113,6 +110,8 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   
   duplicatingEstimate: DuplicatingEstimate;
   deletingEstimate = false;
+  navigatingToEstimate = false;
+  navigatingToCreate = false;
 
   // create this just before we invoke the duplicate modal
   duplicateData: DuplicateEstimateData;
@@ -123,6 +122,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   private translationLanguageChanged: TranslationLanguageChanged;
   private moveEstimate: MEPEstimateDto;
   static readonly moveKey = 'move';
+  static readonly createKey = 'create';
 
   isNotFound = false;
   notFound: string;
@@ -133,7 +133,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   copyCountOfTemplate: "";
   estimateIndex: number;
   showTitleInTitleBar = true;
-  public wbsHierarchiesRequiredOperation$ = new BehaviorSubject<{ moreKey: MoreKeys, estimateId: string}>(null);
+  public wbsHierarchiesRequiredOperation$ = new BehaviorSubject<WbsHierarchiesRequiredOperation>(null);
 
   constructor(
     authFacade: MepAuthenticateFacade,
@@ -142,8 +142,8 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     private readonly snackbarService: SnackbarService,
     private titleBarService: TitleBarService,
     private readonly translation: TranslocoService,
-    // TODO: Replace facade w/ servce in future
     private readonly estimatesFacade: EstimatesFacade,
+    // TODO: rewrite cloner to use WbsLoadSaveService instead of wbsTypeService and wbsService
     private readonly wbsTypeService: WbsTypeService,
     private readonly wbsService: WbsService,    
     private readonly wbsLoadSave: WbsLoadSaveService,
@@ -161,15 +161,19 @@ export class EstimatesComponent implements OnInit, OnDestroy {
 
     authFacade.userName$.subscribe((data) => (this.userName = data));
 
-    combineLatest([this.wbsLoadSave.getBareWbsHierarchies(), this.wbsHierarchiesRequiredOperation$]).pipe(takeUntil(this.ngUnSubscribe)).subscribe(([wbsHierarchies, operation ]) => {
+    combineLatest([this.wbsLoadSave.getWbsHierarchies(), this.wbsHierarchiesRequiredOperation$]).pipe(takeUntil(this.ngUnSubscribe)).subscribe(([wbsHierarchies, operation ]) => {
       if (operation)
         this.performWbsHierarchiesRequiredOperation(operation, wbsHierarchies)
     });
   }
 
   performWbsHierarchiesRequiredOperation(operation: WbsHierarchiesRequiredOperation, wbsHierarchies: WbsHierarchy[]) {
-    if (operation.moreKey === MoreKeys.Delete) {
-      this.deleteEstimate(operation.estimateId, wbsHierarchies);
+    if (operation.commandKey === MoreKeys.Delete) {
+      this.deleteEstimateOperation(operation.estimateId, wbsHierarchies);
+    } else if (operation.commandKey === MoreKeys.Edit) {
+      this.navigateToEstimateOperation(operation.estimateId);
+    } else if (operation.commandKey === EstimatesComponent.createKey) {
+      this.navigateToCreateOperation();
     }
   }
 
@@ -182,10 +186,6 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    // this.estimateService.get().subscribe(
-    //   data => this.init(data),
-    //   error => console.log("Error getting estimates", error)
-    // );
     if (this.route) {
       this.isNotFound = this.route.snapshot.queryParamMap.get('isNotFound') === 'true' ? true : false;
     }
@@ -193,12 +193,6 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     this.route.params.pipe(takeUntil(this.ngUnSubscribe)).subscribe((params) => {
       this.projectId = params['projectId'];
       this.disableMoveItem();
-
-      // Moved projectService.getDetails to getConfigAndProjects below
-      // Below seems unused
-      /*if (this.projectId) {
-        this.title = this.translation.translate('projects.project.breadcrumbTableName');
-      }*/
     });
 
     this.estimatesFacade.loaded$.pipe(takeUntil(this.ngUnSubscribe), filter((loaded) => loaded), withLatestFrom(this.estimatesFacade.allEstimates$)).subscribe(([, estimates]) => {
@@ -371,7 +365,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
 
     this.addMenuItems = [];
     let dditem = new DropdownItem(this.translation.translate('estimates.addEstimate.menuItemCreateNew'));
-    dditem.action = () => this.router.navigate([`${this.router.url}/create`]);
+    dditem.action = () => this.navigateToCreate();
     this.addMenuItems.push(dditem);
     dditem = new DropdownItem(this.translation.translate('estimates.addEstimate.menuItemImportFrom'));
     dditem.action = () => { this.importData = undefined; this.duplicateData = undefined; this.showImportModal(); };
@@ -425,9 +419,6 @@ export class EstimatesComponent implements OnInit, OnDestroy {
       }
     });
 
-    //this.arrowIcon = this.fmtSortIcon();
-    //this.sortByColumn();
-
     // TODO: Support My Project in future
     if (this.router.url.includes('projects')) {
       this.estimates = this.estimates.filter((item) => item.projectId === this.projectId);
@@ -460,97 +451,28 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     }
   }
 
-  //   onKeyUpColumnHeader(event: KeyboardEvent, columnName: string) {
-  //     if (event.keyCode == Key.Enter || event.keyCode == Key.Space) {
-  //       this.sort(columnName);
-  //     }
-  //   }
-
-  //   showSortIcon(columnName: string): boolean {
-  //     return this.estimates.any(est => !est.isDeleted) && this.sortColumn == columnName;
-  //   }
-
-  //   sort(columnName: string) {
-  //     this.sortColumn = columnName;
-  //     this.sortAscending = !this.sortAscending;
-  //     this.arrowIcon = this.fmtSortIcon();
-  //     this.sortByColumn();
-  //   }
-
-  //   private fmtSortIcon(): string {
-  //     return 'ticons-' + (this.sortAscending ? 'arrow_upward' : 'arrow_downward');
-  //   }
-
-  //   sortByColumn() {
-  //     let estimates = [];
-  //     switch (this.sortColumn) {
-  //       case nameof<MEPEstimateDto>('name'):
-  //         if (this.sortAscending) {
-  //           estimates = this.estimates.sort((a, b) => {
-  //             if (a.name == null || b.name == null) {
-  //               return -1;
-  //             }
-  //             return a.name.localeCompare(b.name);
-  //           });
-  //         } else {
-  //           estimates = this.estimates.sort((a, b) => {
-  //             if (a.name == null || b.name == null) {
-  //               return -1;
-  //             }
-  //             return b.name.localeCompare(a.name);
-  //           });
-  //         }
-  //         break;
-  //       case nameof<MEPEstimateDto>('estimatorName'):
-  //         if (this.sortAscending) {
-  //           estimates = this.estimates.sort((a, b) => {
-  //             if (a.estimatorName == null || b.estimatorName == null) {
-  //               return -1;
-  //             }
-  //             return a.estimatorName.localeCompare(b.estimatorName);
-  //           });
-  //         } else {
-  //           estimates = this.estimates.sort((a, b) => {
-  //             if (a.estimatorName == null || b.estimatorName == null) {
-  //               return -1;
-  //             }
-  //             return b.estimatorName.localeCompare(a.estimatorName);
-  //           });
-  //         }
-
-  //         break;
-  //       case nameof<MEPEstimateDto>('modifiedDate'):
-  //         if (this.sortAscending) {
-  //           estimates = this.estimates.sort((a, b) => {
-  //             if (a.modifiedDate == null || b.modifiedDate == null) {
-  //               return -1;
-  //             }
-  //             return new Date(a.modifiedDate).getTime() - new Date(b.modifiedDate).getTime();
-  //           });
-  //         } else {
-  //           estimates = this.estimates.sort((a, b) => {
-  //             if (a.modifiedDate == null || b.modifiedDate == null) {
-  //               return -1;
-  //             }
-  //             return new Date(b.modifiedDate).getTime() - new Date(a.modifiedDate).getTime();
-  //           });
-  //         }
-  //         break;
-  //     }
-
-  //     this.estimates = [...estimates];
-  //   }
-
   resortedRows() {
     // force angular creating a new array
     this.estimates = [...this.columnHeadersLogic.rows];
   }
 
-  navToCreate() {
+  navigateToCreate() {
+    this.navigatingToCreate = true;    
+    this.wbsHierarchiesRequiredOperation$.next({commandKey: EstimatesComponent.createKey, estimateId: ""});
+  }
+
+  navigateToCreateOperation() {
+    this.navigatingToCreate = false;
     this.router.navigate([`${this.router.url}/create`]);
   }
 
   navigateToEstimate(id: string) {
+    this.navigatingToEstimate = true;    
+    this.wbsHierarchiesRequiredOperation$.next({commandKey: MoreKeys.Edit, estimateId: id});
+  }
+
+  navigateToEstimateOperation(id: string) {
+    this.navigatingToEstimate = false;
     if (this.router.url.includes('projects')) {
       this.router.navigate([`${id}`], { relativeTo: this.route });
     } else {
@@ -599,19 +521,13 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   confirmOk(event: any) {
     switch (this.confirmWhat) {
       case MoreKeys.Delete:
-        this.wbsHierarchiesRequiredOperation$.next({moreKey: MoreKeys.Delete, estimateId: event.id});
+        this.deletingEstimate = true;
+        this.wbsHierarchiesRequiredOperation$.next({commandKey: MoreKeys.Delete, estimateId: event.id});
         break;
-      // case MoreKeys.Duplicate:
-      //   this.duplicatingEstimate.name = this.duplicatePopup.data.name;
-      //   this.duplicateEstimate(this.duplicatingEstimate.sourceEstimate.projectId);
-      //   break;
     }
   }
 
   confirmCancel() {
-    // if (this.confirmWhat === MoreKeys.Duplicate) {
-    //   this.duplicatingEstimate = undefined;
-    // }
     this.confirmWhat = undefined;
   }
 
@@ -658,7 +574,13 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     this.confirmModal.show();
   }
 
-  deleteEstimate(estimateId: string, allWbsHierarchies: WbsHierarchy[]) {
+  deleteEstimate(id: string) {
+    this.deletingEstimate = true;
+    this.wbsHierarchiesRequiredOperation$.next({commandKey: MoreKeys.Delete, estimateId: id});
+  }
+
+
+  deleteEstimateOperation(estimateId: string, allWbsHierarchies: WbsHierarchy[]) {
     const allEstimateWbsHierachies = allWbsHierarchies.filter((wbsHierarchy) => wbsHierarchy.wbsTypeClient === WbsTypeClients.estimate && wbsHierarchy.clientId === estimateId)
     const estimate = this.estimates.mustFind((est) => est.id === estimateId);
 
@@ -669,7 +591,6 @@ export class EstimatesComponent implements OnInit, OnDestroy {
       wh.wbsTypes.forEach((wt) => this.allEstimateWbsTypes.push(wt.wbsTypeDto));
     });
 
-    this.deletingEstimate = true;
     this.estimatesFacade.deleteEstimate(estimate.id);
     this.wbsLoadSave.deleteIntersectsByEstimate(estimateId).subscribe( {
       next: () => {
