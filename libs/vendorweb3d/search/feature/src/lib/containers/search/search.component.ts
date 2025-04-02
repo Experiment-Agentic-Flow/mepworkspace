@@ -222,23 +222,45 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   toggleProductsSelectionPerPage(event: boolean): void {
+    const selectedOnPage = [...(this.selectionService.selectedProductsPerPage[this.pageNumber] || [])];
     const itemIds = this.items.map((item) => item.id);
+
     if (
-      (event && !this.productsPageSelectionState) ||
-      (event === null && !this.selectionService.selectedProductsPerPage[this.pageNumber]?.size)
+      this.selectedProducts.length === MAX_SELECTION_LIMIT &&
+      selectedOnPage.length !== this.selectedProducts.length
     ) {
-      const selectedOnPage = this.selectionService.selectedProductsPerPage[this.pageNumber] || [];
-      const remainingSlots = [...selectedOnPage].length && this.selectedProducts.length !== MAX_SELECTION_LIMIT
-        ? MAX_SELECTION_LIMIT
-        : MAX_SELECTION_LIMIT - this.selectedProducts.length;
-      const slicedItemsIds = itemIds.slice(0, remainingSlots);
-      const slicedItems = this.items.slice(0, remainingSlots);
-      this.selectionService.selectAllProductsOnPage(slicedItemsIds, this.pageNumber);
-      this.searchFacade.selectProductsWithFiles(slicedItems);
-    } else if (event === false && this.productsPageSelectionState) {
-      this.selectionService.deselectAllProductsOnPage(this.pageNumber);
-      this.searchFacade.removeSelectedProductsWithFiles(itemIds);
+      return this.deselectAll(itemIds);
     }
+
+    if ((event && !this.productsPageSelectionState) || (event === null && !selectedOnPage.length)) {
+      const remainingSlots =
+        selectedOnPage.length === this.selectedProducts.length
+          ? MAX_SELECTION_LIMIT
+          : MAX_SELECTION_LIMIT - this.selectedProducts.length;
+
+      const { slicedItemsIds, slicedItemsData } = this.getUnselectedItems(remainingSlots, selectedOnPage);
+      this.selectionService.selectAllProductsOnPage([...slicedItemsIds, ...selectedOnPage], this.pageNumber);
+      this.searchFacade.selectProductsWithFiles([
+        ...slicedItemsData,
+        ...this.items.filter((item) => selectedOnPage.includes(item.id)),
+      ]);
+    } else if (event === false && this.productsPageSelectionState) {
+      this.deselectAll(itemIds);
+    }
+  }
+
+  deselectAll(itemIds: number[]): void {
+    this.selectionService.deselectAllProductsOnPage(this.pageNumber);
+    this.searchFacade.removeSelectedProductsWithFiles(itemIds);
+  }
+
+  getUnselectedItems(remainingSlots: number, selectedOnPage: number[]) {
+    const slicedItems = this.items.filter(({ id }) => !selectedOnPage.includes(id)).slice(0, remainingSlots);
+
+    return {
+      slicedItemsIds: slicedItems.map(({ id }) => id),
+      slicedItemsData: slicedItems.map((item) => item),
+    };
   }
 
   runScheduleFilter(path: string): void {
