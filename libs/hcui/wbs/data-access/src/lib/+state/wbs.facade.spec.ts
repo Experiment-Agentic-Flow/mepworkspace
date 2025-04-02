@@ -122,7 +122,7 @@ describe('WbsFacade', () => {
 
   it('loadNodes() should dispatch an loadNodes() action', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jest.fn(() => 'dispatch');
+    storeMock.dispatch = jest.fn();
     const subject = TestBed.inject(WbsFacade);
 
     const expectedPayload = [{ forestId: 'ForestTest', treeId: 'TreeTest', deletedNodes: true }];
@@ -231,7 +231,7 @@ describe('WbsFacade', () => {
 
   it('createNode() should dispatch a createNode() action', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jest.fn(() => 'dispatch');
+    storeMock.dispatch = jest.fn();
     const subject = TestBed.inject(WbsFacade);
 
     const wbsNode = <any>{ nodeName: 'testNode' };
@@ -259,7 +259,7 @@ describe('WbsFacade', () => {
 
   it('bulkUpdateNodes() should dispatch an bulkUpdateNodes() action', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jest.fn(() => 'dispatch');
+    storeMock.dispatch = jest.fn();
     const subject = TestBed.inject(WbsFacade);
 
     const wbsNodes: WbsNode[] = [
@@ -301,7 +301,7 @@ describe('WbsFacade', () => {
 
   it('setSuggestedTags() should dispatch an setSuggestedTags() action', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jest.fn(() => 'dispatch');
+    storeMock.dispatch = jest.fn();
     const subject = TestBed.inject(WbsFacade);
 
     subject.setSuggestedTags([]);
@@ -311,7 +311,7 @@ describe('WbsFacade', () => {
 
   it('setSelectedTags() should dispatch an setSelectedTags() action', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jest.fn(() => 'dispatch');
+    storeMock.dispatch = jest.fn();
     const subject = TestBed.inject(WbsFacade);
 
     subject.setSelectedTags([]);
@@ -321,7 +321,7 @@ describe('WbsFacade', () => {
 
   it('setSelectedCategory() should dispatch the categorySelected() action', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jest.fn(() => 'dispatch');
+    storeMock.dispatch = jest.fn();
     const subject = TestBed.inject(WbsFacade);
 
     const expectedSelectedCategory = {
