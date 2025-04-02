@@ -64,21 +64,13 @@ div.verticalAlignTop {
 }
 
 #lengthToFirstFittingBlock {
-    width: fit-content;
-    display: flow;
-
-    .label-block {
-        margin-right: 5px;
-        float: left;
-        width: auto;
-        vertical-align: middle;
-        line-height: 27px;
-    }
-
-    .error-message {
-        // clear: left; ensures that the clears left floated elements
-        // (in order for the .error-message element to be placed below the floated elements).
-        clear: left;
-        text-align: center;
-    }
+    width:760px;
+    display:flow;
+}
+#lengthToFirstFittingBlock .label-block {
+    margin-right: 5px;
+    float: left;
+    width: auto;
+    vertical-align: middle;
+    line-height: 27px;
 }
