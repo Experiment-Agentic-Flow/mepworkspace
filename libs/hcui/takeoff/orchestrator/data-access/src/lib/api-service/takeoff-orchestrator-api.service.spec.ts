@@ -29,7 +29,7 @@ describe('TakeoffOrchestratorApiService', () => {
     it('should dispatch a createSignalRHub() action', () => {
       jest.spyOn(ngrxSignalr, 'createSignalRHub');
       const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jest.fn(() => 'dispatch');
+      storeMock.dispatch = jest.fn();
       const api = TestBed.inject(TakeoffOrchestratorApiService);
   
       const estimateId = '112';
@@ -60,7 +60,7 @@ describe('TakeoffOrchestratorApiService', () => {
       });
   
       const storeMock = TestBed.inject(Store);
-      storeMock.dispatch = jest.fn(() => 'dispatch');
+      storeMock.dispatch = jest.fn();
       const api = TestBed.inject(TakeoffOrchestratorApiService);
   
       const estimateId = '112';

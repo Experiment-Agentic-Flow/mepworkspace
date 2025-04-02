@@ -415,7 +415,7 @@ describe('WindowDrawingFacade', () => {
     [true, false].forEach((testCase) => {
       it('should dispatch SplitWindowDrawingActions.setIsWindowDrawingLoaded with correct data when called', () => {
         const storeMock = TestBed.inject(Store);
-        storeMock.dispatch = jest.fn(() => 'dispatch');
+        storeMock.dispatch = jest.fn();
         const subject = TestBed.inject(SplitWindowDrawingFacade);
 
         subject.setIsWindowDrawingLoaded(testCase);
@@ -429,7 +429,7 @@ describe('WindowDrawingFacade', () => {
 
   it('selectAnnotationByEstimateLineItemId should dispatch an action to select the annotations corresponding to the selected audit trail item id', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jest.fn(() => 'dispatch');
+    storeMock.dispatch = jest.fn();
     const subject = TestBed.inject(SplitWindowDrawingFacade);
     const selectedLineItemId = 'id';
 
@@ -444,7 +444,7 @@ describe('WindowDrawingFacade', () => {
     [true, false].forEach((testCase) => {
       it('should dispatch EstimateTakeoffActions.setIsWindowDrawingDisabled with correct data when called', () => {
         const storeMock = TestBed.inject(Store);
-        storeMock.dispatch = jest.fn(() => 'dispatch');
+        storeMock.dispatch = jest.fn();
         const subject = TestBed.inject(SplitWindowDrawingFacade);
 
         subject.setIsWindowDrawingDisabled(testCase);

@@ -12,6 +12,7 @@ import Config from '../config/config';
 import { FabricPdfRenderer } from '../pdf/fabric-pdf-renderer';
 import { RequestUtils } from '../utils/request-utils';
 import { CanvasBackgroundManager } from './canvas-background.manager';
+import { ApplicationRef } from '@angular/core';
 
 describe('CanvasBackgroundManager', () => {
   let canvasBackgroundManager: CanvasBackgroundManager;
@@ -144,7 +145,7 @@ describe('CanvasBackgroundManager', () => {
             });
 
             expect(loaded1).toBe(true);
-            await Promise.resolve();
+            await TestBed.inject(ApplicationRef).whenStable();
             jest.spyOn(ActiveCanvas, 'setBackgroundImageAsync').mockClear();
             jest.spyOn(ActiveCanvas, 'applyImageOptions').mockClear();
             jest.spyOn(fabricPdfRenderer, 'renderPdfV1').mockClear();
@@ -157,7 +158,7 @@ describe('CanvasBackgroundManager', () => {
             });
 
             expect(loaded2).toBe(false);
-            await Promise.resolve();
+            await TestBed.inject(ApplicationRef).whenStable();
             expect(ActiveCanvas.setBackgroundImageAsync).not.toHaveBeenCalled();
             expect(ActiveCanvas.applyImageOptions).not.toHaveBeenCalled();
             expect(fabricPdfRenderer.renderPdfV1).not.toHaveBeenCalled();
@@ -186,7 +187,7 @@ describe('CanvasBackgroundManager', () => {
               backgroundResolved = true;
             });
 
-            await Promise.resolve();
+            await TestBed.inject(ApplicationRef).whenStable();
 
             expect(requestUtils.waitHonorMostRecent).toHaveBeenCalledWith('CanvasBackgroundManager.render.default');
             expect(backgroundResolved).toBe(false);
@@ -262,7 +263,7 @@ describe('CanvasBackgroundManager', () => {
             expect(sharedGraphicalTakeoffFacade.setDpi).toHaveBeenCalledWith(PNG_CONVERSION_DPI);
             expect(loaded).toBe(true);
             jest.advanceTimersByTime(50);
-            await Promise.resolve();
+            await TestBed.inject(ApplicationRef).whenStable();
 
             // it should load and render pdf because it is preferred
             expect(pdfImage.name).toEqual('test-pdf-path_150_undefined');
@@ -279,13 +280,13 @@ describe('CanvasBackgroundManager', () => {
             {
               preferredRenderingMode$.next('default');
               jest.advanceTimersByTime(50);
-              await Promise.resolve();
+              await TestBed.inject(ApplicationRef).whenStable();
 
               ActiveCanvas.addImageToBackgroundCanvas = jest.fn().mockClear();
 
               preferredRenderingMode$.next('pdf');
               jest.advanceTimersByTime(50);
-              await Promise.resolve();
+              await TestBed.inject(ApplicationRef).whenStable();
             }
 
             // rotation/transform values should be the same even after reapplying pdf

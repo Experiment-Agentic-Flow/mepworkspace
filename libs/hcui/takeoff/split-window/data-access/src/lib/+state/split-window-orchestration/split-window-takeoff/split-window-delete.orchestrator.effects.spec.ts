@@ -12,6 +12,7 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { SplitWindowBroadcastActions } from '../../split-window-drawing-broadcast.actions';
 import { SplitWindowDrawingFacade } from '../../split-window-drawing.facade';
 import { SplitWindowDeleteOrchestratorEffects } from './split-window-delete.orchestrator.effects';
+import { AnnotationEvents } from '@hcworkspace/shared/estimating/annotations/api';
 
 describe('SplitWindowDeleteOrchestratorEffects', () => {
   let actions$;
@@ -194,6 +195,22 @@ describe('SplitWindowDeleteOrchestratorEffects', () => {
       effects.deleteTakeoffFailed$.subscribe();
       expect(actions$).toSatisfyOnFlush(() => {
         expect(broadcastService.publish).not.toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('deleteAnnotationGroupsByItemIdsFromTypicalSuccess$', () => {
+    it('should publish broadcastDeleteAnnotationGroupsByItemIdsFromTypicalSuccess via broadcastService', () => {
+      const itemIds = ['item1', 'item2'];
+      actions$ = hot('a', {
+        a: AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(itemIds),
+      });
+
+      effects.deleteAnnotationGroupsByItemIdsFromTypicalSuccess$.subscribe();
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          SplitWindowBroadcastActions.broadcastDeleteAnnotationGroupsByItemIdsFromTypicalSuccess(itemIds)
+        );
       });
     });
   });
