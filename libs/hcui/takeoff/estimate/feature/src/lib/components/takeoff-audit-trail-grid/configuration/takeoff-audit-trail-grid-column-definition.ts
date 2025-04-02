@@ -86,8 +86,6 @@ export class TakeoffAuditTrailGridColumnDefinition {
       this.drawings = this.drawingsApi.allActiveDrawings();
       this.selectedEstimatePhysicalDrawings = this.hcuiEstimatesApi.selectedEstimatePhysicalDrawings();
 
-      let drawingFilterDataSource: Drawing[] = [];
-      drawingFilterDataSource.push(...this.drawings);
       return createColumnOptions({
         dataField: 'drawingId',
         calculateDisplayValue: this.drawingCalculateDisplayValue.bind(this),
