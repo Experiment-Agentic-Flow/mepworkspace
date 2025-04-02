@@ -43,7 +43,7 @@ describe('AssembliesComponent', () => {
         },
       ],
     };
-  
+
     assembliesFacade = MockService(AssembliesFacade);
     assembliesFacade.splitterConfigurationForAssemblies$ = of(defaultAssembliesConfig);
     assembliesFacade.setSelectedCategories = jest.fn();
@@ -87,7 +87,7 @@ describe('AssembliesComponent', () => {
       component.assemblyCategory = 'designation';
 
       fixture.detectChanges();
-      
+
       component.ngOnInit();
 
       expect(component.categories).toEqual(['Estimating:Designations_123456']);
@@ -100,7 +100,7 @@ describe('AssembliesComponent', () => {
       component.assemblyCategory = 'test';
 
       fixture.detectChanges();
-      
+
       component.ngOnInit();
 
       expect(component.categories).toEqual(['Estimating:Assemblies']);
@@ -113,7 +113,7 @@ describe('AssembliesComponent', () => {
 
     expect(component.assembliesDragAndDropGroup).toEqual('AssembliesDragAndDropGroup');
   });
-  
+
   it('should set selectedAssemblyId when selectedAssembly$ emits a value', () => {
     assembliesFacade.selectedAssembly$ = of({id: '1'} as Assembly);
 
@@ -177,17 +177,12 @@ describe('AssembliesComponent', () => {
         }
       };
 
-      const moveRequest: ReplaceAssemblyRequest = {
-        description: e.event.itemData.description,
-        listId: e.destinationList.id,
-      };
-     
       jest.spyOn(assembliesFacade, 'moveAssembly');
 
       initComponent();
       component.onDropElementToList(e);
 
-      expect(assembliesFacade.moveAssembly).toHaveBeenCalledWith(e.event.itemData.id, moveRequest);
+      expect(assembliesFacade.moveAssembly).toHaveBeenCalledWith(e.event.itemData.id, undefined, undefined, e.destinationList.id);
     });
 
     it('should not call moveAssembly from assemblies facade', () => {
