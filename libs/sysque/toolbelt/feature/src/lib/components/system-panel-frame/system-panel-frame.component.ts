@@ -615,7 +615,7 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     this.showAddFittingBtn = false;
   }
 
-  public storageEventListener(event: StorageEvent): void {
+  public async storageEventListener(event: StorageEvent): Promise<void> {
     if (!event) return;
     switch (event.key) {
       case GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY:
@@ -742,6 +742,17 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
       case GlobalConstants.UPDATE_PANEL_TYPE:
         this.isPanelSystem = JSON.parse(event.newValue);
         this.cd.detectChanges();
+        break;
+      case GlobalConstants.UpdateSystemInfoOnDockableFromAddFittings:
+        this.isClearanceCategory = !(
+          this.selectedCategory === GlobalConstants.Conduit || this.selectedCategory === GlobalConstants.FieldFabConduit
+        );
+        if(!this.isClearanceCategory){
+          this.dockedState.isCableTrayClearanceNeeded = false;          
+        }
+        await this.initializeSystemTypeInfo(this.dockedState.selectedSystem);
+        this.cd.markForCheck();
+        localStorage.removeItem(GlobalConstants.UpdateSystemInfoOnDockableFromAddFittings);        
         break;
     }
   }

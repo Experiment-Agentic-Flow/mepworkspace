@@ -20,7 +20,7 @@ describe('Service: TakeoffOrchestrator', () => {
 
   it('createLineItemsAnnotations() should dispatch an createLineItemsAnnotations() action with the line items and annotation group', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jest.fn(() => 'dispatch');
+    storeMock.dispatch = jest.fn();
     const subject = TestBed.inject(TakeoffOrchestratorFacade);
     const lineItems = [{ id: '123' } as EstimateLineItem];
     const annotation = {
@@ -38,7 +38,7 @@ describe('Service: TakeoffOrchestrator', () => {
 
   it('unlinkAnnotation() should dispatch an unlinkAnnotation() action with the line item id, estimate id and annotation group id', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jest.fn(() => 'dispatch');
+    storeMock.dispatch = jest.fn();
     const subject = TestBed.inject(TakeoffOrchestratorFacade);
     const item = {
       estimateLineItemId: 'estimateLineItemId1',
@@ -72,7 +72,7 @@ describe('Service: TakeoffOrchestrator', () => {
 
   it('startDeleteTakeoff() should dispatch a startDeleteTakeoff() action with the line item id, estimate id and annotationGroup id', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jest.fn(() => 'dispatch');
+    storeMock.dispatch = jest.fn();
     const subject = TestBed.inject(TakeoffOrchestratorFacade);
     const item = {
       estimateLineItemIdList: ['estimateLineItemId1'],
@@ -89,7 +89,7 @@ describe('Service: TakeoffOrchestrator', () => {
 
   it('linkLineItemAnnotation() should dispatch an linkLineItemAnnotation() action with the line item, estimate and annotationGroup ids', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jest.fn(() => 'dispatch');
+    storeMock.dispatch = jest.fn();
     const subject = TestBed.inject(TakeoffOrchestratorFacade);
     const item = {
       annotationGroupId: 'annotationGroupId1',
@@ -168,7 +168,7 @@ describe('Service: TakeoffOrchestrator', () => {
 
   it('updateScale() should dispatch an updateScale() action with the drawing id and scale multiplier ratio', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jest.fn(() => 'dispatch');
+    storeMock.dispatch = jest.fn();
     const subject = TestBed.inject(TakeoffOrchestratorFacade);
     const drawingId = 'id';
     const scaleMultiplierRatio = 1;
