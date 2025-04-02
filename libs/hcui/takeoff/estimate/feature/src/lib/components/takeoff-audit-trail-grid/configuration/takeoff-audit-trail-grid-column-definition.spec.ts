@@ -42,7 +42,6 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
 
     hcuiWbsApi = MockService(HcuiWbsApi, {
       wbsNodesList: signal([]),
-
     });
 
     hcuiEstimatesApi = MockService(HcuiEstimatesApi, {
@@ -665,9 +664,8 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         origin: Origin.Manual,
         drawingId: '2',
       };
-      let drawingsApi = TestBed.inject(DrawingsApi);
       drawingsApi.allActiveDrawings = signal(drawings);
-      hcuiEstimatesApi.selectedEstimatePhysicalDrawings = signal(<any>{});
+      hcuiEstimatesApi.selectedEstimatePhysicalDrawings = signal([]);
 
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
       const result = definitions.drawingCalculateDisplayValue(lineItem);
@@ -687,7 +685,7 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         drawingId: '20',
       };
       drawingsApi.allActiveDrawings = signal(drawings);
-      hcuiEstimatesApi.selectedEstimatePhysicalDrawings =signal(<any>{});
+      hcuiEstimatesApi.selectedEstimatePhysicalDrawings = signal([]);
       jest.spyOn(translocoService, 'translate').mockReturnValue('No drawing');
 
       const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
