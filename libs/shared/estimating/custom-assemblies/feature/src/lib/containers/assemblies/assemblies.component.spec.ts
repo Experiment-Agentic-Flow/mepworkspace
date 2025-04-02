@@ -1,7 +1,11 @@
 import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
-import { Assembly, ReplaceAssemblyRequest, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import {
+  Assembly,
+  ReplaceAssemblyRequest,
+  SplitterConfig,
+} from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { AssembliesComponent } from './assemblies.component';
@@ -9,6 +13,7 @@ import { ContentListManagementApiService } from '@hcworkspace/shared/content/lis
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 describe('AssembliesComponent', () => {
   let component: AssembliesComponent;
@@ -16,16 +21,27 @@ describe('AssembliesComponent', () => {
   let contentListManagementApiMock: ContentListManagementApi;
   let assembliesFacade: AssembliesFacade;
   let estimatesApi: EstimatesApi;
+  let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(() => {
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: () => signal(false),
+    });
 
     contentListManagementApiMock = MockService(ContentListManagementApiService, {
-      selectedList$: of({ id: '1', parentId: '2', description: 'description', hasChildren: false, isSeeded: true } as ContentList),
+      selectedList$: of({
+        id: '1',
+        parentId: '2',
+        description: 'description',
+        hasChildren: false,
+        isSeeded: true,
+      } as ContentList),
+      showOrderedContent: jest.fn(),
     });
 
     estimatesApi = MockService(EstimatesApi, {
       selectedEstimate$: EMPTY,
-      selectedEstimateId: signal<string>("123456")
+      selectedEstimateId: signal<string>('123456'),
     });
 
     const defaultAssembliesConfig: SplitterConfig = {
@@ -43,11 +59,11 @@ describe('AssembliesComponent', () => {
         },
       ],
     };
-  
+
     assembliesFacade = MockService(AssembliesFacade);
     assembliesFacade.splitterConfigurationForAssemblies$ = of(defaultAssembliesConfig);
     assembliesFacade.setSelectedCategories = jest.fn();
-    assembliesFacade.selectedAssembly$ = of({id: '1'} as Assembly);
+    assembliesFacade.selectedAssembly$ = of({ id: '1' } as Assembly);
 
     TestBed.configureTestingModule({
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -56,14 +72,15 @@ describe('AssembliesComponent', () => {
         { provide: ContentListManagementApiService, useValue: contentListManagementApiMock },
         { provide: AssembliesFacade, useValue: assembliesFacade },
         { provide: EstimatesApi, useValue: estimatesApi },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
       ],
     }).compileComponents();
 
     TestBed.overrideComponent(AssembliesComponent, {
       set: {
         imports: [],
-        schemas: [CUSTOM_ELEMENTS_SCHEMA]
-      }
+        schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      },
     });
   });
 
@@ -87,7 +104,7 @@ describe('AssembliesComponent', () => {
       component.assemblyCategory = 'designation';
 
       fixture.detectChanges();
-      
+
       component.ngOnInit();
 
       expect(component.categories).toEqual(['Estimating:Designations_123456']);
@@ -100,22 +117,21 @@ describe('AssembliesComponent', () => {
       component.assemblyCategory = 'test';
 
       fixture.detectChanges();
-      
+
       component.ngOnInit();
 
       expect(component.categories).toEqual(['Estimating:Assemblies']);
     });
   });
 
-
   it('should have assembliesDragAndDropGroup set', () => {
     initComponent();
 
     expect(component.assembliesDragAndDropGroup).toEqual('AssembliesDragAndDropGroup');
   });
-  
+
   it('should set selectedAssemblyId when selectedAssembly$ emits a value', () => {
-    assembliesFacade.selectedAssembly$ = of({id: '1'} as Assembly);
+    assembliesFacade.selectedAssembly$ = of({ id: '1' } as Assembly);
 
     initComponent();
 
@@ -131,6 +147,16 @@ describe('AssembliesComponent', () => {
 
     expect(assembliesFacade.selectedListChanged).toHaveBeenCalledWith(selectedList);
     expect(component.selectedList).toBe(selectedList);
+  });
+
+  it('should call showOrderedContent when TruEst_DEV_UserDefinedOrder is set on true', () => {
+    featureFlagsApi.getFlagStatus = (flag) => {
+      return signal(flag === 'TruEst_DEV_UserDefinedOrder' ? true : false);
+    };
+
+    initComponent();
+
+    expect(contentListManagementApiMock.showOrderedContent).toHaveBeenCalled();
   });
 
   describe('onDragEnd', () => {
@@ -169,19 +195,19 @@ describe('AssembliesComponent', () => {
         event: {
           itemData: {
             id: '1',
-            description: 'test'
-          }
+            description: 'test',
+          },
         },
         destinationList: {
-          id: '10'
-        }
+          id: '10',
+        },
       };
 
       const moveRequest: ReplaceAssemblyRequest = {
         description: e.event.itemData.description,
         listId: e.destinationList.id,
       };
-     
+
       jest.spyOn(assembliesFacade, 'moveAssembly');
 
       initComponent();
@@ -195,12 +221,12 @@ describe('AssembliesComponent', () => {
         event: {
           itemData: {
             id: '1',
-            description: 'test'
-          }
+            description: 'test',
+          },
         },
         destinationList: {
-          id: '10'
-        }
+          id: '10',
+        },
       };
 
       const selectedList = { id: '10' } as ContentList;
