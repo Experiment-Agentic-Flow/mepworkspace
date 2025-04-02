@@ -1,0 +1,8 @@
+<div
+  (click)="onItemSelect()"
+  [class.selected]="item === selectedItem"
+  class="item"
+  [ngClass]="{'selected-item': item === selectedItem}">
+  <div>{{ displayText }}</div>
+  <i *ngIf="item === selectedItem" class="icon icon-checkmark-black icon-smallest d-inline-flex"></i>
+</div>
