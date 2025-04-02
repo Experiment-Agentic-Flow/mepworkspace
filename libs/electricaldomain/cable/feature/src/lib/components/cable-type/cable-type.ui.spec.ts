@@ -155,15 +155,5 @@ describe('CableTypeUi', () => {
 
       expect(cableFacade.typeIdChanged).toHaveBeenCalledWith(963);
     });
-
-    it('should log the event to the console', () => {
-      const consoleSpy = spyOn(console, 'log');
-      const mockEvent: MatSelectChange = { value: 963, source: { placeholder: 'mock' } as any };
-
-      component.onUpdateCableType(mockEvent);
-
-      expect(consoleSpy).toHaveBeenCalledWith('Entered the "onUpdateCableType" function');
-      expect(consoleSpy).toHaveBeenCalledWith(mockEvent);
-    });
   });
 });
