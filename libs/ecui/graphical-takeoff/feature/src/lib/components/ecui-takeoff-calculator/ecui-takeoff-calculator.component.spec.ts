@@ -127,6 +127,9 @@ describe('EcuiTakeoffCalculatorComponent', () => {
       getById() {
         return of([]);
       },
+      getFormulas() {
+        return of([]);
+      },      
     };
 
     let store = {};
