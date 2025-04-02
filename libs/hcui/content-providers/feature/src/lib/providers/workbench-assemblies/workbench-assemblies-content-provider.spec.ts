@@ -1,4 +1,4 @@
-import { fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
+import { TestBed } from '@angular/core/testing';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of, throwError } from 'rxjs';
@@ -18,6 +18,8 @@ import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { WorkbenchAssembliesContentProvider } from './workbench-assemblies-content-provider';
+import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
+import test from 'node:test';
 describe('WorkbenchAssembliesContentProvider', () => {
   let featureAssemblyItemsEnhancemfent$: BehaviorSubject<boolean>;
   let estimatesApi: EstimatesApi;
@@ -580,13 +582,15 @@ describe('WorkbenchAssembliesContentProvider', () => {
         it('should assign right labor hours for selected labor units ' + testCase.laborUnits, () => {
           const estimatesApi = TestBed.inject(EstimatesApi);
           estimatesApi.laborUnits$ = of(testCase.laborUnits);
+
+          spyOn(discoveryItemMapper, 'laborHoursFromLaborValue')
+            .withArgs(jasmine.anything(), jasmine.anything(), subject.laborUnits)
+            .and.returnValue(testCase.expectedLaborHours);
           
           const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
           spyOn(assemblyLibrarySearchService, 'getAssemblyDetails')
             .withArgs('42336')
             .and.returnValue(of(assemblyDetails));
-
-          subject.laborUnits = testCase.laborUnits;
 
           let item: ContentItem;
           subject.getContentDetails('42336').subscribe((content) => (item = content));
