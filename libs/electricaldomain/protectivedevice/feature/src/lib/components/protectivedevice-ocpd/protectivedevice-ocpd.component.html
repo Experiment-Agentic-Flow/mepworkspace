@@ -4,7 +4,7 @@
         <span class="common-toolbar-spacer"></span>
     </mat-toolbar>
 
-    @if (showProtectiveDevice()) {
+    @if (haveProtectiveDevice()) {
         <div class="common-item-content-area">
             <mep-electricaldomain-device header=""
                 [deviceType]="pdType"
@@ -23,7 +23,7 @@
 
     <div class="common-footer">
         <div class="common-footer-button-container">
-            @if (showProtectiveDevice()) {
+            @if (haveProtectiveDevice()) {
                 <button id="applyCableChanges" 
                     class="common-footer-button this-footer-button" 
                     (click)="saveCableProtection()"

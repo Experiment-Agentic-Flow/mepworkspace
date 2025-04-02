@@ -29,6 +29,7 @@ import { DesktopAccessTokenLoginGuard } from './guards/desktop-access-token-logi
 import { DesktopAccessTokenGuard } from './guards/desktop-access-token.guard';
 
 import { ProtectivedeviceOcpdComponent } from '../../../../libs/electricaldomain/protectivedevice/feature/src/lib/components/protectivedevice-ocpd/protectivedevice-ocpd.component';
+import { ProtectivedeviceAddonrcdComponent } from '../../../../libs/electricaldomain/protectivedevice/feature/src/lib/components/protectivedevice-addonrcd/protectivedevice-addonrcd.component';
 
 export const appRoutes: Route[] = [
   {
@@ -151,6 +152,11 @@ export const appRoutes: Route[] = [
   {
     path: 'pd/ocpd/:projectId/:ownerId/:locationId',
     component: ProtectivedeviceOcpdComponent,
+    canActivate: [DesktopAccessTokenGuard],
+  },
+  {
+    path: 'pd/addonrcd/:projectId/:ownerId/:locationId',
+    component: ProtectivedeviceAddonrcdComponent,
     canActivate: [DesktopAccessTokenGuard],
   },
   //This should always be the last entry in the Paths
