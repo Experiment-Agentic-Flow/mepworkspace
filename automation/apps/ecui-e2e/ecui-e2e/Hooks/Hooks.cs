@@ -52,7 +52,7 @@ namespace ecui_e2e.Hooks
         webDriverManager.StartWebDriver(scenarioRegionIndustry);
       }
 
-      var _estimatePage = new EstimatesPage(webDriverManager);
+      var _estimatePage = new EstimatesListPage(webDriverManager);
       var waitHelper = new WaitHelper(webDriverManager);
 
       if (!webDriverManager.IsWebDriverLoggedin(scenarioRegionIndustry))
