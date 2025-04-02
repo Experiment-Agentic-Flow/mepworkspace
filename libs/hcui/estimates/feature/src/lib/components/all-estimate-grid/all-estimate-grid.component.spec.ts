@@ -76,7 +76,8 @@ describe('HcuiAllEstimateGridComponent', () => {
     estimatesFacade.selectedEstimateProjectId$ = of(null);
     estimatesFacade.loaded$ = of(false);
     estimatesFacade.isInvalidMcaaToken = signal(false);
-    estimatesFacade.copyEstimateTakeoffStatus$ = EMPTY;
+    estimatesFacade.isOnCopyEstimateTakeoff = signal(false);
+    
 
     projectsApi = MockService(ProjectsApi, {
       resetSelectedProject: jest.fn(),
@@ -444,20 +445,28 @@ describe('HcuiAllEstimateGridComponent', () => {
       } as Estimate; 
 
       component.onCopyEstimateWithTakeoff(estimate);
-
-      expect(component.isBusy).toBe(true);
+      
       expect(estimatesFacade.selectEstimate).toHaveBeenCalledWith(estimate.id);
       expect(estimatesFacade.setIsOnCopyEstimateTakeoff).toHaveBeenCalledWith(true);
     });
   });
 
-  describe('copyEstimateTakeoffStatus$', () => {
-    it('should set isBusy to false when copyEstimateTakeoffStatus$ emits a value', () => {
-      estimatesFacade.copyEstimateTakeoffStatus$ = of({ type: '[Estimates] Copy Estimate With Takeoff Success' });
+  describe('isBusy', () => {
+    [
+      { isOnCopyEstimateWithTakeoff: false, isInvalidMcaaToken: false, expected: false },
+      { isOnCopyEstimateWithTakeoff: true, isInvalidMcaaToken: false, expected: true },
+      { isOnCopyEstimateWithTakeoff: false, isInvalidMcaaToken: true, expected: false },
+      { isOnCopyEstimateWithTakeoff: true, isInvalidMcaaToken: true, expected: false },
+    ].forEach((testCase) => {
+      it(`should set isBusy to ${testCase.expected} when 
+        isOnCopyEstimateWithTakeoff is on ${testCase.isOnCopyEstimateWithTakeoff} and isInvalidMcaaToken ${testCase.isInvalidMcaaToken}`, () => {
+        estimatesFacade.isOnCopyEstimateTakeoff = signal(testCase.isOnCopyEstimateWithTakeoff);
+        estimatesFacade.isInvalidMcaaToken = signal(testCase.isInvalidMcaaToken);
 
-      initComponent();
+        initComponent();
 
-      expect(component.isBusy).toBe(false);
+        expect(component.isBusy()).toBe(testCase.expected);
+      });
     });
   });
 

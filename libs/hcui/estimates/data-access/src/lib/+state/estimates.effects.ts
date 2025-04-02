@@ -35,6 +35,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../estimates-flags';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { Guid } from 'guid-typescript';
+import { EstimateToCreate } from '@hcworkspace/hcui/estimates/model';
 
 export const ngrxSignalr = {
   switchMapHubToAction,
@@ -97,16 +98,7 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
     this.actions$.pipe(
       ofType(HcuiEstimateActions.startCreateEstimate),
       withLatestFrom(this.authenticateApi.userId$, this.estimatesFacade.estimateToCreate$),
-      map(([_, userId, estimateToCreate]) => {
-        const hub = {
-          url: `${this.sagaHubUrl()}?userId=${userId}&transactionId=${estimateToCreate.transactionId}`,
-          hubName: this.hubName(),
-          automaticReconnect: true,
-        };
-
-        // this dispatches signalrHubUnstarted
-        return ngrxSignalr.createSignalRHub(hub);
-      })
+      map(([_, userId, estimateToCreate]) => this.createSignalRHubConfig(userId, estimateToCreate.transactionId))
     )
   );
 
@@ -307,51 +299,25 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       ofType(HcuiEstimateActions.setIsOnCopyEstimateTakeoff),
       filter((action) => action.isOnCopyEstimateTakeoff),
       withLatestFrom(this.authenticateApi.userId$),
-      switchMap(([_, userId]) => {
-        return this.estimatesFacade.selectedEstimate$.pipe(
+      switchMap(([_, userId]) =>
+        this.estimatesFacade.selectedEstimate$.pipe(
           first((selectedEstimate) => !!selectedEstimate),
-          map((selectedEstimate) =>
-            this.hcuiEstimateService.isValidMcaaToken(selectedEstimate)
-              ? HcuiEstimateActions.buildEstimateToCreateForCopy()
-              : HcuiEstimateActions.setIsInvalidMcaaToken({ invalid: true })
-          )
-        );
-      }),
+          map((selectedEstimate) => {
+            if (this.hcuiEstimateService.isValidMcaaToken(selectedEstimate)) {
+              const transactionId = Guid.create().toString();
+              const estimateToCreate = this.createEstimateToCopy(selectedEstimate, transactionId);
+              this.estimatesFacade.setEstimateToCreateForCopy(estimateToCreate);
+              return this.createSignalRHubConfig(userId, transactionId);
+            } else {
+              return HcuiEstimateActions.setIsInvalidMcaaToken({ invalid: true });
+            }
+          })
+        )
+      ),
       catchError((error) => {
+        //TODO: should be removed HON-31877
         console.error('Error getting selected estimate:', error);
         return of(HcuiEstimateActions.copyEstimateWithTakeoffFailed());
-      })
-    )
-  );
-
-  buildEstimateToCreateForCopy$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(HcuiEstimateActions.buildEstimateToCreateForCopy),
-      withLatestFrom(this.authenticateApi.userId$, this.estimatesFacade.selectedEstimate$),
-      switchMap(([_, userId, selectedEstimate]) => {
-        const transactionId = Guid.create().toString();
-
-        this.estimatesFacade.setEstimateToCreateForCopy({
-          transactionId: transactionId,
-          estimateViewModel: {
-            id: selectedEstimate.id,
-            name: selectedEstimate.name,
-            industry: selectedEstimate.industry,
-            region: selectedEstimate.region,
-          } as Estimate,
-          projectInfo: { projectName: selectedEstimate.projectName, projectId: selectedEstimate.projectId },
-          generateNewProject: false,
-          customerForest: `MepWbsCustomerForest_${this.applicationSettingsApi.applicationSettings().tenant}_${this.environmentType}`,
-          withTakeoff: true,
-        });
-
-        const hub = {
-          url: `${this.sagaHubUrl()}?userId=${userId}&transactionId=${transactionId}`,
-          hubName: this.hubName(),
-          automaticReconnect: true,
-        };
-
-        return of(ngrxSignalr.createSignalRHub(hub));
       })
     )
   );
@@ -420,4 +386,28 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       })
     )
   );
+
+  private createEstimateToCopy(selectedEstimate: Estimate, transactionId: string): EstimateToCreate {
+    return {
+      transactionId: transactionId,
+      estimateViewModel: {
+        id: selectedEstimate.id,
+        name: selectedEstimate.name,
+        industry: selectedEstimate.industry,
+        region: selectedEstimate.region,
+      } as Estimate,
+      projectInfo: { projectName: selectedEstimate.projectName, projectId: selectedEstimate.projectId },
+      generateNewProject: false,
+      customerForest: `MepWbsCustomerForest_${this.applicationSettingsApi.applicationSettings().tenant}_${this.environmentType}`,
+      withTakeoff: true,
+    };
+  }
+
+  private createSignalRHubConfig(userId: string, transactionId: string): HubAction {
+    return ngrxSignalr.createSignalRHub({
+      url: `${this.sagaHubUrl()}?userId=${userId}&transactionId=${transactionId}`,
+      hubName: this.hubName(),
+      automaticReconnect: true,
+    });
+  }
 }
