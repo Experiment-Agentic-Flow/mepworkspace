@@ -15,13 +15,12 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+     "executor": "@nx/jest:jest",
       "options": {
         "codeCoverage": true,
         "codeCoverageExclude": ["libs/analytics-portal/data-sharing/src/lib/mocks/mock-profiles-service.ts"],
-        "main": "libs/analytics-portal/data-sharing/src/test.ts",
         "tsConfig": "libs/analytics-portal/data-sharing/tsconfig.spec.json",
-        "karmaConfig": "libs/analytics-portal/data-sharing/karma.conf.js"
+        "jestConfig": "libs/analytics-portal/data-sharing/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/analytics-portal-data-sharing"]
     }

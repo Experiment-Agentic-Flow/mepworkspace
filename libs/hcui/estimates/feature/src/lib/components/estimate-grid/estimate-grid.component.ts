@@ -1,4 +1,4 @@
-import { Component, DestroyRef, Inject, OnDestroy, OnInit, computed, inject } from '@angular/core';
+import { Component, DestroyRef, OnDestroy, OnInit, computed, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
@@ -49,8 +49,11 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
   autoCreateEstimateMode = false;
   autoCreateBasePath = '';
   noValidGuidForQueryParamId = false;
-  invalidMcaaSnackbarConfig = null;
-  isBusy = false;
+  invalidMcaaSnackbarConfig = null;  
+  isBusy = computed(() => {
+    return this.estimatesFacade.isOnCopyEstimateTakeoff() && !this.estimatesFacade.isInvalidMcaaToken();
+  });
+
 
   isInvalidMcaaSnackbarVisible = computed(() => {
     const invalid = this.estimatesFacade.isInvalidMcaaToken();
@@ -68,7 +71,7 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
     private gridConfig: EstimateGridConfig,
     private estimatesFacade: HcuiEstimatesFacade,
     private route: ActivatedRoute,
-    private stateService: StateService,
+    private stateService: StateService
   ) {
     this.gridOptions = this.gridConfig.options;
 
@@ -120,10 +123,7 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
           this.onCreateEstimate();
         }
       });
-
-    this.estimatesFacade.copyEstimateTakeoffStatus$.pipe(takeUntilDestroyed()).subscribe((status) => {
-      this.isBusy = false;
-    });
+  
 
     this.invalidMcaaSnackbarConfig = {
       id: 'copyEstimateTakeoffInvalidMcaa',
@@ -223,10 +223,8 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
     this.estimatesFacade.setIsOnManageEstimate(false);
   }
 
-  onCopyEstimateWithTakeoff(estimate: EstimateInfo) {
-    this.isBusy = true;
-    this.estimatesFacade.selectEstimate(estimate.id); 
-    
+  onCopyEstimateWithTakeoff(estimate: EstimateInfo) {    
+    this.estimatesFacade.selectEstimate(estimate.id);
     this.estimatesFacade.setIsOnCopyEstimateTakeoff(true);
   }
 

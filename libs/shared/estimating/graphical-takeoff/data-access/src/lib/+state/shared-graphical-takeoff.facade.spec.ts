@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { ApplicationRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
@@ -668,7 +668,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
       expect(dispatchSpy).not.toHaveBeenCalledWith(
         SharedGraphicalTakeoffActions.setTakeoffInProgress({ takeoffInProgress: takeoff })
       );
-      await Promise.resolve();
+      await TestBed.inject(ApplicationRef).whenStable();
 
       expect(dispatchSpy).toHaveBeenCalledWith(
         SharedGraphicalTakeoffActions.setCanvasTool({ canvasTool: { name: AnnotationGroupType.lengthTakeoff } })
@@ -702,7 +702,7 @@ describe('SharedGraphicalTakeoffFacade', () => {
       expect(dispatchSpy).not.toHaveBeenCalledWith(
         SharedGraphicalTakeoffActions.setTakeoffInProgress({ takeoffInProgress: takeoff })
       );
-      await Promise.resolve();
+      await TestBed.inject(ApplicationRef).whenStable();
 
       expect(dispatchSpy).not.toHaveBeenCalledWith(
         SharedGraphicalTakeoffActions.setCanvasTool({ canvasTool: { name: AnnotationGroupType.lengthTakeoff } })
