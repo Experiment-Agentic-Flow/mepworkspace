@@ -1,0 +1,16 @@
+@import 'trimbleThemes/theme.scss';
+
+.item {
+    display: flex;
+    align-items: center; /* Align items vertically centered */
+    justify-content: space-between; /* Space between the text and icon */
+    padding: 10px 0; /* Add vertical padding for space between rows */
+    font-family: 'Open Sans';
+    font-weight: 400;
+    font-size: 12px;
+}
+  
+.selected-item {
+    font-weight: 700; /* Apply bold font weight to selected items */
+    font-family: 'Open Sans';
+}
