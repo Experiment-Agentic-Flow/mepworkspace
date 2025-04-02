@@ -308,7 +308,6 @@ describe('AppComponent', () => {
     fixture = TestBed.createComponent(AppComponent);
     component = fixture.componentInstance;
     component.menuWidths = ['256px', '52px'];
-    component.twine_2DTO = 'Twine_2DTO';
     component.activeEstimate = { id: 'Est-1', name: 'Estimate 1' } as MEPEstimateDto;
 
     const location = TestBed.inject(Location);
@@ -523,28 +522,29 @@ describe('AppComponent', () => {
 
     component.graphicalTakeoffMenuItems = [
       {
-        text: 'drawings.title',
+        text: '',
+        translocoKey: 'drawings.title',
         link: '/settings',
         icon: 'icon-settings.svg',
         selected: false,
         isSvgIcon: true,
-        featureName: 'Twine_2DTO',
+        featureName: component.featureNameTwine2DTO,
         id: 'left-nav-menu-item-settings',
       },
     ];
     component.featureMenuItems = [
       {
-        text: 'estimates.title',
+        text: '',
+        translocoKey: 'estimates.title',
         link: '/estimates',
         icon: 'folder_project',
         isSvgIcon: true,
         selected: false,
-        featureName: 'Twine_Estimate',
+        featureName: component.featureNameTwineEstimate,
         id: 'left-nav-menu-item-estimate',
       },
     ];
 
-    component.twine_Estimate = 'Twine_Estimate';
     component.estimateOpenedURL = '/estimates';
     await fixture.ngZone.run(() => router.navigate(['estimates']));
     fixture.detectChanges();
@@ -817,12 +817,13 @@ describe('AppComponent', () => {
     spyOn(component.knownWindowsList, 'filter').and.returnValue([]);
     component.featureMenuItems = [
       {
-        text: 'drawings.title',
+        text: '',
+        translocoKey: 'drawings.title',
         link: '/drawings',
         icon: 'icon-drawings.svg',
         isSvgIcon: true,
         selected: false,
-        featureName: component.twine_2DTO,
+        featureName: component.featureNameTwine2DTO,
         id: 'left-nav-menu-item-drawings',
       },
     ];
@@ -897,7 +898,7 @@ describe('AppComponent', () => {
     component.knownWindowsList = [];
     component.knownWindowsList.push(<any>{ id: 'a1', name: '2' });
     component.featureMenuItems = [];
-    component.featureMenuItems.push(<any>{ featureName: component.twine_2DTO, selected: true });
+    component.featureMenuItems.push(<any>{ featureName: component.featureNameTwine2DTO, selected: true });
 
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     const openingCanvasTabSpy = spyOn(estimatesFacade, 'openingCanvasTab');
@@ -913,7 +914,7 @@ describe('AppComponent', () => {
     component.knownWindowsList = [];
     component.knownWindowsList.push(<any>{ id: 'a1', name: '1' });
     component.featureMenuItems = [];
-    component.featureMenuItems.push(<any>{ featureName: component.twine_2DTO, selected: false });
+    component.featureMenuItems.push(<any>{ featureName: component.featureNameTwine2DTO, selected: false });
 
     const estimatesFacade = TestBed.inject(EstimatesFacade);
     const openingCanvasTabSpy = spyOn(estimatesFacade, 'openingCanvasTab');
