@@ -199,5 +199,17 @@ describe('formula', () => {
     val2.isProcedure = false;
     expect(val1.isSame(val2)).toBe(false);    
   });  
+
+  it('should isAutoFormulaId', () => {
+    expect(Formula.isAutoFormulaId(Formula.autoformulaIdPrefix)).toBe(true);
+    expect(Formula.isAutoFormulaId("not")).toBe(false);
+  });  
  
+  it('should isAutoFormula', () => {
+    const formula = new Formula();
+    formula.id = Formula.autoformulaIdPrefix;
+    
+    expect(Formula.isAutoFormula(formula)).toBe(true);
+  });  
+
 });
