@@ -1,14 +1,6 @@
 import { Injectable } from '@angular/core';
-import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { StateService } from '@hcworkspace/shared/estimating/drawings/feature';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { Estimate, PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
-import { ExportService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { Observable, of } from 'rxjs';
+import { Observable } from 'rxjs';
 import { ROUTE_PATHS } from '../app.constants';
 import { LivecountConnectLicenseService } from './livecount-connect-license.service';
 
@@ -18,57 +10,14 @@ export class SharedDrawingsStateService extends StateService {
   documentManagerRouteLink = `/${ROUTE_PATHS.ATTACHMENTS}`;
 
   constructor(
-    private annotationsFacade: AnnotationsFacade,
-    private estimatesFacade: EstimatesFacade,
-    private exportService: ExportService,
-    private mepAuthenticateFacade: MepAuthenticateFacade,
-    private projectsFacade: ProjectsFacade,
     private livecountConnectLicenseService: LivecountConnectLicenseService
   ) {
     super();
     this.enableTrimbleConnectProjects$ = this.livecountConnectLicenseService.enableTrimbleConnectProjects$;
   }
 
-  canDeleteDrawing(id: string): Observable<boolean> {
-    // TODO: the takeoffService will be injected on Graphical takeoff component
-    //return this.takeoffService.getAllTakeoffRecordsByDrawingId(id).pipe(map(takeoff => takeoff.auditList.length < 1));
-    return of(false);
-  }
-
-  updateAnnotationsScale(drawingId: string, scaleMultiplierRatio: number) {
-    this.annotationsFacade.updateAnnotationsScale(drawingId, scaleMultiplierRatio);
-  }
-
   updateEstimateItemsScale(_drawingId: string, _scaleMultiplierRatio: number) {
     // updateEstimateItemsScale is not implemented in LiveCount;
     // Accubid/CM will be notified of changes as a result of annotations being saved
-  }
-
-  clearSession() {
-    this.mepAuthenticateFacade.clearSession();
-  }
-
-  exportDrawings(drawingIds: string[], estimateName: string): Promise<void> {
-    return this.exportService.exportDrawings(drawingIds, estimateName);
-  }
-
-  saveEstimate(estimate: Estimate) {
-    this.estimatesFacade.editEstimate(estimate);
-  }
-
-  selectEstimate(id: string) {
-    this.estimatesFacade.selectEstimate(id);
-  }
-
-  selectPhysicalDrawing(drawingId: string) {
-    this.estimatesFacade.selectPhysicalDrawing(drawingId);
-  }
-
-  getProject(projectId: string) {
-    this.projectsFacade.getProject(projectId);
-  }
-
-  getFilesAndFolders() {
-    this.projectsFacade.getFilesAndFolders();
   }
 }

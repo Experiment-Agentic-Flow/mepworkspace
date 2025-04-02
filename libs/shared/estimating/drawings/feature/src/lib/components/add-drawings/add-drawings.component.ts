@@ -107,7 +107,7 @@ export class AddDrawingsComponent implements OnDestroy {
     });
 
     this.projectsApi.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
-      this.stateService.getFilesAndFolders();
+      this.projectsApi.getFilesAndFolders();
       this.rootFolderId = selectedProject?.rootId;
     });
   }

@@ -254,6 +254,8 @@ export abstract class SharedGraphicalTakeoffApi {
    * panel, otherwise it will close any open panel.
    */
   abstract closeRightCanvasPanel(idOfPanelToClose?: string): void;
+
+  abstract exportDrawings(drawingIds: string[], estimateName: string): Promise<void>;
 }
 
 /**

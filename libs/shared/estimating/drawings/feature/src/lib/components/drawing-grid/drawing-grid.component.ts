@@ -37,6 +37,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../drawings-flags';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 export const AUTOCOUNT_AI_DETECTION_POLL_INTERVAL_MS = 4000;
 
@@ -153,7 +154,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     private authenticateApi: AuthenticateApi,
     private featureFlagsApi: FeatureFlagsApi,
     private readonly projectsApi: ProjectsApi,
-    
+    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi
   ) {
 
     this.estimatesApi.selectedEstimate$.pipe(takeUntil(this.unsubscribe$)).subscribe((estimate) => {
@@ -794,7 +795,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     const selectedDigitalDrawingIds = selectedDigitalDrawings.map((drawing) => drawing.id);
 
     this.isExportInProgress$.next(true);
-    this.stateService
+    this.sharedGraphicalTakeoffApi
       .exportDrawings(selectedDigitalDrawingIds, this.selectedEstimateName)
       .catch((err) => {
         console.error(err);
