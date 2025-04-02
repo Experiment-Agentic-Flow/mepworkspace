@@ -51,6 +51,8 @@
     },
     "load": {},
     "device": {
-        "visible": false
+        "switch": {
+            "visible": false
+        }
     }
 }
