@@ -31,7 +31,6 @@ import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { EstimateToCreate } from '@hcworkspace/hcui/estimates/model';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { Guid } from 'guid-typescript';
-import { DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 
 describe('HcuiEstimatesEffects', () => {
   let actions$;
