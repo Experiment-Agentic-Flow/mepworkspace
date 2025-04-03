@@ -28,6 +28,7 @@ import { PageNotFoundComponent } from 'electricaldomain/common/components/page-n
 import { SingleLineDiagramComponent } from 'libs/electricaldomain/singlelinediagram/feature/src/lib/components/singlelinediagram/singlelinediagram.component';
 import { ProtectivedeviceOcpdComponent } from 'libs/electricaldomain/protectivedevice/feature/src/lib/components/protectivedevice-ocpd/protectivedevice-ocpd.component';
 import { ProtectivedeviceAddonrcdComponent } from 'libs/electricaldomain/protectivedevice/feature/src/lib/components/protectivedevice-addonrcd/protectivedevice-addonrcd.component';
+import { ProtectivedeviceAddonafddComponent } from 'libs/electricaldomain/protectivedevice/feature/src/lib/components/protectivedevice-addonafdd/protectivedevice-addonafdd.component';
 
 import { DesktopAccessTokenLoginGuard } from './guards/desktop-access-token-login.guard';
 import { DesktopAccessTokenGuard } from './guards/desktop-access-token.guard';
@@ -158,6 +159,11 @@ export const appRoutes: Route[] = [
   {
     path: 'pd/addonrcd/:projectId/:ownerId/:locationId',
     component: ProtectivedeviceAddonrcdComponent,
+    canActivate: [DesktopAccessTokenGuard],
+  },
+  {
+    path: 'pd/addonafdd/:projectId/:ownerId/:locationId',
+    component: ProtectivedeviceAddonafddComponent,
     canActivate: [DesktopAccessTokenGuard],
   },
   //This should always be the last entry in the Paths
