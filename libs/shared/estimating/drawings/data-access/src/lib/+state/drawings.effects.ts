@@ -325,7 +325,7 @@ export class DrawingsEffects implements OnInitEffects {
         return this.drawingService.updateDrawingNumberText(drawingId, newNumberText).pipe(
           map(() => editDrawingNumberTextSuccess()),
           catchError(() => {
-            this.toastService.error(this.translocoService.translate('drawings.editDrawingNumberTextUpdateError', {
+            this.toastService.error(this.translocoService.translate('drawingsFeature.drawings.editDrawingNumberTextUpdateError', {
               numberText: newNumberText,
             }));
             return of(editDrawingNumberTextError({ drawingId, oldNumberText }));
@@ -343,7 +343,7 @@ export class DrawingsEffects implements OnInitEffects {
           map(() => editDrawingVersionTextSuccess()),
           catchError(() => {
             this.toastService.error(
-              this.translocoService.translate('drawings.editDrawingVersionTextUpdateError', {
+              this.translocoService.translate('drawingsFeature.drawings.editDrawingVersionTextUpdateError', {
                 versionText: newVersionText,
               })
             );
@@ -362,7 +362,7 @@ export class DrawingsEffects implements OnInitEffects {
           map(() => setScaleDetectionVerifiedSuccess()),
           catchError(() => {
             this.toastService.error(
-              this.translocoService.translate('drawingAiScale.editDrawingAIScaleDetectionFailed')
+              this.translocoService.translate('drawingsFeature.drawingAiScale.editDrawingAIScaleDetectionFailed')
             );
             return of(setScaleDetectionVerifiedError());
           })

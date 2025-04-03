@@ -27,6 +27,8 @@
     "conversionsFailed": "conversions failed",
     "drawingsFailedConversion": "drawings failed conversion.",
     "drawingsFailedConversionPopover": "These drawings failed converting",
+    "editDrawingNumberTextUpdateError": "Failed to update the drawing number to {{numberText}}",
+    "editDrawingVersionTextUpdateError": "Failed to update the drawing version text to {{versionText}}",
     "dismiss": "Dismiss"
   },
   "takeoff": {

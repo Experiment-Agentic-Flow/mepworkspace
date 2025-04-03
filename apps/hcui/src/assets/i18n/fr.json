@@ -295,8 +295,6 @@
     "convertDrawing": "Erreur lors du traitement du dessin",
     "deleteDrawingError": "Erreur lors de la suppression du dessin:",
     "editDrawingName": "Erreur lors de la mise à jour de l'état du dessin en ",
-    "editDrawingVersionTextUpdateError": "Failed to update the drawing version text to {{versionText}}",
-    "editDrawingNumberTextUpdateError": "Erreur lors de la mise à jour du numéro du dessin en {{numberText}}",
     "editDrawingOrder": "Erreur lors de la mise à jour du dessin",
     "editDrawingScale": "Erreur lors de la mise à jour de l'échelle du dessin en ",
     "editDrawingRotation": "Erreur de la mise à jour de la rotation du dessin en ",

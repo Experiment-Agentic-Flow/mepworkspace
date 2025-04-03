@@ -295,8 +295,6 @@
     "convertDrawing": "Fehler beim Verarbeiten der Zeichnung",
     "deleteDrawingError": "Fehler beim Löschen der Zeichnung:",
     "editDrawingName": "Fehler beim Aktualisieren des Zeichnungsnamens auf ",
-    "editDrawingNumberTextUpdateError": "Fehler beim Aktualisieren des Zeichnungsnamens auf {{numberText}}",
-    "editDrawingVersionTextUpdateError": "Fehler beim Aktualisieren des Zeichnungsnamens auf {{versionText}}",
     "editDrawingOrder": "Fehler beim Aktualisieren der Zeichnungsreihenfolge",
     "editDrawingScale": "Fehler beim Aktualisieren des Zeichnungsmasstabs auf ",
     "editDrawingRotation": "Fehler beim Aktualisieren der Zeichnungsdrehung auf ",

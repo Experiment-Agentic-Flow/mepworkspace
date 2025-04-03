@@ -43,8 +43,6 @@
     "drawingExportSuccess": "De tekening is succesvol gedownload.",
     "saveDrawingOverlaySuccess": "Overlay is succesvol opgeslagen",
     "saveDrawingOverlayError": "Overlay is niet opgeslagen",
-    "editDrawingNumberTextUpdateError": "Tekeningnummer kon niet worden bijgewerkt naar {{numberText}}",
-    "editDrawingVersionTextUpdateError": "Tekeningversie niet bijgewerkt naar {{versionText}}",
     "deleteDrawingOverlaySuccess": "Overlay is succesvol verwijderd",
     "deleteDrawingOverlayError": "Overlay is niet verwijderd"
   },
