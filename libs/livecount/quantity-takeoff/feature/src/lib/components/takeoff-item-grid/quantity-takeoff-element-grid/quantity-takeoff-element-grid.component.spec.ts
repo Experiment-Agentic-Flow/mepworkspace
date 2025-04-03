@@ -157,6 +157,9 @@ describe('TakeoffElementGridComponent', () => {
         getScrollable: jest.fn(() => ({
           scrollTo: jest.fn(),
         })),
+        updateDimensions: jest.fn(),
+        beginUpdate: jest.fn(),
+        endUpdate: jest.fn(),
       },
       dataSource: new DataSource({
         store: new ArrayStore({
@@ -165,24 +168,6 @@ describe('TakeoffElementGridComponent', () => {
         }),
       }),
     };
-
-    component.gridState = {
-      columns: [
-        {
-          visibleIndex: 2,
-          dataField: 'itemType',
-          name: 'itemType',
-          dataType: 'string',
-          visible: true,
-          fixed: true,
-          visibleWidth: undefined,
-        },
-      ],
-      filterValue: null,
-      pageIndex: 0,
-      pageSize: 50,
-      searchText: '',
-    } as any;
   }
 
   it('should create', () => {
@@ -521,56 +506,6 @@ describe('TakeoffElementGridComponent', () => {
     });
   });
 
-  it('should set the grid state', () => {
-    createComponent();
-    component.gridState = {
-      columns: [
-        {
-          visibleIndex: 2,
-          dataField: 'itemType',
-          name: 'itemType',
-          dataType: 'string',
-          visible: true,
-          fixed: true,
-          visibleWidth: undefined,
-        },
-      ],
-      filterValue: null,
-      pageIndex: 0,
-      pageSize: 50,
-      searchText: '',
-    } as any;
-
-    component.ngOnChanges({ gridState: { currentValue: component.gridState, previousValue: null } });
-    expect(component.gridState).toEqual(component.gridState);
-    expect(component.elementGrid.dxGrid.instance.state).toHaveBeenCalledWith(component.gridState);
-  });
-
-  it('should set the grid state if visibleWidth is auto', () => {
-    createComponent();
-    component.gridState = {
-      columns: [
-        {
-          visibleIndex: 2,
-          dataField: 'itemType',
-          name: 'itemType',
-          dataType: 'string',
-          visible: true,
-          fixed: true,
-          width: '30px',
-          visibleWidth: 'auto',
-        },
-      ],
-      filterValue: null,
-      pageIndex: 0,
-      pageSize: 50,
-      searchText: '',
-    } as any;
-    component.ngOnChanges({ gridState: { currentValue: component.gridState, previousValue: null } });
-    expect(component.gridState).toEqual(component.gridState);
-    expect(component.elementGrid.dxGrid.instance.state).toHaveBeenCalledWith(component.gridState);
-  });
-
   describe('scrollLeft', () => {
     it('grid should scroll according to the master grid scroll', () => {
       createComponent();
@@ -587,5 +522,78 @@ describe('TakeoffElementGridComponent', () => {
     });
 
 
+  });
+
+  describe('onChanges', () => {
+    const mockGridState = {
+      columns: [
+        { dataField: 'column1', visibleWidth: 'auto', width: 100, visibleIndex: 0, visible: true },
+      ],
+    };
+    let changes = {
+      gridState: {
+        currentValue: mockGridState,
+        previousValue: null,
+        firstChange: true,
+        isFirstChange: () => true,
+      },
+    };
+    it('should call updateDimensions and setGridState when gridState changes', () => {
+      createComponent();
+      const updateDimensionsSpy = jest.spyOn(component.elementGrid.dxGrid.instance, 'updateDimensions');
+      const setGridStateSpy = jest.spyOn(component as any, 'setGridState');
+  
+      component.ngOnChanges(changes);
+  
+      expect(updateDimensionsSpy).toHaveBeenCalled();
+      expect(setGridStateSpy).toHaveBeenCalled();
+    });
+
+    it('should not call setGridState if gridState has not changed', () => {
+      createComponent();
+      const setGridStateSpy = jest.spyOn(component as any, 'setGridState');
+      component['_gridState'] = mockGridState;
+      changes.gridState.previousValue = mockGridState;
+  
+      component.ngOnChanges(changes);
+  
+      expect(setGridStateSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('setGridState', () => {
+    it('should update grid column options in setGridState', () => {
+      createComponent();
+      component.gridState = {
+        columns: [
+          {
+            dataField: 'column1',
+            visibleWidth: 'auto',
+            width: 100,
+            visibleIndex: 0,
+            visible: true,
+          },
+          {
+            dataField: 'column2',
+            visibleWidth: 200,
+            visible: false,
+          },
+        ],
+      };
+      const beginUpdateSpy = jest.spyOn(component.elementGrid.dxGrid.instance, 'beginUpdate');
+      const endUpdateSpy = jest.spyOn(component.elementGrid.dxGrid.instance, 'endUpdate');
+      const columnOptionSpy = jest.spyOn(component.elementGrid.dxGrid.instance, 'columnOption');
+  
+      component.ngOnChanges({ gridState: { currentValue: component.gridState, previousValue: null } });
+  
+      expect(beginUpdateSpy).toHaveBeenCalled();
+      expect(endUpdateSpy).toHaveBeenCalled();
+      expect(columnOptionSpy).toHaveBeenCalledWith('column1', 'width', 100);
+      expect(columnOptionSpy).toHaveBeenCalledWith('column1', 'visibleIndex', 0);
+      expect(columnOptionSpy).toHaveBeenCalledWith('column1', 'visible', true);
+      expect(columnOptionSpy).toHaveBeenCalledWith('column2', 'width', 200);
+      expect(columnOptionSpy).toHaveBeenCalledWith('column2', 'visibleIndex', 1);
+      expect(columnOptionSpy).toHaveBeenCalledWith('column2', 'visible', false);
+    });
   });
 });
