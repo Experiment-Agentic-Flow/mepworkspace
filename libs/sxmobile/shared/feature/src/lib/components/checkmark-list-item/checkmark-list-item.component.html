@@ -1,6 +1,5 @@
 <div
   (click)="onItemSelect()"
-  [class.selected]="item === selectedItem"
   class="item"
   [ngClass]="{'selected-item': item === selectedItem}">
   <div>{{ displayText }}</div>
