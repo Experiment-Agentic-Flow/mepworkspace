@@ -43,5 +43,9 @@
     "overrideButtons": {
         "auto": "Auto",
         "manual": "Manual"
+    },
+    "applyButton": {
+        "applyText": "Apply",
+        "applyingText": "Applying"
     }
 }
