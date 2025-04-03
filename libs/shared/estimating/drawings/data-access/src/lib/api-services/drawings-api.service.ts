@@ -9,7 +9,7 @@ import {
   TransformMatrix,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { BehaviorSubject, Observable, switchMap } from 'rxjs';
+import { Observable, Subject, switchMap } from 'rxjs';
 import { DrawingsFacade } from '../+state/drawings.facade';
 import { DrawingsService } from '../services/drawings.service';
 import { TrimbleConversionPageReviewer } from '../services/trimble-conversion.page-reviewer';
@@ -37,8 +37,8 @@ export class DrawingsApiService implements DrawingsApi {
   readonly drawingsRealigned$ = this.drawingsFacade.drawingsRealigned$;
   readonly isReviewingPages$ = this.trimbleConversionPageReviewer.reviewingPage$;
 
-  private scaleChangeRequestedSubject = new BehaviorSubject<{
-    changeScaleRequest: { scale: Scale; drawing: Drawing; scaleMultiplier: number }}>(null);
+  private scaleChangeRequestedSubject = new Subject<{
+    changeScaleRequest: { scale: Scale; drawing: Drawing; scaleMultiplier: number }}>();
   readonly scaleChangeRequested$ = this.scaleChangeRequestedSubject.asObservable();
 
   constructor(
