@@ -72,7 +72,7 @@ describe('WbsItemsContainerComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(WbsItemsContainerComponent);
     component = fixture.componentInstance;
-    component.setWbsItemRow = new EditingWbsRow(wbsHierarchy.wbsTypes[0].wbsItems[0]);
+    component.wbsItemRow = new EditingWbsRow(wbsHierarchy.wbsTypes[0].wbsItems[0]);
     fixture.detectChanges();
   });
 
@@ -80,7 +80,7 @@ describe('WbsItemsContainerComponent', () => {
     expect(component).toBeTruthy();
 
     // else part for code coverage
-    component.setWbsItemRow = null;
+    component.wbsItemRow = null;
   });
 
   it('should emit loader status for checking wbs in use', () => {

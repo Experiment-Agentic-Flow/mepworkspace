@@ -441,6 +441,7 @@ describe('WbsItemsRowComponent', () => {
     component.moreClicked(MoreKeys.Duplicate);
     component.wbsRow.wbs = new WbsItem();
     component.wbsRow.wbs.id = '1';
+    component.wbsRow.wbs.wbsType = new WbsType();
 
     component.wbsTypeClient = WbsTypeClients.system;
 
@@ -852,6 +853,7 @@ describe('WbsItemsRowComponent', () => {
     component.deleteWbsItemId = component.wbsRow.wbs.id;
 
     const wbs = new EditingWbsRow(new WbsItem());
+    wbs.wbs.wbsType = new WbsType();    
     wbs.nameLogic.setInitialValue('wbs1');
     component.parentWbsRows = new Array();
     component.parentWbsRows.push(wbs);
