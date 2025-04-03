@@ -14,6 +14,7 @@ import { take } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { PreviousDrawingsGridConfig } from './configuration/previous-drawings-grid.config';
 import { PreviousDrawingsComponent } from './previous-drawings.component';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 validateDevExtremeLicense();
 
@@ -22,7 +23,7 @@ describe('PreviousDrawingsComponent', () => {
   let fixture: ComponentFixture<PreviousDrawingsComponent>;
   let drawingsFacade: DrawingsFacade;
   let toastService: MepToastService;
-  let stateService: StateService;
+  let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
 
   const previousDrawingsGridConfigMock = {
     getGridOptions() {
@@ -88,21 +89,13 @@ describe('PreviousDrawingsComponent', () => {
       currentActiveAndInactiveDrawings$: EMPTY,
     });
 
-    stateService = MockService(StateService, {
-      userId$: EMPTY,
-      selectedEstimate$: EMPTY,
-      accessToken$: EMPTY,
-      selectedProject$: EMPTY,
-      enableTrimbleConnectProjects$: EMPTY,
-      updateAnnotationsScale() {},
-      updateEstimateItemsScale() {},
-      clearSession() {},
+    sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
       exportDrawings() {
         return Promise.resolve();
       },
     });
-    spyOnAllFunctions(stateService);
-    (stateService.exportDrawings as jest.Mock).mockReturnValue(Promise.resolve());
+    spyOnAllFunctions(sharedGraphicalTakeoffApi);
+    (sharedGraphicalTakeoffApi.exportDrawings as jest.Mock).mockReturnValue(Promise.resolve());
 
     toastService = MockService(MepToastService);
     spyOnAllFunctions(toastService);
@@ -129,7 +122,7 @@ describe('PreviousDrawingsComponent', () => {
         { provide: PreviousDrawingsGridConfig, useFactory: () => previousDrawingsGridConfigMock },
         { provide: TranslocoService },
         { provide: MepToastService, useValue: toastService },
-        { provide: StateService, useFactory: () => stateService },
+        { provide: SharedGraphicalTakeoffApi, useFactory: () => sharedGraphicalTakeoffApi },
       ],
     }).compileComponents();
   });
@@ -533,7 +526,7 @@ describe('PreviousDrawingsComponent', () => {
       component.downloadPreviousVersion(cellData);
       fixture.detectChanges();
       tick(100);
-      expect(stateService.exportDrawings).toHaveBeenCalledWith(['drawing-1'], 'drawing name');
+      expect(sharedGraphicalTakeoffApi.exportDrawings).toHaveBeenCalledWith(['drawing-1'], 'drawing name');
     }));
 
     it('should keep track of export in progress', fakeAsync(() => {
@@ -541,7 +534,7 @@ describe('PreviousDrawingsComponent', () => {
       const promise = new Promise<void>((resolve) => {
         resolvePromise = resolve;
       });
-      (stateService.exportDrawings as jest.Mock).mockImplementation(() => promise);
+      (sharedGraphicalTakeoffApi.exportDrawings as jest.Mock).mockImplementation(() => promise);
       drawingsFacade.busy$ = of(false);
 
       createComponent();
@@ -576,7 +569,7 @@ describe('PreviousDrawingsComponent', () => {
     }));
 
     it('should log error and reset progress', (done) => {
-      (stateService.exportDrawings as jest.Mock).mockImplementation(() => Promise.reject());
+      (sharedGraphicalTakeoffApi.exportDrawings as jest.Mock).mockImplementation(() => Promise.reject());
       createComponent();
 
       const cellData = {

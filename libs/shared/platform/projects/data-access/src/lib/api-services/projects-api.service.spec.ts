@@ -21,6 +21,7 @@ describe('ProjectsApiService', () => {
     projectsFacade = MockService(ProjectsFacade,
       {
         selectedProject$: of(<any>{id: 'testId'}),
+        filesAndFolders$: of(<any>{id: 'F1'}),
       } 
     );
 
@@ -63,6 +64,15 @@ describe('ProjectsApiService', () => {
     });
   });
 
+  describe('filesAndFolders$', () => {
+    it('should return the filesAndFolders from the projects facade', (done) => {
+      projectsApiService.filesAndFolders$.subscribe((result) => {
+        expect(result).toEqual({id: 'F1'});
+        done();
+      });
+    });
+  });
+
   describe('permissionDeniedProjectsIds$', () => {
     it('should provide the current state for permissionDeniedProjectsIds', (done) => {
       const permissionDeniedProjectsIds = ['id1', 'id2'];
@@ -72,6 +82,17 @@ describe('ProjectsApiService', () => {
         expect(result).toEqual(permissionDeniedProjectsIds);
         done();
       });
+    });
+  });
+
+  describe('getFilesAndFolders', () => {
+    it('should call getFilesAndFolders on the projects facade', () => {
+      const projectsFacade = TestBed.inject(ProjectsFacade);
+      jest.spyOn(projectsFacade, 'getFilesAndFolders').mockImplementation(() => {});
+      
+      projectsApiService.getFilesAndFolders();
+
+      expect(projectsFacade.getFilesAndFolders).toHaveBeenCalled();
     });
   });
 
