@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Inject, Injectable } from '@angular/core';
 import { DocumentToConvert, DrawingsSelectionOptions } from '@hcworkspace/shared/estimating/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
@@ -16,7 +16,6 @@ import {
   tap,
   withLatestFrom,
 } from 'rxjs/operators';
-import { StateService } from '../application-services/state.service';
 import { DrawingsService } from '../services/drawings.service';
 import { NotificationsDotnetCoreService } from '../services/notifications-dotnet-core.service';
 import { TrimbleConversionPageReviewer } from '../services/trimble-conversion.page-reviewer';
@@ -113,17 +112,20 @@ import {
   updateDrawingOverlaySuccess,
 } from './drawings.actions';
 import { DrawingsFacade } from './drawings.facade';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 
 @Injectable({
   providedIn: 'root',
 })
 export class DrawingsEffects implements OnInitEffects {
   constructor(
+    @Inject(SHARED_ESTIMATING_DRAWINGS_CONFIG) private config,
     private actions$: Actions,
     private drawingFacade: DrawingsFacade,
     private drawingService: DrawingsService,
+    private estimatesApi: EstimatesApi,
     private notificationsDotnetCoreService: NotificationsDotnetCoreService,
-    private stateService: StateService,
     private store: Store<any>,
     private toastService: ToastService,
     private translocoService: TranslocoService,
@@ -134,7 +136,7 @@ export class DrawingsEffects implements OnInitEffects {
   loadDrawings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(loadDrawings, refreshDrawings),
-      withLatestFrom(this.stateService.isNoDrawingRequired$),
+      withLatestFrom(this.config.isNoDrawingRequired$),
       switchMap(([action, isNoDrawingRequired]) =>
         this.drawingService.getDrawingsForEstimate(action.estimateId).pipe(
           map((drawings) => {
@@ -243,7 +245,7 @@ export class DrawingsEffects implements OnInitEffects {
   drawingCreated$ = createEffect(() =>
     this.actions$.pipe(
       ofType(drawingCreated),
-      withLatestFrom(this.stateService.selectedEstimateId$),
+      withLatestFrom(this.estimatesApi.selectedEstimateId$),
       mergeMap(([action, selectedEstimateId]) => {
         const result: (ReturnType<typeof lowPriorityRefreshDrawings> | ReturnType<typeof convertDrawingSuccess>)[] = [];
         if (selectedEstimateId === action.estimateId) {
@@ -295,7 +297,7 @@ export class DrawingsEffects implements OnInitEffects {
   loadAfterDeleteDrawings$ = createEffect(() =>
     this.actions$.pipe(
       ofType(deleteDrawingSuccess, deleteDrawingsSuccess, deleteDrawingsError),
-      withLatestFrom(this.stateService.selectedEstimateId$),
+      withLatestFrom(this.estimatesApi.selectedEstimateId$),
       map(([_action, selectedEstimateId]) => loadDrawings({ estimateId: selectedEstimateId }))
     )
   );
@@ -512,7 +514,7 @@ export class DrawingsEffects implements OnInitEffects {
   restoreDrawingSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(restoreDrawingSuccess),
-      withLatestFrom(this.stateService.selectedEstimateId$),
+      withLatestFrom(this.estimatesApi.selectedEstimateId$),
       map(([_action, selectedEstimateId]) => {
         return refreshDrawings({ estimateId: selectedEstimateId });
       })
@@ -755,7 +757,7 @@ export class DrawingsEffects implements OnInitEffects {
       });
 
       this.notificationsDotnetCoreService.drawingDetectedScaleSet$
-        .pipe(withLatestFrom(this.stateService.selectedEstimateId$))
+        .pipe(withLatestFrom(this.estimatesApi.selectedEstimateId$))
         .subscribe(([args, selectedEstimateId]) => {
           if (selectedEstimateId === args.estimateId) {
             // refresh drawings - don't implemented refresh drawing because it is possible to received multiple drawingDetectedScaleSet events

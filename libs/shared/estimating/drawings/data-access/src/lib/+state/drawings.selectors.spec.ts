@@ -1,4 +1,3 @@
-import { TestBed } from '@angular/core/testing';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import {
   ConnectFileOrFolderItem,
@@ -8,10 +7,7 @@ import {
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { PROJECTS_FEATURE_KEY, ProjectsState } from '@hcworkspace/shared/platform/projects/data-access';
 import { ProjectResponse, ProjectStatus } from '@hcworkspace/shared/platform/projects/model';
-import { MockService } from 'ng-mocks';
-import { of } from 'rxjs';
 import { FSObject } from 'trimble-connect-sdk';
-import { StateService } from '../application-services/state.service';
 import { DRAWINGS_FEATURE_KEY, DrawingsState } from './drawings.reducer';
 import { drawingsQuery } from './drawings.selectors';
 
@@ -55,13 +51,6 @@ describe('Drawings Selectors', () => {
   };
 
   beforeEach(() => {
-    const stateService = MockService(StateService);
-    stateService.selectedEstimateId$ = of('estimate-id');
-
-    TestBed.configureTestingModule({
-      providers: [{ provide: StateService, useFactory: () => stateService }],
-    });
-
     storeState = {
       [DRAWINGS_FEATURE_KEY]: {
         drawingsList: [
