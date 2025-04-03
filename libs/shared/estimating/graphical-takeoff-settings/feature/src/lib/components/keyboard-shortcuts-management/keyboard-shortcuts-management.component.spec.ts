@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
 import { KEY_BINDING_ACTION, KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -14,6 +15,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
   let fixture: ComponentFixture<KeyboardShortcutsManagementComponent>;
   let featureFlagsApi: FeatureFlagsApi;
   let stateService: StateService;
+  let sharedGraphicalTakeoffSettingsFacade: SharedGraphicalTakeoffSettingsFacade;
 
   beforeEach(async () => {
     featureFlagsApi = MockService(FeatureFlagsApi, {
@@ -21,9 +23,11 @@ describe('KeyboardShortcutsManagementComponent', () => {
     });
 
     stateService = MockService(StateService, {
-      userSettings$: EMPTY,
-      defaultKeyboardShortcuts$: EMPTY,
       enableAddersElevationFeature$: EMPTY,
+    });
+
+    sharedGraphicalTakeoffSettingsFacade  = MockService(SharedGraphicalTakeoffSettingsFacade, {
+      graphicalTakeoffSettings$: EMPTY,
     });
 
     await TestBed.configureTestingModule({
@@ -42,6 +46,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
       providers: [
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: StateService, useValue: stateService },
+        { provide: SharedGraphicalTakeoffSettingsFacade, useValue: sharedGraphicalTakeoffSettingsFacade },
       ],
     }).compileComponents();
   });
@@ -70,7 +75,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
       const serverKeyboardShortcuts = {
         ['length']: 'l',
       } as KeyboardShortcuts;
-      stateService.userSettings$ = of({
+      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: serverKeyboardShortcuts,
       });
 
@@ -122,7 +127,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
       const serverKeyboardShortcuts = {
         ['length']: 'l',
       } as KeyboardShortcuts;
-      stateService.userSettings$ = of({
+      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: serverKeyboardShortcuts,
       });
 
@@ -172,7 +177,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
       const serverKeyboardShortcuts = {
         ['length']: 'l',
       } as KeyboardShortcuts;
-      stateService.userSettings$ = of({
+      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: serverKeyboardShortcuts,
       });
 
@@ -222,7 +227,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
       const serverKeyboardShortcuts = {
         ['length']: 'l',
       } as KeyboardShortcuts;
-      stateService.userSettings$ = of({
+      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: serverKeyboardShortcuts,
       });
 
@@ -307,7 +312,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
         const serverKeyboardShortcuts = {
           [keybindingLabel]: 'l',
         } as KeyboardShortcuts;
-        stateService.userSettings$ = of({
+        sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
           keyboardShortcuts: serverKeyboardShortcuts,
         });
         const keyboardEvent = {
@@ -353,7 +358,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
         [KEY_BINDING_ACTION.toggleAddersAndElevations]: 'w',
         [KEY_BINDING_ACTION.renameDrawing]: 'x',
       };
-      stateService.userSettings$ = of({
+      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: serverKeyboardShortcuts,
       });
 
@@ -392,7 +397,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
         [KEY_BINDING_ACTION.toggleAddersAndElevations]: 'w',
         [KEY_BINDING_ACTION.renameDrawing]: 'x',
       } as KeyboardShortcuts;
-      stateService.userSettings$ = of({
+      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: serverKeyboardShortcuts,
       });
 
@@ -434,7 +439,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
         [KEY_BINDING_ACTION.toggleAddersAndElevations]: 'w',
         [KEY_BINDING_ACTION.renameDrawing]: 'x',
       } as KeyboardShortcuts;
-      stateService.userSettings$ = of({
+      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: serverKeyboardShortcuts,
       });
 
@@ -469,7 +474,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
         [KEY_BINDING_ACTION.toggleAddersAndElevations]: 'w',
         [KEY_BINDING_ACTION.renameDrawing]: 'x',
       } as KeyboardShortcuts;
-      stateService.userSettings$ = of({
+      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: keyboardShortcuts,
       });
 
@@ -506,7 +511,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
         [KEY_BINDING_ACTION.toggleAddersAndElevations]: 'w',
         [KEY_BINDING_ACTION.renameDrawing]: 'x',
       } as KeyboardShortcuts;
-      stateService.userSettings$ = of({
+      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: keyboardShortcuts,
       });
 
@@ -522,7 +527,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
       const serverKeyboardShortcuts = {
         [KEY_BINDING_ACTION.count]: 'c',
       } as KeyboardShortcuts;
-      stateService.userSettings$ = of({
+      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: serverKeyboardShortcuts,
       });
 
@@ -550,14 +555,14 @@ describe('KeyboardShortcutsManagementComponent', () => {
       const serverKeyboardShortcuts = {
         [KEY_BINDING_ACTION.count]: 'd',
       } as KeyboardShortcuts;
-      stateService.userSettings$ = of({
+      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: serverKeyboardShortcuts,
       });
 
       const defaultKeyboardShortcuts = {
         [KEY_BINDING_ACTION.count]: 'c',
       } as KeyboardShortcuts;
-      stateService.defaultKeyboardShortcuts$ = of(defaultKeyboardShortcuts);
+      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of(defaultKeyboardShortcuts);
 
       createComponent().restoreToDefaults();
 
@@ -576,7 +581,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
       const serverKeyboardShortcuts = {
         [KEY_BINDING_ACTION.length]: 'l',
       } as KeyboardShortcuts;
-      stateService.userSettings$ = of({
+      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: serverKeyboardShortcuts,
       });
 
@@ -600,7 +605,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
       const serverKeyboardShortcuts = {
         [KEY_BINDING_ACTION.length]: 'l',
       } as KeyboardShortcuts;
-      stateService.userSettings$ = of({
+      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: serverKeyboardShortcuts,
       });
 

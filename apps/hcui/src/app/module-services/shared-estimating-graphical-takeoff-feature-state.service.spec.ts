@@ -6,12 +6,14 @@ import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
 import {
   KeyboardShortcuts,
   PolarSettings,
   SegmentLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
@@ -19,8 +21,6 @@ import { EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './shared-estimating-graphical-takeoff-feature-state.service';
-import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   let drawingsFacade: DrawingsFacade;
@@ -28,7 +28,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
   let layersFacade: LayersFacade;
   let stylesFacade: StylesFacade;
   let featureFlagsApi: FeatureFlagsApi;
-  let sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService;
+  let sharedGraphicalTakeoffSettingsFacade: SharedGraphicalTakeoffSettingsFacade;
   let drawingsService: DrawingsService;
 
   beforeEach(() => {
@@ -54,8 +54,8 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       featureFlagData$: EMPTY,
     });
 
-    sharedGraphicalTakeoffSettingsStateService = MockService(SharedGraphicalTakeoffSettingsStateService, {
-      userSettings$: EMPTY,
+    sharedGraphicalTakeoffSettingsFacade = MockService(SharedGraphicalTakeoffSettingsFacade, {
+      graphicalTakeoffSettings$: EMPTY,
     });
 
     drawingsService = MockService(DrawingsService);
@@ -77,8 +77,8 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         { provide: StylesFacade, useValue: stylesFacade },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         {
-          provide: SharedGraphicalTakeoffSettingsStateService,
-          useValue: sharedGraphicalTakeoffSettingsStateService,
+          provide: SharedGraphicalTakeoffSettingsFacade,
+          useValue: sharedGraphicalTakeoffSettingsFacade,
         },
         { provide: DrawingsService, useValue: drawingsService },
       ],
@@ -178,7 +178,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
 
   describe('keyboardShortcuts$', () => {
     it('should emit keyboard shortcuts from user settings', (done) => {
-      sharedGraphicalTakeoffSettingsStateService.userSettings$ = of({
+      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         keyboardShortcuts: { pan: 'p' } as KeyboardShortcuts,
       });
 
@@ -191,7 +191,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     });
 
     it('should emit undefined if user settings are not defined', (done) => {
-      sharedGraphicalTakeoffSettingsStateService.userSettings$ = of(undefined);
+      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of(undefined);
 
       TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
         .keyboardShortcuts$.pipe(take(1))
@@ -204,7 +204,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
 
   describe('polarSettings$', () => {
     it('should emit polar settings from canvas user settings', (done) => {
-      sharedGraphicalTakeoffSettingsStateService.userSettings$ = of({
+      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         canvasSettings: {
           polarSettings: { polarCountEnabled: true } as PolarSettings,
         },
@@ -219,7 +219,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     });
 
     it('should emit undefined if canvas user settings are not defined', (done) => {
-      sharedGraphicalTakeoffSettingsStateService.userSettings$ = of({});
+      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({});
 
       TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
         .polarSettings$.pipe(take(1))
@@ -232,7 +232,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
 
   describe('showSegmentLength$', () => {
     it('should emit true if canvas settings enable this and active drawing is scaled', (done) => {
-      sharedGraphicalTakeoffSettingsStateService.userSettings$ = of({
+      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         canvasSettings: {
           showSegmentLength: SegmentLengths.showWhenSelected,
         },
@@ -248,7 +248,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     });
 
     it('should emit false if canvas settings enable this but active drawing is not scaled', (done) => {
-      sharedGraphicalTakeoffSettingsStateService.userSettings$ = of({
+      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({
         canvasSettings: {
           showSegmentLength: SegmentLengths.showWhenSelected,
         },
@@ -264,7 +264,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     });
 
     it('should emit false if user settings are not defined', (done) => {
-      sharedGraphicalTakeoffSettingsStateService.userSettings$ = of(undefined);
+      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of(undefined);
       drawingsFacade.selectedDrawing$ = of({ scale: { scaleType: ScaleType.Imperial } } as Drawing);
 
       TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)

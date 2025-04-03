@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
-import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
-import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 import { StateService } from '@hcworkspace/ecui/shared/components';
+import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
+import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { UserSettingsData } from '@hcworkspace/shared/platform/user-settings-model';
+import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -13,10 +13,10 @@ export class EcuiSharedComponentsStateService extends StateService {
 
   constructor(
     private sharedUserSettingsFacade: SharedUserSettingsFacade,
-    private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService
+    private sharedGraphicalTakeoffSettingsFacade: SharedGraphicalTakeoffSettingsFacade,
   ) {
     super();
-    this.userSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$;
+    this.userSettings$ = this.sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$;
   }
 
   public saveUserSettings(settings) {
