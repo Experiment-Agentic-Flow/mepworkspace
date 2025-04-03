@@ -18,6 +18,7 @@ import { SysQueGaugeReturnCodes } from '../models/sysque-gauge-return-codes';
 import { ConvertOptionReturnCodes } from '../models/place-coupling-return-codes';
 import { RotateElementDirection } from '../models/rotate-element-direction';
 import { SysqueElectricalState } from '../models/sysque-electrical-state';
+import { DeviceEquipmentDetailsReturnCodes } from '../models/device-equipment-details-return-codes';
 
 describe('DockableReceiveController', () => {
   let controller: DockableReceiveController;
@@ -597,5 +598,29 @@ describe('DockableReceiveController', () => {
     // Assert
     expect(spy1).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     expect(spy2).toHaveBeenCalled();
+  });
+
+  it('should update the satus for selection mismatch equipment in local storage', () => {
+    // Arrange
+    const response = DeviceEquipmentDetailsReturnCodes.SelectionMismatchEquipment;
+    const spy1 = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+    // Act
+    controller.DeviceEquipmentDetailsErrorCode(response);
+
+    // Assert
+    expect(spy1).toHaveBeenCalledWith(GlobalConstants.SELECTION_MISMATCH_EQUIPMENT, true);
+  });
+
+  it('should update the satus for family not exists in local storage', () => {
+    // Arrange
+    const response = DeviceEquipmentDetailsReturnCodes.FamilyNotExists;
+    const spy1 = jest.spyOn(localStorageService, 'updateDispatchLocalStorage');
+
+    // Act
+    controller.DeviceEquipmentDetailsErrorCode(response);
+
+    // Assert
+    expect(spy1).toHaveBeenCalledWith(GlobalConstants.FAMILY_NOT_EXISTS, true);
   });
 });

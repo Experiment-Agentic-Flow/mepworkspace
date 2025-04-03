@@ -131,8 +131,6 @@ describe('DeviceEquipmentFamilyInformationComponent', () => {
        component.itemData = inputDataMock;
     component.ngOnInit();
     expect(addFamilyInformationFacade.validateAndGetData).toHaveBeenCalled();
-    expect(component.warningMessage).toBe(GlobalConstants.SelectionMismatchEquipmentBody);
-    expect(component.alertStatus).toBe(AlertStatus.Warning);
   });
 
   it('should call validateAndGetData on ngOnInit', () => {
@@ -147,8 +145,6 @@ describe('DeviceEquipmentFamilyInformationComponent', () => {
        component.itemData = inputDataMock;
     component.ngOnInit();
     expect(addFamilyInformationFacade.validateAndGetData).toHaveBeenCalled();
-    expect(component.warningMessage).toBe(GlobalConstants.FamilyNotExistsBody);
-    expect(component.alertStatus).toBe(AlertStatus.Warning);
   });
 
   it('should call onPropertiesValueChanged when onPropertiesValueChanged is called', () => {
@@ -318,7 +314,7 @@ describe('DeviceEquipmentFamilyInformationComponent', () => {
   it('should call handleStorageEvent when handleStorageEvent is called', () => {
     // Arrange
     const event = new StorageEvent(GlobalConstants.STORAGE, {
-      key: 'deviceEquipmentDetailsApplyDataResponse',
+      key: GlobalConstants.DeviceEquipmentDetailsApplyDataResponse,
       newValue: JSON.stringify(DeviceEquipmentDetailsReturnCodes.Success),
     });
     // Act
