@@ -72,13 +72,15 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   }
 
   ngOnChanges(changes: any) {
-    if (
-      changes.gridState &&
-      changes.gridState.currentValue &&
-      !this.isEqual(changes['gridState'].currentValue, changes['gridState'].previousValue)
-    ) {
-      this._gridState = changes.gridState.currentValue;
-      this.setGridState();
+    if (changes.gridState) {
+      this.elementGrid?.dxGrid?.instance.updateDimensions();
+      if (
+        changes.gridState.currentValue &&
+        !this.isEqual(changes['gridState'].currentValue, changes['gridState'].previousValue)
+      ) {
+        this._gridState = changes.gridState.currentValue;
+        this.setGridState();
+      }
     }
   }
 
@@ -98,14 +100,21 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   }
 
   private setGridState() {
-    this.elementGrid.dxGrid?.instance.state(this._gridState);
-    this._gridState?.columns?.forEach((col) => {
-      this.elementGrid.dxGrid?.instance.columnOption(
+    this.elementGrid?.dxGrid?.instance.beginUpdate();
+    this._gridState?.columns?.forEach((col, index) => {
+      this.elementGrid?.dxGrid?.instance.columnOption(
         col.dataField,
         'width',
         col.visibleWidth === 'auto' ? col.width : col.visibleWidth
       );
+      this.elementGrid?.dxGrid?.instance.columnOption(
+        col.dataField,
+        'visibleIndex',
+        col.visibleIndex !== undefined ? col.visibleIndex : index
+      );
+      this.elementGrid?.dxGrid?.instance.columnOption(col.dataField, 'visible', col.visible);
     });
+    this.elementGrid?.dxGrid?.instance.endUpdate();
   }
 
   private setUpGridOptions() {
