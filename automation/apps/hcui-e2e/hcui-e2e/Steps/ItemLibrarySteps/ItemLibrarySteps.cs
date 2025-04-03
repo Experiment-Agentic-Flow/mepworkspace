@@ -5,6 +5,7 @@ using hcui_e2e.Helpers.Takeoff.Library.ItemLibrary;
 using hcui_e2e.Pages.FavoritesLists;
 using hcui_e2e.Pages.ItemLibrary;
 using hcui_e2e.TestData;
+using MEP.automation.core.Pages;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -17,36 +18,77 @@ namespace hcui_e2e.Steps.NewItemLibrarySteps
   [Binding]
   public class ItemLibrarySteps
   {
-    private AssertHelper _assertHelper;
-    private CommonHelper _commonHelper;
-    private ItemLibraryHelper _itemLibraryHelper;
-    private FavoritesHelper _favoritesHelper;
-    private ItemsPage _itemsPage;
-    private List<EstimateLineItemData> itemlibraryData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"));
-    private int listIndex = 0;
-    private int secondListIndex = 1;
-    private string rowIndexOfItem = "1";
-    private List<ToastMessage> toastMessageDataList = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"));
-    private string secondListName = favoritesData[2].FavoriteListName + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
-    private static List<FavoritesDataModel> favoritesData = JsonConvert.DeserializeObject<List<FavoritesDataModel>>(File.ReadAllText(@"TestData/FavoritesLists/FavoritesLists.json"));
+    private readonly AssertHelper _assertHelper;
+    private readonly CommonHelper _commonHelper;
+    private readonly ItemLibraryHelper _itemLibraryHelper;
+    private readonly FavoritesHelper _favoritesHelper;
+    private readonly ItemsPage _itemsPage;
+    private readonly List<EstimateLineItemData> _itemLibraryData;
+    private readonly List<ToastMessage> _toastMessageDataList;
+    private readonly string _secondListName;
+    private readonly Spinners _spinner;
+    private readonly FavoritesListsPage _favoritesListsPage;
+    private readonly int _firstItemIndex = 0;
+    private readonly int _firstListIndex = 0;
+    private readonly int _secondListIndex = 1;
+    private readonly string _rowIndexOfItem = "1";
+
+    private static readonly List<FavoritesDataModel> _favoritesData = JsonConvert.DeserializeObject<List<FavoritesDataModel>>(File.ReadAllText(@"TestData/FavoritesLists/FavoritesLists.json"));
 
     public ItemLibrarySteps(
       AssertHelper assertHelper, CommonHelper commonHelper,
-      FavoritesHelper FavoritesListsHelper,
-     ItemLibraryHelper ItemLibraryHelper, ItemsPage ItemsPage
-      )
+      FavoritesHelper favoritesHelper, FavoritesListsPage favoritesListsPage,
+      ItemLibraryHelper itemLibraryHelper, ItemsPage itemsPage,
+      Spinners spinner)
     {
       _assertHelper = assertHelper;
       _commonHelper = commonHelper;
-      _itemLibraryHelper = ItemLibraryHelper;
-      _favoritesHelper = FavoritesListsHelper;
-      _itemsPage = ItemsPage;
+      _itemLibraryHelper = itemLibraryHelper;
+      _favoritesHelper = favoritesHelper;
+      _favoritesListsPage = favoritesListsPage;
+      _itemsPage = itemsPage;
+      _spinner = spinner;
+      _itemLibraryData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"));
+      _toastMessageDataList = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"));
+      _secondListName = _favoritesData[2].FavoriteListName + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
+    }
+
+    private void AssertItemsInOrder(List<(EstimateLineItemData item, int index)> itemsWithIndexes)
+    {
+      foreach (var (item, index) in itemsWithIndexes)
+      {
+        _assertHelper.AssertItemsGrid(item, index);
+      }
     }
 
     [Then(@"the item is created")]
     public void ThenTheItemIsCreated()
     {
-      _assertHelper.AssertItemsGrid(itemlibraryData[13], listIndex);
+      _assertHelper.AssertItemsGrid(_itemLibraryData[13], _firstListIndex);
+    }
+
+    [Then(@"the estimator still sees the user defined defined order in the Custom Library after going to Custom Library tab and also navigating away")]
+    public void ThenTheEstimatorStillSeesTheUserDefinedDefinedOrderNavigatingAway()
+    {
+      _commonHelper.SelectMenuFromMyContent("Item Library");
+      _itemsPage.IsOrderButtonEnabled();
+      _favoritesListsPage.IsDeleteListItemButtonEnabled();
+
+      var itemsWithIndexes = new List<(EstimateLineItemData item, int index)>
+      {
+        (_itemLibraryData[2], _firstItemIndex),
+        (_itemLibraryData[4], _firstItemIndex + 1)
+      };
+
+      AssertItemsInOrder(itemsWithIndexes);
+
+      _favoritesListsPage.ClickNameDisplayed(_secondListIndex);
+      _favoritesListsPage.ClickNameDisplayed(_firstListIndex);
+
+      _itemsPage.IsOrderButtonEnabled();
+      _favoritesListsPage.IsDeleteListItemButtonEnabled();
+
+      AssertItemsInOrder(itemsWithIndexes);
     }
 
     [Then(@"the item is deleted")]
@@ -59,110 +101,131 @@ namespace hcui_e2e.Steps.NewItemLibrarySteps
     [When(@"the estimator choose to create an item in the list")]
     public void WhenTheEstimatorChooseToCreateAnItem()
     {
-      var item = new List<EstimateLineItemData>() { itemlibraryData[9] };
-      _itemLibraryHelper.CreateItem(item, listIndex, toastMessageDataList[10]);
+      CreateItem(_itemLibraryData[9], _firstListIndex, _toastMessageDataList[10]);
     }
 
     [When(@"the estimator choose to delete an item in the list")]
     public void WhenTheEstimatorChooseToDeleteAnItemInTheList()
     {
       WhenTheEstimatorChooseToCreateAnItem();
-      _itemLibraryHelper.DeleteAnItem(rowIndexOfItem, toastMessageDataList[11]);
+      _itemLibraryHelper.DeleteAnItem(_rowIndexOfItem, _toastMessageDataList[11]);
     }
 
     [Given(@"the estimator creates an empty size item library item in an item list")]
     public void GivenTheEstimatorCreatesAnEmptySizeItemLibraryItemInAnItemList()
     {
       _commonHelper.CommonStepsToCreateList("Item Library");
-      var item = new List<EstimateLineItemData>() { itemlibraryData[7] };
-      _itemLibraryHelper.CreateItem(item, listIndex, toastMessageDataList[10], true);
+      CreateItem(_itemLibraryData[7], _firstListIndex, _toastMessageDataList[10], true);
     }
 
     [Given(@"the estimator creates a length based item")]
     public void WhenTheEstimatorCreatesALengthBasedItemInAnItemList()
     {
       _commonHelper.CommonStepsToCreateList("Item Library");
-      var item = new List<EstimateLineItemData>() { itemlibraryData[3] };
-      _itemLibraryHelper.CreateItem(item, listIndex, toastMessageDataList[10], true);
+      CreateItem(_itemLibraryData[3], _firstListIndex, _toastMessageDataList[10], true);
     }
 
     [Given(@"the estimator creates a count based item")]
     public void WhenTheEstimatorCreatesACountBasedItem()
     {
       _commonHelper.CommonStepsToCreateList("Item Library");
-      var item = new List<EstimateLineItemData>() { itemlibraryData[9] };
-      _itemLibraryHelper.CreateItem(item, listIndex, toastMessageDataList[10]);
+      CreateItem(_itemLibraryData[9], _firstListIndex, _toastMessageDataList[10]);
     }
 
     [Given(@"the estimator creates and edit a length based item")]
     public void GivenTheEstimatorCreatesAndEditAnItem()
     {
       WhenTheEstimatorCreatesALengthBasedItemInAnItemList();
-      _itemLibraryHelper.EditAnItemAfterCreating(itemlibraryData[11], toastMessageDataList[12]);
+      _itemLibraryHelper.EditAnItemAfterCreating(_itemLibraryData[11], _toastMessageDataList[12]);
     }
 
     [Given(@"the estimator adds the length based item to the favorites list")]
     public void GivenTheEstimatorAddsTheItemToTheFavoritesListFromAnItem()
     {
-      _commonHelper.NavigateToFavoritesPageAndAddAnItem(itemlibraryData[3]);
+      _commonHelper.NavigateToFavoritesPageAndAddAnItem(_itemLibraryData[3]);
     }
 
     [Given(@"the estimator creates a new count based item in an item list")]
     public void GivenTheEstimatorCreatesANewCountBasedItemInAnItemList()
     {
       _commonHelper.CommonStepsToCreateList("Item Library");
-      var item = new List<EstimateLineItemData>() { itemlibraryData[2] };
-      _itemLibraryHelper.CreateItem(item, listIndex, toastMessageDataList[10]);
+      CreateItem(_itemLibraryData[2], _firstListIndex, _toastMessageDataList[10]);
     }
 
     [Given(@"the estimator adds the count based item to the favorites list")]
     public void GivenTheEstimatorAddsTheCountBasedItemToTheFavouritesList()
     {
-      _commonHelper.NavigateToFavoritesPageAndAddAnItem(itemlibraryData[2]);
+      _commonHelper.NavigateToFavoritesPageAndAddAnItem(_itemLibraryData[2]);
     }
 
     [Given(@"the estimator creates a count based item and length based item")]
     public void GivenTheEstimatorCreatesACountBasedItemAndLengthBasedItem()
     {
       _commonHelper.CommonStepsToCreateList("Item Library");
-      var item = new List<EstimateLineItemData>() { itemlibraryData[4] };
-      _itemLibraryHelper.CreateItem(item, listIndex, toastMessageDataList[10], false);
-      _favoritesHelper.CreateList(secondListName, toastMessageDataList[3]);
-      var item2 = new List<EstimateLineItemData>() { itemlibraryData[3] };
-      _itemLibraryHelper.CreateItem(item2, secondListIndex, toastMessageDataList[10], true);
+      CreateItem(_itemLibraryData[4], _firstListIndex, _toastMessageDataList[10], false);
+      _favoritesHelper.CreateList(_secondListName, _toastMessageDataList[3]);
+      CreateItem(_itemLibraryData[3], _secondListIndex, _toastMessageDataList[10], true);
     }
 
     [Given(@"the estimator creates a length based item and count based item")]
     public void GivenTheEstimatorCreatesALengthBasedItemAndCountBasedItem()
     {
       _commonHelper.CommonStepsToCreateList("Item Library");
-      var item = new List<EstimateLineItemData>() { itemlibraryData[3] };
-      _itemLibraryHelper.CreateItem(item, listIndex, toastMessageDataList[10], true);
-      _favoritesHelper.CreateList(secondListName, toastMessageDataList[3]);
-      var item2 = new List<EstimateLineItemData>() { itemlibraryData[4] };
-      _itemLibraryHelper.CreateItem(item2, secondListIndex, toastMessageDataList[10], false);
+      CreateItem(_itemLibraryData[3], _firstListIndex, _toastMessageDataList[10], true);
+      _favoritesHelper.CreateList(_secondListName, _toastMessageDataList[3]);
+      CreateItem(_itemLibraryData[4], _secondListIndex, _toastMessageDataList[10], false);
     }
 
     [Given(@"the estimator creates multiple count based items")]
     public void GivenTheEstimatorCreatesMultipleCountBasedItems()
     {
       _commonHelper.CommonStepsToCreateList("Item Library");
-      var item = new List<EstimateLineItemData>() { itemlibraryData[2] };
-      _itemLibraryHelper.CreateItem(item, listIndex, toastMessageDataList[10]);
-      _favoritesHelper.CreateList(secondListName, toastMessageDataList[3]);
-      var item2 = new List<EstimateLineItemData>() { itemlibraryData[4] };
-      _itemLibraryHelper.CreateItem(item2, secondListIndex, toastMessageDataList[10]); ;
+      CreateItem(_itemLibraryData[2], _firstListIndex, _toastMessageDataList[10]);
+      _favoritesHelper.CreateList(_secondListName, _toastMessageDataList[3]);
+      CreateItem(_itemLibraryData[4], _firstListIndex, _toastMessageDataList[10]);
+    }
+
+    [Given(@"the estimator creates multiple folders and items in the Custom Library")]
+    public void GivenTheEstimatorCreatesMultipleFolders()
+    {
+      _commonHelper.CommonStepsToCreateList("Item Library");
+      CreateItem(_itemLibraryData[2], _firstListIndex, _toastMessageDataList[10]);
+      _favoritesHelper.CreateList(_secondListName, _toastMessageDataList[3]);
+      var items = new List<EstimateLineItemData> { _itemLibraryData[2], _itemLibraryData[4] };
+      CreateItems(items, _firstListIndex, _toastMessageDataList[10]);
+    }
+
+    private void CreateItems(List<EstimateLineItemData> items, int listIndex, ToastMessage toastMessage)
+    {
+      foreach (var item in items)
+      {
+        _itemLibraryHelper.CreateItem(new List<EstimateLineItemData> { item }, listIndex, toastMessage);
+      }
+    }
+
+    private void CreateItem(EstimateLineItemData item, int listIndex, ToastMessage toastMessage, bool quantityIs = false)
+    {
+      _itemLibraryHelper.CreateItem(new List<EstimateLineItemData> { item }, listIndex, toastMessage, quantityIs);
     }
 
     [Given(@"the estimator creates multiple length based items")]
     public void GivenTheEstimatorCreatesMultipleLengthBasedItems()
     {
       _commonHelper.CommonStepsToCreateList("Item Library");
-      var item = new List<EstimateLineItemData>() { itemlibraryData[3] };
-      _itemLibraryHelper.CreateItem(item, listIndex, toastMessageDataList[10], true);
-      _favoritesHelper.CreateList(secondListName, toastMessageDataList[3]);
-      var item2 = new List<EstimateLineItemData>() { itemlibraryData[6] };
-      _itemLibraryHelper.CreateItem(item2, secondListIndex, toastMessageDataList[10], true);
+      CreateItem(_itemLibraryData[3], _firstListIndex, _toastMessageDataList[10], true);
+      _favoritesHelper.CreateList(_secondListName, _toastMessageDataList[3]);
+      CreateItem(_itemLibraryData[6], _secondListIndex, _toastMessageDataList[10], true);
+    }
+
+    [When(@"the estimator choose to order the items in user defined order")]
+    public void WhenTheEstimatorReordersSeveralItemsUsingDragAndDrop()
+    {
+      _itemsPage.ClickOrderButton();
+      _itemsPage.IsDragIconDisplayed();
+      _itemsPage.DragAndDropItem();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _itemsPage.IsOrderButtonEnabled();
+      _favoritesListsPage.IsDeleteListItemButtonEnabled();
     }
   }
 }
