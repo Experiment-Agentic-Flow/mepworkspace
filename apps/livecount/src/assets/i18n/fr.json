@@ -44,8 +44,6 @@
     "drawingExportSuccess": "Le dessin a été téléchargé avec succès.",
     "saveDrawingOverlaySuccess": "La superposition a été enregistrée avec succès",
     "saveDrawingOverlayError": "La superposition n'a pas été enregistrée",
-    "editDrawingNumberTextUpdateError": "Erreur lors de la mise à jour du numéro du dessin en {{numberText}}",
-    "editDrawingVersionTextUpdateError": "Erreur lors de la mise à jour du numéro de version du dessin en {{versionText}}",
     "deleteDrawingOverlaySuccess": "La superposition a été supprimée avec succès",
     "deleteDrawingOverlayError": "La superposition n'a pas été supprimée"
   },

@@ -44,8 +44,6 @@
     "drawingExportSuccess": "The drawing has been successfully downloaded.",
     "saveDrawingOverlaySuccess": "Overlay was successfully saved",
     "saveDrawingOverlayError": "Overlay was not saved",
-    "editDrawingNumberTextUpdateError": "Failed to update the drawing number to {{numberText}}",
-    "editDrawingVersionTextUpdateError": "Failed to update the drawing version text to {{versionText}}",
     "deleteDrawingOverlaySuccess": "Overlay was successfully deleted",
     "deleteDrawingOverlayError": "Overlay was not deleted"
   },

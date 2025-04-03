@@ -27,6 +27,8 @@
     "conversionsFailed": "conversies mislukt",
     "drawingsFailedConversion": "tekeningen konden niet worden geconverteerd.",
     "drawingsFailedConversionPopover": "Deze tekeningen konden niet worden geconverteerd",
+    "editDrawingNumberTextUpdateError": "Tekeningnummer kon niet worden bijgewerkt naar {{numberText}}",
+    "editDrawingVersionTextUpdateError": "Tekeningversie niet bijgewerkt naar {{versionText}}",
     "dismiss": "Afwijzen"
   },
   "takeoff": {

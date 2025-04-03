@@ -27,6 +27,8 @@
     "conversionsFailed": "conversions échouées",
     "drawingsFailedConversion": "dessins n'ont pas pu être convertis.",
     "drawingsFailedConversionPopover": "Ces dessins n'ont pas pu être convertis",
+    "editDrawingNumberTextUpdateError": "Erreur lors de la mise à jour du numéro du dessin en {{numberText}}",
+    "editDrawingVersionTextUpdateError": "Erreur lors de la mise à jour du numéro de version du dessin en {{versionText}}",
     "dismiss": "Rejeter"
   },
   "takeoff": {
