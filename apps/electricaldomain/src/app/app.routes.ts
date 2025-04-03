@@ -27,6 +27,7 @@ import { RedirectComponent } from '@hcworkspace/shared/utilities/routing';
 import { PageNotFoundComponent } from 'electricaldomain/common/components/page-not-found';
 import { SingleLineDiagramComponent } from 'libs/electricaldomain/singlelinediagram/feature/src/lib/components/singlelinediagram/singlelinediagram.component';
 import { ProtectivedeviceOcpdComponent } from 'libs/electricaldomain/protectivedevice/feature/src/lib/components/protectivedevice-ocpd/protectivedevice-ocpd.component';
+import { ProtectivedeviceAddonrcdComponent } from 'libs/electricaldomain/protectivedevice/feature/src/lib/components/protectivedevice-addonrcd/protectivedevice-addonrcd.component';
 
 import { DesktopAccessTokenLoginGuard } from './guards/desktop-access-token-login.guard';
 import { DesktopAccessTokenGuard } from './guards/desktop-access-token.guard';
@@ -152,6 +153,11 @@ export const appRoutes: Route[] = [
   {
     path: 'pd/ocpd/:projectId/:ownerId/:locationId',
     component: ProtectivedeviceOcpdComponent,
+    canActivate: [DesktopAccessTokenGuard],
+  },
+  {
+    path: 'pd/addonrcd/:projectId/:ownerId/:locationId',
+    component: ProtectivedeviceAddonrcdComponent,
     canActivate: [DesktopAccessTokenGuard],
   },
   //This should always be the last entry in the Paths
