@@ -35,6 +35,17 @@ describe('AutoRenameApiService', () => {
       expect(emit).toBeTruthy();
     });
 
+    it('should subscribe to snapshot selection panel closed', (done) => {
+      const subject = TestBed.inject(AutoRenameApiService);
+
+      subject.autoRenameCancelled$.subscribe((autoRenameCancelled) => {
+        expect(autoRenameCancelled).toBeTruthy();
+        done();
+      });
+
+      actions$.next(AutoRenameActions.snapshotSelectionPanelClosed());
+    });
+
     it('should subscribe to auto rename container destroyed action', () => {
       const subject = TestBed.inject(AutoRenameApiService);
       let emit;

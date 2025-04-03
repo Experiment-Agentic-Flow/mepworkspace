@@ -174,6 +174,7 @@ export const drawingRoutes: Route[] = [
     DrawingSelectionComponent,
     DrawingTabComponent,
     NewVersionDrawingsGridComponent,
+    RenameDrawingComponent,
     RenameDrawingPopupComponent,
     TakeoffOptionsComponent,
     VersionDrawingsComponent,

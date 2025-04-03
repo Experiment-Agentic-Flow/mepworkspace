@@ -59,7 +59,7 @@ export abstract class ProtectivedeviceSingleBaseComponent implements OnInit {
         }
     }
 
-    haveProtectiveDevice(): boolean {
+    haveProtectiveDeviceCombo(): boolean {
         return !!this.deviceCombinationEntity && this.navigationService.showPdc(this.deviceCombinationEntity);
     }
 

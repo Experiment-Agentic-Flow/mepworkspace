@@ -12,7 +12,7 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { LeftNavigationType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { LeftCanvasPanelType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { MultiWindowService } from 'ngx-multi-window';
@@ -27,7 +27,7 @@ import { KeyboardShortcutData } from '../../components/keyboard-shortcuts/keyboa
   selector: 'mep-drawing-viewer',
   templateUrl: './detached-graphical-takeoff.component.html',
   styleUrls: ['./detached-graphical-takeoff.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild(CanvasComponent) canvasComponent: CanvasComponent;
@@ -44,19 +44,19 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
   readonly unsubscribe = new Subject<void>();
   isOpenAddImage = false;
 
-  readonly LeftNavigationType = LeftNavigationType;
-  readonly leftNavigationContext = this.sharedGraphicalTakeoffFacade.leftNavigationContext;
+  readonly LeftCanvasPanelType = LeftCanvasPanelType;
+  readonly leftCanvasPanelContext = this.sharedGraphicalTakeoffFacade.leftCanvasPanelContext;
   readonly leftCanvasPanelTitleText = computed(() => {
-    const leftNavigationContext = this.leftNavigationContext();
+    const leftCanvasPanelContext = this.leftCanvasPanelContext();
 
-    switch (leftNavigationContext.type) {
-      case LeftNavigationType.Drawings:
+    switch (leftCanvasPanelContext.type) {
+      case LeftCanvasPanelType.Drawings:
         return this.translocoService.translate('sharedAnnotations.drawingsPanel.drawings');
-      case LeftNavigationType.Views:
+      case LeftCanvasPanelType.Views:
         return this.translocoService.translate('sharedAnnotations.views.views');
-      case LeftNavigationType.AnnotationFilters:
+      case LeftCanvasPanelType.AnnotationFilters:
         return this.translocoService.translate('sharedAnnotations.filters.annotationFilters');
-      case LeftNavigationType.Debug:
+      case LeftCanvasPanelType.Debug:
         return 'Debug';
       default:
         return null;
@@ -184,7 +184,7 @@ export class DetachedGraphicalTakeoffComponent implements OnInit, OnDestroy {
   };
 
   closeLeftCanvasPanel() {
-    this.sharedGraphicalTakeoffFacade.toggleLeftNavigation({ type: LeftNavigationType.None });
+    this.sharedGraphicalTakeoffFacade.toggleLeftCanvasPanel({ type: LeftCanvasPanelType.None });
   }
 
   ngOnDestroy(): void {

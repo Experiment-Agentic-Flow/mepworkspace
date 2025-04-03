@@ -99,6 +99,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
   @Output() viewHiddenColumnInfo: EventEmitter<{ hiddenColumnInfo?: string[] }> = new EventEmitter();
   @Output() selectedTakeoffRow: EventEmitter<QuantityTakeoffItem> = new EventEmitter();
+  isOnlyRemainingElement: boolean = false;
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -375,6 +376,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   private onSelectionChanged(e) {
     if (this.isRowSelected || this.rowDeselected(e)) {
+      this.isOnlyRemainingElement = false;
       this.quantityTakeoffManagerFacade.rowSelected(e.selectedRowsData[0]);
       this.selectedRows.next(e.selectedRowsData || []);
     }
@@ -484,6 +486,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         id: 'columnOptions',
         location: 'before',
         htmlTemplateRef: this.columnOptionsButtonTemplate,
+        tooltipText: this.translocoService.translate(featureScopeName + '.managePropertiesColumnsTooltip'),
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -815,6 +818,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   deleteTakeoffItem() {
     let deleteItemId = this.selectedRow.id;
+  
     const dialogOptions = createDialogOptions({
       title: this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffHeader'),
       primaryButtonText: this.translocoService.translate(featureScopeName + '.deleteTakeoff.delete'),
@@ -822,19 +826,25 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       dialogWidth: '316px',
       useInnerHTML: true,
     });
-
-    dialogOptions.message = !!this.selectedRow.parentId
-      ? this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffElementMessage')
-      : this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffMessage');
-
+    dialogOptions.message = !Boolean(this.selectedRow.parentId)
+    ? this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffMessage')
+    : this.isOnlyRemainingElement
+    ? this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteOnlyRemainingElementMessage ')
+    : this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffElementMessage');
+  
     const deleteDialog = this.dialogService.customDialog(dialogOptions);
-
+  
     deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
       if (deleteConfirmed) {
         this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem(deleteItemId);
       }
     });
   }
+  
+  updateIsOnlyRemainingElement(event){
+    this.isOnlyRemainingElement = event;
+  }
+  
 }
 
 function is3DProperty(property?: string): boolean {

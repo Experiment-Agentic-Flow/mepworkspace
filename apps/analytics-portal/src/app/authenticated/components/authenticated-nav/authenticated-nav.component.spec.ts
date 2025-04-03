@@ -34,7 +34,7 @@ describe('AuthenticatedNavComponent', () => {
   });
 
   it('should emit a false sidebarOpenEvent when closeSidebar is called', () => {
-    const emitSpy = spyOn(component.sidebarOpenEvent, 'emit');
+    const emitSpy = jest.spyOn(component.sidebarOpenEvent, 'emit');
     component.closeSidebar();
 
     expect(emitSpy).toHaveBeenCalled();

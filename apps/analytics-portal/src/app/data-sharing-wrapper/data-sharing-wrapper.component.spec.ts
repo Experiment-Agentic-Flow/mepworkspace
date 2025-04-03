@@ -1,9 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DataSharingService } from 'apps/analytics-portal/src/app/services/data-sharing.service';
-import { IdentityService } from 'apps/analytics-portal/src/app/services/identity.service';
-import { StateService } from 'apps/analytics-portal/src/app/services/state.service';
-import { MockIdentityService } from 'apps/analytics-portal/src/testing/mocks/mock-identity-service';
-import { MockStateService } from 'apps/analytics-portal/src/testing/mocks/mock-state.service';
+import { DataSharingService } from '../services/data-sharing.service';
+import { IdentityService } from '../services/identity.service';
+import { StateService } from '../services/state.service';
+import { MockIdentityService } from '../../testing/mocks/mock-identity-service';
+import { MockStateService } from '../../testing/mocks/mock-state.service';
 import { MockDataSharingService } from '../../../src/testing/mocks/mock-data-sharing-service';
 import { MockComponent } from 'ng-mocks';
 

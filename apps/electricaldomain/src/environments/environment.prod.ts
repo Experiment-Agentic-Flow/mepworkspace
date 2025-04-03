@@ -1,20 +1,18 @@
 import { IEnvironment } from './ienvironment';
 export const environment: IEnvironment = {
   production: true,
-  supplyLogic_URI: 'https://supplylogicservice.mepdevelopment.net',
-  viewProject_URI: '',
-  createEvent_URI: '',
-  cableLogic_URI: '',
-  loadLogic_URI: '',
-  distributionboardLogic_URI: '',
-  protectivedeviceLogic_URI: '',
+  supplyLogic_URI: 'https://cloud.api.trimblecloud.com/designersuite/ed-supplylogic/1.0',
+  viewProject_URI: 'https://cloud.api.trimblecloud.com/designersuite/ed-coreservice/1.0/Views',
+  createEvent_URI: 'https://cloud.api.trimblecloud.com/designersuite/ed-coreservice/1.0/ElectricalCalculations',
+  cableLogic_URI: 'https://cloud.api.trimblecloud.com/designersuite/ed-conductorlogic/1.0',
+  loadLogic_URI: 'https://cloud.api.trimblecloud.com/designersuite/ed-loadlogic/1.0',
+  distributionboardLogic_URI: 'https://cloud.api.trimblecloud.com/designersuite/ed-boardlogic/1.0',
+  protectivedeviceLogic_URI: 'https://cloud.api.trimblecloud.com/designersuite/ed-protectivedevicelogic/1.0',
   type: 'prod',
-  region: 'NA',
-
-  clientIdQ: '',
-  consumerKey: '',
-  productId: '',
-  redirectUrl: '',
-  tpaasUrl: '',
-
+  region: 'EU',
+  clientIdQ: '&client_id=',
+  consumerKey: '77a159b7-1f36-4cae-9141-fe12943b3798',
+  productId: "40ad6f79-d6da-4ace-ab74-d2c30bd0c056",
+  redirectUrl: "https://electricaldomainui.trimbleplatform.net/login",
+  tpaasUrl: 'https://id.trimble.com/oauth/authorize?scope=openid%20DesignSuite_TIDv4_Test01_Prod&response_type=code&redirect_uri=',
 };
