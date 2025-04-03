@@ -32,7 +32,7 @@ describe('VersionService', () => {
   });
 
   it('should grab the proper version of the portal', async () => {
-    const spy = spyOn(service['http'], 'get').and.returnValue(of(retVal));
+    const spy = jest.spyOn(service['http'], 'get').mockReturnValue(of(retVal));
     service.getVersion().subscribe((res) =>{
       expect(spy).toHaveBeenCalled();
       expect(res).toEqual(retVal);
@@ -41,7 +41,7 @@ describe('VersionService', () => {
   });
 
   it('should grab the proper version of the user service', async () => {
-    const spy = spyOn(service['http'], 'get').and.returnValue(of(retVal));
+    const spy = jest.spyOn(service['http'], 'get').mockReturnValue(of(retVal));
     service.getUserServiceVersion().subscribe((res) =>{
       expect(spy).toHaveBeenCalled();
       expect(res).toEqual(retVal);
@@ -50,7 +50,7 @@ describe('VersionService', () => {
   });
 
   it('should grab the proper version of the notification service', async () => {
-    const spy = spyOn(service['http'], 'get').and.returnValue(of(retVal));
+    const spy = jest.spyOn(service['http'], 'get').mockReturnValue(of(retVal));
     service.getNotificationServiceVersion().subscribe((res) =>{
       expect(spy).toHaveBeenCalled();
       expect(res).toEqual(retVal);
@@ -59,7 +59,7 @@ describe('VersionService', () => {
   });
 
   it('should grab the proper version of the report service', async () => {
-    const spy = spyOn(service['http'], 'get').and.returnValue(of(retVal));
+    const spy = jest.spyOn(service['http'], 'get').mockReturnValue(of(retVal));
     service.getReportServiceVersion().subscribe((res) =>{
       expect(spy).toHaveBeenCalled();
       expect(res).toEqual(retVal);

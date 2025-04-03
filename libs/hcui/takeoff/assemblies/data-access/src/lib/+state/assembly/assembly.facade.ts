@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import * as AssemblyAction from './assembly.actions';
 import { AssemblyType } from '@hcworkspace/data-models/estimate-models';
 import * as AssemblyTakeoffQuery from '../assembly-takeoff.selectors';
+import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 @Injectable()
 export class AssemblyFacade {
@@ -21,8 +22,8 @@ export class AssemblyFacade {
     this.isAllAbsoluteAssembly$ = this.store.select(AssemblyTakeoffQuery.getIsAllAbsoluteAssembly);
   }
 
-  assemblySelectedForTakeoff(catalog: string, itemId: string, assemblyName: string) {
-    this.store.dispatch(AssemblyAction.assemblySelected({ catalog, itemId, assemblyName }));
+  assemblySelectedForTakeoff(catalog: string, itemId: string, assemblyName: string, assemblyCategory: AssemblyCategory) {
+    this.store.dispatch(AssemblyAction.assemblySelected({ catalog, itemId, assemblyName, assemblyCategory }));
   }
 
   countChanged(count: number) {

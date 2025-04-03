@@ -33,7 +33,7 @@ describe('TermsOfServiceFacade', () => {
 
   it('should dispatch an action to get terms of service url', () => {
     const mockStore = TestBed.inject(Store);
-    mockStore.dispatch = jest.fn(() => 'dispatch');
+    mockStore.dispatch = jest.fn();
     const subject: TermsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
 
     subject.getTermsOfService('sku', true);
@@ -129,7 +129,7 @@ describe('TermsOfServiceFacade', () => {
 
   it('should dispatch acceptTermsOfService action to set the accepted terms of service', () => {
     const mockStore = TestBed.inject(Store);
-    mockStore.dispatch = jest.fn(() => 'dispatch');
+    mockStore.dispatch = jest.fn();
     const subject: TermsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
 
     subject.acceptTermsOfService({} as any);
@@ -139,7 +139,7 @@ describe('TermsOfServiceFacade', () => {
 
   it('should dispatch getAcceptanceTermsStatus action to return if the latest terms were accepted', () => {
     const mockStore = TestBed.inject(Store);
-    mockStore.dispatch = jest.fn(() => 'dispatch');
+    mockStore.dispatch = jest.fn();
     const subject: TermsOfServiceFacade = TestBed.inject(TermsOfServiceFacade);
 
     subject.getAcceptanceTermsStatus('sku', true);

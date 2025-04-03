@@ -86,39 +86,53 @@ describe('ProductTileComponent', () => {
 
   describe('ngOnChanges', () => {
     it('should set isDisabled to true when selected is false and isMaxSelectionReached is true', () => {
+      component.selected = false;
+  
       component.ngOnChanges({
-        selected: new SimpleChange(null, false, false),
         isMaxSelectionReached: new SimpleChange(null, true, false),
       });
-
+  
       expect(component.isDisabled).toBe(true);
     });
-
+  
     it('should set isDisabled to false when selected is true and isMaxSelectionReached is true', () => {
+      component.selected = true;
+  
       component.ngOnChanges({
-        selected: new SimpleChange(null, true, false),
         isMaxSelectionReached: new SimpleChange(null, true, false),
       });
-
+  
       expect(component.isDisabled).toBe(false);
     });
-
+  
     it('should set isDisabled to false when selected is false and isMaxSelectionReached is false', () => {
+      component.selected = false;
+  
       component.ngOnChanges({
-        selected: new SimpleChange(null, false, false),
         isMaxSelectionReached: new SimpleChange(null, false, false),
       });
-
+  
       expect(component.isDisabled).toBe(false);
     });
-
-    it('should set isDisabled to false when selected is null', () => {
+  
+    it('should set isDisabled to false when selected is null and isMaxSelectionReached is true', () => {
+      component.selected = null;
+  
       component.ngOnChanges({
-        selected: new SimpleChange(null, null, false),
         isMaxSelectionReached: new SimpleChange(null, true, false),
       });
-
+  
       expect(component.isDisabled).toBe(false);
     });
-  });
+  
+    it('should set isDisabled to false when selected is undefined and isMaxSelectionReached is true', () => {
+      component.selected = undefined;
+  
+      component.ngOnChanges({
+        isMaxSelectionReached: new SimpleChange(null, true, false),
+      });
+  
+      expect(component.isDisabled).toBe(false);
+    });
+  });  
 });
