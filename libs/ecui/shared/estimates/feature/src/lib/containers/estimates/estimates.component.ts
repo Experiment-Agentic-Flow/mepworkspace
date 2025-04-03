@@ -897,18 +897,12 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   }
 
   applySearchState(searchState: SearchState) {
-    let matchedItems: MEPEstimateDto[] = [];
     let searchText = searchState.searchInputText;
     
     if ( ! searchState.matchCase)
       searchText = FieldUtils.toLocaleLowerCase(searchText);    
 
-    this.estimates.forEach((item) => {
-      if (FieldUtils.findTextIn(item.name, searchText, searchState.matchCase, searchState.matchWholeWord))
-        matchedItems.push(item);
-    });
-
-    this.displayedEstimates = matchedItems;
+    this.displayedEstimates = this.estimates.filter((estimate) => FieldUtils.findTextIn(estimate.name, searchText, searchState.matchCase, searchState.matchWholeWord));
     this.columnHeadersLogic.rows = this.displayedEstimates;
   }
 
