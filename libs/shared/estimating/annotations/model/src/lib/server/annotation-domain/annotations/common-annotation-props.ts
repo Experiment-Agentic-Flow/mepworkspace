@@ -14,8 +14,8 @@ export type CommonAnnotationProps = {
   originY: string;
   width?: number;
   height?: number;
-  scaleX?: number,
-  scaleY?: number,
+  scaleX?: number;
+  scaleY?: number;
   angle?: number;
   /** stroke color */
   baseStroke?: string;
@@ -152,4 +152,4 @@ export type CommonPointTextProps = {
 };
 
 export const DEFAULT_POINT_TEXT_BACKGROUND = '#ffffff';
-export const DEFAULT_POINT_TEXT_COLOR = '#000000'
+export const DEFAULT_POINT_TEXT_COLOR = '#000000';
