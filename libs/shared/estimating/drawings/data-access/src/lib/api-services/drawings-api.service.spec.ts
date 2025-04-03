@@ -418,31 +418,19 @@ describe('DrawingsApiService', () => {
   });
 
   describe('requestScaleChange', () => {
-    it('should call drawingsFacade requestScaleChange', () => {
+    it('should emit a scale change request', () => {
       const subject = TestBed.inject(DrawingsApiService);
       const scale = <any>{ scale: 1, drawingId: 'testDrawingId' } as Scale;
       const drawing = <any>{ id: 'testDrawingId', scale } as Drawing;
       const scaleMultiplier = 1;
 
+      const scaleChangeRequestedSpy = jest.spyOn((subject as any).scaleChangeRequestedSubject, 'next');
+
       subject.requestScaleChange(scale, drawing, scaleMultiplier);
 
-      expect(drawingsFacade.requestScaleChange).toHaveBeenCalledWith(scale, drawing, scaleMultiplier);
-    });
-  });
-
-  describe('scaleChangeRequested$', () => {
-    it('should return scale change information for update', () => {
-      const subject = TestBed.inject(DrawingsApiService);
-      const emits = [];
-      const scale = <any>{ scale: 1, drawingId: 'testDrawingId' } as Scale;
-      const drawing = <any>{ id: 'testDrawingId', scale } as Drawing;
-      const changeScaleRequest = { scale, drawing, scaleMultiplier: 1 };
-
-      subject.scaleChangeRequested$.subscribe((value) => emits.push(value));
-
-      actions$.next(DrawingActions.scaleChangeRequested({changeScaleRequest: changeScaleRequest}));
-
-      expect(emits[0]).toEqual({changeScaleRequest: changeScaleRequest});
+      expect(scaleChangeRequestedSpy).toHaveBeenCalledWith({
+        changeScaleRequest: { scale, drawing, scaleMultiplier },
+      });
     });
   });
 });

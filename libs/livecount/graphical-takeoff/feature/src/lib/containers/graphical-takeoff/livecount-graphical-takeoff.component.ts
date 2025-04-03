@@ -8,7 +8,7 @@ import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/gra
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { filter, takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-lc-graphical-takeoff',
@@ -43,12 +43,13 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.toastService.warning(this.translocoService.translate('cannotDeleteTakeoffToast'));
       });
 
-      this.drawingsApi.scaleChangeRequested$.pipe(takeUntil(this.unsubscribe)).subscribe((action) => {
-        this.drawingsApi.setScaleOnDrawing(
-          action.changeScaleRequest.scale,
-          action.changeScaleRequest.drawing,
-          action.changeScaleRequest.scaleMultiplier
-        );
+    this.drawingsApi.scaleChangeRequested$
+      .pipe(
+        filter((scaleChange) => !!scaleChange),
+        takeUntil(this.unsubscribe)
+      )
+      .subscribe(({ changeScaleRequest: { scale, drawing, scaleMultiplier } }) => {
+        this.drawingsApi.setScaleOnDrawing(scale, drawing, scaleMultiplier);
       });
   }
 

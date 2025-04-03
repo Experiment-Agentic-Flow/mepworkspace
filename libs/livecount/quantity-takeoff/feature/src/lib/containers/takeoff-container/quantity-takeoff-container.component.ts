@@ -101,13 +101,14 @@ export class TakeoffContainerComponent implements OnInit {
         }
       });
 
-      this.drawingsApi.scaleChangeRequested$.pipe(takeUntilDestroyed()).subscribe((action) => {
-        this.drawingsApi.setScaleOnDrawing(
-          action.changeScaleRequest.scale,
-          action.changeScaleRequest.drawing,
-          action.changeScaleRequest.scaleMultiplier
-        );
-      });
+      this.drawingsApi.scaleChangeRequested$
+        .pipe(
+          filter((scaleChange) => !!scaleChange),
+          takeUntilDestroyed()
+        )
+        .subscribe(({ changeScaleRequest: { scale, drawing, scaleMultiplier } }) => {
+          this.drawingsApi.setScaleOnDrawing(scale, drawing, scaleMultiplier);
+        });
   }
 
   ngOnInit(): void {
