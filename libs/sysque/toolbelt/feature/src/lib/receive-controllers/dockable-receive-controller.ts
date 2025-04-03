@@ -248,6 +248,7 @@ export class DockableReceiveController {
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.AddFittings, false);
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SystemManageKey, false);
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.DockableKey, true);
+    this.localStorageService.updateDispatchLocalStorage(GlobalConstants.UpdateSystemInfoOnDockableFromAddFittings, true);
   }
 
   public SysQueConnectResult(response: SysQueGaugeReturnCodes): void {
