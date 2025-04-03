@@ -85,7 +85,7 @@ describe('ProtectivedeviceSingleBaseComponent', () => {
 
     it('should show protective device if deviceCombinationEntity exists and showPdc returns true', () => {
         component['deviceCombinationEntity'] = {};
-        expect(component.showProtectiveDevice()).toBe(true);
+        expect(component.haveProtectiveDeviceCombo()).toBe(true);
     });
 
     it('should add a device when onAddDevice is called', () => {
