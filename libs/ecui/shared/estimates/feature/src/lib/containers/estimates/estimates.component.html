@@ -11,53 +11,54 @@
       </div>
 
       <div class="flexRowStatic" style="padding: 1em; height: 65px">
-        <div style="float: right" class="centerVertical">        
-
-          <ng-container *ngIf="searchState.showSearch">
-            <div style="margin-right: 5px">
-              <bs-combo-box
-                #searchComboBox
-                style="width:100%"
-                id="search-combobox"
-                [itemsSource]="searchState.recentSearchSource"
-                [inheritBackground]="true"
-                [placeholder]="tl('searchPlaceholder')"
-                (onItem)="searchState.onSearchedTextChanged($event)"
-                (editTextChanged)="searchState.onSearchedTextChanged($event)"
-                (enterKeyPressed)="onSearchGo()"
-                height="32px"
-                width="100%"
-                menuWidth="100%"
-                menuHeight="auto"
-                fontSize="14px"
-                icon="arrow_drop_down"
-                iconColor="#8C8B96"
-                itemFontSize="14px"
-                iconSize="24px"
-                [isCssNoBorder]="false"
-                [editable]="true"
-                [text]="searchState.searchInputText"
-                [selectedValue]="searchState.searchInputText"
-              ></bs-combo-box>  
-            </div>
-            <icon-button [isSvgIcon]="false" icon="arrow_forward" id="searchGo"
-              [disabled]=" ! searchState.searchInputText"
-              [title]="tl('search.searchGo')" (onButton)="onSearchGo()" iconColor="#0063A3" pressedColor="#0063A3">
-            </icon-button>
-            <icon-button [isSvgIcon]="false" icon="clear" id="searchClear"
-              [title]="tl('search.searchClear')" (onButton)="onSearchClear()" iconColor="#0063A3"pressedColor="#0063A3">
-            </icon-button>
-            <icon-button [isSvgIcon]="true" [icon]="'matchcase.svg'" [id]="'matchcase'"
-              [title]="tl('search.matchCase')" (onButton)="searchState.onMatchCaseClicked()" iconColor="#0063A3" pressedColor="#0063A3"
-              [pressed]="searchState.matchCase">
-            </icon-button>
-            <div style="margin-right: 5px">
-              <icon-button [isSvgIcon]="true" [icon]="'matchwholeword.svg'" id="matchwholeword"
-                [title]="tl('search.matchWholeWord')" (onButton)="searchState.onMatchWholeWordClicked()" iconColor="#0063A3"
-                [pressed]="searchState.matchWholeWord" pressedColor="#0063A3">
+        <div class="search-section centerVertical">        
+          @if (searchState.showSearch) {
+            <ng-container>
+              <div class="search-combobox">
+                <bs-combo-box
+                  #searchComboBox
+                  style="width:100%"
+                  id="search-combobox"
+                  [itemsSource]="searchState.recentSearchSource"
+                  [inheritBackground]="true"
+                  [placeholder]="tl('searchPlaceholder')"
+                  (onItem)="searchState.onSearchedTextChanged($event)"
+                  (editTextChanged)="searchState.onSearchedTextChanged($event)"
+                  (enterKeyPressed)="onSearchGo()"
+                  height="32px"
+                  width="100%"
+                  menuWidth="100%"
+                  menuHeight="auto"
+                  fontSize="14px"
+                  icon="arrow_drop_down"
+                  iconColor="#8C8B96"
+                  itemFontSize="14px"
+                  iconSize="24px"
+                  [isCssNoBorder]="false"
+                  [editable]="true"
+                  [text]="searchState.searchInputText"
+                  [selectedValue]="searchState.searchInputText"
+                ></bs-combo-box>  
+              </div>
+              <icon-button [isSvgIcon]="false" icon="arrow_forward" id="searchGo"
+                [disabled]="!searchState.searchInputText"
+                [title]="tl('search.searchGo')" (onButton)="onSearchGo()" iconColor="#0063A3" pressedColor="#0063A3">
               </icon-button>
-            </div>
-          </ng-container>
+              <icon-button [isSvgIcon]="false" icon="clear" id="searchClear"
+                [title]="tl('search.searchClear')" (onButton)="onSearchClear()" iconColor="#0063A3"pressedColor="#0063A3">
+              </icon-button>
+              <icon-button [isSvgIcon]="true" [icon]="'matchcase.svg'" [id]="'matchcase'"
+                [title]="tl('search.matchCase')" (onButton)="searchState.onMatchCaseClicked()" iconColor="#0063A3" pressedColor="#0063A3"
+                [pressed]="searchState.matchCase">
+              </icon-button>
+              <div style="margin-right: 5px">
+                <icon-button [isSvgIcon]="true" [icon]="'matchwholeword.svg'" id="matchwholeword"
+                  [title]="tl('search.matchWholeWord')" (onButton)="searchState.onMatchWholeWordClicked()" iconColor="#0063A3"
+                  [pressed]="searchState.matchWholeWord" pressedColor="#0063A3">
+                </icon-button>
+              </div>
+            </ng-container>
+          }
 
           <div style="margin-right: 10px">
             <icon-button id="find" icon="search" class="library-icon"

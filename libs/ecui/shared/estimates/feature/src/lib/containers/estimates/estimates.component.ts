@@ -958,12 +958,16 @@ export class EstimatesComponent implements OnInit, OnDestroy {
 
   initializeSearch() {
     this.loadUserAppDataForSearch();
-    this.searchState.notifyStateChanged = (property: string) => {
+    this.searchState.notifyStateChanged.pipe(takeUntil(this.ngUnSubscribe)).subscribe((property: string) => {
       if (property === FieldPath.nameof<SearchState>("showSearch")) {
-        this.focusHelper.requestFocusOnId("search-combobox" + "TextInput");  
+        if (this.searchState.showSearch) {
+          this.focusHelper.requestFocusOnId("search-combobox" + "TextInput");
+        } else {
+          this.onSearchClear();
+        }
       } else if (property) {
         this.saveUserAppDataForSearch();
       } 
-    };
+    });
   }
 }
