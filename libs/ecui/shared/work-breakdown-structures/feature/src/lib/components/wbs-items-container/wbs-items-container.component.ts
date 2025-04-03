@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { DropdownItem } from '@hcworkspace/ecui/ui-common';
 import { EditingWbsRow } from '../../../../../data-access/src/lib/models/wbs-model';
-import { WbsItem, WbsType } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { WbsType } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { Observable } from 'rxjs';
 
 @Component({
@@ -15,15 +15,8 @@ export class WbsItemsContainerComponent {
   moreMenuItems: DropdownItem[] = [];
   deleteText = '';
   @Output() wbsDelete = new EventEmitter<{ showLoader: boolean }>();
-
   @Input() wbsTypes: WbsType[];
-
-  public wbsItemRow: EditingWbsRow;
-  @Input('wbsItemRow') set setWbsItemRow(value: EditingWbsRow) {
-    if (value != undefined) {
-      this.wbsItemRow = value;
-    }
-  }
+  @Input() wbsItemRow: EditingWbsRow;
   @Input() parentWbsRows: EditingWbsRow[];
   @Input() allWbsRows: EditingWbsRow[];
   @Input() showSettingsPanel = false;

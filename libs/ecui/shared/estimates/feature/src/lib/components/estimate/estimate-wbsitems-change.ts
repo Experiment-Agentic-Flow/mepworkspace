@@ -43,8 +43,8 @@ export class EstimateWbsItemsChange {
       try {
         if (this.estimateDataAccess) {
           estimate.estimateItems.forEach((ei) => {
-                lowestLevelWbsItems.forEach(wbsItem => {
-              if (wbsItem.wbsType && ei.wbsItemsByCode[wbsItem.wbsType.code] === wbsItem) {
+            lowestLevelWbsItems.forEach(wbsItem => {
+            if (ei.wbsItemsByCode[wbsItem.wbsType.code] === wbsItem) {
                 let trackableChangeUpdate = ei.assignWbsItemByWbsTypeCode(wbsItem.wbsType.code, undefined);
                 trackableChangeUpdate.changeMethod = ChangeMethod.ReferencedItemDeleted;
                 this.estimateDataAccess.updateItem(
@@ -104,13 +104,11 @@ export class EstimateWbsItemsChange {
   }
 
   trackableChangeHappened(change: TrackableChange) {
-    if (change) {
-      const cm = this.changeHelper.toChangeModel(
-        localStorage.getItem('userId') ?? "",
-        localStorage.getItem('userName') ?? "",
-        change
-      );
-      this.changeHelper.receiveChange(cm);
-    }
+    const cm = this.changeHelper.toChangeModel(
+      localStorage.getItem('userId') ?? "",
+      localStorage.getItem('userName') ?? "",
+      change
+    );
+    this.changeHelper.receiveChange(cm);
   }
 }

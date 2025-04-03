@@ -58,15 +58,9 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   // Also used as snackbar id
   static readonly constRouter = 'WBS Items';
 
-  wbsTypeClient = WbsTypeClients.system;
-  wbsTypes: WbsType[] = [];
+  get wbsTypeClient() { return this.wbsTypes?.length ? this.wbsTypes[0].wbsTypeClient : WbsTypeClients.system };
 
-  @Input("wbsTypes") set setWbsTypes(value: WbsType[]) {
-    this.wbsTypes = value ?? [];
-    if (this.wbsTypes.length) {
-      this.wbsTypeClient = this.wbsTypes[0].wbsTypeClient;
-    }
-  }
+  @Input() wbsTypes: WbsType[] = [];
 
   @Input() queryWbsItemsInUse: (ids: string[]) => Observable<boolean>;
 
@@ -272,22 +266,22 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
       //this.wbsRow.code + this.wbsRow.name === createdRecord.code + createdRecord.name
       this.wbsRow.wbs.id === createdRecord.id
     ) {
-      if (createdRecord.code != this.wbsRow.codeLogic.value) {
+      if (createdRecord.code != this.wbsRow.codeLogic.value && ! this.wbsRow.codeLogic.userTypedSinceLastCommit) {
         this.wbsRow.codeLogic.setInitialValue(createdRecord.code);
         this.wbsRow.codeLogic.dirty = false;
       }
 
-      if (createdRecord.name != this.wbsRow.nameLogic.value) {
+      if (createdRecord.name != this.wbsRow.nameLogic.value && ! this.wbsRow.nameLogic.userTypedSinceLastCommit) {
         this.wbsRow.nameLogic.setInitialValue(createdRecord.name);
         this.wbsRow.nameLogic.dirty = false;
       }
 
-      if (createdRecord.unit != this.wbsRow.unitLogic.value) {
+      if (createdRecord.unit != this.wbsRow.unitLogic.value && ! this.wbsRow.unitLogic.userTypedSinceLastCommit) {
         this.wbsRow.unitLogic.setInitialValue(createdRecord.unit);
         this.wbsRow.unitLogic.dirty = false;
       }
 
-      if (createdRecord.keyQuantityType != this.wbsRow.keyQuantityTypeLogic.value) {
+      if (createdRecord.keyQuantityType != this.wbsRow.keyQuantityTypeLogic.value && ! this.wbsRow.keyQuantityTypeLogic.userTypedSinceLastCommit) {
         this.wbsRow.keyQuantityTypeLogic.setInitialValue(createdRecord.keyQuantityType);
         this.wbsRow.keyQuantityTypeLogic.dirty = false;
       }
