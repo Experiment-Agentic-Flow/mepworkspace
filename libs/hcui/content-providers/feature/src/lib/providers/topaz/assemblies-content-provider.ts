@@ -15,10 +15,10 @@ import {
 import { AssemblySearchService } from '@hcworkspace/shared/content/provider/topaz/assemblies/data-access';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { TOPAZ_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-assemblies/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { Observable } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
 
 @Injectable({ providedIn: 'root' })
 export class AssembliesContentProvider implements ContentProvider<Assembly> {
@@ -27,9 +27,9 @@ export class AssembliesContentProvider implements ContentProvider<Assembly> {
 
   constructor(
     private assemblySearchService: AssemblySearchService,
-    private stateService: StateService
+    private estimatsApi: EstimatesApi
   ) {
-    this.stateService.laborUnits$.subscribe((laborUnits) => (this.laborUnits = laborUnits));
+    this.estimatsApi.laborUnits$.subscribe((laborUnits) => (this.laborUnits = laborUnits));
   }
 
   getContentDetails(assemblyId: string): Observable<ContentItem> {
