@@ -97,18 +97,8 @@ export class DeviceEquipmentFamilyInformation implements OnInit, OnDestroy {
         this.itemToApply.partType = this.itemData.partType;
         this.itemToApply.category = this.itemData.category;
         this.initData();
-        this.validateSelection();
+        this.hideAlert();
       });
-  }
-
-  private validateSelection(): void {
-    if (this.itemData.returnCode === DeviceEquipmentDetailsReturnCodes.ValidSelection) {
-      this.hideAlert();
-    } else if (this.itemData.returnCode === DeviceEquipmentDetailsReturnCodes.SelectionMismatchEquipment) {
-      this.showAlert(GlobalConstants.SelectionMismatchEquipmentBody, AlertStatus.Warning);
-    } else if (this.itemData.returnCode === DeviceEquipmentDetailsReturnCodes.FamilyNotExists) {
-      this.showAlert(GlobalConstants.FamilyNotExistsBody, AlertStatus.Warning);
-    }
   }
 
   //#region data initialization
@@ -257,11 +247,12 @@ export class DeviceEquipmentFamilyInformation implements OnInit, OnDestroy {
     }
 
     this.addFamilyInformationFacade.applyDeviceEquipmentDetails(this.itemToApply);
+    this.addFamilyInformationFacade.sendClosePopupAction();
     this.acrylicSurfaceService.hide();
   }
 
   public handleStorageEvent(event: StorageEvent): void {
-    if (event.key === 'deviceEquipmentDetailsApplyDataResponse') {
+    if (event.key === GlobalConstants.DeviceEquipmentDetailsApplyDataResponse) {
       if (event.newValue === '') {
         return;
       }

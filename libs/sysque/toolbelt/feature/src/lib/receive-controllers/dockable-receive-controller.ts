@@ -17,6 +17,7 @@ import { SysQueGaugeReturnCodes } from '../models/sysque-gauge-return-codes';
 import { ConvertOptionReturnCodes } from '../models/place-coupling-return-codes';
 import { RotateElementDirection } from '../models/rotate-element-direction';
 import { SysqueElectricalState } from '../models/sysque-electrical-state';
+import { DeviceEquipmentDetailsReturnCodes } from '../models/device-equipment-details-return-codes';
 
 export class DockableReceiveController {
   constructor(
@@ -319,5 +320,17 @@ export class DockableReceiveController {
     state.releaseVersion = releaseVersion;
     state.isLicenseValid = isLicenseValid;
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, state);
+  }
+
+  public DeviceEquipmentDetailsErrorCode(response: DeviceEquipmentDetailsReturnCodes): void {
+    this.acrylicSurfaceService.hide();
+    if (response === DeviceEquipmentDetailsReturnCodes.SelectionMismatchEquipment) {
+      this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SELECTION_MISMATCH_EQUIPMENT, true);
+      return;
+    } 
+    if (response === DeviceEquipmentDetailsReturnCodes.FamilyNotExists) {
+      this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FAMILY_NOT_EXISTS, true);
+      return;
+    }
   }
 }

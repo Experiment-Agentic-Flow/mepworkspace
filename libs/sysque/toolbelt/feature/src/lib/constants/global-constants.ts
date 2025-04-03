@@ -812,6 +812,8 @@ export class GlobalConstants {
 
   // event keys
   public static ApplyIdResponseKey = 'applyIdResponse';
+  public static DeviceEquipmentDetailsApplyDataResponse = 'deviceEquipmentDetailsApplyDataResponse';
+  public static ApplyDataResponse = 'applyDataResponse';
 
   //messages
   public static ConduitIdSuccessfullyApplied = 'Conduit ID successfully applied.';
