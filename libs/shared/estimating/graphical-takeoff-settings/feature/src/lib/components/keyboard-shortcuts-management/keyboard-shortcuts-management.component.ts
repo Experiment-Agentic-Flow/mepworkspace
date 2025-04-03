@@ -1,11 +1,11 @@
 import { Component, EventEmitter, Output } from '@angular/core';
-import { KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { defaultKeyboardShortcuts, KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-
 @Component({
   selector: 'mep-keyboard-shortcuts-management',
   templateUrl: './keyboard-shortcuts-management.component.html',
@@ -59,6 +59,7 @@ export class KeyboardShortcutsManagementComponent {
 
   constructor(
     private featureFlagsApi: FeatureFlagsApi,
+    private sharedGraphicalTakeoffSettingsFacade: SharedGraphicalTakeoffSettingsFacade,
     private translocoService: TranslocoService,
     private stateService: StateService
   ) {
@@ -71,7 +72,7 @@ export class KeyboardShortcutsManagementComponent {
       delete this.clientKeyboardShortcutsByCategory.newAnnotations.search;
     }
 
-    this.stateService.userSettings$.pipe(takeUntil(this.unsubscribe)).subscribe((userSettings) => {
+    this.sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$.pipe(takeUntil(this.unsubscribe)).subscribe((userSettings) => {
       this.serverKeyboardShortcuts = userSettings?.keyboardShortcuts;
       this.setClientKeyboardShortcutsByCategory(userSettings?.keyboardShortcuts);
     });
@@ -219,9 +220,7 @@ export class KeyboardShortcutsManagementComponent {
   }
 
   restoreToDefaults() {
-    this.stateService.defaultKeyboardShortcuts$.pipe(take(1)).subscribe((defaultShortcuts) => {
-      this.setClientKeyboardShortcutsByCategory(defaultShortcuts);
-    });
+    this.setClientKeyboardShortcutsByCategory(defaultKeyboardShortcuts);
   }
 
   save() {

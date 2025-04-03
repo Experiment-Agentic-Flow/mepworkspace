@@ -1,16 +1,16 @@
 import { Injectable } from '@angular/core';
-import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
+import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
+import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
-import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({
   providedIn: 'root',
 })
 export class SharedEstimatingGraphicalTakeoffMainFeatureStateService extends StateService {
-  canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
+  canvasSettings$ = this.sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$.pipe(
     map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
   );
   enableAddersElevation$ = this.featureFlagsApi.featureFlagData$.pipe(
@@ -19,7 +19,7 @@ export class SharedEstimatingGraphicalTakeoffMainFeatureStateService extends Sta
 
   constructor(
     private featureFlagsApi: FeatureFlagsApi,
-    private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService
+    private sharedGraphicalTakeoffSettingsFacade: SharedGraphicalTakeoffSettingsFacade
   ) {
     super();
   }

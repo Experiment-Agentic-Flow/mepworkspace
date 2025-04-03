@@ -1,5 +1,6 @@
 import { Location } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
+import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
 import {
   CanvasSettings,
   KeyboardShortcuts,
@@ -7,15 +8,16 @@ import {
   PolarSettings,
   SettingsSection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { Observable, combineLatest } from 'rxjs';
+import { Observable } from 'rxjs';
 import { map, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 
 @Component({
   selector: 'mep-settings-management',
   templateUrl: './settings-management.component.html',
   styleUrls: ['./settings-management.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SettingsManagementComponent implements OnInit, OnDestroy {
   alive = true;
@@ -30,8 +32,13 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
 
   popupVisible: boolean;
 
-  constructor(private stateService: StateService, private location: Location) {
-    this.userSettings$ = this.stateService.userSettings$;
+  constructor(
+    private stateService: StateService,
+    private sharedGraphicalTakeoffSettingsFacade: SharedGraphicalTakeoffSettingsFacade,
+    private location: Location,
+    private userSettingsApi: UserSettingsApi,
+  ) {
+    this.userSettings$ = this.sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$;
   }
 
   ngOnInit() {
@@ -59,19 +66,23 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
         }
       });
 
-    companySettingsSection.links.push({ template: 'scalesList', name: 'scales', dataProductAttribute: 'scalesTab', });
+    companySettingsSection.links.push({ template: 'scalesList', name: 'scales', dataProductAttribute: 'scalesTab' });
     companySettingsSection.links.push({
       template: 'customSymbolPoints',
       name: 'canvasSettings.customSymbolPoints',
-      dataProductAttribute: 'symbolPointsTab'
+      dataProductAttribute: 'symbolPointsTab',
     });
 
-    companySettingsSection.links.push({ template: 'stylesList', name: 'canvasSettings.stylesSettings', dataProductAttribute: 'stylesTab' });
+    companySettingsSection.links.push({
+      template: 'stylesList',
+      name: 'canvasSettings.stylesSettings',
+      dataProductAttribute: 'stylesTab',
+    });
 
     companySettingsSection.links.push({
       template: 'layerTemplates',
       name: 'canvasSettings.layerTemplatesSettings',
-      dataProductAttribute: 'layerTemplatesTab'
+      dataProductAttribute: 'layerTemplatesTab',
     });
 
     userSettingsSection.links.push({
@@ -79,7 +90,6 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
       name: 'keyboardShortcutsSettings.keyboardShortcuts',
     });
     userSettingsSection.links.push({ template: 'performance', name: 'performanceSettings.performance' });
-
 
     this.settingsToolbarSections.push(userSettingsSection);
     this.settingsToolbarSections.push(companySettingsSection);
@@ -105,23 +115,26 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   }
 
   onCanvasSettingsChanged(event) {
-    this.stateService.updateUserSettings('canvasSettings', event.value?.canvasSettings);
+    this.userSettingsApi.updateUserSettings('canvasSettings', event.value?.canvasSettings);
   }
 
   onMaximumZoomLevelChanged(value: number) {
-    this.stateService.updateUserSettings('canvasSettings', { ...this.canvasSettingsData, maxZoomLevel: value });
+    this.userSettingsApi.updateUserSettings('canvasSettings', {
+      ...this.canvasSettingsData,
+      maxZoomLevel: value,
+    });
   }
 
   onPolarSettingsChanged(event) {
-    this.stateService.updateUserSettings('canvasSettings.polarSettings', event.value?.polarSettings);
+    this.userSettingsApi.updateUserSettings('canvasSettings.polarSettings', event.value?.polarSettings);
   }
 
   onPerformanceSettingsChanged(event) {
-    this.stateService.updateUserSettings('performanceSettings', event.value?.performanceSettings);
+    this.userSettingsApi.updateUserSettings('performanceSettings', event.value?.performanceSettings);
   }
 
   onSaveKeyboardShortcuts({ keyboardShortcuts }) {
-    this.stateService.updateUserSettings('keyboardShortcuts', keyboardShortcuts);
+    this.userSettingsApi.updateUserSettings('keyboardShortcuts', keyboardShortcuts);
   }
 
   onSelectSetting(event: any) {
