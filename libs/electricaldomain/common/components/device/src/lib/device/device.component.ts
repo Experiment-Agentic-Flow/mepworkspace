@@ -149,7 +149,7 @@ export class DeviceComponent implements OnInit {
 
   showMsgWhenCheckHidden(): boolean {
     const uiconfig = this.uiConfigReaderService.getUiConfig("device.switch");
-    if (uiconfig) {
+    if (uiconfig && !this.shouldShowSpinner()) {
       return !uiconfig.visible && !this.showDeviceDetails() && !this.rcdCannotBeSelected() && !this.afddCannotBeSelected();
     }
     return false;
