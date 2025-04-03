@@ -131,6 +131,8 @@ describe('DeviceEquipmentFamilyInformationComponent', () => {
        component.itemData = inputDataMock;
     component.ngOnInit();
     expect(addFamilyInformationFacade.validateAndGetData).toHaveBeenCalled();
+    expect(component.warningMessage).toBe(GlobalConstants.SelectionMismatchEquipmentBody);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
   });
 
   it('should call validateAndGetData on ngOnInit', () => {
@@ -145,6 +147,8 @@ describe('DeviceEquipmentFamilyInformationComponent', () => {
        component.itemData = inputDataMock;
     component.ngOnInit();
     expect(addFamilyInformationFacade.validateAndGetData).toHaveBeenCalled();
+    expect(component.warningMessage).toBe(GlobalConstants.FamilyNotExistsBody);
+    expect(component.alertStatus).toBe(AlertStatus.Warning);
   });
 
   it('should call onPropertiesValueChanged when onPropertiesValueChanged is called', () => {

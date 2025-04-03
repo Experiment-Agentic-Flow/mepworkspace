@@ -321,16 +321,4 @@ export class DockableReceiveController {
     state.isLicenseValid = isLicenseValid;
     this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY, state);
   }
-
-  public DeviceEquipmentDetailsErrorCode(response: DeviceEquipmentDetailsReturnCodes): void {
-    this.acrylicSurfaceService.hide();
-    if (response === DeviceEquipmentDetailsReturnCodes.SelectionMismatchEquipment) {
-      this.localStorageService.updateDispatchLocalStorage(GlobalConstants.SELECTION_MISMATCH_EQUIPMENT, true);
-      return;
-    } 
-    if (response === DeviceEquipmentDetailsReturnCodes.FamilyNotExists) {
-      this.localStorageService.updateDispatchLocalStorage(GlobalConstants.FAMILY_NOT_EXISTS, true);
-      return;
-    }
-  }
 }

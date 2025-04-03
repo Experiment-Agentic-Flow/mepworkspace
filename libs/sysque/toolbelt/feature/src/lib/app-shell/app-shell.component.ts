@@ -535,20 +535,6 @@ export class AppShellComponent implements OnInit, OnDestroy {
         this.setDialogProperties(GlobalConstants.InvalidSelection, GlobalConstants.SelectConduitCableTrayFitting);
         break;
       }
-      case GlobalConstants.SELECTION_MISMATCH_EQUIPMENT: {
-        if (!JSON.parse(event.newValue)) {
-          return;
-        }
-        this.setDialogProperties(GlobalConstants.InvalidSelection, GlobalConstants.SelectionMismatchEquipmentBody);
-        break;
-      }
-      case GlobalConstants.FAMILY_NOT_EXISTS: {
-        if (!JSON.parse(event.newValue)) {
-          return;
-        }
-        this.setDialogProperties(GlobalConstants.InvalidSelection, GlobalConstants.FamilyNotExistsBody);
-        break;
-      }
     }
   }
 
@@ -747,6 +733,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
     }
     this.isTetherConfiguration = false;
     localStorage.removeItem(GlobalConstants.SHOW_LINKED_PROJECT_MESSAGE);
+    this.acrylicSurfaceService.hide();
     this.cd.detectChanges();
   }
 
