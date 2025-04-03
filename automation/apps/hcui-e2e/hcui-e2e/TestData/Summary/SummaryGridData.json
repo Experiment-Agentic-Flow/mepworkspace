@@ -888,15 +888,15 @@
     "Material": "Aluminum",
     "TotalPrice": "50.94",
     "TotalLabor": "1.000",
-    "TotalPriceInFooter": "$66.56",
-    "TotalLaborInFooter": "1.211"
+    "TotalPriceInFooter": "$75.99",
+    "TotalLaborInFooter": "1.226"
   },
   // 61
   // Summary Group by Material Graphical - Value as Copper
   {
     "Material": "Copper",
-    "TotalPrice": "15.62",
-    "TotalLabor": "0.211"
+    "TotalPrice": "25.05",
+    "TotalLabor": "0.226"
   },
   // 62
   // *********************** Count based Luckins Item after Supplier Priced in the DEV Environment ***********************
