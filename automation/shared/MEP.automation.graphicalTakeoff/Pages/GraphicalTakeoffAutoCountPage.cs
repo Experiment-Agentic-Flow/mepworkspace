@@ -23,6 +23,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byAutoCountLayerDropdown = By.CssSelector("[class=\"ng-arrow-wrapper\"]");
     private By _byAutoCountSidePanelPrimarySearchCount = By.ClassName("searchItemMatches");
     private By _byAutoCountSidePanelPrimarySearchName = By.ClassName("nameContainer");
+    private By _byAutomatedSearchResultPanel = By.CssSelector(".panel-content-list .details-summary-marker");
     private By _byCanvasAnnotationToolBarDisabled = By.CssSelector("[class=\"canvas-toolbar-controls toolbar-disabled\"]");
     private By _byClickCloseAutoCountModalReviewOnDrawing = By.Id("autoCountSearchResultCloseButton");
     private By _byClickCloseAutoCountSidePanelButton = By.Id("closeRightCanvasPanelBtn");
@@ -164,9 +165,9 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickSpecificRecordAutoCountLayerComboBox(string layerName) => ActionsHelper.ClickOnEqualText(_byAutoCountLayerComboBox, layerName);
 
-    public void ClickToExpandAutomatedSearchResultPanel()
+    public void ClickToExpandAutomatedSearchResultPanel(int index)
     {
-      ActionsHelper.ClickWithOffset(_byAutoCountSidePanelPrimarySearchCount, 62, 0);
+      ActionsHelper.Click(_byAutomatedSearchResultPanel, index: index);
     }
 
     public void ClickToExpandPrimarySearchResultPanel()
