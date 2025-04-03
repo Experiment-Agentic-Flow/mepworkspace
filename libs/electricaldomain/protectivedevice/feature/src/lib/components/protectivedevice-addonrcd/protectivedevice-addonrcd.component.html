@@ -4,12 +4,13 @@
         <span class="common-toolbar-spacer"></span>
     </mat-toolbar>
 
-    @if (haveProtectiveDevice() && !ocpdHasRcd()) {
+    @if (haveProtectiveDeviceCombo()) {
         <div class="common-item-content-area">
             <mep-electricaldomain-device header=""
-                [deviceType]="pdType"
-                [isDeviceMandatory]="false"
                 [device]="deviceCombinationEntity?.currentState?.rcd ?? null"
+                [deviceType]="pdType"
+                [isDeviceMandatory]="false" 
+                [ocpdHasRcd]="ocpdHasRcd()"
                 [useCase]="useCase"
                 [regulation]="deviceCombinationEntity?.options?.regulation ?? undefined"
                 (addDevice)="onAddDevice($event)" 
@@ -18,19 +19,12 @@
         </div>
     }
     @else {
-        @if (ocpdHasRcd()) {
-            <div class="common-item-content-area">
-                <label class="this-label-text">{{t('common.device.rcdCannotBeSelected')}}</label>
-            </div>
-        }
-        @else {
             <!-- todo: If not errored then add a delayed spinner -->
-        }
     }
 
     <div class="common-footer">
         <div class="common-footer-button-container">
-            @if (haveProtectiveDevice() && !ocpdHasRcd()) {
+            @if (haveProtectiveDeviceCombo() && !ocpdHasRcd()) {
                 <button id="applyCableChanges" 
                     class="common-footer-button this-footer-button" 
                     (click)="saveCableProtection()"

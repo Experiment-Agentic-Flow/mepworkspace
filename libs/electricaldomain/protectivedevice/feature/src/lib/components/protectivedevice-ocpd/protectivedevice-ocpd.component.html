@@ -4,12 +4,12 @@
         <span class="common-toolbar-spacer"></span>
     </mat-toolbar>
 
-    @if (haveProtectiveDevice()) {
+    @if (haveProtectiveDeviceCombo()) {
         <div class="common-item-content-area">
             <mep-electricaldomain-device header=""
+                [device]="deviceCombinationEntity?.currentState?.ocpd ?? null"
                 [deviceType]="pdType"
                 [isDeviceMandatory]="deviceCombinationEntity?.options?.ocpd?.isMandatory ?? false"
-                [device]="deviceCombinationEntity?.currentState?.ocpd ?? null"
                 [useCase]="useCase"
                 [regulation]="deviceCombinationEntity?.options?.regulation ?? undefined"
                 (addDevice)="onAddDevice($event)" 
@@ -23,7 +23,7 @@
 
     <div class="common-footer">
         <div class="common-footer-button-container">
-            @if (haveProtectiveDevice()) {
+            @if (haveProtectiveDeviceCombo()) {
                 <button id="applyCableChanges" 
                     class="common-footer-button this-footer-button" 
                     (click)="saveCableProtection()"
