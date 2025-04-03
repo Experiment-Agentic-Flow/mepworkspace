@@ -12,7 +12,7 @@ import { StateService } from './state.service';
 import { StorageService } from './storage.service';
 import { MockStorageService } from '../../testing/mocks/mock-storage.service';
 import { NotificationDisplayStatus } from '../models/notification-display-status';
-import { AlertViewModel } from 'apps/analytics-portal/src/app/models/alert-view-model';
+import { AlertViewModel } from '../models/alert-view-model';
 import { MockProvider } from 'ng-mocks';
 import { CustomerService } from './customer.service';
 import { MockModalService } from '../../testing/mocks/mock-modal.service';
@@ -45,7 +45,7 @@ describe('StateService', () => {
     service.showModalProgress();
     expect(service.bsModalRef).toBeDefined();
     expect(service.bsModalRef.content).toBeDefined();
-    expect(service.bsModalRef.content).toEqual(jasmine.any(SpinnerComponent));
+    expect(service.bsModalRef.content).toEqual(expect.any(SpinnerComponent));
     service.bsModalRef = null;
   });
 
@@ -53,7 +53,7 @@ describe('StateService', () => {
     service.showModalProgress('hello world');
     expect(service.bsModalRef).toBeDefined();
     expect(service.bsModalRef.content).toBeDefined();
-    expect(service.bsModalRef.content).toEqual(jasmine.any(SpinnerComponent));
+    expect(service.bsModalRef.content).toEqual(expect.any(SpinnerComponent));
     expect(service.bsModalRef.content.loadingText).toEqual('hello world');
     service.bsModalRef = null;
   });
@@ -67,7 +67,7 @@ describe('StateService', () => {
 
   it('should hide the modal window when hideModalProgress is called after showModalProgress', () => {
     const mock = TestBed.inject(ModalService);
-    const spy = spyOn(mock, 'hide');
+    const spy = jest.spyOn(mock, 'hide');
     service.showModalProgress();
     service.hideModalProgress();
     expect(spy).toHaveBeenCalled();
@@ -208,7 +208,7 @@ describe('StateService', () => {
   });
 
   it('should initialize back button behavior', () => {
-    const backButtonSpy = spyOn(service, 'initBackButtonBehavior');
+    const backButtonSpy = jest.spyOn(service, 'initBackButtonBehavior');
     service.initBackButtonBehavior();
     expect(backButtonSpy).toHaveBeenCalled();
   });
@@ -352,7 +352,7 @@ describe('StateService', () => {
     user.customerId = 999;
 
     user.customerFeatureType = CustomerFeatureType.basic;
-    spyOn(service.customerService, 'getCustomerRoleFromString').and.returnValue(CustomerRole.manufacturer);
+    jest.spyOn(service.customerService, 'getCustomerRoleFromString').mockReturnValue(CustomerRole.manufacturer);
     service.setCurrentUser(user);
     const url = service.getDefaultRouterPath();
     expect(url).toEqual(environment.defaultRouterPath);
@@ -363,7 +363,7 @@ describe('StateService', () => {
     user.customerId = 999;
 
     user.customerFeatureType = CustomerFeatureType.premium;
-    spyOn(service.customerService, 'getCustomerRoleFromString').and.returnValue(CustomerRole.manufacturer);
+    jest.spyOn(service.customerService, 'getCustomerRoleFromString').mockReturnValue(CustomerRole.manufacturer);
     service.setCurrentUser(user);
     const url = service.getDefaultRouterPath();
     expect(url).toEqual('/home');

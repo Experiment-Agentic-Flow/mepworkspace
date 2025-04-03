@@ -692,6 +692,7 @@ describe('AppShellComponent', () => {
   it('should call okClickPopupMessage and remove item from localStorage when isTetherConfiguration is false', () => {
     component.isTetherConfiguration = false;
     const removeItemSpy = jest.spyOn(Storage.prototype, 'removeItem');
+    jest.spyOn(acrylicSurfaceService, 'hide');
 
     component.onOkClickTetherConfiguration();
 
@@ -703,6 +704,7 @@ describe('AppShellComponent', () => {
     component.isTetherConfiguration = true;
     const removeItemSpy = jest.spyOn(Storage.prototype, 'removeItem');
     const okClickPopupMessageSpy = jest.spyOn(component, 'okClickPopupMessage');
+    jest.spyOn(acrylicSurfaceService, 'hide');
 
     component.onOkClickTetherConfiguration();
 

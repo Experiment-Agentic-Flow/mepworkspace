@@ -6,8 +6,8 @@ import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 import { AssembliesContentProvider } from './assemblies-content-provider';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('AssembliesContentProvider', () => {
   let laborUnits$: BehaviorSubject<LaborUnits>;
@@ -16,8 +16,8 @@ describe('AssembliesContentProvider', () => {
     const assemblySearchServiceStub = MockService(AssemblySearchService);
 
     laborUnits$ = new BehaviorSubject(LaborUnits.TrimbleLabor);
-    const stateServiceStub = MockService(StateService, {
-      laborUnits$: laborUnits$.asObservable(),
+    const estimatesApiStub = MockService(EstimatesApi, {
+      laborUnits$: laborUnits$,
     });
 
     TestBed.configureTestingModule({
@@ -33,7 +33,7 @@ describe('AssembliesContentProvider', () => {
       providers: [
         AssembliesContentProvider,
         { provide: AssemblySearchService, useFactory: () => assemblySearchServiceStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: EstimatesApi, useFactory: () => estimatesApiStub },
       ],
     });
   });

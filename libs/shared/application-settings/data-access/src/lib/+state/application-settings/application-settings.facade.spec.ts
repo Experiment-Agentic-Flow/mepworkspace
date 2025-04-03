@@ -8,6 +8,7 @@ import * as ApplicationSettingsActions from './application-settings.actions';
 import { ApplicationSettingsFacade } from './application-settings.facade';
 import { ApplicationSettingsPartialState, ApplicationSettingsState } from './application-settings.reducer';
 import { applicationSettingsQuery } from './application-settings.selectors';
+import { signal } from '@angular/core';
 
 describe('ApplicationSettingsFacade', () => {
   const initialState: ApplicationSettingsState = {
@@ -58,6 +59,27 @@ describe('ApplicationSettingsFacade', () => {
     expect(emits[0].region).toEqual(settings.region);
     expect(emits[0].regionSettings).toEqual(settings.regionSettings);
     expect(emits[0].tenant).toEqual(settings.tenant);
+  });
+
+  it('applicationSettings should return the application settings provided by selector from store', () => {
+    const store: MockStore<ApplicationSettingsPartialState> = TestBed.inject(
+      Store
+    ) as MockStore<ApplicationSettingsPartialState>;
+
+    jest.spyOn(store, 'selectSignal').mockImplementation((selector) => {
+      if (selector === applicationSettingsQuery.getApplicationSettings) {
+        return signal(settings);
+      }
+    });
+
+    const facade = TestBed.inject(ApplicationSettingsFacade);
+
+    const result = facade.applicationSettings();
+
+    expect(result).not.toBeNull();
+    expect(result.region).toEqual(settings.region);
+    expect(result.regionSettings).toEqual(settings.regionSettings);
+    expect(result.tenant).toEqual(settings.tenant);
   });
 
   it('regionSettings$ should return the region settings provided by selector from store', () => {
