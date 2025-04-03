@@ -178,7 +178,7 @@ describe('ReleaseNotesComponent', () => {
   });
 
   it('should run #ngOnInit()', async () => {
-    spyOn(component, 'getReleaseNotes');
+    jest.spyOn(component, 'getReleaseNotes').mockImplementation(() => {});
     component.ngOnInit();
     expect(component.getReleaseNotes).toHaveBeenCalled();
   });

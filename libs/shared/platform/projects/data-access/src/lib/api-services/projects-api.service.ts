@@ -1,11 +1,11 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Signal } from '@angular/core';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { Store } from '@ngrx/store';
 import * as ProjectsActions from '../+state/projects.actions';
 import { projectsQuery } from '../+state/projects.selectors';
 import { ProjectsFacade } from '../+state/projects.facade';
 import { Observable } from 'rxjs';
-import { FileProcessingStatus, ValidFileProcessingFormats } from '@hcworkspace/shared/platform/projects/model';
+import { FileProcessingStatus, ProjectResponse, ValidFileProcessingFormats } from '@hcworkspace/shared/platform/projects/model';
 import { ProjectsService } from '../services/projects.service';
 
 /**
@@ -24,6 +24,7 @@ export class ProjectsApiService implements ProjectsApi {
   permissionDeniedProjectsIds$ = this.store.select(projectsQuery.getPermissionDeniedProjectsIds);
   isProjectsLoaded$ = this.store.select(projectsQuery.getLoaded);
   allProjects$ = this.store.select(projectsQuery.getAllProjects);
+  allProjects = this.store.selectSignal(projectsQuery.getAllProjects);
   selectedProject$ = this.projectsFacade.selectedProject$;
   constructor(
     private store: Store,
