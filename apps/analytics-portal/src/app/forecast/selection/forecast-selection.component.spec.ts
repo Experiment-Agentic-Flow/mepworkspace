@@ -3,15 +3,15 @@ import { ComponentFixture, TestBed, tick, waitForAsync } from '@angular/core/tes
 import { ReactiveFormsModule } from '@angular/forms';
 import { RouterModule } from '@angular/router';
 import { OAuthModule } from 'angular-oauth2-oidc';
-import { MockErrorService } from 'apps/analytics-portal/src/testing/mocks/mock-error.service';
-import { MockReportsService } from 'apps/analytics-portal/src/testing/mocks/mock-reports.service';
-import moment from 'moment';
+import { MockErrorService } from '../../../testing/mocks/mock-error.service';
+import { MockReportsService } from '../../../testing/mocks/mock-reports.service';
+import * as moment from 'moment';
 import { MockStateService } from '../../../../src/testing/mocks/mock-state.service';
 import { ErrorService } from '../../services/error.service';
 import { ReportsService } from '../../services/reports.service';
 import { StateService } from '../../services/state.service';
 import { ForecastSelectionComponent } from './forecast-selection.component';
-import { of } from 'rxjs';
+import { of, Subscription  } from 'rxjs';
 
 describe('ForecastSelectionComponent', () => {
     let component: ForecastSelectionComponent;
@@ -32,8 +32,8 @@ describe('ForecastSelectionComponent', () => {
     );
 
     beforeEach(() => {
-        jasmine.clock().install();
-        jasmine.clock().mockDate(new Date());
+        jest.useFakeTimers();
+        jest.setSystemTime(new Date());
 
         fixture = TestBed.createComponent(ForecastSelectionComponent);
         component = fixture.componentInstance;
@@ -41,7 +41,7 @@ describe('ForecastSelectionComponent', () => {
     });
 
     afterEach(() => {
-      jasmine.clock().uninstall();
+      jest.useRealTimers();
       fixture.destroy();
     });
 
@@ -51,7 +51,7 @@ describe('ForecastSelectionComponent', () => {
 
     it('should run submit() and get response', () => {
         expect(component).toBeTruthy();
-        spyOn(component.embedReport, 'emit');
+        jest.spyOn(component.embedReport, 'emit').mockImplementation(() => {});
 
         component.submit();
         fixture.detectChanges();
@@ -61,18 +61,20 @@ describe('ForecastSelectionComponent', () => {
 
     it('should run addFilter() and call getCommoditiesForDropdown()', () => {
         expect(component).toBeTruthy();
-        spyOn(component, 'getCommoditiesForDropdown');
+        jest.spyOn(component, 'getCommoditiesForDropdown').mockImplementation((n: number) => {
+          return of().subscribe(); // Returns a Subscription
+        });
 
         component.ngOnInit();
 
         component.addFilter({ term: 'yes' });
-        jasmine.clock().tick(501);
+        jest.advanceTimersByTime(501);
         expect(component.getCommoditiesForDropdown).toHaveBeenCalled();
     });
 
     it('should run onScrollToEnd() and call loadMore()', () => {
         expect(component).toBeTruthy();
-        spyOn(component, 'loadMore');
+        jest.spyOn(component, 'loadMore').mockImplementation(() => {});
 
         component.onScrollToEnd();
         expect(component.loadMore).toHaveBeenCalled();
@@ -80,7 +82,7 @@ describe('ForecastSelectionComponent', () => {
 
     it('should run onScroll() and call loadMore()', () => {
         expect(component).toBeTruthy();
-        spyOn(component, 'loadMore');
+        jest.spyOn(component, 'loadMore').mockImplementation(() => {});
 
         component.totalItems = 101;
         component.onScroll({ end: 98 });
@@ -89,8 +91,9 @@ describe('ForecastSelectionComponent', () => {
 
     it('should run loadMore() and return', () => {
         expect(component).toBeTruthy();
-        spyOn(component, 'getCommoditiesForDropdown');
-
+        jest.spyOn(component, 'getCommoditiesForDropdown').mockImplementation((n: number) => {
+          return of().subscribe(); // Returns a Subscription);
+        });
         component.loading$.next(true);
         component.loadMore();
         expect(component.getCommoditiesForDropdown).not.toHaveBeenCalled();
@@ -98,7 +101,9 @@ describe('ForecastSelectionComponent', () => {
 
     it('should run loadMore() and call getCommoditiesForDropdown()', () => {
         expect(component).toBeTruthy();
-        spyOn(component, 'getCommoditiesForDropdown');
+        jest.spyOn(component, 'getCommoditiesForDropdown').mockImplementation((n: number) => {
+          return of().subscribe(); // Returns a Subscription);
+        });
 
         component.loading$.next(false);
         component.totalItems = 0;
@@ -108,7 +113,7 @@ describe('ForecastSelectionComponent', () => {
 
     it('should run getCommoditiesForDropdown() and call getCommodities()', () => {
         expect(component).toBeTruthy();
-        spyOn(component.reportService, 'getCommodities').and.returnValue(of());
+        jest.spyOn(component.reportService, 'getCommodities').mockReturnValue(of());
 
         component.getCommoditiesForDropdown(1);
         expect(component.reportService.getCommodities).toHaveBeenCalled();

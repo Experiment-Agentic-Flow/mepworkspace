@@ -23,8 +23,8 @@ export class ProductTileComponent implements OnChanges {
   isDisabled = false;
   selectionLimitWarning = MAX_SELECTION_LIMIT_MESSAGE;
 
-  ngOnChanges({ selected, isMaxSelectionReached }: SimpleChanges): void {
-    this.isDisabled = selected?.currentValue === false && isMaxSelectionReached?.currentValue;
+  ngOnChanges({ isMaxSelectionReached }: SimpleChanges): void {
+    this.isDisabled = this.selected === false && isMaxSelectionReached?.currentValue;
   }
 
   handleProductClick(product: Product) {

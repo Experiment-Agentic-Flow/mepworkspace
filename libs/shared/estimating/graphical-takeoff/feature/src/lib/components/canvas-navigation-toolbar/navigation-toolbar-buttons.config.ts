@@ -5,7 +5,7 @@ import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compar
 import { DrawingViewsApi } from '@hcworkspace/shared/estimating/drawing-views/api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { LeftNavigationType, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { LeftCanvasPanelType, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, map, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
@@ -177,10 +177,10 @@ export class NavigationToolbarButtonsConfig {
 
   readonly drawingsPanel: ToolbarButtonData = {
     onClick: () => {
-      this.sharedGraphicalTakeoffFacade.toggleLeftNavigation({ type: LeftNavigationType.Drawings });
+      this.sharedGraphicalTakeoffFacade.toggleLeftCanvasPanel({ type: LeftCanvasPanelType.Drawings });
     },
     isActive$: toObservable(
-      computed(() => this.sharedGraphicalTakeoffFacade.leftNavigationContext().type === LeftNavigationType.Drawings)
+      computed(() => this.sharedGraphicalTakeoffFacade.leftCanvasPanelContext().type === LeftCanvasPanelType.Drawings)
     ),
     isDisabled$: this.canvasBackgroundNotReady$,
     tooltipText$: of(this.translocoService.translate('sharedAnnotations.drawingsPanel.drawings')),
@@ -190,10 +190,10 @@ export class NavigationToolbarButtonsConfig {
 
   readonly viewsPanel: ToolbarButtonData = {
     onClick: () => {
-      this.sharedGraphicalTakeoffFacade.toggleLeftNavigation({ type: LeftNavigationType.Views });
+      this.sharedGraphicalTakeoffFacade.toggleLeftCanvasPanel({ type: LeftCanvasPanelType.Views });
     },
     isActive$: toObservable(
-      computed(() => this.sharedGraphicalTakeoffFacade.leftNavigationContext().type === LeftNavigationType.Views)
+      computed(() => this.sharedGraphicalTakeoffFacade.leftCanvasPanelContext().type === LeftCanvasPanelType.Views)
     ),
     isDisabled$: this.canvasBackgroundNotReady$,
     tooltipText$: of(this.translocoService.translate('sharedAnnotations.views.views')),
@@ -203,11 +203,11 @@ export class NavigationToolbarButtonsConfig {
 
   readonly annotationFiltersPanel: ToolbarButtonData = {
     onClick: () => {
-      this.sharedGraphicalTakeoffFacade.toggleLeftNavigation({ type: LeftNavigationType.AnnotationFilters });
+      this.sharedGraphicalTakeoffFacade.toggleLeftCanvasPanel({ type: LeftCanvasPanelType.AnnotationFilters });
     },
     isActive$: toObservable(
       computed(
-        () => this.sharedGraphicalTakeoffFacade.leftNavigationContext().type === LeftNavigationType.AnnotationFilters
+        () => this.sharedGraphicalTakeoffFacade.leftCanvasPanelContext().type === LeftCanvasPanelType.AnnotationFilters
       )
     ),
     isDisabled$: this.canvasBackgroundNotReady$,

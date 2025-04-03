@@ -896,9 +896,7 @@
   {
     "Material": "Copper",
     "TotalPrice": "25.05",
-    "TotalLabor": "0.226",
-    "TotalPriceInFooter": "$76.53",
-    "TotalLaborInFooter": "1.250"
+    "TotalLabor": "0.226"
   },
   // 62
   // *********************** Count based Luckins Item after Supplier Priced in the DEV Environment ***********************

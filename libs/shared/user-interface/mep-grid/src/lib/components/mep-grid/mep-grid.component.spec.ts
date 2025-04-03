@@ -15,7 +15,7 @@ import {
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
-import {
+import dxDataGrid, {
   CellPreparedEvent,
   ContextMenuPreparingEvent,
   EditorPreparingEvent,
@@ -40,6 +40,7 @@ import { CommonCellTemplatesComponent } from './templates/common/common-cell-tem
 import { CommonHeaderCellTemplatesComponent } from './templates/common/common-header-cell-templates.component';
 import { ContentHostDirective } from './templates/content-host.directive';
 import { MEPTemplateDirective } from './templates/mep-template.directive';
+import dxTreeList from 'devextreme/ui/tree_list';
 
 @Component({
   selector: 'mock-cell-template',
@@ -265,8 +266,13 @@ describe('MEPGridComponent', () => {
         },
       };
 
+      const isRowOrderingActiveSignal = (component as any).isRowOrderingActive;
+      isRowOrderingActiveSignal.set(true);
+
+      const mockDxDataGrid = new dxDataGrid(document.createElement('div'));
+
       // Act (move C upward / forward be between A and B)
-      const rowMoved = { fromIndex: 2, toIndex: 1, itemData: { id: 'A' } };
+      const rowMoved = { fromIndex: 2, toIndex: 1, itemData: { id: 'A' }, fromComponent: mockDxDataGrid , toComponent: mockDxDataGrid };
       const emitSpy = jest.spyOn(fixture.componentInstance.onRowMoved, 'emit');
       component.onDragEnd(rowMoved as any);
 
@@ -292,8 +298,13 @@ describe('MEPGridComponent', () => {
         },
       };
 
+      const isRowOrderingActiveSignal = (component as any).isRowOrderingActive;
+      isRowOrderingActiveSignal.set(true);
+
+      const mockDxDataGrid = new dxDataGrid(document.createElement('div'));
+
       // Act (move B downward / backward to be between C and D)
-      const rowMoved = { fromIndex: 1, toIndex: 2, itemData: { id: 'B' } };
+      const rowMoved = { fromIndex: 1, toIndex: 2, itemData: { id: 'B' }, fromComponent: mockDxDataGrid, toComponent: mockDxDataGrid };
       const emitSpy = jest.spyOn(fixture.componentInstance.onRowMoved, 'emit');
       component.onDragEnd(rowMoved as any);
 
@@ -319,8 +330,13 @@ describe('MEPGridComponent', () => {
         },
       };
 
+      const isRowOrderingActiveSignal = (component as any).isRowOrderingActive;
+      isRowOrderingActiveSignal.set(true);
+
+      const mockDxDataGrid = new dxDataGrid(document.createElement('div'));
+
       // Act (move A to be last item)
-      const rowMoved = { fromIndex: 0, toIndex: 3, itemData: { id: 'A' } };
+      const rowMoved = { fromIndex: 0, toIndex: 3, itemData: { id: 'A' }, fromComponent: mockDxDataGrid, toComponent: mockDxDataGrid };
       const emitSpy = jest.spyOn(fixture.componentInstance.onRowMoved, 'emit');
       component.onDragEnd(rowMoved as any);
 
@@ -346,8 +362,13 @@ describe('MEPGridComponent', () => {
         },
       };
 
+      const isRowOrderingActiveSignal = (component as any).isRowOrderingActive;
+      isRowOrderingActiveSignal.set(true);
+
+      const mockDxDataGrid = new dxDataGrid(document.createElement('div'));
+
       // Act (move D to be first item)
-      const rowMoved = { fromIndex: 3, toIndex: 0, itemData: { id: 'D' } };
+      const rowMoved = { fromIndex: 3, toIndex: 0, itemData: { id: 'D' }, fromComponent: mockDxDataGrid, toComponent: mockDxDataGrid };
       const emitSpy = jest.spyOn(fixture.componentInstance.onRowMoved, 'emit');
       component.onDragEnd(rowMoved as any);
 
@@ -357,6 +378,29 @@ describe('MEPGridComponent', () => {
         lowerBoundKey: null,
         upperBoundKey: 'A',
       });
+    });
+
+    it('should not emit moving an item when moving action was performed outside the grid', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const component = fixture.componentInstance;
+      component.gridOptions = {
+        columns: [{}],
+        toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
+        showSelectedItemsCount: true,
+      } as any;
+
+      const isRowOrderingActiveSignal = (component as any).isRowOrderingActive;
+      isRowOrderingActiveSignal.set(true);
+
+      const mockDxTreeList = new dxTreeList(document.createElement('div'));
+
+      // Act (move row outside the grid)
+      const rowMoved = {fromComponent: mockDxTreeList};
+      const emitSpy = jest.spyOn(fixture.componentInstance.onRowMoved, 'emit');
+      component.onDragEnd(rowMoved as any);
+
+      // Assert
+      expect(emitSpy).not.toHaveBeenCalled();
     });
   });
 

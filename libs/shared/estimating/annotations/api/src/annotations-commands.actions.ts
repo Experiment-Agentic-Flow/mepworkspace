@@ -44,6 +44,16 @@ export const deleteAnnotationGroupsByItemIdsFromTypical = createAction(
   (deletedLineItemIdsWithLinkedAnnotations: string[]) => ({ deletedLineItemIdsWithLinkedAnnotations })
 );
 
+export const updateAnnotationGroupsUpdateTakeoffSagaSuccess = createAction(
+  '[Annotations API] Update Annotation Group Update Takeoff Saga Success',
+  (payload: AnnotationGroupSaveObject[]) => ({ payload })
+);
+
+export const syncDeleteAnnotationGroupsByItemIdsFromTypicalSuccess = createAction(
+  '[Annotations API] Sync Delete Annotation Groups By Item Ids From Typical Success',
+  (payload: string[]) => ({ payload })
+);
+
 export const AnnotationCommands = {
   saveAnnotationGroups,
   setCurrentAnnotationGroup,
@@ -52,6 +62,8 @@ export const AnnotationCommands = {
   syncSavedAnnotationGroup,
   syncDeletedAnnotationGroups,
   deleteAnnotationGroupsByItemIdsFromTypical,
+  updateAnnotationGroupsUpdateTakeoffSagaSuccess,
+  syncDeleteAnnotationGroupsByItemIdsFromTypicalSuccess,
 };
 
 const allAnnotationCommands = union(AnnotationCommands);

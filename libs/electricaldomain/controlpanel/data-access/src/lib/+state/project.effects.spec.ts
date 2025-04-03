@@ -3,20 +3,17 @@ import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
-import { cold, hot } from 'jasmine-marbles';
-import { Observable, throwError } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 import { ControlPanelDataAccessConfig } from '../config/controlpanel.config';
 
-import * as ProjectActions from './project.actions';
 import { ProjectEffects } from './project.effects';
 import { CreateEventService } from '../services/createevents.services';
 import { ViewProjectService } from '../services/viewproject.services';
-import { Project } from '../models/project.models';
 import { ProjectFacade } from './project.facade';
 
 
 describe('ProjectEffects', () => {
-  let actions$: Observable<Action>;
+  let actions$: Observable<Action> = of();
   let effects: ProjectEffects;
   let createEventService: jasmine.SpyObj<CreateEventService>;
   let viewProjectService: jasmine.SpyObj<ViewProjectService>;
