@@ -129,10 +129,7 @@ import {
   SharedViewsDataAccessModule,
   ViewsStateService as ViewsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/estimating/drawing-views/data-access';
-import {
-  StateService as DrawingsDataAccessStateServiceInterface,
-  SharedDrawingsDataAccessModule,
-} from '@hcworkspace/shared/estimating/drawings/data-access';
+import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
   SharedDrawingsFeatureModule,
   StateService as SharedDrawingsStateServiceInterface,
@@ -158,7 +155,6 @@ import { scalesConfig } from './module-configs/scales.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
 import { applicationSettingsConfig } from './module-configs/application-settings.config';
-import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
 import { EcuiGraphicalTakeoffStateService } from './module-services/ecui-graphical-takeoff-state.service';
 import { EcuiSharedCostLibraryStateService } from './module-services/ecui-shared-cost-library-state.service';
 import { EcuiSharedEstimatesStateService } from './module-services/ecui-shared-estimates-state.service';
@@ -183,6 +179,8 @@ import { ViewsDataAccessStateService } from './module-services/views-data-access
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimatesApiService } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
+import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '../../../../libs/shared/estimating/drawings/tokens';
+import { sharedEstimatingDrawingsConfig } from './module-configs/shared-estimating-drawings.config';
 import { LOGGER_CONFIG } from '@hcworkspace/shared/utilities/logger';
 import LogRocket from 'logrocket';
 
@@ -256,7 +254,6 @@ const env = browserWindow['__environment'] || {};
     { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService },
     { provide: layersStateServiceInterface, useExisting: LayersStateApiService },
     { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
-    { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
     { provide: SharedDrawingsStateServiceInterface, useExisting: SharedDrawingsStateService },
     { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },
     { provide: SharedAutocountFeatureStateServiceInterface, useExisting: SharedAutocountFeatureStateService },
@@ -287,6 +284,10 @@ const env = browserWindow['__environment'] || {};
     {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
+    },
+    {
+      provide: SHARED_ESTIMATING_DRAWINGS_CONFIG,
+      useValue: sharedEstimatingDrawingsConfig,
     },
     BnNgIdleService,
     {
