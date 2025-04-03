@@ -692,6 +692,7 @@ describe('AppShellComponent', () => {
   it('should call okClickPopupMessage and remove item from localStorage when isTetherConfiguration is false', () => {
     component.isTetherConfiguration = false;
     const removeItemSpy = jest.spyOn(Storage.prototype, 'removeItem');
+    jest.spyOn(acrylicSurfaceService, 'hide');
 
     component.onOkClickTetherConfiguration();
 
@@ -703,6 +704,7 @@ describe('AppShellComponent', () => {
     component.isTetherConfiguration = true;
     const removeItemSpy = jest.spyOn(Storage.prototype, 'removeItem');
     const okClickPopupMessageSpy = jest.spyOn(component, 'okClickPopupMessage');
+    jest.spyOn(acrylicSurfaceService, 'hide');
 
     component.onOkClickTetherConfiguration();
 
@@ -2889,40 +2891,6 @@ describe('AppShellComponent', () => {
     expect(component.isError).toBeTruthy();
     expect(component.dialogTitle).toBe(GlobalConstants.InvalidSelection);
     expect(component.dialogBody).toBe(GlobalConstants.SelectConduitCableTrayFitting);
-    expect(component.isDisapprovalButtonDisabled).toBeTruthy();
-  });
- 
-  it('should handle storage event for selection mismatch equipment', () => {
-    // Arrange
-    const mockEvent = new StorageEvent(GlobalConstants.STORAGE, {
-      key: GlobalConstants.SELECTION_MISMATCH_EQUIPMENT,
-      newValue: JSON.stringify(true),
-    });
-
-    // Act
-    component.handleStorageEvent(mockEvent);
-
-    // Assert
-    expect(component.isError).toBeTruthy();
-    expect(component.dialogTitle).toBe(GlobalConstants.InvalidSelection);
-    expect(component.dialogBody).toBe(GlobalConstants.SelectionMismatchEquipmentBody);
-    expect(component.isDisapprovalButtonDisabled).toBeTruthy();
-  });
- 
-  it('should handle storage event for family not exists', () => {
-    // Arrange
-    const mockEvent = new StorageEvent(GlobalConstants.STORAGE, {
-      key: GlobalConstants.FAMILY_NOT_EXISTS,
-      newValue: JSON.stringify(true),
-    });
-
-    // Act
-    component.handleStorageEvent(mockEvent);
-
-    // Assert
-    expect(component.isError).toBeTruthy();
-    expect(component.dialogTitle).toBe(GlobalConstants.InvalidSelection);
-    expect(component.dialogBody).toBe(GlobalConstants.FamilyNotExistsBody);
     expect(component.isDisapprovalButtonDisabled).toBeTruthy();
   });
 });

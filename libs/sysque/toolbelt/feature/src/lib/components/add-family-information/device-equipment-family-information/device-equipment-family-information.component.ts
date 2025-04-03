@@ -97,8 +97,18 @@ export class DeviceEquipmentFamilyInformation implements OnInit, OnDestroy {
         this.itemToApply.partType = this.itemData.partType;
         this.itemToApply.category = this.itemData.category;
         this.initData();
-        this.hideAlert();
+        this.validateSelection();
       });
+  }
+
+  private validateSelection(): void {
+    if (this.itemData.returnCode === DeviceEquipmentDetailsReturnCodes.ValidSelection) {
+      this.hideAlert();
+    } else if (this.itemData.returnCode === DeviceEquipmentDetailsReturnCodes.SelectionMismatchEquipment) {
+      this.showAlert(GlobalConstants.SelectionMismatchEquipmentBody, AlertStatus.Warning);
+    } else if (this.itemData.returnCode === DeviceEquipmentDetailsReturnCodes.FamilyNotExists) {
+      this.showAlert(GlobalConstants.FamilyNotExistsBody, AlertStatus.Warning);
+    }
   }
 
   //#region data initialization
