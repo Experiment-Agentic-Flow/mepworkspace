@@ -463,7 +463,7 @@ export class WbsItem extends WbsItemBase {
   static maxNameLength = 200;
 
   // connect these as soon as viable
-  private _wbsType: WbsType | undefined;
+  private _wbsType: WbsType;
   private _parentWbsItem: WbsItem | undefined; // if this is a hierachical WBS
   public costTypeTotals: object; // used by JobCostCategory
 
@@ -707,12 +707,12 @@ export class WbsItem extends WbsItemBase {
     this.parentWbsItem = wbsItem;
   }
 
-  set wbsType(value: WbsType | undefined) {
+  set wbsType(value: WbsType) {
     this._wbsType = value;
-      this.wbsTypeId = value ? value.id : "";
+    this.wbsTypeId = value ? value.id : "";
   }
 
-  get wbsType(): WbsType | undefined {
+  get wbsType(): WbsType {
     return this._wbsType;
   }
 
