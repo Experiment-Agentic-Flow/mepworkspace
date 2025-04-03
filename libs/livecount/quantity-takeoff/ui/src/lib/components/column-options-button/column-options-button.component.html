@@ -1,18 +1,18 @@
-<div #columnOptionsButton *transloco="let t">
+<div #columnOptionsButton *transloco="let t" class="column-options-wrapper">
+  <img src="assets/shared/images/divider.svg" alt="" />
   <button
     id="columnOptionsButton"
     class="btn image-button"
     type="button"
     (click)="showColumnOptionsPopup()"
-    title="{{ t('quantityTakeoffFeature.columnOptions') }}"
   >
-    <img src="assets/shared/images/column-picker.svg" alt="" />
+    <img src="assets/shared/images/column-property.svg" alt="" />
   </button>
 
   <div #columnOptionsPopupSection>
     <dx-popup
       *ngIf="showColumnOptionsModal"
-      id="columnOptionsModalId"
+      id="columnOptionsModalId"                          
       title="{{ t('quantityTakeoffFeature.columnOptions') }}"
       [(visible)]="showColumnOptionsModal"
       [width]="'calc(100vw - 300px)'"

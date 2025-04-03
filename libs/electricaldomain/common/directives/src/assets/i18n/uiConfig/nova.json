@@ -49,5 +49,10 @@
             }
         }
     },
-    "load": {}
+    "load": {},
+    "device": {
+        "switch": {
+            "visible": false
+        }
+    }
 }

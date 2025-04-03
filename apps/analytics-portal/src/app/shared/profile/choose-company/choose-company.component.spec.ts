@@ -66,7 +66,7 @@ describe('ChooseCompanyComponent', () => {
 
   it('should call initFormInternal if the user is internal', () => {
     component.stateService.setCurrentUser(MockFactory.getMockUserInternal());
-    const spy = spyOn(component, 'initFormInternal').and.callFake(()=>{});
+    const spy = jest.spyOn(component, 'initFormInternal').mockImplementation(()=>{});
 
     component.ngOnInit();
     expect(spy).toHaveBeenCalled();
@@ -101,7 +101,7 @@ describe('ChooseCompanyComponent', () => {
   });
 
   it('should call initInternalUser when calling initCustomerForm with an internal user', () => {
-    const spy = spyOn(component, 'initInternalUser');
+    const spy = jest.spyOn(component, 'initInternalUser');
 
     component.initFormInternal();
     expect(spy).toHaveBeenCalled();
@@ -115,8 +115,8 @@ describe('ChooseCompanyComponent', () => {
   });
 
   it('should navigate to the error page in initFormInternal if there is an issue retrieving customer lists', () =>{
-    spyOn(component.customerService, 'getAllCustomersByRole').and.returnValue(throwError({status:500}));
-    const spy = spyOn(component.errorService, 'navigateToErrorPage');
+    jest.spyOn(component.customerService, 'getAllCustomersByRole').mockReturnValue(throwError({status:500}));
+    const spy = jest.spyOn(component.errorService, 'navigateToErrorPage');
 
     component.initFormInternal();
 
@@ -131,8 +131,8 @@ describe('ChooseCompanyComponent', () => {
   });
 
   it('should navigate to the error page in initFormExternal if there is an issue retrieving customer lists', () =>{
-    spyOn(component.customerService, 'getAllChildrenForCustomer').and.returnValue(throwError({status:500}));
-    const spy = spyOn(component.errorService, 'navigateToErrorPage');
+    jest.spyOn(component.customerService, 'getAllChildrenForCustomer').mockReturnValue(throwError({status:500}));
+    const spy = jest.spyOn(component.errorService, 'navigateToErrorPage');
 
     component.initFormExternal();
 
@@ -184,13 +184,13 @@ describe('ChooseCompanyComponent', () => {
   });
 
   it('should emit a closeEvent when calling close()', () => {
-    spyOn(component.closeEvent, 'emit');
+    jest.spyOn(component.closeEvent, 'emit').mockImplementation(() => {});
     component.close(true);
     expect(component.closeEvent.emit).toHaveBeenCalled();
   });
 
   it('should emit a saveEvent when calling save()', () => {
-    spyOn(component.saveEvent, 'emit');
+    jest.spyOn(component.saveEvent, 'emit').mockImplementation(() => {});
     component.save();
     expect(component.saveEvent.emit).toHaveBeenCalled();
   });
@@ -201,19 +201,19 @@ describe('ChooseCompanyComponent', () => {
   });
 
   it('should not call patchValue in setChildCustomers if there are no children', () => {
-    const spy = spyOn(component.formGroup, 'patchValue');
+    const spy = jest.spyOn(component.formGroup, 'patchValue');
     component.setChildCustomers([]);
     expect(spy).not.toHaveBeenCalled();
   });
 
   it('should call updateValueAndValidity for keys in the form', () => {
-    const spy = spyOn(component.formGroup.controls['roleFriendlyName'], 'updateValueAndValidity');
+    const spy = jest.spyOn(component.formGroup.controls['roleFriendlyName'], 'updateValueAndValidity');
     component.updateValidState();
     expect(spy).toHaveBeenCalled();
   });
 
   it('should call handleRoleChange in clearParent', () => {
-    const spy = spyOn(component, 'handleRoleChange');
+    const spy = jest.spyOn(component, 'handleRoleChange');
     component.clearParent();
     expect(spy).toHaveBeenCalled();
   });

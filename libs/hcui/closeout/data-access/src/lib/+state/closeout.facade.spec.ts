@@ -316,7 +316,7 @@ describe('CloseoutFacade', () => {
 
   it('loadTotalLaborAndTotalPriceFromLineItem should dispatch an action with the selected id to load the data', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jest.fn(() => 'dispatch');
+    storeMock.dispatch = jest.fn();
     const subject = TestBed.inject(CloseoutFacade);
 
     subject.loadTotalLaborAndTotalPriceFromLineItem('test');
@@ -328,7 +328,7 @@ describe('CloseoutFacade', () => {
 
   it('loadLaborDetailFromLineItem should dispatch an action with the selected id to load the data', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jest.fn(() => 'dispatch');
+    storeMock.dispatch = jest.fn();
     const subject = TestBed.inject(CloseoutFacade);
 
     subject.loadLaborDetailFromLineItem('test');
