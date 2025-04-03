@@ -1,6 +1,7 @@
 using MEP.automation.core.Helpers;
 using MEP.automation.settings.Pages;
 using MEP.automation.settings.TestData;
+using OpenQA.Selenium.DevTools.V127.CacheStorage;
 using Xunit;
 
 namespace MEP.automation.settings.Helper
@@ -55,6 +56,19 @@ namespace MEP.automation.settings.Helper
       _layerTemplatesPage.ClickDeleteLayerButton();
       _layerTemplatesPage.ClickSaveTemplateButton();
       _waitHelper.PowerNap("large");
+    }
+
+    public void DeleteAllExistingLayerTemplates()
+    {
+      var layerTemplateCount = _layerTemplatesPage.ReturnCountOfAllLayerTemplatesDisplayed();
+
+      for (int i = 0; i < layerTemplateCount; i++)
+      {
+        _layerTemplatesPage.ClickLayerTemplateListRow(0);
+        _layerTemplatesPage.ClickDeleteLayerTemplateButton();
+        _layerTemplatesPage.ClickConfirmDeleteLayerTemplateButton();
+        _waitHelper.PowerNap("large");
+      }
     }
 
     public void DeleteLayerTemplate(string layerTemplateName)
