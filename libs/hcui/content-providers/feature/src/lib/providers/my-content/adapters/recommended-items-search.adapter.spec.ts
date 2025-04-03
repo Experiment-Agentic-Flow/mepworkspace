@@ -4,7 +4,6 @@ import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { StateService } from '../../../application-services/state.service';
 import { AnnotationViewModel } from '../models/annotation-view.model';
 import { RecommendedItemsSearchService } from '../services/recommended-items-search.service';
 import { RecommendedItemsSearchAdapter } from './recommended-items-search.adapter';
