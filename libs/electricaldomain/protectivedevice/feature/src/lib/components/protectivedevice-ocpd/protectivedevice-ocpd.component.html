@@ -1,0 +1,45 @@
+<div *transloco="let t" class="common-window-container this-window-container">
+    <mat-toolbar id="common-toolbar" class="common-toolbar">
+        <span class="common-toolbar-text">{{t('common.protection.overcurrentProtectiveDevice')}}</span>
+        <span class="common-toolbar-spacer"></span>
+    </mat-toolbar>
+
+    @if (showProtectiveDevice()) {
+        <div class="common-item-content-area">
+            <mep-electricaldomain-device header=""
+                [deviceType]="pdType"
+                [isDeviceMandatory]="deviceCombinationEntity?.options?.ocpd?.isMandatory ?? false"
+                [device]="deviceCombinationEntity?.currentState?.ocpd ?? null"
+                [useCase]="useCase"
+                [regulation]="deviceCombinationEntity?.options?.regulation ?? undefined"
+                (addDevice)="onAddDevice($event)" 
+                (removeDevice)="onRemoveDevice($event)">
+            </mep-electricaldomain-device>
+        </div>
+    }
+    @else {
+        <!-- todo: Add a delayed spinner -->
+    }
+
+    <div class="common-footer">
+        <div class="common-footer-button-container">
+            @if (showProtectiveDevice()) {
+                <button id="applyCableChanges" 
+                    class="common-footer-button this-footer-button" 
+                    (click)="saveCableProtection()"
+                    [disabled]="!isApplyEnabledSignal()"
+                    >
+                    @if (isApplyingSignal()) {
+                        <span>
+                            <modus-spinner color="white" size=".5rem"></modus-spinner>
+                            &nbsp;{{t('common.applyButton.applyingText')}}...
+                        </span>
+                    }
+                    @else {
+                        <span>{{t('common.applyButton.applyText')}}</span>
+                    }
+                </button>
+            }
+        </div>
+    </div>
+</div>
