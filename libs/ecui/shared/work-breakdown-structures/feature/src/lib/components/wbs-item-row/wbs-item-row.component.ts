@@ -58,7 +58,8 @@ export class WbsItemRowComponent implements OnInit, OnDestroy, AfterViewChecked 
   // Also used as snackbar id
   static readonly constRouter = 'WBS Items';
 
-  get wbsTypeClient() { return this.wbsTypes?.length ? this.wbsTypes[0].wbsTypeClient : WbsTypeClients.system };
+  get wbsTypeClient() { return this.wbsTypes?.length ? this.wbsTypes[0].wbsTypeClient : WbsTypeClients.system; };
+  set wbsTypeClient(value: WbsTypeClients) { this.wbsTypes?.forEach((wt) => wt.wbsTypeClient = value); };
 
   @Input() wbsTypes: WbsType[] = [];
 
