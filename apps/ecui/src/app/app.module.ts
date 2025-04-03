@@ -398,9 +398,5 @@ export class AppModule {
         break;
     }
     service.setActiveLang(cultureLanguage);
-
-    if (environment.useWijmo && environment.wijmoLIC && environment.wijmoLIC.trim() !== '') {
-      wijmo.setLicenseKey(environment.wijmoLIC);
-    }
   }
 }

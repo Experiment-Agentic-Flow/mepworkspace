@@ -30,9 +30,11 @@ import { UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 import { LabEqRateTable } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { validateDevExtremeLicense } from 'devextreme-validator';
+import { validateWijmoLicense } from '../../../../wijmo-licence-validator';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 validateDevExtremeLicense();
+validateWijmoLicense(environment);
 
 class FeatureMenuItem {
   text: string;
