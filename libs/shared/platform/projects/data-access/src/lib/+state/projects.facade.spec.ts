@@ -52,7 +52,7 @@ describe('ProjectsFacade', () => {
 
     projectsFacade = TestBed.inject(ProjectsFacade);
     store = TestBed.inject(Store) as MockStore<ProjectsPartialState>;
-    store.dispatch = jest.fn(() => 'dispatch');
+    store.dispatch = jest.fn();
   });
 
   afterEach(() => {

@@ -1,7 +1,8 @@
 import { signal } from '@angular/core';
-import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
+import { ComponentFixture, fakeAsync, flush, TestBed } from '@angular/core/testing';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { Match, SearchResult } from '@hcworkspace/shared/estimating/autocount/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import {
@@ -14,21 +15,19 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { hot } from 'jasmine-marbles';
 import { MockDirective, MockService } from 'ng-mocks';
-import { BehaviorSubject, NEVER, of } from 'rxjs';
+import { of } from 'rxjs';
 import { AutocountImageService } from '../../application-services/autocount-image.service';
 import { SearchResultService } from '../../application-services/search-result.service';
-import { StateService } from '../../application-services/state.service';
-import { AUTOCOUNT_POLL_INTERVAL_MS, AutoCountSidePanelComponent } from './autocount-side-panel.component';
+import { AutoCountSidePanelComponent } from './autocount-side-panel.component';
 
 describe('AutocountSidePanelComponent', () => {
   let component: AutoCountSidePanelComponent;
   let fixture: ComponentFixture<AutoCountSidePanelComponent>;
 
   let autocountFacade: AutocountFacade;
-  let stateService: StateService;
   let autocountImageService: AutocountImageService;
+  let drawingsApi: DrawingsApi;
   let searchResultService: SearchResultService;
   let featureFlagsApi: FeatureFlagsApi;
 
@@ -140,15 +139,15 @@ describe('AutocountSidePanelComponent', () => {
 
     autocountFacade = MockService(AutocountFacade);
     spyOnAllFunctions(autocountFacade);
-    autocountFacade.activeDrawingSearches$ = of([] as SearchResult[]);
+    autocountFacade.activeDrawingSearches = signal([]);
 
     featureFlagsApi = MockService(FeatureFlagsApi, {
       getFlagStatus: jest.fn().mockImplementation(() => signal(true)),
     });
 
-    stateService = MockService(StateService);
-    stateService.activeDrawing$ = NEVER;
-    stateService.allActiveDrawings$ = NEVER;
+    drawingsApi = MockService(DrawingsApi);
+    drawingsApi.selectedDrawing = signal(undefined);
+    drawingsApi.allActiveDrawings$ = of([]);
 
     autocountImageService = MockService(AutocountImageService);
     jest.spyOn(autocountImageService, 'getCroppedImageDataURLs').mockReturnValue(Promise.resolve(['__test__']));
@@ -179,9 +178,9 @@ describe('AutocountSidePanelComponent', () => {
       providers: [
         { provide: AutocountFacade, useValue: autocountFacade },
         { provide: AutocountImageService, useValue: autocountImageService },
+        { provide: DrawingsApi, useValue: drawingsApi },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: SearchResultService, useValue: searchResultService },
-        { provide: StateService, useValue: stateService },
       ],
     }).compileComponents();
   });
@@ -219,14 +218,16 @@ describe('AutocountSidePanelComponent', () => {
       };
       const automatedSearchResultB = {
         ...automatedSearchResultA,
+        searchId: '_automated_searchId_B',
         name: 'B',
       };
       const automatedSearchResultNoName = {
         ...automatedSearchResultA,
+        searchId: '_automated_searchId_C',
         name: undefined,
       };
 
-      autocountFacade.activeDrawingSearches$ = of([
+      autocountFacade.activeDrawingSearches = signal([
         searchResult,
         automatedSearchResultB,
         automatedSearchResultNoName,
@@ -234,59 +235,18 @@ describe('AutocountSidePanelComponent', () => {
       ]);
       createComponent();
 
-      expect(component.automatedSearchResults).toEqual([
+      expect(component.automatedSearchResults()).toEqual([
         automatedSearchResultNoName,
         automatedSearchResultA,
         automatedSearchResultB,
       ]); // should be sorted alphabetically per ACs of HON-28064
-      expect(component.customSearchResults).toEqual([searchResult]);
+      expect(component.customSearchResults()).toEqual([searchResult]);
     });
   });
 
   describe('init', () => {
-    it('should load search results for the active drawing url', fakeAsync(() => {
-      stateService.activeDrawing$ = of({ pngPath: 'test-path' } as Drawing);
-      createComponent();
-      expect(autocountFacade.loadSearchResults).toHaveBeenCalledWith('test-path');
-    }));
-
-    it('should NOT load search results if there is not an active drawing', fakeAsync(() => {
-      stateService.activeDrawing$ = of(null);
-      createComponent();
-      expect(autocountFacade.loadSearchResults).not.toHaveBeenCalled();
-    }));
-
-    it('should reload search results if the active drawing url has changed', fakeAsync(() => {
-      const activeDrawingSubject = new BehaviorSubject({ pngPath: 'original-test-path' } as Drawing);
-      stateService.activeDrawing$ = activeDrawingSubject.asObservable();
-
-      jest.spyOn(autocountFacade, 'loadSearchResults');
-
-      createComponent();
-      activeDrawingSubject.next({ pngPath: 'updated-test-path' } as Drawing);
-      expect(autocountFacade.loadSearchResults).toHaveBeenCalledTimes(2);
-
-      expect((autocountFacade.loadSearchResults as jest.Mock).mock.calls.map((args) => args[0])).toEqual([
-        'original-test-path',
-        'updated-test-path',
-      ]);
-    }));
-
-    it('should NOT reload search results if the active drawing url has NOT changed', fakeAsync(() => {
-      const activeDrawingSubject = new BehaviorSubject({ pngPath: 'test-path' } as Drawing);
-      stateService.activeDrawing$ = activeDrawingSubject.asObservable();
-
-      jest.spyOn(autocountFacade, 'loadSearchResults');
-
-      createComponent();
-      activeDrawingSubject.next({ pngPath: 'test-path' } as Drawing);
-
-      expect(autocountFacade.loadSearchResults).toHaveBeenCalledWith('test-path');
-      expect(autocountFacade.loadSearchResults).toHaveBeenCalledTimes(1);
-    }));
-
     it('should not generate image paths if are no loaded active searches', fakeAsync(() => {
-      autocountFacade.activeDrawingSearches$ = of(null);
+      autocountFacade.activeDrawingSearches = signal(null);
 
       createComponent();
 
@@ -294,7 +254,7 @@ describe('AutocountSidePanelComponent', () => {
     }));
 
     it("should not generate image paths if doesn't exist active searches", fakeAsync(() => {
-      autocountFacade.activeDrawingSearches$ = of([]);
+      autocountFacade.activeDrawingSearches = signal([]);
 
       createComponent();
 
@@ -303,22 +263,19 @@ describe('AutocountSidePanelComponent', () => {
 
     it('should filter searches by the "isDone" and "isRepeatable" properties', () => {
       const searches: SearchResult[] = [
-        { isDone: true, isRepeatable: true } as SearchResult,
-        { isDone: false, isRepeatable: false } as SearchResult,
+        { searchId: 'searchId1', isDone: true, isRepeatable: true } as SearchResult,
+        { searchId: 'searchId2', isDone: false, isRepeatable: false } as SearchResult,
       ];
 
-      autocountFacade.activeDrawingSearches$ = of(searches);
-      stateService.activeDrawing$ = of({} as Drawing);
-      stateService.allActiveDrawings$ = of([]);
+      autocountFacade.activeDrawingSearches = signal(searches);
+      drawingsApi.selectedDrawing$ = of({} as Drawing);
+      drawingsApi.allActiveDrawings$ = of([]);
 
       createComponent();
 
       const doneAndRepeatableSearches = searches.filter((search) => search.isDone && search.isRepeatable);
-      let results = [];
 
-      component.doneAndRepeatableSearches$.subscribe((searches) => (results = searches));
-
-      expect(results).toEqual(doneAndRepeatableSearches);
+      expect(component.doneAndRepeatableSearches()).toEqual(doneAndRepeatableSearches);
     });
 
     it('should filter drawings and exclude actual drawing', () => {
@@ -329,216 +286,19 @@ describe('AutocountSidePanelComponent', () => {
         { id: 'drawingId3', isDigitalDrawing: true } as Drawing,
       ];
 
-      stateService.activeDrawing$ = of(actualDrawing);
-      stateService.allActiveDrawings$ = hot('-a|', { a: drawings });
+      drawingsApi.selectedDrawing = signal(actualDrawing);
+      drawingsApi.allActiveDrawings$ = of(drawings);
 
       createComponent();
 
-      expect(component.targetDrawings$).toBeObservable(
-        hot('-a|', { a: drawings.filter((d) => d.isDigitalDrawing && d.id !== actualDrawing.id) })
+      expect(component.targetDrawings()).toEqual(
+        drawings.filter((d) => d.isDigitalDrawing && d.id !== actualDrawing.id)
       );
-    });
-
-    it('should not emit value when activeDrawing is undefined', () => {
-      const drawings: Drawing[] = [
-        { id: 'drawingId1', isDigitalDrawing: false, pngPath: 'pngPath:1' } as Drawing,
-        { id: 'drawingId2', isDigitalDrawing: true, pngPath: 'pngPath:2' } as Drawing,
-      ];
-
-      stateService.activeDrawing$ = of(undefined);
-      stateService.allActiveDrawings$ = hot('-a|', { a: drawings });
-
-      createComponent();
-
-      expect(component.targetDrawings$).toBeObservable(hot('--|'));
-    });
-
-    it('should restore selected items if can be found in activeDrawingSearches', () => {
-      autocountFacade.activeDrawingSearches$ = of([searchResult]);
-      createComponent();
-      component.selectedSearches = [searchResult];
-      component.ngOnInit();
-
-      expect(component.selectedSearches).toEqual([searchResult]);
-    });
-
-    it('should empty selected items if cannot be found in activeDrawingSearches', () => {
-      autocountFacade.activeDrawingSearches$ = of([searchResult]);
-      createComponent();
-      const otherSearchResult = { ...searchResult };
-      otherSearchResult.searchId = '__otherId__';
-
-      component.selectedSearches = [otherSearchResult];
-      component.ngOnInit();
-
-      expect(component.selectedSearches).toEqual([]);
-    });
-
-    describe('reloadPendingSearches', () => {
-      it('should NOT poll if there are no loaded active searches', fakeAsync(() => {
-        autocountFacade.activeDrawingSearches$ = of(null);
-
-        createComponent();
-
-        tick(AUTOCOUNT_POLL_INTERVAL_MS);
-        expect(autocountFacade.loadSearchResults).not.toHaveBeenCalled();
-      }));
-
-      it('should poll for a pending search', fakeAsync(() => {
-        stateService.activeDrawing$ = of({ pngPath: 'test-path' } as Drawing);
-        autocountFacade.activeDrawingSearches$ = of([
-          {
-            isAbandoned: false,
-            isDone: false,
-          } as SearchResult,
-        ]);
-
-        createComponent();
-        (autocountFacade.loadSearchResults as jest.Mock).mockReset();
-
-        tick(AUTOCOUNT_POLL_INTERVAL_MS);
-        expect(autocountFacade.loadSearchResults).toHaveBeenCalledWith('test-path');
-      }));
-
-      it('should NOT poll for an abandoned search', fakeAsync(() => {
-        autocountFacade.activeDrawingSearches$ = of([
-          {
-            isAbandoned: true,
-            isDone: false,
-          } as SearchResult,
-        ]);
-
-        createComponent();
-
-        tick(AUTOCOUNT_POLL_INTERVAL_MS);
-        expect(autocountFacade.loadSearchResults).not.toHaveBeenCalled();
-      }));
-
-      it('should NOT poll for a done search', fakeAsync(() => {
-        autocountFacade.activeDrawingSearches$ = of([
-          {
-            isAbandoned: false,
-            isDone: true,
-          } as SearchResult,
-        ]);
-
-        createComponent();
-
-        tick(AUTOCOUNT_POLL_INTERVAL_MS);
-        expect(autocountFacade.loadSearchResults).not.toHaveBeenCalled();
-      }));
-
-      it('should NOT poll for an undefined search', fakeAsync(() => {
-        autocountFacade.activeDrawingSearches$ = of([
-          {
-            isAbandoned: false,
-            isDone: true,
-          } as SearchResult,
-          undefined,
-        ]);
-
-        createComponent();
-
-        tick(AUTOCOUNT_POLL_INTERVAL_MS);
-        expect(autocountFacade.loadSearchResults).not.toHaveBeenCalled();
-      }));
-
-      it('should poll for a pending sub-search', fakeAsync(() => {
-        stateService.activeDrawing$ = of({ pngPath: 'test-path' } as Drawing);
-        autocountFacade.activeDrawingSearches$ = of([
-          {
-            isAbandoned: false,
-            isDone: true,
-            subSearches: [{ isAbandoned: false, isDone: false }],
-          } as SearchResult,
-        ]);
-
-        createComponent();
-        (autocountFacade.loadSearchResults as jest.Mock).mockReset();
-
-        tick(AUTOCOUNT_POLL_INTERVAL_MS);
-        expect(autocountFacade.loadSearchResults).toHaveBeenCalledWith('test-path');
-      }));
-
-      it('should NOT poll for an abandoned sub-search', fakeAsync(() => {
-        autocountFacade.activeDrawingSearches$ = of([
-          {
-            isAbandoned: false,
-            isDone: true,
-            subSearches: [{ isAbandoned: true, isDone: false }],
-          } as SearchResult,
-        ]);
-
-        createComponent();
-
-        tick(AUTOCOUNT_POLL_INTERVAL_MS);
-        expect(autocountFacade.loadSearchResults).not.toHaveBeenCalled();
-      }));
-
-      it('should NOT poll for a done sub-search', fakeAsync(() => {
-        autocountFacade.activeDrawingSearches$ = of([
-          {
-            isAbandoned: false,
-            isDone: true,
-            subSearches: [{ isAbandoned: false, isDone: true }],
-          } as SearchResult,
-        ]);
-
-        createComponent();
-
-        tick(AUTOCOUNT_POLL_INTERVAL_MS);
-        expect(autocountFacade.loadSearchResults).not.toHaveBeenCalled();
-      }));
-
-      it('should cancel poll if url changed', fakeAsync(() => {
-        const activeDrawingSubject = new BehaviorSubject({ pngPath: 'original-test-path' } as Drawing);
-        stateService.activeDrawing$ = activeDrawingSubject.asObservable();
-        autocountFacade.activeDrawingSearches$ = of([
-          {
-            isAbandoned: false,
-            isDone: false,
-          } as SearchResult,
-        ]);
-
-        createComponent();
-
-        (autocountFacade.loadSearchResults as jest.Mock).mockReset();
-
-        activeDrawingSubject.next({ pngPath: 'updated-test-path' } as Drawing); // changing url
-
-        tick(AUTOCOUNT_POLL_INTERVAL_MS);
-
-        expect(autocountFacade.loadSearchResults).not.toHaveBeenCalledWith('original-test-path');
-      }));
-
-      it('should cancel pending poll if initiating another poll', fakeAsync(() => {
-        const searchesSubject = new BehaviorSubject([
-          {
-            isAbandoned: false,
-            isDone: false,
-          } as SearchResult,
-        ]);
-        autocountFacade.activeDrawingSearches$ = searchesSubject.asObservable();
-
-        jest.spyOn(autocountFacade, 'loadSearchResults').mockImplementation();
-
-        createComponent();
-        (autocountFacade.loadSearchResults as jest.Mock).mockReset();
-
-        searchesSubject.next([
-          {
-            isAbandoned: false,
-            isDone: false,
-          } as SearchResult,
-        ]); // initiating another poll
-        tick(AUTOCOUNT_POLL_INTERVAL_MS);
-        expect(autocountFacade.loadSearchResults).toHaveBeenCalledTimes(1);
-      }));
     });
 
     describe('generatePatternDataUrl', () => {
       it(`should not generate image url for undefined search result`, fakeAsync(() => {
-        autocountFacade.activeDrawingSearches$ = of(undefined);
+        autocountFacade.activeDrawingSearches = signal(undefined);
 
         createComponent();
         flush();
@@ -547,7 +307,7 @@ describe('AutocountSidePanelComponent', () => {
       }));
 
       it(`should call autocountImageService for pattern data URL generation with active drawing rotation`, fakeAsync(() => {
-        stateService.activeDrawing$ = of({ pngPath: 'test-Url', rotation: 90 } as Drawing);
+        drawingsApi.selectedDrawing = signal({ pngPath: 'test-Url', rotation: 90 } as Drawing);
         const searchResult = {
           searchId: 'searchId:1',
           url: 'test-Url',
@@ -559,7 +319,7 @@ describe('AutocountSidePanelComponent', () => {
             { centerX: 5, centerY: 6, confidence: 1 },
           ],
         } as SearchResult;
-        autocountFacade.activeDrawingSearches$ = of([searchResult]);
+        autocountFacade.activeDrawingSearches = signal([searchResult]);
 
         createComponent();
         flush();
@@ -568,7 +328,7 @@ describe('AutocountSidePanelComponent', () => {
       }));
 
       it(`should not call autocountImageService for pattern data URL generation when searches are for other drawing`, fakeAsync(() => {
-        stateService.activeDrawing$ = of({ pngPath: 'test-path', rotation: 90 } as Drawing);
+        drawingsApi.selectedDrawing$ = of({ pngPath: 'test-path', rotation: 90 } as Drawing);
         const searchResult = {
           searchId: 'searchId:1',
           url: 'test-Url',
@@ -580,7 +340,7 @@ describe('AutocountSidePanelComponent', () => {
             { centerX: 5, centerY: 6, confidence: 1 },
           ],
         } as SearchResult;
-        autocountFacade.activeDrawingSearches$ = of([searchResult]);
+        autocountFacade.activeDrawingSearches = signal([searchResult]);
 
         createComponent();
         flush();
@@ -666,48 +426,6 @@ describe('AutocountSidePanelComponent', () => {
       fixture.detectChanges();
       expect(repeatSearchClickedSpy).toHaveBeenCalled();
     }));
-  });
-
-  describe('onSelectionChanged', () => {
-    beforeEach(() => {
-      createComponent();
-    });
-    it('should remove item from selected items', () => {
-      component.selectedSearches = [searchResult];
-      component.onSelectionChanged({ removedItems: [searchResult], addedItems: [] });
-
-      expect(component.selectedSearches).toEqual([]);
-    });
-
-    it('should not remove item from selected items if cannot be found', () => {
-      component.selectedSearches = [searchResult];
-      const selectedSearchResult = { ...searchResult };
-      selectedSearchResult.searchId = '__selectedSerachId__';
-      component.onSelectionChanged({ removedItems: [selectedSearchResult], addedItems: [] });
-
-      expect(component.selectedSearches).toEqual([searchResult]);
-    });
-
-    it('should add item in selected items', () => {
-      component.onSelectionChanged({ removedItems: [], addedItems: [searchResult] });
-
-      expect(component.selectedSearches).toEqual([searchResult]);
-    });
-
-    it('should not change selection for no removed and no added items', () => {
-      component.selectedSearches = [searchResult];
-      component.onSelectionChanged({ removedItems: [], addedItems: [] });
-
-      expect(component.selectedSearches).toEqual([searchResult]);
-    });
-
-    it('should not add twice the same search item', () => {
-      component.selectedSearches = [searchResult];
-      component.onSelectionChanged({ removedItems: [], addedItems: [searchResult] });
-
-      expect(component.selectedSearches).toEqual([searchResult]);
-      expect(component.selectedSearches.length).toEqual(1);
-    });
   });
 
   describe('onShowSubSearchResult()', () => {

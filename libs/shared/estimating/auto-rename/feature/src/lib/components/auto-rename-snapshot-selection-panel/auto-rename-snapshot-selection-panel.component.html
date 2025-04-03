@@ -1,61 +1,34 @@
-<div
-  class="autoRenameSnapshotSelectionComponent"
-  *transloco="let t; read: 'sharedAutoRenameFeature.autoRenameSnapshotSelectionPanel'"
->
-  <mep-slider-panel
-    id="autoRenameSnapshotSelectionSlider"
-    [canTrapFocus]="false"
-    [panelHeight]="'calc(100% - 119px)'"
-    [panelTopPosition]="'119px'"
-    [panelWidth]="'382'"
-    direction="right"
-    [isOpen]="isOpen$ | async"
-    [showCloseBtn]="true"
-    [isFooterHidden]="false"
-    [isHeaderHidden]="false"
-    (close)="onPanelClosedClicked()"
-  >
-    <ng-template #headerTitleTemplate>
-      <h2 class="title" id="drawingAutoRenamePanelHeaderTitle">{{ t('title') }}</h2>
-    </ng-template>
+<ng-container *transloco="let t; read: 'sharedAutoRenameFeature.autoRenameSnapshotSelectionPanel'">
+  <div>
+    <mep-auto-rename-selection-preview
+      [title]="t('drawingNameTitle')"
+      [description]="t('drawingNameDescription')"
+      [snapshotImageURL]="drawingNameSnapshotImageUrl$ | async"
+      [isSnapshotAreaSelected]="isDrawingNameSnapshotAreaSelected$ | async"
+      (snapshotAreaSelected)="onSelectDrawingNameSnapshotArea()"
+      (editSelectionClicked)="onDrawingNameSnapshotEditSelectionClicked()"
+    >
+    </mep-auto-rename-selection-preview>
 
-    <ng-template #panelContent>
-      <ng-container id="drawingNameSelectionPreview">
-        <mep-auto-rename-selection-preview
-          [title]="t('drawingNameTitle')"
-          [description]="t('drawingNameDescription')"
-          [snapshotImageURL]="drawingNameSnapshotImageUrl$ | async"
-          [isSnapshotAreaSelected]="isDrawingNameSnapshotAreaSelected$ | async"
-          (snapshotAreaSelected)="onSelectDrawingNameSnapshotArea()"
-          (editSelectionClicked)="onDrawingNameSnapshotEditSelectionClicked()"
-        >
-        </mep-auto-rename-selection-preview
-      ></ng-container>
+    <mep-auto-rename-selection-preview
+      [title]="t('sheetNumberTitle')"
+      [description]="t('sheetNumberDescription')"
+      [snapshotImageURL]="sheetNumberSnapshotImageUrl$ | async"
+      [isSnapshotAreaSelected]="isSheetNumberSnapshotAreaSelected$ | async"
+      (snapshotAreaSelected)="onSelectSheetNumberSnapshotArea()"
+      (editSelectionClicked)="onSheetNumberSnapshotEditSelectionClicked()"
+    >
+    </mep-auto-rename-selection-preview>
+  </div>
 
-      <ng-container id="sheetNumberSelectionPreview">
-        <mep-auto-rename-selection-preview
-          [title]="t('sheetNumberTitle')"
-          [description]="t('sheetNumberDescription')"
-          [snapshotImageURL]="sheetNumberSnapshotImageUrl$ | async"
-          [isSnapshotAreaSelected]="isSheetNumberSnapshotAreaSelected$ | async"
-          (snapshotAreaSelected)="onSelectSheetNumberSnapshotArea()"
-          (editSelectionClicked)="onSheetNumberSnapshotEditSelectionClicked()"
-        >
-        </mep-auto-rename-selection-preview>
-      </ng-container>
-    </ng-template>
-
-    <ng-template #panelFooter>
-      <div class="panel-footer">
-        <button class="theme-button-secondary" (click)="onCancelButtonClicked()">{{ t('cancel') }}</button>
-        <button
-          class="theme-button-primary"
-          (click)="onContinueButtonClicked()"
-          [disabled]="isDrawingSelectionDisabled$ | async"
-        >
-          {{ t('continue') }}
-        </button>
-      </div>
-    </ng-template>
-  </mep-slider-panel>
-</div>
+  <footer>
+    <button class="theme-button-secondary" (click)="onCancelButtonClicked()">{{ t('cancel') }}</button>
+    <button
+      class="theme-button-primary"
+      (click)="onContinueButtonClicked()"
+      [disabled]="isDrawingSelectionDisabled$ | async"
+    >
+      {{ t('continue') }}
+    </button>
+  </footer>
+</ng-container>
