@@ -1,3 +1,5 @@
+import { Subject } from "rxjs";
+
 export class SearchState {
   public searchInputText= "";
   public maxNumberOfRecentSearchTexts = 20;
@@ -5,10 +7,7 @@ export class SearchState {
   public matchCase = false;
   public matchWholeWord = false;
   public recentSearchSource: { id: string; name: string }[] = [];
-  
-  public notifyStateChanged = (property?: string) => {
-    // replace this if you want to be notified (e.g if you weant to save setting)
-  }
+  public notifyStateChanged: Subject<string> = new Subject();
 
   public set recentTexts(value: string[]) { 
     this.recentSearchSource = this.loadRecentSearchSource(value);
@@ -48,22 +47,22 @@ export class SearchState {
     const changed = this.searchInputText !== event;
     this.searchInputText = event;
     if (changed) {
-      this.notifyStateChanged("searchInputText");
+      this.notifyStateChanged.next("searchInputText");
     }
   }
 
   public onToggleSearchClicked(): void { 
     this.showSearch = ! this.showSearch;
-    this.notifyStateChanged("showSearch");
+    this.notifyStateChanged.next("showSearch");
   }
 
   public onMatchCaseClicked(): void { 
     this.matchCase = ! this.matchCase;
-    this.notifyStateChanged("matchCase");
+    this.notifyStateChanged.next("matchCase");
   }
 
   public onMatchWholeWordClicked(): void { 
     this.matchWholeWord = ! this.matchWholeWord;
-    this.notifyStateChanged("matchWholeWord");
+    this.notifyStateChanged.next("matchWholeWord");
   }
 }
