@@ -147,13 +147,15 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
       });
 
       this.drawingsApi.scaleChangeRequested$
-      .pipe(takeUntilDestroyed())
-      .subscribe((action) => {
-        if(this.isScaleChangeEnabled()){
-          this.takeoffOrchestratorApi.updateTakeoffByScaleChange(action.changeScaleRequest.scale, action.changeScaleRequest.drawing.id, action.changeScaleRequest.scaleMultiplier);
-        }
-        else {
-          this.drawingsApi.setScaleOnDrawing(action.changeScaleRequest.scale, action.changeScaleRequest.drawing, action.changeScaleRequest.scaleMultiplier);
+      .pipe(
+        filter((scaleChange) => !!scaleChange),
+        takeUntilDestroyed()
+      )
+      .subscribe(({ changeScaleRequest: { scale, drawing, scaleMultiplier } }) => {
+        if (this.isScaleChangeEnabled()) {
+          this.takeoffOrchestratorApi.updateTakeoffByScaleChange(scale, drawing.id, scaleMultiplier);
+        } else {
+          this.drawingsApi.setScaleOnDrawing(scale, drawing, scaleMultiplier);
         }
       });
   }

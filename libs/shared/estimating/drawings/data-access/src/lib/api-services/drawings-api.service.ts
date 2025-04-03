@@ -9,12 +9,10 @@ import {
   TransformMatrix,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { map, Observable, switchMap } from 'rxjs';
+import { BehaviorSubject, Observable, switchMap } from 'rxjs';
 import { DrawingsFacade } from '../+state/drawings.facade';
 import { DrawingsService } from '../services/drawings.service';
 import { TrimbleConversionPageReviewer } from '../services/trimble-conversion.page-reviewer';
-import * as DrawingActions from '../+state/drawings.actions';
-import { Actions, ofType } from '@ngrx/effects';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 
 /**
@@ -39,8 +37,11 @@ export class DrawingsApiService implements DrawingsApi {
   readonly drawingsRealigned$ = this.drawingsFacade.drawingsRealigned$;
   readonly isReviewingPages$ = this.trimbleConversionPageReviewer.reviewingPage$;
 
+  private scaleChangeRequestedSubject = new BehaviorSubject<{
+    changeScaleRequest: { scale: Scale; drawing: Drawing; scaleMultiplier: number }}>(null);
+  readonly scaleChangeRequested$ = this.scaleChangeRequestedSubject.asObservable();
+
   constructor(
-    private actions$: Actions,
     private drawingsFacade: DrawingsFacade,
     private drawingsService: DrawingsService,
     private estimatesApi: EstimatesApi,
@@ -151,13 +152,6 @@ export class DrawingsApiService implements DrawingsApi {
   }
 
   requestScaleChange(scale: Scale, drawing: Drawing, scaleMultiplier: number) {
-    this.drawingsFacade.requestScaleChange(scale, drawing, scaleMultiplier);
+    this.scaleChangeRequestedSubject.next({ changeScaleRequest: { scale, drawing, scaleMultiplier } });
   }
-
-  readonly scaleChangeRequested$ = this.actions$.pipe(
-    ofType(DrawingActions.scaleChangeRequested),
-    map((action) => ({
-      changeScaleRequest: action.changeScaleRequest,
-    }))
-  );
 }
