@@ -30,6 +30,7 @@ import {
   dismissFailedConversionSummary,
   editDrawingMatrix,
   editDrawingName,
+  editDrawingNumberText,
   editDrawingOrder,
   editDrawingRotation,
   editDrawingScale,
@@ -589,6 +590,20 @@ describe('DrawingsFacade', () => {
       subject.selectNextSelectedDrawing();
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(selectNextSelectedDrawing());
+    });
+  });
+
+  describe('editDrawingNumberText', () => {
+    it('should dispatch an editDrawingNumberText action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jest.fn().mockName('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.editDrawingNumberText('drawing-id', 'new numberText', 'old numberText');
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        editDrawingNumberText({ drawingId: 'drawing-id', newNumberText: 'new numberText', oldNumberText: 'old numberText' })
+      );
     });
   });
 
