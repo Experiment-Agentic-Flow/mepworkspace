@@ -13,7 +13,7 @@ import { Catalog, ContentItem, ContentProvider, ItemMeasureType } from '@hcworks
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { MEPColumnOptions, createColumnOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { StateService } from '../../application-services/state.service';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Injectable({ providedIn: HcuiContentProvidersFeatureModule })
 export class DiscoveryHvacRoundProvider implements ContentProvider {
@@ -26,9 +26,9 @@ export class DiscoveryHvacRoundProvider implements ContentProvider {
     private discoverySearchAdapter: DiscoverySearchRoundAdapter,
     private translocoService: TranslocoService,
     @Inject(TRANSLOCO_SCOPE) private translocoScopes: ProviderScope[],
-    private stateService: StateService
+    private estimatesApi: EstimatesApi
   ) {
-    this.stateService.laborUnits$.subscribe((laborUnits) => (this.laborUnits = laborUnits));
+    this.estimatesApi.laborUnits$.subscribe((laborUnits) => (this.laborUnits = laborUnits));
 
     const scope = this.translocoScopes.find((scope) => scope.scope === featureScopeName);
     const translationKeys = ['providerName', 'round', 'description'];

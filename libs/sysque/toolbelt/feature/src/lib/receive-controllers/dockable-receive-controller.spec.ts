@@ -18,6 +18,7 @@ import { SysQueGaugeReturnCodes } from '../models/sysque-gauge-return-codes';
 import { ConvertOptionReturnCodes } from '../models/place-coupling-return-codes';
 import { RotateElementDirection } from '../models/rotate-element-direction';
 import { SysqueElectricalState } from '../models/sysque-electrical-state';
+import { DeviceEquipmentDetailsReturnCodes } from '../models/device-equipment-details-return-codes';
 
 describe('DockableReceiveController', () => {
   let controller: DockableReceiveController;
