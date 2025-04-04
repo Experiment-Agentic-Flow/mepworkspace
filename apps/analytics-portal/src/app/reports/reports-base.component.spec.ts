@@ -61,8 +61,8 @@ describe('ReportsBaseComponent', () => {
   });
 
   beforeEach(() => {
-    jasmine.clock().install();
-    jasmine.clock().mockDate(new Date());
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date());
     fixture = TestBed.createComponent(ReportsBaseComponent);
     component = fixture.componentInstance;
     component.stateService.setEffectiveParentCustomer(MockFactory.getParentCompany());
@@ -73,7 +73,7 @@ describe('ReportsBaseComponent', () => {
 
   afterEach(() => {
     sessionStorage.clear();
-    jasmine.clock().uninstall();
+    jest.useRealTimers();
     fixture.destroy();
     TestBed.resetTestingModule();
   });
@@ -105,7 +105,7 @@ describe('ReportsBaseComponent', () => {
   });
 
   it('should return the embedReport when calling embedPowerBIReport', () => {
-    const spy = spyOn(component.reportsService, 'getEmbedReport').and.returnValue(of(mockReportEmbed));
+    const spy = jest.spyOn(component.reportsService, 'getEmbedReport').mockReturnValue(of(mockReportEmbed));
     component.embedPowerBIReport('id', dummyElement);
     expect(component.embedToken).toEqual(mockReportEmbed.embedToken);
   });
@@ -118,13 +118,13 @@ describe('ReportsBaseComponent', () => {
       role: CustomerRole.internal
     });
 
-    const spy = spyOn(component.reportsService, 'getInternalEmbedReport').and.returnValue(of(mockReportEmbed));
+    const spy = jest.spyOn(component.reportsService, 'getInternalEmbedReport').mockReturnValue(of(mockReportEmbed));
     component.embedPowerBIReportInternal('id', dummyElement);
     expect(component.embedToken).toEqual(mockReportEmbed.embedToken);
   });
 
   it('should return the embedReport when calling embedPowerBIReportChild', () => {
-    const spy = spyOn(component.reportsService, 'getChildEmbedReport').and.returnValue(of(mockReportEmbed));
+    const spy = jest.spyOn(component.reportsService, 'getChildEmbedReport').mockReturnValue(of(mockReportEmbed));
     component.embedPowerBIReportChild('id', dummyElement);
     expect(component.embedToken).toEqual(mockReportEmbed.embedToken);
   });
@@ -135,13 +135,13 @@ describe('ReportsBaseComponent', () => {
     state.setEffectiveParentCustomer(MockFactory.getParentCompany());
     state.setEffectiveRole(CustomerRole.manufacturer);
 
-    const spy = spyOn(component.reportsService, 'getInternalEmbedReport').and.returnValue(throwError({status: 404}));
+    const spy = jest.spyOn(component.reportsService, 'getInternalEmbedReport').mockReturnValue(throwError({status: 404}));
     component.embedPowerBIReportInternal('id', dummyElement);
     expect(component.showError).toEqual(true);
   });
 
   it('should show an error when calling embedPowerBIReport and receiving an error from the report service', () => {
-    const spy = spyOn(component.reportsService, 'getEmbedReport').and.returnValue(throwError({status: 404}));
+    const spy = jest.spyOn(component.reportsService, 'getEmbedReport').mockReturnValue(throwError({status: 404}));
     component.embedPowerBIReport('id', dummyElement);
     expect(component.showError).toEqual(true);
   });
@@ -150,7 +150,7 @@ describe('ReportsBaseComponent', () => {
     const state = TestBed.inject(StateService);
     state.setEffectiveChildCustomer(MockFactory.getChildCompany());
     state.setEffectiveParentCustomer(MockFactory.getParentCompany());
-    const spy = spyOn(component.reportsService, 'getChildEmbedReport').and.returnValue(throwError({status: 404}));
+    const spy = jest.spyOn(component.reportsService, 'getChildEmbedReport').mockReturnValue(throwError({status: 404}));
     component.embedPowerBIReportChild('id', dummyElement);
     expect(component.showError).toEqual(true);
   });

@@ -22,7 +22,7 @@ import { provideMockActions } from '@ngrx/effects/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
-import { EMPTY, firstValueFrom, Observable, of, ReplaySubject, Subject, throwError } from 'rxjs';
+import { EMPTY, firstValueFrom, Observable, of, ReplaySubject, Subject, throwError, toArray } from 'rxjs';
 import { StateService } from '../application-services/state.service';
 import { AnnotationsService } from '../services/annotations.service';
 import { DrawingCompareService } from '../services/drawing-compare.service';
@@ -2279,38 +2279,38 @@ describe('AnnotationsEffects', () => {
     });
   });
   describe('deleteAnnotationGroupsByItemIdsFromTypical$', () => {
-    it('should call deleteAnnotationGroupsByItemIdsFromTypical and dispatch deleteAnnotationGroupsByItemIdsFromTypicalSuccess() action when service result is valid', async () => {
+    it('should call deleteAnnotationGroupsByItemIds and dispatch both success action and event when service call succeeds', async () => {
       actions$ = of(AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypical(['lineItemId']));
-      annotationsService = TestBed.inject(AnnotationsService);
-      const serviceSpy = jest.spyOn(annotationsService, 'deleteAnnotationGroupsByItemIds').mockReturnValue(of(true));
 
+      annotationsService = TestBed.inject(AnnotationsService);
+      const serviceSpy = jest
+        .spyOn(annotationsService, 'deleteAnnotationGroupsByItemIds')
+        .mockReturnValue(of(undefined));
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
-      const result = await firstValueFrom(annotationsEffects.deleteAnnotationGroupsByItemIdsFromTypical$);
-      expect(result.type).toEqual(AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess.type);
-      expect((result as any).payload).toEqual(['lineItemId']);
-      expect(serviceSpy).toHaveBeenCalledExactlyOnceWith(['lineItemId']);
+
+      const results = await firstValueFrom(annotationsEffects.deleteAnnotationGroupsByItemIdsFromTypical$.pipe(toArray()));
+      expect(results).toEqual([
+        AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(['lineItemId']),
+        AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(['lineItemId'])
+      ]);
+      expect(serviceSpy).toHaveBeenCalledWith(['lineItemId']);
     });
 
-    it('should call deleteAnnotationGroupsByItemIdsFromTypical$ method and dispatch deleteAnnotationGroupsByItemIdsFromTypicalError when the service errors', () => {
-      actions$ = hot('-a', { a: AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypical(['lineItemId']) });
+    it('should call deleteAnnotationGroupsByItemIds and dispatch both error action and event when service call fails', async () => {
+      actions$ = of(AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypical(['lineItemId']));
 
       annotationsService = TestBed.inject(AnnotationsService);
-
       const serviceSpy = jest
         .spyOn(annotationsService, 'deleteAnnotationGroupsByItemIds')
         .mockReturnValue(throwError(() => 'Delete annotations error'));
       const annotationsEffects = TestBed.inject(AnnotationsEffects);
 
-      expect(annotationsEffects.deleteAnnotationGroupsByItemIdsFromTypical$).toBeObservable(
-        cold('-(ab)', {
-          a: AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalError(),
-          b: AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalError(),
-        })
-      );
-
-      expect(annotationsEffects.deleteAnnotationGroupsByItemIdsFromTypical$).toSatisfyOnFlush(() => {
-        expect(serviceSpy).toHaveBeenCalledWith(['lineItemId']);
-      });
+      const results = await firstValueFrom(annotationsEffects.deleteAnnotationGroupsByItemIdsFromTypical$.pipe(toArray()));
+      expect(results).toEqual([
+        AnnotationsActions.deleteAnnotationGroupsByItemIdsFromTypicalError(),
+        AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalError()
+      ]);
+      expect(serviceSpy).toHaveBeenCalledWith(['lineItemId']);
     });
   });
 
