@@ -17,7 +17,6 @@ export const environment = {
   projectURI: 'https://stg-services.trimbleplatform.ninja/projects',
   costLibraryURI: 'https://stg-services.trimbleplatform.ninja/costlibraries',
   laborEquipDatabasesURI: 'https://stg-services.mepdevelopment.net/ratestable',
-  //laborEquipTradesURI: 'https://stg-services.trimbleplatform.ninja/ratestable',
   unitURI: 'https://stg-services.trimbleplatform.ninja/units',
   wbsURI: 'https://stg-services.mepdevelopment.net/workbreakdowns',
   formulaEngineURI: 'https://stg-services.trimbleplatform.ninja/formulas',
