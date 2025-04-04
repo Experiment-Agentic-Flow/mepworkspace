@@ -1,5 +1,6 @@
 import { Observable } from 'rxjs';
 import { FileProcessingStatus, ProjectResponse, ValidFileProcessingFormats } from '../../model/src';
+import { Signal } from '@angular/core';
 
 /**
  * `ProjectsApi` - Defines state and operations that are exposed as part of the libraries public interface
@@ -24,6 +25,8 @@ export abstract class ProjectsApi {
   abstract readonly isProjectsLoaded$: Observable<boolean>;
 
   abstract readonly allProjects$: Observable<ProjectResponse[]>;
+
+  abstract readonly allProjects: Signal<ProjectResponse[]>;
   /**
    * Resets the objects related to the selected project in state to their default values
    * */

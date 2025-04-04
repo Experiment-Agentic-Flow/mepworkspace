@@ -318,7 +318,7 @@ describe('DeviceEquipmentFamilyInformationComponent', () => {
   it('should call handleStorageEvent when handleStorageEvent is called', () => {
     // Arrange
     const event = new StorageEvent(GlobalConstants.STORAGE, {
-      key: 'deviceEquipmentDetailsApplyDataResponse',
+      key: GlobalConstants.DeviceEquipmentDetailsApplyDataResponse,
       newValue: JSON.stringify(DeviceEquipmentDetailsReturnCodes.Success),
     });
     // Act

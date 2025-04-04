@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, TemplateRef, ViewChild, ViewContainerRef } from '@angular/core';
 import { CoreTakeoffFacade } from '@hcworkspace/hcui/takeoff/core/data-access';
 import { EstimateAssembliesDataSourceBuilderService, EstimateAssembliesGridFacade } from '@hcworkspace/hcui/takeoff/estimate-assemblies/data-access';
 import { MEPGridComponent, MEPGridOptions, createGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
@@ -22,6 +22,8 @@ import { EstimateAssembliesGridColumnDefinition } from './configuration/estimate
 })
 export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) mepGrid: MEPGridComponent;
+  @ViewChild('noDataTextTemplate') noDataTextTemplate: TemplateRef<any>;
+
   gridOptions: MEPGridOptions;
   private unsubscribe$ = new Subject<void>();
 
@@ -43,7 +45,8 @@ export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {
     private translocoService: TranslocoService,
     private estimateAssembliesDataSourceBuilderService: EstimateAssembliesDataSourceBuilderService,
     private coreTakeoffFacade: CoreTakeoffFacade,
-    private estimateAssembliesGridFacade: EstimateAssembliesGridFacade
+    private estimateAssembliesGridFacade: EstimateAssembliesGridFacade,
+    private viewContainerRef: ViewContainerRef,
   ) {
     this.gridOptions = createGridOptions({
       columns: this.getGridColumns(),
@@ -121,6 +124,10 @@ export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {
       },
     ];
     this.gridOptions.editing.trimValues = true;
+
+    this.gridOptions.onContentReady = (event) => {
+      this.addNoDataText(event);
+    };
   }
 
   private getGridColumns() {
@@ -129,6 +136,17 @@ export class EstimateAssembliesGridComponent implements OnInit, OnDestroy {
       this.columnDefinitions.createdDate,
       this.columnDefinitions.lastUpdatedDate,
     ];
+  }
+
+  private addNoDataText(event: any) {
+    const noDataSpan = event.component.element().querySelector('.dx-datagrid-nodata');
+
+    this.viewContainerRef.clear();
+    const view = this.viewContainerRef.createEmbeddedView(this.noDataTextTemplate);
+
+    view.rootNodes.forEach((node) => {
+      noDataSpan.appendChild(node);
+    });
   }
 
   ngOnDestroy(): void {

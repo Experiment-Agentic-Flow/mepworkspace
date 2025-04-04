@@ -69,6 +69,7 @@ namespace liveCount_e2e.Helper
       _graphicalTakeoffAutoCountPage.ClickRotationOption("Original Rotation");
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAutoCountPage.ClickCreateSecondarySearchButton();
+      _graphicalTakeoffAutoCountPage.ClickToExpandAutomatedSearchResultPanel(0);
       _graphicalTakeoffAutoCountPage.WaitForVisibilityOfFirstReturnedSecondarySearchResultCount();
     }
   }
