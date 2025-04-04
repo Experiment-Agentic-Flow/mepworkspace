@@ -367,7 +367,7 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
     this.navigationService.isAutoRating = selectionDevice.rating === -1;
     this.navigationService.rating = selectionDevice.rating;
 
-    this.router.navigate([this.navigationService.deviceCallerPath]);
+    this.router.navigate([this.navigationService.deviceCallerPath], {queryParamsHandling: 'merge'});
   }
 
   isCancelButtonVisible(): boolean {
@@ -375,6 +375,6 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
   }
 
   cancel(): void {
-    this.router.navigate([this.navigationService.deviceCallerPath]);
+    this.router.navigate([this.navigationService.deviceCallerPath], {queryParamsHandling: 'merge'});
   }
 }
