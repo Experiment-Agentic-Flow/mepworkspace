@@ -580,20 +580,17 @@ describe('TakeoffElementGridComponent', () => {
           },
         ],
       };
-      const beginUpdateSpy = jest.spyOn(component.elementGrid.dxGrid.instance, 'beginUpdate');
-      const endUpdateSpy = jest.spyOn(component.elementGrid.dxGrid.instance, 'endUpdate');
-      const columnOptionSpy = jest.spyOn(component.elementGrid.dxGrid.instance, 'columnOption');
   
       component.ngOnChanges({ gridState: { currentValue: component.gridState, previousValue: null } });
   
-      expect(beginUpdateSpy).toHaveBeenCalled();
-      expect(endUpdateSpy).toHaveBeenCalled();
-      expect(columnOptionSpy).toHaveBeenCalledWith('column1', 'width', 100);
-      expect(columnOptionSpy).toHaveBeenCalledWith('column1', 'visibleIndex', 0);
-      expect(columnOptionSpy).toHaveBeenCalledWith('column1', 'visible', true);
-      expect(columnOptionSpy).toHaveBeenCalledWith('column2', 'width', 200);
-      expect(columnOptionSpy).toHaveBeenCalledWith('column2', 'visibleIndex', 1);
-      expect(columnOptionSpy).toHaveBeenCalledWith('column2', 'visible', false);
+      expect(component.elementGrid.dxGrid.instance.beginUpdate).toHaveBeenCalled();
+      expect(component.elementGrid.dxGrid.instance.endUpdate).toHaveBeenCalled();
+      expect(component.elementGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('column1', 'width', 100);
+      expect(component.elementGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('column1', 'visibleIndex', 0);
+      expect(component.elementGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('column1', 'visible', true);
+      expect(component.elementGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('column2', 'width', 200);
+      expect(component.elementGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('column2', 'visibleIndex', 1);
+      expect(component.elementGrid.dxGrid.instance.columnOption).toHaveBeenCalledWith('column2', 'visible', false);
     });
   });
 });
