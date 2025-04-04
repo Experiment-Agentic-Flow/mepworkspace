@@ -18,31 +18,27 @@ import {
   ResultsComponentConfig,
   SharedContentUnifiedSearchUiModule,
 } from '@hcworkspace/shared/content/unified-search/ui';
-import { TrimbleContentExplorerFacade, TrimbleContentExplorerHelperService } from '@hcworkspace/shared/estimating/item-library/data-access';
+import { ExtendedDiscoveryItem, TrimbleContentExplorerFacade, TrimbleContentExplorerHelperService, TrimbleContentProps } from '@hcworkspace/shared/estimating/item-library/data-access';
+import { DataLoadErrorComponent } from '@hcworkspace/shared/user-interface/error-templates';
 import {
   MEPColumnOptions,
   MEPGridComponent,
+  MEPGridHelperService,
   MEPGridOptions,
   SharedUserInterfaceMepGridModule,
   createExtensionMethods,
 } from '@hcworkspace/shared/user-interface/mep-grid';
+import { LaborDecimalConversion } from '@hcworkspace/shared/utilities/labor';
 import { RegionService } from '@hcworkspace/shared/utilities/region';
 import { TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxDataGridModule } from 'devextreme-angular';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
-import {
-  ExtendedDiscoveryItem,
-  TrimbleContentProps,
-} from '@hcworkspace/shared/estimating/item-library/data-access';
 import { cloneDeep } from 'lodash';
 import isEqual from 'lodash/isEqual';
 import { BehaviorSubject, Observable, filter, first, map, raceWith, withLatestFrom } from 'rxjs';
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
-import { DataLoadErrorComponent } from '@hcworkspace/shared/user-interface/error-templates';
-import { MEPGridHelperService } from '@hcworkspace/shared/user-interface/mep-grid';
-
 
 @Component({
   selector: 'mep-trimble-content-explorer-grid',
@@ -500,49 +496,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     if (textElement) {
       const laborUnit = e.data.laborQuantity || 1;
       const laborValue = e.value;
-      textElement.title = this.getLaborCustomToolTip(laborValue, laborUnit);
+      textElement.title = LaborDecimalConversion.getLaborCustomToolTip(laborValue, laborUnit);
     }
   }
-
-  private getLaborCustomToolTip(laborValue: number, laborUnit: number): string {
-    if (laborUnit > 1) {
-      const perUnitString = this.getDecimalLaborAsTimeString(laborValue, laborUnit);
-      const perOneLaborValue = laborValue / laborUnit;
-      const perOneUnitString = this.getDecimalLaborAsTimeString(perOneLaborValue, 1);
-      return `${perUnitString}\n${perOneUnitString}`;
-    }
-
-    return this.getDecimalLaborAsTimeString(laborValue, laborUnit);
-  }
-
-  private getDecimalLaborAsTimeString(laborValue: number, laborUnit: number): string {
-    const laborByHour = this.calculateDecimalLaborAsTime(laborValue);
-
-    const timeParts = [];
-    if (laborByHour.h > 0) timeParts.push(`${laborByHour.h} h`);
-    if (laborByHour.min > 0) timeParts.push(`${laborByHour.min} min`);
-
-    const timeDisplay = timeParts.length > 0 ? ` (${timeParts.join(' ')})` : '';
-    return `${laborByHour.decimalValue}${timeDisplay} per ${laborUnit}`;
-  }
-
-  private calculateDecimalLaborAsTime(laborDecimalValue: number): LaborAsTime {
-    const labor = laborDecimalValue.toFixed(3);
-
-    const labourParts = labor.split('.');
-    const hours = parseInt(labourParts[0], 10);
-    const decimalPart = labourParts.length > 1 ? `.${labourParts[1]}` : '.0';
-    const minutes = (parseFloat(decimalPart) * 60).toFixed(2);
-
-    return {
-      decimalValue: labor,
-      h: hours,
-      min: parseFloat(minutes)
-    } as LaborAsTime;
-  }
-}
-export interface LaborAsTime {
-  decimalValue: string,
-  h: number,
-  min: number
 }

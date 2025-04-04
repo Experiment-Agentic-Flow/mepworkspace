@@ -1,0 +1,9 @@
+{
+  "name": "shared-utilities-labor",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/utilities/labor/src",
+  "prefix": "lib",
+  "projectType": "library",
+  "targets": {},
+  "tags": ["scope:shared", "type:util"]
+}
