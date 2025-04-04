@@ -1,10 +1,11 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/feature';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { Observable, Subject, takeUntil } from 'rxjs';
+import { combineLatest, Observable, Subject, takeUntil } from 'rxjs';
 import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
-import { SearchLoadTypes } from '@hcworkspace/sxmobile/projects/model';
+import { PresetList, PurchaseList, SearchLoadTypes } from '@hcworkspace/sxmobile/projects/model';
 import { filter } from 'rxjs/operators';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'mep-quick-search-popup',
@@ -17,8 +18,7 @@ export class QuickSearchPopupComponent implements OnInit, OnDestroy {
   resetSearchField: boolean;
 
   showSpinner: boolean = false;
-  // should be updated, once US with quick list selection will be done, list name should be applied dynamically
-  quickListText: string = 'List: Quickbuy';
+  selectedPurchaseList: PurchaseList | PresetList;
   productsLength: number = 0;
   selectedProject: ProcurementProject;
   items: ProductItem[];
@@ -31,19 +31,28 @@ export class QuickSearchPopupComponent implements OnInit, OnDestroy {
   searchInProgress: boolean = true;
   selectedProduct: ProductItem;
   productPopupVisible$: Observable<boolean>;
+  purchaseListPopupVisible$: Observable<boolean>;
   extendFooter: boolean = false;
-
+  purchaseLists: PurchaseList[] | PresetList[];
+  purchaseListsPopupTitle: string = "Select List";
+  saveBtn: string = "Save";
+  cancelBtn: string = "Cancel";
+  temporaryPurchaseList: PurchaseList | PresetList = null;
   private readonly unsubscribe$ = new Subject<void>();
+
+  get isPaginationVisible() {
+    return this.items?.length && this.paginationDetails.totalItems > this.items?.length;
+  }
 
   constructor(
     private popupControlService: PopupControlService,
-    private projectsFacade: SxmobileProjectsFacade
+    private projectsFacade: SxmobileProjectsFacade,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
     this.productsSearchHandler();
   }
-
   onCancelClick(): void {
     this.popupControlService.switchPopup(false, PopupTypes.QuickSearch);
     this.searchString = null;
@@ -54,18 +63,27 @@ export class QuickSearchPopupComponent implements OnInit, OnDestroy {
     this.resetSearchField = true;
   }
 
-  handleQuickListSelection(): void {
-    //TODO: remove this after list selection will be done
-    // this.projectsFacade.setSelectedList();
-  }
-
   productsSearchHandler(): void {
-    //TODO: remove this after list selection will be done
-    this.projectsFacade.allPurchaseListItems$.pipe(takeUntil(this.unsubscribe$)).subscribe((lists) => {
-      this.projectsFacade.setSelectedList(lists[0]);
+
+    combineLatest([
+      this.projectsFacade.allPurchaseListItems$,
+      this.projectsFacade.allPresetListItems$
+    ])
+    .pipe(takeUntil(this.unsubscribe$))
+    .subscribe(([purchaseLists, presetListItems]) => {
+      // Combine the purchase and preset list
+      this.purchaseLists = [...purchaseLists, ...presetListItems];
+
+      this.selectedPurchaseList = this.purchaseLists[0];
+  
+      //this is used for the purchase lists popup, default is set to first item in the list
+      this.temporaryPurchaseList = this.purchaseLists[0];
+      this.projectsFacade.setSelectedList(this.selectedPurchaseList);
     });
 
+
     this.productPopupVisible$ = this.popupControlService.showProductPopup;
+    this.purchaseListPopupVisible$ = this.popupControlService.showPurchaseListPopup;
 
     this.projectsFacade.selectedProduct$.subscribe((product) => {
       this.selectedProduct = product;
@@ -99,6 +117,11 @@ export class QuickSearchPopupComponent implements OnInit, OnDestroy {
     this.projectsFacade.allProducts$.pipe(takeUntil(this.unsubscribe$)).subscribe((products) => {
       if (products?.items?.length) {
         this.items = products.items;
+
+        this.paginationDetails.pageNumber = products?.pageNumber;
+        this.paginationDetails.pageSize = products?.pageSize;
+        this.paginationDetails.totalPages = products?.totalPages;
+        this.paginationDetails.totalItems = products?.totalItems;
       } else {
         this.items = [];
       }
@@ -113,7 +136,7 @@ export class QuickSearchPopupComponent implements OnInit, OnDestroy {
         this.productsLength = length;
       });
 
-    this.loadProducts();
+      this.loadProducts();
   }
 
   onSearchChange(searchString: string): void {
@@ -124,7 +147,6 @@ export class QuickSearchPopupComponent implements OnInit, OnDestroy {
   }
 
   loadProducts(): void {
-    //TODO: pagination will be done in scope of the list selection ticket
     this.paginationDetails.pageNumber = 1;
 
     this.projectsFacade.loadProducts(
@@ -139,10 +161,46 @@ export class QuickSearchPopupComponent implements OnInit, OnDestroy {
     this.extendFooter = value;
   }
 
+  onPageChange(event: CustomEvent) {
+    this.paginationDetails.pageNumber = event.detail;
+
+    this.projectsFacade.loadProducts(
+      SearchLoadTypes.Next,
+      this.searchString,
+      this.paginationDetails.pageSize,
+      this.paginationDetails.pageNumber
+    );
+  }
+
+  handlePurchaseListsBtnClick(){
+    this.popupControlService.switchPopup(true, PopupTypes.PurchaseList);
+  }
+
+  onSavePurchaseList(){
+    this.selectedPurchaseList = this.temporaryPurchaseList;
+    this.projectsFacade.setSelectedList(this.selectedPurchaseList);
+    this.popupControlService.switchPopup(false, PopupTypes.PurchaseList);
+
+    this.loadProducts();
+  }
+
+  onCancelPurchasePopup(){
+    this.popupControlService.switchPopup(false, PopupTypes.PurchaseList);
+  }
+
+  // we need to keep track of the selected list from the popup in case the user clicks on Save to know what purchase list was selected
+  onListSelected(event: CustomEvent){
+    this.temporaryPurchaseList = event as any as PurchaseList | PresetList;
+  }
+
   ngOnDestroy(): void {
     this.unsubscribe$.next();
 
     this.projectsFacade.refreshProducts();
+  }
+
+  redirectToAddCustomItem(){
+    this.router.navigate([`quick-list/${this.selectedProject.id}`]);
   }
 
   protected readonly PopupTypes = PopupTypes;
