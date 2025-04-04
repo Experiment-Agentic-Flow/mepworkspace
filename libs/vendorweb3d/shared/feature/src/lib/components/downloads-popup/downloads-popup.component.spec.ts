@@ -22,8 +22,10 @@ import { DxButtonModule, DxDataGridModule, DxPopupModule, DxTabsModule, DxToastM
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
 import { Store } from '@ngrx/store';
-import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { DownloadService, Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { ItemClickEvent } from 'devextreme/ui/tab_panel';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 
 describe('DownloadsPopupComponent', () => {
   let component: DownloadsPopupComponent;
@@ -92,13 +94,15 @@ describe('DownloadsPopupComponent', () => {
         DownloadsPopupActionsComponent,
         DownloadsPopupTitleComponent,
       ],
-      imports: [DxPopupModule, DxButtonModule, DxDataGridModule, DxTabsModule, DxToastModule],
+      imports: [DxPopupModule, DxButtonModule, DxDataGridModule, DxTabsModule, DxToastModule, HttpClientTestingModule],
       providers: [
         { provide: PopupControlService, useValue: popupControlServiceMock },
         { provide: downloadFilesService, useValue: mockFileDownloadService },
         { provide: Vendorweb3dDownloadFilesFacade, useFactory: () => downloadFilesFacadeStub },
         { provide: ToastControlService, useValue: mockToastControlService },
         { provide: Store, useFactory: () => storeStub },
+        { provide: CONTENT_BASE_URI, useFactory: () => 'https://cloud.dev.api.trimblecloud.com' },
+        DownloadService,
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

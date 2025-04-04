@@ -1,0 +1,21 @@
+@import 'ferguson-colors.scss';
+
+.status {
+  position: absolute;
+  top: 35px;
+  left: 0;
+  width: 152px;
+  display: flex;
+  padding: 8px;
+  gap: 8px;
+  align-items: center;
+  margin-top: 6px;
+  border: 1px solid $secondary-prog-grey4;
+  text-align: left;
+  background: $primaty-prog-white;
+
+  ::ng-deep .dx-checkbox .dx-checkbox-icon {
+    background-color: green !important;
+    border-color: green !important;
+  }
+}

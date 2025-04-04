@@ -13,6 +13,7 @@ export * from './lib/enums/product/product-tile-position.enum';
 export * from './lib/enums/product/product-tile-types.enum';
 export * from './lib/enums/search/search-view-modes.enum';
 export * from './lib/enums/skeleton-image-loader/skeleton-image-loader.enum';
+export * from './lib/enums/download/altcha-state.enum';
 export * from './lib/mock-data/files';
 export * from './lib/mock-data/guest-terms';
 export * from './lib/mock-data/products';
