@@ -1,7 +1,5 @@
 using MEP.automation.core.Helpers;
 using MEP.automation.settings.Pages;
-using MEP.automation.settings.TestData;
-using OpenQA.Selenium.DevTools.V127.CacheStorage;
 using Xunit;
 
 namespace MEP.automation.settings.Helper
