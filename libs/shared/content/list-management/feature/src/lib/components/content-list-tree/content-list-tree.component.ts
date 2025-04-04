@@ -266,6 +266,11 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     lowerBoundList: DxTreeListTypes.Node,
     upperBoundList: DxTreeListTypes.Node
   ) {
+    if (lowerBoundList?.data.isSeeded){
+      this.contentListFacade.listMoved(itemToMove.id, null, upperBoundList?.data.id, upperBoundList?.data.parentId);
+      return;
+    }
+
     if (lowerBoundList?.level < upperBoundList?.level) {
       this.contentListFacade.listMoved(itemToMove.id, null, upperBoundList?.data.id, upperBoundList?.data.parentId);
     } else if (lowerBoundList?.level > upperBoundList?.level) {
