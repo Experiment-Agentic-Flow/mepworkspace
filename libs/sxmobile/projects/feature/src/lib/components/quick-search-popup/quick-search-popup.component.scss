@@ -3,6 +3,8 @@
 :host {
   .quick-search-popup-container {
     height: 100dvh;
+    display: flex;
+    flex-direction: column; /* Stack children vertically */
   }
 
   ::ng-deep {
@@ -25,26 +27,36 @@
 }
 
 .quick-search-header {
-  padding: 16px 16px 0;
-  position: fixed;
+  padding: 16px;
   z-index: 10000;
   background: $col_white;
   width: 100%;
   top: 0;
+  position: relative; /* Ensure it doesn't overlap */
+  flex-shrink: 0; /* Prevent shrinking */
+
+  // style for the hr added in the html
+  hr {
+    width: calc(100% + 32px); /* Extend the width to account for the padding */
+    transform: translateX(-16px); /* Offset the hr to align with the screen edges */
+  }
 
   + hr {
     margin: 0 !important;
     position: relative;
-    top: 108px !important;
   }
 }
 
+.purchase-lists-button span {
+  display: inline-flex;
+  align-items: center;
+}
+
 .filters-container {
-  padding: 16px 0;
+  padding-top: 16px;
 }
 
 .custom-item-container {
-  padding-top: 16px;
 
   .custom-item-container-title {
     font-weight: $font-weight-semi-bold;
@@ -65,13 +77,16 @@
 }
 
 .products-listing {
-  margin-top: 108px; // this is a height of the search header container
+  flex-grow: 1; /* Allow this section to take the remaining space */
   position: relative;
   max-height: calc(100vh - 108px);
   overflow-y: auto;
 }
 
 .no-data-wrapper {
-  top: 108px; // this is a height of the search header container
   position: relative;
+}
+
+.pagination-wrapper{
+  padding: 16px 0;
 }

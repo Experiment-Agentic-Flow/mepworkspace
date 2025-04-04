@@ -1,37 +1,42 @@
 <div class="quick-search-popup-container" [mepSpinner]="showSpinner"
      mepSpinnerSize="large">
   <div class="quick-search-header">
-    <mep-subheader [displaySearchCancelButton]="true"
-                   [displaySearchInput]="true"
-                   [displayInfoContainer]="false"
-                   [searchString]="searchString"
-                   [resetSearchField]="resetSearchField"
-                   (searchValueChanged)="onSearchChange($event)"
-                   (cancelBtnClick)="onCancelClick()"></mep-subheader>
+    <mep-subheader 
+    [displaySearchCancelButton]="true"
+    [displaySearchInput]="true"
+    [displayInfoContainer]="false"
+    [searchString]="searchString"
+    [resetSearchField]="resetSearchField"
+    (searchValueChanged)="onSearchChange($event)"
+    (cancelBtnClick)="onCancelClick()">
+    <div class="filters-container" subheader-content>
+      <mep-button #filtersBtn
+                  class="purchase-lists-button"
+                  [isToggleBtn]="false"
+                  [iconClass]="(purchaseListPopupVisible$ | async) ? 'icon-list-bulleted-white' : 'icon-list-bulleted'"
+                  [active]="purchaseListPopupVisible$ | async"
+                  [buttonText]="'List: ' + selectedPurchaseList?.name"
+                  (click)="handlePurchaseListsBtnClick()">
+                  <span [ngClass]="(purchaseListPopupVisible$ | async) ? 'icon icon-chevron-up-white icon-smallest d-inline-flex' : 'icon icon-chevron-down-black icon-smallest d-inline-flex'">
+                  </span>
+      </mep-button>
+    </div>
+    </mep-subheader>
+    <hr>
     <div class="custom-item-container d-flex justify-content-between align-items-center">
       <span class="custom-item-container-title">Haven’t found what you need?</span>
       <div class="d-flex justify-content-start">
         <button id='addCustomItemFromQuickSearch'
                 class='theme-button-ghost align-items-center d-flex'
                 role="button"
-                type='submit'>
+                type='submit'
+                (click)="redirectToAddCustomItem()">
           <span class="dx-icon-plus mr-2"></span> Add as Custom item
         </button>
       </div>
     </div>
   </div>
   <hr />
-  <!-- TODO: will be done in scope of the story about quick sear filters-->
-
-  <!--  <div class="filters-container">-->
-  <!--    <mep-button #filtersBtn-->
-  <!--                [isToggleBtn]="false"-->
-  <!--                [iconClass]="'icon-list-bulleted'"-->
-  <!--                [buttonText]="quickListText"-->
-  <!--                (click)="handleQuickListSelection()"-->
-  <!--    ></mep-button>-->
-  <!--  </div>-->
-  <!--  <hr />-->
 
   <ng-container *ngIf="productsLength && !showSpinner && !searchInProgress; else noData">
     <div class="products-listing">
@@ -66,4 +71,28 @@
       </div>
     </mep-default-popup>
   </ng-container>
+
+  <ng-container *ngIf="purchaseListPopupVisible$ | async">
+    <mep-default-popup
+      [type]="PopupTypes.PurchaseList"
+      [title]="purchaseListsPopupTitle"
+      [showFooter]="true"
+      [extendFooter]="true"
+    >
+      <div popup-body>
+        <mep-select-purchase-list-popup-content [purchaseLists]="purchaseLists" [selectedList]="selectedPurchaseList" (listSelected)="onListSelected($event)"></mep-select-purchase-list-popup-content>
+      </div>
+      <div popup-footer>
+        <mep-default-popup-footer [primaryButtonText]="saveBtn" [secondaryButtonText]="cancelBtn" (primaryButtonClick)="onSavePurchaseList($event)" (secondaryButtonClick)="onCancelPurchasePopup($event)"></mep-default-popup-footer>
+      </div>
+    </mep-default-popup>
+  </ng-container>
+
+  <div class="pagination-wrapper" *ngIf="isPaginationVisible">
+    <modus-pagination [activePage]="paginationDetails?.pageNumber"
+                      [maxPage]="paginationDetails.totalPages"
+                      (pageChange)="onPageChange($event)"
+                      min-page="1"
+    ></modus-pagination>
+  </div>
 </div>
