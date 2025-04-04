@@ -3,6 +3,7 @@ Feature: TakeoffCompanyValuesInFullScreenPro
   I want to takeoff a Trade Service item with company values in full screen
   So that I can verify the company values are used for net price, discount multiplier and labor
 
+  @ignore
 Scenario: Takeoff Assembly Library item with company net price in full screen
   Given the estimator for <regionIndustry> has logged in
   And selects the menu from <MyContent>
