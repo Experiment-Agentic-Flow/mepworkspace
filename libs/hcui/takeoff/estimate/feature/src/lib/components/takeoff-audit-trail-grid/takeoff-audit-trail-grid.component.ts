@@ -87,6 +87,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     FeatureFlags.TruEst_DuplicateRowAuditTrail
   );
 
+  readonly isChangeWorkBreakdowns:  Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_DEV_ChangeWorkBreakdowns
+  );
+
   private isSpinnerVisible = new BehaviorSubject<boolean>(false);
   isSpinnerVisible$ = this.isSpinnerVisible.asObservable();
   unsubscribe$ = new Subject<void>();
@@ -329,6 +333,35 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           }
         },
         visible: true,
+      },
+      {
+        ...defaultCustomButtonToolbarItem,
+        id: 'changeWorkBreakdowns',
+        disableItem$: this.selectedRows
+        .asObservable()
+        .pipe(
+          map((rows) => {
+            if (rows.length === 0) {
+              return true;
+            }
+            return false;
+          })
+        ),
+          tooltipText$:this.selectedRows.asObservable().pipe(
+            map((rows) => {
+              if(this.isTypicalsEnabled()) {
+                if (rows.some((row) => row.catalog === Catalog.Typical)) {
+                  return this.translocoService.translate('estimateTakeoffFeature.changeWorkBreakdowns.invalidSelectionTooltip');
+                }
+              }
+              if (rows.length === 0) {
+                return this.translocoService.translate('estimateTakeoffFeature.changeWorkBreakdowns.disabledTooltip');
+              }
+              return this.translocoService.translate('estimateTakeoffFeature.changeWorkBreakdowns.enabledTooltip');
+            })
+          ),
+        visible: this.isChangeWorkBreakdowns(),
+        imageSrc: 'assets//images/menu/icon-filter-list.svg',
       },
       {
         ...defaultCustomHtmlToolbarItem,
