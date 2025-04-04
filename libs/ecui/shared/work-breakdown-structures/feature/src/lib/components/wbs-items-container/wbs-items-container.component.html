@@ -2,7 +2,7 @@
   <div class="col">
     <wbs-item-row
       class="w-100"
-      [wbs]="wbs"
+      [wbsItemRow]="wbsItemRow"
       [keyQuantityTypes]="keyQuantityTypes"
       [showKeyQuantityType]="showKeyQuantityTypes"
       [units]="units"
@@ -10,22 +10,20 @@
       [parentWbsRows]="parentWbsRows"
       [wbsTypes]="wbsTypes"
       [allWbsRows]="allWbsRows"
-      [wbsTypeClient]="wbsTypeClient"
-      [estimateDataAccess]="estimateDataAccess"
+      [queryWbsItemsInUse]="queryWbsItemsInUse"
       (wbsDelete) = "deleteAlert($event)"
     >
     </wbs-item-row>
   </div>
 </div>
-<div class="row" *ngIf="wbs?.isExpanded">
+<div class="row" *ngIf="wbsItemRow?.isExpanded">
   <div class="col">
     <wbs-items-container
-      *ngFor="let child of wbs?.children"
-      [wbs]="child"
+      *ngFor="let child of wbsItemRow?.children"
+      [wbsItemRow]="child"
       [wbsTypes]="wbsTypes"
       [parentWbsRows]="parentWbsRows"
-      [wbsTypeClient]="wbsTypeClient"
-      [estimateDataAccess]="estimateDataAccess"
+      [queryWbsItemsInUse]="queryWbsItemsInUse"
       [allWbsRows]="allWbsRows"
       [keyQuantityTypes]="keyQuantityTypes"
       [showKeyQuantityTypes]="showKeyQuantityTypes"

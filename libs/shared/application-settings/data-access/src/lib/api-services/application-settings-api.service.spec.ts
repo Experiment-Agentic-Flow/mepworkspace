@@ -39,4 +39,11 @@ describe('ApplicationSettingsApiService', () => {
       expect(api.applicationSettings$).toBe(applicationSettingsFacade.applicationSettings$);
     });
   });
+
+  describe('applicationSettings', () => {
+    it('should be applicationSettings from ApplicationSettingsFacade', () => {
+      const api = TestBed.inject(ApplicationSettingsApiService);
+      expect(api.applicationSettings).toBe(applicationSettingsFacade.applicationSettings);
+    });
+  });
 });

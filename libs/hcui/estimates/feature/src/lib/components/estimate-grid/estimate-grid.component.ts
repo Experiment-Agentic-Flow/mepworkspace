@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
-import { Estimate, EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
+import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { cloneDeep } from 'lodash';
@@ -17,7 +17,7 @@ import { TranslocoService } from '@ngneat/transloco';
   selector: 'mep-hcui-estimate-grid',
   templateUrl: './estimate-grid.component.html',
   styleUrls: ['./estimate-grid.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
   private readonly createEstimateUrlFragmentPath = 'create-estimate';
@@ -49,7 +49,11 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
   autoCreateEstimateMode = false;
   autoCreateBasePath = '';
   noValidGuidForQueryParamId = false;
-  invalidMcaaSnackbarConfig = null;
+  invalidMcaaSnackbarConfig = null;  
+  isBusy = computed(() => {
+    return this.estimatesFacade.isOnCopyEstimateTakeoff() && !this.estimatesFacade.isInvalidMcaaToken();
+  });
+
 
   isInvalidMcaaSnackbarVisible = computed(() => {
     const invalid = this.estimatesFacade.isInvalidMcaaToken();
@@ -119,6 +123,7 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
           this.onCreateEstimate();
         }
       });
+  
 
     this.invalidMcaaSnackbarConfig = {
       id: 'copyEstimateTakeoffInvalidMcaa',
@@ -126,8 +131,8 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
       content: this.translocoService.translate('mepEstimates.copyEstimateWithMcaa.invalidMcaaToken'),
       type: 'snack-warning',
       okBtnText: this.translocoService.translate('mepEstimates.copyEstimateWithMcaa.addMcaaTokenBtn'),
-      showCloseBtn: true
-    }
+      showCloseBtn: true,
+    };
 
     this.estimatesFacade.loadAllEstimatesInfo(null);
   }
@@ -218,7 +223,7 @@ export class HcuiEstimateGridComponent implements OnInit, OnDestroy {
     this.estimatesFacade.setIsOnManageEstimate(false);
   }
 
-  onCopyEstimateTakeoff(estimate: Estimate) {
+  onCopyEstimateWithTakeoff(estimate: EstimateInfo) {    
     this.estimatesFacade.selectEstimate(estimate.id);
     this.estimatesFacade.setIsOnCopyEstimateTakeoff(true);
   }

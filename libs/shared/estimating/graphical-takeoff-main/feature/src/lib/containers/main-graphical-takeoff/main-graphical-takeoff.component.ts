@@ -56,7 +56,7 @@ import {
   CanvasToolSource,
   CanvasTooltipInfo,
   LeftCanvasPanelType,
-  LinkType,
+  Viewport,
   patternSearchToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MeasurementsApi } from '@hcworkspace/shared/estimating/measurements/api';
@@ -68,6 +68,14 @@ import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, Observable, Subject, combineLatest, firstValueFrom } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+
+interface HoverInfo {
+  title: string;
+  linkData: {
+    drawingId: string;
+    viewport?: Viewport;
+  };
+}
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -156,6 +164,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       return filteredAnnotationGroups;
     })
   );
+
+  readonly filteredAnnotationGroups = toSignal(this.filteredAnnotationGroups$);
+
   readonly activeAnnotations$ = this.filteredAnnotationGroups$.pipe(
     map((annotationGroups) => {
       return annotationGroups
@@ -254,7 +265,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   readonly rightCanvasPanelData = this.sharedGraphicalTakeoffApi.rightCanvasPanelData;
 
   displayHoverPanel = false;
-  hoverInfo = null;
+  hoverInfo: HoverInfo[] = null;
   hoverPanelPosition = {
     position: 'absolute',
     top: '100px',
@@ -733,39 +744,91 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     if (info?.display) {
       this.drawingsApi.allActiveDrawings$.pipe(take(1)).subscribe((drawings) => {
-        let hoverInfo;
         if (info.groupType === AnnotationGroupType.linkedView) {
           if (!info.linkedView?.linkedViewPartnerDrawingId) {
             return;
           }
 
-          hoverInfo = { linkedView: { ...info.linkedView } };
-          const drawing = drawings.find((drawing) => drawing.id === hoverInfo.linkedView.linkedViewPartnerDrawingId);
-          hoverInfo.linkedView.linkDrawingName = drawing?.name;
-        } else {
-          hoverInfo = { multiDrawingLink: { ...info.multiDrawingLink } };
-          const drawing = drawings.find((drawing) => drawing.id === hoverInfo.multiDrawingLink.linkRevisionId);
-          hoverInfo.multiDrawingLink.linkDrawingName = drawing?.name;
-        }
+          const drawing = drawings.find((drawing) => drawing.id === info.linkedView.linkedViewPartnerDrawingId);
+          const hoverInfo: HoverInfo = {
+            title: drawing.name,
+            linkData: { drawingId: info.linkedView.linkedViewPartnerDrawingId, viewport: info.linkedView.viewport },
+          };
 
+          this.hoverInfo = [hoverInfo];
+        } else {
+          this.hoverInfo = this.getMultiDrawingLinkHoverInfo(info, drawings);
+        }
         this.displayHoverPanel = true;
-        this.hoverInfo = hoverInfo;
         this.hoverPanelPosition.left = info.coords.x + 'px';
         this.hoverPanelPosition.top = info.coords.y + 'px';
       });
     }
   }
 
-  onHoverPanelEvent(data) {
-    switch (data.linkType) {
-      case LinkType.MultiDrawingLink:
-        this.changeDrawing(data.drawingId);
-        break;
+  private getMultiDrawingLinkHoverInfo(info: CanvasTooltipInfo, drawings: Drawing[]): HoverInfo[] {
+    if (!info?.multiDrawingLink || !drawings?.length) {
+      return [];
+    }
 
-      case LinkType.LinkedViewLink:
-        this.displayHoverPanel = false;
-        this.sharedGraphicalTakeoffFacade.setNextDrawingViewport(data);
-        break;
+    const targetDrawing = drawings.find((drawing) => drawing.id === info.multiDrawingLink.linkRevisionId);
+
+    const hoverInfoArray: HoverInfo[] = [
+      {
+        title: targetDrawing?.name ?? '',
+        linkData: { drawingId: info.multiDrawingLink.linkRevisionId },
+      },
+    ];
+
+    const secondaryHoverInfo = this.getSecondaryMultiDrawingLinkHoverInfo(info, drawings);
+    if (secondaryHoverInfo) {
+      hoverInfoArray.push(secondaryHoverInfo);
+    }
+
+    return hoverInfoArray;
+  }
+
+  // see HON-29518 for details on how a point can be linked to multiple drawings
+  private getSecondaryMultiDrawingLinkHoverInfo(info: CanvasTooltipInfo, drawings: Drawing[]): HoverInfo {
+    const hoverPointIndex = info.multiDrawingLink.allCounts.findIndex(
+      (count) => count.revisionId === info.multiDrawingLink.thisRevisionId
+    );
+
+    const isIntermediateMultiDrawLink =
+      hoverPointIndex > 0 && hoverPointIndex < info.multiDrawingLink.allCounts.length - 1;
+    if (!isIntermediateMultiDrawLink) {
+      return;
+    }
+
+    const thisGroupId = info.multiDrawingLink.allCounts.find(
+      (count) => count.revisionId === info.multiDrawingLink.thisRevisionId
+    )?.groupId;
+    const currentAnnotationGroup = this.filteredAnnotationGroups().find((group) =>
+      group.annotations.some((annotation) => annotation.groupId === thisGroupId)
+    );
+    if (currentAnnotationGroup.annotations.length > 1) {
+      return;
+    }
+
+    const targetDrawing = drawings.find(
+      (drawing) => drawing.id === info.multiDrawingLink.allCounts[hoverPointIndex + 1].revisionId
+    );
+
+    return {
+      title: targetDrawing?.name ?? '',
+      linkData: { drawingId: targetDrawing.id },
+    };
+  }
+
+  onHoverPanelEvent(data: HoverInfo['linkData']) {
+    this.displayHoverPanel = false;
+    if (data.viewport) {
+      this.sharedGraphicalTakeoffFacade.setNextDrawingViewport({
+        drawingId: data.drawingId,
+        viewport: data.viewport,
+      });
+    } else {
+      this.changeDrawing(data.drawingId);
     }
   }
 
