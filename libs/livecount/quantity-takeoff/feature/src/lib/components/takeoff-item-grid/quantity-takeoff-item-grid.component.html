@@ -26,9 +26,9 @@
 
 <ng-template #columnOptionsButton>
   <mep-column-options-button
-    [visibleColumnsList]="visibleColumnsList"
-    [hiddenColumnsList]="hiddenColumnsList"
+    [activeColumnsList]="activeColumnsList"
+    [inactiveColumnsList]="inactiveColumnsList"
     (columnOptionsApplyChanges)="onApplyChanges($event)"
-    (columnOptionsPanelClosed)="updateVisibleAndHiddenList()"
+    (columnOptionsPanelClosed)="updateActiveAndInactiveList()"
   ></mep-column-options-button>
 </ng-template>

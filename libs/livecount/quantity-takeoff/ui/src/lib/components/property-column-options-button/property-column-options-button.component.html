@@ -1,4 +1,4 @@
-<div #columnOptionsButton *transloco="let t" class="column-options-wrapper">
+<div #columnOptionsButton *transloco="let t" class="property-column-options-wrapper">
   <img src="assets/shared/images/divider.svg" alt="" />
   <button
     id="columnOptionsButton"
@@ -13,7 +13,7 @@
     <dx-popup
       *ngIf="showColumnOptionsModal"
       id="columnOptionsModalId"                          
-      title="{{ t('quantityTakeoffFeature.columnOptions') }}"
+      title="{{ t('quantityTakeoffUi.columnOptions.managePropertiesColumns') }}"
       [(visible)]="showColumnOptionsModal"
       [width]="'calc(100vw - 300px)'"
       [height]="'calc(100vh - 120px)'"
@@ -25,7 +25,7 @@
       [wrapperAttr]="{ class: 'column-options-dialog' }"
       (onHiding)="onColumnOptionsPanelClose()"
     >
-      <mep-column-options-container [visibleColumnsList]="visibleColumnsList" [hiddenColumnsList]="hiddenColumnsList"
+      <mep-column-options-container [activeColumnsList]="activeColumnsList" [inactiveColumnsList]="inactiveColumnsList"
         (columnOptionsPanelClosed)="onColumnOptionsPanelClose()" (columnOptionsApplyChanges)="onColumnOptionsApplyChanges($event)"
       ></mep-column-options-container>
     </dx-popup>

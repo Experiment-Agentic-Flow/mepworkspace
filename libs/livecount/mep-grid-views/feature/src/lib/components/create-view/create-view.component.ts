@@ -72,7 +72,7 @@ export class CreateViewComponent implements OnInit {
       id: null,
       name: this.createViewForm.value.name,
       gridConfig: this.gridState,
-      hiddenColumnsInfo: this.hiddenColumnsInfo
+      inactiveColumnsInfo: this.hiddenColumnsInfo
     };
 
     this.mepGridViewsFacade.saveMepGridView(this.viewSettingsGroupKey, view);

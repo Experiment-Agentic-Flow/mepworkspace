@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxListModule } from 'devextreme-angular';
 import { MockModule } from 'ng-mocks';
-import { ColumnOptionsRowComponent } from './column-options-row.component';
+import { ColumnOptionsRowComponent } from './property-column-options-row.component';
 
 describe('ColumnOptionsRowComponent', () => {
   let component: ColumnOptionsRowComponent;
