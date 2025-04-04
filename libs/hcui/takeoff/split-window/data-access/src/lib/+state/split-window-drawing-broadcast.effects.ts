@@ -40,23 +40,6 @@ export class SplitWindowDrawingBroadcastEffects {
     { dispatch: false }
   );
 
-  updateTakeoffByScaleChange$ = createEffect(
-    () =>
-      this.actions$.pipe(
-        ofType(SplitWindowDrawingActions.updateTakeoffByScaleChange),
-        map((action) =>
-          this.broadcastService.publish(
-            SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffByScaleChange({
-              scale: action.scale,
-              drawingId: action.drawingId,
-              scaleMultiplier: action.scaleMultiplier,
-            })
-          )
-        )
-      ),
-    { dispatch: false }
-  );
-
   broadcastLinkLineItemAnnotationFailed$ = createEffect(
     () =>
       this.actions$.pipe(
@@ -345,4 +328,20 @@ export class SplitWindowDrawingBroadcastEffects {
     { dispatch: false }
   );
 
+  updateTakeoffByScaleChange$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SplitWindowDrawingActions.updateTakeoffByScaleChange),
+        map((action) =>
+          this.broadcastService.publish(
+            SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffByScaleChange({
+              scale: action.scale,
+              drawingId: action.drawingId,
+              scaleMultiplier: action.scaleMultiplier,
+            })
+          )
+        )
+      ),
+    { dispatch: false }
+  );
 }

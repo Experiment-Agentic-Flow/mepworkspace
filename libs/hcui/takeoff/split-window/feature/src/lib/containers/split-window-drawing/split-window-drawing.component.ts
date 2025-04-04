@@ -20,7 +20,6 @@ import { PrimaryDrawingStateService } from '../../application-services/primary-d
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../split-window-drawing-flags';
-import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 
 @Component({
   selector: 'mep-split-window-drawing',
@@ -57,7 +56,6 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
     public drawingSnackbarService: DrawingCanvasSnackbarService,
     private drawingsApi: DrawingsApi,
     private featureFlagsApi: FeatureFlagsApi,
-    private takeoffOrchestratorApi: TakeoffOrchestratorApi,
   ) {
     this.splitWindowDrawingFacade.setIsWindowDrawingDetached();
 

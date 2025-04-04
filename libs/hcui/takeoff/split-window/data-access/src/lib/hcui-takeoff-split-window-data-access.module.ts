@@ -20,7 +20,7 @@ import { SplitWindowDrawingUpdateOrchestratorEffects } from './+state/split-wind
 import { SplitWindowTakeoffAutomaticFittingsOrchestratorEffects } from './+state/split-window-orchestration/split-window-takeoff-automatic-fittings.orchestrator.effects';
 import { SplitWindowAuditTrailOrchestratorEffects } from './+state/split-window-orchestration/split-window-audit-trail.orchestrator.effects';
 import { SplitWindowDrawingDeleteOrchestratorEffects } from './+state/split-window-orchestration/split-window-drawing/split-window-drawing-delete.orchestrator.effects';
-import { SplitWindowTakeoffUpdateByScaleChangeOrchestratorEffects } from './+state/split-window-orchestration/split-window-takeoff/split-window-takeoff-update-by-scale-change.orchestrator.effect';
+import { SplitWindowTakeoffUpdateByScaleChangeOrchestratorEffects } from './+state/split-window-orchestration/split-window-takeoff/split-window-takeoff-update-by-scale-change.orchestrator.effects';
 @NgModule({
   imports: [
     CommonModule,
