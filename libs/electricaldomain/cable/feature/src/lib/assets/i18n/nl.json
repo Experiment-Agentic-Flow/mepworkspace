@@ -9,7 +9,8 @@
         "details": "Details",
         "connection": "Aansluiten",
         "grouping": "Groeperen",
-        "protection": "Beveiliging"
+        "protection": "Beveiliging",
+        "cpc": "CPC"
     },
     "details": {
         "cableType": "Kabel type",

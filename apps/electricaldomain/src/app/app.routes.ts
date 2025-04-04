@@ -14,6 +14,7 @@ import { CableConnectionComponent } from 'libs/electricaldomain/cable/feature/sr
 import { CableDetailsComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-details/cable-details.component';
 import { CableGroupingComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-grouping/cable-grouping.component';
 import { CableProtectionComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-protection/cable-protection.component';
+import { CableCpcComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable-cpc/cable-cpc.component';
 import { CableComponent } from 'libs/electricaldomain/cable/feature/src/lib/components/cable/cable.component';
 import { LoadConnectionComponent } from 'libs/electricaldomain/load/feature/src/lib/components/load-connection/load-connection.component';
 import { LoadDetailsComponent } from 'libs/electricaldomain/load/feature/src/lib/components/load-details/load-details.component';
@@ -92,6 +93,8 @@ export const appRoutes: Route[] = [
       { path: 'connection/', redirectTo: 'connection', pathMatch: 'prefix' },
       { path: 'protection', component: CableProtectionComponent },
       { path: 'protection/', redirectTo: 'protection', pathMatch: 'prefix' },
+      { path: 'cpc', component: CableCpcComponent },
+      { path: 'cpc/', redirectTo: 'grouping', pathMatch: 'prefix' },
       { path: '', redirectTo: 'details', pathMatch: 'full' },
       { path: '**', redirectTo: 'details', pathMatch: 'full' },
     ],

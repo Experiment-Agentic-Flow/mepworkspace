@@ -42,6 +42,13 @@
                         [routerLinkActive]="['is-active']">
                         {{ t('cable.navigation.protection')}}
                     </mat-list-item>
+                    <mat-list-item id="cableCpcTab" 
+                        routerLink="cpc"
+                        queryParamsHandling="merge"
+                        class="common-nav-list-item"
+                        [routerLinkActive]="['is-active']">
+                        {{ t('cable.navigation.cpc')}}
+                    </mat-list-item>
                 </mat-nav-list>
             </mat-sidenav>
 
