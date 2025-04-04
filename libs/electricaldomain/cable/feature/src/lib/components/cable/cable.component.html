@@ -47,7 +47,7 @@
                         queryParamsHandling="merge"
                         class="common-nav-list-item"
                         [routerLinkActive]="['is-active']">
-                        {{ t('cable.navigation.cpc')}}
+                        <span [ngClass]="{'error':  hasCpcValidationErrorsSignal()}">{{ t('cable.navigation.cpc')}}</span>
                     </mat-list-item>
                 </mat-nav-list>
             </mat-sidenav>
