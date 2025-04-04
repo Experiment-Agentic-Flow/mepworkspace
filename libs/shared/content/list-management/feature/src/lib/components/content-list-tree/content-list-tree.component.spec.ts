@@ -871,6 +871,50 @@ describe('ContentListTreeComponent', () => {
       expect(translateSpy).toHaveBeenCalledWith(`${featureScopeName}.contentListsTree.listAboveSeededListMoveError`);
     });
 
+    it('should allow to drag a list under seeded list', () => {
+      jest.spyOn(contentListFacade, 'listMoved');
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = jest.spyOn(translateService, 'translate');
+      initComponent();
+      const componentStub = {
+        getVisibleRows() {
+          return [
+            { data: { id: 'root', parentId: null, isSeeded: true } },
+            { data: { id: 'root1', parentId: null } },
+            { data: { id: 'root2', parentId: null } },
+          ];
+        },
+        getKeyByRowIndex(index: number) {
+          return ['root', 'root1', 'root2'][index];
+        },
+        getNodeByKey(key: string) {
+          switch (key) {
+            case 'root':
+              return { data: { id: 'root', parentId: null, isSeeded: true } };
+            case 'root1':
+              return { data: { id: 'root1', parentId: null } };
+            case 'root2':
+              return { data: { id: 'root2', parentId: null } };
+          }
+        },
+      };
+      const eventObject = {
+        dropInsideItem: false,
+        cancel: false,
+        itemData: {
+          id: 'root2',
+          parentId: null,
+        } as ContentList,
+        component: componentStub,
+        toIndex: 1,
+      };
+
+      component.onAdd(eventObject as any);
+
+      expect(contentListFacade.listMoved).toHaveBeenCalledTimes(1);
+      expect(contentListFacade.listMoved).toHaveBeenCalledWith('root2', null, 'root1', null);
+    });
+
     it('should not allow to drag a seeded list between lower and upper bound normal lists', () => {
       jest.spyOn(contentListFacade, 'listMoved');
       const translateService = TestBed.inject(TranslocoService);
