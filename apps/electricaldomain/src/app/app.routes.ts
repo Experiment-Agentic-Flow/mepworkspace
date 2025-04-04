@@ -94,7 +94,7 @@ export const appRoutes: Route[] = [
       { path: 'protection', component: CableProtectionComponent },
       { path: 'protection/', redirectTo: 'protection', pathMatch: 'prefix' },
       { path: 'cpc', component: CableCpcComponent },
-      { path: 'cpc/', redirectTo: 'grouping', pathMatch: 'prefix' },
+      { path: 'cpc/', redirectTo: 'cpc', pathMatch: 'prefix' },
       { path: '', redirectTo: 'details', pathMatch: 'full' },
       { path: '**', redirectTo: 'details', pathMatch: 'full' },
     ],
