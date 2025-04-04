@@ -11,6 +11,7 @@ import { SplitWindowBroadcastActions } from './split-window-drawing-broadcast.ac
 import { SplitWindowActions } from './split-window-drawing.actions';
 import { WindowDrawingPartialState } from './split-window-drawing.reducer';
 import { windowDrawingQuery } from './split-window-drawing.selector';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 export const PRIMARY_APPLICATION_WINDOW_NAME = 'PrimaryApplicationWindow';
 
@@ -103,6 +104,10 @@ export class SplitWindowDrawingFacade {
     annotationSourceName: string;
   }) {
     this.store.dispatch(SplitWindowActions.linkLineItemAnnotation({ linkItem }));
+  }
+
+  updateTakeoffByScaleChange(scale: Scale, drawingId: string, scaleMultiplier: number) {
+    this.store.dispatch(SplitWindowActions.updateTakeoffByScaleChange({ scale, drawingId, scaleMultiplier }));
   }
 
   updateScale(drawingId: string, scaleMultiplier: number) {
