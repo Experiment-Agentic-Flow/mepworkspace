@@ -24,7 +24,6 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
   gridOptions: MEPGridOptions;
   selectedRow: QuantityTakeoffItem;
   parentGridScrollValue: number;
-  private _gridState: any;
   private unsubscribe$ = new Subject<void>();
   private selectedRows = new BehaviorSubject<QuantityTakeoffItem[]>([]);
 
@@ -78,7 +77,6 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
         changes.gridState.currentValue &&
         !this.isEqual(changes['gridState'].currentValue, changes['gridState'].previousValue)
       ) {
-        this._gridState = changes.gridState.currentValue;
         this.setGridState();
       }
     }
@@ -101,7 +99,7 @@ export class TakeoffElementGridComponent implements OnInit, AfterViewInit, OnDes
 
   private setGridState() {
     this.elementGrid?.dxGrid?.instance.beginUpdate();
-    this._gridState?.columns?.forEach((col, index) => {
+    this.gridState?.columns?.forEach((col, index) => {
       this.elementGrid?.dxGrid?.instance.columnOption(
         col.dataField,
         'width',
