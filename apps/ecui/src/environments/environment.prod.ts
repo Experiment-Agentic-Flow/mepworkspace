@@ -16,7 +16,7 @@ export const environment = {
   featureFlagURI: 'https://services.trimbleplatform.com/featureflags',
   projectURI: 'https://services.trimbleplatform.com/projects',
   costLibraryURI: 'https://services.trimbleplatform.com/costlibraries',
-  laborEquipDatabasesURI: 'https://services.trimbleplatform.com/ratestable',
+  laborEquipDatabasesURI: 'https://services.trimbleplatform.net/ratestable',
   //laborEquipTradesURI: 'https://services.trimbleplatform.com/ratestable',
   unitURI: 'https://services.trimbleplatform.com/units',
   wbsURI: 'https://services.trimbleplatform.net/workbreakdowns',
