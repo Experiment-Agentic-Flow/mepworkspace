@@ -267,7 +267,7 @@ import { WbsStateApiService } from './module-services/wbs-state.service';
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
-import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '../../../../libs/shared/estimating/drawings/tokens';
+import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { sharedEstimatingDrawingsConfig } from './module-configs/shared-estimating-drawings.config';
 
 @NgModule({
