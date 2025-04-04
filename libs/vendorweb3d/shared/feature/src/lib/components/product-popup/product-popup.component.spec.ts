@@ -16,6 +16,7 @@ import {
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import {
+  DownloadService,
   Vendorweb3dDownloadFilesFacade,
   Vendorweb3dGuestTermsFacade,
 } from '@hcworkspace/vendorweb3d/shared/data-access';
@@ -96,6 +97,7 @@ describe('ProductPopupComponent', () => {
         { provide: Vendorweb3dGuestTermsFacade, useValue: guestTermsFacadeStub },
         { provide: GuestTermsService, useValue: guestTermsServiceStub },
         { provide: CONTENT_BASE_URI, useFactory: () => 'https://cloud.dev.api.trimblecloud.com' },
+        DownloadService
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

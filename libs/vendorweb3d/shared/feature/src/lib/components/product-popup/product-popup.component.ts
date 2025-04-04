@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { DownloadFilesService } from '../../services/download-files/download-files.service';
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import {
@@ -18,16 +18,19 @@ import { ToastControlService } from '../../services/toast-control/toast-control.
 import {
   Vendorweb3dDownloadFilesFacade,
   Vendorweb3dGuestTermsFacade,
+  DownloadService
 } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { GuestTermsService } from '../../services/guest-terms/guest-terms.service';
+import { AltchaVerificationService } from '../../services/altcha-verification/altcha-verification.service';
 
 @Component({
   selector: 'mep-product-popup',
   templateUrl: './product-popup.component.html',
   styleUrl: './product-popup.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class ProductPopupComponent implements OnInit, OnDestroy {
+  @ViewChild('altchaWidget') altchaWidget: ElementRef;
   private readonly unsubscribe$ = new Subject<void>();
   productDetails: ProductDetails;
   productFilesList: ProductDetailsFile[] = [];
@@ -38,6 +41,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   downloading: boolean;
   hideRoutePopup: boolean;
   challenge: string;
+  challengeUrl: string;
 
   popupConfig = {
     class: 'popup',
@@ -60,7 +64,9 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     private toastControlService: ToastControlService,
     private guestTermsFacade: Vendorweb3dGuestTermsFacade,
     private guestTermsService: GuestTermsService,
-    private licenseFacade: LicenseFacade
+    private licenseFacade: LicenseFacade,
+    private downloadService: DownloadService,
+    private altchaVerificationService: AltchaVerificationService
   ) {}
 
   ngOnInit(): void {
@@ -70,6 +76,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     this.subscribeToHideRoutePopup();
     this.subscribeToGuestTerms();
     this.subscribeToDownloading();
+    this.challengeUrl = this.downloadService.getChallengeUrl();
   }
 
   closePopup(): void {
@@ -95,7 +102,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
         this.guestTermsService.setTermsPopupType(PopupType.Product);
         this.popupService.switchPopup(true, PopupType.Guest);
       } else {
-        this.hideRoutePopupResolver(this.hideRoutePopup);
+        this.verifyCaptcha();
       }
     });
   }
@@ -119,6 +126,14 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
 
   showToastNotificationChange(showToastNotification: boolean): void {
     this.showToastNotification = showToastNotification;
+  }
+
+  onAltchaComplete(event: CustomEvent): void {
+    this.altchaVerificationService.setStatus(event?.detail?.state);
+    if (event?.detail?.state === 'verified') {
+      this.challenge = event.detail.payload;
+      this.hideRoutePopupResolver(this.hideRoutePopup);
+    }
   }
 
   private checkUserAccess(): void {
@@ -152,7 +167,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([termsPopupType, guestTermsComplete]) => {
         if (guestTermsComplete && termsPopupType === PopupType.Product) {
-          this.hideRoutePopupResolver(this.hideRoutePopup);
+          this.verifyCaptcha();
         }
       });
   }
@@ -187,7 +202,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   private startFileDownload(): void {
     this.fileDownloadService.downloadFilesInit.next({
       screenType: DownloadScreenType.ProductPopup,
-      initDownload: true
+      initDownload: true,
     });
   }
 
@@ -214,7 +229,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   private initializeDownloadProcess(): void {
     this.fileDownloadService.downloadFilesInit.next({
       screenType: DownloadScreenType.ProductPopup,
-      initDownload: false
+      initDownload: false,
     });
     this.fileDownloadService.downloadFilesInit
       .pipe(
@@ -223,7 +238,11 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
       )
       .subscribe((downloadInitState) => {
         if (downloadInitState.initDownload) {
-          this.fileDownloadService.initDownloadFiles(this.getFilesToDownload(), DownloadScreenType.ProductPopup, this.challenge);
+          this.fileDownloadService.initDownloadFiles(
+            this.getFilesToDownload(),
+            DownloadScreenType.ProductPopup,
+            this.challenge
+          );
         }
       });
 
@@ -286,6 +305,11 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
       .subscribe((downloadState: DownloadState) => {
         this.downloading = downloadState.isDownloading;
       });
+  }
+
+  private verifyCaptcha(): void {
+    const element = this.altchaWidget.nativeElement;
+    element.verify();
   }
 
   ngOnDestroy(): void {

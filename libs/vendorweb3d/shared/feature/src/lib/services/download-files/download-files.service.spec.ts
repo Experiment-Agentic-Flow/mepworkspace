@@ -77,7 +77,7 @@ describe('DownloadFilesService', () => {
       expect(mockDownloadFilesFacade.downloadFiles).toHaveBeenCalledWith([
         { productId: 1, fileTypes: ['itm'] },
         { productId: 2, fileTypes: ['rfa'] },
-      ]);
+      ], challenge);
       expect(spyHandleFileDownloads).toHaveBeenCalledTimes(1);
     });
   });

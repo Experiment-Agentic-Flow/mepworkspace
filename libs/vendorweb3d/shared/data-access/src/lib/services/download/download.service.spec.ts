@@ -83,7 +83,7 @@ describe('DownloadFilesService', () => {
 
       const req = httpTestingController.expectOne(`${baseUri}/filedownloads`);
       expect(req.request.method).toEqual('POST');
-      expect(req.request.body).toEqual({ payload, challenge });
+      expect(req.request.body).toEqual({ fileDownloads: payload, challenge });
       req.flush(mockItems);
     });
 

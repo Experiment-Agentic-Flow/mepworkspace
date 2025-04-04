@@ -1,0 +1,11 @@
+<div *ngIf="status === altchaStatuses.VERIFYING" class="status">
+  <dx-load-indicator id="small-indicator" height="20" width="20"></dx-load-indicator>
+  <span>Verifying...</span>
+</div>
+<div *ngIf="status === altchaStatuses.VERIFIED" class="status">
+  <dx-check-box [value]="true"></dx-check-box>
+  <span>Verified</span>
+</div>
+<div *ngIf="status === altchaStatuses.UNVERIFIED || status === altchaStatuses.ERROR" class="status">
+  <span>Unverified</span>
+</div>

@@ -93,15 +93,6 @@
             (download)="initiateFileDownload()"
             (cancel)="cancelDownload()"
           ></mep-downloads-popup-actions>
-          <altcha-widget
-            #altchaWidget
-            challengeurl="{{ challengeUrl }}"
-            ngDefaultControl
-            floating
-            hidelogo
-            hidefooter
-            (statechange)="onAltchaComplete($event)"
-          ></altcha-widget>
         </div>
         <mep-toast
           *ngIf="showToastNotification"
@@ -111,6 +102,16 @@
           (reviewHistory)="openDownloadHistory()"
         >
         </mep-toast>
+        <altcha-widget
+          #altchaWidget
+          auto="off"
+          challengeurl="{{ challengeUrl }}"
+          ngDefaultControl
+          floating
+          hidelogo
+          hidefooter
+          (statechange)="onAltchaComplete($event)"
+        ></altcha-widget>
       </div>
     </div>
   </div>

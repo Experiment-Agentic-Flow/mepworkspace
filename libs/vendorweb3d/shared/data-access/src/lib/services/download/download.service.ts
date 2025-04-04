@@ -20,7 +20,7 @@ export class DownloadService {
   }
 
   downloadFiles(payload: FileDownloadParams[], challenge: string): Observable<DownloadFile[]> {
-    return this.httpClient.post<DownloadFile[]>(`${this.baseUri}/filedownloads`, { payload, challenge });
+    return this.httpClient.post<DownloadFile[]>(`${this.baseUri}/filedownloads`, { fileDownloads: payload, challenge });
   }
 
   downloadCSV(): Observable<string> {
