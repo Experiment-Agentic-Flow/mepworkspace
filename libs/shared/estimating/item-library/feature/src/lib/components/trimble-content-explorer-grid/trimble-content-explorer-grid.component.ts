@@ -35,7 +35,7 @@ import DataSource from 'devextreme/data/data_source';
 import {
   ExtendedDiscoveryItem,
   TrimbleContentProps,
-} from 'libs/shared/estimating/item-library/data-access/src/lib/models/trimble-content-list-item.model';
+} from '@hcworkspace/shared/estimating/item-library/data-access';
 import { cloneDeep } from 'lodash';
 import isEqual from 'lodash/isEqual';
 import { BehaviorSubject, Observable, filter, first, map, raceWith, withLatestFrom } from 'rxjs';
@@ -118,7 +118,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
         withLatestFrom(this.unableLoadData$),
         filter(([contentReady, unableLoadData]) => contentReady && unableLoadData)
       )
-      .subscribe(() => {        
+      .subscribe(() => {
         this.mepGridHelperService.replaceNoDataElement(
           this.resultsGrid.dxGrid.instance,
           this.viewContainerRef,
@@ -135,7 +135,8 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     );
 
     this.gridOptions.columns = this.addTrimbleContentExplorerGridColumns(this.gridOptions.columns);
-    this.gridOptions.columns = this.setTranslationForLaborColumn(this.gridOptions.columns, this.LABOR_HOURS_COLUMN);
+    this.gridOptions.columns = this.setTranslationForLaborColumn(this.gridOptions.columns);
+    this.gridOptions.onCellPrepared = this.onCellPrepared.bind(this);
     this.gridDataSource = new DataSource(
       new CustomStore({
         key: 'id',
@@ -325,8 +326,8 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     }
   }
 
-  private setTranslationForLaborColumn(columns: MEPColumnOptions[], dataField: string): MEPColumnOptions[] {
-    const index = columns.findIndex((column) => column.dataField === dataField);
+  private setTranslationForLaborColumn(columns: MEPColumnOptions[]): MEPColumnOptions[] {
+    const index = columns.findIndex((column) => column.dataField === this.LABOR_HOURS_COLUMN);
     if (index !== -1) {
       columns[index].caption = this.translocoService.translateObject(
         'itemLibrary.trimbleContentExplorer.gridColumns.laborHours'
@@ -476,7 +477,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
       const observer = {
         next: (item: T) => resolve(item),
         error: (e) => reject(e),
-        complete: () => {},
+        complete: () => { },
       };
       const failureWithError$ = failure$.pipe(
         map(() => {
@@ -486,4 +487,62 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
       success$.pipe(raceWith(failureWithError$), first()).subscribe(observer);
     });
   }
+
+  onCellPrepared(e) {
+    if (e.rowType !== 'data' || e.column.dataField !== 'customLabor') {
+      return;
+    }
+    if (e.value == null || e.value === 0) {
+      return;
+    }
+
+    const textElement = e.cellElement.querySelector('.dx-template-wrapper') as HTMLElement;
+    if (textElement) {
+      const laborUnit = e.data.laborQuantity || 1;
+      const laborValue = e.value;
+      textElement.title = this.getLaborCustomToolTip(laborValue, laborUnit);
+    }
+  }
+
+  private getLaborCustomToolTip(laborValue: number, laborUnit: number): string {
+    if (laborUnit > 1) {
+      const perUnitString = this.getDecimalLaborAsTimeString(laborValue, laborUnit);
+      const perOneLaborValue = laborValue / laborUnit;
+      const perOneUnitString = this.getDecimalLaborAsTimeString(perOneLaborValue, 1);
+      return `${perUnitString}\n${perOneUnitString}`;
+    }
+
+    return this.getDecimalLaborAsTimeString(laborValue, laborUnit);
+  }
+
+  private getDecimalLaborAsTimeString(laborValue: number, laborUnit: number): string {
+    const laborByHour = this.calculateDecimalLaborAsTime(laborValue);
+
+    const timeParts = [];
+    if (laborByHour.h > 0) timeParts.push(`${laborByHour.h} h`);
+    if (laborByHour.min > 0) timeParts.push(`${laborByHour.min} min`);
+
+    const timeDisplay = timeParts.length > 0 ? ` (${timeParts.join(' ')})` : '';
+    return `${laborByHour.decimalValue}${timeDisplay} per ${laborUnit}`;
+  }
+
+  private calculateDecimalLaborAsTime(laborDecimalValue: number): LaborAsTime {
+    const labor = laborDecimalValue.toFixed(3);
+
+    const labourParts = labor.split('.');
+    const hours = parseInt(labourParts[0], 10);
+    const decimalPart = labourParts.length > 1 ? `.${labourParts[1]}` : '.0';
+    const minutes = (parseFloat(decimalPart) * 60).toFixed(2);
+
+    return {
+      decimalValue: labor,
+      h: hours,
+      min: parseFloat(minutes)
+    } as LaborAsTime;
+  }
+}
+export interface LaborAsTime {
+  decimalValue: string,
+  h: number,
+  min: number
 }
