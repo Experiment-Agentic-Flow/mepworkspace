@@ -1,0 +1,45 @@
+import { Injectable } from '@angular/core';
+import { LaborTimeDetail } from './models/labor-time-detail';
+
+@Injectable({
+  providedIn: 'root'
+})
+export class LaborDecimalConversion {
+
+  static getLaborCustomToolTip(laborValue: number, laborUnit: number): string {
+    if (laborUnit > 1) {
+      const perUnitString = this.getDecimalLaborAsTimeString(laborValue, laborUnit);
+      const perOneLaborValue = laborValue / laborUnit;
+      const perOneUnitString = this.getDecimalLaborAsTimeString(perOneLaborValue, 1);
+      return `${perUnitString}\n${perOneUnitString}`;
+    }
+
+    return this.getDecimalLaborAsTimeString(laborValue, laborUnit);
+  }
+
+  private static getDecimalLaborAsTimeString(laborValue: number, laborUnit: number): string {
+    const laborByHour = this.calculateDecimalLaborAsTime(laborValue);
+
+    const timeParts = [];
+    if (laborByHour.h > 0) timeParts.push(`${laborByHour.h} h`);
+    if (laborByHour.min > 0) timeParts.push(`${laborByHour.min} min`);
+
+    const timeDisplay = timeParts.length > 0 ? ` (${timeParts.join(' ')})` : '';
+    return `${laborByHour.decimalValue}${timeDisplay} per ${laborUnit}`;
+  }
+
+  private static calculateDecimalLaborAsTime(laborDecimalValue: number): LaborTimeDetail {
+    const labor = laborDecimalValue.toFixed(3);
+
+    const labourParts = labor.split('.');
+    const hours = parseInt(labourParts[0], 10);
+    const decimalPart = labourParts.length > 1 ? `.${labourParts[1]}` : '.0';
+    const minutes = (parseFloat(decimalPart) * 60).toFixed(2);
+
+    return {
+      decimalValue: labor,
+      h: hours,
+      min: parseFloat(minutes)
+    } as LaborTimeDetail;
+  }
+}
