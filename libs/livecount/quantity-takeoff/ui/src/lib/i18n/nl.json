@@ -1,10 +1,12 @@
 {
   "columnOptions": {
-    "columnOptions": "Kolomopties",
-    "description": "Drag, or toggle the columns to change their visibility and order. Changes aren't made until you apply them.",
-    "visibleSectionHeader": "Zichtbaar",
-    "hiddenSectionHeader": "Verborgen",
+    "managePropertiesColumns": "Eigenschappen en kolommen beheren",
+    "description": "Activeer en deactiveer eigenschappen, of herschik en verberg kolommen. Actieve eigenschappen worden weergegeven als kolommen in de tabel.",
+    "activeSectionHeader": "Actief",
+    "inactiveSectionHeader": "Inactief",
+    "activateInstruction":"Herschik eigenschapskolommen en verberg kolommen.",
     "cancel": "Annuleren",
-    "applyChanges": "Wijzigingen toepassen"
+    "applyChanges": "Wijzigingen toepassen",
+    "questionMarkTooltipMessage": "Eigenschappen worden weergegeven als kolommen in de tabel. Het is raadzaam om alleen eigenschappen te activeren die nodig zijn om de serverbelasting te verminderen en de prestaties te verbeteren."
   }
 }

@@ -2,15 +2,15 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 
 @Component({
   selector: 'mep-column-options-button',
-  templateUrl: './column-options-button.component.html',
-  styleUrls: ['./column-options-button.component.scss'],
+  templateUrl: './property-column-options-button.component.html',
+  styleUrls: ['./property-column-options-button.component.scss'],
   standalone: false
 })
 export class ColumnOptionsButtonComponent {
-  @Input() visibleColumnsList: string[];
-  @Input() hiddenColumnsList: string[];
+  @Input() activeColumnsList: string[];
+  @Input() inactiveColumnsList: string[];
 
-  @Output() columnOptionsApplyChanges = new EventEmitter<{visibleList: string[]}>();
+  @Output() columnOptionsApplyChanges = new EventEmitter<{ activeList: string[] }>();
   @Output() columnOptionsPanelClosed = new EventEmitter<void>();
 
   showColumnOptionsModal = false;
@@ -26,7 +26,7 @@ export class ColumnOptionsButtonComponent {
     this.columnOptionsPanelClosed.emit();
   }
 
-  onColumnOptionsApplyChanges(changes: {visibleList: string[]}) {
+  onColumnOptionsApplyChanges(changes: { activeList: string[] }) {
     this.showColumnOptionsModal = false;
     this.columnOptionsApplyChanges.emit(changes);
   }

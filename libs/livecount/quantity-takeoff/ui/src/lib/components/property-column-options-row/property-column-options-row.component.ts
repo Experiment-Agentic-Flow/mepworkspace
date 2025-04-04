@@ -5,8 +5,8 @@ type DxoItemDraggingProperties = DxSortableTypes.Properties;
 
 @Component({
   selector: 'mep-column-options-row',
-  templateUrl: './column-options-row.component.html',
-  styleUrls: ['./column-options-row.component.scss'],
+  templateUrl: './property-column-options-row.component.html',
+  styleUrls: ['./property-column-options-row.component.scss'],
   standalone: false
 })
 export class ColumnOptionsRowComponent implements OnInit {

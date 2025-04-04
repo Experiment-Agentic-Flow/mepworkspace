@@ -22,6 +22,7 @@
     font-weight: 600;
     line-height: 27px;
     letter-spacing: 0.027px;
+    margin-bottom: -15px;
   }
 
   .dx-popup-title.dx-toolbar .dx-closebutton {
@@ -33,7 +34,7 @@
   @include trimble-toolbar-icon-wrapper;
 }
 
-.column-options-wrapper {
+.property-column-options-wrapper {
   display: flex;
   align-items: center;
   gap: 10px;

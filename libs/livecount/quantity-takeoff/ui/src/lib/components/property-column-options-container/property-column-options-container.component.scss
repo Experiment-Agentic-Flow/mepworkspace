@@ -1,20 +1,28 @@
+.description-container {
+  display: flex;
+  align-items: center; 
+  gap: 8px;
+}
 .description {
   font-family: 'Open Sans', sans-serif;
   font-size: 14px;
   font-style: normal;
   font-weight: 400;
-  line-height: 14px;
-  letter-spacing: 0.021px;
+  line-height: 21px;
+}
+.vector-icon {
+  position: relative;
+  top: -4px; 
 }
 
-.hidden-visible-sections {
+.inactive-active-sections {
   width: calc(100vw - 230px);
   padding: 16px 16px 0px 16px;
   border-radius: 8px 8px 0px 0px;
   background: var(--neutral-gray-light, #f1f1f6);
 }
 
-.hidden-visible-section-container {
+.inactive-active-section-container {
   display: flex;
   flex-direction: row;
   justify-content: flex-start;
@@ -25,7 +33,7 @@
 
 .column-options-footer {
   display: flex;
-  padding: 15px 20px 0px 20px;
+  padding: 10px 20px;
   justify-content: flex-end;
   align-items: center;
   gap: 12px;
@@ -34,6 +42,19 @@
   box-shadow: none;
 }
 
-::ng-deep dx-scroll-view mep-column-options-row.fixed-visible-column dx-list .column-option-template label {
+::ng-deep dx-scroll-view mep-column-options-row.fixed-active-column dx-list .column-option-template label {
   padding-left: 49px;
+}
+#activeSectionHeader {
+  margin-bottom: 0px; 
+}
+.activateInstruction {
+  font-family: 'Open Sans', sans-serif;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 12px;
+  line-height: 18px;
+  color: #464B52;
+  margin-bottom: 40px; 
+  margin-top: 0;
 }
