@@ -2,8 +2,8 @@ import { Component, ViewChild, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { TranslocoService } from '@ngneat/transloco';
-import { BehaviorSubject, combineLatest, forkJoin, Observable, of, Subject } from 'rxjs';
-import { map, first, filter, withLatestFrom } from 'rxjs/operators';
+import { BehaviorSubject, forkJoin, Observable, of, Subject } from 'rxjs';
+import { map, first, filter, withLatestFrom, combineLatestWith } from 'rxjs/operators';
 import { takeUntil } from 'rxjs/operators';
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -161,7 +161,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
 
     authFacade.userName$.subscribe((data) => (this.userName = data));
 
-    combineLatest([this.wbsLoadSave.getWbsHierarchies(), this.wbsHierarchiesRequiredOperation$]).pipe(takeUntil(this.ngUnSubscribe)).subscribe(([wbsHierarchies, operation ]) => {
+    this.wbsLoadSave.getWbsHierarchies().pipe(combineLatestWith(this.wbsHierarchiesRequiredOperation$),takeUntil(this.ngUnSubscribe)).subscribe(([wbsHierarchies, operation ]) => {
       if (operation)
         this.performWbsHierarchiesRequiredOperation(operation, wbsHierarchies)
     });
