@@ -73,11 +73,11 @@ export class DownloadsFilesComponent {
     if (selectedRowKeys.length === MAX_SELECTION_LIMIT) {
       this.isMaxSelectionReached = true;
       this.showWarningSelectionToast();
-      this.toggleCheckboxesDisabledState();
     } else {
       this.isMaxSelectionReached = false;
     }
 
+    this.toggleCheckboxesDisabledState();
     this.selectedRowKeys = selectedRowKeys;
     this.selectFile.emit(event.selectedRowsData.slice(0, MAX_SELECTION_LIMIT));
   }
@@ -91,6 +91,7 @@ export class DownloadsFilesComponent {
     ) {
       const cellElement = e.cellElement as HTMLElement;
       const checkbox = cellElement.getElementsByClassName('dx-select-checkbox')[0];
+      cellElement.style.pointerEvents = 'none';
       const instance = dxCheckBox.getInstance(checkbox);
       instance.option('disabled', true);
     }
@@ -108,12 +109,19 @@ export class DownloadsFilesComponent {
 
   toggleCheckboxesDisabledState(): void {
     const checkboxes = document.getElementsByClassName('dx-select-checkbox');
-    Array.from(checkboxes).forEach((checkbox) => {
-      const instance = dxCheckBox.getInstance(checkbox);
+    const cells = document.getElementsByClassName('dx-editor-cell');
 
-      if (instance) {
-        const shouldDisable = this.isMaxSelectionReached && instance.option('value') === false;
-        instance.option('disabled', shouldDisable);
+    Array.from(cells).forEach((cell, index) => {
+      const cellElement = cell as HTMLElement;
+      if (checkboxes[index]) {
+        const checkboxInstance = dxCheckBox.getInstance(checkboxes[index]);
+
+        const shouldDisable = this.isMaxSelectionReached && checkboxInstance.option('value') === false;
+        checkboxInstance.option('disabled', shouldDisable);
+
+        if (cellElement) {
+          cellElement.style.pointerEvents = shouldDisable ? 'none' : 'auto';
+        }
       }
     });
   }

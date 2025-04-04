@@ -5,7 +5,8 @@
         "changeDevice": "Toestel wijzigen",
         "auto": "Automatisch",
         "rcdCannotBeSelected": "De geselecteerde overstroombeveiligingstoestel is gecombineerd met een aardlekbeveiligingsfunctie.",
-        "afddCannotBeSelected": "De geselecteerde overstroombeveiligingstoestel is gecombineerd met een vlamboogdetectiefunctie."
+        "afddCannotBeSelected": "De geselecteerde overstroombeveiligingstoestel is gecombineerd met een vlamboogdetectiefunctie.",
+        "setByClientApplication": "De toestel moet eerst via de klanten applicatie toegevoegd worden om hier zichtbaar te zijn."
     },
     "protection": {
         "overcurrentProtectiveDevice": "Overstroombeveiligingtoestel",
@@ -42,5 +43,9 @@
     "overrideButtons": {
         "auto": "Automatisch",
         "manual": "Handmatig"
+    },
+    "applyButton": {
+        "applyText": "Toepassen",
+        "applyingText": "Aan het toepassen"
     }
 }
