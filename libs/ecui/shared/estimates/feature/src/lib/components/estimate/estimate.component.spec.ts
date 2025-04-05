@@ -1643,6 +1643,17 @@ describe('EstimateComponent', () => {
     expect(component.isCanvasTabOpening).toBeTruthy();
   });
 
+  it('should hideItemExplorer', () => {
+    const spy = spyOn(component, 'sendMultiWindowMessage');
+    const estimateItem = new EstimateItem("estid", "estItemId");
+
+    component.hideItemExplorer(undefined);
+    expect(spy).not.toHaveBeenCalled();
+
+    component.hideItemExplorer(estimateItem);
+    expect(spy).toHaveBeenCalled();
+  });
+
   afterEach(() => {
     TestBed.resetTestingModule();
   });
