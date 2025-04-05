@@ -118,9 +118,7 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
       if (value.event === 'estimateItemAddedSuccessfully') {
         if (this.estimateItemAddInProgress && this.selectedAnnotationGroup) {
           this.keepAnnotationSelected = true;
-          setTimeout(() => {
           this.selectAnnotationAndValue();
-          }, 100);
         }
         this.estimateItemAddInProgress = false;
       }
