@@ -40,6 +40,7 @@ import { FiltersPopupFooterComponent } from './components/filters-popup/filters-
 import { QuickSearchPopupComponent } from './components/quick-search-popup/quick-search-popup.component';
 import { PurchaseListPopupContentComponent } from './components/purchase-list-popup/purchase-list-popup-content/purchase-list-popup-content.component';
 import { SelectPurchaseListPopupContentComponent } from './components/select-purchase-list-popup/select-purchase-list-popup-content/select-purchase-list-popup-content.component';
+import { IndustrySwitcherPopupContentComponent } from './components/industry-switcher-popup/industry-switcher-popup-content/industry-switcher-popup-content.component';
 
 export const projectRoutes: Route[] = [
   {
@@ -110,7 +111,8 @@ export const projectRoutes: Route[] = [
     FiltersPopupContentComponent,
     FiltersPopupFooterComponent,
     PurchaseListPopupContentComponent,
-    SelectPurchaseListPopupContentComponent
+    SelectPurchaseListPopupContentComponent,
+    IndustrySwitcherPopupContentComponent
   ],
   exports: [ProjectsComponent, PurchaseListsComponent],
   providers: [

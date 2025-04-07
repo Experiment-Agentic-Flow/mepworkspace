@@ -86,6 +86,18 @@ describe('PopupControlService', () => {
     });
   });
 
+  it('should update industrySwitcher popup when switchPopup is called with PopupTypes.IndustrySwitcher', () => {
+    service.switchPopup(true, PopupTypes.IndustrySwitcher);
+    service.showIndustrySwitcherPopup.subscribe((value) => {
+      expect(value).toBe(true);
+    });
+    
+    service.switchPopup(false, PopupTypes.IndustrySwitcher);
+    service.showIndustrySwitcherPopup.subscribe((value) => {
+      expect(value).toBe(false);
+    });
+  });
+
   it('should not update showProjectPopup for other popup types', () => {
     service.switchPopup(true, 'OtherPopupType');
     service.showProjectPopup.subscribe((value) => {
