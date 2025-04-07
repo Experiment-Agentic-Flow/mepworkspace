@@ -1,12 +1,22 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { LaborTimeDetail } from './models/labor-time-detail';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable({
   providedIn: 'root'
 })
 export class LaborDecimalConversion {
+  //private readonly translocoService = inject(TranslocoService);
 
-  static getLaborCustomToolTip(laborValue: number, laborUnit: number): string {
+  private translationMin;
+  private translationPer;
+
+  constructor(private translocoService: TranslocoService) {
+    this.translationMin = this.translocoService.translate('utilitiesLabor.min');
+    this.translationPer = this.translocoService.translate('utilitiesLabor.per');
+  }
+
+  getLaborCustomToolTip(laborValue: number, laborUnit: number): string {
     if (laborUnit > 1) {
       const perUnitString = this.getDecimalLaborAsTimeString(laborValue, laborUnit);
       const perOneLaborValue = laborValue / laborUnit;
@@ -17,18 +27,18 @@ export class LaborDecimalConversion {
     return this.getDecimalLaborAsTimeString(laborValue, laborUnit);
   }
 
-  private static getDecimalLaborAsTimeString(laborValue: number, laborUnit: number): string {
+  private getDecimalLaborAsTimeString(laborValue: number, laborUnit: number): string {
     const laborByHour = this.calculateDecimalLaborAsTime(laborValue);
 
     const timeParts = [];
-    if (laborByHour.h > 0) timeParts.push(`${laborByHour.h} h`);
-    if (laborByHour.min > 0) timeParts.push(`${laborByHour.min} min`);
+    if (laborByHour.h > 0) timeParts.push(`${laborByHour.h} ${this.translocoService.translate('utilitiesLabor.hour')}`);
+    if (laborByHour.min > 0) timeParts.push(`${laborByHour.min} ${this.translationMin}`);
 
     const timeDisplay = timeParts.length > 0 ? ` (${timeParts.join(' ')})` : '';
-    return `${laborByHour.decimalValue}${timeDisplay} per ${laborUnit}`;
+    return `${laborByHour.decimalValue}${timeDisplay} ${this.translationPer} ${laborUnit}`;
   }
 
-  private static calculateDecimalLaborAsTime(laborDecimalValue: number): LaborTimeDetail {
+  private calculateDecimalLaborAsTime(laborDecimalValue: number): LaborTimeDetail {
     const labor = laborDecimalValue.toFixed(3);
 
     const labourParts = labor.split('.');
