@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import {
   Component,
   EventEmitter,
+  inject,
   Input,
   OnInit,
   Output,
@@ -57,6 +58,8 @@ import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/tr
   providers: [TrimbleContentExplorerGridColumnDefinition],
 })
 export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelComponent, OnInit {
+  private laborDecimalConversion = inject(LaborDecimalConversion);
+  
   @ViewChild('mepGrid') resultsGrid: MEPGridComponent;
   @ViewChild('unableLoadDataTemplate') unableLoadDataTemplate: TemplateRef<any>;
 
@@ -274,6 +277,22 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     this.emitComponentBusy(false);
   }
 
+  onCellPrepared(e) {
+    if (e.rowType !== 'data' || !(e.column.dataField === 'customLabor' || e.column.dataField === 'laborHours')) {
+      return;
+    }
+    if (e.value == null || e.value === 0) {
+      return;
+    }
+
+    const textElement = e.cellElement.querySelector('.dx-template-wrapper') as HTMLElement;
+    if (textElement) {
+      const laborUnit = e.data.laborQuantity || 1;
+      const laborValue = e.value;
+      textElement.title = this.laborDecimalConversion.getLaborCustomToolTip(parseFloat(laborValue), parseFloat(laborUnit));
+    }
+  }
+  
   private emitComponentBusy(isBusy: boolean) {
     if (!this.showBeginYourSearchImage) {
       this.componentBusyChange.emit(isBusy);
@@ -482,21 +501,5 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
       );
       success$.pipe(raceWith(failureWithError$), first()).subscribe(observer);
     });
-  }
-
-  onCellPrepared(e) {
-    if (e.rowType !== 'data' || e.column.dataField !== 'customLabor') {
-      return;
-    }
-    if (e.value == null || e.value === 0) {
-      return;
-    }
-
-    const textElement = e.cellElement.querySelector('.dx-template-wrapper') as HTMLElement;
-    if (textElement) {
-      const laborUnit = e.data.laborQuantity || 1;
-      const laborValue = e.value;
-      textElement.title = LaborDecimalConversion.getLaborCustomToolTip(laborValue, laborUnit);
-    }
   }
 }
