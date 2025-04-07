@@ -20,11 +20,14 @@ import { FormControl } from '@angular/forms';
   styleUrl: './subheader.component.scss',
 })
 export class SubheaderComponent implements OnInit, OnChanges {
-  @Input() data: ProcurementProject | PurchaseList | PresetList;
+  @Input() data: ProcurementProject | PurchaseList | PresetList | undefined;
   @Input() displayInfoContainer: boolean = true;
   @Input() displaySearchInput: boolean;
   @Input() displaySearchCancelButton: boolean;
-  @Input() nameProperty: string;
+  @Input() displayInfoButton: boolean = true;
+  @Input() displayBackArrowButton: boolean = true;
+  @Input() nameProperty: string | undefined;
+  @Input() subheaderTitle: string;
   @Input() navigateDestination: string = '..';
   @Input() searchString: string = '';
   @Input() placeholderText: string = 'Quick search products & materials';
@@ -39,6 +42,10 @@ export class SubheaderComponent implements OnInit, OnChanges {
   showCancelBtn: boolean;
 
   constructor(private router: Router) {}
+
+  get infoName(): string {
+    return this.data ? this.data[this.nameProperty] : this.subheaderTitle;
+  }
 
   ngOnInit() {
     if (this.searchString) {

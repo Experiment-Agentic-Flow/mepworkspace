@@ -1,17 +1,25 @@
-<div [mepSpinner]="showSpinner" mepSpinnerSize="large"></div>
+<div [mepSpinner]="showSpinner" mepSpinnerSize="large">
+  <ng-container *ngIf="!showSpinner">
+    <mep-subheader [displaySearchInput]="true"
+                   [displayInfoButton]="false"
+                   [displayBackArrowButton]="false"
+                   [subheaderTitle]="'Quick List'"
+                   [placeholderText]="'Add products & materials'"
+                   (searchValueChanged)="onSearchClick($event)"
+                   [displaySearchCancelButton]="true"
+                   [searchString]="searchString"
+                   [resetSearchField]="resetSearchField"
+    ></mep-subheader>
+  </ng-container>
+</div>
+
 <div class="quick-list-page-container" [ngClass]="{'h-100': !quickList.length}" [formGroup]="form" *ngIf="!showSpinner">
-  <div class="d-flex justify-content-between quick-list-header">
-    <h4 class="page-title">Quick List</h4>
-    <a class="close-btn d-flex align-self-baseline" (mousedown)="navigateBack()">
-      <i class="d-inline-block icon icon-close"></i>
-    </a>
-  </div>
   <ng-container *ngIf="quickList?.length > 0; else noData">
     <div class="quick-list-wrapper overflow-auto">
-      <div class="requisition-name-container">
-        <h5 class="requisition-name-title d-flex justify-content-between w-100 align-items-center">Requisition name
-        </h5>
-        <div class="d-flex flex-row justify-content-between align-items-center">
+      <div class="requisition-name-container d-flex flex-row justify-content-between align-items-center">
+        <div class="d-flex flex-column">
+          <h5 class="requisition-name-title d-flex justify-content-between w-100 align-items-center">Requisition name</h5>
+
           <div class="w-100 mr-3">
             <input
               *ngIf="isNameEditing; else nameTpml"
@@ -29,13 +37,16 @@
               </div>
             </ng-template>
           </div>
-          <i class="d-inline-block icon icon-pencil-outline" (mousedown)="startEditName()" *ngIf="!isNameEditing"
-             role="button"></i>
         </div>
+
+        <i class="d-inline-block icon icon-pencil-outline" (mousedown)="startEditName()" *ngIf="!isNameEditing"
+             role="button"></i>
       </div>
+
       <ng-container *ngFor="let item of quickList">
         <mep-quick-list-item [productItem]="item" [selectedProject]="selectedProject"></mep-quick-list-item>
       </ng-container>
+
       <div class="add-custom-item-container d-flex justify-content-start">
         <button id='addCustomItemFromQuickList'
                 class='theme-button-ghost align-items-center d-flex'
@@ -106,6 +117,7 @@
         >
         </dx-date-box>
       </div>
+      
       <div class="form-group submit-container">
         <button id='submitRequestButton' class='theme-button-primary w-100' type='submit'
                 [disabled]="isSubmitDisabled"
@@ -121,23 +133,28 @@
 <ng-template #noData>
   <div class="quick-list-empty-container d-flex flex-column">
     <i class="icon icon-large icon-quick-list"></i>
-    <h4 class="quick-list-empty-container-title">Your Quick List is empty. Go to Project to add items</h4>
-    <button id='goToProjectBtn'
-            role="button"
-            class='theme-button-primary justify-content-center align-items-center d-flex mt-sm-2 mt-3'
-            type='submit'
-            (mousedown)='goToProject()'>
-      <i class="icon icon-folder-outline-white d-inline-block mr-2"></i>
-      Go to Project
-    </button>
-    <p class="or-divider">or</p>
+    <h4 class="quick-list-empty-container-title">Your Quick List is empty.</h4>
+    
+    <div class="quick-list-empty-container-info">
+      <span>Search products & materials to add items</span>
+      <span>or</span>
+    </div>
 
     <button id='addCustomItem'
             role="button"
-            (mousedown)="addCustomItemToQuickList()"
+            (mousedown)='addCustomItemToQuickList()'
+            class='theme-button-primary justify-content-center align-items-center d-flex mt-sm-2 mt-3'
+            type='submit'>
+        <i class="icon dx-icon-plus d-inline-block mr-2"></i>
+        Add Custom Item
+    </button>
+
+    <button id='goToProjectBtn'
+            role="button"
+            (mousedown)="goToProjects()"
             class='theme-button-ghost justify-content-center align-items-center d-flex'
             type='submit'>
-      <span class="dx-icon-plus mr-2"></span> Add custom item
+            Back to Project Lists
     </button>
   </div>
 </ng-template>
