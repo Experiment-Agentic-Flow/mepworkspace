@@ -42,6 +42,7 @@ import { BehaviorSubject, Observable, filter, first, map, raceWith, withLatestFr
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
 import { DataLoadErrorComponent } from '@hcworkspace/shared/user-interface/error-templates';
 import { MEPGridHelperService } from '@hcworkspace/shared/user-interface/mep-grid';
+import { ResultFilterCategory } from '@hcworkspace/shared/content/unified-search/data-access';
 
 
 @Component({
@@ -72,10 +73,14 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   @Input() showBeginYourSearchImage = true;
   @Input() showNothingToSearchForImage = false;
   @Input() showSelectedItemHasNoResultsImage = false;
+  @Input() filterCategories: Array<ResultFilterCategory> = [];
+  @Input() selectedFilterCategories: Array<ResultFilterCategory> = [];
+  @Input() resultFilterCategoriesLoading: boolean = true;
 
   @Output() pageChanged: EventEmitter<PageChangeParams> = new EventEmitter();
   @Output() componentBusyChange: EventEmitter<boolean> = new EventEmitter();
   @Output() rowDblClicked: EventEmitter<void> = new EventEmitter();
+  @Output() resultFiltersApplied = new EventEmitter<Array<ResultFilterCategory>>();
 
   private results$ = new BehaviorSubject({ data: [], pageNumber: 0, totalCount: 0 });
   private gridDataSource: DataSource;

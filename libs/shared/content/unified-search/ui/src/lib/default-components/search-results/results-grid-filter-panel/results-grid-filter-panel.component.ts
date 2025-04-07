@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { ResultFilterFacade } from '@hcworkspace/shared/content/unified-search/data-access';
+import { ResultFilterCategory } from '@hcworkspace/shared/content/unified-search/data-access';
 import { Position } from 'devextreme/common';
-import { combineLatest, filter, map, Observable, take } from 'rxjs';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'mep-results-grid-filter-panel', 
@@ -12,11 +12,16 @@ import { combineLatest, filter, map, Observable, take } from 'rxjs';
 export class ResultsGridFilterPanelComponent {  
   @Input() visible: boolean = false;
   @Input() position: Position;
+  @Input() filterCategories: Array<ResultFilterCategory> = [];
+  @Input() selectedFilterCategories: Array<ResultFilterCategory> = [];
+  @Input() resultFilterCategoriesLoading: boolean = true;
+
   @Output() visibleChange = new EventEmitter<boolean>();
+  @Output() resultFiltersApplied = new EventEmitter<Array<ResultFilterCategory>>();
+
 
   filterItems = [];
   selectedFilterItems = [];
-  filterCategories = [];
   isFilterItemsSelected = false;
   filterTitle: string = '';
   _filterKey: string = '';
@@ -25,44 +30,35 @@ export class ResultsGridFilterPanelComponent {
 
   @Input() 
   public set filterKey(value){
-    combineLatest([this.resultFilterFacade.filterCategories$, this.resultFilterFacade.isResultFiltersLoading$]).pipe(
-      filter(([_,isResultFiltersLoading]) => isResultFiltersLoading === false),
-      take(1),
-      map(([filterCategories]) => {    
-        let items: string[] = []
-        this.filterCategories = [...filterCategories];
-        this.filterCategories.forEach((category) => {
-          if (category.filterKey === value) {
-            items = category.filterItems;
-            this.filterTitle = category.filterTitle;
-            this._filterKey = category.filterKey;
-          }
-        });
-        return items.map((item => ({description: item})));
-      })).subscribe((items) => {
-        this.filterItems = items;
-      });    
+    if (!this.resultFilterCategoriesLoading){
+      let items: string[] = []
+
+      this.filterCategories?.forEach((category) => {
+        if (category.filterKey === value) {
+          items = category.filterItems;
+          this.filterTitle = category.filterTitle;
+          this._filterKey = category.filterKey;
+        }
+      });
+      this.filterItems = items.map((item => ({description: item})));
+    }
   }
 
-  constructor(private resultFilterFacade: ResultFilterFacade) {
-    this.isLoading$ = this.resultFilterFacade.isResultFiltersLoading$;
-  }
+  constructor() { }
 
   applyResultFiltersClicked() {
-    this.resultFilterFacade.selectedFilterCategories$.pipe(take(1))
-    .subscribe((selectedFilterCategories) => {
-      const otherSelectedFilterCategories = selectedFilterCategories.filter((selectedFilterCategory) => selectedFilterCategory.filterKey !== this._filterKey);
+   
+    const otherSelectedFilterCategories = this.selectedFilterCategories.filter((selectedFilterCategory) => selectedFilterCategory.filterKey !== this._filterKey);
 
-      const filterCategories = [...otherSelectedFilterCategories, {
-        filterKey: this._filterKey,
-        filterTitle: this.filterTitle,
-        filterItems: this.selectedFilterItems.map((item) => item.description),
-      }];
+    const filterCategories = [...otherSelectedFilterCategories, {
+      filterKey: this._filterKey,
+      filterTitle: this.filterTitle,
+      filterItems: this.selectedFilterItems.map((item) => item.description),
+    }];
 
-      this.resultFilterFacade.resultFiltersApplied(filterCategories);
-      this.visible = false;
-      this.visibleChange.emit(false);
-    });
+    this.resultFiltersApplied.emit(filterCategories);
+    this.visible = false;
+    this.visibleChange.emit(false);
   }
 
   onFilterItemSelectionChanged(e){

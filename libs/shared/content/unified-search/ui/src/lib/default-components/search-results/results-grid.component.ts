@@ -23,6 +23,7 @@ import { filter, map, take, withLatestFrom } from 'rxjs/operators';
 import { ResultsComponentConfig } from '../../models/results-component-config';
 import { ISearchResultsPanelComponent, PageChangeParams } from '../../models/results-panel-component';
 import { cloneDeep } from 'lodash';
+import { ResultFilterCategory } from '@hcworkspace/shared/content/unified-search/data-access';
 
 @Component({
   selector: 'mep-content-search-results',
@@ -46,7 +47,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   @Input() showDataLoadError = false;
 
   private _selectedItems: Array<{ id: string }>;
-  filterKey: string = null;
+  filterKey: string = '';
   get selectedItems(): Array<{ id: string }> {
     return this._selectedItems;
   }
@@ -59,6 +60,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   @Output() selectedItemsChanged: EventEmitter<Array<{ id: string }>> = new EventEmitter();
   @Output() componentBusyChange: EventEmitter<boolean> = new EventEmitter();
   @Output() rowDblClicked: EventEmitter<void> = new EventEmitter();
+  @Output() resultFiltersApplied = new EventEmitter<Array<ResultFilterCategory>>();
 
   private results$ = new BehaviorSubject({ data: [], pageNumber: 0, totalCount: 0 });
   private gridDataSource: DataSource;
@@ -72,6 +74,9 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   showFilterPanel = false;
   filterPanelPosition: any = null;
   currentTarget: any = null;
+  @Input() filterCategories: Array<ResultFilterCategory> = [];
+  @Input() selectedFilterCategories: Array<ResultFilterCategory> = [];
+  @Input() resultFilterCategoriesLoading: boolean = true;
 
   constructor(
     private translocoService: TranslocoService,
@@ -196,6 +201,10 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
         selectAllMode: 'page',
       });
     }
+  }
+
+  onResultFiltersApplied(filterCategories: Array<ResultFilterCategory>) {
+    this.resultFiltersApplied.emit(filterCategories);
   }
 
   onCellPrepared(e) {
