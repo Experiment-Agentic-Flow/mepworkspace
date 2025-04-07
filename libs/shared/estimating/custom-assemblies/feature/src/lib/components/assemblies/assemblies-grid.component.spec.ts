@@ -71,7 +71,7 @@ describe('AssembliesGridComponent', () => {
     assembliesFacade.selectedAssembly$ = EMPTY;
     assembliesFacade.assembliesLoaded$ = of(false);
     assembliesFacade.isSpinnerVisible$ = of(false);
-    assembliesFacade.assemblyHeaderMovedSuccess$ = EMPTY;
+    assembliesFacade.assemblyMovedSuccess$ = EMPTY;
     mepDialogService = MockService(MepDialogService, {
       customDialog: () => ({ afterClosed$: EMPTY }),
     });
@@ -450,16 +450,16 @@ describe('AssembliesGridComponent', () => {
   });
 
   describe('Grid reload', () => {
-    it('should reload the grid on itemMovedSuccess', () => {
+    it('should reload the grid on assemblyMovedSuccess', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
       jest.spyOn(assembliesFacade, 'loadAssemblies');
-      const assemblyHeaderMovedSuccessSubject = new Subject<any>();
-      assembliesFacade.assemblyHeaderMovedSuccess$ = assemblyHeaderMovedSuccessSubject;
+      const assemblyMovedSuccessSubject = new Subject<any>();
+      assembliesFacade.assemblyMovedSuccess$ = assemblyMovedSuccessSubject;
 
       initializeComponent();
 
       // Act
-      assemblyHeaderMovedSuccessSubject.next({});
+      assemblyMovedSuccessSubject.next({});
 
       expect(assembliesFacade.loadAssemblies).toHaveBeenCalled();
     });
@@ -1152,10 +1152,10 @@ describe('AssembliesGridComponent', () => {
     });
   });
 
-  describe('Item moved', () => {
-    it('should move an item at the specified position', () => {
+  describe('Assembly moved', () => {
+    it('should move an assembly at the specified position', () => {
       const assembliesFacade = TestBed.inject(AssembliesFacade);
-      jest.spyOn(assembliesFacade, 'moveAssemblyHeader');
+      jest.spyOn(assembliesFacade, 'moveAssembly');
 
       initializeComponent();
       component.gridOptions.toolbarOptions.reorderItems.isVisible = signal(true);
@@ -1170,7 +1170,7 @@ describe('AssembliesGridComponent', () => {
       fixture.detectChanges();
 
       // Assert
-      expect(assembliesFacade.moveAssemblyHeader).toHaveBeenCalledWith(rowMoved.itemToMove.id, 'B', 'C');
+      expect(assembliesFacade.moveAssembly).toHaveBeenCalledWith(rowMoved.itemToMove.id, 'B', 'C');
     });
   });
 });
