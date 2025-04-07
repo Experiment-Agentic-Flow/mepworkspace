@@ -24,4 +24,4 @@ export * from './lib/models/paginated.model';
 export * from './lib/models/popup.model';
 export * from './lib/models/product.model';
 export * from './lib/models/toast.model';
-
+export * from './lib/models/altcha-status.model';

@@ -3,6 +3,7 @@ import { DownloadFilesService } from '../../services/download-files/download-fil
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import {
   ActionType,
+  AltchaState,
   DownloadFilesData,
   DownloadScreenType,
   DownloadState,
@@ -42,6 +43,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   hideRoutePopup: boolean;
   challenge: string;
   challengeUrl: string;
+  isAltchaStatusVisible: boolean;
 
   popupConfig = {
     class: 'popup',
@@ -130,7 +132,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
 
   onAltchaComplete(event: CustomEvent): void {
     this.altchaVerificationService.setStatus(event?.detail?.state);
-    if (event?.detail?.state === 'verified') {
+    if (event?.detail?.state === AltchaState.VERIFIED) {
       this.challenge = event.detail.payload;
       this.hideRoutePopupResolver(this.hideRoutePopup);
     }
@@ -309,6 +311,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
 
   private verifyCaptcha(): void {
     const element = this.altchaWidget.nativeElement;
+    this.isAltchaStatusVisible = true;
     element.verify();
   }
 

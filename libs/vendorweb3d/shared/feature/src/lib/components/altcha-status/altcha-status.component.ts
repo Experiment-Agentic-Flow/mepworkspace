@@ -1,7 +1,7 @@
-import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
 import { Subject, takeUntil } from 'rxjs';
 import { AltchaVerificationService } from '../../services/altcha-verification/altcha-verification.service';
-import { AltchaState } from '@hcworkspace/vendorweb3d/shared/model';
+import { AltchaState, AltchaStatusConfig } from '@hcworkspace/vendorweb3d/shared/model';
 
 @Component({
   selector: 'mep-altcha-status',
@@ -10,6 +10,7 @@ import { AltchaState } from '@hcworkspace/vendorweb3d/shared/model';
   standalone: false,
 })
 export class AltchaStatusComponent implements OnInit, OnDestroy {
+  @Input() altchaStatusConfig: AltchaStatusConfig;
   @Output() showAltchaStatusChange: EventEmitter<boolean> = new EventEmitter<boolean>();
   private readonly unsubscribe$ = new Subject<void>();
   status: string;

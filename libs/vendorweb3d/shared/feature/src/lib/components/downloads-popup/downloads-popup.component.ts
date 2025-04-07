@@ -3,6 +3,7 @@ import { DownloadFilesService } from '../../services/download-files/download-fil
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import {
   ActionType,
+  AltchaState,
   DownloadFilesData,
   DownloadHistory,
   DownloadScreenType,
@@ -15,7 +16,11 @@ import {
 import { filter, Observable, Subject, takeUntil } from 'rxjs';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
 import { Store } from '@ngrx/store';
-import { Vendorweb3dDownloadFilesFacade, getDownloadHistoryLoading, DownloadService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import {
+  Vendorweb3dDownloadFilesFacade,
+  getDownloadHistoryLoading,
+  DownloadService,
+} from '@hcworkspace/vendorweb3d/shared/data-access';
 import { ItemClickEvent } from 'devextreme/ui/tabs';
 import { AltchaVerificationService } from '../../services/altcha-verification/altcha-verification.service';
 
@@ -60,6 +65,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   hideRoutePopup: boolean;
   challenge: string;
   challengeUrl: string;
+  isAltchaStatusVisible: boolean;
 
   tabs = [
     {
@@ -179,7 +185,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
 
   onAltchaComplete(event: CustomEvent): void {
     this.altchaVerificationService.setStatus(event?.detail?.state);
-    if (event?.detail?.state === 'verified') {
+    if (event?.detail?.state === AltchaState.VERIFIED) {
       this.challenge = event.detail.payload;
       if (!this.hideRoutePopup) {
         this.popupControlService.switchPopup(true, PopupType.RouteFolder, DownloadScreenType.DownloadPopup);
@@ -372,6 +378,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
 
   private verifyCaptcha(): void {
     const element = this.altchaWidget.nativeElement;
+    this.isAltchaStatusVisible = true;
     element.verify();
   }
 

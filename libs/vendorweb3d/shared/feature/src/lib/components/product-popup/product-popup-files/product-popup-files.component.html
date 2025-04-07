@@ -135,6 +135,11 @@
           >
             <div *dxTemplate="let data = data of 'content'">Download</div>
           </dx-tooltip>
+          <mep-altcha-status
+            *ngIf="isAltchaStatusVisible && mkc.data.id === selectedFileId"
+            [altchaStatusConfig]="altchaStatusConfig"
+            (showAltchaStatusChange)="isAltchaStatusVisible = false"
+          ></mep-altcha-status>
         </div>
       </dxi-column>
     </dx-data-grid>

@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import {
+  AltchaStatusConfig,
   DEFAULT_IMAGE,
   DownloadsPopupContentType,
   MAX_SELECTION_LIMIT,
@@ -29,6 +30,7 @@ export class DownloadsFilesComponent {
       this.toggleCheckboxesDisabledState();
     });
   }
+  @Input() isAltchaStatusVisible: boolean;
   @Output() selectFile: EventEmitter<ProductDetailsFile[]> = new EventEmitter<ProductDetailsFile[]>();
   @Output() deleteFile: EventEmitter<number> = new EventEmitter<number>();
   @Output() loadFile: EventEmitter<number> = new EventEmitter<number>();
@@ -42,6 +44,13 @@ export class DownloadsFilesComponent {
   selectedRowKeys: number[] = [];
   showToastNotification: boolean;
   toastConfig: ToastConfig;
+  selectedFileId: number;
+  altchaStatusConfig: AltchaStatusConfig = {
+    top: '40px',
+    left: '520px',
+    width: '110px',
+    arrowPosition: 'top',
+  };
 
   readonly fileTypeIconsMap = {
     [ProductFileTypeEnum.ITM]: '/assets/images/icons/itm-file-type-icon.svg',
@@ -56,6 +65,7 @@ export class DownloadsFilesComponent {
   }
 
   onLoad(event: RowClickEvent) {
+    this.selectedFileId = event.data.id;
     this.loadFile.emit(event.data.id);
   }
 

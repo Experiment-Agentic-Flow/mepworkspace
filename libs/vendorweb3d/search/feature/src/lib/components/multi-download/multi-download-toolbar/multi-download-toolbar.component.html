@@ -109,7 +109,11 @@
           />
         </div>
       </dx-drop-down-box>
-      <mep-altcha-status *ngIf="isAltchaStatusVisible" (showAltchaStatusChange)="isAltchaStatusVisible = false"></mep-altcha-status>
+      <mep-altcha-status
+        *ngIf="isAltchaStatusVisible"
+        [altchaStatusConfig]="altchaStatusConfig"
+        (showAltchaStatusChange)="isAltchaStatusVisible = false"
+      ></mep-altcha-status>
     </div>
   </ng-container>
 

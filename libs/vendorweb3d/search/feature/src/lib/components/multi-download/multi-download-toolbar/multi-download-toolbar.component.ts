@@ -12,9 +12,11 @@ import {
 } from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { MultiDownloadOptions } from '@hcworkspace/vendorweb3d/search/model';
-import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
-import { DownloadFilesService, PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
+import { Vendorweb3dDownloadFilesFacade, DownloadService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { DownloadFilesService, PopupControlService, AltchaVerificationService } from '@hcworkspace/vendorweb3d/shared/feature';
 import {
+  AltchaState,
+  AltchaStatusConfig,
   DownloadScreenType,
   DownloadState,
   MAX_SELECTION_LIMIT_MESSAGE,
@@ -24,8 +26,6 @@ import {
   ProductDetailsFile,
   ProductFileTypeEnum,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { DownloadService } from 'libs/vendorweb3d/shared/data-access/src/lib/services/download/download.service';
-import { AltchaVerificationService } from 'libs/vendorweb3d/shared/feature/src/lib/services/altcha-verification/altcha-verification.service';
 import { filter, Subject, takeUntil } from 'rxjs';
 
 @Component({
@@ -59,6 +59,11 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
   challenge: string;
   challengeUrl: string;
   isAltchaStatusVisible: boolean = false;
+  altchaStatusConfig: AltchaStatusConfig = {
+    top: '35px',
+    left: '0',
+    arrowPosition: 'top'
+  };
 
   constructor(
     private downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
@@ -66,7 +71,7 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
     private popupControlService: PopupControlService,
     private fileDownloadService: DownloadFilesService,
     private downloadService: DownloadService,
-      private altchaVerificationService: AltchaVerificationService
+    private altchaVerificationService: AltchaVerificationService
   ) {}
 
   ngOnChanges({ selectedProducts }: SimpleChanges): void {
@@ -114,7 +119,7 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
 
   onAltchaComplete(event: CustomEvent): void {
     this.altchaVerificationService.setStatus(event?.detail?.state);
-    if (event?.detail?.state === 'verified') {
+    if (event?.detail?.state === AltchaState.VERIFIED) {
       this.challenge = event.detail.payload;
       if (!this.hideRoutePopup) {
         this.showRouteFolderPopup();
