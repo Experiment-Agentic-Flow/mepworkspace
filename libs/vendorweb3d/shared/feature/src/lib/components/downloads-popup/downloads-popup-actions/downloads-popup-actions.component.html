@@ -36,7 +36,6 @@
       <mep-altcha-status
         *ngIf="isAltchaStatusVisible"
         [altchaStatusConfig]="altchaStatusConfig"
-        (showAltchaStatusChange)="isAltchaStatusVisible = false"
       ></mep-altcha-status>
     </div>
     <div class="downloading-container" *ngIf="downloading">

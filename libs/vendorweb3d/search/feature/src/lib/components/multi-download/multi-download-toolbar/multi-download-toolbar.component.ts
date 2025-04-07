@@ -26,7 +26,7 @@ import {
   ProductDetailsFile,
   ProductFileTypeEnum,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { filter, Subject, takeUntil } from 'rxjs';
+import { filter, Observable, Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'mep-multi-download-toolbar',
@@ -58,7 +58,7 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
   selectionLimitWarning = MAX_SELECTION_LIMIT_MESSAGE;
   challenge: string;
   challengeUrl: string;
-  isAltchaStatusVisible: boolean = false;
+  isAltchaStatusVisible$: Observable<boolean>;
   altchaStatusConfig: AltchaStatusConfig = {
     top: '35px',
     left: '0',
@@ -80,6 +80,7 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
 
   ngOnInit(): void {
     this.challengeUrl = this.downloadService.getChallengeUrl();
+    this.isAltchaStatusVisible$ = this.altchaVerificationService.isAltchaStatusVisible;
     this.initializeDownloadProcess();
     this.subscribeToHideRoutePopup();
     this.subscribeToDownloading();
@@ -277,7 +278,7 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
 
   private verifyCaptcha(): void {
     const element = this.altchaWidget.nativeElement;
-    this.isAltchaStatusVisible = true;
+    this.altchaVerificationService.setIsAltchaStatusVisible(true);
     element.verify();
   }
 }

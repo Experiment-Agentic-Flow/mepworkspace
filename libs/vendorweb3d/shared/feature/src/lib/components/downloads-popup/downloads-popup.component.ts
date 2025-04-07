@@ -65,7 +65,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   hideRoutePopup: boolean;
   challenge: string;
   challengeUrl: string;
-  isAltchaStatusVisible: boolean;
+  isAltchaStatusVisible$: Observable<boolean>;
 
   tabs = [
     {
@@ -95,6 +95,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.historyLoading$ = this.store.select(getDownloadHistoryLoading);
     this.challengeUrl = this.downloadService.getChallengeUrl();
+    this.isAltchaStatusVisible$ = this.altchaVerificationService.isAltchaStatusVisible;
     this.initializeDownloadCSV();
     this.loadDownloadHistory();
     this.initializeDownloadFiles();
@@ -378,7 +379,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
 
   private verifyCaptcha(): void {
     const element = this.altchaWidget.nativeElement;
-    this.isAltchaStatusVisible = true;
+    this.altchaVerificationService.setIsAltchaStatusVisible(true);
     element.verify();
   }
 

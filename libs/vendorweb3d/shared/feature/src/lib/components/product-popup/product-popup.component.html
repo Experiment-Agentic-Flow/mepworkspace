@@ -7,7 +7,7 @@
     <mep-product-popup-files
       *ngIf="productFilesList.length; else noData"
       [files]="productFilesList"
-      [isAltchaStatusVisible]="isAltchaStatusVisible"
+      [isAltchaStatusVisible]="isAltchaStatusVisible$ | async"
       [hasExtendedAccess]="hasExtendedAccess"
       (add)="addFilesToDownloadList($event)"
       (download)="initiateFileDownload($event)"
@@ -18,7 +18,7 @@
           *ngIf="productFilesList.length"
           class="actions"
           [hasExtendedAccess]="hasExtendedAccess"
-          [isAltchaStatusVisible]="isAltchaStatusVisible && !selectedFileId"
+          [isAltchaStatusVisible]="(isAltchaStatusVisible$ | async) && !selectedFileId"
           [downloading]="downloading"
           (add)="addFilesToDownloadList()"
           (download)="initiateFileDownload()"

@@ -24,7 +24,7 @@ export class AltchaStatusComponent implements OnInit, OnDestroy {
 
       if (status !== AltchaState.VERIFYING) {
         setTimeout(() => {
-          this.showAltchaStatusChange.emit(false);
+          this.altchaVerificationService.setIsAltchaStatusVisible(false)
         }, 2000);
       }
     });

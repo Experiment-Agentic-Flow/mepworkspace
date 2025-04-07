@@ -7,8 +7,13 @@ import { BehaviorSubject } from 'rxjs';
 })
 export class AltchaVerificationService {
   status = new BehaviorSubject<AltchaState>(null);
+  isAltchaStatusVisible = new BehaviorSubject<boolean>(false);
 
   setStatus(status: AltchaState) {
     this.status.next(status);
+  }
+
+  setIsAltchaStatusVisible(isVisible: boolean) {
+    this.isAltchaStatusVisible.next(isVisible);
   }
 }
