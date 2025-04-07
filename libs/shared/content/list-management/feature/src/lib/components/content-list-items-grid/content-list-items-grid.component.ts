@@ -15,7 +15,6 @@ import {
   runInInjectionContext,
   signal,
 } from '@angular/core';
-import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
 import {
   ContentListFacade,
   ContentListItemFacade,
@@ -26,32 +25,30 @@ import {
 import { ContentListItem, ListItemOptions } from '@hcworkspace/shared/content/list-management/model';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
+  MepGridApi,
   MEPGridComponent,
   MEPGridOptions,
-  MepGridApi,
-  RowMove,
-  amberCellNotificationOption,
   createEditingOptions,
-  createExtensionMethods,
   createGridOptions,
   createSelectionOptions,
+  amberCellNotificationOption,
+  createExtensionMethods,
+  RowMove,
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import {
   getDefaultCustomHtmlToolbarItem,
   getDeleteToolbarItem,
   getPrimaryToolbarItem,
 } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { RegionService } from '@hcworkspace/shared/utilities/region';
-import { LaborDecimalConversion } from '@hcworkspace/shared/utilities/labor';
 import { TranslocoService } from '@ngneat/transloco';
-import { Column } from 'devextreme/ui/data_grid';
 import { Observable, Subject } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
-import { OperationToastService } from '../../services/operation-toast.service';
 import { featureScopeName } from '../../transloco.scope';
+import { OperationToastService } from '../../services/operation-toast.service';
 import { TooltipProvider } from './tooltip-provider/tooltip-provider';
-import { LaborCustomDataField } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
-
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { RegionService } from '@hcworkspace/shared/utilities/region';
+import { Column } from 'devextreme/ui/data_grid';
 
 @Component({
   selector: 'mep-content-list-items-grid',
@@ -62,12 +59,7 @@ import { LaborCustomDataField } from '@hcworkspace/shared/estimating/content-pro
 })
 export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   private environmentInjector = inject(EnvironmentInjector);
-  private laborDecimalConversion = inject(LaborDecimalConversion);
 
-  private readonly customLaborSupportedColumns: string[] = Object.values(LaborCustomDataField).map(item=> `itemProps.${item}`);
-  //  [LaborCustomDataField.LaborHours, LaborCustomDataField.Labor2Hours,
-  //   LaborCustomDataField.Labor3Hours,LaborCustomDataField.NECANormal,LaborCustomDataField.NECADifficult, LaborCustomDataField.NECAVeryDifficult
-  // ];
   private readonly unsubscribe$ = new Subject<void>();
   private readonly selectedItemId = signal(null);
   private isReadonlyContentList = signal(false);
@@ -175,23 +167,6 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     this.contextFacade.clearSanitizedView();
   }
 
-
-  onCellPrepared(e) {
-    if (e.rowType !== 'data' || !this.customLaborSupportedColumns.includes(e.column.dataField) ) {
-      return;
-    }
-    if (e.value == null || e.value === 0) {
-      return;
-    }
-
-    const textElement = e.cellElement.querySelector('.dx-template-wrapper') as HTMLElement;
-    if (textElement) {
-      const laborUnit = e.data.itemProps.laborQuantity || 1;
-      const laborValue = e.value;
-      textElement.title = this.laborDecimalConversion.getLaborCustomToolTip(parseFloat(laborValue), parseFloat(laborUnit));
-    }
-  }
-
   onRowMoved(e: RowMove) {
     this.contentListItemFacade.moveListItem(e.itemToMove.id, e.lowerBoundKey, e.upperBoundKey);
   }
@@ -216,7 +191,6 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     this.gridOptions.toolbarOptions.visible = true;
     this.gridOptions.toolbarOptions.showColumnPicker = true;
     this.gridOptions.scrolling.showScrollbar = 'onHover';
-    this.gridOptions.onCellPrepared = this.onCellPrepared.bind(this);
 
     this.gridOptions.currencySymbol = this.regionService.getCurrencySymbolBasedOnRegion(
       this.applicationSettingsApi.region()

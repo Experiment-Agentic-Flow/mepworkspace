@@ -59,7 +59,7 @@ export class ColumnFactory {
       }),
       createColumnOptions({
         dataField: 'laborHours',
-        cellTemplate: 'precisionThreeCell',
+        cellTemplate: 'mepLaborCustomTooltipCell',
       }),
       createColumnOptions({
         dataField: 'priceQuantity',

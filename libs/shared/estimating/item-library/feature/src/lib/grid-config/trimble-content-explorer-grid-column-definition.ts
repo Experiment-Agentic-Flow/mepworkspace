@@ -46,7 +46,7 @@ export class TrimbleContentExplorerGridColumnDefinition {
   customLabor = createColumnOptions({
     caption: this.translocoService.translate(`${featureScopeName}.trimbleContentExplorer.gridColumns.customLabor`),
     dataField: 'customLabor',
-    cellTemplate: 'precisionThreeCell',
+    cellTemplate: 'mepLaborCustomTooltipCell',
     alignment: 'right',
     allowEditing: true,
     editorOptions: { format: '#0.000', step: 0, showClearButton: true },

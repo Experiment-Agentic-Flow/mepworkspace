@@ -39,6 +39,7 @@ export class LaborDecimalConversion {
   }
 
   private calculateDecimalLaborAsTime(laborDecimalValue: number): LaborTimeDetail {
+    laborDecimalValue = Number(laborDecimalValue) || 0;
     const labor = laborDecimalValue.toFixed(3);
 
     const labourParts = labor.split('.');

@@ -61,6 +61,20 @@
   {{ cell.text | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 } }}
 </div>
 
+<div
+  *dxTemplate="let cell of 'mepLaborCustomTooltipCell'"
+  [attr.data-test-row]="cell.rowIndex"
+  [attr.data-test-field]="cell.column.dataField"
+  [ngClass]="{
+    'cell-value-manually-changed': isCellManuallyChanged(cell)
+  }"
+  mepLaborCustomTooltip
+  [laborValue]="cell.value"
+  [rowData]="cell.data"
+  [laborUnitPath]="getLaborUnitPath(cell.column)"
+>
+  {{ cell.text | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 } }}
+</div>
 <!-- Lookups -->
 
 <!-- Grouping -->
