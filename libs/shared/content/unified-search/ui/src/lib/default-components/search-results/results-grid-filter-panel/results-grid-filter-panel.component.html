@@ -12,7 +12,7 @@
   (onHiding)="onPanelClosing()"
   >
   <div *transloco="let t; read: 'contentSearch.defaultComponents.resultFilterPanel'">
-    <div [mepSpinner]="isLoading$ | async" mepSpinnerSize="medium" mepSpinnerPosition="centre">
+    <div [mepSpinner]="resultFilterCategoriesLoading" mepSpinnerSize="medium" mepSpinnerPosition="centre">
         <dx-list 
             #filterItemsList
             [dataSource]="filterItems"
