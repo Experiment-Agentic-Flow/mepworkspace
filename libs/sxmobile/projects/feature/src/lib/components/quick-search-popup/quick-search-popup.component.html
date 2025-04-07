@@ -10,13 +10,14 @@
     (searchValueChanged)="onSearchChange($event)"
     (cancelBtnClick)="onCancelClick()">
     <div class="filters-container" subheader-content>
-      <mep-button #filtersBtn
+      <mep-button #purchaseListsBtn
                   class="purchase-lists-button"
                   [isToggleBtn]="false"
                   [iconClass]="(purchaseListPopupVisible$ | async) ? 'icon-list-bulleted-white' : 'icon-list-bulleted'"
                   [active]="purchaseListPopupVisible$ | async"
-                  [buttonText]="'List: ' + selectedPurchaseList?.name"
-                  (click)="handlePurchaseListsBtnClick()">
+                  [disabled]="!purchaseLists?.length"
+                  [buttonText]="purchaseLists?.length ? 'List: ' + selectedPurchaseList?.name : 'List: No Lists'"
+                  (click)="handlePurchaseListsBtnClick(purchaseListsBtn.disabled)">
                   <span [ngClass]="(purchaseListPopupVisible$ | async) ? 'icon icon-chevron-up-white icon-smallest d-inline-flex' : 'icon icon-chevron-down-black icon-smallest d-inline-flex'">
                   </span>
       </mep-button>
