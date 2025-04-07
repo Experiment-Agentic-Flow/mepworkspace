@@ -5,9 +5,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SysqueDatagridSizeRangeComponent } from './sysque-datagrid-size-range.component';
 import { CommonModule } from '@angular/common';
-import { MockModule } from 'ng-mocks';
-import { DxDataGridModule, DxSortableModule } from 'devextreme-angular';
-import { SysqueSelectBoxModule } from '../sysque-select-box';
+import { MockComponent } from 'ng-mocks';
+import { DxDataGridComponent, DxSortableComponent } from 'devextreme-angular';
+import { SysqueSelectBoxComponent } from '../sysque-select-box';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('SysqueDatagridSizeRangeComponent', () => {
@@ -16,12 +16,9 @@ describe('SysqueDatagridSizeRangeComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [SysqueDatagridSizeRangeComponent],
+      declarations: [SysqueDatagridSizeRangeComponent, MockComponent(DxDataGridComponent), MockComponent(DxSortableComponent), MockComponent(SysqueSelectBoxComponent)],
       imports: [ 
-        CommonModule, 
-        MockModule(DxDataGridModule), 
-        MockModule(SysqueSelectBoxModule), 
-        MockModule(DxSortableModule)
+        CommonModule
       ],
       schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
     }).compileComponents();
