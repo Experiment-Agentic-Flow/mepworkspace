@@ -3,6 +3,7 @@ using hcui_e2e.Helpers.AuditTrail;
 using hcui_e2e.Helpers.Closeout;
 using hcui_e2e.Helpers.Common;
 using hcui_e2e.Helpers.Summary;
+using hcui_e2e.Helpers.Takeoff.EstimateItems;
 using hcui_e2e.Helpers.Takeoff.WBS;
 using hcui_e2e.Helpers.Typicals;
 using hcui_e2e.Model;
@@ -15,6 +16,7 @@ using hcui_e2e.Pages.Typicals;
 using hcui_e2e.Pages.WBS;
 using hcui_e2e.Steps.CloseoutSteps;
 using hcui_e2e.Steps.TakeOffSteps;
+using hcui_e2e.Steps.TakeoffSteps;
 using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
@@ -56,8 +58,11 @@ namespace hcui_e2e.Steps.TypicalsSteps
     private NavigationMenuPage _navigationmenupage;
     private GraphicalTakeOffPage _graphicalTakeOffPage;
     List<int> index = new List<int> { 0, 1 };
+    private EstimateItemsHelper _estimateItemsHelper;
+    private EstimateLineItemData _lengthBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[0];
+    private EstimateLineItemData _countBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[1];
 
-    public TypicalsSteps(AuditTrailPage auditTrailPage,ScenarioContext scenarioContext, ContentSearchPage contentSearchPage, EditAuditTrail_Steps editAuditTrail_Steps, ProjectHelper projectHelper, AssertHelper assertHelper,Spinners spinner,TypicalsHelper typicalsHelper,TypicalsPage typicalsPage,WaitHelper waitHelper, CommonHelper commonHelper, WBSPage wbsPage, EstimateWBSHelper estimateWbsHelper, NavigationMenuPage navigationMenuPage,AuditTrailHelper auditTrailHelper, BreakdownFactoringHelper breakdownFactoringHelper, BreakdownFactoringSteps breakdownFactoringSteps, SummaryHelper summaryHelper, NavigationMenuPage navigationmenupage,GraphicalTakeOffPage graphicalTakeOffPage)
+    public TypicalsSteps(AuditTrailPage auditTrailPage,ScenarioContext scenarioContext, ContentSearchPage contentSearchPage, EditAuditTrail_Steps editAuditTrail_Steps, ProjectHelper projectHelper, AssertHelper assertHelper,Spinners spinner,TypicalsHelper typicalsHelper,TypicalsPage typicalsPage,WaitHelper waitHelper, CommonHelper commonHelper, WBSPage wbsPage, EstimateWBSHelper estimateWbsHelper, NavigationMenuPage navigationMenuPage,AuditTrailHelper auditTrailHelper, BreakdownFactoringHelper breakdownFactoringHelper, BreakdownFactoringSteps breakdownFactoringSteps, SummaryHelper summaryHelper, NavigationMenuPage navigationmenupage,GraphicalTakeOffPage graphicalTakeOffPage,EstimateItemsHelper estimateItemsHelper)
     { 
       _auditTrailPage = auditTrailPage;
       _typicalsHelper = typicalsHelper;
@@ -80,6 +85,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _breakdownFactoringSteps = breakdownFactoringSteps;
       _navigationmenupage = navigationmenupage;
       _graphicalTakeOffPage = graphicalTakeOffPage;
+      _estimateItemsHelper = estimateItemsHelper;
     }
 
     [When(@"the estimator select items and open create typical dialog")]
@@ -298,7 +304,6 @@ namespace hcui_e2e.Steps.TypicalsSteps
       Assert.True(_typicalsPage.IsNoItemsTextInGridDisplayed());
       _typicalsPage.SelectWBSCategory("Phase");
       _typicalsPage.ClickCancelButton();
-      _projectHelper.DeleteAllProjects();
     }
 
     [Given(@"the estimator creates an estimate,different category wbs tags,items and typical in full screen")]
@@ -493,6 +498,15 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _projectHelper.DeleteAllProjects();
     }
 
+    [Then("items added to typicals exist in estimate items grid")]
+    public void ThenItemsAddedToTypicalsExistInEstimateItemsGrid()
+    {
+      _auditTrailPage.ClickCustomItemsLink();
+      _estimateItemsHelper.VerifyEstimateItemInEstimateItemsGrid(_scenarioRegionIndustry, _lengthBasedCustomItem, 0);
+      _estimateItemsHelper.VerifyEstimateItemInEstimateItemsGrid(_scenarioRegionIndustry, _countBasedCustomItem, 1);
+      _projectHelper.DeleteAllProjects();
+    }
+
     [Given(@"the estimator creates custom items and typical in graphical takeoff")]
     public void GivenTheEstimatorCreatesCustomItemsAndTypicalInGraphicalTakeoff()
     {
@@ -519,6 +533,13 @@ namespace hcui_e2e.Steps.TypicalsSteps
     public void ThenTypicalDetailsShouldBeUpdatedInAuditTrailGridAfterAddingItems()
     {
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[26], 0, typicalGraphical: true);
+    }
+
+    [Then("items added to typicals should not be displayed in Audit Trail grid")]
+    public void ThenItemsAddedToTypicalsShouldNotBeDisplayedInAuditTrailGrid()
+    {
+      Assert.Equal(1, _auditTrailPage.ReturnNoOfRowsInGrid());
+      _auditTrailPage.IsAuditTrailLinkDisplayed();
     }
   }
 }

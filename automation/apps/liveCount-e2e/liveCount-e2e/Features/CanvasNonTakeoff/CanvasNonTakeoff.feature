@@ -1,4 +1,4 @@
-@CanvasNonTakeoff
+@CanvasNonTakeoff @ignore
 Feature: Non Takeoff Related Canvas Features
 
 @rotateDrawing

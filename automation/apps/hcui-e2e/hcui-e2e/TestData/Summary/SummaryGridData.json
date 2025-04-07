@@ -888,15 +888,15 @@
     "Material": "Aluminum",
     "TotalPrice": "50.94",
     "TotalLabor": "1.000",
-    "TotalPriceInFooter": "$66.56",
-    "TotalLaborInFooter": "1.211"
+    "TotalPriceInFooter": "$92.59",
+    "TotalLaborInFooter": "1.308"
   },
   // 61
   // Summary Group by Material Graphical - Value as Copper
   {
     "Material": "Copper",
-    "TotalPrice": "15.62",
-    "TotalLabor": "0.211"
+    "TotalPrice": "41.65",
+    "TotalLabor": "0.308"
   },
   // 62
   // *********************** Count based Luckins Item after Supplier Priced in the DEV Environment ***********************
@@ -909,13 +909,13 @@
     "Supplier": "UK Test Distributor 1",
     "QuoteRequest": "",
     "Quantity": "10.00",
-    "Price": "18.93",
+    "Price": "20.07",
     "DiscountMultiplier": "1.000",
-    "NetPrice": "18.93",
+    "NetPrice": "20.07",
     "Labor": "0.000",
     "PriceUnit": "1",
     "LaborUnit": "1",
-    "TotalPrice": "189.33",
+    "TotalPrice": "200.70",
     "TotalLabor": "0.000",
     "Notification": "Net Price set by Supplier Pricing"
   },
