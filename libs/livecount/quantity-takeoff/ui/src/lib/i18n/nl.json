@@ -1,5 +1,5 @@
 {
-  "columnOptions": {
+  "propertyColumnOptions": {
     "managePropertiesColumns": "Eigenschappen en kolommen beheren",
     "description": "Activeer en deactiveer eigenschappen, of herschik en verberg kolommen. Actieve eigenschappen worden weergegeven als kolommen in de tabel.",
     "activeSectionHeader": "Actief",

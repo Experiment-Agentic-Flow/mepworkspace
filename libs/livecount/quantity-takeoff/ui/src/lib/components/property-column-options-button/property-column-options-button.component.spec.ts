@@ -1,14 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ColumnOptionsButtonComponent } from './property-column-options-button.component';
+import { PropertyColumnOptionsButtonComponent } from './property-column-options-button.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 
-describe('ColumnOptionsButtonComponent', () => {
-  let component: ColumnOptionsButtonComponent;
-  let fixture: ComponentFixture<ColumnOptionsButtonComponent>;
+describe('PropertyColumnOptionsButtonComponent', () => {
+  let component: PropertyColumnOptionsButtonComponent;
+  let fixture: ComponentFixture<PropertyColumnOptionsButtonComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ColumnOptionsButtonComponent],
+      declarations: [PropertyColumnOptionsButtonComponent],
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -20,7 +20,7 @@ describe('ColumnOptionsButtonComponent', () => {
       ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(ColumnOptionsButtonComponent);
+    fixture = TestBed.createComponent(PropertyColumnOptionsButtonComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
@@ -29,28 +29,28 @@ describe('ColumnOptionsButtonComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should show Column Options Popup on button click', () => {
-    expect(component.showColumnOptionsModal).toBeFalsy();
+  it('should show Property Column Options Popup on button click', () => {
+    expect(component.showPropertyColumnOptionsModal).toBeFalsy();
 
-    component.showColumnOptionsPopup();
-    expect(component.showColumnOptionsModal).toBeTruthy();
+    component.showPropertyColumnOptionsPopup();
+    expect(component.showPropertyColumnOptionsModal).toBeTruthy();
   });
 
-  it('should close the column options modal on cancel', () => {
-    expect(component.showColumnOptionsModal).toBeFalsy();
-    component.showColumnOptionsModal = true;
-    let panelCloseSpy = jest.spyOn(component.columnOptionsPanelClosed, 'emit');
+  it('should close the property column options modal on cancel', () => {
+    expect(component.showPropertyColumnOptionsModal).toBeFalsy();
+    component.showPropertyColumnOptionsModal = true;
+    let panelCloseSpy = jest.spyOn(component.propertyColumnOptionsPanelClosed, 'emit');
 
-    component.onColumnOptionsPanelClose();
-    expect(component.showColumnOptionsModal).toBeFalsy();
+    component.onPropertyColumnOptionsPanelClose();
+    expect(component.showPropertyColumnOptionsModal).toBeFalsy();
     expect(panelCloseSpy).toHaveBeenCalled();
   });
 
   it('on Apply Changes, should emit the changes done', () => {
-    let applyChangesSpy = jest.spyOn(component.columnOptionsApplyChanges, 'emit');
-    component.onColumnOptionsApplyChanges({ activeList: ['itemType'] });
+    let applyChangesSpy = jest.spyOn(component.propertyColumnOptionsApplyChanges, 'emit');
+    component.onPropertyColumnOptionsApplyChanges({ activeList: ['itemType'] });
 
     expect(applyChangesSpy).toHaveBeenCalledWith({ activeList: ['itemType'] });
-    expect(component.showColumnOptionsModal).toBeFalsy();
+    expect(component.showPropertyColumnOptionsModal).toBeFalsy();
   });
 });

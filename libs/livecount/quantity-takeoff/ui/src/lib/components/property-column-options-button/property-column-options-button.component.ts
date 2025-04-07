@@ -1,33 +1,33 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 
 @Component({
-  selector: 'mep-column-options-button',
+  selector: 'mep-property-column-options-button',
   templateUrl: './property-column-options-button.component.html',
   styleUrls: ['./property-column-options-button.component.scss'],
   standalone: false
 })
-export class ColumnOptionsButtonComponent {
+export class PropertyColumnOptionsButtonComponent {
   @Input() activeColumnsList: string[];
   @Input() inactiveColumnsList: string[];
 
-  @Output() columnOptionsApplyChanges = new EventEmitter<{ activeList: string[] }>();
-  @Output() columnOptionsPanelClosed = new EventEmitter<void>();
+  @Output() propertyColumnOptionsApplyChanges = new EventEmitter<{ activeList: string[] }>();
+  @Output() propertyColumnOptionsPanelClosed = new EventEmitter<void>();
 
-  showColumnOptionsModal = false;
+  showPropertyColumnOptionsModal = false;
 
   constructor() {}
 
-  showColumnOptionsPopup() {
-    this.showColumnOptionsModal = true;
+  showPropertyColumnOptionsPopup() {
+    this.showPropertyColumnOptionsModal = true;
   }
 
-  onColumnOptionsPanelClose() {
-    this.showColumnOptionsModal = false;
-    this.columnOptionsPanelClosed.emit();
+  onPropertyColumnOptionsPanelClose() {
+    this.showPropertyColumnOptionsModal = false;
+    this.propertyColumnOptionsPanelClosed.emit();
   }
 
-  onColumnOptionsApplyChanges(changes: { activeList: string[] }) {
-    this.showColumnOptionsModal = false;
-    this.columnOptionsApplyChanges.emit(changes);
+  onPropertyColumnOptionsApplyChanges(changes: { activeList: string[] }) {
+    this.showPropertyColumnOptionsModal = false;
+    this.propertyColumnOptionsApplyChanges.emit(changes);
   }
 }

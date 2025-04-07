@@ -10,7 +10,7 @@
   font-weight: 400;
   line-height: 21px;
 }
-.vector-icon {
+.question-mark-icon {
   position: relative;
   top: -4px; 
 }
@@ -31,7 +31,7 @@
   width: 100%;
 }
 
-.column-options-footer {
+.property-column-options-footer {
   display: flex;
   padding: 10px 20px;
   justify-content: flex-end;
@@ -42,7 +42,7 @@
   box-shadow: none;
 }
 
-::ng-deep dx-scroll-view mep-column-options-row.fixed-active-column dx-list .column-option-template label {
+::ng-deep dx-scroll-view mep-property-column-options-row.fixed-active-column dx-list .property-column-option-template label {
   padding-left: 49px;
 }
 #activeSectionHeader {
