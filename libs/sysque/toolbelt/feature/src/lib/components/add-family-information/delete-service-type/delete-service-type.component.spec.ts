@@ -7,9 +7,9 @@ import { DeleteServiceTypeComponent } from './delete-service-type.component';
 import { DeleteServiceTypeDialogConfig } from './types';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { AngularDraggableModule } from 'angular2-draggable';
-import { MockModule } from 'ng-mocks';
-import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
+import { AngularDraggableDirective } from 'angular2-draggable';
+import { MockComponent, MockDirective } from 'ng-mocks';
+import { SysqueAlertComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
 
 describe('DeleteServiceTypeComponent', () => {
   let component: DeleteServiceTypeComponent;
@@ -23,8 +23,8 @@ describe('DeleteServiceTypeComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      declarations: [DeleteServiceTypeComponent],
-      imports: [CommonModule, FormsModule, MockModule(AngularDraggableModule), MockModule(SysqueAlertModule)],
+      declarations: [DeleteServiceTypeComponent, MockDirective(AngularDraggableDirective), MockComponent(SysqueAlertComponent)],
+      imports: [CommonModule, FormsModule],
     }).compileComponents();
   });
 
