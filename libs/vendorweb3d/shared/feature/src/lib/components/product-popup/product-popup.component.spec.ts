@@ -372,7 +372,7 @@ describe('ProductPopupComponent', () => {
     expect(showRouteFolderPopupSpy).not.toHaveBeenCalled();
   });
 
-  it('should should verify captcha when guestTermsComplete is true and termsPopupType is Product', () => {
+  it('should verify captcha when guestTermsComplete is true and termsPopupType is Product', () => {
     const mockElement = {
       verify: jest.fn(),
     };
@@ -392,6 +392,7 @@ describe('ProductPopupComponent', () => {
     const spy = jest.spyOn(component, 'hideRoutePopupResolver');
     const mockElement = {
       verify: jest.fn(),
+      reset: jest.fn(),
     };
 
     component.altchaWidget = {
@@ -413,6 +414,7 @@ describe('ProductPopupComponent', () => {
     guestTermsService.guestTermsPopupType.next(PopupType.Product);
 
     expect(spy).toHaveBeenCalledWith(component.hideRoutePopup);
+    expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();
   });
 
   it('should update showToastNotification to false', () => {
