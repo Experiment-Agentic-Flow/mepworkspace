@@ -10,18 +10,18 @@ import { HandAndMachineBendFamilyInformation } from './hand-and-machine-bend-fam
 import { AddFamilyInformationReturnCodes } from '../../../models/family-information-model';
 import { of } from 'rxjs';
 import { CommonModule } from '@angular/common';
-import { DxButtonModule, DxTabPanelModule } from 'devextreme-angular';
-import { MockModule } from 'ng-mocks';
+import { DxButtonComponent, DxTabPanelComponent } from 'devextreme-angular';
+import { MockComponent } from 'ng-mocks';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { SysquePropertiesListModule } from '../../../../../../../shared/ui/src/lib/components/sysque-properties-list';
-import { SysqueDropdownConnectorsModule } from '../../../../../../../shared/ui/src/lib/components/sysque-dropdown-connectors';
-import { SysqueToggleButtonModule } from '../../../../../../../shared/ui/src/lib/components/sysque-switch-button';
-import { SysqueTextBoxDescriptionModule } from '../../../../../../../shared/ui/src/lib/components/sysque-text-area-description';
-import { SysqueDatagridSizeRangeModule } from '../../../../../../../shared/ui/src/lib/components/sysque-datagrid-size-range';
+import { SysquePropertiesListComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-properties-list';
+import { SysqueDropdownConnectorsComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-dropdown-connectors';
+import { SysqueToggleButtonComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-switch-button';
+import { SysqueTextBoxDescriptionComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-text-area-description';
+import { SysqueDatagridSizeRangeComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-datagrid-size-range';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 import { IFamilyInformationItem, Parameters } from '../add-family-information-types';
 import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-switch-button-vm';
-import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
+import { AlertComponent } from '../../../../../../../shared/ui/src/lib/components/alert';
 import { AlertStatus } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 describe('HandAndMachineBendFamilyInformationComponent', () => {
@@ -142,17 +142,19 @@ describe('HandAndMachineBendFamilyInformationComponent', () => {
     } as unknown as jest.Mocked<AcrylicSurfaceService>;
 
     TestBed.configureTestingModule({
-      declarations: [HandAndMachineBendFamilyInformation],
+      declarations: [
+        HandAndMachineBendFamilyInformation,
+        MockComponent(SysquePropertiesListComponent),
+        MockComponent(SysqueDropdownConnectorsComponent),
+        MockComponent(SysqueToggleButtonComponent),
+        MockComponent(SysqueTextBoxDescriptionComponent),
+        MockComponent(SysqueDatagridSizeRangeComponent),
+        MockComponent(DxButtonComponent),
+        MockComponent(DxTabPanelComponent),
+        MockComponent(AlertComponent)
+      ],
       imports: [
-        CommonModule,
-        MockModule(SysquePropertiesListModule),
-        MockModule(SysqueDropdownConnectorsModule),
-        MockModule(SysqueToggleButtonModule),
-        MockModule(SysqueTextBoxDescriptionModule),
-        MockModule(SysqueDatagridSizeRangeModule),
-        MockModule(DxButtonModule),
-        MockModule(DxTabPanelModule),
-        MockModule(AlertModule),
+        CommonModule
       ],
       providers: [
           { provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },

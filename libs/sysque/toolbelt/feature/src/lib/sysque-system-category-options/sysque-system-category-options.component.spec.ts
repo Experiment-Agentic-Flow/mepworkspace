@@ -9,7 +9,7 @@ import {
   SystemOptionsReturnCodes,
 } from './sysque-system-category-options.component';
 import { SystemOptions } from '../models/system-options';
-import { DxButtonModule, DxSelectBoxModule } from 'devextreme-angular';
+import { DxButtonComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import {
   ISystemCategoryOptionsFacade,
   SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN,
@@ -19,7 +19,7 @@ import { GlobalConstants } from '../constants/global-constants';
 import { CategoryOptionsReturnCodes } from '../models/category-options-return-codes';
 import { ActivatedRoute } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { MockModule } from 'ng-mocks';
+import { MockComponent } from 'ng-mocks';
 import { SysqueFrameModule } from '../../../../../shared/ui/src/lib/components/sysque-frame';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { SysQueCategoryOperationsResult, SysQueSystemsOperationsResult } from '../models/sysque-systems-operations';
@@ -102,14 +102,12 @@ describe('SysqueSystemCategoryOptionsComponent', () => {
     } as unknown as ISystemCategoryOptionsFacade;
 
     await TestBed.configureTestingModule({
-      declarations: [SysqueSystemCategoryOptionsComponent],
+      declarations: [SysqueSystemCategoryOptionsComponent, MockComponent(DxButtonComponent), MockComponent(DxSelectBoxComponent)],
       imports: [
         CommonModule,
         SysqueFrameModule,
         FormsModule,
-        AlertModule,
-        MockModule(DxButtonModule),
-        MockModule(DxSelectBoxModule),
+        AlertModule
       ],     
        providers: [
         { provide: SYSTEM_CATEGORY_OPTIONS_FACADE_TOKEN, useValue: facade },
