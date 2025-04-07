@@ -48,20 +48,7 @@ export class SearchEffects extends ScopedEffects {
     }),
     map(() => SearchActions.searchCancelled())
   );
-
-  loadSearchResultsSuccess$ = this.createScopedEffect(() =>
-    this.scopeActions$
-      .pipe(
-        ofType(
-          SearchActions.loadSearchResultsSuccess,
-          SearchActions.loadPagedSearchResultsSuccess,
-        ),
-        switchMap(() => {
-          return of(ResultFilterActions.loadResultFilters());
-        })
-      )
-  );
-
+  
   pagedSearch$ = this.createScopedEffect(() =>
     this.scopeActions$
       .pipe(
