@@ -733,6 +733,7 @@ export class AppShellComponent implements OnInit, OnDestroy {
     }
     this.isTetherConfiguration = false;
     localStorage.removeItem(GlobalConstants.SHOW_LINKED_PROJECT_MESSAGE);
+    this.acrylicSurfaceService.hide();
     this.cd.detectChanges();
   }
 

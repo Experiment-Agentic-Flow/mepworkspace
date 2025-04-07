@@ -11,6 +11,8 @@
     "noDataText": "There are no items to display."
   },
   "estimateAssembly": {
-    "takeoff": "Takeoff"
+    "takeoff": "Takeoff",
+    "noEstimateAssembliesInfoTitle": "No Estimate Assemblies",
+    "noEstimateAssembliesInfo": "Assemblies edited during or after takeoff are shown here to be taken off again."
   }
 }

@@ -223,12 +223,9 @@ export class ViewState {
     }
 
     public setRowHeight(rowHeight: number) {
-      const rows = this?._grid?.grid?.rows;
-      if (rows) {
-        rows.forEach(row => {
-          row.height = rowHeight;
-        });
-      }
+        const rows = this?._grid?.grid?.rows;
+        if (rows)
+            rows.defaultSize = rowHeight;
     }
 
     public getSelectedRows(): ViewRow[] {
@@ -693,7 +690,6 @@ export class ViewState {
           this.refreshGrid(this._batchForRefresh.reason, () => this.gridSelectedItemChangedHandler());
           this._viewTable.totalizeTable(this.sorts);
           if (this._batchForRefresh.selectedId) {
-              // tslint:disable-next-line: triple-equals
               if (this._batchForRefresh.selectedFieldName == undefined)
                 this.setSelectionByRow(this._batchForRefresh.selectedId);
               else

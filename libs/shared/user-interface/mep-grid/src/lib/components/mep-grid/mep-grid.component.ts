@@ -131,6 +131,10 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   onDragEnd(e: DxDataGridTypes.RowDraggingEndEvent) {
+    if(!this.isRowOrderingActive() || !(e.fromComponent instanceof dxDataGrid) || !(e.toComponent instanceof dxDataGrid)) {
+      // row was moved to another component(folder tree for example) not inside the grid
+      return;
+    }
     const itemToMove = e.itemData;
 
     var lowerBoundKey = null;

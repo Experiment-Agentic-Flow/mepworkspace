@@ -797,8 +797,6 @@ describe('LoginOrchestrationEffects', () => {
       accountId: '1243',
       licenseType: LicenseType.EmsNamed,
     };
-    customerFacade.customer$ = of(customer);
-
     const subject: LoginOrchestrationEffects = TestBed.inject(LoginOrchestrationEffects);
 
     actions$ = hot('a', { a: CustomerActions.CustomerSelected({ customer: customer }) });

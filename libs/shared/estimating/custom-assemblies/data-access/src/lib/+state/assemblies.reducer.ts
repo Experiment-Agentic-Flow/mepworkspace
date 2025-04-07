@@ -25,6 +25,7 @@ export interface AssembliesState {
   assembliesLoaded: boolean;
   splitterConfigurations: SplitterConfig[];
   selectedList: ContentList;
+  showOrderedContent: boolean;
 }
 
 export interface AssembliesPartialState {
@@ -44,6 +45,7 @@ export const initialState: AssembliesState = {
   assemblies: [],
   assembliesLoaded: false,
   splitterConfigurations: [getDefaultConfigAssemblies(), getDefaultConfigAssemblyBuilder()],
+  showOrderedContent: false,
 };
 
 function getDefaultConfigAssemblies(): SplitterConfig {
@@ -359,7 +361,11 @@ const assembliesReducer = createReducer(
       ...state,
       splitterConfigurations,
     };
-  })
+  }),
+  on(AssembliesActions.showOrderedContent, (state) => ({
+    ...state,
+    showOrderedContent: true,
+  })),
 );
 
 export function reducer(state: AssembliesState | undefined, action: Action) {

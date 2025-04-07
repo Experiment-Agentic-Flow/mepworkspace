@@ -1,8 +1,10 @@
+import { signal, TemplateRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { AutoRenameDrawingsContainerFacade } from '@hcworkspace/shared/estimating/auto-rename/data-access';
 import { SnapshotMode } from '@hcworkspace/shared/estimating/auto-rename/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { CanvasToolSource, patternSearchToolName } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
@@ -13,7 +15,6 @@ import { AutoRenameDrawingsSelectionComponent } from '../components/auto-rename-
 import { AutoRenameSnapshotSelectionPanelComponent } from '../components/auto-rename-snapshot-selection-panel/auto-rename-snapshot-selection-panel.component';
 import { DrawingsRenameReviewPopupComponent } from '../components/drawings-rename-review-popup/drawings-rename-review-popup.component';
 import { AutoRenameDrawingsContainerComponent } from './auto-rename-drawings-containter.component';
-import { CanvasToolSource, patternSearchToolName } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 
 describe('AutoRenameDrawingsContainerComponent', () => {
   let autoRenameDrawingsContainerFacade: AutoRenameDrawingsContainerFacade;
@@ -24,13 +25,23 @@ describe('AutoRenameDrawingsContainerComponent', () => {
     jest.clearAllMocks();
 
     autoRenameDrawingsContainerFacade = MockService(AutoRenameDrawingsContainerFacade, {
+      get isSnapshotSelectionPanelOpen() {
+        return signal(undefined);
+      },
+      get snapshotSelectionPanelClosed() {
+        return signal(undefined);
+      },
       activeSnapshotMode$: EMPTY,
       isDrawingsSelectionPopupOpen$: EMPTY,
     });
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
       setCanvasTool: jest.fn().mockName('setCanvasTool'),
+      setRightCanvasPanel: jest.fn().mockName('setRightCanvasPanel'),
       cancelRun: jest.fn().mockName('cancelRun'),
+      get closeRightCanvasPanel() {
+        return signal(undefined);
+      },
     });
 
     await TestBed.configureTestingModule({
@@ -246,6 +257,38 @@ describe('AutoRenameDrawingsContainerComponent', () => {
 
       const snapshotSelectionSnackbar = fixture.debugElement.query(By.directive(SnackbarComponent));
       expect(snapshotSelectionSnackbar).toBeNull();
+    });
+  });
+
+  describe('SnapshotSelectionPanel is Open', () => {
+    it('should show snapshot selection panel when snapshot selection panel is open', () => {
+      jest.spyOn(autoRenameDrawingsContainerFacade, 'isSnapshotSelectionPanelOpen').mockImplementation(signal(true));
+      jest.spyOn(autoRenameDrawingsContainerFacade, 'snapshotSelectionPanelClosed').mockImplementation();
+      const rightCanvasPanelSpy = jest.spyOn(sharedGraphicalTakeoffApi, 'setRightCanvasPanel').mockImplementation();
+
+      createComponent();
+
+      expect(rightCanvasPanelSpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: 'autoRename',
+          title: 'sharedAutoRenameFeature.autoRenameSnapshotSelectionPanel.title',
+          templateRef: expect.any(TemplateRef),
+          onClose: expect.any(Function),
+        })
+      );
+
+      const onClose = (sharedGraphicalTakeoffApi.setRightCanvasPanel as jest.Mock).mock.calls[0][0].onClose;
+      onClose();
+      expect(autoRenameDrawingsContainerFacade.snapshotSelectionPanelClosed).toHaveBeenCalled();
+    });
+
+    it('should not show snapshot selection panel when snapshot selection panel is not open', () => {
+      jest.spyOn(autoRenameDrawingsContainerFacade, 'isSnapshotSelectionPanelOpen').mockImplementation(() => false);
+      const rightCanvasPanelSpy = jest.spyOn(sharedGraphicalTakeoffApi, 'closeRightCanvasPanel');
+      const fixture = TestBed.createComponent(AutoRenameDrawingsContainerComponent);
+      fixture.detectChanges();
+
+      expect(rightCanvasPanelSpy).toHaveBeenCalledWith('autoRename');
     });
   });
 

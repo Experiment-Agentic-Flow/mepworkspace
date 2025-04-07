@@ -21,7 +21,7 @@ export class WbsFacade {
   allWbsReferenceData$ = this.store.select(wbsQuery.getAllWbsReferenceData);
   customerForestId$ = this.store.select(wbsQuery.getForestId);
   wbsNodes$ = this.store.select(wbsQuery.getFilteredActiveNodes);
-  wbsNodes = toSignal(this.wbsNodes$);
+  wbsNodes = this.store.selectSignal(wbsQuery.getFilteredActiveNodes);
   deletedWbsNodes$ = this.store.select(wbsQuery.getDeletedNodes);
   isWbsUpdateInProgress$ = this.store.select(wbsQuery.getIsWbsUpdateInProgress);
   lastCreatedNode$ = this.store.select(wbsQuery.getLastCreatedNode);

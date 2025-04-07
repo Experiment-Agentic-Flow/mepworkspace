@@ -13,11 +13,13 @@
 ::ng-deep #trimbleItemLibraryResultsView .dx-datagrid {
   .dx-header-filter-indicator {
     display: inline-block;
-    padding-top: 13px;
+    padding-top: 4px;
+    padding-left: 4px;
   }
 
   .dx-column-indicators {
-    padding-top: 13px;
+    padding-top: 5px;
+    padding-bottom: 7px;
     float: left !important;
   }
 }

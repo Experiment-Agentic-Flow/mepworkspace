@@ -1,6 +1,6 @@
-import { Component, computed, effect, inject, Input, OnChanges, OnDestroy, Signal, SimpleChanges, ViewChild } from '@angular/core';
+import { Component, effect, inject, Input, OnChanges, OnDestroy, Signal, SimpleChanges, ViewChild } from '@angular/core';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
-import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { WbsNode } from '@hcworkspace/hcui/wbs/model';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { Subject } from 'rxjs';
 import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assembly-takeoff-detail.component';
@@ -42,7 +42,7 @@ export class EditAssemblyPanelComponent implements OnChanges, OnDestroy {
     FeatureFlags.TruEst_DEV_ImproveWBS_TakeoffPanel
   );
 
- 
+
   constructor(
     private estimatesApi: EstimatesApi,
     private assemblyFacade: AssemblyFacade

@@ -16,7 +16,6 @@ class MinimalCost {
 // this local class is just to increase readability of the utility static classes below
 class FlagField {
   static testFlag(value: number, flag: number): boolean {
-      // tslint:disable-next-line: no-bitwise
       return (value & flag) !== 0;
   }
 }
@@ -129,7 +128,6 @@ export class CostType {
 
     // TODO: remove someday: fix buggy material cost types
     if (FlagField.testFlag(dto.conversionFlags, CostTypeFlags.ConversionDoNotRecalc) && ! FlagField.testFlag(dto.conversionFlags, CostTypeFlags.HasUnit))
-      // tslint:disable-next-line: no-bitwise
       dto.conversionFlags = dto.conversionFlags | CostTypeFlags.HasUnit;
 
     Object.keys(this).forEach(key => {
@@ -147,7 +145,6 @@ export class CostType {
   // that matches the passsed-in fieldname (case insensitive).  For example, the fieldName "conversion" would match the
   // property "displayNameConversion" and return the value of that property.
   // Return undefined if no matching defined entry is found
-  // tslint:disable-next-line: member-ordering
   static displayNameFromFieldName(item: Object, fieldName: string): string | undefined {
     const lookFor = FieldUtils.toLocaleLowerCase(CostType.displayNamePrefix + fieldName);
 
@@ -162,7 +159,6 @@ export class CostType {
     return undefined;
   }
 
-  // tslint:disable-next-line: member-ordering
   static composeCostPath(costType: { code: string } | string, costCenter?: MinimalCostCenter | string, fieldNameOpt?: string): string {
 
     let path = "costs.";
@@ -175,7 +171,6 @@ export class CostType {
     return path;
   }
 
-  // tslint:disable-next-line: member-ordering
   static composeCostKey(costType: {code: string } | string, costCenter?: MinimalCostCenter | string): string {
     const costTypeCode = typeof costType === "string" ? costType : costType.code;
     let costCenterName = "";
@@ -192,7 +187,6 @@ export class CostType {
     return key;
   }
 
-  // tslint:disable-next-line: member-ordering
   static decomposeCostKey(key: string): string[] {
     return key.split("@");
   }
@@ -203,7 +197,6 @@ export class CostType {
 
 
   // TODO: fix the bug that this is covering up
-  // tslint:disable-next-line: member-ordering
   static iconNameToCostCategory(iconName: string): string {
     if (iconName === CostType.iconNames.Labor)
         return CostCategory.Labor;
@@ -228,7 +221,6 @@ export class CostType {
     // contain one entry of "Labor" and one entry of "Material".  In the future we might even support the notion of a costs object
     // containing something like "Labor@West" and "Labor@East" and "Material".  In this case  the reult would be the same: the
     // resulting array will just contain one entry of "Labor" and one entry of "Material".
-   // tslint:disable-next-line: member-ordering
    static getCostTypeCodesFromCosts(costs: { [costTypeCode: string] : object; }): string[] {
         const costCodes: string[] = [];
         Object.keys(costs).forEach(costCode => {
@@ -241,7 +233,6 @@ export class CostType {
         return costCodes;
     }
 
-    // tslint:disable-next-line: member-ordering
     static costCenterSwitchInItemCosts(costs: { [costTypeCode: string]: MinimalCost }, costCenter: MinimalCostCenter, oldName: string) {
       const newName = costCenter ? costCenter.name : undefined;
       const costTypesInUse: CostType[] = [];
@@ -268,7 +259,6 @@ export class CostType {
       });
     }
 
-    // tslint:disable-next-line: member-ordering
     static costCenterAddToItemCosts(costs: { [costTypeCode: string]: MinimalCost }, costCenter: MinimalCostCenter, costFactory: () => {costType: CostType, costCenter: MinimalCostCenter}) {
       const costTypesInUse: CostType[] = [];
 
@@ -288,7 +278,6 @@ export class CostType {
       });
     }
 
-    // tslint:disable-next-line: member-ordering
     static  costCenterRenameInItem(costs: { [costTypeCode: string]: MinimalCost }, costCenter: MinimalCostCenter, oldName: string) {
       const newName = costCenter.name;
       const costTypesInUse: CostType[] = [];
@@ -313,7 +302,6 @@ export class CostType {
 
     }
 
-    // tslint:disable-next-line: member-ordering
     static costCenterDeleteFromItemCosts(costs: { [costTypeCode: string]: MinimalCost }, name: string) {
       const costTypesInUse: CostType[] = [];
 

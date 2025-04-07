@@ -681,7 +681,6 @@ export class TotalsPageItemsSpreadsheetRowCellCommandExecuter extends RowCellCom
           return false;
     }
 
-    // tslint:disable-next-line: member-ordering
     canPasteEntity(entity: EstimatingEntity, viewRecTypeId: string): boolean {
       if (!(entity instanceof EstimatingEntity) || viewRecTypeId !== entity.typeId)
           return false;
