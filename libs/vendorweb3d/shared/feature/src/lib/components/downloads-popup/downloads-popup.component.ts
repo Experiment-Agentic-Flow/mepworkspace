@@ -1,8 +1,9 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { DownloadFilesService } from '../../services/download-files/download-files.service';
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import {
   ActionType,
+  AltchaState,
   DownloadFilesData,
   DownloadHistory,
   DownloadScreenType,
@@ -15,16 +16,22 @@ import {
 import { filter, Observable, Subject, takeUntil } from 'rxjs';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
 import { Store } from '@ngrx/store';
-import { Vendorweb3dDownloadFilesFacade, getDownloadHistoryLoading } from '@hcworkspace/vendorweb3d/shared/data-access';
+import {
+  Vendorweb3dDownloadFilesFacade,
+  getDownloadHistoryLoading,
+  DownloadService,
+} from '@hcworkspace/vendorweb3d/shared/data-access';
 import { ItemClickEvent } from 'devextreme/ui/tabs';
+import { AltchaVerificationService } from '../../services/altcha-verification/altcha-verification.service';
 
 @Component({
   selector: 'mep-downloads-popup',
   templateUrl: './downloads-popup.component.html',
   styleUrls: ['./downloads-popup.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class DownloadsPopupComponent implements OnInit, OnDestroy {
+  @ViewChild('altchaWidget') altchaWidget: ElementRef;
   private readonly unsubscribe$ = new Subject<void>();
   showPopup$: Observable<boolean>;
   selectedFiles: ProductDetailsFile[] = [];
@@ -56,6 +63,9 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   showToastNotification: boolean = false;
   historyLoading$: Observable<boolean>;
   hideRoutePopup: boolean;
+  challenge: string;
+  challengeUrl: string;
+  isAltchaStatusVisible$: Observable<boolean>;
 
   tabs = [
     {
@@ -77,11 +87,15 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
     private downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
     private fileDownloadService: DownloadFilesService,
     private toastControlService: ToastControlService,
-    private store: Store
+    private store: Store,
+    private downloadService: DownloadService,
+    private altchaVerificationService: AltchaVerificationService
   ) {}
 
   ngOnInit(): void {
     this.historyLoading$ = this.store.select(getDownloadHistoryLoading);
+    this.challengeUrl = this.downloadService.getChallengeUrl();
+    this.isAltchaStatusVisible$ = this.altchaVerificationService.isAltchaStatusVisible;
     this.initializeDownloadCSV();
     this.loadDownloadHistory();
     this.initializeDownloadFiles();
@@ -166,14 +180,24 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   }
 
   initiateFileDownload(fileId: string | undefined = undefined): void {
+    this.verifyCaptcha();
     this.selectedFileId = fileId;
-    if (!this.hideRoutePopup) {
-      this.popupControlService.switchPopup(true, PopupType.RouteFolder, DownloadScreenType.DownloadPopup);
-    } else {
-      this.fileDownloadService.downloadFilesInit.next({
-        screenType: DownloadScreenType.DownloadPopup,
-        initDownload: true,
-      });
+  }
+
+  onAltchaComplete(event: CustomEvent): void {
+    this.altchaVerificationService.setStatus(event?.detail?.state);
+    const element = this.altchaWidget.nativeElement;
+    element.reset();
+    if (event?.detail?.state === AltchaState.VERIFIED) {
+      this.challenge = event.detail.payload;
+      if (!this.hideRoutePopup) {
+        this.popupControlService.switchPopup(true, PopupType.RouteFolder, DownloadScreenType.DownloadPopup);
+      } else {
+        this.fileDownloadService.downloadFilesInit.next({
+          screenType: DownloadScreenType.DownloadPopup,
+          initDownload: true,
+        });
+      }
     }
   }
 
@@ -227,7 +251,11 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
       )
       .subscribe((downloadInitState) => {
         if (downloadInitState.initDownload) {
-          this.fileDownloadService.initDownloadFiles(this.getFilesToDownload(), DownloadScreenType.DownloadPopup);
+          this.fileDownloadService.initDownloadFiles(
+            this.getFilesToDownload(),
+            DownloadScreenType.DownloadPopup,
+            this.challenge
+          );
         }
       });
     this.handleDownloadSuccess();
@@ -349,6 +377,12 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
       .subscribe((downloadState: DownloadState) => {
         this.downloading = downloadState.isDownloading;
       });
+  }
+
+  private verifyCaptcha(): void {
+    const element = this.altchaWidget.nativeElement;
+    this.altchaVerificationService.setIsAltchaStatusVisible(true);
+    element.verify();
   }
 
   ngOnDestroy(): void {
