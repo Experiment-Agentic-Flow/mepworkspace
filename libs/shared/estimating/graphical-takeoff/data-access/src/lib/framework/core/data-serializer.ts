@@ -103,11 +103,30 @@ export default class DataSerializer {
       );
       return;
     }
-
+    
     const { groupsToCreate, groupsToUpdate, groupIdsToDelete } = this.parseAnnotationGroupSaveData(
       annotationGroupSaveData,
       options
     );
+    
+    if (
+      annotationGroupSaveData.length === 1 &&
+      annotationGroupSaveData[0].group?.length === 1 &&
+      annotationGroupSaveData[0].group[0].groupType === AnnotationGroupType.linkedView
+    ) {
+      // update the viewport for linked view annotations
+      const viewport = ActiveCanvas.backgroundCanvas.getCanvasPanZoom();
+      const linkedViewViewport = {
+        a: viewport.zoomValue,
+        b: 0,
+        c: 0,
+        d: viewport.zoomValue,
+        tx: viewport.absolutePanX,
+        ty: viewport.absolutePanY,
+      }
+      
+      this.annotationsApi.updateLinkedViewAnnotation(groupsToUpdate[0] as AnnotationGroup, linkedViewViewport);
+    }
 
     this.annotationsApi.handleGroupPersistence({
       groupsToCreate,
