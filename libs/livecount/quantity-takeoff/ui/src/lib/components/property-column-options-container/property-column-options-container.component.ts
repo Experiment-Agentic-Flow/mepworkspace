@@ -3,17 +3,17 @@ import { TranslocoService } from '@ngneat/transloco'; // Ensure Transloco is imp
 import { DxTooltipModule } from 'devextreme-angular';
 
 @Component({
-  selector: 'mep-column-options-container',
+  selector: 'mep-property-column-options-container',
   templateUrl: './property-column-options-container.component.html',
   styleUrls: ['./property-column-options-container.component.scss'],
   standalone: false
 })
-export class ColumnOptionsContainerComponent implements OnInit {
+export class PropertyColumnOptionsContainerComponent implements OnInit {
   @Input() activeColumnsList: { id: string; text: string }[] = [];
   @Input() inactiveColumnsList: { id: string; text: string }[] = [];
 
-  @Output() columnOptionsPanelClosed = new EventEmitter<void>();
-  @Output() columnOptionsApplyChanges = new EventEmitter<{
+  @Output() propertyColumnOptionsPanelClosed = new EventEmitter<void>();
+  @Output() propertyColumnOptionsApplyChanges = new EventEmitter<{
     activeList: { id: string; text: string }[];
   }>();
 
@@ -34,7 +34,7 @@ export class ColumnOptionsContainerComponent implements OnInit {
   }
 
   onCancelButtonClick() {
-    this.columnOptionsPanelClosed.emit();
+    this.propertyColumnOptionsPanelClosed.emit();
   }
 
   addColumnNameToActiveList(columnName: string) {
@@ -76,10 +76,10 @@ export class ColumnOptionsContainerComponent implements OnInit {
   }
 
   onApplyChanges() {
-    this.columnOptionsApplyChanges.emit({
+    this.propertyColumnOptionsApplyChanges.emit({
       activeList: [...this.activeColumnsList],
     });
-    this.columnOptionsPanelClosed.emit();
+    this.propertyColumnOptionsPanelClosed.emit();
   }
 
   reorderedColumnDetails(details: { List: { id: string; text: string }[] }) {

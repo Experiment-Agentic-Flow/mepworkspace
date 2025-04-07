@@ -1,23 +1,24 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ColumnOptionsContainerComponent } from './property-column-options-container.component';
+import { PropertyColumnOptionsContainerComponent } from './property-column-options-container.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { MockComponent, MockDirective, MockModule } from 'ng-mocks';
-import { DxScrollViewModule } from 'devextreme-angular';
-import { ColumnOptionsRowComponent } from '../property-column-options-row/property-column-options-row.component';
+import { DxScrollViewModule, DxTooltipModule } from 'devextreme-angular';
+import { PropertyColumnOptionsRowComponent } from '../property-column-options-row/property-column-options-row.component';
 
-describe('ColumnOptionsContainerComponent', () => {
-  let component: ColumnOptionsContainerComponent;
-  let fixture: ComponentFixture<ColumnOptionsContainerComponent>;
+describe('PropertyColumnOptionsContainerComponent', () => {
+  let component: PropertyColumnOptionsContainerComponent;
+  let fixture: ComponentFixture<PropertyColumnOptionsContainerComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       declarations: [
-        ColumnOptionsContainerComponent,
+        PropertyColumnOptionsContainerComponent,
         MockComponent(SplitComponent),
         MockDirective(SplitAreaDirective),
         MockModule(DxScrollViewModule),
-        MockComponent(ColumnOptionsRowComponent),
+        MockModule(DxTooltipModule),
+        MockComponent(PropertyColumnOptionsRowComponent),
       ],
       imports: [
         TranslocoTestingModule.forRoot({
@@ -30,7 +31,7 @@ describe('ColumnOptionsContainerComponent', () => {
       ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(ColumnOptionsContainerComponent);
+    fixture = TestBed.createComponent(PropertyColumnOptionsContainerComponent);
     component = fixture.componentInstance;
     component.activeColumnsList = [
       { id: 'itemType', text: 'Item Type' },
@@ -51,7 +52,7 @@ describe('ColumnOptionsContainerComponent', () => {
   });
 
   it('should emit cancel clicked event on Cancel Button Click', () => {
-    let cancelSpy = jest.spyOn(component.columnOptionsPanelClosed, 'emit');
+    let cancelSpy = jest.spyOn(component.propertyColumnOptionsPanelClosed, 'emit');
     component.onCancelButtonClick();
 
     expect(cancelSpy).toHaveBeenCalled();
@@ -145,8 +146,8 @@ describe('ColumnOptionsContainerComponent', () => {
 
   it('on Apply Changes, should emit the changes done', () => {
     component.activeColumnsList = [{ id: 'itemType', text: 'Item Type' }];
-    let applyChangesSpy = jest.spyOn(component.columnOptionsApplyChanges, 'emit');
-    let panelCloseSpy = jest.spyOn(component.columnOptionsPanelClosed, 'emit');
+    let applyChangesSpy = jest.spyOn(component.propertyColumnOptionsApplyChanges, 'emit');
+    let panelCloseSpy = jest.spyOn(component.propertyColumnOptionsPanelClosed, 'emit');
     component.onApplyChanges();
 
     expect(applyChangesSpy).toHaveBeenCalledWith({ activeList: [...component.activeColumnsList] });

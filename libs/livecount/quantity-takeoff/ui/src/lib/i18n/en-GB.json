@@ -1,5 +1,5 @@
 ﻿{
-  "columnOptions":{
+  "propertyColumnOptions":{
     "managePropertiesColumns": "Manage properties and columns",
     "description": "Activate and deactivate properties, or reorder and hide columns. Active properties are represented by columns in your takeoff manager.",
     "activeSectionHeader": "Active",

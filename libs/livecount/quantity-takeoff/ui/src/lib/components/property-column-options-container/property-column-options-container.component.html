@@ -1,14 +1,14 @@
-<div id="column-options-container" class="h-100" *transloco="let t; read: 'quantityTakeoffUi.columnOptions'">
+<div id="property-column-options-container" class="h-100" *transloco="let t; read: 'quantityTakeoffUi.propertyColumnOptions'">
   <div class="description-container">
     <label class="description">{{ t('description') }}</label>
     <img
-      class="vector-icon"
-      src="assets/shared/images/vector.svg"
+      class="question-mark-icon"
+      src="assets/shared/images/question-mark.svg"
       alt=""
-      id="vector-icon"
+      id="question-mark-icon"
     />
     <dx-tooltip
-      target="#vector-icon"
+      target="#question-mark-icon"
       showEvent="mouseenter"
       hideEvent="mouseleave"
       [hideOnOutsideClick]="false"
@@ -26,13 +26,13 @@
         <div class="h-100">
           <h4 id="inactiveSectionHeader">{{ t('inactiveSectionHeader') }}</h4>
           <dx-scroll-view [height]="'93%'" [scrollByContent]="true" [scrollByThumb]="true" [showScrollbar]="true">
-            <mep-column-options-row
+            <mep-property-column-options-row
               [id]="'inactiveColumnSection'"
               [dataSource]="inactiveColumnsList"
               [imageSrc]="'add_circle'"
               (onItemButtonClick)="addColumnNameToActiveList($event)"
               [enableDragging]="false"
-            ></mep-column-options-row>
+            ></mep-property-column-options-row>
           </dx-scroll-view>
         </div>
       </as-split-area>
@@ -41,26 +41,26 @@
           <h4 id="activeSectionHeader">{{ t('activeSectionHeader') }}</h4>
           <label class="activateInstruction">{{ t('activateInstruction') }}</label>
           <dx-scroll-view [height]="'93%'" [scrollByContent]="true" [scrollByThumb]="true" [showScrollbar]="true">
-            <mep-column-options-row
+            <mep-property-column-options-row
               class="fixed-active-column"
               [dataSource]="fixedActiveColumnsList"
               [imageSrc]="'remove_circle'"
               (onItemButtonClick)="addColumnNameToInactiveList($event)"
               [enableDragging]="false"
-            ></mep-column-options-row>
-            <mep-column-options-row
+            ></mep-property-column-options-row>
+            <mep-property-column-options-row
               [dataSource]="draggableActiveColumnsList"
               [imageSrc]="'remove_circle'"
               (onItemButtonClick)="addColumnNameToInactiveList($event)"
               (reorderedColumns)="reorderedColumnDetails($event)"
               [enableDragging]="true"
-            ></mep-column-options-row>
+            ></mep-property-column-options-row>
           </dx-scroll-view>
         </div>
       </as-split-area>
     </as-split>
   </div>
-  <div class="column-options-footer">
+  <div class="property-column-options-footer">
     <button
       id="cancelButton"
       type="button"

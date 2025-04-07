@@ -4,17 +4,17 @@
     id="columnOptionsButton"
     class="btn image-button"
     type="button"
-    (click)="showColumnOptionsPopup()"
+    (click)="showPropertyColumnOptionsPopup()"
   >
     <img src="assets/shared/images/column-property.svg" alt="" />
   </button>
 
   <div #columnOptionsPopupSection>
     <dx-popup
-      *ngIf="showColumnOptionsModal"
+      *ngIf="showPropertyColumnOptionsModal"
       id="columnOptionsModalId"                          
       title="{{ t('quantityTakeoffUi.columnOptions.managePropertiesColumns') }}"
-      [(visible)]="showColumnOptionsModal"
+      [(visible)]="showPropertyColumnOptionsModal"
       [width]="'calc(100vw - 300px)'"
       [height]="'calc(100vh - 120px)'"
       [position]="{ offset: { x: 115, y: 30 } }"
@@ -22,12 +22,15 @@
       [showCloseButton]="true"
       [hideOnOutsideClick]="false"
       [showTitle]="true"
-      [wrapperAttr]="{ class: 'column-options-dialog' }"
-      (onHiding)="onColumnOptionsPanelClose()"
+      [wrapperAttr]="{ class: 'property-column-options-dialog' }"
+      (onHiding)="onPropertyColumnOptionsPanelClose()"
     >
-      <mep-column-options-container [activeColumnsList]="activeColumnsList" [inactiveColumnsList]="inactiveColumnsList"
-        (columnOptionsPanelClosed)="onColumnOptionsPanelClose()" (columnOptionsApplyChanges)="onColumnOptionsApplyChanges($event)"
-      ></mep-column-options-container>
+      <mep-property-column-options-container 
+        [activeColumnsList]="activeColumnsList" 
+        [inactiveColumnsList]="inactiveColumnsList"
+        (propertyColumnOptionsPanelClosed)="onPropertyColumnOptionsPanelClose()" 
+        (propertyColumnOptionsApplyChanges)="onPropertyColumnOptionsApplyChanges($event)"
+      ></mep-property-column-options-container>
     </dx-popup>
   </div>
 </div>

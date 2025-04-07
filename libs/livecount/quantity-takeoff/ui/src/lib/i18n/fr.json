@@ -1,5 +1,5 @@
 {
-    "columnOptions":{
+    "propertyColumnOptions":{
       "managePropertiesColumns": "Gérer les propriétés et les colonnes",
       "description": "Activez et désactivez les propriétés, ou réorganisez et masquez les colonnes. Les propriétés actives sont représentées par des colonnes dans votre gestionnaire de métrés.",
       "activeSectionHeader": "Actif",
