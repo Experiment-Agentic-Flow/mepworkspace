@@ -33,9 +33,31 @@ You can verify the value of the environment variable in the terminal by using th
 node -e "console.log(process.env.DEVEXTREME_LICENSE_KEY)"
 ```
 
-The license key can be found at [DevExpress Download Manager](https://www.devexpress.com/ClientCenter/DownloadManager/) DevExtreme Subscription section. If you don't have a license and you're developing with DevExtreme components, please contact your direct manager to obtain one.
+## Wijmo license
 
-To verify if the validation is successful, you can check the console in DevTools, if the license is not validated or is invalid, a [warning](https://js.devexpress.com/Angular/Documentation/Guide/Common/Licensing/#Validation) will be displayed alongside a orange banner at the top of the page. Note that the banner can be hidden behind the navbar.
+For using Wijmo every developer is required to have a license key and validate it using the `config` function in the application entry point. This can be achieved by calling the `validateWijmoLicense` helper function within each corresponding `app.component.ts` file for every application that uses Wijmo components.
+
+Sample code for adding validation:
+```ts
+import { validateWijmoLicense } from 'wijmo-validator';
+import { environment } from '../environments/environment';
+
+validateWijmoLicense(environment);import { validateWijmoLicense } from 'wijmo-validator';
+import { environment } from '../environments/environment';
+
+validateWijmoLicense(environment);
+```
+
+The `devextreme-license.ts` file is generated automatically as a post install command but you can also run it directly in your terminal.
+```bash
+npm run setup-wijmo
+```
+
+Before running it, make sure you have your Wijmo license key added in environment variables with `WIJMO_LICENSE_KEY` as the variable name and the license key as the variable value. Keep in mind that a Visual Studio Code or terminal window restart is required for the changes to take effect. For more details about how to set environment variables, see [Environment variables](#environment-variables).
+You can verify the value of the environment variable in the terminal by using the node command.
+```bash
+node -e "console.log(process.env.WIJMO_LICENSE_KEY)"
+```
 
 ## Helpful Links
 
