@@ -129,9 +129,11 @@ describe('LayerSelectorComponent', () => {
   it('onManageLayerClicked should call toggleManageLayerSlider on facade to open manage layer slider', () => {
     const layersFacade = TestBed.inject(LayersFacade);
     const toggleManageLayerSliderSpy = jest.spyOn(layersFacade, 'toggleManageLayerSlider');
+    const selectCloseSpy = jest.spyOn(component.selectComponent, 'close');
 
     component.onManageLayerClicked();
     expect(toggleManageLayerSliderSpy).toHaveBeenCalled();
+    expect(selectCloseSpy).toHaveBeenCalled();
   });
 
   it('openLayerSelector() should open selectComponent', () => {

@@ -107,8 +107,8 @@ describe('ContractorReportsComponent', () => {
   });
 
   beforeEach(() => {
-    jasmine.clock().install();
-    jasmine.clock().mockDate(new Date());
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date());
     fixture = TestBed.createComponent(ContractorReportsComponent);
     component = fixture.componentInstance;
     component.stateService.setEffectiveRole(CustomerRole.contractor);
@@ -119,7 +119,7 @@ describe('ContractorReportsComponent', () => {
 
   afterEach(() => {
     sessionStorage.clear();
-    jasmine.clock().uninstall();
+    jest.useRealTimers();
     fixture.destroy();
     TestBed.resetTestingModule();
   });
@@ -140,13 +140,13 @@ describe('ContractorReportsComponent', () => {
     component.showError = false;
     component.selectingCompany = true;
 
-    const spy = spyOn(component, 'embedPowerBIReport');
+    const spy = jest.spyOn(component, 'embedPowerBIReport');
     component.ngAfterViewInit();
     expect(spy).not.toHaveBeenCalled();
   });
 
   it('should call logService.writeLine when calling setTokenExpirationListener', async () => {
-    const spy = spyOn(component.logService, 'writeLine');
+    const spy = jest.spyOn(component.logService, 'writeLine');
     component.embedToken = {
       token: 'token',
       expiration: (new Date()).toString()
@@ -160,7 +160,7 @@ describe('ContractorReportsComponent', () => {
   });
 
   it('should call displayReport when calling setTokenExpirationListener after expiration', async () => {
-    const spy = spyOn(component, 'embedPowerBIReport');
+    const spy = jest.spyOn(component, 'embedPowerBIReport');
     component.embedToken = {
       token: 'token',
       expiration: (new Date()).toString()
@@ -213,7 +213,7 @@ describe('ContractorReportsComponent', () => {
   });
 
   it('should show an error if there are no licensed accounts', async () => {
-    spyOn(component.userService, 'getAllCustomers').and.returnValue(of([]));
+    jest.spyOn(component.userService, 'getAllCustomers').mockReturnValue(of([]));
 
     component.showError = false;
     component.selectingCompany = false;
@@ -223,7 +223,7 @@ describe('ContractorReportsComponent', () => {
   });
 
   it('should show an error if the userservice returns an error', async () => {
-    spyOn(component.userService, 'getAllCustomers').and.returnValue(throwError({status:500}));
+    jest.spyOn(component.userService, 'getAllCustomers').mockReturnValue(throwError({status:500}));
 
     component.showError = false;
     component.selectingCompany = false;
@@ -233,7 +233,7 @@ describe('ContractorReportsComponent', () => {
   });
 
   it('should load report when user has 1 LMP licensed account', async () => {
-    spyOn(component.userService, 'getAllCustomers').and.returnValue(of([v1customers[0]]));
+    jest.spyOn(component.userService, 'getAllCustomers').mockReturnValue(of([v1customers[0]]));
 
     component.showError = false;
     component.selectingCompany = false;
@@ -243,7 +243,7 @@ describe('ContractorReportsComponent', () => {
   });
 
   it('should not load report when user has 1 LMP licensed account if an error has already shown', async () => {
-    spyOn(component.userService, 'getAllCustomers').and.returnValue(of([v1customers[0]]));
+    jest.spyOn(component.userService, 'getAllCustomers').mockReturnValue(of([v1customers[0]]));
 
     component.showError = true;
     component.selectingCompany = false;
@@ -253,7 +253,7 @@ describe('ContractorReportsComponent', () => {
   });
 
   it('should load report when user has 1 EMS licensed account and can check out a license', async () => {
-    spyOn(component.userService, 'getAllCustomers').and.returnValue(of([emsCustomers[0]]));
+    jest.spyOn(component.userService, 'getAllCustomers').mockReturnValue(of([emsCustomers[0]]));
 
     component.showError = false;
     component.selectingCompany = false;
@@ -263,8 +263,8 @@ describe('ContractorReportsComponent', () => {
   });
 
   it('should show error when user has 1 EMS licensed account and cannot check out a license', async () => {
-    spyOn(component.userService, 'getAllCustomers').and.returnValue(of([emsCustomers[0]]));
-    spyOn(component.identityService, 'createLicenseRequest').and.returnValue(of(false));
+    jest.spyOn(component.userService, 'getAllCustomers').mockReturnValue(of([emsCustomers[0]]));
+    jest.spyOn(component.identityService, 'createLicenseRequest').mockReturnValue(of(false));
 
     component.showError = false;
     component.selectingCompany = false;
@@ -274,8 +274,8 @@ describe('ContractorReportsComponent', () => {
   });
 
   it('should show error when user has 1 EMS licensed account and there is an error checking out a license', async () => {
-    spyOn(component.userService, 'getAllCustomers').and.returnValue(of([emsCustomers[0]]));
-    spyOn(component.identityService, 'createLicenseRequest').and.returnValue(throwError({status:500}));
+    jest.spyOn(component.userService, 'getAllCustomers').mockReturnValue(of([emsCustomers[0]]));
+    jest.spyOn(component.identityService, 'createLicenseRequest').mockReturnValue(throwError({status:500}));
 
     component.showError = false;
     component.selectingCompany = false;
@@ -285,7 +285,7 @@ describe('ContractorReportsComponent', () => {
   });
 
   it('should show error when user has 1 EMS licensed account but no snowflake id', async () => {
-    spyOn(component.userService, 'getAllCustomers').and.returnValue(of([emsCustomers[1]])); //snowflake -1
+    jest.spyOn(component.userService, 'getAllCustomers').mockReturnValue(of([emsCustomers[1]])); //snowflake -1
 
     component.showError = false;
     component.selectingCompany = false;
@@ -295,7 +295,7 @@ describe('ContractorReportsComponent', () => {
   });
 
   it('should load report when user selects a licensed customer', async ()=>{
-    spyOn(component.userService, 'getAllCustomers').and.returnValue(of(v1customers));
+    jest.spyOn(component.userService, 'getAllCustomers').mockReturnValue(of(v1customers));
 
     component.showError = false;
     component.selectingCompany = false;
@@ -307,7 +307,7 @@ describe('ContractorReportsComponent', () => {
   });
 
   it('should show an error when a user selects an unlicensed customer', async ()=>{
-    spyOn(component.userService, 'getAllCustomers').and.returnValue(of(v1customers));
+    jest.spyOn(component.userService, 'getAllCustomers').mockReturnValue(of(v1customers));
 
     component.showError = false;
     component.selectingCompany = false;
@@ -319,7 +319,7 @@ describe('ContractorReportsComponent', () => {
   });
 
   it('should show an error when a user selects a customer not in snowflake', async ()=>{
-    spyOn(component.userService, 'getAllCustomers').and.returnValue(of(v1customers));
+    jest.spyOn(component.userService, 'getAllCustomers').mockReturnValue(of(v1customers));
 
     component.showError = false;
     component.selectingCompany = false;
@@ -331,7 +331,7 @@ describe('ContractorReportsComponent', () => {
   });
 
   it('should show an error when the customer selection component returns an error', async ()=>{
-    spyOn(component.userService, 'getAllCustomers').and.returnValue(of(v1customers));
+    jest.spyOn(component.userService, 'getAllCustomers').mockReturnValue(of(v1customers));
 
     component.showError = false;
     component.selectingCompany = false;

@@ -40,7 +40,6 @@ export class BaseComboComponent {
 }
 
 @Component({
-  // tslint:disable-next-line: component-selector
     selector: "combo-box",
     templateUrl: "./combobox.component.html",
     styleUrls: [
@@ -65,7 +64,6 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
     @Input() disabled: boolean;
     @Input() source: any;
     @Input() selectedValue: string;
-    // tslint:disable-next-line: no-output-on-prefix
     @Output() onSelected = new EventEmitter<any>();
     @Output() OnFocusEvent = new EventEmitter();
     @Input() userOption: boolean;
@@ -84,7 +82,6 @@ export class ComboBoxComponent extends BaseComboComponent implements AfterViewIn
     @Input() required = false;
     @Input() setArrowDropdownIconColor: string
 
-    // tslint:disable-next-line: no-output-on-prefix
     @Output() onFocusVisible = new EventEmitter<any>();
     @Output() OnFocusOutEvent = new EventEmitter();
     @Output() OnValidateSelectedValue = new EventEmitter<any>();

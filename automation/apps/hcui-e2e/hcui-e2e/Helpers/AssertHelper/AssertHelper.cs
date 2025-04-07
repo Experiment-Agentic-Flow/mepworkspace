@@ -57,7 +57,7 @@ namespace hcui_e2e.Helpers.AssertHelper
       int lineItemRowIndex,
       bool companyWBS = false,
       string wbsTag = "WBS",
-      bool scrollRequired = true,bool typicalGraphical=false)
+      bool scrollRequired = true,bool typicalGraphical=false, bool necessaryToMultiDuplicate = false)
     {
       var assertionFailures = new List<string>();
 
@@ -87,13 +87,13 @@ namespace hcui_e2e.Helpers.AssertHelper
       }
 
       AssertEqual("Drawing", estimateLineItemData.Drawing, _auditTrailPage.ReturnTextForDrawing(lineItemRowIndex));
-      if(!typicalGraphical)
+      if (!typicalGraphical)
       {
         if (scrollRequired)
         {
           if (lineItemRowIndex == 0)
           {
-            _auditTrailPage.ClickScrollBar(estimateLineItemData.Drawing == "No drawing" ? lineItemRowIndex : lineItemRowIndex + 1);
+            _auditTrailPage.ClickScrollBar(lineItemRowIndex);
             _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
           }
           else
@@ -110,7 +110,7 @@ namespace hcui_e2e.Helpers.AssertHelper
       {
         if (scrollRequired)
         {
-          _auditTrailPage.ClickScrollBar(index : index + 1);
+          _auditTrailPage.ClickScrollBar(index: index + 1);
           _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
         }
       }
@@ -143,7 +143,11 @@ namespace hcui_e2e.Helpers.AssertHelper
       {
         AssertEqual("WBS", wbsTag, _auditTrailPage.ReturnTextForArea(lineItemRowIndex));
       }
-
+      if (necessaryToMultiDuplicate)
+      {
+        _auditTrailPage.ClickScrollBar(index);
+        _auditTrailPage.MoveSummaryScrollbarToRight(xyCoords);
+      }
       AssertEqual("Price", estimateLineItemData.Price, _auditTrailPage.ReturnTextForPrice(lineItemRowIndex));
       AssertEqual("Discount Multiplier", estimateLineItemData.DiscountMultiplier, _auditTrailPage.ReturnTextForDiscountMultiplier(lineItemRowIndex));
       AssertEqual("Net Price", estimateLineItemData.NetPrice, _auditTrailPage.ReturnTextForNetPrice(lineItemRowIndex));
@@ -154,9 +158,14 @@ namespace hcui_e2e.Helpers.AssertHelper
       AssertEqual("Total Labor", estimateLineItemData.TotalLabor, _auditTrailPage.ReturnTextForTotalLaborHrs(lineItemRowIndex));
       AssertEqual("Origin", estimateLineItemData.Origin, _auditTrailPage.ReturnTextForOrigin(lineItemRowIndex));
       AssertEqual("Source", estimateLineItemData.Source, _auditTrailPage.ReturnTextForSource(lineItemRowIndex));
-      if (scrollRequired&& typicalGraphical)
+      if (scrollRequired && typicalGraphical)
       {
-        _auditTrailPage.ClickScrollBar(index : index + 1);
+        _auditTrailPage.ClickScrollBar(index: index + 1);
+        _auditTrailPage.MoveSummaryScrollbarToLeft(xyCoords);
+      }
+      if (necessaryToMultiDuplicate)
+      {
+        _auditTrailPage.ClickScrollBar(index);
         _auditTrailPage.MoveSummaryScrollbarToLeft(xyCoords);
       }
       if (assertionFailures.Any())

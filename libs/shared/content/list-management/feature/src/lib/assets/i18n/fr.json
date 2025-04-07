@@ -33,6 +33,7 @@
     "selectContentListDescription": "Sélectionnez une liste sur la gauche pour voir vos articles",
     "toolbar": {
       "reorderDisabledTooltip": "Impossible de définir l'ordre lorsque le filtre est appliqué",
+      "reorderDisabledReadonlyListTooltip": "Les recommandations de Trimble ne peuvent pas être commandées",
       "createItem": "Créer un article",
       "createItemDisabledTooltip": "La création d'articles est déjà en cours",
       "addItem": "Ajouter un item",

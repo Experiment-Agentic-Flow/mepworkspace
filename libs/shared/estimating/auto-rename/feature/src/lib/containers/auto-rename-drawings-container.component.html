@@ -1,4 +1,7 @@
-<mep-auto-rename-snapshot-selection-panel> </mep-auto-rename-snapshot-selection-panel>
+<ng-template #rightCanvasPanelTemplate>
+  <mep-auto-rename-snapshot-selection-panel> </mep-auto-rename-snapshot-selection-panel>
+</ng-template>
+
 <div
   id="autoRenameSelectDrawingsDialogContainer"
   *transloco="let d; read: 'sharedAutoRenameFeature.autoRenameSelectDrawings'"
@@ -20,7 +23,9 @@
     <mep-auto-rename-drawings-selection> </mep-auto-rename-drawings-selection>
   </dx-popup>
 </div>
+
 <mep-drawings-rename-review-popup></mep-drawings-rename-review-popup>
+
 <mep-snackbar
   *ngIf="!!(snapshotSelectionSnackbarConfig$ | async)"
   (snackbarCancel)="onSnapshotSelectionSnackbarCancelClicked()"

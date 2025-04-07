@@ -48,7 +48,7 @@ export const clearAuditTrailExpandedRowDetails  = createAction(
 
 export const expandedRowItemDetailsLoaded  = createAction(
   '[EstimateTakeoff] Expanded Row Item Details Loaded',
-  props<{ items: EstimateLineItem[], rowId: string }>()
+  props<{ items: EstimateLineItem[], rowId: string, selectedWbsCategoryName: string }>()
 );
 
 export const expandedRowItemDetailsError = createAction('[EstimateTakeoff] Expanded Row Item Details Error');

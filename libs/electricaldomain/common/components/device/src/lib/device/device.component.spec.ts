@@ -5,11 +5,13 @@ import { getDeviceName } from '../../../../../data-access/src/lib/common.functio
 import { CircuitProtectionDeviceType, ProtectiveDevice } from '../../../../../data-access/src/lib/common.models';
 import { ProtectivedeviceSelectorNavigationService } from '../../../../../data-access/src/lib/services/protectivedevice-selector-navigation-service';
 import { DeviceComponent } from './device.component';
+import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
 
 describe('DeviceComponent', () => {
   let component: DeviceComponent;
   let fixture: ComponentFixture<DeviceComponent>;
   let navigationService: ProtectivedeviceSelectorNavigationService;
+  let uiConfigReaderService: UiConfigReaderService;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -25,6 +27,7 @@ describe('DeviceComponent', () => {
     fixture = TestBed.createComponent(DeviceComponent);
     component = fixture.componentInstance;
     navigationService = TestBed.inject(ProtectivedeviceSelectorNavigationService);
+    uiConfigReaderService = TestBed.inject(UiConfigReaderService);
 
     fixture.detectChanges();
   });

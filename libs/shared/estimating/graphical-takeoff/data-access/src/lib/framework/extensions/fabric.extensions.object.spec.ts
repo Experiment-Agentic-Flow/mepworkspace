@@ -1,3 +1,4 @@
+import { AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { FabricExtensionsObject } from './fabric.extensions.object';
 import { FabricExtensionsRect } from './fabric.extensions.rect';
 import { FabricExtensionsRectangleWorkspace } from './fabric.extensions.rectangle-workspace';
@@ -51,6 +52,46 @@ describe('FabricExtensionsObject', () => {
 
         expect(rect.width).toEqual(width * scaleMultiplier + strokeWidth * 2);
         expect(rect.height).toEqual(height * scaleMultiplier + strokeWidth * 2);
+      });
+    });
+
+    describe('circle', () => {
+      it('should be resized to bounding box', () => {
+        const scaleMultiplier = 1;
+        const circle = new fabric.Circle({
+          scaleX: scaleMultiplier,
+          scaleY: scaleMultiplier,
+          radius: 12.5,
+          type: AnnotationType.circle
+        });
+        // add to canvas to generate coords
+        new fabric.Canvas(undefined).add(circle);
+
+        circle.resizeToScale();
+
+        expect(circle.radius).toEqual(circle.radius * circle.scaleX);
+        expect(circle.scaleX).toEqual(scaleMultiplier);
+        expect(circle.scaleY).toEqual(scaleMultiplier);
+      });
+    });
+
+    describe('linkedView', () => {
+      it('should be resized to bounding box', () => {
+        const scaleMultiplier = 1;
+        const linkedView = new fabric.Circle({
+          scaleX: scaleMultiplier,
+          scaleY: scaleMultiplier,
+          radius: 12.5,
+          type: AnnotationType.linkedView
+        });
+        // add to canvas to generate coords
+        new fabric.Canvas(undefined).add(linkedView);
+
+        linkedView.resizeToScale();
+
+        expect(linkedView.radius).toEqual(linkedView.radius * linkedView.scaleX);
+        expect(linkedView.scaleX).toEqual(scaleMultiplier);
+        expect(linkedView.scaleY).toEqual(scaleMultiplier);
       });
     });
 

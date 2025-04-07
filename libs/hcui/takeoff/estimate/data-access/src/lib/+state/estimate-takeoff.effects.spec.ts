@@ -261,7 +261,8 @@ describe('EstimateTakeoffEffects', () => {
   describe('getTypicalLineItemDetails$', () => {
     it('should call getTypicalRowDetails() method and dispatch expandedRowItemDetailsLoaded() action when service result is valid', () => {
       const typicalDefinition = {
-        items: [mockLineItem]
+        items: [mockLineItem],
+        categoryName: 'test category',
       }
       const typicalsApi = TestBed.inject(TypicalsApi);
       const serviceSpy = jest.spyOn(typicalsApi, 'getTypicalRowDetails').mockReturnValue(of(<any>typicalDefinition));
@@ -271,7 +272,9 @@ describe('EstimateTakeoffEffects', () => {
 
       const emits = [];
       effect.getTypicalLineItemDetails$.subscribe((action) => emits.push(action));
-      expect(emits[0]).toEqual(EstimateTakeoffActions.expandedRowItemDetailsLoaded({ items:typicalDefinition.items, rowId: "5678" }));
+      expect(
+        emits[0]).toEqual(EstimateTakeoffActions.expandedRowItemDetailsLoaded(
+          { items:typicalDefinition.items, rowId: "5678", selectedWbsCategoryName: 'test category' }));
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });
@@ -302,7 +305,7 @@ describe('EstimateTakeoffEffects', () => {
 
       const emits = [];
       effect.getAssemblyLineItemDetails$.subscribe((action) => emits.push(action));
-      expect(emits[0]).toEqual(EstimateTakeoffActions.expandedRowItemDetailsLoaded({ items:assemblyContents, rowId: "5678" }));
+      expect(emits[0]).toEqual(EstimateTakeoffActions.expandedRowItemDetailsLoaded({ items:assemblyContents, rowId: "5678", selectedWbsCategoryName: '' }));
 
       expect(serviceSpy).toHaveBeenCalledTimes(1);
     });

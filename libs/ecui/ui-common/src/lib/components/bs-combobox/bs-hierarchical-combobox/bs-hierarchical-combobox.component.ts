@@ -23,7 +23,6 @@ import { KeyboardEventKey } from '../../common/keyboard';
 // Note: Callers must set icon since BaseDropdown no longer does it
 // See comment in filter-combobox-component.html for limitation. Would be great if we can solve it!
 @Component({
-  // tslint:disable-next-line: component-selector
   selector: 'bs-hierarchical-combo-box',
   templateUrl: './bs-hierarchical-combobox.component.html',
   styleUrls: ['./../../bs-dropdown/base-dropdown/base-dropdown.css', './bs-hierarchical-combobox.component.css'],
@@ -253,22 +252,16 @@ export class BsHierarchicalComboBoxComponent extends BaseDropdown implements OnI
       this.dropDownErrorArgs = undefined;
     }
     if (
-      // tslint:disable-next-line: deprecation
       !event ||
-      // tslint:disable-next-line: deprecation
       !(event as FocusEvent).relatedTarget ||
-      // tslint:disable-next-line: deprecation
       !document.getElementById(this.id).contains((event as FocusEvent).relatedTarget as HTMLElement)
     ) {
       this.focused = false;
       this.focusout.emit();
     } else {
       this.focused = true;
-      // tslint:disable-next-line: deprecation
       if (event) {
-        // tslint:disable-next-line: deprecation
         event.preventDefault();
-        // tslint:disable-next-line: deprecation
         event.stopPropagation();
       }
     }
@@ -281,13 +274,10 @@ export class BsHierarchicalComboBoxComponent extends BaseDropdown implements OnI
 
   expandHierarchy(event: Event, id: number, item: any) {
     if (item.childList !== undefined && item.childList.length > 0) {
-      // tslint:disable-next-line: deprecation
       event.preventDefault();
-      // tslint:disable-next-line: deprecation
       event.stopPropagation();
       this.isExpanded[id] = !this.isExpanded[id];
     } else {
-      // tslint:disable-next-line: deprecation
       this.itemClicked(item, event);
     }
   }

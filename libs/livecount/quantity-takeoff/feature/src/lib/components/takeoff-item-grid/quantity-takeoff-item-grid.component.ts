@@ -16,7 +16,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffItemGridConfig, ValidEditOperations } from './configuration/takeoff-item-grid-config';
 import { TranslocoService } from '@ngneat/transloco';
-import { QuantityTakeoffItem, UpdateItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityTakeoffItem, StandardColumns } from '@hcworkspace/livecount/quantity-takeoff/model';
 import {
   defaultCreateToolbarItem,
   defaultCustomButtonToolbarItem,
@@ -41,11 +41,11 @@ import { Workbook } from 'exceljs';
 import { exportDataGrid } from 'devextreme/excel_exporter';
 import saveAs from 'file-saver';
 import { featureScopeName } from '../../transloco.scope';
-import { QuantityNames } from '../../assets/default-data/quantity-names';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { MepGridViewsApi } from '@hcworkspace/livecount/mep-grid-views/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { clearSelectedAnnotation } from '../../constants/constants';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
@@ -99,6 +99,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   @Output() selectedTakeoffId: EventEmitter<string> = new EventEmitter();
   @Output() viewHiddenColumnInfo: EventEmitter<{ hiddenColumnInfo?: string[] }> = new EventEmitter();
   @Output() selectedTakeoffRow: EventEmitter<QuantityTakeoffItem> = new EventEmitter();
+  isOnlyRemainingElement: boolean = false;
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -122,11 +123,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   private async runInitialization(): Promise<void> {
     const estimate = await firstValueFrom(this.estimatesApi.selectedEstimate$);
     this.selectedEstimateId = estimate.id;
-    this.quantityTakeoffManagerFacade.loadColumnOptions(this.selectedEstimateId);
-    const columnOptions = await firstValueFrom(
-      this.quantityTakeoffManagerFacade.columnOptions$.pipe(filter((options) => options !== undefined))
-    );
-    await this.gridConfig.initializeConfigurations(estimate, columnOptions);
+    await this.gridConfig.initializeConfigurations();
     this.takeoffItems = this.gridConfig.getDataSourceConfiguration(this.selectedEstimateId);
     this.setUpGridOptions();
     this.defaultView = {
@@ -143,28 +140,13 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   private initializeSubscriptions(): void {
-    this.quantityTakeoffManagerFacade.columnOptions$
-      .pipe(
-        filter((columnOptions) => columnOptions != undefined),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe(() => {
-        this.areColumnOptionsLoaded = true;
-        this.isGridLoaded = false;
-        this.takeoffItems.reload();
-      });
-
     this.quantityTakeoffFacade.quantityTakeoffCommitted$
       .pipe(
         filter((item) => item != undefined),
         takeUntil(this.unsubscribe$)
       )
-      .subscribe((item) => {
-        if (this.gridConfig.jobItemTypes.includes(item.payload.itemType)) {
-          this.takeoffItems.reload();
-        } else {
-          this.quantityTakeoffManagerFacade.loadColumnOptions(this.selectedEstimateId);
-        }
+      .subscribe(() => {
+        this.takeoffItems.reload();
       });
 
     this.initializeOnTakeoffManagerLoaded();
@@ -198,23 +180,15 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         if (this.hasQuantityTakeoffIds) {
           this.stateService.deleteAnnotationGroupsByQuantityTakeoffIds(quantityTakeoffIds);
         }
-        this.quantityTakeoffManagerFacade.loadColumnOptions(this.selectedEstimateId);
-        this.quantityTakeoffManagerFacade.isTakeoffManagerLoaded$
-          .pipe(
-            skip(1),
-            take(1),
-            filter((loaded) => loaded),
-            takeUntil(this.unsubscribe$)
-          )
-          .subscribe(() => {
-            if (!this.hasQuantityTakeoffIds) {
-              this.quantityTakeoffManagerFacade.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted();
-              this.toastService.success(
-                this.translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteSuccessful')
-              );
-            }
-            this.onSelectionChanged({ currentDeselectedRowKeys: [], selectedRowsData: [] });
-          });
+        this.takeoffItems.reload().then(() => {
+          if (!this.hasQuantityTakeoffIds) {
+            this.quantityTakeoffManagerFacade.resetQuantityTakeoffIdsAndIsTakeoffItemDeleted();
+            this.toastService.success(
+              this.translocoService.translate('quantityTakeoffFeature.deleteTakeoff.deleteSuccessful')
+            );
+          }
+          this.onSelectionChanged({ currentDeselectedRowKeys: [], selectedRowsData: [] });
+        });
       });
 
     combineLatest([
@@ -343,9 +317,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           this.mepGrid.dxGrid.instance.instance().endCustomLoading();
           this.loaderEnabled = false;
         } else {
-          if (this.selectedView?.isDefaultView && (this.areColumnOptionsLoaded || !this.isGridLoaded)) {
-            this.areColumnOptionsLoaded = false;
-          }
           // rowselector column needs to be fixed in order to sh ow up as a first column
           this.mepGrid.dxGrid?.instance.columnOption(this.gridConfig.rowSelector, 'fixed', true);
           //on grid setup, all collumns are not available so do this after populating columns
@@ -400,38 +371,12 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.gridOptions.onContentReady = this.onContentReady;
     this.gridOptions.onOptionChanged = this.onOptionChanged;
     this.gridOptions.onCellPrepared = (e) => this.onCellPrepared(e);
-    this.gridOptions.onRowUpdating = (e) => this.onRowUpdating(e);
-    this.gridOptions.onRowUpdated = (e) => this.onRowUpdated(e);
     this.setUpToolbarOptions();
-  }
-
-  onRowUpdating(e) {
-    if (e.newData && 'itemType' in e.newData) {
-      const updateItemTypeRequest: UpdateItemType = {
-        estimateId: e.oldData.estimateId,
-        itemId: e.key,
-        proposedItemTypeChange: e.newData.itemType,
-      };
-      this.quantityTakeoffManagerFacade.updateItemType(updateItemTypeRequest);
-    }
-  }
-
-  onRowUpdated(e) {
-    if (e.data && 'itemType' in e.data) {
-      this.mepGrid.dxGrid.instance.closeEditCell();
-      this.quantityTakeoffManagerFacade.quantityTakeoffIdsForDeletion$
-        .pipe(first(), takeUntil(this.unsubscribe$))
-        .subscribe((quantityTakeoffIds) => {
-          if (quantityTakeoffIds?.length > 0) {
-            this.stateService.deleteAnnotationGroupsByQuantityTakeoffIds(quantityTakeoffIds);
-          }
-          this.quantityTakeoffManagerFacade.loadColumnOptions(this.selectedEstimateId);
-        });
-    }
   }
 
   private onSelectionChanged(e) {
     if (this.isRowSelected || this.rowDeselected(e)) {
+      this.isOnlyRemainingElement = false;
       this.quantityTakeoffManagerFacade.rowSelected(e.selectedRowsData[0]);
       this.selectedRows.next(e.selectedRowsData || []);
     }
@@ -541,6 +486,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         id: 'columnOptions',
         location: 'before',
         htmlTemplateRef: this.columnOptionsButtonTemplate,
+        tooltipText: this.translocoService.translate(featureScopeName + '.managePropertiesColumnsTooltip'),
       },
       {
         ...defaultCustomButtonToolbarItem,
@@ -624,7 +570,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   onAddTakeoffItemOrElementClick(isTakeoffElementButtonClick?: boolean) {
     //on Add Item Click, deselect the annotation selected
-    this.selectedTakeoffId.emit(this.gridConfig.clearSelectedAnnotation);
+    this.selectedTakeoffId.emit(clearSelectedAnnotation);
     if (isTakeoffElementButtonClick) {
       this.addTakeoff.emit({ isTakeoffElementButtonClick: true });
     } else {
@@ -645,7 +591,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       if (data) {
         let cellData = data[column];
         //emitted 'clearSelectedAnnotation' string in order to deselect the selected annotation on clicking away from the cell
-        this.selectedTakeoffId.emit(cellData?.quantityTakeoffId ?? this.gridConfig.clearSelectedAnnotation);
+        this.selectedTakeoffId.emit(cellData?.quantityTakeoffId ?? clearSelectedAnnotation);
       }
     }
   };
@@ -701,8 +647,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   getDefaultViewColumns(): MEPColumnOptions[] {
     const currentVisibleColumns = [
-      ...this.gridConfig.quantityTakeoffItemDetailColumns,
-      ...this.gridConfig.columnsToShow,
+      ...this.gridConfig.quantityTakeoffItemDetailColumns
     ];
 
     let visibilityStartIndex = 1;
@@ -815,14 +760,17 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   private mapColumnDetails(columnDetails: any) {
-    const quantityNames = new Set(Object.values(QuantityNames));
-    const standardColumns = new Set(['itemDescription', 'itemType', 'origin', 'documentName']);
+    const standardColumns = new Set<string>([
+      StandardColumns.ItemDescription,
+      StandardColumns.ItemType,
+      StandardColumns.Origin,
+      StandardColumns.DocumentName,
+    ]);
+  
     return {
-      text: quantityNames.has(columnDetails.name as QuantityNames)
-        ? columnDetails.caption.split('(')[0].trim()
-        : standardColumns.has(columnDetails.name)
-          ? columnDetails.caption
-          : columnDetails.name,
+      text: standardColumns.has(columnDetails.name)
+        ? columnDetails.caption
+        : columnDetails.name,
       id: columnDetails.name,
     };
   }
@@ -870,6 +818,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   deleteTakeoffItem() {
     let deleteItemId = this.selectedRow.id;
+  
     const dialogOptions = createDialogOptions({
       title: this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffHeader'),
       primaryButtonText: this.translocoService.translate(featureScopeName + '.deleteTakeoff.delete'),
@@ -877,19 +826,25 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       dialogWidth: '316px',
       useInnerHTML: true,
     });
-
-    dialogOptions.message = !!this.selectedRow.parentId
-      ? this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffElementMessage')
-      : this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffMessage');
-
+    dialogOptions.message = !Boolean(this.selectedRow.parentId)
+    ? this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffMessage')
+    : this.isOnlyRemainingElement
+    ? this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteOnlyRemainingElementMessage ')
+    : this.translocoService.translate(featureScopeName + '.deleteTakeoff.deleteTakeoffElementMessage');
+  
     const deleteDialog = this.dialogService.customDialog(dialogOptions);
-
+  
     deleteDialog.afterClosed$.subscribe((deleteConfirmed) => {
       if (deleteConfirmed) {
         this.quantityTakeoffManagerFacade.deleteQuantityTakeoffItem(deleteItemId);
       }
     });
   }
+  
+  updateIsOnlyRemainingElement(event){
+    this.isOnlyRemainingElement = event;
+  }
+  
 }
 
 function is3DProperty(property?: string): boolean {

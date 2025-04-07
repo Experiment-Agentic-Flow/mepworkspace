@@ -1,4 +1,3 @@
-using DocumentFormat.OpenXml.Office2010.ExcelAc;
 using hcui_e2e.Pages.AuditTrail;
 using hcui_e2e.Pages.ContentSearch;
 using hcui_e2e.TestData;
@@ -9,7 +8,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using TechTalk.SpecFlow;
-using Xunit;
 
 namespace hcui_e2e.Helpers.AuditTrail
 {
@@ -65,6 +63,21 @@ namespace hcui_e2e.Helpers.AuditTrail
       _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.IsGreenToastDisplayed();
+    }
+
+    public void MultiDuplicateSelectedItemsInAuditWithNewWBS(int noofLineItems, string data, bool graphical = false)
+    {
+      if(graphical)
+      _auditTrailPage.ClickAuditTrailLink();
+      _auditTrailPage.ClickOnMultipleLineItem(noofLineItems);
+      _auditTrailPage.ClickDuplicateButton();
+      _auditTrailPage.EnterNameForNewWbsTag(data);
+      _auditTrailPage.WaitForDuplicateButtonToBeClickableAndVisible();
+      _auditTrailPage.ClickMultipleDuplicateButton();
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
+      _auditTrailPage.IsGreenToastDisplayed();
+      _auditTrailPage.WaitForGreenToastMessageToBeInVisible();
     }
 
     public void CommonStepsToVerifyTheScaleChangeInAuditTrailGrid(string contentType, EstimateLineItemData estimateLineItemDataList)

@@ -7,30 +7,45 @@
     </div>
 
     <div class="common-contentarea" style="width:100%">
-        <mat-sidenav-container class="common-side-nav">
+        <mat-sidenav-container class="common-side-nav-container">
             <mat-sidenav #drawer opened="true" mode="side" position="start" class="common-side-nav">
                 <mat-nav-list>
-                    <mat-list-item id="cableDetailsTab" routerLink="details" class="common-nav-list-item"
-                        [routerLinkActive]="['is-active']">
+                    <mat-list-item id="cableDetailsTab" 
+                        routerLink="details"
+                        queryParamsHandling="merge"
+                        class="common-nav-list-item"
+                        [routerLinkActive]="['is-active']"
+                        >
                         <span [ngClass]="{'error':  hasDetailsValidationErrorsSignal()}">{{ t('cable.navigation.details')}}</span>
                     </mat-list-item>
-                    <mat-list-item id="cableConnectionTab" routerLink="connection" class="common-nav-list-item"
-                        [routerLinkActive]="['is-active']">
+                    <mat-list-item id="cableConnectionTab" 
+                        routerLink="connection"
+                        queryParamsHandling="merge"
+                        class="common-nav-list-item"
+                        [routerLinkActive]="['is-active']"
+                        >
                         <span [ngClass]="{'error':  hasConnectionValidationErrorsSignal()}">{{ t('cable.navigation.connection')}}</span>
                     </mat-list-item>
-                    <mat-list-item id="cableGroupingTab" routerLink="grouping" class="common-nav-list-item"
-                        [routerLinkActive]="['is-active']">
+                    <mat-list-item id="cableGroupingTab" 
+                        routerLink="grouping"
+                        queryParamsHandling="merge"
+                        class="common-nav-list-item"
+                        [routerLinkActive]="['is-active']"
+                        >
                         <span [ngClass]="{'error':  hasGroupingValidationErrorsSignal()}">{{ t('cable.navigation.grouping')}}</span>
                     </mat-list-item>
-                    <mat-list-item id="cableProtectionTab" *uiconfig="'cable.navigation.protection'" routerLink="protection" class="common-nav-list-item"
+                    <mat-list-item id="cableProtectionTab" 
+                        *uiconfig="'cable.navigation.protection'" 
+                        routerLink="protection"
+                        queryParamsHandling="merge"
+                        class="common-nav-list-item"
                         [routerLinkActive]="['is-active']">
                         {{ t('cable.navigation.protection')}}
                     </mat-list-item>
                 </mat-nav-list>
             </mat-sidenav>
-        </mat-sidenav-container>
-        <mat-sidenav-container class="common-nav-content-area" style="width:100%">
-            <mat-sidenav-content opened="true" style="width:100%">
+
+            <mat-sidenav-content opened="true" class="common-side-nav-content">
                 <router-outlet></router-outlet>
             </mat-sidenav-content>
         </mat-sidenav-container>

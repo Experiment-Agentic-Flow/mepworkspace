@@ -37,7 +37,7 @@ import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audi
 import { AssemblyType, Catalog, CatalogTranslated, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { AssemblyTakeoffFacade, AssemblyTakeoffService } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
-import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
+import { WbsNode, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { EstimateTakeoffFacade, SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-access';
 import { EstimateLineItem, OriginTranslated } from '@hcworkspace/takeoff/estimate/model';
@@ -55,6 +55,7 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { GraphicalTakeoffFacade } from '@hcworkspace/takeoff/graphical/data-access';
 
 @Component({
   selector: 'mep-takeoff-audit-trail-grid',
@@ -70,7 +71,7 @@ import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data
     TakeoffAuditTrailGridUkConfig,
     TakeoffAuditTrailGridColumnDefinition,
   ],
-  standalone: false
+  standalone: false,
 })
 export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterViewInit {
   isAlive = true;
@@ -82,6 +83,14 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   wbsTreeActiveNodesDictionary: { [key: string]: WbsNode[] } = {};
   estimateWbsTrees: WorkBreakdownTree[] = [];
+
+  readonly isDuplicateRowAuditTrail: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_DuplicateRowAuditTrail
+  );
+
+  readonly isChangeWorkBreakdowns:  Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_DEV_ChangeWorkBreakdowns
+  );
 
   private isSpinnerVisible = new BehaviorSubject<boolean>(false);
   isSpinnerVisible$ = this.isSpinnerVisible.asObservable();
@@ -102,6 +111,10 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
   private readonly isTruEst_DEV_ImproveWBS_TakeoffPanel = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_DEV_ImproveWBS_TakeoffPanel
+  );
+
+  private readonly isUpdateFaultToleranceEnabled = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_DEV_FaultToleranceUpdate
   );
 
   selectedItemIds: string[] = [];
@@ -125,6 +138,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     private translocoService: TranslocoService,
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private assemblyTakeoffFacade: AssemblyTakeoffFacade,
+    private graphicalTakeoffFacade: GraphicalTakeoffFacade,
     private typicalsApi: TypicalsApi,
     private selectedItemsSignalService: SelectedItemsSignalService,
     private auditTrailGridColumnDefinition: TakeoffAuditTrailGridColumnDefinition,
@@ -321,6 +335,35 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
           }
         },
         visible: true,
+      },
+      {
+        ...defaultCustomButtonToolbarItem,
+        id: 'changeWorkBreakdowns',
+        disableItem$: this.selectedRows
+        .asObservable()
+        .pipe(
+          map((rows) => {
+            if (rows.length === 0) {
+              return true;
+            }
+            return false;
+          })
+        ),
+          tooltipText$:this.selectedRows.asObservable().pipe(
+            map((rows) => {
+              if(this.isTypicalsEnabled()) {
+                if (rows.some((row) => row.catalog === Catalog.Typical)) {
+                  return this.translocoService.translate('estimateTakeoffFeature.changeWorkBreakdowns.invalidSelectionTooltip');
+                }
+              }
+              if (rows.length === 0) {
+                return this.translocoService.translate('estimateTakeoffFeature.changeWorkBreakdowns.disabledTooltip');
+              }
+              return this.translocoService.translate('estimateTakeoffFeature.changeWorkBreakdowns.enabledTooltip');
+            })
+          ),
+        visible: this.isChangeWorkBreakdowns(),
+        imageSrc: 'assets//images/menu/icon-filter-list.svg',
       },
       {
         ...defaultCustomHtmlToolbarItem,
@@ -578,6 +621,15 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.estimateTakeoffFacade.editAssemblySuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
       this.refreshGrid();
     });
+
+    this.graphicalTakeoffFacade.updateTakeoffSuccess$
+      .pipe(
+        takeUntil(this.unsubscribe$),
+        filter(() => this.isUpdateFaultToleranceEnabled())
+      )
+      .subscribe(() => {
+        this.reloadGrid();
+      });
 
     combineLatest([this.stateService.isDeleteTakeoffSuccessfully$, this.stateService.deleteErrorInformation$])
       .pipe(

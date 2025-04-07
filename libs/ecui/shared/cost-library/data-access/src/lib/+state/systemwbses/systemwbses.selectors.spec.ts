@@ -8,7 +8,6 @@ describe('Systemwbses Selectors', () => {
   const getSystemwbsesId = it => it['id'];
 
   let storeState: SystemwbsesPartialState;
-  // tslint:disable-next-line: prefer-const
   let sampleWbses: WbsItemDto[];
 
   beforeEach(() => {

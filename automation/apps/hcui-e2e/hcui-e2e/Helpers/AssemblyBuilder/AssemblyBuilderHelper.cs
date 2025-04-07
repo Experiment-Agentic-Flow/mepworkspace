@@ -39,7 +39,7 @@ namespace hcui_e2e.Helpers.AssemblyBuilder
       _assemblyBuilderPage.SearchItem(itemName);
       _spinner.WaitForTinyBlueSpinnerToBeVisible();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _assemblyBuilderPage.SelectItemByCatalogNumber(_assemblyData[1].catalogNumber);
+      _assemblyBuilderPage.SelectItemByItemType(_assemblyData[1].itemType);
       _assemblyBuilderPage.ClickAddItem();
       _spinner.WaitForWhiteBlueSpinnerToBeVisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();

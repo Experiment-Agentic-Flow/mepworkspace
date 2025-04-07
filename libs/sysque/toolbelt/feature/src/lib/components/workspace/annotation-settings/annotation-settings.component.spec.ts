@@ -233,7 +233,7 @@ describe('AnnotationSettingsComponent', () => {
 
   it('should handleStorageEvent correctly for emplty value', () => {
     // Arrange
-    const event = new StorageEvent('storage', { key: 'applyDataResponse', newValue: '' });
+    const event = new StorageEvent('storage', { key: GlobalConstants.ApplyDataResponse, newValue: '' });
 
     // Act
     component.handleStorageEvent(event);
@@ -244,7 +244,7 @@ describe('AnnotationSettingsComponent', () => {
 
   it('should handleStorageEvent correctly for Success result', () => {
     // Arrange
-    const event = new StorageEvent('storage', { key: 'applyDataResponse', newValue: JSON.stringify(AnnotationSettingsReturnCodes.Success) });
+    const event = new StorageEvent('storage', { key: GlobalConstants.ApplyDataResponse, newValue: JSON.stringify(AnnotationSettingsReturnCodes.Success) });
     
     // Act
     component.handleStorageEvent(event);
@@ -255,7 +255,7 @@ describe('AnnotationSettingsComponent', () => {
 
   it('should handleStorageEvent correctly for NoSelection result', () => {
     // Arrange
-    const event = new StorageEvent('storage', { key: 'applyDataResponse', newValue: JSON.stringify(AnnotationSettingsReturnCodes.NoSelection) });
+    const event = new StorageEvent('storage', { key: GlobalConstants.ApplyDataResponse, newValue: JSON.stringify(AnnotationSettingsReturnCodes.NoSelection) });
     
     // Act
     component.handleStorageEvent(event);
@@ -266,7 +266,7 @@ describe('AnnotationSettingsComponent', () => {
 
   it('should handleStorageEvent correctly for UnlockedView result', () => {
     // Arrange
-    const event = new StorageEvent('storage', { key: 'applyDataResponse', newValue: JSON.stringify(AnnotationSettingsReturnCodes.UnlockedView) });
+    const event = new StorageEvent('storage', { key: GlobalConstants.ApplyDataResponse, newValue: JSON.stringify(AnnotationSettingsReturnCodes.UnlockedView) });
     
     // Act
     component.handleStorageEvent(event);
@@ -277,7 +277,7 @@ describe('AnnotationSettingsComponent', () => {
 
   it('should handleStorageEvent correctly for IncorrectFamilyTag result', () => {
     // Arrange
-    const event = new StorageEvent('storage', { key: 'applyDataResponse', newValue: JSON.stringify(AnnotationSettingsReturnCodes.IncorrectFamilyTag) });
+    const event = new StorageEvent('storage', { key: GlobalConstants.ApplyDataResponse, newValue: JSON.stringify(AnnotationSettingsReturnCodes.IncorrectFamilyTag) });
     
     // Act
     component.handleStorageEvent(event);
