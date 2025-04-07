@@ -12,7 +12,7 @@ import {
   ProductDetailsFile,
   ToastConfig,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { combineLatest, filter, Subject, takeUntil } from 'rxjs';
+import { combineLatest, filter, Observable, Subject, takeUntil } from 'rxjs';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
@@ -43,7 +43,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   hideRoutePopup: boolean;
   challenge: string;
   challengeUrl: string;
-  isAltchaStatusVisible: boolean;
+  isAltchaStatusVisible$: Observable<boolean>;
 
   popupConfig = {
     class: 'popup',
@@ -79,6 +79,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     this.subscribeToGuestTerms();
     this.subscribeToDownloading();
     this.challengeUrl = this.downloadService.getChallengeUrl();
+    this.isAltchaStatusVisible$ = this.altchaVerificationService.isAltchaStatusVisible;
   }
 
   closePopup(): void {
@@ -311,7 +312,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
 
   private verifyCaptcha(): void {
     const element = this.altchaWidget.nativeElement;
-    this.isAltchaStatusVisible = true;
+    this.altchaVerificationService.setIsAltchaStatusVisible(true);
     element.verify();
   }
 
