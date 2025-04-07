@@ -284,6 +284,7 @@ describe('DownloadsPopupComponent', () => {
     it('should initiate file download and trigger downloadFilesInit when hideRoutePopup is true and captcha verified', () => {
       const mockElement = {
         verify: jest.fn(),
+        reset: jest.fn(),
       };
 
       component.altchaWidget = {
@@ -307,11 +308,13 @@ describe('DownloadsPopupComponent', () => {
         screenType: DownloadScreenType.DownloadPopup,
       });
       expect(component.selectedFileId).toBeUndefined();
+      expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();
     });
 
     it('should open the popup when hideRoutePopup is false and captcha verified', () => {
       const mockElement = {
         verify: jest.fn(),
+        reset: jest.fn(),
       };
 
       component.altchaWidget = {
@@ -333,6 +336,7 @@ describe('DownloadsPopupComponent', () => {
       expect(component.selectedFileId).toBe('test-file-id');
       expect(component.challenge).toBe('payload');
       expect(switchPopupSpy).toHaveBeenCalledWith(true, PopupType.RouteFolder, DownloadScreenType.DownloadPopup);
+      expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();
     });
   });
 

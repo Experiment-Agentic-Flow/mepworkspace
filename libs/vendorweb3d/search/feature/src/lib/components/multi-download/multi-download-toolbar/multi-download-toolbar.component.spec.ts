@@ -242,6 +242,7 @@ describe('MultiDownloadToolbarComponent', () => {
     it('should show route folder popup if hideRoutePopup is false and captcha verified', async () => {
       const mockElement = {
         verify: jest.fn(),
+        reset: jest.fn(),
       };
 
       component.altchaWidget = {
@@ -253,7 +254,7 @@ describe('MultiDownloadToolbarComponent', () => {
       const mockEvent = new CustomEvent('altchaComplete', {
         detail: {
           state: 'verified',
-          payload: 'payload'
+          payload: 'payload',
         },
       });
 
@@ -271,11 +272,13 @@ describe('MultiDownloadToolbarComponent', () => {
 
       expect(component.isDownloadExpanded).toBe(false);
       expect(component.downloadOption).toBe(MultiDownloadOptions.ALL);
+      expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();
     });
 
     it('should start download if hideRoutePopup is true and captcha verified', async () => {
       const mockElement = {
         verify: jest.fn(),
+        reset: jest.fn(),
       };
 
       component.altchaWidget = {
@@ -336,11 +339,13 @@ describe('MultiDownloadToolbarComponent', () => {
       });
       expect(component.isDownloadExpanded).toBe(false);
       expect(component.downloadOption).toBe(MultiDownloadOptions.RFA);
+      expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();
     });
 
     it('should set filesCount based on downloadOption (ITM case)', async () => {
       const mockElement = {
         verify: jest.fn(),
+        reset: jest.fn(),
       };
 
       component.altchaWidget = {
@@ -360,11 +365,13 @@ describe('MultiDownloadToolbarComponent', () => {
       await component.download(ProductFileTypeEnum.ITM);
 
       expect(component.itmSelectedCount).toBe(5);
+      expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();
     });
 
     it('should set filesCount based on downloadOption (RFA case)', async () => {
       const mockElement = {
         verify: jest.fn(),
+        reset: jest.fn(),
       };
 
       component.altchaWidget = {
@@ -383,6 +390,7 @@ describe('MultiDownloadToolbarComponent', () => {
       await component.download(ProductFileTypeEnum.RFA);
 
       expect(component.rfaSelectedCount).toBe(10);
+      expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();
     });
   });
 
