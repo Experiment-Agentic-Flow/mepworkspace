@@ -4,12 +4,12 @@ import { Position } from 'devextreme/common';
 import { Observable } from 'rxjs';
 
 @Component({
-  selector: 'mep-results-grid-filter-panel', 
-  templateUrl: './results-grid-filter-panel.component.html',
-  styleUrl: './results-grid-filter-panel.component.scss',
+  selector: 'mep-results-grid-column-filter', 
+  templateUrl: './result-grid-column-filter.component.html',
+  styleUrl: './result-grid-column-filter.component.scss',
   standalone: false
 })
-export class ResultsGridFilterPanelComponent {  
+export class ResultsGridColumnFilterComponent {  
   @Input() visible: boolean = false;
   @Input() position: Position;
   @Input() filterCategories: Array<ResultFilterCategory> = [];

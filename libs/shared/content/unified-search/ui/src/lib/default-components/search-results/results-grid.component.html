@@ -52,7 +52,7 @@
   <mep-data-load-error></mep-data-load-error>
 </ng-template>
 
-<mep-results-grid-filter-panel
+<mep-results-grid-column-filter
   [(visible)]="showFilterPanel"
   [position]="filterPanelPosition"
   [filterKey]="filterKey"
@@ -60,5 +60,5 @@
   [selectedFilterCategories]="selectedFilterCategories"
   [resultFilterCategoriesLoading]="resultFilterCategoriesLoading"
   (resultFiltersApplied)="onResultFiltersApplied($event)"
-></mep-results-grid-filter-panel>
+></mep-results-grid-column-filter>
 

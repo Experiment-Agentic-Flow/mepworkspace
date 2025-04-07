@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { TakeoffAuditTrailMasterDetailFactoryComponent } from './results-grid-filter-panel.component';
+import { TakeoffAuditTrailMasterDetailFactoryComponent } from './result-grid-column-filter.component';
 import { By } from '@angular/platform-browser';
 import { MockComponent } from 'ng-mocks';
 import { TakeoffAuditTrailAssemblyDetailGridComponent } from '../takeoff-audit-trail-assembly-detail-grid/takeoff-audit-trail-assembly-detail-grid.component';

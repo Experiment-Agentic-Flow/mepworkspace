@@ -21,7 +21,7 @@ import { SearchFilterTreeComponent } from './default-components/search-filter-tr
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { DataLoadErrorComponent } from '@hcworkspace/shared/user-interface/error-templates';
-import { ResultsGridFilterPanelComponent } from './default-components/search-results/results-grid-filter-panel/results-grid-filter-panel.component';
+import { ResultsGridColumnFilterComponent } from './default-components/search-results/result-grid-column-filter/result-grid-column-filter.component';
 
 @NgModule({
   imports: [
@@ -65,7 +65,7 @@ import { ResultsGridFilterPanelComponent } from './default-components/search-res
     ResultFilterItemComponent,
     AppliedResultFilterComponent,
     SearchFilterTreeComponent,
-    ResultsGridFilterPanelComponent
+    ResultsGridColumnFilterComponent
   ],
 })
 export class SharedContentUnifiedSearchUiModule {}
