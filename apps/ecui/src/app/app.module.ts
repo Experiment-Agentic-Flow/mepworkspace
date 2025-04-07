@@ -10,7 +10,6 @@ import { metaReducers, reducers } from './+state/app.reducer';
 import { AppRoutingModule } from './app-routing.module';
 import { StateService as EcuiUiCommonStateServiceInterface, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { TwineLocComponent } from './TwineLocComponent';
 import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
 
 import { TranslocoModule, TranslocoService, getBrowserCultureLang, provideTransloco } from '@ngneat/transloco';
@@ -190,7 +189,7 @@ const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
 
 @NgModule({
-  declarations: [AppComponent, TwineLocComponent, AccessForbiddenComponent],
+  declarations: [AppComponent, AccessForbiddenComponent],
   providers: [
     // For now, Twine doesn't need AppSettingsStateService calls.
     // Since it is abstract class, I'm providing it as service here and returning empty value.
