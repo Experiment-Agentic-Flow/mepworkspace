@@ -10,6 +10,16 @@
     (searchValueChanged)="onSearchChange($event)"
     [displaySearchCancelButton]="true">
     <div class="filters-wrapper" subheader-content>
+      <mep-button   *ngIf="industrySwitcherVisible"
+                    #industrySwitcherBtn
+                    class="industry-switcher-button"
+                    [isToggleBtn]="false"
+                    [iconClass]="getIconClasses().mainIconClass"
+                    [active]="userHasSelected"
+                    [buttonText]="selectedIndustry"
+                    (click)="openSwitcherPopup()">
+                    <span [ngClass]="getIconClasses().chevronIconClass"></span>
+      </mep-button>
       <mep-button #filtersBtn
                   [isToggleBtn]="false"
                   [iconClass]="{'icon-filter-black': !totalFilters, 'icon-filter-white': !!totalFilters}"
@@ -100,6 +110,33 @@
         [isClearFiltersButtonEnabled]="isClearFiltersButtonEnabled"
         (loadProducts)="loadProducts()"
       ></mep-filters-popup-footer>
+    </div>
+  </mep-default-popup>
+</ng-container>
+
+<ng-container *ngIf="industryPopupVisible$ | async">
+  <mep-default-popup
+    [type]="PopupTypes.IndustrySwitcher"
+    [title]="'Select Industry'"
+    [buttonText]="selectedIndustry"
+    [showFooter]="true"
+    [extendFooter]="true"
+  >
+    <div popup-body>
+      <mep-industry-switcher-popup-content 
+        [selectedIndustry]="selectedIndustry" 
+        (industrySelected)="onIndustrySelected($event)"
+      >
+      </mep-industry-switcher-popup-content>
+    </div>
+    <div popup-footer>
+      <mep-default-popup-footer 
+        [primaryButtonText]="showResultsBtn + ' (' + ((totalItems$ | async) || 0) + ')'"  
+        [secondaryButtonText]="cancelBtn"  
+        (primaryButtonClick)="handleIndustryChange($event)" 
+        (secondaryButtonClick)="onCancelIndustrySwitcherPopup($event)"
+      >
+      </mep-default-popup-footer>
     </div>
   </mep-default-popup>
 </ng-container>
