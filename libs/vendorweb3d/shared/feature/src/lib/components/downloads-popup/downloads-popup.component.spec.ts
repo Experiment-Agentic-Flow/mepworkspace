@@ -19,7 +19,7 @@ import { DownloadsFilesComponent } from './downloads-files/downloads-files.compo
 import { DownloadsPopupActionsComponent } from './downloads-popup-actions/downloads-popup-actions.component';
 import { DownloadsPopupTitleComponent } from './downloads-popup-title/downloads-popup-title.component';
 import { DxButtonModule, DxDataGridModule, DxPopupModule, DxTabsModule, DxToastModule } from 'devextreme-angular';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, ElementRef } from '@angular/core';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
 import { Store } from '@ngrx/store';
 import { DownloadService, Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
@@ -267,11 +267,40 @@ describe('DownloadsPopupComponent', () => {
   });
 
   describe('initiate download', () => {
-    it('should initiate file download and trigger downloadFilesInit when hideRoutePopup is true', () => {
+    it('should verify captcha', async () => {
+      const mockElement = {
+        verify: jest.fn(),
+      };
+
+      component.altchaWidget = {
+        nativeElement: mockElement,
+      } as unknown as ElementRef;
+
+      component.initiateFileDownload();
+
+      expect(component.altchaWidget.nativeElement.verify).toHaveBeenCalled();
+    });
+
+    it('should initiate file download and trigger downloadFilesInit when hideRoutePopup is true and captcha verified', () => {
+      const mockElement = {
+        verify: jest.fn(),
+      };
+
+      component.altchaWidget = {
+        nativeElement: mockElement,
+      } as unknown as ElementRef;
+
+      const mockEvent = new CustomEvent('altchaComplete', {
+        detail: {
+          state: 'verified',
+        },
+      });
+
       const downloadFilesInitSpy = jest.spyOn(downloadFilesService.downloadFilesInit, 'next');
 
       popupControlService.hideRoutePopup.next(true);
       component.initiateFileDownload();
+      component.onAltchaComplete(mockEvent);
 
       expect(downloadFilesInitSpy).toHaveBeenCalledWith({
         initDownload: true,
@@ -280,13 +309,29 @@ describe('DownloadsPopupComponent', () => {
       expect(component.selectedFileId).toBeUndefined();
     });
 
-    it('should open the popup when hideRoutePopup is false', () => {
-      const switchPopupSpy = jest.spyOn(popupControlService, 'switchPopup');
+    it('should open the popup when hideRoutePopup is false and captcha verified', () => {
+      const mockElement = {
+        verify: jest.fn(),
+      };
 
+      component.altchaWidget = {
+        nativeElement: mockElement,
+      } as unknown as ElementRef;
+
+      const mockEvent = new CustomEvent('altchaComplete', {
+        detail: {
+          state: 'verified',
+          payload: 'payload',
+        },
+      });
+
+      const switchPopupSpy = jest.spyOn(popupControlService, 'switchPopup');
       popupControlService.hideRoutePopup.next(false);
       component.initiateFileDownload('test-file-id');
+      component.onAltchaComplete(mockEvent);
 
       expect(component.selectedFileId).toBe('test-file-id');
+      expect(component.challenge).toBe('payload');
       expect(switchPopupSpy).toHaveBeenCalledWith(true, PopupType.RouteFolder, DownloadScreenType.DownloadPopup);
     });
   });
