@@ -47,7 +47,7 @@ export class DownloadsFilesComponent {
   selectedFileId: number;
   altchaStatusConfig: AltchaStatusConfig = {
     top: '40px',
-    left: '520px',
+    left: '-55px',
     width: '110px',
     arrowPosition: 'top',
   };
