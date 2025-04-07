@@ -18,6 +18,7 @@ export class SxmobileQuickListFacade {
     protected store: Store<fromProjects.QuickListPartialState>,
     protected actions$: Actions
   ) {}
+  
   setActiveQuickList(activeQuickList: string): void {
     this.store.dispatch(QuickListActions.setActiveQuickList({ activeQuickList }));
   }
@@ -25,6 +26,7 @@ export class SxmobileQuickListFacade {
   resetActiveQuickList(): void {
     this.store.dispatch(QuickListActions.resetActiveQuickList());
   }
+
   addToQuickList(projectId: string, productItem: ProductItem) {
     this.store.dispatch(QuickListActions.addToQuickList({ projectId, productItem }));
   }
@@ -63,5 +65,9 @@ export class SxmobileQuickListFacade {
 
   updateRequisitionName(projectId: string, name: string) {
     this.store.dispatch(QuickListActions.updateRequisitionName({ projectId, name }));
+  }
+
+  setSearchText(searchText: string) {
+    this.store.dispatch(QuickListActions.setSearchText({ searchText }));
   }
 }

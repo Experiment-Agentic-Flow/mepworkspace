@@ -40,6 +40,9 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
   quickListName: string = '';
   maxRequisitionNameLength = 100;
 
+  searchString: string;
+  resetSearchField: boolean;
+
   get isSubmitDisabled(): boolean {
     return this.quickList.some((item) => item?.quantity <= 0);
   }
@@ -54,13 +57,26 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
     private customToastControlService: CustomToastControlService
   ) {}
 
+ onSearchClick(searchString: string): void {
+    this.searchString = searchString;
+
+    this.showSpinner = true;
+    this.quickListFacade.setSearchText(this.searchString);
+    // TODO: search ????
+    this.loadProducts();
+  }
+
+  loadProducts(): void {
+  
+  }
+
   navigateBack(): void {
     this.quickListFacade.resetActiveQuickList();
     this.location.back();
   }
 
-  goToProject(): void {
-    this.router.navigate([`/projects/${this.selectedProject.id}`]);
+  goToProjects(): void {
+    this.router.navigate(['/projects']);
   }
 
   ngOnInit() {
@@ -144,8 +160,9 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
     this.projectFacade.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((project) => {
       this.showSpinner = true;
 
-      if (project?.deliveryAddresses?.length > 0) {
-        this.selectedProject = project;
+      this.selectedProject = project;
+
+      if (project?.deliveryAddresses?.length > 0) { 
         this.form.get('deliverTo')?.setValue(project?.deliveryAddresses[0].id);
         this.deliveryAddresses = project?.deliveryAddresses;
 
