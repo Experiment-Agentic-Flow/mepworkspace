@@ -27,7 +27,7 @@ export class ProductPopupFilesComponent implements OnInit, OnDestroy {
   selectedFileId: number;
   altchaStatusConfig: AltchaStatusConfig = {
     top: '40px',
-    left: '390px',
+    left: '-60px',
     width: '110px',
     arrowPosition: 'top'
   };
