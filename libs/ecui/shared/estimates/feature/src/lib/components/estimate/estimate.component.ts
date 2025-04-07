@@ -25,7 +25,7 @@ import {
   EstimateItemsFacade,
 } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { filter, takeUntil } from 'rxjs/operators';
-import { Subject, forkJoin, Subscription } from 'rxjs';
+import { Subject, forkJoin, Subscription, Observable, of } from 'rxjs';
 import { FindCommandExecuter, SpreadsheetComponent } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import {
   GridOptionsPopupComponent, ContextMenu
@@ -201,6 +201,8 @@ import {
 import { CostItem } from '../../data/CostItem';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
+
+import { EstimateWbsItemsChange } from './estimate-wbsitems-change';
 
 export enum PtbItemNames {
   estimateInfo = "estimateInfo",
@@ -415,6 +417,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   isCanvasTabOpening = false;
   takeoffQuantityChange: TakeoffQuantityChange;
   estimateCommands: EstimateCommands;
+  estimateWbsItemsChange: EstimateWbsItemsChange;
 
   constructor(
     public router: Router,
@@ -550,18 +553,29 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     });
 
     this.wbsLoadSave.wbsItemUpdated$.pipe(takeUntil(this.unsubscribe)).subscribe(update => {
-      if (update)
-        this.wbsItemAddedUpdatedDeleted(update.wbsItem.wbsType.id, update.wbsItem.id, ChangeType.Update);
+      if (update) {
+        this.estimateWbsItemsChange.updateWbsItemInEstimate(this.estimate, update.wbsItem);
+        this.showSnackbar(this.translation.translate("wbs.itemRowHeader.wbsItemDeleteEstimateItemUpdateFailed"), SnackbarEntryMessageType.Error);
+
+        this.refreshOnWbsItemAddedUpdatedDeleted(update.wbsItem.wbsType.id, update.wbsItem.id, ChangeType.Update);
+      }
     });
 
     this.wbsLoadSave.wbsItemDeleted$.pipe(takeUntil(this.unsubscribe)).subscribe(deleted => {
-      if (deleted)
-        this.wbsItemAddedUpdatedDeleted(deleted.wbsTypeId, deleted.wbsItemId, ChangeType.Delete);
+      if (deleted) {
+        if ( ! this.estimateWbsItemsChange.deleteWbsItemFromEstimate(this.estimate, deleted.wbsItemId)) {
+          this.showSnackbar(this.translation.translate("wbs.itemRowHeader.wbsItemDeleteEstimateItemUpdateFailed"), SnackbarEntryMessageType.Error);
+        }
+
+        this.refreshOnWbsItemAddedUpdatedDeleted(deleted.wbsTypeId, deleted.wbsItemId, ChangeType.Delete);
+      }
     });
 
     this.wbsLoadSave.wbsItemCreated$.pipe(takeUntil(this.unsubscribe)).subscribe(createdWbsItem => {
-      if (createdWbsItem)
-        this.wbsItemAddedUpdatedDeleted(createdWbsItem.wbsType.id, createdWbsItem.id, ChangeType.Add);
+      if (createdWbsItem) {
+        this.estimateWbsItemsChange.addWbsItemToEstimate(this.estimate, createdWbsItem);
+        this.refreshOnWbsItemAddedUpdatedDeleted(createdWbsItem.wbsType.id, createdWbsItem.id, ChangeType.Add);
+      }
     });    
 
     
@@ -1114,6 +1128,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   ngOnInit() {
+    this.estimateWbsItemsChange = new EstimateWbsItemsChange(this.estimateDataAccess, this.changeHelper);
+
     this.costLibraryFacade.allCostlibraries$.pipe(takeUntil(this.unsubscribe)).subscribe((costLibraries) => {
       this.costLibraries = costLibraries
         .filter((costLibrary) => costLibrary.isOnline === true)
@@ -2698,15 +2714,15 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.onOpenSidePanel();
   }
 
-  onEditWbsItems(data: { wbsHierarchyOrWbsTypeId: string; caller: string }) {
-    this.displayWbsItemsEditPane(data.wbsHierarchyOrWbsTypeId, data.caller);
+  onEditWbsItems(data: { wbsTypeId: string; caller: string }) {
+    this.displayWbsItemsEditPane(data.wbsTypeId, data.caller);
   }
 
-  displayWbsItemsEditPane(wbsHierarchyOrWbsTypeId: string, caller: string) {
+  displayWbsItemsEditPane(wbsTypeId: string, caller: string) {
     const wbsHierarchy = this.estimate.wbsHierarchies.firstOrDefault(
       (wh) =>
-        wh.id === wbsHierarchyOrWbsTypeId ||
-        wh.wbsTypes.any((wt) => wt.id === wbsHierarchyOrWbsTypeId)
+        wh.id === wbsTypeId ||
+        wh.wbsTypes.any((wt) => wt.id === wbsTypeId)
     );
 
     this.editingWbsInEstimateWbsHierarchyId = wbsHierarchy?.id;
@@ -2804,7 +2820,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   // works with wbsHierarchyId or any of the member wbsTypeIds
-  wbsItemAddedUpdatedDeleted(wbsTypeId: string, wbsItemId: string, changeType: ChangeType) {
+  refreshOnWbsItemAddedUpdatedDeleted(wbsTypeId: string, wbsItemId: string, changeType: ChangeType) {
     const wbsHierarchy = this.estimate.wbsHierarchies.firstOrDefault(
       (wh) =>
         wh.id === wbsTypeId || wh.wbsTypes.any((wt) => wt.id === wbsTypeId)
@@ -3495,5 +3511,19 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     if (!this.estimateHasChildWindow(this.estimate.id)) {
       this.estimatesFacade.openingCanvasTab(true);
     }
+  }
+
+  queryWbsItemsInUse = (ids: string[]) => {
+    return this.queryWbsItemsInUseInEstimate(this.estimate, ids);
+  }
+
+  queryWbsItemsInUseInEstimate(estimate: Estimate, ids: string[]): Observable<boolean> {
+    let inUse = ids.any((id) => { 
+      const wbsItem = estimate.wbsItems.getById(id);
+      const inUse = wbsItem != undefined && estimate.estimateItems.any((ei) => ei.wbsItemsByCode[wbsItem.wbsType.code] === wbsItem);
+      return inUse;
+    });
+
+    return of(inUse);
   }
 }

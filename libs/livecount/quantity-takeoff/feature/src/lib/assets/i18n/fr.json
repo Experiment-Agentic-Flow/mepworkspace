@@ -74,6 +74,7 @@
     "unassigned": "Non attribué"
   },
   "columnOptions": "Options de colonne",
+  "managePropertiesColumnsTooltip": "Options de propriété et de colonne",
   "downloadTakeoffData": {
     "tooltip": "Télécharger les données de relevé de quantité",
     "label": "Takeoff Items"
