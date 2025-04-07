@@ -45,6 +45,7 @@ export class CableFacade {
   hasDetailsValidationErrorsSignal = this.store.selectSignal(CableSelectors.selectHasDetailsValidationErrors);
   hasConnectionValidationErrorsSignal = this.store.selectSignal(CableSelectors.selectHasConnectionValidationErrors);
   hasGroupingValidationErrorsSignal = this.store.selectSignal(CableSelectors.selectHasGroupingValidationErrors);
+  hasCpcValidationErrorsSignal = this.store.selectSignal(CableSelectors.selectHasCpcValidationErrors);
 
   applyEnabled$ = this.store.pipe(select(CableSelectors.isApplyEnabled));
   applying$ = this.store.pipe(select(CableSelectors.isApplying));
@@ -298,6 +299,13 @@ export class CableFacade {
     this.store.dispatch(
       CableActions.validityChecked({ 
         isValid: isValid, validationSection: 'Grouping', validationGroup: validationGroup, controlName: controlName })
+    );
+  }
+
+  updateCpcValidationErrors(isValid: boolean, validationGroup:string, controlName: string): void {
+    this.store.dispatch(
+      CableActions.validityChecked({ 
+        isValid: isValid, validationSection: 'CPC', validationGroup: validationGroup, controlName: controlName })
     );
   }
 
