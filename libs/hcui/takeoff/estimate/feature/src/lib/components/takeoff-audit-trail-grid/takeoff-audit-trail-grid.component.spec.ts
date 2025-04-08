@@ -4033,4 +4033,115 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
     expect(component.reloadGrid).not.toHaveBeenCalled();
   });
+
+  describe('change Work Breakdowns toolbar button', () => {
+    [
+      {
+        selection: [],
+        expectedDisabled: true,
+        state: 'it contains no selection'
+      },
+      {
+        selection: [{ catalog: Catalog.Assemblies }],
+        expectedDisabled: false,
+        state: 'selection contains assemblies'
+      },
+      {
+        selection: [{ catalog: Catalog.Typical }, { catalog: Catalog.Assemblies }],
+        expectedDisabled: false,
+        state: 'selection contains a typical'
+      },
+    ].forEach((testcase) => {
+      it(`should be ${testcase.expectedDisabled ? 'disabled' : 'enabled'} when ${testcase.state}`, () => {
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+          if (arg === 'TruEst_DEV_ChangeWorkBreakdowns') {
+            return signal(true);
+          }
+          return signal(true);
+        });
+
+        initComponent();
+
+        const changeWorkBreakdownsButton = component.gridOptions.toolbarOptions.items.find(
+          (x) => x.id === 'changeWorkBreakdowns'
+        );
+        let buttonIsDisabled: boolean | undefined;
+
+        changeWorkBreakdownsButton.disableItem$.subscribe((disabled) => (buttonIsDisabled = disabled));
+
+        component.gridOptions.onSelectionChanged(<any>{
+          selectedRowsData: testcase.selection,
+        });
+        fixture.detectChanges();
+        expect(buttonIsDisabled).toBe(testcase.expectedDisabled)
+      });
+    });
+
+    [
+      {
+        selectedRowsData: [{ catalog: Catalog.Assemblies }],
+        tooltip: 'estimateTakeoffFeature.changeWorkBreakdowns.enabledTooltip',
+        state: 'selection contains assemblies'
+      },
+      {
+        selectedRowsData: [{ catalog: Catalog.Typical }],
+        tooltip: 'estimateTakeoffFeature.changeWorkBreakdowns.invalidSelectionTooltip',
+        state: 'selection contains a typical'
+      },
+      {
+        selectedRowsData: [],
+        tooltip: 'estimateTakeoffFeature.changeWorkBreakdowns.disabledTooltip',
+        state: 'it contains no selection'
+      },
+    ].forEach((testcase) => {  it(`should provide a translated tooltip text when ${testcase.state}`, () => {
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+          if (arg === 'TruEst_DEV_ChangeWorkBreakdowns') {
+            return signal(true);
+          }
+          return signal(true);
+        });
+
+        initComponent();
+
+        const translateService = TestBed.inject(TranslocoService);
+        const translateSpy = jest.spyOn(translateService, 'translate');
+        const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'changeWorkBreakdowns');
+        item.tooltipText$.subscribe();
+
+        component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: testcase.selectedRowsData });
+
+        fixture.detectChanges();
+
+        expect(translateSpy).toHaveBeenCalledWith(testcase.tooltip);
+      });
+    });
+
+    [
+      {
+        isChangeWorkBreakdownsEnabled: true,
+        expectedVisibility: true,
+      },
+      {
+        isChangeWorkBreakdownsEnabled: false,
+        expectedVisibility: false,
+      },
+    ].forEach((testcase) => {
+      it(`should be ${testcase.expectedVisibility ? 'visible' : 'hidden'} when the feature flag is ${
+        testcase.isChangeWorkBreakdownsEnabled ? 'enabled' : 'disabled'
+      }`, () => {
+        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
+          if (arg === 'TruEst_DEV_ChangeWorkBreakdowns') {
+            return signal(testcase.isChangeWorkBreakdownsEnabled);
+          }
+          return signal(true);
+        });
+
+        initComponent();
+
+        const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'changeWorkBreakdowns');
+        expect(item.visible).toBe(testcase.expectedVisibility);
+      });
+    });
+  });
+
 });

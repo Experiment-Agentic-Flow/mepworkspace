@@ -1,5 +1,5 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { DEFAULT_IMAGE, ProductDetailsFile, ProductFileTypeEnum } from '@hcworkspace/vendorweb3d/shared/model';
+import { AltchaStatusConfig, DEFAULT_IMAGE, ProductDetailsFile, ProductFileTypeEnum } from '@hcworkspace/vendorweb3d/shared/model';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { Subject, takeUntil } from 'rxjs';
 import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
@@ -17,12 +17,20 @@ export class ProductPopupFilesComponent implements OnInit, OnDestroy {
     this.dataSource = value;
   }
   @Input() hasExtendedAccess: boolean;
+  @Input() isAltchaStatusVisible: boolean;
   @Output() download: EventEmitter<string> = new EventEmitter<string>();
   @Output() add: EventEmitter<number> = new EventEmitter<number>();
 
   dataSource: ProductDetailsFile[];
   icon: string;
   productFilesImageLoadStateMap = {};
+  selectedFileId: number;
+  altchaStatusConfig: AltchaStatusConfig = {
+    top: '40px',
+    left: '-60px',
+    width: '110px',
+    arrowPosition: 'top'
+  };
 
   readonly fileTypeIconsMap = {
     [ProductFileTypeEnum.ITM]: '/assets/images/icons/itm-file-type-icon.svg',
@@ -49,6 +57,7 @@ export class ProductPopupFilesComponent implements OnInit, OnDestroy {
   }
 
   onLoad(event) {
+    this.selectedFileId = event.data.id;
     this.download.emit(event.data.id);
   }
 

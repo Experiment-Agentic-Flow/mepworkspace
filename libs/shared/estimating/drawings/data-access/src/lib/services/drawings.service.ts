@@ -62,6 +62,12 @@ export class DrawingsService {
     ]);
   }
 
+  updateDrawingNumberText(drawingId: string, newNumberText: string) {
+    return this.httpClient.patch(`${this.drawingsBaseUri}/drawing/${drawingId}`, [
+      { op: 'replace', path: '/numberText', value: newNumberText },
+    ]);
+  }
+
   updateDrawingMatrix(drawingId: string, transformMatrix: TransformMatrix) {
     return this.httpClient.patch(`${this.drawingsBaseUri}/drawing/${drawingId}`, [
       { op: 'replace', path: '/transformMatrix', value: transformMatrix },
@@ -79,7 +85,7 @@ export class DrawingsService {
       { op: 'replace', path: '/isScaleDetectionVerified', value: isScaleDetectionVerified },
     ]);
   }
-  
+
   getDrawingsWithAnnotations(estimateId: string) {
     return this.httpClient.get(this.annotationsBaseUri + '/annotations/drawinghasannotations/' + estimateId);
   }

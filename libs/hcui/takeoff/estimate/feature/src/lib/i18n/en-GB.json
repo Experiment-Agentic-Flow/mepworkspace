@@ -154,5 +154,10 @@
     "drawing": "Drawing",
     "explanationText" : "Specify the new values or make no changes to retain the original values.",
     "duplicationFailure": "Failed to duplicate items"
+  },
+  "changeWorkBreakdowns": {
+    "disabledTooltip": "To change work breakdowns, select a row",
+    "enabledTooltip": "Change work breakdowns",
+    "invalidSelectionTooltip": "Your selection contains typicals. It is not possible to use this function on typicals."
   }
 }

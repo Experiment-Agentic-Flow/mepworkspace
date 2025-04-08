@@ -57,6 +57,8 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   disableDeleteDrawing$ = new BehaviorSubject(true);
   newDrawingName: string;
   oldDrawingName: string;
+  newDrawingNumberText: string;
+  oldDrawingNumberText: string;
   newDrawingVersionText: string;
   oldDrawingVersionText: string;
   scalesMenuData;
@@ -557,6 +559,9 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     if (updatePropertyName === 'name') {
       this.newDrawingName = event.newData[updatePropertyName];
       this.oldDrawingName = event.oldData[updatePropertyName];
+    } else if (updatePropertyName === 'numberText') {
+      this.newDrawingNumberText = event.newData[updatePropertyName];
+      this.oldDrawingNumberText = event.oldData[updatePropertyName];
     } else if (updatePropertyName === 'versionText') {
       this.newDrawingVersionText = event.newData[updatePropertyName];
       this.oldDrawingVersionText = event.oldData[updatePropertyName];
@@ -568,6 +573,10 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       this.drawingsFacade.editDrawingName(event.data.id, this.newDrawingName, this.oldDrawingName);
       this.newDrawingName = undefined;
       this.oldDrawingName = undefined;
+    } else if (this.newDrawingNumberText != this.oldDrawingNumberText) {
+      this.drawingsFacade.editDrawingNumberText(event.data.id, this.newDrawingNumberText, this.oldDrawingNumberText);
+      this.newDrawingNumberText = undefined;
+      this.oldDrawingNumberText = undefined;
     } else if (this.newDrawingVersionText != this.oldDrawingVersionText) {
       this.drawingsFacade.editDrawingVersionText(event.data.id, this.newDrawingVersionText, this.oldDrawingVersionText);
       this.newDrawingVersionText = undefined;
