@@ -411,7 +411,7 @@ describe('ItemLibraryGridColumnDefinition', () => {
       const column = getColumn(laborHours);
       expect(column).toEqual(
         expect.objectContaining({
-          cellTemplate: 'precisionThreeCell',
+          cellTemplate: 'mepLaborCustomTooltipCell',
         })
       );
     });
@@ -496,11 +496,11 @@ describe('ItemLibraryGridColumnDefinition', () => {
         );
       });
 
-      it(`should display numbers in the cell as 3dp when not editing for ${testCase.column}`, () => {
+      it(`${testCase.column} should have mepLaborCustomTooltipCell cell template `, () => {
         const column = getColumn(testCase.column);
         expect(column).toEqual(
           expect.objectContaining({
-            cellTemplate: 'precisionThreeCell',
+            cellTemplate: 'mepLaborCustomTooltipCell',
           })
         );
       });

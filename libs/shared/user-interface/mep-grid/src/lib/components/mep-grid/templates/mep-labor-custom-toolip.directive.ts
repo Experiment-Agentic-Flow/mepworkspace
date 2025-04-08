@@ -5,6 +5,7 @@ import { LaborDecimalConversion } from '@hcworkspace/shared/utilities/labor';
   selector: '[mepLaborCustomTooltip]'
 })
 export class MEPLaborCustomTooltipDirective implements OnInit, OnChanges {
+  private PROPERTY_NOT_FOUND = 'Property not found';
   private element = inject(ElementRef);
   private laborDecimalConversion = inject(LaborDecimalConversion);
 
@@ -24,7 +25,7 @@ export class MEPLaborCustomTooltipDirective implements OnInit, OnChanges {
     if (this.laborValue() == null) return;
 
     const laborValue = parseFloat(this.laborValue());
-    if (laborValue == 0) {
+    if (laborValue == 0 || !this.laborUnitPath() || !this.rowData()) {
       this.element.nativeElement.setAttribute('title', laborValue.toFixed(3));
       return;
     }
@@ -34,19 +35,19 @@ export class MEPLaborCustomTooltipDirective implements OnInit, OnChanges {
     if (this.laborUnitPath() && this.rowData()) {
       laborUnit = this.getValueFromPath(this.rowData(), this.laborUnitPath());
     }
-    if (!laborUnit) {
+    if (laborUnit === this.PROPERTY_NOT_FOUND) {
       this.element.nativeElement.setAttribute('title', laborValue.toFixed(3));
       return;
     }
 
-    const tooltipText = this.laborDecimalConversion.getLaborCustomToolTip(laborValue, laborUnit);
+    const tooltipText = this.laborDecimalConversion.getLaborCustomToolTip(laborValue, laborUnit ?? 1);
     this.element.nativeElement.setAttribute('title', tooltipText);
   }
 
   // Helper method to get a value from a nested object path (e.g., "itemProps.laborQuantity")
   private getValueFromPath(rowDataObject: any, path: string): any {
     return path.split('.').reduce((obj, splitPathPart) => {
-      return obj ? obj[splitPathPart] : null;
+      return (obj && obj.hasOwnProperty(splitPathPart)) ? obj[splitPathPart] : this.PROPERTY_NOT_FOUND;
     }, rowDataObject);
   }
 }

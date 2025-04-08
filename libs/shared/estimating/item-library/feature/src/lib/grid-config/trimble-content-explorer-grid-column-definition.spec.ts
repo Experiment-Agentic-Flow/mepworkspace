@@ -173,9 +173,9 @@ describe('TrimbleContentExplorerGridColumnDefinition', () => {
       expect(column.allowEditing).toBeTruthy();
     });
 
-    it('should show values with 3 decimals', () => {
+    it('should have mepLaborCustomTooltipCell cell template', () => {
       const column = getColumnForTest(descriptionField);
-      expect(column.cellTemplate).toEqual('precisionThreeCell');
+      expect(column.cellTemplate).toEqual('mepLaborCustomTooltipCell');
     });
 
     it('should be number', () => {

@@ -27,7 +27,7 @@ describe('ColumnFactory', () => {
         }),
       ],
       providers: [
-        ColumnFactory, 
+        ColumnFactory,
         { provide: TRANSLOCO_SCOPE, useFactory: () => scopes },
         { provide: FeatureFlagsApi, useValue: featureFlagsApiStub },
       ],
@@ -66,7 +66,7 @@ describe('ColumnFactory', () => {
     },
     {
       dataField: 'laborHours',
-      cellTemplate: 'precisionThreeCell',
+      cellTemplate: 'mepLaborCustomTooltipCell',
       caption: 'f',
     },
     {
@@ -102,15 +102,15 @@ describe('ColumnFactory', () => {
     jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((arg) => {
       if (arg === 'TruEst_DEV_FilterTopazResults') {
         return signal(true);
-      }   
-      return signal(false);   
+      }
+      return signal(false);
     });
     const subject = TestBed.inject(ColumnFactory);
     let columns: MEPColumnOptions[];
 
     // Act
     subject.getColumns().subscribe((result) => (columns = result));
-    
+
     // Assert
     const manufacturerColumn = columns.find((c) => c.dataField === 'manufacturerName');
     expect(manufacturerColumn.allowFiltering).toEqual(true);
