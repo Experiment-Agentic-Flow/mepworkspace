@@ -2272,7 +2272,8 @@
     "noItemSelectedMessage": "No Estimate Item is selected in the Estimate spreadsheet",
     "addItemOrAssemblyButton": "+ Add an Item or Assembly",
     "cantLinkAnnotationTitle": "Cannot link an annotation",
-    "cantLinkAnnotationDescription": "Invalid annotation choosen to link variable"
+    "cantLinkAnnotationDescription": "The selected annotation cannot be linked to the selected variable.",
+    "cantLinkAnnotationDescriptionUnitMismatch": "The selected annotation does not have a \"{{annotationUnitTypeName}}\" property, so it cannot be linked to a variable with a unit of \"{{unit}}\"."
   },
 
   "httpStatus": {
