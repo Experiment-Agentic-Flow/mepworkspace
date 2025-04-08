@@ -120,15 +120,19 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
 
   onAltchaComplete(event: CustomEvent): void {
     this.altchaVerificationService.setStatus(event?.detail?.state);
-    const element = this.altchaWidget.nativeElement;
-    element.reset();
-    if (event?.detail?.state === AltchaState.VERIFIED) {
+    const eventState = event?.detail?.state;
+    if (eventState === AltchaState.VERIFIED) {
       this.challenge = event.detail.payload;
       if (!this.hideRoutePopup) {
         this.showRouteFolderPopup();
       } else {
         this.triggerFileDownload();
       }
+    }
+
+    if(eventState === AltchaState.VERIFIED || eventState === AltchaState.UNVERIFIED) {
+      const element = this.altchaWidget.nativeElement;
+      element.reset();
     }
   }
 
