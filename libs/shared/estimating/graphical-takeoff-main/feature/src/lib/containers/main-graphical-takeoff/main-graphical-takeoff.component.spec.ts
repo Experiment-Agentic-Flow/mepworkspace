@@ -402,6 +402,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       openLayerSelector: { description: 'openLayerSelector' } as KeyboardShortcutData,
       openStyleSelector: { description: 'openStyleSelector' } as KeyboardShortcutData,
       toggleAddersAndElevations: { description: 'toggleAddersAndElevations' } as KeyboardShortcutData,
+      manualRenameDrawing: { description: 'manualRenameDrawing' } as KeyboardShortcutData,
     });
     jest
       .spyOn(keyboardShortcutConfig, 'combineKeyboardShortcuts')
@@ -1980,6 +1981,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         keyboardShortcutConfig.nextSelectedDrawing,
         keyboardShortcutConfig.openLayerSelector,
         keyboardShortcutConfig.openStyleSelector,
+        keyboardShortcutConfig.manualRenameDrawing,
         keyboardShortcutConfig.toggleAddersAndElevations,
       ]);
     });

@@ -312,6 +312,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         result.push(this.keyboardShortcutConfig.nextSelectedDrawing);
         result.push(this.keyboardShortcutConfig.openLayerSelector);
         result.push(this.keyboardShortcutConfig.openStyleSelector);
+        result.push(this.keyboardShortcutConfig.manualRenameDrawing);
 
         if (enableAddersAndElevations) {
           result.push(this.keyboardShortcutConfig.toggleAddersAndElevations);
