@@ -19,7 +19,7 @@ import { ToastControlService } from '../../services/toast-control/toast-control.
 import {
   Vendorweb3dDownloadFilesFacade,
   Vendorweb3dGuestTermsFacade,
-  DownloadService
+  DownloadService,
 } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { GuestTermsService } from '../../services/guest-terms/guest-terms.service';
 import { AltchaVerificationService } from '../../services/altcha-verification/altcha-verification.service';
@@ -132,12 +132,16 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   }
 
   onAltchaComplete(event: CustomEvent): void {
-    const element = this.altchaWidget.nativeElement;
-    element.reset();
     this.altchaVerificationService.setStatus(event?.detail?.state);
+    const eventState = event?.detail?.state;
     if (event?.detail?.state === AltchaState.VERIFIED) {
       this.challenge = event.detail.payload;
       this.hideRoutePopupResolver(this.hideRoutePopup);
+    }
+
+    if (eventState === AltchaState.VERIFIED || eventState === AltchaState.UNVERIFIED) {
+      const element = this.altchaWidget.nativeElement;
+      element.reset();
     }
   }
 
