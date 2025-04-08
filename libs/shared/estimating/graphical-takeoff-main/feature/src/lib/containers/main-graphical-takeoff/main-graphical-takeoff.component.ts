@@ -433,7 +433,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         filter((takeoffId) => Boolean(takeoffId))
       )
       .subscribe((takeoffId) => {
-        this.sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds([takeoffId]);
+        this.sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds({ takeoffIds: [takeoffId] });
       });
 
     this.defaultUserSettings = this.getDefaultUserSettings();
