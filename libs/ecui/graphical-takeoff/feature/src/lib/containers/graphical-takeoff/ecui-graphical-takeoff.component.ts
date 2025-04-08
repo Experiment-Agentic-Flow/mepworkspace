@@ -1,5 +1,5 @@
 import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
+import { EstimateItem } from 'libs/ecui/shared/estimates/model/src/lib/models/estimate-item'; // TODO: get the @hcworkspace working
 import { UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { BaseModalData, BsSimpleModalComponent, TitleBarService } from '@hcworkspace/ecui/ui-common';
 import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
@@ -27,8 +27,11 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   @ViewChild('annotationCantLinkModal') annotationCantLinkModal: BsSimpleModalComponent;
   @ViewChild('noAddedItemVisible') noAddedItemVisible: BsSimpleModalComponent;
-  @Input() unitByCodeRepository = new RepositoryByKey<UnitWithCode>('code');
-  @Input() selectedEstimateItem: EstimateItem;
+
+  // NOTE: No Inputs/Outputs - this component is invoked by the router
+
+  unitByCodeRepository = new RepositoryByKey<UnitWithCode>('code');
+  selectedEstimateItem: EstimateItem;
 
   constructor(
     private annotationsApi: AnnotationsApi,
@@ -96,29 +99,12 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   multiWindowServiceMessageHandler(value: Message) {
     if (value.event === 'estimateItemSelected') {
-      const estimateDto = value.data as { estimateId: string; childItems: { estimateId: string }[] };
-      this.selectedEstimateItem = this.getEstimateItemFromDto(estimateDto);
+      this.selectedEstimateItem = value.data as EstimateItem
       this.stateService.selectEstimateItem(this.selectedEstimateItem);
       this.sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds([this.selectedEstimateItem.takeoffId], true);
     } else if (value.event === 'estimateItemAddedNotVisible') {
       this.showNoAddedItemVisibleModal(this.noAddedItemVisible);
     }
-  }
-
-  getEstimateItemFromDto(estimateItemDto: { estimateId: string; childItems: { estimateId: string }[] }): EstimateItem {
-    const estimateItem = new EstimateItem(estimateItemDto.estimateId, '');
-    estimateItem.fromDto(estimateItemDto);
-
-    if (estimateItemDto.childItems && Array.isArray(estimateItemDto.childItems)) {
-      estimateItem.childItems = [];
-      estimateItemDto.childItems.forEach((child) => {
-        const childEstimateItem = new EstimateItem(child.estimateId, '');
-        childEstimateItem.fromDto(child);
-        estimateItem.childItems.push(childEstimateItem);
-      });
-    }
-
-    return estimateItem;
   }
 
   onToggleSpinner(value: boolean) {

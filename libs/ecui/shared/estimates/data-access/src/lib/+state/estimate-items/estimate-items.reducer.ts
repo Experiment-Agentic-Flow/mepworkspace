@@ -1,4 +1,5 @@
-import { EstimateItem } from './estimate-items.facade';
+
+import { EstimateItem } from 'libs/ecui/shared/estimates/model/src/lib/models/estimate-item'; // TODO: get the @hcworkspace working
 import { EstimateError } from '../../models/model';
 import { EstimateItemsAction, EstimateItemsActionTypes } from './estimate-items.actions';
 

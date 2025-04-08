@@ -1,0 +1,21 @@
+{
+  "name": "ecui-shared-estimates-model",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/ecui/shared/estimates/model/src",
+  "prefix": "twineworkspace",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": ["libs/ecui/shared/estimates/model/**/*.ts", "libs/ecui/shared/estimates/model/**/*.html"]
+      }
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:ecui-shared", "type:model"]
+}
