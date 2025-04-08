@@ -62,7 +62,8 @@
     "workBreakdown": "Gliederung",
     "drawing": "Zeichnung",
     "noDrawing": "Keine Zeichnung",
-    "origin": "Ursprung"
+    "origin": "Ursprung",
+    "blank" : "(Blank)"
   },
   "deleteItem": {
     "successDelete": "{{itemDescription}} wurde erfolgreich aus Ihrer Offerte gelöscht",

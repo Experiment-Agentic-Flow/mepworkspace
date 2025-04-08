@@ -412,12 +412,14 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         { id: '3', nodeName: 'tag3', forestId: '485', treeId: '4587-1312-3123-', quantity: 0 },
       ];
       const expectedWorkBreakdown2Tags = [
-        { id: '1', nodeName: 'tag1', forestId: '485', treeId: '1232-1312-3123-4587', quantity: 0 },
-        { id: '2', nodeName: 'tag2', forestId: '485', treeId: '1232-1312-3123-4587', quantity: 0 },
+        { nodeKey: -1, nodeValue: 'caption' },
+        { nodeKey: 'tag1', nodeValue: 'tag1' },
+        { nodeKey: 'tag2', nodeValue: 'tag2' },
       ];
       const expectedWorkBreakdown3Tags = [
-        { id: '5', nodeName: 'tag5', forestId: '485', treeId: '4587-1312-3123-', quantity: 0 },
-        { id: '3', nodeName: 'tag3', forestId: '485', treeId: '4587-1312-3123-', quantity: 0 },
+        { nodeKey: -1, nodeValue: 'caption' },
+        { nodeKey: 'tag5', nodeValue: 'tag5' },
+        { nodeKey: 'tag3', nodeValue: 'tag3' },
       ];
       hcuiWbsApi.wbsNodesList = signal(tagsList);
 
@@ -437,8 +439,8 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           allowFiltering: true,
           lookup: {
             dataSource: expectedWorkBreakdown2Tags,
-            valueExpr: 'nodeName',
-            displayExpr: 'nodeName',
+            valueExpr: 'nodeKey',
+            displayExpr: 'nodeValue',
           },
         },
         {
@@ -456,8 +458,8 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           allowFiltering: true,
           lookup: {
             dataSource: expectedWorkBreakdown3Tags,
-            valueExpr: 'nodeName',
-            displayExpr: 'nodeName',
+            valueExpr: 'nodeKey',
+            displayExpr: 'nodeValue',
           },
         },
       ];
@@ -471,6 +473,44 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         Object.keys(column).forEach((key) => {
           expect(definitions.workBreakdownExtendedColumns[index][key]).toEqual(expectedColumns[index][key]);
         });
+      });
+    });
+    describe('WorkBreakdown calculateFilterExpression', () => {
+      it('should return filter expression for null when filterValue is -1 (Blank)', () => {
+        const wbsTreeList: WorkBreakdownTree[] = [
+          <WorkBreakdownTree>{
+            id: '1232-1312-3123-4587',
+            name: 'WorkBreakdown2',
+          },
+          <WorkBreakdownTree>{
+            id: '4587-1312-3123-',
+            name: 'WorkBreakdown3',
+          },
+        ];
+        hcuiEstimatesApi.estimateWbsTreeList = signal(wbsTreeList);
+        const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+
+        const filterExpression = definitions.workBreakdownExtendedColumns[0].calculateFilterExpression(-1, "=", 'workBreakdown2');
+        expect(filterExpression).toEqual(['workBreakdown2', '=', null]);
+      });
+
+      it('should return filter expression  with filterValue when filterValue is not -1 (Blank)', () => {
+        const wbsTreeList: WorkBreakdownTree[] = [
+          <WorkBreakdownTree>{
+            id: '1232-1312-3123-4587',
+            name: 'WorkBreakdown2',
+          },
+          <WorkBreakdownTree>{
+            id: '4587-1312-3123-',
+            name: 'WorkBreakdown3',
+          },
+        ];
+        hcuiEstimatesApi.estimateWbsTreeList = signal(wbsTreeList);
+        const definitions = TestBed.inject(TakeoffAuditTrailGridColumnDefinition);
+
+        const filterExpression = definitions.workBreakdownExtendedColumns[0].calculateFilterExpression('Tag1', "=", 'workBreakdown2');
+
+        expect(filterExpression).toEqual(['workBreakdown2', '=', 'Tag1']);
       });
     });
   });
@@ -494,14 +534,18 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
         { id: '5', nodeName: 'tag5', forestId: '485', treeId: '4587-1312-3123-', quantity: 0 },
         { id: '2', nodeName: 'tag2', forestId: '485', treeId: '1232-1312-3123-4587', quantity: 0 },
         { id: '3', nodeName: 'tag3', forestId: '485', treeId: '4587-1312-3123-', quantity: 0 },
+
       ];
       const expectedWorkBreakdown2Tags = [
-        { id: '1', nodeName: 'tag1', forestId: '485', treeId: '1232-1312-3123-4587', quantity: 0 },
-        { id: '2', nodeName: 'tag2', forestId: '485', treeId: '1232-1312-3123-4587', quantity: 0 },
+        { nodeKey: -1, nodeValue: 'caption' },
+        { nodeKey: 'tag1', nodeValue: 'tag1' },
+        { nodeKey: 'tag2', nodeValue: 'tag2' },
+
       ];
       const expectedWorkBreakdown3Tags = [
-        { id: '5', nodeName: 'tag5', forestId: '485', treeId: '4587-1312-3123-', quantity: 0 },
-        { id: '3', nodeName: 'tag3', forestId: '485', treeId: '4587-1312-3123-', quantity: 0 },
+        { nodeKey: -1, nodeValue: 'caption' },
+        { nodeKey: 'tag5', nodeValue: 'tag5' },
+        { nodeKey: 'tag3', nodeValue: 'tag3' },
       ];
       hcuiWbsApi.wbsNodesList = signal(tagsList);
 
@@ -521,8 +565,8 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           allowFiltering: true,
           lookup: {
             dataSource: expectedWorkBreakdown2Tags,
-            valueExpr: 'nodeName',
-            displayExpr: 'nodeName',
+            valueExpr: 'nodeKey',
+            displayExpr: 'nodeValue',
           },
         },
         {
@@ -540,8 +584,8 @@ describe('TakeoffAuditTrailGridColumnDefinition', () => {
           allowFiltering: true,
           lookup: {
             dataSource: expectedWorkBreakdown3Tags,
-            valueExpr: 'nodeName',
-            displayExpr: 'nodeName',
+            valueExpr: 'nodeKey',
+            displayExpr: 'nodeValue',
           },
         },
       ];
