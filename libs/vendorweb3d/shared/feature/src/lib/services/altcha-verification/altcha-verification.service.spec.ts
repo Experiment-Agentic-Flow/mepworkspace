@@ -23,13 +23,25 @@ describe('AltchaVerificationService', () => {
     });
   });
 
-  it('should update status correctly', () => {
-    const newState: AltchaState = AltchaState.VERIFIED;
+  it('should initialize altchaStatusVisibility with default values', () => {
+    service.altchaStatusVisibility.subscribe((visibility) => {
+      expect(visibility).toEqual({
+        isVisible: false,
+        screenType: '',
+      });
+    });
+  });
 
-    service.setStatus(newState);
+  it('should update altchaStatusVisibility correctly', () => {
+    const mockVisibility = {
+      isVisible: true,
+      screenType: 'ProductView',
+    };
 
-    service.status.subscribe((state) => {
-      expect(state).toBe(newState);
+    service.setAltchaStatusVisibility(mockVisibility.isVisible, mockVisibility.screenType);
+
+    service.altchaStatusVisibility.subscribe((visibility) => {
+      expect(visibility).toEqual(mockVisibility);
     });
   });
 });
