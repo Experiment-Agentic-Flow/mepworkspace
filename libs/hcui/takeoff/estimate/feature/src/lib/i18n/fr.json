@@ -74,7 +74,8 @@
     "workBreakdown": "Subdivision",
     "drawing": "Dessin",
     "noDrawing": "Aucun dessin",
-    "origin": "Origine"
+    "origin": "Origine",
+    "blank" : "(Vide)"
   },
   "deleteItem": {
     "successDelete": "{{itemDescription}} a bien été supprimé de votre offre",

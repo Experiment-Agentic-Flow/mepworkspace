@@ -217,6 +217,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
 
     this.gridOptions.selection.showRowSelector = true;
     this.gridOptions.showSelectedItemsCount = true;
+    this.gridOptions.syncLookupFilterValues = false,
 
     this.gridOptions.onContentReady = (event) => {
       this.addNoDataText(event);
