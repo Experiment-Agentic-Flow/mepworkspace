@@ -21,7 +21,9 @@ namespace hcui_e2e.Pages.WBS
     private By _byManageWbsButton = By.Id("manageWbsButton");
     private By _byNewWbsRowInputBox = By.CssSelector("#manageExtendedWbsSlider .dx-texteditor-input");
     private By _bySelectComboBoxOnDupplicatePanel = By.CssSelector(".scroll-host > div > div:nth-of-type(1)");
-    private By _bySelectWbsComboBox = By.CssSelector(".dx-dropdowneditor-icon");
+    private By _bySelectWbsComboBox = By.CssSelector("[data-test-field='WorkBreakdown4']");
+    private By _bySelectWbsAreaCombobox = By.CssSelector("[data-test-field='WorkBreakdown4']");
+    private By _bySelectWbsPhaseCombobox = By.CssSelector("[data-test-field='WorkBreakdown3']");
     private By _byWbsDropDownOnDuplicatePanel = By.XPath("//mep-wbs-select//mep-wbs-tag-select[1]//span[@class='ng-arrow-wrapper']");
     private By _byWbsName = By.Id("manageExtendedWbsDisplaytemplate");
     public void ClickAddWBSIcon() => ActionsHelper.Click(_byAddWbsIcon);
@@ -42,7 +44,7 @@ namespace hcui_e2e.Pages.WBS
       }
     }
 
-    public void ClickTagNameFromComboBox(string wbsTagName) => ActionsHelper.ClickOnEqualText(By.CssSelector("div[title=\"" + wbsTagName + "\"]"), wbsTagName);
+    public void ClickTagNameFromComboBox(string wbsTagName) => ActionsHelper.ClickOnEqualText(By.CssSelector($"[data-test-field='{wbsTagName}']"), wbsTagName);
 
     public void ClickWbsDropDownList()
     {
@@ -53,6 +55,18 @@ namespace hcui_e2e.Pages.WBS
       catch
       {
         ActionsHelper.Click(_bySelectWbsComboBox);
+      }
+    }
+
+    public void ClickWbsPhaseDropDownList()
+    {
+      try
+      {
+        ActionsHelper.Click(_bySelectWbsPhaseCombobox);
+      }
+      catch
+      {
+        ActionsHelper.Click(_bySelectWbsPhaseCombobox);
       }
     }
 
@@ -92,7 +106,8 @@ namespace hcui_e2e.Pages.WBS
     public bool IsEmptyAddWbsTagDisplayed() => ActionsHelper.IsElementDisplayed(_byEmptyAddWbsTag, Times.FIVE_SECONDS);
 
     public bool IsWbsComboBoxDisplayed() => ActionsHelper.IsElementDisplayed(_bySelectWbsComboBox, Times.FIVE_SECONDS);
-
+    public bool IsWbsAreaComboBoxDisplayed() => ActionsHelper.IsElementDisplayed(_bySelectWbsAreaCombobox, Times.FIVE_SECONDS);
+    public bool IsWbsPhaseComboBoxDisplayed() => ActionsHelper.IsElementDisplayed(_bySelectWbsPhaseCombobox, Times.FIVE_SECONDS);
     public bool IsWbsNameDisplayed() => ActionsHelper.IsElementDisplayed(_byWbsName, Times.THREE_SECONDS);
 
     public bool IsWbsNameEnabled() => ActionsHelper.IsElementEnabled(_byWbsName, Times.THREE_SECONDS);
@@ -114,6 +129,7 @@ namespace hcui_e2e.Pages.WBS
     public void WaitForWbsDropDownListDuplicatePanelToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byWbsDropDownOnDuplicatePanel);
 
     public void WaitForWbsDropDownListToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_bySelectWbsComboBox);
+    public void WaitForWbsPhaseDropDownToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_bySelectWbsPhaseCombobox);
     #endregion By locators
   }
 }
