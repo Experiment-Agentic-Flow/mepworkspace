@@ -3156,7 +3156,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     } else if (!this.emptyRowSelected && this.estimate) {
       this.sendMultiWindowMessage("emptyItemSelected", this.estimate);
       localStorage.setItem("emptyItemSelected", "true");
-      localStorage.setItem("estimate", JSON.stringify(this.estimate));
+      localStorage.setItem("estimate", JSON.stringify({ id: this.estimate.id, name: this.estimate.name}));
       this.emptyRowSelected = true;
     }
     this.takeoffCalculatorEstimateItem = estimateItem;

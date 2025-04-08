@@ -1,4 +1,4 @@
-import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/data-access';
+import { EstimateItem } from 'libs/ecui/shared/estimates/model/src/lib/models/estimate-item'; // TODO: get the @hcworkspace working
 import {
   AnnotationGroup,
   AnnotationGroupSaveObject,

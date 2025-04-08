@@ -1,6 +1,7 @@
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { Estimate, EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
+import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
+import { EstimateItem } from 'libs/ecui/shared/estimates/model/src/lib/models/estimate-item'; // TODO: get the @hcworkspace working
 import {
   AddEstimateItemFromTakeoffCalculator,
   AnnotationsChange,
@@ -60,7 +61,6 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
   variableKey = 'variable';
   showAddItemScreen: boolean;
   parentTabId: string;
-  estimateItemsList: EstimateItem[];
   addEstimateTakeoffItem: AddEstimateTakeoffItem;
   estimateItemAddInProgress = false;
   selectedAnnotationGroup: AnnotationGroup;
@@ -80,9 +80,9 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
     private multiWindowService: MultiWindowService
   ) {}
 
-  setSelectedEstimateItem(value: EstimateItem) {
-    this.selectedEstimateItem = value;
-    this.passesByNumber = value ? value.passesByNumber : {};
+  setSelectedEstimateItem(estimateItem) {
+    this.selectedEstimateItem = estimateItem;
+    this.passesByNumber = estimateItem ? estimateItem.passesByNumber : {};
   }
 
   ngOnInit() {
@@ -104,11 +104,12 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
 
     this.multiWindowService.onMessage().subscribe((value: Message) => {
       if (value.event === 'estimateItemSelected') {
+        const estimateItem = value.data as EstimateItem;
         this.keepAnnotationSelected = false;
         this.parentTabId = value.senderId;
 
-        if (this.estimateHasChildWindow(value.data?.estimateId)) {
-          this.setParentTabId(value.data?.estimateId);
+        if (this.estimateHasChildWindow(estimateItem?.estimateId)) {
+          this.setParentTabId(estimateItem?.estimateId);
         }
       }
       if (value.event === 'emptyItemSelected') {
