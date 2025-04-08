@@ -8,7 +8,7 @@ import { ConvertOptionsComponent } from './convert-options.component';
 import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
 import { ConvertOptions } from '../../../models/convert-options-info';
 import { SysqueAlertComponent } from '../.././../../../../../shared/ui/src/lib/components/sysque-alert/sysque-alert.component';
-import { DxButtonModule } from 'devextreme-angular';
+import { DxButtonComponent } from 'devextreme-angular';
 import { ConvertSystemInfo } from '../../../models/convert-system-info';
 import { ConvertOptionReturnCodes } from '../../../models/place-coupling-return-codes';
 import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
@@ -20,7 +20,7 @@ import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.
 import { CommonModule } from '@angular/common';
 import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
 import { MatRadioModule } from '@angular/material/radio';
-import { MockModule } from 'ng-mocks';
+import { MockComponent } from 'ng-mocks';
 import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
 
 describe('ConvertOptionsComponent', () => {
@@ -78,10 +78,9 @@ describe('ConvertOptionsComponent', () => {
     } as unknown as jest.Mocked<AcrylicSurfaceService>;
 
     await TestBed.configureTestingModule({
-      declarations: [ConvertOptionsComponent, SysqueAlertComponent],
+      declarations: [ConvertOptionsComponent, SysqueAlertComponent, MockComponent(DxButtonComponent)],
       imports: [
         CommonModule,
-        MockModule(DxButtonModule),
         SysqueFrameModule,
         AlertModule,
         MatRadioModule

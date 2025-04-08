@@ -51,12 +51,7 @@ export abstract class ProtectivedeviceSingleBaseComponent implements OnInit {
 
         if (!this._projectId || !this._ownerId || !this._locationId) { return; }
 
-        if (this.navigationService.action === NavigationServiceAction.Select) {
-            this.protectivedeviceFacade.handleNavigationAction(this._projectId, this._ownerId, this._locationId);
-        }
-        else {
-            this.protectivedeviceFacade.getCombinationOptions(this._projectId, this._ownerId, this._locationId);
-        }
+        this.protectivedeviceFacade.handleNavigationAction(this._projectId, this._ownerId, this._locationId);
     }
 
     haveProtectiveDeviceCombo(): boolean {

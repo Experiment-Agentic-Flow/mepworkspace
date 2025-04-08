@@ -18,21 +18,16 @@ import { SysquePopupConfig } from '../../models/sysque-popup-config';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { SysQueContextMenuComponent } from '../../../../../../shared/ui/src/lib/components/sysque-context-menu/sysque-context-menu.component';
-import { TabDescription } from '../../../../../data-access/src/lib/domain/tab-description';
 import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/image-description-type';
 import { PastedItemsInfo } from '../../models/pasted-items-info';
 import { SysQueStateService } from '../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
 import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
-import { SystemInfo } from '../../../../../data-access/src/lib/domain/system-info';
 import { CommonModule } from '@angular/common';
-import { SelectSystemModule } from '../select-system';
-import { SysqueContextMenuModule } from '../../../../../../shared/ui/src/lib/components/sysque-context-menu';
-import { SelectCategoryModule } from '../select-category';
-import { CategoryScopeModule } from '../category-scope';
-import { DxContextMenuComponent, DxContextMenuModule } from 'devextreme-angular';
-import { ManageBtnModule } from '../manage-btn';
-import { RootPathSelectorModule } from '../root-path-selector';
-import { MockModule } from 'ng-mocks';
+import { SelectCategoryComponent } from '../select-category';
+import { DxContextMenuComponent } from 'devextreme-angular';
+import { ManageBtnComponent } from '../manage-btn';
+import { RootPathSelectorComponent } from '../root-path-selector';
+import { MockComponent } from 'ng-mocks';
 
 describe('AddFittingPanelFrameComponent', () => {
   let component: AddFittingPanelFrameComponent;
@@ -198,16 +193,19 @@ describe('AddFittingPanelFrameComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [AddFittingPanelFrameComponent, SelectSystemComponent, CategoryScopeComponent],
+      declarations: [
+        AddFittingPanelFrameComponent, 
+        SelectSystemComponent, 
+        CategoryScopeComponent,
+        MockComponent(SelectSystemComponent),
+        MockComponent(SysQueContextMenuComponent),
+        MockComponent(SelectCategoryComponent),
+        MockComponent(CategoryScopeComponent),
+        MockComponent(DxContextMenuComponent),
+        MockComponent(ManageBtnComponent),
+        MockComponent(RootPathSelectorComponent)],
       imports: [
-        CommonModule,
-        MockModule(SelectSystemModule),
-        MockModule(SysqueContextMenuModule),
-        MockModule(SelectCategoryModule),
-        MockModule(CategoryScopeModule),
-        MockModule(DxContextMenuModule),
-        MockModule(ManageBtnModule),
-        MockModule(RootPathSelectorModule)
+        CommonModule
       ],
       providers: [
         { provide: ADD_FITTING_PANEL_FRAME_FACADE_TOKEN, useValue: mockFacade },

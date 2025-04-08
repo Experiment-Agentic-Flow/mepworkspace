@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MultiDownloadToolbarComponent } from './multi-download-toolbar.component';
-import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { DownloadService, Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { DownloadFilesService, PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
 import { BehaviorSubject, of, Subject } from 'rxjs';
@@ -15,9 +15,11 @@ import {
   ProductFileTypeEnum,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { MultiDownloadOptions } from '@hcworkspace/vendorweb3d/search/model';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, ElementRef } from '@angular/core';
 import { DxDropDownBoxModule } from 'devextreme-angular';
 import { MockModule } from 'ng-mocks';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { CONTENT_BASE_URI } from '@hcworkspace/vendorweb3d/shared/tokens';
 
 describe('MultiDownloadToolbarComponent', () => {
   let component: MultiDownloadToolbarComponent;
@@ -54,12 +56,14 @@ describe('MultiDownloadToolbarComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [MultiDownloadToolbarComponent],
-      imports: [MockModule(DxDropDownBoxModule)],
+      imports: [MockModule(DxDropDownBoxModule), HttpClientTestingModule],
       providers: [
         { provide: Vendorweb3dDownloadFilesFacade, useValue: mockDownloadFilesFacade },
         { provide: Vendorweb3dSearchFacade, useValue: mockSearchFacade },
         { provide: PopupControlService, useValue: mockPopupControlService },
         { provide: DownloadFilesService, useValue: mockFileDownloadService },
+        { provide: CONTENT_BASE_URI, useFactory: () => 'https://cloud.dev.api.trimblecloud.com' },
+        DownloadService,
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -191,13 +195,16 @@ describe('MultiDownloadToolbarComponent', () => {
 
   it('should call initDownloadFiles when downloadFilesInit emits true', () => {
     component.downloadOption = MultiDownloadOptions.ITM;
+    component.challenge = 'ejbbgebuebneibpwoekb';
+    const challenge = 'ejbbgebuebneibpwoekb';
 
     component.ngOnInit();
     downloadFilesService.downloadFilesInit.next({ screenType: DownloadScreenType.ProductView, initDownload: true });
 
     expect(downloadFilesService.initDownloadFiles).toHaveBeenCalledWith(
       [{ productId: 1, id: '1itm', fileType: 'itm', fileName: 'ABB', image: '' }],
-      DownloadScreenType.ProductView
+      DownloadScreenType.ProductView,
+      challenge
     );
   });
 
@@ -217,19 +224,73 @@ describe('MultiDownloadToolbarComponent', () => {
   });
 
   describe('download', () => {
-    it('should show route folder popup if hideRoutePopup is false', async () => {
+    it('should verify captcha', async () => {
+      const mockElement = {
+        verify: jest.fn(),
+      };
+
+      component.altchaWidget = {
+        nativeElement: mockElement,
+      } as unknown as ElementRef;
+
+      await component.download(MultiDownloadOptions.ALL);
+      expect(component.isDownloadExpanded).toBe(false);
+      expect(component.downloadOption).toBe(MultiDownloadOptions.ALL);
+      expect(component.altchaWidget.nativeElement.verify).toHaveBeenCalled();
+    });
+
+    it('should show route folder popup if hideRoutePopup is false and captcha verified', async () => {
+      const mockElement = {
+        verify: jest.fn(),
+        reset: jest.fn(),
+      };
+
+      component.altchaWidget = {
+        nativeElement: mockElement,
+      } as unknown as ElementRef;
+
       popupService.hideRoutePopup = new BehaviorSubject<boolean>(false);
+
+      const mockEvent = new CustomEvent('altchaComplete', {
+        detail: {
+          state: 'verified',
+          payload: 'payload',
+        },
+      });
+
       const showRouteFolderPopupSpy = jest.spyOn(
         component as unknown as { showRouteFolderPopup: () => void },
         'showRouteFolderPopup'
       );
+
+      component.onAltchaComplete(mockEvent);
       await component.download(MultiDownloadOptions.ALL);
+
+      expect(component.challenge).toBe('payload');
+
+      expect(showRouteFolderPopupSpy).toHaveBeenCalled();
+
       expect(component.isDownloadExpanded).toBe(false);
       expect(component.downloadOption).toBe(MultiDownloadOptions.ALL);
-      expect(showRouteFolderPopupSpy).toHaveBeenCalled();
+      expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();
     });
 
-    it('should start download if hideRoutePopup is true', async () => {
+    it('should start download if hideRoutePopup is true and captcha verified', async () => {
+      const mockElement = {
+        verify: jest.fn(),
+        reset: jest.fn(),
+      };
+
+      component.altchaWidget = {
+        nativeElement: mockElement,
+      } as unknown as ElementRef;
+
+      const mockEvent = new CustomEvent('altchaComplete', {
+        detail: {
+          state: 'verified',
+        },
+      });
+
       component.hideRoutePopup = true;
 
       const downloadFilesInit = jest.spyOn(downloadFilesService.downloadFilesInit, 'next');
@@ -267,6 +328,7 @@ describe('MultiDownloadToolbarComponent', () => {
         },
       ];
 
+      component.onAltchaComplete(mockEvent);
       await component.download(MultiDownloadOptions.RFA);
 
       downloadFilesService.downloadFilesInit.next({ screenType: DownloadScreenType.ProductView, initDownload: true });
@@ -277,24 +339,58 @@ describe('MultiDownloadToolbarComponent', () => {
       });
       expect(component.isDownloadExpanded).toBe(false);
       expect(component.downloadOption).toBe(MultiDownloadOptions.RFA);
+      expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();
     });
 
     it('should set filesCount based on downloadOption (ITM case)', async () => {
+      const mockElement = {
+        verify: jest.fn(),
+        reset: jest.fn(),
+      };
+
+      component.altchaWidget = {
+        nativeElement: mockElement,
+      } as unknown as ElementRef;
+
+      const mockEvent = new CustomEvent('altchaComplete', {
+        detail: {
+          state: 'verified',
+        },
+      });
+
       component.itmSelectedCount = 5;
       component.rfaSelectedCount = 10;
 
+      component.onAltchaComplete(mockEvent);
       await component.download(ProductFileTypeEnum.ITM);
 
       expect(component.itmSelectedCount).toBe(5);
+      expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();
     });
 
     it('should set filesCount based on downloadOption (RFA case)', async () => {
+      const mockElement = {
+        verify: jest.fn(),
+        reset: jest.fn(),
+      };
+
+      component.altchaWidget = {
+        nativeElement: mockElement,
+      } as unknown as ElementRef;
+
+      const mockEvent = new CustomEvent('altchaComplete', {
+        detail: {
+          state: 'verified',
+        },
+      });
       component.itmSelectedCount = 5;
       component.rfaSelectedCount = 10;
 
+      component.onAltchaComplete(mockEvent);
       await component.download(ProductFileTypeEnum.RFA);
 
       expect(component.rfaSelectedCount).toBe(10);
+      expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();
     });
   });
 
