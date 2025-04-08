@@ -20,6 +20,7 @@ import { StateService } from '../../application-services/state.service';
 import { ToolbarButtonData, ToolbarButtonsComponent } from '../toolbar-buttons/toolbar-buttons.component';
 import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config';
 import { MainGraphicalTakeoffToolbarComponent } from './main-graphical-takeoff-toolbar.component';
+import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 describe('MainGraphicalTakeoffToolbarComponent', () => {
   let component: MainGraphicalTakeoffToolbarComponent;
@@ -30,6 +31,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
   let drawingsApi: DrawingsApi;
   let scalesService: ScalesService;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
   let stateService: StateService;
   let toolbarButtonsConfig: ToolbarButtonsConfig;
 
@@ -77,8 +79,6 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     stateService = MockService(StateService, {
       setActiveLayer: jest.fn(),
       setActiveStyle: jest.fn(),
-      enableAreaTool$: of(false),
-      enableDebugTool$: of(false),
     });
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
@@ -107,6 +107,11 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
       },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
+
+    sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
+      areaTool: signal(false),
+      debugPanel: signal(false),
+    });
 
     toolbarButtonsConfig = MockService(ToolbarButtonsConfig, {
       rectangularWorkspace: {
@@ -332,6 +337,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
         { provide: ToolbarButtonsConfig, useValue: toolbarButtonsConfig },
         { provide: ScalesService, useValue: scalesService },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
         { provide: StateService, useValue: stateService },
       ],
     }).compileComponents();
@@ -511,7 +517,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
 
   describe('takeoffButtonsDataSource', () => {
     it('should add areaTakeoff button to the beginning of the dataSource if enableAreaTool is true', () => {
-      stateService.enableAreaTool$ = of(true);
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'areaTool').mockImplementation(signal(true));
 
       createComponent();
 
@@ -535,7 +541,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     });
 
     it('should not add areaTakeoff button to the beginning of the dataSource if enableAreaTool is false', () => {
-      stateService.enableAreaTool$ = of(false);
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'areaTool').mockImplementation(signal(false));
 
       createComponent();
 
@@ -559,7 +565,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
 
   describe('debugButtonsDataSource', () => {
     it('should add debug button to the dataSource if enableDebugTool is true', () => {
-      stateService.enableDebugTool$ = of(true);
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'debugPanel').mockImplementation(signal(true));
 
       createComponent();
 
@@ -567,7 +573,7 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     });
 
     it('should not add debug button to the dataSource if enableDebugTool is false', () => {
-      stateService.enableDebugTool$ = of(false);
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'areaTool').mockImplementation(signal(false));
 
       createComponent();
 

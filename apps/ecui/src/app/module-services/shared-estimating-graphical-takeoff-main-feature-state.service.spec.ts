@@ -22,8 +22,8 @@ describe('SharedEstimatingGraphicalTakeoffMainFeatureStateService', () => {
           canvasHeight: 100,
           polarSettings: {
             polarCountEnabled: false,
-            angleInterval: 45
-          }
+            angleInterval: 45,
+          },
         },
       }),
     });
@@ -67,36 +67,22 @@ describe('SharedEstimatingGraphicalTakeoffMainFeatureStateService', () => {
     expect(emits[0].canvasHeight).toEqual(100);
   });
 
-  describe('enableAddersElevation$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        environment.features.addersElevation = false;
-        const featureFlagsApiStub = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
-        featureFlagsApiStub.featureFlagData$ = hot('a', { a: { TruEst_LC_AddersElevation: value } });
+  it('should ensureCanvasSettings', () => {
+    const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffMainFeatureStateService);
+    let canvasSettingsResult: CanvasSettings;
+    canvasSettingsResult = subject.ensureCanvasSettings(undefined);
+    expect(canvasSettingsResult).toBeDefined();
+    expect(canvasSettingsResult.polarSettings).toBeDefined();
 
-        const service = TestBed.inject(SharedEstimatingGraphicalTakeoffMainFeatureStateService);
+    let emptySettings = {} as CanvasSettings;
+    canvasSettingsResult = subject.ensureCanvasSettings(emptySettings);
+    expect(canvasSettingsResult).toBeDefined();
+    expect(canvasSettingsResult.polarSettings).toBeDefined();
 
-        expect(service.enableAddersElevation$).toBeObservable(hot('a', { a: value }));
-      })
-    );
+    let settings = defaultData.canvasSettings;
+    canvasSettingsResult = subject.ensureCanvasSettings(settings);
+    expect(canvasSettingsResult).toBeDefined();
+    expect(canvasSettingsResult.polarSettings).toBeDefined();
+    expect(canvasSettingsResult).toEqual(settings);
   });
-
-    it('should ensureCanvasSettings', () => {
-      const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffMainFeatureStateService);
-      let canvasSettingsResult: CanvasSettings;
-      canvasSettingsResult = subject.ensureCanvasSettings(undefined);
-      expect(canvasSettingsResult).toBeDefined();
-      expect(canvasSettingsResult.polarSettings).toBeDefined();
-      
-      let emptySettings = {} as CanvasSettings;
-      canvasSettingsResult = subject.ensureCanvasSettings(emptySettings);
-      expect(canvasSettingsResult).toBeDefined();
-      expect(canvasSettingsResult.polarSettings).toBeDefined();
-  
-      let settings = defaultData.canvasSettings;
-      canvasSettingsResult = subject.ensureCanvasSettings(settings);
-      expect(canvasSettingsResult).toBeDefined();
-      expect(canvasSettingsResult.polarSettings).toBeDefined();
-      expect(canvasSettingsResult).toEqual(settings);
-    });  
 });

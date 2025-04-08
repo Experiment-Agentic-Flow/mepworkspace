@@ -1,8 +1,9 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { DownloadFilesService } from '../../services/download-files/download-files.service';
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import {
   ActionType,
+  AltchaState,
   DownloadFilesData,
   DownloadScreenType,
   DownloadState,
@@ -11,23 +12,26 @@ import {
   ProductDetailsFile,
   ToastConfig,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { combineLatest, filter, Subject, takeUntil } from 'rxjs';
+import { combineLatest, filter, Observable, Subject, takeUntil } from 'rxjs';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
 import {
   Vendorweb3dDownloadFilesFacade,
   Vendorweb3dGuestTermsFacade,
+  DownloadService,
 } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { GuestTermsService } from '../../services/guest-terms/guest-terms.service';
+import { AltchaVerificationService } from '../../services/altcha-verification/altcha-verification.service';
 
 @Component({
   selector: 'mep-product-popup',
   templateUrl: './product-popup.component.html',
   styleUrl: './product-popup.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class ProductPopupComponent implements OnInit, OnDestroy {
+  @ViewChild('altchaWidget') altchaWidget: ElementRef;
   private readonly unsubscribe$ = new Subject<void>();
   productDetails: ProductDetails;
   productFilesList: ProductDetailsFile[] = [];
@@ -37,6 +41,9 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   toastConfig: ToastConfig;
   downloading: boolean;
   hideRoutePopup: boolean;
+  challenge: string;
+  challengeUrl: string;
+  isAltchaStatusVisible$: Observable<boolean>;
 
   popupConfig = {
     class: 'popup',
@@ -59,7 +66,9 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     private toastControlService: ToastControlService,
     private guestTermsFacade: Vendorweb3dGuestTermsFacade,
     private guestTermsService: GuestTermsService,
-    private licenseFacade: LicenseFacade
+    private licenseFacade: LicenseFacade,
+    private downloadService: DownloadService,
+    private altchaVerificationService: AltchaVerificationService
   ) {}
 
   ngOnInit(): void {
@@ -69,6 +78,8 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     this.subscribeToHideRoutePopup();
     this.subscribeToGuestTerms();
     this.subscribeToDownloading();
+    this.challengeUrl = this.downloadService.getChallengeUrl();
+    this.isAltchaStatusVisible$ = this.altchaVerificationService.isAltchaStatusVisible;
   }
 
   closePopup(): void {
@@ -94,7 +105,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
         this.guestTermsService.setTermsPopupType(PopupType.Product);
         this.popupService.switchPopup(true, PopupType.Guest);
       } else {
-        this.hideRoutePopupResolver(this.hideRoutePopup);
+        this.verifyCaptcha();
       }
     });
   }
@@ -118,6 +129,20 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
 
   showToastNotificationChange(showToastNotification: boolean): void {
     this.showToastNotification = showToastNotification;
+  }
+
+  onAltchaComplete(event: CustomEvent): void {
+    this.altchaVerificationService.setStatus(event?.detail?.state);
+    const eventState = event?.detail?.state;
+    if (event?.detail?.state === AltchaState.VERIFIED) {
+      this.challenge = event.detail.payload;
+      this.hideRoutePopupResolver(this.hideRoutePopup);
+    }
+
+    if (eventState === AltchaState.VERIFIED || eventState === AltchaState.UNVERIFIED) {
+      const element = this.altchaWidget.nativeElement;
+      element.reset();
+    }
   }
 
   private checkUserAccess(): void {
@@ -151,7 +176,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([termsPopupType, guestTermsComplete]) => {
         if (guestTermsComplete && termsPopupType === PopupType.Product) {
-          this.hideRoutePopupResolver(this.hideRoutePopup);
+          this.verifyCaptcha();
         }
       });
   }
@@ -222,7 +247,11 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
       )
       .subscribe((downloadInitState) => {
         if (downloadInitState.initDownload) {
-          this.fileDownloadService.initDownloadFiles(this.getFilesToDownload(), DownloadScreenType.ProductPopup);
+          this.fileDownloadService.initDownloadFiles(
+            this.getFilesToDownload(),
+            DownloadScreenType.ProductPopup,
+            this.challenge
+          );
         }
       });
 
@@ -285,6 +314,12 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
       .subscribe((downloadState: DownloadState) => {
         this.downloading = downloadState.isDownloading;
       });
+  }
+
+  private verifyCaptcha(): void {
+    const element = this.altchaWidget.nativeElement;
+    this.altchaVerificationService.setIsAltchaStatusVisible(true);
+    element.verify();
   }
 
   ngOnDestroy(): void {

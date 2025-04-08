@@ -21,12 +21,11 @@ import { ImageDescriptionType } from '../../../../../../shared/ui/src/lib/enums/
 import { PastedItemsInfo } from '../../models/pasted-items-info';
 import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy-paste/sysque-copy-paste.service';
 import { CommonModule } from '@angular/common';
-import { AddFittingTabModule } from '../add-fitting-tab/add-fitting-tab.module';
-import { ResultContainerModule } from '../result-container';
-import { AddFittingPanelFrameModule } from '../add-fitting-panel-frame';
-import { DxButtonModule } from 'devextreme-angular';
-import { MockModule } from 'ng-mocks';
-import { AlertModule } from '../../../../../../shared/ui/src/lib/components/alert';
+import { ResultContainerComponent } from '../result-container';
+import { DxButtonComponent } from 'devextreme-angular';
+import { MockComponent } from 'ng-mocks';
+import { AlertComponent } from '../../../../../../shared/ui/src/lib/components/alert';
+import { AddFittingTabComponent } from '../add-fitting-tab/add-fitting-tab.component';
 
 describe('AddFittingPopupComponent', () => {
   let component: AddFittingModeComponent;
@@ -126,14 +125,16 @@ describe('AddFittingPopupComponent', () => {
     } as unknown as FittingTreeViewComponent;
 
     await TestBed.configureTestingModule({
-      declarations: [AddFittingModeComponent],
+      declarations: [
+        AddFittingModeComponent,
+        MockComponent(AddFittingTabComponent),
+        MockComponent(ResultContainerComponent),
+        MockComponent(AddFittingPanelFrameComponent),
+        MockComponent(AlertComponent),
+        MockComponent(DxButtonComponent)
+      ],
       imports: [
-        CommonModule,
-        MockModule(AddFittingTabModule),
-        MockModule(ResultContainerModule),
-        MockModule(AddFittingPanelFrameModule),
-        MockModule(AlertModule),
-        MockModule(DxButtonModule)
+        CommonModule
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [

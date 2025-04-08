@@ -82,6 +82,7 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
             _graphicalTakeoffPage.MoveSplitGutterIcon();
             _assertHelper.AssertDuplicatedRowsMatchOriginals(new List<int> { 2 }, new List<int> { 0 });
             _assertHelper.AssertDuplicatedRowsMatchOriginals(new List<int> { 3 }, new List<int> { 1 });
+            _graphicalTakeoffPage.MoveSplitGutterIconDown();
             _projectHelper.DeleteAllProjects();
         }
 
@@ -91,8 +92,9 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
             _graphicalTakeoffPage.MoveSplitGutterIcon();
             _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _countBasedAssembly_updatedWBS, 0, scrollRequired: false, typicalGraphical: true, necessaryToMultiDuplicate: true);
             _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _naElecItem_countBased_updatedWBS, 1, scrollRequired: false, typicalGraphical: true, necessaryToMultiDuplicate: true);
+            _graphicalTakeoffPage.MoveSplitGutterIconDown();
             _projectHelper.DeleteAllProjects();
-    }
+        }
 
-  }
+    }
 }

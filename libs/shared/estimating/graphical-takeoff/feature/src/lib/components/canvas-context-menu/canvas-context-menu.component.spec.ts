@@ -5,7 +5,10 @@ import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compar
 import { DrawingCompareContextType } from '@hcworkspace/shared/estimating/drawing-compare/model';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
-import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import {
+  SharedGraphicalTakeoffFeatures,
+  TakeoffInProgress,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   AnnotationAddPointProcessor,
   AnnotationDeleteProcessor,
@@ -19,7 +22,7 @@ import {
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { FabricLengthTakeoffAnnotation } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { MeasurementsApi } from '@hcworkspace/shared/estimating/measurements/api';
+import { MeasurementsApi, MeasurementsFeatures } from '@hcworkspace/shared/estimating/measurements/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import {
   DxContextMenuDoubleComponent,
@@ -30,7 +33,6 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { FeatureFlags } from '../../../../../graphical-takeoff-flags';
 import { StateService } from '../../application-services/state.service';
 import { CanvasContextMenuComponent } from './canvas-context-menu.component';
 
@@ -53,15 +55,14 @@ describe('CanvasContextMenuComponent', () => {
   let featureFlagsApi: FeatureFlagsApi;
   let keyboardEventsHandler: KeyboardEventsHandler;
   let measurementsApi: MeasurementsApi;
+  let measurementsFeatures: MeasurementsFeatures;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
   let stateService: StateService;
 
   beforeEach(() => {
     stateService = {
       canvasSettings$: of({ verticalLength: 'Adder' }),
-      enableAddersElevation$: of(true),
-      enableMergeSplitAnnotations$: of(true),
-      enableMultiPageRuns$: of(true),
       linkAnnotationGroup: jest.fn() as any,
     } as StateService;
 
@@ -97,6 +98,12 @@ describe('CanvasContextMenuComponent', () => {
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
+    sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
+      addersElevation: signal(true),
+      mergeSplit: signal(true),
+      multiPage: signal(true),
+    });
+
     annotationMergeProcessor = MockService(AnnotationMergeProcessor);
     spyOnAllFunctions(annotationMergeProcessor);
 
@@ -118,6 +125,10 @@ describe('CanvasContextMenuComponent', () => {
     measurementsApi = MockService(MeasurementsApi, {
       findInSummary: jest.fn().mockName('MeasurementsApi.findInSummary'),
       isSummaryOpen: signal(true),
+    });
+
+    measurementsFeatures = MockService(MeasurementsFeatures, {
+      inAppSummary: signal(true),
     });
 
     TestBed.configureTestingModule({
@@ -150,7 +161,9 @@ describe('CanvasContextMenuComponent', () => {
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: KeyboardEventsHandler, useValue: keyboardEventsHandler },
         { provide: MeasurementsApi, useValue: measurementsApi },
+        { provide: MeasurementsFeatures, useValue: measurementsFeatures },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
         { provide: StateService, useValue: stateService },
       ],
     }).compileComponents();
@@ -306,7 +319,7 @@ describe('CanvasContextMenuComponent', () => {
 
         it('should show multi page run item if canMultiPageRun is true and isMultiPageRunsEnabled is true', () => {
           (contextProcessor.canMultiPageRun as any).mockReturnValue(true);
-          stateService.enableMultiPageRuns$ = of(true);
+          jest.spyOn(sharedGraphicalTakeoffFeatures, 'multiPage').mockImplementation(signal(true));
 
           createComponent().onShowing(e);
 
@@ -318,7 +331,7 @@ describe('CanvasContextMenuComponent', () => {
 
         it('should not show multi page run item if canMultiPageRun is true and isMultiPageRunsEnabled is false', () => {
           (contextProcessor.canMultiPageRun as any).mockReturnValue(true);
-          stateService.enableMultiPageRuns$ = of(false);
+          jest.spyOn(sharedGraphicalTakeoffFeatures, 'multiPage').mockImplementation(signal(false));
 
           createComponent().onShowing(e);
 
@@ -356,7 +369,7 @@ describe('CanvasContextMenuComponent', () => {
 
             it('should not show adders item if canToggleAddersAndElevations is true and isAddersAndElevationsEnabled is false', () => {
               (contextProcessor.canToggleAddersAndElevations as any).mockReturnValue(true);
-              stateService.enableAddersElevation$ = of(false);
+              jest.spyOn(sharedGraphicalTakeoffFeatures, 'addersElevation').mockImplementation(signal(false));
 
               createComponent().onShowing(e);
 
@@ -416,7 +429,7 @@ describe('CanvasContextMenuComponent', () => {
 
             it('should not show elevations menu-item if canToggleAddersAndElevations is true and isAddersAndElevationsEnabled is false', () => {
               (contextProcessor.canToggleAddersAndElevations as any).mockReturnValue(true);
-              component['isAddersAndElevationsEnabled'] = false;
+              jest.spyOn(sharedGraphicalTakeoffFeatures, 'addersElevation').mockImplementation(signal(false));
 
               component.onShowing(e);
 
@@ -754,8 +767,7 @@ describe('CanvasContextMenuComponent', () => {
             });
 
             it('should NOT show the "Split" item if the feature flag is not enabled', () => {
-              const stateServiceStub = TestBed.inject(StateService);
-              stateServiceStub.enableMergeSplitAnnotations$ = of(false);
+              jest.spyOn(sharedGraphicalTakeoffFeatures, 'mergeSplit').mockImplementation(signal(false));
               (contextProcessor.canSplit as any).mockReturnValue(true);
 
               createComponent().onShowing(e);
@@ -800,8 +812,7 @@ describe('CanvasContextMenuComponent', () => {
             });
 
             it('should NOT show the "Merge" item if the feature flag is not enabled', () => {
-              const stateServiceStub = TestBed.inject(StateService);
-              stateServiceStub.enableMergeSplitAnnotations$ = of(false);
+              jest.spyOn(sharedGraphicalTakeoffFeatures, 'mergeSplit').mockImplementation(signal(false));
               (contextProcessor.canMerge as any).mockReturnValue(true);
 
               createComponent().onShowing(e);
@@ -958,94 +969,78 @@ describe('CanvasContextMenuComponent', () => {
           });
 
           describe('Find in measurement summary', () => {
-            it(`should show the Find in measurement summary item  if ${FeatureFlags.LC_InAppMeasurementSummary} is true and ${FeatureFlags.LC_3dQuantityTakeoff} is false
-               and can find in measurement summary`, () => {
-              jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-                return signal(flag !== FeatureFlags.LC_3dQuantityTakeoff);
+            describe('if in-app summary feature is enabled', () => {
+              beforeEach(() => {
+                jest.spyOn(measurementsFeatures, 'inAppSummary').mockImplementation(signal(true));
               });
 
-              (contextProcessor.canFindInMeasurementSummary as jest.Mock).mockReturnValue(true);
+              it('should show the Find in measurement summary item', () => {
+                (contextProcessor.canFindInMeasurementSummary as jest.Mock).mockReturnValue(true);
 
-              createComponent().onShowing(e);
+                createComponent().onShowing(e);
 
-              const item = component.items.find((x) => x.id === 'findInMeasurementSummaryMenuItem');
-              expect(item).toBeDefined();
-              expect(item.disabled).toBeFalse();
-              expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.findInMeasurementSummary');
-              expect(measurementsApi.findInSummary).not.toHaveBeenCalled();
+                const item = component.items.find((x) => x.id === 'findInMeasurementSummaryMenuItem');
+                expect(item).toBeDefined();
+                expect(item.disabled).toBeFalse();
+                expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.findInMeasurementSummary');
+                expect(measurementsApi.findInSummary).not.toHaveBeenCalled();
+              });
+
+              it(`should show disabled the Find in measurement summary item  if measurementApi.isOpen is false`, () => {
+                measurementsApi.isSummaryOpen = signal(false);
+
+                (contextProcessor.canFindInMeasurementSummary as jest.Mock).mockReturnValue(true);
+
+                createComponent().onShowing(e);
+
+                const item = component.items.find((x) => x.id === 'findInMeasurementSummaryMenuItem');
+                expect(item).toBeDefined();
+                expect(item.disabled).toBeTrue();
+                expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.findInMeasurementSummary');
+                expect(measurementsApi.findInSummary).not.toHaveBeenCalled();
+              });
+
+              it('should call findInSummary when findInMeasurementSummaryMenuItem is clicked for non multi-page annotation', () => {
+                measurementsApi.isSummaryOpen = signal(true);
+
+                (contextProcessor.canFindInMeasurementSummary as jest.Mock).mockReturnValue(true);
+                contextInfo.selectedObject = { groupId: 'test-group-id' };
+                createComponent().onShowing(e);
+
+                const item = component.items.find((x) => x.id === 'findInMeasurementSummaryMenuItem');
+                item.callback();
+
+                expect(measurementsApi.findInSummary).toHaveBeenCalledExactlyOnceWith('test-group-id');
+              });
+
+              it('should call findInSummary when findInMeasurementSummaryMenuItem is clicked for multi-page annotation', () => {
+                measurementsApi.isSummaryOpen = signal(true);
+
+                (contextProcessor.canFindInMeasurementSummary as jest.Mock).mockReturnValue(true);
+                contextInfo.selectedObject = { multiPageId: 'multi-Page-Id', groupId: 'test-group-id' };
+
+                createComponent().onShowing(e);
+
+                const item = component.items.find((x) => x.id === 'findInMeasurementSummaryMenuItem');
+                item.callback();
+
+                expect(measurementsApi.findInSummary).toHaveBeenCalledExactlyOnceWith('multi-Page-Id');
+              });
             });
 
-            it(`should show disabled the Find in measurement summary item  if measurementApi.isOpen is false`, () => {
-              jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-                return signal(flag !== FeatureFlags.LC_3dQuantityTakeoff);
+            describe('if in-app summary feature is disabled', () => {
+              beforeEach(() => {
+                jest.spyOn(measurementsFeatures, 'inAppSummary').mockImplementation(signal(false));
               });
-              measurementsApi.isSummaryOpen = signal(false);
 
-              (contextProcessor.canFindInMeasurementSummary as jest.Mock).mockReturnValue(true);
+              it(`should NOT show the Find in measurement summary item`, () => {
+                (contextProcessor.canFindInMeasurementSummary as jest.Mock).mockReturnValue(false);
 
-              createComponent().onShowing(e);
+                createComponent().onShowing(e);
 
-              const item = component.items.find((x) => x.id === 'findInMeasurementSummaryMenuItem');
-              expect(item).toBeDefined();
-              expect(item.disabled).toBeTrue();
-              expect(item.text).toBe('sharedGraphicalTakeoffFeature.contextMenu.findInMeasurementSummary');
-              expect(measurementsApi.findInSummary).not.toHaveBeenCalled();
-            });
-
-            it('should call findInSummary when findInMeasurementSummaryMenuItem is clicked for non multi-page annotation', () => {
-              jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-                return signal(flag !== FeatureFlags.LC_3dQuantityTakeoff);
+                const item = component.items.find((x) => x.id === 'findInMeasurementSummaryMenuItem');
+                expect(item).toBeUndefined();
               });
-              measurementsApi.isSummaryOpen = signal(true);
-
-              (contextProcessor.canFindInMeasurementSummary as jest.Mock).mockReturnValue(true);
-              contextInfo.selectedObject = { groupId: 'test-group-id' };
-              createComponent().onShowing(e);
-
-              const item = component.items.find((x) => x.id === 'findInMeasurementSummaryMenuItem');
-              item.callback();
-
-              expect(measurementsApi.findInSummary).toHaveBeenCalledExactlyOnceWith('test-group-id');
-            });
-
-            it('should call findInSummary when findInMeasurementSummaryMenuItem is clicked for multi-page annotation', () => {
-              jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-                return signal(flag !== FeatureFlags.LC_3dQuantityTakeoff);
-              });
-              measurementsApi.isSummaryOpen = signal(true);
-
-              (contextProcessor.canFindInMeasurementSummary as jest.Mock).mockReturnValue(true);
-              contextInfo.selectedObject = { multiPageId: 'multi-Page-Id', groupId: 'test-group-id' };
-
-              createComponent().onShowing(e);
-
-              const item = component.items.find((x) => x.id === 'findInMeasurementSummaryMenuItem');
-              item.callback();
-
-              expect(measurementsApi.findInSummary).toHaveBeenCalledExactlyOnceWith('multi-Page-Id');
-            });
-
-            it(`should NOT show the Find in measurement summary item if ${FeatureFlags.LC_InAppMeasurementSummary} is false `, () => {
-              jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-                return signal(flag === FeatureFlags.LC_3dQuantityTakeoff);
-              });
-              (contextProcessor.canFindInMeasurementSummary as jest.Mock).mockReturnValue(false);
-
-              createComponent().onShowing(e);
-
-              const item = component.items.find((x) => x.id === 'findInMeasurementSummaryMenuItem');
-              expect(item).toBeUndefined();
-            });
-            it('should NOT show the "Find in measurement summary" item if cannot find in measurement summary', () => {
-              jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-                return signal(flag !== FeatureFlags.LC_3dQuantityTakeoff);
-              });
-              (contextProcessor.canFindInMeasurementSummary as any).mockReturnValue(false);
-
-              createComponent().onShowing(e);
-
-              const item = component.items.find((x) => x.id === 'findInMeasurementSummaryMenuItem');
-              expect(item).toBeUndefined();
             });
           });
         });

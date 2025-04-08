@@ -14,8 +14,9 @@ import {
   ProductDetails,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, ElementRef } from '@angular/core';
 import {
+  DownloadService,
   Vendorweb3dDownloadFilesFacade,
   Vendorweb3dGuestTermsFacade,
 } from '@hcworkspace/vendorweb3d/shared/data-access';
@@ -96,6 +97,7 @@ describe('ProductPopupComponent', () => {
         { provide: Vendorweb3dGuestTermsFacade, useValue: guestTermsFacadeStub },
         { provide: GuestTermsService, useValue: guestTermsServiceStub },
         { provide: CONTENT_BASE_URI, useFactory: () => 'https://cloud.dev.api.trimblecloud.com' },
+        DownloadService,
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -211,6 +213,8 @@ describe('ProductPopupComponent', () => {
 
     it('should call initDownloadFiles with files when downloadFilesInit emits true', () => {
       component.productFilesList = [{ fileType: 'itm', fileName: 'file1', id: '1itm', productId: 1, image: '' }];
+      component.challenge = 'ejbbgebuebneibpwoekb';
+      const challenge = 'ejbbgebuebneibpwoekb';
       component.ngOnInit();
       downloadFilesService.downloadFilesInit.next({
         screenType: DownloadScreenType.ProductPopup,
@@ -219,7 +223,8 @@ describe('ProductPopupComponent', () => {
 
       expect(downloadFilesService.initDownloadFiles).toHaveBeenCalledWith(
         [component.productFilesList[0]],
-        DownloadScreenType.ProductPopup
+        DownloadScreenType.ProductPopup,
+        challenge
       );
     });
 
@@ -233,16 +238,23 @@ describe('ProductPopupComponent', () => {
       expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.Guest);
     });
 
-    it('should initiate file download and call hideRoutePopupResolver', () => {
+    it('should initiate file download and verify captcha', () => {
       component.hasExtendedAccess = true;
-      const spy = jest.spyOn(component, 'hideRoutePopupResolver');
+      const mockElement = {
+        verify: jest.fn(),
+      };
+
+      component.altchaWidget = {
+        nativeElement: mockElement,
+      } as unknown as ElementRef;
+
       const acceptedGuestTerms$ = new Subject<boolean>();
       guestTermsFacade.acceptedGuestTerms$ = acceptedGuestTerms$.asObservable();
 
       component.initiateFileDownload();
       acceptedGuestTerms$.next(false);
 
-      expect(spy).toHaveBeenCalled();
+      expect(component.altchaWidget.nativeElement.verify).toHaveBeenCalled();
     });
   });
 
@@ -360,15 +372,49 @@ describe('ProductPopupComponent', () => {
     expect(showRouteFolderPopupSpy).not.toHaveBeenCalled();
   });
 
-  it('should call hideRoutePopupResolver when guestTermsComplete is true and termsPopupType is Product', () => {
-    const spy = jest.spyOn(component, 'hideRoutePopupResolver');
+  it('should verify captcha when guestTermsComplete is true and termsPopupType is Product', () => {
+    const mockElement = {
+      verify: jest.fn(),
+    };
+
+    component.altchaWidget = {
+      nativeElement: mockElement,
+    } as unknown as ElementRef;
 
     component['subscribeToGuestTerms']();
 
     guestTermsService.guestTermsComplete.next(true);
     guestTermsService.guestTermsPopupType.next(PopupType.Product);
+    expect(component.altchaWidget.nativeElement.verify).toHaveBeenCalled();
+  });
+
+  it('should call hideRoutePopupResolver when captha verified', () => {
+    const spy = jest.spyOn(component, 'hideRoutePopupResolver');
+    const mockElement = {
+      verify: jest.fn(),
+      reset: jest.fn(),
+    };
+
+    component.altchaWidget = {
+      nativeElement: mockElement,
+    } as unknown as ElementRef;
+
+    const mockEvent = new CustomEvent('altchaComplete', {
+      detail: {
+        state: 'verified',
+        payload: 'payload',
+      },
+    });
+
+    component['subscribeToGuestTerms']();
+
+    component.onAltchaComplete(mockEvent);
+
+    guestTermsService.guestTermsComplete.next(true);
+    guestTermsService.guestTermsPopupType.next(PopupType.Product);
 
     expect(spy).toHaveBeenCalledWith(component.hideRoutePopup);
+    expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();
   });
 
   it('should update showToastNotification to false', () => {
