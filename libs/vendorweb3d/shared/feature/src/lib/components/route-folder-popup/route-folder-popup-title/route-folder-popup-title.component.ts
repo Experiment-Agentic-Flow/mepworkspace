@@ -6,7 +6,7 @@ import { DownloadFilesService } from '../../../services/download-files/download-
   selector: 'mep-route-folder-popup-title',
   templateUrl: './route-folder-popup-title.component.html',
   styleUrl: './route-folder-popup-title.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class RouteFolderPopupTitleComponent {
   @Input() screenType: string;
@@ -19,7 +19,10 @@ export class RouteFolderPopupTitleComponent {
   constructor(private downloadFilesService: DownloadFilesService) {}
 
   close() {
-    this.downloadFilesService.downloadFilesInit.next({ screenType: this.screenType, initDownload: true });
+    this.downloadFilesService.downloadFilesInit.next({
+      screenType: this.screenType,
+      initDownload: true,
+    });
     this.closePopup.emit();
   }
 }

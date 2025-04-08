@@ -18,6 +18,7 @@ namespace hcui_e2e.TestData.AssemblyLibrary
     public string folderNameNotUnique { get; set; }
     public string folderUniqueName { get; set; }
     public string itemName { get; set; }
+    public string itemType { get; set; }
     public string newQuantity { get; set; }
     public string noData { get; set; }
     public string noAssemblyMessage { get; set; }
