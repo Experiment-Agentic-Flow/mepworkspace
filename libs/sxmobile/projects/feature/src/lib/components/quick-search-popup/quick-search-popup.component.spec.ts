@@ -345,9 +345,14 @@ describe('QuickSearchPopupComponent', () => {
       expect(popupControlServiceSpy).toHaveBeenCalledWith(false, 'purchaselist');
     });
 
-    it('should switch popup on when PurchaseLists button is clicked',() => {
-      component.handlePurchaseListsBtnClick();
+    it('should switch popup on when PurchaseLists button is clicked and it is enabled',() => {
+      component.handlePurchaseListsBtnClick(false);
       expect(popupControlServiceSpy).toHaveBeenCalledWith(true, 'purchaselist');
+    });
+
+    it('should not switch popup on when PurchaseLists button is clicked and it is disabled',() => {
+      component.handlePurchaseListsBtnClick(true);
+      expect(popupControlServiceSpy).not.toHaveBeenCalledWith(true, 'purchaselist');
     });
 
     it('should set selectedPurchaseList and close popup when onSavePurchaseList is called', () => {
