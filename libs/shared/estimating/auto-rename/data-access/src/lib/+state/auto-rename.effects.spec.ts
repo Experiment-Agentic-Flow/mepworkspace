@@ -42,6 +42,9 @@ describe('AutoRenameEffects', () => {
         { pngPath: 'img-1', id: 'id-1', name: 'name-1' },
         { pngPath: 'img-2', id: 'id-2', name: 'name-2' },
       ] as Drawing[]),
+      allActiveAndInactiveDrawings$: of([
+        { pngPath: 'img-1', id: 'id-1', name: 'Old_name-1' }
+      ] as Drawing[]),
     });
 
     TestBed.configureTestingModule({
@@ -518,6 +521,8 @@ describe('AutoRenameEffects', () => {
           autoRenameResult: [{} as AutoRenameResult] as AutoRenameResult[],
         })
       );
+
+      expect(nameFormatterService.formatOCRDrawingsResults).toHaveBeenCalledWith([{}],[{ pngPath: 'img-1', id: 'id-1', name: 'Old_name-1' }])
     });
   });
 

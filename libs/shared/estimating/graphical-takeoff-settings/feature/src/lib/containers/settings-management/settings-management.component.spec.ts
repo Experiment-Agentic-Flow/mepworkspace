@@ -31,9 +31,10 @@ describe('SettingsManagementComponent', () => {
   let fixture: ComponentFixture<SettingsManagementComponent>;
   let location;
   @Component({
-  selector: 'mep-user-settings', template: '',
-  standalone: false
-})
+    selector: 'mep-user-settings',
+    template: '',
+    standalone: false,
+  })
   class MockUserSettingsManagementComponent {
     @Input() userSettingsViewModel;
     @Output() userSettingSavedEvent: EventEmitter<any> = new EventEmitter<any>();
@@ -134,14 +135,27 @@ describe('SettingsManagementComponent', () => {
     fixture = TestBed.createComponent(SettingsManagementComponent);
     component = fixture.componentInstance;
 
-    const stateService = TestBed.inject(StateService);
-    jest.spyOn(stateService, 'enableAddersElevationFeature$', 'get').mockReturnValue(of(false));
-
-    const expectedCompanySettingsSection : SettingsSection = { name: 'canvasSettings.companySettings', links: [] };
-    expectedCompanySettingsSection.links.push({ template: 'scalesList', name: 'scales', dataProductAttribute: 'scalesTab' });
-    expectedCompanySettingsSection.links.push({ template: 'customSymbolPoints', name: 'canvasSettings.customSymbolPoints', dataProductAttribute: 'symbolPointsTab' });
-    expectedCompanySettingsSection.links.push({ template: 'stylesList', name: 'canvasSettings.stylesSettings', dataProductAttribute: 'stylesTab' });
-    const expectedUserSettingsSection : SettingsSection = { name: 'canvasSettings.userSettings', links: [] };
+    const expectedCompanySettingsSection: SettingsSection = { name: 'canvasSettings.companySettings', links: [] };
+    expectedCompanySettingsSection.links.push({
+      template: 'scalesList',
+      name: 'scales',
+      dataProductAttribute: 'scalesTab',
+    });
+    expectedCompanySettingsSection.links.push({
+      template: 'customSymbolPoints',
+      name: 'canvasSettings.customSymbolPoints',
+      dataProductAttribute: 'symbolPointsTab',
+    });
+    expectedCompanySettingsSection.links.push({
+      template: 'stylesList',
+      name: 'canvasSettings.stylesSettings',
+      dataProductAttribute: 'stylesTab',
+    });
+    const expectedUserSettingsSection: SettingsSection = { name: 'canvasSettings.userSettings', links: [] };
+    expectedUserSettingsSection.links.push({
+      template: 'canvasSettings',
+      name: 'takeoff',
+    });
     expectedUserSettingsSection.links.push({
       template: 'keyboardShortcuts',
       name: 'keyboardShortcutsSettings.keyboardShortcuts',
@@ -151,7 +165,7 @@ describe('SettingsManagementComponent', () => {
     const expectedSections = [expectedUserSettingsSection, expectedCompanySettingsSection];
 
     fixture.detectChanges();
-    expect(component.settingsToolbarSections.length).toBe(expectedSections.length)
+    expect(component.settingsToolbarSections.length).toBe(expectedSections.length);
     expectedSections.forEach((expectedSection, index) => {
       const actualSection = component.settingsToolbarSections[index];
       expect(actualSection.name).toBe(expectedSection.name);
@@ -170,7 +184,7 @@ describe('SettingsManagementComponent', () => {
       component.canvasSettingsData = settingsData.canvasSettings;
 
       const stateService = TestBed.inject(StateService);
-      jest.spyOn(stateService, 'userSettings$',"get").mockReturnValue(of(settingsData));
+      jest.spyOn(stateService, 'userSettings$', 'get').mockReturnValue(of(settingsData));
 
       expect(component.canvasSettingsData.showOnCanvas).toBe(true);
     });
@@ -263,30 +277,6 @@ describe('SettingsManagementComponent', () => {
     });
   });
 
-  it('should not show userSettings features', () => {
-    fixture = TestBed.createComponent(SettingsManagementComponent);
-    component = fixture.componentInstance;
-
-    const stateService = TestBed.inject(StateService);
-    jest.spyOn(stateService, 'enableAddersElevationFeature$', 'get').mockReturnValue(of(false));
-
-    fixture.detectChanges();
-    component.settingsToolbarSections = [];
-    expect(component.settingsToolbarSections.length).toEqual(0);
-  });
-
-  it('should show userSettings features tab when one of feature flag is true', () => {
-    fixture = TestBed.createComponent(SettingsManagementComponent);
-    component = fixture.componentInstance;
-
-    const stateService = TestBed.inject(StateService);
-    jest.spyOn(stateService, 'enableAddersElevationFeature$', 'get').mockReturnValue(of(false));
-
-    fixture.detectChanges();
-    component.settingsToolbarSections = <any>[{ name: 'userSettings' }];
-    expect(component.settingsToolbarSections.length).toEqual(1);
-  });
-
   describe('performance feature', () => {
     it('should enable performance features menu', () => {
       fixture = TestBed.createComponent(SettingsManagementComponent);
@@ -355,5 +345,4 @@ describe('SettingsManagementComponent', () => {
       });
     });
   });
-
 });

@@ -8,6 +8,7 @@ namespace hcui_e2e.Pages.GraphicalTakeOff
   public class GraphicalTakeOffPage : BasePageModel
   {
     private int[] xyCoordsToScrollLeft = { 0, 0, 0, -450 };
+    private int[] xyCoordsToScrollDown = { 0, 0, 0, 450 };
     public GraphicalTakeOffPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
     }
@@ -63,6 +64,11 @@ namespace hcui_e2e.Pages.GraphicalTakeOff
     public void MoveSplitGutterIcon()
     {
       ActionsHelper.MoveScrollbar(_bySplitGutterIcon, xyCoordsToScrollLeft);
+    }
+
+    public void MoveSplitGutterIconDown()
+    {
+      ActionsHelper.MoveScrollbar(_bySplitGutterIcon, xyCoordsToScrollDown);
     }
     #endregion methods
   }

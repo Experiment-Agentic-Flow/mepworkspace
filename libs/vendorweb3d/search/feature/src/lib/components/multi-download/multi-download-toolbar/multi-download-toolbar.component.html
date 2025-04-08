@@ -109,6 +109,10 @@
           />
         </div>
       </dx-drop-down-box>
+      <mep-altcha-status
+        *ngIf="isAltchaStatusVisible$ | async"
+        [altchaStatusConfig]="altchaStatusConfig"
+      ></mep-altcha-status>
     </div>
   </ng-container>
 
@@ -125,4 +129,13 @@
       ></dx-button>
     </div>
   </ng-template>
+  <altcha-widget
+    #altchaWidget
+    challengeurl="{{ challengeUrl }}"
+    auto="off"
+    ngDefaultControl
+    floating
+    hidelogo
+    (statechange)="onAltchaComplete($event)"
+  ></altcha-widget>
 </div>

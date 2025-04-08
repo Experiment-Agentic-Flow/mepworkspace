@@ -1140,7 +1140,7 @@ describe('EstimateComponent', () => {
     expect(component.wbsCreateCaller).toBe(data.caller);
 
     // Coverage
-    component.onEditWbsItems({wbsHierarchyOrWbsTypeId : wbsHierarchy.id, caller: "alternate"});
+    component.onEditWbsItems({wbsTypeId : wbsHierarchy.id, caller: "alternate"});
 
     let wbsType = { code: '1', id: '1', isOnline: false, name: 'wbs' } as WbsType;
     wbsType.wbsItems = new RepositoryById<WbsItem>();
@@ -1641,6 +1641,17 @@ describe('EstimateComponent', () => {
     fixture.detectChanges();
 
     expect(component.isCanvasTabOpening).toBeTruthy();
+  });
+
+  it('should hideItemExplorer', () => {
+    const spy = spyOn(component, 'sendMultiWindowMessage');
+    const estimateItem = new EstimateItem("estid", "estItemId");
+
+    component.hideItemExplorer(undefined);
+    expect(spy).not.toHaveBeenCalled();
+
+    component.hideItemExplorer(estimateItem);
+    expect(spy).toHaveBeenCalled();
   });
 
   afterEach(() => {
