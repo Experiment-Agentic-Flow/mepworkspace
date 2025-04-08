@@ -230,7 +230,12 @@ export class CanvasManager {
     }
 
     if (objectsToUpdate.length > 0)
-      this.dataSerializer.saveObjects(objectsToUpdate, { isNew: false, unCount: false, notify: false });
+      this.dataSerializer.saveObjects(objectsToUpdate, {
+        isNew: false,
+        unCount: false,
+        notify: false,
+        actionType: ActionType.updateAnnotationVersion,
+      });
 
     function updateToCurrentVersion(object: any) {
       //Null to V1 change: counted property on any takeoffable object is counted by default (ignoring items that have been linked to estimating client)
@@ -815,7 +820,13 @@ export class CanvasManager {
     });
 
     ActiveCanvas.canvas.requestRenderAll();
-    this.dataSerializer.saveObjects(group, { isNew: false, unCount: false, notify: true, context: null });
+    this.dataSerializer.saveObjects(group, {
+      isNew: false,
+      unCount: false,
+      notify: true,
+      context: null,
+      actionType: ActionType.updateProperties,
+    });
     this.bindObjectDecorations();
   }
 
@@ -871,7 +882,13 @@ export class CanvasManager {
     });
 
     ActiveCanvas.canvas.requestRenderAll();
-    this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
+    this.dataSerializer.saveObjects(objectsToSave, {
+      isNew: false,
+      unCount: false,
+      notify: true,
+      context: null,
+      actionType: ActionType.updateNoteText,
+    });
     this.bindObjectDecorations();
     objectsToSave.length = 0;
   }
@@ -892,7 +909,13 @@ export class CanvasManager {
     });
 
     ActiveCanvas.canvas.requestRenderAll();
-    this.dataSerializer.saveObjects(objectGroup, { isNew: false, unCount: false, notify: true, context: null });
+    this.dataSerializer.saveObjects(objectGroup, {
+      isNew: false,
+      unCount: false,
+      notify: true,
+      context: null,
+      actionType: ActionType.updateAdderElevationValue,
+    });
     this.bindObjectDecorations();
   }
 
@@ -954,7 +977,13 @@ export class CanvasManager {
     });
 
     ActiveCanvas.canvas.requestRenderAll();
-    this.dataSerializer.saveObjects(objectGroup, { isNew: false, unCount: false, notify: true, context: null });
+    this.dataSerializer.saveObjects(objectGroup, {
+      isNew: false,
+      unCount: false,
+      notify: true,
+      context: null,
+      actionType: properties.counted ? ActionType.includeLength : ActionType.excludeLength,
+    });
     this.bindObjectDecorations();
     objectGroup.length = 0;
   }
@@ -971,7 +1000,7 @@ export class CanvasManager {
       const objectsToSave = this.updateLayerIdOnGroup(objectGroup, properties.layerId);
 
       ActiveCanvas.canvas.requestRenderAll();
-      this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
+      this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, actionType: ActionType.updateLayer });
       this.bindObjectDecorations();
       objectsToSave.length = 0;
     }
@@ -1036,7 +1065,13 @@ export class CanvasManager {
     });
 
     ActiveCanvas.canvas.requestRenderAll();
-    this.dataSerializer.saveObjects(objectGroup, { isNew: false, unCount: false, notify: true, context: null. actionType: ActionType. });
+    this.dataSerializer.saveObjects(objectGroup, {
+      isNew: false,
+      unCount: false,
+      notify: true,
+      context: null,
+      actionType: ActionType.updateLabel,
+    });
     this.bindObjectDecorations();
   }
 
