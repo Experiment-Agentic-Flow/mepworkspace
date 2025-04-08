@@ -132,36 +132,26 @@
                         <div class="label-block">
                             <label>{{t('load.type.lengthToFirstFitting')}} (m)</label>
                         </div>
-                        <div class="input-container medium" style="width:160px; float:left;"
-                            [ngClass]="{'error' : isValidLengthToFirstFitting === false }">
+                        <div style="width:160px; float:left;">
+                            <div class="input-container medium"
+                                [ngClass]="{'error' : isValidLengthToFirstFitting === false }">
                             
-                            <input id="lengthToFirstFitting" 
-                                name="{{lengthToFirstFittingInputName}}"
-                                type="number" 
-                                [placeholder]="t('load.type.lengthToFirstFitting')"
-                                #lengthToFirstFittingModel="ngModel"
-                                [(ngModel)]="lengthToFirstFitting" 
-                                (input)="onLengthToFirstFittingEditing(lengthToFirstFittingModel)"
-                                (change)="onLengthToFirstFittingEditComplete(lengthToFirstFittingModel.value)"
-                                />
+                                <input id="lengthToFirstFitting" 
+                                    name="{{lengthToFirstFittingInputName}}"
+                                    type="number" 
+                                    [placeholder]="t('load.type.lengthToFirstFitting')"
+                                    #lengthToFirstFittingModel="ngModel"
+                                    [(ngModel)]="lengthToFirstFitting" 
+                                    (input)="onLengthToFirstFittingEditing(lengthToFirstFittingModel)"
+                                    (change)="onLengthToFirstFittingEditComplete(lengthToFirstFittingModel.value)"
+                                    />
+                            </div>
+                            @if (!isValidLengthToFirstFitting) {
+                                <label class="sub-text error">
+                                    {{getStringError(t('load.type.lengthToFirstFitting') + ' (m)', loadTypeOptions.lengthToFirstFitting)}}
+                                </label>
+                            }
                         </div>
-                        @if (!isValidLengthToFirstFitting) {
-                            @let decimalPlaces = loadTypeOptions.lengthToFirstFitting.decimalPlaces;
-                            @let decimalPlacesFormat = '1.' + decimalPlaces + '-' + decimalPlaces;
-                            @let minComparison = loadTypeOptions.lengthToFirstFitting.minValueInclusive ? '≤' : '<';
-                            @let maxComparison = loadTypeOptions.lengthToFirstFitting.maxValueInclusive ? '≤' : '<';
-
-                            <label class="sub-text error">
-                                {{t('load.general.numberRangeError', {
-                                    propertyName: t('load.type.lengthToFirstFitting'),
-                                    decimalPlaces: loadTypeOptions.lengthToFirstFitting.decimalPlaces,
-                                    min: loadTypeOptions.lengthToFirstFitting.minValue | number: decimalPlacesFormat,
-                                    minComparison: minComparison,
-                                    max: loadTypeOptions.lengthToFirstFitting.maxValue | number: decimalPlacesFormat,
-                                    maxComparison: maxComparison,
-                                    measurementUnit: 'm'})}}
-                            </label>
-                        }
                     </div>
                 }
             </div>

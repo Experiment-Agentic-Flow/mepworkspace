@@ -9,9 +9,9 @@ import {
   IFittingPrioritizationFacade,
 } from '../../../../../data-access/src/lib/domain/facades-models/fitting-prioritization-facade-interface';
 import { of } from 'rxjs';
-import { DxoItemDraggingModule } from 'devextreme-angular/ui/nested';
+import { DxoItemDraggingComponent } from 'devextreme-angular/ui/nested';
 import { ReorderEvent } from 'devextreme/ui/sortable';
-import { DxButtonModule, DxListModule, DxMenuModule, DxSelectBoxModule } from 'devextreme-angular';
+import { DxButtonComponent, DxListComponent, DxMenuComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import { GlobalConstants } from '../../constants/global-constants';
 import { FittingPrioritization } from '../../../../../../toolbelt/data-access/src/lib/domain/fitting-prioritization-types';
 import { FittingPrioritizationRowVm } from '../../models/fitting-prioritization-row-vm';
@@ -20,14 +20,14 @@ import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { DropdownItem } from '../../../../../../shared/ui/src/lib/models/dropdown-item-types';
 import { CommonModule } from '@angular/common';
-import { MockModule } from 'ng-mocks';
+import { MockComponent } from 'ng-mocks';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { SysqueSelectBoxModule } from '../../../../../../shared/ui/src/lib/components/sysque-select-box';
-import { FittingPrioritizationRowTemplateModule } from './fitting-prioritization-row-template/fitting-prioritization-row-template.module';
-import { SelectSystemModule } from '../select-system';
-import { SysqueFrameModule } from '../../../../../../shared/ui/src/lib/components/sysque-frame';
-import { AlertModule } from '../../../../../../shared/ui/src/lib/components/alert';
+import { SysqueSelectBoxComponent } from '../../../../../../shared/ui/src/lib/components/sysque-select-box';
+import { SelectSystemComponent } from '../select-system';
+import { SysQuePopupComponent } from '../../../../../../shared/ui/src/lib/components/sysque-frame';
+import { AlertComponent } from '../../../../../../shared/ui/src/lib/components/alert';
 import { AlertStatus } from '../../../../../../shared/ui/src/lib/components/alert/alert-types';
+import { FittingPrioritizationRowTemplateComponent } from './fitting-prioritization-row-template/fitting-prioritization-row-template.component';
 
 describe('FittingPrioritizationComponent', () => {
   let component: FittingPrioritizationComponent;
@@ -50,19 +50,21 @@ describe('FittingPrioritizationComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
-        CommonModule,
-        MockModule(DxButtonModule),
-        MockModule(SysqueFrameModule),
-        MockModule(DxSelectBoxModule),
-        MockModule(SelectSystemModule),
-        MockModule(SysqueSelectBoxModule),
-        MockModule(DxMenuModule),
-        MockModule(DxListModule),
-        MockModule(FittingPrioritizationRowTemplateModule),
-        MockModule(DxoItemDraggingModule),
-        MockModule(AlertModule),
+        CommonModule
       ],
-      declarations: [FittingPrioritizationComponent],
+      declarations: [
+        FittingPrioritizationComponent,
+        MockComponent(DxButtonComponent),
+        MockComponent(SysQuePopupComponent),
+        MockComponent(DxSelectBoxComponent),
+        MockComponent(SelectSystemComponent),
+        MockComponent(SysqueSelectBoxComponent),
+        MockComponent(DxMenuComponent),
+        MockComponent(DxListComponent),
+        MockComponent(FittingPrioritizationRowTemplateComponent),
+        MockComponent(DxoItemDraggingComponent),
+        MockComponent(AlertComponent)
+      ],
       providers: [{ provide: FITTING_PRIORITIZATION_FACADE_TOKEN, useValue: facade }],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

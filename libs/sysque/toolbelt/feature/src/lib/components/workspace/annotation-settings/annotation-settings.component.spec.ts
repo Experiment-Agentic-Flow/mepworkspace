@@ -17,11 +17,10 @@ import { CUSTOM_ELEMENTS_SCHEMA, QueryList } from '@angular/core';
 import { AnnotationSettingsTabComponent } from './annotation-settings-tab/annotation-settings-tab.component';
 import { AnnotationSettingsReturnCodes } from '../../../models/annotation-settings-codes';
 import { CommonModule } from '@angular/common';
-import { DxButtonModule } from 'devextreme-angular';
-import { MockComponent, MockModule } from 'ng-mocks';
-import { SysqueFrameModule, SysQuePopupComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
-import { AnnotationSettingsTabModule } from './annotation-settings-tab';
-import { AlertComponent, AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
+import { DxButtonComponent } from 'devextreme-angular';
+import { MockComponent } from 'ng-mocks';
+import { SysQuePopupComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
+import { AlertComponent } from '../../../../../../../shared/ui/src/lib/components/alert';
 import { AlertStatus } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 describe('AnnotationSettingsComponent', () => {
@@ -85,15 +84,15 @@ describe('AnnotationSettingsComponent', () => {
         AnnotationSettingsComponent,
         MockComponent(SysQuePopupComponent),
         MockComponent(AlertComponent),
+        MockComponent(AnnotationSettingsTabComponent),
+        MockComponent(DxButtonComponent),
+        MockComponent(SysQuePopupComponent),
+        MockComponent(AlertComponent),
         MockComponent(AnnotationSettingsTabComponent)
       ],
       imports: [
         CommonModule,
-        FormsModule,
-        MockModule(DxButtonModule),
-        MockModule(SysqueFrameModule),
-        MockModule(AlertModule),
-        MockModule(AnnotationSettingsTabModule),
+        FormsModule
       ],
       providers: [
         { provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade },
@@ -233,7 +232,7 @@ describe('AnnotationSettingsComponent', () => {
 
   it('should handleStorageEvent correctly for emplty value', () => {
     // Arrange
-    const event = new StorageEvent('storage', { key: 'applyDataResponse', newValue: '' });
+    const event = new StorageEvent('storage', { key: GlobalConstants.ApplyDataResponse, newValue: '' });
 
     // Act
     component.handleStorageEvent(event);
@@ -244,7 +243,7 @@ describe('AnnotationSettingsComponent', () => {
 
   it('should handleStorageEvent correctly for Success result', () => {
     // Arrange
-    const event = new StorageEvent('storage', { key: 'applyDataResponse', newValue: JSON.stringify(AnnotationSettingsReturnCodes.Success) });
+    const event = new StorageEvent('storage', { key: GlobalConstants.ApplyDataResponse, newValue: JSON.stringify(AnnotationSettingsReturnCodes.Success) });
     
     // Act
     component.handleStorageEvent(event);
@@ -255,7 +254,7 @@ describe('AnnotationSettingsComponent', () => {
 
   it('should handleStorageEvent correctly for NoSelection result', () => {
     // Arrange
-    const event = new StorageEvent('storage', { key: 'applyDataResponse', newValue: JSON.stringify(AnnotationSettingsReturnCodes.NoSelection) });
+    const event = new StorageEvent('storage', { key: GlobalConstants.ApplyDataResponse, newValue: JSON.stringify(AnnotationSettingsReturnCodes.NoSelection) });
     
     // Act
     component.handleStorageEvent(event);
@@ -266,7 +265,7 @@ describe('AnnotationSettingsComponent', () => {
 
   it('should handleStorageEvent correctly for UnlockedView result', () => {
     // Arrange
-    const event = new StorageEvent('storage', { key: 'applyDataResponse', newValue: JSON.stringify(AnnotationSettingsReturnCodes.UnlockedView) });
+    const event = new StorageEvent('storage', { key: GlobalConstants.ApplyDataResponse, newValue: JSON.stringify(AnnotationSettingsReturnCodes.UnlockedView) });
     
     // Act
     component.handleStorageEvent(event);
@@ -277,7 +276,7 @@ describe('AnnotationSettingsComponent', () => {
 
   it('should handleStorageEvent correctly for IncorrectFamilyTag result', () => {
     // Arrange
-    const event = new StorageEvent('storage', { key: 'applyDataResponse', newValue: JSON.stringify(AnnotationSettingsReturnCodes.IncorrectFamilyTag) });
+    const event = new StorageEvent('storage', { key: GlobalConstants.ApplyDataResponse, newValue: JSON.stringify(AnnotationSettingsReturnCodes.IncorrectFamilyTag) });
     
     // Act
     component.handleStorageEvent(event);

@@ -1,4 +1,4 @@
-import { Directive, Input, TemplateRef, signal } from '@angular/core';
+import { Directive, Input, signal } from '@angular/core';
 import { ComponentFixture, TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
@@ -81,7 +81,6 @@ import {
   CanvasTooltipInfo,
   LeftCanvasPanelContext,
   LeftCanvasPanelType,
-  LinkType,
   MultiPageRunInfo,
   patternSearchToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
@@ -403,6 +402,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       openLayerSelector: { description: 'openLayerSelector' } as KeyboardShortcutData,
       openStyleSelector: { description: 'openStyleSelector' } as KeyboardShortcutData,
       toggleAddersAndElevations: { description: 'toggleAddersAndElevations' } as KeyboardShortcutData,
+      manualRenameDrawing: { description: 'manualRenameDrawing' } as KeyboardShortcutData,
     });
     jest
       .spyOn(keyboardShortcutConfig, 'combineKeyboardShortcuts')
@@ -1579,9 +1579,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         canvasTooltip.set(canvasTooltipInfo);
         fixture.detectChanges();
 
-        expect(component.hoverInfo).toEqual({
-          multiDrawingLink: { ...multiDrawingLink, linkDrawingName: 'drawing name' },
-        });
+        expect(component.hoverInfo).toEqual([{ linkData: { drawingId: 'drawingId' }, title: 'drawing name' }]);
         expect(component.displayHoverPanel).toBeTruthy();
       }));
 
@@ -1609,12 +1607,12 @@ describe('MainGraphicalTakeoffComponent', () => {
         fixture.detectChanges();
 
         expect(component.hoverInfo).toEqual(
-          expect.objectContaining({
-            linkedView: {
-              ...canvasTooltipInfo.linkedView,
-              linkDrawingName: 'drawing name',
+          expect.objectContaining([
+            {
+              linkData: { drawingId: 'drawingId', viewport: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 } },
+              title: 'drawing name',
             },
-          })
+          ])
         );
         expect(component.displayHoverPanel).toBeTruthy();
       }));
@@ -1627,6 +1625,137 @@ describe('MainGraphicalTakeoffComponent', () => {
         expect(component.hoverInfo).toBe(null);
         expect(component.displayHoverPanel).toBeFalsy();
       }));
+
+      it('should not set hoverInfo when multiDrawingLink is not set', () => {
+        const canvasTooltip = signal<CanvasTooltipInfo>(null);
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTooltip').mockImplementation(canvasTooltip);
+        createComponent();
+
+        const canvasTooltipInfo: CanvasTooltipInfo = {
+          coords: new fabric.Point(1, 1),
+          display: true,
+          groupType: AnnotationGroupType.lengthTakeoff,
+          multiDrawingLink: null,
+        };
+
+        canvasTooltip.set(canvasTooltipInfo);
+        fixture.detectChanges();
+
+        expect(component.hoverInfo).toBeArrayOfSize(0);
+      });
+
+      it('should not set hoverInfo when drawing list is empty', () => {
+        drawingsApi.allActiveDrawings$ = of([]);
+        const canvasTooltip = signal<CanvasTooltipInfo>(null);
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTooltip').mockImplementation(canvasTooltip);
+        createComponent();
+
+        const canvasTooltipInfo: CanvasTooltipInfo = {
+          coords: new fabric.Point(1, 1),
+          display: true,
+          groupType: AnnotationGroupType.lengthTakeoff,
+          multiDrawingLink: {
+            linkRevisionId: 'drawingId',
+            allCounts: [],
+            linkDrawingName: 'drawing name',
+            linkGroupId: 'groupId',
+            linkPointId: 'pointId',
+            thisDrawingName: 'this drawing name',
+            thisRevisionId: 'thisRevisionId',
+          },
+        };
+
+        canvasTooltip.set(canvasTooltipInfo);
+        fixture.detectChanges();
+
+        expect(component.hoverInfo).toBeArrayOfSize(0);
+      });
+
+      it('should set secondary multidrawing link hover info when intermediary point exists', () => {
+        drawingsApi.allActiveDrawings$ = <any>of([
+          { id: 'drawingId1', name: 'drawing name 1' },
+          { id: 'drawingId2', name: 'drawing name 2' },
+          { id: 'drawingId3', name: 'drawing name 3' },
+        ]);
+
+        const canvasTooltip = signal<CanvasTooltipInfo>(null);
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'canvasTooltip').mockImplementation(canvasTooltip);
+
+        jest.spyOn(annotationsApi, 'filteredAnnotationGroups$', 'get').mockReturnValue(
+          of([
+            {
+              annotations: [{ groupType: AnnotationGroupType.manualCountTakeoff, groupId: 'groupId1' }],
+            } as AnnotationGroup,
+            {
+              annotations: [{ groupType: AnnotationGroupType.manualCountTakeoff, groupId: 'groupId1' }],
+            },
+            {
+              annotations: [{ groupType: AnnotationGroupType.manualCountTakeoff, groupId: 'groupId2' }],
+            } as AnnotationGroup,
+            {
+              annotations: [{ groupType: AnnotationGroupType.manualCountTakeoff, groupId: 'groupId3' }],
+            } as AnnotationGroup,
+            {
+              annotations: [{ groupType: AnnotationGroupType.manualCountTakeoff, groupId: 'groupId3' }],
+            } as AnnotationGroup,
+          ] as AnnotationGroup[])
+        );
+
+        createComponent();
+
+        const multiDrawingLink: MultiDrawingLink = {
+          linkRevisionId: 'drawingId1',
+          allCounts: [
+            {
+              revisionId: 'drawingId1',
+              groupId: 'groupId1',
+              count: 1,
+              linkPointId: 'pointId1',
+              drawingName: 'drawing name 1',
+              length: 1,
+              segment: 1,
+            },
+            {
+              revisionId: 'drawingId2',
+              groupId: 'groupId2',
+              count: 1,
+              linkPointId: 'pointId2',
+              drawingName: 'drawing name 2',
+              length: 1,
+              segment: 1,
+            },
+            {
+              revisionId: 'drawingId3',
+              groupId: 'groupId3',
+              count: 1,
+              linkPointId: 'pointId3',
+              drawingName: 'drawing name 3',
+              length: 1,
+              segment: 1,
+            },
+          ],
+          linkDrawingName: 'drawing name',
+          linkGroupId: 'groupId',
+          linkPointId: 'pointId',
+          thisDrawingName: 'drawing name 2',
+          thisRevisionId: 'drawingId2',
+        };
+
+        const canvasTooltipInfo: CanvasTooltipInfo = {
+          coords: new fabric.Point(1, 1),
+          display: true,
+          groupType: AnnotationGroupType.lengthTakeoff,
+          multiDrawingLink,
+        };
+
+        canvasTooltip.set(canvasTooltipInfo);
+        fixture.detectChanges();
+
+        expect(component.hoverInfo).toEqual([
+          { linkData: { drawingId: 'drawingId1' }, title: 'drawing name 1' },
+          { linkData: { drawingId: 'drawingId3' }, title: 'drawing name 3' },
+        ]);
+      });
     });
 
     it('should handle change drawing', () => {
@@ -1679,7 +1808,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   describe('onHoverPanelEvent', () => {
     it('should call changeDrawing with the drawingId', () => {
       createComponent();
-      const data = { linkType: LinkType.MultiDrawingLink, drawingId: '1' };
+      const data = { drawingId: '1' };
       const changeSpy = jest.spyOn(component, 'changeDrawing');
 
       component.onHoverPanelEvent(data);
@@ -1689,11 +1818,17 @@ describe('MainGraphicalTakeoffComponent', () => {
 
     it('should call sharedGraphicalTakeoffFacade.setNextDrawingViewport with next drawing viewport', () => {
       createComponent();
-      const data = { linkType: LinkType.LinkedViewLink, drawingId: '1' };
+      const data = {
+        drawingId: '1',
+        viewport: { a: 1, b: 2, c: 3, d: 4, tx: 5, ty: 6 },
+      };
 
       component.onHoverPanelEvent(data);
 
-      expect(sharedGraphicalTakeoffFacade.setNextDrawingViewport).toHaveBeenCalledExactlyOnceWith(data);
+      expect(sharedGraphicalTakeoffFacade.setNextDrawingViewport).toHaveBeenCalledExactlyOnceWith({
+        drawingId: data.drawingId,
+        viewport: data.viewport,
+      });
     });
   });
 
@@ -1846,6 +1981,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         keyboardShortcutConfig.nextSelectedDrawing,
         keyboardShortcutConfig.openLayerSelector,
         keyboardShortcutConfig.openStyleSelector,
+        keyboardShortcutConfig.manualRenameDrawing,
         keyboardShortcutConfig.toggleAddersAndElevations,
       ]);
     });

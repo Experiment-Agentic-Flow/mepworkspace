@@ -68,8 +68,8 @@
       "selectTemplate": "Selecteer template...",
       "templateEdited": "Bewerkt"
     },
-    "addModelTakeoffItemsCompleted": "3D Hoeveelheden bepalen voltooid",
-    "addModelTakeoffItemsFailed": "3D Hoeveelheden bepalen mislukt"
+    "addModelSuccessMessage": "De items met hoeveelheden zijn succesvol aangemaakt",
+    "addModelFailureMessage": "Het is niet gelukt om de items met hoeveelheden aan te maken"
   },
   "saveTemplate": {
     "title": "Template opslaan",

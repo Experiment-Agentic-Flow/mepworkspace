@@ -3,7 +3,7 @@
  */
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { DxTreeViewComponent, DxTreeViewModule } from 'devextreme-angular';
+import { DxTreeViewComponent } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { FittingTreeViewComponent } from './fitting-tree-view.component';
 import { initialState } from '../../../+state/tool-belt.reducer';
@@ -12,7 +12,7 @@ import { FittingTreeView } from '../../../models/fitting-tree-view-vm';
 import { of } from 'rxjs';
 import { FITTING_TREE_VIEW_FACADE_TOKEN } from '../../../../../../../toolbelt/data-access/src/lib/domain/facades-models/fitting-tree-view-facade-interface';
 import { CommonModule } from '@angular/common';
-import { MockModule } from 'ng-mocks';
+import { MockComponent } from 'ng-mocks';
 
 class MockDxTreeViewComponent {
   instance: any;
@@ -48,8 +48,8 @@ describe('FittingTreeViewComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [FittingTreeViewComponent],
-      imports: [CommonModule, MockModule(DxTreeViewModule)],
+      declarations: [FittingTreeViewComponent, MockComponent(DxTreeViewComponent)],
+      imports: [CommonModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         provideMockStore({ initialState }),

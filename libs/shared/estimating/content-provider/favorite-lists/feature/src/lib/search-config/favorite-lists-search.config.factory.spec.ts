@@ -13,11 +13,18 @@ import {
 import { FAVORITE_LISTS_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/favorite-lists/model';
 import { StateService } from '../application-services/state.service';
 import { Region } from '@hcworkspace/data-models/estimate-models';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { signal } from '@angular/core';
 
 describe('FavoriteListsSearchConfigFactory', () => {
+  let featureFlagsApi: FeatureFlagsApi;
+
   beforeEach(() => {
     jest.resetAllMocks();
     const stateService = MockService(StateService, { isUKLicense$: of(false) });
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: () => signal(false),
+    });
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -42,6 +49,7 @@ describe('FavoriteListsSearchConfigFactory', () => {
           multi: true,
         },
         { provide: StateService, useFactory: () => stateService },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
       ],
     });
   });
@@ -92,7 +100,7 @@ describe('FavoriteListsSearchConfigFactory', () => {
       subject.getSearchConfig('NA' as Region).subscribe((result) => (searchConfig = result));
 
       // Assert
-      expect(createAdapterSpy).toHaveBeenCalledWith(['Estimating:Favorites', 'NA'], []);
+      expect(createAdapterSpy).toHaveBeenCalledWith(['Estimating:Favorites', 'NA'], [], undefined, null);
       expect(searchConfig.searchAdapter).toEqual(searchAdapter);
     });
 
@@ -112,7 +120,7 @@ describe('FavoriteListsSearchConfigFactory', () => {
       subject.getSearchConfig('NA' as Region, sourceFilters).subscribe((result) => (searchConfig = result));
 
       // Assert
-      expect(createAdapterSpy).toHaveBeenCalledWith(['Estimating:Favorites', 'NA'], sourceFilters);
+      expect(createAdapterSpy).toHaveBeenCalledWith(['Estimating:Favorites', 'NA'], sourceFilters, undefined, null);
       expect(searchConfig.searchAdapter).toEqual(searchAdapter);
     });
   });
@@ -203,5 +211,37 @@ describe('FavoriteListsSearchConfigFactory', () => {
 
     // Assert
     expect(selectTranslateSpy).toHaveBeenCalledWith(expect.anything(), expect.anything(), expectedScope);
+  });
+
+  describe('User Defined Order Configuration', () => {
+    it('should create search adapter with order key when user defined order feature is enabled', () => {
+      const listManagementSearchAdapterFactory = TestBed.inject(ListManagementSearchAdapterFactory);
+      jest.spyOn(listManagementSearchAdapterFactory, 'createAdapter');
+      featureFlagsApi.getFlagStatus = () => signal(true);
+      const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
+      subject.getSearchConfig('NA' as Region).subscribe();
+
+      expect(listManagementSearchAdapterFactory.createAdapter).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.anything(),
+        undefined,
+        'orderKey'
+      );
+    });
+
+    it('should create search adapter without order key when user defined order feature is disabled', () => {
+      const listManagementSearchAdapterFactory = TestBed.inject(ListManagementSearchAdapterFactory);
+      jest.spyOn(listManagementSearchAdapterFactory, 'createAdapter');
+      featureFlagsApi.getFlagStatus = () => signal(false);
+      const subject = TestBed.inject(FavoriteListsSearchConfigFactory);
+      subject.getSearchConfig('NA' as Region).subscribe();
+
+      expect(listManagementSearchAdapterFactory.createAdapter).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.anything(),
+        undefined,
+        null
+      );
+    });
   });
 });
