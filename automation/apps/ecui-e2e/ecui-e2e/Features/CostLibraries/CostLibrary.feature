@@ -46,17 +46,17 @@ Scenario: Create new cost library
 
   Scenario: Delete an Item from Cost Library 
     Given the estimator for <regionIndustry> has logged in
-    When the user selects the item to delete
+    When the user selects <itemCode> for the item to be deleted
     Then the item is removed from the cost library
 
     Examples:  
-    | regionIndustry |
-    | ECUIPrimary    |
+    | regionIndustry | itemCode |
+    | ECUIPrimary    | 111      |
 
   Scenario: Duplicate an Item from Cost Library
     Given the estimator for <regionIndustry> has logged in
-    When the user selects the item to duplicate
-    When the user enters a new <itemCode>
+    When the user selects the <itemCode> to duplicate
+    When the user clicks duplicate
     Then the item is duplicated in the cost library
 
    Examples: 

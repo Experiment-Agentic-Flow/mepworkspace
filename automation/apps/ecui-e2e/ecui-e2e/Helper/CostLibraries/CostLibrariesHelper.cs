@@ -1,8 +1,7 @@
 using ecui_e2e.Helper.NavigationMenu;
 using ecui_e2e.Pages.Common;
 using ecui_e2e.Pages.CostLibraries;
-using MEP.automation.core;
-using OpenQA.Selenium;
+using MEP.automation.core.Helpers;
 
 namespace ecui_e2e.Helper.CostLibraries
 {
@@ -13,19 +12,21 @@ namespace ecui_e2e.Helper.CostLibraries
     private SpinnerContainerPage _spinnerContainerPage;
     private ItemsPage _itemsPage;
     private MemoImageTab _memoImageTab;
-    private WebDriverManager _webDriverManager;
+    private WaitHelper _waitHelper;
     private NavigationMenuHelper _navigationMenuHelper;
+    private const string _costLibraryName = "costLibraryName";
+
 
     public CostLibrariesHelper(CostLibraryCreationWizardPage costLibraryCreationWizardPage, SpinnerContainerPage spinnerContainerPage,
       CostLibrariesPage costLibrariesPage, ItemsPage itemsPage,
-      MemoImageTab memoImageTab, WebDriverManager webDriverManager, NavigationMenuHelper navigationMenuHelper)
+      MemoImageTab memoImageTab, WaitHelper waitHelper, NavigationMenuHelper navigationMenuHelper)
     {
       _costLibraryCreationWizardPage = costLibraryCreationWizardPage;
       _spinnerContainerPage = spinnerContainerPage;
       _costLibrariesPage = costLibrariesPage;
       _itemsPage = itemsPage;
       _memoImageTab = memoImageTab;
-      _webDriverManager = webDriverManager;
+      _waitHelper = waitHelper;
       _navigationMenuHelper = navigationMenuHelper;
     }
 
@@ -41,16 +42,26 @@ namespace ecui_e2e.Helper.CostLibraries
       _spinnerContainerPage.WaitForSpinnerToBeInvisible();
       _navigationMenuHelper.ClickCostLibrariesLink();
       _costLibrariesPage.ClickAddCostLibraryButton();
-      _costLibraryCreationWizardPage.AddCostLibraryName("costLibraryName");
+      _costLibraryCreationWizardPage.AddCostLibraryName(_costLibraryName);
       _costLibraryCreationWizardPage.ClickWbsName();
       this.ClickCreateButtonInTheCLCreationWizard();
+    }
+    public void CreateCostLibraryAndAddItem(string itemCode)
+    {
+      _spinnerContainerPage.WaitForSpinnerToBeInvisible();
+      _navigationMenuHelper.ClickCostLibrariesLink();
+      _costLibrariesPage.ClickAddCostLibraryButton();
+      _costLibraryCreationWizardPage.AddCostLibraryName(_costLibraryName);
+      _costLibraryCreationWizardPage.ClickWbsName();
+      this.ClickCreateButtonInTheCLCreationWizard();
+      _itemsPage.ClickAddButton();
+      _itemsPage.EnterItemCode(itemCode);
+
     }
 
     public void AddAnItem(string itemCode)
     {
-      _itemsPage.ClickAddButton();
-      _itemsPage.EnterItemCodeForUndefinedRow(itemCode);
-      _webDriverManager.WebDriver.SwitchTo().ActiveElement().SendKeys(Keys.Tab);
+      _itemsPage.EnterItemCode(itemCode);
     }
 
     public void ClickMemoImageTab()
@@ -61,6 +72,15 @@ namespace ecui_e2e.Helper.CostLibraries
     public void AddItemImage(string filePath)
     {
       _memoImageTab.AddImage(filePath);
+    }
+    public void DeleteCostLibrary()
+    {
+      _spinnerContainerPage.WaitForSpinnerToBeInvisible();
+      _navigationMenuHelper.ClickCostLibrariesLink();
+      _costLibrariesPage.ClickCostLibraryMoreButton();
+      _costLibrariesPage.ClickCostLibraryDeleteButton();
+      _costLibrariesPage.ConfirmDeleteCostLibrary();
+      _waitHelper.PowerNap("large");
     }
   }
 }

@@ -15,7 +15,7 @@ namespace ecui_e2e.Pages.CostLibraries
     #region // By Locators
 
     private By _byAddButton = By.Id("add-itemButton");
-    private By _byItemCodeUndefinedRow = By.Id("item::code");
+    private By _byItemCode = By.Id("item::code");
     private By _byItemDescriptionTextInput = By.CssSelector("input[id*=':description']");
     private By _byMoreButton = By.CssSelector("button[id='Button']");
     private By _byMoreDelete = By.Id("bsdropdown-noroute-item-Delete");
@@ -31,6 +31,7 @@ namespace ecui_e2e.Pages.CostLibraries
     private By _byTaxableDropdownList = By.CssSelector("ul[id*=':isTaxableList']");
     private By _byTaxableOption = By.CssSelector("span.selected-text[title='Yes']");
     private By _byGreenMessage = By.CssSelector("div.cdk-virtual-scroll-spacer");
+    private By _byCostLibraryBreadcrumb = By.Id("bcrumb1");
     #endregion // By Locators
 
     #region // Methods
@@ -39,9 +40,10 @@ namespace ecui_e2e.Pages.CostLibraries
     public void ClickMoreButton(int index) => ActionsHelper.Click(_byMoreButton, index);
     public void ClickMoreDelete(int index) => ActionsHelper.Click(_byMoreDelete, index);
     public void ClickMoreDuplicate(int index) => ActionsHelper.Click(_byMoreDuplicate, index);
-    public void EnterItemCodeForUndefinedRow(string code) => ActionsHelper.SendKeys(_byItemCodeUndefinedRow, code);
+    public void EnterItemCode(string code) => ActionsHelper.SendKeys(_byItemCode, code);
     public void EnterItemDescription(int index, string description) => ActionsHelper.SendKeys(_byItemDescriptionTextInput, description, index);
     public bool IsGreenMessageDisplayed() => ActionsHelper.IsElementDisplayed(_byGreenMessage, 10);
+    public void ClickCostLibraryBreadcrumb() => ActionsHelper.Click(_byCostLibraryBreadcrumb);
     public void SelectLaborCheckbox()
     {
       ActionsHelper.Click(_byCostTypeDropdownButton);
