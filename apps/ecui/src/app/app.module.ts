@@ -152,7 +152,6 @@ import { scalesConfig } from './module-configs/scales.config';
 import { unitConfig } from './module-configs/unit.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
-import { applicationSettingsConfig } from './module-configs/application-settings.config';
 import { workBreakdownStructuresConfig } from './module-configs/workBreakdownStructuresConfig';
 import { EcuiGraphicalTakeoffStateService } from './module-services/ecui-graphical-takeoff-state.service';
 import { EcuiSharedCostLibraryStateService } from './module-services/ecui-shared-cost-library-state.service';
