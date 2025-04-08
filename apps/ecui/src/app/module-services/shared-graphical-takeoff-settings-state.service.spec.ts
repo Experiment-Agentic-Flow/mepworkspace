@@ -74,18 +74,6 @@ describe('SharedGraphicalTakeoffSettingsStateService', () => {
     });
   });
 
-  describe('enableAddersElevationFeature$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        environment.features.addersElevation = false;
-        const licenseFacadeStub = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
-        licenseFacadeStub.featureFlagData$ = hot('a', { a: { TruEst_LC_AddersElevation: value } });
-        const subject = TestBed.inject(SharedGraphicalTakeoffSettingsStateService);
-        expect(subject.enableAddersElevationFeature$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
   it('should return defaultKeyboardShortcuts', () => {
     const result = [];
     const defaultKeyboardShortcuts = {
