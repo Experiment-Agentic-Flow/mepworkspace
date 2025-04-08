@@ -172,8 +172,10 @@ export class QuickSearchPopupComponent implements OnInit, OnDestroy {
     );
   }
 
-  handlePurchaseListsBtnClick(){
-    this.popupControlService.switchPopup(true, PopupTypes.PurchaseList);
+  handlePurchaseListsBtnClick(isDisabled: boolean){
+    if(!isDisabled){
+      this.popupControlService.switchPopup(true, PopupTypes.PurchaseList);
+    } 
   }
 
   onSavePurchaseList(){
