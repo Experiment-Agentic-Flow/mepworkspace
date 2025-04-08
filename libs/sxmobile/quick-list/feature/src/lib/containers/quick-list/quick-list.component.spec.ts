@@ -496,6 +496,7 @@ describe('QuickListComponent', () => {
         {
           id: '2',
           productName: 'Product 2',
+          description: 'Product 2 description',
           countryOfOriginName: 'Country A',
           isCustom: true,
         },
@@ -508,7 +509,7 @@ describe('QuickListComponent', () => {
           upc: '123456789',
         },
         {
-          description: 'Product 2',
+          description: 'Product 2 description',
         },
       ]);
     });
@@ -532,6 +533,7 @@ describe('QuickListComponent', () => {
         {
           id: '2',
           productName: 'Product 2',
+          description: 'Product 2 description',
           isCustom: true,
         },
       ];
@@ -543,7 +545,7 @@ describe('QuickListComponent', () => {
           description: 'A great product',
         },
         {
-          description: 'Product 2',
+          description: 'Product 2 description',
         },
       ]);
     });
@@ -558,6 +560,7 @@ describe('QuickListComponent', () => {
         {
           id: '2',
           productName: 'Product 2',
+          description: 'Product 2 description',
           isCustom: true,
         },
       ];
@@ -571,7 +574,7 @@ describe('QuickListComponent', () => {
           upc: '123456789',
         },
         {
-          description: 'Product 2',
+          description: 'Product 2 description',
         },
       ]);
 

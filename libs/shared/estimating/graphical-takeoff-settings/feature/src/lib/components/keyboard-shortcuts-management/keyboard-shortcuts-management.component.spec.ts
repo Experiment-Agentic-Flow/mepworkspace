@@ -8,11 +8,13 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { KeyboardShortcutsManagementComponent } from './keyboard-shortcuts-management.component';
+import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 describe('KeyboardShortcutsManagementComponent', () => {
   let component: KeyboardShortcutsManagementComponent;
   let fixture: ComponentFixture<KeyboardShortcutsManagementComponent>;
   let featureFlagsApi: FeatureFlagsApi;
+  let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
   let stateService: StateService;
 
   beforeEach(async () => {
@@ -20,10 +22,13 @@ describe('KeyboardShortcutsManagementComponent', () => {
       getFlagStatus: jest.fn().mockReturnValue(signal(true)),
     });
 
+    sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
+      addersElevation: signal(true),
+    });
+
     stateService = MockService(StateService, {
       userSettings$: EMPTY,
       defaultKeyboardShortcuts$: EMPTY,
-      enableAddersElevationFeature$: EMPTY,
     });
 
     await TestBed.configureTestingModule({
@@ -41,6 +46,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
       declarations: [KeyboardShortcutsManagementComponent],
       providers: [
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
         { provide: StateService, useValue: stateService },
       ],
     }).compileComponents();
@@ -60,7 +66,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
 
   describe('constructor', () => {
     it('should initialize clientKeyboardShortcutsByCategory', () => {
-      stateService.enableAddersElevationFeature$ = of(true);
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'addersElevation').mockImplementation(signal(true));
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
         if (flag === 'TruEst_LC_AutoCount') {
           return signal(true);
@@ -113,7 +119,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
     });
 
     it('should not include toggleAddersAndElevations and search from clientKeyboardShortcutsByCategory if TruEst_LC_AddersElevation and TruEst_LC_AutoCount feature flags are false', () => {
-      stateService.enableAddersElevationFeature$ = of(false);
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'addersElevation').mockImplementation(signal(false));
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
         if (flag === 'TruEst_LC_AutoCount') {
           return signal(false);
@@ -164,7 +170,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
 
     it('should not include toggleAddersAndElevations from clientKeyboardShortcutsByCategory if TruEst_LC_AddersElevation feature flags is false', () => {
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        stateService.enableAddersElevationFeature$ = of(false);
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'addersElevation').mockImplementation(signal(false));
         if (flag === 'TruEst_LC_AutoCount') {
           return signal(true);
         }
@@ -214,7 +220,7 @@ describe('KeyboardShortcutsManagementComponent', () => {
     });
     it('should not include search from clientKeyboardShortcutsByCategory if TruEst_LC_AutoCount feature flags is false', () => {
       jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
-        stateService.enableAddersElevationFeature$ = of(true);
+        jest.spyOn(sharedGraphicalTakeoffFeatures, 'addersElevation').mockImplementation(signal(true));
         if (flag === 'TruEst_LC_AutoCount') {
           return signal(false);
         }

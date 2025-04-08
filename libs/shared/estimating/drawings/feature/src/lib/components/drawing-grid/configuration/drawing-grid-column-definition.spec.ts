@@ -58,11 +58,11 @@ describe('DrawingGridColumnDefinition', () => {
       },
       {
         propertyName: 'selection',
-        expected: { type: 'selection', headerCellTemplate: 'multiSelection', cssClass: 'large-checkbox', width: '7%' },
+        expected: { type: 'selection', headerCellTemplate: 'multiSelection', cssClass: 'large-checkbox', width: '3%' },
       },
       {
         propertyName: 'thumbnailPath',
-        expected: { dataField: 'thumbnailPath', alignment: 'left', cssClass: 'read-only-cell', width: '13%' },
+        expected: { dataField: 'thumbnailPath', alignment: 'left', cssClass: 'read-only-cell', width: '12%' },
       },
       {
         propertyName: 'numberText',
@@ -71,7 +71,7 @@ describe('DrawingGridColumnDefinition', () => {
           alignment: 'left',
           allowSorting: true,
           cssClass: 'read-only-cell',
-          width: '8%'
+          width: '6%'
         },
       },
       {
@@ -81,7 +81,7 @@ describe('DrawingGridColumnDefinition', () => {
           alignment: 'left',
           allowSorting: true,
           cssClass: 'read-only-cell',
-          width: '20%',
+          width: '15%',
         },
       },
       {
@@ -91,16 +91,16 @@ describe('DrawingGridColumnDefinition', () => {
           alignment: 'left',
           allowSorting: true,
           cssClass: 'read-only-cell',
-          width: '8%',
+          width: '6%',
         },
       },
       {
         propertyName: 'hasAnnotations',
-        expected: { dataField: 'hasAnnotations', alignment: 'left', cssClass: 'read-only-cell', width: '3%' },
+        expected: { dataField: 'hasAnnotations', alignment: 'left', cssClass: 'read-only-cell', width: '4%' },
       },
       {
         propertyName: 'hasAIDetections',
-        expected: { dataField: 'hasPendingAIDetection', alignment: 'left', cssClass: 'read-only-cell', width: '3%' },
+        expected: { dataField: 'hasPendingAIDetection', alignment: 'left', cssClass: 'read-only-cell', width: '4%' },
       },
       {
         propertyName: 'status',
@@ -117,6 +117,7 @@ describe('DrawingGridColumnDefinition', () => {
         expected: {
           dataField: 'scaleId',
           allowSorting: true,
+          width: '10%',
         },
       },
       {
@@ -126,7 +127,7 @@ describe('DrawingGridColumnDefinition', () => {
           alignment: 'left',
           cssClass: 'read-only-cell',
           dataType: 'date',
-          width: '8%',
+          width: '10%',
         },
       },
       {

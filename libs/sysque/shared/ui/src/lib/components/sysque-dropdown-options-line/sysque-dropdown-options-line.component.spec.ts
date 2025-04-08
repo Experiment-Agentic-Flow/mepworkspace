@@ -4,8 +4,8 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SysqueDropdownOptionsLineComponent } from './sysque-dropdown-options-line.component';
-import { MockModule } from 'ng-mocks';
-import { SysqueSelectBoxModule } from '../sysque-select-box';
+import { MockComponent } from 'ng-mocks';
+import { SysqueSelectBoxComponent } from '../sysque-select-box';
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
@@ -15,8 +15,8 @@ describe('SysqueDropdownOptionsLineComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [SysqueDropdownOptionsLineComponent],
-      imports: [ CommonModule, MockModule(SysqueSelectBoxModule) ],
+      declarations: [SysqueDropdownOptionsLineComponent, MockComponent(SysqueSelectBoxComponent)],
+      imports: [ CommonModule ],
       schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
     }).compileComponents();
   });
