@@ -101,6 +101,7 @@ namespace hcui_e2e.Helpers.Takeoff.WBS
 
     public void AddWbsTagAndNavigateToTakeoffGraphical(int wbsCategory, string wbsTag)
     {
+      _spinner.WaitForBigBlueSpinnerToBeInvisible();
       _navigationMenuPage.ClickEstimateLevelWorkBreakdownLink();
       AddWBSTag(wbsTag, wbsCategory);
       _navigationMenuPage.ClickTakeoffGraphicalLink();

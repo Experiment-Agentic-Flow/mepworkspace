@@ -52,6 +52,7 @@ export interface Drawing {
   versionNumber?: number;
   versionText?: string;
   activeVersionId?: string;
+  numberText?: string;
 }
 
 /**

@@ -85,8 +85,9 @@ describe('DownloadFilesFacade', () => {
 
     it('should dispatch downloadFiles action', () => {
       const params = [{ productId: 1, fileTypes: ['itm'] }];
-      downloadFilesFacade.downloadFiles(params);
-      expect(store.dispatch).toHaveBeenCalledWith(DownloadFilesActions.downloadFiles({ params }));
+      const challenge = 'jbereuvuio388483u93u4t0innorbinrb';
+      downloadFilesFacade.downloadFiles(params, challenge);
+      expect(store.dispatch).toHaveBeenCalledWith(DownloadFilesActions.downloadFiles({ params, challenge }));
     });
 
     it('should dispatch downloadCSV action', () => {

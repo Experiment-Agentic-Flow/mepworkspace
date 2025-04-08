@@ -24,6 +24,8 @@ import {
   editDrawingMatrixSuccess,
   editDrawingName,
   editDrawingNameError,
+  editDrawingNumberText,
+  editDrawingNumberTextError,
   editDrawingOrder,
   editDrawingOrderError,
   editDrawingRotation,
@@ -271,7 +273,7 @@ describe('Drawings Reducer', () => {
     });
 
     describe('convertDrawingSuccess', () => {
-      it(`should remove that drawing from the conversion list and add it to the drawings converted 
+      it(`should remove that drawing from the conversion list and add it to the drawings converted
         list and set completedSuccessfully to true`, () => {
         const state = {
           convertingList: [
@@ -828,6 +830,49 @@ describe('Drawings Reducer', () => {
           { id: 'drawing-1', name: 'drawing one' },
           { id: 'drawing-2', name: 'drawing two' },
           { id: 'drawing-3', name: 'drawing three' },
+        ])
+      );
+    });
+
+    it('editDrawingNumberText - should set correct drawing numberText', () => {
+      const drawings = [
+        { id: 'drawing-1', numberText: 'drawing one' },
+        { id: 'drawing-2', numberText: 'numberText' },
+        { id: 'drawing-3', numberText: 'drawing three' },
+      ];
+
+      const result = drawingsReducer(
+        <DrawingsState>{ drawingsList: drawings },
+        editDrawingNumberText({ drawingId: 'drawing-2', newNumberText: 'numberText', oldNumberText: 'drawing two' })
+      );
+
+      expect(result.drawingsList.length).toBe(3);
+      expect(result.drawingsList).toEqual(
+        expect.arrayContaining(<Drawing[]>[
+          { id: 'drawing-1', numberText: 'drawing one' },
+          { id: 'drawing-2', numberText: 'numberText' },
+          { id: 'drawing-3', numberText: 'drawing three' },
+        ])
+      );
+    });
+
+    it('RevertDrawingNumberText - should set correct drawing numberText', () => {
+      const drawings = [
+        { id: 'drawing-1', numberText: 'drawing one' },
+        { id: 'drawing-2', numberText: 'numberText' },
+        { id: 'drawing-3', numberText: 'drawing three' },
+      ];
+
+      const result = drawingsReducer(
+        <DrawingsState>{ drawingsList: drawings },
+        editDrawingNumberTextError({ drawingId: 'drawing-2', oldNumberText: 'drawing two' })
+      );
+
+      expect(result.drawingsList).toEqual(
+        expect.arrayContaining(<Drawing[]>[
+          { id: 'drawing-1', numberText: 'drawing one' },
+          { id: 'drawing-2', numberText: 'drawing two' },
+          { id: 'drawing-3', numberText: 'drawing three' },
         ])
       );
     });

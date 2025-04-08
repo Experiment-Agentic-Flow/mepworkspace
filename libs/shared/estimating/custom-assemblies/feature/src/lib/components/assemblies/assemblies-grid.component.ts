@@ -158,7 +158,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
           this.isSpinnerVisible = isSpinnerVisible;
         });
 
-        this.assembliesFacade.assemblyHeaderMovedSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+        this.assembliesFacade.assemblyMovedSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
           this.reloadGrid();
         });
 
@@ -368,6 +368,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   }
 
   onRowMoved(e: RowMove) {
-    this.assembliesFacade.moveAssemblyHeader(e.itemToMove.id, e.lowerBoundKey, e.upperBoundKey);
+    this.assembliesFacade.moveAssembly(e.itemToMove.id, e.lowerBoundKey, e.upperBoundKey);
   }
 }

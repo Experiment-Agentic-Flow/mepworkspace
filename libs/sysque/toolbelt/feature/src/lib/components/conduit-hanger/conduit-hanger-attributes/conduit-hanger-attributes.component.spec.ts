@@ -6,8 +6,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConduitHangerAttributesComponent } from './conduit-hanger-attributes.component';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { DxButtonModule, DxSelectBoxModule, DxNumberBoxModule } from 'devextreme-angular';
-import { MockModule } from 'ng-mocks';
+import { DxButtonComponent, DxSelectBoxComponent, DxNumberBoxComponent } from 'devextreme-angular';
+import { MockComponent } from 'ng-mocks';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('ConduitHangerAttributesComponent', () => {
@@ -16,8 +16,13 @@ describe('ConduitHangerAttributesComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ConduitHangerAttributesComponent],
-      imports: [CommonModule, FormsModule, MockModule(DxButtonModule), MockModule(DxSelectBoxModule), MockModule(DxNumberBoxModule)],
+      declarations: [
+        ConduitHangerAttributesComponent,
+        MockComponent(DxButtonComponent),
+        MockComponent(DxSelectBoxComponent),
+        MockComponent(DxNumberBoxComponent)
+      ],
+      imports: [CommonModule, FormsModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA]
     }).compileComponents();
 

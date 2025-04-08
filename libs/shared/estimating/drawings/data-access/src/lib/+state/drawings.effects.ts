@@ -45,6 +45,9 @@ import {
   editDrawingName,
   editDrawingNameError,
   editDrawingNameSuccess,
+  editDrawingNumberText,
+  editDrawingNumberTextError,
+  editDrawingNumberTextSuccess,
   editDrawingOrder,
   editDrawingOrderError,
   editDrawingOrderSuccess,
@@ -317,6 +320,23 @@ export class DrawingsEffects implements OnInitEffects {
     )
   );
 
+  editDrawingNumberText$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(editDrawingNumberText),
+      concatMap(({ drawingId, newNumberText, oldNumberText }) => {
+        return this.drawingService.updateDrawingNumberText(drawingId, newNumberText).pipe(
+          map(() => editDrawingNumberTextSuccess()),
+          catchError(() => {
+            this.toastService.error(this.translocoService.translate('drawingsFeature.drawings.editDrawingNumberTextUpdateError', {
+              numberText: newNumberText,
+            }));
+            return of(editDrawingNumberTextError({ drawingId, oldNumberText }));
+          })
+        );
+      })
+    )
+  );
+
   editDrawingVersionText$ = createEffect(() =>
     this.actions$.pipe(
       ofType(editDrawingVersionText),
@@ -325,7 +345,7 @@ export class DrawingsEffects implements OnInitEffects {
           map(() => editDrawingVersionTextSuccess()),
           catchError(() => {
             this.toastService.error(
-              this.translocoService.translate('drawings.editDrawingVersionTextUpdateError', {
+              this.translocoService.translate('drawingsFeature.drawings.editDrawingVersionTextUpdateError', {
                 versionText: newVersionText,
               })
             );
@@ -344,7 +364,7 @@ export class DrawingsEffects implements OnInitEffects {
           map(() => setScaleDetectionVerifiedSuccess()),
           catchError(() => {
             this.toastService.error(
-              this.translocoService.translate('drawingAiScale.editDrawingAIScaleDetectionStatus')
+              this.translocoService.translate('drawingsFeature.drawingAiScale.editDrawingAIScaleDetectionFailed')
             );
             return of(setScaleDetectionVerifiedError());
           })
