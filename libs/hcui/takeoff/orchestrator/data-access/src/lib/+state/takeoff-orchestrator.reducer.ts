@@ -12,7 +12,7 @@ export interface TakeoffOrchestratorState {
   unlinkErrorInformation: { errorMessage?: string };
   linkInformation: { success: boolean; estimateLineItemId: string; annotationGroupId: string; itemDescription: string };
   linkErrorInformation: { errorMessage?: string };
-  deleteTakeoffInformation: { success: boolean; annotationGroupId?: string };
+  deleteTakeoffInformation: { success: boolean; annotationGroupId?: string, annotationGroupIdList?: string[] };
   deleteErrorInformation: { errorMessage?: string };
   updateScaleInformation: { success: boolean };
 }
