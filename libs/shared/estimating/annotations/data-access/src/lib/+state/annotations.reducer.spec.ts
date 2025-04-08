@@ -144,6 +144,10 @@ describe('Annotations Reducer', () => {
             layerId1: { checked: true, isVisible: true },
             layerId2: { checked: false, isVisible: false },
           } as Record<string, { checked: boolean; isVisible: boolean }>,
+          workspaces: {
+            workspaces1: { checked: true, isVisible: true },
+            workspaces2: { checked: false, isVisible: false },
+          } as Record<string, { checked: boolean; isVisible: boolean }>,
           isNonTakeoffChecked: true,
           isLinkedChecked: false,
           isUnlinkedChecked: false,
@@ -166,6 +170,10 @@ describe('Annotations Reducer', () => {
         layers: {
           layerId1: { checked: true, isVisible: false },
           layerId2: { checked: false, isVisible: false },
+        } as Record<string, { checked: boolean; isVisible: boolean }>,
+        workspaces: {
+          workspaces1: { checked: true, isVisible: false },
+          workspaces2: { checked: false, isVisible: false },
         } as Record<string, { checked: boolean; isVisible: boolean }>,
         isNonTakeoffChecked: true,
         isLinkedChecked: false,
@@ -3580,6 +3588,9 @@ describe('Annotations Reducer', () => {
           layers: {
             layerId1: { checked: true, isVisible: false },
           } as Record<string, { checked: boolean; isVisible: boolean }>,
+          workspaces: {
+            workspaces1: { checked: true, isVisible: false },
+          } as Record<string, { checked: boolean; isVisible: boolean }>,
           isNonTakeoffChecked: true,
           isLinkedChecked: false,
           isUnlinkedChecked: false,
@@ -3613,6 +3624,9 @@ describe('Annotations Reducer', () => {
           layerId1: { checked: true, isVisible: true },
           layerId3: { checked: true, isVisible: true },
           default: { checked: true, isVisible: true },
+        } as Record<string, { checked: boolean; isVisible: boolean }>,
+        workspaces: {
+          workspaces1: { checked: true, isVisible: false },
         } as Record<string, { checked: boolean; isVisible: boolean }>,
         isNonTakeoffChecked: true,
         isLinkedChecked: false,
