@@ -186,8 +186,8 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
 
   onAltchaComplete(event: CustomEvent): void {
     this.altchaVerificationService.setStatus(event?.detail?.state);
-    const element = this.altchaWidget.nativeElement;
-    if (event?.detail?.state === AltchaState.VERIFIED) {
+    const eventState = event?.detail?.state;
+    if (eventState=== AltchaState.VERIFIED) {
       this.challenge = event.detail.payload;
       if (!this.hideRoutePopup) {
         this.popupControlService.switchPopup(true, PopupType.RouteFolder, DownloadScreenType.DownloadPopup);
@@ -198,7 +198,11 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
         });
       }
     }
-    element.reset();
+
+    if(eventState === AltchaState.VERIFIED || eventState === AltchaState.UNVERIFIED) {
+      const element = this.altchaWidget.nativeElement;
+      element.reset();
+    }
   }
 
   updateDownloadHistory(): void {
