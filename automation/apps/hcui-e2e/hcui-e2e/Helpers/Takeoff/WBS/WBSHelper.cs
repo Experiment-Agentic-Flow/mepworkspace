@@ -158,7 +158,7 @@ namespace hcui_e2e.Helpers.Takeoff.WBS
         {
           if (_wbsComboAndSliderPage.IsWbsComboBoxDisplayed())
           {
-            TrySelectWbsTagFromCombo(wbsTagName);
+            TrySelectWbsAreaTagFromCombo(wbsTagName);
           }
           else
           {
@@ -178,7 +178,7 @@ namespace hcui_e2e.Helpers.Takeoff.WBS
         }
     }
 
-    public bool TrySelectWbsTagFromCombo(string tagName)
+    public bool TrySelectWbsAreaTagFromCombo(string tagName)
     {
       try
       {
