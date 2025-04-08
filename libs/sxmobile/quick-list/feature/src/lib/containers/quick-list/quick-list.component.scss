@@ -2,7 +2,7 @@
 
 :host {
   .quick-list-page-container {
-    padding: 24px 32px;
+    padding: 8px 16px;
     position: relative;
 
     .close-btn {
@@ -47,7 +47,7 @@
     flex-direction: column;
     gap: 16px;
     border-bottom: 1px solid #B7B9C3;
-  
+
     .info {
       display: flex;
       align-items: center;
@@ -69,6 +69,11 @@
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+
+        @media screen and (min-width: 767px) {
+          margin: 0 auto;
+          text-align: center;
+        }
       }
     }
   }
@@ -89,17 +94,8 @@
     margin-bottom: 8px;
   }
 
-  .delivery-details-container,
-  .delivery-date-container {
-    @include fx-flex-width(48%);
-
-    @media screen and (max-width: 767px) {
-      @include fx-flex-width(100%);
-    }
-  }
-
   .quick-list-wrapper {
-    margin-bottom: 130px;
+    margin-bottom: 140px;
   }
 
   .quick-list-footer {
