@@ -257,11 +257,12 @@ export class DeviceEquipmentFamilyInformation implements OnInit, OnDestroy {
     }
 
     this.addFamilyInformationFacade.applyDeviceEquipmentDetails(this.itemToApply);
+    this.addFamilyInformationFacade.sendClosePopupAction();
     this.acrylicSurfaceService.hide();
   }
 
   public handleStorageEvent(event: StorageEvent): void {
-    if (event.key === 'deviceEquipmentDetailsApplyDataResponse') {
+    if (event.key === GlobalConstants.DeviceEquipmentDetailsApplyDataResponse) {
       if (event.newValue === '') {
         return;
       }

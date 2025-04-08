@@ -20,7 +20,7 @@ describe('MepGridViewsFacade', () => {
     });
 
     store = TestBed.inject(Store) as MockStore<MepGridViewsPartialState>;
-    jest.spyOn(store, 'dispatch').mockImplementation(() => {});
+    jest.spyOn(store, 'dispatch').mockImplementation();
     jest.spyOn(store, 'select').mockImplementation(() => of({}));
   });
 

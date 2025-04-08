@@ -156,21 +156,27 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.RepeatSearch
 
     private void DrawWorkspaceOnDrawingForRepeatSearch(int index, string annotationType)
     {
-      int[] xyCoordsRect = { -425, 45, 180, 300 };
-      int[] xyCoordsPoly = { -425, 45, 180, 45, 180, 300, -425, 300 };
+      RectangleCoords xyCoordsRect = new(500, 455, 1115, 700);
+      PointCoords[] xyCoordsPoly = {
+        new(500, 455),
+        new(1115, 455),
+        new(1115, 700),
+        new(500,700)
+      };
 
       _canvasDrawingDropdownHelper.ExpandCanvasDrawingDropdownSelectDrawingByindex(index);
       _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
       if (annotationType == "RectangularWorkspace")
       {
-        _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("RectangularWorkspace", "ClickAndDrag", xyCoordsRect);
+        _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationRectangle("RectangularWorkspace", xyCoordsRect);
+        _graphicalTakeoffWorkspaceHelper.CreateWorkspaceWithParameters();
       }
       else
       {
-        _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("PolygonWorkspace", "Click", xyCoordsPoly);
+        _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("PolygonWorkspace", xyCoordsPoly);
         _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+        _waitHelper.PowerNap("large");
       }
-      _graphicalTakeoffWorkspaceHelper.CreateWorkspaceWithParameters();
     }
 
     private void RepeatSelectedAutoCountSearches()

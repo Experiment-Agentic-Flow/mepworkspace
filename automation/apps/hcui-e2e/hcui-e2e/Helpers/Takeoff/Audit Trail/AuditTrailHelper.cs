@@ -54,7 +54,9 @@ namespace hcui_e2e.Helpers.AuditTrail
 
     public void MultiDuplicateSelectedItemsInAuditTrail(int noofLineItems)
     {
+      _waitHelper.PowerNap("large");
       _auditTrailPage.ClickAuditTrailLink();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.ClickOnMultipleLineItem(noofLineItems);
       _auditTrailPage.ClickDuplicateButton();
       _auditTrailPage.WaitForDuplicateButtonToBeClickableAndVisible();

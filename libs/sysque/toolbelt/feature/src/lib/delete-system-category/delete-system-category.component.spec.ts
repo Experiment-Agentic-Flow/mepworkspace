@@ -5,7 +5,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DeleteSystemCategoryComponent } from './delete-system-category.component';
 import { DeleteSystemCategory } from '../models/delete-system-category';
-import { DxButtonModule } from 'devextreme-angular';
+import { DxButtonComponent } from 'devextreme-angular';
 import { of } from 'rxjs';
 import {
   IDeleteSystemCategoryFacade,
@@ -16,13 +16,13 @@ import { GlobalConstants } from '../constants/global-constants';
 import { CategoryOptionsReturnCodes } from '../models/category-options-return-codes';
 import { ActivatedRoute } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { MockModule } from 'ng-mocks';
+import { MockComponent } from 'ng-mocks';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { SysqueFrameModule } from '../../../../../shared/ui/src/lib/components/sysque-frame';
 import { SysQueCategoryOperationsResult, SysQueSystemsOperationsResult } from '../models/sysque-systems-operations';
 import { SystemOptionsReturnCodes } from '../sysque-system-category-options/sysque-system-category-options.component';
 import { AlertStatus } from '../../../../../shared/ui/src/lib/components/alert/alert-types';
-import { AlertModule } from '../../../../../shared/ui/src/lib/components/alert';
+import { AlertComponent } from '../../../../../shared/ui/src/lib/components/alert';
 
 describe('DeleteSystemCategoryComponent', () => {
   let component: DeleteSystemCategoryComponent;
@@ -46,8 +46,8 @@ describe('DeleteSystemCategoryComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      declarations: [DeleteSystemCategoryComponent],
-      imports: [CommonModule, SysqueFrameModule, MockModule(DxButtonModule), MockModule(AlertModule) ],
+      declarations: [DeleteSystemCategoryComponent, MockComponent(DxButtonComponent), MockComponent(AlertComponent)],
+      imports: [CommonModule, SysqueFrameModule ],
       providers: [
         {
           provide: LocalStorageService,
