@@ -53,7 +53,10 @@ import {
 import { Drawing, RenameDrawingContext } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import {
+  SharedGraphicalTakeoffApi,
+  SharedGraphicalTakeoffFeatures,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasManager,
   LinkedViewService,
@@ -135,7 +138,7 @@ describe('MainGraphicalTakeoffComponent', () => {
   let scalesService: ScalesService;
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
-  let stateService: StateService;
+  let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
   let stylesFacade: StylesFacade;
   let symbolPointsApi: SymbolPointsApi;
   let toastService: MepToastService;
@@ -269,10 +272,6 @@ describe('MainGraphicalTakeoffComponent', () => {
       pngPath: 'mock-png-path',
     } as Drawing;
 
-    stateService = MockService(StateService, {
-      enableAddersElevation$: of(true),
-    });
-
     scalesService = <any>{
       scales$: of([]),
       selectedScale$: of({
@@ -328,6 +327,10 @@ describe('MainGraphicalTakeoffComponent', () => {
       canvasTooltip: signal<CanvasTooltipInfo>(null),
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
+
+    sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
+      addersElevation: signal(true),
+    });
 
     drawingsApi = MockService(DrawingsApi, {
       activeDrawingScale$: EMPTY,
@@ -499,7 +502,7 @@ describe('MainGraphicalTakeoffComponent', () => {
         { provide: ScalesService, useValue: scalesService },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
-        { provide: StateService, useValue: stateService },
+        { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
         { provide: Store, useValue: { select: () => EMPTY, dispatch: () => {}, pipe: () => {} } },
         { provide: StylesFacade, useValue: stylesFacade },
         { provide: SymbolPointsApi, useValue: symbolPointsApi },
@@ -1958,10 +1961,12 @@ describe('MainGraphicalTakeoffComponent', () => {
   });
 
   describe('keyboardShortcutsDataSource', () => {
-    it('should include keyboard shortcuts in order when enableAddersElevation$ is true', async () => {
+    it('should include keyboard shortcuts in order when enableAddersElevation$ is true', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'addersElevation').mockImplementation(signal(true));
+
       createComponent();
 
-      const keyboardShortcutsDataSource = await firstValueFrom(component.keyboardShortcutsDataSource$);
+      const keyboardShortcutsDataSource = component.keyboardShortcutsDataSource();
 
       expect(keyboardShortcutsDataSource).toEqual([
         keyboardShortcutConfig.cancelRun,
@@ -1986,12 +1991,12 @@ describe('MainGraphicalTakeoffComponent', () => {
       ]);
     });
 
-    it('should not include toggleAddersAndElevations shortcuts when enableAddersElevation$ is false', async () => {
-      stateService.enableAddersElevation$ = of(false);
+    it('should not include toggleAddersAndElevations shortcuts when enableAddersElevation$ is false', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'addersElevation').mockImplementation(signal(false));
 
       createComponent();
 
-      const keyboardShortcutsDataSource = await firstValueFrom(component.keyboardShortcutsDataSource$);
+      const keyboardShortcutsDataSource = component.keyboardShortcutsDataSource();
 
       expect(keyboardShortcutsDataSource).not.toContain(keyboardShortcutConfig.toggleAddersAndElevations);
     });

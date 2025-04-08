@@ -49,15 +49,4 @@ describe('SharedEstimatingDrawingsDataAccessStateService', () => {
     const service = TestBed.inject(SharedEstimatingDrawingsDataAccessStateService);
     expect(service).toBeTruthy();
   });
-
-  describe('enableAutomateTakeoff$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
-        featureFlagsApi.featureFlagData$ = hot('a', { a: { TruEst_LC_2DCanvas_AutomateTakeoff: value } });
-        const subject = TestBed.inject(SharedEstimatingDrawingsDataAccessStateService);
-        expect(subject.enableAutomateTakeoff$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
 });

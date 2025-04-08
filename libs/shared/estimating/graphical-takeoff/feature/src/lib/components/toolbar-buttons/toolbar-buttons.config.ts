@@ -11,11 +11,9 @@ import {
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { LeftCanvasPanelType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { MeasurementsApi } from '@hcworkspace/shared/estimating/measurements/api';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { MeasurementsApi, MeasurementsFeatures } from '@hcworkspace/shared/estimating/measurements/api';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, map, of } from 'rxjs';
-import { FeatureFlags } from '../../../../../graphical-takeoff-flags';
 import { StateService } from '../../application-services/state.service';
 import { ToolbarButtonData } from './toolbar-buttons.component';
 
@@ -27,11 +25,11 @@ export class ToolbarButtonsConfig {
     private autocountApi: AutocountApi,
     private detachedWindowService: DetachedWindowService,
     private drawingsApi: DrawingsApi,
-    private featureFlagsApi: FeatureFlagsApi,
     private linkedViewService: LinkedViewService,
     private measurementsApi: MeasurementsApi,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private stateService: StateService,
+    private measurementsFeatures: MeasurementsFeatures,
     private translocoService: TranslocoService
   ) {}
 
@@ -432,18 +430,12 @@ export class ToolbarButtonsConfig {
     dataTestId: 'canvasToolPolar',
   };
 
-  private readonly enableInAppMeasurementSummary = computed(
-    () =>
-      this.featureFlagsApi.getFlagStatus(FeatureFlags.LC_InAppMeasurementSummary)() &&
-      !this.featureFlagsApi.getFlagStatus(FeatureFlags.LC_3dQuantityTakeoff)()
-  );
-
   private readonly isMeasurementSummaryOpen$ = toObservable(this.measurementsApi.isSummaryOpen);
 
   readonly measurementSummary: ToolbarButtonData = {
     onClick: () => {
       const isOpen = this.measurementsApi.isSummaryOpen();
-      if (this.enableInAppMeasurementSummary()) {
+      if (this.measurementsFeatures.inAppSummary()) {
         this.measurementsApi.setIsSummaryOpen(!isOpen);
       } else {
         this.measurementsApi.downloadSummary();
