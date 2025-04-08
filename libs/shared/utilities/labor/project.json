@@ -2,8 +2,28 @@
   "name": "shared-utilities-labor",
   "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/shared/utilities/labor/src",
-  "prefix": "lib",
+  "prefix": "mep",
   "projectType": "library",
-  "targets": {},
+  "targets": {
+    "lint": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "lintFilePatterns": ["libs/shared/utilities/labor/**/*.ts", "libs/shared/utilities/labor/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "tsConfig": "libs/shared/utilities/labor/tsconfig.spec.json",
+        "jestConfig": "libs/shared/utilities/labor/jest.config.ts"
+      },
+      "outputs": ["{workspaceRoot}/testreports/shared-utilities-labor"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
   "tags": ["scope:shared", "type:util"]
 }

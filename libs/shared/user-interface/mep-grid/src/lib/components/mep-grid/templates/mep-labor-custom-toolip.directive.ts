@@ -1,18 +1,16 @@
-import { Directive, ElementRef, OnInit, OnChanges, SimpleChanges, input } from '@angular/core';
+import { Directive, ElementRef, OnInit, OnChanges, input, inject } from '@angular/core';
 import { LaborDecimalConversion } from '@hcworkspace/shared/utilities/labor';
 
 @Directive({
   selector: '[mepLaborCustomTooltip]'
 })
 export class MEPLaborCustomTooltipDirective implements OnInit, OnChanges {
+  private element = inject(ElementRef);
+  private laborDecimalConversion = inject(LaborDecimalConversion);
+
   readonly laborValue = input<string>(undefined);
   readonly laborUnitPath = input<string>(undefined);
   readonly rowData = input<any>(undefined);
-
-  constructor(
-    private el: ElementRef,
-    private laborDecimalConversion: LaborDecimalConversion
-  ) { }
 
   ngOnInit() {
     this.updateTooltip();
@@ -27,7 +25,7 @@ export class MEPLaborCustomTooltipDirective implements OnInit, OnChanges {
 
     const laborValue = parseFloat(this.laborValue());
     if (laborValue == 0) {
-      this.el.nativeElement.setAttribute('title', laborValue.toFixed(3));
+      this.element.nativeElement.setAttribute('title', laborValue.toFixed(3));
       return;
     }
 
@@ -37,12 +35,12 @@ export class MEPLaborCustomTooltipDirective implements OnInit, OnChanges {
       laborUnit = this.getValueFromPath(this.rowData(), this.laborUnitPath());
     }
     if (!laborUnit) {
-      this.el.nativeElement.setAttribute('title', laborValue.toFixed(3));
+      this.element.nativeElement.setAttribute('title', laborValue.toFixed(3));
       return;
     }
 
     const tooltipText = this.laborDecimalConversion.getLaborCustomToolTip(laborValue, laborUnit);
-    this.el.nativeElement.setAttribute('title', tooltipText);
+    this.element.nativeElement.setAttribute('title', tooltipText);
   }
 
   // Helper method to get a value from a nested object path (e.g., "itemProps.laborQuantity")
