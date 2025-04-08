@@ -32,3 +32,9 @@
 .image-button {
   @include trimble-toolbar-icon-wrapper;
 }
+
+.column-options-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}

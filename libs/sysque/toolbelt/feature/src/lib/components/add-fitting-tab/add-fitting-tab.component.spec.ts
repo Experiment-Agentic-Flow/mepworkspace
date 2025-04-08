@@ -15,10 +15,8 @@ import { AddFittingTabFacade } from '../../+state/add-fitting-tab/add-fitting-ta
 import { ADD_FITTING_TAB_FACADE_TOKEN } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/add-fitting-tab-facade-interface';
 import { BehaviorSubject } from 'rxjs';
 import { CommonModule } from '@angular/common';
-import { SysqueTabModule } from '../../../../../../shared/ui/src/lib/components/sysque-tab';
-import { CurateSearchModule } from './curate-search/curate-search.module';
-import { FittingTreeViewModule } from './fitting-tree-view/fitting-tree-view.module';
-import { MockModule } from 'ng-mocks';
+import { SysqueTabComponent } from '../../../../../../shared/ui/src/lib/components/sysque-tab';
+import { MockComponent } from 'ng-mocks';
 
 const initialState = {
   toolItemGroups: toolGroupsData,
@@ -35,8 +33,14 @@ describe('AddFittingTabComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [AddFittingTabComponent, CurateSearchComponent],
-      imports: [CommonModule, MockModule(SysqueTabModule), MockModule(CurateSearchModule), MockModule(FittingTreeViewModule)],
+      declarations: [
+        AddFittingTabComponent, 
+        CurateSearchComponent,
+        MockComponent(SysqueTabComponent),
+        MockComponent(CurateSearchComponent),
+        MockComponent(FittingTreeViewComponent)
+      ],
+      imports: [CommonModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         provideMockStore({
