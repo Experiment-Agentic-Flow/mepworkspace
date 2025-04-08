@@ -37,6 +37,7 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
   isTablet: boolean = false;
   deliveryAddresses: DeliveryAddresses[] = [];
   isNameEditing: boolean = false;
+  isSecondFormPart: boolean = false;
   quickListName: string = '';
   maxRequisitionNameLength = 100;
 
@@ -73,6 +74,10 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
   navigateBack(): void {
     this.quickListFacade.resetActiveQuickList();
     this.location.back();
+  }
+
+  navigateFormBack(): void {
+    this.isSecondFormPart = false;
   }
 
   goToProjects(): void {
@@ -257,6 +262,10 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
     payload = { ...payload, comment: `${payload.comment?.trim() || ''}` };
 
     this.quickListFacade.submitQuickList(payload);
+  }
+
+  onNextClick(): void {
+    this.isSecondFormPart = true;
   }
 
   prepareRequisitionItems(): ProductItem[] {
