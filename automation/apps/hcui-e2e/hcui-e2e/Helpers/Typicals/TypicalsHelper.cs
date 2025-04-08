@@ -198,5 +198,16 @@ namespace hcui_e2e.Helpers.Typicals
       Assert.Equal(estimateLineItemData.Labor, _typicalsPage.ReturnTextForLaborHrs(rowindex));
       Assert.Equal(estimateLineItemData.TotalLabor, _typicalsPage.ReturnTextForTotalLaborHrs(rowindex));
     }
+
+    public void AddItemToExistingTypicalInGraphical(List<int> listOfItemIndex, EstimateLineItemData typicalsData)
+    {
+      _auditTrailPage.ClickOnMultipleLineItemByIndex(listOfItemIndex);
+      _typicalsPage.ClickTypicalIcon();
+      _typicalsPage.WaitForSmallSpinnerInTypicalDropdownToBeInvisible();
+      _typicalsPage.ClickOnExistingTypicalFromList(typicalsData.TypicalName);
+      _spinners.WaitForWhiteBlueSpinnerToBeVisible();
+      _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
+      _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+    }
   }
 }

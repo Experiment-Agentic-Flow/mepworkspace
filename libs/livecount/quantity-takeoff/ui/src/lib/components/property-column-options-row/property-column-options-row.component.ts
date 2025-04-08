@@ -4,12 +4,12 @@ import { DxSortableTypes } from 'devextreme-angular/ui/sortable';
 type DxoItemDraggingProperties = DxSortableTypes.Properties;
 
 @Component({
-  selector: 'mep-column-options-row',
-  templateUrl: './column-options-row.component.html',
-  styleUrls: ['./column-options-row.component.scss'],
+  selector: 'mep-property-column-options-row',
+  templateUrl: './property-column-options-row.component.html',
+  styleUrls: ['./property-column-options-row.component.scss'],
   standalone: false
 })
-export class ColumnOptionsRowComponent implements OnInit {
+export class PropertyColumnOptionsRowComponent implements OnInit {
   @Input() dataSource: { id: string; text: string }[];
   @Input() enableDragging: boolean;
   @Input() imageSrc: string;

@@ -36,7 +36,7 @@ namespace MEP.automation.drawingUpload.Pages
     private By _byAutomatedTakeoffCompleteIcon = By.Id("ai-detection-icon-0");
     private By _byCheckedDrawing = By.CssSelector("[aria-colindex=\"1\"] [aria-checked=\"true\"]");
     private By _byConfirmDrawingDeleteButton = By.CssSelector("[class=\"btn btn-primary modal-button\"]");
-    private By _byCurrentDrawingVersion = By.CssSelector("[aria-colindex=\"5\"] .dx-texteditor-input");
+    private By _byCurrentDrawingVersion = By.CssSelector("[aria-colindex=\"6\"] .dx-texteditor-input");
     private By _byDeleteDrawingsButton = By.Id("new-drawing-list-delete-button");
     private By _byDocumentManagerFileItemLabel = By.CssSelector(".file-item-label");
     private By _byDocumentManagerRootFolder = By.CssSelector("[class=\"tree-item\"]");
@@ -74,7 +74,7 @@ namespace MEP.automation.drawingUpload.Pages
     private By _byValidationErrorMessage = By.Id("dxInvalidMessage");
     private By _byVersionDrawingsContainer = By.Id("versionDrawingsContainer");
     private By _byVersionDrawingsMenuButton = By.Id("versionDrawingsMenuButton");
-    private By _byVersionedDrawingNameTextBox = By.CssSelector("[aria-colindex=\"4\"] .dx-texteditor-input");
+    private By _byVersionedDrawingNameTextBox = By.CssSelector("[aria-colindex=\"5\"] .dx-texteditor-input");
 
     #endregion By Locators
 
