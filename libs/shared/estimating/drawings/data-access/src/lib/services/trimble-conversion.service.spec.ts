@@ -6,13 +6,13 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { PdfLoader } from '@hcworkspace/shared/utilities/pdf';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { StateService } from '../application-services/state.service';
 import { TrimbleConversionService } from './trimble-conversion.service';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 describe('TrimbleConversionService', () => {
   let httpTestingController: HttpTestingController;
   let pdfLoader: PdfLoader;
-  let stateService: StateService;
+  let authenticateApi: AuthenticateApi;
   let trimbleConversionService: TrimbleConversionService;
 
   const conversionBaseUri = 'https://conversion.service/conversionservice';
@@ -21,16 +21,16 @@ describe('TrimbleConversionService', () => {
     pdfLoader = MockService(PdfLoader);
     spyOnAllFunctions(pdfLoader);
 
-    stateService = {
-      currentUserId$: of('current-user-id'),
-    } as StateService;
+    authenticateApi = MockService(AuthenticateApi, {
+      userId$: of('current-user-id'),
+    });
 
     TestBed.configureTestingModule({
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
         { provide: PdfLoader, useValue: pdfLoader },
-        { provide: StateService, useValue: stateService },
+        { provide: AuthenticateApi, useValue: authenticateApi },
         { provide: CONVERSION_BASE_URI, useValue: conversionBaseUri },
       ],
     });

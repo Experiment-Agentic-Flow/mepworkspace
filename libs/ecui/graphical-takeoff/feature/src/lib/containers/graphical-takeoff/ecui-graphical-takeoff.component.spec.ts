@@ -17,6 +17,9 @@ import { EMPTY, of, Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { EcuiTakeoffCalculatorComponent } from '../../components/ecui-takeoff-calculator/ecui-takeoff-calculator.component';
 import { EcuiGraphicalTakeoffComponent } from './ecui-graphical-takeoff.component';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { Scale } from 'libs/shared/estimating/drawing-scales/model/src/lib/models/scales.model';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 
 describe('EcuiGraphicalTakeoffComponent', () => {
   let component: EcuiGraphicalTakeoffComponent;
@@ -26,6 +29,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
   let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let titleBarService: TitleBarService;
   let annotationsApi: AnnotationsApi;
+  let drawingsApi: DrawingsApi;
 
   const unitTypeDto = new UnitTypeDto('1', 'unitTypeName');
 
@@ -101,6 +105,11 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       persistGroups: jasmine.createSpy('persistGroups'),
     });
 
+    drawingsApi = MockService(DrawingsApi, {
+      scaleChangeRequested$: new Subject<({ changeScaleRequest: { scale: Scale, drawing: Drawing, scaleMultiplier: number } })>(),
+      setScaleOnDrawing: jasmine.createSpy('setScaleOnDrawing'),
+    });
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -128,6 +137,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: TitleBarService, useValue: titleBarService },
         { provide: AnnotationsApi, useValue: annotationsApi },
+        { provide: DrawingsApi, useValue: drawingsApi },
       ],
     }).compileComponents();
   });
@@ -305,5 +315,33 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     fixture.detectChanges();
 
     expect(titleBarService.setTitleBarItem).toHaveBeenCalledWith({ id: '', name: estimate.name });
+  });
+
+  describe('scaleChangeRequested$', () => {
+    it('should call setScaleOnDrawing() method from drawingsApi', () => {
+      const scaleChangeRequestData = {
+        changeScaleRequest: {
+          scale: { id: 'scaleId', name: 'Scale 1' } as Scale,
+          drawing: { id: 'drawingId', name: 'Drawing 1' } as Drawing,
+          scaleMultiplier: 2,
+        } as { scale: Scale; drawing: Drawing; scaleMultiplier: number },
+      };
+
+      const scaleChangeRequested$ = drawingsApi.scaleChangeRequested$ as Subject<{
+        changeScaleRequest: { scale: Scale; drawing: Drawing; scaleMultiplier: number };
+      }>;
+
+      fixture = TestBed.createComponent(EcuiGraphicalTakeoffComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+
+      scaleChangeRequested$.next(scaleChangeRequestData);
+
+      expect(drawingsApi.setScaleOnDrawing).toHaveBeenCalledWith(
+        scaleChangeRequestData.changeScaleRequest.scale,
+        scaleChangeRequestData.changeScaleRequest.drawing,
+        scaleChangeRequestData.changeScaleRequest.scaleMultiplier
+      );
+    });
   });
 });

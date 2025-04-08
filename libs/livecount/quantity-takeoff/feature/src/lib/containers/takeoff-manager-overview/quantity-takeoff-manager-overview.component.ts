@@ -26,7 +26,7 @@ export class TakeoffManagerOverviewComponent implements OnInit {
   @Output() takeoffIdToSelect: EventEmitter<string> = new EventEmitter();
   currentGridState$: Observable<any>;
   groupInfo: string[];
-  hiddenColumnsInfo: string[];
+  inactiveColumnsInfo: string[];
 
   constructor(
     public quantityTakeoffFacade: QuantityTakeoffFacade,
@@ -78,7 +78,7 @@ export class TakeoffManagerOverviewComponent implements OnInit {
     this.selectedRow = takeoffItem;
   }
 
-  updateHiddenColumnInfo(event: { hiddenColumnInfo?: string[] }) {
-    this.hiddenColumnsInfo = event.hiddenColumnInfo;
+  updateInactiveColumnInfo(event: { inactiveColumnInfo?: string[] }) {
+    this.inactiveColumnsInfo = event.inactiveColumnInfo;
   }
 }
