@@ -19,13 +19,13 @@
           {{ t('newModelList.cancel') }}
         </button>
         <button
-          id="continue-confirm"
+          id="add-model-confirm"
           class="theme-button-primary btn-primary"
           [disabled]="(selectedFileIds$ | async).length < 1"
-          (click)="onContinueToAddItemTypes()"
+          (click)="onAddModel()"
           *ngIf="activeTabId === addFromFileTabId"
         >
-          {{ t('newModelList.continue') }}
+        {{ t('newModelList.addModelBtn') }}
         </button>
       </div>
     </ng-container>

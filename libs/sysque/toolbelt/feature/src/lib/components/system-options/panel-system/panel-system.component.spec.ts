@@ -4,11 +4,11 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PanelSystemComponent } from './panel-system.component';
-import { DxSelectBoxModule } from 'devextreme-angular';
+import { DxSelectBoxComponent } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { SysqueCheckBoxContainerModule } from '../../../../../../../shared/ui/src/lib/components/sysque-check-box-container';
-import { MockModule } from 'ng-mocks';
+import { MockComponent } from 'ng-mocks';
 
 
 describe('PanelSystemComponent', () => {
@@ -17,8 +17,8 @@ describe('PanelSystemComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [PanelSystemComponent],
-      imports: [CommonModule, MockModule(DxSelectBoxModule), SysqueCheckBoxContainerModule],
+      declarations: [PanelSystemComponent, MockComponent(DxSelectBoxComponent)],
+      imports: [CommonModule, SysqueCheckBoxContainerModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
 

@@ -11,12 +11,12 @@ import { SysqueOptionLineVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-
 import { of } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { SysqueOptionsLineModule } from '../../../../../../../../../shared/ui/src/lib/components/sysque-options-line';
-import { ConduitSettingsSpoolTagModule } from './tag-options/spool-tag';
-import { ConduitSettingsSizeTagModule } from './tag-options/size-tag';
-import { ConduitSettingsItemNumberTagModule } from './tag-options/item-number-tag';
-import { ConduitSettingsElevationTagModule } from './tag-options/elevation-tag';
-import { MockModule } from 'ng-mocks';
+import { SysqueOptionsLineComponent } from '../../../../../../../../../shared/ui/src/lib/components/sysque-options-line';
+import { ConduitSettingsSpoolTagComponent } from './tag-options/spool-tag';
+import { ConduitSettingsSizeTagComponent } from './tag-options/size-tag';
+import { ConduitSettingsItemNumberTagComponent } from './tag-options/item-number-tag';
+import { ConduitSettingsElevationTagComponent } from './tag-options/elevation-tag';
+import { MockComponent } from 'ng-mocks';
 
 describe('ConduitSettingsComponent', () => {
   let component: ConduitSettingsComponent;
@@ -48,14 +48,16 @@ describe('ConduitSettingsComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ConduitSettingsComponent],
+      declarations: [
+        ConduitSettingsComponent,
+        MockComponent(SysqueOptionsLineComponent),
+        MockComponent(ConduitSettingsSpoolTagComponent),
+        MockComponent(ConduitSettingsSizeTagComponent),
+        MockComponent(ConduitSettingsItemNumberTagComponent),
+        MockComponent(ConduitSettingsElevationTagComponent)
+      ],
       imports: [
-        CommonModule,
-        MockModule(SysqueOptionsLineModule),
-        MockModule(ConduitSettingsSpoolTagModule),
-        MockModule(ConduitSettingsSizeTagModule),
-        MockModule(ConduitSettingsItemNumberTagModule),
-        MockModule(ConduitSettingsElevationTagModule),
+        CommonModule
       ],
       providers: [{ provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade }],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],

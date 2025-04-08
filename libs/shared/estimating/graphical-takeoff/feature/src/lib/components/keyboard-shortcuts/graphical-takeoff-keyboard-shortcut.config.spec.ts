@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoService } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, firstValueFrom, of } from 'rxjs';
@@ -9,7 +10,6 @@ import { StateService } from '../../application-services/state.service';
 import { ToolHotkeyService } from '../../services/tool-hotkey.service';
 import { GraphicalTakeoffKeyboardShortcutConfig } from './graphical-takeoff-keyboard-shortcut.config';
 import { KeyboardShortcutData } from './keyboard-shortcuts.component';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 
 describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
   let autocountApi: AutocountApi;
@@ -29,6 +29,7 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
       selectNextDrawing: jest.fn(),
       selectPreviouslySelectedDrawing: jest.fn(),
       selectNextSelectedDrawing: jest.fn(),
+      setRenameDrawingContext: jest.fn(),
     });
 
     stateService = MockService(StateService, {
@@ -42,9 +43,9 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
     toolHotkeyService = MockService(ToolHotkeyService);
-    jest.spyOn(toolHotkeyService, 'buildHotkeyBindingFromMultipleBindings').mockImplementation((bindings: string[]) =>
-      bindings.join(' + ')
-    );
+    jest
+      .spyOn(toolHotkeyService, 'buildHotkeyBindingFromMultipleBindings')
+      .mockImplementation((bindings: string[]) => bindings.join(' + '));
 
     TestBed.configureTestingModule({
       providers: [
@@ -317,6 +318,22 @@ describe('GraphicalTakeoffKeyboardShortcutConfig', () => {
 
       expect(await firstValueFrom(toggleAddersAndElevations.combo$)).toBe('Space');
       expect(toggleAddersAndElevations.description).toBe('canvas.keyboardShortcut.toggleAddersAndElevations');
+    });
+  });
+
+  describe('manualRenameDrawing', () => {
+    it('should toggle manual rename drawing', async () => {
+      stateService.keyboardShortcuts$ = of({
+        renameDrawing: 'F2',
+      });
+
+      const { manualRenameDrawing } = TestBed.inject(GraphicalTakeoffKeyboardShortcutConfig);
+
+      manualRenameDrawing.callback();
+      expect(drawingsApi.setRenameDrawingContext).toHaveBeenCalledWith('manual');
+
+      expect(await firstValueFrom(manualRenameDrawing.combo$)).toBe('F2');
+      expect(manualRenameDrawing.description).toBe('canvas.renameDrawing');
     });
   });
 
