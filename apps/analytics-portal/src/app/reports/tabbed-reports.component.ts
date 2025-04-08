@@ -518,16 +518,16 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
         element: null,
         tooltip: 'Click to go to SX Quote/Order Support',
         dormant: null,
-      },
-      {
-        title: 'Ferguson Buildable Content',
-        name: 'fergusonBuildableContent',
-        disabled: null,
-        report: null,
-        element: null,
-        tooltip: 'Click to go to Ferguson Buildable Content',
-        dormant: null,
       }
+      // {
+      //   title: 'Ferguson Buildable Content',
+      //   name: 'fergusonBuildableContent',
+      //   disabled: null,
+      //   report: null,
+      //   element: null,
+      //   tooltip: 'Click to go to Ferguson Buildable Content',
+      //   dormant: null,
+      // }
     ];
   }
 
