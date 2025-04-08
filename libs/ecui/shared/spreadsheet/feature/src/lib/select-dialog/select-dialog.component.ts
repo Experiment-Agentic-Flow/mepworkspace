@@ -16,7 +16,7 @@ export class SelectDialogComponent implements OnInit, ModalAdapterComponent {
   popupMessage: string;
   modalInfo: SourceInfo;
   title: string;
-  translationKeyPath: string;
+  translationKeyPath = "estimates.estimate.chooseCostCenterPopup.";
 
   @Input() id: string;
   @Output() close = new EventEmitter();
@@ -26,7 +26,7 @@ export class SelectDialogComponent implements OnInit, ModalAdapterComponent {
 
   ngOnInit(): void { }
 
-  init(data: { sourceInfo: SourceInfo, translationKeyPath: string, popupMessage: string }) {
+  init(data: { sourceInfo: SourceInfo, translationKeyPath?: string, popupMessage: string }) {
     this.dropdownSelectionInfo = [];
     this.modalInfo = new SourceInfo();
     if (data.sourceInfo && data.sourceInfo?.itemsSourceList?.length > 0) {
@@ -41,7 +41,10 @@ export class SelectDialogComponent implements OnInit, ModalAdapterComponent {
         }
       });
       this.dropdownSelectionInfo?.forEach(info => info.sourceId = this.modalInfo.sourceId);
-      this.translationKeyPath = data.translationKeyPath;
+      // if there is an different transloco section, can apply it here
+      if (data.translationKeyPath)
+        this.translationKeyPath = data.translationKeyPath;
+
       this.popupMessage = data.popupMessage;
     }
   }

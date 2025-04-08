@@ -869,6 +869,7 @@
   "changeHistory": {
     "estimate": "Estimate",
     "item": "Item",
+    "wbsItem": "WBS Item",
     "filterByField": "Filter by field",
     "recalculatedChanges": "Recalculated Changes",
     "changes": "Changes",
