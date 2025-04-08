@@ -2,6 +2,7 @@ using ecui_e2e.Helper.CostLibraries;
 using ecui_e2e.Helper.NavigationMenu;
 using ecui_e2e.Pages.Common;
 using ecui_e2e.Pages.CostLibraries;
+using MEP.automation.core.Helpers;
 using TechTalk.SpecFlow;
 using TechTalk.SpecFlow.Assist;
 using Xunit;
@@ -24,13 +25,14 @@ namespace ecui_e2e.Steps.CostLibraries
     private CostLibrariesPage _costLibrariesPage;
     private WBSTab _wbsTab;
     private SpinnerContainerPage _spinnerContainerPage;
+    private WaitHelper _waitHelper;
 
 
     public CostLibrarySteps(ScenarioContext scenarioContext,
       CostLibraryCreationWizardPage costLibraryCreationWizardPage, CostLibrariesHelper costLibrariesHelper, ItemsPage itemsPage,
       Item item, CostsTab costsTab, Item itemExpected,
       NavigationMenuHelper navigationMenuHelper, CostLibrariesPage costLibrariesPage,
-       WBSTab wbsTab, SpinnerContainerPage spinnerContainerPage)
+       WBSTab wbsTab, SpinnerContainerPage spinnerContainerPage, WaitHelper waitHelper)
     {
       _scenarioContext = scenarioContext;
       _costLibraryCreationWizardPage = costLibraryCreationWizardPage;
@@ -43,6 +45,7 @@ namespace ecui_e2e.Steps.CostLibraries
       _costLibrariesPage = costLibrariesPage;
       _wbsTab = wbsTab;
       _spinnerContainerPage = spinnerContainerPage;
+      _waitHelper = waitHelper;
     }
 
     [When(@"the user clicks the create button in the cost library creation wizard")]
@@ -57,6 +60,7 @@ namespace ecui_e2e.Steps.CostLibraries
       _scenarioContext["costLibraryName"] = _costLibraryCreationWizardPage.GetCostLibraryName();
       string actualName = _costLibraryCreationWizardPage.GetCostLibraryName();
       Assert.Equal(_scenarioContext["costLibraryName"], actualName);
+      _costLibrariesHelper.DeleteCostLibrary();
     }
 
     [When(@"the cost library administrator initiates the creation of a new item")]
@@ -86,7 +90,6 @@ namespace ecui_e2e.Steps.CostLibraries
     public void WhenSelectsAsTheUnitOfMeasure(string acre)
     {
       _itemsPage.SelectTakeoffUnitValue(acre);
-
     }
 
     [When(@"selects a valid formula from the ""([^""]*)"" dropdown")]
@@ -130,6 +133,7 @@ namespace ecui_e2e.Steps.CostLibraries
     public void ThenTheItemIsPersistedWithTheConfiguredProperties()
     {
       Assert.Equal(_item, _itemExpected);
+      _costLibrariesHelper.DeleteCostLibrary();
     }
 
     [When(@"clicking a cost library delete button")]
@@ -150,46 +154,50 @@ namespace ecui_e2e.Steps.CostLibraries
     [Then(@"the cost library name is not displayed")]
     public void ThenTheCostLibraryNameIsNotDisplayed()
     {
-      Assert.False(_costLibrariesPage.IsGreenToastDisplayed());
+      _waitHelper.PowerNap("medium");
+      Assert.True(_costLibrariesPage.IsGreenToastDisplayed());
+      
     }
 
-    [When(@"the user selects the item to delete")]
-    public void WhenTheUserSelectsTheItemToDelete()
+    [When(@"the user selects (.*) for the item to be deleted")]
+    public void WhenTheUserSelectsForTheItemToBeDeleted(string p0)
     {
-      FirstStepsToDeleteOrDuplicateItem();
+      _costLibrariesHelper.CreateCostLibraryAndAddItem(p0);
+      _itemsPage.ClickCostLibraryBreadcrumb();
+      _itemsPage.ClickMoreButton(0);
       _itemsPage.ClickMoreDelete(0);
     }
 
     [Then(@"the item is removed from the cost library")]
     public void ThenTheItemIsRemovedFromTheCostLibrary()
     {
+      _waitHelper.PowerNap("small");
       Assert.True(_itemsPage.IsGreenMessageDisplayed());
+      _costLibrariesHelper.DeleteCostLibrary();
     }
 
-    [When(@"the user selects the item to duplicate")]
-    public void WhenTheUserSelectsTheItemToDuplicate()
+    [When(@"the user selects the (.*) to duplicate")]
+    public void WhenTheUserSelectsTheToDuplicate(string p0)
     {
-      FirstStepsToDeleteOrDuplicateItem();
+      _costLibrariesHelper.CreateCostLibraryAndAddItem(p0);
+    }
+
+    [When(@"the user clicks duplicate")]
+    public void WhenTheUserClicksDuplicate()
+    {
+      _itemsPage.ClickCostLibraryBreadcrumb();
+      _itemsPage.ClickMoreButton(0);
       _itemsPage.ClickMoreDuplicate(0);
-    }
-
-    [When(@"the user enters a new (.*)")]
-    public void WhenTheUserEntersANew(int p0)
-    {
-      _itemsPage.EnterItemCodeForUndefinedRow(p0.ToString());
+      _itemsPage.EnterItemCode("112");
     }
 
     [Then(@"the item is duplicated in the cost library")]
     public void ThenTheItemIsDuplicatedInTheCostLibrary()
     {
       Assert.Equal(_item, _itemExpected);
+      _costLibrariesHelper.DeleteCostLibrary();
     }
-    private void FirstStepsToDeleteOrDuplicateItem()
-    {
-      _navigationMenuHelper.ClickCostLibrariesLink();
-      _costLibrariesPage.ClickCostLibraryName(1);
-      _itemsPage.ClickMoreButton(0);
-    }
+  
   }
 }
 

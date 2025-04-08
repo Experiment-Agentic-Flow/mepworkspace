@@ -1,6 +1,5 @@
 using MEP.automation.core;
 using OpenQA.Selenium;
-using static System.Net.Mime.MediaTypeNames;
 
 namespace ecui_e2e.Pages.CostLibraries
 {
@@ -14,7 +13,6 @@ namespace ecui_e2e.Pages.CostLibraries
     private By _byCostLibraryName = By.CssSelector("input[id='name']");
     private By _byCostLibraryNameSaved = By.Id("bcrumb1");
     private By _byCreateButton => By.Id("createButton");
-    //private By _byWbsName = By.CssSelector("div.chip - text.useEllipses");
     private By _byWbsName = By.CssSelector("div.chip-text.useEllipses");
     #endregion // By Locators
 
