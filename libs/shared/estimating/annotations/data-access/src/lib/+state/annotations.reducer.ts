@@ -191,6 +191,9 @@ export function annotationsReducer(
         Object.values(baseFilters.layers).forEach((layer) => {
           layer.isVisible = false;
         });
+        Object.values(baseFilters.workspaces).forEach((workspace) => {
+          workspace.isVisible = false;
+        });
 
         state = {
           ...state,
@@ -293,7 +296,7 @@ export function annotationsReducer(
       }
       break;
     }
-    
+
     case updateAnnotationGroupsUpdateTakeoffSagaSuccess.type:
     case saveAnnotationGroupsSuccess.type:
     case splitSaveAnnotationGroupsSuccess.type:
@@ -459,6 +462,15 @@ export function annotationsReducer(
         } else {
           baseFilters.layers[layerId] = { checked: true, isVisible: true };
         }
+
+        const workspaceLabel = 'label' in group.annotations[0] ? group.annotations[0].label : undefined;
+        if (workspaceLabel) {
+          if (baseFilters.workspaces[workspaceLabel]) {
+            baseFilters.workspaces[workspaceLabel].isVisible = true;
+          } else {
+            baseFilters.workspaces[workspaceLabel] = { checked: true, isVisible: true };
+          }
+        }
       });
 
       state = {
@@ -604,7 +616,7 @@ export function annotationsReducer(
         annotationGroups: [...updatedList],
       };
       break;
-    } 
+    }
     case updateAnnotationGroup.type: {
       state = {
         ...state,
