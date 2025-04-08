@@ -133,12 +133,12 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
 
   onAltchaComplete(event: CustomEvent): void {
     const element = this.altchaWidget.nativeElement;
-    element.reset();
     this.altchaVerificationService.setStatus(event?.detail?.state);
     if (event?.detail?.state === AltchaState.VERIFIED) {
       this.challenge = event.detail.payload;
       this.hideRoutePopupResolver(this.hideRoutePopup);
     }
+    element.reset();
   }
 
   private checkUserAccess(): void {

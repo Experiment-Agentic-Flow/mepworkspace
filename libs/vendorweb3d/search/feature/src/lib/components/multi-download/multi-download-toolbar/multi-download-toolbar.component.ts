@@ -121,7 +121,6 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
   onAltchaComplete(event: CustomEvent): void {
     this.altchaVerificationService.setStatus(event?.detail?.state);
     const element = this.altchaWidget.nativeElement;
-    element.reset();
     if (event?.detail?.state === AltchaState.VERIFIED) {
       this.challenge = event.detail.payload;
       if (!this.hideRoutePopup) {
@@ -130,6 +129,7 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
         this.triggerFileDownload();
       }
     }
+    element.reset();
   }
 
   private populateSelectedFilesList(product: Product[], downloadOption: string): ProductDetailsFile[] {
