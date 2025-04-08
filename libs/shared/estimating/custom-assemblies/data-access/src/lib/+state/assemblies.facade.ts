@@ -6,7 +6,6 @@ import {
   ContentList,
   CreateAssemblyRequest,
   ListCategories,
-  ReplaceAssemblyRequest,
   SplitterConfig,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Store } from '@ngrx/store';
@@ -38,7 +37,7 @@ export class AssembliesFacade {
     assembliesQuery.getSplitterConfigurationForAssemblyBuilder
   );
 
-  assemblyHeaderMovedSuccess$ = this.actions$.pipe(ofType(AssembliesActions.moveAssemblyHeaderSuccess));
+  assemblyMovedSuccess$ = this.actions$.pipe(ofType(AssembliesActions.moveAssemblySuccess));
   isOrderedContentShown = this.store.selectSignal(assembliesQuery.getIsOrderedContentShown);
 
   setSelectedCategories(categories: ListCategories) {
@@ -93,10 +92,6 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.updateAssemblyItem({ assemblyItemUpdate }));
   }
 
-  moveAssembly(assemblyId: string, moveRequest: ReplaceAssemblyRequest) {
-    this.store.dispatch(AssembliesActions.moveAssembly({ assemblyId, moveRequest }));
-  }
-
   loadAssemblies(listId: string) {
     this.store.dispatch(AssembliesActions.loadAssemblies({ listId }));
   }
@@ -113,8 +108,8 @@ export class AssembliesFacade {
     this.store.dispatch(AssembliesActions.saveSplitterConfiguration({ config }));
   }
 
-  moveAssemblyHeader(assemblyHeaderId: string, lowerBoundId?: string, upperBoundId?: string) {
-    this.store.dispatch(AssembliesActions.moveAssemblyHeader({ assemblyHeaderId, lowerBoundId, upperBoundId }));
+  moveAssembly(assemblyId: string, lowerBoundId?: string, upperBoundId?: string, destinationListId?: string) {
+    this.store.dispatch(AssembliesActions.moveAssembly({ assemblyId, lowerBoundId, upperBoundId, destinationListId }));
   }
 
   showOrderedContent() {

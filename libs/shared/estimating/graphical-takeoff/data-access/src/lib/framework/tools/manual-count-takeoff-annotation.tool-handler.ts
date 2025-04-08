@@ -264,16 +264,22 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
         obj.multiPageId = multiPageId;
       });
 
-      //add multiDrawingLink to last circle in the run
-      this.objectsToSave[this.objectsToSave.length - 1].multiDrawingLink = {
-        linkRevisionId: 'PENDING',
-        linkDrawingName: 'PENDING',
-        linkPointId: 'PENDING',
-        linkGroupId: 'PENDING',
-        thisRevisionId: this.sharedGraphicalTakeoffFacade.loadedDrawingId(),
-        thisDrawingName: this.sharedGraphicalTakeoffFacade.loadedDrawingName(),
-        allCounts: drawingCounts,
-      };
+      const hasMultiDrawingLink = this.objectsToSave[this.objectsToSave.length - 1].multiDrawingLink !== undefined;
+
+      if (hasMultiDrawingLink) {
+        this.objectsToSave[this.objectsToSave.length - 1].multiDrawingLink.allCounts = drawingCounts;
+      } else {
+        //add multiDrawingLink to last circle in the run
+        this.objectsToSave[this.objectsToSave.length - 1].multiDrawingLink = {
+          linkRevisionId: 'PENDING',
+          linkDrawingName: 'PENDING',
+          linkPointId: 'PENDING',
+          linkGroupId: 'PENDING',
+          thisRevisionId: this.sharedGraphicalTakeoffFacade.loadedDrawingId(),
+          thisDrawingName: this.sharedGraphicalTakeoffFacade.loadedDrawingName(),
+          allCounts: drawingCounts,
+        };
+      }
 
       this.objectsToSave[this.objectsToSave.length - 1].supportHover = true;
 

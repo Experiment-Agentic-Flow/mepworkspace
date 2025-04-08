@@ -1,9 +1,22 @@
-import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
+import {
+  Component,
+  ElementRef,
+  EventEmitter,
+  Input,
+  OnChanges,
+  OnDestroy,
+  OnInit,
+  Output,
+  SimpleChanges,
+  ViewChild,
+} from '@angular/core';
 import { Vendorweb3dSearchFacade } from '@hcworkspace/vendorweb3d/search/data-access';
 import { MultiDownloadOptions } from '@hcworkspace/vendorweb3d/search/model';
-import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
-import { DownloadFilesService, PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
+import { Vendorweb3dDownloadFilesFacade, DownloadService } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { DownloadFilesService, PopupControlService, AltchaVerificationService } from '@hcworkspace/vendorweb3d/shared/feature';
 import {
+  AltchaState,
+  AltchaStatusConfig,
   DownloadScreenType,
   DownloadState,
   MAX_SELECTION_LIMIT_MESSAGE,
@@ -13,7 +26,7 @@ import {
   ProductDetailsFile,
   ProductFileTypeEnum,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { filter, Subject, takeUntil } from 'rxjs';
+import { filter, Observable, Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'mep-multi-download-toolbar',
@@ -22,6 +35,7 @@ import { filter, Subject, takeUntil } from 'rxjs';
   standalone: false,
 })
 export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChanges {
+  @ViewChild('altchaWidget') altchaWidget: ElementRef;
   @Input() selectedProducts: Product[];
   @Input() totalResultCount: number;
   @Input() isMaxSelectionReached: boolean;
@@ -42,12 +56,22 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
   itmSelectedCount: number;
   rfaSelectedCount: number;
   selectionLimitWarning = MAX_SELECTION_LIMIT_MESSAGE;
+  challenge: string;
+  challengeUrl: string;
+  isAltchaStatusVisible$: Observable<boolean>;
+  altchaStatusConfig: AltchaStatusConfig = {
+    top: '35px',
+    left: '0',
+    arrowPosition: 'top'
+  };
 
   constructor(
     private downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
     private searchFacade: Vendorweb3dSearchFacade,
     private popupControlService: PopupControlService,
-    private fileDownloadService: DownloadFilesService
+    private fileDownloadService: DownloadFilesService,
+    private downloadService: DownloadService,
+    private altchaVerificationService: AltchaVerificationService
   ) {}
 
   ngOnChanges({ selectedProducts }: SimpleChanges): void {
@@ -55,6 +79,8 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
   }
 
   ngOnInit(): void {
+    this.challengeUrl = this.downloadService.getChallengeUrl();
+    this.isAltchaStatusVisible$ = this.altchaVerificationService.isAltchaStatusVisible;
     this.initializeDownloadProcess();
     this.subscribeToHideRoutePopup();
     this.subscribeToDownloading();
@@ -90,6 +116,24 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
 
   ngOnDestroy(): void {
     this.unsubscribe$.next();
+  }
+
+  onAltchaComplete(event: CustomEvent): void {
+    this.altchaVerificationService.setStatus(event?.detail?.state);
+    const eventState = event?.detail?.state;
+    if (eventState === AltchaState.VERIFIED) {
+      this.challenge = event.detail.payload;
+      if (!this.hideRoutePopup) {
+        this.showRouteFolderPopup();
+      } else {
+        this.triggerFileDownload();
+      }
+    }
+
+    if(eventState === AltchaState.VERIFIED || eventState === AltchaState.UNVERIFIED) {
+      const element = this.altchaWidget.nativeElement;
+      element.reset();
+    }
   }
 
   private populateSelectedFilesList(product: Product[], downloadOption: string): ProductDetailsFile[] {
@@ -168,7 +212,8 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
         if (downloadInitState.initDownload) {
           this.fileDownloadService.initDownloadFiles(
             this.populateSelectedFilesList(this.selectedProducts, this.downloadOption),
-            DownloadScreenType.ProductView
+            DownloadScreenType.ProductView,
+            this.challenge
           );
         }
       });
@@ -227,12 +272,7 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
 
   private handleDownloadOption(downloadOption: string): void {
     this.downloadOption = downloadOption;
-
-    if (!this.hideRoutePopup) {
-      this.showRouteFolderPopup();
-    } else {
-      this.triggerFileDownload();
-    }
+    this.verifyCaptcha();
   }
 
   private triggerFileDownload(): void {
@@ -240,5 +280,11 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
       screenType: DownloadScreenType.ProductView,
       initDownload: true,
     });
+  }
+
+  private verifyCaptcha(): void {
+    const element = this.altchaWidget.nativeElement;
+    this.altchaVerificationService.setIsAltchaStatusVisible(true);
+    element.verify();
   }
 }

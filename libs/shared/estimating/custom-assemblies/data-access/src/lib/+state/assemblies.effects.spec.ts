@@ -11,7 +11,6 @@ import {
 import {
   Assembly,
   AssemblyItemUi,
-  AssemblyResponse,
   CalculationBaseType,
   ContentList,
   CreateAssemblyResponse,
@@ -828,66 +827,61 @@ describe('AssembliesEffects', () => {
   });
 
   describe('moveAssembly', () => {
-    it('should dispatch an action to moveAssemblySuccess after move assembly to other location', () => {
+    it('should dispatch moveAssemblySuccess action when moveAssembly got success', () => {
       const serviceStub = TestBed.inject(AssembliesService);
-      const replaceAssemblyRequest: ReplaceAssemblyRequest = {
-        description: 'description',
-        listId: 'listId',
-      };
-      const expectedAssembly = {
-        id: 'dummyId',
-        description: 'dummyDescription',
-      } as AssemblyResponse;
-      const serviceSpy = jest.spyOn(serviceStub, 'editAssembly').mockReturnValue(of(expectedAssembly));
+      jest.spyOn(serviceStub, 'moveAssembly').mockReturnValue(of(null));
 
       const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = jest.spyOn(toastServiceStub, 'success');
 
       const subject = TestBed.inject(AssembliesEffects);
+      const emits = [];
+      subject.moveAssembly$.subscribe((action) => emits.push(action));
 
-      actions$ = hot('-a', {
-        a: AssembliesActions.moveAssembly({
-          assemblyId: 'id',
-          moveRequest: replaceAssemblyRequest,
-        }),
-      }) as any;
+      // Act
+      actions$.next(AssembliesActions.moveAssembly({ assemblyId: '1', lowerBoundId: '2', upperBoundId: '3', destinationListId: null }));
 
-      expect(subject.moveAssembly$).toSatisfyOnFlush(() => {
-        expect(subject.moveAssembly$).toBeObservable(
-          hot('-a', {
-            a: AssembliesActions.moveAssemblySuccess({ assemblyId: 'id' }),
-          })
-        );
-        expect(serviceSpy).toHaveBeenCalledWith('id', replaceAssemblyRequest);
-        expect(toastSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.assemblyMovedSuccess');
-      });
+      // Assert
+      expect(emits[0]).toEqual(AssembliesActions.moveAssemblySuccess());
+      expect(toastSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.assemblyMovedSuccess');
     });
 
-    it('should dispatch an action to updateAssemblyLocationFailure on error from server', () => {
+    it('should dispatch moveAssemblyToDifferentListSuccess action when moveAssembly got success and destinationListId is set', () => {
       const serviceStub = TestBed.inject(AssembliesService);
-      const serviceSpy = jest.spyOn(serviceStub, 'editAssembly').mockReturnValue(cold('#', {}, 'error'));
-      const replaceAssemblyRequest: ReplaceAssemblyRequest = {
-        description: 'description',
-        listId: 'listId',
-      };
+      jest.spyOn(serviceStub, 'moveAssembly').mockReturnValue(of(null));
+
+      const toastServiceStub = TestBed.inject(MepToastService);
+      const toastSpy = jest.spyOn(toastServiceStub, 'success');
+
+      const subject = TestBed.inject(AssembliesEffects);
+      const emits = [];
+      subject.moveAssembly$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(AssembliesActions.moveAssembly({ assemblyId: '1', lowerBoundId: '2', upperBoundId: '3', destinationListId: 'id' }));
+
+      // Assert
+      expect(emits[0]).toEqual(AssembliesActions.moveAssemblyToDifferentListSuccess({ assemblyId: '1'}));
+      expect(toastSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.assemblyMovedSuccess');
+    });
+
+    it('should dispatch failure action when moveAssembly got failed', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      jest.spyOn(serviceStub, 'moveAssembly').mockReturnValue(throwError(() => new Error('error')));
 
       const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = jest.spyOn(toastServiceStub, 'error');
 
       const subject = TestBed.inject(AssembliesEffects);
+      const emits = [];
+      subject.moveAssembly$.subscribe((action) => emits.push(action));
 
-      actions$ = hot('-a', {
-        a: AssembliesActions.moveAssembly({
-          assemblyId: 'id',
-          moveRequest: replaceAssemblyRequest,
-        }),
-      }) as any;
+      // Act
+      actions$.next(AssembliesActions.moveAssembly({ assemblyId: '1', lowerBoundId: '2', upperBoundId: '3', destinationListId: null }));
 
-      expect(subject.moveAssembly$).toSatisfyOnFlush(() => {
-        expect(subject.moveAssembly$).toBeObservable(hot('-a', { a: AssembliesActions.moveAssemblyFailure() }));
-        expect(serviceSpy).toHaveBeenCalled();
-        expect(toastSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.assemblyMovedFailure');
-      });
+      // Assert
+      expect(emits[0]).toEqual(AssembliesActions.moveAssemblyFailure());
+      expect(toastSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.assemblyMovedFailure');
     });
   });
 
@@ -1981,38 +1975,6 @@ describe('AssembliesEffects', () => {
           expect(itemConverterFactoryService.convertItem).not.toHaveBeenCalled();
         });
       });
-    });
-  });
-
-  describe('moveAssemblyHeader$', () => {
-    it('should dispatch success action when moveAssemblyHeader got success', () => {
-      const serviceStub = TestBed.inject(AssembliesService);
-      jest.spyOn(serviceStub, 'moveAssemblyHeader').mockReturnValue(of(null));
-
-      const subject = TestBed.inject(AssembliesEffects);
-      const emits = [];
-      subject.moveAssemblyHeader$.subscribe((action) => emits.push(action));
-
-      // Act
-      actions$.next(AssembliesActions.moveAssemblyHeader({ assemblyHeaderId: '1', lowerBoundId: '2', upperBoundId: '3' }));
-
-      // Assert
-      expect(emits[0]).toEqual(AssembliesActions.moveAssemblyHeaderSuccess());
-    });
-
-    it('should dispatch failure action when moveAssemblyHeader got failed', () => {
-      const serviceStub = TestBed.inject(AssembliesService);
-      jest.spyOn(serviceStub, 'moveAssemblyHeader').mockReturnValue(throwError(() => new Error('error')));
-
-      const subject = TestBed.inject(AssembliesEffects);
-      const emits = [];
-      subject.moveAssemblyHeader$.subscribe((action) => emits.push(action));
-
-      // Act
-      actions$.next(AssembliesActions.moveAssemblyHeader({ assemblyHeaderId: '1', lowerBoundId: '2', upperBoundId: '3' }));
-
-      // Assert
-      expect(emits[0]).toEqual(AssembliesActions.moveAssemblyHeaderFailure());
     });
   });
 });

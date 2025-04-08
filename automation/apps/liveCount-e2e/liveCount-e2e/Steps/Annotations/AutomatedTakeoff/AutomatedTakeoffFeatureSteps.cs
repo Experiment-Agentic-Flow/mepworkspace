@@ -72,7 +72,7 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
       _waitHelper.PowerNap("medium");
       _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
-      Assert.Equal("47 of 47", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalManualCount());
+      Assert.Equal("50 of 50", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalManualCount());
     }
 
     [Then(@"the estimator performs a secondary search of the automated takeoff")]
@@ -82,7 +82,8 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
 
       _graphicalTakeoffAutoCountPage.ClickReviewInGridButton();
       _waitHelper.PowerNap("large");
-      _automatedTakeoffHelper.RunSecondarySearchForAutomatedTakeoff(secondarySearchxyCoords, 3);
+      _automatedTakeoffHelper.RunSecondarySearchForAutomatedTakeoff(secondarySearchxyCoords, 6);
+      _waitHelper.PowerNap("large");
       _assertHelper.AutomatedTakeoffResultsAssertHelper("SecondaryAI", "31/31", 1);
     }
 
@@ -94,7 +95,7 @@ namespace liveCount_e2e.Steps.Annotations.AutomatedTakeoff
       _waitHelper.PowerNap("large");
       Assert.Equal("44 uncounted search results", _graphicalTakeoffAutoCountPage.ReturnTextResultsModalUncountedSearchResults());
       _automatedTakeoffHelper.AddMissingSymbolsHelper(xyPointCoords);
-      Assert.Equal("47 uncounted search results", _graphicalTakeoffAutoCountPage.ReturnTextReviewOnDrawingUncountedResults());
+      Assert.Equal("50 uncounted search results", _graphicalTakeoffAutoCountPage.ReturnTextReviewOnDrawingUncountedResults());
     }
 
     [When(@"the estimator runs an automated takeoff search and verifies the results on the side panel")]
