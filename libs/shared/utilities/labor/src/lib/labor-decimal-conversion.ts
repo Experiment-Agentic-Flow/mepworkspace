@@ -53,7 +53,7 @@ export class LaborDecimalConversion {
 
     const labourParts = labor.split('.');
     const hours = parseInt(labourParts[0], 10);
-    const decimalPart = labourParts.length > 1 ? `.${labourParts[1]}` : '.0';
+    const decimalPart = `.${labourParts[1]}`;
     const minutes = (parseFloat(decimalPart) * 60).toFixed(2);
 
     return {
