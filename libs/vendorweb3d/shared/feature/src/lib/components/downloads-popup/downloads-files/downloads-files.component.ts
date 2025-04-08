@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ViewChild } from '@angular/core';
 import {
   AltchaStatusConfig,
   DEFAULT_IMAGE,
@@ -20,7 +20,7 @@ import { ToastControlService } from '../../../services/toast-control/toast-contr
   styleUrl: './downloads-files.component.scss',
   standalone: false,
 })
-export class DownloadsFilesComponent {
+export class DownloadsFilesComponent implements OnChanges {
   @ViewChild('dataGrid') dataGrid: DxDataGridComponent;
   @Input()
   set files(value: ProductDetailsFile[]) {
@@ -59,6 +59,12 @@ export class DownloadsFilesComponent {
   protected readonly DEFAULT_IMAGE = DEFAULT_IMAGE;
 
   constructor(private toastControlService: ToastControlService) {}
+
+  ngOnChanges({ isAltchaStatusVisible }: SimpleChanges): void {
+    if (!isAltchaStatusVisible?.currentValue) {
+      this.selectedFileId = null;
+    }
+  }
 
   onDelete(event: RowClickEvent) {
     this.deleteFile.emit(event.data.id);

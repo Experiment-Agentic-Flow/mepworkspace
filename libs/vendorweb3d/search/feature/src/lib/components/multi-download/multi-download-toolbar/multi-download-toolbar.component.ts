@@ -26,7 +26,7 @@ import {
   ProductDetailsFile,
   ProductFileTypeEnum,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { filter, Observable, Subject, takeUntil } from 'rxjs';
+import { filter, map, Observable, Subject, takeUntil } from 'rxjs';
 
 @Component({
   selector: 'mep-multi-download-toolbar',
@@ -80,7 +80,10 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
 
   ngOnInit(): void {
     this.challengeUrl = this.downloadService.getChallengeUrl();
-    this.isAltchaStatusVisible$ = this.altchaVerificationService.isAltchaStatusVisible;
+    this.isAltchaStatusVisible$ = this.altchaVerificationService.altchaStatusVisibility.pipe(
+      filter(altchaStatusVisibility => altchaStatusVisibility.screenType === DownloadScreenType.ProductView || !altchaStatusVisibility.screenType),
+      map(altchaStatusVisibility => altchaStatusVisibility.isVisible)
+    );
     this.initializeDownloadProcess();
     this.subscribeToHideRoutePopup();
     this.subscribeToDownloading();
@@ -284,7 +287,7 @@ export class MultiDownloadToolbarComponent implements OnInit, OnDestroy, OnChang
 
   private verifyCaptcha(): void {
     const element = this.altchaWidget.nativeElement;
-    this.altchaVerificationService.setIsAltchaStatusVisible(true);
+    this.altchaVerificationService.setAltchaStatusVisibility(true, DownloadScreenType.ProductView);
     element.verify();
   }
 }
