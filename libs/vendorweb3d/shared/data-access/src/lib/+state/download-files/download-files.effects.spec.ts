@@ -10,7 +10,7 @@ import {
   FileDownloadParams,
   MOCK_DOWNLOAD_FILES,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { DownloadFilesService } from '../../services/download-files/download-files.services';
+import { DownloadService } from '../../services/download/download.service';
 import { Action, Store } from '@ngrx/store';
 
 describe('DownloadFilesEffects', () => {
@@ -21,7 +21,7 @@ describe('DownloadFilesEffects', () => {
   >;
 
   let effects: Vendorweb3dDownloadFilesEffects;
-  let service: DownloadFilesService;
+  let service: DownloadService;
 
   beforeEach(() => {
     const mockDownloadFilesFacade = {
@@ -29,7 +29,7 @@ describe('DownloadFilesEffects', () => {
     };
     actions$ = new ReplaySubject(1);
 
-    const serviceStub: Partial<DownloadFilesService> = {
+    const serviceStub: Partial<DownloadService> = {
       getDownloadHistory: jest.fn().mockReturnValue(of([])),
       downloadFiles: jest.fn().mockReturnValue(of([])),
       downloadCSV: jest.fn().mockReturnValue(of('')),
@@ -45,14 +45,14 @@ describe('DownloadFilesEffects', () => {
         Vendorweb3dDownloadFilesEffects,
         { provide: Vendorweb3dDownloadFilesFacade, useFactory: () => mockDownloadFilesFacade },
         { provide: CONTENT_BASE_URI, useFactory: () => 'https://cloud.dev.api.trimblecloud.com' },
-        { provide: DownloadFilesService, useFactory: () => serviceStub },
+        { provide: DownloadService, useFactory: () => serviceStub },
         { provide: Store, useFactory: () => storeStub },
         provideMockActions(() => actions$),
       ],
     });
 
     effects = TestBed.inject(Vendorweb3dDownloadFilesEffects);
-    service = TestBed.inject(DownloadFilesService);
+    service = TestBed.inject(DownloadService);
   });
 
   afterEach(() => {
@@ -104,10 +104,11 @@ describe('DownloadFilesEffects', () => {
     it('should fetch all download files for the user and dispatch downloadFilesSuccess', () => {
       jest.spyOn(service, 'downloadFiles').mockReturnValue(of(MOCK_DOWNLOAD_FILES));
       const params = [{ productId: 1, fileTypes: ['itm'] }];
+      const challenge = 'jbereuvuio388483u93u4t0innorbinrb';
       let result;
       effects.downloadFiles$.subscribe((action) => (result = action));
 
-      actions$.next(DownloadFilesActions.downloadFiles({ params }));
+      actions$.next(DownloadFilesActions.downloadFiles({ params, challenge }));
 
       expect(service.downloadFiles).toHaveBeenCalledTimes(1);
       expect(result).toEqual(DownloadFilesActions.downloadFilesSuccess({ downloadFiles: MOCK_DOWNLOAD_FILES }));
@@ -116,10 +117,11 @@ describe('DownloadFilesEffects', () => {
     it('should return 204(NoContent) response and dispatch downloadFilesSuccess action', () => {
       jest.spyOn(service, 'downloadFiles').mockReturnValue(of(MOCK_DOWNLOAD_FILES));
       const params = [{ productId: 1, fileTypes: ['itm'] }];
+      const challenge = 'jbereuvuio388483u93u4t0innorbinrb';
       let result;
       effects.downloadFiles$.subscribe((action) => (result = action));
 
-      actions$.next(DownloadFilesActions.downloadFiles({ params }));
+      actions$.next(DownloadFilesActions.downloadFiles({ params, challenge }));
 
       expect(service.downloadFiles).toHaveBeenCalledTimes(1);
       expect(result).toEqual(DownloadFilesActions.downloadFilesSuccess({ downloadFiles: MOCK_DOWNLOAD_FILES }));

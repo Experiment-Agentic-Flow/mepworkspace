@@ -9,7 +9,8 @@
         "details": "Details",
         "connection": "Verbindung",
         "grouping": "Gruppierung",
-        "protection": "Schutz"
+        "protection": "Schutz",
+        "cpc": "Schutzleiter"
     },
     "details": {
         "cableType": "Kabeltyp",

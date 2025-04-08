@@ -6,8 +6,8 @@ import { TestBed, ComponentFixture } from '@angular/core/testing';
 import { SysqueTooltipComponent } from './sysque-tooltip.component';
 import { TooltipItem } from '../../../../../../toolbelt/data-access/src/lib/domain/tooltip-item';
 import { CommonModule } from '@angular/common';
-import { MockModule } from 'ng-mocks';
-import { DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
+import { MockComponent, MockDirective } from 'ng-mocks';
+import { DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('SysqueTooltipComponent', () => {
@@ -16,8 +16,8 @@ describe('SysqueTooltipComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [SysqueTooltipComponent],
-      imports: [ CommonModule, MockModule(DxTooltipModule), MockModule(DxTemplateModule) ],
+      declarations: [SysqueTooltipComponent, MockComponent(DxTooltipComponent), MockDirective(DxTemplateDirective)],
+      imports: [ CommonModule ],
       schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
     }).compileComponents();
   });
