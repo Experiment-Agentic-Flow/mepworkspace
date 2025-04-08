@@ -70,7 +70,18 @@ export class QuickListItemComponent implements AfterViewChecked, OnDestroy {
   }
 
   handleCounterChange(quantity: number) {
-    this.quickListFacade.changeProductQuantity(this.selectedProject?.id, this.productItem.id, quantity);
+    if(quantity < 1) {
+      this.customToastControlService.showToast({
+        message: "Quantity can't be equal to zero",
+        duration: 7000,
+        width: 261,
+        height: 42,
+        customType: CustomToastTypesEnum.CustomError,
+        showCloseButton: true,
+      });
+    } else {
+      this.quickListFacade.changeProductQuantity(this.selectedProject?.id, this.productItem.id, quantity);
+    }
   }
 
   removeFromQuickList() {
