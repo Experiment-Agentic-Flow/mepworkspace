@@ -83,7 +83,10 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
         return;
       }
 
-      this.sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds([this.selectedEstimateItem.takeoffId], true);
+      this.sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds({
+        takeoffIds: [this.selectedEstimateItem.takeoffId],
+        isExternal: true,
+      });
     });
 
     this.multiWindowService
@@ -99,7 +102,10 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
       const estimateDto = value.data as { estimateId: string; childItems: { estimateId: string }[] };
       this.selectedEstimateItem = this.getEstimateItemFromDto(estimateDto);
       this.stateService.selectEstimateItem(this.selectedEstimateItem);
-      this.sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds([this.selectedEstimateItem.takeoffId], true);
+      this.sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds({
+        takeoffIds: [this.selectedEstimateItem.takeoffId],
+        isExternal: true,
+      });
     } else if (value.event === 'estimateItemAddedNotVisible') {
       this.showNoAddedItemVisibleModal(this.noAddedItemVisible);
     }
