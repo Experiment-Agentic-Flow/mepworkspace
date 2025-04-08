@@ -38,6 +38,7 @@ namespace hcui_e2e.Pages.AssemblyBuilder
     private By _byHowOftenDisabled = By.CssSelector("[class='read-only-cell dx-cell-focus-disabled']");
     private By _byHowOftenInputSelected = By.CssSelector(".dx-texteditor-input");
     private By _byItemRow = By.CssSelector("[class='row-selector read-only-cell']");
+    private By _byitemType = By.CssSelector("[data-test-field='itemType']");
     private By _byLeaveButton = By.Id("modalSubmit");
     private By _bySaveAssemblyButton = By.Id("saveAssemblyButton");
     private By _bySearchItemButton = By.Id("btnSearch");
@@ -155,7 +156,7 @@ namespace hcui_e2e.Pages.AssemblyBuilder
     public void SelectContentSource(string source) => ActionsHelper.ClickOnEqualText(_byContentSource, source);
 
     public void SelectItemByCatalogNumber(string catalogNumber) => ActionsHelper.ClickOnEqualText(_byCatalogNumber, catalogNumber);
-
+    public void SelectItemByItemType(string itemType) => ActionsHelper.ClickOnEqualText(_byitemType, itemType);
     public void SelectItemByCustomLibraryCatalogNumber(string catalogNumber) => ActionsHelper.ClickOnEqualText(_byCustomLibraryCatalogNumber, catalogNumber);
 
     #endregion Methods

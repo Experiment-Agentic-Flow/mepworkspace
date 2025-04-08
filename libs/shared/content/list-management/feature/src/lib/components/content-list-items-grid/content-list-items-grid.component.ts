@@ -129,13 +129,16 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
     this.isReadonlyContentList = computed(() => this.contentListFacade.selectedList()?.isSeeded) as any;
 
     runInInjectionContext(this.environmentInjector, () => {
-      effect(() => {
-        this.selectedListId.set(this.contentListFacade.selectedList()?.id);
-        this.mepGrid?.dxGrid?.instance.cancelEditData();
-        this.reloadGrid();
-      }, {
-        allowSignalWrites: true,
-      });
+      effect(
+        () => {
+          this.selectedListId.set(this.contentListFacade.selectedList()?.id);
+          this.mepGrid?.dxGrid?.instance.cancelEditData();
+          this.reloadGrid();
+        },
+        {
+          allowSignalWrites: true,
+        }
+      );
 
       this.contentListItemFacade.itemAddedSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
         this.reloadGrid();
@@ -272,9 +275,13 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
   // HON-25599: Improve encapsulation of toolbar configuration
   private setupToolbarOptions() {
     this.gridOptions.toolbarOptions.reorderItems.isVisible = this.listItemOptions.isReorderingEnabled;
-    this.gridOptions.toolbarOptions.reorderItems.isDisabled = this.contextFacade.isSanitizedContentShown;
-    this.gridOptions.toolbarOptions.reorderItems.disabledText = signal(
-      this.translocoService.translate(`${featureScopeName}.contentListsGrid.toolbar.reorderDisabledTooltip`)
+    this.gridOptions.toolbarOptions.reorderItems.isDisabled = computed(
+      () => this.isReadonlyContentList() || this.contextFacade.isSanitizedContentShown()
+    );
+    this.gridOptions.toolbarOptions.reorderItems.disabledText = computed(() =>
+      this.translocoService.translate(
+        `${featureScopeName}.contentListsGrid.toolbar.${this.isReadonlyContentList() ? 'reorderDisabledReadonlyListTooltip' : 'reorderDisabledTooltip'}`
+      )
     );
     this.gridOptions.toolbarOptions.items = [
       getDeleteToolbarItem({
