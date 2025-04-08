@@ -64,7 +64,7 @@ export class DrawingGridColumnDefinition implements OnDestroy {
   get selection(): MEPColumnOptions {
     return <Partial<MEPColumnOptions>>{
       type: 'selection',
-      width: '7%',
+      width: '3%',
       headerCellTemplate: 'multiSelection',
       cssClass: 'large-checkbox',
     };
@@ -74,7 +74,7 @@ export class DrawingGridColumnDefinition implements OnDestroy {
     return createColumnOptions({
       dataField: 'thumbnailPath',
       cssClass: 'read-only-cell',
-      width: '13%',
+      width: '12%',
       customCellTemplate: {
         templateName: 'drawingThumbnailTemplate',
         component: ThumbnailCellTemplateComponent,
@@ -93,7 +93,7 @@ export class DrawingGridColumnDefinition implements OnDestroy {
       allowSorting: true,
       allowEditing: true,
       allowSearch: true,
-      width: '8%',
+      width: '6%',
       calculateCellValue: (rowData) => (rowData?.numberText?.length > 250 ? rowData?.numberText.substr(0, 250) : rowData?.numberText),
     });
   }
@@ -121,7 +121,7 @@ export class DrawingGridColumnDefinition implements OnDestroy {
           validationCallback: this.validateUniqueName.bind(this),
         }),
       ],
-      width: '20%',
+      width: '15%',
       calculateCellValue: (rowData) => (rowData?.name?.length > 250 ? rowData?.name.substr(0, 250) : rowData?.name),
     });
   }
@@ -136,7 +136,7 @@ export class DrawingGridColumnDefinition implements OnDestroy {
       allowSorting: true,
       allowEditing: true,
       allowSearch: true,
-      width: '8%',
+      width: '6%',
       calculateCellValue: (rowData: Drawing) => {
         // versionNumber may be undefined (old drawings) and versionText might be undefined or blank.  In either case, generate default "V1"
         let versionText = rowData?.versionText;
@@ -153,7 +153,7 @@ export class DrawingGridColumnDefinition implements OnDestroy {
     return createColumnOptions({
       dataField: 'hasAnnotations',
       cssClass: 'read-only-cell',
-      width: '3%',
+      width: '4%',
       customCellTemplate: {
         templateName: 'hasAnnotationsCelltemplate',
         component: HasAnnotationsCellTemplateComponent,
@@ -165,7 +165,7 @@ export class DrawingGridColumnDefinition implements OnDestroy {
     return createColumnOptions({
       dataField: 'hasPendingAIDetection',
       cssClass: 'read-only-cell',
-      width: '3%',
+      width: '4%',
       customCellTemplate: {
         templateName: 'hasAIDetectionsCelltemplate',
         component: AIDetectionsCellTemplateComponent,
@@ -202,6 +202,7 @@ export class DrawingGridColumnDefinition implements OnDestroy {
         component: ScaleSelectCellTemplateComponent,
       },
       allowSorting: true,
+      width: '10%',
     });
   }
 
@@ -212,7 +213,7 @@ export class DrawingGridColumnDefinition implements OnDestroy {
       format: getDateFormatter(false, this.translocoService.getActiveLang()),
       caption: this.translocoService.translate('drawingsFeature.newDrawingList.uploaded'),
       cssClass: 'read-only-cell',
-      width: '8%',
+      width: '10%',
       allowSorting: true,
     });
   }

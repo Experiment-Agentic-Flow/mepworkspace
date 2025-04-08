@@ -35,6 +35,7 @@ namespace hcui_e2e.Helpers.Assemblies
       _waitHelper.PowerNap("large");
       _assembliesPage.SelectFolderByIndex(index);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
+      _waitHelper.PowerNap();
       _assembliesPage.ClickCreateAssembly();
     }
 

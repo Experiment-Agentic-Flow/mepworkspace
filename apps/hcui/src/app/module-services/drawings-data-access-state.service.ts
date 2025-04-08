@@ -4,9 +4,6 @@ import { AnnotationsService } from '@hcworkspace/shared/estimating/annotations/d
 import { StateService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Observable, of } from 'rxjs';
-import { map } from 'rxjs/operators';
-import { environment } from '../../environments/environment';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({
   providedIn: 'root',
@@ -17,14 +14,10 @@ export class DrawingsDataAccessStateService extends StateService {
   sessionToken$ = this.mepAuthenticateFacade.sessionToken$;
   isNoDrawingRequired$ = of(true);
   validAuthentication$ = this.mepAuthenticateFacade.validAuthentication$;
-  enableAutomateTakeoff$ = this.featureFlagsApi.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_2DCanvas_AutomateTakeoff || environment.features.automateTakeoffTool)
-  );
 
   constructor(
     private annotationsService: AnnotationsService,
     private estimatesFacade: EstimatesFacade,
-    private featureFlagsApi: FeatureFlagsApi,
     private mepAuthenticateFacade: MepAuthenticateFacade
   ) {
     super();

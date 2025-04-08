@@ -1,18 +1,15 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ActionType, AnnotationFilterState, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { Actions } from '@ngrx/effects';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Subject, of } from 'rxjs';
 import * as AnnotationActions from '../+state/annotations.actions';
 import { AnnotationsFacade } from '../+state/annotations.facade';
-import { AnnotationsService } from '../services/annotations.service';
 import { AnnotationsApiService } from './annotations-api.service';
 
 describe('AnnotationsApiService', () => {
   let annotationsFacade: AnnotationsFacade;
-  let annotationsService: AnnotationsService;
   let actions$: Subject<any>;
 
   beforeEach(() => {
@@ -35,14 +32,10 @@ describe('AnnotationsApiService', () => {
 
     actions$ = new Subject();
 
-    annotationsService = MockService(AnnotationsService);
-    spyOnAllFunctions(annotationsService);
-
     TestBed.configureTestingModule({
       providers: [
         AnnotationsApiService,
         { provide: AnnotationsFacade, useValue: annotationsFacade },
-        { provide: AnnotationsService, useValue: annotationsService },
         { provide: Actions, useValue: actions$ },
       ],
     });
@@ -343,21 +336,6 @@ describe('AnnotationsApiService', () => {
 
       expect(emits).toBeDefined();
       expect(emits).toEqual([{ id: '123' }]);
-    });
-  });
-
-  describe('getDrawingIdsByTakeoffIds', () => {
-    it('should get drawing ids by takeoff ids', async () => {
-      const annotationsApi = TestBed.inject(AnnotationsApiService);
-      (annotationsService.getDrawingIdsByTakeoffIds as jest.Mock).mockResolvedValue(['drawing-id-1', 'drawing-id-2']);
-
-      const drawingIds = await annotationsApi.getDrawingIdsByTakeoffIds(['takeoff-id-1', 'takeoff-id-2']);
-
-      expect(drawingIds).toEqual(['drawing-id-1', 'drawing-id-2']);
-      expect(annotationsService.getDrawingIdsByTakeoffIds).toHaveBeenCalledExactlyOnceWith([
-        'takeoff-id-1',
-        'takeoff-id-2',
-      ]);
     });
   });
 

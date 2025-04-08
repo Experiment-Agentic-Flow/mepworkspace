@@ -1,6 +1,6 @@
 <div class="canvas-settings" id="canvas-settings" *transloco="let t; read: 'settings'">
   <form [formGroup]="canvasSettingsForm" novalidate class="settings-form" *ngIf="canvasSettingsForm">
-    <div class="form-group" *ngIf="enableAddersElevationFeature$ | async">
+    <div class="form-group" *ngIf="enableAddersElevationFeature()">
       <label
         >{{ t('canvasSettings.verticalLength')
         }}<span
@@ -20,7 +20,7 @@
           formControlName="verticalLength"
           (change)="onVerticalLengthChange($event)"
           [ngClass]="{
-            'is-invalid': !canvasSettingsForm.pristine && canvasSettingsForm.get('verticalLength').errors?.required
+            'is-invalid': !canvasSettingsForm.pristine && canvasSettingsForm.get('verticalLength').errors?.required,
           }"
         />
         <span class="label-text">{{ t('canvasSettings.elevation') }}</span>
@@ -32,7 +32,7 @@
             formControlName="verticalLength"
             (change)="onVerticalLengthChange($event)"
             [ngClass]="{
-              'is-invalid': !canvasSettingsForm.pristine && canvasSettingsForm.get('verticalLength').errors?.required
+              'is-invalid': !canvasSettingsForm.pristine && canvasSettingsForm.get('verticalLength').errors?.required,
             }"
           />
           <span class="label-text">{{ t('canvasSettings.adder') }}</span>
@@ -43,7 +43,7 @@
       </div>
     </div>
 
-    <div class="form-group" *ngIf="enableAddersElevationFeature$ | async">
+    <div class="form-group" *ngIf="enableAddersElevationFeature()">
       <label
         >{{ t('canvasSettings.adderValue') }}
         <span
@@ -80,7 +80,7 @@
     <div>
       <h3>{{ t('canvasSettings.showOnCanvas') }}</h3>
 
-      <div class="form-group" *ngIf="enableAddersElevationFeature$ | async">
+      <div class="form-group" *ngIf="enableAddersElevationFeature()">
         <label>{{ t('canvasSettings.verticalLength') }}</label>
         <div>
           <input type="radio" class="settings-radio-btn" value="Show always" formControlName="showVerticalLength" />
