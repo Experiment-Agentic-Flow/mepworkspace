@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { SharedUtilitiesLaborModule } from '@hcworkspace/shared/utilities/labor';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import {
@@ -42,6 +43,7 @@ import { featureScopeFactory } from './transloco.scope';
     SharedUserInterfaceMepInfographicModule,
     DxTreeViewModule,
     DxTooltipModule,
+    SharedUtilitiesLaborModule,
   ],
   declarations: [
     MEPGridComponent,

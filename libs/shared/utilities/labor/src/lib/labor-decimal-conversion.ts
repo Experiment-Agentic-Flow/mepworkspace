@@ -3,18 +3,15 @@ import { LaborTimeDetail } from './models/labor-time-detail';
 import { TranslocoService } from '@ngneat/transloco';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class LaborDecimalConversion {
-  //private readonly translocoService = inject(TranslocoService);
+  private readonly translocoService = inject(TranslocoService);
 
-  private translationMin;
-  private translationPer;
+  private translationHour = this.translocoService.translate('utilitiesLabor.hour');
+  private translationMin = this.translocoService.translate('utilitiesLabor.min');
+  private translationPer = this.translocoService.translate('utilitiesLabor.per');
 
-  constructor(private translocoService: TranslocoService) {
-    this.translationMin = this.translocoService.translate('utilitiesLabor.min');
-    this.translationPer = this.translocoService.translate('utilitiesLabor.per');
-  }
 
   getLaborCustomToolTip(laborValue: number, laborUnit: number): string {
     if (laborUnit > 1) {
@@ -31,7 +28,7 @@ export class LaborDecimalConversion {
     const laborByHour = this.calculateDecimalLaborAsTime(laborValue);
 
     const timeParts = [];
-    if (laborByHour.h > 0) timeParts.push(`${laborByHour.h} ${this.translocoService.translate('utilitiesLabor.hour')}`);
+    if (laborByHour.h > 0) timeParts.push(`${laborByHour.h} ${this.translationHour}`);
     if (laborByHour.min > 0) timeParts.push(`${laborByHour.min} ${this.translationMin}`);
 
     const timeDisplay = timeParts.length > 0 ? ` (${timeParts.join(' ')})` : '';
