@@ -1899,7 +1899,7 @@ describe('MainGraphicalTakeoffComponent', () => {
       component.takeoffIdToSelect = new BehaviorSubject('3');
       fixture.detectChanges();
 
-      expect(sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds).toHaveBeenCalledWith(['3']);
+      expect(sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds).toHaveBeenCalledWith({ takeoffIds: ['3'] });
     });
 
     [undefined, null].forEach((takeoffId) => {
