@@ -42,7 +42,7 @@ namespace hcui_e2e.Helpers.Takeoff.WBS
     {
       if (_wbsComboAndSliderPage.IsWbsComboBoxDisplayed())
       {
-        _wbsComboAndSliderPage.WaitForWbsDropDownListToBeVisible();
+        _wbsComboAndSliderPage.WaitForWbsAreaDropDownListToBeVisible();
         _wbsComboAndSliderPage.ClickWbsDropDownList();
         _wbsComboAndSliderPage.ClickManageWbsButton();
         DeleteAllWBSTagsFromSlider();
@@ -99,7 +99,7 @@ namespace hcui_e2e.Helpers.Takeoff.WBS
       {
         if (_wbsComboAndSliderPage.IsWbsComboBoxDisplayed())
         {
-          _wbsComboAndSliderPage.WaitForWbsDropDownListToBeVisible();
+          _wbsComboAndSliderPage.WaitForWbsAreaDropDownListToBeVisible();
           _wbsComboAndSliderPage.ClickWbsDropDownList();
           Assert.Equal(tagName, _wbsComboAndSliderPage.ReturnTagNameFromComboBox(tagName));
           isDisplayed = true;
@@ -140,7 +140,7 @@ namespace hcui_e2e.Helpers.Takeoff.WBS
 
     public void SelectWbsTag(string wbsTag)
     {
-      _wbsComboAndSliderPage.WaitForWbsDropDownListToBeVisible();
+      _wbsComboAndSliderPage.WaitForWbsAreaDropDownListToBeVisible();
       _wbsComboAndSliderPage.ClickWbsDropDownList();
       _wbsComboAndSliderPage.SelectWBSTagFromCombo(wbsTag);
     }
@@ -182,7 +182,7 @@ namespace hcui_e2e.Helpers.Takeoff.WBS
     {
       try
       {
-        _wbsComboAndSliderPage.WaitForWbsDropDownListToBeVisible();
+        _wbsComboAndSliderPage.WaitForWbsAreaDropDownListToBeVisible();
         _wbsComboAndSliderPage.ClickWbsDropDownList();
         _wbsComboAndSliderPage.ClickTagNameFromComboBox(tagName);
         return true;
