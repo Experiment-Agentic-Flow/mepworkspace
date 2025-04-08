@@ -30,7 +30,12 @@ export class HcuiEstimateDataService extends EstimateDataService {
       isNewProject: estimateToCreate.generateNewProject,
       correlationId: Guid.create().toString(),
       templateEstimateId: estimate.id,
-      newEstimate: { name: estimate.name, workBreakdownTreeList: estimate.workBreakdownTreeList } as HcuiEstimate,
+      newEstimate: {
+        name: estimate.name,
+        workBreakdownTreeList: estimate.workBreakdownTreeList,
+        region: estimate.region,
+        industry: estimate.industry,
+      } as HcuiEstimate,
       customerForestId: customerForestId,
       options: {
         withTakeoffs: true,

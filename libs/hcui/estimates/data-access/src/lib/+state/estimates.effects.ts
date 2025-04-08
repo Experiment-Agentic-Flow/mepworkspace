@@ -393,6 +393,8 @@ export class HcuiEstimatesEffects extends EstimatesEffects {
       estimateViewModel: {
         id: selectedEstimate.id,
         name: selectedEstimate.name,
+        region: selectedEstimate.region,
+        industry: selectedEstimate.industry,
         workBreakdownTreeList: selectedEstimate.workBreakdownTreeList,
       } as HcuiEstimate,
       projectInfo: { projectName: selectedEstimate.projectName, projectId: selectedEstimate.projectId },
