@@ -1,7 +1,7 @@
-<div #columnOptionsButton *transloco="let t" class="property-column-options-wrapper">
+<div #propertyColumnOptionsButton *transloco="let t" class="property-column-options-wrapper">
   <img src="assets/shared/images/divider.svg" alt="" />
   <button
-    id="columnOptionsButton"
+    id="propertyColumnOptionsButton"
     class="btn image-button"
     type="button"
     (click)="showPropertyColumnOptionsPopup()"
@@ -9,11 +9,11 @@
     <img src="assets/shared/images/column-property.svg" alt="" />
   </button>
 
-  <div #columnOptionsPopupSection>
+  <div #propertyColumnOptionsPopupSection>
     <dx-popup
       *ngIf="showPropertyColumnOptionsModal"
-      id="columnOptionsModalId"                          
-      title="{{ t('quantityTakeoffUi.columnOptions.managePropertiesColumns') }}"
+      id="propertyColumnOptionsModalId"                          
+      title="{{ t('quantityTakeoffUi.propertyColumnOptions.managePropertiesColumns') }}"
       [(visible)]="showPropertyColumnOptionsModal"
       [width]="'calc(100vw - 300px)'"
       [height]="'calc(100vh - 120px)'"

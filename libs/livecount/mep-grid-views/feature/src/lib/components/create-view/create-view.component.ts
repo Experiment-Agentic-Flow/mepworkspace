@@ -14,7 +14,7 @@ import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 })
 export class CreateViewComponent implements OnInit {
   @Input() gridState: any;
-  @Input() hiddenColumnsInfo: string[];
+  @Input() inactiveColumnsInfo: string[];
 
   createViewForm: FormGroup;
   views: View[] = [];
@@ -72,7 +72,7 @@ export class CreateViewComponent implements OnInit {
       id: null,
       name: this.createViewForm.value.name,
       gridConfig: this.gridState,
-      inactiveColumnsInfo: this.hiddenColumnsInfo
+      inactiveColumnsInfo: this.inactiveColumnsInfo
     };
 
     this.mepGridViewsFacade.saveMepGridView(this.viewSettingsGroupKey, view);
