@@ -188,6 +188,7 @@ export class LoginOrchestrationEffects {
       mergeMap(([action, license]) => {
         return [
           OrchestrationActions.sendGainsightInfo(),
+          McaaActions.authenticateMcaaTokenOnLogin(),
           FeatureFlagsActions.loadFeatureFlagsByGroups({
             groups: [action.applicationSettings.region, license?.accountId],
             applicationSpecificFeatureFlags: null,
