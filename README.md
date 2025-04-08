@@ -32,6 +32,9 @@ You can verify the value of the environment variable in the terminal by using th
 ```bash
 node -e "console.log(process.env.DEVEXTREME_LICENSE_KEY)"
 ```
+The license key can be found at [DevExpress Download Manager](https://www.devexpress.com/ClientCenter/DownloadManager/) DevExtreme Subscription section. If you don't have a license and you're developing with DevExtreme components, please contact your direct manager to obtain one.
+
+To verify if the validation is successful, you can check the console in DevTools, if the license is not validated or is invalid, a [warning](https://js.devexpress.com/Angular/Documentation/Guide/Common/Licensing/#Validation) will be displayed alongside a orange banner at the top of the page. Note that the banner can be hidden behind the navbar.
 
 ## Wijmo license
 
@@ -48,7 +51,7 @@ import { environment } from '../environments/environment';
 validateWijmoLicense(environment);
 ```
 
-The `devextreme-license.ts` file is generated automatically as a post install command but you can also run it directly in your terminal.
+The `wijmo-license.ts` file is generated automatically as a post install command but you can also run it directly in your terminal.
 ```bash
 npm run setup-wijmo
 ```
@@ -58,6 +61,9 @@ You can verify the value of the environment variable in the terminal by using th
 ```bash
 node -e "console.log(process.env.WIJMO_LICENSE_KEY)"
 ```
+For generating Wijmo license you should  recieve the serial license key can be provided from your manager. After that you should create your account on https://developer.mescius.com/my-account and register the Serial Key. After that you should  add host names("dev-ecui.trimbleplatform.ninja", "stg-ecui.trimbleplatform.ninja") generate distribution key.
+This key will be used on environment.
+To verify if the validation is successful, you can check the console in DevTools, if the license is not validated or is invalid, a [warning](https://js.devexpress.com/Angular/Documentation/Guide/Common/Licensing/#Validation) will be displayed alongside a orange banner at the top of the page. Note that the banner can be hidden behind the navbar.
 
 ## Helpful Links
 
