@@ -1,13 +1,13 @@
 import { Component, Directive, Input } from '@angular/core';
 import { fakeAsync, TestBed, tick, waitForAsync } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
+import { provideTranslocoLocale, TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
-import { MEPExtensionMethods } from '../../extensions/extension-methods';
-import { CommonCellTemplatesComponent } from './common-cell-templates.component';
-
 import { validateDevExtremeLicense } from 'devextreme-validator';
+import { MEPExtensionMethods } from '../../extensions/extension-methods';
 import { amberCellNotificationOption, MEPCellNotificationOptions } from '../../options/mep-cell-notification-options';
+import { MEPLaborCustomTooltipDirective } from '../mep-labor-custom-toolip.directive';
+import { CommonCellTemplatesComponent } from './common-cell-templates.component';
 
 validateDevExtremeLicense();
 
@@ -58,7 +58,7 @@ describe('CommonCellTemplatesComponent', () => {
         TranslocoLocaleModule,
       ],
       providers: [provideTranslocoLocale()],
-      declarations: [WrapperComponent, CommonCellTemplatesComponent, MEPCellNotificationDirective],
+      declarations: [WrapperComponent, CommonCellTemplatesComponent, MEPCellNotificationDirective, MEPLaborCustomTooltipDirective],
     }).compileComponents();
   }));
 
@@ -497,146 +497,142 @@ describe('CommonCellTemplatesComponent', () => {
     });
   });
 
-  describe('precisionThreeCell', () => {
-    it('should have data test tags for precision cell template', fakeAsync(() => {
-      const fixture = TestBed.createComponent(WrapperComponent);
-      const component = fixture.componentInstance;
-      component.dataSource = [
-        {
-          labor: 1.1234,
-        },
-      ];
-      component.columns = [
-        {
-          dataField: 'labor',
-          cellTemplate: 'precisionThreeCell',
-        },
-      ];
-      fixture.detectChanges();
-      tick(100);
-
-      const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
-
-      expect(cellTemplate.attributes.getNamedItem('data-test-row').value).toEqual('0');
-      expect(cellTemplate.attributes.getNamedItem('data-test-field').value).toEqual('labor');
-    }));
-
-    it('should show cell text tooltip for precision cell template', fakeAsync(() => {
-      const fixture = TestBed.createComponent(WrapperComponent);
-      const component = fixture.componentInstance;
-      component.dataSource = [
-        {
-          labor: 1.123,
-        },
-      ];
-      component.columns = [
-        {
-          dataField: 'labor',
-          cellTemplate: 'precisionThreeCell',
-        },
-      ];
-      fixture.detectChanges();
-      tick(100);
-
-      const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
-
-      expect(cellTemplate.title).toEqual('1.123');
-    }));
-
-    it('should show cell text with three decimal places', fakeAsync(() => {
-      const fixture = TestBed.createComponent(WrapperComponent);
-      const component = fixture.componentInstance;
-      component.dataSource = [
-        {
-          labor: 1.1234,
-        },
-      ];
-      component.columns = [
-        {
-          dataField: 'labor',
-          cellTemplate: 'precisionThreeCell',
-        },
-      ];
-      fixture.detectChanges();
-      tick(100);
-
-      const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
-
-      expect(cellTemplate.innerHTML).toContain('1.123');
-    }));
-
-    describe('isCellManuallyChanged', () => {
-      it('should add cell manually changed class if cell value manually changed and grouping not applied', fakeAsync(() => {
+  [
+    { templateName: 'precisionThreeCell', item: { labor: 1.123 }, expectedToolTip: '1.123' },
+    {
+      templateName: 'mepLaborCustomTooltipCell', item: { labor: 1.123, laborQuantity: 1 },
+      expectedToolTip: '1.123 (1 utilitiesLabor.hour 7.38 utilitiesLabor.min) utilitiesLabor.per 1'
+    }
+  ].forEach((cellTemplateTestValue) => {
+    describe(`${cellTemplateTestValue.templateName}`, () => {
+      it('should have data test tags for precision cell template', fakeAsync(() => {
         const fixture = TestBed.createComponent(WrapperComponent);
         const component = fixture.componentInstance;
         component.dataSource = [
-          {
-            labor: 1.1234,
-          },
+          cellTemplateTestValue.item
         ];
         component.columns = [
           {
             dataField: 'labor',
-            cellTemplate: 'precisionThreeCell',
+            cellTemplate: cellTemplateTestValue.templateName,
           },
         ];
-        component.extensionMethods = { isCellManuallyChanged: () => true };
-        component.isGroupingApplied = false;
         fixture.detectChanges();
         tick(100);
 
         const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
 
-        expect(cellTemplate.classList).toContain('cell-value-manually-changed');
+        expect(cellTemplate.attributes.getNamedItem('data-test-row').value).toEqual('0');
+        expect(cellTemplate.attributes.getNamedItem('data-test-field').value).toEqual('labor');
       }));
 
-      it('should add not cell manually changed class if grouping applied eventhough cell value manually changed', fakeAsync(() => {
+      it('should show cell text tooltip for precision cell template', fakeAsync(() => {
         const fixture = TestBed.createComponent(WrapperComponent);
         const component = fixture.componentInstance;
         component.dataSource = [
-          {
-            labor: 1.1234,
-          },
+          cellTemplateTestValue.item
         ];
         component.columns = [
           {
             dataField: 'labor',
-            cellTemplate: 'precisionThreeCell',
+            cellTemplate: cellTemplateTestValue.templateName,
           },
         ];
-        component.extensionMethods = { isCellManuallyChanged: () => true };
-        component.isGroupingApplied = true;
         fixture.detectChanges();
         tick(100);
 
         const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
 
-        expect(cellTemplate.classList).not.toContain('cell-value-manually-changed');
+        expect(cellTemplate.title).toEqual(cellTemplateTestValue.expectedToolTip);
       }));
 
-      it('should add not cell manually changed class if cell value is not manually changed', fakeAsync(() => {
+      it('should show cell text with three decimal places', fakeAsync(() => {
         const fixture = TestBed.createComponent(WrapperComponent);
         const component = fixture.componentInstance;
         component.dataSource = [
-          {
-            labor: 1.1234,
-          },
+          cellTemplateTestValue.item
         ];
         component.columns = [
           {
             dataField: 'labor',
-            cellTemplate: 'precisionThreeCell',
+            cellTemplate: cellTemplateTestValue.templateName,
           },
         ];
-        component.extensionMethods = { isCellManuallyChanged: () => false };
-        component.isGroupingApplied = false;
         fixture.detectChanges();
         tick(100);
 
         const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
 
-        expect(cellTemplate.classList).not.toContain('cell-value-manually-changed');
+        expect(cellTemplate.innerHTML).toContain('1.123');
       }));
+
+      describe('isCellManuallyChanged', () => {
+        it('should add cell manually changed class if cell value manually changed and grouping not applied', fakeAsync(() => {
+          const fixture = TestBed.createComponent(WrapperComponent);
+          const component = fixture.componentInstance;
+          component.dataSource = [
+            cellTemplateTestValue.item
+          ];
+          component.columns = [
+            {
+              dataField: 'labor',
+              cellTemplate: cellTemplateTestValue.templateName,
+            },
+          ];
+          component.extensionMethods = { isCellManuallyChanged: () => true };
+          component.isGroupingApplied = false;
+          fixture.detectChanges();
+          tick(100);
+
+          const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+
+          expect(cellTemplate.classList).toContain('cell-value-manually-changed');
+        }));
+
+        it('should add not cell manually changed class if grouping applied even though cell value manually changed', fakeAsync(() => {
+          const fixture = TestBed.createComponent(WrapperComponent);
+          const component = fixture.componentInstance;
+          component.dataSource = [
+            cellTemplateTestValue.item
+          ];
+          component.columns = [
+            {
+              dataField: 'labor',
+              cellTemplate: cellTemplateTestValue.templateName,
+            },
+          ];
+          component.extensionMethods = { isCellManuallyChanged: () => true };
+          component.isGroupingApplied = true;
+          fixture.detectChanges();
+          tick(100);
+
+          const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+
+          expect(cellTemplate.classList).not.toContain('cell-value-manually-changed');
+        }));
+
+        it('should add not cell manually changed class if cell value is not manually changed', fakeAsync(() => {
+          const fixture = TestBed.createComponent(WrapperComponent);
+          const component = fixture.componentInstance;
+          component.dataSource = [
+            cellTemplateTestValue.item
+          ];
+          component.columns = [
+            {
+              dataField: 'labor',
+              cellTemplate: cellTemplateTestValue.templateName,
+            },
+          ];
+          component.extensionMethods = { isCellManuallyChanged: () => false };
+          component.isGroupingApplied = false;
+          fixture.detectChanges();
+          tick(100);
+
+          const cellTemplate = fixture.debugElement.nativeElement.querySelector('.dx-template-wrapper') as HTMLDivElement;
+
+          expect(cellTemplate.classList).not.toContain('cell-value-manually-changed');
+        }));
+      });
     });
   });
 
@@ -721,10 +717,49 @@ describe('CommonCellTemplatesComponent', () => {
       });
 
       it('should NOT show cell notification when notification options are not provided', async () => {
-        component.extensionMethods = { showCellNotification: () => {} };
+        component.extensionMethods = { showCellNotification: () => { } };
         fixture.detectChanges();
         await fixture.whenStable();
         expect(notificationOption).toBeUndefined();
+      });
+    });
+  });
+
+  describe('getLaborUnitPath', () => {
+    let component;
+    beforeEach(() => {
+      component = new CommonCellTemplatesComponent();
+    });
+
+    [null, undefined].forEach((value) => {
+      it(`should return default path when column is ${value}`, () => {
+        expect(component.getLaborUnitPath(value)).toBe('laborQuantity');
+      });
+    });
+
+    it('should return default path when column has no dataField property', () => {
+      const column = { someOtherProp: 'value' };
+      expect(component.getLaborUnitPath(column)).toBe('laborQuantity');
+    });
+
+    it('should return default path when column dataField is not in the pathMap', () => {
+      const column = { dataField: 'unknownField' };
+      expect(component.getLaborUnitPath(column)).toBe('laborQuantity');
+    });
+
+    [
+      { dataField: 'customLabor', expected: 'laborQuantity' },
+      { dataField: 'laborHours', expected: 'laborQuantity' },
+      { dataField: 'itemProps.laborHours', expected: 'itemProps.laborQuantity' },
+      { dataField: 'itemProps.labor2Hours', expected: 'itemProps.laborQuantity' },
+      { dataField: 'itemProps.labor3Hours', expected: 'itemProps.laborQuantity' },
+      { dataField: 'itemProps.necaNormal', expected: 'itemProps.laborQuantity' },
+      { dataField: 'itemProps.necaDifficult', expected: 'itemProps.laborQuantity' },
+      { dataField: 'itemProps.necaVeryDifficult', expected: 'itemProps.laborQuantity' }
+    ].forEach(test => {
+      it('should return mapped path for known dataFields', () => {
+        const column = { dataField: test.dataField };
+        expect(component.getLaborUnitPath(column)).toBe(test.expected);
       });
     });
   });
