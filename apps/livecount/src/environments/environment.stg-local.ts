@@ -34,14 +34,7 @@ export const environment: IEnvironment = {
     return 'https://lmp-stg.mepdevelopment.com';
   },
   features: {
-    addersElevation: true,
     settings: true,
-    layerTemplates: false,
-    automateTakeoffTool: false,
-    areaTool: true,
-    mergeSplit: true,
-    multiPageRuns: true,
-    debugTools: false,
     subJobs: true,
     craftTableAssemblyTakeoff: false,
     showBreadcrumbs: false,

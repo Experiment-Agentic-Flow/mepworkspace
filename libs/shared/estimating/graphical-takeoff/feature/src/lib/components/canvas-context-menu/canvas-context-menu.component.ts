@@ -1,10 +1,11 @@
-import { Component, computed, Input } from '@angular/core';
+import { Component, Input } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   AnnotationAddPointProcessor,
   AnnotationDeleteProcessor,
@@ -21,35 +22,23 @@ import {
   FabricLengthTakeoffAnnotation,
   FabricTakeoffAnnotation,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { MeasurementsApi } from '@hcworkspace/shared/estimating/measurements/api';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { MeasurementsApi, MeasurementsFeatures } from '@hcworkspace/shared/estimating/measurements/api';
 import { TranslocoService } from '@ngneat/transloco';
-import { combineLatest } from 'rxjs';
-import { FeatureFlags } from '../../../../../graphical-takeoff-flags';
 import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-canvas-context-menu',
   templateUrl: './canvas-context-menu.component.html',
   styleUrls: ['./canvas-context-menu.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class CanvasContextMenuComponent {
   /** HTML selector for the target element where context menu event should be handled. */
   @Input() target: string;
 
   private BORDER_BOTTOM_STYLE = 'border-bottom: 1px solid #C4C4C4;';
-  private useMergeSplitAnnotationsFeature = false;
-  private isAddersAndElevationsEnabled = false;
-  private isMultiPageRunsEnabled = false;
   private canvasSettings: CanvasSettings;
   isIsometric = false;
-
-  private readonly enableInAppMeasurementSummary = computed(
-    () =>
-      this.featureFlagsApi.getFlagStatus(FeatureFlags.LC_InAppMeasurementSummary)() &&
-      !this.featureFlagsApi.getFlagStatus(FeatureFlags.LC_3dQuantityTakeoff)()
-  );
 
   constructor(
     private annotationAddPointProcessor: AnnotationAddPointProcessor,
@@ -62,26 +51,17 @@ export class CanvasContextMenuComponent {
     private contextProcessor: ContextProcessor,
     private drawingCompareApi: DrawingCompareApi,
     private drawingsApi: DrawingsApi,
-    private featureFlagsApi: FeatureFlagsApi,
+    private measurementsFeatures: MeasurementsFeatures,
     private keyboardEventsHandler: KeyboardEventsHandler,
     private measurementsApi: MeasurementsApi,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
     private stateService: StateService,
     private translocoService: TranslocoService
   ) {
-    combineLatest([
-      this.stateService.enableMergeSplitAnnotations$,
-      this.stateService.enableAddersElevation$,
-      this.stateService.enableMultiPageRuns$,
-      this.stateService.canvasSettings$,
-    ])
-      .pipe(takeUntilDestroyed())
-      .subscribe(([enableMergeSplit, enableAddersElevation, enableMultiPageRuns, canvasSettings]) => {
-        this.useMergeSplitAnnotationsFeature = enableMergeSplit;
-        this.isAddersAndElevationsEnabled = enableAddersElevation;
-        this.isMultiPageRunsEnabled = enableMultiPageRuns;
-        this.canvasSettings = canvasSettings;
-      });
+    this.stateService.canvasSettings$.pipe(takeUntilDestroyed()).subscribe((canvasSettings) => {
+      this.canvasSettings = canvasSettings;
+    });
 
     this.drawingsApi.activeDrawingScale$.pipe(takeUntilDestroyed()).subscribe((activeDrawingScale) => {
       this.isIsometric = activeDrawingScale && activeDrawingScale.scaleType === ScaleType.NoScale;
@@ -198,7 +178,7 @@ export class CanvasContextMenuComponent {
   }
 
   private addItem_split(contextInfo: ContextInfo) {
-    if (this.useMergeSplitAnnotationsFeature && this.contextProcessor.canSplit(contextInfo)) {
+    if (this.sharedGraphicalTakeoffFeatures.mergeSplit() && this.contextProcessor.canSplit(contextInfo)) {
       this.items.push({
         id: 'splitMenuItem',
         text: this.translocoService.translate('sharedGraphicalTakeoffFeature.contextMenu.split'),
@@ -210,7 +190,7 @@ export class CanvasContextMenuComponent {
   }
 
   private addItem_merge(contextInfo: ContextInfo) {
-    if (this.useMergeSplitAnnotationsFeature && this.contextProcessor.canMerge(contextInfo)) {
+    if (this.sharedGraphicalTakeoffFeatures.mergeSplit() && this.contextProcessor.canMerge(contextInfo)) {
       this.items.push({
         id: 'mergeMenuItem',
         text: this.translocoService.translate('sharedGraphicalTakeoffFeature.contextMenu.merge'),
@@ -300,7 +280,7 @@ export class CanvasContextMenuComponent {
   }
 
   private addItem_multiPageRun(contextInfo: ContextInfo) {
-    if (this.isMultiPageRunsEnabled && this.contextProcessor.canMultiPageRun(contextInfo)) {
+    if (this.sharedGraphicalTakeoffFeatures.multiPage() && this.contextProcessor.canMultiPageRun(contextInfo)) {
       this.items.push({
         id: 'multiPageRunMenuItem',
         text: this.translocoService.translate('sharedGraphicalTakeoffFeature.contextMenu.multiPageRun'),
@@ -311,7 +291,10 @@ export class CanvasContextMenuComponent {
   }
 
   private addItem_toggleAdderOrElevation(contextInfo: ContextInfo) {
-    if (this.isAddersAndElevationsEnabled && this.contextProcessor.canToggleAddersAndElevations(contextInfo)) {
+    if (
+      this.sharedGraphicalTakeoffFeatures.addersElevation() &&
+      this.contextProcessor.canToggleAddersAndElevations(contextInfo)
+    ) {
       if (this.canvasSettings.verticalLength === 'Adder') {
         this.items.push({
           id: 'toggleAddersMenuItem',
@@ -377,7 +360,7 @@ export class CanvasContextMenuComponent {
   }
 
   private addItems_findInMeasurementSummary(contextInfo: ContextInfo) {
-    if (!this.enableInAppMeasurementSummary()) {
+    if (!this.measurementsFeatures.inAppSummary()) {
       return;
     }
 

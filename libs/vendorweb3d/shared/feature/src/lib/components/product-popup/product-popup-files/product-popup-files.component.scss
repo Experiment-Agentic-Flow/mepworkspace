@@ -38,6 +38,10 @@
       cursor: pointer;
     }
 
+    .download {
+      position: relative;
+    }
+
     &::-webkit-scrollbar {
       width: 8px;
     }
