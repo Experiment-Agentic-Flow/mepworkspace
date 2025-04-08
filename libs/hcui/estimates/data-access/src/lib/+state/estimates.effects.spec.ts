@@ -28,7 +28,7 @@ import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings
 import { ApplicationSettings } from '@hcworkspace/shared/application-settings/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { EstimateToCreate } from '@hcworkspace/hcui/estimates/model';
+import { EstimateToCreate, HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { Guid } from 'guid-typescript';
 
@@ -957,17 +957,21 @@ describe('HcuiEstimatesEffects', () => {
       }) as any);
 
       const environmentType = TestBed.inject(ENVIRONMENT_TYPE);
-      const estimate = { id: '1', name: 'Test Estimate' } as Estimate;
-      const userId = 'userId';      
+      const estimate = {
+        id: '1',
+        name: 'Test Estimate',
+        workBreakdownTreeList: [{ id: '1', name: 'Phase' }],
+      } as HcuiEstimate;
+      const userId = 'userId';
       const transactionId = 'transactionId';
       jest.spyOn(Guid, 'create').mockReturnValue(transactionId as any);
 
       const action = HcuiEstimateActions.setIsOnCopyEstimateTakeoff({ isOnCopyEstimateTakeoff: true });
-      jest.spyOn(hcuiEstimateDataService, 'isValidMcaaToken').mockImplementation(() => true);      
+      jest.spyOn(hcuiEstimateDataService, 'isValidMcaaToken').mockImplementation(() => true);
 
       authenticateApi.userId$ = of(userId);
       estimatesFacade.selectedEstimate$ = of(null);
-      estimatesFacade.selectedEstimate$ = of(estimate);      
+      estimatesFacade.selectedEstimate$ = of(estimate);
 
       const effects = TestBed.inject(HcuiEstimatesEffects);
       actions$ = of(action);
@@ -985,7 +989,8 @@ describe('HcuiEstimatesEffects', () => {
           name: estimate.name,
           industry: estimate.industry,
           region: estimate.region,
-        } as Estimate,
+          workBreakdownTreeList: estimate.workBreakdownTreeList,
+        } as HcuiEstimate,
         projectInfo: { projectId: estimate.projectId, projectName: estimate.projectName },
         generateNewProject: false,
         customerForest: `MepWbsCustomerForest_tenant_${environmentType}`,
@@ -997,7 +1002,7 @@ describe('HcuiEstimatesEffects', () => {
         expect(estimatesFacade.setEstimateToCreateForCopy).toHaveBeenCalledWith(expectedEstimateToCreate);
         expect(result).toEqual({ type: 'fake-createSignalRHub', hub: expectedHub });
         done();
-      });    
+      });
     });
 
     it('should dispatch setIsInvalidMcaaToken with invalid flag true when is on isOnCopyEstimateWithTakeoff and selectedEstimate is valid and has invalid token', (done) => {
@@ -1005,7 +1010,7 @@ describe('HcuiEstimatesEffects', () => {
       const action = HcuiEstimateActions.setIsOnCopyEstimateTakeoff({ isOnCopyEstimateTakeoff: true });
       jest.spyOn(hcuiEstimateDataService, 'isValidMcaaToken').mockImplementation(() => false);
       authenticateApi.userId$ = of('userId');
-      
+
       const effects = TestBed.inject(HcuiEstimatesEffects);
       actions$ = of(action);
       estimatesFacade.selectedEstimate$ = of(estimate);
@@ -1118,7 +1123,7 @@ describe('HcuiEstimatesEffects', () => {
       };
       const expectedEmits = [
         { type: 'fake-stopSignalRHub', hub: expectedHub },
-        HcuiEstimateActions.clearEstimateToCreate(),        
+        HcuiEstimateActions.clearEstimateToCreate(),
       ];
 
       const subject = TestBed.inject(HcuiEstimatesEffects);
