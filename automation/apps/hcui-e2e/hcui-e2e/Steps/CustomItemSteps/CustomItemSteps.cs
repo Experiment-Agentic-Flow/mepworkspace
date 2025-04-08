@@ -228,6 +228,7 @@ namespace hcui_e2e.Steps.TakeoffSteps
       Assert.Equal(0, _auditTrailPage.ReturnNoOfRowsInGrid());
     }
 
+    [Then("deleted item not exist in estimate items grid")]
     [Then(@"the custom item is deleted in custom items page")]
     public void ThenTheCustomItemIsDeletedInCustomItemsPage()
     {

@@ -9,7 +9,8 @@
         "details": "Details",
         "connection": "Connection",
         "grouping": "Grouping",
-        "protection": "Protection"
+        "protection": "Protection",
+        "cpc": "CPC"
     },
     "details": {
         "cableType": "Cable Type",
