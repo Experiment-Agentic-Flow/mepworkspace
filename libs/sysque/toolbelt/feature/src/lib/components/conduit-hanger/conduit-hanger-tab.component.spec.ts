@@ -5,9 +5,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConduitHangerTabComponent } from './conduit-hanger-tab.component';
 import { CommonModule } from '@angular/common';
-import { MockModule } from 'ng-mocks';
-import { SysqueTabModule } from '../../../../../../shared/ui/src/lib/components/sysque-tab/sysque-tab.module';
+import { MockComponent } from 'ng-mocks';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { SysqueTabComponent } from '../../../../../../shared/ui/src/lib/components/sysque-tab';
 
 describe('ConduitHangerTabComponent', () => {
   let component: ConduitHangerTabComponent
@@ -15,8 +15,8 @@ describe('ConduitHangerTabComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ConduitHangerTabComponent],
-      imports: [CommonModule, MockModule(SysqueTabModule)],
+      declarations: [ConduitHangerTabComponent, MockComponent(SysqueTabComponent)],
+      imports: [CommonModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA]
     }).compileComponents();
 

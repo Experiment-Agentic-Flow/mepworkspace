@@ -31,6 +31,7 @@ import {
   dismissFailedConversionSummary,
   editDrawingMatrix,
   editDrawingName,
+  editDrawingNumberText,
   editDrawingOrder,
   editDrawingRotation,
   editDrawingScale,
@@ -252,6 +253,10 @@ export class DrawingsFacade {
 
   editDrawingName(drawingId: string, newName: string, oldName: string) {
     this.store.dispatch(editDrawingName({ drawingId, newName, oldName }));
+  }
+
+  editDrawingNumberText(drawingId: string, newNumberText: string, oldNumberText: string) {
+    this.store.dispatch(editDrawingNumberText({ drawingId, newNumberText, oldNumberText }));
   }
 
   editDrawingVersionText(drawingId: string, newVersionText: string, oldVersionText: string) {

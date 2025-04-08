@@ -10,8 +10,8 @@ import { concat, of } from 'rxjs';
 import { ElectricalSettingsShortcutInformation } from '../../../models/electrical-settings-menu-info';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { DxButtonModule, DxSelectBoxModule, DxTooltipModule } from 'devextreme-angular';
-import { MockModule } from 'ng-mocks';
+import { DxButtonComponent, DxSelectBoxComponent, DxTooltipComponent } from 'devextreme-angular';
+import { MockComponent } from 'ng-mocks';
 import { FormsModule } from '@angular/forms';
 import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
@@ -56,13 +56,15 @@ describe('ElectricalSettingsComponent', () => {
     } as unknown as jest.Mocked<AcrylicSurfaceService>;
 
     await TestBed.configureTestingModule({
-      declarations: [ElectricalSettingsComponent],
+      declarations: [
+        ElectricalSettingsComponent,
+        MockComponent(DxButtonComponent),
+        MockComponent(DxSelectBoxComponent),
+        MockComponent(DxTooltipComponent)
+      ],
       imports: [
         CommonModule,
         FormsModule,
-        MockModule(DxButtonModule),
-        MockModule(DxSelectBoxModule),
-        MockModule(DxTooltipModule),
         AlertModule,
         SysqueFrameModule
       ],

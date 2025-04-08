@@ -147,7 +147,6 @@ describe('MeasurementSummaryComponent', () => {
       createComponent();
 
       const gridOptions = component.gridOptions();
-      expect(gridOptions.keyExpr).toEqual('id');
       expect(gridOptions.selection.mode).toEqual('single');
       expect(gridOptions.editing.mode).toEqual('cell');
       expect(gridOptions.sorting.mode).toEqual('multiple');

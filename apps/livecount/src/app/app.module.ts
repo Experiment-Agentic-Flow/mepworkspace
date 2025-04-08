@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
-import { NgModule } from '@angular/core';
+import { NgModule, computed, inject, signal } from '@angular/core';
 import {
   ConnectViewerFeatureModule,
   ConnectViewerStateService as ConnectViewerFeatureStateServiceInterface,
@@ -75,6 +75,9 @@ import { StateService as SharedGraphicalTakeoffMainFeatureStateServiceInterface 
 import { StateService as SharedGraphicalTakeoffSettingsStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-feature';
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { provideSharedGraphicalTakeoffConfig } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { provideMeasurementsConfig } from '@hcworkspace/shared/estimating/measurements/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { StateService as UtilsCommonStateServiceInterface } from '@hcworkspace/shared/legacy/utils-common';
@@ -195,7 +198,7 @@ import { sharedEstimatingDrawingsConfig } from './module-configs/shared-estimati
     LivecountJobsDataAccessModule,
     HotkeyModule.forRoot(),
     SharedPlatformGainsightUtilModule,
-    SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig), //TODO: add config
+    SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
     SharedTermsOfServiceDataAccessModule,
     TranslocoModule,
     AppRoutingModule,
@@ -292,6 +295,24 @@ import { sharedEstimatingDrawingsConfig } from './module-configs/shared-estimati
       useClass: HttpInterceptService,
       multi: true,
     },
+    provideMeasurementsConfig(() => {
+      const featureFlagsApi = inject(FeatureFlagsApi);
+      const inAppSummaryFlag = featureFlagsApi.getFlagStatus('LC_InAppMeasurementSummary');
+      const quantityTakeoffFlag = featureFlagsApi.getFlagStatus('LC_3dQuantityTakeoff');
+      return {
+        feature_inAppSummary: computed(() => inAppSummaryFlag() && !quantityTakeoffFlag()),
+      };
+    }),
+    provideSharedGraphicalTakeoffConfig(() => {
+      const featureFlagsApi = inject(FeatureFlagsApi);
+      return {
+        feature_addersElevation: signal(true),
+        feature_areaTool: signal(true),
+        feature_debugPanel: featureFlagsApi.getFlagStatus('LC_DebugTools'),
+        feature_mergeSplit: signal(true),
+        feature_multiPage: signal(true),
+      };
+    }),
     { provide: JobsFeatureStateServiceInterface, useExisting: LivecountJobsFeatureStateService },
     { provide: DrawingsNavigationService, useExisting: NavigationService },
     { provide: SharedDrawingsDataAccessStateServiceInterface, useExisting: SharedDrawingsStateService },
