@@ -11,17 +11,29 @@ export class LaborDecimalConversion {
   private translationHour = this.translocoService.translate('utilitiesLabor.hour');
   private translationMin = this.translocoService.translate('utilitiesLabor.min');
   private translationPer = this.translocoService.translate('utilitiesLabor.per');
-
+  private tooltipCache: Map<string, string> = new Map();
 
   getLaborCustomToolTip(laborValue: number, laborUnit: number): string {
+    // Create a cache key from input parameters and check if the tooltip is already cached
+    const cacheKey = `${laborValue.toString()}_${laborUnit.toString()}`;
+    if (this.tooltipCache.has(cacheKey)) {
+      return this.tooltipCache.get(cacheKey)!;
+    }
+
+    let tooltip: string;
     if (laborUnit > 1) {
       const perUnitString = this.getDecimalLaborAsTimeString(laborValue, laborUnit);
       const perOneLaborValue = laborValue / laborUnit;
       const perOneUnitString = this.getDecimalLaborAsTimeString(perOneLaborValue, 1);
-      return `${perUnitString}\n${perOneUnitString}`;
+
+      tooltip = `${perUnitString}\n${perOneUnitString}`;
+    }
+    else {
+      tooltip = this.getDecimalLaborAsTimeString(laborValue, laborUnit);
     }
 
-    return this.getDecimalLaborAsTimeString(laborValue, laborUnit);
+    this.tooltipCache.set(cacheKey, tooltip);
+    return tooltip;
   }
 
   private getDecimalLaborAsTimeString(laborValue: number, laborUnit: number): string {
