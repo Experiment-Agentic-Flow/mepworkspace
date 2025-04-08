@@ -84,10 +84,6 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
   wbsTreeActiveNodesDictionary: { [key: string]: WbsNode[] } = {};
   estimateWbsTrees: WorkBreakdownTree[] = [];
 
-  readonly isDuplicateRowAuditTrail: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DuplicateRowAuditTrail
-  );
-
   readonly isChangeWorkBreakdowns:  Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_DEV_ChangeWorkBreakdowns
   );
