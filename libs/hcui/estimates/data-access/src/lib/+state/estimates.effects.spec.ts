@@ -31,6 +31,7 @@ import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { EstimateToCreate, HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { Guid } from 'guid-typescript';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 
 describe('HcuiEstimatesEffects', () => {
   let actions$;
@@ -960,6 +961,8 @@ describe('HcuiEstimatesEffects', () => {
       const estimate = {
         id: '1',
         name: 'Test Estimate',
+        industry: DiscriminatorIndustry.Electrical,
+        region: 'US',
         workBreakdownTreeList: [{ id: '1', name: 'Phase' }],
       } as HcuiEstimate;
       const userId = 'userId';
