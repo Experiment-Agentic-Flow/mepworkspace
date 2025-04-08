@@ -37,7 +37,10 @@ import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/fea
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
-import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import {
+  SharedGraphicalTakeoffApi,
+  SharedGraphicalTakeoffFeatures,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasManager,
   LinkedViewService,
@@ -66,7 +69,6 @@ import { TranslocoService } from '@ngneat/transloco';
 import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, Observable, Subject, combineLatest, firstValueFrom } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
 
 interface HoverInfo {
   title: string;
@@ -215,7 +217,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   userName: string = null;
   defaultUserSettings;
 
-  readonly enableAddersElevation$ = this.stateService.enableAddersElevation$;
+  readonly enableAddersElevation = this.sharedGraphicalTakeoffFeatures.addersElevation;
   readonly selectedAddersElevation$ =
     this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
 
@@ -280,46 +282,44 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   isOpenAddImage = false;
 
   /** Keyboard shortcuts which don't have an equivalent toolbar button */
-  readonly keyboardShortcutsDataSource$: Observable<KeyboardShortcutData[]> =
-    this.stateService.enableAddersElevation$.pipe(
-      map((enableAddersAndElevations) => {
-        const result: KeyboardShortcutData[] = [];
+  readonly keyboardShortcutsDataSource = computed(() => {
+    const result: KeyboardShortcutData[] = [];
 
-        result.push(this.keyboardShortcutConfig.cancelRun);
-        result.push(this.keyboardShortcutConfig.copy);
-        result.push(this.keyboardShortcutConfig.paste);
-        result.push(this.keyboardShortcutConfig.undo);
-        result.push(this.keyboardShortcutConfig.disconnect);
-        result.push(this.keyboardShortcutConfig.uncount);
-        result.push(
-          this.keyboardShortcutConfig.combineKeyboardShortcuts([
-            this.keyboardShortcutConfig.uncount,
-            this.keyboardShortcutConfig.disconnect,
-          ])
-        );
-        result.push(this.keyboardShortcutConfig.togglePolarOverride);
-        result.push(
-          this.keyboardShortcutConfig.combineKeyboardShortcuts([
-            this.keyboardShortcutConfig.togglePolarOverride,
-            this.keyboardShortcutConfig.uncount,
-          ])
-        );
-        result.push(this.keyboardShortcutConfig.autoCountSearch);
-        result.push(this.keyboardShortcutConfig.addToRun);
-        result.push(this.keyboardShortcutConfig.nextDrawing);
-        result.push(this.keyboardShortcutConfig.previousDrawing);
-        result.push(this.keyboardShortcutConfig.previouslySelectedDrawing);
-        result.push(this.keyboardShortcutConfig.nextSelectedDrawing);
-        result.push(this.keyboardShortcutConfig.openLayerSelector);
-        result.push(this.keyboardShortcutConfig.openStyleSelector);
-
-        if (enableAddersAndElevations) {
-          result.push(this.keyboardShortcutConfig.toggleAddersAndElevations);
-        }
-
-        return result;
-      })
+    result.push(this.keyboardShortcutConfig.cancelRun);
+    result.push(this.keyboardShortcutConfig.copy);
+    result.push(this.keyboardShortcutConfig.paste);
+    result.push(this.keyboardShortcutConfig.undo);
+    result.push(this.keyboardShortcutConfig.disconnect);
+    result.push(this.keyboardShortcutConfig.uncount);
+    result.push(
+      this.keyboardShortcutConfig.combineKeyboardShortcuts([
+        this.keyboardShortcutConfig.uncount,
+        this.keyboardShortcutConfig.disconnect,
+      ])
     );
+    result.push(this.keyboardShortcutConfig.togglePolarOverride);
+    result.push(
+      this.keyboardShortcutConfig.combineKeyboardShortcuts([
+        this.keyboardShortcutConfig.togglePolarOverride,
+        this.keyboardShortcutConfig.uncount,
+      ])
+    );
+    result.push(this.keyboardShortcutConfig.autoCountSearch);
+    result.push(this.keyboardShortcutConfig.addToRun);
+    result.push(this.keyboardShortcutConfig.nextDrawing);
+    result.push(this.keyboardShortcutConfig.previousDrawing);
+    result.push(this.keyboardShortcutConfig.previouslySelectedDrawing);
+    result.push(this.keyboardShortcutConfig.nextSelectedDrawing);
+    result.push(this.keyboardShortcutConfig.openLayerSelector);
+    result.push(this.keyboardShortcutConfig.openStyleSelector);
+    result.push(this.keyboardShortcutConfig.manualRenameDrawing);
+
+    if (this.sharedGraphicalTakeoffFeatures.addersElevation()) {
+      result.push(this.keyboardShortcutConfig.toggleAddersAndElevations);
+    }
+
+    return result;
+  });
 
   readonly isManageLayersVisible = toSignal(this.annotationLayersApi.isManageLayersVisible$);
 
@@ -327,6 +327,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private annotationLayersApi: AnnotationLayersApi,
     private annotationsApi: AnnotationsApi,
     private annotationSerializer: AnnotationSerializer,
+    private annotationsFacade: AnnotationsFacade,
     private authenticateApi: AuthenticateApi,
     private autocountFacade: AutocountFacade, // TODO: AutocountApi
     private canvasManager: CanvasManager,
@@ -339,12 +340,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private multiWindowService: MultiWindowService,
     private scalesService: ScalesService,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
-    private stateService: StateService,
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
     private stylesFacade: StylesFacade,
     private symbolPointsApi: SymbolPointsApi,
     private translocoService: TranslocoService,
-    public annotationsFacade: AnnotationsFacade,
-    public sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     public snackbarService: DrawingCanvasSnackbarService
   ) {
     effect(() => {

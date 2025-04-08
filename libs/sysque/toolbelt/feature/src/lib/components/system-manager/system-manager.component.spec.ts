@@ -20,12 +20,12 @@ import { SystemManagerRowTemplateComponent } from './system-manager-row-template
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { SystemOptionsReturnCodes } from '../../sysque-system-category-options/sysque-system-category-options.component';
 import { ReorderEvent } from 'devextreme/ui/sortable';
-import { DxButtonModule, DxListModule, DxMenuModule } from 'devextreme-angular';
+import { DxButtonComponent, DxListModule, DxMenuComponent } from 'devextreme-angular';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { createDialog } from '../../popup-dialog-factory/popup-dialog.facade';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { MockModule } from 'ng-mocks';
+import { MockComponent } from 'ng-mocks';
 import { SysqueContextMenuModule } from '../../../../../../shared/ui/src/lib/components/sysque-context-menu';
 import { SysqueFrameModule } from '../../../../../../shared/ui/src/lib/components/sysque-frame';
 import { SysqueTextButtonModule } from '../../../../../../shared/ui/src/lib/components/sysque-text-button';
@@ -60,18 +60,20 @@ describe('SystemManagerComponent', () => {
     };
 
     TestBed.configureTestingModule({
-      declarations: [SystemManagerComponent],
+      declarations: [
+        SystemManagerComponent,
+        MockComponent(DxMenuComponent)
+      ],
       imports: [
         CommonModule,
         FormsModule,
-        MockModule(DxButtonModule),
-        MockModule(DxMenuModule),
-        MockModule(DxListModule),
         SysqueFrameModule,
         SysqueTextButtonModule,
         AlertModule,
         SysqueContextMenuModule,
         SystemManagerRowTemplateModule,
+        DxButtonComponent,
+        DxListModule
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [

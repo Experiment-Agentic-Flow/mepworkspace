@@ -1,16 +1,19 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ToolbarButtonsComponent } from '../toolbar-buttons/toolbar-buttons.component';
 import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config';
 import { DetachedGraphicalTakeoffToolbarComponent } from './detached-graphical-takeoff-toolbar.component';
+import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { signal } from '@angular/core';
 
 describe('DetachedGraphicalTakeoffToolbarComponent', () => {
   let component: DetachedGraphicalTakeoffToolbarComponent;
   let fixture: ComponentFixture<DetachedGraphicalTakeoffToolbarComponent>;
   let toolbarButtonsConfig: ToolbarButtonsConfig;
+  let sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures;
   let stateService: StateService;
 
   beforeEach(async () => {
@@ -33,8 +36,11 @@ describe('DetachedGraphicalTakeoffToolbarComponent', () => {
       image: {},
     } as ToolbarButtonsConfig;
 
+    sharedGraphicalTakeoffFeatures = MockService(SharedGraphicalTakeoffFeatures, {
+      areaTool: signal(true),
+    });
+
     stateService = {
-      enableAreaTool$: of(true),
       enableTrimbleConnectProjects$: of(true),
     } as StateService;
 
@@ -52,6 +58,7 @@ describe('DetachedGraphicalTakeoffToolbarComponent', () => {
       declarations: [DetachedGraphicalTakeoffToolbarComponent, MockComponent(ToolbarButtonsComponent)],
       providers: [
         { provide: ToolbarButtonsConfig, useValue: toolbarButtonsConfig },
+        { provide: SharedGraphicalTakeoffFeatures, useValue: sharedGraphicalTakeoffFeatures },
         { provide: StateService, useValue: stateService },
       ],
     }).compileComponents();
@@ -104,8 +111,8 @@ describe('DetachedGraphicalTakeoffToolbarComponent', () => {
       ]);
     });
 
-    it('should not include areaTakeoff button when enableAreaTool FF is disabled', () => {
-      stateService.enableAreaTool$ = of(false);
+    it('should not include areaTakeoff button when the area tool feature is disabled', () => {
+      jest.spyOn(sharedGraphicalTakeoffFeatures, 'areaTool').mockImplementation(signal(false));
       createComponent();
       expect(component.takeoffButtonsDataSource).toEqual([
         toolbarButtonsConfig.lengthTakeoff,

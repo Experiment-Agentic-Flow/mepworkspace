@@ -16,11 +16,6 @@ export abstract class StateService {
   abstract canvasSettings: Signal<CanvasSettings>;
   abstract currentActiveDrawings$: Observable<Drawing[]>;
   abstract drawingsListFilterText$: Observable<string>;
-  abstract enableAddersElevation$: Observable<boolean>;
-  abstract enableAreaTool$: Observable<boolean>;
-  abstract enableDebugTool$: Observable<boolean>;
-  abstract enableMergeSplitAnnotations$: Observable<boolean>;
-  abstract enableMultiPageRuns$: Observable<boolean>;
   abstract enableTrimbleConnectProjects$: Observable<boolean>;
   abstract keyboardShortcuts$: Observable<KeyboardShortcuts>;
   abstract polarSettings$: Observable<PolarSettings>;
