@@ -130,13 +130,11 @@
       </mep-industry-switcher-popup-content>
     </div>
     <div popup-footer>
-      <mep-default-popup-footer 
-        [primaryButtonText]="showResultsBtn + ' (' + ((totalItems$ | async) || 0) + ')'"  
-        [secondaryButtonText]="cancelBtn"  
-        (primaryButtonClick)="handleIndustryChange($event)" 
-        (secondaryButtonClick)="onCancelIndustrySwitcherPopup($event)"
+      <mep-industry-switcher-popup-footer 
+      (resultsShown)="handleIndustryChange($event)"
+      (closePopUp)="onCancelIndustrySwitcherPopup($event)"
       >
-      </mep-default-popup-footer>
+      </mep-industry-switcher-popup-footer>
     </div>
   </mep-default-popup>
 </ng-container>
