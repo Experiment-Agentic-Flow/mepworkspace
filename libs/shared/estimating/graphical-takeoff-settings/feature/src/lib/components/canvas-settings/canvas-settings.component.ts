@@ -1,22 +1,21 @@
 import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { Observable } from 'rxjs';
+import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-canvas-settings',
   templateUrl: './canvas-settings.component.html',
   styleUrls: ['./canvas-settings.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class CanvasSettingsComponent implements OnChanges {
   @Input() canvasSettingsViewModel: CanvasSettings;
   @Output() canvasSettingsChanged: EventEmitter<any> = new EventEmitter<any>();
 
   canvasSettingsForm: FormGroup;
-  enableAddersElevationFeature$: Observable<boolean>;
+  readonly enableAddersElevationFeature = this.sharedGraphicalTakeoffFeatures.addersElevation;
   isShowOutline = true;
 
   presetColors = [
@@ -42,9 +41,10 @@ export class CanvasSettingsComponent implements OnChanges {
     '#f0f',
   ];
 
-  constructor(public formBuilder: FormBuilder, private stateService: StateService) {
-    this.enableAddersElevationFeature$ = this.stateService.enableAddersElevationFeature$;
-  }
+  constructor(
+    public formBuilder: FormBuilder,
+    private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures
+  ) {}
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes.canvasSettingsViewModel?.currentValue) {

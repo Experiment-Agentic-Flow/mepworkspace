@@ -27,6 +27,8 @@
     "conversionsFailed": "conversies mislukt",
     "drawingsFailedConversion": "tekeningen konden niet worden geconverteerd.",
     "drawingsFailedConversionPopover": "Deze tekeningen konden niet worden geconverteerd",
+    "editDrawingNumberTextUpdateError": "Tekeningnummer kon niet worden bijgewerkt naar {{numberText}}",
+    "editDrawingVersionTextUpdateError": "Tekeningversie niet bijgewerkt naar {{versionText}}",
     "dismiss": "Afwijzen"
   },
   "takeoff": {
@@ -107,6 +109,7 @@
     "versionTextFormat": "v{{versionNumber}}",
     "download": "Downloaden",
     "name": "Naam",
+    "numberText": "Nummer",
     "versionText": "Versie",
     "status": "Status",
     "scale": "Schaal",
@@ -210,8 +213,8 @@
     "selectFirstDrawing": "Selecteer eerst de tekeningen waarop u het AI-processen wilt laten uitvoeren",
     "runAIProcesses": "AI-processen uitvoeren",
     "chooseWhichAIProcesses": "Kies welke AI-processen u wilt uitvoeren op de geselecteerde tekening(en).",
-    "receptacleRecognition": "Wandcontactdozen herkenning",
-    "switchRecognition": "Schakelaars herkenning",
+    "receptacleRecognition": "Wandcontactdozen",
+    "switchRecognition": "Schakelaars en sensoren",
     "automateTakeoffInProgress": "Automatisch hoeveelheden bepalen in uitvoering",
     "automateTakeoffProcessCompleted": "Automatisch hoeveelheden bepalen-proces voltooid",
     "beta": "Bèta"

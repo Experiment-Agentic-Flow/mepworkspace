@@ -3,7 +3,7 @@
     (addTakeoff)="onAddTakeoffButtonClick($event)"
     (selectedTakeoffId)="selectedTakeoffIdFromGrid($event)"
     (selectedTakeoffRow)="selectedRowFromGrid($event)"
-    (viewHiddenColumnInfo)="updateHiddenColumnInfo($event)"
+    (viewHiddenColumnInfo)="updateInactiveColumnInfo($event)"
   ></mep-quantity-takeoff-item-grid>
   <mep-quantity-takeoff-panel
     *ngIf="quantityTakeoffFacade.quantityTakeoffPanelOpened$ | async"
@@ -17,6 +17,6 @@
   <mep-manage-view
     [gridState]="currentGridState$ | async"
     [groupInfo]="groupInfo"
-    [hiddenColumnsInfo]="hiddenColumnsInfo"
+    [inactiveColumnsInfo]="inactiveColumnsInfo"
   ></mep-manage-view>
 </div>

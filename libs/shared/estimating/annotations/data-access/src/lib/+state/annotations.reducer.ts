@@ -1,5 +1,6 @@
 import { AnnotationCommands, AnnotationCommandsUnion } from '@hcworkspace/shared/estimating/annotations/api';
 import {
+  ActionType,
   Annotation,
   AnnotationFilterState,
   AnnotationGroup,
@@ -63,6 +64,7 @@ import {
   updateAnnotationBaseFilters,
   updateAnnotationFilterCategories,
   updateAnnotationGroup,
+  updateAnnotationGroupsUpdateTakeoffSagaSuccess,
   updateAnnotationGroupSuccess,
   updateAnnotationScale,
   updateAnnotationScaleFailure,
@@ -291,7 +293,8 @@ export function annotationsReducer(
       }
       break;
     }
-
+    
+    case updateAnnotationGroupsUpdateTakeoffSagaSuccess.type:
     case saveAnnotationGroupsSuccess.type:
     case splitSaveAnnotationGroupsSuccess.type:
     case mergeSaveAnnotationGroupsSuccess.type: {
@@ -601,7 +604,7 @@ export function annotationsReducer(
         annotationGroups: [...updatedList],
       };
       break;
-    }
+    } 
     case updateAnnotationGroup.type: {
       state = {
         ...state,
@@ -936,7 +939,8 @@ export function annotationsReducer(
       break;
     }
     case deleteAnnotationGroupsByItemIdsSuccess.type:
-    case deleteAnnotationGroupsByItemIdsFromTypicalSuccess.type: {
+    case deleteAnnotationGroupsByItemIdsFromTypicalSuccess.type:
+    case AnnotationCommands.syncDeleteAnnotationGroupsByItemIdsFromTypicalSuccess.type: {
       let drawingId: string;
 
       const listWithDeletedGroupRemoved = state.annotationGroups.filter((group) => {

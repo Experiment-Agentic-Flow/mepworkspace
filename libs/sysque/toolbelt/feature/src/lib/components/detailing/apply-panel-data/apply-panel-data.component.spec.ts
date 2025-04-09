@@ -4,7 +4,7 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ApplyPanelDataComponent } from './apply-panel-data.component';
-import { DxButtonModule, DxSelectBoxComponent, DxSelectBoxModule } from 'devextreme-angular';
+import { DxButtonComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { PANEL_DATA_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/panel-data-facade-interface';
 import { of } from 'rxjs';
@@ -13,7 +13,7 @@ import { GlobalConstants } from '../../../constants/global-constants';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
-import { MockModule } from 'ng-mocks';
+import { MockComponent } from 'ng-mocks';
 import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
 import { AlertStatus } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
@@ -42,9 +42,9 @@ describe('ApplyPanelDataComponent', () => {
 
   beforeEach(async () => {
      await TestBed.configureTestingModule({
-      declarations: [ApplyPanelDataComponent],
+      declarations: [ApplyPanelDataComponent, MockComponent(DxSelectBoxComponent), MockComponent(DxButtonComponent)],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
-      imports: [CommonModule, FormsModule, MockModule(DxSelectBoxModule), MockModule(DxButtonModule), SysqueFrameModule, AlertModule],
+      imports: [CommonModule, FormsModule, SysqueFrameModule, AlertModule],
       providers: [
         { provide: PANEL_DATA_FACADE_TOKEN, useValue: mockPanelDataFacade },       
         { provide: DxSelectBoxComponent, useValue: mockDxSelectBoxComponent }

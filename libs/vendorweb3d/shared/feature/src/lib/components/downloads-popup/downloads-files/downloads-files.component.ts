@@ -1,5 +1,6 @@
-import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ViewChild } from '@angular/core';
 import {
+  AltchaStatusConfig,
   DEFAULT_IMAGE,
   DownloadsPopupContentType,
   MAX_SELECTION_LIMIT,
@@ -19,7 +20,7 @@ import { ToastControlService } from '../../../services/toast-control/toast-contr
   styleUrl: './downloads-files.component.scss',
   standalone: false,
 })
-export class DownloadsFilesComponent {
+export class DownloadsFilesComponent implements OnChanges {
   @ViewChild('dataGrid') dataGrid: DxDataGridComponent;
   @Input()
   set files(value: ProductDetailsFile[]) {
@@ -29,6 +30,7 @@ export class DownloadsFilesComponent {
       this.toggleCheckboxesDisabledState();
     });
   }
+  @Input() isAltchaStatusVisible: boolean;
   @Output() selectFile: EventEmitter<ProductDetailsFile[]> = new EventEmitter<ProductDetailsFile[]>();
   @Output() deleteFile: EventEmitter<number> = new EventEmitter<number>();
   @Output() loadFile: EventEmitter<number> = new EventEmitter<number>();
@@ -42,6 +44,13 @@ export class DownloadsFilesComponent {
   selectedRowKeys: number[] = [];
   showToastNotification: boolean;
   toastConfig: ToastConfig;
+  selectedFileId: number;
+  altchaStatusConfig: AltchaStatusConfig = {
+    top: '40px',
+    left: '-55px',
+    width: '110px',
+    arrowPosition: 'top',
+  };
 
   readonly fileTypeIconsMap = {
     [ProductFileTypeEnum.ITM]: '/assets/images/icons/itm-file-type-icon.svg',
@@ -51,11 +60,18 @@ export class DownloadsFilesComponent {
 
   constructor(private toastControlService: ToastControlService) {}
 
+  ngOnChanges({ isAltchaStatusVisible }: SimpleChanges): void {
+    if (!isAltchaStatusVisible?.currentValue) {
+      this.selectedFileId = null;
+    }
+  }
+
   onDelete(event: RowClickEvent) {
     this.deleteFile.emit(event.data.id);
   }
 
   onLoad(event: RowClickEvent) {
+    this.selectedFileId = event.data.id;
     this.loadFile.emit(event.data.id);
   }
 
@@ -73,11 +89,11 @@ export class DownloadsFilesComponent {
     if (selectedRowKeys.length === MAX_SELECTION_LIMIT) {
       this.isMaxSelectionReached = true;
       this.showWarningSelectionToast();
-      this.toggleCheckboxesDisabledState();
     } else {
       this.isMaxSelectionReached = false;
     }
 
+    this.toggleCheckboxesDisabledState();
     this.selectedRowKeys = selectedRowKeys;
     this.selectFile.emit(event.selectedRowsData.slice(0, MAX_SELECTION_LIMIT));
   }
@@ -91,6 +107,7 @@ export class DownloadsFilesComponent {
     ) {
       const cellElement = e.cellElement as HTMLElement;
       const checkbox = cellElement.getElementsByClassName('dx-select-checkbox')[0];
+      cellElement.style.pointerEvents = 'none';
       const instance = dxCheckBox.getInstance(checkbox);
       instance.option('disabled', true);
     }
@@ -108,12 +125,19 @@ export class DownloadsFilesComponent {
 
   toggleCheckboxesDisabledState(): void {
     const checkboxes = document.getElementsByClassName('dx-select-checkbox');
-    Array.from(checkboxes).forEach((checkbox) => {
-      const instance = dxCheckBox.getInstance(checkbox);
+    const cells = document.getElementsByClassName('dx-editor-cell');
 
-      if (instance) {
-        const shouldDisable = this.isMaxSelectionReached && instance.option('value') === false;
-        instance.option('disabled', shouldDisable);
+    Array.from(cells).forEach((cell, index) => {
+      const cellElement = cell as HTMLElement;
+      if (checkboxes[index]) {
+        const checkboxInstance = dxCheckBox.getInstance(checkboxes[index]);
+
+        const shouldDisable = this.isMaxSelectionReached && checkboxInstance.option('value') === false;
+        checkboxInstance.option('disabled', shouldDisable);
+
+        if (cellElement) {
+          cellElement.style.pointerEvents = shouldDisable ? 'none' : 'auto';
+        }
       }
     });
   }

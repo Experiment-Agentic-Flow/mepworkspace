@@ -32,8 +32,8 @@ describe('AppComponent', () => {
       ],
       imports: [AppModule, RouterTestingModule.withRoutes([])]
     });
-    jasmine.clock().install();
-    jasmine.clock().mockDate(new Date());
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date());
     fixture = TestBed.createComponent(AppComponent);
     router = TestBed.inject(Router);
     component = fixture.componentInstance;
@@ -42,7 +42,7 @@ describe('AppComponent', () => {
 
   afterEach(() => {
     sessionStorage.clear();
-    jasmine.clock().uninstall();
+    jest.useRealTimers();
     fixture.destroy();
     TestBed.resetTestingModule();
   });
@@ -56,7 +56,7 @@ describe('AppComponent', () => {
   });
 
   it('should call unsubscribeSubscriptiosn on ngOnDestroy', () => {
-    const unsubSpy = spyOn(component.lifeCycleService, 'unsubscribeSubscriptions');
+    const unsubSpy = jest.spyOn(component.lifeCycleService, 'unsubscribeSubscriptions');
     component.ngOnDestroy();
     expect(unsubSpy).toHaveBeenCalled();
   });
@@ -72,7 +72,7 @@ describe('AppComponent', () => {
     component.showModalRefreshToken();
     expect(component.bsModalRef).toBeDefined();
     expect(component.bsModalRef.content).toBeDefined();
-    expect(component.bsModalRef.content).toEqual(jasmine.any(RefreshTokenComponent));
+    expect(component.bsModalRef.content).toEqual(expect.any(RefreshTokenComponent));
     // component.bsModalRef.hide();
   });
 
@@ -118,28 +118,28 @@ describe('AppComponent', () => {
   });
 
   it('should logout the user after the tokenTimeout', () => {
-    const spy = spyOn(component.identityService, 'logout');
+    const spy = jest.spyOn(component.identityService, 'logout');
     const now = moment(new Date());
     component.stateService.setTokenTimeout(now);
     component.stateService.setIdToken('test');
-    jasmine.clock().tick(2*5000 + 1);
+    jest.advanceTimersByTime(2*5000 + 1);
     expect(spy).toHaveBeenCalled();
   });
 
   it('should show the refresh token modal after the warning time', () => {
-    const spy = spyOn(component, 'showModalRefreshToken');
+    const spy = jest.spyOn(component, 'showModalRefreshToken');
     const now = moment(new Date());
     component.stateService.setTokenTimeout(
       now.add(environment.warningBeforeLogoutLengthInMilliseconds)
     );
     component.isAuthenticated = true;
     component.stateService.refreshModalIsOpen = false;
-    jasmine.clock().tick(5000 + 1);
+    jest.advanceTimersByTime(5000 + 1);
     expect(spy).toHaveBeenCalled();
   });
 
   it('should refresh acess token on refreshEvent', () => {
-    const spy = spyOn(component.identityService, 'refreshAcessToken');
+    const spy = jest.spyOn(component.identityService, 'refreshAcessToken');
     component.showModalRefreshToken();
     component.bsModalRef.content.refreshEvent.emit(1);
     expect(spy).toHaveBeenCalled();
