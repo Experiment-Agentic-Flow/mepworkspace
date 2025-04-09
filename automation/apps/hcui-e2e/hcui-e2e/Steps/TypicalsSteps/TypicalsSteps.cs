@@ -189,7 +189,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _commonHelper.CommonStepsToCreateEstimateAndTakeoffCustomItemsInFullscreen();
       _estimateWbsHelper.AddWbsTagAndNavigateToTakeoff(0,wbsAreaTag);
     }
-
+    
     [Then(@"items added to typicals doesn't exist in Audit Trail grid")]
     public void ThenItemsAddedToTypicalsDoesntExistInAuditTrailGrid()
     {
@@ -505,6 +505,34 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _estimateItemsHelper.VerifyEstimateItemInEstimateItemsGrid(_scenarioRegionIndustry, _lengthBasedCustomItem, 0);
       _estimateItemsHelper.VerifyEstimateItemInEstimateItemsGrid(_scenarioRegionIndustry, _countBasedCustomItem, 1);
       _projectHelper.DeleteAllProjects();
+    }
+
+    [Given(@"the estimator creates custom items and typical in graphical takeoff")]
+    public void GivenTheEstimatorCreatesCustomItemsAndTypicalInGraphicalTakeoff()
+    {
+      _commonHelper.CommonStepsToTakeoffACountBasedCustomItem();
+      _auditTrailHelper.NavigateToAuditTrailAndWait();
+      _graphicalTakeOffPage.MoveSplitGutterIcon();
+      _waitHelper.PowerNap("xlarge");
+      List<int> index1 = new List<int> { 0, 1 };
+      _typicalsHelper.CreateTypical(index1, typicalsDataList[26], wbsAreaTag);
+    }
+
+    [When(@"the estimator add items with bends to existing typical")]
+    public void WhenTheEstimatorAddItemsWithBendsToExistingTypical()
+    {
+      List<int> index1 = new List<int> { 3 };
+      List<int> index2 = new List<int> { 1, 2 };
+      List<int> index3 = new List<int> { 1, 2, 3 };
+      _typicalsHelper.AddItemToExistingTypicalInGraphical(index1, typicalsDataList[26]);
+      _typicalsHelper.AddItemToExistingTypicalInGraphical(index2, typicalsDataList[26]);
+      _typicalsHelper.AddItemToExistingTypicalInGraphical(index3, typicalsDataList[26]);
+    }
+
+    [Then(@"typical details should be updated in audit trail grid after adding items")]
+    public void ThenTypicalDetailsShouldBeUpdatedInAuditTrailGridAfterAddingItems()
+    {
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[26], 0, typicalGraphical: true);
     }
 
     [Then("items added to typicals should not be displayed in Audit Trail grid")]
