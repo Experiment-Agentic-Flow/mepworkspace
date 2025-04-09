@@ -27,6 +27,8 @@
     "conversionsFailed": "conversions failed",
     "drawingsFailedConversion": "drawings failed conversion.",
     "drawingsFailedConversionPopover": "These drawings failed converting",
+    "editDrawingNumberTextUpdateError": "Failed to update the drawing number to {{numberText}}",
+    "editDrawingVersionTextUpdateError": "Failed to update the drawing version text to {{versionText}}",
     "dismiss": "Dismiss"
   },
   "takeoff": {
@@ -107,6 +109,7 @@
     "versionTextFormat": "v{{versionNumber}}",
     "download": "Download",
     "name": "Name",
+    "numberText": "Number",
     "versionText": "Version",
     "status": "Status",
     "scale": "Scale",
@@ -212,8 +215,8 @@
     "selectFirstDrawing": "Select first the drawings on which you would like to run the AI processes",
     "runAIProcesses": "Run AI Processes",
     "chooseWhichAIProcesses": "Choose which AI processes to run on the selected drawing(s).",
-    "receptacleRecognition": "Receptacle recognition",
-    "switchRecognition": "Switch recognition",
+    "receptacleRecognition": "Outlets and Receptacles",
+    "switchRecognition": "Switches and Sensors",
     "automateTakeoffInProgress": "Automate Takeoff in progress",
     "automateTakeoffProcessCompleted": "Automate Takeoff process completed",
     "beta": "Beta"

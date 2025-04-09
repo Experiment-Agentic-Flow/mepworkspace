@@ -9,7 +9,6 @@ import { Signal } from '@angular/core';
  * It should not expose any dx specific state or operations that can already be accessed readily via the dxGrid property directly on mep-grid.
  */
 export interface MepGridApi {
-
   /**
    * Flag to indicate whether the new row is active or not
    */
@@ -36,4 +35,9 @@ export interface MepGridApi {
    * Focuses the last cell that has been edited
    */
   focusLastEditedCell: () => void;
+
+  /**
+   * Exits row reordering if active
+   */
+  deactivateReordering: () => void;
 }

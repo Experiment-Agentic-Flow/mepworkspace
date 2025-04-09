@@ -12,7 +12,7 @@ import {
   effect,
   untracked,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
@@ -37,7 +37,10 @@ import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/fea
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
-import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import {
+  SharedGraphicalTakeoffApi,
+  SharedGraphicalTakeoffFeatures,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasManager,
   LinkedViewService,
@@ -54,8 +57,8 @@ import {
 import {
   CanvasToolSource,
   CanvasTooltipInfo,
-  LeftNavigationType,
-  LinkType,
+  LeftCanvasPanelType,
+  Viewport,
   patternSearchToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MeasurementsApi } from '@hcworkspace/shared/estimating/measurements/api';
@@ -66,7 +69,14 @@ import { TranslocoService } from '@ngneat/transloco';
 import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, Observable, Subject, combineLatest, firstValueFrom } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
+
+interface HoverInfo {
+  title: string;
+  linkData: {
+    drawingId: string;
+    viewport?: Viewport;
+  };
+}
 
 @Component({
   selector: 'mep-main-graphical-takeoff',
@@ -79,6 +89,8 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   @ViewChild('mainToolbar') mainToolbar: MainGraphicalTakeoffToolbarComponent;
   @ViewChild(CanvasComponent) canvasComponent: CanvasComponent;
   @ViewChild(CanvasNavigationToolbarComponent) drawingViewToolbarComponent: CanvasNavigationToolbarComponent;
+
+  @ViewChild('manageLayersPanelTemplate') manageLayersPanelTemplate: TemplateRef<any>;
 
   @ContentChild('actionBarTemplate') actionBarTemplate: TemplateRef<any>;
 
@@ -103,6 +115,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   );
   activeDrawing: Drawing = null;
   allDrawings: Drawing[];
+  readonly isManualDrawingRenamePopupOpen = toSignal(
+    this.drawingsApi.renameContext$.pipe(map((context) => context === 'manual'))
+  );
 
   readonly multipleAnnotationGroupsSelectedConfig$: Observable<SnackbarConfig> =
     this.annotationsFacade.selectedAnnotationGroups$.pipe(
@@ -150,6 +165,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       return filteredAnnotationGroups;
     })
   );
+
+  readonly filteredAnnotationGroups = toSignal(this.filteredAnnotationGroups$);
+
   readonly activeAnnotations$ = this.filteredAnnotationGroups$.pipe(
     map((annotationGroups) => {
       return annotationGroups
@@ -199,7 +217,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   userName: string = null;
   defaultUserSettings;
 
-  readonly enableAddersElevation$ = this.stateService.enableAddersElevation$;
+  readonly enableAddersElevation = this.sharedGraphicalTakeoffFeatures.addersElevation;
   readonly selectedAddersElevation$ =
     this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
 
@@ -226,27 +244,29 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     })
   );
 
-  readonly LeftNavigationType = LeftNavigationType;
-  readonly leftNavigationContext = this.sharedGraphicalTakeoffApi.leftNavigationContext;
+  readonly LeftCanvasPanelType = LeftCanvasPanelType;
+  readonly leftCanvasPanelContext = this.sharedGraphicalTakeoffApi.leftCanvasPanelContext;
   readonly leftCanvasPanelTitleText = computed(() => {
-    const leftNavigationContext = this.leftNavigationContext();
+    const leftCanvasPanelContext = this.leftCanvasPanelContext();
 
-    switch (leftNavigationContext.type) {
-      case LeftNavigationType.Drawings:
+    switch (leftCanvasPanelContext.type) {
+      case LeftCanvasPanelType.Drawings:
         return this.translocoService.translate('sharedAnnotations.drawingsPanel.drawings');
-      case LeftNavigationType.Views:
+      case LeftCanvasPanelType.Views:
         return this.translocoService.translate('sharedAnnotations.views.views');
-      case LeftNavigationType.AnnotationFilters:
+      case LeftCanvasPanelType.AnnotationFilters:
         return this.translocoService.translate('sharedAnnotations.filters.annotationFilters');
-      case LeftNavigationType.Debug:
+      case LeftCanvasPanelType.Debug:
         return 'Debug';
       default:
         return null;
     }
   });
 
+  readonly rightCanvasPanelData = this.sharedGraphicalTakeoffApi.rightCanvasPanelData;
+
   displayHoverPanel = false;
-  hoverInfo = null;
+  hoverInfo: HoverInfo[] = null;
   hoverPanelPosition = {
     position: 'absolute',
     top: '100px',
@@ -262,51 +282,52 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   isOpenAddImage = false;
 
   /** Keyboard shortcuts which don't have an equivalent toolbar button */
-  readonly keyboardShortcutsDataSource$: Observable<KeyboardShortcutData[]> =
-    this.stateService.enableAddersElevation$.pipe(
-      map((enableAddersAndElevations) => {
-        const result: KeyboardShortcutData[] = [];
+  readonly keyboardShortcutsDataSource = computed(() => {
+    const result: KeyboardShortcutData[] = [];
 
-        result.push(this.keyboardShortcutConfig.cancelRun);
-        result.push(this.keyboardShortcutConfig.copy);
-        result.push(this.keyboardShortcutConfig.paste);
-        result.push(this.keyboardShortcutConfig.undo);
-        result.push(this.keyboardShortcutConfig.disconnect);
-        result.push(this.keyboardShortcutConfig.uncount);
-        result.push(
-          this.keyboardShortcutConfig.combineKeyboardShortcuts([
-            this.keyboardShortcutConfig.uncount,
-            this.keyboardShortcutConfig.disconnect,
-          ])
-        );
-        result.push(this.keyboardShortcutConfig.togglePolarOverride);
-        result.push(
-          this.keyboardShortcutConfig.combineKeyboardShortcuts([
-            this.keyboardShortcutConfig.togglePolarOverride,
-            this.keyboardShortcutConfig.uncount,
-          ])
-        );
-        result.push(this.keyboardShortcutConfig.autoCountSearch);
-        result.push(this.keyboardShortcutConfig.addToRun);
-        result.push(this.keyboardShortcutConfig.nextDrawing);
-        result.push(this.keyboardShortcutConfig.previousDrawing);
-        result.push(this.keyboardShortcutConfig.previouslySelectedDrawing);
-        result.push(this.keyboardShortcutConfig.nextSelectedDrawing);
-        result.push(this.keyboardShortcutConfig.openLayerSelector);
-        result.push(this.keyboardShortcutConfig.openStyleSelector);
-
-        if (enableAddersAndElevations) {
-          result.push(this.keyboardShortcutConfig.toggleAddersAndElevations);
-        }
-
-        return result;
-      })
+    result.push(this.keyboardShortcutConfig.cancelRun);
+    result.push(this.keyboardShortcutConfig.copy);
+    result.push(this.keyboardShortcutConfig.paste);
+    result.push(this.keyboardShortcutConfig.undo);
+    result.push(this.keyboardShortcutConfig.disconnect);
+    result.push(this.keyboardShortcutConfig.uncount);
+    result.push(
+      this.keyboardShortcutConfig.combineKeyboardShortcuts([
+        this.keyboardShortcutConfig.uncount,
+        this.keyboardShortcutConfig.disconnect,
+      ])
     );
+    result.push(this.keyboardShortcutConfig.togglePolarOverride);
+    result.push(
+      this.keyboardShortcutConfig.combineKeyboardShortcuts([
+        this.keyboardShortcutConfig.togglePolarOverride,
+        this.keyboardShortcutConfig.uncount,
+      ])
+    );
+    result.push(this.keyboardShortcutConfig.autoCountSearch);
+    result.push(this.keyboardShortcutConfig.addToRun);
+    result.push(this.keyboardShortcutConfig.nextDrawing);
+    result.push(this.keyboardShortcutConfig.previousDrawing);
+    result.push(this.keyboardShortcutConfig.previouslySelectedDrawing);
+    result.push(this.keyboardShortcutConfig.nextSelectedDrawing);
+    result.push(this.keyboardShortcutConfig.openLayerSelector);
+    result.push(this.keyboardShortcutConfig.openStyleSelector);
+    result.push(this.keyboardShortcutConfig.manualRenameDrawing);
+
+    if (this.sharedGraphicalTakeoffFeatures.addersElevation()) {
+      result.push(this.keyboardShortcutConfig.toggleAddersAndElevations);
+    }
+
+    return result;
+  });
+
+  readonly isManageLayersVisible = toSignal(this.annotationLayersApi.isManageLayersVisible$);
 
   constructor(
     private annotationLayersApi: AnnotationLayersApi,
     private annotationsApi: AnnotationsApi,
     private annotationSerializer: AnnotationSerializer,
+    private annotationsFacade: AnnotationsFacade,
     private authenticateApi: AuthenticateApi,
     private autocountFacade: AutocountFacade, // TODO: AutocountApi
     private canvasManager: CanvasManager,
@@ -319,12 +340,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private multiWindowService: MultiWindowService,
     private scalesService: ScalesService,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
-    private stateService: StateService,
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
     private stylesFacade: StylesFacade,
     private symbolPointsApi: SymbolPointsApi,
     private translocoService: TranslocoService,
-    public annotationsFacade: AnnotationsFacade,
-    public sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     public snackbarService: DrawingCanvasSnackbarService
   ) {
     effect(() => {
@@ -352,9 +372,9 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     });
 
     this.sharedGraphicalTakeoffApi.multiPageRunInfo$.pipe(takeUntilDestroyed()).subscribe((multiPageRunInfo) => {
-      const leftNavigationContext = this.sharedGraphicalTakeoffApi.leftNavigationContext();
+      const leftCanvasPanelContext = this.sharedGraphicalTakeoffApi.leftCanvasPanelContext();
 
-      if (multiPageRunInfo && leftNavigationContext.type !== LeftNavigationType.Drawings) {
+      if (multiPageRunInfo && leftCanvasPanelContext.type !== LeftCanvasPanelType.Drawings) {
         this.drawingTab.toggleMenu();
       }
     });
@@ -363,6 +383,29 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
       const tooltipInfo = this.sharedGraphicalTakeoffFacade.canvasTooltip();
       this.toggleHoverPanel(tooltipInfo);
     });
+
+    effect(
+      () => {
+        const annotationLayersNavId = 'annotationLayers';
+
+        const manageLayersVisible = this.isManageLayersVisible();
+        if (manageLayersVisible) {
+          this.sharedGraphicalTakeoffApi.setRightCanvasPanel({
+            id: annotationLayersNavId,
+            title: this.translocoService.translate('layersFeature.layerSection.manageLayer'),
+            templateRef: this.manageLayersPanelTemplate,
+            onClose: () => {
+              if (this.isManageLayersVisible()) {
+                this.annotationLayersApi.toggleManageLayers();
+              }
+            },
+          });
+        } else {
+          this.sharedGraphicalTakeoffApi.closeRightCanvasPanel(annotationLayersNavId);
+        }
+      },
+      { allowSignalWrites: true }
+    );
   }
 
   ngOnInit(): void {
@@ -390,7 +433,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         filter((takeoffId) => Boolean(takeoffId))
       )
       .subscribe((takeoffId) => {
-        this.sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds([takeoffId]);
+        this.sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds({ takeoffIds: [takeoffId] });
       });
 
     this.defaultUserSettings = this.getDefaultUserSettings();
@@ -618,7 +661,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   );
 
   closeLeftCanvasPanel() {
-    this.sharedGraphicalTakeoffApi.toggleLeftNavigation({ type: LeftNavigationType.None });
+    this.sharedGraphicalTakeoffApi.toggleLeftCanvasPanel({ type: LeftCanvasPanelType.None });
+  }
+
+  closeRightCanvasPanel() {
+    this.sharedGraphicalTakeoffApi.closeRightCanvasPanel();
   }
 
   //canvas toolbar related
@@ -706,39 +753,91 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     if (info?.display) {
       this.drawingsApi.allActiveDrawings$.pipe(take(1)).subscribe((drawings) => {
-        let hoverInfo;
         if (info.groupType === AnnotationGroupType.linkedView) {
           if (!info.linkedView?.linkedViewPartnerDrawingId) {
             return;
           }
 
-          hoverInfo = { linkedView: { ...info.linkedView } };
-          const drawing = drawings.find((drawing) => drawing.id === hoverInfo.linkedView.linkedViewPartnerDrawingId);
-          hoverInfo.linkedView.linkDrawingName = drawing?.name;
-        } else {
-          hoverInfo = { multiDrawingLink: { ...info.multiDrawingLink } };
-          const drawing = drawings.find((drawing) => drawing.id === hoverInfo.multiDrawingLink.linkRevisionId);
-          hoverInfo.multiDrawingLink.linkDrawingName = drawing?.name;
-        }
+          const drawing = drawings.find((drawing) => drawing.id === info.linkedView.linkedViewPartnerDrawingId);
+          const hoverInfo: HoverInfo = {
+            title: drawing.name,
+            linkData: { drawingId: info.linkedView.linkedViewPartnerDrawingId, viewport: info.linkedView.viewport },
+          };
 
+          this.hoverInfo = [hoverInfo];
+        } else {
+          this.hoverInfo = this.getMultiDrawingLinkHoverInfo(info, drawings);
+        }
         this.displayHoverPanel = true;
-        this.hoverInfo = hoverInfo;
         this.hoverPanelPosition.left = info.coords.x + 'px';
         this.hoverPanelPosition.top = info.coords.y + 'px';
       });
     }
   }
 
-  onHoverPanelEvent(data) {
-    switch (data.linkType) {
-      case LinkType.MultiDrawingLink:
-        this.changeDrawing(data.drawingId);
-        break;
+  private getMultiDrawingLinkHoverInfo(info: CanvasTooltipInfo, drawings: Drawing[]): HoverInfo[] {
+    if (!info?.multiDrawingLink || !drawings?.length) {
+      return [];
+    }
 
-      case LinkType.LinkedViewLink:
-        this.displayHoverPanel = false;
-        this.sharedGraphicalTakeoffFacade.setNextDrawingViewport(data);
-        break;
+    const targetDrawing = drawings.find((drawing) => drawing.id === info.multiDrawingLink.linkRevisionId);
+
+    const hoverInfoArray: HoverInfo[] = [
+      {
+        title: targetDrawing?.name ?? '',
+        linkData: { drawingId: info.multiDrawingLink.linkRevisionId },
+      },
+    ];
+
+    const secondaryHoverInfo = this.getSecondaryMultiDrawingLinkHoverInfo(info, drawings);
+    if (secondaryHoverInfo) {
+      hoverInfoArray.push(secondaryHoverInfo);
+    }
+
+    return hoverInfoArray;
+  }
+
+  // see HON-29518 for details on how a point can be linked to multiple drawings
+  private getSecondaryMultiDrawingLinkHoverInfo(info: CanvasTooltipInfo, drawings: Drawing[]): HoverInfo {
+    const hoverPointIndex = info.multiDrawingLink.allCounts.findIndex(
+      (count) => count.revisionId === info.multiDrawingLink.thisRevisionId
+    );
+
+    const isIntermediateMultiDrawLink =
+      hoverPointIndex > 0 && hoverPointIndex < info.multiDrawingLink.allCounts.length - 1;
+    if (!isIntermediateMultiDrawLink) {
+      return;
+    }
+
+    const thisGroupId = info.multiDrawingLink.allCounts.find(
+      (count) => count.revisionId === info.multiDrawingLink.thisRevisionId
+    )?.groupId;
+    const currentAnnotationGroup = this.filteredAnnotationGroups().find((group) =>
+      group.annotations.some((annotation) => annotation.groupId === thisGroupId)
+    );
+    if (currentAnnotationGroup.annotations.length > 1) {
+      return;
+    }
+
+    const targetDrawing = drawings.find(
+      (drawing) => drawing.id === info.multiDrawingLink.allCounts[hoverPointIndex + 1].revisionId
+    );
+
+    return {
+      title: targetDrawing?.name ?? '',
+      linkData: { drawingId: targetDrawing.id },
+    };
+  }
+
+  onHoverPanelEvent(data: HoverInfo['linkData']) {
+    this.displayHoverPanel = false;
+    if (data.viewport) {
+      this.sharedGraphicalTakeoffFacade.setNextDrawingViewport({
+        drawingId: data.drawingId,
+        viewport: data.viewport,
+      });
+    } else {
+      this.changeDrawing(data.drawingId);
     }
   }
 

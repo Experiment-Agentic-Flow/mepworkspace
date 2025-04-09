@@ -6,15 +6,21 @@ import { Observable } from 'rxjs';
 import * as GraphicalTakeoffActions from './graphical-takeoff.actions';
 import { GraphicalTakeoffPartialState } from './graphical-takeoff.reducer';
 import * as GraphicalTakeoffSelectors from './graphical-takeoff.selectors';
+import { UpdateTakeoffSagaRequest } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { Actions, ofType } from '@ngrx/effects';
 
 @Injectable({
   providedIn: 'root',
 })
 export class GraphicalTakeoffFacade {
-  constructor(private store: Store<GraphicalTakeoffPartialState>) {}
+  constructor(
+    private store: Store<GraphicalTakeoffPartialState>,
+    private actions$: Actions
+  ) {}
 
   saveAnnotationsSuccess$: Observable<boolean> = this.store.select(GraphicalTakeoffSelectors.getSaveAnnotationsSuccess);
   saveAnnotationsFailure$: Observable<boolean> = this.store.select(GraphicalTakeoffSelectors.getSaveAnnotationsFailure);
+  updateTakeoffSuccess$: Observable<boolean> = this.actions$.pipe(ofType(GraphicalTakeoffActions.updateTakeoffSuccess));
 
   updateAnnotationGroup(annotationGroup: AnnotationGroup, quantity: number) {
     this.store.dispatch(
@@ -55,5 +61,9 @@ export class GraphicalTakeoffFacade {
 
   initializeStateForCreateLineItemsAnnotation() {
     this.store.dispatch(GraphicalTakeoffActions.initializeStateForCreateLineItemsAnnotation());
+  }
+
+  updateTakeoff(updateTakeoffInformation: UpdateTakeoffSagaRequest) {
+    this.store.dispatch(GraphicalTakeoffActions.updateTakeoff({ updateTakeoffInformation }));
   }
 }

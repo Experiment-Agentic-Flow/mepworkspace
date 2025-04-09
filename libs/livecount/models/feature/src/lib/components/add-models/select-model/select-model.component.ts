@@ -136,7 +136,7 @@ export class SelectModelComponent {
     this.close.emit();
   }
 
-  onContinueToAddItemTypes() {
+  onAddModel() {
     let allFilesPromises;
     this.modelsFilesOrFolders$
       .pipe(

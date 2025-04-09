@@ -164,8 +164,8 @@ describe('TakeoffManagerOverviewComponent', () => {
 
   it('should set groupInfo when onGroupingApplied is called', () => {
     const event = [];
-    component.updateHiddenColumnInfo({ hiddenColumnInfo: event });
-    expect(component.hiddenColumnsInfo).toEqual(event);
+    component.updateInactiveColumnInfo({ inactiveColumnInfo: event });
+    expect(component.inactiveColumnsInfo).toEqual(event);
   });
 
   it('should open takeoff Element slider panel on AddTakeoff Element Button Click', () => {

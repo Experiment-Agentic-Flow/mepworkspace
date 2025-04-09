@@ -12,4 +12,8 @@ export abstract class AnnotationLayersApi {
   abstract layers$: Observable<LayerNode[]>;
 
   abstract activeLayerId: Signal<string>;
+
+  abstract isManageLayersVisible$: Observable<boolean>;
+
+  abstract toggleManageLayers(): void;
 }

@@ -51,9 +51,9 @@ namespace MEP.automation.graphicalTakeoff.Helper
       // expected values for each row : note Row 1 is the header row and omitted
       List<List<string>> expectedRowValues = new List<List<string>>
     {
-        new List<string> { "Default", "Unlinked", "Area", "53.9733", "Feet", "SinglePage", "lcselenium@trimbleautomation.com trimbleautomation.com" },
-        new List<string> { "Default", "Linked", "Length", "8.67", "Feet", "SinglePage", "lcselenium@trimbleautomation.com trimbleautomation.com" },
-        new List<string> { "Default", "Unlinked", "Count", "3", "Ea", "SinglePage", "lcselenium@trimbleautomation.com trimbleautomation.com" },
+        new List<string> { "Default", "0", "29.87", "53.97", "Area", "Feet²", "No", "SinglePage", "lcselenium@trimbleautomation.com trimbleautomation.com" },
+        new List<string> { "Default", "2", "8.67", "0", "Length", "Feet", "Yes", "SinglePage", "lcselenium@trimbleautomation.com trimbleautomation.com" },
+        new List<string> { "Default", "3", "0", "0", "Count", "Ea", "No", "SinglePage", "lcselenium@trimbleautomation.com trimbleautomation.com" },
     };
 
       for (int i = 0; i < expectedRowValues.Count; i++)

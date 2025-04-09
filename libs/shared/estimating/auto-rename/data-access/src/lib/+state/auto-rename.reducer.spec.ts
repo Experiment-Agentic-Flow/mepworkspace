@@ -606,6 +606,7 @@ describe('AutoRename Reducer', () => {
       AutoRenameActions.autoRenameContainerDestroyed,
       AutoRenameActions.renameDrawingsSuccess,
       AutoRenameActions.snapshotSelectionPanelCancelClicked,
+      AutoRenameActions.snapshotSelectionPanelClosed,
     ].forEach((clearAction) => {
       it(`should clear the state when clear state action ${clearAction.type} type is received`, () => {
         const populatedState = {

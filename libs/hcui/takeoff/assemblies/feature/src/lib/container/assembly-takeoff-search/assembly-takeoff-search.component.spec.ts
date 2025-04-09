@@ -9,6 +9,7 @@ import { EMPTY, of } from 'rxjs';
 import { AssemblyTakeoffPanelComponent } from '../../components/assembly-takeoff-panel/assembly-takeoff-panel.component';
 import { AssemblyTakeoffSearchComponent } from './assembly-takeoff-search.component';
 import { AssembliesTakeoffSearchConfigFactoryService } from '../../services/assemblies-takeoff-search-config-factory.service';
+import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 describe('AssemblyTakeoffSearchComponent', () => {
   let assembliesTakeoffSearchConfigFactoryService = MockService(AssembliesTakeoffSearchConfigFactoryService);
@@ -103,7 +104,7 @@ describe('AssemblyTakeoffSearchComponent', () => {
 
       takeoffSearchComponent.takeoffClicked.emit({ providerKey: 'provider', item: { id: 'item-id', name: 'assembly-name' } });
 
-      expect(assemblyFacade.assemblySelectedForTakeoff).toHaveBeenCalledWith('provider', 'item-id', 'assembly-name');
+      expect(assemblyFacade.assemblySelectedForTakeoff).toHaveBeenCalledWith('provider', 'item-id', 'assembly-name', AssemblyCategory.Assembly);
     });
   });
 });

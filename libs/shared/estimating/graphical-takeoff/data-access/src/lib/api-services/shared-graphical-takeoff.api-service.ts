@@ -5,7 +5,9 @@ import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/share
 import {
   CanvasTool,
   DrawingViewport,
-  LeftNavigationContext,
+  LeftCanvasPanelContext,
+  RightCanvasPanelData,
+  SelectTakeoffsRequest,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { map } from 'rxjs';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
@@ -63,7 +65,9 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   workspaceToCreate = this.sharedGraphicalTakeoffFacade.workspaceToCreate;
 
-  readonly leftNavigationContext = this.sharedGraphicalTakeoffFacade.leftNavigationContext;
+  readonly leftCanvasPanelContext = this.sharedGraphicalTakeoffFacade.leftCanvasPanelContext;
+
+  readonly rightCanvasPanelData = this.sharedGraphicalTakeoffFacade.rightCanvasPanelData;
 
   constructor(private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade) {}
 
@@ -79,8 +83,8 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
     this.sharedGraphicalTakeoffFacade.clearTakeoffInProgress();
   }
 
-  selectAnnotationsByTakeoffIds(takeoffIds: string[], isExternal: boolean = false): void {
-    this.sharedGraphicalTakeoffFacade.selectAnnotationsByTakeoffIds(takeoffIds, isExternal);
+  selectAnnotationsByTakeoffIds(selectTakeoffsRequest: SelectTakeoffsRequest): void {
+    this.sharedGraphicalTakeoffFacade.selectAnnotationsByTakeoffIds(selectTakeoffsRequest);
   }
 
   selectAnnotationsByGroupIds(groupIds: string[], isExternal: boolean = false): void {
@@ -127,7 +131,15 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
     this.sharedGraphicalTakeoffFacade.resetWorkspaceToCreate();
   }
 
-  toggleLeftNavigation(leftNavigationContext: LeftNavigationContext): void {
-    this.sharedGraphicalTakeoffFacade.toggleLeftNavigation(leftNavigationContext);
+  toggleLeftCanvasPanel(leftCanvasPanelContext: LeftCanvasPanelContext): void {
+    this.sharedGraphicalTakeoffFacade.toggleLeftCanvasPanel(leftCanvasPanelContext);
+  }
+
+  setRightCanvasPanel(rightCanvasPanelData: RightCanvasPanelData): void {
+    this.sharedGraphicalTakeoffFacade.setRightCanvasPanel(rightCanvasPanelData);
+  }
+
+  closeRightCanvasPanel(idOfPanelToClose?: string): void {
+    this.sharedGraphicalTakeoffFacade.closeRightCanvasPanel(idOfPanelToClose);
   }
 }

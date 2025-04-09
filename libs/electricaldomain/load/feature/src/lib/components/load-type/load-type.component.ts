@@ -2,9 +2,6 @@ import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA, Component, OnInit } from '@angular/core';
 import { FormsModule, NgModel } from '@angular/forms';
 import { MatSelectModule } from '@angular/material/select';
-import { Store } from '@ngrx/store';
-import { TranslocoDirective } from '@ngneat/transloco';
-
 import {
   LoadEntity, LoadFacade, LoadType, LoadTypeOptions,
   setLoadTypeId,
@@ -14,9 +11,10 @@ import {
   setLoadTypeSocketNotInDwelling,
   setLoadTypeSocketUsedByInstructedOrSkilledPerson, setLoadTypeSocketUsedUnderSupervision
 } from '@hcworkspace/electricaldomain/load/data-access';
-
-import { isNumberValid } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
-import { Regulation } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { TranslocoDirective } from '@ngneat/transloco';
+import { Store } from '@ngrx/store';
+import { isNumberValid, numberValidationErrorShort } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
+import { NumberOptions, Regulation } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
 
 @Component({
   selector: 'mep-load-type',
@@ -301,5 +299,9 @@ export class LoadTypeComponent implements OnInit {
     return this.loadType !== undefined && this.loadTypeOptions !== undefined &&
       this.loadTypeOptions.showAfddIsRequiredMessage !== undefined && this.isAfddRequired !== undefined &&
       this.loadTypeOptions.showAfddIsRequiredMessage && this.isAfddRequired !== null;
+  }
+
+  getStringError(propertyName: string, numberOpts: NumberOptions): string {
+    return numberValidationErrorShort(propertyName, numberOpts);
   }
 }

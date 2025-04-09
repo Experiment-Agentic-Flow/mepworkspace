@@ -497,7 +497,7 @@ describe('ModelGridComponent', () => {
     const mockModel3DTakeoffItemsAdded = true;
     modelsFacade.model3DTakeoffItemsAdded$ = of(mockModel3DTakeoffItemsAdded);
     createComponent();
-    expect(toastService.success).toHaveBeenCalledWith('modelsFeature.newModelList.addModelTakeoffItemsCompleted');
+    expect(toastService.success).toHaveBeenCalledWith('modelsFeature.newModelList.addModelSuccessMessage');
     expect(modelsFacade.resetModel3DTakeoffItemsAdded).toHaveBeenCalled();
   });
 
@@ -505,7 +505,7 @@ describe('ModelGridComponent', () => {
     const mockModel3DTakeoffItemsAdded = false;
     modelsFacade.model3DTakeoffItemsAdded$ = of(mockModel3DTakeoffItemsAdded);
     createComponent();
-    expect(toastService.error).toHaveBeenCalledWith('modelsFeature.newModelList.addModelTakeoffItemsFailed');
+    expect(toastService.error).toHaveBeenCalledWith('modelsFeature.newModelList.addModelFailureMessage');
     expect(modelsFacade.resetModel3DTakeoffItemsAdded).toHaveBeenCalled();
   });
 

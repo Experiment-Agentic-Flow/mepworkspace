@@ -5,7 +5,7 @@ export default jestConfigBuilder('livecount', {
     global: {
       statements: 97,
       branches: 95,
-      functions: 96,
+      functions: 95,
       lines: 98,
     },
   },

@@ -4,7 +4,6 @@ import { NgModule } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
 import { HcuiTakeoffAssembliesFeatureModule } from '@hcworkspace/hcui/takeoff/assemblies/feature';
-import { DesignationTakeoffSearchComponent } from '@hcworkspace/hcui/takeoff/designations/feature';
 import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/feature';
 import { HcuiTakeoffCustomItemsFeatureModule } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import { HcuiTakeoffEstimateAssembliesFeatureModule } from '@hcworkspace/hcui/takeoff/estimate-assemblies/feature';
@@ -44,8 +43,6 @@ import { TakeoffAuditTrailGridComponent } from './components/takeoff-audit-trail
 import { TakeoffReplaceItemComponent } from './components/takeoff-audit-trail-item-replace/takeoff-audit-trail-item-replace.component';
 import { TakeoffAuditTrailComponent } from './components/takeoff-audit-trail/takeoff-audit-trail.component';
 import { TakeoffContainerComponent } from './components/takeoff-container/takeoff-container.component';
-import { TakeoffDuplicateAssemblyItemComponent } from './components/takeoff-duplicate-assembly-item/takeoff-duplicate-assembly-item.component';
-import { TakeoffDuplicateItemComponent } from './components/takeoff-duplicate-item/takeoff-duplicate-item.component';
 import { TakeoffItemToReplaceGridComponent } from './components/takeoff-item-to-replace-grid/takeoff-item-to-replace-grid.component';
 import { TakeoffSelectedReplacementItemGridComponent } from './components/takeoff-selected-replacement-item-grid/takeoff-selected-replacement-item-grid.component';
 import { CountLengthCellTemplateComponent } from './components/templates/count-length-cell-template/count-length-cell-template.component';
@@ -108,15 +105,12 @@ import { TakeoffAuditTrailTypicalDetailGridComponent } from './components/takeof
     HcuiTakeoffRecommendedFeatureModule,
     TypicalDropdownComponent,
     TakeoffDuplicateMultipleItemsComponent,
-    DesignationTakeoffSearchComponent,
     WbsTagSelectCellTemplateComponent
   ],
   declarations: [
     EstimateTakeoffComponent,
     TakeoffAuditTrailComponent,
     TakeoffAuditTrailGridComponent,
-    TakeoffDuplicateItemComponent,
-    TakeoffDuplicateAssemblyItemComponent,
     TakeoffReplaceItemComponent,
     TakeoffItemToReplaceGridComponent,
     TakeoffSelectedReplacementItemGridComponent,
