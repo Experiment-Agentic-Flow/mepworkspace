@@ -1,0 +1,56 @@
+<div class="report-fitting-issue-form">
+  <form [formGroup]="reportFittingIssueForm" (ngSubmit)="onSubmit()">
+    <div class="input-container">
+      <label>Issue Type</label>
+      <dx-select-box
+        ngDefaultControl
+        [dataSource]="issueTypesList"
+        valueExpr="id"
+        displayExpr="name"
+        [formControl]="issueType"
+      >
+      </dx-select-box>
+    </div>
+
+    <div class="input-container">
+      <label>Description</label>
+      <dx-text-area
+        ngDefaultControl
+        valueChangeEvent="input"
+        [formControl]="description"
+        height="100"
+        width="100%"
+        placeholder="Description"
+      ></dx-text-area>
+    </div>
+
+    <altcha-widget
+      challengeurl="{{ challengeUrl }}"
+      formControlName="challenge"
+      ngDefaultControl
+      floating
+      hidelogo
+      hidefooter
+      (statechange)="onAltchaComplete($event)"
+    ></altcha-widget>
+
+    <div class="actions">
+      <dx-button
+        class="btn"
+        text="Cancel"
+        class="btn outlined"
+        stylingMode="outlined"
+        type="default"
+        (onClick)="cancelAction()"
+      ></dx-button>
+      <dx-button
+        class="btn"
+        text="Submit"
+        class="btn"
+        type="default"
+        [disabled]="reportFittingIssueForm.invalid"
+        useSubmitBehavior="true"
+      ></dx-button>
+    </div>
+  </form>
+</div>
