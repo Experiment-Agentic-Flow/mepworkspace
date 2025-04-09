@@ -1,33 +1,7 @@
-<div class="annotationPropertiesContainer" *transloco="let t; read: 'sharedAnnotations.sidebar'">
-  <mep-slider-panel
-    id="annotationPropertiesSlider"
-    [canTrapFocus]="false"
-    [panelHeight]="'calc(100% - 119px)'"
-    [panelTopPosition]="'119px'"
-    [panelWidth]="382"
-    direction="right"
-    [isOpen]="isOpen$ | async"
-    [showCloseBtn]="false"
-    [isFooterHidden]="showNoSelectedAnnotationMessage"
-    [isHeaderHidden]="showNoSelectedAnnotationMessage"
-    [showMepBusy]="showBusy"
-    mepBusySize="medium"
-    [class.source-name]="showSourceName$ | async"
-  >
-    <ng-template #additionalButtonTemplate>
-      <div id="pin-button-container">
-        <button id="pin-button" type="button" class="btn" (click)="changePinState()">
-          <svg-icon class="pin-svg-icon" [ngClass]="{ 'pin-svg-icon-active': pinState }" [src]="pinIconSrc"></svg-icon>
-        </button>
-      </div>
-    </ng-template>
-
-    <ng-template #headerTitleTemplate>
-      <h2 class="title" id="headerTitle">{{ t('annotationDetails') }}</h2>
-    </ng-template>
-
-    <ng-template #panelContent>
-      <div class="no-annotation-selected-message-container" *ngIf="showNoSelectedAnnotationMessage">
+<ng-container *transloco="let t; read: 'sharedAnnotations.sidebar'">
+  <ng-template #rightCanvasPanelTemplate>
+    @if (!selectedAnnotationGroupSupported()) {
+      <div class="no-annotation-selected-message-container">
         <div class="no-annotation-selected-message">
           <svg-icon class="svg-icon" [src]="annotationIconSrc"></svg-icon>
           <span class="title">{{ t('annotationDetails') }}</span>
@@ -36,40 +10,44 @@
           </span>
         </div>
       </div>
-      <div *ngIf="!showNoSelectedAnnotationMessage">
-        <mep-annotation-style></mep-annotation-style>
-        <div class="row colors-container">
-          <div class="col-md-3" *ngIf="canApplyFillColor$ | async">
-            <mep-annotation-color [annotationProperty]="'baseFill'" [label]="t('fill-label')"></mep-annotation-color>
-          </div>
-          <div class="col-md-3" *ngIf="canApplyOutlineColor$ | async">
-            <mep-annotation-color
-              [annotationProperty]="'baseVertexStroke'"
-              [label]="t('outline-label')"
-            ></mep-annotation-color>
-          </div>
-          <div class="col-md-3" *ngIf="canApplyLineColor$ | async">
-            <mep-annotation-color
-              [annotationProperty]="'baseStroke'"
-              [label]="getLineLabel$ | async"
-            ></mep-annotation-color>
-          </div>
-        </div>
-        <div class="style-inputs-container">
-          <mep-annotation-style-inputs></mep-annotation-style-inputs>
-        </div>
-        <div class="style-saving-container">
-          <mep-annotation-details-style-creator></mep-annotation-details-style-creator>
-        </div>
-        <mep-annotation-layer></mep-annotation-layer>
-        <mep-annotation-details></mep-annotation-details>
-        <div>
-          <mep-annotation-adder-elevation *ngIf="showAddersElevation && !isIsometric"></mep-annotation-adder-elevation>
-        </div>
+    } @else {
+      <mep-annotation-style></mep-annotation-style>
+      <div class="colors-container">
+        @if (canApplyFillColor$ | async) {
+          <mep-annotation-color [annotationProperty]="'baseFill'" [label]="t('fill-label')"></mep-annotation-color>
+        }
+        @if (canApplyOutlineColor$ | async) {
+          <mep-annotation-color
+            [annotationProperty]="'baseVertexStroke'"
+            [label]="t('outline-label')"
+          ></mep-annotation-color>
+        }
+        @if (canApplyLineColor$ | async) {
+          <mep-annotation-color
+            [annotationProperty]="'baseStroke'"
+            [label]="getLineLabel$ | async"
+          ></mep-annotation-color>
+        }
       </div>
-      <div id="custom-panel-container" *ngIf="customPanel">
-        <ng-container *ngTemplateOutlet="customPanel"></ng-container>
-      </div>
-    </ng-template>
-  </mep-slider-panel>
-</div>
+      <mep-annotation-style-inputs></mep-annotation-style-inputs>
+      <mep-annotation-details-style-creator></mep-annotation-details-style-creator>
+
+      <mep-annotation-layer></mep-annotation-layer>
+
+      <mep-annotation-details></mep-annotation-details>
+      @if (showAddersElevation && !isIsometric) {
+        <mep-annotation-adder-elevation></mep-annotation-adder-elevation>
+      }
+    }
+    <ng-container *ngTemplateOutlet="customPanel"></ng-container>
+  </ng-template>
+
+  <ng-template #rightCanvasPanelHeaderTemplate>
+    <mep-toggle-button
+      id="autoOpenAnnotationDetailsToggle"
+      [labelValue]="t('autoOpen')"
+      [value]="autoOpenEnabled()()"
+      (valueChanged)="setAutoOpen($event)"
+    ></mep-toggle-button>
+  </ng-template>
+</ng-container>

@@ -112,4 +112,8 @@ export class AnnotationsApiService implements AnnotationsApi {
   setSelectedAnnotations(annotationIds: string[], isExternal: boolean): void {
     this.annotationsFacade.setSelectedAnnotations(annotationIds, isExternal);
   }
+
+  toggleAnnotationDetailsPanel(): void {
+    this.annotationsFacade.toggleAnnotationDetailsPanel();
+  }
 }

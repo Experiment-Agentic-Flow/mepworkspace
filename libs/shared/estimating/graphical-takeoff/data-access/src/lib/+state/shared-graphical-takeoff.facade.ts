@@ -304,12 +304,18 @@ export class SharedGraphicalTakeoffFacade {
   }
 
   closeRightCanvasPanel(idOfPanelToClose?: string) {
-    if (!idOfPanelToClose || this.rightCanvasPanelData()?.id === idOfPanelToClose) {
-      this.rightCanvasPanelData.update((existingNav) => {
-        existingNav?.onClose();
+    this.rightCanvasPanelData.update((existingNav) => {
+      if (!existingNav) {
         return undefined;
-      });
-    }
+      }
+
+      if (idOfPanelToClose && existingNav.id !== idOfPanelToClose) {
+        return existingNav;
+      }
+
+      existingNav.onClose();
+      return undefined;
+    });
   }
 
   startTakeoff(takeoff: TakeoffInProgress) {
