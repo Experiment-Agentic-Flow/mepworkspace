@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
+  Action,
   ActionType,
   AnnotationGroup,
   AnnotationGroupType,
@@ -112,9 +113,10 @@ export default class DataSerializer {
     if (
       annotationGroupSaveData.length === 1 &&
       annotationGroupSaveData[0].group?.length === 1 &&
-      annotationGroupSaveData[0].group[0].groupType === AnnotationGroupType.linkedView
+      annotationGroupSaveData[0].group[0].groupType === AnnotationGroupType.linkedView &&
+      options.action === Action.drag
     ) {
-      // update the viewport for linked view annotations
+      // update the viewport when moving a linked view annotation
       const viewport = ActiveCanvas.backgroundCanvas.getCanvasPanZoom();
       const linkedViewViewport = {
         a: viewport.zoomValue,
@@ -126,18 +128,18 @@ export default class DataSerializer {
       }
       
       this.annotationsApi.updateLinkedViewAnnotation(groupsToUpdate[0] as AnnotationGroup, linkedViewViewport);
+    } else {
+      this.annotationsApi.handleGroupPersistence({
+        groupsToCreate,
+        groupsToUpdate,
+        groupIdsToDelete,
+        takeoffIdsToDelete: options.takeoffIdsToDelete?.filter(
+          // keep fitting ids as to delete, but not the main takeoff id set on the group level if it's just being updated
+          (takeoffIdToDelete) => !groupsToUpdate.find((group) => group.estimateLineItemId === takeoffIdToDelete)
+        ),
+        actionType: options.actionType,
+      });
     }
-
-    this.annotationsApi.handleGroupPersistence({
-      groupsToCreate,
-      groupsToUpdate,
-      groupIdsToDelete,
-      takeoffIdsToDelete: options.takeoffIdsToDelete?.filter(
-        // keep fitting ids as to delete, but not the main takeoff id set on the group level if it's just being updated
-        (takeoffIdToDelete) => !groupsToUpdate.find((group) => group.estimateLineItemId === takeoffIdToDelete)
-      ),
-      actionType: options.actionType,
-    });
   }
 
   private parseAnnotationGroupSaveData(
@@ -340,6 +342,7 @@ interface CanvasDataSaveOptions {
   /**
    * Support for automatic fittings: individual annotations out of a group may have a different takeoff id that
    * represents a fitting (an estimate line item that itself requires deletion).
-   */
-  takeoffIdsToDelete?: string[];
+  */
+ takeoffIdsToDelete?: string[];
+ action?: Action;
 }

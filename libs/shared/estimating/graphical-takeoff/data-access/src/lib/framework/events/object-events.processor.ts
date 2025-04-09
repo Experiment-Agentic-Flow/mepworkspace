@@ -78,7 +78,7 @@ export class ObjectEventsProcessor {
     if (!args.skipSave && modifiedObjectsSet.size > 0) {
       const modifiedObjects = [...modifiedObjectsSet] as FabricObjectWith<'groupId'>[];
       const objectsToSave = this.workspaceUtil.updateWorkspaceOnObjects(modifiedObjects);
-      this.dataSerializer.saveObjects([...objectsToSave], { notify: this.notifyToEstimating });
+      this.dataSerializer.saveObjects([...objectsToSave], { notify: this.notifyToEstimating, action: args.action });
     }
 
     this.notifyToEstimating = false;

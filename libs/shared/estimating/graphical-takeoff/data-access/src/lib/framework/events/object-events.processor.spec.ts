@@ -35,6 +35,7 @@ import { UncountUtils } from '../core/utilities.uncount';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { LegendProcessor } from '../legend/legend.processor';
 import { ObjectEventsProcessor } from './object-events.processor';
+import { Action } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('ObjectEventsProcessor', () => {
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
@@ -206,10 +207,10 @@ describe('ObjectEventsProcessor', () => {
             });
             spyResults.Selector.getObjectGroup['test-group-id'] = [eventTarget];
 
-            const args = { target: eventTarget };
+            const args = { target: eventTarget, action: Action.drag };
 
             objectEventsProcessor.onObjectsModified(args);
-            expect(dataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget] as any[], { notify: false });
+            expect(dataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget] as any[], { notify: false, action: Action.drag });
           });
         }
       );
@@ -222,10 +223,10 @@ describe('ObjectEventsProcessor', () => {
           }) as any as FabricLengthTakeoffCircleAnnotation;
           spyResults.Selector.getObjectGroup['test-group-id'] = [eventTarget];
 
-          const args = { target: eventTarget };
+          const args = { target: eventTarget, action: Action.drag };
 
           objectEventsProcessor.onObjectsModified(args);
-          expect(dataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget], { notify: true });
+          expect(dataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget], { notify: true, action: Action.drag });
         });
       });
 
@@ -243,10 +244,10 @@ describe('ObjectEventsProcessor', () => {
           } as FabricPolygonCircle;
           spyResults.Selector.getObjectGroup['test-group-id'] = [eventTarget];
 
-          const args = { target: eventTarget };
+          const args = { target: eventTarget, action: Action.drag };
 
           objectEventsProcessor.onObjectsModified(args);
-          expect(dataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget.polygon], { notify: false });
+          expect(dataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget.polygon], { notify: false, action: Action.drag });
         });
       });
 
