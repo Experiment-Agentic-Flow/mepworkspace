@@ -29,7 +29,56 @@ export class CableTypeUi {
 
   getCableTypeIdText(cableTypeId: number, opts: CableTypeOptions) : string {
     let cableType = opts.id.availableOptions.find((cblOpts) => cblOpts.value == cableTypeId);
-    return cableType?.description! + ' ' + cableType?.material.toString();
+    return cableType?.description! + ' ' + cableType?.material!;
+  }
+
+  getCableTypeDescriptionText(cableTypeId: number | null, opts: CableTypeOptions | null | undefined): string {
+    if ((cableTypeId === null) || !opts) {
+      return '';
+    }
+    let cableType = opts.id.availableOptions.find((cblOpts) => cblOpts.value == cableTypeId);
+    if (!cableType?.description) {
+      return '';
+    }
+    return cableType.description;
+  }
+
+  getCableTypeMaterialText(cableTypeId: number | null, opts: CableTypeOptions | null | undefined): string {
+    if ((cableTypeId === null) || !opts) {
+      return '';
+    }
+    let cableType = opts.id.availableOptions.find((cblOpts) => cblOpts.value == cableTypeId);
+    if (!cableType?.material) {
+      return '';
+    }
+    return cableType.material;
+  }
+  
+  getCableTypeCodesText(cableTypeId: number | null, opts: CableTypeOptions | null | undefined): string {
+    if ((cableTypeId === null) || !opts) {
+      return '';
+    }
+    let cableType = opts.id.availableOptions.find((cblOpts) => cblOpts.value == cableTypeId);
+    if (!cableType?.codes) {
+      return '';
+    }
+    let codesText = this.addAndFormatCodesText(cableType.codes);
+    return codesText;
+  }
+
+  addAndFormatCodesText(codes: string[]): string {
+    if (codes.length == 0) {
+      return '';
+    }
+    let codesText = '';
+    for (let index = 0; index < codes.length; index++) {
+      const code = codes[index];
+      codesText += '(' + code + ')';
+      if (index < codes.length - 1) {
+        codesText += ' ';
+      }
+    }
+    return codesText;
   }
 
   onUpdateCableType(event: MatSelectChange): void {

@@ -11,8 +11,8 @@ import { ChangeDetectorRef, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { SystemInfo } from '../../../../../../toolbelt/data-access/src/lib/domain/system-info';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { MockModule } from 'ng-mocks';
-import { SysqueSelectBoxModule } from '../../../../../../shared/ui/src/lib/components/sysque-select-box';
+import { MockComponent } from 'ng-mocks';
+import { SysqueSelectBoxComponent } from '../../../../../../shared/ui/src/lib/components/sysque-select-box';
 
 describe('SelectSystemComponent', () => {
   let component: SelectSystemComponent;
@@ -25,8 +25,8 @@ describe('SelectSystemComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [SelectSystemComponent],
-      imports: [ CommonModule, FormsModule, MockModule(SysqueSelectBoxModule) ],
+      declarations: [SelectSystemComponent, MockComponent(SysqueSelectBoxComponent)],
+      imports: [ CommonModule, FormsModule ],
       schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
       providers: [
         { provide: SELECT_SYSTEM_FACADE_TOKEN, useValue: facade },

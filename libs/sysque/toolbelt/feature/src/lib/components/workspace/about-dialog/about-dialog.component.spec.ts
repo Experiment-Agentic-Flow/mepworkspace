@@ -4,14 +4,15 @@
 
 import { TestBed } from '@angular/core/testing';
 import { AboutDialogComponent } from './about-dialog.component';
-import { MockModule } from 'ng-mocks';
+import { MockComponent } from 'ng-mocks';
 import { of } from 'rxjs';
 import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
 import { CommonModule } from '@angular/common';
-import { DxButtonModule, DxTemplateModule } from 'devextreme-angular';
+import { DxButtonComponent } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { ABOUT_DIALOG_FACADE_TOKEN, IAboutDialogFacade } from '../../../../../../data-access/src/lib/domain/facades-models/about-dialog-facade-interface';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
+import { DxoSeriesTemplateComponent } from 'devextreme-angular/ui/nested';
 
 describe('AboutDialogComponent', () => {
   let component: AboutDialogComponent;
@@ -30,8 +31,8 @@ describe('AboutDialogComponent', () => {
     } as unknown as jest.Mocked<AcrylicSurfaceService>;
   
     await TestBed.configureTestingModule({
-      declarations: [AboutDialogComponent],
-      imports: [SysqueFrameModule, CommonModule, MockModule(DxTemplateModule), MockModule(DxButtonModule)],
+      declarations: [AboutDialogComponent, MockComponent(DxButtonComponent), MockComponent(DxoSeriesTemplateComponent)],
+      imports: [SysqueFrameModule, CommonModule],
       providers: [
           { provide: ABOUT_DIALOG_FACADE_TOKEN, useValue: mockAboutDialogFacade },
           { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }

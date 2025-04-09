@@ -698,7 +698,7 @@ describe('AssemblyLibrarySearchService', () => {
               value: 5.1,
 
               uomQuantity: 100,
-              laborValues: { [LaborUnits.TrimbleLabor]: 5.1 },
+              laborValues: { [LaborUnits.TrimbleLabor]: 5.1, [LaborUnits.Labor2]: 5.1 * 1.25, [LaborUnits.Labor3]: 5.1 * 1.5 },
             },
           },
           {
@@ -729,7 +729,7 @@ describe('AssemblyLibrarySearchService', () => {
               value: 10.0,
 
               uomQuantity: 100,
-              laborValues: { [LaborUnits.TrimbleLabor]: 10.0 },
+              laborValues: { [LaborUnits.TrimbleLabor]: 10.0, [LaborUnits.Labor2]: 10.0 * 1.25, [LaborUnits.Labor3]: 10.0 * 1.5 },
             },
           },
           {
@@ -760,7 +760,7 @@ describe('AssemblyLibrarySearchService', () => {
               value: 12.0,
 
               uomQuantity: 100,
-              laborValues: { [LaborUnits.TrimbleLabor]: 12.0 },
+              laborValues: { [LaborUnits.TrimbleLabor]: 12.0, [LaborUnits.Labor2]: 12.0 * 1.25, [LaborUnits.Labor3]: 12.0 * 1.5 },
             },
           },
           {
@@ -791,7 +791,7 @@ describe('AssemblyLibrarySearchService', () => {
               value: 12.0,
 
               uomQuantity: 100,
-              laborValues: { [LaborUnits.TrimbleLabor]: 12.0 },
+              laborValues: { [LaborUnits.TrimbleLabor]: 12.0, [LaborUnits.Labor2]: 12.0 * 1.25, [LaborUnits.Labor3]: 12.0 * 1.5 },
             },
           },
         ],
@@ -959,7 +959,7 @@ describe('AssemblyLibrarySearchService', () => {
               provider: 'accubid',
               value: 5.1,
               uomQuantity: 100,
-              laborValues: { [LaborUnits.TrimbleLabor]: 5.1 },
+              laborValues: { [LaborUnits.TrimbleLabor]: 5.1, [LaborUnits.Labor2]: 5.1 * 1.25, [LaborUnits.Labor3]: 5.1 * 1.5 },
             },
           },
           {
@@ -1079,7 +1079,7 @@ describe('AssemblyLibrarySearchService', () => {
               value: 5.1,
 
               uomQuantity: 100,
-              laborValues: { [LaborUnits.TrimbleLabor]: 5.1 },
+              laborValues: { [LaborUnits.TrimbleLabor]: 5.1, [LaborUnits.Labor2]: 5.1 * 1.25, [LaborUnits.Labor3]: 5.1 * 1.5 },
             },
           },
         ],
@@ -1280,7 +1280,7 @@ describe('AssemblyLibrarySearchService', () => {
               value: 5.1,
 
               uomQuantity: 100,
-              laborValues: { [LaborUnits.TrimbleLabor]: 5.1 },
+              laborValues: { [LaborUnits.TrimbleLabor]: 5.1, [LaborUnits.Labor2]: 5.1 * 1.25, [LaborUnits.Labor3]: 5.1 * 1.5 },
             },
           },
         ],

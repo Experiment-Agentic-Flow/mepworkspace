@@ -16,7 +16,6 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 export class SharedGraphicalTakeoffSettingsStateService extends StateService {
   allSymbolPoints$: Observable<SymbolPoint[]>;
   selectedSymbolPointIds$: Observable<string[]>;
-  enableAddersElevationFeature$: Observable<boolean>;
   isEUContent$: Observable<boolean>;
   defaultKeyboardShortcuts$: Observable<KeyboardShortcuts>;
   userSettings$: Observable<any>;
@@ -79,9 +78,6 @@ export class SharedGraphicalTakeoffSettingsStateService extends StateService {
     );
     this.allSymbolPoints$ = this.symbolPointsFacade.allSymbolPoints$;
     this.selectedSymbolPointIds$ = this.symbolPointsFacade.allSelectedSymbolPointIds$;
-    this.enableAddersElevationFeature$ = this.featureFlagsApi.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation)
-    );
     this.isEUContent$ = of(true);
     this.defaultKeyboardShortcuts$ = this.sharedUserSettingsDataAccessStateService.defaultKeyboardShortcuts$;
   }

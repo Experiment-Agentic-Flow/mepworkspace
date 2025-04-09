@@ -175,7 +175,7 @@ describe('MepAuthenticateFacade', () => {
       const facade = new MepAuthenticateFacade(storeStub);
       facade.authorize(accessToken);
 
-      const action = dispatchSpy.mock.calls[0][0] as Authorize;
+      const action = dispatchSpy.mock.calls[0][0] as unknown as Authorize;
       expect(action).toEqual(expect.any(Authorize));
       expect(action.accessToken).toBe(accessToken);
     });
@@ -192,7 +192,7 @@ describe('MepAuthenticateFacade', () => {
       const facade = new MepAuthenticateFacade(storeStub);
       facade.updateAccessToken(accessToken);
 
-      const action = dispatchSpy.mock.calls[0][0] as UpdateAccessToken;
+      const action = dispatchSpy.mock.calls[0][0] as unknown as UpdateAccessToken;
       expect(action).toEqual(expect.any(UpdateAccessToken));
       expect(action.accessToken).toBe(accessToken);
     });

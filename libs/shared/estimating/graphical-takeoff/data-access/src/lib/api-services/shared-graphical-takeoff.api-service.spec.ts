@@ -7,7 +7,11 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { DrawingViewport, LeftNavigationType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import {
+  DrawingViewport,
+  LeftCanvasPanelType,
+  RightCanvasPanelData,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { Action } from '@ngrx/store';
 import { MockService } from 'ng-mocks';
@@ -50,8 +54,8 @@ describe('SharedGraphicalTakeoffApiService', () => {
       get splitMode() {
         return signal(undefined);
       },
-      get leftNavigationContext() {
-        return signal({ type: LeftNavigationType.None });
+      get leftCanvasPanelContext() {
+        return signal({ type: LeftCanvasPanelType.None });
       },
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
@@ -223,9 +227,12 @@ describe('SharedGraphicalTakeoffApiService', () => {
   it('selectAnnotationsByTakeoffIds should call facade', () => {
     const api = TestBed.inject(SharedGraphicalTakeoffApiService);
 
-    api.selectAnnotationsByTakeoffIds(['takeoff-id'], false);
+    api.selectAnnotationsByTakeoffIds({ takeoffIds: ['takeoff-id'], isExternal: false });
 
-    expect(sharedGraphicalTakeoffFacade.selectAnnotationsByTakeoffIds).toHaveBeenCalledWith(['takeoff-id'], false);
+    expect(sharedGraphicalTakeoffFacade.selectAnnotationsByTakeoffIds).toHaveBeenCalledWith({
+      takeoffIds: ['takeoff-id'],
+      isExternal: false,
+    });
   });
 
   it('selectAnnotationsByGroupIds should call facade', () => {
@@ -328,14 +335,36 @@ describe('SharedGraphicalTakeoffApiService', () => {
     });
   });
 
-  describe('toggleLeftNavigation()', () => {
-    it('should call toggleLeftNavigation from facade', () => {
+  describe('toggleLeftCanvasPanel()', () => {
+    it('should call toggleLeftCanvasPanel from facade', () => {
       const api = TestBed.inject(SharedGraphicalTakeoffApiService);
-      const leftNavigationContext = { type: LeftNavigationType.None };
+      const leftCanvasPanelContext = { type: LeftCanvasPanelType.None };
 
-      api.toggleLeftNavigation(leftNavigationContext);
+      api.toggleLeftCanvasPanel(leftCanvasPanelContext);
 
-      expect(sharedGraphicalTakeoffFacade.toggleLeftNavigation).toHaveBeenCalledWith(leftNavigationContext);
+      expect(sharedGraphicalTakeoffFacade.toggleLeftCanvasPanel).toHaveBeenCalledWith(leftCanvasPanelContext);
+    });
+  });
+
+  describe('setRightCanvasPanel()', () => {
+    it('should call setRightCanvasPanel from facade', () => {
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+      const rightCanvasPanelData = { id: 'id' } as RightCanvasPanelData;
+
+      api.setRightCanvasPanel(rightCanvasPanelData);
+
+      expect(sharedGraphicalTakeoffFacade.setRightCanvasPanel).toHaveBeenCalledWith(rightCanvasPanelData);
+    });
+  });
+
+  describe('closeRightCanvasPanel()', () => {
+    it('should call closeRightCanvasPanel from facade', () => {
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+      const idToClose = 'id';
+
+      api.closeRightCanvasPanel(idToClose);
+
+      expect(sharedGraphicalTakeoffFacade.closeRightCanvasPanel).toHaveBeenCalledWith(idToClose);
     });
   });
 });

@@ -21,14 +21,7 @@ export const environment: IEnvironment = {
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
 
   features: {
-    addersElevation: false,
     settings: true,
-    layerTemplates: false,
-    automateTakeoffTool: false,
-    areaTool: false,
-    mergeSplit: false,
-    multiPageRuns: false,
-    debugTools: false,
     craftTableAssemblyTakeoff: false,
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.On,

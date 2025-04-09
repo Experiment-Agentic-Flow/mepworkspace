@@ -4,7 +4,7 @@
 
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { CategoryScopeComponent } from './category-scope.component';
-import { DxContextMenuComponent, DxContextMenuModule, DxPopupModule, DxProgressBarModule, DxSelectBoxModule, DxTemplateModule, DxTooltipModule } from 'devextreme-angular';
+import { DxButtonComponent, DxContextMenuComponent, DxPopupComponent, DxProgressBarComponent, DxSelectBoxComponent, DxTooltipComponent } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA, QueryList } from '@angular/core';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { By } from '@angular/platform-browser';
@@ -23,16 +23,17 @@ import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy
 import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.service';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { SysqueTooltipModule } from '../../../../../../shared/ui/src/lib/components/sysque-tooltip';
-import { AddFittingBtnModule } from '../add-fitting-btn';
-import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/components/sysque-alert';
-import { MockModule } from 'ng-mocks';
+import { SysqueTooltipComponent } from '../../../../../../shared/ui/src/lib/components/sysque-tooltip';
+import { AddFittingBtnComponent } from '../add-fitting-btn';
+import { SysqueAlertComponent } from '../../../../../../shared/ui/src/lib/components/sysque-alert';
+import { MockComponent } from 'ng-mocks';
 import { SysqueNumberBoxVM } from '../../../../../../shared/ui/src/lib/models/sysque-number-box-vm';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { ItemReorderInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item-reorder-info';
-import { SysqueProgressBarModule } from '../../../../../../shared/ui/src/lib/components/sysque-progress-bar/sysque-progress-bar.module';
-import { SysqueContextMenuModule } from '../../../../../../shared/ui/src/lib/components/sysque-context-menu/sysque-context-menu.module';
-import { SysqueGaugeTakeOffServiceModule } from './sysque-gauge-take-off-service/sysque-gauge-take-off-service.module';
+import { DxoSeriesTemplateComponent } from 'devextreme-angular/ui/nested';
+import { SysqueProgressBarComponent } from '../../../../../../shared/ui/src/lib/components/sysque-progress-bar';
+import { SysQueContextMenuComponent } from '../../../../../../shared/ui/src/lib/components/sysque-context-menu';
+import { SysqueGaugeTakeOffServiceComponent } from './sysque-gauge-take-off-service';
 
 describe('CategoryScopeComponent', () => {
   let component: CategoryScopeComponent;
@@ -246,22 +247,25 @@ describe('CategoryScopeComponent', () => {
     } as unknown as jest.Mocked<AcrylicSurfaceService>;
 
     await TestBed.configureTestingModule({
-      declarations: [CategoryScopeComponent],
+      declarations: [
+        CategoryScopeComponent,
+        MockComponent(DxContextMenuComponent),
+        MockComponent(DxSelectBoxComponent),
+        MockComponent(DxoSeriesTemplateComponent),
+        MockComponent(DxProgressBarComponent),
+        MockComponent(DxPopupComponent),
+        MockComponent(SysqueTooltipComponent),
+        MockComponent(AddFittingBtnComponent),
+        MockComponent(SysqueAlertComponent),
+        MockComponent(SysqueProgressBarComponent),
+        MockComponent(SysQueContextMenuComponent),
+        MockComponent(SysqueGaugeTakeOffServiceComponent),
+        MockComponent(DxTooltipComponent)
+        ],
       imports: [
         CommonModule,
         FormsModule,
-        MockModule(DxContextMenuModule),
-        MockModule(DxSelectBoxModule),
-        MockModule(DxTemplateModule),
-        MockModule(DxProgressBarModule),
-        MockModule(DxPopupModule),
-        MockModule(SysqueTooltipModule),
-        MockModule(AddFittingBtnModule),
-        MockModule(SysqueAlertModule),
-        MockModule(SysqueProgressBarModule),
-        MockModule(SysqueContextMenuModule),
-        MockModule(SysqueGaugeTakeOffServiceModule),
-        MockModule(DxTooltipModule)
+        MockComponent(DxButtonComponent),
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
