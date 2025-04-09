@@ -1,0 +1,29 @@
+{
+  "name": "shared-utilities-value-to-time-converter",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/utilities/value-to-time-converter/src",
+  "prefix": "mep",
+  "projectType": "library",
+  "targets": {
+    "lint": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "lintFilePatterns": ["libs/shared/utilities/value-to-time-converter/**/*.ts", "libs/shared/utilities/value-to-time-converter/**/*.html"]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "tsConfig": "libs/shared/utilities/value-to-time-converter/tsconfig.spec.json",
+        "jestConfig": "libs/shared/utilities/value-to-time-converter/jest.config.ts"
+      },
+      "outputs": ["{workspaceRoot}/testreports/shared-utilities-value-to-time-converter"]
+    }
+  },
+  "generators": {
+    "@schematics/angular:component": {
+      "style": "scss"
+    }
+  },
+  "tags": ["scope:shared", "type:util"]
+}

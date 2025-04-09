@@ -13,4 +13,4 @@ import { featureScopeFactory } from './transloco.scope';
     },
   ],
 })
-export class SharedUtilitiesLaborModule { }
+export class SharedUtilitiesValueToTimeConverterModule { }
