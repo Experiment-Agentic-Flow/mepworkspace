@@ -33,7 +33,10 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   showSpinner: boolean = false;
   selectedList: PurchaseList | PresetList;
   industrySwitcherVisible = false;
-  selectedIndustry: IndustryType;
+  userHasSelected: boolean = false;
+  isPopupVisible: boolean = false;
+  selectedIndustry: IndustryType = null;
+  currentIndustry: IndustryType = null;
   selectedProduct: ProductItem;
   productsLength: number;
   totalPages: number;
@@ -46,18 +49,13 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     pageNumber: 1,
     pageSize: 25,
   };
+  showResultsBtn: string = "Show results";
+  cancelBtn: string = "Cancel";
   protected readonly PopupTypes = PopupTypes;
   infoPopupVisible$: Observable<boolean>;
   filtersPopupVisible$: Observable<boolean>;
   productPopupVisible$: Observable<boolean>;
-
-  get industryFirstBtn() {
-    return this.selectedIndustry === IndustryType.E ? IndustryType.E : IndustryType.P;
-  }
-
-  get industrySecondBtn() {
-    return this.selectedIndustry === IndustryType.P ? IndustryType.E : IndustryType.P;
-  }
+  industryPopupVisible$: Observable<boolean>;
 
   get sortFirstBtn() {
     return this.selectedSortOrder === SortOrder.ASC ? SortOrder.ASC : SortOrder.DESC;
@@ -84,7 +82,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
   get filtersButtonText() {
     return this.totalFilters ? `${PopupTypes.Filters} (${this.totalFilters})` : PopupTypes.Filters;
   }
-
+  
   constructor(
     private projectsFacade: SxmobileProjectsFacade,
     private popupControlService: PopupControlService
@@ -94,6 +92,7 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     this.infoPopupVisible$ = this.popupControlService.showInfoPopup;
     this.filtersPopupVisible$ = this.popupControlService.showFiltersPopup;
     this.productPopupVisible$ = this.popupControlService.showProductPopup;
+    this.industryPopupVisible$ = this.popupControlService.showIndustrySwitcherPopup;
     this.popupControlService.showFiltersPopup.pipe(takeUntil(this.unsubscribe$)).subscribe((active: boolean) => {
       if (!active && this.filtersBtn.active) {
         this.filtersBtn.changeActive();
@@ -212,9 +211,17 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     this.loadProducts();
   }
 
-  handleIndustryChange($event: IndustryType) {
-    this.projectsFacade.changeSelectedIndustry($event);
+  onIndustrySelected(selectedIndustry: IndustryType) {
+    if (selectedIndustry !== this.currentIndustry) {
+      this.currentIndustry = selectedIndustry;
+    }
+  }
+
+  handleIndustryChange() {
+    this.projectsFacade.changeSelectedIndustry(this.currentIndustry);
     this.loadProducts();
+    this.onCancelIndustrySwitcherPopup();
+    this.userHasSelected = true;
   }
 
   loadProducts(): void {
@@ -261,6 +268,16 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     this.popupControlService.switchPopup(true, PopupTypes.Info);
   }
 
+  openSwitcherPopup():void {
+    this.popupControlService.switchPopup(true, PopupTypes.IndustrySwitcher);
+    this.isPopupVisible = true;
+  }
+
+  onCancelIndustrySwitcherPopup() {
+    this.popupControlService.switchPopup(false, PopupTypes.IndustrySwitcher);
+    this.isPopupVisible = false;
+  }
+
   onExtendFooter(value: boolean): void {
     this.extendFooter = value;
   }
@@ -269,6 +286,35 @@ export class PurchaseListDetailsComponent implements OnInit, AfterViewInit, OnDe
     this.showSpinner = true;
     this.projectsFacade.setSearchText(searchText);
     this.loadProducts();
+  }
+
+  getIconClasses(): { mainIconClass: string, chevronIconClass: string } {
+    let mainIconClass = '';
+    let chevronIconClass = 'icon icon-chevron-down-black icon-smallest d-inline-flex'; // Default chevron class
+  
+    // Determine main icon class based on selected industry and user interaction
+    if (!this.userHasSelected) {
+      if (this.selectedIndustry === IndustryType.E) {
+        mainIconClass = 'icon-electrical-black';
+      } else if (this.selectedIndustry === IndustryType.P) {
+        mainIconClass = 'icon-plumbing-black';
+      }
+    } else {
+      if (this.selectedIndustry === IndustryType.E) {
+        mainIconClass = 'icon-electrical-white';
+      } else if (this.selectedIndustry === IndustryType.P) {
+        mainIconClass = 'icon-plumbing-white';
+      }
+    }
+  
+    // Determine chevron icon class based on popup visibility and user selection
+    if (this.isPopupVisible) {
+      chevronIconClass = this.userHasSelected ? 'icon icon-chevron-up-white icon-smallest d-inline-flex' : 'icon icon-chevron-up-black icon-smallest d-inline-flex';
+    } else {
+      chevronIconClass = this.userHasSelected ? 'icon icon-chevron-down-white icon-smallest d-inline-flex' : 'icon icon-chevron-down-black icon-smallest d-inline-flex';
+    }
+  
+    return { mainIconClass, chevronIconClass };
   }
 
   handleFiltersBtnClick() {

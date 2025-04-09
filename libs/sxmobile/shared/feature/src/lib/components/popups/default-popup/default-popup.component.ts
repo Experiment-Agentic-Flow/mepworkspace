@@ -36,10 +36,12 @@ export class DefaultPopupComponent implements OnInit, OnChanges {
       this.popupControlService.showFiltersPopup,
       this.popupControlService.showProductPopup,
       this.popupControlService.showQuickSearchPopup,
+      this.popupControlService.showPurchaseListPopup,
+      this.popupControlService.showIndustrySwitcherPopup,
     ]).pipe(
       map(
-        ([showProjectPopup, showInfoPopup, showFiltersPopup, showProductPopup, showQuickSearchPopup]) =>
-          showProjectPopup || showInfoPopup || showFiltersPopup || showProductPopup || showQuickSearchPopup
+        ([showProjectPopup, showInfoPopup, showFiltersPopup, showProductPopup, showQuickSearchPopup, showPurchaseListPopup, showIndustrySwitcherPopup]) =>
+          showProjectPopup || showInfoPopup || showFiltersPopup || showProductPopup || showQuickSearchPopup || showPurchaseListPopup || showIndustrySwitcherPopup
       )
     );
     this.setTitleHeight();
