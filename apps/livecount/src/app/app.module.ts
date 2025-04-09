@@ -64,10 +64,7 @@ import {
   SharedViewsDataAccessModule,
   ViewsStateService as ViewsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/estimating/drawing-views/data-access';
-import {
-  SharedDrawingsDataAccessModule,
-  StateService as SharedEstimatingDrawingsDataAccessStateServiceInterface,
-} from '@hcworkspace/shared/estimating/drawings/data-access';
+import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
   DrawingsNavigationService,
   StateService as SharedDrawingsDataAccessStateServiceInterface,
@@ -154,7 +151,6 @@ import { SharedAnnotationStateService } from './module-services/shared-annotatio
 import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
 import { SharedCanvasFrameworkFeatureStateService } from './module-services/shared-canvas-framework-feature-state.service';
 import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
-import { SharedEstimatingDrawingsDataAccessStateService } from './module-services/shared-estimating-drawings-data-access-state.service';
 import { SharedEstimatingGraphicalTakeoffDataAccessStateService } from './module-services/shared-estimating-graphical-takeoff-data-access-state.service';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-feature-state.service';
 import { SharedEstimatingGraphicalTakeoffMainFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-main-feature-state.service';
@@ -170,6 +166,8 @@ import { NavigationService } from './services/navigation.service';
 import { SetJobErrorComponent } from './set-job-error/set-job-error.component';
 import { SetJobComponent } from './set-job/set-job.component';
 import { TranslocoHttpLoader } from './transloco.loader';
+import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
+import { sharedEstimatingDrawingsConfig } from './module-configs/shared-estimating-drawings.config';
 
 @NgModule({
   declarations: [AppComponent, SetJobComponent, SetJobErrorComponent],
@@ -316,10 +314,6 @@ import { TranslocoHttpLoader } from './transloco.loader';
       };
     }),
     { provide: JobsFeatureStateServiceInterface, useExisting: LivecountJobsFeatureStateService },
-    {
-      provide: SharedEstimatingDrawingsDataAccessStateServiceInterface,
-      useExisting: SharedEstimatingDrawingsDataAccessStateService,
-    },
     { provide: DrawingsNavigationService, useExisting: NavigationService },
     { provide: SharedDrawingsDataAccessStateServiceInterface, useExisting: SharedDrawingsStateService },
     { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },
@@ -344,6 +338,7 @@ import { TranslocoHttpLoader } from './transloco.loader';
     { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
     { provide: NAVIGATION_STATE_SERVICE, useExisting: NavigationStateService },
     { provide: EstimatesConfig, useValue: estimatesConfig },
+    { provide: SHARED_ESTIMATING_DRAWINGS_CONFIG, useValue: sharedEstimatingDrawingsConfig },
     { provide: ProjectsConfig, useValue: projectsConfig },
     { provide: TermsStateServiceInterface, useExisting: TermsStateService },
     {

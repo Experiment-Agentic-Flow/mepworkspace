@@ -118,10 +118,7 @@ import {
   SharedViewsDataAccessModule,
   ViewsStateService as ViewsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/estimating/drawing-views/data-access';
-import {
-  StateService as DrawingsDataAccessStateServiceInterface,
-  SharedDrawingsDataAccessModule,
-} from '@hcworkspace/shared/estimating/drawings/data-access';
+import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
   DrawingsNavigationService,
   StateService as SharedDrawingsStateServiceInterface,
@@ -221,7 +218,6 @@ import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
 import { AssemblyTakeoffDataAccessStateService } from './module-services/assembly-takeoff-data-access-state.service';
 import { DistributorManagementFeatureStateService } from './module-services/distributor-management-feature-state.service';
-import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
 import { EstimateExportStateService as EstimateExportStateServiceInterface } from './module-services/estimate-export-state.service';
 import { EstimateTakeoffDataAccessStateService } from './module-services/estimate-takeoff-data-access-state.service';
 import { EstimateTakeoffStateService } from './module-services/estimate-takeoff-state.service';
@@ -271,6 +267,8 @@ import { WbsStateApiService } from './module-services/wbs-state.service';
 import { NavigationService } from './services/navigation.service';
 import { stateSanitizer } from './stateSanitizer';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
+import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
+import { sharedEstimatingDrawingsConfig } from './module-configs/shared-estimating-drawings.config';
 
 @NgModule({
   declarations: [McaaUserSettingComponent, AppComponent],
@@ -313,7 +311,6 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     { provide: TakeoffFavoritesFeatureStateServiceInterface, useExisting: TakeoffFavoritesFeatureStateService },
     { provide: TakeoffEstimateAssembliesStateServiceInterface, useExisting: TakeoffEstimateAssembliesStateService },
     { provide: SummaryStateServiceInterface, useExisting: SummaryFeatureStateService },
-    { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
     { provide: EstimatesStateServiceInterface, useExisting: EstimatesStateService },
     { provide: TakeoffHvacFeatureStateServiceInterface, useExisting: TakeoffHvacFeatureStateService },
     { provide: AssemblyTakeoffDataAccessStateServiceInterface, useExisting: AssemblyTakeoffDataAccessStateService },
@@ -417,6 +414,10 @@ import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
     {
       provide: ProjectsConfig,
       useValue: projectsConfig,
+    },
+    {
+      provide: SHARED_ESTIMATING_DRAWINGS_CONFIG,
+      useValue: sharedEstimatingDrawingsConfig,
     },
     {
       provide: MepEmailConfig,
