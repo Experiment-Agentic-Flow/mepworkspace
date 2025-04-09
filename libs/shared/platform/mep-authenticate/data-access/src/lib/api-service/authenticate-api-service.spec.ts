@@ -5,6 +5,7 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { mepAuthenticateQuery } from '../+state/mep-authenticate.selectors';
 import { MepAuthenticateFacade } from '../+state/mep-authenticate.facade';
 import { MockService } from 'ng-mocks';
+import { SessionToken } from '../models/session-token.model';
 
 describe('AuthenticateApiService', () => {
   let service: AuthenticateApiService;
@@ -87,6 +88,22 @@ describe('AuthenticateApiService', () => {
 
         subject.hasIdToken$.subscribe((hasIdToken) => {
           expect(hasIdToken).toEqual(testCase);
+          done();
+        });
+      });
+    });
+  });
+
+  describe('sessionToken$', () => {
+    [{ uuid: '' } as SessionToken, null].forEach((testCase) => {
+      it('should provide the sessionToken', (done) => {
+        const storeMock = TestBed.inject(MockStore);
+        storeMock.overrideSelector(mepAuthenticateQuery.getSessionToken, testCase);
+
+        const subject = TestBed.inject(AuthenticateApiService);
+
+        subject.sessionToken$.subscribe((sessionToken) => {
+          expect(sessionToken).toEqual(testCase);
           done();
         });
       });

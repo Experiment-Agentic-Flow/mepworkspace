@@ -12,14 +12,14 @@ import {
   ProductDetailsFile,
   ToastConfig,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { combineLatest, filter, Observable, Subject, takeUntil } from 'rxjs';
+import { combineLatest, filter, map, Observable, Subject, takeUntil } from 'rxjs';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import { LicenseFacade } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
 import {
   Vendorweb3dDownloadFilesFacade,
   Vendorweb3dGuestTermsFacade,
-  DownloadService
+  DownloadService,
 } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { GuestTermsService } from '../../services/guest-terms/guest-terms.service';
 import { AltchaVerificationService } from '../../services/altcha-verification/altcha-verification.service';
@@ -79,7 +79,10 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
     this.subscribeToGuestTerms();
     this.subscribeToDownloading();
     this.challengeUrl = this.downloadService.getChallengeUrl();
-    this.isAltchaStatusVisible$ = this.altchaVerificationService.isAltchaStatusVisible;
+    this.isAltchaStatusVisible$ = this.altchaVerificationService.altchaStatusVisibility.pipe(
+      filter(altchaStatusVisibility => altchaStatusVisibility.screenType === DownloadScreenType.ProductPopup || !altchaStatusVisibility.screenType),
+      map(altchaStatusVisibility => altchaStatusVisibility.isVisible)
+    );
   }
 
   closePopup(): void {
@@ -132,12 +135,16 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   }
 
   onAltchaComplete(event: CustomEvent): void {
-    const element = this.altchaWidget.nativeElement;
-    element.reset();
     this.altchaVerificationService.setStatus(event?.detail?.state);
+    const eventState = event?.detail?.state;
     if (event?.detail?.state === AltchaState.VERIFIED) {
       this.challenge = event.detail.payload;
       this.hideRoutePopupResolver(this.hideRoutePopup);
+    }
+
+    if (eventState === AltchaState.VERIFIED || eventState === AltchaState.UNVERIFIED) {
+      const element = this.altchaWidget.nativeElement;
+      element.reset();
     }
   }
 
@@ -314,7 +321,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
 
   private verifyCaptcha(): void {
     const element = this.altchaWidget.nativeElement;
-    this.altchaVerificationService.setIsAltchaStatusVisible(true);
+    this.altchaVerificationService.setAltchaStatusVisibility(true, DownloadScreenType.ProductPopup);
     element.verify();
   }
 

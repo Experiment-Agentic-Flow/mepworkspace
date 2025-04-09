@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
-import { NgModule } from '@angular/core';
+import { NgModule, computed, inject, signal } from '@angular/core';
 import {
   ConnectViewerFeatureModule,
   ConnectViewerStateService as ConnectViewerFeatureStateServiceInterface,
@@ -64,10 +64,7 @@ import {
   SharedViewsDataAccessModule,
   ViewsStateService as ViewsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/estimating/drawing-views/data-access';
-import {
-  SharedDrawingsDataAccessModule,
-  StateService as SharedEstimatingDrawingsDataAccessStateServiceInterface,
-} from '@hcworkspace/shared/estimating/drawings/data-access';
+import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
   DrawingsNavigationService,
   StateService as SharedDrawingsDataAccessStateServiceInterface,
@@ -78,6 +75,9 @@ import { StateService as SharedGraphicalTakeoffMainFeatureStateServiceInterface 
 import { StateService as SharedGraphicalTakeoffSettingsStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-feature';
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { provideSharedGraphicalTakeoffConfig } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { provideMeasurementsConfig } from '@hcworkspace/shared/estimating/measurements/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { StateService as UtilsCommonStateServiceInterface } from '@hcworkspace/shared/legacy/utils-common';
@@ -151,7 +151,6 @@ import { SharedAnnotationStateService } from './module-services/shared-annotatio
 import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
 import { SharedCanvasFrameworkFeatureStateService } from './module-services/shared-canvas-framework-feature-state.service';
 import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
-import { SharedEstimatingDrawingsDataAccessStateService } from './module-services/shared-estimating-drawings-data-access-state.service';
 import { SharedEstimatingGraphicalTakeoffDataAccessStateService } from './module-services/shared-estimating-graphical-takeoff-data-access-state.service';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-feature-state.service';
 import { SharedEstimatingGraphicalTakeoffMainFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-main-feature-state.service';
@@ -167,6 +166,9 @@ import { NavigationService } from './services/navigation.service';
 import { SetJobErrorComponent } from './set-job-error/set-job-error.component';
 import { SetJobComponent } from './set-job/set-job.component';
 import { TranslocoHttpLoader } from './transloco.loader';
+import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
+import { sharedEstimatingDrawingsConfig } from './module-configs/shared-estimating-drawings.config';
+
 @NgModule({
   declarations: [AppComponent, SetJobComponent, SetJobErrorComponent],
   imports: [
@@ -196,7 +198,7 @@ import { TranslocoHttpLoader } from './transloco.loader';
     LivecountJobsDataAccessModule,
     HotkeyModule.forRoot(),
     SharedPlatformGainsightUtilModule,
-    SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig), //TODO: add config
+    SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
     SharedTermsOfServiceDataAccessModule,
     TranslocoModule,
     AppRoutingModule,
@@ -293,11 +295,25 @@ import { TranslocoHttpLoader } from './transloco.loader';
       useClass: HttpInterceptService,
       multi: true,
     },
+    provideMeasurementsConfig(() => {
+      const featureFlagsApi = inject(FeatureFlagsApi);
+      const inAppSummaryFlag = featureFlagsApi.getFlagStatus('LC_InAppMeasurementSummary');
+      const quantityTakeoffFlag = featureFlagsApi.getFlagStatus('LC_3dQuantityTakeoff');
+      return {
+        feature_inAppSummary: computed(() => inAppSummaryFlag() && !quantityTakeoffFlag()),
+      };
+    }),
+    provideSharedGraphicalTakeoffConfig(() => {
+      const featureFlagsApi = inject(FeatureFlagsApi);
+      return {
+        feature_addersElevation: signal(true),
+        feature_areaTool: signal(true),
+        feature_debugPanel: featureFlagsApi.getFlagStatus('LC_DebugTools'),
+        feature_mergeSplit: signal(true),
+        feature_multiPage: signal(true),
+      };
+    }),
     { provide: JobsFeatureStateServiceInterface, useExisting: LivecountJobsFeatureStateService },
-    {
-      provide: SharedEstimatingDrawingsDataAccessStateServiceInterface,
-      useExisting: SharedEstimatingDrawingsDataAccessStateService,
-    },
     { provide: DrawingsNavigationService, useExisting: NavigationService },
     { provide: SharedDrawingsDataAccessStateServiceInterface, useExisting: SharedDrawingsStateService },
     { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },
@@ -322,6 +338,7 @@ import { TranslocoHttpLoader } from './transloco.loader';
     { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
     { provide: NAVIGATION_STATE_SERVICE, useExisting: NavigationStateService },
     { provide: EstimatesConfig, useValue: estimatesConfig },
+    { provide: SHARED_ESTIMATING_DRAWINGS_CONFIG, useValue: sharedEstimatingDrawingsConfig },
     { provide: ProjectsConfig, useValue: projectsConfig },
     { provide: TermsStateServiceInterface, useExisting: TermsStateService },
     {
