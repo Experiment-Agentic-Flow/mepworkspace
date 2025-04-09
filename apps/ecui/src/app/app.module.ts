@@ -84,18 +84,15 @@ import {
   SharedViewsDataAccessModule,
   ViewsStateService as ViewsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/estimating/drawing-views/data-access';
-import {
-  StateService as DrawingsDataAccessStateServiceInterface,
-  SharedDrawingsDataAccessModule,
-} from '@hcworkspace/shared/estimating/drawings/data-access';
+import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
   SharedDrawingsFeatureModule,
   StateService as SharedDrawingsStateServiceInterface,
 } from '@hcworkspace/shared/estimating/drawings/feature';
+import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { EstimatesApiService } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { StateService as SharedGraphicalTakeoffMainFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
-import { StateService as GraphicalTakeoffSettingsStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-feature';
 import { provideSharedGraphicalTakeoffConfig } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
@@ -152,11 +149,11 @@ import { mepAuthConfig } from './module-configs/mepAuthConfig';
 import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
 import { projectConfig } from './module-configs/project.config';
 import { scalesConfig } from './module-configs/scales.config';
+import { sharedEstimatingDrawingsConfig } from './module-configs/shared-estimating-drawings.config';
 import { unitConfig } from './module-configs/unit.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
 import { workBreakdownStructuresConfig } from './module-configs/workBreakdownStructuresConfig';
-import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
 import { EcuiGraphicalTakeoffStateService } from './module-services/ecui-graphical-takeoff-state.service';
 import { EcuiSharedCostLibraryStateService } from './module-services/ecui-shared-cost-library-state.service';
 import { EcuiSharedEstimatesStateService } from './module-services/ecui-shared-estimates-state.service';
@@ -174,7 +171,6 @@ import { SharedDrawingsStateService } from './module-services/shared-drawings-st
 import { SharedEstimatingGraphicalTakeoffDataAccessStateService } from './module-services/shared-estimating-graphical-takeoff-data-access-state.service';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-feature-state.service';
 import { SharedEstimatingGraphicalTakeoffMainFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-main-feature-state.service';
-import { SharedGraphicalTakeoffSettingsStateService } from './module-services/shared-graphical-takeoff-settings-state.service';
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
 import { SharedScalesStateService } from './module-services/shared-scales-state.service';
 import { SharedStylesFeatureStateService } from './module-services/shared-styles-feature-state.service';
@@ -254,7 +250,6 @@ const env = browserWindow['__environment'] || {};
     { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService },
     { provide: layersStateServiceInterface, useExisting: LayersStateApiService },
     { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
-    { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
     { provide: SharedDrawingsStateServiceInterface, useExisting: SharedDrawingsStateService },
     { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },
     { provide: SharedAutocountFeatureStateServiceInterface, useExisting: SharedAutocountFeatureStateService },
@@ -267,7 +262,6 @@ const env = browserWindow['__environment'] || {};
       provide: SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface,
       useExisting: SharedEstimatingGraphicalTakeoffDataAccessStateService,
     },
-    { provide: GraphicalTakeoffSettingsStateServiceInterface, useExisting: SharedGraphicalTakeoffSettingsStateService },
     { provide: EcuiSharedTakeoffCalculatorStateServiceInterface, useExisting: EcuiSharedTakeoffCalculatorStateService },
     {
       provide: ViewsDataAccessStateServiceInterface,
@@ -285,6 +279,10 @@ const env = browserWindow['__environment'] || {};
     {
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
+    },
+    {
+      provide: SHARED_ESTIMATING_DRAWINGS_CONFIG,
+      useValue: sharedEstimatingDrawingsConfig,
     },
     BnNgIdleService,
     {

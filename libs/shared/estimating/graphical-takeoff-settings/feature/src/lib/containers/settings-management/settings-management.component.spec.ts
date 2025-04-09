@@ -4,6 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ScalesSettingsComponent } from '@hcworkspace/shared/estimating/drawing-scales/feature';
+import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
 import {
   CanvasSettings,
   PointTexts,
@@ -14,12 +15,12 @@ import {
   verticalLength,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { SymbolPointsOverviewComponent } from '@hcworkspace/shared/estimating/symbol-points/feature';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { MockComponent } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
+import { MockComponent, MockService } from 'ng-mocks';
+import { of } from 'rxjs';
 import { CanvasSettingsComponent } from '../../components/canvas-settings/canvas-settings.component';
 import { MaximumZoomLevelComponent } from '../../components/maximum-zoom-level/maximum-zoom-level.component';
 import { PolarSettingsComponent } from '../../components/polar-settings/polar-settings.component';
@@ -30,6 +31,9 @@ describe('SettingsManagementComponent', () => {
   let component: SettingsManagementComponent;
   let fixture: ComponentFixture<SettingsManagementComponent>;
   let location;
+  let sharedGraphicalTakeoffSettingsFacade: SharedGraphicalTakeoffSettingsFacade;
+  let userSettingsApi: UserSettingsApi;
+
   @Component({
     selector: 'mep-user-settings',
     template: '',
@@ -69,25 +73,21 @@ describe('SettingsManagementComponent', () => {
       angleInterval: 45,
     },
   };
-  const stateServiceStub = {
-    get enableAddersElevationFeature$() {
-      return of(true);
-    },
-    get enableCustomSymbolPointsFeature$() {
-      return EMPTY;
-    },
-    get userSettings$() {
-      return of(settingsData);
-    },
-    saveUserSettings(any) {},
-    updateUserSettings(propertyKey: string, propertyData: any) {},
-  };
   const locationStub = {
     back: jest.fn(() => 'back'),
   };
 
   beforeEach(async () => {
     history.pushState({ tabName: '' }, '');
+
+    sharedGraphicalTakeoffSettingsFacade = MockService(SharedGraphicalTakeoffSettingsFacade, {
+      graphicalTakeoffSettings$: of(),
+    });
+
+    userSettingsApi = MockService(UserSettingsApi, {
+      updateUserSettings: jest.fn(),
+    });
+
     await TestBed.configureTestingModule({
       imports: [
         RouterTestingModule,
@@ -114,8 +114,9 @@ describe('SettingsManagementComponent', () => {
         MockComponent(SymbolPointsOverviewComponent),
       ],
       providers: [
-        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: Location, useValue: locationStub },
+        { provide: SharedGraphicalTakeoffSettingsFacade, useValue: sharedGraphicalTakeoffSettingsFacade },
+        { provide: UserSettingsApi, useValue: userSettingsApi },
       ],
     }).compileComponents();
   });
@@ -183,78 +184,71 @@ describe('SettingsManagementComponent', () => {
     it('should call canvasSettings and get data', () => {
       component.canvasSettingsData = settingsData.canvasSettings;
 
-      const stateService = TestBed.inject(StateService);
-      jest.spyOn(stateService, 'userSettings$', 'get').mockReturnValue(of(settingsData));
+      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of(settingsData);
+
+      fixture.detectChanges();
 
       expect(component.canvasSettingsData.showOnCanvas).toBe(true);
     });
 
     it('should call onCanvasSettingsChanged', () => {
       const event = { value: settingsData.canvasSettings };
-      jest.spyOn(stateServiceStub, 'updateUserSettings');
 
       component.onCanvasSettingsChanged(event);
 
-      expect(stateServiceStub.updateUserSettings).toHaveBeenCalled();
+      expect(userSettingsApi.updateUserSettings).toHaveBeenCalled();
     });
 
     it('should call onPolarSettingsChanged', () => {
       const event = { value: settingsData.canvasSettings };
-      jest.spyOn(stateServiceStub, 'updateUserSettings');
 
       component.onPolarSettingsChanged(event);
 
-      expect(stateServiceStub.updateUserSettings).toHaveBeenCalled();
+      expect(userSettingsApi.updateUserSettings).toHaveBeenCalled();
     });
 
     it('should call onCanvasSettingsChanged when no value', () => {
       const event = { value: null };
-      jest.spyOn(stateServiceStub, 'updateUserSettings');
+
       component.onCanvasSettingsChanged(event);
 
-      expect(stateServiceStub.updateUserSettings).toHaveBeenCalled();
+      expect(userSettingsApi.updateUserSettings).toHaveBeenCalled();
     });
 
     it('should call onPolarSettingsChanged when no value', () => {
       const event = { value: null };
-      jest.spyOn(stateServiceStub, 'updateUserSettings');
+
       component.onPolarSettingsChanged(event);
 
-      expect(stateServiceStub.updateUserSettings).toHaveBeenCalled();
+      expect(userSettingsApi.updateUserSettings).toHaveBeenCalled();
     });
 
     it('should call onPerformanceSettingsChanged when no value', () => {
       const event = { value: null };
-      jest.spyOn(stateServiceStub, 'updateUserSettings');
 
       component.onPerformanceSettingsChanged(event);
 
-      expect(stateServiceStub.updateUserSettings).toHaveBeenCalled();
+      expect(userSettingsApi.updateUserSettings).toHaveBeenCalled();
     });
 
     it('should call onPerformanceSettingsChanged', () => {
       const event = { value: { performanceSettings: <any>{} } };
-      jest.spyOn(stateServiceStub, 'updateUserSettings');
 
       component.onPerformanceSettingsChanged(event);
 
-      expect(stateServiceStub.updateUserSettings).toHaveBeenCalled();
+      expect(userSettingsApi.updateUserSettings).toHaveBeenCalled();
     });
 
     it('should call onSaveKeyboardShortcuts when no value', () => {
-      jest.spyOn(stateServiceStub, 'updateUserSettings');
-
       component.onSaveKeyboardShortcuts({ keyboardShortcuts: null });
 
-      expect(stateServiceStub.updateUserSettings).toHaveBeenCalled();
+      expect(userSettingsApi.updateUserSettings).toHaveBeenCalled();
     });
 
     it('should call onSaveKeyboardShortcuts', () => {
-      jest.spyOn(stateServiceStub, 'updateUserSettings');
-
       component.onSaveKeyboardShortcuts({ keyboardShortcuts: <any>{} });
 
-      expect(stateServiceStub.updateUserSettings).toHaveBeenCalled();
+      expect(userSettingsApi.updateUserSettings).toHaveBeenCalled();
     });
   });
 
@@ -334,12 +328,11 @@ describe('SettingsManagementComponent', () => {
 
   describe('onMaximumZoomLevelChanged()', () => {
     it('should update maxZoomLevel on canvas settings', () => {
-      jest.spyOn(stateServiceStub, 'updateUserSettings').mockReturnValue(null);
       const zoomLevel = 12.34;
 
       component.onMaximumZoomLevelChanged(zoomLevel);
 
-      expect(stateServiceStub.updateUserSettings).toHaveBeenCalledWith('canvasSettings', {
+      expect(userSettingsApi.updateUserSettings).toHaveBeenCalledWith('canvasSettings', {
         ...settingsData.canvasSettings,
         maxZoomLevel: zoomLevel,
       });
