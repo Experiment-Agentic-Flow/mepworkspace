@@ -4,10 +4,8 @@ import { select, Store } from '@ngrx/store';
 
 import { EstimateItemsPartialState } from './estimate-items.reducer';
 import { estimateItemsQuery } from './estimate-items.selectors';
-import { SelectEstimateItems, ClearEstimateItemsState, EstimateItemDeleteRequest, SelectEstimateItem } from './estimate-items.actions';
-import { MEPAuditViewEstimateItemDto } from '../../models/dto/estimate-item';
-import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
+import { SelectEstimateItems, ClearEstimateItemsState, SelectEstimateItem } from './estimate-items.actions';
+import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
 
 @Injectable()
 export class EstimateItemsFacade {
@@ -25,7 +23,7 @@ export class EstimateItemsFacade {
     this.store.dispatch(new ClearEstimateItemsState());
   }
 
-  selectEstimateItem(estimateItem: EstimateItem) {
+  selectEstimateItem(estimateItem: EstimateItemModel) {
     this.store.dispatch(new SelectEstimateItem(estimateItem));
   }
 }

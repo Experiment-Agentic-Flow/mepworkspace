@@ -1,5 +1,6 @@
 import { Signal } from '@angular/core';
 import { Observable } from 'rxjs';
+import { SessionToken } from '../../data-access/src/lib/models/session-token.model';
 
 /**
  * `AuthenticateApi` defines mep authenticate state that is part of the libraries public interface
@@ -12,6 +13,7 @@ export abstract class AuthenticateApi {
   abstract hasIdToken$: Observable<boolean>;
   abstract validAuthentication$: Observable<boolean>;
   abstract hasIdToken: Signal<boolean>;
+  abstract sessionToken$: Observable<SessionToken | null>
   
   abstract deleteSession(): void;
   abstract logout(): void;

@@ -18,6 +18,7 @@ import * as SplitWindowDrawingBroadcastActions from './split-window-drawing-broa
 import { SplitWindowDrawingBroadcastEffects } from './split-window-drawing-broadcast.effects';
 import * as SplitWindowDrawingActions from './split-window-drawing.actions';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 describe('SplitWindowDrawingBroadcastEffects', () => {
   let actions$: Observable<Action>;
@@ -475,6 +476,35 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
       expect(actions$).toSatisfyOnFlush(() => {
         expect(broadcastService.publish).toHaveBeenCalledWith(
           SplitWindowDrawingBroadcastActions.broadcastSelectAnnotationByEstimateLineItemId({ selectedLineItemId })
+        );
+      });
+    });
+  });
+
+  describe('updateTakeoffByScaleChange$', () => {
+    it('should publish broadcastUpdateTakeoffByScaleChange via broadcastService', () => {
+      const scaleInfo = {
+        scale: (<any>{ id: 'scaleId' }) as Scale,
+        drawingId: 'drawingId',
+        scaleMultiplier: 1.4,
+      };
+
+      actions$ = hot('a', {
+        a: SplitWindowDrawingActions.updateTakeoffByScaleChange({
+          scale: scaleInfo.scale,
+          drawingId: scaleInfo.drawingId,
+          scaleMultiplier: scaleInfo.scaleMultiplier,
+        }),
+      });
+
+      effects.updateTakeoffByScaleChange$.subscribe();
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffByScaleChange({
+            scale: scaleInfo.scale,
+            drawingId: scaleInfo.drawingId,
+            scaleMultiplier: scaleInfo.scaleMultiplier,
+          })
         );
       });
     });

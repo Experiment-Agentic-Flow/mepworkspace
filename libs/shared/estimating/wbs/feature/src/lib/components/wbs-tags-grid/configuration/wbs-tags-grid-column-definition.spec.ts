@@ -110,6 +110,44 @@ describe('WbsTagsGridColumnDefinition', () => {
       expect(result).toBe(false);
     });
 
+    it('should return false when the tag already exists', () => {
+      wbsFacadeStub.wbsNodes$ = of<WbsNode[]>([
+        { id: '1', treeId: '1', forestId: '1', nodeName: 'tag1' },
+        { id: '2', treeId: '2', forestId: '2', nodeName: 'tag2' },
+        { id: '3', treeId: '3', forestId: '3', nodeName: 'tag3' },
+      ]);
+      wbsFacadeStub.selectedCategory$ = of({
+        id: '1',
+        name: 'name',
+        treeName: 'treeName',
+        forestId: 'forestId',
+        industry: DiscriminatorIndustry.Electrical,
+      });
+      let subject = TestBed.inject(WbsTagsGridColumnDefinition);
+
+      const result = subject.validateUserInputTagAlreadyExists({ value: 'tag1' });
+      expect(result).toBe(false);
+    });
+
+    it('should return false when the tag already exists regardless of case sensitivity', () => {
+      wbsFacadeStub.wbsNodes$ = of<WbsNode[]>([
+      { id: '1', treeId: '1', forestId: '1', nodeName: 'tag1' },
+      { id: '2', treeId: '2', forestId: '2', nodeName: 'tag2' },
+      { id: '3', treeId: '3', forestId: '3', nodeName: 'tag3' },
+      ]);
+      wbsFacadeStub.selectedCategory$ = of({
+      id: '1',
+      name: 'name',
+      treeName: 'treeName',
+      forestId: 'forestId',
+      industry: DiscriminatorIndustry.Electrical,
+      });
+      let subject = TestBed.inject(WbsTagsGridColumnDefinition);
+
+      const result = subject.validateUserInputTagAlreadyExists({ value: 'TaG1' });
+      expect(result).toBe(false);
+    });
+
     it('should return false when the tag already exists and have leading spaces', () => {
       wbsFacadeStub.wbsNodes$ = of<WbsNode[]>([
         { id: '1', treeId: '1', forestId: '1', nodeName: 'tag1' },
