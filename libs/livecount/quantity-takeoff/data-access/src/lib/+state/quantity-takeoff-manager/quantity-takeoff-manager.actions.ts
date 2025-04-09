@@ -45,3 +45,18 @@ export const setDrawingSelected = createAction(
 );
 
 export const clearDrawingSelected = createAction('[Quantity Takeoff] Clear Drawing Selection');
+
+export const loadPsetDefinitions = createAction(
+  '[Quantity Takeoff Manager] Load PSet Definitions',
+  props<{ connectFileIds: string[] }>()
+);
+
+export const loadPsetDefinitionsSuccess = createAction(
+  '[Quantity Takeoff Manager] Load PSet Definitions Success',
+  props<{ psetDefinitions: any }>()
+);
+
+export const loadPsetDefinitionsFailure = createAction(
+  '[Quantity Takeoff Manager] Load PSet Definitions Failure',
+  props<{ error: any }>()
+);

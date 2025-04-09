@@ -278,4 +278,83 @@ describe('QuantityTakeoffService', () => {
     expect(request.request.method).toEqual('PUT');
     expect(request.request.body).toEqual(restoreRequest);
   });
+
+  describe('getPsetDefinitions', () => {
+    it('should make a GET request with comma-separated connectIds as a query parameter', () => {
+      // Arrange
+      const mockConnectIds = ['id1', 'id2', 'id3'];
+      const mockResponse = [
+        {
+          connectFileId: 'id1',
+          pSetDefinitions: [
+            { propertyName: 'Property1', pSetName: 'Set1', propertyType: 'string' },
+            { propertyName: 'Property2', pSetName: 'Set2', propertyType: 'number' }
+          ]
+        }
+      ];
+      
+      // Act
+      let result: any;
+      service.getPsetDefinitions(mockConnectIds).subscribe(response => {
+        result = response;
+      });
+      
+      // Assert
+      const req = TestBed.inject(HttpTestingController).expectOne(
+        `http://quantityTakeoff.service/QuantityTakeoffItem/getPsetDefinitionsByConnectId?connectIds=${mockConnectIds.join(',')}`
+      );
+      expect(req.request.method).toBe('GET');
+      
+      // Complete the request
+      req.flush(mockResponse);
+      
+      // Check result
+      expect(result).toEqual(mockResponse);
+    });
+    
+    it('should handle empty connectIds array', () => {
+      // Arrange
+      const mockConnectIds: string[] = [];
+      const mockResponse = [];
+      
+      // Act
+      let result: any;
+      service.getPsetDefinitions(mockConnectIds).subscribe(response => {
+        result = response;
+      });
+      
+      // Assert
+      const req = TestBed.inject(HttpTestingController).expectOne(
+        `http://quantityTakeoff.service/QuantityTakeoffItem/getPsetDefinitionsByConnectId?connectIds=`
+      );
+      expect(req.request.method).toBe('GET');
+      
+      // Complete the request
+      req.flush(mockResponse);
+      
+      // Check result
+      expect(result).toEqual(mockResponse);
+    });
+    
+    it('should keep string format of connectIds', () => {
+      // Arrange
+      const mockConnectIds = ['123', '456', '789'];
+      const mockResponse = [{ connectFileId: '123', pSetDefinitions: [] }];
+      
+      // Act
+      service.getPsetDefinitions(mockConnectIds).subscribe();
+      
+      // Assert
+      const req = TestBed.inject(HttpTestingController).expectOne(
+        `http://quantityTakeoff.service/QuantityTakeoffItem/getPsetDefinitionsByConnectId?connectIds=${mockConnectIds.join(',')}`
+      );
+      
+      // Verify the URL contains the connectIds as strings, not numbers
+      expect(req.request.urlWithParams).toContain('connectIds=123,456,789');
+      expect(req.request.urlWithParams).not.toContain('connectIds=[123,456,789]');
+      
+      // Complete the request
+      req.flush(mockResponse);
+    });
+  });
 });
