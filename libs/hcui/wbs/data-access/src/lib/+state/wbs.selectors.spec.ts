@@ -1,10 +1,10 @@
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { Tier, WbsNode } from '@hcworkspace/hcui/wbs/model';
+import { SortingService } from '@hcworkspace/shared/utilities/sorting';
+import { WbsTreeResponse } from '../models/wbsTreeResponse';
 import { WbsReferenceData } from './../models/wbsReferenceData';
 import { WbsState } from './wbs.reducer';
 import { wbsQuery } from './wbs.selectors';
-import { WbsTreeResponse } from '../models/wbsTreeResponse';
-import { SortingService } from '@hcworkspace/shared/utilities/sorting';
 
 describe('Wbs Selectors', () => {
   let storeState: {
@@ -49,8 +49,8 @@ describe('Wbs Selectors', () => {
         customerForest: 'customer_forest',
         customerTrees: [],
         nodesLoaded: true,
-        selectedNodesExtended: [],
-        selectedTagsForMultipleDuplicate: [],
+        suggestedTags: [],
+        selectedTags: [],
         additionalTreesToCreate: [],
         isWbsUpdateInProgress: false,
         defaultNodeCopies: [<any>{ id: '2', nodeName: 'defaultTestNode', deleted: true }],
@@ -219,13 +219,13 @@ describe('Wbs Selectors', () => {
     expect(result).toEqual(true);
   });
 
-  it('getSelectedNodesExtended should return if the nodes are loaded', () => {
-    const result = wbsQuery.getSelectedNodesExtended(storeState);
+  it('getSuggestedTags should return if the nodes are loaded', () => {
+    const result = wbsQuery.getSuggestedTags(storeState);
     expect(result).toEqual([]);
   });
 
-  it('selectedTagsForMultipleDuplicate should return if the nodes are loaded', () => {
-    const result = wbsQuery.getSelectedTagsForMultipleDuplicate(storeState);
+  it('selectedTags should return if the nodes are loaded', () => {
+    const result = wbsQuery.getSelectedTags(storeState);
     expect(result).toEqual([]);
   });
 

@@ -12,13 +12,10 @@ import {
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesState, initialState as defaultInitialState, reducer } from './assemblies.reducer';
-import { ASSEMBLY_CATEGORIES } from '../util/constants';
+import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 describe('Assemblies Reducer', () => {
   let initialState: AssembliesState;
-  const mockCategories: ListCategories = {
-    rootIdentifier: 'dummyRootIdentifier',
-  };
 
   beforeEach(() => {
     initialState = {
@@ -34,6 +31,7 @@ describe('Assemblies Reducer', () => {
       assemblies: [],
       assembliesLoaded: false,
       splitterConfigurations: [],
+      showOrderedContent: false,
     };
   });
 
@@ -62,7 +60,7 @@ describe('Assemblies Reducer', () => {
       const loadAssemblyItemsSuccessAction = AssembliesActions.loadAssemblyItemsSuccess({
         assemblyId: 'id',
         items: assemblyItems,
-        assemblyCategory: ASSEMBLY_CATEGORIES.DESIGNATION,
+        assemblyCategory: AssemblyCategory.Designation,
       });
 
       const newState = reducer(initialState, loadAssemblyItemsSuccessAction);
@@ -100,7 +98,7 @@ describe('Assemblies Reducer', () => {
   });
 
   describe('addSearchItemSuccess', () => {
-    it('should a new AssemblyItemUi to state', () => {
+    it('should add a new AssemblyItemUi to state and set isSpinnerVisible to false', () => {
       const newAssemblyItem: AssemblyItemUi = {
         id: '1',
         itemDescription: 'Item 1',
@@ -121,12 +119,14 @@ describe('Assemblies Reducer', () => {
         color: 'color',
         material: 'material',
         finish: 'finish',
+        isQuotedItem: false,
       };
       const action = AssembliesActions.addSearchItemSuccess({ assemblyItem: newAssemblyItem });
       const newState = reducer(initialState, action);
 
       expect(newState).toEqual({
         ...initialState,
+        isSpinnerVisible: false,
         assemblyItems: [
           {
             id: '1',
@@ -148,6 +148,7 @@ describe('Assemblies Reducer', () => {
             color: 'color',
             material: 'material',
             finish: 'finish',
+            isQuotedItem: false,
           },
         ],
       });
@@ -155,7 +156,7 @@ describe('Assemblies Reducer', () => {
   });
 
   describe('addSearchedAssemblyItemsSuccess', () => {
-    it('should add an array of new AssemblyItemUi items to state', () => {
+    it('should add an array of new AssemblyItemUi items to state and set isSpinnerVisible to false', () => {
       const newAssemblyItems: any = [{id: '1',  itemDescription: 'Item 1'}, {id: '2',  itemDescription: 'Item 2'}]
       const action = AssembliesActions.addSearchedAssemblyItemsSuccess({ assemblyItems: newAssemblyItems });
       const newState = reducer(initialState, action);
@@ -163,6 +164,7 @@ describe('Assemblies Reducer', () => {
       expect(newState).toEqual({
         ...initialState,
         assemblyItems: [ {id: '1',  itemDescription: 'Item 1'}, {id: '2',  itemDescription: 'Item 2'} ],
+        isSpinnerVisible: false,
       });
     });
   });
@@ -190,6 +192,7 @@ describe('Assemblies Reducer', () => {
           color: 'color',
           material: 'material',
           finish: 'finish',
+          isQuotedItem: false,
         },
         {
           id: '2',
@@ -211,6 +214,7 @@ describe('Assemblies Reducer', () => {
           color: 'color',
           material: 'material',
           finish: 'finish',
+          isQuotedItem: false,
         },
       ];
       const action = AssembliesActions.addAssemblyItems({ assemblyItems: newAssemblyItems });
@@ -254,6 +258,7 @@ describe('Assemblies Reducer', () => {
           color: 'color',
           material: 'material',
           finish: 'finish',
+          isQuotedItem: false,
         },
         {
           id: '456',
@@ -275,6 +280,7 @@ describe('Assemblies Reducer', () => {
           color: 'color',
           material: 'material',
           finish: 'finish',
+          isQuotedItem: false,
         },
       ];
       initialState.assemblyItems = assemblyItems;
@@ -315,25 +321,20 @@ describe('Assemblies Reducer', () => {
     });
   });
 
-  describe('saveAssembly', () => {
-    it('should set isSpinnerVisible on true', () => {
-      const expectedItem = true;
+  [
+    'saveAssembly',
+    'saveNewAssembly',
+    'addSearchedAssemblyItems',
+    'addSearchItem'
+  ].forEach((action) => {
+    describe(action, () => {
+      it('should set isSpinnerVisible on true', () => {
+        const expectedItem = true;
+        const selectAssemblyAction = AssembliesActions.saveAssembly({ name: 'name', assemblyItems: [], assemblyCategory: AssemblyCategory.Assembly });
 
-      const selectAssemblyAction = AssembliesActions.saveAssembly({ name: 'name', assemblyItems: [] });
-
-      const newState = reducer(initialState, selectAssemblyAction);
-      expect(newState).toEqual({ ...initialState, isSpinnerVisible: expectedItem });
-    });
-  });
-
-  describe('saveNewAssembly', () => {
-    it('should set isSpinnerVisible on true', () => {
-      const expectedItem = true;
-
-      const selectAssemblyAction = AssembliesActions.saveNewAssembly({ name: 'name', assemblyCategory: '', assemblyItems: [] });
-
-      const newState = reducer(initialState, selectAssemblyAction);
-      expect(newState).toEqual({ ...initialState, isSpinnerVisible: expectedItem });
+        const newState = reducer(initialState, selectAssemblyAction);
+        expect(newState).toEqual({ ...initialState, isSpinnerVisible: expectedItem });
+      });
     });
   });
 
@@ -376,6 +377,7 @@ describe('Assemblies Reducer', () => {
       const state = Object.freeze({ ...initialState });
       const selectAssemblyAction = AssembliesActions.deleteAssemblyItem({
         id: '456',
+        assemblyCategory: AssemblyCategory.Designation,
       });
 
       const newState = reducer(state, selectAssemblyAction);
@@ -415,6 +417,7 @@ describe('Assemblies Reducer', () => {
           color: 'color',
           material: 'material',
           finish: 'finish',
+          isQuotedItem: false,
         },
       ];
 
@@ -423,6 +426,7 @@ describe('Assemblies Reducer', () => {
         quantity: 12.34,
         frequency: 1.23,
         calculationBase: CalculationBaseType.Length,
+        isQuotedItem: true
       };
 
       const expectedAssemblyItem: AssemblyItemUi = {
@@ -431,6 +435,7 @@ describe('Assemblies Reducer', () => {
         frequency: assemblyUpdate.frequency,
         calculationBase: assemblyUpdate.calculationBase,
         sanitizedProps: {},
+        isQuotedItem: true
       };
 
       const expectedAssemblyItems = [expectedAssemblyItem];
@@ -472,6 +477,7 @@ describe('Assemblies Reducer', () => {
           color: 'color',
           material: 'material',
           finish: 'finish',
+          isQuotedItem: false,
         },
       ];
 
@@ -485,6 +491,7 @@ describe('Assemblies Reducer', () => {
           quantity: 'NULL',
           calculationBase: null,
         },
+        isQuotedItem: false
       };
 
       const expectedAssemblyItem: AssemblyItemUi = {
@@ -529,6 +536,7 @@ describe('Assemblies Reducer', () => {
           color: 'color',
           material: 'material',
           finish: 'finish',
+          isQuotedItem: false,
         },
       ];
 
@@ -537,6 +545,7 @@ describe('Assemblies Reducer', () => {
         quantity: 12.34,
         frequency: 1.23,
         calculationBase: CalculationBaseType.Absolute,
+        isQuotedItem: false,
       };
 
       const expectedAssemblyItems = [...assemblyItems];
@@ -555,7 +564,7 @@ describe('Assemblies Reducer', () => {
   describe('loadAssemblyItems', () => {
     it('should load empty assembly items ', () => {
       const state = Object.freeze({ ...initialState });
-      const action = AssembliesActions.loadAssemblyItems({ selectedAssemblyId: '', assemblyCategory: ASSEMBLY_CATEGORIES.DESIGNATION });
+      const action = AssembliesActions.loadAssemblyItems({ selectedAssemblyId: '', assemblyCategory: AssemblyCategory.Designation });
       const newState = reducer(initialState, action);
 
       expect(newState).toEqual({
@@ -684,14 +693,12 @@ describe('Assemblies Reducer', () => {
     it('should set isSpinnerVisible to true', () => {
       initialState.isSpinnerVisible = false;
       const state = Object.freeze({ ...initialState });
-      const replaceAssemblyRequest = {
-        description: 'description',
-        listId: 'listId',
-      };
 
       const action = AssembliesActions.moveAssembly({
         assemblyId: '1',
-        moveRequest: replaceAssemblyRequest,
+        lowerBoundId: '2',
+        upperBoundId: '3',
+        destinationListId: '4',
       });
       const newState = reducer(state, action);
 
@@ -702,11 +709,11 @@ describe('Assemblies Reducer', () => {
     });
   });
 
-  describe('moveAssemblySuccess', () => {
+  describe('moveAssemblyToDifferentListSuccess', () => {
     it('should set isSpinnerVisible to false', () => {
       initialState.isSpinnerVisible = true;
       const state = Object.freeze({ ...initialState });
-      const action = AssembliesActions.moveAssemblySuccess({ assemblyId: '11' });
+      const action = AssembliesActions.moveAssemblyToDifferentListSuccess({ assemblyId: '11' });
       const newState = reducer(state, action);
 
       expect(newState.isSpinnerVisible).toBe(false);
@@ -715,7 +722,7 @@ describe('Assemblies Reducer', () => {
     it('should set selectedAssembly to null,', () => {
       initialState.selectedAssembly = { id: '1' } as Assembly;
       const state = Object.freeze({ ...initialState });
-      const action = AssembliesActions.moveAssemblySuccess({ assemblyId: '11' });
+      const action = AssembliesActions.moveAssemblyToDifferentListSuccess({ assemblyId: '11' });
       const newState = reducer(state, action);
 
       expect(newState.selectedAssembly).toBeNull();
@@ -732,7 +739,7 @@ describe('Assemblies Reducer', () => {
       const state = Object.freeze({ ...initialState });
       const expectedAssemblies = [{ id: '2345', description: 'Pipe Assembly' }] as Assembly[];
 
-      const action = AssembliesActions.moveAssemblySuccess({ assemblyId: '11' });
+      const action = AssembliesActions.moveAssemblyToDifferentListSuccess({ assemblyId: '11' });
       const newState = reducer(state, action);
 
       expect(newState.selectedAssembly).toBeNull();
@@ -740,8 +747,22 @@ describe('Assemblies Reducer', () => {
     });
   });
 
+  describe('moveAssemblySuccess', () => {
+    it('should set isSpinnerVisible to false', () => {
+      initialState.isSpinnerVisible = true;
+      const state = Object.freeze({ ...initialState });
+      const action = AssembliesActions.moveAssemblySuccess();
+      const newState = reducer(state, action);
+
+      expect(newState).toEqual({
+        ...state,
+        isSpinnerVisible: false,
+      });
+    });
+  });
+
   describe('moveAssemblyFailure', () => {
-    it('should set isSpinnerVisible to false and selectedAssembly to null', () => {
+    it('should set isSpinnerVisible to false', () => {
       initialState.isSpinnerVisible = true;
       const state = Object.freeze({ ...initialState });
       const action = AssembliesActions.moveAssemblyFailure();
@@ -848,7 +869,7 @@ describe('Assemblies Reducer', () => {
       initialState.isSpinnerVisible = false;
       const state = Object.freeze({ ...initialState });
 
-      const deleteAssemblyAction = AssembliesActions.deleteAssembly({ assemblyId: '123', assemblyCategory: ASSEMBLY_CATEGORIES.ASSEMBLY });
+      const deleteAssemblyAction = AssembliesActions.deleteAssembly({ assemblyId: '123', assemblyCategory: AssemblyCategory.Assembly });
 
       const newState = reducer(state, deleteAssemblyAction);
       expect(newState).toEqual({
@@ -1044,6 +1065,18 @@ describe('Assemblies Reducer', () => {
         expect(newState).toEqual({
           ...state,
           splitterConfigurations: expanded,
+        });
+      });
+    });
+
+    describe('showOrderedContent', () => {
+      it('should set showOrderedContent to true', () => {
+        const state = Object.freeze({ ...initialState });
+
+        const newState = reducer(state, AssembliesActions.showOrderedContent());
+        expect(newState).toEqual({
+          ...state,
+          showOrderedContent: true,
         });
       });
     });

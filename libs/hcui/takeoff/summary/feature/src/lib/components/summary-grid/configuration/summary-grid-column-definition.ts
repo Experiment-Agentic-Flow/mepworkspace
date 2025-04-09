@@ -223,6 +223,7 @@ export class SummaryGridColumnDefinition implements OnDestroy {
       validationRules: [
         createRangeRule({
           min: 0.0,
+          max: 10.0,
           message: this.translocoService.translate('summary.discountMultiplierGreater'),
         }),
       ],

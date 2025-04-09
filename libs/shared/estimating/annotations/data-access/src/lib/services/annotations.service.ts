@@ -11,7 +11,7 @@ import {
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { ANNOTATIONS_BASE_URI } from '@hcworkspace/shared/estimating/annotations/tokens';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
-import { firstValueFrom, Observable } from 'rxjs';
+import { Observable } from 'rxjs';
 import { tap } from 'rxjs/operators';
 
 @Injectable({
@@ -35,10 +35,6 @@ export class AnnotationsService {
       annotationGroup,
       viewport,
     });
-  }
-
-  saveNonTakeoffAnnotationGroup(annotationGroup: AnnotationGroup) {
-    return this.httpClient.post(this.annotationsBaseUri + '/annotations/nontakeoffannotations', annotationGroup);
   }
 
   saveAnnotationGroups(annotationGroupSaveObjectRequests: AnnotationGroupSaveObjectRequest[]) {
@@ -149,11 +145,5 @@ export class AnnotationsService {
     return this.httpClient.delete(`${this.annotationsBaseUri}/annotations/line-items`, {
       body: itemIds,
     });
-  }
-
-  getDrawingIdsByTakeoffIds(takeoffIds: string[]): Promise<string[]> {
-    return firstValueFrom(
-      this.httpClient.post<string[]>(`${this.annotationsBaseUri}/annotations/drawingidsbytakeoffids`, takeoffIds)
-    );
   }
 }

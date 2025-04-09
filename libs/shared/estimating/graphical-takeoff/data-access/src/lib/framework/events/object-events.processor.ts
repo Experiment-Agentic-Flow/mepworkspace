@@ -105,6 +105,7 @@ export class ObjectEventsProcessor {
       case AnnotationGroupType.autoCountTakeoff:
       case AnnotationGroupType.lineHighlighter:
       case AnnotationGroupType.freehandHighlighter:
+      case AnnotationGroupType.pen:
       case AnnotationGroupType.arrow: {
         Selector.getObjectGroup(object.groupId).forEach((objToSave) => {
           objectsToSave.add(objToSave);
@@ -542,6 +543,11 @@ export class ObjectEventsProcessor {
     if (object.type === MiscFabricType.polygonCircle && object.groupType === MiscFabricType.polygonCircle) {
       this.calculate.setAndRenderPolygonArea(object.polygon);
       this.calculate.setAndRenderPolygonPerimeter(object.polygon);
+    }
+
+    if (object.groupType === AnnotationGroupType.linkedView) {
+      object.resizeToScale();
+      object.linkedView.linkedViewUseRadius = true;
     }
   }
 

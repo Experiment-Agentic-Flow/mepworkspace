@@ -1,8 +1,5 @@
-import { WbsItemDto } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { CostDto, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { ElementRef } from '@angular/core';
+import { BrowserListItem, ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Guid } from 'guid-typescript';
-import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { TextInputLogic } from 'libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic';
 import { cloneDeep } from 'lodash';
@@ -15,284 +12,10 @@ import {
 } from 'libs/ecui/shared/estimates/feature/src/lib/data/EstimateItem';
 import { CostItem } from 'libs/ecui/shared/estimates/feature/src/lib/data/CostItem';
 
-
+// NOTE:
 // The name for this file, estimate-model.ts, is confusing.  
-// These classes were created for the "Add Items and Assemblies to an Estimate" component, but 
+// These classes were created for the "Add Items and Assemblies to an Estimate" component 
 
-
-// this is an item  that lives in the left panel of the Add Items To Estimate browser dialog and it
-// contains a WbsItem
-
-export class BrowserListWbsItem {
-  static wbsItemTitleSeparator = " - ";
-
-  public static compare(wbsItem1: { code: string; name: string }, wbsItem2: { code: string; name: string }): number {
-    return FieldUtils.compareCodeAndName(wbsItem1, wbsItem2);
-  }
-
-  wbsItemDto: WbsItemDto;
-
-  constructor(init?: WbsItemDto) {
-
-    if (init) {
-      this.wbsItemDto = init;
-    } else {
-      this.wbsItemDto = new WbsItemDto();
-    }
-  }
-
-  get code(): string { 
-    return this.wbsItemDto.code;
-  }
-  get name(): string { 
-    return this.wbsItemDto.name;
-  }
-  get id(): string { 
-    return this.wbsItemDto.id;
-  }
-  get parentWorkBreakDownId(): string { 
-    return this.wbsItemDto.parentWorkBreakDownId;
-  }
-  get workBreakDownTypeId(): string { 
-    return this.wbsItemDto.workBreakDownTypeId;
-  }
-  
-  //
-  // I would prefer to not have these, but there are unit test that expect these
-  //
-  set code(value: string) { 
-    this.wbsItemDto.code = value;
-  }
-  set name(value: string) { 
-    this.wbsItemDto.name = value;
-  }
-  set id(value: string) { 
-    this.wbsItemDto.id = value;
-  }
-  set parentWorkBreakDownId(value: string) { 
-    this.wbsItemDto.parentWorkBreakDownId = value;
-  }
-  set workBreakDownTypeId(value: string) { 
-    this.wbsItemDto.workBreakDownTypeId = value;
-  }
-
-  get title(): string {
-    let title = "";
-
-    const code = this.code?.trim();
-    if (code) {
-      title = code;
-    }
-
-    const name = this.name?.trim();
-    if (name) {
-      if (title) {
-        title += BrowserListWbsItem.wbsItemTitleSeparator;
-      }
-
-      title += name;
-    }
-
-    return title;
-  }
-
-  levelNumber: number;
-  isExpanded = false;
-  private _isSelected = false;
-  get isSelected(): boolean {
-    return this._isSelected;
-  }
-
-  set isSelected(value: boolean) {
-    this._isSelected = value;
-  }
-
-  children: BrowserListWbsItem[] = [];
-}
-
-// this is an item that lives in the center panel of the Add Items To Estimate browser dialog - it
-// contains a cost library assembly or a cost library item
-
-export class BrowserListItem {
-  constructor() {
-  }
-
-  protected dto: ItemDto | AssemblyDto | WbsItemDto = {} as ItemDto;
-
-  isItem: boolean = true;
-  isAssembly: boolean = false;
-  isWbsItemHeader: boolean = false; // an item or assembly row that has wbs data in it (i.e. group header rows in the item/assembly list)
-  costLibraryId = '';
-
-  divElement: ElementRef;
-  isRowSelected = false;
-  costCenterId = '';
-
-  static createFromWbsItemDto(wbsItemDto: WbsItemDto): BrowserListItem {
-    const estimateTakeoffItem = new BrowserListItem();
-
-    estimateTakeoffItem.dto = wbsItemDto;
-
-    estimateTakeoffItem.isItem = false;
-    estimateTakeoffItem.isAssembly = false;
-    estimateTakeoffItem.isWbsItemHeader = true;
-  
-    return estimateTakeoffItem;
-  }
-
-  static createFromItemDto(itemDto: ItemDto, costCenterId: string): BrowserListItem {
-    const estimateTakeoffItem = new BrowserListItem();
-    if (itemDto)
-      estimateTakeoffItem.dto = itemDto;
-
-    estimateTakeoffItem.costCenterId = costCenterId;
-
-    estimateTakeoffItem.isItem = true;
-    estimateTakeoffItem.isAssembly = false;
-    estimateTakeoffItem.isWbsItemHeader = false;
-
-    return estimateTakeoffItem;
-  }
-
-  static createFromAssemblyDto(assemblyDto: AssemblyDto, costCenterId: string): BrowserListItem {
-    const estimateTakeoffItem = new BrowserListItem();
-    if (assemblyDto)
-      estimateTakeoffItem.dto = assemblyDto;
-      
-    estimateTakeoffItem.costCenterId = costCenterId;
-
-    estimateTakeoffItem.isItem = false;
-    estimateTakeoffItem.isAssembly = true;
-    estimateTakeoffItem.isWbsItemHeader = false;
-
-    return estimateTakeoffItem;
-  }
-
-  toAddEstimateTakeoffItem(): AddEstimateTakeoffItem {
-    const item = new AddEstimateTakeoffItem();
-    Object.assign(item, this);
-    return item; 
-  }
-
-  get description(): string {
-    let description = "";
-    if (this.isItem) {
-      description = (this.dto as ItemDto).description ?? "";
-    } else if (this.isAssembly) {
-      description = (this.dto as AssemblyDto).description ?? "";
-    } else if (this.isWbsItemHeader) {
-      const dto = this.dto as WbsItemDto;
-      description = dto.code ? (dto.code + " - " + dto.name) : dto.name;
-    }
-
-    return description;
-  }
-
-  set description(value: string) {
-    if (this.isItem) {
-      (this.dto as ItemDto).description = value;
-    } else if (this.isAssembly) {
-      (this.dto as AssemblyDto).description = value;
-    }     
-  }
-
-  get unit(): string {
-    let value: string;
-
-    if (this.isItem) 
-      value = ((this.dto) as ItemDto).takeoffUnit;
-    else if (this.isAssembly) 
-      value = ((this.dto) as AssemblyDto).unit;
-    else if (this.isWbsItemHeader)
-      value = "";
-
-    return value ?? "";
-  }
-
-  get partNumber(): string {
-    let value: string;
-
-    if (this.isItem) 
-      value = ((this.dto) as ItemDto).partNumber;
-    else if (this.isAssembly) 
-      value = ((this.dto) as AssemblyDto).partNumber;
-    
-    return value ?? "";
-  }
-
-  get id(): string {
-    return this.dto.id ?? "";
-  }
-
-  set id(value: string) {
-    this.dto.id = value;
-  }
-
-  get code(): string {
-    let value: string;
-    if (this.isItem)
-      value = (this.dto as ItemDto).code;
-    else if (this.isAssembly)
-      value = (this.dto as AssemblyDto).code;  
-    else if (this.isWbsItemHeader)
-      value = " ";
-
-    return value ?? ""; 
-  }
-
-  set code(value: string) {
-    if (this.isItem)
-      (this.dto as ItemDto).code = value;
-    else if (this.isAssembly)
-      (this.dto as AssemblyDto).code = value;  
-  }
-  
-  get keyFieldDisplayValue(): string {
-    let value = "";
-    // if we someday support compound keys, add code here
-    value += this.dto.code ?? "";
-
-    return value;
-   }
-
-  get descValue(): string {
-    let value = "";
-
-    value += this.description;
-
-    return value;
-  }
-
-  get workBreakDownIds(): { [wbsTypeCode: string]: string } {
-    let value: { [wbsTypeCode: string]: string };
-
-    if (this.isItem)
-      value = (this.dto as ItemDto).workBreakDownIds;
-    else if (this.isAssembly)
-      value = (this.dto as AssemblyDto).workBreakDownIds;  
-
-    return value ?? {};
-  }
-
-  set workBreakDownIds(value: { [wbsTypeCode: string]: string }) {
-    if (this.isItem)
-      (this.dto as ItemDto).workBreakDownIds = value;
-    else if (this.isAssembly)
-      (this.dto as AssemblyDto).workBreakDownIds = value;  
-  }
-
-  get costs(): { [costTypeCode: string]: CostDto } {
-    if (this.isItem)
-      return (this.dto as ItemDto).costs ?? {};
-    
-    return {};
-  }
-
-  set costs(value: { [costTypeCode: string]: CostDto }) {
-    if (this.isItem)
-      (this.dto as ItemDto).costs = value;
-  }
-}
 
 // this is an item that lives in the upper right panel of the Add Items To Estimate browser dialog - it
 // is contains cost library assembly or a cost library item with the ability to change the description
@@ -307,6 +30,10 @@ export class AddEstimateTakeoffItem extends BrowserListItem {
   assemblyMembersResolved: ItemDto[] = [];
   descriptionLogic: TextInputLogic;
   onEditDesc = false;
+
+  loadFromBrowserListItem(browserListItem: BrowserListItem) {
+    Object.assign(this, browserListItem);
+  }
 
   toEstimateItem(estimate: Estimate): EstimateItem {
     let estimateItem: EstimateItem;
@@ -420,7 +147,8 @@ export class AddEstimateTakeoffItem extends BrowserListItem {
     costLibraryId: string,
     costLibraryItemLookup: (id: string, itemGotDeleted?: boolean) => ItemDto
   ): AddEstimateTakeoffItem {
-    let takeoffItem = browserListItem.toAddEstimateTakeoffItem();
+    let takeoffItem = new AddEstimateTakeoffItem();
+    takeoffItem.loadFromBrowserListItem(browserListItem);
 
     //deep clone the Takeoff item
     let estimateTakeoffItem = cloneDeep(takeoffItem);

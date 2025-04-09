@@ -17,7 +17,6 @@ export const environment: IEnvironment = {
   jobContentUrl: 'https://cloud.api.trimble.com/estimation-mep/fileuploads/v1',
   modelItemUrl: 'https://cloud.api.trimble.com/supplychain/modellineitem/v1',
   licenseFeatures: [{ coreFeature: 'FEA-MEP-CORE', licenseType: LicenseType.EmsNamed }],
-  loggerURI: '',
   logoutUrl: 'https://id.trimble.com/oauth/logout',
   logRocketKey: 'nrtgow/supplier-xchange',
   productId: '',
@@ -26,7 +25,6 @@ export const environment: IEnvironment = {
   region: 'EU',
   // eslint-disable-next-line @typescript-eslint/naming-convention
   regionLocales: <LocalesRecord>{ US: 'en-US', CA: 'en-US', UK: 'en-GB' },
-  showToasts: false,
   termsCommonTag: 'MEP-COMMON',
   tpaasUrl: '',
   type: 'prod',

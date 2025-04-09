@@ -1,6 +1,5 @@
 import {
     SnackbarService,
-    SpreadsheetRowCellCommandNames,
     ViewState,
     ModalAdapter,
     SnackbarEntryMessageType,
@@ -22,11 +21,12 @@ import {
 import { ViewInfoKeys } from '@hcworkspace/ecui/ui-common';
 import { ViewRow, ViewGroupRow, ViewGroupEndRow } from '@hcworkspace/ecui/ui-common';
 import { CommandState, ViewRec } from '@hcworkspace/ecui/ui-common';
+import { ToolbarHelper } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import {
   SpreadsheetClipboard,
   SpreadsheetClipboardCell,
   SpreadsheetClipboardRow,
-} from 'libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet-clipboard/spreadsheet-clipboard';
+} from '@hcworkspace/ecui/ui-common';
 import { EstimatingEntity } from '../../../data/TwineRec';
 import { CostItem } from '../../../data/CostItem';
 import {
@@ -39,10 +39,10 @@ import { EstimateViewRecManager } from '../../../data/EstimateViewRecManager';
 import { Estimate } from '../../../data/Estimate';
 import { EstimateDataSource } from '../../../data/EstimateDataSource';
 import { TranslocoService } from '@ngneat/transloco';
-import { ToolbarHelper } from '../helpers/ToolbarHelper';
 import { RowCellCommandExecuter } from './rowcell-command-executer';
 import { CostCategory } from "@hcworkspace/ecui/shared/cost-library/data-access";
 import { LabEqRateTable } from "libs/ecui/shared/labor-equip-databases/feature/src/lib/containers/labeqratetable/labeqratetable-viewrec-manager";
+import { SpreadsheetRowCellCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 
 export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellCommandExecuter {
   private readonly _modalAdapters: ModalAdapter[];
@@ -521,7 +521,6 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
     return canCopy;
   }
 
-  // tslint:disable-next-line: member-ordering
   private static addItemToList(item: EstimateItem, list: EstimateItem[], estimate: Estimate, isRowCut = false) {
     if (!isRowCut) {
       item.id = estimate.getNewRecordId();
@@ -836,7 +835,6 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
     return false;
   }
 
-  // tslint:disable-next-line: member-ordering
   public allowPasteToCell(
     value: string | number | boolean | Date | object,
     entity: EstimatingEntity,
@@ -934,7 +932,6 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
   }
 
 
-  // tslint:disable-next-line: member-ordering
   public fieldNameIsUnit(entity: EstimatingEntity, fieldName: string): boolean {
     let unitField = false;
     if (entity instanceof EstimateItem) {
@@ -949,7 +946,6 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
     return unitField;
   }
 
-  // tslint:disable-next-line: member-ordering
   // public fieldNameIsTaxable(entity: EstimatingEntity, fieldName: string): boolean {
   //     let taxableField = false;
   //     if (entity instanceof EstimateItem) {
@@ -961,7 +957,6 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
   //     return taxableField;
   // }
 
-  // tslint:disable-next-line: member-ordering
   canPasteEntity(entity: EstimatingEntity, viewRecTypeId: string): boolean {
     if (!(entity instanceof EstimatingEntity) || viewRecTypeId !== entity.typeId)
         return false;
@@ -1261,7 +1256,6 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
 
               let colIndex = 0;
               for (let ix = 0; ix < viewState.columns.length; ++ix) {
-                // tslint:disable-next-line: triple-equals
                 if (viewState.columns[ix].fieldName == EstimateItem.nameof('takeoffQuantity')) {
                   colIndex = ix;
                   break;
@@ -1297,7 +1291,6 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
 
     // Must be Takeoff view
     const viewInfo = this.viewState.getViewInfo();
-    // tslint:disable-next-line: triple-equals
     if (viewInfo.key != ViewInfoKeys.Takeoff) {
       return false;
     }
@@ -1329,7 +1322,6 @@ export class EstimateItemsSpreadsheetRowCellCommandExecuter extends RowCellComma
   }
 
   // Factored out so that it doesn't depend on VS and ClipB
-  // tslint:disable-next-line: member-ordering
   public doQueryClipboardPasteInsert(clipRows: SpreadsheetClipboardRow[], rows: ViewRow[]): boolean {
     const clipboardEstimateItems = clipRows.map((row) => row.entity as EstimateItem);
     const firstClipboardEstimateItemHeaderId = clipboardEstimateItems[0].assemblyHeaderId;

@@ -132,12 +132,18 @@ describe('TakeoffAuditTrailAssemblyDetailGridComponent ', () => {
 
     describe('grid options', () => {
       it(`should set the gridoptions and call createGridOptions `, () => {
-        takeoffAuditTrailAssemblyDetailGridConfig.options = { columns: [], width: 100, height: 100 };
+        takeoffAuditTrailAssemblyDetailGridConfig.options = { 
+          columns: [], 
+          width: 100, 
+          height: 100, 
+          selection: {showRowSelector : true} 
+        };
         initComponent();
         component.gridOptions = null;
         component.ngOnInit();
   
         expect(component.gridOptions.editing.mode).toEqual('cell');  
+        expect(component.gridOptions.selection.showRowSelector).toEqual(false);
       });
     });
    

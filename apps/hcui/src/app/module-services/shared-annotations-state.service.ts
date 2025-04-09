@@ -18,7 +18,6 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { Observable, combineLatest, of } from 'rxjs';
 import { map } from 'rxjs/operators';
-import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
@@ -34,7 +33,6 @@ export class SharedAnnotationStateService extends StateService {
   featureFlagData$: Observable<FeatureToggleData>;
   addCanvasCommand$: Observable<any>;
   currentDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
-  enableAddersElevation$: Observable<boolean>;
   featureShowSourceName$: Observable<boolean>;
   canvasSettings$: Observable<CanvasSettings>;
   canvasSettings: Signal<CanvasSettings>;
@@ -81,10 +79,6 @@ export class SharedAnnotationStateService extends StateService {
     this.activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
     this.currentAdderOrElevationValue$ = this.annotationsFacade.currentAdderOrElevationValue$;
 
-    const environmentFeatures = environment.features;
-    this.enableAddersElevation$ = this.featureFlagsApi.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation)
-    );
     this.featureShowSourceName$ = this.featureFlagsApi.featureFlagData$.pipe(
       map((data) => data.TruEst_DEV_ShowSourceName)
     );

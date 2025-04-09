@@ -2,34 +2,22 @@ import { SimpleChange } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
-import { UserAppDataViewModel } from '@hcworkspace/ecui/shared/components';
-import {
-  KeyboardEventKey,
-  MoreKeys,
-  StateService,
-  UiCommonModule,
-  ViewInfo,
-  ViewInfoKeys,
-  ViewInfoOperations,
-  ViewInfoType,
-  ViewOperationData,
-} from '@hcworkspace/ecui/ui-common';
+import { UserAppDataViewModel } from '@hcworkspace/ecui/ui-common-model';
+import { KeyboardEventKey } from '../common/keyboard';
+import { MoreKeys } from '../more-menu/more-menu.component';
+import { StateService } from '../../application-services/state.service';
+import { UiCommonModule } from '../../ui-common.module';
+import { ViewInfo, ViewInfoKeys, ViewInfoOperations, ViewInfoType } from '../../view/view-info';
+import { ViewOperationData } from '../../view/view-info';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { TestHelper } from '../../test-helper';
 import { of } from 'rxjs';
 import { ViewItem, ViewManagerComponent, ViewSection } from './view-manager.component';
-// TODO: Uncomment if really used
-//import { FormulaRepository, FormulaService } from '@hcworkspace/ecui/shared/formulas/data-access';
-//import { FormulasModule } from '@hcworkspace/ecui/shared/formulas/feature';
 
 describe(ViewManagerComponent.name, () => {
   let component: ViewManagerComponent;
   let fixture: ComponentFixture<ViewManagerComponent>;
-  const featureToggleData: any = {
-    Twine_Estimate: true,
-    Twine_WIP: true,
-  };
 
   const stateServiceStub = <any>{
     get userSettings$() {
@@ -37,25 +25,6 @@ describe(ViewManagerComponent.name, () => {
     },
     saveUserSettings: (value: any) => {},
   };
-
-  /*const formulaRepositoryStub = <any>{
-    getFormulas() { return of([new FormulaDto()]); },
-    getById(id: string) { return of(new FormulaDto()); }
-  };
-
-  const formulaServiceStub = <any>{
-    getFormulas() { return of([new FormulaDto()]); },
-    getById(id: string) { return of(new FormulaDto()); }
-  };*/
-
-  // const featureFacadeStub = {
-  //   get featureFlagData$() {
-  //     return of(featureToggleData);
-  //   },
-  //   get featureFlagsAcquired$() {
-  //     return of(true);
-  //   }
-  // };
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -71,14 +40,10 @@ describe(ViewManagerComponent.name, () => {
           }
         }),
         UiCommonModule,
-        //FormulasModule
       ],
       declarations: [ViewManagerComponent],
       providers: [
         { provide: StateService, useFactory: () => stateServiceStub },
-        //{ provide: FormulaService, useFactory: () => formulaServiceStub },
-        //{ provide: FormulaRepository, useFactory: () => formulaRepositoryStub },
-        // { provide: FeatureFacade, useFactory: () => featureFacadeStub }
       ],
     }).compileComponents();
   });
@@ -104,7 +69,7 @@ describe(ViewManagerComponent.name, () => {
     };
     component.userAppData = userAppData;
     const stateService = TestBed.inject(StateService);
-    const spy = spyOnProperty(stateService, 'userSettings$').and.returnValue(of(userAppData) as any);
+    const spy = jest.spyOn(stateService, 'userSettings$', 'get').mockReturnValue(of(userAppData) as any);
 
     component.ngOnInit();
     testNgOnChange();
@@ -379,26 +344,26 @@ describe(ViewManagerComponent.name, () => {
   });
 
   it('subMenuClicked', () => {
-    const spy = spyOn(component.onSubItem, 'emit');
+    const spy = jest.spyOn(component.onSubItem, 'emit');
     component.subMenuClicked('');
     expect(spy).toHaveBeenCalled();
   });
 
   it('itemClicked', () => {
     component.edited = true;
-    const spy = spyOn(component.promptSave, 'emit');
+    const spy = jest.spyOn(component.promptSave, 'emit');
     component.itemClicked({ key: '' } as ViewItem);
     expect(spy).toHaveBeenCalled();
 
     component.edited = false;
-    const spy1 = spyOn(component.onItem, 'next');
+    const spy1 = jest.spyOn(component.onItem, 'next');
     component.itemClicked({ key: '' } as ViewItem);
     expect(spy1).toHaveBeenCalled();
   });
 
   it('restrictDropDownClose', () => {
     const event = { stopPropagation: () => {} } as MouseEvent;
-    const spy = spyOn(event, 'stopPropagation');
+    const spy = jest.spyOn(event, 'stopPropagation');
     component.restrictDropDownClose(event);
     expect(spy).toHaveBeenCalled();
   });
@@ -409,7 +374,7 @@ describe(ViewManagerComponent.name, () => {
 
     // let dropdownList = document.createElement('ul');
     // dropdownList.classList.add('show');
-    // document.getElementById = jasmine.createSpy('HTML Element').and.returnValue(dropdownList);
+    // document.getElementById = jest.fn().mockReturnValue(dropdownList);
 
     component.onFocusOut(undefined);
     expect(component.focused).toBeFalsy();

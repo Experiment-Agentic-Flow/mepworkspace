@@ -80,6 +80,7 @@ export class GlobalConstants {
   public static LINE_GRAPHICS_SUCCESS = 'lineGraphicsSuccess';
   public static SHOW_LINKED_PROJECT_MESSAGE = 'TetheredConfigurationApplied';
   public static ACRYLIC_OVERLAY = 'acrylicOverlay';
+  public static RESET_DOCK_TO_INITIAL_STATE = 'ResetDockToTheInitialState';
 
   public static ACRYLIC_SURFACE = 'ShowAcrylicSurface';
   public static MANAGE_MODE_WINDOW = 'ManageModeOperations';
@@ -469,8 +470,9 @@ export class GlobalConstants {
   public static Fitting2Docked = 'FromAddFittingModeToDockedMode';
   public static Fitting2Manage = 'FromFittingModeToManageMode';
   public static Manage2Fitting = 'FromManageModeToAddFittingMode';
+  public static UpdateSystemInfoOnDockableFromAddFittings = 'UpdateSystemInfoOnDockableFromAddFittings';
   public static GetSystems = 'GetSystems';
-  public static HangerSpecification = 'hangerSpecifications';
+  public static HangerSpecification = 'hangerSpecifications';  
 
   // Create/Delete/Rename System/Category Keys
   public static CategoryName = 'Category Name';
@@ -811,6 +813,8 @@ export class GlobalConstants {
 
   // event keys
   public static ApplyIdResponseKey = 'applyIdResponse';
+  public static DeviceEquipmentDetailsApplyDataResponse = 'deviceEquipmentDetailsApplyDataResponse';
+  public static ApplyDataResponse = 'applyDataResponse';
 
   //messages
   public static ConduitIdSuccessfullyApplied = 'Conduit ID successfully applied.';

@@ -5,8 +5,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SysqueLocationOptionsLineComponent } from './sysque-location-options-line.component';
 import { CommonModule } from '@angular/common';
-import { MockModule } from 'ng-mocks';
-import { DxTextBoxModule } from 'devextreme-angular';
+import { MockComponent } from 'ng-mocks';
+import { DxTextBoxComponent } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('SysqueLocationOptionsLineComponent', () => {
@@ -15,8 +15,8 @@ describe('SysqueLocationOptionsLineComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [SysqueLocationOptionsLineComponent],
-      imports: [ CommonModule, MockModule(DxTextBoxModule) ],
+      declarations: [SysqueLocationOptionsLineComponent, MockComponent(DxTextBoxComponent)],
+      imports: [ CommonModule],
       schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
     }).compileComponents();
   });

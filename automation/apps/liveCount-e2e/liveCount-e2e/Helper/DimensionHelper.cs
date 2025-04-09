@@ -94,7 +94,7 @@ namespace liveCount_e2e.Helper
 
     public void UpdateDimensionStyleProperties()
     {
-      _graphicalTakeoffAnnotationSidePanelHelper.SetDimensionLineColorOrange();
+      _graphicalTakeoffAnnotationSidePanelHelper.SetLineColorOrange();
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
       _graphicalTakeoffAnnotationSidePanelHelper.SetLinePattern("Dashed");
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();

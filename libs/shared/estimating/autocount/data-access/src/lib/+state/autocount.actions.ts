@@ -33,6 +33,13 @@ export const defineSecondarySearch = createAction('[Autocount] Define Secondary 
   area,
 }));
 
+export const defineAISymbolRequest = createAction(
+  '[Autocount] Define AI Symbol Request',
+  (area: PatternSearchArea) => ({ area })
+);
+
+export const drawAISymbolRequest = createAction('[Autocount] Draw AI Symbol Request');
+
 export const defineRepeatSearch = createAction('[Autocount] Define Repeat Search');
 export const editSearch = createAction('[Autocount] Edit Search');
 

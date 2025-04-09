@@ -33,7 +33,8 @@ export class TopazLibraryConverterService {
       source: ItemSourceType.Topaz,
       calculationBase:
         itemData0.measureType === MeasureType.Length ? CalculationBaseType.Length : CalculationBaseType.Count,
-      measureType: itemData0.measureType, //Used to display proper icon in the grid
+      //Used to display proper icon in the grid  
+      measureType: itemData0.measureType?.toLowerCase() === MeasureType.Length.toLowerCase() ? MeasureType.Length : MeasureType.Count, 
       quantity: 1,
       frequency: 1,
       itemDescription: itemData0.itemDescription,
@@ -48,6 +49,7 @@ export class TopazLibraryConverterService {
       color: itemData0.color,
       material: itemData0.material,
       finish: itemData0.finish,
+      isQuotedItem: false,
     } as AssemblyItemUi;
 
     return assemblyItem;

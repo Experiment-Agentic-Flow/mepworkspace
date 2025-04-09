@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { McaaFacade } from './mcaa.facade';
 import { provideMockStore } from '@ngrx/store/testing';
-import { MemoizedSelector, Store } from '@ngrx/store';
+import { Store } from '@ngrx/store';
 import * as McaaActions from './mcaa.actions';
 import { of, EMPTY } from 'rxjs';
 import { mcaaQuery } from './mcaa.selectors';
-import { McaaAuthDetails } from '../models/mcaa-auth-details.model';
+import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/models';
 
 describe('Mcaa Facade', () => {
     beforeEach(() => {

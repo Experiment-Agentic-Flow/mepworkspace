@@ -5,21 +5,18 @@ import { PointStyleViewerComponent } from '@hcworkspace/shared/canvas-framework/
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup, AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { SelectedAnnotationsHelper } from '@hcworkspace/shared/estimating/annotations/util';
-import {
-  SharedEstimatingSymbolPointsFeatureModule,
-  SymbolPointSelectorComponent,
-} from '@hcworkspace/shared/estimating/symbol-points/feature';
+import { SymbolPointSelectorComponent } from '@hcworkspace/shared/estimating/symbol-points/feature';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { hot } from 'jasmine-marbles';
-import { MockComponent, MockModule, MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, Subject, of } from 'rxjs';
 import { AnnotationColorComponent } from '../annotation-color/annotation-color.component';
 import { AnnotationStyleInputsComponent } from './annotation-style-inputs.component';
 
 @Directive({
   selector: '[formGroup]',
-  standalone: false
+  standalone: false,
 })
 class FormGroupStubDirective {
   @Input() formGroup;
@@ -63,14 +60,13 @@ describe('AnnotationStyleInputsComponent', () => {
         }),
         FormsModule,
         DevextremeTestDoublesModule,
-        MockModule(SharedEstimatingSymbolPointsFeatureModule),
         ReactiveFormsModule.withConfig({ warnOnNgModelWithFormControl: 'never' }),
       ],
       declarations: [
         AnnotationStyleInputsComponent,
         FormGroupStubDirective,
-        MockComponent(PointStyleViewerComponent),
         MockComponent(SymbolPointSelectorComponent),
+        MockComponent(PointStyleViewerComponent),
         MockComponent(AnnotationColorComponent),
       ],
       providers: [
@@ -906,6 +902,7 @@ describe('AnnotationStyleInputsComponent', () => {
       { groupType: AnnotationGroupType.circle, expected: 'stylesFeature.style.strokeWidth' },
       { groupType: AnnotationGroupType.manualCountTakeoff, expected: 'stylesFeature.style.strokeWidth' },
       { groupType: AnnotationGroupType.freehandHighlighter, expected: 'stylesFeature.style.highlighterWidth' },
+      { groupType: AnnotationGroupType.pen, expected: 'stylesFeature.style.strokeWidth' },
       { groupType: AnnotationGroupType.lineHighlighter, expected: 'stylesFeature.style.highlighterWidth' },
       { groupType: AnnotationGroupType.linkedView, expected: 'stylesFeature.style.strokeWidth' },
       { groupType: AnnotationGroupType.note, expected: 'stylesFeature.style.strokeWidth' },
@@ -937,6 +934,7 @@ describe('AnnotationStyleInputsComponent', () => {
         groupType: AnnotationGroupType.freehandHighlighter,
         expected: 'stylesFeature.style.highlighterWidthRequired',
       },
+      { groupType: AnnotationGroupType.pen, expected: 'stylesFeature.style.strokeWidthRequired' },
       { groupType: AnnotationGroupType.lineHighlighter, expected: 'stylesFeature.style.highlighterWidthRequired' },
       { groupType: AnnotationGroupType.linkedView, expected: 'stylesFeature.style.strokeWidthRequired' },
       { groupType: AnnotationGroupType.note, expected: 'stylesFeature.style.strokeWidthRequired' },
@@ -964,6 +962,7 @@ describe('AnnotationStyleInputsComponent', () => {
       { groupType: AnnotationGroupType.circle, expected: 'stylesFeature.style.strokeWidthValidation' },
       { groupType: AnnotationGroupType.manualCountTakeoff, expected: 'stylesFeature.style.strokeWidthValidation' },
       { groupType: AnnotationGroupType.freehandHighlighter, expected: 'stylesFeature.style.highlighterValidation' },
+      { groupType: AnnotationGroupType.pen, expected: 'stylesFeature.style.strokeWidthValidation' },
       { groupType: AnnotationGroupType.lineHighlighter, expected: 'stylesFeature.style.highlighterValidation' },
       { groupType: AnnotationGroupType.linkedView, expected: 'stylesFeature.style.strokeWidthValidation' },
       { groupType: AnnotationGroupType.note, expected: 'stylesFeature.style.strokeWidthValidation' },

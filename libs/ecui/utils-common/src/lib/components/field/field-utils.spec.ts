@@ -14,4 +14,43 @@ describe('FieldUtils', () => {
     const getResult2 = FieldUtils.getFieldValue(item, "name");
     expect(getResult2).toBe(afterSetValue);
   });
+
+  it('should toLocaleLowerCase', () => {
+    let result = FieldUtils.toLocaleLowerCase("Name");
+    expect(result).toBe("name");
+    result = FieldUtils.toLocaleLowerCase("");
+    expect(result).toBe("");
+    FieldUtils.comparisonLocale = "en-CA";
+    result = FieldUtils.toLocaleLowerCase("Name");
+    expect(result).toBe("name");
+    FieldUtils.comparisonLocale = "de-DE";
+    result = FieldUtils.toLocaleLowerCase("Ü");
+    expect(result).toBe("ü");
+  });  
+
+  it('should toLocaleUpperCase', () => {
+    let result = FieldUtils.toLocaleUpperCase("Name");
+    expect(result).toBe("NAME");
+    result = FieldUtils.toLocaleUpperCase("");
+    expect(result).toBe("");
+    FieldUtils.comparisonLocale = "en-CA";
+    result = FieldUtils.toLocaleUpperCase("Name");
+    expect(result).toBe("NAME");
+    FieldUtils.comparisonLocale = "de-DE";
+    result = FieldUtils.toLocaleUpperCase("ü");
+    expect(result).toBe("Ü");
+  });  
+
+  it('should toLocaleNumberString', () => {
+    let result = FieldUtils.toLocaleNumberString(undefined);
+    expect(result).toBe("0");
+    result = FieldUtils.toLocaleNumberString(0);
+    expect(result).toBe("0");
+    FieldUtils.comparisonLocale = "en-CA";
+    result = FieldUtils.toLocaleNumberString(1.5);
+    expect(result).toBe("1.5");
+    FieldUtils.comparisonLocale = "de-DE";
+    result = FieldUtils.toLocaleNumberString(1.5);
+    expect(result).toBe("1,5");
+  });  
 });

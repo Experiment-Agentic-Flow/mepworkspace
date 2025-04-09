@@ -4,13 +4,13 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { DbDataAccessConfig } from '../config/db.config';
 import { DistributionBoardEffects } from './distributionboard.effects';
 import { DistributionBoardFacade } from './distributionboard.facade';
 
 describe('DistributionboardEffects', () => {
-  let actions: Observable<Action>;
+  let actions: Observable<Action> = of();
   let effects: DistributionBoardEffects;
 
   beforeEach(() => {

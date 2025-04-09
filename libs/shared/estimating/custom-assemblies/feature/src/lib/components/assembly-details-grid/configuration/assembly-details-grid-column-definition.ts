@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AssemblyItemUi, CalculationBaseType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { CalculationBaseType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import {
   createColumnOptions,
   createCustomRule,
@@ -10,6 +10,8 @@ import { TranslocoService } from '@ngneat/transloco';
 import { QuantityCellTemplateComponent } from './grid-templates/quantity-cell-template.component';
 import { FrequencyCellTemplateComponent } from './grid-templates/frequency-cell-template.component';
 import { Constants } from '../../../util/constants';
+import { SourceCellTemplateComponent } from './grid-templates/source-cell-template.component';
+import { Catalog } from '@hcworkspace/data-models/estimate-models';
 export enum CalculationBaseTypeCombination {
   CountAndLength,
   All,
@@ -49,10 +51,26 @@ export class AssemblyDetailsGridColumnDefinition {
     this.allowedBaseValuesCallback = callback;
   }
 
+  get quotedItem(): MEPColumnOptions {
+    return createColumnOptions({
+      dataField: 'isQuotedItem',
+      dataType: 'boolean',
+      caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.quotedItem'),
+      allowResizing: true,
+      allowSorting: false,
+      allowFiltering: false,
+      alignment: 'center',
+      width: 60,
+      showEditorAlways: true,
+      allowEditing: true,
+      allowHiding: false,
+    });
+  }
+
   itemDescription = createColumnOptions({
     caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.itemDescription'),
     dataField: 'itemDescription',
-    allowResizing: false,
+    allowResizing: true,
     allowSorting: false,
     allowFiltering: false,
     minWidth: 130,
@@ -64,7 +82,7 @@ export class AssemblyDetailsGridColumnDefinition {
     dataField: 'size',
     caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.size'),
     cssClass: Constants.READ_ONLY_CELL,
-    allowResizing: false,
+    allowResizing: true,
     allowSorting: false,
     allowFiltering: false,
     width: 90,
@@ -74,11 +92,11 @@ export class AssemblyDetailsGridColumnDefinition {
     dataField: 'calculationBase',
     caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.base'),
     allowSorting: false,
-    allowResizing: false,
+    allowResizing: true,
     allowSearch: false,
     allowFiltering: false,
     allowEditing: true,
-    width: 100,
+    width: 50,
     calculateDisplayValue: this.baseCalculateDisplayValue.bind(this),
     lookup: {
       dataSource: (options: { data?: any; key?: any }) => {
@@ -101,7 +119,7 @@ export class AssemblyDetailsGridColumnDefinition {
     return createColumnOptions({
       dataField: Constants.FREQUENCY,
       caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.howOften'),
-      allowResizing: false,
+      allowResizing: true,
       allowSorting: false,
       allowFiltering: false,
       allowEditing: true,
@@ -133,7 +151,7 @@ export class AssemblyDetailsGridColumnDefinition {
     return createColumnOptions({
       dataField: Constants.QUANTITY,
       caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.howMany'),
-      allowResizing: false,
+      allowResizing: true,
       allowSorting: false,
       allowFiltering: false,
       allowEditing: true,
@@ -156,7 +174,7 @@ export class AssemblyDetailsGridColumnDefinition {
     dataField: 'catalogNumber',
     caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.catalogNumber'),
     cssClass: Constants.READ_ONLY_CELL,
-    allowResizing: false,
+    allowResizing: true,
     allowSorting: false,
     allowFiltering: false,
     width: 90,
@@ -166,7 +184,7 @@ export class AssemblyDetailsGridColumnDefinition {
     dataField: 'manufacturerName',
     caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.manufacturerName'),
     cssClass: Constants.READ_ONLY_CELL,
-    allowResizing: false,
+    allowResizing: true,
     allowSorting: false,
     allowFiltering: false,
     width: 90,
@@ -176,7 +194,7 @@ export class AssemblyDetailsGridColumnDefinition {
     dataField: 'installationType',
     caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.installationType'),
     cssClass: Constants.READ_ONLY_CELL,
-    allowResizing: false,
+    allowResizing: true,
     allowSorting: false,
     allowFiltering: false,
     width: 90,
@@ -186,7 +204,7 @@ export class AssemblyDetailsGridColumnDefinition {
     dataField: 'color',
     caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.color'),
     cssClass: Constants.READ_ONLY_CELL,
-    allowResizing: false,
+    allowResizing: true,
     allowSorting: false,
     allowFiltering: false,
     width: 90,
@@ -196,7 +214,7 @@ export class AssemblyDetailsGridColumnDefinition {
     dataField: 'material',
     caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.material'),
     cssClass: Constants.READ_ONLY_CELL,
-    allowResizing: false,
+    allowResizing: true,
     allowSorting: false,
     allowFiltering: false,
     width: 90,
@@ -206,7 +224,7 @@ export class AssemblyDetailsGridColumnDefinition {
     dataField: 'finish',
     caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.finish'),
     cssClass: Constants.READ_ONLY_CELL,
-    allowResizing: false,
+    allowResizing: true,
     allowSorting: false,
     allowFiltering: false,
     width: 90,
@@ -216,11 +234,11 @@ export class AssemblyDetailsGridColumnDefinition {
     alignment: 'right',
     dataField: 'price',
     caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.totalPrice'),
-    calculateCellValue: (rowData) => rowData.price * rowData.quantity,
+    calculateCellValue: this.calculateTotalPrice.bind(this),
     headerCellTemplate: 'currencyHeaderCell',
     cellTemplate: 'precisionTwoCell',
     cssClass: Constants.READ_ONLY_CELL,
-    allowResizing: false,
+    allowResizing: true,
     allowSorting: false,
     allowFiltering: false,
     width: 120,
@@ -233,11 +251,24 @@ export class AssemblyDetailsGridColumnDefinition {
     calculateCellValue: (rowData) => rowData.labor * rowData.quantity,
     cellTemplate: 'precisionTwoCell',
     cssClass: Constants.READ_ONLY_CELL,
-    allowResizing: false,
+    allowResizing: true,
     allowSorting: false,
     allowFiltering: false,
     width: 120,
   });
+
+  source = createColumnOptions({
+    dataField: 'source',
+    caption: this.translocoService.translate('assemblies.assemblyDetailsGrid.source'),
+    customCellTemplate: {
+      templateName: 'sourceTemplate',
+      component: SourceCellTemplateComponent,
+    },
+    allowSorting: false,
+    allowFiltering: false,
+    allowResizing: true,
+  });
+
 
   getQuantityValidations() {
     let validationRules = [];
@@ -277,6 +308,13 @@ export class AssemblyDetailsGridColumnDefinition {
       default: //fallback to count
         return this.countCalculationBaseEntry.baseTranslation;
     }
+  }
+
+  calculateTotalPrice(rowData) {
+    if (rowData.isQuotedItem) {
+      return null;
+    }
+    return rowData.price * rowData.quantity;
   }
 
   getBaseValues = (options: { data?: any; key?: any }) => {

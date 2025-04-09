@@ -1,17 +1,19 @@
-import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { QuickListComponent } from './quick-list.component';
-import { MockService } from 'ng-mocks';
-import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { EMPTY, of } from 'rxjs';
-import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, ElementRef, Input } from '@angular/core';
-import { CUSTOM_ITEM, ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
+import { FormBuilder, FormControl, FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
+import { CUSTOM_ITEM, ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { QuickListComponent } from './quick-list.component';
 
 @Directive({
   selector: '[mepSpinner]',
-  standalone: false
+  standalone: false,
 })
 class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
@@ -43,6 +45,12 @@ describe('QuickListComponent', () => {
       createdAt: new Date('01 July 2001').toDateString(),
       startDate: new Date('17 July 2001').toDateString(),
       formattedDeliveryAddresses: ['Address 1', 'Address 2'],
+      deliveryAddresses: [
+        {
+          id: 'id-1',
+          formattedString: 'Address 1',
+        },
+      ],
     },
     {
       id: '2',
@@ -51,6 +59,12 @@ describe('QuickListComponent', () => {
       createdAt: new Date('01 July 2001').toDateString(),
       startDate: new Date('17 July 2001').toDateString(),
       formattedDeliveryAddresses: ['Address 1'],
+      deliveryAddresses: [
+        {
+          id: 'id-2',
+          formattedString: 'Address 2',
+        },
+      ],
     },
   ];
 
@@ -82,6 +96,9 @@ describe('QuickListComponent', () => {
       getQuickLists$: EMPTY,
     });
 
+    const mepToastService = MockService(MepToastService);
+    spyOnAllFunctions(mepToastService);
+
     await TestBed.configureTestingModule({
       imports: [FormsModule, ReactiveFormsModule],
       declarations: [QuickListComponent, MepSpinnerDirectiveStub],
@@ -96,6 +113,7 @@ describe('QuickListComponent', () => {
           provide: SxmobileQuickListFacade,
           useFactory: () => quickListFacadeStub,
         },
+        { provide: MepToastService, useValue: mepToastService },
       ],
     }).compileComponents();
 
@@ -265,10 +283,8 @@ describe('QuickListComponent', () => {
         projectsFacade.selectedProject$.subscribe((project) => {
           expect(component.showSpinner).toBe(true);
           expect(component.selectedProject).toEqual(mockProject);
-          expect(component.formattedAddresses).toEqual(mockProject.formattedDeliveryAddresses);
-          expect(component.form.get('deliverTo')?.setValue).toHaveBeenCalledWith(
-            mockProject.formattedDeliveryAddresses[0]
-          );
+          expect(component.deliveryAddresses).toEqual(mockProject.deliveryAddresses);
+          expect(component.form.get('deliverTo')?.setValue).toHaveBeenCalledWith(mockProject.deliveryAddresses[0]);
           expect(component.form.get('deliverTo')?.disable).toHaveBeenCalled();
           expect(component.form.get('deliverTo')?.enable).not.toHaveBeenCalled();
           expect(component.showSpinner).toBe(false);
@@ -290,7 +306,7 @@ describe('QuickListComponent', () => {
         projectsFacade.selectedProject$.subscribe((project) => {
           expect(component.showSpinner).toBe(true);
           expect(component.selectedProject).toEqual(undefined);
-          expect(component.formattedAddresses).toBe(undefined);
+          expect(component.deliveryAddresses).toBe(undefined);
           expect(component.form.get('deliverTo')?.setValue).not.toHaveBeenCalled();
           expect(component.form.get('deliverTo')?.disable).not.toHaveBeenCalled();
           expect(component.form.get('deliverTo')?.enable).not.toHaveBeenCalled();
@@ -459,7 +475,7 @@ describe('QuickListComponent', () => {
 
       expect(quickListFacade.submitQuickList).toHaveBeenCalledWith(
         expect.objectContaining({
-          comment: 'Urgent request test address',
+          comment: 'Urgent request',
         })
       );
     });
@@ -480,6 +496,7 @@ describe('QuickListComponent', () => {
         {
           id: '2',
           productName: 'Product 2',
+          description: 'Product 2 description',
           countryOfOriginName: 'Country A',
           isCustom: true,
         },
@@ -492,7 +509,7 @@ describe('QuickListComponent', () => {
           upc: '123456789',
         },
         {
-          description: 'Product 2',
+          description: 'Product 2 description',
         },
       ]);
     });
@@ -516,6 +533,7 @@ describe('QuickListComponent', () => {
         {
           id: '2',
           productName: 'Product 2',
+          description: 'Product 2 description',
           isCustom: true,
         },
       ];
@@ -527,7 +545,7 @@ describe('QuickListComponent', () => {
           description: 'A great product',
         },
         {
-          description: 'Product 2',
+          description: 'Product 2 description',
         },
       ]);
     });
@@ -542,6 +560,7 @@ describe('QuickListComponent', () => {
         {
           id: '2',
           productName: 'Product 2',
+          description: 'Product 2 description',
           isCustom: true,
         },
       ];
@@ -555,7 +574,7 @@ describe('QuickListComponent', () => {
           upc: '123456789',
         },
         {
-          description: 'Product 2',
+          description: 'Product 2 description',
         },
       ]);
 

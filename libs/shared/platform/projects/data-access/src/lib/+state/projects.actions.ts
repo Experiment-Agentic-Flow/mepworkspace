@@ -24,7 +24,7 @@ export const loadProjectsFailure = createAction(
 
 export const setCustomersConnectLicenseId = createAction(
   '[Projects] Set Customers Connect License Id',
-  props<{ accountId: string; productSku: string }>()
+  props<{ accountId: string; }>()
 );
 
 export const setCustomersConnectLicenseIdSuccess = createAction(

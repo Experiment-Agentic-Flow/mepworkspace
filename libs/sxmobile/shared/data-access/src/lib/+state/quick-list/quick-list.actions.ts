@@ -9,9 +9,9 @@ export const addToQuickList = createAction(
   props<{ projectId: string; productItem: ProductItem }>()
 );
 
-export const updateCustomQuickListItemName = createAction(
-  '[Quick List] Update custom item name',
-  props<{ projectId: string; productItem: ProductItem; name: string }>()
+export const updateCustomQuickListItemDescription = createAction(
+  '[Quick List] Update custom item description',
+  props<{ projectId: string; productItem: ProductItem; description: string }>()
 );
 
 export const updateRequisitionName = createAction(

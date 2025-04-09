@@ -12,11 +12,11 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
         "main": "libs/hangers/data-access/src/test.ts",
         "tsConfig": "libs/hangers/data-access/tsconfig.spec.json",
-        "karmaConfig": "libs/hangers/data-access/karma.conf.js"
+        "jestConfig": "libs/hangers/data-access/jest.config.ts"
       },
       "outputs": ["{workspaceRoot}/testreports/hangers-data-access"]
     }

@@ -8,10 +8,9 @@ import {
   PolarSettings,
   SettingsSection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { Observable } from 'rxjs';
 import { map, takeWhile } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
-import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 
 @Component({
   selector: 'mep-settings-management',
@@ -33,10 +32,9 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   popupVisible: boolean;
 
   constructor(
-    private stateService: StateService,
     private sharedGraphicalTakeoffSettingsFacade: SharedGraphicalTakeoffSettingsFacade,
     private location: Location,
-    private userSettingsApi: UserSettingsApi,
+    private userSettingsApi: UserSettingsApi
   ) {
     this.userSettings$ = this.sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$;
   }
@@ -58,13 +56,7 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
       this.keyboardShortcuts = userSettings?.keyboardShortcuts;
     });
 
-    this.stateService.enableAddersElevationFeature$
-      .pipe(takeWhile(() => this.alive))
-      .subscribe((enableAddersElevationFeature) => {
-        if (enableAddersElevationFeature) {
-          userSettingsSection.links.push({ template: 'canvasSettings', name: 'takeoff' });
-        }
-      });
+    userSettingsSection.links.push({ template: 'canvasSettings', name: 'takeoff' });
 
     companySettingsSection.links.push({ template: 'scalesList', name: 'scales', dataProductAttribute: 'scalesTab' });
     companySettingsSection.links.push({

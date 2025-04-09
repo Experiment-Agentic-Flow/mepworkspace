@@ -1,10 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { HcuiWbsApiService } from './hcui-wbs-api.service';
 import { WbsNode, WbsNodeExtended } from '@hcworkspace/hcui/wbs/model';
-import { WbsFacade } from '../+state/wbs.facade';
-import { EMPTY, of } from 'rxjs';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { WbsFacade } from '../+state/wbs.facade';
+import { HcuiWbsApiService } from './hcui-wbs-api.service';
 
 describe('HcuiWbsApiService', () => {
   let wbsFacade: WbsFacade;
@@ -69,7 +69,7 @@ describe('HcuiWbsApiService', () => {
     });
   });
 
-  describe('setSelectedTagsForMultipleDuplicate', () => {
+  describe('setSelectedTags', () => {
     it('should set the selected tags for duplicate multiple items', () => {
       const subject = TestBed.inject(HcuiWbsApiService);
       const wbsNodesExtended = [
@@ -82,9 +82,9 @@ describe('HcuiWbsApiService', () => {
         },
       ] as WbsNodeExtended[];
 
-      subject.setSelectedTagsForMultipleDuplicate(wbsNodesExtended);
+      subject.setSelectedTags(wbsNodesExtended);
 
-      expect(wbsFacade.setSelectedTagsForMultipleDuplicate).toHaveBeenCalledWith(wbsNodesExtended);
+      expect(wbsFacade.setSelectedTags).toHaveBeenCalledWith(wbsNodesExtended);
     });
   });
 });

@@ -2,11 +2,14 @@
   "newWbsTag": {
     "createTag": "Créer une nouvelle étiquette",
     "createTagTitle": "Nouvelle étiquette",
-    "tagName":"Nom de l'étiquette",
-    "breakdown" :"Subdivision",
+    "tagName": "Nom de l'étiquette",
+    "breakdown": "Subdivision",
     "validations": {
       "required": "Le nom de l'étiquette est requis",
       "alreadyExists": "Le nom de l'étiquette existe déjà dans cette subdivision"
     }
+  },
+  "wbsSelection": {
+    "sectionTitle": "Subdivisions"
   }
 }

@@ -393,7 +393,7 @@ describe('ContentList Reducer', () => {
 
       const newState = contentListReducer(
         state,
-        ContentListActions.listMoved({ sourceListId: '1234', destinationListId: '2345' })
+        ContentListActions.listMoved({ sourceListId: '1234', lowerBoundId: '2345' })
       );
       expect(newState).toEqual({
         ...state,

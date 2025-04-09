@@ -21,7 +21,6 @@ import { map } from 'rxjs/operators';
 import { NOTIFICATION_COMMANDS } from '../+state/notifications/models/notification-commands';
 import { ReceivedNotificationMessage } from '../+state/notifications/models/notification-message';
 import { NotificationsHandler } from '../+state/notifications/notifications.handler';
-import { environment } from '../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
@@ -37,7 +36,6 @@ export class SharedAnnotationStateService extends StateService {
   addCanvasCommand$: Observable<any>;
   currentDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
   featureFlagData$: Observable<FeatureToggleData>;
-  enableAddersElevation$: Observable<boolean>;
   canvasSettings$: Observable<CanvasSettings>;
   canvasSettings: Signal<CanvasSettings>;
   isMetric$: Observable<boolean>;
@@ -86,14 +84,10 @@ export class SharedAnnotationStateService extends StateService {
     this.activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
     this.currentAdderOrElevationValue$ = this.annotationsFacade.currentAdderOrElevationValue$;
 
-    const environmentFeatures = environment.features;
-    this.enableAddersElevation$ = this.featureFlagsApi.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation)
-    );
     this.featureShowSourceName$ = this.featureFlagsApi.featureFlagData$.pipe(
       map((data) => data.TruEst_DEV_ShowSourceName)
     );
-    this.canvasSettings$ =  this.sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$.pipe(
+    this.canvasSettings$ = this.sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$.pipe(
       map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
     );
     this.canvasSettings = toSignal(this.canvasSettings$);

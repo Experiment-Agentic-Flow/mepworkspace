@@ -1,0 +1,40 @@
+<aside>
+  <h1><img src="/favicon.svg" height="24" />LiveCount Studio</h1>
+
+  <hr />
+
+  <button (click)="createJob()">Create job</button>
+
+  <hr />
+
+  <input type="text" [(ngModel)]="jobId" name="jobId" autocomplete="on" />
+  <button [disabled]="!signalrApi.ready()" (click)="setJobActive()">Set active job</button>
+
+  <hr />
+
+  <details>
+    <summary>Log</summary>
+    <pre>{{ logger.content() }}</pre>
+  </details>
+</aside>
+
+<main>
+  <header>
+    <label>
+      <select [(ngModel)]="livecountUrl">
+        @for (url of livecountUrls; track url) {
+          <option [value]="url">{{ url }}</option>
+        }
+      </select>
+    </label>
+  </header>
+
+  @if (signalrApi.connected()) {
+    <iframe [src]="loginWithAccessTokenUrl()"></iframe>
+  } @else if (signalrApi.error()) {
+    <i>Error connecting to SignalR hub:</i>
+    <pre>{{ signalrApi.error() }}</pre>
+  } @else {
+    <i>Connecting to SignalR hub...</i>
+  }
+</main>

@@ -55,12 +55,13 @@ Examples:
   | regionIndustry |
   | USPro          |
 
-Scenario:Create Typical assigning quantity to the estimate wbs tag
+Scenario:Create Typical assigning quantity to the estimate wbs tag 
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates an estimate with wbs tag and items in full screen 
   When the estimator creates a typical 
   Then created typical should be displayed in audit trail grid
-  And items added to typicals doesn't exist in Audit Trail grid
+  And items added to typicals should not be displayed in Audit Trail grid
+  And items added to typicals exist in estimate items grid
 
 Examples:
   | regionIndustry |
@@ -115,6 +116,7 @@ Scenario:Edit Typicals - Delete all item from items grid
   When the estimator deletes all items from items grid
   Then the count price labor and total should be updated in audit trail grid
   And items should be deleted from edit typical dialog
+  And deleted item not exist in estimate items grid
     
 Examples:
   | regionIndustry |
@@ -216,5 +218,16 @@ Scenario:Create Typical without assigning wbs quantity and verify Typical in Sum
   Then items added to typicals does not exist in Summary grid
 
 Examples:
+  | regionIndustry |
+  | USPro          |
+
+Scenario:Change values of typical line items in Summary page
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a typical in an estimate
+  When the estimator navigates to summary page and changes values of typical line items
+  Then the price in audit trail should be updated after changing the values in Summary page
+  And the price in Typical dialog should be updated after changing the values in Summary page
+ 
+  Examples:
   | regionIndustry |
   | USPro          |

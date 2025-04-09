@@ -12,6 +12,7 @@ import { ManualCountTakeoffAnnotationToolHandler } from './manual-count-takeoff-
 import { ManualDrawingAlignToolHandler } from './manual-drawing-align.tool-handler';
 import { NoteAnnotationToolHandler } from './note-annotation.tool-handler';
 import { PatternSearchToolHandler } from './pattern-search.tool-handler';
+import { PenToolHandler } from './pen-annotation.tool-handler';
 import { PolygonAnnotationToolHandler } from './polygon-annotation.tool-handler';
 import { PolygonWorkspaceAnnotationToolHandler } from './polygon-workspace-annotation.tool-handler';
 import { RectangleAnnotationToolHandler } from './rectangle-annotation.tool-handler';
@@ -44,6 +45,7 @@ export class CanvasToolHandlersProvider {
       ArrowAnnotationToolHandler,
       LineHighlighterAnnotationToolHandler,
       FreehandHighlighterAnnotationToolHandler,
+      PenToolHandler,
       DimensionAnnotationToolHandler,
       LinkedViewAnnotationToolHandler,
 

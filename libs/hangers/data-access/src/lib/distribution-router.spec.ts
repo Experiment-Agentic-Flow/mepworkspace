@@ -23,7 +23,7 @@ describe('Hanger Distribution Router', () => {
   it('should navigate to specific page', () => {
     const distributionRouter: DistributionRouter = TestBed.inject(DistributionRouter);
     const router: Router = TestBed.inject(Router);
-    const routerSpy = spyOn(router, 'navigate');
+    const routerSpy = jest.spyOn(router, 'navigate');
     distributionRouter.navigate('dummy-page');
 
     expect(distributionRouter).toBeTruthy();
@@ -33,7 +33,7 @@ describe('Hanger Distribution Router', () => {
   it('should send request on swiching selection', () => {
     const distributionRouter: DistributionRouter = TestBed.inject(DistributionRouter);
     const dotNetRequest: DotNetRequestMessageService = TestBed.inject(DotNetRequestMessageService);
-    const dotNetRequestSpy = spyOn(dotNetRequest, 'sendRequestAsync').and.returnValue(Promise.resolve('response'));
+    const dotNetRequestSpy = jest.spyOn(dotNetRequest, 'sendRequestAsync').mockReturnValue(Promise.resolve('response'));
     const selection = of('dummy-selection');
 
     distributionRouter.onSelectionCommand(selection);

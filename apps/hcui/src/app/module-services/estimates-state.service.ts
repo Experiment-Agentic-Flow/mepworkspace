@@ -1,7 +1,8 @@
 import { Inject, Injectable, OnDestroy } from '@angular/core';
 import { CompanySettings, DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 import { StateService } from '@hcworkspace/hcui/estimates/feature';
-import { McaaAuthDetails, McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
+import { McaaFacade } from '@hcworkspace/hcui/mcaa/data-access';
+import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/models';
 import { WbsFacade, WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import {

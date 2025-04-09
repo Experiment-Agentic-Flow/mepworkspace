@@ -1,13 +1,13 @@
 import { Component, Input, Output, EventEmitter, OnDestroy, OnInit } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
-import { FilterSource, FilterChangeEvent, FilterItem, FilterChangeTypes } from '../filter-conditions/filter-source';
+import { FilterSource, FilterItem } from '../filter-conditions/filter-source';
+import { FilterChangeEvent, FilterChangeTypes } from '@hcworkspace/ecui/ui-common-model';
 import { DataTypeUtils, FieldUtils, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { FilterConditionTypes, FilterConditionTypeUtils, NoneCondition } from '../filter-conditions/filter-conditions';
 import { KeyboardEventKey } from '../../common/keyboard';
 
 @Component({
-  // tslint:disable-next-line: component-selector
   selector: 'inner-filter',
   templateUrl: './inner-filter.component.html',
   styleUrls: ['../filter-combobox-component/filter-combobox-component.css'],
@@ -103,7 +103,6 @@ export class InnerFilterComponent implements OnInit, OnDestroy{
   
   // build a list of the possible conditions for a given type as documente here: https://docs.google.com/spreadsheets/d/16CokUTu6nNKp4fMaRMmnLveXQnJy4WAPRlSPUyLjNtM/edit#gid=0
   
-  // tslint:disable-next-line: forin
   for (const key in FilterConditionTypeUtils.filterConditionInfos) {
       const filterCondInfo = FilterConditionTypeUtils.filterConditionInfos[key];
       

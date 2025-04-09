@@ -267,11 +267,11 @@
       }
     },
     "test": {
-      "executor": "@angular-devkit/build-angular:karma",
+      "executor": "@nx/jest:jest",
       "options": {
         "main": "apps/hangers/src/test.ts",
         "tsConfig": "apps/hangers/tsconfig.spec.json",
-        "karmaConfig": "apps/hangers/karma.conf.js",
+        "jestConfig": "apps/hangers/jest.config.ts",
         "polyfills": "apps/hangers/src/polyfills.ts",
         "styles": [],
         "scripts": [],

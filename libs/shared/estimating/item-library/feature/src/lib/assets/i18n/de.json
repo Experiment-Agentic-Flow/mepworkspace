@@ -41,7 +41,7 @@
     },
     "discountMultiplier": {
       "caption": "Discount Multiplier",
-      "maxRangeError": "Discount multiplier must be between 0.00 and 99999.00"
+      "maxRangeError": "Value must be between 0 and 10"
     },
     "netPrice": {
       "caption": "Net Preis",
@@ -85,7 +85,7 @@
       "noResultsText": "Keine Ergebnisse gefunden"
     },
     "gridColumns": {
-      "discountMultiplierGreater": "Der Rabattfaktor muss eine Zahl grösser oder gleich 0 sein",
+      "discountMultiplierGreater": "Value must be between 0 and 10",
       "netPriceGreater": "Net price must be a number greater than or equal to 0.00",
       "laborGreater": "Die Arbeit muss einen Wert von 0.000 oder höher haben"
     }

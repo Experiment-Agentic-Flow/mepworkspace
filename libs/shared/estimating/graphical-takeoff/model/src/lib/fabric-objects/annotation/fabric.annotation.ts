@@ -9,6 +9,7 @@ import { FabricLineHighlighterAnnotation } from './fabric.line-highlighter-annot
 import { FabricLinkedViewAnnotation } from './fabric.linked-view-annotation';
 import { FabricManualCountTakeoffAnnotation } from './fabric.manual-count-takeoff-annotation';
 import { FabricNoteAnnotation } from './fabric.note-annotation';
+import { FabricPenAnnotation } from './fabric.pen-annotation';
 import { FabricPolygonAnnotation } from './fabric.polygon-annotation';
 import { FabricPolygonWorkspaceAnnotation } from './fabric.polygon-workspace-annotation';
 import { FabricRectangleAnnotation } from './fabric.rectangle-annotation';
@@ -32,5 +33,6 @@ export type FabricNonTakeoffAnnotation =
   | FabricArrowAnnotation
   | FabricLineHighlighterAnnotation
   | FabricFreehandHighlighterAnnotation
+  | FabricPenAnnotation
   | FabricDimensionAnnotation
   | FabricLinkedViewAnnotation;

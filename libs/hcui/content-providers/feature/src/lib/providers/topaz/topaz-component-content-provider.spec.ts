@@ -13,9 +13,9 @@ import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of } from 'rxjs';
 import { featureScopeName } from '../../transloco.scope';
 import { ComponentPropertyMapper } from '../../utils/component-property-mapper';
-import { StateService } from '../../application-services/state.service';
 import { TopazComponentContentProvider } from './topaz-component-content-provider';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('TopazComponentContentProvider', () => {
   let laborUnits$: BehaviorSubject<LaborUnits>;
@@ -27,9 +27,8 @@ describe('TopazComponentContentProvider', () => {
     });
     const componentSearchConfigFactory = MockService(ComponentSearchConfigFactory, { getSearchConfig: () => EMPTY });
 
-    laborUnits$ = new BehaviorSubject(LaborUnits.TrimbleLabor);
-    const stateServiceStub = MockService(StateService, {
-      laborUnits$: laborUnits$.asObservable(),
+    const estimatesApiStub = MockService(EstimatesApi, {
+      laborUnits$: of(LaborUnits.TrimbleLabor),
     });
 
     TestBed.configureTestingModule({
@@ -46,7 +45,7 @@ describe('TopazComponentContentProvider', () => {
         TopazComponentContentProvider,
         { provide: ComponentSearchConfigFactory, useFactory: () => componentSearchConfigFactory },
         { provide: DiscoverySearchService, useFactory: () => discoverySearchServiceStub },
-        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: EstimatesApi, useFactory: () => estimatesApiStub },
         {
           provide: TRANSLOCO_SCOPE,
           useValue: {
@@ -83,7 +82,9 @@ describe('TopazComponentContentProvider', () => {
         spyOn(searchService, 'getItemDetails')
           .withArgs('id-1')
           .and.returnValue(of(<DiscoveryItemResponse>{}));
-        laborUnits$.next(LaborUnits.NECANormal);
+
+        const estimatesApi = TestBed.inject(EstimatesApi);
+        estimatesApi.laborUnits$ = of(LaborUnits.NECANormal);
         spyOn(discoveryItemMapper, 'mapToDiscoveryItem')
           .withArgs(<DiscoveryItemResponse>{}, LaborUnits.NECANormal)
           .and.returnValue(<DiscoveryItem>{
@@ -136,7 +137,8 @@ describe('TopazComponentContentProvider', () => {
         spyOn(searchService, 'getItemDetails')
           .withArgs('id-1')
           .and.returnValue(of(<DiscoveryItemResponse>{}));
-        laborUnits$.next(laborUnits);
+        const estimatesApi = TestBed.inject(EstimatesApi);
+        estimatesApi.laborUnits$ = of(laborUnits);
         spyOn(discoveryItemMapper, 'mapToDiscoveryItem')
           .withArgs(<DiscoveryItemResponse>{}, laborUnits)
           .and.returnValue(<DiscoveryItem>{

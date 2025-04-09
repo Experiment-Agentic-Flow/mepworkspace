@@ -14,6 +14,8 @@ import DataSource from 'devextreme/data/data_source';
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { signal } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 validateDevExtremeLicense();
 
 describe('TypicalItemsGridComponent', () => {
@@ -80,6 +82,14 @@ describe('TypicalItemsGridComponent', () => {
       getSelectedItems: jest.fn().mockReturnValue([]),
     };
 
+    const activatedRouteStub = {
+      snapshot: {
+        queryParamMap: {
+          get: (param: string) => (param === 'isEditTypicals' ? true : false),
+        },
+      },
+    };
+
     TestBed.configureTestingModule({
       imports: [
         HttpClientTestingModule,
@@ -93,6 +103,7 @@ describe('TypicalItemsGridComponent', () => {
         TypicalItemsGridComponent,
       ],
       providers: [
+        { provide: ActivatedRoute, useFactory: () => activatedRouteStub },
         { provide: TypicalItemsGridConfig, useFactory: () => gridConfigStub },
         { provide: TypicalItemsGridColumnDefinition, useFactory: () => columnDefinitionsStub },
         { provide: HcuiEstimatesApi, useFactory: () => hcuiEstimateApiStub },
@@ -483,38 +494,158 @@ describe('TypicalItemsGridComponent', () => {
 
       expect(buttonIsDisabled).toBeFalsy();
     });
+
+    it('should remove the row when delete icon is clicked when in create mode', async () => {
+      initComponent();
+
+      component.items = [
+        { id: '0', annotationGroupId: 'group1', isAutomaticFitting: true } as EstimateLineItem,
+        { id: '1', annotationGroupId: 'group1', isAutomaticFitting: null } as EstimateLineItem,
+        { id: '2', annotationGroupId: 'group2', isAutomaticFitting: true } as EstimateLineItem,
+      ];
+
+      component.isEditTypical = false;
+      fixture.detectChanges();
+
+      component.mepGrid.dxGrid = <any>{
+        instance: <any>{
+          getSelectedRowsData: jest.fn().mockReturnValue([component.items[2]]),
+          getDataSource: jest.fn().mockImplementation(() => ({
+            store: jest.fn().mockReturnValue({
+              remove: jest.fn(),
+            }),
+            reload: jest.fn(),
+          })),
+        },
+      };
+
+      component.gridOptions.onSelectionChanged(<any>{
+        selectedRowsData: [component.items[2]],
+      });
+      fixture.detectChanges();
+
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
+      item.itemClicked(undefined);
+      fixture.detectChanges();
+
+      expect(component.mepGrid.dxGrid.instance.getSelectedRowsData).toHaveBeenCalled();
+    });
+
+    it('should remove the row when delete icon is clicked when in edit mode', async () => {
+      initComponent();
+
+      component.items = [
+        { id: '0', annotationGroupId: 'group1', measureType: ItemMeasureType.Count } as EstimateLineItem,
+        { id: '1', annotationGroupId: 'group1', measureType: ItemMeasureType.Length } as EstimateLineItem,
+        { id: '2', annotationGroupId: 'group2', measureType: ItemMeasureType.Count } as EstimateLineItem,
+      ];
+
+      component.isEditTypical = true;
+      fixture.detectChanges();
+
+      component.mepGrid.dxGrid = <any>{
+        instance: <any>{
+          getSelectedRowsData: jest.fn().mockReturnValue([component.items[2]]),
+          getDataSource: jest.fn().mockImplementation(() => ({
+            store: jest.fn().mockReturnValue({
+              remove: jest.fn(),
+            }),
+            reload: jest.fn(),
+          })),
+        },
+      };
+
+      component.gridOptions.onSelectionChanged(<any>{
+        selectedRowsData: [component.items[2]],
+      });
+      fixture.detectChanges();
+
+      const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
+      item.itemClicked(undefined);
+      fixture.detectChanges();
+
+      expect(component.mepGrid.dxGrid.instance.getSelectedRowsData).toHaveBeenCalled();
+    });
   });
 
-  it('should remove the row when delete icon is clicked', async () => {
-    initComponent();
-
-    component.items = [
-      <any>{ id: '1', catalogNumber: 'test1' },
-      <any>{ id: '2', catalogNumber: 'test2' },
-      <any>{ id: '3', catalogNumber: 'test3' },
+  describe('delete items from the grid', () => {
+    const mockItems = [
+      { id: '0', annotationGroupId: 'group1', measureType: ItemMeasureType.Count } as EstimateLineItem,
+      { id: '1', annotationGroupId: 'group1', measureType: ItemMeasureType.Length } as EstimateLineItem,
+      { id: '2', annotationGroupId: 'group2', measureType: ItemMeasureType.Count } as EstimateLineItem,
+      { id: '3', annotationGroupId: 'group2', measureType: ItemMeasureType.Length } as EstimateLineItem,
+      { id: '4', annotationGroupId: null, measureType: ItemMeasureType.Count } as EstimateLineItem,
+      { id: '5', annotationGroupId: null, measureType: ItemMeasureType.Length } as EstimateLineItem,
     ];
 
-    fixture.detectChanges();
+    const createGridMock = (selectedItems: EstimateLineItem[]) => ({
+      getSelectedRowsData: jest.fn().mockReturnValue(selectedItems),
+      getDataSource: jest.fn().mockReturnValue({
+        store: jest.fn().mockReturnValue({
+          remove: jest.fn().mockImplementation(),
+        }),
+        reload: jest.fn(),
+      }),
+    });
 
-    component.mepGrid.dxGrid = <any>{
-      instance: <any>{
-        getSelectedRowsData: jest.fn().mockReturnValue([{ id: '2', catalogNumber: 'test2' }]),
-        getDataSource: jest.fn().mockImplementation(() => ({
-          store: jest.fn().mockReturnValue({
-            remove: jest.fn(),
-          }),
-        })),
-      },
+    const setupTest = (selectedItems: EstimateLineItem[], isEditMode: boolean) => {
+      component.items = [...mockItems];
+      component.isEditTypical = isEditMode;
+
+      const gridInstanceMock = createGridMock(selectedItems);
+      component.mepGrid = { dxGrid: { instance: gridInstanceMock } } as any;
+
+      const emitSpy = jest.spyOn(component.onItemRemoved, 'emit');
+
+      return { gridInstanceMock, emitSpy };
     };
 
-    component.gridOptions.onSelectionChanged(<any>{ selectedRowsData: [{ id: '2' }] });
-    fixture.detectChanges();
+    const verifyDeletion = (
+      gridInstanceMock: any,
+      expectedRemovedIds: string[],
+      emitSpy: jest.SpyInstance,
+      selectedItems: EstimateLineItem[]
+    ) => {
+      expect(gridInstanceMock.getSelectedRowsData).toHaveBeenCalled();
+      expect(gridInstanceMock.getDataSource).toHaveBeenCalled();
+      expect(gridInstanceMock.getDataSource().store().remove).toHaveBeenCalledTimes(expectedRemovedIds.length);
+      expect(gridInstanceMock.getDataSource().store().remove.mock.calls.flat()).toEqual(expectedRemovedIds);
+      expect(gridInstanceMock.getDataSource().reload).toHaveBeenCalled();
+      expect(emitSpy).toHaveBeenCalledWith(expectedRemovedIds);
 
-    const item = component.gridOptions.toolbarOptions.items.find((x) => x.template === 'deleteAction');
-    item.itemClicked(undefined);
-    fixture.detectChanges();
+      const remainedItemsInDataSource = component.items.filter((item) => !selectedItems.includes(item));
+      expect(component.items).toMatchObject(remainedItemsInDataSource);
+    };
 
-    expect(component.mepGrid.dxGrid.instance.getSelectedRowsData).toHaveBeenCalled();
+    it('should, when in create mode, delete selected Automatic Fittings/Non-Automatic Fittings item and all items sharing its annotationGroupId, or just the selected item if no valid annotationGroupId exists', fakeAsync(() => {
+      const selectedItems = [mockItems[0], mockItems[3], mockItems[5]];
+      const { gridInstanceMock, emitSpy } = setupTest(selectedItems, false);
+
+      component.deleteSelectedRows();
+      tick();
+
+      verifyDeletion(gridInstanceMock, ['0', '1', '2', '3', '5'], emitSpy, selectedItems);
+    }));
+
+    it('should, when in edit mode, delete selected only Automatic Fittings items and selected items if no valid annotationGroupId exists', fakeAsync(() => {
+      const selectedItems = [mockItems[0], mockItems[2], mockItems[4], mockItems[5]];
+      const { gridInstanceMock, emitSpy } = setupTest(selectedItems, true);
+
+      component.deleteSelectedRows();
+      tick();
+
+      verifyDeletion(gridInstanceMock, ['0', '2', '4', '5'], emitSpy, selectedItems);
+    }));
+
+    it('should, when in edit mode, delete selected Non-Automatic Fittings item and all items sharing its annotationGroupId and selected items if no valid annotationGroupId exists', fakeAsync(() => {
+      const selectedItems = [mockItems[1], mockItems[4], mockItems[5]];
+      const { gridInstanceMock, emitSpy } = setupTest(selectedItems, true);
+
+      component.deleteSelectedRows();
+      tick();
+
+      verifyDeletion(gridInstanceMock, ['0', '1', '4', '5'], emitSpy, selectedItems);
+    }));
   });
 
   it('should set hasItems true if there is minimum one item when onContentReady is called', () => {
@@ -557,43 +688,23 @@ describe('TypicalItemsGridComponent', () => {
     expect(component.hasItems).toBeFalsy();
   });
 
-  it('should remove selected items and emit onItemRemoved event on deleteSelectedRows', fakeAsync(() => {
-    const gridInstanceMock = {
-      getSelectedRowsData: jest.fn().mockReturnValue([
-        { id: 55, annotationGroupId: 1, estimatelineitem: 'item1' },
-        { id: 66, annotationGroupId: null, estimatelineitem: 'item2' },
-      ]),
-      getDataSource: jest.fn().mockReturnValue({
-        store: jest.fn().mockReturnValue({
-          load: jest.fn().mockImplementation(() =>
-            Promise.resolve([
-              { id: 55, annotationGroupId: 1, estimatelineitem: 'item1' },
-              { id: 66, annotationGroupId: null, estimatelineitem: 'item2' },
-            ])
-          ),
-          remove: jest.fn().mockImplementation((key) => Promise.resolve()),
-        }),
-        reload: jest.fn(),
-      }),
-    };
+  it('should set isEditTypical to true when route param is true', () => {
+    initComponent();
+    const activeRoute = TestBed.inject(ActivatedRoute);
+    jest.spyOn(activeRoute.snapshot.queryParamMap, 'get').mockReturnValue('true');
 
-    component.mepGrid = {
-      dxGrid: {
-        instance: gridInstanceMock,
-      },
-    } as any;
+    component.ngOnInit();
 
-    const emitSpy = jest.spyOn(component.onItemRemoved, 'emit');
+    expect(component.isEditTypical).toBeTruthy();
+  });
 
-    component.deleteSelectedRows();
-    tick();
+  it('should set isEditTypical to false when route param is not true', () => {
+    initComponent();
+    const activeRoute = TestBed.inject(ActivatedRoute);
+    jest.spyOn(activeRoute.snapshot.queryParamMap, 'get').mockReturnValue('false');
 
-    expect(gridInstanceMock.getSelectedRowsData).toHaveBeenCalled();
-    expect(gridInstanceMock.getDataSource).toHaveBeenCalled();
-    expect(gridInstanceMock.getDataSource().store().load).toHaveBeenCalled();
-    expect(gridInstanceMock.getDataSource().store().remove).toHaveBeenCalledWith(55);
-    expect(gridInstanceMock.getDataSource().store().remove).toHaveBeenCalledWith(66);
-    expect(gridInstanceMock.getDataSource().reload).toHaveBeenCalled();
-    expect(emitSpy).toHaveBeenCalledWith([55, 66]);
-  }));
+    component.ngOnInit();
+
+    expect(component.isEditTypical).toBeFalsy();
+  });
 });

@@ -1,7 +1,6 @@
 import { Inject, Injectable } from '@angular/core';
 import { Router } from '@angular/router';
 import { WbsNode } from '@hcworkspace/hcui/wbs/model';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -15,6 +14,7 @@ import { WbsTreeToCreate } from './../models/wbsTreeToCreate';
 import * as WbsActions from './wbs.actions';
 import { WbsFacade } from './wbs.facade';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
 @Injectable()
 export class WbsEffects {
@@ -24,7 +24,7 @@ export class WbsEffects {
   constructor(
     private actions$: Actions<WbsActions.WbsActionsUnion>,
     private wbsService: WbsService,
-    private logsFacade: LogsFacade,
+    private mepToastService: MepToastService,
     private router: Router,
     private wbsFacade: WbsFacade,
     private wbsStateService: WbsStateService,
@@ -265,7 +265,7 @@ export class WbsEffects {
             if (error.retry === true) {
               return of(WbsActions.loadNodes({ treesInformation: action.treesInformation }));
             }
-            this.logsFacade.saveLog(`${error.message}`, 'error');
+            this.mepToastService.error('Something went wrong. Please try again later.');
             return of(WbsActions.loadNodesError());
           })
         );
@@ -548,7 +548,7 @@ export class WbsEffects {
               resultStatusText: resultStatusText,
             });
 
-            this.logsFacade.saveLog(`${error.message}`, 'error');
+            this.mepToastService.error('Something went wrong. Please try again later.');
             return of(WbsActions.wbsError());
           })
         );
@@ -560,8 +560,8 @@ export class WbsEffects {
     () =>
       this.actions$.pipe(
         ofType(WbsActions.wbsSetupError),
-        tap((payload) => {
-          this.logsFacade.saveLog(`${payload.message}: ${payload.error?.message}`, 'error');
+        tap(() => {
+          this.mepToastService.error('Something went wrong. Please try again later.');
           this.router.navigate(['apiError']);
         })
       ),

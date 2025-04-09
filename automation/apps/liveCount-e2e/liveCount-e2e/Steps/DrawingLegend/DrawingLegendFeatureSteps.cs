@@ -15,6 +15,7 @@ namespace liveCount_e2e.Steps.DrawingLegend
 
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasContextMenuHelper _canvasContextMenuHelper;
+    private CanvasLayerHelper _canvasLayerHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasSetupHelper _canvasSetupHelper;
     private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
@@ -22,9 +23,12 @@ namespace liveCount_e2e.Steps.DrawingLegend
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
     private GraphicalTakeoffAnnotationSidePanelHelper _graphicalTakeoffAnnotationSidePanelHelper;
     private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
+    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
     private ImageComparisonHelper _imageComparisonHelper;
     private bool _isMetric;
+    private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private LengthHelper _lengthHelper;
+    private ManualCountHelper _manualCountHelper;
     private WaitHelper _waitHelper;
 
     #endregion Private Variables
@@ -35,13 +39,17 @@ namespace liveCount_e2e.Steps.DrawingLegend
      (
      CanvasAnnotationHelper canvasAnnotationHelper,
      CanvasContextMenuHelper canvasContextMenuHelper,
+     CanvasLayerHelper canvasLayerHelper,
      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
      CanvasSetupHelper canvasSetupHelper,
      DebugToolsSidePanelHelper debugToolsSidePanelHelper,
      GraphicalTakeoffAnnotationDrawHelper graphicalTakeoffAnnotationDrawHelper,
+     GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
      ImageComparisonHelper imageComparisonHelper,
      WaitHelper waitHelper,
+     LeftHandNavigationPanelPage leftHandNavigationPanelPage,
      LengthHelper lengthHelper,
+     ManualCountHelper manualCountHelper,
      GraphicalTakeoffAnnotationSidePanelHelper graphicalTakeoffAnnotationSidePanelHelper,
      GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage,
      GraphicalTakeoffAnnotationPage graphicalTakeoffAnnotationPage,
@@ -50,13 +58,17 @@ namespace liveCount_e2e.Steps.DrawingLegend
     {
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasContextMenuHelper = canvasContextMenuHelper;
+      _canvasLayerHelper = canvasLayerHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasSetupHelper = canvasSetupHelper;
       _debugToolsSidePanelHelper = debugToolsSidePanelHelper;
       _graphicalTakeoffAnnotationDrawHelper = graphicalTakeoffAnnotationDrawHelper;
+      _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
       _imageComparisonHelper = imageComparisonHelper;
       _waitHelper = waitHelper;
+      _leftHandNavigationPanelPage = leftHandNavigationPanelPage;
       _lengthHelper = lengthHelper;
+      _manualCountHelper = manualCountHelper;
       _graphicalTakeoffAnnotationSidePanelHelper = graphicalTakeoffAnnotationSidePanelHelper;
       _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _graphicalTakeoffAnnotationPage = graphicalTakeoffAnnotationPage;
@@ -283,5 +295,142 @@ namespace liveCount_e2e.Steps.DrawingLegend
     }
 
     #endregion Scenario: Verify metric length quantities of multiple types
+
+    #region Scenario: Verify manual count quantities of multiple types
+
+    [Then(@"the estimator updates style properties then verifies the drawing legend")]
+    public void ThenTheEstimatorUpdatesStylePropertiesThenVerifiesTheDrawingLegend()
+    {
+      PointCoords[] deSelectCoords = { new(700, 700) };
+      PointCoords[] pointSelect = { new(200, 350) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(pointSelect);
+      _graphicalTakeoffAnnotationSidePanelHelper.SelectUpdatedStyleByNameFromAnnotationPropertiesSidePanel("Chilled Water");
+      _waitHelper.PowerNap("large");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
+      _waitHelper.PowerNap("large");
+      Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare
+        (
+        "baselineManualCountUpdatedStyle.webp",
+        "actualManualCountUpdatedStyle.webp",
+        "croppedManualCountUpdatedStyle.webp"
+        ));
+    }
+
+    [Then(@"the estimator verifies manual count quantities on the drawing legend")]
+    public void ThenTheEstimatorVerifiesManualCountQuantitiesOnTheDrawingLegend()
+    {
+      _graphicalTakeoffAnnotationPage.ClickCanvasDrawingLegendButton();
+
+      Assert.Equal("Deactivate Drawing Legend", _graphicalTakeoffAnnotationPage.ReturnToolTipTextCanvasDrawingLegendButton());
+      Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare
+        (
+        "baselineManualCount.webp",
+        "actualManualCount.webp",
+        "croppedManualCount.webp"
+        ));
+    }
+
+    [When(@"the estimator draws multiple manual count groups of varying types")]
+    public void WhenTheEstimatorDrawsMultipleManualCountGroupsOfVaryingTypes()
+    {
+      _canvasSetupHelper.CreateJobUploadDrawing("AutoCountDrawing1");
+
+      // Draw Basic Manual Count with 5 points
+      PointCoords[] fivePointDrawCoords = { new(200, 350), new(250, 350), new(350, 350), new(425, 350), new(500, 350) };
+      _manualCountHelper.DrawUnlinkedManualCountAnnotation(fivePointDrawCoords);
+
+      // Draw Basic Manual Count with 3 points > Add to Run
+      PointCoords[] threepointDrawCoords = { new(200, 400), new(275, 400), new PointCoords(325, 400) };
+      PointCoords[] xyPointCoordsAddToRun = { new(475, 400) };
+      _manualCountHelper.DrawUnlinkedManualCountAnnotation(threepointDrawCoords);
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(325, 400, "addToRun");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoordsAddToRun);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+
+      // Merge the 5 point group into the 3 point group
+      PointCoords[] manualCountMerge = { new(475, 400) };
+      _manualCountHelper.MergeManualCountAnnotation(200, 350, manualCountMerge);
+      _waitHelper.PowerNap("large");
+
+      // Split
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(350, 350, "split");
+      _waitHelper.PowerNap("large");
+
+      // Move a point
+      RectangleCoords startEndMoveCoords = new(475, 400, 500, 500);
+      _canvasAnnotationHelper.ClickAndDragMouseFromTopLeftLocationToAnother(startEndMoveCoords);
+
+      // 3 points > Delete
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(200, 400, "delete");
+
+      // Deselect Annotation
+      PointCoords[] deSelectCoords = { new(700, 700) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
+    }
+
+    #endregion Scenario: Verify manual count quantities of multiple types
+
+    #region Scenario: Verify drawing legend with LiveCount filters applied
+
+    [Then(@"the estimator filters out annotations by layer")]
+    public void ThenTheEstimatorFiltersOutAnnotationsByLayer()
+    {
+      _canvasLeftHandNavigationToolbarPage.ClickLcFilterCheckbox(5);
+
+      // small sleep for filter to be applied and update in legend
+      _waitHelper.PowerNap("medium");
+
+      Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare
+        (
+        "baselineDrawingLegendLayerFilter.webp",
+        "actualDrawingLegendLayerFilter.webp",
+        "croppedDrawingLegendLayerFilter.webp"
+        ));
+    }
+
+    [When(@"the estimator draws multiple annotation types on two separate layers")]
+    public void WhenTheEstimatorDrawsMultipleAnnotationTypesOnTwoSeparateLayers()
+    {
+      PointCoords[] fivePointDrawCoords = { new(200, 350), new(250, 350), new(350, 350), new(425, 350), new(500, 350) };
+      PointCoords[] threepointDrawCoords = { new(200, 400), new(275, 400), new PointCoords(325, 400) };
+
+      _canvasSetupHelper.CreateJobUploadDrawing("AutoCountDrawing1");
+      _leftHandNavigationPanelPage.ClickDrawingsLink();
+      _canvasSetupHelper.CreateCustomLayerWithStyleSetActiveOnCanvas();
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+
+      // Draw Linked Length on custom layer / style
+      _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", fivePointDrawCoords);
+      _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+
+      // Draw Unlinked Manual Count on default layer / style
+      _canvasLayerHelper.SelectLayerByNameFromDropdown("Default");
+      _manualCountHelper.DrawUnlinkedManualCountAnnotation(threepointDrawCoords);
+      _graphicalTakeoffAnnotationPage.ClickCanvasDrawingLegendButton();
+      _canvasLeftHandNavigationToolbarPage.ClickFilterAnnotationsPanelButton();
+      _waitHelper.PowerNap("large");
+    }
+
+    [When(@"the estimator filters out annotations by linked state")]
+    public void WhenTheEstimatorFiltersOutAnnotationsByLinkedState()
+    {
+      _canvasLeftHandNavigationToolbarPage.ClickLcFilterCheckbox(3);
+
+      // small sleep for filter to be applied and update in legend
+      _waitHelper.PowerNap("medium");
+
+      Assert.True(_imageComparisonHelper.TakeScreenshotAndCompare
+        (
+        "baselineDrawingLegendLinkedFilter.webp",
+        "actualDrawingLegendLinkedFilter.webp",
+        "croppedDrawingLegendLinkedFilter.webp"
+        ));
+
+      // resets filter back to initial state
+      _canvasLeftHandNavigationToolbarPage.ClickLcFilterCheckbox(3);
+      _waitHelper.PowerNap("large");
+    }
+
+    #endregion Scenario: Verify drawing legend with LiveCount filters applied
   }
 }

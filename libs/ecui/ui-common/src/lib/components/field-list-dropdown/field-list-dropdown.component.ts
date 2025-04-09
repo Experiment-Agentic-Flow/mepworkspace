@@ -8,17 +8,15 @@ import {
   ViewChild,
   OnInit
 } from '@angular/core';
-// tslint:disable-next-line: nx-enforce-module-boundaries
 import { DisplayCategory } from "@hcworkspace/ecui/utils-common";
 import { TextInputComponent } from '../textinput/textinput.component';
 import { KeyboardEventKey } from '../common/keyboard';
 import { FieldInfoSelectionMode, FieldInfoHeaderMode, FieldChooserFieldInfo } from '../field-list/field-list.model';
 import { TextInputLogic } from '../textinput/logic/text-input-logic';
 import { FieldListComponent } from '../field-list/field-list.component';
-import * as $ from "jquery";
+import $ from "jquery";
 
 @Component({
-  // tslint:disable-next-line: component-selector
   selector: 'field-list-dropdown',
   templateUrl: './field-list-dropdown.component.html',
   styleUrls: ['./../bs-dropdown/base-dropdown/base-dropdown.css', './field-list-dropdown.component.scss'],

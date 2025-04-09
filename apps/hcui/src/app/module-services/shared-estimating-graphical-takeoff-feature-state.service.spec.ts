@@ -106,66 +106,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     expect(stylesFacade.setActiveStyle).toHaveBeenCalledWith('test');
   });
 
-  describe('enableAddersElevation$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        environment.features.addersElevation = false;
-        const featureFlagsApiStub = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
-        featureFlagsApiStub.featureFlagData$ = hot('a', { a: { TruEst_LC_AddersElevation: value } });
-
-        const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-
-        expect(service.enableAddersElevation$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('enableAreaTool$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
-        environment.features.areaTool = false;
-        featureFlagsApi.featureFlagData$ = hot('a', { a: { TruEst_LC_AreaAnnotation: value } });
-        const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-        expect(subject.enableAreaTool$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on environment feature flag`, () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
-        environment.features.areaTool = value;
-        featureFlagsApi.featureFlagData$ = hot('a', { a: { TruEst_LC_AreaAnnotation: false } });
-        const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-        expect(subject.enableAreaTool$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('enableMergeSplitAnnotations$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
-        environment.features.mergeSplit = false;
-        featureFlagsApi.featureFlagData$ = hot('a', { a: { TruEst_LC_MergeSplitAnnotations: value } });
-        const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-        expect(subject.enableMergeSplitAnnotations$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('enableMultiPageRuns$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        environment.features.multiPageRuns = false;
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
-        featureFlagsApi.featureFlagData$ = hot('a', { a: { TruEst_LC_MultiPageRuns: value } });
-        const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-        expect(subject.enableMultiPageRuns$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
   describe('enableTrimbleConnectProjects$', () => {
     it('should always be true', (done) => {
       const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);

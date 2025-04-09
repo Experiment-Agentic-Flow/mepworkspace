@@ -33,6 +33,7 @@ describe('AnnotationsSelectors', () => {
       [ANNOTATIONS_FEATURE_KEY]: {
         drawingId: 'test-drawingId',
         annotationGroups: [],
+        loaded: false,
         pendingAnnotationGroupsById: {},
         currentAnnotation: null,
         isAnnotationGroupError: true,
@@ -248,6 +249,32 @@ describe('AnnotationsSelectors', () => {
         state[ANNOTATIONS_FEATURE_KEY].annotationGroups[0],
         state[ANNOTATIONS_FEATURE_KEY].pendingAnnotationGroupsById.groupId,
       ]);
+    });
+  });
+
+  describe('getAnnotationLoadData', () => {
+    it('should return the load data without annotation groups if not loaded', () => {
+      state[ANNOTATIONS_FEATURE_KEY].drawingId = 'loaded-drawing-id';
+      state[ANNOTATIONS_FEATURE_KEY].loaded = false;
+      state[ANNOTATIONS_FEATURE_KEY].annotationGroups = [];
+
+      const result = annotationsSelectors.getAnnotationLoadData(state);
+
+      expect(result).toEqual({ drawingId: 'loaded-drawing-id', loaded: false });
+    });
+
+    it('should return the load data with annotation groups if loaded', () => {
+      state[ANNOTATIONS_FEATURE_KEY].drawingId = 'loaded-drawing-id';
+      state[ANNOTATIONS_FEATURE_KEY].loaded = true;
+      state[ANNOTATIONS_FEATURE_KEY].annotationGroups = [{ id: 'loaded-group-id' }] as AnnotationGroup[];
+
+      const result = annotationsSelectors.getAnnotationLoadData(state);
+
+      expect(result).toEqual({
+        drawingId: 'loaded-drawing-id',
+        loaded: true,
+        annotationGroups: [{ id: 'loaded-group-id' }] as AnnotationGroup[],
+      });
     });
   });
 

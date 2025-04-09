@@ -85,6 +85,13 @@ mep-found-scale-ai-notification {
   padding: $spacing-02;
 }
 
+mep-rename-drawing {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1002; // in front of .canvas-alert-container
+}
+
 ::ng-deep .scale-change-notification-dialog {
   & .dx-popup-content {
     padding: 1rem;

@@ -5,7 +5,7 @@ import { Actions, ofType } from '@ngrx/effects';
 import * as ContentListSelectors from './content-list.selectors';
 import * as ContentListActions from './content-list.actions';
 
-@Injectable({providedIn: 'root'})
+@Injectable({ providedIn: 'root' })
 export class ContentListFacade {
   selectedList = this.store.selectSignal(ContentListSelectors.getSelectedList);
   listsLoaded = this.store.selectSignal(ContentListSelectors.getListsLoadedStatus);
@@ -15,9 +15,7 @@ export class ContentListFacade {
   listDeletedFailure$ = this.actions$.pipe(ofType(ContentListActions.listDeletedFailure));
   listMovedSuccess$ = this.actions$.pipe(ofType(ContentListActions.listMovedSuccess));
   listMovedFailure$ = this.actions$.pipe(ofType(ContentListActions.listMovedFailure));
-  listMovedDuplicateNameFailure$ = this.actions$.pipe(
-    ofType(ContentListActions.listMovedDuplicateNameFailure)
-  );
+  listMovedDuplicateNameFailure$ = this.actions$.pipe(ofType(ContentListActions.listMovedDuplicateNameFailure));
   listRenamedSuccess$ = this.actions$.pipe(ofType(ContentListActions.listRenamedSuccess));
   listRenamedFailure$ = this.actions$.pipe(ofType(ContentListActions.listRenamedFailure));
   lists = this.store.selectSignal(ContentListSelectors.getLists);
@@ -52,8 +50,10 @@ export class ContentListFacade {
     this.store.dispatch(ContentListActions.listDeleted({ listId }));
   }
 
-  listMoved(sourceListId: string, destinationListId?: string) {
-    this.store.dispatch(ContentListActions.listMoved({ sourceListId, destinationListId }));
+  listMoved(sourceListId: string, lowerBoundId?: string, upperBoundId?: string, destinationListId?: string) {
+    this.store.dispatch(
+      ContentListActions.listMoved({ sourceListId, lowerBoundId, upperBoundId, destinationListId })
+    );
   }
 
   listRenamed(listId: string, newName: string) {
@@ -65,5 +65,8 @@ export class ContentListFacade {
     );
   }
 
-  constructor(private actions$: Actions, private store: Store) {}
+  constructor(
+    private actions$: Actions,
+    private store: Store
+  ) {}
 }

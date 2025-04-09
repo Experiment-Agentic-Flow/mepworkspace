@@ -190,7 +190,7 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
   closePopUp() {
     this.closeManageTypicalsPopUp.emit(false);
     this.manageTypicalsForm.reset();
-    this.typicalsFacade.resetTypical();    
+    this.typicalsFacade.resetTypical();
 
     //remove outlet route
     const outlets = {};
@@ -253,10 +253,12 @@ export class ManageTypicalsComponent implements OnInit, OnDestroy {
       );
 
       deletedLineItemIdsWithLinkedAnnotations = this.typicalDefinition.items
-        .filter((item) => !this.estimateLineItemIds.includes(item.id) && item.annotationGroupId)
+        .filter(
+          (item) =>
+            item.isAutomaticFitting === null && !this.estimateLineItemIds.includes(item.id) && item.annotationGroupId
+        )
         .map((item) => item.id);
     }
-
     this.typicalsFacade.editTypical(this.editTypicalRequest, deletedLineItemIdsWithLinkedAnnotations);
   }
 

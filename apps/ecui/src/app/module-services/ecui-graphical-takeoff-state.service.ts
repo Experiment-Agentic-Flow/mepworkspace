@@ -46,10 +46,6 @@ export class EcuiGraphicalTakeoffStateService extends StateService {
     this.annotationsFacade.saveAnnotationGroupsByAction(annotationGroups);
   }
 
-  saveNonTakeoffAnnotations(annotationGroup: AnnotationGroup) {
-    this.annotationsFacade.saveNonTakeoffAnnotations(annotationGroup);
-  }
-
   clearSelectedAnnotationGroup() {
     this.annotationsFacade.clearSelectedAnnotations();
   }

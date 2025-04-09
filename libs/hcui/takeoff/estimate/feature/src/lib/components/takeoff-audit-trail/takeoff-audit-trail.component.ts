@@ -39,10 +39,8 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   currencySymbol$: Observable<string>;
   auditTrail: DataSource;
   filter: FilterOptions;
-  isDuplicateTakeoffPanelOpen = false;
   isReplaceTakeoffPanelOpen = false;
   isEditTakeoffPanelOpen = false;
-  duplicateItem: EstimateLineItem;
   editItem: EstimateLineItem;
   itemToReplace: EstimateLineItem;
   selectedEstimateId = null;
@@ -52,10 +50,9 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   isTypicalsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_DEV_Typicals
   );
-  
+
   @Input() hasGraphicalTakeoff: boolean;
 
-  @Output() duplicateItemPanelOpenChange = new EventEmitter<boolean>();
   @Output() selectedItemId = new EventEmitter<string>();
   @ViewChild(TakeoffAuditTrailGridComponent) auditTrailGrid: TakeoffAuditTrailGridComponent;
 
@@ -95,7 +92,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
           this.takeoffOrchestratorApi.createTakeoffHubConnection(selectedEstimateId, userId);
         });
     }
-    
+
     combineLatest([
       this.typicalsApi.isTypicalSuccessfullyCreated$,
       this.typicalsApi.isTypicalSuccessfullyUpdated$,
@@ -103,7 +100,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
       .pipe(takeWhile(() => this.alive))
       .subscribe(([isTypicalCreated, isTypicalUpdated]) => {
         if (this.isTypicalsEnabled() && (isTypicalCreated || isTypicalUpdated)) {
-          this.typicalsApi.resetTypical();        
+          this.typicalsApi.resetTypical();
           this.reloadAuditTrail();
         }
       });
@@ -112,7 +109,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
       .pipe(takeWhile(() => this.alive))
       .subscribe((itemsAddedToTypical) => {
         if (this.isTypicalsEnabled() && itemsAddedToTypical) {
-          this.typicalsApi.resetTypical();          
+          this.typicalsApi.resetTypical();
           this.reloadAuditTrail();
         }
       });
@@ -127,11 +124,6 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     this.isReplaceTakeoffPanelOpen = true;
   }
 
-  onAuditTrailGridDuplicateRowClicked(item: EstimateLineItem) {
-    this.duplicateItem = cloneDeep(item);
-    this.isDuplicateTakeoffPanelOpen = true;
-  }
-
   onMultipleDuplicateItemsPopUpVisible(isVisible: boolean) {
     this.isMultipleDuplicateItemsPopUpVisible = isVisible;
   }
@@ -141,12 +133,6 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     this.isEditTakeoffPanelOpen = true;
   }
 
-  onDuplicateItemPanelOpenChange(isOpen) {
-    this.duplicateItemPanelOpenChange.emit(isOpen);
-    if (!isOpen) {
-      this.duplicateItem = undefined;
-    }
-  }
 
   ngOnDestroy() {
     if (!this.hasGraphicalTakeoff) {
@@ -157,8 +143,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   }
 
   onDuplicationSuccess() {
-    this.auditTrailGrid.clearRowSelection();
-    this.refreshAuditTrail();
+    this.reloadAuditTrail();
     this.takeoffFacade.resetIsDuplicatedSuccessfully();
   }
 
@@ -175,10 +160,4 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     this.auditTrailGrid.reloadGrid();
   }
 
-  showDuplicateItemPanel(): boolean {
-    if (!this.duplicateItem?.isAssembly) {
-      return true;
-    }
-    return false;
-  }
 }

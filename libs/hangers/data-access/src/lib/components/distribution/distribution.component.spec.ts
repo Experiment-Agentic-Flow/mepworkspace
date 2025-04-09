@@ -131,8 +131,8 @@ describe('DistributionComponent', () => {
       ...mockedState,
     });
     store.refreshState();
-    jasmine.clock().uninstall();
-    jasmine.clock().install();
+    jest.clearAllTimers();
+    jest.useFakeTimers({ legacyFakeTimers: true });
 
     fixture = TestBed.createComponent(DistributionComponent);
     component = fixture.componentInstance;
@@ -169,7 +169,7 @@ describe('DistributionComponent', () => {
 
   afterEach(() => {
     TestBed.inject(MockStore).resetSelectors();
-    jasmine.clock().uninstall();
+    jest.clearAllTimers();
   });
 
   it('should create distribution component', () => {
@@ -184,7 +184,7 @@ describe('DistributionComponent', () => {
   // Disable until we have a running microservice
 
   // it('should update connectionState to true when response is 200', () => {
-  //   spyOn(distributionService, 'checkIfApiIsAvailable').and.returnValue(Observable.of(correctResponse));
+  //   jest.spyOn(distributionService, 'checkIfApiIsAvailable').and.returnValue(Observable.of(correctResponse));
   //   fixture = TestBed.createComponent(DistributionComponent);
   //   component = fixture.componentInstance;
   //   fixture.detectChanges();
@@ -192,7 +192,7 @@ describe('DistributionComponent', () => {
   // });
 
   // it('should update connectionState to false when response is not 200', () => {
-  //   spyOn(distributionService, 'checkIfApiIsAvailable').and.returnValue(Observable.of(incorrectResponse));
+  //   jest.spyOn(distributionService, 'checkIfApiIsAvailable').and.returnValue(Observable.of(incorrectResponse));
   //   fixture = TestBed.createComponent(DistributionComponent);
   //   component = fixture.componentInstance;
   //   fixture.detectChanges();
@@ -200,7 +200,7 @@ describe('DistributionComponent', () => {
   // });
 
   // it('should update connectionState to false when response is invalid', () => {
-  //   spyOn(distributionService, 'checkIfApiIsAvailable').and.returnValue(Observable.of(errorResponse));
+  //   jest.spyOn(distributionService, 'checkIfApiIsAvailable').and.returnValue(Observable.of(errorResponse));
   //   fixture = TestBed.createComponent(DistributionComponent);
   //   component = fixture.componentInstance;
   //   fixture.detectChanges();
@@ -264,14 +264,14 @@ describe('DistributionComponent', () => {
   });
 
   it('should dispatch UpdateTableId', () => {
-    const spyDispatch = spyOn(store, 'dispatch').and.callThrough();
+    const spyDispatch = jest.spyOn(store, 'dispatch');
 
     const e = {
       value: '2'
     };
     component.onPresetChange(e);
 
-    const actionArgs = spyDispatch.calls.first().args[0];
+    const actionArgs = spyDispatch.mock.calls[0][0];
 
     expect(actionArgs.type).toEqual(initializeActions.UpdateTableId.type);
     expect(actionArgs['tableId']).toEqual('2');

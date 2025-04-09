@@ -266,10 +266,11 @@ export class ObjectFactory {
     return note as FabricNoteAnnotation;
   }
 
-  buildLinkedView(options) {
+  buildLinkedView(options, radius: number = 12.5) {
     const properties = this.buildProperties(options);
-
+    properties.radius = radius;
     const result = new fabric.LinkedView(properties);
+    result.linkedView = { linkedViewUseRadius : true };
     return result as FabricLinkedViewAnnotation;
   }
 
@@ -304,24 +305,17 @@ export class ObjectFactory {
   }
 
   /**
-   * Applies style and options to the given path object.
+   * Applies style and options (with highlighter specific constraints) to the given path object.
    */
-  buildPath(pathObj: any, options: any) {
+  buildPenPath(pathObj: fabric.Path, options: any) {
     const bundleOptions = this.buildProperties(options);
 
-    pathObj.id = bundleOptions.id;
-    pathObj.groupId = bundleOptions.groupId;
-    pathObj.groupType = bundleOptions.groupType;
-    pathObj.layer = bundleOptions.layer;
-    pathObj.industry = bundleOptions.industry;
-    pathObj.userName = bundleOptions.userName;
-    pathObj.userId = bundleOptions.userId;
-    pathObj.stroke = bundleOptions.stroke;
-    pathObj.baseStroke = bundleOptions.baseStroke;
-    pathObj.strokeWidth = bundleOptions.strokeWidth;
-    pathObj.linePattern = { strokeDashArray: null };
+    bundleOptions.left = pathObj.left;
+    bundleOptions.top = pathObj.top;
+    bundleOptions.fill = null;
 
-    pathObj.dirty = true;
+    Object.assign(pathObj, bundleOptions);
+
     return pathObj;
   }
 

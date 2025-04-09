@@ -3,18 +3,20 @@ import { ProductPopupComponent } from './product-popup.component';
 import { PopupControlService } from '../../services/popup/popup-control.service';
 import { DownloadFilesService } from '../../services/download-files/download-files.service';
 import { MepAuthenticateFacade } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import { of, Subject } from 'rxjs';
+import { BehaviorSubject, of, Subject, take } from 'rxjs';
 import {
   ActionType,
   DownloadFilesData,
   DownloadScreenType,
+  DownloadState,
   PopupType,
   PRODUCT_DETAILS_MOCK,
   ProductDetails,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, ElementRef } from '@angular/core';
 import {
+  DownloadService,
   Vendorweb3dDownloadFilesFacade,
   Vendorweb3dGuestTermsFacade,
 } from '@hcworkspace/vendorweb3d/shared/data-access';
@@ -35,8 +37,14 @@ describe('ProductPopupComponent', () => {
   let guestTermsFacade: Vendorweb3dGuestTermsFacade;
   let guestTermsService: GuestTermsService;
   let licenseFacade: LicenseFacade;
+  let altchaVisibilitySubject: BehaviorSubject<{ isVisible: boolean; screenType: string }>;
 
   beforeEach(() => {
+    altchaVisibilitySubject = new BehaviorSubject<{ isVisible: boolean; screenType: string }>({
+      isVisible: false,
+      screenType: '',
+    });
+
     const mockPopupService = {
       data: new Subject<ProductDetails>(),
       switchPopup: jest.fn(),
@@ -44,7 +52,7 @@ describe('ProductPopupComponent', () => {
       hideRoutePopup: of(false),
     };
     const mockFileDownloadService = {
-      downloading: of({ screen: '', isDownloading: false }),
+      downloading: new Subject<DownloadState>(),
       downloadFilesInit: new Subject<boolean>(),
       initDownloadFiles: jest.fn(),
       resetObservables: jest.fn(),
@@ -82,6 +90,7 @@ describe('ProductPopupComponent', () => {
       guestTermsPopupType: new Subject<PopupType>(),
     });
 
+
     TestBed.configureTestingModule({
       declarations: [ProductPopupComponent],
       imports: [HttpClientTestingModule],
@@ -95,6 +104,7 @@ describe('ProductPopupComponent', () => {
         { provide: Vendorweb3dGuestTermsFacade, useValue: guestTermsFacadeStub },
         { provide: GuestTermsService, useValue: guestTermsServiceStub },
         { provide: CONTENT_BASE_URI, useFactory: () => 'https://cloud.dev.api.trimblecloud.com' },
+        DownloadService,
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -110,6 +120,7 @@ describe('ProductPopupComponent', () => {
     guestTermsFacade = TestBed.inject(Vendorweb3dGuestTermsFacade);
     guestTermsService = TestBed.inject(GuestTermsService);
     licenseFacade = TestBed.inject(LicenseFacade);
+    fixture.detectChanges();
   });
 
   afterEach(() => {
@@ -210,6 +221,8 @@ describe('ProductPopupComponent', () => {
 
     it('should call initDownloadFiles with files when downloadFilesInit emits true', () => {
       component.productFilesList = [{ fileType: 'itm', fileName: 'file1', id: '1itm', productId: 1, image: '' }];
+      component.challenge = 'ejbbgebuebneibpwoekb';
+      const challenge = 'ejbbgebuebneibpwoekb';
       component.ngOnInit();
       downloadFilesService.downloadFilesInit.next({
         screenType: DownloadScreenType.ProductPopup,
@@ -218,7 +231,8 @@ describe('ProductPopupComponent', () => {
 
       expect(downloadFilesService.initDownloadFiles).toHaveBeenCalledWith(
         [component.productFilesList[0]],
-        DownloadScreenType.ProductPopup
+        DownloadScreenType.ProductPopup,
+        challenge
       );
     });
 
@@ -232,16 +246,23 @@ describe('ProductPopupComponent', () => {
       expect(popupService.switchPopup).toHaveBeenCalledWith(true, PopupType.Guest);
     });
 
-    it('should initiate file download and call hideRoutePopupResolver', () => {
+    it('should initiate file download and verify captcha', () => {
       component.hasExtendedAccess = true;
-      const spy = jest.spyOn(component, 'hideRoutePopupResolver');
+      const mockElement = {
+        verify: jest.fn(),
+      };
+
+      component.altchaWidget = {
+        nativeElement: mockElement,
+      } as unknown as ElementRef;
+
       const acceptedGuestTerms$ = new Subject<boolean>();
       guestTermsFacade.acceptedGuestTerms$ = acceptedGuestTerms$.asObservable();
 
       component.initiateFileDownload();
       acceptedGuestTerms$.next(false);
 
-      expect(spy).toHaveBeenCalled();
+      expect(component.altchaWidget.nativeElement.verify).toHaveBeenCalled();
     });
   });
 
@@ -251,7 +272,7 @@ describe('ProductPopupComponent', () => {
       const downloadedIds = ['1', '2'];
       downloadFilesService.downloadFilesSuccess.next({
         screenType: DownloadScreenType.ProductPopup,
-        ids: downloadedIds,
+        filesIds: downloadedIds,
       });
       expect(toastControlService.getSuccessToastConfig).toHaveBeenCalledWith(
         ActionType.Download,
@@ -268,7 +289,7 @@ describe('ProductPopupComponent', () => {
       const failedProductIds = ['1', '2'];
       downloadFilesService.downloadFilesFailed.next({
         screenType: DownloadScreenType.ProductPopup,
-        ids: failedProductIds,
+        filesIds: failedProductIds,
       });
       expect(toastControlService.getFailedToastConfig).toHaveBeenCalledWith(failedProductIds.length, '560px');
       expect(component.toastConfig).toEqual({});
@@ -277,7 +298,7 @@ describe('ProductPopupComponent', () => {
 
     it('should not display toast notification if no failed product IDs', () => {
       component.ngOnInit();
-      downloadFilesService.downloadFilesFailed.next({ screenType: DownloadScreenType.ProductPopup, ids: [] });
+      downloadFilesService.downloadFilesFailed.next({ screenType: DownloadScreenType.ProductPopup, filesIds: [] });
       expect(toastControlService.getFailedToastConfig).not.toHaveBeenCalled();
       expect(component.toastConfig).toBeUndefined();
     });
@@ -359,15 +380,71 @@ describe('ProductPopupComponent', () => {
     expect(showRouteFolderPopupSpy).not.toHaveBeenCalled();
   });
 
-  it('should call hideRoutePopupResolver when guestTermsComplete is true and termsPopupType is Product', () => {
-    const spy = jest.spyOn(component, 'hideRoutePopupResolver');
+  it('should verify captcha when guestTermsComplete is true and termsPopupType is Product', () => {
+    const mockElement = {
+      verify: jest.fn(),
+    };
+
+    component.altchaWidget = {
+      nativeElement: mockElement,
+    } as unknown as ElementRef;
 
     component['subscribeToGuestTerms']();
 
     guestTermsService.guestTermsComplete.next(true);
     guestTermsService.guestTermsPopupType.next(PopupType.Product);
+    expect(component.altchaWidget.nativeElement.verify).toHaveBeenCalled();
+  });
+
+  it('should call hideRoutePopupResolver when captha verified', () => {
+    const spy = jest.spyOn(component, 'hideRoutePopupResolver');
+    const mockElement = {
+      verify: jest.fn(),
+      reset: jest.fn(),
+    };
+
+    component.altchaWidget = {
+      nativeElement: mockElement,
+    } as unknown as ElementRef;
+
+    const mockEvent = new CustomEvent('altchaComplete', {
+      detail: {
+        state: 'verified',
+        payload: 'payload',
+      },
+    });
+
+    component['subscribeToGuestTerms']();
+
+    component.onAltchaComplete(mockEvent);
+
+    guestTermsService.guestTermsComplete.next(true);
+    guestTermsService.guestTermsPopupType.next(PopupType.Product);
 
     expect(spy).toHaveBeenCalledWith(component.hideRoutePopup);
+    expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();
+  });
+
+  it('should reset capthca when captha unverified', () => {
+    const mockElement = {
+      verify: jest.fn(),
+      reset: jest.fn(),
+    };
+
+    component.altchaWidget = {
+      nativeElement: mockElement,
+    } as unknown as ElementRef;
+
+    const mockEvent = new CustomEvent('altchaComplete', {
+      detail: {
+        state: 'unverified',
+        payload: 'payload',
+      },
+    });
+
+    component.onAltchaComplete(mockEvent);
+
+    expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();
   });
 
   it('should update showToastNotification to false', () => {
@@ -376,5 +453,46 @@ describe('ProductPopupComponent', () => {
     component.showToastNotificationChange(false);
 
     expect(component.showToastNotification).toBe(false);
+  });
+
+  it('should update downloading state when fileDownloadService emits a matching DownloadState', () => {
+    component.ngOnInit();
+
+    downloadFilesService.downloading.next({
+      screenType: DownloadScreenType.ProductPopup,
+      isDownloading: true,
+    });
+
+    expect(component.downloading).toBe(true);
+
+    downloadFilesService.downloading.next({
+      screenType: DownloadScreenType.ProductPopup,
+      isDownloading: false,
+    });
+
+    expect(component.downloading).toBe(false);
+  });
+
+  describe('isAltchaStatusVisible$', () => {
+    it('should emit true when screenType is ProductView and isVisible is true', () => {
+      altchaVisibilitySubject.next({
+        isVisible: true,
+        screenType: DownloadScreenType.ProductPopup,
+      });
+      component.ngOnInit();
+      component.isAltchaStatusVisible$.pipe(take(1)).subscribe((value) => {
+        expect(value).toBe(true);
+      });
+    });
+
+    it('should emit false when screenType is missing and isVisible is false', () => {
+      altchaVisibilitySubject.next({
+        isVisible: false,
+        screenType: null,
+      });
+      component.isAltchaStatusVisible$.pipe(take(1)).subscribe((value) => {
+        expect(value).toBe(false);
+      });
+    });
   });
 });

@@ -5,7 +5,7 @@
 import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
-import { catchError, concatMap, map, withLatestFrom } from 'rxjs/operators';
+import { catchError, concatMap, map, mergeMap, switchMap, withLatestFrom } from 'rxjs/operators';
 import { Issue } from '../models/issue.model';
 import { IssueDefinition } from '../models/issue-definition.model';
 import { ReturnCodes } from '../models/transfer-status.model';
@@ -17,9 +17,8 @@ import { HangersUiClientService } from '../services/hangers-ui-client.service';
 
 import * as prepareActions from './hangers-prepare.actions';
 import * as startActions from './hangers-start.actions';
-import * as statusActions from './hangers-status.actions';
 import { IssueTypes } from '../models/issue-types.model';
-import { of } from 'rxjs';
+import { of, timer } from 'rxjs';
 
 @Injectable()
 export class HangersPrepareEffects {
@@ -63,54 +62,50 @@ export class HangersPrepareEffects {
   pollUploadModelStatus = createEffect(() =>
     this.action$.pipe(
       ofType(prepareActions.PollUploadModelStatus),
-      map(() => {
+      switchMap(() => {
         if (!this.controller.isAvailable()) {
-          return prepareActions.PollUploadModelStatusSuccess();
+          return of(prepareActions.PollUploadModelStatusSuccess());
         }
-
-        this.controller.getTransferStatus().subscribe((transferStatus) =>
-        {
-          if (transferStatus.returnCode === ReturnCodes.Failed) {
-            const issues: Issue[] = [
-              {
-                id: 'Error! Model uploading failed!',
-                issueType: 'Error',
-                affectedEntities: [],
-              },
-            ];
   
-            const issueDefinitions: IssueDefinition[] = [
-              {
-                definitions: [],
-                id: 'Error! Model uploading failed!',
-                name: '',
-                longName: '',
-                description: 'Model uploading failed!',
-                tags: [],
-              },
-            ];
+        return this.controller.getTransferStatus().pipe(
+          mergeMap((transferStatus) => {
+            if (transferStatus.returnCode === ReturnCodes.Failed) {
+              const issues: Issue[] = [
+                {
+                  id: 'Error! Model uploading failed!',
+                  issueType: 'Error',
+                  affectedEntities: [],
+                },
+              ];
+              const issueDefinitions: IssueDefinition[] = [
+                {
+                  definitions: [],
+                  id: 'Error! Model uploading failed!',
+                  name: '',
+                  longName: '',
+                  description: 'Model uploading failed!',
+                  tags: [],
+                },
+              ];
+              return of(prepareActions.PrepareDistributionFailure({ issues, issueDefinitions }));
+            }
   
-            return this.store$.dispatch(prepareActions.PrepareDistributionFailure({ issues, issueDefinitions }));
-          }
+            if (transferStatus.returnCode === ReturnCodes.Canceled) {
+              return of(prepareActions.PrepareDistributionIgnore());
+            }
   
-          if (transferStatus.returnCode === ReturnCodes.Canceled) {
-            return this.store$.dispatch(prepareActions.PrepareDistributionIgnore());
-          }
+            if (transferStatus.returnCode === ReturnCodes.Succeeded) {
+              return of(prepareActions.PollUploadModelStatusSuccess());
+            }
   
-          if (transferStatus.returnCode === ReturnCodes.Succeeded) {
-            return this.store$.dispatch(prepareActions.PollUploadModelStatusSuccess());
-          }
+            // Re-poll after 500ms (use timer for delayed dispatch)
+            timer(500).subscribe(() => {
+              this.store$.dispatch(prepareActions.PollUploadModelStatus());
+            });
   
-          setTimeout(() => {
-            this.store$.dispatch(prepareActions.PollUploadModelStatus());
-          }, 500);
-  
-          return this.store$.dispatch(prepareActions.PollUploadModelStatusProgress({
-            status: transferStatus.status,
-          }));
-        });
-      
-        return statusActions.NoAction();
+            return of(prepareActions.PollUploadModelStatusProgress({ status: transferStatus.status }));
+          })
+        );
       })
     )
   );
@@ -118,13 +113,11 @@ export class HangersPrepareEffects {
   pollUploadModelStatusSuccess = createEffect(() =>
     this.action$.pipe(
       ofType(prepareActions.PollUploadModelStatusSuccess),
-      map(() => {
-        this.controller.getSessionId().subscribe((sessionId) => {
-          return this.store$.dispatch(startActions.StartDistribution({ sessionId }));
-        });
-
-        return statusActions.NoAction();
-      })
+      switchMap(() =>
+        this.controller.getSessionId().pipe(
+          map((sessionId) => startActions.StartDistribution({ sessionId }))
+        )
+      )
     )
   );
 

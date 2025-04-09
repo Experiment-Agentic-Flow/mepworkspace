@@ -28,10 +28,13 @@
                     <!-- 1st column -->
                     <label class="col basicFont">{{ t('cableSizeFixedAt')}} (mm²)</label>
                     <!-- 2nd column -->
-                    <div class="col modus-text-input" style="padding-left: 8px; width: 120px" [ngClass]="{ disabled: true }">
+                    <div class="col modus-text-input disabled" style="padding-left: 8px; width: 120px">
                         <div class="input-container medium">
-                            <input id="fixedCableSize" inputmode="string" type="string" maxlength="10" name="FixedCableSize"
-                                [(ngModel)]="cableSizingOptions!.fixedCableSize" />
+                            <input id="fixedCableSize" 
+                                name="FixedCableSize" 
+                                type="number"
+                                [value]="cableSizingOptions!.fixedCableSize" 
+                                />
                         </div>
                     </div>
                 </div>

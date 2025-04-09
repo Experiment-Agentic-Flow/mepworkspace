@@ -2,11 +2,14 @@
   "newWbsTag": {
     "createTag": "Create New Tag",
     "createTagTitle": "New Breakdown Tag",
-    "tagName":"Tag Name",
-    "breakdown" :"Breakdown",
+    "tagName": "Tag Name",
+    "breakdown": "Breakdown",
     "validations": {
       "required": "Tag name is required",
       "alreadyExists": "Tag name already exists in this breakdown"
     }
+  },
+  "wbsSelection": {
+    "sectionTitle": "Work Breakdowns"
   }
 }

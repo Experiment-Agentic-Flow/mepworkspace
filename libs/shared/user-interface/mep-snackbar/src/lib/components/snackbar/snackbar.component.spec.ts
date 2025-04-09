@@ -7,12 +7,11 @@ describe('SnackbarComponent', () => {
   let fixture: ComponentFixture<SnackbarComponent>;
 
   let mockConfig: any;
-  
+
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ SnackbarComponent ]
-    })
-    .compileComponents();
+      declarations: [SnackbarComponent],
+    }).compileComponents();
   });
 
   beforeEach(() => {
@@ -22,7 +21,7 @@ describe('SnackbarComponent', () => {
       type: 'type',
       icon: 'icon',
       okBtnText: 'okText',
-      cancelBtnText: 'cancelText'
+      cancelBtnText: 'cancelText',
     };
 
     fixture = TestBed.createComponent(SnackbarComponent);
@@ -37,40 +36,40 @@ describe('SnackbarComponent', () => {
 
   describe('onCancelClicked', () => {
     it('should be called when cancel button is clicked', () => {
-      const cancelClickSpy = spyOn(component, 'onCancelClicked');
+      const cancelClickSpy = jest.spyOn(component, 'onCancelClicked');
       const buttonElement = fixture.debugElement.query(By.css('#snackbarCancelButton')).nativeElement;
 
       buttonElement.click();
-      
+
       expect(cancelClickSpy).toHaveBeenCalled();
       expect((buttonElement as HTMLElement).innerHTML.trim()).toBe(mockConfig.cancelBtnText);
     });
 
     it('should emit a snackbar cancel event when called', () => {
-      const cancelEmitSpy = spyOn(component.snackbarCancel, 'emit');
+      const cancelEmitSpy = jest.spyOn(component.snackbarCancel, 'emit');
 
       component.onCancelClicked();
-      
+
       expect(cancelEmitSpy).toHaveBeenCalled();
     });
   });
 
   describe('onOkClicked', () => {
     it('should be called when ok button is clicked', () => {
-      const okClickSpy = spyOn(component, 'onOkClicked');
+      const okClickSpy = jest.spyOn(component, 'onOkClicked');
       const buttonElement = fixture.debugElement.query(By.css('#snackbarOkButton')).nativeElement;
 
       buttonElement.click();
-      
+
       expect(okClickSpy).toHaveBeenCalled();
       expect((buttonElement as HTMLElement).innerHTML.trim()).toBe(mockConfig.okBtnText);
     });
 
     it('should emit a snackbar ok event when called', () => {
-      const okEmitSpy = spyOn(component.snackbarOk, 'emit');
+      const okEmitSpy = jest.spyOn(component.snackbarOk, 'emit');
 
       component.onOkClicked();
-      
+
       expect(okEmitSpy).toHaveBeenCalled();
     });
   });
@@ -99,22 +98,22 @@ describe('SnackbarComponent', () => {
 
   describe('onCloseClicked', () => {
     it('should be called when the close button is clicked', () => {
-      spyOn(component, 'onCloseClicked');
+      jest.spyOn(component, 'onCloseClicked').mockImplementation();
       mockConfig.showCloseBtn = true;
       fixture.detectChanges();
-     
+
       const buttonElement = fixture.debugElement.query(By.css('.snack-close-button')).nativeElement;
 
       buttonElement.click();
-      
+
       expect(component.onCloseClicked).toHaveBeenCalled();
     });
 
     it('should emit a snackbar close event when called', () => {
-      spyOn(component.snackbarClose, 'emit');
+      jest.spyOn(component.snackbarClose, 'emit').mockImplementation();
 
       component.onCloseClicked();
-      
+
       expect(component.snackbarClose.emit).toHaveBeenCalled();
     });
   });

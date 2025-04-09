@@ -411,6 +411,28 @@ describe('ObjectEventsProcessor', () => {
       });
     });
 
+    describe('onObjectsModified', () => {
+      it(`should call resizeToScale when annotation group type is linkedView and set linkedView.linkedViewUseRadius to true`, () => {
+        const linkedView = {
+          id: 'test-id',
+          type: AnnotationType.circle,
+          left: 2,
+          top: 2,
+          groupType: AnnotationGroupType.linkedView,
+          canvas: {},
+          linkedView: { linkedViewUseRadius: false },
+          resizeToScale: () => {},
+        };
+
+        const resizeToScaleSpy = jest.spyOn(linkedView, 'resizeToScale');
+
+        objectEventsProcessor.onObjectsModified({ target: linkedView });
+
+        expect(resizeToScaleSpy).toHaveBeenCalled();
+        expect(linkedView.linkedView.linkedViewUseRadius).toBeTruthy();
+      });
+    });
+
     describe('when polygon is in group', () => {
       [
         { type: AnnotationType.polygon, groupType: AnnotationGroupType.polygon },
@@ -494,6 +516,7 @@ describe('ObjectEventsProcessor', () => {
       { groupType: AnnotationGroupType.dimension, type: 'amorphousVertex', expected: true },
       { groupType: AnnotationGroupType.dimension, type: 'line', expected: true },
       { groupType: AnnotationGroupType.freehandHighlighter, type: 'path', expected: true },
+      { groupType: AnnotationGroupType.pen, type: 'path', expected: true },
       { groupType: AnnotationGroupType.lineHighlighter, type: 'line', expected: true },
       { groupType: AnnotationGroupType.linkedView, type: 'group', expected: true },
       { groupType: AnnotationGroupType.rectangularWorkspace, type: 'rectangle', expected: true },

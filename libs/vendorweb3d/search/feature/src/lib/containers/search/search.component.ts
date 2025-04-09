@@ -12,8 +12,8 @@ import {
   SearchViewModes,
   DEFAULT_RECORD_COUNT,
   PopupState,
-  ActionType,
   ToastConfig,
+  MAX_SELECTION_LIMIT,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import {
   DEFAULT_FILTER_VALUE,
@@ -24,7 +24,11 @@ import {
   FiltersState,
   SearchLoadTypes,
 } from '@hcworkspace/vendorweb3d/search/model';
-import { DownloadFilesService, PopupControlService } from '@hcworkspace/vendorweb3d/shared/feature';
+import {
+  DownloadFilesService,
+  PopupControlService,
+  ToastControlService,
+} from '@hcworkspace/vendorweb3d/shared/feature';
 import { Vendorweb3dProductFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { ActivatedRoute, Params } from '@angular/router';
 import { QueryParamsService, SearchControlService } from '@hcworkspace/vendorweb3d/shared/feature';
@@ -55,7 +59,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   transformedFilters: FilterParam[] = [];
   items: Product[] = [];
   filtersData: Filters;
-  selectedProducts: Product[];
+  selectedProducts: Product[] = [];
   productsPageSelectionState: boolean | null; // false - unchecked, true - checked, null - indeterminate
   hasExtendedAccess: boolean;
   productDetails$: Observable<ProductDetails>;
@@ -65,12 +69,14 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   isSignInPopupVisible$: Observable<boolean>;
   isGuestPopupVisible$: Observable<boolean>;
   isFileReplacePopupVisible$: Observable<boolean>;
+  isConfirmDownloadPopupVisible$: Observable<boolean>;
   routePopupData: PopupState;
   treeContainerWidth: number = 0;
   resizeObserver: ResizeObserver;
   showToastNotification: boolean;
   toastConfig: ToastConfig;
   Math = Math;
+  isMaxSelectionReached: boolean;
 
   private unsubscribe = new Subject<void>();
 
@@ -86,7 +92,8 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     private licenseFacade: LicenseFacade,
     private authenticateFacade: MepAuthenticateFacade,
     private fileDownloadService: DownloadFilesService,
-    private downloadNotificationsService: DownloadNotificationsService
+    private downloadNotificationsService: DownloadNotificationsService,
+    private toastControlService: ToastControlService
   ) {}
 
   ngOnInit() {
@@ -95,10 +102,10 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     this.searchControlService.setIgnoreToggle(false);
     this.searchService.loadTreeData();
     this.setDefaultFilters();
-    this.subscribeToSchedule();
     this.searchFacade.resetToggleTreeView();
     this.subscribeToToggleTreeView();
     this.subscribeToQueryParams();
+    this.subscribeToSchedule();
     this.subscribeToProducts();
     this.subscribeToFilters();
     this.subscribeToProductSelection();
@@ -113,6 +120,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
     this.isSignInPopupVisible$ = this.popupControlService.showSignInPopup;
     this.isGuestPopupVisible$ = this.popupControlService.showGuestPopup;
     this.isFileReplacePopupVisible$ = this.popupControlService.showFileReplacePopup;
+    this.isConfirmDownloadPopupVisible$ = this.popupControlService.showConfirmDownloadPopup;
   }
 
   /* istanbul ignore next */
@@ -164,6 +172,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
           this.runScheduleFilter(path);
         }
         if (mode !== SearchViewModes.TreeView && !ignoreToggle) {
+          this.searchFacade.clearSelectedSchedule();
           this.isActiveSchedule = false;
           this.searchKey = params['searchKey'] || '';
           this.searchService.setResetTreeView();
@@ -189,6 +198,11 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   subscribeToProductSelection(): void {
     this.searchFacade.selectProductsWithFiles$.pipe(takeUntil(this.unsubscribe)).subscribe((products) => {
       this.selectedProducts = products;
+      this.isMaxSelectionReached = this.selectedProducts.length === MAX_SELECTION_LIMIT;
+
+      if (this.isMaxSelectionReached) {
+        this.showWarningSelectionToast();
+      }
 
       if (!products.length && Object.entries(this.selectionService.selectedProductsPerPage).length) {
         this.selectionService.clearSelectedProductsPerPage();
@@ -208,18 +222,45 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   toggleProductsSelectionPerPage(event: boolean): void {
+    const selectedOnPage = [...(this.selectionService.selectedProductsPerPage[this.pageNumber] || [])];
     const itemIds = this.items.map((item) => item.id);
 
     if (
-      (event && !this.productsPageSelectionState) ||
-      (event === null && !this.selectionService.selectedProductsPerPage[this.pageNumber]?.size)
+      this.selectedProducts.length === MAX_SELECTION_LIMIT &&
+      selectedOnPage.length !== this.selectedProducts.length
     ) {
-      this.selectionService.selectAllProductsOnPage(itemIds, this.pageNumber);
-      this.searchFacade.selectProductsWithFiles(this.items);
-    } else if (event === false && this.productsPageSelectionState) {
-      this.selectionService.deselectAllProductsOnPage(this.pageNumber);
-      this.searchFacade.removeSelectedProductsWithFiles(itemIds);
+      return this.deselectAll(itemIds);
     }
+
+    if ((event && !this.productsPageSelectionState) || (event === null && !selectedOnPage.length)) {
+      const remainingSlots =
+        selectedOnPage.length === this.selectedProducts.length
+          ? MAX_SELECTION_LIMIT
+          : MAX_SELECTION_LIMIT - this.selectedProducts.length;
+
+      const { slicedItemsIds, slicedItemsData } = this.getUnselectedItems(remainingSlots, selectedOnPage);
+      this.selectionService.selectAllProductsOnPage([...slicedItemsIds, ...selectedOnPage], this.pageNumber);
+      this.searchFacade.selectProductsWithFiles([
+        ...slicedItemsData,
+        ...this.items.filter((item) => selectedOnPage.includes(item.id)),
+      ]);
+    } else if (event === false && this.productsPageSelectionState) {
+      this.deselectAll(itemIds);
+    }
+  }
+
+  deselectAll(itemIds: number[]): void {
+    this.selectionService.deselectAllProductsOnPage(this.pageNumber);
+    this.searchFacade.removeSelectedProductsWithFiles(itemIds);
+  }
+
+  getUnselectedItems(remainingSlots: number, selectedOnPage: number[]) {
+    const slicedItems = this.items.filter(({ id }) => !selectedOnPage.includes(id)).slice(0, remainingSlots);
+
+    return {
+      slicedItemsIds: slicedItems.map(({ id }) => id),
+      slicedItemsData: slicedItems.map((item) => item),
+    };
   }
 
   runScheduleFilter(path: string): void {
@@ -330,7 +371,7 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   onPageChange(event: CustomEvent): void {
-    if(!this.areProductsLoading) this.loadProducts(this.searchKey, event.detail);
+    if (!this.areProductsLoading) this.loadProducts(this.searchKey, event.detail);
   }
 
   subscribeToElementsResize(): void {
@@ -381,14 +422,20 @@ export class SearchComponent implements OnInit, AfterViewInit, OnDestroy {
           this.showToastNotification = true;
         }
       });
-    this.downloadNotificationsService.actionType$
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((actionType: string): void => {
-        if (actionType === ActionType.Download) {
-          this.searchFacade.clearSelectedProductsWithFiles();
-          this.selectionService.clearSelectedProductsPerPage();
-        }
+    this.downloadNotificationsService.productIds$
+      .pipe(
+        takeUntil(this.unsubscribe),
+        filter((productsIds) => productsIds && productsIds.length > 0)
+      )
+      .subscribe((productsIds: number[]): void => {
+        this.selectionService.removeItemsFromAllPages(productsIds);
+        this.searchFacade.removeSelectedProductsWithFiles(productsIds);
       });
+  }
+
+  showWarningSelectionToast(): void {
+    this.toastConfig = this.toastControlService.getSelectionWarningToastConfig();
+    this.showToastNotification = true;
   }
 
   private checkUserAccess(): void {

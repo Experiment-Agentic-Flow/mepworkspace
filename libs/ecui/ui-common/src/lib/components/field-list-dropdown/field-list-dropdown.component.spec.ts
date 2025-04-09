@@ -1,10 +1,13 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
-import { RouterTestingModule } from '@angular/router/testing';
-// tslint:disable-next-line: nx-enforce-module-boundaries
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 
 import { FieldListDropdownComponent } from './field-list-dropdown.component';
 import { FieldChooserFieldInfo } from '../field-list/field-list.model';
 import { KeyboardEventKey } from '../common/keyboard';
+import { TextInputComponent } from '../textinput/textinput.component';
+import { TextInputErrorComponent } from '../textinput/text-input-error/textinput-error.component';
+import { FieldListComponent } from '../field-list/field-list.component';
+import { FormsModule } from '@angular/forms';
 
 describe(FieldListDropdownComponent.name, () => {
   let component: FieldListDropdownComponent;
@@ -12,7 +15,16 @@ describe(FieldListDropdownComponent.name, () => {
 
   beforeEach(async() => {
     await TestBed.configureTestingModule({
-      imports: [RouterTestingModule]
+      imports: [FormsModule],
+      declarations: [
+        FieldListDropdownComponent, 
+        TextInputErrorComponent, 
+        TextInputComponent, 
+        FieldListComponent
+      ],
+      providers: [
+        provideRouter([])
+      ]
     })
       .compileComponents();
   });
@@ -63,7 +75,6 @@ describe(FieldListDropdownComponent.name, () => {
     fixture.detectChanges();
     expect(component.focused).toBeTruthy();
     
-
     component.focused = false;
     component.onKeyUp(({ key: KeyboardEventKey.ArrowDown }) as KeyboardEvent);
 

@@ -9,7 +9,8 @@ import { cloneDeep } from 'lodash';
 import { Observable, Subject, combineLatest } from 'rxjs';
 import { take, takeUntil } from 'rxjs/operators';
 
-import { AssembliesFacade, ASSEMBLY_CATEGORIES, ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade, ROUTE_PATHS } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import {
   AssemblyItemUi,
   CalculationBaseType,
@@ -165,7 +166,12 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     this.saveButtonTooltipEntries = [];
     // Prevent saving and display proper tooltip when no items
     if (this.assemblyItems.length === 0) {
-      this.saveButtonTooltipEntries.push({ key: 'disabledSaveButtonTooltip', value: undefined });
+      this.saveButtonTooltipEntries.push({ 
+        key: (this.assemblyCategory === AssemblyCategory.Designation)
+          ? 'disabledDesignationSaveButtonTooltip' 
+          : 'disabledSaveButtonTooltip',
+        value: undefined 
+      });
       return false;
     }
 
@@ -191,7 +197,12 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     }
 
     if (nameMissing) {
-      this.saveButtonTooltipEntries.push({ key: 'disabledSaveButtonTooltip', value: undefined });
+      this.saveButtonTooltipEntries.push({ 
+        key: (this.assemblyCategory === AssemblyCategory.Designation) 
+          ? 'disabledDesignationSaveButtonTooltip' 
+          : 'disabledSaveButtonTooltip',
+        value: undefined 
+      });
     }
 
     if (itemsExceedLimit) {
@@ -250,7 +261,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
 
   onCloseAssembly() {
     //Try to navigate away from the page, the logic will be handled in the canDeactivate method
-    if (this.assemblyCategory === ASSEMBLY_CATEGORIES.DESIGNATION) {
+    if (this.assemblyCategory === AssemblyCategory.Designation) {
       this.router.navigate([ROUTE_PATHS.DESIGNATIONS]);
     } else {
       this.router.navigate([ROUTE_PATHS.ASSEMBLIES]);
@@ -276,7 +287,7 @@ export class AssemblyBuilderComponent implements OnInit, OnDestroy, CanComponent
     if (this.isNewAssembly) {
       this.assembliesFacade.saveNewAssembly(this.assemblyName, this.assemblyCategory, this.assemblyItems);
     } else {
-      this.assembliesFacade.saveAssembly(this.assemblyName, this.assemblyItems);
+      this.assembliesFacade.saveAssembly(this.assemblyName, this.assemblyItems, this.assemblyCategory);
     }
   }
 

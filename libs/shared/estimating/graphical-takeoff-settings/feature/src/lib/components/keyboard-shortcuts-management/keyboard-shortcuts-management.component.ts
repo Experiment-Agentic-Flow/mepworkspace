@@ -1,11 +1,15 @@
 import { Component, EventEmitter, Output } from '@angular/core';
-import { defaultKeyboardShortcuts, KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
+import {
+  defaultKeyboardShortcuts,
+  KeyboardShortcuts,
+} from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
-import { take, takeUntil } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
+import { takeUntil } from 'rxjs/operators';
+
 @Component({
   selector: 'mep-keyboard-shortcuts-management',
   templateUrl: './keyboard-shortcuts-management.component.html',
@@ -61,21 +65,21 @@ export class KeyboardShortcutsManagementComponent {
     private featureFlagsApi: FeatureFlagsApi,
     private sharedGraphicalTakeoffSettingsFacade: SharedGraphicalTakeoffSettingsFacade,
     private translocoService: TranslocoService,
-    private stateService: StateService
+    private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures
   ) {
-    this.stateService.enableAddersElevationFeature$.pipe(take(1)).subscribe((enableAddersElevationFeature) => {
-      if (!enableAddersElevationFeature) {
-        delete this.clientKeyboardShortcutsByCategory.duringActiveTakeoff.toggleAddersAndElevations;
-      }
-    });
+    if (!this.sharedGraphicalTakeoffFeatures.addersElevation()) {
+      delete this.clientKeyboardShortcutsByCategory.duringActiveTakeoff.toggleAddersAndElevations;
+    }
     if (!this.newAutoCountSearchEnabled()) {
       delete this.clientKeyboardShortcutsByCategory.newAnnotations.search;
     }
 
-    this.sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$.pipe(takeUntil(this.unsubscribe)).subscribe((userSettings) => {
-      this.serverKeyboardShortcuts = userSettings?.keyboardShortcuts;
-      this.setClientKeyboardShortcutsByCategory(userSettings?.keyboardShortcuts);
-    });
+    this.sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((userSettings) => {
+        this.serverKeyboardShortcuts = userSettings?.keyboardShortcuts;
+        this.setClientKeyboardShortcutsByCategory(userSettings?.keyboardShortcuts);
+      });
   }
 
   private setClientKeyboardShortcutsByCategory(serverKeyboardShortcuts: KeyboardShortcuts) {

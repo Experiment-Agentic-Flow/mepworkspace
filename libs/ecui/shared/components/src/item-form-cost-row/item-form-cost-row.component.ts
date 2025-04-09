@@ -9,7 +9,7 @@ import { RecalcOnChanges } from "./recalc-on-changes";
 import { TranslocoService } from '@ngneat/transloco';
 import { ConversionUnitKey, CostItem as EstimateCostItem, CostItemValueToTextMaps, AdjustmentMethod } from "libs/ecui/shared/estimates/feature/src/lib/data/CostItem";
 import { EstimateItem } from "libs/ecui/shared/estimates/feature/src/lib/data/EstimateItem";
-import { DataEntryLogic, DataEntryInfo } from "libs/ecui/ui-common/src/lib/components/data-entry/data-entry-logic";
+import { DataEntryLogic, DataEntryInfo } from '../data-entry/data-entry-logic';
 import { TextInputLogicMode } from "libs/ecui/ui-common/src/lib/components/textinput/logic/text-input-logic";
 import { TextInputRules } from "@hcworkspace/ecui/utils-common";
 import { FieldPath } from "@hcworkspace/ecui/utils-common";
@@ -23,7 +23,6 @@ import { ChooseCrewResult } from "@hcworkspace/ecui/shared/labor-equip-databases
 import { LabEqService } from "libs/ecui/shared/labor-equip-databases/feature/src/lib/utils/labeq-service";
 
 @Component({
-  // tslint:disable-next-line: component-selector
     selector: "item-form-cost-row",
     templateUrl: "./item-form-cost-row.component.html",
     styleUrls: [
@@ -61,7 +60,6 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
         private readonly translation: TranslocoService,
         private readonly _snackbarService: SnackbarService,
         private labeqService: LabEqService) {
-        // tslint:disable-next-line: no-use-before-declare
         this.prodUnits = [{ id: ConversionUnitKey.TimePerQty, name: "Time/Qty" },
         { id: ConversionUnitKey.QtyPerTime, name: "Qty/Time" }];
         this.label = "";
@@ -126,7 +124,6 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
         if (!updated$)
           return;
 
-        // tslint:disable-next-line: deprecation
         this._updatedSubscription = updated$.subscribe(update => {
             if (update.item === this.costItem) {
                 this.dataEntryLogics.forEach(logic => {
@@ -189,7 +186,6 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
             this.costType = this.costItem.costType;
             //this.costCenter = this.costItem.costCenter;
 
-            // tslint:disable-next-line: no-use-before-declare
             this.columnInfos = ItemFormCostRowColumns.getColumnInfosForCostType(this.translation, this.costType, this.itemRow);
             //this.hasProductivity = this.costTypeHasProductivity(this.costType);
 
@@ -401,7 +397,6 @@ export class ItemFormCostRowComponent implements OnChanges, OnDestroy {
 
                 console.log("valueChanged has item service");
 
-                // tslint:disable-next-line: deprecation
                 this.itemService.update<CLCostItem>(this.itemRow.item.id, patch).subscribe(
                     _ => {
                         this.itemServiceUpdateSuccess(fieldName, newValue, trackableChangeUpdate, changedUiFields);

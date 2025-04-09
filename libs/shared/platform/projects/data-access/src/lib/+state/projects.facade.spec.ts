@@ -52,7 +52,7 @@ describe('ProjectsFacade', () => {
 
     projectsFacade = TestBed.inject(ProjectsFacade);
     store = TestBed.inject(Store) as MockStore<ProjectsPartialState>;
-    store.dispatch = jest.fn(() => 'dispatch');
+    store.dispatch = jest.fn();
   });
 
   afterEach(() => {
@@ -70,10 +70,10 @@ describe('ProjectsFacade', () => {
   });
 
   it('setCustomersConnectLicenseId should dispatch a setCustomersConnectLicenseId action', () => {
-    projectsFacade.setCustomersConnectLicenseId('ACC_123', 'SKU_TEST');
+    projectsFacade.setCustomersConnectLicenseId('ACC_123');
 
     expect(store.dispatch).toHaveBeenCalledWith(
-      ProjectsActions.setCustomersConnectLicenseId({ accountId: 'ACC_123', productSku: 'SKU_TEST' })
+      ProjectsActions.setCustomersConnectLicenseId({ accountId: 'ACC_123' })
     );
   });
 

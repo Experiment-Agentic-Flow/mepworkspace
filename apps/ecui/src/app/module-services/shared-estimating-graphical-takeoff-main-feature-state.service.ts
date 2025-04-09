@@ -1,10 +1,8 @@
 import { Injectable } from '@angular/core';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
 import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
-import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { CanvasSettings, defaultData } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { map } from 'rxjs/operators';
-import { environment } from '../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
@@ -13,14 +11,17 @@ export class SharedEstimatingGraphicalTakeoffMainFeatureStateService extends Sta
   canvasSettings$ = this.sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$.pipe(
     map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
   );
-  enableAddersElevation$ = this.featureFlagApi.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_AddersElevation || environment.features.addersElevation)
-  );
 
-  constructor(
-    private featureFlagApi: FeatureFlagsApi,
-    private sharedGraphicalTakeoffSettingsFacade: SharedGraphicalTakeoffSettingsFacade
-  ) {
+  constructor(private sharedGraphicalTakeoffSettingsFacade: SharedGraphicalTakeoffSettingsFacade) {
     super();
+  }
+
+  ensureCanvasSettings(canvasSettings: CanvasSettings): CanvasSettings {
+    if (!canvasSettings) {
+      canvasSettings = defaultData.canvasSettings;
+    } else if (!canvasSettings.polarSettings) {
+      canvasSettings.polarSettings = defaultData.canvasSettings.polarSettings;
+    }
+    return canvasSettings;
   }
 }

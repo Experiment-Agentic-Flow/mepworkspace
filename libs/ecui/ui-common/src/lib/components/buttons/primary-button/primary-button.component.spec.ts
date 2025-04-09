@@ -1,6 +1,6 @@
 import { waitForAsync, ComponentFixture, TestBed } from "@angular/core/testing"
 import { RouterTestingModule } from "@angular/router/testing"
-import { TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper"
+import { TestHelper } from '../../../test-helper';
 import { PrimaryButtonComponent } from "./primary-button.component"
 import { Router } from "@angular/router";
 import { TextButton } from "../text-button/text-button";
@@ -46,7 +46,7 @@ describe(PrimaryButtonComponent.name, () => {
     const helper = new TestHelper(fixture.debugElement);
     const elem = helper.getById(`${component.id}Left`);
     expect(elem).toBeDefined();
-    expect(elem.innerText).toBe(component.charIcon);
+    expect(elem.innerHTML).toBe(component.charIcon);
   });
 
   it('should create with right char icon', () => {
@@ -56,36 +56,36 @@ describe(PrimaryButtonComponent.name, () => {
     const helper = new TestHelper(fixture.debugElement);
     const elem = helper.getById(`${component.id}Right`);
     expect(elem).toBeDefined();
-    expect(elem.innerText).toBe(component.charIcon);
+    expect(elem.innerHTML).toBe(component.charIcon);
   });
 
   it('should navigate to the given router link', () => {
     component.routerLink = "libraries";
     fixture.detectChanges();
     const router = TestBed.inject(Router);
-    const routerSpy = spyOn(router, 'navigate');
+    const routerSpy = jest.spyOn(router, 'navigate');
     component.buttonClicked();
     expect(routerSpy).toHaveBeenCalledWith(['libraries']);
   });
 
 
   it('should call the child component method', () => {
-    TextButton.prototype.buttonClicked = jasmine.createSpy('buttonClicked');
+    TextButton.prototype.buttonClicked = jest.fn(() =>'buttonClicked');
     const router = TestBed.inject(Router);
-    const routerSpy = spyOn(router, 'navigate');
+    const routerSpy = jest.spyOn(router, 'navigate');
     component.buttonClicked();
     expect(TextButton.prototype.buttonClicked).toHaveBeenCalled();
     expect(routerSpy).not.toHaveBeenCalled();
   });
 
   it('should call buttonClicked() if onKeyUp event triggered with Enter key', () => {
-    const buttonClickedSpy = spyOn(component, 'buttonClicked')
+    const buttonClickedSpy = jest.spyOn(component, 'buttonClicked')
     component.onKeyUp(({ key: KeyboardEventKey.Enter }) as KeyboardEvent);
     expect(buttonClickedSpy).toHaveBeenCalled();
   });
 
   it('should not call buttonClicked() if onKeyUp event triggered with Space key', () => {
-    const buttonClickedSpy = spyOn(component, 'buttonClicked')
+    const buttonClickedSpy = jest.spyOn(component, 'buttonClicked')
     component.onKeyUp(({ key: KeyboardEventKey.Space }) as KeyboardEvent);
     expect(buttonClickedSpy).not.toHaveBeenCalled();
   });

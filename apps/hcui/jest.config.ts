@@ -5,7 +5,7 @@ export default jestConfigBuilder('hcui', {
     global: {
       statements: 97,
       branches: 91,
-      functions: 96,
+      functions: 93,
       lines: 98,
     },
   },

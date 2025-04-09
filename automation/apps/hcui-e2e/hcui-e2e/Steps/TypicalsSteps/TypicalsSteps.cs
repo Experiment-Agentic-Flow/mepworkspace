@@ -2,22 +2,25 @@ using hcui_e2e.Helpers.AssertHelper;
 using hcui_e2e.Helpers.AuditTrail;
 using hcui_e2e.Helpers.Closeout;
 using hcui_e2e.Helpers.Common;
+using hcui_e2e.Helpers.Summary;
+using hcui_e2e.Helpers.Takeoff.EstimateItems;
 using hcui_e2e.Helpers.Takeoff.WBS;
 using hcui_e2e.Helpers.Typicals;
 using hcui_e2e.Model;
 using hcui_e2e.Pages.AuditTrail;
-using hcui_e2e.Pages.Closeout;
 using hcui_e2e.Pages.ContentSearch;
+using hcui_e2e.Pages.GraphicalTakeOff;
 using hcui_e2e.Pages.NavigationMenu;
+using hcui_e2e.Pages.Summary;
 using hcui_e2e.Pages.Typicals;
 using hcui_e2e.Pages.WBS;
 using hcui_e2e.Steps.CloseoutSteps;
 using hcui_e2e.Steps.TakeOffSteps;
+using hcui_e2e.Steps.TakeoffSteps;
 using hcui_e2e.TestData;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using MEP.automation.project.Helper;
-using MEP.automation.project.Pages;
 using Newtonsoft.Json;
 using System.Collections;
 using System.Collections.Generic;
@@ -52,7 +55,14 @@ namespace hcui_e2e.Steps.TypicalsSteps
     string wbsAreaTag,wbsPhaseTag;
     private List<CloseoutLineItemData> closeoutDataList = JsonConvert.DeserializeObject<List<CloseoutLineItemData>>(File.ReadAllText(@"TestData/Closeout/BreakdownFactoring.json"));
     private BreakdownFactoringSteps _breakdownFactoringSteps;
-    public TypicalsSteps(AuditTrailPage auditTrailPage,ScenarioContext scenarioContext, ContentSearchPage contentSearchPage, EditAuditTrail_Steps editAuditTrail_Steps, ProjectHelper projectHelper, AssertHelper assertHelper,Spinners spinner,TypicalsHelper typicalsHelper,TypicalsPage typicalsPage,WaitHelper waitHelper, CommonHelper commonHelper, WBSPage wbsPage, EstimateWBSHelper estimateWbsHelper, NavigationMenuPage navigationMenuPage,AuditTrailHelper auditTrailHelper, BreakdownFactoringHelper breakdownFactoringHelper, BreakdownFactoringSteps breakdownFactoringSteps)
+    private NavigationMenuPage _navigationmenupage;
+    private GraphicalTakeOffPage _graphicalTakeOffPage;
+    List<int> index = new List<int> { 0, 1 };
+    private EstimateItemsHelper _estimateItemsHelper;
+    private EstimateLineItemData _lengthBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[0];
+    private EstimateLineItemData _countBasedCustomItem = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/CustomItems/CustomItemsData.json"))[1];
+
+    public TypicalsSteps(AuditTrailPage auditTrailPage,ScenarioContext scenarioContext, ContentSearchPage contentSearchPage, EditAuditTrail_Steps editAuditTrail_Steps, ProjectHelper projectHelper, AssertHelper assertHelper,Spinners spinner,TypicalsHelper typicalsHelper,TypicalsPage typicalsPage,WaitHelper waitHelper, CommonHelper commonHelper, WBSPage wbsPage, EstimateWBSHelper estimateWbsHelper, NavigationMenuPage navigationMenuPage,AuditTrailHelper auditTrailHelper, BreakdownFactoringHelper breakdownFactoringHelper, BreakdownFactoringSteps breakdownFactoringSteps, SummaryHelper summaryHelper, NavigationMenuPage navigationmenupage,GraphicalTakeOffPage graphicalTakeOffPage,EstimateItemsHelper estimateItemsHelper)
     { 
       _auditTrailPage = auditTrailPage;
       _typicalsHelper = typicalsHelper;
@@ -72,14 +82,17 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _scenarioRegionIndustry = _scenarioContext.ScenarioInfo.Arguments.Cast<DictionaryEntry>().FirstOrDefault().Value.ToString();
       wbsAreaTag = _commonHelper.GenerateRandomValue();
       wbsPhaseTag = _commonHelper.GenerateRandomValue();
-      _breakdownFactoringSteps= breakdownFactoringSteps;
+      _breakdownFactoringSteps = breakdownFactoringSteps;
+      _navigationmenupage = navigationmenupage;
+      _graphicalTakeOffPage = graphicalTakeOffPage;
+      _estimateItemsHelper = estimateItemsHelper;
     }
 
     [When(@"the estimator select items and open create typical dialog")]
     public void WhenTheEstimatorSelectItemsAndOpenCreateTypicalDialog()
     {
       _auditTrailHelper.NavigateToAuditTrailAndWait();
-      _typicalsHelper.SelectItemsAndOpenCreateTypicalDialog(2);
+      _typicalsHelper.SelectItemsAndOpenCreateTypicalDialog(index);
     }
 
     [Given(@"the estimator creates typical with name")]
@@ -110,7 +123,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
     public void WhenTheEstimatorDeletesAnItemFromTypicalItemGrid()
     {
       _auditTrailHelper.NavigateToAuditTrailAndWait();
-      _typicalsHelper.SelectItemsAndOpenCreateTypicalDialog(2);
+      _typicalsHelper.SelectItemsAndOpenCreateTypicalDialog(index);
       _typicalsHelper.DeleteItemFromTypicalItemsGrid(0,1);
     }
 
@@ -151,7 +164,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
     public void WhenTheEstimatorCreatesATypical()
     {
       _auditTrailHelper.NavigateToAuditTrailAndWait();
-      _typicalsHelper.CreateTypical(2, typicalsDataList[0], wbsAreaTag);
+      _typicalsHelper.CreateTypical(index, typicalsDataList[0], wbsAreaTag);
     }
 
     [Then(@"created typical should be displayed in audit trail grid")]
@@ -176,7 +189,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _commonHelper.CommonStepsToCreateEstimateAndTakeoffCustomItemsInFullscreen();
       _estimateWbsHelper.AddWbsTagAndNavigateToTakeoff(0,wbsAreaTag);
     }
-
+    
     [Then(@"items added to typicals doesn't exist in Audit Trail grid")]
     public void ThenItemsAddedToTypicalsDoesntExistInAuditTrailGrid()
     {
@@ -241,6 +254,8 @@ namespace hcui_e2e.Steps.TypicalsSteps
     [Then(@"edited typical values should be displayed correct in edit typical dialog")]
     public void ThenEditedTypicalValuesShouldBeDisplayedCorrectInEditTypicalDialog()
     {
+      _auditTrailPage.ClickOnLineItem(0);
+      _typicalsPage.WaitUntilEditTypicalIconIsVisible();
       _typicalsHelper.VerifyEditTypicalDialog(typicalsDataList[2], "Area", wbsAreaTag, EstimateItemsDataList[1]);
       _typicalsPage.ClickCancelButton();
       _projectHelper.DeleteAllProjects();
@@ -261,6 +276,8 @@ namespace hcui_e2e.Steps.TypicalsSteps
     [Then(@"edited quantity should be displayed correctly in edit typical dialog")]
     public void ThenEditedQuantityShouldBeDisplayedCorrectlyInEditTypicalDialog()
     {
+      _auditTrailPage.ClickOnLineItem(0);
+      _typicalsPage.WaitUntilEditTypicalIconIsVisible();
       _typicalsHelper.VerifyEditTypicalDialog(typicalsDataList[3], "Area", wbsAreaTag, EstimateItemsDataList[0]);
       _typicalsPage.ClickCancelButton();
       _projectHelper.DeleteAllProjects();
@@ -281,11 +298,12 @@ namespace hcui_e2e.Steps.TypicalsSteps
     [Then(@"items should be deleted from edit typical dialog")]
     public void ThenItemsShouldBeDeletedFromEditTypicalDialog()
     {
+      _auditTrailPage.ClickOnLineItem(0);
+      _typicalsPage.WaitUntilEditTypicalIconIsVisible();
       _typicalsPage.ClickEditTypicalIcon();
       Assert.True(_typicalsPage.IsNoItemsTextInGridDisplayed());
       _typicalsPage.SelectWBSCategory("Phase");
       _typicalsPage.ClickCancelButton();
-      _projectHelper.DeleteAllProjects();
     }
 
     [Given(@"the estimator creates an estimate,different category wbs tags,items and typical in full screen")]
@@ -309,6 +327,8 @@ namespace hcui_e2e.Steps.TypicalsSteps
     [Then(@"edited wbs category and quantity should be displayed correctly in edit typical dialog")]
     public void ThenEditedWbsCategoryAndQuantityShouldBeDisplayedCorrectlyInEditTypicalDialog()
     {
+      _auditTrailPage.ClickOnLineItem(0);
+      _typicalsPage.WaitUntilEditTypicalIconIsVisible();
       _typicalsHelper.VerifyEditTypicalDialog(typicalsDataList[2], "Phase", wbsPhaseTag, EstimateItemsDataList[1]);
       _typicalsPage.ClickCancelButton();
       _projectHelper.DeleteAllProjects();
@@ -325,7 +345,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
     public void WhenTheEstimatorCreatesATypicalWithCountOnlyLengthOnlyAssemblyItems()
     {
       _auditTrailHelper.NavigateToAuditTrailAndWait();
-      _typicalsHelper.CreateTypical(2, typicalsDataList[5], wbsAreaTag);
+      _typicalsHelper.CreateTypical(index, typicalsDataList[5], wbsAreaTag);
     }
 
     [Then(@"created typical with count only length only assembly item should be displayed in audit trail grid")]
@@ -345,7 +365,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
     public void WhenTheEstimatorCreatesATypicalWithCountOnlyLncAssemblyItems()
     {
       _auditTrailHelper.NavigateToAuditTrailAndWait();
-      _typicalsHelper.CreateTypical(2, typicalsDataList[6], wbsAreaTag);
+      _typicalsHelper.CreateTypical(index, typicalsDataList[6], wbsAreaTag);
     }
 
     [Then(@"created typical with count only lnc assembly item should be displayed in audit trail grid")]
@@ -365,7 +385,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
     public void WhenTheEstimatorCreatesATypicalWithLengthOnlyLncAssemblyItems()
     {
       _auditTrailHelper.NavigateToAuditTrailAndWait();
-      _typicalsHelper.CreateTypical(2, typicalsDataList[7], wbsAreaTag);
+      _typicalsHelper.CreateTypical(index, typicalsDataList[7], wbsAreaTag);
     }
 
     [Then(@"created typical with length only lnc assembly item should be displayed in audit trail grid")]
@@ -428,19 +448,98 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _breakdownFactoringHelper.VerifyCalculatedTotalValuesForAreaBreakdown(wbsAreaTag, closeoutDataList[6]);
     }
 
-    [When(@"the estimator takeoff a Length based Trade Service item with bends in Graphical Takeoff")]
-    public void WhenTheEstimatorTakeoffALengthBasedTradeServiceItemWithBendsInGraphicalTakeoff()
+    [Given(@"the estimator creates a graphical estimate with items in multiple page drawings")]
+    public void GivenTheEstimatorCreatesAGraphicalEstimateWithItemsInMultiplePageDrawings()
     {
-      _commonHelper.CommonStepsToTakeoffALengthBasedTradeServiceItemWithBendsInGraphical();
+      _commonHelper.CommonStepsToCreateGraphicalEstimateAndTakeoffItemsWithBendsInMultiPageDrawings();
+      _estimateWbsHelper.AddWbsTagAndNavigateToTakeoffGraphical(0, wbsAreaTag);
     }
 
-    [Then(@"the item created with bends in audit trail")]
-    public void ThenTheItemCreatedWithBendsInAuditTrail()
+    [When(@"the estimator creates typical with length items and bends")]
+    public void WhenTheEstimatorCreatesTypicalWithLengthItemsAndBends()
     {
-      _auditTrailHelper.NavigateToAuditTrailAndWait();
+      _graphicalTakeOffPage.MoveSplitGutterIcon();
       _waitHelper.PowerNap("xlarge");
-      Assert.Equal(3, _auditTrailPage.ReturnNoOfRowsInGrid());
+      List<int> index1 = new List<int> { 0,1 };
+      List<int> index2 = new List<int> { 3 };
+      List<int> index3 = new List<int> { 2, 3,4 };
+      _typicalsHelper.CreateTypical(index1, typicalsDataList[23], wbsAreaTag);
+      _typicalsHelper.CreateTypical(index2, typicalsDataList[24], wbsAreaTag);
+      _typicalsHelper.CreateTypical(index3, typicalsDataList[25], wbsAreaTag);
     }
 
+    [Then(@"created typicals should be displayed in audit trail grid")]
+    public void ThenCreatedTypicalsShouldBeDisplayedInAuditTrailGrid()
+    {
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[25], 0, typicalGraphical: true);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[24], 1, typicalGraphical: true);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[23], 2, typicalGraphical: true);
+    }
+   
+    [Then("the price in audit trail should be updated after changing the values in Summary page")]
+    public void ThenThePriceInAuditTrailShouldBeUpdatedAfterChangingTheValuesInSummaryPage()
+    {
+      _navigationmenupage.ClickTakeoffLink();
+      _auditTrailPage.WaitForAuditTrailToBeVisible();
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[22], 0);
+    }
+
+    [Then("the price in Typical dialog should be updated after changing the values in Summary page")]
+    public void ThenThePriceInTypicalDialogShouldBeUpdatedAfterChangingTheValuesInSummaryPage()
+    {
+      _auditTrailPage.ClickOnLineItem(0);
+      _typicalsPage.WaitUntilEditTypicalIconIsVisible();
+      _typicalsPage.ClickEditTypicalIcon();
+      _typicalsPage.WaitForItemsGridToBeVisible();
+      _typicalsHelper.VerifyUpdatedPriceValuesInEditTypicalDialog(EstimateItemsDataList[13],0);
+      _typicalsHelper.VerifyUpdatedPriceValuesInEditTypicalDialog(EstimateItemsDataList[14],1);
+      _typicalsPage.WaitForCancelButtonToBeClickable();
+      _typicalsPage.ClickCancelButton();
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [Then("items added to typicals exist in estimate items grid")]
+    public void ThenItemsAddedToTypicalsExistInEstimateItemsGrid()
+    {
+      _auditTrailPage.ClickCustomItemsLink();
+      _estimateItemsHelper.VerifyEstimateItemInEstimateItemsGrid(_scenarioRegionIndustry, _lengthBasedCustomItem, 0);
+      _estimateItemsHelper.VerifyEstimateItemInEstimateItemsGrid(_scenarioRegionIndustry, _countBasedCustomItem, 1);
+      _projectHelper.DeleteAllProjects();
+    }
+
+    [Given(@"the estimator creates custom items and typical in graphical takeoff")]
+    public void GivenTheEstimatorCreatesCustomItemsAndTypicalInGraphicalTakeoff()
+    {
+      _commonHelper.CommonStepsToTakeoffACountBasedCustomItem();
+      _auditTrailHelper.NavigateToAuditTrailAndWait();
+      _graphicalTakeOffPage.MoveSplitGutterIcon();
+      _waitHelper.PowerNap("xlarge");
+      List<int> index1 = new List<int> { 0, 1 };
+      _typicalsHelper.CreateTypical(index1, typicalsDataList[26], wbsAreaTag);
+    }
+
+    [When(@"the estimator add items with bends to existing typical")]
+    public void WhenTheEstimatorAddItemsWithBendsToExistingTypical()
+    {
+      List<int> index1 = new List<int> { 3 };
+      List<int> index2 = new List<int> { 1, 2 };
+      List<int> index3 = new List<int> { 1, 2, 3 };
+      _typicalsHelper.AddItemToExistingTypicalInGraphical(index1, typicalsDataList[26]);
+      _typicalsHelper.AddItemToExistingTypicalInGraphical(index2, typicalsDataList[26]);
+      _typicalsHelper.AddItemToExistingTypicalInGraphical(index3, typicalsDataList[26]);
+    }
+
+    [Then(@"typical details should be updated in audit trail grid after adding items")]
+    public void ThenTypicalDetailsShouldBeUpdatedInAuditTrailGridAfterAddingItems()
+    {
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[26], 0, typicalGraphical: true);
+    }
+
+    [Then("items added to typicals should not be displayed in Audit Trail grid")]
+    public void ThenItemsAddedToTypicalsShouldNotBeDisplayedInAuditTrailGrid()
+    {
+      Assert.Equal(1, _auditTrailPage.ReturnNoOfRowsInGrid());
+      _auditTrailPage.IsAuditTrailLinkDisplayed();
+    }
   }
 }

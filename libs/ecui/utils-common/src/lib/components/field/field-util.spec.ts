@@ -174,10 +174,10 @@ describe('FieldUtils', () => {
     expect(value2).toBe('test');
   });
 
-  it('comparisonLocale', () => {
+  it('should comparisonLocale setter/getter', () => {
     FieldUtils.comparisonLocale = 'nl';
     const value = FieldUtils.comparisonLocale;
-    expect(value).toBe('en');
+    expect(value).toBe('nl');
   });
 
   it('resolve FieldInfo Value To TextMap', () => {

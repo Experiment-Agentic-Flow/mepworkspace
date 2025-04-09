@@ -39,8 +39,8 @@ describe('GraphicalTakeoffStateService', () => {
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
       providers: [
@@ -91,14 +91,6 @@ describe('GraphicalTakeoffStateService', () => {
       expect(annotationsFacadeStub.saveAnnotationGroupsByAction).toHaveBeenCalledWith([
         Object({ annotationGroup: Object({ id: '1' }) }),
       ]);
-    });
-
-    it('should call the saveNonTakeoffAnnotations on the AnnotationsFacade when saveNonTakeoffAnnotations is called', () => {
-      const subject = TestBed.inject(EcuiGraphicalTakeoffStateService);
-
-      subject.saveNonTakeoffAnnotations(<AnnotationGroup>{ id: '1' });
-
-      expect(annotationsFacadeStub.saveNonTakeoffAnnotations).toHaveBeenCalledWith(<AnnotationGroup>{ id: '1' });
     });
 
     it('should call the clearSelectedAnnotationGroup on the AnnotationsFacade when clearSelectedAnnotationGroup is called', () => {

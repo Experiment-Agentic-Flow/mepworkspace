@@ -1,38 +1,39 @@
+import { signal, TemplateRef } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
-import { DrawingCompareSetupContainerComponent  } from './drawing-compare-setup-container.component';
+import { By } from '@angular/platform-browser';
+import { DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
+import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing, DrawingOverlay, StatusType } from '@hcworkspace/shared/estimating/drawings/model';
-import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
-import { ScaleChangeNotificationPopUpComponent } from '../../components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
-import { DrawingCompareSidePanelComponent } from '../../components/compare-drawing-side-panel/compare-drawing-side-panel.component';
-import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-interface/mep-snackbar';
-import { By } from '@angular/platform-browser';
-import { CompareDrawingsListComponent } from '../../components/compare-drawings-list/compare-drawings-list.component';
-import { signal } from '@angular/core';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { DrawingCompareConfig } from '@hcworkspace/shared/estimating/annotations/model';
-
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
+import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-interface/mep-snackbar';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { MockComponent, MockService } from 'ng-mocks';
+import { EMPTY, of, Subject } from 'rxjs';
+import { DrawingCompareSidePanelComponent } from '../../components/compare-drawing-side-panel/compare-drawing-side-panel.component';
+import { CompareDrawingsListComponent } from '../../components/compare-drawings-list/compare-drawings-list.component';
+import { ScaleChangeNotificationPopUpComponent } from '../../components/scale-change-notification-pop-up/scale-change-notification-pop-up.component';
+import { DrawingCompareSetupContainerComponent } from './drawing-compare-setup-container.component';
 
 describe('DrawingCompareSetupContainerComponent ', () => {
-  let component: DrawingCompareSetupContainerComponent ;
+  let component: DrawingCompareSetupContainerComponent;
   let drawingCompareFacade: DrawingCompareFacade;
   let drawingsApi: DrawingsApi;
   let estimatesApi: EstimatesApi;
+  let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
   let fixture: ComponentFixture<DrawingCompareSetupContainerComponent>;
 
   beforeEach(async () => {
     drawingCompareFacade = MockService(DrawingCompareFacade, {
-      setDrawingCompareMode: () => {},
+      setDrawingCompareMode: jest.fn(),
       drawingCompareActivated: () => {},
       toggleNewVersionOverlay: () => {},
       toggleNewVersionToast: () => {},
       drawingCompareMode: signal<boolean>(false),
-      drawingCompareConfig : signal<DrawingCompareConfig>(null),
-      realignDrawingOverlay : signal<DrawingOverlay>(null),
+      drawingCompareConfig: signal<DrawingCompareConfig>(null),
+      realignDrawingOverlay: signal<DrawingOverlay>(null),
       showNewVersionToast: signal<boolean>(false),
     });
 
@@ -40,11 +41,17 @@ describe('DrawingCompareSetupContainerComponent ', () => {
       selectedEstimateId$: EMPTY,
     });
 
+    sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
+      setRightCanvasPanel: jest.fn(),
+      closeRightCanvasPanel: jest.fn(),
+    });
+
     drawingsApi = MockService(DrawingsApi, {
       allActiveAndInactiveDrawings$: EMPTY,
       isLoadDrawingsWithAnnotationsSuccess$: EMPTY,
       selectedDrawing$: EMPTY,
       getDrawingsWithAnnotations: jest.fn(),
+      getDrawingOverlays: jest.fn(),
     });
 
     await TestBed.configureTestingModule({
@@ -69,6 +76,7 @@ describe('DrawingCompareSetupContainerComponent ', () => {
         { provide: DrawingCompareFacade, useValue: drawingCompareFacade },
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: EstimatesApi, useValue: estimatesApi },
+        { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
       ],
     }).compileComponents();
   });
@@ -89,49 +97,88 @@ describe('DrawingCompareSetupContainerComponent ', () => {
     expect(createComponent()).toBeTruthy();
   });
 
-  it('should subscribe to allActiveAndInactiveDrawings$', () => {
-    const drawings = [{ id: '1', name: 'Drawing 1' }] as Drawing[];
-    drawingsApi.allActiveAndInactiveDrawings$ = of(drawings);
+  describe('constructor', () => {
+    it('should subscribe to allActiveAndInactiveDrawings$', () => {
+      const drawings = [{ id: '1', name: 'Drawing 1' }] as Drawing[];
+      drawingsApi.allActiveAndInactiveDrawings$ = of(drawings);
 
-    createComponent();
+      createComponent();
 
-    expect(component.allActiveAndInactiveDrawings).toEqual(drawings);
-  });
+      expect(component.allActiveAndInactiveDrawings).toEqual(drawings);
+    });
 
-  it('should subscribe to selectedEstimateId$', () => {
-    const drawing = {
-      id: '1',
-      name: 'Drawing 1',
-      status: StatusType.NewVersion
-    } as Drawing;
-    estimatesApi.selectedEstimateId$ = of("1234");
-    createComponent();
+    it('should subscribe to selectedEstimateId$', () => {
+      const drawing = {
+        id: '1',
+        name: 'Drawing 1',
+        status: StatusType.NewVersion,
+      } as Drawing;
+      estimatesApi.selectedEstimateId$ = of('1234');
+      createComponent();
 
-    expect(component.selectedEstimateId).toEqual("1234");
-  });
+      expect(component.selectedEstimateId).toEqual('1234');
+    });
 
-  it('should subscribe to selectedDrawing$', () => {
-    const drawing = {
-      id: '1',
-      name: 'Drawing 1',
-      status: StatusType.NewVersion
-    } as Drawing;
-    drawingsApi.selectedDrawing$ = of(drawing);
-    jest.spyOn(drawingCompareFacade, 'toggleNewVersionOverlay');
-    jest.spyOn(drawingCompareFacade, 'toggleNewVersionToast');
+    it('should subscribe to selectedDrawing$', () => {
+      const drawing = {
+        id: '1',
+        name: 'Drawing 1',
+        status: StatusType.NewVersion,
+      } as Drawing;
+      drawingsApi.selectedDrawing$ = of(drawing);
+      jest.spyOn(drawingCompareFacade, 'toggleNewVersionOverlay');
+      jest.spyOn(drawingCompareFacade, 'toggleNewVersionToast');
 
-    createComponent();
+      createComponent();
 
-    expect(component.activeDrawing).toEqual(drawing);
-    expect(drawingCompareFacade.toggleNewVersionOverlay).toHaveBeenCalledWith(false);
-    expect(drawingCompareFacade.toggleNewVersionToast).toHaveBeenCalledWith(true);
+      expect(component.activeDrawing).toEqual(drawing);
+      expect(drawingCompareFacade.toggleNewVersionOverlay).toHaveBeenCalledWith(false);
+      expect(drawingCompareFacade.toggleNewVersionToast).toHaveBeenCalledWith(true);
+    });
+
+    it('should get drawing overlays', () => {
+      const selectedEstimate = new Subject<string>();
+      estimatesApi.selectedEstimateId$ = selectedEstimate;
+
+      createComponent();
+      expect(drawingsApi.getDrawingOverlays).not.toHaveBeenCalled();
+
+      selectedEstimate.next('selected-estimate-id');
+      expect(drawingsApi.getDrawingOverlays).toHaveBeenCalledWith('selected-estimate-id');
+    });
+
+    it('should set the right canvas panel with drawing compare side panel', () => {
+      jest.spyOn(drawingCompareFacade, 'drawingCompareMode').mockImplementation(signal(true));
+
+      createComponent();
+
+      expect(sharedGraphicalTakeoffApi.setRightCanvasPanel).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: 'drawingCompare',
+          title: 'sharedDrawingCompareFeature.compareDrawingsSidePanel.title',
+          templateRef: expect.any(TemplateRef),
+          onClose: expect.any(Function),
+        })
+      );
+
+      const onClose = (sharedGraphicalTakeoffApi.setRightCanvasPanel as jest.Mock).mock.calls[0][0].onClose;
+      onClose();
+      expect(drawingCompareFacade.setDrawingCompareMode).toHaveBeenCalled();
+    });
+
+    it('should close the right canvas panel', () => {
+      jest.spyOn(drawingCompareFacade, 'drawingCompareMode').mockImplementation(signal(false));
+
+      createComponent();
+
+      expect(sharedGraphicalTakeoffApi.closeRightCanvasPanel).toHaveBeenCalledWith('drawingCompare');
+    });
   });
 
   describe('cancelDrawingCompareDialog', () => {
     it('should close the drawing list modal and cancel the selection on clicking on cancel button ', () => {
       jest.spyOn(drawingCompareFacade, 'setDrawingCompareMode');
       createComponent().cancelDrawingCompareDialog();
-
 
       expect(component.isDrawingCompareListDialogVisible).toBeFalsy();
       expect(component.revisedDrawingForCompare).toBeFalsy();
@@ -194,7 +241,7 @@ describe('DrawingCompareSetupContainerComponent ', () => {
     });
   });
 
-  describe ('compareDrawingButton', () => {
+  describe('compareDrawingButton', () => {
     it('should start comparison of drawings', fakeAsync(() => {
       createComponent();
       jest.spyOn(component, 'compareDrawings');

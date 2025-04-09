@@ -36,4 +36,10 @@ export class ProductSelectionService {
 
     return !size ? false : size < products.length ? null : true;
   }
+
+  removeItemsFromAllPages(itemsToRemove: number[]): void {
+    Object.values(this.selectedProductsPerPage).forEach((pageSet) => {
+      itemsToRemove.forEach((item) => pageSet.delete(item));
+    });
+  }
 }

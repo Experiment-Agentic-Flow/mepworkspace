@@ -366,6 +366,14 @@ describe('SummaryComponent', () => {
       expect(applyManufacturerPriceUpdatesSpy).toHaveBeenCalledTimes(1);
     });
 
+    it('should show progress dialog when starting update prices process', () => {
+      const fixture = TestBed.createComponent(SummaryComponent);
+      fixture.detectChanges();
+      fixture.componentInstance.onUpdatePricesButtonClicked();
+
+      expect(fixture.componentInstance.progressDialogRef).toBeDefined();
+    });
+
     it('should close progress dialog after progress is 100% and display a success toast message', () => {
       const manufacturerPriceUpdateFacade = TestBed.inject(ManufacturerPriceUpdateFacade);
       manufacturerPriceUpdateFacade.pricingUpdateStatus$ = of({

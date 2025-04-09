@@ -4,8 +4,8 @@ import { EditingViewSortInfo } from '../group-sort-model';
 import { Guid } from 'guid-typescript';
 import { DisplayCategory, FocusHelper, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { DataType, FieldInfo } from '@hcworkspace/ecui/utils-common-model';
-import { GroupMode, ViewSortInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info';
-import { EmptyStateData } from '@hcworkspace/ecui/ui-common';
+import { GroupMode, ViewSortInfo } from '../../../view/view-info';
+import { EmptyStateData } from '../../empty-state/empty-state.component';
 
 @Component({
   selector: 'twineworkspace-group-sort-panel',
@@ -49,9 +49,7 @@ export class GroupSortPanelComponent implements AfterViewChecked {
   @Input() fieldInfoDisplayCategories: DisplayCategory[] = [];
   @Input() showTrashIcon: boolean;
 
-  // tslint:disable-next-line: no-output-on-prefix
   @Output() onViewSortInfoUpdate = new EventEmitter<ViewSortInfo[]>();
-  // tslint:disable-next-line: no-output-on-prefix
   @Output() onEditingViewSortInfo = new EventEmitter<EditingViewSortInfo>();
   @Output() sortRemoved = new EventEmitter<EditingViewSortInfo>();
 

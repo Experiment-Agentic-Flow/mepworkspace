@@ -1,5 +1,5 @@
-import { signal } from '@angular/core';
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Component, signal, TemplateRef } from '@angular/core';
+import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
@@ -17,7 +17,7 @@ import {
 } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasTool,
   CanvasToolSource,
@@ -40,7 +40,15 @@ import { AutoCountReviewInGridComponent } from '../components/autocount-review-i
 import { AutocountReviewOnDrawingBottomPanelComponent } from '../components/autocount-review-on-drawing-bottom-panel/autocount-review-on-drawing-bottom-panel.component';
 import { AutoCountSearchPopupComponent } from '../components/autocount-search-popup/autocount-search-popup.component';
 import { AutoCountSidePanelComponent } from '../components/autocount-side-panel/autocount-side-panel.component';
-import { AutoCountContainerComponent } from './autocount-container.component';
+import { AUTOCOUNT_POLL_INTERVAL_MS, AutoCountContainerComponent } from './autocount-container.component';
+import { toSignal } from '@angular/core/rxjs-interop';
+
+// Mock AiSymbolRequestComponent
+@Component({
+  selector: 'mep-ai-symbol-request',
+  template: '<div>Mock AI Symbol Request Component</div>',
+})
+class MockAiSymbolRequestComponent {}
 
 describe('AutoCountContainerComponent', () => {
   let autocountFacade: AutocountFacade;
@@ -68,9 +76,13 @@ describe('AutoCountContainerComponent', () => {
 
     drawingsApi = MockService(DrawingsApi, {
       selectedDrawing$: EMPTY,
+      selectedDrawing: signal(undefined),
     });
 
     sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
+      get takeoffInProgress$() {
+        return new BehaviorSubject<TakeoffInProgress>(null) as Observable<TakeoffInProgress>;
+      },
       get canvasTool$() {
         return new BehaviorSubject<CanvasTool>(null) as Observable<CanvasTool>;
       },
@@ -83,6 +95,8 @@ describe('AutoCountContainerComponent', () => {
       cancelRun: jest.fn().mockName('cancelRun'),
       setCanvasTool: jest.fn().mockName('setCanvasTool'),
       getExistingCounts: jest.fn().mockName('getExistingCounts'),
+      setRightCanvasPanel: jest.fn(),
+      closeRightCanvasPanel: jest.fn(),
     });
 
     annotationObjectInfo = MockService(AnnotationObjectInfo);
@@ -106,13 +120,11 @@ describe('AutoCountContainerComponent', () => {
         MockComponent(AutoCountSidePanelComponent),
         MockComponent(SnackbarComponent),
         MockComponent(AutocountRepeatSearchComponent),
+        MockAiSymbolRequestComponent,
       ],
       providers: [
         { provide: AutocountFacade, useValue: autocountFacade },
-        {
-          provide: SharedGraphicalTakeoffApi,
-          useValue: sharedGraphicalTakeoffApi,
-        },
+        { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: AnnotationsFacade, useValue: annotationsFacade },
         { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
@@ -176,6 +188,20 @@ describe('AutoCountContainerComponent', () => {
         expect(result.config).toEqual(autoCountDrawSecondarySnackbarConfig);
         expect(autocountFacade.closeContext).toHaveBeenCalled();
       }
+
+      const autoCountDrawAISymbolRequestSnackbarConfig: SnackbarConfig = {
+        id: 'autoCountDrawAISymbolRequest',
+        content: 'autoCount.toast.toastContentAISymbolRequest',
+        type: 'snack-info',
+        cancelBtnText: 'autoCount.toast.cancelButton',
+      };
+      activeContext$.next({ type: AutocountContextType.DrawingAISymbolRequest });
+      {
+        const result = await firstValueFrom(component.autoCountSnackbarConfig$);
+        result.onCancel();
+
+        expect(result.config).toEqual(autoCountDrawAISymbolRequestSnackbarConfig);
+      }
     });
   });
 
@@ -191,6 +217,28 @@ describe('AutoCountContainerComponent', () => {
       expect(sharedGraphicalTakeoffApi.drawSearchResults).toHaveBeenCalledWith({
         searchId: 'searchId',
       } as ResultsToDraw);
+    });
+  });
+
+  describe('takeoffInProgress$', () => {
+    it('should close the autocount context if a length takeoff is in progress', () => {
+      const takeoffInProgress = new Subject<TakeoffInProgress>();
+      jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress$', 'get').mockReturnValue(takeoffInProgress);
+
+      createComponent();
+      takeoffInProgress.next({ annotationGroupType: AnnotationGroupType.lengthTakeoff } as TakeoffInProgress);
+
+      expect(autocountFacade.closeContext).toHaveBeenCalled();
+    });
+
+    it('should close the autocount context if a area takeoff is in progress', () => {
+      const takeoffInProgress = new Subject<TakeoffInProgress>();
+      jest.spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress$', 'get').mockReturnValue(takeoffInProgress);
+
+      createComponent();
+      takeoffInProgress.next({ annotationGroupType: AnnotationGroupType.areaTakeoff } as TakeoffInProgress);
+
+      expect(autocountFacade.closeContext).toHaveBeenCalled();
     });
   });
 
@@ -311,6 +359,38 @@ describe('AutoCountContainerComponent', () => {
   });
 
   describe('handleAutoCountContextChange', () => {
+    describe('on ListingResults', () => {
+      it('should set right canvas panel', () => {
+        const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
+        autocountFacade.activeContext$ = activeContext$;
+        const activeContext = signal<AutocountContext>({ type: AutocountContextType.None });
+        autocountFacade.activeContext = activeContext;
+
+        createComponent();
+
+        activeContext$.next({ type: AutocountContextType.ListingResults });
+        activeContext.set({ type: AutocountContextType.ListingResults });
+
+        expect(sharedGraphicalTakeoffApi.setRightCanvasPanel).toHaveBeenCalledWith({
+          id: 'autoCount',
+          title: 'autoCount.panel.autoCount',
+          templateRef: expect.any(TemplateRef),
+          onClose: expect.any(Function),
+        });
+
+        const onClose = (sharedGraphicalTakeoffApi.setRightCanvasPanel as jest.Mock).mock.calls[0][0].onClose;
+        onClose();
+        expect(autocountFacade.closeContext).toHaveBeenCalled(); // should close context if listing results
+
+        activeContext$.next({ type: AutocountContextType.DrawingPrimarySearch });
+        activeContext.set({ type: AutocountContextType.DrawingPrimarySearch });
+        (autocountFacade.closeContext as jest.Mock).mockReset();
+
+        onClose();
+        expect(autocountFacade.closeContext).not.toHaveBeenCalled(); // should not close context if not listing results
+      });
+    });
+
     describe('on DrawingPrimarySearch', () => {
       it('should activate the autocount tool and primary search snackbar', () => {
         const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
@@ -484,6 +564,25 @@ describe('AutoCountContainerComponent', () => {
         );
       });
     });
+
+    describe('on DrawingAISymbolRequest', () => {
+      it('should activate pattern search tool with ai symbol request source', () => {
+        const activeContext$ = new BehaviorSubject<AutocountContext>({ type: AutocountContextType.None });
+        autocountFacade.activeContext$ = activeContext$;
+
+        createComponent();
+
+        activeContext$.next({ type: AutocountContextType.DrawingAISymbolRequest });
+
+        expect(sharedGraphicalTakeoffApi.setCanvasTool).toHaveBeenCalledWith(
+          {
+            name: patternSearchToolName,
+            source: CanvasToolSource.aiSymbolRequest,
+          },
+          false
+        );
+      });
+    });
   });
 
   describe('handleAutoCountToolCancelled', () => {
@@ -568,6 +667,219 @@ describe('AutoCountContainerComponent', () => {
       activeToolSubject.next(undefined);
 
       expect(autocountFacade.closeContext).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('loadSearchResults', () => {
+    it('should load search results for the active drawing url', fakeAsync(() => {
+      drawingsApi.selectedDrawing = signal({ pngPath: 'test-path' } as Drawing);
+      createComponent();
+      expect(autocountFacade.loadSearchResults).toHaveBeenCalledWith('test-path');
+    }));
+
+    it('should NOT load search results if there is not an active drawing', fakeAsync(() => {
+      drawingsApi.selectedDrawing = signal(null);
+      createComponent();
+      expect(autocountFacade.loadSearchResults).not.toHaveBeenCalled();
+    }));
+
+    it('should reload search results if the active drawing url has changed', fakeAsync(() => {
+      const selectedDrawing = signal({ pngPath: 'original-test-path' } as Drawing);
+      drawingsApi.selectedDrawing = selectedDrawing;
+
+      jest.spyOn(autocountFacade, 'loadSearchResults');
+
+      createComponent();
+      selectedDrawing.set({ pngPath: 'updated-test-path' } as Drawing);
+
+      tick();
+      expect(autocountFacade.loadSearchResults).toHaveBeenCalledTimes(2);
+
+      expect((autocountFacade.loadSearchResults as jest.Mock).mock.calls.map((args) => args[0])).toEqual([
+        'original-test-path',
+        'updated-test-path',
+      ]);
+    }));
+
+    it('should NOT reload search results if the active drawing url has NOT changed', fakeAsync(() => {
+      const selectedDrawing = signal({ pngPath: 'test-path' } as Drawing);
+      drawingsApi.selectedDrawing = selectedDrawing;
+
+      jest.spyOn(autocountFacade, 'loadSearchResults');
+
+      createComponent();
+      selectedDrawing.set({ pngPath: 'test-path' } as Drawing);
+
+      expect(autocountFacade.loadSearchResults).toHaveBeenCalledWith('test-path');
+      expect(autocountFacade.loadSearchResults).toHaveBeenCalledTimes(1);
+    }));
+
+    describe('reloadPendingSearches', () => {
+      it('should NOT poll if there are no loaded active searches', fakeAsync(() => {
+        autocountFacade.activeDrawingSearches$ = of(null);
+
+        createComponent();
+        (autocountFacade.loadSearchResults as jest.Mock).mockReset();
+
+        tick(AUTOCOUNT_POLL_INTERVAL_MS);
+        expect(autocountFacade.loadSearchResults).not.toHaveBeenCalled();
+      }));
+
+      it('should poll for a pending search', fakeAsync(() => {
+        drawingsApi.selectedDrawing = signal({ pngPath: 'test-path' } as Drawing);
+        autocountFacade.activeDrawingSearches$ = of([
+          {
+            isAbandoned: false,
+            isDone: false,
+          } as SearchResult,
+        ]);
+
+        createComponent();
+        (autocountFacade.loadSearchResults as jest.Mock).mockReset();
+
+        tick(AUTOCOUNT_POLL_INTERVAL_MS);
+        expect(autocountFacade.loadSearchResults).toHaveBeenCalledWith('test-path');
+      }));
+
+      it('should NOT poll for an abandoned search', fakeAsync(() => {
+        autocountFacade.activeDrawingSearches$ = of([
+          {
+            isAbandoned: true,
+            isDone: false,
+          } as SearchResult,
+        ]);
+
+        createComponent();
+        (autocountFacade.loadSearchResults as jest.Mock).mockReset();
+
+        tick(AUTOCOUNT_POLL_INTERVAL_MS);
+        expect(autocountFacade.loadSearchResults).not.toHaveBeenCalled();
+      }));
+
+      it('should NOT poll for a done search', fakeAsync(() => {
+        autocountFacade.activeDrawingSearches$ = of([
+          {
+            isAbandoned: false,
+            isDone: true,
+          } as SearchResult,
+        ]);
+
+        createComponent();
+        (autocountFacade.loadSearchResults as jest.Mock).mockReset();
+
+        tick(AUTOCOUNT_POLL_INTERVAL_MS);
+        expect(autocountFacade.loadSearchResults).not.toHaveBeenCalled();
+      }));
+
+      it('should NOT poll for an undefined search', fakeAsync(() => {
+        autocountFacade.activeDrawingSearches$ = of([
+          {
+            isAbandoned: false,
+            isDone: true,
+          } as SearchResult,
+          undefined,
+        ]);
+
+        createComponent();
+        (autocountFacade.loadSearchResults as jest.Mock).mockReset();
+
+        tick(AUTOCOUNT_POLL_INTERVAL_MS);
+        expect(autocountFacade.loadSearchResults).not.toHaveBeenCalled();
+      }));
+
+      it('should poll for a pending sub-search', fakeAsync(() => {
+        drawingsApi.selectedDrawing = signal({ pngPath: 'test-path' } as Drawing);
+        autocountFacade.activeDrawingSearches$ = of([
+          {
+            isAbandoned: false,
+            isDone: true,
+            subSearches: [{ isAbandoned: false, isDone: false }],
+          } as SearchResult,
+        ]);
+
+        createComponent();
+        (autocountFacade.loadSearchResults as jest.Mock).mockReset();
+
+        tick(AUTOCOUNT_POLL_INTERVAL_MS);
+        expect(autocountFacade.loadSearchResults).toHaveBeenCalledWith('test-path');
+      }));
+
+      it('should NOT poll for an abandoned sub-search', fakeAsync(() => {
+        autocountFacade.activeDrawingSearches$ = of([
+          {
+            isAbandoned: false,
+            isDone: true,
+            subSearches: [{ isAbandoned: true, isDone: false }],
+          } as SearchResult,
+        ]);
+
+        createComponent();
+        (autocountFacade.loadSearchResults as jest.Mock).mockReset();
+
+        tick(AUTOCOUNT_POLL_INTERVAL_MS);
+        expect(autocountFacade.loadSearchResults).not.toHaveBeenCalled();
+      }));
+
+      it('should NOT poll for a done sub-search', fakeAsync(() => {
+        autocountFacade.activeDrawingSearches$ = of([
+          {
+            isAbandoned: false,
+            isDone: true,
+            subSearches: [{ isAbandoned: false, isDone: true }],
+          } as SearchResult,
+        ]);
+
+        createComponent();
+        (autocountFacade.loadSearchResults as jest.Mock).mockReset();
+
+        tick(AUTOCOUNT_POLL_INTERVAL_MS);
+        expect(autocountFacade.loadSearchResults).not.toHaveBeenCalled();
+      }));
+
+      it('should cancel poll if url changed', fakeAsync(() => {
+        const activeDrawing = signal({ pngPath: 'original-test-path' } as Drawing);
+        drawingsApi.selectedDrawing = activeDrawing;
+
+        autocountFacade.activeDrawingSearches$ = of([
+          {
+            isAbandoned: false,
+            isDone: false,
+          } as SearchResult,
+        ]);
+
+        createComponent();
+        (autocountFacade.loadSearchResults as jest.Mock).mockReset();
+
+        activeDrawing.set({ pngPath: 'updated-test-path' } as Drawing); // changing url
+
+        tick(AUTOCOUNT_POLL_INTERVAL_MS);
+
+        expect(autocountFacade.loadSearchResults).not.toHaveBeenCalledWith('original-test-path');
+      }));
+
+      it('should cancel pending poll if initiating another poll', fakeAsync(() => {
+        const searchesSubject = new BehaviorSubject([
+          {
+            isAbandoned: false,
+            isDone: false,
+          } as SearchResult,
+        ]);
+        autocountFacade.activeDrawingSearches$ = searchesSubject.asObservable();
+
+        jest.spyOn(autocountFacade, 'loadSearchResults').mockImplementation();
+
+        createComponent();
+        (autocountFacade.loadSearchResults as jest.Mock).mockReset();
+
+        searchesSubject.next([
+          {
+            isAbandoned: false,
+            isDone: false,
+          } as SearchResult,
+        ]); // initiating another poll
+        tick(AUTOCOUNT_POLL_INTERVAL_MS);
+        expect(autocountFacade.loadSearchResults).toHaveBeenCalledTimes(1);
+      }));
     });
   });
 
@@ -680,6 +992,11 @@ describe('AutoCountContainerComponent', () => {
         autoCountContextType: AutocountContextType.ReviewingInGrid,
         result: '0px',
       },
+      {
+        input: 'aiSymbolRequestPopupId',
+        autoCountContextType: AutocountContextType.DefiningAISymbolRequest,
+        result: '0px',
+      },
     ].forEach((testCase) => {
       it(`should set padding for dx-popup with id="${testCase.input}"`, () => {
         autocountFacade.activeContext$ = of({ type: testCase.autoCountContextType } as AutocountContext);
@@ -702,49 +1019,49 @@ describe('AutoCountContainerComponent', () => {
       });
     });
 
-    it('it should set the overflow visible for the container of the dx-popup with id = autoCountSearchPatternPopup', () => {
-      createComponent();
-      const popup = fixture.debugElement.query(By.css('#autoCountSearchPatternPopup'))
-        .componentInstance as DxPopupComponent;
+    ['autoCountSearchPatternPopup', 'aiSymbolRequestPopupId'].forEach((id) => {
+      it(`it should set the overflow visible for the container of the dx-popup with id = ${id}`, () => {
+        createComponent();
+        const popup = fixture.debugElement.query(By.css(`#${id}`)).componentInstance as DxPopupComponent;
 
-      const parentElement = document.createElement('div');
-      parentElement.classList.add('dx-popup-normal');
-      parentElement.style.overflow = undefined;
+        const parentElement = document.createElement('div');
+        parentElement.classList.add('dx-popup-normal');
+        parentElement.style.overflow = undefined;
 
-      const contentElement = document.createElement('div');
-      parentElement.appendChild(contentElement);
+        const contentElement = document.createElement('div');
+        parentElement.appendChild(contentElement);
 
-      const args = {
-        component: { _$content: [{ style: {} }], content: () => contentElement },
-        element: { id: 'autoCountSearchPatternPopup' },
-      };
+        const args = {
+          component: { _$content: [{ style: {} }], content: () => contentElement },
+          element: { id },
+        };
 
-      popup.onContentReady.emit(args);
+        popup.onContentReady.emit(args);
 
-      expect(contentElement.parentElement.style.overflow).toEqual('visible');
-      expect(contentElement.parentElement.classList.contains('dx-popup-normal')).toEqual(false);
-      expect(contentElement.style.padding).toEqual('0px');
-    });
+        expect(contentElement.parentElement.style.overflow).toEqual('visible');
+        expect(contentElement.parentElement.classList.contains('dx-popup-normal')).toEqual(false);
+        expect(contentElement.style.padding).toEqual('0px');
+      });
 
-    it('it should disable the native scrolling for the container of the dx-popup with id = autoCountSearchPatternPopup', () => {
-      createComponent();
-      const popup = fixture.debugElement.query(By.css('#autoCountSearchPatternPopup'))
-        .componentInstance as DxPopupComponent;
+      it(`it should disable the native scrolling for the container of the dx-popup with id = ${id}`, () => {
+        createComponent();
+        const popup = fixture.debugElement.query(By.css(`#${id}`)).componentInstance as DxPopupComponent;
 
-      const parentElement = document.createElement('div');
+        const parentElement = document.createElement('div');
 
-      const contentElement = document.createElement('div');
-      contentElement.classList.add('dx-popup-content-scrollable');
-      parentElement.appendChild(contentElement);
+        const contentElement = document.createElement('div');
+        contentElement.classList.add('dx-popup-content-scrollable');
+        parentElement.appendChild(contentElement);
 
-      const args = {
-        component: { _$content: [{ style: {} }], content: () => contentElement },
-        element: { id: 'autoCountSearchPatternPopup' },
-      };
+        const args = {
+          component: { _$content: [{ style: {} }], content: () => contentElement },
+          element: { id },
+        };
 
-      popup.onContentReady.emit(args);
+        popup.onContentReady.emit(args);
 
-      expect(contentElement.classList.contains('dx-popup-content-scrollable')).toEqual(false);
+        expect(contentElement.classList.contains('dx-popup-content-scrollable')).toEqual(false);
+      });
     });
 
     it('it should let the dropdown from ng-select to be scrollable', () => {

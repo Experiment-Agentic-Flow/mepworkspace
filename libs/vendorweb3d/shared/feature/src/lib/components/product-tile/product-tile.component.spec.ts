@@ -3,18 +3,18 @@ import { ProductTileComponent } from './product-tile.component';
 import { Product } from '@hcworkspace/vendorweb3d/shared/model';
 import { DxButtonModule } from 'devextreme-angular';
 import { ImageFallbackDirective } from '../../directives/image-fallback.directive';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, SimpleChange } from '@angular/core';
 import { ValueChangedEvent } from 'devextreme/ui/check_box';
 
 const MOCK_ITEM: Product = {
-    id: 1,
-    manufacturer: 'Manufacturer 1',
-    description: 'Material 1',
-    productLine: 'Line 1',
-    image: 'Image 1',
-    path: '',
-    isFergusonApproved: false,
-    fileTypes: ['itm'],
+  id: 1,
+  manufacturer: 'Manufacturer 1',
+  description: 'Material 1',
+  productLine: 'Line 1',
+  image: 'Image 1',
+  path: '',
+  isFergusonApproved: false,
+  fileTypes: ['itm'],
 };
 
 describe('ProductTileComponent', () => {
@@ -42,6 +42,15 @@ describe('ProductTileComponent', () => {
     expect(component.item).toEqual(MOCK_ITEM);
   });
 
+  it('should emit productClicked when the product is clicked', () => {
+    const productClickedSpy = jest.spyOn(component.productClicked, 'emit');
+    const mockData = MOCK_ITEM;
+
+    component.handleProductClick(mockData);
+
+    expect(productClickedSpy).toHaveBeenCalledWith(mockData);
+  });
+
   describe('handleCheckboxClick', () => {
     it('should emit selectProducts when the checkbox is checked', () => {
       const selectProductsSpy = jest.spyOn(component.selectProducts, 'emit');
@@ -63,4 +72,67 @@ describe('ProductTileComponent', () => {
       expect(removeSelectedProductSpy).toHaveBeenCalledWith(mockData.id);
     });
   });
+
+  describe('preventClickIfDisabled', () => {
+    it('should call stopPropagation on the event', () => {
+      const event = new Event('click');
+      jest.spyOn(event, 'stopPropagation');
+
+      component.preventClickIfDisabled(event);
+
+      expect(event.stopPropagation).toHaveBeenCalled();
+    });
+  });
+
+  describe('ngOnChanges', () => {
+    it('should set isDisabled to true when selected is false and isMaxSelectionReached is true', () => {
+      component.selected = false;
+  
+      component.ngOnChanges({
+        isMaxSelectionReached: new SimpleChange(null, true, false),
+      });
+  
+      expect(component.isDisabled).toBe(true);
+    });
+  
+    it('should set isDisabled to false when selected is true and isMaxSelectionReached is true', () => {
+      component.selected = true;
+  
+      component.ngOnChanges({
+        isMaxSelectionReached: new SimpleChange(null, true, false),
+      });
+  
+      expect(component.isDisabled).toBe(false);
+    });
+  
+    it('should set isDisabled to false when selected is false and isMaxSelectionReached is false', () => {
+      component.selected = false;
+  
+      component.ngOnChanges({
+        isMaxSelectionReached: new SimpleChange(null, false, false),
+      });
+  
+      expect(component.isDisabled).toBe(false);
+    });
+  
+    it('should set isDisabled to false when selected is null and isMaxSelectionReached is true', () => {
+      component.selected = null;
+  
+      component.ngOnChanges({
+        isMaxSelectionReached: new SimpleChange(null, true, false),
+      });
+  
+      expect(component.isDisabled).toBe(false);
+    });
+  
+    it('should set isDisabled to false when selected is undefined and isMaxSelectionReached is true', () => {
+      component.selected = undefined;
+  
+      component.ngOnChanges({
+        isMaxSelectionReached: new SimpleChange(null, true, false),
+      });
+  
+      expect(component.isDisabled).toBe(false);
+    });
+  });  
 });

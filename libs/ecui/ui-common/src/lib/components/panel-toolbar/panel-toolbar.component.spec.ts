@@ -1,7 +1,7 @@
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PanelToolbarComponent, PanelToolbarItem } from './panel-toolbar.component';
-import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
-import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
+import { UiCommonModule } from '../../ui-common.module';
+import { KeyboardEventKey } from '../common/keyboard';
 
 describe(PanelToolbarComponent.name, () => {
   let component: PanelToolbarComponent;
@@ -33,7 +33,7 @@ describe(PanelToolbarComponent.name, () => {
     component.toolbarClick('toggle');
     expect(component.expanded).toBeTruthy();
 
-    const spy = spyOn(component.itemClicked, 'emit');
+    const spy = jest.spyOn(component.itemClicked, 'emit');
     component.toolbarClick(component.items[0].name);
     expect(spy).toHaveBeenCalled();
     component.sidePanelVisible = false;
@@ -52,7 +52,7 @@ describe(PanelToolbarComponent.name, () => {
 
   it('onKeyUpItem', () => {
     setupItems();
-    const spy = spyOn(component.itemClicked, 'emit');
+    const spy = jest.spyOn(component.itemClicked, 'emit');
     component.onKeyUpItem(
       { key: KeyboardEventKey.Enter, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent,
       component.items[0].name

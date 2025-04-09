@@ -1,5 +1,5 @@
-<div id="navbar-icon" class="navbar-icon" (click)="onNavbarIconClick()">
-  <img src="/assets/images/icons/navbar.svg" />
+<div class="navbar-icon" (click)="onNavbarIconClick()">
+  <img id="navbar-icon" src="/assets/images/icons/navbar.svg" />
 </div>
 <dx-tooltip
   target="#navbar-icon"
@@ -8,7 +8,7 @@
   [position]="{
     my: 'center',
     at: 'bottom',
-    offset: '-6 10'
+    offset: '0 10'
   }"
   [hideOnOutsideClick]="false"
 >

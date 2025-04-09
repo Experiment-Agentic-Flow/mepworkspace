@@ -4,10 +4,11 @@ import { ConditionCriteria, ChangeType, DataType } from "@hcworkspace/ecui/utils
 import { TranslocoService } from '@ngneat/transloco';
 import { Guid } from 'guid-typescript';
 import { Subject, Subscription } from 'rxjs';
-import { FilterChangeTypes, FilterChangeEvent, FilterItem } from 'libs/ecui/ui-common/src/lib/components/filters/filter-conditions/filter-source';
-import { ViewConditionInfo } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info';
+import { FilterChangeTypes, FilterChangeEvent } from '@hcworkspace/ecui/ui-common-model';
+import { ViewConditionInfo } from '../../view/view-info';
 import { FilterModel } from './filter-model';
-import { EmptyStateData } from '@hcworkspace/ecui/ui-common';
+import { EmptyStateData } from '../empty-state/empty-state.component';
+import { FilterItem } from '../filters/filter-conditions/filter-source';
 
 @Component({
   selector: 'twineworkspace-filter-panel',

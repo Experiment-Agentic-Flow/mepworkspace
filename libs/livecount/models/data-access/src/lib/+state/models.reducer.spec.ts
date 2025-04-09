@@ -264,4 +264,69 @@ describe('Models Reducer', () => {
       expect(result.templatesLoaded).toBe(true);
     });
   });
+
+  describe('deleteTemplateSuccess', () => {
+    it('should remove the template from the templates list', () => {
+      const template = {
+        id: 'templateId'
+      } as Template;
+      const state: ModelsState = { ...initialState, templates: [template] };
+      const action = ModelsActions.deleteTemplateSuccess({ template });
+      
+      const result: ModelsState = modelsReducer(state, action);
+
+      expect(result.templates.length).toBe(0);
+    });
+  });
+
+  describe('updateTemplateSuccess', () => {
+    const template = {
+      id: 'templateId',
+      name: 'templateName',
+      itemTypes: ['wall'],
+      modelProperties: [
+        'Assembly Code,Identity Data',
+        'NetSurfaceArea,Trimble Connect Quantity Data',
+        'NetVolume,Trimble Connect Quantity Data',
+      ],
+      quantityMappings: [
+        {
+          quantityName: 'Net Volume' as any,
+          mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
+        },
+        {
+          quantityName: 'Bottom Surface Area',
+          mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'],
+        },
+      ],
+      groupProperties: ['Assembly Code,Identity Data'],
+    } as Template;
+    it('should update the template in the templates list', () => {
+      const updatedTemplate = {
+        ...template,
+        itemTypes: ['wall','floor'],
+      } as Template;
+      const state: ModelsState = { ...initialState, templates: [template] };
+      const action = ModelsActions.updateTemplateSuccess({ template: updatedTemplate });
+      
+      const result: ModelsState = modelsReducer(state, action);
+
+      expect(result.templates.length).toBe(1);
+      expect(result.templates[0]).toEqual(updatedTemplate);
+    });
+
+    it('should not update the template in the templates list if the template is not found', () => {
+      const updatedTemplate = {
+        ...template,
+        id: 'updatedTemplateId',
+        itemTypes: ['wall','floor'],
+      } as Template;
+      const state: ModelsState = { ...initialState, templates: [template] };
+      const action = ModelsActions.updateTemplateSuccess({ template: updatedTemplate });
+      
+      const result: ModelsState = modelsReducer(state, action);
+
+      expect(result.templates[0]).toEqual(template);
+    });
+  });   
 });

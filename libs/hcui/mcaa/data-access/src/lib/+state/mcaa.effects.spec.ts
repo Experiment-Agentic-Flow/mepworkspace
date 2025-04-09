@@ -1,11 +1,11 @@
-import { of, ReplaySubject, throwError, using } from 'rxjs';
+import { of, ReplaySubject, throwError } from 'rxjs';
 import { McaaEffects } from './mcaa.effects';
 import { TestBed } from '@angular/core/testing';
 import { provideMockStore } from '@ngrx/store/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import * as McaaActions from './mcaa.actions';
 import { McaaAuthService } from '../services/mcaa-auth.service';
-import { McaaAuthDetails } from '../models/mcaa-auth-details.model';
+import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/models';
 import { CookieOptions, CookieService } from 'ngx-cookie-service';
 import { hot } from 'jest-marbles';
 
@@ -61,7 +61,7 @@ describe('Mcaa Effects', () => {
       );
 
       expect(emits[0]).toEqual(McaaActions.saveMcaaDetails(mcaaAuthDetails));
-      expect(cookieService.set).toHaveBeenCalledWith('MEPMcaa', JSON.stringify(mcaaAuthDetails), 90 as CookieOptions);
+      expect(cookieService.set).toHaveBeenCalledWith('MEPMcaa', JSON.stringify(mcaaAuthDetails), {expires:90});
     });
 
     it('should set the Mcaa details are expired if Mcaa Token not valid and happen on login', () => {
@@ -87,7 +87,7 @@ describe('Mcaa Effects', () => {
       expect(cookieService.set).toHaveBeenCalledWith(
         'MEPMcaa',
         JSON.stringify({ ...mcaaAuthDetails, mcaaTokenExpired: true }),
-        90 as CookieOptions
+        {expires:90}
       );
     });
 
@@ -172,7 +172,7 @@ describe('Mcaa Effects', () => {
       );
 
       expect(emits[0]).toEqual(McaaActions.saveMcaaDetails(mcaaAuthDetails));
-      expect(cookieService.set).toHaveBeenCalledWith('MEPMcaa', JSON.stringify(mcaaAuthDetails), 90 as CookieOptions);
+      expect(cookieService.set).toHaveBeenCalledWith('MEPMcaa', JSON.stringify(mcaaAuthDetails), {expires:90});
     });
 
    // For code coverage added this test. we should remove once problem fixed.

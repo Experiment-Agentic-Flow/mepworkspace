@@ -17,6 +17,7 @@ export enum AnnotationGroupType {
   arrow = 'arrow',
   lineHighlighter = 'highlighterLine',
   freehandHighlighter = 'highlighter',
+  pen = 'pen',
   dimension = 'dimensionLine',
   linkedView = 'linkedView',
   image = 'image',

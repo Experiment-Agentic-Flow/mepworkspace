@@ -2,6 +2,7 @@ using MEP.automation.core;
 using MEP.automation.core.Helpers;
 using MEP.automation.core.Values;
 using OpenQA.Selenium;
+using System.Collections.Generic;
 
 namespace hcui_e2e.Pages.AuditTrail
 {
@@ -14,6 +15,7 @@ namespace hcui_e2e.Pages.AuditTrail
     #region By elements
 
     private By _byArea = By.CssSelector("[data-test-field=\"workBreakdown4\"]");
+    private By _byAreaInputField = By.CssSelector("[data-test-field=\"WorkBreakdown4\"]");
     private By _byAssembliesLink = By.Id("assembliesTakeoff");
     private By _byAuditTrailLink = By.Id("estimateTakeoffAuditTrail");
     private By _byCatalogNumber = By.CssSelector("[data-test-field='catalogNumber']");
@@ -21,6 +23,9 @@ namespace hcui_e2e.Pages.AuditTrail
     private By _byCount = By.CssSelector("[data-test-field='count']");
     private By _byCountTextbox = By.CssSelector("#countInput .dx-texteditor-input");
     private By _byCustomItemLink = By.Id("estimateTakeoffCustomItem");
+    private By _byCreateNewAreaTag = By.CssSelector("[data-test-field=\"createNewTag\"]");
+    private By _byCreateNewAreaTagButton = By.Id("btnCreateWbsTag");
+    private By _byCreateNewTagInputField = By.CssSelector("[data-test-field=\"tagName\"]");
     private By _byDeleteButton = By.CssSelector("#auditTrailGridToolbar #deleteButton");
     private By _byDiscountMultiplier = By.CssSelector("[data-test-field='discountMultiplier']");
     private By _byDrawing = By.CssSelector("[data-test-field='drawingId']");
@@ -129,6 +134,39 @@ namespace hcui_e2e.Pages.AuditTrail
       ActionsHelper.SendKeys(_byInput, data + Keys.Enter);
       WaitHelper.PowerNap("large");
     }
+
+    public void EnterNameForNewWbsTag(string data)
+    {
+      ActionsHelper.Click(_byAreaInputField);
+      WaitHelper.WaitUntilElementIsVisible(_byCreateNewAreaTag);
+      ActionsHelper.Click(_byCreateNewAreaTag);
+
+      const int maxRetries = 5;
+      int retryCount = 0;
+      bool success = false;
+
+      while (!success && retryCount < maxRetries)
+      {
+        WaitHelper.WaitUntilElementIsVisible(_byCreateNewTagInputField);
+        ActionsHelper.SendKeys(_byCreateNewTagInputField, data);
+
+        if (ActionsHelper.ReturnAttributeValue(_byCreateNewTagInputField, "value") == data)
+        {
+          success = true;
+        }
+        else
+        {
+          retryCount++;
+        }
+
+        if (retryCount < maxRetries)
+        {
+          WaitHelper.PowerNap("large");
+        }
+
+      }
+      ActionsHelper.Click(_byCreateNewAreaTagButton);
+    }
     public bool IsAuditTrailLinkDisplayed() => ActionsHelper.IsElementVisible(_byAuditTrailLink);
 
     public void IsCountFieldEnabled() => ActionsHelper.IsElementEnabled(_byCount, Times.FIVE_SECONDS);
@@ -140,7 +178,7 @@ namespace hcui_e2e.Pages.AuditTrail
     public void IsLengthFieldEnabled() => ActionsHelper.IsElementEnabled(_byLength, Times.FIVE_SECONDS);
 
     public void MoveSummaryScrollbarToRight(int[] coords) => ActionsHelper.MoveScrollbar(_byMoveScrollbar, coords);
-
+    public void MoveSummaryScrollbarToLeft(int[] coords) => ActionsHelper.MoveScrollbarToLeft(_byMoveScrollbar, coords);
     public int ReturnNoOfRowsInGrid() => ActionsHelper.ReturnCount(_byItemDescription, Times.TEN_SECONDS);
 
     public string ReturnTextForArea(int index) => ActionsHelper.ReturnText(_byArea, index: index);
@@ -226,6 +264,9 @@ namespace hcui_e2e.Pages.AuditTrail
     public void WaitForNoDataTextToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byNoData);
 
     public void WaitForReplaceIconToBeClickableAndVisible() => WaitHelper.WaitUntilElementIsClickable(_byReplaceIcon);
+    public void WaitForAuditTrailToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byAuditTrailLink);
+    public void ClickOnMultipleLineItemByIndex(List<int> index) => ActionsHelper.ClickRowsByIndex(_byItemDescription, index);
+
     #endregion methods
   }
 }

@@ -1,22 +1,21 @@
 import { TestBed } from '@angular/core/testing';
 import { AssemblyLibrarySearchAdapterFactory } from '@hcworkspace/shared/content/provider/assembly-library/assemblies/data-access';
 import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified-search/feature';
-import {
-  WORKBENCH_ASSEMBLIES_PROVIDER_KEY,
-} from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
-import {
-  ProviderScope,
-  TRANSLOCO_SCOPE,
-  TranslocoService,
-  TranslocoTestingModule,
-} from '@ngneat/transloco';
+import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
+import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 import { featureScopeName } from '../transloco.scope';
 import { ColumnFactory } from './columns/column.factory';
 import { WorkbenchAssembliesSearchConfigFactory } from './workbench-assemblies-search-config.factory';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { signal } from '@angular/core';
 
 describe('WorkbenchAssembliesSearchConfigFactory', () => {
+  let featureFlagsApi: FeatureFlagsApi;
+  featureFlagsApi = MockService(FeatureFlagsApi);
+  featureFlagsApi.getFlagStatus = () => signal(false);
+
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
@@ -25,11 +24,12 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
       ],
       providers: [
         WorkbenchAssembliesSearchConfigFactory,
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         {
           provide: AssemblyLibrarySearchAdapterFactory,
           useFactory: () => MockService(AssemblyLibrarySearchAdapterFactory),
@@ -51,8 +51,7 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
       const validTranslationKey = `providerName`;
       const transloco = TestBed.inject(TranslocoService);
 
-      jest.spyOn(transloco, 'selectTranslate')
-      .mockImplementation((arg1, arg2, arg3) => {
+      jest.spyOn(transloco, 'selectTranslate').mockImplementation((arg1, arg2, arg3) => {
         if (arg1 === validTranslationKey) {
           return of(expectedProviderName);
         }
@@ -61,9 +60,7 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
 
       const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
       let searchConfig: ContentSearchProviderConfig;
-      subject
-        .getSearchConfig()
-        .subscribe((result) => (searchConfig = result));
+      subject.getSearchConfig().subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.providerName).toEqual(expectedProviderName);
     });
@@ -71,9 +68,7 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
     it('should return configuration with the provider key', () => {
       let searchConfig: ContentSearchProviderConfig;
       const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
-      subject
-        .getSearchConfig()
-        .subscribe((result) => (searchConfig = result));
+      subject.getSearchConfig().subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.providerKey).toEqual(WORKBENCH_ASSEMBLIES_PROVIDER_KEY);
     });
@@ -83,9 +78,7 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
       const assemblyLibrarySearchAdapterFactory = TestBed.inject(AssemblyLibrarySearchAdapterFactory);
       jest.spyOn(assemblyLibrarySearchAdapterFactory, 'createAdapter').mockReturnValue(<any>{});
       const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
-      subject
-        .getSearchConfig()
-        .subscribe((result) => (searchConfig = result));
+      subject.getSearchConfig().subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.searchAdapter).toEqual(<any>{});
     });
@@ -99,9 +92,7 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
 
       let searchConfig: ContentSearchProviderConfig;
       const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
-      subject
-        .getSearchConfig()
-        .subscribe((result) => (searchConfig = result));
+      subject.getSearchConfig().subscribe((result) => (searchConfig = result));
 
       expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(expectedColumns);
     });
@@ -130,5 +121,105 @@ describe('WorkbenchAssembliesSearchConfigFactory', () => {
     subject.getSearchConfig().subscribe();
 
     expect(selectTranslateSpy).toHaveBeenCalledWith(expect.anything(), expect.anything(), expectedScope);
+  });
+
+  describe('Provider Details for Designations', () => {
+    it(`should return configuration that includes a translated name for the provider`, () => {
+      const expectedProviderName = 'Designations';
+      const validTranslationKey = `designationProviderName`;
+      const transloco = TestBed.inject(TranslocoService);
+
+      jest.spyOn(transloco, 'selectTranslate').mockImplementation((arg1, arg2, arg3) => {
+        if (arg1 === validTranslationKey) {
+          return of(expectedProviderName);
+        }
+        return of('');
+      });
+
+      const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
+      let searchConfig: ContentSearchProviderConfig;
+      subject.getDesignationsSearchConfig().subscribe((result) => (searchConfig = result));
+
+      expect(searchConfig.providerName).toEqual(expectedProviderName);
+    });
+
+    it('should return configuration with the provider key', () => {
+      let searchConfig: ContentSearchProviderConfig;
+      const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
+      subject.getDesignationsSearchConfig().subscribe((result) => (searchConfig = result));
+
+      expect(searchConfig.providerKey).toEqual(WORKBENCH_ASSEMBLIES_PROVIDER_KEY);
+    });
+
+    it('should return configuration with search adapter', () => {
+      let searchConfig: ContentSearchProviderConfig;
+      const assemblyLibrarySearchAdapterFactory = TestBed.inject(AssemblyLibrarySearchAdapterFactory);
+      jest.spyOn(assemblyLibrarySearchAdapterFactory, 'createDesignationsAdapter').mockReturnValue(<any>{});
+      const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
+      subject.getDesignationsSearchConfig().subscribe((result) => (searchConfig = result));
+
+      expect(searchConfig.searchAdapter).toEqual(<any>{});
+    });
+  });
+
+  describe('Column Configuration for Designations', () => {
+    it('should return configuration with the supported columns', () => {
+      const expectedColumns = [{ dataField: 'column-a', caption: '' }];
+      const columnFactory = TestBed.inject(ColumnFactory);
+      jest.spyOn(columnFactory, 'getDesignationColumns').mockReturnValue(of(expectedColumns));
+
+      let searchConfig: ContentSearchProviderConfig;
+      const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
+      subject.getDesignationsSearchConfig().subscribe((result) => (searchConfig = result));
+
+      expect(searchConfig.components.resultsComponent.componentConfig.gridOptions.columns).toEqual(expectedColumns);
+    });
+  });
+
+  it(`getDesignationsSearchConfig should not leave any active translation subscriptions`, () => {
+    const translateSubject = new BehaviorSubject('');
+    const transloco = TestBed.inject(TranslocoService);
+    jest.spyOn(transloco, 'selectTranslate').mockReturnValue(translateSubject.asObservable());
+
+    const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
+    subject.getDesignationsSearchConfig().subscribe();
+
+    expect(translateSubject.observers.length).toBe(0);
+  });
+
+  it(`getDesignationsSearchConfig should lazily load translations for the current feature scope`, () => {
+    const expectedScope = { scope: featureScopeName };
+    let translocoScopes = TestBed.inject<ProviderScope[]>(TRANSLOCO_SCOPE);
+    translocoScopes.push({ scope: 'other-feature-scope' }, expectedScope);
+
+    const transloco = TestBed.inject(TranslocoService);
+    const selectTranslateSpy = jest.spyOn(transloco, 'selectTranslate').mockReturnValue(of(''));
+
+    const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
+    subject.getDesignationsSearchConfig().subscribe();
+
+    expect(selectTranslateSpy).toHaveBeenCalledWith(expect.anything(), expect.anything(), expectedScope);
+  });
+
+  describe('User Defined Order Configuration', () => {
+    it('should create search adapter with order key when user defined order feature is enabled', () => {
+      const assemblyLibrarySearchAdapterFactory = TestBed.inject(AssemblyLibrarySearchAdapterFactory);
+      jest.spyOn(assemblyLibrarySearchAdapterFactory, 'createAdapter');
+      featureFlagsApi.getFlagStatus = () => signal(true);
+      const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
+      subject.getSearchConfig().subscribe();
+
+      expect(assemblyLibrarySearchAdapterFactory.createAdapter).toHaveBeenCalledWith('orderKey');
+    });
+
+    it('should create search adapter without order key when user defined order feature is disabled', () => {
+      const assemblyLibrarySearchAdapterFactory = TestBed.inject(AssemblyLibrarySearchAdapterFactory);
+      jest.spyOn(assemblyLibrarySearchAdapterFactory, 'createAdapter');
+      featureFlagsApi.getFlagStatus = () => signal(false);
+      const subject = TestBed.inject(WorkbenchAssembliesSearchConfigFactory);
+      subject.getSearchConfig().subscribe();
+
+      expect(assemblyLibrarySearchAdapterFactory.createAdapter).toHaveBeenCalledWith(null);
+    });
   });
 });

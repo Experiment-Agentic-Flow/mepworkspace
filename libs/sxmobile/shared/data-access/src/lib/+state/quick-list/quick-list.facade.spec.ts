@@ -19,6 +19,7 @@ describe('ProjectsFacade', () => {
     items: MOCK_PURCHASE_LIST_ITEMS,
     needByDate: new Date().toISOString(),
     comment: 'test comment',
+    deliveryAddressId: 'deliveryAddressId'
   };
 
   beforeEach(() => {
@@ -141,16 +142,16 @@ describe('ProjectsFacade', () => {
     });
   });
 
-  describe('updateQuickListItemName', () => {
+  describe('updateQuickListItemDescription', () => {
     it('should dispatch a updateQuickListItemName action', () => {
       const projectsFacade = TestBed.inject(SxmobileQuickListFacade);
-      projectsFacade.updateCustomQuickListItemName('projectId', CUSTOM_ITEM, 'name');
+      projectsFacade.updateCustomQuickListItemDescription('projectId', CUSTOM_ITEM, 'name');
 
       expect(store.dispatch).toHaveBeenCalledWith(
-        QuickListActions.updateCustomQuickListItemName({
+        QuickListActions.updateCustomQuickListItemDescription({
           projectId: 'projectId',
           productItem: CUSTOM_ITEM,
-          name: 'name',
+          description: 'name',
         })
       );
     });

@@ -76,9 +76,11 @@
           id='deliverTo'
           [searchable]='false'
           [clearable]='false'
+          bindLabel='formattedString'
+          bindValue='id'
           labelForId="deliverTo"
           formControlName="deliverTo"
-          [items]="formattedAddresses"
+          [items]="deliveryAddresses"
         >
 
         </ng-select>

@@ -100,18 +100,22 @@ export class ContentListItemEffects {
   loadItems$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ListItemActions.loadItems),
-      withLatestFrom(this.store.select(ContextSelectors.getIsSanitizedContentShown)),
+      withLatestFrom(
+        this.store.select(ContextSelectors.getIsSanitizedContentShown),
+        this.store.select(ContextSelectors.getIsOrderedContentShown)
+      ),
       filter(([action, isSanitizedContentShown]) => !!action.listId && !isSanitizedContentShown),
-      switchMap(([action, _]) =>
-        this.contentListManagementService.loadListItems(action.listId, [], action.orderBy).pipe(
+      switchMap(([action, _, isOrderedContentShown]) => {
+        const orderBy = isOrderedContentShown ? 'orderKey' : null;
+        return this.contentListManagementService.loadListItems(action.listId, [], orderBy).pipe(
           map((items) => {
             return ListItemActions.loadItemsSuccess({ items: items });
           }),
           catchError(() => {
             return of(ListItemActions.loadItemsFailure());
           })
-        )
-      )
+        );
+      })
     )
   );
 
@@ -195,14 +199,16 @@ export class ContentListItemEffects {
     this.actions$.pipe(
       ofType(ListItemActions.moveListItem),
       switchMap((action) => {
-        return this.contentListManagementService.moveListItem(action.itemId, action.lowerBoundId, action.upperBoundId).pipe(
-          map(() => {
-            return ListItemActions.moveListItemSuccess();
-          }),
-          catchError(() => {
-            return of(ListItemActions.moveListItemFailure());
-          })
-        );
+        return this.contentListManagementService
+          .moveListItem(action.itemId, action.lowerBoundId, action.upperBoundId)
+          .pipe(
+            map(() => {
+              return ListItemActions.moveListItemSuccess();
+            }),
+            catchError(() => {
+              return of(ListItemActions.moveListItemFailure());
+            })
+          );
       })
     )
   );

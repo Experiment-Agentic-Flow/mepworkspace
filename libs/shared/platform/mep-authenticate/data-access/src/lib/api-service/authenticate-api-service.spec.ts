@@ -5,6 +5,7 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { mepAuthenticateQuery } from '../+state/mep-authenticate.selectors';
 import { MepAuthenticateFacade } from '../+state/mep-authenticate.facade';
 import { MockService } from 'ng-mocks';
+import { SessionToken } from '../models/session-token.model';
 
 describe('AuthenticateApiService', () => {
   let service: AuthenticateApiService;
@@ -93,6 +94,22 @@ describe('AuthenticateApiService', () => {
     });
   });
 
+  describe('sessionToken$', () => {
+    [{ uuid: '' } as SessionToken, null].forEach((testCase) => {
+      it('should provide the sessionToken', (done) => {
+        const storeMock = TestBed.inject(MockStore);
+        storeMock.overrideSelector(mepAuthenticateQuery.getSessionToken, testCase);
+
+        const subject = TestBed.inject(AuthenticateApiService);
+
+        subject.sessionToken$.subscribe((sessionToken) => {
+          expect(sessionToken).toEqual(testCase);
+          done();
+        });
+      });
+    });
+  });
+
   describe('deleteSession', () => {
     it('should call delete session on the facade', () => {
       const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
@@ -103,6 +120,20 @@ describe('AuthenticateApiService', () => {
       subject.deleteSession();
 
       expect(mepAuthenticateFacade.deleteSession).toHaveBeenCalled();
+    });
+  });
+
+  
+  describe('logout', () => {
+    it('should call logout on the facade', () => {
+      const mepAuthenticateFacade = TestBed.inject(MepAuthenticateFacade);
+      jest.spyOn(mepAuthenticateFacade, 'logout');
+
+      const subject = TestBed.inject(AuthenticateApiService);
+     
+      subject.logout();
+
+      expect(mepAuthenticateFacade.logout).toHaveBeenCalled();
     });
   });
 

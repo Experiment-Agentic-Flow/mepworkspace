@@ -1,4 +1,4 @@
-import { McaaAuthDetails } from "../models/mcaa-auth-details.model";
+import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/models';
 import * as McaaActions from './mcaa.actions';
 
 export const MCAA_FEATURE_KEY = 'mcaa';

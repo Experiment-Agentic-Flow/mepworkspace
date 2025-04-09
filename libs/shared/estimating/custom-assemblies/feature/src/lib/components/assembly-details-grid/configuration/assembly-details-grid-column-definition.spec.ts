@@ -28,11 +28,26 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
   describe('configure assemblies details grid columns', () => {
     const cases = [
       {
+        propertyName: 'quotedItem',
+        expected: {
+          dataField: 'isQuotedItem',
+          caption: 'caption',
+          allowResizing: true,
+          allowSorting: false,
+          allowFiltering: false,
+          alignment: 'center',
+          width: 60,
+          allowHiding: false,
+          showEditorAlways: true,
+          allowEditing: true,
+        },
+      },
+      {
         propertyName: 'itemDescription',
         expected: {
           dataField: 'itemDescription',
           caption: 'caption',
-          allowResizing: false,
+          allowResizing: true,
           allowSorting: false,
           allowFiltering: false,
           minWidth: 130,
@@ -46,7 +61,7 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
           dataField: 'size',
           caption: 'caption',
           cssClass: 'read-only-cell',
-          allowResizing: false,
+          allowResizing: true,
           allowSorting: false,
           allowFiltering: false,
           width: 90,
@@ -58,11 +73,11 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
           dataField: 'calculationBase',
           caption: 'caption',
           allowSorting: false,
-          allowResizing: false,
+          allowResizing: true,
           allowSearch: false,
           allowFiltering: false,
           allowEditing: true,
-          width: 100,
+          width: 50,
           allowHiding: false,
         },
       },
@@ -71,7 +86,7 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
         expected: {
           dataField: 'quantity',
           caption: 'caption',
-          allowResizing: false,
+          allowResizing: true,
           allowSorting: false,
           allowFiltering: false,
           allowEditing: true,
@@ -85,7 +100,7 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
         expected: {
           dataField: 'frequency',
           caption: 'caption',
-          allowResizing: false,
+          allowResizing: true,
           allowSorting: false,
           allowFiltering: false,
           allowEditing: true,
@@ -99,7 +114,7 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
         expected: {
           dataField: 'catalogNumber',
           caption: 'caption',
-          allowResizing: false,
+          allowResizing: true,
           allowSorting: false,
           allowFiltering: false,
           width: 90,
@@ -110,7 +125,7 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
         expected: {
           dataField: 'installationType',
           caption: 'caption',
-          allowResizing: false,
+          allowResizing: true,
           allowSorting: false,
           allowFiltering: false,
           width: 90,
@@ -121,7 +136,7 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
         expected: {
           dataField: 'manufacturerName',
           caption: 'caption',
-          allowResizing: false,
+          allowResizing: true,
           allowSorting: false,
           allowFiltering: false,
           width: 90,
@@ -132,7 +147,7 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
         expected: {
           dataField: 'color',
           caption: 'caption',
-          allowResizing: false,
+          allowResizing: true,
           allowSorting: false,
           allowFiltering: false,
           width: 90,
@@ -143,7 +158,7 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
         expected: {
           dataField: 'material',
           caption: 'caption',
-          allowResizing: false,
+          allowResizing: true,
           allowSorting: false,
           allowFiltering: false,
           width: 90,
@@ -154,7 +169,7 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
         expected: {
           dataField: 'finish',
           caption: 'caption',
-          allowResizing: false,
+          allowResizing: true,
           allowSorting: false,
           allowFiltering: false,
           width: 90,
@@ -165,7 +180,7 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
         expected: {
           dataField: 'price',
           caption: 'caption',
-          allowResizing: false,
+          allowResizing: true,
           allowSorting: false,
           allowFiltering: false,
           width: 120,
@@ -176,10 +191,20 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
         expected: {
           dataField: 'labor',
           caption: 'caption',
-          allowResizing: false,
+          allowResizing: true,
           allowSorting: false,
           allowFiltering: false,
           width: 120,
+        },
+      },
+      {
+        propertyName: 'source',
+        expected: {
+          dataField: 'source',
+          caption: 'caption',
+          allowSorting: false,
+          allowFiltering: false,
+          allowResizing: true,
         },
       },
     ];
@@ -411,6 +436,13 @@ describe('AssemblyDetailsGridColumnDefinition', () => {
   });
 
   describe('total price column ', () => {
+    it('should return null if a quotedItem', () => {
+      const assemblyGridDefinition = TestBed.inject(AssemblyDetailsGridColumnDefinition);
+      const item = { price: 10, quantity: 5, isQuotedItem: true } as AssemblyItemUi;
+      expect(assemblyGridDefinition['totalPrice'].calculateCellValue(item)).toBeNull();
+
+    });
+
     it('should return the correct total price when call calculateCellValue', () => {
       const assemblyGridDefinition = TestBed.inject(AssemblyDetailsGridColumnDefinition);
       const item = { price: 10, quantity: 5 } as AssemblyItemUi;

@@ -1,11 +1,12 @@
 import { Component, computed, EventEmitter, input, OnDestroy, Output, ViewChild } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { LayerSelectorComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { StyleSelectorComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingScaleSelectComponent } from '@hcworkspace/shared/estimating/drawings/feature';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { scaleCalibrationToolName } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
@@ -38,7 +39,6 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
 
   readonly takeoffEditingDisabled = this.sharedGraphicalTakeoffFacade.takeoffEditingDisabled;
 
-  readonly enableAreaTool = toSignal(this.stateService.enableAreaTool$);
   readonly enableAutoCountTool = this.featureFlagsApi.getFlagStatus('TruEst_LC_AutoCount');
 
   readonly workspacesButtonsDataSource = [
@@ -48,7 +48,7 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
 
   readonly takeoffButtonsDataSource = computed(() => {
     const data: ToolbarButtonData[] = [];
-    if (this.enableAreaTool()) {
+    if (this.sharedGraphicalTakeoffFeatures.areaTool()) {
       data.push(this.toolbarButtonsConfig.areaTakeoff);
     }
     data.push(this.toolbarButtonsConfig.lengthTakeoff);
@@ -67,6 +67,7 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
     this.toolbarButtonsConfig.arrow,
     this.toolbarButtonsConfig.lineHighlighter,
     this.toolbarButtonsConfig.freehandHighlighter,
+    this.toolbarButtonsConfig.pen,
     this.toolbarButtonsConfig.dimension,
     this.toolbarButtonsConfig.linkedView,
     this.toolbarButtonsConfig.image,
@@ -81,17 +82,13 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
   ];
 
   readonly drawingUtilitySettingsDataSource = [
-    this.toolbarButtonsConfig.drawingCompare,
-    this.toolbarButtonsConfig.renameCurrentDrawing,
     this.toolbarButtonsConfig.measurementSummary,
     this.toolbarButtonsConfig.downloadActiveDrawing,
   ];
 
-  private readonly enableDebugTool = toSignal(this.stateService.enableDebugTool$);
-
   readonly debugButtonsDataSource = computed(() => {
     const data: ToolbarButtonData[] = [];
-    if (this.enableDebugTool()) {
+    if (this.sharedGraphicalTakeoffFeatures.debugPanel()) {
       data.push(this.toolbarButtonsConfig.debug);
     }
     return data;
@@ -102,6 +99,7 @@ export class MainGraphicalTakeoffToolbarComponent implements OnDestroy {
   constructor(
     private featureFlagsApi: FeatureFlagsApi,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
     private toolbarButtonsConfig: ToolbarButtonsConfig,
     protected stateService: StateService
   ) {

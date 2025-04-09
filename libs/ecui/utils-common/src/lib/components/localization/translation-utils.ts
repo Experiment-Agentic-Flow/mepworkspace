@@ -19,18 +19,22 @@ export class TranslationLanguageChanged {
   private unsubscribe = new Subject<void>();
 
   constructor(private translation: TranslocoService, private languageChanged: (event?: TranslocoEvents) => void) {
-    this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
-      if (this.languageChanged)
-        this.languageChanged();
-    });
-
-    this.translation.events$
-      .pipe(filter((e) => e.type === 'translationLoadSuccess'))
-      .pipe(takeUntil(this.unsubscribe))
-      .subscribe((e) => {
+    if (this.translation.langChanges$) {
+      this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
         if (this.languageChanged)
-          this.languageChanged(e);
+          this.languageChanged();
       });
+    }
+
+    if (this.translation.events$) {
+      this.translation.events$
+        .pipe(filter((e) => e.type === 'translationLoadSuccess'))
+        .pipe(takeUntil(this.unsubscribe))
+        .subscribe((e) => {
+          if (this.languageChanged)
+            this.languageChanged(e);
+        });
+      }
   }
 
   public destroy() {
@@ -43,6 +47,18 @@ export class TranslationLanguageChanged {
 }
 
 export class TranslationUtils {
+  static suppressConsoleWarnings(translation: TranslocoService, disable: boolean): boolean {
+    let currentValue = false;
+    
+    if (translation?.config) {
+      // not ideal, but good enough for now
+      currentValue = translation.config.prodMode;
+      translation.config.prodMode = disable;
+    }
+
+    return currentValue;
+  }
+
   static compareLanguages(lang1: { key: string; value: object }, lang2: { key: string; value: object }) {
     let lang1Keys = Object.keys(lang1.value).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
     const errors: string[] = [];

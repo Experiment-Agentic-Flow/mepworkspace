@@ -8,6 +8,7 @@ import {
   PopupResponse,
   PopupType,
   ProductDetailsFile,
+  ReplaceFilesPopupDescription,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { PopupControlService } from '../popup/popup-control.service';
 import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
@@ -20,11 +21,11 @@ describe('DownloadFilesService', () => {
 
   beforeEach(() => {
     const popupControlServiceMock = {
-      popupDescription: new BehaviorSubject<boolean>(false),
-      popupResponse: new BehaviorSubject<boolean>(false),
+      replaceFilesPopupDescription: new BehaviorSubject<ReplaceFilesPopupDescription>(null),
+      popupResponse: new BehaviorSubject<string>(PopupResponse.Replace),
       showFileReplacePopup: new BehaviorSubject<boolean>(false),
       switchPopup: jest.fn(),
-      setPopupDescription: jest.fn(),
+      setReplaceFilesPopupDescription: jest.fn(),
     };
     downloadFiles$ = new BehaviorSubject<DownloadFile[]>([]);
     mockDownloadFilesFacade = {
@@ -59,8 +60,9 @@ describe('DownloadFilesService', () => {
       { productId: 1, fileType: 'itm', image: '', fileName: 'test' },
       { productId: 2, fileType: 'rfa', image: '', fileName: 'test' },
     ];
+    const challenge = 'jbereuvuio388483u93u4t0innorbinrb';
     const mockDirectoryHandle = {};
-    it('should call chunkArray and download files in chunks', async () => {
+    it('should download files', async () => {
       const spyOpenDirectoryPicker = jest
         .spyOn(service as any, 'openDirectoryPicker')
         .mockResolvedValue(mockDirectoryHandle as any);
@@ -68,46 +70,15 @@ describe('DownloadFilesService', () => {
 
       downloadFiles$.next([{ productId: 1, path: 'test-path', fileDownloads: [] }]);
 
-      await service.initDownloadFiles(mockFiles, DownloadScreenType.DownloadPopup);
+      await service.initDownloadFiles(mockFiles, DownloadScreenType.DownloadPopup, challenge);
 
       expect(spyOpenDirectoryPicker).toHaveBeenCalledTimes(1);
       expect(mockDownloadFilesFacade.clearDownloadFiles).toHaveBeenCalledTimes(1);
       expect(mockDownloadFilesFacade.downloadFiles).toHaveBeenCalledWith([
         { productId: 1, fileTypes: ['itm'] },
         { productId: 2, fileTypes: ['rfa'] },
-      ]);
+      ], challenge);
       expect(spyHandleFileDownloads).toHaveBeenCalledTimes(1);
-    });
-
-    it('should stop download files in chunks', async () => {
-      service.stopDownload = true;
-      const spyOpenDirectoryPicker = jest
-        .spyOn(service as any, 'openDirectoryPicker')
-        .mockResolvedValue(mockDirectoryHandle as any);
-      const spyHandleFileDownloads = jest.spyOn(service as any, 'handleFileDownloads').mockResolvedValue(undefined);
-
-      downloadFiles$.next([{ productId: 1, path: 'test-path', fileDownloads: [] }]);
-
-      await service.initDownloadFiles(mockFiles, DownloadScreenType.DownloadPopup);
-
-      expect(spyOpenDirectoryPicker).toHaveBeenCalledTimes(1);
-      expect(mockDownloadFilesFacade.clearDownloadFiles).not.toHaveBeenCalled();
-      expect(mockDownloadFilesFacade.downloadFiles).not.toHaveBeenCalled();
-      expect(spyHandleFileDownloads).not.toHaveBeenCalled();
-    });
-
-    it('should stop downloading when stopDownload is set to true', async () => {
-      jest.spyOn(service as any, 'openDirectoryPicker').mockResolvedValue(mockDirectoryHandle as any);
-
-      const spyHandleFileDownloads = jest.spyOn(service as any, 'handleFileDownloads').mockResolvedValue(undefined);
-
-      service.stopDownload = true;
-
-      await service.initDownloadFiles(mockFiles, DownloadScreenType.DownloadPopup);
-
-      expect(mockDownloadFilesFacade.clearDownloadFiles).not.toHaveBeenCalled();
-      expect(mockDownloadFilesFacade.downloadFiles).not.toHaveBeenCalled();
-      expect(spyHandleFileDownloads).not.toHaveBeenCalled();
     });
   });
 
@@ -259,6 +230,7 @@ describe('DownloadFilesService', () => {
 
       expect(service['saveFile']).not.toHaveBeenCalled();
       expect(service.successedDownloadedFilesIds).not.toContain('1txt');
+      expect(service.successedDownloadedProductsIds).not.toContain([1]);
     });
 
     it('should add productId to failedDownloadedFilesIds if saveFile throws an error', async () => {
@@ -290,7 +262,7 @@ describe('DownloadFilesService', () => {
 
       const spySwitchPopup = jest.spyOn(service['popupControlService'], 'switchPopup');
       popupControlService.popupResponse.next(PopupResponse.Replace);
-      popupControlService.popupDescription.next({ fileName: 'test', fileCount: 2 });
+      popupControlService.replaceFilesPopupDescription.next({ fileName: 'test', filesCount: 2 });
 
       const response = await service['showReplacePopup'](existingFileCount, firstExistingFileName);
 

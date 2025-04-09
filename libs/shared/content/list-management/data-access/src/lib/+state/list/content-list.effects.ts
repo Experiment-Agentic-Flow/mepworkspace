@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
 import * as ContentListActions from './content-list.actions';
 import * as ContentListSelectors from './content-list.selectors';
+import * as ContextSelectors from '../context/context.selectors';
 import { catchError, map, switchMap, withLatestFrom } from 'rxjs/operators';
 import { Observable, forkJoin, of, race } from 'rxjs';
 import { ContentListManagementService } from '../../services/content-list-management.service';
@@ -22,11 +23,13 @@ export class ContentListEffects {
       withLatestFrom(
         this.store.select(ContentListSelectors.getContentListTreeStatesByCategory),
         this.store.select(ContentListSelectors.getCategories),
-        this.store.select(ContentListSelectors.getExpandedListIds)
+        this.store.select(ContentListSelectors.getExpandedListIds),
+        this.store.select(ContextSelectors.getIsOrderedContentShown)
       ),
-      switchMap(([_, contentListTreeStatesByCategory, categories, expandedListIds]) => {
+      switchMap(([action, contentListTreeStatesByCategory, categories, expandedListIds, isOrderedContentShown]) => {
+        const orderBy = isOrderedContentShown ? 'orderKey' : null;
         const loadListsCalls: Observable<any>[] = [];
-        loadListsCalls.push(this.contentListManagementService.loadLists(categories));
+        loadListsCalls.push(this.contentListManagementService.loadLists(categories, null, orderBy));
         //try to get expanded lists from the store if the current state was not reset(loadLists action was not dispatched)
         const expandedLists =
           expandedListIds?.length > 0
@@ -34,7 +37,7 @@ export class ContentListEffects {
             : contentListTreeStatesByCategory[categories.join()]?.expandedListIds;
         if (expandedLists) {
           expandedLists.forEach((id) =>
-            loadListsCalls.push(this.contentListManagementService.loadLists(categories, id))
+            loadListsCalls.push(this.contentListManagementService.loadLists(categories, id, orderBy))
           );
         }
         return forkJoin(loadListsCalls);
@@ -60,20 +63,25 @@ export class ContentListEffects {
   listExpanded$ = createEffect(() =>
     this.actions$.pipe(
       ofType(ContentListActions.listExpanded),
-      withLatestFrom(this.store.select(ContentListSelectors.getCategories)),
-      switchMap(([action, categories]) =>
+      withLatestFrom(
+        this.store.select(ContentListSelectors.getCategories),
+        this.store.select(ContextSelectors.getIsOrderedContentShown)
+      ),
+      switchMap(([action, categories, isOrderedContentShown]) =>
         race(
           this.existingCategoryEffectsCancelled$,
-          this.contentListManagementService.loadLists(categories, action.listId).pipe(
-            map((lists) => {
-              return ContentListActions.listsLoadedSuccess({
-                loadedLists: lists,
-              });
-            }),
-            catchError(() => {
-              return of(ContentListActions.listsLoadedFailure());
-            })
-          )
+          this.contentListManagementService
+            .loadLists(categories, action.listId, isOrderedContentShown ? 'orderKey' : null)
+            .pipe(
+              map((lists) => {
+                return ContentListActions.listsLoadedSuccess({
+                  loadedLists: lists,
+                });
+              }),
+              catchError(() => {
+                return of(ContentListActions.listsLoadedFailure());
+              })
+            )
         )
       )
     )
@@ -130,19 +138,21 @@ export class ContentListEffects {
       switchMap((action) =>
         race(
           this.existingCategoryEffectsCancelled$,
-          this.contentListManagementService.moveList(action.sourceListId, action.destinationListId).pipe(
-            map(() => {
-              return ContentListActions.listMovedSuccess({
-                listId: action.sourceListId,
-              });
-            }),
-            catchError((serviceError) => {
-              if (serviceError.error === ErrorMessage.ListWithSameDescriptionAlreadyExists) {
-                return of(ContentListActions.listMovedDuplicateNameFailure());
-              }
-              return of(ContentListActions.listMovedFailure());
-            })
-          )
+          this.contentListManagementService
+            .moveList(action.sourceListId, action.lowerBoundId, action.upperBoundId, action.destinationListId)
+            .pipe(
+              map(() => {
+                return ContentListActions.listMovedSuccess({
+                  listId: action.sourceListId,
+                });
+              }),
+              catchError((serviceError) => {
+                if (serviceError.error === ErrorMessage.ListWithSameDescriptionAlreadyExists) {
+                  return of(ContentListActions.listMovedDuplicateNameFailure());
+                }
+                return of(ContentListActions.listMovedFailure());
+              })
+            )
         )
       )
     )

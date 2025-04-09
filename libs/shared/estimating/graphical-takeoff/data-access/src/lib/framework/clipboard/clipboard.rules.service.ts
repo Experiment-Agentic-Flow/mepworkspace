@@ -73,6 +73,7 @@ export class ClipboardRulesService {
           AnnotationGroupType.dimension,
           AnnotationGroupType.freehandHighlighter,
           AnnotationGroupType.lineHighlighter,
+          AnnotationGroupType.pen,
           AnnotationGroupType.manualCountTakeoff,
           MiscFabricGroupType.polygonCircle,
           AnnotationGroupType.polygonWorkspace,

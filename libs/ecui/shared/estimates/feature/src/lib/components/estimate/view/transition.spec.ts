@@ -2,8 +2,8 @@ import { WbsHierarchy } from "@hcworkspace/ecui/shared/work-breakdown-structures
 import { CostTypeDto } from "@hcworkspace/ecui/shared/cost-types/data-access";
 import { Transition } from "./transition";
 import { TranslocoService, TranslocoTestingModule } from "@ngneat/transloco";
-import { of } from "rxjs";
-import { waitForAsync, TestBed } from "@angular/core/testing";
+import { EMPTY, empty, of } from "rxjs";
+import { TestBed } from "@angular/core/testing";
 import { RouterTestingModule } from "@angular/router/testing";
 import { FormulasModule } from "@hcworkspace/ecui/shared/formulas/feature";
 import { FormulaDto } from "@hcworkspace/ecui/shared/formulas/model";
@@ -12,11 +12,11 @@ import { FormulaRepository } from "@hcworkspace/ecui/shared/formulas/data-access
 import { Estimate, EstimateLoader, EstimateDataSource, EstimateItem } from "@hcworkspace/ecui/shared/estimates/feature";
 import { ViewState } from "@hcworkspace/ecui/ui-common";
 import { TranslocoHelper } from "libs/ecui/utils-common/src/lib/test/transloco-helper";
-import { ViewInfoLoader } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info-loader';
+import { ViewInfoLoader } from '../../../views/view-info-loader';
 import { TypeId } from "../../../data/TypeId";
 import { MEPEstimateDto } from "@hcworkspace/ecui/shared/estimates/data-access";
 import { StateService } from "../../../application-services/state.service";
-import { UserAppSettingManager } from "@hcworkspace/ecui/shared/components";
+import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
 import { StoreModule } from "@ngrx/store";
 import { EffectsModule } from "@ngrx/effects";
 import { LaborEquipDatabasesConfig } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
@@ -39,7 +39,10 @@ describe('transition', () => {
         get userSettings$() {
           return of({ value: { views: { pinnedViews: [], userViews: [], defaultViewId: "" }}});
         },
-        saveUserSettings: () => {}
+        saveUserSettings: () => {},
+        get isUserSettingsLoaded$() {
+          return of(EMPTY);
+        }
       };
 
       const userAppSettingManagerStub = <any>{

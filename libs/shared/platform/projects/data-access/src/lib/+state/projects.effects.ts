@@ -90,7 +90,7 @@ export class ProjectsEffects implements OnInitEffects {
             let licenseId = '';
             result.forEach((license) => {
               license.accounts.forEach((account) => {
-                if (account.accountId === action.accountId && license.sku === action.productSku) {
+                if (account.accountId === action.accountId) {
                   licenseId = license.id;
                 }
               });

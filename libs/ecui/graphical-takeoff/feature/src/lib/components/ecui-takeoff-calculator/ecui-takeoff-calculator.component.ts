@@ -44,7 +44,7 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
     this.setSelectedEstimateItem(value);
   }
   @Input() unitByCodeRepository: RepositoryByKey<UnitWithCode>;
-  @Output() isInvalidLink = new EventEmitter<boolean>();
+  @Output() isInvalidLink = new EventEmitter<{ value: number, unit: string, annotationUnitTypeName: string }>();
   @Output() onSelectedAnnotationGroup = new EventEmitter<AnnotationGroup>();
 
   selectedEstimateItem: EstimateItem;
@@ -226,14 +226,14 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
     }
   }
 
-  hideAddItemPopup(event: [AddEstimateTakeoffItem[], string[]], type: string) {
+  hideAddItemPopup(event: { takeoffItems?: AddEstimateTakeoffItem[], attributeWbsTypeIds?: string[] }, confirmClicked: boolean) {
     if (this.estimateAddItemPopup) {
       // Hide it first or it'll cover busy spinner
       this.estimateAddItemPopup.hide();
     }
 
-    if (type === 'ok') {
-      const addEstimateTakeoffItems = event[0] as AddEstimateTakeoffItem[];
+    if (confirmClicked && event?.takeoffItems?.length) {
+      const addEstimateTakeoffItems = event.takeoffItems;
       const added = new AddEstimateItemFromTakeoffCalculator(
         addEstimateTakeoffItems[0].costLibraryId,
         addEstimateTakeoffItems[0].id,
@@ -277,8 +277,8 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
     }
   }
 
-  setInvalidLink(isInvalid: boolean) {
-    this.isInvalidLink.emit(isInvalid);
+  setInvalidLink(result: { value: number, unit: string, annotationUnitTypeName: string }) {
+    this.isInvalidLink.emit(result);
   }
 
   selectAnnotationAndValue() {

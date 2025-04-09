@@ -7,17 +7,17 @@ import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
 import {
+  CanvasSettings,
+  defaultData,
   KeyboardShortcuts,
   PolarSettings,
   SegmentLengths,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { hot } from 'jasmine-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { take } from 'rxjs/operators';
-import { environment } from '../../environments/environment';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './shared-estimating-graphical-takeoff-feature-state.service';
 
 describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
@@ -104,66 +104,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     expect(stylesFacade.setActiveStyle).toHaveBeenCalledWith('test');
   });
 
-  describe('enableAddersElevation$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        environment.features.addersElevation = false;
-        const featureFlagsApiStub = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
-        featureFlagsApiStub.featureFlagData$ = hot('a', { a: { TruEst_LC_AddersElevation: value } });
-
-        const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-
-        expect(service.enableAddersElevation$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('enableAreaTool$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
-        environment.features.areaTool = false;
-        featureFlagsApi.featureFlagData$ = hot('a', { a: { TruEst_LC_AreaAnnotation: value } });
-        const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-        expect(subject.enableAreaTool$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on environment feature flag`, () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
-        environment.features.areaTool = value;
-        featureFlagsApi.featureFlagData$ = hot('a', { a: { TruEst_LC_AreaAnnotation: false } });
-        const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-        expect(subject.enableAreaTool$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('enableMergeSplitAnnotations$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
-        environment.features.mergeSplit = false;
-        featureFlagsApi.featureFlagData$ = hot('a', { a: { TruEst_LC_MergeSplitAnnotations: value } });
-        const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-        expect(subject.enableMergeSplitAnnotations$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
-  describe('enableMultiPageRuns$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        environment.features.multiPageRuns = false;
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
-        featureFlagsApi.featureFlagData$ = hot('a', { a: { TruEst_LC_MultiPageRuns: value } });
-        const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-        expect(subject.enableMultiPageRuns$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
   describe('enableTrimbleConnectProjects$', () => {
     it('should always be false', (done) => {
       const service = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
@@ -222,7 +162,7 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
       TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
         .polarSettings$.pipe(take(1))
         .subscribe((polarSettings) => {
-          expect(polarSettings).toEqual(undefined);
+          expect(polarSettings).toEqual(defaultData.canvasSettings.polarSettings);
           done();
         });
     });
@@ -252,18 +192,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
         },
       });
       drawingsFacade.selectedDrawing$ = of({ scale: { scaleType: ScaleType.NoScale } } as Drawing);
-
-      TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
-        .showSegmentLength$.pipe(take(1))
-        .subscribe((showSegmentLength) => {
-          expect(showSegmentLength).toBeFalse();
-          done();
-        });
-    });
-
-    it('should emit false if user settings are not defined', (done) => {
-      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of(undefined);
-      drawingsFacade.selectedDrawing$ = of({ scale: { scaleType: ScaleType.Imperial } } as Drawing);
 
       TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
         .showSegmentLength$.pipe(take(1))
@@ -346,5 +274,24 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     spyOn(subject, 'linkAnnotationGroup').and.callThrough();
 
     expect(subject.linkAnnotationGroup).toThrowError(Error, 'linkAnnotationGroup is not implemented');
+  });
+
+  it('should ensureCanvasSettings', () => {
+    const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
+    let canvasSettingsResult: CanvasSettings;
+    canvasSettingsResult = subject.ensureCanvasSettings(undefined);
+    expect(canvasSettingsResult).toBeDefined();
+    expect(canvasSettingsResult.polarSettings).toBeDefined();
+
+    let emptySettings = {} as CanvasSettings;
+    canvasSettingsResult = subject.ensureCanvasSettings(emptySettings);
+    expect(canvasSettingsResult).toBeDefined();
+    expect(canvasSettingsResult.polarSettings).toBeDefined();
+
+    let settings = defaultData.canvasSettings;
+    canvasSettingsResult = subject.ensureCanvasSettings(settings);
+    expect(canvasSettingsResult).toBeDefined();
+    expect(canvasSettingsResult.polarSettings).toBeDefined();
+    expect(canvasSettingsResult).toEqual(settings);
   });
 });

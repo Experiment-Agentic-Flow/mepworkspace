@@ -1,0 +1,42 @@
+import { AssemblyMemberDto } from "../assembly-member";
+import { AssemblyMemberItemDto } from "../dto/assembly/assembly-member-item";
+import { AssemblyMember } from "./assembly-member";
+
+describe('AssemblyMember', () => {
+  let subject: AssemblyMember;
+
+  beforeEach(() => {
+    subject = new AssemblyMember();
+  });
+
+  it('should construct', () => {
+    let dto = new AssemblyMemberDto();
+    dto.id = "1";
+    let constructed = new AssemblyMember(dto);
+    expect(constructed.id).toBe("1");
+  });
+
+  it('should loadFromDto', () => {
+    let dto = new AssemblyMemberDto();
+    dto.id = "1";
+
+    subject.loadFromDto(dto, []);
+    expect(subject.id).toBe("1");
+    expect(subject.items.length).toBe(0);
+    let item = new AssemblyMemberItemDto();
+    item.itemId = "1";
+    dto.items = [item];
+
+    subject.loadFromDto(dto, [ {id: "1", description: "desc1", code: "code1"}]);
+    expect(subject.costLibraryItemDescription).toBe("desc1");
+    expect(subject.costLibraryItemCode).toBe("code1");
+    expect(subject.items.length).toBe(1);  
+  });
+
+  it('should toDto', () => {
+    subject.id = "1";
+    let dto = subject.toDto();
+    expect(dto.id).toBe("1");
+    expect(dto.items.length).toBe(0);
+  });
+});

@@ -78,10 +78,10 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _waitHelper.PowerNap("large");
     }
 
-    public void SelectUpdatedStyleByNameFromAnnotationPropertiesSidePanel()
+    public void SelectUpdatedStyleByNameFromAnnotationPropertiesSidePanel(string styleName)
     {
       _graphicalTakeoffAnnotationSidePanelPage.ClickAnnotationPropertiesStyleDropdown();
-      _graphicalTakeoffAnnotationSidePanelPage.ClickSpecificRecordStyleComboBox("Default");
+      _graphicalTakeoffAnnotationSidePanelPage.ClickSpecificRecordStyleComboBox(styleName);
       _waitHelper.PowerNap("large");
     }
 
@@ -92,7 +92,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _graphicalTakeoffAnnotationSidePanelPage.ClickStyleHeaderText();
     }
 
-    public void SetDimensionLineColorOrange()
+    public void SetLineColorOrange()
     {
       _graphicalTakeoffAnnotationSidePanelPage.ClickDimensionLineColorPicker();
       _graphicalTakeoffAnnotationSidePanelPage.ClickColorOrange();

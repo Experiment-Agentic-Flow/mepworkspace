@@ -1,12 +1,10 @@
-// TODO: Rename file to reflect VM
-import { WbsTypeClients } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { CostCenter as CostCenterVM} from './costcenter';
 import { Item as ItemVM } from './item';
 import { CostType as CostTypeVM, CostTypeDto } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { LibraryDataDto } from '../dto/costlibraries/librarydata';
 import { UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
-import { FlagField, RepositoryById } from '@hcworkspace/ecui/utils-common';
+import { RepositoryById } from '@hcworkspace/ecui/utils-common';
 import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 import { ItemDto } from '../dto/costlibraries/item';
 import { LabEqCrewDto, LabEqDbDto, LabEqRateTableDto } from "@hcworkspace/ecui/shared/labor-equip-databases/data-access";
@@ -61,6 +59,7 @@ export class LibraryData {
 
   static fromDto(
     dto: LibraryDataDto,
+    itemDtos: ItemDto[],
     allSystemWbsHierarchies: WbsHierarchy[],
     systemCostTypes: CostTypeVM[],
     keyQuantityTypes: KeyQuantityType[],
@@ -133,8 +132,11 @@ export class LibraryData {
 
 
     vm.items = [];
-    if (dto.items) {
-      dto.items.forEach(itemdto => {
+    if ( ! itemDtos && dto.items)
+      itemDtos = dto.items;
+
+    if (itemDtos) {
+      itemDtos.forEach(itemdto => {
         const item = ItemVM.fromDto(itemdto, wbsTypeRepository, wbsRepository, systemCostTypes, vm.costCenters);
         //item.library = vm;
         vm.items.push(item);
@@ -212,18 +214,18 @@ export class LibraryData {
   updateItemCostTypes() {
     this.itemCostTypes = [];
 
-    this.items.forEach(item => {
+    this.items?.forEach(item => {
       if (item.costItemsByCode) {
         for (const key in item.costItemsByCode) {
           if (key) {
-          const ctCode = ItemDto.removeCostCenterFromCostKey(key);
-          if (!this.itemCostTypes.any(ict => ict.code === ctCode)) {
-            const ct = this.systemCostTypes.firstOrDefault(sct => sct.code === ctCode);
-            if (ct) {
-              this.itemCostTypes.push(ct);
+            const ctCode = CostCenterVM.removeCostCenterFromCostKey(key);
+            if (!this.itemCostTypes.any(ict => ict.code === ctCode)) {
+              const ct = this.systemCostTypes.firstOrDefault(sct => sct.code === ctCode);
+              if (ct) {
+                this.itemCostTypes.push(ct);
+              }
             }
           }
-        }
         }
       }
     });

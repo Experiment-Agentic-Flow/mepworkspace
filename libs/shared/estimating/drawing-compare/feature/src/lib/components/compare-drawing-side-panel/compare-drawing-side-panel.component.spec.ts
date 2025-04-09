@@ -3,13 +3,12 @@ import { By } from '@angular/platform-browser';
 import { DrawingCompareFacade } from '@hcworkspace/shared/estimating/drawing-compare/data-access';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { MepInfographicComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { MockComponent, MockModule, MockService } from 'ng-mocks';
-import { ColorPickerModule } from 'ngx-color-picker';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { ColorPickerDirective } from 'ngx-color-picker';
 import { of } from 'rxjs';
 import { ExportOverlayPopupComponent } from '../export-overlay-popup/export-overlay-popup.component';
 import { OverlaySettingsComponent } from '../overlay-settings/overlay-settings.component';
@@ -20,7 +19,6 @@ describe('DrawingCompareSidePanelComponent', () => {
   let drawingsApiStub: DrawingsApi;
   let canvasManager: CanvasManager;
   let drawingCompareFacade: DrawingCompareFacade;
-  let estimatesApi: EstimatesApi;
 
   afterEach(() => {
     jest.clearAllMocks();
@@ -33,10 +31,6 @@ describe('DrawingCompareSidePanelComponent', () => {
 
     drawingCompareFacade = MockService(DrawingCompareFacade, {
       setDrawingCompareMode: jest.fn(),
-    });
-
-    estimatesApi = MockService(EstimatesApi, {
-      selectedEstimateId$: of('estimate-id'),
     });
 
     drawingsApiStub = MockService(DrawingsApi, {
@@ -66,13 +60,12 @@ describe('DrawingCompareSidePanelComponent', () => {
         MockComponent(SavedOverlaysComponent),
         MockComponent(ExportOverlayPopupComponent),
         MockComponent(OverlaySettingsComponent),
-        MockModule(ColorPickerModule),
+        MockDirective(ColorPickerDirective),
       ],
       providers: [
         { provide: DrawingsApi, useFactory: () => drawingsApiStub },
         { provide: CanvasManager, useValue: canvasManager },
         { provide: DrawingCompareFacade, useValue: drawingCompareFacade },
-        { provide: EstimatesApi, useValue: estimatesApi },
       ],
     }).compileComponents();
   });
@@ -270,7 +263,7 @@ describe('DrawingCompareSidePanelComponent', () => {
       expect(mepInfographicComponent).toBeNull();
     });
 
-    it('should show the button row if there are overlays', () => {
+    it('should show the footer buttons if there are overlays', () => {
       drawingsApiStub.drawingOverlays$ = of([{ id: '123', name: 'Test1', initialDrawingId: '5678' } as DrawingOverlay]);
       drawingsApiStub.selectedDrawing$ = of(<any>{ id: '5678' });
 
@@ -280,8 +273,14 @@ describe('DrawingCompareSidePanelComponent', () => {
 
       fixture.detectChanges();
 
-      const buttonRow = fixture.debugElement.query(By.css('.buttonRow'));
-      expect(buttonRow).not.toBeNull();
+      const deleteOverlayButton = fixture.debugElement.query(By.css('#deleteOverlayButton'));
+      expect(deleteOverlayButton).not.toBeNull();
+
+      const exportOverlayButton = fixture.debugElement.query(By.css('#exportOverlayButton'));
+      expect(exportOverlayButton).not.toBeNull();
+
+      const compareDrawingsButton = fixture.debugElement.query(By.css('#compareDrawingsButton'));
+      expect(compareDrawingsButton).not.toBeNull();
     });
   });
 
@@ -353,7 +352,7 @@ describe('DrawingCompareSidePanelComponent', () => {
             revisedDrawingColor: 'test-revised-color',
             revisedDrawingTransparency: 35,
             revisedDrawingMatrix: { a: 6, b: 5, c: 4, d: 3, tx: 2, ty: 1 },
-            initialDrawingRotation: -90
+            initialDrawingRotation: -90,
           } as DrawingOverlay;
           component.overlaysForDrawing = [{ id: '123', name: 'Test1' }, expectedOverlay] as DrawingOverlay[];
 
@@ -367,7 +366,7 @@ describe('DrawingCompareSidePanelComponent', () => {
             activeColor: 'test-initial-color',
             overlayOpacity: 0.65,
             activeOpacity: 1,
-            overlayRotation: -90
+            overlayRotation: -90,
           });
           expect(canvasManager.removeOverlayImage).not.toHaveBeenCalled();
           expect(component.currentOverlay).toEqual(expectedOverlay);

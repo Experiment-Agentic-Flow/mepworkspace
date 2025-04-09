@@ -14,6 +14,10 @@ describe('DateTimeFormats', () => {
     expect(dtf.wijmoDateControlFormat).toBe('dddd, MMMM dd yyyy');
     expect(dtf.wijmoDateFormat).toBe('dddd, MMMM dd, yyyy');
     expect(dtf.wijmoTimeControlFormat).toBe('hh:mm:ss tt');
+    dtf.localeId = new LocaleId('de-DE');
+    expect(dtf.use24HourTime).toBe(true);
+    const result = new DateTimeFormats(undefined);
+    expect(result.localeId.primary).toBe("en");
   });
 
 });

@@ -14,7 +14,7 @@ export class ProjectsResolverService  {
 
   resolve() {
     this.stateService.license$.pipe(take(1)).subscribe((license) => {
-      this.projectsFacade.setCustomersConnectLicenseId(license.accountId, license.productSku);
+      this.projectsFacade.setCustomersConnectLicenseId(license.accountId);
       this.projectsFacade.loadCustomerProjects();
     });
 

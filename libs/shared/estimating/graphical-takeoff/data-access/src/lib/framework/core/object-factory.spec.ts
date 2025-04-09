@@ -102,12 +102,15 @@ describe('objectFactory', () => {
         groupType: 'linkedVew',
         left: 150,
         top: 25,
+        radius: 12.5
       };
       const result = objectFactory.buildLinkedView(options);
 
       expect(result.left).toEqual(options.left);
       expect(result.top).toEqual(options.top);
       expect(result.drawingId).toBe('test-drawing-id');
+      expect(result.radius).toEqual(options.radius);
+      expect(result.linkedView.linkedViewUseRadius).toBe(true);
     });
   });
 
@@ -197,6 +200,47 @@ describe('objectFactory', () => {
         highlighterStroke: null,
       };
       const result = objectFactory.buildHighlighterPath(pathObject, options);
+
+      expect((result as any).baseStroke).toEqual('pink');
+    });
+  });
+
+  describe('buildPenPath()', () => {
+    let pathObject;
+
+    beforeEach(() => {
+      pathObject = {
+        type: 'path',
+        groupType: AnnotationGroupType.pen,
+      };
+    });
+
+    it('should set strokeWidth from options', () => {
+      const options = {
+        strokeWidth: 15,
+      };
+      const result = objectFactory.buildPenPath(pathObject, options);
+
+      expect(result.strokeWidth).toEqual(15);
+    });
+
+    it('should set baseStroke as options.highlighterStroke', () => {
+      const options = {
+        baseStroke: '#abc',
+      };
+      const result = objectFactory.buildPenPath(pathObject, options);
+
+      expect((result as any).baseStroke).toEqual(options.baseStroke);
+    });
+
+    it('should set baseStroke as default options.baseStroke', () => {
+      jest
+        .spyOn(annotationStylesApi, 'activeStyle')
+        .mockImplementation(signal({ lineColor: 'pink', linePattern: LinePatternType.Solid } as Style));
+      const options = {
+        highlighterStroke: null,
+      };
+      const result = objectFactory.buildPenPath(pathObject, options);
 
       expect((result as any).baseStroke).toEqual('pink');
     });

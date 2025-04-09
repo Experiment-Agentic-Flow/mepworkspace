@@ -6,7 +6,8 @@ import {
   SharedContentUnifiedSearchFeatureModule,
 } from '@hcworkspace/shared/content/unified-search/feature';
 import { ItemLibrarySearchConfigFactory } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
-import { AssembliesFacade, ASSEMBLY_CATEGORIES } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import {
   ContentSearchType,
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
@@ -90,7 +91,7 @@ export class AssemblyContentSearchComponent implements OnInit {
   }
 
   ngOnInit() {
-    if (this.assemblyCategory === ASSEMBLY_CATEGORIES.DESIGNATION) {
+    if (this.assemblyCategory === AssemblyCategory.Designation) {
       this.assembliesProviderConfig$ = this.assembliesContentSearchConfigFactoryService.designationsSearchProviderConfigs$.pipe(take(1));
     }
     else{
@@ -123,7 +124,7 @@ export class AssemblyContentSearchComponent implements OnInit {
             })
           );
         } else {          
-          this.assembliesFacade.addSearchItem(item);
+          this.assembliesFacade.addSearchItem(item, this.assemblyCategory);
         }
       });
   }

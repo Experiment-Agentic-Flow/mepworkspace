@@ -58,6 +58,7 @@ describe('TopazAssemblyItemConverterService  ', () => {
         color: 'blue',
         material: 'Test Material',
         finish: 'polished',
+        isQuotedItem: false,
       }
   
       const subject = TestBed.inject(TopazAssemblyItemConverterService );
@@ -91,6 +92,7 @@ describe('TopazAssemblyItemConverterService  ', () => {
         color: 'blue',
         material: 'Test Material',
         finish: 'polished',
+        isQuotedItem: false,
       }
   
       const subject = TestBed.inject(TopazAssemblyItemConverterService );
@@ -125,6 +127,7 @@ describe('TopazAssemblyItemConverterService  ', () => {
         color: 'blue',
         material: 'Test Material',
         finish: 'polished',
+        isQuotedItem: false,
       }
   
       const subject = TestBed.inject(TopazAssemblyItemConverterService );
@@ -158,6 +161,7 @@ describe('TopazAssemblyItemConverterService  ', () => {
         color: 'blue',
         material: 'Test Material',
         finish: 'polished',
+        isQuotedItem: false,
       }
 
       const subject = TestBed.inject(TopazAssemblyItemConverterService );
@@ -192,6 +196,7 @@ describe('TopazAssemblyItemConverterService  ', () => {
         color: 'blue',
         material: 'Test Material',
         finish: 'polished',
+        isQuotedItem: false,
       }
   
       const subject = TestBed.inject(TopazAssemblyItemConverterService );
@@ -227,6 +232,7 @@ describe('TopazAssemblyItemConverterService  ', () => {
         color: 'blue',
         material: 'Test Material',
         finish: 'polished',
+        isQuotedItem: false,
       }
 
       const subject = TestBed.inject(TopazAssemblyItemConverterService );
@@ -263,6 +269,7 @@ describe('TopazAssemblyItemConverterService  ', () => {
         color: 'blue',
         material: 'Test Material',
         finish: 'polished',
+        isQuotedItem: false,
       }
 
       const subject = TestBed.inject(TopazAssemblyItemConverterService );
@@ -300,6 +307,7 @@ describe('TopazAssemblyItemConverterService  ', () => {
         color: 'blue',
         material: 'Test Material',
         finish: 'polished',
+        isQuotedItem: false,
       }
 
   

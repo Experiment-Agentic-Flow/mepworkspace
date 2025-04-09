@@ -146,7 +146,6 @@
     flex: 1 0 0;
     align-self: stretch;
     height: 100%;
-    background-color: #FFF;
 }
 
 .common-content-area-section {
@@ -299,3 +298,8 @@
 }
 
 /* #endregion */
+
+.common-whiteSpacePreLine{
+    // white-space: pre-line; is needed for the label, in order for the text to support multiple new lines
+    white-space: pre-line;
+}
