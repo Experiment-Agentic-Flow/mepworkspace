@@ -130,7 +130,6 @@ import { environment } from '../environments/environment';
 import { metaReducers, reducers } from './+state/app.reducer';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 import { OrchestrationEffects } from './+state/orchestration.effects';
-import { TwineLocComponent } from './TwineLocComponent';
 import { AppEndpointModule } from './app-endpoint.module';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
@@ -189,7 +188,7 @@ const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
 
 @NgModule({
-  declarations: [AppComponent, TwineLocComponent, AccessForbiddenComponent],
+  declarations: [AppComponent, AccessForbiddenComponent],
   providers: [
     {
       provide: ENVIRONMENT_TYPE,

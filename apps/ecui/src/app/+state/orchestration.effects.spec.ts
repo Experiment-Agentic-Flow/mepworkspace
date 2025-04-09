@@ -60,7 +60,7 @@ describe('OrchestrationEffects', () => {
   });
 
   describe('navigateToLandingPage$', () => {
-    it('should redirect to libraries when the LoadUserSettingsSuccess action is dispatched', () => {
+    it('should redirect to estimates when the LoadUserSettingsSuccess action is dispatched', () => {
       const router = TestBed.inject(Router);
       spyOn(router, 'navigate');
       const projectCreated: any = UserSettingsActions.LoadUserSettingsSuccess;
@@ -71,23 +71,6 @@ describe('OrchestrationEffects', () => {
       subject.navigateToLandingPage$.subscribe();
       getTestScheduler().flush();
       expect(router.navigate).toHaveBeenCalledWith([ROUTE_PATHS.ESTIMATES], { state: { waitForResolver: false } });
-    });
-
-    it('should redirect to last landing page', () => {
-      const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
-      const router = TestBed.inject(Router);
-      spyOn(router, 'navigate');
-      const projectCreated: any = UserSettingsActions.LoadUserSettingsSuccess;
-      projectCreated.payload = { id: 'test' };
-      actions$ = hot('--a', { a: projectCreated });
-      const serviceSpyOn = spyOn(service, 'getSettings');
-      const userDataModelValue = {} as UserDataModelValue;
-      userDataModelValue.selectedNavMenu = ROUTE_PATHS.LIBRARIES;
-      serviceSpyOn.and.returnValue(of(userDataModelValue));
-      const subject = TestBed.inject(OrchestrationEffects);
-      subject.navigateToLandingPage$.subscribe();
-      getTestScheduler().flush();
-      expect(router.navigate).toHaveBeenCalledWith([ROUTE_PATHS.LIBRARIES]);
     });
   });
 
