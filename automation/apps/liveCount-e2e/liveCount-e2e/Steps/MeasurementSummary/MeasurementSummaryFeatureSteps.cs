@@ -114,10 +114,13 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyLengthCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      _waitHelper.PowerNap("large");
       _manualCountHelper.DrawUnlinkedManualCountAnnotation(xyCountCoords);
+      _waitHelper.PowerNap("large");
       _areaHelper.DrawUnlinkedArea();
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationPage.ClickMeasurementSummaryToolbarButton();
+      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationPage.ClickMeasurementSummaryDownloadButton();
     }
 
