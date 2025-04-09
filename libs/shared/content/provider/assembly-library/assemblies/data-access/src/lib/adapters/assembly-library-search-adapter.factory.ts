@@ -13,14 +13,15 @@ export class AssemblyLibrarySearchAdapterFactory {
     private assemblyLibrarySearchService: AssemblyLibrarySearchService,
     private toastService: MepToastService,
     private translocoService: TranslocoService,
-    private estimatesApi: EstimatesApi,
+    private estimatesApi: EstimatesApi
   ) {}
 
-  createAdapter() {
+  createAdapter(orderBy?: string) {
     const adapter = new AssemblyLibrarySearchAdapter(
       this.assemblyLibrarySearchService,
       this.toastService,
-      this.translocoService
+      this.translocoService,
+      orderBy
     );
     return adapter;
   }
@@ -30,7 +31,7 @@ export class AssemblyLibrarySearchAdapterFactory {
       this.assemblyLibrarySearchService,
       this.toastService,
       this.translocoService,
-      this.estimatesApi,
+      this.estimatesApi
     );
     return adapter;
   }
