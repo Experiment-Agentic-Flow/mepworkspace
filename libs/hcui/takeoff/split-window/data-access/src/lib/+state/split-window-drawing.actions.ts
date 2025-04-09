@@ -1,4 +1,4 @@
-import { AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
 import { createAction, props } from '@ngrx/store';
 
 export const splitWindowDrawing = createAction('[Split Window Drawing] Split Window Drawing');
@@ -52,6 +52,7 @@ export const updateLineItemByChangingAnnotationGroup = createAction(
   (payload: {
     itemIds: string[];
     annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
+    actionType: ActionType;
   }) => ({ payload })
 );
 

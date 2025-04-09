@@ -59,11 +59,11 @@ export class TakeoffOrchestratorService {
     return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/delete`, request);
   }
   
-  updateTakeoff(updateTakeoffInformation: UpdateTakeoffSagaRequest) {
+  addToRun(updateTakeoffInformation: UpdateTakeoffSagaRequest) {
     const request = {
       ...updateTakeoffInformation,
       correlationId: Guid.create().toString()
     }
-    return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/update`, request);
+    return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/add-to-run`, request);
   }
 }

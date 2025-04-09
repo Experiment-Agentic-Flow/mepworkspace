@@ -5,6 +5,7 @@ import { TAKEOFF_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/takeoff/orches
 import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
+  ActionType,
   AnnotationGroup,
   AnnotationGroupSaveObject,
   CrudOperation,
@@ -390,8 +391,27 @@ export class TakeoffOrchestratorEffects {
   updateTakeoff$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.updateTakeoff),
+      map((action) => {
+        switch (action.actionType) {
+          case ActionType.addToRun:
+          case ActionType.addPoint:
+          case ActionType.includeCount:
+          case ActionType.excludeCount:
+          case ActionType.includeLength:
+          case ActionType.excludeLength:
+          case ActionType.deletePoint:
+          case ActionType.modifiedAnnotations:
+            return TakeoffOrchestratorActions.addToRun({ updateTakeoffInformation: action.updateTakeoffInformation });
+        }
+      })
+    )
+  );
+
+  addToRun$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.addToRun),
       switchMap((action) =>
-        this.takeoffOrchestratorService.updateTakeoff(action.updateTakeoffInformation).pipe(
+        this.takeoffOrchestratorService.addToRun(action.updateTakeoffInformation).pipe(
           switchMap(() => {
             return EMPTY;
           }),

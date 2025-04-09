@@ -184,6 +184,7 @@ export class GraphicalTakeoffEffects {
       map((action) => {
         return TakeoffOrchestratorCommands.updateTakeoff({
           updateTakeoffInformation: action.updateTakeoffInformation,
+          actionType: action.actionType,
         });
       })
     )

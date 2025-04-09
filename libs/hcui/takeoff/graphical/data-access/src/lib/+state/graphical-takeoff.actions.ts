@@ -1,4 +1,4 @@
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { UpdateTakeoffSagaRequest } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { createAction, props } from '@ngrx/store';
 
@@ -55,6 +55,7 @@ export const updateTakeoff = createAction(
   '[GraphicalTakeoff] Update Takeoff',
   props<{
     updateTakeoffInformation: UpdateTakeoffSagaRequest;
+    actionType: ActionType;
   }>()
 );
 

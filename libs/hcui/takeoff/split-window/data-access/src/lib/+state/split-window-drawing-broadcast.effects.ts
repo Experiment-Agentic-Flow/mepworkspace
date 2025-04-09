@@ -130,6 +130,7 @@ export class SplitWindowDrawingBroadcastEffects {
             SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup({
               itemIds: action.payload.itemIds,
               annotationDetails: action.payload.annotationDetails,
+              actionType: action.payload.actionType,
             })
           )
         )
