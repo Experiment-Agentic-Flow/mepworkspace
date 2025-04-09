@@ -188,12 +188,14 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
     public void ThenTheEstimatorValidatesTheCountOfDrawnResults()
     {
       PointCoords[] xyPointCoords = { new(535, 501) };
+      PointCoords[] deSelectPointCoords = { new(75, 75) };
 
       DrawPrimaryAutoCountResults(0);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
       _waitHelper.PowerNap("medium");
       _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
       Assert.Equal(_expectedDrawnCount.primaryAutoCountSearchCount, _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalManualCount());
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectPointCoords);
     }
 
     [Then(@"the estimator validates the count of draw results by Review On Drawing")]
@@ -349,23 +351,28 @@ namespace liveCount_e2e.Steps.Annotations.PrimaryAutoCount.BasicDraw
 
     private void CreateWorkspaceForAutoCountSearch(string annotationType)
     {
-      int[] xyCoordsRect = { -425, 45, 180, 300 };
-      int[] xyCoordsPoly = { -425, 45, 180, 45, 180, 300, -425, 300 };
-
+      RectangleCoords xyCoordsRect = new(500, 455, 1115, 700);
+      PointCoords[] xyCoordsPoly = {
+        new(500, 455),
+        new(1115, 455),
+        new(1115, 700),
+        new(500,700)
+      };
       _expectedAutoCountData = _returnedCountWorkspace;
       _expectedDrawnCount = _drawnCountWorkspace;
 
       _canvasSetupHelper.CreateJobUploadDrawing("AutoCountDrawing1");
       if (annotationType == "RectangularWorkspace")
       {
-        _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("RectangularWorkspace", "ClickAndDrag", xyCoordsRect);
+        _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationRectangle("RectangularWorkspace", xyCoordsRect);
+        _graphicalTakeoffWorkspaceHelper.CreateWorkspaceWithParameters();
       }
       else
       {
-        _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotation("PolygonWorkspace", "Click", xyCoordsPoly);
+        _graphicalTakeoffAnnotationDrawHelper.DrawAnyBasicAnnotationPoints("PolygonWorkspace", xyCoordsPoly);
         _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+        _waitHelper.PowerNap("large");
       }
-      _graphicalTakeoffWorkspaceHelper.CreateWorkspaceWithParameters();
       RunPrimaryAutoCountSearch(_originalRotation50Confidence.primaryAutoCountSearchName, sliderConfidence.fiftyPercent, rotationOption.originalRotation);
     }
 

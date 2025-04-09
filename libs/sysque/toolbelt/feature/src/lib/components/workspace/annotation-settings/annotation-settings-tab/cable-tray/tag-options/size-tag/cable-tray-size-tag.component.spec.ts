@@ -5,19 +5,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CableTraySizeTagComponent } from './cable-tray-size-tag.component';
 import { GlobalConstants } from "../../../../../../../constants/global-constants";
-import { FormsModule } from '@angular/forms';
-import { DxButtonModule } from 'devextreme-angular';
 import { ANNOTATION_SETTINGS_FACADE_TOKEN } from "../../../../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface";
 import { Annotation, DisplayUnit } from '../../../../../../../models/annotation-settings';
 import { of } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { SysqueDropdownOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-dropdown-options-line';
-import { SysqueNumberBoxOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-number-box-options-line';
-import { SysqueRadioButtonOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-radio-button-options-line';
-import { SysqueCheckBoxOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-check-box-options-line';
-import { SysqueLocationOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-location-options-line';
-import { MockModule } from 'ng-mocks';
+import { SysqueDropdownOptionsLineComponent } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-dropdown-options-line';
+import { SysqueNumberBoxOptionsLineComponent } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-number-box-options-line';
+import { SysqueRadioButtonOptionsLineComponent } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-radio-button-options-line';
+import { SysqueCheckboxOptionsLineComponent } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-check-box-options-line';
+import { SysqueLocationOptionsLineComponent } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-location-options-line';
+import { MockComponent } from 'ng-mocks';
 
 describe('SizeTagComponent', () => {
   let component: CableTraySizeTagComponent;
@@ -47,14 +45,16 @@ describe('SizeTagComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [CableTraySizeTagComponent],
+      declarations: [
+        CableTraySizeTagComponent,
+        MockComponent(SysqueDropdownOptionsLineComponent),
+        MockComponent(SysqueNumberBoxOptionsLineComponent),
+        MockComponent(SysqueRadioButtonOptionsLineComponent),
+        MockComponent(SysqueCheckboxOptionsLineComponent),
+        MockComponent(SysqueLocationOptionsLineComponent)  
+      ],
       imports: [
-        CommonModule,
-        MockModule(SysqueDropdownOptionsLineModule),
-        MockModule(SysqueNumberBoxOptionsLineModule),
-        MockModule(SysqueRadioButtonOptionsLineModule),
-        MockModule(SysqueCheckBoxOptionsLineModule),
-        MockModule(SysqueLocationOptionsLineModule),
+        CommonModule
       ],
       providers: [{ provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade }],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],

@@ -12,7 +12,10 @@
       (createEstimateEvent)="onCreateEstimate()"
       (editEstimateEvent)="onEditEstimate($event)"
       (rowDoubleClickEvent)="onRowDblClick($event)"
-      (copyEstimateTakeoffEvent)="onCopyEstimateTakeoff($event)"
+      (copyEstimateTakeoffEvent)="onCopyEstimateWithTakeoff($event)"
+      [mepSpinner]="isBusy()"
+      mepSpinnerSize="large"
+      mepSpinnerPosition="centre"
     >
     </mep-estimate-grid>
 

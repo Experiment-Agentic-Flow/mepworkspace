@@ -7,7 +7,7 @@ import {
   PolarSettings,
   SettingsSection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
-import { Observable, combineLatest } from 'rxjs';
+import { Observable } from 'rxjs';
 import { map, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 
@@ -15,7 +15,7 @@ import { StateService } from '../../application-services/state.service';
   selector: 'mep-settings-management',
   templateUrl: './settings-management.component.html',
   styleUrls: ['./settings-management.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SettingsManagementComponent implements OnInit, OnDestroy {
   alive = true;
@@ -30,7 +30,10 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
 
   popupVisible: boolean;
 
-  constructor(private stateService: StateService, private location: Location) {
+  constructor(
+    private stateService: StateService,
+    private location: Location
+  ) {
     this.userSettings$ = this.stateService.userSettings$;
   }
 
@@ -51,27 +54,25 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
       this.keyboardShortcuts = userSettings?.keyboardShortcuts;
     });
 
-    this.stateService.enableAddersElevationFeature$
-      .pipe(takeWhile(() => this.alive))
-      .subscribe((enableAddersElevationFeature) => {
-        if (enableAddersElevationFeature) {
-          userSettingsSection.links.push({ template: 'canvasSettings', name: 'takeoff' });
-        }
-      });
+    userSettingsSection.links.push({ template: 'canvasSettings', name: 'takeoff' });
 
-    companySettingsSection.links.push({ template: 'scalesList', name: 'scales', dataProductAttribute: 'scalesTab', });
+    companySettingsSection.links.push({ template: 'scalesList', name: 'scales', dataProductAttribute: 'scalesTab' });
     companySettingsSection.links.push({
       template: 'customSymbolPoints',
       name: 'canvasSettings.customSymbolPoints',
-      dataProductAttribute: 'symbolPointsTab'
+      dataProductAttribute: 'symbolPointsTab',
     });
 
-    companySettingsSection.links.push({ template: 'stylesList', name: 'canvasSettings.stylesSettings', dataProductAttribute: 'stylesTab' });
+    companySettingsSection.links.push({
+      template: 'stylesList',
+      name: 'canvasSettings.stylesSettings',
+      dataProductAttribute: 'stylesTab',
+    });
 
     companySettingsSection.links.push({
       template: 'layerTemplates',
       name: 'canvasSettings.layerTemplatesSettings',
-      dataProductAttribute: 'layerTemplatesTab'
+      dataProductAttribute: 'layerTemplatesTab',
     });
 
     userSettingsSection.links.push({
@@ -79,7 +80,6 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
       name: 'keyboardShortcutsSettings.keyboardShortcuts',
     });
     userSettingsSection.links.push({ template: 'performance', name: 'performanceSettings.performance' });
-
 
     this.settingsToolbarSections.push(userSettingsSection);
     this.settingsToolbarSections.push(companySettingsSection);

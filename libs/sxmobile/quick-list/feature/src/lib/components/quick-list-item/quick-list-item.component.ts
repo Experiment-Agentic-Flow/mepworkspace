@@ -21,16 +21,16 @@ export class QuickListItemComponent implements OnInit, AfterViewChecked, OnDestr
   unsubscribe$ = new Subject<void>();
   isCommentFieldVisible: boolean;
   comment: string = '';
-  productName: string = '';
+  description: string = '';
 
   @Input()
   set productItem(item: ProductItem) {
     this._productItem = { ...item, comment: item?.comment || '' };
     this.comment = item?.comment?.trim();
-    this.productName = item?.productName;
+    this.description = item?.description;
     this.isCommentFieldVisible = item?.comment?.trim().length > 0;
 
-    if (item?.isCustom && !item?.productName) {
+    if (item?.isCustom && !item?.description) {
       this.startEditName();
     }
   }
@@ -41,7 +41,7 @@ export class QuickListItemComponent implements OnInit, AfterViewChecked, OnDestr
 
   get isNameInEditMode(): boolean {
     return (
-      (this.productItem.isCustom && !this.productItem?.productName?.length) ||
+      (this.productItem.isCustom && !this.productItem?.description?.length) ||
       (this.productItem.isCustom && this.isEditingName)
     );
   }
@@ -122,22 +122,22 @@ export class QuickListItemComponent implements OnInit, AfterViewChecked, OnDestr
   }
 
   onCustomNameFocusOut(): void {
-    if (!this.productName?.trim().length && this.isNameInEditMode && this.productItem.productName.trim()?.length) {
-      this.productName = this.productItem?.productName;
+    if (!this.description?.trim().length && this.isNameInEditMode && this.productItem.description.trim()?.length) {
+      this.description = this.productItem?.description;
       this.isEditingName = false;
 
       return;
     }
 
-    if (!this.productName?.trim().length) {
+    if (!this.description?.trim().length) {
       this.quickListFacade.removeFromQuickList(this.selectedProject?.id, this.productItem.id);
     } else {
-      this.quickListFacade.updateCustomQuickListItemName(this.selectedProject?.id, this.productItem, this.productName);
+      this.quickListFacade.updateCustomQuickListItemDescription(this.selectedProject?.id, this.productItem, this.description);
     }
   }
 
   onCustomNameChange(name: string): void {
-    this.productName = this.productName.trim();
+    this.description = this.description.trim();
   }
 
   startEditName(): void {

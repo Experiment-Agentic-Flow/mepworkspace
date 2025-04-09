@@ -90,10 +90,6 @@ export class WorkflowToolbarButtonsConfig {
     tooltipText$: of(this.translocoService.translate('canvas.renameDrawing')),
     icon$: of({ svgSrc: this.assetPath('rename-drawing.svg') }),
     dataTestId: 'canvasRenameCurrentDrawing',
-    keyboardShortcut: {
-      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.renameDrawing)),
-      description: this.translocoService.translate('canvas.renameDrawing'),
-    },
   };
 
   readonly manageLayers: ToolbarButtonData = {

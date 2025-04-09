@@ -18,7 +18,7 @@ import {
   TakeoffCalculatorService,
   TakeoffVariable,
 } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
-import { UnitDto, UnitRepository, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
+import { UnitDto, UnitRepository, UnitTypeDto, UnitTypeTypeName } from '@hcworkspace/ecui/shared/units/data-access';
 import { BsComponentModalComponent, SpinnerComponent, TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -427,14 +427,15 @@ describe('EcuiTakeoffCalculatorComponent', () => {
   });
 
   describe('setInvalidLink', () => {
-    [true, false].forEach((value) =>
-      it(`should set invalid link status (${value}) based on the value`, () => {
+    const results = [{value: 0, unit: "each", annotationUnitTypeName: "Count"}, {value: undefined, unit: "each", annotationUnitTypeName: "Count"}]; 
+    results.forEach((result) =>
+      it(`should set invalid link status (${result.value}) based on the value`, () => {
         createComponent();
 
         const emitSpy = spyOn(component.isInvalidLink, 'emit');
-        component.setInvalidLink(value);
+        component.setInvalidLink(result);
 
-        expect(emitSpy).toHaveBeenCalledWith(value);
+        expect(emitSpy).toHaveBeenCalledWith(result);
       })
     );
   });

@@ -6,18 +6,17 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CableTrayComponent } from './cable-tray.component';
 import { GlobalConstants } from '../../../../../constants/global-constants';
 import { ANNOTATION_SETTINGS_FACADE_TOKEN } from '../../../../../../../../data-access/src/lib/domain/facades-models/annotation-settings-facade-interface';
-import { Guid } from 'guid-typescript';
 import { Annotation, DisplayUnit } from '../../../../../models/annotation-settings';
 import { SysqueOptionLineVM } from 'libs/sysque/shared/ui/src/lib/models/sysque-option-line-vm';
 import { of } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { SysqueOptionsLineModule } from '../../../../../../../../../shared/ui/src/lib/components/sysque-options-line';
-import { CableTraySpoolTagModule } from './tag-options/spool-tag';
-import { CableTraySizeTagModule } from './tag-options/size-tag';
-import { CableTrayItemNumberTagModule } from './tag-options/item-number-tag';
-import { CableTrayElevationTagModule } from './tag-options/elevation-tag';
-import { MockModule } from 'ng-mocks';
+import { SysqueOptionsLineComponent } from '../../../../../../../../../shared/ui/src/lib/components/sysque-options-line';
+import { CableTraySpoolTagComponent } from './tag-options/spool-tag';
+import { CableTraySizeTagComponent } from './tag-options/size-tag';
+import { CableTrayItemNumberTagComponent } from './tag-options/item-number-tag';
+import { CableTrayElevationTagComponent } from './tag-options/elevation-tag';
+import { MockComponent } from 'ng-mocks';
 
 describe('CableTrayComponent', () => {
   let component: CableTrayComponent;
@@ -46,14 +45,16 @@ describe('CableTrayComponent', () => {
   };
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [CableTrayComponent],
+      declarations: [
+        CableTrayComponent,
+        MockComponent(SysqueOptionsLineComponent),
+        MockComponent(CableTraySpoolTagComponent),
+        MockComponent(CableTraySizeTagComponent),
+        MockComponent(CableTrayItemNumberTagComponent),
+        MockComponent(CableTrayElevationTagComponent)
+      ],
       imports: [
-        CommonModule,
-        MockModule(SysqueOptionsLineModule),
-        MockModule(CableTraySpoolTagModule),
-        MockModule(CableTraySizeTagModule),
-        MockModule(CableTrayItemNumberTagModule),
-        MockModule(CableTrayElevationTagModule),
+        CommonModule
       ],
       providers: [{ provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade }],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
