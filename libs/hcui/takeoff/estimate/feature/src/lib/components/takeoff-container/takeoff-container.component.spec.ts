@@ -395,14 +395,6 @@ describe('TakeoffContainerComponent', () => {
         .injector.get(TakeoffAuditTrailComponent);
     });
 
-    it('should emit an event when duplicate item panel open status is changed from audit trail', () => {
-      jest.spyOn(component.duplicateItemPanelOpenChangeFromAuditTrail, 'emit');
-
-      takeoffAuditTrailComponent.duplicateItemPanelOpenChange.emit();
-
-      expect(component.duplicateItemPanelOpenChangeFromAuditTrail.emit).toHaveBeenCalled();
-    });
-
     [true, false].forEach((testCase) => {
       it('should set has graphical takeoff on audit trail grid with received value', () => {
         component.hasGraphicalTakeoff = testCase;

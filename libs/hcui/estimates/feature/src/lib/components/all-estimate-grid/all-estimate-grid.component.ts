@@ -3,7 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate, HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
-import { Estimate, EstimateInfo, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { EstimateInfo } from '@hcworkspace/shared/estimating/estimates/model';
 import { NO_PROJECT } from '@hcworkspace/shared/platform/projects/model';
 import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { cloneDeep } from 'lodash';
@@ -17,7 +17,7 @@ import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-a
   selector: 'mep-hcui-all-estimate-grid',
   templateUrl: './all-estimate-grid.component.html',
   styleUrls: ['./all-estimate-grid.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class HcuiAllEstimateGridComponent implements OnInit, OnDestroy {
   private readonly destroy: DestroyRef = inject(DestroyRef);
@@ -39,7 +39,10 @@ export class HcuiAllEstimateGridComponent implements OnInit, OnDestroy {
   selectedEstimateId: string;
   isSelectedEstimateProjectDeleted = false;
   invalidMcaaSnackbarConfig = null;
-
+  isBusy = computed(() => {
+    return this.estimatesFacade.isOnCopyEstimateTakeoff() && !this.estimatesFacade.isInvalidMcaaToken();
+  });
+  
   isInvalidMcaaSnackbarVisible = computed(() => {
     const invalid = this.estimatesFacade.isInvalidMcaaToken();
     if (invalid) {
@@ -71,8 +74,9 @@ export class HcuiAllEstimateGridComponent implements OnInit, OnDestroy {
       content: this.translocoService.translate('mepEstimates.copyEstimateWithMcaa.invalidMcaaToken'),
       type: 'snack-warning',
       okBtnText: this.translocoService.translate('mepEstimates.copyEstimateWithMcaa.addMcaaTokenBtn'),
-      showCloseBtn: true
-    }
+      showCloseBtn: true,
+    };
+        
   }
 
   ngOnInit(): void {
@@ -123,8 +127,8 @@ export class HcuiAllEstimateGridComponent implements OnInit, OnDestroy {
     this.estimatesFacade.selectEstimate(estimate.id);
   }
 
-  onCopyEstimateTakeoff(estimate: Estimate) {
-    this.estimatesFacade.selectEstimate(estimate.id);
+  onCopyEstimateWithTakeoff(estimate: EstimateInfo) {    
+    this.estimatesFacade.selectEstimate(estimate.id);    
     this.estimatesFacade.setIsOnCopyEstimateTakeoff(true);
   }
 

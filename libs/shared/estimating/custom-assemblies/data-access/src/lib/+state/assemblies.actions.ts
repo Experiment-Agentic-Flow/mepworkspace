@@ -87,14 +87,6 @@ export const searchForItemsFailure = createAction(
   props<{ error: any }>()
 );
 
-export const moveAssembly = createAction(
-  '[Assemblies] Move Assembly',
-  props<{ assemblyId: string; moveRequest: ReplaceAssemblyRequest }>()
-);
-
-export const moveAssemblySuccess = createAction('[Assemblies] Move Assembly Success', props<{ assemblyId: string }>());
-export const moveAssemblyFailure = createAction('[Assemblies] Move Assembly Failure');
-
 export const loadAssemblies = createAction('[Assemblies] Load Assemblies', props<{ listId: string }>());
 export const loadAssembliesSuccess = createAction(
   '[Assemblies] Load Assemblies Success',
@@ -121,13 +113,15 @@ export const saveSplitterConfiguration = createAction(
   props<{ config: SplitterConfig }>()
 );
 
-export const moveAssemblyHeader = createAction(
-  '[Assemblies] Move Assembly Header',
-  props<{ assemblyHeaderId: string; lowerBoundId?: string; upperBoundId?: string }>()
+export const moveAssembly = createAction(
+  '[Assemblies] Move Assembly',
+  props<{ assemblyId: string; lowerBoundId?: string; upperBoundId?: string, destinationListId?: string }>()
 );
 
-export const moveAssemblyHeaderSuccess = createAction('[Assemblies] Move Assembly Header Success');
+export const moveAssemblySuccess = createAction('[Assemblies] Move Assembly Success');
 
-export const moveAssemblyHeaderFailure = createAction('[Assemblies] Move Assembly Header Failure');
+export const moveAssemblyToDifferentListSuccess = createAction('[Assemblies] Move Assembly To Different List Success', props<{ assemblyId: string }>());
+
+export const moveAssemblyFailure = createAction('[Assemblies] Move Assembly Failure');
 
 export const showOrderedContent = createAction('[Assemblies] Show ordered content');

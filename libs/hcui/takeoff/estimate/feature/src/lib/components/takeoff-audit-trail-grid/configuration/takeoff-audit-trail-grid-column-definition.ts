@@ -21,35 +21,51 @@ import { Origin } from '@hcworkspace/takeoff/estimate/model';
 import { DiscountMultiplierCellTemplateComponent } from '@hcworkspace/takeoff/estimate/ui';
 import { TranslocoService } from '@ngneat/transloco';
 import { FeatureFlags } from '../../../../../../takeoff-flags';
-import { StateService } from '../../../application-services/state.service';
 import { CountLengthCellTemplateComponent } from '../../templates/count-length-cell-template/count-length-cell-template.component';
 import { CountLengthEditCellTemplateComponent } from '../../templates/count-length-edit-cell-template/count-length-edit-cell-template.component';
 import { SourceCellTemplateComponent } from '../../templates/source-cell-template/source-cell-template.component';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 
 @Injectable()
 export class TakeoffAuditTrailGridColumnDefinition {
   workBreakdownExtendedColumns: MEPColumnOptions[] = [];
+  drawing: MEPColumnOptions;
 
   private readonly hcuiWbsApi = inject(HcuiWbsApi);
   private readonly hcuiEstimatesApi = inject(HcuiEstimatesApi);
+  private readonly drawingsApi = inject(DrawingsApi);
+
   readonly isTruEst_DEV_ImproveWBS_TakeoffPanel: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
     FeatureFlags.TruEst_DEV_ImproveWBS_TakeoffPanel
   );
 
   drawings: Drawing[];
-  selectedEstimatePhysicalDrawings: PhysicalDrawing[];
+  selectedEstimatePhysicalDrawings: PhysicalDrawing[] = this.hcuiEstimatesApi.selectedEstimatePhysicalDrawings();
 
   constructor(
     private translocoService: TranslocoService,
-    private stateService: StateService,
     private featureFlagsApi: FeatureFlagsApi
   ) {
-    this.workBreakdownExtendedColumns = computed(() =>{
+    this.workBreakdownExtendedColumns = computed(() => {
       const wbsTrees = this.hcuiEstimatesApi.estimateWbsTreeList();
       const wbsTags = this.hcuiWbsApi.wbsNodesList();
-      if (wbsTrees?.length){
+      if (wbsTrees?.length) {
         return wbsTrees.map((tree) => {
           const tags = wbsTags.filter((node) => node.treeId === tree.id);
+
+          const blankTag = {
+            nodeKey: -1, //(Blank) value
+            nodeValue: this.translocoService.translate('estimateTakeoffFeature.grid.blank'),
+          };
+
+          const filtersTags = [
+            blankTag,
+            ...tags.map((tag) => ({
+              nodeKey: tag.nodeName,
+              nodeValue: tag.nodeName,
+            })),
+          ];
+
           return createColumnOptions({
             dataField: this.formatWbsField(tree.name),
             caption: this.translocoService.translate('workBreakdownStructure.treeNames.' + tree.name),
@@ -59,20 +75,23 @@ export class TakeoffAuditTrailGridColumnDefinition {
             },
             customEditCellTemplate: this.isTruEst_DEV_ImproveWBS_TakeoffPanel()
               ? {
-                  templateName: 'wbsTagSelectCellTemplate',
-                  component: WbsTagSelectCellTemplateComponent,
-                }
+                templateName: 'wbsTagSelectCellTemplate',
+                component: WbsTagSelectCellTemplateComponent,
+              }
               : {
-                  templateName: 'wbsExtendedEditCellTemplate',
-                  component: WbsExtendedEditCellTemplateComponent,
-                },
+                templateName: 'wbsExtendedEditCellTemplate',
+                component: WbsExtendedEditCellTemplateComponent,
+              },
             allowEditing: true,
             minWidth: 100,
             allowFiltering: true,
             lookup: {
-              dataSource: tags,
-              valueExpr: 'nodeName',
-              displayExpr: 'nodeName',
+              dataSource: filtersTags,
+              valueExpr: 'nodeKey',
+              displayExpr: 'nodeValue',
+            },
+            calculateFilterExpression: (filterValue) => {
+              return [this.formatWbsField(tree.name), '=', filterValue === -1 ? null : filterValue];
             },
           });
         });
@@ -80,15 +99,22 @@ export class TakeoffAuditTrailGridColumnDefinition {
       return [];
     })();
 
-    this.stateService.allActiveDrawings$
-      .pipe(takeUntilDestroyed())
-      .subscribe((allActiveDrawings: Drawing[]) => (this.drawings = allActiveDrawings));
+    this.drawing = computed(() => {
+      this.drawings = this.drawingsApi.allActiveDrawings();
 
-    this.stateService.selectedEstimatePhysicalDrawings$
-      .pipe(takeUntilDestroyed())
-      .subscribe(
-        (selectedEstimatePhysicalDrawings) => (this.selectedEstimatePhysicalDrawings = selectedEstimatePhysicalDrawings)
-      );
+      return createColumnOptions({
+        dataField: 'drawingId',
+        calculateDisplayValue: this.drawingCalculateDisplayValue.bind(this),
+        caption: this.translocoService.translate('estimateTakeoffFeature.grid.drawing'),
+        allowSorting: true,
+        allowFiltering: true,
+        lookup: {
+          dataSource: this.drawings,
+          valueExpr: 'id',
+          displayExpr: 'name',
+        },
+      });
+    })();
   }
 
   source = createColumnOptions({
@@ -322,16 +348,6 @@ export class TakeoffAuditTrailGridColumnDefinition {
     allowFiltering: true,
   });
 
-  drawing = createColumnOptions({
-    dataField: 'drawingId',
-    filterOperations: ['contains'],
-    calculateDisplayValue: this.drawingCalculateDisplayValue.bind(this),
-    calculateFilterExpression: this.drawingFilterExpression.bind(this),
-    caption: this.translocoService.translate('estimateTakeoffFeature.grid.drawing'),
-    allowSorting: true,
-    allowFiltering: true,
-  });
-
   origin = createColumnOptions({
     dataField: 'origin',
     caption: this.translocoService.translate('estimateTakeoffFeature.grid.origin'),
@@ -386,34 +402,6 @@ export class TakeoffAuditTrailGridColumnDefinition {
       : drawing == null
         ? this.translocoService.translate('estimateTakeoffFeature.grid.noDrawing')
         : drawing.name;
-  }
-
-  drawingFilterExpression(value) {
-    const matchingDrawingIds = this.drawings
-      .filter((drawing) => drawing.name.toLowerCase().includes(value.toLowerCase()))
-      .map((drawing) => drawing.id);
-    const noDrawingId = this.drawings.find((drawing) => drawing.id === drawing.estimateId)?.id;
-    const query = [];
-    const queryNoDrawing = [];
-    // if No Drawing fits in the search, the line items for which the drawing was deleted should be displayed
-    if (matchingDrawingIds.includes(noDrawingId)) {
-      const noDrawings = this.drawings.length;
-      // if a drawing was deleted, we need to include the items with ids different from what it is in drawing state
-      for (let index = 0; index < noDrawings - 1; index++) {
-        queryNoDrawing.push(['!', ['drawingId', '=', this.drawings[index].id]]);
-        queryNoDrawing.push('and');
-      }
-      queryNoDrawing.push(['!', ['drawingId', '=', this.drawings[noDrawings - 1].id]]);
-      query.push(queryNoDrawing);
-      query.push('or');
-    }
-    // get the id for the drawings which include the searched value in name
-    for (let index = 0; index < matchingDrawingIds.length - 1; index++) {
-      query.push(['drawingId', '=', matchingDrawingIds[index]]);
-      query.push('or');
-    }
-    query.push(['drawingId', '=', matchingDrawingIds[matchingDrawingIds.length - 1]]);
-    return query;
   }
 
   countFilterExpression(filterValue, selectedFilterOperation) {

@@ -1,4 +1,4 @@
-import { signal, SimpleChange } from '@angular/core';
+import { Component, Input, signal, SimpleChange } from '@angular/core';
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { FormGroup } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -10,7 +10,7 @@ import {
   TakeoffPanelComponent,
   TakeoffPricingAndLaborComponent,
 } from '@hcworkspace/hcui/takeoff/core/feature';
-import { WbsExtendedSelectionComponent, WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
+import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockComponent, MockDirective, MockService, ngMocks } from 'ng-mocks';
@@ -24,6 +24,17 @@ import { SelectedItemsSignalService } from '@hcworkspace/takeoff/estimate/data-a
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+
+@Component({
+  selector: 'mep-wbs-select',
+  template: '' // Empty template or minimal implementation
+})
+class MockWbsSelectComponent {
+  @Input() useSuggestedTags: boolean = false;
+  @Input() isTitleVisible: boolean = false;
+  @Input() form: any = new FormGroup({});
+}
+
 
 describe('EditAssemblyPanelComponent', () => {
   const assemblyFacade = MockService(AssemblyFacade);
@@ -84,7 +95,7 @@ describe('EditAssemblyPanelComponent', () => {
         MockComponent(TakeoffPricingAndLaborComponent),
         MockComponent(AssemblyTakeoffDetailComponent),
         MockComponent(AccordionComponent),
-        MockComponent(WbsSelectComponent),
+        MockWbsSelectComponent,
       ],
       providers: [
         Store,
@@ -346,16 +357,20 @@ describe('EditAssemblyPanelComponent', () => {
 
   describe('TruEst_DEV_ImproveWBS_TakeoffPanel enabled', () => {
     it('should use WbsSelectComponent and have title and useSuggestedTags on false when TruEst_DEV_ImproveWBS_TakeoffPanel is true', () => {
-      featureFlagsApi.getFlagStatus = () => signal(true);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === 'TruEst_DEV_ImproveWBS_TakeoffPanel') {
+          return signal(true);
+        }
+      });
 
       const fixture = TestBed.createComponent(EditAssemblyPanelComponent);
-      fixture.detectChanges();
+      fixture.detectChanges();      
       const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
       ngMocks.render(mockDirective, mockDirective, new FormGroup({}));
 
       let wbsComponent = fixture.debugElement
-        .query(By.directive(WbsSelectComponent))
-        .injector.get(WbsSelectComponent);
+        .query(By.directive(MockWbsSelectComponent))
+        .injector.get(MockWbsSelectComponent);
 
       expect(wbsComponent.isTitleVisible).toBe(true);
       expect(wbsComponent.useSuggestedTags).toBe(false);

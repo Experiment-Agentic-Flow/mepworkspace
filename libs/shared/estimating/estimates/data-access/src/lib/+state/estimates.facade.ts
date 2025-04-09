@@ -30,6 +30,8 @@ export class EstimatesFacade {
 
   selectedEstimateMeasurementSystem$ = this.store.pipe(select(estimatesQuery.getSelectedEstimateMeasurementSystem));
   selectedEstimatePhysicalDrawings$ = this.store.select(estimatesQuery.getSelectedEstimatePhysicalDrawings);
+  selectedEstimatePhysicalDrawings =  this.store.selectSignal(estimatesQuery.getSelectedEstimatePhysicalDrawings);
+
   selectedEstimateRegion$ = this.store.select(estimatesQuery.getRegion);
   selectedEstimateIndustry$ = this.store.select(estimatesQuery.getIndustry);
 

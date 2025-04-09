@@ -1,5 +1,5 @@
 import { inject, Injectable, DestroyRef } from "@angular/core";
-import { LoadedUiConfig, UiConfig, UiLoader } from "libs/electricaldomain/common/data-access/src/lib/common.models";
+import { LoadedUiConfig, UiConfig, UiLoader } from '../../../../data-access/src/lib/common.models';
 import { catchError, from, Observable, of, shareReplay, tap } from "rxjs";
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 

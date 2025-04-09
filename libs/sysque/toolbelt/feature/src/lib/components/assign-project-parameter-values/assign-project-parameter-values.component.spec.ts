@@ -18,8 +18,8 @@ import { ReceiveMessageHandler } from '@mep/web-browser-bridge';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { DxButtonModule, DxListModule } from 'devextreme-angular';
-import { MockModule } from 'ng-mocks';
+import { DxButtonComponent, DxListComponent } from 'devextreme-angular';
+import { MockComponent } from 'ng-mocks';
 import { SysqueFrameModule } from '../../../../../../shared/ui/src/lib/components/sysque-frame';
 import { SysqueTextButtonModule } from '../../../../../../shared/ui/src/lib/components/sysque-text-button';
 import { AlertModule } from '../../../../../../shared/ui/src/lib/components/alert';
@@ -179,15 +179,14 @@ describe('AssignProjectParameterValuesComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [AssignProjectParameterValuesComponent],
+      declarations: [AssignProjectParameterValuesComponent, MockComponent(DxListComponent)],
       imports: [
         CommonModule,
         FormsModule,
+        DxButtonComponent,
         SysqueFrameModule,
         SysqueTextButtonModule,
-        MockModule(DxListModule),
-        AlertModule,
-        MockModule(DxButtonModule),
+        AlertModule
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
