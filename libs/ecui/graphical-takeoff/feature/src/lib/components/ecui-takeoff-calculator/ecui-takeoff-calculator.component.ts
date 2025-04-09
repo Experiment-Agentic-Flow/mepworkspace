@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnInit, Output, ViewChild } from '@angular/core';
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
-import { EstimateItem } from 'libs/ecui/shared/estimates/model/src/lib/models/estimate-item'; // TODO: get the @hcworkspace working
+import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
 import {
   AddEstimateItemFromTakeoffCalculator,
   AnnotationsChange,
@@ -22,7 +22,7 @@ import { Message, MultiWindowService } from 'ngx-multi-window';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { Pass } from 'libs/ecui/shared/estimates/feature/src/lib/data/pass';
+import { Pass } from '@hcworkspace/ecui/shared/estimates/model';
 
 //Note: This component used as template child of existing annotation properties
 @Component({
@@ -41,14 +41,14 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
   @Input() isIsometric = false;
   @Input() showAddersElevation = false;
   @Input('selectedEstimateItem')
-  set set_selectedEstimateItem(value: EstimateItem) {
+  set set_selectedEstimateItem(value: EstimateItemModel) {
     this.setSelectedEstimateItem(value);
   }
   @Input() unitByCodeRepository: RepositoryByKey<UnitWithCode>;
   @Output() isInvalidLink = new EventEmitter<boolean>();
   @Output() onSelectedAnnotationGroup = new EventEmitter<AnnotationGroup>();
 
-  selectedEstimateItem: EstimateItem;
+  selectedEstimateItem: EstimateItemModel;
 
   private readonly unsubscribe$ = new Subject<void>();
 
@@ -80,7 +80,7 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
     private multiWindowService: MultiWindowService
   ) {}
 
-  setSelectedEstimateItem(estimateItem) {
+  setSelectedEstimateItem(estimateItem : EstimateItemModel) {
     this.selectedEstimateItem = estimateItem;
     this.passesByNumber = estimateItem ? estimateItem.passesByNumber : {};
   }
@@ -104,7 +104,7 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
 
     this.multiWindowService.onMessage().subscribe((value: Message) => {
       if (value.event === 'estimateItemSelected') {
-        const estimateItem = value.data as EstimateItem;
+        const estimateItem = value.data as EstimateItemModel;
         this.keepAnnotationSelected = false;
         this.parentTabId = value.senderId;
 

@@ -1,5 +1,5 @@
 import { Action } from '@ngrx/store';
-import { EstimateItem } from 'libs/ecui/shared/estimates/model/src/lib/models/estimate-item'; // TODO: get the @hcworkspace working
+import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
 
 export enum EstimateItemsActionTypes {
   SelectEstimateItems = '[EstimateItems] Select Estimate Items',
@@ -40,7 +40,7 @@ export interface EstimateItemBatchDeleteRequest {
 
 export class SelectEstimateItem implements Action {
   readonly type = EstimateItemsActionTypes.SelectEstimateItem;
-  constructor(public payload: EstimateItem) { }
+  constructor(public payload: EstimateItemModel) { }
 }
 
 export type EstimateItemsAction = 

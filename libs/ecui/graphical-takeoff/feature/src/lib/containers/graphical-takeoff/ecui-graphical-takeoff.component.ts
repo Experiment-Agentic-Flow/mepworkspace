@@ -1,5 +1,5 @@
 import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { EstimateItem } from 'libs/ecui/shared/estimates/model/src/lib/models/estimate-item'; // TODO: get the @hcworkspace working
+import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
 import { UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { BaseModalData, BsSimpleModalComponent, TitleBarService } from '@hcworkspace/ecui/ui-common';
 import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
@@ -31,7 +31,7 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
   // NOTE: No Inputs/Outputs - this component is invoked by the router
 
   unitByCodeRepository = new RepositoryByKey<UnitWithCode>('code');
-  selectedEstimateItem: EstimateItem;
+  selectedEstimateItem: EstimateItemModel;
 
   constructor(
     private annotationsApi: AnnotationsApi,
@@ -75,7 +75,7 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.unitByCodeRepository = this.unitRepository.getRepositoryByKey();
       });
 
-    this.stateService.selectedEstimateItem$.pipe(takeUntil(this.unsubscribe)).subscribe((selectedEstimateItem: EstimateItem) => {
+    this.stateService.selectedEstimateItem$.pipe(takeUntil(this.unsubscribe)).subscribe((selectedEstimateItem: EstimateItemModel) => {
       if (selectedEstimateItem) {
         this.selectedEstimateItem = selectedEstimateItem;
       }
@@ -99,7 +99,7 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   multiWindowServiceMessageHandler(value: Message) {
     if (value.event === 'estimateItemSelected') {
-      this.selectedEstimateItem = value.data as EstimateItem
+      this.selectedEstimateItem = value.data as EstimateItemModel;
       this.stateService.selectEstimateItem(this.selectedEstimateItem);
       this.sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds([this.selectedEstimateItem.takeoffId], true);
     } else if (value.event === 'estimateItemAddedNotVisible') {

@@ -5,7 +5,7 @@ import { select, Store } from '@ngrx/store';
 import { EstimateItemsPartialState } from './estimate-items.reducer';
 import { estimateItemsQuery } from './estimate-items.selectors';
 import { SelectEstimateItems, ClearEstimateItemsState, SelectEstimateItem } from './estimate-items.actions';
-import { EstimateItem } from 'libs/ecui/shared/estimates/model/src/lib/models/estimate-item'; // TODO: get the @hcworkspace working
+import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
 
 @Injectable()
 export class EstimateItemsFacade {
@@ -23,7 +23,7 @@ export class EstimateItemsFacade {
     this.store.dispatch(new ClearEstimateItemsState());
   }
 
-  selectEstimateItem(estimateItem: EstimateItem) {
+  selectEstimateItem(estimateItem: EstimateItemModel) {
     this.store.dispatch(new SelectEstimateItem(estimateItem));
   }
 }

@@ -1,1 +1,2 @@
-export * from './lib/models/estimate-item';
+export * from './lib/models/estimate-item.model';
+export * from './lib/models/pass';
