@@ -444,6 +444,9 @@ export function annotationsReducer(
     }
     case updateAnnotationFilterCategories.type: {
       const baseFilters = cloneDeep(state.baseFilters);
+      Object.values(baseFilters.users).forEach((x) => (x.isVisible = false));
+      Object.values(baseFilters.layers).forEach((x) => (x.isVisible = false));
+      Object.values(baseFilters.workspaces).forEach((x) => (x.isVisible = false));
       action.annotationGroups.forEach((group) => {
         if (group.annotations.some((annotation) => annotation.hidden === true)) {
           return;
