@@ -10,13 +10,13 @@
     <div class="product-info">
       <div class="product-name mb-2">
         <ng-container *ngIf="!productItem?.isCustom">
-          {{ productItem?.productName }}
+          {{ productItem?.description }}
         </ng-container>
 
         <div class="d-flex w-100" *ngIf="productItem?.isCustom">
           <input
             *ngIf="isNameInEditMode; else commentTmpl"
-            [(ngModel)]="productName"
+            [(ngModel)]="description"
             (ngModelChange)="onCustomNameChange($event)"
             maxlength="150"
             class="theme-input width-100 mt-2"
@@ -28,7 +28,7 @@
           <ng-template #commentTmpl>
             <div class="d-flex w-100 comment-text-container align-items-center" role="button"
                  (mousedown)="startEditName()">
-              <span class="comment-text">{{ productItem?.productName }}</span>
+              <span class="comment-text">{{ productItem?.description }}</span>
             </div>
           </ng-template>
         </div>
