@@ -416,10 +416,19 @@ export class TakeoffOrchestratorEffects {
             return EMPTY;
           }),
           catchError((error) => {
-            return of(TakeoffOrchestratorEvents.updateTakeoffFailed(error));
+            return of(TakeoffOrchestratorActions.addToRunFailed({ errorMessage: error }));
           })
         )
       )
+    )
+  );
+
+  addToRunFailed$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.addToRunFailed),
+      switchMap((action) => {
+        return of(TakeoffOrchestratorEvents.updateTakeoffFailed({ errorMessage: action.errorMessage }));
+      })
     )
   );
 
