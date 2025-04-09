@@ -1,4 +1,4 @@
-import { computed, Injectable, signal, Signal, untracked } from '@angular/core';
+import { computed, Injectable, signal, Signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
@@ -34,6 +34,7 @@ import {
   MultiPageRunInfo,
   PendingCalibrationScale,
   RightCanvasPanelData,
+  SelectTakeoffsRequest,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { Actions, ofType } from '@ngrx/effects';
@@ -190,8 +191,8 @@ export class SharedGraphicalTakeoffFacade {
     this.store.dispatch(SharedGraphicalTakeoffActions.toggleAddImageNoProjectPopup(showAddImageNoProjectPopup));
   }
 
-  selectAnnotationsByTakeoffIds(takeoffIds: string[], isExternal: boolean = false) {
-    this.store.dispatch(SharedGraphicalTakeoffActions.selectAnnotationsByTakeoffIds({ takeoffIds, isExternal }));
+  selectAnnotationsByTakeoffIds(selectTakeoffsRequest: SelectTakeoffsRequest) {
+    this.store.dispatch(SharedGraphicalTakeoffActions.selectAnnotationsByTakeoffIds(selectTakeoffsRequest));
   }
 
   selectAnnotationsByGroupIds(groupIds: string[], isExternal: boolean = false) {

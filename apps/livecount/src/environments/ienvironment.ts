@@ -45,14 +45,7 @@ export interface IEnvironment {
 }
 
 interface IEnvironmentFeatures {
-  addersElevation: boolean;
   settings: boolean;
-  layerTemplates: boolean;
-  automateTakeoffTool: boolean;
-  areaTool: boolean;
-  mergeSplit: boolean;
-  multiPageRuns: boolean;
-  debugTools: boolean;
   subJobs: boolean;
   craftTableAssemblyTakeoff: boolean;
   showBreadcrumbs: boolean;

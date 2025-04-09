@@ -1,5 +1,5 @@
 import { Injectable } from "@angular/core";
-import { DisplayCategory, RepositoryById, UndoRedoStack } from "@hcworkspace/ecui/utils-common";
+import { DisplayCategory, RepositoryById, TranslationUtils, UndoRedoStack } from "@hcworkspace/ecui/utils-common";
 import { ViewState, ViewTableRowsChangedReason, ViewInfo, AddSubtractZero } from "@hcworkspace/ecui/ui-common";
 import { WbsEstimateIntersectDto, WbsHierarchy as WbsHierarchyVM } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { WbsLoadSaveService } from "@hcworkspace/ecui/shared/work-breakdown-structures/data-access";
@@ -540,37 +540,44 @@ export class Transition {
         let costTypes: CostType[] = [];
         let wbsTypes: WbsType[] = [];
 
-        if (estimate) {
-            if (estimate.costTypes) {
-                costTypes = estimate.costTypes.getAll();//.filter(ct => ! ct.isDeleted);
-                costTypes.sort((a,b) => a.order-b.order);
-                costTypes = costTypes.map(ct => EstimateFieldInfoTemplates.translateCostTypeDisplayNames(ct, this.translation));
+        let prevSuppress = TranslationUtils.suppressConsoleWarnings(this.translation, true);
+        try {
+
+
+            if (estimate) {
+                if (estimate.costTypes) {
+                    costTypes = estimate.costTypes.getAll();//.filter(ct => ! ct.isDeleted);
+                    costTypes.sort((a,b) => a.order-b.order);
+                    costTypes = costTypes.map(ct => EstimateFieldInfoTemplates.translateCostTypeDisplayNames(ct, this.translation));
+                }
+
+                if (estimate.wbsTypes) {
+                    wbsTypes = estimate.wbsTypes.getAll();
+                
+                    const showOnlyEstimateWbsTypesUsedByThisEstimate = true;
+                    if (showOnlyEstimateWbsTypesUsedByThisEstimate)
+                        wbsTypes = wbsTypes.filter(wt => wt.estimateId === estimate.id);
+                }
+
+                this.estimateViewRecManager.totalingFieldNames = this.estimateItemTotalingFieldNames(estimate);
+                this.estimateViewRecManager.totalsBarAdditionalFieldNames = this.estimateItemTotalsBarAdditionalFieldNames(estimate);
             }
 
-            if (estimate.wbsTypes) {
-                wbsTypes = estimate.wbsTypes.getAll();
-              
-                const showOnlyEstimateWbsTypesUsedByThisEstimate = true;
-                if (showOnlyEstimateWbsTypesUsedByThisEstimate)
-                    wbsTypes = wbsTypes.filter(wt => wt.estimateId === estimate.id);
+            this.allTotalsPageRowItemFields = EstimateFieldsLoader.getTotalsPageRowItemFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsTotalsPageRowItems(), costTypes);
+            this.allTotalsPageItemFields = EstimateFieldsLoader.getTotalsPageItemFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsTotalsPageItems());
+            this.allEstimateItemFields = EstimateFieldsLoader.getEstimateItemFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(), costTypes, wbsTypes);
+            this.allWbsItemFields = EstimateFieldsLoader.getWbsItemFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsWbsItems());
+            this.allEstimateFields = EstimateFieldsLoader.getEstimateFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsEstimate());
+            
+            if (estimate) {
+                estimate.setFieldInfosByTypeId(EstimateItem.typeId, this.allEstimateItemFields);
+                estimate.setFieldInfosByTypeId(TotalsPageItem.typeId, this.allTotalsPageItemFields);
+                estimate.setFieldInfosByTypeId(TotalsPageRowItem.typeId, this.allTotalsPageRowItemFields);
+                estimate.setFieldInfosByTypeId(WbsItem.typeId, this.allWbsItemFields);
+                estimate.setFieldInfosByTypeId(Estimate.typeId, this.allEstimateFields);
             }
-
-            this.estimateViewRecManager.totalingFieldNames = this.estimateItemTotalingFieldNames(estimate);
-            this.estimateViewRecManager.totalsBarAdditionalFieldNames = this.estimateItemTotalsBarAdditionalFieldNames(estimate);
-        }
-
-        this.allTotalsPageRowItemFields = EstimateFieldsLoader.getTotalsPageRowItemFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsTotalsPageRowItems(), costTypes);
-        this.allTotalsPageItemFields = EstimateFieldsLoader.getTotalsPageItemFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsTotalsPageItems());
-        this.allEstimateItemFields = EstimateFieldsLoader.getEstimateItemFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsEstimateItems(), costTypes, wbsTypes);
-        this.allWbsItemFields = EstimateFieldsLoader.getWbsItemFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsWbsItems());
-        this.allEstimateFields = EstimateFieldsLoader.getEstimateFieldInfos(this.translation, EstimateFieldInfoTemplates.getTemplateFieldsEstimate());
-        
-        if (estimate) {
-            estimate.setFieldInfosByTypeId(EstimateItem.typeId, this.allEstimateItemFields);
-            estimate.setFieldInfosByTypeId(TotalsPageItem.typeId, this.allTotalsPageItemFields);
-            estimate.setFieldInfosByTypeId(TotalsPageRowItem.typeId, this.allTotalsPageRowItemFields);
-            estimate.setFieldInfosByTypeId(WbsItem.typeId, this.allWbsItemFields);
-            estimate.setFieldInfosByTypeId(Estimate.typeId, this.allEstimateFields);
+        } finally {
+            TranslationUtils.suppressConsoleWarnings(this.translation, prevSuppress);
         }
 
         const keyWbsType = wbsTypes.firstOrDefault(wt => wt.isKeyType);

@@ -5,6 +5,10 @@
   display: flex;
   gap: 8px;
 
+  .download-action {
+    position: relative;
+  }
+
   .downloading-container {
     display: flex;
     align-items: center;
