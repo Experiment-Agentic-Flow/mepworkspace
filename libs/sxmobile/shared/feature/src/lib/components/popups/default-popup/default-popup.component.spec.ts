@@ -82,6 +82,8 @@ describe('DefaultPopupComponent', () => {
       popupService.showFiltersPopup = new BehaviorSubject<boolean>(false);
       popupService.showProductPopup = new BehaviorSubject<boolean>(false);
       popupService.showQuickSearchPopup = new BehaviorSubject<boolean>(false);
+      popupService.showPurchaseListPopup = new BehaviorSubject<boolean>(false);
+      popupService.showIndustrySwitcherPopup = new BehaviorSubject<boolean>(false);
       component.ngOnInit();
       component.popupVisible$.subscribe((value) => {
         expect(value).toBe(true);
@@ -94,6 +96,8 @@ describe('DefaultPopupComponent', () => {
       popupService.showFiltersPopup = new BehaviorSubject<boolean>(false);
       popupService.showProductPopup = new BehaviorSubject<boolean>(false);
       popupService.showQuickSearchPopup = new BehaviorSubject<boolean>(false);
+      popupService.showPurchaseListPopup = new BehaviorSubject<boolean>(false);
+      popupService.showIndustrySwitcherPopup = new BehaviorSubject<boolean>(false);
       component.ngOnInit();
       component.popupVisible$.subscribe((value) => {
         expect(value).toBe(true);
@@ -106,6 +110,8 @@ describe('DefaultPopupComponent', () => {
       popupService.showProjectPopup = new BehaviorSubject<boolean>(false);
       popupService.showProductPopup = new BehaviorSubject<boolean>(false);
       popupService.showQuickSearchPopup = new BehaviorSubject<boolean>(false);
+      popupService.showPurchaseListPopup = new BehaviorSubject<boolean>(false);
+      popupService.showIndustrySwitcherPopup = new BehaviorSubject<boolean>(false);
       component.ngOnInit();
       component.popupVisible$.subscribe((value) => {
         expect(value).toBe(true);
@@ -118,6 +124,8 @@ describe('DefaultPopupComponent', () => {
       popupService.showProjectPopup = new BehaviorSubject<boolean>(false);
       popupService.showFiltersPopup = new BehaviorSubject<boolean>(false);
       popupService.showQuickSearchPopup = new BehaviorSubject<boolean>(false);
+      popupService.showPurchaseListPopup = new BehaviorSubject<boolean>(false);
+      popupService.showIndustrySwitcherPopup = new BehaviorSubject<boolean>(false);
       component.ngOnInit();
       component.popupVisible$.subscribe((value) => {
         expect(value).toBe(true);
@@ -130,10 +138,42 @@ describe('DefaultPopupComponent', () => {
       popupService.showProjectPopup = new BehaviorSubject<boolean>(false);
       popupService.showFiltersPopup = new BehaviorSubject<boolean>(false);
       popupService.showProductPopup = new BehaviorSubject<boolean>(false);
+      popupService.showPurchaseListPopup = new BehaviorSubject<boolean>(false);
+      popupService.showIndustrySwitcherPopup = new BehaviorSubject<boolean>(false);
       component.ngOnInit();
       component.popupVisible$.subscribe((value) => {
         expect(value).toBe(true);
       });
+    });
+
+    it('should call popupVisible$ for purchase list type of popup', () => {
+      popupService.showPurchaseListPopup = new BehaviorSubject<boolean>(true);
+      popupService.showQuickSearchPopup = new BehaviorSubject<boolean>(false);
+      popupService.showInfoPopup = new BehaviorSubject<boolean>(false);
+      popupService.showProjectPopup = new BehaviorSubject<boolean>(false);
+      popupService.showFiltersPopup = new BehaviorSubject<boolean>(false);
+      popupService.showProductPopup = new BehaviorSubject<boolean>(false);
+      popupService.showIndustrySwitcherPopup = new BehaviorSubject<boolean>(false);
+      component.ngOnInit();
+      component.popupVisible$.subscribe((value) => {
+        expect(value).toBe(true);
+      });
+    });
+  });
+
+  it('should call popupVisible$ for industry switcher type of popup', () => {
+    popupService.showIndustrySwitcherPopup = new BehaviorSubject<boolean>(true);
+    popupService.showProjectPopup = new BehaviorSubject<boolean>(false);
+    popupService.showInfoPopup = new BehaviorSubject<boolean>(false);
+    popupService.showFiltersPopup = new BehaviorSubject<boolean>(false);
+    popupService.showProductPopup = new BehaviorSubject<boolean>(false);
+    popupService.showQuickSearchPopup = new BehaviorSubject<boolean>(false);
+    popupService.showPurchaseListPopup = new BehaviorSubject<boolean>(false);
+  
+    component.ngOnInit();
+  
+    component.popupVisible$.subscribe((value) => {
+      expect(value).toBe(true);
     });
   });
 
