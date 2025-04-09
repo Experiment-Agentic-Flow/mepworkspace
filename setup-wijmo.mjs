@@ -6,7 +6,7 @@ const filePath = 'wijmo-license.ts';
 const licenseKey = process.env.bamboo_WIJMO_KEY_SECRET || process.env.WIJMO_LICENSE_KEY || 'NoLicenseDefined';
 
 //Create the license file
-await fs.writeFile(filePath, `export const licenseKey = '${licenseKey}';`);
+await fs.writeFile(filePath, `export const wijmoLicenseKey = '${licenseKey}';`);
 
 // Log if the license was found or not
 if (licenseKey === 'NoLicenseDefined') {
