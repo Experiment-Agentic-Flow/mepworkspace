@@ -32,7 +32,7 @@ import { StateService } from '../../application-services/state.service';
 import { AnnotationGroup, UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
 //import { TakeoffCalculatorService } from '../../services/takeoff-calculator.service';
 import { takeUntil } from 'rxjs/operators';
-import { Pass, PassTable, PassType, PassValue } from "libs/ecui/shared/estimates/feature/src/lib/data/pass";
+import { Pass, PassTable, PassType, PassValue } from '@hcworkspace/ecui/shared/estimates/model';
 import { FormulaEngineService } from "@hcworkspace/ecui/shared/formula-engine/data-access";
 
 export enum TakeoffCalculatorStatus {

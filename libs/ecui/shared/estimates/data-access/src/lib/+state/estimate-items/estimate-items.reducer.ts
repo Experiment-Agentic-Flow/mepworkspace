@@ -1,5 +1,5 @@
 
-import { EstimateItem } from 'libs/ecui/shared/estimates/model/src/lib/models/estimate-item'; // TODO: get the @hcworkspace working
+import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
 import { EstimateError } from '../../models/model';
 import { EstimateItemsAction, EstimateItemsActionTypes } from './estimate-items.actions';
 
@@ -17,7 +17,7 @@ export interface EstimateItemsState {
   item: any;
   error?: EstimateError; // last none error (if any)
   deletedEstimateItemId?: string;
-  selectedEstimateItem: EstimateItem
+  selectedEstimateItem: EstimateItemModel;
 }
 
 export interface EstimateItemsPartialState {
@@ -55,8 +55,8 @@ export function estimateItemsReducer(state: EstimateItemsState = initialEstimate
     }
 
     case EstimateItemsActionTypes.SelectEstimateItem: {
-      let selectedEstimateItem: EstimateItem;
-      selectedEstimateItem = Object.assign({}, action.payload) as EstimateItem;
+      let selectedEstimateItem: EstimateItemModel;
+      selectedEstimateItem = Object.assign({}, action.payload) as EstimateItemModel;
       state = {
         ...state,
         selectedEstimateItem: selectedEstimateItem

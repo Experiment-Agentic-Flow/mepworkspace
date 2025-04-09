@@ -3,7 +3,7 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
 import { EcuiGraphicalTakeoffStateService } from './ecui-graphical-takeoff-state.service';
 
 import { EstimateItemsFacade, EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { EstimateItem } from 'libs/ecui/shared/estimates/model/src/lib/models/estimate-item'; // TODO: get the @hcworkspace working
+import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
 import {
   Annotation,
   AnnotationGroup,
@@ -24,7 +24,7 @@ describe('GraphicalTakeoffStateService', () => {
       get selectedEstimateItem$() {
         return EMPTY;
       },
-      selectEstimateItem(estimateItem: EstimateItem) {},
+      selectEstimateItem(estimateItem: EstimateItemModel) {},
     };
 
     const estimatesFacade = {
