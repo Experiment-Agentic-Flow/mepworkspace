@@ -1,6 +1,6 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { CanvasTool, MODES, ObjectConnection } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { fabric } from 'fabric';
@@ -204,6 +204,7 @@ describe('ArrowLineTool', () => {
           unCount: false,
           notify: false,
           context: null,
+          actionType: ActionType.groupCreated
         });
         done();
       });
@@ -229,6 +230,7 @@ describe('ArrowLineTool', () => {
           unCount: false,
           notify: false,
           context: null,
+          actionType: ActionType.groupCreated
         });
         done();
       });

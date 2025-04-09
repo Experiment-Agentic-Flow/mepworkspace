@@ -159,7 +159,7 @@ export class AnnotationDeleteProcessor {
       objects[0].groupType === AnnotationGroupType.rectangularWorkspace ||
       objects[0].groupType === AnnotationGroupType.polygonWorkspace;
     if (isWorkspace) {
-      this.dataSerializer.updateAndSaveCollidingObjects(objects[0], ActionType.workspaceDeleted);
+      this.dataSerializer.updateAndSaveCollidingObjects(objects[0], ActionType.workspaceDelete);
     }
 
     this.annotationReverter.clearObjectsToRevert();

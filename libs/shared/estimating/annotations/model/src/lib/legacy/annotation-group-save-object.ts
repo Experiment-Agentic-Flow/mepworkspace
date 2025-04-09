@@ -28,7 +28,7 @@ export enum ActionType {
   linkedViewUpdate = 'linkedViewUpdate',
   linkedViewDelete = 'linkedViewDelete',
   setOrder = 'setOrder',
-  workspaceDeleted = 'workspaceDeleted',
+  workspaceDelete = 'workspaceDelete',
   groupCreated = 'groupCreated',
   paste = 'paste',
   lock = 'lock',
