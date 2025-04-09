@@ -7,6 +7,7 @@ import { EMPTY, Subject, of } from 'rxjs';
 import * as AnnotationActions from '../+state/annotations.actions';
 import { AnnotationsFacade } from '../+state/annotations.facade';
 import { AnnotationsApiService } from './annotations-api.service';
+import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 
 describe('AnnotationsApiService', () => {
   let annotationsFacade: AnnotationsFacade;
@@ -384,6 +385,19 @@ describe('AnnotationsApiService', () => {
       annotationsApi.updateAnnotationsScale(drawingId, scaleMultiplier);
 
       expect(updateAnnotationsScaleSpy).toHaveBeenCalledWith(drawingId, scaleMultiplier);
+    });
+  });
+
+  describe('updateLinkedViewAnnotation', () => {
+    it('should update the linked view annotation', () => {
+      const annotationsApi = TestBed.inject(AnnotationsApiService);
+      const updateLinkedViewAnnotationSpy = jest.spyOn(annotationsFacade, 'updateLinkedViewAnnotation');
+      const annotationGroup = { id: '123' } as AnnotationGroup;
+      const viewport = { a: 1, b: 0, c: 0, d: 1, tx: 2, ty: 3 } as TransformMatrix;
+
+      annotationsApi.updateLinkedViewAnnotation(annotationGroup, viewport);
+
+      expect(updateLinkedViewAnnotationSpy).toHaveBeenCalledWith(annotationGroup, viewport);
     });
   });
 });
