@@ -32,6 +32,8 @@ export class TakeoffAuditTrailTypicalDetailGridComponent implements OnInit, OnDe
   wbsTreeActiveNodesDictionary: { [key: string]: WbsNode[] } = {};
   estimateWbsTrees: WorkBreakdownTree[] = [];
   selectedWbsCategoryName: string = '';
+  hasItems = false;
+  
 
   constructor(
     private gridConfig: TakeoffAuditTrailTypicalDetailGridConfig,
@@ -55,6 +57,7 @@ export class TakeoffAuditTrailTypicalDetailGridComponent implements OnInit, OnDe
         if (lineItem?.rowUpdated === false) {
           if (this.dataLoaded === false) {
             const lineItems = [...lineItem.lineItems];
+            this.hasItems = lineItems.length > 0;
             lineItems.sort((a, b) => new Date(b.metadata.createdDate).getTime() - new Date(a.metadata.createdDate).getTime());
 
             this.selectedWbsCategoryName = lineItem.selectedWbsCategoryName;
@@ -127,11 +130,14 @@ export class TakeoffAuditTrailTypicalDetailGridComponent implements OnInit, OnDe
       loadWbsLookUpData: this.loadWbsLookUpData,
     });
     this.gridOptions.onContentReady = (e) => {
-      this.mepGridHelperService.replaceNoDataElement(
-        this.typicalDetailGrid.dxGrid.instance,
-        this.viewContainerRef,
-        this.noItemsTemplate
-      );
+      if (!this.hasItems) {
+        this.gridOptions.height = 300;
+        this.mepGridHelperService.replaceNoDataElement(
+          this.typicalDetailGrid.dxGrid.instance,
+          this.viewContainerRef,
+          this.noItemsTemplate
+        );
+      }
     };
   }
 
