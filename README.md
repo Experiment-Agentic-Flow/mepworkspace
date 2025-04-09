@@ -32,13 +32,14 @@ You can verify the value of the environment variable in the terminal by using th
 ```bash
 node -e "console.log(process.env.DEVEXTREME_LICENSE_KEY)"
 ```
+
 The license key can be found at [DevExpress Download Manager](https://www.devexpress.com/ClientCenter/DownloadManager/) DevExtreme Subscription section. If you don't have a license and you're developing with DevExtreme components, please contact your direct manager to obtain one.
 
 To verify if the validation is successful, you can check the console in DevTools, if the license is not validated or is invalid, a [warning](https://js.devexpress.com/Angular/Documentation/Guide/Common/Licensing/#Validation) will be displayed alongside a orange banner at the top of the page. Note that the banner can be hidden behind the navbar.
 
 ## Wijmo license
 
-For using Wijmo every developer is required to have a license key and validate it using the `config` function in the application entry point. This can be achieved by calling the `validateWijmoLicense` helper function within each corresponding `app.component.ts` file for every application that uses Wijmo components.
+To use Wijmo, each developer must obtain a license key nd validate it using the `config` function in the application entry point. This is accomplished by calling the `validateWijmoLicense` helper function within the `app.component.ts` file of every application which use Wijmo components.
 
 Sample code for adding validation:
 ```ts
@@ -61,8 +62,9 @@ You can verify the value of the environment variable in the terminal by using th
 ```bash
 node -e "console.log(process.env.WIJMO_LICENSE_KEY)"
 ```
-For generating Wijmo license you should  recieve the serial license key can be provided from your manager. After that you should create your account on https://developer.mescius.com/my-account and register the Serial Key. After that you should  add host names("dev-ecui.trimbleplatform.ninja", "stg-ecui.trimbleplatform.ninja") generate distribution key.
-This key will be used on environment.
+
+To generate a Wijmo distribution license key obtain the necessary serial license key from your manager. Then access the Mescius developer portal at https://developer.mescius.com/my-account and create an account with your work email as needed. Generate your designated distribution key by using the host name of the application. The generated distribution key will be used within environment variables for validation.
+
 To verify if the validation is successful, you can check the console in DevTools, if the license is not validated or is invalid, a [warning](https://js.devexpress.com/Angular/Documentation/Guide/Common/Licensing/#Validation) will be displayed alongside a orange banner at the top of the page. Note that the banner can be hidden behind the navbar.
 
 ## Helpful Links
