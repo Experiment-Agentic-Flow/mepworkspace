@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import {
+  ActionType,
   AnnotationGroup,
   AnnotationGroupSaveObject,
   AnnotationGroupType,
@@ -119,9 +120,10 @@ export class SplitWindowDrawingFacade {
       annotationGroup: AnnotationGroup;
       countedCount: number;
       countedLength: number;
-    }
+    },
+    actionType: ActionType
   ) {
-    this.store.dispatch(SplitWindowActions.updateLineItemByChangingAnnotationGroup({ itemIds, annotationDetails }));
+    this.store.dispatch(SplitWindowActions.updateLineItemByChangingAnnotationGroup({ itemIds, annotationDetails, actionType }));
   }
 
   commitTakeoff() {
