@@ -3,7 +3,6 @@ import { select, Store } from '@ngrx/store';
 import { LabEqDbsPartialState } from './labeqdb.reducer';
 import { LabEqDbsQuery } from './labeqdb.selectors';
 import { LoadLabEqDbs, CreateLabEqDb, LabEqDbUpdate, LabEqDbDelete, DuplicateLabEqDb, RestoreLabEqDb, ClearLabEqDbUpdateError, LabEqDbHardDelete, ClearRestoredLabEqDb, ClearDeletedLabEqDb, ClearLabEqDb, ClearDuplicatedLabEqDb, ClearCreatedLabEqDb, ClearUpdatedLabEqDb } from './labeqdb.actions';
-// tslint:disable-next-line: nx-enforce-module-boundaries
 import { LabEqDbDto, LabEqType } from '../models/dto/labeqdbdto';
 import * as LabEqActions from './labeqdb.actions';
 import { LabEqTradeDto } from '../models/dto/labeqtradedto';

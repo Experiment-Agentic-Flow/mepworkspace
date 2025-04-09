@@ -184,6 +184,11 @@ export class RepositoryByKey<T> {
     }
   }
 
+  public last(): T {
+    const all = this.getAll();
+    return all.length ? all[all.length-1] : undefined;
+  }
+
   public filter(test: (element: T) => boolean): T[] {
     return this.getAll().filter(test);
   }
@@ -472,6 +477,11 @@ export class RepositoryByKeys<T extends object> {
           enumerator(element);
       }
     }
+  }
+
+  public last(): T {
+    const all = this.getAll();
+    return all.length ? all[all.length-1] : undefined;
   }
 
   public filter(test: (element: T) => boolean): T[] {

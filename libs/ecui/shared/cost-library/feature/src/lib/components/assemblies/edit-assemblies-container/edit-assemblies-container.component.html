@@ -12,8 +12,7 @@
             buttonText="{{ tl('costLibrary.createAssembly.addMemberButtonText') }}"
             [columnInfos]="membersColumnInfos"
             [rowCollection]="assemblyMembers"
-            buttonType="Dropdown"
-            [addOptions]="memberTypeTextMap"
+            buttonType="Primary"
             [isDisableButton]="isDisableButton || isVariableAddDisabled"
             (newEntryEvent)="addNewAssemblyMember($event)"
             (rowClick)="onMemberRowClick($event)"
@@ -76,11 +75,7 @@
             <div class="row h-100 scroll-box" style="margin: 16px 0px 0px 16px;">
               <div class="col" style="padding-bottom: 16px">
                 <div
-                  *ngIf="
-                    (selectedWbsHierarchies && selectedWbsHierarchies.length) ||
-                      (selectedFlatWbsTypes && selectedFlatWbsTypes.length);
-                    else noWbs
-                  "
+                  *ngIf="selectedWbsHierarchies?.length || selectedFlatWbsTypes?.length; else noWbs"
                   id="{{ id }}-wbs"
                   (click)="collapseWbsLists()"
                 >
@@ -261,3 +256,23 @@
     [isBubbleErrorToolTip]="true"
   ></bs-confirm-modal>
 </div>
+
+<twineworkspace-bs-component-modal
+    #addMemberBrowserPopup
+    id="add-item-estimate-modal"
+    backgroundColor="#F3F3F7"
+    [class]="['h-100', 'p-4']"
+    [style]="{ width: '80%', left: '10%' }"
+  >
+    <twineworkspace-add-estimate-item
+      #addMemberBrowser
+      *ngIf="showingAddMemberBrowserPopup"
+      id="add-item-estimate"
+      [attributeWbsTypeIds]="attributeWbsTypeIds"
+      [singleSelectFromItemsOnly]="true"
+      [singleSelectOnlyTitle]="chooseItemDialogLabel"
+      [libraryId]="library.id"
+      (okClicked)="closeAddMemberBrowserPopup($event, true)"
+      (cancelClicked)="closeAddMemberBrowserPopup($event, false)"
+    ></twineworkspace-add-estimate-item>
+  </twineworkspace-bs-component-modal>

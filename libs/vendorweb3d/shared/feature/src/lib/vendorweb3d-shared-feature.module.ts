@@ -58,6 +58,14 @@ import {
 import { HomeBreadcrumbComponent } from './components/home-breadcrumb/home-breadcrumb.component';
 import { SkeletonImageLoaderComponent } from './components/skeleton-image-loader/skeleton-image-loader.component';
 import { NavbarIconComponent } from './components/navbar-icon/navbar-icon.component';
+import { ConfirmDownloadPopupComponent } from './components/confirm-download-popup/confirm-download-popup.component';
+import { 
+  ConfirmDownloadPopupActionsComponent
+ } from './components/confirm-download-popup/confirm-download-popup-actions/confirm-download-popup-actions.component';
+import { 
+  ConfirmDownloadPopupTitleComponent
+ } from './components/confirm-download-popup/confirm-download-popup-title/confirm-download-popup-title.component';
+import { AltchaStatusComponent } from './components/altcha-status/altcha-status.component';
 
 @NgModule({
   imports: [
@@ -115,6 +123,10 @@ import { NavbarIconComponent } from './components/navbar-icon/navbar-icon.compon
     HomeBreadcrumbComponent,
     SkeletonImageLoaderComponent,
     NavbarIconComponent,
+    ConfirmDownloadPopupComponent,
+    ConfirmDownloadPopupActionsComponent,
+    ConfirmDownloadPopupTitleComponent,
+    AltchaStatusComponent
   ],
   exports: [
     ProductTileComponent,
@@ -135,6 +147,8 @@ import { NavbarIconComponent } from './components/navbar-icon/navbar-icon.compon
     SkeletonImageLoaderComponent,
     NavbarIconComponent,
     ToastComponent,
+    ConfirmDownloadPopupComponent,
+    AltchaStatusComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

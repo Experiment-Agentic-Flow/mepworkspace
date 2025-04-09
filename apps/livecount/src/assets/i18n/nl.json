@@ -28,9 +28,6 @@
     "continue": "Doorgaan"
   },
   "error": {
-    "errorPageTitle": "Oeps! Er is iets fout gegaan.",
-    "errorPageCardMessage": "Er was een fout bij uw sessie. Meld u af en meld u opnieuw aan om uw calculatie voort te zetten. Het spijt ons zeer voor het ongemak!",
-    "errorPageButtonText": "Uitloggen",
     "setJobErrorTitle": "Job kan niet worden geopend",
     "setJobErrorMessage": "Deze job bestaat mogelijk niet in LiveCount, of u hebt geen toestemming om deze job te openen. Maak een nieuwe calculatie die is gelinkt aan LiveCount, of neem contact op met de calculator die de job heeft aangemaakt om u toegang te verlenen. Onze excuses voor het ongemak!"
   },
@@ -105,6 +102,7 @@
       "polygonWorkspace": "Veelhoekige werkruimte",
       "highlighter": "Markeerstift",
       "freeHandHighlighter": "Vrije hand markeerstift",
+      "pen": "Pen",
       "linkedView": "Gelinkte weergave",
       "count": "Aantal",
       "length": "Lengte",

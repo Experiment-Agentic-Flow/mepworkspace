@@ -110,7 +110,6 @@ describe('SortingColumnHeaderComponent', () => {
     component.columnHeadersLogic.addSort('name', DataType.String);
     expect(component.columnHeadersLogic.rows).toEqual([]);
     
-    // tslint:disable-next-line: arrow-return-shorthand
     component.columnHeadersLogic.comparer = (ow1: object, row2: object, fieldName: string, dataType: DataType)=>{ return 1;}
     component.columnHeadersLogic.rows = [...rows];
     component.columnHeadersLogic.sortRows();
@@ -119,7 +118,6 @@ describe('SortingColumnHeaderComponent', () => {
   });
 
   it('sort Rows else case',()=>{
-     // tslint:disable-next-line: arrow-return-shorthand
      component.columnHeadersLogic.comparer = (ow1: object, row2: object, fieldName: string, dataType: DataType)=>{ return 0;}
      component.columnHeadersLogic.rows = [];
      component.columnHeadersLogic.rows = [...rows];
@@ -142,7 +140,7 @@ describe('SortingColumnHeaderComponent', () => {
     expect(component.showSortArrow).toBeTruthy();
     
     component.onSortBy = new EventEmitter();
-    const spy = spyOn(component.onSortBy, 'emit').and.callThrough();
+    const spy = jest.spyOn(component.onSortBy, 'emit');
     component.onClick(new MouseEvent("click"));
     expect(spy).toHaveBeenCalled();
   });
@@ -153,7 +151,7 @@ describe('SortingColumnHeaderComponent', () => {
 
     component.id = '1';
     component.onFocusEvent = new EventEmitter();
-    const spy = spyOn(component.onFocusEvent, 'emit').and.callThrough();
+    const spy = jest.spyOn(component.onFocusEvent, 'emit');
     component.onFocus();
     expect(spy).toHaveBeenCalled();
 
@@ -162,7 +160,7 @@ describe('SortingColumnHeaderComponent', () => {
     component.onFocusOut();
 
     component.onFocusOutEvent = new EventEmitter();
-    const spy1 = spyOn(component.onFocusOutEvent, 'emit').and.callThrough();
+    const spy1 = jest.spyOn(component.onFocusOutEvent, 'emit');
     component.onFocusOut();
     expect(spy1).toHaveBeenCalled();
   });

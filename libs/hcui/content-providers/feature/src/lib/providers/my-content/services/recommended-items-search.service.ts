@@ -1,11 +1,11 @@
 import { Injectable, Inject, OnDestroy } from '@angular/core';
 import { Observable, Subject, map, takeUntil } from 'rxjs';
 import { AnnotationViewModel } from '../models/annotation-view.model';
-import { StateService } from '../../../application-services/state.service';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { HttpClient } from '@angular/common/http';
 import { RecommendedItemViewModel } from '../models/recommended-item.model';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 
 @Injectable({
   providedIn: 'root',
@@ -15,12 +15,12 @@ export class RecommendedItemsSearchService implements OnDestroy {
 
   constructor(
     @Inject(ESTIMATE_LINE_ITEM_BASE_URI) private estimateLineItemBaseURI,
-    private stateService: StateService,
     private httpClient: HttpClient,
+    private annotationsApi: AnnotationsApi,
     ) {}
 
   getAnnotationSourceNames(): Observable<AnnotationViewModel[]> {
-    return this.stateService.annotationGroups$.pipe(takeUntil(this.destroyed$),
+    return this.annotationsApi.annotationGroups$.pipe(takeUntil(this.destroyed$),
       map((annotationGroups) => {
         const results = [];
         annotationGroups.forEach(annotationGroup => {

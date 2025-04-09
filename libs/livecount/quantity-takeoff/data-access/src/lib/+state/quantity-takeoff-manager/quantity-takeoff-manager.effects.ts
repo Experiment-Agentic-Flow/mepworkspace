@@ -72,34 +72,6 @@ export class QuantityTakeoffManagerEffects {
     )
   );
 
-  updateItemType$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(QuantityTakeoffManagerAction.updateItemType),
-      switchMap((action) => {
-        return this.quantityTakeoffService
-          .fetchNonApplicableQuantityTakeoffIdsByItemType(action.updateItemTypeRequest)
-          .pipe(
-            map((quantityTakeoffIds) => {
-              return QuantityTakeoffManagerAction.setQuantityTakeoffIdsForDeletion({ quantityTakeoffIds: quantityTakeoffIds });
-            })
-          );
-      })
-    )
-  );
-
-  loadColumnOptions$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(QuantityTakeoffManagerAction.loadColumnOptions),
-      switchMap((_action) => {
-        return this.quantityTakeoffService.loadColumnOptions(_action.estimateId).pipe(
-          map((columnOptions) => {
-            return QuantityTakeoffManagerAction.columnOptionsLoaded({ columnOptions });
-          })
-        );
-      })
-    )
-  );
-
   drawingSelected$ = createEffect(() =>
     this.actions$.pipe(
       ofType(DrawingsEvents.drawingSelected),

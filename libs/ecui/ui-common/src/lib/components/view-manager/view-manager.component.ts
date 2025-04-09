@@ -14,18 +14,18 @@ import $ from 'jquery';
 import { takeUntil, filter } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 
-import { ViewInfoKeys, ViewInfoType, ViewInfo, ViewOperationData, ViewInfoOperations } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info';
+import { ViewInfoKeys, ViewInfoType, ViewInfo, ViewOperationData, ViewInfoOperations } from '../../view/view-info';
 import {
   BaseDropdown,
   DropdownItem,
   BsBaseItem
-} from 'libs/ecui/ui-common/src/lib/components/bs-dropdown/base-dropdown/base-dropdown';
-import { SearchComponent } from 'libs/ecui/ui-common/src/lib/components/search/search.component';
-import { MoreKeys } from 'libs/ecui/ui-common/src/lib/components/more-menu/more-menu.component';
-import { KeyboardEventKey } from 'libs/ecui/ui-common/src/lib/components/common/keyboard';
+} from '../../components/bs-dropdown/base-dropdown/base-dropdown';
+import { SearchComponent } from '../../components/search/search.component';
+import { MoreKeys } from '../../components/more-menu/more-menu.component';
+import { KeyboardEventKey } from '../../components/common/keyboard';
 import { FieldUtils } from '@hcworkspace/ecui/utils-common';
 import { StateService } from '../../application-services/state.service';
-import { UserAppDataViewModel, UserDataModelValue } from 'libs/ecui/shared/components/src/models/user-app-data-model';
+import { UserAppDataViewModel, UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 
 export class ViewSection {
   viewType: ViewInfoType;
@@ -46,7 +46,6 @@ export class ViewItem extends BsBaseItem {
 }
 
 @Component({
-  // tslint:disable-next-line: component-selector
   selector: 'view-manager',
   templateUrl: './view-manager.component.html',
   styleUrls: [
@@ -70,7 +69,6 @@ export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDest
   get visibleSubItems() {
     return this.subMenuItems.filter(i => i.visible);
   }
-  // tslint:disable-next-line: no-output-on-prefix
   @Output() onSubItem = new EventEmitter<string>();
   @Output() promptSave = new EventEmitter<string>();
 
@@ -621,7 +619,6 @@ export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDest
               document.getElementById('manage-view').focus();
             } else {
               if (i < dropdown.children.length) {
-                // tslint:disable-next-line: deprecation
                 const index = event.key === KeyboardEventKey.ArrowDown ? i + 1 : i - 1;
                 const element = dropdownListElements[index] as HTMLElement;
                 if (

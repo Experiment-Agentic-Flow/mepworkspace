@@ -5,8 +5,10 @@ import { GroupSortRowComponent } from '../group-sort-row/group-sort-row.componen
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { EditingViewSortInfo } from '../group-sort-model';
 import { DataType } from '@hcworkspace/ecui/utils-common-model';
-import { UiCommonModule, FieldListDropdownComponent, TextInputComponent, ViewSortInfo, GroupMode } from '@hcworkspace/ecui/ui-common';
-import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
+import { UiCommonModule } from '../../../ui-common.module';
+import { FieldListDropdownComponent } from '../../field-list-dropdown/field-list-dropdown.component';
+import { TextInputComponent } from '../../textinput/textinput.component';
+import { GroupMode, ViewSortInfo } from '../../../view/view-info';
 
 // Todo Later
 describe('GroupSortPanelComponent', () => {
@@ -63,7 +65,7 @@ describe('GroupSortPanelComponent', () => {
     component.selectedViewId = "Takeoff View"
     const sortInfo = new EditingViewSortInfo();
     sortInfo.id = "2";
-    sortInfo.viewSortInfo = new ViewSortInfo(EstimateItem.typeId, component.selectedViewId, "description", DataType.String, GroupMode.HeadTotals);
+    sortInfo.viewSortInfo = new ViewSortInfo("DummyTypeId", component.selectedViewId, "description", DataType.String, GroupMode.HeadTotals);
     sortInfo.viewSortInfo.fieldDisplayName = "Code";
     component.allEditingViewSortInfo = [sortInfo];
     component.addNewSortRow();
@@ -83,8 +85,8 @@ describe('GroupSortPanelComponent', () => {
     sortInfo.id = undefined;
     sortInfo.fieldComboBox = new FieldListDropdownComponent();
     sortInfo.fieldComboBox.fieldListButton = { input: { nativeElement: document.createElement('div') } } as TextInputComponent;
-    const fromViewSortInfo = spyOn(EditingViewSortInfo, 'fromViewSortInfo');
-    fromViewSortInfo.and.returnValue(sortInfo as any);
+    const fromViewSortInfo = jest.spyOn(EditingViewSortInfo, 'fromViewSortInfo');
+    fromViewSortInfo.mockReturnValue(sortInfo as any);
     component.addNewSortRow();
     expect(component.allEditingViewSortInfo.length).toBe(1);
   });
@@ -95,8 +97,8 @@ describe('GroupSortPanelComponent', () => {
     const newSort = sortInfo;
     newSort.id = undefined;
     newSort.divSortGroupRow = document.createElement('div');
-    const fromSortVM = spyOn(EditingViewSortInfo, 'fromViewSortInfo');
-    fromSortVM.and.returnValue(newSort as any);
+    const fromSortVM = jest.spyOn(EditingViewSortInfo, 'fromViewSortInfo');
+    fromSortVM.mockReturnValue(newSort as any);
     component.addNewSortRow();
     expect(component.allEditingViewSortInfo.length).toBe(1);
   });
@@ -105,7 +107,7 @@ describe('GroupSortPanelComponent', () => {
     component.selectedViewId = "Takeoff View"
     const sortInfo = new EditingViewSortInfo();
     sortInfo.id = "2";
-    sortInfo.viewSortInfo = new ViewSortInfo(EstimateItem.typeId, component.selectedViewId, "description", DataType.String, GroupMode.HeadTotals);
+    sortInfo.viewSortInfo = new ViewSortInfo("DummyTypeId1", component.selectedViewId, "description", DataType.String, GroupMode.HeadTotals);
     sortInfo.viewSortInfo.fieldDisplayName = "Code";
     component.allEditingViewSortInfo = [sortInfo];
     component.updateSortRow(component.allEditingViewSortInfo[0]);
@@ -113,7 +115,7 @@ describe('GroupSortPanelComponent', () => {
 
     const sortData = new EditingViewSortInfo();
     sortData.id = "3";
-    sortData.viewSortInfo = new ViewSortInfo(EstimateItem.typeId, component.selectedViewId, "description", DataType.String, GroupMode.HeadTotals);
+    sortData.viewSortInfo = new ViewSortInfo("DummyTypeId2", component.selectedViewId, "description", DataType.String, GroupMode.HeadTotals);
     sortData.viewSortInfo.fieldDisplayName = "Takeoff Quantity";
     component.updateSortRow(sortData);
     expect(component.allEditingViewSortInfo.length).toBe(1);

@@ -42,7 +42,7 @@ describe('CustomStoreProviderService', () => {
         listItemFacade.itemCreated = jest.fn();
 
         const customStoreProviderService = TestBed.inject(CustomStoreProviderService);
-        const store = customStoreProviderService.createCustomStore(() => '');
+        const store = customStoreProviderService.createCustomStore(signal(''));
         const newItem = { description: 'item', source: 'source', sourceIdentifier: 'source-identifier' };
         store.insert({ ...newItem });
 
@@ -65,7 +65,7 @@ describe('CustomStoreProviderService', () => {
         listItemFacade.itemCreatedFailure$ = new Subject();
 
         const subject = TestBed.inject(CustomStoreProviderService);
-        const customStore = subject.createCustomStore(() => '');
+        const customStore = subject.createCustomStore(signal(''));
 
         // Act
         const result = customStore.insert({} as any);
@@ -94,7 +94,7 @@ describe('CustomStoreProviderService', () => {
         listItemFacade.itemCreatedFailure$ = itemCreatedFailureSubject.asObservable();
 
         const subject = TestBed.inject(CustomStoreProviderService);
-        const store = subject.createCustomStore(() => '');
+        const store = subject.createCustomStore(signal(''));
 
         // Act
         const result = store.insert(newItem);
@@ -120,7 +120,7 @@ describe('CustomStoreProviderService', () => {
         listItemFacade.itemCreatedFailure$ = itemCreatedFailureSubject.asObservable();
 
         const subject = TestBed.inject(CustomStoreProviderService);
-        const store = subject.createCustomStore(() => '');
+        const store = subject.createCustomStore(signal(''));
 
         await store.insert({});
 
@@ -135,21 +135,10 @@ describe('CustomStoreProviderService', () => {
         listItemFacade.loadListItems = jest.fn();
 
         const customStoreProviderService = TestBed.inject(CustomStoreProviderService);
-        const store = customStoreProviderService.createCustomStore(() => 'test');
+        const store = customStoreProviderService.createCustomStore(signal('test'));
         store.load({});
 
-        expect(listItemFacade.loadListItems).toHaveBeenCalledWith('test', undefined);
-      });
-
-      it('should request to load the items with an order by property', () => {
-        const listItemFacade = TestBed.inject(ContentListItemFacade);
-        listItemFacade.loadListItems = jest.fn();
-
-        const customStoreProviderService = TestBed.inject(CustomStoreProviderService);
-        const store = customStoreProviderService.createCustomStore(() => 'test', 'order-by');
-        store.load({});
-
-        expect(listItemFacade.loadListItems).toHaveBeenCalledWith('test', 'order-by');
+        expect(listItemFacade.loadListItems).toHaveBeenCalledWith('test');
       });
 
       it('should request to load the sanitized items', () => {
@@ -160,7 +149,7 @@ describe('CustomStoreProviderService', () => {
         contextFacade.isSanitizedContentShown = signal(true);
 
         const customStoreProviderService = TestBed.inject(CustomStoreProviderService);
-        const store = customStoreProviderService.createCustomStore(() => 'test');
+        const store = customStoreProviderService.createCustomStore(signal('test'));
         store.load({});
 
         expect(contextFacade.showSanitizedContent).toHaveBeenCalled();
@@ -186,7 +175,7 @@ describe('CustomStoreProviderService', () => {
         listItemFacade.itemsLoadedFailure$ = new Subject();
 
         const subject = TestBed.inject(CustomStoreProviderService);
-        const customStore = subject.createCustomStore(() => '');
+        const customStore = subject.createCustomStore(signal(''));
 
         // Act
         const result = customStore.load({} as any);
@@ -208,7 +197,7 @@ describe('CustomStoreProviderService', () => {
         listItemFacade.itemsLoadedFailure$ = itemsLoadedFailureSubject.asObservable();
 
         const subject = TestBed.inject(CustomStoreProviderService);
-        const store = subject.createCustomStore(() => 'list-id');
+        const store = subject.createCustomStore(signal('list-id'));
 
         // Act
         const result = store.load({});
@@ -228,7 +217,7 @@ describe('CustomStoreProviderService', () => {
         listItemFacade.itemsLoadedFailure$ = itemsLoadedFailureSubject.asObservable();
 
         const subject = TestBed.inject(CustomStoreProviderService);
-        const store = subject.createCustomStore(() => '');
+        const store = subject.createCustomStore(signal(''));
 
         await store.load({});
 
@@ -244,7 +233,7 @@ describe('CustomStoreProviderService', () => {
         listItemFacade.itemsLoadedSuccess$ = of([{ id: 'item-id', listId: 'list-id' }] as ContentListItem[]);
 
         const customStoreProviderService = TestBed.inject(CustomStoreProviderService);
-        const store = customStoreProviderService.createCustomStore(() => '');
+        const store = customStoreProviderService.createCustomStore(signal(''));
         const updated = { description: 'description' };
         store.load();
         store.update('item-id', { ...updated });
@@ -261,7 +250,7 @@ describe('CustomStoreProviderService', () => {
         listItemFacade.itemUpdatedFailure$ = new Subject();
 
         const subject = TestBed.inject(CustomStoreProviderService);
-        const customStore = subject.createCustomStore(() => '');
+        const customStore = subject.createCustomStore(signal(''));
         customStore.load();
 
         // Act
@@ -285,7 +274,7 @@ describe('CustomStoreProviderService', () => {
         listItemFacade.itemsLoadedSuccess$ = of([{ id: 'item-id', listId: 'list-id' }] as ContentListItem[]);
 
         const subject = TestBed.inject(CustomStoreProviderService);
-        const store = subject.createCustomStore(() => '');
+        const store = subject.createCustomStore(signal(''));
         store.load();
 
         // Act
@@ -313,7 +302,7 @@ describe('CustomStoreProviderService', () => {
         listItemFacade.itemUpdatedFailure$ = itemUpdatedFailureSubject.asObservable();
 
         const subject = TestBed.inject(CustomStoreProviderService);
-        const store = subject.createCustomStore(() => '');
+        const store = subject.createCustomStore(signal(''));
 
         await store.update('', {});
 
@@ -329,7 +318,7 @@ describe('CustomStoreProviderService', () => {
         listItemFacade.itemDeleted = jest.fn();
 
         const customStoreProviderService = TestBed.inject(CustomStoreProviderService);
-        const store = customStoreProviderService.createCustomStore(() => 'list-id');
+        const store = customStoreProviderService.createCustomStore(signal('list-id'));
         store.load();
         store.remove('item-id');
 
@@ -345,7 +334,7 @@ describe('CustomStoreProviderService', () => {
         listItemFacade.itemDeletedFailure$ = new Subject();
 
         const subject = TestBed.inject(CustomStoreProviderService);
-        const customStore = subject.createCustomStore(() => 'list-id');
+        const customStore = subject.createCustomStore(signal('list-id'));
         customStore.load();
 
         // Act
@@ -369,7 +358,7 @@ describe('CustomStoreProviderService', () => {
         listItemFacade.itemDeletedFailure$ = itemDeletedFailureSubject.asObservable();
 
         const subject = TestBed.inject(CustomStoreProviderService);
-        const store = subject.createCustomStore(() => 'list-id');
+        const store = subject.createCustomStore(signal('list-id'));
         store.load();
 
         // Act
@@ -397,7 +386,7 @@ describe('CustomStoreProviderService', () => {
         listItemFacade.itemDeletedFailure$ = itemDeletedFailureSubject.asObservable();
 
         const subject = TestBed.inject(CustomStoreProviderService);
-        const store = subject.createCustomStore(() => '');
+        const store = subject.createCustomStore(signal(''));
 
         await store.remove('');
 

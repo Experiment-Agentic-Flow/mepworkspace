@@ -1,40 +1,11 @@
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
-import { NgModule } from '@angular/core';
+import { NgModule, signal } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
-import { AppComponent } from './app.component';
-import { EffectsModule } from '@ngrx/effects';
-import { StoreRouterConnectingModule } from '@ngrx/router-store';
-import { StoreModule } from '@ngrx/store';
-import { StoreDevtoolsModule } from '@ngrx/store-devtools';
-import { metaReducers, reducers } from './+state/app.reducer';
-import { AppRoutingModule } from './app-routing.module';
-import { StateService as EcuiUiCommonStateServiceInterface, UiCommonModule } from '@hcworkspace/ecui/ui-common';
-import { FeatureToggleModule } from 'ngx-feature-toggle';
-import { TwineLocComponent } from './TwineLocComponent';
-import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
-
-import { TranslocoModule, TranslocoService, getBrowserCultureLang, provideTransloco } from '@ngneat/transloco';
-import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
-import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
-
-import { WjGridModule } from '@mescius/wijmo.angular2.grid';
-import { WjInputModule } from '@mescius/wijmo.angular2.input';
-
-import * as wijmo from '@mescius/wijmo';
-import { FormulasModule } from '@hcworkspace/ecui/shared/formulas/feature';
-import { SharedProjectsDataAccessModule } from '@hcworkspace/ecui/shared/projects/data-access';
-import { SharedProjectsFeatureModule } from '@hcworkspace/ecui/shared/projects/feature';
-import { SharedUnitsFeatureModule } from '@hcworkspace/ecui/shared/units/feature';
-import { SharedWorkBreakdownStructuresDataAccessModule } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { SharedWorkBreakdownStructuresFeatureModule } from 'libs/ecui/shared/work-breakdown-structures/feature/src/lib/shared-work-breakdown-structures-feature.module';
-import { environment } from '../environments/environment';
-import { AccessForbiddenComponent } from './components/access-forbidden/access-forbidden.component';
-import { costLibraryConfig } from './module-configs/cost-library.config';
-import { laborEquipDatabasesConfig } from './module-configs/labor-equip-databases.config';
-import { mepAuthConfig } from './module-configs/mepAuthConfig';
-import { projectConfig } from './module-configs/project.config';
-import { unitConfig } from './module-configs/unit.config';
-import { workBreakdownStructuresConfig } from './module-configs/workBreakdownStructuresConfig';
+import {
+  EcuiGraphicalTakeoffFeatureModule,
+  StateService as GraphicalTakeoffStateServiceInterface,
+} from '@hcworkspace/ecui/graphical-takeoff/feature';
+import { TwineSharedComponentsModule } from '@hcworkspace/ecui/shared/components';
 import { SharedCostLibraryDataAccessModule } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import {
   StateService as EcuiSharedCostLibraryStateServiceInterface,
@@ -50,9 +21,19 @@ import {
 import { SharedFormulaEngineDataAccessModule } from '@hcworkspace/ecui/shared/formula-engine/data-access';
 import { SharedFormulaEngineFeatureModule } from '@hcworkspace/ecui/shared/formula-engine/feature';
 import { SharedFormulasDataAccessModule } from '@hcworkspace/ecui/shared/formulas/data-access';
+import { FormulasModule } from '@hcworkspace/ecui/shared/formulas/feature';
 import { SharedLabEqDbDataAccessModule } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
 import { SharedLabEqDbFeatureModule } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
+import { SharedProjectsDataAccessModule } from '@hcworkspace/ecui/shared/projects/data-access';
+import { SharedProjectsFeatureModule } from '@hcworkspace/ecui/shared/projects/feature';
+import {
+  EcuiSharedTakeoffCalculatorFeatureModule,
+  StateService as EcuiSharedTakeoffCalculatorStateServiceInterface,
+} from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
 import { SharedUnitsDataAccessModule } from '@hcworkspace/ecui/shared/units/data-access';
+import { SharedUnitsFeatureModule } from '@hcworkspace/ecui/shared/units/feature';
+import { SharedWorkBreakdownStructuresDataAccessModule } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { StateService as EcuiUiCommonStateServiceInterface, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import {
   StateService as EcuiUtilsCommonStateServiceInterface,
   UtilsCommonModule,
@@ -63,43 +44,15 @@ import {
   SharedMepAuthenticateDataAccessModule,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
 import {
-  SharedApplicationLoginOrchestrationDataAccessModule,
-  StateService as SharedLoginOrchestrationStateServiceInterface,
-} from '@hcworkspace/shared/application/login-orchestration/data-access';
-import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
-import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
-import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
-import {
-  SharedTermsOfServiceDataAccessModule,
-  StateService as TermsStateServiceInterface,
-} from '@hcworkspace/shared/platform/terms-of-service/data-access';
-import { BnNgIdleService } from 'bn-ng-idle';
-import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
-import { OrchestrationEffects } from './+state/orchestration.effects';
-import { estimatesConfig } from './module-configs/estimates.config';
-import { featureFlagsConfig } from './module-configs/feature-flags.config';
-import { formulaEngineConfig } from './module-configs/formula-engine.config';
-import { loggerConfig } from './module-configs/logger.config';
-import { mepLicenseConfig } from './module-configs/mep-license.config';
-import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
-import { TermsStateService } from './module-services/terms-state.service';
-import {
-  EcuiGraphicalTakeoffFeatureModule,
-  StateService as GraphicalTakeoffStateServiceInterface,
-} from '@hcworkspace/ecui/graphical-takeoff/feature';
-import {
-  StateService as EcuiSharedComponentsStateServiceInterface,
-  TwineSharedComponentsModule,
-} from '@hcworkspace/ecui/shared/components';
-import {
-  EcuiSharedTakeoffCalculatorFeatureModule,
-  StateService as EcuiSharedTakeoffCalculatorStateServiceInterface,
-} from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
-import {
   ApplicationSettingsFacade,
+  SharedApplicationSettingsDataAccessModule,
   WindowToken,
   windowProvider,
 } from '@hcworkspace/shared/application-settings/data-access';
+import {
+  SharedApplicationLoginOrchestrationDataAccessModule,
+  StateService as SharedLoginOrchestrationStateServiceInterface,
+} from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { SharedApplicationNavigationDataAccessModule } from '@hcworkspace/shared/application/navigation/data-access';
 import {
   NAVIGATION_STATE_SERVICE,
@@ -131,45 +84,84 @@ import {
   SharedViewsDataAccessModule,
   ViewsStateService as ViewsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/estimating/drawing-views/data-access';
-import {
-  StateService as DrawingsDataAccessStateServiceInterface,
-  SharedDrawingsDataAccessModule,
-} from '@hcworkspace/shared/estimating/drawings/data-access';
+import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
   SharedDrawingsFeatureModule,
   StateService as SharedDrawingsStateServiceInterface,
 } from '@hcworkspace/shared/estimating/drawings/feature';
+import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { EstimatesApiService } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { StateService as SharedGraphicalTakeoffMainFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
-import { StateService as GraphicalTakeoffSettingsStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-feature';
+import { provideSharedGraphicalTakeoffConfig } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
-import { SharedLegacyLoggerModule } from '@hcworkspace/shared/legacy/logger';
+import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/gainsight/util';
 import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/platform/logrocket/data-access';
+import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
+import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
 import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-access';
+import {
+  SharedTermsOfServiceDataAccessModule,
+  StateService as TermsStateServiceInterface,
+} from '@hcworkspace/shared/platform/terms-of-service/data-access';
 import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-service/tokens';
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
+import { LOGGER_CONFIG } from '@hcworkspace/shared/utilities/logger';
+import * as wijmo from '@mescius/wijmo';
+import { WjGridModule } from '@mescius/wijmo.angular2.grid';
+import { WjInputModule } from '@mescius/wijmo.angular2.input';
+import { TranslocoModule, TranslocoService, getBrowserCultureLang, provideTransloco } from '@ngneat/transloco';
+import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
+import { EffectsModule } from '@ngrx/effects';
+import { StoreRouterConnectingModule } from '@ngrx/router-store';
+import { StoreModule } from '@ngrx/store';
+import { StoreDevtoolsModule } from '@ngrx/store-devtools';
+import { BnNgIdleService } from 'bn-ng-idle';
 import { SharedKeyQuantityTypesFeatureModule } from 'libs/ecui/shared/keyquantitytypes/feature/src/lib/shared-keyquantitytypes-feature.module';
+import { SharedWorkBreakdownStructuresFeatureModule } from 'libs/ecui/shared/work-breakdown-structures/feature/src/lib/shared-work-breakdown-structures-feature.module';
+import LogRocket from 'logrocket';
+import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { MultiWindowModule, WindowSaveStrategy } from 'ngx-multi-window';
+import { environment } from '../environments/environment';
+import { metaReducers, reducers } from './+state/app.reducer';
+import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
+import { OrchestrationEffects } from './+state/orchestration.effects';
+import { TwineLocComponent } from './TwineLocComponent';
 import { AppEndpointModule } from './app-endpoint.module';
+import { AppRoutingModule } from './app-routing.module';
+import { AppComponent } from './app.component';
+import { AccessForbiddenComponent } from './components/access-forbidden/access-forbidden.component';
 import { annotationsConfig } from './module-configs/annotations.config';
+import { applicationSettingsConfig } from './module-configs/application-settings.config';
+import { costLibraryConfig } from './module-configs/cost-library.config';
+import { estimatesConfig } from './module-configs/estimates.config';
+import { featureFlagsConfig } from './module-configs/feature-flags.config';
+import { formulaEngineConfig } from './module-configs/formula-engine.config';
+import { laborEquipDatabasesConfig } from './module-configs/labor-equip-databases.config';
 import { layersConfig } from './module-configs/layers.config';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
+import { mepLicenseConfig } from './module-configs/mep-license.config';
+import { mepAuthConfig } from './module-configs/mepAuthConfig';
+import { mepFeatureConfig } from './module-configs/mepFeatureConfig';
+import { projectConfig } from './module-configs/project.config';
 import { scalesConfig } from './module-configs/scales.config';
+import { sharedEstimatingDrawingsConfig } from './module-configs/shared-estimating-drawings.config';
+import { unitConfig } from './module-configs/unit.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
-import { applicationSettingsConfig } from './module-configs/application-settings.config';
-import { DrawingsDataAccessStateService } from './module-services/drawings-data-access-state.service';
+import { workBreakdownStructuresConfig } from './module-configs/workBreakdownStructuresConfig';
 import { EcuiGraphicalTakeoffStateService } from './module-services/ecui-graphical-takeoff-state.service';
-import { EcuiSharedComponentsStateService } from './module-services/ecui-shared-components-state.service';
 import { EcuiSharedCostLibraryStateService } from './module-services/ecui-shared-cost-library-state.service';
 import { EcuiSharedEstimatesStateService } from './module-services/ecui-shared-estimates-state.service';
 import { EcuiSharedTakeoffCalculatorStateService } from './module-services/ecui-shared-takeoff-calculator-state.service';
 import { EcuiUiCommonStateService } from './module-services/ecui-shared-ui-common-state.service';
 import { EcuiUtilsCommonStateService } from './module-services/ecui-shared-utils-common-state.service';
 import { LayersStateApiService } from './module-services/layers-state.service';
+import { LoginOrchestrationStateService } from './module-services/login-ochestration-state.service';
 import { NavigationStateService } from './module-services/navigation-state.service';
 import { SharedAnnotationsDataAccessStateService } from './module-services/shared-annotations-data-access-state.service';
 import { SharedAnnotationStateService } from './module-services/shared-annotations-state.service';
@@ -179,14 +171,12 @@ import { SharedDrawingsStateService } from './module-services/shared-drawings-st
 import { SharedEstimatingGraphicalTakeoffDataAccessStateService } from './module-services/shared-estimating-graphical-takeoff-data-access-state.service';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-feature-state.service';
 import { SharedEstimatingGraphicalTakeoffMainFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-main-feature-state.service';
-import { SharedGraphicalTakeoffSettingsStateService } from './module-services/shared-graphical-takeoff-settings-state.service';
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
 import { SharedScalesStateService } from './module-services/shared-scales-state.service';
 import { SharedStylesFeatureStateService } from './module-services/shared-styles-feature-state.service';
+import { TermsStateService } from './module-services/terms-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { EstimatesApiService } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
+import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
@@ -194,8 +184,6 @@ const env = browserWindow['__environment'] || {};
 @NgModule({
   declarations: [AppComponent, TwineLocComponent, AccessForbiddenComponent],
   providers: [
-    // For now, Twine doesn't need AppSettingsStateService calls.
-    // Since it is abstract class, I'm providing it as service here and returning empty value.
     {
       provide: ENVIRONMENT_TYPE,
       useFactory: () => environment.env,
@@ -209,10 +197,37 @@ const env = browserWindow['__environment'] || {};
       useFactory: () => environment.termsCommonTag,
     },
     {
+      provide: LOGGER_CONFIG,
+      useFactory: () => ({
+        error: (message: string, err?: any, extra?: Record<string, string | boolean | number>) => {
+          try {
+            if (err instanceof Error) {
+              err.name = message;
+            } else if (err) {
+              err = new Error(JSON.stringify(err));
+              err.name = message;
+            } else {
+              err = new Error(message);
+            }
+
+            console.error(message, err, extra);
+
+            LogRocket.captureException(err, { extra });
+          } catch (e) {
+            console.error(e);
+          }
+        },
+      }),
+    },
+    {
       provide: HTTP_INTERCEPTORS,
       useClass: HttpInterceptService,
       multi: true,
     },
+    provideSharedGraphicalTakeoffConfig(() => ({
+      feature_areaTool: signal(true),
+      feature_multiPage: signal(true),
+    })),
     { provide: WindowToken, useFactory: windowProvider },
     provideTransloco({
       config: getTranslocoConfig(),
@@ -224,7 +239,6 @@ const env = browserWindow['__environment'] || {};
     },
     provideTranslocoLocale(),
     ApplicationSettingsFacade,
-    { provide: EcuiSharedComponentsStateServiceInterface, useExisting: EcuiSharedComponentsStateService },
     { provide: EcuiSharedCostLibraryStateServiceInterface, useExisting: EcuiSharedCostLibraryStateService },
     { provide: EcuiSharedEstimatesStateServiceInterface, useExisting: EcuiSharedEstimatesStateService },
     { provide: EcuiUiCommonStateServiceInterface, useExisting: EcuiUiCommonStateService },
@@ -236,7 +250,6 @@ const env = browserWindow['__environment'] || {};
     { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService },
     { provide: layersStateServiceInterface, useExisting: LayersStateApiService },
     { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
-    { provide: DrawingsDataAccessStateServiceInterface, useExisting: DrawingsDataAccessStateService },
     { provide: SharedDrawingsStateServiceInterface, useExisting: SharedDrawingsStateService },
     { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },
     { provide: SharedAutocountFeatureStateServiceInterface, useExisting: SharedAutocountFeatureStateService },
@@ -249,7 +262,6 @@ const env = browserWindow['__environment'] || {};
       provide: SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface,
       useExisting: SharedEstimatingGraphicalTakeoffDataAccessStateService,
     },
-    { provide: GraphicalTakeoffSettingsStateServiceInterface, useExisting: SharedGraphicalTakeoffSettingsStateService },
     { provide: EcuiSharedTakeoffCalculatorStateServiceInterface, useExisting: EcuiSharedTakeoffCalculatorStateService },
     {
       provide: ViewsDataAccessStateServiceInterface,
@@ -268,6 +280,10 @@ const env = browserWindow['__environment'] || {};
       provide: NAVIGATION_STATE_SERVICE,
       useExisting: NavigationStateService,
     },
+    {
+      provide: SHARED_ESTIMATING_DRAWINGS_CONFIG,
+      useValue: sharedEstimatingDrawingsConfig,
+    },
     BnNgIdleService,
     {
       provide: SharedGraphicalTakeoffFeatureStateServiceInterface,
@@ -277,7 +293,6 @@ const env = browserWindow['__environment'] || {};
       provide: SharedGraphicalTakeoffMainFeatureStateServiceInterface,
       useExisting: SharedEstimatingGraphicalTakeoffMainFeatureStateService,
     },
-    
   ],
   imports: [
     AppEndpointModule,
@@ -353,7 +368,6 @@ const env = browserWindow['__environment'] || {};
     EffectsModule.forRoot([LoginOrchestrationEffects, OrchestrationEffects, MepAuthenticateEffects]),
     SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
     SharedMepLicenseFeatureModule,
-    SharedLegacyLoggerModule.forRoot(loggerConfig),
     SharedFeatureFlagsDataAccessModule.forRoot(featureFlagsConfig),
     SharedTermsOfServiceDataAccessModule,
     SharedApplicationLoginOrchestrationDataAccessModule,

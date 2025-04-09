@@ -18,7 +18,7 @@ import {
   TakeoffCalculatorService,
   TakeoffVariable,
 } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
-import { UnitDto, UnitRepository, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
+import { UnitDto, UnitRepository, UnitTypeDto, UnitTypeTypeName } from '@hcworkspace/ecui/shared/units/data-access';
 import { BsComponentModalComponent, SpinnerComponent, TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -343,7 +343,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     component.estimateAddItemPopup = undefined;
 
     component.showAddItemPopup();
-    component.hideAddItemPopup([[], []], 'cancel');
+    component.hideAddItemPopup({takeoffItems: []}, false);
 
     component.estimateAddItemPopup = new BsComponentModalComponent();
     component.showAddItemPopup();
@@ -361,24 +361,9 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     const spy2 = spyOn(component.estimateAddItemPopup, 'hide');
 
     component.estimate = new Estimate('1');
-    component.hideAddItemPopup([[item1], []], 'ok');
+    component.hideAddItemPopup({takeoffItems: [item1]}, true);
     expect(spy2).toHaveBeenCalled();
   });
-
-  // it("should send message to add the chosen estimate item",()=>{
-  //   createComponent();
-  //   component.showItemPicker = true;
-  //   component.addEstimateTakeoffItem = new AddEstimateTakeoffItem();
-
-  //   component.addEstimateTakeoffItem.id = 'ei1';
-  //   component.addEstimateTakeoffItem.code = '10:0001';
-  //   component.addEstimateTakeoffItem.costCenterId = '1';
-  //   component.addEstimateTakeoffItem.costLibraryId = '123';
-
-  //   component.addEstimateItem(true);
-  //   expect(component.showItemPicker).toBeFalsy();
-  //   expect(component.estimateItemAddInProgress).toBeTruthy();
-  // });
 
   it('should select annotation and set value to text inputs', () => {
     createComponent();
@@ -442,14 +427,15 @@ describe('EcuiTakeoffCalculatorComponent', () => {
   });
 
   describe('setInvalidLink', () => {
-    [true, false].forEach((value) =>
-      it(`should set invalid link status (${value}) based on the value`, () => {
+    const results = [{value: 0, unit: "each", annotationUnitTypeName: "Count"}, {value: undefined, unit: "each", annotationUnitTypeName: "Count"}]; 
+    results.forEach((result) =>
+      it(`should set invalid link status (${result.value}) based on the value`, () => {
         createComponent();
 
         const emitSpy = spyOn(component.isInvalidLink, 'emit');
-        component.setInvalidLink(value);
+        component.setInvalidLink(result);
 
-        expect(emitSpy).toHaveBeenCalledWith(value);
+        expect(emitSpy).toHaveBeenCalledWith(result);
       })
     );
   });

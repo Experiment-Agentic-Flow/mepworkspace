@@ -7,7 +7,6 @@ export const environment: IEnvironment = {
   connectURI: 'https://app.stage.connect.trimble.com/tc/api/2.0',
   consumerKey: '112eccbf-0501-43c4-896b-f2a9070d9dc0',
   extendedProjectsURI: 'https://cloud.dev.api.trimblecloud.com/estimation-mep/extendedprojects/v1',
-  loggerURI: '',
   productId: 'e7149d23-0631-42db-9942-fe9cdc25b051',
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
   licenseFeatures: [null],
@@ -15,7 +14,6 @@ export const environment: IEnvironment = {
   redirectUrl: 'http://localhost:4200/login',
   region: 'NA',
   // eslint-disable-next-line @typescript-eslint/naming-convention
-  showToasts: true,
   tpaasUrl: 'https://stage.id.trimblecloud.com/oauth/authorize?scope=openid%20Shared-Projects-Desktop-UI-preprod&response_type=code&redirect_uri=',
   type: 'dev',
   features: {

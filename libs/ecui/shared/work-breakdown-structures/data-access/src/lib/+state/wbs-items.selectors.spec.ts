@@ -1,4 +1,4 @@
-import { WbsItemDto } from '../models/dto/wbs';
+import { WbsItemDto } from '../models/dto/wbsitem';
 import { WbsItemsPartialState } from './wbs-items.reducer';
 import { wbsItemsQuery } from './wbs-items.selectors';
 

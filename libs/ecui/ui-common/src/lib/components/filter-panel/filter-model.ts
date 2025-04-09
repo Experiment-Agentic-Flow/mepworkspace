@@ -1,24 +1,9 @@
 import { FormatParse as LocaleFormats } from "@hcworkspace/ecui/utils-common";
 import { ConditionCriteria, ConditionInfo, DataType } from "@hcworkspace/ecui/utils-common-model";
-import { FilterCondition, FilterConditionTypes } from "libs/ecui/ui-common/src/lib/components/filters/filter-conditions/filter-conditions";
-import { FilterSource } from "libs/ecui/ui-common/src/lib/components/filters/filter-conditions/filter-source";
-import { FieldListDropdownComponent } from "libs/ecui/ui-common/src/lib/components/field-list-dropdown/field-list-dropdown.component";
-import { ViewConditionInfo } from "libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info";
-
-/* TODO: Uncomment when needed
-export class FilterByValue {
-    constructor(public id: string, public checked: boolean = true) {}
-}
-export class FilterByUnit extends FilterByValue {
-    constructor(id: string, public unit: string) {
-        super(id);
-    }
-}
-export class FilterByWbs extends FilterByValue {
-    constructor(id: string, public codeOrName: string) {
-        super(id);
-    }
-}*/
+import { FilterCondition, FilterConditionTypes } from "../../components/filters/filter-conditions/filter-conditions";
+import { FilterSource } from "../../components/filters/filter-conditions/filter-source";
+import { FieldListDropdownComponent } from "../../components/field-list-dropdown/field-list-dropdown.component";
+import { ViewConditionInfo } from "../../view/view-info";
 
 export class FilterModel {
     condition: ViewConditionInfo;

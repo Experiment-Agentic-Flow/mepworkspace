@@ -9,7 +9,10 @@ import { DropdownItem } from '../bs-dropdown/base-dropdown/base-dropdown';
 import { MoreKeys } from '../more-menu/more-menu.component';
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { KeyboardEventKey } from '../common/keyboard';
-import { BreadcrumbItem, EmptyStateData, FindState, TextInputComponent, TextInputLogic } from "@hcworkspace/ecui/ui-common";
+import { BreadcrumbItem } from '../breadcrumb/breadcrumb.component';
+import { EmptyStateData } from '../empty-state/empty-state.component';
+import { FindState } from '../find/find-state';
+import { TextInputLogic } from '../textinput/logic/text-input-logic';
 
 export enum ButtonTypes {
   None = "None",
@@ -126,9 +129,7 @@ export class TableComponent implements OnInit {
   @Output() nonRowClick = new EventEmitter();
   @Output() isRowHasError = new EventEmitter<boolean>();
 
-  // tslint:disable-next-line: no-output-on-prefix
   @Output() onMoreMenuItem = new EventEmitter<{ row: {id: string}, menuItem: string }>();
-  // tslint:disable-next-line: no-output-on-prefix
   @Output() onRowOrderChange = new EventEmitter<{ previousIndex: number, currentIndex: number }>();
 
   @Output() textEditChanged = new EventEmitter<{ row: {id: string}, fieldName: string, newValue: string }>();
@@ -391,9 +392,7 @@ export class TableComponent implements OnInit {
     this.onMoreMenuItem.emit({ row: row, menuItem: menuItem });
     if (menuItem === MoreKeys.Duplicate) {
       // propagating row click event when duplicating item from more menu
-      // tslint:disable-next-line: deprecation
       // event?.stopPropagation();
-      // tslint:disable-next-line: deprecation
       // event?.stopImmediatePropagation();
 
       // close more menu if focus shifted to duplicated new row

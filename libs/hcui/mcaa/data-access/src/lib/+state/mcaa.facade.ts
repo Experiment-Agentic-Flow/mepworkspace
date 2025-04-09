@@ -3,7 +3,7 @@ import { Store } from '@ngrx/store';
 import { McaaPartialState } from './mcaa.reducer';
 import * as McaaActions from './mcaa.actions';
 import { mcaaQuery } from './mcaa.selectors';
-import { McaaAuthDetails } from '../models/mcaa-auth-details.model';
+import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/models';
 import { take } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })

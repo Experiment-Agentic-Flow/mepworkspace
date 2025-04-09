@@ -1,3 +1,4 @@
+using DocumentFormat.OpenXml.Bibliography;
 using MEP.automation.core;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Internal;
@@ -19,12 +20,13 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     private By _byAddNewLayerButton = By.Id("addButton");
     private By _byAnnotationDetailsLayerDropdown = By.CssSelector("#annotationPropertiesSlider #layer-selector");
-    private By _byCloseLayerSliderButton = By.Id("btnCloseManageLayer");
+    private By _byCloseLayerSliderButton = By.Id("closeRightCanvasPanelBtn");
     private By _byConfirmImportButton = By.CssSelector("[class=\"btn btn-primary\"]");
     private By _byCreateLayerButton = By.CssSelector(".btn-primary");
     private By _byCustomLayer = By.XPath("//div[@data-test-field='nodeName' and contains(text(), 'LCN Auto Layer')]");
     private By _byDefaultStyleComboBox = By.CssSelector("[class=\"dx-item dx-list-item\"]");
     private By _byDefaultStyleDropdown = By.CssSelector("[aria-label=\"Select\"]");
+    private By _byDefaultStyleOption = By.CssSelector("[class=\"dx-item-content dx-list-item-content\"]");
     private By _byImportLayerTemplateButton = By.Id("undefinedContainer");
     private By _byLayerComboBox = By.CssSelector("[class=\"ng-option-label\"]");
     private By _byLayerTemplateComboBox = By.CssSelector("[class=\"dx-item dx-list-item\"]");
@@ -58,11 +60,13 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickManageLayers() => ActionsHelper.Click(_byManageLayers);
 
-    public void ClickSpecificRecordDefaultStyleDropdown(string defaultStyle) => ActionsHelper.ClickOnEqualText(_byDefaultStyleComboBox, defaultStyle);
+    public void ClickSpecificRecordDefaultStyleDropdown(string defaultStyle) => ActionsHelper.ClickOnEqualText(_byDefaultStyleOption, defaultStyle);
 
     public void ClickSpecificRecordLayerComboBox(string layerName) => ActionsHelper.ClickOnEqualText(_byLayerComboBox, layerName);
 
     public void ClickSpecificRecordLayerTemplateComboBox(string layerTemplateName) => ActionsHelper.ClickOnEqualText(_byLayerTemplateComboBox, layerTemplateName);
+
+    public void MoveToStyleDropDown() => ActionsHelper.MoveToElement(_byDefaultStyleComboBox);
 
     public string ReturnTextFromLayerList(int index) => ActionsHelper.ReturnText(_byManageLayersList, index: index);
 

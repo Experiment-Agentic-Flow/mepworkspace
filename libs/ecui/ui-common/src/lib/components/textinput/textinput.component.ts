@@ -5,21 +5,18 @@ import {
   ElementRef,
   EventEmitter,
   Input,
-  OnChanges,
   OnInit,
   Output,
-  SimpleChanges,
   ViewChild,
   AfterViewChecked
 } from '@angular/core';
 import { InputUtils } from '../common/input-utils';
 import { KeyboardEventKey } from '../common/keyboard';
-import { SpreadsheetClipboard } from '../spreadsheet/spreadsheet-clipboard/spreadsheet-clipboard';
+import { SpreadsheetClipboard } from '../../spreadsheet-clipboard/spreadsheet-clipboard';
 
 import { TextInputLogic } from './logic/text-input-logic';
 
 @Component({
-  // tslint:disable-next-line: component-selector
   selector: 'text-input',
   templateUrl: './textinput.component.html',
   styleUrls: ['./textinput.component.css'],

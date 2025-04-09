@@ -20,6 +20,7 @@ export class TrimbleContentExplorerGridColumnDefinition {
     validationRules: [
       createRangeRule({
         min: 0.0,
+        max: 10.0,
         message: this.translocoService.translate(`${featureScopeName}.trimbleContentExplorer.gridColumns.discountMultiplierGreater`),
       }),
     ],

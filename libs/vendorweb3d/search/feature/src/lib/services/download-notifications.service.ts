@@ -10,8 +10,8 @@ import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/
 export class DownloadNotificationsService {
   toastConfigSubject = new BehaviorSubject<ToastConfig>(null);
   toastConfig$ = this.toastConfigSubject.asObservable();
-  actionTypeSubject = new BehaviorSubject<ActionType>(null);
-  actionType$ = this.actionTypeSubject.asObservable();
+  productIdsSubject = new BehaviorSubject<number[]>(null);
+  productIds$ = this.productIdsSubject.asObservable();
 
   private unsubscribe$ = new Subject<void>();
 
@@ -27,15 +27,14 @@ export class DownloadNotificationsService {
         filter((status) => status.screenType === DownloadScreenType.ProductView),
         takeUntil(this.unsubscribe$),
         map((downloadFilesData: DownloadFilesData) => {
-          if (downloadFilesData.ids.length) {
-            return this.toastControlService.getFailedToastConfig(downloadFilesData.ids.length, '560px');
+          if (downloadFilesData.productsIds.length) {
+            return this.toastControlService.getFailedToastConfig(downloadFilesData.filesIds.length, '560px');
           }
         })
       )
       .subscribe((config: ToastConfig): void => {
         if (config) {
           this.toastConfigSubject.next(config);
-          this.actionTypeSubject.next(null);
         }
       });
   }
@@ -46,10 +45,11 @@ export class DownloadNotificationsService {
         filter((status) => status.screenType === DownloadScreenType.ProductView),
         takeUntil(this.unsubscribe$),
         map((downloadFilesData: DownloadFilesData) => {
-          if (downloadFilesData.ids.length) {
+          if (downloadFilesData.productsIds.length) {
+            this.productIdsSubject.next(downloadFilesData.productsIds);
             return this.toastControlService.getSuccessToastConfig(
               ActionType.Download,
-              downloadFilesData.ids.length,
+              downloadFilesData.filesIds.length,
               '560px',
               isUserAuthenticated
             );
@@ -59,7 +59,6 @@ export class DownloadNotificationsService {
       .subscribe((config: ToastConfig): void => {
         if (config) {
           this.toastConfigSubject.next(config);
-          this.actionTypeSubject.next(ActionType.Download);
         }
       });
   }
@@ -74,7 +73,6 @@ export class DownloadNotificationsService {
       .subscribe((config: ToastConfig): void => {
         if (config) {
           this.toastConfigSubject.next(config);
-          this.actionTypeSubject.next(null);
         }
       });
   }
@@ -100,7 +98,6 @@ export class DownloadNotificationsService {
       .subscribe((config: ToastConfig): void => {
         if (config) {
           this.toastConfigSubject.next(config);
-          this.actionTypeSubject.next(ActionType.AddToDownload);
         }
       });
   }
@@ -115,6 +112,6 @@ export class DownloadNotificationsService {
   destroy(): void {
     this.unsubscribe$.next();
     this.toastConfigSubject.next(null);
-    this.actionTypeSubject.next(null);
+    this.productIdsSubject.next([]);
   }
 }

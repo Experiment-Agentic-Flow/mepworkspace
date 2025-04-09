@@ -5,7 +5,6 @@ import {
   DiscoveryItemResponse,
   DiscoveryProduct,
   DiscoveryReference,
-  NECAData,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from './discovery-item.mapper';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
@@ -261,6 +260,7 @@ describe('Discovery Item Mapper', () => {
           itemDescription: 'name-1',
           itemType: 'type-1',
           laborHours: 100,
+          laborValues: { [LaborUnits.TrimbleLabor]: 100, [LaborUnits.Labor2]: 100 * 1.25, [LaborUnits.Labor3]: 100 * 1.5 },
           laborQuantity: 10,
           manufacturerName: 'manufacturer-name-1',
           measureType: 'measure-type-1',
@@ -286,14 +286,11 @@ describe('Discovery Item Mapper', () => {
           contributors: [
             {
               provider: Contributor.NECA,
-              data: {
-                normalRate: 2.0,
-                difficultRate: 3.0,
-                veryDifficultRate: 4.0,
+              labor: {
+                rates: [{ type: 'Normal', value: 2.0 }, { type: 'Difficult', value: 3.0 }, { type: 'VeryDifficult', value: 4.0 }],
                 uomQuantity: 100,
-                uom: 'C',
               },
-            } as NECAData,
+            },
           ],
           product: {},
           references: {},
@@ -408,14 +405,15 @@ describe('Discovery Item Mapper', () => {
         );
       });
 
-      it('should save the MCAA labor value to the laborValues property when a value exists', () => {
+      it('should save the MCAA labor value, Labor2 and labor3 to the laborValues property when a value exists', () => {
         const discoveryItemResponse = <DiscoveryItemResponse>getMockComponent([Contributor.MCAA]);
         const expected = getMockMcaaContributorInfo();
 
         const mcaaLabor = expected.labor.rates.find((r) => r.type === 'com').value;
+        const labor1 = mcaaLabor * 0.75;
         expect(discoveryItemMapper.mapToDiscoveryItem(discoveryItemResponse, LaborUnits.MCAALabor)).toEqual(
           expect.objectContaining({
-            laborValues: { [LaborUnits.MCAALabor]: mcaaLabor, [LaborUnits.TrimbleLabor]: mcaaLabor * 0.75 },
+            laborValues: { [LaborUnits.MCAALabor]: mcaaLabor, [LaborUnits.TrimbleLabor]: labor1, [LaborUnits.Labor2]: labor1 * 1.25, [LaborUnits.Labor3]: labor1 * 1.5 },
           })
         );
       });
@@ -476,7 +474,7 @@ describe('Discovery Item Mapper', () => {
             itemDescription: 'name-1',
             itemType: 'type-1',
             laborHours: 100,
-            laborValues: { [LaborUnits.TrimbleLabor]: 100 },
+            laborValues: { [LaborUnits.TrimbleLabor]: 100, [LaborUnits.Labor2]: 100 * 1.25, [LaborUnits.Labor3]: 100 * 1.5 },
             laborQuantity: 10,
             manufacturerName: 'manufacturer-name-1',
             measureType: 'measure-type-1',
@@ -692,7 +690,7 @@ describe('Discovery Item Mapper', () => {
           itemDescription: 'name-1',
           itemType: 'type-1',
           laborHours: 100,
-          laborValues: { [LaborUnits.TrimbleLabor]: 100 },
+          laborValues: { [LaborUnits.TrimbleLabor]: 100, [LaborUnits.Labor2]: 100 * 1.25, [LaborUnits.Labor3]: 100 * 1.5 },
           laborQuantity: 10,
           manufacturerName: 'manufacturer-name-1',
           measureType: 'measure-type-1',
@@ -784,14 +782,16 @@ describe('Discovery Item Mapper', () => {
   });
 
   describe('laborHoursFromLaborValue', () => {
-    it('should laborHoursFromLaborValue', () => {
-      const defaultValue = 10;
-      const laborValues: LaborValues = {
-        [LaborUnits.NECANormal]: 1,
-        [LaborUnits.NECADifficult]: 2,
-        [LaborUnits.NECAVeryDifficult]: 3,
-      };
+    const defaultValue = 10;
+    const laborValues: LaborValues = {
+      [LaborUnits.NECANormal]: 1,
+      [LaborUnits.NECADifficult]: 2,
+      [LaborUnits.NECAVeryDifficult]: 3,
+      [LaborUnits.Labor2]: 4,
+      [LaborUnits.Labor3]: 5
+    };
 
+    it('should laborHoursFromLaborValue', () => {
       expect(discoveryItemMapper.laborHoursFromLaborValue(defaultValue, laborValues, LaborUnits.NECANormal)).not.toBe(
         defaultValue
       );
@@ -806,6 +806,42 @@ describe('Discovery Item Mapper', () => {
         defaultValue
       );
     });
+
+    it('should return the labor hours from laborValues when laborUnits exists in laborValues', () => {
+      expect(discoveryItemMapper.laborHoursFromLaborValue(defaultValue, laborValues, LaborUnits.NECANormal)).toBe(1);
+      expect(discoveryItemMapper.laborHoursFromLaborValue(defaultValue, laborValues, LaborUnits.NECADifficult)).toBe(2);
+      expect(discoveryItemMapper.laborHoursFromLaborValue(defaultValue, laborValues, LaborUnits.NECAVeryDifficult)).toBe(3);
+      expect(discoveryItemMapper.laborHoursFromLaborValue(defaultValue, laborValues, LaborUnits.Labor2)).toBe(4);
+      expect(discoveryItemMapper.laborHoursFromLaborValue(defaultValue, laborValues, LaborUnits.Labor3)).toBe(5);
+    });
+
+    it('should return 0 when laborUnits exists, but the value is not in laborValues', () => {
+      expect(discoveryItemMapper.laborHoursFromLaborValue(defaultValue, laborValues, LaborUnits.MCAALabor)).toBe(0);
+      expect(discoveryItemMapper.laborHoursFromLaborValue(defaultValue, laborValues, LaborUnits.TrimbleLabor)).toBe(0);
+      expect(discoveryItemMapper.laborHoursFromLaborValue(defaultValue, laborValues, LaborUnits.UKLabour)).toBe(0);
+      expect(discoveryItemMapper.laborHoursFromLaborValue(defaultValue, laborValues, LaborUnits.CustomLabor)).toBe(0);
+    });
+
+    it('should return default labor hours when laborUnits is valid but laborValues has no entries', () => {
+      expect(discoveryItemMapper.laborHoursFromLaborValue(defaultValue, {}, LaborUnits.NECANormal)).toBe(defaultValue);
+    });
+
+    [null, undefined].forEach((value) => {
+      it(`should return default labor hours when laborValues exists but laborUnits is ${value}`, () => {
+        expect(discoveryItemMapper.laborHoursFromLaborValue(defaultValue, laborValues, value)).toBe(defaultValue);
+      });
+    });
+
+    [null, undefined].forEach((value) => {
+      it(`should return default labor hours when laborUnits is valid but laborValues is ${value}`, () => {
+        expect(discoveryItemMapper.laborHoursFromLaborValue(defaultValue, value, LaborUnits.NECANormal)).toBe(defaultValue);
+      });
+    });
+
+    it('should return the default labor hours when laborUnits is valid and laborValues is valid but empty', () => {
+      expect(discoveryItemMapper.laborHoursFromLaborValue(defaultValue, {}, LaborUnits.MCAALabor)).toBe(defaultValue);
+    });
+
   });
 
   describe('mapFromDiscoveryItemResponse', () => {
@@ -846,7 +882,7 @@ describe('Discovery Item Mapper', () => {
     });
 
     it('should map netPrice, pricePerUnit, and priceQuantity to the pricing field', () => {
-      const expectedLaborValues: LaborValues = { [LaborUnits.TrimbleLabor]: 123 };
+      const expectedLaborValues = { [LaborUnits.TrimbleLabor]: 123, [LaborUnits.Labor2]: 123 * 1.25, [LaborUnits.Labor3]: 123 * 1.5 };
       const result = discoveryItemMapper.mapFromDiscoveryItemResponse(
         {
           componentId: 'test1',
@@ -900,7 +936,7 @@ describe('Discovery Item Mapper', () => {
         frequency: 1,
         calculationType: 'Count',
       };
-      const expectedLaborValues = { [LaborUnits.TrimbleLabor]: 123 };
+      const expectedLaborValues = { [LaborUnits.TrimbleLabor]: 123, [LaborUnits.Labor2]: 123 * 1.25, [LaborUnits.Labor3]: 123 * 1.5 };
       const expectedResult = <LengthCountAssemblyComponent>{
         componentId: '517185',
         componentName: 'Topaz Item',

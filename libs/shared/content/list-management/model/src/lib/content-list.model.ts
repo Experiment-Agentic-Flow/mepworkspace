@@ -13,4 +13,7 @@ export interface ContentList {
 
   /**Indicates whether the content list is seeded */
   isSeeded: boolean;
+
+  /** The order of the item in the list */
+  orderKey?: number;
 }

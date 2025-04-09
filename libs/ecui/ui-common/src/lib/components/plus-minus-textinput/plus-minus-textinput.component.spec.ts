@@ -6,8 +6,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 
 import { EventEmitter } from "@angular/core";
 import { PlusMinusTextInputComponent } from "./plus-minus-textinput.component";
-// tslint:disable-next-line: nx-enforce-module-boundaries
-import { ErrorMessagesComponent } from "libs/ecui/utils-common/src/lib/components/errormessages/error-messages.component";
+import { ErrorMessagesComponent } from '@hcworkspace/ecui/utils-common';
 import { KeyboardEventKey } from '../common/keyboard';
 import { TextInputLogic } from "../textinput/logic/text-input-logic";
 import { TextInputErrorComponent } from "../textinput/text-input-error/textinput-error.component";
@@ -84,7 +83,7 @@ describe(PlusMinusTextInputComponent.name, () => {
 
     component.textInput.value = "1";
     component.index = new EventEmitter();
-    const spy = spyOn(component.index, 'emit')
+    const spy = jest.spyOn(component.index, 'emit')
     component.textInput.validatorBlur = () => true;
     component.onKeyUp(({ key: KeyboardEventKey.Space }) as KeyboardEvent);
     expect(spy).toHaveBeenCalled();
@@ -165,26 +164,32 @@ describe(PlusMinusTextInputComponent.name, () => {
   it('numericOnlyKeyPress & numericOnlyPaste', () => {
     const event = { key: "a" } as KeyboardEvent;
     component.numericOnlyKeyPress(event);
-    const dt1 = new DataTransfer();
-    const event1 = new ClipboardEvent('paste', { clipboardData: dt1 });
-    event1.clipboardData.setData('text/plain', '');
-    component.numericOnlyPaste(event1);
+
+    // Mock ClipboardEvent type
+    const mockClipboardEvent = {
+      clipboardData: {
+        getData: jest.fn().mockReturnValue('123')
+      },
+    };
+    
+    component.numericOnlyPaste(mockClipboardEvent as unknown as ClipboardEvent);
     expect(component.numericOnlyPaste).toBeTruthy();
+    expect(mockClipboardEvent.clipboardData.getData).toHaveBeenCalledWith('text/plain');
   });
 
   it('onButtonKeyPress', () => {
     const event = { key: KeyboardEventKey.Delete, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-    const spy = spyOn(event, 'preventDefault');
+    const spy = jest.spyOn(event, 'preventDefault');
     component.onButtonKeyPress(event);
     expect(spy).not.toHaveBeenCalled();
 
     const event1 = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-    const spy1 = spyOn(event1, 'preventDefault')
+    const spy1 = jest.spyOn(event1, 'preventDefault')
     component.onButtonKeyPress(event1);
     expect(spy1).toHaveBeenCalled();
 
     const event2 = { key: KeyboardEventKey.Enter, preventDefault: () => { }, stopPropagation: () => { } } as KeyboardEvent;
-    const spy2 = spyOn(event2, 'preventDefault')
+    const spy2 = jest.spyOn(event2, 'preventDefault')
     component.onButtonKeyPress(event2);
     expect(component.textInput.hasValue).toBeFalsy();
     expect(spy2).toHaveBeenCalled();

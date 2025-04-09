@@ -34,7 +34,6 @@ import {
 import { ElectricaldomainSinglelinediagramDataAccessModule } from '../../../../libs/electricaldomain/singlelinediagram/data-access/src/lib/electricaldomain-singlelinediagram-data-access.module';
 import { mepAuthenticateDataAccessConfig } from './module-configs/mep-authenticate-data-access.config';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
-import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { TranslocoRootModule } from './transloco-root.module';
 import { ElectricaldomainDistributionBoardDataAccessModule } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 import { ElectricaldomainProtectivedeviceDataAccessModule } from '@hcworkspace/electricaldomain/protectivedevice/data-access';
@@ -43,12 +42,12 @@ import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platfo
 import { AppEndpointModule } from './app-endpoint.module';
 
 @NgModule({
-  declarations: [AppComponent, RedirectGuard],
+  declarations: [AppComponent],
   imports: [
     AppEndpointModule,
     BrowserModule,
     BrowserAnimationsModule,
-    RouterModule.forRoot(appRoutes, { initialNavigation: 'enabledBlocking' }),
+    RouterModule.forRoot(appRoutes, { initialNavigation: 'enabledBlocking', bindToComponentInputs: true }),
     ElectricaldomainSupplyDataAccessModule.forRoot(supplyConfig),
     ElectricaldomainControlpanelDataAccessModule.forRoot(projectConfig),
     ElectricaldomainCableDataAccessModule.forRoot(cableConfig),
@@ -83,7 +82,6 @@ import { AppEndpointModule } from './app-endpoint.module';
       useFactory: () => env.environment.region,
     },
     { provide: HTTP_INTERCEPTORS, useClass: ElectricalDomainAuthInterceptor, multi: true },
-    RedirectGuard,
     WebViewService,
   ],
   bootstrap: [AppComponent],

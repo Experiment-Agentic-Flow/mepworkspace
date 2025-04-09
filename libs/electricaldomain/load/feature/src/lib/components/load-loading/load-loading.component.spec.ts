@@ -31,9 +31,11 @@ describe('LoadLoadingComponent', () => {
   });
 
   function createComponent(){
-    fixture = TestBed.createComponent(LoadLoadingComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
+    TestBed.runInInjectionContext(() => {
+      fixture = TestBed.createComponent(LoadLoadingComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+     });
   }
 
   it('should create', () => {

@@ -156,17 +156,6 @@ describe('SharedAnnotationStateService', () => {
     expect(facadeSpy).toHaveBeenCalled();
   });
 
-  describe('enableAddersElevation$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const featureFlagsApiStub = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
-        featureFlagsApiStub.featureFlagData$ = hot('a', { a: { TruEst_LC_AddersElevation: value } });
-        const subject = TestBed.inject(SharedAnnotationStateService);
-        expect(subject.enableAddersElevation$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
-
   it('should call saveCalibratedDrawingScale on the drawingsFacade when saveCalibratedDrawingScale is called', () => {
     const drawingFacadeStub = TestBed.inject(DrawingsFacade) as DrawingsFacade;
     drawingFacadeStub.saveCalibratedDrawingScale = () => {};

@@ -1,4 +1,4 @@
-import { WbsItemDto } from './wbs';
+import { WbsItemDto } from './wbsitem';
 
 // See Nuget for details
 export enum WbsTypeClients { 
@@ -13,16 +13,6 @@ export class WbsTypeDto {
         code: { minLength: 0, maxLength: 35 },
         name: { minLength: 0, maxLength: 35 }
     };
-    
-    constructor(id?: string, code?: string, name?: string) {
-        this.wbsTypeClient = WbsTypeClients.system;
-        if (id != undefined)
-            this.id = id;
-        if (code != undefined)
-            this.code = code;
-        if (name != undefined)
-            this.name = name;
-    }
 
     id: string;
     code: string;

@@ -22,6 +22,9 @@ export class ProtectivedeviceFacade {
   deviceCombination$ = this.store.pipe(select(ProtectivedeviceSelectors.deviceCombination));
   getBulkCombinationOptionsResponse$ = this.store.pipe(select(ProtectivedeviceSelectors.getBulkCombinationOptionsResponse));
 
+  isApplyingSignal = this.store.selectSignal(ProtectivedeviceSelectors.selectIsApplying);
+  isApplyEnabledSignal = this.store.selectSignal(ProtectivedeviceSelectors.selectIsApplyEnabled);
+
   getFiltered(getFilteredRequest: GetFilteredRequest): void {
     this.store.dispatch(ProtectivedeviceActions.getFiltered({ getFilteredRequest }));
   }

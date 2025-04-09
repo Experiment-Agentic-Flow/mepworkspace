@@ -245,20 +245,18 @@ export class SummaryComponent implements CanComponentDeactivate {
   }
 
   onUpdatePricesButtonClicked() {
-    if (this.featureCalculationsStateMachine()) {
-      this.manufacturerPriceUpdateFacade.applyManufacturerPriceUpdates(
-        this.manufacturerPriceUpdateId,
-        this.estimateId,
-        Guid.create().toString()
-      );
-      return;
-    }
+    this.featureCalculationsStateMachine()
+      ? this.manufacturerPriceUpdateFacade.applyManufacturerPriceUpdates(
+          this.manufacturerPriceUpdateId,
+          this.estimateId,
+          Guid.create().toString()
+        )
+      : this.manufacturerPriceUpdateFacade.manufacturerPricingUpdate(
+          this.manufacturerPriceUpdateId,
+          this.estimateId,
+          this.featureTruEstDevTopazPriceUpdateMock()
+        );
 
-    this.manufacturerPriceUpdateFacade.manufacturerPricingUpdate(
-      this.manufacturerPriceUpdateId,
-      this.estimateId,
-      this.featureTruEstDevTopazPriceUpdateMock()
-    );
     this.progressDialogRef = this.dialog.open(MepProgressDialogComponent, {
       closeButton: false,
       enableClose: false,

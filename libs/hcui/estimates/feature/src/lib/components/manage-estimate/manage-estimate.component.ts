@@ -13,7 +13,7 @@ import { AbstractControl, FormBuilder, FormGroup, Validators } from '@angular/fo
 import { Discriminator, DiscriminatorIndustry, Region } from '@hcworkspace/data-models/estimate-models';
 import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiDiscriminatorIndustry, HcuiEstimateViewModel } from '@hcworkspace/hcui/estimates/model';
-import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/data-access';
+import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/models';
 import { WbsReferenceData } from '@hcworkspace/hcui/wbs/data-access';
 import {
   DRAFT,
@@ -28,8 +28,8 @@ import { hasInvalidCharactersInName } from '@hcworkspace/shared/platform/project
 import { TranslocoService } from '@ngneat/transloco';
 import { locale } from 'devextreme/localization';
 import { cloneDeep } from 'lodash';
-import { Observable, combineLatest } from 'rxjs';
-import { map, take, takeWhile } from 'rxjs/operators';
+import { Observable } from 'rxjs';
+import { take, takeWhile } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { Guid } from 'guid-typescript';
 import { ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';

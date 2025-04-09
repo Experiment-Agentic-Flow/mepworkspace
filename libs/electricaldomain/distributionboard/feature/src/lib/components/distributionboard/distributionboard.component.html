@@ -7,44 +7,60 @@
     </div>
 
     <div class="common-contentarea" style="width:100%">
-        <mat-sidenav-container class="side-nav">
+        <mat-sidenav-container class="common-side-nav-container">
             <mat-sidenav #drawer opened="true" mode="side" position="start" class="side-nav">
                 <mat-nav-list>
-                    <mat-list-item routerLink="details" class="common-nav-list-item"
-                        [routerLinkActive]="['is-active']">
-                        {{t('distributionboard.navigation.details')}}
+                    <mat-list-item routerLink="details" 
+                        queryParamsHandling="merge"
+                        class="common-nav-list-item"
+                        [routerLinkActive]="['is-active']"
+                        >
+                        <span [ngClass]="{ 'error':  hasDetailsValidationErrorsSignal() }">
+                            {{t('distributionboard.navigation.details')}}
+                        </span>
                     </mat-list-item>
-                    <mat-list-item routerLink="boardloadingmethod" class="common-nav-list-item"
-                        [routerLinkActive]="['is-active']">
-                        {{t('distributionboard.navigation.boardLoadingMethod')}}
+                    <mat-list-item routerLink="boardloadingmethod" 
+                        queryParamsHandling="merge"
+                        class="common-nav-list-item"
+                        [routerLinkActive]="['is-active']"
+                        >
+                        <span [ngClass]="{ 'error':  hasBoardLoadingMethodValidationErrorsSignal() }">
+                            {{t('distributionboard.navigation.boardLoadingMethod')}}
+                        </span>
                     </mat-list-item>
-                    <mat-list-item routerLink="incomerprotection" class="common-nav-list-item"
-                        [routerLinkActive]="['is-active']">
+                    <mat-list-item  *uiconfig="'distributionboard.navigation.protection'" 
+                        routerLink="incomerprotection" 
+                        queryParamsHandling="merge"
+                        class="common-nav-list-item"
+                        [routerLinkActive]="['is-active']"
+                        >
                         {{t('distributionboard.navigation.incomerProtection')}}
                     </mat-list-item>
                 </mat-nav-list>
             </mat-sidenav>
-        </mat-sidenav-container>
 
-        <!-- Border -->
-        <div class="common-border"></div>
-
-        <mat-sidenav-container class="common-nav-content-area" style="width:100%">
-            <mat-sidenav-content opened="true" style="width:100%">
+            <mat-sidenav-content opened="true" class="common-side-nav-content">
                 <router-outlet></router-outlet>
             </mat-sidenav-content>
         </mat-sidenav-container>
+
+        <!-- Border -->
+        <!-- <div class="common-border"></div> -->
     </div>
 
     <div class="common-footer">
         <div class="common-footer-button-container">
-            <button class="common-footer-button" style="width: 100%;" (click)="saveDb()"
-                [disabled]="!(isApplyEnabled$ | async)">
-                <span *ngIf="(isApplying$ | async)">
-                    <modus-spinner color="white" size=".5rem"></modus-spinner>
-                    &nbsp;{{t('distributionboard.window.applyingState')}}...
-                </span>
-                <span *ngIf="!(isApplying$ | async)">{{t('distributionboard.window.applyBtn')}}</span>
+            <button class="common-footer-button" style="width: 100%;" (click)="saveDb()" [disabled]="!isApplyEnabledSignal()">
+
+                @if (isApplying$ | async) {
+                    <span>
+                        <modus-spinner color="white" size=".5rem"></modus-spinner>
+                        &nbsp;{{t('distributionboard.window.applyingState')}}...
+                    </span>
+                }
+                @else {
+                    <span>{{t('distributionboard.window.applyBtn')}}</span>
+                }
             </button>
         </div>
     </div>

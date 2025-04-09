@@ -150,10 +150,20 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
   @Input("estimateItem") set set_estimateItem(estimateItem: EstimateItem) {
     const newItem = (estimateItem == undefined && this.takeoffCalculatorEstimateItem != undefined || estimateItem != undefined && this.takeoffCalculatorEstimateItem == undefined || this.takeoffCalculatorEstimateItem?.id != estimateItem?.id);
+    let reload = false;
+
     if (this.showInputConsoleMessages)
       console.log("Recieved item.  New: " + newItem);
 
-    if (newItem) {
+    if ( ! newItem && estimateItem && this.takeoffCalculatorEstimateItem) {
+      if (estimateItem.description != this.takeoffCalculatorEstimateItem.description) {
+        this.takeoffCalculatorEstimateItem.description = estimateItem.description;
+      } else if (estimateItem.takeoffUnit != this.takeoffCalculatorEstimateItem.takeoffUnit || estimateItem.formulaId != this.takeoffCalculatorEstimateItem.formulaId) {
+        reload = true;
+      }
+    }
+
+    if (newItem || reload) {
       this.takeoffCalculatorState.clear();
       this.takeoffCalculatorEstimateItem = estimateItem;
       this.initialPassIndex = -1;
@@ -261,7 +271,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   @Output() showPassReview = new EventEmitter<Pass>();
   @Output() onValueChanged = new EventEmitter();
   @Output() takeoff2DButtonClicked = new EventEmitter();
-  @Output() isInvalidLink = new EventEmitter<boolean>();
+  @Output() isInvalidLink = new EventEmitter<{value: number, unit: string, annotationUnitTypeName: string}>();
   @Output() selectAnnotationGroup = new EventEmitter<string>()
   
   @ViewChild("variableField") variableField: ElementRef;
@@ -387,8 +397,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
             if ( ! annotation)
               takeoffVariable.linkedIcon = TakeoffVariable.linkBrokenIcon;
             else {
-              const value = this.getAnnotationValueByUnit(annotation, pv.unit);
-              if (value == undefined ||  ! this.isNearlyEqual(value, pv.value)) {
+              const result = this.getAnnotationValueByUnit(annotation, pv.unit);
+              if (result.value == undefined || !this.isNearlyEqual(result.value, pv.value)) {
                 takeoffVariable.textInputLogic.errorCode = this.linkedValueDifferentErrorCode;
               }
             }
@@ -406,8 +416,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
           if (pv.annotationId) {
             const annotation = this.annotationGroups.firstOrDefault(ag => ag.id === pv.annotationId);
             if (annotation) {
-              const value = this.getAnnotationValueByUnit(annotation, pv.unit);
-              if (value == undefined ||  ! this.isNearlyEqual(value, pv.value)) {
+              const result = this.getAnnotationValueByUnit(annotation, pv.unit);
+              if (result.value == undefined || !this.isNearlyEqual(result.value, pv.value)) {
                 return true;
               }
             }
@@ -899,7 +909,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
           (formulas) => {
             this.checkAndCalculateQuantityResult(formulas, values);
           },
-          // tslint:disable-next-line: no-unused-expression
           (error) => {
             this.takeoffCalculatorState.setErrorMessage(JSON.stringify(error));
             this.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
@@ -993,6 +1002,10 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     return "ft";
   }
 
+  public getDrawingCountUnit(): string {
+    return "each";
+  }
+
   trimAnnotationValue(value: number) {
     // TODO: revisit this to comntrol rounding better
     return Number(value.toFixed(3));
@@ -1001,7 +1014,8 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   onLinkButtonClick(variable: TakeoffVariable) {
     if (this.canLinkVariables && this.selectedAnnotationGroup) {
 
-      this.linkedVariableAnnotationValue = this.getAnnotationValueByUnit(this.selectedAnnotationGroup, variable.variable.unit);
+      let result = this.getAnnotationValueByUnit(this.selectedAnnotationGroup, variable.variable.unit);
+      this.linkedVariableAnnotationValue = result.value;
 
       if (this.linkedVariableAnnotationValue) {
         if (variable.textInputLogic.hasError) {
@@ -1013,7 +1027,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
         this.onChangeVariableValue(variable); //this.onLinkingVariable.emit(true);
       } else {
-        this.isInvalidLink.emit(true);
+        this.isInvalidLink.emit(result);
         return;
       }
     }
@@ -1046,36 +1060,45 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
 
     return variableUnitTypeName;
   }
-  getAnnotationValueByUnit(annotationGroup: AnnotationGroup, unit: string): number {
-    let value: number;
+
+  getAnnotationValueByUnit(annotationGroup: AnnotationGroup, unit: string): { value: number, unit: string, annotationUnitTypeName: string } {
+    let result = { value: 0, unit: "", annotationUnitTypeName: "" };
     if (this.allUnits) {
       const unitByCode = this.allUnits.firstOrDefault(unitByCode => unitByCode.code === unit);
       if (unitByCode)
-        value = this.getAnnotationValueByUnitTypeName(annotationGroup, unit, unitByCode.unitTypeDisplayName);
+        result = this.getAnnotationValueByUnitTypeName(annotationGroup, unit, unitByCode.unitTypeDisplayName);
     }
 
-    return value;
+    return result;
   }
 
-  getAnnotationValueByUnitTypeName(annotationGroup: AnnotationGroup, unit: string, unitTypeDisplayName: string): number {
+  getAnnotationValueByUnitTypeName(annotationGroup: AnnotationGroup, unit: string, unitTypeDisplayName: string): { value: number, unit: string, annotationUnitTypeName: string } {
     let value: number;
+    let annotationUnitTypeName = "";
+
     if (unit && unitTypeDisplayName) {
       if (unitTypeDisplayName === UnitTypeTypeName.Length) {
         const length = this.stateService.getAnnotationGroupLength(annotationGroup);
         if (length != undefined)
           value = this.unitRepository.doUnitConversion(length, this.getDrawingLengthUnit(), unit); 
+
+        annotationUnitTypeName = UnitTypeTypeName.Length;
       } else if (unitTypeDisplayName === UnitTypeTypeName.Area) {
         const area = this.stateService.getAnnotationGroupArea(annotationGroup);
-        if (area)
+        if (area != undefined)
           value = this.unitRepository.doUnitConversion(area, this.getDrawingAreaUnit(), unit); 
+
+        annotationUnitTypeName = UnitTypeTypeName.Area;
       } else if (unitTypeDisplayName === UnitTypeTypeName.Count) {
         const count = this.stateService.getAnnotationGroupCount(annotationGroup);
         if (count != undefined)
-          value = this.unitRepository.doUnitConversion(count, "each", unit); 
+          value = this.unitRepository.doUnitConversion(count, this.getDrawingCountUnit(), unit);
+
+        annotationUnitTypeName = UnitTypeTypeName.Count;
       }
     }
 
-    return value;
+    return { value: value, unit: unit, annotationUnitTypeName: annotationUnitTypeName };
   }
 
   convertValue(value: number, unitFrom: string, unitTo: string): number {

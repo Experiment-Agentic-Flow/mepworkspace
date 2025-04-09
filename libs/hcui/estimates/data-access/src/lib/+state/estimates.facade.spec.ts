@@ -3,21 +3,25 @@ import { HcuiEstimate, PendingEstimateMode } from '@hcworkspace/hcui/estimates/m
 import { DeleteEstimateForProjectStatus } from '@hcworkspace/hcui/projects/model';
 import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { Estimate, EstimateViewModel } from '@hcworkspace/shared/estimating/estimates/model';
-import { Store } from '@ngrx/store';
+import { Action, Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import * as HcuiEstimateActions from './estimates.actions';
 import { HcuiEstimatesFacade } from './estimates.facade';
 import { EstimatesPartialState } from './estimates.reducer';
 import { hcuiEstimatesQuery } from './estimates.selectors';
+import { ReplaySubject } from 'rxjs';
+import { provideMockActions } from '@ngrx/effects/testing';
 
 describe('HcuiEstimatesFacade', () => {
   let store: MockStore;
   let hcuiEstimatesFacade: HcuiEstimatesFacade;
+  let actions$: ReplaySubject<Action>;
 
   beforeEach(() => {
+    actions$ = new ReplaySubject<Action>(null);
     TestBed.configureTestingModule({
       imports: [],
-      providers: [HcuiEstimatesFacade, provideMockStore({})],
+      providers: [HcuiEstimatesFacade, provideMockStore({}), provideMockActions(() => actions$)],
     });
     store = TestBed.inject(MockStore);
     hcuiEstimatesFacade = TestBed.inject(HcuiEstimatesFacade);
@@ -106,9 +110,9 @@ describe('HcuiEstimatesFacade', () => {
     });
   });
 
-  describe('isOnManageEstimate$', () => {
+  describe('isOnManageEstimate', () => {
     [true, false].forEach((value) =>
-      it('should return isOnManageEstimate from state', () => {
+      it('observable isOnManageEstimate$ should return isOnManageEstimate from state', () => {
         store.overrideSelector(hcuiEstimatesQuery.getIsOnManageEstimate, value);
         const emits = [];
 
@@ -117,6 +121,14 @@ describe('HcuiEstimatesFacade', () => {
         });
 
         expect(emits[0]).toEqual(value);
+      })
+    );
+
+    [true, false].forEach((value) =>
+      it('signal isOnManageEstimate should return isOnManageEstimate from state', () => {
+        store.overrideSelector(hcuiEstimatesQuery.getIsOnManageEstimate, value);
+
+        expect(hcuiEstimatesFacade.isOnManageEstimate()).toEqual(value);
       })
     );
   });
@@ -141,7 +153,67 @@ describe('HcuiEstimatesFacade', () => {
     });
   });
 
-  describe('methods', () => {
+  describe('isOnCopyEstimateTakeoff', () => {
+    [true, false].forEach((value) =>
+      it('should return isOnCopyEstimateTakeoff from state', () => {
+        store.overrideSelector(hcuiEstimatesQuery.getIsOnCopyEstimateTakeoff, value);
+
+        expect(hcuiEstimatesFacade.isOnCopyEstimateTakeoff()).toEqual(value);
+      })
+    );
+  });
+
+  describe('isInvalidMcaaToken', () => {
+    [true, false].forEach((value) =>
+      it('should return isInvalidMcaaToken from state', () => {
+        store.overrideSelector(hcuiEstimatesQuery.getIsInvalidMcaaToken, value);
+
+        expect(hcuiEstimatesFacade.isInvalidMcaaToken()).toEqual(value);
+      })
+    );
+  });
+
+  describe('setIsOnManageEstimate', () => {
+    [true, false].forEach((value) =>
+      it('should dispatch a setIsOnManageEstimate action', () => {
+        const dispatchSpy = jest.spyOn(store, 'dispatch').mockImplementation();
+
+        hcuiEstimatesFacade.setIsOnManageEstimate(value);
+
+        expect(dispatchSpy).toHaveBeenCalledWith(
+          HcuiEstimateActions.setIsOnManageEstimate({ isOnManageEstimate: value })
+        );
+      })
+    );
+  });
+
+  describe('setIsOnCopyEstimateTakeoff', () => {
+    [true, false].forEach((value) =>
+      it('should dispatch a setIsOnCopyEstimateTakeoff action', () => {
+        const dispatchSpy = jest.spyOn(store, 'dispatch').mockImplementation();
+
+        hcuiEstimatesFacade.setIsOnCopyEstimateTakeoff(value);
+
+        expect(dispatchSpy).toHaveBeenCalledWith(
+          HcuiEstimateActions.setIsOnCopyEstimateTakeoff({ isOnCopyEstimateTakeoff: value })
+        );
+      })
+    );
+  });
+
+  describe('setIsInvalidMcaaToken', () => {
+    [true, false].forEach((value) =>
+      it('should dispatch a setIsInvalidMcaaToken action', () => {
+        const dispatchSpy = jest.spyOn(store, 'dispatch').mockImplementation();
+
+        hcuiEstimatesFacade.setIsInvalidMcaaToken(value);
+
+        expect(dispatchSpy).toHaveBeenCalledWith(HcuiEstimateActions.setIsInvalidMcaaToken({ invalid: value }));
+      })
+    );
+  });
+
+  describe('startCreateEstimate', () => {
     [
       {
         isNewProject: false,
@@ -198,35 +270,44 @@ describe('HcuiEstimatesFacade', () => {
       });
     });
 
-    [true, false].forEach((value) =>
-      it('setIsOnManageEstimate() should dispatch a setIsOnManageEstimate action', () => {
-        const dispatchSpy = jest.spyOn(store, 'dispatch').mockImplementation(() => {});
+    it('startCreateEstimate() should dispatch a startCreateEstimate action', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-        hcuiEstimatesFacade.setIsOnManageEstimate(value);
+      const estimateToCreate = {
+        transactionId: '1',
+        estimateViewModel: {} as Estimate,
+        generateNewProject: false,
+        projectInfo: undefined,
+        templateEstimateId: 'estimateId',
+        customerForest: 'customerForest',
+      };
 
-        expect(dispatchSpy).toHaveBeenCalledWith(
-          HcuiEstimateActions.setIsOnManageEstimate({ isOnManageEstimate: value })
-        );
-      })
-    );
+      hcuiEstimatesFacade.startCreateEstimate(estimateToCreate);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        HcuiEstimateActions.startCreateEstimate({ estimateToCreate: estimateToCreate })
+      );
+    });
   });
 
-  it('startCreateEstimate() should dispatch a startCreateEstimate action', () => {
-    const dispatchSpy = jest.spyOn(store, 'dispatch');
+  describe('setEstimateToCreateForCopy', () => {
+    it('should dispatch a setEstimateToCreateForCopy action', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
 
-    const estimateToCreate = {
-      transactionId: '1',
-      estimateViewModel: {} as Estimate,
-      generateNewProject: false,
-      projectInfo: undefined,
-      templateEstimateId: 'estimateId',
-      customerForest: 'customerForest',
-    };
+      const estimateToCreate = {
+        transactionId: '1',
+        estimateViewModel: {} as Estimate,
+        generateNewProject: false,
+        projectInfo: undefined,
+        templateEstimateId: 'estimateId',
+      };
 
-    hcuiEstimatesFacade.startCreateEstimate(estimateToCreate);
+      hcuiEstimatesFacade.setEstimateToCreateForCopy(estimateToCreate);
 
-    expect(dispatchSpy).toHaveBeenCalledWith(
-      HcuiEstimateActions.startCreateEstimate({ estimateToCreate: estimateToCreate })
-    );
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        HcuiEstimateActions.setEstimateToCreateForCopy({ estimateToCreate: estimateToCreate })
+      );
+    });
   });
+
 });

@@ -15,7 +15,7 @@ import {
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import CustomStore from 'devextreme/data/custom_store';
 import DataSource from 'devextreme/data/data_source';
-import {
+import dxDataGrid, {
   CellPreparedEvent,
   ContextMenuPreparingEvent,
   EditorPreparingEvent,
@@ -40,10 +40,11 @@ import { CommonCellTemplatesComponent } from './templates/common/common-cell-tem
 import { CommonHeaderCellTemplatesComponent } from './templates/common/common-header-cell-templates.component';
 import { ContentHostDirective } from './templates/content-host.directive';
 import { MEPTemplateDirective } from './templates/mep-template.directive';
+import dxTreeList from 'devextreme/ui/tree_list';
 
 @Component({
   selector: 'mock-cell-template',
-  standalone: false
+  standalone: false,
 })
 class MockCellTemplateComponent extends BaseCellTemplateComponent {
   isGroupingApplied: boolean;
@@ -249,17 +250,157 @@ describe('MEPGridComponent', () => {
   });
 
   describe('Row Moved', () => {
-    it('should emit the rowMoved event when a row is moved', () => {
+    const gridRows = [{ data: { id: 'A' } }, { data: { id: 'B' } }, { data: { id: 'C' } }, { data: { id: 'D' } }];
+
+    it('should emit moving an item between two lists in an upward direction', () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
-      fixture.componentInstance.gridOptions = <any>{
+      const component = fixture.componentInstance;
+      component.gridOptions = {
         columns: [{}],
         toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
-        filterRow: {},
+        showSelectedItemsCount: true,
+      } as any;
+      component.dxGrid = <any>{
+        instance: {
+          getKeyByRowIndex: jest.fn().mockImplementation((index) => gridRows[index].data.id),
+        },
       };
-      fixture.detectChanges();
+
+      const isRowOrderingActiveSignal = (component as any).isRowOrderingActive;
+      isRowOrderingActiveSignal.set(true);
+
+      const mockDxDataGrid = new dxDataGrid(document.createElement('div'));
+
+      // Act (move C upward / forward be between A and B)
+      const rowMoved = { fromIndex: 2, toIndex: 1, itemData: { id: 'A' }, fromComponent: mockDxDataGrid , toComponent: mockDxDataGrid };
       const emitSpy = jest.spyOn(fixture.componentInstance.onRowMoved, 'emit');
-      fixture.componentInstance.onDragEnd({ toIndex: 2 } as any);
-      expect(emitSpy).toHaveBeenCalledWith({ toIndex: 2 });
+      component.onDragEnd(rowMoved as any);
+
+      // Assert
+      expect(emitSpy).toHaveBeenCalledWith({
+        itemToMove: rowMoved.itemData,
+        lowerBoundKey: 'A',
+        upperBoundKey: 'B',
+      });
+    });
+
+    it('should emit moving an item between two lists in a downward direction', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const component = fixture.componentInstance;
+      component.gridOptions = {
+        columns: [{}],
+        toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
+        showSelectedItemsCount: true,
+      } as any;
+      component.dxGrid = <any>{
+        instance: {
+          getKeyByRowIndex: jest.fn().mockImplementation((index) => gridRows[index].data.id),
+        },
+      };
+
+      const isRowOrderingActiveSignal = (component as any).isRowOrderingActive;
+      isRowOrderingActiveSignal.set(true);
+
+      const mockDxDataGrid = new dxDataGrid(document.createElement('div'));
+
+      // Act (move B downward / backward to be between C and D)
+      const rowMoved = { fromIndex: 1, toIndex: 2, itemData: { id: 'B' }, fromComponent: mockDxDataGrid, toComponent: mockDxDataGrid };
+      const emitSpy = jest.spyOn(fixture.componentInstance.onRowMoved, 'emit');
+      component.onDragEnd(rowMoved as any);
+
+      // Assert
+      expect(emitSpy).toHaveBeenCalledWith({
+        itemToMove: rowMoved.itemData,
+        lowerBoundKey: 'C',
+        upperBoundKey: 'D',
+      });
+    });
+
+    it('should emit moving an item at the top of the grid', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const component = fixture.componentInstance;
+      component.gridOptions = {
+        columns: [{}],
+        toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
+        showSelectedItemsCount: true,
+      } as any;
+      component.dxGrid = <any>{
+        instance: {
+          getKeyByRowIndex: jest.fn().mockImplementation((index) => (gridRows[index] ? gridRows[index].data.id : null)),
+        },
+      };
+
+      const isRowOrderingActiveSignal = (component as any).isRowOrderingActive;
+      isRowOrderingActiveSignal.set(true);
+
+      const mockDxDataGrid = new dxDataGrid(document.createElement('div'));
+
+      // Act (move A to be last item)
+      const rowMoved = { fromIndex: 0, toIndex: 3, itemData: { id: 'A' }, fromComponent: mockDxDataGrid, toComponent: mockDxDataGrid };
+      const emitSpy = jest.spyOn(fixture.componentInstance.onRowMoved, 'emit');
+      component.onDragEnd(rowMoved as any);
+
+      // Assert
+      expect(emitSpy).toHaveBeenCalledWith({
+        itemToMove: rowMoved.itemData,
+        lowerBoundKey: 'D',
+        upperBoundKey: null,
+      });
+    });
+
+    it('should emit moving an item at the bottom of the grid', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const component = fixture.componentInstance;
+      component.gridOptions = {
+        columns: [{}],
+        toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
+        showSelectedItemsCount: true,
+      } as any;
+      component.dxGrid = <any>{
+        instance: {
+          getKeyByRowIndex: jest.fn().mockImplementation((index) => (gridRows[index] ? gridRows[index].data.id : null)),
+        },
+      };
+
+      const isRowOrderingActiveSignal = (component as any).isRowOrderingActive;
+      isRowOrderingActiveSignal.set(true);
+
+      const mockDxDataGrid = new dxDataGrid(document.createElement('div'));
+
+      // Act (move D to be first item)
+      const rowMoved = { fromIndex: 3, toIndex: 0, itemData: { id: 'D' }, fromComponent: mockDxDataGrid, toComponent: mockDxDataGrid };
+      const emitSpy = jest.spyOn(fixture.componentInstance.onRowMoved, 'emit');
+      component.onDragEnd(rowMoved as any);
+
+      // Assert
+      expect(emitSpy).toHaveBeenCalledWith({
+        itemToMove: rowMoved.itemData,
+        lowerBoundKey: null,
+        upperBoundKey: 'A',
+      });
+    });
+
+    it('should not emit moving an item when moving action was performed outside the grid', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const component = fixture.componentInstance;
+      component.gridOptions = {
+        columns: [{}],
+        toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
+        showSelectedItemsCount: true,
+      } as any;
+
+      const isRowOrderingActiveSignal = (component as any).isRowOrderingActive;
+      isRowOrderingActiveSignal.set(true);
+
+      const mockDxTreeList = new dxTreeList(document.createElement('div'));
+
+      // Act (move row outside the grid)
+      const rowMoved = {fromComponent: mockDxTreeList};
+      const emitSpy = jest.spyOn(fixture.componentInstance.onRowMoved, 'emit');
+      component.onDragEnd(rowMoved as any);
+
+      // Assert
+      expect(emitSpy).not.toHaveBeenCalled();
     });
   });
 
@@ -508,7 +649,6 @@ describe('MEPGridComponent', () => {
             .mockReturnValue({
               items: [{ id: 'selectedItemsCount', text: '1 selected items' }] as MEPToolbarItem[],
             }),
-          repaint: jest.fn().mockName('repaint'),
         },
       } as any;
       const transloco = TestBed.inject(TranslocoService);
@@ -536,7 +676,39 @@ describe('MEPGridComponent', () => {
       const selectedItemsCountItem = toolbarItems.find((item) => item.id === 'selectedItemsCount');
       expect(selectedItemsCountItem).toBeDefined();
       expect(selectedItemsCountItem.text).toEqual(expectedLabelText);
-      expect(component.dxGrid.instance.repaint).toHaveBeenCalled();
+      expect(component.dxGrid.instance.option).toHaveBeenCalledWith('toolbar.items', toolbarItems);
+    });
+
+    it('should not update the count of the selected items showSelectedItemsCount options is not enabled', () => {
+      const fixture = TestBed.createComponent(MEPGridComponent);
+      const component = fixture.componentInstance;
+      component.gridOptions = {
+        columns: [{}],
+        toolbarOptions: { showColumnGrouping: false, reorderItems: { isVisible: signal(false) } },
+        showSelectedItemsCount: false,
+      } as any;
+      component.dxGrid = {
+        instance: {
+          option: jest
+            .fn()
+            .mockName('toolbar')
+            .mockReturnValue({
+              items: [] as MEPToolbarItem[],
+            }),
+        },
+      } as any;
+      const onSelectionChangedEvent = {
+        selectedRowKeys: ['key1', 'key2'],
+        selectedRowsData: [
+          { id: 1, name: 'Row 1' },
+          { id: 2, name: 'Row 2' },
+        ],
+      };
+
+      component.onSelectionChanged(onSelectionChangedEvent);
+
+      const toolbarItems = component.dxGrid.instance.option('toolbar').items as MEPToolbarItem[];
+      expect(component.dxGrid.instance.option).not.toHaveBeenCalledWith('toolbar.items', toolbarItems);
     });
 
     it('should emit when onSelectionChanged is called and update isRowSelected', () => {
@@ -588,12 +760,9 @@ describe('MEPGridComponent', () => {
         };
         component.dxGrid = <any>{
           instance: {
-            option: jest
-              .fn()
-              .mockName('toolbar')
-              .mockReturnValue({
-                items: [],
-              }),
+            option: jest.fn().mockName('toolbar').mockReturnValue({
+              items: [],
+            }),
             repaint: jest.fn().mockName('repaint'),
           },
         };
@@ -1632,6 +1801,29 @@ describe('MEPGridComponent', () => {
         expect(component.dxGrid.instance.clearSorting).toHaveBeenCalled();
       });
     });
+
+    describe('Grid Api', () => {
+      it('should allow the consumer to deactivate reordering', () => {
+        setupReOrderingFixture();
+        const gridApiReadySpy = jest.spyOn(component.gridApiReady, 'emit');
+        fixture.detectChanges();
+        jest.spyOn(component.dxGrid.instance, 'option');
+        component.ngAfterViewInit();
+
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+        const reorderToolbarItem = toolbarArgs.items.find((item) => item.id === 'reorderItems');
+        const gridApi = gridApiReadySpy.mock.lastCall[0];
+        
+        reorderToolbarItem.itemClicked(); // Enable reordering
+        
+        // Act
+        gridApi.deactivateReordering();
+
+        // Assert
+        expect(component.showRowDragAndDropIcons()).toBeFalsy(); // Disabled
+        expect(reorderToolbarItem.templateClass()).toEqual(''); // Not active
+      });
+    })
   });
 
   describe('noDataInfoGraphic', () => {

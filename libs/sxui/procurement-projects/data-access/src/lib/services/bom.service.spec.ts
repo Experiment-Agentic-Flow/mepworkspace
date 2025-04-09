@@ -1,6 +1,5 @@
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { provideMockStore } from '@ngrx/store/testing';
 import { BomService } from './bom.service';
 import * as AspNetData from 'devextreme-aspnet-data-nojquery';
@@ -36,10 +35,6 @@ describe('BomService', () => {
     };
 
     return store;
-  };
-
-  const logsFacadeStub = <any>{
-    saveLog() {},
   };
 
   const options: AspNetData.Options = {
@@ -123,7 +118,6 @@ describe('BomService', () => {
         BomService,
         { provide: PROCUREMENT_MANAGER_BASE_URI, useValue: '' },
         { provide: JobContentsConfig, useValue: {}},
-        { provide: LogsFacade, useValue: logsFacadeStub },
         provideMockStore(),
       ],
     });

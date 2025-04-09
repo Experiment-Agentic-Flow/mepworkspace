@@ -23,13 +23,18 @@ describe('LoadDetailComponent', () => {
       ],
       providers: [LoadFacade]
     }).compileComponents();
-
-    fixture = TestBed.createComponent(LoadDetailsComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
   });
 
+  function createComponent(){
+    TestBed.runInInjectionContext(() => {
+      fixture = TestBed.createComponent(LoadDetailsComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+     });
+  }
+
   it('should create', () => {
+    createComponent();
     expect(component).toBeTruthy();
   });
 });

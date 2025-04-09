@@ -14,7 +14,6 @@ export class Breadcrumb {
 }
 
 @Component({
-  // tslint:disable-next-line: component-selector
   selector: 'wbs-attribute',
   templateUrl: './attribute.component.html',
   styleUrls: ['./attribute.component.css'],

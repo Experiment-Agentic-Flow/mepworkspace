@@ -50,6 +50,21 @@
   <mep-autocount-repeat-search (close)="closeContext()"></mep-autocount-repeat-search>
 </dx-popup>
 
+<dx-popup
+  id="{{ aiSymbolRequestPopupId }}"
+  [visible]="(autocountContextType$ | async) === AutocountContextType.DefiningAISymbolRequest"
+  (onContentReady)="onContentReady($event)"
+  [height]="'auto'"
+  [width]="'800px'"
+  [showTitle]="false"
+  [dragEnabled]="false"
+  [shading]="true"
+  [hideOnOutsideClick]="false"
+  [showCloseButton]="false"
+>
+  <mep-ai-symbol-request></mep-ai-symbol-request>
+</dx-popup>
+
 <mep-autocount-review-on-drawing-bottom-panel
   id="autocountReviewOnDrawingBottomPanel"
   [hidden]="
@@ -59,14 +74,15 @@
 >
 </mep-autocount-review-on-drawing-bottom-panel>
 
-<mep-autocount-side-panel
-  [isOpen]="(autocountContextType$ | async) === AutocountContextType.ListingResults"
-  (autoCountPanelCancelled)="closeContext()"
-  (showAutoCountSearchResult)="onShowAutoCountSearchResult($event)"
-  (newSearchClicked)="drawAutocountSearch()"
-  (repeatSearchClicked)="onRepeatSearchClicked()"
->
-</mep-autocount-side-panel>
+<ng-template #rightCanvasPanelTemplate>
+  <mep-autocount-side-panel
+    (autoCountPanelCancelled)="closeContext()"
+    (showAutoCountSearchResult)="onShowAutoCountSearchResult($event)"
+    (newSearchClicked)="drawAutocountSearch()"
+    (repeatSearchClicked)="onRepeatSearchClicked()"
+  >
+  </mep-autocount-side-panel>
+</ng-template>
 
 <mep-snackbar
   *ngIf="autoCountSnackbarConfig$ | async as autoCountSnackbarConfig"

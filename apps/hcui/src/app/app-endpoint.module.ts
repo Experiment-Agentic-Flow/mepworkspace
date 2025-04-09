@@ -43,7 +43,7 @@ import { CLOSEOUT_CONFIG_HOST_URI_OVERRIDE } from '@hcworkspace/hcui/closeout/to
 import { ESTIMATE_DATA_HOST_URI_OVERRIDE, ESTIMATE_DATA_SAGA_HUB_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/estimates/tokens';
 import { APPLICATION_SETTINGS_HOST_URI_OVERRIDE } from '@hcworkspace/shared/application-settings/tokens';
 import { MCAA_WEBLEM_HOST_OVERRIDE_URI } from '@hcworkspace/hcui/mcaa/tokens';
-import { ASSEMBLY_HOST_OVERRIDE_URI } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
+import { ASSEMBLY_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/custom-assemblies/tokens';
 import { IMPORT_ITEMS_HOST_URI_OVERRIDE } from '@hcworkspace/shared/estimating/item-library/tokens';
 import {
   AUTHENTICATION_HOST_URI_OVERRIDE,

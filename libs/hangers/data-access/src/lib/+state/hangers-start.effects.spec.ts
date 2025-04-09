@@ -6,7 +6,7 @@ import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { cold, hot } from 'jasmine-marbles';
+import { cold, hot } from 'jest-marbles';
 
 import { HangersStartEffects } from './hangers-start.effects';
 import * as startActions from './hangers-start.actions';
@@ -19,8 +19,8 @@ describe('Hangers Start Distribution Effects Tests', () => {
   let actions: Observable<any>;
 
   beforeEach(() => {
-    jasmine.clock().uninstall();
-    jasmine.clock().install();
+    jest.clearAllTimers();
+    jest.useFakeTimers({ legacyFakeTimers: true });
 
     const initialState = {
       hangers: {
@@ -58,7 +58,7 @@ describe('Hangers Start Distribution Effects Tests', () => {
   });
 
   afterEach(() => {
-    jasmine.clock().uninstall();
+    jest.clearAllTimers();
   });
 
   it('startDistribution should dispatch startDistributionSuccess', () => {
@@ -72,7 +72,7 @@ describe('Hangers Start Distribution Effects Tests', () => {
       propertySet: null,
     };
 
-    spyOn(service, 'startDistribution').and.callFake(() => of(expectedTicket));
+    jest.spyOn(service, 'startDistribution').mockImplementation(() => of(expectedTicket));
 
     const action = startActions.StartDistribution({});
 
@@ -105,7 +105,7 @@ describe('Hangers Start Distribution Effects Tests', () => {
       propertySet: null,
     };
 
-    spyOn(service, 'startDistribution').and.callFake(() => of(expectedTicket));
+    jest.spyOn(service, 'startDistribution').mockImplementation(() => of(expectedTicket));
 
     const action = startActions.StartDistribution({});
 
@@ -133,7 +133,7 @@ describe('Hangers Start Distribution Effects Tests', () => {
 
     const service = TestBed.inject<HangersUiClientService>(HangersUiClientService);
 
-    spyOn(service, 'startDistribution').and.returnValue(cold('#', {}, 'error'));
+    jest.spyOn(service, 'startDistribution').mockReturnValue(cold('#', {}, 'error'));
 
     const action = startActions.StartDistribution({});
 

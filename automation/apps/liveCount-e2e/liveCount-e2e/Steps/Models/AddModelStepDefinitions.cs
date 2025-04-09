@@ -118,6 +118,17 @@ namespace liveCount_e2e.Steps.Models
     {
       _takeoffManagerTablePage.ClickCustomView();
     }
+    [When(@"selects a model file, chooses the Item Types, Properties, and clicks the back button")]
+    public void WhenSelectsAModelFileChoosesTheItemTypesPropertiesAndClicksTheBackButton()
+    {
+      _modelsSetupHelper.SelectItemTypeSelectPropertiesInAddModel();
+      _modelsPage.ClickBackButton();
+    }
+    [When(@"the estimator clicks the Next button")]
+    public void WhenTheEstimatorClicksTheNextButton()
+    {
+      _modelsPage.ClickAddModelContinueButton();
+    }
 
     [Then(@"the quantity should be displayed in meters \(m\) for length, square meters \(m²\) for area, and cubic meters \(m³\) for volume in the Quantity Takeoff grid")]
     public void ThenTheQuantityShouldBeDisplayedInMetersMForLengthSquareMetersMForAreaAndCubicMetersMForVolumeInTheQuantityTakeoffGrid()
@@ -194,5 +205,12 @@ namespace liveCount_e2e.Steps.Models
       CalculatedValue = Math.Round(Convert.ToDecimal(ActualValue) * 35.3147m, 2).ToString("F2");
       Assert.Equal(CalculatedValue, (_takeoffManagerTablePage.ReturnElementCellConvertedValue(18).TrimEnd('0').TrimEnd('.')));
     }
+
+    [Then(@"the selected properties should persist")]
+    public void ThenTheSelectedPropertiesShouldPersist()
+    { 
+      Assert.Equal(_modelsPage.GetSelectedValuesofSelectPropertiesCheckboxes(), _modelProperties.ModelProperties3);
+    }
+
   }
 }

@@ -1,6 +1,6 @@
-import { WbsItemsLoaded, ClearCreatedWbsItem, ClearUpdatedWbsItem, WbsItemDeleted, WbsItemCreated, WbsItemEdited } from './wbs-items.actions';
+import { WbsItemsLoaded, ClearCreatedWbsItem, ClearUpdatedWbsItem, WbsItemDeleted, WbsItemCreated, WbsItemEdited, ClearWbsItemsState } from './wbs-items.actions';
 import { WbsItemsState, initialStateWbsItems, wbsItemsReducer } from './wbs-items.reducer';
-import { WbsItemDto} from '../models/dto/wbs';
+import { WbsItemDto} from '../models/dto/wbsitem';
 
 describe('WbsItems Reducer', () => {
   const getWbsItemsId = it => it['id'];
@@ -116,6 +116,11 @@ describe('WbsItems Reducer', () => {
       const result: WbsItemsState = wbsItemsReducer(initialStateWbsItems, action);
 
       expect(result.updated).toBe(null);
+    });
+    it('should clear the state', () => {
+      const action = new ClearWbsItemsState();
+      const result: WbsItemsState = wbsItemsReducer(initialStateWbsItems, action);
+      expect(result.loaded).toBe(false);
     });
   });
 

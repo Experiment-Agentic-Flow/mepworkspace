@@ -13,7 +13,6 @@ import { combineLatest, merge, Observable, of, race, Subject } from 'rxjs';
 import { TranslocoService } from '@ngneat/transloco';
 import { loadMessages } from 'devextreme/localization';
 
-import { IpAddressFacade } from '@hcworkspace/shared/legacy/ipaddress';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 
 import { DxLoadMessages } from '../../services/dx-load-message.model';
@@ -45,7 +44,6 @@ export class LayoutComponent implements OnInit, OnDestroy {
   @Input() navSettingsIconsVisible = false;
 
   constructor(
-    private ipAddressFacade: IpAddressFacade,
     private router: Router,
     private translation: TranslocoService,
     private activatedRoute: ActivatedRoute,
@@ -92,8 +90,6 @@ export class LayoutComponent implements OnInit, OnDestroy {
         //default configuration/undefined means sidebar is shown and expanded
         this.navigationFacade.setIsSidebarShown(data?.isSidebarShown ?? true);
       });
-
-    this.ipAddressFacade.loadIpAddress();
 
     /* Added this handler because appropriate lang .json file will be lazy loading.
       Sometimes eventhough we change language.

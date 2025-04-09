@@ -20,7 +20,6 @@ namespace liveCount_e2e.Pages.BatchDrawingVersioning
     private By _byLinkedDrawings = By.Id("linkedDrawings");
     private By _byNewVersions = By.CssSelector("[aria-colindex=\"2\"] [data-test-row=\"0\"][data-test-field=\"name\"]");
     private By _byUnlinkDrawingButton = By.Id("unlinkDrawingButton");
-    private By _byVersionDrawingsCancelButton = By.Id("version-drawings-cancel");
     private By _byVersionDrawingsContinueButton = By.Id("version-drawings-continue");
 
     #endregion By Locators
@@ -38,8 +37,6 @@ namespace liveCount_e2e.Pages.BatchDrawingVersioning
     public void IsDrawingVersioningSuccessSnackBarDisplayed() => ActionsHelper.IsElementDisplayed(_byDrawingVersioningSuccessSnackBar);
 
     public bool IsUnlinkDrawingButtonDisplayed() => ActionsHelper.IsElementDisplayed(_byUnlinkDrawingButton);
-
-    public bool IsVersionDrawingsCancelButtonDisplayed() => ActionsHelper.IsElementDisplayed(_byVersionDrawingsCancelButton);
 
     public void SelectCurrentVersions() => ActionsHelper.Click(_byCurrentVersions);
 

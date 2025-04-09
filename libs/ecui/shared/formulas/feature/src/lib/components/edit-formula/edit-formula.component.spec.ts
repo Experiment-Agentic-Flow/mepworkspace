@@ -6,13 +6,12 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { of } from 'rxjs';
 import { EditFormulaComponent } from './edit-formula.component';
-//import { FormulaService } from '../../services/formula.service';
 import { CostLibraryConfig } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { FormulaEngineService } from '@hcworkspace/ecui/shared/formula-engine/data-access';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
-import { FormulaMetaData, Variable } from '@hcworkspace/ecui/shared/formulas/model';
+import { FormulaDefinitionChanges, FormulaMetaData, Variable } from '@hcworkspace/ecui/shared/formulas/model';
 import { UnitDto, UnitOfMeasureAndMetadata, UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { BsConfirmModalComponent, FormulaDefinitionChanges, UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { BsConfirmModalComponent, UiCommonModule } from '@hcworkspace/ecui/ui-common';
 
 describe('EditFormulaComponent', () => {
   let component: EditFormulaComponent;

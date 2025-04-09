@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Signal } from '@angular/core';
 import { ContentListItem, ResolvedListItem } from '@hcworkspace/shared/content/list-management/model';
 import CustomStore from 'devextreme/data/custom_store';
 import { Observable, Observer } from 'rxjs';
@@ -14,7 +14,7 @@ export class CustomStoreProviderService {
     private contextFacade: ContextFacade
   ) {}
 
-  createCustomStore(listIdResolver: () => string, orderBy?: string): CustomStore {
+  createCustomStore(listId: Signal<string>): CustomStore {
     const dataSource = new CustomStore({
       key: 'id',
       insert: (newItem: ResolvedListItem) => {
@@ -35,8 +35,8 @@ export class CustomStoreProviderService {
         if (this.contextFacade.isSanitizedContentShown()) {
           this.contextFacade.showSanitizedContent();
         } else {
-          const listId = listIdResolver();
-          this.listItemFacade.loadListItems(listId, orderBy);
+          const id = listId();
+          this.listItemFacade.loadListItems(id);
         }
 
         const success$ = this.listItemFacade.itemsLoadedSuccess$.pipe(

@@ -2,7 +2,7 @@
  * Copyright (c) Trimble Inc. All rights reserved
  */
 
-import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { hangersReducer, HangersState } from '../../+state/hangers.reducer';
@@ -55,8 +55,8 @@ describe('OptionsComponent', () => {
   let fixture: ComponentFixture<OptionsComponent>;
   let store: MockStore<HangersState>;
 
-  beforeEach(waitForAsync(() => {
-    TestBed.configureTestingModule({
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
       providers: [Store, provideMockStore({ initialState: mockedState })],
       declarations: [OptionsComponent],
       imports: [
@@ -74,7 +74,7 @@ describe('OptionsComponent', () => {
       
       ]
     }).compileComponents();
-  }));
+  });
 
   beforeEach(() => {
     store = TestBed.inject<Store<HangersState>>(Store) as MockStore<HangersState>;
@@ -82,8 +82,8 @@ describe('OptionsComponent', () => {
       ...mockedState
     });
     store.refreshState();
-    jasmine.clock().uninstall();
-    jasmine.clock().install();
+    jest.clearAllTimers();
+    jest.useFakeTimers({ legacyFakeTimers: true });
     fixture = TestBed.createComponent(OptionsComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
@@ -92,7 +92,7 @@ describe('OptionsComponent', () => {
 
   afterEach(() => {
     TestBed.inject(MockStore).resetSelectors();
-    jasmine.clock().uninstall();
+    jest.clearAllTimers();
   });
 
   it('should create', () => {
@@ -110,28 +110,28 @@ describe('OptionsComponent', () => {
   });
 
   it('should dispatch UpdateEqualDistance', () => {
-    const spyDispatch = spyOn(store, 'dispatch').and.callThrough();
+    const spyDispatch = jest.spyOn(store, 'dispatch');
 
     const e = {
       value: true
     };
     component.updateEqualDistance(e);
 
-    const actionArgs = spyDispatch.calls.first().args[0];
+    const actionArgs = spyDispatch.mock.calls[0][0];
 
     expect(actionArgs.type).toEqual(initializeActions.UpdateEqualDistance.type);
     expect(actionArgs['useEqualDistance']).toEqual(true);
   });
 
   it('should dispatch updateDistanceFromFitting', () => {
-    const spyDispatch = spyOn(store, 'dispatch').and.callThrough();
+    const spyDispatch = jest.spyOn(store, 'dispatch');
 
     const e = {
       value: 123
     };
     component.updateDistanceFromFitting(e);
 
-    const actionArgs = spyDispatch.calls.first().args[0];
+    const actionArgs = spyDispatch.mock.calls[0][0];
 
     expect(actionArgs.type).toEqual(initializeActions.UpdateDistanceFromFitting.type);
     expect(actionArgs['distance']).toEqual(123);

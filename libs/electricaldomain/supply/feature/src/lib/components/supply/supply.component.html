@@ -7,30 +7,44 @@
   </div>
 
   <div class="common-contentarea">
-    <mat-sidenav-container class="common-side-nav">
+    <mat-sidenav-container class="common-side-nav-container">
       <mat-sidenav #drawer opened="true" mode="side" position="start" class="common-side-nav">
         <mat-nav-list>
-          <mat-list-item id="supplyConnectionAndVoltageTab" routerLink="connectionvoltage" class="common-nav-list-item"
-            [routerLinkActive]="['is-active']">
-            {{t('supply.navigation.connectionAndVoltage')}}
+          <mat-list-item id="supplyConnectionAndVoltageTab" 
+            routerLink="connectionvoltage"
+            queryParamsHandling="merge"
+            class="common-nav-list-item"
+            [routerLinkActive]="['is-active']"
+            >
+            <span 
+              [ngClass]="{ 'error':  hasConnectionAndVoltageValidationErrorsSignal() }">
+              {{t('supply.navigation.connectionAndVoltage')}}
+            </span>
           </mat-list-item>
-          <mat-list-item id="supplyFaultConditionsTab" routerLink="faultconditions" class="common-nav-list-item"
-            [routerLinkActive]="['is-active']">
-            {{t('supply.navigation.faultConditions')}}
+          <mat-list-item id="supplyFaultConditionsTab"
+            routerLink="faultconditions"
+            queryParamsHandling="merge"
+            class="common-nav-list-item"
+            [routerLinkActive]="['is-active']"
+            >
+            <span 
+              [ngClass]="{ 'error':  hasFaultConditionsValidationErrorsSignal() }">
+              {{t('supply.navigation.faultConditions')}}
+            </span>
           </mat-list-item>
-          <mat-list-item id="supplyProtectionTab" routerLink="protection" class="common-nav-list-item"
-            [routerLinkActive]="['is-active']">
+          <mat-list-item id="supplyProtectionTab" 
+            *uiconfig="'supply.navigation.protection'" 
+            routerLink="protection"
+            queryParamsHandling="merge"
+            class="common-nav-list-item"
+            [routerLinkActive]="['is-active']"
+            >
             {{t('supply.navigation.protection')}}
           </mat-list-item>
         </mat-nav-list>
       </mat-sidenav>
-    </mat-sidenav-container>
 
-    <!-- Border -->
-    <div class="common-border"></div>
-
-    <mat-sidenav-container class="common-nav-content-area" style="width:100%">
-      <mat-sidenav-content opened="true" style="width:100%">
+      <mat-sidenav-content opened="true" class="common-side-nav-content">
         <router-outlet></router-outlet>
       </mat-sidenav-content>
     </mat-sidenav-container>
@@ -39,7 +53,8 @@
   <div class="common-footer">
     <div class="common-apply-button-container">
       <button id="applySupplyChanges" class="apply-button" style="width: 100%;"
-        (click)="saveSupply(projectId,supplyId, supply)" [disabled]="!loaded">
+        (click)="saveSupply(projectId,supplyId, supply)" [disabled]="!isApplyEnabledSignal()">
+
         <span *ngIf="!loaded">
           <modus-spinner color="white" size=".5rem"></modus-spinner>
           &nbsp;{{t('supply.window.applyingState')}}...
@@ -47,8 +62,6 @@
 
         <span *ngIf="loaded">{{t('supply.window.applyBtn')}}</span>
       </button>
-
     </div>
-
   </div>
 </div>

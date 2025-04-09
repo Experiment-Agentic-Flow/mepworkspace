@@ -1,15 +1,21 @@
+import { Component, CUSTOM_ELEMENTS_SCHEMA, Signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, OnInit } from '@angular/core';
 import { MatListModule } from '@angular/material/list';
 import { MatSidenavModule } from '@angular/material/sidenav';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActivatedRoute, RouterModule } from '@angular/router';
-import { DistributionBoardFacade, ViewDistributionBoard } from '@hcworkspace/electricaldomain/distributionboard/data-access';
+import { Observable } from 'rxjs';
 import { provideTranslocoScope, TranslocoDirective, TranslocoService } from '@ngneat/transloco';
+
+import { DistributionBoardFacade, ViewDistributionBoard } from '@hcworkspace/electricaldomain/distributionboard/data-access';
 import { defineCustomElements } from '@trimble-oss/modus-web-components/loader';
 import { ProtectivedeviceSaveService } from 'libs/electricaldomain/common/data-access/src/lib/services/protectivedevice-save-service';
-import { Observable } from 'rxjs';
-import { loader } from '../../transloco.scope';
+import { loader, providerUiConfig } from '../../transloco.scope';
+import { UiconfigDirective } from 'electricaldomain-common-directives';
+import { UiConfigReaderService } from 'libs/electricaldomain/common/directives/src/lib/services/uiconfigreader.services';
+import { customerConfigRoute } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
+import { provideUiConfig } from 'libs/electricaldomain/common/data-access/src/lib/common.functions';
 
 defineCustomElements();
 
@@ -21,7 +27,8 @@ defineCustomElements();
     MatSidenavModule,
     MatListModule,
     RouterModule,
-    TranslocoDirective
+    TranslocoDirective,
+    UiconfigDirective
   ],
   templateUrl: './distributionboard.component.html',
   styleUrls: ['./distributionboard.component.scss'],
@@ -30,33 +37,46 @@ defineCustomElements();
     provideTranslocoScope({
       scope: 'distributionboard',
       loader: loader,
-}),
+    }),
     provideTranslocoScope({
       scope: 'common',
       loader: loader,
     }),
+    provideUiConfig(...providerUiConfig)
   ]
 })
-export class DistributionBoardComponent implements OnInit {
+export class DistributionBoardComponent {
 
   projectId: string;
   dbId: string;
   distributionBoard: ViewDistributionBoard;
   isLoaded$: Observable<boolean>;
   isApplying$: Observable<boolean>;
-  isApplyEnabled$: Observable<boolean>;
 
+  hasDetailsValidationErrorsSignal: Signal<boolean>;
+  hasBoardLoadingMethodValidationErrorsSignal: Signal<boolean>;
+
+  isApplyEnabledSignal: Signal<Boolean>;
+  
   /**
    *
    */
-  constructor(private distributionBoardFacade: DistributionBoardFacade, route: ActivatedRoute,
-    private saveService: ProtectivedeviceSaveService, translocoService: TranslocoService) {
+  constructor(private distributionBoardFacade: DistributionBoardFacade, 
+    route: ActivatedRoute,
+    private saveService: ProtectivedeviceSaveService, 
+    translocoService: TranslocoService, 
+    private uiConfigReaderService: UiConfigReaderService) {
+
     this.projectId = route.snapshot.paramMap.get('projectId') ?? '';
     this.dbId = route.snapshot.paramMap.get('dbId') ?? '';
     this.distributionBoard = {} as ViewDistributionBoard;
     this.isLoaded$ = distributionBoardFacade.isLoaded$;
     this.isApplying$ = distributionBoardFacade.applying$;
-    this.isApplyEnabled$ = distributionBoardFacade.applyEnabled$;
+
+    this.hasDetailsValidationErrorsSignal = distributionBoardFacade.hasDetailsValidationErrorsSignal;
+    this.hasBoardLoadingMethodValidationErrorsSignal = distributionBoardFacade.hasBoardLoadingMethodValidationErrorsSignal;
+    
+    this.isApplyEnabledSignal = distributionBoardFacade.isApplyEnabledSignal;
 
     translocoService.setFallbackLangForMissingTranslation({ fallbackLang: 'en' });
     translocoService.setDefaultLang('en');
@@ -67,12 +87,16 @@ export class DistributionBoardComponent implements OnInit {
     }
     translocoService.setActiveLang(lang);
     console.log("Language set to: ", lang);
-  }
 
-  ngOnInit(): void {
+    //TODO: Move this to service?
+    let configKey = route.snapshot.queryParamMap.get(customerConfigRoute) ?? "";
+    if(configKey.length > 0){
+      this.uiConfigReaderService.setClientConfiguration(configKey);
+    }
+
     this.distributionBoardFacade.getDbOptions(this.projectId, this.dbId);
-    this.distributionBoardFacade.distributionBoard$.pipe().subscribe(db => {
-      if (db !== null && db !== undefined) {
+    this.distributionBoardFacade.distributionBoard$.pipe(takeUntilDestroyed()).subscribe(db => {
+      if (db) {
         this.distributionBoard = db;
       }
     });

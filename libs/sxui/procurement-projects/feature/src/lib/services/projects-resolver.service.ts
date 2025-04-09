@@ -21,7 +21,7 @@ export class ProjectsResolverService  {
 
   resolve() {
     this.stateService.license$.pipe(take(1)).subscribe((license) => {
-      this.projectsFacade.setCustomersConnectLicenseId(license.accountId, license.productSku);
+      this.projectsFacade.setCustomersConnectLicenseId(license.accountId);
       this.projectsFacade.loadCustomerProjects();
       //The reason we only load 25 relationships is because also display only 25 orders and boms
       //The Project Detail page shows a summary of the data(relationships/orders/boms), not all of it

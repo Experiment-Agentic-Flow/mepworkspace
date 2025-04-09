@@ -1,15 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { TestHelper } from '../../../test-helper';
 
 import { BsConfirmModalComponent, ConfirmModalData, NumberConfig } from './bs-confirm-modal.component';
 
-import { CostCenterDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
-import { ModalAdapter } from '@hcworkspace/ecui/ui-common';
+import { ModalAdapter } from '../modal-adapter';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { ErrorMessagesComponent } from 'libs/ecui/utils-common/src/lib/components/errormessages/error-messages.component';
+import { ErrorMessagesComponent } from '@hcworkspace/ecui/utils-common';
 import { PrimaryButtonComponent } from '../../buttons/primary-button/primary-button.component';
 import { KeyboardEventKey } from '../../common/keyboard';
 import { InputLabelComponent } from '../../input-label/input-label.component';
@@ -93,7 +92,7 @@ describe(BsConfirmModalComponent.name, () => {
     fixture.detectChanges();
     expect(component.okDisabled).toBeFalsy();
 
-    const spy = spyOn(component.okClicked, 'emit');
+    const spy = jest.spyOn(component.okClicked, 'emit');
     component.onKeyDown({ key: KeyboardEventKey.Enter } as KeyboardEvent);
     expect(spy).toHaveBeenCalled();
 
@@ -213,13 +212,14 @@ describe(BsConfirmModalComponent.name, () => {
 
     data.confirmText = confirmText;
     data.inputLabel = 'Label';
-    data.inputLength = CostCenterDto.constraints.name.maxLength + 1;
+    const maxLength = 30;
+    data.inputLength = maxLength + 1;
 
     if (validate) {
       data.validatorKey = (logic: any) => {
-        if (logic.value.length > CostCenterDto.constraints.name.maxLength) {
+        if (logic.value.length > maxLength) {
           logic.errorCode = 'fieldMustBeFewerChars';
-          logic.errorArgs = { maxLength: CostCenterDto.constraints.name.maxLength };
+          logic.errorArgs = { maxLength: maxLength };
           return false;
         }
         logic.errorCode = '';
@@ -274,7 +274,7 @@ describe(BsConfirmModalComponent.name, () => {
     component.showInput = true;
     component.show();
 
-    const spy = spyOn(component.cancelClicked, 'emit');
+    const spy = jest.spyOn(component.cancelClicked, 'emit');
 
     component.onCancel();
     expect(spy).toHaveBeenCalled();

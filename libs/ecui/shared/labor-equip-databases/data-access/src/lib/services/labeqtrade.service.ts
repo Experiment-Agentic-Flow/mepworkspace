@@ -1,8 +1,6 @@
 import { Injectable, Inject } from '@angular/core';
-// tslint:disable-next-line: nx-enforce-module-boundaries
 import { Observable, of } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
-// tslint:disable-next-line: nx-enforce-module-boundaries
 import { LabEqTradeDto, MockLabEqTradeDto } from '../models/dto/labeqtradedto';
 import { CrudService, CrudServiceStub } from '@hcworkspace/ecui/utils-common';
 import { LaborEquipDatabasesConfig } from '../config/labor-equip-databases.config';

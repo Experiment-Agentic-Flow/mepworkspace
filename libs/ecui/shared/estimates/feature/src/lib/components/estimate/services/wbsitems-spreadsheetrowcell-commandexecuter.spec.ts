@@ -5,7 +5,7 @@ import { DataType } from '@hcworkspace/ecui/utils-common-model';
 import { UndoRedoStack } from '@hcworkspace/ecui/utils-common';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { SpreadsheetClipboard, SpreadsheetClipboardRow } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/spreadsheet-clipboard/spreadsheet-clipboard';
+import { SpreadsheetClipboard, SpreadsheetClipboardRow } from '@hcworkspace/ecui/ui-common';
 import { throwError } from 'rxjs';
 import { WbsItemsSpreadsheetRowCellCommandExecuter } from "./wbsitems-spreadsheetrowcell-commandexecuter";
 import { WbsItem } from "../../../data/wbs-hierarchy-type-item";

@@ -72,8 +72,8 @@ export class ContentListItemFacade {
     );
   }
 
-  loadListItems(listId: string, orderBy?: string) {
-    this.store.dispatch(ListItemActions.loadItems({ listId, orderBy }));
+  loadListItems(listId: string) {
+    this.store.dispatch(ListItemActions.loadItems({ listId }));
   }
 
   moveListItem(itemId: string, lowerBoundId?: string, upperBoundId?: string) {

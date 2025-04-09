@@ -6,6 +6,7 @@ import { ISearchFilterPanelComponent } from '../../models/filter-panel-component
 import { FilterCategory } from '../../models/filter-category';
 import { Node } from 'devextreme/ui/tree_list';
 import { FilterComponentConfig } from '../../models/filter-component-config';
+import { TranslocoService } from '@ngneat/transloco';
 
 @Component({
   selector: 'mep-content-search-filter-tree',
@@ -38,8 +39,11 @@ export class SearchFilterTreeComponent implements ISearchFilterPanelComponent {
   dataSource: DataSource;
   expandedNodeKeys: string[] = [];
   selectedRowKeys: string[] = [];
+  noDataText: string;
 
-  constructor() {}
+  constructor(private translocoService: TranslocoService) {
+    this.noDataText = this.translocoService.translate(`contentSearch.defaultComponents.searchResults.noData`);
+  }
 
   onFilterRowCollapsed(e: Node) {
     this.truncateExpandedNodeKeysToParent(e);

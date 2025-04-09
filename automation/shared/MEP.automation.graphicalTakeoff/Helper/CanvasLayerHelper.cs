@@ -7,6 +7,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
 {
   public class CanvasLayerHelper
   {
+    private ActionsHelper _actionsHelper;
     private CanvasLayerPage _canvasLayerPage;
     private Spinners _spinners;
     private WaitHelper _waitHelper;
@@ -14,6 +15,7 @@ namespace MEP.automation.graphicalTakeoff.Helper
 
     public CanvasLayerHelper(WebDriverManager WebDriverManager)
     {
+      _actionsHelper = new ActionsHelper(WebDriverManager);
       _webDriverManager = WebDriverManager;
       _canvasLayerPage = new CanvasLayerPage(_webDriverManager);
       _spinners = new Spinners(_webDriverManager);
@@ -29,6 +31,8 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _waitHelper.PowerNap("large");
       _canvasLayerPage.SendKeysNewLayerNameField("LCN Auto Layer");
       _canvasLayerPage.ClickDefaultStyleDropdown();
+      _canvasLayerPage.MoveToStyleDropDown();
+      _actionsHelper.PressUpArrowKey();
       _canvasLayerPage.ClickSpecificRecordDefaultStyleDropdown("_LCN AUTO STYLE");
       _canvasLayerPage.ClickCreateLayerButton();
       _canvasLayerPage.WaitUntilCustomLayerIsVisible();
@@ -48,10 +52,10 @@ namespace MEP.automation.graphicalTakeoff.Helper
       _waitHelper.PowerNap("large");
     }
 
-    public void SelectLayerByNameFromDropdown()
+    public void SelectLayerByNameFromDropdown(string layerName)
     {
       _canvasLayerPage.ClickLayerDropdown();
-      _canvasLayerPage.ClickSpecificRecordLayerComboBox("LCN Auto Layer");
+      _canvasLayerPage.ClickSpecificRecordLayerComboBox(layerName);
     }
 
     public void SelectUpdatedLayerByNameFromAnnotationPropertiesSidePanel(string layerName)

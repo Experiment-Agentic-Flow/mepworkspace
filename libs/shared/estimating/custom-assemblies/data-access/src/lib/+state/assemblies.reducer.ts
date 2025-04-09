@@ -25,6 +25,7 @@ export interface AssembliesState {
   assembliesLoaded: boolean;
   splitterConfigurations: SplitterConfig[];
   selectedList: ContentList;
+  showOrderedContent: boolean;
 }
 
 export interface AssembliesPartialState {
@@ -44,6 +45,7 @@ export const initialState: AssembliesState = {
   assemblies: [],
   assembliesLoaded: false,
   splitterConfigurations: [getDefaultConfigAssemblies(), getDefaultConfigAssemblyBuilder()],
+  showOrderedContent: false,
 };
 
 function getDefaultConfigAssemblies(): SplitterConfig {
@@ -169,10 +171,12 @@ const assembliesReducer = createReducer(
   on(AssembliesActions.addSearchItemSuccess, (state, action) => ({
     ...state,
     assemblyItems: [action.assemblyItem, ...state.assemblyItems],
+    isSpinnerVisible: false,
   })),
   on(AssembliesActions.addSearchedAssemblyItemsSuccess, (state, action) => ({
     ...state,
     assemblyItems: [...action.assemblyItems, ...state.assemblyItems],
+    isSpinnerVisible: false,
   })),
   on(AssembliesActions.addAssemblyItems, (state, action) => ({
     ...state,
@@ -187,6 +191,7 @@ const assembliesReducer = createReducer(
             calculationBase: action.assemblyItemUpdate.calculationBase,
             quantity: action.assemblyItemUpdate.quantity,
             frequency: action.assemblyItemUpdate.frequency,
+            isQuotedItem: action.assemblyItemUpdate.isQuotedItem,
             sanitizedProps: {
               ...(item.sanitizedProps || {}),
               ...(action.assemblyItemUpdate.sanitizedProps || {}),
@@ -232,7 +237,12 @@ const assembliesReducer = createReducer(
       isSpinnerVisible: false,
     };
   }),
-  on(AssembliesActions.saveAssembly, AssembliesActions.saveNewAssembly, (state) => ({
+  on(
+    AssembliesActions.saveAssembly,
+    AssembliesActions.saveNewAssembly,
+    AssembliesActions.addSearchedAssemblyItems,
+    AssembliesActions.addSearchItem,
+    (state) => ({
     ...state,
     isSpinnerVisible: true,
   })),
@@ -268,7 +278,7 @@ const assembliesReducer = createReducer(
     ...state,
     isSpinnerVisible: true,
   })),
-  on(AssembliesActions.moveAssemblySuccess, (state, action) => {
+  on(AssembliesActions.moveAssemblyToDifferentListSuccess, (state, action) => {
     let currentAssemblies = [...state.assemblies];
     currentAssemblies = removeAssemblyById(currentAssemblies, action.assemblyId);
 
@@ -280,7 +290,7 @@ const assembliesReducer = createReducer(
       assemblies: currentAssemblies,
     };
   }),
-  on(AssembliesActions.moveAssemblyFailure, (state, action) => ({
+  on(AssembliesActions.moveAssemblySuccess, AssembliesActions.moveAssemblyFailure, (state) => ({
     ...state,
     isSpinnerVisible: false,
   })),
@@ -351,7 +361,11 @@ const assembliesReducer = createReducer(
       ...state,
       splitterConfigurations,
     };
-  })
+  }),
+  on(AssembliesActions.showOrderedContent, (state) => ({
+    ...state,
+    showOrderedContent: true,
+  })),
 );
 
 export function reducer(state: AssembliesState | undefined, action: Action) {

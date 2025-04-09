@@ -56,11 +56,19 @@ export class ContentListManagementService {
     );
   }
 
-  loadLists(categories: string[], parentId: string = undefined): Observable<ContentList[]> {
+  loadLists(
+    categories: string[],
+    parentId: string = undefined,
+    orderBy: string = undefined
+  ): Observable<ContentList[]> {
     const queryParams = new URLSearchParams();
     categories.forEach((category) => queryParams.append('categories', category));
     if (parentId) {
       queryParams.append('parentId', parentId);
+    }
+
+    if (orderBy) {
+      queryParams.append('orderBy', orderBy);
     }
 
     return this.httpClient.get<ContentList[]>(
@@ -72,10 +80,19 @@ export class ContentListManagementService {
     return this.httpClient.delete<boolean>(`${this.listManagementBaseURI}/contentlist/lists/${listId}`);
   }
 
-  moveList(listId: string, newParentId: string): Observable<void> {
-    const body = [{ op: 'replace', path: '/parentId', value: newParentId }];
+  moveList(
+    listId: string,
+    lowerBoundId?: string,
+    upperBoundId?: string,
+    destinationListId?: string
+  ): Observable<void> {
+    const body = {
+      lowerBoundId,
+      upperBoundId,
+      destinationListId,
+    };
 
-    return this.httpClient.patch<void>(`${this.listManagementBaseURI}/contentlist/lists/${listId}`, body);
+    return this.httpClient.post<void>(`${this.listManagementBaseURI}/contentlist/lists/${listId}/move`, body);
   }
 
   renameList(listId: string, newDescription: string): Observable<boolean> {

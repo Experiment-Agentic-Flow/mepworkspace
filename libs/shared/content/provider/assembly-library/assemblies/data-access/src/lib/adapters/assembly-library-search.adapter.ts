@@ -25,6 +25,7 @@ export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter {
     private assemblyLibrarySearchService: AssemblyLibrarySearchService,
     private toastService: MepToastService,
     private translocoService: TranslocoService,
+    private orderBy?: string
   ) {}
 
   runPagedSearchQuery(pagedSearchParams: PagedSearchParams): Observable<PagedSearchResults> {
@@ -36,15 +37,17 @@ export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter {
         pagedSearchParams.searchTerm
       );
     } else {
-      const lastFilter = (pagedSearchParams.filters.length > 0)
-        ? pagedSearchParams.filters[pagedSearchParams.filters.length - 1]
-        : undefined;
-      
+      const lastFilter =
+        pagedSearchParams.filters.length > 0
+          ? pagedSearchParams.filters[pagedSearchParams.filters.length - 1]
+          : undefined;
+
       result = this.assemblyLibrarySearchService.getAssemblies(
         lastFilter?.filterKey,
         pagedSearchParams.pageNumber,
-        pagedSearchParams.pageSize
-      );     
+        pagedSearchParams.pageSize,
+        this.orderBy
+      );
     }
 
     return result.pipe(
@@ -68,7 +71,7 @@ export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter {
   }
 
   loadFilterCategories(): Observable<SearchFilterCategory[]> {
-    return this.assemblyLibrarySearchService.getRootFolders().pipe(
+    return this.assemblyLibrarySearchService.getRootFolders('Estimating:Assemblies', this.orderBy).pipe(
       map((folders) =>
         folders.map(
           (folder) =>
@@ -77,25 +80,27 @@ export class AssemblyLibrarySearchAdapter implements ContentSearchAdapter {
               filterHeading: folder.description,
               filterKey: folder.id,
               hasChildren: folder.hasChildren,
-            } as SearchFilterCategory)
-        )
-      )
-    )
-  }
-
-  loadFilterSubCategories(categoryKey: string): Observable<SearchFilterCategory[]> {
-    return this.assemblyLibrarySearchService.getFoldersByParentId(categoryKey).pipe(
-      map((folders) =>
-        folders.map(
-          (folder) =>
-            ({
-              id: Guid.create().toString(),
-              filterHeading: folder.description,
-              filterKey: folder.id,
-              hasChildren: folder.hasChildren,
-            } as SearchFilterCategory)
+            }) as SearchFilterCategory
         )
       )
     );
+  }
+
+  loadFilterSubCategories(categoryKey: string): Observable<SearchFilterCategory[]> {
+    return this.assemblyLibrarySearchService
+      .getFoldersByParentId(categoryKey, 'Estimating:Assemblies', this.orderBy)
+      .pipe(
+        map((folders) =>
+          folders.map(
+            (folder) =>
+              ({
+                id: Guid.create().toString(),
+                filterHeading: folder.description,
+                filterKey: folder.id,
+                hasChildren: folder.hasChildren,
+              }) as SearchFilterCategory
+          )
+        )
+      );
   }
 }

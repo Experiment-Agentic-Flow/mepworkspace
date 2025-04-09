@@ -1,10 +1,10 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
-import { EstimateDataAccess } from "@hcworkspace/ecui/shared/estimates/feature";
 import { DropdownItem } from '@hcworkspace/ecui/ui-common';
 import { EditingWbsRow } from '../../../../../data-access/src/lib/models/wbs-model';
+import { WbsType } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
+import { Observable } from 'rxjs';
 
 @Component({
-  // tslint:disable-next-line: component-selector
   selector: 'wbs-items-container',
   templateUrl: './wbs-items-container.component.html',
   styleUrls: ['./wbs-items-container.component.scss'],
@@ -15,15 +15,8 @@ export class WbsItemsContainerComponent {
   moreMenuItems: DropdownItem[] = [];
   deleteText = '';
   @Output() wbsDelete = new EventEmitter<{ showLoader: boolean }>();
-
-  @Input() wbsTypes;
-  @Input() wbsTypeClient: number;
-  public wbs: EditingWbsRow;
-  @Input('wbs') set setLevel(value: EditingWbsRow) {
-    if (value != undefined) {
-      this.wbs = value;
-    }
-  }
+  @Input() wbsTypes: WbsType[];
+  @Input() wbsItemRow: EditingWbsRow;
   @Input() parentWbsRows: EditingWbsRow[];
   @Input() allWbsRows: EditingWbsRow[];
   @Input() showSettingsPanel = false;
@@ -31,7 +24,7 @@ export class WbsItemsContainerComponent {
   @Input() showKeyQuantityTypes: boolean = false;
   @Input() units: { code: string, name: string}[] = [];
   @Input() showUnits: boolean = false;
-  @Input() estimateDataAccess: EstimateDataAccess;
+  @Input() queryWbsItemsInUse: (wbsItemIds: string[]) => Observable<boolean>;
 
   deleteAlert(event: { showLoader: boolean }) {
     this.wbsDelete.emit({ showLoader: event.showLoader });

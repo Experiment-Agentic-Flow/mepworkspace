@@ -33,21 +33,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   );
   canvasSettings = toSignal(this.canvasSettings$);
   drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
-  enableAddersElevation$ = this.featureFlagsApi.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_AddersElevation || environment.features.addersElevation)
-  );
-  enableAreaTool$ = this.featureFlagsApi.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_AreaAnnotation || environment.features.areaTool)
-  );
-  enableDebugTool$ = this.featureFlagsApi.featureFlagData$.pipe(
-    map((data) => data.LC_DebugTools || environment.features.debugTools)
-  );
-  enableMergeSplitAnnotations$ = this.featureFlagsApi.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_MergeSplitAnnotations || environment.features.mergeSplit)
-  );
-  enableMultiPageRuns$ = this.featureFlagsApi.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_MultiPageRuns || environment.features.multiPageRuns)
-  );
   enableTrimbleConnectProjects$ = this.livecountConnectLicenseService.enableTrimbleConnectProjects$;
 
   keyboardShortcuts$ = this.sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$.pipe(

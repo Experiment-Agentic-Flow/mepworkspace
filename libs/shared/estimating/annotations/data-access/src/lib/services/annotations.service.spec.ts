@@ -8,13 +8,11 @@ import {
   UnlinkTakeoffId,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { ANNOTATIONS_BASE_URI } from '@hcworkspace/shared/estimating/annotations/tokens';
-import { LogsFacade } from '@hcworkspace/shared/legacy/logger';
 import { AnnotationsConfig } from '../config/annotations.config';
 import { AnnotationsService } from './annotations.service';
 
 describe('AnnotationsService', () => {
   const config: AnnotationsConfig = <any>{};
-  const logsFacadeStub = {};
 
   const annotationsBaseUri = 'http://annotations.service/annotationservice';
 
@@ -25,7 +23,6 @@ describe('AnnotationsService', () => {
         AnnotationsService,
         { provide: ANNOTATIONS_BASE_URI, useValue: annotationsBaseUri },
         { provide: AnnotationsConfig, useFactory: () => config },
-        { provide: LogsFacade, useFactory: () => logsFacadeStub },
       ],
     })
   );
@@ -164,20 +161,6 @@ describe('AnnotationsService', () => {
       const request = httpTestingController.expectOne(`${annotationsBaseUri}/annotations/updateAnnotationsStyles`);
       expect(request.request.method).toEqual('POST');
       expect(request.request.body).toEqual({ jobId: mockJobId, stylesMap: stylesMap });
-    });
-  });
-
-  describe('saveNonTakeoffAnnotationGroup', () => {
-    it('should call the annotations service with the non-takeoff annotation group to add or modify', () => {
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
-      const expected = <any>{ id: 'test' };
-
-      subject.saveNonTakeoffAnnotationGroup(expected).subscribe();
-
-      const req = httpTestingController.expectOne(`${annotationsBaseUri}/annotations/nontakeoffannotations`);
-      expect(req.request.method).toEqual('POST');
-      expect(req.request.body).toEqual(expected);
     });
   });
 
@@ -356,46 +339,6 @@ describe('AnnotationsService', () => {
       const req = httpTestingController.expectOne(`${annotationsBaseUri}/annotations/line-items`);
       expect(req.request.method).toEqual('DELETE');
       expect(req.request.body).toEqual(['123456']);
-    });
-  });
-
-  describe('getDrawingIdsByTakeoffIds', () => {
-    it('should call the annotations service with takeoff ids to get drawing ids', async () => {
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
-
-      const takeoffIds = ['takeoffId1', 'takeoffId2'];
-      const expectedResponse = ['drawingId1', 'drawingId2'];
-
-      const resultPromise = subject.getDrawingIdsByTakeoffIds(takeoffIds);
-
-      const req = httpTestingController.expectOne(`${annotationsBaseUri}/annotations/drawingidsbytakeoffids`);
-      expect(req.request.method).toEqual('POST');
-      expect(req.request.body).toEqual(takeoffIds);
-
-      req.flush(expectedResponse);
-
-      const result = await resultPromise;
-      expect(result).toEqual(expectedResponse);
-    });
-
-    it('should handle error response', (done) => {
-      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-      const subject: AnnotationsService = TestBed.inject(AnnotationsService);
-
-      const takeoffIds = ['takeoffId1', 'takeoffId2'];
-
-      subject.getDrawingIdsByTakeoffIds(takeoffIds).catch((error) => {
-        expect(error.status).toEqual(500);
-        expect(error.statusText).toEqual('Server Error');
-        done();
-      });
-
-      const req = httpTestingController.expectOne(`${annotationsBaseUri}/annotations/drawingidsbytakeoffids`);
-      expect(req.request.method).toEqual('POST');
-      expect(req.request.body).toEqual(takeoffIds);
-
-      req.flush('Error', { status: 500, statusText: 'Server Error' });
     });
   });
 });

@@ -5,7 +5,7 @@ import { Actions, ofType, createEffect } from '@ngrx/effects';
 import * as McaaActions from './mcaa.actions';
 import { McaaAuthService } from '../services/mcaa-auth.service';
 import { CookieService } from 'ngx-cookie-service';
-import { McaaAuthDetails } from '../models/mcaa-auth-details.model';
+import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/models';
 import { mergeMap } from 'rxjs/operators';
 
 @Injectable({ providedIn: 'root' })
@@ -103,7 +103,7 @@ export class McaaEffects {
   };
 
   private setMcaaAuthCookie(mcaaAuthDetailsToSave) {
-    this.cookieService.set('MEPMcaa', JSON.stringify(mcaaAuthDetailsToSave), 90);
+    this.cookieService.set('MEPMcaa', JSON.stringify(mcaaAuthDetailsToSave), {expires: 90});
   }
 
   private isCookieMcaaAuthCookie(cookie): cookie is McaaAuthDetails {

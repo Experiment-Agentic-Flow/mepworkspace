@@ -11,7 +11,7 @@ import { LibraryTakeoffDetailComponent } from './components/library-takeoff-deta
 import { LibraryTakeoffPanelComponent } from './components/library-takeoff-panel/library-takeoff-panel.component';
 import { LibraryTakeoffSearchComponent } from './container/library-takeoff-search/library-takeoff-search.component';
 import { HcuiTakeoffAutomaticFittingsFeatureModule } from '@hcworkspace/hcui/takeoff/automatic-fittings/feature';
-import { HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
+import { HcuiWbsFeatureModule, WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
 
 @NgModule({
   imports: [
@@ -25,6 +25,7 @@ import { HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
     SharedEstimatingUserInterfaceContentModule,
     TranslocoModule,
     HcuiWbsFeatureModule,
+    WbsSelectComponent,
   ],
   declarations: [LibraryTakeoffSearchComponent, LibraryTakeoffPanelComponent, LibraryTakeoffDetailComponent],
   exports: [LibraryTakeoffSearchComponent, LibraryTakeoffPanelComponent, LibraryTakeoffDetailComponent],

@@ -85,6 +85,7 @@ export class ContextProcessor {
       case AnnotationGroupType.lengthTakeoff:
         return contextInfo.runLength >= 3;
       case AnnotationGroupType.freehandHighlighter:
+      case AnnotationGroupType.pen:
       case AnnotationGroupType.manualCountTakeoff:
       case AnnotationGroupType.autoCountTakeoff:
         return contextInfo.runLength >= 1;
@@ -155,6 +156,7 @@ export class ContextProcessor {
       case AnnotationGroupType.areaTakeoff:
       case AnnotationGroupType.lineHighlighter:
       case AnnotationGroupType.freehandHighlighter:
+      case AnnotationGroupType.pen:
       case AnnotationGroupType.autoCountTakeoff:
       case MiscFabricGroupType.manualDrawingAlign:
         return true;

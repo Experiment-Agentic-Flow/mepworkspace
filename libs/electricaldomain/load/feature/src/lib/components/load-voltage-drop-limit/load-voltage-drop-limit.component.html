@@ -1,10 +1,7 @@
-@let voltageDropSettings = voltageDrop$ | async;
-@let voltageDropOptions = voltageDropOptions$ | async;
-
-@if (voltageDropSettings && voltageDropOptions) {
-    @let voltageDrop = {settings: voltageDropSettings, opts: voltageDropOptions};
+@if (voltageDrop && voltageDropOptions) {
+    @let voltageDropEntity = {settings: voltageDrop, opts: voltageDropOptions};
     <div  *transloco="let t; read: 'load.voltageDropLimit'">
-        <div *ngIf="showVoltageDrop(voltageDrop.opts)">
+        <div *ngIf="voltageDropEntity.opts.useGlobalLimit.available && voltageDropEntity.opts.limitPercentage">
             <div class="common-content-area-section-header-text">{{t('voltageDropLimit')}}</div>
             <div class="table">
                 <!-- 1st row -->
@@ -14,116 +11,142 @@
                         <!-- Voltage Drop Limit type -->
                         <mat-chip-list class="chips-section">
                             <mat-chip id="applyGlobalLimit" class="common-chip" disableRipple
-                                [highlighted]="isApplyGlobalLimit(voltageDrop.settings!.useGlobalLimit)"
+                                [highlighted]="isApplyGlobalLimit(voltageDropEntity.settings.useGlobalLimit)"
                                 (click)="onClickApplyGlobalLimit()">{{t('applyGlobalLimit')}}</mat-chip>
                             <mat-chip id="defineSpecificLimit" class="common-chip" disableRipple
-                                [highlighted]="isDefineSpecificLimit(voltageDrop.settings!.useGlobalLimit)"
+                                [highlighted]="isDefineSpecificLimit(voltageDropEntity.settings.useGlobalLimit)"
                                 (click)="onClickDefineSpecificLimit()">{{t('defineSpecificLimit')}}</mat-chip>
                         </mat-chip-list>
                     </div>
                 </div>
                 <!-- 2nd row when Voltage Drop Limit type is Global Limit -->
-                <div *ngIf="isApplyGlobalLimit(voltageDrop.settings!.useGlobalLimit)" class="row">
+                <div *ngIf="isApplyGlobalLimit(voltageDropEntity.settings.useGlobalLimit)" class="row">
                     <!-- 1st column -->
                     <div class="common-nav-list-item" style="padding-top:8px; padding-left:25px;">
                         <!-- Limit Volt Drop Applied -->
-                        <div *ngIf="showLimitVoltDropApplied(voltageDrop.opts!.limitVoltDropApplied)">
+                        <div *ngIf="showLimitVoltDropApplied(voltageDropEntity.opts.limitVoltDropApplied)">
                             <div class="modus-text-input" style="width:210px;" [ngClass]="{'disabled' : true}">
                                 <div>
                                     <label class="label-text-normal">{{t('limitVoltDropApplied')}} (%)</label>
                                 </div>
                                 <div class="input-container medium">
-                                    <input #limitPercentage id="limitVoltDropApplied" inputmode="text" type="text"
-                                        maxlength="10" name="limitVoltDropApplied"
-                                        [value]="uiLimitVoltDropApplied(voltageDrop.opts!.isFedBySupply, voltageDrop.opts!.limitVoltDropAppliedValue, voltageDrop.opts!.limitVoltDropApplied!.decimalPlaces)" />
+
+                                    <input  id="limitVoltDropApplied" 
+                                        name="limitVoltDropApplied"
+                                        type="text"
+                                        maxlength="10" 
+                                        [value]="uiLimitVoltDropApplied(voltageDropEntity.opts.isFedBySupply, voltageDropEntity.opts.limitVoltDropAppliedValue, voltageDropEntity.opts.limitVoltDropApplied.decimalPlaces)" 
+                                        />
                                 </div>
                             </div>
                         </div>
     
                         <!-- Wiring System Length  -->
-                        <div *ngIf="showWiringSystemLength(voltageDrop.opts!.wiringSystemLength)">
+                        <div *ngIf="showWiringSystemLength(voltageDropEntity.opts.wiringSystemLength)">
                             <div class="modus-text-input" style="width:210px;" [ngClass]="{'disabled' : true}">
                                 <div>
                                     <label class="label-text-normal">{{t('wiringSystemLength')}} (m)</label>
                                 </div>
                                 <div class="input-container medium">
-                                    <input #limitPercentage id="wiringSystemLength" inputmode="text" type="text"
-                                        maxlength="10" name="wiringSystemLength"
-                                        [value]="uiWiringSystemLength(voltageDrop.opts!.wiringSystemLengthValue, voltageDrop.opts!.wiringSystemLength!.decimalPlaces)" />
+
+                                    <input id="wiringSystemLength" 
+                                        name="wiringSystemLength"
+                                        type="text"
+                                        maxlength="10" 
+                                        [value]="uiWiringSystemLength(voltageDropEntity.opts.wiringSystemLengthValue, voltageDropEntity.opts.wiringSystemLength.decimalPlaces)" 
+                                        />
                                 </div>
                             </div>
                         </div>
     
                         <!-- Extra Allowance -->
-                        <div *ngIf="showExtraAllowance(voltageDrop.opts!.extraAllowance)">
+                        <div *ngIf="showExtraAllowance(voltageDropEntity.opts.extraAllowance)">
                             <div class="modus-text-input" style="width:210px;" [ngClass]="{'disabled' : true}">
                                 <div>
                                     <label class="label-text-normal">{{t('extraAllowance')}} (%)</label>
                                 </div>
                                 <div class="input-container medium">
-                                    <input #limitPercentage id="extraAllowance" inputmode="text" type="text" maxlength="10"
+
+                                    <input id="extraAllowance" 
                                         name="extraAllowance"
-                                        [value]="uiExtraAllowance(voltageDrop.opts!.isFedBySupply, voltageDrop.opts!.extraAllowanceValue, voltageDrop.opts!.extraAllowance!.decimalPlaces)" />
+                                        type="text" 
+                                        maxlength="10"
+                                        [value]="uiExtraAllowance(voltageDropEntity.opts.isFedBySupply, voltageDropEntity.opts.extraAllowanceValue, voltageDropEntity.opts.extraAllowance.decimalPlaces)" 
+                                        />
                                 </div>
                             </div>
                         </div>
     
                         <!-- Total Allowance -->
-                        <div *ngIf="showTotalAllowance(voltageDrop.opts!.totalAllowance)">
+                        <div *ngIf="showTotalAllowance(voltageDropEntity.opts.totalAllowance)">
                             <div class="modus-text-input" style="width:220px;" [ngClass]="{'disabled' : true}">
                                 <div>
                                     <label class="label-text-normal">{{t('totalAllowance')}} (%)</label>
                                 </div>
                                 <div class="input-container medium">
-                                    <input #limitPercentage id="totalAllowance" inputmode="text" type="text" maxlength="10"
+
+                                    <input id="totalAllowance" 
                                         name="totalAllowance"
-                                        [value]="uiTotalAllowance(voltageDrop.opts!.isFedBySupply, voltageDrop.opts!.totalAllowanceValue, voltageDrop.opts!.totalAllowance!.decimalPlaces)" />
+                                        type="text" 
+                                        maxlength="10"
+                                        [value]="uiTotalAllowance(voltageDropEntity.opts.isFedBySupply, voltageDropEntity.opts.totalAllowanceValue, voltageDropEntity.opts.totalAllowance.decimalPlaces)" 
+                                        />
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
                 <!-- 2nd row when Voltage Drop Limit type is Specific Limit -->
-                <div *ngIf="isDefineSpecificLimit(voltageDrop.settings!.useGlobalLimit)" class="row">
+                <div *ngIf="isDefineSpecificLimit(voltageDropEntity.settings.useGlobalLimit)" class="row">
                     <!-- 1st column -->
                     <div class="common-nav-list-item" style="padding-top:8px; padding-left:25px;">
                         <!-- Limit Percentage -->
-                        <div *ngIf="showLimitPercentage(voltageDrop.opts!.limitPercentage)">
+                        <div *ngIf="showLimitPercentage(voltageDropEntity.opts.limitPercentage)">
                             <div class="modus-text-input" style="width:210px;">
                                 <div>
                                     <label class="label-text-normal">{{t('voltageDropLimit')}} (%)</label>
                                 </div>
                                 <div class="input-container medium"
-                                    [ngClass]="{'error': !isValidLimitPercentage(limitPercentage.valueAsNumber, voltageDrop.opts!.limitPercentage)}">
-                                    <input #limitPercentage id="limitPercentage" inputmode="numeric" type="number"
-                                        maxlength="10" name="limitPercentage"
+                                    [ngClass]="{'error': !isValidLimitPercentage(limitPercentageModel.value, voltageDropEntity.opts.limitPercentage)}">
+
+                                    <input id="limitPercentage" 
+                                        name="{{limitPercentageInputName}}"
+                                        type="number"
                                         [placeholder]="t('voltageDropLimit') + ' (%)'"
-                                        [value]="uiLimitPercentage(voltageDrop.settings!.limitPercentage, voltageDrop.opts!.limitPercentage!.decimalPlaces)"
-                                        (change)="onUpdateLimitPercentage($event, voltageDrop.opts!.limitPercentage, voltageDrop.opts!.supplySecondaryV1Actual)" />
+                                        #limitPercentageModel="ngModel"
+                                        [(ngModel)]="limitPercentageUi" 
+                                        (input)="onLimitPercentageEditing(limitPercentageModel, voltageDropEntity.opts)"
+                                        (change)="onLimitPercentageEditComplete(limitPercentageModel, voltageDropEntity.opts)" 
+                                        />
                                 </div>
                                 <label
-                                    *ngIf="!isValidLimitPercentage(limitPercentage.valueAsNumber, voltageDrop.opts!.limitPercentage)"
-                                    class="sub-text error">{{getStringError(t('voltageDropLimit') + ' (%)', voltageDrop.opts!.limitPercentage)}}</label>
+                                    *ngIf="!isValidLimitPercentage(limitPercentageModel.value, voltageDropEntity.opts.limitPercentage)"
+                                    class="sub-text error">{{getStringError(t('voltageDropLimit') + ' (%)', voltageDropEntity.opts.limitPercentage)}}</label>
                             </div>
                         </div>
     
                         <!-- Local Min Voltage -->
-                        <div *ngIf="showLocalMinVoltage(voltageDrop.opts!.localMinVoltage)">
-                            <div class="modus-text-input" style="width:320px;" [ngClass]="{'disabled' : !voltageDrop.opts!.isFedBySupply}">
+                        <div *ngIf="showLocalMinVoltage(voltageDropEntity.opts.localMinVoltage)">
+                            <div class="modus-text-input" style="width:320px;" [ngClass]="{'disabled' : !voltageDropEntity.opts.isFedBySupply}">
                                 <div>
                                     <label class="label-text-normal">{{t('localMinVoltage')}} (V)</label>
                                 </div>
                                 <div class="input-container medium"
-                                    [ngClass]="{'error': !isValidLocalMinVoltage(voltageDrop.opts!.isFedBySupply, voltageDrop.opts!.localMinVoltage)}">
-                                    <input #localMinVoltage id="localMinVoltage" inputmode="numeric" type="number"
-                                        maxlength="10" name="localMinVoltage"
-                                        [placeholder]="voltageDrop.opts!.isFedBySupply ? t('localMinVoltage') + ' (V)' : ''"
-                                        [value]="uiLocalMinVoltage(voltageDrop.opts!.isFedBySupply, voltageDrop.opts!.localMinVoltage!.decimalPlaces)"
-                                        (change)="onUpdateLocalMinVoltage(voltageDrop.opts!.isFedBySupply, $event, voltageDrop.opts!.localMinVoltage, voltageDrop.opts!.supplySecondaryV1Actual)" />
+                                    [ngClass]="{'error': !isValidLocalMinVoltage(localMinVoltageModel.value, voltageDropEntity.opts)}">
+
+                                    <input id="localMinVoltage" 
+                                        name="{{localMinVoltageInputName}}"
+                                        type="number"
+                                        [placeholder]="voltageDropEntity.opts.isFedBySupply ? t('localMinVoltage') + ' (V)' : ''"
+                                        #localMinVoltageModel="ngModel"
+                                        [(ngModel)]="localMinVoltageUi"
+                                        (input)="onLocalMinVoltageEditing(localMinVoltageModel, voltageDropEntity.opts)"
+                                        (change)="onLocalMinVoltageEditComplete(localMinVoltageModel, voltageDropEntity.opts)" 
+                                        />
                                 </div>
                                 <label
-                                    *ngIf="!isValidLocalMinVoltage(voltageDrop.opts!.isFedBySupply, voltageDrop.opts!.localMinVoltage)"
-                                    class="sub-text error">{{getStringError(t('localMinVoltage') + ' (V)', voltageDrop.opts!.localMinVoltage)}}</label>
+                                    *ngIf="!isValidLocalMinVoltage(localMinVoltageModel.value, voltageDropEntity.opts)"
+                                    class="sub-text error">{{getStringError(t('localMinVoltage') + ' (V)', voltageDropEntity.opts.localMinVoltage)}}</label>
                             </div>
                         </div>
                     </div>

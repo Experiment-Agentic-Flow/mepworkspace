@@ -4,6 +4,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
 import { ScalesSettingsComponent } from '@hcworkspace/shared/estimating/drawing-scales/feature';
+import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
 import {
   CanvasSettings,
   PointTexts,
@@ -14,20 +15,17 @@ import {
   verticalLength,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { SymbolPointsOverviewComponent } from '@hcworkspace/shared/estimating/symbol-points/feature';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { DevextremeTestDoublesModule } from '@hcworkspace/shared/testing/devextreme/test-double/util';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
+import { of } from 'rxjs';
 import { CanvasSettingsComponent } from '../../components/canvas-settings/canvas-settings.component';
 import { MaximumZoomLevelComponent } from '../../components/maximum-zoom-level/maximum-zoom-level.component';
 import { PolarSettingsComponent } from '../../components/polar-settings/polar-settings.component';
 import { SettingsToolbarComponent } from '../settings-toolbar/settings-toolbar.component';
 import { SettingsManagementComponent } from './settings-management.component';
-import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
-import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
-import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 
 describe('SettingsManagementComponent', () => {
   let component: SettingsManagementComponent;
@@ -75,19 +73,6 @@ describe('SettingsManagementComponent', () => {
       angleInterval: 45,
     },
   };
-  const stateServiceStub = {
-    get enableAddersElevationFeature$() {
-      return of(true);
-    },
-    get enableCustomSymbolPointsFeature$() {
-      return EMPTY;
-    },
-    get userSettings$() {
-      return of(settingsData);
-    },
-    saveUserSettings(any) {},
-    updateUserSettings(propertyKey: string, propertyData: any) {},
-  };
   const locationStub = {
     back: jest.fn(() => 'back'),
   };
@@ -129,7 +114,6 @@ describe('SettingsManagementComponent', () => {
         MockComponent(SymbolPointsOverviewComponent),
       ],
       providers: [
-        { provide: StateService, useFactory: () => stateServiceStub },
         { provide: Location, useValue: locationStub },
         { provide: SharedGraphicalTakeoffSettingsFacade, useValue: sharedGraphicalTakeoffSettingsFacade },
         { provide: UserSettingsApi, useValue: userSettingsApi },
@@ -152,9 +136,6 @@ describe('SettingsManagementComponent', () => {
     fixture = TestBed.createComponent(SettingsManagementComponent);
     component = fixture.componentInstance;
 
-    const stateService = TestBed.inject(StateService);
-    jest.spyOn(stateService, 'enableAddersElevationFeature$', 'get').mockReturnValue(of(false));
-
     const expectedCompanySettingsSection: SettingsSection = { name: 'canvasSettings.companySettings', links: [] };
     expectedCompanySettingsSection.links.push({
       template: 'scalesList',
@@ -172,6 +153,10 @@ describe('SettingsManagementComponent', () => {
       dataProductAttribute: 'stylesTab',
     });
     const expectedUserSettingsSection: SettingsSection = { name: 'canvasSettings.userSettings', links: [] };
+    expectedUserSettingsSection.links.push({
+      template: 'canvasSettings',
+      name: 'takeoff',
+    });
     expectedUserSettingsSection.links.push({
       template: 'keyboardShortcuts',
       name: 'keyboardShortcutsSettings.keyboardShortcuts',
@@ -284,30 +269,6 @@ describe('SettingsManagementComponent', () => {
       const scalesElement = fixture.debugElement.query(By.css('#scale-settings'));
       expect(scalesElement).toBeDefined();
     });
-  });
-
-  it('should not show userSettings features', () => {
-    fixture = TestBed.createComponent(SettingsManagementComponent);
-    component = fixture.componentInstance;
-
-    const stateService = TestBed.inject(StateService);
-    jest.spyOn(stateService, 'enableAddersElevationFeature$', 'get').mockReturnValue(of(false));
-
-    fixture.detectChanges();
-    component.settingsToolbarSections = [];
-    expect(component.settingsToolbarSections.length).toEqual(0);
-  });
-
-  it('should show userSettings features tab when one of feature flag is true', () => {
-    fixture = TestBed.createComponent(SettingsManagementComponent);
-    component = fixture.componentInstance;
-
-    const stateService = TestBed.inject(StateService);
-    jest.spyOn(stateService, 'enableAddersElevationFeature$', 'get').mockReturnValue(of(false));
-
-    fixture.detectChanges();
-    component.settingsToolbarSections = <any>[{ name: 'userSettings' }];
-    expect(component.settingsToolbarSections.length).toEqual(1);
   });
 
   describe('performance feature', () => {

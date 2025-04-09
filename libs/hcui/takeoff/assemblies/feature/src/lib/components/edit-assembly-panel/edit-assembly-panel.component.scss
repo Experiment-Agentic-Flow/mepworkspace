@@ -1,12 +1,16 @@
 @import 'trimbleThemes/theme.scss';
 
 #assemblyItemsSection {
-    margin-top: 20px;
-    height: 100%;
-    width: 100%;
+  margin-top: 20px;
+  height: 100%;
+  width: 100%;
 
-    .assembly-items-container {
-        margin: 10px;
-        width: 100%;
-    }
+  .assembly-items-container {
+    margin: 10px;
+    width: 100%;
+  }
+}
+
+:host ::ng-deep .wbs-select-wrapper {
+  margin: $spacing-02;
 }

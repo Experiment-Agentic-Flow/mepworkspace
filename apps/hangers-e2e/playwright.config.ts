@@ -5,6 +5,11 @@
 import type { PlaywrightTestConfig } from '@playwright/test';
 import { TestOptions } from './playwright.base';
 
+const oldCommand = `nx run hangers:serve:${process.env.npm_lifecycle_script!.match('project=([A-Za-z]*)')!}`;
+console.log('Running webServer command:', oldCommand);
+console.log('Process:', process);
+console.log('Process environment:', process.env);
+
 const config: PlaywrightTestConfig<TestOptions> = {
   testDir: './src/integration',
   timeout: 30 * 9000,
@@ -18,7 +23,7 @@ const config: PlaywrightTestConfig<TestOptions> = {
     trace: 'off',
   },
   webServer: {
-    command: `nx run hangers:serve:${process.env.npm_lifecycle_script!.match('project=([A-Za-z]*)')!}`,
+    command: 'nx run hangers:serve',
     port: 4200,
     timeout: 240 * 1000,
   },

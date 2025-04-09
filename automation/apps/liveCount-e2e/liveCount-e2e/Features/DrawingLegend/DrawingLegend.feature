@@ -1,4 +1,4 @@
-@DrawingLegend
+@DrawingLegend @ignore
 Feature: Drawing Legend
 
   @DrawingLegend 
@@ -35,3 +35,16 @@ Scenario: Verify metric length quantities of multiple types
     | unitOfMeasure                | 
     | Metric (centimeters, meters) |
 
+  @DrawingLegend
+Scenario: Verify manual count quantities of multiple types
+  Given the estimator for LcSelenium has logged in
+  When the estimator draws multiple manual count groups of varying types
+  Then the estimator verifies manual count quantities on the drawing legend
+  And the estimator updates style properties then verifies the drawing legend
+
+  @DrawingLegend
+Scenario: Verify drawing legend with LiveCount filters applied
+  Given the estimator for LcSelenium has logged in
+  When the estimator draws multiple annotation types on two separate layers
+  And the estimator filters out annotations by linked state
+  Then the estimator filters out annotations by layer

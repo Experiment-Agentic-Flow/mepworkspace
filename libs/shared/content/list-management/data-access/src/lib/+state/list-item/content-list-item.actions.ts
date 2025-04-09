@@ -62,10 +62,7 @@ export const itemDeletedFailure = createAction(
   props<{ itemId: string }>()
 );
 
-export const loadItems = createAction(
-  '[Content List Management] Load Items',
-  props<{ listId: string; orderBy?: string }>()
-);
+export const loadItems = createAction('[Content List Management] Load Items', props<{ listId: string }>());
 
 export const loadItemsSuccess = createAction(
   '[Content List Management] List Items Success',

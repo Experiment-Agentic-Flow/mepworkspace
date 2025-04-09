@@ -112,24 +112,27 @@ export class MeasurementSummaryComponent {
     const yes = this.translate('yes');
     const no = this.translate('no');
 
-    const measurements = this.measurementsFacade.selectedEstimateMeasurements().map((measurement) => {
-      const rowData: MeasurementRowData = {
-        id: measurement.id,
-        layerId: measurement.layerId,
-        itemDescription: measurement.itemDescription,
-        annotationDescription: measurement.annotationDescription,
-        length: measurement.length,
-        count: measurement.count,
-        area: measurement.area,
-        type: translationByGroupType.get(measurement.groupType),
-        uom: this.uomByGroupType().get(measurement.groupType),
-        isLinked: measurement.isLinked ? yes : no,
-        drawingName: drawingNamesByIds.get(measurement.drawingIds[0]),
-        userName: measurement.userName,
-        drawingId: measurement.drawingIds[0],
-      };
-      return rowData;
-    });
+    const measurements = this.measurementsFacade
+      .selectedEstimateMeasurements()
+      .filter((measurement) => measurement.drawingIds.every((drawingId) => drawingNamesByIds.has(drawingId)))
+      .map((measurement) => {
+        const rowData: MeasurementRowData = {
+          id: measurement.id,
+          layerId: measurement.layerId,
+          itemDescription: measurement.itemDescription,
+          annotationDescription: measurement.annotationDescription,
+          length: measurement.length,
+          count: measurement.count,
+          area: measurement.area,
+          type: translationByGroupType.get(measurement.groupType),
+          uom: this.uomByGroupType().get(measurement.groupType),
+          isLinked: measurement.isLinked ? yes : no,
+          drawingName: drawingNamesByIds.get(measurement.drawingIds[0]),
+          userName: measurement.userName,
+          drawingId: measurement.drawingIds[0],
+        };
+        return rowData;
+      });
 
     return new CustomStore<MeasurementRowData, MeasurementRowData['id']>({
       key: 'id',
@@ -180,6 +183,7 @@ export class MeasurementSummaryComponent {
         sortOrder: 'asc',
         sortIndex: 2,
         visible: anyLinked,
+        width: '20%',
       }),
       createColumnOptions({
         dataField: 'annotationDescription',
@@ -188,6 +192,7 @@ export class MeasurementSummaryComponent {
         sortOrder: 'asc',
         sortIndex: 3,
         allowEditing: true,
+        width: '20%',
       }),
       createColumnOptions({
         alignment: 'center',
@@ -254,8 +259,6 @@ export class MeasurementSummaryComponent {
     const gridOptions = createGridOptions({
       columns: this.columns(),
     });
-
-    gridOptions.keyExpr = 'id';
 
     gridOptions.selection.mode = 'single';
 

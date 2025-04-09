@@ -1,9 +1,10 @@
 import { Component, ViewChild } from '@angular/core';
-import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { TabComponent, TabsComponent } from './tabs.component';
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
-import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
+import { TestHelper } from '../../test-helper';
+import { KeyboardEventKey } from '../common/keyboard';
+import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 
 describe(TabsComponent.name, () => {
   let comp: TabsComponent;
@@ -12,7 +13,7 @@ describe(TabsComponent.name, () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       declarations: [TabComponent, TabsComponent],
-      imports: []
+      imports: [UtilsCommonModule]
     }).compileComponents();
   });
 
@@ -135,7 +136,7 @@ describe(TestTabsComponent.name, () => {
   beforeEach(async() => {
     await TestBed.configureTestingModule({
       declarations: [TestTabsComponent, TabComponent, TabsComponent],
-      imports: []
+      imports: [UtilsCommonModule]
     }).compileComponents();
   });
 

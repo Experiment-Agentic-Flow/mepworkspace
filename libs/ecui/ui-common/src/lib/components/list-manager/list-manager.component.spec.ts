@@ -3,7 +3,10 @@ import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ListManagerComponent } from './list-manager.component';
-import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
+import { UiCommonModule } from '../../ui-common.module';
+
+// Mock scrollIntoView for JSDOM
+Element.prototype.scrollIntoView = jest.fn();
 
 describe(ListManagerComponent.name, () => {
   let component: ListManagerComponent;
@@ -54,7 +57,7 @@ describe(ListManagerComponent.name, () => {
 
   it('should onKeyDown 1', () => {
     const list1 = fixture.nativeElement.querySelector("#list-manager-list1");
-    let spy = spyOn(list1, 'focus');
+    let spy = jest.spyOn(list1, 'focus');
 
     const event = new KeyboardEvent('keydown', {key: '1'});
     const dialog = fixture.nativeElement.querySelector("#list-manager");
@@ -66,7 +69,7 @@ describe(ListManagerComponent.name, () => {
 
   it('should onKeyDown 2', () => {
     const list2 = fixture.nativeElement.querySelector("#list-manager-list2");
-    let spy = spyOn(list2, 'focus');
+    let spy = jest.spyOn(list2, 'focus');
 
     const event = new KeyboardEvent('keydown', {key: '2'});
     const dialog = fixture.nativeElement.querySelector("#list-manager");
@@ -79,7 +82,7 @@ describe(ListManagerComponent.name, () => {
   it('should onKeyDownList1 2', () => {
     const list1 = fixture.nativeElement.querySelector("#list-manager-list1");
     const list2 = fixture.nativeElement.querySelector("#list-manager-list2");
-    let spy = spyOn(list2, 'focus');
+    let spy = jest.spyOn(list2, 'focus');
 
     const event = new KeyboardEvent('keydown', {key: '2'});
     list1.dispatchEvent(event);
@@ -163,7 +166,7 @@ describe(ListManagerComponent.name, () => {
   it('should onKeyDownList2 1', () => {
     const list1 = fixture.nativeElement.querySelector("#list-manager-list1");
     const list2 = fixture.nativeElement.querySelector("#list-manager-list2");
-    let spy = spyOn(list1, 'focus');
+    let spy = jest.spyOn(list1, 'focus');
 
     const event = new KeyboardEvent('keydown', {key: '1'});
     list2.dispatchEvent(event);
@@ -253,7 +256,7 @@ describe(ListManagerComponent.name, () => {
     component.selectedItemList1 = 1;
     component.selectedItemList2 = 0;
 
-    const spy = spyOn(component.validateMappedItems, "emit");
+    const spy = jest.spyOn(component.validateMappedItems, "emit");
     component.onAssign();
     expect(component.mappedItems[0][component.keyPath]).toBe("code");
     expect(component.availableItems.length).toBe(2);

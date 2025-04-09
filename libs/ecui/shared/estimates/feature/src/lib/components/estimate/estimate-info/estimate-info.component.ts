@@ -13,7 +13,6 @@ import { Estimate, EstInfo } from "../../../data/Estimate";
 import { KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
 
 @Component({
-  // tslint:disable-next-line: component-selector
     selector: "estimate-info",
     templateUrl: "./estimate-info.component.html",
     styleUrls: ["./estimate-info.component.css"],

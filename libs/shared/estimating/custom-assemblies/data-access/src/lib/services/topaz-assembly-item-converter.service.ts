@@ -1,5 +1,4 @@
 import { Injectable } from "@angular/core";
-import { CalculationBaseType } from "@hcworkspace/data-models/estimate-models";
 import { AssemblyItemUi, ItemSourceType, MeasureType } from "@hcworkspace/shared/estimating/custom-assemblies/model";
 import { Guid } from "guid-typescript";
 import { calculateUnitPrice, calculateLaborHours } from "./calculation-helper";
@@ -32,10 +31,9 @@ export class TopazAssemblyItemConverterService {
       sourceId: item.itemId,
       source: ItemSourceType.Topaz,
       calculationBase: item.assemblyItemCalculationBase,
-       //Used to display proper icon in the grid
-      measureType:
-        item.measureType.toLowerCase() === MeasureType.Count.toLowerCase() ? MeasureType.Count : MeasureType.Length, 
 
+      //Used to display the proper icon in the grid  
+      measureType: item.measureType?.toLowerCase() === MeasureType.Length.toLowerCase() ? MeasureType.Length : MeasureType.Count, 
       quantity: item.quantity,
       frequency: item.assemblyItemFrequency,
       itemDescription: item.itemDescription,
@@ -50,6 +48,7 @@ export class TopazAssemblyItemConverterService {
       color: item.color,
       material: item.materialName,
       finish: item.finish,
+      isQuotedItem: false,
     } as AssemblyItemUi;
 
     return assemblyItem;

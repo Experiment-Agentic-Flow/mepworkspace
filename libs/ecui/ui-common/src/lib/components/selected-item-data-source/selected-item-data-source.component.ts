@@ -3,7 +3,7 @@ import { Component, Input, Output, EventEmitter, ChangeDetectorRef, ChangeDetect
 /**
  * Represents a data source that maintains a current selected item.
  */
-@Component({ // TODOSS - why is this a component
+@Component({
   selector: "selected-item-data-source",
   template: "",
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -6,8 +6,3 @@ export const ROUTE_PATHS = {
 };
 
 export const FEA_MEP_CRAFTTABLE = 'FEA-MEP-CRAFTTABLE';
-
-export const ASSEMBLY_CATEGORIES = {
-  ASSEMBLY: 'assembly',
-  DESIGNATION: 'designation',
-};

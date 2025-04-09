@@ -4,19 +4,16 @@ import { DetachedWindowService } from '@hcworkspace/shared/estimating/annotation
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
-import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import {
   LinkedViewService,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { LeftNavigationType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { MeasurementsApi } from '@hcworkspace/shared/estimating/measurements/api';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { LeftCanvasPanelType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { MeasurementsApi, MeasurementsFeatures } from '@hcworkspace/shared/estimating/measurements/api';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, map, of } from 'rxjs';
-import { FeatureFlags } from '../../../../../graphical-takeoff-flags';
 import { StateService } from '../../application-services/state.service';
 import { ToolbarButtonData } from './toolbar-buttons.component';
 
@@ -27,13 +24,12 @@ export class ToolbarButtonsConfig {
   constructor(
     private autocountApi: AutocountApi,
     private detachedWindowService: DetachedWindowService,
-    private drawingCompareApi: DrawingCompareApi,
     private drawingsApi: DrawingsApi,
-    private featureFlagsApi: FeatureFlagsApi,
     private linkedViewService: LinkedViewService,
     private measurementsApi: MeasurementsApi,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private stateService: StateService,
+    private measurementsFeatures: MeasurementsFeatures,
     private translocoService: TranslocoService
   ) {}
 
@@ -278,6 +274,21 @@ export class ToolbarButtonsConfig {
     dataTestId: 'canvasFreeHandHighlighter',
   };
 
+  readonly pen: ToolbarButtonData = {
+    onClick: () => {
+      this.sharedGraphicalTakeoffFacade.toggleCanvasTool({ name: AnnotationGroupType.pen });
+    },
+    isActive$: this.sharedGraphicalTakeoffFacade.canvasTool$.pipe(
+      map((canvasTools) => {
+        return canvasTools?.name === AnnotationGroupType.pen;
+      })
+    ),
+    isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
+    tooltipText$: of(this.translocoService.translate('takeoff.footer.pen')),
+    icon$: of({ svgSrc: this.assetPath('pen.svg') }),
+    dataTestId: 'canvasToolPen',
+  };
+
   readonly dimension: ToolbarButtonData = {
     onClick: () => {
       this.sharedGraphicalTakeoffFacade.toggleCanvasTool({ name: AnnotationGroupType.dimension });
@@ -419,52 +430,12 @@ export class ToolbarButtonsConfig {
     dataTestId: 'canvasToolPolar',
   };
 
-  readonly drawingCompare: ToolbarButtonData = {
-    onClick: () => {
-      const drawingCompareMode = this.drawingCompareApi.drawingCompareMode();
-      this.drawingCompareApi.setDrawingCompareMode(!drawingCompareMode);
-    },
-    isActive$: this.drawingCompareApi.drawingCompareMode$,
-    isDisabled$: combineLatest([
-      this.canDrawAnnotations$,
-      this.sharedGraphicalTakeoffFacade.takeoffEditingDisabled$,
-    ]).pipe(map(([canDraw, takeoffEditingDisabled]) => !canDraw || takeoffEditingDisabled)),
-    tooltipText$: of(this.translocoService.translate('canvas.drawingCompare')),
-    icon$: of({ svgSrc: this.assetPath('drawing_compare.svg') }),
-    dataTestId: 'canvasDrawingCompare',
-  };
-
-  readonly renameCurrentDrawing: ToolbarButtonData = {
-    onClick: () => {
-      this.sharedGraphicalTakeoffFacade.renameCurrentDrawing();
-    },
-    isActive$: this.drawingsApi.renameContext$.pipe(
-      map((renameDrawingContext) => {
-        return renameDrawingContext !== 'none';
-      })
-    ),
-    isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
-    tooltipText$: of(this.translocoService.translate('canvas.renameDrawing')),
-    icon$: of({ svgSrc: this.assetPath('rename-drawing.svg') }),
-    dataTestId: 'canvasRenameCurrentDrawing',
-    keyboardShortcut: {
-      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.renameDrawing)),
-      description: this.translocoService.translate('canvas.renameDrawing'),
-    },
-  };
-
-  private readonly enableInAppMeasurementSummary = computed(
-    () =>
-      this.featureFlagsApi.getFlagStatus(FeatureFlags.LC_InAppMeasurementSummary)() &&
-      !this.featureFlagsApi.getFlagStatus(FeatureFlags.LC_3dQuantityTakeoff)()
-  );
-
   private readonly isMeasurementSummaryOpen$ = toObservable(this.measurementsApi.isSummaryOpen);
 
   readonly measurementSummary: ToolbarButtonData = {
     onClick: () => {
       const isOpen = this.measurementsApi.isSummaryOpen();
-      if (this.enableInAppMeasurementSummary()) {
+      if (this.measurementsFeatures.inAppSummary()) {
         this.measurementsApi.setIsSummaryOpen(!isOpen);
       } else {
         this.measurementsApi.downloadSummary();
@@ -490,10 +461,10 @@ export class ToolbarButtonsConfig {
 
   readonly debug: ToolbarButtonData = {
     onClick: () => {
-      this.sharedGraphicalTakeoffFacade.toggleLeftNavigation({ type: LeftNavigationType.Debug });
+      this.sharedGraphicalTakeoffFacade.toggleLeftCanvasPanel({ type: LeftCanvasPanelType.Debug });
     },
     isActive$: toObservable(
-      computed(() => this.sharedGraphicalTakeoffFacade.leftNavigationContext().type === LeftNavigationType.Debug)
+      computed(() => this.sharedGraphicalTakeoffFacade.leftCanvasPanelContext().type === LeftCanvasPanelType.Debug)
     ),
     isDisabled$: of(false),
     tooltipText$: of('Debug'),

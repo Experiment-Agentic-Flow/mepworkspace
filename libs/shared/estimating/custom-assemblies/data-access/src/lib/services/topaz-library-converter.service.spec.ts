@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { CalculationBaseType, ItemSourceType, MeasureType } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { TopazLibraryConverterService } from './topaz-library-converter.service';
+import { is } from 'date-fns/locale';
 
 describe('TopazLibraryConverterService ', () => {
   let itemLibraryItem;
@@ -59,6 +60,7 @@ describe('TopazLibraryConverterService ', () => {
         color: 'silver',
         finish: 'polished',
         material: 'Test Material',
+        isQuotedItem: false,
       }
   
       const subject = TestBed.inject(TopazLibraryConverterService);
@@ -96,6 +98,7 @@ describe('TopazLibraryConverterService ', () => {
         color: 'silver',
         finish: 'polished',
         material: 'Test Material',
+        isQuotedItem: false,
       }
   
       const subject = TestBed.inject(TopazLibraryConverterService);
@@ -134,6 +137,7 @@ describe('TopazLibraryConverterService ', () => {
         color: 'silver',
         finish: 'polished',
         material: 'Test Material',
+        isQuotedItem: false,
       }
   
       const subject = TestBed.inject(TopazLibraryConverterService);
@@ -171,6 +175,7 @@ describe('TopazLibraryConverterService ', () => {
         color: 'silver',
         finish: 'polished',
         material: 'Test Material',
+        isQuotedItem: false,
       }
   
       const subject = TestBed.inject(TopazLibraryConverterService);
@@ -209,6 +214,7 @@ describe('TopazLibraryConverterService ', () => {
         color: 'silver',
         finish: 'polished',
         material: 'Test Material',
+        isQuotedItem: false,
       }
   
       const subject = TestBed.inject(TopazLibraryConverterService);
@@ -248,6 +254,7 @@ describe('TopazLibraryConverterService ', () => {
         color: 'silver',
         finish: 'polished',
         material: 'Test Material',
+        isQuotedItem: false,
       }
   
       const subject = TestBed.inject(TopazLibraryConverterService);
@@ -288,6 +295,7 @@ describe('TopazLibraryConverterService ', () => {
         color: 'silver',
         finish: 'polished',
         material: 'Test Material',
+        isQuotedItem: false,
       }
   
       const subject = TestBed.inject(TopazLibraryConverterService);
@@ -329,6 +337,7 @@ describe('TopazLibraryConverterService ', () => {
         color: 'silver',
         finish: 'polished',
         material: 'Test Material',
+        isQuotedItem: false,
       }
   
       const subject = TestBed.inject(TopazLibraryConverterService);

@@ -16,12 +16,12 @@ describe('ItemLibraryConverterService ', () => {
             unitPrice: 10,
             laborHours: 2,
             catalogNumber: 'cat_5678',
-            manufacturerName: 'Test Manufacturer',
+            manufacturer: 'Test Manufacturer',
             material: 'Test Material',
             priceQuantity: 5,
             laborQuantity: 10,
           }
-        } 
+        }
       ]
     };
 
@@ -42,7 +42,7 @@ describe('ItemLibraryConverterService ', () => {
       const expectedResult = {
         sourceId: '1234',
         source: ItemSourceType.ContentListManager,
-        calculationBase: CalculationBaseType.Count, 
+        calculationBase: CalculationBaseType.Count,
         measureType: MeasureType.Count,
         quantity: 1,
         frequency: 1,
@@ -58,8 +58,9 @@ describe('ItemLibraryConverterService ', () => {
         color: null,
         material: 'Test Material',
         finish: null,
+        isQuotedItem: false,
       }
-  
+
       const subject = TestBed.inject(ItemLibraryConverterService);
 
       const result = subject.convert(itemLibraryItem);
@@ -82,7 +83,7 @@ describe('ItemLibraryConverterService ', () => {
       const expectedResult = {
         sourceId: '1234',
         source: ItemSourceType.ContentListManager,
-        calculationBase: CalculationBaseType.Count, 
+        calculationBase: CalculationBaseType.Count,
         measureType: MeasureType.Count,
         quantity: 1,
         frequency: 1,
@@ -98,8 +99,9 @@ describe('ItemLibraryConverterService ', () => {
         color: null,
         material: 'Test Material',
         finish: null,
+        isQuotedItem: false,
       }
-  
+
       const subject = TestBed.inject(ItemLibraryConverterService);
 
       const result = subject.convert(updatedItem);
@@ -123,7 +125,7 @@ describe('ItemLibraryConverterService ', () => {
       const expectedResult = {
         sourceId: '1234',
         source: ItemSourceType.ContentListManager,
-        calculationBase: CalculationBaseType.Count, 
+        calculationBase: CalculationBaseType.Count,
         measureType: MeasureType.Count,
         quantity: 1,
         frequency: 1,
@@ -139,8 +141,9 @@ describe('ItemLibraryConverterService ', () => {
         color: null,
         material: 'Test Material',
         finish: null,
+        isQuotedItem: false,
       }
-  
+
       const subject = TestBed.inject(ItemLibraryConverterService);
 
       const result = subject.convert(updatedItem);
@@ -163,7 +166,7 @@ describe('ItemLibraryConverterService ', () => {
       const expectedResult = {
         sourceId: '1234',
         source: ItemSourceType.ContentListManager,
-        calculationBase: CalculationBaseType.Count, 
+        calculationBase: CalculationBaseType.Count,
         measureType: MeasureType.Count,
         quantity: 1,
         frequency: 1,
@@ -179,8 +182,9 @@ describe('ItemLibraryConverterService ', () => {
         color: null,
         material: 'Test Material',
         finish: null,
+        isQuotedItem: false,
       }
-  
+
       const subject = TestBed.inject(ItemLibraryConverterService);
 
       const result = subject.convert(updatedItem);
@@ -204,7 +208,7 @@ describe('ItemLibraryConverterService ', () => {
       const expectedResult = {
         sourceId: '1234',
         source: ItemSourceType.ContentListManager,
-        calculationBase: CalculationBaseType.Count, 
+        calculationBase: CalculationBaseType.Count,
         measureType: MeasureType.Count,
         quantity: 1,
         frequency: 1,
@@ -220,8 +224,9 @@ describe('ItemLibraryConverterService ', () => {
         color: null,
         material: 'Test Material',
         finish: null,
+        isQuotedItem: false,
       }
-  
+
       const subject = TestBed.inject(ItemLibraryConverterService);
 
       const result = subject.convert(updatedItem);
@@ -246,7 +251,7 @@ describe('ItemLibraryConverterService ', () => {
       const expectedResult = {
         sourceId: '1234',
         source: ItemSourceType.ContentListManager,
-        calculationBase: CalculationBaseType.Length, 
+        calculationBase: CalculationBaseType.Length,
         measureType: MeasureType.Length,
         quantity: 1,
         frequency: 1,
@@ -262,8 +267,9 @@ describe('ItemLibraryConverterService ', () => {
         color: null,
         material: 'Test Material',
         finish: null,
+        isQuotedItem: false,
       }
-  
+
       const subject = TestBed.inject(ItemLibraryConverterService);
 
       const result = subject.convert(updatedItem);
@@ -289,7 +295,7 @@ describe('ItemLibraryConverterService ', () => {
       const expectedResult = {
         sourceId: '1234',
         source: ItemSourceType.ContentListManager,
-        calculationBase: CalculationBaseType.Length, 
+        calculationBase: CalculationBaseType.Length,
         measureType: MeasureType.Length,
         quantity: 1,
         frequency: 1,
@@ -305,8 +311,9 @@ describe('ItemLibraryConverterService ', () => {
         color: null,
         material: 'Test Material',
         finish: null,
+        isQuotedItem: false,
       }
-  
+
       const subject = TestBed.inject(ItemLibraryConverterService);
 
       const result = subject.convert(updatedItem);
@@ -333,7 +340,7 @@ describe('ItemLibraryConverterService ', () => {
       const expectedResult = {
         sourceId: '1234',
         source: ItemSourceType.ContentListManager,
-        calculationBase: CalculationBaseType.Length, 
+        calculationBase: CalculationBaseType.Length,
         measureType: MeasureType.Length,
         quantity: 1,
         frequency: 1,
@@ -349,8 +356,9 @@ describe('ItemLibraryConverterService ', () => {
         color: null,
         material: 'Test Material',
         finish: null,
+        isQuotedItem: false,
       }
-  
+
       const subject = TestBed.inject(ItemLibraryConverterService);
 
       const result = subject.convert(updatedItem);

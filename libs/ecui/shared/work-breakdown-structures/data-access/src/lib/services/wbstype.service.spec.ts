@@ -5,7 +5,7 @@ import { WbsTypeService } from './wbstype.service';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { WorkBreakdownStructuresConfig } from '../config/work-breakdown-structures.config';
 import { WbsTypeDto, WbsTypeClients } from '../models/dto/wbstype';
-import { WbsItemDto} from '../models/dto/wbs';
+import { WbsItemDto} from '../models/dto/wbsitem';
 import { CrudServiceStub } from '@hcworkspace/ecui/utils-common';
 import { of } from 'rxjs';
 

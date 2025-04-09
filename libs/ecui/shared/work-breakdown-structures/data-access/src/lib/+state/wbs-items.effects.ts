@@ -17,7 +17,7 @@ import {
 } from './wbs-items.actions';
 import { mergeMap, mapTo, map } from 'rxjs/operators';
 import { WbsService } from '../services/wbs.service';
-import { WbsItemDto } from '../models/dto/wbs';
+import { WbsItemDto } from '../models/dto/wbsitem';
 
 @Injectable()
 export class WbsItemsEffects {

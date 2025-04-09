@@ -180,6 +180,26 @@ namespace liveCount_e2e.Helper
       }
     }
 
+    public void SelectItemTypeSelectPropertiesInAddModel()
+    {
+      // Selects the model file from the Document Manager
+      _waitHelper.PowerNap("medium");
+      _modelsPage.SelectRootFolderAddModelDialog();
+      _modelsPage.SelectAModelFileFromAddModelDialog(1);
+
+      // Clicks the Continue button after selecting the model file
+      _waitHelper.PowerNap("medium");
+      _modelsPage.ClickAddModelConfirmButtonInAddModelDialog();
+
+      // Clicks the Continue button after selecting the item types
+      _modelsPage.ClickAddModelContinueButton();
+
+      // Selects the properties
+      _modelsPage.SelectOrDeselectPropertiesByTheirValues(_modelProperties.ModelProperties3);
+      _modelsPage.ClearPropertiesSearchTextInput();
+      _waitHelper.PowerNap("xlarge");
+    }
+
     #endregion // Methods
   }
 }

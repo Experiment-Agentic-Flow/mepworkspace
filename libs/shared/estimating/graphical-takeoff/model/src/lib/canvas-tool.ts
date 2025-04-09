@@ -59,6 +59,7 @@ export type NoteAnnotationTool = { name: AnnotationGroupType.note };
 export type ArrowAnnotationTool = { name: AnnotationGroupType.arrow };
 export type LineHighlighterAnnotationTool = { name: AnnotationGroupType.lineHighlighter };
 export type FreehandHighlighterAnnotationTool = { name: AnnotationGroupType.freehandHighlighter };
+export type PenAnnotationTool = { name: AnnotationGroupType.pen };
 export type DimensionAnnotationTool = { name: AnnotationGroupType.dimension };
 export type LinkedViewAnnotationTool = {
   name: AnnotationGroupType.linkedView;
@@ -73,6 +74,7 @@ export type PatternSearchTool = { name: typeof patternSearchToolName } & (
   | { source: CanvasToolSource.autoCountSearch; secondarySearchArea: SecondarySearchArea }
   | { source: CanvasToolSource.autoRenameDrawing }
   | { source: CanvasToolSource.customSymbolPoint }
+  | { source: CanvasToolSource.aiSymbolRequest }
 );
 export type AutocountMissedSymbolsTool = { name: MiscFabricGroupType.autocountMissedSymbol };
 export type ManualDrawingAlignTool = { name: MiscFabricGroupType.manualDrawingAlign };
@@ -116,6 +118,7 @@ export type CanvasTool =
   | ArrowAnnotationTool
   | LineHighlighterAnnotationTool
   | FreehandHighlighterAnnotationTool
+  | PenAnnotationTool
   | DimensionAnnotationTool
   | LinkedViewAnnotationTool
   | ImageAnnotationTool
@@ -124,4 +127,4 @@ export type CanvasTool =
   | AutocountMissedSymbolsTool
   | ManualDrawingAlignTool
   // other
-  | ScaleCalibrationTool
+  | ScaleCalibrationTool;

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Signal } from '@angular/core';
 import {
   MEPColumnOptions,
   createColumnOptions,
@@ -7,10 +7,19 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { featureScopeName } from '../transloco.scope';
+import { FeatureFlags } from '../../../../item-library-flags';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable()
 export class ItemLibraryGridColumnDefinition {
-  constructor(private translocoService: TranslocoService) {}
+  private readonly featureUserDefinedOrder: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_DEV_UserDefinedOrder
+  );
+
+  constructor(
+    private translocoService: TranslocoService,
+    private featureFlagsApi: FeatureFlagsApi
+  ) {}
 
   getNAColumns(): MEPColumnOptions[] {
     return [
@@ -68,8 +77,8 @@ export class ItemLibraryGridColumnDefinition {
       allowEditing: true,
       caption: this.translocoService.translate(`${featureScopeName}.columns.description.caption`),
       dataField: 'description',
-      sortIndex: 0,
-      sortOrder: 'asc',
+      sortIndex: this.featureUserDefinedOrder() ? undefined : 0,
+      sortOrder: this.featureUserDefinedOrder() ? undefined : 'asc',
       validationRules: [
         createRequiredRule({
           message: this.translocoService.translate(`${featureScopeName}.columns.description.requiredError`),
@@ -120,7 +129,7 @@ export class ItemLibraryGridColumnDefinition {
       dataType: 'number',
       cellTemplate: 'precisionTwoCell',
       headerCellTemplate: 'currencyHeaderCell',
-      editorOptions: { format: '#0.00', step: 0, showClearButton: false, min: 0 },
+      editorOptions: { format: '#0.00', step: 0, showClearButton: false },
       validationRules: [
         createRangeRule({
           min: 0.0,
@@ -145,11 +154,11 @@ export class ItemLibraryGridColumnDefinition {
       dataField: 'itemProps.discountMultiplier',
       dataType: 'number',
       cellTemplate: 'precisionThreeCell',
-      editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+      editorOptions: { format: '#0.000', step: 0, showClearButton: false },
       validationRules: [
         createRangeRule({
           min: 0.0,
-          max: 99999.0,
+          max: 10.0,
           message: `${this.translocoService.translate(`${featureScopeName}.columns.discountMultiplier.maxRangeError`)}`,
         }),
       ],
@@ -171,7 +180,7 @@ export class ItemLibraryGridColumnDefinition {
       dataType: 'number',
       cellTemplate: 'precisionTwoCell',
       headerCellTemplate: 'currencyHeaderCell',
-      editorOptions: { format: '#0.00', step: 0, showClearButton: false, min: 0 },
+      editorOptions: { format: '#0.00', step: 0, showClearButton: false },
       validationRules: [
         createRangeRule({
           min: 0.0,
@@ -213,7 +222,7 @@ export class ItemLibraryGridColumnDefinition {
       cellTemplate: 'precisionThreeCell',
       dataField: 'itemProps.laborHours',
       dataType: 'number',
-      editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+      editorOptions: { format: '#0.000', step: 0, showClearButton: false },
       validationRules: [
         createRangeRule({
           min: 0.0,
@@ -233,7 +242,7 @@ export class ItemLibraryGridColumnDefinition {
       cellTemplate: 'precisionThreeCell',
       dataField: 'itemProps.labor2Hours',
       dataType: 'number',
-      editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+      editorOptions: { format: '#0.000', step: 0, showClearButton: false },
       validationRules: [
         createRangeRule({
           min: 0.0,
@@ -252,7 +261,7 @@ export class ItemLibraryGridColumnDefinition {
       cellTemplate: 'precisionThreeCell',
       dataField: 'itemProps.labor3Hours',
       dataType: 'number',
-      editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+      editorOptions: { format: '#0.000', step: 0, showClearButton: false },
       validationRules: [
         createRangeRule({
           min: 0.0,
@@ -271,7 +280,7 @@ export class ItemLibraryGridColumnDefinition {
       cellTemplate: 'precisionThreeCell',
       dataField: 'itemProps.necaNormal',
       dataType: 'number',
-      editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+      editorOptions: { format: '#0.000', step: 0, showClearButton: false },
       validationRules: [
         createRangeRule({
           min: 0.0,
@@ -290,7 +299,7 @@ export class ItemLibraryGridColumnDefinition {
       cellTemplate: 'precisionThreeCell',
       dataField: 'itemProps.necaDifficult',
       dataType: 'number',
-      editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+      editorOptions: { format: '#0.000', step: 0, showClearButton: false },
       validationRules: [
         createRangeRule({
           min: 0.0,
@@ -309,7 +318,7 @@ export class ItemLibraryGridColumnDefinition {
       cellTemplate: 'precisionThreeCell',
       dataField: 'itemProps.necaVeryDifficult',
       dataType: 'number',
-      editorOptions: { format: '#0.000', step: 0, showClearButton: false, min: 0 },
+      editorOptions: { format: '#0.000', step: 0, showClearButton: false },
       validationRules: [
         createRangeRule({
           min: 0.0,
@@ -328,7 +337,7 @@ export class ItemLibraryGridColumnDefinition {
       dataField: 'itemProps.laborQuantity',
       dataType: 'number',
       editorOptions: { step: 0, showClearButton: false, min: 1 },
-      allowHiding: false
+      allowHiding: false,
     });
   }
 

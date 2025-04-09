@@ -7,17 +7,17 @@ import { CostItem, CostItemBase } from "./CostItem";
 import { CostType } from "./CostType";
 import { nameof } from "@hcworkspace/ecui/utils-common";
 import { DataType, FieldChange } from "@hcworkspace/ecui/utils-common-model";
-import { ViewSortInfo, GroupOverrideUtils } from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-info';
+import { ViewSortInfo, GroupOverrideUtils } from '@hcworkspace/ecui/ui-common';
 import {
   ViewGroupRow,
   ViewGroupEndRow,
   ViewRow,
-} from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-row';
+} from '@hcworkspace/ecui/ui-common';
 import {
   ViewRec,
   ViewGroupRec,
   ViewRecGroupType,
-} from 'libs/ecui/ui-common/src/lib/components/spreadsheet/view/view-rec';
+} from '@hcworkspace/ecui/ui-common';
 import { ChangeMethod, FieldInfo } from '@hcworkspace/ecui/utils-common-model';
 import { FieldValueRec } from '@hcworkspace/ecui/utils-common';
 import { TypeId } from './TypeId';
@@ -26,11 +26,10 @@ import { TrackableChangeUpdate } from '@hcworkspace/ecui/utils-common';
 import { Formula } from '@hcworkspace/ecui/shared/formulas/model';
 import { FieldPath } from '@hcworkspace/ecui/utils-common';
 import { AddSubtractZero } from '@hcworkspace/ecui/ui-common';
-import { Cost, CostCategory, Item } from '@hcworkspace/ecui/shared/cost-library/data-access';
+import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { Pass, PassTable, PassType, PassValue } from './pass';
 import { Guid } from 'guid-typescript';
-// tslint:disable:member-ordering
 
 export class EstimateItemBase extends EstimatingEntity {
   constructor(estimateOrEstimateId: string | Estimate, id: string) {
@@ -254,7 +253,6 @@ export class EstimateItem extends EstimateItemBase {
 
   costHistory: CostHistory;
 
-  // tslint:disable-next-line: no-inferrable-types
   public isActive: boolean = true;
 
   public updateAlternateActivation(wbsItemOpt?: WbsItem): boolean {
@@ -838,7 +836,6 @@ export class EstimateItem extends EstimateItemBase {
   get isAssemblyFooter(): boolean {
     if (!this.assemblyHeaderId) return false;
 
-    // tslint:disable-next-line: no-use-before-declare
     return this instanceof EstimateItemParentFooter;
   }
 
@@ -906,7 +903,8 @@ export class EstimateItem extends EstimateItemBase {
     if (!wbsItem) {
       const wbsTypes = this.estimate.wbsTypes.getAll();
       const wbsType = wbsTypes.firstOrDefault((wt) => wt.code === wbsTypeCode);
-      if (wbsType) wbsItem = wbsType.unassignedWbsItem;
+      if (wbsType) 
+        wbsItem = wbsType.unassignedWbsItem;
     }
 
     if (wbsItem) {
@@ -1168,7 +1166,6 @@ export class EstimateItem extends EstimateItemBase {
       return undefined;
 
     // let isGroupRow = this.groupType != ViewRecGroupType.None;
-    // tslint:disable-next-line: no-use-before-declare
     const isGroupRow = this instanceof EstimateItemGroupRow || this instanceof EstimateItemParentHeader;
     const id = this.estimate.getNewRecordId(true);
 
@@ -1267,7 +1264,6 @@ export class EstimateItem extends EstimateItemBase {
   // to the server
   recalcOnTotalChange(fieldNameChanged: string): TrackableChangeUpdate {
     const totalUnitCostChanged = fieldNameChanged === EstimateItem.nameof('totalUnitCost');
-    // tslint:disable-next-line: no-use-before-declare
     const isGroupRow = this instanceof EstimateItemGroupRow || this instanceof EstimateItemParentHeader;
     const changeMethod = ChangeMethod.Recalculation;
     const trackableChangeUpdate = new TrackableChangeUpdate(this.id, this.id, this.typeId, fieldNameChanged);
@@ -1513,7 +1509,6 @@ export class EstimateItem extends EstimateItemBase {
     oldValue: any,
     newValue: any
   ): TrackableChangeUpdate {
-    // tslint:disable-next-line: no-use-before-declare
     const isGroupRow = estimateItem instanceof EstimateItemGroupRow || estimateItem instanceof EstimateItemParentHeader;
     let recalcGrandTotal = true;
     const trackableChangeUpdate = new TrackableChangeUpdate(
@@ -2074,6 +2069,8 @@ export class EstimateItem extends EstimateItemBase {
             allowed = false;
           else if (fieldName == EstimateItem.nameof("createdOn") || fieldName == EstimateItem.nameof("lastModifiedOn")) 
             allowed = false;
+          else if (fieldName === EstimateItem.nameof("isActive")) 
+            allowed = false;
         }
 
     return allowed;
@@ -2189,10 +2186,8 @@ export class EstimateItem extends EstimateItemBase {
   public static viewRowCreate(entity: EstimatingEntity, index: number, allRecs: EstimatingEntity[]): ViewRow {
     let viewRow: ViewRow;
 
-    // tslint:disable-next-line: no-use-before-declare
     if (entity instanceof EstimateItemParentFooter) {
       viewRow = new ViewGroupEndRow();
-      // tslint:disable-next-line: no-use-before-declare
     } else if (entity instanceof EstimateItemParentHeader) {
       viewRow = new ViewGroupRow();
     } else {

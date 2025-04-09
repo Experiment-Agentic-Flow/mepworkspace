@@ -60,6 +60,7 @@ describe('WorkbenchAssemblyItemConverterService  ', () => {
         color: 'blue',
         material: 'Test Material',
         finish: 'polished',
+        isQuotedItem: false,
       }
   
       const subject = TestBed.inject(WorkbenchAssemblyItemConverterService );
@@ -93,6 +94,7 @@ describe('WorkbenchAssemblyItemConverterService  ', () => {
         color: 'blue',
         material: 'Test Material',
         finish: 'polished',
+        isQuotedItem: false,
       }
   
       const subject = TestBed.inject(WorkbenchAssemblyItemConverterService );
@@ -127,6 +129,7 @@ describe('WorkbenchAssemblyItemConverterService  ', () => {
         color: 'blue',
         material: 'Test Material',
         finish: 'polished',
+        isQuotedItem: false,
       }
   
       const subject = TestBed.inject(WorkbenchAssemblyItemConverterService );
@@ -160,6 +163,7 @@ describe('WorkbenchAssemblyItemConverterService  ', () => {
         color: 'blue',
         material: 'Test Material',
         finish: 'polished',
+        isQuotedItem: false,
       }
 
       const subject = TestBed.inject(WorkbenchAssemblyItemConverterService );
@@ -194,6 +198,7 @@ describe('WorkbenchAssemblyItemConverterService  ', () => {
         color: 'blue',
         material: 'Test Material',
         finish: 'polished',
+        isQuotedItem: false,
       }
   
       const subject = TestBed.inject(WorkbenchAssemblyItemConverterService );
@@ -229,6 +234,7 @@ describe('WorkbenchAssemblyItemConverterService  ', () => {
         color: 'blue',
         material: 'Test Material',
         finish: 'polished',
+        isQuotedItem: false,
       }
 
       const subject = TestBed.inject(WorkbenchAssemblyItemConverterService );
@@ -265,6 +271,7 @@ describe('WorkbenchAssemblyItemConverterService  ', () => {
         color: 'blue',
         material: 'Test Material',
         finish: 'polished',
+        isQuotedItem: false,
       }
 
       const subject = TestBed.inject(WorkbenchAssemblyItemConverterService );
@@ -301,6 +308,7 @@ describe('WorkbenchAssemblyItemConverterService  ', () => {
         color: 'blue',
         material: 'Test Material',
         finish: 'polished',
+        isQuotedItem: false,
       }
 
       const subject = TestBed.inject(WorkbenchAssemblyItemConverterService );
@@ -338,8 +346,8 @@ describe('WorkbenchAssemblyItemConverterService  ', () => {
         color: 'blue',
         material: 'Test Material',
         finish: 'polished',
+        isQuotedItem: false,
       }
-
   
       const subject = TestBed.inject(WorkbenchAssemblyItemConverterService );
 

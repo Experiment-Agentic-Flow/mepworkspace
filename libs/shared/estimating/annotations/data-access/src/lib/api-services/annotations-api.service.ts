@@ -9,7 +9,6 @@ import { Actions, ofType } from '@ngrx/effects';
 import { map } from 'rxjs';
 import * as AnnotationActions from '../+state/annotations.actions';
 import { AnnotationsFacade } from '../+state/annotations.facade';
-import { AnnotationsService } from '../services/annotations.service';
 /**
  * `AnnotationsApiService`
  * Implements the AnnotationsApi interface that provides access to annotations related state and operations
@@ -21,29 +20,40 @@ import { AnnotationsService } from '../services/annotations.service';
   providedIn: 'root',
 })
 export class AnnotationsApiService implements AnnotationsApi {
+  constructor(
+    private actions$: Actions,
+    private annotationsFacade: AnnotationsFacade
+  ) {}
+
   readonly annotationQtyOrLinkChanged$ = this.annotationsFacade.annotationQtyOrLinkChanged$;
+
   readonly annotationGroups = this.annotationsFacade.annotationGroups;
+
   readonly annotationGroups$ = this.annotationsFacade.annotationGroups$;
+
+  readonly annotationLoadData = this.annotationsFacade.annotationLoadData;
+
   readonly filterableAnnotationGroups$ = this.annotationsFacade.filterableAnnotationGroups$;
+
   readonly filteredAnnotationGroups$ = this.annotationsFacade.filteredAnnotationGroups$;
+
   readonly currentAdderOrElevationValue$ = this.annotationsFacade.currentAdderOrElevationValue$;
+
   readonly currentAdderOrElevationValue = this.annotationsFacade.currentAdderOrElevationValue;
+
   readonly selectedAnnotationGroups$ = this.annotationsFacade.selectedAnnotationGroups$;
+
   readonly currentAnnotation$ = this.annotationsFacade.currentAnnotation$;
+
   readonly linkedAnnotationGroupsPersistenceRequiresHandling$ = this.actions$.pipe(
     ofType(AnnotationActions.linkedAnnotationGroupsPersistenceRequiresHandling),
     map((action) => action.data)
   );
+
   readonly linkedAnnotationGroupsDeletionRequiresHandling$ = this.actions$.pipe(
     ofType(AnnotationActions.linkedAnnotationGroupsDeletionRequiresHandling),
     map((action) => action.data)
   );
-
-  constructor(
-    private actions$: Actions,
-    private annotationsFacade: AnnotationsFacade,
-    private annotationsService: AnnotationsService
-  ) {}
 
   loadAnnotationsForDrawing(drawingId: string) {
     this.annotationsFacade.loadAnnotationsForDrawing(drawingId);
@@ -87,10 +97,6 @@ export class AnnotationsApiService implements AnnotationsApi {
 
   setCurrentAnnotationGroup(annotationGroup: AnnotationGroup): void {
     this.annotationsFacade.setCurrentAnnotationGroup(annotationGroup);
-  }
-
-  getDrawingIdsByTakeoffIds(takeoffIds: string[]): Promise<string[]> {
-    return this.annotationsService.getDrawingIdsByTakeoffIds(takeoffIds);
   }
 
   clearSelectedAnnotations(): void {
