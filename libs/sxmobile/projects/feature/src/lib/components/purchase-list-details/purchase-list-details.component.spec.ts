@@ -63,6 +63,8 @@ describe('PurchaseListDetailsComponent', () => {
     showFiltersPopup: EMPTY,
     showProductPopup: EMPTY,
     showQuickSearchPopup: EMPTY,
+    showIndustrySwitcherPopup: EMPTY,
+    showPurchaseListPopup: EMPTY,
   };
 
   beforeEach(async () => {
@@ -110,29 +112,19 @@ describe('PurchaseListDetailsComponent', () => {
 
   it('should handleIndustryChange', () => {
     const projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    const selectedIndustry = IndustryType.E;
+    component.currentIndustry = selectedIndustry;
+
     const changeSelectedIndustrySpy = jest.spyOn(projectsFacade, 'changeSelectedIndustry');
-    component.handleIndustryChange(IndustryType.E);
-    expect(changeSelectedIndustrySpy).toHaveBeenCalledWith(IndustryType.E);
-  });
+    jest.spyOn(component, 'loadProducts');
+    jest.spyOn(component, 'onCancelIndustrySwitcherPopup');
 
-  it('should return industryFirstBtn', () => {
-    component.selectedIndustry = IndustryType.E;
-    expect(component.industryFirstBtn).toEqual(IndustryType.E);
-  });
+    component.handleIndustryChange();
 
-  it('should return industryFirstBtn', () => {
-    component.selectedIndustry = IndustryType.P;
-    expect(component.industryFirstBtn).toEqual(IndustryType.P);
-  });
-
-  it('should return industrySecondBtn', () => {
-    component.selectedIndustry = IndustryType.P;
-    expect(component.industrySecondBtn).toEqual(IndustryType.E);
-  });
-
-  it('should return industrySecondBtn', () => {
-    component.selectedIndustry = IndustryType.E;
-    expect(component.industrySecondBtn).toEqual(IndustryType.P);
+    expect(changeSelectedIndustrySpy).toHaveBeenCalledWith(selectedIndustry);
+    expect(component.loadProducts).toHaveBeenCalled();
+    expect(component.onCancelIndustrySwitcherPopup).toHaveBeenCalled();
+    expect(component.userHasSelected).toBe(true);
   });
 
   it('should set selected product', () => {
@@ -513,11 +505,29 @@ describe('PurchaseListDetailsComponent', () => {
   });
 
   describe('Popup Management', () => {
-    it('Should call switchPopup', () => {
+    it('Should call switchPopup with Info type', () => {
       const popupControlService = TestBed.inject(PopupControlService);
       const popupControlServiceSpy = jest.spyOn(popupControlService, 'switchPopup');
       component.openInfoPopup();
       expect(popupControlServiceSpy).toHaveBeenCalledWith(true, PopupTypes.Info);
+    });
+
+    it('Should call switchPopup with IndustrySwitcher type', () => {
+      const popupControlService = TestBed.inject(PopupControlService);
+      const popupControlServiceSpy = jest.spyOn(popupControlService, 'switchPopup');
+      component.openSwitcherPopup();
+      expect(popupControlServiceSpy).toHaveBeenCalledWith(true, PopupTypes.IndustrySwitcher);
+      expect(component.isPopupVisible).toBe(true);
+    });
+
+    it('should call switchPopup with false and IndustrySwitcher type', () => {
+      const popupControlService = TestBed.inject(PopupControlService);
+      const popupControlServiceSpy = jest.spyOn(popupControlService, 'switchPopup');
+      
+      component.onCancelIndustrySwitcherPopup();
+      
+      expect(popupControlServiceSpy).toHaveBeenCalledWith(false, PopupTypes.IndustrySwitcher);
+      expect(component.isPopupVisible).toBe(false);
     });
 
     it('Should change extendFooter as true', () => {
@@ -601,4 +611,72 @@ describe('PurchaseListDetailsComponent', () => {
       expect(popupService.switchPopup).not.toHaveBeenCalled();
     });
   });
+
+  describe('getIconClasses method', () => {
+    it('should return correct classes for electrical industry when not selected and popup not visible', () => {
+      component.selectedIndustry = IndustryType.E;
+      component.userHasSelected = false;
+      component.isPopupVisible = false;
+
+      const iconClasses = component.getIconClasses();
+
+      expect(iconClasses.mainIconClass).toBe('icon-electrical-black');
+      expect(iconClasses.chevronIconClass).toBe('icon icon-chevron-down-black icon-smallest d-inline-flex');
+    });
+
+    it('should return correct classes for plumbing industry when selected and popup visible', () => {
+      component.selectedIndustry = IndustryType.P;
+      component.userHasSelected = true;
+      component.isPopupVisible = true;
+
+      const iconClasses = component.getIconClasses();
+
+      expect(iconClasses.mainIconClass).toBe('icon-plumbing-white');
+      expect(iconClasses.chevronIconClass).toBe('icon icon-chevron-up-white icon-smallest d-inline-flex');
+    });
+
+    it('should return correct classes for electrical industry when selected and popup not visible', () => {
+      component.selectedIndustry = IndustryType.E;
+      component.userHasSelected = true;
+      component.isPopupVisible = false;
+
+      const iconClasses = component.getIconClasses();
+
+      expect(iconClasses.mainIconClass).toBe('icon-electrical-white');
+      expect(iconClasses.chevronIconClass).toBe('icon icon-chevron-down-white icon-smallest d-inline-flex');
+    });
+
+    it('should return correct classes for plumbing industry when not selected and popup visible', () => {
+      component.selectedIndustry = IndustryType.P;
+      component.userHasSelected = false;
+      component.isPopupVisible = true;
+
+      const iconClasses = component.getIconClasses();
+
+      expect(iconClasses.mainIconClass).toBe('icon-plumbing-black');
+      expect(iconClasses.chevronIconClass).toBe('icon icon-chevron-up-black icon-smallest d-inline-flex');
+    });
+  });
+
+  describe('onIndustrySelected method', () => {
+    it('should update currentIndustry if selectedIndustry is different', () => {
+      const initialIndustry = IndustryType.E;
+      const newIndustry = IndustryType.P;
+      component.currentIndustry = initialIndustry;
+
+      component.onIndustrySelected(newIndustry);
+
+      expect(component.currentIndustry).toBe(newIndustry);
+    });
+
+    it('should not update currentIndustry if selectedIndustry is the same', () => {
+      const industry = IndustryType.E;
+      component.currentIndustry = industry;
+
+      component.onIndustrySelected(industry);
+      
+      expect(component.currentIndustry).toBe(industry);
+    });
+  });
+
 });
