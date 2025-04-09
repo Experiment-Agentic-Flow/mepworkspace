@@ -39,7 +39,7 @@ To verify if the validation is successful, you can check the console in DevTools
 
 ## Wijmo license
 
-To use Wijmo, each developer must obtain a license key nd validate it using the `config` function in the application entry point. This is accomplished by calling the `validateWijmoLicense` helper function within the `app.component.ts` file of every application which use Wijmo components.
+To use Wijmo, each developer must obtain a license key and validate it using the `config` function in the application entry point. This is accomplished by calling the `validateWijmoLicense` helper function within the `app.component.ts` file of every application which use Wijmo components.
 
 Sample code for adding validation:
 ```ts
