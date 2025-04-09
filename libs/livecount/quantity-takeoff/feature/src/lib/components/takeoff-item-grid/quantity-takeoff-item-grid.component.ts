@@ -46,6 +46,8 @@ import { SessionStorageService } from '@hcworkspace/shared/utilities/web-storage
 import { MepGridViewsApi } from '@hcworkspace/livecount/mep-grid-views/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { clearSelectedAnnotation } from '../../constants/constants';
+import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
+import { PropertyInfo } from '@hcworkspace/livecount/models/model';
 
 type fileSaverType = { saveAs: Function };
 type excelExporterType = { exportDataGrid };
@@ -81,7 +83,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   isGridLoaded: boolean;
   currentGridStateInfo: any;
   activeColumnsList: { id: string; text: string }[] = [];
-  inactiveColumnsList: { id: string; text: string }[] = [];
+  inactiveColumnsList: PropertyInfo[] = [];
   isPropertyColumnOptionsChangesPending: boolean;
   updatedActiveColumnsList: { id: string; text: string }[] = [];
   private activeColumnsListChange$ = new Subject<{ id: string; text: string }[]>();
@@ -100,6 +102,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   @Output() viewInactiveColumnInfo: EventEmitter<{ inactiveColumnInfo?: string[] }> = new EventEmitter();
   @Output() selectedTakeoffRow: EventEmitter<QuantityTakeoffItem> = new EventEmitter();
   isOnlyRemainingElement: boolean = false;
+  connectFileIds: Set<string>;
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -107,12 +110,13 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
     private stateService: StateService,
     private quantityTakeoffFacade: QuantityTakeoffFacade,
+    private modelsFacade: ModelsFacade,
     private toastService: MepToastService,
     private dialogService: MepDialogService,
     private sessionStorage: SessionStorageService,
     private mepGridViewsApiService: MepGridViewsApi,
     private estimatesApi: EstimatesApi,
-    private readonly changeDetectorRef: ChangeDetectorRef
+    private readonly changeDetectorRef: ChangeDetectorRef,
   ) {}
 
   ngOnInit(): void {
@@ -290,6 +294,51 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       });
 
     window.onresize = () => this.addNoDataText({ component: this.mepGrid.dxGrid.instance });
+
+    this.modelsFacade.models$.pipe(takeUntil(this.unsubscribe$)).subscribe((models) => {
+      if (models.length > 0) {
+        const uniqueConnectFileIds = [...new Set(models.map((model) => String(model.connectFileId)))];
+        this.quantityTakeoffManagerFacade.loadPsetDefinitions(uniqueConnectFileIds);
+      }
+    });
+    
+    // Subscribe to the merged response observable for PSet definitions
+    this.quantityTakeoffManagerFacade.psetDefinitionsResponse$
+      .pipe(
+        filter(response => response.isSuccess),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe((modelPropertySetList) => {
+        if (modelPropertySetList.psetDefinitions && modelPropertySetList.psetDefinitions.length > 0) {
+          const propertyInfoArray = this.convertPSetToPropertyInfo(
+            modelPropertySetList.psetDefinitions[0].pSetDefinitions
+          );
+          this.inactiveColumnsList = propertyInfoArray;
+        }
+      });
+  }
+
+  convertPSetToPropertyInfo(psetDefinitions: any[]): PropertyInfo[] {
+    if (!psetDefinitions || !psetDefinitions.length) {
+      return [];
+    }
+    const propertyInfoArray: PropertyInfo[] = [];
+    psetDefinitions.forEach(def => {
+      const id = `${def.propertyName},${def.pSetName}`;
+      let typeString: string;
+      if (typeof def.propertyType === 'number') {
+        typeString = def.propertyType.toString();
+      } else {
+        typeString = def.propertyType;
+      }
+      propertyInfoArray.push({
+        id: id,
+        name: def.propertyName,
+        setName: def.pSetName,
+        type: typeString
+      });
+    });
+    return propertyInfoArray;
   }
 
   ngOnDestroy() {
@@ -778,34 +827,13 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   updateActiveAndInactiveList() {
     //update the hidden and visisble columns list on close of column options panel
     this.getActiveColumnsList();
-    this.getInactiveColumnsList();
+
   }
 
   private getActiveColumnsList() {
-    let allActiveColumns = this.getCurrentApplicableVisibleColumns();
-    if (allActiveColumns) {
-      this.activeColumnsList =  allActiveColumns.map((column) => this.mapColumnDetails(column));
-    }
-  }
-
-  private getInactiveColumnsList() {
-    this.inactiveColumnsList = [];
-    let allColumnNames = this.gridConfig.getAllApplicableColumns();
-
-    if (allColumnNames) {
-      let inactiveColumnsNameList = allColumnNames.filter(
-        (column) => this.activeColumnsList.findIndex((col) => col.id === column) == -1
-      );
-
-      inactiveColumnsNameList.forEach((column) => {
-        let columnDetails = this.gridOptions.columns.find((col) => col?.name === column);
-        if (columnDetails) {
-          this.inactiveColumnsList.push(this.mapColumnDetails(columnDetails));
-        } else {
-          this.inactiveColumnsList.push({ text: column, id: column });
-        }
-      });
-      this.inactiveColumnsList.sort((a, b) => a.text.localeCompare(b.text));
+    let allVisibleColumns = this.getCurrentApplicableVisibleColumns();
+    if (allVisibleColumns) {
+      this.activeColumnsList = allVisibleColumns.map((column) => this.mapColumnDetails(column));
     }
   }
 

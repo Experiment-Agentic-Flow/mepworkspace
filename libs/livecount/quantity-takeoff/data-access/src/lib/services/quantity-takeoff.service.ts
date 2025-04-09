@@ -121,4 +121,10 @@ export class QuantityTakeoffService {
 
     return header;
   }
+
+  getPsetDefinitions(connectIds: string[]){
+    return this.httpClient.get<any>(
+      `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/getPsetDefinitionsByConnectId?connectIds=${connectIds}`
+    );
+  }
 }
