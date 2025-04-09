@@ -17,6 +17,7 @@ import { Router } from '@angular/router';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
 import { CustomToastControlService } from '@hcworkspace/sxmobile/shared/feature';
+import { SearchLoadTypes } from '@hcworkspace/sxmobile/projects/model';
 
 @Component({
   selector: 'mep-quick-list',
@@ -40,9 +41,14 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
   isSecondFormPart: boolean = false;
   quickListName: string = '';
   maxRequisitionNameLength = 100;
-
   searchString: string;
   resetSearchField: boolean;
+  paginationDetails = {
+    totalPages: 0,
+    totalItems: 0,
+    pageNumber: 1,
+    pageSize: 25,
+  };
 
   get isSubmitDisabled(): boolean {
     return this.quickList.some((item) => item?.quantity <= 0);
@@ -58,17 +64,33 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
     private customToastControlService: CustomToastControlService
   ) {}
 
- onSearchClick(searchString: string): void {
-    this.searchString = searchString;
+  onCancelClick(): void {
+    this.searchString = null;
+    this.resetSearchField = true;
+    this.showSpinner = false;
+  }
 
+  onSearchClick(searchString: string): void {
+    this.searchString = searchString;
     this.showSpinner = true;
-    this.quickListFacade.setSearchText(this.searchString);
-    // TODO: search ????
-    this.loadProducts();
+
+    if(this.searchString) {
+      this.quickListFacade.setSearchText(this.searchString);
+      this.loadProducts();
+    }
   }
 
   loadProducts(): void {
-  
+    this.paginationDetails.pageNumber = 1;
+    
+    this.projectFacade.loadProducts(
+      SearchLoadTypes.New,
+      this.searchString,
+      this.paginationDetails.pageSize,
+      this.paginationDetails.pageNumber
+    );
+
+    this.showSpinner = false;
   }
 
   navigateBack(): void {

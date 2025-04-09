@@ -4,6 +4,9 @@
   .quick-list-page-container {
     padding: 8px 16px;
     position: relative;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
 
     .close-btn {
       border: none;
@@ -95,7 +98,12 @@
   }
 
   .quick-list-wrapper {
-    margin-bottom: 140px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    height: calc(100vh - 48px);
+    display: flex;
+    flex-direction: column;
+    //margin-bottom: 140px;
   }
 
   .quick-list-footer {
@@ -106,6 +114,7 @@
     bottom: 64px;
     left: 0;
     right: 0;
+    flex-grow: 1;
 
     .submit-container {
       @include fx-flex-width(100%);
