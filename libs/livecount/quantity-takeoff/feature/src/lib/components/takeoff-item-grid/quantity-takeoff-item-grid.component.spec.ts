@@ -229,7 +229,7 @@ describe(TakeoffItemGridComponent.name, () => {
           component[`gridConfig`].options.columns = columnOptions;
         });
 
-        it('should set visible to only the columns that are always intended to be shown', async () => {
+        it('should set active to only the columns that are always intended to be shown', async () => {
             await component[`runInitialization`]();
 
             const expectedDefaultView = {
@@ -314,7 +314,7 @@ describe(TakeoffItemGridComponent.name, () => {
         });
 
         it('should set up columns by job item type when takeoff manager is loaded for the first time', (done) => {
-          component.isColumnOptionsChangesPending = false;
+          component.isPropertyColumnOptionsChangesPending = false;
           component.loaderEnabled = false;
           component.selectedView = { id: 'default', name: 'Default', isDefaultView: true };
 
@@ -536,7 +536,7 @@ describe(TakeoffItemGridComponent.name, () => {
               ],
             },
           };
-          let spy = jest.spyOn(component.viewHiddenColumnInfo, 'emit');
+          let spy = jest.spyOn(component.viewInactiveColumnInfo, 'emit');
 
           (stateService.selectedView$ as Subject<View>).next(view);
 
@@ -720,14 +720,14 @@ describe(TakeoffItemGridComponent.name, () => {
             expect(component[`isColumnFilterActive`]).toBeTrue();
           });
 
-          it('should make a call to set the visible column list if the order is changed', () => {
-            const getVisibleColumnsListSpy = jest.spyOn(component as any, 'getVisibleColumnsList');
+          it('should make a call to set the active column list if the order is changed', () => {
+            const getActiveColumnsListSpy = jest.spyOn(component as any, 'getActiveColumnsList');
             component.isGridLoaded = false;
             const event = { fullName: 'columns[1].visibleIndex' };
 
             component[`onOptionChanged`](event);
 
-            expect(getVisibleColumnsListSpy).toHaveBeenCalled();
+            expect(getActiveColumnsListSpy).toHaveBeenCalled();
           });
         });
 
@@ -735,13 +735,13 @@ describe(TakeoffItemGridComponent.name, () => {
           component.isGridEdited = true;
           component.currentGridStateInfo = { columns: [] };
           component.selectedView = { id: 'view-id', name: 'view-name', gridConfig: { columns: [] } };
-          component.hiddenColumnsList = [{ id: 'origin', text: 'Origin' }];
+          component.inactiveColumnsList = [{ id: 'origin', text: 'Origin' }];
 
           component.saveCurrentGridState();
 
           expect(stateService.updateMepGridView).toHaveBeenCalledWith(component.selectedView.id, 'Value', {
             gridConfig: { columns: [] },
-            hiddenColumnsInfo: ['origin'],
+            inactiveColumnsInfo: ['origin'],
           });
           expect(quantityTakeoffManagerFacade.setGridEdited).toHaveBeenCalledWith(false);
         });
@@ -751,29 +751,29 @@ describe(TakeoffItemGridComponent.name, () => {
             expect(component.gridOptions.toolbarOptions.items.find((x) => x.id === 'columnOptions')).toBeDefined();
           });
 
-          it('should apply the hidden and visible columns settings on Apply changes', async () => {
-            const spy = jest.spyOn(component[`visibleColumnsListChange$`], 'next');
+          it('should apply the inactive and active columns settings on Apply changes', async () => {
+            const spy = jest.spyOn(component[`activeColumnsListChange$`], 'next');
             (component.mepGrid.dxGrid.instance.getVisibleColumns as jest.Mock).mockReturnValueOnce([]);
-            component.hiddenColumnsList = undefined;
+            component.inactiveColumnsList = undefined;
 
             const applyChangesEvent = { visibleList: [{ id: 'itemDescription', text: 'Item Description' }] };
             component.onApplyChanges(applyChangesEvent);
 
-            expect(component.updatedVisibleColumnsList).toEqual(applyChangesEvent.visibleList);
-            expect(component.isColumnOptionsChangesPending).toBeTrue();
+            expect(component.updatedActiveColumnsList).toEqual(applyChangesEvent.visibleList);
+            expect(component.isPropertyColumnOptionsChangesPending).toBeTrue();
             expect(spy).toHaveBeenCalledWith(applyChangesEvent.visibleList);
           });
 
           it('should set up column options changes when takeoff manager is loaded with the data', () => {
-            let spy = jest.spyOn(component.viewHiddenColumnInfo, 'emit');
+            let spy = jest.spyOn(component.viewInactiveColumnInfo, 'emit');
             (component.mepGrid.dxGrid.instance.getVisibleColumns as jest.Mock).mockReturnValueOnce([]);
             jest.spyOn(component, 'getCurrentApplicableVisibleColumns').mockReturnValueOnce([
               { name: 'itemDescription', caption: 'Item Description' },
               { name: 'propertyName,pset', caption: 'propertyName,pset' },
             ]);
             component.selectedView = { id: 'default', name: 'Default' };
-            component.isColumnOptionsChangesPending = true;
-            component.updatedVisibleColumnsList = [
+            component.isPropertyColumnOptionsChangesPending = true;
+            component.updatedActiveColumnsList = [
               { id: 'itemDescription', text: 'Item Description' },
               { id: 'Family_type,pset', text: 'Family_type,pset' },
             ];
@@ -781,13 +781,13 @@ describe(TakeoffItemGridComponent.name, () => {
             (quantityTakeoffManagerFacade.isTakeoffManagerLoaded$ as Subject<boolean>).next(true);
 
             expect(quantityTakeoffManagerFacade.setGridEdited).toHaveBeenCalledWith(true);
-            expect(spy).toHaveBeenCalledWith({ hiddenColumnInfo: [] });
-            expect(component.isColumnOptionsChangesPending).toBeFalsy();
+            expect(spy).toHaveBeenCalledWith({ inactiveColumnInfo: [] });
+            expect(component.isPropertyColumnOptionsChangesPending).toBeFalsy();
             expect(component.mepGrid.dxGrid.instance.addColumn).toHaveBeenCalledTimes(1);
           });
         });
 
-        it('should update the hidden and visible columns settings on panel close', () => {
+        it('should update the inactive and visible columns settings on panel close', () => {
           const columns = [
             { name: 'itemDescription', caption: 'Item Description', type: 'abc' },
             { name: 'itemType', caption: 'Item type', type: 'abc' },
@@ -801,18 +801,18 @@ describe(TakeoffItemGridComponent.name, () => {
           );
           component.gridOptions.columns = columns as any;
 
-          component.updateVisibleAndHiddenList();
+          component.updateActiveAndInactiveList();
 
-          expect(component.visibleColumnsList).toEqual(
+          expect(component.activeColumnsList).toEqual(
             visibleColumns.map((x) => ({
               id: x.name,
               text: x.caption,
             }))
           );
-          expect(component.hiddenColumnsList).toEqual([{ id: 'count', text: 'count' }]);
+          expect(component.inactiveColumnsList).toEqual([{ id: 'count', text: 'count' }]);
         });
 
-        it('should correctly map text and id properties for visible columns and hidden columns', () => {
+        it('should correctly map text and id properties for active columns and inactive columns', () => {
           const columns = [
             { name: 'itemDescription', caption: 'Item Description', type: '' },
             { name: 'property (1),prop', caption: 'property (1)', type: '' },
@@ -826,13 +826,13 @@ describe(TakeoffItemGridComponent.name, () => {
           );
           component.gridOptions.columns = columns as any;
 
-          component.updateVisibleAndHiddenList();
+          component.updateActiveAndInactiveList();
 
-          expect(component.visibleColumnsList).toEqual([
+          expect(component.activeColumnsList).toEqual([
             { id: 'itemDescription', text: 'Item Description' },
             { id: 'property (1),prop', text: 'property (1),prop' },
           ]);
-          expect(component.hiddenColumnsList).toEqual([
+          expect(component.inactiveColumnsList).toEqual([
             { id: 'itemType', text: 'Item Type' },
             { id: 'property (2),prop', text: 'property (2),prop' },
           ]);
@@ -1191,7 +1191,7 @@ describe(TakeoffItemGridComponent.name, () => {
         });
 
         it('should include id , estimateId and jobModelId in selector of dataSource and reload the dataSource on columns Change', () => {
-          const visibleColumnsList = [
+          const activeColumnsList = [
             { id: 'itemDescription', text: 'Item Description' },
             { id: 'itemType', text: 'Item Type' },
             { id: 'count', text: 'count' },
@@ -1209,7 +1209,7 @@ describe(TakeoffItemGridComponent.name, () => {
           component.mepGrid.dxGrid.dataSource = dataSource;
           const reloadDataSourceSpy = jest.spyOn(dataSource, 'reload');
 
-          component[`visibleColumnsListChange$`].next(visibleColumnsList);
+          component[`activeColumnsListChange$`].next(activeColumnsList);
 
           expect(component.mepGrid.dxGrid.dataSource.loadOptions().select).toEqual([
             'id',
@@ -1227,7 +1227,7 @@ describe(TakeoffItemGridComponent.name, () => {
           (component.mepGrid.dxGrid.instance.instance as jest.Mock).mockReturnValueOnce({
             endCustomLoading: endLoadingSpy,
           });
-          component.isColumnOptionsChangesPending = false;
+          component.isPropertyColumnOptionsChangesPending = false;
           component.loaderEnabled = true;
 
           (quantityTakeoffManagerFacade.isTakeoffManagerLoaded$ as Subject<boolean>).next(true);
@@ -1310,21 +1310,21 @@ describe(TakeoffItemGridComponent.name, () => {
         });
 
         describe('onApplyChanges', () => {
-          it('should apply the hidden and visible columns settings on Apply changes', async () => {
-            const spy = jest.spyOn(component[`visibleColumnsListChange$`], 'next');
+          it('should apply the inactive and active columns settings on Apply changes', async () => {
+            const spy = jest.spyOn(component[`activeColumnsListChange$`], 'next');
             (component.mepGrid.dxGrid.instance.getVisibleColumns as jest.Mock).mockReturnValueOnce([]);
-            component.hiddenColumnsList = undefined;
+            component.inactiveColumnsList = undefined;
 
             const applyChangesEvent = { visibleList: [{ id: 'itemDescription', text: 'Item Description' }] };
             component.onApplyChanges(applyChangesEvent);
 
-            expect(component.updatedVisibleColumnsList).toEqual(applyChangesEvent.visibleList);
-            expect(component.isColumnOptionsChangesPending).toBeTrue();
+            expect(component.updatedActiveColumnsList).toEqual(applyChangesEvent.visibleList);
+            expect(component.isPropertyColumnOptionsChangesPending).toBeTrue();
             expect(spy).toHaveBeenCalledWith(applyChangesEvent.visibleList);
           });
 
-          it('should not apply the hidden and visible columns settings on Apply changes, if the setting is the same', async () => {
-            const spy = jest.spyOn(component[`visibleColumnsListChange$`], 'next');
+          it('should not apply the inactive and active columns settings on Apply changes, if the setting is the same', async () => {
+            const spy = jest.spyOn(component[`activeColumnsListChange$`], 'next');
             const visibleList = [{ id: 'itemDescription', text: 'Item Description' }];
             (component.mepGrid.dxGrid.instance.getVisibleColumns as jest.Mock).mockReturnValueOnce(
               visibleList.map((x) => ({ name: x.id, type: '1' }))
@@ -1333,13 +1333,13 @@ describe(TakeoffItemGridComponent.name, () => {
             const applyChangesEvent = { visibleList };
             component.onApplyChanges(applyChangesEvent);
 
-            expect(component.isColumnOptionsChangesPending).toBeFalsy();
+            expect(component.isPropertyColumnOptionsChangesPending).toBeFalsy();
             expect(spy).not.toHaveBeenCalled();
           });
         });
 
         describe('handleColumnVisibilityAndOrder', () => {
-          it('should set the visibility and order based on the new visible columns', () => {
+          it('should set the visibility and order based on the new active columns', () => {
             const visibleListColumn = ['itemDescription'];
             gridConfig.getAllApplicableColumns.mockReturnValueOnce(visibleListColumn);
             (component.mepGrid.dxGrid.instance.getVisibleColumns as jest.Mock).mockReturnValueOnce([

@@ -24,7 +24,8 @@
     "listRenamedSuccess": "La liste a été renommée avec succès",
     "listRenamedFailure": "Impossible de renommer la liste",
     "seededListMoveError": "Les listes de recommandations Trimble ne peuvent pas être déplacées",
-    "listToSeededListMoveError": "Les listes ne peuvent pas être déplacées dans Trimble Recommendations"
+    "listToSeededListMoveError": "Les listes ne peuvent pas être déplacées dans Trimble Recommendations",
+    "listAboveSeededListMoveError": "Les listes ne peuvent pas être déplacées au-dessus de Trimble Recommendations"
   },
   "contentListsGrid": {
     "noItems": "Aucune éléments trouvée",

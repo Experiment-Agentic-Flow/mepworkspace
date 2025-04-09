@@ -35,7 +35,7 @@ describe('AltchaStatusComponent', () => {
 
       jest.advanceTimersByTime(2000);
 
-      expect(altchaVerificationService.setIsAltchaStatusVisible).toBeDefined();
+      expect(altchaVerificationService.setAltchaStatusVisibility).toBeDefined();
     });
 
     afterEach(() => {

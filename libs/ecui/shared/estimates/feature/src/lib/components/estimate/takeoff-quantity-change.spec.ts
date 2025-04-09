@@ -29,7 +29,7 @@ import {
   TakeoffCalculatorService,
   TakeoffCalculatorMessageKey,
 } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
-import { Pass, PassType, PassValue } from "../../data/pass";
+import { Pass, PassType, PassValue } from '@hcworkspace/ecui/shared/estimates/model';
 import { TakeoffQuantityChange } from './takeoff-quantity-change';
 
   

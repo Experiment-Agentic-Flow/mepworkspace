@@ -62,18 +62,4 @@ describe('SharedEstimatingGraphicalTakeoffMainFeatureStateService', () => {
       canvasHeight: 100,
     });
   });
-
-  describe('enableAddersElevation$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        environment.features.addersElevation = false;
-        const featureFlagsApiStub = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
-        featureFlagsApiStub.featureFlagData$ = hot('a', { a: { TruEst_LC_AddersElevation: value } });
-
-        const service = TestBed.inject(SharedEstimatingGraphicalTakeoffMainFeatureStateService);
-
-        expect(service.enableAddersElevation$).toBeObservable(hot('a', { a: value }));
-      })
-    );
-  });
 });

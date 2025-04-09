@@ -6,6 +6,7 @@ import {
   OnDestroy,
   OnInit,
   Output,
+  Signal,
   TemplateRef,
   ViewChild,
   computed,
@@ -37,7 +38,10 @@ import { DrawingTabComponent } from '@hcworkspace/shared/estimating/drawings/fea
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
-import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import {
+  SharedGraphicalTakeoffApi,
+  SharedGraphicalTakeoffFeatures,
+} from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasManager,
   LinkedViewService,
@@ -66,7 +70,6 @@ import { TranslocoService } from '@ngneat/transloco';
 import { MultiWindowService } from 'ngx-multi-window';
 import { BehaviorSubject, Observable, Subject, combineLatest, firstValueFrom } from 'rxjs';
 import { distinctUntilChanged, filter, map, take, takeUntil } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
 
 interface HoverInfo {
   title: string;
@@ -215,7 +218,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   userName: string = null;
   defaultUserSettings;
 
-  readonly enableAddersElevation$ = this.stateService.enableAddersElevation$;
+  readonly enableAddersElevation = this.sharedGraphicalTakeoffFeatures.addersElevation;
   readonly selectedAddersElevation$ =
     this.annotationsFacade.selectedAnnotationsAdderElevation$.pipe(distinctUntilChanged());
 
@@ -280,47 +283,44 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   isOpenAddImage = false;
 
   /** Keyboard shortcuts which don't have an equivalent toolbar button */
-  readonly keyboardShortcutsDataSource$: Observable<KeyboardShortcutData[]> =
-    this.stateService.enableAddersElevation$.pipe(
-      map((enableAddersAndElevations) => {
-        const result: KeyboardShortcutData[] = [];
+  readonly keyboardShortcutsDataSource = computed(() => {
+    const result: KeyboardShortcutData[] = [];
 
-        result.push(this.keyboardShortcutConfig.cancelRun);
-        result.push(this.keyboardShortcutConfig.copy);
-        result.push(this.keyboardShortcutConfig.paste);
-        result.push(this.keyboardShortcutConfig.undo);
-        result.push(this.keyboardShortcutConfig.disconnect);
-        result.push(this.keyboardShortcutConfig.uncount);
-        result.push(
-          this.keyboardShortcutConfig.combineKeyboardShortcuts([
-            this.keyboardShortcutConfig.uncount,
-            this.keyboardShortcutConfig.disconnect,
-          ])
-        );
-        result.push(this.keyboardShortcutConfig.togglePolarOverride);
-        result.push(
-          this.keyboardShortcutConfig.combineKeyboardShortcuts([
-            this.keyboardShortcutConfig.togglePolarOverride,
-            this.keyboardShortcutConfig.uncount,
-          ])
-        );
-        result.push(this.keyboardShortcutConfig.autoCountSearch);
-        result.push(this.keyboardShortcutConfig.addToRun);
-        result.push(this.keyboardShortcutConfig.nextDrawing);
-        result.push(this.keyboardShortcutConfig.previousDrawing);
-        result.push(this.keyboardShortcutConfig.previouslySelectedDrawing);
-        result.push(this.keyboardShortcutConfig.nextSelectedDrawing);
-        result.push(this.keyboardShortcutConfig.openLayerSelector);
-        result.push(this.keyboardShortcutConfig.openStyleSelector);
-        result.push(this.keyboardShortcutConfig.manualRenameDrawing);
-
-        if (enableAddersAndElevations) {
-          result.push(this.keyboardShortcutConfig.toggleAddersAndElevations);
-        }
-
-        return result;
-      })
+    result.push(this.keyboardShortcutConfig.cancelRun);
+    result.push(this.keyboardShortcutConfig.copy);
+    result.push(this.keyboardShortcutConfig.paste);
+    result.push(this.keyboardShortcutConfig.undo);
+    result.push(this.keyboardShortcutConfig.disconnect);
+    result.push(this.keyboardShortcutConfig.uncount);
+    result.push(
+      this.keyboardShortcutConfig.combineKeyboardShortcuts([
+        this.keyboardShortcutConfig.uncount,
+        this.keyboardShortcutConfig.disconnect,
+      ])
     );
+    result.push(this.keyboardShortcutConfig.togglePolarOverride);
+    result.push(
+      this.keyboardShortcutConfig.combineKeyboardShortcuts([
+        this.keyboardShortcutConfig.togglePolarOverride,
+        this.keyboardShortcutConfig.uncount,
+      ])
+    );
+    result.push(this.keyboardShortcutConfig.autoCountSearch);
+    result.push(this.keyboardShortcutConfig.addToRun);
+    result.push(this.keyboardShortcutConfig.nextDrawing);
+    result.push(this.keyboardShortcutConfig.previousDrawing);
+    result.push(this.keyboardShortcutConfig.previouslySelectedDrawing);
+    result.push(this.keyboardShortcutConfig.nextSelectedDrawing);
+    result.push(this.keyboardShortcutConfig.openLayerSelector);
+    result.push(this.keyboardShortcutConfig.openStyleSelector);
+    result.push(this.keyboardShortcutConfig.manualRenameDrawing);
+
+    if (this.sharedGraphicalTakeoffFeatures.addersElevation()) {
+      result.push(this.keyboardShortcutConfig.toggleAddersAndElevations);
+    }
+
+    return result;
+  });
 
   readonly isManageLayersVisible = toSignal(this.annotationLayersApi.isManageLayersVisible$);
 
@@ -328,6 +328,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private annotationLayersApi: AnnotationLayersApi,
     private annotationsApi: AnnotationsApi,
     private annotationSerializer: AnnotationSerializer,
+    private annotationsFacade: AnnotationsFacade,
     private authenticateApi: AuthenticateApi,
     private autocountFacade: AutocountFacade, // TODO: AutocountApi
     private canvasManager: CanvasManager,
@@ -340,12 +341,11 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private multiWindowService: MultiWindowService,
     private scalesService: ScalesService,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
-    private stateService: StateService,
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
     private stylesFacade: StylesFacade,
     private symbolPointsApi: SymbolPointsApi,
     private translocoService: TranslocoService,
-    public annotationsFacade: AnnotationsFacade,
-    public sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     public snackbarService: DrawingCanvasSnackbarService
   ) {
     effect(() => {
@@ -434,7 +434,7 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         filter((takeoffId) => Boolean(takeoffId))
       )
       .subscribe((takeoffId) => {
-        this.sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds([takeoffId]);
+        this.sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds({ takeoffIds: [takeoffId] });
       });
 
     this.defaultUserSettings = this.getDefaultUserSettings();
@@ -672,23 +672,13 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   //canvas toolbar related
   //Emits when the scale is changed on the canvas-toolbar.
   onScaleChanged = (scaleData) => {
-    this.drawingsApi.setScaleOnDrawing(scaleData.newScale, this.activeDrawing);
-    if (
-      scaleData.newScale?.scaleType !== ScaleType.NoScale &&
-      scaleData.previousScale?.scaleType !== ScaleType.NoScale
-    ) {
-      const scaleMultiplier = this.calculateScaleMultiplierRatio(scaleData.newScale, scaleData.previousScale);
-      this.updateAnnotationsForScaleChange(this.activeDrawing?.id, scaleMultiplier);
-    }
-    this.isScaleSet = true;
-  };
-
-  updateAnnotationsForScaleChange(drawingId, scaleMultiplier) {
+    const scaleMultiplier = this.calculateScaleMultiplierRatio(scaleData.newScale, scaleData.previousScale);
     if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity) {
       this.scaleMultiplier = scaleMultiplier;
-      this.annotationsFacade.updateAnnotationsScale(drawingId, scaleMultiplier);
     }
-  }
+    this.drawingsApi.requestScaleChange(scaleData.newScale, this.activeDrawing, scaleMultiplier);
+    this.isScaleSet = true;
+  };
 
   calculateScaleMultiplierRatio = (newScale: Scale, oldScale: Scale) =>
     this.getScaleMultiplier(newScale) / this.getScaleMultiplier(oldScale);

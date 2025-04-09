@@ -13,7 +13,7 @@ import {
   ProductDetailsFile,
   ToastConfig,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { filter, Observable, Subject, takeUntil } from 'rxjs';
+import { filter, map, Observable, Subject, takeUntil } from 'rxjs';
 import { ToastControlService } from '../../services/toast-control/toast-control.service';
 import { Store } from '@ngrx/store';
 import {
@@ -95,7 +95,10 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.historyLoading$ = this.store.select(getDownloadHistoryLoading);
     this.challengeUrl = this.downloadService.getChallengeUrl();
-    this.isAltchaStatusVisible$ = this.altchaVerificationService.isAltchaStatusVisible;
+    this.isAltchaStatusVisible$ = this.altchaVerificationService.altchaStatusVisibility.pipe(
+      filter(altchaStatusVisibility => altchaStatusVisibility.screenType === DownloadScreenType.DownloadPopup || !altchaStatusVisibility.screenType),
+      map(altchaStatusVisibility => altchaStatusVisibility.isVisible)
+    );
     this.initializeDownloadCSV();
     this.loadDownloadHistory();
     this.initializeDownloadFiles();
@@ -385,7 +388,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
 
   private verifyCaptcha(): void {
     const element = this.altchaWidget.nativeElement;
-    this.altchaVerificationService.setIsAltchaStatusVisible(true);
+    this.altchaVerificationService.setAltchaStatusVisibility(true, DownloadScreenType.DownloadPopup);
     element.verify();
   }
 
