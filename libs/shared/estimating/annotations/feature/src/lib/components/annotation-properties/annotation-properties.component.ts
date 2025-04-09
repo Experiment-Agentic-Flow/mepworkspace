@@ -7,7 +7,7 @@ import {
   AnnotationGroupType,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
-import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { distinctUntilChanged, map, takeUntil } from 'rxjs/operators';
@@ -44,16 +44,16 @@ export class AnnotationPropertiesComponent implements OnDestroy {
     distinctUntilChanged()
   );
 
-  private readonly userSettings = toSignal(this.sharedUserSettingsFacade.userSettings$);
-  readonly autoOpenEnabled = computed(() =>
-    signal<boolean>(this.userSettings()?.[autoOpenAnnotationDetails_settingsKey] ?? true)
-  );
+  readonly autoOpenEnabled = computed(() => {
+    const userSettings = this.userSettingsApi.userSettings();
+    return signal<boolean>(userSettings?.[autoOpenAnnotationDetails_settingsKey] ?? true);
+  });
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
     private translocoService: TranslocoService,
     private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
-    private sharedUserSettingsFacade: SharedUserSettingsFacade
+    private userSettingsApi: UserSettingsApi
   ) {
     this.annotationsFacade.toggleAnnotationDetailsPanel$.pipe(takeUntilDestroyed()).subscribe(() => {
       const state = this.sharedGraphicalTakeoffApi.rightCanvasPanelData()?.id !== annotationDetailsCanvasPanelId;
@@ -162,7 +162,7 @@ export class AnnotationPropertiesComponent implements OnDestroy {
 
   setAutoOpen(e: { value?: boolean }) {
     this.autoOpenEnabled().set(e.value);
-    this.sharedUserSettingsFacade.updateUserSettings(autoOpenAnnotationDetails_settingsKey, e.value);
+    this.userSettingsApi.updateUserSettings(autoOpenAnnotationDetails_settingsKey, e.value);
   }
 
   private assetPath(fileName: string) {
