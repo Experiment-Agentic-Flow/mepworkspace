@@ -115,7 +115,7 @@ export type ReceivedNotificationMessage =
     }
   | {
       action: NOTIFICATION_COMMANDS.selectTakeoff;
-      actionParams: { takeoffId: string[] };
+      actionParams: { takeoffId: string[]; drawingId?: string };
     }
   | {
       action: NOTIFICATION_COMMANDS.filterTakeoff;

@@ -14,15 +14,15 @@ import { SysqueSwitchButtonVM } from 'libs/sysque/shared/ui/src/lib/models/sysqu
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { DxButtonModule } from 'devextreme-angular';
-import { SysquePropertiesListModule } from '../../../../../../../shared/ui/src/lib/components/sysque-properties-list';
-import { SysqueNumberBoxOptionsLineModule } from '../../../../../../../shared/ui/src/lib/components/sysque-number-box-options-line';
-import { SysqueDropdownConnectorsModule } from '../../../../../../../shared/ui/src/lib/components/sysque-dropdown-connectors';
-import { SysqueToggleButtonModule } from '../../../../../../../shared/ui/src/lib/components/sysque-switch-button';
-import { SysqueTextBoxDescriptionModule } from '../../../../../../../shared/ui/src/lib/components/sysque-text-area-description';
-import { SysquePdfLocationModule } from '../../../../../../../shared/ui/src/lib/components/sysque-pdf-location';
-import { MockModule } from 'ng-mocks';
-import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
+import { DxButtonComponent } from 'devextreme-angular';
+import { SysquePropertiesListComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-properties-list';
+import { SysqueNumberBoxOptionsLineComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-number-box-options-line';
+import { SysqueDropdownConnectorsComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-dropdown-connectors';
+import { SysqueToggleButtonComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-switch-button';
+import { SysqueTextBoxDescriptionComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-text-area-description';
+import { SysquePdfLocationComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-pdf-location';
+import { MockComponent } from 'ng-mocks';
+import { AlertComponent } from '../../../../../../../shared/ui/src/lib/components/alert';
 import { AlertStatus } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 describe('UserCustomContentFamilyInformationComponent', () => {
@@ -134,17 +134,19 @@ describe('UserCustomContentFamilyInformationComponent', () => {
     } as unknown as jest.Mocked<AcrylicSurfaceService>;
 
     TestBed.configureTestingModule({
-      declarations: [UserCustomContentFamilyInformation],
+      declarations: [
+        UserCustomContentFamilyInformation,
+        MockComponent(SysquePropertiesListComponent),
+        MockComponent(SysqueNumberBoxOptionsLineComponent),
+        MockComponent(SysqueTextBoxDescriptionComponent),
+        MockComponent(SysqueToggleButtonComponent),
+        MockComponent(SysqueDropdownConnectorsComponent),
+        MockComponent(SysquePdfLocationComponent),
+        MockComponent(AlertComponent),
+        MockComponent(DxButtonComponent)
+      ],
       imports: [
-        CommonModule,
-        MockModule(SysquePropertiesListModule),
-        MockModule(SysqueNumberBoxOptionsLineModule),
-        MockModule(SysqueTextBoxDescriptionModule),
-        MockModule(SysqueToggleButtonModule),
-        MockModule(SysqueDropdownConnectorsModule),
-        MockModule(SysquePdfLocationModule),
-        MockModule(AlertModule),
-        MockModule(DxButtonModule),
+        CommonModule
       ],
       providers: [
         { provide: ADD_FAMILY_INFORMATION_FACADE_TOKEN, useValue: addFamilyInformationFacadeMock },

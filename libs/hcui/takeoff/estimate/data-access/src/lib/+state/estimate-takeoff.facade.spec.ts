@@ -66,26 +66,6 @@ describe('EstimateTakeoffFacade', () => {
     expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.clearSelectedLineItem());
   });
 
-  it('duplicateAssembly() should dispatch a duplicateAssembly() action to duplicate the AssemblyLineItem', () => {
-    jest.spyOn(storeMock, 'dispatch');
-
-    const assembly: EstimateLineItem = <EstimateLineItem>{ id: '1234', isAssembly: true, children: [] };
-    subject.duplicateAssembly(assembly);
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(EstimateTakeoffActions.duplicateAssembly({ assembly: assembly }));
-  });
-
-  it('duplicateEstimateLineItem() should dispatch a duplicateEstimateLineItem() action to duplicate the LineItem', () => {
-    jest.spyOn(storeMock, 'dispatch');
-
-    const lineItem: EstimateLineItem = <EstimateLineItem>{ id: '1234' };
-    subject.duplicateEstimateLineItem(lineItem);
-
-    expect(storeMock.dispatch).toHaveBeenCalledWith(
-      EstimateTakeoffActions.duplicateEstimateLineItem({ lineItem: lineItem })
-    );
-  });
-
   it('duplicateEstimateLineItems() should dispatch a duplicateEstimateLineItems() action to duplicate the LineItems', () => {
     jest.spyOn(storeMock, 'dispatch');
 

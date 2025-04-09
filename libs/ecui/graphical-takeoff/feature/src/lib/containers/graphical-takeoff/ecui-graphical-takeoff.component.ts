@@ -83,7 +83,10 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
         return;
       }
 
-      this.sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds([this.selectedEstimateItem.takeoffId], true);
+      this.sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds({
+        takeoffIds: [this.selectedEstimateItem.takeoffId],
+        isExternal: true,
+      });
     });
 
     this.multiWindowService
@@ -99,7 +102,10 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
       const estimateDto = value.data as { estimateId: string; childItems: { estimateId: string }[] };
       this.selectedEstimateItem = this.getEstimateItemFromDto(estimateDto);
       this.stateService.selectEstimateItem(this.selectedEstimateItem);
-      this.sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds([this.selectedEstimateItem.takeoffId], true);
+      this.sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds({
+        takeoffIds: [this.selectedEstimateItem.takeoffId],
+        isExternal: true,
+      });
     } else if (value.event === 'estimateItemAddedNotVisible') {
       this.showNoAddedItemVisibleModal(this.noAddedItemVisible);
     }
@@ -132,20 +138,23 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.titleBarService.clear();
   }
 
-  isInvalidLink(isInvalid: boolean) {
-    if (isInvalid) {
-      this.showAnnotationCantLinkModal(this.annotationCantLinkModal);
+  isInvalidLink(result: { value: number, unit: string, annotationUnitTypeName: string }) {
+    if (result.value == undefined) {
+      this.showAnnotationCantLinkModal(this.annotationCantLinkModal, result.unit, result.annotationUnitTypeName);
     }
   }
 
-  showAnnotationCantLinkModal(modal: BsSimpleModalComponent) {
+  showAnnotationCantLinkModal(modal: BsSimpleModalComponent, unit: string, annotationUnitTypeName: string) {
     if (modal) {
       const data = new BaseModalData();
       data.modalClass = 'modal-lg';
       data.width = '560px';
 
       data.title = this.translation.translate('canvasSidePanel.cantLinkAnnotationTitle');
-      data.paragraphs = [this.translation.translate('canvasSidePanel.cantLinkAnnotationDescription')];
+      if (unit && annotationUnitTypeName)
+        data.paragraphs = [this.translation.translate('canvasSidePanel.cantLinkAnnotationDescriptionUnitMismatch', {unit: unit, annotationUnitTypeName:  annotationUnitTypeName})];
+      else
+        data.paragraphs = [this.translation.translate('canvasSidePanel.cantLinkAnnotationDescription')];
 
       data.okText = this.translation.translate('ok');
 

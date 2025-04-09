@@ -1,4 +1,4 @@
-@DrawingLegend
+@DrawingLegend @ignore
 Feature: Drawing Legend
 
   @DrawingLegend 

@@ -6,7 +6,6 @@ import { AnnotationSerializer } from '@hcworkspace/shared/estimating/annotations
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { verticalLength } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { ExportService, StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
@@ -34,7 +33,6 @@ export class SharedGraphicalTakeoffFrameworkEffects {
     private readonly canvasManager: CanvasManager,
     private readonly drawingsApi: DrawingsApi,
     private readonly exportService: ExportService,
-    private readonly featureFlagsApi: FeatureFlagsApi,
     private readonly legendProcessor: LegendProcessor,
     private readonly sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private readonly stateService: StateService,
@@ -52,7 +50,7 @@ export class SharedGraphicalTakeoffFrameworkEffects {
     () =>
       this.actions$.pipe(
         ofType(SharedGraphicalTakeoffActions.selectAnnotationsByTakeoffIds),
-        tap(async ({ takeoffIds, isExternal }) => {
+        tap(async ({ takeoffIds, drawingId, isExternal }) => {
           if (takeoffIds?.length < 1) {
             return;
           }
@@ -60,20 +58,15 @@ export class SharedGraphicalTakeoffFrameworkEffects {
           const annotationGroups = await firstValueFrom(this.annotationsApi.annotationGroups$);
           const takeoffs = annotationGroups.filter((group) => takeoffIds.includes(group.estimateLineItemId));
 
-          if (takeoffs.length < 1 && this.featureFlagsApi.getFlagStatus('TruEst_LC_SelectTakeoffDrawing')()) {
+          if (takeoffs.length < 1) {
             // the takeoffIds are not found in the current drawing
             // this means that the takeoffIds are in another drawing
-            // we need to get the drawingIds by takeoffIds from server
-            // then select the first drawing which contains takeoffs and is created on the current job
-            const drawingIds = await this.annotationsApi.getDrawingIdsByTakeoffIds(takeoffIds);
-
-            const allDrawingsOnJob = await firstValueFrom(this.drawingsApi.allActiveDrawings$);
-            // get first drawingId which is created on the current job
-            const drawingId = allDrawingsOnJob.find((d) => drawingIds.includes(d.id))?.id;
 
             if (drawingId) {
               this.drawingsApi.selectDrawing(drawingId);
               // wait for the drawing to be loaded
+              // and then select the annotations by takeoffIds
+              // when annotations are loaded on canvas
               this.sharedGraphicalTakeoffFacade.annotationsLoaded$
                 .pipe(
                   take(2)

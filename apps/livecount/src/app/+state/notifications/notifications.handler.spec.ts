@@ -1063,10 +1063,11 @@ describe('NotificationsHandler', () => {
           },
         });
 
-        expect(sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds).toHaveBeenCalledWith(
-          ['test-takeoffId1', 'test-takeoffId2'],
-          true
-        );
+        expect(sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds).toHaveBeenCalledWith({
+          takeoffIds: ['test-takeoffId1', 'test-takeoffId2'],
+          drawingId: undefined,
+          isExternal: true,
+        });
       });
 
       it('should not select annotations by takeoffId if canvas is not initialized', () => {

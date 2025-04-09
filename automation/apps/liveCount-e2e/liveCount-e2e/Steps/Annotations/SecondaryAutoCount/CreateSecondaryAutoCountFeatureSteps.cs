@@ -148,13 +148,18 @@ namespace liveCount_e2e.Steps.Annotations.SecondaryAutoCount
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("AutoCount");
       _waitHelper.PowerNap("large");
+      _graphicalTakeoffAutoCountPage.ClickToExpandPrimarySearchResultPanel();
       _assertHelper.AutoCountSecondaryResultsAssertHelper(_expectedCountDeleted);
     }
 
     [Then(@"the estimator validates secondary search is deleted")]
     public void ThenTheEstimatorValidatesSecondarySearchIsDeleted()
     {
+      PointCoords[] xyPointCoords = { new(75, 75) };
+
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(xyPointCoords);
       _graphicalTakeoffAnnotationPage.ClickAnnotationIconDrawToolbar("AutoCount");
+      _graphicalTakeoffAutoCountPage.ClickToExpandPrimarySearchResultPanel();
       _graphicalTakeoffAutoCountPage.ClickDeleteSecondaryCountButton();
       _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
       Assert.Equal(toasterMessaging.deleteExistingAutoCountToaster, _canvasToasterPage.ReturnTextToasterMessageBox());

@@ -151,9 +151,10 @@ export class NotificationsHandler {
       }
       case NOTIFICATION_COMMANDS.selectTakeoff: {
         const takeoffIds: string[] = message.actionParams.takeoffId;
+        const drawingId: string = message.actionParams.drawingId;
 
         if (this.sharedGraphicalTakeoffApi.isInitializedCanvasManager()) {
-          this.sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds(takeoffIds, true);
+          this.sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds({ takeoffIds, isExternal: true, drawingId });
         }
         break;
       }
