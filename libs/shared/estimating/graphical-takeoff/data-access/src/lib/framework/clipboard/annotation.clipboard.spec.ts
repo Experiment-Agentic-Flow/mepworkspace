@@ -1016,7 +1016,7 @@ describe('AnnotationClipboard', () => {
           expect(workspaceUtil.getCollidingObjects).toHaveBeenCalledWith(workspace);
           expect(workspaceUtil.updateAnnotationsScale).toHaveBeenCalledWith([line], workspace.detailScale);
 
-          expect(dataSerializer.saveObjects).toHaveBeenCalledWith([workspace, line], { isNew: true });
+          expect(dataSerializer.saveObjects).toHaveBeenCalledWith([workspace, line], { isNew: true, actionType: ActionType.paste });
         });
       });
     });

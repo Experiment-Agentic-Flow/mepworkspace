@@ -877,7 +877,7 @@ describe('AnnotationDeleteProcessor', () => {
         annotationDeleteProcessor.deleteObjects([objectToDelete]);
 
         expect(annotationsApi.handleGroupDeletion).toHaveBeenCalled();
-        expect(dataSerializer.updateAndSaveCollidingObjects).toHaveBeenCalled();
+        expect(dataSerializer.updateAndSaveCollidingObjects).toHaveBeenCalledWith(expect.anything(), ActionType.workspaceDelete);
       });
 
       it('should NOT update the objects inside annotation if annotation is NOT workspace', () => {

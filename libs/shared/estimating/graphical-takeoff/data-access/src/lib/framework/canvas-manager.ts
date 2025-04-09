@@ -950,7 +950,6 @@ export class CanvasManager {
       isNew: false,
       unCount: false,
       notify: true,
-      // TODO: include/exclude in length?
       actionType: properties.counted ? ActionType.includeCount : ActionType.excludeCount,
     });
 
