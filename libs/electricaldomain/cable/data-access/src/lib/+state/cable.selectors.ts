@@ -83,6 +83,17 @@ export const selectHasGroupingValidationErrors = createSelector(
     (isLoaded: boolean, validationErrors: Dictionary<string, boolean>) => isLoaded && (Object.keys(validationErrors).length !== 0)
 );
 
+export const selectCpcValidationErrors = createSelector(
+    selectValidationErrors,
+    (validationErrors: Dictionary<string, Dictionary<string, boolean>>) => validationErrors['CPC'] ?? {}
+);
+export const selectHasCpcValidationErrors = createSelector(
+    isLoaded,
+    selectCpcValidationErrors,
+    (isLoaded: boolean, validationErrors: Dictionary<string, boolean>) => isLoaded && (Object.keys(validationErrors).length !== 0)
+);
+
+
 export const selectIsCpcChecked = createSelector(
     getCableState,
     (state: CableState) => state.isCpcChecked

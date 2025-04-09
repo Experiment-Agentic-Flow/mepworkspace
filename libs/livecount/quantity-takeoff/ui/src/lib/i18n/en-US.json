@@ -1,10 +1,12 @@
 {
-  "columnOptions":{
-    "columnOptions": "Column Options",
-    "description": "Drag, or toggle the columns to change their visibility and order. Changes aren't made until you apply them.",
-    "visibleSectionHeader": "Visible",
-    "hiddenSectionHeader": "Hidden",
+  "propertyColumnOptions": {
+    "managePropertiesColumns": "Manage properties and columns",
+    "description": "Activate and deactivate properties, or reorder and hide columns. Active properties are represented by columns in your takeoff manager.",
+    "activeSectionHeader": "Active",
+    "inactiveSectionHeader": "Inactive",
+    "activateInstruction": "Rearrange property columns and hide any column from view.",
     "cancel": "Cancel",
-    "applyChanges": "Apply Changes"
+    "applyChanges": "Apply Changes",
+    "questionMarkTooltipMessage": "Properties are displayed as columns in your takeoff. It is recommended to only activate properties that are necessary to reduce server load and improve performance."
   }
 }

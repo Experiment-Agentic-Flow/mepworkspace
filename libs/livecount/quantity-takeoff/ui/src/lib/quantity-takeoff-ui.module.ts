@@ -3,16 +3,16 @@ import { NgModule } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { featureScopeFactory } from './transloco.scope';
-import { ColumnOptionsContainerComponent } from './components/column-options-container/column-options-container.component';
+import { PropertyColumnOptionsContainerComponent } from './components/property-column-options-container/property-column-options-container.component';
 import { AngularSplitModule } from 'angular-split';
-import { ColumnOptionsButtonComponent } from './components/column-options-button/column-options-button.component';
-import { DxPopupModule, DxScrollViewModule, DxListModule } from 'devextreme-angular';
-import { ColumnOptionsRowComponent } from './components/coulmn-options-row/column-options-row.component';
+import { PropertyColumnOptionsButtonComponent } from './components/property-column-options-button/property-column-options-button.component';
+import { DxPopupModule, DxScrollViewModule, DxListModule, DxTooltipModule } from 'devextreme-angular';
+import { PropertyColumnOptionsRowComponent } from './components/property-column-options-row/property-column-options-row.component';
 
 @NgModule({
-  imports: [CommonModule, RouterModule, TranslocoModule, AngularSplitModule, DxPopupModule, DxScrollViewModule, DxListModule],
-  declarations: [ColumnOptionsContainerComponent, ColumnOptionsButtonComponent, ColumnOptionsRowComponent],
-  exports: [ColumnOptionsContainerComponent, ColumnOptionsButtonComponent, ColumnOptionsRowComponent],
+  imports: [CommonModule, RouterModule, TranslocoModule, AngularSplitModule, DxPopupModule, DxScrollViewModule, DxListModule, DxTooltipModule],
+  declarations: [PropertyColumnOptionsContainerComponent, PropertyColumnOptionsButtonComponent, PropertyColumnOptionsRowComponent],
+  exports: [PropertyColumnOptionsContainerComponent, PropertyColumnOptionsButtonComponent, PropertyColumnOptionsRowComponent],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,
