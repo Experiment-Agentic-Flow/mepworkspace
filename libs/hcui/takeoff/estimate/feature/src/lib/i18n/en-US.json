@@ -1,14 +1,4 @@
 {
-  "duplicateAssembly": {
-    "duplicateAssemblyItem": "Duplicate Assembly",
-    "drawing": "Drawing",
-    "cancel": "Cancel",
-    "duplicate": "Duplicate",
-    "successDuplicate": "{{itemDescription}} has been duplicated",
-    "failedDuplicate": "{{itemDescription}} has not been duplicated",
-    "assemblyDetailsRetrievalError": "Assembly details were not retrieved successfully. Please try again",
-    "assemblyPriceLaborCalculationError": "Assembly price and labor information could not be calculated"
-  },
   "discountMultiplierGreater": "Discount multiplier must be a number greater than or equal to 0",
   "netPrice": "Net price must be between 0.00 and 99999.00",
   "laborGreater": "Labor must be a value of 0.000 or greater",
@@ -80,20 +70,6 @@
     "successDelete": "{{itemDescription}} was successfully deleted from your estimate",
     "successDeleteGeneric": "Successfully deleted",
     "failureDelete": "Failed to delete from Estimate"
-  },
-  "duplicateItem": {
-    "cancel": "Cancel",
-    "duplicate": "Duplicate",
-    "duplicateItem": "Duplicate Item",
-    "quantity": "Quantity",
-    "quantityPlaceholder": "Enter Quantity",
-    "quantityValidationRangeMessage": "Quantity must be a number between -9,999,999,999.999 and 9,999,999,999.999",
-    "quantityZeroValidationMessage": "Quantity cannot be 0",
-    "drawing": "Drawing",
-    "assemblyPriceLaborCalculationError": "Assembly price and labor information could not be calculated",
-    "successDuplicate": "{{itemDescription}} has been duplicated",
-    "failureDuplicate": "{{itemDescription}} has not been duplicated",
-    "assemblyDetailsRetrievalError": "Assembly details were not retrieved successfully. Please try again"
   },
   "insertItem": {
     "successInsert": "{{itemDescription}} successfully added to Audit Trail",

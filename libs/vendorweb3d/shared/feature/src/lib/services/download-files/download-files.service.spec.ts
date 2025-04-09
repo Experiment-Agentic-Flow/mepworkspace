@@ -60,6 +60,7 @@ describe('DownloadFilesService', () => {
       { productId: 1, fileType: 'itm', image: '', fileName: 'test' },
       { productId: 2, fileType: 'rfa', image: '', fileName: 'test' },
     ];
+    const challenge = 'jbereuvuio388483u93u4t0innorbinrb';
     const mockDirectoryHandle = {};
     it('should download files', async () => {
       const spyOpenDirectoryPicker = jest
@@ -69,47 +70,16 @@ describe('DownloadFilesService', () => {
 
       downloadFiles$.next([{ productId: 1, path: 'test-path', fileDownloads: [] }]);
 
-      await service.initDownloadFiles(mockFiles, DownloadScreenType.DownloadPopup);
+      await service.initDownloadFiles(mockFiles, DownloadScreenType.DownloadPopup, challenge);
 
       expect(spyOpenDirectoryPicker).toHaveBeenCalledTimes(1);
       expect(mockDownloadFilesFacade.clearDownloadFiles).toHaveBeenCalledTimes(1);
       expect(mockDownloadFilesFacade.downloadFiles).toHaveBeenCalledWith([
         { productId: 1, fileTypes: ['itm'] },
         { productId: 2, fileTypes: ['rfa'] },
-      ]);
+      ], challenge);
       expect(spyHandleFileDownloads).toHaveBeenCalledTimes(1);
     });
-
-    // it('should stop download files in chunks', async () => {
-    //   service.stopDownload = true;
-    //   const spyOpenDirectoryPicker = jest
-    //     .spyOn(service as any, 'openDirectoryPicker')
-    //     .mockResolvedValue(mockDirectoryHandle as any);
-    //   const spyHandleFileDownloads = jest.spyOn(service as any, 'handleFileDownloads').mockResolvedValue(undefined);
-
-    //   downloadFiles$.next([{ productId: 1, path: 'test-path', fileDownloads: [] }]);
-
-    //   await service.initDownloadFiles(mockFiles, DownloadScreenType.DownloadPopup);
-
-    //   expect(spyOpenDirectoryPicker).toHaveBeenCalledTimes(1);
-    //   expect(mockDownloadFilesFacade.clearDownloadFiles).not.toHaveBeenCalled();
-    //   expect(mockDownloadFilesFacade.downloadFiles).not.toHaveBeenCalled();
-    //   expect(spyHandleFileDownloads).not.toHaveBeenCalled();
-    // });
-
-    // it('should stop downloading when stopDownload is set to true', async () => {
-    //   jest.spyOn(service as any, 'openDirectoryPicker').mockResolvedValue(mockDirectoryHandle as any);
-
-    //   const spyHandleFileDownloads = jest.spyOn(service as any, 'handleFileDownloads').mockResolvedValue(undefined);
-
-    //   service.stopDownload = true;
-
-    //   await service.initDownloadFiles(mockFiles, DownloadScreenType.DownloadPopup);
-
-    //   expect(mockDownloadFilesFacade.clearDownloadFiles).not.toHaveBeenCalled();
-    //   expect(mockDownloadFilesFacade.downloadFiles).not.toHaveBeenCalled();
-    //   expect(spyHandleFileDownloads).not.toHaveBeenCalled();
-    // });
   });
 
   describe('handleExistingFiles', () => {

@@ -82,7 +82,6 @@ describe('DrawingsFacade', () => {
 
     stateService = MockService(StateService, {
       selectedEstimateId$: of('estimate-id-1'),
-      enableAutomateTakeoff$: of(true),
     });
 
     trimbleConversionService = MockService(TrimbleConversionService);
@@ -602,7 +601,11 @@ describe('DrawingsFacade', () => {
       subject.editDrawingNumberText('drawing-id', 'new numberText', 'old numberText');
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(
-        editDrawingNumberText({ drawingId: 'drawing-id', newNumberText: 'new numberText', oldNumberText: 'old numberText' })
+        editDrawingNumberText({
+          drawingId: 'drawing-id',
+          newNumberText: 'new numberText',
+          oldNumberText: 'old numberText',
+        })
       );
     });
   });

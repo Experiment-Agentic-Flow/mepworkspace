@@ -8,8 +8,8 @@ import { SysqueTabModel } from '../../models/sysque-tab-model';
 import { CurateSearchComponent } from '../../../../../../toolbelt/feature/src/lib/components/add-fitting-tab/curate-search/curate-search.component';
 import { FittingTreeViewComponent } from '../../../../../../toolbelt/feature/src/lib/components/add-fitting-tab/fitting-tree-view/fitting-tree-view.component';
 import { CommonModule } from '@angular/common';
-import { MockModule } from 'ng-mocks';
-import { DxTabPanelModule, DxTemplateModule } from 'devextreme-angular';
+import { MockComponent, MockDirective } from 'ng-mocks';
+import { DxTabPanelComponent, DxTemplateDirective } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 describe('SysqueTabComponent', () => {
@@ -18,8 +18,8 @@ describe('SysqueTabComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ CommonModule, MockModule(DxTabPanelModule), MockModule(DxTemplateModule) ],
-      declarations: [SysqueTabComponent],
+      imports: [ CommonModule ],
+      declarations: [SysqueTabComponent, MockComponent(DxTabPanelComponent), MockDirective(DxTemplateDirective)],
       schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
     }).compileComponents();
 
