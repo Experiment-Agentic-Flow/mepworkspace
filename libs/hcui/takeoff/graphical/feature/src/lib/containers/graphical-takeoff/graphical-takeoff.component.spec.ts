@@ -19,7 +19,7 @@ import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/est
 import { AutoRenameApi } from '@hcworkspace/shared/estimating/auto-rename/api';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
-import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { NOT_SET_SCALE_ID, Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -50,6 +50,7 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, firstValueFrom, of, Subject } from 'rxjs';
 import { FeatureFlags } from '../../../../../takeoff-graphical-flags';
 import { GraphicalTakeoffComponent } from './graphical-takeoff.component';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 
 describe('GraphicalTakeoffComponent', () => {
   let component: GraphicalTakeoffComponent;
@@ -74,6 +75,7 @@ describe('GraphicalTakeoffComponent', () => {
   let takeoffOrchestratorApi: TakeoffOrchestratorApi;
   let takeoffPanelFacade: TakeoffPanelFacade;
   let featureFlagsApi: FeatureFlagsApi;
+  let drawingsApi: DrawingsApi;
 
   const takeoffSubject = new Subject<ActiveTakeoff>();
   const measureTypeChangedSubject = new Subject<{ measureType: ItemMeasureType }>();
@@ -199,6 +201,7 @@ describe('GraphicalTakeoffComponent', () => {
     takeoffOrchestratorApi = MockService(TakeoffOrchestratorApi, {
       createTakeoffHubConnection() {},
       disconnectTakeoffHub() {},
+      updateTakeoffByScaleChange: jest.fn(() => 'updateTakeoffByScaleChange'),
     });
     spyOnAllFunctions(takeoffOrchestratorApi);
 
@@ -217,6 +220,12 @@ describe('GraphicalTakeoffComponent', () => {
     featureFlagsApi = MockService(FeatureFlagsApi, {
       getFlagStatus: () => signal(false),
     });
+
+    drawingsApi = MockService(DrawingsApi, {
+      scaleChangeRequested$: new Subject<({ changeScaleRequest: { scale: Scale, drawing: Drawing, scaleMultiplier: number } })>(),
+      setScaleOnDrawing: jest.fn(),
+    });
+
 
     await TestBed.configureTestingModule({
       imports: [
@@ -262,6 +271,7 @@ describe('GraphicalTakeoffComponent', () => {
         { provide: TakeoffOrchestratorApi, useValue: takeoffOrchestratorApi },
         { provide: TakeoffPanelFacade, useValue: takeoffPanelFacade },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        { provide: DrawingsApi, useValue: drawingsApi },
       ],
     })
       .overrideComponent(GraphicalTakeoffComponent, {
@@ -2228,6 +2238,69 @@ describe('GraphicalTakeoffComponent', () => {
         expect(component.activeBottomPanel).toBe(testCase);
         expect(sharedGraphicalTakeoffApi.cancelRun).toHaveBeenCalledWith(true);
       });
+    });
+  });
+
+  describe('scaleChangeRequested$', () => {
+    it('should call updateTakeoffByScaleChange() method method from takeoffOrchestratorApi when TruEst_DEV_ScaleChange is true', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === 'TruEst_DEV_ScaleChange') {
+          return signal(true);
+        }
+      });
+
+      const scaleChangeRequestData = {
+        changeScaleRequest: {
+          scale: { id: 'scaleId', name: 'Scale 1' } as Scale,
+          drawing: { id: 'drawingId', name: 'Drawing 1' } as Drawing,
+          scaleMultiplier: 2,
+        } as { scale: Scale; drawing: Drawing; scaleMultiplier: number },
+      };
+
+      const scaleChangeRequested$ = drawingsApi.scaleChangeRequested$ as Subject<{
+        changeScaleRequest: { scale: Scale; drawing: Drawing; scaleMultiplier: number };
+      }>;
+
+      createComponent();
+
+      scaleChangeRequested$.next(scaleChangeRequestData);
+
+      expect(takeoffOrchestratorApi.updateTakeoffByScaleChange).toHaveBeenCalledWith(
+        scaleChangeRequestData.changeScaleRequest.scale,
+        scaleChangeRequestData.changeScaleRequest.drawing.id,
+        scaleChangeRequestData.changeScaleRequest.scaleMultiplier
+      );
+    });
+    it('should call setScaleOnDrawing() method method from drawingsApi when TruEst_DEV_ScaleChange is false', () => {
+      const featureFlagsApi = TestBed.inject(FeatureFlagsApi);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === 'TruEst_DEV_ScaleChange') {
+          return signal(false);
+        }
+      });
+
+      const scaleChangeRequestData = {
+        changeScaleRequest: {
+          scale: { id: 'scaleId', name: 'Scale 1' } as Scale,
+          drawing: { id: 'drawingId', name: 'Drawing 1' } as Drawing,
+          scaleMultiplier: 2,
+        } as { scale: Scale; drawing: Drawing; scaleMultiplier: number },
+      };
+
+      const scaleChangeRequested$ = drawingsApi.scaleChangeRequested$ as Subject<{
+        changeScaleRequest: { scale: Scale; drawing: Drawing; scaleMultiplier: number };
+      }>;
+
+      createComponent();
+
+      scaleChangeRequested$.next(scaleChangeRequestData);
+
+      expect(drawingsApi.setScaleOnDrawing).toHaveBeenCalledWith(
+        scaleChangeRequestData.changeScaleRequest.scale,
+        scaleChangeRequestData.changeScaleRequest.drawing,
+        scaleChangeRequestData.changeScaleRequest.scaleMultiplier
+      );
     });
   });
 });

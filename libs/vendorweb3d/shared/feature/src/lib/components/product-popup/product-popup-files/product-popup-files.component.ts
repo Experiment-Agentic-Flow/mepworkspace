@@ -1,16 +1,32 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
-import { AltchaStatusConfig, DEFAULT_IMAGE, ProductDetailsFile, ProductFileTypeEnum } from '@hcworkspace/vendorweb3d/shared/model';
+import {
+  Component,
+  EventEmitter,
+  Input,
+  OnChanges,
+  OnDestroy,
+  OnInit,
+  Output,
+  SimpleChanges,
+  ViewChild,
+} from '@angular/core';
+import {
+  AltchaStatusConfig,
+  DEFAULT_IMAGE,
+  ProductDetailsFile,
+  ProductFileTypeEnum,
+} from '@hcworkspace/vendorweb3d/shared/model';
 import { DxDataGridComponent } from 'devextreme-angular';
 import { Subject, takeUntil } from 'rxjs';
 import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { RowClickEvent } from 'devextreme/ui/data_grid';
 
 @Component({
   selector: 'mep-product-popup-files',
   templateUrl: './product-popup-files.component.html',
   styleUrl: './product-popup-files.component.scss',
-  standalone: false
+  standalone: false,
 })
-export class ProductPopupFilesComponent implements OnInit, OnDestroy {
+export class ProductPopupFilesComponent implements OnInit, OnDestroy, OnChanges {
   @ViewChild('dataGrid') dataGrid: DxDataGridComponent;
   @Input()
   set files(value: ProductDetailsFile[]) {
@@ -29,7 +45,7 @@ export class ProductPopupFilesComponent implements OnInit, OnDestroy {
     top: '40px',
     left: '-60px',
     width: '110px',
-    arrowPosition: 'top'
+    arrowPosition: 'top',
   };
 
   readonly fileTypeIconsMap = {
@@ -52,16 +68,22 @@ export class ProductPopupFilesComponent implements OnInit, OnDestroy {
       : '/assets/images/icons/download-list-no-access-icon.svg';
   }
 
+  ngOnChanges({ isAltchaStatusVisible }: SimpleChanges): void {
+    if (!isAltchaStatusVisible?.currentValue) {
+      this.selectedFileId = null;
+    }
+  }
+
   ngOnDestroy(): void {
     this.unsubscribe$.next();
   }
 
-  onLoad(event) {
+  onLoad(event: RowClickEvent) {
     this.selectedFileId = event.data.id;
     this.download.emit(event.data.id);
   }
 
-  onAdd(event) {
+  onAdd(event: RowClickEvent) {
     this.add.emit(event.data.id);
   }
 

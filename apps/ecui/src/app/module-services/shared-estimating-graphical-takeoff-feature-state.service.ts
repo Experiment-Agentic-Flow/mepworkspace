@@ -17,7 +17,6 @@ import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/f
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { combineLatest, of } from 'rxjs';
 import { map, pluck } from 'rxjs/operators';
-import { environment } from '../../environments/environment';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 
 @Injectable({
@@ -34,19 +33,6 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   canvasSettings = toSignal(this.canvasSettings$);
 
   drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
-  enableAddersElevation$ = this.featureFlagsApi.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_AddersElevation || environment.features.addersElevation)
-  );
-  enableAreaTool$ = this.featureFlagsApi.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_AreaAnnotation || environment.features.areaTool)
-  );
-  enableDebugTool$ = of(environment.features.debugTools);
-  enableMergeSplitAnnotations$ = this.featureFlagsApi.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_MergeSplitAnnotations || environment.features.mergeSplit)
-  );
-  enableMultiPageRuns$ = this.featureFlagsApi.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_MultiPageRuns || environment.features.multiPageRuns)
-  );
   enableTrimbleConnectProjects$ = of(false);
 
   keyboardShortcuts$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(

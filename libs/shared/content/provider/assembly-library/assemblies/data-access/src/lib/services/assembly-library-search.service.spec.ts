@@ -67,7 +67,7 @@ describe('AssemblyLibrarySearchService', () => {
             listId: 'listid',
           },
         ],
-        totalItems: 53
+        totalItems: 53,
       };
 
       const expectedResult = {
@@ -85,9 +85,7 @@ describe('AssemblyLibrarySearchService', () => {
       } as AssemblyLibrarySearchResponse;
 
       const subject = TestBed.inject(AssemblyLibrarySearchService);
-      subject
-        .getAssembliesByKeywordSearch(pageNumber, size, searchString)
-        .subscribe((result) => results.push(result));
+      subject.getAssembliesByKeywordSearch(pageNumber, size, searchString).subscribe((result) => results.push(result));
 
       const encodeSearch = encodeURIComponent(searchString);
       const expectedUrl = `${config.assemblyServiceURI}/Assemblies/search`;
@@ -120,9 +118,7 @@ describe('AssemblyLibrarySearchService', () => {
       } as AssemblyLibrarySearchResponse;
 
       const subject = TestBed.inject(AssemblyLibrarySearchService);
-      subject
-        .getAssembliesByKeywordSearch(pageNumber, size, searchString)
-        .subscribe((result) => results.push(result));
+      subject.getAssembliesByKeywordSearch(pageNumber, size, searchString).subscribe((result) => results.push(result));
 
       const encodeSearch = encodeURIComponent(searchString);
       const expectedUrl = `${config.assemblyServiceURI}/Assemblies/search`;
@@ -141,6 +137,81 @@ describe('AssemblyLibrarySearchService', () => {
 
   describe('getRootFolders', () => {
     it('should get root folders based on the path', () => {
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const listManagerBaseURI = TestBed.inject(LIST_MANAGER_BASE_URI);
+      const categoryId = 'Estimating:Assemblies';
+      const assemblies = 'Estimating%3AAssemblies';
+      const rootFolders: AssemblyLibraryFolderResponse[] = [
+        {
+          id: 'id',
+          description: 'description',
+          isSeeded: true,
+          parentId: 'parentId',
+          hasChildren: true,
+        },
+        {
+          id: 'id-2',
+          description: 'description-2',
+          isSeeded: true,
+          parentId: 'parentId',
+          hasChildren: true,
+        },
+      ];
+
+      const emits = [];
+      const subject = TestBed.inject(AssemblyLibrarySearchService);
+      subject.getRootFolders(categoryId).subscribe((response) => emits.push(response));
+
+      const expectedUrl = `${listManagerBaseURI}/contentlist/lists?`;
+      const expectedUrlWithParams = `${expectedUrl}Categories=${assemblies}`;
+      const testRequest = httpTestingController.expectOne(expectedUrlWithParams);
+      testRequest.flush(rootFolders);
+
+      expect(emits[0]).toEqual(rootFolders);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.urlWithParams).toEqual(expectedUrlWithParams);
+    });
+
+    it('should get root folders based on the path with orderBy', () => {
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const listManagerBaseURI = TestBed.inject(LIST_MANAGER_BASE_URI);
+      const categoryId = 'Estimating:Assemblies';
+      const assemblies = 'Estimating%3AAssemblies';
+      const orderBy = 'orderKey';
+      const rootFolders: AssemblyLibraryFolderResponse[] = [
+        {
+          id: 'id',
+          description: 'description',
+          isSeeded: true,
+          parentId: 'parentId',
+          hasChildren: true,
+        },
+        {
+          id: 'id-2',
+          description: 'description-2',
+          isSeeded: true,
+          parentId: 'parentId',
+          hasChildren: true,
+        },
+      ];
+
+      const emits = [];
+      const subject = TestBed.inject(AssemblyLibrarySearchService);
+      subject.getRootFolders(categoryId, orderBy).subscribe((response) => emits.push(response));
+
+      const expectedUrl = `${listManagerBaseURI}/contentlist/lists?`;
+      const expectedUrlWithParams = `${expectedUrl}Categories=${assemblies}&OrderBy=${orderBy}`;
+      const testRequest = httpTestingController.expectOne(expectedUrlWithParams);
+      testRequest.flush(rootFolders);
+
+      expect(emits[0]).toEqual(rootFolders);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.urlWithParams).toEqual(expectedUrlWithParams);
+    });
+
+    it('should get root folders and order them by description when orderBy is not provided', () => {
       const httpTestingController = TestBed.inject(HttpTestingController);
       const listManagerBaseURI = TestBed.inject(LIST_MANAGER_BASE_URI);
       const categoryId = 'Estimating:Assemblies';
@@ -208,6 +279,45 @@ describe('AssemblyLibrarySearchService', () => {
 
       const expectedUrl = `${listManagerBaseURI}/contentlist/lists?`;
       const expectedUrlWithParams = `${expectedUrl}Categories=${assemblies}&ParentId=${parentId}`;
+      const testRequest = httpTestingController.expectOne(expectedUrlWithParams);
+      testRequest.flush(folders);
+
+      expect(emits[0]).toEqual(folders);
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(expectedUrlWithParams);
+    });
+
+    it('should get folders by the parent id with orderBy', () => {
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const listManagerBaseURI = TestBed.inject(LIST_MANAGER_BASE_URI);
+      const categoryId = 'Estimating:Assemblies';
+      const assemblies = 'Estimating%3AAssemblies';
+      const parentId = 'parent-id';
+      const orderBy = 'orderKey';
+      const folders: AssemblyLibraryFolderResponse[] = [
+        {
+          id: 'id-1',
+          description: 'description-1',
+          isSeeded: true,
+          parentId: 'parent-id',
+          hasChildren: true,
+        },
+        {
+          id: 'id-2',
+          description: 'description-2',
+          isSeeded: true,
+          parentId: 'parent-id',
+          hasChildren: true,
+        },
+      ];
+
+      const emits = [];
+      const subject = TestBed.inject(AssemblyLibrarySearchService);
+      subject.getFoldersByParentId(parentId, categoryId, orderBy).subscribe((response) => emits.push(response));
+
+      const expectedUrl = `${listManagerBaseURI}/contentlist/lists?`;
+      const expectedUrlWithParams = `${expectedUrl}Categories=${assemblies}&ParentId=${parentId}&OrderBy=${orderBy}`;
       const testRequest = httpTestingController.expectOne(expectedUrlWithParams);
       testRequest.flush(folders);
 
@@ -328,6 +438,54 @@ describe('AssemblyLibrarySearchService', () => {
       expect(emits[0]).toEqual({
         totalItems: 0,
         items: [] as LengthCountAssemblyDetail[],
+      });
+
+      expect(testRequest.request.method).toEqual('GET');
+      expect(testRequest.request.url).toEqual(expectedUrl);
+    });
+
+    it('should get assemblies by list id with orderBy', () => {
+      const httpTestingController = TestBed.inject(HttpTestingController);
+      const config = TestBed.inject(AssemblyLibraryDataAccessConfig);
+      config.assemblyServiceURI = 'https://assembly.com';
+      const listId = 'list-id-1';
+      const pageSize = 1;
+      const pageNumber = 1;
+      const orderBy = 'orderKey';
+      const assembliesResponse = {
+        totalItems: 2,
+        items: [
+          {
+            id: 'id-1',
+            description: 'description-1',
+          },
+          {
+            id: 'id-2',
+            description: 'description-2',
+          },
+        ],
+      };
+
+      const emits = [];
+      const subject = TestBed.inject(AssemblyLibrarySearchService);
+      subject.getAssemblies(listId, pageNumber, pageSize, orderBy).subscribe((response) => emits.push(response));
+
+      const expectedUrl = `${config.assemblyServiceURI}/assemblies?ListId=${listId}&PageNumber=${pageNumber}&PageSize=${pageSize}&OrderBy=${orderBy}`;
+      const testRequest = httpTestingController.expectOne(expectedUrl);
+      testRequest.flush(assembliesResponse);
+
+      expect(emits[0]).toEqual({
+        totalItems: 2,
+        items: [
+          {
+            assemblyId: 'id-1',
+            name: 'description-1',
+          },
+          {
+            assemblyId: 'id-2',
+            name: 'description-2',
+          },
+        ] as LengthCountAssemblyDetail[],
       });
 
       expect(testRequest.request.method).toEqual('GET');
@@ -467,28 +625,28 @@ describe('AssemblyLibrarySearchService', () => {
               quantity: 1,
               frequency: 1,
               source: AssemblyItemSourceType.Topaz,
-              calculationBase: CalculationBaseType.Count
+              calculationBase: CalculationBaseType.Count,
             },
             {
               sourceId: 'comp2',
               quantity: 2,
               frequency: 1,
               source: AssemblyItemSourceType.Topaz,
-              calculationBase: CalculationBaseType.Count
+              calculationBase: CalculationBaseType.Count,
             },
             {
               sourceId: 'comp3',
               quantity: 3,
               frequency: 1,
               source: AssemblyItemSourceType.Topaz,
-              calculationBase: CalculationBaseType.Count
+              calculationBase: CalculationBaseType.Count,
             },
             {
               sourceId: 'comp4',
               quantity: 4,
               frequency: 1,
               source: AssemblyItemSourceType.Topaz,
-              calculationBase: CalculationBaseType.Count
+              calculationBase: CalculationBaseType.Count,
             },
           ],
         } as any)
@@ -675,7 +833,7 @@ describe('AssemblyLibrarySearchService', () => {
         name: 'assembly 1',
         items: [],
         totalItems: 0,
-        totalPages: undefined
+        totalPages: undefined,
       });
 
       expect(testRequest.request.method).toEqual('GET');
@@ -821,8 +979,16 @@ describe('AssemblyLibrarySearchService', () => {
             source: AssemblyItemSourceType.ContentListManager,
             pricing: { list: 1, uomQuantity: 0 },
             labor: {
-              value: 1, uomQuantity: 0, laborValues:
-                { laborHours: 1, labor2Hours: 2, labor3Hours: 3, necaNormal: 4, necaDifficult: 5, necaVeryDifficult: 6 }
+              value: 1,
+              uomQuantity: 0,
+              laborValues: {
+                laborHours: 1,
+                labor2Hours: 2,
+                labor3Hours: 3,
+                necaNormal: 4,
+                necaDifficult: 5,
+                necaVeryDifficult: 6,
+              },
             },
           },
         ],

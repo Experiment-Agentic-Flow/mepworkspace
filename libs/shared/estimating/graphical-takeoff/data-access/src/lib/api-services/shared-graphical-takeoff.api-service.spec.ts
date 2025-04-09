@@ -227,9 +227,12 @@ describe('SharedGraphicalTakeoffApiService', () => {
   it('selectAnnotationsByTakeoffIds should call facade', () => {
     const api = TestBed.inject(SharedGraphicalTakeoffApiService);
 
-    api.selectAnnotationsByTakeoffIds(['takeoff-id'], false);
+    api.selectAnnotationsByTakeoffIds({ takeoffIds: ['takeoff-id'], isExternal: false });
 
-    expect(sharedGraphicalTakeoffFacade.selectAnnotationsByTakeoffIds).toHaveBeenCalledWith(['takeoff-id'], false);
+    expect(sharedGraphicalTakeoffFacade.selectAnnotationsByTakeoffIds).toHaveBeenCalledWith({
+      takeoffIds: ['takeoff-id'],
+      isExternal: false,
+    });
   });
 
   it('selectAnnotationsByGroupIds should call facade', () => {
