@@ -14,7 +14,7 @@ export class ColumnFactory {
   readonly newTopazResultsFilterEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_FilterTopazResults);
 
   constructor(
-    private translocoService: TranslocoService, 
+    private translocoService: TranslocoService,
     @Inject(TRANSLOCO_SCOPE) scopes: ProviderScope[],
     private featureFlagsApi: FeatureFlagsApi,
   ) {
@@ -59,7 +59,7 @@ export class ColumnFactory {
       }),
       createColumnOptions({
         dataField: 'laborHours',
-        cellTemplate: 'mepLaborCustomTooltipCell',
+        cellTemplate: 'mepTimeFormattedTooltip',
       }),
       createColumnOptions({
         dataField: 'priceQuantity',

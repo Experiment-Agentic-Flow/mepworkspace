@@ -1,4 +1,4 @@
-<!-- 
+<!--
   THIS VIEW CONTAINS A SET OF COMMON GENERIC DX CELL TEMPLATES THAT WILL ALWAYS BE AVAILABLE TO THE MEP-GRID.
   THE PURPOSE HERE IS TO PROVIDE FORMATTING FOR COMMON CELL DATA TYPES i.e TEXT, CURRENCY, LOOKUPS.
   IT SHOULD NOT CONTAIN TEMPLATES SPECIFIC TO A PARTICULAR LIBRARY.
@@ -62,16 +62,16 @@
 </div>
 
 <div
-  *dxTemplate="let cell of 'mepLaborCustomTooltipCell'"
+  *dxTemplate="let cell of 'mepTimeFormattedTooltip'"
   [attr.data-test-row]="cell.rowIndex"
   [attr.data-test-field]="cell.column.dataField"
   [ngClass]="{
     'cell-value-manually-changed': isCellManuallyChanged(cell)
   }"
-  mepLaborCustomTooltip
-  [laborValue]="cell.value"
-  [rowData]="cell.data"
-  [laborUnitPath]="getLaborUnitPath(cell.column)"
+  mepTimeFormattedTooltip
+  [cellValue]="cell.value"
+  [gridRowData]="cell.data"
+  [unitPropertyPath]="getUnitPath(cell.column)"
 >
   {{ cell.text | translocoDecimal: { minimumFractionDigits: 3, maximumFractionDigits: 3 } }}
 </div>

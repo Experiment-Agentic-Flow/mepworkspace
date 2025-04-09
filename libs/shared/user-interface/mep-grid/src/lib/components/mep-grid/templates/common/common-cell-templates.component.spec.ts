@@ -6,7 +6,7 @@ import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { MEPExtensionMethods } from '../../extensions/extension-methods';
 import { amberCellNotificationOption, MEPCellNotificationOptions } from '../../options/mep-cell-notification-options';
-import { MEPLaborCustomTooltipDirective } from '../mep-labor-custom-toolip.directive';
+import { MEPTimeFormattedTooltipDirective  } from '../mep-time-formatted-tooltip.directive';
 import { CommonCellTemplatesComponent } from './common-cell-templates.component';
 
 validateDevExtremeLicense();
@@ -58,7 +58,7 @@ describe('CommonCellTemplatesComponent', () => {
         TranslocoLocaleModule,
       ],
       providers: [provideTranslocoLocale()],
-      declarations: [WrapperComponent, CommonCellTemplatesComponent, MEPCellNotificationDirective, MEPLaborCustomTooltipDirective],
+      declarations: [WrapperComponent, CommonCellTemplatesComponent, MEPCellNotificationDirective, MEPTimeFormattedTooltipDirective ],
     }).compileComponents();
   }));
 
@@ -500,8 +500,8 @@ describe('CommonCellTemplatesComponent', () => {
   [
     { templateName: 'precisionThreeCell', item: { labor: 1.123 }, expectedToolTip: '1.123' },
     {
-      templateName: 'mepLaborCustomTooltipCell', item: { labor: 1.123, laborQuantity: 1 },
-      expectedToolTip: '1.123 (1 utilitiesLabor.hour 7.38 utilitiesLabor.min) utilitiesLabor.per 1'
+      templateName: 'mepTimeFormattedTooltip', item: { labor: 1.123, laborQuantity: 1 },
+      expectedToolTip: '1.123 (1 converter.hour 7.38 converter.min) converter.per 1'
     }
   ].forEach((cellTemplateTestValue) => {
     describe(`${cellTemplateTestValue.templateName}`, () => {
@@ -725,7 +725,7 @@ describe('CommonCellTemplatesComponent', () => {
     });
   });
 
-  describe('getLaborUnitPath', () => {
+  describe('getUnitPath', () => {
     let component;
     beforeEach(() => {
       component = new CommonCellTemplatesComponent();
@@ -733,18 +733,18 @@ describe('CommonCellTemplatesComponent', () => {
 
     [null, undefined].forEach((value) => {
       it(`should return default path when column is ${value}`, () => {
-        expect(component.getLaborUnitPath(value)).toBe('laborQuantity');
+        expect(component.getUnitPath(value)).toBe('laborQuantity');
       });
     });
 
     it('should return default path when column has no dataField property', () => {
       const column = { someOtherProp: 'value' };
-      expect(component.getLaborUnitPath(column)).toBe('laborQuantity');
+      expect(component.getUnitPath(column)).toBe('laborQuantity');
     });
 
     it('should return default path when column dataField is not in the pathMap', () => {
       const column = { dataField: 'unknownField' };
-      expect(component.getLaborUnitPath(column)).toBe('laborQuantity');
+      expect(component.getUnitPath(column)).toBe('laborQuantity');
     });
 
     [
@@ -759,7 +759,7 @@ describe('CommonCellTemplatesComponent', () => {
     ].forEach(test => {
       it('should return mapped path for known dataFields', () => {
         const column = { dataField: test.dataField };
-        expect(component.getLaborUnitPath(column)).toBe(test.expected);
+        expect(component.getUnitPath(column)).toBe(test.expected);
       });
     });
   });

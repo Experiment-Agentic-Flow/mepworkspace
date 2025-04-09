@@ -411,7 +411,7 @@ describe('ItemLibraryGridColumnDefinition', () => {
       const column = getColumn(laborHours);
       expect(column).toEqual(
         expect.objectContaining({
-          cellTemplate: 'mepLaborCustomTooltipCell',
+          cellTemplate: 'mepTimeFormattedTooltip',
         })
       );
     });
@@ -496,11 +496,11 @@ describe('ItemLibraryGridColumnDefinition', () => {
         );
       });
 
-      it(`${testCase.column} should have mepLaborCustomTooltipCell cell template `, () => {
+      it(`${testCase.column} should have mepTimeFormattedTooltip cell template `, () => {
         const column = getColumn(testCase.column);
         expect(column).toEqual(
           expect.objectContaining({
-            cellTemplate: 'mepLaborCustomTooltipCell',
+            cellTemplate: 'mepTimeFormattedTooltip',
           })
         );
       });

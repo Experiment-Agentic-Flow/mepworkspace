@@ -66,7 +66,7 @@ describe('ColumnFactory', () => {
     },
     {
       dataField: 'laborHours',
-      cellTemplate: 'mepLaborCustomTooltipCell',
+      cellTemplate: 'mepTimeFormattedTooltip',
       caption: 'f',
     },
     {

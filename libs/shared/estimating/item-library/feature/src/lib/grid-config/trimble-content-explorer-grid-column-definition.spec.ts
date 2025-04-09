@@ -173,9 +173,9 @@ describe('TrimbleContentExplorerGridColumnDefinition', () => {
       expect(column.allowEditing).toBeTruthy();
     });
 
-    it('should have mepLaborCustomTooltipCell cell template', () => {
+    it('should have mepTimeFormattedTooltip cell template', () => {
       const column = getColumnForTest(descriptionField);
-      expect(column.cellTemplate).toEqual('mepLaborCustomTooltipCell');
+      expect(column.cellTemplate).toEqual('mepTimeFormattedTooltip');
     });
 
     it('should be number', () => {

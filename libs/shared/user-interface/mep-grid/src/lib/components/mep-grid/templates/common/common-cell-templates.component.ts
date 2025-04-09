@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, Input } from '@angular/core';
 import { MEPExtensionMethods } from '../../extensions/extension-methods';
 import { BaseCellTemplateComponent } from './base-cell-template.component';
 
-export type MEPCellTemplate = 'defaultCell' | 'precisionOneCell' | 'precisionTwoCell' | 'precisionThreeCell' | 'imageCell' | 'mepLaborCustomTooltipCell';
+export type MEPCellTemplate = 'defaultCell' | 'precisionOneCell' | 'precisionTwoCell' | 'precisionThreeCell' | 'imageCell' | 'mepTimeFormattedTooltip';
 
 @Component({
   selector: 'mep-common-cell-templates',
@@ -15,10 +15,10 @@ export class CommonCellTemplatesComponent extends BaseCellTemplateComponent {
   @Input() extensionMethods: MEPExtensionMethods;
   @Input() isGroupingApplied: boolean;
 
-  getLaborUnitPath(column: any): string {
+  getUnitPath(column: any): string {
     // Default path for most grids
     let path = 'laborQuantity';
-    // Map of column dataFields to their corresponding labor unit paths
+    // Map of column dataFields to their corresponding unit paths
     const pathMap = {
       'customLabor': 'laborQuantity',
       'laborHours': 'laborQuantity',
