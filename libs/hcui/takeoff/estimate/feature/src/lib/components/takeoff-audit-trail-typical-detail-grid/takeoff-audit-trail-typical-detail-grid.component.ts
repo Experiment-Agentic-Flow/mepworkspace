@@ -1,5 +1,5 @@
-import { Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, ViewChild } from '@angular/core';
-import { MEPGridOptions, MEPGridComponent, createExtensionMethods } from '@hcworkspace/shared/user-interface/mep-grid';
+import { Component, Input, OnChanges, OnDestroy, OnInit, SimpleChanges, TemplateRef, ViewChild, ViewContainerRef } from '@angular/core';
+import { MEPGridOptions, MEPGridComponent, createExtensionMethods, MEPGridHelperService } from '@hcworkspace/shared/user-interface/mep-grid';
 import { cloneDeep } from 'lodash';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
 import { Subject, take, takeUntil } from 'rxjs';
@@ -21,6 +21,7 @@ import { TakeoffAuditTrailTypicalDetailGridExtensionMethods } from './configurat
 })
 export class TakeoffAuditTrailTypicalDetailGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent, { static: true }) typicalDetailGrid: MEPGridComponent;
+  @ViewChild('noItemsTemplate') noItemsTemplate: TemplateRef<any>;
   @Input() data;
   @Input() estimateId;
   @Input() typicalLineItemId;
@@ -37,6 +38,8 @@ export class TakeoffAuditTrailTypicalDetailGridComponent implements OnInit, OnDe
     private estimateTakeoffFacade: EstimateTakeoffFacade,
     private takeoffAuditTrailTypicalDetailGridColumnDefinition: TakeoffAuditTrailTypicalDetailGridColumnDefinition,
     private hcuiEstimatesApi: HcuiEstimatesApi,
+    private mepGridHelperService: MEPGridHelperService,
+    private viewContainerRef: ViewContainerRef,
     ) { }
 
   ngOnInit(): void {
@@ -123,6 +126,13 @@ export class TakeoffAuditTrailTypicalDetailGridComponent implements OnInit, OnDe
     this.gridOptions.extensionMethods = createExtensionMethods(<TakeoffAuditTrailTypicalDetailGridExtensionMethods>{
       loadWbsLookUpData: this.loadWbsLookUpData,
     });
+    this.gridOptions.onContentReady = (e) => {
+      this.mepGridHelperService.replaceNoDataElement(
+        this.typicalDetailGrid.dxGrid.instance,
+        this.viewContainerRef,
+        this.noItemsTemplate
+      );
+    };
   }
 
   ngOnDestroy() {

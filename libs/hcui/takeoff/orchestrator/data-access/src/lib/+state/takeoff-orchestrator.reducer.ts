@@ -14,7 +14,7 @@ export interface TakeoffOrchestratorState {
   linkErrorInformation: { errorMessage?: string };
   deleteTakeoffInformation: { success: boolean; annotationGroupId?: string, annotationGroupIdList?: string[] };
   deleteErrorInformation: { errorMessage?: string };
-  updateScaleInformation: { success: boolean };
+  updateScaleInformation: { success: boolean, drawingId?: string };
 }
 
 export interface TakeoffOrchestratorPartialState {
@@ -84,9 +84,9 @@ export const takeoffOrchestratorReducer = createReducer(
     deleteTakeoffInformation: undefined,
     deleteErrorInformation: undefined,
   })),
-  on(TakeoffOrchestratorActions.updateScaleSuccess, (state) => ({
+  on(TakeoffOrchestratorActions.updateScaleSuccess, (state, action) => ({
     ...state,
-    updateScaleInformation: { success: true },
+    updateScaleInformation: { success: true, drawingId: action.drawingId },
   })),
   on(TakeoffOrchestratorActions.updateScaleCompleted, (state) => ({
     ...state,
