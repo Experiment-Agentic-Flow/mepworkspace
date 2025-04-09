@@ -150,6 +150,11 @@ export const addToRun = createAction(
   props<{ updateTakeoffInformation: UpdateTakeoffSagaRequest }>()
 );
 
+export const addToRunFailed = createAction(
+  '[TakeoffOrchestrator] Add to run failed',
+  props<{ errorMessage: string }>()
+);
+
 const takeoffOrchestratorActions = union({
   takeoffOrchestratorConnected,
   takeoffOrchestratorDisconnected,
@@ -172,7 +177,8 @@ const takeoffOrchestratorActions = union({
   updateScaleFailure,
   updateScaleCompleted,
   updateTakeoff,
-  addToRun
+  addToRun,
+  addToRunFailed
 });
 
 export type TakeoffOrchestratorActions = typeof takeoffOrchestratorActions;

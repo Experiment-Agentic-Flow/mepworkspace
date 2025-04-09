@@ -8,7 +8,7 @@ import {
   SplitWindowDrawingFacade,
 } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { AnnotationGroup, AnnotationGroupType, SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroup, AnnotationGroupType, SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -757,6 +757,7 @@ describe('SplitWindowDrawingComponent', () => {
 
     describe('when there is more than 1 group to create', () => {
       it('should update line items for linked annotations groups and should persist any unlinked annotations', () => {
+        const actionType = ActionType.addToRun;
         const linkedAnnotationGroupToCreate = {
           id: 'annotationGroup1Id',
           estimateId: 'estimate1Id',
@@ -784,6 +785,7 @@ describe('SplitWindowDrawingComponent', () => {
           groupsToUpdate: [linkedAnnotationGroupToUpdate, unlinkedAnnotationGroupToUpdate],
           groupIdsToDelete: [],
           takeoffIdsToDelete: [],
+          actionType: actionType,
         } as AnnotationGroupPersistenceData;
 
         const quantities1 = { countedCount: 1, countedLength: 2 } as Quantities;
@@ -814,6 +816,7 @@ describe('SplitWindowDrawingComponent', () => {
             countedCount: quantities1.countedCount,
             countedLength: quantities1.countedLength,
           },
+          actionType
         ]);
         expect(calls[1]).toEqual([
           [],
@@ -822,9 +825,11 @@ describe('SplitWindowDrawingComponent', () => {
             countedCount: quantities2.countedCount,
             countedLength: quantities2.countedLength,
           },
+          actionType
         ]);
         expect(annotationsApi.persistGroups).toHaveBeenCalledTimes(1);
         expect(annotationsApi.persistGroups).toHaveBeenCalledWith({
+          actionType,
           groupsToCreate: [unlinkedAnnotationGroupToCreate],
           groupsToUpdate: [unlinkedAnnotationGroupToUpdate],
           groupIdsToDelete: [],

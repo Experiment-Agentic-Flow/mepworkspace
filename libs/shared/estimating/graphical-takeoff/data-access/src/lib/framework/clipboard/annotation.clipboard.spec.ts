@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
+  ActionType,
   AnnotationGroupType,
   AnnotationType,
   ObjectConnectionIds,
@@ -684,7 +685,11 @@ describe('AnnotationClipboard', () => {
       expect(decoration.bindObjectDecorations).toHaveBeenCalled();
       expect(fabricCanvasMock.fire).toHaveBeenCalled();
       expect(fabricCanvasMock.setActiveObject).toHaveBeenCalled();
-      expect(dataSerializer.saveObjects).toHaveBeenCalled();
+
+      expect(dataSerializer.saveObjects).toHaveBeenCalledWith(expect.anything(), {
+        isNew: true,
+        actionType: ActionType.paste,
+      });
     });
 
     it('should set coords for originX === "left" and originY === "top"', () => {
