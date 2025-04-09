@@ -31,7 +31,14 @@ $maxMobileWidthResolution: 767px;
 }
 
 @mixin landscape-small {
-  @media only screen and (orientation: landscape), only screen and (max-width: $maxMobileWidthResolution) {
+  @media only screen and (orientation: landscape),only screen and (max-width: $maxMobileWidthResolution) {
+    @content;
+  }
+}
+
+//it ensures that landscape mode is properly applied on tablet devices during browser testing. We plan to test on an actual device to determine its necessity
+@mixin landscape-tablet {
+  @media (orientation: landscape) and (min-height: $maxMobileWidthResolution) {
     @content;
   }
 }
@@ -80,6 +87,9 @@ $maxMobileWidthResolution: 767px;
   &.extend-footer {
     @include landscape-small {
       height: 160px;
+    }
+    @include landscape-tablet {
+      height: 104px;
     }
   }
 
