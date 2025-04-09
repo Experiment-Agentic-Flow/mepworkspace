@@ -7,14 +7,15 @@ import { environment } from '../../environments/environment';
 import { SharedEstimatingGraphicalTakeoffMainFeatureStateService } from './shared-estimating-graphical-takeoff-main-feature-state.service';
 import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
 
 describe('SharedEstimatingGraphicalTakeoffMainFeatureStateService', () => {
-  let sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService;
+  let sharedGraphicalTakeoffSettingsFacade: SharedGraphicalTakeoffSettingsFacade;
   let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(() => {
-    sharedGraphicalTakeoffSettingsStateService = MockService(SharedGraphicalTakeoffSettingsStateService, {
-      userSettings$: of({
+    sharedGraphicalTakeoffSettingsFacade = MockService(SharedGraphicalTakeoffSettingsFacade, {
+      graphicalTakeoffSettings$: of({
         canvasSettings: {
           canvasWidth: 100,
           canvasHeight: 100,
@@ -38,8 +39,8 @@ describe('SharedEstimatingGraphicalTakeoffMainFeatureStateService', () => {
       ],
       providers: [
         {
-          provide: SharedGraphicalTakeoffSettingsStateService,
-          useValue: sharedGraphicalTakeoffSettingsStateService,
+          provide: SharedGraphicalTakeoffSettingsFacade,
+          useValue: sharedGraphicalTakeoffSettingsFacade,
         },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
       ],
@@ -51,7 +52,7 @@ describe('SharedEstimatingGraphicalTakeoffMainFeatureStateService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('Should get canvas settings from the sharedGraphicalTakeoffSettingsStateService', () => {
+  it('Should get canvas settings from the sharedGraphicalTakeoffSettingsFacade', () => {
     const service = TestBed.inject(SharedEstimatingGraphicalTakeoffMainFeatureStateService);
     const emits = [];
 

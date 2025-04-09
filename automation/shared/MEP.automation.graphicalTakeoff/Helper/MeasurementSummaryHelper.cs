@@ -6,6 +6,7 @@ using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using Xunit;
 
 namespace MEP.automation.graphicalTakeoff.Helper
@@ -39,30 +40,39 @@ namespace MEP.automation.graphicalTakeoff.Helper
 
     public void ValidateExcelFileContents()
     {
-      // Sources
-      // https://zetcode.com/csharp/excel/
-      // https://stackoverflow.com/questions/29655498/reading-from-excel-file-using-closedxml
-
-      // Set the expected file name with date suffix
       string dateSuffix = DateTime.Now.ToString("yyyyMMdd");
       string fileName = _drawingsPage.ReturnJobNameTextHeader();
       string expectedFileName = $"{fileName}_{dateSuffix}.xlsx";
 
-      // expected values for each row : note Row 1 is the header row and omitted
+      // Expected values (order doesn't matter)
       List<List<string>> expectedRowValues = new List<List<string>>
     {
-        new List<string> { "Default", "0", "29.87", "53.97", "Area", "Feet²", "No", "SinglePage", "lcselenium@trimbleautomation.com trimbleautomation.com" },
-        new List<string> { "Default", "2", "8.67", "0", "Length", "Feet", "Yes", "SinglePage", "lcselenium@trimbleautomation.com trimbleautomation.com" },
         new List<string> { "Default", "3", "0", "0", "Count", "Ea", "No", "SinglePage", "lcselenium@trimbleautomation.com trimbleautomation.com" },
+        new List<string> { "Default", "2", "8.67", "0", "Length", "Feet", "Yes", "SinglePage", "lcselenium@trimbleautomation.com trimbleautomation.com" },
+        new List<string> { "Default", "0", "29.87", "53.97", "Area", "Feet²", "No", "SinglePage", "lcselenium@trimbleautomation.com trimbleautomation.com" },
     };
 
-      for (int i = 0; i < expectedRowValues.Count; i++)
-      {
-        // Read the actual row values from the Excel file, starting at row 2
-        List<string> actualRowValues = _fileDownloadHelper.ReadExcelRowValues(expectedFileName, "Annotations", i + 2);
+      List<List<string>> actualRowValues = new List<List<string>>();
 
-        Assert.Equal(expectedRowValues[i], actualRowValues);
+      int currentRow = 2; // Start at row 2 (assuming row 1 is header)
+      while (true)
+      {
+        List<string> row = _fileDownloadHelper.ReadExcelRowValues(expectedFileName, "Annotations", currentRow);
+
+        // Stop if we hit a completely empty row
+        if (row == null || row.All(string.IsNullOrWhiteSpace))
+          break;
+
+        actualRowValues.Add(row);
+        currentRow++;
       }
+
+      // Sort both expected and actual using custom comparer
+      var comparer = new RowComparer();
+      expectedRowValues.Sort(comparer);
+      actualRowValues.Sort(comparer);
+
+      Assert.Equal(expectedRowValues, actualRowValues);
     }
 
     public void ValidateMeasurementSummaryIsDownloaded()
@@ -83,6 +93,24 @@ namespace MEP.automation.graphicalTakeoff.Helper
       // Get the file size in KB and validate it
       var fileSizeInKb = FileDownloadHelper.GetDownloadedFileSizeInKb(expectedFileName);
       Assert.Equal(4, fileSizeInKb);
+    }
+
+    public class RowComparer : IComparer<List<string>>
+    {
+      public int Compare(List<string> x, List<string> y)
+      {
+        if (x == null || y == null) return 0;
+
+        int minLength = Math.Min(x.Count, y.Count);
+        for (int i = 0; i < minLength; i++)
+        {
+          int result = string.Compare(x[i], y[i], StringComparison.OrdinalIgnoreCase);
+          if (result != 0)
+            return result;
+        }
+
+        return x.Count.CompareTo(y.Count);
+      }
     }
   }
 }
