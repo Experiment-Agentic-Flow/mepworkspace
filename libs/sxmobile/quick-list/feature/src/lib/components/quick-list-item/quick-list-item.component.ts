@@ -79,9 +79,9 @@ export class QuickListItemComponent implements AfterViewChecked, OnDestroy {
         customType: CustomToastTypesEnum.CustomError,
         showCloseButton: true,
       });
-    } else {
-      this.quickListFacade.changeProductQuantity(this.selectedProject?.id, this.productItem.id, quantity);
     }
+
+    this.quickListFacade.changeProductQuantity(this.selectedProject?.id, this.productItem.id, quantity);
   }
 
   removeFromQuickList() {
