@@ -341,15 +341,7 @@ export const updateAnnotationProperties = createAction(
   (payload: AnnotationPropertiesToUpdate) => ({ payload })
 );
 
-export const pinAnnotationDetailsPanel = createAction(
-  '[Annotations] Change annotation details panel pinned state',
-  (isAnnotationDetailsPanelPinned: boolean) => ({ isAnnotationDetailsPanelPinned })
-);
-
-export const toggleAnnotationDetailsPanel = createAction(
-  '[Annotations] Toggle annotation details panel',
-  (showAnnotationDetailsPanel: boolean) => ({ showAnnotationDetailsPanel })
-);
+export const toggleAnnotationDetailsPanel = createAction('[Annotations] Toggle Annotation Details Panel');
 
 export const toggleEstimatingFilters = createAction(
   '[Annotations] Toggle estimation filters',
@@ -523,8 +515,6 @@ const allAnnotationActions = union({
   updateAnnotationStyles,
   updateAnnotationStylesSuccess,
   updateAnnotationStylesFailure,
-  pinAnnotationDetailsPanel,
-  toggleAnnotationDetailsPanel,
   updateLinkedViewAnnotationSuccess,
   updateLinkedViewAnnotation,
   updateLinkedViewAnnotationError,

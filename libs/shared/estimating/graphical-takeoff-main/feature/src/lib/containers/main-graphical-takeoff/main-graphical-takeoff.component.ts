@@ -86,7 +86,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   @Input() customAnnotationPropertiesPanel: TemplateRef<any>;
   @Input() hasBottomPanel: boolean;
-  @Input() isAnnotationPropertiesVisible: boolean = true;
   @Input() takeoffIdToSelect: BehaviorSubject<string>;
 
   @Output() activateDrawingCompareMode = new EventEmitter<void>();
@@ -127,7 +126,6 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
         };
       })
     );
-  readonly isAnnotationPropertiesOpen$ = this.annotationsFacade.isAnnotationDetailsPanelOpen$;
 
   readonly filteredAnnotationGroups$ = combineLatest([
     this.sharedGraphicalTakeoffApi.areAnnotationsHidden$,

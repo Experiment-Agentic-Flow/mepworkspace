@@ -70,7 +70,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isSpinnerVisible$ = this.isSpinnerVisible.asObservable();
   selectedItemIdFromAuditTrail$: BehaviorSubject<string> = new BehaviorSubject(undefined);
   annotationGroups: AnnotationGroup[];
-  isAnnotationDetailsPanelOpen = true;
   estimateLineItem: EstimateLineItem;
   userId: string;
   username: string;
@@ -571,7 +570,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   onAnnotationLinkCancelled(): void {
     this.canvasManager.setAllObjectsSelectionBehavior();
     this.drawingSnackbarService.toggleAnnotationLink(false);
-    this.isAnnotationDetailsPanelOpen = true;
 
     this.openAndEnableBottomPanel();
   }
@@ -702,7 +700,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         } else {
           this.openAndEnableBottomPanel();
         }
-        this.isAnnotationDetailsPanelOpen = !isTakeoffInProgress;
 
         this.drawingSnackbarService.toggleAnnotationLink(isLinkingInProgress);
       });

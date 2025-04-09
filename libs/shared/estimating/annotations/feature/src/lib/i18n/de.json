@@ -83,6 +83,7 @@
   },
   "sidebar": {
     "annotationDetails": "Details zur Kommentierung",
+    "autoOpen": "[Auto-open]",
     "apply": "Anwenden",
     "close": "Schliessen",
     "fill-label": "Füllung",

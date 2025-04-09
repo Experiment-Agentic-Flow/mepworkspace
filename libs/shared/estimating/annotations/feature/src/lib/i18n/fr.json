@@ -84,6 +84,7 @@
   },
   "sidebar": {
     "annotationDetails": "Détails de l'annotation",
+    "autoOpen": "Ouverture automatique",
     "apply": "Appliquer",
     "close": "Fermer",
     "fill-label": "Remplissage",
