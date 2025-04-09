@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, computed, effect } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { AutocountFacade, SharedAutocountDataAccessModule } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
@@ -13,7 +13,7 @@ import { AutocountImageService } from '../../application-services/autocount-imag
 @Component({
   selector: 'mep-ai-symbol-request',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, TranslocoDirective, SharedAutocountDataAccessModule, NgSelectModule],
+  imports: [CommonModule, ReactiveFormsModule, TranslocoDirective, NgSelectModule],
   templateUrl: './ai-symbol-request.component.html',
   styleUrl: './ai-symbol-request.component.scss',
 })
