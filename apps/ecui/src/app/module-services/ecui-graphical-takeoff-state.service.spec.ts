@@ -58,7 +58,7 @@ describe('GraphicalTakeoffStateService', () => {
   });
 
   it('selectedEstimateItem$ should return selected estimate item from estimate items store', () => {
-    const estimateItem = { id: '1' } as EstimateItem;
+    const estimateItem = { id: '1' } as EstimateItemModel;
     const estimateItemFacade = TestBed.inject(EstimateItemsFacade);
     spyOnProperty(estimateItemFacade, 'selectedEstimateItem$').and.returnValue(of(estimateItem));
     const service: EcuiGraphicalTakeoffStateService = TestBed.inject(EcuiGraphicalTakeoffStateService);
@@ -70,7 +70,7 @@ describe('GraphicalTakeoffStateService', () => {
   });
 
   it('should select estimate item', () => {
-    const estimateItem = { id: '1' } as EstimateItem;
+    const estimateItem = { id: '1' } as EstimateItemModel;
     const estimateItemsFacade = TestBed.inject(EstimateItemsFacade);
     spyOn(estimateItemsFacade, 'selectEstimateItem');
     const service: EcuiGraphicalTakeoffStateService = TestBed.inject(EcuiGraphicalTakeoffStateService);
