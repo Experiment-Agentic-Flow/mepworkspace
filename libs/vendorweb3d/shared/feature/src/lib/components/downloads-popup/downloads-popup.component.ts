@@ -246,6 +246,10 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
     });
   }
 
+  openReportFittingIssuesPopup(selectedFileId: string | undefined): void {
+    console.log(selectedFileId)
+  }
+
   private initializeDownloadProcess(): void {
     this.fileDownloadService.downloadFilesInit.next({
       screenType: DownloadScreenType.DownloadPopup,
