@@ -584,6 +584,19 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
         }
       });
 
+      this.takeoffOrchestratorFacade.updateScaleInformation$.pipe(
+        withLatestFrom(this.estimateTakeoffFacade.auditTrailExpandedRowDetails$),
+        takeUntil(this.unsubscribe$))
+        .subscribe(([result,auditTrailExpandedRowDetails]) => {
+          if (result?.success) {
+            auditTrailExpandedRowDetails.forEach((item) => {
+              if (item.lineItems.some((lineItem) => lineItem.drawingId === result.drawingId)) {
+                  this.estimateTakeoffFacade.auditTrailRowUpdated(item.lineItemId);
+              }
+            });       
+          }
+        });
+
     this.gridOptions.dataSource = this.dataSource;
 
     combineLatest([this.stateService.wbsNodes$, this.stateService.estimateWbsTrees$])

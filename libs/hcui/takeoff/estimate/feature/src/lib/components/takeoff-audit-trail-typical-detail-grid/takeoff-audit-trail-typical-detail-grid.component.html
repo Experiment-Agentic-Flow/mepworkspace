@@ -2,3 +2,14 @@
     <mep-grid  [isLoadPanelDisabled]="false" [gridOptions]="gridOptions">
     </mep-grid>
 </div>
+
+<ng-template #noItemsTemplate>
+    <div class="nodatatext-content">
+        <span>
+            Typical Empty
+          <!-- {{ t('auditTrailEmpty') }} -->
+        </span>
+        <p [innerHtml]="'estimateTakeoffFeature.grid.noItemsDescription' | transloco">
+        </p>
+      </div>
+  </ng-template>
