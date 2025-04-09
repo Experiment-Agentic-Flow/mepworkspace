@@ -107,26 +107,33 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   }
 
   onCanvasSettingsChanged(event) {
-    this.userSettingsApi.updateUserSettings('canvasSettings', event.value?.canvasSettings);
+    this.updateUserSettings('canvasSettings', event.value?.canvasSettings);
   }
 
   onMaximumZoomLevelChanged(value: number) {
-    this.userSettingsApi.updateUserSettings('canvasSettings', {
+    this.updateUserSettings('canvasSettings', {
       ...this.canvasSettingsData,
       maxZoomLevel: value,
     });
   }
 
   onPolarSettingsChanged(event) {
-    this.userSettingsApi.updateUserSettings('canvasSettings.polarSettings', event.value?.polarSettings);
+    this.updateUserSettings('canvasSettings.polarSettings', event.value?.polarSettings);
   }
 
   onPerformanceSettingsChanged(event) {
-    this.userSettingsApi.updateUserSettings('performanceSettings', event.value?.performanceSettings);
+    this.updateUserSettings('performanceSettings', event.value?.performanceSettings);
   }
 
   onSaveKeyboardShortcuts({ keyboardShortcuts }) {
-    this.userSettingsApi.updateUserSettings('keyboardShortcuts', keyboardShortcuts);
+    this.updateUserSettings('keyboardShortcuts', keyboardShortcuts);
+  }
+
+  private updateUserSettings(propertyKey: string, propertyValue: any) {
+    this.userSettingsApi.updateUserSettings(propertyKey, propertyValue, {
+      success: 'settings.canvasSettings.saveUserAppSettingsSuccess',
+      error: 'settings.canvasSettings.updateUserAppSettingsError',
+    });
   }
 
   onSelectSetting(event: any) {

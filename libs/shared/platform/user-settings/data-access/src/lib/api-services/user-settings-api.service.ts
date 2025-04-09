@@ -1,15 +1,20 @@
 import { Injectable } from '@angular/core';
-import { Store } from '@ngrx/store';
 import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
-import * as sharedSettingsActions from '../+state/user-settings.actions';
-
+import { SharedUserSettingsFacade } from '../+state/user-settings.facade';
 
 @Injectable({
   providedIn: 'root',
 })
 export class UserSettingsApiService implements UserSettingsApi {
-  constructor(private store: Store) {}
-  updateUserSettings(propertyPath: string, payload: any) {
-    this.store.dispatch(sharedSettingsActions.UpdateUserSettings({ propertyPath, payload }));
+  constructor(private sharedUserSettingsFacade: SharedUserSettingsFacade) {}
+
+  readonly userSettings = this.sharedUserSettingsFacade.userSettings;
+
+  updateUserSettings(
+    propertyKey: string,
+    propertyValue: any,
+    toastTranslationKeys?: { success?: string; error?: string }
+  ) {
+    this.sharedUserSettingsFacade.updateUserSettings(propertyKey, propertyValue, toastTranslationKeys);
   }
 }

@@ -1,3 +1,11 @@
+import { Signal } from '@angular/core';
+
 export abstract class UserSettingsApi {
-  abstract updateUserSettings(propertyPath: string, payload: any): void;
+  abstract readonly userSettings: Signal<Record<string, any>>;
+
+  abstract updateUserSettings(
+    propertyKey: string,
+    propertyValue: any,
+    toastTranslationKeys?: { success?: string; error?: string }
+  ): void;
 }
