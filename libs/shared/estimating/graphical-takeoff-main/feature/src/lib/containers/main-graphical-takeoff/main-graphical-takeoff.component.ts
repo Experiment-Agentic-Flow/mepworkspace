@@ -6,6 +6,7 @@ import {
   OnDestroy,
   OnInit,
   Output,
+  Signal,
   TemplateRef,
   ViewChild,
   computed,
@@ -671,23 +672,13 @@ export class MainGraphicalTakeoffComponent implements OnInit, OnDestroy {
   //canvas toolbar related
   //Emits when the scale is changed on the canvas-toolbar.
   onScaleChanged = (scaleData) => {
-    this.drawingsApi.setScaleOnDrawing(scaleData.newScale, this.activeDrawing);
-    if (
-      scaleData.newScale?.scaleType !== ScaleType.NoScale &&
-      scaleData.previousScale?.scaleType !== ScaleType.NoScale
-    ) {
-      const scaleMultiplier = this.calculateScaleMultiplierRatio(scaleData.newScale, scaleData.previousScale);
-      this.updateAnnotationsForScaleChange(this.activeDrawing?.id, scaleMultiplier);
-    }
-    this.isScaleSet = true;
-  };
-
-  updateAnnotationsForScaleChange(drawingId, scaleMultiplier) {
+    const scaleMultiplier = this.calculateScaleMultiplierRatio(scaleData.newScale, scaleData.previousScale);
     if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity) {
       this.scaleMultiplier = scaleMultiplier;
-      this.annotationsFacade.updateAnnotationsScale(drawingId, scaleMultiplier);
     }
-  }
+    this.drawingsApi.requestScaleChange(scaleData.newScale, this.activeDrawing, scaleMultiplier);
+    this.isScaleSet = true;
+  };
 
   calculateScaleMultiplierRatio = (newScale: Scale, oldScale: Scale) =>
     this.getScaleMultiplier(newScale) / this.getScaleMultiplier(oldScale);
