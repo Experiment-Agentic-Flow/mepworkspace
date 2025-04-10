@@ -285,6 +285,70 @@ describe('QuantityTakeoffManagerEffects', () => {
       expect(emits[0]).toEqual(QuantityTakeoffAction.setDrawingSelected({ drawingSelected: true }));
     });
   });
+  describe('loadPsetDefinitions$', () => {
+    it('should dispatch loadPsetDefinitionsSuccess with pset definitions when service call succeeds', () => {
+      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
+      const emits = [];
+      const connectFileIds = ['file1', 'file2'];
+      const mockPsetDefinitions = [
+        { id: 'pset1', name: 'PSet 1' },
+        { id: 'pset2', name: 'PSet 2' }
+      ];
+      
+      const service = TestBed.inject(QuantityTakeoffService);
+      jest.spyOn(service, 'getPsetDefinitions').mockReturnValue(of(mockPsetDefinitions));
+      
+      effect.loadPsetDefinitions$.subscribe(action => emits.push(action));
+      actions$.next(QuantityTakeoffAction.loadPsetDefinitions({ connectFileIds }));
+      
+      expect(service.getPsetDefinitions).toHaveBeenCalledWith(connectFileIds);
+      expect(emits[0]).toEqual(
+        QuantityTakeoffAction.loadPsetDefinitionsSuccess({ 
+          psetDefinitions: mockPsetDefinitions 
+        })
+      );
+    });
+    
+    it('should dispatch loadPsetDefinitionsFailure when service call fails', () => {
+      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
+      const emits = [];
+      const connectFileIds = ['file1', 'file2'];
+      const mockError = new Error('Failed to load PSet definitions');
+      
+      const service = TestBed.inject(QuantityTakeoffService);
+      jest.spyOn(service, 'getPsetDefinitions').mockReturnValue(throwError(mockError));
+      
+      effect.loadPsetDefinitions$.subscribe(action => emits.push(action));
+      actions$.next(QuantityTakeoffAction.loadPsetDefinitions({ connectFileIds }));
+      
+      expect(service.getPsetDefinitions).toHaveBeenCalledWith(connectFileIds);
+      expect(emits[0]).toEqual(
+        QuantityTakeoffAction.loadPsetDefinitionsFailure({ error: mockError })
+      );
+    });
+    
+    it('should be observable that emits success action', () => {
+      const effect = TestBed.inject(QuantityTakeoffManagerEffects);
+      const connectFileIds = ['file1', 'file2'];
+      const mockPsetDefinitions = [
+        { id: 'pset1', name: 'PSet 1' },
+        { id: 'pset2', name: 'PSet 2' }
+      ];
+      
+      const service = TestBed.inject(QuantityTakeoffService);
+      jest.spyOn(service, 'getPsetDefinitions').mockReturnValue(of(mockPsetDefinitions));
+      
+      actions$.next(QuantityTakeoffAction.loadPsetDefinitions({ connectFileIds }));
+      
+      expect(effect.loadPsetDefinitions$).toBeObservable(
+        hot('a', {
+          a: QuantityTakeoffAction.loadPsetDefinitionsSuccess({ 
+            psetDefinitions: mockPsetDefinitions 
+          })
+        })
+      );
+    });
+  });
 
   afterAll(() => {
     TestBed.resetTestingModule();

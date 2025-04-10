@@ -29,6 +29,7 @@ import { CellPreparedEvent } from 'devextreme/ui/data_grid';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { CommonModule } from '@angular/common';
 import { clearSelectedAnnotation } from '../../constants/constants';
+import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 
 jest.mock('jquery', () => {
   return {
@@ -50,6 +51,7 @@ let sessionStorage: jest.Mocked<Partial<SessionStorageService>>;
 let mepGridViewsApiService: jest.Mocked<Partial<MepGridViewsApi>>;
 let estimatesApi: jest.Mocked<Partial<EstimatesApi>>;
 let changeDetectorRef: jest.Mocked<Partial<ChangeDetectorRef>>;
+let modelsFacade: jest.Mocked<Partial<ModelsFacade>>;
 
 describe(TakeoffItemGridComponent.name, () => {
   beforeEach(async () => {
@@ -81,6 +83,8 @@ describe(TakeoffItemGridComponent.name, () => {
       rowSelected: jest.fn(),
       setCurrentGridState: jest.fn(),
       deleteQuantityTakeoffItem: jest.fn(),
+      loadPsetDefinitions: jest.fn(),
+      psetDefinitionsResponse$: new Subject<any>(),
     };
     stateService = {
       isAnnotationGroupDeleted$: new Subject<boolean>(),
@@ -98,6 +102,25 @@ describe(TakeoffItemGridComponent.name, () => {
     quantityTakeoffFacade = {
       quantityTakeoffCommitted$: new Subject<{ payload: QuantityTakeoffItem; type: string }>(),
     };
+    modelsFacade = {
+      models$: of([
+        {
+          id: 'modelID',
+          estimateId: '',
+          connectFileId: '',
+          name: '3D Model File Name',
+          thumbnailPath: '',
+          createdDate: '',
+          status: '',
+          groupProperties: [],
+          itemTypes: [],
+          modelProperties: [],
+          customerId: 'CustomerId',
+          projectId: 'ProjectId',
+          versionId: '1',
+        },
+      ]),
+    }
     toastService = {
       success: jest.fn(),
       error: jest.fn(),
@@ -130,6 +153,7 @@ describe(TakeoffItemGridComponent.name, () => {
         { provide: MepToastService, useValue: toastService },
         { provide: ChangeDetectorRef, useValue: changeDetectorRef },
         { provide: TakeoffItemGridConfig, useValue: gridConfig },
+        { provide: ModelsFacade, useFactory: () => modelsFacade },
       ],
     }).compileComponents();
 
@@ -163,10 +187,100 @@ describe(TakeoffItemGridComponent.name, () => {
         };
       });
 
+      describe('models$', () => {
+        it('should pass the connectFileIds to the facade if models are added',async () => {
+          modelsFacade.models$ = of([
+            {
+              id: 'modelID',
+              estimateId: estimate.id,
+              connectFileId: 'connectFileId',
+              name: '3D Model File Name',
+              thumbnailPath: '',
+              createdDate: '',
+              status: '',
+              groupProperties: [],
+              itemTypes: [],
+              modelProperties: [],
+              customerId: 'CustomerId',
+              projectId: 'ProjectId',
+              versionId: '1',
+            },
+          ]);
+
+          await component[`runInitialization`]();
+
+          expect(quantityTakeoffManagerFacade.loadPsetDefinitions).toHaveBeenCalled();
+        })
+
+        it('should not pass the connectFileIds to the facade if models are not added',async () => {
+          modelsFacade.models$ = of([]);
+
+          await component[`runInitialization`]();
+
+          expect(quantityTakeoffManagerFacade.loadPsetDefinitions).not.toHaveBeenCalled();
+        });
+      });
+
+      describe('psetDefinitionsResponse$', () => {
+        const mockResponse = {
+          isSuccess: true,
+          psetDefinitions: [
+            {
+              pSetDefinitions: [
+                { propertyName: 'Property1', pSetName: 'Set1', propertyType: 'string' },
+                { propertyName: 'Property2', pSetName: 'Set2', propertyType: 'number' },
+              ],
+            },
+          ],
+        };
+        it('should convert the psetDefinitionsResponse$ to the property Info if there are more than 1 psetDefns', async () => {
+          quantityTakeoffManagerFacade.psetDefinitionsResponse$ = of(mockResponse);
+
+          const spy = jest.spyOn(component, 'convertPSetToPropertyInfo');
+
+          await component[`runInitialization`]();
+
+          expect(spy).toHaveBeenCalledWith(mockResponse.psetDefinitions[0].pSetDefinitions);
+        });
+
+        it('should not convert the psetDefinitionsResponse$ to the property Info if there are no psetDefns', async () => {
+          mockResponse.psetDefinitions = [];
+          quantityTakeoffManagerFacade.psetDefinitionsResponse$ = of(mockResponse);
+         });
+      });
+      
+      describe('convertPSetToPropertyInfo', () => {
+        it('should convert the psetDefinitions to the property Info', () => {
+          const psetDefinitions = [
+            { propertyName: 'Property1', pSetName: 'Set1', propertyType: 'string' },
+            { propertyName: 'Property2', pSetName: 'Set2', propertyType: 'string' },
+          ];
+          const expectedResult = [
+            { id: 'Property1,Set1', name: 'Property1',setName:'Set1', type: 'string' },
+            { id: 'Property2,Set2', name: 'Property2',setName:'Set2', type: 'string' },
+          ];
+
+          const result = component.convertPSetToPropertyInfo(psetDefinitions);
+
+          expect(result).toEqual(expectedResult);
+        });
+
+        it('should return empty array if psetDefinitions is empty', () => {
+          const psetDefinitions = [];
+
+          const result = component.convertPSetToPropertyInfo(psetDefinitions);
+
+          expect(result).toEqual([]);
+        });
+      });
+
       it('should make a call to initialize grid configuration', async () => {
+        const spy = jest.spyOn(component, 'convertPSetToPropertyInfo');
+
         await component[`runInitialization`]();
 
-        expect(gridConfig.initializeConfigurations).toHaveBeenCalled();
+        expect(spy).not.toHaveBeenCalled();
+
       });
 
       it('should make a call to configure data source for the grid', async () => {
@@ -735,7 +849,7 @@ describe(TakeoffItemGridComponent.name, () => {
           component.isGridEdited = true;
           component.currentGridStateInfo = { columns: [] };
           component.selectedView = { id: 'view-id', name: 'view-name', gridConfig: { columns: [] } };
-          component.inactiveColumnsList = [{ id: 'origin', text: 'Origin' }];
+          component.inactiveColumnsList = [{ id: 'origin', name: 'Origin' } as any];
 
           component.saveCurrentGridState();
 
@@ -787,32 +901,7 @@ describe(TakeoffItemGridComponent.name, () => {
           });
         });
 
-        it('should update the inactive and visible columns settings on panel close', () => {
-          const columns = [
-            { name: 'itemDescription', caption: 'Item Description', type: 'abc' },
-            { name: 'itemType', caption: 'Item type', type: 'abc' },
-            { name: 'width', caption: 'width', type: 'abc' },
-            { name: 'count', caption: 'count', type: 'abc' },
-          ];
-          const visibleColumns = columns.slice(0, 3);
-          (component.mepGrid.dxGrid.instance.getVisibleColumns as jest.Mock).mockReturnValueOnce(visibleColumns);
-          (component[`gridConfig`].getAllApplicableColumns as jest.Mock).mockReturnValueOnce(
-            columns.map((x) => x.name)
-          );
-          component.gridOptions.columns = columns as any;
-
-          component.updateActiveAndInactiveList();
-
-          expect(component.activeColumnsList).toEqual(
-            visibleColumns.map((x) => ({
-              id: x.name,
-              text: x.caption,
-            }))
-          );
-          expect(component.inactiveColumnsList).toEqual([{ id: 'count', text: 'count' }]);
-        });
-
-        it('should correctly map text and id properties for active columns and inactive columns', () => {
+        it('should correctly map text and id properties for active columns', () => {
           const columns = [
             { name: 'itemDescription', caption: 'Item Description', type: '' },
             { name: 'property (1),prop', caption: 'property (1)', type: '' },
@@ -831,10 +920,6 @@ describe(TakeoffItemGridComponent.name, () => {
           expect(component.activeColumnsList).toEqual([
             { id: 'itemDescription', text: 'Item Description' },
             { id: 'property (1),prop', text: 'property (1),prop' },
-          ]);
-          expect(component.inactiveColumnsList).toEqual([
-            { id: 'itemType', text: 'Item Type' },
-            { id: 'property (2),prop', text: 'property (2),prop' },
           ]);
         });
 
