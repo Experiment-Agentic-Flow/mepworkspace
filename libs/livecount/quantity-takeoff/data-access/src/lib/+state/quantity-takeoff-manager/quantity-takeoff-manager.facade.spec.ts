@@ -1,7 +1,7 @@
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { ReplaySubject } from 'rxjs';
+import { ReplaySubject, take, toArray } from 'rxjs';
 import * as QuantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import { QuantityTakeoffManagerFacade } from './quantity-takeoff-manager.facade';
 import * as QuantityTakeoffManagerSelector from './quantity-takeoff-manager.selectors';
@@ -162,6 +162,87 @@ describe('QuantityTakeoffManagerFacade', () => {
       subject.clearDrawingSelection();
 
       expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.clearDrawingSelected());
+    });
+  });
+
+  describe('psetDefinitionsResponse$', () => {
+    it('should emit success response when loadPsetDefinitionsSuccess action is dispatched', (done) => {
+      const mockPsetDefinitions = [
+        { id: '1', name: 'Definition 1' },
+        { id: '2', name: 'Definition 2' }
+      ];
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.psetDefinitionsResponse$.pipe(take(1)).subscribe(response => {
+        expect(response).toEqual({
+          isSuccess: true,
+          psetDefinitions: mockPsetDefinitions
+        });
+        done();
+      });
+
+      actions$.next(QuantityTakeoffManagerAction.loadPsetDefinitionsSuccess({ 
+        psetDefinitions: mockPsetDefinitions 
+      }));
+    });
+
+    it('should emit failure response when loadPsetDefinitionsFailure action is dispatched', (done) => {
+      const error = new Error('Failed to load pset definitions');
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.psetDefinitionsResponse$.pipe(take(1)).subscribe(response => {
+        expect(response).toEqual({
+          isSuccess: false,
+          psetDefinitions: [],
+          error
+        });
+        done();
+      });
+
+      actions$.next(QuantityTakeoffManagerAction.loadPsetDefinitionsFailure({ error }));
+    });
+
+    it('should handle multiple emissions in correct order', (done) => {
+      const mockPsetDefinitions = [{ id: '1', name: 'Definition 1' }];
+      const error = new Error('Failed to load');
+
+      // We'll skip the initial undefined value and collect the next 2 emissions
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.psetDefinitionsResponse$.pipe(take(2), toArray()).subscribe(responses => {
+        expect(responses).toEqual([
+          {
+            isSuccess: true,
+            psetDefinitions: mockPsetDefinitions
+          },
+          {
+            isSuccess: false,
+            psetDefinitions: [],
+            error
+          }
+        ]);
+        done();
+      });
+
+      // Dispatch actions in sequence
+      actions$.next(QuantityTakeoffManagerAction.loadPsetDefinitionsSuccess({ 
+        psetDefinitions: mockPsetDefinitions 
+      }));
+      actions$.next(QuantityTakeoffManagerAction.loadPsetDefinitionsFailure({ error }));
+    });
+  });
+
+  describe('loadPsetDefinitions', () => {
+    it('should dispatch loadPsetDefinitions action with connect file IDs', () => {
+      const connectFileIds = ['file1', 'file2'];
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+      
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.loadPsetDefinitions(connectFileIds);
+      
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        QuantityTakeoffManagerAction.loadPsetDefinitions({ connectFileIds })
+      );
     });
   });
 });

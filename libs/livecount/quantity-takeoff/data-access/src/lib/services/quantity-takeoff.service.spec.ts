@@ -280,81 +280,38 @@ describe('QuantityTakeoffService', () => {
   });
 
   describe('getPsetDefinitions', () => {
-    it('should make a GET request with comma-separated connectIds as a query parameter', () => {
-      // Arrange
+    it('should make a GET request with the correct query parameters', () => {
       const mockConnectIds = ['id1', 'id2', 'id3'];
-      const mockResponse = [
-        {
-          connectFileId: 'id1',
-          pSetDefinitions: [
-            { propertyName: 'Property1', pSetName: 'Set1', propertyType: 'string' },
-            { propertyName: 'Property2', pSetName: 'Set2', propertyType: 'number' }
-          ]
-        }
-      ];
-      
-      // Act
-      let result: any;
-      service.getPsetDefinitions(mockConnectIds).subscribe(response => {
-        result = response;
+      const mockResponse = { data: 'mockData' };
+      const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      service.getPsetDefinitions(mockConnectIds).subscribe((response) => {
+        expect(response).toEqual(mockResponse);
       });
-      
-      // Assert
-      const req = TestBed.inject(HttpTestingController).expectOne(
-        `http://quantityTakeoff.service/QuantityTakeoffItem/getPsetDefinitionsByConnectId?connectIds=${mockConnectIds.join(',')}`
+
+      const req = httpTestingController.expectOne(
+        `${quantityTakeoffURI}/QuantityTakeoffItem/getPsetDefinitionsByConnectId?connectIds=id1&connectIds=id2&connectIds=id3`
       );
       expect(req.request.method).toBe('GET');
-      
-      // Complete the request
-      req.flush(mockResponse);
-      
-      // Check result
-      expect(result).toEqual(mockResponse);
+      req.flush(mockResponse); // Respond with mock data
     });
-    
-    it('should handle empty connectIds array', () => {
-      // Arrange
+
+    it('should handle an empty connectIds array', () => {
       const mockConnectIds: string[] = [];
-      const mockResponse = [];
-      
-      // Act
-      let result: any;
-      service.getPsetDefinitions(mockConnectIds).subscribe(response => {
-        result = response;
+      const mockResponse = { data: 'mockData' };
+      const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      service.getPsetDefinitions(mockConnectIds).subscribe((response) => {
+        expect(response).toEqual(mockResponse);
       });
-      
-      // Assert
-      const req = TestBed.inject(HttpTestingController).expectOne(
-        `http://quantityTakeoff.service/QuantityTakeoffItem/getPsetDefinitionsByConnectId?connectIds=`
+
+      const req = httpTestingController.expectOne(
+        `${quantityTakeoffURI}/QuantityTakeoffItem/getPsetDefinitionsByConnectId`
       );
       expect(req.request.method).toBe('GET');
-      
-      // Complete the request
-      req.flush(mockResponse);
-      
-      // Check result
-      expect(result).toEqual(mockResponse);
-    });
-    
-    it('should keep string format of connectIds', () => {
-      // Arrange
-      const mockConnectIds = ['123', '456', '789'];
-      const mockResponse = [{ connectFileId: '123', pSetDefinitions: [] }];
-      
-      // Act
-      service.getPsetDefinitions(mockConnectIds).subscribe();
-      
-      // Assert
-      const req = TestBed.inject(HttpTestingController).expectOne(
-        `http://quantityTakeoff.service/QuantityTakeoffItem/getPsetDefinitionsByConnectId?connectIds=${mockConnectIds.join(',')}`
-      );
-      
-      // Verify the URL contains the connectIds as strings, not numbers
-      expect(req.request.urlWithParams).toContain('connectIds=123,456,789');
-      expect(req.request.urlWithParams).not.toContain('connectIds=[123,456,789]');
-      
-      // Complete the request
-      req.flush(mockResponse);
+      req.flush(mockResponse); // Respond with mock data
     });
   });
 });

@@ -305,7 +305,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     // Subscribe to the merged response observable for PSet definitions
     this.quantityTakeoffManagerFacade.psetDefinitionsResponse$
       .pipe(
-        filter(response => response.isSuccess),
+        filter((response) => response.isSuccess),
         takeUntil(this.unsubscribe$)
       )
       .subscribe((modelPropertySetList) => {
@@ -315,7 +315,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
           );
           this.inactiveColumnsList = propertyInfoArray;
         }
-      });
+    });
   }
 
   convertPSetToPropertyInfo(psetDefinitions: any[]): PropertyInfo[] {
@@ -325,17 +325,11 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     const propertyInfoArray: PropertyInfo[] = [];
     psetDefinitions.forEach(def => {
       const id = `${def.propertyName},${def.pSetName}`;
-      let typeString: string;
-      if (typeof def.propertyType === 'number') {
-        typeString = def.propertyType.toString();
-      } else {
-        typeString = def.propertyType;
-      }
       propertyInfoArray.push({
         id: id,
         name: def.propertyName,
         setName: def.pSetName,
-        type: typeString
+        type: def.propertyType
       });
     });
     return propertyInfoArray;
