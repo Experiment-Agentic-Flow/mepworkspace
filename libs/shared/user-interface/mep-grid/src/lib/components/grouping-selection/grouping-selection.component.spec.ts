@@ -1,11 +1,9 @@
 import { TestBed, waitForAsync } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import {
+  DevExtremeModule,
   DxListComponent,
-  DxListModule,
   DxSelectBoxComponent,
-  DxSelectBoxModule,
-  DxTemplateDirective,
 } from 'devextreme-angular';
 import { MockComponent, MockModule } from 'ng-mocks';
 import { GroupItemSelectorComponent } from './group-item-selector/group-item-selector.component';
@@ -17,8 +15,8 @@ validateDevExtremeLicense();
 describe('GroupingSelectionComponent', () => {
   beforeEach(waitForAsync(() => {
     TestBed.configureTestingModule({
-      imports: [DxListModule, MockModule(DxSelectBoxModule)],
-      declarations: [GroupingSelectionComponent, DxTemplateDirective, MockComponent(GroupItemSelectorComponent)],
+      imports: [ DevExtremeModule],
+      declarations: [GroupingSelectionComponent, MockComponent(GroupItemSelectorComponent)],
     }).compileComponents();
   }));
 
