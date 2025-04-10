@@ -16,7 +16,7 @@ import { PolygonWorkspaceAnnotation } from './annotations/polygon-workspace-anno
 import { RectangleAnnotation } from './annotations/rectangle-annotation';
 import { RectangularWorkspaceAnnotation } from './annotations/rectangular-workspace-annotation';
 
-export type Annotation = WorkspaceAnnotation | TakeoffAnnotation | NonTakeoffAnnotation;
+export type Annotation = TakeoffAnnotation | NonTakeoffAnnotation;
 
 export type WorkspaceAnnotation = RectangularWorkspaceAnnotation | PolygonWorkspaceAnnotation;
 
@@ -24,6 +24,7 @@ export type TakeoffAnnotation = AreaTakeoffAnnotation | CountTakeoffAnnotation |
 export type CountTakeoffAnnotation = ManualCountTakeoffAnnotation | AutoCountTakeoffAnnotation;
 
 export type NonTakeoffAnnotation =
+  | WorkspaceAnnotation
   | PolygonAnnotation
   | RectangleAnnotation
   | CircleAnnotation
