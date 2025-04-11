@@ -700,7 +700,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
       expect(mepGrid).toBeTruthy();
       expect(mepGrid.gridOptions.scrolling.showScrollbar).toEqual('onHover');
       expect(mepGrid.gridOptions.scrolling.rowRenderingMode).toEqual('virtual');
-      expect(mepGrid.gridOptions.scrolling.mode).toEqual('infinite');
+      expect(mepGrid.gridOptions.scrolling.mode).toEqual('virtual');
       expect(mepGrid.gridOptions.paging.pageSize).toEqual(100);
       expect(mepGrid.gridOptions.onContentReady).toBeDefined();
       expect(mepGrid.gridOptions.editing.mode).toEqual('cell');
