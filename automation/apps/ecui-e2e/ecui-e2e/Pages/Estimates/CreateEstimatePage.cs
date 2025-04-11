@@ -3,9 +3,9 @@ using OpenQA.Selenium;
 
 namespace ecui_e2e.Pages.Estimates
 {
-  public class EstimateCreationWizardPage : BasePageModel
+  public class CreateEstimatePage : BasePageModel
   {
-    public EstimateCreationWizardPage(WebDriverManager webDriverManager) : base(webDriverManager)
+    public CreateEstimatePage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
     }
 
