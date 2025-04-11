@@ -7,7 +7,7 @@ import { IToolbeltFacade } from '@hcworkspace/sysque/toolbelt/data-access';
 import { Store } from '@ngrx/store';
 import { getProcessFittingStatus, sendPopupRoutingAction } from '../toolbelt.actions';
 import { BackendService, DataInitializerService, LocalStorageService } from '../../../../../../../sysque/toolbelt/utils/src';
-import { Observable, from, of } from 'rxjs';
+import { Observable, from } from 'rxjs';
 import { selectProcessFittStatus } from '../tool-belt.selector';
 import { BooleanObject } from '../../models/boolean-object';
 import { RotateElementReturnCodes } from '../../../../../../shared/ui/src/lib/enums/rotate-element-return-codes';

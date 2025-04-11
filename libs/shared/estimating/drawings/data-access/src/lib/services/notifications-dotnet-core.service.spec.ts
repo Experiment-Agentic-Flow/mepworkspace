@@ -13,11 +13,11 @@ import {
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
 import { take } from 'rxjs/operators';
-import { StateService } from '../application-services/state.service';
 import { NotificationsDotnetCoreService, signalR } from './notifications-dotnet-core.service';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 
 describe('NotificationsDotnetCoreService', () => {
-  let stateService: StateService;
+  let authenticateApi: AuthenticateApi;
   let notificationsDotnetCoreService: NotificationsDotnetCoreService;
 
   let hubConnectionBuilder: HubConnectionBuilder;
@@ -39,7 +39,8 @@ describe('NotificationsDotnetCoreService', () => {
       idToken: 'idToken',
       roles: [],
     };
-    stateService = MockService(StateService, {
+    
+    authenticateApi = MockService(AuthenticateApi, {
       sessionToken$: of(sessionToken),
     });
 
@@ -47,7 +48,7 @@ describe('NotificationsDotnetCoreService', () => {
       imports: [HttpClientTestingModule],
       providers: [
         NotificationsDotnetCoreService,
-        { provide: StateService, useValue: stateService },
+        { provide: AuthenticateApi, useValue: authenticateApi },
         { provide: NOTIFICATIONS_DOTNET_CORE_BASE_URI, useValue: notificationsDotnetCoreBaseUri },
       ],
     });
@@ -140,7 +141,7 @@ describe('NotificationsDotnetCoreService', () => {
     });
 
     it('should not build a new connection if sessionToken is undefined', () => {
-      stateService.sessionToken$ = new BehaviorSubject<SessionToken>(undefined);
+      authenticateApi.sessionToken$ = new BehaviorSubject<SessionToken>(undefined);
       notificationsDotnetCoreService.startConnection();
       expect(hubConnectionBuilder.withUrl).not.toHaveBeenCalled();
     });
@@ -150,7 +151,7 @@ describe('NotificationsDotnetCoreService', () => {
       expireDate.setHours(expireDate.getHours() - 1);
 
       const sessionTokenBehavior = new BehaviorSubject<SessionToken>({} as SessionToken);
-      stateService.sessionToken$ = sessionTokenBehavior;
+      authenticateApi.sessionToken$ = sessionTokenBehavior;
       sessionTokenBehavior.next({
         accessToken: 'current-auth-token',
         uuid: 'valid-user-id',
@@ -162,7 +163,7 @@ describe('NotificationsDotnetCoreService', () => {
     });
 
     it('should not build a new connection until current user id and a valid auth token are defined', () => {
-      stateService.sessionToken$ = new BehaviorSubject<SessionToken>(undefined);
+      authenticateApi.sessionToken$ = new BehaviorSubject<SessionToken>(undefined);
 
       notificationsDotnetCoreService.startConnection();
       expect(hubConnectionBuilder.withUrl as jest.Mock).not.toHaveBeenCalled();
@@ -170,20 +171,20 @@ describe('NotificationsDotnetCoreService', () => {
       const expireDate = new Date();
       expireDate.setHours(expireDate.getHours() + 1);
 
-      (stateService.sessionToken$ as BehaviorSubject<SessionToken>).next({
+      (authenticateApi.sessionToken$ as BehaviorSubject<SessionToken>).next({
         uuid: 'valid-user-id',
         expires: expireDate.toISOString(),
       } as SessionToken);
 
       expect(hubConnectionBuilder.withUrl as jest.Mock).not.toHaveBeenCalled();
 
-      (stateService.sessionToken$ as BehaviorSubject<SessionToken>).next({
+      (authenticateApi.sessionToken$ as BehaviorSubject<SessionToken>).next({
         accessToken: 'valid-auth-token',
         expires: expireDate.toISOString(),
       } as SessionToken);
       expect(hubConnectionBuilder.withUrl as jest.Mock).not.toHaveBeenCalled();
 
-      (stateService.sessionToken$ as BehaviorSubject<SessionToken>).next({
+      (authenticateApi.sessionToken$ as BehaviorSubject<SessionToken>).next({
         accessToken: 'valid-auth-token',
         uuid: 'valid-user-id',
         expires: expireDate.toISOString(),

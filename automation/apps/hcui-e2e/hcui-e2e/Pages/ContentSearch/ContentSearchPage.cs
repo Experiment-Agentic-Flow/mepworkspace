@@ -148,7 +148,11 @@ namespace hcui_e2e.Pages.ContentSearch
 
     public void EnterDataInAssemblySourceSearchTextbox(string searchText) => ActionsHelper.SendKeys(_byAssemblySearchInput, searchText);
 
-    public void EnterDataInContentSourceSearchTextbox(string data) => ActionsHelper.SendKeys(_byContentSearchInput, data);
+    public void EnterDataInContentSourceSearchTextbox(string data)
+    {
+      ActionsHelper.Clear(_byContentSearchInput);
+      ActionsHelper.SendKeys(_byContentSearchInput, data);
+    }
 
     public void EnterDataInCountTextbox(string data) => ActionsHelper.SendKeys(_byCountTxtBox, data + Keys.Tab);
 

@@ -1,4 +1,4 @@
-import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
+import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
 import {
   AnnotationGroup,
   AnnotationGroupSaveObject,
@@ -7,12 +7,12 @@ import {
 import { Observable } from 'rxjs';
 
 export abstract class StateService {
-  abstract selectedEstimateItem$: Observable<EstimateItem>;
+  abstract selectedEstimateItem$: Observable<EstimateItemModel>;
   abstract selectedAnnotationGroup$: Observable<AnnotationGroup>;
   abstract annotationGroupType$: Observable<string>;
   abstract selectedEstimate$: Observable<{ id: string; name: string }>;
 
-  abstract selectEstimateItem(selectEstimateItem: EstimateItem);
+  abstract selectEstimateItem(selectEstimateItem: EstimateItemModel);
   abstract saveAnnotationGroupsByAction(annotationGroups: AnnotationGroupSaveObject[]);
   abstract clearSelectedAnnotationGroup();
   abstract toggleAnnotationDetailsPanel(isAnnotationDetailsPanelOpen: boolean);

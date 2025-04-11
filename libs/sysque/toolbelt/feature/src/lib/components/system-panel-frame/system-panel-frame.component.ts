@@ -197,11 +197,12 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
   }
 
   @ViewChild(RootPathSelectorComponent) roothPath: RootPathSelectorComponent;
-  public ngAfterViewInit(): void {
+  public async ngAfterViewInit(): Promise<void> {
     if (this.roothPath) {
-      this.roothPath.rootPathChanged.pipe(takeUntil(this.closed$)).subscribe((value) => {
+      this.roothPath.rootPathChanged.pipe(takeUntil(this.closed$)).subscribe(async (value) => {
         if (value === true) {
           this.checkIfUnreferencedFamilies();
+          await this.updateFittingsList();
           this.cd.detectChanges();
         }
       });

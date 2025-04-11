@@ -76,18 +76,24 @@ export class AssembliesEffects {
     this.actions$.pipe(
       ofType(AssembliesActions.moveAssembly),
       concatMap((action) => {
-        return this.assembliesService.editAssembly(action.assemblyId, action.moveRequest).pipe(
-          map(() => {
-            this.toastService.success(
-              this.translocoService.translate('assemblies.assembliesGrid.assemblyMovedSuccess')
-            );
-            return AssembliesActions.moveAssemblySuccess({ assemblyId: action.assemblyId });
-          }),
-          catchError(() => {
-            this.toastService.error(this.translocoService.translate('assemblies.assembliesGrid.assemblyMovedFailure'));
-            return of(AssembliesActions.moveAssemblyFailure());
-          })
-        );
+        return this.assembliesService
+          .moveAssembly(action.assemblyId, action.lowerBoundId, action.upperBoundId, action.destinationListId)
+          .pipe(
+            map(() => {
+              this.toastService.success(
+                this.translocoService.translate('assemblies.assembliesGrid.assemblyMovedSuccess')
+              );
+              return action.destinationListId == null
+                ? AssembliesActions.moveAssemblySuccess()
+                : AssembliesActions.moveAssemblyToDifferentListSuccess({ assemblyId: action.assemblyId });
+            }),
+            catchError(() => {
+              this.toastService.error(
+                this.translocoService.translate('assemblies.assembliesGrid.assemblyMovedFailure')
+              );
+              return of(AssembliesActions.moveAssemblyFailure());
+            })
+          );
       })
     )
   );
@@ -254,7 +260,12 @@ export class AssembliesEffects {
 
         //No item changes -> edit only assembly
         if (itemRequests.length === 0) {
-          return of(AssembliesActions.saveAssemblyEditAssembly({ replaceAssemblyRequest: replaceAssemblyRequest, assemblyCategory: action.assemblyCategory }));
+          return of(
+            AssembliesActions.saveAssemblyEditAssembly({
+              replaceAssemblyRequest: replaceAssemblyRequest,
+              assemblyCategory: action.assemblyCategory,
+            })
+          );
         }
 
         return forkJoin([
@@ -296,9 +307,13 @@ export class AssembliesEffects {
               return of(AssembliesActions.saveAssemblyEditAssemblySuccessItemsFailure({ assembly: assembly }));
             }
 
-            (action.assemblyCategory === AssemblyCategory.Designation) ?
-              this.toastService.success(this.translocoService.translate('assemblies.assembliesGrid.successSaveDesignation'))
-              : this.toastService.success(this.translocoService.translate('assemblies.assembliesGrid.successSaveAssembly'));
+            action.assemblyCategory === AssemblyCategory.Designation
+              ? this.toastService.success(
+                  this.translocoService.translate('assemblies.assembliesGrid.successSaveDesignation')
+                )
+              : this.toastService.success(
+                  this.translocoService.translate('assemblies.assembliesGrid.successSaveAssembly')
+                );
 
             const assembly: Assembly = {
               id: selectedAssembly.id,
@@ -346,9 +361,13 @@ export class AssembliesEffects {
 
             return this.assembliesService.saveAssemblyItems(itemsRequest).pipe(
               switchMap((saveItemsResponse) => {
-                (action.assemblyCategory === AssemblyCategory.Designation) ?
-                  this.toastService.success(this.translocoService.translate('assemblies.assembliesGrid.successSaveDesignation'))
-                  : this.toastService.success(this.translocoService.translate('assemblies.assembliesGrid.successSaveAssembly'));
+                action.assemblyCategory === AssemblyCategory.Designation
+                  ? this.toastService.success(
+                      this.translocoService.translate('assemblies.assembliesGrid.successSaveDesignation')
+                    )
+                  : this.toastService.success(
+                      this.translocoService.translate('assemblies.assembliesGrid.successSaveAssembly')
+                    );
                 return of(
                   AssembliesActions.saveAssemblySuccess({ assembly: assembly, itemsResponse: saveItemsResponse })
                 );
@@ -377,9 +396,13 @@ export class AssembliesEffects {
       switchMap(([action, selectedAssembly]) => {
         return this.assembliesService.editAssembly(selectedAssembly.id, action.replaceAssemblyRequest).pipe(
           switchMap((editAssemblyResponse) => {
-            (action.assemblyCategory === AssemblyCategory.Designation) ?
-              this.toastService.success(this.translocoService.translate('assemblies.assembliesGrid.successSaveDesignation'))
-              : this.toastService.success(this.translocoService.translate('assemblies.assembliesGrid.successSaveAssembly'));
+            action.assemblyCategory === AssemblyCategory.Designation
+              ? this.toastService.success(
+                  this.translocoService.translate('assemblies.assembliesGrid.successSaveDesignation')
+                )
+              : this.toastService.success(
+                  this.translocoService.translate('assemblies.assembliesGrid.successSaveAssembly')
+                );
             const assembly: Assembly = {
               id: selectedAssembly.id,
               description: action.replaceAssemblyRequest.description,
@@ -429,9 +452,13 @@ export class AssembliesEffects {
       ofType(AssembliesActions.addSearchItem),
       map((action) => {
         const assemblyItem = this.itemConverterFactoryService.convertItem(action.item.providerKey, action.item);
-        (action.assemblyCategory === AssemblyCategory.Designation) ?
-          this.toastService.success(this.translocoService.translate('assemblies.assembliesContentSearch.successDesignationAddItem'))
-          : this.toastService.success(this.translocoService.translate('assemblies.assembliesContentSearch.successAddItem'));
+        action.assemblyCategory === AssemblyCategory.Designation
+          ? this.toastService.success(
+              this.translocoService.translate('assemblies.assembliesContentSearch.successDesignationAddItem')
+            )
+          : this.toastService.success(
+              this.translocoService.translate('assemblies.assembliesContentSearch.successAddItem')
+            );
         return AssembliesActions.addSearchItemSuccess({ assemblyItem });
       })
     )
@@ -470,9 +497,13 @@ export class AssembliesEffects {
       this.actions$.pipe(
         ofType(AssembliesActions.deleteAssemblyItem),
         tap((action) => {
-          (action.assemblyCategory === AssemblyCategory.Designation) ?
-            this.toastService.success(this.translocoService.translate('assemblies.assemblyDetailsGrid.successDesignationDeleteItem'))
-            : this.toastService.success(this.translocoService.translate('assemblies.assemblyDetailsGrid.successDeleteItem'));
+          action.assemblyCategory === AssemblyCategory.Designation
+            ? this.toastService.success(
+                this.translocoService.translate('assemblies.assemblyDetailsGrid.successDesignationDeleteItem')
+              )
+            : this.toastService.success(
+                this.translocoService.translate('assemblies.assemblyDetailsGrid.successDeleteItem')
+              );
         })
       ),
     { dispatch: false }
@@ -502,24 +533,6 @@ export class AssembliesEffects {
             return of(AssembliesActions.duplicateAssemblyFailure());
           })
         );
-      })
-    )
-  );
-
-  moveAssemblyHeader$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(AssembliesActions.moveAssemblyHeader),
-      switchMap((action) => {
-        return this.assembliesService
-          .moveAssemblyHeader(action.assemblyHeaderId, action.lowerBoundId, action.upperBoundId)
-          .pipe(
-            map(() => {
-              return AssembliesActions.moveAssemblyHeaderSuccess();
-            }),
-            catchError(() => {
-              return of(AssembliesActions.moveAssemblyHeaderFailure());
-            })
-          );
       })
     )
   );

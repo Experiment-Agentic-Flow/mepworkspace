@@ -143,10 +143,11 @@ export class AssembliesService {
     return this.httpClient.post<ItemsResponse>(`${this.assemblyBaseURI}/items/`, request);
   }
 
-  moveAssemblyHeader(assemblyHeaderId: string, lowerBoundId?: string, upperBoundId?: string): Observable<void> {
+  moveAssembly(assemblyHeaderId: string, lowerBoundId?: string, upperBoundId?: string, destinationListId?: string): Observable<void> {
     const body = {
       lowerBoundId,
       upperBoundId,
+      destinationListId,
     };
 
     return this.httpClient.post<void>(`${this.assemblyBaseURI}/assemblies/${assemblyHeaderId}/move`, body);

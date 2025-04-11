@@ -18,7 +18,6 @@ import {
   StateService,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { DrawingViewport } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
@@ -49,7 +48,6 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
   let drawingsApi: DrawingsApi;
   let effects: SharedGraphicalTakeoffFrameworkEffects;
   let exportService: ExportService;
-  let featureFlagsApi: FeatureFlagsApi;
   let legendProcessor: LegendProcessor;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let stateService: StateService;
@@ -67,7 +65,6 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
       get annotationGroups$() {
         return EMPTY;
       },
-      getDrawingIdsByTakeoffIds: jest.fn().mockName('annotationsApi.getDrawingIdsByTakeoffIds'),
     });
 
     annotationClipboard = MockService(AnnotationClipboard);
@@ -90,10 +87,6 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
         return EMPTY;
       },
       selectDrawing: jest.fn().mockName('drawingsApi.selectDrawing'),
-    });
-
-    featureFlagsApi = MockService(FeatureFlagsApi, {
-      getFlagStatus: jest.fn(() => signal(false)),
     });
 
     legendProcessor = MockService(LegendProcessor);
@@ -147,14 +140,13 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
         { provide: CanvasManager, useValue: canvasManager },
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: ExportService, useValue: exportService },
-        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
         { provide: LegendProcessor, useValue: legendProcessor },
         { provide: MepToastService, useValue: toastService },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: StateService, useValue: stateService },
         { provide: TranslocoService, useValue: translocoService },
       ],
-      teardown: { destroyAfterEach: false }
+      teardown: { destroyAfterEach: false },
     });
   });
 
@@ -230,48 +222,15 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
         jest.spyOn(annotationsApi, 'annotationGroups$', 'get').mockReturnValue(of([]));
       });
 
-      it('should NOT select annotations by takeoff ids on canvas if returned drawingIds are not from current job', async () => {
-        actions$ = of(
-          SharedGraphicalTakeoffActions.selectAnnotationsByTakeoffIds({
-            takeoffIds: ['1', '2'],
-            isExternal: false,
-          }) as any
-        );
-
-        jest
-          .spyOn(featureFlagsApi, 'getFlagStatus')
-          .mockImplementation((flag) => signal(flag === 'TruEst_LC_SelectTakeoffDrawing'));
-        (annotationsApi.getDrawingIdsByTakeoffIds as jest.Mock).mockResolvedValue(['drawingId-from different-job']);
-        jest.spyOn(drawingsApi, 'allActiveDrawings$', 'get').mockReturnValue(of([{ id: 'drawingId' } as Drawing]));
-        jest.spyOn(sharedGraphicalTakeoffFacade, 'annotationsLoaded$', 'get').mockReturnValue(
-          of({
-            type: '[SharedGraphicalTakeoff Page] Annotations Loaded',
-          } as Action<'[SharedGraphicalTakeoff Page] Annotations Loaded'> & { annotations: UngroupedAnnotation[] })
-        );
-
-        effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-
-        await firstValueFrom(effects.selectAnnotationsByTakeoffIds$);
-        await jest.runAllTimersAsync();
-
-        expect(annotationsApi.getDrawingIdsByTakeoffIds).toHaveBeenCalledExactlyOnceWith(['1', '2']);
-        expect(drawingsApi.selectDrawing).not.toHaveBeenCalled();
-        expect(annotationSelectionManager.selectAnnotationsByTakeoffIds).not.toHaveBeenCalled();
-      });
-
       it('should not select annotations by takeoff ids on canvas if annotations are not loaded on canvas', async () => {
         actions$ = of(
           SharedGraphicalTakeoffActions.selectAnnotationsByTakeoffIds({
             takeoffIds: ['1', '2'],
             isExternal: false,
+            drawingId: 'drawingId',
           }) as any
         );
 
-        jest
-          .spyOn(featureFlagsApi, 'getFlagStatus')
-          .mockImplementation((flag) => signal(flag === 'TruEst_LC_SelectTakeoffDrawing'));
-        (annotationsApi.getDrawingIdsByTakeoffIds as jest.Mock).mockReturnValue(['drawingId']);
-        jest.spyOn(drawingsApi, 'allActiveDrawings$', 'get').mockReturnValue(of([{ id: 'drawingId' } as Drawing]));
         jest.spyOn(sharedGraphicalTakeoffFacade, 'annotationsLoaded$', 'get').mockReturnValue(EMPTY);
 
         effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
@@ -279,7 +238,6 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
         await firstValueFrom(effects.selectAnnotationsByTakeoffIds$);
         await jest.runAllTimersAsync();
 
-        expect(annotationsApi.getDrawingIdsByTakeoffIds).toHaveBeenCalledExactlyOnceWith(['1', '2']);
         expect(drawingsApi.selectDrawing).toHaveBeenCalledExactlyOnceWith('drawingId');
         expect(annotationSelectionManager.selectAnnotationsByTakeoffIds).not.toHaveBeenCalled();
       });
@@ -289,14 +247,10 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
           SharedGraphicalTakeoffActions.selectAnnotationsByTakeoffIds({
             takeoffIds: ['1', '2'],
             isExternal: false,
+            drawingId: 'drawingId',
           }) as any
         );
 
-        jest
-          .spyOn(featureFlagsApi, 'getFlagStatus')
-          .mockImplementation((flag) => signal(flag === 'TruEst_LC_SelectTakeoffDrawing'));
-        (annotationsApi.getDrawingIdsByTakeoffIds as jest.Mock).mockReturnValue(['drawingId']);
-        jest.spyOn(drawingsApi, 'allActiveDrawings$', 'get').mockReturnValue(of([{ id: 'drawingId' } as Drawing]));
         jest.spyOn(sharedGraphicalTakeoffFacade, 'annotationsLoaded$', 'get').mockReturnValue(
           of({
             type: '[SharedGraphicalTakeoff Page] Annotations Loaded',
@@ -308,35 +262,7 @@ describe('SharedGraphicalTakeoffFrameworkEffects', () => {
         await firstValueFrom(effects.selectAnnotationsByTakeoffIds$);
         await jest.runAllTimersAsync();
 
-        expect(annotationsApi.getDrawingIdsByTakeoffIds).toHaveBeenCalledExactlyOnceWith(['1', '2']);
         expect(drawingsApi.selectDrawing).toHaveBeenCalledExactlyOnceWith('drawingId');
-        expect(annotationSelectionManager.selectAnnotationsByTakeoffIds).toHaveBeenCalledWith(['1', '2'], false);
-      });
-
-      it('should not select drawing if ff TruEst_LC_SelectTakeoffDrawing is not available', async () => {
-        actions$ = of(
-          SharedGraphicalTakeoffActions.selectAnnotationsByTakeoffIds({
-            takeoffIds: ['1', '2'],
-            isExternal: false,
-          }) as any
-        );
-
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation(() => signal(false));
-        (annotationsApi.getDrawingIdsByTakeoffIds as jest.Mock).mockReturnValue(['drawingId']);
-        jest.spyOn(drawingsApi, 'allActiveDrawings$', 'get').mockReturnValue(of([{ id: 'drawingId' } as Drawing]));
-        jest.spyOn(sharedGraphicalTakeoffFacade, 'annotationsLoaded$', 'get').mockReturnValue(
-          of({
-            type: '[SharedGraphicalTakeoff Page] Annotations Loaded',
-          } as Action<'[SharedGraphicalTakeoff Page] Annotations Loaded'> & { annotations: UngroupedAnnotation[] })
-        );
-
-        effects = TestBed.inject(SharedGraphicalTakeoffFrameworkEffects);
-
-        await firstValueFrom(effects.selectAnnotationsByTakeoffIds$);
-        await jest.runAllTimersAsync();
-
-        expect(annotationsApi.getDrawingIdsByTakeoffIds).not.toHaveBeenCalledExactlyOnceWith(['1', '2']);
-        expect(drawingsApi.selectDrawing).not.toHaveBeenCalledExactlyOnceWith('drawingId');
         expect(annotationSelectionManager.selectAnnotationsByTakeoffIds).toHaveBeenCalledWith(['1', '2'], false);
       });
     });
