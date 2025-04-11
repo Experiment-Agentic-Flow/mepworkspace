@@ -7,14 +7,14 @@
             </mat-toolbar>
         </div>
 
-        <div class="pd-sel-common-contentarea">
+        <div class="pd-sel-common-contentarea" *ngIf="showProtectiveDeviceSelector()">
             <div *ngIf="isCancelButtonVisible()" class="pd-sel-button-container">
                 <!--Back or Cancel buttom section-->
                 <modus-button id="cancel" button-style="borderless" color="secondary" style="margin-left: 14px;"
                     (click)="cancel()" icon-only="arrow_back">
                 </modus-button>
             </div>
-            <div class="pd-sel-body-container" *ngIf="showProtectiveDeviceSelector()">
+            <div class="pd-sel-body-container">
                 <div class="pd-sel-filter-container">
                     <!--Filter section comes here-->
                     <div class="filter-title-area" style="margin-bottom:20px;">
@@ -217,7 +217,7 @@
             </div>
         </div>
 
-        <div class="common-footer">
+        <div class="common-footer" *ngIf="showProtectiveDeviceSelector()">
             <div class="pd-sel-pagination-container">
                 <div class="pd-sel-pagination-content">
                     <label class="pd-sel-pagination-label-text">{{t('pd.general.countShow',
