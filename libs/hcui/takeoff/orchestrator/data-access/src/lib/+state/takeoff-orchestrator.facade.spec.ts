@@ -126,15 +126,17 @@ describe('Service: TakeoffOrchestrator', () => {
     expect(emits[0]).toBeTruthy();
   });
 
-  it('linkErrorInformation$ should return an error message if the link failed', () => {
+  it('deleteTakeoffInformation$ should return delete takeoff information', () => {
     const storeMock = TestBed.inject(Store);
-    const linkErrorInformation = {
-      errorMessage: 'error message',
+    const deleteTakeoffInformation = {
+      success: true,
+      annotationGroupId: 'annotationGroupId',
+      annotationGroupIdList: ['annotationGroupId1'],
     };
 
     jest.spyOn(storeMock, 'select').mockImplementation((selector: any) => {
-      if (selector === TakeoffOrchestratorSelectors.getLinkErrorInformation) {
-        return of({ linkErrorInformation: linkErrorInformation });
+      if (selector === TakeoffOrchestratorSelectors.getDeleteTakeoffInformation) {
+        return of({ deleteTakeoffInformation: deleteTakeoffInformation });
       }
       return EMPTY;
     });
@@ -142,8 +144,8 @@ describe('Service: TakeoffOrchestrator', () => {
     const subject = TestBed.inject(TakeoffOrchestratorFacade);
 
     const emits = [];
-    subject.linkErrorInformation$.subscribe((result) => emits.push(result));
-    expect(emits[0]).toEqual({ linkErrorInformation: linkErrorInformation });
+    subject.deleteTakeoffInformation$.subscribe((result) => emits.push(result));
+    expect(emits[0]).toEqual({ deleteTakeoffInformation: deleteTakeoffInformation });
   });
 
   it('deleteErrorInformation$ should return an error message if the delete failed', () => {

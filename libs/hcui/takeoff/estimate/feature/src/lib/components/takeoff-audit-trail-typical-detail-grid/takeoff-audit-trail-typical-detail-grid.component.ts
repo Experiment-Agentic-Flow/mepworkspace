@@ -129,16 +129,18 @@ export class TakeoffAuditTrailTypicalDetailGridComponent implements OnInit, OnDe
     this.gridOptions.extensionMethods = createExtensionMethods(<TakeoffAuditTrailTypicalDetailGridExtensionMethods>{
       loadWbsLookUpData: this.loadWbsLookUpData,
     });
-    this.gridOptions.onContentReady = (e) => {
-      if (!this.hasItems) {
-        this.gridOptions.height = 300;
-        this.mepGridHelperService.replaceNoDataElement(
-          this.typicalDetailGrid.dxGrid.instance,
-          this.viewContainerRef,
-          this.noItemsTemplate
-        );
-      }
-    };
+    this.gridOptions.onContentReady = (e) => this.onContentReady(e);
+  }
+
+  onContentReady(e) {
+    if (!this.hasItems) {
+      this.gridOptions.height = 300;
+      this.mepGridHelperService.replaceNoDataElement(
+        this.typicalDetailGrid.dxGrid.instance,
+        this.viewContainerRef,
+        this.noItemsTemplate
+      );
+    }
   }
 
   ngOnDestroy() {
