@@ -56,7 +56,7 @@ namespace ecui_e2e.Helper.CostLibraries
       this.ClickCreateButtonInTheCLCreationWizard();
       _itemsPage.ClickAddButton();
       _itemsPage.EnterItemCode(itemCode);
-
+      _itemsPage.EnterItemDescription(0, "Test");
     }
 
     public void AddAnItem(string itemCode)

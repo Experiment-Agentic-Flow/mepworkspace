@@ -72,8 +72,10 @@ namespace ecui_e2e.Steps.CostLibraries
     [When(@"enters (.*) as the item code")]
     public void WhenEntersAsTheItemCode(string p0)
     {
+      _itemsPage.ClickAddButton();
       _costLibrariesHelper.AddAnItem(p0);
     }
+
     [When(@"enters ""([^""]*)"" as the item description")]
     public void WhenEntersAsTheItemDescription(string carpet)
     {
@@ -136,29 +138,6 @@ namespace ecui_e2e.Steps.CostLibraries
       _costLibrariesHelper.DeleteCostLibrary();
     }
 
-    [When(@"clicking a cost library delete button")]
-    public void WhenClickingACostLibraryDeleteButton()
-    {
-      _spinnerContainerPage.WaitForSpinnerToBeInvisible();
-      _navigationMenuHelper.ClickCostLibrariesLink();
-      _costLibrariesPage.ClickCostLibraryMoreButton();
-      _costLibrariesPage.ClickCostLibraryDeleteButton();
-    }
-
-    [When(@"entering the delete word")]
-    public void WhenEnteringTheDeleteWord()
-    {
-      _costLibrariesPage.ConfirmDeleteCostLibrary();
-    }
-
-    [Then(@"the cost library name is not displayed")]
-    public void ThenTheCostLibraryNameIsNotDisplayed()
-    {
-      _waitHelper.PowerNap("medium");
-      Assert.True(_costLibrariesPage.IsGreenToastDisplayed());
-      
-    }
-
     [When(@"the user selects (.*) for the item to be deleted")]
     public void WhenTheUserSelectsForTheItemToBeDeleted(string p0)
     {
@@ -197,7 +176,7 @@ namespace ecui_e2e.Steps.CostLibraries
       Assert.Equal(_item, _itemExpected);
       _costLibrariesHelper.DeleteCostLibrary();
     }
-  
+
   }
 }
 
