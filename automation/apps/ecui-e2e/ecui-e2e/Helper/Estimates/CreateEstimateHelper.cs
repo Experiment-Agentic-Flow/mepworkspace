@@ -5,18 +5,18 @@ using MEP.automation.core.Helpers;
 
 namespace ecui_e2e.Helper.Estimates
 {
-  public class EstimateCreationWizardHelper
+  public class CreateEstimateHelper
   {
-    private EstimateCreationWizardPage _estimateCreationWizardPage;
+    private CreateEstimatePage _createEstimatePage;
     private SpinnerContainerPage _spinnerContainerPage;
     private NavigationMenuHelper _navigationMenuHelper;
     private EstimatesPage _estimatesPage;
     private WaitHelper _waitHelper;
 
-    public EstimateCreationWizardHelper(EstimateCreationWizardPage estimateCreationWizardPage, SpinnerContainerPage spinnerContainerPage,
+    public CreateEstimateHelper(CreateEstimatePage createEstimatePage, SpinnerContainerPage spinnerContainerPage,
       NavigationMenuHelper navigationMenuHelper, EstimatesPage estimatesPage, WaitHelper waitHelper)
     {
-      _estimateCreationWizardPage = estimateCreationWizardPage;
+      _createEstimatePage = createEstimatePage;
       _spinnerContainerPage = spinnerContainerPage;
       _navigationMenuHelper = navigationMenuHelper;
       _estimatesPage = estimatesPage;
@@ -25,21 +25,21 @@ namespace ecui_e2e.Helper.Estimates
 
     public void ClickCreateButton()
     {
-      _estimateCreationWizardPage.ClickCreateButton();
+      _createEstimatePage.ClickCreateButton();
       _spinnerContainerPage.WaitForSpinnerToBeInvisible();
     }
-    public void CreateEstimate(string name)
+    public void CreateAnEstimate(string name)
     {
       _spinnerContainerPage.WaitForSpinnerToBeInvisible();
-      _estimateCreationWizardPage.EditEstimateName(name);
-      _estimateCreationWizardPage.ClickCreateButton();
+      _createEstimatePage.EditEstimateName(name);
+      _createEstimatePage.ClickCreateButton();
     }
     public void DeleteEstimate()
     {
       _spinnerContainerPage.WaitForSpinnerToBeInvisible();
       _navigationMenuHelper.ClickEstimatesLink();
       _estimatesPage.ClickDeleteEstimateButton();
-      
+      _waitHelper.PowerNap("large");
     }
   }
 }
