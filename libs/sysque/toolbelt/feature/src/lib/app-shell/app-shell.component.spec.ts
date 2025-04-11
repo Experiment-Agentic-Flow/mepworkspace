@@ -8,12 +8,11 @@ import { ChangeDetectorRef, CUSTOM_ELEMENTS_SCHEMA, EventEmitter, ViewContainerR
 import { AppShellComponent } from './app-shell.component';
 import { SysquePopupAdDirective } from './sysque-popup-adDirective';
 import { SysquePopupConfig } from '../models/sysque-popup-config';
-import { SystemPanelFrameModule } from '../components/system-panel-frame';
-import { SysqueAlertModule } from '../../../../../shared/ui/src/lib/components/sysque-alert';
-import { DxPopupModule, DxProgressBarModule } from 'devextreme-angular';
-import { ElectricalToolbeltModule } from '../tool-belt/electrical-toolbelt.module';
-import { SysqueProgressBarModule } from '../../../../../shared/ui/src/lib/components/sysque-progress-bar';
-import { AcrylicSurfaceModule } from '../acrylic-surface';
+import { SystemPanelFrameComponent } from '../components/system-panel-frame';
+import { SysqueAlertComponent } from '../../../../../shared/ui/src/lib/components/sysque-alert';
+import { DxPopupComponent, DxProgressBarComponent } from 'devextreme-angular';
+import { SysqueProgressBarComponent } from '../../../../../shared/ui/src/lib/components/sysque-progress-bar';
+import { AcrylicSurfaceComponent } from '../acrylic-surface';
 import {
   IToolbeltFacade,
   TOOLBELT_FACADE_TOKEN,
@@ -33,12 +32,13 @@ import { WorksharingService } from '../../../../utils/src/lib/sysque-worksharing
 import { ProcessingService } from '../../../../utils/src/lib/sysque-processing/sysque-processing.service';
 import { DockableMessagesService } from '../../../../utils/src/lib/sysque-dockable-messages/sysque-dockable-messages.service';
 import { CommonModule } from '@angular/common';
-import { MockModule } from 'ng-mocks';
+import { MockComponent } from 'ng-mocks';
 import { AcrylicSurfaceService } from '../acrylic-surface/acrylic-surface.service';
 import { PanelCircuitDataReturnCodes } from '../models/panel-circuit-data-return-codes';
 import { ConvertOptionReturnCodes } from '../models/place-coupling-return-codes';
 import { AlertStatus } from '../../../../../shared/ui/src/lib/components/alert/alert-types';
 import { SysqueElectricalState } from '../models/sysque-electrical-state';
+import { ElectricalToolbeltComponent } from '../tool-belt/electrical-toolbelt.component';
 
 describe('AppShellComponent', () => {
   let component: AppShellComponent;
@@ -278,16 +278,18 @@ describe('AppShellComponent', () => {
     cd = { detectChanges: jest.fn() };
 
     await TestBed.configureTestingModule({
-      declarations: [AppShellComponent],
+      declarations: [
+        AppShellComponent,
+        MockComponent(SystemPanelFrameComponent),
+        MockComponent(SysqueAlertComponent),
+        MockComponent(DxProgressBarComponent),
+        MockComponent(DxPopupComponent),
+        MockComponent(ElectricalToolbeltComponent),
+        MockComponent(SysqueProgressBarComponent),
+        MockComponent(AcrylicSurfaceComponent)
+      ],
       imports: [
-        CommonModule,
-        MockModule(SystemPanelFrameModule),
-        MockModule(SysqueAlertModule),
-        MockModule(DxProgressBarModule),
-        MockModule(DxPopupModule),
-        MockModule(ElectricalToolbeltModule),
-        MockModule(SysqueProgressBarModule),
-        MockModule(AcrylicSurfaceModule),
+        CommonModule
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
@@ -692,6 +694,7 @@ describe('AppShellComponent', () => {
   it('should call okClickPopupMessage and remove item from localStorage when isTetherConfiguration is false', () => {
     component.isTetherConfiguration = false;
     const removeItemSpy = jest.spyOn(Storage.prototype, 'removeItem');
+    jest.spyOn(acrylicSurfaceService, 'hide');
 
     component.onOkClickTetherConfiguration();
 
@@ -703,6 +706,7 @@ describe('AppShellComponent', () => {
     component.isTetherConfiguration = true;
     const removeItemSpy = jest.spyOn(Storage.prototype, 'removeItem');
     const okClickPopupMessageSpy = jest.spyOn(component, 'okClickPopupMessage');
+    jest.spyOn(acrylicSurfaceService, 'hide');
 
     component.onOkClickTetherConfiguration();
 

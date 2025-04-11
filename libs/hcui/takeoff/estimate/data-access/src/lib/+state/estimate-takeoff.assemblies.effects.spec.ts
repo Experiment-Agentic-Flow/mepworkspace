@@ -167,44 +167,4 @@ describe('EstimateTakeoffAssembliesEffects', () => {
     });
   });
 
-  describe('duplicateAssembly$', () => {
-    it('should call duplicateAssembly() service method and dispatch duplicateAssemblySuccess() action when service result is valid', () => {
-      const assembly: EstimateLineItem = <EstimateLineItem>{ id: '100', isAssembly: true, children: [] };
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-      const serviceSpy = jest.spyOn(estimateItemService, 'duplicateAssembly').mockReturnValue(of(assembly));
-
-      const toastServiceStub = TestBed.inject(ToastService);
-      const createToastSpy = jest.spyOn(toastServiceStub, 'success');
-
-      actions$.next(EstimateTakeoffActions.duplicateAssembly({ assembly }));
-      const effect = TestBed.inject(EstimateTakeoffAssembliesEffects);
-
-      const emits = [];
-      effect.duplicateAssembly$.subscribe((action) => emits.push(action));
-      expect(emits[0]).toEqual(EstimateTakeoffActions.duplicateAssemblySuccess({ assembly }));
-
-      expect(serviceSpy).toHaveBeenCalledTimes(1);
-      expect(createToastSpy).toHaveBeenCalledTimes(1);
-    });
-
-    it('should dispatch estimateTakeoffError action on duplicate when there is an error thrown by estimateItemService.duplicateAssembly()', () => {
-      actions$.next(
-        EstimateTakeoffActions.duplicateAssembly({ assembly: <EstimateLineItem>{ id: '12313', isAssembly: true } })
-      );
-      const estimateItemService = TestBed.inject(EstimateLineItemService);
-
-      const errorMessage = { message: '500 Server error', status: 500 };
-      jest.spyOn(estimateItemService, 'duplicateAssembly').mockReturnValue(throwError(errorMessage));
-
-      const toastServiceStub = TestBed.inject(ToastService);
-      const createToastSpy = jest.spyOn(toastServiceStub, 'error');
-
-      const effect = TestBed.inject(EstimateTakeoffAssembliesEffects);
-
-      effect.duplicateAssembly$.subscribe((result) => {
-        expect(createToastSpy).toHaveBeenCalledTimes(1);
-        expect(result).toEqual(EstimateTakeoffActions.estimateTakeoffError());
-      });
-    });
-  });
 });

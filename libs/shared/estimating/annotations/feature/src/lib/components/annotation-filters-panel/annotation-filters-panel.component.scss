@@ -49,6 +49,9 @@
     vertical-align: middle;
     padding-left: 8px;
   }
+  .filter-item {
+    padding-left: 16px;
+  }
 }
 
 :host ::ng-deep #estimating-filters-toggle {

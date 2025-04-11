@@ -13,17 +13,16 @@ import { of } from 'rxjs';
 import { AddFamilyInformationReturnCodes } from '../../../models/family-information-model';
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { MockModule } from 'ng-mocks';
-import { SysquePropertiesListModule } from '../../../../../../../shared/ui/src/lib/components/sysque-properties-list';
-import { SysqueNumberBoxOptionsLineModule } from '../../../../../../../shared/ui/src/lib/components/sysque-number-box-options-line';
-import { SysqueToggleButtonModule } from '../../../../../../../shared/ui/src/lib/components/sysque-switch-button';
-import { SysqueTextBoxDescriptionModule } from '../../../../../../../shared/ui/src/lib/components/sysque-text-area-description';
-import { DxButtonModule } from 'devextreme-angular';
-import { DxTabPanelModule } from 'devextreme-angular';
-import { ColorPickerModule } from 'ngx-color-picker';
-import { SysqueContextMenuModule } from '../../../../../../../shared/ui/src/lib/components/sysque-context-menu';
+import { MockComponent } from 'ng-mocks';
+import { SysquePropertiesListComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-properties-list';
+import { SysqueNumberBoxOptionsLineComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-number-box-options-line';
+import { SysqueToggleButtonComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-switch-button';
+import { SysqueTextBoxDescriptionComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-text-area-description';
+import { DxButtonComponent, DxTabPanelComponent } from 'devextreme-angular';
+import { ColorPickerComponent } from 'ngx-color-picker';
+import { SysQueContextMenuComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-context-menu';
 import { Parameters } from '../add-family-information-types';
-import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
+import { AlertComponent } from '../../../../../../../shared/ui/src/lib/components/alert';
 import { AlertStatus } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
 import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 
@@ -166,18 +165,20 @@ describe('HangerSpecificationFamilyInformation', () => {
     } as unknown as jest.Mocked<AcrylicSurfaceService>;
 
     await TestBed.configureTestingModule({
-      declarations: [HangerSpecificationFamilyInformation],
+      declarations: [
+        HangerSpecificationFamilyInformation,
+        MockComponent(SysquePropertiesListComponent),
+        MockComponent(SysqueNumberBoxOptionsLineComponent),
+        MockComponent(SysqueToggleButtonComponent),
+        MockComponent(SysqueTextBoxDescriptionComponent),
+        MockComponent(AlertComponent),
+        MockComponent(DxButtonComponent),
+        MockComponent(DxTabPanelComponent),
+        MockComponent(ColorPickerComponent),
+        MockComponent(SysQueContextMenuComponent),
+      ],
       imports: [
-        CommonModule,
-        MockModule(SysquePropertiesListModule),
-        MockModule(SysqueNumberBoxOptionsLineModule),
-        MockModule(SysqueToggleButtonModule),
-        MockModule(SysqueTextBoxDescriptionModule),
-        MockModule(AlertModule),
-        MockModule(DxButtonModule),
-        MockModule(DxTabPanelModule),
-        MockModule(ColorPickerModule),
-        MockModule(SysqueContextMenuModule),
+        CommonModule
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [

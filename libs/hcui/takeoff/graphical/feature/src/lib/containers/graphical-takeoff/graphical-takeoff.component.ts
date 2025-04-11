@@ -17,6 +17,7 @@ import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-a
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { NOT_SET_SCALE_ID } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { SharedGraphicalTakeoffApi, TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager, LinkedViewService } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
@@ -88,6 +89,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     FeatureFlags.TruEst_DEV_FaultToleranceUpdate
   );
 
+  isScaleChangeEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_ScaleChange);
+
   constructor(
     private annotationsApi: AnnotationsApi,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
@@ -111,7 +114,8 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     public drawingSnackbarService: DrawingCanvasSnackbarService,
     public stateService: StateService,
     private takeoffOrchestratorApi: TakeoffOrchestratorApi,
-    private featureFlagsApi: FeatureFlagsApi
+    private featureFlagsApi: FeatureFlagsApi,
+    private drawingsApi: DrawingsApi,
   ) {
     this.handleDrawingChanged();
     this.setDetailWhenIsLinkToEstimateStep();
@@ -141,6 +145,19 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
             this.deleteLinkedAnnotationGroup(groupToDelete.estimateLineItemId, groupToDelete.id);
           }
         });
+      });
+
+    this.drawingsApi.scaleChangeRequested$
+      .pipe(
+        filter((scaleChange) => !!scaleChange),
+        takeUntil(this.unsubscribe$)
+      )
+      .subscribe(({ changeScaleRequest: { scale, drawing, scaleMultiplier } }) => {
+        if (this.isScaleChangeEnabled()) {
+          this.takeoffOrchestratorApi.updateTakeoffByScaleChange(scale, drawing.id, scaleMultiplier);
+        } else {
+          this.drawingsApi.setScaleOnDrawing(scale, drawing, scaleMultiplier);
+        }
       });
 
     this.annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$

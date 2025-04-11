@@ -17,6 +17,9 @@ describe('DrawingGridConfig', () => {
     name: {
       dataField: 'originalFileName',
     },
+    numberText: {
+      dataField: 'numberText',
+    },
     versionText: {
       dataField: 'V1',
     },
@@ -62,6 +65,7 @@ describe('DrawingGridConfig', () => {
       'highlighter',
       '',
       'thumbnailPath',
+      'numberText',
       'originalFileName',
       'V1',
       'hasAnnotations',

@@ -56,7 +56,7 @@ export class CableCpcComponent {
         isValid = !(this.isSepIntError(this.cpc, this.cpcOpts) || this.areNoneCheckedError(this.cpc, this.cpcOpts));
       }
 
-      cableFacade.updateDetailsValidationErrors(isValid, "Cpc", "cpc");
+      cableFacade.updateCpcValidationErrors(isValid, "CPC", "cpc");
     });
   }
  

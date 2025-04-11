@@ -142,6 +142,14 @@ export class GraphicalTakeoffKeyboardShortcutConfig {
     description: this.translocoService.translate('canvas.keyboardShortcut.toggleAddersAndElevations'),
   };
 
+  readonly manualRenameDrawing: KeyboardShortcutData = {
+    callback: () => {
+      this.drawingsApi.setRenameDrawingContext('manual');
+    },
+    combo$: this.combos$.pipe(map((combos) => combos.renameDrawing)),
+    description: this.translocoService.translate('canvas.renameDrawing'),
+  };
+
   constructor(
     private autocountApi: AutocountApi,
     private drawingsApi: DrawingsApi,
