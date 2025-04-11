@@ -6,7 +6,7 @@ namespace ecui_e2e.Pages.CostLibraries
 {
   public class ItemsPage : BasePageModel
   {
-
+    private WaitHelper _waitHelper;
     public ItemsPage(WebDriverManager webDriverManager) : base(webDriverManager)
     {
 
@@ -40,7 +40,12 @@ namespace ecui_e2e.Pages.CostLibraries
     public void ClickMoreButton(int index) => ActionsHelper.Click(_byMoreButton, index);
     public void ClickMoreDelete(int index) => ActionsHelper.Click(_byMoreDelete, index);
     public void ClickMoreDuplicate(int index) => ActionsHelper.Click(_byMoreDuplicate, index);
-    public void EnterItemCode(string code) => ActionsHelper.SendKeys(_byItemCode, code);
+    public void EnterItemCode(string code)
+    {
+      ActionsHelper.SendKeys(_byItemCode, code);
+      ActionsHelper.SendKeys(_byItemCode, Keys.Enter);
+    }
+
     public void EnterItemDescription(int index, string description) => ActionsHelper.SendKeys(_byItemDescriptionTextInput, description, index);
     public bool IsGreenMessageDisplayed() => ActionsHelper.IsElementDisplayed(_byGreenMessage, 10);
     public void ClickCostLibraryBreadcrumb() => ActionsHelper.Click(_byCostLibraryBreadcrumb);

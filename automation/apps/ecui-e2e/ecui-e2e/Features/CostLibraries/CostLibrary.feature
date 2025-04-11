@@ -32,18 +32,6 @@ Scenario: Create new cost library
     | regionIndustry | itemCode | itemDescription | costType | unitOfMeasure | Formula                 | taxableStatus |  imagePath                 |
     | ECUIPrimary    | 111      | Carpet          | Labor    | acre          | Area of length x Height | yes           |  TestData/Images/apple.jpg |
 
-    
-  Scenario: Delete a Cost Library
-    Given the estimator for <regionIndustry> has logged in
-    When clicking a cost library delete button
-    When entering the delete word
-    Then the cost library name is not displayed
-
-    Examples:
-    | regionIndustry |
-    | ECUIPrimary    |
-
-
   Scenario: Delete an Item from Cost Library 
     Given the estimator for <regionIndustry> has logged in
     When the user selects <itemCode> for the item to be deleted

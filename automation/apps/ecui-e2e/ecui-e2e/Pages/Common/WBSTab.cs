@@ -11,7 +11,7 @@ namespace ecui_e2e.Pages.Common
 
     #region // By Locators
     private By _byWBSTabHeader = By.CssSelector("div[id*='-tab2'][class*='tab-header']");
-    private By _byWbsDivision = By.Id("droplistitem2f434405-19fa-4841-b6ce-5372a97d260c_1");
+    private By _byWbsDivision = By.CssSelector(".wbs-combo-inner");
     private By _bywbsDropdownTrigger = By.CssSelector("div.wbs-combo-inner");
 
     #endregion // By Locators
