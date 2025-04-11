@@ -29,9 +29,10 @@ import { TakeoffAuditTrailGridColumnDefinition } from './configuration/takeoff-a
 import { TakeoffAuditTrailGridConfigFactory } from './configuration/takeoff-audit-trail-grid-config-factory';
 import { TakeoffAuditTrailGridComponent } from './takeoff-audit-trail-grid.component';
 import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
-import { TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
+import { TakeoffOrchestratorFacade, TakeoffWbsBuilderService } from '@hcworkspace/takeoff/orchestrator/data-access';
 
 describe('TakeoffAuditTrailGridComponent', () => {
+  let takeoffOrchestratorFacade: TakeoffOrchestratorFacade;
   const getMockGridOptions = () => {
     return {
       editing: {
@@ -94,6 +95,13 @@ describe('TakeoffAuditTrailGridComponent', () => {
   let takeoffWbsBuilderService: TakeoffWbsBuilderService;
 
   beforeEach(() => {
+
+    takeoffOrchestratorFacade = MockService(TakeoffOrchestratorFacade, {
+      deleteTakeoffInformation$: EMPTY,
+      updateScaleInformation$: EMPTY,
+    });
+    spyOnAllFunctions(takeoffOrchestratorFacade);
+
     const stateServiceStub = {
       contentViewType$: of(ContentViewType.NAMechanical),
       userId$: EMPTY,
@@ -165,7 +173,9 @@ describe('TakeoffAuditTrailGridComponent', () => {
       getOriginValues: () => {},
     };
 
-    estimateTakeoffFacade = MockService(EstimateTakeoffFacade);
+    estimateTakeoffFacade = MockService(EstimateTakeoffFacade,{
+      auditTrailExpandedRowDetails$: EMPTY,
+    });
     spyOnAllFunctions(estimateTakeoffFacade);
     estimateTakeoffFacade.isAuditTrailLoaded$ = EMPTY;
     estimateTakeoffFacade.editAssemblySuccess$ = EMPTY;
@@ -255,6 +265,7 @@ describe('TakeoffAuditTrailGridComponent', () => {
         { provide: SelectedItemsSignalService, useValue: selectedItemsSignalService },
         { provide: HcuiWbsApi, useValue: hcuiWbsApi },
         { provide: TakeoffWbsBuilderService, useValue: takeoffWbsBuilderService },
+        { provide: TakeoffOrchestratorFacade, useValue: takeoffOrchestratorFacade },
       ],
     })
       .overrideComponent(TakeoffAuditTrailGridComponent, {
@@ -3961,6 +3972,101 @@ describe('TakeoffAuditTrailGridComponent', () => {
         expect(item.visible).toBe(testcase.expectedVisibility);
       });
     });
+  });
+
+  describe('deleteTakeoffInformation$', () => {  
+    it('should call auditTrailRowUpdated when a typical is deleted successfully', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+      
+      const deleteResult = { success: true, annotationGroupIdList: ['group1', 'group2'] };
+      const auditTrailExpandedRowDetails = [
+        {
+          lineItemId: 'typical',
+          lineItems: [{ annotationGroupId: 'group2' }],
+        },
+      ];
+
+      estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of(<any>auditTrailExpandedRowDetails);
+      jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
+     
+      takeoffOrchestratorFacade.deleteTakeoffInformation$ = of(deleteResult);
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+
+      fixture.detectChanges();
+
+      expect(estimateTakeoffFacade.auditTrailRowUpdated).toHaveBeenCalledWith('typical');
+    });
+
+    it('should not call auditTrailRowUpdated when a typical delete fails', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+      
+      const deleteResult = { success: false, annotationGroupIdList: ['group1', 'group2'] };
+      const auditTrailExpandedRowDetails = [
+        {
+          lineItemId: 'typical',
+          lineItems: [{ annotationGroupId: 'group2' }],
+        },
+      ];
+
+      estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of(<any>auditTrailExpandedRowDetails);
+      jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
+     
+      takeoffOrchestratorFacade.deleteTakeoffInformation$ = of(deleteResult);
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+
+      fixture.detectChanges();
+
+      expect(estimateTakeoffFacade.auditTrailRowUpdated).not.toHaveBeenCalled();
+    });
+
+    it('should not call auditTrailRowUpdated when delete information is undefined', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+      
+      const deleteResult = undefined;
+      const auditTrailExpandedRowDetails = [
+        {
+          lineItemId: 'typical',
+          lineItems: [{ annotationGroupId: 'group2' }],
+        },
+      ];
+
+      estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of(<any>auditTrailExpandedRowDetails);
+      jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
+     
+      takeoffOrchestratorFacade.deleteTakeoffInformation$ = of(deleteResult);
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+
+      fixture.detectChanges();
+
+      expect(estimateTakeoffFacade.auditTrailRowUpdated).not.toHaveBeenCalled();
+    });
+
+    it('should not call auditTrailRowUpdated when a typical is deleted successfully but not in the list of expanded rows', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+      
+      const deleteResult = { success: true, annotationGroupIdList: ['group1', 'group2'] };
+      const auditTrailExpandedRowDetails = [
+        {
+          lineItemId: 'typical',
+          lineItems: [{ annotationGroupId: 'group3' }],
+        },
+      ];
+
+      estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of(<any>auditTrailExpandedRowDetails);
+      jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
+     
+      takeoffOrchestratorFacade.deleteTakeoffInformation$ = of(deleteResult);
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+
+      fixture.detectChanges();
+
+      expect(estimateTakeoffFacade.auditTrailRowUpdated).not.toHaveBeenCalled();
+    });
+
   });
 
 });
