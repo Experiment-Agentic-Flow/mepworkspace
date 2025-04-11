@@ -4069,4 +4069,100 @@ describe('TakeoffAuditTrailGridComponent', () => {
 
   });
 
+  describe('updateScaleInformation$', () => {  
+    it('should call auditTrailRowUpdated when an expanded rows associated drawings scale is updated successfully', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+      
+      const updateResult = { success: true, drawingId: 'draw-1' };
+      const auditTrailExpandedRowDetails = [
+        {
+          lineItemId: 'typical',
+          lineItems: [{ drawingId: 'draw-1' }],
+        },
+      ];
+
+      estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of(<any>auditTrailExpandedRowDetails);
+      jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
+     
+      takeoffOrchestratorFacade.updateScaleInformation$ = of(updateResult);
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+
+      fixture.detectChanges();
+
+      expect(estimateTakeoffFacade.auditTrailRowUpdated).toHaveBeenCalledWith('typical');
+    });
+
+    it('should not call auditTrailRowUpdated when an expanded rows associated drawings scale is not updated successfully', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+      
+      const updateResult = { success: false, drawingId: 'draw-1' };
+      const auditTrailExpandedRowDetails = [
+        {
+          lineItemId: 'typical',
+          lineItems: [{ drawingId: 'draw-1' }],
+        },
+      ];
+
+      estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of(<any>auditTrailExpandedRowDetails);
+      jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
+     
+      takeoffOrchestratorFacade.updateScaleInformation$ = of(updateResult);
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+
+      fixture.detectChanges();
+
+      expect(estimateTakeoffFacade.auditTrailRowUpdated).not.toHaveBeenCalled();
+    });
+
+    it('should not call auditTrailRowUpdated when the result is undefined', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+      
+      const updateResult = undefined;
+      const auditTrailExpandedRowDetails = [
+        {
+          lineItemId: 'typical',
+          lineItems: [{ drawingId: 'draw-1' }],
+        },
+      ];
+
+      estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of(<any>auditTrailExpandedRowDetails);
+      jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
+     
+      takeoffOrchestratorFacade.updateScaleInformation$ = of(updateResult);
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+
+      fixture.detectChanges();
+
+      expect(estimateTakeoffFacade.auditTrailRowUpdated).not.toHaveBeenCalled();
+    });
+
+    it('should not call auditTrailRowUpdated when a drawing scale is update successfully but not in the list of expanded rows', () => {
+      const estimateTakeoffFacade = TestBed.inject(EstimateTakeoffFacade);
+      const takeoffOrchestratorFacade = TestBed.inject(TakeoffOrchestratorFacade);
+      
+      const updateResult = { success: true, drawingId: 'draw-2' };
+      const auditTrailExpandedRowDetails = [
+        {
+          lineItemId: 'typical',
+          lineItems: [{ drawingId: 'draw-1' }],
+        },
+      ];
+
+      estimateTakeoffFacade.auditTrailExpandedRowDetails$ = of(<any>auditTrailExpandedRowDetails);
+      jest.spyOn(estimateTakeoffFacade, 'auditTrailRowUpdated');
+     
+      takeoffOrchestratorFacade.updateScaleInformation$ = of(updateResult);
+      const fixture = TestBed.createComponent(TakeoffAuditTrailGridComponent);
+
+      fixture.detectChanges();
+
+      expect(estimateTakeoffFacade.auditTrailRowUpdated).not.toHaveBeenCalled();
+    });
+
+  });
+
+
 });

@@ -41,6 +41,14 @@ describe('TakeoffOrchestrator Selectors', () => {
     expect(result).toEqual(expected);
   });
 
+  it("getDeleteTakeoffInformation () should return the value of 'deleteTakeoffInformation'", () => {
+    const expected = { success: true, annotationGroupId: 'annotationGroupId', annotationGroupIdList: ['annotationGroupId1'] };
+    const storeState = { takeoffOrchestrator: { deleteTakeoffInformation: expected } };
+    const result = takeoffOrchestratorQuery.getDeleteTakeoffInformation(storeState);
+
+    expect(result).toEqual(expected);
+  });
+
   it("getDeleteErrorInformation() should return the value of 'deleteErrorInformation'", () => {
     const deleteErrorInformation = { errorMessage: 'error on delete' };
     const storeState = { takeoffOrchestrator: { deleteErrorInformation: deleteErrorInformation } };
