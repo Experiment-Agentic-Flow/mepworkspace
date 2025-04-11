@@ -719,6 +719,100 @@ describe('EstimateTakeoff Reducer', () => {
         }
       ]);
     });
+
+    it('should mark the parent row as updated when a child line item within typical is updated', () => {
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        auditTrailExpandedRowDetails: [
+          <any>{
+            lineItemId: "typical1",
+            rowUpdated: false,
+            lineItems: [
+              <any>{ id: "childItem1", drawingId: "DRAW_123" },
+              <any>{ id: "childItem2", drawingId: "DRAW_456" }
+            ]
+          },
+          <any>{
+            lineItemId: "typical2",
+            rowUpdated: false,
+            lineItems: [
+              <any>{ id: "childItem3", drawingId: "DRAW_789" },
+              <any>{ id: "childItem4", drawingId: "DRAW_101" }
+            ]
+          }
+        ],
+      };
+
+      // Update a line item that is a child within typical1
+      const action = EstimateTakeoffActions.updateLineItemQuantitiesSuccess({ lineItemId: 'childItem2' });
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(updatedState.auditTrailExpandedRowDetails).toEqual([
+        <any>{
+          lineItemId: "typical1",
+          rowUpdated: true, // Should be marked as updated because childItem2 belongs to this typical
+          lineItems: [
+            <any>{ id: "childItem1", drawingId: "DRAW_123" },
+            <any>{ id: "childItem2", drawingId: "DRAW_456" }
+          ]
+        },
+        <any>{
+          lineItemId: "typical2",
+          rowUpdated: false, // Should remain unchanged
+          lineItems: [
+            <any>{ id: "childItem3", drawingId: "DRAW_789" },
+            <any>{ id: "childItem4", drawingId: "DRAW_101" }
+          ]
+        }
+      ]);
+    });
+
+    it('should mark multiple parent rows as updated when a child line item is in multiple typicals', () => {
+      const currentState: EstimateTakeoffState = {
+        ...initialState,
+        auditTrailExpandedRowDetails: [
+          <any>{
+            lineItemId: "typical1",
+            rowUpdated: false,
+            lineItems: [
+              <any>{ id: "childItem1", drawingId: "DRAW_123" },
+              <any>{ id: "sharedItem", drawingId: "DRAW_456" }
+            ]
+          },
+          <any>{
+            lineItemId: "typical2",
+            rowUpdated: false,
+            lineItems: [
+              <any>{ id: "childItem3", drawingId: "DRAW_789" },
+              <any>{ id: "sharedItem", drawingId: "DRAW_456" } // Same item also in typical1
+            ]
+          }
+        ],
+      };
+
+      // Update a line item that is in both typical1 and typical2
+      const action = EstimateTakeoffActions.updateLineItemQuantitiesSuccess({ lineItemId: 'sharedItem' });
+      const updatedState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
+
+      expect(updatedState.auditTrailExpandedRowDetails).toEqual([
+        <any>{
+          lineItemId: "typical1",
+          rowUpdated: true, // Should be marked as updated
+          lineItems: [
+            <any>{ id: "childItem1", drawingId: "DRAW_123" },
+            <any>{ id: "sharedItem", drawingId: "DRAW_456" }
+          ]
+        },
+        <any>{
+          lineItemId: "typical2",
+          rowUpdated: true, // Should also be marked as updated
+          lineItems: [
+            <any>{ id: "childItem3", drawingId: "DRAW_789" },
+            <any>{ id: "sharedItem", drawingId: "DRAW_456" }
+          ]
+        }
+      ]);
+    });
   });
 
   describe('saveLineItemsSuccess', () => {
