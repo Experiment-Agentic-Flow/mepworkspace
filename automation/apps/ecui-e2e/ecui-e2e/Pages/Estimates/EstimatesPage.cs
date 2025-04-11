@@ -22,12 +22,11 @@ namespace ecui_e2e.Pages.Estimates
     #region // Methods
 
     public void ClickCreateEstimateButton() => ActionsHelper.Click(_byCreateEstimateButton);
-    
+
     public void WaitUntilAddEstimateButtonIsVisible() => ActionsHelper.IsElementVisible(_byCreateEstimateButton);
     public void ClickDeleteEstimateButton()
     {
       ActionsHelper.Click(_byModalMoreButton);
-      Thread.Sleep(3000);
       ActionsHelper.Click(_byMoreDeleteButton);
       ActionsHelper.SendKeys(_byDeleteConfirmButton, "Delete");
       ActionsHelper.Click(_byDeleteButton);
