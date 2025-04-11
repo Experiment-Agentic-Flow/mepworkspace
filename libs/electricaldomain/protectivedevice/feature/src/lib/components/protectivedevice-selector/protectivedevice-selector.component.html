@@ -6,8 +6,8 @@
                 <span class="common-toolbar-spacer"></span>
             </mat-toolbar>
         </div>
-
-        <div class="pd-sel-common-contentarea" *ngIf="showProtectiveDeviceSelector()">
+        @if(showProtectiveDeviceSelector()) {
+        <div class="pd-sel-common-contentarea">
             <div *ngIf="isCancelButtonVisible()" class="pd-sel-button-container">
                 <!--Back or Cancel buttom section-->
                 <modus-button id="cancel" button-style="borderless" color="secondary" style="margin-left: 14px;"
@@ -217,7 +217,7 @@
             </div>
         </div>
 
-        <div class="common-footer" *ngIf="showProtectiveDeviceSelector()">
+        <div class="common-footer">
             <div class="pd-sel-pagination-container">
                 <div class="pd-sel-pagination-content">
                     <label class="pd-sel-pagination-label-text">{{t('pd.general.countShow',
@@ -230,5 +230,6 @@
                 </modus-button>
             </div>
         </div>
+        }
     </ng-container>
 </div>
