@@ -238,8 +238,8 @@ const assembliesReducer = createReducer(
     };
   }),
   on(
-    AssembliesActions.saveAssembly, 
-    AssembliesActions.saveNewAssembly, 
+    AssembliesActions.saveAssembly,
+    AssembliesActions.saveNewAssembly,
     AssembliesActions.addSearchedAssemblyItems,
     AssembliesActions.addSearchItem,
     (state) => ({
@@ -278,7 +278,7 @@ const assembliesReducer = createReducer(
     ...state,
     isSpinnerVisible: true,
   })),
-  on(AssembliesActions.moveAssemblySuccess, (state, action) => {
+  on(AssembliesActions.moveAssemblyToDifferentListSuccess, (state, action) => {
     let currentAssemblies = [...state.assemblies];
     currentAssemblies = removeAssemblyById(currentAssemblies, action.assemblyId);
 
@@ -290,7 +290,7 @@ const assembliesReducer = createReducer(
       assemblies: currentAssemblies,
     };
   }),
-  on(AssembliesActions.moveAssemblyFailure, (state, action) => ({
+  on(AssembliesActions.moveAssemblySuccess, AssembliesActions.moveAssemblyFailure, (state) => ({
     ...state,
     isSpinnerVisible: false,
   })),

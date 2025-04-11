@@ -27,7 +27,7 @@
 
   <mep-annotation-properties
     *ngIf="isAnnotationPropertiesVisible"
-    [showAddersElevation]="(selectedAddersElevation$ | async)?.length > 0 && (enableAddersElevation$ | async)"
+    [showAddersElevation]="(selectedAddersElevation$ | async)?.length > 0 && enableAddersElevation()"
     [showPointText]="showPointText$ | async"
     [isIsometric]="isIsometric"
     [customPanel]="customAnnotationPropertiesPanel"
@@ -127,7 +127,7 @@
     <mep-hover-panel
       [display]="displayHoverPanel"
       [position]="hoverPanelPosition"
-      [selection]="hoverInfo"
+      [links]="hoverInfo"
       (hoverPanelEvent)="onHoverPanelEvent($event)"
     >
     </mep-hover-panel>
@@ -145,7 +145,7 @@
   (popups, dx side panels, snackbars, etc.).
 -->
 <ng-container>
-  <mep-gt-keyboard-shortcuts [dataSource]="keyboardShortcutsDataSource$ | async"></mep-gt-keyboard-shortcuts>
+  <mep-gt-keyboard-shortcuts [dataSource]="keyboardShortcutsDataSource()"></mep-gt-keyboard-shortcuts>
 
   <ng-template #manageLayersPanelTemplate>
     <mep-manage-annotation-layer></mep-manage-annotation-layer>

@@ -20,7 +20,6 @@ import { Store } from '@ngrx/store';
 import { firstValueFrom } from 'rxjs';
 import { map, take, withLatestFrom } from 'rxjs/operators';
 import { FeatureFlags } from '../../../../drawings-flags';
-import { StateService } from '../application-services/state.service';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import {
   clearSelectedDrawing,
@@ -32,6 +31,7 @@ import {
   dismissFailedConversionSummary,
   editDrawingMatrix,
   editDrawingName,
+  editDrawingNumberText,
   editDrawingOrder,
   editDrawingRotation,
   editDrawingScale,
@@ -77,7 +77,6 @@ export class DrawingsFacade {
 
   constructor(
     private featureFlagsApi: FeatureFlagsApi,
-    private stateService: StateService,
     private store: Store<any>,
     private trimbleConversionService: TrimbleConversionService,
     private estimatesApi: EstimatesApi
@@ -100,7 +99,7 @@ export class DrawingsFacade {
   allDrawingScales$ = this.store.select(drawingsQuery.getAllDrawingScales);
 
   allActiveDrawings$ = this.store.select(drawingsQuery.getAllActiveDrawings).pipe(
-    withLatestFrom(this.stateService.selectedEstimateId$),
+    withLatestFrom(this.estimatesApi.selectedEstimateId$),
     map(([drawings, estId]) => {
       return drawings.filter((drawing) => drawing.estimateId === estId);
     })
@@ -108,14 +107,14 @@ export class DrawingsFacade {
   allActiveDrawings = toSignal(this.allActiveDrawings$);
 
   allActiveAndInactiveDrawings$ = this.store.select(drawingsQuery.getAllActiveAndInactiveDrawings).pipe(
-    withLatestFrom(this.stateService.selectedEstimateId$),
+    withLatestFrom(this.estimatesApi.selectedEstimateId$),
     map(([drawings, estId]) => {
       return drawings.filter((drawing) => drawing.estimateId === estId);
     })
   );
 
   convertingDrawings$ = this.store.select(drawingsQuery.getConvertingDrawings).pipe(
-    withLatestFrom(this.stateService.selectedEstimateId$),
+    withLatestFrom(this.estimatesApi.selectedEstimateId$),
     map(([conversions, estId]) => {
       return conversions ? conversions.filter((drawing) => drawing.estimateId === estId) : [];
     })
@@ -254,6 +253,10 @@ export class DrawingsFacade {
 
   editDrawingName(drawingId: string, newName: string, oldName: string) {
     this.store.dispatch(editDrawingName({ drawingId, newName, oldName }));
+  }
+
+  editDrawingNumberText(drawingId: string, newNumberText: string, oldNumberText: string) {
+    this.store.dispatch(editDrawingNumberText({ drawingId, newNumberText, oldNumberText }));
   }
 
   editDrawingVersionText(drawingId: string, newVersionText: string, oldVersionText: string) {

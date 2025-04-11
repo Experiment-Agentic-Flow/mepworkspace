@@ -9,6 +9,7 @@ export const PROTECTIVEDEVICE_FEATURE_KEY = 'protectivedevice';
 export interface ProtectivedeviceState {
   loaded: boolean;
   error?: string | null;
+  isApplying: boolean;
   applySuccess?: boolean;
   applyErrors?: Array<string>
 
@@ -27,6 +28,8 @@ export interface ProtectivedevicePartialState {
 export const initialProtectivedeviceState: ProtectivedeviceState = {
   // set initial required properties
   loaded: false,
+  error: null,
+  isApplying: false,
 };
 
 const reducer = createReducer(
@@ -56,14 +59,25 @@ const reducer = createReducer(
   })),
   on(ProtectivedeviceActions.updateCombinationOptionsFailure, (state, { error }) => ({ ...state, error, loaded: true })),
 
-  on(ProtectivedeviceActions.applyCombinationChanges, (state) => ({ ...state, loaded: false, error: null })),
+  on(ProtectivedeviceActions.applyCombinationChanges, (state) => ({
+     ...state, 
+     loaded: false,
+     isApplying: true,
+  })),
   on(ProtectivedeviceActions.applyCombinationChangesSuccess, (state, { applyResponse }) => ({
     ...state,
     loaded: true,
+    error: null,
+    isApplying: false,
     applySuccess: applyResponse.success,
     applyErrors: applyResponse.errors
   })),
-  on(ProtectivedeviceActions.applyCombinationChangesFailure, (state, { error }) => ({ ...state, error: error, loaded: true })),
+  on(ProtectivedeviceActions.applyCombinationChangesFailure, (state, { error }) => ({
+    ...state, 
+    loaded: true,
+    error: error, 
+    isApplying: false,
+  })),
 
   on(ProtectivedeviceActions.removeDevice, (state, { deviceType }) => {
     switch (deviceType) {

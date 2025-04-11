@@ -1,0 +1,105 @@
+import { Injectable } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute } from '@angular/router';
+import { of } from 'rxjs';
+import { TranslocoService } from '@ngneat/transloco';
+
+import { ProtectivedeviceSingleBaseComponent } from './protectivedevice-single-base';
+import { ProtectivedeviceFacade } from '../../../../../protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
+import { ProtectivedeviceSelectorNavigationService } from '../../../../../common/data-access/src/lib/services/protectivedevice-selector-navigation-service';
+import { CircuitProtectionDeviceType, DeviceType, DeviceUseCase, NavigationServiceAction, VoltageLevel } from '../../../../../common/data-access/src/lib/common.models';
+
+class MockProtectivedeviceFacade {
+    deviceCombinationEntity$ = of(null);
+    isApplyingSignal = of(false);
+    isApplyEnabledSignal = of(true);
+    handleNavigationAction = jest.fn();
+    getCombinationOptions = jest.fn();
+    addDevice = jest.fn();
+    removeDevice = jest.fn();
+    applyCombinationChanges = jest.fn();
+}
+
+class MockNavigationService {
+    action = NavigationServiceAction.Select;
+    deviceCallerPath = '';
+    showPdc = jest.fn().mockReturnValue(true);
+}
+
+class MockTranslocoService {
+    getActiveLang = jest.fn().mockReturnValue('en');
+    setFallbackLangForMissingTranslation = jest.fn(); // Add the missing method
+    setDefaultLang = jest.fn(); // Mock setDefaultLang if needed
+    isLang = jest.fn().mockReturnValue(true); // Mock isLang if needed
+    setActiveLang = jest.fn(); // Add the missing setActiveLang method
+}
+
+// Concrete implementation of the abstract class for testing
+@Injectable()
+class TestProtectivedeviceSingleComponent extends ProtectivedeviceSingleBaseComponent {
+    pdType = CircuitProtectionDeviceType.Ocpd;
+    useCase: DeviceUseCase = {
+        voltageLevel: VoltageLevel.LowVoltage,
+        deviceType: DeviceType.Ocpd,
+    } as DeviceUseCase;
+}
+
+describe('ProtectivedeviceSingleBaseComponent', () => {
+    let component: TestProtectivedeviceSingleComponent;
+    let protectivedeviceFacade: MockProtectivedeviceFacade;
+    let navigationService: MockNavigationService;
+
+    beforeEach(() => {
+        TestBed.configureTestingModule({
+            providers: [
+                { provide: ProtectivedeviceFacade, useClass: MockProtectivedeviceFacade },
+                { provide: ProtectivedeviceSelectorNavigationService, useClass: MockNavigationService },
+                { provide: TranslocoService, useClass: MockTranslocoService },
+                {
+                    provide: ActivatedRoute,
+                    useValue: { snapshot: { queryParamMap: { get: () => 'en' } } },
+                },
+                TestProtectivedeviceSingleComponent, // Provide the concrete implementation
+            ],
+        });
+
+        protectivedeviceFacade = TestBed.inject(ProtectivedeviceFacade) as unknown as MockProtectivedeviceFacade;
+        navigationService = TestBed.inject(ProtectivedeviceSelectorNavigationService) as unknown as MockNavigationService;
+
+        component = TestBed.inject(TestProtectivedeviceSingleComponent);
+        component['_projectId'] = 'project1';
+        component['_ownerId'] = 'owner1';
+        component['_locationId'] = 'location1';
+    });
+
+    it('should initialize and handle navigation action if action is Select', () => {
+        component.ngOnInit();
+        expect(protectivedeviceFacade.handleNavigationAction).toHaveBeenCalledWith('project1', 'owner1', 'location1');
+    });
+
+    it('should initialize but not get combination options if action is not Select', () => {
+        navigationService.action = NavigationServiceAction.NoAction;
+        component.ngOnInit();
+        expect(protectivedeviceFacade.getCombinationOptions).not.toHaveBeenCalledWith('project1', 'owner1', 'location1');
+    });
+
+    it('should show protective device if deviceCombinationEntity exists and showPdc returns true', () => {
+        component['deviceCombinationEntity'] = {};
+        expect(component.haveProtectiveDeviceCombo()).toBe(true);
+    });
+
+    it('should add a device when onAddDevice is called', () => {
+        component.onAddDevice(CircuitProtectionDeviceType.Ocpd);
+        expect(protectivedeviceFacade.addDevice).toHaveBeenCalledWith('project1', 'owner1', 'location1', CircuitProtectionDeviceType.Ocpd);
+    });
+
+    it('should remove a device when onRemoveDevice is called', () => {
+        component.onRemoveDevice(CircuitProtectionDeviceType.Ocpd);
+        expect(protectivedeviceFacade.removeDevice).toHaveBeenCalledWith(CircuitProtectionDeviceType.Ocpd);
+    });
+
+    it('should save cable protection when saveCableProtection is called', () => {
+        component.saveCableProtection();
+        expect(protectivedeviceFacade.applyCombinationChanges).toHaveBeenCalledWith('project1', 'owner1', 'location1');
+    });
+});

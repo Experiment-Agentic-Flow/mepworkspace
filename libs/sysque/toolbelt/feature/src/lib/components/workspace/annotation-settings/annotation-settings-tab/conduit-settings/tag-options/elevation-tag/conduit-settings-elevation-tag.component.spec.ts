@@ -11,12 +11,12 @@ import { Annotation, DisplayUnit } from '../../../../../../../models/annotation-
 import { of } from 'rxjs';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { SysqueDropdownOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-dropdown-options-line';
-import { SysqueNumberBoxOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-number-box-options-line';
-import { SysqueRadioButtonOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-radio-button-options-line';
-import { SysqueCheckBoxOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-check-box-options-line';
-import { SysqueLocationOptionsLineModule } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-location-options-line';
-import { MockModule } from 'ng-mocks';
+import { SysqueDropdownOptionsLineComponent } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-dropdown-options-line';
+import { SysqueNumberBoxOptionsLineComponent } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-number-box-options-line';
+import { SysqueRadioButtonOptionsLineComponent } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-radio-button-options-line';
+import { SysqueCheckboxOptionsLineComponent } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-check-box-options-line';
+import { SysqueLocationOptionsLineComponent } from '../../../../../../../../../../../shared/ui/src/lib/components/sysque-location-options-line';
+import { MockComponent } from 'ng-mocks';
 
 describe('ConduitSettingsElevationTagComponent', () => {
   let component: ConduitSettingsElevationTagComponent;
@@ -43,15 +43,17 @@ describe('ConduitSettingsElevationTagComponent', () => {
   };
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ConduitSettingsElevationTagComponent],
+      declarations: [
+        ConduitSettingsElevationTagComponent,
+        MockComponent(SysqueDropdownOptionsLineComponent),
+        MockComponent(SysqueNumberBoxOptionsLineComponent), 
+        MockComponent(SysqueRadioButtonOptionsLineComponent),
+        MockComponent(SysqueCheckboxOptionsLineComponent),
+        MockComponent(SysqueLocationOptionsLineComponent)
+      ],
       imports: [
         CommonModule,
-        FormsModule,
-        MockModule(SysqueDropdownOptionsLineModule),
-        MockModule(SysqueNumberBoxOptionsLineModule),
-        MockModule(SysqueRadioButtonOptionsLineModule),
-        MockModule(SysqueCheckBoxOptionsLineModule),
-        MockModule(SysqueLocationOptionsLineModule),
+        FormsModule
       ],
       providers: [{ provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade }],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],

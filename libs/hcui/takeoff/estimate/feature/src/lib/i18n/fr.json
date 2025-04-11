@@ -1,14 +1,4 @@
 {
-  "duplicateAssembly": {
-    "duplicateAssemblyItem": "Dupliquer l'assemblage",
-    "drawing": "Dessin",
-    "cancel": "Annuler",
-    "duplicate": "Dupliquer",
-    "successDuplicate": "{{itemDescription}} a été dupliquée",
-    "failedDuplicate": "{{itemDescription}} n'a pas été dupliquée",
-    "assemblyDetailsRetrievalError": "Les détails de l'assemblage n'ont pas été récupérés avec succès. Veuillez réessayer",
-    "assemblyPriceLaborCalculationError": "Les informations relatives au prix de l'assemblage et à la main-d'œuvre n'ont pas pu être calculées"
-  },
   "discountMultiplierGreater": "Le facteur de réduction doit être un nombre supérieur ou égal à 0",
   "netPrice": "Le prix net doit être compris entre 0,00 et 99999,00",
   "laborGreater": "La main d'œuvre doit être une valeur égale à 0.000 ou plus",
@@ -74,26 +64,13 @@
     "workBreakdown": "Subdivision",
     "drawing": "Dessin",
     "noDrawing": "Aucun dessin",
-    "origin": "Origine"
+    "origin": "Origine",
+    "blank" : "(Vide)"
   },
   "deleteItem": {
     "successDelete": "{{itemDescription}} a bien été supprimé de votre offre",
     "successDeleteGeneric": "Supprimé avec succès",
     "failureDelete": "Erreur lors de la suppression depuis l'offre"
-  },
-  "duplicateItem": {
-    "cancel": "Annuler",
-    "duplicate": "Dupliquer",
-    "duplicateItem": "Dupliquer l'article",
-    "quantity": "Quantité",
-    "quantityPlaceholder": "Saisir la quantité",
-    "quantityValidationRangeMessage": "La quantité doit être un nombre compris entre -9'999'999'999.999 et 9'999'999'999.999",
-    "quantityZeroValidationMessage": "Quantité ne peut pas être égale à 0",
-    "drawing": "Dessin",
-    "assemblyPriceLaborCalculationError": "Les informations relatives au prix de l'assemblage et à la main-d'œuvre n'ont pas pu être calculées",
-    "successDuplicate": "{{itemDescription}} a été dupliquée",
-    "failureDuplicate": "{{itemDescription}} n'a pas été dupliquée",
-    "assemblyDetailsRetrievalError": "Les détails de l'assemblage n'ont pas été récupérés avec succès. Veuillez réessayer"
   },
   "insertItem": {
     "successInsert": "{{itemDescription}} jouté avec succès à la liste d'articles",
@@ -153,5 +130,10 @@
     "drawing": "Drawing",
     "explanationText" : "Spécifiez les nouvelles valeurs ou ne faites aucun changement pour conserver les valeurs d'origine.",
     "duplicationFailure": "Erreur lors de la duplication d'articles"
+  },
+  "changeWorkBreakdowns": {
+    "disabledTooltip": "Pour modifier les subdivisions du travail, sélectionnez une ligne",
+    "enabledTooltip": "Modifier les subdivisions",
+    "invalidSelectionTooltip": "Votre sélection contient des typiques. Il n'est pas possible d'utiliser cette fonction sur des typiques."
   }
 }

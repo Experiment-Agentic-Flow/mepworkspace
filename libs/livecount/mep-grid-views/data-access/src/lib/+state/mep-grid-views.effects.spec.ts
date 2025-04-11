@@ -125,15 +125,15 @@ describe('MepGridViewsEffects', () => {
     it('should return getMepGridViewByIdSuccess action on success', () => {
       const id = '1';
       const groupKey = 'testGroupKey';
-      const hiddenColumnsInfo = ['origin'];
+      const inactiveColumnsInfo = ['origin'];
 
       const data: ApplicationSettingsGroup = {
         id: '1',
         settingName: 'test',
-        value: { gridConfig: {}, isDefaultView: false, hiddenColumnsInfo },
+        value: { gridConfig: {}, isDefaultView: false, inactiveColumnsInfo },
       };
       const completion = MepGridViewsActions.getMepGridViewByIdSuccess({
-        view: { id: '1', name: 'test', gridConfig: {}, isDefaultView: false, hiddenColumnsInfo },
+        view: { id: '1', name: 'test', gridConfig: {}, isDefaultView: false, inactiveColumnsInfo },
       });
       jest.spyOn(applicationSettingsGroupServiceStub, 'getApplicationSettingById').mockReturnValue(of(data));
       actions$ = hot('-a-|', { a: MepGridViewsActions.getMepGridViewById({ id, groupKey }) });
@@ -166,14 +166,14 @@ describe('MepGridViewsEffects', () => {
     const value = 'testValue';
 
     it('should return updateMepGridViewSuccess action when updateApplicationSettingById succeeds', () => {
-      const hiddenColumnsInfo = ['origin'];
+      const inactiveColumnsInfo = ['origin'];
 
       const data: ApplicationSettingsGroup = {
         id: '1',
         settingName: 'test',
-        value: { gridConfig: {}, isDefaultView: false, hiddenColumnsInfo },
+        value: { gridConfig: {}, isDefaultView: false, inactiveColumnsInfo },
       };
-      const view: View = { id: '1', name: 'test', gridConfig: {}, isDefaultView: false, hiddenColumnsInfo };
+      const view: View = { id: '1', name: 'test', gridConfig: {}, isDefaultView: false, inactiveColumnsInfo };
       const action = MepGridViewsActions.updateMepGridView({ groupKey, id, propertyPath, value });
       const completion = MepGridViewsActions.updateMepGridViewSuccess({ view });
       jest.spyOn(applicationSettingsGroupServiceStub, 'updateApplicationSettingById').mockReturnValue(of(data));

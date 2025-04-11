@@ -79,7 +79,7 @@ describe('AssemblyLibrarySearchAdapter', () => {
         .runPagedSearchQuery({ pageNumber, pageSize, filters, searchTerm: '' })
         .subscribe((searchResults) => emits.push(searchResults));
 
-      expect(assemblySearchService.getAssemblies).toHaveBeenCalledWith(undefined, pageNumber, pageSize);
+      expect(assemblySearchService.getAssemblies).toHaveBeenCalledWith(undefined, pageNumber, pageSize, undefined);
     });
 
     it('should execute a paged search using one filtercategory', () => {
@@ -95,7 +95,7 @@ describe('AssemblyLibrarySearchAdapter', () => {
         .runPagedSearchQuery({ pageNumber, pageSize, filters, searchTerm: '' })
         .subscribe((searchResults) => emits.push(searchResults));
 
-      expect(assemblySearchService.getAssemblies).toHaveBeenCalledWith('filter-key-1', pageNumber, pageSize);
+      expect(assemblySearchService.getAssemblies).toHaveBeenCalledWith('filter-key-1', pageNumber, pageSize, undefined);
     });
 
     it('should execute a paged search using last element in filtercategories', () => {
@@ -111,7 +111,7 @@ describe('AssemblyLibrarySearchAdapter', () => {
         .runPagedSearchQuery({ pageNumber, pageSize, filters, searchTerm: '' })
         .subscribe((searchResults) => emits.push(searchResults));
 
-      expect(assemblySearchService.getAssemblies).toHaveBeenCalledWith('filter-key-2', pageNumber, pageSize);
+      expect(assemblySearchService.getAssemblies).toHaveBeenCalledWith('filter-key-2', pageNumber, pageSize, undefined);
     });
 
     it('should map the search results to include an id and the total count of items that were matched', () => {
@@ -183,7 +183,12 @@ describe('AssemblyLibrarySearchAdapter', () => {
         .runPagedSearchQuery({ pageNumber, pageSize, filters, searchTerm: '' })
         .subscribe((searchResults) => emits.push(searchResults));
 
-      expect(assemblySearchServiceNew.getAssemblies).toHaveBeenCalledWith('filter-key-1', pageNumber, pageSize);
+      expect(assemblySearchServiceNew.getAssemblies).toHaveBeenCalledWith(
+        'filter-key-1',
+        pageNumber,
+        pageSize,
+        undefined
+      );
     });
 
     it('should execute a paged search using filtercategories and pop last filterKey', () => {
@@ -199,7 +204,12 @@ describe('AssemblyLibrarySearchAdapter', () => {
         .runPagedSearchQuery({ pageNumber, pageSize, filters, searchTerm: '' })
         .subscribe((searchResults) => emits.push(searchResults));
 
-      expect(assemblySearchServiceNew.getAssemblies).toHaveBeenCalledWith('filter-key-2', pageNumber, pageSize);
+      expect(assemblySearchServiceNew.getAssemblies).toHaveBeenCalledWith(
+        'filter-key-2',
+        pageNumber,
+        pageSize,
+        undefined
+      );
     });
 
     it('should map the search results to include an id and the total count of items that were matched', () => {
@@ -270,8 +280,6 @@ describe('AssemblyLibrarySearchAdapter', () => {
       const emits = [];
       subject.loadFilterCategories().subscribe((filterCategories) => emits.push(filterCategories));
 
-      console.log(emits);
-
       expect(emits[0][0]).toEqual(
         expect.objectContaining({
           filterHeading: 'description',
@@ -302,6 +310,91 @@ describe('AssemblyLibrarySearchAdapter', () => {
           filterKey: 'id-2',
           hasChildren: false,
         })
+      );
+    });
+  });
+});
+
+describe('AssemblyLibrarySearchAdapter with OrderBy', () => {
+  let orderBy: string;
+  beforeEach(() => {
+    const assemblyLibrarySearchServiceStub = MockService(AssemblyLibrarySearchService);
+    const mepToastServiceStub = MockService(MepToastService);
+    const translocoServiceStub = MockService(TranslocoService);
+
+    orderBy = 'orderKey';
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+      providers: [
+        {
+          provide: AssemblyLibrarySearchAdapter,
+          useFactory: () =>
+            new AssemblyLibrarySearchAdapter(
+              assemblyLibrarySearchServiceStub,
+              mepToastServiceStub,
+              translocoServiceStub,
+              orderBy
+            ),
+        },
+        { provide: AssemblyLibrarySearchService, useFactory: () => assemblyLibrarySearchServiceStub },
+        { provide: MepToastService, useFactory: () => mepToastServiceStub },
+        {
+          provide: TranslocoService,
+          useFactory: () => translocoServiceStub,
+        },
+      ],
+    });
+  });
+
+  describe('runPagedSearchQuery', () => {
+    it('should pass orderBy parameter when getting assemblies', () => {
+      const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
+      jest
+        .spyOn(assemblyLibrarySearchService, 'getRootFolders')
+        .mockReturnValue(
+          of([{ id: 'id', description: 'description', isSeeded: true, parentId: 'parentId', hasChildren: true }])
+        );
+
+      const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
+      subject.loadFilterCategories().subscribe();
+
+      expect(assemblyLibrarySearchService.getRootFolders).toHaveBeenCalledWith(expect.anything(), orderBy);
+    });
+  });
+
+  describe('Load Filter Categories with OrderBy', () => {
+    it('should load filter categories with orderBy', () => {
+      const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
+      jest
+        .spyOn(assemblyLibrarySearchService, 'getRootFolders')
+        .mockReturnValue(
+          of([{ id: 'id', description: 'description', isSeeded: true, parentId: 'parentId', hasChildren: true }])
+        );
+
+      const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
+      subject.loadFilterCategories().subscribe();
+
+      expect(assemblyLibrarySearchService.getRootFolders).toHaveBeenCalledWith(expect.anything(), orderBy);
+    });
+  });
+
+  describe('Load Filter Sub Categories with OrderBy', () => {
+    it('should load sub filter categories with orderBy', () => {
+      const assemblyLibrarySearchService = TestBed.inject(AssemblyLibrarySearchService);
+      jest.spyOn(assemblyLibrarySearchService, 'getFoldersByParentId').mockImplementation((arg) => {
+        if (arg === 'parentId')
+          return of([
+            { id: 'id-2', description: 'description-2', isSeeded: true, parentId: 'parentId', hasChildren: false },
+          ]);
+      });
+
+      const subject = TestBed.inject(AssemblyLibrarySearchAdapter);
+      subject.loadFilterSubCategories('parentId').subscribe();
+
+      expect(assemblyLibrarySearchService.getFoldersByParentId).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.anything(),
+        orderBy
       );
     });
   });

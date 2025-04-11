@@ -5,7 +5,6 @@ import { Observable } from 'rxjs';
 export abstract class StateService {
   abstract allSymbolPoints$: Observable<SymbolPoint[]>;
   abstract selectedSymbolPointIds$: Observable<string[]>;
-  abstract enableAddersElevationFeature$: Observable<boolean>;
   abstract defaultKeyboardShortcuts$: Observable<KeyboardShortcuts>;
 
   abstract userSettings$: Observable<any>;
