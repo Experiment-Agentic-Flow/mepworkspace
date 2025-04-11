@@ -77,5 +77,3 @@ export const updateQuickListState = createAction(
 );
 
 export const resetState = createAction('[Quick List] Reset Quick List State');
-
-export const setSearchText = createAction('[Quick List] Set search text', props<{ searchText: string }>());

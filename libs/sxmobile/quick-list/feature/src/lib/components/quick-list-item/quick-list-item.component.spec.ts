@@ -85,47 +85,59 @@ describe('QuickListItemComponent', () => {
     expect(component.productName).toBe('Test product name');
   });
 
-  it('should handle handleCounterChange', () => {
-    const component = fixture.componentInstance;
-    const quickListFacade = TestBed.inject(SxmobileQuickListFacade);
-    const changeProductAmountSpy = jest.spyOn(quickListFacade, 'changeProductQuantity');
-    const toastService = TestBed.inject(CustomToastControlService);
-    const showToastSpy = jest.spyOn(toastService, 'showToast');
+  describe('handleCounterChange', () => {
+    let component: QuickListItemComponent;
+    let quickListFacade: SxmobileQuickListFacade;
+    let toastService: CustomToastControlService;
+    let changeProductAmountSpy: jest.SpyInstance;
+    let showToastSpy: jest.SpyInstance;
+
+    beforeEach(() => {
+      component = fixture.componentInstance;
+      quickListFacade = TestBed.inject(SxmobileQuickListFacade);
+      toastService = TestBed.inject(CustomToastControlService);
+      changeProductAmountSpy = jest.spyOn(quickListFacade, 'changeProductQuantity');
+      showToastSpy = jest.spyOn(toastService, 'showToast');
   
-    // Set up mock data
-    component.selectedProject = mockProjects[0];
-    component.productItem = { id: '2', productName: 'Test Product' }; 
-  
-    // Test with valid quantity (greater than 0)
-    component.handleCounterChange(2);
-    expect(changeProductAmountSpy).toHaveBeenCalledWith(
-      component.selectedProject.id,
-      component.productItem.id,
-      2
-    );
-    expect(showToastSpy).not.toHaveBeenCalled(); 
-  
-    // Reset spies for the next test
-    changeProductAmountSpy.mockClear();
-    showToastSpy.mockClear();
-  
-    // Test with invalid quantity (less than or equal to 0)
-    component.handleCounterChange(0);
-    expect(changeProductAmountSpy).toHaveBeenCalledWith(
-      component.selectedProject.id,
-      component.productItem.id,
-      0
-    );
-    expect(showToastSpy).toHaveBeenCalledWith({
-      message: "Quantity can't be equal to zero",
-      duration: 7000,
-      width: 261,
-      height: 42,
-      customType: CustomToastTypesEnum.CustomError,
-      showCloseButton: true,
+      // Set up mock data
+      component.selectedProject = mockProjects[0];
+      component.productItem = { id: '2', productName: 'Test Product' }; 
+    });
+
+    it('should handle counter greater than or eqal to 1', () => {
+      // Test with valid quantity (greater than 0)
+      component.handleCounterChange(2);
+      expect(changeProductAmountSpy).toHaveBeenCalledWith(
+        component.selectedProject.id,
+        component.productItem.id,
+        2
+      );
+      expect(showToastSpy).not.toHaveBeenCalled(); 
+    });
+
+    it('should handle counter less than 1', () => {
+      // Reset spies for the next test
+      changeProductAmountSpy.mockClear();
+      showToastSpy.mockClear();
+    
+      // Test with invalid quantity (less than 1)
+      component.handleCounterChange(0);
+      expect(changeProductAmountSpy).toHaveBeenCalledWith(
+        component.selectedProject.id,
+        component.productItem.id,
+        0
+      );
+      expect(showToastSpy).toHaveBeenCalledWith({
+        message: "Quantity can't be equal to zero",
+        duration: 7000,
+        width: 261,
+        height: 42,
+        customType: CustomToastTypesEnum.CustomError,
+        showCloseButton: true,
+      });
     });
   });
-
+  
   it('should handle removeFromQuickList', () => {
     const component = fixture.componentInstance;
     const quickListFacade = TestBed.inject(SxmobileQuickListFacade);
