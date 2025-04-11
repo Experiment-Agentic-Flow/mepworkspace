@@ -1,0 +1,48 @@
+
+<dx-popup
+  [height]="'325px'"
+  [width]="'252px'"
+  [showTitle]="false"
+  [dragEnabled]="false"
+  [shading]="false"
+  [hideOnOutsideClick]="true"
+  [showCloseButton]="false"
+  [visible]="visible"
+  [position]="position"
+  (onHiding)="onPanelClosing()"
+  >
+  <div *transloco="let t; read: 'contentSearch.defaultComponents.resultFilterPanel'">
+    <div [mepSpinner]="resultFilterCategoriesLoading" mepSpinnerSize="medium" mepSpinnerPosition="centre">
+        <dx-list 
+            #filterItemsList
+            [dataSource]="filterItems"
+            [height]="225"
+            selectionMode="all"
+            [showSelectionControls]="true"
+            selectAllMode="allPages"
+            pageLoadMode="scrollBottom"
+            [searchEnabled]="true"
+            displayExpr="description"
+            searchExpr="description"
+            searchMode="contains"
+            (onSelectionChanged)="onFilterItemSelectionChanged($event)"
+            >
+        </dx-list>
+        <div class="result-filter-footer">
+            <button type="button" id="close-button" class="theme-button-secondary action-item" (click)="onCancel()">
+            {{ t('cancel') }}
+            </button>
+            <button
+            type="button"
+            id="apply-button"
+            class="theme-button-primary action-item"
+            [disabled]="selectedFilterItems.length === 0"
+            (click)="applyResultFiltersClicked()"
+            >
+            {{ t('apply') }}
+            </button>
+        </div>
+    </div>
+  
+   </div>
+</dx-popup>
