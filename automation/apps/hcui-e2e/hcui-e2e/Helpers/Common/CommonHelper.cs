@@ -547,7 +547,7 @@ namespace hcui_e2e.Helpers.Common
       }
       if (!string.IsNullOrEmpty(content.Area))
       {
-        _wbsHelper.SetWBSTag(content.Area);
+        _wbsHelper.SetWBSTag(content.Area, content);
       }
     }
 
@@ -598,7 +598,7 @@ namespace hcui_e2e.Helpers.Common
       }
       if (!string.IsNullOrEmpty(content.Area))
       {
-        _wbsHelper.SetWBSTag(content.Area);
+        _wbsHelper.SetWBSTag(content.Area, content);
       }
     }
 
@@ -765,7 +765,7 @@ namespace hcui_e2e.Helpers.Common
       }
       if (!string.IsNullOrEmpty(content.Area))
       {
-        _wbsHelper.SetWBSTag(content.Area);
+        _wbsHelper.SetWBSTag(content.Area, content);
       }
       _contentSearchPage.ClickCommitButton();
     }
@@ -1365,11 +1365,10 @@ namespace hcui_e2e.Helpers.Common
       if (searchMyContent) _contentSearchPage.ClickFirstDataRowForGraphicalMyContent();
       if (searchAssembly) _contentSearchPage.ClickFirstDataRowForGraphicalAssembly();
       _contentSearchPage.ClickTakeoffButton();
-
       if (!string.IsNullOrEmpty(content.Area))
-      {
-        _wbsHelper.SetWBSTag(content.Area);
-      }
+        _wbsHelper.SetWBSTag(content.Area, content);
+      else if (!string.IsNullOrEmpty(content.Phase))
+        _wbsHelper.SetWBSTag(content.Phase, content);
     }
 
     public void CommonStepsToNavigateToCloseout()
@@ -1606,6 +1605,13 @@ namespace hcui_e2e.Helpers.Common
       SearchForLibraryInGraphicalTakeOff(searchItem.Source, searchItem.CatalogNumber);
       TakeOffLibraryContentInGraphicalTakeOff();
       _graphicalTakeOffHelper.SelectMeasureTypeAndCommitInCanvas();
+    }
+
+    public void CommonStepsToTakeoffACountBasedCustomItem()
+    {
+      _auditTrailPage.ClickCustomItemsLink();
+      _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, customItemDataList[1]);
+      _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, customItemDataList[0]);
     }
   }
 }

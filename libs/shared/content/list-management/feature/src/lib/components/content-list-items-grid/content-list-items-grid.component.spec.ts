@@ -127,7 +127,7 @@ describe('ContentListItemsGridComponent', () => {
   });
 
   function initializeComponent(withDetectChanges = true, overrideItemOptions: Partial<ListItemOptions> = {}) {
-    const gridApi = { isNewRowActive: signal(false), isRowDirty: signal(false) };
+    const gridApi = { isNewRowActive: signal(false), isRowDirty: signal(false), deactivateReordering: jest.fn() };
     fixture = TestBed.createComponent(ContentListItemsGridComponent);
     component = fixture.componentInstance;
     component.listItemOptions = {
@@ -447,6 +447,17 @@ describe('ContentListItemsGridComponent', () => {
 
       const addItemToolbarItem = queryAddToolbarItem();
       expect(addItemToolbarItem.isDisabled()).toBeTruthy();
+    });
+
+    it('deactivate item reordering', () => {
+      var gridApi = initializeComponent();
+      component.mepGrid = { dxGrid: getMockDxDataGrid() } as any;
+      
+      // Act
+      const addItemToolbarItem = queryAddToolbarItem();
+      addItemToolbarItem.itemClicked('test');
+
+      expect(gridApi.deactivateReordering).toHaveBeenCalled();
     });
   });
 

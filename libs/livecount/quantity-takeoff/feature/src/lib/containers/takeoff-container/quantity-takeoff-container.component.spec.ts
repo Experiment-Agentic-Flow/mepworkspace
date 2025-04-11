@@ -29,6 +29,9 @@ import { StateService } from '../../application-services/state.service';
 import { QuantityNames } from '../../assets/default-data/quantity-names';
 import { TakeoffManagerOverviewComponent } from '../takeoff-manager-overview/quantity-takeoff-manager-overview.component';
 import { TakeoffContainerComponent } from './quantity-takeoff-container.component';
+import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 describe('TakeoffContainerComponent', () => {
   let annotationsApi: AnnotationsApi;
@@ -41,6 +44,7 @@ describe('TakeoffContainerComponent', () => {
   let quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade;
   let component: TakeoffContainerComponent;
   let fixture: ComponentFixture<TakeoffContainerComponent>;
+  let drawingsApi: DrawingsApi;
 
   beforeEach(async () => {
     const newItem = {
@@ -110,6 +114,11 @@ describe('TakeoffContainerComponent', () => {
     });
     spyOnAllFunctions(quantityTakeoffManagerFacade);
 
+    drawingsApi = MockService(DrawingsApi, {
+      scaleChangeRequested$: new Subject<({ changeScaleRequest: { scale: Scale, drawing: Drawing, scaleMultiplier: number } })>(),
+      setScaleOnDrawing: jest.fn(),
+    });
+
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -136,6 +145,7 @@ describe('TakeoffContainerComponent', () => {
         { provide: StateService, useValue: stateService },
         { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
         { provide: QuantityTakeoffManagerFacade, useValue: quantityTakeoffManagerFacade },
+        { provide: DrawingsApi, useValue: drawingsApi },
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();
@@ -533,5 +543,31 @@ describe('TakeoffContainerComponent', () => {
     component.floatingButtonClicked();
     expect(component.show3DViewer).toBeFalse();
     expect(component.imageURL).toBe('assets/images/SegmentedSwitch_2D.svg');
+  });
+
+  describe('scaleChangeRequested$', () => {
+    it('should call setScaleOnDrawing() method method from drawingsApi', () => {
+      const scaleChangeRequestData = {
+        changeScaleRequest: {
+          scale: { id: 'scaleId', name: 'Scale 1' } as Scale,
+          drawing: { id: 'drawingId', name: 'Drawing 1' } as Drawing,
+          scaleMultiplier: 2,
+        } as { scale: Scale; drawing: Drawing; scaleMultiplier: number },
+      };
+
+      const scaleChangeRequested$ = drawingsApi.scaleChangeRequested$ as Subject<{
+        changeScaleRequest: { scale: Scale; drawing: Drawing; scaleMultiplier: number };
+      }>;
+
+      createComponent();
+
+      scaleChangeRequested$.next(scaleChangeRequestData);
+
+      expect(drawingsApi.setScaleOnDrawing).toHaveBeenCalledWith(
+        scaleChangeRequestData.changeScaleRequest.scale,
+        scaleChangeRequestData.changeScaleRequest.drawing,
+        scaleChangeRequestData.changeScaleRequest.scaleMultiplier
+      );
+    });
   });
 });

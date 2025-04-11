@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@angular/core';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { NOTIFICATIONS_DOTNET_CORE_BASE_URI } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { RetryRunner } from '@hcworkspace/shared/utilities/retry-strategy';
@@ -11,7 +12,6 @@ import {
 } from '@microsoft/signalr';
 import { Subject } from 'rxjs';
 import { filter, take } from 'rxjs/operators';
-import { StateService } from '../application-services/state.service';
 
 enum SIGNALR_COMMANDS {
   conversionError = 'conversion.error',
@@ -52,13 +52,13 @@ export class NotificationsDotnetCoreService {
   readonly retryRunner = new RetryRunner('connect to Notifications .NET Core', 20, [1000, 1000, 2000, 3000, 5000]);
 
   constructor(
+    private authenticateApi: AuthenticateApi,
     private logger: Logger,
     @Inject(NOTIFICATIONS_DOTNET_CORE_BASE_URI) private notificationsDotnetCoreBaseURI,
-    private stateService: StateService
   ) {}
 
   startConnection() {
-    this.stateService.sessionToken$
+    this.authenticateApi.sessionToken$
       .pipe(
         filter((sessionToken) => {
           if (!sessionToken) {

@@ -1,5 +1,6 @@
-import { Component, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, Output, SimpleChanges, ViewChild } from '@angular/core';
 import {
+  AltchaStatusConfig,
   DEFAULT_IMAGE,
   DownloadsPopupContentType,
   MAX_SELECTION_LIMIT,
@@ -19,7 +20,7 @@ import { ToastControlService } from '../../../services/toast-control/toast-contr
   styleUrl: './downloads-files.component.scss',
   standalone: false,
 })
-export class DownloadsFilesComponent {
+export class DownloadsFilesComponent implements OnChanges {
   @ViewChild('dataGrid') dataGrid: DxDataGridComponent;
   @Input()
   set files(value: ProductDetailsFile[]) {
@@ -29,6 +30,7 @@ export class DownloadsFilesComponent {
       this.toggleCheckboxesDisabledState();
     });
   }
+  @Input() isAltchaStatusVisible: boolean;
   @Output() selectFile: EventEmitter<ProductDetailsFile[]> = new EventEmitter<ProductDetailsFile[]>();
   @Output() deleteFile: EventEmitter<number> = new EventEmitter<number>();
   @Output() loadFile: EventEmitter<number> = new EventEmitter<number>();
@@ -42,6 +44,13 @@ export class DownloadsFilesComponent {
   selectedRowKeys: number[] = [];
   showToastNotification: boolean;
   toastConfig: ToastConfig;
+  selectedFileId: number;
+  altchaStatusConfig: AltchaStatusConfig = {
+    top: '40px',
+    left: '-55px',
+    width: '110px',
+    arrowPosition: 'top',
+  };
 
   readonly fileTypeIconsMap = {
     [ProductFileTypeEnum.ITM]: '/assets/images/icons/itm-file-type-icon.svg',
@@ -51,11 +60,18 @@ export class DownloadsFilesComponent {
 
   constructor(private toastControlService: ToastControlService) {}
 
+  ngOnChanges({ isAltchaStatusVisible }: SimpleChanges): void {
+    if (!isAltchaStatusVisible?.currentValue) {
+      this.selectedFileId = null;
+    }
+  }
+
   onDelete(event: RowClickEvent) {
     this.deleteFile.emit(event.data.id);
   }
 
   onLoad(event: RowClickEvent) {
+    this.selectedFileId = event.data.id;
     this.loadFile.emit(event.data.id);
   }
 

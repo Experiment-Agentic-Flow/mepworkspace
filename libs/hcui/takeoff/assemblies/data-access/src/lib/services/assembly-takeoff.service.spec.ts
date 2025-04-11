@@ -4,7 +4,6 @@ import { AssemblyTakeoffService } from './assembly-takeoff.service';
 import { AssemblyItem, AssemblyPriceLabor } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import { ESTIMATE_LINE_ITEM_BASE_URI } from '@hcworkspace/hcui/takeoff/tokens';
 import { CalculationBaseType } from '@hcworkspace/data-models/estimate-models';
-import { DiscountOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 
 describe('AssemblyTakeoffService', () => {
   beforeEach(() => {

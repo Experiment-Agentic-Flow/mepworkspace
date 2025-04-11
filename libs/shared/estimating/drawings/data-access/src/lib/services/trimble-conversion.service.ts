@@ -1,11 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { PNG_CONVERSION_DPI } from '@hcworkspace/shared/estimating/drawings/model';
 import { CONVERSION_BASE_URI } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { PdfLoader } from '@hcworkspace/shared/utilities/pdf';
 import { firstValueFrom } from 'rxjs';
 import { switchMap, take } from 'rxjs/operators';
-import { StateService } from '../application-services/state.service';
 
 @Injectable({
   providedIn: 'root',
@@ -15,7 +15,7 @@ export class TrimbleConversionService {
     @Inject(CONVERSION_BASE_URI) private conversionBaseUri,
     private httpClient: HttpClient,
     private pdfLoader: PdfLoader,
-    private stateService: StateService
+    private authenticateApi: AuthenticateApi
   ) {}
 
   async uploadFiles(
@@ -46,7 +46,7 @@ export class TrimbleConversionService {
     const incomingFormat = originalFileName.substring(idx + 1);
     const fileName = originalFileName.substring(0, idx);
 
-    return this.stateService.currentUserId$.pipe(
+    return this.authenticateApi.userId$.pipe(
       take(1),
       switchMap((userId) => {
         const data = {
