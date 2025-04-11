@@ -1,4 +1,4 @@
-<div class="pd-sel-window-container" fullscreen *ngIf="showProtectiveDeviceSelector()">
+<div class="pd-sel-window-container" fullscreen>
     <ng-container *transloco="let t">
         <div style="width:100%">
             <mat-toolbar id="common-toolbar" class="common-toolbar" style="width:100%">
@@ -14,7 +14,7 @@
                     (click)="cancel()" icon-only="arrow_back">
                 </modus-button>
             </div>
-            <div class="pd-sel-body-container">
+            <div class="pd-sel-body-container" *ngIf="showProtectiveDeviceSelector()">
                 <div class="pd-sel-filter-container">
                     <!--Filter section comes here-->
                     <div class="filter-title-area" style="margin-bottom:20px;">
