@@ -1,27 +1,52 @@
 import { TestBed } from '@angular/core/testing';
-import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import * as sharedSettingsActions from '../+state/user-settings.actions';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { MockService } from 'ng-mocks';
+import { SharedUserSettingsFacade } from '../+state/user-settings.facade';
 import { UserSettingsApiService } from './user-settings-api.service';
 
 describe('UserSettingsApiService', () => {
-  let store: MockStore;
+  let sharedUserSettingsFacade: SharedUserSettingsFacade;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({
-      providers: [provideMockStore()],
-    });
-    store = TestBed.inject(MockStore);
+    sharedUserSettingsFacade = MockService(SharedUserSettingsFacade);
+    spyOnAllFunctions(sharedUserSettingsFacade);
 
-    store.dispatch = jest.fn(() => 'dispatch');
+    TestBed.configureTestingModule({
+      providers: [{ provide: SharedUserSettingsFacade, useValue: sharedUserSettingsFacade }],
+    });
   });
 
-  it('updateUserSettings should dispatch the action UpdateUserSettings', () => {
-    const subject = TestBed.inject(UserSettingsApiService);
+  describe('userSettings', () => {
+    it('should be userSettings from user settings facade', () => {
+      const api = TestBed.inject(UserSettingsApiService);
+      expect(api.userSettings).toBe(sharedUserSettingsFacade.userSettings);
+    });
+  });
 
-    subject.updateUserSettings('mock-property', null);
+  describe('updateUserSettings', () => {
+    it('should call updateUserSettings from user settings facade', () => {
+      const api = TestBed.inject(UserSettingsApiService);
+      const propertyKey = 'propertyKey';
+      const propertyValue = 'propertyValue';
 
-    expect(store.dispatch).toHaveBeenCalledWith(
-      sharedSettingsActions.UpdateUserSettings({ propertyPath: 'mock-property', payload: null })
-    );
+      api.updateUserSettings(propertyKey, propertyValue);
+
+      expect(sharedUserSettingsFacade.updateUserSettings).toHaveBeenCalledWith(propertyKey, propertyValue, undefined);
+    });
+
+    it('should call updateUserSettings with toastTranslationKeys, when it is provided, from user settings facade', () => {
+      const api = TestBed.inject(UserSettingsApiService);
+      const propertyKey = 'propertyKey';
+      const propertyValue = 'propertyValue';
+      const toastTranslationKeys = { success: 'success', error: 'error' };
+
+      api.updateUserSettings(propertyKey, propertyValue, toastTranslationKeys);
+
+      expect(sharedUserSettingsFacade.updateUserSettings).toHaveBeenCalledWith(
+        propertyKey,
+        propertyValue,
+        toastTranslationKeys
+      );
+    });
   });
 });

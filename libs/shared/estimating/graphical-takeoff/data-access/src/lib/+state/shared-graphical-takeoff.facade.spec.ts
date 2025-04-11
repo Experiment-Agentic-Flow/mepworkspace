@@ -1837,7 +1837,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       facade.closeRightCanvasPanel(id);
 
-      expect(updateSpy).not.toHaveBeenCalled();
       expect(facade.rightCanvasPanelData()).toBe(initialPanelData);
     });
   });

@@ -10,7 +10,6 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, map, of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 import { ToolbarButtonData } from '../toolbar-buttons/toolbar-buttons.component';
 import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config';
 
@@ -26,7 +25,6 @@ export class WorkflowToolbarButtonsConfig {
     private drawingCompareApi: DrawingCompareApi,
     private drawingsApi: DrawingsApi,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    private stateService: StateService,
     private translocoService: TranslocoService
   ) {}
 

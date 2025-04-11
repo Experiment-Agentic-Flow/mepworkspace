@@ -1,39 +1,60 @@
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { signal, TemplateRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AnnotationLayerComponent } from '@hcworkspace/shared/estimating/annotation-layers/feature';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
+import {
+  annotationDetailsCanvasPanelId,
+  AnnotationGroup,
+  AnnotationGroupType,
+} from '@hcworkspace/shared/estimating/annotations/model';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { RightCanvasPanelData } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { SliderPanelTestDoubleComponent } from '@hcworkspace/shared/user-interface/mep-slider-panel';
 import { TranslocoTestingModule } from '@ngneat/transloco';
+import { Action } from '@ngrx/store';
 import { AngularSvgIconModule } from 'angular-svg-icon';
 import { hot } from 'jasmine-marbles';
 import { MockComponent, MockService } from 'ng-mocks';
-import { EMPTY, firstValueFrom, of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
+import { EMPTY, of, Subject } from 'rxjs';
 import { AnnotationAdderElevationComponent } from '../annotation-adder-elevation/annotation-adder-elevation.component';
 import { AnnotationColorComponent } from '../annotation-color/annotation-color.component';
 import { AnnotationDetailsComponent } from '../annotation-details/annotation-details.component';
 import { AnnotationStyleInputsComponent } from '../annotation-style-inputs/annotation-style-inputs.component';
 import { AnnotationStyleComponent } from '../annotation-style/annotation-style.component';
-import { AnnotationPropertiesComponent } from './annotation-properties.component';
+import {
+  AnnotationPropertiesComponent,
+  autoOpenAnnotationDetails_settingsKey,
+} from './annotation-properties.component';
 
 describe('AnnotationPropertiesComponent', () => {
   let component: AnnotationPropertiesComponent;
   let fixture: ComponentFixture<AnnotationPropertiesComponent>;
   let annotationsFacade: AnnotationsFacade;
-  let stateService: StateService;
-  let annotationObjectInfo: AnnotationObjectInfo;
+  let sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi;
+  let userSettingsApi: UserSettingsApi;
 
   beforeEach(async () => {
-    annotationObjectInfo = MockService(AnnotationObjectInfo);
-
-    stateService = MockService(StateService);
-
     annotationsFacade = MockService(AnnotationsFacade, {
       annotationGroupType$: EMPTY,
-      isAnnotationDetailsPanelPinned$: of(true),
+      toggleAnnotationDetailsPanel$: EMPTY,
+      selectedAnnotationGroup$: EMPTY,
       selectedAnnotationGroups$: of([]),
+    });
+
+    sharedGraphicalTakeoffApi = MockService(SharedGraphicalTakeoffApi, {
+      rightCanvasPanelData: signal(undefined),
+      setRightCanvasPanel: jest.fn(),
+      closeRightCanvasPanel: jest.fn(),
+    });
+
+    userSettingsApi = MockService(UserSettingsApi, {
+      get userSettings() {
+        return signal(undefined);
+      },
+      updateUserSettings: jest.fn(),
     });
 
     await TestBed.configureTestingModule({
@@ -60,20 +81,126 @@ describe('AnnotationPropertiesComponent', () => {
       ],
       providers: [
         { provide: AnnotationsFacade, useValue: annotationsFacade },
-        { provide: StateService, useValue: stateService },
-        { provide: AnnotationObjectInfo, useValue: annotationObjectInfo },
+        { provide: SharedGraphicalTakeoffApi, useValue: sharedGraphicalTakeoffApi },
+        { provide: UserSettingsApi, useValue: userSettingsApi },
       ],
     }).compileComponents();
+  });
+
+  beforeEach(() => {
+    fixture = undefined;
+    component = undefined;
   });
 
   function createComponent() {
     fixture = TestBed.createComponent(AnnotationPropertiesComponent);
     component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    return component;
   }
 
-  it('should create', () => {
-    createComponent();
-    expect(component).toBeTruthy();
+  describe('constructor', () => {
+    it('should open the annotation details panel', () => {
+      const toggleAnnotationDetailsPanel = new Subject<Action<'[Annotations] Toggle Annotation Details Panel'>>();
+      annotationsFacade.toggleAnnotationDetailsPanel$ = toggleAnnotationDetailsPanel;
+      jest
+        .spyOn(sharedGraphicalTakeoffApi, 'rightCanvasPanelData')
+        .mockImplementation(signal({ id: 'autoCount' } as RightCanvasPanelData));
+
+      createComponent();
+
+      toggleAnnotationDetailsPanel.next({ type: '[Annotations] Toggle Annotation Details Panel' });
+      expect(sharedGraphicalTakeoffApi.setRightCanvasPanel).toHaveBeenCalledWith({
+        id: annotationDetailsCanvasPanelId,
+        title: 'sharedAnnotations.sidebar.annotationDetails',
+        templateRef: expect.any(TemplateRef),
+        headerTemplateRef: expect.any(TemplateRef),
+        onClose: expect.any(Function),
+      });
+    });
+
+    it('should close the annotation details panel', () => {
+      const toggleAnnotationDetailsPanel = new Subject<Action<'[Annotations] Toggle Annotation Details Panel'>>();
+      annotationsFacade.toggleAnnotationDetailsPanel$ = toggleAnnotationDetailsPanel;
+      jest
+        .spyOn(sharedGraphicalTakeoffApi, 'rightCanvasPanelData')
+        .mockImplementation(signal({ id: annotationDetailsCanvasPanelId } as RightCanvasPanelData));
+
+      createComponent();
+
+      toggleAnnotationDetailsPanel.next({ type: '[Annotations] Toggle Annotation Details Panel' });
+      expect(sharedGraphicalTakeoffApi.closeRightCanvasPanel).toHaveBeenCalledWith(annotationDetailsCanvasPanelId);
+    });
+
+    describe('autoOpenEnabled', () => {
+      it('should open the annotation details panel when auto open option is enabled and a supported annotation group was selected', () => {
+        annotationsFacade.selectedAnnotationGroup$ = of({
+          annotations: [{ groupType: AnnotationGroupType.rectangularWorkspace }],
+        } as AnnotationGroup);
+        jest
+          .spyOn(userSettingsApi, 'userSettings')
+          .mockImplementation(signal({ [autoOpenAnnotationDetails_settingsKey]: true }));
+
+        createComponent();
+
+        expect(sharedGraphicalTakeoffApi.setRightCanvasPanel).toHaveBeenCalledWith({
+          id: annotationDetailsCanvasPanelId,
+          title: 'sharedAnnotations.sidebar.annotationDetails',
+          templateRef: expect.any(TemplateRef),
+          headerTemplateRef: expect.any(TemplateRef),
+          onClose: expect.any(Function),
+        });
+      });
+
+      [AnnotationGroupType.linkedView, AnnotationGroupType.image].forEach((groupType) => {
+        it('should close the annotation details panel when auto open option is enabled and an unsupported annotation group was selected', () => {
+          annotationsFacade.selectedAnnotationGroup$ = of({
+            annotations: [{ groupType }],
+          } as AnnotationGroup);
+          jest
+            .spyOn(userSettingsApi, 'userSettings')
+            .mockImplementation(signal({ [autoOpenAnnotationDetails_settingsKey]: true }));
+
+          createComponent();
+
+          expect(sharedGraphicalTakeoffApi.closeRightCanvasPanel).toHaveBeenCalledWith(annotationDetailsCanvasPanelId);
+        });
+      });
+
+      it('should not toggle annotation details panel when auto open option is disabled', () => {
+        annotationsFacade.selectedAnnotationGroup$ = of({
+          annotations: [{ groupType: AnnotationGroupType.rectangularWorkspace }],
+        } as AnnotationGroup);
+        jest
+          .spyOn(userSettingsApi, 'userSettings')
+          .mockImplementation(signal({ [autoOpenAnnotationDetails_settingsKey]: false }));
+
+        createComponent();
+
+        expect(sharedGraphicalTakeoffApi.setRightCanvasPanel).not.toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffApi.closeRightCanvasPanel).not.toHaveBeenCalled();
+      });
+
+      [undefined, {}].forEach((userSettings) => {
+        it('should enable by default the auto open option when user does not have it saved in user settings', () => {
+          annotationsFacade.selectedAnnotationGroup$ = of({
+            annotations: [{ groupType: AnnotationGroupType.rectangularWorkspace }],
+          } as AnnotationGroup);
+          jest.spyOn(userSettingsApi, 'userSettings').mockImplementation(signal(userSettings));
+
+          createComponent();
+
+          expect(sharedGraphicalTakeoffApi.setRightCanvasPanel).toHaveBeenCalledWith({
+            id: annotationDetailsCanvasPanelId,
+            title: 'sharedAnnotations.sidebar.annotationDetails',
+            templateRef: expect.any(TemplateRef),
+            headerTemplateRef: expect.any(TemplateRef),
+            onClose: expect.any(Function),
+          });
+        });
+      });
+    });
   });
 
   describe('multipleGroupsSelected$', () => {
@@ -85,210 +212,6 @@ describe('AnnotationPropertiesComponent', () => {
       expect(component.multipleGroupsSelected$).toBeObservable(
         hot('a--b-c---d', { a: false, b: true, c: false, d: true })
       );
-    });
-  });
-
-  describe('showSourceName$', () => {
-    [true, false].forEach((isTakeoff) => {
-      it(`should set showSourceName$ to ${isTakeoff} if user has the recommended products feature 
-      flag and the annotation is of type takeoff is ${isTakeoff}`, (done) => {
-        const stateService = TestBed.inject(StateService);
-        stateService.featureShowSourceName$ = of(true);
-        jest.spyOn(annotationObjectInfo, 'isTakeoffType').mockReturnValue(isTakeoff);
-        annotationsFacade.selectedAnnotationGroup$ = of({
-          id: 'gid',
-          annotations: [{}],
-        } as AnnotationGroup);
-
-        createComponent();
-
-        component.showSourceName$.subscribe((allowed) => {
-          expect(allowed).toEqual(isTakeoff);
-          done();
-        });
-      });
-    });
-
-    [true, false].forEach((isFeatureFlagSet) => {
-      it(`should set showSourceName$ to ${isFeatureFlagSet} if the annotation is of type takeoff and the recommended products feature 
-        flag is ${isFeatureFlagSet}`, (done) => {
-        const stateService = TestBed.inject(StateService);
-        stateService.featureShowSourceName$ = of(isFeatureFlagSet);
-        jest.spyOn(annotationObjectInfo, 'isTakeoffType').mockReturnValue(true);
-        annotationsFacade.selectedAnnotationGroup$ = of({
-          id: 'gid',
-          annotations: [{}],
-        } as AnnotationGroup);
-
-        createComponent();
-
-        component.showSourceName$.subscribe((allowed) => {
-          expect(allowed).toEqual(isFeatureFlagSet);
-          done();
-        });
-      });
-    });
-  });
-
-  describe('isOpen$', () => {
-    describe('if panel is NOT pinned', () => {
-      beforeEach(() => {
-        annotationsFacade.isAnnotationDetailsPanelPinned$ = of(false);
-        annotationsFacade.isAnnotationDetailsPanelOpen$ = of(false);
-      });
-
-      it('should emit true, when the selected annotation is supported', async () => {
-        annotationsFacade.selectedAnnotationGroup$ = of({
-          annotations: [{ groupType: AnnotationGroupType.dimension }],
-        } as AnnotationGroup);
-
-        createComponent();
-        jest.spyOn(annotationsFacade, 'toggleAnnotationDetailsPanel');
-        component.ngOnInit();
-
-        const isOpen = await firstValueFrom(component.isOpen$);
-
-        expect(annotationsFacade.toggleAnnotationDetailsPanel).toHaveBeenCalledWith(true);
-        expect(isOpen).toBe(true);
-        expect(component.showNoSelectedAnnotationMessage).toBe(false);
-      });
-
-      [AnnotationGroupType.linkedView, AnnotationGroupType.image].forEach((groupType) =>
-        it(`should emit false, when the selected annotation is NOT supported (${groupType})`, async () => {
-          annotationsFacade.selectedAnnotationGroup$ = of({
-            annotations: [{ groupType }],
-          } as AnnotationGroup);
-
-          createComponent();
-          jest.spyOn(annotationsFacade, 'toggleAnnotationDetailsPanel');
-          component.ngOnInit();
-
-          const isOpen = await firstValueFrom(component.isOpen$);
-
-          expect(annotationsFacade.toggleAnnotationDetailsPanel).toHaveBeenCalledWith(false);
-          expect(isOpen).toBe(false);
-        })
-      );
-
-      it('should emit false, when no annotation is selected', async () => {
-        annotationsFacade.selectedAnnotationGroup$ = of(undefined);
-
-        createComponent();
-        jest.spyOn(annotationsFacade, 'toggleAnnotationDetailsPanel');
-        component.ngOnInit();
-
-        const isOpen = await firstValueFrom(component.isOpen$);
-
-        expect(annotationsFacade.toggleAnnotationDetailsPanel).toHaveBeenCalledWith(false);
-        expect(isOpen).toBe(false);
-      });
-    });
-
-    describe('if panel is pinned open', () => {
-      beforeEach(() => {
-        annotationsFacade.isAnnotationDetailsPanelPinned$ = of(true);
-        annotationsFacade.isAnnotationDetailsPanelOpen$ = of(true);
-      });
-
-      it('should emit true and NOT show "no selected" message, when the selected annotation is supported', async () => {
-        annotationsFacade.selectedAnnotationGroup$ = of({
-          annotations: [{ groupType: AnnotationGroupType.dimension }],
-        } as AnnotationGroup);
-
-        createComponent();
-        jest.spyOn(annotationsFacade, 'toggleAnnotationDetailsPanel');
-        component.ngOnInit();
-
-        const isOpen = await firstValueFrom(component.isOpen$);
-
-        expect(annotationsFacade.toggleAnnotationDetailsPanel).not.toHaveBeenCalled();
-        expect(isOpen).toBe(true);
-        expect(component.showNoSelectedAnnotationMessage).toBe(false);
-      });
-
-      [AnnotationGroupType.linkedView, AnnotationGroupType.image].forEach((groupType) =>
-        it(`should emit true and show "no selected" message, when the selected annotation is NOT supported (${groupType})`, async () => {
-          annotationsFacade.selectedAnnotationGroup$ = of({
-            annotations: [{ groupType }],
-          } as AnnotationGroup);
-
-          createComponent();
-          jest.spyOn(annotationsFacade, 'toggleAnnotationDetailsPanel');
-          component.ngOnInit();
-
-          const isOpen = await firstValueFrom(component.isOpen$);
-
-          expect(annotationsFacade.toggleAnnotationDetailsPanel).not.toHaveBeenCalled();
-          expect(isOpen).toBe(true);
-          expect(component.showNoSelectedAnnotationMessage).toBe(true);
-        })
-      );
-
-      it('should emit true and show "no selected" message, when no annotation is selected', async () => {
-        annotationsFacade.selectedAnnotationGroup$ = of(undefined);
-
-        createComponent();
-        jest.spyOn(annotationsFacade, 'toggleAnnotationDetailsPanel');
-        component.ngOnInit();
-
-        const isOpen = await firstValueFrom(component.isOpen$);
-
-        expect(annotationsFacade.toggleAnnotationDetailsPanel).not.toHaveBeenCalled();
-        expect(isOpen).toBe(true);
-        expect(component.showNoSelectedAnnotationMessage).toBe(true);
-      });
-    });
-
-    describe('if panel is pinned closed', () => {
-      beforeEach(() => {
-        annotationsFacade.isAnnotationDetailsPanelPinned$ = of(true);
-        annotationsFacade.isAnnotationDetailsPanelOpen$ = of(false);
-      });
-
-      it('should emit false, when the selected annotation is supported', async () => {
-        annotationsFacade.selectedAnnotationGroup$ = of({
-          annotations: [{ groupType: AnnotationGroupType.dimension }],
-        } as AnnotationGroup);
-
-        createComponent();
-        jest.spyOn(annotationsFacade, 'toggleAnnotationDetailsPanel');
-        component.ngOnInit();
-
-        const isOpen = await firstValueFrom(component.isOpen$);
-
-        expect(annotationsFacade.toggleAnnotationDetailsPanel).not.toHaveBeenCalled();
-        expect(isOpen).toBe(false);
-      });
-
-      [AnnotationGroupType.linkedView, AnnotationGroupType.image].forEach((groupType) =>
-        it(`should emit false, when the selected annotation is NOT supported (${groupType})`, async () => {
-          annotationsFacade.selectedAnnotationGroup$ = of({
-            annotations: [{ groupType }],
-          } as AnnotationGroup);
-
-          createComponent();
-          jest.spyOn(annotationsFacade, 'toggleAnnotationDetailsPanel');
-          component.ngOnInit();
-
-          const isOpen = await firstValueFrom(component.isOpen$);
-
-          expect(annotationsFacade.toggleAnnotationDetailsPanel).not.toHaveBeenCalled();
-          expect(isOpen).toBe(false);
-        })
-      );
-
-      it('should emit false, when no annotation is selected', async () => {
-        annotationsFacade.selectedAnnotationGroup$ = of(undefined);
-
-        createComponent();
-        jest.spyOn(annotationsFacade, 'toggleAnnotationDetailsPanel');
-        component.ngOnInit();
-
-        const isOpen = await firstValueFrom(component.isOpen$);
-
-        expect(annotationsFacade.toggleAnnotationDetailsPanel).not.toHaveBeenCalled();
-        expect(isOpen).toBe(false);
-      });
     });
   });
 
@@ -413,26 +336,13 @@ describe('AnnotationPropertiesComponent', () => {
       });
     });
 
-    describe('changePinState()', () => {
-      beforeEach(() => {
-        createComponent();
-      });
-      [false, true].forEach((pinStateValue) =>
-        it('changePinState() should call facade pin method', () => {
-          jest.spyOn(annotationsFacade, 'pinAnnotationDetailsPanel');
-          component.pinState = pinStateValue;
-          component.changePinState();
+    describe('setAutoOpen()', () => {
+      [true, false].forEach((value) => {
+        it(`should set autoOpen to ${value}`, () => {
+          createComponent().setAutoOpen({ value });
 
-          expect(annotationsFacade.pinAnnotationDetailsPanel).toHaveBeenCalled();
-          expect(annotationsFacade.pinAnnotationDetailsPanel).toHaveBeenCalledWith(!pinStateValue);
-        })
-      );
-    });
-
-    describe('pinIconSrc', () => {
-      it('should be the correct url', () => {
-        createComponent();
-        expect(component.pinIconSrc).toBe(`/assets/estimation/images/pin.svg`);
+          expect(userSettingsApi.updateUserSettings).toHaveBeenCalledWith(autoOpenAnnotationDetails_settingsKey, value);
+        });
       });
     });
 
