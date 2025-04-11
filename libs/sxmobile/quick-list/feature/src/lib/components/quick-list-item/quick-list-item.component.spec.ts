@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { QuickListItemComponent } from './quick-list-item.component';
 import { MockService } from 'ng-mocks';
 import { CUSTOM_ELEMENTS_SCHEMA, ElementRef } from '@angular/core';
-import { ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
+import { CustomToastTypesEnum, ProcurementProject, ProductItem } from '@hcworkspace/sxmobile/shared/model';
 import { CustomToastControlService } from '@hcworkspace/sxmobile/shared/feature';
 import { By } from '@angular/platform-browser';
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
@@ -89,11 +89,41 @@ describe('QuickListItemComponent', () => {
     const component = fixture.componentInstance;
     const quickListFacade = TestBed.inject(SxmobileQuickListFacade);
     const changeProductAmountSpy = jest.spyOn(quickListFacade, 'changeProductQuantity');
+    const toastService = TestBed.inject(CustomToastControlService);
+    const showToastSpy = jest.spyOn(toastService, 'showToast');
+  
+    // Set up mock data
     component.selectedProject = mockProjects[0];
-    component.productItem = { id: '2', productName: 'prodName' };
+    component.productItem = { id: '2', productName: 'Test Product' }; 
+  
+    // Test with valid quantity (greater than 0)
     component.handleCounterChange(2);
-
-    expect(changeProductAmountSpy).toHaveBeenCalledWith(component.selectedProject.id, component.productItem.id, 2);
+    expect(changeProductAmountSpy).toHaveBeenCalledWith(
+      component.selectedProject.id,
+      component.productItem.id,
+      2
+    );
+    expect(showToastSpy).not.toHaveBeenCalled(); 
+  
+    // Reset spies for the next test
+    changeProductAmountSpy.mockClear();
+    showToastSpy.mockClear();
+  
+    // Test with invalid quantity (less than or equal to 0)
+    component.handleCounterChange(0);
+    expect(changeProductAmountSpy).toHaveBeenCalledWith(
+      component.selectedProject.id,
+      component.productItem.id,
+      0
+    );
+    expect(showToastSpy).toHaveBeenCalledWith({
+      message: "Quantity can't be equal to zero",
+      duration: 7000,
+      width: 261,
+      height: 42,
+      customType: CustomToastTypesEnum.CustomError,
+      showCloseButton: true,
+    });
   });
 
   it('should handle removeFromQuickList', () => {
