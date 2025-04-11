@@ -8,6 +8,7 @@ import {
   SearchFacade,
   SearchFilterFacade,
   SearchProviderFacade,
+  ResultFilterFacade,
 } from '@hcworkspace/shared/content/unified-search/data-access';
 import { ISearchResultsPanelComponent } from '@hcworkspace/shared/content/unified-search/ui';
 import { SearchResultOptions } from './results-panel.options';
@@ -36,6 +37,7 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
     private searchProviderFacade: SearchProviderFacade,
     private searchFilterFacade: SearchFilterFacade,
     private searchFacade: SearchFacade,
+    private resultFilterFacade: ResultFilterFacade,
     componentCreatorService: ComponentCreatorService
   ) {
     super(componentCreatorService);
@@ -112,6 +114,25 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
         }
       });
 
+    
+    this.resultFilterFacade.filterCategories$
+      .pipe(takeUntil(this.unsubscribe))
+      .subscribe((filterCategories) => {
+        component.filterCategories = filterCategories;
+      });
+
+    this.resultFilterFacade.selectedFilterCategories$
+    .pipe(takeUntil(this.unsubscribe))
+    .subscribe((selectedFilterCategories) => {
+      component.selectedFilterCategories = selectedFilterCategories;
+    });
+
+    this.resultFilterFacade.isResultFiltersLoading$
+    .pipe(takeUntil(this.unsubscribe))
+    .subscribe((isResultFiltersLoading) => {
+      component.resultFilterCategoriesLoading = isResultFiltersLoading;
+    });
+
     this.searchProviderFacade.selectedSearchProvider$
       .pipe(takeUntil(this.componentSubscriptionActive), withLatestFrom(this.searchFacade.pageSize$))
       .subscribe(([provider, currentPageSize]) => {
@@ -158,10 +179,15 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
       });
 
     component.enableColumnFilter = this.options.enableColumnFilter;
+    component.enableCustomFiltering = this.options.enableCustomFiltering;
     component.enableMultiSelect = this.options.enableMultiSelect;
   };
 
   bindComponentOutputs(component: ISearchResultsPanelComponent) {
+    component.resultFiltersApplied.subscribe((filterCategories) => {
+      this.resultFilterFacade.resultFiltersApplied(filterCategories);
+    });
+
     component.pageChanged
       .pipe(
         takeUntil(this.componentSubscriptionActive),
