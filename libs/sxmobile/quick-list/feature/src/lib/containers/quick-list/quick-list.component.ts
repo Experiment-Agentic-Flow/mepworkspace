@@ -2,7 +2,7 @@ import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild } fr
 import { Location } from '@angular/common';
 import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
-import { combineLatest, debounceTime, distinctUntilChanged, map, Subject, takeUntil, tap } from 'rxjs';
+import { combineLatest, debounceTime, distinctUntilChanged, map, Observable, Subject, takeUntil, tap } from 'rxjs';
 import {
   CreateRequisitionRequest,
   CUSTOM_ITEM,
@@ -16,8 +16,7 @@ import { filter } from 'rxjs/operators';
 import { Router } from '@angular/router';
 import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
 import { SxmobileQuickListFacade } from '@hcworkspace/sxmobile/shared/data-access';
-import { CustomToastControlService } from '@hcworkspace/sxmobile/shared/feature';
-import { SearchLoadTypes } from '@hcworkspace/sxmobile/projects/model';
+import { CustomToastControlService, PopupControlService, PopupTypes } from '@hcworkspace/sxmobile/shared/feature';
 
 @Component({
   selector: 'mep-quick-list',
@@ -43,12 +42,8 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
   maxRequisitionNameLength = 100;
   searchString: string;
   resetSearchField: boolean;
-  paginationDetails = {
-    totalPages: 0,
-    totalItems: 0,
-    pageNumber: 1,
-    pageSize: 25,
-  };
+  protected readonly PopupTypes = PopupTypes;
+  quickSearchPopupVisible$: Observable<boolean>;
 
   get isSubmitDisabled(): boolean {
     return this.quickList.some((item) => item?.quantity <= 0);
@@ -61,7 +56,8 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
     private projectFacade: SxmobileProjectsFacade,
     private quickListFacade: SxmobileQuickListFacade,
     private breakpointObserver: BreakpointObserver,
-    private customToastControlService: CustomToastControlService
+    private customToastControlService: CustomToastControlService,
+    private popupControlService: PopupControlService
   ) {}
 
   onCancelClick(): void {
@@ -72,25 +68,25 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
 
   onSearchClick(searchString: string): void {
     this.searchString = searchString;
-    this.showSpinner = true;
 
-    if(this.searchString) {
-      this.quickListFacade.setSearchText(this.searchString);
-      this.loadProducts();
+    if (this.searchString) {
+      setTimeout(() => {
+        this.projectFacade.refreshFacets();
+        this.projectFacade.refreshProducts();
+        this.projectFacade.clearAllFilters();
+        this.popupControlService.switchPopup(true, PopupTypes.QuickSearch);
+      }, 500);
     }
   }
 
-  loadProducts(): void {
-    this.paginationDetails.pageNumber = 1;
-    
-    this.projectFacade.loadProducts(
-      SearchLoadTypes.New,
-      this.searchString,
-      this.paginationDetails.pageSize,
-      this.paginationDetails.pageNumber
-    );
+  onQuickSearchClose(): void {
+    this.searchString = '';
+    this.resetSearchField = true;
 
-    this.showSpinner = false;
+    // timeout needed, to update value after popup close, to be able to trigger changes later again
+    setTimeout(() => {
+      this.resetSearchField = false;
+    }, 200);
   }
 
   navigateBack(): void {
@@ -152,6 +148,8 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
     });
 
     this.addressChangeHandler();
+
+    this.quickSearchPopupVisible$ = this.popupControlService.showQuickSearchPopup;
   }
 
   ngAfterViewInit() {
