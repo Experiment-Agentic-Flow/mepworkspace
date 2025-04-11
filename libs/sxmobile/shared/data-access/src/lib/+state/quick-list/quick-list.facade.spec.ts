@@ -200,4 +200,13 @@ describe('ProjectsFacade', () => {
       );
     });
   });
+
+  describe('setSearchText', () => {
+    it('should dispatch a setSearchText action', () => {
+      const projectsFacade = TestBed.inject(SxmobileQuickListFacade);
+      projectsFacade.setSearchText('test');
+
+      expect(store.dispatch).toHaveBeenCalledWith(QuickListActions.setSearchText({ searchText: 'test' }));
+    });
+  });
 });
