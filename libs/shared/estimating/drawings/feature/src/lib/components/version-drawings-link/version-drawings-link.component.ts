@@ -1,14 +1,10 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, Signal } from '@angular/core';
 import { DrawingsFacade, VersionDrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { Drawing, LinkedDrawingItem, VersionDrawingRequest, VersionDrawingRequestStatus } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, LinkedDrawingItem, VersionDrawingRequest } from '@hcworkspace/shared/estimating/drawings/model';
 import { Subject, takeUntil } from 'rxjs';
-import { DrawingVersioningFailure } from '@hcworkspace/shared/estimating/drawings/model';
 import { ExtendedDrawing } from '../../models/extended-drawing';
 import { Guid } from 'guid-typescript';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
-import { SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
-import { TranslocoService } from '@ngneat/transloco';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../drawings-flags';
 
