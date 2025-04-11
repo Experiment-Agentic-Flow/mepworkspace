@@ -12,7 +12,7 @@ import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
 import { distinctUntilChanged, map, takeUntil } from 'rxjs/operators';
 
-const autoOpenAnnotationDetails_settingsKey = 'autoOpenAnnotationDetails';
+export const autoOpenAnnotationDetails_settingsKey = 'autoOpenAnnotationDetails';
 
 @Component({
   selector: 'mep-annotation-properties',

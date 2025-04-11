@@ -3,6 +3,7 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { RouterTestingModule } from '@angular/router/testing';
+import { StylesOverviewComponent } from '@hcworkspace/shared/estimating/annotation-styles/feature';
 import { ScalesSettingsComponent } from '@hcworkspace/shared/estimating/drawing-scales/feature';
 import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
 import {
@@ -112,6 +113,7 @@ describe('SettingsManagementComponent', () => {
         MockComponent(ScalesSettingsComponent),
         MockComponent(MaximumZoomLevelComponent),
         MockComponent(SymbolPointsOverviewComponent),
+        MockComponent(StylesOverviewComponent),
       ],
       providers: [
         { provide: Location, useValue: locationStub },
@@ -121,20 +123,25 @@ describe('SettingsManagementComponent', () => {
     }).compileComponents();
   });
 
-  beforeEach(() => {
+  function createComponent() {
     fixture = TestBed.createComponent(SettingsManagementComponent);
     component = fixture.componentInstance;
     component.selectedSettingLink = 'takeoff';
     location = fixture.debugElement.injector.get(Location);
     fixture.detectChanges();
-  });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+    return component;
+  }
+
+  function expectUpdateUserSettings(propertyKey: string, propertyValue: any) {
+    expect(userSettingsApi.updateUserSettings).toHaveBeenCalledWith(propertyKey, propertyValue, {
+      success: 'settings.canvasSettings.saveUserAppSettingsSuccess',
+      error: 'settings.canvasSettings.updateUserAppSettingsError',
+    });
+  }
+
   it('ngOnInit should set the correct configuration for setsToolbarSections', () => {
-    fixture = TestBed.createComponent(SettingsManagementComponent);
-    component = fixture.componentInstance;
+    createComponent();
 
     const expectedCompanySettingsSection: SettingsSection = { name: 'canvasSettings.companySettings', links: [] };
     expectedCompanySettingsSection.links.push({
@@ -182,73 +189,71 @@ describe('SettingsManagementComponent', () => {
 
   describe('user settings form changes', () => {
     it('should call canvasSettings and get data', () => {
-      component.canvasSettingsData = settingsData.canvasSettings;
-
       sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of(settingsData);
 
-      fixture.detectChanges();
+      createComponent();
 
       expect(component.canvasSettingsData.showOnCanvas).toBe(true);
     });
 
     it('should call onCanvasSettingsChanged', () => {
-      const event = { value: settingsData.canvasSettings };
+      const event = { value: { canvasSettings: settingsData.canvasSettings } };
 
-      component.onCanvasSettingsChanged(event);
+      createComponent().onCanvasSettingsChanged(event);
 
-      expect(userSettingsApi.updateUserSettings).toHaveBeenCalled();
+      expectUpdateUserSettings('canvasSettings', settingsData.canvasSettings);
     });
 
     it('should call onPolarSettingsChanged', () => {
-      const event = { value: settingsData.canvasSettings };
+      const event = { value: { polarSettings: settingsData.canvasSettings } };
 
-      component.onPolarSettingsChanged(event);
+      createComponent().onPolarSettingsChanged(event);
 
-      expect(userSettingsApi.updateUserSettings).toHaveBeenCalled();
+      expectUpdateUserSettings('canvasSettings.polarSettings', settingsData.canvasSettings);
     });
 
     it('should call onCanvasSettingsChanged when no value', () => {
       const event = { value: null };
 
-      component.onCanvasSettingsChanged(event);
+      createComponent().onCanvasSettingsChanged(event);
 
-      expect(userSettingsApi.updateUserSettings).toHaveBeenCalled();
+      expectUpdateUserSettings('canvasSettings', undefined);
     });
 
     it('should call onPolarSettingsChanged when no value', () => {
       const event = { value: null };
 
-      component.onPolarSettingsChanged(event);
+      createComponent().onPolarSettingsChanged(event);
 
-      expect(userSettingsApi.updateUserSettings).toHaveBeenCalled();
+      expectUpdateUserSettings('canvasSettings.polarSettings', undefined);
     });
 
     it('should call onPerformanceSettingsChanged when no value', () => {
       const event = { value: null };
 
-      component.onPerformanceSettingsChanged(event);
+      createComponent().onPerformanceSettingsChanged(event);
 
-      expect(userSettingsApi.updateUserSettings).toHaveBeenCalled();
+      expectUpdateUserSettings('performanceSettings', undefined);
     });
 
     it('should call onPerformanceSettingsChanged', () => {
-      const event = { value: { performanceSettings: <any>{} } };
+      const event = { value: { performanceSettings: {} } };
 
-      component.onPerformanceSettingsChanged(event);
+      createComponent().onPerformanceSettingsChanged(event);
 
-      expect(userSettingsApi.updateUserSettings).toHaveBeenCalled();
+      expectUpdateUserSettings('performanceSettings', {});
     });
 
     it('should call onSaveKeyboardShortcuts when no value', () => {
-      component.onSaveKeyboardShortcuts({ keyboardShortcuts: null });
+      createComponent().onSaveKeyboardShortcuts({ keyboardShortcuts: null });
 
-      expect(userSettingsApi.updateUserSettings).toHaveBeenCalled();
+      expectUpdateUserSettings('keyboardShortcuts', null);
     });
 
     it('should call onSaveKeyboardShortcuts', () => {
-      component.onSaveKeyboardShortcuts({ keyboardShortcuts: <any>{} });
+      createComponent().onSaveKeyboardShortcuts({ keyboardShortcuts: {} });
 
-      expect(userSettingsApi.updateUserSettings).toHaveBeenCalled();
+      expectUpdateUserSettings('keyboardShortcuts', {});
     });
   });
 
@@ -261,10 +266,7 @@ describe('SettingsManagementComponent', () => {
 
   describe('scales feature', () => {
     it('should enable scales features', () => {
-      fixture = TestBed.createComponent(SettingsManagementComponent);
-      component = fixture.componentInstance;
-
-      fixture.detectChanges();
+      createComponent();
 
       const scalesElement = fixture.debugElement.query(By.css('#scale-settings'));
       expect(scalesElement).toBeDefined();
@@ -273,9 +275,7 @@ describe('SettingsManagementComponent', () => {
 
   describe('performance feature', () => {
     it('should enable performance features menu', () => {
-      fixture = TestBed.createComponent(SettingsManagementComponent);
-      component = fixture.componentInstance;
-      fixture.detectChanges();
+      createComponent();
 
       const performanceElement = fixture.debugElement.query(By.css('#performance-settings'));
       expect(performanceElement).toBeDefined();
@@ -285,6 +285,7 @@ describe('SettingsManagementComponent', () => {
   describe('setSelectedSettingLink()', () => {
     it('should call setSelectedSettingLink when history.state.tabName is other than stylesList', () => {
       history.pushState({ tabName: 'style' }, '');
+      createComponent();
       component.settingsToolbarSections = [{ name: 'UserSettings', links: [{ name: 'scales', template: 'scales' }] }];
 
       component.setSelectedSettingLink();
@@ -292,6 +293,7 @@ describe('SettingsManagementComponent', () => {
     });
     it('should call setSelectedSettingLink when history.state.tabName is empty ', () => {
       history.pushState({ tabsName: '' }, '');
+      createComponent();
       component.settingsToolbarSections = [];
 
       component.setSelectedSettingLink();
@@ -299,6 +301,7 @@ describe('SettingsManagementComponent', () => {
     });
     it('should call setSelectedSettingLink when history.state.tabName is stylesList ', () => {
       history.pushState({ tabName: 'stylesList' }, '');
+      createComponent();
       component.settingsToolbarSections = [
         { name: 'UserSettings', links: [{ name: 'scales', template: 'scales' }] },
         { name: 'UserSettings', links: [{ name: 'canvasSettings.stylesSettings', template: 'stylesList' }] },
@@ -311,6 +314,8 @@ describe('SettingsManagementComponent', () => {
 
   describe('Layer Templates feature', () => {
     it('should add layer templates features tab', () => {
+      createComponent();
+
       const symbolPointsElement = fixture.debugElement.query(By.css('#layer-templates-settings'));
 
       expect(symbolPointsElement).toBeDefined();
@@ -321,18 +326,20 @@ describe('SettingsManagementComponent', () => {
     it('should change the selected link', () => {
       const event = 'takeoff';
 
-      component.onSelectSetting(event);
+      createComponent().onSelectSetting(event);
+
       expect(component.selectedSettingLink).toEqual('takeoff');
     });
   });
 
   describe('onMaximumZoomLevelChanged()', () => {
     it('should update maxZoomLevel on canvas settings', () => {
+      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of(settingsData);
       const zoomLevel = 12.34;
 
-      component.onMaximumZoomLevelChanged(zoomLevel);
+      createComponent().onMaximumZoomLevelChanged(zoomLevel);
 
-      expect(userSettingsApi.updateUserSettings).toHaveBeenCalledWith('canvasSettings', {
+      expectUpdateUserSettings('canvasSettings', {
         ...settingsData.canvasSettings,
         maxZoomLevel: zoomLevel,
       });
