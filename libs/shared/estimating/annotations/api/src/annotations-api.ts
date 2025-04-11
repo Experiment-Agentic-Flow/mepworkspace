@@ -165,4 +165,6 @@ export abstract class AnnotationsApi {
   abstract setSelectedAnnotations(annotationIds: string[], isExternal: boolean): void;
 
   abstract toggleAnnotationDetailsPanel(): void;
+
+  abstract updateAnnotationsScale(drawingId: string, scaleMultiplier: number): void;
 }

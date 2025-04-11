@@ -111,7 +111,6 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
 import { ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { LOGGER_CONFIG } from '@hcworkspace/shared/utilities/logger';
-import * as wijmo from '@mescius/wijmo';
 import { WjGridModule } from '@mescius/wijmo.angular2.grid';
 import { WjInputModule } from '@mescius/wijmo.angular2.input';
 import { TranslocoModule, TranslocoService, getBrowserCultureLang, provideTransloco } from '@ngneat/transloco';
@@ -130,7 +129,6 @@ import { environment } from '../environments/environment';
 import { metaReducers, reducers } from './+state/app.reducer';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 import { OrchestrationEffects } from './+state/orchestration.effects';
-import { TwineLocComponent } from './TwineLocComponent';
 import { AppEndpointModule } from './app-endpoint.module';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
@@ -182,7 +180,7 @@ const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
 
 @NgModule({
-  declarations: [AppComponent, TwineLocComponent, AccessForbiddenComponent],
+  declarations: [AppComponent, AccessForbiddenComponent],
   providers: [
     {
       provide: ENVIRONMENT_TYPE,
@@ -393,9 +391,5 @@ export class AppModule {
         break;
     }
     service.setActiveLang(cultureLanguage);
-
-    if (environment.useWijmo && environment.wijmoLIC && environment.wijmoLIC.trim() !== '') {
-      wijmo.setLicenseKey(environment.wijmoLIC);
-    }
   }
 }

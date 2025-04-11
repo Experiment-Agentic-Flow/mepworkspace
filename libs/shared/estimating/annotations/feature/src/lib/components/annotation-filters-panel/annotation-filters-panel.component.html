@@ -34,6 +34,40 @@
         <label>
           <input
             type="checkbox"
+            [ngModel]="isTakeoffChecked()"
+            [disabled]="areBaseFiltersDisabled$ | async"
+            (change)="onTakeoffCheckboxChange()"
+            [indeterminate]="isTakeoffPartiallyChecked()"
+          />
+          <span>{{ t('takeoff') }}</span>
+        </label>
+        <div class="filter-item">
+          <label>
+            <input
+              type="checkbox"
+              [(ngModel)]="baseFilters.isLinkedChecked"
+              [disabled]="areBaseFiltersDisabled$ | async"
+              (change)="onCheckboxChange()"
+            />
+            <span>{{ t('linked') }}</span>
+          </label>
+        </div>
+        <div class="filter-item">
+          <label>
+            <input
+              type="checkbox"
+              [(ngModel)]="baseFilters.isUnlinkedChecked"
+              [disabled]="areBaseFiltersDisabled$ | async"
+              (change)="onCheckboxChange()"
+            />
+            <span>{{ t('unlinked') }}</span>
+          </label>
+        </div>
+      </div>
+      <div class="filter-item">
+        <label>
+          <input
+            type="checkbox"
             [(ngModel)]="baseFilters.isNonTakeoffChecked"
             [disabled]="areBaseFiltersDisabled$ | async"
             (change)="onCheckboxChange()"
@@ -41,27 +75,23 @@
           <span>{{ t('nonTakeoff') }}</span>
         </label>
       </div>
-      <div class="filter-item">
-        <label>
-          <input
-            type="checkbox"
-            [(ngModel)]="baseFilters.isUnlinkedChecked"
-            [disabled]="areBaseFiltersDisabled$ | async"
-            (change)="onCheckboxChange()"
-          />
-          <span>{{ t('unlinked') }}</span>
-        </label>
+    </div>
+    <div class="filter">
+      <div class="filter-header">
+        {{ t('workspaces') }}
       </div>
-      <div class="filter-item">
-        <label>
-          <input
-            type="checkbox"
-            [(ngModel)]="baseFilters.isLinkedChecked"
-            [disabled]="areBaseFiltersDisabled$ | async"
-            (change)="onCheckboxChange()"
-          />
-          <span>{{ t('linked') }}</span>
-        </label>
+      <div *ngFor="let workspace of baseFilters.workspaces | keyvalue" class="filter-item">
+        @if (workspace.value.isVisible) {
+          <label>
+            <input
+              type="checkbox"
+              [(ngModel)]="baseFilters.workspaces[workspace.key].checked"
+              [disabled]="areBaseFiltersDisabled$ | async"
+              (change)="onCheckboxChange()"
+            />
+            <span>{{ workspace.key }}</span>
+          </label>
+        }
       </div>
     </div>
     <div class="filter">

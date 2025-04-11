@@ -1934,7 +1934,7 @@ describe('AnnotationsSelectors', () => {
       ] as AnnotationGroup[]);
     });
 
-    it('should return the non takeoff, linked and unlinked annotations', () => {
+    it('should return the non takeoff, linked, unlinked and workspaces annotations', () => {
       state = {
         [ANNOTATIONS_FEATURE_KEY]: {
           ...state[ANNOTATIONS_FEATURE_KEY],
@@ -1976,6 +1976,28 @@ describe('AnnotationsSelectors', () => {
               annotations: [{ groupType: AnnotationGroupType.arrow, visible: true } as Annotation],
               user: { id: 'userId3' } as AnnotationGroupUser,
             } as AnnotationGroup,
+            {
+              annotations: [
+                {
+                  groupType: AnnotationGroupType.rectangularWorkspace,
+                  layerId: 'layerId1',
+                  visible: true,
+                  label: 'workspace1',
+                } as Annotation,
+              ],
+              user: { id: 'userId1' } as AnnotationGroupUser,
+            } as AnnotationGroup,
+            {
+              annotations: [
+                {
+                  groupType: AnnotationGroupType.polygonWorkspace,
+                  layerId: 'layerId1',
+                  visible: true,
+                  label: 'workspace2',
+                } as Annotation,
+              ],
+              user: { id: 'userId1' } as AnnotationGroupUser,
+            } as AnnotationGroup,
           ] as AnnotationGroup[],
           pendingAnnotationGroupsById: {},
           drawingId: 'anotherDrawingId',
@@ -1991,6 +2013,10 @@ describe('AnnotationsSelectors', () => {
               layerId1: { checked: true, isVisible: true },
               layerId2: { checked: false, isVisible: true },
             } as Record<string, { checked: boolean; isVisible: boolean }>,
+            workspaces: {
+              workspace1: { checked: true, isVisible: true },
+              workspace2: { checked: false, isVisible: true },
+            },
             isNonTakeoffChecked: true,
             isLinkedChecked: true,
             isUnlinkedChecked: true,
@@ -2023,6 +2049,17 @@ describe('AnnotationsSelectors', () => {
               groupType: AnnotationGroupType.lengthTakeoff,
               takeoffId: null,
               visible: true,
+            } as Annotation,
+          ],
+          user: { id: 'userId1' } as AnnotationGroupUser,
+        } as AnnotationGroup,
+        {
+          annotations: [
+            {
+              groupType: AnnotationGroupType.rectangularWorkspace,
+              layerId: 'layerId1',
+              visible: true,
+              label: 'workspace1',
             } as Annotation,
           ],
           user: { id: 'userId1' } as AnnotationGroupUser,
