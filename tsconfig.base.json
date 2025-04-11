@@ -50,6 +50,7 @@
       "@hcworkspace/ecui/shared/cost-types/feature": ["libs/ecui/shared/cost-types/feature/src/index.ts"],
       "@hcworkspace/ecui/shared/estimates/data-access": ["libs/ecui/shared/estimates/data-access/src/index.ts"],
       "@hcworkspace/ecui/shared/estimates/feature": ["libs/ecui/shared/estimates/feature/src/index.ts"],
+      "@hcworkspace/ecui/shared/estimates/model": ["libs/ecui/shared/estimates/model/src/index.ts"],
       "@hcworkspace/ecui/shared/formula-engine/data-access": [
         "libs/ecui/shared/formula-engine/data-access/src/index.ts"
       ],
@@ -759,6 +760,7 @@
       "electricaldomain-common-directives": ["libs/electricaldomain/common/directives/src/index.ts"],
       "connection-type": ["libs/electricaldomain/common/components/connection-type/src/index.ts"],
       "devextreme-validator": ["devextreme-license-validator.ts"],
+      "wijmo-validator": ["wijmo-license-validator.ts"],
       "electricaldomain/common/components/device": ["libs/electricaldomain/common/components/device/src/index.ts"],
       "electricaldomain/common/components/page-not-found": [
         "libs/electricaldomain/common/components/page-not-found/src/index.ts"

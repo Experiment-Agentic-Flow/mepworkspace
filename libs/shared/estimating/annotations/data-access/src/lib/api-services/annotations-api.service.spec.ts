@@ -384,4 +384,17 @@ describe('AnnotationsApiService', () => {
       expect(setCurrentAnnotationGroupSpy).toHaveBeenCalledWith(annotationGroup);
     });
   });
+
+  describe('updateAnnotationsScale', () => {
+    it('should update the annotation scale', () => {
+      const annotationsApi = TestBed.inject(AnnotationsApiService);
+      const updateAnnotationsScaleSpy = jest.spyOn(annotationsFacade, 'updateAnnotationsScale');
+      const drawingId = 'id-1';
+      const scaleMultiplier = 2;
+
+      annotationsApi.updateAnnotationsScale(drawingId, scaleMultiplier);
+
+      expect(updateAnnotationsScaleSpy).toHaveBeenCalledWith(drawingId, scaleMultiplier);
+    });
+  });
 });

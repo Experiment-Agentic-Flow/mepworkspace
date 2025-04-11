@@ -11,7 +11,9 @@
     "nonTakeoff": "Non saisie",
     "linked": "Associé",
     "unlinked": "Dissocié",
-    "unknown": "Inconnu"
+    "unknown": "Inconnu",
+    "takeoff": "Saisie",
+    "workspaces": "Espaces de travail"
   },
   "views": {
     "views": "Vues"

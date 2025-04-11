@@ -47,8 +47,8 @@ namespace MEP.automation.graphicalTakeoff.Helper
       // Expected values (order doesn't matter)
       List<List<string>> expectedRowValues = new List<List<string>>
     {
-        new List<string> { "Default", "3", "0", "0", "Count", "Ea", "No", "SinglePage", "lcselenium@trimbleautomation.com trimbleautomation.com" },
-        new List<string> { "Default", "2", "8.67", "0", "Length", "Feet", "Yes", "SinglePage", "lcselenium@trimbleautomation.com trimbleautomation.com" },
+        new List<string> { "Default", "LCN_QA", "3", "0", "0", "Count", "Ea", "No", "SinglePage", "lcselenium@trimbleautomation.com trimbleautomation.com" },
+        new List<string> { "Default","ItemDescription", "2", "8.67", "0", "Length", "Feet", "Yes", "SinglePage", "lcselenium@trimbleautomation.com trimbleautomation.com" },
         new List<string> { "Default", "0", "29.87", "53.97", "Area", "Feet²", "No", "SinglePage", "lcselenium@trimbleautomation.com trimbleautomation.com" },
     };
 

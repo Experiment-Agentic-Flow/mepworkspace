@@ -23,7 +23,7 @@ import { BsComponentModalComponent, SpinnerComponent, TextInputLogic } from '@hc
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { Pass, PassType } from 'libs/ecui/shared/estimates/feature/src/lib/data/pass';
+import { Pass, PassType } from '@hcworkspace/ecui/shared/estimates/model';
 import { MultiWindowService } from 'ngx-multi-window';
 import { EcuiTakeoffCalculatorComponent } from './ecui-takeoff-calculator.component';
 
