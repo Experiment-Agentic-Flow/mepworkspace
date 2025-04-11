@@ -86,3 +86,10 @@
     </mep-grouping-selection>
   </ng-container>
 </ng-template>
+
+<ng-template #itemCountTemplate>
+  <mep-grid-items-count-template
+    [totalItemsCount]="totalItemsCount"
+    [selectedItemsCount]="selectedItemsCount">
+  </mep-grid-items-count-template>
+</ng-template>

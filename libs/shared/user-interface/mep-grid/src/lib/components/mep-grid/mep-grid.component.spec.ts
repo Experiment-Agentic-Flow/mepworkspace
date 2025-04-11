@@ -269,8 +269,17 @@ describe('MEPGridComponent', () => {
       const isRowOrderingActiveSignal = (component as any).isRowOrderingActive;
       isRowOrderingActiveSignal.set(true);
 
-      const mockDxDataGrid = new dxDataGrid(document.createElement('div'));
+      const mockDxDataGrid = {
+        name: 'dxDataGrid',
+        option: jest.fn(),
+        on: jest.fn(),
+        off: jest.fn(),
+        dispose: jest.fn(),
+        element: jest.fn().mockReturnValue(document.createElement('div')),
+        instance: jest.fn()
+      };
 
+      Object.setPrototypeOf(mockDxDataGrid, dxDataGrid.prototype);
       // Act (move C upward / forward be between A and B)
       const rowMoved = { fromIndex: 2, toIndex: 1, itemData: { id: 'A' }, fromComponent: mockDxDataGrid , toComponent: mockDxDataGrid };
       const emitSpy = jest.spyOn(fixture.componentInstance.onRowMoved, 'emit');
@@ -301,7 +310,17 @@ describe('MEPGridComponent', () => {
       const isRowOrderingActiveSignal = (component as any).isRowOrderingActive;
       isRowOrderingActiveSignal.set(true);
 
-      const mockDxDataGrid = new dxDataGrid(document.createElement('div'));
+     const mockDxDataGrid = {
+      name: 'dxDataGrid',
+      option: jest.fn(),
+      on: jest.fn(),
+      off: jest.fn(),
+      dispose: jest.fn(),
+      element: jest.fn().mockReturnValue(document.createElement('div')),
+      instance: jest.fn()
+    };
+
+    Object.setPrototypeOf(mockDxDataGrid, dxDataGrid.prototype);
 
       // Act (move B downward / backward to be between C and D)
       const rowMoved = { fromIndex: 1, toIndex: 2, itemData: { id: 'B' }, fromComponent: mockDxDataGrid, toComponent: mockDxDataGrid };
@@ -333,7 +352,17 @@ describe('MEPGridComponent', () => {
       const isRowOrderingActiveSignal = (component as any).isRowOrderingActive;
       isRowOrderingActiveSignal.set(true);
 
-      const mockDxDataGrid = new dxDataGrid(document.createElement('div'));
+      const mockDxDataGrid = {
+        name: 'dxDataGrid',
+        option: jest.fn(),
+        on: jest.fn(),
+        off: jest.fn(),
+        dispose: jest.fn(),
+        element: jest.fn().mockReturnValue(document.createElement('div')),
+        instance: jest.fn()
+      };
+
+      Object.setPrototypeOf(mockDxDataGrid, dxDataGrid.prototype);
 
       // Act (move A to be last item)
       const rowMoved = { fromIndex: 0, toIndex: 3, itemData: { id: 'A' }, fromComponent: mockDxDataGrid, toComponent: mockDxDataGrid };
@@ -365,7 +394,17 @@ describe('MEPGridComponent', () => {
       const isRowOrderingActiveSignal = (component as any).isRowOrderingActive;
       isRowOrderingActiveSignal.set(true);
 
-      const mockDxDataGrid = new dxDataGrid(document.createElement('div'));
+      const mockDxDataGrid = {
+        name: 'dxDataGrid',
+        option: jest.fn(),
+        on: jest.fn(),
+        off: jest.fn(),
+        dispose: jest.fn(),
+        element: jest.fn().mockReturnValue(document.createElement('div')),
+        instance: jest.fn()
+      };
+
+      Object.setPrototypeOf(mockDxDataGrid, dxDataGrid.prototype);
 
       // Act (move D to be first item)
       const rowMoved = { fromIndex: 3, toIndex: 0, itemData: { id: 'D' }, fromComponent: mockDxDataGrid, toComponent: mockDxDataGrid };
@@ -392,7 +431,17 @@ describe('MEPGridComponent', () => {
       const isRowOrderingActiveSignal = (component as any).isRowOrderingActive;
       isRowOrderingActiveSignal.set(true);
 
-      const mockDxTreeList = new dxTreeList(document.createElement('div'));
+      const mockDxTreeList = {
+        name: 'dxTreeList',
+        option: jest.fn(),
+        on: jest.fn(),
+        off: jest.fn(),
+        dispose: jest.fn(),
+        element: jest.fn().mockReturnValue(document.createElement('div')),
+        instance: jest.fn()
+      };
+
+      Object.setPrototypeOf(mockDxTreeList, dxTreeList.prototype);
 
       // Act (move row outside the grid)
       const rowMoved = {fromComponent: mockDxTreeList};
@@ -533,6 +582,9 @@ describe('MEPGridComponent', () => {
           element() {
             return grid;
           },
+          totalCount() {
+            return 10;
+          }
         },
       };
 
@@ -566,6 +618,9 @@ describe('MEPGridComponent', () => {
           element() {
             return grid;
           },
+          totalCount() {
+            return 10;
+          }
         },
       };
 
@@ -597,6 +652,9 @@ describe('MEPGridComponent', () => {
           element() {
             return grid;
           },
+          totalCount() {
+            return 10;
+          }
         },
       };
 
@@ -633,7 +691,7 @@ describe('MEPGridComponent', () => {
   });
 
   describe('Selection change', () => {
-    it('should update the count of the selected items in the dedicated label text in the toolbar, if an item is selected or deselected', () => {
+    it('should update the count of the selected items in the dedicated template in the toolbar, if an item is selected or deselected', () => {
       const fixture = TestBed.createComponent(MEPGridComponent);
       const component = fixture.componentInstance;
       component.gridOptions = {
@@ -647,7 +705,7 @@ describe('MEPGridComponent', () => {
             .fn()
             .mockName('toolbar')
             .mockReturnValue({
-              items: [{ id: 'selectedItemsCount', text: '1 selected items' }] as MEPToolbarItem[],
+              items: [{ id: 'selectedItemsCount', htmlTemplateRef: {} }] as MEPToolbarItem[],
             }),
         },
       } as any;
@@ -661,7 +719,6 @@ describe('MEPGridComponent', () => {
           }
           return '';
         });
-      const expectedLabelText = '2 selected items';
       const onSelectionChangedEvent = {
         selectedRowKeys: ['key1', 'key2'],
         selectedRowsData: [
@@ -675,8 +732,7 @@ describe('MEPGridComponent', () => {
       const toolbarItems = component.dxGrid.instance.option('toolbar').items as MEPToolbarItem[];
       const selectedItemsCountItem = toolbarItems.find((item) => item.id === 'selectedItemsCount');
       expect(selectedItemsCountItem).toBeDefined();
-      expect(selectedItemsCountItem.text).toEqual(expectedLabelText);
-      expect(component.dxGrid.instance.option).toHaveBeenCalledWith('toolbar.items', toolbarItems);
+      expect(component.selectedItemsCount).toBe(2);
     });
 
     it('should not update the count of the selected items showSelectedItemsCount options is not enabled', () => {
@@ -2319,7 +2375,13 @@ describe('MEPGridComponent', () => {
         fixture.detectChanges();
 
         const grid = queryDxGrid();
-        grid.onContentReady.emit({ element: { offsetHeight: 100 } });
+        grid.onContentReady.emit({ element: { offsetHeight: 100 },
+          component: {
+            totalCount() {
+              return 10;
+            }
+          }
+         });
 
         expect(component.columnPickerMaxHeight).toEqual('55px');
       });
@@ -2344,7 +2406,12 @@ describe('MEPGridComponent', () => {
         fixture.detectChanges();
 
         const grid = queryDxGrid();
-        grid.onContentReady.emit({ element: { offsetHeight: 100 } });
+        grid.onContentReady.emit({ element: { offsetHeight: 100 },
+          component: {
+            totalCount() {
+              return 10;
+            }
+          }});
         fixture.componentInstance.dxGridElementRef.nativeElement = <any>{ offsetHeight: 200 };
 
         window.dispatchEvent(new Event('resize'));
@@ -3319,14 +3386,19 @@ describe('MEPGridComponent', () => {
           }
           return '';
         });
-      const expectedLabelText = '0 selected items';
+
       component.ngAfterViewInit();
 
       const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
 
       const selectedItemsCountItem = toolbarArgs.items.find((i) => i.id === selectedItemsCountId);
-      expect(selectedItemsCountItem).toEqual(expect.objectContaining({ id: selectedItemsCountId, location: 'before' }));
-      expect(selectedItemsCountItem.text).toEqual(expectedLabelText);
+      expect(selectedItemsCountItem).toEqual(expect.objectContaining({
+        id: selectedItemsCountId,
+        location: 'before',
+        htmlTemplateRef: component.itemCountTemplate
+      }));
+
+      expect(component.selectedItemsCount).toBe(0);
     });
   });
 });
