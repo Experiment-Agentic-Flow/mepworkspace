@@ -66,8 +66,4 @@ export class SxmobileQuickListFacade {
   updateRequisitionName(projectId: string, name: string) {
     this.store.dispatch(QuickListActions.updateRequisitionName({ projectId, name }));
   }
-
-  setSearchText(searchText: string) {
-    this.store.dispatch(QuickListActions.setSearchText({ searchText }));
-  }
 }
