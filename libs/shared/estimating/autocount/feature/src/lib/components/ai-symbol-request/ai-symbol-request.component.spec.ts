@@ -1,8 +1,7 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-
 import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { AutocountFacade, SharedAutocountDataAccessModule } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
   AutocountContext,
   AutocountContextType,
@@ -13,7 +12,7 @@ import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoDirective, TranslocoTestingModule } from '@ngneat/transloco';
-import { MockDirective, MockModule, MockService } from 'ng-mocks';
+import { MockDirective, MockService } from 'ng-mocks';
 import { AutocountImageService } from '../../application-services/autocount-image.service';
 import { AiSymbolRequestComponent } from './ai-symbol-request.component';
 
@@ -58,7 +57,6 @@ describe('AiSymbolRequestComponent', () => {
           },
         }),
         MockDirective(TranslocoDirective),
-        MockModule(SharedAutocountDataAccessModule),
       ],
       providers: [
         { provide: AutocountFacade, useValue: autocountFacade },

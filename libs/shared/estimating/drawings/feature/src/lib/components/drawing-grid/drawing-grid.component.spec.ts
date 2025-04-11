@@ -824,6 +824,25 @@ describe('DrawingGridComponent', () => {
       mepGrid.gridOptions.onRowUpdated(<any>{ data: rowUpdateArgs.newData });
       expect(editDrawingSpy).toHaveBeenCalled();
     });
+
+    it('should save the drawing numberText edit', () => {
+      createComponent();
+      component.newDrawingNumberText = 'drawing numberText';
+      fixture.detectChanges();
+
+      const mepGrid = fixture.debugElement.query(By.directive(MEPGridComponent)).componentInstance as MEPGridComponent;
+      const drawingsFacade: DrawingsFacade = TestBed.inject(DrawingsFacade);
+      const editDrawingSpy = jest.spyOn(drawingsFacade, 'editDrawingNumberText');
+
+      const rowUpdateArgs = <any>{
+        newData: { numberText: 'drawing numberText', id: 1 },
+        oldData: { numberText: 'old drawing numberText', id: 3 },
+      };
+      mepGrid.gridOptions.onRowUpdating(rowUpdateArgs);
+      expect(component.newDrawingNumberText).toEqual(rowUpdateArgs.newData.numberText);
+      mepGrid.gridOptions.onRowUpdated(<any>{ data: rowUpdateArgs.newData });
+      expect(editDrawingSpy).toHaveBeenCalled();
+    });
   });
 
   describe('onOptionChanged', () => {

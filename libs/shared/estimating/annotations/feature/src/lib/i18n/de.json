@@ -11,7 +11,9 @@
     "nonTakeoff": "Keine Mengenermittlung",
     "linked": "Verknüpft",
     "unlinked": "Unverknüpft",
-    "unknown": "Unbekannt"
+    "unknown": "Unbekannt",
+    "takeoff": "[Takeoff]",
+    "workspaces": "[Workspaces]"
   },
   "views": {
     "views": "Ansichten"

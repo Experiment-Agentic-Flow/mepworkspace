@@ -1,4 +1,4 @@
-import { Signal, WritableSignal } from '@angular/core';
+import { Signal } from '@angular/core';
 import { AnnotationGroupType, CountTakeoffAnnotation } from '@hcworkspace/shared/estimating/annotations/model';
 import { Count, ResultsToDraw } from '@hcworkspace/shared/estimating/autocount/model';
 import {
@@ -8,6 +8,7 @@ import {
   LeftCanvasPanelContext,
   MultiPageRunInfo,
   RightCanvasPanelData,
+  SelectTakeoffsRequest,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Observable } from 'rxjs';
 
@@ -171,7 +172,7 @@ export abstract class SharedGraphicalTakeoffApi {
    * selection was made by an external system (e.g. desktop application), so that applications do not notify each other
    * in a loop for what is selected.
    */
-  abstract selectAnnotationsByTakeoffIds(takeoffIds: string[], isExternal?: boolean): void;
+  abstract selectAnnotationsByTakeoffIds(selectTakeoffsRequest: SelectTakeoffsRequest): void;
 
   /**
    * @param groupIds - The ids of the annotation groups to be selected.

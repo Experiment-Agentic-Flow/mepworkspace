@@ -7,6 +7,7 @@ import {
   DrawingViewport,
   LeftCanvasPanelContext,
   RightCanvasPanelData,
+  SelectTakeoffsRequest,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { map } from 'rxjs';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
@@ -86,8 +87,8 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
     this.sharedGraphicalTakeoffFacade.clearTakeoffInProgress();
   }
 
-  selectAnnotationsByTakeoffIds(takeoffIds: string[], isExternal: boolean = false): void {
-    this.sharedGraphicalTakeoffFacade.selectAnnotationsByTakeoffIds(takeoffIds, isExternal);
+  selectAnnotationsByTakeoffIds(selectTakeoffsRequest: SelectTakeoffsRequest): void {
+    this.sharedGraphicalTakeoffFacade.selectAnnotationsByTakeoffIds(selectTakeoffsRequest);
   }
 
   selectAnnotationsByGroupIds(groupIds: string[], isExternal: boolean = false): void {

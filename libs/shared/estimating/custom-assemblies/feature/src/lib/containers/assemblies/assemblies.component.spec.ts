@@ -213,7 +213,7 @@ describe('AssembliesComponent', () => {
       initComponent();
       component.onDropElementToList(e);
 
-      expect(assembliesFacade.moveAssembly).toHaveBeenCalledWith(e.event.itemData.id, moveRequest);
+      expect(assembliesFacade.moveAssembly).toHaveBeenCalledWith(e.event.itemData.id, undefined, undefined, e.destinationList.id);
     });
 
     it('should not call moveAssembly from assemblies facade', () => {

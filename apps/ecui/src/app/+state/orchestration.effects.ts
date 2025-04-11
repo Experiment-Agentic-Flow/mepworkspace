@@ -21,18 +21,7 @@ export class OrchestrationEffects {
       this.actions$.pipe(
         ofType(UserSettingsActions.LoadUserSettingsSuccess),
         tap((action: any) => {
-          let selectedNavMenu: string;
-          this.userAppSettingManager
-            .getSettings()
-            .pipe(take(1))
-            .subscribe((userDataModelValue) => {
-              selectedNavMenu = userDataModelValue.selectedNavMenu;
-            });
-          if (selectedNavMenu && selectedNavMenu !== ROUTE_PATHS.DRAWINGS) {
-            this.router.navigate([selectedNavMenu]);
-          } else {
-            this.router.navigate([ROUTE_PATHS.ESTIMATES], { state: { waitForResolver: false } });
-          }
+          this.router.navigate([ROUTE_PATHS.ESTIMATES], { state: { waitForResolver: false } });
         })
       ),
     { dispatch: false }

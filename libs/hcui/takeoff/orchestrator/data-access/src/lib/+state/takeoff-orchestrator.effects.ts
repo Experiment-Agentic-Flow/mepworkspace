@@ -167,6 +167,24 @@ export class TakeoffOrchestratorEffects {
           })
         );
 
+        const onUpdateByScaleChangeSuccess$ = hub
+          .on<{ success: boolean; drawingId: string }>('UpdateByScaleChangeCompleted')
+          .pipe(
+            map((updateInformation) => {
+              return TakeoffOrchestratorActions.updateTakeoffByScaleChangeSuccess({
+                updateInformation: updateInformation,
+              });
+            })
+          );
+
+          const onUpdateByScaleChangeError$ = hub
+          .on<{ errorMessage: string; }>('UpdateByScaleChangeError')
+          .pipe(
+            map((updateErrorInformation) => {
+              return TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({errorMessage: updateErrorInformation.errorMessage});
+            })
+          );
+
         return merge(
           onTakeoffCreated$,
           onTakeoffError$,
@@ -178,6 +196,8 @@ export class TakeoffOrchestratorEffects {
           onDeleteTakeoffError$,
           onUpdateTakeoffSuccess$,
           onUpdateTakeoffError$,
+          onUpdateByScaleChangeSuccess$,
+          onUpdateByScaleChangeError$,
           of(ngrxSignalr.startSignalRHub(hub))
         );
       })
@@ -402,6 +422,22 @@ export class TakeoffOrchestratorEffects {
       )
     )
   );
+
+  updateTakeoffByScaleChange$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.updateTakeoffByScaleChange),
+      switchMap((action) =>
+        this.takeoffOrchestratorService.updateTakeoffByScaleChange(action.updateByScaleChange).pipe(
+          switchMap(() => {
+            return EMPTY;
+          }),
+          catchError((error) => {
+            return of(
+              TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({errorMessage: error})
+            );
+          })
+        ))
+    ));
 
   hubDisconnected$ = createEffect(() =>
     this.actionsHub$.pipe(

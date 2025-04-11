@@ -201,8 +201,8 @@ export class SystemPanelFrameComponent implements OnInit, OnDestroy, AfterViewIn
     if (this.roothPath) {
       this.roothPath.rootPathChanged.pipe(takeUntil(this.closed$)).subscribe(async (value) => {
         if (value === true) {
-          await this.updateFittingsList();
           this.checkIfUnreferencedFamilies();
+          await this.updateFittingsList();
           this.cd.detectChanges();
         }
       });
