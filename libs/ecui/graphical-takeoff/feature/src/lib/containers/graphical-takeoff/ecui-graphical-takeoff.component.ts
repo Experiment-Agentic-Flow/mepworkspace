@@ -86,12 +86,6 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.unitByCodeRepository = this.unitRepository.getRepositoryByKey();
       });
 
-    this.stateService.selectedEstimateItem$.pipe(takeUntil(this.unsubscribe)).subscribe((selectedEstimateItem: EstimateItemModel) => {
-      if (selectedEstimateItem) {
-        this.selectedEstimateItem = selectedEstimateItem;
-      }
-    });
-
     this.sharedGraphicalTakeoffApi.annotationsLoaded$.pipe(take(1)).subscribe(() => {
       if (!this.selectedEstimateItem) {
         return;
@@ -114,7 +108,6 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
   multiWindowServiceMessageHandler(value: Message) {
     if (value.event === 'estimateItemSelected') {
       this.selectedEstimateItem = value.data as EstimateItemModel;
-      this.stateService.selectEstimateItem(this.selectedEstimateItem);
       this.sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds({
         takeoffIds: [this.selectedEstimateItem.takeoffId],
         isExternal: true,
