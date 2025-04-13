@@ -6,11 +6,10 @@ import { EMPTY, of } from 'rxjs';
 import { StateService } from './../../application-services/state.service';
 
 import { AddEstimateTakeoffItem } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { Estimate, EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
+import { Estimate } from '@hcworkspace/ecui/shared/estimates/feature';
 import { FormulaRepository } from '@hcworkspace/ecui/shared/formulas/data-access';
 import { Variable } from '@hcworkspace/ecui/shared/formulas/model';
 import {
-  PassesChange,
   StateService as SharedTakeoffCalulatorFeatureStateService,
   TakeoffCalculatorComponent,
   TakeoffCalculatorMessageKey,
@@ -23,9 +22,9 @@ import { BsComponentModalComponent, SpinnerComponent, TextInputLogic } from '@hc
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { Pass, PassType } from '@hcworkspace/ecui/shared/estimates/model';
 import { MultiWindowService } from 'ngx-multi-window';
 import { EcuiTakeoffCalculatorComponent } from './ecui-takeoff-calculator.component';
+import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
 
 describe('EcuiTakeoffCalculatorComponent', () => {
   let component: EcuiTakeoffCalculatorComponent;
@@ -476,11 +475,12 @@ describe('EcuiTakeoffCalculatorComponent', () => {
 
   it('should respond to changes to passes', () => {
     const estimateItemId = 'ei1';
-    const changeValue: PassesChange = new PassesChange(estimateItemId, { passNumber_1: new Pass(PassType.Add, 1) });
+    const changeValue = { estimateItemId: estimateItemId, passesByNumber: { passNumber_1: { type: "add", passNumber: 1 }}};
     createComponent();
     fixture.detectChanges();
 
-    component.setSelectedEstimateItem(new EstimateItem('1', estimateItemId));
+    const estimateItem = { estimateId: '1', id: estimateItemId } as EstimateItemModel; 
+    component.setSelectedEstimateItem(estimateItem);
 
     changeValue.estimateItemId = component.selectedEstimateItem.id;
 
@@ -495,7 +495,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
 
     component.onShowPassReview(undefined);
     expect(component.itemCalculatorHeaderPrefix).toBeFalsy();
-    component.onShowPassReview(new Pass());
+    component.onShowPassReview({ type: "add", passNumber: 1});
     expect(component.itemCalculatorHeaderPrefix).toBeTruthy();
   });
 });

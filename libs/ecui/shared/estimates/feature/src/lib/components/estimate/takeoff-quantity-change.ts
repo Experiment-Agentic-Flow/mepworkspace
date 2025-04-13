@@ -1,6 +1,6 @@
 import { EstimateItem } from '../../data/EstimateItem';
 import { FormulaResult, VariableValue, FormulaTools} from '@hcworkspace/ecui/shared/formulas/model';
-import { Pass, PassTable, PassType, PassValue } from '@hcworkspace/ecui/shared/estimates/model';
+import { Pass, PassTable, PassType, PassValue } from '../../data/pass';
 import { UnitRepository } from '@hcworkspace/ecui/shared/units/data-access';
 import {
   FieldPath,
