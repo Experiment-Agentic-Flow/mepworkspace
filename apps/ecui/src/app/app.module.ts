@@ -178,6 +178,7 @@ import { ViewsDataAccessStateService } from './module-services/views-data-access
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { sharedEstimatingDrawingsConfig } from './module-configs/shared-estimating-drawings.config';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
+import { SharedPlatformProjectsDataAccessModule } from '@hcworkspace/shared/platform/projects/data-access';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
@@ -361,6 +362,7 @@ const env = browserWindow['__environment'] || {};
     SharedFormulasDataAccessModule,
     SharedApplicationNavigationDataAccessModule,
     SharedApplicationNavigationFeatureModule,
+    SharedPlatformProjectsDataAccessModule,
     SharedLegacyUiModule,
     TranslocoModule,
     TranslocoLocaleModule,
