@@ -537,6 +537,10 @@ export class EstimateItem extends EstimateItemBase {
       if (this[key] !== undefined) json[key] = this[key];
     });
 
+    json[FieldPath.nameof<EstimateItem>("isNormalItem")] = this.isNormalItem;
+    json[FieldPath.nameof<EstimateItem>("isAssemblyMember")] = this.isAssemblyMember;
+    json[FieldPath.nameof<EstimateItem>("isAssemblyHeader")] = this.isAssemblyHeader;
+
     if (this.passesByNumber) {
       const passesByNumberKey = FieldPath.nameof<EstimateItem>('passesByNumber');
       json[passesByNumberKey] = {};

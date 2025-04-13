@@ -327,7 +327,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     public stateService: StateService,
     public readonly unitRepository: UnitRepository,
   ) {
-    this.currentStatus = TakeoffCalculatorStatus.Loading;
+    this.currentStatus = TakeoffCalculatorStatus.None;
 
     this.translationLanguageChanged = new TranslationLanguageChanged(translation, () => this.languageChanged());
 
@@ -902,9 +902,9 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     if (values) {
       this.currentStatus = TakeoffCalculatorStatus.Calculating;
       this.takeoffCalculatorState.clearErrorMessage();
-      this.takeoffCalculatorState.status = TakeoffCalculatorStatus.Loading;
       
       if (this.takeoffCalculatorEstimateItem) {
+        this.takeoffCalculatorState.status = TakeoffCalculatorStatus.Loading;
         this.getFormulasFromRepository(this.takeoffCalculatorEstimateItem).subscribe(
           (formulas) => {
             this.checkAndCalculateQuantityResult(formulas, values);
@@ -915,6 +915,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
           }
         );
       } else if (this.formula) {
+        this.takeoffCalculatorState.status = TakeoffCalculatorStatus.Loading;
         this.checkAndCalculateQuantityResult([this.formula], values);
       }
     }

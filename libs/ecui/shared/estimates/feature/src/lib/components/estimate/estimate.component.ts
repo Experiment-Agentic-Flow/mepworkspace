@@ -929,9 +929,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         this.estimateItemFacade.clearEstimateItemsState();
         this.setTakeoffCalculatorEstimateItem(estimateItem);
 
-        const estimateItemDto = this.getEstimateItemDtoWithChildItems(estimateItem);
+        const estimateItemJson = this.getEstimateItemJsonWithChildItems(estimateItem);
 
-        this.sendMultiWindowMessage("estimateItemSelected", estimateItemDto);
+        this.sendMultiWindowMessage("estimateItemSelected", estimateItemJson);
       }
     } else if (entity instanceof TotalsPageRowItem) {
       let tpri = entity;
@@ -949,16 +949,16 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     }
   }
 
-  getEstimateItemDtoWithChildItems(estimateItem: EstimateItem) {
-    let estimateItemDto;
+  getEstimateItemJsonWithChildItems(estimateItem: EstimateItem) {
+    let estimateItemJson: { childItems: object[] };
     if (estimateItem) {
-      estimateItemDto = estimateItem.toDto() as { childItems: object[] };
+      estimateItemJson = estimateItem.toJSON() as { childItems: object[] };
       if (estimateItem.childItems?.length) {
-        estimateItemDto.childItems = estimateItem.childItems.map((child) => child.toDto());
+        estimateItemJson.childItems = estimateItem.childItems.map((child) => child.toJSON());
       }
     }
 
-    return estimateItemDto;
+    return estimateItemJson;
   }
 
   itemFieldChanged(id: string, fieldName: string, method: ChangeMethod) {
@@ -981,9 +981,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     ) {
       this.estimateItemFacade.selectEstimateItem(this.takeoffCalculatorEstimateItem);
 
-      const estimateItemDto = this.getEstimateItemDtoWithChildItems(this.takeoffCalculatorEstimateItem);
+      const estimateItemJson = this.getEstimateItemJsonWithChildItems(this.takeoffCalculatorEstimateItem);
 
-      this.sendMultiWindowMessage("estimateItemSelected", estimateItemDto);
+      this.sendMultiWindowMessage("estimateItemSelected", estimateItemJson);
     }
   }
 
@@ -3261,8 +3261,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     if (modalAdapter) {
       if (estimateItem) {
           modalAdapter.confirmClicked(estimateItem);
-          const estimateItemDto = this.getEstimateItemDtoWithChildItems(estimateItem);
-          this.sendMultiWindowMessage("estimateItemSelected", estimateItemDto);
+          const estimateItemJson = this.getEstimateItemJsonWithChildItems(estimateItem);
+          this.sendMultiWindowMessage("estimateItemSelected", estimateItemJson);
       } else {
         modalAdapter.cancelClicked();
       }
