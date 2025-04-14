@@ -58,7 +58,6 @@ describe('SubheaderComponent', () => {
 
     it('should return the subheaderTitle when nameProperty does not exist in data', () => {
       component.data = { description: 'Description' } as PurchaseList;
-      component.nameProperty = 'name';
       component.subheaderTitle = 'Page Subtitle';
       const res = component.infoName;
       expect(res).toBe('Page Subtitle');
