@@ -44,7 +44,7 @@ export class SubheaderComponent implements OnInit, OnChanges {
   constructor(private router: Router) {}
 
   get infoName(): string {
-    return this.data ? this.data[this.nameProperty] : this.subheaderTitle;
+    return this.data && this.nameProperty ? this.data[this.nameProperty] : this.subheaderTitle;
   }
 
   ngOnInit() {
