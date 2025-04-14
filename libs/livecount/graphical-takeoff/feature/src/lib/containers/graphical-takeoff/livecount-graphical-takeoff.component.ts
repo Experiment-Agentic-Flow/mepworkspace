@@ -2,12 +2,13 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { DrawingCanvasSnackbarService } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { filter, takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'mep-lc-graphical-takeoff',
@@ -27,7 +28,8 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private navigationFacade: NavigationFacade,
     private snackbarService: DrawingCanvasSnackbarService,
     private translocoService: TranslocoService,
-    private toastService: ToastService
+    private toastService: ToastService,
+    private drawingsApi: DrawingsApi,
   ) {
     this.annotationsApi.linkedAnnotationGroupsPersistenceRequiresHandling$
       .pipe(takeUntil(this.unsubscribe))
@@ -39,6 +41,15 @@ export class LiveCountGraphicalTakeoffComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe))
       .subscribe(() => {
         this.toastService.warning(this.translocoService.translate('cannotDeleteTakeoffToast'));
+      });
+
+    this.drawingsApi.scaleChangeRequested$
+      .pipe(
+        filter((scaleChange) => !!scaleChange),
+        takeUntil(this.unsubscribe)
+      )
+      .subscribe(({ changeScaleRequest: { scale, drawing, scaleMultiplier } }) => {
+        this.drawingsApi.setScaleOnDrawing(scale, drawing, scaleMultiplier);
       });
   }
 

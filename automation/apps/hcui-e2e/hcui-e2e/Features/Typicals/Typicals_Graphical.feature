@@ -1,4 +1,3 @@
-@Ignore
 Feature: Typicals_Graphical
 
 Tests to verify typicals functionality in graphical estimate

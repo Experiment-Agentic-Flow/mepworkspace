@@ -4,7 +4,6 @@ import { Component, Input, NgZone } from '@angular/core';
 import { RouterTestingModule } from '@angular/router/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { EMPTY, of } from 'rxjs';
-import { TwineLocComponent } from './TwineLocComponent';
 import { HttpClientModule } from '@angular/common/http';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
@@ -39,24 +38,14 @@ import { LogRocketService } from '@hcworkspace/shared/platform/logrocket/data-ac
 import { StateService } from '@hcworkspace/ecui/graphical-takeoff/feature';
 import { MultiWindowService } from 'ngx-multi-window';
 import { UtilityService } from './services/Utility.Service';
-import { UserAppSettingManager } from '@hcworkspace/ecui/ui-common';
-import { UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 import { ROUTE_PATHS } from './app.constants';
 import { LabEqRateTableDto } from '@hcworkspace/ecui/shared/labor-equip-databases/data-access';
-import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { environment } from '../environments/environment';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 interface TestSchema {
   app: AppState;
 }
-
-const featureToggleData: any = {
-  Twine_Estimate: true,
-  Twine_CostLib: true,
-};
-
-const menuItems: any = [];
 const featureMenuItems: any = [
   {
     text: 'libraries.costLibraries.title',
@@ -161,7 +150,6 @@ describe('AppComponent', () => {
   let locationSpy;
   let windowsSpy;
   let onMessageSpy;
-  let sharedUserSettingsFacade: SharedUserSettingsFacade;
   let multiWindowService: MultiWindowService;
 
   beforeEach(async () => {
@@ -176,17 +164,6 @@ describe('AppComponent', () => {
       logout() {},
     };
 
-    const userAppSettingManagerStub = <any>{
-      getSettingByKeys(key) {
-        return of();
-      },
-
-      setSettingByKeys(value, key) {},
-
-      getSettings() {
-        return of({});
-      },
-    };
     const featureFlagsApi = <FeatureFlagsApi>{
       get featureFlagData$() {
         return of({ Twine_Estimate: true, Twine_CostLib: true, Twine_Project: false });
@@ -210,8 +187,6 @@ describe('AppComponent', () => {
     windowsSpy = spyOn(multiWindowService, 'onWindows').and.returnValue(of([knownWindow]));
     spyOn(multiWindowService, 'getKnownWindows').and.returnValue(windows);
     onMessageSpy = spyOn(multiWindowService, 'onMessage').and.returnValue(of(<any>{}));
-
-    sharedUserSettingsFacade = MockService(SharedUserSettingsFacade);
 
     let store = {};
     const mockLocalStorage = {
@@ -254,7 +229,6 @@ describe('AppComponent', () => {
         AppComponent,
         MepActiveUserStubComponent,
         MepParentNavStubComponent,
-        TwineLocComponent,
         SnackbarComponent,
         HeaderComponent,
         IconButtonComponent,
@@ -265,13 +239,11 @@ describe('AppComponent', () => {
       ],
       providers: [
         Store,
-        { provide: UserAppSettingManager, useFactory: () => userAppSettingManagerStub },
         { provide: ApplicationSettingsFacade, useFactory: () => appSettingsFacade },
         { provide: CustomerFacade, useFactory: () => customerFacadeStub },
         { provide: EstimatesFacade, useFactory: () => estimatesFacadeStub },
         { provide: AptrinsicService, useFactory: () => aptrinsicServiceStub },
         { provide: NavigationFacade, useFactory: () => MockService(NavigationFacade, navigationFacadeStub) },
-        { provide: SharedUserSettingsFacade, useFactory: () => sharedUserSettingsFacade },
         { provide: StateService, useValue: {} },
         { provide: MultiWindowService, useValue: multiWindowService },
         { provide: UtilityService, useFactory: () => MockService(UtilityService, utilityServiceStub) },
@@ -301,8 +273,6 @@ describe('AppComponent', () => {
   });
 
   beforeEach(() => {
-    sharedUserSettingsFacade.userSettings$ = of();
-
     fixture = TestBed.createComponent(AppComponent);
     component = fixture.componentInstance;
     component.menuWidths = ['256px', '52px'];
@@ -341,33 +311,15 @@ describe('AppComponent', () => {
   });
 
   it('menu onKey press using enter key', () => {
-    let menuText = 'estimates.title';
+    let menuId = 'left-nav-menu-item-estimate';
     let menuLink = 'estimates';
     fixture.detectChanges();
     const router = TestBed.inject(Router);
     const routerSpy = spyOn(router, 'navigate');
 
-    const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
-    const vm = {} as UserDataModelValue;
-    vm.selectedNavMenu = ROUTE_PATHS.ESTIMATES;
-    const spy = spyOn(service, 'setSettingByKeys');
+    component.onKeyMenu({ key: KeyboardEventKey.Enter } as KeyboardEvent, menuId, menuLink);
+    component.clickMenu(menuId, menuLink);
 
-    component.onKeyMenu({ key: KeyboardEventKey.Enter } as KeyboardEvent, menuText, menuLink);
-    component.clickMenu(menuText, menuLink);
-
-    expect(routerSpy).toHaveBeenCalledWith([menuLink], {});
-
-    component.menuItems = [
-      {
-        text: 'libraries.costLibraries.title',
-        selected: false,
-      },
-    ];
-    const userAppSettingManager: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
-    const dataModel = {} as UserDataModelValue;
-    dataModel.selectedNavMenu = ROUTE_PATHS.ESTIMATES;
-
-    component.clickMenu('libraries.costLibraries.title', menuLink);
     expect(routerSpy).toHaveBeenCalledWith([menuLink], {});
   });
 
@@ -375,7 +327,7 @@ describe('AppComponent', () => {
     const router = TestBed.inject(Router);
     const routerSpy = spyOn(router, 'navigate');
 
-    component.clickMenu('libraries.costLibraries.title', undefined);
+    component.clickMenu('left-nav-menu-item-cost-library', undefined);
     expect(routerSpy).not.toHaveBeenCalled();
   });
 
@@ -393,11 +345,6 @@ describe('AppComponent', () => {
     expect(component.isMenuExpanded).toBe(true);
   });
 
-  it('menu items', () => {
-    component.loadMenuItems();
-    expect(component.menuItems).toEqual(menuItems);
-  });
-
   it('set active language', () => {
     const translocoService = TestBed.get(TranslocoService);
     const translationSpy = spyOn(translocoService, 'setActiveLang');
@@ -409,13 +356,13 @@ describe('AppComponent', () => {
   });
 
   it('should not click menu with invalid key()', () => {
-    let menuText = 'estimates.title';
+    let menuId = 'left-nav-menu-item-estimate';
     let menuLink = 'estimates';
     const clickMenuNavSpy = spyOn(component, 'clickMenu');
     const clickMenuExpandCollapseSpy = spyOn(component, 'clickMenuExpandCollapse');
 
     component.loadMenuItems();
-    component.onKeyMenu({ key: KeyboardEventKey.ArrowUp } as KeyboardEvent, menuText, menuLink);
+    component.onKeyMenu({ key: KeyboardEventKey.ArrowUp } as KeyboardEvent, menuId, menuLink);
     component.onKeyExpandCollapse({ key: KeyboardEventKey.ArrowDown } as KeyboardEvent);
 
     expect(clickMenuNavSpy).not.toHaveBeenCalled();
@@ -423,17 +370,12 @@ describe('AppComponent', () => {
   });
 
   it('should click menu items', () => {
-    const service: UserAppSettingManager = TestBed.inject(UserAppSettingManager);
-    const vm = {} as UserDataModelValue;
-    vm.selectedNavMenu = ROUTE_PATHS.ESTIMATES;
-    const spy = spyOn(service, 'setSettingByKeys');
-
-    let text = 'Twine_2DTO';
+    const spy = spyOn(component, 'navigateTo');
+    let menuId = 'left-nav-menu-item-estimate';
     let link = 'estimates';
     component.showRightNavMenu = true;
-    component.menuItems = featureMenuItems;
     component.featureMenuItems = featureMenuItems;
-    component.clickMenu(text, link);
+    component.clickMenu(menuId, link);
     fixture.detectChanges();
     expect(spy).toHaveBeenCalled();
   });
@@ -615,10 +557,6 @@ describe('AppComponent', () => {
     component.projectURL = '/projects';
     locationSpy.and.returnValue('projects');
     component.featureMenuItems = featureMenuItems;
-    const sharedUserSettingsFacade: SharedUserSettingsFacade = TestBed.inject(SharedUserSettingsFacade);
-    const userDataModelValue = {} as UserDataModelValue;
-    userDataModelValue.selectedNavMenu = ROUTE_PATHS.PROJECTS;
-    sharedUserSettingsFacade.userSettings$ = of(userDataModelValue, userDataModelValue);
     component.loadMenuItems();
 
     locationSpy.and.returnValue('/drawings');
@@ -626,14 +564,7 @@ describe('AppComponent', () => {
     component.ngOnInit();
     expect(locationSpy).toHaveBeenCalled();
 
-    userDataModelValue.selectedNavMenu = ROUTE_PATHS.LIBRARIES;
-    sharedUserSettingsFacade.userSettings$ = of(userDataModelValue, userDataModelValue);
     component.ngOnInit();
-
-    userDataModelValue.selectedNavMenu = ROUTE_PATHS.ESTIMATES;
-    sharedUserSettingsFacade.userSettings$ = of(userDataModelValue, userDataModelValue);
-    component.ngOnInit();
-
     let featureFlagsApi = TestBed.inject(FeatureFlagsApi);
     spyOnProperty(featureFlagsApi, 'featureFlagData$').and.returnValue(
       of(<any>{ Twine_Estimate: false, Twine_CostLib: true })
@@ -647,11 +578,6 @@ describe('AppComponent', () => {
   });
 
   it('should check featureFlagData$ and SharedEstimateService calls', async () => {
-    const sharedUserSettingsFacade: SharedUserSettingsFacade = TestBed.inject(SharedUserSettingsFacade);
-    const userDataModelValue = {} as UserDataModelValue;
-    userDataModelValue.selectedNavMenu = ROUTE_PATHS.ESTIMATES;
-    sharedUserSettingsFacade.userSettings$ = of(userDataModelValue, userDataModelValue);
-
     let featureFlagsApi = TestBed.inject(FeatureFlagsApi);
     let featureFlagData = spyOnProperty(featureFlagsApi, 'featureFlagData$');
     featureFlagData.and.returnValue(of(<any>{ Twine_Estimate: false, Twine_CostLib: false }));
