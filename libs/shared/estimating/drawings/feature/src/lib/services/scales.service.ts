@@ -3,12 +3,12 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade, IsometricScalesService } from '@hcworkspace/shared/estimating/drawings/data-access';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { uniqBy } from 'lodash';
 import { Subject, combineLatest } from 'rxjs';
 import { map, takeUntil } from 'rxjs/operators';
-import { StateService } from '../application-services/state.service';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Injectable({
   providedIn: 'root',
@@ -22,9 +22,9 @@ export class ScalesService implements OnDestroy {
 
   scales$ = combineLatest([
     this.scalesFacade.scales$,
-    this.estimatesFacade.selectedEstimateMeasurementSystem$,
-    this.stateService.isMetric$,
-    this.stateService.userId$,
+    this.estimatesApi.selectedEstimateMeasurementSystem$,
+    this.estimatesApi.isMetric$,
+    this.authenticateApi.userId$,
     this.drawingsFacade.allCalibratedDrawingScales$,
     this.drawingsFacade.allActiveDrawings$,
   ]).pipe(
@@ -89,10 +89,10 @@ export class ScalesService implements OnDestroy {
 
   constructor(
     private scalesFacade: ScalesFacade,
-    private estimatesFacade: EstimatesFacade,
-    private stateService: StateService,
+    private estimatesApi: EstimatesApi,
     private isometricScaleService: IsometricScalesService,
-    private drawingsFacade: DrawingsFacade
+    private drawingsFacade: DrawingsFacade,
+    private authenticateApi: AuthenticateApi,
   ) {}
 
   lookupScaleSorting(userId: string) {

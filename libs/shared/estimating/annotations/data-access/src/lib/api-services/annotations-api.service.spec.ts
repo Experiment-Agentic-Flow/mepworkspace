@@ -248,6 +248,17 @@ describe('AnnotationsApiService', () => {
     });
   });
 
+  describe('updateAnnotationsScale', () => {
+    it('should call updateAnnotationsScale on the annotationsFacade', () => {
+      const api = TestBed.inject(AnnotationsApiService);
+      jest.spyOn(annotationsFacade, 'updateAnnotationsScale');
+
+      api.updateAnnotationsScale('123', 1.234);
+
+      expect(annotationsFacade.updateAnnotationsScale).toHaveBeenCalledWith('123', 1.234);
+    });
+  });
+
   describe('handleGroupPersistence', () => {
     it('should handle the persistence state of a group of annotations', () => {
       const api = TestBed.inject(AnnotationsApiService);

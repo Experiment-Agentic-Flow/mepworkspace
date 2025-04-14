@@ -28,6 +28,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
     private GraphicalTakeoffAnnotationSidePanelHelper _graphicalTakeoffAnnotationSidePanelHelper;
+    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private bool _isMetric;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private LengthHelper _lengthHelper;
@@ -66,7 +67,8 @@ namespace liveCount_e2e.Steps.MeasurementSummary
      ManualCountHelper manualCountHelper,
      WaitHelper waitHelper,
      MeasurementSummaryHelper measurementSummaryHelper,
-     ScenarioContext scenarioContext
+     ScenarioContext scenarioContext,
+     GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage
      )
     {
       _areaHelper = areaHelper;
@@ -86,6 +88,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       _manualCountHelper = manualCountHelper;
       _waitHelper = waitHelper;
       _measurementSummaryHelper = measurementSummaryHelper;
+      _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _isMetric = scenarioContext.IsMetric();
     }
 
@@ -110,13 +113,23 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     {
       PointCoords[] xyLengthCoords = { new(85, 85), new(200, 200) };
       PointCoords[] xyCountCoords = { new(100, 100), new(200, 100), new PointCoords(300, 100) };
-
+      PointCoords[] selectCountCoords = { new(300, 100) };
+      PointCoords[] deSelectCoords = { new(300, 300) };
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+      // draw linked length with item description
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyLengthCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      _debugToolsSidePanelHelper.UpdateTakeoffItemDescription("ItemDescription");
       _waitHelper.PowerNap("large");
+      // draw unlinked count with Annotation Description
       _manualCountHelper.DrawUnlinkedManualCountAnnotation(xyCountCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCountCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
+      _graphicalTakeoffAnnotationSidePanelHelper.SetAnnotationDescription("LCN_QA");
+      _graphicalTakeoffAnnotationSidePanelPage.ClickAnnotationPropertiesHeaderText();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
       _waitHelper.PowerNap("large");
+      // draw unlinked area
       _areaHelper.DrawUnlinkedArea();
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationPage.ClickMeasurementSummaryToolbarButton();
