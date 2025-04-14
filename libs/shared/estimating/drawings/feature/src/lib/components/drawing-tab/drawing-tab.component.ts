@@ -2,15 +2,15 @@ import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { Component, ElementRef, EventEmitter, Input, Output, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
-import { NOT_SET_SCALE_ID, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest } from 'rxjs';
 import { map, take } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
 import { DropdownUtilitiesService } from './dropdown-utilities.service';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 
 @Component({
   selector: 'mep-drawing-tab',
@@ -52,13 +52,13 @@ export class DrawingTabComponent {
 
   constructor(
     private drawingsFacade: DrawingsFacade,
-    private stateService: StateService,
     private translocoService: TranslocoService,
     private toastService: ToastService,
     private dropdownUtilitiesService: DropdownUtilitiesService,
-    private router: Router
+    private router: Router,
+    private projectsApi: ProjectsApi
   ) {
-    this.stateService.getFilesAndFolders();
+    this.projectsApi.getFilesAndFolders();
     this.drawingsFacade.currentActiveDrawings$.pipe(takeUntilDestroyed()).subscribe(() => {
       this.scrollToActiveDrawing();
     });
