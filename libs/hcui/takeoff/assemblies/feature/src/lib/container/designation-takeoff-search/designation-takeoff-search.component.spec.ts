@@ -4,13 +4,21 @@ import { ContentSearchProviderConfig } from '@hcworkspace/shared/content/unified
 import { DesignationTakeoffSearchComponent } from './designation-takeoff-search.component';
 import { DesignationTakeoffSearchConfigFactoryService } from '../../services/designation-takeoff-search-config-factory.service';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { HcuiTakeoffCoreFeatureModule } from '@hcworkspace/hcui/takeoff/core/feature';
-import { MockComponent, MockModule, MockService } from 'ng-mocks';
+import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { AssemblyFacade } from '@hcworkspace/hcui/takeoff/assemblies/data-access';
 import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { AssemblyTakeoffPanelComponent } from '../../components/assembly-takeoff-panel/assembly-takeoff-panel.component';
+import { Component, Input } from '@angular/core';
+
+@Component({
+  selector: 'mep-takeoff-search',
+  template: '' // Empty template or minimal implementation
+})
+class MockTakeoffSearchComponent {
+  @Input() providerConfigs: ContentSearchProviderConfig[] = [];
+}
 
 describe('DesignationTakeoffSearchComponent', () => {
   let component: DesignationTakeoffSearchComponent;
@@ -27,6 +35,7 @@ describe('DesignationTakeoffSearchComponent', () => {
     await TestBed.configureTestingModule({
       imports: [
         DesignationTakeoffSearchComponent,
+        MockTakeoffSearchComponent,
         CommonModule,
         FormsModule,
         ReactiveFormsModule,
@@ -37,7 +46,6 @@ describe('DesignationTakeoffSearchComponent', () => {
             defaultLang: 'en',
           },
         }),
-        MockModule(HcuiTakeoffCoreFeatureModule),
       ],
       declarations: [
         MockComponent(AssemblyTakeoffPanelComponent),

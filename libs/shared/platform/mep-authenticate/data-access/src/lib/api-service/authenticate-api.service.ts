@@ -23,6 +23,7 @@ export class AuthenticateApiService implements AuthenticateApi {
   hasIdToken$ = this.store.select(mepAuthenticateQuery.hasIdToken);
   validAuthentication$ = this.mepAuthenticateFacade.validAuthentication$;
   hasIdToken = this.store.selectSignal(mepAuthenticateQuery.hasIdToken);
+  sessionToken$ = this.store.select(mepAuthenticateQuery.getSessionToken);
   
   deleteSession() {
     this.mepAuthenticateFacade.deleteSession();

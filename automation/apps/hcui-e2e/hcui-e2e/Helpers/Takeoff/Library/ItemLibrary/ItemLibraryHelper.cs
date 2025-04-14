@@ -348,7 +348,7 @@ namespace hcui_e2e.Helpers.Takeoff.Library.ItemLibrary
       }
       if (!string.IsNullOrEmpty(item.Area))
       {
-        _wbsHelper.SetWBSTag(item.Area);
+        _wbsHelper.SetWBSTag(item.Area, item);
       }
     }
 

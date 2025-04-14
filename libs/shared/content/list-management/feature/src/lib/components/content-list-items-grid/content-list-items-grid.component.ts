@@ -304,7 +304,10 @@ export class ContentListItemsGridComponent implements OnDestroy, OnInit {
         isDisabled: computed(() => this.isReadonlyContentList() || this.contextFacade.isSanitizedContentShown()),
         isVisible: this.listItemOptions.isAddItemEnabled,
         tooltip: computed(() => this.tooltipProvider.getAddItemTooltip(this.isReadonlyContentList)),
-        itemClicked: () => this.addItemClicked.emit(true),
+        itemClicked: () => {
+          this.addItemClicked.emit(true),
+          this.mepGridApi.deactivateReordering();
+        },
       }),
       getPrimaryToolbarItem({
         id: 'createContentListItem',

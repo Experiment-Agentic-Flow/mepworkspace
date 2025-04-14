@@ -1,7 +1,6 @@
 import { Signal } from '@angular/core';
 import {
   ActionType,
-  Annotation,
   AnnotationFilterState,
   AnnotationGroup,
   OrderDirection,
@@ -161,9 +160,9 @@ export abstract class AnnotationsApi {
 
   abstract setCurrentAnnotationGroup(annotationGroup: AnnotationGroup): void;
 
-  abstract getDrawingIdsByTakeoffIds(takeoffIds: string[]): Promise<string[]>;
-
   abstract clearSelectedAnnotations(): void;
 
   abstract setSelectedAnnotations(annotationIds: string[], isExternal: boolean): void;
+
+  abstract updateAnnotationsScale(drawingId: string, scaleMultiplierRatio: number): void;
 }
