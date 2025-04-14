@@ -81,6 +81,10 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   @Output() componentBusyChange: EventEmitter<boolean> = new EventEmitter();
   @Output() rowDblClicked: EventEmitter<void> = new EventEmitter();
 
+  filterKey: string = '';
+  showFilterPanel = false;
+  filterPanelPosition: any = null;
+  currentTarget: any = null;
   private results$ = new BehaviorSubject({ data: [], pageNumber: 0, totalCount: 0 });
   private gridDataSource: DataSource;
   private isPageLoading = false;
@@ -237,6 +241,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.sorting.mode = this.paginationMode === 'client' ? 'single' : 'none';
     this.gridOptions.onContentReady = (e) => this.gridContentReady(e);
+    this.gridOptions.onCellPrepared = (e) => this.onCellPrepared(e);
   }
 
   clearSearchResults() {
@@ -277,6 +282,38 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     }
   }
 
+  onCellPrepared(e) {
+    if (e.rowType === "header" && !!e.column.filterKey && this.enableCustomFiltering) {
+      setTimeout(() => {
+        let ele = e.cellElement.querySelector(".dx-header-filter");
+
+        let old = ele;
+        let newEl = old?.cloneNode(true);
+        old?.parentNode.replaceChild(newEl, old);
+
+        newEl?.addEventListener("click", (x) => {
+          if (this.currentTarget === x.target) {
+            // if the same target is clicked again, dont reset values
+            
+          }
+          this.currentTarget = x.target;
+          setTimeout(() => {
+            
+            this.showFilterPanel = !this.showFilterPanel;
+            this.filterPanelPosition = {
+              of: x.target,
+              offset: {x: -110, y: 148},
+              collision: 'fit',
+            };
+            this.filterKey = e.column.filterKey;
+
+            x.stopPropagation();
+          });
+        });
+      });
+    }
+  }
+  
   gridContentReady(_) {
     this.contentReadySubject.next(true);
     this.emitComponentBusy(false);
