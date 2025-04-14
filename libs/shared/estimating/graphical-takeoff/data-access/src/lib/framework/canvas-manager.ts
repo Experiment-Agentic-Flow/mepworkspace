@@ -1044,7 +1044,7 @@ export class CanvasManager {
       isNew: false,
       unCount: false,
       notify: false,
-      actionType: ActionType.linkedViewUpdate,
+      actionType: ActionType.updateLinkedView,
     });
     this.bindObjectDecorations();
   }
@@ -1126,7 +1126,7 @@ export class CanvasManager {
         unCount: false,
         notify: true,
         context: null,
-        actionType: ActionType.workspaceScaleChanged,
+        actionType: ActionType.updateWorkspaceScale,
       });
       this.bindObjectDecorations();
     }
@@ -1158,7 +1158,7 @@ export class CanvasManager {
       unCount: false,
       notify: true,
       context: null,
-      actionType: ActionType.workspaceScaleChanged,
+      actionType: ActionType.updateWorkspaceScale,
     });
     this.bindObjectDecorations();
   }
@@ -1386,7 +1386,7 @@ export class CanvasManager {
     ActiveCanvas.canvas.requestRenderAll();
 
     if (resultsToSave.length > 0) {
-      this.dataSerializer.saveObjects(resultsToSave, { isNew: true, actionType: ActionType.groupCreated });
+      this.dataSerializer.saveObjects(resultsToSave, { isNew: true, actionType: ActionType.createGroup });
     }
 
     resultsToSave.length = 0;

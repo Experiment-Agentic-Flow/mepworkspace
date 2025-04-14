@@ -308,7 +308,7 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
       notify: true,
       context: null,
       runEnded: true,
-      actionType: tool.addToGroupId ? ActionType.addToRun : ActionType.groupCreated,
+      actionType: tool.addToGroupId ? ActionType.addToRun : ActionType.createGroup,
     });
     this.resetToolState();
   }

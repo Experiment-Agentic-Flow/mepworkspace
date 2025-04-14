@@ -412,7 +412,7 @@ export class AnnotationsFacade {
       this.splitSaveAnnotationGroups(annotationGroups);
     } else if (actionType === ActionType.merge) {
       this.mergeSaveAnnotationGroups(annotationGroups);
-    } else if (actionType === ActionType.linkedViewDelete) {
+    } else if (actionType === ActionType.deleteLinkedView) {
       this.deleteLinkedViewAnnotations(annotationGroups);
     } else {
       this.saveAnnotationGroups(annotationGroups);

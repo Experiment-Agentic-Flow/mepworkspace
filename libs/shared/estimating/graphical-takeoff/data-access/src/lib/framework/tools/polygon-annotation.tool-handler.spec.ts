@@ -279,7 +279,7 @@ describe('PolygonAnnotationToolHandler', () => {
         notify: false,
         runEnded: true,
         unCount: false,
-        actionType: ActionType.groupCreated
+        actionType: ActionType.createGroup
       });
 
       expect(canvas.remove).toHaveBeenCalledWith(...objectsToRemove);

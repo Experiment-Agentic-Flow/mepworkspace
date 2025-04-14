@@ -1205,7 +1205,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
         notify: true,
         context: null,
         runEnded: true,
-        actionType: ActionType.groupCreated,
+        actionType: ActionType.createGroup,
       });
     });
 
@@ -1419,7 +1419,7 @@ describe('LengthTakeoffAnnotationToolHandler', () => {
           notify: false,
           context: null,
           runEnded: true,
-          actionType: ActionType.groupCreated
+          actionType: ActionType.createGroup
         });
 
         expect(canvas.requestRenderAll).toHaveBeenCalled();

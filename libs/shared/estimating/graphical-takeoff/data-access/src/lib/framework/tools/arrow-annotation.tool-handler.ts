@@ -55,7 +55,7 @@ export class ArrowAnnotationToolHandler extends CanvasToolHandler {
         unCount: false,
         notify: false,
         context: null,
-        actionType: ActionType.groupCreated,
+        actionType: ActionType.createGroup,
       });
       this.resetToolState();
 

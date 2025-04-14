@@ -714,7 +714,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
         notify: true,
         context: null,
         runEnded: true,
-        actionType: ActionType.groupCreated
+        actionType: ActionType.createGroup
       });
     });
 
@@ -856,7 +856,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
           notify: true,
           context: null,
           runEnded: true,
-          actionType: ActionType.groupCreated
+          actionType: ActionType.createGroup
         });
 
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();

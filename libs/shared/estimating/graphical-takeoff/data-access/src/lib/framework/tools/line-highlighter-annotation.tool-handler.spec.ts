@@ -361,7 +361,7 @@ describe('LineHighlighterAnnotationToolHandler', () => {
         isNew: true,
         unCount: false,
         notify: false,
-        actionType: ActionType.groupCreated
+        actionType: ActionType.createGroup
       });
     });
 
