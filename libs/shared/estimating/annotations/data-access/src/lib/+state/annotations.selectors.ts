@@ -430,6 +430,11 @@ export class AnnotationsSelectors {
         return false;
       }
 
+      const workspaceLabel = 'label' in group.annotations[0] ? group.annotations[0].label : undefined;
+      if (workspaceLabel && !baseFilters.workspaces[workspaceLabel]?.checked) {
+        return false;
+      }
+
       if (this.isNonTakeoff(group)) {
         if (!baseFilters.isNonTakeoffChecked) {
           return false;

@@ -1,37 +1,28 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
+import { of } from 'rxjs';
 import { AddDrawingsWithoutConnectComponent } from './add-drawings-without-connect.component';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('AddDrawingsWithoutConnectComponent', () => {
   let component: AddDrawingsWithoutConnectComponent;
   let fixture: ComponentFixture<AddDrawingsWithoutConnectComponent>;
   let drawingsFacade: DrawingsFacade;
-  let stateService: StateService;
+  let estimatesApi: EstimatesApi;
   const project_root_Id = 'project_root_Id';
 
   beforeEach(async () => {
     drawingsFacade = MockService(DrawingsFacade);
     spyOnAllFunctions(drawingsFacade);
 
-    stateService = MockService(StateService, {
-      selectedEstimate$: of({ id: 'selected_estimate_Id', name: 'selected_estimate' } as Estimate),
-      selectedProject$: of({
-        id: 'selected_project_Id',
-        name: 'selected_project_name',
-        rootId: project_root_Id,
-      } as ProjectResponse),
-      filesAndFolders$: EMPTY,
-      getFilesAndFolders: () => {},
+    estimatesApi = MockService(EstimatesApi, {
+      selectedEstimate$: of({ id: 'selected_estimate_Id', name: 'selected_estimate' } as Estimate),    
     });
 
-    spyOnAllFunctions(stateService);
 
     const translocoServiceStub: TranslocoService = <any>{
       translate(value: any) {
@@ -61,7 +52,7 @@ describe('AddDrawingsWithoutConnectComponent', () => {
       ],
       providers: [
         { provide: DrawingsFacade, useValue: drawingsFacade },
-        { provide: StateService, useValue: stateService },
+        { provide: EstimatesApi, useValue: estimatesApi },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
       ],
     }).compileComponents();
