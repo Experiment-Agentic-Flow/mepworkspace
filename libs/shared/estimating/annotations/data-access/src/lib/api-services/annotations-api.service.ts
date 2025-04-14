@@ -107,7 +107,7 @@ export class AnnotationsApiService implements AnnotationsApi {
     this.annotationsFacade.setSelectedAnnotations(annotationIds, isExternal);
   }
 
-  updateAnnotationsScale(drawingId: string, scaleMultiplier: number): void {
-    this.annotationsFacade.updateAnnotationsScale(drawingId, scaleMultiplier);
+  updateAnnotationsScale(drawingId: string, scaleMultiplierRatio: number) {
+    this.annotationsFacade.updateAnnotationsScale(drawingId, scaleMultiplierRatio);
   }
 }
