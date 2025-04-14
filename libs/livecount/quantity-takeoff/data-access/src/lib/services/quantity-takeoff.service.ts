@@ -131,7 +131,7 @@ export class QuantityTakeoffService {
     });
     
     return this.httpClient.get<any>(
-      `${this.quantityTakeoffBaseURI}/QuantityTakeoffItem/getPsetDefinitionsByConnectId`,
+      `${this.quantityTakeoffBaseURI}/connect3DModel/Properties`,
       { params }
     );
   }

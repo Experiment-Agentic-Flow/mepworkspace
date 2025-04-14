@@ -83,8 +83,7 @@ describe(TakeoffItemGridComponent.name, () => {
       rowSelected: jest.fn(),
       setCurrentGridState: jest.fn(),
       deleteQuantityTakeoffItem: jest.fn(),
-      loadPsetDefinitions: jest.fn(),
-      psetDefinitionsResponse$: new Subject<any>(),
+      getPsetDefinitions: jest.fn(),
     };
     stateService = {
       isAnnotationGroupDeleted$: new Subject<boolean>(),
@@ -209,7 +208,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
           await component[`runInitialization`]();
 
-          expect(quantityTakeoffManagerFacade.loadPsetDefinitions).toHaveBeenCalled();
+          expect(quantityTakeoffManagerFacade.getPsetDefinitions).toHaveBeenCalled();
         })
 
         it('should not pass the connectFileIds to the facade if models are not added',async () => {
@@ -217,11 +216,11 @@ describe(TakeoffItemGridComponent.name, () => {
 
           await component[`runInitialization`]();
 
-          expect(quantityTakeoffManagerFacade.loadPsetDefinitions).not.toHaveBeenCalled();
+          expect(quantityTakeoffManagerFacade.getPsetDefinitions).not.toHaveBeenCalled();
         });
       });
 
-      describe('psetDefinitionsResponse$', () => {
+      describe('getPsetDefinitions', () => {
         const mockResponse = {
           isSuccess: true,
           psetDefinitions: [
@@ -233,36 +232,121 @@ describe(TakeoffItemGridComponent.name, () => {
             },
           ],
         };
-        it('should convert the psetDefinitionsResponse$ to the property Info if there are more than 1 psetDefns', async () => {
-          quantityTakeoffManagerFacade.psetDefinitionsResponse$ = of(mockResponse);
+        it('should convert the psetDefinitionsResponse to the PropertyColumnOptionsType if there are more than 1 psetDefns', async () => {
+          quantityTakeoffManagerFacade.getPsetDefinitions = jest.fn().mockReturnValue(of(mockResponse));
 
           const spy = jest.spyOn(component, 'convertPSetToPropertyInfo');
 
           await component[`runInitialization`]();
 
-          expect(spy).toHaveBeenCalledWith(mockResponse.psetDefinitions[0].pSetDefinitions);
+          expect(spy).toHaveBeenCalledWith(mockResponse.psetDefinitions);
         });
 
-        it('should not convert the psetDefinitionsResponse$ to the property Info if there are no psetDefns', async () => {
+        it('should not convert the getPsetDefinitions to the PropertyColumnOptionsType if there are no psetDefns', async () => {
           mockResponse.psetDefinitions = [];
-          quantityTakeoffManagerFacade.psetDefinitionsResponse$ = of(mockResponse);
+          quantityTakeoffManagerFacade.getPsetDefinitions = jest.fn().mockReturnValue(of(mockResponse));
          });
       });
       
-      describe('convertPSetToPropertyInfo', () => {
-        it('should convert the psetDefinitions to the property Info', () => {
-          const psetDefinitions = [
-            { propertyName: 'Property1', pSetName: 'Set1', propertyType: 'string' },
-            { propertyName: 'Property2', pSetName: 'Set2', propertyType: 'string' },
+      describe('convertPSetToPropertyColumnOptionsType', () => {
+        it('should convert the psetDefinitions to the PropertyColumnOptionsType', () => {
+          const psetDefinitionsResponse = [
+            {
+              connectFileId: 'file-1',
+              pSetDefinitions: [
+                {
+                  pSetName: 'IfcRectangleProfile',
+                  propertyName: 'ProfileName',
+                  propertyType: 5
+                },
+                {
+                  pSetName: 'IfcRectangleProfile',
+                  propertyName: 'XDim',
+                  propertyType: 0
+                }
+              ]
+            }
           ];
           const expectedResult = [
-            { id: 'Property1,Set1', name: 'Property1',setName:'Set1', type: 'string' },
-            { id: 'Property2,Set2', name: 'Property2',setName:'Set2', type: 'string' },
-          ];
-
-          const result = component.convertPSetToPropertyInfo(psetDefinitions);
+            {
+              id: 'ProfileName,IfcRectangleProfile',
+              name: 'ProfileName',
+              setName: 'IfcRectangleProfile',
+              type: 5
+            },
+            {
+              id: 'XDim,IfcRectangleProfile',
+              name: 'XDim',
+              setName: 'IfcRectangleProfile',
+              type: 0
+            }
+          ]
+          const result = component.convertPSetToPropertyInfo(psetDefinitionsResponse);
 
           expect(result).toEqual(expectedResult);
+        });
+
+        it('should convert multiple connectFile pSetDefinitions to PropertyInfo array with no duplicates', () => {
+          // Arrange
+          const psetDefinitionsResponse = [
+            {
+              connectFileId: 'file-1',
+              pSetDefinitions: [
+                {
+                  pSetName: 'IfcRectangleProfile',
+                  propertyName: 'ProfileName',
+                  propertyType: 5
+                },
+                {
+                  pSetName: 'IfcRectangleProfile',
+                  propertyName: 'XDim',
+                  propertyType: 0
+                }
+              ]
+            },
+            {
+              connectFileId: 'file-2',
+              pSetDefinitions: [
+                // Duplicate from file-1 (should be ignored)
+                {
+                  pSetName: 'IfcRectangleProfile',
+                  propertyName: 'ProfileName',
+                  propertyType: 5
+                },
+                // New property
+                {
+                  pSetName: 'IfcRectangleProfile',
+                  propertyName: 'YDim',
+                  propertyType: 0
+                }
+              ]
+            }
+          ];
+    
+          // Act
+          const result = component.convertPSetToPropertyInfo(psetDefinitionsResponse);
+    
+          // Assert
+          expect(result).toEqual([
+            {
+              id: 'ProfileName,IfcRectangleProfile',
+              name: 'ProfileName',
+              setName: 'IfcRectangleProfile',
+              type: 5
+            },
+            {
+              id: 'XDim,IfcRectangleProfile',
+              name: 'XDim',
+              setName: 'IfcRectangleProfile',
+              type: 0
+            },
+            {
+              id: 'YDim,IfcRectangleProfile',
+              name: 'YDim',
+              setName: 'IfcRectangleProfile',
+              type: 0
+            }
+          ]);
         });
 
         it('should return empty array if psetDefinitions is empty', () => {

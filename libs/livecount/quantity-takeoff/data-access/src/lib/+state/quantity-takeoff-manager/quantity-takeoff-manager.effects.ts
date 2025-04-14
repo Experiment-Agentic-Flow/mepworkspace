@@ -80,16 +80,4 @@ export class QuantityTakeoffManagerEffects {
       })
     )
   );
-
-  loadPsetDefinitions$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(QuantityTakeoffManagerAction.loadPsetDefinitions),
-      switchMap(({ connectFileIds }) =>
-        this.quantityTakeoffService.getPsetDefinitions(connectFileIds).pipe(
-          map(psetDefinitions => QuantityTakeoffManagerAction.loadPsetDefinitionsSuccess({ psetDefinitions })),
-          catchError(error => of(QuantityTakeoffManagerAction.loadPsetDefinitionsFailure({ error })))
-        )
-      )
-    )
-  );
 }

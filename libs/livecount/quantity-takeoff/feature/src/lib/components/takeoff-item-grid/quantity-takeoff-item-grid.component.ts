@@ -298,40 +298,43 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.modelsFacade.models$.pipe(takeUntil(this.unsubscribe$)).subscribe((models) => {
       if (models.length > 0) {
         const uniqueConnectFileIds = [...new Set(models.map((model) => String(model.connectFileId)))];
-        this.quantityTakeoffManagerFacade.loadPsetDefinitions(uniqueConnectFileIds);
+        this.quantityTakeoffManagerFacade.getPsetDefinitions(uniqueConnectFileIds).subscribe((response) => {
+          if (response.isSuccess) {
+            const propertyInfoArray = this.convertPSetToPropertyInfo(
+              response.psetDefinitions
+            );
+            this.inactiveColumnsList = propertyInfoArray;
+          }
+        });
       }
     });
-    
-    // Subscribe to the merged response observable for PSet definitions
-    this.quantityTakeoffManagerFacade.psetDefinitionsResponse$
-      .pipe(
-        filter((response) => response.isSuccess),
-        takeUntil(this.unsubscribe$)
-      )
-      .subscribe((modelPropertySetList) => {
-        if (modelPropertySetList.psetDefinitions && modelPropertySetList.psetDefinitions.length > 0) {
-          const propertyInfoArray = this.convertPSetToPropertyInfo(
-            modelPropertySetList.psetDefinitions[0].pSetDefinitions
-          );
-          this.inactiveColumnsList = propertyInfoArray;
-        }
-    });
+
   }
 
-  convertPSetToPropertyInfo(psetDefinitions: any[]): PropertyInfo[] {
-    if (!psetDefinitions || !psetDefinitions.length) {
+  convertPSetToPropertyInfo(psetDefinitionsResponse: {connectFileId: string, pSetDefinitions: any[]}[]): PropertyInfo[] {
+    if (!psetDefinitionsResponse || !psetDefinitionsResponse.length) {
       return [];
     }
     const propertyInfoArray: PropertyInfo[] = [];
-    psetDefinitions.forEach(def => {
-      const id = `${def.propertyName},${def.pSetName}`;
-      propertyInfoArray.push({
-        id: id,
-        name: def.propertyName,
-        setName: def.pSetName,
-        type: def.propertyType
-      });
+    psetDefinitionsResponse.forEach(connectFileDef => {
+      if (connectFileDef.pSetDefinitions && connectFileDef.pSetDefinitions.length > 0) {
+        // Process each pset definition in this connect file
+        connectFileDef.pSetDefinitions.forEach(def => {
+          const id = `${def.propertyName},${def.pSetName}`;
+          
+          // Check if this property already exists in the array to avoid duplicates
+          if (!propertyInfoArray.some(prop => prop.id === id)) {
+            propertyInfoArray.push({
+              id: id,
+              name: def.propertyName,
+              setName: def.pSetName,
+              type: def.propertyType
+            });
+          }
+        });
+      }
     });
+    
     return propertyInfoArray;
   }
 
