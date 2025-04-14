@@ -127,9 +127,13 @@ describe('AssembliesGridComponent', () => {
   });
 
   function initializeComponent() {
+    const gridApi = { deactivateReordering: jest.fn() };
     fixture = TestBed.createComponent(AssembliesGridComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+
+    component.onGridApiReady(gridApi);
+    return gridApi;
   }
 
   it('should create', () => {
@@ -1134,6 +1138,20 @@ describe('AssembliesGridComponent', () => {
 
       expect(duplicateTooltipText).toEqual('assemblies.assembliesGrid.duplicateDesignationButtonDisabledTooltip');
       expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.duplicateDesignationButtonDisabledTooltip');
+    });
+
+    it('deactivate item reordering', () => {
+      assembliesFacade.selectedAssembly$ = of({
+        id: '1',
+        description: 'Dummy Description',
+      } as Assembly);
+
+      var gridApi = initializeComponent();
+
+      // Act
+      component.gridOptions.toolbarOptions.items[0].itemClicked(undefined);
+
+      expect(gridApi.deactivateReordering).toHaveBeenCalled();
     });
   });
 
