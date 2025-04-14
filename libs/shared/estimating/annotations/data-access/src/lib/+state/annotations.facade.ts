@@ -190,6 +190,7 @@ export class AnnotationsFacade {
   filterTakeoffIds$ = this.store.select(this.annotationsSelectors.getFilterTakeoffIds);
   anyFilterTakeoffIds$ = this.store.select(this.annotationsSelectors.getAnyFilterTakeoffIds);
   baseFilters$ = this.store.select(this.annotationsSelectors.getBaseFilters);
+  baseFilters = toSignal(this.baseFilters$);
 
   /**
    * All annotation groups on the current drawing and (if applicable) the current sub-job or non-takeoff annotations.
