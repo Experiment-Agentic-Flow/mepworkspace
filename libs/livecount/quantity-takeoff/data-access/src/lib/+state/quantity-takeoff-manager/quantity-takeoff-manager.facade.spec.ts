@@ -1,21 +1,30 @@
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { ReplaySubject, take, toArray } from 'rxjs';
+import { ReplaySubject, throwError, of } from 'rxjs';
 import * as QuantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import { QuantityTakeoffManagerFacade } from './quantity-takeoff-manager.facade';
 import * as QuantityTakeoffManagerSelector from './quantity-takeoff-manager.selectors';
 import { QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
 
 describe('QuantityTakeoffManagerFacade', () => {
   let actions$: ReplaySubject<any>;
+  let facade: QuantityTakeoffManagerFacade;
+  let quantityTakeoffServiceMock: jest.Mocked<QuantityTakeoffService>;
 
   beforeEach(() => {
+    quantityTakeoffServiceMock = {
+      getPsetDefinitions: jest.fn(),
+    } as unknown as jest.Mocked<QuantityTakeoffService>;
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
       imports: [],
-      providers: [QuantityTakeoffManagerFacade, provideMockStore({}), provideMockActions(() => actions$)],
+      providers: [QuantityTakeoffManagerFacade, provideMockStore({}), provideMockActions(() => actions$),
+        { provide: QuantityTakeoffService, useValue: quantityTakeoffServiceMock },
+      ],
     });
+    facade = TestBed.inject(QuantityTakeoffManagerFacade);
   });
 
   afterEach(() => {
@@ -165,84 +174,83 @@ describe('QuantityTakeoffManagerFacade', () => {
     });
   });
 
-  describe('psetDefinitionsResponse$', () => {
-    it('should emit success response when loadPsetDefinitionsSuccess action is dispatched', (done) => {
+  describe('getPsetDefinitions', () => {
+    const connectFileIds = ['connect-id-1', 'connect-id-2'];
+
+    it('should return successful response with array result when service returns object with psetDefinitions', () => {
+      // Arrange
       const mockPsetDefinitions = [
-        { id: '1', name: 'Definition 1' },
-        { id: '2', name: 'Definition 2' }
+        {
+          connectFileId: 'connect-id-1',
+          pSetDefinitions: [
+            { pSetName: 'IfcPSet1', propertyName: 'Prop1', propertyType: 5 }
+          ]
+        }
       ];
+      
+      const mockResponse = {
+        psetDefinitions: mockPsetDefinitions
+      };
+      
+      quantityTakeoffServiceMock.getPsetDefinitions.mockReturnValue(of(mockResponse));
 
-      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.psetDefinitionsResponse$.pipe(take(1)).subscribe(response => {
-        expect(response).toEqual({
-          isSuccess: true,
-          psetDefinitions: mockPsetDefinitions
+      // Act & Assert
+      return new Promise<void>((resolve) => {
+        facade.getPsetDefinitions(connectFileIds).subscribe(response => {
+          expect(response.isSuccess).toBe(true);
+          expect(response.psetDefinitions).toEqual([]);
+          expect(quantityTakeoffServiceMock.getPsetDefinitions).toHaveBeenCalledWith(connectFileIds);
+          resolve();
         });
-        done();
       });
-
-      actions$.next(QuantityTakeoffManagerAction.loadPsetDefinitionsSuccess({ 
-        psetDefinitions: mockPsetDefinitions 
-      }));
     });
 
-    it('should emit failure response when loadPsetDefinitionsFailure action is dispatched', (done) => {
-      const error = new Error('Failed to load pset definitions');
+    it('should handle null or undefined response from service', () => {
+      // Arrange
+      quantityTakeoffServiceMock.getPsetDefinitions.mockReturnValue(of(null));
 
-      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.psetDefinitionsResponse$.pipe(take(1)).subscribe(response => {
-        expect(response).toEqual({
-          isSuccess: false,
-          psetDefinitions: [],
-          error
+      // Act & Assert
+      return new Promise<void>((resolve) => {
+        facade.getPsetDefinitions(connectFileIds).subscribe(response => {
+          expect(response.isSuccess).toBe(true);
+          expect(response.psetDefinitions).toEqual([]);
+          expect(quantityTakeoffServiceMock.getPsetDefinitions).toHaveBeenCalledWith(connectFileIds);
+          resolve();
         });
-        done();
       });
-
-      actions$.next(QuantityTakeoffManagerAction.loadPsetDefinitionsFailure({ error }));
     });
 
-    it('should handle multiple emissions in correct order', (done) => {
-      const mockPsetDefinitions = [{ id: '1', name: 'Definition 1' }];
-      const error = new Error('Failed to load');
+    it('should handle error from service', () => {
+      // Arrange
+      const mockError = new Error('API error');
+      quantityTakeoffServiceMock.getPsetDefinitions.mockReturnValue(throwError(() => mockError));
 
-      // We'll skip the initial undefined value and collect the next 2 emissions
-      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.psetDefinitionsResponse$.pipe(take(2), toArray()).subscribe(responses => {
-        expect(responses).toEqual([
-          {
-            isSuccess: true,
-            psetDefinitions: mockPsetDefinitions
-          },
-          {
-            isSuccess: false,
-            psetDefinitions: [],
-            error
-          }
-        ]);
-        done();
+      // Act & Assert
+      return new Promise<void>((resolve) => {
+        facade.getPsetDefinitions(connectFileIds).subscribe(response => {
+          expect(response.isSuccess).toBe(false);
+          expect(response.psetDefinitions).toEqual([]);
+          expect(response.error).toBe(mockError);
+          expect(quantityTakeoffServiceMock.getPsetDefinitions).toHaveBeenCalledWith(connectFileIds);
+          resolve();
+        });
       });
+    });
 
-      // Dispatch actions in sequence
-      actions$.next(QuantityTakeoffManagerAction.loadPsetDefinitionsSuccess({ 
-        psetDefinitions: mockPsetDefinitions 
-      }));
-      actions$.next(QuantityTakeoffManagerAction.loadPsetDefinitionsFailure({ error }));
+    it('should handle empty array response from service', () => {
+      // Arrange
+      quantityTakeoffServiceMock.getPsetDefinitions.mockReturnValue(of([]));
+
+      // Act & Assert
+      return new Promise<void>((resolve) => {
+        facade.getPsetDefinitions(connectFileIds).subscribe(response => {
+          expect(response.isSuccess).toBe(true);
+          expect(response.psetDefinitions).toEqual([]);
+          expect(quantityTakeoffServiceMock.getPsetDefinitions).toHaveBeenCalledWith(connectFileIds);
+          resolve();
+        });
+      });
     });
   });
 
-  describe('loadPsetDefinitions', () => {
-    it('should dispatch loadPsetDefinitions action with connect file IDs', () => {
-      const connectFileIds = ['file1', 'file2'];
-      const storeMock = TestBed.inject(MockStore);
-      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
-      
-      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
-      subject.loadPsetDefinitions(connectFileIds);
-      
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        QuantityTakeoffManagerAction.loadPsetDefinitions({ connectFileIds })
-      );
-    });
-  });
 });

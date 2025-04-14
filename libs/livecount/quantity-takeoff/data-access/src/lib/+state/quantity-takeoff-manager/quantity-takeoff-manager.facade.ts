@@ -7,7 +7,8 @@ import {
   QuantityTakeoffItem,
   RestoreTakeoffQuantity,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { map, merge } from 'rxjs';
+import { catchError, map, merge, Observable, of } from 'rxjs';
+import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
  
 /**
  * Ngrx facade for the TakeoffManagerComponent
@@ -24,22 +25,10 @@ export class QuantityTakeoffManagerFacade {
   objects3DToHighlight$ = this.store.select(quantityTakeoffManagerQuery.getObjects3DToHighlight);
   isQuantityRestored$ = this.store.select(quantityTakeoffManagerQuery.getRestoreQuantityStatus);
   isDrawingSelected$ = this.store.select(quantityTakeoffManagerQuery.getDrawingSelection);
-  
-  // Observable that merges the success and failure responses for PSet definitions
-  psetDefinitionsResponse$ = merge(
-    this.actions$.pipe(
-      ofType(quantityTakeoffManagerAction.loadPsetDefinitionsSuccess),
-      map((action) => ({isSuccess: true, psetDefinitions: action.psetDefinitions, }))
-    ),
-    this.actions$.pipe(
-      ofType(quantityTakeoffManagerAction.loadPsetDefinitionsFailure),
-      map((action) => ({ isSuccess: false, psetDefinitions: [], error: action.error }))
-    )
-  );
-
   constructor(
     private store: Store<any>,
-    private actions$: Actions
+    private actions$: Actions,
+    private quantityTakeoffService: QuantityTakeoffService,
   ) {}
 
   rowSelected(value: QuantityTakeoffItem) {
@@ -82,8 +71,14 @@ export class QuantityTakeoffManagerFacade {
     this.store.dispatch(quantityTakeoffManagerAction.clearDrawingSelected());
   }
 
-  loadPsetDefinitions(connectFileIds: string[]) {
-    this.store.dispatch(quantityTakeoffManagerAction.loadPsetDefinitions({ connectFileIds }));
+  getPsetDefinitions(connectFileIds: string[]): Observable<{isSuccess: boolean, psetDefinitions: any[], error?: any}> {
+    return this.quantityTakeoffService.getPsetDefinitions(connectFileIds).pipe(
+      map(result => ({
+        isSuccess: true, 
+        psetDefinitions: Array.isArray(result) ? result : []
+      })),
+      catchError(error => of({isSuccess: false, psetDefinitions: [], error}))
+    );
   }
   
 }
