@@ -41,6 +41,29 @@ describe('SubheaderComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  describe('infoName', () => {
+    it('should get infoName from data when data is defined', () => {
+      component.data = { name: 'Test Name' } as PurchaseList;
+      component.nameProperty = 'name';
+      const res = component.infoName;
+      expect(res).toBe('Test Name');
+    });
+
+    it('should get infoName from subheaderTitle when data is undefined', () => {
+      component.data = undefined;
+      component.subheaderTitle = 'Page Subtitle';
+      const res = component.infoName;
+      expect(res).toBe('Page Subtitle');
+    });
+
+    it('should return the subheaderTitle when nameProperty does not exist in data', () => {
+      component.data = { description: 'Description' } as PurchaseList;
+      component.subheaderTitle = 'Page Subtitle';
+      const res = component.infoName;
+      expect(res).toBe('Page Subtitle');
+    });
+  });
+
   describe('ngOnInit', () => {
     it('should patch the value and show cancel button if searchString is provided', () => {
       component.searchString = 'test search';
