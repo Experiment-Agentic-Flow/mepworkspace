@@ -24,7 +24,8 @@
     "listRenamedSuccess": "The list was successfully renamed",
     "listRenamedFailure": "Failed to rename the list",
     "seededListMoveError": "Trimble Recommendations lists cannot be moved",
-    "listToSeededListMoveError": "Lists cannot be moved into Trimble Recommendations"
+    "listToSeededListMoveError": "Lists cannot be moved into Trimble Recommendations",
+    "listAboveSeededListMoveError": "Lists cannot be moved above Trimble Recommendations"
   },
   "contentListsGrid": {
     "noItems": "No Items Found",

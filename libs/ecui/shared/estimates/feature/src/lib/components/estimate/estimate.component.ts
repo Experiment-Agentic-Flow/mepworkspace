@@ -150,7 +150,7 @@ import {
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { EstimateChangeHelper } from './helpers/EstimateChangeHelper';
 import { ManageTotalsPageItemComponent } from './manage-totalspageitem/manage-totalspageitem.component';
-import { Pass, PassType } from '../../data/pass';
+import { Pass, PassType } from '@hcworkspace/ecui/shared/estimates/model';
 import { TrackableChangeDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { EstimateWbsComponent } from './estimate-wbs/estimate-wbs/estimate-wbs.component';
 import { ItemExplorerComponent } from '../item-explorer/item-explorer.component';
@@ -962,17 +962,15 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   itemFieldChanged(id: string, fieldName: string, method: ChangeMethod) {
-    if (this.takeoffCalculator) {
+    if (this.takeoffCalculator && this.takeoffCalculatorEstimateItem && this.takeoffCalculatorEstimateItem.id === id) {
       if (
         fieldName == FieldPath.nameof<EstimateItem>("formulaId") ||
         fieldName == FieldPath.nameof<EstimateItem>("formulaName")
       ) {
         this.takeoffCalculator.setupTakeoffCalculatorOnEstmateItem(this.takeoffCalculatorEstimateItem);
-      } else if (fieldName == FieldPath.nameof<EstimateItem>("takeoffUnit") && this.takeoffCalculatorEstimateItem) {
-        if (this.takeoffCalculatorEstimateItem.id === id) {
-          if (this.takeoffCalculator.isAutoFormulaLoaded()) {
-            this.takeoffCalculator.setupTakeoffCalculatorOnEstmateItem(this.takeoffCalculatorEstimateItem);
-          }
+      } else if (fieldName == FieldPath.nameof<EstimateItem>("takeoffUnit")) {
+        if (this.takeoffCalculator.isAutoFormulaLoaded()) {
+          this.takeoffCalculator.setupTakeoffCalculatorOnEstmateItem(this.takeoffCalculatorEstimateItem);
         }
       }
     }
@@ -3172,7 +3170,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     } else if (!this.emptyRowSelected && this.estimate) {
       this.sendMultiWindowMessage("emptyItemSelected", this.estimate);
       localStorage.setItem("emptyItemSelected", "true");
-      localStorage.setItem("estimate", JSON.stringify(this.estimate));
+      localStorage.setItem("estimate", JSON.stringify({ id: this.estimate.id, name: this.estimate.name}));
       this.emptyRowSelected = true;
     }
     this.takeoffCalculatorEstimateItem = estimateItem;
@@ -3261,10 +3259,13 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   hideItemExplorer(estimateItem: EstimateItem) {
     const modalAdapter = this.modalAdapters.firstOrDefault(mw => mw.id == "estimateItemExplorer");
     if (modalAdapter) {
-      if (estimateItem)
-        modalAdapter.confirmClicked(estimateItem);
-      else
+      if (estimateItem) {
+          modalAdapter.confirmClicked(estimateItem);
+          const estimateItemDto = this.getEstimateItemDtoWithChildItems(estimateItem);
+          this.sendMultiWindowMessage("estimateItemSelected", estimateItemDto);
+      } else {
         modalAdapter.cancelClicked();
+      }
     }
   }
 

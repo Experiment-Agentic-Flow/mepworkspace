@@ -164,7 +164,7 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateAssemblies
       }
       if (!string.IsNullOrEmpty(content.Area))
       {
-        _wbsHelper.SetWBSTag(content.Area);
+        _wbsHelper.SetWBSTag(content.Area, content);
       }
     }
   }

@@ -2,6 +2,7 @@
 @import 'ferguson-colors.scss';
 
 .dropdown-boxes-container {
+  position: relative;
   display: flex;
   gap: 8px;
 }

@@ -17,11 +17,10 @@ import { CUSTOM_ELEMENTS_SCHEMA, QueryList } from '@angular/core';
 import { AnnotationSettingsTabComponent } from './annotation-settings-tab/annotation-settings-tab.component';
 import { AnnotationSettingsReturnCodes } from '../../../models/annotation-settings-codes';
 import { CommonModule } from '@angular/common';
-import { DxButtonModule } from 'devextreme-angular';
-import { MockComponent, MockModule } from 'ng-mocks';
-import { SysqueFrameModule, SysQuePopupComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
-import { AnnotationSettingsTabModule } from './annotation-settings-tab';
-import { AlertComponent, AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
+import { DxButtonComponent } from 'devextreme-angular';
+import { MockComponent } from 'ng-mocks';
+import { SysQuePopupComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
+import { AlertComponent } from '../../../../../../../shared/ui/src/lib/components/alert';
 import { AlertStatus } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 describe('AnnotationSettingsComponent', () => {
@@ -85,15 +84,15 @@ describe('AnnotationSettingsComponent', () => {
         AnnotationSettingsComponent,
         MockComponent(SysQuePopupComponent),
         MockComponent(AlertComponent),
+        MockComponent(AnnotationSettingsTabComponent),
+        MockComponent(DxButtonComponent),
+        MockComponent(SysQuePopupComponent),
+        MockComponent(AlertComponent),
         MockComponent(AnnotationSettingsTabComponent)
       ],
       imports: [
         CommonModule,
-        FormsModule,
-        MockModule(DxButtonModule),
-        MockModule(SysqueFrameModule),
-        MockModule(AlertModule),
-        MockModule(AnnotationSettingsTabModule),
+        FormsModule
       ],
       providers: [
         { provide: ANNOTATION_SETTINGS_FACADE_TOKEN, useValue: mockAnnotationSettingsFacade },

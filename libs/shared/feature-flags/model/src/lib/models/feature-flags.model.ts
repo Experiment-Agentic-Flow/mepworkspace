@@ -4,14 +4,10 @@ export interface IFeatureToggle {
   TruEst_UKLicense: boolean;
   TruEst_Dev_SetCountLength: boolean;
   TruEst_ImportFavourites: boolean;
-  TruEst_DuplicateRowAuditTrail: boolean;
   TruEst_LC_AddersElevation: boolean;
   TruEst_LC_AutoCount: boolean;
   TruEst_LC_2DCanvas_AutomateTakeoff: boolean;
-  TruEst_LC_AreaAnnotation: boolean;
   TruEst_AutomaticFittings: boolean;
-  TruEst_LC_MergeSplitAnnotations: boolean;
-  TruEst_LC_MultiPageRuns: boolean;
   TruEst_HVAC: boolean;
   Twine_Estimate: boolean;
   Twine_CostLib: boolean;
@@ -27,7 +23,6 @@ export interface IFeatureToggle {
   SX_DEV_CreateBOM: boolean;
   SX_DistributorPortal: boolean;
   CSUI_ShowSiteUnderConstruction: boolean;
-  TruEst_LC_OrganizeDrawings: boolean;
   LC_3dQuantityTakeoff: boolean;
   TruEst_LC_BranchLengthTakeoff: boolean;
   TruEst_Hvac_Dynamic_Forms: boolean;
@@ -36,10 +31,10 @@ export interface IFeatureToggle {
   TruEst_DEV_ShowSourceName: boolean;
   TruEst_DEV_MigrateLegacyItems: boolean;
   TruEst_Calculations_State_Machine: boolean;
-  TruEst_MultipleDuplicateAuditTrail: boolean;
   TruEst_Designations: boolean;
   TruEst_DEV_FaultToleranceUpdate: boolean;
   TruEst_DEV_FilterTopazResults: boolean;
+  TruEst_DEV_ScaleChange: boolean;
 }
 
 export class FeatureToggleData implements IFeatureToggle {
@@ -48,14 +43,10 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_UKLicense: boolean;
   TruEst_Dev_SetCountLength: boolean;
   TruEst_ImportFavourites: boolean;
-  TruEst_DuplicateRowAuditTrail: boolean;
   TruEst_LC_AddersElevation: boolean;
   TruEst_LC_AutoCount: boolean;
   TruEst_LC_2DCanvas_AutomateTakeoff: boolean;
-  TruEst_LC_AreaAnnotation: boolean;
   TruEst_AutomaticFittings: boolean;
-  TruEst_LC_MergeSplitAnnotations: boolean;
-  TruEst_LC_MultiPageRuns: boolean;
   LC_DebugTools: boolean;
   TruEst_HVAC: boolean;
   Twine_Estimate: boolean;
@@ -75,7 +66,6 @@ export class FeatureToggleData implements IFeatureToggle {
   SX_MyBomsGrid: boolean;
   SX_NewQuoteOrderUI: boolean;
   CSUI_ShowSiteUnderConstruction: boolean;
-  TruEst_LC_OrganizeDrawings: boolean;
   LC_3dQuantityTakeoff: boolean;
   TruEst_LC_BranchLengthTakeoff: boolean;
   TruEst_Hvac_Dynamic_Forms: boolean;
@@ -88,10 +78,10 @@ export class FeatureToggleData implements IFeatureToggle {
   TruEst_DEV_Typicals: boolean;
   TruEst_DEV_TypicalsGraphicalTakeoff: boolean;
   TruEst_DEV_CreateEstimateIssue: boolean;
-  TruEst_MultipleDuplicateAuditTrail: boolean;
   TruEst_Designations: boolean;
   TruEst_DEV_FaultToleranceUpdate: boolean;
   TruEst_DEV_FilterTopazResults: boolean;
+  TruEst_DEV_ScaleChange: boolean;
 }
 
 export const initialFeatureData: FeatureToggleData = {
@@ -100,14 +90,10 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_UKLicense: false,
   TruEst_Dev_SetCountLength: false,
   TruEst_ImportFavourites: false,
-  TruEst_DuplicateRowAuditTrail: false,
   TruEst_LC_AddersElevation: false,
   TruEst_LC_AutoCount: false,
   TruEst_LC_2DCanvas_AutomateTakeoff: false,
-  TruEst_LC_AreaAnnotation: false,
   TruEst_AutomaticFittings: false,
-  TruEst_LC_MergeSplitAnnotations: false,
-  TruEst_LC_MultiPageRuns: false,
   LC_DebugTools: false,
   TruEst_HVAC: false,
   Twine_Estimate: false,
@@ -127,7 +113,6 @@ export const initialFeatureData: FeatureToggleData = {
   SX_MyBomsGrid: false,
   SX_NewQuoteOrderUI: false,
   CSUI_ShowSiteUnderConstruction: false,
-  TruEst_LC_OrganizeDrawings: false,
   LC_3dQuantityTakeoff: false,
   TruEst_LC_BranchLengthTakeoff: false,
   TruEst_Hvac_Dynamic_Forms: false,
@@ -140,8 +125,8 @@ export const initialFeatureData: FeatureToggleData = {
   TruEst_DEV_Typicals: false,
   TruEst_DEV_TypicalsGraphicalTakeoff: false,
   TruEst_DEV_CreateEstimateIssue: false,
-  TruEst_MultipleDuplicateAuditTrail: false,
   TruEst_Designations: false,
   TruEst_DEV_FaultToleranceUpdate: false,
   TruEst_DEV_FilterTopazResults: false,
+  TruEst_DEV_ScaleChange: false,
 };

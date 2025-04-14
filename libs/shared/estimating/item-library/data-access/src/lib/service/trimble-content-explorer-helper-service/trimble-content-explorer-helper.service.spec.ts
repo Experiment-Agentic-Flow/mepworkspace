@@ -2,7 +2,7 @@ import { fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { ContentItem, ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { DiscoveryItem } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
-import { DiscountOrigin, LaborOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import { LaborOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import {
   ExtendedDiscoveryItem,
   TrimbleContentListItem,
@@ -82,8 +82,7 @@ describe('TrimbleContentExplorerHelperService', () => {
           laborHours: 30,
           laborType: LaborUnits.TrimbleLabor,
           netPrice: 50,
-          priceOrigin: null,
-          discountOrigin: null,
+          priceOrigin: PriceOrigin.None,
           discountMultiplier: 1,
           laborOrigin: null,
           laborValues: {},
@@ -163,7 +162,6 @@ describe('TrimbleContentExplorerHelperService', () => {
           laborType: LaborUnits.TrimbleLabor,
           netPrice: 75,
           priceOrigin: PriceOrigin.CompanyDefined,
-          discountOrigin: null,
           discountMultiplier: 1.5,
           laborOrigin: LaborOrigin.CompanyDefined,
           laborValues: { 'NECA Normal': 33, 'Custom Labor': 6 },
@@ -183,8 +181,7 @@ describe('TrimbleContentExplorerHelperService', () => {
           laborHours: 30,
           laborType: LaborUnits.TrimbleLabor,
           netPrice: 100,
-          priceOrigin: null,
-          discountOrigin: DiscountOrigin.CompanyDefined,
+          priceOrigin: PriceOrigin.CompanyDiscounted,
           discountMultiplier: 2,
           laborOrigin: null,
           laborValues: { 'NECA Normal': 33 },
@@ -252,7 +249,6 @@ describe('TrimbleContentExplorerHelperService', () => {
             laborType: testLaborUnit,
             netPrice: 75,
             priceOrigin: PriceOrigin.CompanyDefined,
-            discountOrigin: null,
             discountMultiplier: 1.5,
             laborOrigin: null,
             laborValues: { 'NECA Normal': 33, 'Custom Labor': 6 },
@@ -310,8 +306,7 @@ describe('TrimbleContentExplorerHelperService', () => {
             laborHours: testValue,
             laborType: LaborUnits.TrimbleLabor,
             netPrice: testValue,
-            priceOrigin: null,
-            discountOrigin: DiscountOrigin.CompanyDefined,
+            priceOrigin: PriceOrigin.CompanyDiscounted,
             discountMultiplier: 2,
             laborOrigin: null,
             laborValues: { 'NECA Normal': 33 },
@@ -370,7 +365,6 @@ describe('TrimbleContentExplorerHelperService', () => {
             laborType: LaborUnits.TrimbleLabor,
             netPrice: 200,
             priceOrigin: PriceOrigin.CompanyDefined,
-            discountOrigin: null,
             discountMultiplier: 1,
             laborOrigin: null,
             laborValues: { 'NECA Normal': 33 },
@@ -419,8 +413,7 @@ describe('TrimbleContentExplorerHelperService', () => {
             laborHours: testValue,
             laborType: LaborUnits.TrimbleLabor,
             netPrice: testValue,
-            priceOrigin: null,
-            discountOrigin: null,
+            priceOrigin: PriceOrigin.None,
             discountMultiplier: 1,
             laborOrigin: null,
             laborValues: { 'NECA Normal': 33 },

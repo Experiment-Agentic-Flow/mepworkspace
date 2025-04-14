@@ -1,5 +1,6 @@
 import { Component, EventEmitter, Output } from '@angular/core';
 import { KeyboardShortcuts } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoService } from '@ngneat/transloco';
 import { Subject } from 'rxjs';
@@ -60,13 +61,12 @@ export class KeyboardShortcutsManagementComponent {
   constructor(
     private featureFlagsApi: FeatureFlagsApi,
     private translocoService: TranslocoService,
+    private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
     private stateService: StateService
   ) {
-    this.stateService.enableAddersElevationFeature$.pipe(take(1)).subscribe((enableAddersElevationFeature) => {
-      if (!enableAddersElevationFeature) {
-        delete this.clientKeyboardShortcutsByCategory.duringActiveTakeoff.toggleAddersAndElevations;
-      }
-    });
+    if (!this.sharedGraphicalTakeoffFeatures.addersElevation()) {
+      delete this.clientKeyboardShortcutsByCategory.duringActiveTakeoff.toggleAddersAndElevations;
+    }
     if (!this.newAutoCountSearchEnabled()) {
       delete this.clientKeyboardShortcutsByCategory.newAnnotations.search;
     }

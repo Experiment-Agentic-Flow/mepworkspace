@@ -1,8 +1,8 @@
-import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
+import { HcuiEstimate } from './hcui-estimate';
 
 export class EstimateToCreate {
   transactionId: string;
-  estimateViewModel: Estimate;
+  estimateViewModel: HcuiEstimate;
   generateNewProject: boolean;
   projectInfo?: { projectId?: string; projectName?: string; trimbleConnectLicenseId?: string };
   templateEstimateId?: string;

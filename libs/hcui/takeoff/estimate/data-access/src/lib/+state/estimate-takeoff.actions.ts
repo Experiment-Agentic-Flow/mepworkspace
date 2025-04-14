@@ -90,26 +90,6 @@ export const deleteLineItemsByAnnotationGroupSuccess = createAction(
 
 export const deleteLineItemSuccess = createAction('[EstimateTakeoff] Delete Line Item Success');
 
-export const duplicateAssembly = createAction(
-  '[EstimateTakeoff] Duplicate Assembly',
-  props<{ assembly: EstimateLineItem }>()
-);
-
-export const duplicateAssemblySuccess = createAction(
-  '[EstimateTakeoff] Duplicate Assembly Success',
-  props<{ assembly: EstimateLineItem }>()
-);
-
-export const duplicateEstimateLineItem = createAction(
-  '[EstimateTakeoff] Duplicate Estimate Line Item',
-  props<{ lineItem: EstimateLineItem }>()
-);
-
-export const duplicateEstimateLineItemSuccess = createAction(
-  '[EstimateTakeoff] Duplicate Estimate Line Item Success',
-  props<{ lineItem: EstimateLineItem }>()
-);
-
 export const duplicateEstimateLineItems = createAction(
   '[EstimateTakeoff] Duplicate Estimate Line Items',
   props<{ estimateId: string; lineItems: EstimateLineItem[] }>()
@@ -208,10 +188,6 @@ const estimateTakeoffActions = union({
   deleteLineItemsByAnnotationsSuccess,
   deleteLineItemsByAnnotationGroup,
   deleteLineItemsByAnnotationGroupSuccess,
-  duplicateAssembly,
-  duplicateAssemblySuccess,
-  duplicateEstimateLineItem,
-  duplicateEstimateLineItemSuccess,
   duplicateEstimateLineItems,
   duplicateEstimateLineItemsSuccess,
   resetIsDuplicatedSuccessfully,

@@ -5,14 +5,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AddFittingPopupComponent } from './add-fitting-popup.component';
 import { of } from 'rxjs';
-import { AddFittingModeModule } from '../add-fitting-mode';
-import { ManageModeModule } from '../manage-mode';
+import { AddFittingModeComponent } from '../add-fitting-mode';
+import { ManageModeComponent } from '../manage-mode';
 import { ADD_FITTING_POPUP_FACADE_TOKEN, IAddFittingPopupFacade } from '../../../../../../toolbelt/data-access/src/lib/domain/facades-models/add-fitting-popup-facade-interface';
 import { CommonModule } from '@angular/common';
-import { SysqueFrameModule } from '../../../../../../shared/ui/src/lib/components/sysque-frame/sysque-frame.module';
 import { AcrylicSurfaceService } from '../../acrylic-surface/acrylic-surface.service';
-import { MockModule } from 'ng-mocks';
+import { MockComponent } from 'ng-mocks';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { SysQuePopupComponent } from '../../../../../../shared/ui/src/lib/components/sysque-frame';
 
 describe('AddFittingPopupComponent', () => {
   let component: AddFittingPopupComponent;
@@ -34,8 +34,13 @@ describe('AddFittingPopupComponent', () => {
     } as unknown as jest.Mocked<AcrylicSurfaceService>;
 
     await TestBed.configureTestingModule({
-      declarations: [AddFittingPopupComponent],
-      imports: [CommonModule, MockModule(SysqueFrameModule), MockModule(AddFittingModeModule), MockModule(ManageModeModule)],
+      declarations: [
+        AddFittingPopupComponent,
+        MockComponent(SysQuePopupComponent),
+        MockComponent(AddFittingModeComponent),
+        MockComponent(ManageModeComponent)
+      ],
+      imports: [CommonModule],
       schemas: [ CUSTOM_ELEMENTS_SCHEMA ],
       providers: [
         { provide: ADD_FITTING_POPUP_FACADE_TOKEN, useValue: facadeMock },
