@@ -60,7 +60,6 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   @Output() selectedItemsChanged: EventEmitter<Array<{ id: string }>> = new EventEmitter();
   @Output() componentBusyChange: EventEmitter<boolean> = new EventEmitter();
   @Output() rowDblClicked: EventEmitter<void> = new EventEmitter();
-  @Output() resultFiltersApplied = new EventEmitter<Array<ResultFilterCategory>>();
 
   private results$ = new BehaviorSubject({ data: [], pageNumber: 0, totalCount: 0 });
   private gridDataSource: DataSource;
@@ -201,10 +200,6 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
         selectAllMode: 'page',
       });
     }
-  }
-
-  onResultFiltersApplied(filterCategories: Array<ResultFilterCategory>) {
-    this.resultFiltersApplied.emit(filterCategories);
   }
 
   onCellPrepared(e) {

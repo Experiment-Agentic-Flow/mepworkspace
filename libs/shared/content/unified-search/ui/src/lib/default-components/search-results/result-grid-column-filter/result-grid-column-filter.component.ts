@@ -51,18 +51,6 @@ export class ResultsGridColumnFilterComponent implements OnChanges {
   }
 
   applyResultFiltersClicked() {
-   
-    const otherSelectedFilterCategories = this.selectedFilterCategories.filter((selectedFilterCategory) => selectedFilterCategory.filterKey !== this.filterKey);
-
-    const filterCategories = [...otherSelectedFilterCategories, {
-      filterKey: this.filterKey,
-      filterTitle: this.filterTitle,
-      filterItems: this.selectedFilterItems.map((item) => item.description),
-    }];
-
-    this.resultFiltersApplied.emit(filterCategories);
-    this.visible = false;
-    this.visibleChange.emit(false);
   }
 
   onFilterItemSelectionChanged(e){
