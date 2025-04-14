@@ -225,17 +225,6 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     });
   });
 
-  it('should call onEmptyEstimateItemSelected function if empty item is selected', () => {
-    localStorage.setItem('emptyItemSelected', 'true');
-    expect(localStorage.getItem('emptyItemSelected')).toBeTruthy();
-
-    createComponent();
-    const onEmptyEstimateItemSelectedSpy = spyOn(component, 'onEmptyEstimateItemSelected');
-    component.ngOnInit();
-
-    expect(onEmptyEstimateItemSelectedSpy).toHaveBeenCalledTimes(1);
-  });
-
   it('should call store function on TC service when click on Add button ', () => {
     createComponent();
     //let expected = { value: '{"resultValue":3,"subtract":false}' };
@@ -296,47 +285,21 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     component.selectedAnnotationGroup = { id: '1', annotations: [{ groupType: undefined }] } as AnnotationGroup;
     component.ngOnInit();
 
-    message = {
+    let message2 = {
       messageId: '1',
       sendTime: 1,
       senderId: '',
-      event: 'emptyItemSelected',
+      event: 'selectedItem',
       recipientId: '12',
       type: 0,
-      data: 'test',
+      data: { estimateId: '1', type: ''},
     };
-    messageSpy.and.returnValue(of(message));
+    messageSpy.and.returnValue(of(message2));
     component.ngOnInit();
     expect(component.keepAnnotationSelected).toBeFalsy();
   });
 
-  it('on Empty Estimate Item Selection on grid, should show item picker', () => {
-    createComponent();
-    const estimate = new Estimate('1');
-    localStorage.setItem('estimate', JSON.stringify(estimate.toDto()));
-    localStorage.setItem(estimate.id + '-parentTabId', 'parent Id 1');
-    component.onEmptyEstimateItemSelected();
-
-    component.onEmptyEstimateItemSelected();
-
-    expect(component.parentTabId).toEqual('parent Id 1');
-
-    const setParentTabIdSpy = spyOn(component, 'setParentTabId');
-
-    const message = {
-      messageId: '1',
-      sendTime: 1,
-      senderId: '2',
-      event: 'estimateItemSelected',
-      recipientId: '12',
-      type: 0,
-      data: estimate,
-    };
-    component.onEmptyEstimateItemSelected(message);
-    expect(component.parentTabId).toEqual('2');
-    expect(setParentTabIdSpy).toHaveBeenCalledWith(estimate.id);
-  });
-
+  
   it('should show Add Item Popup, on clicking item picker', () => {
     createComponent();
     component.estimateAddItemPopup = undefined;
@@ -359,7 +322,6 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     // Hide it
     const spy2 = spyOn(component.estimateAddItemPopup, 'hide');
 
-    component.estimate = new Estimate('1');
     component.hideAddItemPopup({takeoffItems: [item1]}, true);
     expect(spy2).toHaveBeenCalled();
   });

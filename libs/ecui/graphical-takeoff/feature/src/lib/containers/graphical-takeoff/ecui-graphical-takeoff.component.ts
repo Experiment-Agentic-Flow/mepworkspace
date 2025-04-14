@@ -86,6 +86,10 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.unitByCodeRepository = this.unitRepository.getRepositoryByKey();
       });
 
+    this.stateService.selectedEstimateItem$.pipe(takeUntil(this.unsubscribe)).subscribe((selectedEstimateItem: EstimateItemModel) => {
+      this.selectedEstimateItem = selectedEstimateItem;
+    });
+
     this.sharedGraphicalTakeoffApi.annotationsLoaded$.pipe(take(1)).subscribe(() => {
       if (!this.selectedEstimateItem) {
         return;
@@ -106,12 +110,29 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
   }
 
   multiWindowServiceMessageHandler(value: Message) {
-    if (value.event === 'estimateItemSelected') {
-      this.selectedEstimateItem = value.data as EstimateItemModel;
-      this.sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds({
-        takeoffIds: [this.selectedEstimateItem.takeoffId],
-        isExternal: true,
-      });
+    if (value.event === 'selectedItem') {
+      const selectedItemData: { estimateId: string, type: string, item: object} = value.data;
+      if (!selectedItemData.item) {
+        // blank row
+        this.selectedEstimateItem = undefined;
+        this.stateService.clearEstimateItem();
+      } else if (selectedItemData.type === "takeoffEstimateItem") {
+        this.selectedEstimateItem = selectedItemData.item as EstimateItemModel;
+        this.stateService.selectEstimateItem(this.selectedEstimateItem);
+        this.sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds({
+          takeoffIds: [this.selectedEstimateItem.takeoffId],
+          isExternal: true,
+        });
+      } else if (selectedItemData.type === "estimateItem") {
+        // we might at some point want to distinguish between a takeoff estimate item and 
+        // a regular estimate item, but for now we should ignore non-takeoff estimate items
+        this.selectedEstimateItem = undefined;
+        this.stateService.clearEstimateItem();
+      } else {
+        // ignore any other kind of item being selected
+        this.selectedEstimateItem = undefined;
+        this.stateService.clearEstimateItem();
+      } 
     } else if (value.event === 'estimateItemAddedNotVisible') {
       this.showNoAddedItemVisibleModal(this.noAddedItemVisible);
     }

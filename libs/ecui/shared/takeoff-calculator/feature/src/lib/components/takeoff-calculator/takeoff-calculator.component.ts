@@ -168,7 +168,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       this.takeoffCalculatorEstimateItem = estimateItem;
       this.initialPassIndex = -1;
 
-      this.setupTakeoffCalculatorOnEstmateItem(this.takeoffCalculatorEstimateItem);
+      this.setupTakeoffCalculatorOnEstimateItem(this.takeoffCalculatorEstimateItem);
     }
   }
 
@@ -809,10 +809,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     return formula;
   }
 
-  setupTakeoffCalculatorOnEstmateItem(estimateItem: EstimateItem) {
-    if (estimateItem && !(estimateItem.isAssemblyHeader || estimateItem.isNormalItem)) 
-      estimateItem = undefined;
-
+  setupTakeoffCalculatorOnEstimateItem(estimateItem: EstimateItem) {
     this.takeoffCalculatorEstimateItem = estimateItem;
     if (estimateItem) {
       this.takeoffCalculatorState.prepareForLoad(estimateItem.description, estimateItem.takeoffUnit);
