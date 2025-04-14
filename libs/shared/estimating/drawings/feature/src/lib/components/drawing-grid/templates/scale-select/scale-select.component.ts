@@ -9,6 +9,7 @@ import { DxTooltipModule } from 'devextreme-angular';
 import { StateService } from '../../../../application-services/state.service';
 import { isDetectedScaleInUse, isDetectedScaleNotFound } from '../../../../services/scale-detection.utils';
 import { ScalesService } from '../../../../services/scales.service';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 
 @Component({
   selector: 'mep-drawing-grid-scale-select',
@@ -38,7 +39,8 @@ export class ScaleSelectComponent {
   constructor(
     private scalesService: ScalesService,
     private drawingsFacade: DrawingsFacade,
-    private stateService: StateService
+    private stateService: StateService,
+    private annotationsApi: AnnotationsApi,
   ) {}
 
   readonly isDisabled = computed(() => {
@@ -74,7 +76,7 @@ export class ScaleSelectComponent {
 
   private updateAnnotationsForScaleChange(drawingId, scaleMultiplier) {
     if (scaleMultiplier !== 1 && scaleMultiplier !== Infinity) {
-      this.stateService.updateAnnotationsScale(drawingId, scaleMultiplier);
+      this.annotationsApi.updateAnnotationsScale(drawingId, scaleMultiplier);
     }
   }
 
