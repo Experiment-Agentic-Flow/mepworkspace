@@ -166,5 +166,5 @@ export abstract class AnnotationsApi {
 
   abstract toggleAnnotationDetailsPanel(): void;
 
-  abstract updateAnnotationsScale(drawingId: string, scaleMultiplier: number): void;
+  abstract updateAnnotationsScale(drawingId: string, scaleMultiplierRatio: number): void;
 }
