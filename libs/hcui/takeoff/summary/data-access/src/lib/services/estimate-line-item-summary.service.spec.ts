@@ -133,7 +133,7 @@ describe('Estimate Line Item Summary Service', () => {
 
     it('should be configured to dispatch an action to flag that the summary grid has loaded', async () => {
       const store = TestBed.inject(MockStore);
-      store.dispatch = jest.fn(() => 'dispatch');
+      store.dispatch = jest.fn();
 
       const estimateLineItemSummaryService = TestBed.inject(EstimateLineItemSummaryService);
 

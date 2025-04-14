@@ -15,4 +15,9 @@ export abstract class ApplicationSettingsApi {
    * Return the application settings.
    */
   abstract readonly applicationSettings$: Observable<ApplicationSettings>;
+
+  /**
+   * Return the application settings as signal.
+   */
+  abstract readonly applicationSettings: Signal<ApplicationSettings>
 }
