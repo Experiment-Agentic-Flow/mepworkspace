@@ -227,7 +227,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
             this.showFilterPanel = !this.showFilterPanel;
             this.filterPanelPosition = {
               of: x.target,
-              offset: {x: 125, y: 184},
+              offset: {x: -110, y: 148},
               collision: 'fit',
             };
             this.filterKey = e.column.filterKey;
