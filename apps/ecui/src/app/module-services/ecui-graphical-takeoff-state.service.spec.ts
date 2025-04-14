@@ -3,7 +3,7 @@ import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/da
 import { EcuiGraphicalTakeoffStateService } from './ecui-graphical-takeoff-state.service';
 
 import { EstimateItemsFacade, EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
+import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
 import {
   Annotation,
   AnnotationGroup,
@@ -24,7 +24,7 @@ describe('GraphicalTakeoffStateService', () => {
       get selectedEstimateItem$() {
         return EMPTY;
       },
-      selectEstimateItem(estimateItem: EstimateItem) {},
+      selectEstimateItem(estimateItem: EstimateItemModel) {},
     };
 
     const estimatesFacade = {
@@ -58,7 +58,7 @@ describe('GraphicalTakeoffStateService', () => {
   });
 
   it('selectedEstimateItem$ should return selected estimate item from estimate items store', () => {
-    const estimateItem = { id: '1' } as EstimateItem;
+    const estimateItem = { id: '1' } as EstimateItemModel;
     const estimateItemFacade = TestBed.inject(EstimateItemsFacade);
     spyOnProperty(estimateItemFacade, 'selectedEstimateItem$').and.returnValue(of(estimateItem));
     const service: EcuiGraphicalTakeoffStateService = TestBed.inject(EcuiGraphicalTakeoffStateService);
@@ -70,7 +70,7 @@ describe('GraphicalTakeoffStateService', () => {
   });
 
   it('should select estimate item', () => {
-    const estimateItem = { id: '1' } as EstimateItem;
+    const estimateItem = { id: '1' } as EstimateItemModel;
     const estimateItemsFacade = TestBed.inject(EstimateItemsFacade);
     spyOn(estimateItemsFacade, 'selectEstimateItem');
     const service: EcuiGraphicalTakeoffStateService = TestBed.inject(EcuiGraphicalTakeoffStateService);

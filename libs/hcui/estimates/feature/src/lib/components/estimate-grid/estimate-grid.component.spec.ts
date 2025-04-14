@@ -13,12 +13,13 @@ import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog'
 import { SnackbarComponent } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { Subject, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ManageEstimateComponent } from '../manage-estimate/manage-estimate.component';
 import { EstimateGridConfig } from './configuration/estimate-grid-config';
 import { HcuiEstimateGridComponent } from './estimate-grid.component';
+import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
 
 describe('HcuiEstimateGridComponent', () => {
   let component: HcuiEstimateGridComponent;
@@ -83,8 +84,9 @@ describe('HcuiEstimateGridComponent', () => {
     estimatesFacade.allEstimatesInfo$ = of(estimates);
     estimatesFacade.selectedEstimate$ = of(<Estimate>{});
     estimatesFacade.isInvalidMcaaToken = signal(false);
+    estimatesFacade.isOnCopyEstimateTakeoff = signal(false);
     estimatesFacade.isOnManageEstimate$ = of(false);
-    estimatesFacade.loaded$ = of(false);
+    estimatesFacade.loaded$ = of(false);    
 
     router = MockService(Router);
     router.navigate = jest.fn();
@@ -99,6 +101,7 @@ describe('HcuiEstimateGridComponent', () => {
           },
         }),
         RouterTestingModule,
+        MockDirective(SpinnerDirective),
       ],
       declarations: [
         HcuiEstimateGridComponent,
@@ -549,15 +552,41 @@ describe('HcuiEstimateGridComponent', () => {
     });
   });
 
-  describe('onCopyEstimateTakeoff', () => {
-    it('should call selectEstimate from estimatesFacade and setIsOnCopyEstimateTakeoff from estimatesFacade', () => {
+  describe('onCopyEstimateWithTakeoff', () => {
+    it('should set the estimate to create in the estimates state for the copy of an estimate action', () => {
       initComponent();
-      const estimate = { id: '123' } as Estimate;
+      const estimate = {
+        id: 'estimateId',
+        name: 'copy estimate',
+        industry: 'Electrical',
+        region: 'US',
+        projectId: 'projectId',
+        projectName: 'projectName',
+      } as Estimate;
 
-      component.onCopyEstimateTakeoff(estimate);
-
+      component.onCopyEstimateWithTakeoff(estimate);
+      
       expect(estimatesFacade.selectEstimate).toHaveBeenCalledWith(estimate.id);
       expect(estimatesFacade.setIsOnCopyEstimateTakeoff).toHaveBeenCalledWith(true);
+    });
+  });
+
+  describe('isBusy', () => {
+    [
+      { isOnCopyEstimateWithTakeoff: false, isInvalidMcaaToken: false, expected: false },
+      { isOnCopyEstimateWithTakeoff: true, isInvalidMcaaToken: false, expected: true },
+      { isOnCopyEstimateWithTakeoff: false, isInvalidMcaaToken: true, expected: false },
+      { isOnCopyEstimateWithTakeoff: true, isInvalidMcaaToken: true, expected: false },
+    ].forEach((testCase) => {
+      it(`should set isBusy to ${testCase.expected} when 
+        isOnCopyEstimateWithTakeoff is on ${testCase.isOnCopyEstimateWithTakeoff} and isInvalidMcaaToken ${testCase.isInvalidMcaaToken}`, () => {
+        estimatesFacade.isOnCopyEstimateTakeoff = signal(testCase.isOnCopyEstimateWithTakeoff);
+        estimatesFacade.isInvalidMcaaToken = signal(testCase.isInvalidMcaaToken);
+
+        initComponent();
+
+        expect(component.isBusy()).toBe(testCase.expected);
+      });
     });
   });
 

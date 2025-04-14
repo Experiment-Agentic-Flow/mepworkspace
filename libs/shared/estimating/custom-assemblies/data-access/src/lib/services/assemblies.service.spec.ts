@@ -230,20 +230,20 @@ describe('AssembliesService', () => {
     });
   });
 
-  it('moveAssemblyHeader - should move assembly header position in the list, by adjusting the orderKey property', async () => {
+  it('moveAssembly - should move assembly position in the list or into another list, by adjusting the orderKey property', async () => {
     const assemblyURI = TestBed.inject(ASSEMBLY_BASE_URI);
     const httpTestController: HttpTestingController = TestBed.inject(HttpTestingController);
     const service: AssembliesService = TestBed.inject(AssembliesService);
     const emits = [];
 
     service
-      .moveAssemblyHeader('assemblyHeaderId', 'lowerBoundId', 'upperBoundId')
+      .moveAssembly('assemblyId', 'lowerBoundId', 'upperBoundId', 'destinationListId')
       .subscribe((response) => emits.push(response));
 
-    const testRequest = httpTestController.expectOne(`${assemblyURI}/assemblies/assemblyHeaderId/move`);
+    const testRequest = httpTestController.expectOne(`${assemblyURI}/assemblies/assemblyId/move`);
     testRequest.flush({ data: {} });
 
-    expect(testRequest.request.body).toEqual({ lowerBoundId: 'lowerBoundId', upperBoundId: 'upperBoundId' });
+    expect(testRequest.request.body).toEqual({ lowerBoundId: 'lowerBoundId', upperBoundId: 'upperBoundId', destinationListId: 'destinationListId' });
     expect(testRequest.request.method).toEqual('POST');
     expect(emits[0]).toBeTruthy();
   });

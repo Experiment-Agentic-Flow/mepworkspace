@@ -1,4 +1,4 @@
-import { Injectable, Signal } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
   AnnotationFilterState,
@@ -9,7 +9,6 @@ import { Actions, ofType } from '@ngrx/effects';
 import { map } from 'rxjs';
 import * as AnnotationActions from '../+state/annotations.actions';
 import { AnnotationsFacade } from '../+state/annotations.facade';
-import { AnnotationsService } from '../services/annotations.service';
 /**
  * `AnnotationsApiService`
  * Implements the AnnotationsApi interface that provides access to annotations related state and operations
@@ -23,8 +22,7 @@ import { AnnotationsService } from '../services/annotations.service';
 export class AnnotationsApiService implements AnnotationsApi {
   constructor(
     private actions$: Actions,
-    private annotationsFacade: AnnotationsFacade,
-    private annotationsService: AnnotationsService
+    private annotationsFacade: AnnotationsFacade
   ) {}
 
   readonly annotationQtyOrLinkChanged$ = this.annotationsFacade.annotationQtyOrLinkChanged$;
@@ -101,15 +99,15 @@ export class AnnotationsApiService implements AnnotationsApi {
     this.annotationsFacade.setCurrentAnnotationGroup(annotationGroup);
   }
 
-  getDrawingIdsByTakeoffIds(takeoffIds: string[]): Promise<string[]> {
-    return this.annotationsService.getDrawingIdsByTakeoffIds(takeoffIds);
-  }
-
   clearSelectedAnnotations(): void {
     this.annotationsFacade.clearSelectedAnnotations();
   }
 
   setSelectedAnnotations(annotationIds: string[], isExternal: boolean): void {
     this.annotationsFacade.setSelectedAnnotations(annotationIds, isExternal);
+  }
+
+  updateAnnotationsScale(drawingId: string, scaleMultiplierRatio: number) {
+    this.annotationsFacade.updateAnnotationsScale(drawingId, scaleMultiplierRatio);
   }
 }

@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy, OnInit, Signal, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
@@ -32,6 +32,12 @@ import { DrawingGridColumnDefinition } from './configuration/drawing-grid-column
 import { DrawingGridConfig } from './configuration/drawing-grid.config';
 import { SnackbarNames } from '@hcworkspace/shared/estimating/annotations/model';
 import { Guid } from 'guid-typescript';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { FeatureFlags } from '../../../../../drawings-flags';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 
 export const AUTOCOUNT_AI_DETECTION_POLL_INTERVAL_MS = 4000;
 
@@ -57,6 +63,8 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   disableDeleteDrawing$ = new BehaviorSubject(true);
   newDrawingName: string;
   oldDrawingName: string;
+  newDrawingNumberText: string;
+  oldDrawingNumberText: string;
   newDrawingVersionText: string;
   oldDrawingVersionText: string;
   scalesMenuData;
@@ -85,8 +93,8 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   addDrawingsMode: AddDrawingsMode;
   readonly addDrawingsMode$: Observable<AddDrawingsMode> = combineLatest([
     this.stateService.enableTrimbleConnectProjects$,
-    this.estimatesFacade.selectedEstimate$,
-    this.stateService.selectedProject$,
+    this.estimatesApi.selectedEstimate$,
+    this.projectsApi.selectedProject$,
   ]).pipe(
     map(([enableTrimbleConnectProjects, selectedEstimate, selectedProject]) => {
       if (!enableTrimbleConnectProjects) {
@@ -126,14 +134,17 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   progressText = '';
   failuresDialogVisible = false;
 
-  enableAutomateTakeoff = false;
   isRunAIForSelectedDrawingsShowPopup = false;
   private reloadAIDetectionsTimeoutId = -1;
+
+  enableAutomateTakeoff: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_LC_2DCanvas_AutomateTakeoff
+  );
 
   constructor(
     private autocountApi: AutocountApi,
     private drawingsFacade: DrawingsFacade,
-    private estimatesFacade: EstimatesFacade,
+    private estimatesApi: EstimatesApi,
     private newDrawingsListGridConfig: DrawingGridConfig,
     private scalesService: ScalesService,
     private toastService: ToastService,
@@ -142,17 +153,17 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     private dialogService: MepDialogService,
     private router: Router,
     private versionDrawingsFacade: VersionDrawingsFacade,
+    private authenticateApi: AuthenticateApi,
+    private featureFlagsApi: FeatureFlagsApi,
+    private readonly projectsApi: ProjectsApi,
+    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi
   ) {
 
-    this.estimatesFacade.selectedEstimate$.pipe(takeUntil(this.unsubscribe$)).subscribe((estimate) => {
+    this.estimatesApi.selectedEstimate$.pipe(takeUntil(this.unsubscribe$)).subscribe((estimate) => {
       this.estimateHasProjectId = estimate?.projectId && estimate?.projectId !== NO_PROJECT ? true : false;
     });
     this.addDrawingsMode$.pipe(takeUntil(this.unsubscribe$)).subscribe((mode) => {
       this.addDrawingsMode = mode;
-    });
-
-    this.stateService.featureFlags$.pipe(takeUntilDestroyed()).subscribe((featureFlags) => {
-      this.enableAutomateTakeoff = featureFlags.TruEst_LC_2DCanvas_AutomateTakeoff;
     });
   }
 
@@ -161,7 +172,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   ngOnInit(): void {
     this.configureGridOptions();
 
-    this.stateService.userId$
+    this.authenticateApi.userId$
       .pipe(
         take(1),
         tap((userId) => (this.userId = userId)),
@@ -254,7 +265,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       });
     });
 
-    this.stateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
+    this.estimatesApi.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
       this.selectedEstimateId = selectedEstimate.id;
       this.selectedEstimateName = selectedEstimate.name;
     });
@@ -481,7 +492,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       htmlTemplateRef: this.drawingConversionSummary,
     });
 
-    if (this.enableAutomateTakeoff) {
+    if (this.enableAutomateTakeoff()) {
       this.gridOptions.toolbarOptions.items.splice(
         this.gridOptions.toolbarOptions.items.filter((x) => x.location !== 'before').length - 1,
         0,
@@ -557,6 +568,9 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     if (updatePropertyName === 'name') {
       this.newDrawingName = event.newData[updatePropertyName];
       this.oldDrawingName = event.oldData[updatePropertyName];
+    } else if (updatePropertyName === 'numberText') {
+      this.newDrawingNumberText = event.newData[updatePropertyName];
+      this.oldDrawingNumberText = event.oldData[updatePropertyName];
     } else if (updatePropertyName === 'versionText') {
       this.newDrawingVersionText = event.newData[updatePropertyName];
       this.oldDrawingVersionText = event.oldData[updatePropertyName];
@@ -568,6 +582,10 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
       this.drawingsFacade.editDrawingName(event.data.id, this.newDrawingName, this.oldDrawingName);
       this.newDrawingName = undefined;
       this.oldDrawingName = undefined;
+    } else if (this.newDrawingNumberText != this.oldDrawingNumberText) {
+      this.drawingsFacade.editDrawingNumberText(event.data.id, this.newDrawingNumberText, this.oldDrawingNumberText);
+      this.newDrawingNumberText = undefined;
+      this.oldDrawingNumberText = undefined;
     } else if (this.newDrawingVersionText != this.oldDrawingVersionText) {
       this.drawingsFacade.editDrawingVersionText(event.data.id, this.newDrawingVersionText, this.oldDrawingVersionText);
       this.newDrawingVersionText = undefined;
@@ -786,7 +804,7 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     const selectedDigitalDrawingIds = selectedDigitalDrawings.map((drawing) => drawing.id);
 
     this.isExportInProgress$.next(true);
-    this.stateService
+    this.sharedGraphicalTakeoffApi
       .exportDrawings(selectedDigitalDrawingIds, this.selectedEstimateName)
       .catch((err) => {
         console.error(err);

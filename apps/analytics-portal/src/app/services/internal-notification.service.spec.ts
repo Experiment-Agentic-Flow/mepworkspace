@@ -1,5 +1,5 @@
 import { fakeAsync, TestBed } from '@angular/core/testing';
-import { InternalNotificationService } from 'apps/analytics-portal/src/app/services/internal-notification.service';
+import { InternalNotificationService } from './internal-notification.service';
 import { Component, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { MockModalService } from '../../testing/mocks/mock-modal.service';
@@ -38,14 +38,14 @@ describe('InternalNotificationService', () => {
   });
 
   it('should make send email notifications to marketing', () => {
-    const getSpy = spyOn(http, 'post');
+    const getSpy = jest.spyOn(http, 'post');
     service.sendRequestPremium('PAGE');
 
     expect(getSpy).toHaveBeenCalled();
   });
 
   it('should close the modal when a close event is emitted', () => {
-    const spy = spyOn(service.modalService, 'hide');
+    const spy = jest.spyOn(service.modalService, 'hide');
     service.showRequestPremiumSuccess();
     service.bsModalRef.content.closeEvent.emit();
 

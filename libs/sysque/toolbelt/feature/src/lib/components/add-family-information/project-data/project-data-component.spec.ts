@@ -10,13 +10,13 @@ import { ImageDescriptionType } from '../../../../../../../shared/ui/src/lib/enu
 import { GlobalConstants } from '../../../constants/global-constants';
 import { IFamilyInformationItem, Param, ParamSize, Parameters } from '../add-family-information-types';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { DxButtonModule, DxSelectBoxModule, DxTooltipModule } from 'devextreme-angular';
+import { DxButtonComponent, DxSelectBoxComponent, DxTooltipComponent } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { MockModule } from 'ng-mocks';
-import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
-import { SysqueTextButtonModule } from '../../../../../../../shared/ui/src/lib/components/sysque-text-button';
-import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
+import { MockComponent } from 'ng-mocks';
+import { SysQuePopupComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
+import { SysqueTextButtonComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-text-button';
+import { AlertComponent } from '../../../../../../../shared/ui/src/lib/components/alert';
 import { AlertStatus } from "../../../../../../../shared/ui/src/lib/components/alert/alert-types";
 
 describe('ProjectDataComponent', () => {
@@ -139,16 +139,18 @@ describe('ProjectDataComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ProjectDataComponent],
+      declarations: [
+        ProjectDataComponent,
+        MockComponent(DxSelectBoxComponent),
+        MockComponent(DxButtonComponent),
+        MockComponent(SysQuePopupComponent),
+        MockComponent(SysqueTextButtonComponent),
+        MockComponent(AlertComponent),
+        MockComponent(DxTooltipComponent)
+      ],
       imports: [
         CommonModule,
-        FormsModule,
-        MockModule(DxSelectBoxModule),
-        MockModule(DxButtonModule),
-        MockModule(SysqueFrameModule),
-        MockModule(SysqueTextButtonModule),
-        MockModule(AlertModule),
-        MockModule(DxTooltipModule)
+        FormsModule
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [{ provide: PROJECT_DATA_FACADE_TOKEN, useValue: mockFacade }],

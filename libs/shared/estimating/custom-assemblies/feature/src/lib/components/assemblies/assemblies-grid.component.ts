@@ -1,5 +1,6 @@
-import { Component, Inject, Input, OnDestroy, OnInit, Signal, signal, ViewChild } from '@angular/core';
-import { AssembliesFacade, AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { Component, Inject, Input, OnDestroy, OnInit, Signal, ViewChild } from '@angular/core';
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
   createScrollOptions,
@@ -157,7 +158,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
           this.isSpinnerVisible = isSpinnerVisible;
         });
 
-        this.assembliesFacade.assemblyHeaderMovedSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
+        this.assembliesFacade.assemblyMovedSuccess$.pipe(takeUntil(this.unsubscribe$)).subscribe(() => {
           this.reloadGrid();
         });
 
@@ -367,6 +368,6 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   }
 
   onRowMoved(e: RowMove) {
-    this.assembliesFacade.moveAssemblyHeader(e.itemToMove.id, e.lowerBoundKey, e.upperBoundKey);
+    this.assembliesFacade.moveAssembly(e.itemToMove.id, e.lowerBoundKey, e.upperBoundKey);
   }
 }

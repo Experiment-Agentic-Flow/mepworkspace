@@ -1,8 +1,5 @@
 import { Action } from '@ngrx/store';
-import { MEPAuditViewEstimateItemDto } from '../../models/dto/estimate-item';
-//TODO: Import should start with @hcworkspace/ecui/
-import { JsonPatch } from '@hcworkspace/ecui/utils-common';
-import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
+import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
 
 export enum EstimateItemsActionTypes {
   SelectEstimateItems = '[EstimateItems] Select Estimate Items',
@@ -43,7 +40,7 @@ export interface EstimateItemBatchDeleteRequest {
 
 export class SelectEstimateItem implements Action {
   readonly type = EstimateItemsActionTypes.SelectEstimateItem;
-  constructor(public payload: EstimateItem) { }
+  constructor(public payload: EstimateItemModel) { }
 }
 
 export type EstimateItemsAction = 

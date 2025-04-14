@@ -14,5 +14,11 @@ export class AnnotationLayersApiService implements AnnotationLayersApi {
 
   readonly activeLayerId = this.layersFacade.activeLayerId;
 
+  readonly isManageLayersVisible$ = this.layersFacade.isManageLayersVisible$;
+
   constructor(private layersFacade: LayersFacade) {}
+
+  toggleManageLayers() {
+    this.layersFacade.toggleManageLayerSlider(!this.layersFacade.isManageLayersVisible());
+  }
 }

@@ -2,11 +2,11 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
 import { OAuthModule } from 'angular-oauth2-oidc';
-import { MockCustomerService } from 'apps/analytics-portal/src/testing/mocks/mock-customer.service';
-import { MockLogService } from 'apps/analytics-portal/src/testing/mocks/mock-log.service';
-import { MockReportsService } from 'apps/analytics-portal/src/testing/mocks/mock-reports.service';
-import { MockStateService } from 'apps/analytics-portal/src/testing/mocks/mock-state.service';
-import { MockToastService } from 'apps/analytics-portal/src/testing/mocks/mock-toast-service';
+import { MockCustomerService } from '../../../testing/mocks/mock-customer.service';
+import { MockLogService } from '../../..//testing/mocks/mock-log.service';
+import { MockReportsService } from '../../../testing/mocks/mock-reports.service';
+import { MockStateService } from '../../../testing/mocks/mock-state.service';
+import { MockToastService } from '../../../testing/mocks/mock-toast-service';
 import { ForecastRequestModel } from '../../models/requests/forecast-request';
 import { CustomerService } from '../../services/customer.service';
 import { LogService } from '../../services/log.service';
@@ -47,7 +47,7 @@ describe('ForecastReportComponent', () => {
 
     it('should call InitReport() from setting updateForecastRequest', () => {
         expect(component).toBeTruthy();
-        spyOn(component, 'initReport');
+        jest.spyOn(component, 'initReport').mockImplementation(() => {});
 
         let testReq = new ForecastRequestModel();
         testReq.forecastValue = 'test';
@@ -61,7 +61,7 @@ describe('ForecastReportComponent', () => {
 
     it('should not call Report Service from InitReport()', () => {
         expect(component).toBeTruthy();
-        spyOn(component.reportService, 'getCommodityForecast');
+        jest.spyOn(component.reportService, 'getCommodityForecast').mockImplementation(() => {});
 
         let testReq = null;
 

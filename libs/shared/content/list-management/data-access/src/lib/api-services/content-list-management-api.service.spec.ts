@@ -3,10 +3,12 @@ import { of, take } from 'rxjs';
 import { ContentList } from '@hcworkspace/shared/content/list-management/model';
 import { ContentListManagementApiService } from './content-list-management-api.service';
 import { ContentListFacade } from '../+state/list/content-list.facade';
+import { ContextFacade } from '../+state/context/context.facade';
 
 describe('ContentListManagementApiService', () => {
   let service: ContentListManagementApiService;
   let contentListFacade: ContentListFacade;
+  let contextFacade: ContextFacade;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -19,11 +21,18 @@ describe('ContentListManagementApiService', () => {
             lists$: of([{ id: '1' } as ContentList] as ContentList[]),
           },
         },
+        {
+          provide: ContextFacade,
+          useValue: {
+            showOrderedContent: jest.fn(),
+          },
+        },
       ],
     });
 
     service = TestBed.inject(ContentListManagementApiService);
     contentListFacade = TestBed.inject(ContentListFacade);
+    contextFacade = TestBed.inject(ContextFacade);
   });
 
   it('should be created', () => {
@@ -36,5 +45,10 @@ describe('ContentListManagementApiService', () => {
 
   it('should have lists$ observable', () => {
     service.lists$.pipe(take(1)).subscribe((lists) => expect(lists).toEqual(contentListFacade.lists()));
+  });
+
+  it('should call showOrderedContent from context facade', () => {
+    service.showOrderedContent();
+    expect(contextFacade.showOrderedContent).toHaveBeenCalled();
   });
 });
