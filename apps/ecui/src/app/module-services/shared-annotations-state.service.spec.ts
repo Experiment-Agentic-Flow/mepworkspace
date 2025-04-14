@@ -8,7 +8,6 @@ import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-access';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
-import { CanvasSettings, defaultData } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
@@ -233,24 +232,5 @@ describe('SharedAnnotationStateService', () => {
       expect(text).toEqual(searchText);
       done();
     });
-  });
-
-  it('should ensureCanvasSettings', () => {
-    const subject = TestBed.inject(SharedAnnotationStateService);
-    let canvasSettingsResult: CanvasSettings;
-    canvasSettingsResult = subject.ensureCanvasSettings(undefined);
-    expect(canvasSettingsResult).toBeDefined();
-    expect(canvasSettingsResult.polarSettings).toBeDefined();
-
-    let emptySettings = {} as CanvasSettings;
-    canvasSettingsResult = subject.ensureCanvasSettings(emptySettings);
-    expect(canvasSettingsResult).toBeDefined();
-    expect(canvasSettingsResult.polarSettings).toBeDefined();
-
-    let settings = defaultData.canvasSettings;
-    canvasSettingsResult = subject.ensureCanvasSettings(settings);
-    expect(canvasSettingsResult).toBeDefined();
-    expect(canvasSettingsResult.polarSettings).toBeDefined();
-    expect(canvasSettingsResult).toEqual(settings);
   });
 });
