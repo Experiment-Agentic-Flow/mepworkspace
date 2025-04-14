@@ -184,10 +184,6 @@ export class ResultsPanelComponent extends ContentPanelBase<ISearchResultsPanelC
   };
 
   bindComponentOutputs(component: ISearchResultsPanelComponent) {
-    component.resultFiltersApplied.subscribe((filterCategories) => {
-      this.resultFilterFacade.resultFiltersApplied(filterCategories);
-    });
-
     component.pageChanged
       .pipe(
         takeUntil(this.componentSubscriptionActive),

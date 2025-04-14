@@ -80,7 +80,6 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   @Output() pageChanged: EventEmitter<PageChangeParams> = new EventEmitter();
   @Output() componentBusyChange: EventEmitter<boolean> = new EventEmitter();
   @Output() rowDblClicked: EventEmitter<void> = new EventEmitter();
-  @Output() resultFiltersApplied = new EventEmitter<Array<ResultFilterCategory>>();
 
   private results$ = new BehaviorSubject({ data: [], pageNumber: 0, totalCount: 0 });
   private gridDataSource: DataSource;

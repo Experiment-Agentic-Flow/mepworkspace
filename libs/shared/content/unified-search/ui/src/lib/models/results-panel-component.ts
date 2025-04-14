@@ -10,7 +10,6 @@ export class PageChangeParams {
 export interface ISearchResultsPanelComponent {
   config: ResultsComponentConfig;
   pageChanged?: EventEmitter<PageChangeParams>;
-  resultFiltersApplied: EventEmitter<Array<ResultFilterCategory>>;
   pageSize: number;
   paginationMode: 'client' | 'server';
   selectedItems: Array<{ id: string }>;
