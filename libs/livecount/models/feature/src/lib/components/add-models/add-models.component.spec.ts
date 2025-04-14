@@ -75,6 +75,7 @@ describe(AddModelsComponent.name, () => {
         MockComponent(DxPopupComponent),
         MockComponent(DxScrollViewComponent),
         MockComponent(SaveTemplateComponent),
+        MockComponent(DxPopupComponent),
       ],
       imports: [
         TranslocoTestingModule.forRoot({
@@ -84,7 +85,7 @@ describe(AddModelsComponent.name, () => {
             defaultLang: 'en',
           },
         }),
-        DxPopupModule,
+
       ],
       providers: [
         { provide: ModelsFacade, useValue: modelsFacade },

@@ -24,7 +24,6 @@ describe('AddTakeoffQuantityComponent', () => {
             defaultLang: 'en',
           },
         }),
-        DxScrollViewModule,
       ],
       providers: [provideMockStore()],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],

@@ -54,11 +54,11 @@ describe('SelectModelComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [
-        SelectModelComponent,
         MockComponent(ProjectFilesSelectorComponent),
         MockComponent(DxPopupComponent),
         MockComponent(DxScrollViewComponent),
         MockComponent(MepInfographicCompactComponent),
+        MockComponent(SelectModelComponent),
       ],
       imports: [
         TranslocoTestingModule.forRoot({
@@ -68,7 +68,6 @@ describe('SelectModelComponent', () => {
             defaultLang: 'en',
           },
         }),
-        DxPopupModule,
       ],
       providers: [
         { provide: ModelsFacade, useValue: modelsFacade },
