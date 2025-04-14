@@ -4,6 +4,7 @@ import { Component, Inject, Input, OnDestroy, OnInit, Signal, ViewChild } from '
 import { createDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import {
   createScrollOptions,
+  MepGridApi,
   MEPGridComponent,
   MEPGridOptions,
   RowMove,
@@ -67,6 +68,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
   assembliesLoaded$: Observable<boolean>;
   translationScope: ProviderScope;
   isReorderingEnabled: Signal<boolean>;
+  private mepGridApi: MepGridApi;
 
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @Input() dragAndDropGroup = 'none';
@@ -168,6 +170,10 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
       });
   }
 
+  onGridApiReady(gridApi) {
+    this.mepGridApi = gridApi;
+  }
+
   private reloadGrid() {
     this.assembliesFacade.loadAssemblies(this.selectedListId);
   }
@@ -240,6 +246,7 @@ export class AssembliesGridComponent implements OnDestroy, OnInit {
             assemblyCategory: this.assemblyCategory,
           };
           this.assembliesFacade.duplicateAssembly(createAssemblyRequest);
+          this.mepGridApi.deactivateReordering();
         },
         templateCssClass: 'theme-input-icon ticons ticons-content_copy action-icon',
       },
