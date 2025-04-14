@@ -45,7 +45,6 @@ describe('SelectModelItemTypesComponent', () => {
             defaultLang: 'en',
           },
         }),
-        DxPopupModule,
       ],
       providers: [
         { provide: QUANTITY_TAKEOFF_BASE_URI, useFactory: () => 'http://quantityTakeoff.service' },
