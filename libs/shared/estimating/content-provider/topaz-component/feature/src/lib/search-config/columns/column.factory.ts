@@ -38,10 +38,12 @@ export class ColumnFactory {
       }),
       createColumnOptions({
         dataField: 'installationType',
+        filterKey: 'installType',
+        allowFiltering: false,
       }),
       createColumnOptions({
         dataField: 'manufacturerName',
-        filterKey: 'manufacturerName',
+        filterKey: 'manufacturerName', //Required for custom filtering
         allowFiltering: this.newTopazResultsFilterEnabled(),
       }),
       createColumnOptions({
