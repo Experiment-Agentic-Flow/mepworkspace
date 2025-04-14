@@ -437,7 +437,7 @@ export class LengthTakeoffAnnotationToolHandler extends CanvasToolHandler {
         notify: args.notify,
         context: null,
         runEnded: true,
-        actionType: tool.addToGroupId ? ActionType.addToRun : ActionType.groupCreated,
+        actionType: tool.addToGroupId ? ActionType.addToRun : ActionType.createGroup,
       });
 
       this.resetToolState();

@@ -209,7 +209,7 @@ describe('ObjectEventsProcessor', () => {
             const args = { target: eventTarget };
 
             objectEventsProcessor.onObjectsModified(args);
-            expect(dataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget] as any[], { actionType: ActionType.modifiedAnnotations, notify: false });
+            expect(dataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget] as any[], { actionType: ActionType.modifyAnnotations, notify: false });
           });
         }
       );
@@ -225,7 +225,7 @@ describe('ObjectEventsProcessor', () => {
           const args = { target: eventTarget };
 
           objectEventsProcessor.onObjectsModified(args);
-          expect(dataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget], { actionType: ActionType.modifiedAnnotations, notify: true });
+          expect(dataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget], { actionType: ActionType.modifyAnnotations, notify: true });
         });
       });
 
@@ -246,7 +246,7 @@ describe('ObjectEventsProcessor', () => {
           const args = { target: eventTarget };
 
           objectEventsProcessor.onObjectsModified(args);
-          expect(dataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget.polygon], { actionType: ActionType.modifiedAnnotations, notify: false });
+          expect(dataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget.polygon], { actionType: ActionType.modifyAnnotations, notify: false });
         });
       });
 

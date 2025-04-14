@@ -185,7 +185,7 @@ export class PolygonAnnotationToolHandler extends CanvasToolHandler {
       unCount: false,
       notify,
       runEnded: true,
-      actionType: ActionType.groupCreated,
+      actionType: ActionType.createGroup,
     });
 
     this.resetToolState();

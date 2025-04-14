@@ -204,7 +204,7 @@ describe('ArrowLineTool', () => {
           unCount: false,
           notify: false,
           context: null,
-          actionType: ActionType.groupCreated
+          actionType: ActionType.createGroup
         });
         done();
       });
@@ -230,7 +230,7 @@ describe('ArrowLineTool', () => {
           unCount: false,
           notify: false,
           context: null,
-          actionType: ActionType.groupCreated
+          actionType: ActionType.createGroup
         });
         done();
       });

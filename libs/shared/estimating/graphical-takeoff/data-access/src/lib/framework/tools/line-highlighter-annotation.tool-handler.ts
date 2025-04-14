@@ -119,7 +119,7 @@ export class LineHighlighterAnnotationToolHandler extends CanvasToolHandler {
       isNew: true,
       unCount: false,
       notify: false,
-      actionType: ActionType.groupCreated,
+      actionType: ActionType.createGroup,
     });
 
     this.resetToolState();

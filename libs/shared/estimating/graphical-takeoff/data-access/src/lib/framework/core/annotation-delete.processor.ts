@@ -146,7 +146,7 @@ export class AnnotationDeleteProcessor {
         context: null,
         recalcOrdinal: true,
         takeoffIdsToDelete,
-        actionType: ActionType.deletePoint,
+        actionType: ActionType.deleteAnnotations,
       });
     } else {
       if (objects[0]?.takeoffId) {
@@ -159,7 +159,7 @@ export class AnnotationDeleteProcessor {
       objects[0].groupType === AnnotationGroupType.rectangularWorkspace ||
       objects[0].groupType === AnnotationGroupType.polygonWorkspace;
     if (isWorkspace) {
-      this.dataSerializer.updateAndSaveCollidingObjects(objects[0], ActionType.workspaceDelete);
+      this.dataSerializer.updateAndSaveCollidingObjects(objects[0], ActionType.deleteWorkspace);
     }
 
     this.annotationReverter.clearObjectsToRevert();
@@ -269,7 +269,7 @@ export class AnnotationDeleteProcessor {
       groupsToUpdate: [],
       groupIdsToDelete: [selectedGroup[0].groupId, selectedGroup[0].linkedView.linkedViewPartnerGroupId],
       takeoffIdsToDelete: [],
-      actionType: ActionType.linkedViewDelete,
+      actionType: ActionType.deleteLinkedView,
     });
 
     return true;

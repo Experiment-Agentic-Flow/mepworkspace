@@ -1781,7 +1781,7 @@ describe('CanvasManager', () => {
   describe('updateObjectDetailScale', () => {
     let groupObj1: { groupId: string; id: string; detailScale: {}; set: any; dirty: boolean };
     let groupObj2: { groupId: string; id: string; detailScale: {}; set: any; dirty: boolean };
-    const options = { isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.workspaceScaleChanged };
+    const options = { isNew: false, unCount: false, notify: true, context: null, actionType: ActionType.updateWorkspaceScale };
 
     beforeEach(() => {
       const canvasManager = TestBed.inject(CanvasManager);
@@ -2009,7 +2009,7 @@ describe('CanvasManager', () => {
             crudOperation: CrudOperation.save,
           },
         ],
-        { isNew: false, unCount: false, notify: false, actionType: ActionType.linkedViewUpdate }
+        { isNew: false, unCount: false, notify: false, actionType: ActionType.updateLinkedView }
       );
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
@@ -2069,7 +2069,7 @@ describe('CanvasManager', () => {
             crudOperation: CrudOperation.save,
           },
         ],
-        { isNew: false, unCount: false, notify: false, actionType: ActionType.linkedViewUpdate }
+        { isNew: false, unCount: false, notify: false, actionType: ActionType.updateLinkedView }
       );
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
       expect(canvasManager.bindObjectDecorations).toHaveBeenCalled();
@@ -2700,7 +2700,7 @@ describe('CanvasManager', () => {
         const canvasManager = TestBed.inject(CanvasManager);
         canvasManager.drawSearchResults(resultsToDraw);
 
-        const options = { isNew: true, actionType: ActionType.groupCreated };
+        const options = { isNew: true, actionType: ActionType.createGroup };
 
         expect(canvasStyleMapper.mapToCanvasProperties).toHaveBeenCalledWith(resultsToDraw.style);
 

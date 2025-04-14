@@ -1388,12 +1388,12 @@ describe('Annotations Reducer', () => {
         previousState,
         annotationsActions.saveAnnotationGroupsSuccess([
           {
-            actionType: ActionType.linkedViewDelete,
+            actionType: ActionType.deleteLinkedView,
             annotationGroup: { id: 'linkedView1-id', drawingId: 'drawing1-id' } as AnnotationGroup,
             crudOperation: CrudOperation.delete,
           },
           {
-            actionType: ActionType.linkedViewDelete,
+            actionType: ActionType.deleteLinkedView,
             annotationGroup: { id: 'linkedView2-id', drawingId: 'drawing1-id' } as AnnotationGroup,
             crudOperation: CrudOperation.delete,
           },
@@ -1419,12 +1419,12 @@ describe('Annotations Reducer', () => {
         previousState,
         annotationsActions.saveAnnotationGroupsSuccess([
           {
-            actionType: ActionType.linkedViewDelete,
+            actionType: ActionType.deleteLinkedView,
             annotationGroup: { id: 'linkedView1-id', drawingId: 'drawing1-id' } as AnnotationGroup,
             crudOperation: CrudOperation.delete,
           },
           {
-            actionType: ActionType.linkedViewDelete,
+            actionType: ActionType.deleteLinkedView,
             annotationGroup: { id: 'linkedView2-id', drawingId: 'drawing1-id' } as AnnotationGroup,
             crudOperation: CrudOperation.delete,
           },
@@ -1480,7 +1480,7 @@ describe('Annotations Reducer', () => {
         state,
         annotationsActions.saveAnnotationGroupsSuccess([
           {
-            actionType: ActionType.linkedViewDelete,
+            actionType: ActionType.deleteLinkedView,
             annotationGroup: {
               id: 'annotation-group-action-id',
               estimateLineItemId: 'estimate-line-item-id-1',
@@ -1508,7 +1508,7 @@ describe('Annotations Reducer', () => {
         state,
         annotationsActions.saveAnnotationGroupsSuccess([
           {
-            actionType: ActionType.linkedViewDelete,
+            actionType: ActionType.deleteLinkedView,
             annotationGroup: {
               id: 'annotation-group-state-id',
               estimateLineItemId: 'estimate-line-item-id-1',
@@ -1536,7 +1536,7 @@ describe('Annotations Reducer', () => {
         state,
         annotationsActions.saveAnnotationGroupsSuccess([
           {
-            actionType: ActionType.linkedViewDelete,
+            actionType: ActionType.deleteLinkedView,
             annotationGroup: {
               id: 'annotation-group-state-id',
               estimateLineItemId: 'estimate-line-item-id-1',
@@ -1782,7 +1782,7 @@ describe('Annotations Reducer', () => {
         state,
         annotationsActions.mergeSaveAnnotationGroupsSuccess([
           {
-            actionType: ActionType.linkedViewDelete,
+            actionType: ActionType.deleteLinkedView,
             annotationGroup: {
               id: 'annotation-group-action-id',
               estimateLineItemId: 'estimate-line-item-id-1',
@@ -1810,7 +1810,7 @@ describe('Annotations Reducer', () => {
         state,
         annotationsActions.mergeSaveAnnotationGroupsSuccess([
           {
-            actionType: ActionType.linkedViewDelete,
+            actionType: ActionType.deleteLinkedView,
             annotationGroup: {
               id: 'annotation-group-state-id',
               estimateLineItemId: 'estimate-line-item-id-1',
@@ -1838,7 +1838,7 @@ describe('Annotations Reducer', () => {
         state,
         annotationsActions.mergeSaveAnnotationGroupsSuccess([
           {
-            actionType: ActionType.linkedViewDelete,
+            actionType: ActionType.deleteLinkedView,
             annotationGroup: {
               id: 'annotation-group-state-id',
               estimateLineItemId: 'estimate-line-item-id-1',
@@ -2084,7 +2084,7 @@ describe('Annotations Reducer', () => {
         state,
         annotationsActions.splitSaveAnnotationGroupsSuccess([
           {
-            actionType: ActionType.linkedViewDelete,
+            actionType: ActionType.deleteLinkedView,
             annotationGroup: {
               id: 'annotation-group-action-id',
               estimateLineItemId: 'estimate-line-item-id-1',
@@ -2112,7 +2112,7 @@ describe('Annotations Reducer', () => {
         state,
         annotationsActions.splitSaveAnnotationGroupsSuccess([
           {
-            actionType: ActionType.linkedViewDelete,
+            actionType: ActionType.deleteLinkedView,
             annotationGroup: {
               id: 'annotation-group-state-id',
               estimateLineItemId: 'estimate-line-item-id-1',
@@ -2140,7 +2140,7 @@ describe('Annotations Reducer', () => {
         state,
         annotationsActions.splitSaveAnnotationGroupsSuccess([
           {
-            actionType: ActionType.linkedViewDelete,
+            actionType: ActionType.deleteLinkedView,
             annotationGroup: {
               id: 'annotation-group-state-id',
               estimateLineItemId: 'estimate-line-item-id-1',

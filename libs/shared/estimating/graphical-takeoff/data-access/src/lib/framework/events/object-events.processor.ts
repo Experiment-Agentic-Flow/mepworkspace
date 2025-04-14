@@ -59,7 +59,7 @@ export class ObjectEventsProcessor {
       unCount: false,
       notify: true,
       context: null,
-      actionType: ActionType.groupCreated,
+      actionType: ActionType.createGroup,
     });
     ActiveCanvas.canvas.remove(ActiveCanvas.rectangleAreaText);
     ActiveCanvas.canvas.remove(ActiveCanvas.rectangleLengthText);
@@ -88,7 +88,7 @@ export class ObjectEventsProcessor {
 
       this.dataSerializer.saveObjects([...objectsToSave], {
         notify: this.notifyToEstimating,
-        actionType: ActionType.modifiedAnnotations,
+        actionType: ActionType.modifyAnnotations,
       });
     }
 

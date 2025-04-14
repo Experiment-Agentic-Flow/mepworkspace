@@ -180,7 +180,7 @@ describe('FreehandHighlighterAnnotationToolHandler', () => {
         unCount: false,
         notify: false,
         context: null,
-        actionType: ActionType.groupCreated
+        actionType: ActionType.createGroup
       });
       expect(dataSerializer.saveObjects).toHaveBeenCalledBefore(
         ActiveCanvas.foregroundCanvas.requestRenderAll as jest.Mock

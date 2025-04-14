@@ -877,7 +877,7 @@ describe('AnnotationDeleteProcessor', () => {
         annotationDeleteProcessor.deleteObjects([objectToDelete]);
 
         expect(annotationsApi.handleGroupDeletion).toHaveBeenCalled();
-        expect(dataSerializer.updateAndSaveCollidingObjects).toHaveBeenCalledWith(expect.anything(), ActionType.workspaceDelete);
+        expect(dataSerializer.updateAndSaveCollidingObjects).toHaveBeenCalledWith(expect.anything(), ActionType.deleteWorkspace);
       });
 
       it('should NOT update the objects inside annotation if annotation is NOT workspace', () => {
@@ -908,7 +908,7 @@ describe('AnnotationDeleteProcessor', () => {
         groupsToUpdate: [],
         groupIdsToDelete: [linkedViewObject.groupId, linkedViewObject.linkedView.linkedViewPartnerGroupId],
         takeoffIdsToDelete: [],
-        actionType: ActionType.linkedViewDelete,
+        actionType: ActionType.deleteLinkedView,
       };
 
       annotationDeleteProcessor.deleteLinkedView([linkedViewObject]);
@@ -943,7 +943,7 @@ describe('AnnotationDeleteProcessor', () => {
         groupsToUpdate: [],
         groupIdsToDelete: [linkedViewObject.groupId, linkedViewObject.linkedView.linkedViewPartnerGroupId],
         takeoffIdsToDelete: [],
-        actionType: ActionType.linkedViewDelete,
+        actionType: ActionType.deleteLinkedView,
       };
 
       annotationDeleteProcessor.deleteLinkedView([linkedViewObject]);
@@ -979,7 +979,7 @@ describe('AnnotationDeleteProcessor', () => {
         groupsToUpdate: [],
         groupIdsToDelete: [linkedViewObject.groupId, linkedViewObject.linkedView.linkedViewPartnerGroupId],
         takeoffIdsToDelete: [],
-        actionType: ActionType.linkedViewDelete,
+        actionType: ActionType.deleteLinkedView,
       };
 
       annotationDeleteProcessor.deleteLinkedView([linkedViewObject]);
