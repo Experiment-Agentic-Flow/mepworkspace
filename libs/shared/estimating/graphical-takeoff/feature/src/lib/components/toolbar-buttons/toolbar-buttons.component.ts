@@ -22,9 +22,16 @@ export interface ToolbarButtonData {
   }>;
 
   /**
+   * Represents the value for a `data-test-id` HTML attribute.
    * This can be used by E2E tests to identify this button in the DOM.
    */
   dataTestId: string;
+
+  /**
+   * Represents the value for a `data-product-id` HTML attribute.
+   * This can be used by product teams to track usage of this button with tools like Gainsight.
+   */
+  dataProductId: string;
 
   keyboardShortcut?: {
     /**
@@ -39,7 +46,7 @@ export interface ToolbarButtonData {
   selector: 'mep-toolbar-buttons',
   templateUrl: './toolbar-buttons.component.html',
   styleUrl: './toolbar-buttons.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class ToolbarButtonsComponent {
   readonly dataSource = input<ToolbarButtonData[]>([]);
