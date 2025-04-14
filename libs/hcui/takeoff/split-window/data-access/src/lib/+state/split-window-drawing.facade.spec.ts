@@ -15,6 +15,7 @@ import * as SplitWindowDrawingActions from './split-window-drawing.actions';
 import { SplitWindowDrawingFacade } from './split-window-drawing.facade';
 import { WindowDrawingPartialState, initialState } from './split-window-drawing.reducer';
 import { windowDrawingQuery } from './split-window-drawing.selector';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 describe('WindowDrawingFacade', () => {
   let facade: SplitWindowDrawingFacade;
@@ -415,7 +416,7 @@ describe('WindowDrawingFacade', () => {
     [true, false].forEach((testCase) => {
       it('should dispatch SplitWindowDrawingActions.setIsWindowDrawingLoaded with correct data when called', () => {
         const storeMock = TestBed.inject(Store);
-        storeMock.dispatch = jest.fn(() => 'dispatch');
+        storeMock.dispatch = jest.fn();
         const subject = TestBed.inject(SplitWindowDrawingFacade);
 
         subject.setIsWindowDrawingLoaded(testCase);
@@ -429,7 +430,7 @@ describe('WindowDrawingFacade', () => {
 
   it('selectAnnotationByEstimateLineItemId should dispatch an action to select the annotations corresponding to the selected audit trail item id', () => {
     const storeMock = TestBed.inject(Store);
-    storeMock.dispatch = jest.fn(() => 'dispatch');
+    storeMock.dispatch = jest.fn();
     const subject = TestBed.inject(SplitWindowDrawingFacade);
     const selectedLineItemId = 'id';
 
@@ -444,7 +445,7 @@ describe('WindowDrawingFacade', () => {
     [true, false].forEach((testCase) => {
       it('should dispatch EstimateTakeoffActions.setIsWindowDrawingDisabled with correct data when called', () => {
         const storeMock = TestBed.inject(Store);
-        storeMock.dispatch = jest.fn(() => 'dispatch');
+        storeMock.dispatch = jest.fn();
         const subject = TestBed.inject(SplitWindowDrawingFacade);
 
         subject.setIsWindowDrawingDisabled(testCase);
@@ -472,5 +473,26 @@ describe('WindowDrawingFacade', () => {
         isWindowDrawingLoaded: testCase,
       });
     });
+  });
+
+  it('updateTakeoffByScaleChange should dispatch SplitWindowActions.updateTakeoffByScaleChange', () => {
+    const storeMock = TestBed.inject(Store);
+    storeMock.dispatch = jest.fn();
+    const subject = TestBed.inject(SplitWindowDrawingFacade);
+    const scaleInfo = {
+      scale: { id: 'scaleId' } as Scale,
+      drawingId: 'drawingId',
+      scaleMultiplier: 1.4,
+    };
+
+    subject.updateTakeoffByScaleChange(scaleInfo.scale, scaleInfo.drawingId, scaleInfo.scaleMultiplier);
+
+    expect(storeMock.dispatch).toHaveBeenCalledWith(
+      SplitWindowDrawingActions.updateTakeoffByScaleChange({
+        scale: scaleInfo.scale,
+        drawingId: scaleInfo.drawingId,
+        scaleMultiplier: scaleInfo.scaleMultiplier,
+      })
+    );
   });
 });

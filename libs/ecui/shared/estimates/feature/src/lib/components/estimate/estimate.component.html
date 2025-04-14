@@ -421,7 +421,8 @@
     <twineworkspace-wbs
       [wbsHierarchyId]="editingWbsInEstimateWbsHierarchyId"
       [wbsCreateCaller]="wbsCreateCaller"
-      [estimateDataAccess]="estimateDataAccess"
+      [queryWbsItemsInUse]="queryWbsItemsInUse"
+      [breadcrumbRootName]="estimate.name"
       (close)="onCloseWbsItemsTable($event)"
       >
       Loading WBS...

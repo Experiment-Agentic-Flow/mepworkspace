@@ -1,5 +1,5 @@
 import { Component, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
-import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
+import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
 import { UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 import { BaseModalData, BsSimpleModalComponent, TitleBarService } from '@hcworkspace/ecui/ui-common';
 import { RepositoryByKey } from '@hcworkspace/ecui/utils-common';
@@ -12,6 +12,7 @@ import { Message, MultiWindowService } from 'ngx-multi-window';
 import { Subject } from 'rxjs';
 import { filter, take, takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 
 @Component({
   selector: 'mep-ecui-graphical-takeoff',
@@ -27,8 +28,11 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   @ViewChild('annotationCantLinkModal') annotationCantLinkModal: BsSimpleModalComponent;
   @ViewChild('noAddedItemVisible') noAddedItemVisible: BsSimpleModalComponent;
-  @Input() unitByCodeRepository = new RepositoryByKey<UnitWithCode>('code');
-  @Input() selectedEstimateItem: EstimateItem;
+
+  // NOTE: No Inputs/Outputs - this component is invoked by the router
+
+  unitByCodeRepository = new RepositoryByKey<UnitWithCode>('code');
+  selectedEstimateItem: EstimateItemModel;
 
   constructor(
     private annotationsApi: AnnotationsApi,
@@ -37,7 +41,8 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
     private stateService: StateService,
     private titleBarService: TitleBarService,
     private translation: TranslocoService,
-    public readonly unitRepository: UnitRepository
+    public readonly unitRepository: UnitRepository,
+    private drawingsApi: DrawingsApi,
   ) {
     this.stateService.selectedEstimate$
       .pipe(
@@ -62,6 +67,15 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
       .subscribe((data) => {
         this.annotationsApi.persistGroups(data);
       });
+
+    this.drawingsApi.scaleChangeRequested$
+      .pipe(
+        filter((scaleChange) => !!scaleChange),
+        takeUntil(this.unsubscribe)
+      )
+      .subscribe(({ changeScaleRequest: { scale, drawing, scaleMultiplier } }) => {
+        this.drawingsApi.setScaleOnDrawing(scale, drawing, scaleMultiplier);
+      });
   }
 
   ngOnInit(): void {
@@ -72,7 +86,7 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
         this.unitByCodeRepository = this.unitRepository.getRepositoryByKey();
       });
 
-    this.stateService.selectedEstimateItem$.pipe(takeUntil(this.unsubscribe)).subscribe((selectedEstimateItem) => {
+    this.stateService.selectedEstimateItem$.pipe(takeUntil(this.unsubscribe)).subscribe((selectedEstimateItem: EstimateItemModel) => {
       if (selectedEstimateItem) {
         this.selectedEstimateItem = selectedEstimateItem;
       }
@@ -83,7 +97,10 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
         return;
       }
 
-      this.sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds([this.selectedEstimateItem.takeoffId], true);
+      this.sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds({
+        takeoffIds: [this.selectedEstimateItem.takeoffId],
+        isExternal: true,
+      });
     });
 
     this.multiWindowService
@@ -96,29 +113,15 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
 
   multiWindowServiceMessageHandler(value: Message) {
     if (value.event === 'estimateItemSelected') {
-      const estimateDto = value.data as { estimateId: string; childItems: { estimateId: string }[] };
-      this.selectedEstimateItem = this.getEstimateItemFromDto(estimateDto);
+      this.selectedEstimateItem = value.data as EstimateItemModel;
       this.stateService.selectEstimateItem(this.selectedEstimateItem);
-      this.sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds([this.selectedEstimateItem.takeoffId], true);
+      this.sharedGraphicalTakeoffApi.selectAnnotationsByTakeoffIds({
+        takeoffIds: [this.selectedEstimateItem.takeoffId],
+        isExternal: true,
+      });
     } else if (value.event === 'estimateItemAddedNotVisible') {
       this.showNoAddedItemVisibleModal(this.noAddedItemVisible);
     }
-  }
-
-  getEstimateItemFromDto(estimateItemDto: { estimateId: string; childItems: { estimateId: string }[] }): EstimateItem {
-    const estimateItem = new EstimateItem(estimateItemDto.estimateId, '');
-    estimateItem.fromDto(estimateItemDto);
-
-    if (estimateItemDto.childItems && Array.isArray(estimateItemDto.childItems)) {
-      estimateItem.childItems = [];
-      estimateItemDto.childItems.forEach((child) => {
-        const childEstimateItem = new EstimateItem(child.estimateId, '');
-        childEstimateItem.fromDto(child);
-        estimateItem.childItems.push(childEstimateItem);
-      });
-    }
-
-    return estimateItem;
   }
 
   onToggleSpinner(value: boolean) {
@@ -132,20 +135,23 @@ export class EcuiGraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.titleBarService.clear();
   }
 
-  isInvalidLink(isInvalid: boolean) {
-    if (isInvalid) {
-      this.showAnnotationCantLinkModal(this.annotationCantLinkModal);
+  isInvalidLink(result: { value: number, unit: string, annotationUnitTypeName: string }) {
+    if (result.value == undefined) {
+      this.showAnnotationCantLinkModal(this.annotationCantLinkModal, result.unit, result.annotationUnitTypeName);
     }
   }
 
-  showAnnotationCantLinkModal(modal: BsSimpleModalComponent) {
+  showAnnotationCantLinkModal(modal: BsSimpleModalComponent, unit: string, annotationUnitTypeName: string) {
     if (modal) {
       const data = new BaseModalData();
       data.modalClass = 'modal-lg';
       data.width = '560px';
 
       data.title = this.translation.translate('canvasSidePanel.cantLinkAnnotationTitle');
-      data.paragraphs = [this.translation.translate('canvasSidePanel.cantLinkAnnotationDescription')];
+      if (unit && annotationUnitTypeName)
+        data.paragraphs = [this.translation.translate('canvasSidePanel.cantLinkAnnotationDescriptionUnitMismatch', {unit: unit, annotationUnitTypeName:  annotationUnitTypeName})];
+      else
+        data.paragraphs = [this.translation.translate('canvasSidePanel.cantLinkAnnotationDescription')];
 
       data.okText = this.translation.translate('ok');
 

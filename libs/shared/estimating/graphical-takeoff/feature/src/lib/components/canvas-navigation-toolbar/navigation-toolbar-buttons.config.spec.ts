@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { ApplicationRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
@@ -8,7 +8,7 @@ import { View } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { LeftNavigationType, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { LeftCanvasPanelType, MODES } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoService } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
@@ -45,7 +45,7 @@ describe('NavigationToolbarButtonsConfig', () => {
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       canvasMode: signal(MODES.select),
-      leftNavigationContext: signal({ type: LeftNavigationType.None }),
+      leftCanvasPanelContext: signal({ type: LeftCanvasPanelType.None }),
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
@@ -88,7 +88,7 @@ describe('NavigationToolbarButtonsConfig', () => {
       expect(await firstValueFrom(select.isActive$)).toBe(true);
 
       canvasMode.set(MODES.pan);
-      await Promise.resolve();
+      await TestBed.inject(ApplicationRef).whenStable();
 
       expect(await firstValueFrom(select.isActive$)).toBe(false);
     });
@@ -127,7 +127,7 @@ describe('NavigationToolbarButtonsConfig', () => {
       expect(await firstValueFrom(pan.isActive$)).toBe(true);
 
       canvasMode.set(MODES.select);
-      await Promise.resolve();
+      await TestBed.inject(ApplicationRef).whenStable();
 
       expect(await firstValueFrom(pan.isActive$)).toBe(false);
     });
@@ -355,8 +355,8 @@ describe('NavigationToolbarButtonsConfig', () => {
     it('should toggle left navigation to drawings panel', () => {
       const { drawingsPanel } = config();
       drawingsPanel.onClick();
-      expect(sharedGraphicalTakeoffFacade.toggleLeftNavigation).toHaveBeenCalledWith({
-        type: LeftNavigationType.Drawings,
+      expect(sharedGraphicalTakeoffFacade.toggleLeftCanvasPanel).toHaveBeenCalledWith({
+        type: LeftCanvasPanelType.Drawings,
       });
     });
 
@@ -373,16 +373,16 @@ describe('NavigationToolbarButtonsConfig', () => {
       expect(await firstValueFrom(drawingsPanel.isDisabled$)).toEqual(true);
     });
 
-    it(`should be active when left navigation context is ${LeftNavigationType.Drawings}`, async () => {
-      const leftNavigationContext = signal({ type: LeftNavigationType.Drawings });
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'leftNavigationContext').mockImplementation(leftNavigationContext);
+    it(`should be active when left navigation context is ${LeftCanvasPanelType.Drawings}`, async () => {
+      const leftCanvasPanelContext = signal({ type: LeftCanvasPanelType.Drawings });
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'leftCanvasPanelContext').mockImplementation(leftCanvasPanelContext);
 
       const { drawingsPanel } = config();
 
       expect(await firstValueFrom(drawingsPanel.isActive$)).toBe(true);
 
-      leftNavigationContext.set({ type: LeftNavigationType.None });
-      await Promise.resolve();
+      leftCanvasPanelContext.set({ type: LeftCanvasPanelType.None });
+      await TestBed.inject(ApplicationRef).whenStable();
       expect(await firstValueFrom(drawingsPanel.isActive$)).toEqual(false);
     });
   });
@@ -391,8 +391,8 @@ describe('NavigationToolbarButtonsConfig', () => {
     it('should toggle left navigation to annotation filters panel', () => {
       const { annotationFiltersPanel } = config();
       annotationFiltersPanel.onClick();
-      expect(sharedGraphicalTakeoffFacade.toggleLeftNavigation).toHaveBeenCalledWith({
-        type: LeftNavigationType.AnnotationFilters,
+      expect(sharedGraphicalTakeoffFacade.toggleLeftCanvasPanel).toHaveBeenCalledWith({
+        type: LeftCanvasPanelType.AnnotationFilters,
       });
     });
 
@@ -409,16 +409,16 @@ describe('NavigationToolbarButtonsConfig', () => {
       expect(await firstValueFrom(annotationFiltersPanel.isDisabled$)).toEqual(true);
     });
 
-    it(`should be active when left navigation context is ${LeftNavigationType.AnnotationFilters}`, async () => {
-      const leftNavigationContext = signal({ type: LeftNavigationType.AnnotationFilters });
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'leftNavigationContext').mockImplementation(leftNavigationContext);
+    it(`should be active when left navigation context is ${LeftCanvasPanelType.AnnotationFilters}`, async () => {
+      const leftCanvasPanelContext = signal({ type: LeftCanvasPanelType.AnnotationFilters });
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'leftCanvasPanelContext').mockImplementation(leftCanvasPanelContext);
 
       const { annotationFiltersPanel } = config();
 
       expect(await firstValueFrom(annotationFiltersPanel.isActive$)).toBe(true);
 
-      leftNavigationContext.set({ type: LeftNavigationType.None });
-      await Promise.resolve();
+      leftCanvasPanelContext.set({ type: LeftCanvasPanelType.None });
+      await TestBed.inject(ApplicationRef).whenStable();
       expect(await firstValueFrom(annotationFiltersPanel.isActive$)).toEqual(false);
     });
   });
@@ -427,8 +427,8 @@ describe('NavigationToolbarButtonsConfig', () => {
     it('should toggle left navigation to views panel', () => {
       const { viewsPanel } = config();
       viewsPanel.onClick();
-      expect(sharedGraphicalTakeoffFacade.toggleLeftNavigation).toHaveBeenCalledWith({
-        type: LeftNavigationType.Views,
+      expect(sharedGraphicalTakeoffFacade.toggleLeftCanvasPanel).toHaveBeenCalledWith({
+        type: LeftCanvasPanelType.Views,
       });
     });
 
@@ -445,16 +445,16 @@ describe('NavigationToolbarButtonsConfig', () => {
       expect(await firstValueFrom(viewsPanel.isDisabled$)).toEqual(true);
     });
 
-    it(`should be active when left navigation context is ${LeftNavigationType.Views}`, async () => {
-      const leftNavigationContext = signal({ type: LeftNavigationType.Views });
-      jest.spyOn(sharedGraphicalTakeoffFacade, 'leftNavigationContext').mockImplementation(leftNavigationContext);
+    it(`should be active when left navigation context is ${LeftCanvasPanelType.Views}`, async () => {
+      const leftCanvasPanelContext = signal({ type: LeftCanvasPanelType.Views });
+      jest.spyOn(sharedGraphicalTakeoffFacade, 'leftCanvasPanelContext').mockImplementation(leftCanvasPanelContext);
 
       const { viewsPanel } = config();
 
       expect(await firstValueFrom(viewsPanel.isActive$)).toBe(true);
 
-      leftNavigationContext.set({ type: LeftNavigationType.None });
-      await Promise.resolve();
+      leftCanvasPanelContext.set({ type: LeftCanvasPanelType.None });
+      await TestBed.inject(ApplicationRef).whenStable();
       expect(await firstValueFrom(viewsPanel.isActive$)).toEqual(false);
     });
   });

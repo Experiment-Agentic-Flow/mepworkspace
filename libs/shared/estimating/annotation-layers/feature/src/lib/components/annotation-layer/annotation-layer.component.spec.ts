@@ -68,16 +68,6 @@ describe('AnnotationLayerComponent', () => {
     expect(facadeSpy).toHaveBeenCalledWith(true);
   });
 
-  it('should call toggleManageLayerSlider with false on onManageLayerClosed()', () => {
-    const layersFacade = TestBed.inject(LayersFacade);
-    const facadeSpy = jest.spyOn(layersFacade, 'toggleManageLayerSlider');
-
-    component.onManageLayerClosed();
-    fixture.detectChanges();
-
-    expect(facadeSpy).toHaveBeenCalledWith(false);
-  });
-
   describe('onSelectedAnnotationLayerChanged', () => {
     it('should call onSelectedAnnotationLayerChanged', () => {
       const stateService = TestBed.inject(StateService);

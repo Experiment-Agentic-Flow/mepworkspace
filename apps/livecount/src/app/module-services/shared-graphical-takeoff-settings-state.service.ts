@@ -6,9 +6,7 @@ import { SymbolPoint } from '@hcworkspace/shared/estimating/symbol-points/model'
 import { SharedUserSettingsFacade } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { combineLatest, Observable } from 'rxjs';
 import { filter, map } from 'rxjs/operators';
-import { environment } from '../../environments/environment';
 import { SharedUserSettingsDataAccessStateService } from './shared-user-settings-data-access-state.service';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable({
   providedIn: 'root',
@@ -16,18 +14,15 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 export class SharedGraphicalTakeoffSettingsStateService extends StateService {
   allSymbolPoints$: Observable<SymbolPoint[]>;
   selectedSymbolPointIds$: Observable<string[]>;
-  enableAddersElevationFeature$: Observable<boolean>;
   defaultKeyboardShortcuts$: Observable<KeyboardShortcuts>;
   userSettings$: Observable<any>;
 
   constructor(
     private symbolPointsFacade: SymbolPointsFacade,
-    private featureFlagsApi: FeatureFlagsApi,
     private sharedUserSettingsDataAccessStateService: SharedUserSettingsDataAccessStateService,
     private sharedUserSettingsFacade: SharedUserSettingsFacade
   ) {
     super();
-    const environmentFeatures = environment.features;
 
     this.userSettings$ = combineLatest([
       this.sharedUserSettingsFacade.userSettings$,
@@ -87,9 +82,6 @@ export class SharedGraphicalTakeoffSettingsStateService extends StateService {
 
     this.allSymbolPoints$ = this.symbolPointsFacade.allSymbolPoints$;
     this.selectedSymbolPointIds$ = this.symbolPointsFacade.allSelectedSymbolPointIds$;
-    this.enableAddersElevationFeature$ = this.featureFlagsApi.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation)
-    );
     this.defaultKeyboardShortcuts$ = this.sharedUserSettingsDataAccessStateService.defaultKeyboardShortcuts$;
   }
   public saveUserSettings(settings) {

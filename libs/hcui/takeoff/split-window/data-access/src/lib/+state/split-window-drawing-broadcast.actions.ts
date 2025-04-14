@@ -5,6 +5,7 @@ import {
   AnnotationGroupSaveObject,
   AnnotationGroupType,
 } from '@hcworkspace/shared/estimating/annotations/model';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { createAction, props } from '@ngrx/store';
 
 export const broadcastCombineWindowDrawing = createAction('[Split Window Drawing Broadcast] Combine Window Drawing');
@@ -169,6 +170,16 @@ export const broadcastDeleteTakeoffSuccess = createAction(
   props<{ annotationGroupIdList: string[] }>()
 );
 
+export const broadcastDeleteAnnotationGroupsByItemIdsFromTypicalSuccess = createAction(
+  '[Split Window Drawing Broadcast] Delete Annotation Groups By Item Ids From Typical Success',
+  (deletedLineItemIdsWithLinkedAnnotations: string[]) => ({ deletedLineItemIdsWithLinkedAnnotations })
+);
+
+export const broadcastUpdateTakeoffByScaleChange = createAction(
+  '[Split Window Drawing Broadcast] Update Takeoff By Scale Change',
+  props<{ scale: Scale; drawingId: string; scaleMultiplier: number }>()
+);
+
 export const SplitWindowBroadcastActions = {
   broadcastCombineWindowDrawing,
   broadcastLinkAnnotation,
@@ -203,4 +214,6 @@ export const SplitWindowBroadcastActions = {
   broadcastUnlinkLineItemAnnotationSuccess,
   broadcastLinkLineItemAnnotationSuccess,
   broadcastDeleteTakeoffSuccess,
+  broadcastDeleteAnnotationGroupsByItemIdsFromTypicalSuccess,
+  broadcastUpdateTakeoffByScaleChange,
 };

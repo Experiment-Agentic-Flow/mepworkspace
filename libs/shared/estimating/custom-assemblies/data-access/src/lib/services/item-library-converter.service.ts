@@ -36,7 +36,7 @@ export class ItemLibraryConverterService {
           ? CalculationBaseType.Length
           : CalculationBaseType.Count, // The measureType from CustomLibrary is always in lowercase
       //Used to display the proper icon in the grid
-      measureType: itemData0.itemProps.measureType?.toLowerCase() === MeasureType.Length.toLowerCase() ? MeasureType.Length : MeasureType.Count, 
+      measureType: itemData0.itemProps.measureType?.toLowerCase() === MeasureType.Length.toLowerCase() ? MeasureType.Length : MeasureType.Count,
       quantity: 1,
       frequency: 1,
       itemDescription: itemData0.description,
@@ -46,7 +46,7 @@ export class ItemLibraryConverterService {
       priceUnit: priceUnit,
       laborUnit: laborUnit,
       catalogNumber: itemData0.itemProps.catalogNumber,
-      manufacturerName: itemData0.itemProps.manufacturerName,
+      manufacturerName: itemData0.itemProps.manufacturer,
       installationType: null,
       color: null,
       material: itemData0.itemProps.material,

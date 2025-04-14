@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { ApplicationRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { LinePatternType } from '@hcworkspace/shared/estimating/annotation-styles/model';
 import {
@@ -24,6 +24,7 @@ import { getDefaultScale, Scale, ScaleType } from '@hcworkspace/shared/estimatin
 import { LinkedViewStep } from '@hcworkspace/shared/estimating/drawing-views/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   CanvasTool,
   CanvasToolSource,
@@ -413,7 +414,7 @@ describe('CanvasManager', () => {
 
       const canvasManager = TestBed.inject(CanvasManager);
 
-      await Promise.resolve();
+      await TestBed.inject(ApplicationRef).whenStable();
 
       expect(ActiveCanvas.setPosition).toHaveBeenCalledWith({ x: 350, y: 200, scale: 5 });
     });
@@ -424,11 +425,11 @@ describe('CanvasManager', () => {
 
       TestBed.inject(CanvasManager);
 
-      await Promise.resolve(); // effect is executed after microtask
+      await TestBed.inject(ApplicationRef).whenStable(); // effect is executed after microtask
       expect(utilities.clearSelection).not.toHaveBeenCalled();
 
       canvasTool.set({ name: AnnotationGroupType.lengthTakeoff });
-      await Promise.resolve();
+      await TestBed.inject(ApplicationRef).whenStable();
       expect(utilities.clearSelection).toHaveBeenCalled();
     });
 
@@ -438,11 +439,11 @@ describe('CanvasManager', () => {
 
       TestBed.inject(CanvasManager);
 
-      await Promise.resolve(); // effect is executed after microtask
+      await TestBed.inject(ApplicationRef).whenStable(); // effect is executed after microtask
       expect(utilities.setAllObjectsSelectionBehavior).toHaveBeenCalledTimes(1);
 
       canvasTool.set({ name: AnnotationGroupType.note });
-      await Promise.resolve();
+      await TestBed.inject(ApplicationRef).whenStable();
       expect(utilities.setAllObjectsSelectionBehavior).toHaveBeenCalledTimes(2);
     });
 
@@ -451,7 +452,7 @@ describe('CanvasManager', () => {
 
       TestBed.inject(CanvasManager);
 
-      await Promise.resolve(); // effect is executed after microtask
+      await TestBed.inject(ApplicationRef).whenStable(); // effect is executed after microtask
       expect(PolarUtils.polarMode).toEqual(false);
     });
 
@@ -460,7 +461,7 @@ describe('CanvasManager', () => {
 
       TestBed.inject(CanvasManager);
 
-      await Promise.resolve(); // effect is executed after microtask
+      await TestBed.inject(ApplicationRef).whenStable(); // effect is executed after microtask
       expect(Config.showPointText).toEqual(false);
     });
 
@@ -473,7 +474,7 @@ describe('CanvasManager', () => {
 
       TestBed.inject(CanvasManager);
 
-      await Promise.resolve(); // effect is executed after microtask
+      await TestBed.inject(ApplicationRef).whenStable(); // effect is executed after microtask
       expect(decoration.bindObjectDecorations).toHaveBeenCalledWith(objects, scale);
       expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
     });
@@ -2790,6 +2791,53 @@ describe('CanvasManager', () => {
           expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(fabricCircle);
         });
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+      });
+
+      it('should draw search results for the given matches and add takeoffIds to the annotation groups', () => {
+        jest
+          .spyOn(sharedGraphicalTakeoffFacade, 'takeoffInProgress')
+          .mockImplementation(() => ({ takeoffId: 'takeoffId' }) as TakeoffInProgress);
+        const canvasManager = TestBed.inject(CanvasManager);
+        jest.spyOn(canvasManager, 'cancelRun');
+
+        canvasManager.drawSearchResults(resultsToDraw);
+
+        expect(canvasStyleMapper.mapToCanvasProperties).toHaveBeenCalledWith(resultsToDraw.style);
+
+        resultsToDraw.matches.forEach((result) => {
+          const options = {
+            baseFill: 'red',
+            baseStroke: 'blue',
+            strokeWidth: 1,
+            baseVertexStroke: 'green',
+            highlighterColor: 'yellow',
+            highlighterWidth: 2,
+            linePattern: { name: 'Dash Dot', strokeDashArray: [10, 3, 3, 3] },
+            styleId: '1',
+            takeoffId: 'takeoffId',
+            circleStyle: 'arrow',
+            radius: 3,
+            transparency: 0.5,
+            pointText: 'text1',
+            opacity: 1,
+            symbolPointId: 'id1',
+            searchId: resultsToDraw.searchId,
+            groupId: resultsToDraw.searchId,
+            groupType: AnnotationGroupType.autoCountTakeoff,
+            ordinal: 4,
+            version: 1,
+            left: coords.x,
+            top: coords.y,
+            layerId: resultsToDraw.layerId,
+            sourceName: 'recepticle',
+            customDescription: resultsToDraw.annotationDescription,
+          };
+
+          expect(objectFactory.buildCircle as jest.Mock).toHaveBeenCalledWith(options, coords.x, coords.y);
+          expect(ActiveCanvas.canvas.add).toHaveBeenCalledWith(fabricCircle);
+        });
+        expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffFacade.takeoffInProgress).toHaveBeenCalled();
       });
     });
 

@@ -16,12 +16,12 @@ import {
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
 import { LaborHelperService } from '@hcworkspace/shared/estimating/content-provider/item-library/feature';
 import { WORKBENCH_ASSEMBLIES_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/workbench-assemblies/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoService } from '@ngneat/transloco';
 import { Observable, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
 
 @Injectable({ providedIn: 'root' })
 export class WorkbenchAssembliesContentProvider implements ContentProvider {
@@ -31,11 +31,11 @@ export class WorkbenchAssembliesContentProvider implements ContentProvider {
   constructor(
     private assemblyLibrarySearchService: AssemblyLibrarySearchService,
     private translocoService: TranslocoService,
-    private stateService: StateService,
+    private estimatesApi: EstimatesApi,
     private toastService: MepToastService,
     private laborHelperService: LaborHelperService
   ) {
-    this.stateService.laborUnits$.pipe(takeUntilDestroyed()).subscribe((laborUnits) => {
+    this.estimatesApi.laborUnits$.pipe(takeUntilDestroyed()).subscribe((laborUnits) => {
       this.laborUnits = laborUnits;
     });
   }

@@ -8,11 +8,10 @@ import { map } from 'rxjs/operators';
   templateUrl: './auto-rename-snapshot-selection-panel.component.html',
   styleUrls: ['./auto-rename-snapshot-selection-panel.component.scss'],
   providers: [AutoRenameSnapshotSelectionPanelFacade],
-  standalone: false
+  standalone: false,
 })
 export class AutoRenameSnapshotSelectionPanelComponent {
   drawingNameSnapshotImageUrl$: Observable<string>;
-  isOpen$: Observable<boolean>;
   isDrawingNameSnapshotAreaSelected$: Observable<boolean>;
   isSheetNumberSnapshotAreaSelected$: Observable<boolean>;
   sheetNumberSnapshotImageUrl$: Observable<string>;
@@ -22,7 +21,6 @@ export class AutoRenameSnapshotSelectionPanelComponent {
 
   ngOnInit() {
     this.drawingNameSnapshotImageUrl$ = this.autoRenameSnapshotSelectionPanelFacade.drawingNameSnapshotImageUrl$;
-    this.isOpen$ = this.autoRenameSnapshotSelectionPanelFacade.isOpen$;
     this.isDrawingNameSnapshotAreaSelected$ =
       this.autoRenameSnapshotSelectionPanelFacade.isDrawingNameSnapshotAreaSelected$;
     this.isSheetNumberSnapshotAreaSelected$ =
@@ -49,10 +47,6 @@ export class AutoRenameSnapshotSelectionPanelComponent {
 
   onContinueButtonClicked() {
     this.autoRenameSnapshotSelectionPanelFacade.continueClicked();
-  }
-
-  onPanelClosedClicked() {
-    this.closePanel();
   }
 
   onSelectDrawingNameSnapshotArea() {

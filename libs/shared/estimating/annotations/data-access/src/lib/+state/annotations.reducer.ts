@@ -1,5 +1,6 @@
 import { AnnotationCommands, AnnotationCommandsUnion } from '@hcworkspace/shared/estimating/annotations/api';
 import {
+  ActionType,
   Annotation,
   AnnotationFilterState,
   AnnotationGroup,
@@ -63,6 +64,7 @@ import {
   updateAnnotationBaseFilters,
   updateAnnotationFilterCategories,
   updateAnnotationGroup,
+  updateAnnotationGroupsUpdateTakeoffSagaSuccess,
   updateAnnotationGroupSuccess,
   updateAnnotationScale,
   updateAnnotationScaleFailure,
@@ -189,6 +191,9 @@ export function annotationsReducer(
         Object.values(baseFilters.layers).forEach((layer) => {
           layer.isVisible = false;
         });
+        Object.values(baseFilters.workspaces).forEach((workspace) => {
+          workspace.isVisible = false;
+        });
 
         state = {
           ...state,
@@ -292,6 +297,7 @@ export function annotationsReducer(
       break;
     }
 
+    case updateAnnotationGroupsUpdateTakeoffSagaSuccess.type:
     case saveAnnotationGroupsSuccess.type:
     case splitSaveAnnotationGroupsSuccess.type:
     case mergeSaveAnnotationGroupsSuccess.type: {
@@ -438,6 +444,9 @@ export function annotationsReducer(
     }
     case updateAnnotationFilterCategories.type: {
       const baseFilters = cloneDeep(state.baseFilters);
+      Object.values(baseFilters.users).forEach((x) => (x.isVisible = false));
+      Object.values(baseFilters.layers).forEach((x) => (x.isVisible = false));
+      Object.values(baseFilters.workspaces).forEach((x) => (x.isVisible = false));
       action.annotationGroups.forEach((group) => {
         if (group.annotations.some((annotation) => annotation.hidden === true)) {
           return;
@@ -455,6 +464,15 @@ export function annotationsReducer(
           baseFilters.layers[layerId].isVisible = true;
         } else {
           baseFilters.layers[layerId] = { checked: true, isVisible: true };
+        }
+
+        const workspaceLabel = 'label' in group.annotations[0] ? group.annotations[0].label : undefined;
+        if (workspaceLabel) {
+          if (baseFilters.workspaces[workspaceLabel]) {
+            baseFilters.workspaces[workspaceLabel].isVisible = true;
+          } else {
+            baseFilters.workspaces[workspaceLabel] = { checked: true, isVisible: true };
+          }
         }
       });
 
@@ -936,7 +954,8 @@ export function annotationsReducer(
       break;
     }
     case deleteAnnotationGroupsByItemIdsSuccess.type:
-    case deleteAnnotationGroupsByItemIdsFromTypicalSuccess.type: {
+    case deleteAnnotationGroupsByItemIdsFromTypicalSuccess.type:
+    case AnnotationCommands.syncDeleteAnnotationGroupsByItemIdsFromTypicalSuccess.type: {
       let drawingId: string;
 
       const listWithDeletedGroupRemoved = state.annotationGroups.filter((group) => {

@@ -87,17 +87,15 @@
         style="background-color: #0E416C"
         [style.width]="menuWidth"
       >
-        <!-- <div *ngIf="isMenuExpanded"><img src="../assets/images/default-company.png" width="256"/></div> -->
-        <!-- <nav-menu></nav-menu> -->
         <feature-toggle-provider [features]="featureFlagData$ | async">
           <div *ngFor="let item of featureMenuItems">
             <div
               *featureToggle="item.featureName"
               id="{{ item.id }}"
               [ngClass]="item.selected ? 'menu-item-selected' : 'menu-item'"
-              (click)="clickMenu(item.text, item.link)"
+              (click)="clickMenu(item.id, item.link)"
               tabindex="0"
-              (keyup)="onKeyMenu($event, item.text, item.link)"
+              (keyup)="onKeyMenu($event, item.id, item.link)"
               [title]="isMenuExpanded ? '' : item.text"
             >
             <div style="display:inline-flex;">
@@ -108,19 +106,6 @@
             </div>
           </div>
         </feature-toggle-provider>
-        <div *ngFor="let item of menuItems">
-          <div
-            [ngClass]="item.selected ? 'menu-item-selected' : 'menu-item'"
-            id="{{ item.id }}"
-            (click)="clickMenu(item.text, item.link)"
-            tabindex="0"
-            (keyup)="onKeyMenu($event, item.text, item.link)"
-            [title]="isMenuExpanded ? '' : item.text"
-          >
-            <div style="display:inline-block;"><i [ngClass]="'menu-icon ticons ticons-' + item.icon"></i></div>
-            <div class="menu-link">{{ item.text }}</div>
-          </div>
-        </div>
       </div>
 
       <div
@@ -137,9 +122,9 @@
             id="{{ item.id }}"
             [ngClass]="item.selected ? 'menu-item-selected' : 'menu-item'"
             routerLink="{{ item.link }}"
-            (click)="clickMenu(item.text, item.link)"
+            (click)="clickMenu(item.id, item.link)"
             tabindex="0"
-            (keyup)="onKeyMenu($event, item.text, item.link)"
+            (keyup)="onKeyMenu($event, item.id, item.link)"
             [title]="isMenuExpanded ? '' : item.text"
           >
             <div style="display: inline-flex;">
@@ -160,8 +145,6 @@
     </div>
   </div>
 </div>
-<!-- TODO: app-loc when needed -->
-<twine-loc></twine-loc>
 <twineworkspace-spinner
   [loading]="
     !isSignOut &&

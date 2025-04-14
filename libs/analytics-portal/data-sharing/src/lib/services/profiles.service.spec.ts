@@ -22,28 +22,28 @@ describe('ProfilesService', () => {
   });
 
   it('should call get when getUserRelations is called', () => {
-    const postSpy = spyOn(service.http, 'post');
+    const postSpy = jest.spyOn(service.http, 'post');
 
     service.getUserRelations('test');
     expect(postSpy).toHaveBeenCalled();
   });
 
   it('should call post when postUserRelation is called with accepted set to true', () => {
-    const postSpy = spyOn(service.http, 'post');
+    const postSpy = jest.spyOn(service.http, 'post');
 
     service.postUserRelation('test', true);
     expect(postSpy).toHaveBeenCalled();
   });
 
   it('should call post when postUserRelation is called with accepted set to false', () => {
-    const postSpy = spyOn(service.http, 'post');
+    const postSpy = jest.spyOn(service.http, 'post');
 
     service.postUserRelation('test', false);
     expect(postSpy).toHaveBeenCalled();
   });
 
   it('should call delete when deleteUserRelation is called', () => {
-    const deleteSpy = spyOn(service.http, 'delete');
+    const deleteSpy = jest.spyOn(service.http, 'delete');
 
     service.deleteUserRelation('test');
     expect(deleteSpy).toHaveBeenCalled();

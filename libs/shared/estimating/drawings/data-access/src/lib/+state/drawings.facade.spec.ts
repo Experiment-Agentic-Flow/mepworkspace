@@ -18,7 +18,6 @@ import { Store, StoreModule } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { StateService } from '../application-services/state.service';
 import { TrimbleConversionService } from '../services/trimble-conversion.service';
 import {
   clearSelectedDrawing,
@@ -30,6 +29,7 @@ import {
   dismissFailedConversionSummary,
   editDrawingMatrix,
   editDrawingName,
+  editDrawingNumberText,
   editDrawingOrder,
   editDrawingRotation,
   editDrawingScale,
@@ -69,7 +69,6 @@ import { drawingsQuery } from './drawings.selectors';
 describe('DrawingsFacade', () => {
   let featureFlagsApi: FeatureFlagsApi;
   let trimbleConversionService: TrimbleConversionService;
-  let stateService: StateService;
   let estimatesApi: EstimatesApi;
 
   beforeEach(() => {
@@ -77,11 +76,8 @@ describe('DrawingsFacade', () => {
       getFlagStatus: () => signal(false),
     });
 
-    estimatesApi = MockService(EstimatesApi);
-
-    stateService = MockService(StateService, {
+    estimatesApi = MockService(EstimatesApi, {
       selectedEstimateId$: of('estimate-id-1'),
-      enableAutomateTakeoff$: of(true),
     });
 
     trimbleConversionService = MockService(TrimbleConversionService);
@@ -91,7 +87,6 @@ describe('DrawingsFacade', () => {
       providers: [
         provideMockStore(),
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
-        { provide: StateService, useValue: stateService },
         { provide: TrimbleConversionService, useValue: trimbleConversionService },
         { provide: EstimatesApi, useValue: estimatesApi },
       ],
@@ -589,6 +584,24 @@ describe('DrawingsFacade', () => {
       subject.selectNextSelectedDrawing();
 
       expect(mockStore.dispatch).toHaveBeenCalledWith(selectNextSelectedDrawing());
+    });
+  });
+
+  describe('editDrawingNumberText', () => {
+    it('should dispatch an editDrawingNumberText action', () => {
+      const mockStore = TestBed.inject(Store);
+      mockStore.dispatch = jest.fn().mockName('dispatch');
+      const subject = TestBed.inject(DrawingsFacade);
+
+      subject.editDrawingNumberText('drawing-id', 'new numberText', 'old numberText');
+
+      expect(mockStore.dispatch).toHaveBeenCalledWith(
+        editDrawingNumberText({
+          drawingId: 'drawing-id',
+          newNumberText: 'new numberText',
+          oldNumberText: 'old numberText',
+        })
+      );
     });
   });
 

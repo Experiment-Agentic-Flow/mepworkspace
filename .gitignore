@@ -11,6 +11,9 @@
 # devextreme license
 devextreme-license.ts
 
+# wijmo license
+wijmo-license.ts
+
 # dependencies
 **/node_modules
 
