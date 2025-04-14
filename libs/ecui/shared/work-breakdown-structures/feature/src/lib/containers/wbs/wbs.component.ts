@@ -5,7 +5,7 @@ import {
   WbsTypeClients,
   WbsLoadSaveService
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
-import { Subject } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 import { takeUntil, filter } from 'rxjs/operators';
 import { TranslocoService } from '@ngneat/transloco';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -24,7 +24,6 @@ import {
 } from '@hcworkspace/ecui/ui-common';
 import { FieldPath, FieldUtils, FileHelper, FocusHelper, JsonPatch, TranslationLanguageChanged } from '@hcworkspace/ecui/utils-common';
 import { ChangeType, DataType, FieldInfoBase } from '@hcworkspace/ecui/utils-common-model';
-import { EstimateDataAccess } from "@hcworkspace/ecui/shared/estimates/feature";
 import { KeyboardEventKey } from "@hcworkspace/ecui/ui-common";
 import { KeyQuantityType, KeyQuantityTypeDto, KeyQuantityTypeService } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 import { UnitRepository, UnitWithCode } from "@hcworkspace/ecui/shared/units/data-access";
@@ -32,6 +31,7 @@ import { WbsItemRowComponent } from "../../components/wbs-item-row/wbs-item-row.
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { WbsHierarchy, WbsItem, WbsType } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 import { HttpErrorResponse } from '@angular/common/http';
+import { CostLibraryService } from '@hcworkspace/ecui/shared/cost-library/data-access';
 
 @Component({
   selector: 'twineworkspace-wbs',
@@ -86,7 +86,8 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
     return this._wbsHierarchyId;
   }
   @Input() wbsCreateCaller: string;
-  @Input() estimateDataAccess: EstimateDataAccess;
+  @Input() breadcrumbRootName: string;
+  @Input() queryWbsItemsInUse: (wbsItemIds: string[]) => Observable<boolean>;
 
   constructor(
     private wbsLoadSave: WbsLoadSaveService,
@@ -94,6 +95,7 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
     private titleBarService: TitleBarService,
     private unitRepository: UnitRepository,
     private translation: TranslocoService,
+    private costLibraryService: CostLibraryService,
     private readonly _snackbarService: SnackbarService,
     private route: ActivatedRoute,
     private router: Router,
@@ -166,9 +168,6 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
     
   }
 
-
-
-
   loadKeyQuantityTypes() {
     if (this.keyQuantityTypeService) {
       this.keyQuantityTypesLoading = true;
@@ -203,7 +202,19 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.wbsLoadSave.getWbsHierarchy(this.wbsHierarchyId).subscribe(wh => this.loadFromHierarchy(wh));
   }
 
+  // When editing the system level WbsItems, this component is invoked from its route and therefore no @Inputs will be populated.
+  // therefore we treat absense of this.queryWbsItemsInUse as requiring we use the costlibrary service check.
+  // When editing from the estimate panels, we use the @Input() of queryWbsItemsInUse to pass in a similar check.
+  //
+  queryWbsItemsInUseCostLibrary(wbsItemIds: string[]): Observable<boolean> {
+    return this.costLibraryService.checkWbsIsInUse(wbsItemIds);
+  } 
+
   ngOnInit() {
+    if (!this.queryWbsItemsInUse) {
+      this.queryWbsItemsInUse = this.queryWbsItemsInUseCostLibrary;
+    }
+
     this.wbsLoadSave.wbsItemsImported$.pipe(takeUntil(this.unsubscribe)).subscribe(success => {
       if (success) {
         this.importSucceeded();
@@ -492,8 +503,8 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
     }
   }
 
-  setBreadcrumbs(libName: string) {
-    let clickTitle = this.estimateDataAccess?.estimate?.name ?? this.translation.translate('wbs.breadcrumbTitle');
+  setBreadcrumbs(wbsHierarchyName: string) {
+    let clickTitle = this.breadcrumbRootName ?? this.translation.translate('wbs.breadcrumbTitle');
 
     this.breadcrumbItems.clear();
 
@@ -503,7 +514,7 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
         BreadcrumbItem.createClickItem(clickTitle, '')
       );
       this.breadcrumbItems.push(
-        BreadcrumbItem.createLabelItem(libName)
+        BreadcrumbItem.createLabelItem(wbsHierarchyName)
       );
     } else {
       this.title = this.translation.translate('wbs.title');
@@ -511,7 +522,7 @@ export class WbsComponent implements OnInit, OnDestroy, AfterViewChecked {
         BreadcrumbItem.createClickItem(clickTitle, '')
       );
       this.breadcrumbItems.push(
-        BreadcrumbItem.createLabelItem(libName)
+        BreadcrumbItem.createLabelItem(wbsHierarchyName)
       );
     }
   }
