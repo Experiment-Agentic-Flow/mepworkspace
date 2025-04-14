@@ -9,3 +9,4 @@ export * from './lib/quantity-origin-type';
 export * from './lib/quantity-origin-type-translated';
 export * from './lib/restore-takeoff-quantity';
 export * from './lib/standard-columns';
+export * from './lib/property-column-options-type';
