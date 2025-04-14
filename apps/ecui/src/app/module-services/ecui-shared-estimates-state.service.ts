@@ -23,14 +23,15 @@ export class EcuiSharedEstimatesStateService extends StateService {
   }
 
   public saveUserSettings(settings) {
-    this.sharedUserSettingsFacade.saveUserSettings(settings?.value as UserSettingsData);  }
+    this.sharedUserSettingsFacade.saveUserSettings(settings?.value as UserSettingsData);
+  }
 
   public clearSelectedAnnotationGroup() {
     this.annotationsFacade.clearSelectedAnnotations();
-  }  
+  }
 
   public unlinkTakeoffs(unlinkTakeoffIds: UnlinkTakeoffId[]) {
-    this.annotationsFacade.unlinkTakeoffs(unlinkTakeoffIds)
+    this.annotationsFacade.unlinkTakeoffs(unlinkTakeoffIds);
   }
 
   public linkAnnotationGroup(groupId: string, takeoffId: string) {

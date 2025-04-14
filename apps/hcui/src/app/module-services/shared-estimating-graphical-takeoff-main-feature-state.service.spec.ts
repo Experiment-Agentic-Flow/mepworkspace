@@ -1,13 +1,10 @@
 import { TestBed } from '@angular/core/testing';
+import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
-import { environment } from '../../environments/environment';
 import { SharedEstimatingGraphicalTakeoffMainFeatureStateService } from './shared-estimating-graphical-takeoff-main-feature-state.service';
-import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
 
 describe('SharedEstimatingGraphicalTakeoffMainFeatureStateService', () => {
   let sharedGraphicalTakeoffSettingsFacade: SharedGraphicalTakeoffSettingsFacade;

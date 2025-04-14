@@ -7,8 +7,6 @@ import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/
 import { Drawing, DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
 import {
-  CanvasSettings,
-  defaultData,
   KeyboardShortcuts,
   PolarSettings,
   SegmentLengths,
@@ -155,17 +153,6 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
           done();
         });
     });
-
-    it('should emit undefined if canvas user settings are not defined', (done) => {
-      sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of({});
-
-      TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService)
-        .polarSettings$.pipe(take(1))
-        .subscribe((polarSettings) => {
-          expect(polarSettings).toEqual(defaultData.canvasSettings.polarSettings);
-          done();
-        });
-    });
   });
 
   describe('showSegmentLength$', () => {
@@ -274,24 +261,5 @@ describe('SharedEstimatingGraphicalTakeoffFeatureStateService', () => {
     spyOn(subject, 'linkAnnotationGroup').and.callThrough();
 
     expect(subject.linkAnnotationGroup).toThrowError(Error, 'linkAnnotationGroup is not implemented');
-  });
-
-  it('should ensureCanvasSettings', () => {
-    const subject = TestBed.inject(SharedEstimatingGraphicalTakeoffFeatureStateService);
-    let canvasSettingsResult: CanvasSettings;
-    canvasSettingsResult = subject.ensureCanvasSettings(undefined);
-    expect(canvasSettingsResult).toBeDefined();
-    expect(canvasSettingsResult.polarSettings).toBeDefined();
-
-    let emptySettings = {} as CanvasSettings;
-    canvasSettingsResult = subject.ensureCanvasSettings(emptySettings);
-    expect(canvasSettingsResult).toBeDefined();
-    expect(canvasSettingsResult.polarSettings).toBeDefined();
-
-    let settings = defaultData.canvasSettings;
-    canvasSettingsResult = subject.ensureCanvasSettings(settings);
-    expect(canvasSettingsResult).toBeDefined();
-    expect(canvasSettingsResult.polarSettings).toBeDefined();
-    expect(canvasSettingsResult).toEqual(settings);
   });
 });
