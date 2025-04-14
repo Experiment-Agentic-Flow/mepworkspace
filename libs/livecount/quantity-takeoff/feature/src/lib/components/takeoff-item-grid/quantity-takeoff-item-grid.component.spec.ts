@@ -870,7 +870,7 @@ describe(TakeoffItemGridComponent.name, () => {
             (component.mepGrid.dxGrid.instance.getVisibleColumns as jest.Mock).mockReturnValueOnce([]);
             component.inactiveColumnsList = undefined;
 
-            const applyChangesEvent = { visibleList: [{ id: 'itemDescription', text: 'Item Description' }] };
+            const applyChangesEvent = { visibleList: [{ id: 'itemDescription', name: 'Item Description' }] };
             component.onApplyChanges(applyChangesEvent);
 
             expect(component.updatedActiveColumnsList).toEqual(applyChangesEvent.visibleList);
@@ -888,8 +888,8 @@ describe(TakeoffItemGridComponent.name, () => {
             component.selectedView = { id: 'default', name: 'Default' };
             component.isPropertyColumnOptionsChangesPending = true;
             component.updatedActiveColumnsList = [
-              { id: 'itemDescription', text: 'Item Description' },
-              { id: 'Family_type,pset', text: 'Family_type,pset' },
+              { id: 'itemDescription', name: 'Item Description' },
+              { id: 'Family_type,pset', name: 'Family_type,pset' },
             ];
 
             (quantityTakeoffManagerFacade.isTakeoffManagerLoaded$ as Subject<boolean>).next(true);
@@ -918,8 +918,8 @@ describe(TakeoffItemGridComponent.name, () => {
           component.updateActiveAndInactiveList();
 
           expect(component.activeColumnsList).toEqual([
-            { id: 'itemDescription', text: 'Item Description' },
-            { id: 'property (1),prop', text: 'property (1),prop' },
+            { id: 'itemDescription', name: 'Item Description' },
+            { id: 'property (1),prop', name: 'property (1),prop' },
           ]);
         });
 
@@ -1277,17 +1277,17 @@ describe(TakeoffItemGridComponent.name, () => {
 
         it('should include id , estimateId and jobModelId in selector of dataSource and reload the dataSource on columns Change', () => {
           const activeColumnsList = [
-            { id: 'itemDescription', text: 'Item Description' },
-            { id: 'itemType', text: 'Item Type' },
-            { id: 'count', text: 'count' },
+            { id: 'itemDescription', name: 'Item Description' },
+            { id: 'itemType', name: 'Item Type' },
+            { id: 'count', name: 'count' },
           ];
           const dataSource = new DataSource({ load: () => Promise.resolve([]) });
           component.mepGrid.dxGrid = <any>{
             instance: <any>{
               getVisibleColumns: jest.fn(() => [
-                { id: 'itemDescription', text: 'Item Description' },
-                { id: 'itemType', text: 'Item Type' },
-                { id: 'documentName', text: 'Document Name' },
+                { id: 'itemDescription', name: 'Item Description' },
+                { id: 'itemType', name: 'Item Type' },
+                { id: 'documentName', name: 'Document Name' },
               ]),
             },
           };
@@ -1400,7 +1400,7 @@ describe(TakeoffItemGridComponent.name, () => {
             (component.mepGrid.dxGrid.instance.getVisibleColumns as jest.Mock).mockReturnValueOnce([]);
             component.inactiveColumnsList = undefined;
 
-            const applyChangesEvent = { visibleList: [{ id: 'itemDescription', text: 'Item Description' }] };
+            const applyChangesEvent = { visibleList: [{ id: 'itemDescription', name: 'Item Description' }] };
             component.onApplyChanges(applyChangesEvent);
 
             expect(component.updatedActiveColumnsList).toEqual(applyChangesEvent.visibleList);
@@ -1410,7 +1410,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
           it('should not apply the inactive and active columns settings on Apply changes, if the setting is the same', async () => {
             const spy = jest.spyOn(component[`activeColumnsListChange$`], 'next');
-            const visibleList = [{ id: 'itemDescription', text: 'Item Description' }];
+            const visibleList = [{ id: 'itemDescription', name: 'Item Description' }];
             (component.mepGrid.dxGrid.instance.getVisibleColumns as jest.Mock).mockReturnValueOnce(
               visibleList.map((x) => ({ name: x.id, type: '1' }))
             );

@@ -16,7 +16,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffItemGridConfig, ValidEditOperations } from './configuration/takeoff-item-grid-config';
 import { TranslocoService } from '@ngneat/transloco';
-import { QuantityTakeoffItem, StandardColumns } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { PropertyColumnOptionsType, QuantityTakeoffItem, StandardColumns } from '@hcworkspace/livecount/quantity-takeoff/model';
 import {
   defaultCreateToolbarItem,
   defaultCustomButtonToolbarItem,
@@ -82,11 +82,11 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   isGridEdited: boolean;
   isGridLoaded: boolean;
   currentGridStateInfo: any;
-  activeColumnsList: { id: string; text: string }[] = [];
+  activeColumnsList: PropertyColumnOptionsType[] = [];
   inactiveColumnsList: PropertyInfo[] = [];
   isPropertyColumnOptionsChangesPending: boolean;
-  updatedActiveColumnsList: { id: string; text: string }[] = [];
-  private activeColumnsListChange$ = new Subject<{ id: string; text: string }[]>();
+  updatedActiveColumnsList: PropertyColumnOptionsType[] = [];
+  private activeColumnsListChange$ = new Subject<PropertyColumnOptionsType[]>();
   selectedEstimateId: string;
   loaderEnabled: boolean;
   ExpandedRowKeys: string[] = [];
@@ -658,7 +658,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.quantityTakeoffManagerFacade.setGridEdited(false);
   }
 
-  onApplyChanges(changes: { visibleList: { id: string; text: string }[] }) {
+  onApplyChanges(changes: { visibleList: PropertyColumnOptionsType[] }) {
     let currentVisibleColumns = this.getCurrentApplicableVisibleColumns().map((col) => {
       return col.name;
     });
@@ -811,7 +811,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     ]);
   
     return {
-      text: standardColumns.has(columnDetails.name)
+      name: standardColumns.has(columnDetails.name)
         ? columnDetails.caption
         : columnDetails.name,
       id: columnDetails.name,
