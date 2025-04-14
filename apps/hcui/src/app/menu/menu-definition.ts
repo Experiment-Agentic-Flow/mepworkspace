@@ -16,6 +16,7 @@ export class MenuDefinition {
       link: '/estimates',
       icon: 'icon-estimates.svg',
       items: [],
+      dataProductId: 'estimatesTab',
     };
   }
 
@@ -26,6 +27,7 @@ export class MenuDefinition {
       link: '/estimates',
       icon: 'icon-estimates-home.svg',
       items: [],
+      dataProductId: 'estimatesTab',
     };
   }
 
@@ -36,9 +38,9 @@ export class MenuDefinition {
       link: '/designations',
       icon: 'icon-designations.svg',
       items: [],
+      dataProductId: 'designationsTab',
     };
   }
-
 
   drawings(): Menu {
     return {
@@ -47,7 +49,7 @@ export class MenuDefinition {
       link: '/drawings',
       icon: 'icon-drawings.svg',
       items: [],
-      dataProductAttribute: 'drawingsTab',
+      dataProductId: 'drawingsTab',
     };
   }
 
@@ -58,6 +60,7 @@ export class MenuDefinition {
       link: '/graphical-takeoff',
       icon: 'icon-takeoff.svg',
       items: [],
+      dataProductId: 'graphicalTakeoffTab',
     };
   }
 
@@ -68,7 +71,7 @@ export class MenuDefinition {
       link: '/estimate-takeoff',
       icon: 'icon-takeoff.svg',
       items: [],
-      dataProductAttribute: 'takeoffTab',
+      dataProductId: 'takeoffTab',
     };
   }
 
@@ -79,6 +82,7 @@ export class MenuDefinition {
       link: '/summary',
       icon: 'icon-summary.svg',
       items: [],
+      dataProductId: 'summaryTab',
     };
   }
 
@@ -89,6 +93,7 @@ export class MenuDefinition {
       link: '/assemblies',
       icon: 'icon-submenu.svg',
       items: [],
+      dataProductId: 'assembliesTab',
     };
   }
 
@@ -99,6 +104,7 @@ export class MenuDefinition {
       link: '/mycontent/favorite-lists',
       icon: 'icon-submenu.svg',
       items: [],
+      dataProductId: 'favoritesTab',
     };
   }
 
@@ -109,6 +115,7 @@ export class MenuDefinition {
       link: '/mycontent/companywbs',
       icon: 'icon-submenu.svg',
       items: [],
+      dataProductId: 'companyWbsTab',
     };
   }
 
@@ -119,6 +126,7 @@ export class MenuDefinition {
       link: '/mycontent/item-library',
       icon: 'icon-submenu.svg',
       items: [],
+      dataProductId: 'itemLibraryTab',
     };
   }
 
@@ -129,7 +137,7 @@ export class MenuDefinition {
       link: '/mycontent',
       icon: 'icon-mycontent.svg',
       items: [this.itemLibrary(), this.favorites(), this.assemblies(), this.companyWBS()],
-      dataProductAttribute: 'myContentTab',
+      dataProductId: 'myContentTab',
     };
   }
 
@@ -140,6 +148,7 @@ export class MenuDefinition {
       link: '/mydistributors',
       icon: 'icon-my-distributors.svg',
       items: [],
+      dataProductId: 'myDistributorsTab',
     };
   }
 
@@ -150,6 +159,7 @@ export class MenuDefinition {
       link: '/contacts',
       icon: 'icon-contacts.svg',
       items: [],
+      dataProductId: 'contactsTab',
     };
   }
 
@@ -160,6 +170,7 @@ export class MenuDefinition {
       link: '/estimate-closeout/labor',
       icon: 'icon-submenu.svg',
       items: [],
+      dataProductId: 'laborTab',
     };
   }
 
@@ -170,6 +181,7 @@ export class MenuDefinition {
       link: '/estimate-closeout/general-expenses',
       icon: 'icon-submenu.svg',
       items: [],
+      dataProductId: 'generalExpensesTab',
     };
   }
 
@@ -180,6 +192,7 @@ export class MenuDefinition {
       link: '/estimate-closeout/rental-equipment',
       icon: 'icon-submenu.svg',
       items: [],
+      dataProductId: 'rentalEquipmentTab',
     };
   }
 
@@ -190,6 +203,7 @@ export class MenuDefinition {
       link: '/estimate-closeout/sub-contractors',
       icon: 'icon-submenu.svg',
       items: [],
+      dataProductId: 'subContractorsTab',
     };
   }
 
@@ -200,6 +214,7 @@ export class MenuDefinition {
       link: '/estimate-closeout/final-pricing',
       icon: 'icon-submenu.svg',
       items: [],
+      dataProductId: 'finalPricingTab',
     };
   }
 
@@ -210,7 +225,7 @@ export class MenuDefinition {
       link: '/estimate-closeout',
       icon: 'icon-closeout.svg',
       items: [this.labor(), this.rentalEquipment(), this.prelims(), this.subContractors(), this.finalPricing()],
-      dataProductAttribute: 'closeoutTab',
+      dataProductId: 'closeoutTab',
     };
   }
 
@@ -221,6 +236,7 @@ export class MenuDefinition {
       link: '/closeout',
       icon: 'icon-closeout.svg',
       items: [],
+      dataProductId: 'closeoutTab',
     };
   }
 
@@ -231,6 +247,7 @@ export class MenuDefinition {
       link: '/attachments',
       icon: 'icon-document-manager.svg',
       items: [],
+      dataProductId: 'attachmentsTab',
     };
   }
 
@@ -241,6 +258,7 @@ export class MenuDefinition {
       link: '/projects',
       icon: 'icon-project.svg',
       items: [],
+      dataProductId: 'projectsTab',
     };
   }
 
@@ -251,6 +269,7 @@ export class MenuDefinition {
       link: '/all-estimates',
       icon: 'icon-all-estimates.svg',
       items: [],
+      dataProductId: 'allEstimatesTab',
     };
   }
 
@@ -261,6 +280,7 @@ export class MenuDefinition {
       link: '/estimatewbs',
       icon: 'icon-filter-list.svg',
       items: [],
+      dataProductId: 'estimateWbsTab',
     };
   }
 

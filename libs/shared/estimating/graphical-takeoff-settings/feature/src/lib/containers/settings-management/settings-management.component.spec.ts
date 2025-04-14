@@ -147,28 +147,34 @@ describe('SettingsManagementComponent', () => {
     expectedCompanySettingsSection.links.push({
       template: 'scalesList',
       name: 'scales',
-      dataProductAttribute: 'scalesTab',
+      dataProductId: 'scalesTab',
     });
     expectedCompanySettingsSection.links.push({
       template: 'customSymbolPoints',
       name: 'canvasSettings.customSymbolPoints',
-      dataProductAttribute: 'symbolPointsTab',
+      dataProductId: 'symbolPointsTab',
     });
     expectedCompanySettingsSection.links.push({
       template: 'stylesList',
       name: 'canvasSettings.stylesSettings',
-      dataProductAttribute: 'stylesTab',
+      dataProductId: 'stylesTab',
     });
     const expectedUserSettingsSection: SettingsSection = { name: 'canvasSettings.userSettings', links: [] };
     expectedUserSettingsSection.links.push({
       template: 'canvasSettings',
       name: 'takeoff',
+      dataProductId: 'userSettingsTakeoffLink',
     });
     expectedUserSettingsSection.links.push({
       template: 'keyboardShortcuts',
       name: 'keyboardShortcutsSettings.keyboardShortcuts',
+      dataProductId: 'userSettingsKeyboardShortcutsLink',
     });
-    expectedUserSettingsSection.links.push({ template: 'performance', name: 'performanceSettings.performance' });
+    expectedUserSettingsSection.links.push({
+      template: 'performance',
+      name: 'performanceSettings.performance',
+      dataProductId: 'userSettingsPerformanceLink',
+    });
 
     const expectedSections = [expectedUserSettingsSection, expectedCompanySettingsSection];
 
@@ -182,7 +188,7 @@ describe('SettingsManagementComponent', () => {
         const actualLink = actualSection.links[linkIndex];
         expect(actualLink.template).toBe(expectedLink.template);
         expect(actualLink.name).toBe(expectedLink.name);
-        expect(actualLink.dataProductAttribute).toBe(expectedLink.dataProductAttribute);
+        expect(actualLink.dataProductId).toBe(expectedLink.dataProductId);
       });
     });
   });
@@ -286,7 +292,12 @@ describe('SettingsManagementComponent', () => {
     it('should call setSelectedSettingLink when history.state.tabName is other than stylesList', () => {
       history.pushState({ tabName: 'style' }, '');
       createComponent();
-      component.settingsToolbarSections = [{ name: 'UserSettings', links: [{ name: 'scales', template: 'scales' }] }];
+      component.settingsToolbarSections = [
+        {
+          name: 'UserSettings',
+          links: [{ name: 'scales', template: 'scales', dataProductId: 'companySettingsScalesLink' }],
+        },
+      ];
 
       component.setSelectedSettingLink();
       expect(component.selectedSettingLink).toBe('takeoff');
@@ -303,8 +314,20 @@ describe('SettingsManagementComponent', () => {
       history.pushState({ tabName: 'stylesList' }, '');
       createComponent();
       component.settingsToolbarSections = [
-        { name: 'UserSettings', links: [{ name: 'scales', template: 'scales' }] },
-        { name: 'UserSettings', links: [{ name: 'canvasSettings.stylesSettings', template: 'stylesList' }] },
+        {
+          name: 'UserSettings',
+          links: [{ name: 'scales', template: 'scales', dataProductId: 'companySettingsScalesLink' }],
+        },
+        {
+          name: 'UserSettings',
+          links: [
+            {
+              name: 'canvasSettings.stylesSettings',
+              template: 'stylesList',
+              dataProductId: 'companySettingsStylesLink',
+            },
+          ],
+        },
       ];
       component.setSelectedSettingLink();
 

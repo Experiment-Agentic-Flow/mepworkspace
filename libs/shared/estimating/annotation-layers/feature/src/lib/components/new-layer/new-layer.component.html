@@ -42,6 +42,7 @@
             </dx-select-box>
             <button
               id="remove-style-button"
+              data-product-id="removeDefaultLayerStyleButton"
               [ngClass]="{ 'btn-disabled': !styleSelector.value }"
               (click)="styleSelector.value = undefined"
               title="{{ t('removeDefaultStyle') }}"
@@ -49,7 +50,8 @@
               <svg-icon
                 [ngClass]="{
                   'eraser-svg-icon': styleSelector.value,
-                  'eraser-svg-icon-disabled': !styleSelector.value }"
+                  'eraser-svg-icon-disabled': !styleSelector.value,
+                }"
                 [src]="eraserIconSrc"
               ></svg-icon>
             </button>
@@ -61,7 +63,11 @@
         <button class="btn btn-secondary" (click)="onClose()">
           {{ t('cancel') }}
         </button>
-        <button class="btn btn-primary" (click)="onCreateOrEditLayer()">
+        <button
+          [attr.data-product-id]="!layer ? 'createLayerCreateButton' : 'editLayerSaveButton'"
+          class="btn btn-primary"
+          (click)="onCreateOrEditLayer()"
+        >
           {{ !layer ? t('create') : t('save') }}
         </button>
       </div>

@@ -15,6 +15,7 @@
     <section class="inputs">
       <mep-toggle-button
         id="addMissedSymbolsToggle"
+        data-product-id="addMissedSymbolsToggle"
         [labelValue]="t('addMissedSymbols')"
         [value]="addingMissedSymbols$ | async"
         (valueChanged)="onToggleAddingMissedSymbols($event)"
@@ -22,6 +23,7 @@
 
       <button
         id="autoCountReviewInGridButton"
+        data-product-id="autoCountReviewInGridButton"
         class="theme-button-outline-compact"
         (click)="onReviewInGrid()"
       >
