@@ -1,5 +1,6 @@
 import { Location } from '@angular/common';
 import { Component, OnDestroy, OnInit } from '@angular/core';
+import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
 import {
   CanvasSettings,
   KeyboardShortcuts,
@@ -7,9 +8,9 @@ import {
   PolarSettings,
   SettingsSection,
 } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { Observable } from 'rxjs';
 import { map, takeWhile } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
 
 @Component({
   selector: 'mep-settings-management',
@@ -31,10 +32,11 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   popupVisible: boolean;
 
   constructor(
-    private stateService: StateService,
-    private location: Location
+    private sharedGraphicalTakeoffSettingsFacade: SharedGraphicalTakeoffSettingsFacade,
+    private location: Location,
+    private userSettingsApi: UserSettingsApi
   ) {
-    this.userSettings$ = this.stateService.userSettings$;
+    this.userSettings$ = this.sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$;
   }
 
   ngOnInit() {
@@ -105,23 +107,33 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
   }
 
   onCanvasSettingsChanged(event) {
-    this.stateService.updateUserSettings('canvasSettings', event.value?.canvasSettings);
+    this.updateUserSettings('canvasSettings', event.value?.canvasSettings);
   }
 
   onMaximumZoomLevelChanged(value: number) {
-    this.stateService.updateUserSettings('canvasSettings', { ...this.canvasSettingsData, maxZoomLevel: value });
+    this.updateUserSettings('canvasSettings', {
+      ...this.canvasSettingsData,
+      maxZoomLevel: value,
+    });
   }
 
   onPolarSettingsChanged(event) {
-    this.stateService.updateUserSettings('canvasSettings.polarSettings', event.value?.polarSettings);
+    this.updateUserSettings('canvasSettings.polarSettings', event.value?.polarSettings);
   }
 
   onPerformanceSettingsChanged(event) {
-    this.stateService.updateUserSettings('performanceSettings', event.value?.performanceSettings);
+    this.updateUserSettings('performanceSettings', event.value?.performanceSettings);
   }
 
   onSaveKeyboardShortcuts({ keyboardShortcuts }) {
-    this.stateService.updateUserSettings('keyboardShortcuts', keyboardShortcuts);
+    this.updateUserSettings('keyboardShortcuts', keyboardShortcuts);
+  }
+
+  private updateUserSettings(propertyKey: string, propertyValue: any) {
+    this.userSettingsApi.updateUserSettings(propertyKey, propertyValue, {
+      success: 'settings.canvasSettings.saveUserAppSettingsSuccess',
+      error: 'settings.canvasSettings.updateUserAppSettingsError',
+    });
   }
 
   onSelectSetting(event: any) {

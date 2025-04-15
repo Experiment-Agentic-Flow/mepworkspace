@@ -1914,11 +1914,10 @@ describe('GraphicalTakeoffComponent', () => {
         results.push(result);
       });
 
-      expect(component.isAnnotationDetailsPanelOpen).toBe(false);
       expect(results[0]).toBe(true);
     });
 
-    it('should set disableBottomPanel$ and isAnnotationDetailsPanelOpen with false when nextTakeoff is undefined', () => {
+    it('should set disableBottomPanel$ with false when nextTakeoff is undefined', () => {
       const takeoffInProgressSubject = new Subject<TakeoffInProgress>();
       jest
         .spyOn(sharedGraphicalTakeoffApi, 'takeoffInProgress$', 'get')
@@ -1935,7 +1934,6 @@ describe('GraphicalTakeoffComponent', () => {
         results.push(result);
       });
 
-      expect(component.isAnnotationDetailsPanelOpen).toBe(true);
       expect(results[0]).toBe(false);
     });
   });

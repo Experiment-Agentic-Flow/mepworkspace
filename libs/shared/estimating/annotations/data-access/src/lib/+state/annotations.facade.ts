@@ -17,6 +17,7 @@ import {
 import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
+import { Actions, ofType } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import { cloneDeep } from 'lodash';
 import { Observable, of } from 'rxjs';
@@ -182,8 +183,6 @@ export class AnnotationsFacade {
   selectedCircleAnnotations$ = this.store.select(this.annotationsSelectors.getSelectedCircleAnnotations);
   drawingCompareMatrix$ = this.store.select(this.annotationsSelectors.getDrawingCompareMatrix);
   selectedAnnotationSegmentDetails$ = this.store.select(this.annotationsSelectors.getSelectedAnnotationSegmentDetails);
-  isAnnotationDetailsPanelPinned$ = this.store.select(this.annotationsSelectors.getIsAnnotationDetailsPanelPinned);
-  isAnnotationDetailsPanelOpen$ = this.store.select(this.annotationsSelectors.getShowAnnotationDetailsPanel);
   isEstimatingFilteringEnabled$ = this.store.select(this.annotationsSelectors.getIsEstimatingFilteringEnabled);
   isAutoAlignComplete$ = this.store.select(this.annotationsSelectors.getIsAutoAlignComplete);
   isDrawingAlignError$ = this.store.select(this.annotationsSelectors.getIsDrawingAlignError);
@@ -205,7 +204,10 @@ export class AnnotationsFacade {
   maxOrder$ = this.store.select(this.annotationsSelectors.getMaxOrder);
   minOrder$ = this.store.select(this.annotationsSelectors.getMinOrder);
 
+  toggleAnnotationDetailsPanel$ = this.actions$.pipe(ofType(AnnotationActions.toggleAnnotationDetailsPanel));
+
   constructor(
+    private readonly actions$: Actions,
     private annotationObjectInfo: AnnotationObjectInfo,
     private annotationsSelectors: AnnotationsSelectors,
     private annotationQuantityProcessor: AnnotationQuantityProcessor,
@@ -390,12 +392,8 @@ export class AnnotationsFacade {
     this.store.dispatch(AnnotationActions.updateDescriptionsByTakeoffIds(descriptionsByTakeoffIds));
   }
 
-  pinAnnotationDetailsPanel(isAnnotationDetailsPanelPinned: boolean) {
-    this.store.dispatch(AnnotationActions.pinAnnotationDetailsPanel(isAnnotationDetailsPanelPinned));
-  }
-
-  toggleAnnotationDetailsPanel(isAnnotationDetailsPanelOpen: boolean) {
-    this.store.dispatch(AnnotationActions.toggleAnnotationDetailsPanel(isAnnotationDetailsPanelOpen));
+  toggleAnnotationDetailsPanel() {
+    this.store.dispatch(AnnotationActions.toggleAnnotationDetailsPanel());
   }
 
   toggleEstimatingFilters(isEstimatingFilteringEnabled: boolean) {

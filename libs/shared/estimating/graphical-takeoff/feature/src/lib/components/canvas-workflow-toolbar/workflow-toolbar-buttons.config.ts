@@ -1,5 +1,8 @@
-import { Injectable } from '@angular/core';
+import { computed, Injectable } from '@angular/core';
+import { toObservable } from '@angular/core/rxjs-interop';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { annotationDetailsCanvasPanelId } from '@hcworkspace/shared/estimating/annotations/model';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
@@ -7,7 +10,6 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, map, of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 import { ToolbarButtonData } from '../toolbar-buttons/toolbar-buttons.component';
 import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config';
 
@@ -16,13 +18,13 @@ import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config'
 })
 export class WorkflowToolbarButtonsConfig {
   constructor(
+    private annotationsApi: AnnotationsApi,
     private annotationLayersApi: AnnotationLayersApi,
     private autocountApi: AutocountApi,
     private config: ToolbarButtonsConfig,
     private drawingCompareApi: DrawingCompareApi,
     private drawingsApi: DrawingsApi,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
-    private stateService: StateService,
     private translocoService: TranslocoService
   ) {}
 
@@ -40,6 +42,21 @@ export class WorkflowToolbarButtonsConfig {
       );
     })
   );
+
+  private readonly isAnnotationDetailsPanelOpen = computed(
+    () => this.sharedGraphicalTakeoffFacade.rightCanvasPanelData()?.id === annotationDetailsCanvasPanelId
+  );
+  private readonly isAnnotationDetailsPanelOpen$ = toObservable(this.isAnnotationDetailsPanelOpen);
+  readonly annotationDetails: ToolbarButtonData = {
+    onClick: () => {
+      this.annotationsApi.toggleAnnotationDetailsPanel();
+    },
+    isActive$: this.isAnnotationDetailsPanelOpen$,
+    isDisabled$: of(false),
+    tooltipText$: of(this.translocoService.translate('sharedAnnotations.sidebar.annotationDetails')),
+    icon$: of({ svgSrc: this.assetPath('annotation-details.svg') }),
+    dataTestId: 'annotationDetails',
+  };
 
   readonly autoCount: ToolbarButtonData = this.config.autoCount;
 

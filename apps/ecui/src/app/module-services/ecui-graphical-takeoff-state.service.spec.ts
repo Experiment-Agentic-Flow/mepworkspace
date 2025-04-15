@@ -101,14 +101,6 @@ describe('GraphicalTakeoffStateService', () => {
       expect(annotationsFacadeStub.clearSelectedAnnotations).toHaveBeenCalled();
     });
 
-    it('should call the toggleAnnotationDetailsPanel on the AnnotationsFacade when toggleAnnotationDetailsPanel is called', () => {
-      const subject = TestBed.inject(EcuiGraphicalTakeoffStateService);
-
-      subject.toggleAnnotationDetailsPanel(true);
-
-      expect(annotationsFacadeStub.toggleAnnotationDetailsPanel).toHaveBeenCalledWith(true);
-    });
-
     it('should call the deleteAnnotationGroupById on the AnnotationsFacade when deleteAnnotationGroupById is called', () => {
       const subject = TestBed.inject(EcuiGraphicalTakeoffStateService);
 
