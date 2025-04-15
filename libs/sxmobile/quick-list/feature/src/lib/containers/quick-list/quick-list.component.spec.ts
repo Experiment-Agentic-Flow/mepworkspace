@@ -10,6 +10,7 @@ import { CUSTOM_ITEM, ProcurementProject, ProductItem } from '@hcworkspace/sxmob
 import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { QuickListComponent } from './quick-list.component';
+import { PopupTypes, PopupControlService } from '@hcworkspace/sxmobile/shared/feature';
 
 @Directive({
   selector: '[mepSpinner]',
@@ -151,17 +152,91 @@ describe('QuickListComponent', () => {
     });
   });
 
-  describe('goToProject', () => {
-    it('should navigate to the selected project', () => {
+  describe('onCancelClick', () => {
+    it('should reset searchString to null', () => {
+      component.searchString = 'test';
+      component.onCancelClick();
+      expect(component.searchString).toBeNull();
+    });
+
+    it('should set resetSearchField to true', () => {
+      component.resetSearchField = false;
+      component.onCancelClick();
+      expect(component.resetSearchField).toBe(true);
+    });
+
+    it('should set showSpinner to false', () => {
+      component.showSpinner = true;
+      component.onCancelClick();
+      expect(component.showSpinner).toBe(false);
+    });
+
+    it('should reset all related properties correctly', () => {
+      component.searchString = 'test';
+      component.resetSearchField = false;
+      component.showSpinner = true;
+
+      component.onCancelClick();
+
+      expect(component.searchString).toBeNull();
+      expect(component.resetSearchField).toBe(true);
+      expect(component.showSpinner).toBe(false);
+    });
+  });
+  
+  describe('onSearchClick', () => {
+    let popupControlServiceSpy;
+    let projectsFacade: SxmobileProjectsFacade;
+
+    beforeEach(() => {
+      const popupControlService = TestBed.inject(PopupControlService);
+      popupControlServiceSpy = jest.spyOn(popupControlService, 'switchPopup');
+      projectsFacade = TestBed.inject(SxmobileProjectsFacade);
+    });
+
+    it('should set searchString and trigger popup after 500ms when searchString is provided', fakeAsync(() => {
+      component.onSearchClick('test search');
+      expect(component.searchString).toBe('test search');
+
+      tick(500);
+      expect(popupControlServiceSpy).toHaveBeenCalledWith(true, PopupTypes.QuickSearch);
+    }));
+
+    it('should call refreshFacets, refreshProducts, clearAllFilters and after 500ms when searchString is provided', fakeAsync(() => {
+      const refreshFacetsSpy = jest.spyOn(projectsFacade, 'refreshFacets');
+      const refreshProductsSpy = jest.spyOn(projectsFacade, 'refreshProducts');
+      const clearAllFiltersSpy = jest.spyOn(projectsFacade, 'clearAllFilters');
+      component.onSearchClick('test search');
+
+      tick(500);
+      expect(refreshProductsSpy).toHaveBeenCalled();
+      expect(refreshFacetsSpy).toHaveBeenCalled();
+      expect(clearAllFiltersSpy).toHaveBeenCalled();
+    }));
+  });
+
+  describe('onQuickSearchClose', () => {
+    it('should reset searchString and set resetSearchField to true', fakeAsync(() => {
+      component.searchString = 'test';
+      component.resetSearchField = false;
+
+      component.onQuickSearchClose();
+
+      expect(component.searchString).toBe('');
+      expect(component.resetSearchField).toBe(true);
+      tick(200);
+      expect(component.resetSearchField).toBe(false);
+    }));
+  });
+
+  describe('goToProjects', () => {
+    it('should navigate to projects', () => {
       const router = TestBed.inject(Router);
       const routerSpy = jest.spyOn(router, 'navigate').mockImplementation(() => of(true).toPromise());
 
-      const projectId = '123';
-      component.selectedProject = { id: projectId } as any;
+      component.goToProjects();
 
-      component.goToProject();
-
-      expect(routerSpy).toHaveBeenCalledWith([`/projects/${projectId}`]);
+      expect(routerSpy).toHaveBeenCalledWith(['/projects']);
     });
   });
 
@@ -419,6 +494,24 @@ describe('QuickListComponent', () => {
     });
   });
 
+  describe('navigateFormBack', () => {
+    it('should set isSecondFormPart to false', () => {
+      component.isSecondFormPart = true;
+  
+      component.navigateFormBack();
+  
+      expect(component.isSecondFormPart).toBe(false);
+    });
+  
+    it('should not change isSecondFormPart if it is already false', () => {
+      component.isSecondFormPart = false;
+  
+      component.navigateFormBack();
+  
+      expect(component.isSecondFormPart).toBe(false);
+    });
+  });
+
   it('should set showSpinner to true when isSubmitRequisitionSuccess$ emits', () => {
     const quickListFacade = TestBed.inject(SxmobileQuickListFacade);
 
@@ -497,6 +590,24 @@ describe('QuickListComponent', () => {
           comment: 'Urgent request',
         })
       );
+    });
+  });
+
+  describe('onNextClick', () => {
+    it('should set isSecondFormPart to true', () => {
+      component.isSecondFormPart = false;
+
+      component.onNextClick();
+
+      expect(component.isSecondFormPart).toBe(true);
+    });
+
+    it('should not change isSecondFormPart if it is already true', () => {
+      component.isSecondFormPart = true;
+
+      component.onNextClick();
+
+      expect(component.isSecondFormPart).toBe(true);
     });
   });
 
