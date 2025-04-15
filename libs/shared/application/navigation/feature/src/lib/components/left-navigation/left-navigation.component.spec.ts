@@ -85,6 +85,7 @@ describe('LeftNavigationComponent', () => {
       icon: 'icon-estimates.svg',
       items: [],
       id: 'menuEstimates',
+      dataProductId: 'leftNavigationEstimatesLink',
     };
     menuTopItems.push(menuEstimates);
     const menuOptions: MenuOptions = {
@@ -117,6 +118,7 @@ describe('LeftNavigationComponent', () => {
         icon: 'icon-submenu1.svg',
         items: [],
         id: 'submenu1',
+        dataProductId: 'leftNav1',
       },
       {
         text: 'Submenu 2',
@@ -124,6 +126,7 @@ describe('LeftNavigationComponent', () => {
         icon: 'icon-submenu2.svg',
         items: [],
         id: 'submenu2',
+        dataProductId: 'leftNav2',
       },
       {
         text: 'Submenu 3',
@@ -131,6 +134,7 @@ describe('LeftNavigationComponent', () => {
         icon: 'icon-submenu3.svg',
         items: [],
         id: 'submenu3',
+        dataProductId: 'leftNav3',
       },
     ];
     const menuEstimates: Menu = {
@@ -139,6 +143,7 @@ describe('LeftNavigationComponent', () => {
       icon: 'icon-estimates.svg',
       items: mockItems,
       id: 'menuEstimates',
+      dataProductId: 'leftNavigationEstimatesLink',
     };
     menuTopItems.push(menuEstimates);
     const menuOptions: MenuOptions = {
@@ -173,6 +178,7 @@ describe('LeftNavigationComponent', () => {
         icon: 'icon-submenu1.svg',
         items: [],
         id: 'submenu1',
+        dataProductId: 'leftNav1',
       },
       {
         text: 'Submenu 2',
@@ -180,6 +186,7 @@ describe('LeftNavigationComponent', () => {
         icon: 'icon-submenu2.svg',
         items: [],
         id: 'submenu2',
+        dataProductId: 'leftNav2',
       },
       {
         text: 'Submenu 3',
@@ -187,6 +194,7 @@ describe('LeftNavigationComponent', () => {
         icon: 'icon-submenu3.svg',
         items: [],
         id: 'submenu3',
+        dataProductId: 'leftNav3',
       },
     ];
     const menuEstimates: Menu = {
@@ -195,6 +203,7 @@ describe('LeftNavigationComponent', () => {
       icon: 'icon-estimates.svg',
       items: mockItems,
       id: 'menuEstimates',
+      dataProductId: 'leftNavigationEstimatesLink',
     };
     menuTopItems.push(menuEstimates);
     const menuOptions: MenuOptions = {
