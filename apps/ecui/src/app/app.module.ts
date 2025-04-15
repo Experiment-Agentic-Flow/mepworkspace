@@ -130,7 +130,6 @@ import { environment } from '../environments/environment';
 import { metaReducers, reducers } from './+state/app.reducer';
 import { LoginOrchestrationEffects } from './+state/login-orchestration/login-orchestration.effects';
 import { OrchestrationEffects } from './+state/orchestration.effects';
-import { TwineLocComponent } from './TwineLocComponent';
 import { AppEndpointModule } from './app-endpoint.module';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
@@ -176,20 +175,15 @@ import { SharedScalesStateService } from './module-services/shared-scales-state.
 import { SharedStylesFeatureStateService } from './module-services/shared-styles-feature-state.service';
 import { TermsStateService } from './module-services/terms-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
-import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { EstimatesApiService } from '@hcworkspace/shared/estimating/estimates/data-access';
-import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { sharedEstimatingDrawingsConfig } from './module-configs/shared-estimating-drawings.config';
-import { LOGGER_CONFIG } from '@hcworkspace/shared/utilities/logger';
-import LogRocket from 'logrocket';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
 
 @NgModule({
-  declarations: [AppComponent, TwineLocComponent, AccessForbiddenComponent],
+  declarations: [AppComponent, AccessForbiddenComponent],
   providers: [
     {
       provide: ENVIRONMENT_TYPE,
@@ -401,9 +395,5 @@ export class AppModule {
         break;
     }
     service.setActiveLang(cultureLanguage);
-
-    if (environment.useWijmo && environment.wijmoLIC && environment.wijmoLIC.trim() !== '') {
-      wijmo.setLicenseKey(environment.wijmoLIC);
-    }
   }
 }

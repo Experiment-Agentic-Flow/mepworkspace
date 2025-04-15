@@ -10,11 +10,11 @@ import { EstimatesConfig } from '@hcworkspace/shared/estimating/estimates/data-a
 import { COPYJOB_ORCHESTRATOR_URI_BASE, ESTIMATE_DATA_BASE_URI } from '@hcworkspace/shared/estimating/estimates/tokens';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { EstimateToCreate } from '@hcworkspace/hcui/estimates/model';
+import { EstimateToCreate, HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 
 describe('HcuiEstimateDataService', () => {
   let service: HcuiEstimateDataService;
-  let featureFlagsApi: FeatureFlagsApi;   
+  let featureFlagsApi: FeatureFlagsApi;
   let mcaaApi: HcuiMcaaApi;
   let config: EstimatesConfig;
   const estimateDataUri = 'http://service/estimatedata';
@@ -93,7 +93,7 @@ describe('HcuiEstimateDataService', () => {
           return signal(true);
         }
       });
-      
+
       expect(service.isValidMcaaToken(estimate)).toBe(false);
     });
 
@@ -119,7 +119,13 @@ describe('HcuiEstimateDataService', () => {
         transactionId: 'transactionId',
         generateNewProject: false,
         withTakeoff: true,
-        estimateViewModel: { id: 'estimateId', name: 'copy estimate', industry: 'Electrical', region: 'US' },
+        estimateViewModel: {
+          id: 'estimateId',
+          name: 'copy estimate',
+          industry: 'Electrical',
+          region: 'US',
+          workBreakdownTreeList: [{ id: '1', name: 'Phase' }],
+        } as HcuiEstimate,
         customerForest: 'customerForestId',
       } as EstimateToCreate;
 
@@ -137,6 +143,7 @@ describe('HcuiEstimateDataService', () => {
         name: 'copy estimate',
         industry: 'Electrical',
         region: 'US',
+        workBreakdownTreeList: [{ id: '1', name: 'Phase' }]
       });
       expect(requestResult.request.body.options.withTakeoffs).toEqual(true);
     });

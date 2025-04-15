@@ -39,9 +39,7 @@ Annotations are categorized into:
 - **takeoff annotations**
   - these are the count, length and area takeoff annotations which are used as measurements for an estimate
 - **non-takeoff annotations**
-  - these may represent a user's remarks or other sorts of annotations which are not necessarily quantifiable, not used as measurements (notes, highlights, images, etc.)
-- **workspace annotations**
-  - these annotations define a scale for a particular area of the drawing (they influence the quantities of contained takeoff annotations)
+  - these may represent a user's remarks or other sorts of annotations which are not necessarily quantifiable, not used directly as measurements (notes, highlights, images, etc.)
 
 See [Annotation](../annotations/model/src/lib/server/annotation-domain/annotation.ts) for the full list of annotation types.
 
