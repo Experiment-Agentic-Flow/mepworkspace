@@ -11,7 +11,6 @@ import {
   FabricPolygonWorkspaceAnnotation,
   FabricPolygonWorkspaceCircle,
   FabricReviewCircle,
-  FabricTakeoffAnnotation,
   MiscFabricGroupType,
   MiscFabricType,
   MODES,
@@ -27,10 +26,8 @@ import PendingSelectionManager from '../core/pending-selection.manager';
 import Selector from '../core/selector';
 import Utilities from '../core/utilities';
 import { ObjectUtils } from '../core/utilities.object';
-import { UncountUtils } from '../core/utilities.uncount';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { LegendProcessor } from '../legend/legend.processor';
-import { act } from '@ngrx/effects';
 
 @Injectable({
   providedIn: 'root',
