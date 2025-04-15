@@ -1,22 +1,20 @@
 import { TestBed } from '@angular/core/testing';
-import { TranslocoTestingModule } from '@ngneat/transloco';
-import { hot } from 'jasmine-marbles';
-import { MockService } from 'ng-mocks';
-import { EMPTY, of } from 'rxjs';
-import { environment } from '../../environments/environment';
-import { SharedEstimatingGraphicalTakeoffMainFeatureStateService } from './shared-estimating-graphical-takeoff-main-feature-state.service';
-import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
+import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
+import { CanvasSettings, defaultData } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlagsApiService } from '@hcworkspace/shared/feature-flags/data-access';
-import { CanvasSettings, defaultData } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
+import { TranslocoTestingModule } from '@ngneat/transloco';
+import { MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
+import { SharedEstimatingGraphicalTakeoffMainFeatureStateService } from './shared-estimating-graphical-takeoff-main-feature-state.service';
 
 describe('SharedEstimatingGraphicalTakeoffMainFeatureStateService', () => {
-  let sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService;
+  let sharedGraphicalTakeoffSettingsFacade: SharedGraphicalTakeoffSettingsFacade;
   let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(() => {
-    sharedGraphicalTakeoffSettingsStateService = MockService(SharedGraphicalTakeoffSettingsStateService, {
-      userSettings$: of({
+    sharedGraphicalTakeoffSettingsFacade = MockService(SharedGraphicalTakeoffSettingsFacade, {
+      graphicalTakeoffSettings$: of({
         canvasSettings: {
           canvasWidth: 100,
           canvasHeight: 100,
@@ -44,8 +42,8 @@ describe('SharedEstimatingGraphicalTakeoffMainFeatureStateService', () => {
       ],
       providers: [
         {
-          provide: SharedGraphicalTakeoffSettingsStateService,
-          useValue: sharedGraphicalTakeoffSettingsStateService,
+          provide: SharedGraphicalTakeoffSettingsFacade,
+          useValue: sharedGraphicalTakeoffSettingsFacade,
         },
         { provide: FeatureFlagsApi, useValue: featureFlagsApi },
       ],
@@ -57,7 +55,7 @@ describe('SharedEstimatingGraphicalTakeoffMainFeatureStateService', () => {
     expect(service).toBeTruthy();
   });
 
-  it('Should get canvas settings from the sharedGraphicalTakeoffSettingsStateService', () => {
+  it('Should get canvas settings from the sharedGraphicalTakeoffSettingsFacade', () => {
     const service = TestBed.inject(SharedEstimatingGraphicalTakeoffMainFeatureStateService);
     const emits = [];
 

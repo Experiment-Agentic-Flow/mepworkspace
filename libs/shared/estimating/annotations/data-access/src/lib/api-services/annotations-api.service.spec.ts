@@ -373,6 +373,17 @@ describe('AnnotationsApiService', () => {
     });
   });
 
+  describe('toggleAnnotationDetailsPanel', () => {
+    it('should toggle the annotation details panel', () => {
+      const api = TestBed.inject(AnnotationsApiService);
+      jest.spyOn(annotationsFacade, 'toggleAnnotationDetailsPanel');
+
+      api.toggleAnnotationDetailsPanel();
+
+      expect(annotationsFacade.toggleAnnotationDetailsPanel).toHaveBeenCalled();
+    });
+  });
+
   describe('setCurrentAnnotationGroup()', () => {
     it('should set the current annotation group', () => {
       const api = TestBed.inject(AnnotationsApiService);

@@ -8,6 +8,7 @@ import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-a
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -18,7 +19,6 @@ import { NOTIFICATION_COMMANDS } from '../+state/notifications/models/notificati
 import { NotificationsHandler } from '../+state/notifications/notifications.handler';
 import { environment } from '../../environments/environment';
 import { SharedAnnotationStateService } from './shared-annotations-state.service';
-import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 
 describe('SharedAnnotationStateService', () => {
   const drawingsService = {
@@ -50,8 +50,8 @@ describe('SharedAnnotationStateService', () => {
 
     const scalesFacade = MockService(ScalesFacade);
 
-    const sharedGraphicalTakeoffSettingsStateService = MockService(SharedGraphicalTakeoffSettingsStateService);
-    sharedGraphicalTakeoffSettingsStateService.userSettings$ = of();
+    const sharedGraphicalTakeoffSettingsFacade = MockService(SharedGraphicalTakeoffSettingsFacade);
+    sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$ = of();
 
     TestBed.configureTestingModule({
       imports: [
@@ -73,8 +73,8 @@ describe('SharedAnnotationStateService', () => {
         { provide: NotificationsHandler, useValue: notificationsHandler },
         { provide: ScalesFacade, useValue: scalesFacade },
         {
-          provide: SharedGraphicalTakeoffSettingsStateService,
-          useValue: sharedGraphicalTakeoffSettingsStateService,
+          provide: SharedGraphicalTakeoffSettingsFacade,
+          useValue: sharedGraphicalTakeoffSettingsFacade,
         },
         { provide: DrawingsService, useValue: drawingsService },
         { provide: ViewsFacade, useValue: viewsFacade },
