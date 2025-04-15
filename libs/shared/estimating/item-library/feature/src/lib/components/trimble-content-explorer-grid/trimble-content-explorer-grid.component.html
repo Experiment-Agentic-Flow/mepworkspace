@@ -52,11 +52,13 @@
   <mep-data-load-error></mep-data-load-error>
 </ng-template>
 
-<mep-results-grid-column-filter
-  [(visible)]="showFilterPanel"
-  [position]="filterPanelPosition"
-  [filterKey]="filterKey"
-  [filterCategories]="filterCategories"
-  [selectedFilterCategories]="selectedFilterCategories"
-  [resultFilterCategoriesLoading]="resultFilterCategoriesLoading"
-></mep-results-grid-column-filter>
+@if(enableCustomFilterPanel){
+  <mep-results-grid-column-filter
+    [(visible)]="showFilterPanel"
+    [position]="filterPanelPosition"
+    [filterKey]="filterKey"
+    [filterCategories]="filterCategories"
+    [selectedFilterCategories]="selectedFilterCategories"
+    [resultFilterCategoriesLoading]="resultFilterCategoriesLoading"
+  ></mep-results-grid-column-filter>
+}

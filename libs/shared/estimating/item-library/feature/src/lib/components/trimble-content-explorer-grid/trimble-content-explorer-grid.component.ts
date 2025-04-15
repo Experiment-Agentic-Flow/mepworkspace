@@ -80,6 +80,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   @Output() componentBusyChange: EventEmitter<boolean> = new EventEmitter();
   @Output() rowDblClicked: EventEmitter<void> = new EventEmitter();
 
+  enableCustomFilterPanel = false;
   filterKey: string = '';
   showFilterPanel = false;
   filterPanelPosition: any = null;
@@ -283,6 +284,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
 
   onCellPrepared(e) {
     if (e.rowType === "header" && !!e.column.customFilterKey) {
+      this.enableCustomFilterPanel = true;
       setTimeout(() => {
         let ele = e.cellElement.querySelector(".dx-header-filter");
 
