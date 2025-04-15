@@ -22,7 +22,6 @@ export class ResultsGridColumnFilterComponent implements OnChanges {
 
   filterItems = [];
   selectedFilterItems = [];
-  isFilterItemsSelected = false;
   filterTitle: string = '';
   isLoading$: Observable<boolean>;
 
