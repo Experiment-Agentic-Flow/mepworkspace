@@ -56,32 +56,45 @@ export class SettingsManagementComponent implements OnInit, OnDestroy {
       this.keyboardShortcuts = userSettings?.keyboardShortcuts;
     });
 
-    userSettingsSection.links.push({ template: 'canvasSettings', name: 'takeoff' });
+    userSettingsSection.links.push({
+      template: 'canvasSettings',
+      name: 'takeoff',
+      dataProductId: 'userSettingsTakeoffLink',
+    });
 
-    companySettingsSection.links.push({ template: 'scalesList', name: 'scales', dataProductAttribute: 'scalesTab' });
+    companySettingsSection.links.push({
+      template: 'scalesList',
+      name: 'scales',
+      dataProductId: 'companySettingsScalesLink',
+    });
     companySettingsSection.links.push({
       template: 'customSymbolPoints',
       name: 'canvasSettings.customSymbolPoints',
-      dataProductAttribute: 'symbolPointsTab',
+      dataProductId: 'companySettingsSymbolPointsLink',
     });
 
     companySettingsSection.links.push({
       template: 'stylesList',
       name: 'canvasSettings.stylesSettings',
-      dataProductAttribute: 'stylesTab',
+      dataProductId: 'companySettingsStylesLink',
     });
 
     companySettingsSection.links.push({
       template: 'layerTemplates',
       name: 'canvasSettings.layerTemplatesSettings',
-      dataProductAttribute: 'layerTemplatesTab',
+      dataProductId: 'companySettingsLayerTemplatesLink',
     });
 
     userSettingsSection.links.push({
       template: 'keyboardShortcuts',
       name: 'keyboardShortcutsSettings.keyboardShortcuts',
+      dataProductId: 'userSettingsKeyboardShortcutsLink',
     });
-    userSettingsSection.links.push({ template: 'performance', name: 'performanceSettings.performance' });
+    userSettingsSection.links.push({
+      template: 'performance',
+      name: 'performanceSettings.performance',
+      dataProductId: 'userSettingsPerformanceLink',
+    });
 
     this.settingsToolbarSections.push(userSettingsSection);
     this.settingsToolbarSections.push(companySettingsSection);
