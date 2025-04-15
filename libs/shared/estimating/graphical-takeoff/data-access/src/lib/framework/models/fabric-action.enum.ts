@@ -1,4 +1,4 @@
-export enum Action {
+export enum FabricAction {
     drag = 'drag',
     scale = 'scale',
 }

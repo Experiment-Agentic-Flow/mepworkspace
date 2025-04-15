@@ -2,7 +2,6 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
-  Action,
   ActionType,
   AnnotationGroup,
   AnnotationGroupType,
@@ -35,6 +34,7 @@ import DataSerializer from './data-serializer';
 import Utilities from './utilities';
 import { ObjectUtils } from './utilities.object';
 import WorkspaceUtil from './utilities.workspace';
+import { FabricAction } from '../models/fabric-action.enum';
 
 describe('DataSerializer', () => {
   let annotationsApi: AnnotationsApi;
@@ -468,11 +468,11 @@ describe('DataSerializer', () => {
           crudOperation: CrudOperation.save,
         },
       ];
-      const saveOptions = { isNew: false, unCount: false, notify: true, context: null, action: Action.drag };
+      const saveOptions = { isNew: false, unCount: false, notify: true, context: null, action: FabricAction.drag };
       const viewport = { a: 1.2, b: 0, c: 0, d: 1.2, tx: 159.36, ty: -256.78 } as TransformMatrix;
       const groupToUpdate = [{ annotations: [{ id: 'testAnnotationsId' }] }];
 
-      dataSerializer.saveAnnotationGroups(annotationGroupSaveObjects, saveOptions);
+      dataSerializer.saveAnnotationGroups(annotationGroupSaveObjects, <any>saveOptions);
 
       expect(annotationsApi.updateLinkedViewAnnotation).toHaveBeenCalledWith(groupToUpdate[0], viewport);
       expect(annotationsApi.handleGroupPersistence).not.toHaveBeenCalled();
@@ -493,9 +493,9 @@ describe('DataSerializer', () => {
           crudOperation: CrudOperation.save,
         },
       ];
-      const saveOptions = { isNew: false, unCount: false, notify: true, context: null, action: Action.scale };
+      const saveOptions = { isNew: false, unCount: false, notify: true, context: null, action: FabricAction.scale };
 
-      dataSerializer.saveAnnotationGroups(annotationGroupSaveObjects, saveOptions);
+      dataSerializer.saveAnnotationGroups(annotationGroupSaveObjects, <any>saveOptions);
 
       expect(annotationsApi.updateLinkedViewAnnotation).not.toHaveBeenCalled();
       expect(annotationsApi.handleGroupPersistence).toHaveBeenCalledWith({
@@ -530,9 +530,9 @@ describe('DataSerializer', () => {
           crudOperation: CrudOperation.save,
         },
       ];
-      const saveOptions = { isNew: false, unCount: false, notify: true, context: null, action: Action.drag };
+      const saveOptions = { isNew: false, unCount: false, notify: true, context: null, action: FabricAction.drag };
 
-      dataSerializer.saveAnnotationGroups(annotationGroupSaveObjects, saveOptions);
+      dataSerializer.saveAnnotationGroups(annotationGroupSaveObjects, <any>saveOptions);
 
       expect(annotationsApi.updateLinkedViewAnnotation).not.toHaveBeenCalled();
       expect(annotationsApi.handleGroupPersistence).toHaveBeenCalledWith({

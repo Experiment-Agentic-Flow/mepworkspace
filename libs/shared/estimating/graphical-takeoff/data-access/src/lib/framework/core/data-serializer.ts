@@ -1,7 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
-  Action,
   ActionType,
   AnnotationGroup,
   AnnotationGroupType,
@@ -31,6 +30,7 @@ import Selector from './selector';
 import Utilities from './utilities';
 import { ObjectUtils } from './utilities.object';
 import WorkspaceUtil from './utilities.workspace';
+import { FabricAction } from '../models/fabric-action.enum';
 
 /**
  * data persistence functions
@@ -115,7 +115,7 @@ export default class DataSerializer {
       annotationGroupSaveData.length === 1 &&
       annotationGroupSaveData[0].group?.length === 1 &&
       annotationGroupSaveData[0].group[0].groupType === AnnotationGroupType.linkedView &&
-      options.action === Action.drag
+      options.action === FabricAction.drag
     ) {
       // update the viewport when moving a linked view annotation
       const viewport = ActiveCanvas.backgroundCanvas.getCanvasPanZoom();
@@ -346,5 +346,5 @@ interface CanvasDataSaveOptions {
    * represents a fitting (an estimate line item that itself requires deletion).
   */
  takeoffIdsToDelete?: string[];
- action?: Action;
+ action?: FabricAction;
 }
