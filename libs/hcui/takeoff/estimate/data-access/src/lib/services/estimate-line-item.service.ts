@@ -40,7 +40,7 @@ export class EstimateLineItemService {
   }
 
   editAssembly(assembly: EstimateLineItem) {
-    return this.httpClient.post<EstimateLineItem>(`${this.estimateLineItemBaseURI}/assemblylineitem/replace`, assembly);
+    return this.httpClient.post<EstimateLineItem>(`${this.estimateLineItemBaseURI}/v2/assemblylineitem/replace`, assembly);
   }
 
   createEstimateLineItem(estimateLineItem: EstimateLineItem) {

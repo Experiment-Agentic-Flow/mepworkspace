@@ -1,5 +1,6 @@
 import { Observable } from 'rxjs';
 import { FileProcessingStatus, ProjectResponse, ValidFileProcessingFormats } from '../../model/src';
+import { FSObject } from 'trimble-connect-sdk';
 import { Signal } from '@angular/core';
 
 /**
@@ -13,6 +14,8 @@ export abstract class ProjectsApi {
   abstract deletedProjectsIds$: Observable<string[]>;
 
   abstract selectedProject$: Observable<ProjectResponse>;
+
+  abstract filesAndFolders$: Observable<FSObject[]>;
 
 
   /**
@@ -42,4 +45,6 @@ export abstract class ProjectsApi {
   abstract selectProject(projectId): void
 
   abstract getFileProcessingStatus(fieldId: string, format: ValidFileProcessingFormats): Observable<FileProcessingStatus>
+
+  abstract  getFilesAndFolders(): void;
 }
