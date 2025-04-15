@@ -4,7 +4,7 @@
   [ngClass]="{ disabled: isDisabled }"
 >
   <div #toggleButton class="dropdown-btn" (click)="toggleMenu()">
-    <div>{{ selectedDrawing.numberText?.trim() && selectedDrawing?.name ? selectedDrawing.numberText + ' - ' + selectedDrawing?.name : selectedDrawing?.name }}</div>
+    <div>{{ selectedDrawing.fullName }}</div>
     <span class="arrow" [ngClass]="{ 'down-arrow': !isDropdownOpen, 'up-arrow': isDropdownOpen }"></span>
   </div>
   <div #dropdownContent *ngIf="isDropdownOpen" class="dropdown-content">

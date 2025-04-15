@@ -4,8 +4,8 @@
   class="drawing-item-container"
   [ngClass]="{ 'active-drawing': drawing.id === activeDrawing.id }">
   <div class="drawing-item" (click)="onSetActiveDrawing(drawing.id)" >
-    <div class="drawing-name" title="{{ drawing.numberText?.trim() ? drawing.numberText + ' - ' + drawing.name : drawing.name }}">
-      {{ drawing.numberText?.trim() ? drawing.numberText + ' - ' + drawing.name : drawing.name }}
+    <div class="drawing-name" title="{{ drawing.fullName }}">
+      {{ drawing.fullName }}
     </div>
     <div class="scale-name">
       {{ t('scale') }}:

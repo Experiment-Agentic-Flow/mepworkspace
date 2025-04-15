@@ -57,7 +57,12 @@ const getSortedDrawings = createSelector(getDrawingsList, getActiveSort, (drawin
 });
 
 const getAllActiveDrawings = createSelector(getSortedDrawings, (drawings: Drawing[]) => {
-  return drawings.filter((drawing) => !drawing.activeVersionId);
+  return drawings
+    .filter((drawing) => !drawing.activeVersionId)
+    .map((drawing) => ({
+      ...drawing,
+      fullName: drawing.numberText?.trim() ? drawing.numberText + ' - ' + drawing.name : drawing.name
+    }));
 });
 
 const getAllActiveAndInactiveDrawings = createSelector(getSortedDrawings, (drawings: Drawing[]) => {
