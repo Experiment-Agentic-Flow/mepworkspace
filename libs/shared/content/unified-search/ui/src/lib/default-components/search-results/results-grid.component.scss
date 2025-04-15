@@ -21,6 +21,10 @@
   }
 }
 
+:host ::ng-deep #resultsView:not(.enable-custom-filter-panel) .dx-datagrid .dx-column-indicators {
+  float: left !important;
+}
+
 ::ng-deep .dx-header-filter-menu .dx-button {
   height: auto !important;
 }

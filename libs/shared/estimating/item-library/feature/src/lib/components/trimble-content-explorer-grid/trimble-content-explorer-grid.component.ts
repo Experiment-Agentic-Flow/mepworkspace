@@ -69,7 +69,6 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   @Input() paginationMode: 'client' | 'server';
   @Input() pageSize: number;
   @Input() enableColumnFilter: boolean;
-  @Input() enableCustomFiltering: boolean;
   @Input() showBeginYourSearchImage = true;
   @Input() showNothingToSearchForImage = false;
   @Input() showSelectedItemHasNoResultsImage = false;
@@ -283,7 +282,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   }
 
   onCellPrepared(e) {
-    if (e.rowType === "header" && !!e.column.filterKey && this.enableCustomFiltering) {
+    if (e.rowType === "header" && !!e.column.customFilterKey) {
       setTimeout(() => {
         let ele = e.cellElement.querySelector(".dx-header-filter");
 
@@ -305,7 +304,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
               offset: {x: -110, y: 148},
               collision: 'fit',
             };
-            this.filterKey = e.column.filterKey;
+            this.filterKey = e.column.customFilterKey;
 
             x.stopPropagation();
           });
@@ -313,7 +312,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
       });
     }
   }
-  
+
   gridContentReady(_) {
     this.contentReadySubject.next(true);
     this.emitComponentBusy(false);

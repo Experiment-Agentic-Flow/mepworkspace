@@ -1,4 +1,4 @@
-<div id="resultsView">
+<div id="resultsView" [class.enable-custom-filter-panel]="enableCustomFilterPanel" >
   <mep-grid [hidden]="showBeginYourSearchImage || showNothingToSearchForImage || showSelectedItemHasNoResultsImage" #mepGrid [gridOptions]="gridOptions"></mep-grid>
 
   <div id="begin-your-search" [hidden]="!showBeginYourSearchImage || showNothingToSearchForImage || showSelectedItemHasNoResultsImage">
@@ -52,12 +52,17 @@
   <mep-data-load-error></mep-data-load-error>
 </ng-template>
 
-<mep-results-grid-column-filter
-  [(visible)]="showFilterPanel"
-  [position]="filterPanelPosition"
-  [filterKey]="filterKey"
-  [filterCategories]="filterCategories"
-  [selectedFilterCategories]="selectedFilterCategories"
-  [resultFilterCategoriesLoading]="resultFilterCategoriesLoading"
-></mep-results-grid-column-filter>
+<!-- Only enable when required to stop css bleeding into the built in filter panel -->
+@if(enableCustomFilterPanel){
+  <mep-results-grid-column-filter
+    [(visible)]="showFilterPanel"
+    [position]="filterPanelPosition"
+    [filterKey]="filterKey"
+    [filterCategories]="filterCategories"
+    [selectedFilterCategories]="selectedFilterCategories"
+    [resultFilterCategoriesLoading]="resultFilterCategoriesLoading"
+  ></mep-results-grid-column-filter>
+}
+
+
 

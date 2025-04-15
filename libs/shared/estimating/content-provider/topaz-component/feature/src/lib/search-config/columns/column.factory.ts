@@ -37,12 +37,12 @@ export class ColumnFactory {
       }),
       createColumnOptions({
         dataField: 'installationType',
-        filterKey: 'installType',
+        customFilterKey: 'installType',
         allowFiltering: false,
       }),
       createColumnOptions({
         dataField: 'manufacturerName',
-        filterKey: 'manufacturerName', //Required for custom filtering
+        customFilterKey: 'manufacturerName', //Required for custom filtering
         allowFiltering: this.newTopazResultsFilterEnabled(),
       }),
       createColumnOptions({
