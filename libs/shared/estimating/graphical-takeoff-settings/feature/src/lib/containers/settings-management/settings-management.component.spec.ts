@@ -147,17 +147,17 @@ describe('SettingsManagementComponent', () => {
     expectedCompanySettingsSection.links.push({
       template: 'scalesList',
       name: 'scales',
-      dataProductId: 'scalesTab',
+      dataProductId: 'companySettingsScalesLink',
     });
     expectedCompanySettingsSection.links.push({
       template: 'customSymbolPoints',
       name: 'canvasSettings.customSymbolPoints',
-      dataProductId: 'symbolPointsTab',
+      dataProductId: 'companySettingsSymbolPointsLink',
     });
     expectedCompanySettingsSection.links.push({
       template: 'stylesList',
       name: 'canvasSettings.stylesSettings',
-      dataProductId: 'stylesTab',
+      dataProductId: 'companySettingsStylesLink',
     });
     const expectedUserSettingsSection: SettingsSection = { name: 'canvasSettings.userSettings', links: [] };
     expectedUserSettingsSection.links.push({
