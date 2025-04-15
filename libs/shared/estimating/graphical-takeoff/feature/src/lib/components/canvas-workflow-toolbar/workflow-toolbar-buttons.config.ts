@@ -56,9 +56,13 @@ export class WorkflowToolbarButtonsConfig {
     tooltipText$: of(this.translocoService.translate('sharedAnnotations.sidebar.annotationDetails')),
     icon$: of({ svgSrc: this.assetPath('annotation-details.svg') }),
     dataTestId: 'annotationDetails',
+    dataProductId: 'annotationDetailsToolbarButton',
   };
 
-  readonly autoCount: ToolbarButtonData = this.config.autoCount;
+  readonly autoCount: ToolbarButtonData = {
+    ...this.config.autoCount,
+    dataProductId: 'autoCountRightToolbarButton',
+  };
 
   readonly drawingCompare: ToolbarButtonData = {
     onClick: () => {
@@ -73,6 +77,7 @@ export class WorkflowToolbarButtonsConfig {
     tooltipText$: of(this.translocoService.translate('canvas.drawingCompare')),
     icon$: of({ svgSrc: this.assetPath('drawing_compare.svg') }),
     dataTestId: 'canvasDrawingCompare',
+    dataProductId: 'drawingCompareToolbarButton',
   };
 
   readonly renameCurrentDrawing: ToolbarButtonData = {
@@ -88,6 +93,7 @@ export class WorkflowToolbarButtonsConfig {
     tooltipText$: of(this.translocoService.translate('canvas.renameDrawing')),
     icon$: of({ svgSrc: this.assetPath('rename-drawing.svg') }),
     dataTestId: 'canvasRenameCurrentDrawing',
+    dataProductId: 'renameCurrentDrawingToolbarButton',
   };
 
   readonly manageLayers: ToolbarButtonData = {
@@ -99,6 +105,7 @@ export class WorkflowToolbarButtonsConfig {
     tooltipText$: of(this.translocoService.translate('layersFeature.layerSection.manageLayer')),
     icon$: of({ svgSrc: this.assetPath('manage-layers.svg') }),
     dataTestId: 'manageLayers',
+    dataProductId: 'manageLayersToolbarButton',
   };
 
   private assetPath(fileName: string) {

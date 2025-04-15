@@ -2,6 +2,7 @@
   <div id="drawing-tabs-container">
     <mep-drawing-tab
       #drawingTab
+      data-product-id="currentDrawingCanvasDropdown"
       [selectedDrawing]="activeDrawing"
       (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
       [isMultiPageRunPanelOpen]="isMultiPageRunInProgress()"

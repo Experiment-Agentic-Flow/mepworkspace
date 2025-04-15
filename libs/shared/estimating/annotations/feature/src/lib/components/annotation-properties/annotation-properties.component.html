@@ -45,6 +45,7 @@
   <ng-template #rightCanvasPanelHeaderTemplate>
     <mep-toggle-button
       id="autoOpenAnnotationDetailsToggle"
+      data-product-id="autoOpenAnnotationDetailsToggle"
       [labelValue]="t('autoOpen')"
       [value]="autoOpenEnabled()()"
       (valueChanged)="setAutoOpen($event)"
