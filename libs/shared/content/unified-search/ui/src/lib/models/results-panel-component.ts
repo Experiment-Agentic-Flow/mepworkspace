@@ -25,7 +25,6 @@ export interface ISearchResultsPanelComponent {
   showNothingToSearchForImage: boolean;
   showSelectedItemHasNoResultsImage: boolean;
   showDataLoadError?: boolean;
-  enableCustomFiltering: boolean;
   filterCategories: Array<ResultFilterCategory>;
   selectedFilterCategories: Array<ResultFilterCategory>;
   resultFilterCategoriesLoading: boolean;

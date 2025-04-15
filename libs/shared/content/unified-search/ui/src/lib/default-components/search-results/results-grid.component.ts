@@ -39,7 +39,6 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   @Input() paginationMode: 'client' | 'server';
   @Input() pageSize: number;
   @Input() enableColumnFilter: boolean;
-  @Input() enableCustomFiltering: boolean;
   @Input() showBeginYourSearchImage = true;
   @Input() showNothingToSearchForImage = false;
   @Input() showSelectedItemHasNoResultsImage = false;
@@ -61,6 +60,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   @Output() componentBusyChange: EventEmitter<boolean> = new EventEmitter();
   @Output() rowDblClicked: EventEmitter<void> = new EventEmitter();
 
+  enableCustomFilterPanel = false;
   private results$ = new BehaviorSubject({ data: [], pageNumber: 0, totalCount: 0 });
   private gridDataSource: DataSource;
   private isPageLoading = false;
@@ -203,7 +203,9 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
   }
 
   onCellPrepared(e) {
-    if (e.rowType === "header" && !!e.column.filterKey && this.enableCustomFiltering) {
+    if (e.rowType === "header" && !!e.column.customFilterKey) {
+      //Only use the custom filter component if the column has a custom filter key
+      this.enableCustomFilterPanel = true;
       setTimeout(() => {
         let ele = e.cellElement.querySelector(".dx-header-filter");
 
@@ -225,7 +227,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
               offset: {x: -110, y: 148},
               collision: 'fit',
             };
-            this.filterKey = e.column.filterKey;
+            this.filterKey = e.column.customFilterKey;
 
             x.stopPropagation();
           });

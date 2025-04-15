@@ -20,7 +20,6 @@ export class TakeoffSearchComponent implements OnInit {
 
   ngOnInit(): void {
     this.contentSearchOptions.providers = this.providerConfigs;
-    this.contentSearchOptions.searchResults.enableCustomFiltering = true;
 
     this.contentSearchOptions.actions.addSearchItem.text =
       this.translocoService.translate(`${featureScopeName}.takeoffSearch.addTakeoffButton`);

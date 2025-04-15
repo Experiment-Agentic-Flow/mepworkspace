@@ -27,7 +27,6 @@ export class TrimbleContentExplorerContainerComponent implements OnInit, OnDestr
     this.stateService.searchProviderConfigs$.pipe(takeUntil(this.unsubscribe$)).subscribe((providerConfig) => {
       this.contentSearchOptions.providers = providerConfig;
       this.contentSearchOptions.providers[0].components.resultsComponent.componentOverride = TrimbleContentExplorerGridComponent;
-      this.contentSearchOptions.searchResults.enableCustomFiltering = true;
     });
   }
 
