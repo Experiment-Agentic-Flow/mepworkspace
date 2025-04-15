@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Actions, ofType } from '@ngrx/effects';
+import { Actions } from '@ngrx/effects';
 import { Store } from '@ngrx/store';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import * as quantityTakeoffManagerQuery from './quantity-takeoff-manager.selectors';
@@ -7,7 +7,7 @@ import {
   QuantityTakeoffItem,
   RestoreTakeoffQuantity,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { catchError, map, merge, Observable, of } from 'rxjs';
+import { catchError, map, Observable, of } from 'rxjs';
 import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
  
 /**

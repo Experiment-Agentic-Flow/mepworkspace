@@ -25,7 +25,7 @@ describe('PropertyColumnOptionsRowComponent', () => {
 
     fixture = TestBed.createComponent(PropertyColumnOptionsRowComponent);
     component = fixture.componentInstance;
-    component.dataSource = [{ id: 'property,pset', text: 'Property,Pset' }];
+    component.dataSource = [{ id: 'property,pset', name: 'Property,Pset' }];
     fixture.detectChanges();
   });
 
@@ -75,7 +75,7 @@ describe('PropertyColumnOptionsRowComponent', () => {
 
     expect(reorderEvent.toData).toEqual(['item4', 'item2', 'item5']);
     expect(reorderedColumnsSpy).toHaveBeenCalledWith({
-      List: [{ id: 'property,pset', text: 'Property,Pset' }],
+      List: [{ id: 'property,pset', name: 'Property,Pset' }],
     });
   });
 
