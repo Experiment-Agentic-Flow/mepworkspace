@@ -23,6 +23,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byCopyContextMenu = By.Id("copyMenuItem");
     private By _byDeleteContextMenu = By.Id("deleteAnnotationMenuItem");
     private By _byElevationContextMenu = By.Id("toggleElevationMenuItem");
+    private By _byFindInMeasurementSummaryContextMenu = By.Id("findInMeasurementSummaryMenuItem");
     private By _byLockContextMenu = By.Id("annotationWorkspaceLock");
     private By _byMergeContextMenu = By.Id("mergeMenuItem");
     private By _byMultiPageContextMenu = By.Id("multiPageRunMenuItem");
@@ -50,6 +51,8 @@ namespace MEP.automation.graphicalTakeoff.Pages
     public void ClickDeleteContextMenu() => ActionsHelper.Click(_byDeleteContextMenu);
 
     public void ClickElevationContextMenu() => ActionsHelper.Click(_byElevationContextMenu);
+
+    public void ClickFindInMeasurementSummaryContextMenu() => ActionsHelper.Click(_byFindInMeasurementSummaryContextMenu);
 
     public void ClickLockContextMenu() => ActionsHelper.Click(_byLockContextMenu);
 

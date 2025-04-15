@@ -346,16 +346,6 @@ export class AnnotationsSelectors {
     }
   );
 
-  readonly getIsAnnotationDetailsPanelPinned = createSelector(
-    this.getAnnotationsState,
-    (state) => state.isDetailsPanelPinned
-  );
-
-  readonly getShowAnnotationDetailsPanel = createSelector(
-    this.getAnnotationsState,
-    (state) => state.showAnnotationDetailsPanel
-  );
-
   readonly getIsEstimatingFilteringEnabled = createSelector(
     this.getAnnotationsState,
     (state) => state.isEstimatingFilteringEnabled
@@ -427,6 +417,11 @@ export class AnnotationsSelectors {
 
       const layerId = group.annotations[0]?.layerId || DEFAULT_LAYER;
       if (!baseFilters.layers[layerId]?.checked) {
+        return false;
+      }
+
+      const workspaceLabel = 'label' in group.annotations[0] ? group.annotations[0].label : undefined;
+      if (workspaceLabel && !baseFilters.workspaces[workspaceLabel]?.checked) {
         return false;
       }
 

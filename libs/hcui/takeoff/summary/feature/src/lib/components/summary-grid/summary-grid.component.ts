@@ -55,7 +55,7 @@ import {
 import { IdentifierSource, PricingItem } from '@hcworkspace/shared/content/distributor/pricing/model';
 import { NotificationService } from '../../services/notification.service';
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
-import { DiscountOrigin, EstimateLineItem, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import { EstimateLineItem, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { exportDataGrid } from 'devextreme/excel_exporter';
 import { Workbook } from 'exceljs';
 import saveAs from 'file-saver';
@@ -426,7 +426,7 @@ export class SummaryGridComponent implements OnDestroy, OnInit {
       case this.summaryGridColumnDefinition.netPrice.dataField: {
         if (
           cell.data.priceOrigin === PriceOrigin.UserDefined ||
-          cell.data.discountOrigin === DiscountOrigin.UserDefined
+          cell.data.priceOrigin === PriceOrigin.UserDiscounted
         ) {
           return this.showNetPriceCellNotification();
         }

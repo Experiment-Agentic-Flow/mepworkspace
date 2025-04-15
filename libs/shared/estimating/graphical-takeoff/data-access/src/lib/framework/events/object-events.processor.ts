@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountContextType, MatchSelection } from '@hcworkspace/shared/estimating/autocount/model';
 import {
@@ -30,6 +30,7 @@ import { ObjectUtils } from '../core/utilities.object';
 import { UncountUtils } from '../core/utilities.uncount';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { LegendProcessor } from '../legend/legend.processor';
+import { act } from '@ngrx/effects';
 
 @Injectable({
   providedIn: 'root',
@@ -53,7 +54,13 @@ export class ObjectEventsProcessor {
   ) {}
 
   onNewObjectAdded(object: any) {
-    this.dataSerializer.saveObject(object, { isNew: true, unCount: false, notify: true, context: null });
+    this.dataSerializer.saveObject(object, {
+      isNew: true,
+      unCount: false,
+      notify: true,
+      context: null,
+      actionType: ActionType.createGroup,
+    });
     ActiveCanvas.canvas.remove(ActiveCanvas.rectangleAreaText);
     ActiveCanvas.canvas.remove(ActiveCanvas.rectangleLengthText);
     ActiveCanvas.canvas.remove(ActiveCanvas.circleAreaText);
@@ -78,7 +85,12 @@ export class ObjectEventsProcessor {
     if (!args.skipSave && modifiedObjectsSet.size > 0) {
       const modifiedObjects = [...modifiedObjectsSet] as FabricObjectWith<'groupId'>[];
       const objectsToSave = this.workspaceUtil.updateWorkspaceOnObjects(modifiedObjects);
-      this.dataSerializer.saveObjects([...objectsToSave], { notify: this.notifyToEstimating, action: args.action });
+
+      this.dataSerializer.saveObjects([...objectsToSave], {
+        notify: this.notifyToEstimating,
+        actionType: ActionType.modifyAnnotations,
+        action: args.action
+      });
     }
 
     this.notifyToEstimating = false;

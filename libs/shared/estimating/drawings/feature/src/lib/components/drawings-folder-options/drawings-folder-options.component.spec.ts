@@ -18,16 +18,12 @@ import { DrawingFolderOptionsComponent } from './drawings-folder-options.compone
 describe('DrawingFolderOptionsComponent', () => {
   let component: DrawingFolderOptionsComponent;
   let fixture: ComponentFixture<DrawingFolderOptionsComponent>;
-  let stateService: StateService;
   let drawingsFacade: DrawingsFacade;
 
   beforeEach(async () => {
     drawingsFacade = MockService(DrawingsFacade);
     spyOnAllFunctions(drawingsFacade);
-    stateService = MockService(StateService, {
-      getFilesAndFolders: () => {},
-    });
-    spyOnAllFunctions(stateService);
+   
 
     jest.spyOn(console, 'log').mockImplementation();
 
@@ -56,7 +52,6 @@ describe('DrawingFolderOptionsComponent', () => {
       ],
       providers: [
         { provide: DrawingsFacade, useValue: drawingsFacade },
-        { provide: StateService, useValue: stateService },
       ],
     }).compileComponents();
   });

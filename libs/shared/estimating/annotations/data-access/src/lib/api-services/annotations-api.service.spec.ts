@@ -249,6 +249,17 @@ describe('AnnotationsApiService', () => {
     });
   });
 
+  describe('updateAnnotationsScale', () => {
+    it('should call updateAnnotationsScale on the annotationsFacade', () => {
+      const api = TestBed.inject(AnnotationsApiService);
+      jest.spyOn(annotationsFacade, 'updateAnnotationsScale');
+
+      api.updateAnnotationsScale('123', 1.234);
+
+      expect(annotationsFacade.updateAnnotationsScale).toHaveBeenCalledWith('123', 1.234);
+    });
+  });
+
   describe('handleGroupPersistence', () => {
     it('should handle the persistence state of a group of annotations', () => {
       const api = TestBed.inject(AnnotationsApiService);
@@ -360,6 +371,17 @@ describe('AnnotationsApiService', () => {
       api.setSelectedAnnotations(annotationIds, true);
 
       expect(setSelectedAnnotationsSpy).toHaveBeenCalledWith(annotationIds, true);
+    });
+  });
+
+  describe('toggleAnnotationDetailsPanel', () => {
+    it('should toggle the annotation details panel', () => {
+      const api = TestBed.inject(AnnotationsApiService);
+      jest.spyOn(annotationsFacade, 'toggleAnnotationDetailsPanel');
+
+      api.toggleAnnotationDetailsPanel();
+
+      expect(annotationsFacade.toggleAnnotationDetailsPanel).toHaveBeenCalled();
     });
   });
 
