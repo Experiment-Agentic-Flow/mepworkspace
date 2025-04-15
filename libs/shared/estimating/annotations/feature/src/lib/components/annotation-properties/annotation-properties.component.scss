@@ -1,89 +1,64 @@
 @import 'trimbleThemes/theme.scss';
+
 .colors-container {
-  justify-content: center;
+  display: flex;
+  justify-content: space-evenly;
 }
 
-.annotationPropertiesContainer {
-  .no-annotation-selected-message-container {
-    background-color: $col_white;
-    .no-annotation-selected-message {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-      .svg-icon {
-        margin-top: 66px;
-        --fill: #{$col_trimble_gray};
-        --stroke: #{$col_trimble_gray};
-      }
-      .title {
-        font-weight: 700;
-        font-size: 14px;
-        line-height: 18px;
-        text-align: center;
-        letter-spacing: 0.15px;
-      }
-      .message {
-        font-weight: 400;
-        width: 288px;
-        font-size: 16px;
-        line-height: 21px;
-        text-align: center;
-        letter-spacing: 0.0015em;
-      }
-    }
-  }
-}
-
-:host ::ng-deep .annotationPropertiesContainer #annotationPropertiesSlider {
-  #pin-button-container {
-    background-color: #e0e1e9;
-    width: 32px;
-    height: 40px;
+.no-annotation-selected-message-container {
+  background-color: $col_white;
+  .no-annotation-selected-message {
     display: flex;
-    justify-content: center;
-    .pin-svg-icon {
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    .svg-icon {
+      margin-top: 66px;
       --fill: #{$col_trimble_gray};
       --stroke: #{$col_trimble_gray};
     }
-    .pin-svg-icon-active {
-      --fill: #{$col_trimble_blue_mid};
-      --stroke: #{$col_trimble_blue_mid};
-    }
-  }
-
-  #sidePanel {
-    z-index: 1002;
-
-    .header {
-      background-color: $col_gray_light;
-      height: 48px;
-    }
-
-    #closePanel {
-      background-color: $col_gray_light;
-      padding: 8px;
-      margin: 0;
-      font-size: 20px;
-    }
-
     .title {
-      font-size: 18px;
-      color: $col_gray_8;
-      padding: 8px;
-      margin: 4px 0 0 0;
+      font-weight: 700;
+      font-size: 14px;
+      line-height: 18px;
+      text-align: center;
+      letter-spacing: 0.15px;
     }
-
-    .style-inputs-container {
-      .row {
-        margin: 0;
-      }
-    }
-
-    .style-saving-container {
-      display: flex;
-      justify-content: flex-end;
-      margin: 0 $spacing-03 $spacing-03 $spacing-03;
+    .message {
+      font-weight: 400;
+      width: 288px;
+      font-size: 16px;
+      line-height: 21px;
+      text-align: center;
+      letter-spacing: 0.0015em;
     }
   }
+}
+
+#autoOpenAnnotationDetailsToggle {
+  ::ng-deep {
+    .toggle-container {
+      display: flex;
+      flex-direction: row-reverse;
+      align-items: center;
+      gap: $spacing-01;
+    }
+
+    .toggle-label {
+      margin: 0;
+      max-width: 72px;
+      line-height: 12px;
+      font-size: 12px;
+    }
+
+    #toggle {
+      margin: 0;
+    }
+  }
+}
+
+mep-annotation-details-style-creator {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 $spacing-03 $spacing-03 $spacing-03;
 }

@@ -15,6 +15,7 @@ import {
 import { AnnotationObjectInfo, AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { provideMockActions } from '@ngrx/effects/testing';
 import { MemoizedSelector, Store } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
@@ -25,6 +26,7 @@ import { AnnotationsFacade } from './annotations.facade';
 import { AnnotationsSelectors } from './annotations.selectors';
 
 describe('AnnotationsFacade', () => {
+  let actions$: Observable<any>;
   let annotationObjectInfo: AnnotationObjectInfo;
   let annotationsSelectors: AnnotationsSelectors;
   let annotationQuantityProcessor: AnnotationQuantityProcessor;
@@ -56,6 +58,7 @@ describe('AnnotationsFacade', () => {
         { provide: EstimatesApi, useValue: estimatesApi },
         AnnotationsFacade,
         provideMockStore(),
+        provideMockActions(() => actions$),
       ],
     });
 
@@ -1251,25 +1254,14 @@ describe('AnnotationsFacade', () => {
     });
   });
 
-  describe('pinAnnotationDetailsPanel', () => {
-    it('should dispatch action to pin the annotation details panel', () => {
-      const storeStub = TestBed.inject(Store);
-      const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
-      const subject = TestBed.inject(AnnotationsFacade);
-
-      subject.pinAnnotationDetailsPanel(true);
-      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.pinAnnotationDetailsPanel(true));
-    });
-  });
-
   describe('toggleAnnotationDetailsPanel', () => {
     it('should dispatch action to toggle annotation details panel', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(AnnotationsFacade);
 
-      subject.toggleAnnotationDetailsPanel(true);
-      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.toggleAnnotationDetailsPanel(true));
+      subject.toggleAnnotationDetailsPanel();
+      expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.toggleAnnotationDetailsPanel());
     });
   });
 

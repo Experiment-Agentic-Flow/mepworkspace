@@ -853,7 +853,7 @@ describe('Annotations Reducer', () => {
           });
         });
 
-        it('should not modify other state variables (such as isDetailsPanelPinned; see HON-20077)', () => {
+        it('should not modify other state variables (such as loaded; see HON-20077)', () => {
           const state = {
             ...initialState,
             drawingId: 'test-drawingId',
@@ -863,7 +863,7 @@ describe('Annotations Reducer', () => {
                 estimateLineItemId: null,
               } as AnnotationGroup,
             ],
-            isDetailsPanelPinned: true,
+            loaded: true,
           };
           deepFreeze(state);
 
@@ -873,7 +873,7 @@ describe('Annotations Reducer', () => {
           } as AnnotationGroup);
           const result: AnnotationsState = annotationsReducer(state, action);
 
-          expect(result.isDetailsPanelPinned).toBe(true);
+          expect(result.loaded).toBe(true);
         });
 
         it('should not add saved annotation group to list if it is from a different drawing', () => {
@@ -3008,18 +3008,6 @@ describe('Annotations Reducer', () => {
       expect(result.annotationGroups[1].description).toEqual('description-2');
       expect(result.annotationGroups[2].description).toEqual(null);
     });
-  });
-
-  it('pinAnnotationDetailsPanel should set isDetailsPanelPinned to true', () => {
-    const action = annotationsActions.pinAnnotationDetailsPanel(true);
-    const result: AnnotationsState = annotationsReducer(initialState, action);
-    expect(result.isDetailsPanelPinned).toBe(true);
-  });
-
-  it('toggleAnnotationDetailsPanel should set showAnnotationDetailsPanel to true', () => {
-    const action = annotationsActions.toggleAnnotationDetailsPanel(true);
-    const result: AnnotationsState = annotationsReducer(initialState, action);
-    expect(result.showAnnotationDetailsPanel).toBe(true);
   });
 
   it('toggleEstimationFilters should set isEstimationFilteringToggled to false', () => {
