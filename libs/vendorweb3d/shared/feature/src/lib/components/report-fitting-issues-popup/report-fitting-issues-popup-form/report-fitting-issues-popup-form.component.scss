@@ -41,6 +41,7 @@
 }
 
 .report-fitting-issue-form {
+    margin: 20px;
   .input-container {
     label {
       margin-bottom: 2px;
@@ -51,6 +52,21 @@
       letter-spacing: 0.15px;
       color: $neutral-prog-grey8;
     }
+  }
+
+
+  .upload-button .dx-fileuploader-button {
+    background-color: #007bff;
+    color: #fff;
+    border-radius: 6px;
+    padding: 8px 16px;
+    font-weight: 500;
+    font-size: 14px;
+    border: none;
+  }
+  
+  .upload-button .dx-fileuploader-button:hover {
+    background-color: #0056b3;
   }
 
 

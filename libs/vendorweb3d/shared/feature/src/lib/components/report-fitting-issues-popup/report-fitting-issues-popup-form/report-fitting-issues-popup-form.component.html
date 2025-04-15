@@ -2,14 +2,18 @@
   <form [formGroup]="reportFittingIssueForm" (ngSubmit)="onSubmit()">
     <div class="input-container">
       <label>Issue Type</label>
-      <dx-select-box
+      <dx-tag-box
         ngDefaultControl
         [dataSource]="issueTypesList"
-        valueExpr="id"
-        displayExpr="name"
+        valueExpr="value"
+        showDropDownButton="true"
+        placeholder="Check all that apply"
+        maxDisplayedTags="1"
+        showSelectionControls="true"
+        displayExpr="value"
         [formControl]="issueType"
       >
-      </dx-select-box>
+      </dx-tag-box>
     </div>
 
     <div class="input-container">
@@ -22,6 +26,19 @@
         width="100%"
         placeholder="Description"
       ></dx-text-area>
+    </div>
+
+    <div id="fileuploader-container">
+      <dx-file-uploader
+      class="upload-button"
+        selectButtonText="Upload File"
+        labelText=""
+        accept=".pdf"
+        uploadMode="useForm"
+        [inputAttr]="{ 'aria-label': 'Upload File' }"
+        [maxFileSize]="2097152"
+      >
+      </dx-file-uploader>
     </div>
 
     <altcha-widget

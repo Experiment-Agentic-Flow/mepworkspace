@@ -14,7 +14,29 @@ export class ReportFittingIssuesPopupFormComponent {
   // protected readonly FormValidTypes = FormValidTypes;
   challengeUrl: string;
 
-  issueTypesList = []
+  issueTypesList = [
+    {
+      value: 'New Catalog Updated',
+    },
+    {
+      value: 'Incorrect Sizing',
+    },
+    {
+      value: 'Incorrect Fitmen',
+    },
+    {
+      value: 'Data Inaccurate',
+    },
+    {
+      value: 'Missing Sizes',
+    },
+    {
+      value: 'Incompatible',
+    },
+    {
+      value: 'Other',
+    },
+  ];
   get issueType(): FormControl {
     return this.reportFittingIssueForm.get('issueType') as FormControl;
   }

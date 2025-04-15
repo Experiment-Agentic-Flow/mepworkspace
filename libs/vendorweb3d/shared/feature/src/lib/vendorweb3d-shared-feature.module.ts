@@ -13,6 +13,9 @@ import {
   DxLoadIndicatorModule,
   DxTextBoxModule,
   DxTooltipModule,
+  DxTagBoxModule,
+  DxTextAreaModule,
+  DxFileUploaderModule,
 } from 'devextreme-angular';
 import { ProductPopupComponent } from './components/product-popup/product-popup.component';
 import { DxiColumnModule, DxoSelectionModule } from 'devextreme-angular/ui/nested';
@@ -91,6 +94,9 @@ import { ReportFittingIssuesPopupFormComponent } from './components/report-fitti
     SharedUserInterfaceMepSpinnerModule,
     SplitCamelCasePipe,
     DxTooltipModule,
+    DxTagBoxModule,
+    DxTextAreaModule,
+    DxFileUploaderModule
   ],
   declarations: [
     ProductTileComponent,
