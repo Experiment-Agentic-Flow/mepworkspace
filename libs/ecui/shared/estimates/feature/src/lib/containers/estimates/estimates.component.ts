@@ -1,4 +1,4 @@
-import { Component, ViewChild, OnInit, OnDestroy } from '@angular/core';
+import { Component, ViewChild, OnInit, OnDestroy, AfterViewChecked } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoService } from '@ngneat/transloco';
 import { forkJoin, Observable, of, Subject } from 'rxjs';
@@ -47,7 +47,6 @@ import {
   ConfirmModalData,
   KeyboardEventKey,
   MoreKeys,
-  SearchState,
   SortingColumnHeadersLogic,
   TitleBarMode,
   TitleBarService,
@@ -69,7 +68,7 @@ class DuplicatingEstimate {
   styleUrls: ['./estimates.component.css'],
   standalone: false
 })
-export class EstimatesComponent implements OnInit, OnDestroy {
+export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
   @ViewChild('confirmModal', { static: true }) confirmModal: BsConfirmModalComponent;
   @ViewChild('importModal') importModal: BsComponentModalComponent;
   @ViewChild('importPopup') importPopup: ImportEstimateComponent;
@@ -84,9 +83,7 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   projects: ProjectDto[] = [];
   projectId: string;
   projectDetails: ProjectDetails;
-  //sortColumn: string = nameof<MEPEstimateDto>('modifiedDate');
-  //sortAscending: boolean = false;
-  //arrowIcon: string;
+
   estimatesLoaded = false;
   loadingProjects = false;
   private ngUnSubscribe = new Subject<void>();
@@ -133,9 +130,9 @@ export class EstimatesComponent implements OnInit, OnDestroy {
   estimateDeletedIndex: number;
   estimateDeletedIndexDisplayed: number;
   showTitleInTitleBar = true;
-  searchState = new SearchState();
+  searchSettings: UserAppSettingsSearch = { matchCase: false, matchWholeWord: false, recentTexts: []};
   focusHelper = new FocusHelper();
-  
+
   constructor(
     authFacade: MepAuthenticateFacade,
     readonly router: Router,
@@ -172,16 +169,12 @@ export class EstimatesComponent implements OnInit, OnDestroy {
       this.titleBarService.setTitleBarItem({name: title, id: ""});
     }
   }
-
+ 
   ngAfterViewChecked() {
     this.focusHelper.setFocusOnPendingId();
   }
 
   ngOnInit() {
-    // this.estimateService.get().subscribe(
-    //   data => this.init(data),
-    //   error => console.log("Error getting estimates", error)
-    // );
     if (this.route) {
       this.isNotFound = this.route.snapshot.queryParamMap.get('isNotFound') === 'true' ? true : false;
     }
@@ -469,87 +462,6 @@ export class EstimatesComponent implements OnInit, OnDestroy {
         this.displayedEstimates[index] = dto;
     }
   }
-
-  //   onKeyUpColumnHeader(event: KeyboardEvent, columnName: string) {
-  //     if (event.keyCode == Key.Enter || event.keyCode == Key.Space) {
-  //       this.sort(columnName);
-  //     }
-  //   }
-
-  //   showSortIcon(columnName: string): boolean {
-  //     return this.estimates.any(est => !est.isDeleted) && this.sortColumn == columnName;
-  //   }
-
-  //   sort(columnName: string) {
-  //     this.sortColumn = columnName;
-  //     this.sortAscending = !this.sortAscending;
-  //     this.arrowIcon = this.fmtSortIcon();
-  //     this.sortByColumn();
-  //   }
-
-  //   private fmtSortIcon(): string {
-  //     return 'ticons-' + (this.sortAscending ? 'arrow_upward' : 'arrow_downward');
-  //   }
-
-  //   sortByColumn() {
-  //     let estimates = [];
-  //     switch (this.sortColumn) {
-  //       case nameof<MEPEstimateDto>('name'):
-  //         if (this.sortAscending) {
-  //           estimates = this.estimates.sort((a, b) => {
-  //             if (a.name == null || b.name == null) {
-  //               return -1;
-  //             }
-  //             return a.name.localeCompare(b.name);
-  //           });
-  //         } else {
-  //           estimates = this.estimates.sort((a, b) => {
-  //             if (a.name == null || b.name == null) {
-  //               return -1;
-  //             }
-  //             return b.name.localeCompare(a.name);
-  //           });
-  //         }
-  //         break;
-  //       case nameof<MEPEstimateDto>('estimatorName'):
-  //         if (this.sortAscending) {
-  //           estimates = this.estimates.sort((a, b) => {
-  //             if (a.estimatorName == null || b.estimatorName == null) {
-  //               return -1;
-  //             }
-  //             return a.estimatorName.localeCompare(b.estimatorName);
-  //           });
-  //         } else {
-  //           estimates = this.estimates.sort((a, b) => {
-  //             if (a.estimatorName == null || b.estimatorName == null) {
-  //               return -1;
-  //             }
-  //             return b.estimatorName.localeCompare(a.estimatorName);
-  //           });
-  //         }
-
-  //         break;
-  //       case nameof<MEPEstimateDto>('modifiedDate'):
-  //         if (this.sortAscending) {
-  //           estimates = this.estimates.sort((a, b) => {
-  //             if (a.modifiedDate == null || b.modifiedDate == null) {
-  //               return -1;
-  //             }
-  //             return new Date(a.modifiedDate).getTime() - new Date(b.modifiedDate).getTime();
-  //           });
-  //         } else {
-  //           estimates = this.estimates.sort((a, b) => {
-  //             if (a.modifiedDate == null || b.modifiedDate == null) {
-  //               return -1;
-  //             }
-  //             return new Date(b.modifiedDate).getTime() - new Date(a.modifiedDate).getTime();
-  //           });
-  //         }
-  //         break;
-  //     }
-
-  //     this.estimates = [...estimates];
-  //   }
 
   resortedRows() {
     // force angular creating a new array
@@ -896,41 +808,24 @@ export class EstimatesComponent implements OnInit, OnDestroy {
     return this.router.navigate(['/estimates']);
   }
 
-  applySearchState(searchState: SearchState) {
-    let searchText = searchState.searchInputText;
-    
-    if ( ! searchState.matchCase)
-      searchText = FieldUtils.toLocaleLowerCase(searchText);    
-
-    this.displayedEstimates = this.estimates.filter((estimate) => FieldUtils.findTextIn(estimate.name, searchText, searchState.matchCase, searchState.matchWholeWord));
-    this.columnHeadersLogic.rows = this.displayedEstimates;
-  }
-
   onSearchClear() {
-    this.searchState.searchInputText = "";
     this.displayedEstimates = [...this.estimates];  
     this.columnHeadersLogic.rows = this.displayedEstimates;
   }
 
-  onSearchGo() {
-    if (this.searchState.searchInputText) {
-      this.searchState.addToRecentText(this.searchState.searchInputText);
-      this.saveUserAppDataForSearch();
-      this.applySearchState(this.searchState);
-    }
+  onSearchGo(event: { searchText: string, matchCase: boolean, matchWholeWord: boolean }) {
+    let searchText = event.searchText;
+    
+    if ( ! event.matchCase)
+      searchText = FieldUtils.toLocaleLowerCase(searchText);    
+
+    this.displayedEstimates = this.estimates.filter((estimate) => FieldUtils.findTextIn(estimate.name, searchText, event.matchCase, event.matchWholeWord));
+    this.columnHeadersLogic.rows = this.displayedEstimates;
   }
 
   saveUserAppDataForSearch() {
-    let search = {} as UserAppSettingsSearch;
-      
-    search = { 
-      matchCase: this.searchState.matchCase,
-      matchWholeWord: this.searchState.matchWholeWord,
-      recentTexts: this.searchState.recentTexts
-    };
-
     this.userAppSettingManager.setSettingByKeys(
-      search, 
+      this.searchSettings, 
       FieldPath.nameof<UserDataModelValue>("estimates"), 
       FieldPath.nameof<UserAppSettingsEstimates>("estimatesList"), 
       FieldPath.nameof<UserAppSettingsEstimatesList>("search"));
@@ -943,25 +838,26 @@ export class EstimatesComponent implements OnInit, OnDestroy {
       FieldPath.nameof<UserAppSettingsEstimatesList>("search"))
       .subscribe((search: UserAppSettingsSearch) => {
         if (search) {
-          this.searchState.matchCase = search.matchCase ?? false;
-          this.searchState.matchWholeWord = search.matchWholeWord ?? false;
-          this.searchState.recentTexts = search.recentTexts ?? [];
+          this.searchSettings.showSearch = search.showSearch ?? false;
+          this.searchSettings.matchCase = search.matchCase ?? false;
+          this.searchSettings.matchWholeWord = search.matchWholeWord ?? false;
+          this.searchSettings.recentTexts = search.recentTexts ?? [];
         }
       });
   }
 
+  onSearchSettingsChanged(event: { property: string, value: string | string[] | boolean }) {
+    if (event?.property) {
+      this.searchSettings[event.property] = event.value;
+      this.saveUserAppDataForSearch();
+    }
+  }
+
   initializeSearch() {
+    this.searchSettings = { showSearch: false, matchCase: false, matchWholeWord: false, recentTexts: []};
     this.loadUserAppDataForSearch();
-    this.searchState.notifyStateChanged.pipe(takeUntil(this.ngUnSubscribe)).subscribe((property: string) => {
-      if (property === FieldPath.nameof<SearchState>("showSearch")) {
-        if (this.searchState.showSearch) {
-          this.focusHelper.requestFocusOnId("search-combobox" + "TextInput");
-        } else {
-          this.onSearchClear();
-        }
-      } else if (property) {
-        this.saveUserAppDataForSearch();
-      } 
-    });
+    if (this.searchSettings.showSearch) {
+      this.focusHelper.requestFocusOnId("search-combobox" + "TextInput");
+    }
   }
 }

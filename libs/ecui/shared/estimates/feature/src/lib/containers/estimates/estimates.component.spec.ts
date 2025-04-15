@@ -31,7 +31,6 @@ import {
   SnackbarEntryActionType,
   KeyboardEventKey,
   SnackbarEntryMessageType,
-  SearchState,
 } from '@hcworkspace/ecui/ui-common';
 import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
@@ -176,37 +175,6 @@ describe('EstimatesComponent', () => {
     component.projectId = '1';
 
     component.init([{ id: '1', modifiedDate: new Date(2019, 7, 21), projectId: '1213' } as MEPEstimateDto]);
-
-    //const helper = new TestHelper(fixture.debugElement);
-    // fixture.detectChanges();
-    // helper.mustHaveIds(['arrow3']);
-    // expect(component.sortAscending).toBeFalsy();
-
-    // // Sort again, to be ascending
-    // let sortBy = nameof<MEPEstimateDto>('modifiedDate');
-    // component.sort(sortBy);
-    // fixture.detectChanges();
-    // expect(component.sortAscending).toBeTruthy();
-
-    // Sort by name twice
-    // sortBy = nameof<MEPEstimateDto>('name');
-    // component.sort(sortBy);
-    // component.onKeyUpColumnHeader({ keyCode: Key.Escape } as KeyboardEvent, sortBy);
-    // fixture.detectChanges();
-
-    // component.onKeyUpColumnHeader({ keyCode: Key.Space } as KeyboardEvent, sortBy);
-    // fixture.detectChanges();
-
-    // expect(component.showSortIcon(sortBy)).toBeTruthy();
-    // helper.mustHaveIds(['arrow1']);
-
-    // sortBy = nameof<MEPEstimateDto>('estimatorName');
-    // component.sort(sortBy);
-    // component.onKeyUpColumnHeader({ keyCode: Key.Enter } as KeyboardEvent, sortBy);
-    // fixture.detectChanges();
-
-    // expect(component.showSortIcon(sortBy)).toBeTruthy();
-    // helper.mustHaveIds(['arrow2']);
   });
 
   function createEstimate(id: string, name: string): MEPEstimateDto {
@@ -764,40 +732,22 @@ describe('EstimatesComponent', () => {
     expect(component.displayedEstimates.length).toBe(component.columnHeadersLogic.rows.length);
   });
 
-  it('should applySearchState', () => {
+  it('should onSearchGo', () => {
     component.estimates = [createEstimate('1', 'Concrete Estimate 0'), createEstimate('1', 'Roof Estimate 1'), createEstimate('2', ' roofestimate2')];
 
-    const searchState = new SearchState();
-
-    searchState.searchInputText = "abc";
-    searchState.matchCase = false;
-    searchState.matchWholeWord = false;
-    component.applySearchState(searchState);
-    expect(component.displayedEstimates.length).toBe(0);
-
-    searchState.searchInputText = "Estimate";
-    searchState.matchCase = false;
-    searchState.matchWholeWord = false;
-    component.applySearchState(searchState);
-    expect(component.displayedEstimates.length).toBe(3);
-
-    searchState.searchInputText = "Estimate";
-    searchState.matchCase = true;
-    searchState.matchWholeWord = false;
-    component.applySearchState(searchState);
-    expect(component.displayedEstimates.length).toBe(2);
-
-    searchState.searchInputText = "roof";
-    searchState.matchCase = false;
-    searchState.matchWholeWord = true;
-    component.applySearchState(searchState);
-    expect(component.displayedEstimates.length).toBe(1);
-
-    searchState.searchInputText = "roof";
-    searchState.matchCase = true;
-    searchState.matchWholeWord = true;
-    component.applySearchState(searchState);
-    expect(component.displayedEstimates.length).toBe(0);
+    const entries = [ 
+      { event: { searchText: "abc", matchCase: false, matchWholeWord: false }, resultsLength: 0 },
+      { event: { searchText: "Estimate", matchCase: false, matchWholeWord: false }, resultsLength: 3 },
+      { event: { searchText: "Estimate", matchCase: true, matchWholeWord: false }, resultsLength: 2 },
+      { event: { searchText: "roof", matchCase: false, matchWholeWord: true }, resultsLength: 1 },
+      { event: { searchText: "roof", matchCase: true, matchWholeWord: true }, resultsLength: 0 },
+      { event: { searchText: "abc", matchCase: false, matchWholeWord: false }, resultsLength: 0 },
+    ];
+    
+    entries.forEach((entry) => {
+      component.onSearchGo(entry.event);
+      expect(component.displayedEstimates.length).toBe(entry.resultsLength);
+    });
   });
 
   it('should onSearchClear', () => {
@@ -807,45 +757,23 @@ describe('EstimatesComponent', () => {
     expect(component.displayedEstimates.length).toBe(component.estimates.length);
   });
 
-  it('should onSearchGo', () => {
-    createEstimates();
+  it('should onSearchSettingsChanged', () => {
+    component.searchSettings = { recentTexts: ["Concrete"], matchCase: true, matchWholeWord: true, showSearch: true };
 
-    const goSpy = spyOn(component, "applySearchState");
-    component.onSearchGo();
-    expect(goSpy).not.toHaveBeenCalled();
-    component.searchState.searchInputText = "`1"
-    component.onSearchGo();
-    expect(goSpy).toHaveBeenCalled();
-  });
+    component.onSearchSettingsChanged({property: "recentTexts", value: ["test1", "test2"]});
+    expect(component.searchSettings.recentTexts[0]).toBe("test1");
+    expect(component.searchSettings.recentTexts[1]).toBe("test2");
 
-  it('should loadUserAppDataForSearch', () => {
-    searchSettings = { recentTexts: undefined, matchCase: undefined, matchWholeWord: undefined };
-    component.loadUserAppDataForSearch();
-    expect(component.searchState.matchCase).toBe(false);
-    expect(component.searchState.matchWholeWord).toBe(false);
-    expect(component.searchState.recentTexts.length).toBe(0);
+    component.onSearchSettingsChanged({property: "matchCase", value: false});
+    expect(component.searchSettings.matchCase).toBe(false);
 
-    searchSettings = { recentTexts: ["Concrete"], matchCase: true, matchWholeWord: true };
-    component.loadUserAppDataForSearch();
-    expect(component.searchState.matchCase).toBe(true);
-    expect(component.searchState.matchWholeWord).toBe(true);
-    expect(component.searchState.recentTexts.length).toBe(1);   
-  });
+    component.onSearchSettingsChanged({property: "matchWholeWord", value: false});
+    expect(component.searchSettings.matchWholeWord).toBe(false);
 
-  it('should searchState.notifyStateChanged', () => {
-    searchSettings = { recentTexts: ["Concrete"], matchCase: true, matchWholeWord: true };
+    component.onSearchSettingsChanged({property: "showSearch", value: false});
+    expect(component.searchSettings.showSearch).toBe(false);
 
-    component.estimates = [createEstimate('1', 'Concrete Estimate 0'), createEstimate('1', 'Roof Estimate 1'), createEstimate('2', ' roofestimate2')];
-    component.displayedEstimates = [];
-
-    const focusSpy = spyOn(component.focusHelper, "requestFocusOnId");
-    const saveSpy = spyOn(component, "saveUserAppDataForSearch");
-    component.searchState.onMatchCaseClicked();
-    expect(saveSpy).toHaveBeenCalled();
-    expect(focusSpy).not.toHaveBeenCalled();
-
-    component.searchState.onToggleSearchClicked();
-    expect(focusSpy).toHaveBeenCalled();
+    component.onSearchSettingsChanged(undefined);
   });
 
 });

@@ -11,62 +11,20 @@
       </div>
 
       <div class="flexRowStatic" style="padding: 1em; height: 65px">
-        <div class="search-section centerVertical">        
-          @if (searchState.showSearch) {
-            <ng-container>
-              <div class="search-combobox">
-                <bs-combo-box
-                  #searchComboBox
-                  style="width:100%"
-                  id="search-combobox"
-                  [itemsSource]="searchState.recentSearchSource"
-                  [inheritBackground]="true"
-                  [placeholder]="tl('searchPlaceholder')"
-                  (onItem)="searchState.onSearchedTextChanged($event)"
-                  (editTextChanged)="searchState.onSearchedTextChanged($event)"
-                  (enterKeyPressed)="onSearchGo()"
-                  height="32px"
-                  width="100%"
-                  menuWidth="100%"
-                  menuHeight="auto"
-                  fontSize="14px"
-                  icon="arrow_drop_down"
-                  iconColor="#8C8B96"
-                  itemFontSize="14px"
-                  iconSize="24px"
-                  [isCssNoBorder]="false"
-                  [editable]="true"
-                  [text]="searchState.searchInputText"
-                  [selectedValue]="searchState.searchInputText"
-                ></bs-combo-box>  
-              </div>
-              <icon-button [isSvgIcon]="false" icon="arrow_forward" id="searchGo"
-                [disabled]="!searchState.searchInputText"
-                [title]="tl('search.searchGo')" (onButton)="onSearchGo()" iconColor="#0063A3" pressedColor="#0063A3">
-              </icon-button>
-              <icon-button [isSvgIcon]="false" icon="clear" id="searchClear"
-                [title]="tl('search.searchClear')" (onButton)="onSearchClear()" iconColor="#0063A3"pressedColor="#0063A3">
-              </icon-button>
-              <icon-button [isSvgIcon]="true" [icon]="'matchcase.svg'" [id]="'matchcase'"
-                [title]="tl('search.matchCase')" (onButton)="searchState.onMatchCaseClicked()" iconColor="#0063A3" pressedColor="#0063A3"
-                [pressed]="searchState.matchCase">
-              </icon-button>
-              <div style="margin-right: 5px">
-                <icon-button [isSvgIcon]="true" [icon]="'matchwholeword.svg'" id="matchwholeword"
-                  [title]="tl('search.matchWholeWord')" (onButton)="searchState.onMatchWholeWordClicked()" iconColor="#0063A3"
-                  [pressed]="searchState.matchWholeWord" pressedColor="#0063A3">
-                </icon-button>
-              </div>
-            </ng-container>
-          }
-
-          <div style="margin-right: 10px">
-            <icon-button id="find" icon="search" class="library-icon"
-              [title]="tl('searchButton')" pressedColor="#217CBB" [pressed]="searchState.showSearch" (onButton)="searchState.onToggleSearchClicked()">
-            </icon-button>
+        <div class="row search-section centerVertical">  
+          <div class="col mr-3">
+            <twineworkspace-searchbar
+              [showSearch]="searchSettings.showSearch"
+              [matchCase]="searchSettings.matchCase"
+              [matchWholeWord]="searchSettings.matchWholeWord"
+              [recentTexts]="searchSettings.recentTexts"
+              (searchGoClicked)="onSearchGo($event)"
+              (searchClearClicked)="onSearchClear()"
+              (searchSettingsChanged)="onSearchSettingsChanged($event)"
+            ></twineworkspace-searchbar>
           </div>
-
-          <primary-button id='add-estimate' *ngIf="!projectId"
+ 
+          <primary-button class="col-auto" id='add-estimate' *ngIf="!projectId"
             height="40px" text="{{'estimates.createButton' | transloco}}" (onButton)="navToCreate()">
           </primary-button>
           <bs-dropdown id='add-estimate1' *ngIf="projectId" [items]="addMenuItems"
@@ -103,13 +61,6 @@
             [columnHeadersLogic]="columnHeadersLogic"></sorting-column-header>
         </div>
 
-<!-- 
-        <div id="header1" class="col-6 column-header-cell centerVertical" style="cursor: pointer" tabindex="0"
-          (keyup)="onKeyUpColumnHeader($event, 'name')" (click)="sort('name')">
-          {{'libraries.systemLevelTables.name' | transloco}}
-          <i *ngIf="showSortIcon('name')" ngClass="ticons {{arrowIcon}} sort-arrow" id="arrow1"></i>
-        </div> 
--->
        <div id="header2" class="col-2 column-header-cell centerVertical" style="cursor: pointer">
        <sorting-column-header 
             fieldName="estimatorName" 
@@ -118,14 +69,7 @@
             (onSortBy)="resortedRows()"
             [columnHeadersLogic]="columnHeadersLogic"></sorting-column-header>
         </div>
-<!-- 
-        <div id="header2" class="col-3 column-header-cell centerVertical" style="cursor: pointer" tabindex="0"
-          (keyup)="onKeyUpColumnHeader($event, 'estimatorName')" (click)="sort('estimatorName')">
-          {{'owner' | transloco}}
-          <i *ngIf="showSortIcon('estimatorName')" ngClass="ticons {{arrowIcon}} sort-arrow" tabindex="0"
-            id="arrow2"></i>
-        </div>
- -->
+
         <div id="header3" class="col-2 column-header-cell centerVertical" style="cursor: pointer">
         <sorting-column-header 
             fieldName="modifiedDate" 
