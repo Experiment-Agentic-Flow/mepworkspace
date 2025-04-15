@@ -2,6 +2,189 @@
 
 The shared graphical takeoff (SGTO) libraries offer a graphical takeoff solution shared across multiple applications (LiveCount, Estimation MEP and Estimation Construct). SGTO is primarily concerned with measurements, calculating quantities based on takeoff annotations placed on a scaled drawing. What the measurements represent in the real world is outside the scope of the shared functionality; it is up to consuming applications (Estimation MEP, etc.) to interpret the quantities to infer material and labor.
 
+## Features
+
+### Multi-page run
+
+_See public videos: [LiveCount: Multi Page Runs for Length Measurements](https://www.youtube.com/watch?v=9eruSWRjwuA) and [LiveCount: Multi Page Runs for Count Annotations](https://www.youtube.com/watch?v=4yYqMkan0Rc)_
+
+Length and manual count [measurements (runs)](#measurement-run) can span across more than one drawing (page). Multi-page measurements are made up of multiple annotation groups, one per continuation (essentially one per drawing $^{1}$).
+
+Annotation groups that are part of a multi-page run have a value set for `multiPageId` (same value across groups in the run).
+
+- `multiPageId` value is used as the [Measurement](../measurements/model/src/server/measurement.ts) `id` value (if not multi-page, the measurement id is simply the annotation group id).
+
+A _continuation point_ is a point that links to the next or pervious drawing of that measurement.
+
+- Annotations that represent continuation points ([LengthTakeoffCircleAnnotation](../annotations/model/src/lib/server/annotation-domain/annotations/length-takeoff-annotation.ts) or [ManualCountTakeoffAnnotation](../annotations/model/src/lib/server/annotation-domain/annotations/manual-count-takeoff-annotation.ts)) have a value set for `multiDrawingLink`. A [MultiDrawingLink](../annotations/model/src/lib/server/annotation-domain/annotations/common-annotation-props.ts) includes a cache of information related to the other groups in the run (group ids, drawing ids $^{2}$ and quantities). The annotation service calculates and updates this cache for all groups in a run whenever one of the groups is updated.
+
+#### Example
+
+<details>
+
+```json
+// annotation groups
+[
+  // annotation group on drawing 1
+  {
+    "id": "example-group-id1",
+    "multiPageId": "example-multi-page-id",
+    "drawingId": "example-drawing-id1",
+    // ...
+    "annotations": [
+      {
+        "type": "circle",
+        // ...
+      },
+      {
+        "type": "line",
+        "length": 10,
+        // ...
+      },
+      {
+        // last annotation is a continuation point to drawing 2
+        "type": "circle",
+        "multiDrawingLink": {
+          "linkRevisionId": "example-drawing-id2",
+          "linkGroupId": "example-group-id2",
+          "allCounts": [
+            {
+              "revisionId": "example-drawing-id1",
+              "groupId": "example-group-id1",
+              "length": 10,
+              "count": 2,
+              //...
+            },
+            {
+              "revisionId": "example-drawing-id2",
+              "groupId": "example-group-id2",
+              "length": 100,
+              "count": 2,
+              //...
+            },
+            {
+              "revisionId": "example-drawing-id3",
+              "groupId": "example-group-id1",
+              "length": 1000,
+              "count": 2,
+              //...
+            },
+          ]
+          //...
+        }
+        // ...
+      },
+    ]
+  },
+
+  // annotation group on drawing 2
+  {
+    "id": "example-group-id2",
+    "multiPageId": "example-multi-page-id",
+    "drawingId": "example-drawing-id2",
+    // ...
+    "annotations": [
+      {
+        // first annotation of group 2 is a continuation point to drawing 1
+        "type": "circle",
+        "multiDrawingLink": {
+          "linkRevisionId": "example-drawing-id1",
+          "linkGroupId": "example-group-id1",
+          "allCounts": [
+            //... identical to allCounts of other continuation points
+          ]
+          //...
+        }
+        // ...
+      },
+      {
+        "type": "line",
+        "length": 100,
+        // ...
+      },
+      {
+        "type": "circle",
+        // ...
+      },
+      {
+        "type": "line",
+        "length": 200,
+        // ...
+      },
+      {
+        // last annotation of group 2 is a continuation point to drawing 3
+        "type": "circle",
+        "multiDrawingLink": {
+          "linkRevisionId": "example-drawing-id3",
+          "linkGroupId": "example-group-id3",
+          "allCounts": [
+            //... identical to allCounts of other continuation points
+          ]
+          //...
+        }
+        // ...
+      },
+    ]
+  },
+
+
+  // annotation group on drawing 3
+  {
+    "id": "example-group-id3",
+    "multiPageId": "example-multi-page-id",
+    "drawingId": "example-drawing-id3",
+    // ...
+    "annotations": [
+      {
+        // first annotation of group 3 is a continuation point to drawing 2
+        "type": "circle",
+        "multiDrawingLink": {
+          "linkRevisionId": "example-drawing-id2",
+          "linkGroupId": "example-group-id2",
+          "allCounts": [
+            //... identical to allCounts of other continuation points
+          ]
+          //...
+        }
+        // ...
+      },
+      {
+        "type": "line",
+        "length": 1000,
+        // ...
+      },
+      {
+        "type": "circle",
+        // ...
+      }
+    ]
+  },
+]
+
+// measurement
+{
+  "id": "example-multi-page-id",
+  "drawingIds": [
+    "example-drawing-id1",
+    "example-drawing-id2",
+    "example-drawing-id3"
+  ],
+  "count": 7, // 2 + 3 + 2
+  "length": 1310, // 10 + (100 + 200) + 1000
+  "area": 0,
+  // ...
+}
+```
+
+</details>
+
+#### Notes
+
+$^{1}$ _Multi-page runs can continue back to a drawing that already has a group from the same run. This creates a new group on that drawing. As such it is more accurate to say a multi-page run is made up of 1 annotation group per continuation (rather than 1 per drawing)._
+
+$^{2}$
+_In the model [MultiDrawingLink](../annotations/model/src/lib/server/annotation-domain/annotations/common-annotation-props.ts) drawing ids are referred to as revision ids (naming carried over from old LiveCount implementation)._
+
 ## Terminology
 
 ### Canvas
@@ -61,11 +244,13 @@ See [Annotation](../annotations/model/src/lib/server/annotation-domain/annotatio
 
 - is an instance of a [fabric object](https://fabric5.fabricjs.com/docs/fabric.Object.html) that represents an annotation
 
-### Measurement
+### Measurement (Run)
 
-A [measurement](../measurements/model/src/server/measurement.ts) is a view into takeoff annotations groups (length, count and area) intended to only represent of information relevant to takeoff (inferring material and labor from measured quantities).
+A [measurement](../measurements/model/src/server/measurement.ts) (also referred to as a _run_) is a view into takeoff annotations groups (length, count and area) intended to only represent of information relevant to takeoff (inferring material and labor from measured quantities).
 
-Example:
+#### Example
+
+<details>
 
 ```json
 // annotation group
@@ -106,6 +291,8 @@ Example:
   "area": 0,
 }
 ```
+
+</details>
 
 ### Tool
 
