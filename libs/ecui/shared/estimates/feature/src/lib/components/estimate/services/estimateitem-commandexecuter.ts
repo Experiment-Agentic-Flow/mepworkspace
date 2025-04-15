@@ -40,7 +40,7 @@ import { EstimateChangeHelper } from '../helpers/EstimateChangeHelper';
 import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { EstimateItemCommandNames } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { StateService } from '../../../application-services/state.service';
-import { Pass } from "../../../data/pass";
+import { Pass } from '@hcworkspace/ecui/shared/estimates/model';
 import { WbsChooser } from '../helpers/WbsChooser';
 import { CostItem } from '../../../data/CostItem';
 import { ChooseCrewResult } from '@hcworkspace/ecui/shared/labor-equip-databases/feature';
