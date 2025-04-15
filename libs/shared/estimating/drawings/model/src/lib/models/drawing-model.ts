@@ -53,6 +53,11 @@ export interface Drawing {
   versionText?: string;
   activeVersionId?: string;
   numberText?: string;
+
+  /**
+   * Returns the full drawing name, combining name and numberText when available
+   */
+  fullName?: string;
 }
 
 /**
