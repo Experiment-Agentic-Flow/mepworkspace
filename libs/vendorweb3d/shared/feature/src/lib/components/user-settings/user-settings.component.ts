@@ -38,4 +38,8 @@ export class UserSettingsComponent implements OnInit {
   logout() {
     this.mepAuthenticateFacade.logout();
   }
+
+  openRequestStatusPopup() {
+    
+  }
 }
