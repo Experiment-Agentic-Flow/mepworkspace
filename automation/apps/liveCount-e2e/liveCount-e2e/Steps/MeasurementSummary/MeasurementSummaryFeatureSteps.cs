@@ -8,6 +8,7 @@ using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
+using Xunit;
 
 namespace liveCount_e2e.Steps.MeasurementSummary
 {
@@ -22,6 +23,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     private CanvasLayerHelper _canvasLayerHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasMeasurementSummaryHelper _canvasMeasurementSummaryHelper;
+    private CanvasMeasurementSummaryPage _canvasMeasurementSummaryPage;
     private CanvasSetupHelper _canvasSetupHelper;
     private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
     private DrawingRenameHelper _drawingRenameHelper;
@@ -54,6 +56,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
      CanvasLayerHelper canvasLayerHelper,
      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
      CanvasMeasurementSummaryHelper canvasMeasurementSummaryHelper,
+     CanvasMeasurementSummaryPage canvasMeasurementSummaryPage,
      CanvasSetupHelper canvasSetupHelper,
      DebugToolsSidePanelHelper debugToolsSidePanelHelper,
      DrawingRenameHelper drawingRenameHelper,
@@ -77,6 +80,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       _canvasLayerHelper = canvasLayerHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasMeasurementSummaryHelper = canvasMeasurementSummaryHelper;
+      _canvasMeasurementSummaryPage = canvasMeasurementSummaryPage;
       _canvasSetupHelper = canvasSetupHelper;
       _debugToolsSidePanelHelper = debugToolsSidePanelHelper;
       _drawingRenameHelper = drawingRenameHelper;
@@ -95,6 +99,23 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     #endregion Constructor
 
     #region Scenario: Download Measurement Summary
+
+    [Then(@"the estimator finds annotation on drawing")]
+    public void ThenTheEstimatorFindsAnnotationOnDrawing()
+    {
+      PointCoords[] deSelectCoords = { new(300, 300) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
+      _canvasMeasurementSummaryHelper.RightClickRowAndFindInDrawing(0);
+      _waitHelper.PowerNap();
+      Assert.Equal("Area", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
+    }
+
+    [Then(@"the estimator finds item in measurement summary")]
+    public void ThenTheEstimatorFindsItemInMeasurementSummary()
+    {
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(300, 100, "findInMeasurementSummary");
+      Assert.True(_canvasMeasurementSummaryPage.IsRowSelected(2));
+    }
 
     [Then(@"the estimator validates the excel file contents")]
     public void ThenTheEstimatorValidatesTheExcelFileContents()
