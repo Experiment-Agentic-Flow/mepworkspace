@@ -771,7 +771,6 @@ describe('AssemblyTakeoffEffects', () => {
                   discountMultiplier: item.discountMultiplier,
                   netPrice: item.netPrice,
                   priceOrigin: item.priceOrigin,
-                  discountOrigin: item.discountOrigin,
                   laborOrigin: item.laborOrigin,
                   laborType: item.laborType,
                 },
