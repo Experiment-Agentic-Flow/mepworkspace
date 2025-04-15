@@ -1,11 +1,18 @@
-import { Component, Input, OnDestroy, OnInit, TemplateRef } from '@angular/core';
+import { Component, computed, effect, Input, OnDestroy, signal, TemplateRef, ViewChild } from '@angular/core';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
-import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
+import {
+  annotationDetailsCanvasPanelId,
+  AnnotationGroup,
+  AnnotationGroupType,
+} from '@hcworkspace/shared/estimating/annotations/model';
+import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { UserSettingsApi } from '@hcworkspace/shared/platform/user-settings/api';
 import { TranslocoService } from '@ngneat/transloco';
-import { Observable, Subject, combineLatest } from 'rxjs';
+import { Subject } from 'rxjs';
 import { distinctUntilChanged, map, takeUntil } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
+
+export const autoOpenAnnotationDetails_settingsKey = 'autoOpenAnnotationDetails';
 
 @Component({
   selector: 'mep-annotation-properties',
@@ -13,19 +20,23 @@ import { StateService } from '../../application-services/state.service';
   styleUrls: ['./annotation-properties.component.scss'],
   standalone: false,
 })
-export class AnnotationPropertiesComponent implements OnInit, OnDestroy {
+export class AnnotationPropertiesComponent implements OnDestroy {
   @Input() showBusy = false;
   @Input() showPointText = false;
   @Input() showAddersElevation = false;
   @Input() isIsometric = false;
   @Input() customPanel: TemplateRef<any>;
 
-  private readonly unsubscribe$ = new Subject<void>();
-  pinState = false;
-  isOpen$: Observable<boolean>;
-  showNoSelectedAnnotationMessage: boolean;
+  @ViewChild('rightCanvasPanelTemplate') rightCanvasPanelTemplate: TemplateRef<any>;
+  @ViewChild('rightCanvasPanelHeaderTemplate') rightCanvasPanelHeaderTemplate: TemplateRef<any>;
 
-  readonly pinIconSrc = this.assetPath('pin.svg');
+  private readonly unsubscribe$ = new Subject<void>();
+
+  readonly selectedAnnotationGroup = toSignal(this.annotationsFacade.selectedAnnotationGroup$);
+  readonly selectedAnnotationGroupSupported = computed(() =>
+    this.annotationGroupSupportsPanel(this.selectedAnnotationGroup())
+  );
+
   readonly annotationIconSrc = this.assetPath('annotation-graphical.svg');
 
   readonly multipleGroupsSelected$ = this.annotationsFacade.selectedAnnotationGroups$.pipe(
@@ -33,57 +44,30 @@ export class AnnotationPropertiesComponent implements OnInit, OnDestroy {
     distinctUntilChanged()
   );
 
-  showSourceName$ = combineLatest([
-    this.annotationsFacade.selectedAnnotationGroup$,
-    this.stateService.featureShowSourceName$,
-  ]).pipe(
-    map(([annotationGroup, featureShowSourceName]) => {
-      return this.annotationObjectInfo.isTakeoffType(annotationGroup?.annotations[0]) && featureShowSourceName;
-    })
-  );
+  readonly autoOpenEnabled = computed(() => {
+    const userSettings = this.userSettingsApi.userSettings();
+    return signal<boolean>(userSettings?.[autoOpenAnnotationDetails_settingsKey] ?? true);
+  });
 
   constructor(
-    private annotationObjectInfo: AnnotationObjectInfo,
     private annotationsFacade: AnnotationsFacade,
-    private stateService: StateService,
-    private translocoService: TranslocoService
-  ) {}
+    private translocoService: TranslocoService,
+    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
+    private userSettingsApi: UserSettingsApi
+  ) {
+    this.annotationsFacade.toggleAnnotationDetailsPanel$.pipe(takeUntilDestroyed()).subscribe(() => {
+      const state = this.sharedGraphicalTakeoffApi.rightCanvasPanelData()?.id !== annotationDetailsCanvasPanelId;
+      this.setAnnotationDetailsRightCanvasPanel(state);
+    });
 
-  ngOnInit() {
-    this.annotationsFacade.isAnnotationDetailsPanelPinned$
-      .pipe(takeUntil(this.unsubscribe$))
-      .subscribe((pinState) => (this.pinState = pinState));
-
-    this.isOpen$ = combineLatest([
-      this.annotationsFacade.selectedAnnotationGroup$,
-      this.annotationsFacade.isAnnotationDetailsPanelPinned$,
-      this.annotationsFacade.isAnnotationDetailsPanelOpen$,
-    ]).pipe(
-      map(([annotationGroup, pinState, isAnnotationDetailsPanelOpen]) => {
-        // We are removing the message to the user in case panel is pinned and no annotation is selected
-        this.showNoSelectedAnnotationMessage = false;
-
-        const groupSupportsPanel = this.annotationGroupSupportsPanel(annotationGroup);
-
-        // When pin state is false, we are showing the panel based on the fact an annotation is selected or not
-        if (!pinState) {
-          this.annotationsFacade.toggleAnnotationDetailsPanel(groupSupportsPanel);
-          return groupSupportsPanel;
+    effect(
+      () => {
+        const groupSupported = this.selectedAnnotationGroupSupported();
+        if (this.autoOpenEnabled()()) {
+          this.setAnnotationDetailsRightCanvasPanel(groupSupported);
         }
-
-        // If the pin state is true, and panel is already closed, we don't open it anymore
-        if (!isAnnotationDetailsPanelOpen) {
-          return false;
-        }
-
-        // In this case, the panel is pinned, open and no annotation is selected, therefore we inform the user he should select one
-        if (!groupSupportsPanel) {
-          this.showNoSelectedAnnotationMessage = true;
-        }
-
-        // Pin state is true, the panel is already open, therefore the panel will still be open
-        return true;
-      })
+      },
+      { allowSignalWrites: true }
     );
   }
 
@@ -92,6 +76,20 @@ export class AnnotationPropertiesComponent implements OnInit, OnDestroy {
     return Boolean(
       groupType && groupType !== AnnotationGroupType.linkedView && groupType !== AnnotationGroupType.image
     );
+  }
+
+  private setAnnotationDetailsRightCanvasPanel(isAnnotationDetailsPanelOpen: boolean) {
+    if (isAnnotationDetailsPanelOpen) {
+      this.sharedGraphicalTakeoffApi.setRightCanvasPanel({
+        id: annotationDetailsCanvasPanelId,
+        title: this.translocoService.translate('sharedAnnotations.sidebar.annotationDetails'),
+        templateRef: this.rightCanvasPanelTemplate,
+        headerTemplateRef: this.rightCanvasPanelHeaderTemplate,
+        onClose: () => {},
+      });
+    } else {
+      this.sharedGraphicalTakeoffApi.closeRightCanvasPanel(annotationDetailsCanvasPanelId);
+    }
   }
 
   canApplyFillColor$ = this.annotationsFacade.annotationGroupType$.pipe(
@@ -162,8 +160,9 @@ export class AnnotationPropertiesComponent implements OnInit, OnDestroy {
     this.unsubscribe$.next();
   }
 
-  changePinState(): void {
-    this.annotationsFacade.pinAnnotationDetailsPanel(!this.pinState);
+  setAutoOpen(e: { value?: boolean }) {
+    this.autoOpenEnabled().set(e.value);
+    this.userSettingsApi.updateUserSettings(autoOpenAnnotationDetails_settingsKey, e.value);
   }
 
   private assetPath(fileName: string) {

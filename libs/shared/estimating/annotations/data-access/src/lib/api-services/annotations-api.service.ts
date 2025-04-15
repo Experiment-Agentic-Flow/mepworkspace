@@ -108,8 +108,12 @@ export class AnnotationsApiService implements AnnotationsApi {
     this.annotationsFacade.setSelectedAnnotations(annotationIds, isExternal);
   }
 
-  updateAnnotationsScale(drawingId: string, scaleMultiplier: number): void {
-    this.annotationsFacade.updateAnnotationsScale(drawingId, scaleMultiplier);
+  toggleAnnotationDetailsPanel(): void {
+    this.annotationsFacade.toggleAnnotationDetailsPanel();
+  }
+
+  updateAnnotationsScale(drawingId: string, scaleMultiplierRatio: number) {
+    this.annotationsFacade.updateAnnotationsScale(drawingId, scaleMultiplierRatio);
   }
 
   updateLinkedViewAnnotation(linkedViewAnnotationGroup: AnnotationGroup, viewport: TransformMatrix): void {

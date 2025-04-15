@@ -7,6 +7,8 @@ Scenario: Download Measurement Summary
   When the estimator downloads the measurement summary with annotations
   Then the estimator validates the measurement summary is downloaded
   And the estimator validates the excel file contents
+  And the estimator finds item in measurement summary
+  And the estimator finds annotation on drawing
 
 
   @InAppMeasurementSummary

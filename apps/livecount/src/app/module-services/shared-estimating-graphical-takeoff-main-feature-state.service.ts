@@ -1,18 +1,18 @@
 import { Injectable } from '@angular/core';
 import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
+import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { map } from 'rxjs/operators';
-import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 
 @Injectable({
   providedIn: 'root',
 })
 export class SharedEstimatingGraphicalTakeoffMainFeatureStateService extends StateService {
-  canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
+  canvasSettings$ = this.sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$.pipe(
     map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
   );
 
-  constructor(private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService) {
+  constructor(private sharedGraphicalTakeoffSettingsFacade: SharedGraphicalTakeoffSettingsFacade) {
     super();
   }
 }

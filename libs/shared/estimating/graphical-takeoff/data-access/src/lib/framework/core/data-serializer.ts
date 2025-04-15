@@ -89,6 +89,7 @@ export default class DataSerializer {
       context: null,
       recalcOrdinal: false,
       runEnded: false,
+      actionType: options.actionType,
     };
     options = Object.assign(defaultOptions, options);
 
@@ -300,7 +301,7 @@ export default class DataSerializer {
     });
   }
 
-  updateAndSaveCollidingObjects(workspace) {
+  updateAndSaveCollidingObjects(workspace, actionType: ActionType) {
     if (!workspace) {
       return;
     }
@@ -321,6 +322,7 @@ export default class DataSerializer {
       notify: true,
       context: null,
       recalcOrdinal: true,
+      actionType,
     });
   }
 }
@@ -338,7 +340,7 @@ interface CanvasDataSaveOptions {
   context?: any;
   recalcOrdinal?: boolean;
   runEnded?: boolean;
-  actionType?: ActionType;
+  actionType: ActionType;
   /**
    * Support for automatic fittings: individual annotations out of a group may have a different takeoff id that
    * represents a fitting (an estimate line item that itself requires deletion).

@@ -9,6 +9,7 @@
   <div class="buttons-section">
     <button class="theme-button-secondary btn-secondary" (click)="onCancel()">{{ t('cancel') }}</button>
     <button
+      data-product-id="runAiProcessesButton"
       class="theme-button-primary btn-primary"
       [disabled]="!areCheckedCategories"
       (click)="runAIForSelectedDrawings()"

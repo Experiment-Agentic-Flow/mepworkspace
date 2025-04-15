@@ -26,6 +26,8 @@ export class ProjectsApiService implements ProjectsApi {
   allProjects$ = this.store.select(projectsQuery.getAllProjects);
   allProjects = this.store.selectSignal(projectsQuery.getAllProjects);
   selectedProject$ = this.projectsFacade.selectedProject$;
+  filesAndFolders$ = this.projectsFacade.filesAndFolders$;
+
   constructor(
     private store: Store,
     private projectsFacade: ProjectsFacade,
@@ -50,5 +52,9 @@ export class ProjectsApiService implements ProjectsApi {
 
   getFileProcessingStatus(fileId: string, format: ValidFileProcessingFormats): Observable<FileProcessingStatus> {
     return this.projectsService.getFileProcessingStatus(fileId, format);
+  }
+
+  getFilesAndFolders() {
+    this.projectsFacade.getFilesAndFolders();
   }
 }

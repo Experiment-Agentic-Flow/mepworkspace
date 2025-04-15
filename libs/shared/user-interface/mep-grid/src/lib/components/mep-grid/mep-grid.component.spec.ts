@@ -41,6 +41,9 @@ import { CommonHeaderCellTemplatesComponent } from './templates/common/common-he
 import { ContentHostDirective } from './templates/content-host.directive';
 import { MEPTemplateDirective } from './templates/mep-template.directive';
 import dxTreeList from 'devextreme/ui/tree_list';
+import { validateDevExtremeLicense } from 'devextreme-validator';
+
+validateDevExtremeLicense();
 
 @Component({
   selector: 'mock-cell-template',
