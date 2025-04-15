@@ -9,7 +9,8 @@ describe('GridItemsCountTemplateComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports:[GridItemsCountTemplateComponent,
+      imports: [
+        GridItemsCountTemplateComponent,
         TranslocoTestingModule.forRoot({
           langs: {
             en: {
@@ -17,24 +18,22 @@ describe('GridItemsCountTemplateComponent', () => {
                 toolbar: {
                   totalItemsCount: 'items',
                   selectedItemsCount: 'selected',
-                }
-              }
-            }
+                },
+              },
+            },
           },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
             reRenderOnLangChange: true,
-            prodMode: false
-          }
-        })
+            prodMode: false,
+          },
+        }),
       ],
     }).compileComponents();
   });
 
-  function createComponent(
-    inputs: { totalItemsCount?: number; selectedItemsCount?: number; } = {}
-  ) {
+  function createComponent(inputs: { totalItemsCount?: number; selectedItemsCount?: number } = {}) {
     fixture = TestBed.createComponent(GridItemsCountTemplateComponent);
     component = fixture.componentInstance;
 

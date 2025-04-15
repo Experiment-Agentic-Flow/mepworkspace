@@ -1869,9 +1869,9 @@ describe('MEPGridComponent', () => {
         const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
         const reorderToolbarItem = toolbarArgs.items.find((item) => item.id === 'reorderItems');
         const gridApi = gridApiReadySpy.mock.lastCall[0];
-        
+
         reorderToolbarItem.itemClicked(); // Enable reordering
-        
+
         // Act
         gridApi.deactivateReordering();
 
@@ -3395,7 +3395,7 @@ describe('MEPGridComponent', () => {
       expect(selectedItemsCountItem).toEqual(expect.objectContaining({
         id: selectedItemsCountId,
         location: 'before',
-        htmlTemplateRef: component.itemCountTemplate
+        htmlTemplateRef: component.itemsCountTemplate
       }));
 
       expect(component.selectedItemsCount).toBe(0);

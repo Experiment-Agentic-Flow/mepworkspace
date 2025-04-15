@@ -64,7 +64,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   @ViewChild(ContentHostDirective, { static: true }) templateHost: ContentHostDirective;
   @ViewChild('columnPickerPopupTemplate') columnPickerTemplate: TemplateRef<any>;
   @ViewChild('columnGroupingPopupTemplate') columnGroupingTemplate: TemplateRef<any>;
-  @ViewChild('itemCountTemplate', { static: true }) itemCountTemplate: TemplateRef<any>;
+  @ViewChild('itemsCountTemplate', { static: true }) itemsCountTemplate: TemplateRef<any>;
   @ContentChildren(MEPTemplateDirective) mepTemplateDirectives: QueryList<MEPTemplateDirective>;
   @Input() isLoadPanelDisabled = false;
   @Input() gridOptions: MEPGridOptions;
@@ -320,7 +320,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   onGridContentReady = (event: any) => {
     this.renderedGridHeight = event.element?.offsetHeight;
-    this.totalItemsCount = event.component.totalCount()
+    this.totalItemsCount = event.component.totalCount();
     if (this.gridOptions.summary?.totalsLabelText) {
       this.addSummaryTotalsLabel(event, this.gridOptions.summary.totalsLabelText);
     }
@@ -624,6 +624,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       });
     }
     if (dataSource instanceof Array) {
+      this.totalItemsCount = dataSource.length;
       this.isDataGridEmpty$.next(dataSource.length === 0);
     }
     if (dataSource instanceof CustomStore) {
@@ -687,7 +688,7 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       ...defaultCustomHtmlToolbarItem,
       location: 'before',
       id: this.SELECTED_ITEMS_COUNT_ID,
-      htmlTemplateRef: this.itemCountTemplate,
+      htmlTemplateRef: this.itemsCountTemplate,
       visible: true,
     } as MEPToolbarItem);
   }
