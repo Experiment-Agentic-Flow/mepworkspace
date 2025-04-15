@@ -1,6 +1,7 @@
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
 import { TakeoffMode } from '@hcworkspace/hcui/takeoff/core/model';
 import {
+  ActionType,
   AnnotationGroup,
   AnnotationGroupSaveObject,
   AnnotationGroupType,
@@ -100,6 +101,7 @@ export const broadcastUpdateLineItemByChangingAnnotationGroup = createAction(
   (payload: {
     itemIds: string[];
     annotationDetails: { annotationGroup: AnnotationGroup; countedCount: number; countedLength: number };
+    actionType: ActionType;
   }) => ({ payload })
 );
 

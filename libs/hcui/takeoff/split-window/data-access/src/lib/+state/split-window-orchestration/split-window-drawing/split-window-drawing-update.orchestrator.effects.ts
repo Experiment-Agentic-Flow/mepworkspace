@@ -43,6 +43,7 @@ export class SplitWindowDrawingUpdateOrchestratorEffects {
           };
           return GraphicalTakeoffActions.updateTakeoff({
             updateTakeoffInformation: updateTakeoffInformation,
+            actionType: action.payload.actionType,
           });
         } else {
           const itemIds = action.payload.itemIds;

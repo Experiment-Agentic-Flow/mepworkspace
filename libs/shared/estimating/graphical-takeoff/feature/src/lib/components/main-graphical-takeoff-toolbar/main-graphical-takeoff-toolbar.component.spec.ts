@@ -114,211 +114,29 @@ describe('MainGraphicalTakeoffToolbarComponent', () => {
     });
 
     toolbarButtonsConfig = MockService(ToolbarButtonsConfig, {
-      rectangularWorkspace: {
-        onClick: jest.fn(),
-        isActive$: of(false),
-        isDisabled$: of(false),
-        tooltipText$: of('rectangularWorkspace'),
-        icon$: of({ svgSrc: 'rectangular-workspace.svg' }),
-        dataTestId: 'canvasRectangleWorkspace',
-      } as ToolbarButtonData,
-      polygonWorkspace: {
-        onClick: jest.fn(),
-        isActive$: of(false),
-        isDisabled$: of(false),
-        tooltipText$: of('polygonWorkspace'),
-        icon$: of({ svgSrc: 'polygon-workspace.svg' }),
-        dataTestId: 'canvasPolygonWorkspace',
-      } as ToolbarButtonData,
-
-      lengthTakeoff: {
-        onClick: jest.fn(),
-        isActive$: of(false),
-        isDisabled$: of(false),
-        tooltipText$: of('lengthTakeoff'),
-        icon$: of({ svgSrc: 'length.svg' }),
-        dataTestId: 'canvasToolLength',
-      } as ToolbarButtonData,
-
-      manualCountTakeoff: {
-        onClick: jest.fn(),
-        isActive$: of(false),
-        isDisabled$: of(false),
-        tooltipText$: of('manualCountTakeoff'),
-        icon$: of({ svgSrc: 'manual-count.svg' }),
-        dataTestId: 'canvasToolManualCount',
-      } as ToolbarButtonData,
-
-      areaTakeoff: {
-        onClick: jest.fn(),
-        isActive$: of(false),
-        isDisabled$: of(false),
-        tooltipText$: of('areaTakeoff'),
-        icon$: of({ svgSrc: 'area.svg' }),
-        dataTestId: 'canvasToolArea',
-      } as ToolbarButtonData,
-
-      autoCount: {
-        onClick: jest.fn(),
-        isActive$: of(false),
-        isDisabled$: of(false),
-        tooltipText$: of('autoCount'),
-        icon$: of({ svgSrc: 'auto-count.svg' }),
-        dataTestId: 'canvasToolAutoCount',
-      } as ToolbarButtonData,
-
-      measurementSummary: {
-        onClick: jest.fn(),
-        isActive$: of(false),
-        isDisabled$: of(false),
-        tooltipText$: of('measurementSummary'),
-        icon$: of({ svgSrc: 'measurementSummary.svg' }),
-        dataTestId: 'canvasToolMeasurementSummary',
-      } as ToolbarButtonData,
-
-      downloadActiveDrawing: {
-        onClick: jest.fn(),
-        isActive$: of(false),
-        isDisabled$: of(false),
-        tooltipText$: of('downloadActiveDrawing'),
-        icon$: of({ svgSrc: 'downloadActiveDrawing.svg' }),
-        dataTestId: 'canvasToolDownloadActiveDrawing',
-      } as ToolbarButtonData,
-
-      polygon: {
-        onClick: jest.fn(),
-        isActive$: of(false),
-        isDisabled$: of(false),
-        tooltipText$: of('polygon'),
-        icon$: of({ svgSrc: 'polygon.svg' }),
-        dataTestId: 'canvasToolPolygon',
-      } as ToolbarButtonData,
-
-      rectangle: {
-        onClick: jest.fn(),
-        isActive$: of(false),
-        isDisabled$: of(false),
-        tooltipText$: of('rectangle'),
-        icon$: of({ svgSrc: 'rectangle.svg' }),
-        dataTestId: 'canvasToolRectangle',
-      } as ToolbarButtonData,
-
-      circle: {
-        onClick: jest.fn(),
-        isActive$: of(false),
-        isDisabled$: of(false),
-        tooltipText$: of('circle'),
-        icon$: of({ svgSrc: 'circle.svg' }),
-        dataTestId: 'canvasToolCircle',
-      } as ToolbarButtonData,
-
-      note: {
-        onClick: jest.fn(),
-        isActive$: of(false),
-        isDisabled$: of(false),
-        tooltipText$: of('note'),
-        icon$: of({ svgSrc: 'note.svg' }),
-        dataTestId: 'canvasToolNote',
-      } as ToolbarButtonData,
-
-      arrow: {
-        onClick: jest.fn(),
-        isActive$: of(false),
-        isDisabled$: of(false),
-        tooltipText$: of('arrow'),
-        icon$: of({ svgSrc: 'arrow.svg' }),
-        dataTestId: 'canvasToolArrow',
-      } as ToolbarButtonData,
-
-      lineHighlighter: {
-        onClick: jest.fn(),
-        isActive$: of(false),
-        isDisabled$: of(false),
-        tooltipText$: of('lineHighlighter'),
-        icon$: of({ svgSrc: 'lineHighlighter.svg' }),
-        dataTestId: 'canvasToolLineHighlighter',
-      } as ToolbarButtonData,
-
-      freehandHighlighter: {
-        onClick: jest.fn(),
-        isActive$: of(false),
-        isDisabled$: of(false),
-        tooltipText$: of('freehandHighlighter'),
-        icon$: of({ svgSrc: 'freehandHighlighter.svg' }),
-        dataTestId: 'canvasToolFreehandHighlighter',
-      } as ToolbarButtonData,
-
-      dimension: {
-        onClick: jest.fn(),
-        isActive$: of(false),
-        isDisabled$: of(false),
-        tooltipText$: of('dimension'),
-        icon$: of({ svgSrc: 'dimension.svg' }),
-        dataTestId: 'canvasToolDimension',
-      } as ToolbarButtonData,
-
-      linkedView: {
-        onClick: jest.fn(),
-        isActive$: of(false),
-        isDisabled$: of(false),
-        tooltipText$: of('linkedView'),
-        icon$: of({ svgSrc: 'linkedView.svg' }),
-        dataTestId: 'canvasToolLinkedView',
-      } as ToolbarButtonData,
-
-      image: {
-        onClick: jest.fn(),
-        isActive$: of(false),
-        isDisabled$: of(false),
-        tooltipText$: of('image'),
-        icon$: of({ svgSrc: 'image.svg' }),
-        dataTestId: 'canvasToolImage',
-      } as ToolbarButtonData,
-
-      legend: {
-        onClick: jest.fn(),
-        isActive$: of(false),
-        isDisabled$: of(false),
-        tooltipText$: of('legend'),
-        icon$: of({ svgSrc: 'legend.svg' }),
-        dataTestId: 'canvasToolLegend',
-      } as ToolbarButtonData,
-
-      toggleAnnotations: {
-        onClick: jest.fn(),
-        isActive$: of(false),
-        isDisabled$: of(false),
-        tooltipText$: of('toggleAnnotations'),
-        icon$: of({ svgSrc: 'toggleAnnotations.svg' }),
-        dataTestId: 'canvasToolToggleAnnotations',
-      } as ToolbarButtonData,
-
-      pointText: {
-        onClick: jest.fn(),
-        isActive$: of(false),
-        isDisabled$: of(false),
-        tooltipText$: of('pointText'),
-        icon$: of({ svgSrc: 'pointText.svg' }),
-        dataTestId: 'canvasToolPointText',
-      } as ToolbarButtonData,
-
-      crosshair: {
-        onClick: jest.fn(),
-        isActive$: of(false),
-        isDisabled$: of(false),
-        tooltipText$: of('crosshair'),
-        icon$: of({ svgSrc: 'crosshair.svg' }),
-        dataTestId: 'canvasToolCrosshair',
-      } as ToolbarButtonData,
-
-      polar: {
-        onClick: jest.fn(),
-        isActive$: of(false),
-        isDisabled$: of(false),
-        tooltipText$: of('polar'),
-        icon$: of({ svgSrc: 'polar.svg' }),
-        dataTestId: 'canvasToolPolar',
-      } as ToolbarButtonData,
+      rectangularWorkspace: { dataTestId: 'canvasRectangleWorkspace' } as ToolbarButtonData,
+      polygonWorkspace: { dataTestId: 'canvasPolygonWorkspace' } as ToolbarButtonData,
+      lengthTakeoff: { dataTestId: 'canvasToolLength' } as ToolbarButtonData,
+      manualCountTakeoff: { dataTestId: 'canvasToolManualCount' } as ToolbarButtonData,
+      areaTakeoff: { dataTestId: 'canvasToolArea' } as ToolbarButtonData,
+      autoCount: { dataTestId: 'canvasToolAutoCount' } as ToolbarButtonData,
+      measurementSummary: { dataTestId: 'canvasToolMeasurementSummary' } as ToolbarButtonData,
+      downloadActiveDrawing: { dataTestId: 'canvasToolDownloadActiveDrawing' } as ToolbarButtonData,
+      polygon: { dataTestId: 'canvasToolPolygon' } as ToolbarButtonData,
+      rectangle: { dataTestId: 'canvasToolRectangle' } as ToolbarButtonData,
+      circle: { dataTestId: 'canvasToolCircle' } as ToolbarButtonData,
+      note: { dataTestId: 'canvasToolNote' } as ToolbarButtonData,
+      arrow: { dataTestId: 'canvasToolArrow' } as ToolbarButtonData,
+      lineHighlighter: { dataTestId: 'canvasToolLineHighlighter' } as ToolbarButtonData,
+      freehandHighlighter: { dataTestId: 'canvasToolFreehandHighlighter' } as ToolbarButtonData,
+      dimension: { dataTestId: 'canvasToolDimension' } as ToolbarButtonData,
+      linkedView: { dataTestId: 'canvasToolLinkedView' } as ToolbarButtonData,
+      image: { dataTestId: 'canvasToolImage' } as ToolbarButtonData,
+      legend: { dataTestId: 'canvasToolLegend' } as ToolbarButtonData,
+      toggleAnnotations: { dataTestId: 'canvasToolToggleAnnotations' } as ToolbarButtonData,
+      pointText: { dataTestId: 'canvasToolPointText' } as ToolbarButtonData,
+      crosshair: { dataTestId: 'canvasToolCrosshair' } as ToolbarButtonData,
+      polar: { dataTestId: 'canvasToolPolar' } as ToolbarButtonData,
     });
 
     await TestBed.configureTestingModule({

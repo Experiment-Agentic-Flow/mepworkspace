@@ -49,6 +49,7 @@
       <aside>
         <header class="right">
           <h3>{{ rightPanelTitle }}</h3>
+          <ng-content select="[rightCanvasPanelHeader]"></ng-content>
           <i
             *ngIf="rightPanelClose.observers.length > 0"
             id="closeRightCanvasPanelBtn"
@@ -58,7 +59,7 @@
             >close</i
           >
         </header>
-        <div>
+        <div id="rightCanvasPanelContent">
           <ng-content select="[rightCanvasPanel]"></ng-content>
         </div>
       </aside>

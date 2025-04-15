@@ -11,6 +11,8 @@ export class CanvasWorkflowToolbarComponent {
   readonly enableAutoCountTool = this.featureFlagsApi.getFlagStatus('TruEst_LC_AutoCount');
 
   readonly navButtonsDataSources = computed(() => [
+    [this.config.annotationDetails],
+
     [
       this.enableAutoCountTool() && this.config.autoCount,
       this.config.drawingCompare,
