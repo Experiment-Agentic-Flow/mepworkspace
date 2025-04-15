@@ -6,15 +6,16 @@ import * as TakeoffOrchestratorActions from '../+state/takeoff-orchestrator.acti
 
 @Injectable()
 export class ConsumeTakeoffOrchestratorCommandsEffects {
-  constructor(
-    private actions$: Actions<TakeoffOrchestratorCommandsUnion>,
-  ) {}
+  constructor(private actions$: Actions<TakeoffOrchestratorCommandsUnion>) {}
 
   updateTakeoff$ = createEffect(() => {
     return this.actions$.pipe(
       ofType(TakeoffOrchestratorCommands.updateTakeoff),
       map((action) => {
-        return TakeoffOrchestratorActions.updateTakeoff({ updateTakeoffInformation: action.updateTakeoffInformation });
+        return TakeoffOrchestratorActions.updateTakeoff({
+          updateTakeoffInformation: action.updateTakeoffInformation,
+          actionType: action.actionType,
+        });
       })
     );
   });
