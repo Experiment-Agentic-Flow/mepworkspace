@@ -5,7 +5,7 @@ import { Observable } from 'rxjs';
 import { ConsumeTakeoffOrchestratorCommandsEffects } from './consume-takeoff-orchestrator-commands.effects';
 import { TakeoffOrchestratorCommands } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import * as TakeoffOrchestratorActions from '../+state/takeoff-orchestrator.actions';
-import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 
 describe('ConsumeTakeoffOrchestratorCommandsEffects', () => {
   let actions$: Observable<any>;
@@ -41,14 +41,15 @@ describe('ConsumeTakeoffOrchestratorCommandsEffects', () => {
           } as AnnotationGroup,
         ],
       };
+      const actionType = ActionType.addToRun;
 
       actions$ = hot('a', {
-        a: TakeoffOrchestratorCommands.updateTakeoff({ updateTakeoffInformation }),
+        a: TakeoffOrchestratorCommands.updateTakeoff({ updateTakeoffInformation, actionType }),
       });
 
       expect(effects.updateTakeoff$).toBeObservable(
         hot('a', {
-          a: TakeoffOrchestratorActions.updateTakeoff({ updateTakeoffInformation }),
+          a: TakeoffOrchestratorActions.updateTakeoff({ updateTakeoffInformation, actionType }),
         })
       );
     });

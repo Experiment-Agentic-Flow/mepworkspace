@@ -328,12 +328,12 @@ describe('AnnotationsFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.mergeSaveAnnotationGroups(annotationGroups));
     });
 
-    it('should dispatch an action to delete linked views if action type is delete linkedViewDelete', () => {
+    it('should dispatch an action to delete linked views if action type is delete deleteLinkedView', () => {
       const storeStub = TestBed.inject(Store);
       const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
       const subject = TestBed.inject(AnnotationsFacade);
       const annotationGroups = [
-        { annotationGroup: { id: 'test' } as AnnotationGroup, actionType: ActionType.linkedViewDelete },
+        { annotationGroup: { id: 'test' } as AnnotationGroup, actionType: ActionType.deleteLinkedView },
       ] as AnnotationGroupSaveObject[];
 
       subject.saveAnnotationGroupsByAction(annotationGroups);
@@ -341,7 +341,7 @@ describe('AnnotationsFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(annotationsActions.deleteLinkedViewAnnotations(annotationGroups));
     });
 
-    [{ actionType: ActionType.addPoint }, { actionType: ActionType.linkedViewUpdate }].forEach((testCase) => {
+    [{ actionType: ActionType.addPoint }, { actionType: ActionType.updateLinkedView }].forEach((testCase) => {
       it(`should dispatch an action to save annotation group if action type is ${testCase.actionType}`, () => {
         const storeStub = TestBed.inject(Store);
         const dispatchSpy = jest.spyOn(storeStub, 'dispatch').mockImplementation();
