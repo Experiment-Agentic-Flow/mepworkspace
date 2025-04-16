@@ -1,14 +1,14 @@
 // this is a minimal Pass model with no dependencies to business logic classes
 // It should be used for inter library communication
 
-export interface Pass {
+export interface PassModel {
   passNumber: number;
   type: string;
   remark: string;
-  values: PassValue[];
-  result: PassValue;
+  values: PassValueModel[];
+  result: PassValueModel;
 }
-export interface PassValue {
+export interface PassValueModel {
   valueName?: string;
   drawingId?: string;
   annotationId?: string;
