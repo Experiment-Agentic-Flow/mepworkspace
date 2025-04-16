@@ -1,11 +1,11 @@
 import { Signal } from '@angular/core';
 import {
   ActionType,
-  Annotation,
   AnnotationFilterState,
   AnnotationGroup,
   OrderDirection,
 } from '@hcworkspace/shared/estimating/annotations/model';
+import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { Observable } from 'rxjs';
 
 export interface AnnotationGroupPersistenceData {
@@ -161,9 +161,13 @@ export abstract class AnnotationsApi {
 
   abstract setCurrentAnnotationGroup(annotationGroup: AnnotationGroup): void;
 
-  abstract getDrawingIdsByTakeoffIds(takeoffIds: string[]): Promise<string[]>;
-
   abstract clearSelectedAnnotations(): void;
 
   abstract setSelectedAnnotations(annotationIds: string[], isExternal: boolean): void;
+  
+  abstract updateLinkedViewAnnotation(linkedViewAnnotationGroup: AnnotationGroup, viewport: TransformMatrix): void;
+  
+  abstract toggleAnnotationDetailsPanel(): void;
+
+  abstract updateAnnotationsScale(drawingId: string, scaleMultiplierRatio: number): void;
 }

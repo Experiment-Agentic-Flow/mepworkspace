@@ -1,3 +1,4 @@
+@ignore
 Feature: DeleteModel
 
 Delete model

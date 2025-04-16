@@ -1,6 +1,7 @@
 {
   "takeoffPanel": {
     "takeoffAssembly": "Takeoff Assembly",
+    "takeoffDesignation": "Takeoff Designation",
     "priceColumnCaption": "Price per Unit",
     "laborColumnCaption": "Labor per Unit",
     "assemblyDescriptionNotUnique": "Assembly Description must be unique"
@@ -11,6 +12,7 @@
   "assemblyItems": {
     "header": "Details",
     "noItems": "No assembly items found",
+    "noDesignationItems": "No designation items found",
     "listCannotBeEmpty": "Assembly item list cannot be empty",
     "deleteButtonTooltip": "Delete",
     "selectRowToDelete": "To delete an item, select a row first",

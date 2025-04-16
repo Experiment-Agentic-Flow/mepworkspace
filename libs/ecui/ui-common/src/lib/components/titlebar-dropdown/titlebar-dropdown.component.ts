@@ -14,7 +14,6 @@ export interface TitleBarItem {
 // This is a more general version of that component, with a more appropriate name.
 
 @Component({
-  // tslint:disable-next-line: component-selector
   selector: "titlebar-dropdown",
   templateUrl: "./titlebar-dropdown.component.html",
   styleUrls: [

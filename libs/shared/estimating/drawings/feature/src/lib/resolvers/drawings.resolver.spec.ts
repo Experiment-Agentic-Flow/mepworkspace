@@ -3,18 +3,17 @@ import { Router } from '@angular/router';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { DrawingsFacade, drawingsLoaded, drawingsLoadError } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
-import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, Observable } from 'rxjs';
-import { StateService } from '../application-services/state.service';
 import { DrawingsResolver } from './drawings.resolver';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('DrawingsResolverService', () => {
   let subject: DrawingsResolver;
   let actions$: Observable<any> = <any>{};
-  let stateService: StateService;
+  let estimatesApi: EstimatesApi;
   let router: Router;
   let autocountApi: AutocountApi;
 
@@ -40,22 +39,18 @@ describe('DrawingsResolverService', () => {
       getCurrentNavigation: jest.fn().mockName('router.getCurrentNavigation').mockReturnValue({}),
     });
 
-    stateService = MockService(StateService, {
+    estimatesApi = MockService(EstimatesApi, {
       selectedEstimateId$: EMPTY,
-      selectedEstimate$: EMPTY,
-      selectedProject$: EMPTY,
-      enableTrimbleConnectProjects$: EMPTY,
-      getProject: () => {},
+      
     });
-    spyOnAllFunctions(stateService);
-
+    
     TestBed.configureTestingModule({
       providers: [
         DrawingsResolver,
         { provide: AutocountApi, useValue: autocountApi },
         { provide: DrawingsFacade, useFactory: () => drawingsFacade },
         { provide: Router, useValue: router },
-        { provide: StateService, useValue: stateService },
+        { provide: EstimatesApi, useValue: estimatesApi },
         provideMockActions(() => actions$),
       ],
     });
@@ -128,7 +123,7 @@ describe('DrawingsResolverService', () => {
     const estimateId = '123';
 
     const selectedEstimateId$ = new BehaviorSubject(estimateId);
-    stateService.selectedEstimateId$ = selectedEstimateId$;
+    estimatesApi.selectedEstimateId$ = selectedEstimateId$;
 
     subject.resolve().subscribe(() => {
       expect(autocountApi.loadDoneAIDetectionsForEstimate).toHaveBeenCalledWith(estimateId);

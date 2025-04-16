@@ -4,7 +4,6 @@ import { BaseButton } from "../base-button";
 @Directive({
   standalone: false
 })
-// tslint:disable-next-line: directive-class-suffix
 export class TextButton extends BaseButton {
     // Required
     @Input() text: string;

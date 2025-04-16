@@ -15,7 +15,6 @@ import { ExpandoRowComponent } from "../expando-row/expando-row.component";
  * Used in cost lib pages like https://projects.invisionapp.com/d/main#/console/16365116/339908939/preview
  */
 @Component({
-  // tslint:disable-next-line: component-selector
     selector: 'chip-panel',
     templateUrl: './chip-panel.component.html',
     styleUrls: [
@@ -41,11 +40,8 @@ export class ChipPanelComponent implements OnChanges{
     @Input() isVisible = true;
     @Input() hasError = false;
 
-    // tslint:disable-next-line: no-output-on-prefix
     @Output() onSelect = new EventEmitter<ChipSelection>();
-    // tslint:disable-next-line: no-output-on-prefix
     @Output() onBeginAdd = new EventEmitter();
-    // tslint:disable-next-line: no-output-on-prefix
     @Output() onEndAdd = new EventEmitter();
 
     private chipSelector = new ChipSelectionLogic();

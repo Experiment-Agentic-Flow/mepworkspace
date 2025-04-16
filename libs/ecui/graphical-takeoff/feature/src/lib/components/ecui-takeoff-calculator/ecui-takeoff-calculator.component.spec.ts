@@ -18,12 +18,12 @@ import {
   TakeoffCalculatorService,
   TakeoffVariable,
 } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
-import { UnitDto, UnitRepository, UnitTypeDto } from '@hcworkspace/ecui/shared/units/data-access';
+import { UnitDto, UnitRepository, UnitTypeDto, UnitTypeTypeName } from '@hcworkspace/ecui/shared/units/data-access';
 import { BsComponentModalComponent, SpinnerComponent, TextInputLogic } from '@hcworkspace/ecui/ui-common';
 import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { CanvasManager } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { Pass, PassType } from 'libs/ecui/shared/estimates/feature/src/lib/data/pass';
+import { Pass, PassType } from '@hcworkspace/ecui/shared/estimates/model';
 import { MultiWindowService } from 'ngx-multi-window';
 import { EcuiTakeoffCalculatorComponent } from './ecui-takeoff-calculator.component';
 
@@ -77,7 +77,6 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     stateService = MockService(StateService);
     (stateService.annotationGroupType$ = EMPTY),
       (stateService.selectedAnnotationGroup$ = EMPTY),
-      (stateService.toggleAnnotationDetailsPanel = jasmine.createSpy('toggleAnnotationDetailsPanel')),
       (stateService.clearSelectedAnnotationGroup = jasmine.createSpy('clearSelectedAnnotationGroup')),
       (stateService.linkAnnotationGroup = jasmine.createSpy('linkAnnotationGroup'));
     stateService.unlinkTakeoffs = jasmine.createSpy('unlinkTakeoffs');
@@ -343,7 +342,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     component.estimateAddItemPopup = undefined;
 
     component.showAddItemPopup();
-    component.hideAddItemPopup({takeoffItems: []}, false);
+    component.hideAddItemPopup({ takeoffItems: [] }, false);
 
     component.estimateAddItemPopup = new BsComponentModalComponent();
     component.showAddItemPopup();
@@ -361,7 +360,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     const spy2 = spyOn(component.estimateAddItemPopup, 'hide');
 
     component.estimate = new Estimate('1');
-    component.hideAddItemPopup({takeoffItems: [item1]}, true);
+    component.hideAddItemPopup({ takeoffItems: [item1] }, true);
     expect(spy2).toHaveBeenCalled();
   });
 
@@ -427,14 +426,18 @@ describe('EcuiTakeoffCalculatorComponent', () => {
   });
 
   describe('setInvalidLink', () => {
-    [true, false].forEach((value) =>
-      it(`should set invalid link status (${value}) based on the value`, () => {
+    const results = [
+      { value: 0, unit: 'each', annotationUnitTypeName: 'Count' },
+      { value: undefined, unit: 'each', annotationUnitTypeName: 'Count' },
+    ];
+    results.forEach((result) =>
+      it(`should set invalid link status (${result.value}) based on the value`, () => {
         createComponent();
 
         const emitSpy = spyOn(component.isInvalidLink, 'emit');
-        component.setInvalidLink(value);
+        component.setInvalidLink(result);
 
-        expect(emitSpy).toHaveBeenCalledWith(value);
+        expect(emitSpy).toHaveBeenCalledWith(result);
       })
     );
   });

@@ -65,6 +65,7 @@ import {
 import { 
   ConfirmDownloadPopupTitleComponent
  } from './components/confirm-download-popup/confirm-download-popup-title/confirm-download-popup-title.component';
+import { AltchaStatusComponent } from './components/altcha-status/altcha-status.component';
 
 @NgModule({
   imports: [
@@ -124,7 +125,8 @@ import {
     NavbarIconComponent,
     ConfirmDownloadPopupComponent,
     ConfirmDownloadPopupActionsComponent,
-    ConfirmDownloadPopupTitleComponent
+    ConfirmDownloadPopupTitleComponent,
+    AltchaStatusComponent
   ],
   exports: [
     ProductTileComponent,
@@ -145,7 +147,8 @@ import {
     SkeletonImageLoaderComponent,
     NavbarIconComponent,
     ToastComponent,
-    ConfirmDownloadPopupComponent
+    ConfirmDownloadPopupComponent,
+    AltchaStatusComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

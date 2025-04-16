@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import {
+  ActionType,
   AnnotationGroup,
   AnnotationGroupSaveObject,
   CrudOperation,
@@ -17,6 +18,7 @@ import * as SplitWindowDrawingBroadcastActions from './split-window-drawing-broa
 import { SplitWindowDrawingBroadcastEffects } from './split-window-drawing-broadcast.effects';
 import * as SplitWindowDrawingActions from './split-window-drawing.actions';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 
 describe('SplitWindowDrawingBroadcastEffects', () => {
   let actions$: Observable<Action>;
@@ -174,9 +176,11 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
 
   describe('broadcastUpdateLineItemByChangingAnnotationGroup$', () => {
     it('should publish SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup action when SplitWindowDrawingActions.updateLineItemByChangingAnnotationGroup action has been dispatched', () => {
+      const actionType = ActionType.addToRun;
       const action = SplitWindowDrawingActions.updateLineItemByChangingAnnotationGroup({
         itemIds: [],
         annotationDetails: { annotationGroup: null, countedCount: 10, countedLength: 0 },
+        actionType: actionType,
       });
 
       actions$ = hot('-a', { a: action });
@@ -187,6 +191,7 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
           SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup({
             itemIds: [],
             annotationDetails: { annotationGroup: null, countedCount: 10, countedLength: 0 },
+            actionType: actionType,
           })
         );
       });
@@ -471,6 +476,35 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
       expect(actions$).toSatisfyOnFlush(() => {
         expect(broadcastService.publish).toHaveBeenCalledWith(
           SplitWindowDrawingBroadcastActions.broadcastSelectAnnotationByEstimateLineItemId({ selectedLineItemId })
+        );
+      });
+    });
+  });
+
+  describe('updateTakeoffByScaleChange$', () => {
+    it('should publish broadcastUpdateTakeoffByScaleChange via broadcastService', () => {
+      const scaleInfo = {
+        scale: (<any>{ id: 'scaleId' }) as Scale,
+        drawingId: 'drawingId',
+        scaleMultiplier: 1.4,
+      };
+
+      actions$ = hot('a', {
+        a: SplitWindowDrawingActions.updateTakeoffByScaleChange({
+          scale: scaleInfo.scale,
+          drawingId: scaleInfo.drawingId,
+          scaleMultiplier: scaleInfo.scaleMultiplier,
+        }),
+      });
+
+      effects.updateTakeoffByScaleChange$.subscribe();
+      expect(actions$).toSatisfyOnFlush(() => {
+        expect(broadcastService.publish).toHaveBeenCalledWith(
+          SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffByScaleChange({
+            scale: scaleInfo.scale,
+            drawingId: scaleInfo.drawingId,
+            scaleMultiplier: scaleInfo.scaleMultiplier,
+          })
         );
       });
     });

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AnnotationGroupType, ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroupType, ObjectConnectionIds } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
 import { MiscFabricGroupType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { TranslocoService } from '@ngneat/transloco';
@@ -198,7 +198,7 @@ export class AnnotationClipboard {
       this._groupIdCache.clear();
       this._idsCache.clear();
 
-      this.dataSerializer.saveObjects(clonedObjects, { isNew: true });
+      this.dataSerializer.saveObjects(clonedObjects, { isNew: true, actionType: ActionType.paste });
     });
   }
 

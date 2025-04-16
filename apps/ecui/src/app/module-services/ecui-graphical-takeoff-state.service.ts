@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { StateService } from '@hcworkspace/ecui/graphical-takeoff/feature';
 import { EstimateItemsFacade, EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
+import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AnnotationGroup,
@@ -18,10 +18,10 @@ import { map } from 'rxjs/operators';
 export class EcuiGraphicalTakeoffStateService extends StateService {
   selectedAnnotationGroup$: Observable<AnnotationGroup>;
   annotationGroupType$: Observable<string>;
-  selectedEstimateItem$: Observable<EstimateItem>;
+  selectedEstimateItem$: Observable<EstimateItemModel>;
   selectedEstimate$: Observable<{ id: string; name: string }>;
 
-  selectEstimateItem = (estimateItem: EstimateItem) => this.estimateItemFacade.selectEstimateItem(estimateItem);
+  selectEstimateItem = (estimateItem: EstimateItemModel) => this.estimateItemFacade.selectEstimateItem(estimateItem);
 
   constructor(
     private annotationsFacade: AnnotationsFacade,
@@ -48,10 +48,6 @@ export class EcuiGraphicalTakeoffStateService extends StateService {
 
   clearSelectedAnnotationGroup() {
     this.annotationsFacade.clearSelectedAnnotations();
-  }
-
-  toggleAnnotationDetailsPanel(isAnnotationDetailsPanelOpen: boolean) {
-    this.annotationsFacade.toggleAnnotationDetailsPanel(isAnnotationDetailsPanelOpen);
   }
 
   deleteAnnotationGroupById(id: string) {

@@ -1,8 +1,8 @@
 import { Component, ViewChild, OnInit, OnDestroy, AfterViewChecked } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslocoService } from '@ngneat/transloco';
-import { forkJoin, Observable, of, Subject } from 'rxjs';
-import { map, first, filter, withLatestFrom } from 'rxjs/operators';
+import { BehaviorSubject, forkJoin, Observable, of, Subject } from 'rxjs';
+import { map, first, filter, withLatestFrom, combineLatestWith } from 'rxjs/operators';
 import { takeUntil } from 'rxjs/operators';
 import { FocusHelper, JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { CostLibrariesFacade } from '@hcworkspace/ecui/shared/cost-library/data-access';
@@ -21,8 +21,10 @@ import {
   WbsTypeDto,
   WbsTypeClients,
   WbsTypeService,
-  WbsService,
+  WbsService,  
+  WbsLoadSaveService,
   WbsItemDto,
+  WbsHierarchy,
 } from '@hcworkspace/ecui/shared/work-breakdown-structures/data-access';
 
 import { EstDataCloner } from './estimate-data-cloner';
@@ -62,6 +64,11 @@ class DuplicatingEstimate {
   }
 }
 
+class WbsHierarchiesRequiredOperation {
+  commandKey: string;
+  estimateId: string; 
+}
+
 @Component({
   selector: 'twineworkspace-estimates',
   templateUrl: './estimates.component.html',
@@ -90,7 +97,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
   allEstimateWbsTypes: WbsTypeDto[];
   isEstimateRestore = false;
 
-  // These two members of the wbsCache will get loaded on demand if the user does something that needs them (e.g delete/duplicate estimate).
+  // These two members of the wbsCache will get loaded on demand if the user does something that needs them (duplicate estimate).
   // do not reference these directly, use getAllHierarchyWbsTypes() and getAllWbses();
   // NOTE: this wbsCache works outside of the WbsLoadSaveService singleton.  It exists sole to improve performance of 
   // cloning estimates.
@@ -109,6 +116,9 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
   private userName: string;
   
   duplicatingEstimate: DuplicatingEstimate;
+  deletingEstimate = false;
+  navigatingToEstimate = false;
+  navigatingToCreate = false;
 
   // create this just before we invoke the duplicate modal
   duplicateData: DuplicateEstimateData;
@@ -119,6 +129,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
   private translationLanguageChanged: TranslationLanguageChanged;
   private moveEstimate: MEPEstimateDto;
   static readonly moveKey = 'move';
+  static readonly createKey = 'create';
 
   isNotFound = false;
   notFound: string;
@@ -130,6 +141,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
   estimateDeletedIndex: number;
   estimateDeletedIndexDisplayed: number;
   showTitleInTitleBar = true;
+  public wbsHierarchiesRequiredOperation$ = new BehaviorSubject<WbsHierarchiesRequiredOperation>(null);
   searchSettings: UserAppSettingsSearch = { matchCase: false, matchWholeWord: false, recentTexts: []};
   focusHelper = new FocusHelper();
 
@@ -140,10 +152,11 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
     private readonly snackbarService: SnackbarService,
     private titleBarService: TitleBarService,
     private readonly translation: TranslocoService,
-    // TODO: Replace facade w/ servce in future
     private readonly estimatesFacade: EstimatesFacade,
+    // TODO: rewrite cloner to use WbsLoadSaveService instead of wbsTypeService and wbsService
     private readonly wbsTypeService: WbsTypeService,
-    private readonly wbsService: WbsService,
+    private readonly wbsService: WbsService,    
+    private readonly wbsLoadSave: WbsLoadSaveService,
     private readonly projectService: ProjectService,
     private readonly estimateItemService: EstimateItemService,
     private readonly estimateTotalsService: EstimateTotalsService,
@@ -160,6 +173,21 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.initializeSearch();
 
     authFacade.userName$.subscribe((data) => (this.userName = data));
+
+    this.wbsLoadSave.getWbsHierarchies().pipe(combineLatestWith(this.wbsHierarchiesRequiredOperation$),takeUntil(this.ngUnSubscribe)).subscribe(([wbsHierarchies, operation ]) => {
+      if (operation)
+        this.performWbsHierarchiesRequiredOperation(operation, wbsHierarchies)
+    });
+  }
+
+  performWbsHierarchiesRequiredOperation(operation: WbsHierarchiesRequiredOperation, wbsHierarchies: WbsHierarchy[]) {
+    if (operation.commandKey === MoreKeys.Delete) {
+      this.deleteEstimateOperation(operation.estimateId, wbsHierarchies);
+    } else if (operation.commandKey === MoreKeys.Edit) {
+      this.navigateToEstimateOperation(operation.estimateId);
+    } else if (operation.commandKey === EstimatesComponent.createKey) {
+      this.navigateToCreateOperation();
+    }
   }
 
   setupTitleBarItem() {
@@ -182,12 +210,6 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.route.params.pipe(takeUntil(this.ngUnSubscribe)).subscribe((params) => {
       this.projectId = params['projectId'];
       this.disableMoveItem();
-
-      // Moved projectService.getDetails to getConfigAndProjects below
-      // Below seems unused
-      /*if (this.projectId) {
-        this.title = this.translation.translate('projects.project.breadcrumbTableName');
-      }*/
     });
 
     this.estimatesFacade.loaded$.pipe(takeUntil(this.ngUnSubscribe), filter((loaded) => loaded), withLatestFrom(this.estimatesFacade.allEstimates$)).subscribe(([, estimates]) => {
@@ -204,6 +226,8 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
 
     this.estimatesFacade.deletedEstimate$.pipe(takeUntil(this.ngUnSubscribe)).subscribe((id) => {
       if (id) {
+        this.deletingEstimate = false;
+
         const estimate = this.estimates.mustFind((est) => est.id === id);
         estimate.isDeleted = true;
         this.showSnackbar(
@@ -264,6 +288,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
             console.log('Error getting estimates', error.message);
             break;
           case 'delete':
+            this.deletingEstimate = false;
             console.log('Error occured while deleting estimate', error.message);
             break;
           case 'update':
@@ -362,7 +387,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
 
     this.addMenuItems = [];
     let dditem = new DropdownItem(this.translation.translate('estimates.addEstimate.menuItemCreateNew'));
-    dditem.action = () => this.router.navigate([`${this.router.url}/create`]);
+    dditem.action = () => this.navigateToCreate();
     this.addMenuItems.push(dditem);
     dditem = new DropdownItem(this.translation.translate('estimates.addEstimate.menuItemImportFrom'));
     dditem.action = () => { this.importData = undefined; this.duplicateData = undefined; this.showImportModal(); };
@@ -417,9 +442,6 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
       }
     });
 
-    //this.arrowIcon = this.fmtSortIcon();
-    //this.sortByColumn();
-
     // TODO: Support My Project in future
     if (this.router.url.includes('projects')) {
       this.estimates = this.estimates.filter((item) => item.projectId === this.projectId);
@@ -468,11 +490,23 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.displayedEstimates = [...this.columnHeadersLogic.rows];
   }
 
-  navToCreate() {
+  navigateToCreate() {
+    this.navigatingToCreate = true;    
+    this.wbsHierarchiesRequiredOperation$.next({commandKey: EstimatesComponent.createKey, estimateId: ""});
+  }
+
+  navigateToCreateOperation() {
+    this.navigatingToCreate = false;
     this.router.navigate([`${this.router.url}/create`]);
   }
 
   navigateToEstimate(id: string) {
+    this.navigatingToEstimate = true;    
+    this.wbsHierarchiesRequiredOperation$.next({commandKey: MoreKeys.Edit, estimateId: id});
+  }
+
+  navigateToEstimateOperation(id: string) {
+    this.navigatingToEstimate = false;
     if (this.router.url.includes('projects')) {
       this.router.navigate([`${id}`], { relativeTo: this.route });
     } else {
@@ -500,18 +534,12 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
 
     switch (key) {
       case MoreKeys.Delete:
-        this.getAllHierarchyWbsTypes().subscribe((allWbsTypes) => {
-          this.allEstimateWbsTypes = allWbsTypes.filter(
-            (wt) => wt.wbsTypeClient === WbsTypeClients.estimate && wt.clientId === id
-          );
-          this.showRemovePopup(id);
-        });
+        this.showDeleteEstimateConfirmPopup(id);
         break;
 
       case MoreKeys.Duplicate:
         const est = this.estimates.mustFind((es) => es.id === id);
         const newName = FieldUtils.getCopyOfName(est.name, this.estimates.map(e => e.name), MEPEstimateDto.constraints.name.maxLength, this.copyOfTemplate, this.copyCountOfTemplate);
-
                 
         this.duplicatingEstimate = new DuplicatingEstimate(est, newName);
         this.showDuplicateModal();
@@ -527,19 +555,13 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
   confirmOk(event: any) {
     switch (this.confirmWhat) {
       case MoreKeys.Delete:
-        this.removeEstimate(event.id);
+        this.deletingEstimate = true;
+        this.wbsHierarchiesRequiredOperation$.next({commandKey: MoreKeys.Delete, estimateId: event.id});
         break;
-      // case MoreKeys.Duplicate:
-      //   this.duplicatingEstimate.name = this.duplicatePopup.data.name;
-      //   this.duplicateEstimate(this.duplicatingEstimate.sourceEstimate.projectId);
-      //   break;
     }
   }
 
   confirmCancel() {
-    // if (this.confirmWhat === MoreKeys.Duplicate) {
-    //   this.duplicatingEstimate = undefined;
-    // }
     this.confirmWhat = undefined;
   }
 
@@ -555,7 +577,7 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
     );
   }
 
-  private showRemovePopup(id: string) {
+  private showDeleteEstimateConfirmPopup(id: string) {
     this.confirmWhat = MoreKeys.Delete;
 
     const data = new ConfirmModalData();
@@ -586,18 +608,33 @@ export class EstimatesComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.confirmModal.show();
   }
 
-  removeEstimate(id: string) {
-    const estimate = this.estimates.mustFind((est) => est.id === id);
+  deleteEstimate(id: string) {
+    this.deletingEstimate = true;
+    this.wbsHierarchiesRequiredOperation$.next({commandKey: MoreKeys.Delete, estimateId: id});
+  }
+
+
+  deleteEstimateOperation(estimateId: string, allWbsHierarchies: WbsHierarchy[]) {
+    const allEstimateWbsHierachies = allWbsHierarchies.filter((wbsHierarchy) => wbsHierarchy.wbsTypeClient === WbsTypeClients.estimate && wbsHierarchy.clientId === estimateId)
+    const estimate = this.estimates.mustFind((est) => est.id === estimateId);
+
+    // for undo-delete on the snackbar
+    this.allEstimateWbsTypes = [];
+    allEstimateWbsHierachies.forEach((wh) => {
+      this.allEstimateWbsTypes.push(wh.wbsHierarchyTypeDto);
+      wh.wbsTypes.forEach((wt) => this.allEstimateWbsTypes.push(wt.wbsTypeDto));
+    });
+
     this.estimatesFacade.deleteEstimate(estimate.id);
-    // Do this first
-    this.wbsService.deleteIntersectsByEstimate(id).subscribe(
-      () => {},
-      (error) => console.log('Error deleting intersects for estimate', error)
-    );
-    // so that deleting estimate's WBSes doesn't have to delete their intersects
-    this.allEstimateWbsTypes.forEach((wbsType) => {
-      if (wbsType) {
-        this.wbsTypeService.delete(wbsType.id).subscribe((result) => {});
+    this.wbsLoadSave.deleteIntersectsByEstimate(estimateId).subscribe( {
+      next: () => {
+        // wait for the intersects to be deleted before we delete the wbsHierarchies
+        allEstimateWbsHierachies.forEach((wh) => {
+          this.wbsLoadSave.deleteWbsHierarchy(wh.id);
+        });
+      },
+      error: (error) => {
+        console.log('Error deleting intersects for estimate', error);
       }
     });
   }

@@ -25,7 +25,7 @@ import { EstimateItem } from '../../../data/EstimateItem';
 import { Estimate } from '../../../data/Estimate';
 import { TotalsPageItem } from '../../../data/totalspageitem';
 import { WbsItem } from '../../../data/WbsItem';
-import { Pass, PassValue } from '../../../data/pass';
+import { Pass, PassValue } from '@hcworkspace/ecui/shared/estimates/model';
 import { ConversionUnitKey, CostItem } from '../../../data/CostItem';
 import {
   ChangeHistoryRow,
@@ -38,7 +38,6 @@ import { EstimatingEntity, TwineRec } from '../../../data/TwineRec';
 import { TotalsPageRowItem } from '../../../data/totalspagerowitem';
 import { cloneDeep } from 'lodash';
 
-// tslint:disable: member-ordering
 
 // Helper class to handle Estimate and EstiatemItem change history so that EstimateComponent won't be more and more complicated
 

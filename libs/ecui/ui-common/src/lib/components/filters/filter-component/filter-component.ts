@@ -5,7 +5,6 @@ import { takeUntil, filter } from 'rxjs/operators';
 import { IFilterComponent, FilterSource, updateConditionTexts } from "../filter-conditions/filter-source";
 
 @Component({
-  // tslint:disable-next-line: component-selector
     selector: "filters",
     templateUrl: "./filter-component.html",
     styleUrls: [
@@ -27,14 +26,12 @@ export class FilterComponent implements IFilterComponent, OnChanges, OnInit, OnD
 
     constructor(private readonly translation: TranslocoService) {
         // Received when languange changes, data is just the language like en-US
-        // tslint:disable-next-line: deprecation
         this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => updateConditionTexts(this.translation));
 
         // Received after language changes, # of languages, e.g. nl then en-US after switching to nl from en (in AppComp)
         this.translation.events$
             .pipe(filter(e => e.type === 'translationLoadSuccess'))
             .pipe(takeUntil(this.unsubscribe))
-            // tslint:disable-next-line: deprecation
             .subscribe(() => updateConditionTexts(this.translation));
     }
 

@@ -39,7 +39,7 @@
   },
   //3 WBS Tag Phase
   {
-    "Area": "Phase1"
+    "Phase": "Phase1"
   },
   //4 WBS Tag Area
   {

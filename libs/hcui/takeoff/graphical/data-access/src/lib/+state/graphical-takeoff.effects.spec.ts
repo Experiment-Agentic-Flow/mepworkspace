@@ -1,10 +1,16 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationsFacade, AnnotationsService } from '@hcworkspace/shared/estimating/annotations/data-access';
-import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  ActionType,
+  Annotation,
+  AnnotationGroup,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
+import { TakeoffOrchestratorCommands, TakeoffOrchestratorEvents } from '@hcworkspace/takeoff/orchestrator/api';
+import { UpdateTakeoffSagaRequest } from '@hcworkspace/takeoff/orchestrator/data-access';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { getTestScheduler, hot } from 'jasmine-marbles';
@@ -588,6 +594,86 @@ describe('GraphicalTakeoffEffects', () => {
           }),
         })
       );
+    });
+  });
+
+  describe('updateTakeoff effects', () => {
+    it('should map updateTakeoff action to TakeoffOrchestratorCommands.updateTakeoff command', () => {
+      const updateTakeoffInformation: UpdateTakeoffSagaRequest = {
+        estimateId: 'test-estimate-id',
+        estimateLineItemQuantityUpdates: [
+          {
+            estimateLineItemId: 'test-line-item-id',
+            length: 100,
+            count: 100,
+          },
+        ],
+        annotationGroups: [
+          {
+            id: 'test-group-id',
+            annotations: [],
+            drawingId: 'test-drawing-id',
+            estimateId: 'test-estimate-id',
+            estimateLineItemId: 'test-line-item-id',
+            order: 1,
+          } as AnnotationGroup,
+        ],
+      };
+
+      const actionType = ActionType.addToRun;
+
+      actions$ = hot('a', {
+        a: GraphicalTakeoffActions.updateTakeoff({
+          updateTakeoffInformation,
+          actionType
+        }),
+      });
+
+      const effects = TestBed.inject(GraphicalTakeoffEffects);
+      expect(effects.updateTakeoff$).toBeObservable(
+        hot('(a)', {
+          a: TakeoffOrchestratorCommands.updateTakeoff({
+            updateTakeoffInformation,
+            actionType
+          }),
+        })
+      );
+    });
+
+    it('should dispatch GraphicalTakeoffActions.updateTakeoffSuccess when TakeoffOrchestratorEvents.updateTakeoffSuccess is catch in the effect', () => {
+      const toastService = TestBed.inject(MepToastService);
+      toastService.success = jest.fn(() => 'success');
+
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorEvents.updateTakeoffSuccess(),
+      });
+
+      const effects = TestBed.inject(GraphicalTakeoffEffects);
+      expect(effects.updateTakeoffSuccess$).toBeObservable(
+        hot('(a)', {
+          a: GraphicalTakeoffActions.updateTakeoffSuccess(),
+        })
+      );
+      expect(toastService.success).toHaveBeenCalledTimes(1);
+    });
+
+    it('should dispatch GraphicalTakeoffActions.updateTakeoffFailed when TakeoffOrchestratorEvents.updateTakeoffFailed is catch in the effect', () => {
+      const toastService = TestBed.inject(MepToastService);
+      toastService.error = jest.fn(() => 'error');
+
+      const error = { errorMessage: 'test-error-message' };
+
+      actions$ = hot('a', {
+        a: TakeoffOrchestratorEvents.updateTakeoffFailed(error),
+      });
+
+      const effects = TestBed.inject(GraphicalTakeoffEffects);
+      expect(effects.updateTakeoffFailed$).toBeObservable(
+        hot('(a)', {
+          a: GraphicalTakeoffActions.updateTakeoffFailed(),
+        })
+      );
+      expect(toastService.error).toHaveBeenCalledTimes(1);
     });
   });
 });

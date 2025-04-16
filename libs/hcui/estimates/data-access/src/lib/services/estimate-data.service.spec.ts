@@ -2,26 +2,51 @@ import { TestBed } from '@angular/core/testing';
 import { HcuiMcaaApi } from '@hcworkspace/hcui/mcaa/api';
 import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { EstimateDataService } from './estimate-data.service';
+import { HcuiEstimateDataService } from './estimate-data.service';
+import { MockService } from 'ng-mocks';
+import { signal } from '@angular/core';
+import { McaaAuthDetails } from '@hcworkspace/hcui/mcaa/models';
+import { EstimatesConfig } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { COPYJOB_ORCHESTRATOR_URI_BASE, ESTIMATE_DATA_BASE_URI } from '@hcworkspace/shared/estimating/estimates/tokens';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { EstimateToCreate, HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
 
-describe('EstimateDataService', () => {
-  let service: EstimateDataService;
-  let featureFlagsApiMock: { getFlagStatus: jest.Mock };
-  let mcaaApiMock: { mcaaAuthDetails: jest.Mock };
+describe('HcuiEstimateDataService', () => {
+  let service: HcuiEstimateDataService;
+  let featureFlagsApi: FeatureFlagsApi;
+  let mcaaApi: HcuiMcaaApi;
+  let config: EstimatesConfig;
+  const estimateDataUri = 'http://service/estimatedata';
+  const estimateOrchestratorUri = 'http://service/estimateorchestrator';
 
   beforeEach(() => {
-    featureFlagsApiMock = { getFlagStatus: jest.fn() };
-    mcaaApiMock = { mcaaAuthDetails: jest.fn() };
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: () => signal(false),
+    });
+    mcaaApi = MockService(HcuiMcaaApi, {
+      mcaaAuthDetails: signal({ mcaaTokenExpired: false } as McaaAuthDetails),
+    });
+
+    config = MockService(EstimatesConfig, {
+      applicationId: 'testAppId',
+      licenseFeatures: [],
+    });
 
     TestBed.configureTestingModule({
       providers: [
-        EstimateDataService,
-        { provide: FeatureFlagsApi, useValue: featureFlagsApiMock },
-        { provide: HcuiMcaaApi, useValue: mcaaApiMock },
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        HcuiEstimateDataService,
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        { provide: HcuiMcaaApi, useValue: mcaaApi },
+        { provide: EstimatesConfig, useValue: config },
+        { provide: COPYJOB_ORCHESTRATOR_URI_BASE, useValue: estimateOrchestratorUri },
+        { provide: ESTIMATE_DATA_BASE_URI, useValue: estimateDataUri },
       ],
     });
 
-    service = TestBed.inject(EstimateDataService);
+    service = TestBed.inject(HcuiEstimateDataService);
   });
 
   it('should be created', () => {
@@ -37,33 +62,90 @@ describe('EstimateDataService', () => {
 
     it('should return true if laborUnits is MCAALabor, TruEst_UKLicense flag is false, and mcaaTokenExpired is false', () => {
       const estimate: Estimate = { laborUnits: LaborUnits.MCAALabor } as Estimate;
-      featureFlagsApiMock.getFlagStatus.mockReturnValue(() => false);
-      mcaaApiMock.mcaaAuthDetails.mockReturnValue({ mcaaTokenExpired: false });
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === 'TruEst_UKLicense') {
+          return signal(false);
+        }
+      });
+
+      mcaaApi.mcaaAuthDetails().mcaaTokenExpired = false;
 
       expect(service.isValidMcaaToken(estimate)).toBe(true);
     });
 
     it('should return false if laborUnits is MCAALabor and mcaaAuthDetails returns undefined', () => {
       const estimate: Estimate = { laborUnits: LaborUnits.MCAALabor } as Estimate;
-      featureFlagsApiMock.getFlagStatus.mockReturnValue(() => false);
-      mcaaApiMock.mcaaAuthDetails.mockReturnValue({ mcaaTokenExpired: undefined });
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === 'TruEst_UKLicense') {
+          return signal(false);
+        }
+      });
+
+      mcaaApi.mcaaAuthDetails().mcaaTokenExpired = undefined;
 
       expect(service.isValidMcaaToken(estimate)).toBe(false);
     });
 
     it('should return false if laborUnits is MCAALabor and TruEst_UKLicense flag is true', () => {
       const estimate: Estimate = { laborUnits: LaborUnits.MCAALabor } as Estimate;
-      featureFlagsApiMock.getFlagStatus.mockReturnValue(() => true);
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === 'TruEst_UKLicense') {
+          return signal(true);
+        }
+      });
 
       expect(service.isValidMcaaToken(estimate)).toBe(false);
     });
 
     it('should return false if laborUnits is MCAALabor, TruEst_UKLicense flag is false, and mcaaTokenExpired is true', () => {
       const estimate: Estimate = { laborUnits: LaborUnits.MCAALabor } as Estimate;
-      featureFlagsApiMock.getFlagStatus.mockReturnValue(() => false);
-      mcaaApiMock.mcaaAuthDetails.mockReturnValue({ mcaaTokenExpired: true });
 
+      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((flag) => {
+        if (flag === 'TruEst_UKLicense') {
+          return signal(false);
+        }
+      });
+
+      mcaaApi.mcaaAuthDetails().mcaaTokenExpired = true;
       expect(service.isValidMcaaToken(estimate)).toBe(false);
+    });
+  });
+
+  describe('copyEstimate', () => {
+    it('should make a httpClient POST request with correct URL to copy estimate endpoint', () => {
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      const estimateToCreate = {
+        transactionId: 'transactionId',
+        generateNewProject: false,
+        withTakeoff: true,
+        estimateViewModel: {
+          id: 'estimateId',
+          name: 'copy estimate',
+          industry: 'Electrical',
+          region: 'US',
+          workBreakdownTreeList: [{ id: '1', name: 'Phase' }],
+        } as HcuiEstimate,
+        customerForest: 'customerForestId',
+      } as EstimateToCreate;
+
+      service.copyEstimate(estimateToCreate).subscribe();
+
+      const requestResult = httpTestingController.expectOne(estimateDataUri + '/estimateorchestrator/copy');
+      expect(requestResult.request.method).toEqual('POST');
+      expect(requestResult.request.body.correlationId).toBeDefined();
+      expect(requestResult.request.body.templateEstimateId).toEqual('estimateId');
+      expect(requestResult.request.body.customerForestId).toEqual('customerForestId');
+      expect(requestResult.request.body.options.withTakeoffs).toEqual(true);
+      expect(requestResult.request.body.transactionId).toBeDefined();
+      expect(requestResult.request.body.isNewProject).toEqual(false);
+      expect(requestResult.request.body.newEstimate).toEqual({
+        name: 'copy estimate',
+        industry: 'Electrical',
+        region: 'US',
+        workBreakdownTreeList: [{ id: '1', name: 'Phase' }]
+      });
+      expect(requestResult.request.body.options.withTakeoffs).toEqual(true);
     });
   });
 });

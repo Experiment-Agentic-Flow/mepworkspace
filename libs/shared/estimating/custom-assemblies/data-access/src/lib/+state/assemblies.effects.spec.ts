@@ -11,7 +11,6 @@ import {
 import {
   Assembly,
   AssemblyItemUi,
-  AssemblyResponse,
   CalculationBaseType,
   ContentList,
   CreateAssemblyResponse,
@@ -26,10 +25,10 @@ import {
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { provideMockStore } from '@ngrx/store/testing';
+import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { cold, hot } from 'jest-marbles';
 import { MockService } from 'ng-mocks';
-import { EMPTY, Observable, of, throwError } from 'rxjs';
+import { EMPTY, of, ReplaySubject, throwError } from 'rxjs';
 
 import { ContentListItem } from '@hcworkspace/shared/content/list-management/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
@@ -44,10 +43,11 @@ import { AssembliesEffects } from './assemblies.effects';
 import { AssembliesFacade } from './assemblies.facade';
 import { ItemConverterFactoryService } from '../services/item-converter-factory.service';
 import { AssembliesContentSearchProviders } from '../services/assemblies-content-search-providers';
-import { AssemblyCategory } from '../util/assembly-category.enum';
+import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { assembliesQuery } from './assemblies.selectors';
 
 describe('AssembliesEffects', () => {
-  let actions$: Observable<any>;
+  let actions$: ReplaySubject<any>;
   let customAssembliesApi: CustomAssembliesApi;
   let assembliesFacade: AssembliesFacade;
   let trimbleContentExplorerApi: TrimbleContentExplorerApi;
@@ -58,9 +58,8 @@ describe('AssembliesEffects', () => {
     sessionToken$: of({ name: 'sessionTokenName', accessToken: 'accessToken' }),
   };
 
-  
-
   beforeEach(() => {
+    actions$ = new ReplaySubject(1);
     itemConverterFactoryService = MockService(ItemConverterFactoryService);
     assembliesContentSearchProviders = MockService(AssembliesContentSearchProviders,
       {
@@ -154,7 +153,7 @@ describe('AssembliesEffects', () => {
       const serviceSpy = jest.spyOn(serviceStub, 'getAllItems').mockReturnValue(response);
       actions$ = hot('-a', {
         a: AssembliesActions.loadAssemblyItems({ selectedAssemblyId: 'id', assemblyCategory: 'designation' }),
-      });
+      }) as any;
 
       expect(subject.loadAssemblyItems$).toSatisfyOnFlush(() => {
         expect(subject.loadAssemblyItems$).toBeObservable(
@@ -179,7 +178,7 @@ describe('AssembliesEffects', () => {
       const serviceSpy = jest.spyOn(serviceStub, 'getAllItems').mockReturnValue(response);
       actions$ = hot('-a', {
         a: AssembliesActions.loadAssemblyItems({ selectedAssemblyId: 'id', assemblyCategory: 'designation' }),
-      });
+      }) as any;
 
       expect(subject.loadAssemblyItems$).toSatisfyOnFlush(() => {
         expect(subject.loadAssemblyItems$).toBeObservable(
@@ -195,7 +194,7 @@ describe('AssembliesEffects', () => {
       const router = TestBed.inject(Router);
       const routerSpy = jest.spyOn(router, 'navigate');
 
-      actions$ = hot('-a-|', { a: AssembliesActions.loadAssemblyItemsSuccess({ assemblyId: 'dummy', items: [], assemblyCategory: null }) });
+      actions$ = hot('-a-|', { a: AssembliesActions.loadAssemblyItemsSuccess({ assemblyId: 'dummy', items: [], assemblyCategory: null }) }) as any;
 
       const effect = TestBed.inject(AssembliesEffects);
 
@@ -212,7 +211,7 @@ describe('AssembliesEffects', () => {
       const router = TestBed.inject(Router);
       const routerSpy = jest.spyOn(router, 'navigate');
 
-      actions$ = hot('-a-|', { a: AssembliesActions.loadAssemblyItemsSuccess({ assemblyId: 'dummy', items: [], assemblyCategory: AssemblyCategory.Designation }) });
+      actions$ = hot('-a-|', { a: AssembliesActions.loadAssemblyItemsSuccess({ assemblyId: 'dummy', items: [], assemblyCategory: AssemblyCategory.Designation }) }) as any;
 
       const effect = TestBed.inject(AssembliesEffects);
 
@@ -231,7 +230,7 @@ describe('AssembliesEffects', () => {
       const router = TestBed.inject(Router);
       const routerSpy = jest.spyOn(router, 'navigate');
 
-      actions$ = hot('-a-|', { a: AssembliesActions.createAssembly({assemblyCategory: AssemblyCategory.Assembly }) });
+      actions$ = hot('-a-|', { a: AssembliesActions.createAssembly({assemblyCategory: AssemblyCategory.Assembly }) }) as any;
 
       const effect = TestBed.inject(AssembliesEffects);
 
@@ -246,7 +245,7 @@ describe('AssembliesEffects', () => {
       const router = TestBed.inject(Router);
       const routerSpy = jest.spyOn(router, 'navigate');
 
-      actions$ = hot('-a-|', { a: AssembliesActions.createAssembly({assemblyCategory: AssemblyCategory.Designation }) });
+      actions$ = hot('-a-|', { a: AssembliesActions.createAssembly({assemblyCategory: AssemblyCategory.Designation }) }) as any;
 
       const effect = TestBed.inject(AssembliesEffects);
 
@@ -310,7 +309,7 @@ describe('AssembliesEffects', () => {
             } as AssemblyItemUi,
           ],
         }),
-      });
+      }) as any;
       const effect = TestBed.inject(AssembliesEffects);
 
       expect(effect.searchForItems$).toSatisfyOnFlush(() => {
@@ -366,7 +365,7 @@ describe('AssembliesEffects', () => {
         customAssembliesApi.getContentListItemsDetails = jest.fn().mockReturnValue(of([contentListItem]));
         jest.spyOn(discoveryItemMapper, 'mapToDiscoveryItem').mockReturnValue({} as DiscoveryItem);
 
-        actions$ = hot('-a-|', { a: AssembliesActions.searchForItems({ assemblyItems: [assemblyItemToAdd] }) });
+        actions$ = hot('-a-|', { a: AssembliesActions.searchForItems({ assemblyItems: [assemblyItemToAdd] }) }) as any;
 
         const effect = TestBed.inject(AssembliesEffects);
 
@@ -438,7 +437,7 @@ describe('AssembliesEffects', () => {
       customAssembliesApi.getContentListItemsDetails = jest.fn().mockReturnValue(of([contentListItem]));
       jest.spyOn(discoveryItemMapper, 'mapToDiscoveryItem').mockReturnValue({} as DiscoveryItem);
 
-      actions$ = hot('-a-|', { a: AssembliesActions.searchForItems({ assemblyItems: assemblyItemsToAdd }) });
+      actions$ = hot('-a-|', { a: AssembliesActions.searchForItems({ assemblyItems: assemblyItemsToAdd }) }) as any;
 
       const effect = TestBed.inject(AssembliesEffects);
 
@@ -495,7 +494,7 @@ describe('AssembliesEffects', () => {
             } as AssemblyItemUi,
           ],
         }),
-      });
+      }) as any;
 
       const effect = TestBed.inject(AssembliesEffects);
       expect(effect.searchForItems$).toSatisfyOnFlush(() => {
@@ -507,7 +506,7 @@ describe('AssembliesEffects', () => {
     });
 
     it('should dispatch addAssemblyItems when there are no items', () => {
-      actions$ = hot('-a-|', { a: AssembliesActions.searchForItems({ assemblyItems: [] }) });
+      actions$ = hot('-a-|', { a: AssembliesActions.searchForItems({ assemblyItems: [] }) }) as any;
       const effect = TestBed.inject(AssembliesEffects);
       expect(effect.searchForItems$).toBeObservable(
         hot('-a-|', { a: AssembliesActions.addAssemblyItems({ assemblyItems: [] }) })
@@ -602,7 +601,7 @@ describe('AssembliesEffects', () => {
             } as AssemblyItemUi,
           ],
         }),
-      });
+      }) as any;
 
       const effect = TestBed.inject(AssembliesEffects);
 
@@ -667,7 +666,7 @@ describe('AssembliesEffects', () => {
             } as AssemblyItemUi,
           ],
         }),
-      });
+      }) as any;
 
       const effect = TestBed.inject(AssembliesEffects);
 
@@ -750,7 +749,7 @@ describe('AssembliesEffects', () => {
             } as AssemblyItemUi,
           ],
         }),
-      });
+      }) as any;
 
       const effect = TestBed.inject(AssembliesEffects);
 
@@ -817,7 +816,7 @@ describe('AssembliesEffects', () => {
             } as AssemblyItemUi,
           ],
         }),
-      });
+      }) as any;
 
       const effect = TestBed.inject(AssembliesEffects);
 
@@ -828,73 +827,70 @@ describe('AssembliesEffects', () => {
   });
 
   describe('moveAssembly', () => {
-    it('should dispatch an action to moveAssemblySuccess after move assembly to other location', () => {
+    it('should dispatch moveAssemblySuccess action when moveAssembly got success', () => {
       const serviceStub = TestBed.inject(AssembliesService);
-      const replaceAssemblyRequest: ReplaceAssemblyRequest = {
-        description: 'description',
-        listId: 'listId',
-      };
-      const expectedAssembly = {
-        id: 'dummyId',
-        description: 'dummyDescription',
-      } as AssemblyResponse;
-      const serviceSpy = jest.spyOn(serviceStub, 'editAssembly').mockReturnValue(of(expectedAssembly));
+      jest.spyOn(serviceStub, 'moveAssembly').mockReturnValue(of(null));
 
       const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = jest.spyOn(toastServiceStub, 'success');
 
       const subject = TestBed.inject(AssembliesEffects);
+      const emits = [];
+      subject.moveAssembly$.subscribe((action) => emits.push(action));
 
-      actions$ = hot('-a', {
-        a: AssembliesActions.moveAssembly({
-          assemblyId: 'id',
-          moveRequest: replaceAssemblyRequest,
-        }),
-      });
+      // Act
+      actions$.next(AssembliesActions.moveAssembly({ assemblyId: '1', lowerBoundId: '2', upperBoundId: '3', destinationListId: null }));
 
-      expect(subject.moveAssembly$).toSatisfyOnFlush(() => {
-        expect(subject.moveAssembly$).toBeObservable(
-          hot('-a', {
-            a: AssembliesActions.moveAssemblySuccess({ assemblyId: 'id' }),
-          })
-        );
-        expect(serviceSpy).toHaveBeenCalledWith('id', replaceAssemblyRequest);
-        expect(toastSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.assemblyMovedSuccess');
-      });
+      // Assert
+      expect(emits[0]).toEqual(AssembliesActions.moveAssemblySuccess());
+      expect(toastSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.assemblyMovedSuccess');
     });
 
-    it('should dispatch an action to updateAssemblyLocationFailure on error from server', () => {
+    it('should dispatch moveAssemblyToDifferentListSuccess action when moveAssembly got success and destinationListId is set', () => {
       const serviceStub = TestBed.inject(AssembliesService);
-      const serviceSpy = jest.spyOn(serviceStub, 'editAssembly').mockReturnValue(cold('#', {}, 'error'));
-      const replaceAssemblyRequest: ReplaceAssemblyRequest = {
-        description: 'description',
-        listId: 'listId',
-      };
+      jest.spyOn(serviceStub, 'moveAssembly').mockReturnValue(of(null));
+
+      const toastServiceStub = TestBed.inject(MepToastService);
+      const toastSpy = jest.spyOn(toastServiceStub, 'success');
+
+      const subject = TestBed.inject(AssembliesEffects);
+      const emits = [];
+      subject.moveAssembly$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(AssembliesActions.moveAssembly({ assemblyId: '1', lowerBoundId: '2', upperBoundId: '3', destinationListId: 'id' }));
+
+      // Assert
+      expect(emits[0]).toEqual(AssembliesActions.moveAssemblyToDifferentListSuccess({ assemblyId: '1'}));
+      expect(toastSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.assemblyMovedSuccess');
+    });
+
+    it('should dispatch failure action when moveAssembly got failed', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      jest.spyOn(serviceStub, 'moveAssembly').mockReturnValue(throwError(() => new Error('error')));
 
       const toastServiceStub = TestBed.inject(MepToastService);
       const toastSpy = jest.spyOn(toastServiceStub, 'error');
 
       const subject = TestBed.inject(AssembliesEffects);
+      const emits = [];
+      subject.moveAssembly$.subscribe((action) => emits.push(action));
 
-      actions$ = hot('-a', {
-        a: AssembliesActions.moveAssembly({
-          assemblyId: 'id',
-          moveRequest: replaceAssemblyRequest,
-        }),
-      });
+      // Act
+      actions$.next(AssembliesActions.moveAssembly({ assemblyId: '1', lowerBoundId: '2', upperBoundId: '3', destinationListId: null }));
 
-      expect(subject.moveAssembly$).toSatisfyOnFlush(() => {
-        expect(subject.moveAssembly$).toBeObservable(hot('-a', { a: AssembliesActions.moveAssemblyFailure() }));
-        expect(serviceSpy).toHaveBeenCalled();
-        expect(toastSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.assemblyMovedFailure');
-      });
+      // Assert
+      expect(emits[0]).toEqual(AssembliesActions.moveAssemblyFailure());
+      expect(toastSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.assemblyMovedFailure');
     });
   });
 
-  describe('loadAssembly$', () => {
+  describe('loadAssemblies$', () => {
     it('should dispatch an action to loadAssembliesSuccess after success retrieving assemblies', () => {
       const serviceStub = TestBed.inject(AssembliesService);
       const subject = TestBed.inject(AssembliesEffects);
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(assembliesQuery.getIsOrderedContentShown, false);
       const assembliesResponse = of([
         {
           id: '854925',
@@ -914,7 +910,7 @@ describe('AssembliesEffects', () => {
         a: AssembliesActions.loadAssemblies({
           listId: null,
         }),
-      });
+      }) as any;
 
       expect(subject.loadAssemblies$).toSatisfyOnFlush(() => {
         expect(subject.loadAssemblies$).toBeObservable(
@@ -924,9 +920,45 @@ describe('AssembliesEffects', () => {
       });
     });
 
+    it('should dispatch an action to loadAssembliesSuccess after success retrieving assemblies with ordered content', () => {
+      const serviceStub = TestBed.inject(AssembliesService);
+      const subject = TestBed.inject(AssembliesEffects);
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(assembliesQuery.getIsOrderedContentShown, true);
+      const assembliesResponse = of([
+        {
+          id: '854925',
+          description: 'Asset',
+          created: '10.02.2023',
+          modified: '10.02.2023',
+        },
+        {
+          id: '466752',
+          description: 'Asset Creation ',
+          created: '09.02.2023',
+          modified: '09.02.2023',
+        },
+      ]);
+      const serviceSpy = jest.spyOn(serviceStub, 'getAllAssemblies').mockReturnValue(assembliesResponse);
+      actions$ = hot('-a', {
+        a: AssembliesActions.loadAssemblies({
+          listId: null,
+        }),
+      }) as any;
+
+      expect(subject.loadAssemblies$).toSatisfyOnFlush(() => {
+        expect(subject.loadAssemblies$).toBeObservable(
+          hot('-a', { a: AssembliesActions.loadAssembliesSuccess({ assemblies: <any>assembliesResponse }) })
+        );
+        expect(serviceSpy).toHaveBeenCalledWith(null, 'orderKey');
+      });
+    });
+
     it('should dispatch an action to loadAssembliesFailure when there has been error retrieving assemblies', () => {
       const serviceStub = TestBed.inject(AssembliesService);
       const subject = TestBed.inject(AssembliesEffects);
+      const store = TestBed.inject(MockStore);
+      store.overrideSelector(assembliesQuery.getIsOrderedContentShown, false);
       const errorResponse = new HttpErrorResponse({
         error: '404 error',
         status: 404,
@@ -939,7 +971,7 @@ describe('AssembliesEffects', () => {
         a: AssembliesActions.loadAssemblies({
           listId: null,
         }),
-      });
+      }) as any;
 
       expect(subject.loadAssemblies$).toBeObservable(
         hot('-a', { a: AssembliesActions.loadAssembliesFailure({ error: errorResponse }) })
@@ -961,7 +993,7 @@ describe('AssembliesEffects', () => {
         const serviceSpy = jest.spyOn(serviceStub, 'deleteAssembly').mockReturnValue(serviceResponse);
         actions$ = hot('-a', {
           a: AssembliesActions.deleteAssembly({ assemblyId: '456', assemblyCategory: assemblyCategory.category }),
-        });
+        }) as any;
 
         expect(subject.deleteAssembly$).toSatisfyOnFlush(() => {
           expect(subject.deleteAssembly$).toBeObservable(
@@ -989,7 +1021,7 @@ describe('AssembliesEffects', () => {
         const serviceSpy = jest.spyOn(serviceStub, 'deleteAssembly').mockReturnValue(serviceResponse);
         actions$ = hot('-a', {
           a: AssembliesActions.deleteAssembly({ assemblyId: '456', assemblyCategory: assemblyCategory.category }),
-        });
+        }) as any;
 
         expect(subject.deleteAssembly$).toSatisfyOnFlush(() => {
           expect(subject.deleteAssembly$).toBeObservable(hot('-a', { a: AssembliesActions.deleteAssemblyFailure() }));
@@ -1017,7 +1049,7 @@ describe('AssembliesEffects', () => {
       };
       actions$ = hot('-a', {
         a: AssembliesActions.duplicateAssembly({ createAssemblyRequest }),
-      });
+      }) as any;
 
       expect(subject.duplicateAssembly$).toSatisfyOnFlush(() => {
         expect(subject.duplicateAssembly$).toBeObservable(
@@ -1045,7 +1077,7 @@ describe('AssembliesEffects', () => {
       };
       actions$ = hot('-a', {
         a: AssembliesActions.duplicateAssembly({ createAssemblyRequest }),
-      });
+      }) as any;
 
       expect(subject.duplicateAssembly$).toSatisfyOnFlush(() => {
         expect(subject.duplicateAssembly$).toBeObservable(
@@ -1065,7 +1097,7 @@ describe('AssembliesEffects', () => {
       };
       actions$ = hot('-a', {
         a: AssembliesActions.duplicateAssembly({ createAssemblyRequest }),
-      });
+      }) as any;
 
       expect(subject.duplicateAssembly$).toSatisfyOnFlush(() => { });
     });
@@ -1111,7 +1143,7 @@ describe('AssembliesEffects', () => {
             replaceAssemblyRequest,
             assemblyCategory,
           }),
-        });
+        }) as any;
 
         const expectedAction = AssembliesActions.saveAssemblyEditAssemblySucces({
           assembly: {
@@ -1160,7 +1192,7 @@ describe('AssembliesEffects', () => {
           replaceAssemblyRequest,
           assemblyCategory,
         }),
-      });
+      }) as any;
 
       const expectedAction = AssembliesActions.saveAssemblyFailure({
         error: errorResponse,
@@ -1251,7 +1283,7 @@ describe('AssembliesEffects', () => {
             assemblyItems: assemblyItemsUi,
             assemblyCategory: assemblyCategory,
           }),
-        });
+        }) as any;
 
         const expectedAction = AssembliesActions.saveAssemblySuccess({
           assembly: {
@@ -1320,7 +1352,7 @@ describe('AssembliesEffects', () => {
           assemblyItems: assemblyItemsUi,
           assemblyCategory: assemblyCategory,
         }),
-      });
+      }) as any;
 
       const expectedAction = AssembliesActions.saveAssemblySuccess({
         assembly: {
@@ -1358,7 +1390,7 @@ describe('AssembliesEffects', () => {
           assemblyItems: assemblyItemsUi,
           assemblyCategory: assemblyCategory,
         }),
-      });
+      }) as any;
 
       const expectedAction = AssembliesActions.saveAssemblyEditAssembly({
         replaceAssemblyRequest,
@@ -1391,7 +1423,7 @@ describe('AssembliesEffects', () => {
           assemblyItems: [assemblyItemUi],
           assemblyCategory: assemblyCategory,
         }),
-      });
+      }) as any;
 
       const expectedAction = AssembliesActions.saveAssemblyEditAssembly({
         replaceAssemblyRequest,
@@ -1452,7 +1484,7 @@ describe('AssembliesEffects', () => {
           assemblyItems: assemblyItemsUi,
           assemblyCategory: assemblyCategory,
         }),
-      });
+      }) as any;
 
       const expectedAction = AssembliesActions.saveAssemblyItemsSuccessEditAssemblyFailure({
         itemsResponse: saveItemsResponse,
@@ -1526,7 +1558,7 @@ describe('AssembliesEffects', () => {
           assemblyItems: assemblyItemsUi,
           assemblyCategory: assemblyCategory,
         }),
-      });
+      }) as any;
 
       const expectedAction = AssembliesActions.saveAssemblyEditAssemblySuccessItemsFailure({
         assembly: {
@@ -1594,7 +1626,7 @@ describe('AssembliesEffects', () => {
           assemblyItems: assemblyItemsUi,
           assemblyCategory: assemblyCategory,
         }),
-      });
+      }) as any;
       const errorMessage = 'Error saving assembly and assembly items';
       const expectedAction = AssembliesActions.saveAssemblyFailure({ error: new Error(errorMessage) });
 
@@ -1622,7 +1654,7 @@ describe('AssembliesEffects', () => {
           assemblyItems: assemblyItemsUi,
           assemblyCategory: assemblyCategory,
         }),
-      });
+      }) as any;
 
       const expectedAction = AssembliesActions.saveAssemblyEditAssembly({
         replaceAssemblyRequest,
@@ -1689,7 +1721,7 @@ describe('AssembliesEffects', () => {
             assemblyCategory: testCase.assemblyCategory,
             assemblyItems: assemblyItemsUi,
           }),
-        });
+        }) as any;
 
         const expectedAction = AssembliesActions.saveAssemblySuccess({
           assembly: {
@@ -1736,7 +1768,7 @@ describe('AssembliesEffects', () => {
           assemblyCategory: AssemblyCategory.Assembly,
           assemblyItems: assemblyItemsUi,
         }),
-      });
+      }) as any;
 
       const errorMessage = 'Error saving assembly and assembly items';
       const expectedAction = AssembliesActions.saveAssemblyFailure({ error: new Error(errorMessage) });
@@ -1784,7 +1816,7 @@ describe('AssembliesEffects', () => {
           assemblyCategory: AssemblyCategory.Assembly,
           assemblyItems: assemblyItemsUi,
         }),
-      });
+      }) as any;
 
       const errorMessage = 'Error saving assembly and assembly items';
       const expectedAction = AssembliesActions.saveAssemblyFailure({ error: new Error(errorMessage) });
@@ -1839,7 +1871,7 @@ describe('AssembliesEffects', () => {
               id: 'dummy',
               assemblyCategory: assemblyCategory,
             }),
-          });
+          }) as any;
 
           expect(subject.deleteAssemblyItem$).toSatisfyOnFlush(() => {
             expect(toastSpy).toHaveBeenCalledWith(testCase.tooltip);
@@ -1862,7 +1894,7 @@ describe('AssembliesEffects', () => {
           jest.spyOn(translocoStub, 'translate');
           const subject = TestBed.inject(AssembliesEffects);
           const expectedAction = AssembliesActions.addSearchItemSuccess({ assemblyItem:  assemblyItemUi });
-          
+
           const searchItem = {id: 'dummyId', description: 'dummyDescription', providerKey: 'dummyProviderKey' };
           const assemblyCategory = testCase.assemblyCategory;
           actions$ = hot('-a', {
@@ -1870,17 +1902,17 @@ describe('AssembliesEffects', () => {
               item: searchItem,
               assemblyCategory: assemblyCategory,
             }),
-          });
+          }) as any;
 
           expect(subject.addSearchItem$).toSatisfyOnFlush(() => {
-            expect(subject.addSearchItem$).toBeObservable(hot('-a', { a: expectedAction }));
+            expect(subject.addSearchItem$).toBeObservable(hot('-a', { a: expectedAction })) as any;
             expect(itemConverterFactoryService.convertItem).toHaveBeenCalledWith('dummyProviderKey', searchItem);
             expect(toastSpy).toHaveBeenCalledWith(testCase.tooltip);
           });
         });
       });
     });
-  
+
 
     describe('addSearchedAssemblyItems', () => {
       it(`should load additional content details from the correct provider when an assembly has been selected
@@ -1899,22 +1931,22 @@ describe('AssembliesEffects', () => {
         mockStateService.assembliesContentProviders$ = of(<any>[expectedProvider]);
         const subject = TestBed.inject(AssembliesEffects);
         const expectedAction = AssembliesActions.addSearchedAssemblyItemsSuccess({ assemblyItems:  [assemblyItemUi] });
-  
+
 
         // Act
         const item = { providerKey: 'dummyProviderKey', data: [{id: '123456'}] };
         actions$ = hot('-a', {
           a: AssembliesActions.addSearchedAssemblyItems({item: item}),
-        });
+        }) as any;
 
         // Assert
         expect(subject.addSearchedAssemblyItems$).toSatisfyOnFlush(() => {
           expect(subject.addSearchedAssemblyItems$).toBeObservable(hot('-a', { a: expectedAction }));
-          expect(expectedProvider.getContentDetails).toHaveBeenCalledWith('123456');      
-          expect(itemConverterFactoryService.convertItem).toHaveBeenCalledWith('dummyProviderKey', searchItem);    
+          expect(expectedProvider.getContentDetails).toHaveBeenCalledWith('123456');
+          expect(itemConverterFactoryService.convertItem).toHaveBeenCalledWith('dummyProviderKey', searchItem);
           expect(toastSpy).toHaveBeenCalledWith('assemblies.assembliesContentSearch.successAddAssemblyItems');
         });
-        
+
       });
       it(`should dispatch a searchForItemsFailure action if an error occurs`, () => {
           const searchItem = {id: 'dummyId', description: 'dummyDescription', providerKey: 'dummyProviderKey' };
@@ -1928,19 +1960,19 @@ describe('AssembliesEffects', () => {
         mockStateService.assembliesContentProviders$ = of(<any>[expectedProvider]);
         const subject = TestBed.inject(AssembliesEffects);
         const expectedAction = AssembliesActions.searchForItemsFailure({ error: 'error' });
-  
+
 
         // Act
         const item = { providerKey: 'dummyProviderKey', data: [{id: '123456'}] };
         actions$ = hot('-a', {
           a: AssembliesActions.addSearchedAssemblyItems({item: item}),
-        });
+        }) as any;
 
         // Assert
         expect(subject.addSearchedAssemblyItems$).toSatisfyOnFlush(() => {
           expect(subject.addSearchedAssemblyItems$).toBeObservable(hot('-a', { a: expectedAction }));
-          expect(expectedProvider.getContentDetails).toHaveBeenCalledWith('123456');      
-          expect(itemConverterFactoryService.convertItem).not.toHaveBeenCalled();    
+          expect(expectedProvider.getContentDetails).toHaveBeenCalledWith('123456');
+          expect(itemConverterFactoryService.convertItem).not.toHaveBeenCalled();
         });
       });
     });
