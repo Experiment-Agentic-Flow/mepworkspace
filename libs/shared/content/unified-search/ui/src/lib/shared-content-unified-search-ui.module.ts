@@ -2,7 +2,7 @@ import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { NgSelectModule } from '@ng-select/ng-select';
-import { DxDataGridModule, DxScrollViewModule, DxTooltipModule, DxTreeListModule } from 'devextreme-angular';
+import { DxDataGridModule, DxListModule, DxPopupModule, DxScrollViewModule, DxTooltipModule, DxTreeListModule } from 'devextreme-angular';
 import { TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { SearchBarComponent } from './default-components/search-bar/search-bar.component';
@@ -21,6 +21,7 @@ import { SearchFilterTreeComponent } from './default-components/search-filter-tr
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { DataLoadErrorComponent } from '@hcworkspace/shared/user-interface/error-templates';
+import { ResultsGridColumnFilterComponent } from './default-components/result-grid-column-filter/result-grid-column-filter.component';
 
 @NgModule({
   imports: [
@@ -29,6 +30,7 @@ import { DataLoadErrorComponent } from '@hcworkspace/shared/user-interface/error
     DxScrollViewModule,
     DxTooltipModule,
     DxTreeListModule,
+    DxPopupModule,
     TranslocoModule,
     TranslocoLocaleModule,
     FormsModule,
@@ -39,7 +41,8 @@ import { DataLoadErrorComponent } from '@hcworkspace/shared/user-interface/error
     SharedUserInterfaceMepChipsModule,
     SharedUserInterfaceMepGridModule,
     SharedUserInterfaceMepSpinnerModule,
-    DataLoadErrorComponent
+    DataLoadErrorComponent,
+    DxListModule
   ],
   exports: [
     SearchBarComponent,
@@ -51,6 +54,7 @@ import { DataLoadErrorComponent } from '@hcworkspace/shared/user-interface/error
     ResultFilterItemComponent,
     AppliedResultFilterComponent,
     SearchFilterTreeComponent,
+    ResultsGridColumnFilterComponent
   ],
   declarations: [
     SearchBarComponent,
@@ -62,6 +66,7 @@ import { DataLoadErrorComponent } from '@hcworkspace/shared/user-interface/error
     ResultFilterItemComponent,
     AppliedResultFilterComponent,
     SearchFilterTreeComponent,
+    ResultsGridColumnFilterComponent
   ],
 })
 export class SharedContentUnifiedSearchUiModule {}
