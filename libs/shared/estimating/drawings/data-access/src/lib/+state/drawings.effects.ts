@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@angular/core';
-import { DocumentToConvert, Drawing, DrawingsSelectionOptions } from '@hcworkspace/shared/estimating/drawings/model';
+import { DocumentToConvert, DrawingsSelectionOptions } from '@hcworkspace/shared/estimating/drawings/model';
 import { ToastService } from '@hcworkspace/shared/legacy/utils-common';
 import { TranslocoService } from '@ngneat/transloco';
 import { Actions, OnInitEffects, createEffect, ofType } from '@ngrx/effects';
@@ -145,7 +145,6 @@ export class DrawingsEffects implements OnInitEffects {
           map((drawings) => {
             drawings = drawings.map((d) => {
               d.isDigitalDrawing = Boolean(d.imagePath || d.pngPath);
-              d.fullName = d.numberText ? `${d.numberText} - ${d.name}` : d.name;
               return d;
             });
             if (isNoDrawingRequired) {
