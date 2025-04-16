@@ -1,6 +1,3 @@
-@Ignore
-#Since this is an in-flight feature, placing it under the ignore tag.
-
 Feature: UserDefinedOrder
 
 Validating the User defined order 
