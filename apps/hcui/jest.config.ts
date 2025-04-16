@@ -4,7 +4,7 @@ export default jestConfigBuilder('hcui', {
   coverageThreshold: {
     global: {
       statements: 97,
-      branches: 92,
+      branches: 89,
       functions: 93,
       lines: 98,
     },

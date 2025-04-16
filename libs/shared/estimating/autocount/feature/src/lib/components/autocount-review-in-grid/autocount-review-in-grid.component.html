@@ -7,8 +7,8 @@
           (isAutomatedSearch$ | async)
             ? t('automatedSearchLabel')
             : subSearchId
-            ? t('secondarySearchLabel')
-            : t('primarySearchLabel')
+              ? t('secondarySearchLabel')
+              : t('primarySearchLabel')
         }}
         {{ searchTitle$ | async }}
       </h3>
@@ -19,6 +19,7 @@
     <div *ngIf="!subSearchId" id="autoCountSearchResultEditSearch">
       <button
         id="autoCountSearchResultEditSearchButton"
+        data-product-id="autoCountSearchResultEditSearchButton"
         class="theme-button-outline"
         (click)="onEditSearch()"
         [disabled]="isAutomatedSearch$ | async"
@@ -71,7 +72,12 @@
         </div>
       </div>
     </div>
-    <button id="autoCountSearchResultReviewOnDrawing" class="theme-button-outline" (click)="onReviewOnDrawing()">
+    <button
+      id="autoCountSearchResultReviewOnDrawing"
+      data-product-id="autoCountSearchResultReviewOnDrawing"
+      class="theme-button-outline"
+      (click)="onReviewOnDrawing()"
+    >
       {{ t('reviewOnDrawingButton') }}
     </button>
   </div>

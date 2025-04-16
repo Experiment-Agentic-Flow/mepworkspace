@@ -308,31 +308,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     });
   }
 
-  convertPSetToPropertyInfo(
-    psetDefinitionsResponse: ConnectFilePsetDefinition[]
-  ): PropertyInfo[] {
-    if (!psetDefinitionsResponse || !psetDefinitionsResponse.length) {
-      return [];
-    }
-    const Properties3D: PropertyInfo[] = [];
-    psetDefinitionsResponse.forEach((connectFileDef) => {
-      if (connectFileDef.pSetDefinitions && connectFileDef.pSetDefinitions.length > 0) {
-        // Process each pset definition in this connect file
-        connectFileDef.pSetDefinitions.forEach((def) => {
-          const id = `${def.propertyName},${def.pSetName}`;
-          Properties3D.push({
-            id: id,
-            name: def.propertyName,
-            setName: def.pSetName,
-            type: def.propertyType,
-          });
-        });
-      }
-    });
-
-    return Properties3D;
-  }
-
   ngOnDestroy() {
     this.unsubscribe$.next();
   }
@@ -861,6 +836,31 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   
   updateIsOnlyRemainingElement(event){
     this.isOnlyRemainingElement = event;
+  }
+
+  convertPSetToPropertyInfo(
+    psetDefinitionsResponse: ConnectFilePsetDefinition[]
+  ): PropertyInfo[] {
+    if (!psetDefinitionsResponse || !psetDefinitionsResponse.length) {
+      return [];
+    }
+    const properties3D: PropertyInfo[] = [];
+    psetDefinitionsResponse.forEach((connectFileDef) => {
+      if (connectFileDef.pSetDefinitions && connectFileDef.pSetDefinitions.length > 0) {
+        // Process each pset definition in this connect file
+        connectFileDef.pSetDefinitions.forEach((def) => {
+          const id = `${def.propertyName},${def.pSetName}`;
+          properties3D.push({
+            id: id,
+            name: def.propertyName,
+            setName: def.pSetName,
+            type: def.propertyType,
+          });
+        });
+      }
+    });
+
+    return properties3D;
   }
   
 }

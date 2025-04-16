@@ -57,22 +57,18 @@ export class SharedSettingsEffects {
     this.actions$.pipe(
       ofType(UserSettingsActions.UpdateUserSettings),
       switchMap((action) => {
-        return this.userSettingsService.updateUserAppAndCustomerData(action.propertyPath, action.payload).pipe(
-          map((data: any) => {
-            if (!this.userSettingsConfig.hideSucessToast) {
-              this.toastService.success(
-                this.translocoService.translate('settings.canvasSettings.saveUserAppSettingsSuccess')
-              );
+        return this.userSettingsService.updateUserAppAndCustomerData(action.propertyKey, action.propertyValue).pipe(
+          map((data) => {
+            if (action.toastTranslationKeys?.success) {
+              this.toastService.success(this.translocoService.translate(action.toastTranslationKeys.success));
             }
             return UserSettingsActions.UpdateUserSettingsSuccess({ payload: data.value });
           }),
-          catchError((error) => {
-            if (!this.userSettingsConfig.hideFailureToast) {
-              this.toastService.error(
-                this.translocoService.translate('settings.canvasSettings.updateUserAppSettingsError')
-              );
+          catchError(() => {
+            if (action.toastTranslationKeys?.error) {
+              this.toastService.error(this.translocoService.translate(action.toastTranslationKeys.error));
             }
-            return of(UserSettingsActions.UpdateUserSettingsFailure(error));
+            return of(UserSettingsActions.UpdateUserSettingsFailure());
           })
         );
       })

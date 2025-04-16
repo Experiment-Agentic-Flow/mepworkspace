@@ -2,8 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { QuantityTakeoffManagerFacade } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { OriginType, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { BaseCellTemplateComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { DxSelectBoxModule, DxTemplateDirective } from 'devextreme-angular';
-import { MockDirective, MockModule, MockService } from 'ng-mocks';
+import { DxSelectBoxComponent, DxTemplateDirective } from 'devextreme-angular';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { ItemTypeCellTemplateComponent } from './item-type-cell-template.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
@@ -34,10 +34,9 @@ describe('ItemTypeCellTemplateComponent', () => {
             defaultLang: 'en',
           },
         }),
-        TranslocoLocaleModule,
-        MockModule(DxSelectBoxModule)
+        TranslocoLocaleModule
       ],
-      declarations: [ItemTypeCellTemplateComponent, MockDirective(DxTemplateDirective)],
+      declarations: [ItemTypeCellTemplateComponent, MockDirective(DxTemplateDirective), MockComponent(DxSelectBoxComponent)],
       providers: [
         { provide: QuantityTakeoffManagerFacade, useFactory: () => takeoffManagerFacade },
       ],
