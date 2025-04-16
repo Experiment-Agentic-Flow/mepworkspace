@@ -13,7 +13,7 @@
       <div class="flexRowStatic" style="padding: 1em; height: 65px">
         <div class="row search-section centerVertical">  
           <div class="col mr-3">
-            <twineworkspace-searchbar
+            <searchbar
               [showSearch]="searchSettings.showSearch"
               [matchCase]="searchSettings.matchCase"
               [matchWholeWord]="searchSettings.matchWholeWord"
@@ -21,7 +21,7 @@
               (searchGoClicked)="onSearchGo($event)"
               (searchClearClicked)="onSearchClear()"
               (searchSettingsChanged)="onSearchSettingsChanged($event)"
-            ></twineworkspace-searchbar>
+            ></searchbar>
           </div>
  
           <primary-button class="col-auto" id='add-estimate' *ngIf="!projectId"

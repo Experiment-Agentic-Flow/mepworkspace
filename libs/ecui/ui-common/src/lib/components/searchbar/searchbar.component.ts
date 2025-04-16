@@ -3,7 +3,7 @@ import { UserAppSettingsSearch } from '@hcworkspace/ecui/ui-common-model';
 import { FieldPath, FocusHelper } from '@hcworkspace/ecui/utils-common';
 
 @Component({
-  selector: 'twineworkspace-searchbar',
+  selector: 'searchbar',
   templateUrl: './searchbar.component.html',
   styleUrls: ['./searchbar.component.css'],
   standalone: false
