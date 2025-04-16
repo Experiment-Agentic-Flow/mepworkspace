@@ -7,6 +7,7 @@
                 [ngClass]="[comboClass, disabled ? 'disabled' : '', isCssNoBorder ? 'bs-combo-no-border' : 'bs-combo-border']"
                 [style.border-bottom]="borderBottom" [style.background-color]="backgroundColor" [style.color]="color"
                 [style.width]="width" [style.height]="height" data-toggle="dropdown" [disabled]="disabled"
+                [style.overflow]="'hidden'" [style.padding]="0"
                 (focus)="onFocus($event)" (mousewheel)="$event.stopPropagation();" (keydown)="onInputKeyDown($event)">
                 <div class="centerVertical">
                     <!-- Left icon if given -->
