@@ -99,7 +99,7 @@ describe(FormulaEngineService.name, () => {
         testRequest.flush([new CompiledFormulaResult()]);
 
         expect(results).toBeDefined();
-        expect(testRequest.request.method).toEqual('POST');
+        expect(testRequest.request.method).toEqual('GET');
         expect(testRequest.request.url).toEqual(`${config.formulaEngineURI}/connected/ping`);
     })
 
