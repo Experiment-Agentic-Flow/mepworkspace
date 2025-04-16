@@ -7,7 +7,7 @@ import {
   SplitWindowDrawingFacade,
 } from '@hcworkspace/hcui/takeoff/split-window/data-access';
 import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
-import { AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroup, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
@@ -184,7 +184,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
 
     allData.groupsToCreate.forEach((groupToCreate) => {
       if (groupToCreate.estimateLineItemId) {
-        this.saveLinkedAnnotationGroup(groupToCreate, allData.takeoffIdsToDelete);
+        this.saveLinkedAnnotationGroup(groupToCreate, allData.takeoffIdsToDelete, allData.actionType);
       } else {
         unlinkedPersistenceData.groupsToCreate.push(groupToCreate);
       }
@@ -192,7 +192,7 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
 
     allData.groupsToUpdate.forEach((groupToUpdate) => {
       if (groupToUpdate.estimateLineItemId) {
-        this.saveLinkedAnnotationGroup(groupToUpdate, allData.takeoffIdsToDelete);
+        this.saveLinkedAnnotationGroup(groupToUpdate, allData.takeoffIdsToDelete, allData.actionType);
       } else {
         unlinkedPersistenceData.groupsToUpdate.push(groupToUpdate);
       }
@@ -201,13 +201,14 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
     this.annotationsApi.persistGroups(unlinkedPersistenceData);
   }
 
-  private saveLinkedAnnotationGroup(annotationGroup: AnnotationGroup, lineItemIdsToDelete: string[]) {
+  private saveLinkedAnnotationGroup(annotationGroup: AnnotationGroup, lineItemIdsToDelete: string[], actionType?: ActionType) {
     const qty = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup as AnnotationGroup);
     this.updateLineItemAnnotationGroup({
       annotationGroup: annotationGroup as AnnotationGroup,
       countedCount: qty.countedCount,
       countedLength: qty.countedLength,
       idsToDelete: lineItemIdsToDelete,
+      actionType: actionType,
     });
   }
 
@@ -327,13 +328,13 @@ export class SplitWindowDrawingComponent implements AfterViewInit {
     }
   }
 
-  private updateLineItemAnnotationGroup({ annotationGroup, countedCount, countedLength, idsToDelete }) {
+  private updateLineItemAnnotationGroup({ annotationGroup, countedCount, countedLength, idsToDelete, actionType }) {
     const annotationDetails = {
       annotationGroup: annotationGroup,
       countedCount: countedCount,
       countedLength: countedLength,
     };
-    this.splitWindowDrawingFacade.updateLineItemByChangingAnnotationGroup(idsToDelete, annotationDetails);
+    this.splitWindowDrawingFacade.updateLineItemByChangingAnnotationGroup(idsToDelete, annotationDetails, actionType);
   }
 
   private setTakeoffTool(measureType: ItemMeasureType, itemDescription: string) {

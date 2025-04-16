@@ -119,6 +119,22 @@ namespace MEP.automation.core.Helpers
       }
     }
 
+    public void ClickRowsByIndex(By locator, List<int> indices)
+    {
+      _actions.KeyDown(Keys.Control).Click().Build().Perform();
+      foreach (int index in indices)
+      {
+        try
+        {
+          Click(locator, index);
+        }
+        catch (NoSuchElementException)
+        {
+          Console.WriteLine($"Row with index {index} not found.");
+        }
+      }
+    }
+
     public void ClickShadowRoot(By parentlocator, By locator, double maxWaitMs = Times.MINUTE)
     {
       IWebElement element;
@@ -553,6 +569,12 @@ namespace MEP.automation.core.Helpers
       return result;
     }
 
+    public void RightClick()
+    {
+      _actions.Reset();
+      _actions.ContextClick().Perform();
+    }
+
     //NOTE: when clicking on an index of a collection, address the index name and pass the index number (example below)
     //example: ActionsHelper.Click(_byLinkExistingTakeoffAnnotationButton, index: 1);
     //example2: ActionsHelper.Click(_byFolderName, index: index);
@@ -594,22 +616,6 @@ namespace MEP.automation.core.Helpers
     {
       var absolutePath = Path.GetFullPath(filePath);
       elementName.SendKeys(absolutePath);
-    }
-   
-    public void ClickRowsByIndex(By locator, List<int> indices)
-    {
-      _actions.KeyDown(Keys.Control).Click().Build().Perform();
-      foreach (int index in indices)
-      {
-        try
-        {
-          Click(locator, index);
-        }
-        catch (NoSuchElementException)
-        {
-          Console.WriteLine($"Row with index {index} not found.");
-        }
-      }
     }
   }
 }

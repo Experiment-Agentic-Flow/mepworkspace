@@ -141,6 +141,8 @@
     "StairsAndElevators": "Escaliers et ascenseurs",
     "Doors": "Portes",
     "Windows": "Fenêtres",
-    "Furniture": "Meubles"
+    "Furniture": "Meubles",
+    "symbolSubmissionSuccess": "Votre symbole a été soumis à vérification. Merci !",
+    "symbolSubmissionFailed": "Votre demande de symbole n'a pas pu être soumise. Veuillez réessayer."
   }
 }

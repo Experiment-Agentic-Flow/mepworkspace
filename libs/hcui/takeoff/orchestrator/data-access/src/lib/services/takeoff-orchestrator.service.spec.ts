@@ -155,9 +155,9 @@ describe('TakeoffOrchestratorService', () => {
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
       const subject: TakeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
 
-      subject.updateTakeoff(updateTakeoffInformation).subscribe();
+      subject.addToRun(updateTakeoffInformation).subscribe();
 
-      const requestResult = httpTestingController.expectOne(config + '/update');
+      const requestResult = httpTestingController.expectOne(config + '/add-to-run');
       expect(requestResult.request.method).toEqual('POST');
       expect(requestResult.request.body.correlationId).toBeDefined();
       expect(requestResult.request.body.estimateId).toEqual(updateTakeoffInformation.estimateId);

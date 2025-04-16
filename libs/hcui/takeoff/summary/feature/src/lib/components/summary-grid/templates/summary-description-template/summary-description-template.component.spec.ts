@@ -4,10 +4,10 @@ import { AlternateItemsFacade } from '@hcworkspace/hcui/takeoff/summary/data-acc
 import { ItemInfoComponent } from '@hcworkspace/shared/user-interface/mep-item-info';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import {
-  DxDataGridModule,
   DxPopupComponent,
   DxPopupModule,
-  DxTemplateModule,
+  DxTemplateHost,
+  DxDataGridModule,
   DxTooltipModule,
 } from 'devextreme-angular';
 import { PositionConfig } from 'devextreme/animation/position';
@@ -43,10 +43,10 @@ describe('SummaryDescriptionCellTemplateComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [
+        DxPopupModule,
+        DxTemplateHost,
         DxDataGridModule,
-        DxTemplateModule,
-        MockModule(DxTooltipModule),
-        MockModule(DxPopupModule),
+        DxTooltipModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
@@ -283,8 +283,9 @@ describe('SummaryDescriptionCellTemplateComponent', () => {
 
       it('should show original item details on popup', () => {
         const originalItemDetailsComponent = getDebugNode(
-          fixture.debugElement.nativeElement.querySelector('mep-item-info')
+          document.querySelector('.summary-original-item-details-popup mep-item-info')
         ).componentInstance as ItemInfoComponent;
+
         expect(originalItemDetailsComponent.items[0].fieldValue).toEqual('catalog-number-1');
         expect(originalItemDetailsComponent.items[1].fieldValue).toEqual('item-description-1');
         expect(originalItemDetailsComponent.items[2].fieldValue).toEqual('size-string-1');
@@ -293,7 +294,7 @@ describe('SummaryDescriptionCellTemplateComponent', () => {
 
       it('should hide the popup when close clicked from original item details component', () => {
         const originalItemDetailsComponent = getDebugNode(
-          fixture.debugElement.nativeElement.querySelector('mep-item-info')
+          document.querySelector('.summary-original-item-details-popup mep-item-info')
         ).componentInstance as ItemInfoComponent;
         originalItemDetailsComponent.closeClick.emit();
         fixture.detectChanges();

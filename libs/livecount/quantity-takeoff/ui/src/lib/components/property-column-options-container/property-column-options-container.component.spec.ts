@@ -2,8 +2,8 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { PropertyColumnOptionsContainerComponent } from './property-column-options-container.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
-import { MockComponent, MockDirective, MockModule } from 'ng-mocks';
-import { DxScrollViewModule, DxTooltipModule } from 'devextreme-angular';
+import { MockComponent, MockDirective } from 'ng-mocks';
+import { DxScrollViewComponent, DxTooltipComponent } from 'devextreme-angular';
 import { PropertyColumnOptionsRowComponent } from '../property-column-options-row/property-column-options-row.component';
 
 describe('PropertyColumnOptionsContainerComponent', () => {
@@ -16,8 +16,8 @@ describe('PropertyColumnOptionsContainerComponent', () => {
         PropertyColumnOptionsContainerComponent,
         MockComponent(SplitComponent),
         MockDirective(SplitAreaDirective),
-        MockModule(DxScrollViewModule),
-        MockModule(DxTooltipModule),
+        MockComponent(DxScrollViewComponent),
+        MockComponent(DxTooltipComponent),
         MockComponent(PropertyColumnOptionsRowComponent),
       ],
       imports: [

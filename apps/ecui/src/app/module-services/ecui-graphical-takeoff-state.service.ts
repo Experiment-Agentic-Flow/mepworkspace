@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { StateService } from '@hcworkspace/ecui/graphical-takeoff/feature';
 import { EstimateItemsFacade, EstimatesFacade } from '@hcworkspace/ecui/shared/estimates/data-access';
-import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model'; 
+import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
   AnnotationGroup,
@@ -48,10 +48,6 @@ export class EcuiGraphicalTakeoffStateService extends StateService {
 
   clearSelectedAnnotationGroup() {
     this.annotationsFacade.clearSelectedAnnotations();
-  }
-
-  toggleAnnotationDetailsPanel(isAnnotationDetailsPanelOpen: boolean) {
-    this.annotationsFacade.toggleAnnotationDetailsPanel(isAnnotationDetailsPanelOpen);
   }
 
   deleteAnnotationGroupById(id: string) {
