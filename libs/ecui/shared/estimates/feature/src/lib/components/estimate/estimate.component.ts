@@ -615,7 +615,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     });
 
     this.unitService.getHealth().subscribe((health) => {
-      console.log(`unitService health: v${health.version}`);
+      console.log(`unitService health: v${health.buildVersion}`);
     });
 
     this.unitsFacade.loadAllUnitOfMeasureAndMetadata();
