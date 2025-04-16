@@ -47,6 +47,10 @@ export class SxmobileQuickListFacade {
     this.store.dispatch(QuickListActions.updateQuickListComment({ projectId, comment }));
   }
 
+  removeQuickListItemComment(projectId: string, productItem: ProductItem) {
+    this.store.dispatch(QuickListActions.removeQuickListItemComment({ projectId, productItem }));
+  }
+
   updateQuickListDate(projectId: string, date: number) {
     this.store.dispatch(QuickListActions.updateQuickListDate({ projectId, date }));
   }
