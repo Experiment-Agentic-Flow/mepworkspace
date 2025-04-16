@@ -8,6 +8,7 @@ using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.IO;
 using TechTalk.SpecFlow;
+using Xunit;
 
 namespace liveCount_e2e.Steps.MeasurementSummary
 {
@@ -22,12 +23,14 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     private CanvasLayerHelper _canvasLayerHelper;
     private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private CanvasMeasurementSummaryHelper _canvasMeasurementSummaryHelper;
+    private CanvasMeasurementSummaryPage _canvasMeasurementSummaryPage;
     private CanvasSetupHelper _canvasSetupHelper;
     private DebugToolsSidePanelHelper _debugToolsSidePanelHelper;
     private DrawingRenameHelper _drawingRenameHelper;
     private GraphicalTakeoffAnnotationDrawHelper _graphicalTakeoffAnnotationDrawHelper;
     private GraphicalTakeoffAnnotationPage _graphicalTakeoffAnnotationPage;
     private GraphicalTakeoffAnnotationSidePanelHelper _graphicalTakeoffAnnotationSidePanelHelper;
+    private GraphicalTakeoffAnnotationSidePanelPage _graphicalTakeoffAnnotationSidePanelPage;
     private bool _isMetric;
     private LeftHandNavigationPanelPage _leftHandNavigationPanelPage;
     private LengthHelper _lengthHelper;
@@ -53,6 +56,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
      CanvasLayerHelper canvasLayerHelper,
      CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
      CanvasMeasurementSummaryHelper canvasMeasurementSummaryHelper,
+     CanvasMeasurementSummaryPage canvasMeasurementSummaryPage,
      CanvasSetupHelper canvasSetupHelper,
      DebugToolsSidePanelHelper debugToolsSidePanelHelper,
      DrawingRenameHelper drawingRenameHelper,
@@ -66,7 +70,8 @@ namespace liveCount_e2e.Steps.MeasurementSummary
      ManualCountHelper manualCountHelper,
      WaitHelper waitHelper,
      MeasurementSummaryHelper measurementSummaryHelper,
-     ScenarioContext scenarioContext
+     ScenarioContext scenarioContext,
+     GraphicalTakeoffAnnotationSidePanelPage graphicalTakeoffAnnotationSidePanelPage
      )
     {
       _areaHelper = areaHelper;
@@ -75,6 +80,7 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       _canvasLayerHelper = canvasLayerHelper;
       _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _canvasMeasurementSummaryHelper = canvasMeasurementSummaryHelper;
+      _canvasMeasurementSummaryPage = canvasMeasurementSummaryPage;
       _canvasSetupHelper = canvasSetupHelper;
       _debugToolsSidePanelHelper = debugToolsSidePanelHelper;
       _drawingRenameHelper = drawingRenameHelper;
@@ -86,12 +92,30 @@ namespace liveCount_e2e.Steps.MeasurementSummary
       _manualCountHelper = manualCountHelper;
       _waitHelper = waitHelper;
       _measurementSummaryHelper = measurementSummaryHelper;
+      _graphicalTakeoffAnnotationSidePanelPage = graphicalTakeoffAnnotationSidePanelPage;
       _isMetric = scenarioContext.IsMetric();
     }
 
     #endregion Constructor
 
     #region Scenario: Download Measurement Summary
+
+    [Then(@"the estimator finds annotation on drawing")]
+    public void ThenTheEstimatorFindsAnnotationOnDrawing()
+    {
+      PointCoords[] deSelectCoords = { new(300, 300) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
+      _canvasMeasurementSummaryHelper.RightClickRowAndFindInDrawing(0);
+      _waitHelper.PowerNap();
+      Assert.Equal("Area", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextAnnotationType());
+    }
+
+    [Then(@"the estimator finds item in measurement summary")]
+    public void ThenTheEstimatorFindsItemInMeasurementSummary()
+    {
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(300, 100, "findInMeasurementSummary");
+      Assert.True(_canvasMeasurementSummaryPage.IsRowSelected(2));
+    }
 
     [Then(@"the estimator validates the excel file contents")]
     public void ThenTheEstimatorValidatesTheExcelFileContents()
@@ -110,14 +134,27 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     {
       PointCoords[] xyLengthCoords = { new(85, 85), new(200, 200) };
       PointCoords[] xyCountCoords = { new(100, 100), new(200, 100), new PointCoords(300, 100) };
-
+      PointCoords[] selectCountCoords = { new(300, 100) };
+      PointCoords[] deSelectCoords = { new(300, 300) };
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
+      // draw linked length with item description
       _debugToolsSidePanelHelper.DrawBasicLinkedAnnotation("Length", xyLengthCoords);
       _graphicalTakeoffAnnotationDrawHelper.EndRunViaEnterKey();
+      _debugToolsSidePanelHelper.UpdateTakeoffItemDescription("ItemDescription");
+      _waitHelper.PowerNap("large");
+      // draw unlinked count with Annotation Description
       _manualCountHelper.DrawUnlinkedManualCountAnnotation(xyCountCoords);
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCountCoords);
+      _graphicalTakeoffAnnotationSidePanelPage.MoveAnnotationPropertiesSidePanelDown();
+      _graphicalTakeoffAnnotationSidePanelHelper.SetAnnotationDescription("LCN_QA");
+      _graphicalTakeoffAnnotationSidePanelPage.ClickAnnotationPropertiesHeaderText();
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectCoords);
+      _waitHelper.PowerNap("large");
+      // draw unlinked area
       _areaHelper.DrawUnlinkedArea();
       _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationPage.ClickMeasurementSummaryToolbarButton();
+      _waitHelper.PowerNap("large");
       _graphicalTakeoffAnnotationPage.ClickMeasurementSummaryDownloadButton();
     }
 
@@ -712,5 +749,53 @@ namespace liveCount_e2e.Steps.MeasurementSummary
     }
 
     #endregion Link an unlinked length - InApp Measurement Summary
+
+    #region Update Drawing Scale on Canvas for Length
+
+    [Then(@"the estimator validates the updated quantities in the measurement summary")]
+    public void ThenTheEstimatorValidatesTheUpdatedQuantitiesInTheMeasurementSummary()
+    {
+      var options = new MeasurementSummaryOptions { IncludeLength = true };
+      _waitHelper.PowerNap("large");
+
+      string expectedLength1;
+      string expectedLength2;
+      string expectedLength3;
+      string expectedLength4;
+
+      if (_isMetric)
+      {
+        expectedLength1 = "30.59";
+        expectedLength2 = "1.84";
+        expectedLength3 = "75.59";
+        expectedLength4 = "4.32";
+      }
+      else
+      {
+        expectedLength1 = "40.64";
+        expectedLength2 = "5.16";
+        expectedLength3 = "85.64";
+        expectedLength4 = "12.09";
+      }
+
+      _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary(rowIndex: 0, options: options, expectedLength: expectedLength1);
+      _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary(rowIndex: 1, options: options, expectedLength: expectedLength2);
+      _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary(rowIndex: 2, options: options, expectedLength: expectedLength3);
+      _canvasMeasurementSummaryHelper.ValidateAnnotationInMeasurementSummary(rowIndex: 3, options: options, expectedLength: expectedLength4);
+    }
+
+    [When(@"the estimator updates the scale on canvas")]
+    public void WhenTheEstimatorUpdatesTheScaleOnCanvas()
+    {
+      var updatedScale = "3/16\" = 1'";
+
+      if (_isMetric)
+      {
+        updatedScale = "1 : 75";
+      }
+      _canvasSetupHelper.SetScale(updatedScale, "canvas");
+    }
+
+    #endregion Update Drawing Scale on Canvas for Length
   }
 }

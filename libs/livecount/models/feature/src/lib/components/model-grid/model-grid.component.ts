@@ -69,10 +69,10 @@ export class ModelGridComponent implements OnInit, AfterViewInit {
       .subscribe((model3DTakeoffItemsAdded) => {
         model3DTakeoffItemsAdded
           ? this.toastService.success(
-              this.translocoService.translate(`${featureScopeName}.newModelList.addModelTakeoffItemsCompleted`)
+              this.translocoService.translate(`${featureScopeName}.newModelList.addModelSuccessMessage`)
             )
           : this.toastService.error(
-              this.translocoService.translate(`${featureScopeName}.newModelList.addModelTakeoffItemsFailed`)
+              this.translocoService.translate(`${featureScopeName}.newModelList.addModelFailureMessage`)
             );
         this.modelsFacade.resetModel3DTakeoffItemsAdded();
       });

@@ -4,7 +4,6 @@ import { WbsHierarchy, WbsItem } from "./viewmodel/wbs-hierarchy-type-item";
 import { WbsType } from "./viewmodel/wbs-hierarchy-type-item"
 import { WbsHierarchyDto } from "./dto/wbshierarchy";
 import { WbsTypeDto } from "./dto/wbstype";
-import { Estimate } from "@hcworkspace/ecui/shared/estimates/feature";
 import { TextInputLogic } from "@hcworkspace/ecui/ui-common";
 import { TextInputComponent } from "@hcworkspace/ecui/ui-common";
 import { AutoCompleteComponent } from "@hcworkspace/ecui/ui-common";
@@ -12,7 +11,6 @@ import { AutoCompleteComponent } from "@hcworkspace/ecui/ui-common";
 export class EditingWbsRow {
   static errorId = '';
   wbs: WbsItem;
-  estimate: Estimate;
   editingWbsRowParent: EditingWbsRow;
   codeLogic: TextInputLogic = new TextInputLogic();
   nameLogic: TextInputLogic = new TextInputLogic();

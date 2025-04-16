@@ -333,19 +333,26 @@ describe(WbsRowComponent.name, () => {
     const selectEmitterspy = spyOn(comp.select, 'emit');
     comp.initDropDown(null, '5');
     expect(selectEmitterspy).toHaveBeenCalled();
+    expect(comp.focusIsInList).toEqual(true);
 
+    comp.focusIsInList=false;
     comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, '2');
     fixture.detectChanges();
     helper.mustHaveIds([`droplist${comp.wbsItems[0].wbsType.id}`]);
+    expect(comp.focusIsInList).toEqual(true);
 
+    comp.focusIsInList=false;
     comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, '3');
     fixture.detectChanges();
     helper.mustHaveIds([`droplist${comp.wbsItems[1].wbsType.id}`]);
+    expect(comp.focusIsInList).toEqual(true);
 
+    comp.focusIsInList=false;
     comp.isItemExplorer = true;
     comp.initDropDown({ cancelBubble: false, stopPropagation: () => {} } as MouseEvent, '4');
     fixture.detectChanges();
     helper.mustHaveIds([`droplist${comp.wbsItems[2].wbsType.id}`]);
+    expect(comp.focusIsInList).toEqual(true);
   });
 
   it('should select a choice from the dropdown', () => {

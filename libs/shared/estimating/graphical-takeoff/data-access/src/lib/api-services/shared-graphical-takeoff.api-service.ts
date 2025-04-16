@@ -7,9 +7,11 @@ import {
   DrawingViewport,
   LeftCanvasPanelContext,
   RightCanvasPanelData,
+  SelectTakeoffsRequest,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { map } from 'rxjs';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
+import { ExportService } from '../services/export.service';
 
 /**
  * Implements the `SharedGraphicalTakeoffApi` interface that provides access to shared graphical takeoff related state
@@ -68,7 +70,10 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   readonly rightCanvasPanelData = this.sharedGraphicalTakeoffFacade.rightCanvasPanelData;
 
-  constructor(private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade) {}
+  constructor(
+    private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
+    private exportService: ExportService,
+  ) {}
 
   setCanvasTool(tool: CanvasTool, isExternal: boolean): void {
     this.sharedGraphicalTakeoffFacade.setCanvasTool(tool, isExternal);
@@ -82,8 +87,8 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
     this.sharedGraphicalTakeoffFacade.clearTakeoffInProgress();
   }
 
-  selectAnnotationsByTakeoffIds(takeoffIds: string[], isExternal: boolean = false): void {
-    this.sharedGraphicalTakeoffFacade.selectAnnotationsByTakeoffIds(takeoffIds, isExternal);
+  selectAnnotationsByTakeoffIds(selectTakeoffsRequest: SelectTakeoffsRequest): void {
+    this.sharedGraphicalTakeoffFacade.selectAnnotationsByTakeoffIds(selectTakeoffsRequest);
   }
 
   selectAnnotationsByGroupIds(groupIds: string[], isExternal: boolean = false): void {
@@ -140,5 +145,9 @@ export class SharedGraphicalTakeoffApiService implements SharedGraphicalTakeoffA
 
   closeRightCanvasPanel(idOfPanelToClose?: string): void {
     this.sharedGraphicalTakeoffFacade.closeRightCanvasPanel(idOfPanelToClose);
+  }
+
+  exportDrawings(drawingIds: string[], estimateName: string): Promise<void> {
+    return this.exportService.exportDrawings(drawingIds, estimateName);
   }
 }

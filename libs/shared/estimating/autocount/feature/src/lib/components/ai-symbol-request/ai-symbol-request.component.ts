@@ -2,18 +2,23 @@ import { CommonModule } from '@angular/common';
 import { Component, computed, effect } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
-import { AutocountFacade, SharedAutocountDataAccessModule } from '@hcworkspace/shared/estimating/autocount/data-access';
-import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
+import { AutocountContext, AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoDirective, TranslocoService } from '@ngneat/transloco';
+import { Guid } from 'guid-typescript';
 import { AutocountImageService } from '../../application-services/autocount-image.service';
+import { SymbolRequest, SymbolRequestService } from '../../application-services/symbol-request.service';
 
 @Component({
   selector: 'mep-ai-symbol-request',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, TranslocoDirective, SharedAutocountDataAccessModule, NgSelectModule],
+  imports: [CommonModule, ReactiveFormsModule, TranslocoDirective, NgSelectModule],
   templateUrl: './ai-symbol-request.component.html',
   styleUrl: './ai-symbol-request.component.scss',
 })
@@ -128,18 +133,22 @@ export class AiSymbolRequestComponent {
   });
 
   aiSymbolRequestForm = new FormGroup({
-    category: new FormControl<string>(null, [Validators.required]),
+    category: new FormControl<{ label: string; name: string }>(null, [Validators.required]),
     description: new FormControl<string>(null, [Validators.required]),
   });
 
   submitForm = false;
 
   constructor(
+    private applicationSettingsApi: ApplicationSettingsApi,
+    private authenticateApi: AuthenticateApi,
     private autocountFacade: AutocountFacade,
     private autocountImageService: AutocountImageService,
     private drawingsApi: DrawingsApi,
     private estimatesApi: EstimatesApi,
-    private transloco: TranslocoService
+    private symbolRequestService: SymbolRequestService,
+    private transloco: TranslocoService,
+    private mepToastService: MepToastService
   ) {
     effect(async () => {
       const context = this.autocountFacade.activeContext();
@@ -165,6 +174,38 @@ export class AiSymbolRequestComponent {
     this.submitForm = true;
 
     if (this.aiSymbolRequestForm.valid) {
+      const selectedDrawing = this.drawingsApi.selectedDrawing();
+      const guid = Guid.create().toString();
+      const requestId = guid.substring(0, 8);
+
+      const context: AutocountContext = this.autocountFacade.activeContext();
+
+      const request: SymbolRequest = {
+        uniqueId: requestId,
+        category: this.aiSymbolRequestForm.value.category.name,
+        description: this.aiSymbolRequestForm.value.description,
+        imageDataUrl: this.imgDataURL,
+        imageCenterX: context.type === AutocountContextType.DefiningAISymbolRequest ? context.area.patternX : 0,
+        imageCenterY: context.type === AutocountContextType.DefiningAISymbolRequest ? context.area.patternY : 0,
+        drawingPath: selectedDrawing.pngPath,
+        otherDrawingPaths: this.drawingsApi
+          .allActiveDrawings()
+          .map((d) => d.pngPath)
+          .filter((path) => path && path !== selectedDrawing.pngPath),
+        userEmail: this.authenticateApi.userEmail(),
+        userRegion: this.applicationSettingsApi.region(),
+        jobId: this.estimatesApi.selectedEstimateId(),
+      };
+
+      this.symbolRequestService.sendSymbolRequestEmail(request).subscribe({
+        next: () => {
+          this.mepToastService.success(this.transloco.translate('autoCount.aiSymbolRequest.symbolSubmissionSuccess'));
+        },
+        error: () => {
+          this.mepToastService.error(this.transloco.translate('autoCount.aiSymbolRequest.symbolSubmissionFailed'));
+        },
+      });
+
       this.reset();
     }
   }

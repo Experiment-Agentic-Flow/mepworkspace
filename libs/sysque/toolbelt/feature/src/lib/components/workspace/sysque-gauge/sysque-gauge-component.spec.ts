@@ -6,7 +6,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SysqueGaugeComponent } from './sysque-gauge-component';
 import { CommonModule } from '@angular/common';
 import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert/sysque-alert.module';
-import { MockModule } from 'ng-mocks';
+import { MockComponent } from 'ng-mocks';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { SYSQUE_GAUGE_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/sysque-gauge-facade-interface';
@@ -14,7 +14,7 @@ import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 import { ImageDescriptionType } from '../../../../../../../shared/ui/src/lib/enums/image-description-type';
 import { SystemInfo } from 'libs/sysque/toolbelt/data-access/src/lib/domain/system-info';
 import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
-import { DxButtonModule, DxCircularGaugeModule, DxNumberBoxModule } from 'devextreme-angular';
+import { DxButtonComponent, DxCircularGaugeComponent, DxNumberBoxComponent } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { of } from 'rxjs';
@@ -89,14 +89,16 @@ describe('SysqueGaugeComponent', () => {
   };
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [SysqueGaugeComponent],
+      declarations: [
+        SysqueGaugeComponent,
+        MockComponent(DxButtonComponent),
+        MockComponent(DxCircularGaugeComponent),
+        MockComponent(DxNumberBoxComponent)
+      ],
       imports: [
         CommonModule,
         SysqueFrameModule,
-        SysqueAlertModule,
-        MockModule(DxButtonModule),
-        MockModule(DxCircularGaugeModule),
-        MockModule(DxNumberBoxModule),
+        SysqueAlertModule
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA, NO_ERRORS_SCHEMA],
       providers: [

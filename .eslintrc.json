@@ -18,7 +18,7 @@
               },
               {
                 "sourceTag": "scope:ecui",
-                "onlyDependOnLibsWithTags": ["scope:ecui", "scope:ecui-shared", "scope:ecui-common", "scope:shared", "scope:legacy"]
+                "onlyDependOnLibsWithTags": ["scope:ecui-shared", "scope:ecui-common", "scope:estimating", "scope:shared", "scope:legacy"]
               },
               {
                 "sourceTag": "scope:ecui-shared",

@@ -2,12 +2,12 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
 import { DataSharingConfig, MockProfilesService, ProfilesService } from '@hcworkspace/analytics-portal/data-sharing';
-import { ErrorService } from 'apps/analytics-portal/src/app/services/error.service';
-import { IdentityService } from 'apps/analytics-portal/src/app/services/identity.service';
-import { StateService } from 'apps/analytics-portal/src/app/services/state.service';
-import { MockErrorService } from 'apps/analytics-portal/src/testing/mocks/mock-error.service';
-import { MockIdentityService } from 'apps/analytics-portal/src/testing/mocks/mock-identity-service';
-import { MockStateService } from 'apps/analytics-portal/src/testing/mocks/mock-state.service';
+import { ErrorService } from '../../services/error.service';
+import { IdentityService } from '../../services/identity.service';
+import { StateService } from '../../services/state.service';
+import { MockErrorService } from '../../../testing/mocks/mock-error.service';
+import { MockIdentityService } from '../../../testing/mocks/mock-identity-service';
+import { MockStateService } from '../../../testing/mocks/mock-state.service';
 import { ModalModule } from 'ngx-bootstrap/modal';
 import { ErrorComponent } from './error.component';
 
@@ -41,13 +41,13 @@ describe('ErrorComponent', () => {
   });
 
   it('should call setHideHeaderFooterAndNav on ngOnDestroy', () => {
-    const spy = spyOn(component.stateService, 'setHideHeaderFooterAndNav');
+    const spy = jest.spyOn(component.stateService, 'setHideHeaderFooterAndNav');
     component.ngOnDestroy();
     expect(spy).toHaveBeenCalled();
   });
 
   it('should call identityService.logout on logout', () => {
-    const spy = spyOn(component.identityService, 'logout');
+    const spy = jest.spyOn(component.identityService, 'logout');
     component.logout();
     expect(spy).toHaveBeenCalled();
   });

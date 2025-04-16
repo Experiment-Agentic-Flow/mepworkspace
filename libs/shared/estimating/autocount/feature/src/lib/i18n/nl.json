@@ -141,6 +141,8 @@
     "StairsAndElevators": "Trappen en liften",
     "Doors": "Deuren",
     "Windows": "Ramen",
-    "Furniture": "Meubilair"
+    "Furniture": "Meubilair",
+    "symbolSubmissionSuccess": "Uw symbool is ingediend voor beoordeling. Bedankt!",
+    "symbolSubmissionFailed": "Uw symboolverzoek kon niet worden verzonden. Probeer het opnieuw."
   }
 }

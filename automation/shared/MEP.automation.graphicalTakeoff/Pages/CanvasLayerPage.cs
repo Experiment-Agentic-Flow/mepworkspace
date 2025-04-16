@@ -19,7 +19,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
     #region By Locators
 
     private By _byAddNewLayerButton = By.Id("addButton");
-    private By _byAnnotationDetailsLayerDropdown = By.CssSelector("#annotationPropertiesSlider #layer-selector");
+    private By _byAnnotationDetailsLayerDropdown = By.CssSelector("#layer-section #layer-selector .ng-select-container .ng-arrow-wrapper");
     private By _byCloseLayerSliderButton = By.Id("closeRightCanvasPanelBtn");
     private By _byConfirmImportButton = By.CssSelector("[class=\"btn btn-primary\"]");
     private By _byCreateLayerButton = By.CssSelector(".btn-primary");

@@ -42,6 +42,7 @@ import { BehaviorSubject, Observable, filter, first, map, raceWith, withLatestFr
 import { TrimbleContentExplorerGridColumnDefinition } from '../../grid-config/trimble-content-explorer-grid-column-definition';
 import { DataLoadErrorComponent } from '@hcworkspace/shared/user-interface/error-templates';
 import { MEPGridHelperService } from '@hcworkspace/shared/user-interface/mep-grid';
+import { ResultFilterCategory } from '@hcworkspace/shared/content/unified-search/data-access';
 
 
 @Component({
@@ -71,11 +72,19 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
   @Input() showBeginYourSearchImage = true;
   @Input() showNothingToSearchForImage = false;
   @Input() showSelectedItemHasNoResultsImage = false;
+  @Input() filterCategories: Array<ResultFilterCategory> = [];
+  @Input() selectedFilterCategories: Array<ResultFilterCategory> = [];
+  @Input() resultFilterCategoriesLoading: boolean = true;
 
   @Output() pageChanged: EventEmitter<PageChangeParams> = new EventEmitter();
   @Output() componentBusyChange: EventEmitter<boolean> = new EventEmitter();
   @Output() rowDblClicked: EventEmitter<void> = new EventEmitter();
 
+  enableCustomFilterPanel = false;
+  filterKey: string = '';
+  showFilterPanel = false;
+  filterPanelPosition: any = null;
+  currentTarget: any = null;
   private results$ = new BehaviorSubject({ data: [], pageNumber: 0, totalCount: 0 });
   private gridDataSource: DataSource;
   private isPageLoading = false;
@@ -232,6 +241,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.sorting.mode = this.paginationMode === 'client' ? 'single' : 'none';
     this.gridOptions.onContentReady = (e) => this.gridContentReady(e);
+    this.gridOptions.onCellPrepared = (e) => this.onCellPrepared(e);
   }
 
   clearSearchResults() {
@@ -269,6 +279,39 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
     if (!this.isPageLoading) {
       this.trimbleContentExplorerFacade.resetLoadedExtendedDataSuccessfully();
       this.gridDataSource.reload();
+    }
+  }
+
+  onCellPrepared(e) {
+    if (e.rowType === "header" && !!e.column.customFilterKey) {
+      this.enableCustomFilterPanel = true;
+      setTimeout(() => {
+        let ele = e.cellElement.querySelector(".dx-header-filter");
+
+        let old = ele;
+        let newEl = old?.cloneNode(true);
+        old?.parentNode.replaceChild(newEl, old);
+
+        newEl?.addEventListener("click", (x) => {
+          if (this.currentTarget === x.target) {
+            // if the same target is clicked again, dont reset values
+            
+          }
+          this.currentTarget = x.target;
+          setTimeout(() => {
+            
+            this.showFilterPanel = !this.showFilterPanel;
+            this.filterPanelPosition = {
+              of: x.target,
+              offset: {x: -110, y: 148},
+              collision: 'fit',
+            };
+            this.filterKey = e.column.customFilterKey;
+
+            x.stopPropagation();
+          });
+        });
+      });
     }
   }
 

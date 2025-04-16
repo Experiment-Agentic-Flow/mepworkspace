@@ -20,11 +20,13 @@ import { take } from 'rxjs/operators';
 import { FSObject } from 'trimble-connect-sdk';
 import { StateService } from '../../application-services/state.service';
 import { AddDrawingsComponent } from './add-drawings.component';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('AddDrawingsComponent', () => {
   let component: AddDrawingsComponent;
   let fixture: ComponentFixture<AddDrawingsComponent>;
   let stateService: StateService;
+  let estimatesApi: EstimatesApi;
   let drawingsFacade: DrawingsFacade;
   let projectFilesFacade: ProjectFilesFacade;
   let projectsApi: ProjectsApi;
@@ -46,10 +48,6 @@ describe('AddDrawingsComponent', () => {
       get permissionDeniedProjectsIds$() {
         return of([]);
       },
-    });
-
-    stateService = MockService(StateService, {
-      selectedEstimate$: of({ id: 'selected_estimate_Id', name: 'selected_estimate' } as Estimate),
       selectedProject$: of({
         id: 'selected_project_Id',
         name: 'selected_project_name',
@@ -57,6 +55,14 @@ describe('AddDrawingsComponent', () => {
       } as ProjectResponse),
       filesAndFolders$: EMPTY,
       getFilesAndFolders: () => {},
+    });
+
+    estimatesApi = MockService(EstimatesApi, {
+      selectedEstimate$: of({ id: 'selected_estimate_Id', name: 'selected_estimate' } as Estimate),    
+    });
+
+    stateService = MockService(StateService, {
+      
     });
     spyOnAllFunctions(stateService);
 
@@ -99,6 +105,7 @@ describe('AddDrawingsComponent', () => {
         { provide: ProjectsApi, useValue: projectsApi },
         { provide: StateService, useValue: stateService },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
+        { provide: EstimatesApi, useValue: estimatesApi },
       ],
     }).compileComponents();
   });
@@ -117,13 +124,13 @@ describe('AddDrawingsComponent', () => {
   });
 
   it('selectedEstimateName should be set', () => {
-    stateService.selectedEstimate$ = of({ name: 'AddDrawingEstimate' } as Estimate);
+    estimatesApi.selectedEstimate$ = of({ name: 'AddDrawingEstimate' } as Estimate);
     createComponent();
     expect(component.selectedEstimateName).toEqual('AddDrawingEstimate');
   });
 
   it('selectedProjectName should set the root folder id to be undefined', () => {
-    stateService.selectedProject$ = of(undefined);
+    projectsApi.selectedProject$ = of(undefined);
     createComponent();
     expect(component.rootFolderId).toBeUndefined();
   });
@@ -136,7 +143,7 @@ describe('AddDrawingsComponent', () => {
 
   describe('drawingsFilesOrFolders$', () => {
     it('should not include folders which do not contain files', (done) => {
-      stateService.filesAndFolders$ = of([
+      projectsApi.filesAndFolders$ = of([
         { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
         { id: 'File_1_Id', nm: 'File_1.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
         { id: 'File_2_Id', nm: 'File_2.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
@@ -192,7 +199,7 @@ describe('AddDrawingsComponent', () => {
     });
 
     it('should not filter out already added files if hideAddedDrawings is false', (done) => {
-      stateService.filesAndFolders$ = of([
+      projectsApi.filesAndFolders$ = of([
         { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
         { id: 'File_1_Id', nm: 'File_1.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
         { id: 'File_2_Id', nm: 'File_2.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
@@ -274,7 +281,7 @@ describe('AddDrawingsComponent', () => {
     });
 
     it('should filter out already added files if hideAddedDrawings is true', (done) => {
-      stateService.filesAndFolders$ = of([
+      projectsApi.filesAndFolders$ = of([
         { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
         { id: 'File_1_Id', nm: 'File_1.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
         { id: 'File_2_Id', nm: 'File_2.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
@@ -336,7 +343,7 @@ describe('AddDrawingsComponent', () => {
     });
 
     it('should filter out folders if all files from the folder are added when hideAddedDrawings is true', (done) => {
-      stateService.filesAndFolders$ = of([
+      projectsApi.filesAndFolders$ = of([
         { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
         { id: 'File_1_Id', nm: 'File_1.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
         { id: 'File_2_Id', nm: 'File_2.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
@@ -373,7 +380,7 @@ describe('AddDrawingsComponent', () => {
     });
 
     it('should not include files with unsupported extension', (done) => {
-      stateService.filesAndFolders$ = of([
+      projectsApi.filesAndFolders$ = of([
         { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
         { id: 'File_1_Id', nm: 'File_1.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
         { id: 'File_2_Id', nm: 'File_2.jpg', pid: 'Folder_1_Id', tp: FILE_TYPE },
@@ -454,7 +461,7 @@ describe('AddDrawingsComponent', () => {
     });
 
     it('should have folders and files sorted ascending by name', (done) => {
-      stateService.filesAndFolders$ = of([
+      projectsApi.filesAndFolders$ = of([
         { id: 'Folder_1_Id', nm: 'Folder_1', pid: project_root_Id, tp: FOLDER_TYPE },
         { id: 'File_2_Id', nm: 'File_2.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
         { id: 'File_11_Id', nm: 'File_11.pdf', pid: 'Folder_1_Id', tp: FILE_TYPE },
@@ -646,7 +653,7 @@ describe('AddDrawingsComponent', () => {
         },
       ];
 
-      stateService.filesAndFolders$ = of(filesAndFolders);
+      projectsApi.filesAndFolders$ = of(filesAndFolders);
 
       createComponent();
 
@@ -726,7 +733,7 @@ describe('AddDrawingsComponent', () => {
         },
       ];
 
-      stateService.filesAndFolders$ = of(filesAndFolders);
+      projectsApi.filesAndFolders$ = of(filesAndFolders);
 
       createComponent();
 
@@ -820,7 +827,7 @@ describe('AddDrawingsComponent', () => {
         const connectFileId = await files[0].connectFileId;
         expect(connectFileId).toBeUndefined();
       });
-      stateService.selectedProject$ = of({
+      projectsApi.selectedProject$ = of({
         id: 'selected_project_Id',
         name: 'selected_project_name',
         rootId: project_root_Id,

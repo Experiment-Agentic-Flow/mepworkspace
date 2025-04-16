@@ -12,7 +12,7 @@
             class="menu-item-content"
             [ngClass]="{ 'menu-active': element?.id === menu.id }"
             (click)="toggleSubMenu(menu.id)"
-            attr.data-product-menu="{{ menu.dataProductAttribute }}"
+            [attr.data-product-id]="menu.dataProductId"
           >
             <span class="menu-icon menu-icon-children"
               ><svg-icon class="svg-icon-toolbar toolbar-icon" src="/assets/images/menu/{{ menu.icon }}"></svg-icon>
@@ -49,7 +49,7 @@
             [ngClass]="{ 'menu-active': element?.id === menu.id }"
             (click)="navigateTo(menu.link)"
           >
-            <div class="menu-item-content center" attr.data-product-menu="{{ menu.dataProductAttribute }}">
+            <div class="menu-item-content center" [attr.data-product-id]="menu.dataProductId">
               <span class="menu-icon"
                 ><svg-icon class="svg-icon-toolbar toolbar-icon" src="/assets/images/menu/{{ menu.icon }}"></svg-icon
               ></span>

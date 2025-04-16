@@ -29,17 +29,15 @@ import { ProcessingService } from '../../../../../utils/src/lib/sysque-processin
 import { IFamilyInformationItem } from '../add-family-information/add-family-information-types';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { MockModule } from 'ng-mocks';
-import { RootPathSelectorModule } from '../root-path-selector';
-import { SelectSystemModule } from '../select-system';
-import { CategoryScopeModule } from '../category-scope';
-import { SysqueAlertModule } from '../../../../../../shared/ui/src/lib/components/sysque-alert';
-import { SysqueContextMenuModule } from '../../../../../../shared/ui/src/lib/components/sysque-context-menu';
-import { CableTraySystemModule } from '../system-options/cable-tray-system';
-import { DxButtonGroupModule, DxContextMenuModule, DxProgressBarModule } from 'devextreme-angular';
-import { SysqueProgressBarModule } from '../../../../../../shared/ui/src/lib/components/sysque-progress-bar';
-import { AlertModule } from '../../../../../../shared/ui/src/lib/components/alert';
-import { PanelSystemModule } from '../system-options/panel-system';
+import { MockComponent } from 'ng-mocks';
+import { SelectSystemComponent } from '../select-system';
+import { SysqueAlertComponent } from '../../../../../../shared/ui/src/lib/components/sysque-alert';
+import { SysQueContextMenuComponent } from '../../../../../../shared/ui/src/lib/components/sysque-context-menu';
+import { CableTraySystemComponent } from '../system-options/cable-tray-system';
+import { DxButtonGroupComponent, DxContextMenuComponent, DxProgressBarComponent } from 'devextreme-angular';
+import { SysqueProgressBarComponent } from '../../../../../../shared/ui/src/lib/components/sysque-progress-bar';
+import { AlertComponent } from '../../../../../../shared/ui/src/lib/components/alert';
+import { PanelSystemComponent } from '../system-options/panel-system';
 import { SystemOperationsService } from '../system-operations/system-operations.service';
 
 describe('SystemPanelFrameComponent', () => {
@@ -215,22 +213,24 @@ describe('SystemPanelFrameComponent', () => {
     } as unknown as jest.Mocked<SystemOperationsService>;
 
     await TestBed.configureTestingModule({
-      declarations: [SystemPanelFrameComponent],
+      declarations: [
+        SystemPanelFrameComponent,
+        MockComponent(RootPathSelectorComponent),
+        MockComponent(SelectSystemComponent),
+        MockComponent(CategoryScopeComponent),
+        MockComponent(SysqueAlertComponent),
+        MockComponent(SysQueContextMenuComponent),
+        MockComponent(PanelSystemComponent),
+        MockComponent(CableTraySystemComponent),
+        MockComponent(DxButtonGroupComponent),
+        MockComponent(DxProgressBarComponent),
+        MockComponent(DxContextMenuComponent),
+        MockComponent(SysqueProgressBarComponent),
+        MockComponent(AlertComponent)
+      ],
       imports: [
         CommonModule,
-        FormsModule,
-        MockModule(RootPathSelectorModule),
-        MockModule(SelectSystemModule),
-        MockModule(CategoryScopeModule),
-        MockModule(SysqueAlertModule),
-        MockModule(SysqueContextMenuModule),
-        MockModule(PanelSystemModule),
-        MockModule(CableTraySystemModule),
-        MockModule(DxButtonGroupModule),
-        MockModule(DxProgressBarModule),
-        MockModule(DxContextMenuModule),
-        MockModule(SysqueProgressBarModule),
-        MockModule(AlertModule)
+        FormsModule
       ],
       providers: [
         { provide: SYSTEM_PANEL_FRAME_FACADE_TOKEN, useValue: facade },
