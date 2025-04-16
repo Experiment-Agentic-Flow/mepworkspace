@@ -16,7 +16,7 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TakeoffItemGridConfig, ValidEditOperations } from './configuration/takeoff-item-grid-config';
 import { TranslocoService } from '@ngneat/transloco';
-import { PropertyColumnOptionsType, QuantityTakeoffItem, StandardColumns } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { QuantityTakeoffItem, StandardColumns, ConnectFilePsetDefinition } from '@hcworkspace/livecount/quantity-takeoff/model';
 import {
   defaultCreateToolbarItem,
   defaultCustomButtonToolbarItem,
@@ -26,6 +26,7 @@ import {
 import {
   QuantityTakeoffFacade,
   QuantityTakeoffManagerFacade,
+  QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { filter, first, map, skip, take, takeUntil } from 'rxjs/operators';
 import { BehaviorSubject, combineLatest, firstValueFrom, Subject } from 'rxjs';
@@ -82,11 +83,11 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   isGridEdited: boolean;
   isGridLoaded: boolean;
   currentGridStateInfo: any;
-  activeColumnsList: PropertyColumnOptionsType[] = [];
+  activeColumnsList: PropertyInfo[] = [];
   inactiveColumnsList: PropertyInfo[] = [];
   isPropertyColumnOptionsChangesPending: boolean;
-  updatedActiveColumnsList: PropertyColumnOptionsType[] = [];
-  private activeColumnsListChange$ = new Subject<PropertyColumnOptionsType[]>();
+  updatedActiveColumnsList: PropertyInfo[] = [];
+  private activeColumnsListChange$ = new Subject<PropertyInfo[]>();
   selectedEstimateId: string;
   loaderEnabled: boolean;
   ExpandedRowKeys: string[] = [];
@@ -117,6 +118,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     private mepGridViewsApiService: MepGridViewsApi,
     private estimatesApi: EstimatesApi,
     private readonly changeDetectorRef: ChangeDetectorRef,
+    private quantityTakeoffService: QuantityTakeoffService
   ) {}
 
   ngOnInit(): void {
@@ -298,44 +300,37 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.modelsFacade.models$.pipe(takeUntil(this.unsubscribe$)).subscribe((models) => {
       if (models.length > 0) {
         const uniqueConnectFileIds = [...new Set(models.map((model) => String(model.connectFileId)))];
-        this.quantityTakeoffManagerFacade.getPsetDefinitions(uniqueConnectFileIds).subscribe((response) => {
-          if (response.isSuccess) {
-            const propertyInfoArray = this.convertPSetToPropertyInfo(
-              response.psetDefinitions
-            );
-            this.inactiveColumnsList = propertyInfoArray;
-          }
+        this.quantityTakeoffService.getPsetDefinitions(uniqueConnectFileIds).subscribe((response) => {
+          const propertyInfoArray = this.convertPSetToPropertyInfo(response);
+          this.inactiveColumnsList = propertyInfoArray;
         });
       }
     });
-
   }
 
-  convertPSetToPropertyInfo(psetDefinitionsResponse: {connectFileId: string, pSetDefinitions: any[]}[]): PropertyInfo[] {
+  convertPSetToPropertyInfo(
+    psetDefinitionsResponse: ConnectFilePsetDefinition[]
+  ): PropertyInfo[] {
     if (!psetDefinitionsResponse || !psetDefinitionsResponse.length) {
       return [];
     }
-    const propertyInfoArray: PropertyInfo[] = [];
-    psetDefinitionsResponse.forEach(connectFileDef => {
+    const Properties3D: PropertyInfo[] = [];
+    psetDefinitionsResponse.forEach((connectFileDef) => {
       if (connectFileDef.pSetDefinitions && connectFileDef.pSetDefinitions.length > 0) {
         // Process each pset definition in this connect file
-        connectFileDef.pSetDefinitions.forEach(def => {
+        connectFileDef.pSetDefinitions.forEach((def) => {
           const id = `${def.propertyName},${def.pSetName}`;
-          
-          // Check if this property already exists in the array to avoid duplicates
-          if (!propertyInfoArray.some(prop => prop.id === id)) {
-            propertyInfoArray.push({
-              id: id,
-              name: def.propertyName,
-              setName: def.pSetName,
-              type: def.propertyType
-            });
-          }
+          Properties3D.push({
+            id: id,
+            name: def.propertyName,
+            setName: def.pSetName,
+            type: def.propertyType,
+          });
         });
       }
     });
-    
-    return propertyInfoArray;
+
+    return Properties3D;
   }
 
   ngOnDestroy() {
@@ -661,7 +656,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.quantityTakeoffManagerFacade.setGridEdited(false);
   }
 
-  onApplyChanges(changes: { visibleList: PropertyColumnOptionsType[] }) {
+  onApplyChanges(changes: { visibleList: PropertyInfo[] }) {
     let currentVisibleColumns = this.getCurrentApplicableVisibleColumns().map((col) => {
       return col.name;
     });
@@ -692,9 +687,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   getDefaultViewColumns(): MEPColumnOptions[] {
-    const currentVisibleColumns = [
-      ...this.gridConfig.quantityTakeoffItemDetailColumns
-    ];
+    const currentVisibleColumns = [...this.gridConfig.quantityTakeoffItemDetailColumns];
 
     let visibilityStartIndex = 1;
     return this.gridOptions.columns.map((column) => {

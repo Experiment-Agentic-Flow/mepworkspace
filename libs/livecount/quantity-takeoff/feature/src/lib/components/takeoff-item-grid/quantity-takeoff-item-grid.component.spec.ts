@@ -2,6 +2,7 @@ import { MepGridViewsApi } from '@hcworkspace/livecount/mep-grid-views/api';
 import {
   QuantityTakeoffManagerFacade,
   QuantityTakeoffFacade,
+  QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
@@ -30,7 +31,7 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { CommonModule } from '@angular/common';
 import { clearSelectedAnnotation } from '../../constants/constants';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
-
+import { PropertyType } from '@hcworkspace/livecount/models/model';
 jest.mock('jquery', () => {
   return {
     __esModule: true,
@@ -52,6 +53,7 @@ let mepGridViewsApiService: jest.Mocked<Partial<MepGridViewsApi>>;
 let estimatesApi: jest.Mocked<Partial<EstimatesApi>>;
 let changeDetectorRef: jest.Mocked<Partial<ChangeDetectorRef>>;
 let modelsFacade: jest.Mocked<Partial<ModelsFacade>>;
+let quantityTakeoffServiceMock: jest.Mocked<QuantityTakeoffService>;
 
 describe(TakeoffItemGridComponent.name, () => {
   beforeEach(async () => {
@@ -83,7 +85,6 @@ describe(TakeoffItemGridComponent.name, () => {
       rowSelected: jest.fn(),
       setCurrentGridState: jest.fn(),
       deleteQuantityTakeoffItem: jest.fn(),
-      getPsetDefinitions: jest.fn(),
     };
     stateService = {
       isAnnotationGroupDeleted$: new Subject<boolean>(),
@@ -98,6 +99,9 @@ describe(TakeoffItemGridComponent.name, () => {
       loadSelectedViewGridConfig: jest.fn(),
       updateMepGridView: jest.fn(),
     };
+    quantityTakeoffServiceMock = {
+      getPsetDefinitions: jest.fn(),
+    } as unknown as jest.Mocked<QuantityTakeoffService>;
     quantityTakeoffFacade = {
       quantityTakeoffCommitted$: new Subject<{ payload: QuantityTakeoffItem; type: string }>(),
     };
@@ -153,6 +157,7 @@ describe(TakeoffItemGridComponent.name, () => {
         { provide: ChangeDetectorRef, useValue: changeDetectorRef },
         { provide: TakeoffItemGridConfig, useValue: gridConfig },
         { provide: ModelsFacade, useFactory: () => modelsFacade },
+        { provide: QuantityTakeoffService, useValue: quantityTakeoffServiceMock },
       ],
     }).compileComponents();
 
@@ -187,67 +192,211 @@ describe(TakeoffItemGridComponent.name, () => {
       });
 
       describe('models$', () => {
-        it('should pass the connectFileIds to the facade if models are added',async () => {
-          modelsFacade.models$ = of([
+        it('should call getPsetDefinitions and update inactiveColumnsList when models are available', () => {
+          // Arrange
+          const mockModels = [
+            { id: 'model1', connectFileId: '1001' },
+            { id: 'model2', connectFileId: '1002' },
+            { id: 'model3', connectFileId: '1001' } // Duplicate connectFileId
+          ];
+          const mockResponse = [
             {
-              id: 'modelID',
-              estimateId: estimate.id,
-              connectFileId: 'connectFileId',
-              name: '3D Model File Name',
-              thumbnailPath: '',
-              createdDate: '',
-              status: '',
-              groupProperties: [],
-              itemTypes: [],
-              modelProperties: [],
-              customerId: 'CustomerId',
-              projectId: 'ProjectId',
-              versionId: '1',
-            },
-          ]);
-
-          await component[`runInitialization`]();
-
-          expect(quantityTakeoffManagerFacade.getPsetDefinitions).toHaveBeenCalled();
-        })
-
-        it('should not pass the connectFileIds to the facade if models are not added',async () => {
-          modelsFacade.models$ = of([]);
-
-          await component[`runInitialization`]();
-
-          expect(quantityTakeoffManagerFacade.getPsetDefinitions).not.toHaveBeenCalled();
-        });
-      });
-
-      describe('getPsetDefinitions', () => {
-        const mockResponse = {
-          isSuccess: true,
-          psetDefinitions: [
-            {
+              connectFileId: '1001',
               pSetDefinitions: [
-                { propertyName: 'Property1', pSetName: 'Set1', propertyType: 'string' },
-                { propertyName: 'Property2', pSetName: 'Set2', propertyType: 'number' },
-              ],
+                {
+                  propertyName: 'Length',
+                  pSetName: 'Dimensions',
+                  propertyType: 'number'
+                }
+              ]
             },
-          ],
-        };
-        it('should convert the psetDefinitionsResponse to the PropertyColumnOptionsType if there are more than 1 psetDefns', async () => {
-          quantityTakeoffManagerFacade.getPsetDefinitions = jest.fn().mockReturnValue(of(mockResponse));
-
-          const spy = jest.spyOn(component, 'convertPSetToPropertyInfo');
-
-          await component[`runInitialization`]();
-
-          expect(spy).toHaveBeenCalledWith(mockResponse.psetDefinitions);
+            {
+              connectFileId: '1002',
+              pSetDefinitions: [
+                {
+                  propertyName: 'Material',
+                  pSetName: 'Properties',
+                  propertyType: 'string'
+                }
+              ]
+            }
+          ];
+          const expectedPropertyInfo = [
+            {
+              id: 'Length,Dimensions',
+              name: 'Length',
+              setName: 'Dimensions',
+              type: 'number'
+            },
+            {
+              id: 'Material,Properties',
+              name: 'Material',
+              setName: 'Properties',
+              type: 'string'
+            }
+          ];
+          const modelsSubject = new Subject<any>();
+          modelsFacade.models$ = modelsSubject.asObservable();
+          quantityTakeoffServiceMock.getPsetDefinitions.mockReturnValue(of(mockResponse));
+          const convertSpy = jest.spyOn(component, 'convertPSetToPropertyInfo');
+          component['initializeSubscriptions']();
+          modelsSubject.next(mockModels);
+          
+          expect(quantityTakeoffServiceMock.getPsetDefinitions).toHaveBeenCalledWith(['1001', '1002']);
+          expect(convertSpy).toHaveBeenCalledWith(mockResponse);
+          expect(component.inactiveColumnsList).toEqual(expectedPropertyInfo);
         });
-
-        it('should not convert the getPsetDefinitions to the PropertyColumnOptionsType if there are no psetDefns', async () => {
-          mockResponse.psetDefinitions = [];
-          quantityTakeoffManagerFacade.getPsetDefinitions = jest.fn().mockReturnValue(of(mockResponse));
-         });
-      });
+      });   
+      describe('convertPSetToPropertyInfo', () => {
+        it('should convert the psetDefinitions to the PropertyInfo array', () => {
+          const psetDefinitionsResponse = [
+            {
+              connectFileId: 'file-1',
+              pSetDefinitions: [
+                {
+                  pSetName: 'IfcRectangleProfile',
+                  propertyName: 'ProfileName',
+                  propertyType: 5
+                },
+                {
+                  pSetName: 'IfcRectangleProfile',
+                  propertyName: 'XDim',
+                  propertyType: 0
+                }
+              ]
+            }
+          ];
+          const expectedResult = [
+            {
+              id: 'ProfileName,IfcRectangleProfile',
+              name: 'ProfileName',
+              setName: 'IfcRectangleProfile',
+              type: 5
+            },
+            {
+              id: 'XDim,IfcRectangleProfile',
+              name: 'XDim',
+              setName: 'IfcRectangleProfile',
+              type: 0
+            }
+          ];
+          const result = component.convertPSetToPropertyInfo(psetDefinitionsResponse);
       
+          expect(result).toEqual(expectedResult);
+        });
+        it('should return empty array if psetDefinitions is empty', () => {
+          const psetDefinitions = [];
+      
+          const result = component.convertPSetToPropertyInfo(psetDefinitions);
+      
+          expect(result).toEqual([]);
+        });
+        it('should return empty array if psetDefinitions is null or undefined', () => {
+          // Test with null
+          let result = component.convertPSetToPropertyInfo(null);
+          expect(result).toEqual([]);
+      
+          // Test with undefined
+          result = component.convertPSetToPropertyInfo(undefined);
+          expect(result).toEqual([]);
+        });
+        it('should handle connect file definitions with no pSetDefinitions', () => {
+          const psetDefinitionsResponse = [
+            {
+              connectFileId: 'file-1',
+              pSetDefinitions: []
+            },
+            {
+              connectFileId: 'file-2',
+              pSetDefinitions: [
+                {
+                  pSetName: 'IfcMaterial',
+                  propertyName: 'Material',
+                  propertyType: PropertyType.StringValue
+                }
+              ]
+            }
+          ];
+      
+          const result = component.convertPSetToPropertyInfo(psetDefinitionsResponse);
+      
+          expect(result).toEqual([
+            {
+              id: 'Material,IfcMaterial',
+              name: 'Material',
+              setName: 'IfcMaterial',
+              type: PropertyType.StringValue
+            }
+          ]);
+        });
+        it('should handle connect file definitions with undefined pSetDefinitions', () => {
+          const psetDefinitionsResponse = [
+            {
+              connectFileId: 'file-1',
+              pSetDefinitions: undefined
+            },
+            {
+              connectFileId: 'file-2',
+              pSetDefinitions: [
+                {
+                  pSetName: 'IfcMaterial',
+                  propertyName: 'Material',
+                  propertyType: PropertyType.StringValue
+                }
+              ]
+            }
+          ];
+      
+          const result = component.convertPSetToPropertyInfo(psetDefinitionsResponse);
+      
+          expect(result).toEqual([
+            {
+              id: 'Material,IfcMaterial',
+              name: 'Material',
+              setName: 'IfcMaterial',
+              type: PropertyType.StringValue
+            }
+          ]);
+        });
+      
+        it('should handle different property types (string and number)', () => {
+          const psetDefinitionsResponse = [
+            {
+              connectFileId: 'file-1',
+              pSetDefinitions: [
+                {
+                  pSetName: 'IfcMaterial',
+                  propertyName: 'Material',
+                  propertyType: PropertyType.StringValue
+                },
+                {
+                  pSetName: 'IfcDimensions',
+                  propertyName: 'Width',
+                  propertyType: PropertyType.IntValue
+                }
+              ]
+            }
+          ];
+      
+          const result = component.convertPSetToPropertyInfo(psetDefinitionsResponse);
+      
+          expect(result).toEqual([
+            {
+              id: 'Material,IfcMaterial',
+              name: 'Material',
+              setName: 'IfcMaterial',
+              type: PropertyType.StringValue
+            },
+            {
+              id: 'Width,IfcDimensions',
+              name: 'Width',
+              setName: 'IfcDimensions',
+              type: PropertyType.IntValue
+            }
+          ]);
+        });
+      });
+
       describe('convertPSetToPropertyColumnOptionsType', () => {
         it('should convert the psetDefinitions to the PropertyColumnOptionsType', () => {
           const psetDefinitionsResponse = [
@@ -284,69 +433,6 @@ describe(TakeoffItemGridComponent.name, () => {
           const result = component.convertPSetToPropertyInfo(psetDefinitionsResponse);
 
           expect(result).toEqual(expectedResult);
-        });
-
-        it('should convert multiple connectFile pSetDefinitions to PropertyInfo array with no duplicates', () => {
-          // Arrange
-          const psetDefinitionsResponse = [
-            {
-              connectFileId: 'file-1',
-              pSetDefinitions: [
-                {
-                  pSetName: 'IfcRectangleProfile',
-                  propertyName: 'ProfileName',
-                  propertyType: 5
-                },
-                {
-                  pSetName: 'IfcRectangleProfile',
-                  propertyName: 'XDim',
-                  propertyType: 0
-                }
-              ]
-            },
-            {
-              connectFileId: 'file-2',
-              pSetDefinitions: [
-                // Duplicate from file-1 (should be ignored)
-                {
-                  pSetName: 'IfcRectangleProfile',
-                  propertyName: 'ProfileName',
-                  propertyType: 5
-                },
-                // New property
-                {
-                  pSetName: 'IfcRectangleProfile',
-                  propertyName: 'YDim',
-                  propertyType: 0
-                }
-              ]
-            }
-          ];
-    
-          // Act
-          const result = component.convertPSetToPropertyInfo(psetDefinitionsResponse);
-    
-          // Assert
-          expect(result).toEqual([
-            {
-              id: 'ProfileName,IfcRectangleProfile',
-              name: 'ProfileName',
-              setName: 'IfcRectangleProfile',
-              type: 5
-            },
-            {
-              id: 'XDim,IfcRectangleProfile',
-              name: 'XDim',
-              setName: 'IfcRectangleProfile',
-              type: 0
-            },
-            {
-              id: 'YDim,IfcRectangleProfile',
-              name: 'YDim',
-              setName: 'IfcRectangleProfile',
-              type: 0
-            }
-          ]);
         });
 
         it('should return empty array if psetDefinitions is empty', () => {
