@@ -813,4 +813,18 @@ describe('EstimatesComponent', () => {
 
     component.onSearchSettingsChanged(undefined);
   });
+
+  it('should loadUserAppDataForSearch', () => {
+    searchSettings = { recentTexts: undefined, matchCase: undefined, matchWholeWord: undefined };
+    component.loadUserAppDataForSearch();
+    expect(component.searchSettings.matchCase).toBe(false);
+    expect(component.searchSettings.matchWholeWord).toBe(false);
+    expect(component.searchSettings.recentTexts.length).toBe(0);
+
+    searchSettings = { recentTexts: ["Concrete"], matchCase: true, matchWholeWord: true };
+    component.loadUserAppDataForSearch();
+    expect(component.searchSettings.matchCase).toBe(true);
+    expect(component.searchSettings.matchWholeWord).toBe(true);
+    expect(component.searchSettings.recentTexts.length).toBe(1);   
+  });
 });
