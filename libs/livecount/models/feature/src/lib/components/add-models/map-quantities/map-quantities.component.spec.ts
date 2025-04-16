@@ -12,7 +12,7 @@ import { AddTakeoffQuantityComponent } from './add-takeoff-quantity/add-takeoff-
 import { MockComponent, MockDirective } from 'ng-mocks';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
-import { PropertyInfo, SelectedQuantityFieldMapping, QuantityMappingDetail } from '@hcworkspace/livecount/models/model';
+import { PropertyInfo, SelectedQuantityFieldMapping } from '@hcworkspace/livecount/models/model';
 import { AddModelDialogService, getQuantityFields } from '../../../services/add-model-dialog.service';
 import { featureScopeName } from '../../../transloco.scope';
 import { MappingQuantities } from '../../../assets/default-data/mapping-quantities';

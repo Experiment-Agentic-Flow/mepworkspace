@@ -1,8 +1,9 @@
 import { Component, Pipe, PipeTransform } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DxTemplateTestDoubleDirective } from '@hcworkspace/shared/testing/devextreme/test-double/util';
-import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
+import { DxDataGridComponent, DxTemplateDirective } from 'devextreme-angular';
 import { ThumbnailCellTemplateComponent } from './thumbnail-cell-template.component';
+import { MockComponent, MockDirective } from 'ng-mocks';
 
 @Component({
   template: `<dx-data-grid id="gridContainer" [dataSource]="dataSource" [columns]="columns">
@@ -31,8 +32,8 @@ describe('ThumbnailCellTemplateComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DxDataGridModule, DxTemplateModule],
-      declarations: [ThumbnailCellTemplateComponent, TranslocoStub, DxTemplateTestDoubleDirective, WrapperComponent],
+      imports: [],
+      declarations: [ThumbnailCellTemplateComponent, TranslocoStub, DxTemplateTestDoubleDirective, WrapperComponent, MockDirective(DxTemplateDirective), MockComponent(DxDataGridComponent)],
     }).compileComponents();
   });
 

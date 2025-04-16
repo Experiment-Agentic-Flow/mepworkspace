@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from "@angular/core/testing";
 import { TemplateOptionsComponent } from "./template-options.component";
 import { TranslocoTestingModule } from "@ngneat/transloco";
-import { DxMenuComponent, DxMenuModule } from "devextreme-angular";
+import { DxMenuComponent } from "devextreme-angular";
 import { ItemClickEvent } from "devextreme/ui/list";
 import { MockComponent } from "ng-mocks";
 
