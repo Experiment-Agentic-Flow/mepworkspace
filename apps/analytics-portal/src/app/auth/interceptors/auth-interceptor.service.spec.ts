@@ -40,11 +40,10 @@ describe('AuthInterceptorService', () => {
   let mockHttp: HttpTestingController;
   let mockService: MockDataService;
 
-  const mockErrorHandler = jasmine.createSpyObj(
-    'OAuthResourceServerErrorHandler',
-    ['handleError']
-  );
-  mockErrorHandler.handleError.and.returnValue(of(true));
+  const mockErrorHandler = {
+    'handleError': jest.fn()
+  };
+  mockErrorHandler.handleError.mockReturnValue(of(true));
 
   const mockStateService = {
     accessToken: 'test'

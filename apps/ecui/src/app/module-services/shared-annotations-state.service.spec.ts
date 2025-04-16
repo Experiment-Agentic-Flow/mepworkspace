@@ -7,14 +7,12 @@ import { ScalesFacade } from '@hcworkspace/shared/estimating/drawing-scales/data
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { ViewsFacade } from '@hcworkspace/shared/estimating/drawing-views/data-access';
 import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/drawings/data-access';
+import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { hot } from 'jasmine-marbles/es6';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { SharedAnnotationStateService } from './shared-annotations-state.service';
-import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
-import { CanvasSettings, defaultData } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 
 describe('SharedAnnotationStateService', () => {
   let viewsFacade: ViewsFacade;
@@ -73,10 +71,8 @@ describe('SharedAnnotationStateService', () => {
     getDrawingsForEstimate() {},
   };
 
-  const sharedGraphicalTakeoffSettingsStateService = <any>{
-    canvasSettings$: of(),
-    keyboardShortcuts$: of(),
-    userSettings$: of(),
+  const sharedGraphicalTakeoffSettingsFacade = {
+    graphicalTakeoffSettings$: of(),
   };
 
   beforeEach(() => {
@@ -100,8 +96,8 @@ describe('SharedAnnotationStateService', () => {
         { provide: MepAuthenticateFacade, useValue: {} },
         { provide: ScalesFacade, useFactory: () => scalesFacadeStub },
         {
-          provide: SharedGraphicalTakeoffSettingsStateService,
-          useFactory: () => sharedGraphicalTakeoffSettingsStateService,
+          provide: SharedGraphicalTakeoffSettingsFacade,
+          useFactory: () => sharedGraphicalTakeoffSettingsFacade,
         },
         { provide: LayersFacade, useFactory: () => layersFacadeStub },
         { provide: DrawingsService, useFactory: () => drawingsService },
@@ -152,16 +148,6 @@ describe('SharedAnnotationStateService', () => {
     subject.selectDrawing('test');
 
     expect(facadeSpy).toHaveBeenCalled();
-  });
-  describe('enableAddersElevation$', () => {
-    [true, false].forEach((value) =>
-      it(`should provide value (${value}) based on feature flag`, () => {
-        const featureFlagsApi = TestBed.inject(FeatureFlagsApi) as FeatureFlagsApi;
-        featureFlagsApi.featureFlagData$ = hot('a', { a: { TruEst_LC_AddersElevation: value } });
-        const subject = TestBed.inject(SharedAnnotationStateService);
-        expect(subject.enableAddersElevation$).toBeObservable(hot('a', { a: value }));
-      })
-    );
   });
 
   it('should call saveCalibratedDrawingScale on the drawingsFacade when saveCalibratedDrawingScale is called', () => {
@@ -247,24 +233,4 @@ describe('SharedAnnotationStateService', () => {
       done();
     });
   });
-
-  it('should ensureCanvasSettings', () => {
-    const subject = TestBed.inject(SharedAnnotationStateService);
-    let canvasSettingsResult: CanvasSettings;
-    canvasSettingsResult = subject.ensureCanvasSettings(undefined);
-    expect(canvasSettingsResult).toBeDefined();
-    expect(canvasSettingsResult.polarSettings).toBeDefined();
-    
-    let emptySettings = {} as CanvasSettings;
-    canvasSettingsResult = subject.ensureCanvasSettings(emptySettings);
-    expect(canvasSettingsResult).toBeDefined();
-    expect(canvasSettingsResult.polarSettings).toBeDefined();
-
-    let settings = defaultData.canvasSettings;
-    canvasSettingsResult = subject.ensureCanvasSettings(settings);
-    expect(canvasSettingsResult).toBeDefined();
-    expect(canvasSettingsResult.polarSettings).toBeDefined();
-    expect(canvasSettingsResult).toEqual(settings);
-  });
-
 });

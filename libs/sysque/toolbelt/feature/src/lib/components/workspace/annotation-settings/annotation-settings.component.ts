@@ -128,7 +128,7 @@ export class AnnotationSettingsComponent implements OnInit, OnDestroy {
   }
 
   public handleStorageEvent(event: StorageEvent): void {
-    if (event.key === 'applyDataResponse') {
+    if (event.key === GlobalConstants.ApplyDataResponse) {
       if (event.newValue === '') {
         return;
       }

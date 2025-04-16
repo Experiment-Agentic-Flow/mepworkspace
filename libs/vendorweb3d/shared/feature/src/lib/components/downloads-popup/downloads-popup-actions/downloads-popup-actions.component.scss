@@ -5,7 +5,12 @@
   display: flex;
   gap: 8px;
 
-  &.download-history, &.download-list {
+  .download-action {
+    position: relative;
+  }
+
+  &.download-history,
+  &.download-list {
     justify-content: end;
   }
 

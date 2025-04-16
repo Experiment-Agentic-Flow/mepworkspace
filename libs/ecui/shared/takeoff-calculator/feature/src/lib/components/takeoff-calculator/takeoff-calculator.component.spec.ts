@@ -13,7 +13,7 @@ import { Annotation, AnnotationGroup, AnnotationGroupType } from '@hcworkspace/s
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { StoreModule } from '@ngrx/store';
 import { EstimateItem } from 'libs/ecui/shared/estimates/feature/src/lib/data/EstimateItem';
-import { Pass, PassType, PassValue } from 'libs/ecui/shared/estimates/feature/src/lib/data/pass';
+import { Pass, PassType, PassValue } from '@hcworkspace/ecui/shared/estimates/model';
 import { AssemblyFormulaRepositoryStub } from 'libs/ecui/shared/formulas/data-access/src/lib/services/assemblyformula-repository.spec';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, throwError } from 'rxjs';
@@ -183,6 +183,61 @@ describe('TakeoffCalculatorComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+
+  it('should set_estimateItem', () => {
+    const spy = spyOn(component, 'setupTakeoffCalculatorOnEstmateItem');
+    const estimateItem1 = new EstimateItem("estimateId", "estimateItemId");
+    const estimateItem2 = new EstimateItem("estimateId", "estimateItemId");
+    const estimateItem3 = new EstimateItem("estimateId", "estimateItemIdDiff");
+    
+    component.takeoffCalculatorEstimateItem = undefined;
+    component.set_estimateItem = undefined;
+    expect(spy).not.toHaveBeenCalled();
+
+    component.takeoffCalculatorEstimateItem = estimateItem1;
+    component.set_estimateItem = estimateItem2;
+    expect(spy).not.toHaveBeenCalled();
+
+    component.takeoffCalculatorEstimateItem = undefined;
+    component.set_estimateItem = estimateItem2;
+    expect(spy).toHaveBeenCalledTimes(1);    
+
+    component.takeoffCalculatorEstimateItem = estimateItem1;
+    component.set_estimateItem = undefined;
+    expect(spy).toHaveBeenCalledTimes(2);    
+
+    component.takeoffCalculatorEstimateItem = estimateItem1;
+    component.set_estimateItem = estimateItem3;
+    expect(spy).toHaveBeenCalledTimes(3);    
+
+    estimateItem1.description = "test";
+    estimateItem2.description = "test2";
+    component.takeoffCalculatorEstimateItem = estimateItem1;
+    component.set_estimateItem = estimateItem2;
+    expect(component.takeoffCalculatorEstimateItem.description).toBe("test2");    
+    expect(spy).toHaveBeenCalledTimes(3);    
+
+    estimateItem1.description = "";
+    estimateItem2.description = "";
+    estimateItem1.takeoffUnit = "LF";
+    estimateItem2.takeoffUnit = "SF";
+
+    component.takeoffCalculatorEstimateItem = estimateItem1;
+    component.set_estimateItem = estimateItem2;
+    expect(spy).toHaveBeenCalledTimes(4);    
+
+    estimateItem1.description = "";
+    estimateItem2.description = "";
+    estimateItem1.takeoffUnit = "";
+    estimateItem2.takeoffUnit = "";
+    estimateItem1.formulaId = "1";
+    estimateItem2.formulaId = "2";
+
+    component.takeoffCalculatorEstimateItem = estimateItem1;
+    component.set_estimateItem = estimateItem2;
+    expect(spy).toHaveBeenCalledTimes(5);    
+  });
+
 
   it('should emit onAddResult and onSubtractResult', () => {
     component.calculationResultLogic.value = '12';
@@ -1056,8 +1111,9 @@ describe('TakeoffCalculatorComponent', () => {
     const ac = new AnnotationsChange('1', [], []);
     expect(ac.takeoffId).toBe('1');
 
-    expect(component.getDrawingAreaUnit()).toBeTruthy();
-    expect(component.getDrawingLengthUnit()).toBeTruthy();
+    expect(component.getDrawingAreaUnit()).toBe("sqft");
+    expect(component.getDrawingLengthUnit()).toBe("ft");
+    expect(component.getDrawingCountUnit()).toBe("each");
     expect(component.trimAnnotationValue(1.12345)).toBe(1.123);
 
     component.getAnnotationValueByUnit(undefined, 'ft');

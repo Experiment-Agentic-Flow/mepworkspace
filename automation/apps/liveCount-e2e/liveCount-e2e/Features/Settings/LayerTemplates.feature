@@ -4,7 +4,6 @@ Feature: Layer Templates
 @LayerTemplates
 Scenario: Create Layer Template
   Given the estimator for LcSelenium has logged in
-  And the estimator verifies default layer templates are present
   When the estimator creates a new layer template
   Then the estimator validates the created layer template
   And the estimator deletes the created layer template

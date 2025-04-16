@@ -11,7 +11,9 @@
     "nonTakeoff": "Keine Mengenermittlung",
     "linked": "Verknüpft",
     "unlinked": "Unverknüpft",
-    "unknown": "Unbekannt"
+    "unknown": "Unbekannt",
+    "takeoff": "[Takeoff]",
+    "workspaces": "[Workspaces]"
   },
   "views": {
     "views": "Ansichten"
@@ -83,6 +85,7 @@
   },
   "sidebar": {
     "annotationDetails": "Details zur Kommentierung",
+    "autoOpen": "[Auto-open]",
     "apply": "Anwenden",
     "close": "Schliessen",
     "fill-label": "Füllung",

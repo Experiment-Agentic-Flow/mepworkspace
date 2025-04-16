@@ -12,24 +12,24 @@ import { of } from 'rxjs';
 import { AddFamilyInformationReturnCodes } from '../../../models/family-information-model';
 import { IFamilyInformationItem, Parameters } from '../add-family-information-types';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { DxButtonModule } from 'devextreme-angular';
-import { MockModule } from 'ng-mocks';
+import { DxButtonComponent } from 'devextreme-angular';
+import { MockComponent } from 'ng-mocks';
 import { CommonModule } from '@angular/common';
-import { LineGraphicsModule } from '../line-graphics';
-import { SysqueContextMenuModule } from '../../../../../../../shared/ui/src/lib/components/sysque-context-menu';
-import { CreateServiceTypeModule } from '../create-service-type';
-import { DeleteServiceTypeModule } from '../delete-service-type';
-import { SysquePropertiesListModule } from '../../../../../../../shared/ui/src/lib/components/sysque-properties-list';
-import { SysqueNumberBoxOptionsLineModule } from '../../../../../../../shared/ui/src/lib/components/sysque-number-box-options-line';
-import { SysqueDropdownServiceTypeModule } from '../../../../../../../shared/ui/src/lib/components/sysque-dropdown-service-type';
-import { SysqueDropdownConnectorsModule } from '../../../../../../../shared/ui/src/lib/components/sysque-dropdown-connectors';
-import { SysqueToggleButtonModule } from '../../../../../../../shared/ui/src/lib/components/sysque-switch-button';
-import { SysqueTextBoxDescriptionModule } from '../../../../../../../shared/ui/src/lib/components/sysque-text-area-description';
-import { SysqueDatagridSizeRangeModule } from '../../../../../../../shared/ui/src/lib/components/sysque-datagrid-size-range';
+import { LineGraphicsComponent } from '../line-graphics';
+import { SysQueContextMenuComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-context-menu';
+import { CreateServiceTypeComponent } from '../create-service-type';
+import { DeleteServiceTypeComponent } from '../delete-service-type';
+import { SysquePropertiesListComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-properties-list';
+import { SysqueNumberBoxOptionsLineComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-number-box-options-line';
+import { SysqueDropdownServiceTypeComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-dropdown-service-type';
+import { SysqueDropdownConnectorsComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-dropdown-connectors';
+import { SysqueToggleButtonComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-switch-button';
+import { SysqueTextBoxDescriptionComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-text-area-description';
+import { SysqueDatagridSizeRangeComponent } from '../../../../../../../shared/ui/src/lib/components/sysque-datagrid-size-range';
 import { SysqueSizeRangeVM } from '../../../../../../../shared/ui/src/lib/models/sysque-size-range-vm';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 import { AlertStatus } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
-import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
+import { AlertComponent } from '../../../../../../../shared/ui/src/lib/components/alert';
 
 describe('ConduitFamilyInformationComponent', () => {
   let component: ConduitFamilyInformation;
@@ -158,22 +158,24 @@ describe('ConduitFamilyInformationComponent', () => {
     } as unknown as jest.Mocked<AcrylicSurfaceService>;
 
     TestBed.configureTestingModule({
-      declarations: [ConduitFamilyInformation],
+      declarations: [
+        ConduitFamilyInformation,
+        MockComponent(SysquePropertiesListComponent),
+        MockComponent(SysqueNumberBoxOptionsLineComponent),
+        MockComponent(SysqueDropdownServiceTypeComponent),
+        MockComponent(SysqueDropdownConnectorsComponent),
+        MockComponent(SysqueToggleButtonComponent),
+        MockComponent(SysqueTextBoxDescriptionComponent),
+        MockComponent(SysqueDatagridSizeRangeComponent),
+        MockComponent(AlertComponent),
+        MockComponent(DxButtonComponent),
+        MockComponent(LineGraphicsComponent),
+        MockComponent(CreateServiceTypeComponent),
+        MockComponent(DeleteServiceTypeComponent),
+        MockComponent(SysQueContextMenuComponent)
+      ],
       imports: [
-        CommonModule,
-        MockModule(SysquePropertiesListModule),
-        MockModule(SysqueNumberBoxOptionsLineModule),
-        MockModule(SysqueDropdownServiceTypeModule),
-        MockModule(SysqueDropdownConnectorsModule),
-        MockModule(SysqueToggleButtonModule),
-        MockModule(SysqueTextBoxDescriptionModule),
-        MockModule(SysqueDatagridSizeRangeModule),
-        MockModule(AlertModule),
-        MockModule(DxButtonModule),
-        MockModule(LineGraphicsModule),
-        MockModule(CreateServiceTypeModule),
-        MockModule(DeleteServiceTypeModule),
-        MockModule(SysqueContextMenuModule),
+        CommonModule
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [

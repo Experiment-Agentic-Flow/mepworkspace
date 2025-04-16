@@ -6,11 +6,11 @@ import {
   MockProfilesService,
   ProfilesService,
 } from '@hcworkspace/analytics-portal/data-sharing';
-import { ModalService } from 'apps/analytics-portal/src/app/services/modal.service';
-import { StorageService } from 'apps/analytics-portal/src/app/services/storage.service';
-import { MockModalService } from 'apps/analytics-portal/src/testing/mocks/mock-modal.service';
-import { MockStateService } from 'apps/analytics-portal/src/testing/mocks/mock-state.service';
-import { MockStorageService } from 'apps/analytics-portal/src/testing/mocks/mock-storage.service';
+import { ModalService } from '../../services/modal.service';
+import { StorageService } from '../../services/storage.service';
+import { MockModalService } from '../../../../src/testing/mocks/mock-modal.service';
+import { MockStateService } from '../../../../src/testing/mocks/mock-state.service';
+import { MockStorageService } from '../../../../src/testing/mocks/mock-storage.service';
 import { BsModalRef } from 'ngx-bootstrap/modal';
 import { IdentityService } from '../../../../src/app/services/identity.service';
 import { StateService } from '../../../../src/app/services/state.service';
@@ -25,8 +25,8 @@ describe('AuthGuard', () => {
   const getUserRelationsResponseBody = new GetUserRelationsResponseModel();
 
   const router = {
-    navigate: jasmine.createSpy('navigate'),
-    navigateByUrl: jasmine.createSpy('navigateByUrl'),
+    navigate: jest.fn(),
+    navigateByUrl: jest.fn(),
     url: 'test',
   };
 
@@ -91,7 +91,7 @@ describe('AuthGuard', () => {
   });
 
   it('should call unsubscribeSubscriptiosn on ngOnDestroy', () => {
-    const unsubSpy = spyOn(authenticationGuard.lifeCycleService, 'unsubscribeSubscriptions');
+    const unsubSpy = jest.spyOn(authenticationGuard.lifeCycleService, 'unsubscribeSubscriptions');
     authenticationGuard.ngOnDestroy();
     expect(unsubSpy).toHaveBeenCalled();
   });

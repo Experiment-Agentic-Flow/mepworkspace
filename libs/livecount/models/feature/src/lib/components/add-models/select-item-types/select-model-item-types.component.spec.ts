@@ -1,8 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SelectModelItemTypesComponent } from './select-model-item-types.component';
-import { DxPopupComponent, DxPopupModule, DxScrollViewComponent } from 'devextreme-angular';
+import { DxPopupComponent, DxScrollViewComponent } from 'devextreme-angular';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { MockComponent, MockService } from 'ng-mocks';
+import { MockComponent } from 'ng-mocks';
 import { StateService } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
 import { BehaviorSubject, of } from 'rxjs';
@@ -45,7 +45,6 @@ describe('SelectModelItemTypesComponent', () => {
             defaultLang: 'en',
           },
         }),
-        DxPopupModule,
       ],
       providers: [
         { provide: QUANTITY_TAKEOFF_BASE_URI, useFactory: () => 'http://quantityTakeoff.service' },

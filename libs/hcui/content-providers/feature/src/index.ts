@@ -3,7 +3,6 @@ export * from './lib/providers/topaz/topaz-component-content-provider';
 export * from './lib/providers/topaz/hvac-rectangular-content-provider';
 export * from './lib/providers/topaz/hvac-round-content-provider';
 export * from './lib/providers/topaz/assemblies-content-provider';
-export * from './lib/application-services/state.service';
 export * from './lib/providers/my-content/recommended-items-content-provider';
 export * from './lib/providers/my-content/models/recommended-item.model'
 export * from './lib/providers/topaz/trimble-library-content-provider';

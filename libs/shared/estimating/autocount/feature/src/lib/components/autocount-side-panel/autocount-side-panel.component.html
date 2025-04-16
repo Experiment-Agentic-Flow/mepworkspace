@@ -139,6 +139,7 @@
   <footer>
     <button
       id="openRepeatSearchDialogButton"
+      data-product-id="autoCountRepeatSearchButton"
       type="button"
       class="theme-button-secondary"
       [disabled]="!(doneAndRepeatableSearches()?.length > 0) || !(targetDrawings()?.length > 0)"
@@ -146,7 +147,13 @@
     >
       {{ t('repeatSearch') }}
     </button>
-    <button id="newSearchButton" type="button" class="theme-button-primary" (click)="onNewSearchClicked()">
+    <button
+      id="newSearchButton"
+      data-product-id="autoCountNewSearchButton"
+      type="button"
+      class="theme-button-primary"
+      (click)="onNewSearchClicked()"
+    >
       {{ t('newSearch') }}
     </button>
   </footer>

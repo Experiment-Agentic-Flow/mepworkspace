@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import {
   Drawing,
@@ -9,10 +9,11 @@ import {
   TransformMatrix,
 } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
-import { Observable, switchMap } from 'rxjs';
+import { Observable, Subject, switchMap } from 'rxjs';
 import { DrawingsFacade } from '../+state/drawings.facade';
 import { DrawingsService } from '../services/drawings.service';
 import { TrimbleConversionPageReviewer } from '../services/trimble-conversion.page-reviewer';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 
 /**
  * `DrawingsApiService`
@@ -26,6 +27,7 @@ import { TrimbleConversionPageReviewer } from '../services/trimble-conversion.pa
 })
 export class DrawingsApiService implements DrawingsApi {
   readonly allActiveDrawings$ = this.drawingsFacade.allActiveDrawings$;
+  readonly allActiveDrawings = this.drawingsFacade.allActiveDrawings;
   readonly drawingOverlays$ = this.drawingsFacade.drawingOverlays$;
   readonly selectedDrawing$ = this.drawingsFacade.selectedDrawing$;
   readonly selectedDrawing = this.drawingsFacade.selectedDrawing;
@@ -36,11 +38,16 @@ export class DrawingsApiService implements DrawingsApi {
   readonly drawingsRealigned$ = this.drawingsFacade.drawingsRealigned$;
   readonly isReviewingPages$ = this.trimbleConversionPageReviewer.reviewingPage$;
 
+  private scaleChangeRequestedSubject = new Subject<{
+    changeScaleRequest: { scale: Scale; drawing: Drawing; scaleMultiplier: number }}>();
+  readonly scaleChangeRequested$ = this.scaleChangeRequestedSubject.asObservable();
+
   constructor(
     private drawingsFacade: DrawingsFacade,
     private drawingsService: DrawingsService,
     private estimatesApi: EstimatesApi,
-    private trimbleConversionPageReviewer: TrimbleConversionPageReviewer
+    private trimbleConversionPageReviewer: TrimbleConversionPageReviewer,
+    private annotationsApi: AnnotationsApi
   ) {}
 
   setRenameDrawingContext(context: RenameDrawingContext): void {
@@ -83,9 +90,19 @@ export class DrawingsApiService implements DrawingsApi {
     this.drawingsFacade.loadAll(estimateId);
   }
 
-  setScaleOnDrawing(scale: Scale, activeDrawing: Drawing): void {
+  setScaleOnDrawing(scale: Scale, activeDrawing: Drawing, scaleMultiplier: number): void {
     if (scale && activeDrawing) {
       this.drawingsFacade.editDrawingScale(activeDrawing.id, scale, activeDrawing.scaleId);
+
+      const isUpdateAnnotationValid =
+        scale?.scaleType !== ScaleType.NoScale &&
+        activeDrawing?.scale?.scaleType !== ScaleType.NoScale &&
+        scaleMultiplier !== 1 &&
+        scaleMultiplier !== Infinity;
+
+      if (isUpdateAnnotationValid) {
+        this.annotationsApi.updateAnnotationsScale(activeDrawing.id, scaleMultiplier);
+      }
     }
   }
 
@@ -133,5 +150,9 @@ export class DrawingsApiService implements DrawingsApi {
 
   selectPreviouslySelectedDrawing(): void {
     this.drawingsFacade.selectPreviouslySelectedDrawing();
+  }
+
+  requestScaleChange(scale: Scale, drawing: Drawing, scaleMultiplier: number) {
+    this.scaleChangeRequestedSubject.next({ changeScaleRequest: { scale, drawing, scaleMultiplier } });
   }
 }

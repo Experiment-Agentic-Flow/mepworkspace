@@ -547,7 +547,7 @@ namespace hcui_e2e.Helpers.Common
       }
       if (!string.IsNullOrEmpty(content.Area))
       {
-        _wbsHelper.SetWBSTag(content.Area);
+        _wbsHelper.SetWBSTag(content.Area, content);
       }
     }
 
@@ -598,7 +598,7 @@ namespace hcui_e2e.Helpers.Common
       }
       if (!string.IsNullOrEmpty(content.Area))
       {
-        _wbsHelper.SetWBSTag(content.Area);
+        _wbsHelper.SetWBSTag(content.Area, content);
       }
     }
 
@@ -765,7 +765,7 @@ namespace hcui_e2e.Helpers.Common
       }
       if (!string.IsNullOrEmpty(content.Area))
       {
-        _wbsHelper.SetWBSTag(content.Area);
+        _wbsHelper.SetWBSTag(content.Area, content);
       }
       _contentSearchPage.ClickCommitButton();
     }
@@ -820,9 +820,11 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsToDrawInCanvasAndContextMenuCommit();
     }
 
-    public void CommonStepsToTakeoffACountOnlyAssemblyInFullscreen()
+    public void CommonStepsToTakeoffACountOnlyAssemblyInFullscreen(bool notNecessaryToMultiDuplicate = true)
     {
-      CommonStepsTillTakeOffWithoutDrawings();
+      if (notNecessaryToMultiDuplicate)
+        CommonStepsTillTakeOffWithoutDrawings();
+
       _assembliesHelper.SearchForAssembly(_countBasedAssembly.Source, _countBasedAssembly.SearchString);
       Takeoff(_countBasedAssembly, quantity, true);
     }
@@ -879,18 +881,23 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsToDrawInCanvasUsingCanvasToolCountIcon();
     }
 
-    public void CommonStepsToTakeoffALengthAndCountAssemblyInFullscreen()
+    public void CommonStepsToTakeoffALengthAndCountAssemblyInFullscreen(bool notNecessaryToMultiDuplicate = true)
     {
-      CommonStepsTillTakeOffWithoutDrawings();
+      if (notNecessaryToMultiDuplicate)
+        CommonStepsTillTakeOffWithoutDrawings();
+
       _assembliesHelper.SearchForAssembly(_lengthAndCountBasedAssembly.Source, _lengthAndCountBasedAssembly.SearchString);
       Takeoff(_lengthAndCountBasedAssembly, quantity, true);
     }
 
-    public void CommonStepsToTakeoffALengthAndCountAssemblyInGraphical()
+    public void CommonStepsToTakeoffALengthAndCountAssemblyInGraphical(bool notNecessaryToMultiDuplicate = true)
     {
-      CommonStepsTillTakeOffWithDrawings();
-      CommonStepsToUploadASinglePageDrawingAndSetScale();
-      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      if (notNecessaryToMultiDuplicate)
+      {
+        CommonStepsTillTakeOffWithDrawings();
+        CommonStepsToUploadASinglePageDrawingAndSetScale();
+        _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      }
       _assembliesHelper.SearchForAssemblyInGraphicalTakeOff(_lengthAndCountBasedAssembly.Source, _lengthAndCountBasedAssembly.SearchString);
       _assembliesHelper.TakeOffAssemblyContentInGraphicalTakeOff();
       CommonStepsToDrawInCanvasAndContextMenuCommit();
@@ -1095,9 +1102,11 @@ namespace hcui_e2e.Helpers.Common
       CommonStepsToDrawInCanvasAndContextMenuCommit();
     }
 
-    public void CommonStepsToTakeoffALengthOnlyAssemblyItemInFullscreen()
+    public void CommonStepsToTakeoffALengthOnlyAssemblyItemInFullscreen(bool notNecessaryToMultiDuplicate = true)
     {
+      if (notNecessaryToMultiDuplicate)
       CommonStepsTillTakeOffWithoutDrawings();
+
       _assembliesHelper.SearchForAssembly(_lengthBasedAssembly.Source, _lengthBasedAssembly.SearchString);
       Takeoff(_lengthBasedAssembly, quantity, true);
     }
@@ -1356,11 +1365,10 @@ namespace hcui_e2e.Helpers.Common
       if (searchMyContent) _contentSearchPage.ClickFirstDataRowForGraphicalMyContent();
       if (searchAssembly) _contentSearchPage.ClickFirstDataRowForGraphicalAssembly();
       _contentSearchPage.ClickTakeoffButton();
-
       if (!string.IsNullOrEmpty(content.Area))
-      {
-        _wbsHelper.SetWBSTag(content.Area);
-      }
+        _wbsHelper.SetWBSTag(content.Area, content);
+      else if (!string.IsNullOrEmpty(content.Phase))
+        _wbsHelper.SetWBSTag(content.Phase, content);
     }
 
     public void CommonStepsToNavigateToCloseout()
@@ -1597,6 +1605,13 @@ namespace hcui_e2e.Helpers.Common
       SearchForLibraryInGraphicalTakeOff(searchItem.Source, searchItem.CatalogNumber);
       TakeOffLibraryContentInGraphicalTakeOff();
       _graphicalTakeOffHelper.SelectMeasureTypeAndCommitInCanvas();
+    }
+
+    public void CommonStepsToTakeoffACountBasedCustomItem()
+    {
+      _auditTrailPage.ClickCustomItemsLink();
+      _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, customItemDataList[1]);
+      _estimateItemsHelper.CreateAndCommitEstimateItem(_scenarioRegionIndustry, customItemDataList[0]);
     }
   }
 }

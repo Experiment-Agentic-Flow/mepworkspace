@@ -77,6 +77,7 @@
     "fillColor": "#0000ff",
     "layer": "LCN Auto Layer",
     "lineStyle": "Dashed",
+    "lineColor": "#ff0000",
     "outlineColor": "#ff9900",
     "strokeWidth": "10",
     "style": "_LCN AUTO STYLE",

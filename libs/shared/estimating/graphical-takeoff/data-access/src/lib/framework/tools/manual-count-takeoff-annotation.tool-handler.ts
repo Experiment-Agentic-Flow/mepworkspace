@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
-import { AnnotationGroupType, DrawingCount } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroupType, DrawingCount } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor } from '@hcworkspace/shared/estimating/annotations/util';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
@@ -264,16 +264,22 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
         obj.multiPageId = multiPageId;
       });
 
-      //add multiDrawingLink to last circle in the run
-      this.objectsToSave[this.objectsToSave.length - 1].multiDrawingLink = {
-        linkRevisionId: 'PENDING',
-        linkDrawingName: 'PENDING',
-        linkPointId: 'PENDING',
-        linkGroupId: 'PENDING',
-        thisRevisionId: this.sharedGraphicalTakeoffFacade.loadedDrawingId(),
-        thisDrawingName: this.sharedGraphicalTakeoffFacade.loadedDrawingName(),
-        allCounts: drawingCounts,
-      };
+      const hasMultiDrawingLink = this.objectsToSave[this.objectsToSave.length - 1].multiDrawingLink !== undefined;
+
+      if (hasMultiDrawingLink) {
+        this.objectsToSave[this.objectsToSave.length - 1].multiDrawingLink.allCounts = drawingCounts;
+      } else {
+        //add multiDrawingLink to last circle in the run
+        this.objectsToSave[this.objectsToSave.length - 1].multiDrawingLink = {
+          linkRevisionId: 'PENDING',
+          linkDrawingName: 'PENDING',
+          linkPointId: 'PENDING',
+          linkGroupId: 'PENDING',
+          thisRevisionId: this.sharedGraphicalTakeoffFacade.loadedDrawingId(),
+          thisDrawingName: this.sharedGraphicalTakeoffFacade.loadedDrawingName(),
+          allCounts: drawingCounts,
+        };
+      }
 
       this.objectsToSave[this.objectsToSave.length - 1].supportHover = true;
 
@@ -302,6 +308,7 @@ export class ManualCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
       notify: true,
       context: null,
       runEnded: true,
+      actionType: tool.addToGroupId ? ActionType.addToRun : ActionType.createGroup,
     });
     this.resetToolState();
   }

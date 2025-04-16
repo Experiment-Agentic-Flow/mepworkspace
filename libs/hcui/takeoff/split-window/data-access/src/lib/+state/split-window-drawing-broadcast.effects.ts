@@ -130,6 +130,7 @@ export class SplitWindowDrawingBroadcastEffects {
             SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup({
               itemIds: action.payload.itemIds,
               annotationDetails: action.payload.annotationDetails,
+              actionType: action.payload.actionType,
             })
           )
         )
@@ -328,4 +329,20 @@ export class SplitWindowDrawingBroadcastEffects {
     { dispatch: false }
   );
 
+  updateTakeoffByScaleChange$ = createEffect(
+    () =>
+      this.actions$.pipe(
+        ofType(SplitWindowDrawingActions.updateTakeoffByScaleChange),
+        map((action) =>
+          this.broadcastService.publish(
+            SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffByScaleChange({
+              scale: action.scale,
+              drawingId: action.drawingId,
+              scaleMultiplier: action.scaleMultiplier,
+            })
+          )
+        )
+      ),
+    { dispatch: false }
+  );
 }
