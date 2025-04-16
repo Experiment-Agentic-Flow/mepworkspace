@@ -21,7 +21,7 @@ import { Message, MultiWindowService } from 'ngx-multi-window';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
-import { Pass } from '@hcworkspace/ecui/shared/estimates/model';
+import { PassModel } from '@hcworkspace/ecui/shared/estimates/model';
 
 //Note: This component used as template child of existing annotation properties
 @Component({
@@ -65,7 +65,7 @@ export class EcuiTakeoffCalculatorComponent implements OnInit {
   keepAnnotationSelected: boolean;
 
   public itemCalculatorHeaderPrefix = '';
-  public passesByNumber: { [passNumberAsString: string]: Pass };
+  public passesByNumber: { [passNumberAsString: string]: PassModel };
 
   @ViewChild('ecuiAnnotationPropertiesTakeoff') takeoffCalculator: TakeoffCalculatorComponent;
   showAnnotationDetails = false;
