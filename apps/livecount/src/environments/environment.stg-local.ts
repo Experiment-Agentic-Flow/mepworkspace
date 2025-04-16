@@ -51,4 +51,5 @@ export const environment: IEnvironment = {
   viewsURI: 'https://stg-services.trimbleplatform.ninja/drawings/view',
   trimbleConnectEnvironment: 'stage',
   psetsURI: 'https://pset-api.us-east-1.stage.connect.trimble.com/v1/',
+  mantaEmailServiceURI: 'https://stg-services.trimbleplatform.ninja/emails',
 };

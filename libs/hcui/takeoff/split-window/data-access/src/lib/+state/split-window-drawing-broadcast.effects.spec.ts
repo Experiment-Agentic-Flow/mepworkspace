@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import {
+  ActionType,
   AnnotationGroup,
   AnnotationGroupSaveObject,
   CrudOperation,
@@ -175,9 +176,11 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
 
   describe('broadcastUpdateLineItemByChangingAnnotationGroup$', () => {
     it('should publish SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup action when SplitWindowDrawingActions.updateLineItemByChangingAnnotationGroup action has been dispatched', () => {
+      const actionType = ActionType.addToRun;
       const action = SplitWindowDrawingActions.updateLineItemByChangingAnnotationGroup({
         itemIds: [],
         annotationDetails: { annotationGroup: null, countedCount: 10, countedLength: 0 },
+        actionType: actionType,
       });
 
       actions$ = hot('-a', { a: action });
@@ -188,6 +191,7 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
           SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup({
             itemIds: [],
             annotationDetails: { annotationGroup: null, countedCount: 10, countedLength: 0 },
+            actionType: actionType,
           })
         );
       });

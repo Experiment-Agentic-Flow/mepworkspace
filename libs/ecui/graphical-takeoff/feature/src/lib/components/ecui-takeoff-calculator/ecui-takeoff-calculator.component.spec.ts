@@ -76,7 +76,6 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     stateService = MockService(StateService);
     (stateService.annotationGroupType$ = EMPTY),
       (stateService.selectedAnnotationGroup$ = EMPTY),
-      (stateService.toggleAnnotationDetailsPanel = jasmine.createSpy('toggleAnnotationDetailsPanel')),
       (stateService.clearSelectedAnnotationGroup = jasmine.createSpy('clearSelectedAnnotationGroup')),
       (stateService.linkAnnotationGroup = jasmine.createSpy('linkAnnotationGroup'));
     stateService.unlinkTakeoffs = jasmine.createSpy('unlinkTakeoffs');
@@ -305,7 +304,7 @@ describe('EcuiTakeoffCalculatorComponent', () => {
     component.estimateAddItemPopup = undefined;
 
     component.showAddItemPopup();
-    component.hideAddItemPopup({takeoffItems: []}, false);
+    component.hideAddItemPopup({ takeoffItems: [] }, false);
 
     component.estimateAddItemPopup = new BsComponentModalComponent();
     component.showAddItemPopup();
@@ -388,7 +387,10 @@ describe('EcuiTakeoffCalculatorComponent', () => {
   });
 
   describe('setInvalidLink', () => {
-    const results = [{value: 0, unit: "each", annotationUnitTypeName: "Count"}, {value: undefined, unit: "each", annotationUnitTypeName: "Count"}]; 
+    const results = [
+      { value: 0, unit: 'each', annotationUnitTypeName: 'Count' },
+      { value: undefined, unit: 'each', annotationUnitTypeName: 'Count' },
+    ];
     results.forEach((result) =>
       it(`should set invalid link status (${result.value}) based on the value`, () => {
         createComponent();

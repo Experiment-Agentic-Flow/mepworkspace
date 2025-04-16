@@ -1,6 +1,9 @@
 import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { ApplicationSettingsApi } from '@hcworkspace/shared/application-settings/api';
+import { Region } from '@hcworkspace/shared/application-settings/model';
 import { AutocountFacade } from '@hcworkspace/shared/estimating/autocount/data-access';
 import {
   AutocountContext,
@@ -11,26 +14,43 @@ import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
+import { Subject } from '@microsoft/signalr';
 import { TranslocoDirective, TranslocoTestingModule } from '@ngneat/transloco';
+import { Guid } from 'guid-typescript';
 import { MockDirective, MockService } from 'ng-mocks';
+import { of } from 'rxjs';
 import { AutocountImageService } from '../../application-services/autocount-image.service';
+import { SymbolRequest, SymbolRequestService } from '../../application-services/symbol-request.service';
 import { AiSymbolRequestComponent } from './ai-symbol-request.component';
 
 describe('AiSymbolRequestComponent', () => {
   let component: AiSymbolRequestComponent;
   let fixture: ComponentFixture<AiSymbolRequestComponent>;
+  let applicationSettingsApi: ApplicationSettingsApi;
   let autocountFacade: AutocountFacade;
   let autocountImageService: AutocountImageService;
   let drawingsApi: DrawingsApi;
   let estimatesApi: EstimatesApi;
+  let authenticateApi: AuthenticateApi;
+  let symbolRequestService: SymbolRequestService;
+  let mepToastService: MepToastService;
 
   beforeEach(async () => {
+    applicationSettingsApi = MockService(ApplicationSettingsApi, {
+      region: signal('US' as Region),
+    });
+
     autocountFacade = MockService(AutocountFacade, {
       activeContext: signal({
         type: AutocountContextType.None,
       } as AutocountContext),
     });
     spyOnAllFunctions(autocountFacade);
+
+    authenticateApi = MockService(AuthenticateApi, {
+      userEmail: signal('user@email.com'),
+    });
 
     autocountImageService = MockService(AutocountImageService, {
       getCroppedImageDataURLs: jest.fn().mockResolvedValue(['image-data-url.png']),
@@ -41,11 +61,30 @@ describe('AiSymbolRequestComponent', () => {
         pngPath: 'test.png',
         rotation: 0,
       } as Drawing),
+
+      allActiveDrawings: signal<Drawing[]>([
+        {
+          pngPath: 'test1.png',
+          rotation: 0,
+        } as Drawing,
+      ]),
     });
 
     estimatesApi = MockService(EstimatesApi, {
       selectedEstimateIndustry: signal<DiscriminatorIndustry>(DiscriminatorIndustry.ICT),
+      selectedEstimateId: signal('selected-estimateId'),
     });
+
+    mepToastService = MockService(MepToastService, {
+      success: jest.fn().mockName('MepToastService.success').mockImplementation(),
+      error: jest.fn().mockName('MepToastService.error').mockImplementation(),
+    });
+
+    symbolRequestService = MockService(SymbolRequestService, {
+      sendSymbolRequestEmail: jest.fn().mockName('SymbolRequestService.sendSymbolRequestEmail').mockReturnValue(of({})),
+    });
+
+    jest.spyOn(Guid, 'create').mockReturnValue('abcd1234' as unknown as Guid);
 
     await TestBed.configureTestingModule({
       imports: [
@@ -59,10 +98,14 @@ describe('AiSymbolRequestComponent', () => {
         MockDirective(TranslocoDirective),
       ],
       providers: [
+        { provide: ApplicationSettingsApi, useValue: applicationSettingsApi },
+        { provide: AuthenticateApi, useValue: authenticateApi },
         { provide: AutocountFacade, useValue: autocountFacade },
         { provide: AutocountImageService, useValue: autocountImageService },
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: EstimatesApi, useValue: estimatesApi },
+        { provide: MepToastService, useValue: mepToastService },
+        { provide: SymbolRequestService, useValue: symbolRequestService },
       ],
     })
       .overrideComponent(AiSymbolRequestComponent, { set: { imports: [], schemas: [CUSTOM_ELEMENTS_SCHEMA] } })
@@ -98,8 +141,8 @@ describe('AiSymbolRequestComponent', () => {
       const area: PatternSearchArea = {
         patternHeight: 100,
         patternWidth: 100,
-        patternX: 0,
-        patternY: 0,
+        patternX: 12.34,
+        patternY: 56.78,
       };
       autocountFacade.activeContext = signal({
         type: AutocountContextType.DefiningAISymbolRequest,
@@ -350,7 +393,7 @@ describe('AiSymbolRequestComponent', () => {
     it('should reset the imgDataURL', () => {
       const component = createComponent();
       component.aiSymbolRequestForm.setValue({
-        category: 'category',
+        category: { label: 'category', name: 'category' },
         description: 'description',
       });
 
@@ -361,18 +404,123 @@ describe('AiSymbolRequestComponent', () => {
       expect(autocountFacade.closeContext).toHaveBeenCalledExactlyOnceWith();
     });
 
-    it('should reset the form if is valid', () => {
-      const component = createComponent();
-      component.aiSymbolRequestForm.setValue({
-        category: 'category',
-        description: 'description',
+    describe('when the form is valid', () => {
+      it('should reset the form ', () => {
+        const component = createComponent();
+
+        component.aiSymbolRequestForm.setValue({
+          category: { label: 'category', name: 'category' },
+          description: 'description',
+        });
+
+        jest.spyOn(component.aiSymbolRequestForm, 'reset').mockImplementation();
+
+        component.submit();
+
+        expect(component.aiSymbolRequestForm.reset).toHaveBeenCalledExactlyOnceWith();
       });
 
-      jest.spyOn(component.aiSymbolRequestForm, 'reset').mockImplementation();
+      it('should send the symbol request email', async () => {
+        const area: PatternSearchArea = {
+          patternHeight: 100,
+          patternWidth: 100,
+          patternX: 12.34,
+          patternY: 56.78,
+        };
+        autocountFacade.activeContext = signal({
+          type: AutocountContextType.DefiningAISymbolRequest,
+          area,
+        } as AutocountContext);
 
-      component.submit();
+        const component = createComponent();
 
-      expect(component.aiSymbolRequestForm.reset).toHaveBeenCalledExactlyOnceWith();
+        await fixture.whenStable();
+
+        component.aiSymbolRequestForm.setValue({
+          category: { label: 'category', name: 'category' },
+          description: 'description',
+        });
+
+        component.submit();
+
+        const expectSymbolRequest: SymbolRequest = {
+          uniqueId: 'abcd1234',
+          category: 'category',
+          description: 'description',
+          imageDataUrl: 'image-data-url.png',
+          imageCenterX: 12.34,
+          imageCenterY: 56.78,
+          drawingPath: 'test.png',
+          otherDrawingPaths: ['test1.png'],
+          userEmail: 'user@email.com',
+          userRegion: 'US',
+          jobId: 'selected-estimateId',
+        };
+
+        expect(symbolRequestService.sendSymbolRequestEmail).toHaveBeenCalledExactlyOnceWith(expectSymbolRequest);
+      });
+
+      it('should display success toaster message when the email is sent successfully', () => {
+        const area: PatternSearchArea = {
+          patternHeight: 100,
+          patternWidth: 100,
+          patternX: 12.34,
+          patternY: 56.78,
+        };
+        autocountFacade.activeContext = signal({
+          type: AutocountContextType.DefiningAISymbolRequest,
+          area,
+        } as AutocountContext);
+
+        const component = createComponent();
+
+        component.aiSymbolRequestForm.setValue({
+          category: { label: 'category', name: 'category' },
+          description: 'description',
+        });
+
+        const sendSymbolRequestEmailSubject = new Subject<void>();
+        symbolRequestService.sendSymbolRequestEmail = jest.fn().mockReturnValue(sendSymbolRequestEmailSubject);
+
+        component.submit();
+
+        sendSymbolRequestEmailSubject.next();
+
+        expect(mepToastService.success).toHaveBeenCalledExactlyOnceWith(
+          'autoCount.aiSymbolRequest.symbolSubmissionSuccess'
+        );
+      });
+
+      it('should display error toaster message when the email fails to send', () => {
+        const area: PatternSearchArea = {
+          patternHeight: 100,
+          patternWidth: 100,
+          patternX: 12.34,
+          patternY: 56.78,
+        };
+        autocountFacade.activeContext = signal({
+          type: AutocountContextType.DefiningAISymbolRequest,
+          area,
+        } as AutocountContext);
+
+        const component = createComponent();
+
+        component.aiSymbolRequestForm.setValue({
+          category: { label: 'category', name: 'category' },
+          description: 'description',
+        });
+
+        const sendSymbolRequestEmailSubject = new Subject<void>();
+        symbolRequestService.sendSymbolRequestEmail = jest.fn().mockReturnValue(sendSymbolRequestEmailSubject);
+
+        component.submit();
+
+        sendSymbolRequestEmailSubject.error('error');
+
+        expect(mepToastService.error).toHaveBeenCalledExactlyOnceWith(
+          'autoCount.aiSymbolRequest.symbolSubmissionFailed'
+        );
+      });
     });
   });
 });
