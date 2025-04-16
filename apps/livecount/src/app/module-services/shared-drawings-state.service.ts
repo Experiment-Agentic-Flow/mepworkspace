@@ -6,14 +6,9 @@ import { LivecountConnectLicenseService } from './livecount-connect-license.serv
 
 @Injectable({ providedIn: 'root' })
 export class SharedDrawingsStateService extends StateService {
-  enableTrimbleConnectProjects$: Observable<boolean>;
-  documentManagerRouteLink = `/${ROUTE_PATHS.ATTACHMENTS}`;
 
-  constructor(
-    private livecountConnectLicenseService: LivecountConnectLicenseService
-  ) {
+  constructor() {
     super();
-    this.enableTrimbleConnectProjects$ = this.livecountConnectLicenseService.enableTrimbleConnectProjects$;
   }
 
   updateEstimateItemsScale(_drawingId: string, _scaleMultiplierRatio: number) {
