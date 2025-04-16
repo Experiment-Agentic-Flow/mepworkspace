@@ -23,28 +23,32 @@
   #annotation-content {
     color: $col_black;
 
-    .annotation-details {
-      margin: 9px 16px;
-      font-size: 14px;
-      line-height: normal;
+    display: flex;
+    gap: 4px;
+    flex-direction: column;
+    margin: 0 16px;
 
-      label:not(.theme-input-label) {
-        margin-bottom: 0;
-        font-weight: 700;
-      }
+    .theme-input,
+    ng-select {
+      margin-bottom: 8px;
+    }
 
-      .annotation-detail-value {
-        padding-left: 5px;
-      }
+    label:not(.theme-input-label) {
+      margin-bottom: 0;
+      font-weight: 700;
+    }
 
-      ul {
-        margin-block-start: $spacing-01;
-        padding-inline-start: $spacing-04;
-      }
+    .annotation-detail-value {
+      padding-left: 5px;
+    }
+
+    ul {
+      margin-block-start: $spacing-01;
+      padding-inline-start: $spacing-04;
     }
 
     .annotation-type {
-      margin: 9px 0 9px 16px;
+      margin: 8px 0;
       font-size: 14px;
       line-height: 21px;
     }
@@ -91,25 +95,18 @@
       }
     }
   }
-
-  #updatNoteForm {
-    min-width: 264px;
-    .form-group {
-      margin: 16px;
-    }
-  }
 }
 
-#updateWorkspaceForm {
+form {
   min-width: 264px;
+}
 
-  .item-required-mark {
-    color: $col_red;
-  }
+.item-required-mark {
+  color: $col_red;
+}
 
-  .form-group {
-    margin: 16px;
-  }
+.form-group {
+  margin: 4px 0;
 }
 
 #annotation-description-textbox {

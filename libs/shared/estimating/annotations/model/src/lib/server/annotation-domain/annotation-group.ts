@@ -1,7 +1,7 @@
 import { Annotation } from './annotation';
 
 /**
- * @remarks See server side definition of AnnotationGroup as AnnotationDomain here: https://bitbucket.trimble.tools/projects/MP/repos/annotationservice/browse/src/AnnotationService/Models/Annotation/AnnotationDomain.cs
+ * @remarks See server side definition of AnnotationGroup as AnnotationGroupView here: https://bitbucket.trimble.tools/projects/MP/repos/annotationservice/browse/src/AnnotationService/Models/Annotation/AnnotationGroupView.cs
  */
 export type AnnotationGroup<TAnnotation extends Annotation = Annotation> = {
   id: string;

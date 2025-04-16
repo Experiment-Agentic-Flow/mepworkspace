@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, Annotation, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Store, StoreModule } from '@ngrx/store';
 import { provideMockStore } from '@ngrx/store/testing';
@@ -138,11 +138,14 @@ describe('ItemManagerFacade', () => {
         ],
       };
 
-      subject.updateTakeoff(updateTakeoffInformation);
+      const actionType = ActionType.addToRun;
+
+      subject.updateTakeoff(updateTakeoffInformation, actionType);
 
       expect(dispatchSpy.mock.calls[0][0]).toEqual(
         GraphicalTakeoffActions.updateTakeoff({
           updateTakeoffInformation,
+          actionType
         })
       );
     });
