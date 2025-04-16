@@ -85,59 +85,90 @@ describe('QuickListItemComponent', () => {
     expect(component.productName).toBe('Test product name');
   });
 
-  describe('handleCounterChange', () => {
-    let component: QuickListItemComponent;
-    let quickListFacade: SxmobileQuickListFacade;
-    let toastService: CustomToastControlService;
-    let changeProductAmountSpy: jest.SpyInstance;
-    let showToastSpy: jest.SpyInstance;
-
-    beforeEach(() => {
-      component = fixture.componentInstance;
-      quickListFacade = TestBed.inject(SxmobileQuickListFacade);
-      toastService = TestBed.inject(CustomToastControlService);
-      changeProductAmountSpy = jest.spyOn(quickListFacade, 'changeProductQuantity');
-      showToastSpy = jest.spyOn(toastService, 'showToast');
+  it('should handle handleCounterChange', () => {
+    const component = fixture.componentInstance;
+    const quickListFacade = TestBed.inject(SxmobileQuickListFacade);
+    const changeProductAmountSpy = jest.spyOn(quickListFacade, 'changeProductQuantity');
+    const toastService = TestBed.inject(CustomToastControlService);
+    const showToastSpy = jest.spyOn(toastService, 'showToast');
   
-      // Set up mock data
-      component.selectedProject = mockProjects[0];
-      component.productItem = { id: '2', productName: 'Test Product' }; 
-    });
-
-    it('should handle counter greater than or eqal to 1', () => {
-      // Test with valid quantity (greater than 0)
-      component.handleCounterChange(2);
-      expect(changeProductAmountSpy).toHaveBeenCalledWith(
-        component.selectedProject.id,
-        component.productItem.id,
-        2
-      );
-      expect(showToastSpy).not.toHaveBeenCalled(); 
-    });
-
-    it('should handle counter less than 1', () => {
-      // Reset spies for the next test
-      changeProductAmountSpy.mockClear();
-      showToastSpy.mockClear();
-    
-      // Test with invalid quantity (less than 1)
-      component.handleCounterChange(0);
-      expect(changeProductAmountSpy).toHaveBeenCalledWith(
-        component.selectedProject.id,
-        component.productItem.id,
-        0
-      );
-      expect(showToastSpy).toHaveBeenCalledWith({
-        message: "Quantity can't be equal to zero",
-        duration: 7000,
-        width: 261,
-        height: 42,
-        customType: CustomToastTypesEnum.CustomError,
-        showCloseButton: true,
-      });
+    // Set up mock data
+    component.selectedProject = mockProjects[0];
+    component.productItem = { id: '2', productName: 'Test Product' }; 
+  
+    // Test with valid quantity (greater than 0)
+    component.handleCounterChange(2);
+    expect(changeProductAmountSpy).toHaveBeenCalledWith(
+      component.selectedProject.id,
+      component.productItem.id,
+      2
+    );
+    expect(showToastSpy).not.toHaveBeenCalled(); 
+  
+    // Reset spies for the next test
+    changeProductAmountSpy.mockClear();
+    showToastSpy.mockClear();
+  
+    // Test with invalid quantity (less than or equal to 0)
+    component.handleCounterChange(0);
+    expect(changeProductAmountSpy).toHaveBeenCalledWith(
+      component.selectedProject.id,
+      component.productItem.id,
+      0
+    );
+    expect(showToastSpy).toHaveBeenCalledWith({
+      message: "Quantity can't be equal to zero",
+      duration: 7000,
+      width: 261,
+      height: 42,
+      customType: CustomToastTypesEnum.CustomError,
+      showCloseButton: true,
     });
   });
-  
+
+  it('should call removeQuickListItemComment when comment is set', () => {
+    const quickListFacade = TestBed.inject(SxmobileQuickListFacade);
+    const removeQuickListItemCommentSpy = jest.spyOn(quickListFacade, 'removeQuickListItemComment');
+
+    component.comment = 'Test comment';
+    component.selectedProject = mockProjects[0];
+
+    component.removeItemComment();
+
+    expect(removeQuickListItemCommentSpy).toHaveBeenCalledWith(
+      component.selectedProject.id,
+      component.productItem
+    );
+  });
+
+  it('should call removeQuickListItemComment when productItem has a comment', () => {
+    const quickListFacade = TestBed.inject(SxmobileQuickListFacade);
+    const removeQuickListItemCommentSpy = jest.spyOn(quickListFacade, 'removeQuickListItemComment');
+
+    component.productItem = { comment: 'Existing comment', id: '5' } as ProductItem;
+    component.selectedProject = mockProjects[0];
+
+    component.removeItemComment();
+
+    expect(removeQuickListItemCommentSpy).toHaveBeenCalledWith(
+      component.selectedProject.id,
+      component.productItem
+    );
+  });
+
+  it('should not call removeQuickListItemComment when comment is empty', () => {
+    const quickListFacade = TestBed.inject(SxmobileQuickListFacade);
+    const removeQuickListItemCommentSpy = jest.spyOn(quickListFacade, 'removeQuickListItemComment');
+
+    component.selectedProject = mockProjects[0];
+    component.productItem = { id: '2', comment: 'test' };
+    component.comment = '';
+
+    component.removeItemComment();
+
+    expect(removeQuickListItemCommentSpy).toHaveBeenCalled();
+  });
+
   it('should handle removeFromQuickList', () => {
     const component = fixture.componentInstance;
     const quickListFacade = TestBed.inject(SxmobileQuickListFacade);

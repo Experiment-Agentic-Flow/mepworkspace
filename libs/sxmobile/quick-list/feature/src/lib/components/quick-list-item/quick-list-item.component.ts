@@ -84,6 +84,12 @@ export class QuickListItemComponent implements AfterViewChecked, OnDestroy {
     this.quickListFacade.changeProductQuantity(this.selectedProject?.id, this.productItem.id, quantity);
   }
 
+  removeItemComment() {
+    if (this.comment?.length || this.productItem?.comment?.length) {
+      this.quickListFacade.removeQuickListItemComment(this.selectedProject?.id, this.productItem);
+    }
+  }
+
   removeFromQuickList() {
     this.quickListFacade.removeFromQuickList(this.selectedProject?.id, this.productItem.id);
 
