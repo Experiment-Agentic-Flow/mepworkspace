@@ -8,15 +8,15 @@ The shared graphical takeoff (SGTO) libraries offer a graphical takeoff solution
 
 _See public videos: [LiveCount: Multi Page Runs for Length Measurements](https://www.youtube.com/watch?v=9eruSWRjwuA) and [LiveCount: Multi Page Runs for Count Annotations](https://www.youtube.com/watch?v=4yYqMkan0Rc)_
 
-Length and manual count [measurements (runs)](#measurement-run) can span across more than one drawing (page). Multi-page measurements are made up of multiple annotation groups, one per continuation (essentially one per drawing $^{1}$).
+Length and manual count [measurements (runs)](#measurement-run) can span across more than one drawing (page). Multi-page measurements are made up of multiple [annotation groups](#annotation), one per drawing $^{1}$.
 
-Annotation groups that are part of a multi-page run have a value set for `multiPageId` (same value across groups in the run).
+Annotation groups that are part of a multi-page run have an additional property, `multiPageId`, that has the same value across the groups in the run.
 
-- `multiPageId` value is used as the [Measurement](../measurements/model/src/server/measurement.ts) `id` value (if not multi-page, the measurement id is simply the annotation group id).
+- for a multi-page run, the `multiPageId` value is used as the [Measurement](../measurements/model/src/server/measurement.ts) `id` value (otherwise, the measurement id is simply the annotation group id).
 
-A _continuation point_ is a point that links to the next or pervious drawing of that measurement.
+A _continuation point_ is a point that links to the next or pervious annotation group and drawing of that measurement.
 
-- Annotations that represent continuation points ([LengthTakeoffCircleAnnotation](../annotations/model/src/lib/server/annotation-domain/annotations/length-takeoff-annotation.ts) or [ManualCountTakeoffAnnotation](../annotations/model/src/lib/server/annotation-domain/annotations/manual-count-takeoff-annotation.ts)) have a value set for `multiDrawingLink`. A [MultiDrawingLink](../annotations/model/src/lib/server/annotation-domain/annotations/common-annotation-props.ts) includes a cache of information related to the other groups in the run (group ids, drawing ids $^{2}$ and quantities). The annotation service calculates and updates this cache for all groups in a run whenever one of the groups is updated.
+- Annotations that represent continuation points ([LengthTakeoffCircleAnnotation](../annotations/model/src/lib/server/annotation-domain/annotations/length-takeoff-annotation.ts) or [ManualCountTakeoffAnnotation](../annotations/model/src/lib/server/annotation-domain/annotations/manual-count-takeoff-annotation.ts)) have an additional property, `multiDrawingLink`. A [MultiDrawingLink](../annotations/model/src/lib/server/annotation-domain/annotations/common-annotation-props.ts) includes a cache of information related to the other groups in the run (group ids, drawing ids $^{2}$ and quantities). Using this cache, the total quantities of the measurement can be calculated from a single group. The annotation service calculates and updates this cache for all groups in a run whenever one of the groups is updated.
 
 #### Example
 
@@ -184,6 +184,149 @@ $^{1}$ _Multi-page runs can continue back to a drawing that already has a group 
 
 $^{2}$
 _In the model [MultiDrawingLink](../annotations/model/src/lib/server/annotation-domain/annotations/common-annotation-props.ts) drawing ids are referred to as revision ids (naming carried over from old LiveCount implementation)._
+
+### Adders and elevations
+
+_See public videos: [LiveCount: Adders](https://www.youtube.com/watch?v=zP8xZerxUB8) and [LiveCount: Elevations](https://www.youtube.com/watch?v=1o3P-C0wApI)_
+
+Adders and elevations represent two different ways to measure _vertical length_ with length takeoff measurements.
+
+SGTO libs are designed to solve measurements on two dimensional floor plans. As such, unlike other lengths, adders and elevation are specified by the user as absolute values, instead of being calculated based on a drawing's scale.
+
+#### Adders
+
+An adder represents a straight vertical branch from a point. This creates a sort of T-shaped "junction".
+
+Adder values are stored in the `adder` property of [LengthTakeoffCircleAnnotation](../annotations/model/src/lib/server/annotation-domain/annotations/length-takeoff-annotation.ts)s.
+
+When calculating the total length of a measurement with adders, the adder values of all the points are just added on top of the scaled (horizontal) lengths.
+
+##### Example
+
+```
+Top view:
+
+ adder=5      adder=15
+    v             v
+O---O------O------O---O
+  5    10    10     5
+
+
+Side view:
+
+O---O------O------O---O
+  5 |             |
+               15 |
+                  |
+
+Total length
+  = 45
+  = horizontal length + vertical length
+  = (5 + 10 + 10 + 5) + (5 + 15)
+```
+
+<details>
+
+```json
+// annotation group
+{
+  "id": "example-annotation-group-id",
+  "annotations": [
+    { "type": "circle", "adder": 0, /*...*/ },
+    { "type": "line", "length": 5, /*...*/ },
+    { "type": "circle", "adder": 0, /*...*/ },
+    { "type": "line", "length": 10, /*...*/ },
+    { "type": "circle", "adder": 0, /*...*/ },
+    { "type": "line", "length": 10, /*...*/ },
+    { "type": "circle", "adder": 15, /*...*/ },
+    { "type": "line", "length": 5, /*...*/ },
+    { "type": "circle", "adder": 0, /*...*/ },
+  ],
+  // ...
+}
+
+// measurement
+{
+  "id": "example-annotation-group-id",
+  "count": 5,
+  "length": 45,
+  "area": 0,
+  // ...
+}
+```
+
+</details>
+
+#### Elevation
+
+An elevation represents the height of a point and its next associated segment. This creates a sort of L-shaped "junction".
+
+Elevation values are stored in the `elevation` property of [LengthTakeoffCircleAnnotation](../annotations/model/src/lib/server/annotation-domain/annotations/length-takeoff-annotation.ts)s and [LengthTakeoffLineAnnotation](../annotations/model/src/lib/server/annotation-domain/annotations/length-takeoff-annotation.ts)s.
+
+When calculating the total length of a measurement with elevations, the added length of an elevation is always calculated relative to the previous point in the run (essentially it's the height differences that are being measured).
+
+Additionally, unlike with adders, for every elevation change contributes one additional count to the total count.
+
+##### Example
+
+```
+Top view:
+
+elevation=5  elevation=-5
+    v             v
+O---X------O------x---O
+  5    10    10     5
+
+
+Side view:
+
+    O------O------O       h: 5
+  5 |             |
+O---O          10 |       h: 0
+                  |
+                  O---O   h: -5
+
+Total length
+  = 40
+  = horizontal length + vertical length
+  = (5 + 10 + 10 + 5) + |0-5| + |5-(-5)|
+  = (5 + 10 + 10 + 5) + (5 + 10)
+
+Total count
+  = 7 = 5 placed points + 2 elevation changes
+```
+
+<details>
+
+```json
+// annotation group
+{
+  "id": "example-annotation-group-id",
+  "annotations": [
+    { "type": "circle", "elevation":  0, /*...*/ },
+    { "type": "line",   "elevation":  0, "length":  5, /*...*/ },
+    { "type": "circle", "elevation":  5, /*...*/ },
+    { "type": "line",   "elevation":  5, "length": 10, /*...*/ },
+    { "type": "circle", "elevation":  5, /*...*/ },
+    { "type": "line",   "elevation":  5, "length": 10, /*...*/ },
+    { "type": "circle", "elevation": -5, /*...*/ },
+    { "type": "line",   "elevation": -5, "length":  5, /*...*/ },
+    { "type": "circle", "elevation": -5, /*...*/ },
+  ],
+  // ...
+}
+
+// measurement
+{
+  "id": "example-annotation-group-id",
+  "count": 7, // 5 + 2
+  "length": 40, // (5 + 10 + 10 + 5) + |0-5| + |5-(-5)|
+  "area": 0,
+  // ...
+}
+```
+
+</details>
 
 ## Terminology
 
