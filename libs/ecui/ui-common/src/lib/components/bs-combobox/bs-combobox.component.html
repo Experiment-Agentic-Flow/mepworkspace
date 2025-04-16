@@ -10,7 +10,8 @@
                 (focus)="onFocus($event)" (mousewheel)="$event.stopPropagation();" (keydown)="onInputKeyDown($event)">
                 <div class="centerVertical">
                     <!-- Left icon if given -->
-                    <img *ngIf="leftIcon" src="{{'../assets/images/' + leftIcon}}" class="svg-size" [ngClass]="leftIconClass"/>
+                    <img *ngIf="leftIcon && isSvgLeftIcon" src="{{'../assets/images/' + leftIcon}}" class="svg-size" [ngClass]="leftIconClass"/>
+                    <i *ngIf="leftIcon && !isSvgLeftIcon" class="ticons ticons-{{leftIcon}} combo-left-font-icon "></i>
                     <i *ngIf="itemFontIcon && selectedItem?.icon" [ngClass]="'ticons ticons-' + selectedItem.icon"></i>
 
                     <!-- Text -->
