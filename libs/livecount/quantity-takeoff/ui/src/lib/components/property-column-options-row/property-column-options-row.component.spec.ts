@@ -1,7 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { DxListComponent} from 'devextreme-angular';
-import { MockComponent } from 'ng-mocks';
 import { PropertyColumnOptionsRowComponent } from './property-column-options-row.component';
 
 describe('PropertyColumnOptionsRowComponent', () => {

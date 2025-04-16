@@ -9,7 +9,7 @@ import { FileProcessingStatus, ProcessedStatusCode, ProjectResponse } from '@hcw
 import { Estimate } from '@hcworkspace/shared/estimating/estimates/model';
 import { MepInfographicCompactComponent } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { DxPopupComponent, DxPopupModule, DxScrollViewComponent } from 'devextreme-angular';
+import { DxPopupComponent, DxScrollViewComponent } from 'devextreme-angular';
 import { FOLDER_TYPE, FILE_TYPE, ConnectFileOrFolderItem, FileOrFolderSelectionDisabledInfo } from '@hcworkspace/shared/estimating/drawings/model';
 import { map, switchMap, take } from 'rxjs/operators';
 import { FSObject } from 'trimble-connect-sdk';
