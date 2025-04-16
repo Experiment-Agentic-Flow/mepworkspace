@@ -768,8 +768,10 @@ describe('ManageExtendedWbsComponent', () => {
 
   test.each([
     ['Level 1', false],
+    ['level 1', false],
     ['Level 2', true],
     ['Level 3', false],
+    ['level 3', false],
   ])('validateExistingWbs() should validate if the node name is unique', (nodeName, expectedResult) => {
     const forestId = '99834';
     const treeId = '5665';

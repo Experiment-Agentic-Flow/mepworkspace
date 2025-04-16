@@ -1,3 +1,4 @@
+import { CommonModule } from '@angular/common';
 import {
   CUSTOM_ELEMENTS_SCHEMA,
   Component,
@@ -9,22 +10,21 @@ import {
   Output,
   SimpleChanges,
 } from '@angular/core';
-import { TypicalWbsGridConfig } from './configuration/work-breakdown-quantity-grid-config';
-import { WorkBreakdownQuantityGridColumnDefinition } from './configuration/work-breakdown-quantity-grid-column-definition';
+import { FormsModule } from '@angular/forms';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
+import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
+import { WbsTagForTypical } from '@hcworkspace/hcui/typicals/model';
+import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
+import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
 import { MEPGridOptions, SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
-import { CommonModule } from '@angular/common';
+import { NgSelectModule } from '@ng-select/ng-select';
+import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule, TranslocoService } from '@ngneat/transloco';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
-import { HcuiWbsApi } from '@hcworkspace/hcui/wbs/api';
 import { lastValueFrom, map, take } from 'rxjs';
-import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
-import { TRANSLOCO_SCOPE, TranslocoDirective, TranslocoModule, TranslocoService } from '@ngneat/transloco';
-import { HcuiSharedLegacyUiModule } from '@hcworkspace/hcui/shared/ui';
-import { NgSelectModule } from '@ng-select/ng-select';
 import { featureScopeFactory } from '../transloco.scope';
-import { WbsTagForTypical } from '@hcworkspace/hcui/typicals/model';
-import { WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
-import { FormsModule } from '@angular/forms';
+import { WorkBreakdownQuantityGridColumnDefinition } from './configuration/work-breakdown-quantity-grid-column-definition';
+import { TypicalWbsGridConfig } from './configuration/work-breakdown-quantity-grid-config';
 
 @Component({
   selector: 'mep-work-breakdown-quantity-grid',
@@ -119,27 +119,30 @@ export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges, On
   }
 
   private updateDataSource() {
-    this.getTagsList(this.selectedCategoryId);
-    if (this.gridOptions) {
-      this.gridOptions.dataSource = new DataSource({
-        store: new ArrayStore({
-          key: 'id',
-          data: this.tagsList,
-        }),
-      });
+    this.getTagsList(this.selectedCategoryId).then((tags) => {
+      this.tagsList = tags;
+      
+      if (this.gridOptions) {
+        this.gridOptions.dataSource = new DataSource({
+          store: new ArrayStore({
+            key: 'id',
+            data: this.tagsList,
+          }),
+        });
 
-      this.gridOptions.editing.mode = 'cell';
-      this.gridOptions.repaintChangesOnly = true;
-      this.gridOptions.scrolling.showScrollbar = 'onHover';
-      this.gridOptions.scrolling.rowRenderingMode = 'virtual';
-      this.gridOptions.scrolling.mode = 'virtual';
-      this.gridOptions.onSaved = (event) => this.onSaved(event);
-      this.gridOptions.onEditorPreparing = this.onEditorPreparing.bind(this);
-    }
+        this.gridOptions.editing.mode = 'cell';
+        this.gridOptions.repaintChangesOnly = true;
+        this.gridOptions.scrolling.showScrollbar = 'onHover';
+        this.gridOptions.scrolling.rowRenderingMode = 'virtual';
+        this.gridOptions.scrolling.mode = 'virtual';
+        this.gridOptions.onSaved = (event) => this.onSaved(event);
+        this.gridOptions.onEditorPreparing = this.onEditorPreparing.bind(this);
+      }
+    });
   }
 
   private getTagsList(categoryId) {
-    lastValueFrom(
+    return lastValueFrom(
       this.hcuiWbsApi.allWbsNodesList$.pipe(
         take(1),
         map((nodes) => nodes.filter((node) => node.treeId === categoryId)),
@@ -169,7 +172,7 @@ export class WorkBreakdownQuantityGridComponent implements OnInit, OnChanges, On
             filteredTags = tags.filter((tag) => !tag.deleted);
           }
 
-          this.tagsList = filteredTags;
+          return filteredTags;
         })
       )
     );

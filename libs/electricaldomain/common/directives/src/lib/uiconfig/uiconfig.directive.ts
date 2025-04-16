@@ -2,8 +2,8 @@ import { Directive, Inject, Input, OnDestroy, OnInit, Optional, TemplateRef, Vie
 import { UiConfigReaderService } from '../services/uiconfigreader.services';
 import { Observable, of, Subscription } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
-import { customerConfigRoute, UICONFIG_TOKEN } from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
-import { LoadedUiConfig, ProviderUiConfig } from 'libs/electricaldomain/common/data-access/src/lib/common.models';
+import { customerConfigRoute, UICONFIG_TOKEN } from '../../../../data-access/src/lib/common.constants';
+import { LoadedUiConfig, ProviderUiConfig } from '../../../../data-access/src/lib/common.models';
 import { toSignal } from '@angular/core/rxjs-interop';
 
 @Directive({

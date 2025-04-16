@@ -13,7 +13,6 @@ import { KeyboardEventKey } from '@hcworkspace/ecui/ui-common';
 import { ItemDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 
 @Component({
-  // tslint:disable-next-line: component-selector
   selector: 'wbs-row',
   templateUrl: './wbs-row.html',
   styleUrls: ['./wbs-row.css'],
@@ -44,7 +43,7 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
 
   //the selected index of the current dropdown list
   public droplistselectedindex = 0;
-  private focusIsInList = false;
+  focusIsInList = false;
   escKeyPressed = false;
   wbsTypeId: string;
 
@@ -125,7 +124,6 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
   }
 
   // Snackbar stuff
-  // tslint:disable-next-line: no-unnecessary-initializer
   public showSnackbar(message: string, messageType = SnackbarEntryMessageType.Success, actionType = SnackbarEntryActionType.None, data: any = undefined) {
     this.snackbarService.show('wbs-row', messageType, message, actionType, () => {}, data);
   }
@@ -133,7 +131,6 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
   public showSnackbarError(
     message: string,
     actionType = SnackbarEntryActionType.None,
-    // tslint:disable-next-line: no-unnecessary-initializer
     action: ((data) => void) | undefined = undefined, data: any = undefined
   ) {
     this.snackbarService.show(
@@ -148,7 +145,7 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
     );
   }
 
-  onkeydown(e: KeyboardEvent) {
+  onkeydown(e: KeyboardEvent) {  
     const elm = e.target as HTMLDivElement;
     const id = elm.id;
     const wbsTypeId = id.substr(3); //id is 'wbs' + wbstypeid
@@ -163,7 +160,7 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
         return;
       }
     }
-
+  
     if (e.key === KeyboardEventKey.Escape) {
       const input = document.getElementById('wbs' + wbsTypeId) as HTMLInputElement;
       this.escKeyPressed = true;
@@ -201,12 +198,12 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
         updown = true;
         this.focusIsInList = true;
       } else {
-        this.focusIsInList = false;
+       this.focusIsInList = false;
         //elm.focus();
       }
     } else if (key.indexOf('enter') >= 0 || (this.focusIsInList && key === ' ')) {
       e.preventDefault();
-      if (this.droplistselectedindex >= 0 && this.droplistselectedindex < nitems) {
+      if (this.droplistselectedindex >= 0 && this.droplistselectedindex < nitems) {     
         this.focusIsInList = false;
         this.selectWbs(wbsTypeId, this.droplists[level][this.droplistselectedindex]);
         //elm.focus();
@@ -258,6 +255,8 @@ export class WbsRowComponent implements OnChanges, OnInit, OnDestroy {
 
   //when the wbs cell gets focus or click the dropdown button
   initDropDown(evt: MouseEvent, wbsTypeId: string) {
+    // this set focus on dropdown input field and keep the items expanded
+    this.focusIsInList = true;
     const input = document.getElementById('wbs' + wbsTypeId) as HTMLInputElement;
     if (input && !this.escKeyPressed) {
        input.select()

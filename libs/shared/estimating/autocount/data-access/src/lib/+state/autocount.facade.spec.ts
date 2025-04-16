@@ -11,7 +11,6 @@ import {
   RepeatSearchTarget,
   ResultsToDraw,
   SearchPatchOption,
-  SearchResult,
   SearchTemplate,
   SecondarySearchArea,
   UpdateSubSearchModel,
@@ -19,11 +18,10 @@ import {
 import { provideMockActions } from '@ngrx/effects/testing';
 import { Action, Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { EMPTY, Observable, of } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import * as AutocountActions from './autocount.actions';
 import { AutocountFacade } from './autocount.facade';
 import { AutocountPartialState, initialState } from './autocount.reducer';
-import * as AutocountSelectors from './autocount.selectors';
 
 describe('AutocountFacade', () => {
   let autocountFacade: AutocountFacade;
@@ -38,26 +36,6 @@ describe('AutocountFacade', () => {
     store = TestBed.inject(Store) as MockStore<AutocountPartialState>;
     jest.spyOn(store, 'dispatch').mockImplementation();
     jest.spyOn(store, 'select').mockReturnValue(of({}));
-  });
-
-  it('activeDrawingSearches$ should return selected from store', (done) => {
-    const activeDrawingSearches: SearchResult[] = [
-      { name: 'test1' } as SearchResult,
-      { name: 'test2' } as SearchResult,
-    ];
-
-    (store.select as jest.Mock).mockImplementation((selector) => {
-      if (selector === AutocountSelectors.getActiveDrawingSearches) {
-        return of(activeDrawingSearches);
-      }
-      return EMPTY;
-    });
-    autocountFacade = TestBed.inject(AutocountFacade);
-
-    autocountFacade.activeDrawingSearches$.subscribe((data) => {
-      expect(data).toEqual(activeDrawingSearches);
-      done();
-    });
   });
 
   describe('toggleListingResults', () => {

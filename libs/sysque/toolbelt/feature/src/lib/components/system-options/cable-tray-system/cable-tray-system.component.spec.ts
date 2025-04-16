@@ -4,7 +4,7 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { CableTraySystemComponent } from './cable-tray-system.component';
-import { DxButtonModule, DxSelectBoxComponent, DxSelectBoxModule } from 'devextreme-angular';
+import { DxButtonComponent, DxSelectBoxComponent } from 'devextreme-angular';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { GlobalConstants } from '../../../constants/global-constants';
 import {
@@ -14,7 +14,7 @@ import {
 import { of } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { MockModule } from 'ng-mocks';
+import { MockComponent } from 'ng-mocks';
 
 describe('CableTraySystemComponent', () => {
   let component: CableTraySystemComponent;
@@ -33,8 +33,8 @@ describe('CableTraySystemComponent', () => {
   
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [CableTraySystemComponent],
-      imports: [CommonModule, MockModule(DxSelectBoxModule), MockModule(DxButtonModule), FormsModule],
+      declarations: [CableTraySystemComponent, MockComponent(DxSelectBoxComponent), MockComponent(DxButtonComponent)],
+      imports: [CommonModule, FormsModule],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [
         { provide: CABLE_TRAY_SYSTEM_FACADE_TOKEN, useValue: facade },

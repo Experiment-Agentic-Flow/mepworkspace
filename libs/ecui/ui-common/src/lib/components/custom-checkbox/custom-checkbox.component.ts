@@ -4,7 +4,6 @@ import { KeyboardEventKey } from '../common/keyboard';
 // Custom checkbox that works with Edge, which can't render heavy check mark (U+2714)
 // Its hover and focus states should be like those of icon button
 @Component({
-  // tslint:disable-next-line: component-selector
     selector: "custom-checkbox",
     inputs: ["id", "value", "checked", "disabled"],
     outputs: ["onCheckbox"],
@@ -18,7 +17,6 @@ export class CustomCheckBoxComponent {
     @Input() noFocus = false;
     @Input() paddingLeft = '35';
     @Input() marginLeft: string;
-    // tslint:disable-next-line: no-output-on-prefix
     @Output() onFocusEvent = new EventEmitter<void>();
 
     id: string;
@@ -105,7 +103,6 @@ export class CustomCheckBoxComponent {
     private checkboxClicked() {
         this.checked = !this.checked;
         //console.log(`checkboxClicked: ${this.checked}`)
-        // tslint:disable-next-line: deprecation
         this.onCheckbox.next(event);
     }
 

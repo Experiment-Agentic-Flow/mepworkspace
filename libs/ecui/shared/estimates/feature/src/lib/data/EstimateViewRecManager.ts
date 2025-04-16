@@ -37,7 +37,7 @@ import { WbsItem } from './WbsItem';
 import { TranslocoService } from '@ngneat/transloco';
 import { SpreadsheetComponent } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { EstimateInfoComponent } from '../components/estimate/estimate-info/estimate-info.component';
-import { Pass } from "./pass";
+import { Pass } from '@hcworkspace/ecui/shared/estimates/model';
 import { PassesChange, TakeoffCalculatorService, TakeoffCalculatorMessageKey } from "@hcworkspace/ecui/shared/takeoff-calculator/feature";
 
 export class EstimateViewRecManager implements ViewRecManager {
@@ -204,7 +204,6 @@ export class EstimateViewRecManager implements ViewRecManager {
         }
       }
     } else if (dataItem instanceof EstimateItem) {
-      // tslint:disable-next-line: triple-equals
       if (value == undefined) {
         if (dataType === DataType.Number) {
           value = 0;

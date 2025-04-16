@@ -2,7 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
-import { AnnotationGroupType, CircleStyle, DrawingCount } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroupType, CircleStyle, DrawingCount } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationQuantityProcessor, Quantities } from '@hcworkspace/shared/estimating/annotations/util';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { TakeoffInProgress } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
@@ -714,6 +714,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
         notify: true,
         context: null,
         runEnded: true,
+        actionType: ActionType.createGroup
       });
     });
 
@@ -855,6 +856,7 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
           notify: true,
           context: null,
           runEnded: true,
+          actionType: ActionType.createGroup
         });
 
         expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
@@ -1016,6 +1018,71 @@ describe('ManualCountTakeoffAnnotationToolHandler', () => {
         expect(lastCircle.layerId).toEqual('layerId');
         expect(lastCircle.styleId).toEqual('styleId');
         expect(lastCircle.groupType).toEqual(AnnotationGroupType.manualCountTakeoff);
+      });
+
+      it('should not set pending links if last point has a multiDrawingLink defined', () => {
+        const previousDrawingCounts = [
+          {
+            count: 5,
+            drawingName: 'previous-drawingName',
+            groupId: 'previousTestGuid',
+            length: 0,
+            linkPointId: 'previous-circle-id-0',
+            revisionId: 'previous-revisionId',
+            segment: 0,
+          },
+        ];
+
+        const mockRunInfo: MultiPageRunInfo = {
+          isNew: false,
+          revisionId: 'revisionId',
+          drawingName: 'drawingName',
+          linkPointId: 'linkPointId',
+          additionOptions: {
+            layerId: 'layerId',
+            styleId: 'styleId',
+            baseFill: 'baseFill',
+            baseStroke: 'baseStroke',
+            baseVertexStroke: 'baseVertexStroke',
+            strokeWidth: 1,
+            opacity: 1,
+            description: 'description',
+            takeoffId: '',
+          },
+          drawingCounts: previousDrawingCounts,
+          groupId: 'test-group-id',
+          groupType: AnnotationGroupType.manualCountTakeoff,
+          multiPageId: 'test-multi-page-id',
+        };
+
+        jest.spyOn(sharedGraphicalTakeoffFacade, 'multiPageRunInfo').mockImplementation(signal(mockRunInfo));
+        const expectedQuantities = {
+          countedLength: 0,
+          countedCount: 2,
+          countedSegments: 0,
+        } as any;
+        annotationQuantityProcessor.getQuantities = jest.fn().mockReturnValue(expectedQuantities);
+
+        tool.onMouseUp({ e: new MouseEvent('test') });
+
+        tool.endRun({ continueRun: true });
+
+        const runInfo = (sharedGraphicalTakeoffFacade.setMultiPageRunInfo as jest.Mock).mock
+          .lastCall[0] as MultiPageRunInfo;
+
+        expect(runInfo).not.toBeNull();
+        expect(runInfo.drawingCounts.length).toEqual(3);
+
+        expect(dataSerializer.saveObjects).toHaveBeenCalled();
+        const saveObjectsArgs = jest.spyOn(dataSerializer, 'saveObjects').mock.lastCall;
+        const saveObjects = saveObjectsArgs[0];
+
+        const lastCircle = saveObjects[0] as any;
+
+        expect(lastCircle.multiDrawingLink.linkRevisionId).toEqual('revisionId');
+        expect(lastCircle.multiDrawingLink.linkDrawingName).toEqual('drawingName');
+        expect(lastCircle.multiDrawingLink.linkGroupId).toEqual('test-group-id');
+        expect(lastCircle.multiDrawingLink.linkPointId).toEqual('linkPointId');
       });
 
       it('should remember multi page is new if it is not addition or continued', () => {

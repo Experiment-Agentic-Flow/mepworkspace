@@ -143,7 +143,7 @@
 <bs-confirm-modal #confirmModal [id]="'bs-confirm'" (okClicked)="confirmOk($event)" (cancelClicked)="confirmCancel()"
   [isBubbleErrorToolTip]="true" [isInputLabel]="confirmWhat === 'duplicate'">
 </bs-confirm-modal>
-<twineworkspace-spinner [loading]="!estimatesLoaded || loadingProjects || duplicatingEstimate"></twineworkspace-spinner>
+<twineworkspace-spinner [loading]="!estimatesLoaded || loadingProjects || duplicatingEstimate || deletingEstimate || navigatingToEstimate || navigatingToCreate"></twineworkspace-spinner>
 
 <twineworkspace-bs-component-modal [id]="'import-modal'" #importModal [style]="importModalStyle">
   <import-estimate #importPopup (close)="closeImportModal($event)">

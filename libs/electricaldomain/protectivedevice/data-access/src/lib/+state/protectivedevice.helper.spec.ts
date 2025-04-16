@@ -7,6 +7,8 @@ describe('updateCurrentStateProtectiveDevice', () => {
         const emptyProtectiveDevice = {} as ProtectiveDevice;
         const initialState: ProtectivedeviceState = {
             loaded: false,
+            error: null,
+            isApplying: false,
             deviceCombinationEntity: {
                 currentState: {
                     ocpd: emptyProtectiveDevice,

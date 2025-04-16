@@ -6,7 +6,7 @@
       (mouseleave)="toggleFilterTooltipVisibility()"
     >
       <button
-        *ngIf="isFilterIconVisible || isResultFilterApplied"
+        *ngIf="(isFilterIconVisible || isResultFilterApplied) && options.resultsFilterIcon.isVisible"
         id="filterSearch"
         type="button"
         class="btn btn-light"

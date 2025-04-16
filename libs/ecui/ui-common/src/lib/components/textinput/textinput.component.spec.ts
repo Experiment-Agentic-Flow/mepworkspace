@@ -338,7 +338,6 @@ describe(TextInputComponent.name, () => {
     float.setInitialValue(5.1);
     float.setValueDirect(5.1);
 
-    // tslint:disable-next-line: no-unused-expression
     float.errorStateChanged;
     float.parseNumberValues('5.123');
     number.parseNumberValues('5');
@@ -405,14 +404,12 @@ describe(TextInputComponent.name, () => {
     text.value = '1.50';
 
     text.logicMode = TextInputLogicMode.FloatingPoint;
-    // tslint:disable-next-line: no-unused-expression
     text.localeChanged();
     expect(text.value).toBe('');
     text.validateBlur();
 
     text.logicMode = TextInputLogicMode.Integer;
     text.value = '1test';
-    // tslint:disable-next-line: no-unused-expression
     text.localeChanged;
 
     text.validateBlur();

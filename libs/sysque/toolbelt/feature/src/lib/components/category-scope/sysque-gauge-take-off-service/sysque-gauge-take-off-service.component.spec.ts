@@ -8,9 +8,9 @@ import { AlertStatus } from '../../../../../../../shared/ui/src/lib/components/a
 import { ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { AngularDraggableModule } from 'angular2-draggable';
-import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
-import { MockModule } from 'ng-mocks';
+import { AngularDraggableDirective } from 'angular2-draggable';
+import { AlertComponent } from '../../../../../../../shared/ui/src/lib/components/alert';
+import { MockComponent, MockDirective } from 'ng-mocks';
 
 describe('SysqueGaugeTakeOffServiceComponent', () => {
   let component: SysqueGaugeTakeOffServiceComponent;
@@ -18,7 +18,8 @@ describe('SysqueGaugeTakeOffServiceComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CommonModule, FormsModule, MockModule(AngularDraggableModule), MockModule(AlertModule)],
+      declarations: [MockDirective(AngularDraggableDirective), MockComponent(AlertComponent)],
+      imports: [CommonModule, FormsModule],
     }).compileComponents();
 
     fixture = TestBed.createComponent(SysqueGaugeTakeOffServiceComponent);

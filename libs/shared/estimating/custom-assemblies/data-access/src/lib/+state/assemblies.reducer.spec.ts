@@ -12,13 +12,10 @@ import {
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesState, initialState as defaultInitialState, reducer } from './assemblies.reducer';
-import { AssemblyCategory } from '../util/assembly-category.enum';
+import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 describe('Assemblies Reducer', () => {
   let initialState: AssembliesState;
-  const mockCategories: ListCategories = {
-    rootIdentifier: 'dummyRootIdentifier',
-  };
 
   beforeEach(() => {
     initialState = {
@@ -34,6 +31,7 @@ describe('Assemblies Reducer', () => {
       assemblies: [],
       assembliesLoaded: false,
       splitterConfigurations: [],
+      showOrderedContent: false,
     };
   });
 
@@ -695,14 +693,12 @@ describe('Assemblies Reducer', () => {
     it('should set isSpinnerVisible to true', () => {
       initialState.isSpinnerVisible = false;
       const state = Object.freeze({ ...initialState });
-      const replaceAssemblyRequest = {
-        description: 'description',
-        listId: 'listId',
-      };
 
       const action = AssembliesActions.moveAssembly({
         assemblyId: '1',
-        moveRequest: replaceAssemblyRequest,
+        lowerBoundId: '2',
+        upperBoundId: '3',
+        destinationListId: '4',
       });
       const newState = reducer(state, action);
 
@@ -713,11 +709,11 @@ describe('Assemblies Reducer', () => {
     });
   });
 
-  describe('moveAssemblySuccess', () => {
+  describe('moveAssemblyToDifferentListSuccess', () => {
     it('should set isSpinnerVisible to false', () => {
       initialState.isSpinnerVisible = true;
       const state = Object.freeze({ ...initialState });
-      const action = AssembliesActions.moveAssemblySuccess({ assemblyId: '11' });
+      const action = AssembliesActions.moveAssemblyToDifferentListSuccess({ assemblyId: '11' });
       const newState = reducer(state, action);
 
       expect(newState.isSpinnerVisible).toBe(false);
@@ -726,7 +722,7 @@ describe('Assemblies Reducer', () => {
     it('should set selectedAssembly to null,', () => {
       initialState.selectedAssembly = { id: '1' } as Assembly;
       const state = Object.freeze({ ...initialState });
-      const action = AssembliesActions.moveAssemblySuccess({ assemblyId: '11' });
+      const action = AssembliesActions.moveAssemblyToDifferentListSuccess({ assemblyId: '11' });
       const newState = reducer(state, action);
 
       expect(newState.selectedAssembly).toBeNull();
@@ -743,7 +739,7 @@ describe('Assemblies Reducer', () => {
       const state = Object.freeze({ ...initialState });
       const expectedAssemblies = [{ id: '2345', description: 'Pipe Assembly' }] as Assembly[];
 
-      const action = AssembliesActions.moveAssemblySuccess({ assemblyId: '11' });
+      const action = AssembliesActions.moveAssemblyToDifferentListSuccess({ assemblyId: '11' });
       const newState = reducer(state, action);
 
       expect(newState.selectedAssembly).toBeNull();
@@ -751,8 +747,22 @@ describe('Assemblies Reducer', () => {
     });
   });
 
+  describe('moveAssemblySuccess', () => {
+    it('should set isSpinnerVisible to false', () => {
+      initialState.isSpinnerVisible = true;
+      const state = Object.freeze({ ...initialState });
+      const action = AssembliesActions.moveAssemblySuccess();
+      const newState = reducer(state, action);
+
+      expect(newState).toEqual({
+        ...state,
+        isSpinnerVisible: false,
+      });
+    });
+  });
+
   describe('moveAssemblyFailure', () => {
-    it('should set isSpinnerVisible to false and selectedAssembly to null', () => {
+    it('should set isSpinnerVisible to false', () => {
       initialState.isSpinnerVisible = true;
       const state = Object.freeze({ ...initialState });
       const action = AssembliesActions.moveAssemblyFailure();
@@ -1055,6 +1065,18 @@ describe('Assemblies Reducer', () => {
         expect(newState).toEqual({
           ...state,
           splitterConfigurations: expanded,
+        });
+      });
+    });
+
+    describe('showOrderedContent', () => {
+      it('should set showOrderedContent to true', () => {
+        const state = Object.freeze({ ...initialState });
+
+        const newState = reducer(state, AssembliesActions.showOrderedContent());
+        expect(newState).toEqual({
+          ...state,
+          showOrderedContent: true,
         });
       });
     });

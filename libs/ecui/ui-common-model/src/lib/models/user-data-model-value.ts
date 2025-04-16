@@ -17,7 +17,6 @@ export interface UserDataModelValue {
   estimates: UserAppSettingsEstimates;
   gridSettings: UserAppSettingsGridSettings;
   labEqDbTables: UserAppSettingsLabEqDb;
-  selectedNavMenu: string;
   application: UserAppSettingsApplication;
   reprice: UserAppSettingsReprice;
   chooseWbsItem: UserAppChooseWbsItem;

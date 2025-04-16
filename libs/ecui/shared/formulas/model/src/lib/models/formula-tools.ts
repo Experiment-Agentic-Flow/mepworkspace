@@ -15,7 +15,6 @@ export class FormulaTools {
     static stringClose = "@@]]\"";
 
     static renameVariableInDefinition(variableNames: string[], formulaNames: string[], formulaDefinition: string, fromName: string, toName: string, deleting = false): string {
-        // tslint:disable-next-line: triple-equals
         if (formulaDefinition == undefined)
             formulaDefinition = "";
 

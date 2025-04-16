@@ -65,7 +65,7 @@ export class WbsTagsGridColumnDefinition {
 
   validateUserInputTagAlreadyExists(event) {
     const userInput = event.value;
-    if (this.wbsTagsNames.includes(userInput.trim())) {
+    if (this.wbsTagsNames.some(tag => tag.trim().toLowerCase() === userInput.trim().toLowerCase())) {
       return false;
     }
     return true;

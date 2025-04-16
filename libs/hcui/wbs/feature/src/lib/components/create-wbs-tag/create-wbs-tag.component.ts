@@ -120,9 +120,9 @@ export class CreateWbsTagComponent {
     const wbsTagNamesForCurrentTree = this.wbsFacade
       .wbsNodes()
       .filter((tag) => tag.treeId === this.currentBreakdown?.categoryId)
-      .map((tag) => tag.nodeName);
+      .map((tag) => tag.nodeName.toLowerCase());
 
-    const tagName = control?.value?.trim();
+    const tagName = control?.value?.trim().toLowerCase();
     return wbsTagNamesForCurrentTree.includes(tagName) ? { existingWbs: true } : null;
   }
 }

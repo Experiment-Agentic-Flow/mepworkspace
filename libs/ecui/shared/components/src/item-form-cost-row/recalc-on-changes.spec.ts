@@ -1,12 +1,8 @@
 import { RecalcOnChanges } from './recalc-on-changes';
-// tslint:disable-next-line: nx-enforce-module-boundaries
 import { CostType } from '@hcworkspace/ecui/shared/cost-types/data-access';
-// tslint:disable-next-line: nx-enforce-module-boundaries
 import { AdjustmentMethod, Cost as CostItem  } from '@hcworkspace/ecui/shared/cost-library/data-access';
 //TODO: Import should start with @hcworkspace/ecui/
-// tslint:disable-next-line: nx-enforce-module-boundaries
 import { CostCenter } from '@hcworkspace/ecui/shared/cost-library/data-access';
-// tslint:disable-next-line: nx-enforce-module-boundaries
 import { nameof } from '@hcworkspace/ecui/utils-common';
 
 describe('RecalcOnChanges', () => {

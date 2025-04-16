@@ -3,18 +3,45 @@ import { HcuiMcaaApi } from '@hcworkspace/hcui/mcaa/api';
 import { Estimate, LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../estimates-flags';
-
+import { EstimateToCreate, HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
+import { Observable } from 'rxjs';
+import { EstimateDataService } from '@hcworkspace/shared/estimating/estimates/data-access';
+import { Guid } from 'guid-typescript';
 @Injectable({
   providedIn: 'root',
 })
-export class EstimateDataService {
+export class HcuiEstimateDataService extends EstimateDataService {
   private featureFlagsApi = inject(FeatureFlagsApi);
   private mcaaApi = inject(HcuiMcaaApi);
 
   isValidMcaaToken(estimate: Estimate): boolean {
-    return estimate.laborUnits === LaborUnits.MCAALabor ?
-      (!this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_UKLicense)() &&
-        this.mcaaApi.mcaaAuthDetails().mcaaTokenExpired === false) :
-      true;
+    return estimate.laborUnits === LaborUnits.MCAALabor
+      ? !this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_UKLicense)() &&
+          this.mcaaApi.mcaaAuthDetails().mcaaTokenExpired === false
+      : true;
+  }
+
+  copyEstimate(estimateToCreate: EstimateToCreate): Observable<void> {
+    const estimate = estimateToCreate.estimateViewModel;
+    const customerForestId = estimateToCreate.customerForest;
+
+    const request = {
+      transactionId: estimateToCreate.transactionId,
+      isNewProject: estimateToCreate.generateNewProject,
+      correlationId: Guid.create().toString(),
+      templateEstimateId: estimate.id,
+      newEstimate: {
+        name: estimate.name,
+        workBreakdownTreeList: estimate.workBreakdownTreeList,
+        region: estimate.region,
+        industry: estimate.industry,
+      } as HcuiEstimate,
+      customerForestId: customerForestId,
+      options: {
+        withTakeoffs: true,
+      },
+    };
+
+    return this.httpClient.post<void>(`${this.estimateDataURI}/estimateorchestrator/copy`, request);
   }
 }
