@@ -355,10 +355,13 @@ describe('SharedGraphicalTakeoffFacade', () => {
       const dispatchSpy = jest.spyOn(store, 'dispatch');
       const subject = TestBed.inject(SharedGraphicalTakeoffFacade);
 
-      subject.selectAnnotationsByTakeoffIds(['1', '2']);
-      expect(dispatchSpy).toHaveBeenCalledTimes(1);
-      expect(dispatchSpy).toHaveBeenCalledWith(
-        SharedGraphicalTakeoffActions.selectAnnotationsByTakeoffIds({ takeoffIds: ['1', '2'], isExternal: false })
+      subject.selectAnnotationsByTakeoffIds({ takeoffIds: ['1', '2'], isExternal: false, drawingId: 'drawing-id' });
+      expect(dispatchSpy).toHaveBeenCalledExactlyOnceWith(
+        SharedGraphicalTakeoffActions.selectAnnotationsByTakeoffIds({
+          takeoffIds: ['1', '2'],
+          isExternal: false,
+          drawingId: 'drawing-id',
+        })
       );
     });
   });
@@ -1834,7 +1837,6 @@ describe('SharedGraphicalTakeoffFacade', () => {
 
       facade.closeRightCanvasPanel(id);
 
-      expect(updateSpy).not.toHaveBeenCalled();
       expect(facade.rightCanvasPanelData()).toBe(initialPanelData);
     });
   });

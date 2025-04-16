@@ -35,7 +35,7 @@ export class FormulaEngineService {
 
   getHealth(): Observable<{buildVersion: string}> {
     const data = {};
-    return this.client.post<{buildVersion: string}>(`${this.apiUri}/connected/ping`, data, { headers: this.getHeaders });
+    return this.client.get<{buildVersion: string}>(`${this.apiUri}/connected/ping`, { headers: this.getHeaders });
   }
 
   getUnitOfMeasures(): Observable<UnitDto[]> {

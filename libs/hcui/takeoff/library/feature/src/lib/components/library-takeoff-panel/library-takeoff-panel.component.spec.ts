@@ -18,6 +18,7 @@ import { LibraryTakeoffPanelComponent } from './library-takeoff-panel.component'
 import { WbsExtendedSelectionComponent, WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { signal } from '@angular/core';
+import { DevExtremeModule } from 'devextreme-angular';
 
 describe('LibraryTakeoffPanelComponent', () => {
   let featureFlagsApi: FeatureFlagsApi;
@@ -44,8 +45,10 @@ describe('LibraryTakeoffPanelComponent', () => {
           },
         }),
         StoreModule.forRoot({}),
+
       ],
       declarations: [
+        DevExtremeModule,
         LibraryTakeoffPanelComponent,
         MockComponent(TakeoffPanelComponent),
         MockComponent(LibraryTakeoffDetailComponent),

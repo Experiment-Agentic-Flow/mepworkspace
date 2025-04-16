@@ -18,6 +18,7 @@ namespace liveCount_e2e.Steps.Annotations.Pen.BasicDraw
     #region Common Annotation Data
 
     private static CommonAnnotationData _defaultStyleData;
+    private static CommonAnnotationData _customStyleData;
     private static CommonAnnotationData _annotationType;
     private static CommonAnnotationData _updatedStyleData;
     private static List<CommonAnnotationData> common = JsonConvert.DeserializeObject<List<CommonAnnotationData>>(File.ReadAllText(@"TestData/CommonAnnotationData/CommonAnnotationData.json"));
@@ -31,7 +32,10 @@ namespace liveCount_e2e.Steps.Annotations.Pen.BasicDraw
     private CanvasAnnotationHelper _canvasAnnotationHelper;
     private CanvasContextMenuHelper _canvasContextMenuHelper;
     private CanvasContextMenuPage _canvasContextMenuPage;
+    private CanvasDrawingDropdownPage _canvasDrawingDropdownPage;
     private CanvasSetupHelper _canvasSetupHelper;
+    private GraphicalTakeoffSideBarHelper _graphicalTakeoffSideBarHelper;
+    private CanvasLeftHandNavigationToolbarPage _canvasLeftHandNavigationToolbarPage;
     private PenHelper _penHelper;
     private bool _isMetric;
     private WaitHelper _waitHelper;
@@ -45,8 +49,11 @@ namespace liveCount_e2e.Steps.Annotations.Pen.BasicDraw
      CanvasAnnotationHelper canvasAnnotationHelper,
      CanvasContextMenuHelper canvasContextMenuHelper,
      CanvasContextMenuPage canvasContextMenuPage,
+     CanvasDrawingDropdownPage canvasDrawingDropdownPage,
      CanvasSetupHelper canvasSetupHelper,
      PenHelper penHelper,
+     GraphicalTakeoffSideBarHelper graphicalTakeoffSideBarHelper,
+     CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage,
      LC_AssertHelper assertHelper,
      ScenarioContext scenarioContext,
      WaitHelper waitHelper
@@ -56,7 +63,10 @@ namespace liveCount_e2e.Steps.Annotations.Pen.BasicDraw
       _canvasAnnotationHelper = canvasAnnotationHelper;
       _canvasContextMenuHelper = canvasContextMenuHelper;
       _canvasContextMenuPage = canvasContextMenuPage;
+      _canvasDrawingDropdownPage = canvasDrawingDropdownPage;
       _canvasSetupHelper = canvasSetupHelper;
+      _graphicalTakeoffSideBarHelper = graphicalTakeoffSideBarHelper;
+      _canvasLeftHandNavigationToolbarPage = canvasLeftHandNavigationToolbarPage;
       _penHelper = penHelper;
       _waitHelper = waitHelper;
       _isMetric = scenarioContext.IsMetric();
@@ -66,6 +76,7 @@ namespace liveCount_e2e.Steps.Annotations.Pen.BasicDraw
     private void InitializeData()
     {
       _defaultStyleData = common[15];
+      _customStyleData = common[16];
       _annotationType = common[23];
       _updatedStyleData = common[21];
     }
@@ -117,5 +128,39 @@ namespace liveCount_e2e.Steps.Annotations.Pen.BasicDraw
     }
 
     #endregion Scenario: Draw a pen annotation on default layer and style, update style, copy paste and lock annotation
+
+    #region Scenario: Draw a pen annotation annotation on custom layer and style, copy paste on different drawing
+
+    [When(@"the estimator draws a pen annotation on custom layer with custom style")]
+    public void WhenTheEstimatorDrawsAPenAnnotationOnCustomLayerWithCustomStyle()
+    {
+      PointCoords[] selectPenAnnotationCoords = { new(85, 85) };
+
+      _canvasSetupHelper.CreateJobUploadMultipleDrawings();
+      _graphicalTakeoffSideBarHelper.LaunchCanvasSetActualSize();
+      _penHelper.DrawPenAnnotationOnLayerStyle("custom");
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectPenAnnotationCoords);
+      _assertHelper.PenToolAssertHelper(_customStyleData, _annotationType);
+    }
+
+    [Then(@"the estimator copy and pastes the pen annotation on a different drawing")]
+    public void ThenTheEstimatorCopyAndPastesThePenAnnotationOnADifferentDrawing()
+    {
+      PointCoords[] selectPenAnnotationCoords = { new(85, 85) };
+
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftDoubleLeftClick(selectPenAnnotationCoords);
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(85, 85, "copy");
+      _canvasSetupHelper.GoToDrawingsAndClickTakeoffLink();
+      _canvasDrawingDropdownPage.ClickDrawingDropdown();
+      _canvasDrawingDropdownPage.ClickCanvasDrawingByIndex(1);
+      _waitHelper.PowerNap("large");
+      _canvasLeftHandNavigationToolbarPage.ClickActualSizeButton();
+      _waitHelper.PowerNap("large");
+      _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(300, 300, "paste");
+      _assertHelper.PenToolAssertHelper(_customStyleData, _annotationType);
+    }
+
+    #endregion Scenario: Draw a pen annotation annotation on custom layer and style, copy paste on different drawing
+
   }
 }

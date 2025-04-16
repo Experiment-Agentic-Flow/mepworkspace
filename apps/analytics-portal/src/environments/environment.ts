@@ -59,13 +59,13 @@ export const environment = {
 
   // Web Service Urls (When running services on localhast)
   // reportServiceUrl: 'http://localhost:2502/',
-  // notificationServiceUrl: 'http://localhost:43839/',
+   notificationServiceUrl: 'http://localhost:19883/',
   // userServiceUrl: 'http://localhost:42951/',
   // customerListUrl: 'https://stg-services.trimbleplatform.ninja/licenses/Customer/list'
 
   // Web Service Urls (Dev Environment)
   reportServiceUrl: 'https://cloud.dev.api.trimblecloud.com/constructionanalytics/ReportService/v1/',
-  notificationServiceUrl: 'https://cloud.dev.api.trimblecloud.com/constructionanalytics/NotificationService/v1/',
+  //notificationServiceUrl: 'https://cloud.dev.api.trimblecloud.com/constructionanalytics/NotificationService/v1/',
   userServiceUrl: 'https://cloud.dev.api.trimblecloud.com/constructionanalytics/UserService/v1/',
   customerListUrl: 'https://stg-services.trimbleplatform.ninja/licenses/Customer/list',
   profilesBaseUrl: 'https://cloud.stage.api.trimblecloud.com/tcloud-profiles-stage/1.0',
@@ -148,8 +148,8 @@ export const environment = {
       qbr: 'b07f5360-253c-4ce7-a9cf-bde129a0e190',
       sellerMap: 'f2b11782-d022-4c3b-8ffc-50a1f717d06d',
       contractorPrioritization: '3eac81b8-130c-4752-a482-06668ddc9264',
-      sxQuoteAndOrderSupport: '38fd17cd-71a2-4306-ae79-4fec2135a98f',
-      fergusonBuildableContent : '88b37a54-c1eb-4fbf-aa5d-a45a82d74db6'
+      sxQuoteAndOrderSupport: '38fd17cd-71a2-4306-ae79-4fec2135a98f'
+      //fergusonBuildableContent : '88b37a54-c1eb-4fbf-aa5d-a45a82d74db6'
     }
   }
 };

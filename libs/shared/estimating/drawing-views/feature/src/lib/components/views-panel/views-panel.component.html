@@ -23,10 +23,16 @@
             trim="blur"
           />
 
-          <button class="theme-button-primary" id="btnSaveView" form="saveViewForm" type="submit">
+          <button
+            class="theme-button-primary"
+            id="btnSaveView"
+            data-product-id="savePinnedView"
+            form="saveViewForm"
+            type="submit"
+          >
             {{ t('newViewSaveButton') }}
           </button>
-      </div>
+        </div>
         <ng-container *ngIf="saveViewForm?.controls['name']?.errors?.duplicate">
           <label class="theme-input-error-message" *ngIf="saveViewForm?.controls['name']?.errors?.duplicate">
             {{ t('invalidViewName') }}
@@ -47,7 +53,7 @@
         maxlength="255"
         (input)="filterViews(viewFilter.value)"
       />
-  </div>
+    </div>
   </div>
 
   <div #viewsListSection id="viewListSection">
@@ -57,14 +63,14 @@
       title="{{ v.name }}"
       [ngClass]="{ 'selected-pinned-view': v?.id === selectedPinnedView?.id }"
     >
-    <div>
-      <img class="view-panel-icon" src="assets/estimation/images/icon-single-view.svg">
-    </div>
+      <div>
+        <img class="view-panel-icon" src="assets/estimation/images/icon-single-view.svg" />
+      </div>
       <div class="name" (click)="selectPinnedView(v)">
         {{ v.name }}
-          <div id="viewDrawingName">
-            {{v.drawingName}}
-          </div>
+        <div id="viewDrawingName">
+          {{ v.drawingName }}
+        </div>
       </div>
       <div class="delete-icon">
         <i class="ticons ticons-trash_outline" title="{{ t('deleteView') }}" (click)="deletePinnedView(v)"></i>

@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AddTakeoffQuantityComponent } from './add-takeoff-quantity.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { DxScrollViewComponent, DxScrollViewModule } from 'devextreme-angular';
+import { DxScrollViewComponent } from 'devextreme-angular';
 import { provideMockStore } from '@ngrx/store/testing';
 import { CUSTOM_ELEMENTS_SCHEMA, SimpleChanges } from '@angular/core';
 import { SelectedQuantityFieldMapping } from '@hcworkspace/livecount/models/model';
@@ -24,7 +24,6 @@ describe('AddTakeoffQuantityComponent', () => {
             defaultLang: 'en',
           },
         }),
-        DxScrollViewModule,
       ],
       providers: [provideMockStore()],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],

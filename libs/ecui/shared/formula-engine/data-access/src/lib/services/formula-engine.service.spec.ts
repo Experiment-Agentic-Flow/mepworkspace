@@ -99,7 +99,7 @@ describe(FormulaEngineService.name, () => {
         testRequest.flush([new CompiledFormulaResult()]);
 
         expect(results).toBeDefined();
-        expect(testRequest.request.method).toEqual('POST');
+        expect(testRequest.request.method).toEqual('GET');
         expect(testRequest.request.url).toEqual(`${config.formulaEngineURI}/connected/ping`);
     })
 
@@ -124,6 +124,6 @@ export class FormulaEngineServiceStub {
     evaluateFormulas() { return of([]) }
     validateFormula() { return of(undefined) }
     validateFormulas() { return of(undefined) }
-    getHealth() { return of({version: "0.0"}) }
+    getHealth() { return of({version: "0.0", buildVersion: "0.0"}) }
     getUnitOfMeasures() { return of([]) }
 }

@@ -15,7 +15,7 @@
   <mep-select-model
     *ngIf="currentStep === addModelSteps.ModelSelection"
     (close)="emitClose()"
-    (continue)="continueToAddItemTypes($event)"
+    (continue)="onAddModel($event)"
   ></mep-select-model>
   <ng-container *ngIf="currentStep !== addModelSteps.ModelSelection">
     <modus-button

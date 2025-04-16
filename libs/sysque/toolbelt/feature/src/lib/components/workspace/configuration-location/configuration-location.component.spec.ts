@@ -6,17 +6,16 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ConfigurationLocationComponent } from './configuration-location.component';
 import { SysqueAlertComponent } from '../.././../../../../../shared/ui/src/lib/components/sysque-alert/sysque-alert.component';
 import { FormsModule } from '@angular/forms';
-import { DxButtonModule } from 'devextreme-angular';
+import { DxButtonComponent } from 'devextreme-angular';
 import { ConfigurationLocationInfo } from '../../../models/configuration-location-model';
 import {
   ConfigurationLocationApplyReturnCodes,
-  ConfigurationLocationPathPicker,
   ConfigurationLocationReturnCodes,
 } from '../../../models/configuration-location-return-codes';
 import { of } from 'rxjs';
 import { CONFIGURATION_LOCATION_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/change-configuration-location-facade';
 import { CommonModule } from '@angular/common';
-import { MockModule } from 'ng-mocks';
+import { MockComponent } from 'ng-mocks';
 import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { SysQueStateService } from '../../../../../../utils/src/lib/sysque-electrical-state/sysque-elecrical-state.service';
@@ -61,8 +60,8 @@ describe('ConfigurationLocationComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      declarations: [ConfigurationLocationComponent, SysqueAlertComponent],
-      imports: [CommonModule, FormsModule, MockModule(DxButtonModule), SysqueFrameModule, AlertModule],
+      declarations: [ConfigurationLocationComponent, SysqueAlertComponent, MockComponent(DxButtonComponent)],
+      imports: [CommonModule, FormsModule, SysqueFrameModule, AlertModule],
         providers: [
             { provide: CONFIGURATION_LOCATION_FACADE_TOKEN, useValue: mockConfigurationLocationFacade },
             { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService },

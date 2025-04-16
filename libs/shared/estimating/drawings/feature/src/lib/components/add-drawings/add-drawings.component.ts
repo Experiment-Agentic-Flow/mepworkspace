@@ -18,6 +18,7 @@ import { BehaviorSubject, Subject, combineLatest, firstValueFrom } from 'rxjs';
 import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { featureScopeName } from '../../transloco.scope';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
   selector: 'mep-add-drawings',
@@ -51,8 +52,8 @@ export class AddDrawingsComponent implements OnDestroy {
   fileName: string;
 
   readonly drawingsFilesOrFolders$ = combineLatest([
-    this.stateService.filesAndFolders$,
-    this.stateService.selectedProject$,
+    this.projectsApi.filesAndFolders$,
+    this.projectsApi.selectedProject$,
     this.drawingsFacade.allActiveAndInactiveDrawings$,
     this.hideAddedDrawings$,
   ]).pipe(
@@ -95,17 +96,18 @@ export class AddDrawingsComponent implements OnDestroy {
     private readonly projectFilesFacade: ProjectFilesFacade,
     private readonly projectsApi: ProjectsApi,
     private readonly stateService: StateService,
+    private estimatesApi: EstimatesApi,
     private readonly translocoService: TranslocoService
   ) {
     this.fileName = this.translocoService.translate(`${featureScopeName}.newDrawingList.drawingName`);
 
-    this.stateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
+    this.estimatesApi.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
       this.selectedEstimateName = selectedEstimate.name;
       this.selectedEstimateId = selectedEstimate.id;
     });
 
-    this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
-      this.stateService.getFilesAndFolders();
+    this.projectsApi.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
+      this.projectsApi.getFilesAndFolders();
       this.rootFolderId = selectedProject?.rootId;
     });
   }
@@ -191,7 +193,7 @@ export class AddDrawingsComponent implements OnDestroy {
    * @returns uploaded Connect file id, or undefined if the file could not be uploaded
    */
   private async uploadFileToSelectedProject(file: File): Promise<string> {
-    const selectedProject = await firstValueFrom(this.stateService.selectedProject$);
+    const selectedProject = await firstValueFrom(this.projectsApi.selectedProject$);
     if (selectedProject.access === NO_ACCESS) {
       return undefined;
     }

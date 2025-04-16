@@ -15,6 +15,7 @@ import {
   MODES,
   MultiPageRunInfo,
   PendingCalibrationScale,
+  SelectTakeoffsRequest,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
 
@@ -29,7 +30,7 @@ export const SharedGraphicalTakeoffActions = createActionGroup({
     'Migrate Company Styles Failure': emptyProps(),
     'Restore Annotation Group In Canvas': props<{ groupId: string }>(),
     'Toggle Add Image No Project Popup': (showAddImageNoProjectPopup: boolean) => ({ showAddImageNoProjectPopup }),
-    'Select Annotations By Takeoff Ids': props<{ takeoffIds: string[]; isExternal?: boolean }>(),
+    'Select Annotations By Takeoff Ids': props<SelectTakeoffsRequest>(),
     'Select Annotations By Group Ids': props<{ groupIds: string[]; isExternal?: boolean }>(),
     'Draw Search Results': props<{ resultsToDraw: ResultsToDraw }>(),
     'Get Existing Counts': props<{ countableAnnotations: CountTakeoffAnnotation[] }>(),

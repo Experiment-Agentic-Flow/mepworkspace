@@ -260,8 +260,6 @@ export class MeasurementSummaryComponent {
       columns: this.columns(),
     });
 
-    gridOptions.keyExpr = 'id';
-
     gridOptions.selection.mode = 'single';
 
     gridOptions.editing.mode = 'cell';

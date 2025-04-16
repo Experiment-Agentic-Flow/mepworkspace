@@ -4,8 +4,8 @@ import { View } from '@hcworkspace/livecount/mep-grid-views/model';
 import { MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { DxButtonModule, DxMenuModule } from 'devextreme-angular';
-import { MockModule, MockService } from 'ng-mocks';
+import { DxButtonComponent, DxMenuComponent } from 'devextreme-angular';
+import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ViewOptionsComponent } from './view-options.component';
@@ -49,11 +49,9 @@ describe('ViewOptionsComponent', () => {
             availableLangs: ['en'],
             defaultLang: 'en',
           },
-        }),
-        MockModule(DxMenuModule),
-        MockModule(DxButtonModule),
+        }),        
       ],
-      declarations: [ViewOptionsComponent],
+      declarations: [ViewOptionsComponent, MockComponent(DxMenuComponent), MockComponent(DxButtonComponent)],
       providers: [
         { provide: StateService, useValue: stateService },
         { provide: MepGridViewsFacade, useValue: mepGridViewsFacade },

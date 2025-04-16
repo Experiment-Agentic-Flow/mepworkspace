@@ -4,8 +4,8 @@
 
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { SysqueSelectColorComponent } from './sysque-select-color.component';
-import { DxSelectBoxModule } from 'devextreme-angular';
-import { MockModule } from 'ng-mocks';
+import { DxSelectBoxComponent } from 'devextreme-angular';
+import { MockComponent } from 'ng-mocks';
 import { CommonModule } from '@angular/common';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
@@ -15,8 +15,8 @@ describe('SysqueSelectBoxComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [SysqueSelectColorComponent],
-      imports: [ CommonModule, MockModule(DxSelectBoxModule)],
+      declarations: [SysqueSelectColorComponent, MockComponent(DxSelectBoxComponent)],
+      imports: [ CommonModule],
       schemas: [ CUSTOM_ELEMENTS_SCHEMA ]
     }).compileComponents();
 

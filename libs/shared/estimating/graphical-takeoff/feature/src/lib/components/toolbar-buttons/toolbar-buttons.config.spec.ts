@@ -14,13 +14,12 @@ import {
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { CanvasTool, LeftCanvasPanelType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { MeasurementsApi } from '@hcworkspace/shared/estimating/measurements/api';
+import { MeasurementsApi, MeasurementsFeatures } from '@hcworkspace/shared/estimating/measurements/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoService } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { EMPTY, firstValueFrom, of } from 'rxjs';
-import { FeatureFlags } from '../../../../../graphical-takeoff-flags';
 import { StateService } from '../../application-services/state.service';
 import { ToolbarButtonsConfig } from './toolbar-buttons.config';
 
@@ -29,6 +28,7 @@ describe('ToolbarButtonsConfig', () => {
   let drawingsApi: DrawingsApi;
   let linkedViewService: LinkedViewService;
   let measurementsApi: MeasurementsApi;
+  let measurementsFeatures: MeasurementsFeatures;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
   let stateService: StateService;
   let translocoService: TranslocoService;
@@ -84,6 +84,10 @@ describe('ToolbarButtonsConfig', () => {
     });
     spyOnAllFunctions(measurementsApi);
 
+    measurementsFeatures = MockService(MeasurementsFeatures, {
+      inAppSummary: signal(true),
+    });
+
     translocoService = MockService(TranslocoService);
     jest.spyOn(translocoService, 'translate').mockImplementation((key: string) => key as any);
 
@@ -99,6 +103,7 @@ describe('ToolbarButtonsConfig', () => {
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: LinkedViewService, useValue: linkedViewService },
         { provide: MeasurementsApi, useValue: measurementsApi },
+        { provide: MeasurementsFeatures, useValue: measurementsFeatures },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
         { provide: StateService, useValue: stateService },
         { provide: TranslocoService, useValue: translocoService },
@@ -2741,13 +2746,7 @@ describe('ToolbarButtonsConfig', () => {
   describe('measurementSummary', () => {
     it('should call setIsSummaryOpen when clicked if InAppMeasurementSummary is enabled ', () => {
       jest.spyOn(measurementsApi, 'isSummaryOpen').mockReturnValue(false);
-      jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((featureFlag) => {
-        if (featureFlag === FeatureFlags.LC_InAppMeasurementSummary) {
-          return signal(true);
-        } else if (featureFlag === FeatureFlags.LC_3dQuantityTakeoff) {
-          return signal(false);
-        }
-      });
+      jest.spyOn(measurementsFeatures, 'inAppSummary').mockImplementation(signal(true));
       const config = TestBed.inject(ToolbarButtonsConfig);
 
       config.measurementSummary.onClick();
@@ -2755,26 +2754,14 @@ describe('ToolbarButtonsConfig', () => {
       expect(measurementsApi.setIsSummaryOpen).toHaveBeenCalledWith(true);
     });
 
-    [
-      { LC_InAppMeasurementSummary: true, LC_3dQuantityTakeoff: true },
-      { LC_InAppMeasurementSummary: false, LC_3dQuantityTakeoff: false },
-      { LC_InAppMeasurementSummary: false, LC_3dQuantityTakeoff: true },
-    ].forEach(({ LC_InAppMeasurementSummary, LC_3dQuantityTakeoff }) => {
-      it('should call downloadSummary when clicked if InAppMeasurementSummary is not enabled', () => {
-        jest.spyOn(measurementsApi, 'isSummaryOpen').mockReturnValue(false);
-        jest.spyOn(featureFlagsApi, 'getFlagStatus').mockImplementation((featureFlag) => {
-          if (featureFlag === FeatureFlags.LC_InAppMeasurementSummary) {
-            return signal(LC_InAppMeasurementSummary);
-          } else if (featureFlag === FeatureFlags.LC_3dQuantityTakeoff) {
-            return signal(LC_3dQuantityTakeoff);
-          }
-        });
-        const config = TestBed.inject(ToolbarButtonsConfig);
+    it('should call downloadSummary when clicked if InAppMeasurementSummary is not enabled', () => {
+      jest.spyOn(measurementsApi, 'isSummaryOpen').mockReturnValue(false);
+      jest.spyOn(measurementsFeatures, 'inAppSummary').mockImplementation(signal(false));
+      const config = TestBed.inject(ToolbarButtonsConfig);
 
-        config.measurementSummary.onClick();
+      config.measurementSummary.onClick();
 
-        expect(measurementsApi.downloadSummary).toHaveBeenCalled();
-      });
+      expect(measurementsApi.downloadSummary).toHaveBeenCalled();
     });
 
     it('should be disabled when isDigitalDrawingLoaded is true', async () => {

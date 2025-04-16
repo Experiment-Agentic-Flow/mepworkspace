@@ -6,10 +6,10 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { SelectCategoryComponent } from './select-category.component';
 import { SELECT_CATEGORY_FACADE_TOKEN } from '../../../../../data-access/src/lib/domain/facades-models/select-category-facade-interface';
-import { SysqueSelectBoxModule } from '../../../../../../shared/ui/src/lib/components/sysque-select-box';
+import { SysqueSelectBoxComponent } from '../../../../../../shared/ui/src/lib/components/sysque-select-box';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MockModule } from 'ng-mocks';
+import { MockComponent } from 'ng-mocks';
 
 describe('SelectCategoryComponent', () => {
   let component: SelectCategoryComponent;
@@ -20,8 +20,8 @@ describe('SelectCategoryComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [SelectCategoryComponent],
-      imports: [CommonModule, MockModule(SysqueSelectBoxModule)],
+      declarations: [SelectCategoryComponent, MockComponent(SysqueSelectBoxComponent)],
+      imports: [CommonModule],
       providers: [{ provide: SELECT_CATEGORY_FACADE_TOKEN, useValue: mockSelectCategoryFacade }],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
     }).compileComponents();

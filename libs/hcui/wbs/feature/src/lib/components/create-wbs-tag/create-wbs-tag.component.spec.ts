@@ -217,5 +217,25 @@ describe('CreateWbsTagComponent', () => {
       expect(tagNameErrors).not.toBeNull();
       expect(tagNameErrors.existingWbs).toBe(true);
     });
+
+    it('should handle case-insensitive comparison for existing tagName', () => {
+      initComponent();
+
+      const allWbsList: WbsNode[] = [
+        { id: '1', treeId: '1', nodeName: 'Node 1', forestId: 'Forest 1' },
+        { id: '2', treeId: '1', nodeName: 'Node 2', forestId: 'Forest 2' },
+        { id: '3', treeId: '1', nodeName: 'Node 3', forestId: 'Forest 3' },
+        { id: '4', treeId: '1', nodeName: 'Node 11', forestId: 'Forest 1' },
+      ];
+      wbsFacade.wbsNodes = signal(allWbsList);
+      component.currentBreakdown = { categoryId: '1', name: 'workBreakdown1' };
+
+      component.newWbsTagForm.setValue({ tagName: '   NODE 11   ' });
+
+      const tagNameErrors = component.newWbsTagForm.get('tagName').errors;
+      expect(tagNameErrors).not.toBeNull();
+      expect(tagNameErrors.existingWbs).toBe(true);
+    });
+
   });
 });

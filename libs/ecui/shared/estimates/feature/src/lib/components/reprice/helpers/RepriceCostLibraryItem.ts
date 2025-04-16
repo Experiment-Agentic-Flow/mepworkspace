@@ -249,7 +249,6 @@ export class RepriceCostLibraryItem {
     const sourceInfo: SourceInfo = { sourceId: costLibrary?.id, sourceName: costLibrary?.name, itemsSourceList: [{ dropdownName: 'costCenter', dropdownList: costLibrary?.costCenters }], sourceItemCode: estimateItem.code, sourceItemDescription: estimateItem.description };
     const data = {
       sourceInfo: sourceInfo,
-      translationKeyPath: "estimates.estimate.chooseCostCenterPopup.",
       popupMessage: this.translation.translate<string>("estimates.estimate.chooseCostCenterPopup.chooseCostCenterDescription", { costLibrary: "<b>" + sourceInfo.sourceName + "</b>" })
     };
     const modalAdapter = this._modalAdapters?.firstOrDefault((ma) => ma.id === 'selectModal');

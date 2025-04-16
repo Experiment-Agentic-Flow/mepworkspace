@@ -144,6 +144,10 @@ describe('Annotations Reducer', () => {
             layerId1: { checked: true, isVisible: true },
             layerId2: { checked: false, isVisible: false },
           } as Record<string, { checked: boolean; isVisible: boolean }>,
+          workspaces: {
+            workspaces1: { checked: true, isVisible: true },
+            workspaces2: { checked: false, isVisible: false },
+          } as Record<string, { checked: boolean; isVisible: boolean }>,
           isNonTakeoffChecked: true,
           isLinkedChecked: false,
           isUnlinkedChecked: false,
@@ -166,6 +170,10 @@ describe('Annotations Reducer', () => {
         layers: {
           layerId1: { checked: true, isVisible: false },
           layerId2: { checked: false, isVisible: false },
+        } as Record<string, { checked: boolean; isVisible: boolean }>,
+        workspaces: {
+          workspaces1: { checked: true, isVisible: false },
+          workspaces2: { checked: false, isVisible: false },
         } as Record<string, { checked: boolean; isVisible: boolean }>,
         isNonTakeoffChecked: true,
         isLinkedChecked: false,
@@ -845,7 +853,7 @@ describe('Annotations Reducer', () => {
           });
         });
 
-        it('should not modify other state variables (such as isDetailsPanelPinned; see HON-20077)', () => {
+        it('should not modify other state variables (such as loaded; see HON-20077)', () => {
           const state = {
             ...initialState,
             drawingId: 'test-drawingId',
@@ -855,7 +863,7 @@ describe('Annotations Reducer', () => {
                 estimateLineItemId: null,
               } as AnnotationGroup,
             ],
-            isDetailsPanelPinned: true,
+            loaded: true,
           };
           deepFreeze(state);
 
@@ -865,7 +873,7 @@ describe('Annotations Reducer', () => {
           } as AnnotationGroup);
           const result: AnnotationsState = annotationsReducer(state, action);
 
-          expect(result.isDetailsPanelPinned).toBe(true);
+          expect(result.loaded).toBe(true);
         });
 
         it('should not add saved annotation group to list if it is from a different drawing', () => {
@@ -1380,12 +1388,12 @@ describe('Annotations Reducer', () => {
         previousState,
         annotationsActions.saveAnnotationGroupsSuccess([
           {
-            actionType: ActionType.linkedViewDelete,
+            actionType: ActionType.deleteLinkedView,
             annotationGroup: { id: 'linkedView1-id', drawingId: 'drawing1-id' } as AnnotationGroup,
             crudOperation: CrudOperation.delete,
           },
           {
-            actionType: ActionType.linkedViewDelete,
+            actionType: ActionType.deleteLinkedView,
             annotationGroup: { id: 'linkedView2-id', drawingId: 'drawing1-id' } as AnnotationGroup,
             crudOperation: CrudOperation.delete,
           },
@@ -1411,12 +1419,12 @@ describe('Annotations Reducer', () => {
         previousState,
         annotationsActions.saveAnnotationGroupsSuccess([
           {
-            actionType: ActionType.linkedViewDelete,
+            actionType: ActionType.deleteLinkedView,
             annotationGroup: { id: 'linkedView1-id', drawingId: 'drawing1-id' } as AnnotationGroup,
             crudOperation: CrudOperation.delete,
           },
           {
-            actionType: ActionType.linkedViewDelete,
+            actionType: ActionType.deleteLinkedView,
             annotationGroup: { id: 'linkedView2-id', drawingId: 'drawing1-id' } as AnnotationGroup,
             crudOperation: CrudOperation.delete,
           },
@@ -1472,7 +1480,7 @@ describe('Annotations Reducer', () => {
         state,
         annotationsActions.saveAnnotationGroupsSuccess([
           {
-            actionType: ActionType.linkedViewDelete,
+            actionType: ActionType.deleteLinkedView,
             annotationGroup: {
               id: 'annotation-group-action-id',
               estimateLineItemId: 'estimate-line-item-id-1',
@@ -1500,7 +1508,7 @@ describe('Annotations Reducer', () => {
         state,
         annotationsActions.saveAnnotationGroupsSuccess([
           {
-            actionType: ActionType.linkedViewDelete,
+            actionType: ActionType.deleteLinkedView,
             annotationGroup: {
               id: 'annotation-group-state-id',
               estimateLineItemId: 'estimate-line-item-id-1',
@@ -1528,7 +1536,7 @@ describe('Annotations Reducer', () => {
         state,
         annotationsActions.saveAnnotationGroupsSuccess([
           {
-            actionType: ActionType.linkedViewDelete,
+            actionType: ActionType.deleteLinkedView,
             annotationGroup: {
               id: 'annotation-group-state-id',
               estimateLineItemId: 'estimate-line-item-id-1',
@@ -1774,7 +1782,7 @@ describe('Annotations Reducer', () => {
         state,
         annotationsActions.mergeSaveAnnotationGroupsSuccess([
           {
-            actionType: ActionType.linkedViewDelete,
+            actionType: ActionType.deleteLinkedView,
             annotationGroup: {
               id: 'annotation-group-action-id',
               estimateLineItemId: 'estimate-line-item-id-1',
@@ -1802,7 +1810,7 @@ describe('Annotations Reducer', () => {
         state,
         annotationsActions.mergeSaveAnnotationGroupsSuccess([
           {
-            actionType: ActionType.linkedViewDelete,
+            actionType: ActionType.deleteLinkedView,
             annotationGroup: {
               id: 'annotation-group-state-id',
               estimateLineItemId: 'estimate-line-item-id-1',
@@ -1830,7 +1838,7 @@ describe('Annotations Reducer', () => {
         state,
         annotationsActions.mergeSaveAnnotationGroupsSuccess([
           {
-            actionType: ActionType.linkedViewDelete,
+            actionType: ActionType.deleteLinkedView,
             annotationGroup: {
               id: 'annotation-group-state-id',
               estimateLineItemId: 'estimate-line-item-id-1',
@@ -2076,7 +2084,7 @@ describe('Annotations Reducer', () => {
         state,
         annotationsActions.splitSaveAnnotationGroupsSuccess([
           {
-            actionType: ActionType.linkedViewDelete,
+            actionType: ActionType.deleteLinkedView,
             annotationGroup: {
               id: 'annotation-group-action-id',
               estimateLineItemId: 'estimate-line-item-id-1',
@@ -2104,7 +2112,7 @@ describe('Annotations Reducer', () => {
         state,
         annotationsActions.splitSaveAnnotationGroupsSuccess([
           {
-            actionType: ActionType.linkedViewDelete,
+            actionType: ActionType.deleteLinkedView,
             annotationGroup: {
               id: 'annotation-group-state-id',
               estimateLineItemId: 'estimate-line-item-id-1',
@@ -2132,7 +2140,7 @@ describe('Annotations Reducer', () => {
         state,
         annotationsActions.splitSaveAnnotationGroupsSuccess([
           {
-            actionType: ActionType.linkedViewDelete,
+            actionType: ActionType.deleteLinkedView,
             annotationGroup: {
               id: 'annotation-group-state-id',
               estimateLineItemId: 'estimate-line-item-id-1',
@@ -3002,18 +3010,6 @@ describe('Annotations Reducer', () => {
     });
   });
 
-  it('pinAnnotationDetailsPanel should set isDetailsPanelPinned to true', () => {
-    const action = annotationsActions.pinAnnotationDetailsPanel(true);
-    const result: AnnotationsState = annotationsReducer(initialState, action);
-    expect(result.isDetailsPanelPinned).toBe(true);
-  });
-
-  it('toggleAnnotationDetailsPanel should set showAnnotationDetailsPanel to true', () => {
-    const action = annotationsActions.toggleAnnotationDetailsPanel(true);
-    const result: AnnotationsState = annotationsReducer(initialState, action);
-    expect(result.showAnnotationDetailsPanel).toBe(true);
-  });
-
   it('toggleEstimationFilters should set isEstimationFilteringToggled to false', () => {
     const action = annotationsActions.toggleEstimatingFilters(false);
     const result: AnnotationsState = annotationsReducer(initialState, action);
@@ -3580,6 +3576,9 @@ describe('Annotations Reducer', () => {
           layers: {
             layerId1: { checked: true, isVisible: false },
           } as Record<string, { checked: boolean; isVisible: boolean }>,
+          workspaces: {
+            workspaces1: { checked: true, isVisible: false },
+          } as Record<string, { checked: boolean; isVisible: boolean }>,
           isNonTakeoffChecked: true,
           isLinkedChecked: false,
           isUnlinkedChecked: false,
@@ -3599,6 +3598,14 @@ describe('Annotations Reducer', () => {
           user: { id: 'userId3' } as AnnotationGroupUser,
         } as AnnotationGroup,
         { id: 'annotation-group-id-4', annotations: [{ id: 'annotation-id-4', hidden: false }] } as AnnotationGroup,
+        {
+          id: 'annotation-group-id-5',
+          annotations: [{ id: 'annotation-id-5', hidden: false, label: 'workspaces1' }],
+        } as AnnotationGroup,
+        {
+          id: 'annotation-group-id-6',
+          annotations: [{ id: 'annotation-id-6', hidden: false, label: 'workspaces2' }],
+        } as AnnotationGroup,
       ] as AnnotationGroup[]);
 
       const result: AnnotationsState = annotationsReducer(state, action);
@@ -3613,6 +3620,10 @@ describe('Annotations Reducer', () => {
           layerId1: { checked: true, isVisible: true },
           layerId3: { checked: true, isVisible: true },
           default: { checked: true, isVisible: true },
+        } as Record<string, { checked: boolean; isVisible: boolean }>,
+        workspaces: {
+          workspaces1: { checked: true, isVisible: true },
+          workspaces2: { checked: true, isVisible: true },
         } as Record<string, { checked: boolean; isVisible: boolean }>,
         isNonTakeoffChecked: true,
         isLinkedChecked: false,
