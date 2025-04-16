@@ -42,6 +42,7 @@ namespace hcui_e2e.Steps.ProLicenseSteps.LoginSteps
     public void GivenTheAssembliesPageHasLoaded()
     {
       _waitHelper.WaitUntilUrlContains("all-estimates");
+      _waitHelper.PowerNap("large");
       _commonHelper.SelectMenuFromMyContent("Assembly Library");
       _waitHelper.WaitUntilUrlContains("assemblies");
     }
