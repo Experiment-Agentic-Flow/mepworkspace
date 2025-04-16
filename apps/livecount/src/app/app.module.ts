@@ -133,7 +133,7 @@ import { models3DConfig } from './module-configs/models-data-access.config';
 import { navigationConfig } from './module-configs/navigation.config';
 import { projectsConfig } from './module-configs/projects.config';
 import { scalesConfig } from './module-configs/scales.config';
-import { sharedEstimatingDrawingsConfig } from './module-configs/shared-estimating-drawings.config';
+import { sharedEstimatingDrawingsConfigFactory } from './module-configs/shared-estimating-drawings.config';
 import { getTranslocoConfig, translocoLoader } from './module-configs/transloco.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
@@ -332,7 +332,12 @@ import { TranslocoHttpLoader } from './transloco.loader';
     { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
     { provide: NAVIGATION_STATE_SERVICE, useExisting: NavigationStateService },
     { provide: EstimatesConfig, useValue: estimatesConfig },
-    { provide: SHARED_ESTIMATING_DRAWINGS_CONFIG, useValue: sharedEstimatingDrawingsConfig },
+    { 
+      provide: SHARED_ESTIMATING_DRAWINGS_CONFIG, 
+      useFactory: (livecountConnectLicenseService: LivecountConnectLicenseService) => 
+        sharedEstimatingDrawingsConfigFactory(livecountConnectLicenseService),
+      deps: [LivecountConnectLicenseService]
+    },
     { provide: ProjectsConfig, useValue: projectsConfig },
     { provide: TermsStateServiceInterface, useExisting: TermsStateService },
     {
