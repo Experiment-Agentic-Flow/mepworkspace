@@ -62,7 +62,12 @@ export const broadcastChangeMeasureType = createAction(
 
 export const broadcastStartDeleteTakeoff = createAction(
   '[Split Window Drawing Broadcast] Start DeleteTakeoff',
-  (payload: { estimateLineItemIdList: string[]; annotationGroupIdList: string[]; estimateId: string }) => ({ payload })
+  (payload: {
+    estimateLineItemIdList: string[];
+    annotationGroupIdList: string[];
+    estimateId: string;
+    transactionId: string;
+  }) => ({ payload })
 );
 
 export const broadcastDeleteTakeoffFailed = createAction(

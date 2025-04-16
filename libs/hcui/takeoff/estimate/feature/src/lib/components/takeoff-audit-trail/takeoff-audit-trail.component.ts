@@ -26,13 +26,14 @@ import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { TypicalsApi } from '@hcworkspace/hcui/typicals/api';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../takeoff-flags';
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'mep-takeoff-audit-trail',
   templateUrl: './takeoff-audit-trail.component.html',
   styleUrls: ['./takeoff-audit-trail.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false
+  standalone: false,
 })
 export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   alive = true;
@@ -47,9 +48,8 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   isAnnotationLinkClicked = false;
   userId: string;
   isMultipleDuplicateItemsPopUpVisible = false;
-  isTypicalsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
-    FeatureFlags.TruEst_DEV_Typicals
-  );
+  isTypicalsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_Typicals);
+  transactionId: string;
 
   @Input() hasGraphicalTakeoff: boolean;
 
@@ -62,7 +62,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     private takeoffOrchestratorApi: TakeoffOrchestratorApi,
     private typicalsApi: TypicalsApi,
     private takeoffFacade: EstimateTakeoffFacade,
-    private featureFlagsApi: FeatureFlagsApi,
+    private featureFlagsApi: FeatureFlagsApi
   ) {}
 
   ngOnInit() {
@@ -89,14 +89,12 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
         .subscribe(([selectedEstimateId, userId]) => {
           this.userId = userId;
           this.selectedEstimateId = selectedEstimateId;
-          this.takeoffOrchestratorApi.createTakeoffHubConnection(selectedEstimateId, userId);
+          this.transactionId = Guid.create().toString();
+          this.takeoffOrchestratorApi.createTakeoffHubConnection(selectedEstimateId, userId, this.transactionId);
         });
     }
 
-    combineLatest([
-      this.typicalsApi.isTypicalSuccessfullyCreated$,
-      this.typicalsApi.isTypicalSuccessfullyUpdated$,
-    ])
+    combineLatest([this.typicalsApi.isTypicalSuccessfullyCreated$, this.typicalsApi.isTypicalSuccessfullyUpdated$])
       .pipe(takeWhile(() => this.alive))
       .subscribe(([isTypicalCreated, isTypicalUpdated]) => {
         if (this.isTypicalsEnabled() && (isTypicalCreated || isTypicalUpdated)) {
@@ -133,10 +131,9 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
     this.isEditTakeoffPanelOpen = true;
   }
 
-
   ngOnDestroy() {
     if (!this.hasGraphicalTakeoff) {
-      this.takeoffOrchestratorApi.disconnectTakeoffHub(this.selectedEstimateId, this.userId);
+      this.takeoffOrchestratorApi.disconnectTakeoffHub(this.selectedEstimateId, this.userId, this.transactionId);
     }
 
     this.alive = false;
@@ -159,5 +156,4 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   reloadAuditTrail() {
     this.auditTrailGrid.reloadGrid();
   }
-
 }

@@ -28,6 +28,7 @@ export class SplitWindowDeleteOrchestratorEffects {
           estimateLineItemIdList: action.payload.estimateLineItemIdList,
           annotationGroupIdList: action.payload.annotationGroupIdList,
           estimateId: action.payload.estimateId,
+          transactionId: action.payload.transactionId,
         };
         return TakeoffOrchestratorActions.startDeleteTakeoff({ deleteItems: deleteItem });
       })
@@ -93,7 +94,9 @@ export class SplitWindowDeleteOrchestratorEffects {
         ofType(AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess),
         map((action) => {
           this.broadcastService.publish(
-            SplitWindowBroadcastActions.broadcastDeleteAnnotationGroupsByItemIdsFromTypicalSuccess(action.deletedLineItemIdsWithLinkedAnnotations)
+            SplitWindowBroadcastActions.broadcastDeleteAnnotationGroupsByItemIdsFromTypicalSuccess(
+              action.deletedLineItemIdsWithLinkedAnnotations
+            )
           );
         })
       ),

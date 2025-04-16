@@ -1,4 +1,8 @@
-import { ActionType, AnnotationGroup, AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annotations/model';
+import {
+  ActionType,
+  AnnotationGroup,
+  AnnotationGroupSaveObject,
+} from '@hcworkspace/shared/estimating/annotations/model';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { createAction, props } from '@ngrx/store';
 
@@ -34,7 +38,12 @@ export const updateScale = createAction(
 
 export const startDeleteTakeoff = createAction(
   '[Split Window Drawing] Start DeleteTakeoff',
-  (payload: { estimateLineItemIdList: string[]; annotationGroupIdList: string[]; estimateId: string }) => ({ payload })
+  (payload: {
+    estimateLineItemIdList: string[];
+    annotationGroupIdList: string[];
+    estimateId: string;
+    transactionId: string;
+  }) => ({ payload })
 );
 
 export const deleteTakeoffCompleted = createAction('[Split Window Drawing] Delete Takeoff Completed');
@@ -108,7 +117,5 @@ export const SplitWindowActions = {
   setIsWindowDrawingLoaded,
   setIsWindowDrawingDisabled,
   selectAnnotationByEstimateLineItemId,
-  updateTakeoffByScaleChange
+  updateTakeoffByScaleChange,
 };
-
-

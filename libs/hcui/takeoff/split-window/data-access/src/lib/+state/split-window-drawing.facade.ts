@@ -112,7 +112,7 @@ export class SplitWindowDrawingFacade {
   }
 
   startDeleteTakeoff(estimateLineItemIdList: string[], annotationGroupIdList: string[], estimateId: string) {
-    this.store.dispatch(SplitWindowActions.startDeleteTakeoff({ estimateLineItemIdList, annotationGroupIdList, estimateId }));
+    this.store.dispatch(SplitWindowActions.startDeleteTakeoff({ estimateLineItemIdList, annotationGroupIdList, estimateId, transactionId: '' }));
   }
 
   updateLineItemByChangingAnnotationGroup(

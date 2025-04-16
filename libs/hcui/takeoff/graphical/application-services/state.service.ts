@@ -36,6 +36,7 @@ export abstract class StateService {
     estimateLineItemIdList: string[];
     annotationGroupIdList: string[];
     estimateId: string;
+    transactionId: string;
   });
 
   abstract linkAnnotation$: Observable<{
