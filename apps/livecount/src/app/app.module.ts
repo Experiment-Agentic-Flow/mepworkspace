@@ -32,6 +32,7 @@ import {
   MepAuthenticateEffects,
   SharedMepAuthenticateDataAccessModule,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
+import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
 import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import { SharedApplicationGuardDataAccessModule } from '@hcworkspace/shared/application/guard/data-access';
 import {
@@ -126,6 +127,7 @@ import { connectViewerConfig } from './module-configs/connect-viewer.config';
 import { estimatesConfig } from './module-configs/estimates.config';
 import { layersConfig } from './module-configs/layers.config';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
+import { mepEmailConfig } from './module-configs/mep-email.config';
 import { mepFeatureConfig } from './module-configs/mep-feature.config';
 import { mepLccAuthenticateDataAccessConfig } from './module-configs/mep-lcc-authenticate-data-access.config';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
@@ -280,6 +282,10 @@ import { TranslocoHttpLoader } from './transloco.loader';
           }
         },
       }),
+    },
+    {
+      provide: MepEmailConfig,
+      useValue: mepEmailConfig,
     },
     translocoLoader,
     { provide: Window, useFactory: () => window },
