@@ -1,5 +1,6 @@
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
+import { Pipe, PipeTransform } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -42,6 +43,23 @@ describe('DrawingTabComponent', () => {
     router = MockService(Router);
     spyOnAllFunctions(router);
 
+    @Pipe({
+      name: 'drawingFullName',
+      standalone: true
+    })
+    class MockDrawingFullNamePipe implements PipeTransform {
+      transform(drawing: Drawing): string {
+        if (!drawing) {
+          return '';
+        }
+        if (drawing.numberText) {
+          return `${drawing.numberText} - ${drawing.name}`;
+        } else {
+          return drawing.name;
+        }
+      }
+    }
+
     await TestBed.configureTestingModule({
       imports: [
         MockModule(ScrollingModule),
@@ -56,6 +74,7 @@ describe('DrawingTabComponent', () => {
         NgSelectModule,
         DevextremeTestDoublesModule,
         FormsModule,
+        MockDrawingFullNamePipe,
       ],
       declarations: [DrawingTabComponent, MockComponent(DrawingFolderOptionsComponent)],
       providers: [
