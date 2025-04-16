@@ -7,9 +7,6 @@ import {
   QuantityTakeoffItem,
   RestoreTakeoffQuantity,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { catchError, map, Observable, of } from 'rxjs';
-import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
- 
 /**
  * Ngrx facade for the TakeoffManagerComponent
  * @remarks For use by the component only
@@ -27,8 +24,7 @@ export class QuantityTakeoffManagerFacade {
   isDrawingSelected$ = this.store.select(quantityTakeoffManagerQuery.getDrawingSelection);
   constructor(
     private store: Store<any>,
-    private actions$: Actions,
-    private quantityTakeoffService: QuantityTakeoffService,
+    actions$: Actions
   ) {}
 
   rowSelected(value: QuantityTakeoffItem) {
@@ -70,15 +66,4 @@ export class QuantityTakeoffManagerFacade {
   clearDrawingSelection() {
     this.store.dispatch(quantityTakeoffManagerAction.clearDrawingSelected());
   }
-
-  getPsetDefinitions(connectFileIds: string[]): Observable<{isSuccess: boolean, psetDefinitions: any[], error?: any}> {
-    return this.quantityTakeoffService.getPsetDefinitions(connectFileIds).pipe(
-      map(result => ({
-        isSuccess: true, 
-        psetDefinitions: Array.isArray(result) ? result : []
-      })),
-      catchError(error => of({isSuccess: false, psetDefinitions: [], error}))
-    );
-  }
-  
 }

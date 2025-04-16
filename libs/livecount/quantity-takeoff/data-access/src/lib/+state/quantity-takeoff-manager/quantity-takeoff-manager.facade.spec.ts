@@ -1,30 +1,23 @@
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { ReplaySubject, throwError, of } from 'rxjs';
+import { ReplaySubject } from 'rxjs';
 import * as QuantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import { QuantityTakeoffManagerFacade } from './quantity-takeoff-manager.facade';
 import * as QuantityTakeoffManagerSelector from './quantity-takeoff-manager.selectors';
 import { QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { QuantityTakeoffService } from '../../services/quantity-takeoff.service';
 
 describe('QuantityTakeoffManagerFacade', () => {
   let actions$: ReplaySubject<any>;
   let facade: QuantityTakeoffManagerFacade;
-  let quantityTakeoffServiceMock: jest.Mocked<QuantityTakeoffService>;
 
   beforeEach(() => {
-    quantityTakeoffServiceMock = {
-      getPsetDefinitions: jest.fn(),
-    } as unknown as jest.Mocked<QuantityTakeoffService>;
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
       imports: [],
-      providers: [QuantityTakeoffManagerFacade, provideMockStore({}), provideMockActions(() => actions$),
-        { provide: QuantityTakeoffService, useValue: quantityTakeoffServiceMock },
+      providers: [QuantityTakeoffManagerFacade, provideMockStore({}), provideMockActions(() => actions$)
       ],
     });
-    facade = TestBed.inject(QuantityTakeoffManagerFacade);
   });
 
   afterEach(() => {
@@ -174,83 +167,5 @@ describe('QuantityTakeoffManagerFacade', () => {
     });
   });
 
-  describe('getPsetDefinitions', () => {
-    const connectFileIds = ['connect-id-1', 'connect-id-2'];
-
-    it('should return successful response with array result when service returns object with psetDefinitions', () => {
-      // Arrange
-      const mockPsetDefinitions = [
-        {
-          connectFileId: 'connect-id-1',
-          pSetDefinitions: [
-            { pSetName: 'IfcPSet1', propertyName: 'Prop1', propertyType: 5 }
-          ]
-        }
-      ];
-      
-      const mockResponse = {
-        psetDefinitions: mockPsetDefinitions
-      };
-      
-      quantityTakeoffServiceMock.getPsetDefinitions.mockReturnValue(of(mockResponse));
-
-      // Act & Assert
-      return new Promise<void>((resolve) => {
-        facade.getPsetDefinitions(connectFileIds).subscribe(response => {
-          expect(response.isSuccess).toBe(true);
-          expect(response.psetDefinitions).toEqual([]);
-          expect(quantityTakeoffServiceMock.getPsetDefinitions).toHaveBeenCalledWith(connectFileIds);
-          resolve();
-        });
-      });
-    });
-
-    it('should handle null or undefined response from service', () => {
-      // Arrange
-      quantityTakeoffServiceMock.getPsetDefinitions.mockReturnValue(of(null));
-
-      // Act & Assert
-      return new Promise<void>((resolve) => {
-        facade.getPsetDefinitions(connectFileIds).subscribe(response => {
-          expect(response.isSuccess).toBe(true);
-          expect(response.psetDefinitions).toEqual([]);
-          expect(quantityTakeoffServiceMock.getPsetDefinitions).toHaveBeenCalledWith(connectFileIds);
-          resolve();
-        });
-      });
-    });
-
-    it('should handle error from service', () => {
-      // Arrange
-      const mockError = new Error('API error');
-      quantityTakeoffServiceMock.getPsetDefinitions.mockReturnValue(throwError(() => mockError));
-
-      // Act & Assert
-      return new Promise<void>((resolve) => {
-        facade.getPsetDefinitions(connectFileIds).subscribe(response => {
-          expect(response.isSuccess).toBe(false);
-          expect(response.psetDefinitions).toEqual([]);
-          expect(response.error).toBe(mockError);
-          expect(quantityTakeoffServiceMock.getPsetDefinitions).toHaveBeenCalledWith(connectFileIds);
-          resolve();
-        });
-      });
-    });
-
-    it('should handle empty array response from service', () => {
-      // Arrange
-      quantityTakeoffServiceMock.getPsetDefinitions.mockReturnValue(of([]));
-
-      // Act & Assert
-      return new Promise<void>((resolve) => {
-        facade.getPsetDefinitions(connectFileIds).subscribe(response => {
-          expect(response.isSuccess).toBe(true);
-          expect(response.psetDefinitions).toEqual([]);
-          expect(quantityTakeoffServiceMock.getPsetDefinitions).toHaveBeenCalledWith(connectFileIds);
-          resolve();
-        });
-      });
-    });
-  });
 
 });
