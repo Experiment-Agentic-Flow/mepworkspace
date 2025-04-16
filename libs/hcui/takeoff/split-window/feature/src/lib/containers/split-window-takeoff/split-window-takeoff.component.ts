@@ -10,24 +10,24 @@ import { SplitWindowDrawingFacade } from '@hcworkspace/hcui/takeoff/split-window
 import { EstimateTakeoffApi } from '@hcworkspace/takeoff/estimate/api';
 import { TakeoffOrchestratorApi } from '@hcworkspace/takeoff/orchestrator/api';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { Guid } from 'guid-typescript';
 
 @Component({
   selector: 'mep-split-window-takeoff',
   templateUrl: './split-window-takeoff.component.html',
   styleUrls: ['./split-window-takeoff.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   private readonly destroy: DestroyRef = inject(DestroyRef);
-
   activeBottomPanel: TakeoffBottomPanelType;
   isPrimaryDrawingLoaded = false;
-
   private selectedEstimateId: string;
   private userId: string;
   private unsubscribe$ = new Subject<void>();
   isTakeoffToolbarDisabled$ = new BehaviorSubject(false);
   isTakeoffBottomPanelDisabled$ = new BehaviorSubject(false);
+  transactionId: string;
 
   constructor(
     private splitWindowDrawingFacade: SplitWindowDrawingFacade,
@@ -47,7 +47,8 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
       .subscribe(([selectedEstimateId, userId]) => {
         this.selectedEstimateId = selectedEstimateId;
         this.userId = userId;
-        this.takeoffOrchestratorApi.createTakeoffHubConnection(selectedEstimateId, userId);
+        this.transactionId = Guid.create().toString();
+        this.takeoffOrchestratorApi.createTakeoffHubConnection(selectedEstimateId, userId, this.transactionId);
       });
 
     this.combinePrimaryDrawingWindow();
@@ -120,7 +121,7 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.takeoffOrchestratorApi.disconnectTakeoffHub(this.selectedEstimateId, this.userId);
+    this.takeoffOrchestratorApi.disconnectTakeoffHub(this.selectedEstimateId, this.userId, this.transactionId);
     this.unsubscribe$.next(); //should be before combineWindowDrawing to avoid isPrimaryDrawingDetached$ to emit and navigate again to graphical-takeoff
     this.splitWindowDrawingFacade.combineWindowDrawing();
   }

@@ -35,44 +35,51 @@ export class TakeoffOrchestratorService {
   }
 
   linkLineItemAnnotation(linkItem: {
-    estimateLineItemId: string,
-    annotationGroupId: string,
-    estimateId: string,
-    count: number,
-    length: number,
-    itemDescription: string,
-    annotationSourceName: string
-  }
-    ) {
-
+    estimateLineItemId: string;
+    annotationGroupId: string;
+    estimateId: string;
+    count: number;
+    length: number;
+    itemDescription: string;
+    annotationSourceName: string;
+  }) {
     const request = {
       ...linkItem,
-      correlationId: Guid.create().toString()
+      correlationId: Guid.create().toString(),
     };
     return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/link`, request);
   }
 
-  deleteTakeoff(deleteItems: { estimateLineItemIdList: string[], annotationGroupIdList: string[], estimateId: string }) {
+  deleteTakeoff(deleteItems: {
+    estimateLineItemIdList: string[];
+    annotationGroupIdList: string[];
+    estimateId: string;
+    transactionId: string;
+  }) {
     const request = {
       ...deleteItems,
-      correlationId: Guid.create().toString()
-    }
+      correlationId: Guid.create().toString(),
+    };
     return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/delete`, request);
   }
-  
+
   addToRun(updateTakeoffInformation: UpdateTakeoffSagaRequest) {
     const request = {
       ...updateTakeoffInformation,
-      correlationId: Guid.create().toString()
-    }
+      correlationId: Guid.create().toString(),
+    };
     return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/add-to-run`, request);
   }
 
-  updateTakeoffByScaleChange(updateByScaleChange: { newScale: Scale; drawingId: string; scaleMultiplierRatio: number;}) {
+  updateTakeoffByScaleChange(updateByScaleChange: {
+    newScale: Scale;
+    drawingId: string;
+    scaleMultiplierRatio: number;
+  }) {
     const request = {
       ...updateByScaleChange,
-      correlationId: Guid.create().toString()
-    }
+      correlationId: Guid.create().toString(),
+    };
     return this.httpClient.post<any>(`${this.takeoffOrchestratorURI}/change-scale`, request);
   }
 }

@@ -69,12 +69,26 @@ export const unlinkLineItemAnnotationCompleted = createAction(
 
 export const startDeleteTakeoff = createAction(
   '[TakeoffOrchestrator] Start Delete Takeoff',
-  props<{ deleteItems: { estimateLineItemIdList: string[]; annotationGroupIdList: string[]; estimateId: string } }>()
+  props<{
+    deleteItems: {
+      estimateLineItemIdList: string[];
+      annotationGroupIdList: string[];
+      estimateId: string;
+      transactionId: string;
+    };
+  }>()
 );
 
 export const deleteTakeoff = createAction(
   '[TakeoffOrchestrator] Delete Takeoff',
-  props<{ deleteItems: { estimateLineItemIdList: string[]; annotationGroupIdList: string[]; estimateId: string } }>()
+  props<{
+    deleteItems: {
+      estimateLineItemIdList: string[];
+      annotationGroupIdList: string[];
+      estimateId: string;
+      transactionId: string;
+    };
+  }>()
 );
 
 export const deleteTakeoffSuccess = createAction(
@@ -141,7 +155,7 @@ export const updateScaleFailure = createAction(
 
 export const updateTakeoffByScaleChange = createAction(
   '[TakeoffOrchestrator] Update Takeoff By Scale Change',
-  props<{ updateByScaleChange: { newScale: Scale, drawingId: string; scaleMultiplierRatio: number; } }>()
+  props<{ updateByScaleChange: { newScale: Scale; drawingId: string; scaleMultiplierRatio: number } }>()
 );
 
 export const updateTakeoffByScaleChangeSuccess = createAction(
@@ -162,7 +176,7 @@ export const updateScaleCompleted = createAction('[TakeoffOrchestrator] Update E
 
 export const updateTakeoff = createAction(
   '[TakeoffOrchestrator] Update Takeoff',
-  props<{ updateTakeoffInformation: UpdateTakeoffSagaRequest, actionType: ActionType }>()
+  props<{ updateTakeoffInformation: UpdateTakeoffSagaRequest; actionType: ActionType }>()
 );
 
 export const addToRun = createAction(
@@ -201,7 +215,7 @@ const takeoffOrchestratorActions = union({
   addToRunFailed,
   updateTakeoffByScaleChange,
   updateTakeoffByScaleChangeSuccess,
-  updateTakeoffByScaleChangeFailed
+  updateTakeoffByScaleChangeFailed,
 });
 
 export type TakeoffOrchestratorActions = typeof takeoffOrchestratorActions;

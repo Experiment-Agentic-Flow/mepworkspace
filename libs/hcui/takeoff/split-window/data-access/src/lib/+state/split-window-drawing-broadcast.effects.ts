@@ -93,6 +93,7 @@ export class SplitWindowDrawingBroadcastEffects {
               estimateLineItemIdList: action.payload.estimateLineItemIdList,
               annotationGroupIdList: action.payload.annotationGroupIdList,
               estimateId: action.payload.estimateId,
+              transactionId: action.payload.transactionId,
             })
           )
         )

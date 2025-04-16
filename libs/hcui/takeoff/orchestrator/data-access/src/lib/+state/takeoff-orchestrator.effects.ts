@@ -325,6 +325,7 @@ export class TakeoffOrchestratorEffects {
             estimateLineItemIdList: estimateLineItemIdsToDelete,
             annotationGroupIdList: annotationGroupIdList,
             estimateId: action.deleteItems.estimateId,
+            transactionId: action.deleteItems.transactionId,
           },
         });
       })
