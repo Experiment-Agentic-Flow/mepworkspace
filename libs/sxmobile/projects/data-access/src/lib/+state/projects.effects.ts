@@ -224,7 +224,7 @@ export class SxmobileProjectsEffects {
 
         return this.projectsService
           .getProducts(
-            action.searchText.trim(),
+            action.searchText?.trim(),
             selectedList.id,
             action.pageNumber,
             action.pageSize,
