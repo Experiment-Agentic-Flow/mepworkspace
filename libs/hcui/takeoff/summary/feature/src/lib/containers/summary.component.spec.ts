@@ -17,7 +17,7 @@ import { MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-tool
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { TRANSLOCO_CONFIG, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-import { DxFileUploaderComponent, DxFileUploaderModule } from 'devextreme-angular';
+import { DxFileUploaderComponent, DxFileUploaderModule, DxTemplateModule } from 'devextreme-angular';
 import { Guid } from 'guid-typescript';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { EMPTY, Observable, of, throwError } from 'rxjs';
@@ -26,6 +26,9 @@ import { SummaryComponent } from './summary.component';
 import { ESTIMATE_BOM_TRANSFER_BASE_URI } from '@hcworkspace/hcui/takeoff/summary/tokens';
 import { ProjectsFacade } from '@hcworkspace/shared/platform/projects/data-access';
 import { signal } from '@angular/core';
+import { validateDevExtremeLicense } from 'devextreme-validator';
+
+validateDevExtremeLicense();
 
 describe('SummaryComponent', () => {
   beforeEach(async () => {
@@ -92,7 +95,7 @@ describe('SummaryComponent', () => {
         { provide: BomTransferService, useFactory: () => bomTransferServiceStub },
         { provide: ProjectsFacade, useFactory: () => projectFacadeStub },
       ],
-      imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule, MockModule(DxFileUploaderModule)],
+      imports: [RouterTestingModule, TranslocoTestingModule, TranslocoLocaleModule, DxFileUploaderModule, DxTemplateModule],
     }).compileComponents();
   });
 
@@ -535,7 +538,6 @@ describe('SummaryComponent', () => {
       fileUploader = fixture.debugElement
         .query(By.directive(DxFileUploaderComponent))
         .injector.get(DxFileUploaderComponent);
-      fileUploader.instance = { reset: () => {} } as any;
     });
 
     it('should set button to trigger manufacturer prices upload', () => {

@@ -124,7 +124,7 @@ import { LabEqTradeServiceStub } from "libs/ecui/shared/labor-equip-databases/da
 import { CrewServiceStub } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/crew.service";
 import { RateTableServiceStub } from "libs/ecui/shared/labor-equip-databases/data-access/src/lib/services/ratetable.service";
 //import { WbsHierarchyNotifier, WbsItemNotifier, WbsTypeNotifier } from "@hcworkspace/ecui/shared/work-breakdown-structures/feature";
-import { Pass } from "../../data/pass";
+import { Pass } from '@hcworkspace/ecui/shared/estimates/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { SpreadsheetComponent, TwineSpreadsheetModule } from '@hcworkspace/ecui/shared/spreadsheet/feature';
 import { GridOptions } from '@hcworkspace/ecui/ui-common-model';
@@ -1140,7 +1140,7 @@ describe('EstimateComponent', () => {
     expect(component.wbsCreateCaller).toBe(data.caller);
 
     // Coverage
-    component.onEditWbsItems({wbsHierarchyOrWbsTypeId : wbsHierarchy.id, caller: "alternate"});
+    component.onEditWbsItems({wbsTypeId : wbsHierarchy.id, caller: "alternate"});
 
     let wbsType = { code: '1', id: '1', isOnline: false, name: 'wbs' } as WbsType;
     wbsType.wbsItems = new RepositoryById<WbsItem>();
@@ -1641,6 +1641,17 @@ describe('EstimateComponent', () => {
     fixture.detectChanges();
 
     expect(component.isCanvasTabOpening).toBeTruthy();
+  });
+
+  it('should hideItemExplorer', () => {
+    const spy = spyOn(component, 'sendMultiWindowMessage');
+    const estimateItem = new EstimateItem("estid", "estItemId");
+
+    component.hideItemExplorer(undefined);
+    expect(spy).not.toHaveBeenCalled();
+
+    component.hideItemExplorer(estimateItem);
+    expect(spy).toHaveBeenCalled();
   });
 
   afterEach(() => {

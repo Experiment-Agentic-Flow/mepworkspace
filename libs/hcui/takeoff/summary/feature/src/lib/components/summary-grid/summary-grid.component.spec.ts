@@ -34,7 +34,7 @@ import { SendToProcurementComponent } from '../send-to-procurement/send-to-procu
 import { SummaryGridColumnDefinition } from './configuration/summary-grid-column-definition';
 import { SummaryGridConfigFactory } from './configuration/summary-grid-config-factory';
 import { SummaryGridComponent } from './summary-grid.component';
-import { DiscountOrigin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import { PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import * as ExcelJS from 'exceljs';
 
 describe('SummaryGridComponent', () => {
@@ -963,8 +963,8 @@ describe('SummaryGridComponent', () => {
 
   describe('Net Price Cell Icon Notifications', () => {
     [
-      { priceOrigin: PriceOrigin.UserDefined, discountOrigin: undefined },
-      { priceOrigin: undefined, discountOrigin: DiscountOrigin.UserDefined },
+      { priceOrigin: PriceOrigin.UserDefined },
+      { priceOrigin: PriceOrigin.UserDiscounted },
     ].forEach((arg) => {
       it('should show when the net price is user-defined', () => {
         const columnDefinition = TestBed.inject(SummaryGridColumnDefinition);
@@ -980,7 +980,6 @@ describe('SummaryGridComponent', () => {
           data: {
             netPrice: 1.23,
             priceOrigin: arg.priceOrigin,
-            discountOrigin: arg.discountOrigin,
           },
         });
 
@@ -1000,8 +999,7 @@ describe('SummaryGridComponent', () => {
         column: { dataField: columnDefinition.netPrice.dataField },
         data: {
           netPrice: 1.23,
-          priceOrigin: undefined,
-          discountOrigin: undefined,
+          priceOrigin: undefined
         },
       });
 

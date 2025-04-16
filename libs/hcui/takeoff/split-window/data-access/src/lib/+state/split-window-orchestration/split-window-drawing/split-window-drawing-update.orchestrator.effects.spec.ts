@@ -2,6 +2,7 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 import {
+  ActionType,
   AnnotationGroup,
   AnnotationGroupSaveObject,
   CrudOperation,
@@ -39,12 +40,14 @@ describe('SplitWindowDrawingUpdateOrchestratorEffects', () => {
 
   describe('broadcastUpdateLineItemByChangingAnnotationGroup$', () => {
     it('should call GraphicalTakeoffActions.updateLineItemByChangingAnnotationGroup on SplitPrimaryDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup action when update fault tolerance is disabled', () => {
+      const actionType = ActionType.addToRun;
       effects.isUpdateFaultToleranceEnabled = signal(false);
 
       actions$ = hot('a', {
         a: SplitWindowBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroup({
           itemIds: [],
           annotationDetails: { annotationGroup: null, countedCount: 0, countedLength: 0 },
+          actionType: actionType,
         }),
       });
 
@@ -53,7 +56,8 @@ describe('SplitWindowDrawingUpdateOrchestratorEffects', () => {
           a: GraphicalTakeoffActions.updateLineItemByChangingAnnotationGroup({
             itemIds: [],
             annotationDetails: { annotationGroup: null, countedCount: 0, countedLength: 0 },
-          }),
+          },
+        ),
         })
       );
     });
@@ -77,6 +81,7 @@ describe('SplitWindowDrawingUpdateOrchestratorEffects', () => {
             countedCount: 10,
             countedLength: 20,
           },
+          actionType: ActionType.addToRun,
         }),
       });
 
@@ -94,6 +99,7 @@ describe('SplitWindowDrawingUpdateOrchestratorEffects', () => {
               ],
               annotationGroups: [annotationGroup],
             },
+            actionType: ActionType.addToRun,
           }),
         })
       );

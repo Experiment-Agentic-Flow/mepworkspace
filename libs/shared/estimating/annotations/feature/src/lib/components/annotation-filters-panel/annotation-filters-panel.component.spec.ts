@@ -1,3 +1,4 @@
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
@@ -14,6 +15,7 @@ import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { AnnotationFiltersPanelComponent } from './annotation-filters-panel.component';
+import { toSignal } from '@angular/core/rxjs-interop';
 
 describe('AnnotationFiltersPanelComponent', () => {
   let component: AnnotationFiltersPanelComponent;
@@ -26,6 +28,9 @@ describe('AnnotationFiltersPanelComponent', () => {
       anyFilterTakeoffIds$: EMPTY,
       isEstimatingFilteringEnabled$: EMPTY,
       baseFilters$: EMPTY,
+      get baseFilters() {
+        return signal<AnnotationFilterState>(null);
+      },
       annotationGroups$: EMPTY,
     });
 
@@ -82,6 +87,7 @@ describe('AnnotationFiltersPanelComponent', () => {
           isUnlinkedChecked: true,
         } as AnnotationFilterState;
         annotationsFacade.baseFilters$ = of(baseFilters);
+        jest.spyOn(annotationsFacade, 'baseFilters').mockImplementation(signal(baseFilters));
         annotationsFacade.annotationGroups$ = of([
           {
             user: { id: userId, name: 'user-name' } as AnnotationGroupUser,
@@ -118,6 +124,7 @@ describe('AnnotationFiltersPanelComponent', () => {
           isUnlinkedChecked: true,
         } as AnnotationFilterState;
         annotationsFacade.baseFilters$ = of(baseFilters);
+        jest.spyOn(annotationsFacade, 'baseFilters').mockImplementation(signal(baseFilters));
         annotationsFacade.annotationGroups$ = of([
           {
             user: { id: userId, name: 'user-name' } as AnnotationGroupUser,
@@ -159,6 +166,7 @@ describe('AnnotationFiltersPanelComponent', () => {
           isUnlinkedChecked: true,
         } as AnnotationFilterState;
         annotationsFacade.baseFilters$ = of(baseFilters);
+        jest.spyOn(annotationsFacade, 'baseFilters').mockImplementation(signal(baseFilters));
         annotationsFacade.annotationGroups$ = of([
           {
             user: { id: userId, name: 'user-name' } as AnnotationGroupUser,
@@ -195,6 +203,7 @@ describe('AnnotationFiltersPanelComponent', () => {
         isUnlinkedChecked: true,
       } as AnnotationFilterState;
       annotationsFacade.baseFilters$ = of(baseFilters);
+      jest.spyOn(annotationsFacade, 'baseFilters').mockImplementation(signal(baseFilters));
       annotationsFacade.annotationGroups$ = of([
         {
           user: { id: 'userId1', name: 'user-name-1' } as AnnotationGroupUser,
@@ -216,6 +225,77 @@ describe('AnnotationFiltersPanelComponent', () => {
     });
   });
 
+  describe('onTakeoffCheckboxChange', () => {
+    it('should call updateAnnotationBaseFilters and set isUnlinkedChecked and isLinkedChecked to true', () => {
+      const userId = 'userId';
+      const layerId = 'layerId';
+      const baseFilters = {
+        users: {
+          userId: { checked: true, isVisible: true },
+        } as Record<string, { checked: boolean; isVisible: boolean }>,
+        layers: {
+          layerId: { checked: true, isVisible: true },
+        } as Record<string, { checked: boolean; isVisible: boolean }>,
+        isNonTakeoffChecked: true,
+        isLinkedChecked: true,
+        isUnlinkedChecked: false,
+      } as AnnotationFilterState;
+      annotationsFacade.baseFilters$ = of(baseFilters);
+      jest.spyOn(annotationsFacade, 'baseFilters').mockImplementation(signal(baseFilters));
+      annotationsFacade.annotationGroups$ = of([
+        {
+          user: { id: userId, name: 'user-name' } as AnnotationGroupUser,
+        } as AnnotationGroup,
+      ] as AnnotationGroup[]);
+      const layer = { id: layerId, nodeName: 'layer-name' } as LayerNode;
+      annotationLayersApi.layers$ = of([layer]);
+      jest.spyOn(annotationsFacade, 'updateAnnotationBaseFilters');
+
+      createComponent();
+      component.onTakeoffCheckboxChange();
+
+      expect(annotationsFacade.updateAnnotationBaseFilters).toHaveBeenCalledWith({
+        ...baseFilters,
+        isLinkedChecked: true,
+        isUnlinkedChecked: true,
+      });
+    });
+
+    it('should call updateAnnotationBaseFilters and set isUnlinkedChecked and isLinkedChecked to false', () => {
+      const userId = 'userId';
+      const layerId = 'layerId';
+      const baseFilters = {
+        users: {
+          userId: { checked: true, isVisible: true },
+        } as Record<string, { checked: boolean; isVisible: boolean }>,
+        layers: {
+          layerId: { checked: true, isVisible: true },
+        } as Record<string, { checked: boolean; isVisible: boolean }>,
+        isNonTakeoffChecked: true,
+        isLinkedChecked: true,
+        isUnlinkedChecked: true,
+      } as AnnotationFilterState;
+      annotationsFacade.baseFilters$ = of(baseFilters);
+      jest.spyOn(annotationsFacade, 'baseFilters').mockImplementation(signal(baseFilters));
+      annotationsFacade.annotationGroups$ = of([
+        {
+          user: { id: userId, name: 'user-name' } as AnnotationGroupUser,
+        } as AnnotationGroup,
+      ] as AnnotationGroup[]);
+      const layer = { id: layerId, nodeName: 'layer-name' } as LayerNode;
+      annotationLayersApi.layers$ = of([layer]);
+      jest.spyOn(annotationsFacade, 'updateAnnotationBaseFilters');
+
+      createComponent().onTakeoffCheckboxChange();
+
+      expect(annotationsFacade.updateAnnotationBaseFilters).toHaveBeenCalledWith({
+        ...baseFilters,
+        isLinkedChecked: false,
+        isUnlinkedChecked: false,
+      });
+    });
+  });
+
   describe('onCheckboxChange', () => {
     it('should call updateAnnotationBaseFilters', () => {
       const userId = 'userId';
@@ -232,6 +312,39 @@ describe('AnnotationFiltersPanelComponent', () => {
         isUnlinkedChecked: true,
       } as AnnotationFilterState;
       annotationsFacade.baseFilters$ = of(baseFilters);
+      jest.spyOn(annotationsFacade, 'baseFilters').mockImplementation(signal(baseFilters));
+      annotationsFacade.annotationGroups$ = of([
+        {
+          user: { id: userId, name: 'user-name' } as AnnotationGroupUser,
+        } as AnnotationGroup,
+      ] as AnnotationGroup[]);
+      const layer = { id: layerId, nodeName: 'layer-name' } as LayerNode;
+      annotationLayersApi.layers$ = of([layer]);
+      jest.spyOn(annotationsFacade, 'updateAnnotationBaseFilters');
+
+      createComponent().onCheckboxChange();
+
+      expect(annotationsFacade.updateAnnotationBaseFilters).toHaveBeenCalledWith(baseFilters);
+    });
+  });
+
+  describe('onCheckboxChange', () => {
+    it('should call updateAnnotationBaseFilters', () => {
+      const userId = 'userId';
+      const layerId = 'layerId';
+      const baseFilters = {
+        users: {
+          userId: { checked: true, isVisible: true },
+        } as Record<string, { checked: boolean; isVisible: boolean }>,
+        layers: {
+          layerId: { checked: true, isVisible: true },
+        } as Record<string, { checked: boolean; isVisible: boolean }>,
+        isNonTakeoffChecked: true,
+        isLinkedChecked: true,
+        isUnlinkedChecked: true,
+      } as AnnotationFilterState;
+      annotationsFacade.baseFilters$ = of(baseFilters);
+      jest.spyOn(annotationsFacade, 'baseFilters').mockImplementation(signal(baseFilters));
       annotationsFacade.annotationGroups$ = of([
         {
           user: { id: userId, name: 'user-name' } as AnnotationGroupUser,
@@ -264,6 +377,7 @@ describe('AnnotationFiltersPanelComponent', () => {
           isUnlinkedChecked: true,
         } as AnnotationFilterState;
         annotationsFacade.baseFilters$ = of(baseFilters);
+        jest.spyOn(annotationsFacade, 'baseFilters').mockImplementation(signal(baseFilters));
         annotationsFacade.annotationGroups$ = of([
           {
             user: { id: userId, name: 'user-name' } as AnnotationGroupUser,

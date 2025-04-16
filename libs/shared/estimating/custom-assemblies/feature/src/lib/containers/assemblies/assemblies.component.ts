@@ -5,7 +5,7 @@ import { cloneDeep } from 'lodash';
 import { filter, take, takeUntil } from 'rxjs/operators';
 import { AssembliesFacade  } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
 import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
-import { ContentList, ReplaceAssemblyRequest, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { ContentList, SplitterConfig } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { AssembliesGridComponent } from '../../components/assemblies/assemblies-grid.component';
 import { featureScopeFactory } from '../../transloco.scope';
 import { SharedContentListManagementFeatureModule } from '@hcworkspace/shared/content/list-management/feature';
@@ -88,10 +88,6 @@ export class AssembliesComponent {
       e.cancel = true;
       return;
     }
-    const moveRequest: ReplaceAssemblyRequest = {
-      description: e.event.itemData.description,
-      listId: e.destinationList.id,
-    };
-    this.assembliesFacade.moveAssembly(e.event.itemData.id, moveRequest);
+    this.assembliesFacade.moveAssembly(e.event.itemData.id, undefined, undefined, e.destinationList.id);
   }
 }

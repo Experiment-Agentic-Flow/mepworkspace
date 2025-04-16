@@ -41,6 +41,9 @@ import { CommonHeaderCellTemplatesComponent } from './templates/common/common-he
 import { ContentHostDirective } from './templates/content-host.directive';
 import { MEPTemplateDirective } from './templates/mep-template.directive';
 import dxTreeList from 'devextreme/ui/tree_list';
+import { validateDevExtremeLicense } from 'devextreme-validator';
+
+validateDevExtremeLicense();
 
 @Component({
   selector: 'mock-cell-template',
@@ -1801,6 +1804,29 @@ describe('MEPGridComponent', () => {
         expect(component.dxGrid.instance.clearSorting).toHaveBeenCalled();
       });
     });
+
+    describe('Grid Api', () => {
+      it('should allow the consumer to deactivate reordering', () => {
+        setupReOrderingFixture();
+        const gridApiReadySpy = jest.spyOn(component.gridApiReady, 'emit');
+        fixture.detectChanges();
+        jest.spyOn(component.dxGrid.instance, 'option');
+        component.ngAfterViewInit();
+
+        const toolbarArgs = (component.dxGrid.instance.option as any as jest.Mock).mock.calls[0][1];
+        const reorderToolbarItem = toolbarArgs.items.find((item) => item.id === 'reorderItems');
+        const gridApi = gridApiReadySpy.mock.lastCall[0];
+        
+        reorderToolbarItem.itemClicked(); // Enable reordering
+        
+        // Act
+        gridApi.deactivateReordering();
+
+        // Assert
+        expect(component.showRowDragAndDropIcons()).toBeFalsy(); // Disabled
+        expect(reorderToolbarItem.templateClass()).toEqual(''); // Not active
+      });
+    })
   });
 
   describe('noDataInfoGraphic', () => {

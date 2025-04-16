@@ -68,6 +68,21 @@ describe('DrawingService', () => {
       req.flush([{ name: 'drawing' }]);
     });
 
+    describe('updateDrawingNumberText', () => {
+      it('should send a patch request to replace drawing numberText', () => {
+        const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+        const subject: DrawingsService = TestBed.inject(DrawingsService);
+        subject.updateDrawingNumberText('drawing-1', 'new numberText').subscribe((drawings) => {});
+
+        const req = httpTestingController.expectOne(`${drawingsBaseUri}/drawing/drawing-1`);
+        expect(req.request.method).toEqual('PATCH');
+        expect(req.request.body).toEqual([{ op: 'replace', path: '/numberText', value: 'new numberText' }]);
+
+        req.flush([]);
+      });
+    });
+
     describe('updateDrawingName', () => {
       it('should send a patch request to replace drawing name', () => {
         const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);

@@ -129,16 +129,15 @@
             #wbsItemContainer
             *ngFor="let wbsRow of wbsRows"
             [wbsTypes]="wbsTypes"
-            [wbs]="wbsRow"
+            [wbsItemRow]="wbsRow"
             [parentWbsRows]="wbsRows"
-            [wbsTypeClient]="wbsHierarchy.wbsTypeClient"
-            [estimateDataAccess]="estimateDataAccess"
+            [queryWbsItemsInUse]="queryWbsItemsInUse"
             [allWbsRows]="allDisplayedWbsRows"
             [showSettingsPanel]="showSettings"
             [keyQuantityTypes]="keyQuantityTypes"            
             [showKeyQuantityTypes]="showKeyQuantityTypes"
             [units]="units"            
-            [showUnits]="showUnits" 
+            [showUnits]="showUnits"
             (wbsDelete)="busy = $event.showLoader"
           ></wbs-items-container>
           <ng-container *ngIf=" ! wbsRows || wbsRows.length === 0">

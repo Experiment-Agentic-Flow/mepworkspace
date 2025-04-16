@@ -151,23 +151,19 @@
       </div>
     </div>
 
-    <div class="row point-style-colors-container">
-      <div class="col-md-3">
-        <mep-annotation-color
-          [annotationProperty]="'pointTextColor'"
-          [label]="t('pointTextColor')"
-          [alphaChannel]="'enabled'"
-          [defaultColor]="defaultPointTextColor"
-        ></mep-annotation-color>
-      </div>
-      <div class="col-md-3">
-        <mep-annotation-color
-          [annotationProperty]="'pointTextBackground'"
-          [label]="t('pointTextBackground')"
-          [alphaChannel]="'enabled'"
-          [defaultColor]="defaultPointTextBackground"
-        ></mep-annotation-color>
-      </div>
+    <div class="point-style-colors-container">
+      <mep-annotation-color
+        [annotationProperty]="'pointTextColor'"
+        [label]="t('pointTextColor')"
+        [alphaChannel]="'enabled'"
+        [defaultColor]="defaultPointTextColor"
+      ></mep-annotation-color>
+      <mep-annotation-color
+        [annotationProperty]="'pointTextBackground'"
+        [label]="t('pointTextBackground')"
+        [alphaChannel]="'enabled'"
+        [defaultColor]="defaultPointTextBackground"
+      ></mep-annotation-color>
     </div>
   </div>
 </form>

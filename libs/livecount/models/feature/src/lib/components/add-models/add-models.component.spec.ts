@@ -3,7 +3,7 @@ import { AddModelsComponent } from './add-models.component';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { MockComponent, MockService } from 'ng-mocks';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { DxPopupComponent, DxPopupModule, DxScrollViewComponent } from 'devextreme-angular';
+import { DxPopupComponent, DxScrollViewComponent } from 'devextreme-angular';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { BehaviorSubject, of, Subject } from 'rxjs';
@@ -75,6 +75,7 @@ describe(AddModelsComponent.name, () => {
         MockComponent(DxPopupComponent),
         MockComponent(DxScrollViewComponent),
         MockComponent(SaveTemplateComponent),
+        MockComponent(DxPopupComponent),
       ],
       imports: [
         TranslocoTestingModule.forRoot({
@@ -84,7 +85,7 @@ describe(AddModelsComponent.name, () => {
             defaultLang: 'en',
           },
         }),
-        DxPopupModule,
+
       ],
       providers: [
         { provide: ModelsFacade, useValue: modelsFacade },
@@ -511,6 +512,47 @@ describe(AddModelsComponent.name, () => {
 
       expect(component['unsubscribe$'].next).toHaveBeenCalled();
       expect(component['unsubscribe$'].complete).toHaveBeenCalled();
+    });
+  });
+
+  describe('onAddModel()', () => {
+    let processModelSpy: jest.SpyInstance;
+    let emitCloseSpy: jest.SpyInstance;
+    const mockModelDetails = {
+      allFilesPromises: [
+        Promise.resolve({
+          blob: new Blob(['test content'], { type: 'text/plain' }),
+          fileName: 'test_file.rvt',
+          connectFileId: 'test_connect_id',
+        }),
+      ],
+      selectedEstimateId: 'test_estimate_id',
+      selectedProjectId: 'test_project_id',
+      selectedCustomerId: 'test_customer_id',
+    };
+
+    beforeEach(() => {
+      createComponent();
+      processModelSpy = jest.spyOn(component, 'processModel').mockImplementation();
+      emitCloseSpy = jest.spyOn(component.close, 'emit');
+    });
+
+    it('should assign the provided model details to selectedModelDetails', async () => {
+      await component.onAddModel(mockModelDetails);
+      
+      expect(component.selectedModelDetails).toEqual(mockModelDetails);
+    });
+
+    it('should emit close event', async () => {
+      await component.onAddModel(mockModelDetails);
+      
+      expect(emitCloseSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call processModel', async () => {
+      await component.onAddModel(mockModelDetails);
+      
+      expect(processModelSpy).toHaveBeenCalledTimes(1);
     });
   });
 });

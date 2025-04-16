@@ -24,6 +24,7 @@
         id="assembliesGrid"
         [gridOptions]="gridOptions"
         (onRowMoved)="onRowMoved($event)"
+        (gridApiReady)="onGridApiReady($event)"
       ></mep-grid>
     </ng-container>
   </ng-template>

@@ -5,7 +5,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ApplyIdComponent } from './apply-id.component';
 import { FormsModule } from '@angular/forms';
-import { DxButtonModule } from 'devextreme-angular';
+import { DxButtonComponent } from 'devextreme-angular';
 import { ApplyIdInfo } from '../../../models/apply-id-model';
 import { ApplyConduitIdReturnCodes, ApplyEquipmentDeviceIdReturnCodes } from '../../../models/apply-id-return-codes';
 import { of } from 'rxjs';
@@ -13,7 +13,7 @@ import { APPLY_ID_FACADE_TOKEN } from '../../../../../../data-access/src/lib/dom
 import { ActivatedRoute } from '@angular/router';
 import { GlobalConstants } from '../../../constants/global-constants';
 import { CommonModule } from '@angular/common';
-import { MockModule } from 'ng-mocks';
+import { MockComponent } from 'ng-mocks';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
@@ -42,8 +42,8 @@ describe('ApplyIdComponent', () => {
     } as unknown as jest.Mocked<AcrylicSurfaceService>;
 
     await TestBed.configureTestingModule({
-      declarations: [ApplyIdComponent],
-      imports: [CommonModule, FormsModule, SysqueFrameModule, AlertModule, MockModule(DxButtonModule)],
+      declarations: [ApplyIdComponent, MockComponent(DxButtonComponent)],
+      imports: [CommonModule, FormsModule, SysqueFrameModule, AlertModule],
       providers: [
         { provide: APPLY_ID_FACADE_TOKEN, useValue: mockApplyIdFacade },
         { provide: ActivatedRoute, useValue: mockActivatedRoute },
