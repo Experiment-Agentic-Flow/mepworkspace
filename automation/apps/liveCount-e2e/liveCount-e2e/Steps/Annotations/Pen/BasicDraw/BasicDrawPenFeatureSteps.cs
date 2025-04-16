@@ -89,7 +89,6 @@ namespace liveCount_e2e.Steps.Annotations.Pen.BasicDraw
       _customStyleData = common[16];
       _annotationTypeData = common[23];
       _updatedStyleData = common[21];
-      _typeData = common[6];
     }
 
     #endregion Constructor
