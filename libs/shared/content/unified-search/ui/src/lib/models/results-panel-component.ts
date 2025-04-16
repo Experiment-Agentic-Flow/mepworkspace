@@ -1,5 +1,6 @@
 import { ResultsComponentConfig } from './results-component-config';
-import { EventEmitter, Signal } from '@angular/core';
+import { EventEmitter } from '@angular/core';
+import { ResultFilterCategory } from '@hcworkspace/shared/content/unified-search/data-access';
 
 export class PageChangeParams {
   pageNumber: number;
@@ -24,4 +25,8 @@ export interface ISearchResultsPanelComponent {
   showNothingToSearchForImage: boolean;
   showSelectedItemHasNoResultsImage: boolean;
   showDataLoadError?: boolean;
+  filterCategories: Array<ResultFilterCategory>;
+  selectedFilterCategories: Array<ResultFilterCategory>;
+  resultFilterCategoriesLoading: boolean;
 }
+

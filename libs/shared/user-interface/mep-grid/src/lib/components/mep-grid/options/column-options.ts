@@ -25,6 +25,7 @@ export interface MEPColumnOptions extends Omit<Column, 'cellTemplate' | 'headerC
   customHeaderCellTemplate?: { templateName: string; component: Type<any> };
   id?: string;
   columnHeaderTooltip?: string;
+  customFilterKey?: string;
 }
 
 export const defaultColumnOptions: MEPColumnOptions = {
