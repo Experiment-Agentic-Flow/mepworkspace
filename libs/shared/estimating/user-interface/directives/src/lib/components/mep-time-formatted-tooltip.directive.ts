@@ -1,8 +1,9 @@
 import { Directive, ElementRef, OnInit, OnChanges, input, inject } from '@angular/core';
-import { ValueToTimeConverter } from '@hcworkspace/shared/utilities/value-to-time-converter';
+import { ValueToTimeConverter } from '../services/value-to-time-converter';
 
 @Directive({
-  selector: '[mepTimeFormattedTooltip]'
+  selector: '[mepTimeFormattedTooltipCellTemplate]',
+  standalone: false,
 })
 export class MEPTimeFormattedTooltipDirective implements OnInit, OnChanges {
   private PROPERTY_NOT_FOUND = 'Property not found';

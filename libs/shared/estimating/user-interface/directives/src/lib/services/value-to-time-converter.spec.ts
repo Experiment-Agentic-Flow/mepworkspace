@@ -7,11 +7,11 @@ describe('ValueToTimeConverter', () => {
   const translocoService = <any>{
     translate(value: any) {
       switch (value) {
-        case 'converter.hour':
+        case 'sharedEstimatingUserInterfaceDirectives.hour':
           return 'h';
-        case 'converter.min':
+        case 'sharedEstimatingUserInterfaceDirectives.min':
           return 'min';
-        case 'converter.per':
+        case 'sharedEstimatingUserInterfaceDirectives.per':
           return 'per';
         default:
           return value;

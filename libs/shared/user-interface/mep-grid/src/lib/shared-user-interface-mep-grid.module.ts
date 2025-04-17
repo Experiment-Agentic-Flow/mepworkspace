@@ -2,7 +2,6 @@ import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
 import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { SharedUtilitiesValueToTimeConverterModule } from '@hcworkspace/shared/utilities/value-to-time-converter';
 import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import {
@@ -24,7 +23,6 @@ import { CommonCellTemplatesComponent } from './components/mep-grid/templates/co
 import { CommonHeaderCellTemplatesComponent } from './components/mep-grid/templates/common/common-header-cell-templates.component';
 import { ContentHostDirective } from './components/mep-grid/templates/content-host.directive';
 import { MEPCellNotificationDirective } from './components/mep-grid/templates/mep-cell-notification.directive';
-import { MEPTimeFormattedTooltipDirective } from './components/mep-grid/templates/mep-time-formatted-tooltip.directive';
 import { MEPTemplateDirective } from './components/mep-grid/templates/mep-template.directive';
 import { featureScopeFactory } from './transloco.scope';
 
@@ -42,8 +40,7 @@ import { featureScopeFactory } from './transloco.scope';
     DxScrollViewModule,
     SharedUserInterfaceMepInfographicModule,
     DxTreeViewModule,
-    DxTooltipModule,
-    SharedUtilitiesValueToTimeConverterModule,
+    DxTooltipModule
   ],
   declarations: [
     MEPGridComponent,
@@ -56,9 +53,8 @@ import { featureScopeFactory } from './transloco.scope';
     MEPColumnPickerComponent,
     GroupingSelectionComponent,
     GroupItemSelectorComponent,
-    MEPTimeFormattedTooltipDirective,
   ],
-  exports: [MEPGridComponent, MEPTemplateDirective, MEPCellNotificationDirective, MEPTimeFormattedTooltipDirective],
+  exports: [MEPGridComponent, MEPTemplateDirective, MEPCellNotificationDirective],
   providers: [
     {
       provide: TRANSLOCO_SCOPE,

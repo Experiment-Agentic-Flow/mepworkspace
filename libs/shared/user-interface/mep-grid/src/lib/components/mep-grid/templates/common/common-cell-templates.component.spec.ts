@@ -6,7 +6,7 @@ import { DxDataGridModule, DxTemplateModule } from 'devextreme-angular';
 import { validateDevExtremeLicense } from 'devextreme-validator';
 import { MEPExtensionMethods } from '../../extensions/extension-methods';
 import { amberCellNotificationOption, MEPCellNotificationOptions } from '../../options/mep-cell-notification-options';
-import { MEPTimeFormattedTooltipDirective  } from '../mep-time-formatted-tooltip.directive';
+import { MEPTimeFormattedTooltipDirective } from '../mep-time-formatted-tooltip.directive';
 import { CommonCellTemplatesComponent } from './common-cell-templates.component';
 
 validateDevExtremeLicense();
@@ -58,7 +58,7 @@ describe('CommonCellTemplatesComponent', () => {
         TranslocoLocaleModule,
       ],
       providers: [provideTranslocoLocale()],
-      declarations: [WrapperComponent, CommonCellTemplatesComponent, MEPCellNotificationDirective, MEPTimeFormattedTooltipDirective ],
+      declarations: [WrapperComponent, CommonCellTemplatesComponent, MEPCellNotificationDirective, MEPTimeFormattedTooltipDirective],
     }).compileComponents();
   }));
 
@@ -501,7 +501,7 @@ describe('CommonCellTemplatesComponent', () => {
     { templateName: 'precisionThreeCell', item: { labor: 1.123 }, expectedToolTip: '1.123' },
     {
       templateName: 'mepTimeFormattedTooltip', item: { labor: 1.123, laborQuantity: 1 },
-      expectedToolTip: '1.123 (1 converter.hour 7.38 converter.min) converter.per 1'
+      expectedToolTip: '1.123 (1 sharedEstimatingUserInterfaceDirectives.hour 7.38 sharedEstimatingUserInterfaceDirectives.min) sharedEstimatingUserInterfaceDirectives.per 1'
     }
   ].forEach((cellTemplateTestValue) => {
     describe(`${cellTemplateTestValue.templateName}`, () => {
