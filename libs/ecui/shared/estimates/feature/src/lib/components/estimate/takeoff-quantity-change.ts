@@ -217,11 +217,11 @@ export class TakeoffQuantityChange {
           changeMethod
         );
 
-        this.updateItemTakeoffQty(estimateItem, 0, "", results.values, results.passRemark, results.passNumber, changeMethod);
+        this.updateItemTakeoffQty(estimateItem, 0, "", results.values, results.passRemark, "", results.passNumber, changeMethod);
 
         if (estimateItem.isAssemblyHeader) {
           for (let index = 0; index < estimateItem.childItems.length; ++index) {
-            this.updateItemTakeoffQty(estimateItem.childItems[index], 0, "", results.values, results.passRemark, results.passNumber, changeMethod);
+            this.updateItemTakeoffQty(estimateItem.childItems[index], 0, "", results.values, results.passRemark, "", results.passNumber, changeMethod);
           }
         }
       } catch (error) {
@@ -249,7 +249,7 @@ export class TakeoffQuantityChange {
     this.applyTakeoffCalculatorResult(results, ChangeMethod.SubtractQuantity);
   }
 
-  onUpdatePass(results: TakeoffCalculatorResult) {
+  onUpdateQuantity(results: TakeoffCalculatorResult) {
     this.applyTakeoffCalculatorResult(results, ChangeMethod.UpdateQuantity);
   }
 
@@ -274,8 +274,9 @@ export class TakeoffQuantityChange {
 
       let value = result.value;
       let unit = result.unit;
-
-      this.updateItemTakeoffQty(estimateItem, value, unit, results.values, results.passRemark, results.passNumber, changeMethod);
+      let formulaId = estimateItem.isAssemblyHeader ? "" : results.formulaId;
+      
+      this.updateItemTakeoffQty(estimateItem, value, unit, results.values, results.passRemark, formulaId, results.passNumber, changeMethod);
 
       if (estimateItem.isAssemblyHeader) {
         const memberResults = results.results.slice(1);
@@ -283,7 +284,7 @@ export class TakeoffQuantityChange {
         for (let index = 0; index < numberOfResults; ++index) {
           value = memberResults[index].value;
           unit = memberResults[index].unit;
-          this.updateItemTakeoffQty(estimateItem.childItems[index], value, unit, results.values, results.passRemark, results.passNumber, changeMethod);
+          this.updateItemTakeoffQty(estimateItem.childItems[index], value, unit, results.values, results.passRemark, "", results.passNumber, changeMethod);
         }
       }
     } catch (error) {
@@ -303,6 +304,7 @@ export class TakeoffQuantityChange {
     resultUnit: string,
     variableValues: VariableValue[],
     passRemark: string,
+    formulaId: string,
     passNumberReplaced: number,
     changeMethod: ChangeMethod
   ) {
@@ -321,7 +323,7 @@ export class TakeoffQuantityChange {
         passType = PassType.Subtract;
       else if (changeMethod === ChangeMethod.UpdateQuantity)
         passType = PassType.Update;
-
+      
       if (convertedValue != undefined) {
         const fieldName = EstimateItem.nameof("takeoffQuantity");
         const annotationsBefore = this.getLinkedAnnotationsFromPasses(estimateItem);
@@ -343,7 +345,8 @@ export class TakeoffQuantityChange {
         let passTable = new PassTable(estimateItem.passesByNumber);
 
         const pass = passTable.addPass(passType, passRemark, passValues, passResult);
-       
+        pass.formulaId = formulaId;
+
         const newValue = passTable.getTotal(takeoffUnit, (value: number, fromUnit: string, toUnit: string) => this.unitRepository.doUnitConversion(value, fromUnit, toUnit));
 
         if (newValue === undefined) {
@@ -379,7 +382,7 @@ export class TakeoffQuantityChange {
     if (value) {
       if (key === TakeoffCalculatorMessageKey.Add || 
           key === TakeoffCalculatorMessageKey.Subtract ||
-          key === TakeoffCalculatorMessageKey.UpdatePass ||
+          key === TakeoffCalculatorMessageKey.Update ||
           key === TakeoffCalculatorMessageKey.ReplacePass || 
           key === TakeoffCalculatorMessageKey.RemovePass) {
         
@@ -393,8 +396,8 @@ export class TakeoffQuantityChange {
             this.onAddToQuantity(result);  
         else if (key === TakeoffCalculatorMessageKey.Subtract)
             this.onSubtractFromQuantity(result);  
-        else if (key === TakeoffCalculatorMessageKey.UpdatePass)
-            this.onUpdatePass(result);         
+        else if (key === TakeoffCalculatorMessageKey.Update)
+          this.onUpdateQuantity(result);            
         else if (key === TakeoffCalculatorMessageKey.ReplacePass)
             this.onReplacePass(result);  
         else if (key === TakeoffCalculatorMessageKey.RemovePass)              

@@ -45,7 +45,7 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
   formulaForCalculator: Formula;
   nameLogic: TextInputLogic = new TextInputLogic();;
   private unsubscribe = new Subject<void>();
-  readonly breadcrumbItems: BreadcrumbItem[] = [];
+  breadcrumbItems: BreadcrumbItem[] = [];
   moreVariableMenuItems: DropdownItem[] = [];
   variables: Variable[] = [];
   variablesColumnInfos: ColumnInfo[] = [];
@@ -255,8 +255,9 @@ export class EditFormulaComponent implements OnInit, OnDestroy, AfterViewChecked
 
 
   setBreadcrumbs() {
-    this.breadcrumbItems.clear();
-    this.breadcrumbItems.push(BreadcrumbItem.createRouteItem(this.translation.translate('editFormula.breadcrumb'), '/formulas/formulastable'));
+    this.breadcrumbItems = [];
+    this.breadcrumbItems.push(BreadcrumbItem.createRouteItem(this.translation.translate('formulas.breadcrumbTitle'), 'libraries/system-tables'));
+    this.breadcrumbItems.push(BreadcrumbItem.createRouteItem(this.translation.translate("formulas.breadcrumbTableName"), '/formulas/list'));
     this.breadcrumbItems.push(BreadcrumbItem.createLabelItem(this.translation.translate('editFormula.breadcrumbFormula')));
   }
 

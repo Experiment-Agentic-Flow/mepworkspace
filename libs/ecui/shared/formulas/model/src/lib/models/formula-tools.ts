@@ -285,7 +285,7 @@ export class FormulaTools {
                 unitWithCode = {code: unitCode, name: "", unitTypeDisplayName: "", unitTypeDefinition: ""};
         }
 
-        formula.id = Formula.autoformulaIdPrefix + (unitCode ?? "");
+        formula.id = Formula.composeAutoFormulaId(unitCode);
         formula.unit = unitWithCode.code;
         formula.name = unitWithCode.code;
         if (unitWithCode.unitTypeDisplayName) {
@@ -308,7 +308,6 @@ export class FormulaTools {
         formula.variables.push(formulaVariable);
         formula.formulaMetaData = new FormulaMetaData();
         formula.formulaMetaData.variablesUsed = [formulaVariable.name];
-        formula.formulaMetaData.isAutoFormula = true;
         return formula;
     }
 

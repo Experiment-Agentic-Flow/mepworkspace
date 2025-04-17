@@ -1490,6 +1490,7 @@ describe('EstimateComponent', () => {
 
     component.takeoffQuantityChange.onAddToQuantity(undefined);
     component.takeoffQuantityChange.onSubtractFromQuantity(undefined);
+    component.takeoffQuantityChange.onUpdateQuantity(undefined);
 
     const resultValue = new TakeoffCalculatorResult();
     resultValue.results = [ {value: 11, name: "", id: "", unit: "acre"}];
@@ -1497,7 +1498,7 @@ describe('EstimateComponent', () => {
 
     component.takeoffQuantityChange.onAddToQuantity(resultValue);
     component.takeoffQuantityChange.onSubtractFromQuantity(resultValue);
-    component.takeoffQuantityChange.onUpdatePass(resultValue);
+    component.takeoffQuantityChange.onUpdateQuantity(resultValue);
     component.takeoffQuantityChange.onReplacePass(resultValue);
     component.takeoffQuantityChange.onRemovePass(resultValue);
 

@@ -13,7 +13,7 @@ import { Annotation, AnnotationGroup, AnnotationGroupType } from '@hcworkspace/s
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { StoreModule } from '@ngrx/store';
 import { EstimateItem } from 'libs/ecui/shared/estimates/feature/src/lib/data/EstimateItem';
-import { Pass, PassType, PassValue } from '@hcworkspace/ecui/shared/estimates/model';
+import { Pass, PassType, PassValue, PassTable } from '@hcworkspace/ecui/shared/estimates/model';
 import { AssemblyFormulaRepositoryStub } from 'libs/ecui/shared/formulas/data-access/src/lib/services/assemblyformula-repository.spec';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, throwError } from 'rxjs';
@@ -184,61 +184,6 @@ describe('TakeoffCalculatorComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should set_estimateItem', () => {
-    const spy = spyOn(component, 'setupTakeoffCalculatorOnEstmateItem');
-    const estimateItem1 = new EstimateItem("estimateId", "estimateItemId");
-    const estimateItem2 = new EstimateItem("estimateId", "estimateItemId");
-    const estimateItem3 = new EstimateItem("estimateId", "estimateItemIdDiff");
-    
-    component.takeoffCalculatorEstimateItem = undefined;
-    component.set_estimateItem = undefined;
-    expect(spy).not.toHaveBeenCalled();
-
-    component.takeoffCalculatorEstimateItem = estimateItem1;
-    component.set_estimateItem = estimateItem2;
-    expect(spy).not.toHaveBeenCalled();
-
-    component.takeoffCalculatorEstimateItem = undefined;
-    component.set_estimateItem = estimateItem2;
-    expect(spy).toHaveBeenCalledTimes(1);    
-
-    component.takeoffCalculatorEstimateItem = estimateItem1;
-    component.set_estimateItem = undefined;
-    expect(spy).toHaveBeenCalledTimes(2);    
-
-    component.takeoffCalculatorEstimateItem = estimateItem1;
-    component.set_estimateItem = estimateItem3;
-    expect(spy).toHaveBeenCalledTimes(3);    
-
-    estimateItem1.description = "test";
-    estimateItem2.description = "test2";
-    component.takeoffCalculatorEstimateItem = estimateItem1;
-    component.set_estimateItem = estimateItem2;
-    expect(component.takeoffCalculatorEstimateItem.description).toBe("test2");    
-    expect(spy).toHaveBeenCalledTimes(3);    
-
-    estimateItem1.description = "";
-    estimateItem2.description = "";
-    estimateItem1.takeoffUnit = "LF";
-    estimateItem2.takeoffUnit = "SF";
-
-    component.takeoffCalculatorEstimateItem = estimateItem1;
-    component.set_estimateItem = estimateItem2;
-    expect(spy).toHaveBeenCalledTimes(4);    
-
-    estimateItem1.description = "";
-    estimateItem2.description = "";
-    estimateItem1.takeoffUnit = "";
-    estimateItem2.takeoffUnit = "";
-    estimateItem1.formulaId = "1";
-    estimateItem2.formulaId = "2";
-
-    component.takeoffCalculatorEstimateItem = estimateItem1;
-    component.set_estimateItem = estimateItem2;
-    expect(spy).toHaveBeenCalledTimes(5);    
-  });
-
-
   it('should emit onAddResult and onSubtractResult', () => {
     component.calculationResultLogic.value = '12';
     const onAddSpy = spyOn(component.addToQuantity, 'emit');
@@ -248,6 +193,10 @@ describe('TakeoffCalculatorComponent', () => {
     const onSubSpy = spyOn(component.subtractFromQuantity, 'emit');
     component.onSubtractClicked();
     expect(onSubSpy).toHaveBeenCalled();
+
+    const onUpdateSpy = spyOn(component.updateQuantity, 'emit');
+    component.onUpdateClicked();
+    expect(onUpdateSpy).toHaveBeenCalled();
   });
 
   it('should emit value on changed quantity result', () => {
@@ -298,14 +247,14 @@ describe('TakeoffCalculatorComponent', () => {
     takeoffVariable.textInputLogic.value = '1';
     takeoffVariable.validateValue();
 
-    component.currentStatus = TakeoffCalculatorStatus.Loading;
+    component.takeoffCalculatorState.status = TakeoffCalculatorStatus.Loading;
     expect(component.resultPlaceholder).toBeDefined();
     component.onAddClicked();
-    component.currentStatus = TakeoffCalculatorStatus.Calculating;
+    component.takeoffCalculatorState.status = TakeoffCalculatorStatus.Calculating;
     expect(component.resultPlaceholder).toBeDefined();
     component.onSubtractClicked();
-    component.currentStatus = TakeoffCalculatorStatus.None;
-    component.currentStatus = TakeoffCalculatorStatus.None;
+    component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
+    component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
 
     component.setResultValue = undefined;
 
@@ -326,6 +275,66 @@ describe('TakeoffCalculatorComponent', () => {
     component.takeoffCalculatorState.assemblyHeaderError = 'error';
     expect(component.disabledAddSubtract).toBeTruthy();
   });
+
+  it('should createAutoFormulaFromFormulaId', () => {
+    const formulaId = Formula.autoformulaIdPrefix + "sqft";
+    const formula = component.createAutoFormulaFromFormulaId(formulaId);
+    expect(formula.unit).toEqual("sqft");
+  });
+
+  it('should getFormulaForPass', () => {
+    let formula1 = new Formula();
+    let formula2 = new Formula();
+
+    formula1.id = "1";
+    formula2.id = Formula.composeAutoFormulaId("sqft");
+
+    spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(formula1) as any);
+
+    component.getFormulaForPass(formula1.id).subscribe(formula => {
+      expect(formula.id).toEqual("1");
+    });
+
+    component.getFormulaForPass(formula2.id).subscribe(formula => {
+      expect(Formula.isAutoFormulaId(formula.id)).toBe(true);
+    });
+  });
+
+  it('should showFormulaSelect', () => {
+    component.takeoffCalculatorEstimateItem = undefined;
+    expect(component.showFormulaSelect).toBe(false);
+    component.takeoffCalculatorEstimateItem = new EstimateItem("1", "2");;
+    expect(component.showFormulaSelect).toBe(true);
+  });
+
+  it('should isAssemblyEstimateItem', () => {
+    component.takeoffCalculatorEstimateItem = undefined;
+    expect(component.isAssemblyEstimateItem).toBe(false);
+    component.takeoffCalculatorEstimateItem = new EstimateItem("1", "2");
+    expect(component.isAssemblyEstimateItem).toBe(false);
+    let assys = [
+      { member: false, header: true },
+      { member: true, header: false },
+      { member: true, header: true },
+    ];
+    assys.forEach(assy => {
+      component.takeoffCalculatorEstimateItem.isAssemblyMember = assy.member;
+      component.takeoffCalculatorEstimateItem.isAssemblyHeader = assy.header;
+      expect(component.isAssemblyEstimateItem).toBe(true);
+    });
+  });
+
+  it('should disableFormulaSelect', () => {
+    component.takeoffCalculatorEstimateItem = new EstimateItem("1", "2");
+    component.passTable = new PassTable();
+    component.passTable.addPass(PassType.Add, "", [], {name: "west", unit: "ft", value: 10});
+    component.passTable.addPass(PassType.New, "", [], {name: "east", unit: "ft", value: 10});
+    component.passTable.currentPassIndex = 0;
+
+    expect(component.disableFormulaSelect).toBe(true);
+    component.passTable.currentPassIndex = 1;
+    expect(component.disableFormulaSelect).toBe(false);
+  });  
 
   it('should scroll on focus', () => {
     const variable = new Variable();
@@ -903,6 +912,50 @@ describe('TakeoffCalculatorComponent', () => {
     expect(component.passTable.currentPassIndex).toBe(1);
   });
 
+  it('should passNextPrev', () => {
+    let getByIdFormula: Formula;
+    let formula1 = new Formula();
+    formula1.id = "1";
+    let formula2 = new Formula();
+    formula2.id = "2";
+
+    component.formula = formula2;
+
+    getByIdFormula = formula1;
+    spyOn(TestBed.inject(FormulaRepository), 'getById').and.returnValue(of(getByIdFormula) as any);
+
+    component.passTable = new PassTable();
+    component.passTable.addPass(PassType.Add, "", [], {name: "west", unit: "ft", value: 10});
+    component.passTable.addPass(PassType.Add, "", [], {name: "east", unit: "ft", value: 20});
+    component.passTable.addPass(PassType.New, "", [], {name: "", unit: "ft", value: 30});
+    
+    component.passTable.currentPassIndex = 0;
+    let pass = component.passTable.currentPass;
+    pass.formulaId = formula1.id;
+    component.passTable.currentPassIndex = 1;
+    pass = component.passTable.currentPass;
+    pass.formulaId = formula2.id;
+
+    component.passTable.currentPassIndex = 0;
+    component.passNextPrev(true);
+    expect(component.formulaId).toBe(formula1.id);
+  });
+
+
+  it('should initializeFromFormula', () => {
+    let formula1 = new Formula();
+    formula1.id = "id1";
+    formula1.id = "name1";
+    formula1.variables = [ new Variable("v1", "variableName", "ft")];
+    component.initializeFromFormula(formula1);
+    expect(component.formulaId).toBe(formula1.id);
+    expect(component.formulaSelectLogic.value).toBe(formula1.name);
+    expect(component.takeoffCalculatorValues.length).toBe(formula1.variables.length);
+    expect(component.takeoffCalculatorState.autoFormulaLoaded).toBe(false);
+
+  });
+
+
   it('should change variables', () => {
     const v1 = new Variable('id1', 'Slab length', 'ft');
     const tv1 = new TakeoffVariable(v1);
@@ -942,27 +995,27 @@ describe('TakeoffCalculatorComponent', () => {
     expect(component.passTable.passes.length).toBe(2); // we add a New Pass, so it's 2
   });
 
-  it('should onRemoveClicked', () => {
+  it('should onRemovePassClicked', () => {
     const spy = spyOn(component, 'showSuccessSnackBar');
-    component.currentStatus = TakeoffCalculatorStatus.None;
-    component.onRemoveClicked();
+    component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
+    component.onRemovePassClicked();
     expect(spy).toHaveBeenCalled();
 
     const spyBusy = spyOn(component, 'showBusyCalculatingSnackBar');
-    component.currentStatus = TakeoffCalculatorStatus.Calculating;
-    component.onRemoveClicked();
+    component.takeoffCalculatorState.status = TakeoffCalculatorStatus.Calculating;
+    component.onRemovePassClicked();
     expect(spyBusy).toHaveBeenCalled();
   });
 
-  it('should onReplaceClicked', () => {
+  it('should onReplacePassClicked', () => {
     const spy = spyOn(component, 'showSuccessSnackBar');
-    component.currentStatus = TakeoffCalculatorStatus.None;
-    component.onReplaceClicked();
+    component.takeoffCalculatorState.status = TakeoffCalculatorStatus.None;
+    component.onReplacePassClicked();
     expect(spy).toHaveBeenCalled();
 
     const spyBusy = spyOn(component, 'showBusyCalculatingSnackBar');
-    component.currentStatus = TakeoffCalculatorStatus.Calculating;
-    component.onReplaceClicked();
+    component.takeoffCalculatorState.status = TakeoffCalculatorStatus.Calculating;
+    component.onReplacePassClicked();
     expect(spyBusy).toHaveBeenCalled();
   });
 
@@ -1053,22 +1106,27 @@ describe('TakeoffCalculatorComponent', () => {
     let formula1 = new Formula();
     let formula2 = new Formula();
     let formula3 = new Formula();
-    formula1.id = "test1Id";
-    formula1.name = "test1";
-    formula2.id = "test2Id";
-    formula2.name = "test2";
-    formula3.id = Formula.autoformulaIdPrefix;
-    formula3.name = "test3";
 
-    component.allFormulas = [formula1, formula2, formula3];
-    
-    const newAllFormulas = [formula1, formula2];
+    formula1.id = "id1";
+    formula1.name = "name1";
+    formula2.id = "id2";
+    formula2.name = "name2";
+    formula3.id = Formula.composeAutoFormulaId("sqft");
 
-    component.loadAllFormulas(newAllFormulas);
+    component.allFormulas = [formula1, formula3];
 
-    expect(component.allFormulas.length).toBe(3);
-    expect(component.allFormulas[0].id).toBe(formula3.id);
-  });
+    component.loadAllFormulas([formula1, formula2]);
+
+    // sort by name, but autoformula at top
+    expect(Formula.isAutoFormula(component.allFormulas[0])).toBe(true);
+    expect(component.allFormulas[1].name).toBe("name1");
+
+    component.allFormulas = [formula1, formula2];
+
+    component.loadAllFormulas([formula2, formula1]);
+    // sort by name
+    expect(component.allFormulas[0].name).toBe("name1");
+  });  
 
 
   it('should updateAllFormulas', () => {

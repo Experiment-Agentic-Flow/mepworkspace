@@ -44,6 +44,7 @@ export class Pass {
     passNumber: number;
     type: PassType;
     remark: string;
+    formulaId: string;    
     values: PassValue[];
     result: PassValue; // don't need the name, but it is nice that result is the same type as the values.  Name will be blank
 
