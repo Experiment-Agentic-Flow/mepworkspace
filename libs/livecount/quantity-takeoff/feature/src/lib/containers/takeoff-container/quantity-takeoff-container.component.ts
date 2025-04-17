@@ -51,7 +51,6 @@ export class TakeoffContainerComponent implements OnInit {
   private activeQuantityTakeoffId: string;
   isAnnotationTypeChanged: boolean;
   quantitiesResolvedWithAnnotation = false;
-  show3DViewer = true;
   selectedTakeoffId$: BehaviorSubject<string> = new BehaviorSubject(undefined);
   showIframeHider: boolean;
   showBottomPanel$ = this.autocountFacade.activeContextRequiresCanvas$.pipe(
@@ -59,8 +58,8 @@ export class TakeoffContainerComponent implements OnInit {
       return !autocountContextRequiresCanvas;
     })
   );
-  imageURL: string;
   newGridHeight: number;
+  show3DViewer: boolean;
 
   constructor(
     private annotationsApi: AnnotationsApi,
@@ -109,6 +108,10 @@ export class TakeoffContainerComponent implements OnInit {
         .subscribe(({ changeScaleRequest: { scale, drawing, scaleMultiplier } }) => {
           this.drawingsApi.setScaleOnDrawing(scale, drawing, scaleMultiplier);
         });
+
+    this.quantityTakeoffManagerFacade.show3DViewer$.subscribe((show3DViewer) => {
+      this.show3DViewer = show3DViewer;
+    });
   }
 
   ngOnInit(): void {
@@ -313,15 +316,6 @@ export class TakeoffContainerComponent implements OnInit {
   private set3DViewerStatus() {
     this.quantityTakeoffManagerFacade.isDrawingSelected$.pipe(take(1)).subscribe((isDrawingSelected) => {
       this.show3DViewer = !isDrawingSelected;
-      this.getImageURL();
     });
-  }
-  floatingButtonClicked() {
-    this.show3DViewer = !this.show3DViewer;
-    this.getImageURL();
-  }
-
-  getImageURL() {
-    this.imageURL = this.show3DViewer ? 'assets/images/SegmentedSwitch_3D.svg' : 'assets/images/SegmentedSwitch_2D.svg';
   }
 }

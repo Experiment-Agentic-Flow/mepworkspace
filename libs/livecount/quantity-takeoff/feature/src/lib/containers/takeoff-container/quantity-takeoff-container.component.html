@@ -10,11 +10,11 @@
       <mep-main-graphical-takeoff
         *ngIf="!show3DViewer"
         [hasBottomPanel]="true"
-        [takeoffIdToSelect]="selectedTakeoffId$"
+        [takeoffIdToSelect]="selectedTakeoffId$ | async"
       >
       </mep-main-graphical-takeoff>
       <div id="connectViewer" *ngIf="show3DViewer">
-        <connect-viewer> </connect-viewer>
+        <connect-viewer></connect-viewer>
         <div [hidden]="!showIframeHider" class="iframe-hider"></div>
       </div>
     </as-split-area>
@@ -27,12 +27,6 @@
     >
       <div id="takeoffBottom" [class.bottom-open]="isBottomPanelOpen">
         <div class="bottom-panel-container">
-          <dx-speed-dial-action
-            [elementAttr]="{ class: 'switchView' }"
-            [icon]="imageURL"
-            (onClick)="floatingButtonClicked()"
-          >
-          </dx-speed-dial-action>
           <mep-quantity-takeoff-manager-overview
             (takeoffIdToSelect)="selectedTakeoffIdFromGrid($event)"
             [resizedGridHeight] = "newGridHeight"

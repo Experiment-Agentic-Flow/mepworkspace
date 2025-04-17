@@ -101,6 +101,9 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   @Output() selectedTakeoffRow: EventEmitter<QuantityTakeoffItem> = new EventEmitter();
   isOnlyRemainingElement: boolean = false;
 
+  show3DViewer = true;
+  imageURL: string = 'assets/images/SegmentedSwitch_3D.svg';
+
   constructor(
     private gridConfig: TakeoffItemGridConfig,
     private translocoService: TranslocoService,
@@ -116,6 +119,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+ 
     this.quantityTakeoffManagerFacade.setGridEdited(false);
     this.runInitialization();
   }
@@ -490,6 +494,13 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       },
       {
         ...defaultCustomButtonToolbarItem,
+        id: 'toggle3DViewButton',
+        imageSrc: this.imageURL,
+        location: 'before', 
+        itemClicked: () => this.floatingButtonClicked(),
+      },
+      {
+        ...defaultCustomButtonToolbarItem,
         id: 'addTakeoffElementButton',
         imageSrc: 'assets/images/add_Takeoff_element_button.svg',
         disableItem$: this.selectedRows.asObservable().pipe(map((rows) => rows.length <= 0)),
@@ -526,7 +537,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       },
     ];
   }
-
   downloadTakeoffItems() {
     const workbook = new Workbook();
     const worksheet = workbook.addWorksheet();
@@ -845,6 +855,14 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.isOnlyRemainingElement = event;
   }
   
+  floatingButtonClicked() {
+    this.quantityTakeoffManagerFacade.toggleShow3DViewer();
+    this.quantityTakeoffManagerFacade.show3DViewer$.pipe(take(1)).subscribe((show3DViewer) => {
+      this.imageURL = show3DViewer
+        ? 'assets/images/SegmentedSwitch_3D.svg'
+        : 'assets/images/SegmentedSwitch_2D.svg';
+    });
+  }
 }
 
 function is3DProperty(property?: string): boolean {
