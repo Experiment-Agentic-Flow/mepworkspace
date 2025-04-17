@@ -179,11 +179,20 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
       template: 'expandedRowTemplate',
     };
 
+    this.gridOptions.summary = {
+      totalItems: [
+        {
+          column: 'id',
+          summaryType: 'count'
+        }
+      ]
+    };
+
     this.gridOptions.editing.mode = 'cell';
     this.gridOptions.scrolling.showScrollbar = 'onHover';
     this.gridOptions.remoteOperations = true;
     this.gridOptions.scrolling.rowRenderingMode = 'virtual';
-    this.gridOptions.scrolling.mode = 'virtual';
+    this.gridOptions.scrolling.mode = 'infinite';
     this.gridOptions.paging.pageSize = 100;
     this.gridOptions.allowColumnReordering = true;
     this.gridOptions.onKeyDown = () => this.onCtrlAShortcut();
