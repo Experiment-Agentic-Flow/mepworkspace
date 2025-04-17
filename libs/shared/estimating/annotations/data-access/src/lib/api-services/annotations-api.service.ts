@@ -9,6 +9,7 @@ import { Actions, ofType } from '@ngrx/effects';
 import { map } from 'rxjs';
 import * as AnnotationActions from '../+state/annotations.actions';
 import { AnnotationsFacade } from '../+state/annotations.facade';
+import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 /**
  * `AnnotationsApiService`
  * Implements the AnnotationsApi interface that provides access to annotations related state and operations
@@ -107,7 +108,15 @@ export class AnnotationsApiService implements AnnotationsApi {
     this.annotationsFacade.setSelectedAnnotations(annotationIds, isExternal);
   }
 
-  updateAnnotationsScale(drawingId: string, scaleMultiplier: number): void {
-    this.annotationsFacade.updateAnnotationsScale(drawingId, scaleMultiplier);
+  toggleAnnotationDetailsPanel(): void {
+    this.annotationsFacade.toggleAnnotationDetailsPanel();
+  }
+
+  updateAnnotationsScale(drawingId: string, scaleMultiplierRatio: number) {
+    this.annotationsFacade.updateAnnotationsScale(drawingId, scaleMultiplierRatio);
+  }
+
+  updateLinkedViewAnnotation(linkedViewAnnotationGroup: AnnotationGroup, viewport: TransformMatrix): void {
+    this.annotationsFacade.updateLinkedViewAnnotation(linkedViewAnnotationGroup, viewport);
   }
 }

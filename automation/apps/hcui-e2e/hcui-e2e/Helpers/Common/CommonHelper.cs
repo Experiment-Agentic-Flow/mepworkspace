@@ -547,7 +547,7 @@ namespace hcui_e2e.Helpers.Common
       }
       if (!string.IsNullOrEmpty(content.Area))
       {
-        _wbsHelper.SetWBSTag(content.Area);
+        _wbsHelper.SetWBSTag(content.Area, content);
       }
     }
 
@@ -598,7 +598,7 @@ namespace hcui_e2e.Helpers.Common
       }
       if (!string.IsNullOrEmpty(content.Area))
       {
-        _wbsHelper.SetWBSTag(content.Area);
+        _wbsHelper.SetWBSTag(content.Area, content);
       }
     }
 
@@ -765,7 +765,7 @@ namespace hcui_e2e.Helpers.Common
       }
       if (!string.IsNullOrEmpty(content.Area))
       {
-        _wbsHelper.SetWBSTag(content.Area);
+        _wbsHelper.SetWBSTag(content.Area, content);
       }
       _contentSearchPage.ClickCommitButton();
     }
@@ -1266,6 +1266,7 @@ namespace hcui_e2e.Helpers.Common
         { "Item Library", () =>
             {
                 _navigationMenuPage.WaitForNewItemLibraryMenuToBeVisible();
+                _waitHelper.PowerNap("large");
                 _navigationMenuPage.ClickNewItemLibraryMenu();
                 _itemLibraryPage.ClickCustomLibraryTab();
             }
@@ -1273,24 +1274,28 @@ namespace hcui_e2e.Helpers.Common
         { "Item Library-Trade Service", () =>
             {
                 _navigationMenuPage.WaitForNewItemLibraryMenuToBeVisible();
+                _waitHelper.PowerNap("large");
                 _navigationMenuPage.ClickNewItemLibraryMenu();
             }
         },
         { "Favorites Lists", () =>
             {
                 _navigationMenuPage.WaitForFavoritesListsMenuToBeVisible();
+                _waitHelper.PowerNap("large");
                 _navigationMenuPage.ClickFavoritesListsMenu();
             }
         },
         { "Assembly Library", () =>
             {
                 _navigationMenuPage.WaitForAssemblyLibraryMenuToBeVisible();
+                _waitHelper.PowerNap("large");
                 _navigationMenuPage.ClickAssemblyLibraryMenu();
             }
         },
         { "Work Breakdown", () =>
             {
                 _navigationMenuPage.WaitForWorkBreakdownMenuToBeVisible();
+                _waitHelper.PowerNap("large");
                 _navigationMenuPage.ClickWorkBreakdownMenu();
             }
         }
@@ -1365,11 +1370,10 @@ namespace hcui_e2e.Helpers.Common
       if (searchMyContent) _contentSearchPage.ClickFirstDataRowForGraphicalMyContent();
       if (searchAssembly) _contentSearchPage.ClickFirstDataRowForGraphicalAssembly();
       _contentSearchPage.ClickTakeoffButton();
-
       if (!string.IsNullOrEmpty(content.Area))
-      {
-        _wbsHelper.SetWBSTag(content.Area);
-      }
+        _wbsHelper.SetWBSTag(content.Area, content);
+      else if (!string.IsNullOrEmpty(content.Phase))
+        _wbsHelper.SetWBSTag(content.Phase, content);
     }
 
     public void CommonStepsToNavigateToCloseout()

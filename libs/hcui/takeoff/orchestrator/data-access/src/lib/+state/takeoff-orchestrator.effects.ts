@@ -5,6 +5,7 @@ import { TAKEOFF_SAGA_HUB_HOST_URI_BASE } from '@hcworkspace/hcui/takeoff/orches
 import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import {
+  ActionType,
   AnnotationGroup,
   AnnotationGroupSaveObject,
   CrudOperation,
@@ -177,13 +178,13 @@ export class TakeoffOrchestratorEffects {
             })
           );
 
-          const onUpdateByScaleChangeError$ = hub
-          .on<{ errorMessage: string; }>('UpdateByScaleChangeError')
-          .pipe(
-            map((updateErrorInformation) => {
-              return TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({errorMessage: updateErrorInformation.errorMessage});
-            })
-          );
+        const onUpdateByScaleChangeError$ = hub.on<{ errorMessage: string }>('UpdateByScaleChangeError').pipe(
+          map((updateErrorInformation) => {
+            return TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({
+              errorMessage: updateErrorInformation.errorMessage,
+            });
+          })
+        );
 
         return merge(
           onTakeoffCreated$,
@@ -410,16 +411,44 @@ export class TakeoffOrchestratorEffects {
   updateTakeoff$ = createEffect(() =>
     this.actions$.pipe(
       ofType(TakeoffOrchestratorActions.updateTakeoff),
+      map((action) => {
+        switch (action.actionType) {
+          case ActionType.addToRun:
+          case ActionType.addPoint:
+          case ActionType.includeCount:
+          case ActionType.excludeCount:
+          case ActionType.includeLength:
+          case ActionType.excludeLength:
+          case ActionType.deleteAnnotations:
+          case ActionType.modifyAnnotations:
+            return TakeoffOrchestratorActions.addToRun({ updateTakeoffInformation: action.updateTakeoffInformation });
+        }
+      })
+    )
+  );
+
+  addToRun$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.addToRun),
       switchMap((action) =>
-        this.takeoffOrchestratorService.updateTakeoff(action.updateTakeoffInformation).pipe(
+        this.takeoffOrchestratorService.addToRun(action.updateTakeoffInformation).pipe(
           switchMap(() => {
             return EMPTY;
           }),
           catchError((error) => {
-            return of(TakeoffOrchestratorEvents.updateTakeoffFailed(error));
+            return of(TakeoffOrchestratorActions.addToRunFailed({ errorMessage: error }));
           })
         )
       )
+    )
+  );
+
+  addToRunFailed$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorActions.addToRunFailed),
+      switchMap((action) => {
+        return of(TakeoffOrchestratorEvents.updateTakeoffFailed({ errorMessage: action.errorMessage }));
+      })
     )
   );
 
@@ -432,12 +461,12 @@ export class TakeoffOrchestratorEffects {
             return EMPTY;
           }),
           catchError((error) => {
-            return of(
-              TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({errorMessage: error})
-            );
+            return of(TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({ errorMessage: error }));
           })
-        ))
-    ));
+        )
+      )
+    )
+  );
 
   hubDisconnected$ = createEffect(() =>
     this.actionsHub$.pipe(

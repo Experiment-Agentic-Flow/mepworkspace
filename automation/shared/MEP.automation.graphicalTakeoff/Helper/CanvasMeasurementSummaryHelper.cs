@@ -1,16 +1,19 @@
+using MEP.automation.core.Helpers;
 using MEP.automation.graphicalTakeoff.Pages;
 using MEP.automation.graphicalTakeoff.TestData;
-using System;
+using OpenQA.Selenium.Interactions;
 using Xunit;
 
 namespace MEP.automation.graphicalTakeoff.Helper
 {
   public class CanvasMeasurementSummaryHelper
   {
+    private ActionsHelper _actionsHelper;
     private CanvasMeasurementSummaryPage _canvasMeasurementSummaryPage;
 
-    public CanvasMeasurementSummaryHelper(CanvasMeasurementSummaryPage canvasMeasurementSummaryPage)
+    public CanvasMeasurementSummaryHelper(CanvasMeasurementSummaryPage canvasMeasurementSummaryPage, ActionsHelper actionsHelper)
     {
+      _actionsHelper = actionsHelper;
       _canvasMeasurementSummaryPage = canvasMeasurementSummaryPage;
     }
 
@@ -31,6 +34,13 @@ namespace MEP.automation.graphicalTakeoff.Helper
       if (options.GetAll || options.IncludeUserName) summary.UserName = _canvasMeasurementSummaryPage.ReturnUserNameValue(rowIndex);
 
       return summary;
+    }
+
+    public void RightClickRowAndFindInDrawing(int rowIndex)
+    {
+      _canvasMeasurementSummaryPage.MoveToRowByIndex(rowIndex);
+      _actionsHelper.RightClick();
+      _canvasMeasurementSummaryPage.ClickFindOnDrawing();
     }
 
     public void ValidateAnnotationInMeasurementSummary
