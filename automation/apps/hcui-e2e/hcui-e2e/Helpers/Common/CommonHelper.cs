@@ -1105,7 +1105,7 @@ namespace hcui_e2e.Helpers.Common
     public void CommonStepsToTakeoffALengthOnlyAssemblyItemInFullscreen(bool notNecessaryToMultiDuplicate = true)
     {
       if (notNecessaryToMultiDuplicate)
-      CommonStepsTillTakeOffWithoutDrawings();
+        CommonStepsTillTakeOffWithoutDrawings();
 
       _assembliesHelper.SearchForAssembly(_lengthBasedAssembly.Source, _lengthBasedAssembly.SearchString);
       Takeoff(_lengthBasedAssembly, quantity, true);
@@ -1266,6 +1266,7 @@ namespace hcui_e2e.Helpers.Common
         { "Item Library", () =>
             {
                 _navigationMenuPage.WaitForNewItemLibraryMenuToBeVisible();
+                _waitHelper.PowerNap("large");
                 _navigationMenuPage.ClickNewItemLibraryMenu();
                 _itemLibraryPage.ClickCustomLibraryTab();
             }
@@ -1273,24 +1274,28 @@ namespace hcui_e2e.Helpers.Common
         { "Item Library-Trade Service", () =>
             {
                 _navigationMenuPage.WaitForNewItemLibraryMenuToBeVisible();
+                _waitHelper.PowerNap("large");
                 _navigationMenuPage.ClickNewItemLibraryMenu();
             }
         },
         { "Favorites Lists", () =>
             {
                 _navigationMenuPage.WaitForFavoritesListsMenuToBeVisible();
+                _waitHelper.PowerNap("large");
                 _navigationMenuPage.ClickFavoritesListsMenu();
             }
         },
         { "Assembly Library", () =>
             {
                 _navigationMenuPage.WaitForAssemblyLibraryMenuToBeVisible();
+                _waitHelper.PowerNap("large");
                 _navigationMenuPage.ClickAssemblyLibraryMenu();
             }
         },
         { "Work Breakdown", () =>
             {
                 _navigationMenuPage.WaitForWorkBreakdownMenuToBeVisible();
+                _waitHelper.PowerNap("large");
                 _navigationMenuPage.ClickWorkBreakdownMenu();
             }
         }
@@ -1323,7 +1328,6 @@ namespace hcui_e2e.Helpers.Common
     public void CommonStepsToCreateList(string menu)
     {
       SelectMenuFromMyContent(menu);
-      _itemLibraryPage.ClickCustomLibraryTab();
       _favoritesHelper.DeleteAllLists(toastMessageDataList[4]);
       _favoritesHelper.CreateList(firstFavoriteListName, toastMessageDataList[3]);
     }

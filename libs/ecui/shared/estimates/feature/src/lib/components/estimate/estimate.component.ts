@@ -150,7 +150,7 @@ import {
 } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { EstimateChangeHelper } from './helpers/EstimateChangeHelper';
 import { ManageTotalsPageItemComponent } from './manage-totalspageitem/manage-totalspageitem.component';
-import { Pass, PassType } from '@hcworkspace/ecui/shared/estimates/model';
+import { Pass, PassType } from '../../data/pass';
 import { TrackableChangeDto } from '@hcworkspace/ecui/shared/estimates/data-access';
 import { EstimateWbsComponent } from './estimate-wbs/estimate-wbs/estimate-wbs.component';
 import { ItemExplorerComponent } from '../item-explorer/item-explorer.component';
@@ -203,6 +203,7 @@ import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { UserDataModelValue } from '@hcworkspace/ecui/ui-common-model';
 
 import { EstimateWbsItemsChange } from './estimate-wbsitems-change';
+import { EstimateItemModel } from '@hcworkspace/ecui/shared/estimates/model';
 
 export enum PtbItemNames {
   estimateInfo = "estimateInfo",
@@ -908,34 +909,47 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     }
   }
 
+
+  sendMultiWindowSelectedItemMessage(estimateId: string, type: string, item?: object) {
+    const data = { estimateId: estimateId, type: type, item: item };
+    this.sendMultiWindowMessage("selectedItem", data);
+  }
+
   spreadSheetSelectedItemChanged(row?: ViewRow) {
     let entity = row?.dataItem as ViewRec;
     let typeId = "";
 
+    this.selectedRowIsQuantifiable = false;
+
     if (!row) {
-      this.selectedRowIsQuantifiable = false;
+      if (this.viewTypeIsEstimateItem) {
+        this.setTakeoffCalculatorEstimateItem(undefined);
+      }
     }
+
     if (entity instanceof EstimateItem) {
       let estimateItem = entity;
       typeId = estimateItem.typeId;
       this.selectedRowIsQuantifiable = estimateItem.isAssemblyHeader || estimateItem.isNormalItem;
-      //if the application refresh, Takeoff calculator will not be visible. But drawings tab might be open.
-      //if (this.activeTakeoffPanel) {
-      if (
-        !this.takeoffCalculatorEstimateItem ||
-        estimateItem.id !== this.takeoffCalculatorEstimateItem.id ||
-        estimateItem.formulaId !== this.takeoffCalculatorEstimateItem.formulaId
-      ) {
-        this.estimateItemFacade.clearEstimateItemsState();
-        this.setTakeoffCalculatorEstimateItem(estimateItem);
 
-        const estimateItemDto = this.getEstimateItemDtoWithChildItems(estimateItem);
-
-        this.sendMultiWindowMessage("estimateItemSelected", estimateItemDto);
+      if ( ! this.selectedRowIsQuantifiable) {
+        this.setTakeoffCalculatorEstimateItem(undefined);
+      } else {
+        if (
+          !this.takeoffCalculatorEstimateItem ||
+          estimateItem.id !== this.takeoffCalculatorEstimateItem.id ||
+          estimateItem.formulaId !== this.takeoffCalculatorEstimateItem.formulaId ||
+          estimateItem.takeoffUnit !== this.takeoffCalculatorEstimateItem.takeoffUnit
+        ) {
+          this.setTakeoffCalculatorEstimateItem(estimateItem);
+        }
       }
     } else if (entity instanceof TotalsPageRowItem) {
-      let tpri = entity;
-      typeId = tpri.typeId;
+      typeId = entity.typeId;
+      this.sendMultiWindowSelectedItemMessage(this.estimate.id, "totalsPageItem");
+    } else if (entity instanceof WbsItem) {
+      typeId = entity.typeId;
+      this.sendMultiWindowSelectedItemMessage(this.estimate.id, "wbsItem");
     }
 
     this.selectedTotalsPageItemId = undefined;
@@ -943,22 +957,18 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     if (entity instanceof TotalsPageRowItem) {
       this.selectedTotalsPageItemId = entity.isCostTypeTotal ? entity.estimate.totalsPageItemNetCostId : entity.id;
     }
-
-    if (!this.selectedRowIsQuantifiable) {
-      this.setTakeoffCalculatorEstimateItem(undefined);
-    }
   }
 
-  getEstimateItemDtoWithChildItems(estimateItem: EstimateItem) {
-    let estimateItemDto;
+  getEstimateItemJsonWithChildItems(estimateItem: EstimateItem) {
+    let estimateItemJson: { childItems: object[] };
     if (estimateItem) {
-      estimateItemDto = estimateItem.toDto() as { childItems: object[] };
+      estimateItemJson = estimateItem.toJSON() as { childItems: object[] };
       if (estimateItem.childItems?.length) {
-        estimateItemDto.childItems = estimateItem.childItems.map((child) => child.toDto());
+        estimateItemJson.childItems = estimateItem.childItems.map((child) => child.toJSON());
       }
     }
 
-    return estimateItemDto;
+    return estimateItemJson;
   }
 
   itemFieldChanged(id: string, fieldName: string, method: ChangeMethod) {
@@ -967,10 +977,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         fieldName == FieldPath.nameof<EstimateItem>("formulaId") ||
         fieldName == FieldPath.nameof<EstimateItem>("formulaName")
       ) {
-        this.takeoffCalculator.setupTakeoffCalculatorOnEstmateItem(this.takeoffCalculatorEstimateItem);
+        this.takeoffCalculator.setupTakeoffCalculatorOnEstimateItem(this.takeoffCalculatorEstimateItem);
       } else if (fieldName == FieldPath.nameof<EstimateItem>("takeoffUnit")) {
         if (this.takeoffCalculator.isAutoFormulaLoaded()) {
-          this.takeoffCalculator.setupTakeoffCalculatorOnEstmateItem(this.takeoffCalculatorEstimateItem);
+          this.takeoffCalculator.setupTakeoffCalculatorOnEstimateItem(this.takeoffCalculatorEstimateItem);
         }
       }
     }
@@ -979,11 +989,10 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       !fieldName.startsWith(FieldPath.nameof<EstimateItem>("costItemsByCode")) &&
       !fieldName.startsWith(FieldPath.nameof<EstimateItem>("wbsItemsByCode"))
     ) {
-      this.estimateItemFacade.selectEstimateItem(this.takeoffCalculatorEstimateItem);
-
-      const estimateItemDto = this.getEstimateItemDtoWithChildItems(this.takeoffCalculatorEstimateItem);
-
-      this.sendMultiWindowMessage("estimateItemSelected", estimateItemDto);
+      if (this.takeoffCalculatorEstimateItem && this.takeoffCalculatorEstimateItem.id === id) {
+        const estimateItemJson = this.getEstimateItemJsonWithChildItems(this.takeoffCalculatorEstimateItem);
+        this.sendMultiWindowSelectedItemMessage(this.estimate.id, "takeoffEstimateItem", estimateItemJson);
+      }
     }
   }
 
@@ -3163,16 +3172,19 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
   }
 
   setTakeoffCalculatorEstimateItem(estimateItem: EstimateItem) {
-    if (estimateItem && (estimateItem.isAssemblyHeader || estimateItem.isNormalItem)) {
-      this.estimateItemFacade.selectEstimateItem(estimateItem);
-      localStorage.setItem("emptyItemSelected", "false");
-      this.emptyRowSelected = false;
-    } else if (!this.emptyRowSelected && this.estimate) {
-      this.sendMultiWindowMessage("emptyItemSelected", this.estimate);
-      localStorage.setItem("emptyItemSelected", "true");
-      localStorage.setItem("estimate", JSON.stringify({ id: this.estimate.id, name: this.estimate.name}));
-      this.emptyRowSelected = true;
+    // for now, the only reason we send item data to the other window is to do takeoff.  If that changes, then maybe this code will too
+    if ( ! estimateItem) {
+      this.sendMultiWindowSelectedItemMessage(this.estimate.id, "estimateItem"); // no item sent
+    } else {
+      if (estimateItem.isAssemblyHeader || estimateItem.isNormalItem) {
+        const estimateItemJson = this.getEstimateItemJsonWithChildItems(estimateItem);
+        this.sendMultiWindowSelectedItemMessage(this.estimate.id, "takeoffEstimateItem", estimateItemJson);
+      } else {
+        const estimateItemJson = estimateItem.toJSON();
+        this.sendMultiWindowSelectedItemMessage(this.estimate.id, "estimateItem", estimateItemJson);
+      }
     }
+
     this.takeoffCalculatorEstimateItem = estimateItem;
     if (this.takeoffQuantityChange)
       this.takeoffQuantityChange.takeoffCalculatorEstimateItem = estimateItem;
@@ -3261,8 +3273,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     if (modalAdapter) {
       if (estimateItem) {
           modalAdapter.confirmClicked(estimateItem);
-          const estimateItemDto = this.getEstimateItemDtoWithChildItems(estimateItem);
-          this.sendMultiWindowMessage("estimateItemSelected", estimateItemDto);
+          const estimateItemJson = this.getEstimateItemJsonWithChildItems(estimateItem);
+          this.sendMultiWindowMessage("estimateItemSelected", estimateItemJson);
       } else {
         modalAdapter.cancelClicked();
       }
@@ -3467,7 +3479,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     let tabPresentForCurrentEstimate = this.knownWindowsList.filter((tab) => tab.name === this.estimate.id);
 
     if (this.knownWindowsList.length === 0 || tabPresentForCurrentEstimate.length === 0) {
-      localStorage.setItem("estimateId", this.estimate.id);
+      localStorage.setItem("estimate", JSON.stringify({ id: this.estimate.id, name: this.estimate.name}));
       localStorage.setItem(this.estimate.id + "-parentTabId", this.multiWindowService.id);
       const url = this.router.serializeUrl(
         this.router.createUrlTree(["/drawings"], { queryParams: { estimateId: this.estimate.id } })

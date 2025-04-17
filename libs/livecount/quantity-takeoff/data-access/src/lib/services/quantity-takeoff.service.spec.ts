@@ -278,4 +278,40 @@ describe('QuantityTakeoffService', () => {
     expect(request.request.method).toEqual('PUT');
     expect(request.request.body).toEqual(restoreRequest);
   });
+
+  describe('getPsetDefinitions', () => {
+    it('should make a GET request with the correct query parameters', () => {
+      const mockConnectIds = ['id1', 'id2', 'id3'];
+      const mockResponse = { data: 'mockData' };
+      const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      service.getPsetDefinitions(mockConnectIds).subscribe((response) => {
+        expect(response).toEqual(mockResponse);
+      });
+
+      const req = httpTestingController.expectOne(
+        `${quantityTakeoffURI}/connect3DModel/Properties?connectIds=id1&connectIds=id2&connectIds=id3`
+      );
+      expect(req.request.method).toBe('GET');
+      req.flush(mockResponse); // Respond with mock data
+    });
+
+    it('should handle an empty connectIds array', () => {
+      const mockConnectIds: string[] = [];
+      const mockResponse = { data: 'mockData' };
+      const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      service.getPsetDefinitions(mockConnectIds).subscribe((response) => {
+        expect(response).toEqual(mockResponse);
+      });
+
+      const req = httpTestingController.expectOne(
+        `${quantityTakeoffURI}/connect3DModel/Properties`
+      );
+      expect(req.request.method).toBe('GET');
+      req.flush(mockResponse); // Respond with mock data
+    });
+  });
 });

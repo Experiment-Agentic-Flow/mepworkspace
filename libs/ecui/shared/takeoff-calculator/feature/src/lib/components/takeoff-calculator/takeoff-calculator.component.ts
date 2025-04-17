@@ -23,7 +23,7 @@ import {
   TwineException,
   FieldUtils
 } from '@hcworkspace/ecui/utils-common';
-import { EstimateItem } from 'libs/ecui/shared/estimates/feature/src/lib/data/EstimateItem';
+import { EstimateItem } from '@hcworkspace/ecui/shared/estimates/feature';
 import { FormulaEngineManager } from 'libs/ecui/shared/estimates/feature/src/lib/components/estimate/view/formulaengine-manager';
 import { TakeoffCalculatorState } from './takeoff-calculator-state';
 import { forkJoin, Observable, of, Subject, Subscription } from 'rxjs';
@@ -33,7 +33,7 @@ import { StateService } from '../../application-services/state.service';
 import { AnnotationGroup, UnlinkTakeoffId } from '@hcworkspace/shared/estimating/annotations/model';
 //import { TakeoffCalculatorService } from '../../services/takeoff-calculator.service';
 import { takeUntil } from 'rxjs/operators';
-import { Pass, PassTable, PassType, PassValue } from '@hcworkspace/ecui/shared/estimates/model';
+import { Pass, PassTable, PassType, PassValue } from 'libs/ecui/shared/estimates/feature/src/lib/data/pass';
 import { FormulaEngineService } from "@hcworkspace/ecui/shared/formula-engine/data-access";
 import { FormulaSearchProvider } from "@hcworkspace/ecui/shared/components";
 import { SuggestionSelection } from '@hcworkspace/ecui/ui-common';
@@ -170,7 +170,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
       this.takeoffCalculatorEstimateItem = estimateItem;
       this.initialPassIndex = -1;
 
-      this.setupTakeoffCalculatorOnEstmateItem(this.takeoffCalculatorEstimateItem);
+      this.setupTakeoffCalculatorOnEstimateItem(this.takeoffCalculatorEstimateItem);
     }
   }
 
@@ -996,9 +996,9 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     if (values) {
       this.takeoffCalculatorState.status = TakeoffCalculatorStatus.Calculating;
       this.takeoffCalculatorState.clearErrorMessage();
-      this.takeoffCalculatorState.status = TakeoffCalculatorStatus.Loading;
       
       if (this.takeoffCalculatorEstimateItem) {
+        this.takeoffCalculatorState.status = TakeoffCalculatorStatus.Loading;
         this.getFormulasFromRepository(this.takeoffCalculatorEstimateItem).subscribe(
           (formulas) => {
             this.checkAndCalculateQuantityResult(formulas, values);
@@ -1009,6 +1009,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
           }
         );
       } else if (this.formula) {
+        this.takeoffCalculatorState.status = TakeoffCalculatorStatus.Loading;
         this.checkAndCalculateQuantityResult([this.formula], values);
       }
     }
