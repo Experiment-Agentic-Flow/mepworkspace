@@ -30,8 +30,8 @@ namespace hcui_e2e.Helpers.Assemblies
 
     public void AddAssembly(int index)
     {
-      _waitHelper.PowerNap("large");
-      _webDriverManager.WebDriver.Navigate().Refresh();
+      //_waitHelper.PowerNap("large");
+      //_webDriverManager.WebDriver.Navigate().Refresh();
       _waitHelper.PowerNap("large");
       _assembliesPage.SelectFolderByIndex(index);
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
@@ -46,7 +46,6 @@ namespace hcui_e2e.Helpers.Assemblies
       _assembliesPage.InsertNameFolder(folderName);
       _assembliesPage.ClickCreateFolder();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      _assembliesPage.WaitUntilNoSelectedFolderCardIsVisible();
     }
 
     public void AddSubFolder(string folderName)

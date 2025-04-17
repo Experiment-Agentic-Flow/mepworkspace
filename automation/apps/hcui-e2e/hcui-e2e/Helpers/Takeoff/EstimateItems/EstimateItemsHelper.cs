@@ -76,7 +76,7 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateItems
       _createAndTakeoffItemSliderPage.EnterItemDescription(estimateItemData.ItemDescription);
       if (!string.IsNullOrEmpty(estimateItemData.Area))
       {
-        _wbsHelper.SetWBSTag(estimateItemData.Area);
+        _wbsHelper.SetWBSTag(estimateItemData.Area, estimateItemData);
       }
       _createAndTakeoffItemSliderPage.EnterCatalogueNumber(estimateItemData.CatalogNumber);
       _createAndTakeoffItemSliderPage.SelectItemIs(estimateItemData.MeasureType);
@@ -92,7 +92,7 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateItems
 
       if (companyWBS)
       {
-        _wbsHelper.SetWBSTag(wbsTag);
+        _wbsHelper.SetWBSTag(wbsTag, estimateItemData);
       }
       _createAndTakeoffItemSliderPage.EnterPrice(estimateItemData.Price);
       _createAndTakeoffItemSliderPage.EnterLabor(estimateItemData.Labor);
@@ -122,7 +122,7 @@ namespace hcui_e2e.Helpers.Takeoff.EstimateItems
       _createAndTakeoffItemSliderPage.EnterItemDescription(estimateItemData.ItemDescription);
       if (!string.IsNullOrEmpty(estimateItemData.Area))
       {
-        _wbsHelper.SetWBSTag(estimateItemData.Area);
+        _wbsHelper.SetWBSTag(estimateItemData.Area, estimateItemData);
       }
       _createAndTakeoffItemSliderPage.EnterCatalogueNumber(estimateItemData.CatalogNumber);
       _createAndTakeoffItemSliderPage.SelectItemIs(estimateItemData.MeasureType);

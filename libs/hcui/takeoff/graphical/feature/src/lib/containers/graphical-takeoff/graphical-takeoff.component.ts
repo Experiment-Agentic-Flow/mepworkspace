@@ -7,6 +7,7 @@ import { CustomItemsTakeoffFacade } from '@hcworkspace/hcui/takeoff/custom-items
 import { NavigationFacade } from '@hcworkspace/shared/application/navigation/data-access';
 import { AnnotationGroupPersistenceData, AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 import {
+  ActionType,
   AnnotationGroup,
   AnnotationGroupType,
   DescriptionByTakeoffIds,
@@ -71,7 +72,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   isSpinnerVisible$ = this.isSpinnerVisible.asObservable();
   selectedItemIdFromAuditTrail$: BehaviorSubject<string> = new BehaviorSubject(undefined);
   annotationGroups: AnnotationGroup[];
-  isAnnotationDetailsPanelOpen = true;
   estimateLineItem: EstimateLineItem;
   userId: string;
   username: string;
@@ -437,12 +437,13 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       });
   }
 
-  private updateLineItemAnnotationGroup({ annotationGroup, countedCount, countedLength, idsToDelete }) {
+  private updateLineItemAnnotationGroup({ annotationGroup, countedCount, countedLength, idsToDelete, actionType }) {
     const annotationDetails = {
       annotationGroup: annotationGroup,
       countedCount: countedCount,
       countedLength: countedLength,
     };
+
     if (this.isUpdateFaultToleranceEnabled()) {
       const updateTakeoffInformation: UpdateTakeoffSagaRequest = {
         estimateId: annotationGroup.estimateId,
@@ -451,7 +452,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         ],
         annotationGroups: [annotationGroup],
       };
-      this.graphicalTakeoffFacade.updateTakeoff(updateTakeoffInformation);
+      this.graphicalTakeoffFacade.updateTakeoff(updateTakeoffInformation, actionType);
     } else {
       this.graphicalTakeoffFacade.updateLineItemByChangingAnnotationGroup(idsToDelete, annotationDetails);
     }
@@ -520,7 +521,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     allData.groupsToCreate.forEach((groupToCreate) => {
       if (groupToCreate.estimateLineItemId) {
-        this.saveLinkedAnnotationGroup(groupToCreate, allData.takeoffIdsToDelete);
+        this.saveLinkedAnnotationGroup(groupToCreate, allData.takeoffIdsToDelete, allData.actionType);
       } else {
         unlinkedPersistenceData.groupsToCreate.push(groupToCreate);
       }
@@ -528,7 +529,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
 
     allData.groupsToUpdate.forEach((groupToUpdate) => {
       if (groupToUpdate.estimateLineItemId) {
-        this.saveLinkedAnnotationGroup(groupToUpdate, allData.takeoffIdsToDelete);
+        this.saveLinkedAnnotationGroup(groupToUpdate, allData.takeoffIdsToDelete, allData.actionType);
       } else {
         unlinkedPersistenceData.groupsToUpdate.push(groupToUpdate);
       }
@@ -537,13 +538,14 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     this.annotationsApi.persistGroups(unlinkedPersistenceData);
   }
 
-  private saveLinkedAnnotationGroup(annotationGroup: AnnotationGroup, lineItemIdsToDelete: string[]) {
+  private saveLinkedAnnotationGroup(annotationGroup: AnnotationGroup, lineItemIdsToDelete: string[], actionType?: any) {
     const qty = this.annotationQuantityProcessor.getGroupQuantities(annotationGroup);
     this.updateLineItemAnnotationGroup({
       annotationGroup,
       countedCount: qty.countedCount,
       countedLength: qty.countedLength,
       idsToDelete: lineItemIdsToDelete,
+      actionType: actionType,
     });
   }
 
@@ -588,7 +590,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   onAnnotationLinkCancelled(): void {
     this.canvasManager.setAllObjectsSelectionBehavior();
     this.drawingSnackbarService.toggleAnnotationLink(false);
-    this.isAnnotationDetailsPanelOpen = true;
 
     this.openAndEnableBottomPanel();
   }
@@ -719,7 +720,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
         } else {
           this.openAndEnableBottomPanel();
         }
-        this.isAnnotationDetailsPanelOpen = !isTakeoffInProgress;
 
         this.drawingSnackbarService.toggleAnnotationLink(isLinkingInProgress);
       });

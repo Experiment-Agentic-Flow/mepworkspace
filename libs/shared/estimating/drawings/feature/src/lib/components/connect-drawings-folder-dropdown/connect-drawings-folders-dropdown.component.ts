@@ -3,7 +3,7 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { ConnectFileOrFolderItem, DrawingsSelection } from '@hcworkspace/shared/estimating/drawings/model';
 import { DxDropDownBoxComponent } from 'devextreme-angular';
 import { Observable } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 
 @Component({
   selector: 'mep-connect-drawings-folders-dropdown',
@@ -17,10 +17,13 @@ export class ConnectDrawingsDropdownFoldersComponent implements OnInit {
   activeDrawingsFilesAndFolders$: Observable<ConnectFileOrFolderItem[]>;
   currentDrawingsSelection$: Observable<DrawingsSelection>;
 
-  constructor(private drawingsFacade: DrawingsFacade, private stateService: StateService) {}
+  constructor(
+    private drawingsFacade: DrawingsFacade,  
+    private projectsApi: ProjectsApi
+  ) {}
 
   ngOnInit(): void {
-    this.stateService.getFilesAndFolders();
+    this.projectsApi.getFilesAndFolders();
     this.activeDrawingsFilesAndFolders$ = this.drawingsFacade.activeDrawingsFilesAndFolders$;
     this.currentDrawingsSelection$ = this.drawingsFacade.currentDrawingsSelection$;
   }

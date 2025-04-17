@@ -14,10 +14,10 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { BehaviorSubject, of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 import { DrawingFolderOptionsComponent } from '../drawings-folder-options/drawings-folder-options.component';
 import { DrawingTabComponent } from './drawing-tab.component';
 import { DropdownUtilitiesService } from './dropdown-utilities.service';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 
 describe('DrawingTabComponent', () => {
   let component: DrawingTabComponent;
@@ -26,6 +26,7 @@ describe('DrawingTabComponent', () => {
   let toastService: ToastService;
   let dropdownUtilitiesService: DropdownUtilitiesService;
   let router: Router;
+  let projectsApi: ProjectsApi;
 
   beforeEach(async () => {
     drawingsFacade = MockService(DrawingsFacade, {
@@ -33,6 +34,10 @@ describe('DrawingTabComponent', () => {
       drawingsListFilterText$: of(''),
     });
     spyOnAllFunctions(drawingsFacade);
+
+    projectsApi = MockService(ProjectsApi, {
+      getFilesAndFolders: () => {},
+    });
 
     toastService = MockService(ToastService);
     spyOnAllFunctions(toastService);
@@ -79,13 +84,7 @@ describe('DrawingTabComponent', () => {
       declarations: [DrawingTabComponent, MockComponent(DrawingFolderOptionsComponent)],
       providers: [
         { provide: Router, useValue: router },
-        {
-          provide: StateService,
-          useValue: {
-            clearSession() {},
-            getFilesAndFolders() {},
-          },
-        },
+        { provide: ProjectsApi, useValue: projectsApi },
         { provide: DrawingsFacade, useValue: drawingsFacade },
         { provide: ToastService, useValue: toastService },
         { provide: DropdownUtilitiesService, useValue: dropdownUtilitiesService },

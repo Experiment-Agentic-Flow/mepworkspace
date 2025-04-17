@@ -8,7 +8,7 @@ import {
 } from '@hcworkspace/data-models/estimate-models';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 import { EstimateTakeoffFacade } from '@hcworkspace/takeoff/estimate/data-access';
-import { DiscountOrigin, LaborOrigin, Origin } from '@hcworkspace/takeoff/estimate/model';
+import { LaborOrigin, Origin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { MockService } from 'ng-mocks';
 import { of } from 'rxjs';
 import { StateService } from '../application-services/state.service';
@@ -197,8 +197,7 @@ describe('TakeoffContentService', () => {
           sizes: [],
           unitPrice: 3,
           netPrice: 1.5,
-          priceOrigin: null,
-          discountOrigin: DiscountOrigin.CompanyDefined,
+          priceOrigin: PriceOrigin.CompanyDiscounted,
           children: [],
           assemblyItemFrequency: 1,
           laborOrigin: LaborOrigin.CompanyDefined,
@@ -256,8 +255,7 @@ describe('TakeoffContentService', () => {
                 itemFrequency: getMockContentItem().assemblyItemFrequency,
                 itemQuantity: 1,
               },
-              priceOrigin: null,
-              discountOrigin: DiscountOrigin.CompanyDefined,
+              priceOrigin: PriceOrigin.CompanyDiscounted,
               discountMultiplier: 0.5,
               laborOrigin: LaborOrigin.CompanyDefined,
               laborType: LaborUnits.TrimbleLabor,
@@ -312,8 +310,7 @@ describe('TakeoffContentService', () => {
                     itemFrequency: getMockContentItem().assemblyItemFrequency,
                     itemQuantity: 1,
                   },
-                  priceOrigin: null,
-                  discountOrigin: DiscountOrigin.CompanyDefined,
+                  priceOrigin: PriceOrigin.CompanyDiscounted,
                   discountMultiplier: 0.5,
                   laborOrigin: LaborOrigin.CompanyDefined,
                   laborType: LaborUnits.TrimbleLabor,

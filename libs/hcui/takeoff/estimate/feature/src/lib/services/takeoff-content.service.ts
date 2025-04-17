@@ -92,7 +92,6 @@ export class TakeoffContentService {
 
       netPrice: contentItem.netPrice,
       priceOrigin: contentItem.priceOrigin,
-      discountOrigin: contentItem.discountOrigin,
       laborOrigin: contentItem.laborOrigin,
       laborType: contentItem.laborType,
 
