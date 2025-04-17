@@ -64,7 +64,7 @@ namespace hcui_e2e.Pages.AuditTrail
     private By _bySystem = By.CssSelector("[data-test-field=\"workBreakdown2\"]");
     private By _byTotalLaborHrs = By.CssSelector("[data-test-field=\"laborTotal\"]");
     private By _byTotalPrice = By.CssSelector("[data-test-field=\"priceTotal\"]");
-    private By _byWbsOption = By.CssSelector("[data-test-field=\"nodeName\"]");
+    private By _byWbsOption = By.CssSelector(".ng-dropdown-panel-items.scroll-host [aria-selected=\"false\"]");
 
     #endregion By elements
 
