@@ -1,6 +1,7 @@
 import { AssemblyMember, AssemblyDto } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { Formula, FormulaDto, FormulaMetaData, FormulaResult } from './formula';
 import { Variable, VariableValue } from './variable';
+import { Guid } from 'guid-typescript';
 
 describe('formula', () => {
   const formula = new FormulaDto();
@@ -201,15 +202,23 @@ describe('formula', () => {
   });  
 
   it('should isAutoFormulaId', () => {
-    expect(Formula.isAutoFormulaId(Formula.autoformulaIdPrefix)).toBe(true);
-    expect(Formula.isAutoFormulaId("not")).toBe(false);
+    let id = Formula.composeAutoFormulaId("ft");
+    expect(Formula.isAutoFormulaId(id)).toBe(true);
+    id = Guid.create().toString();
+    expect(Formula.isAutoFormulaId(id)).toBe(false);
   });  
  
   it('should isAutoFormula', () => {
     const formula = new Formula();
-    formula.id = Formula.autoformulaIdPrefix;
+    formula.id = Formula.composeAutoFormulaId("ft");
     
     expect(Formula.isAutoFormula(formula)).toBe(true);
   });  
+
+  it('should composeAutoFormulaId', () => {
+    const id = Formula.composeAutoFormulaId("ft");
+    
+    expect(id.startsWith(Formula.autoformulaIdPrefix)).toBe(true);
+  }); 
 
 });
