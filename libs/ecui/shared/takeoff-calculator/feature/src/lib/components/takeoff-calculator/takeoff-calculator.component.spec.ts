@@ -13,7 +13,7 @@ import { Annotation, AnnotationGroup, AnnotationGroupType } from '@hcworkspace/s
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { StoreModule } from '@ngrx/store';
 import { EstimateItem } from 'libs/ecui/shared/estimates/feature/src/lib/data/EstimateItem';
-import { Pass, PassType, PassValue } from 'libs/ecui/shared/estimates/feature/src/lib/data/pass';
+import { Pass, PassType, PassValue, PassTable } from 'libs/ecui/shared/estimates/feature/src/lib/data/pass';
 import { AssemblyFormulaRepositoryStub } from 'libs/ecui/shared/formulas/data-access/src/lib/services/assemblyformula-repository.spec';
 import { MockService } from 'ng-mocks';
 import { EMPTY, of, throwError } from 'rxjs';
