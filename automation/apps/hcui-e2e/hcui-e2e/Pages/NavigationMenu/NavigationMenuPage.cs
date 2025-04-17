@@ -43,7 +43,12 @@ namespace hcui_e2e.Pages.NavigationMenu
 
     public void ClickEstimateLevelWorkBreakdownLink() => ActionsHelper.Click(_byEstimateLevelWorkBreakdownLink);
 
-    public void ClickFavoritesListsMenu() => ActionsHelper.Click(_byFavoritesMenu);
+    public void ClickFavoritesListsMenu()
+    {
+      ActionsHelper.MoveToElement(_byFavoritesMenu);
+      WaitHelper.PowerNap("large");
+      ActionsHelper.Click(_byFavoritesMenu);
+    }
 
     public void ClickFinalPricingLink()
     {
@@ -74,7 +79,12 @@ namespace hcui_e2e.Pages.NavigationMenu
       ActionsHelper.Click(_byMySuppliersMenu);
     }
 
-    public void ClickNewItemLibraryMenu() => ActionsHelper.Click(_byItemLibraryMenu);
+    public void ClickNewItemLibraryMenu()
+    {
+      ActionsHelper.MoveToElement(_byItemLibraryMenu);
+      WaitHelper.PowerNap("large");
+      ActionsHelper.Click(_byItemLibraryMenu);
+    }
 
     public void ClickRentalEquipmentLink()
     {
@@ -96,7 +106,12 @@ namespace hcui_e2e.Pages.NavigationMenu
 
     public void ClickTakeoffGraphicalLink() => ActionsHelper.Click(_byTakeoffGraphicalLink);
 
-    public void ClickWorkBreakdownMenu() => ActionsHelper.Click(_byWorkBreakdownMenu);
+    public void ClickWorkBreakdownMenu()
+    {
+      ActionsHelper.MoveToElement(_byWorkBreakdownMenu);
+      WaitHelper.PowerNap("large");
+      ActionsHelper.Click(_byWorkBreakdownMenu);
+    }
 
     public void WaitForAssemblyLibraryMenuToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byAsseblyLibraryLink);
 
