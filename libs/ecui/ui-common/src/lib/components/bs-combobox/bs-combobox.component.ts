@@ -34,6 +34,7 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
   // Use it to specify color, esp. ng::deep when needed
   @Input() leftIcon: string;
   @Input() leftIconClass = 'combo-icon';
+  @Input() isSvgLeftIcon = false;
   @Input() iconColor = 'black';
   @Input() iconSize = '32px';
   @Input() fontSize = '16px';
