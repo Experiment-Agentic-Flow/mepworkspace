@@ -64,7 +64,7 @@ export class ProjectDataComponent implements OnInit {
     window.addEventListener('storage', this.storageEventListener.bind(this));
 
     this.editFamilyItem = this.facade.getEditFamilyItem();
-    this.pushParameters = this.editFamilyItem.pushParameters;
+    this.pushParameters = this.editFamilyItem.pushParameters ?? '';
 
     this.resetData();
     this.updateLocalParams();
