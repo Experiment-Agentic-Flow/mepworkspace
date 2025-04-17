@@ -1,6 +1,6 @@
 // this is a minimal Estimate Item model with no dependencies to business logic classes
 // It should be used for inter library communication
-import { Pass } from '@hcworkspace/ecui/shared/estimates/model';
+import { PassModel } from './pass';
 
 export interface EstimateItemModel {
   id: string; 
@@ -8,5 +8,5 @@ export interface EstimateItemModel {
   description: string;
   takeoffId: string;
   childItems: EstimateItemModel[];
-  passesByNumber: { [passNumberAsString: string]: Pass; };
+  passesByNumber: { [passNumberAsString: string]: PassModel; };
 }

@@ -176,6 +176,7 @@ import { SharedStylesFeatureStateService } from './module-services/shared-styles
 import { TermsStateService } from './module-services/terms-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
 import { TranslocoHttpLoader, getTranslocoConfig } from './transloco.loader';
+import { SharedPlatformProjectsDataAccessModule } from '@hcworkspace/shared/platform/projects/data-access';
 
 const browserWindow = window || {};
 const env = browserWindow['__environment'] || {};
@@ -358,6 +359,7 @@ const env = browserWindow['__environment'] || {};
     SharedFormulasDataAccessModule,
     SharedApplicationNavigationDataAccessModule,
     SharedApplicationNavigationFeatureModule,
+    SharedPlatformProjectsDataAccessModule,
     SharedLegacyUiModule,
     TranslocoModule,
     TranslocoLocaleModule,

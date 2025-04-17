@@ -395,7 +395,7 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
   // this will return the correct id for combobox selected item
   getCustomDroplistSelectedValue(row: { dataItem: object }, column: ColumnInfo) {
     let value = this.viewState.viewRecManager.fieldValueGetter(row.dataItem, column.fieldName);
-    return value.toString();
+    return value?.toString();
   }
 
   onCustomDroplistChanged(selectedId: string) {
@@ -426,8 +426,6 @@ export class SpreadsheetComponent implements OnInit, AfterViewInit, OnDestroy {
     if (this.customAutoCompleteEditor) {
       const columnInfo = this.getSelectedColumnInfo();
       if (columnInfo) {
-        console.log('Hello');
-        console.log( this.customAutoCompleteEditor.getSearchProvider);
         return this.customAutoCompleteEditor.getSearchProvider(columnInfo.fieldName);
       }
     }
