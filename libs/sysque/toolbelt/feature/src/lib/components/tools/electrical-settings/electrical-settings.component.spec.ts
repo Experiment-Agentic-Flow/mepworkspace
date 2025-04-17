@@ -109,8 +109,7 @@ describe('ElectricalSettingsComponent', () => {
       rotationAngle: '',
       imageDescription: '',
       alternateDescription: '',
-      connectSize: '',
-      isNominalSize: false,
+      connectSize: ''
     };
     const shortcuts: ElectricalSettingsShortcuts = {
       shortcutsKeyOne: [],
@@ -137,7 +136,6 @@ describe('ElectricalSettingsComponent', () => {
     expect(component.connectSize).toBe('');
     expect(component.imageDescriptionChanged).toBe('');
     expect(component.alternateDescriptionChanged).toBe('');
-    expect(component.isNominalSize).toBeFalsy();
     expect(component.optionsKeyOne).toEqual([GlobalConstants.NoValue]);
     expect(component.optionsKeyTwo).toEqual([GlobalConstants.NoValue]);
     expect(component.optionsKeyThree).toEqual([GlobalConstants.NoValue]);
@@ -282,28 +280,6 @@ describe('ElectricalSettingsComponent', () => {
 
     // Assert
     expect(component.isEditDeleteAddFitting).toBeFalsy();
-  });
-
-  it('should set isNominalSize to true', () => {
-    // Arrange
-    component.isNominalSize = false;
-
-    // Act
-    component.onNominalSizeClick();
-
-    // Assert
-    expect(component.isNominalSize).toBeTruthy();
-  });
-
-  it('should set isNominalSize to false', () => {
-    // Arrange
-    component.isNominalSize = true;
-
-    // Act
-    component.onNominalSizeClick();
-
-    // Assert
-    expect(component.isNominalSize).toBeFalsy();
   });
 
   it('should set fittingRotation with 4 decimals of the event target value', () => {
@@ -761,7 +737,6 @@ describe('ElectricalSettingsComponent', () => {
     component.imageDescriptionChanged = 'Test';
     component.fittingRotation = 'Test';
     component.isWorksharingAlerts = true;
-    component.isNominalSize = true;
 
     jest.spyOn(facade, 'onWindowResize');
     const spy1 = jest.spyOn(localStorage, 'removeItem');
