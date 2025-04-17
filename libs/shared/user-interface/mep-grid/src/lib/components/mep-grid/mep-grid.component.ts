@@ -87,8 +87,8 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   isRowOrderingDisabled: Signal<boolean>;
   showRowDragAndDropIcons: Signal<boolean>;
 
-  totalItemsCount: number = 0;
-  selectedItemsCount: number = 0;
+  totalItemsCount = signal(0);
+  selectedItemsCount = signal(0);
 
   private isDataGridEmpty$ = new BehaviorSubject(false);
   private isRowOrderingActive = signal(false);
@@ -285,9 +285,8 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   onSelectionChanged(event: { selectedRowKeys: string[]; selectedRowsData: any[] }) {
-    if (this.gridOptions.showSelectedItemsCount) {
-      this.selectedItemsCount = event?.selectedRowKeys?.length
-    }
+
+    this.selectedItemsCount.set(event?.selectedRowKeys?.length)
 
     if (event?.selectedRowKeys?.length) {
       this.isRowSelected = true;
@@ -320,7 +319,10 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
 
   onGridContentReady = (event: any) => {
     this.renderedGridHeight = event.element?.offsetHeight;
-    this.totalItemsCount = event.component.totalCount();
+    
+    if (this.gridOptions.showSelectedItemsCount && this.gridOptions.summary?.totalItems) {
+      this.totalItemsCount.set(event.component.getTotalSummaryValue('count'))
+    }
     if (this.gridOptions.summary?.totalsLabelText) {
       this.addSummaryTotalsLabel(event, this.gridOptions.summary.totalsLabelText);
     }
@@ -624,7 +626,6 @@ export class MEPGridComponent implements OnInit, OnDestroy, AfterViewInit {
       });
     }
     if (dataSource instanceof Array) {
-      this.totalItemsCount = dataSource.length;
       this.isDataGridEmpty$.next(dataSource.length === 0);
     }
     if (dataSource instanceof CustomStore) {

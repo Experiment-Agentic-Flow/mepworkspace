@@ -732,7 +732,7 @@ describe('MEPGridComponent', () => {
       const toolbarItems = component.dxGrid.instance.option('toolbar').items as MEPToolbarItem[];
       const selectedItemsCountItem = toolbarItems.find((item) => item.id === 'selectedItemsCount');
       expect(selectedItemsCountItem).toBeDefined();
-      expect(component.selectedItemsCount).toBe(2);
+      expect(component.selectedItemsCount()).toBe(2);
     });
 
     it('should not update the count of the selected items showSelectedItemsCount options is not enabled', () => {
@@ -1272,6 +1272,30 @@ describe('MEPGridComponent', () => {
         component.ngAfterViewInit();
 
         expect(component.dxGrid.instance.element().querySelector).toHaveBeenCalled();
+      });
+
+      it('should set totalItemsCount when showSelectedItemsCount and summary.totalItems are true', () => {
+        const fixture = TestBed.createComponent(MEPGridComponent);
+        const component = fixture.componentInstance;
+
+        component.gridOptions = {
+          showSelectedItemsCount: true,
+          summary: {
+            totalItems: [{ column: 'id', summaryType: 'count' }]
+          }
+        } as any;
+
+        const contentReadyEvent = {
+          element: { offsetHeight: 500 },
+          component: {
+            getTotalSummaryValue: jest.fn().mockReturnValue(10)
+          }
+        };
+
+        component.onGridContentReady(contentReadyEvent);
+
+        expect(component.totalItemsCount()).toEqual(10);
+        expect(contentReadyEvent.component.getTotalSummaryValue).toHaveBeenCalledWith('count');
       });
     });
 
@@ -3398,7 +3422,7 @@ describe('MEPGridComponent', () => {
         htmlTemplateRef: component.itemsCountTemplate
       }));
 
-      expect(component.selectedItemsCount).toBe(0);
+      expect(component.selectedItemsCount()).toBe(0);
     });
   });
 });
