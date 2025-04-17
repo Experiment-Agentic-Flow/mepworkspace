@@ -59,14 +59,15 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     });
 
     multiWindowService = MockService(MultiWindowService);
+    const estimateItem = { estimateId: '1', type: 'takeoffEstimateItem', item: { estimateId: '1', id: '2', description: 'estimate item'}};
     const message = {
       messageId: '1',
       sendTime: 1,
       senderId: '',
-      event: 'estimateItemSelected',
+      event: 'selectedItem',
       recipientId: '12',
       type: 0,
-      data: new EstimateItem('1', ''),
+      data: estimateItem,
     };
     spyOn(multiWindowService, 'onMessage').and.returnValue(of(message));
 
@@ -76,6 +77,7 @@ describe('EcuiGraphicalTakeoffComponent', () => {
       selectedEstimateItem$: EMPTY,
       selectedEstimate$: EMPTY,
       selectEstimateItem: (estimateItem: EstimateItem) => {},
+      clearEstimateItem: () => {},
       saveAnnotationGroupsByAction: (annotationGroups: AnnotationGroupSaveObject[]) => {},
       clearSelectedAnnotationGroup: () => {},
       deleteAnnotationGroupById: (id: string) => {},
@@ -160,6 +162,13 @@ describe('EcuiGraphicalTakeoffComponent', () => {
     expect(component.selectedEstimateItem.estimateId).toEqual('1');
 
     component.multiWindowServiceMessageHandler({ event: 'estimateItemAddedNotVisible' } as Message);
+
+    component.multiWindowServiceMessageHandler({ event: 'selectedItem', data: { estimateId: '1', type: "estimateItem" } } as Message);
+    expect(component.selectedEstimateItem).toBeUndefined();
+    component.multiWindowServiceMessageHandler({ event: 'selectedItem', data: { estimateId: '1', type: "estimateItem", item: {} } } as Message);
+    expect(component.selectedEstimateItem).toBeUndefined();
+    component.multiWindowServiceMessageHandler({ event: 'selectedItem', data: { estimateId: '1', type: "wbsItem", item: {} } } as Message);
+    expect(component.selectedEstimateItem).toBeUndefined();
   });
 
   describe('linkedAnnotationGroupsPersistenceRequiresHandling()', () => {
