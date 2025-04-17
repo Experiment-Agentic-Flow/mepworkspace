@@ -8,38 +8,52 @@ namespace ecui_e2e.Helper.Estimates
   public class CreateEstimateHelper
   {
     private CreateEstimatePage _createEstimatePage;
-    private SpinnerContainerPage _spinnerContainerPage;
-    private NavigationMenuHelper _navigationMenuHelper;
     private EstimatesPage _estimatesPage;
+    private NavigationMenuHelper _navigationMenuHelper;
+    private SpinnerContainerPage _spinnerContainerPage;
     private WaitHelper _waitHelper;
 
-    public CreateEstimateHelper(CreateEstimatePage createEstimatePage, SpinnerContainerPage spinnerContainerPage,
-      NavigationMenuHelper navigationMenuHelper, EstimatesPage estimatesPage, WaitHelper waitHelper)
+    public CreateEstimateHelper(CreateEstimatePage createEstimatePage, EstimatesPage estimatesPage,
+      NavigationMenuHelper navigationMenuHelper, SpinnerContainerPage spinnerContainerPage, WaitHelper waitHelper)
     {
       _createEstimatePage = createEstimatePage;
-      _spinnerContainerPage = spinnerContainerPage;
-      _navigationMenuHelper = navigationMenuHelper;
       _estimatesPage = estimatesPage;
+      _navigationMenuHelper = navigationMenuHelper;
+      _spinnerContainerPage = spinnerContainerPage;
       _waitHelper = waitHelper;
     }
+    public void CreateAnEstimate()
+    {
+      _spinnerContainerPage.WaitForSpinnerToBeInvisible();
+      _createEstimatePage.ClickOnEstimateDefaultName();
+      _createEstimatePage.ClearEstimateDefaultName();
+      _waitHelper.PowerNap("small");
+      _createEstimatePage.SendKeysEstimateName("Test Estimate");
+      _createEstimatePage.ClickCreateButton();
+    }
 
-    public void ClickCreateButton()
+    public void DeleteAllEstimates()
     {
-      _createEstimatePage.ClickCreateButton();
-      _spinnerContainerPage.WaitForSpinnerToBeInvisible();
-    }
-    public void CreateAnEstimate(string name)
-    {
-      _spinnerContainerPage.WaitForSpinnerToBeInvisible();
-      _createEstimatePage.EditEstimateName(name);
-      _createEstimatePage.ClickCreateButton();
-    }
-    public void DeleteEstimate()
-    {
-      _spinnerContainerPage.WaitForSpinnerToBeInvisible();
       _navigationMenuHelper.ClickEstimatesLink();
-      _estimatesPage.ClickDeleteEstimateButton();
-      _waitHelper.PowerNap("large");
+      _spinnerContainerPage.WaitForSpinnerToBeInvisible();
+      int numberOfEstimates = _estimatesPage.ReturnNumberOfEstimates();
+      for (int i = 0; i < numberOfEstimates; i++)
+      {
+        try
+        {
+          _estimatesPage.ClickModalMoreButton();
+          _estimatesPage.ClickMoreDeleteButton();
+          _estimatesPage.InputDeleteConfirmButton("Delete");
+          _estimatesPage.ClickDeleteButton();
+          _waitHelper.PowerNap("large");
+          i--;
+          numberOfEstimates--;
+        }
+        catch
+        {
+          continue;
+        }
+      }
     }
   }
 }

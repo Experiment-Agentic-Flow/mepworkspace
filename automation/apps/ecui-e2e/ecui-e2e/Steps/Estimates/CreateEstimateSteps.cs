@@ -7,44 +7,35 @@ using Xunit;
 namespace ecui_e2e.Steps.Estimates
 {
   [Binding]
-  public class EstimateCreationWizardStep
+  public class EstimateCreationSteps
   {
-    private CreateEstimateHelper _createEstimateHelper;
     private ApplicationHeaderPage _applicationHeaderPage;
+    private CreateEstimateHelper _createEstimateHelper;
     private EstimatesPage _estimatesPage;
     private SpinnerContainerPage _spinnerContainerPage;
 
-    public EstimateCreationWizardStep(CreateEstimateHelper createEstimateHelper,
-           ApplicationHeaderPage applicationHeaderPage,
+    public EstimateCreationSteps(ApplicationHeaderPage applicationHeaderPage, CreateEstimateHelper createEstimateHelper,
            EstimatesPage estimatesPage, SpinnerContainerPage spinnerContainerPage)
     {
-      _createEstimateHelper = createEstimateHelper;
       _applicationHeaderPage = applicationHeaderPage;
+      _createEstimateHelper = createEstimateHelper;
       _estimatesPage = estimatesPage;
       _spinnerContainerPage = spinnerContainerPage;
     }
 
-    [When(@"the admin enters a ""([^""]*)""")]
-    public void WhenTheAdminEntersA(string estimateName)
+    [When(@"the admin enters an estimate name")]
+    public void WhenTheAdminEntersAnEstimateName()
     {
       _spinnerContainerPage.WaitForSpinnerToBeInvisible();
       _estimatesPage.ClickCreateEstimateButton();
-      _createEstimateHelper.CreateAnEstimate(estimateName);
-    }
-
-    [When(@"the admin enters a Test Estimate")]
-    public void WhenTheAdminEntersATestEstimate()
-    {
-      _spinnerContainerPage.WaitForSpinnerToBeInvisible();
-      _estimatesPage.ClickCreateEstimateButton();
-      _createEstimateHelper.CreateAnEstimate("Test Estimate");
+      _createEstimateHelper.CreateAnEstimate();
     }
 
     [Then(@"an estimate is created")]
     public void ThenAnEstimateIsCreated()
     {
       Assert.Equal("Test Estimate", _applicationHeaderPage.GetHeaderTitle());
-      _createEstimateHelper.DeleteEstimate();
+      _createEstimateHelper.DeleteAllEstimates();
     }
   }
 }
