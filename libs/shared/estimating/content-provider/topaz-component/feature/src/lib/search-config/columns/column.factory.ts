@@ -1,11 +1,12 @@
 import { Inject, Injectable, Signal } from '@angular/core';
-import { ProviderScope, TranslocoService, TRANSLOCO_SCOPE } from '@ngneat/transloco';
+import { TimeFormattedTooltipCellTemplateComponent } from '@hcworkspace/shared/estimating/user-interface/directives';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { createColumnOptions, MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { ProviderScope, TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
 import { forkJoin, Observable } from 'rxjs';
 import { map, take } from 'rxjs/operators';
-import { featureScopeName } from '../../transloco.scope';
-import { MEPColumnOptions, createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureFlags } from '../../../../../topaz-component-flags';
+import { featureScopeName } from '../../transloco.scope';
 
 @Injectable({ providedIn: 'root' })
 export class ColumnFactory {
@@ -59,7 +60,10 @@ export class ColumnFactory {
       }),
       createColumnOptions({
         dataField: 'laborHours',
-        cellTemplate: 'mepTimeFormattedTooltip',
+        customCellTemplate: {
+          templateName: 'mepTimeFormattedTooltip',
+          component: TimeFormattedTooltipCellTemplateComponent
+        },
       }),
       createColumnOptions({
         dataField: 'priceQuantity',

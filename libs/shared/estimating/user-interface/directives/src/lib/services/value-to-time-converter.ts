@@ -8,9 +8,9 @@ import { TranslocoService } from '@ngneat/transloco';
 export class ValueToTimeConverter {
   private readonly translocoService = inject(TranslocoService);
 
-  private translationHour = this.translocoService.translate('converter.hour');
-  private translationMin = this.translocoService.translate('converter.min');
-  private translationPer = this.translocoService.translate('converter.per');
+  private translationHour = this.translocoService.translate('sharedEstimatingUserInterfaceDirectives.hour');
+  private translationMin = this.translocoService.translate('sharedEstimatingUserInterfaceDirectives.min');
+  private translationPer = this.translocoService.translate('sharedEstimatingUserInterfaceDirectives.per');
   private convertedCachedValues: Map<string, string> = new Map();
 
   formatValueToHoursAndMinutes(value: number, unit: number): string {
