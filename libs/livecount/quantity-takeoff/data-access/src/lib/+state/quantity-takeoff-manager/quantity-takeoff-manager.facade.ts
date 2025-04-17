@@ -23,6 +23,7 @@ export class QuantityTakeoffManagerFacade {
   objects3DToHighlight$ = this.store.select(quantityTakeoffManagerQuery.getObjects3DToHighlight);
   isQuantityRestored$ = this.store.select(quantityTakeoffManagerQuery.getRestoreQuantityStatus);
   isDrawingSelected$ = this.store.select(quantityTakeoffManagerQuery.getDrawingSelection);
+  show3DViewer$ = this.store.select(quantityTakeoffManagerQuery.selectShow3DViewer);
   constructor(
     private store: Store<any>,
     actions$: Actions
@@ -66,5 +67,13 @@ export class QuantityTakeoffManagerFacade {
   
   clearDrawingSelection() {
     this.store.dispatch(quantityTakeoffManagerAction.clearDrawingSelected());
+  }
+
+  toggleShow3DViewer() {
+    this.store.dispatch(quantityTakeoffManagerAction.toggleShow3DViewer());
+  }
+
+  setShow3DViewer(value: boolean) {
+    this.store.dispatch(quantityTakeoffManagerAction.setShow3DViewer({ value }));
   }
 }
