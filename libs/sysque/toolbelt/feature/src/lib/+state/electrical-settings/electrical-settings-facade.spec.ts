@@ -74,7 +74,6 @@ describe('ElectricalSettingsFacade', () => {
           tooltips: false,
           worksharingNotification: false,
           connectSize: '',
-          isNominalSize: false,
           menuInfo: [],
         },
       },
@@ -106,7 +105,6 @@ describe('ElectricalSettingsFacade', () => {
     information.tooltips = false;
     information.worksharingNotification = false;
     information.connectSize = '';
-    information.isNominalSize = false;
     information.menuInfo = [];
     const dispatchSpy = jest.spyOn(store, 'dispatch');
     const selectSpy = jest.spyOn(store, 'select');
