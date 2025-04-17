@@ -911,7 +911,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     this.formulaSelectSearchProvider.setItems(this.allFormulas, true);    
   }
 
-  setupTakeoffCalculatorOnEstmateItem(estimateItem: EstimateItem) {
+  setupTakeoffCalculatorOnEstimateItem(estimateItem: EstimateItem) {
     if (estimateItem && !(estimateItem.isAssemblyHeader || estimateItem.isNormalItem)) 
       estimateItem = undefined;
 
