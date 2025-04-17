@@ -54,6 +54,7 @@ describe('DrawingsListPanelComponent', () => {
       {
         id: 'id:4',
         name: 'drawing-name-4',
+        numberText: 'number-3',
         hasAnnotations: false,
         isDigitalDrawing: false,
         status: 0,
@@ -142,6 +143,15 @@ describe('DrawingsListPanelComponent', () => {
 
       expect(component.drawingSearchText).toEqual('name-3');
       expect(component.filteredDrawings).toEqual([currentActiveDrawings[2]]);
+    });
+
+    it('should filter drawings list when search key are fiind on number text', () => {
+      stateService.drawingsListFilterText$ = of('3');
+
+      createComponent();
+
+      expect(component.drawingSearchText).toEqual('3');
+      expect(component.filteredDrawings).toEqual([currentActiveDrawings[2], currentActiveDrawings[3]]);
     });
   });
 
