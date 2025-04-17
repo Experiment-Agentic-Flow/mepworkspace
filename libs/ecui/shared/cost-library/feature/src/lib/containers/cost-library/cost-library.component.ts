@@ -304,7 +304,9 @@ export class CostLibraryComponent implements OnInit, OnDestroy {
     this.costCenterInput.validatorKey = () => this.validateCostCenterInputKey();
     this.costCenterInput.validatorBlur = () => this.validateCostCenterInputBlur();
     this.costCenterInput.showError = false;
-    this.searchState.notifyStateChanged = () => {this.saveUserAppData()};
+    this.searchState.notifyStateChanged.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
+      this.saveUserAppData();
+    });
   }
 
   ngOnInit() {
