@@ -62,7 +62,7 @@ namespace hcui_e2e.Steps.ProLicenseSteps.FolderStrcutureSteps
     [Then(@"the top folder is present in the folders structure")]
     public void ThenTheTopFolderIsPresentInTheFoldersStructure()
     {
-      _assemblyAssertHelper.FolderNamePresent(_assemblyData[0].folderNameTop, 1);
+      _assemblyAssertHelper.FolderNamePresent(_assemblyData[0].folderNameTop, 0);
     }
 
     [Then(@"the subfolder is present in the structure")]
