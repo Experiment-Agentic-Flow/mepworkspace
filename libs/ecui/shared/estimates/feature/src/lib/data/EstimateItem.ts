@@ -28,7 +28,7 @@ import { FieldPath } from '@hcworkspace/ecui/utils-common';
 import { AddSubtractZero } from '@hcworkspace/ecui/ui-common';
 import { CostCategory } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
-import { Pass, PassTable, PassType, PassValue } from '@hcworkspace/ecui/shared/estimates/model';
+import { Pass, PassTable, PassType, PassValue } from '../data/pass';
 import { Guid } from 'guid-typescript';
 
 export class EstimateItemBase extends EstimatingEntity {
@@ -534,7 +534,8 @@ export class EstimateItem extends EstimateItemBase {
     const defaultKeys = this.defaultObjectKeys();
 
     defaultKeys.forEach((key) => {
-      if (this[key] !== undefined) json[key] = this[key];
+      if (this[key] !== undefined) 
+        json[key] = this[key];
     });
 
     if (this.passesByNumber) {
