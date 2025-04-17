@@ -22,6 +22,7 @@ export class EcuiGraphicalTakeoffStateService extends StateService {
   selectedEstimate$: Observable<{ id: string; name: string }>;
 
   selectEstimateItem = (estimateItem: EstimateItemModel) => this.estimateItemFacade.selectEstimateItem(estimateItem);
+  clearEstimateItem = () => this.estimateItemFacade.clearEstimateItemsState();
 
   constructor(
     private annotationsFacade: AnnotationsFacade,

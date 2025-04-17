@@ -9,12 +9,14 @@ import { QuantityTakeoffItem, QuantityTakeoffItemType } from '@hcworkspace/livec
 
 describe('QuantityTakeoffManagerFacade', () => {
   let actions$: ReplaySubject<any>;
+  let facade: QuantityTakeoffManagerFacade;
 
   beforeEach(() => {
     actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
       imports: [],
-      providers: [QuantityTakeoffManagerFacade, provideMockStore({}), provideMockActions(() => actions$)],
+      providers: [QuantityTakeoffManagerFacade, provideMockStore({}), provideMockActions(() => actions$)
+      ],
     });
   });
 
@@ -164,4 +166,6 @@ describe('QuantityTakeoffManagerFacade', () => {
       expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.clearDrawingSelected());
     });
   });
+
+
 });

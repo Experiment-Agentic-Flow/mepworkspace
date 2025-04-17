@@ -6,6 +6,7 @@ import { AddModelDialogService, getQuantityFields } from './add-model-dialog.ser
 import {
   AdditionalPsets,
   PropertyInfo,
+  PropertyType,
   SelectedQuantityFieldMapping,
   Template,
 } from '@hcworkspace/livecount/models/model';
@@ -59,8 +60,8 @@ describe('AddModelDialogService', () => {
 
   it('should initialize and set allModelProperties', () => {
     const properties: PropertyInfo[] = [
-      { id: 'Length,Other', name: 'Length', setName: 'Other', type: 'number' },
-      { id: 'Width,Other', name: 'Width', setName: 'Other', type: 'number' },
+      { id: 'Length,Other', name: 'Length', setName: 'Other', type: PropertyType.IntValue },
+      { id: 'Width,Other', name: 'Width', setName: 'Other', type: PropertyType.IntValue },
     ];
     const additionalProperties = [
       ...getPropertiesForAdditionalPSet(AdditionalPsets.ReferenceObject),
@@ -90,20 +91,20 @@ describe('AddModelDialogService', () => {
     };
 
     const allModelProperties = [
-      { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: 'string' },
+      { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: PropertyType.StringValue },
       {
         id: 'Assembly Description,Identity Data',
         name: 'Assembly Description',
         setName: 'Identity Data',
-        type: 'string',
+        type: PropertyType.StringValue,
       },
-      { id: 'Width,Other', name: 'Width', setName: 'Other', type: 'number' },
+      { id: 'Width,Other', name: 'Width', setName: 'Other', type: PropertyType.IntValue },
     ];
 
     const expectedItemTypes = [{ id: 'objectType', name: 'Object' }];
     const expectedSelectedModelProperties: PropertyInfo[] = [
-      { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: 'string' },
-      { id: 'Width,Other', name: 'Width', setName: 'Other', type: 'number' },
+      { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: PropertyType.StringValue },
+      { id: 'Width,Other', name: 'Width', setName: 'Other', type: PropertyType.IntValue },
     ];
     (service as any).allModelProperties.next(allModelProperties);
 
@@ -138,7 +139,7 @@ describe('AddModelDialogService', () => {
   it('should set Selected Model Properties and reconcile', () => {
     // Arrange
     const selectedModelProperties: PropertyInfo[] = [
-      { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: 'string' },
+      { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: PropertyType.StringValue },
     ];
 
     const reconcileSelectedQuantityFieldMappingsSpy = jest.spyOn(service, 'reconcileSelectedQuantityFieldMappings');
@@ -155,7 +156,7 @@ describe('AddModelDialogService', () => {
 
   it('should set Selected Model Properties', () => {
     const selectedModelProperties: PropertyInfo[] = [
-      { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: 'string' },
+      { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: PropertyType.StringValue },
     ];
     service.setSelectedProperties(selectedModelProperties);
     expect((service as any).selectedModelProperties.getValue()).toEqual(selectedModelProperties);
@@ -183,7 +184,7 @@ describe('AddModelDialogService', () => {
   it('should reconcile selected quantity field mappings', () => {
     // Arrange
     const selectedModelProperties: PropertyInfo[] = [
-      { id: 'Length,Other', name: 'Length', setName: 'Other', type: 'number' },
+      { id: 'Length,Other', name: 'Length', setName: 'Other', type: PropertyType.IntValue },
     ];
     const selectedQuantityFieldMappings: SelectedQuantityFieldMapping[] = [
       { id: 'length', name: 'Length' as MappingQuantities, mappingFields: ['Length,Other', 'Width,Other'] }
@@ -202,7 +203,7 @@ describe('AddModelDialogService', () => {
   it('should reconcile selected ToiBuilder properties', () => {
     // Arrange
     const selectedModelProperties: PropertyInfo[] = [
-      { id: 'Length,Other', name: 'Length', setName: 'Other', type: 'number' },
+      { id: 'Length,Other', name: 'Length', setName: 'Other', type: PropertyType.IntValue },
     ];
     const selectedToiBuilderProperties: string[] = ['Length,Other', 'Width,Other'];
 
@@ -272,7 +273,7 @@ describe('AddModelDialogService', () => {
     });
 
     it('should return true when there are properties selected', async () => {
-      service[`selectedModelProperties`].next([ { id: 'id1', name: 'name', setName: 'setName', type: 'string' } as PropertyInfo ]);
+      service[`selectedModelProperties`].next([ { id: 'id1', name: 'name', setName: 'setName', type: PropertyType.StringValue } as PropertyInfo ]);
 
       const value = await firstValueFrom(service.isInitialStateChanged$);
 
@@ -377,9 +378,9 @@ describe('AddModelDialogService', () => {
           { id: 'wall', name: 'Wall' },
         ];
         const selectedModelProperties = [
-          { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: 'string' },
-          { id: 'NetSurfaceArea,Trimble Connect Quantity Data', name: 'NetSurfaceArea', setName: 'Trimble Connect Quantity Data', type: 'number' },
-          { id: 'NetVolume,Trimble Connect Quantity Data', name: 'NetVolume', setName: 'Trimble Connect Quantity Data', type: 'number' },
+          { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: PropertyType.StringValue },
+          { id: 'NetSurfaceArea,Trimble Connect Quantity Data', name: 'NetSurfaceArea', setName: 'Trimble Connect Quantity Data', type: PropertyType.IntValue },
+          { id: 'NetVolume,Trimble Connect Quantity Data', name: 'NetVolume', setName: 'Trimble Connect Quantity Data', type: PropertyType.IntValue },
         ];
         const quantityFieldMappings = [
             { id: 'netVolume' as keyof typeof MappingQuantities, name: 'NetVolume' as MappingQuantities, mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'] },
@@ -431,20 +432,20 @@ describe('AddModelDialogService', () => {
       };
 
       const allModelProperties = [
-        { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: 'string' },
+        { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: PropertyType.StringValue },
         {
           id: 'Assembly Description,Identity Data',
           name: 'Assembly Description',
           setName: 'Identity Data',
-          type: 'string',
+          type: PropertyType.StringValue,
         },
-        { id: 'Width,Other', name: 'Width', setName: 'Other', type: 'number' },
+        { id: 'Width,Other', name: 'Width', setName: 'Other', type: PropertyType.IntValue },
       ];
 
       const expectedItemTypes = [{ id: 'objectType', name: 'Object' }];
       const expectedSelectedModelProperties: PropertyInfo[] = [
-        { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: 'string' },
-        { id: 'Width,Other', name: 'Width', setName: 'Other', type: 'number' },
+        { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: PropertyType.StringValue },
+        { id: 'Width,Other', name: 'Width', setName: 'Other', type: PropertyType.IntValue },
       ];
       (service as any).allModelProperties.next(allModelProperties);
       service.setSelectedTemplate(template);
