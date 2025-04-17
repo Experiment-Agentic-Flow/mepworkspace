@@ -41,7 +41,6 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   toastConfig: ToastConfig;
   downloading: boolean;
   hideRoutePopup: boolean;
-  challenge: string;
   challengeUrl: string;
   isAltchaStatusVisible$: Observable<boolean>;
 
@@ -108,7 +107,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
         this.guestTermsService.setTermsPopupType(PopupType.Product);
         this.popupService.switchPopup(true, PopupType.Guest);
       } else {
-        this.verifyCaptcha();
+        this.hideRoutePopupResolver(this.hideRoutePopup);
       }
     });
   }
@@ -137,12 +136,11 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
   onAltchaComplete(event: CustomEvent): void {
     this.altchaVerificationService.setStatus(event?.detail?.state);
     const eventState = event?.detail?.state;
-    if (event?.detail?.state === AltchaState.VERIFIED) {
-      this.challenge = event.detail.payload;
-      this.hideRoutePopupResolver(this.hideRoutePopup);
+    if (eventState=== AltchaState.VERIFIED) {
+      this.fileDownloadService.challenge.next(event.detail.payload);
     }
 
-    if (eventState === AltchaState.VERIFIED || eventState === AltchaState.UNVERIFIED) {
+    if(eventState === AltchaState.VERIFIED || eventState === AltchaState.UNVERIFIED) {
       const element = this.altchaWidget.nativeElement;
       element.reset();
     }
@@ -179,7 +177,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.unsubscribe$))
       .subscribe(([termsPopupType, guestTermsComplete]) => {
         if (guestTermsComplete && termsPopupType === PopupType.Product) {
-          this.verifyCaptcha();
+          this.hideRoutePopupResolver(this.hideRoutePopup);
         }
       });
   }
@@ -253,7 +251,7 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
           this.fileDownloadService.initDownloadFiles(
             this.getFilesToDownload(),
             DownloadScreenType.ProductPopup,
-            this.challenge
+            this.altchaWidget
           );
         }
       });
@@ -317,12 +315,6 @@ export class ProductPopupComponent implements OnInit, OnDestroy {
       .subscribe((downloadState: DownloadState) => {
         this.downloading = downloadState.isDownloading;
       });
-  }
-
-  private verifyCaptcha(): void {
-    const element = this.altchaWidget.nativeElement;
-    this.altchaVerificationService.setAltchaStatusVisibility(true, DownloadScreenType.ProductPopup);
-    element.verify();
   }
 
   ngOnDestroy(): void {
