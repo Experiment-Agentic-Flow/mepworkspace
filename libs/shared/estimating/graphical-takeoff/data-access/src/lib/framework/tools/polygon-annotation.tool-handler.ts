@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
@@ -180,7 +180,13 @@ export class PolygonAnnotationToolHandler extends CanvasToolHandler {
 
     const notify = polygon.groupType === AnnotationGroupType.areaTakeoff;
 
-    this.dataSerializer.saveObjects(this.objectsToSave, { isNew: true, unCount: false, notify, runEnded: true });
+    this.dataSerializer.saveObjects(this.objectsToSave, {
+      isNew: true,
+      unCount: false,
+      notify,
+      runEnded: true,
+      actionType: ActionType.createGroup,
+    });
 
     this.resetToolState();
     this.canvas.requestRenderAll();

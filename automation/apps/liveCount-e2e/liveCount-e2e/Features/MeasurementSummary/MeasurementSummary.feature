@@ -7,6 +7,8 @@ Scenario: Download Measurement Summary
   When the estimator downloads the measurement summary with annotations
   Then the estimator validates the measurement summary is downloaded
   And the estimator validates the excel file contents
+  And the estimator finds item in measurement summary
+  And the estimator finds annotation on drawing
 
 
   @InAppMeasurementSummary
@@ -54,6 +56,9 @@ Scenario: Download Measurement Summary
 
     When the estimator links an unlinked annotation
     Then the estimator validates the link status of the length run
+
+    When the estimator updates the scale on canvas
+    Then the estimator validates the updated quantities in the measurement summary
 
     Examples: 
     | unitOfMeasure                | 

@@ -29,7 +29,7 @@ namespace hcui_e2e.Steps.ProLicenseSteps.DragAndDropSteps
     [Then(@"the folder is present as a subfolder in the parent folder")]
     public void ThenTheFolderIsPresentAsASubfolderInTheParentFolder()
     {
-      _assemblyAssertHelper.MovedFolderPresent(_assemblyLibraryData.folderUniqueName, 0);
+      _assemblyAssertHelper.MovedFolderPresent(_assemblyLibraryData.folderUniqueName, 1);
     }
   }
 }

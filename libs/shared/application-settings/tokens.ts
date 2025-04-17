@@ -2,7 +2,7 @@ import { InjectionToken, inject } from '@angular/core';
 import { PLATFORM_SERVICES_URI } from '@hcworkspace/shared/platform/tokens';
 
 /**
- * @deprecated This URI token will be retired in the future. The API will be moved to application-settings-group.
+ * This URI token will be retired in the future. The API will be moved to application-settings-group.
  */
 export const APPLICATION_SETTINGS_BASE_URI = new InjectionToken<string>('APPLICATION_SETTINGS_BASE_URI', {
   providedIn: 'root',

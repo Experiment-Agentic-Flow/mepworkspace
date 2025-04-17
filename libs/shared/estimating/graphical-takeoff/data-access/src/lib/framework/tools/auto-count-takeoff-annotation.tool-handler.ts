@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   AutoCountTakeoffAnnotationTool,
@@ -135,6 +135,7 @@ export class AutoCountTakeoffAnnotationToolHandler extends CanvasToolHandler {
       notify: true,
       context: null,
       runEnded: true,
+      actionType: ActionType.addToRun,
     });
     this.resetToolState();
   }
