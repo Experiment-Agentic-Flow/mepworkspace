@@ -15,6 +15,7 @@ namespace hcui_e2e.Pages.AuditTrail
     #region By elements
 
     private By _byArea = By.CssSelector("[data-test-field=\"workBreakdown4\"]");
+    private By _byDropdown = By.CssSelector(".ng-arrow-wrapper");
     private By _byAreaInputField = By.CssSelector("[data-test-field=\"WorkBreakdown4\"]");
     private By _byAssembliesLink = By.Id("assembliesTakeoff");
     private By _byAuditTrailLink = By.Id("estimateTakeoffAuditTrail");
@@ -64,6 +65,7 @@ namespace hcui_e2e.Pages.AuditTrail
     private By _byTotalLaborHrs = By.CssSelector("[data-test-field=\"laborTotal\"]");
     private By _byTotalPrice = By.CssSelector("[data-test-field=\"priceTotal\"]");
     private By _byWbsOption = By.CssSelector("[data-test-field=\"nodeName\"]");
+
     #endregion By elements
 
     #region methods
@@ -106,6 +108,8 @@ namespace hcui_e2e.Pages.AuditTrail
 
     public void ClickWbsCell() => ActionsHelper.Click(_byArea);
 
+    public void ClickWbsDropdown() => ActionsHelper.Click(_byDropdown);
+
     public void EnterCountForDuplicateAssembly(string quantity)
     {
       ActionsHelper.Clear(_byCountTextbox);
@@ -120,6 +124,7 @@ namespace hcui_e2e.Pages.AuditTrail
       ActionsHelper.SendKeys(_byInput, data + Keys.Enter);
       WaitHelper.PowerNap("large");
     }
+
     public void EnterLengthForDuplicateAssembly(string quantity)
     {
       ActionsHelper.Clear(_byLengthTextbox);
@@ -163,10 +168,10 @@ namespace hcui_e2e.Pages.AuditTrail
         {
           WaitHelper.PowerNap("large");
         }
-
       }
       ActionsHelper.Click(_byCreateNewAreaTagButton);
     }
+
     public bool IsAuditTrailLinkDisplayed() => ActionsHelper.IsElementVisible(_byAuditTrailLink);
 
     public void IsCountFieldEnabled() => ActionsHelper.IsElementEnabled(_byCount, Times.FIVE_SECONDS);
@@ -178,7 +183,9 @@ namespace hcui_e2e.Pages.AuditTrail
     public void IsLengthFieldEnabled() => ActionsHelper.IsElementEnabled(_byLength, Times.FIVE_SECONDS);
 
     public void MoveSummaryScrollbarToRight(int[] coords) => ActionsHelper.MoveScrollbar(_byMoveScrollbar, coords);
+
     public void MoveSummaryScrollbarToLeft(int[] coords) => ActionsHelper.MoveScrollbarToLeft(_byMoveScrollbar, coords);
+
     public int ReturnNoOfRowsInGrid() => ActionsHelper.ReturnCount(_byItemDescription, Times.TEN_SECONDS);
 
     public string ReturnTextForArea(int index) => ActionsHelper.ReturnText(_byArea, index: index);
@@ -235,7 +242,8 @@ namespace hcui_e2e.Pages.AuditTrail
       // Selects the Work Breakdown cell
       ClickWbsCell();
       // Opens the wbs dropdown
-      ClickWbsCell();
+      ClickWbsDropdown();
+
       ActionsHelper.ClickOnEqualText(_byWbsOption, wbs);
       // Defocus WBS column
       ActionsHelper.Click(_byFreeSpace);
@@ -264,7 +272,9 @@ namespace hcui_e2e.Pages.AuditTrail
     public void WaitForNoDataTextToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byNoData);
 
     public void WaitForReplaceIconToBeClickableAndVisible() => WaitHelper.WaitUntilElementIsClickable(_byReplaceIcon);
+
     public void WaitForAuditTrailToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byAuditTrailLink);
+
     public void ClickOnMultipleLineItemByIndex(List<int> index) => ActionsHelper.ClickRowsByIndex(_byItemDescription, index);
 
     #endregion methods

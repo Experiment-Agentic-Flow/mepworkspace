@@ -1,4 +1,5 @@
 using MEP.automation.core;
+using MEP.automation.core.Helpers;
 using OpenQA.Selenium;
 
 namespace hcui_e2e.Pages.NavigationMenu
@@ -20,7 +21,7 @@ namespace hcui_e2e.Pages.NavigationMenu
     private By _bySubContractorsLink = By.Id("menuSubContractors");
     private By _bySummaryLink = By.CssSelector("#menuSummary");
     private By _byTakeoffLink = By.Id("menuEstimateTakeoff");
-    private By _byTakeoffGraphicalLink = By.Id("menuGraphicalTakeoff"); 
+    private By _byTakeoffGraphicalLink = By.Id("menuGraphicalTakeoff");
     private By _byWorkBreakdownMenu = By.Id("menuCompanyWBS");
 
     public NavigationMenuPage(WebDriverManager WebDriverManager) : base(WebDriverManager)
@@ -66,7 +67,12 @@ namespace hcui_e2e.Pages.NavigationMenu
       ActionsHelper.Click(_byMyContentLink);
     }
 
-    public void ClickMySuppliersMenu() => ActionsHelper.Click(_byMySuppliersMenu);
+    public void ClickMySuppliersMenu()
+    {
+      ActionsHelper.MoveToElement(_byMySuppliersMenu);
+      WaitHelper.PowerNap("large");
+      ActionsHelper.Click(_byMySuppliersMenu);
+    }
 
     public void ClickNewItemLibraryMenu() => ActionsHelper.Click(_byItemLibraryMenu);
 
