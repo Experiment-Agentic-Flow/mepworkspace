@@ -1105,7 +1105,7 @@ namespace hcui_e2e.Helpers.Common
     public void CommonStepsToTakeoffALengthOnlyAssemblyItemInFullscreen(bool notNecessaryToMultiDuplicate = true)
     {
       if (notNecessaryToMultiDuplicate)
-      CommonStepsTillTakeOffWithoutDrawings();
+        CommonStepsTillTakeOffWithoutDrawings();
 
       _assembliesHelper.SearchForAssembly(_lengthBasedAssembly.Source, _lengthBasedAssembly.SearchString);
       Takeoff(_lengthBasedAssembly, quantity, true);
@@ -1328,7 +1328,6 @@ namespace hcui_e2e.Helpers.Common
     public void CommonStepsToCreateList(string menu)
     {
       SelectMenuFromMyContent(menu);
-      _itemLibraryPage.ClickCustomLibraryTab();
       _favoritesHelper.DeleteAllLists(toastMessageDataList[4]);
       _favoritesHelper.CreateList(firstFavoriteListName, toastMessageDataList[3]);
     }
