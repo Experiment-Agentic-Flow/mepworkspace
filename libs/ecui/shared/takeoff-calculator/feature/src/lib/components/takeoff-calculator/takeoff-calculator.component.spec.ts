@@ -1038,7 +1038,7 @@ describe('TakeoffCalculatorComponent', () => {
     expect(component.formulaId).toBe('1234');
   });
 
-  it('should onFormulaSelectSelected', () => {
+  describe('onFormulaSelectSelected and onFormulaSelectEntered and updateAllFormulas', () => {
     let formula1 = new Formula();
     let formula2 = new Formula();
     let formula3 = new Formula();
@@ -1049,57 +1049,59 @@ describe('TakeoffCalculatorComponent', () => {
     formula3.id = Formula.autoformulaIdPrefix;
     formula3.name = "test3";
 
-    component.allFormulas = [formula1, formula2];
-    
-    component.formulaSelectSearchProvider.setItems(component.allFormulas, true);
+    it('should onFormulaSelectSelected', () => {
 
-    let selected = new SuggestionSelection();
+      component.allFormulas = [formula1, formula2];
+      
+      component.formulaSelectSearchProvider.setItems(component.allFormulas, true);
 
-    selected.suggestion = new FormulaSearchType(formula1, formula1.name);
-    component.formulaSelectedOverride = undefined;
-    component.onFormulaSelectSelected(selected);
-    expect(component.formulaSelectedOverride).toBe(true);
+      let selected = new SuggestionSelection();
 
-    selected.suggestion = new FormulaSearchType(formula3, formula3.name);
-    component.formulaSelectedOverride = undefined;
-    component.onFormulaSelectSelected(selected);
-    expect(component.formulaSelectedOverride).toBeUndefined();
+      selected.suggestion = new FormulaSearchType(formula1, formula1.name);
+      component.formulaSelectedOverride = undefined;
+      component.onFormulaSelectSelected(selected);
+      expect(component.formulaSelectedOverride).toBe(true);
 
-    component.allFormulas = [formula1, formula2, formula3];
-    component.formulaSelectedOverride = undefined;
-    component.onFormulaSelectSelected(selected);
-    expect(component.formulaSelectedOverride).toBe(false);
-  });
+      selected.suggestion = new FormulaSearchType(formula3, formula3.name);
+      component.formulaSelectedOverride = undefined;
+      component.onFormulaSelectSelected(selected);
+      expect(component.formulaSelectedOverride).toBeUndefined();
+
+      component.allFormulas = [formula1, formula2, formula3];
+      component.formulaSelectedOverride = undefined;
+      component.onFormulaSelectSelected(selected);
+      expect(component.formulaSelectedOverride).toBe(false);
+    });
 
 
-  it('should onFormulaSelectEntered', () => {
-    let formula1 = new Formula();
-    let formula2 = new Formula();
-    let formula3 = new Formula();
-    formula1.id = "test1Id";
-    formula1.name = "test1";
-    formula2.id = "test2Id";
-    formula2.name = "test2";
-    formula3.id = Formula.autoformulaIdPrefix;
-    formula3.name = "test3";
+    it('should onFormulaSelectEntered', () => {
+      component.allFormulas = [formula1, formula2, formula3];
+      
+      component.formulaSelectSearchProvider.setItems(component.allFormulas, true);
 
-    component.allFormulas = [formula1, formula2, formula3];
-    
-    component.formulaSelectSearchProvider.setItems(component.allFormulas, true);
+      component.formulaSelectLogic.setInitialValue(formula1.name);
+      component.formulaSelectedOverride = undefined;
+      component.onFormulaSelectEntered();
+      expect(component.formulaSelectedOverride).toBe(true);
 
-    component.formulaSelectLogic.setInitialValue(formula1.name);
-    component.formulaSelectedOverride = undefined;
-    component.onFormulaSelectEntered();
-    expect(component.formulaSelectedOverride).toBe(true);
+      component.formulaSelectLogic.setInitialValue(formula3.name);
+      component.formulaSelectedOverride = undefined;
+      component.onFormulaSelectEntered();
+      expect(component.formulaSelectedOverride).toBe(false);
 
-    component.formulaSelectLogic.setInitialValue(formula3.name);
-    component.formulaSelectedOverride = undefined;
-    component.onFormulaSelectEntered();
-    expect(component.formulaSelectedOverride).toBe(false);
+      component.formulaSelectLogic.setInitialValue("not a name");
+      component.onFormulaSelectEntered();
+      expect(component.formulaSelectLogic.errorCode).toBe("noMatchesFound");
+    });
 
-    component.formulaSelectLogic.setInitialValue("not a name");
-    component.onFormulaSelectEntered();
-    expect(component.formulaSelectLogic.errorCode).toBe("noMatchesFound");
+    it('should updateAllFormulas', () => {
+      component.allFormulas = [formula1, formula2];
+      
+      component.updateAllFormulas(formula3);
+  
+      expect(component.allFormulas.length).toBe(3);
+      expect(component.allFormulas[0].id).toBe(formula3.id);
+    });
   });
 
   it('should loadAllFormulas', () => {
@@ -1127,27 +1129,6 @@ describe('TakeoffCalculatorComponent', () => {
     // sort by name
     expect(component.allFormulas[0].name).toBe("name1");
   });  
-
-
-  it('should updateAllFormulas', () => {
-    let formula1 = new Formula();
-    let formula2 = new Formula();
-    let formula3 = new Formula();
-    formula1.id = "test1Id";
-    formula1.name = "test1";
-    formula2.id = "test2Id";
-    formula2.name = "test2";
-    formula3.id = Formula.autoformulaIdPrefix;
-    formula3.name = "test3";
-
-    component.allFormulas = [formula1, formula2];
-    
-    component.updateAllFormulas(formula3);
-
-    expect(component.allFormulas.length).toBe(3);
-    expect(component.allFormulas[0].id).toBe(formula3.id);
-  });
-
 
   it('should coverage', () => {
     //component.applyVariableValueChanges([ pv1 ]);
