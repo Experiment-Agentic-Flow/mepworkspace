@@ -4,7 +4,7 @@
     height="464px"
     width="400px"
     [showTitle]="true"
-    title="{{tl('title')}}"
+    title="{{ tl('title') }}"
     [dragEnabled]="false"
     [shading]="true"
     [hideOnOutsideClick]="false"
@@ -16,12 +16,12 @@
   >
     <div *dxTemplate="let data of 'content'">
       <div class="export-overlay-description">
-        {{ tl('description')}}
+        {{ tl('description') }}
       </div>
       <div class="overlay-list">
         <div *ngFor="let overlay of overlays" class="overlay-item" (click)="onClickOverlay(overlay)">
-          <input type="checkbox" id="overlay-{{overlay.id}}" [checked]="selectedOverlays.has(overlay.id)" />
-          <label>{{overlay.name}}</label>
+          <input type="checkbox" id="overlay-{{ overlay.id }}" [checked]="selectedOverlays.has(overlay.id)" />
+          <label>{{ overlay.name }}</label>
         </div>
       </div>
       <div id="cancelExportOverlayDialogButton" class="dialog-buttons">
@@ -29,7 +29,8 @@
           {{ tl('cancelButton') }}
         </button>
         <button
-          id="exportOverlayButton"
+          id="exportOverlayPopupExportButton"
+          data-product-id="exportOverlayPopupExportButton"
           class="theme-button-primary"
           (click)="exportSelectedOverlays()"
           [disabled]="selectedOverlays.size < 1 || exportInProgress"

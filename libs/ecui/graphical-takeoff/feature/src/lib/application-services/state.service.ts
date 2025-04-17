@@ -13,9 +13,9 @@ export abstract class StateService {
   abstract selectedEstimate$: Observable<{ id: string; name: string }>;
 
   abstract selectEstimateItem(selectEstimateItem: EstimateItemModel);
+  abstract clearEstimateItem();
   abstract saveAnnotationGroupsByAction(annotationGroups: AnnotationGroupSaveObject[]);
   abstract clearSelectedAnnotationGroup();
-  abstract toggleAnnotationDetailsPanel(isAnnotationDetailsPanelOpen: boolean);
   abstract deleteAnnotationGroupById(id: string);
 
   abstract linkAnnotationGroup(groupId: string, takeoffId: string);

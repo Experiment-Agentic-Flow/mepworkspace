@@ -16,8 +16,6 @@ import { StoreModule } from '@ngrx/store';
 import { DxTabPanelModule } from 'devextreme-angular';
 import { MockComponent, MockDirective } from 'ng-mocks';
 import { ColorPickerDirective } from 'ngx-color-picker';
-import { of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 import { CanvasSettingsComponent } from './canvas-settings.component';
 
 describe('CanvasSettingsComponent', () => {
@@ -35,12 +33,6 @@ describe('CanvasSettingsComponent', () => {
     outlineColor: '#fbad26',
     strokeWidth: 3,
     maxZoomLevel: 5,
-  };
-
-  const stateServiceStub = {
-    get enableAddersElevationFeature$() {
-      return of(true);
-    },
   };
 
   beforeEach(async () => {
@@ -65,11 +57,7 @@ describe('CanvasSettingsComponent', () => {
         MockComponent(ToggleButtonComponent),
         MockDirective(ColorPickerDirective),
       ],
-      providers: [
-        FormBuilder,
-        { provide: FormBuilder, useFactory: () => formBuilder },
-        { provide: StateService, useFactory: () => stateServiceStub },
-      ],
+      providers: [FormBuilder, { provide: FormBuilder, useFactory: () => formBuilder }],
     }).compileComponents();
   });
 
