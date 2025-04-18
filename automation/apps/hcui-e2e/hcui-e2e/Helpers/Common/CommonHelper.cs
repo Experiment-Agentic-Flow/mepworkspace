@@ -1266,7 +1266,6 @@ namespace hcui_e2e.Helpers.Common
         { "Item Library", () =>
             {
                 _navigationMenuPage.WaitForNewItemLibraryMenuToBeVisible();
-                _waitHelper.PowerNap("large");
                 _navigationMenuPage.ClickNewItemLibraryMenu();
                 _itemLibraryPage.ClickCustomLibraryTab();
             }
@@ -1281,7 +1280,6 @@ namespace hcui_e2e.Helpers.Common
         { "Favorites Lists", () =>
             {
                 _navigationMenuPage.WaitForFavoritesListsMenuToBeVisible();
-                _waitHelper.PowerNap("large");
                 _navigationMenuPage.ClickFavoritesListsMenu();
             }
         },
@@ -1295,7 +1293,6 @@ namespace hcui_e2e.Helpers.Common
         { "Work Breakdown", () =>
             {
                 _navigationMenuPage.WaitForWorkBreakdownMenuToBeVisible();
-                _waitHelper.PowerNap("large");
                 _navigationMenuPage.ClickWorkBreakdownMenu();
             }
         }
