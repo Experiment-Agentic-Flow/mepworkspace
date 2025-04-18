@@ -199,6 +199,16 @@ export class AppComponent implements OnInit {
 
         this.showRightNavMenu = false;
       } else if (event.url === this.graphicalTakeoffURL || event.url === this.settingsURL) {
+        const estimateId = localStorage.getItem('estimateId');
+        const estimate = this.allEstimates.find((estimate) => estimate.id === estimateId);
+
+        if (estimate) {
+          this.activeEstimate = estimate;
+          this.titleBarItem = undefined;
+          setTimeout(() => {
+            this.titleBarItem = { id: estimateId, name: this.activeEstimate.name };
+          }, 0);
+        }
         this.showRightNavMenu = false;
       } else {
         this.showRightNavMenu = true;
