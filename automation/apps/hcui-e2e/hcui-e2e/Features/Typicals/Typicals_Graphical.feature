@@ -23,7 +23,7 @@ Examples:
   | regionIndustry | 
   | USPro          |
 
-  Scenario:Delete Graphical Multiple Typicals- ALl typyes of items
+  Scenario:Delete Graphical Multiple Typicals- All typyes of items
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a graphical estimate with multiple items in multiple page drawings
   When the estimator creates typical with multiple items and bends
