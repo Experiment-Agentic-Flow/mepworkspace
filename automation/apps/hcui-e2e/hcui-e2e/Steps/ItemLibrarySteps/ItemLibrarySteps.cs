@@ -162,27 +162,27 @@ namespace hcui_e2e.Steps.NewItemLibrarySteps
     public void GivenTheEstimatorCreatesACountBasedItemAndLengthBasedItem()
     {
       _commonHelper.CommonStepsToCreateList("Item Library");
-      CreateItem(_itemLibraryData[4], _firstListIndex, _toastMessageDataList[10], false);
+      CreateItem(_itemLibraryData[3], _firstListIndex, _toastMessageDataList[10], true);
       _favoritesHelper.CreateList(_secondListName, _toastMessageDataList[3]);
-      CreateItem(_itemLibraryData[3], _secondListIndex, _toastMessageDataList[10], true);
+      CreateItem(_itemLibraryData[4], _firstListIndex, _toastMessageDataList[10], false);
     }
 
     [Given(@"the estimator creates a length based item and count based item")]
     public void GivenTheEstimatorCreatesALengthBasedItemAndCountBasedItem()
     {
       _commonHelper.CommonStepsToCreateList("Item Library");
-      CreateItem(_itemLibraryData[3], _firstListIndex, _toastMessageDataList[10], true);
+      CreateItem(_itemLibraryData[4], _firstListIndex, _toastMessageDataList[10], false);
       _favoritesHelper.CreateList(_secondListName, _toastMessageDataList[3]);
-      CreateItem(_itemLibraryData[4], _secondListIndex, _toastMessageDataList[10], false);
+      CreateItem(_itemLibraryData[3], _firstListIndex, _toastMessageDataList[10], true);
     }
 
     [Given(@"the estimator creates multiple count based items")]
     public void GivenTheEstimatorCreatesMultipleCountBasedItems()
     {
       _commonHelper.CommonStepsToCreateList("Item Library");
-      CreateItem(_itemLibraryData[2], _firstListIndex, _toastMessageDataList[10]);
-      _favoritesHelper.CreateList(_secondListName, _toastMessageDataList[3]);
       CreateItem(_itemLibraryData[4], _firstListIndex, _toastMessageDataList[10]);
+      _favoritesHelper.CreateList(_secondListName, _toastMessageDataList[3]);
+      CreateItem(_itemLibraryData[2], _firstListIndex, _toastMessageDataList[10]);
     }
 
     [Given(@"the estimator creates multiple folders and items in the Custom Library")]
@@ -212,9 +212,9 @@ namespace hcui_e2e.Steps.NewItemLibrarySteps
     public void GivenTheEstimatorCreatesMultipleLengthBasedItems()
     {
       _commonHelper.CommonStepsToCreateList("Item Library");
-      CreateItem(_itemLibraryData[3], _firstListIndex, _toastMessageDataList[10], true);
+      CreateItem(_itemLibraryData[6], _firstListIndex, _toastMessageDataList[10], true);
       _favoritesHelper.CreateList(_secondListName, _toastMessageDataList[3]);
-      CreateItem(_itemLibraryData[6], _secondListIndex, _toastMessageDataList[10], true);
+      CreateItem(_itemLibraryData[3], _firstListIndex, _toastMessageDataList[10], true);
     }
 
     [When(@"the estimator choose to order the items in user defined order")]
