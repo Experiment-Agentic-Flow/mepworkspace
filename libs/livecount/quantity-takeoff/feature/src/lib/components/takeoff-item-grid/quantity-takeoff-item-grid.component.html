@@ -25,10 +25,10 @@
 </ng-template>
 
 <ng-template #columnOptionsButton>
-  <mep-property-column-options-button
+  <mep-manage-property-button
     [activeColumnsList]="activeColumnsList"
     [inactiveColumnsList]="inactiveColumnsList"
     (columnOptionsApplyChanges)="onApplyChanges($event)"
     (columnOptionsPanelClosed)="updateActiveAndInactiveList()"
-  ></mep-property-column-options-button>
+  ></mep-manage-property-button>
 </ng-template>

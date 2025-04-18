@@ -1,0 +1,47 @@
+<dx-list
+  [ngClass]="{ 'dragging-enabled': enableDragging }"
+  #PropertyList
+  [dataSource]="dataSource"
+  keyExpr="id"
+  pageLoadMode="scrollBottom"
+>
+  <div class="row col-12 column-option-row" (mouseenter)="onMouseEnter($event)" (mouseleave)="onMouseLeave($event)">
+    <dxo-item-dragging
+      *ngIf="enableDragging"
+      group="id"
+      [data]="dataSource"
+      [allowReordering]="true"
+      [onDragStart]="onDragStart"
+      [onAdd]="onAdd"
+      [onRemove]="onRemove"
+      [onReorder]="onReorder"
+    >
+    </dxo-item-dragging>
+    <div
+      *dxTemplate="let item of 'item'; let i = index"
+      class="property-column-option-template"
+      style="padding-left: 8px"
+    >
+      <label class="col-7 label-style">
+        <span>
+          {{ item.name }}
+        </span>
+        <span *ngIf="item.setName" class="output">
+          {{ item.setName }}
+        </span>
+      </label>
+      <div
+        class="col-3 checkbox-container"
+        [ngClass]="{ visible: isHovered }"
+        style="display: flex; align-items: center"
+        *ngIf="enableHideColumn"
+      >
+        <input type="checkbox" id="hideColumn{{ i }}" (click)="onHideCheckboxClick(item)" />
+        <label for="hideColumn{{ i }}" style="margin: 5px">Hide column</label>
+      </div>
+      <div class="col-1 btn image-button" (click)="onRowButtonClick(item.id)">
+        <i class="modus-icons">{{ imageSrc }}</i>
+      </div>
+    </div>
+  </div>
+</dx-list>
