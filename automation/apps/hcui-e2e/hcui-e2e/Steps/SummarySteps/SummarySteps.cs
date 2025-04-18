@@ -498,5 +498,14 @@ namespace hcui_e2e.Steps.SummarySteps
       _summaryHelper.UpdateDiscountMultiplierBasedOnIndex(EditNetPrice.UpdatedDiscountMultiplier, index, false, 1);
       _summaryHelper.UpdateLabor(EditNetPrice.UpdatedLaborHrs, index, false);
     }
+
+    [Then("the estimate item values should be updated in Summary grid")]
+    public void ThenTheEstimateItemValuesShouldBeUpdatedInSummaryGrid()
+    {
+      WhenTheEstimatorNavigatesToSummary();
+      var _estimateItems = new List<EstimateLineItemData>() {customItemDataList[16],customItemDataList[17]};
+      _summaryHelper.VerifyMultipleTypicalItemsInTheSummaryGrid(_estimateItems);
+    }
+
   }
 }

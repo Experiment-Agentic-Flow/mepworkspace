@@ -625,5 +625,32 @@
     "TotalLabor": "4,044.597",
     "Origin": "Manual",
     "Source": "Typical"
+  },
+ // [27] Edit estimate items of typicals in Estimate Items tab
+  {
+    "TypicalName": "Typical1",
+    "ItemDescription": "Typical1",
+    "CatalogNumber": "",
+    "Size": "",
+    "Manufacturer": "",
+    "Area": "",
+    "Phase": "",
+    "System": "",
+    "Drawing": "No drawing",
+    "MeasureType": "Count Based",
+    "Measure": "Count Based",
+    "Quantity": "4",
+    "Length": "",
+    "Count": "4.00",
+    "Price": "448.22",
+    "DiscountMultiplier": "",
+    "NetPrice": "448.22",
+    "PriceUnit": "",
+    "Labor": "1,000.837",
+    "LaborUnit": "",
+    "TotalPrice": "1,792.86",
+    "TotalLabor": "4,003.346",
+    "Origin": "Manual",
+    "Source": "Typical"
   }
 ]
