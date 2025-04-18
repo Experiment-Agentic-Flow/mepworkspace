@@ -485,6 +485,13 @@ describe('AppComponent', () => {
       },
     ];
 
+    component.allEstimates = [mockEstimate] as MEPEstimateDto[];
+    localStorage.setItem('estimateId', mockEstimate.id);
+    await fixture.ngZone.run(() => router.navigate(['graphical-takeoff']));
+    fixture.detectChanges();
+
+    expect(component.showRightNavMenu).toBe(false);
+
     component.estimateOpenedURL = '/estimates';
     await fixture.ngZone.run(() => router.navigate(['estimates']));
     fixture.detectChanges();
