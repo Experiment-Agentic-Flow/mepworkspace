@@ -31,7 +31,7 @@
   width: 100%;
 }
 
-.property-column-options-footer {
+.manage-property-footer {
   display: flex;
   padding: 10px 20px;
   justify-content: flex-end;
@@ -42,7 +42,7 @@
   box-shadow: none;
 }
 
-::ng-deep dx-scroll-view mep-property-column-options-row.fixed-active-column dx-list .property-column-option-template {
+::ng-deep dx-scroll-view mep-manage-property-row.fixed-active-column dx-list .manage-property-template {
   label {
     padding-left: 49px;
   }
