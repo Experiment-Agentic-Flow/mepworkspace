@@ -1,14 +1,14 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { PropertyColumnOptionsRowComponent } from './property-column-options-row.component';
+import { ManagePropertyRowComponent } from './manage-property-row.component';
 
-describe('PropertyColumnOptionsRowComponent', () => {
-  let component: PropertyColumnOptionsRowComponent;
-  let fixture: ComponentFixture<PropertyColumnOptionsRowComponent>;
+describe('ManagePropertyRowComponent', () => {
+  let component: ManagePropertyRowComponent;
+  let fixture: ComponentFixture<ManagePropertyRowComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [PropertyColumnOptionsRowComponent],
+      declarations: [ManagePropertyRowComponent],
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -20,7 +20,7 @@ describe('PropertyColumnOptionsRowComponent', () => {
       ],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(PropertyColumnOptionsRowComponent);
+    fixture = TestBed.createComponent(ManagePropertyRowComponent);
     component = fixture.componentInstance;
     component.dataSource = [{ id: 'property,pset', name: 'Property,Pset' }];
     fixture.detectChanges();

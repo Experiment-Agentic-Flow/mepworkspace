@@ -1,20 +1,19 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { PropertyInfo } from '@hcworkspace/livecount/models/model';
 import { TranslocoService } from '@ngneat/transloco'; // Ensure Transloco is imported
-import { DxTooltipModule } from 'devextreme-angular';
 
 @Component({
-  selector: 'mep-property-column-options-container',
-  templateUrl: './property-column-options-container.component.html',
-  styleUrls: ['./property-column-options-container.component.scss'],
+  selector: 'mep-manage-property-container',
+  templateUrl: './manage-property-container.component.html',
+  styleUrls: ['./manage-property-container.component.scss'],
   standalone: false
 })
-export class PropertyColumnOptionsContainerComponent implements OnInit {
+export class ManagePropertyContainerComponent implements OnInit {
   @Input() activeColumnsList: PropertyInfo[] = [];
   @Input() inactiveColumnsList: PropertyInfo[] = [];
 
-  @Output() propertyColumnOptionsPanelClosed = new EventEmitter<void>();
-  @Output() propertyColumnOptionsApplyChanges = new EventEmitter<{
+  @Output() managePropertyPanelClosed = new EventEmitter<void>();
+  @Output() managePropertyApplyChanges = new EventEmitter<{
     activeList: PropertyInfo[];
   }>();
 
@@ -35,7 +34,7 @@ export class PropertyColumnOptionsContainerComponent implements OnInit {
   }
 
   onCancelButtonClick() {
-    this.propertyColumnOptionsPanelClosed.emit();
+    this.managePropertyPanelClosed.emit();
   }
 
   addColumnNameToActiveList(columnName: string) {
@@ -77,14 +76,20 @@ export class PropertyColumnOptionsContainerComponent implements OnInit {
   }
 
   onApplyChanges() {
-    this.propertyColumnOptionsApplyChanges.emit({
+    this.managePropertyApplyChanges.emit({
       activeList: [...this.activeColumnsList],
     });
-    this.propertyColumnOptionsPanelClosed.emit();
+    this.managePropertyPanelClosed.emit();
   }
 
   reorderedColumnDetails(details: { List: PropertyInfo[] }) {
     this.activeColumnsList = [...this.fixedActiveColumnsList, ...details.List];
+  }
+
+  onHideColumn(property: PropertyInfo) {
+    console.log('Hide checkbox clicked b4------', property, this.activeColumnsList);
+    this.activeColumnsList.find((col) => col.name === property.name).isHidden = property.isHidden;
+    console.log('Hide checkbox clicked', property, this.activeColumnsList);
   }
 
 }

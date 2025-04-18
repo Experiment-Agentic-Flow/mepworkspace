@@ -31,7 +31,7 @@ import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { CommonModule } from '@angular/common';
 import { clearSelectedAnnotation } from '../../constants/constants';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
-import { PropertyType } from '@hcworkspace/livecount/models/model';
+import { PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
 jest.mock('jquery', () => {
   return {
     __esModule: true,
@@ -397,8 +397,8 @@ describe(TakeoffItemGridComponent.name, () => {
         });
       });
 
-      describe('convertPSetToPropertyColumnOptionsType', () => {
-        it('should convert the psetDefinitions to the PropertyColumnOptionsType', () => {
+      describe('convertPSetToManagePropertyType', () => {
+        it('should convert the psetDefinitions to the ManagePropertyType', () => {
           const psetDefinitionsResponse = [
             {
               connectFileId: 'file-1',
@@ -598,7 +598,7 @@ describe(TakeoffItemGridComponent.name, () => {
         });
 
         it('should set up columns by job item type when takeoff manager is loaded for the first time', (done) => {
-          component.isPropertyColumnOptionsChangesPending = false;
+          component.isManagePropertyChangesPending = false;
           component.loaderEnabled = false;
           component.selectedView = { id: 'default', name: 'Default', isDefaultView: true };
 
@@ -1040,12 +1040,12 @@ describe(TakeoffItemGridComponent.name, () => {
             (component.mepGrid.dxGrid.instance.getVisibleColumns as jest.Mock).mockReturnValueOnce([]);
             component.inactiveColumnsList = undefined;
 
-            const applyChangesEvent = { visibleList: [{ id: 'itemDescription', name: 'Item Description' }] };
+            const applyChangesEvent = { activeColumnList: [{ id: 'itemDescription', name: 'Item Description'  }] as PropertyInfo[] };
             component.onApplyChanges(applyChangesEvent);
 
-            expect(component.updatedActiveColumnsList).toEqual(applyChangesEvent.visibleList);
-            expect(component.isPropertyColumnOptionsChangesPending).toBeTrue();
-            expect(spy).toHaveBeenCalledWith(applyChangesEvent.visibleList);
+            expect(component.updatedActiveColumnsList).toEqual(applyChangesEvent.activeColumnList);
+            expect(component.isManagePropertyChangesPending).toBeTrue();
+            expect(spy).toHaveBeenCalledWith(applyChangesEvent.activeColumnList);
           });
 
           it('should set up column options changes when takeoff manager is loaded with the data', () => {
@@ -1056,7 +1056,7 @@ describe(TakeoffItemGridComponent.name, () => {
               { name: 'propertyName,pset', caption: 'propertyName,pset' },
             ]);
             component.selectedView = { id: 'default', name: 'Default' };
-            component.isPropertyColumnOptionsChangesPending = true;
+            component.isManagePropertyChangesPending = true;
             component.updatedActiveColumnsList = [
               { id: 'itemDescription', name: 'Item Description' },
               { id: 'Family_type,pset', name: 'Family_type,pset' },
@@ -1066,7 +1066,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
             expect(quantityTakeoffManagerFacade.setGridEdited).toHaveBeenCalledWith(true);
             expect(spy).toHaveBeenCalledWith({ inactiveColumnInfo: [] });
-            expect(component.isPropertyColumnOptionsChangesPending).toBeFalsy();
+            expect(component.isManagePropertyChangesPending).toBeFalsy();
             expect(component.mepGrid.dxGrid.instance.addColumn).toHaveBeenCalledTimes(1);
           });
         });
@@ -1482,7 +1482,7 @@ describe(TakeoffItemGridComponent.name, () => {
           (component.mepGrid.dxGrid.instance.instance as jest.Mock).mockReturnValueOnce({
             endCustomLoading: endLoadingSpy,
           });
-          component.isPropertyColumnOptionsChangesPending = false;
+          component.isManagePropertyChangesPending = false;
           component.loaderEnabled = true;
 
           (quantityTakeoffManagerFacade.isTakeoffManagerLoaded$ as Subject<boolean>).next(true);
@@ -1570,25 +1570,25 @@ describe(TakeoffItemGridComponent.name, () => {
             (component.mepGrid.dxGrid.instance.getVisibleColumns as jest.Mock).mockReturnValueOnce([]);
             component.inactiveColumnsList = undefined;
 
-            const applyChangesEvent = { visibleList: [{ id: 'itemDescription', name: 'Item Description' }] };
+            const applyChangesEvent = { activeColumnList: [{ id: 'itemDescription', name: 'Item Description' }] };
             component.onApplyChanges(applyChangesEvent);
 
-            expect(component.updatedActiveColumnsList).toEqual(applyChangesEvent.visibleList);
-            expect(component.isPropertyColumnOptionsChangesPending).toBeTrue();
-            expect(spy).toHaveBeenCalledWith(applyChangesEvent.visibleList);
+            expect(component.updatedActiveColumnsList).toEqual(applyChangesEvent.activeColumnList);
+            expect(component.isManagePropertyChangesPending).toBeTrue();
+            expect(spy).toHaveBeenCalledWith(applyChangesEvent.activeColumnList);
           });
 
           it('should not apply the inactive and active columns settings on Apply changes, if the setting is the same', async () => {
             const spy = jest.spyOn(component[`activeColumnsListChange$`], 'next');
-            const visibleList = [{ id: 'itemDescription', name: 'Item Description' }];
+            const activeColumnList = [{ id: 'itemDescription', name: 'Item Description' }];
             (component.mepGrid.dxGrid.instance.getVisibleColumns as jest.Mock).mockReturnValueOnce(
-              visibleList.map((x) => ({ name: x.id, type: '1' }))
+              activeColumnList.map((x) => ({ name: x.id, type: '1' }))
             );
 
-            const applyChangesEvent = { visibleList };
+            const applyChangesEvent = { activeColumnList };
             component.onApplyChanges(applyChangesEvent);
 
-            expect(component.isPropertyColumnOptionsChangesPending).toBeFalsy();
+            expect(component.isManagePropertyChangesPending).toBeFalsy();
             expect(spy).not.toHaveBeenCalled();
           });
         });
