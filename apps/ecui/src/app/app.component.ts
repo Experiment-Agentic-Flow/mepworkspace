@@ -203,6 +203,7 @@ export class AppComponent implements OnInit {
         const estimate = this.allEstimates.find((estimate) => estimate.id === estimateId);
 
         if (estimate) {
+          this.estimateId = estimate.id;
           this.activeEstimate = estimate;
           this.titleBarItem = undefined;
           setTimeout(() => {
