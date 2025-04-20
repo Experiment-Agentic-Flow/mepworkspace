@@ -915,7 +915,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
     this.sendMultiWindowMessage("selectedItem", data);
   }
 
-  spreadSheetSelectedItemChanged(row?: ViewRow) {
+  spreadSheetSelectedItemChanged(row: ViewRow, forceRefresh = false) {
     let entity = row?.dataItem as ViewRec;
     let typeId = "";
 
@@ -935,7 +935,9 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       if ( ! this.selectedRowIsQuantifiable) {
         this.setTakeoffCalculatorEstimateItem(undefined);
       } else {
-        if (
+        if (forceRefresh) {
+          this.setTakeoffCalculatorEstimateItem(estimateItem);
+        } else if (
           !this.takeoffCalculatorEstimateItem ||
           estimateItem.id !== this.takeoffCalculatorEstimateItem.id ||
           estimateItem.formulaId !== this.takeoffCalculatorEstimateItem.formulaId ||
@@ -1200,7 +1202,11 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
             result.costLibraryItemId,
             result.costCenterId
           );
+        } else if (value.event === "graphicalTakeoffInitialized") {
+          const row = this.viewState.getActiveRow();
+          this.spreadSheetSelectedItemChanged(row, true);
         }
+
       });
 
     this.estimatesFacade.isCanvasTabOpening$
@@ -3480,6 +3486,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
 
     if (this.knownWindowsList.length === 0 || tabPresentForCurrentEstimate.length === 0) {
       localStorage.setItem("estimate", JSON.stringify({ id: this.estimate.id, name: this.estimate.name}));
+      localStorage.setItem("estimateId", this.estimate.id);
       localStorage.setItem(this.estimate.id + "-parentTabId", this.multiWindowService.id);
       const url = this.router.serializeUrl(
         this.router.createUrlTree(["/drawings"], { queryParams: { estimateId: this.estimate.id } })
