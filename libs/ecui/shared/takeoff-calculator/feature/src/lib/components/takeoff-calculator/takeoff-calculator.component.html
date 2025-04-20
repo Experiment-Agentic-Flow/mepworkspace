@@ -69,32 +69,32 @@
         <div *ngFor="let item of variablesList; let ix = index" class="col-12" style="padding-top: 10px; height: auto">
           <div *ngIf=" ! hideVariables" class="row">
             <div [ngClass]="showLinkButtons ? 'col-9' : 'col-12'" style="margin-bottom: 6px">
-          <text-input
-            [id]="item.id"
-            [textInput]="item.textInputLogic"
-            [includeMagicLabel]="true"
-            [label]="item.variable.name"
-            [alwaysShowLabel]="true"
-            placeHolder=""
-            [maxLength]=""
-            [title]="item.toolTip"
-            [isBubbleErrorToolTip]="true"
-            [leftIcon]="item.linked ? item.linkedIcon : ''"
-            [leftIconFontSize]="20" 
-            [rightLabel]="true"
-            [rightPlaceholder]="item?.variable?.unit ? item.variable.unit : missingUnitPlaceholderText"
-            [isRightLabelReadOnly]="true"
-            [rightTextTitle]="item.variable.unit"
-            rightTextSize="12px"
-            [isCssMedium]="true"
-            [restoreFocusOnError]="false"
-            [isReadOnly]="item.linked"
-            (focus)="onFocusVariable(item)"
-            (inputTextChanged)="onEnteringVariableValue($event, item)"
-            (editingComplete)="onChangeVariableValue(item)"
-          >
-          </text-input>
-          </div>
+              <text-input
+                [id]="item.id"
+                [textInput]="item.textInputLogic"
+                [includeMagicLabel]="true"
+                [label]="item.variable.name"
+                [alwaysShowLabel]="true"
+                placeHolder=""
+                [maxLength]=""
+                [title]="item.toolTip"
+                [isBubbleErrorToolTip]="true"
+                [leftIcon]="item.linked ? item.linkedIcon : ''"
+                [leftIconFontSize]="20" 
+                [rightLabel]="true"
+                [rightPlaceholder]="item?.variable?.unit ? item.variable.unit : missingUnitPlaceholderText"
+                [isRightLabelReadOnly]="true"
+                [rightTextTitle]="item.variable.unit"
+                rightTextSize="12px"
+                [isCssMedium]="true"
+                [restoreFocusOnError]="false"
+                [isReadOnly]="item.linked"
+                (focus)="onFocusVariable(item)"
+                (inputTextChanged)="onEnteringVariableValue($event, item)"
+                (editingComplete)="onChangeVariableValue(item)"
+              >
+              </text-input>
+            </div>
           <div *ngIf="item.isLinkable && showLinkButtons" class="col-1" style="padding-top: 25px">
             <icon-button [id]="item.id + 'link-button'"
               [icon]="item.linked ? 'link_remove' : 'link_add'" 
@@ -161,6 +161,8 @@
               </text-input>
             </div>
           </div>
+        </div>
+        <div class="col">
           <div *ngIf="takeoffCalculatorState.errorMessage" class="row justify-content-between" style="margin-top: 10px; font-size: 15px">
             <div class="col">
               <div class="form-group mb-0">
