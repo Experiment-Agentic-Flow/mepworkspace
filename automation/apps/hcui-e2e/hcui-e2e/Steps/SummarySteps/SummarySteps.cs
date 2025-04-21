@@ -499,11 +499,11 @@ namespace hcui_e2e.Steps.SummarySteps
       _summaryHelper.UpdateLabor(EditNetPrice.UpdatedLaborHrs, index, false);
     }
 
-    [Then("the estimate item values should be updated in Summary grid")]
-    public void ThenTheEstimateItemValuesShouldBeUpdatedInSummaryGrid()
+    [Then("the typicals estimate item values should be updated in Summary grid")]
+    public void ThenTheTypicalsEstimateItemValuesShouldBeUpdatedInSummaryGrid()
     {
       WhenTheEstimatorNavigatesToSummary();
-      var _estimateItems = new List<EstimateLineItemData>() {customItemDataList[16],customItemDataList[17]};
+      var _estimateItems = new List<EstimateLineItemData>() { typicalsDataList[29], typicalsDataList[30]};
       _summaryHelper.VerifyMultipleTypicalItemsInTheSummaryGrid(_estimateItems);
     }
 
