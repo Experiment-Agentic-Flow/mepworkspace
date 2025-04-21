@@ -23,20 +23,7 @@ export class ManagePropertyRowComponent implements OnInit {
 
   isHovered = false;
 
-  ngOnInit() {
-    // let list = document.getElementById("PropertyList");
-    // list.onmouseenter = (event) => {
-    //   this.isHovered = true;
-    //   console.log('Mouse entered, isHovered:', this.isHovered);
-    // };
-
-    // Add mouseleave event listener (optional for cleanup)
-    // this.propertyListTemplate.itemTemplate.nativeElement.addEventListener('mouseleave', () => {
-    //   this.isHovered = false;
-    //   console.log('Mouse left, isHovered:', this.isHovered);
-    // });
-
-  }
+  ngOnInit() {}
 
   onRowButtonClick(columnName) {
     this.onItemButtonClick.emit(columnName);

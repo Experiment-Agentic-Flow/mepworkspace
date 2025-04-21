@@ -13,7 +13,6 @@
   display: flex;
   align-items: center;
   height: unset !important;
-  border-left: 5px solid #0078d4;
   border-radius: 10px;
   &:hover,
   &:active {
@@ -65,4 +64,37 @@
 
 .dragging-enabled {
   height: calc(100vh - 456px);
+}
+
+.item-wrapper {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+}
+
+.checkbox-container {
+  opacity: 0;
+  transition: opacity 0.2s ease-in-out;
+  display: flex; align-items: center
+}
+
+.item-wrapper:hover .checkbox-container {
+  opacity: 1;
+}
+
+.manage-property-template {
+  border-left: 4px solid transparent;
+  transition: border-color 0.2s ease-in-out;
+}
+
+:host ::ng-deep .dx-list .dx-list-item {
+  .manage-property-template.blue-border {
+    border-left: 5px solid #0078d4;
+  }
+}
+
+.manage-property-template.is-hidden {
+  border-left: none;
 }
