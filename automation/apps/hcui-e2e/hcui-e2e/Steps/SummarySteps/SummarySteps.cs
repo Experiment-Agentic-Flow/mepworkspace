@@ -505,6 +505,7 @@ namespace hcui_e2e.Steps.SummarySteps
       WhenTheEstimatorNavigatesToSummary();
       var _estimateItems = new List<EstimateLineItemData>() { typicalsDataList[29], typicalsDataList[30]};
       _summaryHelper.VerifyMultipleTypicalItemsInTheSummaryGrid(_estimateItems);
+      _projectHelper.DeleteAllProjects();
     }
 
   }
