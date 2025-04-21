@@ -21,4 +21,15 @@ Scenario: Add item to existing typical
 
 Examples:
   | regionIndustry | 
-  | USPro          | 
+  | USPro          |
+
+Scenario: Edit Typicals
+  Given the estimator for <regionIndustry> has logged in
+  And the estimator creates a graphical estimate with items in multiple page drawings
+  And the estimator creates typical with length items and bends
+  When the estimator edits typical with length items and bends
+  Then edited typical details should be displayed in audit trail grid
+
+Examples:
+  | regionIndustry | 
+  | USPro          |
