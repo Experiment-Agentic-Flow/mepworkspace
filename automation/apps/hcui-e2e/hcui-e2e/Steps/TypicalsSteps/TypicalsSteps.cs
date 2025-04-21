@@ -454,6 +454,13 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _estimateWbsHelper.AddWbsTagAndNavigateToTakeoffGraphical(0, wbsAreaTag);
     }
 
+    [Given(@"the estimator creates a graphical estimate with multiple items in multiple page drawings")]
+    public void GivenTheEstimatorCreatesAGraphicalEstimateWithMultipleItemsInMultiplePageDrawings()
+    {
+      _commonHelper.CommonStepsToCreateGraphicalEstimateAndTakeoffMultipleItemsInMultiPageDrawings();
+      _estimateWbsHelper.AddWbsTagAndNavigateToTakeoffGraphical(0, wbsAreaTag);
+    }
+
     [When(@"the estimator creates typical with length items and bends")]
     public void WhenTheEstimatorCreatesTypicalWithLengthItemsAndBends()
     {
@@ -467,6 +474,18 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _typicalsHelper.CreateTypical(index3, typicalsDataList[25], wbsAreaTag);
     }
 
+    [When(@"the estimator creates typical with multiple items and bends")]
+    public void WhenTheEstimatorCreatesTypicalWithMultipleItemsAndBends()
+    {
+      _graphicalTakeOffPage.MoveSplitGutterIcon();
+      _waitHelper.PowerNap("xlarge");
+      List<int> index1 = new List<int> { 0, 1 };
+      List<int> index2 = new List<int> { 3 };
+      List<int> index3 = new List<int> { 2, 3};
+      _typicalsHelper.CreateTypical(index1, typicalsDataList[23], wbsAreaTag);
+      _typicalsHelper.CreateTypical(index2, typicalsDataList[24], wbsAreaTag);
+      _typicalsHelper.CreateTypical(index3, typicalsDataList[25], wbsAreaTag);
+    }
     [Then(@"created typicals should be displayed in audit trail grid")]
     public void ThenCreatedTypicalsShouldBeDisplayedInAuditTrailGrid()
     {
