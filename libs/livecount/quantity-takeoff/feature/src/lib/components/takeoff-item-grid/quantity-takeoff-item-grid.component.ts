@@ -100,9 +100,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   @Output() viewInactiveColumnInfo: EventEmitter<{ inactiveColumnInfo?: string[] }> = new EventEmitter();
   @Output() selectedTakeoffRow: EventEmitter<QuantityTakeoffItem> = new EventEmitter();
   isOnlyRemainingElement: boolean = false;
-
-  show3DViewer = true;
   imageURL: string = 'assets/images/SegmentedSwitch_3D.svg';
+  show3DView: any = true;
 
   constructor(
     private gridConfig: TakeoffItemGridConfig,
@@ -119,7 +118,6 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
- 
     this.quantityTakeoffManagerFacade.setGridEdited(false);
     this.runInitialization();
   }
@@ -141,6 +139,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.changeDetectorRef.detectChanges();
     this.mepGrid.dxGrid?.instance.on('cellClick', this.onCellClick);
     this.initializeSubscriptions();
+    this.set3DViewerStatus();
   }
 
   private initializeSubscriptions(): void {
@@ -495,8 +494,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       {
         ...defaultCustomButtonToolbarItem,
         id: 'toggle3DViewButton',
-        imageSrc: this.imageURL,
-        location: 'before', 
+        imageSrc: this.getViewerButtonImage(),
+        location: 'before',
         itemClicked: () => this.floatingButtonClicked(),
       },
       {
@@ -854,14 +853,36 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   updateIsOnlyRemainingElement(event){
     this.isOnlyRemainingElement = event;
   }
-  
+
+  getViewerButtonImage(): string {
+    return this.show3DView ? 'assets/images/SegmentedSwitch_3D.svg' : 'assets/images/SegmentedSwitch_2D.svg';
+  }
+
   floatingButtonClicked() {
+    this.show3DView = !this.show3DView;
     this.quantityTakeoffManagerFacade.toggleShow3DViewer();
-    this.quantityTakeoffManagerFacade.show3DViewer$.pipe(take(1)).subscribe((show3DViewer) => {
-      this.imageURL = show3DViewer
-        ? 'assets/images/SegmentedSwitch_3D.svg'
-        : 'assets/images/SegmentedSwitch_2D.svg';
+    this.setUpdtatedImginToolbar();
+  }
+
+  private set3DViewerStatus() {
+    this.quantityTakeoffManagerFacade.isDrawingSelected$.pipe(take(1)).subscribe((isDrawingSelected) => {
+      this.show3DView = !isDrawingSelected;
+      this.setUpdtatedImginToolbar();
     });
+  }
+
+  setUpdtatedImginToolbar() {
+    const toggleButton = this.gridOptions.toolbarOptions.items.find((item) => item.id === 'toggle3DViewButton');
+    if (toggleButton) {
+      toggleButton.imageSrc = this.getViewerButtonImage();
+    }
+    this.updateToolbar();
+  }
+
+  updateToolbar() {
+    if (this.mepGrid && this.mepGrid.dxGrid) {
+      this.mepGrid.dxGrid.instance.repaint();
+    }
   }
 }
 
