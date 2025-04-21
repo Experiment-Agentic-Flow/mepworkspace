@@ -36,8 +36,10 @@
         style="display: flex; align-items: center"
         *ngIf="enableHideColumn"
       >
-        <input type="checkbox" id="hideColumn{{ i }}" (click)="onHideCheckboxClick(item)" />
-        <label for="hideColumn{{ i }}" style="margin: 5px">Hide column</label>
+        <div *transloco="let t; read: 'quantityTakeoffUi.manageProperty'">
+          <input type="checkbox" id="hideColumn-{{ item.id }}" (click)="onHideCheckboxClick(item)" />
+          <label for="hideColumn-{{ item.id }}" style="margin: 5px">{{ t('hideColumn') }}</label>
+        </div>
       </div>
       <div class="col-1 btn image-button" (click)="onRowButtonClick(item.id)">
         <i class="modus-icons">{{ imageSrc }}</i>

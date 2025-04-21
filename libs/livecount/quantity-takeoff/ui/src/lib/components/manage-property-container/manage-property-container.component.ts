@@ -14,7 +14,7 @@ export class ManagePropertyContainerComponent implements OnInit {
 
   @Output() managePropertyPanelClosed = new EventEmitter<void>();
   @Output() managePropertyApplyChanges = new EventEmitter<{
-    activeList: PropertyInfo[];
+    activeColumnList: PropertyInfo[];
   }>();
 
   reorderedColumn: string[] = [];
@@ -77,7 +77,7 @@ export class ManagePropertyContainerComponent implements OnInit {
 
   onApplyChanges() {
     this.managePropertyApplyChanges.emit({
-      activeList: [...this.activeColumnsList],
+      activeColumnList: [...this.activeColumnsList],
     });
     this.managePropertyPanelClosed.emit();
   }
