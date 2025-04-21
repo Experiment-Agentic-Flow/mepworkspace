@@ -122,9 +122,10 @@ namespace hcui_e2e.Helpers.Typicals
         _typicalsPage.MoveSummaryScrollbarToLeft(xyCoords);
       }
     }
-    public void EditTypical(int typicalIndex, int lineItemIndex, int noOfItemToDelete,EstimateLineItemData typicalsData, string wbsCategory,string wbsTag,bool deleteItem = true)
+    public void EditTypical(int typicalIndex, List<int> listOfItemIndex, EstimateLineItemData typicalsData, string wbsCategory,string wbsTag,bool deleteItem = true)
     {
       SelectTypicalAndOpenEditTypicalDialog(typicalIndex);
+      _waitHelper.PowerNap("large");
       _typicalsPage.EditTypicalName(typicalsData.TypicalName);
       _typicalsPage.SelectWBSCategory(wbsCategory);
       _typicalsPage.WaitForWbsGridToBeVisible();
@@ -132,7 +133,7 @@ namespace hcui_e2e.Helpers.Typicals
       _typicalsPage.EnterQuantityForWbsTag(wbsTag, typicalsData.Quantity);
       if (deleteItem)
       {
-        DeleteItemFromTypicalItemsGrid(lineItemIndex, noOfItemToDelete);
+        DeleteItemsFromTypicalItemsGridByIndex(listOfItemIndex);
       }
       _typicalsPage.ClickSaveTypicalButton();
       _spinners.WaitForTinyBlueSpinnerToBeInvisible();
@@ -208,6 +209,13 @@ namespace hcui_e2e.Helpers.Typicals
       _spinners.WaitForWhiteBlueSpinnerToBeVisible();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
+    }
+
+    public void DeleteItemsFromTypicalItemsGridByIndex(List<int> listOfItemIndex)
+    {
+      _waitHelper.PowerNap("large");
+      _typicalsPage.ClickOnMultipleLineItemByIndex(listOfItemIndex);
+      _typicalsPage.ClickOnDeleteIcon();
     }
   }
 }
