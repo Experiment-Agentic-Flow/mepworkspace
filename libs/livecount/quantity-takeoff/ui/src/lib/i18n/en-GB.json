@@ -7,7 +7,8 @@
     "activateInstruction":"Rearrange property columns and hide any column from view.",
     "cancel": "Cancel",
     "applyChanges": "Apply Changes",
-    "questionMarkTooltipMessage": "Properties are displayed as columns in your takeoff. It is recommended to only activate properties that are necessary to reduce server load and improve performance."
+    "questionMarkTooltipMessage": "Properties are displayed as columns in your takeoff. It is recommended to only activate properties that are necessary to reduce server load and improve performance.",
+    "hideColumn": "Hide Column"
   }
  
 }
