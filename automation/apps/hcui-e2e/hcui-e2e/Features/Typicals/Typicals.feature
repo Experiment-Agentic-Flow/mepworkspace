@@ -236,10 +236,10 @@ Scenario:Change values of typical line items in Summary page
 Scenario: Edit estimate items of typicals in Estimate items tab
   Given the estimator for <regionIndustry> has logged in
   And the estimator creates a typical in an estimate
-  When the estimator edits estimate items in Estimate items tab
-  Then the estimate item values should be updated in Typical dialog
-  And the typical values should be updated in Audit trail grid
-  And the estimate item values should be updated in Summary grid
+  When the estimator edits typicals estimate item in Estimate items tab
+  Then the typicals estimate item values should be updated in Typical dialog
+  And the edited typical estimate item values should be updated in Audit trail grid
+  And the typicals estimate item values should be updated in Summary grid
 
   Examples:
   | regionIndustry |

@@ -541,23 +541,23 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _auditTrailPage.IsAuditTrailLinkDisplayed();
     }
 
-    [Then("the estimate item values should be updated in Typical dialog")]
-    public void ThenTheEstimateItemValuesShouldBeUpdatedInTypicalDialog()
+    [Then("the typicals estimate item values should be updated in Typical dialog")]
+    public void ThenTheTypicalsEstimateItemValuesShouldBeUpdatedInTypicalDialog()
     {
       _auditTrailPage.ClickAuditTrailLink();
       _auditTrailPage.ClickOnLineItem(0);
       _typicalsPage.WaitUntilEditTypicalIconIsVisible();
       _typicalsPage.ClickEditTypicalIcon();
       _typicalsPage.WaitForItemsGridToBeVisible();
-      _typicalsHelper.VerifyUpdatedPriceValuesInEditTypicalDialog(EstimateItemsDataList[15], 0);
+      _typicalsHelper.VerifyUpdatedPriceValuesInEditTypicalDialog(typicalsDataList[27], 0);
       _typicalsPage.WaitForCancelButtonToBeClickable();
       _typicalsPage.ClickCancelButton();
     }
 
-    [Then("the typical values should be updated in Audit trail grid")]
-    public void ThenTheTypicalValuesShouldBeUpdatedInAuditTrailGrid()
+    [Then("the edited typical estimate item values should be updated in Audit trail grid")]
+    public void ThenAndTheEditedTypicalEstimateItemValuesShouldBeUpdatedInAuditTrailGrid()
     {
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[27], 0);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[28], 0);
     }
   }
 }

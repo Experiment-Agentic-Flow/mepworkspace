@@ -335,8 +335,8 @@ namespace hcui_e2e.Steps.TakeoffSteps
       _auditTrailHelper.DeleteItemsFromAuditTrail(1);
     }
 
-    [When("the estimator edits estimate items in Estimate items tab")]
-    public void WhenTheEstimatorEditsEstimateItemsInEstimateItemsTab()
+    [When("the estimator edits typicals estimate item in Estimate items tab")]
+    public void WhenTheEstimatorEditsTypicalsEstimateItemInEstimateItemsTab()
     {
       _auditTrailPage.ClickCustomItemsLink();
       _estimateItemsHelper.UpdateEstimateItem(_editCustomItem);
