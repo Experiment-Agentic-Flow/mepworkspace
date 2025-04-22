@@ -59,7 +59,6 @@ export const getDrawingSelection = createSelector(
   (state: QuantityTakeoffManagerState) => state.isDrawingSelected
 );
 
-
 export const selectShow3DViewer = createSelector(
   getQuantityTakeoffManagerState,
   (state: QuantityTakeoffManagerState) => state.show3DViewer
