@@ -87,9 +87,7 @@ export class ManagePropertyContainerComponent implements OnInit {
   }
 
   onHideColumn(property: PropertyInfo) {
-    console.log('Hide checkbox clicked b4------', property, this.activeColumnsList);
     this.activeColumnsList.find((col) => col.name === property.name).isHidden = property.isHidden;
-    console.log('Hide checkbox clicked', property, this.activeColumnsList);
   }
 
 }

@@ -52,7 +52,6 @@ export class ManagePropertyRowComponent implements OnInit {
   };
 
   onHideCheckboxClick(property: PropertyInfo) {
-    console.log('Hide checkbox clicked', property);
     property.isHidden = !property.isHidden;
     this.hideColumn.emit(property);
   }

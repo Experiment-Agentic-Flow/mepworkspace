@@ -83,18 +83,3 @@
 .item-wrapper:hover .checkbox-container {
   opacity: 1;
 }
-
-.manage-property-template {
-  border-left: 4px solid transparent;
-  transition: border-color 0.2s ease-in-out;
-}
-
-:host ::ng-deep .dx-list .dx-list-item {
-  .manage-property-template.blue-border {
-    border-left: 5px solid #0078d4;
-  }
-}
-
-.manage-property-template.is-hidden {
-  border-left: none;
-}
