@@ -5,6 +5,7 @@ import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { MockComponent, MockDirective } from 'ng-mocks';
 import { DxScrollViewComponent, DxTooltipComponent } from 'devextreme-angular';
 import { ManagePropertyRowComponent } from '../manage-property-row/manage-property-row.component';
+import { PropertyInfo } from '@hcworkspace/livecount/models/model';
 
 describe('ManagePropertyContainerComponent', () => {
   let component: ManagePropertyContainerComponent;
@@ -161,5 +162,14 @@ describe('ManagePropertyContainerComponent', () => {
     component.reorderedColumnDetails({ List: [{ id: 'itemType', name: 'Item Type' }, { id: 'origin', name: 'origin' }] });
 
     expect(component.activeColumnsList).toEqual([{ id: 'itemType2', name: 'Item Type 2' }, { id: 'itemType', name: 'Item Type' }, { id: 'origin', name: 'origin' }]);
+  });
+
+  it('should update isHidden property of a column on onHideColumn', () => {
+    const property = { name: 'Column 1', isHidden: false } as PropertyInfo;
+    component.activeColumnsList = [property];
+
+    component.onHideColumn({ name: 'Column 1', isHidden: true } as PropertyInfo);
+
+    expect(component.activeColumnsList[0].isHidden).toBe(true);
   });
 });
