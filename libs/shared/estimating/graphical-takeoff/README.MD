@@ -330,6 +330,33 @@ Total count
 
 </details>
 
+### Split and merge
+
+See implementation epic [HON-10119](https://jira.trimble.tools/browse/HON-10119)
+
+#### Split
+
+A length or count takeoff annotation group can be split into 2 separate groups.
+
+To persist the changes:
+
+- the original group is **updated**
+  - group id is retained (if the group to be split is linked, it is important to retain the group id so that the linked item does not need to update this reference)
+  - some annotations are removed from the group
+- a new group is **created**
+  - is made up of the annotations removed from the original group
+
+#### Merge
+
+2 length takeoff annotation groups or 2 count takeoff annotation groups can be merged into 1 single group.
+
+To persist the changes:
+
+- one group is **updated**
+  - group id is retained (if one of the groups is linked, it is important that the linked group retains the group id so that the linked item does not need to update this reference)
+  - annotations are added, "transferred" from the other group
+- the other group is **deleted**
+
 ## Terminology
 
 ### Canvas
