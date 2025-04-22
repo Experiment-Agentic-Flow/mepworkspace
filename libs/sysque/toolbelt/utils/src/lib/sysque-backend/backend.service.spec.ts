@@ -283,6 +283,7 @@ describe('BackendService', () => {
       tooltips: false,
       worksharingNotification: false,
       connectSize: '',
+      isNominalSize: false,
       menuInfo: [],
     };
     const mockResult = result;
@@ -318,6 +319,7 @@ describe('BackendService', () => {
       tooltips: false,
       worksharingNotification: false,
       connectSize: '',
+      isNominalSize: false,
       menuInfo: [],
     };
     const result: ElectricalSettingsStatusChanges = {
@@ -343,6 +345,7 @@ describe('BackendService', () => {
       tooltips: false,
       worksharingNotification: false,
       connectSize: '',
+      isNominalSize: false,
       menuInfo: [],
     };
     const spy = jest.spyOn(dotNetRequestMessageService, 'sendRequestAsync');

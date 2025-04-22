@@ -6,7 +6,10 @@ import { ChangeDetectorRef, Component, EventEmitter, Inject, OnDestroy, OnInit, 
 import { ElectricalSettingsInfo } from '../../../models/electrical-settings-model';
 import { Observable, Subject, Subscription, filter, take, takeUntil } from 'rxjs';
 import { ElectricalSettingsShortcutInformation } from '../../../models/electrical-settings-menu-info';
-import { ElectricalSettingsInformation, ElectricalSettingsObjectInformation } from '../../../models/electrical-settings-information';
+import {
+  ElectricalSettingsInformation,
+  ElectricalSettingsObjectInformation,
+} from '../../../models/electrical-settings-information';
 import { ElectricalSettingsStatusChanges } from '../../../models/electrical-settings-return';
 import { ElectricalSettingsShortcuts } from '../../../models/electrical-settings-shortcuts';
 import {
@@ -23,7 +26,7 @@ import { AlertStatus, IAlert } from '../../../../../../../shared/ui/src/lib/comp
   selector: 'sysque-electrical-settings',
   templateUrl: './electrical-settings.component.html',
   styleUrls: ['./electrical-settings.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class ElectricalSettingsComponent implements OnInit, OnDestroy {
   @Output() close = new EventEmitter();
@@ -38,6 +41,7 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
   };
   public componentTitle = '';
   public isEnableTooltips: boolean;
+  public isNominalSize: boolean;
   public isWorksharingAlerts: boolean;
   public isEditDeleteAddFitting: boolean;
   public imageDescriptionChanged: string;
@@ -56,6 +60,7 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
   public isRevertButtonClicked: boolean = false;
   public dockedState = new SysqueElectricalState();
   public isAlertVisible = false;
+  public releaseVersion = '';
 
   public electricalShortcutsOptions$: Observable<ElectricalSettingsShortcuts>;
   public electricalSettingInformation$: Observable<ElectricalSettingsInformation>;
@@ -66,6 +71,7 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
 
   //#region Private properties
 
+  private state: SysqueElectricalState;
   private readonly closed$ = new Subject<void>();
   private alertHeight = 740;
   private nonAlertHeight = 650;
@@ -79,31 +85,31 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
     '',
     GlobalConstants.ModifierPlaceholder,
     GlobalConstants.KeyOnePlaceholder,
-    GlobalConstants.KeyTwoPlaceholder
+    GlobalConstants.KeyTwoPlaceholder,
   ];
   public imageDescription = [
     GlobalConstants.None,
     GlobalConstants.ImageFamilyName,
     GlobalConstants.ImageInstanceDescription,
-    GlobalConstants.ImageTypeDescription
+    GlobalConstants.ImageTypeDescription,
   ];
   public alternateDescription = [
     GlobalConstants.None,
     GlobalConstants.Both,
     GlobalConstants.DescriptionInstance,
-    GlobalConstants.DescriptionType
+    GlobalConstants.DescriptionType,
   ];
   public tabs = [
     {
       id: GlobalConstants.KeyboardShortcuts,
       active: true,
-      label: GlobalConstants.KeyboardShortcuts
+      label: GlobalConstants.KeyboardShortcuts,
     },
     {
       id: GlobalConstants.Preferences,
       label: GlobalConstants.Preferences,
-      active: false
-    }
+      active: false,
+    },
   ];
 
   //#endregion
@@ -157,6 +163,9 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
       .subscribe((response) => {
         this.initializeShortcutsOptions(response.result);
       });
+
+    this.state = this.electricalSettingsFacade.getState();
+    this.releaseVersion = this.state.releaseVersion;
   }
 
   /**
@@ -190,7 +199,7 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
    */
   public setDefaultKeyOne(item: ElectricalSettingsShortcutInformation): string {
     item.defaultKey1 = item.key1;
-      return item.key1;
+    return item.key1;
   }
 
   /**
@@ -231,6 +240,13 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
    */
   public onEditDeleteAddFittingClick(): void {
     this.isEditDeleteAddFitting = !this.isEditDeleteAddFitting;
+  }
+
+  /**
+   * This method is used to handle the nominal size change event
+   */
+  public onNominalSizeClick(): void {
+    this.isNominalSize = !this.isNominalSize;
   }
 
   /**
@@ -346,6 +362,7 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
       tooltips: false,
       worksharingNotification: false,
       editDeleteAddFitting: false,
+      isNominalSize: false,
       imageDescription: '',
       alternateDescription: '',
       rotationAngle: '',
@@ -395,6 +412,29 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
     this.acrylicSurfaceService.hide();
   }
 
+  /**
+   * Check if realease version is smaller than the "12.0.2" (target) version
+   * @returns Returns true if releaseVersion is smaller than targetVersion, otherwise false
+   */
+  public isVersionSmaller(): boolean {
+    const targetVersionParts = [12, 0, 2];
+    const releaseVersionParts = this.releaseVersion.split('.').map(Number);
+
+    for (let i = 0; i < Math.max(targetVersionParts.length, releaseVersionParts.length); i++) {
+      const targetVersionSegment = targetVersionParts[i] || 0; // Default to 0 if part is missing
+      const releaseVersionSegment = releaseVersionParts[i] || 0;
+
+      if (targetVersionSegment < releaseVersionSegment) {
+        return false; // releaseVersion is greater
+      }
+      if (targetVersionSegment > releaseVersionSegment) {
+        return true; // releaseVersion is smaller
+      }
+    }
+
+    return false; // releaseVersion is equal to targetVersion
+  }
+
   //#region Private metehods
 
   /**
@@ -406,14 +446,14 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
     this.validateSelectedValues();
 
     // If there are invalid elements, then return
-    if(this.invalidElements.length > 0) {
+    if (this.invalidElements.length > 0) {
       return;
     }
 
     // If there are no invalid elements, then apply the changes
     this.isSuccess = true;
     this.updateElectricalSettingsChanges(electricalSettingsChanges);
-    let count = 0
+    let count = 0;
     this.electricalSettingsFacade
       .getInvalidShortcuts(electricalSettingsChanges)
       .pipe(take(2))
@@ -454,6 +494,7 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
     electricalSettingsChanges.imageDescription = this.imageDescriptionChanged;
     electricalSettingsChanges.rotationAngle = this.fittingRotation;
     electricalSettingsChanges.worksharingNotification = this.isWorksharingAlerts;
+    electricalSettingsChanges.isNominalSize = this.isNominalSize;
     this.electricalSettingsFacade.applyPreferences(electricalSettingsChanges);
 
     this.updateStorage();
@@ -489,7 +530,7 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
           GlobalConstants.KeyCombinationAlreadyAssignedTo +
           response[item].applicationName.toLocaleLowerCase() +
           GlobalConstants.PleaseTryAnotherKeyCombination;
-          this.isSuccess = false;
+        this.isSuccess = false;
         break;
       }
       case ElectricalSettingsReturnCodes.KeyCombinationExistInRevit: {
@@ -559,13 +600,15 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
 
     // If there are more than one element with the same key combination, then return
     // because the key combination is still duplicated
-    if(duplicatedShortcuts.length !== 1) {
+    if (duplicatedShortcuts.length !== 1) {
       return;
     }
 
     // If there is only one element with the same key combination, then remove it from the invalid elements
     // because the key combination is not duplicated anymore
-    this.invalidElements = this.invalidElements.filter(element => element.element !== duplicatedShortcuts[0].optionMenu);
+    this.invalidElements = this.invalidElements.filter(
+      (element) => element.element !== duplicatedShortcuts[0].optionMenu
+    );
   }
 
   /**
@@ -697,6 +740,7 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
     this.connectSize = result.connectSize;
     this.imageDescriptionChanged = result.imageDescription;
     this.alternateDescriptionChanged = result.alternateDescription;
+    this.isNominalSize = result.isNominalSize;
     this.items = result.menuInfo;
     this.initializeSelectedValues();
   }
