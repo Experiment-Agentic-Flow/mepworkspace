@@ -189,6 +189,8 @@ _In the model [MultiDrawingLink](../annotations/model/src/lib/server/annotation-
 
 _See public videos: [LiveCount: Adders](https://www.youtube.com/watch?v=zP8xZerxUB8) and [LiveCount: Elevations](https://www.youtube.com/watch?v=1o3P-C0wApI)_
 
+![Adder and elevation photos](./docs/assets/adder-elevation-photo.webp)
+
 Adders and elevations represent two different ways to measure _vertical length_ with length takeoff measurements.
 
 SGTO libs are designed to solve measurements on two dimensional floor plans. As such, unlike other lengths, adders and elevation are specified by the user as absolute values, instead of being calculated based on a drawing's scale.
