@@ -90,7 +90,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
     FeatureFlags.TruEst_DEV_FaultToleranceUpdate
   );
 
-  isScaleChangeEnabled: Signal<boolean> = signal(false); //this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_ScaleChange);
+  isScaleChangeEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_ScaleChange);
 
   constructor(
     private annotationsApi: AnnotationsApi,
@@ -556,7 +556,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       estimateLineItemIdList: [estimateLineItemId],
       annotationGroupIdList: [annotationGroupId],
       estimateId: this.estimatesApi.selectedEstimateId(),
-      transactionId: this.transactionId,
     });
     this.onToggleSpinner(true);
   }

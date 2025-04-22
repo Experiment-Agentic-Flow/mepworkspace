@@ -38,12 +38,7 @@ export const updateScale = createAction(
 
 export const startDeleteTakeoff = createAction(
   '[Split Window Drawing] Start DeleteTakeoff',
-  (payload: {
-    estimateLineItemIdList: string[];
-    annotationGroupIdList: string[];
-    estimateId: string;
-    transactionId: string;
-  }) => ({ payload })
+  (payload: { estimateLineItemIdList: string[]; annotationGroupIdList: string[]; estimateId: string }) => ({ payload })
 );
 
 export const deleteTakeoffCompleted = createAction('[Split Window Drawing] Delete Takeoff Completed');
