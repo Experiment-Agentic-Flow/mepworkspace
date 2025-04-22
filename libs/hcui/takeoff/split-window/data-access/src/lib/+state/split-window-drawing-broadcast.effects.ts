@@ -6,6 +6,7 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { map } from 'rxjs/operators';
 import * as SplitWindowDrawingBroadcastActions from './split-window-drawing-broadcast.actions';
 import * as SplitWindowDrawingActions from './split-window-drawing.actions';
+import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 
 @Injectable()
 export class SplitWindowDrawingBroadcastEffects {
@@ -138,10 +139,38 @@ export class SplitWindowDrawingBroadcastEffects {
     { dispatch: false }
   );
 
+  broadcastUpdateAnnotationGroupSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SplitWindowDrawingBroadcastActions.broadcastUpdateAnnotationGroupSuccess),
+      map((action) => {
+        this.toastService.success(
+          this.translocoService.translate(
+            'takeoffSplitWindowDataAccess.updateLineItemByChangingAnnotationGroup.updateSuccess'
+          )
+        );
+        return AnnotationCommands.syncSavedAnnotationGroup(action.payload.annotationGroup);
+      })
+    )
+  );
+
+  broadcastUpdateTakeoffSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffSuccess),
+      map((action) => {
+        this.toastService.success(
+          this.translocoService.translate(
+            'takeoffSplitWindowDataAccess.updateLineItemByChangingAnnotationGroup.updateSuccess'
+          )
+        );
+        return AnnotationCommands.updateAnnotationGroupsUpdateTakeoffSagaSuccess(action.payload);
+      })
+    )
+  );
+
   broadcastUpdateLineItemByChangingAnnotationGroupSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess),
+        ofType(SplitWindowDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotationsSuccess),
 
         map(() => {
           this.toastService.success(
@@ -313,8 +342,7 @@ export class SplitWindowDrawingBroadcastEffects {
     { dispatch: false }
   );
 
-
-    selectAnnotationByEstimateLineItemId$ = createEffect(
+  selectAnnotationByEstimateLineItemId$ = createEffect(
     () =>
       this.actions$.pipe(
         ofType(SplitWindowDrawingActions.selectAnnotationByEstimateLineItemId),
