@@ -1,5 +1,5 @@
 {
-  "name": "shared-utilities-value-to-time-converter",
+  "name": "shared-estimating-user-interface-directives",
   "$schema": "../../../../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/shared/estimating/user-interface/directives/src",
   "prefix": "mep",

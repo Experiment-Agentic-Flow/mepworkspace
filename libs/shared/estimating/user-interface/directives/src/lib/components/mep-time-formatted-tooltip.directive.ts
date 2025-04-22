@@ -2,7 +2,7 @@ import { Directive, ElementRef, OnInit, OnChanges, input, inject } from '@angula
 import { ValueToTimeConverter } from '../services/value-to-time-converter';
 
 @Directive({
-  selector: '[mepTimeFormattedTooltipCellTemplate]',
+  selector: '[mepTimeFormattedTooltip]',
   standalone: false,
 })
 export class MEPTimeFormattedTooltipDirective implements OnInit, OnChanges {

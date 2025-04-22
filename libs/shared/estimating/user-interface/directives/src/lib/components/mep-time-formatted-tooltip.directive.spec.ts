@@ -2,7 +2,7 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, ElementRef } from '@angular/core';
 import { MEPTimeFormattedTooltipDirective } from './mep-time-formatted-tooltip.directive';
-import { ValueToTimeConverter } from '@hcworkspace/shared/utilities/value-to-time-converter';
+import { ValueToTimeConverter } from '../services/value-to-time-converter';
 import { By } from '@angular/platform-browser';
 import { MockService } from 'ng-mocks';
 
@@ -10,8 +10,8 @@ import { MockService } from 'ng-mocks';
   template: `
     <div
     mepTimeFormattedTooltip
-      [cellValue]="value"
-      [unitPropertyPath]="unitPath"
+      [cellValue]="cellValue"
+      [unitPropertyPath]="unitPropertyPath"
       [gridRowData]="gridRowData">
       Test Content
     </div>
@@ -29,14 +29,14 @@ describe('MEPTimeFormattedTooltipDirective', () => {
   let directiveElement: ElementRef;
   let valueToTimeConverterSpy;
 
-  beforeEach(async () => {
+  beforeEach(() => {
     valueToTimeConverterSpy = MockService(ValueToTimeConverter);
     spyOnAllFunctions(valueToTimeConverterSpy);
     valueToTimeConverterSpy.formatValueToHoursAndMinutes.mockImplementation((cellValue, laborUnit) => {
       return `${cellValue} formatted for ${laborUnit}`;
     });
 
-    await TestBed.configureTestingModule({
+    TestBed.configureTestingModule({
       declarations: [TestHostComponent, MEPTimeFormattedTooltipDirective],
       providers: [
         { provide: ValueToTimeConverter, useValue: valueToTimeConverterSpy }
@@ -98,6 +98,18 @@ describe('MEPTimeFormattedTooltipDirective', () => {
     expect(valueToTimeConverterSpy.formatValueToHoursAndMinutes).toHaveBeenCalledWith(10.5, 2);
     expect(directiveElement.nativeElement.getAttribute('title')).toBe('10.5 formatted for 2');
   });
+
+  [null, undefined].forEach(unitTestValue => {
+  it(`should use formatValueToHoursAndMinutes-conversion function when all inputs are provided and valid but labor unit is ${unitTestValue}`, () => {
+    component.cellValue = '10.5';
+    component.unitPropertyPath = 'laborQuantity';
+    component.gridRowData = { laborQuantity: unitTestValue };
+    fixture.detectChanges();
+
+    expect(valueToTimeConverterSpy.formatValueToHoursAndMinutes).toHaveBeenCalledWith(10.5, 1);
+    expect(directiveElement.nativeElement.getAttribute('title')).toBe('10.5 formatted for 1');
+  });
+});
 
   it('should handle nested paths in unitPropertyPath', () => {
     component.cellValue = '10.5';

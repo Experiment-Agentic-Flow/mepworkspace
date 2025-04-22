@@ -1,8 +1,13 @@
-import { CommonModule } from '@angular/common';
 import { NgModule } from '@angular/core';
-import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
-import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { TRANSLOCO_SCOPE, TranslocoModule } from '@ngneat/transloco';
+import { CommonModule } from '@angular/common';
+import { MEPGridOptionsDirective } from './components/mep-grid/configuration/mep-grid-options.directive';
+import { ContentHostDirective } from './components/mep-grid/templates/content-host.directive';
+import { MEPGridComponent } from './components/mep-grid/mep-grid.component';
+import { CommonCellTemplatesComponent } from './components/mep-grid/templates/common/common-cell-templates.component';
+import { CommonHeaderCellTemplatesComponent } from './components/mep-grid/templates/common/common-header-cell-templates.component';
+import { MEPTemplateDirective } from './components/mep-grid/templates/mep-template.directive';
+import { MEPCellNotificationDirective } from './components/mep-grid/templates/mep-cell-notification.directive';
+import { TranslocoModule, TRANSLOCO_SCOPE } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import {
   DxCheckBoxModule,
@@ -12,19 +17,14 @@ import {
   DxScrollViewModule,
   DxSelectBoxModule,
   DxTooltipModule,
-  DxTreeViewModule,
 } from 'devextreme-angular';
+import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { SharedUserInterfaceMepInfographicModule } from '@hcworkspace/shared/user-interface/mep-infographic';
 import { MEPColumnPickerComponent } from './components/column-picker/column-picker.component';
-import { GroupItemSelectorComponent } from './components/grouping-selection/group-item-selector/group-item-selector.component';
-import { GroupingSelectionComponent } from './components/grouping-selection/grouping-selection.component';
-import { MEPGridOptionsDirective } from './components/mep-grid/configuration/mep-grid-options.directive';
-import { MEPGridComponent } from './components/mep-grid/mep-grid.component';
-import { CommonCellTemplatesComponent } from './components/mep-grid/templates/common/common-cell-templates.component';
-import { CommonHeaderCellTemplatesComponent } from './components/mep-grid/templates/common/common-header-cell-templates.component';
-import { ContentHostDirective } from './components/mep-grid/templates/content-host.directive';
-import { MEPCellNotificationDirective } from './components/mep-grid/templates/mep-cell-notification.directive';
-import { MEPTemplateDirective } from './components/mep-grid/templates/mep-template.directive';
 import { featureScopeFactory } from './transloco.scope';
+import { GroupingSelectionComponent } from './components/grouping-selection/grouping-selection.component';
+import { GroupItemSelectorComponent } from './components/grouping-selection/group-item-selector/group-item-selector.component';
+import { DxTreeViewModule } from 'devextreme-angular';
 
 @NgModule({
   imports: [
@@ -40,7 +40,7 @@ import { featureScopeFactory } from './transloco.scope';
     DxScrollViewModule,
     SharedUserInterfaceMepInfographicModule,
     DxTreeViewModule,
-    DxTooltipModule
+    DxTooltipModule,
   ],
   declarations: [
     MEPGridComponent,
@@ -63,4 +63,4 @@ import { featureScopeFactory } from './transloco.scope';
     },
   ],
 })
-export class SharedUserInterfaceMepGridModule { }
+export class SharedUserInterfaceMepGridModule {}
