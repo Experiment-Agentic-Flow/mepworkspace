@@ -7,7 +7,6 @@ import {
   QuantityTakeoffItem,
   RestoreTakeoffQuantity,
 } from '@hcworkspace/livecount/quantity-takeoff/model';
-
 /**
  * Ngrx facade for the TakeoffManagerComponent
  * @remarks For use by the component only

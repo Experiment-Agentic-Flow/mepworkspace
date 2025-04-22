@@ -35,6 +35,7 @@ import { UncountUtils } from '../core/utilities.uncount';
 import WorkspaceUtil from '../core/utilities.workspace';
 import { LegendProcessor } from '../legend/legend.processor';
 import { ObjectEventsProcessor } from './object-events.processor';
+import { FabricAction } from '../models/fabric-action.enum';
 
 describe('ObjectEventsProcessor', () => {
   let annotationDeleteProcessor: AnnotationDeleteProcessor;
@@ -206,10 +207,10 @@ describe('ObjectEventsProcessor', () => {
             });
             spyResults.Selector.getObjectGroup['test-group-id'] = [eventTarget];
 
-            const args = { target: eventTarget };
+            const args = { target: eventTarget, action: FabricAction.drag };
 
             objectEventsProcessor.onObjectsModified(args);
-            expect(dataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget] as any[], { actionType: ActionType.modifyAnnotations, notify: false });
+            expect(dataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget] as any[], { actionType: ActionType.modifyAnnotations, notify: false, action: FabricAction.drag  });
           });
         }
       );
@@ -222,10 +223,10 @@ describe('ObjectEventsProcessor', () => {
           }) as any as FabricLengthTakeoffCircleAnnotation;
           spyResults.Selector.getObjectGroup['test-group-id'] = [eventTarget];
 
-          const args = { target: eventTarget };
+          const args = { target: eventTarget, action: FabricAction.drag };
 
           objectEventsProcessor.onObjectsModified(args);
-          expect(dataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget], { actionType: ActionType.modifyAnnotations, notify: true });
+          expect(dataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget], { actionType: ActionType.modifyAnnotations, notify: true, action: FabricAction.drag  });
         });
       });
 
@@ -243,10 +244,10 @@ describe('ObjectEventsProcessor', () => {
           } as FabricPolygonCircle;
           spyResults.Selector.getObjectGroup['test-group-id'] = [eventTarget];
 
-          const args = { target: eventTarget };
+          const args = { target: eventTarget, action: FabricAction.drag };
 
           objectEventsProcessor.onObjectsModified(args);
-          expect(dataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget.polygon], { actionType: ActionType.modifyAnnotations, notify: false });
+          expect(dataSerializer.saveObjects).toHaveBeenCalledWith([eventTarget.polygon], { actionType: ActionType.modifyAnnotations, notify: false, action: FabricAction.drag });
         });
       });
 

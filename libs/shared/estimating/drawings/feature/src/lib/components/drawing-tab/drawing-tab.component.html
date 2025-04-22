@@ -4,7 +4,7 @@
   [ngClass]="{ disabled: isDisabled }"
 >
   <div #toggleButton class="dropdown-btn" (click)="toggleMenu()">
-    <div>{{ selectedDrawing?.name }}</div>
+    <div>{{ selectedDrawing | drawingFullName }}</div>
     <span class="arrow" [ngClass]="{ 'down-arrow': !isDropdownOpen, 'up-arrow': isDropdownOpen }"></span>
   </div>
   <div #dropdownContent *ngIf="isDropdownOpen" class="dropdown-content">
@@ -61,7 +61,7 @@
             >
               <div class="drawing-option-namescale">
                 <div class="drawing-option-name" mepEllipsify>
-                  {{ item.name }}
+                  {{ item | drawingFullName }}
                 </div>
                 <div class="drawing-option-scale">
                   {{ t('footer.scale') }}:

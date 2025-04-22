@@ -13,7 +13,7 @@ import {
   AnnotationQuantityProcessor,
   AnnotationSerializer,
 } from '@hcworkspace/shared/estimating/annotations/util';
-import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
+import { Drawing, TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import {
   FABRIC_LEGEND_GROUP_ID,
@@ -34,6 +34,7 @@ import DataSerializer from './data-serializer';
 import Utilities from './utilities';
 import { ObjectUtils } from './utilities.object';
 import WorkspaceUtil from './utilities.workspace';
+import { FabricAction } from '../models/fabric-action.enum';
 
 describe('DataSerializer', () => {
   let annotationsApi: AnnotationsApi;
@@ -51,6 +52,7 @@ describe('DataSerializer', () => {
   beforeEach(() => {
     annotationsApi = MockService(AnnotationsApi, {
       handleGroupPersistence: jest.fn(),
+      updateLinkedViewAnnotation: jest.fn(),
     });
     spyOnAllFunctions(annotationsApi);
 
@@ -438,6 +440,107 @@ describe('DataSerializer', () => {
       expect(annotationsApi.handleGroupPersistence).toHaveBeenCalledWith({
         actionType: ActionType.split,
         groupsToUpdate: [{ annotations: [{ id: 'testAnnotationsId' }] }],
+        groupIdsToDelete: [],
+        groupsToCreate: [],
+        takeoffIdsToDelete: undefined,
+      });
+    });
+
+    it('should call annotationsApi updateLinkedViewAnnotation when moving a linked view annotation', () => {
+      jest.spyOn(dataSerializer, 'getSaveAnnotationsCommandData').mockReturnValue(<any>{
+        objects: [{ id: '12345' }],
+        options: { test: 'test123' },
+      });
+      jest.spyOn(annotationSerializer, 'getAnnotationObjectsAsAnnotationGroup').mockReturnValue({
+        annotations: [{ id: 'testAnnotationsId' }],
+      } as AnnotationGroup);
+
+      ActiveCanvas.backgroundCanvas = FabricCanvasMock.getCanvas();
+      jest.spyOn(ActiveCanvas.backgroundCanvas, 'getCanvasPanZoom').mockReturnValue({
+        zoomValue: 1.2,
+        absolutePanX: 159.36,
+        absolutePanY: -256.78,
+      });
+
+      const annotationGroupSaveObjects = [
+        {
+          group: [{ groupId: 'test1', groupType: AnnotationGroupType.linkedView }] as FabricObjectWith<'groupId'>[],
+          crudOperation: CrudOperation.save,
+        },
+      ];
+      const saveOptions = { isNew: false, unCount: false, notify: true, context: null, action: FabricAction.drag };
+      const viewport = { a: 1.2, b: 0, c: 0, d: 1.2, tx: 159.36, ty: -256.78 } as TransformMatrix;
+      const groupToUpdate = [{ annotations: [{ id: 'testAnnotationsId' }] }];
+
+      dataSerializer.saveAnnotationGroups(annotationGroupSaveObjects, <any>saveOptions);
+
+      expect(annotationsApi.updateLinkedViewAnnotation).toHaveBeenCalledWith(groupToUpdate[0], viewport);
+      expect(annotationsApi.handleGroupPersistence).not.toHaveBeenCalled();
+    });
+
+    it('should NOT call annotationsApi updateLinkedViewAnnotation when annotation is a resized linked view', () => {
+      jest.spyOn(dataSerializer, 'getSaveAnnotationsCommandData').mockReturnValue(<any>{
+        objects: [{ id: '12345' }],
+        options: { test: 'test123' },
+      });
+      jest.spyOn(annotationSerializer, 'getAnnotationObjectsAsAnnotationGroup').mockReturnValue({
+        annotations: [{ id: 'testAnnotationsId' }],
+      } as AnnotationGroup);
+
+      const annotationGroupSaveObjects = [
+        {
+          group: [{ groupId: 'test1', groupType: AnnotationGroupType.linkedView }] as FabricObjectWith<'groupId'>[],
+          crudOperation: CrudOperation.save,
+        },
+      ];
+      const saveOptions = { isNew: false, unCount: false, notify: true, context: null, action: FabricAction.scale };
+
+      dataSerializer.saveAnnotationGroups(annotationGroupSaveObjects, <any>saveOptions);
+
+      expect(annotationsApi.updateLinkedViewAnnotation).not.toHaveBeenCalled();
+      expect(annotationsApi.handleGroupPersistence).toHaveBeenCalledWith({
+        groupsToUpdate: [{ annotations: [{ id: 'testAnnotationsId' }]}],
+        groupIdsToDelete: [],
+        groupsToCreate: [],
+        takeoffIdsToDelete: undefined,
+      });
+    });
+
+    it('should NOT call annotationsApi updateLinkedViewAnnotation when there are multiple annotation groups', () => {
+      jest.spyOn(dataSerializer, 'getSaveAnnotationsCommandData').mockReturnValue(<any>{
+        objects: [{ id: '12345' }],
+        options: { test: 'test123' },
+      });
+      jest.spyOn(annotationSerializer, 'getAnnotationObjectsAsAnnotationGroup').mockReturnValue({
+        annotations: [{ id: 'testAnnotationsId' }],
+      } as AnnotationGroup);
+
+      const annotationGroupSaveObjects = [
+        {
+          group: [
+            { groupId: 'test1', groupType: AnnotationGroupType.linkedView }, 
+            { groupId: 'test2', groupType: AnnotationGroupType.linkedView }
+          ] as FabricObjectWith<'groupId'>[],
+          crudOperation: CrudOperation.save,
+        },
+        {
+          group: [
+            { groupId: 'test3', groupType: AnnotationGroupType.polygon }
+          ] as FabricObjectWith<'groupId'>[],
+          crudOperation: CrudOperation.save,
+        },
+      ];
+      const saveOptions = { isNew: false, unCount: false, notify: true, context: null, action: FabricAction.drag };
+
+      dataSerializer.saveAnnotationGroups(annotationGroupSaveObjects, <any>saveOptions);
+
+      expect(annotationsApi.updateLinkedViewAnnotation).not.toHaveBeenCalled();
+      expect(annotationsApi.handleGroupPersistence).toHaveBeenCalledWith({
+        groupsToUpdate: [
+          { annotations: [{ id: 'testAnnotationsId' }]}, 
+          { annotations: [{ id: 'testAnnotationsId' }]}, 
+          { annotations: [{ id: 'testAnnotationsId' }]}
+        ],
         groupIdsToDelete: [],
         groupsToCreate: [],
         takeoffIdsToDelete: undefined,

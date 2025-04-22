@@ -1,5 +1,6 @@
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { ComponentFixture, fakeAsync, flush, TestBed, tick } from '@angular/core/testing';
+import { Pipe, PipeTransform } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Scale, ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
@@ -47,6 +48,23 @@ describe('DrawingTabComponent', () => {
     router = MockService(Router);
     spyOnAllFunctions(router);
 
+    @Pipe({
+      name: 'drawingFullName',
+      standalone: true
+    })
+    class MockDrawingFullNamePipe implements PipeTransform {
+      transform(drawing: Drawing): string {
+        if (!drawing) {
+          return '';
+        }
+        if (drawing.numberText) {
+          return `${drawing.numberText} - ${drawing.name}`;
+        } else {
+          return drawing.name;
+        }
+      }
+    }
+
     await TestBed.configureTestingModule({
       imports: [
         MockModule(ScrollingModule),
@@ -61,6 +79,7 @@ describe('DrawingTabComponent', () => {
         NgSelectModule,
         DevextremeTestDoublesModule,
         FormsModule,
+        MockDrawingFullNamePipe,
       ],
       declarations: [DrawingTabComponent, MockComponent(DrawingFolderOptionsComponent)],
       providers: [
@@ -107,13 +126,32 @@ describe('DrawingTabComponent', () => {
         { name: 'Drawing1', id: 'drawing-id-1', scale: <Scale>{ name: 'Scale1' } },
         { name: 'Drawing2', id: 'drawing-id-2', scale: <Scale>{ name: 'Scale2' } },
         { name: 'Drawing3', id: 'drawing-id-3', scale: <Scale>{ name: 'Scale1' } },
+        { name: 'Drawing4', id: 'drawing-id-4', scale: <Scale>{ name: 'Scale1' }, numberText: '123' },
       ]);
       drawingsFacade.drawingsListFilterText$ = of('2');
       createComponent();
 
       component.currentFilteredDrawingsWithScale$.subscribe((drawings) => {
-        expect(drawings.length).toBe(1);
+        expect(drawings.length).toBe(2);
         expect(drawings[0].name).toBe('Drawing2');
+        expect(drawings[1].name).toBe('Drawing4');
+        done();
+      });
+    });
+
+    it('should return filtered list with drawings when search key are found on number text', (done) => {
+      drawingsFacade.currentActiveDrawings$ = of(<Drawing[]>[
+        { name: 'Drawing1', id: 'drawing-id-1', scale: <Scale>{ name: 'Scale1' } },
+        { name: 'Drawing2', id: 'drawing-id-2', scale: <Scale>{ name: 'Scale2' } },
+        { name: 'Drawing3', id: 'drawing-id-3', scale: <Scale>{ name: 'Scale1' } },
+        { name: 'Drawing4', id: 'drawing-id-4', scale: <Scale>{ name: 'Scale1' }, numberText: '123' },
+      ]);
+      drawingsFacade.drawingsListFilterText$ = of('23');
+      createComponent();
+
+      component.currentFilteredDrawingsWithScale$.subscribe((drawings) => {
+        expect(drawings.length).toBe(1);
+        expect(drawings[0].name).toBe('Drawing4');
         done();
       });
     });

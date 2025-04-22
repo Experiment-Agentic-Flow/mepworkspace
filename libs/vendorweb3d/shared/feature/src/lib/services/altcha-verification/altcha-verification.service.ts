@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { AltchaState, DownloadScreenType } from '@hcworkspace/vendorweb3d/shared/model';
+import { AltchaState } from '@hcworkspace/vendorweb3d/shared/model';
 import { BehaviorSubject } from 'rxjs';
 
 @Injectable({
