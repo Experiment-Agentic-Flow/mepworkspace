@@ -48,12 +48,11 @@ export class SplitWindowUpdateOrchestratorEffects {
     { dispatch: false }
   );
 
-  updateLineItemByChangingAnnotationGroupSuccess$ = createEffect(
+  deleteLineItemsByAnnotationsSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
         ofType(
-          EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess,
-          //GraphicalTakeoffActions.updateTakeoffSuccess
+          EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess,          
         ),
         withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),

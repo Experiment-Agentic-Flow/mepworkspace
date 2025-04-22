@@ -167,7 +167,7 @@ export class SplitWindowDrawingBroadcastEffects {
     )
   );
 
-  broadcastUpdateLineItemByChangingAnnotationGroupSuccess$ = createEffect(
+  broadcastDeleteLineItemsByAnnotationsSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
         ofType(SplitWindowDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotationsSuccess),

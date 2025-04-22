@@ -511,7 +511,7 @@ describe('TakeoffOrchestratorEffects', () => {
 
       expect(takeoffOrchestratorEffect.listenToTakeoffEvents$).toBeObservable(
         hot('(abc|)', {
-          a: TakeoffOrchestratorEvents.updateTakeoffSuccess(),
+          a: TakeoffOrchestratorEvents.updateTakeoffSuccess(annotationGroupSaveObject),
           b: AnnotationCommands.updateAnnotationGroupsUpdateTakeoffSagaSuccess(annotationGroupSaveObject),
           c: { type: 'fake-startSignalRHub', hub },
         })
