@@ -139,7 +139,7 @@ describe('DrawingTabComponent', () => {
       });
     });
 
-    it('should return filtered list with drawings when search key are fiind on number text', (done) => {
+    it('should return filtered list with drawings when search key are found on number text', (done) => {
       drawingsFacade.currentActiveDrawings$ = of(<Drawing[]>[
         { name: 'Drawing1', id: 'drawing-id-1', scale: <Scale>{ name: 'Scale1' } },
         { name: 'Drawing2', id: 'drawing-id-2', scale: <Scale>{ name: 'Scale2' } },
