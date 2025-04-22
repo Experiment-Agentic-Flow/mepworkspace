@@ -125,12 +125,17 @@ namespace hcui_e2e.Helpers.Typicals
     public void EditTypical(int typicalIndex, List<int> listOfItemIndex, EstimateLineItemData typicalsData, string wbsCategory,string wbsTag,bool deleteItem = true)
     {
       SelectTypicalAndOpenEditTypicalDialog(typicalIndex);
-      _waitHelper.PowerNap("large");
-      _typicalsPage.EditTypicalName(typicalsData.TypicalName);
+      if (!string.IsNullOrEmpty(typicalsData.TypicalName))
+      {
+        _typicalsPage.EditTypicalName(typicalsData.TypicalName);
+      }
       _typicalsPage.SelectWBSCategory(wbsCategory);
       _typicalsPage.WaitForWbsGridToBeVisible();
       _spinners.WaitForWhiteBlueSpinnerToBeInvisible();
-      _typicalsPage.EnterQuantityForWbsTag(wbsTag, typicalsData.Quantity);
+      if (!string.IsNullOrEmpty(typicalsData.Quantity))
+      {
+        _typicalsPage.EnterQuantityForWbsTag(wbsTag, typicalsData.Quantity);
+      }
       if (deleteItem)
       {
         DeleteItemsFromTypicalItemsGridByIndex(listOfItemIndex);

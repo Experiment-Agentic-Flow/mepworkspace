@@ -116,6 +116,7 @@ namespace hcui_e2e.Pages.Typicals
       ActionsHelper.Click(_byEditTypicalNameTextbox);
       ActionsHelper.PressEndKey();
       ActionsHelper.Clear(_byEditTypicalNameTextbox);
+      WaitHelper.PowerNap("large");
       ActionsHelper.Click(_byEditTypicalNameTextbox);
       ActionsHelper.SendKeys(_byEditTypicalNameTextbox, typicalName);
     }
