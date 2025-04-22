@@ -565,6 +565,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[27], 0, typicalGraphical: true);
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[28], 1, typicalGraphical: true);
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[29], 2, typicalGraphical: true);
+      _projectHelper.DeleteAllProjects();
     }
   }
 }
