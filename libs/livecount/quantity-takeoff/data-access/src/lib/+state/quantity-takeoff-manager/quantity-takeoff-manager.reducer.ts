@@ -25,7 +25,7 @@ export const initialTakeoffManagerState: QuantityTakeoffManagerState = {
   isQuantityRestored: undefined,
   isTakeoffItemDeleted: undefined,
   isDrawingSelected: false,
-  show3DViewer: true, // Default value
+  show3DViewer: undefined, // Default value
 };
 
 export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManagerState>(

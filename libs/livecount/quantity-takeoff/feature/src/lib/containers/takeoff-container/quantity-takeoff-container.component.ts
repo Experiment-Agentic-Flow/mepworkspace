@@ -20,7 +20,7 @@ import { LocalStorageService } from '@hcworkspace/shared/utilities/web-storage';
 import { SplitAreaDirective, SplitComponent } from 'angular-split';
 import { Guid } from 'guid-typescript';
 import { BehaviorSubject, Subject } from 'rxjs';
-import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
+import { distinctUntilChanged, filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { QuantitiesUnitTypeMapping } from '../../assets/default-data/quantities-unit-type-mapping';
 import { QuantityNames } from '../../assets/default-data/quantity-names';
@@ -109,7 +109,7 @@ export class TakeoffContainerComponent implements OnInit {
           this.drawingsApi.setScaleOnDrawing(scale, drawing, scaleMultiplier);
         });
 
-    this.quantityTakeoffManagerFacade.show3DViewer$.subscribe((show3DViewer) => {
+    this.quantityTakeoffManagerFacade.show3DViewer$.pipe(distinctUntilChanged()).subscribe((show3DViewer) => {
       this.show3DViewer = show3DViewer;
     });
   }

@@ -33,15 +33,6 @@ export class TakeoffManagerOverviewComponent implements OnInit {
     private quantityTakeoffManagerFacade: QuantityTakeoffManagerFacade,
     private stateService: StateService
   ) {
-    // config({
-    //   floatingActionButtonConfig: {
-    //     position: {
-    //       my: 'right top',
-    //       at: 'right top',
-    //       offset: '-50 120',
-    //     },
-    //   },
-    // });
     this.quantityTakeoffManagerFacade.resetIsTakeoffManagerLoaded();
     this.stateService.checkApplicationSettingsGroupExists();
   }
