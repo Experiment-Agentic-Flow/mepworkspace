@@ -54,7 +54,9 @@ namespace hcui_e2e.Helpers.AuditTrail
 
     public void MultiDuplicateSelectedItemsInAuditTrail(int noofLineItems)
     {
+      _waitHelper.PowerNap("large");
       _auditTrailPage.ClickAuditTrailLink();
+      _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.ClickOnMultipleLineItem(noofLineItems);
       _auditTrailPage.ClickDuplicateButton();
       _auditTrailPage.WaitForDuplicateButtonToBeClickableAndVisible();
@@ -67,8 +69,8 @@ namespace hcui_e2e.Helpers.AuditTrail
 
     public void MultiDuplicateSelectedItemsInAuditWithNewWBS(int noofLineItems, string data, bool graphical = false)
     {
-      if(graphical)
-      _auditTrailPage.ClickAuditTrailLink();
+      if (graphical)
+        _auditTrailPage.ClickAuditTrailLink();
       _auditTrailPage.ClickOnMultipleLineItem(noofLineItems);
       _auditTrailPage.ClickDuplicateButton();
       _auditTrailPage.EnterNameForNewWbsTag(data);
@@ -162,7 +164,6 @@ namespace hcui_e2e.Helpers.AuditTrail
       _auditTrailPage.EnterCountInCountQuantityTextbox(countQuantity);
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.EnterLengthInCountQuantityTextbox(lengthQuantity);
-      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
@@ -173,7 +174,6 @@ namespace hcui_e2e.Helpers.AuditTrail
       _auditTrailPage.ClickOnCountQuantity(index);
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.EnterCountInCountQuantityTextbox(quantity);
-      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
@@ -184,7 +184,6 @@ namespace hcui_e2e.Helpers.AuditTrail
       _auditTrailPage.ClickOnLengthQuantity(index);
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
       _auditTrailPage.EnterLengthInCountQuantityTextbox(quantity);
-      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 
@@ -193,7 +192,6 @@ namespace hcui_e2e.Helpers.AuditTrail
       _contentSearchPage.ClickAuditTrailLink();
       _auditTrailPage.WaitForCatalogNumberHeaderToBeVisible();
       _auditTrailPage.SelectWbs(newWbs);
-      _spinner.WaitForWhiteBlueSpinnerToBeVisible();
       _spinner.WaitForWhiteBlueSpinnerToBeInvisible();
     }
 

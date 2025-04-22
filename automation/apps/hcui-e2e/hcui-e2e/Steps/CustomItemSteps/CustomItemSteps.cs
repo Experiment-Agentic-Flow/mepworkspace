@@ -228,6 +228,7 @@ namespace hcui_e2e.Steps.TakeoffSteps
       Assert.Equal(0, _auditTrailPage.ReturnNoOfRowsInGrid());
     }
 
+    [Then("deleted item not exist in estimate items grid")]
     [Then(@"the custom item is deleted in custom items page")]
     public void ThenTheCustomItemIsDeletedInCustomItemsPage()
     {
@@ -332,6 +333,13 @@ namespace hcui_e2e.Steps.TakeoffSteps
     public void WhenTheEstimatorSelectsTheCustomItemAndClickOnDeleteIcon()
     {
       _auditTrailHelper.DeleteItemsFromAuditTrail(1);
+    }
+
+    [When("the estimator edits typicals estimate item in Estimate items tab")]
+    public void WhenTheEstimatorEditsTypicalsEstimateItemInEstimateItemsTab()
+    {
+      _auditTrailPage.ClickCustomItemsLink();
+      _estimateItemsHelper.UpdateEstimateItem(_editCustomItem);
     }
   }
 }

@@ -11,8 +11,8 @@ import {
 } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { ItemMeasureType } from '@hcworkspace/data-models/estimate-models';
-import { StateService } from '../../application-services/state.service';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('HvacRectangularContentProvider', () => {
   let translationLoaded: boolean;
@@ -44,7 +44,7 @@ describe('HvacRectangularContentProvider', () => {
       },
     });
 
-    const stateServiceStub = MockService(StateService, {
+    const estimatesApiStub = MockService(EstimatesApi, {
       laborUnits$: of(LaborUnits.TrimbleLabor),
     });
 
@@ -73,7 +73,7 @@ describe('HvacRectangularContentProvider', () => {
           },
           multi: true,
         },
-        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: EstimatesApi, useFactory: () => estimatesApiStub },
       ],
     });
   });

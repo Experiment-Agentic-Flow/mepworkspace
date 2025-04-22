@@ -10,7 +10,7 @@ import { StateService } from '../../application-services/state.service';
   selector: 'mep-debug-tool-panel',
   templateUrl: './debug-tools-panel.component.html',
   styleUrls: ['./debug-tools-panel.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class DebugToolsPanelComponent implements OnDestroy {
   unsubscribe = new Subject<void>();
@@ -182,6 +182,7 @@ export class DebugToolsPanelComponent implements OnDestroy {
       action: 'selectTakeoff',
       actionParams: {
         takeoffId: [this.takeoffId],
+        drawingId: this.drawingId,
       },
     });
   }

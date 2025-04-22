@@ -276,7 +276,7 @@ describe('DrawingCompareSidePanelComponent', () => {
       const deleteOverlayButton = fixture.debugElement.query(By.css('#deleteOverlayButton'));
       expect(deleteOverlayButton).not.toBeNull();
 
-      const exportOverlayButton = fixture.debugElement.query(By.css('#exportOverlayButton'));
+      const exportOverlayButton = fixture.debugElement.query(By.css('#drawingComparePanelExportOverlayButton'));
       expect(exportOverlayButton).not.toBeNull();
 
       const compareDrawingsButton = fixture.debugElement.query(By.css('#compareDrawingsButton'));

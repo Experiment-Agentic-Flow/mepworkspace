@@ -32,7 +32,7 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
     private ToastMessage greenToastMessage_linkedItem = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"))[0];
     private ToastMessage greenToastMessage_unlinkedItem = JsonConvert.DeserializeObject<List<ToastMessage>>(File.ReadAllText(@"TestData/ToastMessage.json"))[1];
     private int lineItemRowindex = 0;
-    RectangleCoords xyRecCoords = new(185, 157, 433, 437);
+    private RectangleCoords xyRecCoords = new(185, 157, 433, 437);
 
     public LinkAndUnlinkHelper(AuditTrailPage auditTrailPage, CanvasAnnotationHelper canvasAnnotationHelper,
       CanvasLeftHandNavigationToolbarPage canvasLeftHandNavigationToolbarPage, CommonHelper commonHelper,
@@ -73,6 +73,7 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
       _linkAndUnlinkAnnotationPage.ClickCancelLinkAnnotationButton();
       _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
     }
+
     public void CommonStepsToLinkAnnotation(bool navigateToPrimaryDrawingWindow = false)
     {
       _auditTrailPage.ClickOnLineItem(0);
@@ -166,6 +167,7 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
       }
       _projectHelper.DeleteAllProjects();
     }
+
     public void CommonStepsToVerifyCancelLinking(bool navigateToPrimaryDrawingWindow = false, bool doneSplit = false)
     {
       _linkAndUnlinkAnnotationPage.VerifyLinkAnnotationIsNotPresent();
@@ -189,6 +191,7 @@ namespace hcui_e2e.Helpers.GraphicalTakeOffHelper
       }
       _projectHelper.DeleteAllProjects();
     }
+
     public void VerifyCountDataInAnnotationDetailsPanel(bool checkInSplit)
     {
       string[] annotationCountList = _linkAndUnlinkAnnotationPage.ReturnTextFromTotalValue(1).Split(" of ");

@@ -81,6 +81,21 @@ export class AddModelsComponent implements OnDestroy {
     this.moveToNextStep();
   }
 
+  async onAddModel(selectedModelDetails: {
+    allFilesPromises: Promise<{
+      blob: Blob;
+      fileName: string;
+      connectFileId: string;
+    }>[];
+    selectedEstimateId: string;
+    selectedProjectId: string;
+    selectedCustomerId: string;
+  }): Promise<void> {
+    this.selectedModelDetails = selectedModelDetails;
+    this.emitClose();
+    this.processModel();
+  }
+
   async addModel(): Promise<void> {
     this.emitClose();
     await this.checkAndSaveTemplate();

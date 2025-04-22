@@ -18,9 +18,11 @@ import { MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { SharedGraphicalTakeoffFacade } from '../+state/shared-graphical-takeoff.facade';
 import { SharedGraphicalTakeoffApiService } from './shared-graphical-takeoff.api-service';
+import { ExportService } from '../services/export.service';
 
 describe('SharedGraphicalTakeoffApiService', () => {
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let exportService: ExportService
 
   beforeEach(() => {
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
@@ -60,10 +62,19 @@ describe('SharedGraphicalTakeoffApiService', () => {
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
 
+    exportService = MockService(ExportService, {
+      exportDrawings() {
+        return Promise.resolve();
+      },
+    });
+    spyOnAllFunctions(exportService);
+    (exportService.exportDrawings as jest.Mock).mockReturnValue(Promise.resolve());
+
     TestBed.configureTestingModule({
       providers: [
         SharedGraphicalTakeoffApiService,
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: ExportService, useValue: exportService },
       ],
     });
   });
@@ -227,9 +238,12 @@ describe('SharedGraphicalTakeoffApiService', () => {
   it('selectAnnotationsByTakeoffIds should call facade', () => {
     const api = TestBed.inject(SharedGraphicalTakeoffApiService);
 
-    api.selectAnnotationsByTakeoffIds(['takeoff-id'], false);
+    api.selectAnnotationsByTakeoffIds({ takeoffIds: ['takeoff-id'], isExternal: false });
 
-    expect(sharedGraphicalTakeoffFacade.selectAnnotationsByTakeoffIds).toHaveBeenCalledWith(['takeoff-id'], false);
+    expect(sharedGraphicalTakeoffFacade.selectAnnotationsByTakeoffIds).toHaveBeenCalledWith({
+      takeoffIds: ['takeoff-id'],
+      isExternal: false,
+    });
   });
 
   it('selectAnnotationsByGroupIds should call facade', () => {
@@ -362,6 +376,18 @@ describe('SharedGraphicalTakeoffApiService', () => {
       api.closeRightCanvasPanel(idToClose);
 
       expect(sharedGraphicalTakeoffFacade.closeRightCanvasPanel).toHaveBeenCalledWith(idToClose);
+    });
+  });
+
+  describe('exportDrawings', () => {
+    it('should call exportDrawings from the export service', () => {
+      const exportService = TestBed.inject(ExportService);
+      const api = TestBed.inject(SharedGraphicalTakeoffApiService);
+      jest.spyOn(exportService, 'exportDrawings').mockResolvedValue();
+
+      exportService.exportDrawings(['drawing-id'], 'estimate-name');
+
+      expect(exportService.exportDrawings).toHaveBeenCalledWith(['drawing-id'], 'estimate-name');
     });
   });
 });

@@ -3,10 +3,21 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { ItemLibraryGridColumnDefinition } from './item-library-grid-column-definition';
 import { MEPColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TimeFormattedTooltipCellTemplateComponent } from '@hcworkspace/shared/estimating/user-interface/directives';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { MockService } from 'ng-mocks';
+import { signal, WritableSignal } from '@angular/core';
 
 describe('ItemLibraryGridColumnDefinition', () => {
   let subject: ItemLibraryGridColumnDefinition;
+  let featureFlagsApi: FeatureFlagsApi;
+  let userDefinedOrderSignal: WritableSignal<boolean>;
+
   beforeEach(waitForAsync(() => {
+    userDefinedOrderSignal = signal(false);
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: () => userDefinedOrderSignal,
+    });
+
     TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
@@ -19,6 +30,10 @@ describe('ItemLibraryGridColumnDefinition', () => {
       ],
       providers: [
         ItemLibraryGridColumnDefinition,
+        {
+          provide: FeatureFlagsApi,
+          useValue: featureFlagsApi,
+        },
       ],
     });
 
@@ -109,12 +124,24 @@ describe('ItemLibraryGridColumnDefinition', () => {
       );
     });
 
-    it('should be the primary sort column in an ascending order', () => {
+    it('should be the primary sort column in an ascending order when order feature flag is off', () => {
       const column = getColumn(descriptionField);
       expect(column).toEqual(
         expect.objectContaining({
           sortIndex: 0,
           sortOrder: 'asc',
+        })
+      );
+    });
+
+    it('should not set sort index when order feature flag is on', () => {
+      userDefinedOrderSignal.set(true);
+
+      const column = getColumn(descriptionField);
+      expect(column).toEqual(
+        expect.objectContaining({
+          sortIndex: undefined,
+          sortOrder: undefined,
         })
       );
     });
@@ -264,7 +291,7 @@ describe('ItemLibraryGridColumnDefinition', () => {
     it('should set discount multiplier and assign unit price value same as net price when net price is changed and unit price is zero', () => {
       const newData = {} as any;
       column.setCellValue(newData, 80, { itemProps: { unitPrice: 0 } });
-      expect(newData.itemProps.discountMultiplier).toEqual(1)
+      expect(newData.itemProps.discountMultiplier).toEqual(1);
       expect(newData.itemProps.netPrice).toEqual(80);
       expect(newData.itemProps.unitPrice).toEqual(80);
     });

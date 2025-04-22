@@ -7,4 +7,11 @@ export class MepEmailModel {
 
   subject: string;
   htmlBody: string;
+
+  attachments?: Attachment[];
+}
+
+export class Attachment {
+  fileName: string;
+  fileData: string;
 }

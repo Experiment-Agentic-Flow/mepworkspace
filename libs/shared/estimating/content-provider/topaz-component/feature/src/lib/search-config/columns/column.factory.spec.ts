@@ -55,6 +55,7 @@ describe('ColumnFactory', () => {
     {
       dataField: 'manufacturerName',
       caption: 'e',
+      customFilterKey: 'manufacturerName'
     },
     { dataField: 'material', caption: 'material' },
     { dataField: 'color', caption: 'color' },
@@ -72,6 +73,7 @@ describe('ColumnFactory', () => {
     {
       dataField: 'installationType',
       caption: 'h',
+      customFilterKey: 'installType'
     },
   ].forEach((expectedColumn) => {
     it(`should provide the component column ${expectedColumn.dataField} definition including a translated caption`, () => {

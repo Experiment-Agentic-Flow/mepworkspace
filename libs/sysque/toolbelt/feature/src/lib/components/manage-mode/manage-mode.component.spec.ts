@@ -15,11 +15,10 @@ import { SysQueCopyPasteService } from '../../../../../utils/src/lib/sysque-copy
 import { AlertStatus } from '../../../../../../shared/ui/src/lib/components/alert/alert-types';
 import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 import { CommonModule } from '@angular/common';
-import { DxButtonModule } from 'devextreme-angular';
-import { ManageModeSrcPanelFrameModule } from '../manage-mode-src-panel-frame';
-import { ManageModeDestPanelFrameModule } from '../manage-mode-dest-panel-frame';
-import { AlertModule } from '../../../../../../shared/ui/src/lib/components/alert';
-import { MockModule } from 'ng-mocks';
+import { DxButtonComponent } from 'devextreme-angular';
+import { ManageModeSrcPanelFrameComponent } from '../manage-mode-src-panel-frame';
+import { AlertComponent } from '../../../../../../shared/ui/src/lib/components/alert';
+import { MockComponent } from 'ng-mocks';
 
 describe('ManageModeComponent', () => {
   let component: ManageModeComponent;
@@ -141,13 +140,15 @@ describe('ManageModeComponent', () => {
       logicToExecuteForHangerCopyCategory: jest.fn(),
     };
     await TestBed.configureTestingModule({
-      declarations: [ManageModeComponent],
+      declarations: [
+        ManageModeComponent,
+        MockComponent(ManageModeDestPanelFrameComponent),
+        MockComponent(ManageModeSrcPanelFrameComponent),
+        MockComponent(AlertComponent),
+        MockComponent(DxButtonComponent)
+      ],
       imports: [
-        CommonModule,
-        MockModule(ManageModeSrcPanelFrameModule),
-        MockModule(ManageModeDestPanelFrameModule),
-        MockModule(AlertModule),
-        MockModule(DxButtonModule),
+        CommonModule
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [

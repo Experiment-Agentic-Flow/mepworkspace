@@ -1,5 +1,5 @@
 @mixin checkbox-icon($name, $width, $heigth, $font-size, $font-weight: 400) {
-  :host ::ng-deep {
+  ::ng-deep {
     //color part
     .#{$name}-checkbox, .dx-checkbox {
       .dx-checkbox-icon {
