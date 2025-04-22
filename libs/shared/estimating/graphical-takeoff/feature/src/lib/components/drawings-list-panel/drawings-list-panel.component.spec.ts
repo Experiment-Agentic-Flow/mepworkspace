@@ -145,7 +145,7 @@ describe('DrawingsListPanelComponent', () => {
       expect(component.filteredDrawings).toEqual([currentActiveDrawings[2]]);
     });
 
-    it('should filter drawings list when search key are fiind on number text', () => {
+    it('should filter drawings list when search key are found on number text', () => {
       stateService.drawingsListFilterText$ = of('3');
 
       createComponent();
