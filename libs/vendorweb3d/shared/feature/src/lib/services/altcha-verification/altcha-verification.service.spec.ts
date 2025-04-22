@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
 import { AltchaVerificationService } from './altcha-verification.service';
-import { AltchaState } from '@hcworkspace/vendorweb3d/shared/model';
 
 describe('AltchaVerificationService', () => {
   let service: AltchaVerificationService;

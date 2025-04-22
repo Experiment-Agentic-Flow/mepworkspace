@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { AddModelDetails, Model3D, Template } from '@hcworkspace/livecount/models/model';
+import { AddModelDetails, Model3D, PropertyType, Template } from '@hcworkspace/livecount/models/model';
 import {
   ApplicationSettingsGroup,
   ApplicationSettingsGroupService,
@@ -184,13 +184,13 @@ describe(ModelsEffects.name, () => {
             props: [
               {
                 name: 'Family Name',
-                type: 'string',
+                type: PropertyType.StringValue,
                 format: 'date-time',
                 nullable: false,
               },
               {
                 name: 'Family Type',
-                type: 'string',
+                type: PropertyType.StringValue,
                 format: 'date-time',
                 nullable: false,
               },
@@ -213,13 +213,13 @@ describe(ModelsEffects.name, () => {
               id: 'Family Name,Trimble Connect Identity Data',
               name: 'Family Name',
               setName: 'Trimble Connect Identity Data',
-              type: 'string',
+              type: PropertyType.StringValue,
             },
             {
               id: 'Family Type,Trimble Connect Identity Data',
               name: 'Family Type',
               setName: 'Trimble Connect Identity Data',
-              type: 'string',
+              type: PropertyType.StringValue,
             },
           ],
         }),
