@@ -83,8 +83,6 @@
     margin-top: 48px;
   }
 }
-
-// .switchViewContainer {
-//   width: 24px;
-//   height: 24px;
-// }
+::ng-deep div#toggle3DViewButtonContainer {
+  padding-left: 30px;
+}

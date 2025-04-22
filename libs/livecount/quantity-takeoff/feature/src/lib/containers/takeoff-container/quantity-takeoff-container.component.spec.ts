@@ -111,6 +111,7 @@ describe('TakeoffContainerComponent', () => {
 
     quantityTakeoffManagerFacade = MockService(QuantityTakeoffManagerFacade, {
       isDrawingSelected$: of(true),
+      show3DViewer$: of(true),
     });
     spyOnAllFunctions(quantityTakeoffManagerFacade);
 
@@ -529,22 +530,6 @@ describe('TakeoffContainerComponent', () => {
     expect(quantityTakeoffManagerFacade.clearDrawingSelection).toHaveBeenCalled();
   });
 
-  it('should toggle from 2D to 3D view', () => {
-    createComponent();
-    component.show3DViewer = false;
-    component.floatingButtonClicked();
-    expect(component.show3DViewer).toBeTrue();
-    expect(component.imageURL).toBe('assets/images/SegmentedSwitch_3D.svg');
-  });
-
-  it('should toggle from 3D to 2D view', () => {
-    createComponent();
-    component.show3DViewer = true;
-    component.floatingButtonClicked();
-    expect(component.show3DViewer).toBeFalse();
-    expect(component.imageURL).toBe('assets/images/SegmentedSwitch_2D.svg');
-  });
-
   describe('scaleChangeRequested$', () => {
     it('should call setScaleOnDrawing() method method from drawingsApi', () => {
       const scaleChangeRequestData = {
@@ -570,4 +555,17 @@ describe('TakeoffContainerComponent', () => {
       );
     });
   });
+
+  describe('show3DViewer$', () => {
+    it('should return false when show3DViewer is false', () => {
+      quantityTakeoffManagerFacade.show3DViewer$ = of(false);
+
+      createComponent();
+      fixture.detectChanges();
+
+      expect(component.show3DViewer).toBeFalsy();
+    });
+  });
+    
+
 });
