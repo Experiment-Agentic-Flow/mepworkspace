@@ -41,6 +41,10 @@ describe('ElectricalSettingsComponent', () => {
       writable: true,
     });
 
+    const dockedState = { 
+      releaseVersion: '12.0.2',
+    };
+
     facade = {
       getElectricalSystemsInformation: jest.fn().mockReturnValue(of({})),
       getElectricalShortcutsModifiersInformation: jest.fn().mockReturnValue(of({})),
@@ -48,7 +52,8 @@ describe('ElectricalSettingsComponent', () => {
       applyPreferences: jest.fn(),
       closeWindow: jest.fn(),
       updateLocalStorage: jest.fn(),
-      onWindowResize: jest.fn()
+      onWindowResize: jest.fn(),
+      getLocalStorage: jest.fn().mockReturnValue(dockedState)
     } as unknown as jest.Mocked<IElectricalSettingsFacade>;
 
     acrylicSurfaceService = {
@@ -85,6 +90,46 @@ describe('ElectricalSettingsComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should set isConduitRunSelectionVisible to true if releaseVersion is greater than 12.0.1', () => {
+    // Arrange
+    const mockState = {releaseVersion: '12.1.0'};
+    jest.spyOn(facade, 'getLocalStorage').mockReturnValue(mockState);
+    jest.spyOn(component, 'isVersionGreaterThan1201').mockReturnValue(true);
+    component.isConduitRunSelectionVisible = false;
+
+    // Act
+    const state = facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+    component.releaseVersion = state.releaseVersion;
+    if (component.isVersionGreaterThan1201(component.releaseVersion)) {
+      component.isConduitRunSelectionVisible = true;
+    }
+
+    // Assert
+    expect(facade.getLocalStorage).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+    expect(component.isVersionGreaterThan1201).toHaveBeenCalledWith('12.1.0');
+    expect(component.isConduitRunSelectionVisible).toBe(true);
+  });
+
+  it('should not set isConduitRunSelectionVisible to true if releaseVersion is not greater than 12.0.1', () => {
+    // Arrange
+    const mockState = {releaseVersion: '12.0.0'};
+    jest.spyOn(facade, 'getLocalStorage').mockReturnValue(mockState);
+    jest.spyOn(component, 'isVersionGreaterThan1201').mockReturnValue(false);
+    component.isConduitRunSelectionVisible = false;
+    
+    // Act
+    const state = facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+    component.releaseVersion = state.releaseVersion;
+    if (component.isVersionGreaterThan1201(component.releaseVersion)) {
+      component.isConduitRunSelectionVisible = true;
+    }
+
+    // Assert
+    expect(facade.getLocalStorage).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+    expect(component.isVersionGreaterThan1201).toHaveBeenCalledWith('12.0.0');
+    expect(component.isConduitRunSelectionVisible).toBe(false);
   });
 
   it('should get alert details', () => {

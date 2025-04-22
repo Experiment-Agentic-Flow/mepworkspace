@@ -20,7 +20,8 @@ export interface IElectricalSettingsFacade {
   ): Observable<ElectricalSettingsStatusResult>;
   applyPreferences(electricalSettingsChanges: ElectricalSettingsInformation): void;
   updateLocalStorage(key: string, value: any): void;
-  onWindowResize(height: number): void
+  onWindowResize(height: number): void;
+  getLocalStorage(key: string): any;
 }
 
 export const ELECTRICAL_SETTINGS_FACADE_TOKEN = new InjectionToken<IElectricalSettingsFacade>(

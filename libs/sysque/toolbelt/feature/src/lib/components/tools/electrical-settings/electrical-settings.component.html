@@ -93,6 +93,16 @@
             class="switch-sc"
           ></modus-switch>
         </div>
+        <div *ngIf="isConduitRunSelectionVisible" class="my-1 switch-elements">
+          <label>Conduit Run selection</label>
+          <modus-switch
+            (click)="onConduitRunSelectionClick()"
+            checked="{{ isConduitRunSelection }}"
+            label=""
+            size="medium"
+            class="switch-sc"
+          ></modus-switch>
+        </div>
 
         <div class="my-1 description-container">
           <div class="description-element">
