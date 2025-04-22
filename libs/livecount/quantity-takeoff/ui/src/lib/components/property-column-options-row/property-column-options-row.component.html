@@ -1,5 +1,5 @@
-<dx-list [ngClass]="{'dragging-enabled': enableDragging}" #list [dataSource]="dataSource" keyExpr="id">
-  <div class="row col-12 property-column-option-row">
+<dx-list [ngClass]="{'dragging-enabled': enableDragging}" #list [dataSource]="dataSource" keyExpr="id" pageLoadMode="scrollBottom">
+  <div class="row col-12 column-option-row">
     <dxo-item-dragging
       *ngIf="enableDragging"
       group="id"
@@ -13,13 +13,14 @@
     </dxo-item-dragging>
     <div *dxTemplate="let item of 'item'; let i = index" class="property-column-option-template">
       <label class="col-10 label-style">
-        <ng-container *ngFor="let properties of item.text.split(','); let j = index">
-          <span [ngClass]="{ output: j == 1, 'label-style': j != 1 }">
-            {{ properties }}
+          <span>
+            {{ item.name }}
           </span>
-        </ng-container>
+          <span *ngIf="item.setName" class="output">
+            {{ item.setName }}
+          </span>
       </label>
-      <div class="col-1 btn image-button" (click)="onRowButtonClick(item.text)">
+      <div class="col-1 btn image-button" (click)="onRowButtonClick(item.id)">
         <i class="modus-icons">{{ imageSrc }}</i>
       </div>
     </div>
