@@ -4,7 +4,7 @@
     "itemType": "Type d'élément",
     "origin": "Origine",
     "documentName": "Nom du document",
-    "count": "Compter"
+    "count": "Nombre"
   },
   "itemTypes": {
     "other": "Autre",
