@@ -11,7 +11,7 @@ import {
   takeoffManagerLoadedSuccess,
 } from '../+state/quantity-takeoff-manager/quantity-takeoff-manager.actions';
 import { QuantityTakeoffPartialState } from '../+state/quantity-takeoff.reducer';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { firstValueFrom, Observable } from 'rxjs';
 import { ItemType, QuantityTakeoffItem, RestoreTakeoffQuantity } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
@@ -120,5 +120,19 @@ export class QuantityTakeoffService {
       .subscribe((token) => (header = new HttpHeaders({ Authorization: `Bearer ${token}` })));
 
     return header;
+  }
+
+  getPsetDefinitions(connectIds: string[]) {
+    let params = new HttpParams();
+    
+    // Add each connectId as an indexed parameter (connectIds0, connectIds1, etc.)
+    connectIds.forEach((id, index) => {
+      params = params.append(`connectIds`, id);
+    });
+    
+    return this.httpClient.get<any>(
+      `${this.quantityTakeoffBaseURI}/connect3DModel/Properties`,
+      { params }
+    );
   }
 }

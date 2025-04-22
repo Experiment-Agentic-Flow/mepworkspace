@@ -202,7 +202,7 @@
     "karma-junit-reporter": "2.0.1",
     "karma-verbose-reporter": "0.0.6",
     "ng-busy": "11.0.0",
-    "ng-mocks": "14.10.1",
+    "ng-mocks": "14.13.4",
     "ngx-autosize": "1.8.4",
     "nx": "20.0.10",
     "popper.js": "1.15.0",
