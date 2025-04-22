@@ -129,7 +129,7 @@ describe('LayersFacade', () => {
       const mockStore = TestBed.inject(Store);
 
       jest.spyOn(mockStore, 'select').mockImplementation((selector: any) => {
-        if (selector === (layersQuery.getLayerTemplates as any)) {
+        if (selector === layersQuery.getLayerTemplates) {
           return of([]);
         }
         if (selector === layersQuery.getIsLayerTemplateSaveInProgress) {
@@ -171,7 +171,7 @@ describe('LayersFacade', () => {
       const mockStore = TestBed.inject(Store);
 
       jest.spyOn(mockStore, 'select').mockImplementation((selector: any) => {
-        if (selector === (layersQuery.getLayerTemplates as any)) {
+        if (selector === layersQuery.getLayerTemplates) {
           return of(null); // Emit null to trigger the || [] fallback
         }
         if (selector === layersQuery.getIsLayerTemplateSaveInProgress) {
@@ -225,7 +225,7 @@ describe('LayersFacade', () => {
       const mockStore = TestBed.inject(Store);
 
       jest.spyOn(mockStore, 'select').mockImplementation((selector: any) => {
-        if (selector === (layersQuery.getLayerTemplates as any)) {
+        if (selector === layersQuery.getLayerTemplates) {
           return of([]);
         }
         if (selector === layersQuery.getIsLayerTemplateSaveInProgress) {
