@@ -4,13 +4,14 @@
     <h4 class="page-title">Requisitions</h4>
   </div>
   <div class="requisition-tabs-container position-relative">
-    <div class="nav nav-tabs">
+    <!-- <div class="nav nav-tabs">
       <div class="nav-item cursor-pointer" *ngFor="let tab of tabs">
         <div class="nav-link" [class.active]="tab.id === activeTabId" (click)="onTabChange(tab.id)">
           {{ tab.label }}
         </div>
       </div>
-    </div>
+    </div> -->
+    <modus-tabs [tabs]="tabs" size="medium" (tabChange)="onTabChange($event)"></modus-tabs>
     <div class="tab-content">
       <ng-container *ngIf="!showSpinner && (requisitionItems$ | async)?.items?.length; else noData">
         <mep-card
@@ -88,7 +89,6 @@
           </ng-template>
         </mep-card>
       </ng-container>
-
       <ng-template #noData>
         <div class="no-data-text d-flex align-items-center flex-column">
           There is no Requisitions yet.
@@ -96,12 +96,12 @@
       </ng-template>
     </div>
   </div>
-  <ng-container
+  <!-- <ng-container
     *ngIf="(requisitionItems$ | async)?.items?.length && (requisitionItems$ | async)?.totalItems > (requisitionItems$ | async)?.items?.length">
     <modus-pagination [activePage]="paginationDetails?.pageNumber"
                       [maxPage]="(requisitionItems$ | async)?.totalPages"
                       min-page="1"
                       (pageChange)="onPageChange($event)"></modus-pagination>
 
-  </ng-container>
+  </ng-container> -->
 </div>
