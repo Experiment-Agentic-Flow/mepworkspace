@@ -17,6 +17,7 @@ export class SupportComponent implements OnInit {
   isGuestPopupVisible$: Observable<boolean>;
   isFileReplacePopupVisible$: Observable<boolean>;
   isReportFittingIssuesPopupVisible$: Observable<boolean>;
+  isRequestStatusPopupVisible$: Observable<boolean>;
 
   constructor(
     private router: Router,
@@ -30,6 +31,7 @@ export class SupportComponent implements OnInit {
     this.isGuestPopupVisible$ = this.popupControlService.showGuestPopup;
     this.isFileReplacePopupVisible$ = this.popupControlService.showFileReplacePopup;
     this.isReportFittingIssuesPopupVisible$ = this.popupControlService.showReportFittingIssuesPopup;
+    this.isRequestStatusPopupVisible$ = this.popupControlService.showRequestStatusPopup;
   }
 
   protected readonly defaultSearchPlaceholder = DEFAULT_SEARCH_PLACEHOLDER;
