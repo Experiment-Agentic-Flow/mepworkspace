@@ -67,8 +67,8 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
   @ViewChild('viewSelector', { static: true }) viewSelector: TemplateRef<any>;
   @ViewChild('viewMenus', { static: true }) viewMenus: TemplateRef<any>;
-  @ViewChild('columnOptions', { static: true }) columnOptionsTemplate: TemplateRef<any>;
-  @ViewChild('columnOptionsButton', { static: true }) columnOptionsButtonTemplate: TemplateRef<any>;
+  @ViewChild('manageProperties', { static: true }) managePropertiesTemplate: TemplateRef<any>;
+  @ViewChild('managePropertiesButton', { static: true }) managePropertiesButtonTemplate: TemplateRef<any>;
   gridOptions: MEPGridOptions;
   selectedRow: QuantityTakeoffItem;
   private selectedRows = new BehaviorSubject<QuantityTakeoffItem[]>([]);
@@ -328,8 +328,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       )
       .subscribe(() => {
         if (this.isManagePropertyChangesPending) {
-          this.handlePropertyColumnOptionChanges();
-          this.updateActiveAndInactiveList();
+          this.handleManagePropertiesChanges();
           this.viewInactiveColumnInfo.emit({
             inactiveColumnInfo: this.inactiveColumnsList ? this.inactiveColumnsList.map((col) => col.id) : [],
           });
@@ -426,7 +425,9 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     if (event.fullName.match(/columns\[\d+].filterValue/)) {
       this.isColumnFilterActive = event.value !== null;
     } else if (event.fullName.includes(ValidEditOperations.orderChange)) {
-      this.getDefaultActiveColumnsList();
+      //this logic is to handle the case when the user drags and drops the column to change the order of the columns
+      //Must reimplment based on new requirements
+      //this.getDefaultActiveColumnsList();
     }
   };
 
@@ -503,9 +504,9 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       },
       {
         ...defaultCustomHtmlToolbarItem,
-        id: 'columnOptions',
+        id: 'manageProperties',
         location: 'before',
-        htmlTemplateRef: this.columnOptionsButtonTemplate,
+        htmlTemplateRef: this.managePropertiesButtonTemplate,
         tooltipText: this.translocoService.translate(featureScopeName + '.managePropertiesColumnsTooltip'),
       },
       {
@@ -636,6 +637,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   }
 
   onApplyChanges(changes: { activeColumnList: PropertyInfo[] }) {
+    this.activeColumnsList = changes.activeColumnList;
     let currentVisibleColumns = this.getCurrentApplicableVisibleColumns().map((col) => {
       return col.name;
     });
@@ -652,7 +654,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     }
   }
 
-  private handlePropertyColumnOptionChanges() {
+  private handleManagePropertiesChanges() {
     let columnList = this.updatedActiveColumnsList.map((col) => col.id);
     let currentActiveColumns = this.getCurrentApplicableVisibleColumns().map((col) => {
       return col.name;

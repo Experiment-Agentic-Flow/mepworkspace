@@ -1,6 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
 import { PropertyInfo } from '@hcworkspace/livecount/models/model';
-import { TranslocoService } from '@ngneat/transloco'; // Ensure Transloco is imported
 
 @Component({
   selector: 'mep-manage-property-container',
@@ -20,9 +19,9 @@ export class ManagePropertyContainerComponent implements OnInit {
   reorderedColumn: string[] = [];
   fixedActiveColumnsList: PropertyInfo[] = [];
   draggableActiveColumnsList: PropertyInfo[] = [];
-  fixedColumns = ['Item Type', 'Item Description'];
+  fixedColumns = ['itemType', 'itemDescription'];
 
-  constructor(private translocoService: TranslocoService) {}
+  constructor() {}
 
   ngOnInit() {
     if (this.activeColumnsList.length > 0) {
@@ -38,7 +37,7 @@ export class ManagePropertyContainerComponent implements OnInit {
   }
 
   addColumnNameToActiveList(columnName: string) {
-    let columnIndex = this.inactiveColumnsList?.findIndex((col) => col.name === columnName);
+    let columnIndex = this.inactiveColumnsList?.findIndex((col) => col.id === columnName);
     let activeItem = this.inactiveColumnsList.splice(columnIndex, 1);
     this.activeColumnsList.push(activeItem[0]);
     this.addColumnsToFixedAndDraggableList(columnName);
@@ -47,7 +46,7 @@ export class ManagePropertyContainerComponent implements OnInit {
   addColumnNameToInactiveList(columnName: string) {
     if (this.activeColumnsList.length > 1) {
       this.removeColumnNameFromOtherActiveList(columnName);
-      let columnIndex = this.activeColumnsList?.findIndex((col) => col.name === columnName);
+      let columnIndex = this.activeColumnsList?.findIndex((col) => col.id === columnName);
       let inactiveItem = this.activeColumnsList.splice(columnIndex, 1);
       this.inactiveColumnsList.push(inactiveItem[0]);
     }
@@ -55,21 +54,21 @@ export class ManagePropertyContainerComponent implements OnInit {
 
   addColumnsToFixedAndDraggableList(columnName: string) {
     if (this.fixedColumns.includes(columnName)) {
-      this.fixedActiveColumnsList.push(this.activeColumnsList.find((col) => col.name === columnName));
+      this.fixedActiveColumnsList.push(this.activeColumnsList.find((col) => col.id === columnName));
     } else {
-      this.draggableActiveColumnsList.push(this.activeColumnsList.find((col) => col.name === columnName));
+      this.draggableActiveColumnsList.push(this.activeColumnsList.find((col) => col.id === columnName));
     }
   }
 
   removeColumnNameFromOtherActiveList(columnName: string) {
     if (this.fixedColumns.includes(columnName)) {
       this.fixedActiveColumnsList.splice(
-        this.fixedActiveColumnsList?.findIndex((col) => col.name === columnName),
+        this.fixedActiveColumnsList?.findIndex((col) => col.id === columnName),
         1
       );
     } else {
       this.draggableActiveColumnsList.splice(
-        this.draggableActiveColumnsList?.findIndex((col) => col.name === columnName),
+        this.draggableActiveColumnsList?.findIndex((col) => col.id === columnName),
         1
       );
     }
@@ -79,7 +78,6 @@ export class ManagePropertyContainerComponent implements OnInit {
     this.managePropertyApplyChanges.emit({
       activeColumnList: [...this.activeColumnsList],
     });
-    this.managePropertyPanelClosed.emit();
   }
 
   reorderedColumnDetails(details: { List: PropertyInfo[] }) {

@@ -91,4 +91,19 @@ describe('ManagePropertyRowComponent', () => {
 
     expect(reorderedColumnsSpy).not.toHaveBeenCalled();
   });
+
+  it('should emit hideColumn event when onHideCheckboxClick is called', () => {
+    const property = { id: 'property1', name: 'Property 1', isHidden: false };
+    const hideColumnSpy = jest.spyOn(component.hideColumn, 'emit');
+
+    component.onHideCheckboxClick(property);
+
+    expect(property.isHidden).toBe(true);
+    expect(hideColumnSpy).toHaveBeenCalledWith(property);
+
+    component.onHideCheckboxClick(property);
+
+    expect(property.isHidden).toBe(false);
+    expect(hideColumnSpy).toHaveBeenCalledWith(property);
+  });
 });
