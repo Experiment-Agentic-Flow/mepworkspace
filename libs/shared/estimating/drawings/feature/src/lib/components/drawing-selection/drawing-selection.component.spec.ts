@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { signal, Pipe, PipeTransform } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { By } from '@angular/platform-browser';
@@ -26,6 +26,23 @@ describe('DrawingSelectionComponent', () => {
     drawingsFacade = MockService(DrawingsFacade);
     drawingsFacade.allActiveDrawings$ = of([]);
 
+    @Pipe({
+      name: 'drawingFullName',
+      standalone: true
+    })
+    class MockDrawingFullNamePipe implements PipeTransform {
+      transform(drawing: Drawing): string {
+        if (!drawing) {
+          return '';
+        }
+        if (drawing.numberText) {
+          return `${drawing.numberText} - ${drawing.name}`;
+        } else {
+          return drawing.name;
+        }
+      }
+    }
+
     TestBed.configureTestingModule({
       imports: [
         FormsModule,
@@ -39,6 +56,7 @@ describe('DrawingSelectionComponent', () => {
         }),
         TranslocoLocaleModule,
         NgSelectModule,
+        MockDrawingFullNamePipe,
       ],
       declarations: [DrawingSelectionComponent],
       providers: [
@@ -112,6 +130,8 @@ describe('DrawingSelectionComponent', () => {
       const drawingElement = fixture.debugElement.query(By.css('#drawingName'));
       expect(drawingElement).toBeTruthy();
       expect(drawingElement.classes['italic-text']).toBeTruthy();
+      const drawingContent = drawingElement.nativeElement.textContent?.trim();
+      expect(drawingContent).toContain('drawingsFeature.graphicalTakeoff.multipleValues');
     }));
   });
 
