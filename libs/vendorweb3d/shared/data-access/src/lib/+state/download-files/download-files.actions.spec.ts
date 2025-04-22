@@ -26,7 +26,8 @@ describe('DownloadFilesActions Actions', () => {
 
   it('should create downloadFiles action with payload', () => {
     const params = [{ productId: 1, fileTypes: ['itm'] }];
-    const action = DownloadFilesActions.downloadFiles({ params });
+    const challenge = 'jbereuvuio388483u93u4t0innorbinrb';
+    const action = DownloadFilesActions.downloadFiles({ params, challenge });
     expect(action.type).toBe('[DownloadFiles] Download Files');
     expect(action.params).toEqual(params);
   });

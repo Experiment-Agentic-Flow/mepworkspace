@@ -7,23 +7,23 @@ import { TranslocoTestingModule } from '@ngneat/transloco';
 import { DxDropDownBoxComponent, DxTextBoxComponent } from 'devextreme-angular';
 import { MockComponent, MockService } from 'ng-mocks';
 import { of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 import { DrawingFolderOptionsComponent } from '../drawings-folder-options/drawings-folder-options.component';
 import { ConnectDrawingsDropdownFoldersComponent } from './connect-drawings-folders-dropdown.component';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 
 describe('ConnectDrawingsDropdownComponent', () => {
   let component: ConnectDrawingsDropdownFoldersComponent;
   let fixture: ComponentFixture<ConnectDrawingsDropdownFoldersComponent>;
-  let stateService: StateService;
+  let projectsApi: ProjectsApi;
   let drawingsFacade: DrawingsFacade;
 
   beforeEach(async () => {
     drawingsFacade = MockService(DrawingsFacade);
     spyOnAllFunctions(drawingsFacade);
-    stateService = MockService(StateService, {
+    projectsApi = MockService(ProjectsApi, {
       getFilesAndFolders: () => {},
     });
-    spyOnAllFunctions(stateService);
+    spyOnAllFunctions(projectsApi);
 
     jest.spyOn(console, 'log');
 
@@ -52,7 +52,7 @@ describe('ConnectDrawingsDropdownComponent', () => {
       ],
       providers: [
         { provide: DrawingsFacade, useValue: drawingsFacade },
-        { provide: StateService, useValue: stateService },
+        { provide: ProjectsApi, useValue: projectsApi },
       ],
     }).compileComponents();
   });
@@ -67,7 +67,7 @@ describe('ConnectDrawingsDropdownComponent', () => {
     it('should start fetching files and folders from server', () => {
       createComponent();
 
-      expect(stateService.getFilesAndFolders).toHaveBeenCalled();
+      expect(projectsApi.getFilesAndFolders).toHaveBeenCalled();
     });
   });
 

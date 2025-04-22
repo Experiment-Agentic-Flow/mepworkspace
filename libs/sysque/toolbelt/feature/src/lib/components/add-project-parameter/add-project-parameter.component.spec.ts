@@ -13,9 +13,9 @@ import { ProjectDataParamInfo } from '../../models/add-project-data-params-info'
 import { ProjectParameterInfo } from '../../models/add-project-parameter-info';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { DxButtonModule, DxListModule, DxRadioGroupModule, DxSelectBoxModule } from 'devextreme-angular';
-import { MockModule } from 'ng-mocks';
-import { AlertModule } from '../../../../../../shared/ui/src/lib/components/alert';
+import { DxButtonComponent, DxListComponent, DxRadioGroupComponent, DxSelectBoxComponent } from 'devextreme-angular';
+import { MockComponent } from 'ng-mocks';
+import { AlertComponent } from '../../../../../../shared/ui/src/lib/components/alert';
 import { AlertStatus } from '../../../../../../shared/ui/src/lib/components/alert/alert-types';
 
 describe('AddProjectParameterComponent', () => {
@@ -100,14 +100,16 @@ describe('AddProjectParameterComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [AddProjectParameterComponent],
+      declarations: [
+        AddProjectParameterComponent,
+        MockComponent(DxRadioGroupComponent),
+        MockComponent(DxSelectBoxComponent),
+        MockComponent(DxListComponent),
+        MockComponent(DxButtonComponent),
+        MockComponent(AlertComponent)
+      ],
       imports: [
-        CommonModule,
-        MockModule(DxRadioGroupModule),
-        MockModule(DxSelectBoxModule),
-        MockModule(DxListModule),
-        MockModule(DxButtonModule),
-        MockModule(AlertModule),
+        CommonModule
       ],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
       providers: [{ provide: PROJECT_DATA_FACADE_TOKEN, useValue: mockFacade }],

@@ -2,19 +2,17 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MapQuantitiesComponent } from './map-quantities.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import {
-  DxPopupModule,
   DxScrollViewComponent,
-  DxScrollViewModule,
   DxTagBoxComponent,
-  DxTagBoxModule,
-  DxTemplateModule,
+  DxPopupComponent,
+  DxTemplateDirective
 } from 'devextreme-angular';
 import { provideMockStore } from '@ngrx/store/testing';
 import { AddTakeoffQuantityComponent } from './add-takeoff-quantity/add-takeoff-quantity.component';
-import { MockComponent } from 'ng-mocks';
+import { MockComponent, MockDirective } from 'ng-mocks';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
-import { PropertyInfo, SelectedQuantityFieldMapping, QuantityMappingDetail } from '@hcworkspace/livecount/models/model';
+import { PropertyInfo, SelectedQuantityFieldMapping, PropertyType } from '@hcworkspace/livecount/models/model';
 import { AddModelDialogService, getQuantityFields } from '../../../services/add-model-dialog.service';
 import { featureScopeName } from '../../../transloco.scope';
 import { MappingQuantities } from '../../../assets/default-data/mapping-quantities';
@@ -37,6 +35,8 @@ describe(MapQuantitiesComponent.name, () => {
         AddTakeoffQuantityComponent,
         MockComponent(DxTagBoxComponent),
         MockComponent(DxScrollViewComponent),
+        MockComponent(DxPopupComponent),
+        MockDirective(DxTemplateDirective),
       ],
       imports: [
         TranslocoTestingModule.forRoot({
@@ -46,10 +46,6 @@ describe(MapQuantitiesComponent.name, () => {
             defaultLang: 'en',
           },
         }),
-        DxPopupModule,
-        DxTagBoxModule,
-        DxScrollViewModule,
-        DxTemplateModule,
       ],
       providers: [provideMockStore(), { provide: AddModelDialogService, useValue: addModelDialogServiceMock }],
       schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -87,18 +83,18 @@ describe(MapQuantitiesComponent.name, () => {
     it('should subscribe to selectedModelProperties$ on ngOnInit', () => {
       createComponent();
       const selectedModelProperties: PropertyInfo[] = [
-        { id: 'Length,Other', name: 'Length', setName: 'Other', type: 'number' },
-        { id: 'Width,Other', name: 'Width', setName: 'Other', type: 'number' },
-        { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: 'string' },
+        { id: 'Length,Other', name: 'Length', setName: 'Other', type: PropertyType.IntValue },
+        { id: 'Width,Other', name: 'Width', setName: 'Other', type: PropertyType.IntValue },
+        { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: PropertyType.StringValue },
       ];
       (addModelDialogService.selectedModelProperties$ as BehaviorSubject<PropertyInfo[]>).next(selectedModelProperties);
   
-      component.excludedTypes = ['string'];
+      component.excludedTypes = [PropertyType.StringValue];
       component.ngOnInit();
   
       expect(component.quantityProperties).toEqual([
-        { id: 'Length,Other', name: 'Length', setName: 'Other', type: 'number' },
-        { id: 'Width,Other', name: 'Width', setName: 'Other', type: 'number' },
+        { id: 'Length,Other', name: 'Length', setName: 'Other', type: PropertyType.IntValue },
+        { id: 'Width,Other', name: 'Width', setName: 'Other', type: PropertyType.IntValue },
       ]);
     });
 

@@ -101,6 +101,7 @@ const determinePriceLaborDetail = (
       laborHours = accubidData.accubidLabor as number;
       laborValues[LaborUnits.TrimbleLabor] = laborHours;
       laborQuantity = accubidData.uomQuantity as number;
+      updateLabor2And3WithFixedFactors(laborValues);
     }
 
     // MCAA Labor
@@ -111,6 +112,7 @@ const determinePriceLaborDetail = (
       laborQuantity = mcaaLabor.uomQuantity;
       laborValues[LaborUnits.MCAALabor] = laborHours;
       laborValues[LaborUnits.TrimbleLabor] = laborHours * 0.75;
+      updateLabor2And3WithFixedFactors(laborValues);
     }
 
     // NECA Labor
@@ -222,3 +224,11 @@ export const discoveryItemMapper = {
   revertComponentSize,
   laborHoursFromLaborValue,
 };
+
+function updateLabor2And3WithFixedFactors(laborValues: LaborValues) {
+  if (laborValues[LaborUnits.TrimbleLabor]) {
+    laborValues[LaborUnits.Labor2] = laborValues[LaborUnits.TrimbleLabor] * 1.25;
+    laborValues[LaborUnits.Labor3] = laborValues[LaborUnits.TrimbleLabor] * 1.5;
+  }
+}
+

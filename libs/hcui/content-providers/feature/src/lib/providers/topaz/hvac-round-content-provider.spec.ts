@@ -10,8 +10,8 @@ import {
   DiscoverySearchService,
 } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
-import { StateService } from '../../application-services/state.service';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('HvacRoundContentProvider', () => {
   let translationLoaded: boolean;
@@ -43,7 +43,7 @@ describe('HvacRoundContentProvider', () => {
       },
     });
 
-    const stateServiceStub = MockService(StateService, {
+    const estimatesApiStub = MockService(EstimatesApi, {
       laborUnits$: of(LaborUnits.TrimbleLabor),
     });
 
@@ -69,7 +69,7 @@ describe('HvacRoundContentProvider', () => {
           },
           multi: true,
         },
-        { provide: StateService, useFactory: () => stateServiceStub },
+        { provide: EstimatesApi, useFactory: () => estimatesApiStub },
       ],
     });
   });

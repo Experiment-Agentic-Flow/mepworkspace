@@ -56,9 +56,8 @@ describe('AlertSetupComponent', () => {
         { provide: AlertsService, useClass: MockAlertsService}
       ],
       imports: [
-        ReactiveFormsModule,
-        BsDatepickerModule.forRoot(),
-        NgSelectModule
+        ReactiveFormsModule
+        //NgSelectModule
       ]
     })
     .compileComponents();

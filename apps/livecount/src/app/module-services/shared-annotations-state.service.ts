@@ -12,6 +12,7 @@ import { DrawingsFacade, DrawingsService } from '@hcworkspace/shared/estimating/
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
+import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
 import { CanvasSettings } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
@@ -20,8 +21,6 @@ import { map } from 'rxjs/operators';
 import { NOTIFICATION_COMMANDS } from '../+state/notifications/models/notification-commands';
 import { ReceivedNotificationMessage } from '../+state/notifications/models/notification-message';
 import { NotificationsHandler } from '../+state/notifications/notifications.handler';
-import { environment } from '../../environments/environment';
-import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 
 @Injectable({ providedIn: 'root' })
 export class SharedAnnotationStateService extends StateService {
@@ -37,7 +36,6 @@ export class SharedAnnotationStateService extends StateService {
   addCanvasCommand$: Observable<any>;
   currentDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
   featureFlagData$: Observable<FeatureToggleData>;
-  enableAddersElevation$: Observable<boolean>;
   canvasSettings$: Observable<CanvasSettings>;
   canvasSettings: Signal<CanvasSettings>;
   isMetric$: Observable<boolean>;
@@ -61,7 +59,7 @@ export class SharedAnnotationStateService extends StateService {
     private mepAuthenticationFacade: MepAuthenticateFacade,
     private notificationsHandler: NotificationsHandler,
     private scalesFacade: ScalesFacade,
-    private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService,
+    private sharedGraphicalTakeoffSettingsFacade: SharedGraphicalTakeoffSettingsFacade,
     private viewsFacade: ViewsFacade
   ) {
     super();
@@ -86,14 +84,10 @@ export class SharedAnnotationStateService extends StateService {
     this.activeDrawingScale$ = this.drawingsFacade.activeDrawingScale$;
     this.currentAdderOrElevationValue$ = this.annotationsFacade.currentAdderOrElevationValue$;
 
-    const environmentFeatures = environment.features;
-    this.enableAddersElevation$ = this.featureFlagsApi.featureFlagData$.pipe(
-      map((data) => data.TruEst_LC_AddersElevation || environmentFeatures.addersElevation)
-    );
     this.featureShowSourceName$ = this.featureFlagsApi.featureFlagData$.pipe(
       map((data) => data.TruEst_DEV_ShowSourceName)
     );
-    this.canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
+    this.canvasSettings$ = this.sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$.pipe(
       map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
     );
     this.canvasSettings = toSignal(this.canvasSettings$);

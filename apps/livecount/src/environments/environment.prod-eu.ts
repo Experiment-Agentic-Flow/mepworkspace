@@ -34,14 +34,7 @@ export const environment: IEnvironment = {
   myTrimbleURI: 'https://my.trimble.com',
   lmpURI: 'https://meplicensing.trimble.com',
   features: {
-    addersElevation: true,
     settings: true,
-    layerTemplates: false,
-    automateTakeoffTool: false,
-    areaTool: true,
-    mergeSplit: true,
-    multiPageRuns: true,
-    debugTools: false,
     subJobs: true,
     craftTableAssemblyTakeoff: false,
     showBreadcrumbs: false,
@@ -61,4 +54,5 @@ export const environment: IEnvironment = {
   extendedProjectsURI: 'https://euservices.trimbleplatform.ninja/extendedprojects/project',
   trimbleConnectEnvironment: 'prod',
   psetsURI: 'https://pset-api.eu-west-1.connect.trimble.com/v1/',
+  mantaEmailServiceURI: 'https://services.trimbleplatform.com/emails',
 };

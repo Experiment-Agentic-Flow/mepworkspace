@@ -3,6 +3,7 @@ using hcui_e2e.Helpers.Takeoff.favoritesHelper;
 using hcui_e2e.Pages.FavoritesLists;
 using hcui_e2e.Pages.ItemLibrary;
 using hcui_e2e.TestData;
+using MEP.automation.core.Helpers;
 using MEP.automation.core.Pages;
 using Newtonsoft.Json;
 using System;
@@ -25,6 +26,7 @@ namespace hcui_e2e.Steps.NewFavoritesLists
     private FavoritesHelper _favoritesHelper;
     private FavoritesListsPage _newFavoritesPage;
     private Spinners _spinner;
+    private WaitHelper _waitHelper;
     private static List<FavoritesDataModel> favoritesData = JsonConvert.DeserializeObject<List<FavoritesDataModel>>(File.ReadAllText(@"TestData/FavoritesLists/FavoritesLists.json"));
     private string editedFavoriteListName = favoritesData[4].FavoriteListName + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
     private string firstFavoriteListName = favoritesData[0].FavoriteListName + "_" + DateTime.Now.ToString("yyyyMMddHHmm");
@@ -33,7 +35,7 @@ namespace hcui_e2e.Steps.NewFavoritesLists
     public FavoritesListsSteps(
       CommonHelper commonHelper, ItemLibraryPage itemLibraryPage,
       FavoritesListsPage newFavoritesPage, FavoritesHelper favoritesHelper,
-      Spinners spinner
+      Spinners spinner, WaitHelper waitHelper
       )
     {
       _commonHelper = commonHelper;
@@ -41,11 +43,13 @@ namespace hcui_e2e.Steps.NewFavoritesLists
       _favoritesHelper = favoritesHelper;
       _newFavoritesPage = newFavoritesPage;
       _spinner = spinner;
+      _waitHelper = waitHelper;
     }
 
     [Given(@"selects the menu from (.*)")]
     public void GivenSelectsTheMenuFromMyContent(string menu)
     {
+      _waitHelper.PowerNap("large");
       _commonHelper.SelectMenuFromMyContent(menu);
     }
 
@@ -88,10 +92,10 @@ namespace hcui_e2e.Steps.NewFavoritesLists
     [Then(@"the list is moved")]
     public void ThenTheListIsMoved()
     {
-      Assert.True(_favoritesHelper.CheckFavoritesListCreated(secondFavoriteListName));
+      Assert.True(_favoritesHelper.CheckFavoritesListCreated(firstFavoriteListName));
       _newFavoritesPage.ClickOnChevron();
       _spinner.WaitForTinyBlueSpinnerToBeInvisible();
-      Assert.True(_favoritesHelper.CheckFavoritesListCreated(firstFavoriteListName, true));
+      Assert.True(_favoritesHelper.CheckFavoritesListCreated(secondFavoriteListName, true));
     }
 
     [Then(@"the list is updated")]

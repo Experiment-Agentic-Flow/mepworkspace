@@ -50,14 +50,7 @@ export const environment: IEnvironment = {
     return 'https://lmp-stg.mepdevelopment.com';
   },
   features: {
-    addersElevation: true,
     settings: true,
-    layerTemplates: false,
-    automateTakeoffTool: false,
-    areaTool: true,
-    mergeSplit: true,
-    multiPageRuns: true,
-    debugTools: false,
     subJobs: true,
     craftTableAssemblyTakeoff: false,
     showBreadcrumbs: false,
@@ -74,4 +67,8 @@ export const environment: IEnvironment = {
   viewsURI: 'https://dev-services.trimbleplatform.ninja/drawings/view',
   trimbleConnectEnvironment: 'stage',
   psetsURI: 'https://pset-api.us-east-1.stage.connect.trimble.com/v1/',
+  get mantaEmailServiceURI() {
+    //return 'https://localhost:50015/emails';
+    return 'https://dev-services.trimbleplatform.ninja/emails';
+  },
 };

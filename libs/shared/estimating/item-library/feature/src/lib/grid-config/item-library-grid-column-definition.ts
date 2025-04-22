@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Signal } from '@angular/core';
 import { TimeFormattedTooltipCellTemplateComponent } from '@hcworkspace/shared/estimating/user-interface/directives';
 import {
   MEPColumnOptions,
@@ -8,10 +8,19 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { featureScopeName } from '../transloco.scope';
+import { FeatureFlags } from '../../../../item-library-flags';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable()
 export class ItemLibraryGridColumnDefinition {
-  constructor(private translocoService: TranslocoService) { }
+  private readonly featureUserDefinedOrder: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_DEV_UserDefinedOrder
+  );
+
+  constructor(
+    private translocoService: TranslocoService,
+    private featureFlagsApi: FeatureFlagsApi
+  ) { }
 
   getNAColumns(): MEPColumnOptions[] {
     return [
@@ -69,8 +78,8 @@ export class ItemLibraryGridColumnDefinition {
       allowEditing: true,
       caption: this.translocoService.translate(`${featureScopeName}.columns.description.caption`),
       dataField: 'description',
-      sortIndex: 0,
-      sortOrder: 'asc',
+      sortIndex: this.featureUserDefinedOrder() ? undefined : 0,
+      sortOrder: this.featureUserDefinedOrder() ? undefined : 'asc',
       validationRules: [
         createRequiredRule({
           message: this.translocoService.translate(`${featureScopeName}.columns.description.requiredError`),
@@ -347,7 +356,7 @@ export class ItemLibraryGridColumnDefinition {
       dataField: 'itemProps.laborQuantity',
       dataType: 'number',
       editorOptions: { step: 0, showClearButton: false, min: 1 },
-      allowHiding: false
+      allowHiding: false,
     });
   }
 

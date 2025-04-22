@@ -5,8 +5,8 @@ import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/
 import { TOPAZ_COMPONENT_PROVIDER_KEY } from '@hcworkspace/shared/estimating/content-provider/topaz-component/model';
 import { map, withLatestFrom } from 'rxjs/operators';
 import { ComponentPropertyMapper } from '../../utils/component-property-mapper';
-import { StateService } from '../../application-services/state.service';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Injectable({ providedIn: 'root' })
 export class TopazComponentContentProvider implements ContentProvider {
@@ -17,14 +17,14 @@ export class TopazComponentContentProvider implements ContentProvider {
   constructor(
     private discoverySearchService: DiscoverySearchService,
     private componentPropertyMapper: ComponentPropertyMapper,
-    private stateService: StateService
+    private estimatesApi: EstimatesApi
   ) {
-    this.stateService.laborUnits$.subscribe((laborUnits) => (this.laborUnits = laborUnits));
+    this.estimatesApi.laborUnits$.subscribe((laborUnits) => (this.laborUnits = laborUnits));
   }
 
   getContentDetails(itemId: string) {
     return this.discoverySearchService.getItemDetails(itemId).pipe(
-      withLatestFrom(this.stateService.laborUnits$),
+      withLatestFrom(this.estimatesApi.laborUnits$),
       map(([response, laborUnits]) => {
         const discoveryItem = discoveryItemMapper.mapToDiscoveryItem(response, laborUnits);
 

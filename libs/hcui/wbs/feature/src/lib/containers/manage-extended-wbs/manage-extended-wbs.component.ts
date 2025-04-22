@@ -309,10 +309,10 @@ export class ManageExtendedWbsComponent implements OnInit, OnDestroy, OnChanges 
     const nodeName: string = <string>options.value;
     const treeId = options.data.treeId;
 
-    const nodeNameTrimed = nodeName.replace(/\s{2,}/g, ' ').trim();
+    const nodeNameTrimed = nodeName.replace(/\s{2,}/g, ' ').trim().toLowerCase();
     const activeNodes = this.customerWbsNodes.filter((node) => node.treeId === treeId);
 
-    const existingNode = activeNodes.find((node) => node.nodeName === nodeNameTrimed);
+    const existingNode = activeNodes.find((node) => node.nodeName.toLowerCase() === nodeNameTrimed);
 
     if (existingNode) {
       return false;

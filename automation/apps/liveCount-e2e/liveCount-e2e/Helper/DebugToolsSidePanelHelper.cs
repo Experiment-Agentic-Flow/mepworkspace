@@ -76,7 +76,7 @@ namespace liveCount_e2e.Helper
       _debugToolsSidePanelPage.ClickDebugToolsButton();
       _debugToolsSidePanelPage.ClearTakeoffIdField();
       _debugToolsSidePanelPage.SendKeysTakeoffIdField(takeoffId);
-      _debugToolsSidePanelPage.ClickTakeoffModeDropdown(5);
+      _debugToolsSidePanelPage.ClickTakeoffModeDropdown();
       _debugToolsSidePanelPage.ClickSpecificRecordTakeoffModeCombobox(takeoffMode);
       _debugToolsSidePanelPage.ClickAddTakeoffButton();
       _debugToolsSidePanelPage.ClickDebugToolsButton();
