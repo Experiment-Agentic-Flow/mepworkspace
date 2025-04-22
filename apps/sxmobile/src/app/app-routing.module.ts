@@ -185,6 +185,9 @@ const routes: Routes = [
     children: [...requisitionsRoutes],
     canActivate: [canActivateWithValidAuthentication],
     pathMatch: 'full',
+    data: {
+      navigationBar: true
+    }
   },
 ];
 

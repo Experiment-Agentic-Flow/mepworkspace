@@ -22,6 +22,10 @@ export class NavigationBarComponent {
     return this.router.url === `/projects/${this.selectedProjectId}`;
   }
 
+  get isRequisitionsRoute():boolean {
+    return this.router.url === '/requisitions';
+  }
+
   constructor(
     private router: Router,
     private quickListFacade: SxmobileQuickListFacade,
