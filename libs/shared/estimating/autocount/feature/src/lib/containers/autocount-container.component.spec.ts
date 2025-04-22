@@ -691,6 +691,7 @@ describe('AutoCountContainerComponent', () => {
 
       createComponent();
       selectedDrawing.set({ pngPath: 'updated-test-path' } as Drawing);
+      fixture.detectChanges();
 
       tick();
       expect(autocountFacade.loadSearchResults).toHaveBeenCalledTimes(2);
