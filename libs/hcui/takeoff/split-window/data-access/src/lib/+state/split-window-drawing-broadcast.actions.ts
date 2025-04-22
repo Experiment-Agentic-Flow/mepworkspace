@@ -105,7 +105,17 @@ export const broadcastUpdateLineItemByChangingAnnotationGroup = createAction(
   }) => ({ payload })
 );
 
-export const broadcastUpdateLineItemByChangingAnnotationGroupSuccess = createAction(
+export const broadcastUpdateAnnotationGroupSuccess = createAction(
+  '[Split Window Drawing Broadcast] Update Annotation Group Success',
+  (payload: { annotationGroup: AnnotationGroup }) => ({ payload })
+);
+
+export const broadcastUpdateTakeoffSuccess = createAction(
+  '[Split Window Drawing Broadcast] Update Takeoff Success',
+  (payload: AnnotationGroupSaveObject[]) => ({ payload })
+);
+
+export const broadcastDeleteLineItemsByAnnotationsSuccess = createAction(
   '[Split Window Drawing Broadcast] Update Line Item Annotation Group Success'
 );
 
@@ -201,7 +211,7 @@ export const SplitWindowBroadcastActions = {
   broadcastCountCleared,
   broadcastLengthCleared,
   broadcastUpdateLineItemByChangingAnnotationGroup,
-  broadcastUpdateLineItemByChangingAnnotationGroupSuccess,
+  broadcastDeleteLineItemsByAnnotationsSuccess,
   broadcastUpdateLineItemByChangingAnnotationGroupFailure,
   broadcastCancelLinkAnnotation,
   broadcastToggleTakeoffOnDrawingCompare,
@@ -218,4 +228,6 @@ export const SplitWindowBroadcastActions = {
   broadcastDeleteTakeoffSuccess,
   broadcastDeleteAnnotationGroupsByItemIdsFromTypicalSuccess,
   broadcastUpdateTakeoffByScaleChange,
+  broadcastUpdateAnnotationGroupSuccess,
+  broadcastUpdateTakeoffSuccess,
 };
