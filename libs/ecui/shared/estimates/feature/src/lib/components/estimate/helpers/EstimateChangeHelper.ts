@@ -25,7 +25,7 @@ import { EstimateItem } from '../../../data/EstimateItem';
 import { Estimate } from '../../../data/Estimate';
 import { TotalsPageItem } from '../../../data/totalspageitem';
 import { WbsItem } from '../../../data/WbsItem';
-import { Pass, PassValue } from '@hcworkspace/ecui/shared/estimates/model';
+import { Pass, PassValue } from '../../../data/pass';
 import { ConversionUnitKey, CostItem } from '../../../data/CostItem';
 import {
   ChangeHistoryRow,

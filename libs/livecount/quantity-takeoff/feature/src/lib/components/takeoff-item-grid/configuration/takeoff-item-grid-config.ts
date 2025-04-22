@@ -58,6 +58,7 @@ export class TakeoffItemGridConfig {
       this.takeoffItemGridColumnDefinition.itemType.name,
       this.takeoffItemGridColumnDefinition.origin.name,
       this.takeoffItemGridColumnDefinition.documentName.name,
+      this.takeoffItemGridColumnDefinition.count.name,
     ];
   }
 
@@ -82,6 +83,7 @@ export class TakeoffItemGridConfig {
       this.takeoffItemGridColumnDefinition.itemType,
       this.takeoffItemGridColumnDefinition.origin,
       this.takeoffItemGridColumnDefinition.documentName,
+      this.takeoffItemGridColumnDefinition.count
     ];
   }
 

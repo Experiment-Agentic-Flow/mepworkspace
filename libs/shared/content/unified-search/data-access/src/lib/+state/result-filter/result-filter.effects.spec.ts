@@ -55,45 +55,53 @@ describe('Result Filter Effects', () => {
   });
 
   describe('loadResultFilters$', () => {
-    it('should emit an event when load result filters got success', () => {
-      const searchFacade = TestBed.inject(SearchFacade);
-      searchFacade.searchTerm$ = of('steel');
-      const searchFilterFacade = TestBed.inject(SearchFilterFacade);
-      searchFilterFacade.selectedFilterCategories$ = of([
-        { filterKey: 'productClass', filterValue: 'product-class-1' } as SearchFilterCategory,
-      ]);
-      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
-      const provider = {
-        id: 'provider-1',
-        key: 'provider-1',
-        name: 'provider-1',
-        searchAdapter: {
-          loadResultFilters(searchText: string, categoryFilters: SearchFilterCategory[]) {},
-        } as ContentSearchAdapter,
-      };
-      const resultFilters = [{ filterTitle: 'Item Type', filterItems: ['cable'] }] as Array<ResultFilterCategory>;
-      jest
-        .spyOn(provider.searchAdapter, 'loadResultFilters')
-        .mockImplementation((searchText: string, categoryFilters: SearchFilterCategory[]) => {
-          if (
-            searchText === 'steel' &&
-            categoryFilters[0].filterKey === 'productClass' &&
-            categoryFilters[0].filterValue === 'product-class-1'
-          ) {
-            return of(resultFilters);
-          }
+    [
+      ResultFilterActions.loadResultFilters(),
+      SearchActions.loadSearchResultsSuccess(<any>{}),
+      SearchActions.loadPagedSearchResultsSuccess(<any>{}),
+    ].forEach(actionType => {
+      it(`should emit an event when the action ${actionType.type} emits`, () => {
+        const searchFacade = TestBed.inject(SearchFacade);
+        searchFacade.searchTerm$ = of('steel');
+        const searchFilterFacade = TestBed.inject(SearchFilterFacade);
+        searchFilterFacade.selectedFilterCategories$ = of([
+          { filterKey: 'productClass', filterValue: 'product-class-1' } as SearchFilterCategory,
+        ]);
+        const searchProviderFacade = TestBed.inject(SearchProviderFacade);
+        const provider = {
+          id: 'provider-1',
+          key: 'provider-1',
+          name: 'provider-1',
+          searchAdapter: {
+            loadResultFilters(searchText: string, categoryFilters: SearchFilterCategory[]) {},
+          } as ContentSearchAdapter,
+        };
+        const resultFilters = [{ filterTitle: 'Item Type', filterItems: ['cable'] }] as Array<ResultFilterCategory>;
+        jest
+          .spyOn(provider.searchAdapter, 'loadResultFilters')
+          .mockImplementation((searchText: string, categoryFilters: SearchFilterCategory[]) => {
+            if (
+              searchText === 'steel' &&
+              categoryFilters[0].filterKey === 'productClass' &&
+              categoryFilters[0].filterValue === 'product-class-1'
+            ) {
+              return of(resultFilters);
+            }
+          });
+
+        searchProviderFacade.selectedSearchProvider$ = of(provider);
+        const emits = [];
+        const subject = TestBed.inject(ResultFilterEffects);
+        subject.loadResultFilters$.subscribe((result) => emits.push(result));
+
+        // Create and dispatch the action
+        const action = actionType;
+        actions$.next(action);
+
+        expect(emits[0]).toEqual({
+          scopeKey,
+          ...ResultFilterActions.loadResultFiltersSuccess({ filterCategories: resultFilters }),
         });
-
-      searchProviderFacade.selectedSearchProvider$ = of(provider);
-      const emits = [];
-      const subject = TestBed.inject(ResultFilterEffects);
-      subject.loadResultFilters$.subscribe((result) => emits.push(result));
-
-      actions$.next(ResultFilterActions.loadResultFilters());
-
-      expect(emits[0]).toEqual({
-        scopeKey,
-        ...ResultFilterActions.loadResultFiltersSuccess({ filterCategories: resultFilters }),
       });
     });
 
