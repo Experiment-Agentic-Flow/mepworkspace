@@ -42,7 +42,7 @@ export class ColumnFactory {
       }),
       createColumnOptions({
         dataField: 'manufacturerName',
-        customFilterKey: 'manufacturerName', //Required for custom filtering
+        customFilterKey: 'manufacturerName', //Required for custom filtering, this is the filterkey returned from topaz and can be different to the datafield name
         allowFiltering: this.newTopazResultsFilterEnabled(),
       }),
       createColumnOptions({
