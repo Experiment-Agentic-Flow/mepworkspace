@@ -1,0 +1,10 @@
+<mep-base-popup [visible]="true" [popupConfig]="popupConfig" (closePopup)="closePopup()">
+  <div popup-title>
+    <mep-request-status-popup-title (closePopup)="closePopup()"></mep-request-status-popup-title>
+  </div>
+
+  <div class="popup-content" popup-body>
+
+    <mep-request-status-popup-grid></mep-request-status-popup-grid>
+  </div>
+</mep-base-popup>

@@ -13,6 +13,7 @@ import {
   DxLoadIndicatorModule,
   DxTextBoxModule,
   DxTooltipModule,
+  DxDateRangeBoxModule,
 } from 'devextreme-angular';
 import { ProductPopupComponent } from './components/product-popup/product-popup.component';
 import { DxiColumnModule, DxoSelectionModule } from 'devextreme-angular/ui/nested';
@@ -69,6 +70,9 @@ import { AltchaStatusComponent } from './components/altcha-status/altcha-status.
 import { ReportFittingIssuesPopupComponent } from './components/report-fitting-issues-popup/report-fitting-issues-popup.component';
 import { ReportFittingIssuesPopupTitleComponent } from './components/report-fitting-issues-popup/report-fitting-issues-popup-title/report-fitting-issues-popup-title.component';
 import { ReportFittingIssuesPopupFormComponent } from './components/report-fitting-issues-popup/report-fitting-issues-popup-form/report-fitting-issues-popup-form.component';
+import { RequestStatusPopupComponent } from './components/request-status-popup/request-status-popup.component';
+import { RequestStatusPopupTitleComponent } from './components/request-status-popup/request-status-popup-title/request-status-popup-title.component';
+import { RequestStatusPopupGridComponent } from './components/request-status-popup/request-status-popup-grid/request-status-popup-grid.component';
 
 @NgModule({
   imports: [
@@ -91,6 +95,7 @@ import { ReportFittingIssuesPopupFormComponent } from './components/report-fitti
     SharedUserInterfaceMepSpinnerModule,
     SplitCamelCasePipe,
     DxTooltipModule,
+    DxDateRangeBoxModule,
   ],
   declarations: [
     ProductTileComponent,
@@ -132,7 +137,10 @@ import { ReportFittingIssuesPopupFormComponent } from './components/report-fitti
     AltchaStatusComponent,
     ReportFittingIssuesPopupComponent,
     ReportFittingIssuesPopupFormComponent,
-    ReportFittingIssuesPopupTitleComponent
+    ReportFittingIssuesPopupTitleComponent,
+    RequestStatusPopupComponent,
+    RequestStatusPopupTitleComponent,
+    RequestStatusPopupGridComponent
   ],
   exports: [
     ProductTileComponent,
@@ -157,7 +165,10 @@ import { ReportFittingIssuesPopupFormComponent } from './components/report-fitti
     AltchaStatusComponent,
     ReportFittingIssuesPopupComponent,
     ReportFittingIssuesPopupFormComponent,
-    ReportFittingIssuesPopupTitleComponent
+    ReportFittingIssuesPopupTitleComponent,
+    RequestStatusPopupComponent,
+    RequestStatusPopupTitleComponent,
+    RequestStatusPopupGridComponent
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

@@ -1,0 +1,33 @@
+@import 'trimbleThemes/theme.scss';
+@import 'ferguson-colors.scss';
+
+.grid-container ::ng-deep {
+  .grid-table {
+    padding: 16px;
+    overflow-y: auto;
+
+    .dx-scrollable-wrapper {
+      min-height: 40vh;
+    }
+  }
+
+  .date-range {
+    width: 220px;
+  }
+}
+
+.requests-counter-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  p {
+    font-size: $font-size-16;
+    font-weight: $font-weight-semi-bold;
+    color: $col_neutral_gray_10;
+    margin-bottom: 0;
+    margin-left: 10px;
+    letter-spacing: 0.15px;
+    line-height: 24px;
+  }
+}
