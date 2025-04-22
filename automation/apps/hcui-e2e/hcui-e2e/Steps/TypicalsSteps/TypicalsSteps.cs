@@ -236,7 +236,6 @@ namespace hcui_e2e.Steps.TypicalsSteps
     public void ThenDeletedTypicalShouldNotBeDisplayedInAuditTrailGrid()
     {
       Assert.Equal(0, _auditTrailPage.ReturnNoOfRowsInGrid());
-      _projectHelper.DeleteAllProjects();
     }
 
     [When(@"the estimator edits a typical")]
@@ -559,6 +558,25 @@ namespace hcui_e2e.Steps.TypicalsSteps
     {
       Assert.Equal(1, _auditTrailPage.ReturnNoOfRowsInGrid());
       _auditTrailPage.IsAuditTrailLinkDisplayed();
+    }
+
+    [Then("the typicals estimate item values should be updated in Typical dialog")]
+    public void ThenTheTypicalsEstimateItemValuesShouldBeUpdatedInTypicalDialog()
+    {
+      _auditTrailPage.ClickAuditTrailLink();
+      _auditTrailPage.ClickOnLineItem(0);
+      _typicalsPage.WaitUntilEditTypicalIconIsVisible();
+      _typicalsPage.ClickEditTypicalIcon();
+      _typicalsPage.WaitForItemsGridToBeVisible();
+      _typicalsHelper.VerifyUpdatedPriceValuesInEditTypicalDialog(typicalsDataList[27], 0);
+      _typicalsPage.WaitForCancelButtonToBeClickable();
+      _typicalsPage.ClickCancelButton();
+    }
+
+    [Then("the edited typical estimate item values should be updated in Audit trail grid")]
+    public void ThenAndTheEditedTypicalEstimateItemValuesShouldBeUpdatedInAuditTrailGrid()
+    {
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[28], 0);
     }
   }
 }
