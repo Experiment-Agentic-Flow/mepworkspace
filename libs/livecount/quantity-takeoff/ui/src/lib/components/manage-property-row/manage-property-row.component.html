@@ -20,7 +20,6 @@
     <div
       *dxTemplate="let item of 'item'; let i = index"
       class="manage-property-template"
-      [ngClass]="{ 'blue-border': !item.isHidden }"
     >
       <div class="item-wrapper">
         <label class="col-7 label-style">
@@ -40,7 +39,7 @@
             <label for="hideColumn-{{ item.id }}" style="margin: 5px">{{ t('hideColumn') }}</label>
           </div>
         </div>
-        <div class="col-1 btn plus-or-minus-button" (click)="onRowButtonClick(item.id)">
+        <div class="col-1 btn img-button" (click)="onRowButtonClick(item.id)">
           <i class="modus-icons">{{ imageSrc }}</i>
         </div>
       </div>
