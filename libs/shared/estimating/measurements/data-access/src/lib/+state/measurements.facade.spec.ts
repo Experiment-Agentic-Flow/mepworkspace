@@ -75,6 +75,41 @@ describe('MeasurementsFacade', () => {
     });
   });
 
+  describe('trackMeasurements', () => {
+    beforeEach(() => {
+      jest.useFakeTimers();
+    });
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+    it('should not fetchMeasurementsOnEstimateChange', async () => {
+      initialState.trackingMeasurements = false;
+
+      const selectedEstimateIdMock = signal('test-estimate-id');
+      jest.spyOn(estimatesApi, 'selectedEstimateId').mockImplementation(selectedEstimateIdMock);
+      const measurementsFacade = TestBed.inject(MeasurementsFacade);
+
+      selectedEstimateIdMock.set('test-estimate-id2');
+
+      await jest.runAllTimersAsync();
+
+      expect(estimatesApi.selectedEstimateId).not.toHaveBeenCalled();
+    });
+
+    it('should not updateMeasurementsOnAnnotationChanges', async () => {
+      initialState.trackingMeasurements = false;
+
+      const annotationLoadedMock = signal(null);
+      jest.spyOn(annotationsApi, 'annotationLoadData').mockImplementation(annotationLoadedMock);
+      const measurementsFacade = TestBed.inject(MeasurementsFacade);
+
+      annotationLoadedMock.set({ drawingId: 'test-estimate-id2', loaded: true });
+      await jest.runAllTimersAsync();
+
+      expect(annotationsApi.annotationLoadData).not.toHaveBeenCalled();
+    });
+  });
+
   describe('isSummaryOpen', () => {
     it('should dispatch setIsSummaryOpen', () => {
       const storeStub = TestBed.inject(Store);

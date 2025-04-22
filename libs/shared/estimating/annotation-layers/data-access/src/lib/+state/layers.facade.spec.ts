@@ -129,7 +129,7 @@ describe('LayersFacade', () => {
       const mockStore = TestBed.inject(Store);
 
       jest.spyOn(mockStore, 'select').mockImplementation((selector: any) => {
-        if (selector === layersQuery.getLayerTemplates) {
+        if (selector === (layersQuery.getLayerTemplates as any)) {
           return of([]);
         }
         if (selector === layersQuery.getIsLayerTemplateSaveInProgress) {
@@ -171,7 +171,7 @@ describe('LayersFacade', () => {
       const mockStore = TestBed.inject(Store);
 
       jest.spyOn(mockStore, 'select').mockImplementation((selector: any) => {
-        if (selector === layersQuery.getLayerTemplates) {
+        if (selector === (layersQuery.getLayerTemplates as any)) {
           return of(null); // Emit null to trigger the || [] fallback
         }
         if (selector === layersQuery.getIsLayerTemplateSaveInProgress) {
@@ -225,7 +225,7 @@ describe('LayersFacade', () => {
       const mockStore = TestBed.inject(Store);
 
       jest.spyOn(mockStore, 'select').mockImplementation((selector: any) => {
-        if (selector === layersQuery.getLayerTemplates) {
+        if (selector === (layersQuery.getLayerTemplates as any)) {
           return of([]);
         }
         if (selector === layersQuery.getIsLayerTemplateSaveInProgress) {
@@ -293,7 +293,7 @@ describe('LayersFacade', () => {
       const mockStore = TestBed.inject(Store);
 
       jest.spyOn(mockStore, 'select').mockImplementation((selector: any) => {
-        if (selector === layersQuery.getLayerTemplates) {
+        if (selector === (layersQuery.getLayerTemplates as unknown)) {
           return of(customerCreatedLayerTemplates);
         }
         if (selector === layersQuery.getIsLayerTemplateSaveInProgress) {
@@ -344,7 +344,7 @@ describe('LayersFacade', () => {
       const mockStore = TestBed.inject(Store);
 
       jest.spyOn(mockStore, 'select').mockImplementation((selector: any) => {
-        if (selector === layersQuery.getLayerTemplates) {
+        if (selector === (layersQuery.getLayerTemplates as unknown)) {
           return of([]);
         }
         if (selector === layersQuery.getIsLayerTemplateSaveInProgress) {
@@ -400,7 +400,7 @@ describe('LayersFacade', () => {
       const mockStore = TestBed.inject(Store);
 
       jest.spyOn(mockStore, 'select').mockImplementation((selector: any) => {
-        if (selector === layersQuery.getLayerTemplates) {
+        if (selector === (layersQuery.getLayerTemplates as unknown)) {
           return of([]);
         }
         if (selector === layersQuery.getIsLayerTemplateSaveInProgress) {
@@ -446,7 +446,7 @@ describe('LayersFacade', () => {
       const mockStore = TestBed.inject(Store);
 
       jest.spyOn(mockStore, 'select').mockImplementation((selector: any) => {
-        if (selector === layersQuery.getLayerTemplates) {
+        if (selector === (layersQuery.getLayerTemplates as unknown)) {
           return of([existingLayerTemplate]);
         }
         if (selector === layersQuery.getIsLayerTemplateSaveInProgress) {
@@ -475,7 +475,7 @@ describe('LayersFacade', () => {
       const mockStore = TestBed.inject(Store);
 
       jest.spyOn(mockStore, 'select').mockImplementation((selector: any) => {
-        if (selector === layersQuery.getLayerTemplates) {
+        if (selector === (layersQuery.getLayerTemplates as unknown)) {
           return of([]);
         }
         if (selector === layersQuery.getIsLayerTemplateSaveInProgress) {
@@ -528,6 +528,37 @@ describe('LayersFacade', () => {
       TestBed.inject(LayersFacade);
 
       expect(mockStore.dispatch).not.toHaveBeenCalled();
+    });
+
+    [
+      {
+        license: null,
+        region: 'NL',
+        companyStyles: [{ name: 'Electrical 1', id: 'style-id-1' } as Style],
+        name: 'license',
+      },
+      {
+        license: 'test',
+        region: null,
+        companyStyles: [{ name: 'Electrical 1', id: 'style-id-1' } as Style],
+        name: 'region',
+      },
+      { license: 'test', region: 'NL', companyStyles: [], name: 'companyStyles' },
+    ].forEach((testCase) => {
+      it(`test case`, async () => {
+        jest.useFakeTimers();
+        licenseAccountIdSignal.set(testCase.license);
+        regionSignal.set(testCase.region as Region);
+        companyStylesSignal.set(testCase.companyStyles);
+        jest.spyOn(layersQuery, 'getLayerTemplates').mockImplementation();
+
+        TestBed.inject(LayersFacade);
+
+        await jest.runAllTimersAsync();
+
+        expect(layersQuery.getLayerTemplates).not.toHaveBeenCalled();
+        jest.useRealTimers();
+      });
     });
   });
 
@@ -693,8 +724,15 @@ describe('LayersFacade', () => {
           name: 'Layer template',
         },
       ];
-      const store = TestBed.inject(MockStore);
-      store.overrideSelector(layersQuery.getLayerTemplates, mockLayerTemplates);
+
+      // Fix: Use select spy instead of overrideSelector which causes the TypeError
+      const mockStore = TestBed.inject(Store);
+      jest.spyOn(mockStore, 'select').mockImplementation((selector) => {
+        if (selector === (layersQuery.getLayerTemplates as unknown)) {
+          return of(mockLayerTemplates);
+        }
+        return EMPTY;
+      });
 
       const subject = TestBed.inject(LayersFacade);
 
