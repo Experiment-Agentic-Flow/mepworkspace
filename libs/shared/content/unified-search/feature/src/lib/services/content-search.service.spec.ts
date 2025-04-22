@@ -87,6 +87,9 @@ class MockSearchResultsComponent implements ISearchResultsPanelComponent {
   showBeginYourSearchImage: true;
   showNothingToSearchForImage: false;
   showSelectedItemHasNoResultsImage: false;
+  filterCategories: [];
+  selectedFilterCategories: [];
+  resultFilterCategoriesLoading: false;
 }
 
 class MockResultFilterPanelComponent implements IResultFilterPanelComponent {
