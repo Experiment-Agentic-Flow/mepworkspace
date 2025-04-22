@@ -24,6 +24,7 @@ export class MepAuthenticateFacade {
   hasIdToken$ = this.store.select(mepAuthenticateQuery.hasIdToken);
   userName$ = this.store.select(mepAuthenticateQuery.getUserName);
   userEmail$ = this.store.select(mepAuthenticateQuery.getUserEmail);
+  userEmail = this.store.selectSignal(mepAuthenticateQuery.getUserEmail);
   userId$ = this.store.select(mepAuthenticateQuery.getUserId);
   token$ = this.store.select(mepAuthenticateQuery.getAccessToken);
   sessionToken$ = this.store.select(mepAuthenticateQuery.getSessionToken);

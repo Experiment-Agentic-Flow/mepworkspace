@@ -24,7 +24,7 @@ namespace liveCount_e2e.Pages.DebugToolsSidePanel
     private By _byTakeoffDescriptionTextField = By.XPath("//*[@id=\"debugToolSidePanelContainer\"]//label[contains(.,'description:')]//input");
     private By _byTakeoffIdTextField = By.XPath("//*[@id=\"debugToolSidePanelContainer\"]//label[contains(.,'takeoffId:')]//input");
     private By _byTakeoffModeCombobox = By.CssSelector("[class=\"ng-option-label\"]");
-    private By _byTakeoffModeDropdown = By.CssSelector("[class=\"ng-input\"]");
+    private By _byTakeoffModeDropdown = By.CssSelector("div.ng-select-container.ng-has-value span.ng-arrow-wrapper");
     private By _byUnlinkTakeoffAnnotationButton = By.XPath("//button[.='unlinkTakeoff']");
     private By _byUpdateDescriptionButton = By.XPath("//button[.='updateDescriptionByTakeoffIds']");
 
@@ -50,7 +50,7 @@ namespace liveCount_e2e.Pages.DebugToolsSidePanel
 
     public void ClickSpecificRecordTakeoffModeCombobox(string takeoffMode) => ActionsHelper.ClickOnEqualText(_byTakeoffModeCombobox, takeoffMode);
 
-    public void ClickTakeoffModeDropdown(int index) => ActionsHelper.Click(_byTakeoffModeDropdown, index: index);
+    public void ClickTakeoffModeDropdown() => ActionsHelper.Click(_byTakeoffModeDropdown, 3);
 
     public void ClickUnlinkTakeoffAnnotationButton() => ActionsHelper.Click(_byUnlinkTakeoffAnnotationButton);
 

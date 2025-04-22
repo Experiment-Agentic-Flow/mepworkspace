@@ -70,6 +70,11 @@
     border: 1px solid black;*/
 }
 
+.combo-left-font-icon {
+    font-size: 18px;
+    color: gray;
+}
+
 .disabled {
     color: gray;
 }

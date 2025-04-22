@@ -31,8 +31,7 @@ export class UnitService extends CrudService {
     return this.client.post<boolean>(`${this.apiUri}/ResetKafkaListeners`, data, { headers: this.getHeaders });
   }
 
-  getHealth(): Observable<{version: string}> {
-    const data = {};
-    return this.client.post<{version: string}>(`${this.apiUri}/gethealth`, data, { headers: this.getHeaders });
+  getHealth(): Observable<{buildVersion: string}> {
+    return this.client.get<{buildVersion: string}>(`${this.env.unitURI}/connected/ping`, { headers: this.getHeaders });
   }  
 }
