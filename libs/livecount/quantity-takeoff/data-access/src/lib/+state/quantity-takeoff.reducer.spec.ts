@@ -82,6 +82,7 @@ describe('TakeoffReducer', () => {
       isDrawingSelected: false,
       quantityTakeoffIdsForDeletion: undefined,
       isTakeoffItemDeleted: undefined,
+      show3DViewer: true,
     };
 
     return populatedState;

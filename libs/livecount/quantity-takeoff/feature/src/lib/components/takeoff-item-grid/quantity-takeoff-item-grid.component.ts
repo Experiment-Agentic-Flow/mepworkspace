@@ -496,6 +496,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         id: 'toggle3DViewButton',
         imageSrc: this.getViewerButtonImage(),
         location: 'before',
+        templateCssClass: 'toggle-view-button',
         itemClicked: () => this.floatingButtonClicked(),
       },
       {
@@ -864,7 +865,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.setUpdtatedImginToolbar();
   }
 
-  private set3DViewerStatus() {
+  set3DViewerStatus() {
     this.quantityTakeoffManagerFacade.isDrawingSelected$.pipe(take(1)).subscribe((isDrawingSelected) => {
       this.show3DView = !isDrawingSelected;
       this.setUpdtatedImginToolbar();

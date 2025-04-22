@@ -170,4 +170,22 @@ describe('QunatityTakeoffItemDetailReducer', () => {
       expect(result.isTakeoffItemDeleted).toBeUndefined();
     });
   });
+
+  describe('toggleShow3DViewer', () => {
+    it('should toggle show 3D viewer to true if existing state is false', () => {
+      state.show3DViewer = false;
+
+      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.toggleShow3DViewer());
+
+      expect(result.show3DViewer).toBeTruthy();
+    });
+
+    it('should toggle show 3D viewer to false if existing state is true', () => {
+      state.show3DViewer = true;
+      
+      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.toggleShow3DViewer());
+
+      expect(result.show3DViewer).toBeFalsy();
+    });
+  });
 });

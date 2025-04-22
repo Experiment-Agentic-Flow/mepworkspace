@@ -72,8 +72,4 @@ export class QuantityTakeoffManagerFacade {
   toggleShow3DViewer() {
     this.store.dispatch(quantityTakeoffManagerAction.toggleShow3DViewer());
   }
-
-  setShow3DViewer(value: boolean) {
-    this.store.dispatch(quantityTakeoffManagerAction.setShow3DViewer({ value }));
-  }
 }
