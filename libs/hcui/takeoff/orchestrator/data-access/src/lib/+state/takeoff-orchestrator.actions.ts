@@ -74,7 +74,6 @@ export const startDeleteTakeoff = createAction(
       estimateLineItemIdList: string[];
       annotationGroupIdList: string[];
       estimateId: string;
-      transactionId: string;
     };
   }>()
 );
@@ -86,7 +85,6 @@ export const deleteTakeoff = createAction(
       estimateLineItemIdList: string[];
       annotationGroupIdList: string[];
       estimateId: string;
-      transactionId: string;
     };
   }>()
 );

@@ -41,6 +41,9 @@ export class TakeoffOrchestratorApiService implements TakeoffOrchestratorApi {
       url: `${this.takeoffSagaHub.url}?estimateId=${estimateId}&userId=${userId}&transactionId=${transactionId}`,
       hubName: this.takeoffSagaHub.hubName,
     };
+
+    this.transactionIdSignal = signal('');
+
     this.store.dispatch(stopSignalRHub(hub));
   }
 

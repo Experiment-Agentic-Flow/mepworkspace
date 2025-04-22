@@ -185,7 +185,6 @@ export class EstimateTakeoffStateService extends StateService implements OnDestr
     estimateLineItemIdList: string[];
     annotationGroupIdList: string[];
     estimateId: string;
-    transactionId: string;
   }) {
     this.takeoffOrchestratorFacade.startDeleteTakeoff(deleteItems);
   }

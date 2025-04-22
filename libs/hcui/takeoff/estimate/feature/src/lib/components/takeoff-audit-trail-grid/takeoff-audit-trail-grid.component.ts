@@ -739,8 +739,7 @@ export class TakeoffAuditTrailGridComponent implements OnInit, OnDestroy, AfterV
     this.stateService.startDeleteTakeoff({
       estimateLineItemIdList: selectedRowsData.map((row) => row.id),
       annotationGroupIdList: selectedRowsData.map((row) => row.annotationGroupId).filter((id) => id != null),
-      estimateId: selectedRowsData[0].estimateId,
-      transactionId: this.takeoffOrchestratorApi.getTransactionId(),
+      estimateId: selectedRowsData[0].estimateId
     });
     this.onToggleSpinner(true);
   }
