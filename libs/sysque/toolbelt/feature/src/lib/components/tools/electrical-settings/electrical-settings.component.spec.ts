@@ -22,6 +22,7 @@ import { ElectricalSettingsInformation } from '../../../models/electrical-settin
 import { ElectricalSettingsStatusResult } from '../../../models/electrical-settings-return';
 import { ElectricalSettingsReturnCodes } from '../../../models/electrical-settings-return-codes';
 import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
+import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 
 describe('ElectricalSettingsComponent', () => {
   let component: ElectricalSettingsComponent;
@@ -48,7 +49,8 @@ describe('ElectricalSettingsComponent', () => {
       applyPreferences: jest.fn(),
       closeWindow: jest.fn(),
       updateLocalStorage: jest.fn(),
-      onWindowResize: jest.fn()
+      onWindowResize: jest.fn(),
+      getState: jest.fn().mockReturnValue(new SysqueElectricalState())
     } as unknown as jest.Mocked<IElectricalSettingsFacade>;
 
     acrylicSurfaceService = {
@@ -109,6 +111,7 @@ describe('ElectricalSettingsComponent', () => {
       rotationAngle: '',
       imageDescription: '',
       alternateDescription: '',
+      isNominalSize: false,
       connectSize: ''
     };
     const shortcuts: ElectricalSettingsShortcuts = {
@@ -136,6 +139,7 @@ describe('ElectricalSettingsComponent', () => {
     expect(component.connectSize).toBe('');
     expect(component.imageDescriptionChanged).toBe('');
     expect(component.alternateDescriptionChanged).toBe('');
+    expect(component.isNominalSize).toBeFalsy();
     expect(component.optionsKeyOne).toEqual([GlobalConstants.NoValue]);
     expect(component.optionsKeyTwo).toEqual([GlobalConstants.NoValue]);
     expect(component.optionsKeyThree).toEqual([GlobalConstants.NoValue]);
@@ -280,6 +284,28 @@ describe('ElectricalSettingsComponent', () => {
 
     // Assert
     expect(component.isEditDeleteAddFitting).toBeFalsy();
+  });
+
+  it('should set isNominalSize to true', () => {
+    // Arrange
+    component.isNominalSize = false;
+
+    // Act
+    component.onNominalSizeClick();
+
+    // Assert
+    expect(component.isNominalSize).toBeTruthy();
+  });
+
+  it('should set isNominalSize to false', () => {
+    // Arrange
+    component.isNominalSize = true;
+
+    // Act
+    component.onNominalSizeClick();
+
+    // Assert
+    expect(component.isNominalSize).toBeFalsy();
   });
 
   it('should set fittingRotation with 4 decimals of the event target value', () => {
@@ -737,6 +763,7 @@ describe('ElectricalSettingsComponent', () => {
     component.imageDescriptionChanged = 'Test';
     component.fittingRotation = 'Test';
     component.isWorksharingAlerts = true;
+    component.isNominalSize = true;
 
     jest.spyOn(facade, 'onWindowResize');
     const spy1 = jest.spyOn(localStorage, 'removeItem');
@@ -794,5 +821,38 @@ describe('ElectricalSettingsComponent', () => {
     // Assert
     expect(component.close.emit).toHaveBeenCalled();
     expect(acrylicSurfaceService.hide).toHaveBeenCalled();
+  });
+
+  it('should return true for releaseVersion "12.0" (smaller than "12.0.2")', () => {
+    // Arrange
+    component.releaseVersion = '12.0';
+
+    // Act
+    const result = component.isVersionSmaller();
+
+    // Assert
+    expect(result).toBeTruthy(); // "12.0" is smaller than "12.0.2"
+  });
+
+  it('should return false for releaseVersion "12.1" (greater than "12.0.2")', () => {
+    // Arrange
+    component.releaseVersion = '12.1';
+
+    // Act
+    const result = component.isVersionSmaller();
+
+    // Assert
+    expect(result).toBeFalsy(); // "12.1" is greater than "12.0.2"
+  });
+
+  it('should return false for releaseVersion "12.0.2" (equal to "12.0.2")', () => {
+    // Arrange
+    component.releaseVersion = '12.0.2';
+
+    // Act
+    const result = component.isVersionSmaller();
+
+    // Assert
+    expect(result).toBeFalsy(); // "12.0.2" is equal to "12.0.2"
   });
 });
