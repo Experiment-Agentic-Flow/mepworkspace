@@ -68,4 +68,8 @@ export class ElectricalSettingsFacade implements IElectricalSettingsFacade {
   public updateLocalStorage(key: string, value: any): void {
     this.localStorage.updateStorage(key, value);
   }
+
+  public getLocalStorage(key: string): any {
+    return this.localStorage.getStorage(key);
+  }
 }
