@@ -10,7 +10,7 @@
       <mep-main-graphical-takeoff
         *ngIf="!show3DViewer"
         [hasBottomPanel]="true"
-        [takeoffIdToSelect]="selectedTakeoffId$ | async"
+        [takeoffIdToSelect]="selectedTakeoffId$"
       >
       </mep-main-graphical-takeoff>
       <div id="connectViewer" *ngIf="show3DViewer">
