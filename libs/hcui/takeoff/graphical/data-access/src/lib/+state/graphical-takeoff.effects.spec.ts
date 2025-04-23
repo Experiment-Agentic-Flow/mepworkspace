@@ -5,8 +5,6 @@ import {
   ActionType,
   Annotation,
   AnnotationGroup,
-  AnnotationGroupSaveObject,
-  CrudOperation,
 } from '@hcworkspace/shared/estimating/annotations/model';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -622,9 +620,12 @@ describe('GraphicalTakeoffEffects', () => {
         ],
       };
 
+      const actionType = ActionType.addToRun;
+
       actions$ = hot('a', {
         a: GraphicalTakeoffActions.updateTakeoff({
           updateTakeoffInformation,
+          actionType
         }),
       });
 
@@ -633,6 +634,7 @@ describe('GraphicalTakeoffEffects', () => {
         hot('(a)', {
           a: TakeoffOrchestratorCommands.updateTakeoff({
             updateTakeoffInformation,
+            actionType
           }),
         })
       );

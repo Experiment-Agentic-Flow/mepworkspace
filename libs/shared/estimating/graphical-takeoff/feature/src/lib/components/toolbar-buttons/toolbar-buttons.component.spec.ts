@@ -44,6 +44,7 @@ describe('ToolbarButtonsComponent', () => {
         tooltipText$: of(''),
         icon$: of({ svgSrc: '' }),
         dataTestId: 'test',
+        dataProductId: 'product',
         keyboardShortcut: {
           combo$,
           description: 'description',
@@ -72,6 +73,7 @@ describe('ToolbarButtonsComponent', () => {
         tooltipText$: of(''),
         icon$: of({ svgSrc: '' }),
         dataTestId: 'test1',
+        dataProductId: 'product1',
         keyboardShortcut: {
           combo$,
           description: 'Shortcut A',
@@ -84,6 +86,7 @@ describe('ToolbarButtonsComponent', () => {
         tooltipText$: of(''),
         icon$: of({ svgSrc: '' }),
         dataTestId: 'test2',
+        dataProductId: 'product2',
         keyboardShortcut: {
           combo$,
           description: 'Shortcut B',
@@ -96,6 +99,7 @@ describe('ToolbarButtonsComponent', () => {
         tooltipText$: of(''),
         icon$: of({ svgSrc: '' }),
         dataTestId: 'test3',
+        dataProductId: 'product3',
       },
     ];
     createComponent(dataSource);
@@ -125,6 +129,7 @@ describe('ToolbarButtonsComponent', () => {
         tooltipText$: of(''),
         icon$: of({ svgSrc: '' }),
         dataTestId: 'test1',
+        dataProductId: 'product1',
         keyboardShortcut: {
           combo$: of('ctrl+a'),
           description: 'Shortcut A',
@@ -137,6 +142,7 @@ describe('ToolbarButtonsComponent', () => {
         tooltipText$: of(''),
         icon$: of({ svgSrc: '' }),
         dataTestId: 'test2',
+        dataProductId: 'product2',
         keyboardShortcut: {
           combo$: of('ctrl+b'),
           description: 'Shortcut B',

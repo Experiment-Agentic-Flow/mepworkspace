@@ -46,7 +46,6 @@ import {
   manuallyAlignDrawingsError,
   manuallyAlignDrawingsSuccess,
   mergeSaveAnnotationGroupsSuccess,
-  pinAnnotationDetailsPanel,
   resetCurrentAnnotationGroup,
   resetDrawingCompareMatrix,
   saveAnnotationGroupsSuccess,
@@ -57,7 +56,6 @@ import {
   setPendingAnnotationGroups,
   setSelectedAnnotations,
   splitSaveAnnotationGroupsSuccess,
-  toggleAnnotationDetailsPanel,
   toggleEstimatingFilters,
   unlinkAnnotationSuccess,
   unlinkTakeoffsSuccess,
@@ -118,8 +116,6 @@ export interface AnnotationsState {
     correlationId: string;
   };
   currentDrawingCompareMatrix: TransformMatrix | {};
-  isDetailsPanelPinned: boolean;
-  showAnnotationDetailsPanel: boolean;
   isEstimatingFilteringEnabled: boolean;
   filterTakeoffIds: string[];
   baseFilters: AnnotationFilterState;
@@ -152,8 +148,6 @@ export const initialState: AnnotationsState = {
     correlationId: '',
   },
   currentDrawingCompareMatrix: null,
-  isDetailsPanelPinned: false,
-  showAnnotationDetailsPanel: false,
   isEstimatingFilteringEnabled: true,
   filterTakeoffIds: [],
   baseFilters: new AnnotationFilterState(),
@@ -910,20 +904,6 @@ export function annotationsReducer(
       state = {
         ...state,
         annotationGroups: annotationsGroups,
-      };
-      break;
-    }
-    case pinAnnotationDetailsPanel.type: {
-      state = {
-        ...state,
-        isDetailsPanelPinned: action.isAnnotationDetailsPanelPinned,
-      };
-      break;
-    }
-    case toggleAnnotationDetailsPanel.type: {
-      state = {
-        ...state,
-        showAnnotationDetailsPanel: action.showAnnotationDetailsPanel,
       };
       break;
     }

@@ -143,6 +143,15 @@ describe('TakeoffElementGridComponent', () => {
       allowFiltering: true,
     });
 
+    takeoffItemGridColumnDefinition['count'] = createColumnOptions({
+      dataField: 'count',
+      name: 'count',
+      caption: 'Count',
+      allowSorting: true,
+      allowFiltering: true,
+      allowSearch: true,
+    });
+
     fixture = TestBed.createComponent(TakeoffElementGridComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();

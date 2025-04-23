@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { AnnotationStylesApi } from '@hcworkspace/shared/estimating/annotation-styles/api';
-import { AnnotationGroupType, CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationGroupType, CircleStyle } from '@hcworkspace/shared/estimating/annotations/model';
 import { CancelRunData } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import {
   FabricLineHighlighterAnnotation,
@@ -119,6 +119,7 @@ export class LineHighlighterAnnotationToolHandler extends CanvasToolHandler {
       isNew: true,
       unCount: false,
       notify: false,
+      actionType: ActionType.createGroup,
     });
 
     this.resetToolState();

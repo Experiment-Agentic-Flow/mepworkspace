@@ -1,8 +1,8 @@
-import { TestBed } from '@angular/core/testing';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
-import { SharedMepEmailService } from './mep-email.service';
-import { MepEmailConfig } from '../config/mep-email.config';
+import { TestBed } from '@angular/core/testing';
 import { MepEmailModel } from '@hcworkspace/shared-platform-mep-email-model';
+import { MepEmailConfig } from '../config/mep-email.config';
+import { SharedMepEmailService } from './mep-email.service';
 
 const config: MepEmailConfig = <any>{
   mantaEmailServiceURI: 'email-service-uri',
@@ -26,7 +26,15 @@ describe('SharedMepEmailService', () => {
       const service: SharedMepEmailService = TestBed.inject(SharedMepEmailService);
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-      const emailModel = <MepEmailModel>{};
+      const emailModel: MepEmailModel = {
+        fromAddress: 'from address',
+        fromName: 'from name',
+        toAddress: 'to address',
+        htmlBody: 'html body',
+        subject: 'subject',
+        toName: 'to name',
+        attachments: [{ fileData: 'file data', fileName: 'file name' }],
+      };
 
       const results = [];
       service.sendEmail(emailModel).subscribe((result) => {
@@ -41,6 +49,16 @@ describe('SharedMepEmailService', () => {
       expect(results[0]).toBeDefined();
       expect(testRequest.request.method).toEqual('POST');
       expect(testRequest.request.url).toEqual(serviceUri);
+      expect(testRequest.request.body).toEqual({
+        toAddress: emailModel.toAddress,
+        toName: emailModel.toName,
+        fromAddress: emailModel.fromAddress,
+        fromName: emailModel.fromName,
+        subject: emailModel.subject,
+        htmlContent: emailModel.htmlBody,
+        attachments: emailModel.attachments,
+        categories: [''],
+      });
     });
 
     it('should catch error when the httpClient POST throws an error', () => {

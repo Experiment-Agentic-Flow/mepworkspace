@@ -182,7 +182,7 @@ describe('ConsumeAnnotationCommandsEffects', () => {
             order: 0,
           } as AnnotationGroup,
           crudOperation: CrudOperation.save,
-          actionType: ActionType.linkedViewUpdate,
+          actionType: ActionType.updateLinkedView,
         },
       ];
 

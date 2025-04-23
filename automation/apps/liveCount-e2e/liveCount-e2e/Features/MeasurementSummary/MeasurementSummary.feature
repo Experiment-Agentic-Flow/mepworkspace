@@ -57,6 +57,9 @@ Scenario: Download Measurement Summary
     When the estimator links an unlinked annotation
     Then the estimator validates the link status of the length run
 
+    When the estimator updates the scale on canvas
+    Then the estimator validates the updated quantities in the measurement summary
+
     Examples: 
     | unitOfMeasure                | 
     | Imperial (feet, inches)      |

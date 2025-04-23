@@ -72,13 +72,13 @@ namespace hcui_e2e.Pages.FavoritesLists
     {
       try
       {
-        ActionsHelper.MoveToElement(_byFavoriteList);
-        ActionsHelper.Click(_byFavoriteList);
+        ActionsHelper.MoveToElement(_byFavoriteList, i);
+        ActionsHelper.Click(_byFavoriteList, i);
       }
       catch (System.Exception)
       {
-        ActionsHelper.MoveToElement(_byFavoriteList);
-        ActionsHelper.Click(_byFavoriteList);
+        ActionsHelper.MoveToElement(_byFavoriteList, i);
+        ActionsHelper.Click(_byFavoriteList, i);
       }
     }
 

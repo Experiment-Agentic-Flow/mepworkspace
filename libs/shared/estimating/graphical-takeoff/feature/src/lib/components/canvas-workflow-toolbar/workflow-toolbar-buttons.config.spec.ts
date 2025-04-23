@@ -2,17 +2,18 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
 import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { annotationDetailsCanvasPanelId } from '@hcworkspace/shared/estimating/annotations/model';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountContext, AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
 import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { RightCanvasPanelData } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { TranslocoService } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, firstValueFrom, of } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
 import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config';
 import { WorkflowToolbarButtonsConfig } from './workflow-toolbar-buttons.config';
 
@@ -23,7 +24,6 @@ describe('WorkflowToolbarButtonsConfig', () => {
   let drawingCompareApi: DrawingCompareApi;
   let drawingsApi: DrawingsApi;
   let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
-  let stateService: StateService;
   let translocoService: TranslocoService;
 
   beforeEach(() => {
@@ -35,6 +35,7 @@ describe('WorkflowToolbarButtonsConfig', () => {
       get annotationGroups$() {
         return of([]);
       },
+      toggleAnnotationDetailsPanel: jest.fn(),
     });
 
     autocountApi = MockService(AutocountApi, {
@@ -61,12 +62,9 @@ describe('WorkflowToolbarButtonsConfig', () => {
 
     sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
       isDigitalDrawingLoaded$: of(false),
+      rightCanvasPanelData: signal(undefined),
     });
     spyOnAllFunctions(sharedGraphicalTakeoffFacade);
-
-    stateService = MockService(StateService, {
-      keyboardShortcuts$: EMPTY,
-    });
 
     translocoService = MockService(TranslocoService);
     jest.spyOn(translocoService, 'translate').mockImplementation((key: string) => key as any);
@@ -79,7 +77,6 @@ describe('WorkflowToolbarButtonsConfig', () => {
         { provide: DrawingCompareApi, useValue: drawingCompareApi },
         { provide: DrawingsApi, useValue: drawingsApi },
         { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
-        { provide: StateService, useValue: stateService },
         { provide: ToolbarButtonsConfig, useValue: config },
         { provide: TranslocoService, useValue: translocoService },
       ],
@@ -89,6 +86,113 @@ describe('WorkflowToolbarButtonsConfig', () => {
   function config() {
     return TestBed.inject(WorkflowToolbarButtonsConfig);
   }
+
+  describe('annotationDetails', () => {
+    it('should toggle annotation details panel when clicked', () => {
+      config().annotationDetails.onClick();
+
+      expect(annotationsApi.toggleAnnotationDetailsPanel).toHaveBeenCalled();
+    });
+
+    [
+      {
+        rightCanvasPanelData: { id: annotationDetailsCanvasPanelId },
+        isActive: true,
+        description1: 'be active',
+        description2: 'enabled',
+      },
+      {
+        rightCanvasPanelData: { id: 'autoCount' },
+        isActive: false,
+        description1: 'not be active',
+        description2: 'disabled',
+      },
+    ].forEach((data) => {
+      it(`should ${data.description1} when annotation details panel is ${data.description2}`, async () => {
+        jest
+          .spyOn(sharedGraphicalTakeoffFacade, 'rightCanvasPanelData')
+          .mockImplementation(signal(data.rightCanvasPanelData as RightCanvasPanelData));
+
+        expect(await firstValueFrom(config().annotationDetails.isActive$)).toBe(data.isActive);
+      });
+    });
+
+    it('should be disabled when isDigitalDrawingLoaded is false', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({
+          type: AutocountContextType.None,
+        })
+      );
+
+      expect(await firstValueFrom(config().annotationDetails.isDisabled$)).toBeTrue();
+    });
+
+    it('should be disabled when activeDrawingScale is not set', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+      drawingsApi.activeDrawingScale$ = of(undefined);
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({
+          type: AutocountContextType.None,
+        })
+      );
+
+      expect(await firstValueFrom(config().annotationDetails.isDisabled$)).toBeTrue();
+    });
+
+    it('should be disabled when autocountContext is ReviewingOnDrawing', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({
+          type: AutocountContextType.ReviewingOnDrawing,
+        })
+      );
+
+      expect(await firstValueFrom(config().annotationDetails.isDisabled$)).toBeTrue();
+    });
+
+    it('should be disabled when autocountContext is AddingMissedSymbols', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({
+          type: AutocountContextType.AddingMissedSymbols,
+        } as AutocountContext)
+      );
+
+      expect(await firstValueFrom(config().annotationDetails.isDisabled$)).toBeTrue();
+    });
+
+    it('should be enabled when isDigitalDrawingLoaded is true, activeDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({
+          type: AutocountContextType.None,
+        })
+      );
+
+      expect(await firstValueFrom(config().annotationDetails.isDisabled$)).toBeFalse();
+    });
+
+    it('should have the correct tooltip', async () => {
+      expect(await firstValueFrom(config().annotationDetails.tooltipText$)).toBe(
+        'sharedAnnotations.sidebar.annotationDetails'
+      );
+    });
+
+    it('should have correct icon', async () => {
+      expect(await firstValueFrom(config().annotationDetails.icon$)).toEqual({
+        svgSrc: '/assets/estimation/images/annotation-details.svg',
+      });
+    });
+
+    it('should have correct dataTestId', () => {
+      expect(config().annotationDetails.dataTestId).toBe('annotationDetails');
+    });
+  });
 
   describe('drawingCompare', () => {
     [{ enabled: true }, { enabled: false }].forEach((drawingCompareMode) => {
@@ -112,8 +216,8 @@ describe('WorkflowToolbarButtonsConfig', () => {
       });
     });
 
-    it('should be disabled when isDigitalDrawingLoaded is true', async () => {
-      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+    it('should be disabled when isDigitalDrawingLoaded is false', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
       sharedGraphicalTakeoffFacade.takeoffEditingDisabled$ = of(false);
 
       expect(await firstValueFrom(config().drawingCompare.isDisabled$)).toBeTrue();
@@ -196,8 +300,8 @@ describe('WorkflowToolbarButtonsConfig', () => {
       expect(sharedGraphicalTakeoffFacade.renameCurrentDrawing).toHaveBeenCalled();
     });
 
-    it('should be disabled when isDigitalDrawingLoaded is true', async () => {
-      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+    it('should be disabled when isDigitalDrawingLoaded is false', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
 
       expect(await firstValueFrom(config().renameCurrentDrawing.isDisabled$)).toBeTrue();
     });
