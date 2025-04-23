@@ -3,6 +3,7 @@ import { PurchaseListDetailsComponent } from './purchase-list-details.component'
 import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, fromEvent, of, Subject } from 'rxjs';
+import { Router } from '@angular/router';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
 import { IndustryType, PurchaseList, SearchLoadTypes, SortOrder } from '@hcworkspace/sxmobile/projects/model';
 import { ProcurementProject } from '@hcworkspace/sxmobile/shared/model';
@@ -75,7 +76,7 @@ describe('PurchaseListDetailsComponent', () => {
         {
           provide: SxmobileProjectsFacade,
           useFactory: () => projectsFacadeStub,
-        },
+ },
         { provide: PopupControlService, useValue: mockPopupControlService },
       ],
     }).compileComponents();
@@ -678,5 +679,22 @@ describe('PurchaseListDetailsComponent', () => {
       expect(component.currentIndustry).toBe(industry);
     });
   });
+
+  it('should navigate to the correct route when redirectToAddCustomItem is called', () => {
+    component.selectedProject = {
+      createdAt: '',
+      formattedAddress: '',
+      projectName: '',
+      startDate: '',
+      id: '123',
+    };
+
+    let router = TestBed.inject(Router);
+    const navigateSpy = jest.spyOn(router, 'navigate');
+
+    component.redirectToAddCustomItem();
+
+    expect(navigateSpy).toHaveBeenCalledWith(['quick-list/123']);
+  })
 
 });
