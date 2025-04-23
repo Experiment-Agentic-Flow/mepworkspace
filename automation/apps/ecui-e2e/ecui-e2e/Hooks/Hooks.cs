@@ -1,3 +1,4 @@
+using ecui_e2e.Helper.CostLibraries;
 using ecui_e2e.Pages.Estimates;
 using MEP.automation.authentication.Helper;
 using MEP.automation.core;
@@ -15,15 +16,17 @@ namespace ecui_e2e.Hooks
   [Binding]
   public class Hooks
   {
+    private CostLibrariesHelper _costLibrariesHelper;
     private readonly FeatureContext _featureContext;
     private readonly ScenarioContext _scenarioContext;
     private readonly ITestOutputHelper _outputHelper;
     private readonly LoginHelper _loginHelper;
     private readonly WebDriverManager _webDriverManager;
 
-    public Hooks(FeatureContext featureContext, ScenarioContext scenarioContext, WebDriverManager webDriverManager, ITestOutputHelper outputHelper,
+    public Hooks(CostLibrariesHelper costLibrariesHelper, FeatureContext featureContext, ScenarioContext scenarioContext, WebDriverManager webDriverManager, ITestOutputHelper outputHelper,
        LoginHelper loginHelper)
     {
+      _costLibrariesHelper = costLibrariesHelper;
       _featureContext = featureContext;
       _scenarioContext = scenarioContext;
       _webDriverManager = webDriverManager;
@@ -80,6 +83,13 @@ namespace ecui_e2e.Hooks
 
       Console.WriteLine("Starting Scenario " + scenarioContext.ScenarioInfo.Title);
     }
+
+    [AfterScenario]
+    public void CleanupScenario()
+    {
+      _costLibrariesHelper.DeleteCostLibrary();
+    }
+
 
     [AfterFeature]
     public static void AfterFeatureRun(WebDriverManager webDriverManager)

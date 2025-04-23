@@ -1,6 +1,7 @@
 using ecui_e2e.Helper.NavigationMenu;
 using ecui_e2e.Pages.Common;
 using ecui_e2e.Pages.CostLibraries;
+using ecui_e2e.TestData.Common;
 using MEP.automation.core.Helpers;
 
 namespace ecui_e2e.Helper.CostLibraries
@@ -8,33 +9,26 @@ namespace ecui_e2e.Helper.CostLibraries
   public class CostLibrariesHelper
   {
     private CostLibrariesPage _costLibrariesPage;
+    private CostLibraryItemTabsPage _costLibraryItemTabsPage;
     private CostLibraryCreationWizardPage _costLibraryCreationWizardPage;
-    private SpinnerContainerPage _spinnerContainerPage;
     private ItemsPage _itemsPage;
-    private MemoImageTab _memoImageTab;
-    private WaitHelper _waitHelper;
     private NavigationMenuHelper _navigationMenuHelper;
+    private SpinnerContainerPage _spinnerContainerPage;
+    private WaitHelper _waitHelper;
     private const string _costLibraryName = "costLibraryName";
 
-
-    public CostLibrariesHelper(CostLibraryCreationWizardPage costLibraryCreationWizardPage, SpinnerContainerPage spinnerContainerPage,
-      CostLibrariesPage costLibrariesPage, ItemsPage itemsPage,
-      MemoImageTab memoImageTab, WaitHelper waitHelper, NavigationMenuHelper navigationMenuHelper)
+    public CostLibrariesHelper(CostLibrariesPage costLibrariesPage, CostLibraryCreationWizardPage costLibraryCreationWizardPage,
+      CostLibraryItemTabsPage costLibraryItemTabsPage, ItemsPage itemsPage,
+      NavigationMenuHelper navigationMenuHelper, SpinnerContainerPage spinnerContainerPage,
+      WaitHelper waitHelper)
     {
-      _costLibraryCreationWizardPage = costLibraryCreationWizardPage;
-      _spinnerContainerPage = spinnerContainerPage;
       _costLibrariesPage = costLibrariesPage;
+      _costLibraryCreationWizardPage = costLibraryCreationWizardPage;
+      _costLibraryItemTabsPage = costLibraryItemTabsPage;
       _itemsPage = itemsPage;
-      _memoImageTab = memoImageTab;
-      _waitHelper = waitHelper;
       _navigationMenuHelper = navigationMenuHelper;
-    }
-
-    public void ClickCreateButtonInTheCLCreationWizard()
-    {
-      _costLibraryCreationWizardPage.ClickCreateButton();
-      _spinnerContainerPage.WaitForSpinnerToBeVisible();
-      _spinnerContainerPage.WaitForSpinnerToBeInvisible();
+      _spinnerContainerPage = spinnerContainerPage;
+      _waitHelper = waitHelper;
     }
 
     public void CreateNewCostLibrary()
@@ -44,43 +38,96 @@ namespace ecui_e2e.Helper.CostLibraries
       _costLibrariesPage.ClickAddCostLibraryButton();
       _costLibraryCreationWizardPage.AddCostLibraryName(_costLibraryName);
       _costLibraryCreationWizardPage.ClickWbsName();
-      this.ClickCreateButtonInTheCLCreationWizard();
-    }
-    public void CreateCostLibraryAndAddItem(string itemCode)
-    {
+      _costLibraryCreationWizardPage.ClickCreateButton();
+      _spinnerContainerPage.WaitForSpinnerToBeVisible();
       _spinnerContainerPage.WaitForSpinnerToBeInvisible();
-      _navigationMenuHelper.ClickCostLibrariesLink();
-      _costLibrariesPage.ClickAddCostLibraryButton();
-      _costLibraryCreationWizardPage.AddCostLibraryName(_costLibraryName);
-      _costLibraryCreationWizardPage.ClickWbsName();
-      this.ClickCreateButtonInTheCLCreationWizard();
+    }
+    public void CreateCostLibraryAndAddItem(List<CostLibraryItem> costLibraryItems)
+    {
+      CreateNewCostLibrary();
+      CreateItem(costLibraryItems);
+      _spinnerContainerPage.WaitForSpinnerToBeInvisible();
+    }
+    public void CreateItem(List<CostLibraryItem> costLibraryItems)
+    {
       _itemsPage.ClickAddButton();
-      _itemsPage.EnterItemCode(itemCode);
-      _itemsPage.EnterItemDescription(0, "Test");
+      foreach (var item in costLibraryItems)
+      {
+        AddItemCode(item.Code);
+        _itemsPage.EnterItemDescription(0, item.Description);
+        SelectCostType(item.CostType);
+        SelectTakeoffUnit(item.TakeOffUnit);
+        SelectFormulaName(item.FormulaName);
+        SelectTaxable(item.Taxable);
+        CostsTab(item.Costs.Productivity, item.Costs.Rate);
+        WorkBreakdownStructuresTab();
+        AddItemImage(item.MemoImage.Image);
+      }
     }
-
-    public void AddAnItem(string itemCode)
+    public void AddItemCode(string itemCode)
     {
+      _itemsPage.ClickItemCode();
       _itemsPage.EnterItemCode(itemCode);
+      _itemsPage.PressEnterOnItemCode(itemCode);
     }
-
-    public void ClickMemoImageTab()
-    {
-      _memoImageTab.ClickMemoImageTab();
-    }
-
     public void AddItemImage(string filePath)
     {
-      _memoImageTab.AddImage(filePath);
+      _costLibraryItemTabsPage.ClickMemoImageTab();
+      _costLibraryItemTabsPage.AddImage(filePath);
+    }
+    public void CostsTab(double prod, double rate)
+    {
+      _costLibraryItemTabsPage.EnterProductivity(0, prod);
+      _costLibraryItemTabsPage.EnterRate(0, rate);
+    }
+    public void CommonStepsForDeleteOrDuplicateItem(List<CostLibraryItem> costLibraryItems)
+    {
+      CreateCostLibraryAndAddItem(costLibraryItems);
+      _itemsPage.ClickCostLibraryBreadcrumb();
+      _itemsPage.ClickMoreButton(0);
     }
     public void DeleteCostLibrary()
     {
       _spinnerContainerPage.WaitForSpinnerToBeInvisible();
       _navigationMenuHelper.ClickCostLibrariesLink();
-      _costLibrariesPage.ClickCostLibraryMoreButton();
-      _costLibrariesPage.ClickCostLibraryDeleteButton();
-      _costLibrariesPage.ConfirmDeleteCostLibrary();
-      _waitHelper.PowerNap("large");
+      _costLibrariesPage.RetunCountOfCostLibraries();
+
+      for (int i = 0; i < _costLibrariesPage.RetunCountOfCostLibraries(); i++)
+      {
+        _costLibrariesPage.ClickCostLibraryMoreButton();
+        _costLibrariesPage.ClickCostLibraryDeleteButton();
+        _costLibrariesPage.ClickOnConfirmationModal();
+        _costLibrariesPage.EnterDeleteConfirmationText("Delete");
+        _costLibrariesPage.ClickModalDeleteButton();
+        _waitHelper.PowerNap("large");
+      }
+    }
+    public void SelectCostType(string description)
+    {
+      _itemsPage.ClickCostTypeDropdownButton();
+      _itemsPage.WaitUntilCostTypeDropdownListIsVisible();
+      _itemsPage.ClickCostTypeDropdownList();
+    }
+    public void SelectFormulaName(string formulaName)
+    {
+      _itemsPage.ClickFormulaDropdownButton();
+      _itemsPage.ClickFormulaAreaOption();
+    }
+    public void SelectTakeoffUnit(string unitValue)
+    {
+      _itemsPage.ClickTakeoffUnitDropdownButton();
+      _itemsPage.ClickTakeoffUnitAcreOption();
+    }
+    public void SelectTaxable(string taxableValue)
+    {
+      _itemsPage.ClickTaxableDropdownButton();
+      _itemsPage.ClickTaxableOption();
+    }
+    public void WorkBreakdownStructuresTab()
+    {
+      _costLibraryItemTabsPage.ClickWBSTabHeader();
+      _costLibraryItemTabsPage.SelectWbsDivision();
+      _costLibraryItemTabsPage.SelectWbsDivision2();
     }
   }
 }

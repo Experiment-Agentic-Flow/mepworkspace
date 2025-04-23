@@ -32,13 +32,13 @@ namespace ecui_e2e.Steps.Projects
     private Project _project;
     private Project _projectExpected;
     private BreadcrumbsPage _breadcrumbsPage;
-    private MemoImageTab _memoImageTab;
+    private CostLibraryItemTabsPage _memoImageTab;
     private ProjectsHelper _projectsHelper;
     private UnitsComboBoxPage _unitsComboBoxPage;
     private SpinnerContainerPage _spinnerContainerPage;
     private RandomGeneratorHelper _randomGeneratorHelper;
     public ProjectCreationWizardStepDefinition(ProjectCreationWizardPage projectCreationWizardPage, Project project, Project projectExpected, UnitsComboBoxPage unitsComboBoxPage, SpinnerContainerPage spinnerContainerPage,
-          ProjectsHelper projectsHelper, MemoImageTab memoImageTab, WebDriverManager webDriverManager, ActionsHelper actionsHelper, ScenarioContext scenarioContext, BreadcrumbsPage breadcrumbsPage, RandomGeneratorHelper randomGeneratorHelper)
+          ProjectsHelper projectsHelper,CostLibraryItemTabsPage memoImageTab, WebDriverManager webDriverManager, ActionsHelper actionsHelper, ScenarioContext scenarioContext, BreadcrumbsPage breadcrumbsPage, RandomGeneratorHelper randomGeneratorHelper)
     {
       _projectCreationWizardPage = projectCreationWizardPage;
       _webDriverManager = webDriverManager;
