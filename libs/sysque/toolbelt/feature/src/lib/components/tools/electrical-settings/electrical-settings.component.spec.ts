@@ -22,6 +22,7 @@ import { ElectricalSettingsInformation } from '../../../models/electrical-settin
 import { ElectricalSettingsStatusResult } from '../../../models/electrical-settings-return';
 import { ElectricalSettingsReturnCodes } from '../../../models/electrical-settings-return-codes';
 import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
+import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 
 describe('ElectricalSettingsComponent', () => {
   let component: ElectricalSettingsComponent;
@@ -41,10 +42,6 @@ describe('ElectricalSettingsComponent', () => {
       writable: true,
     });
 
-    const dockedState = { 
-      releaseVersion: '12.0.2',
-    };
-
     facade = {
       getElectricalSystemsInformation: jest.fn().mockReturnValue(of({})),
       getElectricalShortcutsModifiersInformation: jest.fn().mockReturnValue(of({})),
@@ -53,7 +50,7 @@ describe('ElectricalSettingsComponent', () => {
       closeWindow: jest.fn(),
       updateLocalStorage: jest.fn(),
       onWindowResize: jest.fn(),
-      getLocalStorage: jest.fn().mockReturnValue(dockedState)
+      getState: jest.fn().mockReturnValue(new SysqueElectricalState())
     } as unknown as jest.Mocked<IElectricalSettingsFacade>;
 
     acrylicSurfaceService = {
@@ -154,8 +151,8 @@ describe('ElectricalSettingsComponent', () => {
       rotationAngle: '',
       imageDescription: '',
       alternateDescription: '',
-      connectSize: '',
       isNominalSize: false,
+      connectSize: ''
     };
     const shortcuts: ElectricalSettingsShortcuts = {
       shortcutsKeyOne: [],
@@ -864,5 +861,38 @@ describe('ElectricalSettingsComponent', () => {
     // Assert
     expect(component.close.emit).toHaveBeenCalled();
     expect(acrylicSurfaceService.hide).toHaveBeenCalled();
+  });
+
+  it('should return true for releaseVersion "12.0" (smaller than "12.0.2")', () => {
+    // Arrange
+    component.releaseVersion = '12.0';
+
+    // Act
+    const result = component.isVersionSmaller();
+
+    // Assert
+    expect(result).toBeTruthy(); // "12.0" is smaller than "12.0.2"
+  });
+
+  it('should return false for releaseVersion "12.1" (greater than "12.0.2")', () => {
+    // Arrange
+    component.releaseVersion = '12.1';
+
+    // Act
+    const result = component.isVersionSmaller();
+
+    // Assert
+    expect(result).toBeFalsy(); // "12.1" is greater than "12.0.2"
+  });
+
+  it('should return false for releaseVersion "12.0.2" (equal to "12.0.2")', () => {
+    // Arrange
+    component.releaseVersion = '12.0.2';
+
+    // Act
+    const result = component.isVersionSmaller();
+
+    // Assert
+    expect(result).toBeFalsy(); // "12.0.2" is equal to "12.0.2"
   });
 });

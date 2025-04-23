@@ -5,7 +5,7 @@ import { MockStore, provideMockStore } from '@ngrx/store/testing';
 import { ModelsFacade } from './models.facade';
 import * as ModelsSelector from './models.selectors';
 import * as ModelsAction from './models.actions';
-import { AddModelDetails, Model3D, Template, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
+import { AddModelDetails, Model3D, PropertyType, Template, Update3DModelRequest } from '@hcworkspace/livecount/models/model';
 
 describe('ModelsFacade', () => {
   let actions$ = new Subject<any>();
@@ -198,8 +198,8 @@ describe('ModelsFacade', () => {
   describe('model3DProperties$', () => {
     it('should fetch the model3DProperties from state', () => {
       const expectedModelProperties = [
-        { id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common', type: 'string' },
-        { id: 'Weight,Tekla Quantity', name: 'Weight', setName: 'Tekla Quantity', type: 'number' },
+        { id: 'Class,Tekla Common', name: 'Class', setName: 'Tekla Common', type: PropertyType.StringValue},
+        { id: 'Weight,Tekla Quantity', name: 'Weight', setName: 'Tekla Quantity', type: PropertyType.IntValue },
       ];
       const storeMock = TestBed.inject(MockStore);
       storeMock.overrideSelector(ModelsSelector.ModelsQuery.getModel3DProperties, expectedModelProperties);

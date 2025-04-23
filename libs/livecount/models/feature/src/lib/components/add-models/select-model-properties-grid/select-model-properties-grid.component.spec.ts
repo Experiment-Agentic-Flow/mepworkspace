@@ -6,7 +6,7 @@ import { SelectModelPropertiesGridConfig } from './configuration/select-model-pr
 import dxDataGrid, { ContentReadyEvent } from 'devextreme/ui/data_grid';
 import { SelectModelPropertiesColumnDefinition } from './configuration/select-model-properties-grid-column-definition';
 import { BehaviorSubject } from 'rxjs';
-import { PropertyInfo } from '@hcworkspace/livecount/models/model';
+import { PropertyInfo, PropertyType } from '@hcworkspace/livecount/models/model';
 import { AddModelDialogService } from '../../../services/add-model-dialog.service';
 import { SimpleChange } from '@angular/core';
 
@@ -81,12 +81,12 @@ describe(SelectModelPropertiesGridComponent.name, () => {
   describe('OnInit', () => {
     it('should subscribe to allModelProperties$ and selectedModelProperties$ on init', () => {
       const properties: PropertyInfo[] = [
-        { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: 'string' },
-        { id: 'Length,Other', name: 'Length', setName: 'Other', type: 'number' },
-        { id: 'Width,Other', name: 'Width', setName: 'Other', type: 'number' },
+        { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: PropertyType.StringValue },
+        { id: 'Length,Other', name: 'Length', setName: 'Other', type: PropertyType.IntValue },
+        { id: 'Width,Other', name: 'Width', setName: 'Other', type: PropertyType.IntValue },
       ];
       const selectedProperties: PropertyInfo[] = [
-        { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: 'string' },
+        { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: PropertyType.StringValue },
       ];
 
       (testSubject.addModelDialogService.allModelProperties$ as BehaviorSubject<PropertyInfo[]>).next(properties);
@@ -113,7 +113,7 @@ describe(SelectModelPropertiesGridComponent.name, () => {
     });
 
     it('should configure grid options', () => {
-      testSubject.component.properties = [{ id: '1', name: 'Property1', setName: 'Set1', type: 'number' }];
+      testSubject.component.properties = [{ id: '1', name: 'Property1', setName: 'Set1', type: PropertyType.IntValue }];
       (testSubject.component as any).configureGridOptions();
 
       expect(testSubject.component.gridOptions).toBeDefined();
@@ -136,7 +136,7 @@ describe(SelectModelPropertiesGridComponent.name, () => {
     it('should set the selected properties', () => {
       testSubject.component.selectedProperties = [];
 
-      const propertiesToSet = [{ id: 'id1', name: 'name', setName: 'setName', type: 'type' }];
+      const propertiesToSet = [{ id: 'id1', name: 'name', setName: 'setName', type: PropertyType.StringValue }];
       testSubject.component[`onRowSelectionChanged`]({ selectedRowsData: propertiesToSet });
       const setSelectedPropertiesSpy = jest.spyOn(testSubject.addModelDialogService, 'setSelectedProperties');
 
@@ -147,7 +147,7 @@ describe(SelectModelPropertiesGridComponent.name, () => {
     });
 
     it('should not call setSelectedProperties if the template is selected', () => {
-      const propertiesToSet = [{ id: 'id1', name: 'name', setName: 'setName', type: 'type' }];
+      const propertiesToSet = [{ id: 'id1', name: 'name', setName: 'setName', type: PropertyType.StringValue }];
       testSubject.component.selectedProperties = propertiesToSet;
 
       
@@ -168,7 +168,7 @@ describe(SelectModelPropertiesGridComponent.name, () => {
           id: `id${i}`,
           name: `name`,
           setName: 'setname',
-          type: 'type',
+          type: PropertyType.StringValue,
         })
       );
       testSubject.component[`onRowSelectionChanged`]({ selectedRowsData: propertiesToSet });
@@ -188,7 +188,7 @@ describe(SelectModelPropertiesGridComponent.name, () => {
           id: `id${i}`,
           name: `name`,
           setName: 'setname',
-          type: 'type',
+          type: PropertyType.StringValue,
         })
       );
       testSubject.component.selectedProperties = maximumProperties.map((x) => ({ ...x }));
@@ -228,7 +228,7 @@ describe(SelectModelPropertiesGridComponent.name, () => {
           id: `id${i}`,
           name: `name`,
           setName: 'setname',
-          type: 'type',
+          type: PropertyType.StringValue,
         })
       );
 

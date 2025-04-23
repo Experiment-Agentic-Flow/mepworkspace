@@ -12,6 +12,7 @@ export * from './lib/components/estimate/helpers/EstimateChangeHelper';
 
 export * from './lib/data/Estimate';
 export * from './lib/data/EstimateItem';
+export * from './lib/data/pass';
 export * from './lib/data/EstimateFieldInfoTemplates';
 export * from './lib/data/TypeId';
 export * from './lib/data/CostItem';

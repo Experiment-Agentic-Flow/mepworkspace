@@ -6,6 +6,8 @@ import { StateService } from '../../../application-services/state.service';
 import { CustomCellTemplateComponent } from '../templates/custom-cell-template/custom-cell-template.component';
 import { stripInvisibleUnicodeCharacters } from '../../../constants/constants';
 import { ValidationCallbackData } from 'devextreme/common';
+import { CellValidationComponent } from '../templates/cell-validation/cell-validation.component';
+import { CellValidationEditTemplateComponent } from '../templates/cell-validation-edit-template/cell-validation-edit-template.component';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridColumnDefinition {
@@ -97,6 +99,27 @@ export class TakeoffItemGridColumnDefinition {
     customCellTemplate: {
       templateName: 'customCellTemplate',
       component: CustomCellTemplateComponent,
+    },
+  });
+
+  count = createColumnOptions({
+    width: 85,
+    alignment: 'left',
+    dataField: 'count' + '.value',
+    dataType: 'number',
+    name: 'count',
+    caption: this.translocoService.translate('quantityTakeoffFeature.columnHeaders.count'),
+    allowEditing: true,
+    allowSearch: true,
+    allowFiltering: true,
+    visible: true,
+    customCellTemplate: {
+      templateName: 'cellValidationTemplate',
+      component: CellValidationComponent,
+    },
+    customEditCellTemplate: {
+      templateName: 'cellValidationEditTemplate',
+      component: CellValidationEditTemplateComponent,
     },
   });
 

@@ -14,6 +14,9 @@ import {
 import { SharedCostTypesDataAccessModule } from '@hcworkspace/ecui/shared/cost-types/data-access';
 import { SharedCostTypesFeatureModule } from '@hcworkspace/ecui/shared/cost-types/feature';
 import { EstimatesConfig, SharedEstimatesDataAccessModule } from '@hcworkspace/ecui/shared/estimates/data-access';
+import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
+// Ensure the file exists or update the path to the correct location
+import { mepEmailConfig } from './module-configs/mep-email.config'; // Verify this file exists
 import {
   StateService as EcuiSharedEstimatesStateServiceInterface,
   SharedEstimatesFeatureModule,
@@ -103,6 +106,7 @@ import { SharedPlatformLogrocketDataAccessModule } from '@hcworkspace/shared/pla
 import { SharedMepLicenseDataAccessModule } from '@hcworkspace/shared/platform/mep-license/data-access';
 import { SharedMepLicenseFeatureModule } from '@hcworkspace/shared/platform/mep-license/feature';
 import { ProjectsConfig } from '@hcworkspace/shared/platform/projects/data-access';
+import { SharedPlatformProjectsDataAccessModule } from '@hcworkspace/shared/platform/projects/data-access';
 import {
   SharedTermsOfServiceDataAccessModule,
   StateService as TermsStateServiceInterface,
@@ -216,6 +220,10 @@ const env = browserWindow['__environment'] || {};
           }
         },
       }),
+    },
+    {
+      provide: MepEmailConfig,
+      useValue: mepEmailConfig,
     },
     {
       provide: HTTP_INTERCEPTORS,
@@ -357,6 +365,7 @@ const env = browserWindow['__environment'] || {};
     SharedFormulasDataAccessModule,
     SharedApplicationNavigationDataAccessModule,
     SharedApplicationNavigationFeatureModule,
+    SharedPlatformProjectsDataAccessModule,
     SharedLegacyUiModule,
     TranslocoModule,
     TranslocoLocaleModule,
@@ -372,6 +381,7 @@ const env = browserWindow['__environment'] || {};
     SharedPlatformGainsightUtilModule,
     SharedPlatformLogrocketDataAccessModule.forRoot(logrocketDataAccessConfig),
     SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
+    SharedPlatformProjectsDataAccessModule,
   ],
   bootstrap: [AppComponent],
 })

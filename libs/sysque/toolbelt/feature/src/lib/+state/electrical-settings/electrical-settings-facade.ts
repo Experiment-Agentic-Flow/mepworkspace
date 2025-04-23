@@ -8,7 +8,10 @@ import { Store } from '@ngrx/store';
 import { Observable, take } from 'rxjs';
 import { IElectricalSettingsFacade } from '../../../../../data-access/src/lib/domain/facades-models/electrical-settings-facade-interface';
 import { BackendService } from '../../../../../utils/src/lib/sysque-backend/backend.service';
-import { ElectricalSettingsInformation, ElectricalSettingsObjectInformation } from '../../models/electrical-settings-information';
+import {
+  ElectricalSettingsInformation,
+  ElectricalSettingsObjectInformation,
+} from '../../models/electrical-settings-information';
 import { ElectricalSettingsStatusResult } from '../../models/electrical-settings-return';
 import { ElectricalSettingsObject } from '../../models/electrical-settings-shortcuts';
 import {
@@ -24,6 +27,7 @@ import {
 import { LocalStorageService } from '../../../../../utils/src/lib/local-storage/local-storage.service';
 import { GlobalConstants } from '../../constants/global-constants';
 import { CallsService } from '../../../../../utils/src/lib/backend-calls/calls-backend-service';
+import { SysqueElectricalState } from '../../models/sysque-electrical-state';
 
 @Injectable({
   providedIn: 'root',
@@ -33,7 +37,7 @@ export class ElectricalSettingsFacade implements IElectricalSettingsFacade {
     private store: Store<ElectricalSettingsState>,
     private backendService: BackendService,
     private localStorage: LocalStorageService,
-    private service: CallsService,
+    private service: CallsService
   ) {}
 
   public onWindowResize(height: number): void {
@@ -62,14 +66,14 @@ export class ElectricalSettingsFacade implements IElectricalSettingsFacade {
   }
 
   public closeWindow(): void {
-    this.backendService.onCloseWindow().pipe(take(1)).subscribe();;
+    this.backendService.onCloseWindow().pipe(take(1)).subscribe();
   }
 
   public updateLocalStorage(key: string, value: any): void {
     this.localStorage.updateStorage(key, value);
   }
 
-  public getLocalStorage(key: string): any {
-    return this.localStorage.getStorage(key);
+  public getState(): SysqueElectricalState {
+    return this.localStorage.getStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY) as SysqueElectricalState;
   }
 }
