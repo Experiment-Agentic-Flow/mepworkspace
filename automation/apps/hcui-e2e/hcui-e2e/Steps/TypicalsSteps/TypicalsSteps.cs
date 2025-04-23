@@ -241,7 +241,8 @@ namespace hcui_e2e.Steps.TypicalsSteps
     [When(@"the estimator edits a typical")]
     public void WhenTheEstimatorEditsATypical()
     {
-      _typicalsHelper.EditTypical(0, 0,1, typicalsDataList[2], "Area",wbsAreaTag);
+      List<int> index1 = new List<int> { 0};
+      _typicalsHelper.EditTypical(0, index1, typicalsDataList[2], "Area",wbsAreaTag);
     }
 
     [Then(@"edited typical values should be updated in audit trail grid")]
@@ -263,7 +264,8 @@ namespace hcui_e2e.Steps.TypicalsSteps
     [When(@"the estimator sets the quantity of wbs tags to zero")]
     public void WhenTheEstimatorSetsTheQuantityOfWbsTagsToZero()
     {
-      _typicalsHelper.EditTypical(0, 0,1, typicalsDataList[3], "Area", wbsAreaTag, false);
+      List<int> index1 = new List<int> { 0 };
+      _typicalsHelper.EditTypical(0, index1, typicalsDataList[3], "Area", wbsAreaTag, false);
     }
 
     [Then(@"the count and total should be updated in audit trail grid")]
@@ -285,7 +287,8 @@ namespace hcui_e2e.Steps.TypicalsSteps
     [When(@"the estimator deletes all items from items grid")]
     public void WhenTheEstimatorDeletesAllItemsFromItemsGrid()
     {
-      _typicalsHelper.EditTypical(0, 0,2, typicalsDataList[4], "Area", wbsAreaTag);
+      List<int> index1 = new List<int> { 0 ,1};
+      _typicalsHelper.EditTypical(0, index1, typicalsDataList[4], "Area", wbsAreaTag);
     }
 
     [Then(@"the count price labor and total should be updated in audit trail grid")]
@@ -320,7 +323,8 @@ namespace hcui_e2e.Steps.TypicalsSteps
     [When(@"the estimator edits a typical assigning quantity to different wbs category tag")]
     public void WhenTheEstimatorEditsATypicalAssigningQuantityToDifferentWbsCategoryTag()
     {
-      _typicalsHelper.EditTypical(0, 0, 1, typicalsDataList[2], "Phase", wbsPhaseTag);
+      List<int> index1 = new List<int> { 0};
+      _typicalsHelper.EditTypical(0, index1, typicalsDataList[2], "Phase", wbsPhaseTag);
     }
 
     [Then(@"edited wbs category and quantity should be displayed correctly in edit typical dialog")]
@@ -461,6 +465,7 @@ namespace hcui_e2e.Steps.TypicalsSteps
       _estimateWbsHelper.AddWbsTagAndNavigateToTakeoffGraphical(0, wbsAreaTag);
     }
 
+    [Given(@"the estimator creates typical with length items and bends")]
     [When(@"the estimator creates typical with length items and bends")]
     public void WhenTheEstimatorCreatesTypicalWithLengthItemsAndBends()
     {
@@ -577,6 +582,27 @@ namespace hcui_e2e.Steps.TypicalsSteps
     public void ThenAndTheEditedTypicalEstimateItemValuesShouldBeUpdatedInAuditTrailGrid()
     {
       _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[28], 0);
+    }
+
+    [When(@"the estimator edits typical with length items and bends")]
+    public void WhenTheEstimatorEditsTypicalWithLengthItemsAndBends()
+    {
+      _waitHelper.PowerNap("xlarge");
+      List<int> index1 = new List<int> { 0, 1 };
+      List<int> index2 = new List<int> { 2 };
+      List<int> index3 = new List<int> { 0, 1, 2 };
+      _typicalsHelper.EditTypical(0,index1, typicalsDataList[31], "Area", wbsAreaTag);
+      _typicalsHelper.EditTypical(1, index2, typicalsDataList[32], "Area", wbsAreaTag);
+      _typicalsHelper.EditTypical(2, index3, typicalsDataList[33], "Area", wbsAreaTag);
+    }
+
+    [Then(@"edited typical details should be displayed in audit trail grid")]
+    public void ThenEditedTypicalDetailsShouldBeDisplayedInAuditTrailGrid()
+    {
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[31], 0, typicalGraphical: true);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[32], 1, typicalGraphical: true);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[33], 2, typicalGraphical: true);
+      _projectHelper.DeleteAllProjects();
     }
   }
 }

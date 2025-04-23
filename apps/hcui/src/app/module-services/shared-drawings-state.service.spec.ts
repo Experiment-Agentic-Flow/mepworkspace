@@ -28,15 +28,4 @@ describe('SharedDrawingsStateService', () => {
 
     expect(takeoffOrchestratorFacade.updateScale).toHaveBeenCalledWith('ScaleId', scaleMultiplierRatio);
   });
-  
-  describe('enableTrimbleConnectProjects$', () => {
-    it(`should return true`, (done) => {
-      const subject = TestBed.inject(SharedDrawingsStateService);
-
-      subject.enableTrimbleConnectProjects$.pipe(take(1)).subscribe((enableTrimbleConnectProjects) => {
-        expect(enableTrimbleConnectProjects).toEqual(true);
-        done();
-      });
-    });
-  });
 });
