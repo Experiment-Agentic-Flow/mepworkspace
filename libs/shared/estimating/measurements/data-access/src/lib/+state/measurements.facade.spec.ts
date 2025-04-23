@@ -105,6 +105,26 @@ describe('MeasurementsFacade', () => {
       expect(measurementsFacade.selectedEstimateMeasurements()).toEqual([]);
     });
 
+    describe('when NOT tracking measurements', () => {
+      beforeEach(() => {
+        initialState.trackingMeasurements = false;
+      });
+
+      it('should not fetch measurements on estimate change', async () => {
+        jest.spyOn(estimatesApi, 'selectedEstimateId').mockImplementation(signal('test-estimate-id'));
+
+        const fetchedMeasurements = [{ id: 'test-mmt-id' }] as Measurement[];
+        jest.spyOn(measurementService, 'getMeasurementsByEstimateId').mockReturnValue(of(fetchedMeasurements));
+
+        const measurementsFacade = TestBed.inject(MeasurementsFacade);
+        await TestBed.inject(ApplicationRef).whenStable();
+        expect(measurementService.getMeasurementsByEstimateId).not.toHaveBeenCalled();
+
+        await TestBed.inject(ApplicationRef).whenStable();
+        expect(measurementsFacade.selectedEstimateMeasurements()).toEqual([]);
+      });
+    });
+
     describe('when tracking measurements', () => {
       beforeEach(() => {
         initialState.trackingMeasurements = true;
