@@ -3,7 +3,7 @@ import { createAction, props, union } from '@ngrx/store';
 
 export const updateTakeoffSuccess = createAction(
   '[TakeoffOrchestrator API] Update Takeoff Completed',
-  (payload: AnnotationGroupSaveObject[]) => ({ payload })
+  props<{ annotationGroupSaveObjects: AnnotationGroupSaveObject[] }>()
 );
 
 export const updateTakeoffFailed = createAction(

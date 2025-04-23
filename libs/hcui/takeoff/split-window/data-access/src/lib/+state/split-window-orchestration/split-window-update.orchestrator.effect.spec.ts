@@ -145,22 +145,22 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
       } as AnnotationGroup;
       const annotationGroups = [annotationGroup];
 
-      const annotationGroupSaveObject: AnnotationGroupSaveObject[] = [];
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [];
       annotationGroups.forEach((annotationGroup) => {
-        annotationGroupSaveObject.push({
+        annotationGroupSaveObjects.push({
           annotationGroup: annotationGroup,
           crudOperation: CrudOperation.save,
         } as AnnotationGroupSaveObject);
       });
 
       actions$ = hot('a', {
-        a: GraphicalTakeoffActions.updateTakeoffSuccess(annotationGroupSaveObject),
+        a: GraphicalTakeoffActions.updateTakeoffSuccess({annotationGroupSaveObjects}),
       });
 
       effects.updateTakeoffSuccess$.subscribe();
       expect(actions$).toSatisfyOnFlush(() => {
         expect(broadcastService.publish).toHaveBeenCalledWith(
-          SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffSuccess(annotationGroupSaveObject)
+          SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffSuccess(annotationGroupSaveObjects)
         );
       });
     });
@@ -179,16 +179,16 @@ describe('SplitWindowUpdateOrchestratorEffects', () => {
       } as AnnotationGroup;
       const annotationGroups = [annotationGroup];
 
-      const annotationGroupSaveObject: AnnotationGroupSaveObject[] = [];
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = [];
       annotationGroups.forEach((annotationGroup) => {
-        annotationGroupSaveObject.push({
+        annotationGroupSaveObjects.push({
           annotationGroup: annotationGroup,
           crudOperation: CrudOperation.save,
         } as AnnotationGroupSaveObject);
       });
 
       actions$ = hot('a', {
-        a: GraphicalTakeoffActions.updateTakeoffSuccess(annotationGroupSaveObject),
+        a: GraphicalTakeoffActions.updateTakeoffSuccess({annotationGroupSaveObjects}),
       });
       
       effects.updateTakeoffSuccess$.subscribe();

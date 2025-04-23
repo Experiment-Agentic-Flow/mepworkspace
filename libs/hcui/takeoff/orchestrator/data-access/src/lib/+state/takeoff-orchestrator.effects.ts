@@ -156,7 +156,7 @@ export class TakeoffOrchestratorEffects {
               );
 
               return of(
-                TakeoffOrchestratorEvents.updateTakeoffSuccess(annotationGroupSaveObjects),
+                TakeoffOrchestratorEvents.updateTakeoffSuccess({ annotationGroupSaveObjects }),
                 AnnotationCommands.updateAnnotationGroupsUpdateTakeoffSagaSuccess(annotationGroupSaveObjects)
               );
             })

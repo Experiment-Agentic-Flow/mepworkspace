@@ -41,7 +41,7 @@ export class SplitWindowUpdateOrchestratorEffects {
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(([action]) => {
           this.broadcastService.publish(
-            SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffSuccess(action.payload)
+            SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffSuccess(action.annotationGroupSaveObjects)
           );
         })
       ),
@@ -51,9 +51,7 @@ export class SplitWindowUpdateOrchestratorEffects {
   deleteLineItemsByAnnotationsSuccess$ = createEffect(
     () =>
       this.actions$.pipe(
-        ofType(
-          EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess,          
-        ),
+        ofType(EstimateTakeoffActions.deleteLineItemsByAnnotationsSuccess),
         withLatestFrom(this.splitWindowDrawingFacade.isWindowDrawingDetached$),
         filter(([_, isWindowDrawingDetached]) => isWindowDrawingDetached),
         map(() => {
