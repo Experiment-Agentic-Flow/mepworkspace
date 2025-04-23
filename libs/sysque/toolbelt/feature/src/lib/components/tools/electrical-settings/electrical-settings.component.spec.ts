@@ -42,6 +42,10 @@ describe('ElectricalSettingsComponent', () => {
       writable: true,
     });
 
+    const dockedState = { 
+      releaseVersion: '12.0.2',
+    };
+
     facade = {
       getElectricalSystemsInformation: jest.fn().mockReturnValue(of({})),
       getElectricalShortcutsModifiersInformation: jest.fn().mockReturnValue(of({})),
@@ -50,7 +54,7 @@ describe('ElectricalSettingsComponent', () => {
       closeWindow: jest.fn(),
       updateLocalStorage: jest.fn(),
       onWindowResize: jest.fn(),
-      getState: jest.fn().mockReturnValue(new SysqueElectricalState())
+      getState: jest.fn().mockReturnValue(dockedState)
     } as unknown as jest.Mocked<IElectricalSettingsFacade>;
 
     acrylicSurfaceService = {
@@ -91,40 +95,42 @@ describe('ElectricalSettingsComponent', () => {
 
   it('should set isConduitRunSelectionVisible to true if releaseVersion is greater than 12.0.1', () => {
     // Arrange
-    const mockState = {releaseVersion: '12.1.0'};
-    jest.spyOn(facade, 'getLocalStorage').mockReturnValue(mockState);
+    const mockState: SysqueElectricalState = new SysqueElectricalState();
+    mockState.releaseVersion = '12.1.0';
+    jest.spyOn(facade, 'getState').mockReturnValue(mockState);
     jest.spyOn(component, 'isVersionGreaterThan1201').mockReturnValue(true);
     component.isConduitRunSelectionVisible = false;
 
     // Act
-    const state = facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+    const state = facade.getState();
     component.releaseVersion = state.releaseVersion;
     if (component.isVersionGreaterThan1201(component.releaseVersion)) {
       component.isConduitRunSelectionVisible = true;
     }
 
     // Assert
-    expect(facade.getLocalStorage).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+    expect(facade.getState).toHaveBeenCalledTimes(1);
     expect(component.isVersionGreaterThan1201).toHaveBeenCalledWith('12.1.0');
     expect(component.isConduitRunSelectionVisible).toBe(true);
   });
 
   it('should not set isConduitRunSelectionVisible to true if releaseVersion is not greater than 12.0.1', () => {
     // Arrange
-    const mockState = {releaseVersion: '12.0.0'};
-    jest.spyOn(facade, 'getLocalStorage').mockReturnValue(mockState);
+    const mockState: SysqueElectricalState = new SysqueElectricalState();
+    mockState.releaseVersion = '12.0.0';
+    jest.spyOn(facade, 'getState').mockReturnValue(mockState);
     jest.spyOn(component, 'isVersionGreaterThan1201').mockReturnValue(false);
     component.isConduitRunSelectionVisible = false;
     
     // Act
-    const state = facade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+    const state = facade.getState();
     component.releaseVersion = state.releaseVersion;
     if (component.isVersionGreaterThan1201(component.releaseVersion)) {
       component.isConduitRunSelectionVisible = true;
     }
 
     // Assert
-    expect(facade.getLocalStorage).toHaveBeenCalledWith(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
+    expect(facade.getState).toHaveBeenCalledTimes(1);
     expect(component.isVersionGreaterThan1201).toHaveBeenCalledWith('12.0.0');
     expect(component.isConduitRunSelectionVisible).toBe(false);
   });
@@ -861,38 +867,5 @@ describe('ElectricalSettingsComponent', () => {
     // Assert
     expect(component.close.emit).toHaveBeenCalled();
     expect(acrylicSurfaceService.hide).toHaveBeenCalled();
-  });
-
-  it('should return true for releaseVersion "12.0" (smaller than "12.0.2")', () => {
-    // Arrange
-    component.releaseVersion = '12.0';
-
-    // Act
-    const result = component.isVersionSmaller();
-
-    // Assert
-    expect(result).toBeTruthy(); // "12.0" is smaller than "12.0.2"
-  });
-
-  it('should return false for releaseVersion "12.1" (greater than "12.0.2")', () => {
-    // Arrange
-    component.releaseVersion = '12.1';
-
-    // Act
-    const result = component.isVersionSmaller();
-
-    // Assert
-    expect(result).toBeFalsy(); // "12.1" is greater than "12.0.2"
-  });
-
-  it('should return false for releaseVersion "12.0.2" (equal to "12.0.2")', () => {
-    // Arrange
-    component.releaseVersion = '12.0.2';
-
-    // Act
-    const result = component.isVersionSmaller();
-
-    // Assert
-    expect(result).toBeFalsy(); // "12.0.2" is equal to "12.0.2"
   });
 });
