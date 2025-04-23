@@ -398,8 +398,8 @@ describe(TakeoffItemGridComponent.name, () => {
         });
       });
 
-      describe('convertPSetToManagePropertyType', () => {
-        it('should convert the psetDefinitions to the ManagePropertyType', () => {
+      describe('convertPSetToPropertyInfoType', () => {
+        it('should convert the psetDefinitions to the PropertyInfoType', () => {
           const psetDefinitionsResponse = [
             {
               connectFileId: 'file-1',
@@ -599,7 +599,7 @@ describe(TakeoffItemGridComponent.name, () => {
         });
 
         it('should set up columns by job item type when takeoff manager is loaded for the first time', (done) => {
-          component.isManagePropertyChangesPending = false;
+          component.ismanagePropertiesChangesPending = false;
           component.loaderEnabled = false;
           component.selectedView = { id: 'default', name: 'Default', isDefaultView: true };
 
@@ -1036,7 +1036,7 @@ describe(TakeoffItemGridComponent.name, () => {
             component.onApplyChanges(applyChangesEvent);
 
             expect(component.updatedActiveColumnsList).toEqual(applyChangesEvent.activeColumnList);
-            expect(component.isManagePropertyChangesPending).toBeTrue();
+            expect(component.ismanagePropertiesChangesPending).toBeTrue();
             expect(spy).toHaveBeenCalledWith(applyChangesEvent.activeColumnList);
           });
 
@@ -1048,7 +1048,7 @@ describe(TakeoffItemGridComponent.name, () => {
               { name: 'propertyName,pset', caption: 'propertyName,pset' },
             ]);
             component.selectedView = { id: 'default', name: 'Default' };
-            component.isManagePropertyChangesPending = true;
+            component.ismanagePropertiesChangesPending = true;
             component.updatedActiveColumnsList = [
               { id: 'itemDescription', name: 'Item Description' },
               { id: 'Family_type,pset', name: 'Family_type,pset' },
@@ -1058,7 +1058,7 @@ describe(TakeoffItemGridComponent.name, () => {
 
             expect(quantityTakeoffManagerFacade.setGridEdited).toHaveBeenCalledWith(true);
             expect(spy).toHaveBeenCalledWith({ inactiveColumnInfo: [] });
-            expect(component.isManagePropertyChangesPending).toBeFalsy();
+            expect(component.ismanagePropertiesChangesPending).toBeFalsy();
             expect(component.mepGrid.dxGrid.instance.addColumn).toHaveBeenCalledTimes(1);
           });
 
@@ -1089,7 +1089,7 @@ describe(TakeoffItemGridComponent.name, () => {
         
             expect(handleColumnVisibilityAndOrderSpy).toHaveBeenCalledWith(['Column 1']);
             expect(component.updatedActiveColumnsList).toEqual([]);
-            expect(component.isManagePropertyChangesPending).toBe(false);
+            expect(component.ismanagePropertiesChangesPending).toBe(false);
           });
         });
 
@@ -1507,7 +1507,7 @@ describe(TakeoffItemGridComponent.name, () => {
           (component.mepGrid.dxGrid.instance.instance as jest.Mock).mockReturnValueOnce({
             endCustomLoading: endLoadingSpy,
           });
-          component.isManagePropertyChangesPending = false;
+          component.ismanagePropertiesChangesPending = false;
           component.loaderEnabled = true;
 
           (quantityTakeoffManagerFacade.isTakeoffManagerLoaded$ as Subject<boolean>).next(true);
@@ -1599,7 +1599,7 @@ describe(TakeoffItemGridComponent.name, () => {
             component.onApplyChanges(applyChangesEvent);
 
             expect(component.updatedActiveColumnsList).toEqual(applyChangesEvent.activeColumnList);
-            expect(component.isManagePropertyChangesPending).toBeTrue();
+            expect(component.ismanagePropertiesChangesPending).toBeTrue();
             expect(spy).toHaveBeenCalledWith(applyChangesEvent.activeColumnList);
           });
 
@@ -1613,7 +1613,7 @@ describe(TakeoffItemGridComponent.name, () => {
             const applyChangesEvent = { activeColumnList };
             component.onApplyChanges(applyChangesEvent);
 
-            expect(component.isManagePropertyChangesPending).toBeFalsy();
+            expect(component.ismanagePropertiesChangesPending).toBeFalsy();
             expect(spy).not.toHaveBeenCalled();
           });
         });
@@ -1687,7 +1687,3 @@ function getBareMinimumGridConfig(): TakeoffItemGridConfig {
     } as MEPGridOptions,
   } as TakeoffItemGridConfig;
 }
-
-
- 
-

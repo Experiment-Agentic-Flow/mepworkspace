@@ -89,7 +89,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   currentGridStateInfo: any;
   activeColumnsList: PropertyInfo[] = [];
   inactiveColumnsList: PropertyInfo[] = [];
-  isManagePropertyChangesPending: boolean;
+  ismanagePropertiesChangesPending: boolean;
   updatedActiveColumnsList: PropertyInfo[] = [];
   private activeColumnsListChange$ = new Subject<PropertyInfo[]>();
   selectedEstimateId: string;
@@ -327,7 +327,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
         takeUntil(this.unsubscribe$)
       )
       .subscribe(() => {
-        if (this.isManagePropertyChangesPending) {
+        if (this.ismanagePropertiesChangesPending) {
           this.handleManagePropertiesChanges();
           this.viewInactiveColumnInfo.emit({
             inactiveColumnInfo: this.inactiveColumnsList ? this.inactiveColumnsList.map((col) => col.id) : [],
@@ -650,7 +650,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       )
     ) {
       this.updatedActiveColumnsList = changes.activeColumnList;
-      this.isManagePropertyChangesPending = true;
+      this.ismanagePropertiesChangesPending = true;
       this.activeColumnsListChange$.next(this.updatedActiveColumnsList);
     }
   }
@@ -667,7 +667,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.mepGrid.dxGrid.instance.repaint();
     this.quantityTakeoffManagerFacade.setGridEdited(true);
     this.updatedActiveColumnsList = [];
-    this.isManagePropertyChangesPending = false;
+    this.ismanagePropertiesChangesPending = false;
   }
 
   getDefaultViewColumns(): MEPColumnOptions[] {
