@@ -18,7 +18,6 @@ import {
   ISearchPanelComponent,
   ISearchResultsPanelComponent,
   PageChangeParams,
-  ResultFilterCategory,
   ResultFilterComponent,
   ResultsComponentConfig,
   ResultsGridComponent,

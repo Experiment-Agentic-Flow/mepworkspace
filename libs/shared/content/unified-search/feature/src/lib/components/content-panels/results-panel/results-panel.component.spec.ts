@@ -79,6 +79,7 @@ describe('ResultsPanelComponent', () => {
       filterCategories$: EMPTY,
       selectedFilterCategories$: EMPTY,
       isResultFiltersLoading$: EMPTY,
+      resultFiltersApplied() {},
     });
 
     TestBed.configureTestingModule({
@@ -556,6 +557,26 @@ describe('ResultsPanelComponent', () => {
 
       expect(itemDblClickedSpy).toHaveBeenCalled();
     });
+
+    it('should apply filter categories when results filter is applied', () => {
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
+      searchProviderFacade.selectedSearchProvider$ = of(<any>{ id: '1', searchAdapter: {} });
+
+      const resultFilterFacade = TestBed.inject(ResultFilterFacade) as ResultFilterFacade;
+      resultFilterFacade.resultFiltersApplied = jest.fn().mockName('resultFiltersApplied');
+
+      const componentCreatorService = TestBed.inject(ComponentCreatorService) as ComponentCreatorService;
+      componentCreatorService.loadComponent = () => of(resultsComponentMock);
+
+      const fixture = TestBed.createComponent(ResultsPanelComponent);
+      fixture.detectChanges();
+      const filterCategories = [{filterKey: 'key-1',filterTitle: 'categories', filterItems: []}]
+
+      resultsComponentMock.resultFiltersApplied.emit(filterCategories);
+
+      expect(resultFilterFacade.resultFiltersApplied).toHaveBeenCalledWith(filterCategories);
+    });
+
 
     it('should display a busy spinner if component is busy', () => {
       const searchProviderFacade = TestBed.inject(SearchProviderFacade) as SearchProviderFacade;
