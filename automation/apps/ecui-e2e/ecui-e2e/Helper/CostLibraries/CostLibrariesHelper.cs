@@ -2,6 +2,8 @@ using ecui_e2e.Helper.NavigationMenu;
 using ecui_e2e.Pages.Common;
 using ecui_e2e.Pages.CostLibraries;
 using ecui_e2e.TestData.Common;
+using MEP.automation.core.Configuration;
+using MEP.automation.core;
 using MEP.automation.core.Helpers;
 
 namespace ecui_e2e.Helper.CostLibraries
@@ -15,12 +17,13 @@ namespace ecui_e2e.Helper.CostLibraries
     private NavigationMenuHelper _navigationMenuHelper;
     private SpinnerContainerPage _spinnerContainerPage;
     private WaitHelper _waitHelper;
+    private WebDriverManager _webDriverManager;
     private const string _costLibraryName = "costLibraryName";
 
     public CostLibrariesHelper(CostLibrariesPage costLibrariesPage, CostLibraryCreationWizardPage costLibraryCreationWizardPage,
       CostLibraryItemTabsPage costLibraryItemTabsPage, ItemsPage itemsPage,
       NavigationMenuHelper navigationMenuHelper, SpinnerContainerPage spinnerContainerPage,
-      WaitHelper waitHelper)
+      WaitHelper waitHelper, WebDriverManager webDriverManager)
     {
       _costLibrariesPage = costLibrariesPage;
       _costLibraryCreationWizardPage = costLibraryCreationWizardPage;
@@ -29,6 +32,7 @@ namespace ecui_e2e.Helper.CostLibraries
       _navigationMenuHelper = navigationMenuHelper;
       _spinnerContainerPage = spinnerContainerPage;
       _waitHelper = waitHelper;
+      _webDriverManager = webDriverManager;
     }
 
     public void CreateNewCostLibrary()
@@ -88,8 +92,7 @@ namespace ecui_e2e.Helper.CostLibraries
     }
     public void DeleteCostLibrary()
     {
-      _spinnerContainerPage.WaitForSpinnerToBeInvisible();
-      _navigationMenuHelper.ClickCostLibrariesLink();
+      _webDriverManager.WebDriver.Navigate().GoToUrl(ConfigurationHelper.EnvironmentConfiguration.BaseUrl + "/libraries");
       _costLibrariesPage.RetunCountOfCostLibraries();
 
       for (int i = 0; i < _costLibrariesPage.RetunCountOfCostLibraries(); i++)
