@@ -48,9 +48,9 @@ describe('ManagePropertyButtonComponent', () => {
 
   it('on Apply Changes, should emit the changes done', () => {
     let applyChangesSpy = jest.spyOn(component.managePropertyApplyChanges, 'emit');
-    component.onManagePropertyApplyChanges({ activeList: ['itemType'] });
+    component.onManagePropertyApplyChanges({ activeList: [{id:'itemType', name:'Item Type'}] });
 
-    expect(applyChangesSpy).toHaveBeenCalledWith({ activeList: ['itemType'] });
+    expect(applyChangesSpy).toHaveBeenCalledWith({ activeList: [{id:'itemType', name:'Item Type'}] });
     expect(component.showManagePropertyModal).toBeFalsy();
   });
 });

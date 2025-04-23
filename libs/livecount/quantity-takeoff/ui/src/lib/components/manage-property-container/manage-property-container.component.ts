@@ -25,9 +25,9 @@ export class ManagePropertyContainerComponent implements OnInit {
 
   ngOnInit() {
     if (this.activeColumnsList.length > 0) {
-      this.fixedActiveColumnsList = this.activeColumnsList.filter((col) => this.fixedColumns.includes(col.name));
+      this.fixedActiveColumnsList = this.activeColumnsList.filter((col) => this.fixedColumns.includes(col.id));
       this.draggableActiveColumnsList = this.activeColumnsList.filter(
-        (col) => this.fixedColumns.indexOf(col.name) === -1
+        (col) => this.fixedColumns.indexOf(col.id) === -1
       );
     }
   }
@@ -76,7 +76,7 @@ export class ManagePropertyContainerComponent implements OnInit {
 
   onApplyChanges() {
     this.managePropertyApplyChanges.emit({
-      activeColumnList: [...this.activeColumnsList],
+      activeColumnList: [...this.activeColumnsList]
     });
   }
 

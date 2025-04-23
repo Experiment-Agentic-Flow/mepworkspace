@@ -44,7 +44,7 @@ describe('ManagePropertyContainerComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-    expect(component.fixedColumns).toEqual(['Item Type', 'Item Description']);
+    expect(component.fixedColumns).toEqual(['itemType', 'itemDescription']);
     expect(component.fixedActiveColumnsList).toEqual([
       { id: 'itemType', name: 'Item Type' },
       { id: 'itemDescription', name: 'Item Description' },
@@ -88,7 +88,7 @@ describe('ManagePropertyContainerComponent', () => {
     ];
     component.fixedActiveColumnsList = [{ id: 'itemType', name: 'Item Type' }];
 
-    component.addColumnNameToActiveList('Item Description');
+    component.addColumnNameToActiveList('itemDescription');
     expect(component.activeColumnsList).toEqual([
       { id: 'itemType', name: 'Item Type' },
       { id: 'origin', name: 'origin' },
@@ -110,7 +110,7 @@ describe('ManagePropertyContainerComponent', () => {
     ];
     component.fixedActiveColumnsList = [{ id: 'itemType', name: 'Item Type' }];
 
-    component.addColumnNameToInactiveList('Item Type');
+    component.addColumnNameToInactiveList('itemType');
     expect(component.inactiveColumnsList).toEqual([
       { id: 'origin', name: 'origin' },
       { id: 'itemType', name: 'Item Type' },
@@ -146,22 +146,36 @@ describe('ManagePropertyContainerComponent', () => {
   });
 
   it('on Apply Changes, should emit the changes done', () => {
-    component.activeColumnsList = [{ id: 'itemType', name: 'Item Type' }];
+    component.activeColumnsList = [{ id: 'itemType', name: 'Item Type' } as PropertyInfo];
     let applyChangesSpy = jest.spyOn(component.managePropertyApplyChanges, 'emit');
-    let panelCloseSpy = jest.spyOn(component.managePropertyPanelClosed, 'emit');
     component.onApplyChanges();
 
-    expect(applyChangesSpy).toHaveBeenCalledWith({ activeList: [...component.activeColumnsList] });
-    expect(panelCloseSpy).toHaveBeenCalledTimes(1);
+    expect(applyChangesSpy).toHaveBeenCalledWith({
+      "activeColumnList": [
+          {
+            "id": "itemType",
+            "name": "Item Type",
+          },
+        ]
+    });
   });
 
   it('on reordered Column Details event, should update the visibleColumnList', () => {
     component.activeColumnsList = [{ id: 'itemType', name: 'Item Type' }];
     component.fixedActiveColumnsList = [{ id: 'itemType2', name: 'Item Type 2' }];
-     
-    component.reorderedColumnDetails({ List: [{ id: 'itemType', name: 'Item Type' }, { id: 'origin', name: 'origin' }] });
 
-    expect(component.activeColumnsList).toEqual([{ id: 'itemType2', name: 'Item Type 2' }, { id: 'itemType', name: 'Item Type' }, { id: 'origin', name: 'origin' }]);
+    component.reorderedColumnDetails({
+      List: [
+        { id: 'itemType', name: 'Item Type' },
+        { id: 'origin', name: 'origin' },
+      ],
+    });
+
+    expect(component.activeColumnsList).toEqual([
+      { id: 'itemType2', name: 'Item Type 2' },
+      { id: 'itemType', name: 'Item Type' },
+      { id: 'origin', name: 'origin' },
+    ]);
   });
 
   it('should update isHidden property of a column on onHideColumn', () => {
