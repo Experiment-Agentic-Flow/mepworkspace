@@ -10,11 +10,12 @@ export abstract class AuthenticateApi {
   abstract userId: Signal<string>;
   abstract accessToken$: Observable<string>;
   abstract userName$: Observable<string>;
+  abstract userEmail: Signal<string>;
   abstract hasIdToken$: Observable<boolean>;
   abstract validAuthentication$: Observable<boolean>;
   abstract hasIdToken: Signal<boolean>;
-  abstract sessionToken$: Observable<SessionToken | null>
-  
+  abstract sessionToken$: Observable<SessionToken | null>;
+
   abstract deleteSession(): void;
   abstract logout(): void;
 }

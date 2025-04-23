@@ -30,6 +30,7 @@ import Selector from './selector';
 import Utilities from './utilities';
 import { ObjectUtils } from './utilities.object';
 import WorkspaceUtil from './utilities.workspace';
+import { FabricAction } from '../models/fabric-action.enum';
 
 /**
  * data persistence functions
@@ -104,22 +105,42 @@ export default class DataSerializer {
       );
       return;
     }
-
+    
     const { groupsToCreate, groupsToUpdate, groupIdsToDelete } = this.parseAnnotationGroupSaveData(
       annotationGroupSaveData,
       options
     );
-
-    this.annotationsApi.handleGroupPersistence({
-      groupsToCreate,
-      groupsToUpdate,
-      groupIdsToDelete,
-      takeoffIdsToDelete: options.takeoffIdsToDelete?.filter(
-        // keep fitting ids as to delete, but not the main takeoff id set on the group level if it's just being updated
-        (takeoffIdToDelete) => !groupsToUpdate.find((group) => group.estimateLineItemId === takeoffIdToDelete)
-      ),
-      actionType: options.actionType,
-    });
+    
+    if (
+      annotationGroupSaveData.length === 1 &&
+      annotationGroupSaveData[0].group?.length === 1 &&
+      annotationGroupSaveData[0].group[0].groupType === AnnotationGroupType.linkedView &&
+      options.action === FabricAction.drag
+    ) {
+      // update the viewport when moving a linked view annotation
+      const viewport = ActiveCanvas.backgroundCanvas.getCanvasPanZoom();
+      const linkedViewViewport = {
+        a: viewport.zoomValue,
+        b: 0,
+        c: 0,
+        d: viewport.zoomValue,
+        tx: viewport.absolutePanX,
+        ty: viewport.absolutePanY,
+      }
+      
+      this.annotationsApi.updateLinkedViewAnnotation(groupsToUpdate[0] as AnnotationGroup, linkedViewViewport);
+    } else {
+      this.annotationsApi.handleGroupPersistence({
+        groupsToCreate,
+        groupsToUpdate,
+        groupIdsToDelete,
+        takeoffIdsToDelete: options.takeoffIdsToDelete?.filter(
+          // keep fitting ids as to delete, but not the main takeoff id set on the group level if it's just being updated
+          (takeoffIdToDelete) => !groupsToUpdate.find((group) => group.estimateLineItemId === takeoffIdToDelete)
+        ),
+        actionType: options.actionType,
+      });
+    }
   }
 
   private parseAnnotationGroupSaveData(
@@ -323,6 +344,7 @@ interface CanvasDataSaveOptions {
   /**
    * Support for automatic fittings: individual annotations out of a group may have a different takeoff id that
    * represents a fitting (an estimate line item that itself requires deletion).
-   */
-  takeoffIdsToDelete?: string[];
+  */
+ takeoffIdsToDelete?: string[];
+ action?: FabricAction;
 }

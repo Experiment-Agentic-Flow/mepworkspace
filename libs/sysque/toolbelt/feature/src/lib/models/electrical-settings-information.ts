@@ -17,6 +17,6 @@ export class ElectricalSettingsInformation {
   worksharingNotification: boolean;
   conduitRunSelection?: boolean;
   connectSize: string;
-  isNominalSize: boolean;
+  isNominalSize?: boolean;
   menuInfo: ElectricalSettingsShortcutInformation[];
 }
