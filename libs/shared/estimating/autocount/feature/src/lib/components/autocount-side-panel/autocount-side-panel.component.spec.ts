@@ -245,8 +245,8 @@ describe('AutocountSidePanelComponent', () => {
 
     it('should not initialize lists when active drawing searches is Empty', async () => {
       autocountFacade.activeDrawingSearches = signal([]);
-      jest.spyOn(component, 'generatePatternDataUrl');
       createComponent();
+      jest.spyOn(component, 'generatePatternDataUrl');
 
       await fixture.whenStable();
 
