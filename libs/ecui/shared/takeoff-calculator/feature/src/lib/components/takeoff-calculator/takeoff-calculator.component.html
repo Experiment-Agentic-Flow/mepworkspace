@@ -15,56 +15,61 @@
         </div>
       </div>
       
-      <div *ngIf="showFormulaSelect" class="row mt-1 mb-2">
-        <div *ngIf="!disableFormulaSelect" class="col">
-          <auto-complete
-            id="formula-select"
-            [rightIconIsMaterial]="true"
-            rightIcon="arrow_drop_down"
-            iconSize="20px"
-            itemFontSize="16px"
-            height="38px"
-            width="100%"
-            menuWidth="100%"
-            menuHeight="300px"
-            label="{{tl('takeoffCalculator.' + (isAssemblyEstimateItem ? 'assemblyFormulaSelectLabel' : 'formulaSelectLabel'))}}"
-            title=""
-            [includeMagicLabel]="true"
-            [alwaysShowLabel]="true"
-            [placeHolder]=""
-            [textInput]="formulaSelectLogic"
-            [searchProvider]="formulaSelectSearchProvider"
-            [escapeKeyReverts]="true"
-            [overrideCss]="true"
-            [isCssNoBorder]="false"
-            [shouldGetSuggestions]="true"
-            [isBubbleErrorToolTip]="true"
-            (suggestionSelected)="onFormulaSelectSelected($event)"
-            (suggestionEntered)="onFormulaSelectEntered($event)"
-          >
-          </auto-complete>
+      @if (showFormulaSelect)
+      {
+        <div class="row mt-1 mb-2">
+          @if (disableFormulaSelect) 
+          {
+            <div class="col">
+              <auto-complete
+                id="formula-select"
+                [rightIconIsMaterial]="true"
+                rightIcon="arrow_drop_down"
+                iconSize="20px"
+                itemFontSize="16px"
+                height="38px"
+                width="100%"
+                menuWidth="100%"
+                menuHeight="300px"
+                label="{{tl('takeoffCalculator.' + (isAssemblyEstimateItem ? 'assemblyFormulaSelectLabel' : 'formulaSelectLabel'))}}"
+                title=""
+                [includeMagicLabel]="true"
+                [alwaysShowLabel]="true"
+                [placeHolder]=""
+                [textInput]="formulaSelectLogic"
+                [searchProvider]="formulaSelectSearchProvider"
+                [escapeKeyReverts]="true"
+                [overrideCss]="true"
+                [isCssNoBorder]="false"
+                [shouldGetSuggestions]="true"
+                [isBubbleErrorToolTip]="true"
+                (suggestionSelected)="onFormulaSelectSelected($event)"
+                (suggestionEntered)="onFormulaSelectEntered($event)"
+              >
+              </auto-complete>
+            </div>
+            <div class="col" tabindex="-1">
+              <text-input
+                id="assembly-formula-select"
+                itemFontSize="16px"
+                height="38px"
+                width="100%"
+                label="{{tl('takeoffCalculator.' + (isAssemblyEstimateItem ? 'assemblyFormulaSelectLabel' : 'formulaSelectLabel'))}}"
+                title=""
+                [includeMagicLabel]="true"
+                [alwaysShowLabel]="true"
+                [placeHolder]=""
+                [textInput]="formulaSelectLogic"
+                [overrideCss]="true"
+                [isCssNoBorder]="false"
+                [staticText]="true"
+                [isCssMedium]="true"
+              >
+              </text-input>
+            </div>
+          }
         </div>
-        <div *ngIf="disableFormulaSelect" class="col" tabindex="-1">
-          <text-input
-            id="assembly-formula-select"
-            itemFontSize="16px"
-            height="38px"
-            width="100%"
-            label="{{tl('takeoffCalculator.' + (isAssemblyEstimateItem ? 'assemblyFormulaSelectLabel' : 'formulaSelectLabel'))}}"
-            title=""
-            [includeMagicLabel]="true"
-            [alwaysShowLabel]="true"
-            [placeHolder]=""
-            [textInput]="formulaSelectLogic"
-            [overrideCss]="true"
-            [isCssNoBorder]="false"
-            [staticText]="true"
-            [isCssMedium]="true"
-          >
-          </text-input>
-        </div>
-      </div>
-
+      }
       <div #variableField id="variableField" class="row" style="overflow: auto; height: auto; min-height: 137px">
         <div *ngFor="let item of variablesList; let ix = index" class="col-12" style="padding-top: 10px; height: auto">
           <div *ngIf=" ! hideVariables" class="row">
@@ -165,7 +170,7 @@
         <div class="col">
           <div *ngIf="takeoffCalculatorState.errorMessage" class="row justify-content-between" style="margin-top: 10px; font-size: 15px">
             <div class="col">
-              <div class="form-group mb-0">
+              <div class="mb-0">
                 <label class="text-area-label" style="padding-bottom: 18px" for="errorFieldControlTextarea">{{
                   tl('takeoffCalculator.definitionErrorLabel')
                 }}</label>
@@ -181,7 +186,7 @@
           </div>
           <div *ngIf="takeoffCalculatorState.warningMessage" class="row justify-content-between" style="margin-top: 10px; font-size: 15px">
             <div class="col">
-              <div class="form-group mb-0">
+              <div class="mb-0">
                 <label class="text-area-label" style="padding-bottom: 18px" for="warningMessageTextarea">{{
                   tl('takeoffCalculator.warningMessageLabel')
                 }}</label>
@@ -241,7 +246,6 @@
                 id="takeoff-calculator-subtract-button"
                 text="{{tl('takeoffCalculator.subtractButton')}}"
                 title="{{tl('takeoffCalculator.subtractButtonTooltip')}}"              
-                [rightIcon]="false"
                 height="2.5em"
                 [isButtonMedium]="true"
                 [darkGreyBgColor]="true"                
@@ -251,18 +255,16 @@
               </secondary-button>
             </div>
             <div class="col-auto ml-2">
-              <secondary-button
+              <tertiary-button
                 id="takeoff-calculator-update-button"
                 text="{{tl('takeoffCalculator.updateButton')}}"
                 title="{{tl('takeoffCalculator.updateButtonTooltip')}}"              
-                [rightIcon]="false"
                 height="2.5em"
                 [isButtonMedium]="true"
-                [darkGreyBgColor]="true"                
                 [disabled]="disabledAddSubtract"
                 (onButton)="onUpdateClicked()"
               >
-              </secondary-button>
+              </tertiary-button>
             </div>            
             <div *ngIf="showTakeoff2DButton && ! noCalculatorFormulaLoaded" class="col-auto ml-auto">
               <ng-container *ngTemplateOutlet="takeoff2DButton"></ng-container>   
@@ -283,7 +285,6 @@
                 id="takeoff-calculator-replace-pass-button"
                 text="{{tl('takeoffCalculator.replacePassButton')}}"
                 title="{{tl('takeoffCalculator.replacePassButtonTooltip')}}"
-                [rightIcon]="false"
                 [isButtonMedium]="true"
                 [darkGreyBgColor]="true"
                 height="2.5em"
@@ -297,7 +298,6 @@
                 id="takeoff-calculator-remove-pass-button"
                 text="{{tl('takeoffCalculator.removePassButton')}}"
                 title="{{tl('takeoffCalculator.removePassButtonTooltip')}}"
-                [rightIcon]="false"
                 height="2.5em"
                 [isButtonMedium]="true"
                 [darkGreyBgColor]="true"

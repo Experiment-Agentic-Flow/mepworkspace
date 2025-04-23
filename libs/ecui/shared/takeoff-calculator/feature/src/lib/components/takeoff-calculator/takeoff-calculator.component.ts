@@ -292,6 +292,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   public disablePassPreviousButton = true;
   public disablePassNextButton = true;
   public showPassPreviousButton = true;
+  public disabledReplaceRemove = false;
   public showPassNextButton = true;
   public passNumberTemplateText = "";
   public passNewText = "";
