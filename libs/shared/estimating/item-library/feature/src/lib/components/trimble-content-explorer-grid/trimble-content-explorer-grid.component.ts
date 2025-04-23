@@ -299,8 +299,7 @@ export class TrimbleContentExplorerGridComponent implements ISearchResultsPanelC
         old?.parentNode.replaceChild(newEl, old);
 
         newEl?.addEventListener("click", (x) => {
-          this.currentFilterCategory = this.filterCategories.find(
-            (filterCategory) => filterCategory.filterKey === e.column.customFilterKey);
+          this.currentFilterCategory = this.filterCategories.find((filterCategory) => filterCategory.filterKey === e.column.customFilterKey);
           this.currentTarget = x.target;
           setTimeout(() => {
             

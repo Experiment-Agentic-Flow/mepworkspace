@@ -221,13 +221,7 @@ export class ResultsGridComponent implements ISearchResultsPanelComponent, OnIni
         old?.parentNode.replaceChild(newEl, old);
 
         newEl?.addEventListener("click", (x) => {
-          this.currentFilterCategory = this.filterCategories.find(
-            (filterCategory) => filterCategory.filterKey === e.column.customFilterKey);
-          
-          // if (this.currentTarget === x.target) {
-          //   // if the same target is clicked again, dont reset values
-            
-          // }
+          this.currentFilterCategory = this.filterCategories.find((filterCategory) => filterCategory.filterKey === e.column.customFilterKey);
           this.currentTarget = x.target;
           setTimeout(() => {
             

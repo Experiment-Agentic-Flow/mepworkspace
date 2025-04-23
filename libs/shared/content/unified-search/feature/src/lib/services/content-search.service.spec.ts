@@ -3,6 +3,7 @@ import { EventEmitter } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import {
   ContentSearchAdapter,
+  ResultFilterCategory,
   SearchFacade,
   SearchProviderFacade,
 } from '@hcworkspace/shared/content/unified-search/data-access';
@@ -90,6 +91,7 @@ class MockSearchResultsComponent implements ISearchResultsPanelComponent {
   filterCategories: [];
   selectedFilterCategories: [];
   resultFilterCategoriesLoading: false;
+  resultFiltersApplied: EventEmitter<ResultFilterCategory[]>;
 }
 
 class MockResultFilterPanelComponent implements IResultFilterPanelComponent {
