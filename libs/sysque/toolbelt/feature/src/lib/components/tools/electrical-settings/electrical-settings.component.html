@@ -83,11 +83,21 @@
             class="switch-sc"
           ></modus-switch>
         </div>
-        <div *ngIf="isVersionSmaller()" class="my-1 switch-elements">
+        <div *ngIf="!isConduitRunSelectionVisible" class="my-1 switch-elements">
           <label>Auto Process Nominal Size Values</label>
           <modus-switch
             (click)="onNominalSizeClick()"
             checked="{{ isNominalSize }}"
+            label=""
+            size="medium"
+            class="switch-sc"
+          ></modus-switch>
+        </div>
+        <div *ngIf="isConduitRunSelectionVisible" class="my-1 switch-elements">
+          <label>Conduit Run selection</label>
+          <modus-switch
+            (click)="onConduitRunSelectionClick()"
+            checked="{{ isConduitRunSelection }}"
             label=""
             size="medium"
             class="switch-sc"
