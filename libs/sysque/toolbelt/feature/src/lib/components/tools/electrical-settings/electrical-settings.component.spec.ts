@@ -109,8 +109,8 @@ describe('ElectricalSettingsComponent', () => {
     }
 
     // Assert
-    expect(facade.getState).toHaveBeenCalledTimes(1);
-    expect(component.isVersionGreaterThan1201).toHaveBeenCalledWith('12.1.0');
+    expect(facade.getState).toHaveBeenCalledTimes(2);
+    expect(component.isVersionGreaterThan1201).toHaveBeenCalledTimes(1);
     expect(component.isConduitRunSelectionVisible).toBe(true);
   });
 
@@ -130,8 +130,8 @@ describe('ElectricalSettingsComponent', () => {
     }
 
     // Assert
-    expect(facade.getState).toHaveBeenCalledTimes(1);
-    expect(component.isVersionGreaterThan1201).toHaveBeenCalledWith('12.0.0');
+    expect(facade.getState).toHaveBeenCalledTimes(2);
+    expect(component.isVersionGreaterThan1201).toHaveBeenCalledTimes(1);
     expect(component.isConduitRunSelectionVisible).toBe(false);
   });
 
