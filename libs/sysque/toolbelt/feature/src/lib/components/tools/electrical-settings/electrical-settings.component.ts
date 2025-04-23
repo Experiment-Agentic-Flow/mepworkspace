@@ -43,6 +43,7 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
   public isEnableTooltips: boolean;
   public isNominalSize: boolean;
   public isWorksharingAlerts: boolean;
+  public isConduitRunSelection: boolean;
   public isEditDeleteAddFitting: boolean;
   public imageDescriptionChanged: string;
   public alternateDescriptionChanged: string;
@@ -60,7 +61,8 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
   public isRevertButtonClicked: boolean = false;
   public dockedState = new SysqueElectricalState();
   public isAlertVisible = false;
-  public releaseVersion = '';
+  public isConduitRunSelectionVisible = false;
+  public releaseVersion: string;
 
   public electricalShortcutsOptions$: Observable<ElectricalSettingsShortcuts>;
   public electricalSettingInformation$: Observable<ElectricalSettingsInformation>;
@@ -76,7 +78,7 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
   private alertHeight = 740;
   private nonAlertHeight = 650;
   private isSuccess = true;
-
+  
   //#endregion
 
   //#region HTML properties
@@ -166,6 +168,9 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
 
     this.state = this.electricalSettingsFacade.getState();
     this.releaseVersion = this.state.releaseVersion;
+    if(this.isVersionGreaterThan1201(this.releaseVersion)){
+      this.isConduitRunSelectionVisible = true;
+    }
   }
 
   /**
@@ -181,6 +186,30 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
       this.electricalSettingChangesSub.unsubscribe();
     }
   }
+
+  /**
+  * Check if the release version is greater than 12.0.1
+  * @param version - the version string to check
+  * @returns - true if the version is greater than 12.0.1, otherwise false
+  */
+  public isVersionGreaterThan1201(version: string, target: string = '12.0.1'): boolean {
+    const [major, minor, patch] = version.split('.').map(Number);
+    const [targetMajor, targetMinor, targetPatch] = target.split('.').map(Number);
+
+    if (major > targetMajor) {
+      return true;
+    }
+
+    if (major === targetMajor && minor > targetMinor) {
+      return true;
+    }
+    if (major === targetMajor && minor === targetMinor && patch > targetPatch) {
+      return true;
+    }
+
+    return false;
+  }
+
 
   /**
    * Sets the modifier
@@ -248,6 +277,13 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
   public onNominalSizeClick(): void {
     this.isNominalSize = !this.isNominalSize;
   }
+
+    /**
+   * This method is used to handle the conduit run selection change event
+   */
+    public onConduitRunSelectionClick(): void {
+      this.isConduitRunSelection = !this.isConduitRunSelection;
+    }
 
   /**
    * This method is used to handle the fitting rotation change event
@@ -361,6 +397,7 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
       menuInfo: [],
       tooltips: false,
       worksharingNotification: false,
+      conduitRunSelection: false,
       editDeleteAddFitting: false,
       isNominalSize: false,
       imageDescription: '',
@@ -412,30 +449,7 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
     this.acrylicSurfaceService.hide();
   }
 
-  /**
-   * Check if realease version is smaller than the "12.0.2" (target) version
-   * @returns Returns true if releaseVersion is smaller than targetVersion, otherwise false
-   */
-  public isVersionSmaller(): boolean {
-    const targetVersionParts = [12, 0, 2];
-    const releaseVersionParts = this.releaseVersion.split('.').map(Number);
-
-    for (let i = 0; i < Math.max(targetVersionParts.length, releaseVersionParts.length); i++) {
-      const targetVersionSegment = targetVersionParts[i] || 0; // Default to 0 if part is missing
-      const releaseVersionSegment = releaseVersionParts[i] || 0;
-
-      if (targetVersionSegment < releaseVersionSegment) {
-        return false; // releaseVersion is greater
-      }
-      if (targetVersionSegment > releaseVersionSegment) {
-        return true; // releaseVersion is smaller
-      }
-    }
-
-    return false; // releaseVersion is equal to targetVersion
-  }
-
-  //#region Private metehods
+  //#region Private methods
 
   /**
    * Save keyboard shortcuts
@@ -494,6 +508,7 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
     electricalSettingsChanges.imageDescription = this.imageDescriptionChanged;
     electricalSettingsChanges.rotationAngle = this.fittingRotation;
     electricalSettingsChanges.worksharingNotification = this.isWorksharingAlerts;
+    electricalSettingsChanges.conduitRunSelection = this.isConduitRunSelection;
     electricalSettingsChanges.isNominalSize = this.isNominalSize;
     this.electricalSettingsFacade.applyPreferences(electricalSettingsChanges);
 
@@ -735,6 +750,7 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
     let result = response.result;
     this.isEnableTooltips = result.tooltips;
     this.isWorksharingAlerts = result.worksharingNotification;
+    this.isConduitRunSelection = result.conduitRunSelection;
     this.isEditDeleteAddFitting = result.editDeleteAddFitting;
     this.fittingRotation = result.rotationAngle;
     this.connectSize = result.connectSize;
