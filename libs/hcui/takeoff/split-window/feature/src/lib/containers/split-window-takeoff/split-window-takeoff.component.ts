@@ -27,7 +27,7 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   private unsubscribe$ = new Subject<void>();
   isTakeoffToolbarDisabled$ = new BehaviorSubject(false);
   isTakeoffBottomPanelDisabled$ = new BehaviorSubject(false);
-  transactionId: string;
+  transactionId: string = Guid.create().toString();
 
   constructor(
     private splitWindowDrawingFacade: SplitWindowDrawingFacade,
@@ -47,7 +47,6 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
       .subscribe(([selectedEstimateId, userId]) => {
         this.selectedEstimateId = selectedEstimateId;
         this.userId = userId;
-        this.transactionId = Guid.create().toString();
         this.takeoffOrchestratorApi.createTakeoffHubConnection(selectedEstimateId, userId, this.transactionId);
       });
 
