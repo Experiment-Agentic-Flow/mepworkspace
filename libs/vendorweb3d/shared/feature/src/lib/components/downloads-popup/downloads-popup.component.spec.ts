@@ -81,6 +81,7 @@ describe('DownloadsPopupComponent', () => {
       removeDownload: jest.fn(),
       clearDownloadsList: jest.fn(),
       addDownloads: jest.fn(),
+      reportFittingIssueProductInfo: jest.fn(),
       downloadCSV: jest.fn(),
       loadDownloadHistory: jest.fn(),
       clearDownloadCSV: jest.fn(),
@@ -594,6 +595,36 @@ describe('DownloadsPopupComponent', () => {
       component.isAltchaStatusVisible$.pipe(take(1)).subscribe((value) => {
         expect(value).toBe(false);
       });
+    });
+  });
+
+  describe('reportFittingIssue', () => {
+    it('should open the report fitting issue popup', () => {
+      component.historyFiles = [
+        {
+          id: '1itm',
+          fileName: 'file1',
+          fileType: 'itm',
+          image: '',
+          productId: 2,
+          downloadedAt: '',
+          isUpdateAvailable: true,
+        },
+        {
+          id: '2itm',
+          fileName: 'file2',
+          fileType: 'itm',
+          image: '',
+          productId: 2,
+          downloadedAt: '',
+          isUpdateAvailable: true,
+        },
+      ];
+
+      component.openReportFittingIssuesPopup('2itm');
+
+      expect(popupControlService.switchPopup).toHaveBeenCalledWith(true, PopupType.ReportFittingIssues);
+      expect(downloadFilesFacade.reportFittingIssueProductInfo).toHaveBeenCalledWith(2, 'itm');
     });
   });
 });
