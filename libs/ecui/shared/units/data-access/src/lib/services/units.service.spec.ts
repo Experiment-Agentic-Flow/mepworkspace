@@ -24,7 +24,6 @@ describe(UnitService.name, () => {
     const service: UnitService = TestBed.inject(UnitService);
     const units = [new UnitDto()];
     spyOn(service, 'getUnits').and.returnValue(of(units) as any);
-    // tslint:disable-next-line: deprecation
     service.getUnits().subscribe(result => {
       expect(result).toBe(units);
     });
@@ -34,7 +33,6 @@ describe(UnitService.name, () => {
     const service: UnitService = TestBed.inject(UnitService);
     const unitOfMeasureAndMetadata = new UnitOfMeasureAndMetadata();
     spyOn(service, 'getUnitsMetaData').and.returnValue(of(unitOfMeasureAndMetadata) as any);
-    // tslint:disable-next-line: deprecation
     service.getUnitsMetaData().subscribe(result => {
       expect(result).toBe(unitOfMeasureAndMetadata);
     });

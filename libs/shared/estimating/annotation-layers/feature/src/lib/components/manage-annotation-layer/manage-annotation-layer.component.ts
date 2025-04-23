@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { LayersFacade } from '@hcworkspace/shared/estimating/annotation-layers/data-access';
 import { LayerNode } from '@hcworkspace/shared/estimating/annotation-layers/model';
 import { Style } from '@hcworkspace/shared/estimating/annotation-styles/model';
@@ -10,26 +10,22 @@ import { Observable, Subject, combineLatest } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { StateService } from '../../application-services/state.service';
 import { featureScopeName } from '../../transloco.scope';
-import { ManageAnnotationLayersGridConfig } from './configuration/manage-annotation-layer.grid.config';
 import { ManageAnnotationLayersGridColumnDefinition } from './configuration/manage-annotation-layer.column.definition';
+import { ManageAnnotationLayersGridConfig } from './configuration/manage-annotation-layer.grid.config';
 
 @Component({
   selector: 'mep-manage-annotation-layer',
   templateUrl: './manage-annotation-layer.component.html',
   styleUrls: ['./manage-annotation-layer.component.scss'],
   providers: [ManageAnnotationLayersGridConfig, ManageAnnotationLayersGridColumnDefinition],
-  standalone: false
+  standalone: false,
 })
 export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
   @ViewChild(MEPGridComponent) mepGrid: MEPGridComponent;
 
-  @Input() isSliderOpened: boolean;
-  @Output() sliderClosed = new EventEmitter();
-
   toolbarItems: MEPToolbarItem[];
   isLayerSaving$: Observable<boolean>;
   isLayerEdit$: Observable<boolean>;
-  isBusy$: Observable<boolean>;
 
   isCreateOrEditLayerPopupVisible$: Observable<boolean>;
   isImportLayerTemplatePopupVisible$: Observable<boolean>;
@@ -74,7 +70,6 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.isCreateOrEditLayerPopupVisible$ = this.layersFacade.isCreateOrEditLayerPopupVisible$;
-    this.isBusy$ = this.layersFacade.isBusy$;
     this.isLayerSaving$ = this.layersFacade.isLayerSaveInProgress$;
     this.isImportLayerTemplatePopupVisible$ = this.layersFacade.isImportLayerTemplatePopupVisible$;
 
@@ -151,8 +146,7 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
 
   onDeleteLayer() {
     const deleteDialog = this.dialogService.deleteConfirmation();
-    deleteDialog.afterClosed$
-    .pipe(takeUntil(this.unsubscribe)).subscribe((deleteConfirmed) => {
+    deleteDialog.afterClosed$.pipe(takeUntil(this.unsubscribe)).subscribe((deleteConfirmed) => {
       if (deleteConfirmed) {
         this.layersFacade.deleteLayer();
       }
@@ -164,10 +158,6 @@ export class ManageAnnotationLayerComponent implements OnInit, OnDestroy {
 
   onImportLayerTemplateCanceled() {
     this.layersFacade.toggleImportLayerTemplateDialog();
-  }
-
-  onClose() {
-    this.sliderClosed.emit();
   }
 
   onShowing(e) {

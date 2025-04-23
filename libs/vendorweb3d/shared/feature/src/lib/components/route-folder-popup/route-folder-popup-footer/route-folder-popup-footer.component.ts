@@ -6,7 +6,7 @@ import { PopupControlService } from '../../../services/popup/popup-control.servi
   selector: 'mep-route-folder-popup-footer',
   templateUrl: './route-folder-popup-footer.component.html',
   styleUrl: './route-folder-popup-footer.component.scss',
-  standalone: false
+  standalone: false,
 })
 export class RouteFolderPopupFooterComponent {
   @Input() screenType: string;
@@ -23,10 +23,13 @@ export class RouteFolderPopupFooterComponent {
       this.hideRoutePopup = event.value;
     }
   }
-  
+
   close() {
     this.popupControlService.setHideRoutePopup(this.hideRoutePopup);
-    this.downloadFilesService.downloadFilesInit.next({ screenType: this.screenType, initDownload: true });
+    this.downloadFilesService.downloadFilesInit.next({
+      screenType: this.screenType,
+      initDownload: true,
+    });
     this.closePopup.emit();
   }
 }

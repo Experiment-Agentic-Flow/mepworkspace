@@ -2,7 +2,6 @@ import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { FocusHelper } from '@hcworkspace/ecui/utils-common';
 
 @Component({
-  // tslint:disable-next-line: component-selector
   selector: 'search',
   templateUrl: './search.component.html',
   styleUrls: [ './search.component.css' ],

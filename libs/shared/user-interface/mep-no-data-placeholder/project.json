@@ -1,0 +1,33 @@
+{
+  "name": "shared-user-interface-mep-no-data-placeholder",
+  "$schema": "../../../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "library",
+  "sourceRoot": "libs/shared/user-interface/mep-no-data-placeholder/src",
+  "prefix": "mep",
+  "targets": {
+    "lint": {
+      "executor": "@angular-eslint/builder:lint",
+      "options": {
+        "lintFilePatterns": [
+          "libs/shared/user-interface/mep-no-data-placeholder/**/*.ts",
+          "libs/shared/user-interface/mep-no-data-placeholder/**/*.html"
+        ]
+      }
+    },
+    "test": {
+      "executor": "@nx/jest:jest",
+      "options": {
+        "tsConfig": "libs/shared/user-interface/mep-no-data-placeholder/tsconfig.spec.json",
+        "jestConfig": "libs/shared/user-interface/mep-no-data-placeholder/jest.config.ts"
+      },
+      "outputs": ["{workspaceRoot}/testreports/shared-user-interface-mep-no-data-placeholder"],
+      "configurations": {
+        "ci": {
+          "ci": true,
+          "codeCoverage": true
+        }
+      }
+    }
+  },
+  "tags": []
+}

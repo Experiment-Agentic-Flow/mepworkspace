@@ -11,7 +11,11 @@ describe('SharedUserInterfaceMepGridModule', () => {
 
   it('should provide a transloco scope provider that loads the feature translations', () => {
     const translocoScopes = TestBed.inject<any>(TRANSLOCO_SCOPE);
-    expect(translocoScopes[1].scope).toEqual("mepGrid");
-    expect(translocoScopes[1].loader).toBeDefined();
+
+    const mepGridScope = translocoScopes.find(scope => scope.scope === 'mepGrid');
+
+    expect(mepGridScope).toBeTruthy();
+    expect(mepGridScope.scope).toEqual("mepGrid");
+    expect(mepGridScope.loader).toBeDefined();
   });
 });

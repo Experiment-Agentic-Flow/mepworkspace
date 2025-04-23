@@ -23,6 +23,7 @@ export class UnitEditorComponent {
     @Input() width: string;
     @Input() height: string;
     @Input() fieldName: string;
+    @Input() inputDivHeight: string;
 
     @Input() set dataItem(dataItem: {id: string}) {
         this._dataItem = dataItem;

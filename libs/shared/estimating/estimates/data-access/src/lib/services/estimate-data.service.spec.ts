@@ -1,23 +1,30 @@
-import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { inject, TestBed } from '@angular/core/testing';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
 import { DRAFT, Estimate, EstimateInfo, EstimateWithCustomerId } from '@hcworkspace/shared/estimating/estimates/model';
-import { Currency } from '@hcworkspace/shared/legacy/utils-common';
+import { Currency } from '@hcworkspace/shared/utilities/region';
 import { LicenseType } from '@hcworkspace/shared/platform/mep-license/model';
 import { EstimatesConfig } from '../config/estimates.config';
 import { EstimateDataService } from './estimate-data.service';
 import { COPYJOB_ORCHESTRATOR_URI_BASE, ESTIMATE_DATA_BASE_URI } from '@hcworkspace/shared/estimating/estimates/tokens';
+import { provideHttpClient } from '@angular/common/http';
+import { MockService } from 'ng-mocks';
 
 describe('EstimateDataService', () => {
   let httpTestingController: HttpTestingController;
   let config: EstimatesConfig;
 
-  beforeEach(() => {
-    config = <any>{};
+  beforeEach(() => {    
+    config = MockService(EstimatesConfig, {
+      applicationId: 'testAppId',
+      licenseFeatures: [],
+    });
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule],
+      imports: [],
       providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
         EstimateDataService,
         { provide: EstimatesConfig, useFactory: () => config },
         { provide: COPYJOB_ORCHESTRATOR_URI_BASE, useFactory: () => 'http://service/copyjoborchestrator' },
@@ -303,9 +310,7 @@ describe('EstimateDataService', () => {
         measurementSystem: null,
         laborUnits: null,
 
-
         datePriceUpdateAvailable: new Date(),
-
       } as Estimate;
 
       const estimate: Estimate = {
@@ -330,7 +335,7 @@ describe('EstimateDataService', () => {
         status: DRAFT,
         contentLanguage: 'en',
         isModelBased: false,
-        projectId: ''
+        projectId: '',
       } as Estimate;
 
       const result = service.updateEstimate(estimate);
@@ -444,10 +449,10 @@ describe('EstimateDataService', () => {
       const estimateDataUri = TestBed.inject(ESTIMATE_DATA_BASE_URI);
 
       const templateEstimateId = '112';
-      const estimate: Estimate = <any>{
+      const estimate = {
         id: 'estimateId',
         name: 'estimateName',
-      };
+      } as Estimate;
       const isNewEstimate = true;
       const projectInfo = {
         projectId: '112',
@@ -456,7 +461,9 @@ describe('EstimateDataService', () => {
       };
       const transactionId = 'transactionId';
 
-      subject.createEstimateByOrchestrator(estimate, isNewEstimate, projectInfo, templateEstimateId, transactionId).subscribe();
+      subject
+        .createEstimateByOrchestrator(estimate, isNewEstimate, projectInfo, templateEstimateId, transactionId)
+        .subscribe();
 
       const requestResult = httpTestingController.expectOne(estimateDataUri + '/estimateorchestrator/estimate');
       expect(requestResult.request.method).toEqual('POST');
@@ -469,4 +476,5 @@ describe('EstimateDataService', () => {
       expect(requestResult.request.body.trimbleConnectLicenseId).toEqual(projectInfo.trimbleConnectLicenseId);
     });
   });
+
 });

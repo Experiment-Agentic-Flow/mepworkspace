@@ -15,12 +15,13 @@ import {
 } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Store } from '@ngrx/store';
 import { MockStore, provideMockStore } from '@ngrx/store/testing';
-import { EMPTY, of } from 'rxjs';
+import { EMPTY, of, ReplaySubject } from 'rxjs';
 import * as AssembliesActions from './assemblies.actions';
 import { AssembliesFacade } from './assemblies.facade';
 import { AssembliesPartialState, AssembliesState } from './assemblies.reducer';
 import { assembliesQuery } from './assemblies.selectors';
-import { AssemblyCategory } from '../util/assembly-category.enum';
+import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
+import { provideMockActions } from '@ngrx/effects/testing';
 
 describe('AssembliesFacade', () => {
   const initialState: AssembliesState = {
@@ -36,6 +37,7 @@ describe('AssembliesFacade', () => {
     assembliesLoaded: false,
     splitterConfigurations: [],
     trackingAssemblyItems: [],
+    showOrderedContent: false,
   };
 
   const mockCategories: ListCategories = {
@@ -113,9 +115,12 @@ describe('AssembliesFacade', () => {
   } as any;
   let store: MockStore<AssembliesPartialState>;
 
+  let actions$: ReplaySubject<any>;
+
   beforeEach(() => {
+    actions$ = new ReplaySubject(1);
     TestBed.configureTestingModule({
-      providers: [AssembliesFacade, provideMockStore({ initialState }), { provide: Router, useFactory: () => router }],
+      providers: [AssembliesFacade, provideMockStore({ initialState }), provideMockActions(() => actions$), { provide: Router, useFactory: () => router }],
     });
 
     store = TestBed.inject(Store) as MockStore<AssembliesPartialState>;
@@ -171,7 +176,7 @@ describe('AssembliesFacade', () => {
       return EMPTY;
     });
 
-    const subject = new AssembliesFacade(store);
+    const subject = new AssembliesFacade(store, actions$);
     const emits = [];
 
     subject.error$.subscribe((result) => {
@@ -191,7 +196,7 @@ describe('AssembliesFacade', () => {
       return EMPTY;
     });
 
-    const subject = new AssembliesFacade(store);
+    const subject = new AssembliesFacade(store, actions$);
     const emits = [];
 
     subject.saveListStatus$.subscribe((result) => {
@@ -220,11 +225,12 @@ describe('AssembliesFacade', () => {
   it('saveAssembly should dispatch saveAssembly action', () => {
     const subject = TestBed.inject(AssembliesFacade);
     const description = 'Test Assembly';
+    const assemblyCategory = AssemblyCategory.Designation;
 
-    subject.saveAssembly(description, assemblyItems);
+    subject.saveAssembly(description, assemblyItems, assemblyCategory);
 
     expect(store.dispatch).toHaveBeenCalledWith(
-      AssembliesActions.saveAssembly({ name: 'Test Assembly', assemblyItems: assemblyItems })
+      AssembliesActions.saveAssembly({ name: 'Test Assembly', assemblyItems: assemblyItems, assemblyCategory: AssemblyCategory.Designation })
     );
   });
 
@@ -255,6 +261,7 @@ describe('AssembliesFacade', () => {
 
   it('addSearchItem should dispatch addAssemblyItem action', () => {
     const subject = TestBed.inject(AssembliesFacade);
+    const assemblyCategory = AssemblyCategory.Designation;
     const assemblyItem: AssemblyItemUi = {
       id: '1',
       itemDescription: 'Item 1',
@@ -277,9 +284,9 @@ describe('AssembliesFacade', () => {
       finish: 'finish',
     };
 
-    subject.addSearchItem(assemblyItem);
+    subject.addSearchItem(assemblyItem, assemblyCategory);
 
-    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.addSearchItem({ item: assemblyItem }));
+    expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.addSearchItem({ item: assemblyItem, assemblyCategory: AssemblyCategory.Designation }));
   });
 
   it('addSearchedAssemblyItems should dispatch addSearchedAssemblyItems action', () => {
@@ -347,9 +354,10 @@ describe('AssembliesFacade', () => {
       const subject = TestBed.inject(AssembliesFacade);
 
       const assemblyId = 'test';
-      subject.deleteAssemblyItem(assemblyId);
+      const assemblyCategory = AssemblyCategory.Designation;
+      subject.deleteAssemblyItem(assemblyId, assemblyCategory);
 
-      expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteAssemblyItem({ id: assemblyId }));
+      expect(store.dispatch).toHaveBeenCalledWith(AssembliesActions.deleteAssemblyItem({ id: assemblyId, assemblyCategory: AssemblyCategory.Designation }));
     });
   });
 
@@ -386,20 +394,34 @@ describe('AssembliesFacade', () => {
   });
 
   describe('moveAssembly', () => {
-    it(`should dispatch an action to move Assembly`, () => {
+    it('should dispatch an action containing the assembly header id, lower bound id, upper bound id and destination list id', () => {
+      const store = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+
       const subject = TestBed.inject(AssembliesFacade);
-      const moveRequest = {
-        listId: 'newListId',
-      } as ReplaceAssemblyRequest;
 
-      subject.moveAssembly('assemblyId', moveRequest);
+      subject.moveAssembly('assembly-id', 'lower-bound-id', 'upper-bound-id', 'destination-list-id');
 
-      expect(store.dispatch).toHaveBeenCalledWith(
+      expect(dispatchSpy).toHaveBeenCalledWith(
         AssembliesActions.moveAssembly({
-          assemblyId: 'assemblyId',
-          moveRequest,
+          assemblyId: 'assembly-id',
+          lowerBoundId: 'lower-bound-id',
+          upperBoundId: 'upper-bound-id',
+          destinationListId: 'destination-list-id',
         })
       );
+    });
+
+    it('should dispatch a moveAssemblySuccess action when assembly was successfully moved', () => {
+      const subject = TestBed.inject(AssembliesFacade);
+      const emits = [];
+      subject.assemblyMovedSuccess$.subscribe((action) => emits.push(action));
+
+      // Act
+      actions$.next(AssembliesActions.moveAssemblySuccess());
+
+      // Assert
+      expect(emits.length).toEqual(1);
     });
   });
 
@@ -512,6 +534,20 @@ describe('AssembliesFacade', () => {
       const emits = [];
       subject.searchForItemsFailed$.subscribe((assemblyItemsLoaded) => emits.push(assemblyItemsLoaded));
       expect(emits[0]).toEqual(expectedValue);
+    });
+  });
+
+  describe('showOrderedContent', () => {
+    it('should dispatch an showOrderedContent action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      jest.spyOn(storeMock, 'dispatch');
+      const subject = TestBed.inject(AssembliesFacade);
+
+      // Act
+      subject.showOrderedContent();
+
+      // Assert
+      expect(storeMock.dispatch).toHaveBeenCalledWith(AssembliesActions.showOrderedContent());
     });
   });
 });

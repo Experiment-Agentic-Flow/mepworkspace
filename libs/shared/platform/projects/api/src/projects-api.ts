@@ -1,5 +1,7 @@
 import { Observable } from 'rxjs';
-import { ProjectResponse } from '../../model/src';
+import { FileProcessingStatus, ProjectResponse, ValidFileProcessingFormats } from '../../model/src';
+import { FSObject } from 'trimble-connect-sdk';
+import { Signal } from '@angular/core';
 
 /**
  * `ProjectsApi` - Defines state and operations that are exposed as part of the libraries public interface
@@ -13,6 +15,8 @@ export abstract class ProjectsApi {
 
   abstract selectedProject$: Observable<ProjectResponse>;
 
+  abstract filesAndFolders$: Observable<FSObject[]>;
+
 
   /**
    * Emits ids of projects where the user does not have permissions (probably not invited to the project). A project id
@@ -24,6 +28,8 @@ export abstract class ProjectsApi {
   abstract readonly isProjectsLoaded$: Observable<boolean>;
 
   abstract readonly allProjects$: Observable<ProjectResponse[]>;
+
+  abstract readonly allProjects: Signal<ProjectResponse[]>;
   /**
    * Resets the objects related to the selected project in state to their default values
    * */
@@ -36,5 +42,9 @@ export abstract class ProjectsApi {
   
   abstract loadCustomerProjects(): void
 
-  abstract selectProject(projectId): void 
+  abstract selectProject(projectId): void
+
+  abstract getFileProcessingStatus(fieldId: string, format: ValidFileProcessingFormats): Observable<FileProcessingStatus>
+
+  abstract  getFilesAndFolders(): void;
 }

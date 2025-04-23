@@ -23,7 +23,7 @@ import { EmbedTokenViewModel } from '../models/embed-token-view-model';
 import { ReportViewModel } from '../models/report-view-model';
 import { UserViewModel } from '../models/user-view-model';
 import { CustomerService } from '../services/customer.service';
-import { CustomerFeatureType } from 'apps/analytics-portal/src/app/models/customer-feature-type';
+import { CustomerFeatureType } from '../models/customer-feature-type';
 import { ErrorService } from '../services/error.service';
 import { InternalNotificationService } from '../services/internal-notification.service';
 import { LogService } from '../services/log.service';
@@ -518,16 +518,16 @@ export class TabbedReportsComponent extends ReportsBaseComponent implements OnIn
         element: null,
         tooltip: 'Click to go to SX Quote/Order Support',
         dormant: null,
-      },
-      {
-        title: 'Ferguson Buildable Content',
-        name: 'fergusonBuildableContent',
-        disabled: null,
-        report: null,
-        element: null,
-        tooltip: 'Click to go to Ferguson Buildable Content',
-        dormant: null,
       }
+      // {
+      //   title: 'Ferguson Buildable Content',
+      //   name: 'fergusonBuildableContent',
+      //   disabled: null,
+      //   report: null,
+      //   element: null,
+      //   tooltip: 'Click to go to Ferguson Buildable Content',
+      //   dormant: null,
+      // }
     ];
   }
 

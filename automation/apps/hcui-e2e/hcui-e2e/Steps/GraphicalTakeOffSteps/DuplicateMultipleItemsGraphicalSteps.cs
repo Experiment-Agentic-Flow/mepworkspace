@@ -3,6 +3,7 @@ using hcui_e2e.Helpers.AuditTrail;
 using hcui_e2e.Helpers.Common;
 using hcui_e2e.Helpers.GraphicalTakeOffHelper;
 using hcui_e2e.Pages.AuditTrail;
+using hcui_e2e.Pages.GraphicalTakeOff;
 using hcui_e2e.TestData;
 using MEP.automation.project.Helper;
 using Newtonsoft.Json;
@@ -20,17 +21,23 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
         private AuditTrailHelper _auditTrailHelper;
         private CommonHelper _commonHelper;
         private GraphicalTakeOffHelper _graphicalTakeOffHelper;
+        private GraphicalTakeOffPage _graphicalTakeoffPage; 
         private ProjectHelper _projectHelper;
+        string _scenarioRegionIndustry;
         private EstimateLineItemData _countBasedAssembly = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[4];
-    public DuplicateMultipleItemsGraphicalSteps(AuditTrailPage auditTrailPage, AssertHelper assertHelper, AuditTrailHelper auditTrailHelper, CommonHelper commonHelper, GraphicalTakeOffHelper graphicalTakeOffHelper, ProjectHelper projectHelper)
-        {
+        private EstimateLineItemData _naElecItem_countBased_updatedWBS = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"))[17];
+        private EstimateLineItemData _countBasedAssembly_updatedWBS = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"))[77];
+        private string _wbsData = "new";
+    public DuplicateMultipleItemsGraphicalSteps(AuditTrailPage auditTrailPage, AssertHelper assertHelper, AuditTrailHelper auditTrailHelper, CommonHelper commonHelper, GraphicalTakeOffHelper graphicalTakeOffHelper, GraphicalTakeOffPage graphicalTakeoffPage, ProjectHelper projectHelper)
+    {
             _auditTrailPage = auditTrailPage;
             _assertHelper = assertHelper;
             _auditTrailHelper = auditTrailHelper;
             _commonHelper = commonHelper;
             _graphicalTakeOffHelper = graphicalTakeOffHelper;
+            _graphicalTakeoffPage = graphicalTakeoffPage;
             _projectHelper = projectHelper;
-        }
+    }
 
         [Given(@"the estimator takeoff a Count based Item Library item in Graphical Takeoff with WBS data")]
         public void GivenTheEstimatorTakeoffACountBasedItemLibraryItemInGraphicalTakeoffWithWBSData()
@@ -62,16 +69,32 @@ namespace hcui_e2e.Steps.GraphicalTakeOffSteps
             _auditTrailHelper.MultiDuplicateSelectedItemsInAuditTrail(2);
         }
 
+        [When(@"the estimator selects all items to multi duplicate with new WBS in graphical")]
+        public void WhenTheEstimatorSelectsAllItemsToMultiDuplicateWithNewWBSInGraphical()
+        {
+            _auditTrailHelper.MultiDuplicateSelectedItemsInAuditWithNewWBS(2, _wbsData, true);
+        }
+
+
         [Then(@"the selected items are duplicated in audit trail")]
         public void ThenTheSelectedItemsAreDuplicatedInAuditTrail()
         {
-            _graphicalTakeOffHelper.SeparateWindows();
-            _graphicalTakeOffHelper.NavigateToPrimaryApplicationWindow();
-            _auditTrailPage.WaitForItemDescriptionToBeVisible();
+            _graphicalTakeoffPage.MoveSplitGutterIcon();
             _assertHelper.AssertDuplicatedRowsMatchOriginals(new List<int> { 2 }, new List<int> { 0 });
             _assertHelper.AssertDuplicatedRowsMatchOriginals(new List<int> { 3 }, new List<int> { 1 });
-            _graphicalTakeOffHelper.CombineWindows();
+            _graphicalTakeoffPage.MoveSplitGutterIconDown();
             _projectHelper.DeleteAllProjects();
         }
+
+        [Then(@"the selected items are duplicated in audit trail with new WBS")]
+        public void ThenTheSelectedItemsAreDuplicatedInAuditTrailWithNewWBS()
+        { 
+            _graphicalTakeoffPage.MoveSplitGutterIcon();
+            _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _countBasedAssembly_updatedWBS, 0, scrollRequired: false, typicalGraphical: true, necessaryToMultiDuplicate: true);
+            _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, _naElecItem_countBased_updatedWBS, 1, scrollRequired: false, typicalGraphical: true, necessaryToMultiDuplicate: true);
+            _graphicalTakeoffPage.MoveSplitGutterIconDown();
+            _projectHelper.DeleteAllProjects();
+        }
+
     }
 }

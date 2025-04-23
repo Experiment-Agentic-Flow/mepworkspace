@@ -1,4 +1,5 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Signal } from '@angular/core';
+import { TimeFormattedTooltipCellTemplateComponent } from '@hcworkspace/shared/estimating/user-interface/directives';
 import {
   MEPColumnOptions,
   createColumnOptions,
@@ -7,10 +8,19 @@ import {
 } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { featureScopeName } from '../transloco.scope';
+import { FeatureFlags } from '../../../../item-library-flags';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Injectable()
 export class ItemLibraryGridColumnDefinition {
-  constructor(private translocoService: TranslocoService) {}
+  private readonly featureUserDefinedOrder: Signal<boolean> = this.featureFlagsApi.getFlagStatus(
+    FeatureFlags.TruEst_DEV_UserDefinedOrder
+  );
+
+  constructor(
+    private translocoService: TranslocoService,
+    private featureFlagsApi: FeatureFlagsApi
+  ) { }
 
   getNAColumns(): MEPColumnOptions[] {
     return [
@@ -68,8 +78,8 @@ export class ItemLibraryGridColumnDefinition {
       allowEditing: true,
       caption: this.translocoService.translate(`${featureScopeName}.columns.description.caption`),
       dataField: 'description',
-      sortIndex: 0,
-      sortOrder: 'asc',
+      sortIndex: this.featureUserDefinedOrder() ? undefined : 0,
+      sortOrder: this.featureUserDefinedOrder() ? undefined : 'asc',
       validationRules: [
         createRequiredRule({
           message: this.translocoService.translate(`${featureScopeName}.columns.description.requiredError`),
@@ -210,7 +220,10 @@ export class ItemLibraryGridColumnDefinition {
       alignment: 'right',
       allowEditing: true,
       caption: this.translocoService.translate(`${featureScopeName}.columns.laborHours.caption`),
-      cellTemplate: 'precisionThreeCell',
+      customCellTemplate: {
+        templateName: 'mepTimeFormattedTooltip',
+        component: TimeFormattedTooltipCellTemplateComponent
+      },
       dataField: 'itemProps.laborHours',
       dataType: 'number',
       editorOptions: { format: '#0.000', step: 0, showClearButton: false },
@@ -230,7 +243,10 @@ export class ItemLibraryGridColumnDefinition {
       alignment: 'right',
       allowEditing: true,
       caption: this.translocoService.translate(`${featureScopeName}.columns.labor2Hours.caption`),
-      cellTemplate: 'precisionThreeCell',
+      customCellTemplate: {
+        templateName: 'mepTimeFormattedTooltip',
+        component: TimeFormattedTooltipCellTemplateComponent
+      },
       dataField: 'itemProps.labor2Hours',
       dataType: 'number',
       editorOptions: { format: '#0.000', step: 0, showClearButton: false },
@@ -249,7 +265,10 @@ export class ItemLibraryGridColumnDefinition {
       alignment: 'right',
       allowEditing: true,
       caption: this.translocoService.translate(`${featureScopeName}.columns.labor3Hours.caption`),
-      cellTemplate: 'precisionThreeCell',
+      customCellTemplate: {
+        templateName: 'mepTimeFormattedTooltip',
+        component: TimeFormattedTooltipCellTemplateComponent
+      },
       dataField: 'itemProps.labor3Hours',
       dataType: 'number',
       editorOptions: { format: '#0.000', step: 0, showClearButton: false },
@@ -268,7 +287,10 @@ export class ItemLibraryGridColumnDefinition {
       alignment: 'right',
       allowEditing: true,
       caption: this.translocoService.translate(`${featureScopeName}.columns.necaNormal.caption`),
-      cellTemplate: 'precisionThreeCell',
+      customCellTemplate: {
+        templateName: 'mepTimeFormattedTooltip',
+        component: TimeFormattedTooltipCellTemplateComponent
+      },
       dataField: 'itemProps.necaNormal',
       dataType: 'number',
       editorOptions: { format: '#0.000', step: 0, showClearButton: false },
@@ -287,7 +309,10 @@ export class ItemLibraryGridColumnDefinition {
       alignment: 'right',
       allowEditing: true,
       caption: this.translocoService.translate(`${featureScopeName}.columns.necaDifficult.caption`),
-      cellTemplate: 'precisionThreeCell',
+      customCellTemplate: {
+        templateName: 'mepTimeFormattedTooltip',
+        component: TimeFormattedTooltipCellTemplateComponent
+      },
       dataField: 'itemProps.necaDifficult',
       dataType: 'number',
       editorOptions: { format: '#0.000', step: 0, showClearButton: false },
@@ -306,7 +331,10 @@ export class ItemLibraryGridColumnDefinition {
       alignment: 'right',
       allowEditing: true,
       caption: this.translocoService.translate(`${featureScopeName}.columns.necaVeryDifficult.caption`),
-      cellTemplate: 'precisionThreeCell',
+      customCellTemplate: {
+        templateName: 'mepTimeFormattedTooltip',
+        component: TimeFormattedTooltipCellTemplateComponent
+      },
       dataField: 'itemProps.necaVeryDifficult',
       dataType: 'number',
       editorOptions: { format: '#0.000', step: 0, showClearButton: false },
@@ -328,7 +356,7 @@ export class ItemLibraryGridColumnDefinition {
       dataField: 'itemProps.laborQuantity',
       dataType: 'number',
       editorOptions: { step: 0, showClearButton: false, min: 1 },
-      allowHiding: false
+      allowHiding: false,
     });
   }
 

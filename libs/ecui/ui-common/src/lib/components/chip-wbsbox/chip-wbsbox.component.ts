@@ -25,7 +25,6 @@ import {
   CostCenterErrorCodes
 } from '../chip/chip.component';
 import { TextInputLogic } from '../textinput/logic/text-input-logic';
-// tslint:disable-next-line: nx-enforce-module-boundaries
 import { FieldUtils, FocusHelper } from "@hcworkspace/ecui/utils-common";
 
 export const ChipWbsBoxConsts = {
@@ -35,7 +34,6 @@ export const ChipWbsBoxConsts = {
 };
 // Chip in WBS bounding box in cost library creation wizard
 @Component({
-  // tslint:disable-next-line: component-selector
   selector: 'chip-wbsbox',
   templateUrl: './chip-wbsbox.component.html',
   styleUrls: ['./chip-wbsbox.component.css'],
@@ -56,17 +54,11 @@ export class ChipWbsBoxComponent implements OnInit, AfterViewInit, OnChanges, Af
   @Input() isReadOnly = true;
   @Input() isVisible = false;
   @Input() placeHolder: string;
-  // tslint:disable-next-line: no-output-on-prefix
   @Output() onCostCenter = new EventEmitter<any>();
-  // tslint:disable-next-line: no-output-on-prefix
   @Output() onCostCenterUpdate = new EventEmitter<any>();
-  // tslint:disable-next-line: no-output-on-prefix
   @Output() onCostCenterRemove = new EventEmitter<string>();
-  // tslint:disable-next-line: no-output-on-prefix
   @Output() onEditCostCenterRemove = new EventEmitter<string>();
-  // tslint:disable-next-line: no-output-on-prefix
   @Output() onTogglePlaceholder = new EventEmitter<any>();
-  // tslint:disable-next-line: no-output-on-prefix
   @Output() onErrorValidator = new EventEmitter<any>();
   //For Input Field
   @Input() backgroundColor: string;
@@ -90,11 +82,8 @@ export class ChipWbsBoxComponent implements OnInit, AfterViewInit, OnChanges, Af
   @Input() isBubbleErrorToolTip = false;
 
   // Outputs
-  // tslint:disable-next-line: no-output-on-prefix
   @Output() onFocusEvent = new EventEmitter();
-  // tslint:disable-next-line: no-output-on-prefix
   @Output() onFocusOutEvent = new EventEmitter();
-  // tslint:disable-next-line: no-output-on-prefix
   @Output() onEditingCompletedEvent = new EventEmitter();
   @Input() restoreFocusOnError = false;
   @Input() escapeKeyReverts = false;

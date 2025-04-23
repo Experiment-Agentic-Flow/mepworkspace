@@ -46,7 +46,6 @@ export class ViewItem extends BsBaseItem {
 }
 
 @Component({
-  // tslint:disable-next-line: component-selector
   selector: 'view-manager',
   templateUrl: './view-manager.component.html',
   styleUrls: [
@@ -70,7 +69,6 @@ export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDest
   get visibleSubItems() {
     return this.subMenuItems.filter(i => i.visible);
   }
-  // tslint:disable-next-line: no-output-on-prefix
   @Output() onSubItem = new EventEmitter<string>();
   @Output() promptSave = new EventEmitter<string>();
 
@@ -621,7 +619,6 @@ export class ViewManagerComponent extends BaseDropdown implements OnInit, OnDest
               document.getElementById('manage-view').focus();
             } else {
               if (i < dropdown.children.length) {
-                // tslint:disable-next-line: deprecation
                 const index = event.key === KeyboardEventKey.ArrowDown ? i + 1 : i - 1;
                 const element = dropdownListElements[index] as HTMLElement;
                 if (

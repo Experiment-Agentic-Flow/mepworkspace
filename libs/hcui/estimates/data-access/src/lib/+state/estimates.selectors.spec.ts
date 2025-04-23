@@ -229,4 +229,28 @@ describe('Hcui Estimates Selectors', () => {
       });
     });
   });
+
+  describe('getIsInvalidMcaaToken ()', () => {
+    [true, false].forEach((value) => {
+      it('should return the isInvalidMcaaToken from state', () => {
+        storeState.estimates.isInvalidMcaaToken = value;
+
+        const result = hcuiEstimatesQuery.getIsInvalidMcaaToken(storeState);
+
+        expect(result).toEqual(value);
+      });
+    });
+  });
+
+  describe('getIsOnCopyEstimateTakeoff ()', () => {
+    [true, false].forEach((value) => {
+      it('should return the isOnCopyEstimateTakeoff from state', () => {
+        storeState.estimates.isOnCopyEstimateTakeoff = value;
+
+        const result = hcuiEstimatesQuery.getIsOnCopyEstimateTakeoff(storeState);
+
+        expect(result).toEqual(value);
+      });
+    });
+  });
 });

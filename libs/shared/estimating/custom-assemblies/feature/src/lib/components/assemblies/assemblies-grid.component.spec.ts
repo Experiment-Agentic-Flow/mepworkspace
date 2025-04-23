@@ -1,27 +1,29 @@
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
-import { AssembliesFacade, AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { Assembly, CreateAssemblyRequest } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import {
   defaultDialogOptions,
   MEPDialogOptions,
   MepDialogService,
 } from '@hcworkspace/shared/user-interface/mep-dialog';
-import { MEPGridOptions } from '@hcworkspace/shared/user-interface/mep-grid';
+import { MEPGridOptions, RowMove } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TRANSLOCO_SCOPE, TranslocoService } from '@ngneat/transloco';
 import { MockService } from 'ng-mocks';
 import { BehaviorSubject, EMPTY, of, Subject } from 'rxjs';
 
 import { AssembliesGridComponent } from './assemblies-grid.component';
 import { AssembliesGridConfig } from './configuration/assemblies-grid-config';
-import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Directive, Input, signal } from '@angular/core';
 import { featureScopeName } from '../../transloco.scope';
 import { ContentList } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import { ContentListManagementApi } from '@hcworkspace/shared/content/list-management/api';
 import { ContentListManagementApiService } from '@hcworkspace/shared/content/list-management/data-access';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 
 @Directive({
   selector: '[mepSpinner]',
-  standalone: true
+  standalone: true,
 })
 class MepSpinnerDirectiveStub {
   @Input() mepSpinner;
@@ -34,8 +36,13 @@ describe('AssembliesGridComponent', () => {
   let component: AssembliesGridComponent;
   let mepDialogService: MepDialogService;
   let contentListManagementApiMock: ContentListManagementApi;
+  let featureFlagsApi: FeatureFlagsApi;
 
   beforeEach(async () => {
+    featureFlagsApi = MockService(FeatureFlagsApi, {
+      getFlagStatus: () => signal(false),
+    });
+
     const mockGridOptions = {
       columns: [{ dataField: 'name' }, { dataField: 'distributorId' }],
       editing: {
@@ -45,6 +52,7 @@ describe('AssembliesGridComponent', () => {
       toolbarOptions: {
         visible: false,
         items: [],
+        reorderItems: { isVisible: signal(false) },
       } as any,
       stateStoring: { enabled: true },
     } as MEPGridOptions;
@@ -63,6 +71,7 @@ describe('AssembliesGridComponent', () => {
     assembliesFacade.selectedAssembly$ = EMPTY;
     assembliesFacade.assembliesLoaded$ = of(false);
     assembliesFacade.isSpinnerVisible$ = of(false);
+    assembliesFacade.assemblyMovedSuccess$ = EMPTY;
     mepDialogService = MockService(MepDialogService, {
       customDialog: () => ({ afterClosed$: EMPTY }),
     });
@@ -83,9 +92,7 @@ describe('AssembliesGridComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      imports: [
-        AssembliesGridComponent,    
-      ],
+      imports: [AssembliesGridComponent],
       providers: [
         { provide: TranslocoService, useFactory: () => MockService(TranslocoService, translocoServiceStub) },
         { provide: AssembliesGridConfig, useFactory: () => gridConfigStub },
@@ -102,23 +109,31 @@ describe('AssembliesGridComponent', () => {
           multi: true,
         },
         {
-          provide: ContentListManagementApiService, 
-          useValue: contentListManagementApiMock
+          provide: ContentListManagementApiService,
+          useValue: contentListManagementApiMock,
+        },
+        {
+          provide: FeatureFlagsApi,
+          useValue: featureFlagsApi,
         },
       ],
     }).compileComponents();
     TestBed.overrideComponent(AssembliesGridComponent, {
       set: {
         imports: [MepSpinnerDirectiveStub],
-        schemas: [CUSTOM_ELEMENTS_SCHEMA]
-      }
+        schemas: [CUSTOM_ELEMENTS_SCHEMA],
+      },
     });
   });
 
   function initializeComponent() {
+    const gridApi = { deactivateReordering: jest.fn() };
     fixture = TestBed.createComponent(AssembliesGridComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
+
+    component.onGridApiReady(gridApi);
+    return gridApi;
   }
 
   it('should create', () => {
@@ -131,7 +146,7 @@ describe('AssembliesGridComponent', () => {
     it('should set hasNoLists on true if there are no lists in the tree', () => {
       const contentListManagementApi = TestBed.inject(ContentListManagementApiService);
       const lists = [];
-      
+
       contentListManagementApi.lists$ = of(lists);
       initializeComponent();
 
@@ -172,7 +187,7 @@ describe('AssembliesGridComponent', () => {
         description: 'name',
       };
       const assemblies = [
-        assembly, 
+        assembly,
         {
           id: '123',
           created: new Date('2024-12-12'),
@@ -184,8 +199,8 @@ describe('AssembliesGridComponent', () => {
           created: new Date('2024-10-12'),
           modified: new Date('2024-10-12'),
           description: 'name',
-        }
-      ]
+        },
+      ];
       assembliesFacade.selectedAssembly$ = of(assembly);
       assembliesFacade.assemblies$ = of(assemblies);
       initializeComponent();
@@ -214,7 +229,6 @@ describe('AssembliesGridComponent', () => {
         description: 'name',
       };
 
-      
       assembliesFacade.assemblies$ = new BehaviorSubject<Assembly[]>([assembly]);
       assembliesFacade.selectedAssembly$ = of(null);
       contentListManagementApiMock.selectedList$ = of({
@@ -248,7 +262,7 @@ describe('AssembliesGridComponent', () => {
 
         contentListManagementApiMock.selectedList$ = of(item);
         initializeComponent();
-        
+
         expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.viewAssemblyInList', {
           list: 'Test Assembly List 1',
         });
@@ -270,12 +284,11 @@ describe('AssembliesGridComponent', () => {
         component.assemblyCategory = 'designation';
         const translateSpy = jest.spyOn(translateService, 'translate');
         subject.next(item);
-        
+
         expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.viewDesignationInList', {
           list: 'Test Designation List 1',
         });
       });
-
 
       it('should set selectedListId', () => {
         const item = {
@@ -293,7 +306,7 @@ describe('AssembliesGridComponent', () => {
       });
 
       it('should set hasNoList to true if there are no remainign lists', () => {
-        contentListManagementApiMock.lists$ = of([{id: "1"} as ContentList]);
+        contentListManagementApiMock.lists$ = of([{ id: '1' } as ContentList]);
         contentListManagementApiMock.selectedList$ = of(undefined);
 
         initializeComponent();
@@ -437,6 +450,22 @@ describe('AssembliesGridComponent', () => {
 
         expect(component.gridOptions.selectedRowKeys[0]).toEqual(assembly.id);
       });
+    });
+  });
+
+  describe('Grid reload', () => {
+    it('should reload the grid on assemblyMovedSuccess', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      jest.spyOn(assembliesFacade, 'loadAssemblies');
+      const assemblyMovedSuccessSubject = new Subject<any>();
+      assembliesFacade.assemblyMovedSuccess$ = assemblyMovedSuccessSubject;
+
+      initializeComponent();
+
+      // Act
+      assemblyMovedSuccessSubject.next({});
+
+      expect(assembliesFacade.loadAssemblies).toHaveBeenCalled();
     });
   });
 
@@ -815,37 +844,36 @@ describe('AssembliesGridComponent', () => {
       })
     );
 
-    [
-      { category: AssemblyCategory.Assembly },
-      { category: AssemblyCategory.Designation },
-    ].forEach((assemblyCategory) => {
-      it('should call change deleteAssembly from AssembliesFacade if deleteConfirmationDialog result is true', () => {
-        jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({ afterClosed$: of(true) });
-        jest.spyOn(assembliesFacade, 'deleteAssembly');
+    [{ category: AssemblyCategory.Assembly }, { category: AssemblyCategory.Designation }].forEach(
+      (assemblyCategory) => {
+        it('should call change deleteAssembly from AssembliesFacade if deleteConfirmationDialog result is true', () => {
+          jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({ afterClosed$: of(true) });
+          jest.spyOn(assembliesFacade, 'deleteAssembly');
 
-        initializeComponent();
+          initializeComponent();
 
-        component.mepGrid = {
-          dxGrid: {
-            instance: {
-              getRowIndexByKey: () => {},
-              deleteRow: () => {},
-              getDataSource: () => {},
-              getSelectedRowsData: () => {},
-              getSelectedRowKeys: () => {},
+          component.mepGrid = {
+            dxGrid: {
+              instance: {
+                getRowIndexByKey: () => {},
+                deleteRow: () => {},
+                getDataSource: () => {},
+                getSelectedRowsData: () => {},
+                getSelectedRowKeys: () => {},
+              },
+              selectedRowKeys: [],
             },
-            selectedRowKeys: [],
-          },
-        } as any;
+          } as any;
 
-        jest.spyOn(component.mepGrid.dxGrid.instance, 'getSelectedRowsData');
-        jest.spyOn(component.mepGrid.dxGrid.instance, 'getSelectedRowKeys');
-        component.assemblyCategory = assemblyCategory.category;
-        component.deleteSelectedAssembly('1');
+          jest.spyOn(component.mepGrid.dxGrid.instance, 'getSelectedRowsData');
+          jest.spyOn(component.mepGrid.dxGrid.instance, 'getSelectedRowKeys');
+          component.assemblyCategory = assemblyCategory.category;
+          component.deleteSelectedAssembly('1');
 
-        expect(assembliesFacade.deleteAssembly).toHaveBeenCalledWith('1', assemblyCategory.category);
-      });
-    });
+          expect(assembliesFacade.deleteAssembly).toHaveBeenCalledWith('1', assemblyCategory.category);
+        });
+      }
+    );
 
     it('should correctly configure the delete dialog', () => {
       jest.spyOn(mepDialogService, 'customDialog').mockReturnValue({ afterClosed$: of(false) });
@@ -956,7 +984,6 @@ describe('AssembliesGridComponent', () => {
       expect(spyCreateAssembly).toHaveBeenCalled();
     });
 
-
     it('should call createAssembly when item clicked', () => {
       initializeComponent();
       const spyCreateAssembly = jest.spyOn(component, 'createAssembly');
@@ -1026,7 +1053,7 @@ describe('AssembliesGridComponent', () => {
     it('should call duplicateAssembly from assembliesFacade on the duplicate assembly button click', () => {
       const selectedAssembly = {
         id: '1',
-        description: 'Dummy Description'
+        description: 'Dummy Description',
       } as Assembly;
 
       assembliesFacade.selectedAssembly$ = of(selectedAssembly as Assembly);
@@ -1038,11 +1065,11 @@ describe('AssembliesGridComponent', () => {
       component.selectedListId = 'listId';
 
       component.gridOptions.toolbarOptions.items[0].itemClicked(undefined);
-      const expected : CreateAssemblyRequest = {
+      const expected: CreateAssemblyRequest = {
         assemblyId: '1',
         description: 'Dummy Description',
         listId: 'listId',
-        assemblyCategory: 'designation'
+        assemblyCategory: 'designation',
       };
       expect(assembliesFacade.duplicateAssembly).toHaveBeenCalledWith(expected);
     });
@@ -1111,6 +1138,57 @@ describe('AssembliesGridComponent', () => {
 
       expect(duplicateTooltipText).toEqual('assemblies.assembliesGrid.duplicateDesignationButtonDisabledTooltip');
       expect(translateSpy).toHaveBeenCalledWith('assemblies.assembliesGrid.duplicateDesignationButtonDisabledTooltip');
+    });
+
+    it('deactivate item reordering', () => {
+      assembliesFacade.selectedAssembly$ = of({
+        id: '1',
+        description: 'Dummy Description',
+      } as Assembly);
+
+      var gridApi = initializeComponent();
+
+      // Act
+      component.gridOptions.toolbarOptions.items[0].itemClicked(undefined);
+
+      expect(gridApi.deactivateReordering).toHaveBeenCalled();
+    });
+  });
+
+  describe('Assemblies Reordering', () => {
+    [true, false].forEach((isReorderingEnabled) => {
+      it(`should ${
+        isReorderingEnabled ? '' : 'not'
+      } enable reordering when the mep grid options has reordering enabled`, () => {
+        featureFlagsApi.getFlagStatus = (flag) => {
+          return signal(flag === 'TruEst_DEV_UserDefinedOrder' ? isReorderingEnabled : false);
+        };
+        initializeComponent();
+
+        expect(component.gridOptions.toolbarOptions.reorderItems.isVisible()).toEqual(isReorderingEnabled);
+      });
+    });
+  });
+
+  describe('Assembly moved', () => {
+    it('should move an assembly at the specified position', () => {
+      const assembliesFacade = TestBed.inject(AssembliesFacade);
+      jest.spyOn(assembliesFacade, 'moveAssembly');
+
+      initializeComponent();
+      component.gridOptions.toolbarOptions.reorderItems.isVisible = signal(true);
+
+      // Act
+      const rowMoved = {
+        lowerBoundKey: 'B',
+        upperBoundKey: 'C',
+        itemToMove: { id: 'A' } as Assembly,
+      } as RowMove;
+      component.onRowMoved(rowMoved);
+      fixture.detectChanges();
+
+      // Assert
+      expect(assembliesFacade.moveAssembly).toHaveBeenCalledWith(rowMoved.itemToMove.id, 'B', 'C');
     });
   });
 });

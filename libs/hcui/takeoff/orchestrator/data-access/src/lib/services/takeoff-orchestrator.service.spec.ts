@@ -4,6 +4,8 @@ import { TakeoffOrchestratorService } from './takeoff-orchestrator.service';
 import { HttpClientTestingModule, HttpTestingController } from '@angular/common/http/testing';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import { AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
+import { UpdateTakeoffSagaRequest } from '../+state/models/update-takeoff-saga-request.models';
+import { Scale } from 'libs/shared/estimating/drawing-scales/model/src/lib/models/scales.model';
 
 describe('TakeoffOrchestratorService', () => {
   beforeEach(() => {
@@ -125,6 +127,67 @@ describe('TakeoffOrchestratorService', () => {
       expect(requestResult.request.body.estimateId).toEqual(item.estimateId);
       expect(requestResult.request.body.count).toEqual(item.count);
       expect(requestResult.request.body.length).toEqual(item.length);
+    });
+  });
+
+  describe('updateTakeoff', () => {
+    it('should update the takeoff with the provided information', () => {
+      const updateTakeoffInformation: UpdateTakeoffSagaRequest = {
+        estimateId: 'estimateId',
+        estimateLineItemQuantityUpdates: [
+          {
+            estimateLineItemId: 'lineItemId',
+            length: 10,
+            count: 2,
+          },
+        ],
+        annotationGroups: [
+          {
+            id: 'annotationGroup1Id',
+            estimateId: 'estimate1Id',
+            estimateLineItemId: 'estimateLineItemId',
+          } as AnnotationGroup,
+        ],
+      };
+
+      const config = TestBed.inject(TAKEOFF_ORCHESTRATOR_URI_BASE);
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: TakeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
+
+      subject.addToRun(updateTakeoffInformation).subscribe();
+
+      const requestResult = httpTestingController.expectOne(config + '/add-to-run');
+      expect(requestResult.request.method).toEqual('POST');
+      expect(requestResult.request.body.correlationId).toBeDefined();
+      expect(requestResult.request.body.estimateId).toEqual(updateTakeoffInformation.estimateId);
+      expect(requestResult.request.body.estimateLineItemQuantityUpdates).toEqual(updateTakeoffInformation.estimateLineItemQuantityUpdates);
+      expect(requestResult.request.body.annotationGroups).toEqual(updateTakeoffInformation.annotationGroups);
+    });
+  });
+
+  describe('updateTakeoffByScaleChange', () => {
+    it('should update takeoff when scale is changed', () => {
+      const updateByScaleChange = {
+        newScale: <Scale>{
+          id: 'scaleId'
+        },
+        drawingId: 'drawingId',
+        scaleMultiplierRatio: 1
+      };
+
+      const config = TestBed.inject(TAKEOFF_ORCHESTRATOR_URI_BASE);
+
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+      const subject: TakeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
+
+      subject.updateTakeoffByScaleChange(updateByScaleChange).subscribe();
+
+      const requestResult = httpTestingController.expectOne(config + '/change-scale');
+      expect(requestResult.request.method).toEqual('POST');
+      expect(requestResult.request.body.correlationId).toBeDefined();
+      expect(requestResult.request.body.drawingId).toEqual(updateByScaleChange.drawingId);
+      expect(requestResult.request.body.scaleMultiplierRatio).toEqual(updateByScaleChange.scaleMultiplierRatio);
     });
   });
 });

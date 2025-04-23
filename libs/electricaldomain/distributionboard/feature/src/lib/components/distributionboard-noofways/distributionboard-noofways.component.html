@@ -1,20 +1,25 @@
-@let noOfWaysSettings = { ways: (noOfWays | async) ?? null, opts: (noOfWaysOptions | async) ?? null };
+@let noOfWaysSettings = { ways: (noOfWays$ | async) ?? null, opts: (noOfWaysOptions$ | async) ?? null };
+@let disabled = !(circuits$ | async) || !(deviceByLocationId$ | async) || !isInputEnabledSignal();
+
 @if (noOfWaysSettings.opts) {
-    <div class="modus-text-input" *transloco="let t">
+    <div class="modus-text-input" [class.disabled]="disabled" *transloco="let t">
         <div>
             <label class="label-text-normal" style="line-height: 32px;">{{t('distributionboard.noOfWays.numberOfWays')}}</label>
         </div>
         
-        @let isValidNoOfWays = isNoOfWaysValid(noOfWaysSettings.ways, noOfWaysSettings.opts);
+        @let isValidNoOfWays = isNoOfWaysValid(noOfWaysModel.value, noOfWaysSettings.opts);
 
         <div class="input-container medium" [ngClass]="{'error' : !isValidNoOfWays}">
-            <input id="ways"
-                name="ways"
+            
+            <input id="noOfWays"
+                name="{{noOfWaysInputName}}"
                 type="number"
+                [disabled]="disabled"
+                placeholder="{{t('distributionboard.noOfWays.numberOfWays')}}"
                 #noOfWaysModel="ngModel"
                 [(ngModel)]="noOfWaysSettings.ways"
-                (input)="onNoOfWaysEditing(noOfWaysSettings.ways, noOfWaysSettings.opts)" 
-                (change)="onNoOfWaysEditComplete(noOfWaysSettings.ways, noOfWaysSettings.opts)"
+                (input)="onNoOfWaysEditing(noOfWaysModel, noOfWaysSettings.opts)" 
+                (change)="onNoOfWaysEditComplete(noOfWaysModel.value, noOfWaysSettings.opts)"
                 />
         </div>
         @if (validateNoOfWaysModel(noOfWaysModel, noOfWaysSettings.ways, isValidNoOfWays, true, true)) {

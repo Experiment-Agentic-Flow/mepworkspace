@@ -17,7 +17,7 @@ import {
   ViewChild,
   ViewChildren,
 } from '@angular/core';
-import { from, Observable, Subject, Subscription, take, takeUntil } from 'rxjs';
+import { Observable, Subject, Subscription, take, takeUntil } from 'rxjs';
 import { TabDescription } from 'libs/sysque/toolbelt/data-access/src/lib/domain/tab-description';
 import { Item } from 'libs/sysque/toolbelt/data-access/src/lib/domain/item';
 import { ItemReorderInfo } from '../../../../../data-access/src/lib/domain/item-reorder-info';
@@ -140,7 +140,7 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
 
   public onItemClick(item: Item): Promise<void> {
     // If the active window from where the item was clicked is not Dockable return
-    if (this.key !== GlobalConstants.DockableKey || this.showTakeOffDialog) {
+    if (this.key !== GlobalConstants.DockableKey || this.showTakeOffDialog || item.isDisabled) {
       return;
     }
  
@@ -258,6 +258,9 @@ export class CategoryScopeComponent implements OnInit, OnDestroy {
     this.dockedState = this.categoryFacade.getLocalStorage(GlobalConstants.SYSQUE_ELECTRICAL_STATE_KEY);
     this.isLicenseValid = this.dockedState.isLicenseValid;
     this.releaseVersion = this.dockedState.releaseVersion;
+    if (this.dockedState.categoryList && this.dockedState.categoryList.length > 0) {
+      this.defaultCategory = this.dockedState.categoryList[0].tabName;
+    } 
 
     switch (this.key) {
       case GlobalConstants.ManageSrcKey: {

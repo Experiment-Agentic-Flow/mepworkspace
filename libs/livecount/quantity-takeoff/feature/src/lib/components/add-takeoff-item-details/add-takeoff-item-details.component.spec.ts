@@ -3,11 +3,10 @@ import { FormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import {
   QuantityTakeoffItemDetailsFacade,
-  QuantityTakeoffItemQuantitiesFacade,
   QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
 import { AddTakeoffItemDetailsComponent } from './add-takeoff-item-details.component';
-import { EMPTY, of } from 'rxjs';
+import { of } from 'rxjs';
 import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { NgSelectComponent, NgSelectModule } from '@ng-select/ng-select';
 import { QuantityTakeoffItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
@@ -30,18 +29,13 @@ describe('AddTakeoffItemDetailsComponent', () => {
       getItemTypes: () => <any>[{ id: '1', name: 1 }],
     });
 
-    const quantityTakeoffItemQuantitiesFacadeStub = MockService(QuantityTakeoffItemQuantitiesFacade, {
-      quantitiesResolved$: EMPTY,
-      takeoffItemQuantitiesDetails$: EMPTY,
-    });
-
     await TestBed.configureTestingModule({
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
+            defaultLang: 'en',
           }
         }),
         FormsModule, ReactiveFormsModule, MockModule(NgSelectModule),
@@ -51,7 +45,6 @@ describe('AddTakeoffItemDetailsComponent', () => {
       providers: [
         { provide: QuantityTakeoffItemDetailsFacade, useFactory: () => takeoffItemDetailFacade },
         { provide: QuantityTakeoffService, useFactory: () => quantityTakeoffServiceStub },
-        { provide: QuantityTakeoffItemQuantitiesFacade, useFactory: () => quantityTakeoffItemQuantitiesFacadeStub },
       ],
       schemas: [ NO_ERRORS_SCHEMA ]
     }).compileComponents();
@@ -80,7 +73,7 @@ describe('AddTakeoffItemDetailsComponent', () => {
     expect(emitterSpy).toHaveBeenCalledExactlyOnceWith(desc);
   });
 
-  it('should update the updated Item type on change ', () => {
+  it('should update the item type on change', () => {
     let facade = TestBed.inject(QuantityTakeoffItemDetailsFacade);
     let spy = jest.spyOn(facade, 'itemTypeUpdated');
     let emitterSpy = jest.spyOn(component.itemTypeChanged, 'emit');
@@ -92,7 +85,7 @@ describe('AddTakeoffItemDetailsComponent', () => {
     expect(component.itemType.value).toEqual(QuantityTakeoffItemType.other);
   });
 
-  it('should clear item details', () => {
+  it('should clear item details when not adding a takeoff element', () => {
     let quantityTakeoffItemDetailsFacade = TestBed.inject(QuantityTakeoffItemDetailsFacade);
     let clearItemDetailsSpy = jest.spyOn(quantityTakeoffItemDetailsFacade, 'clearItemDetails');
 
@@ -106,8 +99,7 @@ describe('AddTakeoffItemDetailsComponent', () => {
     expect(clearItemDetailsSpy).toHaveBeenCalled();
   });
 
-
-  it('should not clear item details', () => {
+  it('should not clear item details when adding a takeoff element', () => {
     let quantityTakeoffItemDetailsFacade = TestBed.inject(QuantityTakeoffItemDetailsFacade);
     let clearItemDetailsSpy = jest.spyOn(quantityTakeoffItemDetailsFacade, 'clearItemDetails');
 
@@ -118,69 +110,7 @@ describe('AddTakeoffItemDetailsComponent', () => {
     component.isAddTakeoffElement = true;
     fixture.detectChanges();
 
-    expect(clearItemDetailsSpy).toHaveBeenCalledTimes(0);
-  });
-
-  it('should disable item type control when atleast one quantity has been resolved', () => {
-    let quantityTakeoffItemQuantitiesFacade = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
-    quantityTakeoffItemQuantitiesFacade.quantitiesResolved$ = of({ quantityName: 'count' });
-
-    let fixture = TestBed.createComponent(AddTakeoffItemDetailsComponent);
-    let component = fixture.componentInstance;
-    component.takeoffItemForm = new FormGroup({});
-
-    fixture.detectChanges();
-
-    expect(component.itemDetailsForm.controls.itemType.disabled).toBeTruthy();
-  });
-
-  it('should enable item type control when all quantities annotations has been cleared', () => {
-    let quantityTakeoffItemQuantitiesFacade = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
-    quantityTakeoffItemQuantitiesFacade.quantitiesResolved$ = of({ quantityName: 'count' });
-
-    let fixture = TestBed.createComponent(AddTakeoffItemDetailsComponent);
-    let component = fixture.componentInstance;
-    component.takeoffItemForm = new FormGroup({});
-
-    fixture.detectChanges();
-
-    expect(component.itemDetailsForm.controls.itemType.disabled).toBeTruthy();
-    expect(component.isAddTakeoffElement).toBeFalsy();
-    quantityTakeoffItemQuantitiesFacade = TestBed.inject(QuantityTakeoffItemQuantitiesFacade);
-    quantityTakeoffItemQuantitiesFacade.takeoffItemQuantitiesDetails$ = of({
-      count: undefined,
-      elementSurfaceArea: { quantityTakeoffId: '1', value: 1, annotationId: undefined },
-      height: undefined,
-      perimeter: undefined,
-      width: undefined,
-      bottomSurfaceArea: undefined,
-      edgePerimeter: undefined,
-      edgeSurfaceArea: undefined,
-      endsSurfaceArea: undefined,
-      floorSurfaceArea: undefined,
-      grossVolume: undefined,
-      holeCount: undefined,
-      holePerimeter: undefined,
-      holeSurfaceArea: undefined,
-      length: undefined,
-      netVolume: undefined,
-      oppositeReferenceSideOpeningSurfaceArea: undefined,
-      oppositeReferenceSideSurfaceArea: undefined,
-      referenceSideOpeningSurfaceArea: undefined,
-      referenceSideSurfaceArea: undefined,
-      sideSurfaceArea: undefined,
-      topSurfaceArea: undefined,
-      treadSurfaceArea: undefined,
-      verticalSurfaceArea: undefined
-    });
-
-    fixture = TestBed.createComponent(AddTakeoffItemDetailsComponent);
-    component = fixture.componentInstance;
-    component.takeoffItemForm = new FormGroup({});
-
-    fixture.detectChanges();
-
-    expect(component.itemDetailsForm.controls.itemType.enabled).toBeTruthy();
+    expect(clearItemDetailsSpy).not.toHaveBeenCalled();
   });
 
   it('should have whitespace validator on name in form control', () => {
@@ -196,6 +126,7 @@ describe('AddTakeoffItemDetailsComponent', () => {
 
     expect(nameValidator).toEqual(null);
   });
+  
   it('should have whitespace validator on empty name in form control', () => {
     let fixture = TestBed.createComponent(AddTakeoffItemDetailsComponent);
     let component = fixture.componentInstance;
@@ -211,32 +142,88 @@ describe('AddTakeoffItemDetailsComponent', () => {
   });
 
   it('should set the takeoff element details', () => {
-    
     let quantityTakeoffItemDetailsFacade = TestBed.inject(QuantityTakeoffItemDetailsFacade);
     let updateParentIdSpy = jest.spyOn(quantityTakeoffItemDetailsFacade, 'updateParentId');
-    let itemTypeUpdatedSpy = jest.spyOn(quantityTakeoffItemDetailsFacade, 'itemTypeUpdated');
-    let emitterSpy = jest.spyOn(component.itemTypeChanged, 'emit')
+    let descriptionSpy = jest.spyOn(component, 'onDescriptionChange');
+    let itemTypeSpy = jest.spyOn(component, 'onItemTypeChange');
+    let disableItemTypeSpy = jest.spyOn(component as any, 'disableItemType');
+    
     const quantityTakeoffItem = {
       id: 'qti-id',
       itemDescription: 'QTI Description',
       count: { quantityTakeoffId: '1', value: 1, annotationId: 'abc' },
       itemType: 'Wall'
     } as QuantityTakeoffItem;
-    let itemTypes = [
-      {id : 'Wall',name:'abc'},
-      {id : 'qti-id1',name:'def'}
-    ]
-    component.itemTypes = itemTypes;
+    
+    component.itemTypes = [
+      { id: 'Wall', name: 'Wall' },
+      { id: 'Other', name: 'Other' }
+    ];
 
     component.isAddTakeoffElement = true;
     component.setTakeoffElementDetails(quantityTakeoffItem);
     
-    expect(component.itemDetailsForm.controls.description.setValue('description (2)'));
-    expect(component.itemDetailsForm.controls.itemType.setValue('wall'));
-    expect(component.itemDetailsForm.controls.itemType.disabled);
-    expect(updateParentIdSpy).toHaveBeenCalledExactlyOnceWith(quantityTakeoffItem.id);
-    expect(itemTypeUpdatedSpy).toHaveBeenCalledExactlyOnceWith(QuantityTakeoffItemType.wall);
-    expect(emitterSpy).toHaveBeenCalledExactlyOnceWith(QuantityTakeoffItemType.wall);
+    expect(updateParentIdSpy).toHaveBeenCalledWith(quantityTakeoffItem.id);
+    expect(descriptionSpy).toHaveBeenCalled();
+    expect(itemTypeSpy).toHaveBeenCalled();
+    expect(disableItemTypeSpy).toHaveBeenCalled();
+    expect(component.itemDetailsForm.controls.itemType.disabled).toBeTruthy();
   });
 
+  it('should set description with count incremented when setting takeoff element details', () => {
+    const quantityTakeoffItem = {
+      id: 'qti-id',
+      itemDescription: 'QTI Description',
+      count: { quantityTakeoffId: '1', value: 2, annotationId: 'abc' },
+      itemType: 'Wall'
+    } as QuantityTakeoffItem;
+    
+    component.itemTypes = [
+      { id: 'Wall', name: 'Wall' }
+    ];
+
+    component.isAddTakeoffElement = true;
+    
+    // Spy on private method
+    const setDescriptionSpy = jest.spyOn(component as any, 'setDescription');
+    
+    component.setTakeoffElementDetails(quantityTakeoffItem);
+    
+    expect(setDescriptionSpy).toHaveBeenCalledWith(quantityTakeoffItem);
+    expect(component.itemDetailsForm.controls.description.value).toEqual('QTI Description (3)');
+  });
+
+  it('should not set takeoff element details when isAddTakeoffElement is false', () => {
+    const quantityTakeoffItem = {
+      id: 'qti-id',
+      itemDescription: 'QTI Description',
+      count: { quantityTakeoffId: '1', value: 1, annotationId: 'abc' },
+      itemType: 'Wall'
+    } as QuantityTakeoffItem;
+    
+    let quantityTakeoffItemDetailsFacade = TestBed.inject(QuantityTakeoffItemDetailsFacade);
+    let updateParentIdSpy = jest.spyOn(quantityTakeoffItemDetailsFacade, 'updateParentId');
+    
+    component.isAddTakeoffElement = false;
+    component.setTakeoffElementDetails(quantityTakeoffItem);
+    
+    expect(updateParentIdSpy).not.toHaveBeenCalled();
+  });
+
+  it('should clean up with unsubscribe on destroy', () => {
+    const unsubscribeSpy = jest.spyOn(component['unsubscribe'], 'next');
+    component.ngOnDestroy();
+    expect(unsubscribeSpy).toHaveBeenCalled();
+  });
+
+  it('should initialize data source and add control to form in ngOnInit', () => {
+    const addControlSpy = jest.spyOn(component.takeoffItemForm, 'addControl');
+    component.ngOnInit();
+    expect(component.dataSource).toBeDefined();
+    expect(addControlSpy).toHaveBeenCalledWith(
+      component.formControlName, 
+      component.itemDetailsForm, 
+      component['withoutEmit']
+    );
+  });
 });

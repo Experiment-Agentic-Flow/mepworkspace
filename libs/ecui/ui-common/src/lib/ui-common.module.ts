@@ -50,6 +50,7 @@ import { BsConfirmModalComponent } from './components/modals/bs-confirm-modal.co
 import { MoreMenuComponent } from './components/more-menu/more-menu.component';
 import { PanelToolbarComponent } from './components/panel-toolbar/panel-toolbar.component';
 import { PlusMinusTextInputComponent } from './components/plus-minus-textinput/plus-minus-textinput.component';
+import { SearchbarComponent } from './components/searchbar/searchbar.component';
 import { SearchComponent } from './components/search/search.component';
 import { SectionHeaderComponent } from './components/section-header/section-header.component';
 import { ButtonGroupComponent } from './components/button-group/button-group.component';
@@ -80,9 +81,8 @@ import { ChangeHistoryRowComponent } from './components/change-history/change-hi
 import { ChangeFilterComponent } from './components/change-history/change-filter/change-filter.component';
 import { BannerComponent } from './components/banner/banner.component';
 import { EmptyStateComponent } from './components/empty-state/empty-state.component';
-
 import { AngularSvgIconModule } from 'angular-svg-icon';
-import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
+import { ChooseBoxComponent } from './components/choosebox/choosebox.component';
 
 @NgModule({
   imports: [
@@ -139,6 +139,7 @@ import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
     MoreMenuComponent,
     PlusMinusTextInputComponent,
     SearchComponent,
+    SearchbarComponent,
     SectionHeaderComponent,
     ButtonGroupComponent,
     SidePanelComponent,
@@ -171,7 +172,6 @@ import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
     EmptyStateComponent,
     ImportPopupComponent,
     ListManagerComponent,
-
   ],
   exports: [
     TrimbleButtonComponent,
@@ -213,6 +213,7 @@ import { ChooseBoxComponent } from "./components/choosebox/choosebox.component";
     MoreMenuComponent,
     PlusMinusTextInputComponent,
     SearchComponent,
+    SearchbarComponent,
     SectionHeaderComponent,
     ButtonGroupComponent,
     SidePanelComponent,

@@ -1,3 +1,11 @@
 {
-    "welcome": "Bienvenue à"
+  "welcome": "Bienvenue à",
+  "customer": {
+    "customerSelected": "Ausgewählter Kunde",
+    "changeSelectedCustomer": "Ausgewählten Kunden ändern",
+    "customerRequired": "Kunde ist erforderlich",
+    "chooseYourCompany": "Ihr Unternehmen wählen",
+    "company": "Unternehmen",
+    "continue": "Fortsetzen"
+  }
 }

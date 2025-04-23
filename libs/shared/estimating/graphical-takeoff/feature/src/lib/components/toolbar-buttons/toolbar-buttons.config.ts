@@ -4,19 +4,16 @@ import { DetachedWindowService } from '@hcworkspace/shared/estimating/annotation
 import { AnnotationGroupType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
 import { AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
-import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
 import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
 import {
   LinkedViewService,
   SharedGraphicalTakeoffFacade,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
-import { LeftNavigationType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
-import { MeasurementsApi } from '@hcworkspace/shared/estimating/measurements/api';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { LeftCanvasPanelType } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { MeasurementsApi, MeasurementsFeatures } from '@hcworkspace/shared/estimating/measurements/api';
 import { TranslocoService } from '@ngneat/transloco';
 import { combineLatest, map, of } from 'rxjs';
-import { FeatureFlags } from '../../../../../graphical-takeoff-flags';
 import { StateService } from '../../application-services/state.service';
 import { ToolbarButtonData } from './toolbar-buttons.component';
 
@@ -27,13 +24,12 @@ export class ToolbarButtonsConfig {
   constructor(
     private autocountApi: AutocountApi,
     private detachedWindowService: DetachedWindowService,
-    private drawingCompareApi: DrawingCompareApi,
     private drawingsApi: DrawingsApi,
-    private featureFlagsApi: FeatureFlagsApi,
     private linkedViewService: LinkedViewService,
     private measurementsApi: MeasurementsApi,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private stateService: StateService,
+    private measurementsFeatures: MeasurementsFeatures,
     private translocoService: TranslocoService
   ) {}
 
@@ -69,6 +65,7 @@ export class ToolbarButtonsConfig {
     tooltipText$: of(this.translocoService.translate('takeoff.footer.rectangleWorkspace')),
     icon$: of({ svgSrc: this.assetPath('rectangular-workspace.svg') }),
     dataTestId: 'canvasRectangleWorkspace',
+    dataProductId: 'rectangularWorkspaceToolbarButton',
   };
 
   readonly polygonWorkspace: ToolbarButtonData = {
@@ -84,6 +81,7 @@ export class ToolbarButtonsConfig {
     tooltipText$: of(this.translocoService.translate('takeoff.footer.polygonWorkspace')),
     icon$: of({ svgSrc: this.assetPath('polygon-workspace.svg') }),
     dataTestId: 'canvasPolygonWorkspace',
+    dataProductId: 'polygonWorkspaceToolbarButton',
   };
 
   readonly areaTakeoff: ToolbarButtonData = {
@@ -104,6 +102,7 @@ export class ToolbarButtonsConfig {
     tooltipText$: of(this.translocoService.translate('takeoff.footer.area')),
     icon$: of({ svgSrc: this.assetPath('area.svg') }),
     dataTestId: 'canvasToolArea',
+    dataProductId: 'areaTakeoffToolbarButton',
   };
 
   readonly lengthTakeoff: ToolbarButtonData = {
@@ -124,6 +123,7 @@ export class ToolbarButtonsConfig {
     tooltipText$: of(this.translocoService.translate('takeoff.footer.length')),
     icon$: of({ svgSrc: this.assetPath('length.svg') }),
     dataTestId: 'canvasLengthTakeoff',
+    dataProductId: 'lengthTakeoffToolbarButton',
     keyboardShortcut: {
       combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.length)),
       description: this.translocoService.translate('takeoff.footer.length'),
@@ -148,6 +148,7 @@ export class ToolbarButtonsConfig {
     tooltipText$: of(this.translocoService.translate('takeoff.footer.count')),
     icon$: of({ svgSrc: this.assetPath('pointGroup.svg') }),
     dataTestId: 'canvasToolManualCount',
+    dataProductId: 'manualCountTakeoffToolbarButton',
     keyboardShortcut: {
       combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.count)),
       description: this.translocoService.translate('takeoff.footer.count'),
@@ -167,6 +168,7 @@ export class ToolbarButtonsConfig {
     tooltipText$: of(this.translocoService.translate('takeoff.footer.autoCount')),
     icon$: of({ svgSrc: this.assetPath('autoCount.svg') }),
     dataTestId: 'canvasToolAutoCount',
+    dataProductId: 'autoCountTopToolbarButton',
   };
 
   readonly polygon: ToolbarButtonData = {
@@ -182,6 +184,7 @@ export class ToolbarButtonsConfig {
     tooltipText$: of(this.translocoService.translate('takeoff.footer.polygon')),
     icon$: of({ svgSrc: this.assetPath('polygon.svg') }),
     dataTestId: 'canvasToolPolygon',
+    dataProductId: 'polygonToolbarButton',
     keyboardShortcut: {
       combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.polygon)),
       description: this.translocoService.translate('takeoff.footer.polygon'),
@@ -201,6 +204,7 @@ export class ToolbarButtonsConfig {
     tooltipText$: of(this.translocoService.translate('takeoff.footer.rectangle')),
     icon$: of({ svgSrc: this.assetPath('rectangle.svg') }),
     dataTestId: 'canvasToolRectangle',
+    dataProductId: 'rectangleToolbarButton',
   };
 
   readonly circle: ToolbarButtonData = {
@@ -216,6 +220,7 @@ export class ToolbarButtonsConfig {
     tooltipText$: of(this.translocoService.translate('takeoff.footer.circle')),
     icon$: of({ svgSrc: this.assetPath('circle.svg') }),
     dataTestId: 'canvasToolCircle',
+    dataProductId: 'circleToolbarButton',
   };
 
   readonly note: ToolbarButtonData = {
@@ -231,6 +236,7 @@ export class ToolbarButtonsConfig {
     tooltipText$: of(this.translocoService.translate('takeoff.footer.note')),
     icon$: of({ svgSrc: this.assetPath('sticky-note.svg') }),
     dataTestId: 'canvasToolNote',
+    dataProductId: 'noteToolbarButton',
   };
 
   readonly arrow: ToolbarButtonData = {
@@ -246,6 +252,7 @@ export class ToolbarButtonsConfig {
     tooltipText$: of(this.translocoService.translate('takeoff.footer.arrow')),
     icon$: of({ svgSrc: this.assetPath('arrow.svg') }),
     dataTestId: 'canvasToolArrow',
+    dataProductId: 'arrowToolbarButton',
   };
 
   readonly lineHighlighter: ToolbarButtonData = {
@@ -261,6 +268,7 @@ export class ToolbarButtonsConfig {
     tooltipText$: of(this.translocoService.translate('takeoff.footer.highlighter')),
     icon$: of({ svgSrc: this.assetPath('highlighter-line.svg') }),
     dataTestId: 'canvasHighlighterLine',
+    dataProductId: 'lineHighlighterToolbarButton',
   };
 
   readonly freehandHighlighter: ToolbarButtonData = {
@@ -276,6 +284,7 @@ export class ToolbarButtonsConfig {
     tooltipText$: of(this.translocoService.translate('takeoff.footer.freeHandHighlighter')),
     icon$: of({ svgSrc: this.assetPath('highlighter-freehand.svg') }),
     dataTestId: 'canvasFreeHandHighlighter',
+    dataProductId: 'freehandHighlighterToolbarButton',
   };
 
   readonly pen: ToolbarButtonData = {
@@ -291,6 +300,7 @@ export class ToolbarButtonsConfig {
     tooltipText$: of(this.translocoService.translate('takeoff.footer.pen')),
     icon$: of({ svgSrc: this.assetPath('pen.svg') }),
     dataTestId: 'canvasToolPen',
+    dataProductId: 'penToolbarButton',
   };
 
   readonly dimension: ToolbarButtonData = {
@@ -308,6 +318,7 @@ export class ToolbarButtonsConfig {
     tooltipText$: of(this.translocoService.translate('takeoff.footer.dimension')),
     icon$: of({ svgSrc: this.assetPath('measure.svg') }),
     dataTestId: 'canvasToolDimensionLine',
+    dataProductId: 'dimensionToolbarButton',
   };
 
   readonly linkedView: ToolbarButtonData = {
@@ -323,6 +334,7 @@ export class ToolbarButtonsConfig {
     tooltipText$: of(this.translocoService.translate('takeoff.footer.linkedView')),
     icon$: of({ svgSrc: this.assetPath('link.svg') }),
     dataTestId: 'canvasLinkedView',
+    dataProductId: 'linkedViewToolbarButton',
   };
 
   readonly image: ToolbarButtonData = {
@@ -334,6 +346,7 @@ export class ToolbarButtonsConfig {
     tooltipText$: of(this.translocoService.translate('canvas.addImage')),
     icon$: of({ svgSrc: this.assetPath('add-image.svg') }),
     dataTestId: 'canvasAddImage',
+    dataProductId: 'addImageToolbarButton',
   };
 
   readonly legend: ToolbarButtonData = {
@@ -351,6 +364,7 @@ export class ToolbarButtonsConfig {
     ),
     icon$: of({ svgSrc: this.assetPath('legend.svg') }),
     dataTestId: 'canvasToolLegend',
+    dataProductId: 'legendToolbarButton',
   };
 
   readonly toggleAnnotations: ToolbarButtonData = {
@@ -374,6 +388,7 @@ export class ToolbarButtonsConfig {
       })
     ),
     dataTestId: 'canvasToolToggleAnnotations',
+    dataProductId: 'toggleAnnotationsToolbarButton',
   };
 
   readonly pointText: ToolbarButtonData = {
@@ -390,6 +405,7 @@ export class ToolbarButtonsConfig {
     ),
     icon$: of({ svgSrc: this.assetPath('pointText.svg') }),
     dataTestId: 'canvasToolPointText',
+    dataProductId: 'togglePointTextToolbarButton',
   };
 
   readonly crosshair: ToolbarButtonData = {
@@ -410,6 +426,7 @@ export class ToolbarButtonsConfig {
     ),
     icon$: of({ svgSrc: this.assetPath('crosshairs.svg') }),
     dataTestId: 'canvasToolCrosshair',
+    dataProductId: 'crosshairToolbarButton',
     keyboardShortcut: {
       combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.crosshairs)),
       description: this.translocoService.translate('takeoff.footer.activateCrosshair'),
@@ -432,54 +449,15 @@ export class ToolbarButtonsConfig {
     ),
     icon$: of({ svgSrc: this.assetPath('polar.svg') }),
     dataTestId: 'canvasToolPolar',
+    dataProductId: 'polarToolbarButton',
   };
-
-  readonly drawingCompare: ToolbarButtonData = {
-    onClick: () => {
-      const drawingCompareMode = this.drawingCompareApi.drawingCompareMode();
-      this.drawingCompareApi.setDrawingCompareMode(!drawingCompareMode);
-    },
-    isActive$: this.drawingCompareApi.drawingCompareMode$,
-    isDisabled$: combineLatest([
-      this.canDrawAnnotations$,
-      this.sharedGraphicalTakeoffFacade.takeoffEditingDisabled$,
-    ]).pipe(map(([canDraw, takeoffEditingDisabled]) => !canDraw || takeoffEditingDisabled)),
-    tooltipText$: of(this.translocoService.translate('canvas.drawingCompare')),
-    icon$: of({ svgSrc: this.assetPath('drawing_compare.svg') }),
-    dataTestId: 'canvasDrawingCompare',
-  };
-
-  readonly renameCurrentDrawing: ToolbarButtonData = {
-    onClick: () => {
-      this.sharedGraphicalTakeoffFacade.renameCurrentDrawing();
-    },
-    isActive$: this.drawingsApi.renameContext$.pipe(
-      map((renameDrawingContext) => {
-        return renameDrawingContext !== 'none';
-      })
-    ),
-    isDisabled$: this.canDrawAnnotations$.pipe(map((canDraw) => !canDraw)),
-    tooltipText$: of(this.translocoService.translate('canvas.renameDrawing')),
-    icon$: of({ svgSrc: this.assetPath('rename-drawing.svg') }),
-    dataTestId: 'canvasRenameCurrentDrawing',
-    keyboardShortcut: {
-      combo$: this.stateService.keyboardShortcuts$.pipe(map((combos) => combos.renameDrawing)),
-      description: this.translocoService.translate('canvas.renameDrawing'),
-    },
-  };
-
-  private readonly enableInAppMeasurementSummary = computed(
-    () =>
-      this.featureFlagsApi.getFlagStatus(FeatureFlags.LC_InAppMeasurementSummary)() &&
-      !this.featureFlagsApi.getFlagStatus(FeatureFlags.LC_3dQuantityTakeoff)()
-  );
 
   private readonly isMeasurementSummaryOpen$ = toObservable(this.measurementsApi.isSummaryOpen);
 
   readonly measurementSummary: ToolbarButtonData = {
     onClick: () => {
       const isOpen = this.measurementsApi.isSummaryOpen();
-      if (this.enableInAppMeasurementSummary()) {
+      if (this.measurementsFeatures.inAppSummary()) {
         this.measurementsApi.setIsSummaryOpen(!isOpen);
       } else {
         this.measurementsApi.downloadSummary();
@@ -490,6 +468,7 @@ export class ToolbarButtonsConfig {
     tooltipText$: of(this.translocoService.translate('canvas.measurementSummary')),
     icon$: of({ svgSrc: this.assetPath('measurement-summary.svg') }),
     dataTestId: 'canvasMeasurementSummary',
+    dataProductId: 'measurementSummaryToolbarButton',
   };
 
   readonly downloadActiveDrawing: ToolbarButtonData = {
@@ -501,19 +480,21 @@ export class ToolbarButtonsConfig {
     tooltipText$: of(this.translocoService.translate('canvas.downloadActiveDrawing')),
     icon$: of({ svgSrc: this.assetPath('download-drawing.svg') }),
     dataTestId: 'canvasDownloadActiveDrawing',
+    dataProductId: 'downloadActiveDrawingToolbarButton',
   };
 
   readonly debug: ToolbarButtonData = {
     onClick: () => {
-      this.sharedGraphicalTakeoffFacade.toggleLeftNavigation({ type: LeftNavigationType.Debug });
+      this.sharedGraphicalTakeoffFacade.toggleLeftCanvasPanel({ type: LeftCanvasPanelType.Debug });
     },
     isActive$: toObservable(
-      computed(() => this.sharedGraphicalTakeoffFacade.leftNavigationContext().type === LeftNavigationType.Debug)
+      computed(() => this.sharedGraphicalTakeoffFacade.leftCanvasPanelContext().type === LeftCanvasPanelType.Debug)
     ),
     isDisabled$: of(false),
     tooltipText$: of('Debug'),
     icon$: of({ svgSrc: this.assetPath('build.svg') }),
     dataTestId: 'canvasDebugTool',
+    dataProductId: 'debugToolbarButton',
   };
 
   private assetPath(fileName: string) {

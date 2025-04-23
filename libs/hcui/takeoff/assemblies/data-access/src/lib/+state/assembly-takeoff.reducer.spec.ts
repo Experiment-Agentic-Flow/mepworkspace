@@ -7,6 +7,7 @@ import { assemblyTakeoffReducer, AssemblyTakeoffState, initialState } from './as
 import { Assembly, AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
 import * as AssemblyAction from './assembly/assembly.actions';
 import * as AssemblyItemsAction from './assembly-items/assembly-items.actions';
+import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 describe('AssemblyTakeoffReducer ', () => {
   let state: AssemblyTakeoffState;
@@ -31,7 +32,7 @@ describe('AssemblyTakeoffReducer ', () => {
         const contentCatalog = 'catalog';
         const result = assemblyTakeoffReducer(
           state,
-          testCaseAction({ catalog: contentCatalog, itemId: '', assemblyName: '' })
+          testCaseAction({ catalog: contentCatalog, itemId: '', assemblyName: '', assemblyCategory: AssemblyCategory.Assembly })
         );
 
         expect(result.contentCatalog).toEqual(contentCatalog);

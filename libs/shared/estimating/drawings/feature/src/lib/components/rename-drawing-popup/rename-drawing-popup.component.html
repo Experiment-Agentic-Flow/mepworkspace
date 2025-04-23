@@ -1,4 +1,4 @@
-@if ((renameContext$ | async) === 'chooseManualOrAuto' || (renameContext$ | async) === 'manual') {
+@if ((renameContext$ | async) === 'chooseManualOrAuto') {
   <dx-popup
     id="renameDrawingMenuDropdown"
     #renameDrawingMenuDropdown
@@ -12,10 +12,6 @@
     [showCloseButton]="false"
     [showTitle]="false"
   >
-    @if ((renameContext$ | async) === 'manual') {
-      <mep-rename-drawing></mep-rename-drawing>
-    } @else {
-      <mep-rename-drawing-menu (selectedOption)="onSelectRenameMenuOption($event)"></mep-rename-drawing-menu>
-    }
+    <mep-rename-drawing-menu (selectedOption)="onSelectRenameMenuOption($event)"></mep-rename-drawing-menu>
   </dx-popup>
 }

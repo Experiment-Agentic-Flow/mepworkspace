@@ -39,7 +39,8 @@ describe('Protectivedevice Reducer', () => {
           protection: "p1_display",
           ratings: [1, 2, 3, 4],
           hasRcd: true,
-          hasAfdd: true
+          hasAfdd: true,
+          hidden: true,
         }],
         options: {
           categories: [{ value: "c1", count: 1 }],
@@ -53,6 +54,8 @@ describe('Protectivedevice Reducer', () => {
       const action = getFilteredSuccess({ getFilteredResponse: getFilteredResponse });
       const result = protectivedeviceReducer(initialProtectivedeviceState, action);
       let expectedResult = {
+        error: null,
+        isApplying: false,
         loaded: true,
         getFilteredResponse: getFilteredResponse
       };
@@ -134,6 +137,8 @@ describe('Protectivedevice Reducer', () => {
       const action = getCombinationOptionsSuccess({ deviceCombinationEntity: deviceCombinationEntity });
       const result = protectivedeviceReducer(initialProtectivedeviceState, action);
       let expectedResult = {
+        error: null,
+        isApplying: false,
         loaded: true,
         deviceCombinationEntity: deviceCombinationEntity
       };
@@ -215,6 +220,8 @@ describe('Protectivedevice Reducer', () => {
       const action = updateCombinationOptionsSuccess({ deviceCombinationEntity: deviceCombinationEntity });
       const result = protectivedeviceReducer(initialProtectivedeviceState, action);
       let expectedResult = {
+        error: null,
+        isApplying: false,
         loaded: true,
         deviceCombinationEntity: deviceCombinationEntity
       };
@@ -234,6 +241,8 @@ describe('Protectivedevice Reducer', () => {
       const action = applyCombinationChangesSuccess({ applyResponse: applyResponse });
       const result = protectivedeviceReducer(initialProtectivedeviceState, action);
       let expectedResult = {
+        error: null,
+        isApplying: false,
         loaded: true,
         applySuccess: applyResponse.success,
         applyErrors: applyResponse.errors
@@ -315,6 +324,8 @@ describe('Protectivedevice Reducer', () => {
         }
       };
       const expectedResult = {
+        error: null,
+        isApplying: false,
         loaded: true,
         deviceCombinationEntity: expectedDeviceCombinationEntity
       };
@@ -393,6 +404,8 @@ describe('Protectivedevice Reducer', () => {
         }
       };
       const expectedResult = {
+        error: null,
+        isApplying: false,
         loaded: true,
         deviceCombinationEntity: expectedDeviceCombinationEntity
       };
@@ -471,6 +484,8 @@ describe('Protectivedevice Reducer', () => {
         }
       };
       const expectedResult = {
+        error: null,
+        isApplying: false,
         loaded: true,
         deviceCombinationEntity: expectedDeviceCombinationEntity
       };
@@ -499,12 +514,15 @@ describe('Protectivedevice Reducer', () => {
         protection: "p1_display",
         ratings: [1, 2, 3, 4],
         hasRcd: true,
-        hasAfdd: true
+        hasAfdd: true,
+        hidden: true,
       };
 
       const action = getCurrentlySelectedDeviceSuccess({ getDeviceResponse: getDeviceResponse });
       const result = protectivedeviceReducer(initialProtectivedeviceState, action);
       let expectedResult = {
+        error: null,
+        isApplying: false,
         loaded: true,
         currentlySelectedDeviceData: getDeviceResponse
       };
@@ -591,6 +609,8 @@ describe('Protectivedevice Reducer', () => {
     const action = getCombinationOptionsForConductorSuccess({ deviceCombinationEntity: deviceCombinationEntity });
     const result = protectivedeviceReducer(initialProtectivedeviceState, action);
     let expectedResult = {
+      error: null,
+      isApplying: false,
       loaded: true,
       deviceCombinationEntity: deviceCombinationEntity
     };
@@ -679,6 +699,8 @@ describe('Protectivedevice Reducer', () => {
     const action = getBulkCombinationOptionsSuccess({ getBulkCombinationOptionsResponse: deviceByLocationId });
     const result = protectivedeviceReducer(initialProtectivedeviceState, action);
     let expectedResult = {
+      error: null,
+      isApplying: false,
       loaded: true,
       getBulkCombinationOptionsResponse: deviceByLocationId
     };

@@ -9,13 +9,13 @@ import {
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { PhysicalDrawing } from '@hcworkspace/shared/estimating/estimates/model';
 import { getBrowserCultureLang, TranslocoService } from '@ngneat/transloco';
-import { TranslocoLocaleService } from '@ngneat/transloco-locale';
 import ArrayStore from 'devextreme/data/array_store';
 import DataSource from 'devextreme/data/data_source';
 import { cloneDeep } from 'lodash';
 import { Observable } from 'rxjs';
-import { distinct, filter, map, takeWhile, withLatestFrom } from 'rxjs/operators';
-import { CloseoutStateService } from '../../application-services/closeout-state.service';
+import { map, withLatestFrom } from 'rxjs/operators';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { HcuiEstimatesApi } from '@hcworkspace/hcui/estimates/api';
 
 @Component({
   selector: 'mep-breakdrawing',
@@ -42,16 +42,16 @@ export class BreakdrawingComponent implements OnInit, OnDestroy {
 
   constructor(
     private closeoutFacade: CloseoutFacade,
-    private translocoLocaleService: TranslocoLocaleService,
     private translocoService: TranslocoService,
-    private stateService: CloseoutStateService
+    private drawingsApi: DrawingsApi,
+    private hcuiEstimatesApi: HcuiEstimatesApi,
   ) {}
 
   ngOnInit() {
     this.currentColumnWidths = this.determineColumnWidths();
 
     this.dataSource$ = this.closeoutFacade.breakdown$.pipe(
-      withLatestFrom(this.stateService.allActiveDrawings$, this.stateService.selectedEstimatePhysicalDrawings$),
+      withLatestFrom(this.drawingsApi.allActiveDrawings$, this.hcuiEstimatesApi.selectedEstimatePhysicalDrawings$),
       map(
         // This code changes the state directly
         // While incorrect it would require a full refactor

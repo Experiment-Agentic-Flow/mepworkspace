@@ -2,12 +2,12 @@ import { Injectable } from '@angular/core';
 import { createColumnOptions, createRequiredRule } from '@hcworkspace/shared/user-interface/mep-grid';
 import { TranslocoService } from '@ngneat/transloco';
 import { ItemTypeCellTemplateComponent } from '../templates/item-type-cell-template/item-type-cell-template.component';
-import { CellValidationComponent } from '../templates/cell-validation/cell-validation.component';
-import { CellValidationEditTemplateComponent } from '../templates/cell-validation-edit-template/cell-validation-edit-template.component';
 import { StateService } from '../../../application-services/state.service';
 import { CustomCellTemplateComponent } from '../templates/custom-cell-template/custom-cell-template.component';
-import { stripInvisibleUnicodeCharacters } from '../../../constants/take-off-item-description.constants';
+import { stripInvisibleUnicodeCharacters } from '../../../constants/constants';
 import { ValidationCallbackData } from 'devextreme/common';
+import { CellValidationComponent } from '../templates/cell-validation/cell-validation.component';
+import { CellValidationEditTemplateComponent } from '../templates/cell-validation-edit-template/cell-validation-edit-template.component';
 
 @Injectable({ providedIn: 'root' })
 export class TakeoffItemGridColumnDefinition {
@@ -102,28 +102,26 @@ export class TakeoffItemGridColumnDefinition {
     },
   });
 
-  getDefaultColumnDefinitions(field: string, caption: string, unitSuffix: string) {
-    return createColumnOptions({
-      width: 85,
-      alignment: 'right',
-      dataField: field + '.value',
-      dataType: 'number',
-      name: field,
-      caption: this.translocoService.translate('quantityTakeoffFeature.columnHeaders.' + caption) + unitSuffix,
-      allowEditing: true,
-      allowSearch: true,
-      allowFiltering: true,
-      visible: false,
-      customCellTemplate: {
-        templateName: 'cellValidationTemplate',
-        component: CellValidationComponent,
-      },
-      customEditCellTemplate: {
-        templateName: 'cellValidationEditTemplate',
-        component: CellValidationEditTemplateComponent,
-      },
-    });
-  }
+  count = createColumnOptions({
+    width: 85,
+    alignment: 'left',
+    dataField: 'count' + '.value',
+    dataType: 'number',
+    name: 'count',
+    caption: this.translocoService.translate('quantityTakeoffFeature.columnHeaders.count'),
+    allowEditing: true,
+    allowSearch: true,
+    allowFiltering: true,
+    visible: true,
+    customCellTemplate: {
+      templateName: 'cellValidationTemplate',
+      component: CellValidationComponent,
+    },
+    customEditCellTemplate: {
+      templateName: 'cellValidationEditTemplate',
+      component: CellValidationEditTemplateComponent,
+    },
+  });
 
   getPropertiesColumnConfigurations(columnName: string) {
     return createColumnOptions({

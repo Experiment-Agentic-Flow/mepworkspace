@@ -5,8 +5,10 @@ import {
   CanvasTool,
   DrawingViewport,
   FabricWorkspaceAnnotation,
-  LeftNavigationContext,
+  LeftCanvasPanelContext,
   MultiPageRunInfo,
+  RightCanvasPanelData,
+  SelectTakeoffsRequest,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { Observable } from 'rxjs';
 
@@ -132,10 +134,12 @@ export abstract class SharedGraphicalTakeoffApi {
    */
   abstract readonly workspaceToCreate: Signal<WorkspaceToCreate>;
 
+  abstract readonly leftCanvasPanelContext: Signal<LeftCanvasPanelContext>;
+
   /**
-   * Emits the current value of the left navigation context.
+   * The currently open right canvas panel. `undefined` if no panel is open.
    */
-  abstract readonly leftNavigationContext: Signal<LeftNavigationContext>;
+  abstract readonly rightCanvasPanelData: Signal<RightCanvasPanelData>;
 
   /**
    * Sets the active canvas tool.
@@ -168,7 +172,7 @@ export abstract class SharedGraphicalTakeoffApi {
    * selection was made by an external system (e.g. desktop application), so that applications do not notify each other
    * in a loop for what is selected.
    */
-  abstract selectAnnotationsByTakeoffIds(takeoffIds: string[], isExternal?: boolean): void;
+  abstract selectAnnotationsByTakeoffIds(selectTakeoffsRequest: SelectTakeoffsRequest): void;
 
   /**
    * @param groupIds - The ids of the annotation groups to be selected.
@@ -237,7 +241,22 @@ export abstract class SharedGraphicalTakeoffApi {
    */
   abstract resetWorkspaceToCreate(): void;
 
-  abstract toggleLeftNavigation(leftNavigationContext: LeftNavigationContext): void;
+  abstract toggleLeftCanvasPanel(leftCanvasPanelContext: LeftCanvasPanelContext): void;
+
+  /**
+   * Use this to display a component in the right canvas panel. Only one such component can be displayed at a time.
+   * If a component is already displayed, this will close it.
+   */
+  abstract setRightCanvasPanel(rightCanvasPanelData: RightCanvasPanelData): void;
+
+  /**
+   * Use this to close the right canvas panel.
+   * @param idOfPanelToClose The id of the panel to close. If provided, it will only close it if this specific
+   * panel, otherwise it will close any open panel.
+   */
+  abstract closeRightCanvasPanel(idOfPanelToClose?: string): void;
+
+  abstract exportDrawings(drawingIds: string[], estimateName: string): Promise<void>;
 }
 
 /**

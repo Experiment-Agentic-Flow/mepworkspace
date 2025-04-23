@@ -106,6 +106,8 @@ export const snapshotSelectionPanelContinueClicked = createAction(
 
 export const snapshotSelectionPanelCancelClicked = createAction('[AutoRename] Snapshot selection panel cancel clicked');
 
+export const snapshotSelectionPanelClosed = createAction('[AutoRename] Snapshot Selection Panel Closed');
+
 export const snapshotTaken = createAction('[AutoRename] Snapshot Taken', props<{ coordinates: PatternSearchArea }>());
 
 export const verifyImageTextExtractionStatus = createAction(

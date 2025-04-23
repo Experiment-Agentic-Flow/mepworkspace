@@ -1,14 +1,4 @@
 {
-  "duplicateAssembly": {
-    "duplicateAssemblyItem": "Baugruppe duplizieren",
-    "drawing": "Zeichnung",
-    "cancel": "Abbrechen",
-    "duplicate": "Duplizieren",
-    "successDuplicate": "{{itemDescription}} wurde dupliziert",
-    "failedDuplicate": "{{itemDescription}} wurde nicht dupliziert",
-    "assemblyDetailsRetrievalError": "Die Baugruppendetails wurden nicht erfolgreich abgerufen. Bitte versuchen Sie es erneut",
-    "assemblyPriceLaborCalculationError": "Baugruppepreis und Arbeitskosten konnten nicht berechnet werden"
-  },
   "discountMultiplierGreater": "Der Rabattfaktor muss eine Zahl grösser oder gleich 0 sein",
   "netPrice": "Der Nettopreis muss zwischen 0.00 und 99999.00 liegen",
   "laborGreater": "Die Arbeit muss einen Wert von 0.000 oder höher haben",
@@ -62,31 +52,19 @@
     "workBreakdown": "Gliederung",
     "drawing": "Zeichnung",
     "noDrawing": "Keine Zeichnung",
-    "origin": "Ursprung"
+    "origin": "Ursprung",
+    "blank" : "(Blank)"
   },
   "deleteItem": {
     "successDelete": "{{itemDescription}} wurde erfolgreich aus Ihrer Offerte gelöscht",
     "successDeleteGeneric": "Erfolgreich gelöscht",
     "failureDelete": "Fehler beim Löschen aus der Offerte"
   },
-  "duplicateItem": {
-    "cancel": "Abbrechen",
-    "duplicate": "Duplizieren",
-    "duplicateItem": "Artikel duplizieren",
-    "quantity": "Menge",
-    "quantityPlaceholder": "Menge eingeben",
-    "quantityValidationRangeMessage": "Die Menge muss eine Zahl zwischen -9'999'999'999.999 und 9'999'999'999.999 sein",
-    "quantityZeroValidationMessage": "Die Menge kan niet 0 zijn",
-    "drawing": "Zeichnung",
-    "assemblyPriceLaborCalculationError": "Baugruppepreis und Arbeitskosten konnten nicht berechnet werden",
-    "successDuplicate": "{{itemDescription}} wurde dupliziert",
-    "failureDuplicate": "{{itemDescription}} wurde nicht dupliziert",
-    "assemblyDetailsRetrievalError": "Die Baugruppendetails wurden nicht erfolgreich abgerufen. Bitte versuchen Sie es erneut"
-  },
   "insertItem": {
     "successInsert": "{{itemDescription}} erfolgreich zur Stückliste hinzugefügt",
     "failedInsert": "Fehler beim Hinzufügen zur Stückliste",
-    "automaticFittingsSuccess": "{{itemDescription}} und {{numberOfFittings}} Formteil(e) erfolgreich zur Stückliste hinzugefügt"
+    "automaticFittingsSuccess": "{{itemDescription}} und {{numberOfFittings}} Formteil(e) erfolgreich zur Stückliste hinzugefügt",
+    "failedCreateTypical": "[Failed to create typical]"
   },
   "updateItem": {
     "successUpdate": "[Successfully updated the Audit Trail]",

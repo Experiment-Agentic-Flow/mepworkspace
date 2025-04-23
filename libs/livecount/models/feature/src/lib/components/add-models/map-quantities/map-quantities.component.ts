@@ -1,7 +1,7 @@
 import { Component, EventEmitter, Input, OnChanges, OnDestroy, OnInit, Output, SimpleChanges } from '@angular/core';
 import { TranslocoService } from '@ngneat/transloco';
 import { featureScopeName } from '../../../transloco.scope';
-import { PropertyInfo, SelectedQuantityFieldMapping, QuantityMappingDetail } from '@hcworkspace/livecount/models/model';
+import { PropertyInfo, SelectedQuantityFieldMapping, QuantityMappingDetail, PropertyType } from '@hcworkspace/livecount/models/model';
 import { combineLatest, Subject, takeUntil } from 'rxjs';
 import { AddModelDialogService, getQuantityFields } from '../../../services/add-model-dialog.service';
 import { MappingQuantities } from '../../../assets/default-data/mapping-quantities';
@@ -19,7 +19,11 @@ export class MapQuantitiesComponent implements OnInit, OnDestroy {
   quantityFields: SelectedQuantityFieldMapping[] = getQuantityFields();
   selectedQuantityFieldMappings: SelectedQuantityFieldMapping[] = [];
   quantityProperties: PropertyInfo[];
-  excludedTypes = ['boolean', 'datetime', 'logical', 'string'];
+  excludedTypes = [PropertyType.Boolean,
+    PropertyType.DateTime,
+    PropertyType.Logical,
+    PropertyType.StringValue
+    ];
 
   constructor(
     private translocoService: TranslocoService,

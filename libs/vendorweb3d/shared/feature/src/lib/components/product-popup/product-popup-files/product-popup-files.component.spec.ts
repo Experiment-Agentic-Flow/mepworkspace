@@ -6,6 +6,7 @@ import { ProductDetailsFile } from '@hcworkspace/vendorweb3d/shared/model';
 import { of } from 'rxjs';
 import { ImageFallbackDirective } from '../../../directives/image-fallback.directive';
 import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { Column, RowClickEvent } from 'devextreme/ui/data_grid';
 
 const MOCK_FILES: ProductDetailsFile[] = [
   { fileName: 'file1', fileType: 'itm', sizeInBytes: 60, image: 'test' },
@@ -55,17 +56,41 @@ describe('ProductPopupFilesComponent', () => {
 
   it('should emit download event on onLoad', () => {
     const downloadSpy = jest.spyOn(component.download, 'emit');
-    const mockEvent = { data: { id: '1' } };
+    const rowClickEvent: RowClickEvent = {
+      component: {} as RowClickEvent['component'],
+      element: document.createElement('div'),
+      model: {},
+      data: { id: 1 },
+      key: '1',
+      values: [],
+      rowIndex: 0,
+      columns: [] as Column[],
+      rowType: 'data',
+      rowElement: document.createElement('tr'),
+      handled: false,
+    };
 
-    component.onLoad(mockEvent);
-    expect(downloadSpy).toHaveBeenCalledWith('1');
+    component.onLoad(rowClickEvent);
+    expect(downloadSpy).toHaveBeenCalledWith(1);
   });
 
   it('should emit add event on onAdd', () => {
     const addSpy = jest.spyOn(component.add, 'emit');
-    const mockEvent = { data: { id: 1 } };
+    const rowClickEvent: RowClickEvent = {
+      component: {} as RowClickEvent['component'],
+      element: document.createElement('div'),
+      model: {},
+      data: { id: 1 },
+      key: '1',
+      values: [],
+      rowIndex: 0,
+      columns: [] as Column[],
+      rowType: 'data',
+      rowElement: document.createElement('tr'),
+      handled: false,
+    };
 
-    component.onAdd(mockEvent);
+    component.onAdd(rowClickEvent);
     expect(addSpy).toHaveBeenCalledWith(1);
   });
 
@@ -75,5 +100,45 @@ describe('ProductPopupFilesComponent', () => {
     component.setFileImageLoadedState('testId');
 
     expect(component.productFilesImageLoadStateMap['testId']).toBeTruthy();
+  });
+
+  describe('ngOnChanges', () => {
+    it('should set selectedFileId to null when isAltchaStatusVisible is false', () => {
+      component.selectedFileId = 1;
+
+      component.ngOnChanges({
+        isAltchaStatusVisible: {
+          currentValue: false,
+          previousValue: true,
+          firstChange: false,
+          isFirstChange: () => false,
+        },
+      });
+
+      expect(component.selectedFileId).toBeNull();
+    });
+
+    it('should not change selectedFileId when isAltchaStatusVisible is true', () => {
+      component.selectedFileId = 1;
+
+      component.ngOnChanges({
+        isAltchaStatusVisible: {
+          currentValue: true,
+          previousValue: false,
+          firstChange: false,
+          isFirstChange: () => false,
+        },
+      });
+
+      expect(component.selectedFileId).toBe(1);
+    });
+
+    it('should not change selectedFileId when isAltchaStatusVisible is missing', () => {
+      component.selectedFileId = 1;
+
+      component.ngOnChanges({});
+
+      expect(component.selectedFileId).toBe(null);
+    });
   });
 });

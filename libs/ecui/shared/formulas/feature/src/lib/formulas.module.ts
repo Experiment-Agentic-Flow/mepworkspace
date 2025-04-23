@@ -11,6 +11,7 @@ import { UiCommonModule } from '@hcworkspace/ecui/ui-common';
 import { UtilsCommonModule } from '@hcworkspace/ecui/utils-common';
 import { SharedCostLibraryFeatureModule } from '@hcworkspace/ecui/shared/cost-library/feature';
 import { EcuiSharedTakeoffCalculatorFeatureModule } from '@hcworkspace/ecui/shared/takeoff-calculator/feature';
+import { EditFormulaDefinitionComponent } from './components/edit-formula-definition/edit-formula-definition.component'
 
 @NgModule({
   imports: [
@@ -27,7 +28,8 @@ import { EcuiSharedTakeoffCalculatorFeatureModule } from '@hcworkspace/ecui/shar
   declarations: [
     FormulasComponent,
     FormulaRowComponent,
-    EditFormulaComponent
+    EditFormulaComponent,
+    EditFormulaDefinitionComponent
   ]
 })
 

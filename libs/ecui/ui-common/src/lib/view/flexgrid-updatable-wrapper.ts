@@ -128,7 +128,6 @@ export class FlexGridUpdatableWrapper {
                     const viewRec = s.rows[e.row].dataItem as ViewRec;
 
                     //for some reason e.data is now undefined, where it used to be a reference to the dom event object
-                    // tslint:disable-next-line: deprecation
                     const evt = (e.data || window.event) as KeyboardEvent;
 
                     //weed out some keys that wijmo does not handle correctly
@@ -259,6 +258,10 @@ export class FlexGridUpdatableWrapper {
     return this._flexGrid;
   }
 
+  set grid(flexGrid: FlexGrid) {
+    this._flexGrid = flexGrid;
+  }
+
   get columns(): ColumnInfo[] {
     return this._columns;
   }
@@ -346,8 +349,6 @@ export class FlexGridUpdatableWrapper {
 
       this._flexGrid.rows.endUpdate();
     }
-
-    //this.invalidate(false);
   }
 
   private calcDynamicRows(): number {
