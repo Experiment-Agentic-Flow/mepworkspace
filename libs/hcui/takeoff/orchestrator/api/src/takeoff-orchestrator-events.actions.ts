@@ -2,7 +2,7 @@ import { AnnotationGroupSaveObject } from '@hcworkspace/shared/estimating/annota
 import { createAction, props, union } from '@ngrx/store';
 
 export const updateTakeoffSuccess = createAction(
-  '[TakeoffOrchestrator API] Update Takeoff Completed',
+  '[TakeoffOrchestrator API] Update Takeoff Success',
   props<{ annotationGroupSaveObjects: AnnotationGroupSaveObject[] }>()
 );
 

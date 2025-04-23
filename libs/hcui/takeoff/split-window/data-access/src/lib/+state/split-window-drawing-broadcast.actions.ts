@@ -116,7 +116,7 @@ export const broadcastUpdateTakeoffSuccess = createAction(
 );
 
 export const broadcastDeleteLineItemsByAnnotationsSuccess = createAction(
-  '[Split Window Drawing Broadcast] Update Line Item Annotation Group Success'
+  '[Split Window Drawing Broadcast] Delete Line Items By Annotations Success'
 );
 
 export const broadcastUpdateLineItemByChangingAnnotationGroupFailure = createAction(
