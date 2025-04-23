@@ -59,7 +59,7 @@ export class TakeoffContainerComponent implements OnInit {
     })
   );
   newGridHeight: number;
-  show3DViewer: boolean;
+  show3DView: boolean;
 
   constructor(
     private annotationsApi: AnnotationsApi,
@@ -109,8 +109,8 @@ export class TakeoffContainerComponent implements OnInit {
           this.drawingsApi.setScaleOnDrawing(scale, drawing, scaleMultiplier);
         });
 
-    this.quantityTakeoffManagerFacade.show3DViewer$.pipe(distinctUntilChanged()).subscribe((show3DViewer) => {
-      this.show3DViewer = show3DViewer;
+    this.quantityTakeoffManagerFacade.show3DView$.pipe(distinctUntilChanged()).subscribe((show3DViewer) => {
+      this.show3DView = show3DViewer;
     });
   }
 
@@ -315,9 +315,7 @@ export class TakeoffContainerComponent implements OnInit {
 
   private set3DViewerStatus() {
     this.quantityTakeoffManagerFacade.isDrawingSelected$.pipe(take(1)).subscribe((isDrawingSelected) => {
-      if(this.show3DViewer === undefined)
-      this.quantityTakeoffManagerFacade.setShow3DViewer(!isDrawingSelected);
-      this.show3DViewer = !isDrawingSelected;
+      this.show3DView = !isDrawingSelected;
     });
   }
 }

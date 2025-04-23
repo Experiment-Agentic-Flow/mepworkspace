@@ -134,8 +134,8 @@ describe('Takeoff Labor Selectors', () => {
 
   describe('selectShow3DViewer', () => {
     it('should return show3DViewer from state', () => {
-      quantityTakeoffManagerState.show3DViewer = true;
-      const result = quantityTakeoffManagerQuery.selectShow3DViewer(storeState);
+      quantityTakeoffManagerState.show3DView = true;
+      const result = quantityTakeoffManagerQuery.select3DView(storeState);
 
       expect(result).toEqual(true);
     });

@@ -111,8 +111,8 @@ describe('TakeoffContainerComponent', () => {
 
     quantityTakeoffManagerFacade = MockService(QuantityTakeoffManagerFacade, {
       isDrawingSelected$: of(true),
-      show3DViewer$: of(true),
-      setShow3DViewer: jest.fn(),
+      show3DView$: of(true),
+      set3DView: jest.fn(),
     });
     spyOnAllFunctions(quantityTakeoffManagerFacade);
 
@@ -512,31 +512,17 @@ describe('TakeoffContainerComponent', () => {
     expect(component.showIframeHider).toBeTruthy();
   });
 
-  it('should set show3DViewer to false when isDrawingSelected is true', () => {
+  it('should set show3DView to false when isDrawingSelected is true', () => {
     createComponent();
     component.ngOnInit();
-    expect(component.show3DViewer).toBeFalse();
+    expect(component.show3DView).toBeFalse();
   });
-  it('should set show3DViewer to true when isDrawingSelected is false', () => {
+  it('should set show3DView to true when isDrawingSelected is false', () => {
     createComponent();
     quantityTakeoffManagerFacade.isDrawingSelected$ = of(false);
     component.ngOnInit();
     fixture.detectChanges();
-    expect(component.show3DViewer).toBeTrue();
-  });
-
-  it('should call setShow3DViewer when show3DViewer state is undefined', () => {
-    // Arrange
-    quantityTakeoffManagerFacade.isDrawingSelected$ = of(true);
-    
-    // Act
-    createComponent();
-    component.show3DViewer = undefined;
-    component.ngOnInit();
-    
-    // Assert
-    expect(quantityTakeoffManagerFacade.setShow3DViewer).toHaveBeenCalledWith(false);
-    expect(component.show3DViewer).toBe(false);
+    expect(component.show3DView).toBeTrue();
   });
 
   it('should dispatch clearSelection action on ngOnDestroy', () => {
@@ -571,14 +557,14 @@ describe('TakeoffContainerComponent', () => {
     });
   });
 
-  describe('show3DViewer$', () => {
-    it('should return false when show3DViewer is false', () => {
-      quantityTakeoffManagerFacade.show3DViewer$ = of(false);
+  describe('show3DView$', () => {
+    it('should return false when show3DView is false', () => {
+      quantityTakeoffManagerFacade.show3DView$ = of(false);
 
       createComponent();
       fixture.detectChanges();
 
-      expect(component.show3DViewer).toBeFalsy();
+      expect(component.show3DView).toBeFalsy();
     });
   });
     

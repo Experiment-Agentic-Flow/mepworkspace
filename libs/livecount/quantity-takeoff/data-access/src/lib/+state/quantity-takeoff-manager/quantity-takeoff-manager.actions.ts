@@ -46,9 +46,7 @@ export const setDrawingSelected = createAction(
 
 export const clearDrawingSelected = createAction('[Quantity Takeoff] Clear Drawing Selection');
 
-export const toggleShow3DViewer = createAction('[Quantity Takeoff Manager] Toggle Show 3D Viewer');
-
-export const setShow3DViewer = createAction(
-  '[Quantity Takeoff Manager] Set Show 3D Viewer',
+export const set3DView = createAction(
+  '[Quantity Takeoff Manager] Set 3D View',
   props<{ value: boolean }>()
 );

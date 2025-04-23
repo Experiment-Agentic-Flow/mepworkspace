@@ -171,30 +171,12 @@ describe('QunatityTakeoffItemDetailReducer', () => {
     });
   });
 
-  describe('toggleShow3DViewer', () => {
-    it('should toggle show 3D viewer to true if existing state is false', () => {
-      state.show3DViewer = false;
-
-      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.toggleShow3DViewer());
-
-      expect(result.show3DViewer).toBeTruthy();
-    });
-
-    it('should toggle show 3D viewer to false if existing state is true', () => {
-      state.show3DViewer = true;
-      
-      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.toggleShow3DViewer());
-
-      expect(result.show3DViewer).toBeFalsy();
-    });
-  });
-
-  describe('setShow3DViewer', () => {
-    it('should set show 3D viewer', () => {
+  describe('set3DView', () => {
+    it('should set 3D viewer', () => {
       const value = true;
-      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.setShow3DViewer({ value }));
+      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.set3DView({ value }));
 
-      expect(result.show3DViewer).toBe(value);
+      expect(result.show3DView).toBe(value);
     });
   });
 });
