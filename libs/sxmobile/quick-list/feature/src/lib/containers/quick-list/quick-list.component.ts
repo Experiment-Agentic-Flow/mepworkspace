@@ -96,6 +96,7 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
 
   navigateFormBack(): void {
     this.isSecondFormPart = false;
+    this.isNameEditing = false;
   }
 
   goToProjects(): void {
@@ -286,6 +287,7 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
 
   onNextClick(): void {
     this.isSecondFormPart = true;
+    this.isNameEditing = false;
   }
 
   prepareRequisitionItems(): ProductItem[] {
@@ -350,6 +352,11 @@ export class QuickListComponent implements OnInit, OnDestroy, AfterViewInit {
 
   startEditName(): void {
     this.isNameEditing = true;
+    
+    if (!this.form.get('name')?.value?.length) {
+      this.form.get('name').setValue(this.quickListName);
+    }
+
     this.setFocus();
   }
 
