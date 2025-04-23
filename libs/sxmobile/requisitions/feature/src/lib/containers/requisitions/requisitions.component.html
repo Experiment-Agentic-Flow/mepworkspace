@@ -1,19 +1,19 @@
 <div [mepSpinner]="showSpinner" mepSpinnerSize="large"></div>
-<div class="page-container">
+<div class="header-container">
   <div class="d-flex justify-content-between quick-list-header">
     <h4 class="page-title">Requisitions</h4>
   </div>
-  <div class="requisition-tabs-container position-relative">
-    <!-- <div class="nav nav-tabs">
-      <div class="nav-item cursor-pointer" *ngFor="let tab of tabs">
-        <div class="nav-link" [class.active]="tab.id === activeTabId" (click)="onTabChange(tab.id)">
-          {{ tab.label }}
-        </div>
-      </div>
-    </div> -->
+  <div class="modus-tab-container">
     <modus-tabs [tabs]="tabs" size="medium" (tabChange)="onTabChange($event)"></modus-tabs>
+  </div>
+</div>
+<div class="page-container">
+  <div class="requisition-tabs-container position-relative">
     <div class="tab-content">
       <ng-container *ngIf="!showSpinner && (requisitionItems$ | async)?.items?.length; else noData">
+        <div class="items-header">
+          Total Items: {{ (requisitionItems$ | async)?.totalItems || 0 }}
+        </div>
         <mep-card
           [showBorders]="false"
           [navOnClick]="true"
@@ -91,17 +91,12 @@
       </ng-container>
       <ng-template #noData>
         <div class="no-data-text d-flex align-items-center flex-column">
-          There is no Requisitions yet.
+          <i class="d-inline-block icon icon-clipboard-black"></i>
+          This list is empty.
+          <br>
+          Requisitions will appear once they match the selected status. Check back later to see updates
         </div>
       </ng-template>
     </div>
   </div>
-  <!-- <ng-container
-    *ngIf="(requisitionItems$ | async)?.items?.length && (requisitionItems$ | async)?.totalItems > (requisitionItems$ | async)?.items?.length">
-    <modus-pagination [activePage]="paginationDetails?.pageNumber"
-                      [maxPage]="(requisitionItems$ | async)?.totalPages"
-                      min-page="1"
-                      (pageChange)="onPageChange($event)"></modus-pagination>
-
-  </ng-container> -->
 </div>

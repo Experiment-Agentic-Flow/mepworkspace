@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import { Observable, Subject, take, takeUntil, tap } from 'rxjs';
+import {  map, Observable, Subject, take, takeUntil, tap } from 'rxjs';
 import { Paginated, RequisitionDetails, RequisitionStatuses } from '@hcworkspace/sxmobile/requisitions/model';
 import { SxmobileRequisitionsFacade } from '@hcworkspace/sxmobile/requisitions/data-access';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
@@ -44,6 +44,7 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
   requisitionItems$: Observable<Paginated<RequisitionDetails>>;
   productImageLoadStateMap = {};
   projects: ProcurementProject[];
+  totalItems: number = 0;
 
   constructor(
     private requisitionsFacade: SxmobileRequisitionsFacade,
@@ -75,6 +76,8 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
 
     this.requisitionsFacade.getActiveTabId$.pipe(takeUntil(this.unsubscribe$)).subscribe((tabId: number) => {
       this.activeTabId = tabId ?? requisitionTabsConst.All.id;
+      this.setActiveTab(this.activeTabId);
+      this.showSpinner = true;
       this.loadRequisitionsHandler(this.activeTabId);
     });
   }
@@ -86,90 +89,79 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
 
 
   onTabChange(event: any) {
-    this.tabs.forEach((tab) => tab.active = false);
 
-    let activeTab =  this.tabs.find(tab => tab.id === event.detail);
+    if(this.activeTabId !== event.detail) {
+      this.totalItems = 0;
+
+      this.setActiveTab(event.detail);
+  
+      this.requisitionsFacade.setActiveTabId(event.detail);
+      this.clearProductImageLoadStateMap();
+  
+    }
+  }
+
+  setActiveTab(index: number){
+    this.tabs.forEach((tab) => tab.active = false);
+    let activeTab =  this.tabs.find(tab => tab.id === index);
     activeTab.active = true;
     this.activeTabName = activeTab.label;
-
-    this.requisitionsFacade.setActiveTabId(event.detail);
-    this.clearProductImageLoadStateMap();
-
-    this.loadRequisitionsHandler(event.detail);
   }
+
 
   loadRequisitionsHandler(index: number) {
     const selectedTab = this.tabs.find((tab) => tab.id === index);
 
+    console.log('selectedTab', selectedTab.label);
+
     if (selectedTab) {
       this.activeTabName = selectedTab.label;
     }
+  
+    this.showSpinner = true;
+  
+    if (this.activeTabName === RequisitionStatuses.All) {
 
-    //we don't have All status in the backend, so when the user is on the All tab, we need to load all the statuses
-    if(this.activeTabName === RequisitionStatuses.All) {
-
-      const loadAllTabs$ = this.tabs
-        .filter((tab) => tab.label !== RequisitionStatuses.All)
-        .map((tab) => this.loadAllPagesForRequisitions(tab.label.toLowerCase()));
-
-        Promise.all(loadAllTabs$).then(() => {
-          this.showSpinner = false;
+        this.tabs.forEach((tab) => {
+          if (tab.label !== RequisitionStatuses.All) {
+            this.loadAllPagesForRequisitions(tab.label.toLowerCase())
+          }
         })
-      
+  
     } else {
-
-      this.loadAllPagesForRequisitions(this.activeTabName.toLowerCase()).then(() => {
-        this.showSpinner = false;
-      });
-
+      // Load a single status
+      this.loadAllPagesForRequisitions(this.activeTabName.toLowerCase())
+      
     }
   }
 
-  loadAllPagesForRequisitions(tabName: string): Promise<void>{
-    // const response = await this.getRequisitions(1, 100, tabName);
+  loadAllPagesForRequisitions(tabName: string){
 
-    // //Load additional pages if there are 
-    // for (let pageIndex = 2; pageIndex <= response.totalPages; pageIndex++) {
-    //   await this.getRequisitions(pageIndex, 100, tabName);
-    // }
+    this.getRequisitions(1, this.paginationDetails.pageSize, tabName).subscribe((response) => {
 
-    return new Promise((resolve) => {
-      this.getRequisitions(1, 100, tabName).then((response) => {
-        const pageRequests = [];
-  
-        for (let pageIndex = 2; pageIndex <= response.totalPages; pageIndex++) {
-          pageRequests.push(this.getRequisitions(pageIndex, 100, tabName));
-        }
-  
-        Promise.all(pageRequests).then(() => resolve());
+      console.log('first page loaded for ', tabName)
+      console.log('total pages', response.totalPages)
+    
+      // Prepare requests for subsequent pages
+      for (let pageIndex = 2; pageIndex <= response.totalPages; pageIndex++) {
+      this.getRequisitions(pageIndex, this.paginationDetails.pageSize, tabName).pipe().subscribe(() =>{
+        console.log('page number', pageIndex, 'loaded for ', tabName)
       });
-    });
+      
+      }
+  
+    })
+    
   }
 
 
-  getRequisitions(pageNumber: number, pageSize: number, requisitionStatus: string): Promise<{ totalPages: number }>{
-    // return new Promise((resolve) => {
-    //   this.requisitionsFacade.loadRequisitions(requisitionStatus as RequisitionStatuses, pageSize, pageNumber)
-    //   this.requisitionsFacade.getRequisitionItems$.subscribe((response) => {
-    //     if(response?.totalPages) {
-    //       resolve({ totalPages: response.totalPages });
-    //     }
-    //   })
-    // })
+  getRequisitions(pageNumber: number, pageSize: number, requisitionStatus: string): Observable<{ totalPages: number }>{
+    this.requisitionsFacade.loadRequisitions(requisitionStatus as RequisitionStatuses, pageSize, pageNumber);
 
-    return new Promise((resolve) => {
-      this.requisitionsFacade.loadRequisitions(
-        requisitionStatus as RequisitionStatuses,
-        pageSize,
-        pageNumber
-      );
-  
-      this.requisitionsFacade.getRequisitionItems$
-        .pipe(take(1)) // Automatically unsubscribe after the first emission
-        .subscribe((response) => {
-          resolve({ totalPages: response?.totalPages || 0 });
-        });
-    });
+    return this.requisitionsFacade.getRequisitionItems$.pipe(
+         take(1), // Automatically unsubscribe after the first emission
+         map((response) => ({ totalPages: response?.totalPages || 0 }))
+       );
   }
 
   onItemClick(requisitionId: string) {
