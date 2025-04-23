@@ -743,7 +743,7 @@
     "Supplier": "",
     "QuoteRequest": ""
   },
-  // [27] After editing typical - Update name,wbs tag quantity,delete only bends
+  // [31] After editing typical - Update name,wbs tag quantity,delete only bends
   {
     "TypicalName": "TypicalUpdated1",
     "ItemDescription": "TypicalUpdated1",
@@ -770,7 +770,7 @@
     "Origin": "Manual",
     "Source": "Typical"
   },
-  // [28] After editing typical - Update name,wbs tag quantity,delete only length item
+  // [32] After editing typical - Update name,wbs tag quantity,delete only length item
   {
     "TypicalName": "",
     "ItemDescription": "Typical2",
@@ -797,7 +797,7 @@
     "Origin": "Manual",
     "Source": "Typical"
   },
-  // [29] After editing typical - Update name,wbs tag quantity,delete both length item and bends
+  // [33] After editing typical - Update name,wbs tag quantity,delete both length item and bends
   {
     "TypicalName": "",
     "ItemDescription": "Typical1",
@@ -824,5 +824,4 @@
     "Origin": "Manual",
     "Source": "Typical"
   }
-
 ]
