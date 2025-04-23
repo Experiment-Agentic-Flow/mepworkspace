@@ -28,7 +28,7 @@ export class FormulaSearchProvider extends SearchProvider {
         this.items.clear();
         this.suggestions.clear();
 
-        if ( ! noSortNeeded) {
+        if (!noSortNeeded) {
             value.sort((a, b)=> FieldUtils.compareStrings(a.name, b.name));
         }
         
