@@ -168,6 +168,9 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
 
     this.state = this.electricalSettingsFacade.getState();
     this.releaseVersion = this.state.releaseVersion;
+    if(this.isVersionGreaterThan1201(this.releaseVersion)){
+      this.isConduitRunSelectionVisible = true;
+    }
   }
 
   /**
@@ -446,30 +449,7 @@ export class ElectricalSettingsComponent implements OnInit, OnDestroy {
     this.acrylicSurfaceService.hide();
   }
 
-  /**
-   * Check if realease version is smaller than the "12.0.2" (target) version
-   * @returns Returns true if releaseVersion is smaller than targetVersion, otherwise false
-   */
-  public isVersionSmaller(): boolean {
-    const targetVersionParts = [12, 0, 2];
-    const releaseVersionParts = this.releaseVersion.split('.').map(Number);
-
-    for (let i = 0; i < Math.max(targetVersionParts.length, releaseVersionParts.length); i++) {
-      const targetVersionSegment = targetVersionParts[i] || 0; // Default to 0 if part is missing
-      const releaseVersionSegment = releaseVersionParts[i] || 0;
-
-      if (targetVersionSegment < releaseVersionSegment) {
-        return false; // releaseVersion is greater
-      }
-      if (targetVersionSegment > releaseVersionSegment) {
-        return true; // releaseVersion is smaller
-      }
-    }
-
-    return false; // releaseVersion is equal to targetVersion
-  }
-
-  //#region Private metehods
+  //#region Private methods
 
   /**
    * Save keyboard shortcuts
