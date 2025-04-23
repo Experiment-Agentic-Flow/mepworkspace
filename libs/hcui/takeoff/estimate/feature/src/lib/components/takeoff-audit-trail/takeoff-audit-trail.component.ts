@@ -49,7 +49,7 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
   userId: string;
   isMultipleDuplicateItemsPopUpVisible = false;
   isTypicalsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_DEV_Typicals);
-  transactionId: string;
+  transactionId: string = Guid.create().toString();
 
   @Input() hasGraphicalTakeoff: boolean;
 
@@ -89,7 +89,6 @@ export class TakeoffAuditTrailComponent implements OnInit, OnDestroy {
         .subscribe(([selectedEstimateId, userId]) => {
           this.userId = userId;
           this.selectedEstimateId = selectedEstimateId;
-          this.transactionId = Guid.create().toString();
           this.takeoffOrchestratorApi.createTakeoffHubConnection(selectedEstimateId, userId, this.transactionId);
         });
     }

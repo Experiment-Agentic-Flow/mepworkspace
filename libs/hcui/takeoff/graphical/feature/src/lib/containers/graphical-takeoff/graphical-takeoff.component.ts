@@ -64,8 +64,7 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
   readonly isDrawingCompareAlignmentInProgress = this.drawingCompareApi.isAlignmentInProgress;
   isScaleSet = false;
   selectedEstimateId = null;
-  transactionId: string;
-
+  transactionId: string = Guid.create().toString();
   disableBottomPanel$ = new BehaviorSubject(false);
   selectedEstimateLineItem: EstimateLineItem;
   private splitSizeStorageKey: string;
@@ -248,7 +247,6 @@ export class GraphicalTakeoffComponent implements OnInit, OnDestroy {
       .pipe(take(1))
       .subscribe(([selectedEstimateId, userId]) => {
         this.userId = userId;
-        this.transactionId = Guid.create().toString();
         this.takeoffOrchestratorApi.createTakeoffHubConnection(selectedEstimateId, userId, this.transactionId);
       });
 

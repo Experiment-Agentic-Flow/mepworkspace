@@ -46,7 +46,7 @@ describe('SplitWindowTakeoffComponent', () => {
     spyOnAllFunctions(stateService);
     stateService.selectedEstimateId$ = EMPTY;
     stateService.currentAnnotationLinkedQty$ = EMPTY;
-    
+
     authenticateApi = MockService(AuthenticateApi);
     spyOnAllFunctions(authenticateApi);
     authenticateApi.userId$ = EMPTY;
@@ -107,10 +107,19 @@ describe('SplitWindowTakeoffComponent', () => {
     it('should call createTakeoffHubConnection estimate id and user id', () => {
       stateService.selectedEstimateId$ = of('selectEstimateId');
       authenticateApi.userId$ = of('userId');
+      const transactionId = 'transactionId';
+
+      const fixture = TestBed.createComponent(SplitWindowTakeoffComponent);
+      fixture.componentInstance.transactionId = transactionId;
+      fixture.detectChanges();
 
       component.ngOnInit();
 
-      expect(takeoffOrchestratorApi.createTakeoffHubConnection).toHaveBeenCalledWith('selectEstimateId', 'userId');
+      expect(takeoffOrchestratorApi.createTakeoffHubConnection).toHaveBeenCalledWith(
+        'selectEstimateId',
+        'userId',
+        transactionId
+      );
     });
 
     it('should navigate to graphical takeoff when the primary window is not detached', () => {
