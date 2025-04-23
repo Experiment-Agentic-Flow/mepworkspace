@@ -112,6 +112,7 @@ describe('TakeoffContainerComponent', () => {
     quantityTakeoffManagerFacade = MockService(QuantityTakeoffManagerFacade, {
       isDrawingSelected$: of(true),
       show3DViewer$: of(true),
+      setShow3DViewer: jest.fn(),
     });
     spyOnAllFunctions(quantityTakeoffManagerFacade);
 
@@ -522,6 +523,20 @@ describe('TakeoffContainerComponent', () => {
     component.ngOnInit();
     fixture.detectChanges();
     expect(component.show3DViewer).toBeTrue();
+  });
+
+  it('should call setShow3DViewer when show3DViewer state is undefined', () => {
+    // Arrange
+    quantityTakeoffManagerFacade.isDrawingSelected$ = of(true);
+    
+    // Act
+    createComponent();
+    component.show3DViewer = undefined;
+    component.ngOnInit();
+    
+    // Assert
+    expect(quantityTakeoffManagerFacade.setShow3DViewer).toHaveBeenCalledWith(false);
+    expect(component.show3DViewer).toBe(false);
   });
 
   it('should dispatch clearSelection action on ngOnDestroy', () => {

@@ -98,4 +98,8 @@ export const quantityTakeoffManagerReducer = createReducer<QuantityTakeoffManage
     ...state,
     show3DViewer: !state.show3DViewer,
   })),
+  on(quantityTakeoffManagerAction.setShow3DViewer, (state, action) => ({
+    ...state,
+    show3DViewer: action.value,
+  }))
 );

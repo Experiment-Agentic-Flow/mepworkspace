@@ -315,6 +315,8 @@ export class TakeoffContainerComponent implements OnInit {
 
   private set3DViewerStatus() {
     this.quantityTakeoffManagerFacade.isDrawingSelected$.pipe(take(1)).subscribe((isDrawingSelected) => {
+      if(this.show3DViewer === undefined)
+      this.quantityTakeoffManagerFacade.setShow3DViewer(!isDrawingSelected);
       this.show3DViewer = !isDrawingSelected;
     });
   }
