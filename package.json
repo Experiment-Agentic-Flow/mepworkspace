@@ -153,7 +153,7 @@
     "@nx/js": "20.0.10",
     "@nx/plugin": "20.0.10",
     "@nx/workspace": "20.0.10",
-    "@playwright/test": "1.22.2",
+    "@playwright/test": "1.52.0",
     "@schematics/angular": "18.2.6",
     "@swc-node/register": "1.9.2",
     "@swc/cli": "0.3.14",
