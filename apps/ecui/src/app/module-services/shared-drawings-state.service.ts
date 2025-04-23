@@ -4,9 +4,6 @@ import { of } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class SharedDrawingsStateService extends StateService {
-  enableTrimbleConnectProjects$ = of(false);
-  documentManagerRouteLink = undefined;
-
   constructor(
   ) {
     super();

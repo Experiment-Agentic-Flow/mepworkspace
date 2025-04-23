@@ -21,20 +21,27 @@ import { FSObject } from 'trimble-connect-sdk';
 import { StateService } from '../../application-services/state.service';
 import { AddDrawingsComponent } from './add-drawings.component';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 
 describe('AddDrawingsComponent', () => {
   let component: AddDrawingsComponent;
   let fixture: ComponentFixture<AddDrawingsComponent>;
-  let stateService: StateService;
   let estimatesApi: EstimatesApi;
   let drawingsFacade: DrawingsFacade;
   let projectFilesFacade: ProjectFilesFacade;
   let projectsApi: ProjectsApi;
   let mockDrawings: Drawing[];
-
   const project_root_Id = 'project_root_Id';
 
   beforeEach(async () => {
+    const configFactory: () => {
+      documentManagerRouteLink: string;
+      isNoDrawingRequired$: any;
+    } = () => ({
+      documentManagerRouteLink: '/document-manager',
+      isNoDrawingRequired$: of(false),
+    });
+
     mockDrawings = [];
 
     drawingsFacade = MockService(DrawingsFacade, { allActiveAndInactiveDrawings$: of(mockDrawings) });
@@ -60,11 +67,6 @@ describe('AddDrawingsComponent', () => {
     estimatesApi = MockService(EstimatesApi, {
       selectedEstimate$: of({ id: 'selected_estimate_Id', name: 'selected_estimate' } as Estimate),    
     });
-
-    stateService = MockService(StateService, {
-      
-    });
-    spyOnAllFunctions(stateService);
 
     const translocoServiceStub: TranslocoService = <any>{
       translate(value: any) {
@@ -103,7 +105,10 @@ describe('AddDrawingsComponent', () => {
         { provide: DrawingsFacade, useValue: drawingsFacade },
         { provide: ProjectFilesFacade, useValue: projectFilesFacade },
         { provide: ProjectsApi, useValue: projectsApi },
-        { provide: StateService, useValue: stateService },
+        { 
+          provide: SHARED_ESTIMATING_DRAWINGS_CONFIG, 
+          useFactory: () => configFactory(),
+        },
         { provide: TranslocoService, useFactory: () => translocoServiceStub },
         { provide: EstimatesApi, useValue: estimatesApi },
       ],
@@ -136,7 +141,6 @@ describe('AddDrawingsComponent', () => {
   });
 
   it('documentManagerRouteLink should be set', () => {
-    stateService.documentManagerRouteLink = '/document-manager';
     createComponent();
     expect(component.documentManagerRouteLink).toEqual('/document-manager');
   });
