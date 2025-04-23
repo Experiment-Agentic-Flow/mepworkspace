@@ -1,7 +1,6 @@
 import { Action } from '@ngrx/store';
 //import { CostType } from './costtypes.reducer';
 //import { CostType } from './costtypes.reducer';
-// tslint:disable-next-line: nx-enforce-module-boundaries
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { CostTypeDto } from '../models/dto/costtype';

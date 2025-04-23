@@ -18,7 +18,6 @@ import { KeyboardEventKey } from '../common/keyboard';
 // Note: Callers must set icon since BaseDropdown no longer does it
 // See comment in filter-combobox-component.html for limitation. Would be great if we can solve it!
 @Component({
-  // tslint:disable-next-line: component-selector
   selector: 'bs-combo-box',
   templateUrl: './bs-combobox.component.html',
   styleUrls: ['./../bs-dropdown/base-dropdown/base-dropdown.css', './bs-combobox.component.css'],
@@ -35,6 +34,7 @@ export class BsComboBoxComponent extends BaseDropdown implements OnInit, OnChang
   // Use it to specify color, esp. ng::deep when needed
   @Input() leftIcon: string;
   @Input() leftIconClass = 'combo-icon';
+  @Input() isSvgLeftIcon = false;
   @Input() iconColor = 'black';
   @Input() iconSize = '32px';
   @Input() fontSize = '16px';

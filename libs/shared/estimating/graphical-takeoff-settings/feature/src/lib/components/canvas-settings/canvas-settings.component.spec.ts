@@ -3,10 +3,6 @@ import { SimpleChange } from '@angular/core';
 import { ComponentFixture, fakeAsync, TestBed, tick } from '@angular/core/testing';
 import { FormBuilder, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { RouterTestingModule } from '@angular/router/testing';
-import { CanvasSettingsComponent } from './canvas-settings.component';
-import { ColorPickerModule } from 'ngx-color-picker';
-import { StateService } from '../../application-services/state.service';
-import { of } from 'rxjs';
 import {
   CanvasSettings,
   PointTexts,
@@ -18,7 +14,9 @@ import { ToggleButtonComponent } from '@hcworkspace/shared/user-interface/toggle
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { StoreModule } from '@ngrx/store';
 import { DxTabPanelModule } from 'devextreme-angular';
-import { MockModule, MockComponent } from 'ng-mocks';
+import { MockComponent, MockDirective } from 'ng-mocks';
+import { ColorPickerDirective } from 'ngx-color-picker';
+import { CanvasSettingsComponent } from './canvas-settings.component';
 
 describe('CanvasSettingsComponent', () => {
   let component: CanvasSettingsComponent;
@@ -37,12 +35,6 @@ describe('CanvasSettingsComponent', () => {
     maxZoomLevel: 5,
   };
 
-  const stateServiceStub = {
-    get enableAddersElevationFeature$() {
-      return of(true);
-    },
-  };
-
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
@@ -50,23 +42,22 @@ describe('CanvasSettingsComponent', () => {
         HttpClientTestingModule,
         StoreModule.forRoot({}),
         DxTabPanelModule,
-        MockModule(ColorPickerModule),
         FormsModule,
         ReactiveFormsModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
-             defaultLang: 'en',
-          }
+            defaultLang: 'en',
+          },
         }),
       ],
-      declarations: [CanvasSettingsComponent, MockComponent(ToggleButtonComponent)],
-      providers: [
-        FormBuilder,
-        { provide: FormBuilder, useFactory: () => formBuilder },
-        { provide: StateService, useFactory: () => stateServiceStub },
+      declarations: [
+        CanvasSettingsComponent,
+        MockComponent(ToggleButtonComponent),
+        MockDirective(ColorPickerDirective),
       ],
+      providers: [FormBuilder, { provide: FormBuilder, useFactory: () => formBuilder }],
     }).compileComponents();
   });
 

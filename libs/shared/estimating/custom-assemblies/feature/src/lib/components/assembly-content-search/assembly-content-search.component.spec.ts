@@ -1,7 +1,8 @@
 /* tslint:disable:no-unused-variable */
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { AssembliesFacade, AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade} from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import {
   AssemblyItemUi,
   CalculationBaseType,
@@ -397,6 +398,7 @@ describe('AssemblyContentSearchComponent', () => {
       };
   
       const fixture = TestBed.createComponent(AssemblyContentSearchComponent);
+      fixture.componentInstance.assemblyCategory = AssemblyCategory.Assembly;
       fixture.detectChanges();
       const assembliesFacade: AssembliesFacade = TestBed.inject(AssembliesFacade);
 
@@ -415,7 +417,7 @@ describe('AssemblyContentSearchComponent', () => {
       fixture.componentInstance.onLibraryContentSearchReady(searchOptions);
       addItemSubject.next(item);
 
-      expect(addAssemblyItemSpy).toHaveBeenCalledWith(item);
+      expect(addAssemblyItemSpy).toHaveBeenCalledWith(item, AssemblyCategory.Assembly);
     })
   });
 });

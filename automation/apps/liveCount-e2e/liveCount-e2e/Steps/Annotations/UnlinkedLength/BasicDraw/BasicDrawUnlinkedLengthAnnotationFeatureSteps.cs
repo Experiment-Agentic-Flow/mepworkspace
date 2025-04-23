@@ -433,11 +433,14 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
     [When(@"the estimator draws an unlinked length annotation with unique adder values")]
     public void WhenTheEstimatorDrawsAnUnlinkedLengthAnnotationWithUniqueAdderValues()
     {
+      PointCoords[] DrawCoords1 = { new(85, 85), new(150, 85) };
+      PointCoords[] DrawCoords2 = { new(250, 85), new(350, 85) };
+      PointCoords[] DrawCoords3 = { new(450, 85), new(550, 85) };
       PointCoords[] selectCoords = { new(85, 85) };
 
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _lengthHelper.SetVerticalTakeoffMode("adders");
-      _lengthHelper.DrawUnlinkedLengthWithVerticalTakeoff("adders");
+      _lengthHelper.DrawUnlinkedLengthWithVerticalTakeoff("adders", DrawCoords1, DrawCoords2, DrawCoords3);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectCoords);
       _assertHelper.CanvasStylePropertiesAssertHelper(_defaultStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
@@ -517,11 +520,14 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
     [When(@"the estimator draws an unlinked length run with elevation changes")]
     public void WhenTheEstimatorDrawsAnUnlinkedLengthRunWithElevationChanges()
     {
+      PointCoords[] DrawCoords1 = { new(85, 85), new(150, 85) };
+      PointCoords[] DrawCoords2 = { new(250, 85), new(350, 85) };
+      PointCoords[] DrawCoords3 = { new(450, 85), new(550, 85) };
       PointCoords[] selectPoint = { new(85, 85) };
 
       _canvasSetupHelper.CreateJobUploadDrawing("SinglePage");
       _lengthHelper.SetVerticalTakeoffMode("elevation");
-      _lengthHelper.DrawUnlinkedLengthWithVerticalTakeoff("elevation");
+      _lengthHelper.DrawUnlinkedLengthWithVerticalTakeoff("elevation", DrawCoords1, DrawCoords2, DrawCoords3);
       _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(selectPoint);
       _assertHelper.CanvasStylePropertiesAssertHelper(_defaultStyleData);
       _assertHelper.AnnotationTypeAssertHelper(_expectedAnnotationType);
@@ -553,6 +559,8 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
     [Then(@"the estimator deletes the continuation point")]
     public void ThenTheEstimatorDeletesTheContinuationPoint()
     {
+      PointCoords[] deSelectLengthCoords = { new(500, 500) };
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deSelectLengthCoords);
       _canvasContextMenuHelper.RightClickXyCoordFromTopLeftClickContextMenuOption(250, 85, "delete");
       _canvasToasterPage.WaitForVisibilityOfToasterMessageBox();
       Assert.Equal("You cannot delete a linked point to a run on another drawing", _canvasToasterPage.ReturnTextToasterMessageBox());
@@ -622,6 +630,7 @@ namespace liveCount_e2e.Steps.Annotations.UnlinkedLength.BasicDraw
       Assert.Equal("7 of 7", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalCount());
       Assert.Equal("3 of 3", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalSegments());
       Assert.Equal("21.75 m", _graphicalTakeoffAnnotationSidePanelPage.ReturnTextTotalLength());
+      _canvasAnnotationHelper.MoveMouseToXYCoordsFromTopLeftClick(deselectLengthCoords);
     }
 
     [When(@"the estimator renames the drawing and verifies the continuation point")]

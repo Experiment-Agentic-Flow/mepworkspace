@@ -7,6 +7,7 @@ import { ScaleType } from '@hcworkspace/shared/estimating/drawing-scales/model';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import { DrawingOverlay } from '@hcworkspace/shared/estimating/drawings/model';
 import { SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { SharedGraphicalTakeoffSettingsFacade } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-data-access';
 import {
   CanvasSettings,
   KeyboardShortcuts,
@@ -16,8 +17,6 @@ import { StateService } from '@hcworkspace/shared/estimating/graphical-takeoff/f
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { combineLatest, of } from 'rxjs';
 import { map, pluck } from 'rxjs/operators';
-import { environment } from '../../environments/environment';
-import { SharedGraphicalTakeoffSettingsStateService } from './shared-graphical-takeoff-settings-state.service';
 
 @Injectable({
   providedIn: 'root',
@@ -27,28 +26,15 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
   activeStyleId$ = this.stylesFacade.activeStyleId$;
   allActiveDrawings$ = this.drawingsFacade.allActiveDrawings$;
   currentActiveDrawings$ = this.drawingsFacade.currentActiveDrawings$;
-  canvasSettings$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
+  canvasSettings$ = this.sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$.pipe(
     map((userSettings) => userSettings?.canvasSettings as CanvasSettings)
   );
   canvasSettings = toSignal(this.canvasSettings$);
 
   drawingsListFilterText$ = this.drawingsFacade.drawingsListFilterText$;
-  enableAddersElevation$ = this.featureFlagsApi.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_AddersElevation || environment.features.addersElevation)
-  );
-  enableAreaTool$ = this.featureFlagsApi.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_AreaAnnotation || environment.features.areaTool)
-  );
-  enableDebugTool$ = of(environment.features.debugTools);
-  enableMergeSplitAnnotations$ = this.featureFlagsApi.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_MergeSplitAnnotations || environment.features.mergeSplit)
-  );
-  enableMultiPageRuns$ = this.featureFlagsApi.featureFlagData$.pipe(
-    map((data) => data.TruEst_LC_MultiPageRuns || environment.features.multiPageRuns)
-  );
   enableTrimbleConnectProjects$ = of(false);
 
-  keyboardShortcuts$ = this.sharedGraphicalTakeoffSettingsStateService.userSettings$.pipe(
+  keyboardShortcuts$ = this.sharedGraphicalTakeoffSettingsFacade.graphicalTakeoffSettings$.pipe(
     map((settings) => settings?.keyboardShortcuts as KeyboardShortcuts)
   );
   polarSettings$ = this.canvasSettings$.pipe(map((canvasSettings) => canvasSettings?.polarSettings));
@@ -86,7 +72,7 @@ export class SharedEstimatingGraphicalTakeoffFeatureStateService extends StateSe
     private drawingsFacade: DrawingsFacade,
     private estimatesFacade: EstimatesFacade,
     private layersFacade: LayersFacade,
-    private sharedGraphicalTakeoffSettingsStateService: SharedGraphicalTakeoffSettingsStateService,
+    private sharedGraphicalTakeoffSettingsFacade: SharedGraphicalTakeoffSettingsFacade,
     private stylesFacade: StylesFacade,
     private featureFlagsApi: FeatureFlagsApi
   ) {

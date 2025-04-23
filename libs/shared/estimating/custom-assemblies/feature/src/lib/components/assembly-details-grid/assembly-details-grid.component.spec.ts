@@ -10,7 +10,8 @@ import { MockService } from 'ng-mocks';
 import { of, Subject } from 'rxjs';
 
 import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
-import { AssembliesFacade, AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssembliesFacade } from '@hcworkspace/shared/estimating/custom-assemblies/data-access';
+import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 import {
   AssemblyItemUi,
   AssemblyItemUpdate,
@@ -431,11 +432,12 @@ describe('AssemblyDetailsGridComponent', () => {
       jest.spyOn(assembliesFacade, 'deleteAssemblyItem');
 
       initComponent();
+      component.assemblyCategory = AssemblyCategory.Assembly;
       component.gridOptions.dataSource = [{ id: '1' }, { id: '2' }] as AssemblyItemUi[];
       component.gridOptions.onSelectionChanged({ selectedRowsData: [{ id: '1' }] } as any);
       component.gridOptions.toolbarOptions.items[0].itemClicked({} as any);
 
-      expect(assembliesFacade.deleteAssemblyItem).toHaveBeenCalledWith('1');
+      expect(assembliesFacade.deleteAssemblyItem).toHaveBeenCalledWith('1', AssemblyCategory.Assembly);
     });
   });
 

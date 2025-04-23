@@ -1,6 +1,6 @@
 import { Component, Input, Output, EventEmitter, ViewChild, ElementRef, OnChanges, SimpleChange } from '@angular/core';
 import { FieldChooserFieldInfo, FieldInfoSelectionMode, FieldInfoHeaderMode, FieldInfoHeader } from './field-list.model';
-import * as $ from "jquery";
+import $ from "jquery";
 import { DisplayCategory } from "@hcworkspace/ecui/utils-common";
 import { KeyboardEventKey } from '../common/keyboard';
 import { SearchPipe } from '@hcworkspace/ecui/utils-common';
@@ -122,7 +122,6 @@ export class FieldListComponent implements OnChanges {
           index = elements.length - 1;
         }
 
-        // tslint:disable-next-line: deprecation
         $(elements[index]).focus();
       }
       else if (event.key === KeyboardEventKey.ArrowDown) {
@@ -130,7 +129,6 @@ export class FieldListComponent implements OnChanges {
         if (index >= elements.length) {
           index = 0;
         }
-        // tslint:disable-next-line: deprecation
         $(elements[index]).focus();
       }
     }

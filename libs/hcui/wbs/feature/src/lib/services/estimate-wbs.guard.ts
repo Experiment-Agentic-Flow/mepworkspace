@@ -1,63 +1,54 @@
-import { Injectable, Signal } from '@angular/core';
-import { ActivatedRouteSnapshot, Router, UrlTree } from '@angular/router';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
-import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
-import { Observable, of } from 'rxjs';
-import { switchMap, withLatestFrom } from 'rxjs/operators';
+import { inject } from '@angular/core';
+import { CanActivateFn, Router } from '@angular/router';
 import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { HcuiEstimate } from '@hcworkspace/hcui/estimates/model';
+import { WbsFacade, WbsStateService } from '@hcworkspace/hcui/wbs/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { of } from 'rxjs';
+import { switchMap, take, withLatestFrom } from 'rxjs/operators';
 import { FeatureFlags } from '../../../../wbs-flags';
 
-@Injectable()
-export class EstimateWbsGuard {
-  readonly hvacIndustryEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_HVAC);
-  constructor(
-    private estimatesFacade: HcuiEstimatesFacade,
-    private wbsStateService: WbsStateService,
-    private wbsFacade: WbsFacade,
-    private router: Router,
-    private featureFlagsApi: FeatureFlagsApi
-  ) {}
+export const canActivateEstimateWbs: CanActivateFn = (next) => {
+  const estimatesFacade = inject(HcuiEstimatesFacade);
+  const wbsStateService = inject(WbsStateService);
+  const wbsFacade = inject(WbsFacade);
+  const router = inject(Router);
+  const featureFlagsApi = inject(FeatureFlagsApi);
 
-  buildTree(url: string): Observable<UrlTree> {
-    const tree: UrlTree = this.router.parseUrl(url);
-    return of(tree);
+  const hvacIndustryEnabled = featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_HVAC);
+
+  return estimatesFacade.selectedEstimate$.pipe(
+    withLatestFrom(wbsStateService.companySettings$),
+    switchMap(([estimate, companySettings]) => {
+      let companyWbsList = [];
+      const companyCategories = wbsFacade.getCompanyCategoriesWithoutTier(
+        companySettings.region,
+        setAvailableIndustry(hvacIndustryEnabled())
+      );
+      companyCategories.pipe(take(1)).subscribe((res) => {
+        companyWbsList = res.map((category) => ({
+          id: category.id,
+        }));
+      });
+
+      const hcuiEstimate = estimate as HcuiEstimate;
+      const isEstimateWithCompanyEstimateWbs =
+        estimate &&
+        hcuiEstimate.workBreakdownTreeList &&
+        hcuiEstimate.workBreakdownTreeList.some((wbs) => companyWbsList.some((cWbs) => cWbs.id === wbs.id));
+      if (isEstimateWithCompanyEstimateWbs) {
+        return buildTree(next.data?.estimateWbsGuard?.redirectTo);
+      }
+      return of(true);
+    })
+  );
+
+  function buildTree(url: string) {
+    return of(router.parseUrl(url));
   }
 
-  canActivate(next: ActivatedRouteSnapshot): Observable<boolean | UrlTree> {
-    return this.estimatesFacade.selectedEstimate$.pipe(
-      withLatestFrom(
-        this.wbsStateService.companySettings$,
-      ),
-      switchMap(([estimate, companySettings]) => {
-
-        let companyWbsList = [];
-        const companyCategories = this.wbsFacade.getCompanyCategoriesWithoutTier(
-          companySettings.region,
-          this.setAvailableIndustry(this.hvacIndustryEnabled())
-        );
-        companyCategories.subscribe(
-          (res) =>
-            (companyWbsList = res.map((category) => ({
-              id: category.id,
-            })))
-        );
-
-        const hcuiEstimate = estimate as HcuiEstimate;
-        const isEstimateWithCompanyEstimateWbs =
-          estimate &&
-          hcuiEstimate.workBreakdownTreeList &&
-          hcuiEstimate.workBreakdownTreeList.some((wbs) => companyWbsList.some((cWbs) => cWbs.id === wbs.id));
-        if (isEstimateWithCompanyEstimateWbs ) {
-          return this.buildTree(next.data?.estimateWbsGuard?.redirectTo);
-        }
-        return of(true);
-      })
-    );
-  }
-
-  private setAvailableIndustry(hvacEnabled: boolean): DiscriminatorIndustry[] {
+  function setAvailableIndustry(hvacEnabled: boolean): DiscriminatorIndustry[] {
     // Electrical and Mechanical are always enabled
     const industries = [DiscriminatorIndustry.Electrical, DiscriminatorIndustry.Mechanical];
     if (hvacEnabled) {
@@ -65,4 +56,4 @@ export class EstimateWbsGuard {
     }
     return industries;
   }
-}
+};

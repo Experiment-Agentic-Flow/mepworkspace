@@ -1,54 +1,58 @@
 @import 'trimbleThemes/theme.scss';
 
-:host ::ng-deep .drawingCompareSidePanelContainer #drawingCompareSlider {
-  #sidePanel {
-    .header {
-      background-color: $col_gray_light;
-      height: 48px;
-    }
+:host {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
 
-    #closePanel {
-      background-color: $col_gray_light;
-      padding: 8px;
-      margin: 0;
-      font-size: 20px;
-    }
+.overlays-content {
+  flex: 1;
+  overflow: auto;
 
-    .title {
-      font-size: 18px;
-      color: $col_gray_8;
-      padding: 8px;
-      margin: 4px 0 0 0;
-    }
-
-    .panel-content {
-      height: calc(100% - 48px);
-    }
-
-    .panel-footer {
-      display: flex;
-      height: 48px;
-      min-height: 48px;
-      padding-right: 5px;
-      background-color: $col_white;
-      border-left: 1px solid $col_gray_2;
-    }
+  &::-webkit-scrollbar {
+    width: 5px;
   }
 
-  #noSavedOverlays {
-    margin-top: 45px;
-  }
-
-  .no-saved-overlays-btn {
-    margin: 24px 0 24px 0;
+  &::-webkit-scrollbar-thumb {
+    width: 5px;
+    background-color: $col_gray_11;
+    border-radius: 3px;
   }
 }
 
-.center-contents{
+#closePanel {
+  background-color: $col_gray_light;
+  padding: 8px;
+  margin: 0;
+  font-size: 20px;
+}
+
+footer {
+  border-top: 1px solid $col_neutral_gray_4;
+  display: flex;
+  justify-content: flex-end;
+  padding: $spacing-03;
+  gap: $spacing-02;
+}
+
+#noSavedOverlays {
+  margin: 45px $spacing-03 $spacing-03 $spacing-03;
+
+  ::ng-deep .infographic-container {
+    height: auto;
+  }
+}
+
+.no-saved-overlays-btn {
+  margin: 24px 0 24px 0;
+}
+
+.center-contents {
   text-align: center;
 }
 
-#exportOverlayButtonNoOverlays{
+#exportOverlayButtonNoOverlays {
   margin-top: 30px;
 }
 
@@ -71,7 +75,7 @@
   line-height: 0;
 }
 
-#exportOverlayButton {
+#drawingComparePanelExportOverlayButton {
   width: 133px;
   float: left;
 }

@@ -1,26 +1,27 @@
+import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
 import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
-import { ContentListTreeComponent } from './content-list-tree.component';
-import { EMPTY, of } from 'rxjs';
-import { MockComponent, MockDirective, MockModule, MockService } from 'ng-mocks';
+import { By } from '@angular/platform-browser';
 import {
   ContentListFacade,
   ContentListItemFacade,
   ContextFacade,
 } from '@hcworkspace/shared/content/list-management/data-access';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import DataSource from 'devextreme/data/data_source';
-import ArrayStore from 'devextreme/data/array_store';
 import { ContentList, listAddedEvent, listEditedEvent } from '@hcworkspace/shared/content/list-management/model';
-import { featureScopeName } from '../../transloco.scope';
-import { CUSTOM_ELEMENTS_SCHEMA, signal } from '@angular/core';
-import { ManageContentListComponent } from './manage-content-list/manage-content-list.component';
-import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MEPDialogOptions, MepDialogService } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SpinnerDirective } from '@hcworkspace/shared/user-interface/mep-spinner';
-import { By } from '@angular/platform-browser';
+import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 import { MEPToolbarItem } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { DxTemplateDirective, DxTreeListComponent } from 'devextreme-angular';
+import { DxiColumnComponent, DxoRowDraggingComponent, DxoSelectionComponent } from 'devextreme-angular/ui/nested';
+import ArrayStore from 'devextreme/data/array_store';
+import DataSource from 'devextreme/data/data_source';
+import { MockComponent, MockDirective, MockService } from 'ng-mocks';
+import { EMPTY, of } from 'rxjs';
 import { OperationToastService } from '../../services/operation-toast.service';
-import { DxTreeListComponent, DxTreeListModule } from 'devextreme-angular';
+import { featureScopeName } from '../../transloco.scope';
+import { ContentListTreeComponent } from './content-list-tree.component';
+import { ManageContentListComponent } from './manage-content-list/manage-content-list.component';
 
 describe('ContentListTreeComponent', () => {
   let component: ContentListTreeComponent;
@@ -67,12 +68,16 @@ describe('ContentListTreeComponent', () => {
             defaultLang: 'en',
           },
         }),
-        MockModule(DxTreeListModule),
       ],
       declarations: [
         ContentListTreeComponent,
         MockComponent(ManageContentListComponent),
         MockDirective(SpinnerDirective),
+        MockDirective(DxTemplateDirective),
+        MockComponent(DxTreeListComponent),
+        MockComponent(DxoRowDraggingComponent),
+        MockComponent(DxoSelectionComponent),
+        MockComponent(DxiColumnComponent),
       ],
       providers: [
         {
@@ -824,7 +829,49 @@ describe('ContentListTreeComponent', () => {
       expect(eventObject.cancel).toBeTruthy();
     });
 
-    it('should not allow to drag a list between lower bound list which is seeded and upper bound list which is normal', () => {
+    it('should not allow to drag a list above seeded list', () => {
+      jest.spyOn(contentListFacade, 'listMoved');
+      const translateService = TestBed.inject(TranslocoService);
+      const translateSpy = jest.spyOn(translateService, 'translate');
+      initComponent();
+      const componentStub = {
+        getVisibleRows() {
+          return [
+            { data: { id: 'root', parentId: null, isSeeded: true } },
+            { data: { id: 'root1', parentId: null } },
+          ];
+        },
+        getKeyByRowIndex(index: number) {
+          return ['root', 'root1'][index];
+        },
+        getNodeByKey(key: string) {
+          switch (key) {
+            case 'root':
+              return { data: { id: 'root', parentId: null, isSeeded: true } };
+            case 'root1':
+              return { data: { id: 'root1', parentId: null } };
+          }
+        },
+      };
+      const eventObject = {
+        dropInsideItem: false,
+        cancel: false,
+        itemData: {
+          id: 'root1',
+          parentId: null,
+        } as ContentList,
+        component: componentStub,
+        toIndex: 0,
+      };
+
+      component.onAdd(eventObject as any);
+
+      expect(contentListFacade.listMoved).not.toHaveBeenCalled();
+      expect(eventObject.cancel).toBeTruthy();
+      expect(translateSpy).toHaveBeenCalledWith(`${featureScopeName}.contentListsTree.listAboveSeededListMoveError`);
+    });
+
+    it('should allow to drag a list under seeded list', () => {
       jest.spyOn(contentListFacade, 'listMoved');
       const translateService = TestBed.inject(TranslocoService);
       const translateSpy = jest.spyOn(translateService, 'translate');
@@ -864,9 +911,8 @@ describe('ContentListTreeComponent', () => {
 
       component.onAdd(eventObject as any);
 
-      expect(contentListFacade.listMoved).not.toHaveBeenCalled();
-      expect(eventObject.cancel).toBeTruthy();
-      expect(translateSpy).toHaveBeenCalledWith(`${featureScopeName}.contentListsTree.listToSeededListMoveError`);
+      expect(contentListFacade.listMoved).toHaveBeenCalledTimes(1);
+      expect(contentListFacade.listMoved).toHaveBeenCalledWith('root2', null, 'root1', null);
     });
 
     it('should not allow to drag a seeded list between lower and upper bound normal lists', () => {
@@ -913,51 +959,6 @@ describe('ContentListTreeComponent', () => {
       expect(contentListFacade.listMoved).not.toHaveBeenCalled();
       expect(eventObject.cancel).toBeTruthy();
       expect(translateSpy).toHaveBeenCalledWith(`${featureScopeName}.contentListsTree.seededListMoveError`);
-    });
-
-    it('should not allow to drag a list between lower bound list which is normal and upper bound list which is seeded', () => {
-      jest.spyOn(contentListFacade, 'listMoved');
-      const translateService = TestBed.inject(TranslocoService);
-      const translateSpy = jest.spyOn(translateService, 'translate');
-      initComponent();
-      const componentStub = {
-        getVisibleRows() {
-          return [
-            { data: { id: 'root', parentId: null } },
-            { data: { id: 'root1', parentId: null, isSeeded: true } },
-            { data: { id: 'root2', parentId: null } },
-          ];
-        },
-        getKeyByRowIndex(index: number) {
-          return ['root', 'root1', 'root2'][index];
-        },
-        getNodeByKey(key: string) {
-          switch (key) {
-            case 'root':
-              return { data: { id: 'root', parentId: null } };
-            case 'root1':
-              return { data: { id: 'root1', parentId: null, isSeeded: true } };
-            case 'root2':
-              return { data: { id: 'root2', parentId: null } };
-          }
-        },
-      };
-      const eventObject = {
-        dropInsideItem: false,
-        cancel: false,
-        itemData: {
-          id: 'root2',
-          parentId: null,
-        } as ContentList,
-        component: componentStub,
-        toIndex: 1,
-      };
-
-      component.onAdd(eventObject as any);
-
-      expect(contentListFacade.listMoved).not.toHaveBeenCalled();
-      expect(eventObject.cancel).toBeTruthy();
-      expect(translateSpy).toHaveBeenCalledWith(`${featureScopeName}.contentListsTree.listToSeededListMoveError`);
     });
 
     it('should allow to drop a list into another list', () => {
@@ -1034,7 +1035,7 @@ describe('ContentListTreeComponent', () => {
       component.onAdd(eventObject as any);
 
       expect(contentListFacade.listMoved).toHaveBeenCalledTimes(1);
-      expect(contentListFacade.listMoved).toHaveBeenCalledWith('root1', null, 'child', null);
+      expect(contentListFacade.listMoved).toHaveBeenCalledWith('root1', null, 'child', 'root');
     });
 
     it('should allow to drag a list between a lower bound list with a higher hierarchal level than the upper bound list', () => {
@@ -1079,7 +1080,7 @@ describe('ContentListTreeComponent', () => {
       component.onAdd(eventObject as any);
 
       expect(contentListFacade.listMoved).toHaveBeenCalledTimes(1);
-      expect(contentListFacade.listMoved).toHaveBeenCalledWith('root1', 'child', null, null);
+      expect(contentListFacade.listMoved).toHaveBeenCalledWith('root1', 'child', null, 'root');
     });
 
     it('should allow to drag a list between a lower bound list with same higher hierarchal level as the upper bound list', () => {

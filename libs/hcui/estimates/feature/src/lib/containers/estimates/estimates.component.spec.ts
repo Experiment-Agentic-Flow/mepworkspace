@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { ActivatedRoute, ParamMap, Router, UrlSegment } from '@angular/router';
@@ -15,14 +15,16 @@ import { hot } from 'jest-marbles';
 import { of } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { EstimatesComponent } from './estimates.component';
+import { MockService } from 'ng-mocks';
 
 class MockRouter {
   public navigate() {}
 }
 
 @Component({
-  selector: 'mep-hcui-estimate-grid', template: 'content',
-  standalone: false
+  selector: 'mep-hcui-estimate-grid',
+  template: 'content',
+  standalone: false,
 })
 class ViewEstimatesStubComponent {
   @Input() allEstimatesCopy: HcuiEstimate[];
@@ -35,19 +37,14 @@ describe('EstimatesComponent', () => {
   let projectsApiStub: Partial<ProjectsApi>;
 
   beforeEach(async () => {
-    estimateFacadeStub = <HcuiEstimatesFacade>{
-      get allEstimatesInfo$() {
-        return of({});
-      },
-      get loaded$() {
-        return of({});
-      },
-      get isOnManageEstimate$() {
-        return of({});
-      },
+    estimateFacadeStub = MockService(HcuiEstimatesFacade, {
+      allEstimatesInfo$: of(),
+      loaded$: of(),
+      isOnManageEstimate$: of(),
       clearSelectedEstimate() {},
       selectEstimate(id: string) {},
-    };
+      isOnCopyEstimateTakeoff: signal(false),
+    });
 
     activatedRouteStub = <ActivatedRoute>{
       get paramMap() {
@@ -117,10 +114,8 @@ describe('EstimatesComponent', () => {
 
   describe('Constructor', () => {
     it('should display the estimates list view when user is authenticated', () => {
-      jest
-        .spyOn(estimateFacadeStub, 'allEstimatesInfo$', 'get')
-        .mockReturnValue(of([{ id: 'estimate-id' } as Estimate]));
-      jest.spyOn(estimateFacadeStub, 'loaded$', 'get').mockReturnValue(of(true));
+      estimateFacadeStub.allEstimatesInfo$ = of([{ id: 'estimate-id' } as Estimate]);
+      estimateFacadeStub.loaded$ = of(true);
 
       jest.spyOn(stateServiceStub, 'isAuthenticated$', 'get').mockReturnValue(hot('-a--', { a: true }));
 
@@ -137,7 +132,7 @@ describe('EstimatesComponent', () => {
     });
 
     it('should NOT display the estimates list view when user is not authenticated', () => {
-      jest.spyOn(estimateFacadeStub, 'allEstimatesInfo$', 'get').mockReturnValue(of([]));
+      estimateFacadeStub.allEstimatesInfo$ = of([]);
       jest.spyOn(stateServiceStub, 'isAuthenticated$', 'get').mockReturnValue(hot('-a--', { a: false }));
 
       const testfixture = TestBed.createComponent(EstimatesComponent);
@@ -168,8 +163,8 @@ describe('EstimatesComponent', () => {
         .spyOn(activatedRouteStub, 'url', 'get')
         .mockReturnValue(of([{ path: 'something' }, { path: 'create-estimate' }] as UrlSegment[]));
 
-      jest.spyOn(estimateFacadeStub, 'allEstimatesInfo$', 'get').mockReturnValue(of(estimates));
-      jest.spyOn(estimateFacadeStub, 'loaded$', 'get').mockReturnValue(of(true));
+      estimateFacadeStub.allEstimatesInfo$ = of(estimates);
+      estimateFacadeStub.loaded$ = of(true);
 
       jest.spyOn(estimateFacadeStub, 'selectEstimate');
 
@@ -197,8 +192,8 @@ describe('EstimatesComponent', () => {
         .spyOn(activatedRouteStub, 'url', 'get')
         .mockReturnValue(of([{ path: 'something' }, { path: 'create-estimate' }] as UrlSegment[]));
 
-      jest.spyOn(estimateFacadeStub, 'allEstimatesInfo$', 'get').mockReturnValue(of(estimates));
-      jest.spyOn(estimateFacadeStub, 'loaded$', 'get').mockReturnValue(of(true));
+      estimateFacadeStub.allEstimatesInfo$ = of(estimates);
+      estimateFacadeStub.loaded$ = of(true);
 
       jest.spyOn(estimateFacadeStub, 'selectEstimate');
 
@@ -287,7 +282,7 @@ describe('EstimatesComponent', () => {
 
     [true, false].forEach((isOnManageEstimate) => {
       it('should set isOnManageEstimate based on value from estimatesFacade', () => {
-        jest.spyOn(estimateFacadeStub, 'isOnManageEstimate$', 'get').mockReturnValue(of(isOnManageEstimate));
+        estimateFacadeStub.isOnManageEstimate$ = of(isOnManageEstimate);
 
         const fixture = TestBed.createComponent(EstimatesComponent);
         const component = fixture.componentInstance;
@@ -298,15 +293,19 @@ describe('EstimatesComponent', () => {
     });
   });
 
-  [true, false].forEach((isOnManageEstimate) => {
-    it('should check if component can be deactivated based on isOnManageEstimate', () => {
-      jest.spyOn(estimateFacadeStub, 'isOnManageEstimate$', 'get').mockReturnValue(of(isOnManageEstimate));
+  [
+    { isOnManageEstimate: true, isOnCopyEstimateTakeoff: true, result: false },
+    { isOnManageEstimate: false, isOnCopyEstimateTakeoff: false, result: true },
+  ].forEach((testData) => {
+    it('should check if component can be deactivated based on isOnManageEstimate and isOnCopyEstimateTakeoff', () => {
+      estimateFacadeStub.isOnManageEstimate$ = of(testData.isOnManageEstimate);
+      estimateFacadeStub.isOnCopyEstimateTakeoff = signal(testData.isOnCopyEstimateTakeoff);
 
       const fixture = TestBed.createComponent(EstimatesComponent);
       const component = fixture.componentInstance;
       fixture.detectChanges();
 
-      expect(component.canDeactivate()).toEqual(!isOnManageEstimate);
+      expect(component.canDeactivate()).toEqual(testData.result);
     });
   });
 });

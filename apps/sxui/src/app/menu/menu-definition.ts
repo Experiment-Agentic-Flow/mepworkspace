@@ -16,6 +16,7 @@ export class MenuDefinition {
       link: '/projects',
       icon: 'icon-project.svg',
       items: [],
+      dataProductId: 'projectsTab',
     };
   }
 
@@ -26,6 +27,7 @@ export class MenuDefinition {
       link: 'orders/myquotesandorders',
       icon: 'icon-shopping-cart.svg',
       items: [],
+      dataProductId: 'myQuotesAndOrdersTab',
     };
   }
 
@@ -36,6 +38,7 @@ export class MenuDefinition {
       link: 'myboms',
       icon: 'icon-boms.svg',
       items: [],
+      dataProductId: 'myBomsTab',
     };
   }
 
@@ -46,6 +49,7 @@ export class MenuDefinition {
       link: '/search',
       icon: 'icon-search.svg',
       items: [],
+      dataProductId: 'searchTab',
     };
   }
 
@@ -56,6 +60,7 @@ export class MenuDefinition {
       link: '/mydistributors',
       icon: 'truck_icon.svg',
       items: [],
+      dataProductId: 'myDistributorsTab',
     };
   }
 
@@ -66,6 +71,7 @@ export class MenuDefinition {
       link: '/managecontractors',
       icon: 'icon-contractor.svg',
       items: [],
+      dataProductId: 'contractorManagementTab',
     };
   }
 
@@ -76,6 +82,7 @@ export class MenuDefinition {
       link: '/jobAnalysis',
       icon: 'icon-job-analysis.svg',
       items: [],
+      dataProductId: 'jobAnalysisTab',
     };
   }
 
@@ -86,6 +93,7 @@ export class MenuDefinition {
       link: '/quotesAndOrders',
       icon: 'icon-quotes-and-orders.svg',
       items: [],
+      dataProductId: 'quotesAndOrdersTab',
     };
   }
 
@@ -96,6 +104,7 @@ export class MenuDefinition {
       link: '/priceFileProcessing',
       icon: 'icon-price-file-processing.svg',
       items: [],
+      dataProductId: 'priceFileProcessingTab',
     };
   }
 
@@ -106,6 +115,7 @@ export class MenuDefinition {
       link: '/settings',
       icon: 'icon-settings.svg',
       items: [],
+      dataProductId: 'settingsTab',
     };
   }
 }

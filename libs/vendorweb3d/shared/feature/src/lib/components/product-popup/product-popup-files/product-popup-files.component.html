@@ -97,7 +97,7 @@
             [position]="{
               my: 'center',
               at: 'bottom',
-              offset: '-6 10',
+              offset: '0 10',
             }"
             [hideOnOutsideClick]="false"
           >
@@ -114,7 +114,7 @@
         alignment="center"
         [width]="50"
       >
-        <div *dxTemplate="let mkc of 'download'">
+        <div *dxTemplate="let mkc of 'download'" class="download">
           <img
             id="download-file-icon-{{ mkc.data.id }}"
             class="action"
@@ -129,12 +129,16 @@
             [position]="{
               my: 'center',
               at: 'bottom',
-              offset: '-6 10',
+              offset: '0 10',
             }"
             [hideOnOutsideClick]="false"
           >
             <div *dxTemplate="let data = data of 'content'">Download</div>
           </dx-tooltip>
+          <mep-altcha-status
+            *ngIf="isAltchaStatusVisible && mkc.data.id === selectedFileId"
+            [altchaStatusConfig]="altchaStatusConfig"
+          ></mep-altcha-status>
         </div>
       </dxi-column>
     </dx-data-grid>

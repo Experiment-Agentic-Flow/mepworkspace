@@ -26,14 +26,14 @@ import { SubJobSelectorComponent } from './components/sub-job-selector/sub-job-s
 import { JobsComponent } from './containers/jobs/jobs.component';
 import { JobsResolverService } from './services/jobs-resolver.service';
 import { featureScopeFactory } from './transloco.scope';
-import { CanDeactivateGuard } from '@hcworkspace/shared/utilities/routing';
+import { canDeactivate } from '@hcworkspace/shared/utilities/routing';
 import { StatusCellTemplateComponent } from './containers/jobs/configuration/templates/status-cell-template/status-cell-template.component';
 
 export const jobsRoutes: Route[] = [
   {
     path: '',
     component: JobsComponent,
-    canDeactivate: [CanDeactivateGuard],
+    canDeactivate: [canDeactivate],
     children: [
       {
         path: 'subjobs',

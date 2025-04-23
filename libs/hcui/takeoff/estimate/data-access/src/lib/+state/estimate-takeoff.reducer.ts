@@ -1,7 +1,7 @@
 import { ContentItemSize } from '@hcworkspace/data-models/estimate-models';
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
-import { AuditTrailExpandedRowDetails } from '../models/audit-trail-assembly-details';
+import { AuditTrailExpandedRowDetails } from '../models/audit-trail-expanded-row-details';
 
 export const ESTIMATETAKEOFF_FEATURE_KEY = 'estimateTakeoff';
 
@@ -99,7 +99,7 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
-    case EstimateTakeoffActions.duplicateAssembly.type: {
+    case EstimateTakeoffActions.duplicateEstimateLineItems.type: {
       state = {
         ...state,
         isDuplicatedSuccessfully: false,
@@ -107,26 +107,7 @@ export function estimatesTakeoffReducer(
       };
       break;
     }
-    case EstimateTakeoffActions.duplicateAssemblySuccess.type: {
-      state = {
-        ...state,
-        selectedEstimateLineItem: undefined,
-        isDuplicatedSuccessfully: true,
-        isEstimateItemError: false,
-      };
-      break;
-    }
-    case EstimateTakeoffActions.duplicateEstimateLineItems.type:
-    case EstimateTakeoffActions.duplicateEstimateLineItem.type: {
-      state = {
-        ...state,
-        isDuplicatedSuccessfully: false,
-        isEstimateItemError: false,
-      };
-      break;
-    }
-    case EstimateTakeoffActions.duplicateEstimateLineItemsSuccess.type:
-    case EstimateTakeoffActions.duplicateEstimateLineItemSuccess.type: {
+    case EstimateTakeoffActions.duplicateEstimateLineItemsSuccess.type: {
       state = {
         ...state,
         selectedEstimateLineItem: undefined,
@@ -217,6 +198,7 @@ export function estimatesTakeoffReducer(
       lineItemDetails.lineItemId = action.rowId;
       lineItemDetails.lineItems = action.items;
       lineItemDetails.rowUpdated = false;
+      lineItemDetails.selectedWbsCategoryName = action.selectedWbsCategoryName;
       const index = auditTrailExpandedDetails.findIndex((item) => item.lineItemId === action.rowId);
       if (index === -1) {
         auditTrailExpandedDetails.push(lineItemDetails);

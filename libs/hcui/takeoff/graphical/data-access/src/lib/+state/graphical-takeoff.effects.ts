@@ -1,4 +1,5 @@
 import { Injectable, Signal } from '@angular/core';
+import { TakeoffOrchestratorCommands, TakeoffOrchestratorEvents } from '@hcworkspace/hcui/takeoff/orchestrator/api';
 import { AnnotationsFacade } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
@@ -67,7 +68,9 @@ export class GraphicalTakeoffEffects {
             this.toastService.success(
               this.translocoService.translate('graphicalTakeoffFeature.takeoff.updateTakeoffSuccess')
             );
-            return of(GraphicalTakeoffActions.updateAnnotationGroupSuccess());
+            return of(
+              GraphicalTakeoffActions.updateAnnotationGroupSuccess({ annotationGroup: action.annotationGroup })
+            );
           }),
           catchError((err) => {
             this.toastService.error(this.translocoService.translate('graphicalTakeoffFeature.takeoff.failedTakeoff'));
@@ -124,7 +127,9 @@ export class GraphicalTakeoffEffects {
             this.toastService.success(
               this.translocoService.translate('graphicalTakeoffFeature.takeoff.updateTakeoffSuccess')
             );
-            return of(GraphicalTakeoffActions.updateAnnotationGroupSuccess());
+            return of(
+              GraphicalTakeoffActions.updateAnnotationGroupSuccess({ annotationGroup: action.annotationGroup })
+            );
           }),
           catchError((err) => {
             this.toastService.error(this.translocoService.translate('graphicalTakeoffFeature.takeoff.failedTakeoff'));
@@ -173,6 +178,42 @@ export class GraphicalTakeoffEffects {
             length: action.annotationDetails.countedLength,
           });
         }
+      })
+    )
+  );
+
+  updateTakeoff$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(GraphicalTakeoffActions.updateTakeoff),
+      map((action) => {
+        return TakeoffOrchestratorCommands.updateTakeoff({
+          updateTakeoffInformation: action.updateTakeoffInformation,
+          actionType: action.actionType,
+        });
+      })
+    )
+  );
+
+  updateTakeoffSuccess$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorEvents.updateTakeoffSuccess),
+      map((action) => {
+        this.toastService.success(
+          this.translocoService.translate('graphicalTakeoffFeature.takeoff.updateTakeoffSuccess')
+        );
+        return GraphicalTakeoffActions.updateTakeoffSuccess({
+          annotationGroupSaveObjects: action.annotationGroupSaveObjects,
+        });
+      })
+    )
+  );
+
+  updateTakeoffFailed$ = createEffect(() =>
+    this.actions$.pipe(
+      ofType(TakeoffOrchestratorEvents.updateTakeoffFailed),
+      map(() => {
+        this.toastService.error(this.translocoService.translate('graphicalTakeoffFeature.takeoff.failedTakeoff'));
+        return GraphicalTakeoffActions.updateTakeoffFailed();
       })
     )
   );

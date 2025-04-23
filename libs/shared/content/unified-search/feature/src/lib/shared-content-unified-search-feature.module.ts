@@ -32,7 +32,7 @@ import { AngularSplitModule } from 'angular-split';
     SharedUserInterfaceMepSpinnerModule,
     AngularSplitModule,
   ],
-  exports: [ContentSearchComponent, ContentHostDirective],
+  exports: [ContentSearchComponent, ContentHostDirective, ],
   declarations: [
     ContentSearchComponent,
     SearchPanelComponent,

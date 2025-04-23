@@ -3,7 +3,7 @@ import { CUSTOM_ELEMENTS_SCHEMA, Component, OnDestroy, OnInit } from '@angular/c
 import { FormsModule } from '@angular/forms';
 import { MatSelectModule } from '@angular/material/select';
 import { MatToolbarModule } from '@angular/material/toolbar';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Params, Router } from '@angular/router';
 import { TranslocoDirective, TranslocoService, provideTranslocoScope } from '@ngneat/transloco';
 import { Subscription } from 'rxjs';
 import { SelectorFilterComponent } from '../../../../../../common/components/selector-filter/src/lib/selector-filter/selector-filter.component';
@@ -66,6 +66,8 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
 
   private regulation: Regulation;
 
+  private returnPathQueryParams: Params;
+
   constructor(private protectivedeviceFacade: ProtectivedeviceFacade, private router: Router, route: ActivatedRoute, private translocoService: TranslocoService,
     private navigationService: ProtectivedeviceSelectorNavigationService) {
     let lang = route.snapshot.queryParamMap.get('lang') ?? translocoService.getActiveLang();
@@ -73,13 +75,15 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
 
     this.regulation = DefaultRegulation;
     this.initializeRegulation(Number.parseInt(route.snapshot.queryParamMap.get(qpRegulation) ?? "-1"));
+
+    this.returnPathQueryParams = { ...route.snapshot.queryParams, [qpRegulation]: undefined };
+
     this.initialize();
 
     this.action = PdSelectorAction.Initialization;
     this.navigationService.action = NavigationServiceAction.Cancel;
     this.deviceUseCase = this.navigationService.deviceUseCase;
     this.navigationService.deviceUseCase = null;
-    
   }
 
   initializeRegulation(regInt: number) {
@@ -367,7 +371,7 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
     this.navigationService.isAutoRating = selectionDevice.rating === -1;
     this.navigationService.rating = selectionDevice.rating;
 
-    this.router.navigate([this.navigationService.deviceCallerPath]);
+    this.router.navigate([this.navigationService.deviceCallerPath], { queryParams: this.returnPathQueryParams });
   }
 
   isCancelButtonVisible(): boolean {
@@ -375,6 +379,6 @@ export class ProtectivedeviceSelectorComponent implements OnInit, OnDestroy {
   }
 
   cancel(): void {
-    this.router.navigate([this.navigationService.deviceCallerPath]);
+    this.router.navigate([this.navigationService.deviceCallerPath], { queryParams: this.returnPathQueryParams });
   }
 }

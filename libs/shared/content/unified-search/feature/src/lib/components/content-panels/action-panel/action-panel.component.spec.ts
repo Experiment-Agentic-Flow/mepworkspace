@@ -11,6 +11,9 @@ import { DxTemplateDirective, DxTooltipComponent } from 'devextreme-angular';
 import { MockComponent, MockDirective, MockService } from 'ng-mocks';
 import { EMPTY, of } from 'rxjs';
 import { ActionPanelComponent } from './action-panel.component';
+import { Component } from '@angular/core';
+import { fi } from 'date-fns/locale';
+import { ActionsOptions } from './action-panel.options';
 
 describe('ActionPanelComponent', () => {
   beforeEach(waitForAsync(() => {
@@ -81,6 +84,7 @@ describe('ActionPanelComponent', () => {
           tooltipDisabledText: '',
         },
         createNewItem: { isVisible: false },
+        resultsFilterIcon: { isVisible: true },
       };
 
       fixture.detectChanges();
@@ -101,6 +105,7 @@ describe('ActionPanelComponent', () => {
           tooltipDisabledText: '',
         },
         createNewItem: { isVisible: false },
+        resultsFilterIcon: { isVisible: true },
       };
 
       fixture.detectChanges();
@@ -136,6 +141,7 @@ describe('ActionPanelComponent', () => {
           tooltipDisabledText: '',
         },
         createNewItem: { isVisible: false },
+        resultsFilterIcon: { isVisible: true },
       };
 
       fixture.detectChanges();
@@ -159,6 +165,7 @@ describe('ActionPanelComponent', () => {
           tooltipDisabledText: '',
         },
         createNewItem: { isVisible: false },
+        resultsFilterIcon: { isVisible: true },
       };
       fixture.detectChanges();
 
@@ -181,6 +188,7 @@ describe('ActionPanelComponent', () => {
           tooltipDisabledText: '',
         },
         createNewItem: { isVisible: false },
+        resultsFilterIcon: { isVisible: true },
       };
 
       fixture.detectChanges();
@@ -208,6 +216,7 @@ describe('ActionPanelComponent', () => {
           tooltipDisabledText: '',
         },
         createNewItem: { isVisible: true },
+        resultsFilterIcon: { isVisible: true },
       };
 
       fixture.detectChanges();
@@ -228,6 +237,7 @@ describe('ActionPanelComponent', () => {
           tooltipDisabledText: '',
         },
         createNewItem: { isVisible: false },
+        resultsFilterIcon: { isVisible: true },
       };
 
       fixture.detectChanges();
@@ -249,6 +259,7 @@ describe('ActionPanelComponent', () => {
           tooltipDisabledText: '',
         },
         createNewItem: { isVisible: true },
+        resultsFilterIcon: { isVisible: true },
       };
 
       fixture.detectChanges();
@@ -314,6 +325,22 @@ describe('ActionPanelComponent', () => {
 
       const filterIcon = fixture.debugElement.query(By.css('#filterSearch'));
       expect(filterIcon).not.toBeNull();
+    });
+
+    it('should not show the result filter icon when resultsFilterIcon.isVisible is set to false', () => {
+      const searchFacade = TestBed.inject(SearchFacade);
+      searchFacade.searchResults$ = of([{ id: '1' }]);
+      const searchProviderFacade = TestBed.inject(SearchProviderFacade);
+      searchProviderFacade.selectedSearchProvider$ = <any>of({ searchAdapter: { resultsFilteringSupported: true } });
+
+      const configuredOptions = new ActionsOptions();
+      configuredOptions.resultsFilterIcon.isVisible = false;
+      const fixture = TestBed.createComponent(ActionPanelComponent);
+      fixture.componentInstance.options = configuredOptions;
+      fixture.detectChanges();
+
+      const filterIcon = fixture.debugElement.query(By.css('#filterSearch'));
+      expect(filterIcon).toBeNull();
     });
 
     it('should highlight result filter icon if result filters are applied', () => {

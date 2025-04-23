@@ -4,11 +4,15 @@ import { provideMockStore } from '@ngrx/store/testing';
 import { MockService } from 'ng-mocks';
 import { DistributionBoardFacade } from '../../../../../data-access/src/lib/+state/distributionboard.facade';
 import { DistributionboardNoofwaysComponent } from './distributionboard-noofways.component';
+import { ProtectivedeviceFacade } from 'libs/electricaldomain/protectivedevice/data-access/src/lib/+state/protectivedevice.facade';
 
 describe('DistributionboardNoofwaysComponent', () => {
   let component: DistributionboardNoofwaysComponent;
   let fixture: ComponentFixture<DistributionboardNoofwaysComponent>;
-  const dbFacadeStub = MockService(DistributionBoardFacade);
+  const dbFacadeStub = MockService(DistributionBoardFacade, {
+    updateDetailsValidationErrors: jasmine.createSpy('updateDetailsValidationErrors')
+  });
+  const pdFacadeStub = MockService(ProtectivedeviceFacade);
   
   beforeEach(async () => {
     await TestBed.configureTestingModule({
@@ -24,6 +28,7 @@ describe('DistributionboardNoofwaysComponent', () => {
       ],      
       providers: [
         {provide: DistributionBoardFacade, useFactory: () => dbFacadeStub},
+        {provide: ProtectivedeviceFacade, useFactory: () => pdFacadeStub},
          provideMockStore()
       ]
     }).compileComponents();
@@ -109,26 +114,6 @@ describe('DistributionboardNoofwaysComponent', () => {
     var spy = spyOn(dbFacadeStub, 'updateNoOfWays');
     component.onNoOfWaysEditComplete(noOfWays, noOfWaysOptions);
     expect(spy).not.toHaveBeenCalled();
-  });
-
-  it('should apply button status be called', ()=>{
-    let noOfWays = 5;
-    let noOfWaysOptions = {
-      available: true,
-      notAvailableReason: '',
-      minValue: 8,
-      maxValue: 100,
-      minValueInclusive: true,
-      maxValueInclusive: true,
-      decimalPlaces: 0,
-      selectAlternativeStep: 1,
-      preferredAlternativeValue: 8,
-      additionalInfo: ""
-    };
-
-    var spy = spyOn(dbFacadeStub, 'updateApplyEnable');
-    component.onNoOfWaysEditComplete(noOfWays, noOfWaysOptions);
-    expect(spy).toHaveBeenCalled();
   });
 
   it('should return no of ways error message', ()=>{

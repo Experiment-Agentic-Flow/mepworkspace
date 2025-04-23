@@ -8,18 +8,18 @@ import { MockComponent, MockService } from 'ng-mocks';
 import { SwitchRateComponent } from '../switch-rate/switch-rate.component';
 import { CloseoutFacade } from '@hcworkspace/hcui/closeout/data-access';
 import { LaborPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
-import { of } from 'rxjs';
+import { EMPTY, of } from 'rxjs';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
 import { By } from '@angular/platform-browser';
-import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api'
 
 describe('BlendedrateComponent', () => {
   let component: BlendedrateComponent;
   let fixture: ComponentFixture<BlendedrateComponent>;
   let closeoutFacadeStub: CloseoutFacade;
-  let closeoutStateService: CloseoutStateService;
+  let featureFlagsApi: FeatureFlagsApi;
 
   const dummyPayload: LaborPayloadModel = {
     id: 'a',
@@ -49,14 +49,14 @@ describe('BlendedrateComponent', () => {
     closeoutFacadeStub = MockService(CloseoutFacade);
     closeoutFacadeStub.labor$ = of(dummyPayload);
 
-    closeoutStateService = MockService(CloseoutStateService);
-    closeoutStateService.featureFlagData$ = of(featureToggleData);
+    featureFlagsApi = MockService(FeatureFlagsApi);
+    featureFlagsApi.isUkLicenseFlag$ = EMPTY;
 
     TestBed.configureTestingModule({
       declarations: [BlendedrateComponent, MockComponent(SwitchRateComponent)],
       providers: [
         { provide: CloseoutFacade, useValue: closeoutFacadeStub },
-        { provide: CloseoutStateService, useValue: closeoutStateService },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
       ],
       imports: [
         DevextremeTestDoublesModule,
@@ -106,7 +106,7 @@ describe('BlendedrateComponent', () => {
   describe('Columns', () => {
     describe('Defaults', () => {
       it('should show "Burden" column', () => {
-        closeoutStateService.featureFlagData$ = of(<FeatureToggleData>{ TruEst_UKLicense: false });
+        featureFlagsApi.isUkLicenseFlag$ = of(false)
 
         initComponent();
 
@@ -119,7 +119,7 @@ describe('BlendedrateComponent', () => {
       });
 
       it('should show "Fringe" column', () => {
-        closeoutStateService.featureFlagData$ = of(<FeatureToggleData>{ TruEst_UKLicense: false });
+        featureFlagsApi.isUkLicenseFlag$ = of(false)
 
         initComponent();
 
@@ -132,7 +132,7 @@ describe('BlendedrateComponent', () => {
       });
 
       it('should show "Total" column', () => {
-        closeoutStateService.featureFlagData$ = of(<FeatureToggleData>{ TruEst_UKLicense: false });
+        featureFlagsApi.isUkLicenseFlag$ = of(false)
 
         initComponent();
 
@@ -145,7 +145,7 @@ describe('BlendedrateComponent', () => {
       });
 
       it('should align the cost column based on data type', () => {
-        closeoutStateService.featureFlagData$ = of(<FeatureToggleData>{ TruEst_UKLicense: false });
+        featureFlagsApi.isUkLicenseFlag$ = of(false)
 
         initComponent();
 
@@ -160,7 +160,7 @@ describe('BlendedrateComponent', () => {
 
     describe('UK License', () => {
       it('should hide "Burden" column', () => {
-        closeoutStateService.featureFlagData$ = of(<FeatureToggleData>{ TruEst_UKLicense: true });
+        featureFlagsApi.isUkLicenseFlag$ = of(true);
 
         initComponent();
 
@@ -173,7 +173,7 @@ describe('BlendedrateComponent', () => {
       });
 
       it('should hide "Fringe" column', () => {
-        closeoutStateService.featureFlagData$ = of(<FeatureToggleData>{ TruEst_UKLicense: true });
+        featureFlagsApi.isUkLicenseFlag$ = of(true);
 
         initComponent();
 
@@ -186,7 +186,7 @@ describe('BlendedrateComponent', () => {
       });
 
       it('should hide "Total" column', () => {
-        closeoutStateService.featureFlagData$ = of(<FeatureToggleData>{ TruEst_UKLicense: true });
+        featureFlagsApi.isUkLicenseFlag$ = of(true);
 
         initComponent();
 
@@ -199,7 +199,7 @@ describe('BlendedrateComponent', () => {
       });
 
       it('should align the cost column to the left', () => {
-        closeoutStateService.featureFlagData$ = of(<FeatureToggleData>{ TruEst_UKLicense: true });
+        featureFlagsApi.isUkLicenseFlag$ = of(true);
 
         initComponent();
 

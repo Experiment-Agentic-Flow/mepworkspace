@@ -29,8 +29,7 @@ describe('ConnectApplicationsGuard', () => {
   };
 
   const mockEnvironmentService = {
-    isNotProduction: jest.fn(),
-    isQA: jest.fn(),
+    isNotProduction: jest.fn()
   };
 
   beforeEach(() => {
@@ -62,7 +61,6 @@ describe('ConnectApplicationsGuard', () => {
     const validAuthMarbles = hot('a', { a: true });
     const expected$ = hot('d', { d: true });
     jest.spyOn(environmentsService, 'isNotProduction').mockReturnValue(true);
-    jest.spyOn(environmentsService, 'isQA').mockReturnValue(false);
     jest.spyOn(mepAuthenticateFacade, 'validAuthentication$', 'get').mockReturnValue(validAuthMarbles);
     const authenticatedLoginSpy = jest.spyOn(mepAuthenticateFacade, 'authenticatedLogin');
 

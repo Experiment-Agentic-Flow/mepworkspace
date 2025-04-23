@@ -1,0 +1,381 @@
+import { signal } from '@angular/core';
+import { TestBed } from '@angular/core/testing';
+import { AnnotationLayersApi } from '@hcworkspace/shared/estimating/annotation-layers/api';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
+import { annotationDetailsCanvasPanelId } from '@hcworkspace/shared/estimating/annotations/model';
+import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
+import { AutocountContext, AutocountContextType } from '@hcworkspace/shared/estimating/autocount/model';
+import { DrawingCompareApi } from '@hcworkspace/shared/estimating/drawing-compare/api';
+import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { DrawingsApi } from '@hcworkspace/shared/estimating/drawings/api';
+import { SharedGraphicalTakeoffFacade } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
+import { RightCanvasPanelData } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
+import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
+import { TranslocoService } from '@ngneat/transloco';
+import { MockService } from 'ng-mocks';
+import { BehaviorSubject, EMPTY, firstValueFrom, of } from 'rxjs';
+import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config';
+import { WorkflowToolbarButtonsConfig } from './workflow-toolbar-buttons.config';
+
+describe('WorkflowToolbarButtonsConfig', () => {
+  let annotationLayersApi: AnnotationLayersApi;
+  let annotationsApi: AnnotationsApi;
+  let autocountApi: AutocountApi;
+  let drawingCompareApi: DrawingCompareApi;
+  let drawingsApi: DrawingsApi;
+  let sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade;
+  let translocoService: TranslocoService;
+
+  beforeEach(() => {
+    annotationLayersApi = MockService(AnnotationLayersApi, {
+      toggleManageLayers: jest.fn(),
+    });
+
+    annotationsApi = MockService(AnnotationsApi, {
+      get annotationGroups$() {
+        return of([]);
+      },
+      toggleAnnotationDetailsPanel: jest.fn(),
+    });
+
+    autocountApi = MockService(AutocountApi, {
+      toggleListingResults: jest.fn(),
+      get activeContext$() {
+        return of({
+          type: AutocountContextType.None,
+        } as AutocountContext);
+      },
+    });
+
+    drawingCompareApi = MockService(DrawingCompareApi, {
+      drawingCompareMode$: EMPTY,
+      get drawingCompareMode() {
+        return signal(false);
+      },
+      setDrawingCompareMode: jest.fn(),
+    });
+
+    drawingsApi = MockService(DrawingsApi, {
+      renameContext$: of(undefined),
+      activeDrawingScale$: of(undefined),
+    });
+
+    sharedGraphicalTakeoffFacade = MockService(SharedGraphicalTakeoffFacade, {
+      isDigitalDrawingLoaded$: of(false),
+      rightCanvasPanelData: signal(undefined),
+    });
+    spyOnAllFunctions(sharedGraphicalTakeoffFacade);
+
+    translocoService = MockService(TranslocoService);
+    jest.spyOn(translocoService, 'translate').mockImplementation((key: string) => key as any);
+
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: AnnotationLayersApi, useValue: annotationLayersApi },
+        { provide: AnnotationsApi, useValue: annotationsApi },
+        { provide: AutocountApi, useValue: autocountApi },
+        { provide: DrawingCompareApi, useValue: drawingCompareApi },
+        { provide: DrawingsApi, useValue: drawingsApi },
+        { provide: SharedGraphicalTakeoffFacade, useValue: sharedGraphicalTakeoffFacade },
+        { provide: ToolbarButtonsConfig, useValue: config },
+        { provide: TranslocoService, useValue: translocoService },
+      ],
+    });
+  });
+
+  function config() {
+    return TestBed.inject(WorkflowToolbarButtonsConfig);
+  }
+
+  describe('annotationDetails', () => {
+    it('should toggle annotation details panel when clicked', () => {
+      config().annotationDetails.onClick();
+
+      expect(annotationsApi.toggleAnnotationDetailsPanel).toHaveBeenCalled();
+    });
+
+    [
+      {
+        rightCanvasPanelData: { id: annotationDetailsCanvasPanelId },
+        isActive: true,
+        description1: 'be active',
+        description2: 'enabled',
+      },
+      {
+        rightCanvasPanelData: { id: 'autoCount' },
+        isActive: false,
+        description1: 'not be active',
+        description2: 'disabled',
+      },
+    ].forEach((data) => {
+      it(`should ${data.description1} when annotation details panel is ${data.description2}`, async () => {
+        jest
+          .spyOn(sharedGraphicalTakeoffFacade, 'rightCanvasPanelData')
+          .mockImplementation(signal(data.rightCanvasPanelData as RightCanvasPanelData));
+
+        expect(await firstValueFrom(config().annotationDetails.isActive$)).toBe(data.isActive);
+      });
+    });
+
+    it('should be disabled when isDigitalDrawingLoaded is false', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({
+          type: AutocountContextType.None,
+        })
+      );
+
+      expect(await firstValueFrom(config().annotationDetails.isDisabled$)).toBeTrue();
+    });
+
+    it('should be disabled when activeDrawingScale is not set', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+      drawingsApi.activeDrawingScale$ = of(undefined);
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({
+          type: AutocountContextType.None,
+        })
+      );
+
+      expect(await firstValueFrom(config().annotationDetails.isDisabled$)).toBeTrue();
+    });
+
+    it('should be disabled when autocountContext is ReviewingOnDrawing', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({
+          type: AutocountContextType.ReviewingOnDrawing,
+        })
+      );
+
+      expect(await firstValueFrom(config().annotationDetails.isDisabled$)).toBeTrue();
+    });
+
+    it('should be disabled when autocountContext is AddingMissedSymbols', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({
+          type: AutocountContextType.AddingMissedSymbols,
+        } as AutocountContext)
+      );
+
+      expect(await firstValueFrom(config().annotationDetails.isDisabled$)).toBeTrue();
+    });
+
+    it('should be enabled when isDigitalDrawingLoaded is true, activeDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({
+          type: AutocountContextType.None,
+        })
+      );
+
+      expect(await firstValueFrom(config().annotationDetails.isDisabled$)).toBeFalse();
+    });
+
+    it('should have the correct tooltip', async () => {
+      expect(await firstValueFrom(config().annotationDetails.tooltipText$)).toBe(
+        'sharedAnnotations.sidebar.annotationDetails'
+      );
+    });
+
+    it('should have correct icon', async () => {
+      expect(await firstValueFrom(config().annotationDetails.icon$)).toEqual({
+        svgSrc: '/assets/estimation/images/annotation-details.svg',
+      });
+    });
+
+    it('should have correct dataTestId', () => {
+      expect(config().annotationDetails.dataTestId).toBe('annotationDetails');
+    });
+  });
+
+  describe('drawingCompare', () => {
+    [{ enabled: true }, { enabled: false }].forEach((drawingCompareMode) => {
+      it('should toggle drawingCompare mode when clicked', () => {
+        jest.spyOn(drawingCompareApi, 'drawingCompareMode').mockImplementation(signal(drawingCompareMode.enabled));
+
+        config().drawingCompare.onClick();
+
+        expect(drawingCompareApi.setDrawingCompareMode).toHaveBeenCalledWith(!drawingCompareMode.enabled);
+      });
+    });
+
+    [
+      { enabled: true, description1: 'be active', description2: 'enabled' },
+      { enabled: false, description1: 'not be active', description2: 'disabled' },
+    ].forEach((drawingCompareMode) => {
+      it(`should ${drawingCompareMode.description1} when drawing compare mode is ${drawingCompareMode.description2}`, async () => {
+        drawingCompareApi.drawingCompareMode$ = of(drawingCompareMode.enabled);
+
+        expect(await firstValueFrom(config().drawingCompare.isActive$)).toBe(drawingCompareMode.enabled);
+      });
+    });
+
+    it('should be disabled when isDigitalDrawingLoaded is false', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      sharedGraphicalTakeoffFacade.takeoffEditingDisabled$ = of(false);
+
+      expect(await firstValueFrom(config().drawingCompare.isDisabled$)).toBeTrue();
+    });
+
+    it('should be disabled when activeDrawingScale is not set', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      sharedGraphicalTakeoffFacade.takeoffEditingDisabled$ = of(false);
+      drawingsApi.activeDrawingScale$ = of(undefined);
+
+      expect(await firstValueFrom(config().drawingCompare.isDisabled$)).toBeTrue();
+    });
+
+    it('should be disabled when autocountContext is ReviewingOnDrawing', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      sharedGraphicalTakeoffFacade.takeoffEditingDisabled$ = of(false);
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({
+          type: AutocountContextType.ReviewingOnDrawing,
+        })
+      );
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+
+      expect(await firstValueFrom(config().drawingCompare.isDisabled$)).toBeTrue();
+    });
+
+    it('should be disabled when autocountContext is AddingMissedSymbols', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      sharedGraphicalTakeoffFacade.takeoffEditingDisabled$ = of(false);
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({
+          type: AutocountContextType.AddingMissedSymbols,
+        } as AutocountContext)
+      );
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+
+      expect(await firstValueFrom(config().drawingCompare.isDisabled$)).toBeTrue();
+    });
+
+    it('should be disabled when isDigitalDrawingLoaded is true and activeDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols and takeoffEditingDisabled is true', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+      sharedGraphicalTakeoffFacade.takeoffEditingDisabled$ = of(true);
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+
+      expect(await firstValueFrom(config().drawingCompare.isDisabled$)).toBeTrue();
+    });
+
+    it('should be enabled when isDigitalDrawingLoaded is true and activeDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+      sharedGraphicalTakeoffFacade.takeoffEditingDisabled$ = of(false);
+
+      expect(await firstValueFrom(config().drawingCompare.isDisabled$)).toBeFalse();
+    });
+
+    it('should have the correct tooltip', async () => {
+      expect(await firstValueFrom(config().drawingCompare.tooltipText$)).toBe('canvas.drawingCompare');
+    });
+
+    it('should have correct icon', async () => {
+      expect(await firstValueFrom(config().drawingCompare.icon$)).toEqual({
+        svgSrc: '/assets/estimation/images/drawing_compare.svg',
+      });
+    });
+
+    it('should have correct dataTestId', () => {
+      expect(config().drawingCompare.dataTestId).toBe('canvasDrawingCompare');
+    });
+  });
+
+  describe('renameCurrentDrawing', () => {
+    it(`should be enabled when rename context mode is not none`, async () => {
+      drawingsApi.renameContext$ = of('auto');
+
+      expect(await firstValueFrom(config().renameCurrentDrawing.isActive$)).toBe(true);
+    });
+    it('should call renameCurrentDrawing when clicked', () => {
+      config().renameCurrentDrawing.onClick();
+
+      expect(sharedGraphicalTakeoffFacade.renameCurrentDrawing).toHaveBeenCalled();
+    });
+
+    it('should be disabled when isDigitalDrawingLoaded is false', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+
+      expect(await firstValueFrom(config().renameCurrentDrawing.isDisabled$)).toBeTrue();
+    });
+
+    it('should be disabled when activeDrawingScale is not set', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      drawingsApi.activeDrawingScale$ = of(undefined);
+
+      expect(await firstValueFrom(config().renameCurrentDrawing.isDisabled$)).toBeTrue();
+    });
+
+    it('should be disabled when autocountContext is ReviewingOnDrawing', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({
+          type: AutocountContextType.ReviewingOnDrawing,
+        })
+      );
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+
+      expect(await firstValueFrom(config().renameCurrentDrawing.isDisabled$)).toBeTrue();
+    });
+
+    it('should be disabled when autocountContext is AddingMissedSymbols', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(false);
+      jest.spyOn(autocountApi, 'activeContext$', 'get').mockReturnValue(
+        of({
+          type: AutocountContextType.AddingMissedSymbols,
+        } as AutocountContext)
+      );
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+
+      expect(await firstValueFrom(config().renameCurrentDrawing.isDisabled$)).toBeTrue();
+    });
+
+    it('should be enabled when isDigitalDrawingLoaded is true and activeDrawingScale is set and autocount context is different from ReviewingOnDrawing and AddingMissedSymbols', async () => {
+      sharedGraphicalTakeoffFacade.isDigitalDrawingLoaded$ = of(true);
+      drawingsApi.activeDrawingScale$ = of({ id: 'scaleId' } as Scale);
+
+      expect(await firstValueFrom(config().renameCurrentDrawing.isDisabled$)).toBeFalse();
+    });
+
+    it('should have the correct tooltip', async () => {
+      expect(await firstValueFrom(config().renameCurrentDrawing.tooltipText$)).toBe('canvas.renameDrawing');
+    });
+
+    it('should have correct icon', async () => {
+      expect(await firstValueFrom(config().renameCurrentDrawing.icon$)).toEqual({
+        svgSrc: '/assets/estimation/images/rename-drawing.svg',
+      });
+    });
+
+    it('should have correct dataTestId', () => {
+      expect(config().renameCurrentDrawing.dataTestId).toBe('canvasRenameCurrentDrawing');
+    });
+  });
+
+  describe('manageLayers', () => {
+    it('should toggle manage layers on click', () => {
+      const { manageLayers } = config();
+      manageLayers.onClick();
+      expect(annotationLayersApi.toggleManageLayers).toHaveBeenCalled();
+    });
+
+    it('should be active when manage layers is visible', async () => {
+      const isManageLayersVisible$ = new BehaviorSubject(true);
+      annotationLayersApi.isManageLayersVisible$ = isManageLayersVisible$;
+
+      const { manageLayers } = config();
+      expect(await firstValueFrom(manageLayers.isActive$)).toBe(true);
+
+      isManageLayersVisible$.next(false);
+
+      expect(await firstValueFrom(manageLayers.isActive$)).toBe(false);
+    });
+  });
+});

@@ -17,12 +17,10 @@ export const environment = {
   consumerKey: '73598169-891b-4e69-96f8-db4562543abb',
   productId: '0c86d31b-6538-431b-9593-cf572b555f8d',
   logoutUrl: 'https://stage.id.trimblecloud.com/oauth/logout',
-  takeoffURI: 'https://dev-services.trimbleplatform.ninja/takeoffs/v2/takeoff', // 'https://localhost:49792/takeoffs/v2/takeoff',
-  batchTakeoffURI: 'https://dev-services.trimbleplatform.ninja/takeoffs/v2/batchtakeoff', // 'http://localhost:49792/takeoffs/v2/batchtakeoff',
   featureFlagURI: 'https://dev-services.trimbleplatform.ninja/featureflags',
   projectURI: 'https://dev-services.trimbleplatform.ninja/projects', // 'https://localhost:2016/projects'
   costLibraryURI: 'https://dev-services.trimbleplatform.ninja/costlibraries', // 'https://localhost:38035/costlibraries'
-  laborEquipDatabasesURI: 'https://dev-services.trimbleplatform.ninja/ratestable', // 'https://localhost:30402/ratestable',
+  laborEquipDatabasesURI: 'https://dev-services.mepdevelopment.net/ratestable', // 'https://localhost:30402/ratestable',
   unitURI: 'https://dev-services.trimbleplatform.ninja/units', // 'https://localhost:49991/units',
   wbsURI: 'https://dev-services.mepdevelopment.net/workbreakdowns', // wbsURI: 'https://localhost:60888/workbreakdowns',
   formulaEngineURI: 'https://dev-services.trimbleplatform.ninja/formulas', // 'https://localhost:56517/formulas',
@@ -46,23 +44,15 @@ export const environment = {
   // To enable logrocket, uncomment the below line
   // logRocketProjectId: 'nrtgow/estimationconstructdev',
   useWijmo: true,
-  wijmoLIC:
-    'dev-ecui.trimbleplatform.ninja|stg-ecui.trimbleplatform.ninja,273519269422978#B0VYLZzL6Q7TxkDNsRHO9MWWPpGVnFTbTVVYmJUM7RESClmVFFjVzgleBx6aYR5KBJ7dldkbJNGSapVaUBXRNJHU8InVxRUQ6dXeidzLxJ7LTpVYvQTboBDTYV4KJVHTmFVdzAVT9JlQWJmdtdkR7EXaB54ShR7L0pXOzEkT82UdrIVSsh6ZGt6NMZGc9FnWNBTMxZzdwoEMC96cRB7Rrl5VzJ7MapVYWpXWv44NLdkZXVnbPlncBNzVa94MSNEZvwkesJka996MkRFUmBzSV5kcTJ5YhFHWn9WdQFXOUZDcq3iNCdUZSdnMFB5NrpnUxFjNvkTMHJnSxN6NvFlcRt4VLJGdyhEdydTMzFUQiojITJCLiYDN7QTR4U4NiojIIJCL8cjM8cTM4IzN0IicfJye35XX3JyMDBjQiojIDJCLiUmcvNEIv5mapdlI0IiTis7W0ICZyBlIsISN5kzM5ADI9AjNwIjMwIjI0ICdyNkIsISYq9Wau9Sby3mZ4FGbwVGbi5WayRnLpV7Yl5yZ4NHLhpmbp9mLtJ7bmRXYsBXZsJWbpJHdukWdjVWL6VGZiojIz5GRiwiIuMmbJBCLlxmYtlmcUJiOiEmTDJCLigzN9IjM4kjNykTM5MzNyIiOiQWSiwSfdtlOicGbmJCLiEjdyIDMyIiOiIXZ6JCLlNHbhZmOiI7ckJye0ICbuFkI1pjIEJCLi4TPRFHcHxUcVdlMxcVZFNHTylEax9mQ4VXZnhDewtkeLp7UY3iWHZmdGBlQVJ6KTJHZl96LPtWRrcjUahDarJzcUN6SpRVd44XNwA',
   showAptrinsic: true,
   setIdleTimeoutMinutes: 240,
   licenseFeatures: [<Feature>{ coreFeature: 'FEA-SUB-EST-GC-BASE', licenseType: LicenseType.EmsNamed }],
   applicationHome: 'estimates',
   regionLocales: { US: 'en-US', CH: 'nl' },
   termsCommonTag: 'MEP-COMMON',
+  mantaEmailServiceURI: 'https://dev-services.trimbleplatform.ninja/emails',
   features: {
-    addersElevation: false,
     settings: true,
-    layerTemplates: false,
-    automateTakeoffTool: false,
-    areaTool: true,
-    mergeSplit: false,
-    multiPageRuns: true,
-    debugTools: false,
     craftTableAssemblyTakeoff: false,
     showBreadcrumbs: false,
     useLicenseV4: LicenseV4Using.Always,

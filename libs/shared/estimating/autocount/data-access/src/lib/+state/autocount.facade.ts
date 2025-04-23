@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import {
   Count,
   Match,
@@ -31,7 +31,8 @@ export class AutocountFacade {
   activeContext$ = this.store.select(AutocountSelectors.getActiveContext);
   activeContext = toSignal(this.activeContext$);
 
-  activeDrawingSearches$ = this.store.select(AutocountSelectors.getActiveDrawingSearches);
+  activeDrawingSearches = this.store.selectSignal(AutocountSelectors.getActiveDrawingSearches);
+  activeDrawingSearches$ = toObservable(this.activeDrawingSearches);
   activeDrawingUrl$ = this.store.select(AutocountSelectors.getActiveDrawingUrl);
   areAllUncountedMatchesSelected$ = this.store.select(AutocountSelectors.areAllUncountedMatchesSelected);
   activeContextRequiresCanvas$ = this.store.select(AutocountSelectors.getActiveContextRequiresCanvas);
@@ -209,5 +210,13 @@ export class AutocountFacade {
 
   runAIForSelectedDrawings(estimateId: string, drawingsUrl: string[], categories: string[]) {
     this.store.dispatch(AutocountActions.runAIForSelectedDrawings({ estimateId, drawingsUrl, categories }));
+  }
+
+  defineAISymbolRequest(area: PatternSearchArea) {
+    this.store.dispatch(AutocountActions.defineAISymbolRequest(area));
+  }
+
+  drawAISymbolRequest() {
+    this.store.dispatch(AutocountActions.drawAISymbolRequest());
   }
 }

@@ -6,17 +6,6 @@ import {
   DistributorPricingFacade,
   DistributorPricingService,
 } from '@hcworkspace/shared/content/distributor/pricing/data-access';
-import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
-import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
-import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
-import { MockComponent, MockModule, MockService } from 'ng-mocks';
-import { of, EMPTY, Subject, ReplaySubject } from 'rxjs';
-import { StateService } from '../../application-services/state.service';
-import { PricingStatusComponent } from '../pricing-status/pricing-status.component';
-import { PricingResultsComponent } from './pricing-results.component';
-import { DxTooltipModule } from 'devextreme-angular';
-import { defaultCustomButtonToolbarItem, MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
-import { PricingResultsGridColumnDefinition } from './configuration/pricing-results-grid-column-definition';
 import {
   AcceptDistributorPriceRequest,
   SelectedPriceItemsCountDetails,
@@ -26,6 +15,17 @@ import {
   MEPDialogOptions,
   MepDialogService,
 } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { MEPGridComponent } from '@hcworkspace/shared/user-interface/mep-grid';
+import { defaultCustomButtonToolbarItem, MepToolbarComponent } from '@hcworkspace/shared/user-interface/mep-toolbar';
+import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { provideTranslocoLocale, TranslocoLocaleModule } from '@ngneat/transloco-locale';
+import { DxTooltipComponent } from 'devextreme-angular';
+import { MockComponent, MockService } from 'ng-mocks';
+import { EMPTY, of, ReplaySubject, Subject } from 'rxjs';
+import { StateService } from '../../application-services/state.service';
+import { PricingStatusComponent } from '../pricing-status/pricing-status.component';
+import { PricingResultsGridColumnDefinition } from './configuration/pricing-results-grid-column-definition';
+import { PricingResultsComponent } from './pricing-results.component';
 
 class StubComponent {}
 
@@ -149,13 +149,13 @@ describe('PriceResultsComponent', () => {
         }),
         TranslocoLocaleModule,
         RouterTestingModule.withRoutes(routes),
-        MockModule(DxTooltipModule),
       ],
       declarations: [
         PricingResultsComponent,
         MockComponent(MEPGridComponent),
         MockComponent(PricingStatusComponent),
         MockComponent(MepToolbarComponent),
+        MockComponent(DxTooltipComponent),
       ],
       providers: [
         { provide: DistributorPricingFacade, useFactory: () => distributorPricingFacadeStub },

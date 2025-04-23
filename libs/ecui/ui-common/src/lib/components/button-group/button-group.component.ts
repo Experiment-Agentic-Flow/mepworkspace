@@ -1,7 +1,6 @@
 import { Component } from "@angular/core";
 
 @Component({
-  // tslint:disable-next-line: component-selector
     selector: "button-group",
     templateUrl: "./button-group.component.html",
     styleUrls: [

@@ -10,6 +10,7 @@ import { SharedLegacyUtilsCommonModule } from '@hcworkspace/shared/legacy/utils-
 import { SharedPlatformProjectsFeatureModule } from '@hcworkspace/shared/platform/projects/feature';
 import { SharedUserInterfaceMepDialogModule } from '@hcworkspace/shared/user-interface/mep-dialog';
 import { SharedUserInterfaceMepGridModule } from '@hcworkspace/shared/user-interface/mep-grid';
+import { SharedUserInterfaceMepSnackbarModule } from '@hcworkspace/shared/user-interface/mep-snackbar';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
 import { SharedUserInterfaceMepToolbarModule } from '@hcworkspace/shared/user-interface/mep-toolbar';
 import { NgSelectModule } from '@ng-select/ng-select';
@@ -29,16 +30,15 @@ import {
   DxValidationSummaryModule,
 } from 'devextreme-angular';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
+import { HcuiAllEstimateGridComponent } from './components/all-estimate-grid/all-estimate-grid.component';
 import { HcuiEstimateGridComponent } from './components/estimate-grid/estimate-grid.component';
 import { ManageEstimateComponent } from './components/manage-estimate/manage-estimate.component';
-import { EstimatesComponent } from './containers/estimates/estimates.component';
-import { EstimatesProjectGuard } from './services/estimates-project.guard';
-import { UserResolverService } from './services/user-resolver.service';
-import { featureScopeFactory } from './transloco.scope';
 import { SelectEstimateComponent } from './components/select-estimate/select-estimate.component';
 import { AllEstimatesComponent } from './containers/all-estimates/all-estimates.component';
-import { HcuiAllEstimateGridComponent } from './components/all-estimate-grid/all-estimate-grid.component';
+import { EstimatesComponent } from './containers/estimates/estimates.component';
 import { CreateEstimateResolverService } from './services/create-estimate-resolver.service';
+import { UserResolverService } from './services/user-resolver.service';
+import { featureScopeFactory } from './transloco.scope';
 
 @NgModule({
   imports: [
@@ -70,6 +70,7 @@ import { CreateEstimateResolverService } from './services/create-estimate-resolv
     SharedUserInterfaceMepDialogModule,
     SharedPlatformProjectsFeatureModule,
     SharedEstimatingEstimatesFeatureModule,
+    SharedUserInterfaceMepSnackbarModule,
     DxTooltipModule,
   ],
   declarations: [
@@ -84,7 +85,6 @@ import { CreateEstimateResolverService } from './services/create-estimate-resolv
   providers: [
     CreateEstimateResolverService,
     UserResolverService,
-    EstimatesProjectGuard,
     {
       provide: TRANSLOCO_SCOPE,
       useFactory: featureScopeFactory,
