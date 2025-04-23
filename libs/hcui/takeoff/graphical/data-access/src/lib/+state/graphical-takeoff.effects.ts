@@ -201,7 +201,9 @@ export class GraphicalTakeoffEffects {
         this.toastService.success(
           this.translocoService.translate('graphicalTakeoffFeature.takeoff.updateTakeoffSuccess')
         );
-        return GraphicalTakeoffActions.updateTakeoffSuccess(action.payload);
+        return GraphicalTakeoffActions.updateTakeoffSuccess({
+          annotationGroupSaveObjects: action.annotationGroupSaveObjects,
+        });
       })
     )
   );

@@ -68,7 +68,7 @@ export const updateTakeoff = createAction(
 
 export const updateTakeoffSuccess = createAction(
   '[GraphicalTakeoff] Update Takeoff Success',
-  (payload: AnnotationGroupSaveObject[]) => ({ payload })
+  props<{ annotationGroupSaveObjects: AnnotationGroupSaveObject[] }>()
 );
 
 export const updateTakeoffFailed = createAction('[GraphicalTakeoff] Update Takeoff Failed');
