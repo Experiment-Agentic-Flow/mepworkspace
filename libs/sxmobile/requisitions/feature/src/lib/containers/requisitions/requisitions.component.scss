@@ -167,3 +167,27 @@
 .hide-product-img {
   display: none;
 }
+
+.no-data-text {
+  text-align: center;
+  padding: 0 40px;
+}
+
+.header-container {
+  background: $col_neutral_white;
+
+  .page-title {
+    padding: 16px; /* Apply padding only to the page title */
+  }
+
+  .modus-tab-container {
+    padding: 0 16px; /* Apply padding to the left and right of the tab container */
+  }
+}
+
+.items-header {
+  position: sticky; /* Make the header stay in place while scrolling */
+  top: 0; /* Position it at the top of its container */
+  z-index: 10; /* Ensure it stays above other elements */
+}
+

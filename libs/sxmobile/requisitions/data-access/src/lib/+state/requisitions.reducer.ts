@@ -77,7 +77,10 @@ export const requisitionsReducer = createReducer(
       ...state,
       requisitions: {
         ...action.requisitions,
-        items: action.requisitions.items ?? [],
+        items: [
+          ...(state.requisitions.items || []),
+          ...(action.requisitions.items || [])
+        ],
       },
     };
   }),
@@ -99,10 +102,15 @@ export const requisitionsReducer = createReducer(
       selectedRequisitionDetails: null,
     };
   }),
+
   on(requisitionsActions.setActiveTabId, (state, { tabId }) => {
     return {
       ...state,
       activeTabId: tabId,
+      requisitions: {
+        ...state.requisitions,
+        items: [],
+      },
     };
   }),
   on(requisitionsActions.resetState, () => {
