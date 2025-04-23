@@ -23,7 +23,9 @@
         mepSpinnerPosition="centre"
         [mepSpinnerText]="getProgressIndicatorMessage(progressIndicator$ | async)"
       >
-        <mep-drawings-rename-review-grid *ngIf="(isImageTextExtractionInProgress$ | async) === false"></mep-drawings-rename-review-grid>
+        <mep-drawings-rename-review-grid
+          *ngIf="(isImageTextExtractionInProgress$ | async) === false"
+        ></mep-drawings-rename-review-grid>
       </div>
     </div>
     <div class="drawings-rename-review-footer">
@@ -33,6 +35,7 @@
       </div>
       <button class="th-button theme-button-secondary" (click)="onCancelButtonClicked()">{{ d('cancel') }}</button>
       <button
+        data-product-id="autoRenameDrawingsButton"
         class="th-button theme-button-primary"
         (click)="onContinueClicked()"
         [disabled]="!((selectedRenameDrawings$ | async)?.length > 0) || (isRenameDrawingsInProgress$ | async)"

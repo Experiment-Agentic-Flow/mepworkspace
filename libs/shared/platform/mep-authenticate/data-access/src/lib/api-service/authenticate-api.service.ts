@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
 import { Store } from '@ngrx/store';
-import { mepAuthenticateQuery } from '../+state/mep-authenticate.selectors';
 import { MepAuthenticateFacade } from '../+state/mep-authenticate.facade';
+import { mepAuthenticateQuery } from '../+state/mep-authenticate.selectors';
 
 /**
  * Implements the AuthenticateApi interface that provides access to authenticate related state and operations
@@ -24,7 +24,8 @@ export class AuthenticateApiService implements AuthenticateApi {
   validAuthentication$ = this.mepAuthenticateFacade.validAuthentication$;
   hasIdToken = this.store.selectSignal(mepAuthenticateQuery.hasIdToken);
   sessionToken$ = this.store.select(mepAuthenticateQuery.getSessionToken);
-  
+  userEmail = this.mepAuthenticateFacade.userEmail;
+
   deleteSession() {
     this.mepAuthenticateFacade.deleteSession();
   }

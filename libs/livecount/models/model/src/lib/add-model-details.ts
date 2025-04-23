@@ -20,8 +20,8 @@ export interface AddModelDetails {
 export interface PropertyInfo {
   id: string;
   name: string;
-  setName: string;
-  type: string;
+  setName?: string;
+  type?: PropertyType;
 }
 export interface SelectedQuantityFieldMapping {
   id: keyof typeof MappingQuantities;
@@ -60,4 +60,18 @@ export enum AdditionalPsets {
   ReferenceObject = 'Reference Object',
   PresentationLayers = 'Presentation Layers',
   Product = 'Product',
+}
+
+export enum PropertyType {
+  LengthMeasure = 0,
+  AreaMeasure = 1,
+  VolumeMeasure = 2,
+  MassMeasure = 3,
+  AngleMeasure = 4,
+  StringValue = 5,
+  IntValue = 6,
+  DoubleValue = 7,
+  DateTime = 8,
+  Logical = 9,
+  Boolean = 10
 }

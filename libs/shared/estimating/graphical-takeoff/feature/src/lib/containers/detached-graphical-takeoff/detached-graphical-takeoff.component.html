@@ -1,6 +1,7 @@
 <div class="graphical-takeoff-layout">
   <mep-drawing-tab
     #drawingTab
+    data-product-id="currentDrawingCanvasDropdown"
     (selectedDrawingChanged)="onSelectedDrawingChanged($event)"
     [selectedDrawing]="activeDrawing"
     [detachedMode]="true"

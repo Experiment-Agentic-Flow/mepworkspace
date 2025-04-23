@@ -1,4 +1,5 @@
 import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { PropertyInfo } from '@hcworkspace/livecount/models/model';
 import { TranslocoService } from '@ngneat/transloco'; // Ensure Transloco is imported
 import { DxTooltipModule } from 'devextreme-angular';
 
@@ -9,26 +10,26 @@ import { DxTooltipModule } from 'devextreme-angular';
   standalone: false
 })
 export class PropertyColumnOptionsContainerComponent implements OnInit {
-  @Input() activeColumnsList: { id: string; text: string }[] = [];
-  @Input() inactiveColumnsList: { id: string; text: string }[] = [];
+  @Input() activeColumnsList: PropertyInfo[] = [];
+  @Input() inactiveColumnsList: PropertyInfo[] = [];
 
   @Output() propertyColumnOptionsPanelClosed = new EventEmitter<void>();
   @Output() propertyColumnOptionsApplyChanges = new EventEmitter<{
-    activeList: { id: string; text: string }[];
+    activeList: PropertyInfo[];
   }>();
 
   reorderedColumn: string[] = [];
-  fixedActiveColumnsList: { id: string; text: string }[] = [];
-  draggableActiveColumnsList: { id: string; text: string }[] = [];
+  fixedActiveColumnsList: PropertyInfo[] = [];
+  draggableActiveColumnsList: PropertyInfo[] = [];
   fixedColumns = ['Item Type', 'Item Description'];
 
   constructor(private translocoService: TranslocoService) {}
 
   ngOnInit() {
     if (this.activeColumnsList.length > 0) {
-      this.fixedActiveColumnsList = this.activeColumnsList.filter((col) => this.fixedColumns.includes(col.text));
+      this.fixedActiveColumnsList = this.activeColumnsList.filter((col) => this.fixedColumns.includes(col.name));
       this.draggableActiveColumnsList = this.activeColumnsList.filter(
-        (col) => this.fixedColumns.indexOf(col.text) === -1
+        (col) => this.fixedColumns.indexOf(col.name) === -1
       );
     }
   }
@@ -38,7 +39,7 @@ export class PropertyColumnOptionsContainerComponent implements OnInit {
   }
 
   addColumnNameToActiveList(columnName: string) {
-    let columnIndex = this.inactiveColumnsList?.findIndex((col) => col.text === columnName);
+    let columnIndex = this.inactiveColumnsList?.findIndex((col) => col.name === columnName);
     let activeItem = this.inactiveColumnsList.splice(columnIndex, 1);
     this.activeColumnsList.push(activeItem[0]);
     this.addColumnsToFixedAndDraggableList(columnName);
@@ -47,7 +48,7 @@ export class PropertyColumnOptionsContainerComponent implements OnInit {
   addColumnNameToInactiveList(columnName: string) {
     if (this.activeColumnsList.length > 1) {
       this.removeColumnNameFromOtherActiveList(columnName);
-      let columnIndex = this.activeColumnsList?.findIndex((col) => col.text === columnName);
+      let columnIndex = this.activeColumnsList?.findIndex((col) => col.name === columnName);
       let inactiveItem = this.activeColumnsList.splice(columnIndex, 1);
       this.inactiveColumnsList.push(inactiveItem[0]);
     }
@@ -55,21 +56,21 @@ export class PropertyColumnOptionsContainerComponent implements OnInit {
 
   addColumnsToFixedAndDraggableList(columnName: string) {
     if (this.fixedColumns.includes(columnName)) {
-      this.fixedActiveColumnsList.push(this.activeColumnsList.find((col) => col.text === columnName));
+      this.fixedActiveColumnsList.push(this.activeColumnsList.find((col) => col.name === columnName));
     } else {
-      this.draggableActiveColumnsList.push(this.activeColumnsList.find((col) => col.text === columnName));
+      this.draggableActiveColumnsList.push(this.activeColumnsList.find((col) => col.name === columnName));
     }
   }
 
   removeColumnNameFromOtherActiveList(columnName: string) {
     if (this.fixedColumns.includes(columnName)) {
       this.fixedActiveColumnsList.splice(
-        this.fixedActiveColumnsList?.findIndex((col) => col.text === columnName),
+        this.fixedActiveColumnsList?.findIndex((col) => col.name === columnName),
         1
       );
     } else {
       this.draggableActiveColumnsList.splice(
-        this.draggableActiveColumnsList?.findIndex((col) => col.text === columnName),
+        this.draggableActiveColumnsList?.findIndex((col) => col.name === columnName),
         1
       );
     }
@@ -82,7 +83,7 @@ export class PropertyColumnOptionsContainerComponent implements OnInit {
     this.propertyColumnOptionsPanelClosed.emit();
   }
 
-  reorderedColumnDetails(details: { List: { id: string; text: string }[] }) {
+  reorderedColumnDetails(details: { List: PropertyInfo[] }) {
     this.activeColumnsList = [...this.fixedActiveColumnsList, ...details.List];
   }
 
