@@ -7,7 +7,6 @@ import {
 import { Observable } from 'rxjs';
 import { TakeoffItemGridComponent } from '../../components/takeoff-item-grid/quantity-takeoff-item-grid.component';
 import { StateService } from '../../application-services/state.service';
-import config from 'devextreme/core/config';
 import { QuantityTakeoffItem } from '@hcworkspace/livecount/quantity-takeoff/model';
 
 @Component({

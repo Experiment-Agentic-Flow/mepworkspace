@@ -8,12 +8,12 @@
   >
     <as-split-area [size]="canvasSplitSize" [maxSize]="defaultCanvasSplit" style="overflow: hidden">
       <mep-main-graphical-takeoff
-        *ngIf="!show3DViewer"
+        *ngIf="!show3DView"
         [hasBottomPanel]="true"
         [takeoffIdToSelect]="selectedTakeoffId$"
       >
       </mep-main-graphical-takeoff>
-      <div id="connectViewer" *ngIf="show3DViewer">
+      <div id="connectViewer" *ngIf="show3DView">
         <connect-viewer></connect-viewer>
         <div [hidden]="!showIframeHider" class="iframe-hider"></div>
       </div>

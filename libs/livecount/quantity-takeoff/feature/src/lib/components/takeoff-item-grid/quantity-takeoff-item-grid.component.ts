@@ -892,12 +892,13 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
 
   viewToggleButtonClicked() {
     this.show3DView = !this.show3DView;
-    this.quantityTakeoffManagerFacade.toggleShow3DViewer();
+    this.quantityTakeoffManagerFacade.set3DView(this.show3DView);
     this.setUpdtatedImginToolbar();
   }
 
   setViewToggleButtonImg() {
     this.quantityTakeoffManagerFacade.isDrawingSelected$.pipe(take(1)).subscribe((isDrawingSelected) => {
+      this.quantityTakeoffManagerFacade.set3DView(!isDrawingSelected);
       this.show3DView = !isDrawingSelected;
       this.setUpdtatedImginToolbar();
     });
