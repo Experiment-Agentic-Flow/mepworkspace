@@ -646,8 +646,8 @@ export class AnnotationsEffects implements OnInitEffects, OnDestroy {
       concatMap((action) => {
         return this.annotationsService.deleteAnnotationGroupsByItemIds(action.payload).pipe(
           mergeMap(() => [
-            AnnotationActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(action.payload),
-            AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(),
+              AnnotationActions.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(action.payload),
+              AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(action.payload),
           ]),
           catchError((_) => {
             return of(

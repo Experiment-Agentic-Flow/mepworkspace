@@ -58,11 +58,7 @@ import {
   SharedApplicationLoginOrchestrationDataAccessModule,
 } from '@hcworkspace/shared/application/login-orchestration/data-access';
 import { projectsConfig } from './app/module-configs/projects.config';
-import {
-  ProjectsConfig,
-  ProjectsService,
-  ProjectsEffects,
-} from '@hcworkspace/shared/platform/projects/data-access';
+import { ProjectsConfig, ProjectsService, ProjectsEffects } from '@hcworkspace/shared/platform/projects/data-access';
 import { SharedPlatformGainsightUtilModule } from '@hcworkspace/shared/platform/gainsight/util';
 import { TermsStateService } from './app/module-services/terms-state.service';
 import {
@@ -74,12 +70,8 @@ import {
   NAVIGATION_STATE_SERVICE,
   SharedApplicationNavigationFeatureModule,
 } from '@hcworkspace/shared/application/navigation/feature';
-import {
-  SharedFeatureFlagsDataAccessModule,
-} from '@hcworkspace/shared/feature-flags/data-access';
-import {
-  SharedApplicationSettingsDataAccessModule,
-} from '@hcworkspace/shared/application-settings/data-access';
+import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
+import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import {
   HttpInterceptService,
   MepAuthenticateEffects,
@@ -88,7 +80,6 @@ import {
 import { HTTP_INTERCEPTORS, withInterceptorsFromDi, provideHttpClient, HttpClient } from '@angular/common/http';
 import { RouterModule } from '@angular/router';
 import { routes } from './app/routes';
-import { RedirectGuard } from '@hcworkspace/shared/utilities/routing';
 import { AngularSvgIconModule, SvgLoader } from 'angular-svg-icon';
 import { SvgCustomLoader } from '@hcworkspace/shared/utilities/svg-loader';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
@@ -101,7 +92,6 @@ if (environment.production) {
 
 bootstrapApplication(AppComponent, {
   providers: [
-    RedirectGuard,
     DatePipe,
     importProvidersFrom(
       AppEndpointModule,
@@ -129,7 +119,7 @@ bootstrapApplication(AppComponent, {
       EffectsModule.forFeature([ProjectsEffects]),
       EffectsModule.forRoot([LoginOrchestrationEffects, MepAuthenticateEffects]),
       SharedMepAuthenticateDataAccessModule.forRoot(mepAuthenticateDataAccessConfig),
-      !environment.production ? StoreDevtoolsModule.instrument({connectInZone: true}) : [],
+      !environment.production ? StoreDevtoolsModule.instrument({ connectInZone: true }) : [],
       SharedMepLicenseFeatureModule,
       SharedMepLicenseDataAccessModule.forRoot(mepLicenseConfig),
       SharedApplicationSettingsDataAccessModule.forRoot(applicationSettingsConfig),
@@ -162,7 +152,7 @@ bootstrapApplication(AppComponent, {
     },
     provideTransloco({
       config: getTranslocoConfig(),
-      loader: TranslocoHttpLoader
+      loader: TranslocoHttpLoader,
     }),
     provideTranslocoLocale(),
     {

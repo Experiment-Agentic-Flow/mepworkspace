@@ -1,14 +1,13 @@
 import { cloneDeep } from 'lodash';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import { CloseoutFacade, EquipmentPayloadModel } from '@hcworkspace/hcui/closeout/data-access';
-import { CloseoutStateService } from '../../../application-services/closeout-state.service';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { combineLatest, Observable } from 'rxjs';
 import { diff } from 'deep-object-diff';
 import { filter, map, take, takeWhile } from 'rxjs/operators';
 import { getCurrencySymbol } from '@angular/common';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { aptrinsicEvents } from '../../../aptrinsic/aptrinsic-events';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 @Component({
   selector: 'mep-estimate-closeout-rental-equipment',
@@ -17,7 +16,7 @@ import { aptrinsicEvents } from '../../../aptrinsic/aptrinsic-events';
   standalone: false
 })
 export class EstimateCloseoutRentalEquipmentComponent implements OnInit, OnDestroy {
-  currency$ = this.stateService.currency$;
+  currency$ = this.estimatesApi.currency$;
   currencySymbol$: Observable<string>;
 
   alive = true;
@@ -31,10 +30,9 @@ export class EstimateCloseoutRentalEquipmentComponent implements OnInit, OnDestr
   value: number;
 
   constructor(
-    private stateService: CloseoutStateService,
     private closeoutFacade: CloseoutFacade,
     private aptrinsic: AptrinsicService,
-    private estimatesFacade: HcuiEstimatesFacade
+    private estimatesApi: EstimatesApi
   ) {}
 
   ngOnInit(): void {
@@ -57,7 +55,7 @@ export class EstimateCloseoutRentalEquipmentComponent implements OnInit, OnDestr
         this.equipmentState = rentalEquipment;
       });
 
-    this.estimatesFacade.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {
+    this.estimatesApi.selectedEstimate$.pipe(takeWhile(() => this.alive)).subscribe((selectedEstimate) => {
       this.estimateId = selectedEstimate.id;
     });
   }

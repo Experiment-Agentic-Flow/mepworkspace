@@ -8,25 +8,22 @@ import { StateService } from '../../application-services/state.service';
   selector: 'mep-annotation-layer',
   templateUrl: './annotation-layer.component.html',
   styleUrls: ['./annotation-layer.component.scss'],
-  standalone: false
+  standalone: false,
 })
 export class AnnotationLayerComponent implements OnInit {
-  isManageLayerVisible$: Observable<boolean>;
   selectedAnnotationLayerId$: Observable<string>;
 
-  constructor(private stateService: StateService, private layersFacade: LayersFacade) {}
+  constructor(
+    private stateService: StateService,
+    private layersFacade: LayersFacade
+  ) {}
 
   ngOnInit(): void {
-    this.isManageLayerVisible$ = this.layersFacade.isManageLayersVisible$;
     this.selectedAnnotationLayerId$ = this.stateService.selectedAnnotationLayerId$;
   }
 
   onManageLayerClicked() {
     this.layersFacade.toggleManageLayerSlider(true);
-  }
-
-  onManageLayerClosed() {
-    this.layersFacade.toggleManageLayerSlider(false);
   }
 
   onSelectedAnnotationLayerChanged(layer: LayerNode) {

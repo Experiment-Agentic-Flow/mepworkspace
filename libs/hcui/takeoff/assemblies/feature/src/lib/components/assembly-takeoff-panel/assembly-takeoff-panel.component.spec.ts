@@ -12,11 +12,12 @@ import {
 import { WbsExtendedSelectionComponent } from '@hcworkspace/hcui/wbs/feature';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { MockComponent, MockDirective, MockService, ngMocks } from 'ng-mocks';
-import { of } from 'rxjs';
 import { AssemblyTakeoffDetailComponent } from '../assembly-takeoff-detail/assembly-takeoff-detail.component';
 import { AssemblyTakeoffPanelComponent } from './assembly-takeoff-panel.component';
 import { signal } from '@angular/core';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { AssemblyCategory } from '@hcworkspace/shared/estimating/custom-assemblies/model';
 
 describe('AssemblyTakeoffPanelComponent', () => {
   const assemblyFacade = MockService(AssemblyFacade, { takeoffCommitted: () => {} });
@@ -24,6 +25,10 @@ describe('AssemblyTakeoffPanelComponent', () => {
     get currency() {
       return signal(null);
     },
+  });
+
+  const featureFlagsApi = MockService(FeatureFlagsApi, {
+    getFlagStatus: () => signal(false),
   });
 
   beforeEach(async () => {
@@ -49,7 +54,8 @@ describe('AssemblyTakeoffPanelComponent', () => {
       ],
       providers: [
         { provide: AssemblyFacade, useFactory: () => assemblyFacade },
-        { provide: EstimatesApi, useFactory: () => estimatesApi}
+        { provide: EstimatesApi, useFactory: () => estimatesApi},
+        { provide: FeatureFlagsApi, useFactory: () => featureFlagsApi },
       ],
     })
       .overrideComponent(AssemblyTakeoffPanelComponent, {
@@ -155,6 +161,24 @@ describe('AssemblyTakeoffPanelComponent', () => {
       expect(pricingAndLaborComponent.laborColumnCaption).toBe(
         'assembliesTakeoffFeature.takeoffPanel.laborColumnCaption'
       );
+    });
+
+    it('should not show the component if is a designation', () => {
+      const expectedCurrency = 'USD';
+      const estimatesApi = TestBed.inject(EstimatesApi);
+      jest.spyOn(estimatesApi, 'currency').mockImplementation(signal(expectedCurrency));
+      const fixture = TestBed.createComponent(AssemblyTakeoffPanelComponent);
+      fixture.componentInstance.assemblyCategory = AssemblyCategory.Designation;
+      fixture.detectChanges();
+      const expectedForm = new FormGroup({});
+
+      const mockDirective = ngMocks.findInstances(MEPFormTemplateDirective).find((x) => x.templateName == 'details');
+      ngMocks.render(mockDirective, mockDirective, expectedForm);
+
+      let pricingAndLaborComponent = fixture.debugElement
+        .query(By.directive(TakeoffPricingAndLaborComponent))
+
+      expect(pricingAndLaborComponent).toBeFalsy();
     });
   });
 });

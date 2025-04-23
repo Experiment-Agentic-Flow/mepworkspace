@@ -10,8 +10,8 @@ import { concat, of } from 'rxjs';
 import { ElectricalSettingsShortcutInformation } from '../../../models/electrical-settings-menu-info';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { DxButtonModule, DxSelectBoxModule, DxTooltipModule } from 'devextreme-angular';
-import { MockModule } from 'ng-mocks';
+import { DxButtonComponent, DxSelectBoxComponent, DxTooltipComponent } from 'devextreme-angular';
+import { MockComponent } from 'ng-mocks';
 import { FormsModule } from '@angular/forms';
 import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
@@ -22,6 +22,7 @@ import { ElectricalSettingsInformation } from '../../../models/electrical-settin
 import { ElectricalSettingsStatusResult } from '../../../models/electrical-settings-return';
 import { ElectricalSettingsReturnCodes } from '../../../models/electrical-settings-return-codes';
 import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
+import { SysqueElectricalState } from '../../../models/sysque-electrical-state';
 
 describe('ElectricalSettingsComponent', () => {
   let component: ElectricalSettingsComponent;
@@ -41,6 +42,10 @@ describe('ElectricalSettingsComponent', () => {
       writable: true,
     });
 
+    const dockedState = { 
+      releaseVersion: '12.0.2',
+    };
+
     facade = {
       getElectricalSystemsInformation: jest.fn().mockReturnValue(of({})),
       getElectricalShortcutsModifiersInformation: jest.fn().mockReturnValue(of({})),
@@ -48,7 +53,8 @@ describe('ElectricalSettingsComponent', () => {
       applyPreferences: jest.fn(),
       closeWindow: jest.fn(),
       updateLocalStorage: jest.fn(),
-      onWindowResize: jest.fn()
+      onWindowResize: jest.fn(),
+      getState: jest.fn().mockReturnValue(dockedState)
     } as unknown as jest.Mocked<IElectricalSettingsFacade>;
 
     acrylicSurfaceService = {
@@ -56,13 +62,15 @@ describe('ElectricalSettingsComponent', () => {
     } as unknown as jest.Mocked<AcrylicSurfaceService>;
 
     await TestBed.configureTestingModule({
-      declarations: [ElectricalSettingsComponent],
+      declarations: [
+        ElectricalSettingsComponent,
+        MockComponent(DxButtonComponent),
+        MockComponent(DxSelectBoxComponent),
+        MockComponent(DxTooltipComponent)
+      ],
       imports: [
         CommonModule,
         FormsModule,
-        MockModule(DxButtonModule),
-        MockModule(DxSelectBoxModule),
-        MockModule(DxTooltipModule),
         AlertModule,
         SysqueFrameModule
       ],
@@ -83,6 +91,48 @@ describe('ElectricalSettingsComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('should set isConduitRunSelectionVisible to true if releaseVersion is greater than 12.0.1', () => {
+    // Arrange
+    const mockState: SysqueElectricalState = new SysqueElectricalState();
+    mockState.releaseVersion = '12.1.0';
+    jest.spyOn(facade, 'getState').mockReturnValue(mockState);
+    jest.spyOn(component, 'isVersionGreaterThan1201').mockReturnValue(true);
+    component.isConduitRunSelectionVisible = false;
+
+    // Act
+    const state = facade.getState();
+    component.releaseVersion = state.releaseVersion;
+    if (component.isVersionGreaterThan1201(component.releaseVersion)) {
+      component.isConduitRunSelectionVisible = true;
+    }
+
+    // Assert
+    expect(facade.getState).toHaveBeenCalledTimes(2);
+    expect(component.isVersionGreaterThan1201).toHaveBeenCalledTimes(1);
+    expect(component.isConduitRunSelectionVisible).toBe(true);
+  });
+
+  it('should not set isConduitRunSelectionVisible to true if releaseVersion is not greater than 12.0.1', () => {
+    // Arrange
+    const mockState: SysqueElectricalState = new SysqueElectricalState();
+    mockState.releaseVersion = '12.0.0';
+    jest.spyOn(facade, 'getState').mockReturnValue(mockState);
+    jest.spyOn(component, 'isVersionGreaterThan1201').mockReturnValue(false);
+    component.isConduitRunSelectionVisible = false;
+    
+    // Act
+    const state = facade.getState();
+    component.releaseVersion = state.releaseVersion;
+    if (component.isVersionGreaterThan1201(component.releaseVersion)) {
+      component.isConduitRunSelectionVisible = true;
+    }
+
+    // Assert
+    expect(facade.getState).toHaveBeenCalledTimes(2);
+    expect(component.isVersionGreaterThan1201).toHaveBeenCalledTimes(1);
+    expect(component.isConduitRunSelectionVisible).toBe(false);
   });
 
   it('should get alert details', () => {
@@ -107,8 +157,8 @@ describe('ElectricalSettingsComponent', () => {
       rotationAngle: '',
       imageDescription: '',
       alternateDescription: '',
-      connectSize: '',
       isNominalSize: false,
+      connectSize: ''
     };
     const shortcuts: ElectricalSettingsShortcuts = {
       shortcutsKeyOne: [],

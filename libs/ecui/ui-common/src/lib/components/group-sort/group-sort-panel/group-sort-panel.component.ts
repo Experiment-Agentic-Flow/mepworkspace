@@ -49,9 +49,7 @@ export class GroupSortPanelComponent implements AfterViewChecked {
   @Input() fieldInfoDisplayCategories: DisplayCategory[] = [];
   @Input() showTrashIcon: boolean;
 
-  // tslint:disable-next-line: no-output-on-prefix
   @Output() onViewSortInfoUpdate = new EventEmitter<ViewSortInfo[]>();
-  // tslint:disable-next-line: no-output-on-prefix
   @Output() onEditingViewSortInfo = new EventEmitter<EditingViewSortInfo>();
   @Output() sortRemoved = new EventEmitter<EditingViewSortInfo>();
 

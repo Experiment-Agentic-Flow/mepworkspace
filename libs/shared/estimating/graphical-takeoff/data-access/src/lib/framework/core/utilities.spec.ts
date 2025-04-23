@@ -1,4 +1,4 @@
-import { signal } from '@angular/core';
+import { ApplicationRef, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { AnnotationGroupType, AnnotationType } from '@hcworkspace/shared/estimating/annotations/model';
 import { AnnotationObjectInfo } from '@hcworkspace/shared/estimating/annotations/util';
@@ -130,13 +130,13 @@ describe('Utilities', () => {
 
       TestBed.inject(Utilities);
 
-      await Promise.resolve(); // effect is executed after microtask
+      await TestBed.inject(ApplicationRef).whenStable(); // effect is executed after microtask
 
       ActiveCanvas.canvas = FabricCanvasMock.getCanvas();
       ActiveCanvas.foregroundCanvas = FabricCanvasMock.getCanvas();
 
       canvasMode.set(MODES.select);
-      await Promise.resolve();
+      await TestBed.inject(ApplicationRef).whenStable();
 
       expect(ActiveCanvas.canvas.defaultCursor).toBe(CURSORS.default);
       expect(ActiveCanvas.canvas.hoverCursor).toBe(CURSORS.hover);
@@ -144,7 +144,7 @@ describe('Utilities', () => {
       expect(ActiveCanvas.foregroundCanvas.hoverCursor).toBe(CURSORS.hover);
 
       canvasTool.set({ name: AnnotationGroupType.arrow });
-      await Promise.resolve();
+      await TestBed.inject(ApplicationRef).whenStable();
 
       expect(ActiveCanvas.canvas.defaultCursor).toBe(CURSORS.activeTool);
       expect(ActiveCanvas.canvas.hoverCursor).toBe(CURSORS.activeTool);
@@ -152,7 +152,7 @@ describe('Utilities', () => {
       expect(ActiveCanvas.foregroundCanvas.hoverCursor).toBe(CURSORS.activeTool);
 
       canvasMode.set(MODES.pan);
-      await Promise.resolve();
+      await TestBed.inject(ApplicationRef).whenStable();
 
       expect(ActiveCanvas.canvas.defaultCursor).toBe(CURSORS.pan);
       expect(ActiveCanvas.canvas.hoverCursor).toBe(CURSORS.pan);
@@ -597,36 +597,14 @@ describe('Utilities', () => {
       utilities.setObjectSelectionBehavior(object);
 
       expect(object.selectable).toBe(true);
-      expect(object.hasBorders).toBe(false);
-      expect(object.hasControls).toBe(false);
+      expect(object.hasBorders).toBe(true);
+      expect(object.hasControls).toBe(true);
       expect(object.hasRotatingPoint).toBe(false);
       expect(object.lockMovementX).toBe(false);
       expect(object.lockMovementX).toBe(false);
       expect(object.lockRotation).toBe(true);
-      expect(object.lockScalingX).toBe(true);
-      expect(object.lockScalingY).toBe(true);
-    });
-
-    it('should set behavior for locked linked view', () => {
-      const object = {
-        type: AnnotationType.linkedView,
-        groupType: AnnotationGroupType.linkedView,
-        set: jest.fn().mockName('object.set'),
-        locked: true,
-      } as any;
-
-      const utilities = TestBed.inject(Utilities);
-      utilities.setObjectSelectionBehavior(object);
-
-      expect(object.selectable).toBe(true);
-      expect(object.hasBorders).toBe(false);
-      expect(object.hasControls).toBe(false);
-      expect(object.hasRotatingPoint).toBe(false);
-      expect(object.lockMovementX).toBe(true);
-      expect(object.lockMovementX).toBe(true);
-      expect(object.lockRotation).toBe(true);
-      expect(object.lockScalingX).toBe(true);
-      expect(object.lockScalingY).toBe(true);
+      expect(object.lockScalingX).toBe(false);
+      expect(object.lockScalingY).toBe(false);
     });
 
     it('should set behavior for locked linked view', () => {
@@ -1518,6 +1496,23 @@ describe('Utilities', () => {
 
         expect(object.selectable).toBe(true);
       });
+    });
+  });
+
+  describe('clearSelection()', () => {
+    it('should clear the active selection', () => {
+      const utilities = TestBed.inject(Utilities);
+      const activeSelectionGroupId = 'activeSelectionGroupId';
+      ActiveCanvas.activeSelectionGroupId = activeSelectionGroupId;
+
+      const mockObjects = [] as any;
+
+      jest.spyOn(Selector, 'getObjectGroup').mockReturnValue(mockObjects);
+
+      utilities.clearSelection();
+
+      expect(ActiveCanvas.activeSelectionGroupId).toBe('');
+      expect(ActiveCanvas.canvas.requestRenderAll).toHaveBeenCalled();
     });
   });
 });

@@ -72,4 +72,13 @@ export class ConsumeAnnotationCommandsEffects {
       })
     );
   });
+
+  updateAnnotationGroupsUpdateTakeoffSagaSuccess$ = createEffect(() => {
+    return this.actions$.pipe(
+      ofType(AnnotationCommands.updateAnnotationGroupsUpdateTakeoffSagaSuccess),
+      map((action) => {
+        return AnnotationActions.updateAnnotationGroupsUpdateTakeoffSagaSuccess(action.payload);
+      })
+    );
+  });
 }

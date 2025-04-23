@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnDestroy, Output } from '@angular/core';
+import { Component, EventEmitter, Inject, OnDestroy, Output } from '@angular/core';
 import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
   ACCEPTED_FILE_EXTENSIONS,
@@ -16,8 +16,9 @@ import { NO_ACCESS } from '@hcworkspace/shared/platform/projects/model';
 import { TranslocoService } from '@ngneat/transloco';
 import { BehaviorSubject, Subject, combineLatest, firstValueFrom } from 'rxjs';
 import { filter, map, take, takeUntil, withLatestFrom } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
 import { featureScopeName } from '../../transloco.scope';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 
 @Component({
   selector: 'mep-add-drawings',
@@ -38,7 +39,7 @@ export class AddDrawingsComponent implements OnDestroy {
   readonly activeFolderId$ = new BehaviorSubject<string>('');
   readonly hideAddedDrawings$ = new BehaviorSubject<boolean>(false);
   readonly FILE_TYPE = FILE_TYPE;
-  readonly documentManagerRouteLink = this.stateService.documentManagerRouteLink;
+  readonly documentManagerRouteLink = this.config.documentManagerRouteLink;
   isDropZoneActive = false;
   uploadInProgress = false;
   uploadMoreEnabled = false;
@@ -51,8 +52,8 @@ export class AddDrawingsComponent implements OnDestroy {
   fileName: string;
 
   readonly drawingsFilesOrFolders$ = combineLatest([
-    this.stateService.filesAndFolders$,
-    this.stateService.selectedProject$,
+    this.projectsApi.filesAndFolders$,
+    this.projectsApi.selectedProject$,
     this.drawingsFacade.allActiveAndInactiveDrawings$,
     this.hideAddedDrawings$,
   ]).pipe(
@@ -94,18 +95,19 @@ export class AddDrawingsComponent implements OnDestroy {
     private readonly drawingsFacade: DrawingsFacade,
     private readonly projectFilesFacade: ProjectFilesFacade,
     private readonly projectsApi: ProjectsApi,
-    private readonly stateService: StateService,
-    private readonly translocoService: TranslocoService
+    private estimatesApi: EstimatesApi,
+    private readonly translocoService: TranslocoService,
+    @Inject(SHARED_ESTIMATING_DRAWINGS_CONFIG) private config,
   ) {
     this.fileName = this.translocoService.translate(`${featureScopeName}.newDrawingList.drawingName`);
 
-    this.stateService.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
+    this.estimatesApi.selectedEstimate$.pipe(take(1)).subscribe((selectedEstimate) => {
       this.selectedEstimateName = selectedEstimate.name;
       this.selectedEstimateId = selectedEstimate.id;
     });
 
-    this.stateService.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
-      this.stateService.getFilesAndFolders();
+    this.projectsApi.selectedProject$.pipe(takeUntil(this.unsubscribe$)).subscribe((selectedProject) => {
+      this.projectsApi.getFilesAndFolders();
       this.rootFolderId = selectedProject?.rootId;
     });
   }
@@ -191,7 +193,7 @@ export class AddDrawingsComponent implements OnDestroy {
    * @returns uploaded Connect file id, or undefined if the file could not be uploaded
    */
   private async uploadFileToSelectedProject(file: File): Promise<string> {
-    const selectedProject = await firstValueFrom(this.stateService.selectedProject$);
+    const selectedProject = await firstValueFrom(this.projectsApi.selectedProject$);
     if (selectedProject.access === NO_ACCESS) {
       return undefined;
     }

@@ -26,7 +26,6 @@ export class TakeoffContainerComponent implements OnInit {
 
   @Output() onTakeoffToolbarMenuClicked = new EventEmitter<TakeoffBottomPanelType>();
   @Output() selectItemIdFromAuditTrail = new EventEmitter<string>();
-  @Output() duplicateItemPanelOpenChangeFromAuditTrail = new EventEmitter<boolean>();
 
   readonly hvacIndustryEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_HVAC); 
   readonly designationsEnabled: Signal<boolean> = this.featureFlagsApi.getFlagStatus(FeatureFlags.TruEst_Designations); 
@@ -133,9 +132,6 @@ export class TakeoffContainerComponent implements OnInit {
     this.selectItemIdFromAuditTrail.emit(id);
   }
 
-  onDuplicateItemPanelOpenChangeFromAuditTrail(isOpen: boolean) {
-    this.duplicateItemPanelOpenChangeFromAuditTrail.emit(isOpen);
-  }
 
   get takeoffBottomPanelType() {
     return TakeoffBottomPanelType;

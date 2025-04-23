@@ -73,7 +73,7 @@ export class TakeoffCalculatorState {
       this.itemDescription = itemDescription ?? "";
       this.itemUnit = itemUnit ?? "";
       this.formulaUnit = "";
-      this.status = TakeoffCalculatorStatus.Loading;
+      this.status = TakeoffCalculatorStatus.None;
       this.unitMismatch = false;
       this.formulaNotFound = false;
       this.autoFormulaLoaded = false;

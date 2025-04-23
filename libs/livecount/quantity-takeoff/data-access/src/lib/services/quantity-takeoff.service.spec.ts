@@ -12,7 +12,6 @@ import * as AspNetData from 'devextreme-aspnet-data-nojquery';
 import { FilterOptions } from '../models/filter-options';
 import { RequestOptions } from '../models/request-options';
 import {
-  ColumnOptions,
   QuantityTakeoffItem,
   QuantityTakeoffItemType,
   RestoreTakeoffQuantity,
@@ -280,37 +279,39 @@ describe('QuantityTakeoffService', () => {
     expect(request.request.body).toEqual(restoreRequest);
   });
 
-  it('should make a service call to load column options', () => {
-    const subject: QuantityTakeoffService = TestBed.inject(QuantityTakeoffService);
-    subject.loadColumnOptions('estimateId').subscribe((columnOptions: ColumnOptions) => {
-      expect(columnOptions.defaultVisibleColumns.length).toEqual(1);
-      expect(columnOptions.jobModelProperties.length).toEqual(1);
-    });
-    const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
-    const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
-    const request = httpTestingController.expectOne(`${quantityTakeoffURI}/Connect3DModel/columnoptions/estimateId`);
-    expect(request.request.method).toEqual('GET');
-  });
-
-  describe('fetchNonApplicableQuantityTakeoffIdsByItemType', () => {
-    it('should make a service call to fetch non applicable quantity takeoff ids by item type', () => {
-      const updateItemTypeRequest = {
-        estimateId: '1',
-        itemId: '2',
-        proposedItemTypeChange: QuantityTakeoffItemType.other,
-      } as any;
-
+  describe('getPsetDefinitions', () => {
+    it('should make a GET request with the correct query parameters', () => {
+      const mockConnectIds = ['id1', 'id2', 'id3'];
+      const mockResponse = { data: 'mockData' };
       const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
-
       const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
 
-      const service: QuantityTakeoffService = TestBed.inject(QuantityTakeoffService);
-      service.fetchNonApplicableQuantityTakeoffIdsByItemType(updateItemTypeRequest).subscribe();
+      service.getPsetDefinitions(mockConnectIds).subscribe((response) => {
+        expect(response).toEqual(mockResponse);
+      });
 
-      const request = httpTestingController.expectOne(
-        `${quantityTakeoffURI}/QuantityTakeoffItem/NonApplicableQuantityTakeoffIds?estimateId=1&itemId=2&proposedItemTypeChange=Other`
+      const req = httpTestingController.expectOne(
+        `${quantityTakeoffURI}/connect3DModel/Properties?connectIds=id1&connectIds=id2&connectIds=id3`
       );
-      expect(request.request.method).toEqual('GET');
+      expect(req.request.method).toBe('GET');
+      req.flush(mockResponse); // Respond with mock data
+    });
+
+    it('should handle an empty connectIds array', () => {
+      const mockConnectIds: string[] = [];
+      const mockResponse = { data: 'mockData' };
+      const quantityTakeoffURI = TestBed.inject(QUANTITY_TAKEOFF_BASE_URI);
+      const httpTestingController: HttpTestingController = TestBed.inject(HttpTestingController);
+
+      service.getPsetDefinitions(mockConnectIds).subscribe((response) => {
+        expect(response).toEqual(mockResponse);
+      });
+
+      const req = httpTestingController.expectOne(
+        `${quantityTakeoffURI}/connect3DModel/Properties`
+      );
+      expect(req.request.method).toBe('GET');
+      req.flush(mockResponse); // Respond with mock data
     });
   });
 });

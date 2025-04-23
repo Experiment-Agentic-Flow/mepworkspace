@@ -18,7 +18,7 @@
 
 import { Component, EventEmitter, OnDestroy, OnInit, Output } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import moment from 'moment';
+import * as moment from 'moment';
 import { ForecastRequestModel } from '../../models/requests/forecast-request';
 import { ErrorService } from '../../services/error.service';
 import { ReportsService } from '../../services/reports.service';

@@ -5,43 +5,49 @@
     </div>
     <div id="annotation-content">
       <div class="annotation-badge-container">
-        <div class="annotation-type" *ngIf="!!annotationType">
-          <span>{{ t(annotationType) }}</span>
-          <span
-            class="annotation-badge"
-            [ngClass]="annotationGroupDetails.estimateLineItemId ? 'linked-item' : 'unlinked-item'"
-            *ngIf="canShowAnnotationBadge"
-            >{{ annotationGroupDetails.estimateLineItemId ? t('linked') : t('unlinked') }}
-          </span>
-        </div>
-        <div class="annotation-details" *ngIf="annotationCount && !selectedAnnotationSegment">
-          <input
-            type="checkbox"
-            class="include-in-checkbox"
-            [(ngModel)]="includeInCount"
-            (change)="onIncludeInCountChange($event)"
-          />
-          <span class="include-in-count-text">{{ t('includeInCount') }}</span>
-        </div>
-        <div class="annotation-details" *ngIf="selectedAnnotationSegment">
-          <input
-            type="checkbox"
-            class="include-in-checkbox"
-            [ngModel]="!includeInLength"
-            (ngModelChange)="includeInLength = $event"
-            (change)="onIncludeInLengthChange($event)"
-          />
-          <span class="include-in-length-text">{{ t('includeInLength') }}</span>
-        </div>
+        @if (annotationType) {
+          <div class="annotation-type">
+            <span>{{ t(annotationType) }}</span>
+            <span
+              class="annotation-badge"
+              [ngClass]="annotationGroupDetails.estimateLineItemId ? 'linked-item' : 'unlinked-item'"
+              *ngIf="canShowAnnotationBadge"
+              >{{ annotationGroupDetails.estimateLineItemId ? t('linked') : t('unlinked') }}
+            </span>
+          </div>
+        }
+        @if (annotationCount && !selectedAnnotationSegment) {
+          <div>
+            <input
+              type="checkbox"
+              class="include-in-checkbox"
+              [(ngModel)]="includeInCount"
+              (change)="onIncludeInCountChange($event)"
+            />
+            <span class="include-in-count-text">{{ t('includeInCount') }}</span>
+          </div>
+        }
+        @if (selectedAnnotationSegment) {
+          <div>
+            <input
+              type="checkbox"
+              class="include-in-checkbox"
+              [ngModel]="!includeInLength"
+              (ngModelChange)="includeInLength = $event"
+              (change)="onIncludeInLengthChange($event)"
+            />
+            <span class="include-in-length-text">{{ t('includeInLength') }}</span>
+          </div>
+        }
       </div>
-      <div class="row" *ngIf="itemDescription$ | async as itemDescription">
-        <div class="annotation-details col">
+      @if (itemDescription$ | async; as itemDescription) {
+        <div>
           <label class="theme-input-label">{{ t('itemDescription') }}</label>
           <div id="annotation-description-textbox">{{ itemDescription }}</div>
         </div>
-      </div>
-      <div class="row" *ngIf="canApplyCustomDescription$ | async">
-        <div class="annotation-details col">
+      }
+      @if (canApplyCustomDescription$ | async) {
+        <div>
           <label class="theme-input-label">{{ t('customDescription') }}</label>
           <input
             id="description-input"
@@ -52,9 +58,9 @@
             placeholder="{{ t('enterDescription') }}"
           />
         </div>
-      </div>
-      <div class="row" *ngIf="canApplySourceName$ | async">
-        <div class="annotation-details col">
+      }
+      @if (canApplySourceName$ | async) {
+        <div>
           <label class="theme-input-label">{{ t('sourceName') }}</label>
           <input
             id="source-name-input"
@@ -65,56 +71,64 @@
             placeholder="{{ t('enterSourceName') }}"
           />
         </div>
-      </div>
-      <div class="annotation-details">
+      }
+      <div>
         <label>{{ t('user') }}: </label>
         <span class="annotation-detail-value"> {{ annotationGroupDetails?.user?.name || t('unknown') }} </span>
       </div>
-      <div class="annotation-details" *ngIf="annotationCount">
-        <label>{{ t('totalCount') }}: </label>
-        <span class="annotation-detail-value">
-          {{ annotationCount.counted | translocoDecimal }} {{ t('of') }}
-          {{ annotationCount.totalCount | translocoDecimal }}
-        </span>
-      </div>
-      <div *ngIf="canDisplayAreaAndPerimeter">
-        <div class="annotation-details" *ngIf="annotationGroupDetails?.annotations[0]?.area">
-          <label>{{ t('area') }}: </label>
+      @if (annotationCount) {
+        <div>
+          <label>{{ t('totalCount') }}: </label>
           <span class="annotation-detail-value">
-            {{
-              annotationGroupDetails.annotations[0].area
-                | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
-            }}
-            {{ annotationLengthUom }}</span
-          >
+            {{ annotationCount.counted | translocoDecimal }} {{ t('of') }}
+            {{ annotationCount.totalCount | translocoDecimal }}
+          </span>
         </div>
-        <div class="annotation-details" *ngIf="annotationGroupDetails?.annotations[0]?.length">
-          <label>{{ t('perimeter') }}: </label>
+      }
+      @if (canDisplayAreaAndPerimeter) {
+        <div>
+          <div *ngIf="annotationGroupDetails?.annotations[0]?.area">
+            <label>{{ t('area') }}: </label>
+            <span class="annotation-detail-value">
+              {{
+                annotationGroupDetails.annotations[0].area
+                  | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+              }}
+              {{ annotationLengthUom }}</span
+            >
+          </div>
+          <div *ngIf="annotationGroupDetails?.annotations[0]?.length">
+            <label>{{ t('perimeter') }}: </label>
+            <span class="annotation-detail-value">
+              {{
+                annotationGroupDetails.annotations[0].length
+                  | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
+              }}
+              {{ annotationLengthUom }}</span
+            >
+          </div>
+        </div>
+      }
+      @if (annotationSegmentsCount?.totalCount > 0) {
+        <div>
+          <label>{{ t('totalSegments') }}: </label>
           <span class="annotation-detail-value">
-            {{
-              annotationGroupDetails.annotations[0].length
-                | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 }
-            }}
-            {{ annotationLengthUom }}</span
-          >
+            {{ annotationSegmentsCount.countedSegments | translocoDecimal }} {{ t('of') }}
+            {{ annotationSegmentsCount.totalCount | translocoDecimal }}
+          </span>
         </div>
-      </div>
-      <div class="annotation-details" *ngIf="annotationSegmentsCount?.totalCount > 0">
-        <label>{{ t('totalSegments') }}: </label>
-        <span class="annotation-detail-value">
-          {{ annotationSegmentsCount.countedSegments | translocoDecimal }} {{ t('of') }}
-          {{ annotationSegmentsCount.totalCount | translocoDecimal }}
-        </span>
-      </div>
-      <div class="annotation-details" *ngIf="annotationLength$ | async as annotationLength">
-        <label>{{ t('totalLength') }}: </label>
-        <span class="annotation-detail-value">
-          {{ annotationLength | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
-          {{ annotationLengthUom }}
-        </span>
-      </div>
-      <ng-container *ngIf="adderInfo$ | async as adderInfo">
-        <div class="annotation-details">
+      }
+      @if (annotationLength$ | async; as annotationLength) {
+        <div>
+          <label>{{ t('totalLength') }}: </label>
+          <span class="annotation-detail-value">
+            {{ annotationLength | translocoDecimal: { minimumFractionDigits: 2, maximumFractionDigits: 2 } }}
+            {{ annotationLengthUom }}
+          </span>
+        </div>
+      }
+      @if (adderInfo$ | async; as adderInfo) {
+        <div>
           <label>{{ t('adders') }}: </label>
           <ul>
             <li *ngFor="let adder of adderInfo.adders">
@@ -128,7 +142,7 @@
             </li>
           </ul>
         </div>
-        <div class="annotation-details">
+        <div>
           <label>{{ t('totalLengthWithoutAdders') }}: </label>
           <span class="annotation-detail-value">
             {{
@@ -138,62 +152,66 @@
             {{ annotationLengthUom }}
           </span>
         </div>
-      </ng-container>
-      <form id="updatNoteForm" [formGroup]="updateNoteForm" *ngIf="annotationType?.includes('Note')">
-        <div class="form-group">
-          <label for="updateNoteTextInput" class="theme-input-label">
-            {{ t('text') }}
-          </label>
-          <input
-            #updateNoteTextInput
-            id="updateNoteTextInput"
-            (change)="onChangeNoteText($event.target.value)"
-            class="theme-input"
-            name="workspaceLabel"
-            formControlName="text"
-            [placeholder]="t('text')"
-          />
-        </div>
-      </form>
-      <form id="updateWorkspaceForm" [formGroup]="form" *ngIf="annotationType?.includes('Workspace')">
-        <div class="form-group">
-          <label for="updateWorkspaceNameInput" class="theme-input-label">
-            {{ t('nameLabel') }}
-            <span class="item-required-mark">&nbsp;*</span>
-          </label>
-          <input
-            id="updateWorkspaceNameInput"
-            class="theme-input"
-            name="workspaceLabel"
-            formControlName="label"
-            (change)="onWorkspaceLabelChanged()"
-            [placeholder]="t('namePlaceholder')"
-            [class.invalid]="label.errors"
-          />
-          <div class="theme-input-error-message" *ngIf="label.errors && label.errors.required">
-            {{ t('nameRequired') }}
+      }
+      @if (annotationType?.includes('Note')) {
+        <form id="updateNoteForm" [formGroup]="updateNoteForm">
+          <div class="form-group">
+            <label for="updateNoteTextInput" class="theme-input-label">
+              {{ t('text') }}
+            </label>
+            <input
+              #updateNoteTextInput
+              id="updateNoteTextInput"
+              (change)="onChangeNoteText($event.target.value)"
+              class="theme-input"
+              name="workspaceLabel"
+              formControlName="text"
+              [placeholder]="t('text')"
+            />
           </div>
-        </div>
-        <div class="form-group">
-          <label class="theme-input-label" for="updateWorkspaceScaleInput">
-            {{ t('scaleLabel') }}
-            <span class="item-required-mark">&nbsp;*</span>
-          </label>
-          <ng-select
-            id="updateWorkspaceScaleInput"
-            bindLabel="name"
-            formControlName="detailScale"
-            (change)="onWorkspaceDetailScaleChanged($event)"
-            [clearable]="false"
-            [searchable]="false"
-            [readonly]="isIsometricDrawingScale$ | async"
-          >
-            <ng-option *ngFor="let scale of scales$ | async" [value]="scale">
-              {{ scale.name }}
-            </ng-option>
-          </ng-select>
-        </div>
-      </form>
+        </form>
+      }
+      @if (annotationType?.includes('Workspace')) {
+        <form id="updateWorkspaceForm" [formGroup]="form">
+          <div class="form-group">
+            <label for="updateWorkspaceNameInput" class="theme-input-label">
+              {{ t('nameLabel') }}
+              <span class="item-required-mark">&nbsp;*</span>
+            </label>
+            <input
+              id="updateWorkspaceNameInput"
+              class="theme-input"
+              name="workspaceLabel"
+              formControlName="label"
+              (change)="onWorkspaceLabelChanged()"
+              [placeholder]="t('namePlaceholder')"
+              [class.invalid]="label.errors"
+            />
+            <div class="theme-input-error-message" *ngIf="label.errors && label.errors.required">
+              {{ t('nameRequired') }}
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="theme-input-label" for="updateWorkspaceScaleInput">
+              {{ t('scaleLabel') }}
+              <span class="item-required-mark">&nbsp;*</span>
+            </label>
+            <ng-select
+              id="updateWorkspaceScaleInput"
+              bindLabel="name"
+              formControlName="detailScale"
+              (change)="onWorkspaceDetailScaleChanged($event)"
+              [clearable]="false"
+              [searchable]="false"
+              [readonly]="isIsometricDrawingScale$ | async"
+            >
+              <ng-option *ngFor="let scale of scales$ | async" [value]="scale">
+                {{ scale.name }}
+              </ng-option>
+            </ng-select>
+          </div>
+        </form>
+      }
     </div>
   </div>
 </div>

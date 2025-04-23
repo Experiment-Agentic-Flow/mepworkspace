@@ -42,17 +42,11 @@ export interface IEnvironment {
   readonly extendedProjectsURI: string;
   readonly trimbleConnectEnvironment: string;
   readonly psetsURI: string;
+  readonly mantaEmailServiceURI: string;
 }
 
 interface IEnvironmentFeatures {
-  addersElevation: boolean;
   settings: boolean;
-  layerTemplates: boolean;
-  automateTakeoffTool: boolean;
-  areaTool: boolean;
-  mergeSplit: boolean;
-  multiPageRuns: boolean;
-  debugTools: boolean;
   subJobs: boolean;
   craftTableAssemblyTakeoff: boolean;
   showBreadcrumbs: boolean;
@@ -95,4 +89,5 @@ export class IEnvironmentTest implements IEnvironment {
   viewsURI = null;
   trimbleConnectEnvironment = null;
   psetsURI = null;
+  mantaEmailServiceURI = null;
 }

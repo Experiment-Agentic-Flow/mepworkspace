@@ -28,6 +28,8 @@
         <div class="tab-content" *ngIf="downloadListFiles.length; else emptyDownloadList">
           <mep-downloads-files
             [files]="downloadListFiles"
+            [isAltchaStatusVisible]="isAltchaStatusVisible$ | async"
+            (selectFile)="setSelectedFiles($event)"
             (deleteFile)="deleteFile($event)"
             (loadFile)="initiateFileDownload($event)"
           ></mep-downloads-files>
@@ -42,10 +44,15 @@
 
       <ng-container *ngIf="selectedTabIndex === 1">
         <div *ngIf="historyLoading$ | async" [mepSpinner]="historyLoading$ | async" mepSpinnerSize="large"></div>
-        <div class="tab-content" *ngIf="(historyLoading$ | async) === false && historyFiles.length; else emptyDownloadHistory">
+        <div
+          class="tab-content"
+          *ngIf="(historyLoading$ | async) === false && historyFiles.length; else emptyDownloadHistory"
+        >
           <div class="download-csv-container" (click)="downloadCSV()">
-            Get product information 
-            <div class="download-csv"> Download .CSV <img [src]="'/assets/images/icons/download-indigo.svg'" alt="Download Icon" /></div>
+            Get product information
+            <div class="download-csv">
+              Download .CSV <img [src]="'/assets/images/icons/download-indigo.svg'" alt="Download Icon" />
+            </div>
           </div>
           <mep-history-files
             [files]="historyFiles"
@@ -68,7 +75,7 @@
         <div
           *ngIf="showActions"
           class="actions-container"
-          [ngClass]="currentContentType === contentType.DownloadHistory ? 'downloadHistory' : 'downloadList'"
+          [ngClass]="currentContentType === contentType.DownloadHistory ? 'download-history' : 'download-list'"
         >
           <span *ngIf="selectedFiles.length" class="selected-files">
             Selected {{ selectedFiles.length }}
@@ -81,6 +88,8 @@
             class="actions"
             [downloadsPopupContentType]="currentContentType"
             [downloading]="downloading"
+            [hasSelectedFiles]="selectedFiles.length"
+            [isAltchaStatusVisible]="(isAltchaStatusVisible$ | async) && !selectedFileId"
             (add)="addSelectedFilesToDownloadList()"
             (clear)="clearDownloads()"
             (download)="initiateFileDownload()"
@@ -95,6 +104,16 @@
           (reviewHistory)="openDownloadHistory()"
         >
         </mep-toast>
+        <altcha-widget
+          #altchaWidget
+          auto="off"
+          challengeurl="{{ challengeUrl }}"
+          ngDefaultControl
+          floating
+          hidelogo
+          hidefooter
+          (statechange)="onAltchaComplete($event)"
+        ></altcha-widget>
       </div>
     </div>
   </div>

@@ -61,7 +61,7 @@ describe('Mcaa Effects', () => {
       );
 
       expect(emits[0]).toEqual(McaaActions.saveMcaaDetails(mcaaAuthDetails));
-      expect(cookieService.set).toHaveBeenCalledWith('MEPMcaa', JSON.stringify(mcaaAuthDetails), 90 as CookieOptions);
+      expect(cookieService.set).toHaveBeenCalledWith('MEPMcaa', JSON.stringify(mcaaAuthDetails), {expires:90});
     });
 
     it('should set the Mcaa details are expired if Mcaa Token not valid and happen on login', () => {
@@ -87,7 +87,7 @@ describe('Mcaa Effects', () => {
       expect(cookieService.set).toHaveBeenCalledWith(
         'MEPMcaa',
         JSON.stringify({ ...mcaaAuthDetails, mcaaTokenExpired: true }),
-        90 as CookieOptions
+        {expires:90}
       );
     });
 
@@ -172,7 +172,7 @@ describe('Mcaa Effects', () => {
       );
 
       expect(emits[0]).toEqual(McaaActions.saveMcaaDetails(mcaaAuthDetails));
-      expect(cookieService.set).toHaveBeenCalledWith('MEPMcaa', JSON.stringify(mcaaAuthDetails), 90 as CookieOptions);
+      expect(cookieService.set).toHaveBeenCalledWith('MEPMcaa', JSON.stringify(mcaaAuthDetails), {expires:90});
     });
 
    // For code coverage added this test. we should remove once problem fixed.

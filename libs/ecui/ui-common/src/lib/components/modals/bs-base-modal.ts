@@ -1,5 +1,5 @@
 import { Input, Output, EventEmitter, Directive } from "@angular/core"
-import * as $ from "jquery";
+import $ from "jquery";
 import "bootstrap";
 
 export class BaseModalData {
@@ -21,7 +21,6 @@ export class BaseModalData {
 @Directive({
   standalone: false
 })
-// tslint:disable-next-line: directive-class-suffix
 export class BsBaseModal {
   @Input() id = "bs-modal";
   @Input() closeClickOutside = false;

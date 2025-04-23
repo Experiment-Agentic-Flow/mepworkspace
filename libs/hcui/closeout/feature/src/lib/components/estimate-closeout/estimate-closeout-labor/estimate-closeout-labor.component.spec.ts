@@ -2,7 +2,6 @@ import { ComponentFixture, TestBed, waitForAsync } from '@angular/core/testing';
 import { NEVER, of } from 'rxjs';
 
 import { EstimateCloseoutLaborComponent } from './estimate-closeout-labor.component';
-import { CloseoutStateService } from '../../../application-services/closeout-state.service';
 import { AptrinsicService } from '@hcworkspace/shared/platform/gainsight/util';
 import {
   CloseoutFacade,
@@ -12,41 +11,37 @@ import {
   LaborPayloadModel,
   LaborRateType,
 } from '@hcworkspace/hcui/closeout/data-access';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { MockComponent, MockService } from 'ng-mocks';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { LaborComponent } from '../../labor/labor.component';
 import { SubgroupComponent } from '../../subgroup/subgroup.component';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('EstimateCloseoutLaborComponent', () => {
   let component: EstimateCloseoutLaborComponent;
   let fixture: ComponentFixture<EstimateCloseoutLaborComponent>;
   let closeoutFacadeStub: CloseoutFacade;
-  let closeoutStateServiceStub: CloseoutStateService;
+  let estimatesApi: EstimatesApi;
   let aptrinsicStub: AptrinsicService;
-  let estimatesFacadeStub: HcuiEstimatesFacade;
 
   beforeEach(waitForAsync( () => {
     closeoutFacadeStub = MockService(CloseoutFacade);
     closeoutFacadeStub.labor$ = NEVER;
     spyOnAllFunctions(closeoutFacadeStub);
 
-    closeoutStateServiceStub = MockService(CloseoutStateService);
-    closeoutStateServiceStub.currency$ = NEVER;
+    estimatesApi = MockService(EstimatesApi);
+    estimatesApi.currency$ = NEVER;
+    estimatesApi.selectedEstimate$ = NEVER;
 
     aptrinsicStub = MockService(AptrinsicService);
     aptrinsicStub.aptrinsicTrack = jest.fn();
-
-    estimatesFacadeStub = MockService(HcuiEstimatesFacade);
-    estimatesFacadeStub.selectedEstimate$ = NEVER;
 
     TestBed.configureTestingModule({
       declarations: [EstimateCloseoutLaborComponent, MockComponent(LaborComponent), MockComponent(SubgroupComponent)],
       providers: [
         { provide: AptrinsicService, useValue: aptrinsicStub },
         { provide: CloseoutFacade, useValue: closeoutFacadeStub },
-        { provide: CloseoutStateService, useValue: closeoutStateServiceStub },
-        { provide: HcuiEstimatesFacade, useValue: estimatesFacadeStub },
+        { provide: EstimatesApi, useValue: estimatesApi },
       ],
     }).compileComponents();
 

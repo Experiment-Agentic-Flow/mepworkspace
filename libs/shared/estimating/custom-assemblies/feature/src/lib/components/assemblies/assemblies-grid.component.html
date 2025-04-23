@@ -19,7 +19,13 @@
 
   <ng-template #selectedList>
     <ng-container *ngIf="selectedListId; else noSelectedList">
-      <mep-grid *ngIf="hasAssemblies; else noAssemblies" id="assembliesGrid" [gridOptions]="gridOptions"></mep-grid>
+      <mep-grid
+        *ngIf="hasAssemblies; else noAssemblies"
+        id="assembliesGrid"
+        [gridOptions]="gridOptions"
+        (onRowMoved)="onRowMoved($event)"
+        (gridApiReady)="onGridApiReady($event)"
+      ></mep-grid>
     </ng-container>
   </ng-template>
 

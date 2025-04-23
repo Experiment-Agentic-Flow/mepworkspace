@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
-import { NgModule } from '@angular/core';
+import { NgModule, computed, inject, signal } from '@angular/core';
 import {
   ConnectViewerFeatureModule,
   ConnectViewerStateService as ConnectViewerFeatureStateServiceInterface,
@@ -32,9 +32,8 @@ import {
   MepAuthenticateEffects,
   SharedMepAuthenticateDataAccessModule,
 } from '@hcworkspace/shared-platform-mep-authenticate-data-access';
-import {
-  SharedApplicationSettingsDataAccessModule,
-} from '@hcworkspace/shared/application-settings/data-access';
+import { MepEmailConfig } from '@hcworkspace/shared-platform-mep-email-data-access';
+import { SharedApplicationSettingsDataAccessModule } from '@hcworkspace/shared/application-settings/data-access';
 import { SharedApplicationGuardDataAccessModule } from '@hcworkspace/shared/application/guard/data-access';
 import {
   SharedApplicationLoginOrchestrationDataAccessModule,
@@ -57,10 +56,7 @@ import {
   StateService as SharedAnnotationsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/estimating/annotations/data-access';
 import { StateService as SharedAnnotationsStateServiceInterface } from '@hcworkspace/shared/estimating/annotations/feature';
-import {
-  StateService as AttachmentsStateServiceInterface,
-  SharedEstimatingAttachmentsFeatureModule,
-} from '@hcworkspace/shared/estimating/attachments/feature';
+import { SharedEstimatingAttachmentsFeatureModule } from '@hcworkspace/shared/estimating/attachments/feature';
 import { SharedAutocountDataAccessModule } from '@hcworkspace/shared/estimating/autocount/data-access';
 import { StateService as SharedAutocountFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/autocount/feature';
 import { SharedScalesDataAccessModule } from '@hcworkspace/shared/estimating/drawing-scales/data-access';
@@ -69,20 +65,20 @@ import {
   SharedViewsDataAccessModule,
   ViewsStateService as ViewsDataAccessStateServiceInterface,
 } from '@hcworkspace/shared/estimating/drawing-views/data-access';
-import {
-  SharedDrawingsDataAccessModule,
-  StateService as SharedEstimatingDrawingsDataAccessStateServiceInterface,
-} from '@hcworkspace/shared/estimating/drawings/data-access';
+import { SharedDrawingsDataAccessModule } from '@hcworkspace/shared/estimating/drawings/data-access';
 import {
   DrawingsNavigationService,
   StateService as SharedDrawingsDataAccessStateServiceInterface,
   SharedDrawingsFeatureModule,
 } from '@hcworkspace/shared/estimating/drawings/feature';
+import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 import { EstimatesConfig } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { StateService as SharedGraphicalTakeoffMainFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-main/feature';
-import { StateService as SharedGraphicalTakeoffSettingsStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff-settings-feature';
+import { provideSharedGraphicalTakeoffConfig } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { StateService as SharedEstimatingGraphicalTakeoffDataAccessStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/data-access';
 import { StateService as SharedGraphicalTakeoffFeatureStateServiceInterface } from '@hcworkspace/shared/estimating/graphical-takeoff/feature';
+import { provideMeasurementsConfig } from '@hcworkspace/shared/estimating/measurements/api';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
 import { SharedFeatureFlagsDataAccessModule } from '@hcworkspace/shared/feature-flags/data-access';
 import { SharedLegacyUiModule } from '@hcworkspace/shared/legacy/ui';
 import { StateService as UtilsCommonStateServiceInterface } from '@hcworkspace/shared/legacy/utils-common';
@@ -101,6 +97,7 @@ import { TERMS_CONFIG_COMMON_TAG } from '@hcworkspace/shared/platform/terms-of-s
 import { ENVIRONMENT_APPLICATION_ID, ENVIRONMENT_REGION, ENVIRONMENT_TYPE } from '@hcworkspace/shared/platform/tokens';
 import { SharedUserSettingsDataAccessModule } from '@hcworkspace/shared/platform/user-settings-data-access';
 import { SharedUserInterfaceMepSpinnerModule } from '@hcworkspace/shared/user-interface/mep-spinner';
+import { LOGGER_CONFIG } from '@hcworkspace/shared/utilities/logger';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoModule, provideTransloco } from '@ngneat/transloco';
 import { provideTranslocoLocale } from '@ngneat/transloco-locale';
@@ -109,6 +106,7 @@ import { StoreRouterConnectingModule } from '@ngrx/router-store';
 import { StoreModule } from '@ngrx/store';
 import { StoreDevtoolsModule } from '@ngrx/store-devtools';
 import { HotkeyModule } from 'angular2-hotkeys';
+import LogRocket from 'logrocket';
 import { SignalREffects } from 'ngrx-signalr';
 import { FeatureToggleModule } from 'ngx-feature-toggle';
 import { MultiWindowModule, WindowSaveStrategy } from 'ngx-multi-window';
@@ -129,6 +127,7 @@ import { connectViewerConfig } from './module-configs/connect-viewer.config';
 import { estimatesConfig } from './module-configs/estimates.config';
 import { layersConfig } from './module-configs/layers.config';
 import { logrocketDataAccessConfig } from './module-configs/logrocket-data-access.config';
+import { mepEmailConfig } from './module-configs/mep-email.config';
 import { mepFeatureConfig } from './module-configs/mep-feature.config';
 import { mepLccAuthenticateDataAccessConfig } from './module-configs/mep-lcc-authenticate-data-access.config';
 import { mepLicenseConfig } from './module-configs/mep-license.config';
@@ -136,10 +135,10 @@ import { models3DConfig } from './module-configs/models-data-access.config';
 import { navigationConfig } from './module-configs/navigation.config';
 import { projectsConfig } from './module-configs/projects.config';
 import { scalesConfig } from './module-configs/scales.config';
+import { sharedEstimatingDrawingsConfigFactory } from './module-configs/shared-estimating-drawings.config';
 import { getTranslocoConfig, translocoLoader } from './module-configs/transloco.config';
 import { userSettingsConfig } from './module-configs/user-settings.config';
 import { viewsConfig } from './module-configs/views.config';
-import { AttachmentsStateService } from './module-services/attachments-state.service';
 import { ConnectViewerFeatureStateService } from './module-services/connect-viewer-feature-state.service';
 import { LayersStateApiService } from './module-services/layers-state.service';
 import { LivecountConnectLicenseService } from './module-services/livecount-connect-license.service';
@@ -155,11 +154,9 @@ import { SharedAnnotationStateService } from './module-services/shared-annotatio
 import { SharedAutocountFeatureStateService } from './module-services/shared-autocount-feature-state.service';
 import { SharedCanvasFrameworkFeatureStateService } from './module-services/shared-canvas-framework-feature-state.service';
 import { SharedDrawingsStateService } from './module-services/shared-drawings-state.service';
-import { SharedEstimatingDrawingsDataAccessStateService } from './module-services/shared-estimating-drawings-data-access-state.service';
 import { SharedEstimatingGraphicalTakeoffDataAccessStateService } from './module-services/shared-estimating-graphical-takeoff-data-access-state.service';
 import { SharedEstimatingGraphicalTakeoffFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-feature-state.service';
 import { SharedEstimatingGraphicalTakeoffMainFeatureStateService } from './module-services/shared-estimating-graphical-takeoff-main-feature-state.service';
-import { SharedGraphicalTakeoffSettingsStateService } from './module-services/shared-graphical-takeoff-settings-state.service';
 import { SharedLayerStateService } from './module-services/shared-layer-state.service';
 import { ProjectsSharedFeatureStateService } from './module-services/shared-projects-state.service';
 import { SharedScalesStateService } from './module-services/shared-scales-state.service';
@@ -167,7 +164,6 @@ import { SharedStylesFeatureStateService } from './module-services/shared-styles
 import { TermsStateService } from './module-services/terms-state.service';
 import { UtilsCommonStateService } from './module-services/utils-common-state.service';
 import { ViewsDataAccessStateService } from './module-services/views-data-access-state.service';
-import { JobsGuard } from './services/guards/jobs.guard';
 import { NavigationService } from './services/navigation.service';
 import { SetJobErrorComponent } from './set-job-error/set-job-error.component';
 import { SetJobComponent } from './set-job/set-job.component';
@@ -202,7 +198,7 @@ import { TranslocoHttpLoader } from './transloco.loader';
     LivecountJobsDataAccessModule,
     HotkeyModule.forRoot(),
     SharedPlatformGainsightUtilModule,
-    SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig), //TODO: add config
+    SharedFeatureFlagsDataAccessModule.forRoot(mepFeatureConfig),
     SharedTermsOfServiceDataAccessModule,
     TranslocoModule,
     AppRoutingModule,
@@ -248,7 +244,6 @@ import { TranslocoHttpLoader } from './transloco.loader';
     LivecountMepGridViewsFeatureModule,
   ],
   providers: [
-    JobsGuard,
     {
       provide: ENVIRONMENT_TYPE,
       useFactory: () => env.environment.type,
@@ -265,6 +260,33 @@ import { TranslocoHttpLoader } from './transloco.loader';
       provide: ENVIRONMENT_APPLICATION_ID,
       useFactory: () => env.environment.applicationId,
     },
+    {
+      provide: LOGGER_CONFIG,
+      useFactory: () => ({
+        error: (message: string, err?: any, extra?: Record<string, string | boolean | number>) => {
+          try {
+            if (err instanceof Error) {
+              err.name = message;
+            } else if (err) {
+              err = new Error(JSON.stringify(err));
+              err.name = message;
+            } else {
+              err = new Error(message);
+            }
+
+            console.error(message, err, extra);
+
+            LogRocket.captureException(err, { extra });
+          } catch (e) {
+            console.error(e);
+          }
+        },
+      }),
+    },
+    {
+      provide: MepEmailConfig,
+      useValue: mepEmailConfig,
+    },
     translocoLoader,
     { provide: Window, useFactory: () => window },
     provideTransloco({
@@ -277,17 +299,30 @@ import { TranslocoHttpLoader } from './transloco.loader';
       useClass: HttpInterceptService,
       multi: true,
     },
+    provideMeasurementsConfig(() => {
+      const featureFlagsApi = inject(FeatureFlagsApi);
+      const inAppSummaryFlag = featureFlagsApi.getFlagStatus('LC_InAppMeasurementSummary');
+      const quantityTakeoffFlag = featureFlagsApi.getFlagStatus('LC_3dQuantityTakeoff');
+      return {
+        feature_inAppSummary: computed(() => inAppSummaryFlag() && !quantityTakeoffFlag()),
+      };
+    }),
+    provideSharedGraphicalTakeoffConfig(() => {
+      const featureFlagsApi = inject(FeatureFlagsApi);
+      return {
+        feature_addersElevation: signal(true),
+        feature_areaTool: signal(true),
+        feature_debugPanel: featureFlagsApi.getFlagStatus('LC_DebugTools'),
+        feature_mergeSplit: signal(true),
+        feature_multiPage: signal(true),
+      };
+    }),
     { provide: JobsFeatureStateServiceInterface, useExisting: LivecountJobsFeatureStateService },
-    {
-      provide: SharedEstimatingDrawingsDataAccessStateServiceInterface,
-      useExisting: SharedEstimatingDrawingsDataAccessStateService,
-    },
     { provide: DrawingsNavigationService, useExisting: NavigationService },
     { provide: SharedDrawingsDataAccessStateServiceInterface, useExisting: SharedDrawingsStateService },
     { provide: SharedAnnotationsStateServiceInterface, useExisting: SharedAnnotationStateService },
     { provide: SharedAutocountFeatureStateServiceInterface, useExisting: SharedAutocountFeatureStateService },
     { provide: SharedAnnotationsDataAccessStateServiceInterface, useExisting: SharedAnnotationsDataAccessStateService },
-    { provide: AttachmentsStateServiceInterface, useExisting: AttachmentsStateService },
     {
       provide: SharedCanvasFrameworkFeatureStateServiceInterface,
       useExisting: SharedCanvasFrameworkFeatureStateService,
@@ -297,16 +332,18 @@ import { TranslocoHttpLoader } from './transloco.loader';
       useExisting: SharedEstimatingGraphicalTakeoffDataAccessStateService,
     },
     { provide: UtilsCommonStateServiceInterface, useExisting: UtilsCommonStateService },
-    {
-      provide: SharedGraphicalTakeoffSettingsStateServiceInterface,
-      useExisting: SharedGraphicalTakeoffSettingsStateService,
-    },
     { provide: SharedLayerStateServiceInterface, useExisting: SharedLayerStateService },
     { provide: SharedStylesFeatureStateServiceInterface, useExisting: SharedStylesFeatureStateService },
     { provide: layersStateServiceInterface, useExisting: LayersStateApiService },
     { provide: SharedScalesStateServiceInterface, useExisting: SharedScalesStateService },
     { provide: NAVIGATION_STATE_SERVICE, useExisting: NavigationStateService },
     { provide: EstimatesConfig, useValue: estimatesConfig },
+    { 
+      provide: SHARED_ESTIMATING_DRAWINGS_CONFIG, 
+      useFactory: (livecountConnectLicenseService: LivecountConnectLicenseService) => 
+        sharedEstimatingDrawingsConfigFactory(livecountConnectLicenseService),
+      deps: [LivecountConnectLicenseService]
+    },
     { provide: ProjectsConfig, useValue: projectsConfig },
     { provide: TermsStateServiceInterface, useExisting: TermsStateService },
     {

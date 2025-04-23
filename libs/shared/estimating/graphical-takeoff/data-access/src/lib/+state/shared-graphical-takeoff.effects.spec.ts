@@ -274,7 +274,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
         effects = TestBed.inject(SharedGraphicalTakeoffEffects);
         effects.ngrxOnInitEffects();
 
-        expect(sharedGraphicalTakeoffFacade.clearTakeoffInProgress).toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffFacade.cancelRun).toHaveBeenCalledWith(true);
       });
 
       it('should not clear takeoff in progress if the modified takeoff is not the in-progress one', () => {
@@ -286,7 +286,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
         effects = TestBed.inject(SharedGraphicalTakeoffEffects);
         effects.ngrxOnInitEffects();
 
-        expect(sharedGraphicalTakeoffFacade.clearTakeoffInProgress).not.toHaveBeenCalled();
+        expect(sharedGraphicalTakeoffFacade.cancelRun).not.toHaveBeenCalled();
       });
     });
 
@@ -746,6 +746,7 @@ describe('SharedGraphicalTakeoffEffects', () => {
           tx: 5,
           ty: 6,
         },
+        linkedViewUseRadius: true,
       };
       const annotationFacade = TestBed.inject(AnnotationsFacade);
       annotationFacade.selectedAnnotationGroups$ = of([

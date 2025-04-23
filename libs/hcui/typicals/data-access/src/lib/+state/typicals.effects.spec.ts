@@ -228,7 +228,7 @@ describe('TypicalsEffects', () => {
   describe('deleteTypicalLinkedAnnotationSuccess$', () => {
     it('should dispatch editTypicalSuccess when receiving deleteAnnotationGroupsByItemIdsFromTypicalSuccess', () => {
       actions$ = hot('-a-', {
-        a: AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(),
+        a: AnnotationEvents.deleteAnnotationGroupsByItemIdsFromTypicalSuccess(['1', '2', '3']),
       });
 
       const expected = cold('-b-', {

@@ -5,19 +5,19 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ImportScheduleComponent } from './import-schedule.component';
 import { ImportScheduleInfo } from '../../../models/import-schedule-model';
-import { DxButtonModule } from 'devextreme-angular';
+import { DxButtonComponent } from 'devextreme-angular';
 import { FormsModule } from '@angular/forms';
 import { ImportScheduleReturnCodes } from '../../../models/import-schedule-return-codes';
 import { of } from 'rxjs';
 import { IMPORT_SCHEDULE_FACADE_TOKEN } from '../../../../../../data-access/src/lib/domain/facades-models/import-schedule-facade';
 import { CommonModule } from '@angular/common';
-import { MockModule } from 'ng-mocks';
+import { MockComponent } from 'ng-mocks';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { SysqueFrameModule } from '../../../../../../../shared/ui/src/lib/components/sysque-frame';
 import { SysqueAlertModule } from '../../../../../../../shared/ui/src/lib/components/sysque-alert';
 import { AcrylicSurfaceService } from '../../../acrylic-surface/acrylic-surface.service';
 import { AlertStatus } from '../../../../../../../shared/ui/src/lib/components/alert/alert-types';
-import { AlertModule } from '../../../../../../../shared/ui/src/lib/components/alert';
+import { AlertComponent } from '../../../../../../../shared/ui/src/lib/components/alert';
 
 describe('ImportScheduleComponent', () => {
   let component: ImportScheduleComponent;
@@ -34,8 +34,8 @@ describe('ImportScheduleComponent', () => {
       hide: jest.fn(),
     } as unknown as jest.Mocked<AcrylicSurfaceService>;
     await TestBed.configureTestingModule({
-      declarations: [ImportScheduleComponent],
-      imports: [CommonModule, FormsModule, MockModule(DxButtonModule), SysqueFrameModule, SysqueAlertModule, MockModule(AlertModule) ],
+      declarations: [ImportScheduleComponent, MockComponent(DxButtonComponent), MockComponent(AlertComponent)],
+      imports: [CommonModule, FormsModule, SysqueFrameModule, SysqueAlertModule ],
       providers: [
           { provide: IMPORT_SCHEDULE_FACADE_TOKEN, useValue: mockImportScheduleFacade },
           { provide: AcrylicSurfaceService, useValue: acrylicSurfaceService }

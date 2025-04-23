@@ -33,17 +33,16 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byDrawingRenameCanvas = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasRenameCurrentDrawing']");
     private By _byDrawingRenameCanvasCommitButton = By.CssSelector("[class=\"btn btn-primary\"]");
     private By _byDrawingRenameCanvasTextField = By.Id("drawingName");
-    private By _byFollowTakeoffLink = By.Id("btnFollowTakeoffLink");
+    private By _byFollowTakeoffLink = By.CssSelector("div#hoverPanelDiv a.btn-follow-takeoff-link");
     private By _byFreehandHighlighterButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasFreeHandHighlighter']");
-    private By _byPenButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolPen']");
     private By _byLengthAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasLengthTakeoff']");
     private By _byLineHighlighterButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasHighlighterLine']");
     private By _byLinkedView = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasLinkedView']");
-    private By _byLinkedViewLinkText = By.Id("btnFollowTakeoffLink");
     private By _byManualDrawingRenameMenuItem = By.Id("manualRenameMenuItem");
     private By _byMeasurementSummaryDownloadButton = By.CssSelector("[title=\"Download Measurement Summary\"]");
     private By _byMeasurementSummaryToolbarButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasMeasurementSummary']");
     private By _byNoteAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolNote']");
+    private By _byPenAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolPen']");
     private By _byPolarModeButton = By.CssSelector(".canvas-toolbar-controls .control-section [data-test-id=\"canvasToolPolar\"]");
     private By _byPolygonAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasToolPolygon']");
     private By _byPolygonWorkspaceAnnotationButton = By.CssSelector("mep-toolbar-buttons button[data-test-id='canvasPolygonWorkspace']");
@@ -115,6 +114,10 @@ namespace MEP.automation.graphicalTakeoff.Pages
           ActionsHelper.Click(_byLinkedView);
           break;
 
+        case "Pen":
+          ActionsHelper.Click(_byPenAnnotationButton);
+          break;
+
         case "Polygon":
           ActionsHelper.Click(_byPolygonAnnotationButton);
           break;
@@ -159,7 +162,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickContinueAutoRenameModalButton() => ActionsHelper.Click(_byContinueAutoRenameModalButton);
 
-    public void ClickContinueAutoRenameSidePanelButton() => ActionsHelper.Click(_byContinueAutoRenameSidePanelButton, 4);
+    public void ClickContinueAutoRenameSidePanelButton() => ActionsHelper.Click(_byContinueAutoRenameSidePanelButton, 1);
 
     public void ClickDrawingDownloadButton() => ActionsHelper.Click(_byDownloadActiveDrawing);
 
@@ -173,7 +176,7 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickFollowTakeoffLink() => ActionsHelper.Click(_byFollowTakeoffLink);
 
-    public void ClickLinkedViewLinkText() => ActionsHelper.Click(_byLinkedViewLinkText);
+    public void ClickLinkedViewLinkText() => ActionsHelper.Click(_byFollowTakeoffLink);
 
     public void ClickManualDrawingRenameMenuItem() => ActionsHelper.Click(_byManualDrawingRenameMenuItem);
 
@@ -201,11 +204,11 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickVerticalLengthTextField() => ActionsHelper.Click(_byVerticalLengthTextField);
 
-    public void IsDisplayedLinkedViewLinkText() => ActionsHelper.IsElementDisplayed(_byLinkedViewLinkText);
+    public void IsDisplayedLinkedViewLinkText() => ActionsHelper.IsElementDisplayed(_byFollowTakeoffLink);
 
     public bool IsDrawingLegendClicked() => ActionsHelper.IsElementDisplayed(_byDrawingLegendClicked, Times.THREE_SECONDS);
 
-    public string ReturnTextLinkedViewLinkText() => ActionsHelper.ReturnText(_byLinkedViewLinkText);
+    public string ReturnTextLinkedViewLinkText() => ActionsHelper.ReturnText(_byFollowTakeoffLink);
 
     public string ReturnToolTipTextCanvasDrawingLegendButton() => ActionsHelper.ReturnAttributeValue(_byCanvasDrawingLegendButton, "title");
 

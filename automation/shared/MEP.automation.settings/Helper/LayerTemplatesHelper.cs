@@ -1,6 +1,5 @@
 using MEP.automation.core.Helpers;
 using MEP.automation.settings.Pages;
-using MEP.automation.settings.TestData;
 using Xunit;
 
 namespace MEP.automation.settings.Helper
@@ -57,48 +56,46 @@ namespace MEP.automation.settings.Helper
       _waitHelper.PowerNap("large");
     }
 
-    public void ValidateEnterUniqueTemplateName(string layerTemplateName)
+    public void DeleteAllExistingLayerTemplates()
     {
-      _layerTemplatesPage.ClickCreateNewLayerTemplateButton();
-      _waitHelper.PowerNap("large");
-      _layerTemplatesPage.SendKeysLayerTemplateNameField(layerTemplateName);
-      _layerTemplatesPage.ClickSaveTemplateButton();
-      Assert.Equal("Please enter a unique template name", _layerTemplatesPage.ReturnTextErrorMessagesNewLayerTemplate(index: 0));
-      Assert.Equal("Industry is required", _layerTemplatesPage.ReturnTextErrorMessagesNewLayerTemplate(index: 1));
-      _layerTemplatesPage.ClickCancelCreateNewlayerTemplateButton();
+      var layerTemplateCount = _layerTemplatesPage.ReturnCountOfAllLayerTemplatesDisplayed();
+
+      for (int i = 0; i < layerTemplateCount; i++)
+      {
+        _layerTemplatesPage.ClickLayerTemplateListRow(0);
+        _layerTemplatesPage.ClickDeleteLayerTemplateButton();
+        _layerTemplatesPage.ClickConfirmDeleteLayerTemplateButton();
+        _waitHelper.PowerNap("large");
+      }
     }
 
     public void DeleteLayerTemplate(string layerTemplateName)
     {
-      _layerTemplatesPage.ClickLayerTemplateListRow(layerTemplateName);
+      _layerTemplatesPage.ClickLayerTemplateListRowByName(layerTemplateName);
       _layerTemplatesPage.ClickDeleteLayerTemplateButton();
       _layerTemplatesPage.ClickConfirmDeleteLayerTemplateButton();
       _waitHelper.PowerNap("large");
     }
 
-    public void DeleteLayerTemplateIfOneExistsThenCreate(string[] layerTemplateNames, string industry, string templateDescription, string layer1, string layer2, string style1, string style2)
+    public void DeleteLayerTemplateIfOneExists(string layerTemplateName)
     {
-      for (int i = 0; i <= layerTemplateNames.Length - 1; i++)
+      var customLayerTemplateVisible = _layerTemplatesPage.WaitUntilNamedLayerTemplateVisible(layerTemplateName);
+
+      if (customLayerTemplateVisible == true)
       {
-        var namedLayerTemplateVisible = _layerTemplatesPage.WaitUntilLayerTemplateListRowVisible(layerTemplateNames[i]);
+        DeleteLayerTemplate(layerTemplateName);
+      }
 
-        if (namedLayerTemplateVisible == true)
-        {
-          DeleteLayerTemplate(layerTemplateNames[i]);
-        }
-
-        if (namedLayerTemplateVisible == false)
-        { 
+      if (customLayerTemplateVisible == false)
+      {
         _waitHelper.PowerNap("medium");
-        CreateLayerTemplate(layerTemplateNames[2], industry, templateDescription, layer1, layer2, style1, style2);
-        }
       }
     }
 
     public void EditExistingLayerTemplate(string layerTemplateName, string updatedLayerTemplateName, string industry, string templateDescription)
     {
       _waitHelper.PowerNap("large");
-      _layerTemplatesPage.ClickLayerTemplateListRow(layerTemplateName);
+      _layerTemplatesPage.ClickLayerTemplateListRowByName(layerTemplateName);
       _waitHelper.PowerNap("xlarge");
       _layerTemplatesPage.ClickEditLayerTemplateTemplateButton();
       _waitHelper.PowerNap("large");
@@ -109,6 +106,17 @@ namespace MEP.automation.settings.Helper
       _layerTemplatesPage.SendKeysDescriptionTextField(templateDescription);
       _layerTemplatesPage.ClickSaveTemplateButton();
       _waitHelper.PowerNap("large");
+    }
+
+    public void ValidateEnterUniqueTemplateName(string layerTemplateName)
+    {
+      _layerTemplatesPage.ClickCreateNewLayerTemplateButton();
+      _waitHelper.PowerNap("large");
+      _layerTemplatesPage.SendKeysLayerTemplateNameField(layerTemplateName);
+      _layerTemplatesPage.ClickSaveTemplateButton();
+      Assert.Equal("Please enter a unique template name", _layerTemplatesPage.ReturnTextErrorMessagesNewLayerTemplate(index: 0));
+      Assert.Equal("Industry is required", _layerTemplatesPage.ReturnTextErrorMessagesNewLayerTemplate(index: 1));
+      _layerTemplatesPage.ClickCancelCreateNewlayerTemplateButton();
     }
   }
 }

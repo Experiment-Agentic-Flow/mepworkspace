@@ -3,10 +3,11 @@ import { NO_PROJECT, ProjectResponse } from '@hcworkspace/shared/platform/projec
 import { Subject, combineLatest } from 'rxjs';
 import { filter, map, take, takeUntil } from 'rxjs/operators';
 import { connect, getConnectEmbedUrl } from 'trimble-connect-workspace-api';
-import { StateService } from '../../application-services/state.service';
 import { AttachmentsConfig } from '../../config/attachments.config';
-import { EstimatesFacade } from '@hcworkspace/shared/estimating/estimates/data-access';
 import { RetryRunner } from '@hcworkspace/shared/utilities/retry-strategy';
+import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
+import { AuthenticateApi } from '@hcworkspace/shared-platform-mep-authenticate-api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 export const workspaceAPI = {
   connect: connect,
@@ -25,15 +26,16 @@ export class AttachmentsComponent implements AfterViewInit, OnDestroy {
   private readonly unsubscribe = new Subject<void>();
   readonly retryRunner = new RetryRunner('connect to TC Projects', 20, [1000, 1000, 2000, 3000, 5000]);
 
-  estimateRequiresProject$ = this.estimatesFacade.selectedEstimate$.pipe(
+  estimateRequiresProject$ = this.estimatesApi.selectedEstimate$.pipe(
     map((selectedEstimate) => {
       return Boolean(selectedEstimate && (!selectedEstimate.projectId || selectedEstimate.projectId === NO_PROJECT));
     })
   );
 
   constructor(
-    private stateService: StateService,
-    private estimatesFacade: EstimatesFacade,
+    private authenticateApi: AuthenticateApi,
+    private estimatesApi: EstimatesApi,
+    private projectsApi: ProjectsApi,
     @Inject(AttachmentsConfig) private attachmentsConfig: AttachmentsConfig,
   ) {}
 
@@ -43,7 +45,7 @@ export class AttachmentsComponent implements AfterViewInit, OnDestroy {
         return;
       }
 
-      combineLatest([this.stateService.accessToken$, this.stateService.connectProject$])
+      combineLatest([this.authenticateApi.accessToken$, this.projectsApi.selectedProject$])
         .pipe(
           filter(([token, connectProject]) => connectProject !== undefined),
           take(1)

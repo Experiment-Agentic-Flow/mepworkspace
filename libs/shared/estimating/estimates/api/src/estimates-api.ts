@@ -1,7 +1,7 @@
 import { Signal } from '@angular/core';
-import { Estimate, LaborUnits, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
+import { DiscriminatorIndustry } from '@hcworkspace/data-models/estimate-models';
+import { Estimate, LaborUnits, MeasurementSystem, SubJob } from '@hcworkspace/shared/estimating/estimates/model';
 import { ProjectResponse } from '@hcworkspace/shared/platform/projects/model';
-import { Currency } from '@ngneat/transloco-locale';
 import { Observable } from 'rxjs';
 
 /**
@@ -18,7 +18,11 @@ export abstract class EstimatesApi {
   selectedSubJob: Signal<SubJob>;
   laborUnits$: Observable<LaborUnits>;
   selectedEstimateProjectId$: Observable<string>;
+  isMetric$: Observable<boolean>;
+  selectedEstimateMeasurementSystem$: Observable<MeasurementSystem>
+  selectedEstimateIndustry: Signal<DiscriminatorIndustry>;
   currency: Signal<string>;
+  currency$: Observable<string>;
   abstract readonly loaded: Signal<boolean>;
   abstract editEstimate(estimate: Estimate);
   abstract clearSelectedEstimate();

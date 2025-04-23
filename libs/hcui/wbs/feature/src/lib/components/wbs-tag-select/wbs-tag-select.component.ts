@@ -1,5 +1,15 @@
 import { CommonModule } from '@angular/common';
-import { Component, computed, ElementRef, inject, input, signal, ViewChild, WritableSignal } from '@angular/core';
+import {
+  Component,
+  computed,
+  ElementRef,
+  inject,
+  input,
+  output,
+  signal,
+  ViewChild,
+  WritableSignal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { WbsNode, WbsNodeExtended, WorkBreakdownTree } from '@hcworkspace/hcui/wbs/model';
@@ -35,6 +45,8 @@ export class WbsTagSelectComponent {
   readonly noWbsTagsFoundText = input<string>('');
   readonly wbsTree = input<Partial<WorkBreakdownTree>>({});
   readonly useSuggestedTags = input<boolean>(false);
+  readonly isSimpleMode = input<boolean>(false); // used to determine whether is in edit mode from grid
+  readonly onWbsTagSelectionChanged = output<WbsNodeExtended>();
 
   searchText: WritableSignal<string> = signal('');
   isCreateWbsPopupVisible = signal(false);
@@ -101,15 +113,21 @@ export class WbsTagSelectComponent {
 
     let updatedTags = this.useSuggestedTags() ? this.wbsFacade.suggestedTags() : this.wbsFacade.selectedTags();
 
-    if (!updatedTags.find((tag) => tag.treeId === newSelection.treeId)) {
-      updatedTags = [...updatedTags, newSelection];
+    if (!this.isSimpleMode()) {
+      if (!updatedTags.find((tag) => tag.treeId === newSelection.treeId)) {
+        updatedTags = [...updatedTags, newSelection];
+      } else {
+        updatedTags = updatedTags.map((tag) => (tag.treeId === newSelection.treeId ? newSelection : tag));
+      }
     } else {
-      updatedTags = updatedTags.map((tag) => (tag.treeId === newSelection.treeId ? newSelection : tag));
+      updatedTags = [newSelection];
     }
 
+    this.onWbsTagSelectionChanged.emit(newSelection);
+
     this.useSuggestedTags()
-      ? this.wbsFacade.setSuggestedTags(updatedTags)
-      : this.wbsFacade.setSelectedTags(updatedTags);
+        ? this.wbsFacade.setSuggestedTags(updatedTags)
+        : this.wbsFacade.setSelectedTags(updatedTags);
   }
 
   onCreateNewTagClick() {

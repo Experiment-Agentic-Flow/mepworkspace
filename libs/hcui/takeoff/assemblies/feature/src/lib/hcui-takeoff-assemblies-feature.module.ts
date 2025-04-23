@@ -17,9 +17,10 @@ import { SharedUserInterfaceMepSliderPanelModule } from '@hcworkspace/shared/use
 import { HcuiTakeoffCustomItemsFeatureModule } from '@hcworkspace/hcui/takeoff/custom-items/feature';
 import { HcuiTakeoffEstimateUiModule } from '@hcworkspace/takeoff/estimate/ui';
 import { AssemblyItemSearchComponent } from './components/assembly-item-search/assembly-item-search.component';
-import { HcuiWbsFeatureModule } from '@hcworkspace/hcui/wbs/feature';
+import { HcuiWbsFeatureModule, WbsSelectComponent } from '@hcworkspace/hcui/wbs/feature';
 import { EditAssemblyPanelComponent } from './components/edit-assembly-panel/edit-assembly-panel.component';
 import { DataLoadErrorComponent } from '@hcworkspace/shared/user-interface/error-templates';
+import { DesignationTakeoffSearchComponent } from './container/designation-takeoff-search/designation-takeoff-search.component';
 
 @NgModule({
   imports: [
@@ -37,7 +38,8 @@ import { DataLoadErrorComponent } from '@hcworkspace/shared/user-interface/error
     HcuiTakeoffEstimateUiModule,
     HcuiTakeoffCustomItemsFeatureModule,
     HcuiWbsFeatureModule,
-    DataLoadErrorComponent
+    DataLoadErrorComponent,
+    WbsSelectComponent
   ],
   declarations: [
     AssemblyTakeoffSearchComponent,
@@ -46,6 +48,7 @@ import { DataLoadErrorComponent } from '@hcworkspace/shared/user-interface/error
     AssemblyItemsGridComponent,
     AssemblyItemSearchComponent,
     EditAssemblyPanelComponent,
+    DesignationTakeoffSearchComponent
   ],
   providers: [
     {
@@ -54,6 +57,6 @@ import { DataLoadErrorComponent } from '@hcworkspace/shared/user-interface/error
       multi: true,
     },
   ],
-  exports: [AssemblyTakeoffSearchComponent, AssemblyTakeoffDetailComponent, AssemblyTakeoffPanelComponent, EditAssemblyPanelComponent],
+  exports: [AssemblyTakeoffSearchComponent, AssemblyTakeoffDetailComponent, AssemblyTakeoffPanelComponent, EditAssemblyPanelComponent, DesignationTakeoffSearchComponent],
 })
 export class HcuiTakeoffAssembliesFeatureModule {}

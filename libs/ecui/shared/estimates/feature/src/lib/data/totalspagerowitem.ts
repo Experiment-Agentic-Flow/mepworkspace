@@ -23,7 +23,6 @@ export enum TotalsPageRowItemType {
 // these items from the list of active markups and subtotals
 // 
 
-// tslint:disable: member-ordering
 
 export class TotalsPageRowItem extends EstimatingEntity {
     excludeFromReports: boolean = false;

@@ -8,7 +8,7 @@ import {
   ItemMeasureType,
 } from '@hcworkspace/data-models/estimate-models';
 import { Assembly, AssemblyItem } from '@hcworkspace/hcui/takeoff/assemblies/model';
-import { DiscountOrigin, EstimateLineItem, LaborOrigin, Origin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
+import { EstimateLineItem, LaborOrigin, Origin, PriceOrigin } from '@hcworkspace/takeoff/estimate/model';
 import { LaborUnits } from '@hcworkspace/shared/estimating/estimates/model';
 
 describe('AssemblyMapperService', () => {
@@ -61,7 +61,6 @@ describe('AssemblyMapperService', () => {
       discountMultiplier: 1,
       netPrice: 0,
       priceOrigin: undefined,
-      discountOrigin: undefined,
       laborOrigin: undefined,
       laborType: undefined,
     } as ContentItem;
@@ -218,7 +217,6 @@ describe('AssemblyMapperService', () => {
       discountMultiplier: assemblyItemContent.discountMultiplier,
       netPrice: assemblyItemContent.netPrice,
       priceOrigin: assemblyItemContent.priceOrigin,
-      discountOrigin: assemblyItemContent.discountOrigin,
       laborOrigin: assemblyItemContent.laborOrigin,
       laborType: assemblyItemContent.laborType,
     });
@@ -280,7 +278,6 @@ describe('AssemblyMapperService', () => {
           itemFrequency: 5,
           itemQuantity: 4,
         },
-        discountOrigin: DiscountOrigin.CompanyDefined,
         discountMultiplier: 1,
         quantity: 19,
       },
@@ -331,7 +328,6 @@ describe('AssemblyMapperService', () => {
           unitPrice: assembly.unitPrice,
           netPrice: assembly.netPrice,
           priceOrigin: PriceOrigin.CompanyDefined,
-          discountOrigin: undefined,
           discountMultiplier: 0.5,
           laborOrigin: assembly.laborOrigin,
           laborType: assembly.laborType,
@@ -360,7 +356,6 @@ describe('AssemblyMapperService', () => {
           totalQuantity: 19,
           unitPrice: assembly.unitPrice,
           netPrice: assembly.netPrice,
-          discountOrigin: DiscountOrigin.CompanyDefined,
           priceOrigin: undefined,
           discountMultiplier: 1,
           laborOrigin: assembly.laborOrigin,

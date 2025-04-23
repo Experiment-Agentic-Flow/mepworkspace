@@ -1,6 +1,7 @@
 import { EstimateLineItem } from '@hcworkspace/takeoff/estimate/model';
 import * as EstimateTakeoffActions from './estimate-takeoff.actions';
 import { EstimateTakeoffState, estimatesTakeoffReducer, initialState } from './estimate-takeoff.reducer';
+import { select } from '@ngrx/store';
 
 describe('EstimateTakeoff Reducer', () => {
   it('should set the selectedEstimateLineItem in state when setSelectedLineItem is executed', () => {
@@ -108,7 +109,7 @@ describe('EstimateTakeoff Reducer', () => {
   describe('assemblyLineItemDetailsLoaded', () => {
     it('should add the assembly details if doesnt already exist in the auditTrailExpandedDetails array', () => {
       const action = EstimateTakeoffActions.expandedRowItemDetailsLoaded(
-        {items: <any>[{drawingId: "DRAW_123"}], rowId: '123456'});
+        {items: <any>[{drawingId: "DRAW_123"}], rowId: '123456', selectedWbsCategoryName: 'test_category'});
       const currentState: EstimateTakeoffState = {
         ...initialState,
         auditTrailExpandedRowDetails: [],
@@ -119,13 +120,14 @@ describe('EstimateTakeoff Reducer', () => {
       expect(updatedState.auditTrailExpandedRowDetails).toEqual([{
         lineItemId: "123456",
         rowUpdated: false,
-        lineItems: [{drawingId: "DRAW_123"}]
+        lineItems: [{drawingId: "DRAW_123"}],
+        selectedWbsCategoryName: 'test_category'
       }]);
     });
 
     it('should update the assembly details if already exist in the expandedAssemblyLineItems array', () => {
       const action = EstimateTakeoffActions.expandedRowItemDetailsLoaded(
-        {items: <any>[{drawingId: "DRAW_567"}], rowId: '123456'});
+        {items: <any>[{drawingId: "DRAW_567"}], rowId: '123456', selectedWbsCategoryName: 'test_category'});
       const currentState: EstimateTakeoffState = {
         ...initialState,
         auditTrailExpandedRowDetails: [
@@ -137,7 +139,8 @@ describe('EstimateTakeoff Reducer', () => {
           <any>{
             lineItemId: "7891011",
             rowUpdated: true,
-            lineItems: [<any>{drawingId: "DRAW_101112"}]
+            lineItems: [<any>{drawingId: "DRAW_101112"}],
+             selectedWbsCategoryName: ''
           }
         ],
       };
@@ -148,12 +151,14 @@ describe('EstimateTakeoff Reducer', () => {
         <any>{
           lineItemId: "123456",
           rowUpdated: false,
-          lineItems: [<any>{ drawingId: "DRAW_567"}]
+          lineItems: [<any>{ drawingId: "DRAW_567"}],
+           selectedWbsCategoryName: 'test_category'
         },
         <any>{
           lineItemId: "7891011",
           rowUpdated: true,
-          lineItems: [<any>{drawingId: "DRAW_101112"}]
+          lineItems: [<any>{drawingId: "DRAW_101112"}],
+          selectedWbsCategoryName: ''
         }
       ]);
     });
@@ -582,58 +587,8 @@ describe('EstimateTakeoff Reducer', () => {
     });
   });
 
-  describe('duplicateAssembly & duplicateAssemblySuccess', () => {
-    it('should set the isEstimateItemDuplicated and isEstimateItemError on false when duplicateAssembly()', () => {
-      const action = EstimateTakeoffActions.duplicateAssembly({ assembly: <EstimateLineItem>{} });
-      const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
+  describe('duplicateEstimateLineItems Success', () => {
 
-      expect(result).toBeDefined();
-      expect(result.isDuplicatedSuccessfully).toBe(false);
-      expect(result.isEstimateItemError).toBe(false);
-    });
-
-    it('should clear properties when duplicateAssemblySuccess()', () => {
-      const action = EstimateTakeoffActions.duplicateAssemblySuccess({ assembly: <EstimateLineItem>{} });
-      const currentState: EstimateTakeoffState = {
-        ...initialState,
-        selectedEstimateLineItem: <any>{},
-      };
-
-      const resultState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
-
-      expect(resultState).toBeDefined();
-
-      expect(resultState.isDuplicatedSuccessfully).toBe(true);
-      expect(resultState.isEstimateItemError).toBe(false);
-      expect(resultState.selectedEstimateLineItem).toBeUndefined();
-    });
-  });
-
-  describe('duplicateEstimateLineItem(s) & duplicateEstimateLineItem(s)Success', () => {
-    it('should set the isEstimateItemDuplicated and isEstimateItemError on false when duplicateEstimateLineItem()', () => {
-      const action = EstimateTakeoffActions.duplicateEstimateLineItem({ lineItem: <EstimateLineItem>{} });
-      const result: EstimateTakeoffState = estimatesTakeoffReducer(undefined, action);
-
-      expect(result).toBeDefined();
-      expect(result.isDuplicatedSuccessfully).toBe(false);
-      expect(result.isEstimateItemError).toBe(false);
-    });
-
-    it('should clear properties when duplicateEstimateLineItemSuccess()', () => {
-      const action = EstimateTakeoffActions.duplicateEstimateLineItemSuccess({ lineItem: <EstimateLineItem>{} });
-      const currentState: EstimateTakeoffState = {
-        ...initialState,
-        selectedEstimateLineItem: <EstimateLineItem>{},
-      };
-
-      const resultState: EstimateTakeoffState = estimatesTakeoffReducer(currentState, action);
-
-      expect(resultState).toBeDefined();
-
-      expect(resultState.isDuplicatedSuccessfully).toBe(true);
-      expect(resultState.isEstimateItemError).toBe(false);
-      expect(resultState.selectedEstimateLineItem).toBeUndefined();
-    });
 
     it('should set the isEstimateItemDuplicated and isEstimateItemError on false when duplicateEstimateLineItem()', () => {
       const action = EstimateTakeoffActions.duplicateEstimateLineItems({ estimateId: '123', lineItems: [] });

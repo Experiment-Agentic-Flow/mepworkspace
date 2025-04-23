@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { ElementRef, Injectable } from '@angular/core';
 import {
   DownloadFile,
   DownloadFilesData,
@@ -10,10 +10,11 @@ import {
   PopupType,
   ProductDetailsFile,
 } from '@hcworkspace/vendorweb3d/shared/model';
-import { BehaviorSubject, filter, forkJoin, from, map, Observable, Subject, switchMap, take } from 'rxjs';
+import { BehaviorSubject, filter, forkJoin, from, map, Observable, Subject, switchMap, take, takeWhile } from 'rxjs';
 import { firstValueFrom } from 'rxjs';
 import { PopupControlService } from '../popup/popup-control.service';
 import { Vendorweb3dDownloadFilesFacade } from '@hcworkspace/vendorweb3d/shared/data-access';
+import { AltchaVerificationService } from '../altcha-verification/altcha-verification.service';
 
 @Injectable({
   providedIn: 'root',
@@ -33,55 +34,51 @@ export class DownloadFilesService {
   openHistoryTab = new BehaviorSubject<boolean>(false);
   cancelAllDownloadsWithExistingNames = false;
   confirmReplaceAll = false;
+  challenge = new Subject<string>();
 
   constructor(
     private downloadFilesFacade: Vendorweb3dDownloadFilesFacade,
-    private popupControlService: PopupControlService
+    private popupControlService: PopupControlService,
+    private altchaVerificationService: AltchaVerificationService
   ) {}
 
-  async initDownloadFiles(files: ProductDetailsFile[], screenType: string) {
+  async initDownloadFiles(productDetailsFile: ProductDetailsFile[], screenType: string, altchaWidget: ElementRef) {
     try {
       const directoryHandle = await this.openDirectoryPicker(screenType);
       if (directoryHandle) {
-        const fileChunks = this.chunkArray(files, 25);
+        this.verifyCaptcha(altchaWidget, screenType);
+        const challenge = await firstValueFrom(this.challenge)
+        const filesToDownload = this.prepareFilesToDownload(productDetailsFile);
+        this.downloadFilesFacade.clearDownloadFiles();
+        this.downloadFilesFacade.downloadFiles(filesToDownload, challenge);
 
-        for (const chunk of fileChunks) {
-          if (this.stopDownload) {
-            break;
-          }
+        this.downloading.next({ screenType, isDownloading: true });
+        const files = await firstValueFrom(
+          this.downloadFilesFacade.downloadFiles$.pipe(
+            filter((files) => !!files.length),
+            take(1)
+          )
+        );
 
-          const filesToDownload = this.prepareFilesToDownload(chunk);
-          this.downloadFilesFacade.clearDownloadFiles();
-          this.downloadFilesFacade.downloadFiles(filesToDownload);
+        await this.handleFileDownloads(files, directoryHandle);
 
-          this.downloading.next({ screenType, isDownloading: true });
-          const files = await firstValueFrom(
-            this.downloadFilesFacade.downloadFiles$.pipe(
-              filter((files) => !!files.length),
-              take(1)
-            )
-          );
-
-          await this.handleFileDownloads(files, directoryHandle);
-        }
-
-        this.downloadFilesSuccess.next({ screenType, filesIds: this.successedDownloadedFilesIds, productsIds: this.successedDownloadedProductsIds });
+        this.downloadFilesSuccess.next({
+          screenType,
+          filesIds: this.successedDownloadedFilesIds,
+          productsIds: this.successedDownloadedProductsIds,
+        });
       }
     } catch {
-      this.downloadFilesFailed.next({ screenType, filesIds: this.failedDownloadedFilesIds, productsIds: this.failedDownloadedProductsIds });
+      this.downloadFilesFailed.next({
+        screenType,
+        filesIds: this.failedDownloadedFilesIds,
+        productsIds: this.failedDownloadedProductsIds,
+      });
     } finally {
       this.downloading.next({ screenType, isDownloading: false });
       this.resetObservables();
       this.resetValues();
     }
-  }
-
-  private chunkArray(array: ProductDetailsFile[], chunkSize: number): ProductDetailsFile[][] {
-    const result = [];
-    for (let i = 0; i < array.length; i += chunkSize) {
-      result.push(array.slice(i, i + chunkSize));
-    }
-    return result;
   }
 
   private async openDirectoryPicker(screen: string): Promise<FileSystemDirectoryHandle> {
@@ -208,6 +205,7 @@ export class DownloadFilesService {
     files.forEach((file) => {
       file.fileDownloads.forEach((fileDownload) => {
         const observable = from(this.downloadBlobFile(fileDownload.downloadUrl)).pipe(
+          takeWhile(() => !this.stopDownload),
           map(async (blob) => {
             const imageBlob: Blob | undefined = await this.downloadBlobFile(fileDownload.image);
 
@@ -315,6 +313,12 @@ export class DownloadFilesService {
         }
       });
     });
+  }
+
+  private verifyCaptcha(altchaWidget: ElementRef, screenType: string ): void {
+    const element = altchaWidget.nativeElement;
+    this.altchaVerificationService.setAltchaStatusVisibility(true, screenType);
+    element.verify();
   }
 
   resetObservables(): void {

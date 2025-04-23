@@ -22,7 +22,7 @@ import { annotationsReducer, AnnotationsState, initialState } from './annotation
 
 describe('Annotations Reducer', () => {
   beforeEach(() => {
-    spyOn(Guid, 'create').and.returnValue({ toString: () => 'new-guid' } as Guid);
+    jest.spyOn(Guid, 'create').mockReturnValue({ toString: () => 'new-guid' } as Guid);
   });
 
   describe('default', () => {
@@ -144,6 +144,10 @@ describe('Annotations Reducer', () => {
             layerId1: { checked: true, isVisible: true },
             layerId2: { checked: false, isVisible: false },
           } as Record<string, { checked: boolean; isVisible: boolean }>,
+          workspaces: {
+            workspaces1: { checked: true, isVisible: true },
+            workspaces2: { checked: false, isVisible: false },
+          } as Record<string, { checked: boolean; isVisible: boolean }>,
           isNonTakeoffChecked: true,
           isLinkedChecked: false,
           isUnlinkedChecked: false,
@@ -166,6 +170,10 @@ describe('Annotations Reducer', () => {
         layers: {
           layerId1: { checked: true, isVisible: false },
           layerId2: { checked: false, isVisible: false },
+        } as Record<string, { checked: boolean; isVisible: boolean }>,
+        workspaces: {
+          workspaces1: { checked: true, isVisible: false },
+          workspaces2: { checked: false, isVisible: false },
         } as Record<string, { checked: boolean; isVisible: boolean }>,
         isNonTakeoffChecked: true,
         isLinkedChecked: false,
@@ -618,7 +626,7 @@ describe('Annotations Reducer', () => {
           });
         });
 
-        it('should find and replace an existing continuation points from other annotations group with in the same multipage ', () => {
+        it('should find and replace an existing continuation points from other annotations group with in the same multi-page ', () => {
           const mockNewAnnotationGroup1: AnnotationGroup = {
             id: 'g1',
             multiPageId: 'multiPageId',
@@ -635,7 +643,7 @@ describe('Annotations Reducer', () => {
                 type: 'circle',
                 groupType: 'arrow',
                 groupId: 'g1',
-                multiDrawingLink: { allCounts: [{ count: 1, lenght: 2, segment: 3 }] },
+                multiDrawingLink: { allCounts: [{ count: 1, length: 2, segment: 3 }] },
               },
             ],
             drawingId: 'test-drawingId',
@@ -655,8 +663,8 @@ describe('Annotations Reducer', () => {
                 groupId: 'g2',
                 multiDrawingLink: {
                   allCounts: [
-                    { count: 1, lenght: 2, segment: 3 },
-                    { count: 4, lenght: 5, segment: 6 },
+                    { count: 1, length: 2, segment: 3 },
+                    { count: 4, length: 5, segment: 6 },
                   ],
                 },
               },
@@ -715,7 +723,7 @@ describe('Annotations Reducer', () => {
                 type: 'circle',
                 groupType: 'arrow',
                 groupId: 'g1',
-                multiDrawingLink: { allCounts: [{ count: 1, lenght: 2, segment: 3 }] },
+                multiDrawingLink: { allCounts: [{ count: 1, length: 2, segment: 3 }] },
               },
             ],
             drawingId: 'test-drawingId',
@@ -769,7 +777,7 @@ describe('Annotations Reducer', () => {
           expect(contPoint.multiDrawingLink.allCounts).toEqual(undefined);
         });
 
-        it('should update estimate line item and takeoff for groups in the same multipage ', () => {
+        it('should update estimate line item and takeoff for groups in the same multi-page ', () => {
           const mockNewAnnotationGroup1: AnnotationGroup = {
             id: 'g1',
             multiPageId: 'multiPageId',
@@ -789,7 +797,7 @@ describe('Annotations Reducer', () => {
                 groupType: 'arrow',
                 groupId: 'g1',
                 takeoffId: 'estimateLineItemId1',
-                multiDrawingLink: { allCounts: [{ count: 1, lenght: 2, segment: 3 }] },
+                multiDrawingLink: { allCounts: [{ count: 1, length: 2, segment: 3 }] },
               },
             ],
             drawingId: 'test-drawingId',
@@ -808,8 +816,8 @@ describe('Annotations Reducer', () => {
                 groupId: 'g2',
                 multiDrawingLink: {
                   allCounts: [
-                    { count: 1, lenght: 2, segment: 3 },
-                    { count: 4, lenght: 5, segment: 6 },
+                    { count: 1, length: 2, segment: 3 },
+                    { count: 4, length: 5, segment: 6 },
                   ],
                 },
               },
@@ -845,7 +853,7 @@ describe('Annotations Reducer', () => {
           });
         });
 
-        it('should not modify other state variables (such as isDetailsPanelPinned; see HON-20077)', () => {
+        it('should not modify other state variables (such as loaded; see HON-20077)', () => {
           const state = {
             ...initialState,
             drawingId: 'test-drawingId',
@@ -855,7 +863,7 @@ describe('Annotations Reducer', () => {
                 estimateLineItemId: null,
               } as AnnotationGroup,
             ],
-            isDetailsPanelPinned: true,
+            loaded: true,
           };
           deepFreeze(state);
 
@@ -865,7 +873,7 @@ describe('Annotations Reducer', () => {
           } as AnnotationGroup);
           const result: AnnotationsState = annotationsReducer(state, action);
 
-          expect(result.isDetailsPanelPinned).toBe(true);
+          expect(result.loaded).toBe(true);
         });
 
         it('should not add saved annotation group to list if it is from a different drawing', () => {
@@ -1034,6 +1042,95 @@ describe('Annotations Reducer', () => {
       const result: AnnotationsState = annotationsReducer(state, action);
 
       expect(result.pendingAnnotationGroupsById).toEqual({ 'pending-group-id1': pendingGroup1 });
+    });
+  });
+
+  describe('updateAnnotationGroupUpdateTakeoffSagaSuccess', () => {
+    it('should update annotationsSaved', () => {
+      const saveObjects = [
+        {
+          annotationGroup: {
+            id: 'saved-group1-id',
+            drawingId: 'test-drawingId',
+            estimateLineItemId: 'takeoff1-id',
+            annotations: [
+              {
+                id: 'a1',
+                type: 'line',
+                groupType: 'arrow',
+                groupId: 'g1',
+              },
+              {
+                id: 'a2',
+                type: 'circle',
+                groupType: 'arrow',
+                groupId: 'g1',
+              },
+              {
+                id: 'a3',
+                type: 'line',
+                groupType: 'arrow',
+                groupId: 'g1',
+              },
+            ],
+          } as AnnotationGroup,
+          crudOperation: CrudOperation.save,
+        },
+      ] as AnnotationGroupSaveObject[];
+
+      const action = annotationsActions.updateAnnotationGroupsUpdateTakeoffSagaSuccess(saveObjects);
+      const result: AnnotationsState = annotationsReducer(
+        {
+          ...initialState,
+          annotationGroups: [
+            {
+              id: 'saved-group1-id',
+              estimateLineItemId: 'takeoff1-id',
+              annotations: [
+                {
+                  id: 'a1',
+                  type: 'line',
+                  groupType: 'arrow',
+                  groupId: 'g1',
+                },
+                {
+                  id: 'a2',
+                  type: 'circle',
+                  groupType: 'arrow',
+                  groupId: 'g1',
+                },
+              ],
+            },
+          ] as AnnotationGroup[],
+        },
+        action
+      );
+
+      expect(result.annotationsSaved).toEqual({
+        annotationGroupIds: ['saved-group1-id'],
+        drawingId: 'test-drawingId',
+        replacedAnnotationGroups: [
+          {
+            id: 'saved-group1-id',
+            estimateLineItemId: 'takeoff1-id',
+            annotations: [
+              {
+                id: 'a1',
+                type: 'line',
+                groupType: 'arrow',
+                groupId: 'g1',
+              },
+              {
+                id: 'a2',
+                type: 'circle',
+                groupType: 'arrow',
+                groupId: 'g1',
+              },
+            ],
+          },
+        ] as AnnotationGroup[],
+        correlationId: 'new-guid',
+      });
     });
   });
 
@@ -1291,12 +1388,12 @@ describe('Annotations Reducer', () => {
         previousState,
         annotationsActions.saveAnnotationGroupsSuccess([
           {
-            actionType: ActionType.linkedViewDelete,
+            actionType: ActionType.deleteLinkedView,
             annotationGroup: { id: 'linkedView1-id', drawingId: 'drawing1-id' } as AnnotationGroup,
             crudOperation: CrudOperation.delete,
           },
           {
-            actionType: ActionType.linkedViewDelete,
+            actionType: ActionType.deleteLinkedView,
             annotationGroup: { id: 'linkedView2-id', drawingId: 'drawing1-id' } as AnnotationGroup,
             crudOperation: CrudOperation.delete,
           },
@@ -1322,12 +1419,12 @@ describe('Annotations Reducer', () => {
         previousState,
         annotationsActions.saveAnnotationGroupsSuccess([
           {
-            actionType: ActionType.linkedViewDelete,
+            actionType: ActionType.deleteLinkedView,
             annotationGroup: { id: 'linkedView1-id', drawingId: 'drawing1-id' } as AnnotationGroup,
             crudOperation: CrudOperation.delete,
           },
           {
-            actionType: ActionType.linkedViewDelete,
+            actionType: ActionType.deleteLinkedView,
             annotationGroup: { id: 'linkedView2-id', drawingId: 'drawing1-id' } as AnnotationGroup,
             crudOperation: CrudOperation.delete,
           },
@@ -1383,7 +1480,7 @@ describe('Annotations Reducer', () => {
         state,
         annotationsActions.saveAnnotationGroupsSuccess([
           {
-            actionType: ActionType.linkedViewDelete,
+            actionType: ActionType.deleteLinkedView,
             annotationGroup: {
               id: 'annotation-group-action-id',
               estimateLineItemId: 'estimate-line-item-id-1',
@@ -1411,7 +1508,7 @@ describe('Annotations Reducer', () => {
         state,
         annotationsActions.saveAnnotationGroupsSuccess([
           {
-            actionType: ActionType.linkedViewDelete,
+            actionType: ActionType.deleteLinkedView,
             annotationGroup: {
               id: 'annotation-group-state-id',
               estimateLineItemId: 'estimate-line-item-id-1',
@@ -1439,7 +1536,7 @@ describe('Annotations Reducer', () => {
         state,
         annotationsActions.saveAnnotationGroupsSuccess([
           {
-            actionType: ActionType.linkedViewDelete,
+            actionType: ActionType.deleteLinkedView,
             annotationGroup: {
               id: 'annotation-group-state-id',
               estimateLineItemId: 'estimate-line-item-id-1',
@@ -1685,7 +1782,7 @@ describe('Annotations Reducer', () => {
         state,
         annotationsActions.mergeSaveAnnotationGroupsSuccess([
           {
-            actionType: ActionType.linkedViewDelete,
+            actionType: ActionType.deleteLinkedView,
             annotationGroup: {
               id: 'annotation-group-action-id',
               estimateLineItemId: 'estimate-line-item-id-1',
@@ -1713,7 +1810,7 @@ describe('Annotations Reducer', () => {
         state,
         annotationsActions.mergeSaveAnnotationGroupsSuccess([
           {
-            actionType: ActionType.linkedViewDelete,
+            actionType: ActionType.deleteLinkedView,
             annotationGroup: {
               id: 'annotation-group-state-id',
               estimateLineItemId: 'estimate-line-item-id-1',
@@ -1741,7 +1838,7 @@ describe('Annotations Reducer', () => {
         state,
         annotationsActions.mergeSaveAnnotationGroupsSuccess([
           {
-            actionType: ActionType.linkedViewDelete,
+            actionType: ActionType.deleteLinkedView,
             annotationGroup: {
               id: 'annotation-group-state-id',
               estimateLineItemId: 'estimate-line-item-id-1',
@@ -1987,7 +2084,7 @@ describe('Annotations Reducer', () => {
         state,
         annotationsActions.splitSaveAnnotationGroupsSuccess([
           {
-            actionType: ActionType.linkedViewDelete,
+            actionType: ActionType.deleteLinkedView,
             annotationGroup: {
               id: 'annotation-group-action-id',
               estimateLineItemId: 'estimate-line-item-id-1',
@@ -2015,7 +2112,7 @@ describe('Annotations Reducer', () => {
         state,
         annotationsActions.splitSaveAnnotationGroupsSuccess([
           {
-            actionType: ActionType.linkedViewDelete,
+            actionType: ActionType.deleteLinkedView,
             annotationGroup: {
               id: 'annotation-group-state-id',
               estimateLineItemId: 'estimate-line-item-id-1',
@@ -2043,7 +2140,7 @@ describe('Annotations Reducer', () => {
         state,
         annotationsActions.splitSaveAnnotationGroupsSuccess([
           {
-            actionType: ActionType.linkedViewDelete,
+            actionType: ActionType.deleteLinkedView,
             annotationGroup: {
               id: 'annotation-group-state-id',
               estimateLineItemId: 'estimate-line-item-id-1',
@@ -2108,7 +2205,7 @@ describe('Annotations Reducer', () => {
       });
     });
 
-    it('should find and replace an existing continuation points from other annotations group with in the same multipage ', () => {
+    it('should find and replace an existing continuation points from other annotations group with in the same multi-page ', () => {
       const mockNewAnnotationGroup1: AnnotationGroup = {
         id: 'g1',
         multiPageId: 'multiPageId',
@@ -2125,7 +2222,7 @@ describe('Annotations Reducer', () => {
             type: 'circle',
             groupType: 'arrow',
             groupId: 'g1',
-            multiDrawingLink: { allCounts: [{ count: 1, lenght: 2, segment: 3 }] },
+            multiDrawingLink: { allCounts: [{ count: 1, length: 2, segment: 3 }] },
           },
         ],
         drawingId: '222',
@@ -2145,8 +2242,8 @@ describe('Annotations Reducer', () => {
             groupId: 'g2',
             multiDrawingLink: {
               allCounts: [
-                { count: 1, lenght: 2, segment: 3 },
-                { count: 4, lenght: 5, segment: 6 },
+                { count: 1, length: 2, segment: 3 },
+                { count: 4, length: 5, segment: 6 },
               ],
             },
           },
@@ -2186,7 +2283,7 @@ describe('Annotations Reducer', () => {
       );
     });
 
-    it('should update estimate line item and takeoff for groups in the same multipage ', () => {
+    it('should update estimate line item and takeoff for groups in the same multi-page ', () => {
       const mockNewAnnotationGroup1: AnnotationGroup = {
         id: 'g1',
         multiPageId: 'multiPageId',
@@ -2206,7 +2303,7 @@ describe('Annotations Reducer', () => {
             groupType: 'arrow',
             groupId: 'g1',
             takeoffId: 'estimateLineItemId1',
-            multiDrawingLink: { allCounts: [{ count: 1, lenght: 2, segment: 3 }] },
+            multiDrawingLink: { allCounts: [{ count: 1, length: 2, segment: 3 }] },
           },
         ],
         drawingId: '222',
@@ -2225,8 +2322,8 @@ describe('Annotations Reducer', () => {
             groupId: 'g2',
             multiDrawingLink: {
               allCounts: [
-                { count: 1, lenght: 2, segment: 3 },
-                { count: 4, lenght: 5, segment: 6 },
+                { count: 1, length: 2, segment: 3 },
+                { count: 4, length: 5, segment: 6 },
               ],
             },
           },
@@ -2531,7 +2628,7 @@ describe('Annotations Reducer', () => {
       })
     );
 
-    it('should change visibility for updated annotations which are in the same multipage', () => {
+    it('should change visibility for updated annotations which are in the same multi-page', () => {
       const takeOffIdsByDrawingIds: TakeOffIdsByDrawingIdAndMultiPageId[] = [
         { drawingId: 'drawingId5', takeoffIds: ['estimateLineItemId1'], multiPageId: 'multiPageId' },
       ];
@@ -2641,7 +2738,7 @@ describe('Annotations Reducer', () => {
       })
     );
 
-    it('should change visibility for updated annotations which are in the same multipage', () => {
+    it('should change visibility for updated annotations which are in the same multi-page', () => {
       const groupIds: string[] = ['groupId3'];
       const payload = {
         groupIds: groupIds,
@@ -2911,18 +3008,6 @@ describe('Annotations Reducer', () => {
       expect(result.annotationGroups[1].description).toEqual('description-2');
       expect(result.annotationGroups[2].description).toEqual(null);
     });
-  });
-
-  it('pinAnnotationDetailsPanel should set isDetailsPanelPinned to true', () => {
-    const action = annotationsActions.pinAnnotationDetailsPanel(true);
-    const result: AnnotationsState = annotationsReducer(initialState, action);
-    expect(result.isDetailsPanelPinned).toBe(true);
-  });
-
-  it('toggleAnnotationDetailsPanel should set showAnnotationDetailsPanel to true', () => {
-    const action = annotationsActions.toggleAnnotationDetailsPanel(true);
-    const result: AnnotationsState = annotationsReducer(initialState, action);
-    expect(result.showAnnotationDetailsPanel).toBe(true);
   });
 
   it('toggleEstimationFilters should set isEstimationFilteringToggled to false', () => {
@@ -3413,6 +3498,72 @@ describe('Annotations Reducer', () => {
       });
     });
   });
+  describe('syncDeleteAnnotationGroupsByItemIdsFromTypicalSuccess', () => {
+    it('should remove the deleted annotation group with the passed in id when syncDeleteAnnotationGroupsByItemIdsFromTypicalSuccess action is executed', () => {
+      const state = {
+        ...initialState,
+        annotationGroups: [
+          {
+            id: '111',
+            annotations: [],
+            drawingId: '222',
+            estimateId: '333',
+            estimateLineItemId: '999',
+            order: 1,
+          },
+          {
+            id: '156',
+            annotations: [],
+            drawingId: '222',
+            estimateId: '333',
+            estimateLineItemId: '123456',
+            order: 2,
+          },
+        ],
+        isAnnotationGroupDeleted: false,
+      } as AnnotationsState;
+
+      const action = AnnotationCommands.syncDeleteAnnotationGroupsByItemIdsFromTypicalSuccess(['123456']);
+      const result: AnnotationsState = annotationsReducer(state, action);
+      expect(result).toBeDefined();
+      expect(result.annotationGroups).toEqual([
+        {
+          id: '111',
+          annotations: [],
+          drawingId: '222',
+          estimateId: '333',
+          estimateLineItemId: '999',
+          order: 1,
+        },
+      ]);
+      expect(result.isAnnotationGroupDeleted).toBe(true);
+      expect(result.annotationsDeleted).toEqual({ drawingId: '222', correlationId: 'new-guid' });
+    });
+
+    it('should not specify drawingId in annotationsDeleted if deleted group is multi-page', () => {
+      const state = {
+        ...initialState,
+        annotationGroups: [
+          {
+            id: 'test-groupId',
+            estimateLineItemId: 'test-takeoffId',
+            drawingId: 'test-drawingId',
+            multiPageId: 'test-multiPageId',
+          },
+        ] as AnnotationGroup[],
+      } as AnnotationsState;
+
+      const result = annotationsReducer(
+        state,
+        AnnotationCommands.syncDeleteAnnotationGroupsByItemIdsFromTypicalSuccess(['test-takeoffId'])
+      );
+
+      expect(result.annotationsDeleted).toEqual({
+        drawingId: undefined,
+        correlationId: 'new-guid',
+      });
+    });
+  });
 
   describe('updateAnnotationFilterCategories', () => {
     it('should set the annotation filter', () => {
@@ -3424,6 +3575,9 @@ describe('Annotations Reducer', () => {
           } as Record<string, { checked: boolean; isVisible: boolean }>,
           layers: {
             layerId1: { checked: true, isVisible: false },
+          } as Record<string, { checked: boolean; isVisible: boolean }>,
+          workspaces: {
+            workspaces1: { checked: true, isVisible: false },
           } as Record<string, { checked: boolean; isVisible: boolean }>,
           isNonTakeoffChecked: true,
           isLinkedChecked: false,
@@ -3444,6 +3598,14 @@ describe('Annotations Reducer', () => {
           user: { id: 'userId3' } as AnnotationGroupUser,
         } as AnnotationGroup,
         { id: 'annotation-group-id-4', annotations: [{ id: 'annotation-id-4', hidden: false }] } as AnnotationGroup,
+        {
+          id: 'annotation-group-id-5',
+          annotations: [{ id: 'annotation-id-5', hidden: false, label: 'workspaces1' }],
+        } as AnnotationGroup,
+        {
+          id: 'annotation-group-id-6',
+          annotations: [{ id: 'annotation-id-6', hidden: false, label: 'workspaces2' }],
+        } as AnnotationGroup,
       ] as AnnotationGroup[]);
 
       const result: AnnotationsState = annotationsReducer(state, action);
@@ -3458,6 +3620,10 @@ describe('Annotations Reducer', () => {
           layerId1: { checked: true, isVisible: true },
           layerId3: { checked: true, isVisible: true },
           default: { checked: true, isVisible: true },
+        } as Record<string, { checked: boolean; isVisible: boolean }>,
+        workspaces: {
+          workspaces1: { checked: true, isVisible: true },
+          workspaces2: { checked: true, isVisible: true },
         } as Record<string, { checked: boolean; isVisible: boolean }>,
         isNonTakeoffChecked: true,
         isLinkedChecked: false,

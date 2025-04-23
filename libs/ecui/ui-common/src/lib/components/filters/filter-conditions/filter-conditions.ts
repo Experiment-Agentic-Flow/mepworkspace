@@ -1,4 +1,3 @@
-// tslint:disable-next-line: nx-enforce-module-boundaries
 
 import { FieldUtils } from "@hcworkspace/ecui/utils-common";
 import { DataTypeMask } from "@hcworkspace/ecui/utils-common-model";

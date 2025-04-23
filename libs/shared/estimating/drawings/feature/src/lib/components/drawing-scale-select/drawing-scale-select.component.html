@@ -50,7 +50,12 @@
 
   @if (showCalibrationOption()) {
     <ng-template ng-footer-tmp>
-      <button id="calibrateDrawingButton" class="theme-button-ghost" (click)="onCalibrate()">
+      <button
+        id="calibrateDrawingButton"
+        data-product-id="calibrateDrawingDropdownButton"
+        class="theme-button-ghost"
+        (click)="onCalibrate()"
+      >
         <i class="ticons ticons-create small-icon"></i>
         <span>{{ t('calibrateDrawing') }}</span>
       </button>
