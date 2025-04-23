@@ -591,17 +591,17 @@ namespace hcui_e2e.Steps.TypicalsSteps
       List<int> index1 = new List<int> { 0, 1 };
       List<int> index2 = new List<int> { 2 };
       List<int> index3 = new List<int> { 0, 1, 2 };
-      _typicalsHelper.EditTypical(0,index1, typicalsDataList[27], "Area", wbsAreaTag);
-      _typicalsHelper.EditTypical(1, index2, typicalsDataList[28], "Area", wbsAreaTag);
-      _typicalsHelper.EditTypical(2, index3, typicalsDataList[29], "Area", wbsAreaTag);
+      _typicalsHelper.EditTypical(0,index1, typicalsDataList[31], "Area", wbsAreaTag);
+      _typicalsHelper.EditTypical(1, index2, typicalsDataList[32], "Area", wbsAreaTag);
+      _typicalsHelper.EditTypical(2, index3, typicalsDataList[33], "Area", wbsAreaTag);
     }
 
     [Then(@"edited typical details should be displayed in audit trail grid")]
     public void ThenEditedTypicalDetailsShouldBeDisplayedInAuditTrailGrid()
     {
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[27], 0, typicalGraphical: true);
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[28], 1, typicalGraphical: true);
-      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[29], 2, typicalGraphical: true);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[31], 0, typicalGraphical: true);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[32], 1, typicalGraphical: true);
+      _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, typicalsDataList[33], 2, typicalGraphical: true);
       _projectHelper.DeleteAllProjects();
     }
   }
