@@ -1,9 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { RouterTestingModule } from "@angular/router/testing";
-// tslint:disable-next-line: nx-enforce-module-boundaries
-import { createKeyboardEvent, TestHelper } from "libs/ecui/utils-common/src/lib/test/test-helper";
-
+import { createKeyboardEvent, TestHelper } from '../../../test-helper';
 import { DataType } from  '@hcworkspace/ecui/utils-common-model';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
@@ -76,7 +74,7 @@ describe(InnerFilterComponent.name, () => {
 
         const elem = helper.getById(`${component.id}-filter${i}-text`);
         expect(elem).toBeDefined();
-        expect(elem.innerText).toBe(component.filterSource.source[i].name);
+        expect(elem.innerHTML).toBe(component.filterSource.source[i].name);
       }
 
       component.onExpandCollapseClick();
@@ -116,13 +114,11 @@ describe(InnerFilterComponent.name, () => {
       expect(component.filterSource.foundItems.length).toBe(3);
 
       const helper = new TestHelper(fixture.debugElement);
-      // tslint:disable-next-line: no-unused-expression
       helper.mustHaveIds["clearsearch"];
 
       component.clearSearch();
       fixture.detectChanges();
       expect(component.filterSource.foundItems.length).toBe(component.filterSource.source.length);
-      // tslint:disable-next-line: no-unused-expression
       helper.cantHaveIds["clearsearch"];
 
       component.input = "X";
@@ -134,7 +130,7 @@ describe(InnerFilterComponent.name, () => {
     });
     
     it("can check onKeyUpFilterChecked", () => {
-      //const spy = spyOn(component, 'toggleCondition');
+      //const spy = jest.spyOn(component, 'toggleCondition');
       component.onKeyUpFilterChecked({ key: KeyboardEventKey.Space } as KeyboardEvent, filter as unknown as FilterItem);
       expect(component.filterChecked).toBeTruthy();
 
@@ -156,15 +152,15 @@ describe(InnerFilterComponent.name, () => {
     });
 
     it("can check onKeyUpFilterChecked3", () => {
-      const spy = spyOn(component, 'toggleCondition');
+      const spy = jest.spyOn(component, 'toggleCondition');
       component.onKeyUpFilterChecked({ key: KeyboardEventKey.F1 } as KeyboardEvent, filter as unknown as FilterItem);
       expect(spy).not.toHaveBeenCalled();
     });
 
     it("can check onKeyUpFilterChecked1", () => {
         const event = { key: KeyboardEventKey.Space, preventDefault: () => { }, stopPropagation: () => { } } as unknown as MouseEvent;
-        spyOn(event, 'preventDefault');
-        spyOn(event, 'stopPropagation');
+        jest.spyOn(event, 'preventDefault');
+        jest.spyOn(event, 'stopPropagation');
         component.onClick(event);
         expect(event.preventDefault).toHaveBeenCalled();
         component.onClick(event);
@@ -243,7 +239,7 @@ describe(InnerFilterComponent.name + ' - condition', () => {
   it("can work with filter by condition", () => {
     expect(component.showFilterCondition).toBeTruthy();
 
-    const spy = spyOn(component.filterChanged, 'emit');
+    const spy = jest.spyOn(component.filterChanged, 'emit');
     component.notifyFilterChanged = true;
     component.onCondChanged({id: 'Contain', name: 'Contain'});
     expect(spy).toHaveBeenCalled();

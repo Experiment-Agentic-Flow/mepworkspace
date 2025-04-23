@@ -5,20 +5,35 @@
       <span class="common-toolbar-spacer"></span>
     </mat-toolbar>
   </div>
-
+  @if (isLoaded$ | async) {
   <div class="common-contentarea" style="width:100%">
     <mat-sidenav-container  class="common-side-nav-container">
       <mat-sidenav #drawer opened="true" mode="side" position="start" class="common-side-nav">
         <mat-nav-list>
-          <mat-list-item id="loadDetailsTab" routerLink="details" class="common-nav-list-item" [routerLinkActive]="['is-active']">
+          <mat-list-item id="loadDetailsTab" 
+            routerLink="details" 
+            queryParamsHandling="merge"
+            class="common-nav-list-item" 
+            [routerLinkActive]="['is-active']"
+            >
             <span [ngClass]="{'error':  hasDetailsValidationErrorsSignal()}">{{t('load.navigation.details')}}</span>
           </mat-list-item>
 
-          <mat-list-item id="loadConnectionTab" routerLink="connection" class="common-nav-list-item" [routerLinkActive]="['is-active']">
+          <mat-list-item id="loadConnectionTab" 
+            routerLink="connection"
+            queryParamsHandling="merge"
+            class="common-nav-list-item" 
+            [routerLinkActive]="['is-active']"
+            >
             {{t('load.navigation.connection')}}
           </mat-list-item>
           
-          <mat-list-item id="loadVoltageDropTab" routerLink="voltageDrop" class="common-nav-list-item" [routerLinkActive]="['is-active']">
+          <mat-list-item id="loadVoltageDropTab" 
+            routerLink="voltageDrop"
+            queryParamsHandling="merge"
+            class="common-nav-list-item" 
+            [routerLinkActive]="['is-active']"
+            >
             <span [ngClass]="{'error':  hasVoltageDropValidationErrorsSignal()}">{{t('load.navigation.voltageDrop')}}</span>
           </mat-list-item>
         </mat-nav-list>
@@ -29,7 +44,7 @@
       </mat-sidenav-content>
     </mat-sidenav-container>
   </div>
-
+  }
   <div class="common-footer">
     <div class="common-footer-button-container">
       <button id="applyLoadChanges" class="common-footer-button" style="width: 100%;" (click)="saveLoad(projectId,loadId, load)" 

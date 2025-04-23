@@ -183,6 +183,7 @@ export class MeasurementSummaryComponent {
         sortOrder: 'asc',
         sortIndex: 2,
         visible: anyLinked,
+        width: '20%',
       }),
       createColumnOptions({
         dataField: 'annotationDescription',
@@ -191,6 +192,7 @@ export class MeasurementSummaryComponent {
         sortOrder: 'asc',
         sortIndex: 3,
         allowEditing: true,
+        width: '20%',
       }),
       createColumnOptions({
         alignment: 'center',
@@ -257,8 +259,6 @@ export class MeasurementSummaryComponent {
     const gridOptions = createGridOptions({
       columns: this.columns(),
     });
-
-    gridOptions.keyExpr = 'id';
 
     gridOptions.selection.mode = 'single';
 

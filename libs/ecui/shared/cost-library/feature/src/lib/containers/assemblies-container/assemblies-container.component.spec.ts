@@ -3,7 +3,6 @@ import { waitForAsync, ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormsModule } from '@angular/forms';
 import { HashMap, TranslateParams, TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule } from '@ngneat/transloco-locale';
-// tslint:disable-next-line: nx-enforce-module-boundaries
 import { AssembliesFacade, Assembly, AssemblyMemberDto, LibraryData as LibraryDataVM } from '@hcworkspace/ecui/shared/cost-library/data-access';
 import { of, throwError } from 'rxjs';
 import { Variable } from '@hcworkspace/ecui/shared/formulas/model'

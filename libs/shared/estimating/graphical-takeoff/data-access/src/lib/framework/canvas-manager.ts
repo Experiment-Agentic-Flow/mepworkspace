@@ -44,6 +44,7 @@ import {
   scaleCalibrationToolName,
 } from '@hcworkspace/shared/estimating/graphical-takeoff/model';
 import { MepDialogService, createDialogOptions } from '@hcworkspace/shared/user-interface/mep-dialog';
+import { Logger } from '@hcworkspace/shared/utilities/logger';
 import { TranslocoService } from '@ngneat/transloco';
 import { fabric } from 'fabric';
 import { BehaviorSubject, Subject, combineLatest } from 'rxjs';
@@ -53,7 +54,6 @@ import ActiveCanvas from './+state/active-canvas';
 import ActiveUser from './+state/active-user';
 import Config from './config/config';
 import Constants, { REVIEW_COLOR } from './config/constants';
-import { AnnotationDeleteProcessor } from './core/annotation-delete.processor';
 import { AnnotationObjectLoader } from './core/annotation-object.loader';
 import Calculate from './core/calculate';
 import { CanvasBackgroundManager } from './core/canvas-background.manager';
@@ -80,7 +80,6 @@ import { CanvasStyleMapper } from './utils/canvas-style-mapper';
 import { RequestUtils } from './utils/request-utils';
 
 export const LOAD_DRAWING_REQUEST_TAG = 'CanvasManager.loadDrawing';
-
 @Injectable({
   providedIn: 'root',
 })
@@ -125,15 +124,16 @@ export class CanvasManager {
     private drawingCompareProcessor: DrawingCompareProcessor,
     private drawingsApi: DrawingsApi,
     private keyboardEventsHandler: KeyboardEventsHandler,
+    private logger: Logger,
     private objectEventsHandler: ObjectEventsHandler,
     private objectFactory: ObjectFactory,
     private panZoomEventsHandler: PanZoomEventsHandler,
     private patternUtils: PatternUtils,
+    private requestUtils: RequestUtils,
     private sharedGraphicalTakeoffFacade: SharedGraphicalTakeoffFacade,
     private translocoService: TranslocoService,
     private utilities: Utilities,
-    private workspaceUtil: WorkspaceUtil,
-    private requestUtils: RequestUtils
+    private workspaceUtil: WorkspaceUtil
   ) {
     fabricExtensionsService.initialize();
 
@@ -230,7 +230,12 @@ export class CanvasManager {
     }
 
     if (objectsToUpdate.length > 0)
-      this.dataSerializer.saveObjects(objectsToUpdate, { isNew: false, unCount: false, notify: false });
+      this.dataSerializer.saveObjects(objectsToUpdate, {
+        isNew: false,
+        unCount: false,
+        notify: false,
+        actionType: ActionType.updateAnnotationVersion,
+      });
 
     function updateToCurrentVersion(object: any) {
       //Null to V1 change: counted property on any takeoffable object is counted by default (ignoring items that have been linked to estimating client)
@@ -260,7 +265,7 @@ export class CanvasManager {
     maxZoomLevel?: number;
   }) {
     if (options.canvasId === null) {
-      console.log('error no canvas id provided');
+      this.logger.log('error no canvas id provided');
       return;
     }
 
@@ -503,7 +508,7 @@ export class CanvasManager {
     );
 
     const originalImage = await this.drawingCompareProcessor.loadImage(originalImageConfig).catch((error) => {
-      console.error(error);
+      this.logger.error('Original image could not be loaded', error);
       return undefined as fabric.Image;
     });
 
@@ -518,7 +523,7 @@ export class CanvasManager {
     }
 
     const revisedImage = await this.drawingCompareProcessor.loadImage(revisedImageConfig).catch((error) => {
-      console.error(error);
+      this.logger.error('Revised image could not be loaded', error);
     });
 
     if (!originalImage || !revisedImage) {
@@ -577,7 +582,7 @@ export class CanvasManager {
   setTextureSize(size: number) {
     fabric.textureSize = size;
     if (!fabric.isWebglSupported(size)) {
-      console.error(`Unsupported textureSize, failed with size ${size}`);
+      this.logger.error(`Unsupported textureSize, failed with size ${size}`);
     }
   }
 
@@ -639,6 +644,7 @@ export class CanvasManager {
       this.disableAllTakeoffSelection();
       this.disableSelectionByGroupType('linkedView');
     } else if (this.sharedGraphicalTakeoffFacade.takeoffEditingDisabled()) {
+      this.clearSelection();
       this.disableAllTakeoffSelection();
     }
 
@@ -713,7 +719,7 @@ export class CanvasManager {
           enlivenedObjects.push(enlivened);
         });
       } catch (err) {
-        console.error('Failed to enliven deserialized annotation object.', err);
+        this.logger.error('Failed to enliven deserialized annotation object.', err);
       }
     });
 
@@ -814,7 +820,13 @@ export class CanvasManager {
     });
 
     ActiveCanvas.canvas.requestRenderAll();
-    this.dataSerializer.saveObjects(group, { isNew: false, unCount: false, notify: true, context: null });
+    this.dataSerializer.saveObjects(group, {
+      isNew: false,
+      unCount: false,
+      notify: true,
+      context: null,
+      actionType: ActionType.updateProperties,
+    });
     this.bindObjectDecorations();
   }
 
@@ -870,7 +882,13 @@ export class CanvasManager {
     });
 
     ActiveCanvas.canvas.requestRenderAll();
-    this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
+    this.dataSerializer.saveObjects(objectsToSave, {
+      isNew: false,
+      unCount: false,
+      notify: true,
+      context: null,
+      actionType: ActionType.updateNoteText,
+    });
     this.bindObjectDecorations();
     objectsToSave.length = 0;
   }
@@ -891,7 +909,13 @@ export class CanvasManager {
     });
 
     ActiveCanvas.canvas.requestRenderAll();
-    this.dataSerializer.saveObjects(objectGroup, { isNew: false, unCount: false, notify: true, context: null });
+    this.dataSerializer.saveObjects(objectGroup, {
+      isNew: false,
+      unCount: false,
+      notify: true,
+      context: null,
+      actionType: ActionType.updateAdderElevationValue,
+    });
     this.bindObjectDecorations();
   }
 
@@ -921,7 +945,14 @@ export class CanvasManager {
     });
 
     ActiveCanvas.canvas.requestRenderAll();
-    this.dataSerializer.saveObjects(objectGroup, { isNew: false, unCount: false, notify: true });
+
+    this.dataSerializer.saveObjects(objectGroup, {
+      isNew: false,
+      unCount: false,
+      notify: true,
+      actionType: properties.counted ? ActionType.includeCount : ActionType.excludeCount,
+    });
+
     this.bindObjectDecorations();
     objectGroup.length = 0;
   }
@@ -945,7 +976,13 @@ export class CanvasManager {
     });
 
     ActiveCanvas.canvas.requestRenderAll();
-    this.dataSerializer.saveObjects(objectGroup, { isNew: false, unCount: false, notify: true, context: null });
+    this.dataSerializer.saveObjects(objectGroup, {
+      isNew: false,
+      unCount: false,
+      notify: true,
+      context: null,
+      actionType: properties.counted ? ActionType.includeLength : ActionType.excludeLength,
+    });
     this.bindObjectDecorations();
     objectGroup.length = 0;
   }
@@ -962,7 +999,7 @@ export class CanvasManager {
       const objectsToSave = this.updateLayerIdOnGroup(objectGroup, properties.layerId);
 
       ActiveCanvas.canvas.requestRenderAll();
-      this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true });
+      this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, actionType: ActionType.updateLayer });
       this.bindObjectDecorations();
       objectsToSave.length = 0;
     }
@@ -1007,7 +1044,7 @@ export class CanvasManager {
       isNew: false,
       unCount: false,
       notify: false,
-      actionType: ActionType.linkedViewUpdate,
+      actionType: ActionType.updateLinkedView,
     });
     this.bindObjectDecorations();
   }
@@ -1027,7 +1064,13 @@ export class CanvasManager {
     });
 
     ActiveCanvas.canvas.requestRenderAll();
-    this.dataSerializer.saveObjects(objectGroup, { isNew: false, unCount: false, notify: true, context: null });
+    this.dataSerializer.saveObjects(objectGroup, {
+      isNew: false,
+      unCount: false,
+      notify: true,
+      context: null,
+      actionType: ActionType.updateLabel,
+    });
     this.bindObjectDecorations();
   }
 
@@ -1078,7 +1121,13 @@ export class CanvasManager {
 
     if (canSave) {
       ActiveCanvas.canvas.requestRenderAll();
-      this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
+      this.dataSerializer.saveObjects(objectsToSave, {
+        isNew: false,
+        unCount: false,
+        notify: true,
+        context: null,
+        actionType: ActionType.updateWorkspaceScale,
+      });
       this.bindObjectDecorations();
     }
   }
@@ -1104,7 +1153,13 @@ export class CanvasManager {
   private objectDetailScaleToSaveAfterCallback(obj: any, objectGroup: any[], objectsToSave: any[]) {
     objectsToSave = this.prepareObjectDetailScaleToSave(obj, objectGroup, objectsToSave);
     ActiveCanvas.canvas.requestRenderAll();
-    this.dataSerializer.saveObjects(objectsToSave, { isNew: false, unCount: false, notify: true, context: null });
+    this.dataSerializer.saveObjects(objectsToSave, {
+      isNew: false,
+      unCount: false,
+      notify: true,
+      context: null,
+      actionType: ActionType.updateWorkspaceScale,
+    });
     this.bindObjectDecorations();
   }
 
@@ -1306,6 +1361,9 @@ export class CanvasManager {
     options.layerId = results.layerId;
     options.customDescription = results.annotationDescription;
 
+    if (this.sharedGraphicalTakeoffFacade.takeoffInProgress()) {
+      options.takeoffId = this.sharedGraphicalTakeoffFacade.takeoffInProgress().takeoffId;
+    }
     const resultsToSave = [];
 
     for (const obj in matches) {
@@ -1328,7 +1386,7 @@ export class CanvasManager {
     ActiveCanvas.canvas.requestRenderAll();
 
     if (resultsToSave.length > 0) {
-      this.dataSerializer.saveObjects(resultsToSave, { isNew: true });
+      this.dataSerializer.saveObjects(resultsToSave, { isNew: true, actionType: ActionType.createGroup });
     }
 
     resultsToSave.length = 0;
@@ -1446,7 +1504,7 @@ export class CanvasManager {
       });
     });
 
-    this.dataSerializer.saveAnnotationGroups(saveObjects, {});
+    this.dataSerializer.saveAnnotationGroups(saveObjects, { actionType: locked ? ActionType.lock : ActionType.unlock });
   }
 
   getViewportTransform() {

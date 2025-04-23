@@ -6,9 +6,9 @@ import { InjectionToken } from '@angular/core';
 import { BooleanObject } from '@hcworkspace/sysque/toolbelt/feature';
 import { Observable } from 'rxjs';
 import { RotateElementReturnCodes } from '../../../../../../shared/ui/src/lib/enums/rotate-element-return-codes';
-import { ShiftSegmentReturnCodes } from 'libs/sysque/shared/ui/src/lib/enums/shift-segment-return-codes';
-import { RotateElementDirection } from 'libs/sysque/toolbelt/feature/src/lib/models/rotate-element-direction';
-import { ShiftElementDirections } from 'libs/sysque/shared/ui/src/lib/enums/shift-segment-directions';
+import { ShiftSegmentReturnCodes } from '../../../../../../shared/ui/src/lib/enums/shift-segment-return-codes';
+import { RotateElementDirection } from '../../../../../../toolbelt/feature/src/lib/models/rotate-element-direction';
+import { ShiftElementDirections } from '../../../../../../shared/ui/src/lib/enums/shift-segment-directions';
 
 export interface IToolbeltFacade {
   sendPopupRoutingNoDialogs(itemName: string, selectedSystemName: string, selectedCategory: string): void;

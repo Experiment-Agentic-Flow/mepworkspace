@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { select, Store } from '@ngrx/store';
 
+import * as CommonConstants from 'libs/electricaldomain/common/data-access/src/lib/common.constants';
 import * as DistributionBoardActions from './distributionboard.actions';
 import * as DistributionBoardSelectors from './distributionboard.selectors';
 import { DiversityMode, ViewDistributionBoard } from './distributionboard.models';
@@ -24,6 +25,14 @@ export class DistributionBoardFacade {
   connectionType$ = this.store.pipe(select(DistributionBoardSelectors.connectionType))
   connectionTypeOptions$ = this.store.pipe(select(DistributionBoardSelectors.connectionTypeOpts));
 
+  hasDetailsValidationErrorsSignal = 
+    this.store.selectSignal(DistributionBoardSelectors.selectHasDetailsValidationErrors);
+  hasBoardLoadingMethodValidationErrorsSignal = 
+    this.store.selectSignal(DistributionBoardSelectors.selectHasBoardLoadingMethodValidationErrors);
+  
+  isInputEnabledSignal = this.store.selectSignal(DistributionBoardSelectors.selectIsInputEnabled);
+  isApplyEnabledSignal = this.store.selectSignal(DistributionBoardSelectors.isApplyEnabled);
+
   getDbOptions(projectId: string, dbId: string): void {
     this.store.dispatch(DistributionBoardActions.getDbOptions({ projectId, dbId }));
   }
@@ -38,10 +47,6 @@ export class DistributionBoardFacade {
 
   updateNoOfWays(noOfWays: number) : void {
     this.store.dispatch(DistributionBoardActions.setNoOfWays({noOfWays}));
-  }
-
-  updateApplyEnable(isApplyEnabled: boolean): void {
-    this.store.dispatch(DistributionBoardActions.setApplyEnabled({isApplyEnabled}))
   }
 
   updateDiversityMode(diversityMode: DiversityMode): void {
@@ -111,4 +116,31 @@ export class DistributionBoardFacade {
   updateVoltageDropReserve(voltageDropReserve: number): void {
     this.store.dispatch(DistributionBoardActions.setVoltageDropReserve({voltageDropReserve}))
   }
+
+  updateDetailsValidationErrors(isValid: boolean, validationGroup:string, validationName: string): void {
+    this.store.dispatch(
+      DistributionBoardActions.validityChecked({ 
+        isValid: isValid, validationSection: CommonConstants.Details, validationGroup: validationGroup, validationName: validationName })
+    );
+  }
+  
+  updateBoardLoadingMethodValidationErrors(isValid: boolean, validationGroup:string, validationName: string): void {
+    this.store.dispatch(
+      DistributionBoardActions.validityChecked({ 
+        isValid: isValid, 
+        validationSection: CommonConstants.BoardLoadingMethod, 
+        validationGroup: validationGroup, 
+        validationName: validationName 
+      })
+    );
+  }
+  
+  clearBoardLoadingMethodValidationErrors(validationGroup:string): void {
+    this.store.dispatch(
+      DistributionBoardActions.groupValidityAsserted({ 
+        validationSection: CommonConstants.BoardLoadingMethod, 
+        validationGroup: validationGroup 
+      })
+    );
+  }  
 }

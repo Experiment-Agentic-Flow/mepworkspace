@@ -496,6 +496,17 @@ namespace hcui_e2e.Steps.SummarySteps
       _summaryPage.WaitForSummaryToolBarToBeVisible();
       _summaryHelper.UpdateNetPrice(EditNetPrice.UpdatedNetPrice, index, false);
       _summaryHelper.UpdateDiscountMultiplierBasedOnIndex(EditNetPrice.UpdatedDiscountMultiplier, index, false, 1);
+      _summaryHelper.UpdateLabor(EditNetPrice.UpdatedLaborHrs, index, false);
     }
+
+    [Then("the typicals estimate item values should be updated in Summary grid")]
+    public void ThenTheTypicalsEstimateItemValuesShouldBeUpdatedInSummaryGrid()
+    {
+      WhenTheEstimatorNavigatesToSummary();
+      var _estimateItems = new List<EstimateLineItemData>() { typicalsDataList[29], typicalsDataList[30]};
+      _summaryHelper.VerifyMultipleTypicalItemsInTheSummaryGrid(_estimateItems);
+      _projectHelper.DeleteAllProjects();
+    }
+
   }
 }

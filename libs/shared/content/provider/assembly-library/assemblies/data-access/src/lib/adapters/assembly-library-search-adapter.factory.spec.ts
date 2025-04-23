@@ -6,26 +6,34 @@ import { AssemblyLibrarySearchService } from '../services/assembly-library-searc
 import { AssemblyLibrarySearchAdapterFactory } from './assembly-library-search-adapter.factory';
 import { AssemblyLibrarySearchAdapter } from './assembly-library-search.adapter';
 import { TranslocoService, TranslocoTestingModule } from '@ngneat/transloco';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
+import { DesignationsSearchAdapter } from './designations-search.adapter';
+import { signal } from '@angular/core';
 
 describe('AssemblyLibrarySearchAdapterFactory', () => {
   beforeEach(() => {
     const assemblyLibrarySearchServiceStub = MockService(AssemblyLibrarySearchService);
     const toastServiceStub = MockService(MepToastService);
+    const estimatesApiStub = MockService(EstimatesApi, {
+      selectedEstimateId: signal('123456'),
+    });
 
     TestBed.configureTestingModule({
-      imports: [HttpClientTestingModule,
+      imports: [
+        HttpClientTestingModule,
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
           translocoConfig: {
             availableLangs: ['en'],
             defaultLang: 'en',
-          }
+          },
         }),
       ],
       providers: [
         AssemblyLibrarySearchAdapterFactory,
         { provide: AssemblyLibrarySearchService, useFactory: () => assemblyLibrarySearchServiceStub },
         { provide: MepToastService, useFactory: () => toastServiceStub },
+        { provide: EstimatesApi, useFactory: () => estimatesApiStub },
       ],
     });
   });
@@ -35,7 +43,7 @@ describe('AssemblyLibrarySearchAdapterFactory', () => {
     expect(subject).toBeDefined();
   });
 
-  it('should provide a search adapter with root folder path', () => {
+  it('should provide a search adapter with root folder path for assemblies', () => {
     const subject = TestBed.inject(AssemblyLibrarySearchAdapterFactory);
     const searchServiceNew = TestBed.inject(AssemblyLibrarySearchService);
     const toastService = TestBed.inject(MepToastService);
@@ -43,8 +51,33 @@ describe('AssemblyLibrarySearchAdapterFactory', () => {
 
     const adapter = subject.createAdapter();
 
+    expect(adapter).toEqual(new AssemblyLibrarySearchAdapter(searchServiceNew, toastService, translocoService));
+  });
+
+  it('should provide a search adapter with root folder path for assemblies with orderBy', () => {
+    const subject = TestBed.inject(AssemblyLibrarySearchAdapterFactory);
+    const searchServiceNew = TestBed.inject(AssemblyLibrarySearchService);
+    const toastService = TestBed.inject(MepToastService);
+    const translocoService = TestBed.inject(TranslocoService);
+    const orderKey = 'orderKey';
+    const adapter = subject.createAdapter(orderKey);
+
     expect(adapter).toEqual(
-      new AssemblyLibrarySearchAdapter(searchServiceNew, toastService, translocoService)
+      new AssemblyLibrarySearchAdapter(searchServiceNew, toastService, translocoService, orderKey)
+    );
+  });
+
+  it('should provide a search adapter with root folder path for designations', () => {
+    const subject = TestBed.inject(AssemblyLibrarySearchAdapterFactory);
+    const searchServiceNew = TestBed.inject(AssemblyLibrarySearchService);
+    const toastService = TestBed.inject(MepToastService);
+    const translocoService = TestBed.inject(TranslocoService);
+    const estimatesApi = TestBed.inject(EstimatesApi);
+
+    const adapter = subject.createDesignationsAdapter();
+
+    expect(adapter).toEqual(
+      new DesignationsSearchAdapter(searchServiceNew, toastService, translocoService, estimatesApi)
     );
   });
 });

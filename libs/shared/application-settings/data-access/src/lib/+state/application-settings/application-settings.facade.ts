@@ -9,6 +9,7 @@ import { applicationSettingsQuery } from './application-settings.selectors';
 @Injectable()
 export class ApplicationSettingsFacade {
   applicationSettings$ = this.store.select(applicationSettingsQuery.getApplicationSettings);
+  applicationSettings = this.store.selectSignal(applicationSettingsQuery.getApplicationSettings);
   regionSettings$ = this.store.select(applicationSettingsQuery.getRegionSettings);
   isApplicationSettingsPending$ = this.store.select(applicationSettingsQuery.getApplicationSettingsPending);
 

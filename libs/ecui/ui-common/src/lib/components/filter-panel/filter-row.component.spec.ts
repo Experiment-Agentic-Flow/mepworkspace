@@ -95,7 +95,7 @@ describe('FilterRowComponent', () => {
 
   it('can select for new one', () => {
     setupDC();
-    const spy2 = spyOn(component.filterCreated, 'emit');
+    const spy2 = jest.spyOn(component.filterCreated, 'emit');
 
     const selectedField = new FieldChooserFieldInfo('code', 'Code');
     component.onFieldSelection(selectedField);
@@ -123,7 +123,7 @@ describe('FilterRowComponent', () => {
     component.setEditingInfo = filters[1];
 
     expect(component.editingInfo.condition.booleanOr).toBeTruthy();
-    const spy = spyOn(component.andToggled, 'emit');
+    const spy = jest.spyOn(component.andToggled, 'emit');
 
     component.toggleAnd();
     expect(component.editingInfo.condition.booleanOr).toBeFalsy();
@@ -142,7 +142,7 @@ describe('FilterRowComponent', () => {
 
   it('onFilterChanged', () => {
     const evt = new FilterChangeEvent('prod', FilterChangeTypes.ClearAll);
-    const spy = spyOn(component.filterChanged, 'emit');
+    const spy = jest.spyOn(component.filterChanged, 'emit');
 
     let fm = FilterModel.fromInfo(new ViewConditionInfo("typeId", evt.fieldName, 'Productivity', DataType.Number, ConditionCriteria.None));
     fm.filterSource.condition = new NoneCondition();

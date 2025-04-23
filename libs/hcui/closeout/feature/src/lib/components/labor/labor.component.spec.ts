@@ -7,22 +7,21 @@ import { of, NEVER } from 'rxjs';
 import { BreakmasterComponent } from '../breakmaster/breakmaster.component';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TranslocoLocaleModule, provideTranslocoLocale } from '@ngneat/transloco-locale';
-import { CloseoutStateService } from '../../application-services/closeout-state.service';
 import { By } from '@angular/platform-browser';
-import { HcuiEstimatesFacade } from '@hcworkspace/hcui/estimates/data-access';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { Router } from '@angular/router';
-import { FeatureToggleData } from '@hcworkspace/shared/feature-flags/model';
 import { DirectlaborComponent } from '../directlabor/directlabor.component';
 import { IndirectlaborComponent } from '../indirectlabor/indirectlabor.component';
+import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
+import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 
 describe('LaborComponent', () => {
   let component: LaborComponent;
   let fixture: ComponentFixture<LaborComponent>;
   let router: Router;
   let closeoutFacadeStub: CloseoutFacade;
-  let estimateFacadeStub: HcuiEstimatesFacade;
-  let closeoutStateService: CloseoutStateService;
+  let estimatesApi: EstimatesApi;
+  let featureFlagsApi: FeatureFlagsApi
 
   beforeEach(() => {
     closeoutFacadeStub = MockService(CloseoutFacade);
@@ -31,14 +30,12 @@ describe('LaborComponent', () => {
     closeoutFacadeStub.onShowLaborLanding = NEVER;
     closeoutFacadeStub.onShowDirectLaborTotals = NEVER;
 
-    estimateFacadeStub = MockService(HcuiEstimatesFacade);
-    estimateFacadeStub.selectedEstimate$ = NEVER;
+    estimatesApi = MockService(EstimatesApi);
+    estimatesApi.selectedEstimate$ = NEVER;
 
-    closeoutStateService = MockService(CloseoutStateService);
-    closeoutStateService.featureFlagData$ = of({
-      TruEst_UKLicense: true,
-    } as FeatureToggleData);
-
+    featureFlagsApi = MockService(FeatureFlagsApi);
+    featureFlagsApi.isUkLicenseFlag$ = of(true);
+    
     router = MockService(Router, {
       navigate: jest.fn(),
     });
@@ -62,8 +59,8 @@ describe('LaborComponent', () => {
       ],
       providers: [
         { provide: CloseoutFacade, useValue: closeoutFacadeStub },
-        { provide: CloseoutStateService, useValue: closeoutStateService },
-        { provide: HcuiEstimatesFacade, useValue: estimateFacadeStub },
+        { provide: FeatureFlagsApi, useValue: featureFlagsApi },
+        { provide: EstimatesApi, useValue: estimatesApi },
         { provide: Router, useValue: router },
         provideTranslocoLocale(),
       ],

@@ -16,9 +16,7 @@
 * Trimble Inc.
 */
 
-import { AlertMonitor } from 'apps/analytics-portal/src/app/models/alert-monitor';
-import { AlertSearchFiltersViewModel } from 'apps/analytics-portal/src/app/models/alert-search-filters-view-model';
-import { AlertTrigger } from 'apps/analytics-portal/src/app/models/alert-trigger';
+import { AlertSearchFiltersViewModel } from '../models/alert-search-filters-view-model';
 import { EmailSharingModel } from './email-sharing-model';
 
 export class GetAlertViewModel {

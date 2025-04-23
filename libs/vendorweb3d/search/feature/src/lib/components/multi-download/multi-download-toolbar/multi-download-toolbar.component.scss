@@ -2,9 +2,9 @@
 @import 'ferguson-colors.scss';
 
 .dropdown-boxes-container {
+  position: relative;
   display: flex;
-  gap: 16px;
-  margin: 0 16px;
+  gap: 8px;
 }
 
 .download-dropdown-box {
@@ -112,12 +112,12 @@
 .multi-download-container {
   display: flex;
   align-items: center;
+  gap: 8px;
 }
 
 .downloading-container {
   display: flex;
   align-items: center;
-  margin-left: 26px;
 }
 
 .downloading {

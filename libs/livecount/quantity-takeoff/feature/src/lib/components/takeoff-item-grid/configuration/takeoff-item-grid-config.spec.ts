@@ -2,19 +2,15 @@ import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule, TranslocoService } from '@ngneat/transloco';
 import { TakeoffItemGridColumnDefinition } from './takeoff-item-grid-column-definition';
 import { TakeoffItemGridConfig, ValidEditOperations } from './takeoff-item-grid-config';
-import { ColumnOptions, OriginTypeTranslated } from '@hcworkspace/livecount/quantity-takeoff/model';
+import { OriginTypeTranslated } from '@hcworkspace/livecount/quantity-takeoff/model';
 import { StateService } from '../../../application-services/state.service';
 import { EMPTY, of, Subject } from 'rxjs';
 import { MockService } from 'ng-mocks';
 import { QUANTITY_TAKEOFF_BASE_URI } from '@hcworkspace/livecount/quantity-takeoff/tokens';
 import {
-  QuantityTakeoffManagerFacade,
   QuantityTakeoffService,
 } from '@hcworkspace/livecount/quantity-takeoff/data-access';
-import { createColumnOptions } from '@hcworkspace/shared/user-interface/mep-grid';
-import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
-import { UnitTypes } from '../../../assets/default-data/unit-definitions';
-import { invisibleUnicodeText } from '../../../constants/take-off-item-description.constants';
+import { invisibleUnicodeText } from '../../../constants/constants';
 
 describe('TakeoffItemGridConfig', () => {
   let stateServiceStub = MockService(StateService, {
@@ -36,11 +32,7 @@ describe('TakeoffItemGridConfig', () => {
       translation: '3D Model',
     },
   ];
-
-  let quantityTakeoffManagerFacade = MockService(QuantityTakeoffManagerFacade, {
-    columnOptions$: new Subject<ColumnOptions>(),
-  });
-
+  
   beforeEach(() => {
     TestBed.configureTestingModule({
       imports: [
@@ -58,14 +50,13 @@ describe('TakeoffItemGridConfig', () => {
         { provide: StateService, useFactory: () => stateServiceStub },
         { provide: QUANTITY_TAKEOFF_BASE_URI, useFactory: () => 'http://quantityTakeoff.service' },
         { provide: QuantityTakeoffService, useFactory: () => quantityTakeoffServiceStub },
-        { provide: QuantityTakeoffManagerFacade, useFactory: () => quantityTakeoffManagerFacade },
       ],
     });
   });
 
   beforeEach(() => {
     const config = TestBed.inject(TakeoffItemGridConfig);
-    config.initializeConfigurations({measurementSystem: 'US customary units (feet, inches)'} as Estimate, {} as any);
+    config.initializeConfigurations();
   });
 
   it('should provide the columns to the grid', () => {
@@ -75,29 +66,6 @@ describe('TakeoffItemGridConfig', () => {
       'origin',
       'documentName',
       'count',
-      'length',
-      'width',
-      'height',
-      'netVolume',
-      'grossVolume',
-      'bottomSurfaceArea',
-      'topSurfaceArea',
-      'endsSurfaceArea',
-      'referenceSideOpeningSurfaceArea',
-      'oppositeReferenceSideOpeningSurfaceArea',
-      'perimeter',
-      'edgePerimeter',
-      'edgeSurfaceArea',
-      'holeCount',
-      'holePerimeter',
-      'holeSurfaceArea',
-      'referenceSideSurfaceArea',
-      'oppositeReferenceSideSurfaceArea',
-      'verticalSurfaceArea',
-      'elementSurfaceArea',
-      'floorSurfaceArea',
-      'treadSurfaceArea',
-      'sideSurfaceArea',
     ];
     const config = TestBed.inject(TakeoffItemGridConfig);
 
@@ -114,12 +82,6 @@ describe('TakeoffItemGridConfig', () => {
     const config = TestBed.inject(TakeoffItemGridConfig);
     expect(config.options).toBeDefined();
     expect(config.options.stateStoring.storageKey).toEqual('takeoff-manager-grid-user-state-1');
-  });
-
-  it('should set measurement system when selected estimate has a measurement system', () => {
-    const config = TestBed.inject(TakeoffItemGridConfig);
-    expect(config.selectedEstimateMeasurementSystem).toBeDefined();
-    expect(config.selectedEstimateMeasurementSystem).toEqual('US customary units (feet, inches)');
   });
 
   it('should show the origin value in the alphabetical order', () => {
@@ -161,45 +123,6 @@ describe('TakeoffItemGridConfig', () => {
 
     const result = gridConfigFactory.getOriginValues();
     expect(result).toEqual(origin);
-  });
-
-  describe('getUnitTypeForColumn', () => {
-    it('should return UnitTypes.Length for length type quantities', () => {
-      const gridConfigFactory = TestBed.inject(TakeoffItemGridConfig);
-      const column = 'width';
-      expect(gridConfigFactory.getUnitTypeForColumn(column)).toEqual(UnitTypes.Length);
-    });
-    it('should return UnitTypes.Area for area type quantities', () => {
-      const gridConfigFactory = TestBed.inject(TakeoffItemGridConfig);
-      const column = 'bottomSurfaceArea';
-      expect(gridConfigFactory.getUnitTypeForColumn(column)).toEqual(UnitTypes.Area);
-    });
-    it('should return UnitTypes.Volume for volume type quantities', () => {
-      const gridConfigFactory = TestBed.inject(TakeoffItemGridConfig);
-      const column = 'netVolume';
-      expect(gridConfigFactory.getUnitTypeForColumn(column)).toEqual(UnitTypes.Volume);
-    });
-  });
-
-  describe('getUnitBasedOnTypeAndMeasurementSystem', () => {
-    it('should return the appropriate unit based on the unit type and measurement system', () => {
-      const gridConfigFactory = TestBed.inject(TakeoffItemGridConfig);
-      const unitType = UnitTypes.Length;
-      const measurementSystem = MeasurementSystem.MetricScale;
-      expect(gridConfigFactory.getUnitBasedOnTypeAndMeasurementSystem(unitType, measurementSystem)).toEqual('m');
-    });
-    it('should return an empty string if the unit type is not found', () => {
-      const gridConfigFactory = TestBed.inject(TakeoffItemGridConfig);
-      const unitType = undefined;
-      const measurementSystem = MeasurementSystem.MetricScale;
-      expect(gridConfigFactory.getUnitBasedOnTypeAndMeasurementSystem(unitType, measurementSystem)).toEqual('');
-    });
-    it('should return an empty string if the measurement system is not found', () => {
-      const gridConfigFactory = TestBed.inject(TakeoffItemGridConfig);
-      const unitType = UnitTypes.Length;
-      const measurementSystem = undefined;
-      expect(gridConfigFactory.getUnitBasedOnTypeAndMeasurementSystem(unitType, measurementSystem)).toEqual('');
-    });
   });
 
   describe('getCustomCellDisplayValue', () => {
@@ -266,28 +189,8 @@ describe('TakeoffItemGridConfig', () => {
         },
         value: 1,
       };
-      gridConfigFactory.jobModelProperties = ['Family Name, other'];
       const result = gridConfigFactory.getCustomCellDisplayValue(cellData);
       expect(result).toEqual(1);
-    });
-
-    it('should return the translated string fro Varies, if the datafield is a property field and value is Varies', () => {
-      let cellData = {
-        column: {
-          dataField: 'Family Name, other',
-          name: 'Family Name, other',
-        },
-        value: 'Varies',
-      };
-
-      const transloco = TestBed.inject(TranslocoService);
-      transloco.translate = <T>() => {
-        return <any>'Varies';
-      };
-
-      gridConfigFactory.jobModelProperties = ['Family Name, other'];
-      const result = gridConfigFactory.getCustomCellDisplayValue(cellData);
-      expect(result).toEqual('Varies');
     });
 
     let cellDataOrigin = {
@@ -336,7 +239,6 @@ describe('TakeoffItemGridConfig', () => {
       let config: TakeoffItemGridConfig;
       beforeEach(() => {
         config = TestBed.inject(TakeoffItemGridConfig);
-        config.jobModelProperties = [];
         config[`itemDescriptionForUnassigned`] = translatedStringForUnassigned;
       });
 
@@ -379,11 +281,11 @@ describe('TakeoffItemGridConfig', () => {
     it('should return item types if the cell column data field is item type', () => {
       let gridConfigFactory = TestBed.inject(TakeoffItemGridConfig);
       const takeoffItemGridColumnDefinition = TestBed.inject(TakeoffItemGridColumnDefinition);
-      takeoffItemGridColumnDefinition['itemType'] = createColumnOptions({
+      takeoffItemGridColumnDefinition['itemType'] = {
         dataField: 'itemType',
         caption: 'Item Type',
         name: 'itemType',
-      });
+      };
 
       const cell = { column: { dataField: 'itemType' } };
       expect(gridConfigFactory.loadItemTypeCellLookupData(cell)).toEqual(gridConfigFactory.itemTypes);
@@ -523,51 +425,20 @@ describe('TakeoffItemGridConfig', () => {
   });
 
   describe('getAllApplicableColumns', () => {
-    it('should return the expected column names when jobModelProperties is blank', () => {
+    it('should return all applicable columns excluding row selector', () => {
       const service = TestBed.inject(TakeoffItemGridConfig);
-      service.jobModelProperties = [];
       service.quantityTakeoffItemDetailColumns = [
         service.rowSelector,
         'item1',
         'item2'
-      ];
-      service.columnsToShow = [
-        'item3',
-        'item4'
       ];
 
       const result = service.getAllApplicableColumns();
 
       expect(result).toEqual([
         'item1',
-        'item2',
-        'item3',
-        'item4'
-      ])
-    });
-
-    it('should return the expected column names when jobModelProperties is NOT blank', () => {
-      const service = TestBed.inject(TakeoffItemGridConfig);
-      service.jobModelProperties = ['modelProperty'];
-      service.quantityTakeoffItemDetailColumns = [
-        service.rowSelector,
-        'item1',
         'item2'
-      ];
-      service.columnsToShow = [
-        'item3',
-        'item4'
-      ];
-
-      const result = service.getAllApplicableColumns();
-
-      expect(result).toEqual([
-        'item1',
-        'item2',
-        'item3',
-        'item4',
-        'modelProperty'
-      ])
+      ]);
     });
   });
 
@@ -594,36 +465,6 @@ describe('TakeoffItemGridConfig', () => {
       expect(quantityTakeoffServiceStub.getDataSourceConfiguration).toHaveBeenCalledWith({
         filterOptions: { estimateId: 'estimateId', parentId: 'parent' }
       });
-    });
-  });
-
-  describe('columnOptions', () => {
-    beforeEach(() => {
-      jest.clearAllMocks();
-    });
-
-    it('should set the column options when it is not undefinded', () => {
-      const service = TestBed.inject(TakeoffItemGridConfig);
-
-      (quantityTakeoffManagerFacade.columnOptions$ as Subject<ColumnOptions>).next({
-        defaultVisibleColumns: ['column1'],
-        itemTypes: ['itemType1'],
-        jobModelProperties: ['property1']
-      });
-
-      expect(service.columnsToShow).toEqual(['column1']);
-      expect(service.jobItemTypes).toEqual(['itemType1']);
-      expect(service.jobModelProperties).toEqual(['property1']);
-    });
-
-    it('should NOT set the column options when it is undefinded', () => {
-      const service = TestBed.inject(TakeoffItemGridConfig);
-
-      (quantityTakeoffManagerFacade.columnOptions$ as Subject<ColumnOptions>).next(undefined);
-
-      expect(service.columnsToShow).not.toBeDefined();
-      expect(service.jobItemTypes).not.toBeDefined();
-      expect(service.jobModelProperties).not.toBeDefined();
     });
   });
 });

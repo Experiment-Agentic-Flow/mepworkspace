@@ -140,7 +140,6 @@ export class UnitRowContainerComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
-    //tslint:disable-next-line: deprecation
     this.translation.langChanges$.pipe(takeUntil(this.unsubscribe)).subscribe(() => {
       this.loadMoreMenu();
     });
@@ -148,7 +147,6 @@ export class UnitRowContainerComponent implements OnInit, OnDestroy {
     this.translation.events$
       .pipe(filter(e => e.type === 'translationLoadSuccess'))
       .pipe(takeUntil(this.unsubscribe))
-      //tslint:disable-next-line: deprecation
       .subscribe(() => {
         this.loadMoreMenu();
       });

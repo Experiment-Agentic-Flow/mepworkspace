@@ -6,7 +6,6 @@ import {
 import { cloneDeep } from 'lodash';
 import * as quantityTakeoffManagerAction from './quantity-takeoff-manager.actions';
 import {
-  ColumnOptions,
   QuantityTakeoffItem,
   QuantityTakeoffItemType,
   RestoreTakeoffQuantity,
@@ -25,24 +24,6 @@ describe('QunatityTakeoffItemDetailReducer', () => {
 
       const result = quantityTakeoffManagerReducer(state, action);
       expect(result).toBe(state);
-    });
-  });
-
-  describe('clearItemType', () => {
-    it('should clear ItemType', () => {
-      state.updatedItemType = QuantityTakeoffItemType.other;
-      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.clearUpdatedItemType());
-
-      expect(result.updatedItemType).toBeUndefined;
-    });
-  });
-
-  describe('setUpdatedItemType', () => {
-    it('should set updated item type', () => {
-      const value = QuantityTakeoffItemType.other;
-      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.setUpdatedItemType({ value }));
-
-      expect(result.updatedItemType).toEqual(value);
     });
   });
 
@@ -165,26 +146,6 @@ describe('QunatityTakeoffItemDetailReducer', () => {
     });
   });
 
-  describe('loadColumnOptions', () => {
-    it('should set columnOptions as undefined', () => {
-      const state = { columnOptions: [] };
-      const action = quantityTakeoffManagerAction.loadColumnOptions({ estimateId: 'estimateId' });
-      const result: QuantityTakeoffManagerState = quantityTakeoffManagerReducer(<any>state, action);
-      expect(result.columnOptions).toBeUndefined();
-    });
-    it('should set columnOptions', () => {
-      const state = { columnOptions: [] };
-      const columnOptions: ColumnOptions = {
-        defaultVisibleColumns: ['column1'],
-        jobModelProperties: ['property1'],
-        itemTypes: ['door'],
-      };
-      const action = quantityTakeoffManagerAction.columnOptionsLoaded({ columnOptions });
-      const result: QuantityTakeoffManagerState = quantityTakeoffManagerReducer(<any>state, action);
-      expect(result.columnOptions).toBe(columnOptions);
-    });
-  });
-
   describe('drawingSelection', () => {
     it('should set drawing selected', () => {
       const drawingSelected = true;
@@ -197,19 +158,6 @@ describe('QunatityTakeoffItemDetailReducer', () => {
     it('should clear drawing selected', () => {
       const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.clearDrawingSelected());
       expect(result.isDrawingSelected).toBeFalse();
-    });
-  });
-
-  describe('setQuantityTakeoffIdsForDeletion', () => {
-    it('should set quantityTakeoffIdsForDeletion', () => {
-      const quantityTakeoffIds = ['1', '2'];
-
-      const result = quantityTakeoffManagerReducer(
-        state,
-        quantityTakeoffManagerAction.setQuantityTakeoffIdsForDeletion({ quantityTakeoffIds: quantityTakeoffIds })
-      );
-      
-      expect(result.quantityTakeoffIdsForDeletion).toEqual(quantityTakeoffIds);
     });
   });
 

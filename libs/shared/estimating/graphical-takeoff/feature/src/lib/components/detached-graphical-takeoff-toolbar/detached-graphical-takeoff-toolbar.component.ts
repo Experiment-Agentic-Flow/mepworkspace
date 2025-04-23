@@ -1,5 +1,6 @@
 import { Component, OnDestroy } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { SharedGraphicalTakeoffFeatures } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
 import { Subject } from 'rxjs';
 import { StateService } from '../../application-services/state.service';
 import { ToolbarButtonsConfig } from '../toolbar-buttons/toolbar-buttons.config';
@@ -37,12 +38,11 @@ export class DetachedGraphicalTakeoffToolbarComponent implements OnDestroy {
   readonly unsubscribe$ = new Subject<void>();
 
   constructor(
+    private sharedGraphicalTakeoffFeatures: SharedGraphicalTakeoffFeatures,
     private toolbarButtonsConfig: ToolbarButtonsConfig,
     protected stateService: StateService
   ) {
-    const enableAreaTool = toSignal(this.stateService.enableAreaTool$)();
-
-    if (enableAreaTool) {
+    if (this.sharedGraphicalTakeoffFeatures.areaTool()) {
       this.takeoffButtonsDataSource.unshift(this.toolbarButtonsConfig.areaTakeoff);
     }
 

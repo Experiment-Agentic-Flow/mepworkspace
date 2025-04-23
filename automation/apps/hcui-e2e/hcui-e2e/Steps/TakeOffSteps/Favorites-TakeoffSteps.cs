@@ -25,6 +25,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
     private List<EstimateLineItemData> contentData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ContentSearch.json"));
     private List<EstimateLineItemData> estimateLineItems = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Takeoff.json"));
     private List<EstimateLineItemData> item = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/Takeoff.json"));
+    private List<EstimateLineItemData> itemlibraryData = JsonConvert.DeserializeObject<List<EstimateLineItemData>>(File.ReadAllText(@"TestData/ItemLibrary.json"));
     private ProjectHelper _projectHelper;
     private ScenarioContext _scenarioContext;
     private Spinners _spinner;
@@ -67,6 +68,15 @@ namespace hcui_e2e.Steps.TakeOffSteps
       _commonHelper.Takeoff(item[9], quantity);
     }
 
+    [When(@"the estimator performs a take off after adding into favorites")]
+    public void WhenTheEstimatorPerformsATakeOff()
+    {
+      _commonHelper.NavigateToFavoritesPageAndAddAnItem(itemlibraryData[2]);
+      _commonHelper.CommonStepsTillTakeOffWithoutDrawings();
+      _favoritesHelper.SearchForFavorites();
+      _commonHelper.Takeoff(itemlibraryData[2], quantity);
+    }
+
     [When(@"the estimator takeoff a length and count based Assembly from Favorites in Full screen Takeoff")]
     public void WhenTheEstimatorTakeoffALengthAndCountBasedAssemblyFromFavoritesInFullScreenTakeoff()
     {
@@ -99,7 +109,7 @@ namespace hcui_e2e.Steps.TakeOffSteps
 
       if (dataIndex != -1)
       {
-        _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, estimateLineItems[dataIndex], 0, false, "", false);
+        _assertHelper.AssertHelper_AuditTrailGrid(_scenarioRegionIndustry, estimateLineItems[dataIndex], 0, false, "", true);
       }
 
       _projectHelper.DeleteAllProjects();

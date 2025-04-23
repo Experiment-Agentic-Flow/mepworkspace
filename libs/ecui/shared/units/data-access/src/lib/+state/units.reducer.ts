@@ -11,7 +11,6 @@ export const UNITS_FEATURE_KEY = 'units';
  *  Note: replace if already defined in another module
  */
 
-/* tslint:disable:no-empty-interface */
 
 export interface UnitsState {
   unitOfMeasureAndMetadata: UnitOfMeasureAndMetadata;

@@ -4,12 +4,10 @@ import { KeyboardEventKey } from '../common/keyboard';
 @Directive({
   standalone: false
 })
-// tslint:disable-next-line: directive-class-suffix
 export class BaseButton {
     // Optional
     @Input() id: string;
 
-    // tslint:disable-next-line: no-output-on-prefix
     @Output() onButton = new EventEmitter();
 
     buttonClicked() {

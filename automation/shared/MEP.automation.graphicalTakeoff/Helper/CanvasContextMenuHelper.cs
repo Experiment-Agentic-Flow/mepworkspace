@@ -97,6 +97,10 @@ namespace MEP.automation.graphicalTakeoff.Helper
           _canvasContextMenuPage.ClickCommitContextMenu();
           break;
 
+        case "findInMeasurementSummary":
+          _canvasContextMenuPage.ClickFindInMeasurementSummaryContextMenu();
+          break;
+
         default:
           break;
       }

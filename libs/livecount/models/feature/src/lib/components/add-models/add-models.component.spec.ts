@@ -3,7 +3,7 @@ import { AddModelsComponent } from './add-models.component';
 import { ModelsFacade } from '@hcworkspace/livecount/models/data-access';
 import { MockComponent, MockService } from 'ng-mocks';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { DxPopupComponent, DxPopupModule, DxScrollViewComponent } from 'devextreme-angular';
+import { DxPopupComponent, DxScrollViewComponent } from 'devextreme-angular';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { Estimate, MeasurementSystem } from '@hcworkspace/shared/estimating/estimates/model';
 import { BehaviorSubject, of, Subject } from 'rxjs';
@@ -16,7 +16,7 @@ import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-he
 import { FeatureFlags } from '../../../../../models-flags';
 import { AddModelDialogService } from '../../services/add-model-dialog.service';
 import { ItemType } from '@hcworkspace/livecount/quantity-takeoff/model';
-import { PropertyInfo, SelectedQuantityFieldMapping, Template, TemplateOptions } from '@hcworkspace/livecount/models/model';
+import { PropertyInfo, PropertyType, SelectedQuantityFieldMapping, Template, TemplateOptions } from '@hcworkspace/livecount/models/model';
 import { MappingQuantities } from '../../assets/default-data/mapping-quantities';
 import { MepToastService } from '@hcworkspace/shared/user-interface/mep-toast';
 
@@ -42,7 +42,6 @@ describe(AddModelsComponent.name, () => {
       return { afterClosed$: of(undefined) };
     },
   };
-
   const addModelDialogServiceMock = {
     selectedItemTypes$: new BehaviorSubject<ItemType[]>([]),
     selectedModelProperties$: new BehaviorSubject<PropertyInfo[]>([]),
@@ -76,6 +75,7 @@ describe(AddModelsComponent.name, () => {
         MockComponent(DxPopupComponent),
         MockComponent(DxScrollViewComponent),
         MockComponent(SaveTemplateComponent),
+        MockComponent(DxPopupComponent),
       ],
       imports: [
         TranslocoTestingModule.forRoot({
@@ -85,7 +85,7 @@ describe(AddModelsComponent.name, () => {
             defaultLang: 'en',
           },
         }),
-        DxPopupModule,
+
       ],
       providers: [
         { provide: ModelsFacade, useValue: modelsFacade },
@@ -226,9 +226,9 @@ describe(AddModelsComponent.name, () => {
             { id: 'wall', name: 'Wall' },
           ];
           const selectedProperties = [
-            { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: 'string' },
-            { id: 'NetSurfaceArea,Trimble Connect Quantity Data', name: 'NetSurfaceArea', setName: 'Trimble Connect Quantity Data', type: 'number' },
-            { id: 'NetVolume,Trimble Connect Quantity Data', name: 'NetVolume', setName: 'Trimble Connect Quantity Data', type: 'number' },
+            { id: 'Assembly Code,Identity Data', name: 'Assembly Code', setName: 'Identity Data', type: PropertyType.StringValue },
+            { id: 'NetSurfaceArea,Trimble Connect Quantity Data', name: 'NetSurfaceArea', setName: 'Trimble Connect Quantity Data', type: PropertyType.IntValue },
+            { id: 'NetVolume,Trimble Connect Quantity Data', name: 'NetVolume', setName: 'Trimble Connect Quantity Data', type: PropertyType.IntValue },
           ];
           const selectedQuantityFieldMappings = [
             { id: 'netVolume' as keyof typeof MappingQuantities, name: 'NetVolume' as MappingQuantities, mappingFields: ['NetSurfaceArea,Trimble Connect Quantity Data'] },
@@ -512,6 +512,47 @@ describe(AddModelsComponent.name, () => {
 
       expect(component['unsubscribe$'].next).toHaveBeenCalled();
       expect(component['unsubscribe$'].complete).toHaveBeenCalled();
+    });
+  });
+
+  describe('onAddModel()', () => {
+    let processModelSpy: jest.SpyInstance;
+    let emitCloseSpy: jest.SpyInstance;
+    const mockModelDetails = {
+      allFilesPromises: [
+        Promise.resolve({
+          blob: new Blob(['test content'], { type: 'text/plain' }),
+          fileName: 'test_file.rvt',
+          connectFileId: 'test_connect_id',
+        }),
+      ],
+      selectedEstimateId: 'test_estimate_id',
+      selectedProjectId: 'test_project_id',
+      selectedCustomerId: 'test_customer_id',
+    };
+
+    beforeEach(() => {
+      createComponent();
+      processModelSpy = jest.spyOn(component, 'processModel').mockImplementation();
+      emitCloseSpy = jest.spyOn(component.close, 'emit');
+    });
+
+    it('should assign the provided model details to selectedModelDetails', async () => {
+      await component.onAddModel(mockModelDetails);
+      
+      expect(component.selectedModelDetails).toEqual(mockModelDetails);
+    });
+
+    it('should emit close event', async () => {
+      await component.onAddModel(mockModelDetails);
+      
+      expect(emitCloseSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should call processModel', async () => {
+      await component.onAddModel(mockModelDetails);
+      
+      expect(processModelSpy).toHaveBeenCalledTimes(1);
     });
   });
 });

@@ -16,6 +16,7 @@ import { FeatureFlagsFacade } from '../+state/feature-flags/feature-flags.facade
 export class FeatureFlagsApiService implements FeatureFlagsApi {
   featureFlagData$ = this.featureFlagsFacade.featureFlagData$;
   isUkLicenseFlag$ = this.featureFlagsFacade.isUkLicenseFlag$;
+  isUkLicense = toSignal(this.featureFlagsFacade.isUkLicenseFlag$);
   isEmsV4$ = this.featureFlagsFacade.isEmsV4$;
   flagsLoaded$ = this.featureFlagsFacade.flagsLoaded$;
 

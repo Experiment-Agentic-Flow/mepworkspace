@@ -5,11 +5,12 @@ import { DrawingsFacade } from '@hcworkspace/shared/estimating/drawings/data-acc
 import { Drawing } from '@hcworkspace/shared/estimating/drawings/model';
 import { NgSelectModule } from '@ng-select/ng-select';
 import { TranslocoTestingModule } from '@ngneat/transloco';
-import { DxTooltipModule } from 'devextreme-angular';
-import { MockModule, MockService } from 'ng-mocks';
+import { DxTooltipComponent } from 'devextreme-angular';
+import { MockComponent, MockModule, MockService } from 'ng-mocks';
 import { StateService } from '../../../../application-services/state.service';
 import { ScalesService } from '../../../../services/scales.service';
 import { ScaleSelectComponent } from './scale-select.component';
+import { AnnotationsApi } from '@hcworkspace/shared/estimating/annotations/api';
 
 describe('ScaleSelectComponent', () => {
   let component: ScaleSelectComponent;
@@ -17,17 +18,23 @@ describe('ScaleSelectComponent', () => {
 
   let drawingsFacade: DrawingsFacade;
   let scalesService: ScalesService;
+  let annotationsApi: AnnotationsApi;
   let stateService: StateService;
 
   beforeEach(async () => {
     drawingsFacade = MockService(DrawingsFacade, { allActiveDrawings: signal([]) });
     scalesService = MockService(ScalesService, { scales: signal([]) });
-    stateService = MockService(StateService, {
-      updateAnnotationsScale() {},
+    stateService = MockService(StateService, {      
       updateEstimateItemsScale() {},
     });
 
+    annotationsApi = MockService(AnnotationsApi, {
+      updateAnnotationsScale() {},
+    });
+
     await TestBed.configureTestingModule({
+      declarations: [MockComponent(DxTooltipComponent)],
+
       imports: [
         TranslocoTestingModule.forRoot({
           langs: { en: {} },
@@ -36,13 +43,13 @@ describe('ScaleSelectComponent', () => {
             defaultLang: 'en',
           },
         }),
-        MockModule(DxTooltipModule),
         MockModule(NgSelectModule),
       ],
 
       providers: [
         { provide: DrawingsFacade, useFactory: () => drawingsFacade },
         { provide: StateService, useFactory: () => stateService },
+        { provide: AnnotationsApi, useFactory: () => annotationsApi },
         { provide: ScalesService, useFactory: () => scalesService },
       ],
     }).compileComponents();
@@ -153,13 +160,13 @@ describe('ScaleSelectComponent', () => {
       scalesService.scales = signal(sampleScales);
 
       jest.spyOn(drawingsFacade, 'editDrawingScale');
-      jest.spyOn(stateService, 'updateAnnotationsScale');
+      jest.spyOn(annotationsApi, 'updateAnnotationsScale');
 
       createComponent({ drawingId: 'drawing1' });
       component.onValueChanged(sampleScales[1]);
 
       expect(drawingsFacade.editDrawingScale).toHaveBeenCalledWith('drawing1', sampleScales[1], 'scale1-id');
-      expect(stateService.updateAnnotationsScale).toHaveBeenCalledWith('drawing1', 0.25);
+      expect(annotationsApi.updateAnnotationsScale).toHaveBeenCalledWith('drawing1', 0.25);
     });
 
     it('should not update annotations when new scale is NoScale', () => {
@@ -171,7 +178,7 @@ describe('ScaleSelectComponent', () => {
       ] as Scale[]);
 
       jest.spyOn(drawingsFacade, 'editDrawingScale');
-      jest.spyOn(stateService, 'updateAnnotationsScale');
+      jest.spyOn(annotationsApi, 'updateAnnotationsScale');
 
       createComponent({ drawingId: 'drawing1' });
       component.onValueChanged({ id: 'scale2-id' } as Scale);
@@ -181,7 +188,7 @@ describe('ScaleSelectComponent', () => {
         { id: 'scale2-id', scaleType: ScaleType.NoScale } as Scale,
         'scale1-id'
       );
-      expect(stateService.updateAnnotationsScale).not.toHaveBeenCalled();
+      expect(annotationsApi.updateAnnotationsScale).not.toHaveBeenCalled();
     });
   });
 });

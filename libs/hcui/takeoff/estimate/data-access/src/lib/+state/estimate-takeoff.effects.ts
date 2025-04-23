@@ -50,32 +50,6 @@ export class EstimateTakeoffEffects {
     )
   );
 
-  duplicateEstimateLineItem$ = createEffect(() =>
-    this.actions$.pipe(
-      ofType(EstimateTakeoffActions.duplicateEstimateLineItem),
-      concatMap((action) =>
-        this.estimateItemService.duplicateEstimateLineItem(action.lineItem).pipe(
-          map((duplicateItem) => {
-            this.toastService.success(
-              this.translocoService.translate('estimateTakeoffFeature.duplicateItem.successDuplicate', {
-                itemDescription: duplicateItem.itemDescription,
-              })
-            );
-            return EstimateTakeoffActions.duplicateEstimateLineItemSuccess({ lineItem: duplicateItem });
-          }),
-          catchError(() => {
-            this.toastService.error(
-              this.translocoService.translate('estimateTakeoffFeature.duplicateItem.failureDuplicate', {
-                itemDescription: action.lineItem.itemDescription,
-              })
-            );
-            return of(EstimateTakeoffActions.estimateTakeoffError());
-          })
-        )
-      )
-    )
-  );
-
   duplicateEstimateLineItems$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.duplicateEstimateLineItems),
@@ -194,7 +168,7 @@ export class EstimateTakeoffEffects {
       concatMap((action) =>
         this.assembliesTakeoffApi.getAssemblyContents(action.estimateId, action.assemblyLineItemId).pipe(
           map((contents) => {
-            return EstimateTakeoffActions.expandedRowItemDetailsLoaded({ items: contents, rowId: action.assemblyLineItemId });
+            return EstimateTakeoffActions.expandedRowItemDetailsLoaded({ items: contents, rowId: action.assemblyLineItemId, selectedWbsCategoryName: '' });
           }),
           catchError((error) => {
             return of(EstimateTakeoffActions.expandedRowItemDetailsError());
@@ -210,7 +184,8 @@ export class EstimateTakeoffEffects {
       concatMap((action) =>
         this.typicalsApi.getTypicalRowDetails(action.estimateId, action.typicalLineItemId).pipe(
           map((contents) => {
-            return EstimateTakeoffActions.expandedRowItemDetailsLoaded({ items: contents.items, rowId: action.typicalLineItemId });
+            return EstimateTakeoffActions.expandedRowItemDetailsLoaded(
+              { items: contents.items, rowId: action.typicalLineItemId, selectedWbsCategoryName: contents.categoryName});
           }),
           catchError((error) => {
             return of(EstimateTakeoffActions.expandedRowItemDetailsError());
@@ -267,6 +242,7 @@ export class EstimateTakeoffEffects {
             return EstimateTakeoffActions.typicalItemsLoadedSuccess();
           }),
           catchError(() => {
+            this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.insertItem.failedCreateTypical'));
             return of(EstimateTakeoffActions.estimateTakeoffError());
           })
         )
@@ -287,12 +263,16 @@ export class EstimateTakeoffEffects {
 
         if(validAnnotationGroupIds.length > 0){
           return EstimateTakeoffActions.getItemsByAnnotationGroupIds({ annotationGroupIds: validAnnotationGroupIds });
-        } 
+        }
         return EstimateTakeoffActions.typicalItemsLoadedSuccess();
+      }),
+      catchError(() => {
+        this.toastService.error(this.translocoService.translate('estimateTakeoffFeature.insertItem.failedCreateTypical'));
+        return of(EstimateTakeoffActions.estimateTakeoffError());
       })
     )
   );
-  
+
   typicalItemsLoadedSuccess$ = createEffect(() =>
     this.actions$.pipe(
       ofType(EstimateTakeoffActions.typicalItemsLoadedSuccess),

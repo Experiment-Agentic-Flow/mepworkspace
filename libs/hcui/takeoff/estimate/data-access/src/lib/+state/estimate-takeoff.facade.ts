@@ -65,14 +65,6 @@ export class EstimateTakeoffFacade {
     this.store.dispatch(EstimateTakeoffActions.deleteLineItemsByAnnotations({ itemIds, annotationDetails }));
   }
 
-  duplicateAssembly(assembly: EstimateLineItem) {
-    this.store.dispatch(EstimateTakeoffActions.duplicateAssembly({ assembly }));
-  }
-
-  duplicateEstimateLineItem(lineItem: EstimateLineItem) {
-    this.store.dispatch(EstimateTakeoffActions.duplicateEstimateLineItem({ lineItem }));
-  }
-
   duplicateEstimateLineItems(estimateId: string, lineItems: EstimateLineItem[]) {
     this.store.dispatch(EstimateTakeoffActions.duplicateEstimateLineItems({ estimateId, lineItems }));
   }
@@ -131,10 +123,6 @@ export class EstimateTakeoffFacade {
         isReplaceAllEnabled,
       })
     );
-  }
-
-  getItemsByAnnotationGroupIds(annotationGroupIds: string[]) {
-    this.store.dispatch(EstimateTakeoffActions.getItemsByAnnotationGroupIds({ annotationGroupIds }));
   }
 
   linkAnnotation(selectedLineItemId: string, itemDescription: string, lineItemType: AnnotationGroupType) {

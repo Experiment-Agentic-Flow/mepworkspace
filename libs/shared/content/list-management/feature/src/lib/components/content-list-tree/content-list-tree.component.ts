@@ -238,7 +238,7 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     }
 
     if (itemToMove.isSeeded || destinationList?.isSeeded) {
-      this.showErrorToast(itemToMove.isSeeded);
+      this.showErrorToast(itemToMove.isSeeded, destinationList?.isSeeded, false);
       e.cancel = true;
       return;
     }
@@ -252,8 +252,8 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     const lowerBoundList = e.component.getNodeByKey(lowerBoundKey);
     const upperBoundList = e.component.getNodeByKey(upperBoundKey);
 
-    if (itemToMove.isSeeded || lowerBoundList?.data.isSeeded || upperBoundList?.data.isSeeded) {
-      this.showErrorToast(itemToMove.isSeeded);
+    if (itemToMove.isSeeded || upperBoundList?.data.isSeeded) {
+      this.showErrorToast(itemToMove.isSeeded, false, upperBoundList?.data.isSeeded);
       e.cancel = true;
       return;
     }
@@ -266,21 +266,43 @@ export class ContentListTreeComponent implements OnInit, OnChanges {
     lowerBoundList: DxTreeListTypes.Node,
     upperBoundList: DxTreeListTypes.Node
   ) {
+    if (lowerBoundList?.data.isSeeded){
+      this.contentListFacade.listMoved(itemToMove.id, null, upperBoundList?.data.id, upperBoundList?.data.parentId);
+      return;
+    }
+
     if (lowerBoundList?.level < upperBoundList?.level) {
-      this.contentListFacade.listMoved(itemToMove.id, null, upperBoundList?.data.id, null);
+      this.contentListFacade.listMoved(itemToMove.id, null, upperBoundList?.data.id, upperBoundList?.data.parentId);
     } else if (lowerBoundList?.level > upperBoundList?.level) {
-      this.contentListFacade.listMoved(itemToMove.id, lowerBoundList?.data.id, null, null);
+      this.contentListFacade.listMoved(itemToMove.id, lowerBoundList?.data.id, null, lowerBoundList?.data.parentId);
     } else {
-      this.contentListFacade.listMoved(itemToMove.id, lowerBoundList?.data.id, upperBoundList?.data.id, null);
+      this.contentListFacade.listMoved(
+        itemToMove.id,
+        lowerBoundList?.data.id,
+        upperBoundList?.data.id,
+        lowerBoundList?.data.parentId
+      );
     }
   }
 
-  private showErrorToast(isSeeded: boolean) {
-    this.toastService.error(
-      this.translocoService.translate(
-        `${featureScopeName}.contentListsTree.${isSeeded ? 'seededListMoveError' : 'listToSeededListMoveError'}`
-      )
-    );
+  private showErrorToast(movedSeededList: boolean, movedIntoSeededList: boolean, movedAboveSeededList: boolean) {
+    if(movedSeededList){
+      this.toastService.error(
+        this.translocoService.translate(`${featureScopeName}.contentListsTree.seededListMoveError`)
+      );
+      return;
+    }
+    if(movedIntoSeededList) {
+      this.toastService.error(
+        this.translocoService.translate(`${featureScopeName}.contentListsTree.listToSeededListMoveError`)
+      );
+      return;
+    }
+    if(movedAboveSeededList) {
+      this.toastService.error(
+        this.translocoService.translate(`${featureScopeName}.contentListsTree.listAboveSeededListMoveError`)
+      );
+    }
   }
 
   setCellDescription(cell: { data: ContentList; text: string }) {

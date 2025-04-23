@@ -393,6 +393,7 @@ describe('LinkedViewService', () => {
                 linkedViewPartnerGroupId: '78910',
                 viewport: { a: 567 },
                 linkedViewPartnerDrawingId: 'draw_2',
+                linkedViewUseRadius: true,
               },
             },
           ],
@@ -413,6 +414,7 @@ describe('LinkedViewService', () => {
                 linkedViewPartnerGroupId: '1234',
                 viewport: { a: 123 },
                 linkedViewPartnerDrawingId: 'draw_1',
+                linkedViewUseRadius: true,
               },
             },
           ],
@@ -428,6 +430,83 @@ describe('LinkedViewService', () => {
 
       expect(service.temporaryLinks.length).toBe(0);
     });
+
+    // it('should set linkedViewUseRadius to true for both linked views', () => {
+    //   const service = TestBed.inject(LinkedViewService);
+    //   jest.spyOn(annotationsFacade, 'saveLinkedViewAnnotations').mockImplementation(() => {});
+
+    //   service.temporaryLinks = service.temporaryLinks = <any>[
+    //     {
+    //       linkedViewAnnotationGroup: {
+    //         id: '1234',
+    //         drawingId: 'draw_1',
+    //         estimateId: 'est_1',
+    //         annotations: [{ top: 189, left: -456 }],
+    //       },
+    //       viewport: { a: 123 },
+    //     },
+    //     {
+    //       linkedViewAnnotationGroup: {
+    //         id: '78910',
+    //         drawingId: 'draw_2',
+    //         estimateId: 'est_2',
+    //         annotations: [{ top: -176, left: 432 }],
+    //       },
+    //       viewport: { a: 567 },
+    //     },
+    //   ];
+
+    //   const openingLinkedViewSaveObject = {
+    //     crudOperation: CrudOperation.save,
+    //     annotationGroup: {
+    //       id: '1234',
+    //       drawingId: 'draw_1',
+    //       estimateId: 'est_1',
+    //       annotations: [
+    //         {
+    //           top: 189,
+    //           left: -456,
+    //           linkedView: {
+    //             linkedViewPartnerGroupId: '78910',
+    //             viewport: { a: 567 },
+    //             linkedViewPartnerDrawingId: 'draw_2',
+    //             linkedViewUseRadius: true,
+    //           },
+    //         },
+    //       ],
+    //     },
+    //   };
+
+    //   const closingLinkedViewSaveObject = {
+    //     crudOperation: CrudOperation.save,
+    //     annotationGroup: {
+    //       id: '78910',
+    //       drawingId: 'draw_2',
+    //       estimateId: 'est_2',
+    //       annotations: [
+    //         {
+    //           top: -176,
+    //           left: 432,
+    //           linkedView: {
+    //             linkedViewPartnerGroupId: '1234',
+    //             viewport: { a: 123 },
+    //             linkedViewPartnerDrawingId: 'draw_1',
+    //             linkedViewUseRadius: true,
+    //           },
+    //         },
+    //       ],
+    //     },
+    //   };
+
+    //   service.saveLinkedView();
+
+    //   expect(annotationsFacade.saveLinkedViewAnnotations).toHaveBeenCalledWith([
+    //     expect.objectContaining(openingLinkedViewSaveObject),
+    //     expect.objectContaining(closingLinkedViewSaveObject),
+    //   ]);
+
+    //   expect(service.temporaryLinks.length).toBe(0);
+    // });
   });
 
   describe('ngOnDestroy', () => {

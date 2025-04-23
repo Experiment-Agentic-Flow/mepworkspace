@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RouterTestingModule } from '@angular/router/testing';
-// tslint:disable-next-line: nx-enforce-module-boundaries
-import { TestHelper } from 'libs/ecui/utils-common/src/lib/test/test-helper';
+import { TestHelper } from '../../../test-helper';
 import { KeyboardEventKey } from '../../common/keyboard';
 
 import { EventEmitter } from '@angular/core';
@@ -11,7 +10,6 @@ import { InputLabelComponent } from '../../input-label/input-label.component';
 import { TextInputErrorComponent } from '../../textinput/text-input-error/textinput-error.component';
 import { TextInputComponent } from '../../textinput/textinput.component';
 import { BsHierarchicalComboBoxComponent } from './bs-hierarchical-combobox.component';
-// tslint:disable-next-line: nx-enforce-module-boundaries
 import { ErrorMessagesComponent } from '@hcworkspace/ecui/utils-common';
 import { BsBaseItem, HierarchicalItem } from '../../bs-dropdown/base-dropdown/base-dropdown';
 import { TextInputLogic } from '../../textinput/logic/text-input-logic';
@@ -72,9 +70,7 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
         component.textPath,
         component.keyPath
       );
-    // tslint:disable-next-line: deprecation
     event = { preventDefault: () => {}, stopPropagation: () => {} } as MouseEvent;
-    // tslint:disable-next-line: deprecation
     component.itemClicked(component.items[1], event);
     fixture.detectChanges();
 
@@ -127,7 +123,7 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
     expect(component.dropDownErrorCode).toBeUndefined();
 
     component.id = '1';
-    // const spy = spyOn(component.OnFocusOutEvent, 'emit');
+    // const spy = jest.spyOn(component.OnFocusOutEvent, 'emit');
     component.onFocusOut(event);
     expect(component.focused).toBeFalsy();
     // expect(spy).toHaveBeenCalled();
@@ -247,7 +243,6 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
       },
       { text: 'item3', key: '3' }
     ] as unknown as BsBaseItem[];
-    // tslint:disable-next-line: deprecation
     component.itemClicked(items[3], event);
     expect(component.items.length).toBe(3);
   });
@@ -285,7 +280,7 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
     fixture.detectChanges();
 
     component.OnValidateSelectedValue = new EventEmitter();
-    const spy = spyOn(component.OnValidateSelectedValue, 'emit');
+    const spy = jest.spyOn(component.OnValidateSelectedValue, 'emit');
     component.validateSelectedValue();
     expect(spy).toHaveBeenCalled();
   });*/
@@ -360,18 +355,18 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
     );
     //component.expandHierarchy(1, component.items[1]);
 
-    // spyOn(event,'preventDefault').and.returnValue();
-    // spyOn(event,'stopPropagation').and.returnValue();
+    // jest.spyOn(event,'preventDefault').mockReturnValue();
+    // jest.spyOn(event,'stopPropagation').mockReturnValue();
 
     //component.onTabSelectItem({ key: KeyboardEventKey.Space, preventDefault:() => {}, stopPropagation:()=>{} } as KeyboardEvent,1, component.items[1]);
 
     const event2 = { key: KeyboardEventKey.Delete, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
-    const spy = spyOn(event2, 'preventDefault');
+    const spy = jest.spyOn(event2, 'preventDefault');
     component.onKeyPress(event2);
     expect(spy).not.toHaveBeenCalled();
 
     const event3 = { key: KeyboardEventKey.Space, preventDefault: () => {}, stopPropagation: () => {} } as KeyboardEvent;
-    const spy1 = spyOn(event3, 'preventDefault');
+    const spy1 = jest.spyOn(event3, 'preventDefault');
     component.onKeyPress(event3);
     expect(spy1).toHaveBeenCalled();
   });
@@ -485,13 +480,13 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
   });
 
   it('on focus', () => {
-    const spy = spyOn(component.focus, 'emit');
+    const spy = jest.spyOn(component.focus, 'emit');
     component.onFocus();
     expect(spy).toHaveBeenCalled();
   });
 
   it('on Right Icon click', () => {
-    const spy = spyOn(component.searchRightIconClicked, 'emit');
+    const spy = jest.spyOn(component.searchRightIconClicked, 'emit');
     component.onRightIconClick();
 
     expect(spy).toHaveBeenCalled();
@@ -504,7 +499,7 @@ describe(BsHierarchicalComboBoxComponent.name, () => {
     item.visible = true;
     item.key = '1';
 
-    const spy = spyOn(component.dropdownToggled, 'emit');
+    const spy = jest.spyOn(component.dropdownToggled, 'emit');
     component.onClick();
     expect(spy).toHaveBeenCalled();
   });

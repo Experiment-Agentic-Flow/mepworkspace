@@ -11,7 +11,6 @@ export const ESTIMATES_FEATURE_KEY = 'estimates';
  *  Note: replace if already defined in another module
  */
 
-/* tslint:disable:no-empty-interface */
 
 
 export interface EstimatesState {

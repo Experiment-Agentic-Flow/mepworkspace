@@ -20,18 +20,34 @@ export class RequestLoadUserSettings implements Action {
   readonly type = UserSettingsActionTypes.LoadUserSettings;
 }
 
-export const LoadUserSettingsSuccess = createAction(  UserSettingsActionTypes.LoadUserSettingsSuccess,  props<{ payload: any }>());
+export const LoadUserSettingsSuccess = createAction(
+  UserSettingsActionTypes.LoadUserSettingsSuccess,
+  props<{ payload: any }>()
+);
 
 export const LoadUserSettingsFailure = createAction(UserSettingsActionTypes.LoadUserSettingsFailure, props<any>());
 
 export const SaveUserSettings = createAction(UserSettingsActionTypes.SaveUserSettings, props<{ payload: any }>());
 
-export const SaveUserSettingsSuccess = createAction(UserSettingsActionTypes.SaveUserSettingsSuccess, props<{ payload: any }>());
+export const SaveUserSettingsSuccess = createAction(
+  UserSettingsActionTypes.SaveUserSettingsSuccess,
+  props<{ payload: any }>()
+);
 
 export const SaveUserSettingsFailure = createAction(UserSettingsActionTypes.SaveUserSettingsFailure, props<any>());
 
-export const UpdateUserSettings = createAction(UserSettingsActionTypes.UpdateUserSettings, props<{ propertyPath: string, payload: any }>());
+export const UpdateUserSettings = createAction(
+  UserSettingsActionTypes.UpdateUserSettings,
+  props<{
+    propertyKey: string;
+    propertyValue: any;
+    toastTranslationKeys?: { success?: string; error?: string };
+  }>()
+);
 
-export const UpdateUserSettingsSuccess = createAction(UserSettingsActionTypes.UpdateUserSettingsSuccess, props<{ payload: any }>());
+export const UpdateUserSettingsSuccess = createAction(
+  UserSettingsActionTypes.UpdateUserSettingsSuccess,
+  props<{ payload: Record<string, any> }>()
+);
 
-export const UpdateUserSettingsFailure = createAction(UserSettingsActionTypes.UpdateUserSettingsFailure, props<any>());
+export const UpdateUserSettingsFailure = createAction(UserSettingsActionTypes.UpdateUserSettingsFailure);

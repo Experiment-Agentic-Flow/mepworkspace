@@ -23,9 +23,10 @@ namespace MEP.automation.graphicalTakeoff.Pages
     private By _byAutoCountLayerDropdown = By.CssSelector("[class=\"ng-arrow-wrapper\"]");
     private By _byAutoCountSidePanelPrimarySearchCount = By.ClassName("searchItemMatches");
     private By _byAutoCountSidePanelPrimarySearchName = By.ClassName("nameContainer");
+    private By _byAutomatedSearchResultPanel = By.CssSelector(".panel-content-list .details-summary-marker");
     private By _byCanvasAnnotationToolBarDisabled = By.CssSelector("[class=\"canvas-toolbar-controls toolbar-disabled\"]");
     private By _byClickCloseAutoCountModalReviewOnDrawing = By.Id("autoCountSearchResultCloseButton");
-    private By _byClickCloseAutoCountSidePanelButton = By.Id("closePanel");
+    private By _byClickCloseAutoCountSidePanelButton = By.Id("closeRightCanvasPanelBtn");
     private By _byClickDrawAndContinueButton = By.Id("autoCountSearchResultDrawAndContinueButton");
     private By _byCloseAutoCountResultsDialogButton = By.Id("autoCountSearchResultCloseButton");
     private By _byConfidenceSlider = By.CssSelector(".form-group .confidence-slider-container input[type='range']");
@@ -74,13 +75,13 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickAddMissedSymbolsToggle() => ActionsHelper.Click(_byAddMissedSymbolsToggle);
 
-    public void ClickAutoCountLayerDropdown() => ActionsHelper.Click(_byAutoCountLayerDropdown, index: 7);
+    public void ClickAutoCountLayerDropdown() => ActionsHelper.Click(_byAutoCountLayerDropdown, index: 5);
 
     public void ClickCloseAutoCountModalReviewOnDrawing() => ActionsHelper.Click(_byClickCloseAutoCountModalReviewOnDrawing, index: 1);
 
     public void ClickCloseAutoCountResultsDialogButton() => ActionsHelper.Click(_byCloseAutoCountResultsDialogButton);
 
-    public void ClickCloseAutoCountSidePanelButton() => ActionsHelper.Click(_byClickCloseAutoCountSidePanelButton, 1);
+    public void ClickCloseAutoCountSidePanelButton() => ActionsHelper.Click(_byClickCloseAutoCountSidePanelButton);
 
     public void ClickCreatePrimarySearchButton() => ActionsHelper.Click(_byCreatePrimarySearchButton);
 
@@ -164,9 +165,9 @@ namespace MEP.automation.graphicalTakeoff.Pages
 
     public void ClickSpecificRecordAutoCountLayerComboBox(string layerName) => ActionsHelper.ClickOnEqualText(_byAutoCountLayerComboBox, layerName);
 
-    public void ClickToExpandAutomatedSearchResultPanel()
+    public void ClickToExpandAutomatedSearchResultPanel(int index)
     {
-      ActionsHelper.ClickWithOffset(_byAutoCountSidePanelPrimarySearchCount, 62, 0);
+      ActionsHelper.Click(_byAutomatedSearchResultPanel, index: index);
     }
 
     public void ClickToExpandPrimarySearchResultPanel()

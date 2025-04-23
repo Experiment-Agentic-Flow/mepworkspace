@@ -1,22 +1,16 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import {
-  ActionType,
-  Annotation,
-  AnnotationFilterState,
-  AnnotationGroup,
-} from '@hcworkspace/shared/estimating/annotations/model';
+import { ActionType, AnnotationFilterState, AnnotationGroup } from '@hcworkspace/shared/estimating/annotations/model';
 import { Actions } from '@ngrx/effects';
 import { MockService } from 'ng-mocks';
 import { EMPTY, Subject, of } from 'rxjs';
 import * as AnnotationActions from '../+state/annotations.actions';
 import { AnnotationsFacade } from '../+state/annotations.facade';
-import { AnnotationsService } from '../services/annotations.service';
 import { AnnotationsApiService } from './annotations-api.service';
+import { TransformMatrix } from '@hcworkspace/shared/estimating/drawings/model';
 
 describe('AnnotationsApiService', () => {
   let annotationsFacade: AnnotationsFacade;
-  let annotationsService: AnnotationsService;
   let actions$: Subject<any>;
 
   beforeEach(() => {
@@ -39,14 +33,10 @@ describe('AnnotationsApiService', () => {
 
     actions$ = new Subject();
 
-    annotationsService = MockService(AnnotationsService);
-    spyOnAllFunctions(annotationsService);
-
     TestBed.configureTestingModule({
       providers: [
         AnnotationsApiService,
         { provide: AnnotationsFacade, useValue: annotationsFacade },
-        { provide: AnnotationsService, useValue: annotationsService },
         { provide: Actions, useValue: actions$ },
       ],
     });
@@ -96,7 +86,7 @@ describe('AnnotationsApiService', () => {
         { id: 'sub-job-annotation-group-id-1' } as AnnotationGroup,
         { id: 'sub-job-annotation-group-id-2' } as AnnotationGroup,
       ];
-      spyOnProperty(annotationsFacade, 'filteredAnnotationGroups$', 'get').and.returnValue(of(annotationsGroups));
+      jest.spyOn(annotationsFacade, 'filteredAnnotationGroups$', 'get').mockReturnValue(of(annotationsGroups));
       const api = TestBed.inject(AnnotationsApiService);
       const emits = [];
 
@@ -128,7 +118,7 @@ describe('AnnotationsApiService', () => {
   describe('updateCurrentAdderOrElevationValue', () => {
     it('should update the current Adder Or Elevation Value', () => {
       const api = TestBed.inject(AnnotationsApiService);
-      const updateCurrentAdderOrElevationValueSpy = spyOn(annotationsFacade, 'updateCurrentAdderOrElevationValue');
+      const updateCurrentAdderOrElevationValueSpy = jest.spyOn(annotationsFacade, 'updateCurrentAdderOrElevationValue');
 
       api.updateCurrentAdderOrElevationValue(12345);
 
@@ -139,7 +129,7 @@ describe('AnnotationsApiService', () => {
   describe('updateFilterTakeoffIds', () => {
     it('should update the filter takeoff ids', () => {
       const api = TestBed.inject(AnnotationsApiService);
-      const updateFilterTakeoffIdsSpy = spyOn(annotationsFacade, 'updateFilterTakeoffIds');
+      const updateFilterTakeoffIdsSpy = jest.spyOn(annotationsFacade, 'updateFilterTakeoffIds');
 
       api.updateFilterTakeoffIds(['takeoff-id-1', 'takeoff-id-2']);
 
@@ -150,7 +140,7 @@ describe('AnnotationsApiService', () => {
   describe('updateAnnotationBaseFilters', () => {
     it('should update the annotation base filters', () => {
       const api = TestBed.inject(AnnotationsApiService);
-      const updateAnnotationBaseFiltersSpy = spyOn(annotationsFacade, 'updateAnnotationBaseFilters');
+      const updateAnnotationBaseFiltersSpy = jest.spyOn(annotationsFacade, 'updateAnnotationBaseFilters');
       const baseFilters = {
         users: {
           userId1: { checked: true, isVisible: true },
@@ -175,7 +165,7 @@ describe('AnnotationsApiService', () => {
     it('should delete the annotation group by id', () => {
       const groupId = 'group-id';
       const api = TestBed.inject(AnnotationsApiService);
-      const deleteAnnotationGroupByIdSpy = spyOn(annotationsFacade, 'deleteAnnotationGroupById');
+      const deleteAnnotationGroupByIdSpy = jest.spyOn(annotationsFacade, 'deleteAnnotationGroupById');
 
       api.deleteAnnotationGroupById(groupId);
 
@@ -186,7 +176,7 @@ describe('AnnotationsApiService', () => {
   describe('setOrderAndSaveAnnotationGroups', () => {
     it('should set the order and save the annotation groups', () => {
       const api = TestBed.inject(AnnotationsApiService);
-      const setOrderAndSaveAnnotationGroupsSpy = spyOn(annotationsFacade, 'setOrderAndSaveAnnotationGroups');
+      const setOrderAndSaveAnnotationGroupsSpy = jest.spyOn(annotationsFacade, 'setOrderAndSaveAnnotationGroups');
 
       api.setOrderAndSaveAnnotationGroups(['123', '456'], 'back');
 
@@ -196,7 +186,7 @@ describe('AnnotationsApiService', () => {
   describe('resetCurrentAnnotationGroup', () => {
     it('should reset the current annotation', () => {
       const api = TestBed.inject(AnnotationsApiService);
-      const resetCurrentAnnotationGroupSpy = spyOn(annotationsFacade, 'resetCurrentAnnotationGroup');
+      const resetCurrentAnnotationGroupSpy = jest.spyOn(annotationsFacade, 'resetCurrentAnnotationGroup');
 
       api.resetCurrentAnnotationGroup();
 
@@ -251,7 +241,7 @@ describe('AnnotationsApiService', () => {
   describe('loadAnnotationsForDrawing', () => {
     it('should load annotations for a given drawingId', () => {
       const api = TestBed.inject(AnnotationsApiService);
-      const loadAnnotationsForDrawingSpy = spyOn(annotationsFacade, 'loadAnnotationsForDrawing');
+      const loadAnnotationsForDrawingSpy = jest.spyOn(annotationsFacade, 'loadAnnotationsForDrawing');
 
       api.loadAnnotationsForDrawing('123');
 
@@ -259,10 +249,21 @@ describe('AnnotationsApiService', () => {
     });
   });
 
+  describe('updateAnnotationsScale', () => {
+    it('should call updateAnnotationsScale on the annotationsFacade', () => {
+      const api = TestBed.inject(AnnotationsApiService);
+      jest.spyOn(annotationsFacade, 'updateAnnotationsScale');
+
+      api.updateAnnotationsScale('123', 1.234);
+
+      expect(annotationsFacade.updateAnnotationsScale).toHaveBeenCalledWith('123', 1.234);
+    });
+  });
+
   describe('handleGroupPersistence', () => {
     it('should handle the persistence state of a group of annotations', () => {
       const api = TestBed.inject(AnnotationsApiService);
-      const handleGroupPersistenceSpy = spyOn(annotationsFacade, 'handleGroupPersistence');
+      const handleGroupPersistenceSpy = jest.spyOn(annotationsFacade, 'handleGroupPersistence');
 
       const annotationGroup = {
         id: 'annotationGroupId',
@@ -286,7 +287,7 @@ describe('AnnotationsApiService', () => {
   describe('persistGroups', () => {
     it('should finalize the persistence a group of annotations', () => {
       const api = TestBed.inject(AnnotationsApiService);
-      const persistGroupsSpy = spyOn(annotationsFacade, 'persistGroups');
+      const persistGroupsSpy = jest.spyOn(annotationsFacade, 'persistGroups');
 
       const annotationGroup = {
         id: 'annotationGroupId',
@@ -310,7 +311,7 @@ describe('AnnotationsApiService', () => {
   describe('handleDeletion', () => {
     it('should pass along groups to be deleted', () => {
       const api = TestBed.inject(AnnotationsApiService);
-      const handleDeletionSpy = spyOn(annotationsFacade, 'handleGroupDeletion');
+      const handleDeletionSpy = jest.spyOn(annotationsFacade, 'handleGroupDeletion');
 
       const groupId = '123';
 
@@ -322,9 +323,7 @@ describe('AnnotationsApiService', () => {
 
   describe('currentAnnotation$', () => {
     it('should return currentAnnotation$ from annotationsFacade', () => {
-      spyOnProperty(annotationsFacade, 'currentAnnotation$', 'get').and.returnValue(
-        of({ id: '123' } as AnnotationGroup)
-      );
+      jest.spyOn(annotationsFacade, 'currentAnnotation$', 'get').mockReturnValue(of({ id: '123' } as AnnotationGroup));
 
       const api = TestBed.inject(AnnotationsApiService);
       let emits;
@@ -338,12 +337,12 @@ describe('AnnotationsApiService', () => {
 
   describe('selectedAnnotationGroups$', () => {
     it('should return selectedAnnotationGroups$ from annotationsFacade', () => {
-      spyOnProperty(annotationsFacade, 'selectedAnnotationGroups$', 'get').and.returnValue(
-        of([{ id: '123' } as AnnotationGroup])
-      );
+      jest
+        .spyOn(annotationsFacade, 'selectedAnnotationGroups$', 'get')
+        .mockReturnValue(of([{ id: '123' } as AnnotationGroup]));
 
       const api = TestBed.inject(AnnotationsApiService);
-      let emits;
+      let emits: AnnotationGroup[];
 
       api.selectedAnnotationGroups$.subscribe((value) => (emits = value));
 
@@ -352,22 +351,10 @@ describe('AnnotationsApiService', () => {
     });
   });
 
-  describe('getDrawingIdsByTakeoffIds', () => {
-    it('should get drawing ids by takeoff ids', async () => {
-      const annotationsApi = TestBed.inject(AnnotationsApiService);
-      (annotationsService.getDrawingIdsByTakeoffIds as jasmine.Spy).and.resolveTo(['drawing-id-1', 'drawing-id-2']);
-
-      const drawingIds = await annotationsApi.getDrawingIdsByTakeoffIds(['takeoff-id-1', 'takeoff-id-2']);
-
-      expect(drawingIds).toEqual(['drawing-id-1', 'drawing-id-2']);
-      expect(annotationsService.getDrawingIdsByTakeoffIds).toHaveBeenCalledOnceWith(['takeoff-id-1', 'takeoff-id-2']);
-    });
-  });
-
   describe('clearSelectedAnnotations', () => {
     it('should clear the selected annotations', () => {
       const api = TestBed.inject(AnnotationsApiService);
-      const clearSelectedAnnotationsSpy = spyOn(annotationsFacade, 'clearSelectedAnnotations');
+      const clearSelectedAnnotationsSpy = jest.spyOn(annotationsFacade, 'clearSelectedAnnotations');
 
       api.clearSelectedAnnotations();
 
@@ -378,7 +365,7 @@ describe('AnnotationsApiService', () => {
   describe('setSelectedAnnotations', () => {
     it('should set the selected annotations', () => {
       const api = TestBed.inject(AnnotationsApiService);
-      const setSelectedAnnotationsSpy = spyOn(annotationsFacade, 'setSelectedAnnotations');
+      const setSelectedAnnotationsSpy = jest.spyOn(annotationsFacade, 'setSelectedAnnotations');
       const annotationIds = ['id-1', 'id-2'];
 
       api.setSelectedAnnotations(annotationIds, true);
@@ -387,15 +374,52 @@ describe('AnnotationsApiService', () => {
     });
   });
 
+  describe('toggleAnnotationDetailsPanel', () => {
+    it('should toggle the annotation details panel', () => {
+      const api = TestBed.inject(AnnotationsApiService);
+      jest.spyOn(annotationsFacade, 'toggleAnnotationDetailsPanel');
+
+      api.toggleAnnotationDetailsPanel();
+
+      expect(annotationsFacade.toggleAnnotationDetailsPanel).toHaveBeenCalled();
+    });
+  });
+
   describe('setCurrentAnnotationGroup()', () => {
     it('should set the current annotation group', () => {
       const api = TestBed.inject(AnnotationsApiService);
-      const setCurrentAnnotationGroupSpy = spyOn(annotationsFacade, 'setCurrentAnnotationGroup');
+      const setCurrentAnnotationGroupSpy = jest.spyOn(annotationsFacade, 'setCurrentAnnotationGroup');
       const annotationGroup = { id: '123' } as AnnotationGroup;
 
       api.setCurrentAnnotationGroup(annotationGroup);
 
       expect(setCurrentAnnotationGroupSpy).toHaveBeenCalledWith(annotationGroup);
+    });
+  });
+
+  describe('updateAnnotationsScale', () => {
+    it('should update the annotation scale', () => {
+      const annotationsApi = TestBed.inject(AnnotationsApiService);
+      const updateAnnotationsScaleSpy = jest.spyOn(annotationsFacade, 'updateAnnotationsScale');
+      const drawingId = 'id-1';
+      const scaleMultiplier = 2;
+
+      annotationsApi.updateAnnotationsScale(drawingId, scaleMultiplier);
+
+      expect(updateAnnotationsScaleSpy).toHaveBeenCalledWith(drawingId, scaleMultiplier);
+    });
+  });
+
+  describe('updateLinkedViewAnnotation', () => {
+    it('should update the linked view annotation', () => {
+      const annotationsApi = TestBed.inject(AnnotationsApiService);
+      const updateLinkedViewAnnotationSpy = jest.spyOn(annotationsFacade, 'updateLinkedViewAnnotation');
+      const annotationGroup = { id: '123' } as AnnotationGroup;
+      const viewport = { a: 1, b: 0, c: 0, d: 1, tx: 2, ty: 3 } as TransformMatrix;
+
+      annotationsApi.updateLinkedViewAnnotation(annotationGroup, viewport);
+
+      expect(updateLinkedViewAnnotationSpy).toHaveBeenCalledWith(annotationGroup, viewport);
     });
   });
 });

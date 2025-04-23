@@ -7,7 +7,7 @@
     [title]="cell.data[cell.column.name]?.value ?? ''"
     [ngClass]="{
       'cell-value-manually-changed': isCellManuallyChanged(cell),
-      'read-only-cell': cell.data[cell.column.name]?.isReadOnly || cell.data[cell.column.name]?.hasAnnotation,
+      'read-only-cell': cell.data[cell.column.name]?.hasAnnotation,
       'highlight-text': cell.row.isExpanded,
     }"
   >

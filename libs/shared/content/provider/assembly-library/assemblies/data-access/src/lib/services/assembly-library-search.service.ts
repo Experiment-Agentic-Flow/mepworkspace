@@ -1,6 +1,10 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
-import { LengthCountAssemblyComponent, LengthCountAssemblyDetail, AssemblyItemSourceType } from '@hcworkspace/shared/content/provider/model';
+import {
+  LengthCountAssemblyComponent,
+  LengthCountAssemblyDetail,
+  AssemblyItemSourceType,
+} from '@hcworkspace/shared/content/provider/model';
 import { DiscoverySearchService } from '@hcworkspace/shared/content/provider/topaz/discovery/data-access';
 import { DiscoveryItemResponse } from '@hcworkspace/shared/content/provider/topaz/discovery/model';
 import { discoveryItemMapper } from '@hcworkspace/shared/content/provider/topaz/discovery/util';
@@ -14,8 +18,6 @@ import { AssemblyLibraryDetailResponse } from '../models/assembly-library-detail
 import { ContentListItem } from '@hcworkspace/shared/content/list-management/model';
 import { ContentListManagementService } from '@hcworkspace/shared/content/list-management/data-access';
 import { Catalog } from '@hcworkspace/data-models/estimate-models';
-import { FeatureFlagsApi } from '@hcworkspace/shared/feature-flags/api';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Injectable({
   providedIn: 'root',
@@ -26,8 +28,8 @@ export class AssemblyLibrarySearchService {
     private config: AssemblyLibraryDataAccessConfig,
     private httpClient: HttpClient,
     private discoverySearchService: DiscoverySearchService,
-    private contentListManagerService: ContentListManagementService,
-  ) { }
+    private contentListManagerService: ContentListManagementService
+  ) {}
 
   getAssembliesByKeywordSearch(
     pageNumber: number,
@@ -35,16 +37,14 @@ export class AssemblyLibrarySearchService {
     searchString: string
   ): Observable<AssemblyLibrarySearchResponse> {
     const searchPathUri = `${this.config.assemblyServiceURI}/Assemblies/search`;
-    const params =
-      new HttpParams()
-        .set('description', searchString)
-        .set('pageNumber', pageNumber)
-        .set('pageSize', resultSetsize);
+    const params = new HttpParams()
+      .set('description', searchString)
+      .set('pageNumber', pageNumber)
+      .set('pageSize', resultSetsize);
 
     return this.httpClient.get<any>(searchPathUri, { params }).pipe(
       map((response) => {
-        const searchResponse: AssemblyLibrarySearchResponse =
-        {
+        const searchResponse: AssemblyLibrarySearchResponse = {
           totalItems: response ? response.totalItems : 0,
           items: response ? response.items.map((item) => this.mapItemToAssembly(item)) : [],
         };
@@ -54,33 +54,68 @@ export class AssemblyLibrarySearchService {
     );
   }
 
-  getRootFolders(): Observable<AssemblyLibraryFolderResponse[]> {
+  getRootFolders(
+    categoryId: string,
+    orderBy?: string,
+  ): Observable<AssemblyLibraryFolderResponse[]> {
     let queryParams = new URLSearchParams();
-    queryParams.append('Categories', 'Estimating:Assemblies');
+    queryParams.append('Categories', categoryId);
+
+    if (!!orderBy) {
+      queryParams.append('OrderBy', orderBy);
+    }
+
+    return this.httpClient
+      .get<AssemblyLibraryFolderResponse[]>(`${this.listManagementBaseURI}/contentlist/lists?${queryParams.toString()}`)
+      .pipe(
+        map((response) => {
+          if (!orderBy) {
+            return response.sort((a, b) => a.description.localeCompare(b.description));
+          }
+          return response;
+        })
+      );
+  }
+
+  getFoldersByParentId(
+    parentId: string,
+    categoryId: string,
+    orderBy?: string
+  ): Observable<AssemblyLibraryFolderResponse[]> {
+    let queryParams = new URLSearchParams();
+    queryParams.append('Categories', categoryId);
+    queryParams.append('ParentId', parentId);
+
+    if (!!orderBy) {
+      queryParams.append('OrderBy', orderBy);
+    }
+
     return this.httpClient.get<AssemblyLibraryFolderResponse[]>(
       `${this.listManagementBaseURI}/contentlist/lists?${queryParams.toString()}`
-    ).pipe(map((response) => response.sort((a, b) => a.description.localeCompare(b.description))));
+    );
   }
 
-  getFoldersByParentId(parentId: string): Observable<AssemblyLibraryFolderResponse[]> {
-    let queryParams = new URLSearchParams();
-    queryParams.append('Categories', 'Estimating:Assemblies');
-    queryParams.append('ParentId', parentId);
-    return this.httpClient.get<AssemblyLibraryFolderResponse[]>(
-      `${this.listManagementBaseURI}/contentlist/lists?${queryParams.toString()}`);
-  }
-
-  getAssemblies(folderId: string, pageNumber: number, pageSize: number = 100): Observable<AssemblyLibrarySearchResponse> {
+  getAssemblies(
+    folderId: string,
+    pageNumber: number,
+    pageSize: number = 100,
+    orderBy?: string
+  ): Observable<AssemblyLibrarySearchResponse> {
     let queryParams = new URLSearchParams();
     queryParams.append('ListId', folderId);
     queryParams.append('PageNumber', pageNumber.toString());
     queryParams.append('PageSize', pageSize.toString());
+
+    if (!!orderBy) {
+      queryParams.append('OrderBy', orderBy);
+    }
+
     return this.httpClient.get<any>(`${this.config.assemblyServiceURI}/assemblies?${queryParams.toString()}`).pipe(
       map((assembly) => {
         if (!assembly || assembly.totalItems == 0) {
           const emptyResponse: AssemblyLibrarySearchResponse = {
             totalItems: 0,
-            items: []
+            items: [],
           };
           return emptyResponse;
         }
@@ -94,7 +129,7 @@ export class AssemblyLibrarySearchService {
     );
   }
 
-  private mapItemToAssembly(item: { id: string, description: string }): LengthCountAssemblyDetail {
+  private mapItemToAssembly(item: { id: string; description: string }): LengthCountAssemblyDetail {
     let mappedData = <LengthCountAssemblyDetail>{};
 
     mappedData.assemblyId = item.id;
@@ -109,14 +144,13 @@ export class AssemblyLibrarySearchService {
     let pageNumber = 1;
     return forkJoin([this.getAssemblyDetail(assemblyId), this.getAssemblyItems(assemblyId, pageNumber)]).pipe(
       switchMap(([assemblyDetail, assemblyItems]) => {
-
         const lengthCountAssemblyDetail = {
           assemblyId: assemblyDetail.id,
           name: assemblyDetail.description,
           items: assemblyItems.items,
           totalItems: assemblyItems.totalItems,
-          totalPages: assemblyItems.totalPages
-        } as LengthCountAssemblyDetail
+          totalPages: assemblyItems.totalPages,
+        } as LengthCountAssemblyDetail;
 
         if (!assemblyItems || assemblyItems.totalItems == 0) {
           return of(lengthCountAssemblyDetail);
@@ -129,12 +163,15 @@ export class AssemblyLibrarySearchService {
   // given an assembly, reload it components as discoveryItems and remap
   loadAssemblyComponentDetails(assembly: LengthCountAssemblyDetail): Observable<LengthCountAssemblyDetail> {
     // topaz items list
-    const topazItems = assembly.items.filter(item => item.source.toLowerCase() === AssemblyItemSourceType.Topaz);
+    const topazItems = assembly.items.filter((item) => item.source.toLowerCase() === AssemblyItemSourceType.Topaz);
     const topazItemIds = topazItems.map((item) => item.sourceId);
 
-    // items from content list manager 
-    const contentListItems = assembly.items.filter(item => item.source.toLowerCase() === AssemblyItemSourceType.ContentListManager);
-    const contentListItemIds = contentListItems && contentListItems.length > 0 ? contentListItems.map((item) => item.sourceId) : [];
+    // items from content list manager
+    const contentListItems = assembly.items.filter(
+      (item) => item.source.toLowerCase() === AssemblyItemSourceType.ContentListManager
+    );
+    const contentListItemIds =
+      contentListItems && contentListItems.length > 0 ? contentListItems.map((item) => item.sourceId) : [];
 
     let topazObs = of([]);
     if (topazItemIds.length && topazItemIds.length > 0) {
@@ -152,16 +189,23 @@ export class AssemblyLibrarySearchService {
     if (contentListItemIds && contentListItemIds.length > 0) {
       contentListObs = this.contentListManagerService.getItemsByIds(contentListItemIds).pipe(
         map((itemsResponse) => {
-          if (!itemsResponse || itemsResponse.missingCount === itemsResponse.requestedCount || itemsResponse.items.length === 0) {
+          if (
+            !itemsResponse ||
+            itemsResponse.missingCount === itemsResponse.requestedCount ||
+            itemsResponse.items.length === 0
+          ) {
             return [];
           }
           return this.mapContentItemDetailsToAssemblyComponents(itemsResponse.items, contentListItems);
-        }));
+        })
+      );
     }
-    return forkJoin([topazObs, contentListObs]).pipe(map(([topazItems, contentListItems]) => {
-      assembly.items = [...topazItems, ...contentListItems];
-      return assembly;
-    }));
+    return forkJoin([topazObs, contentListObs]).pipe(
+      map(([topazItems, contentListItems]) => {
+        assembly.items = [...topazItems, ...contentListItems];
+        return assembly;
+      })
+    );
   }
 
   mapTopazItemDetailsToAssemblyComponents(
@@ -205,7 +249,10 @@ export class AssemblyLibrarySearchService {
     });
   }
 
-  convertContentListItemToAssemblyComponent(contentListItem: ContentListItem, item: LengthCountAssemblyComponent): LengthCountAssemblyComponent {
+  convertContentListItemToAssemblyComponent(
+    contentListItem: ContentListItem,
+    item: LengthCountAssemblyComponent
+  ): LengthCountAssemblyComponent {
     return {
       source: item.source,
       sourceId: item.sourceId,
@@ -220,25 +267,22 @@ export class AssemblyLibrarySearchService {
       manufacturerName: contentListItem.itemProps.manufacturer,
       material: contentListItem.itemProps.material,
       measureType: contentListItem.itemProps.measureType,
-      pricing:
-        <any>{
-          list: Number(contentListItem.itemProps.unitPrice),
-          uomQuantity: contentListItem.itemProps.priceQuantity,
+      pricing: <any>{
+        list: Number(contentListItem.itemProps.unitPrice),
+        uomQuantity: contentListItem.itemProps.priceQuantity,
+      },
+      labor: <any>{
+        value: contentListItem.itemProps.laborHours,
+        uomQuantity: contentListItem.itemProps.laborQuantity,
+        laborValues: {
+          laborHours: contentListItem.itemProps.laborHours,
+          labor2Hours: contentListItem.itemProps.labor2Hours,
+          labor3Hours: contentListItem.itemProps.labor3Hours,
+          necaNormal: contentListItem.itemProps.necaNormal,
+          necaDifficult: contentListItem.itemProps.necaDifficult,
+          necaVeryDifficult: contentListItem.itemProps.necaVeryDifficult,
         },
-      labor:
-        <any>{
-          value: contentListItem.itemProps.laborHours,
-          uomQuantity: contentListItem.itemProps.laborQuantity,
-          laborValues:
-            {
-              laborHours: contentListItem.itemProps.laborHours,
-              labor2Hours: contentListItem.itemProps.labor2Hours,
-              labor3Hours: contentListItem.itemProps.labor3Hours,
-              necaNormal: contentListItem.itemProps.necaNormal,
-              necaDifficult: contentListItem.itemProps.necaDifficult,
-              necaVeryDifficult: contentListItem.itemProps.necaVeryDifficult,
-            }
-        },
+      },
       catalog: Catalog.ItemLibrary,
     } as LengthCountAssemblyComponent;
   }
@@ -247,7 +291,11 @@ export class AssemblyLibrarySearchService {
     return this.httpClient.get<any>(`${this.config.assemblyServiceURI}/assemblies/${assemblyId}`);
   }
 
-  getAssemblyItems(assemblyId: string, pageNumber: number, pageSize: number = 100): Observable<LengthCountAssemblyDetail> {
+  getAssemblyItems(
+    assemblyId: string,
+    pageNumber: number,
+    pageSize: number = 100
+  ): Observable<LengthCountAssemblyDetail> {
     let queryParams = new URLSearchParams();
     queryParams.append('AssemblyId', assemblyId);
     queryParams.append('PageNumber', pageNumber.toString());

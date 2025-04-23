@@ -30,4 +30,16 @@ describe('WorkbenchAssembliesApiService  ', () => {
       expect(workbenchAssembliesSearchConfigFactory.getSearchConfig).toHaveBeenCalled();
     });
   });
+
+  describe('getDesignationsSearchConfig', () => {
+    it('should call getDesignationsSearchConfig on the WorkbenchAssembliesSearchConfigFactory', () => {
+      jest.spyOn(workbenchAssembliesSearchConfigFactory, 'getDesignationsSearchConfig').mockReturnValue(of(<any>{}));
+      const service = TestBed.inject(WorkbenchAssembliesApiService);
+
+      service.getDesignationsSearchConfig();
+
+      
+      expect(workbenchAssembliesSearchConfigFactory.getDesignationsSearchConfig).toHaveBeenCalled();
+    });
+  });
 });
