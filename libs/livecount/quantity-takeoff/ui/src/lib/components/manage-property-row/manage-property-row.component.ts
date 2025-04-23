@@ -21,8 +21,6 @@ export class ManagePropertyRowComponent implements OnInit {
   @Output() hideColumn= new EventEmitter<PropertyInfo>();
   constructor() {}
 
-  isHovered = false;
-
   ngOnInit() {}
 
   onRowButtonClick(columnName) {
