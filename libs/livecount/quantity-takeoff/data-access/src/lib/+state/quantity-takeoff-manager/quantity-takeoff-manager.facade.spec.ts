@@ -177,4 +177,17 @@ describe('QuantityTakeoffManagerFacade', () => {
     });
   });
 
+  describe('setShow3DViewer', () => {
+    it('should dispatch setShow3DViewer action', () => {
+      const storeMock = TestBed.inject(MockStore);
+      const dispatchSpy = jest.spyOn(storeMock, 'dispatch');
+      const value = true;
+
+      const subject = TestBed.inject(QuantityTakeoffManagerFacade);
+      subject.setShow3DViewer(value);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(QuantityTakeoffManagerAction.setShow3DViewer({ value }));
+    });
+  });
+
 });
