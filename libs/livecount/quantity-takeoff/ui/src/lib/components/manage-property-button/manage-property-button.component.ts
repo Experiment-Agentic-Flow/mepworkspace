@@ -1,4 +1,5 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { PropertyInfo } from '@hcworkspace/livecount/models/model';
 
 @Component({
   selector: 'mep-manage-property-button',
@@ -7,10 +8,10 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
   standalone: false
 })
 export class ManagePropertyButtonComponent {
-  @Input() activeColumnsList: string[];
-  @Input() inactiveColumnsList: string[];
+  @Input() activeColumnsList: PropertyInfo[];
+  @Input() inactiveColumnsList: PropertyInfo[];
 
-  @Output() managePropertyApplyChanges = new EventEmitter<{ activeList: string[] }>();
+  @Output() managePropertyApplyChanges = new EventEmitter<{ activeList: PropertyInfo[] }>();
   @Output() managePropertyPanelClosed = new EventEmitter<void>();
 
   showManagePropertyModal = false;
@@ -26,7 +27,7 @@ export class ManagePropertyButtonComponent {
     this.managePropertyPanelClosed.emit();
   }
 
-  onManagePropertyApplyChanges(changes: { activeList: string[] }) {
+  onManagePropertyApplyChanges(changes: { activeList: PropertyInfo[] }) {
     this.showManagePropertyModal = false;
     this.managePropertyApplyChanges.emit(changes);
   }

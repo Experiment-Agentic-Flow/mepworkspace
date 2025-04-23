@@ -424,11 +424,12 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     if (this.isGridLoaded) this.validateIsGridEditEvent(event);
     if (event.fullName.match(/columns\[\d+].filterValue/)) {
       this.isColumnFilterActive = event.value !== null;
-    } else if (event.fullName.includes(ValidEditOperations.orderChange)) {
-      //this logic is to handle the case when the user drags and drops the column to change the order of the columns
-      //Must reimplment based on new requirements
-      //this.getDefaultActiveColumnsList();
     }
+    //this logic is to handle the case when the user drags and drops the column to change the order of the columns
+    //Must reimplment based on new requirements
+    //else if (event.fullName.includes(ValidEditOperations.orderChange)) {
+    //this.getDefaultActiveColumnsList();
+    //}
   };
 
   private onCellPrepared(e: any) {

@@ -64,6 +64,7 @@ describe(TakeoffItemGridComponent.name, () => {
       getPropertiesColumnConfiguration: jest.fn().mockImplementation((value) => value),
       getAllApplicableColumns: jest.fn().mockImplementation(() => []),
       getCustomCellDisplayValue: jest.fn(),
+      getGridColumns: jest.fn(),
       validEditOperations: [
         ValidEditOperations.filtering,
         ValidEditOperations.orderChange,
@@ -1004,15 +1005,6 @@ describe(TakeoffItemGridComponent.name, () => {
             expect(component[`isColumnFilterActive`]).toBeTrue();
           });
 
-          it('should make a call to set the active column list if the order is changed', () => {
-            const getActiveColumnsListSpy = jest.spyOn(component as any, 'getActiveColumnsList');
-            component.isGridLoaded = false;
-            const event = { fullName: 'columns[1].visibleIndex' };
-
-            component[`onOptionChanged`](event);
-
-            expect(getActiveColumnsListSpy).toHaveBeenCalled();
-          });
         });
 
         it('should save the current grid state on save changes', () => {
@@ -1080,8 +1072,8 @@ describe(TakeoffItemGridComponent.name, () => {
             component.updateActiveAndInactiveList();
         
             expect(component.activeColumnsList).toEqual([
-              { name: 'Column 1', id: 'Column 1' },
-              { name: 'Column 2', id: 'Column 2' },
+              { name: 'Column 1', id: 'Column 1' } as PropertyInfo,
+              { name: 'Column 2', id: 'Column 2' } as PropertyInfo,
             ]);
           });
         
@@ -1093,7 +1085,7 @@ describe(TakeoffItemGridComponent.name, () => {
             component.updatedActiveColumnsList = updatedColumns;
             const handleColumnVisibilityAndOrderSpy = jest.spyOn(component as any, 'handleColumnVisibilityAndOrder');
         
-            component['handlePropertyColumnOptionChanges']();
+            component['handleManagePropertiesChanges']();
         
             expect(handleColumnVisibilityAndOrderSpy).toHaveBeenCalledWith(['Column 1']);
             expect(component.updatedActiveColumnsList).toEqual([]);
@@ -1114,12 +1106,15 @@ describe(TakeoffItemGridComponent.name, () => {
             columns.map((x) => x.name)
           );
           component.gridOptions.columns = columns as any;
+          (gridConfig.getGridColumns).mockReturnValueOnce(columns as any);
 
           component.updateActiveAndInactiveList();
 
           expect(component.activeColumnsList).toEqual([
             { id: 'itemDescription', name: 'Item Description' },
-            { id: 'property (1),prop', name: 'property (1),prop' },
+            { id: 'property (1),prop', name: 'property (1)' },
+            { id: 'property (2),prop', name: 'property (2)' },
+            { id: 'itemType', name: 'Item Type' },
           ]);
         });
 
