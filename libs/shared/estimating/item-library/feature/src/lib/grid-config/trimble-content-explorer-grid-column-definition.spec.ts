@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { TranslocoTestingModule } from '@ngneat/transloco';
 import { TrimbleContentExplorerGridColumnDefinition } from './trimble-content-explorer-grid-column-definition';
+import { TimeFormattedTooltipCellTemplateComponent } from '@hcworkspace/shared/estimating/user-interface/directives';
 
 describe('TrimbleContentExplorerGridColumnDefinition', () => {
   let subject: TrimbleContentExplorerGridColumnDefinition;
@@ -173,9 +174,16 @@ describe('TrimbleContentExplorerGridColumnDefinition', () => {
       expect(column.allowEditing).toBeTruthy();
     });
 
-    it('should show values with 3 decimals', () => {
+    it('should have mepTimeFormattedTooltip cell template', () => {
       const column = getColumnForTest(descriptionField);
-      expect(column.cellTemplate).toEqual('precisionThreeCell');
+      expect(column).toEqual(
+        expect.objectContaining({
+          customCellTemplate: {
+            templateName: 'mepTimeFormattedTooltip',
+            component: TimeFormattedTooltipCellTemplateComponent
+          },
+        })
+      );
     });
 
     it('should be number', () => {
