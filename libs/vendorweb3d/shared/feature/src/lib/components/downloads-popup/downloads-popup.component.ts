@@ -19,7 +19,7 @@ import { Store } from '@ngrx/store';
 import {
   Vendorweb3dDownloadFilesFacade,
   getDownloadHistoryLoading,
-  DownloadService,
+  ChallengeService,
 } from '@hcworkspace/vendorweb3d/shared/data-access';
 import { ItemClickEvent } from 'devextreme/ui/tabs';
 import { AltchaVerificationService } from '../../services/altcha-verification/altcha-verification.service';
@@ -88,16 +88,19 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
     private fileDownloadService: DownloadFilesService,
     private toastControlService: ToastControlService,
     private store: Store,
-    private downloadService: DownloadService,
+    private challengeService: ChallengeService,
     private altchaVerificationService: AltchaVerificationService
   ) {}
 
   ngOnInit(): void {
     this.historyLoading$ = this.store.select(getDownloadHistoryLoading);
-    this.challengeUrl = this.downloadService.getChallengeUrl();
+    this.challengeUrl = this.challengeService.getChallengeUrl();
     this.isAltchaStatusVisible$ = this.altchaVerificationService.altchaStatusVisibility.pipe(
-      filter(altchaStatusVisibility => altchaStatusVisibility.screenType === DownloadScreenType.DownloadPopup || !altchaStatusVisibility.screenType),
-      map(altchaStatusVisibility => altchaStatusVisibility.isVisible)
+      filter(
+        (altchaStatusVisibility) =>
+          altchaStatusVisibility.screenType === DownloadScreenType.DownloadPopup || !altchaStatusVisibility.screenType
+      ),
+      map((altchaStatusVisibility) => altchaStatusVisibility.isVisible)
     );
     this.initializeDownloadCSV();
     this.loadDownloadHistory();
@@ -190,7 +193,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
   onAltchaComplete(event: CustomEvent): void {
     this.altchaVerificationService.setStatus(event?.detail?.state);
     const eventState = event?.detail?.state;
-    if (eventState=== AltchaState.VERIFIED) {
+    if (eventState === AltchaState.VERIFIED) {
       this.challenge = event.detail.payload;
       if (!this.hideRoutePopup) {
         this.popupControlService.switchPopup(true, PopupType.RouteFolder, DownloadScreenType.DownloadPopup);
@@ -202,7 +205,7 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
       }
     }
 
-    if(eventState === AltchaState.VERIFIED || eventState === AltchaState.UNVERIFIED) {
+    if (eventState === AltchaState.VERIFIED || eventState === AltchaState.UNVERIFIED) {
       const element = this.altchaWidget.nativeElement;
       element.reset();
     }
@@ -248,13 +251,14 @@ export class DownloadsPopupComponent implements OnInit, OnDestroy {
 
   openReportFittingIssuesPopup(selectedFileId: string | undefined): void {
     this.popupControlService.switchPopup(true, PopupType.ReportFittingIssues);
-    console.log(selectedFileId)
+    const selectedFile = this.historyFiles.find((file) => file.id === selectedFileId);
+    this.downloadFilesFacade.reportFittingIssueProductInfo(selectedFile.productId, selectedFile.fileType)
   }
 
   private initializeDownloadProcess(): void {
     this.fileDownloadService.downloadFilesInit.next({
       screenType: DownloadScreenType.DownloadPopup,
-      initDownload: false, 
+      initDownload: false,
     });
     this.fileDownloadService.downloadFilesInit
       .pipe(

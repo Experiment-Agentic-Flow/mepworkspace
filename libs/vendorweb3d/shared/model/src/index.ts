@@ -3,6 +3,7 @@ export * from './lib/constants/product.constant';
 export * from './lib/constants/route-folder-popup.constant';
 export * from './lib/constants/search.constant';
 export * from './lib/constants/selection-limit.constant';
+export * from './lib/constants/fitting-issue-types-list.constant';
 export * from './lib/enums/download/download-screen.enum';
 export * from './lib/enums/form/form-valid-types';
 export * from './lib/enums/popup/downloads-popup-content-type.enum';
@@ -25,3 +26,4 @@ export * from './lib/models/popup.model';
 export * from './lib/models/product.model';
 export * from './lib/models/toast.model';
 export * from './lib/models/altcha-status.model';
+export * from './lib/models/report-fitting-issue-product-info.model'

@@ -8,6 +8,8 @@ import {
   DOWNLOAD_LIST_EMPTY_STATE,
   DownloadScreenType,
   ScreenDownloads,
+  REPORT_FITTING_ISSUE_PRODUCT_INFO_EMPTY_STATE,
+  ReportFittingIssueProductInfo,
 } from '@hcworkspace/vendorweb3d/shared/model';
 import { downloadFilesReducer, downloadFilesInitialState } from './download-files.reducer';
 
@@ -20,6 +22,7 @@ describe('Download Files Reducer', () => {
         downloadHistory: DOWNLOAD_HISTORY_EMPTY_STATE,
         downloadFiles: [],
         downloadCSV: null,
+        reportFittingIssueProductInfo: REPORT_FITTING_ISSUE_PRODUCT_INFO_EMPTY_STATE,
       },
       action
     );
@@ -46,6 +49,10 @@ describe('Download Files Reducer', () => {
         },
         downloadFiles: null,
         downloadCSV: 'test.csv',
+        reportFittingIssueProductInfo: {
+          productId: null,
+          fileType: null,
+        },
       };
 
       const action = DownloadFilesActions.updateDownloadsState({ restoredState });
@@ -307,6 +314,21 @@ describe('Download Files Reducer', () => {
       const result = downloadFilesReducer(downloadFilesInitialState, action);
 
       expect(result).toEqual(expectedResult);
+    });
+  });
+
+  describe('Report Fitting Issue Product Info', () => {
+    it('should set Report Fitting Issue Product Info', () => {
+      const action = DownloadFilesActions.reportFittingIssueProductInfo({
+        productId: 2,
+        fileType: 'itm',
+      });
+      const newState = downloadFilesReducer(downloadFilesInitialState, action);
+
+      expect(newState.reportFittingIssueProductInfo).toEqual({
+        productId: 2,
+        fileType: 'itm',
+      });
     });
   });
 });

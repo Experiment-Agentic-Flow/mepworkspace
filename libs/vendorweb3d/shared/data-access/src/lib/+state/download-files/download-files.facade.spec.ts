@@ -99,5 +99,14 @@ describe('DownloadFilesFacade', () => {
       downloadFilesFacade.clearDownloadCSV();
       expect(store.dispatch).toHaveBeenCalledWith(DownloadFilesActions.clearDownloadCSV());
     });
+
+    it('should dispatch reportFittingIssueProductInfo action', () => {
+      const productId = 1;
+      const fileType = 'itm';
+      downloadFilesFacade.reportFittingIssueProductInfo(productId, fileType);
+      expect(store.dispatch).toHaveBeenCalledWith(
+        DownloadFilesActions.reportFittingIssueProductInfo({ productId, fileType })
+      );
+    });
   });
 });

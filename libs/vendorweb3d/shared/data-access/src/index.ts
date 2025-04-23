@@ -1,5 +1,6 @@
 export * from './lib/services/product/product-details.service';
 export * from './lib/services/download/download.service';
+export * from './lib/services/challenge/challenge.service';
 export * from './lib/vendorweb3d-shared-data-access.module';
 export * from './lib/+state/product/product.facade';
 export * from './lib/+state/product/product.effects';
