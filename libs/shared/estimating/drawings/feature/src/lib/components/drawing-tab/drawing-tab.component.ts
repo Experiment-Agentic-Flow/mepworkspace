@@ -43,6 +43,7 @@ export class DrawingTabComponent {
 
       return currentActiveDrawings.filter((drawing) =>
         drawing.name.toLowerCase().includes(drawingsListFilterText.toLowerCase())
+        || drawing.numberText?.toLowerCase().includes(drawingsListFilterText.toLowerCase())
       );
     })
   );
