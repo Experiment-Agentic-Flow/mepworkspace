@@ -25,9 +25,9 @@ export class SplitWindowTakeoffComponent implements OnInit, OnDestroy {
   private selectedEstimateId: string;
   private userId: string;
   private unsubscribe$ = new Subject<void>();
+  private transactionId: string = Guid.create().toString();
   isTakeoffToolbarDisabled$ = new BehaviorSubject(false);
   isTakeoffBottomPanelDisabled$ = new BehaviorSubject(false);
-  transactionId: string = Guid.create().toString();
 
   constructor(
     private splitWindowDrawingFacade: SplitWindowDrawingFacade,
