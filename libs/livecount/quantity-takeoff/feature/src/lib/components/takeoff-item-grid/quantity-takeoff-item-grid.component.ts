@@ -146,7 +146,7 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
     this.changeDetectorRef.detectChanges();
     this.mepGrid.dxGrid?.instance.on('cellClick', this.onCellClick);
     this.initializeSubscriptions();
-    this.setViewToggleButtonImg();
+    this.setViewToggleButtonImage();
   }
 
   private initializeSubscriptions(): void {
@@ -893,26 +893,26 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
   viewToggleButtonClicked() {
     this.show3DView = !this.show3DView;
     this.quantityTakeoffManagerFacade.set3DView(this.show3DView);
-    this.setUpdtatedImginToolbar();
+    this.setUpdtatedImageinToolbar();
   }
 
-  setViewToggleButtonImg() {
+  setViewToggleButtonImage() {
     this.quantityTakeoffManagerFacade.isDrawingSelected$.pipe(take(1)).subscribe((isDrawingSelected) => {
       this.quantityTakeoffManagerFacade.set3DView(!isDrawingSelected);
       this.show3DView = !isDrawingSelected;
-      this.setUpdtatedImginToolbar();
+      this.setUpdtatedImageinToolbar();
     });
   }
 
-  setUpdtatedImginToolbar() {
+  setUpdtatedImageinToolbar() {
     const toggleButton = this.gridOptions.toolbarOptions.items.find((item) => item.id === 'toggle3DViewButton');
     if (toggleButton) {
       toggleButton.imageSrc = this.getViewToggleButtonImage();
     }
-    this.updateToolbar();
+    this.repaintGrid();
   }
 
-  updateToolbar() {
+  repaintGrid() {
     if (this.mepGrid && this.mepGrid.dxGrid) {
       this.mepGrid.dxGrid.instance.repaint();
     }
