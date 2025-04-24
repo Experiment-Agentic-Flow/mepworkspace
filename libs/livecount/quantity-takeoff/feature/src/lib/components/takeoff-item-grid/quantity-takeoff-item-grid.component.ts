@@ -301,7 +301,32 @@ export class TakeoffItemGridComponent implements OnInit, OnDestroy {
       if (models.length > 0) {
         const uniqueConnectFileIds = [...new Set(models.map((model) => String(model.connectFileId)))];
         this.quantityTakeoffService.getPsetDefinitions(uniqueConnectFileIds).subscribe((response) => {
-          const propertyInfoArray = this.convertPSetToPropertyInfo(response);
+          const propertyInfoArray: PropertyInfo[] = [];
+
+          models.forEach((model) => {
+            const connectFileId = String(model.connectFileId);
+            const modelId = model.id;
+            const modelName = model.name;
+
+            const psetDefinitionsForModel = response.find(
+              (psetDef) => psetDef.connectFileId === connectFileId
+            );
+
+            if (psetDefinitionsForModel && psetDefinitionsForModel.pSetDefinitions) {
+              psetDefinitionsForModel.pSetDefinitions.forEach((def) => {
+                const id = `${def.propertyName},${def.pSetName}`;
+                propertyInfoArray.push({
+                  id: id,
+                  name: def.propertyName,
+                  setName: def.pSetName,
+                  type: def.propertyType,
+                  modelId: modelId,
+                  modelName: modelName,
+                });
+              });
+            }
+          });
+
           this.inactiveColumnsList = propertyInfoArray;
         });
       }
