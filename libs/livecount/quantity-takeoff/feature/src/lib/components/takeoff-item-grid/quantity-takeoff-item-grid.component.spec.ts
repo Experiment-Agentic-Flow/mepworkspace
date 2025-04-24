@@ -1679,7 +1679,7 @@ describe(TakeoffItemGridComponent.name, () => {
           });
   
           it('should dispatch set3DView action and update toolbar button image when viewToggleButtonClicked is called', () => {
-            const setImageSpy = jest.spyOn(component, 'setUpdtatedImginToolbar');
+            const setImageSpy = jest.spyOn(component, 'setUpdtatedImageinToolbar');
             component.show3DView = true;
 
             component.viewToggleButtonClicked();
@@ -1703,7 +1703,7 @@ describe(TakeoffItemGridComponent.name, () => {
           it('should update toolbar button image with correct image source', () => {
             component.show3DView = true;
             
-            component.setUpdtatedImginToolbar();
+            component.setUpdtatedImageinToolbar();
             
             const toggleButton = component.gridOptions.toolbarOptions.items.find(
               item => item.id === 'toggle3DViewButton'
@@ -1714,11 +1714,11 @@ describe(TakeoffItemGridComponent.name, () => {
 
           it('should initialize set3DView based on isDrawingSelected$ from facade', () => {
             // Setup the spy
-            const setImageSpy = jest.spyOn(component, 'setUpdtatedImginToolbar');
+            const setImageSpy = jest.spyOn(component, 'setUpdtatedImageinToolbar');
             (quantityTakeoffManagerFacade.isDrawingSelected$ as Subject<boolean>).next(true);
   
             // Call the method
-            component.setViewToggleButtonImg();
+            component.setViewToggleButtonImage();
             
             // Since isDrawingSelected$ returns false, show3DView should be true
             expect(quantityTakeoffManagerFacade.set3DView).toHaveBeenCalledWith(false);
@@ -1730,7 +1730,7 @@ describe(TakeoffItemGridComponent.name, () => {
             quantityTakeoffManagerFacade.set3DView.mockClear();
             (quantityTakeoffManagerFacade.isDrawingSelected$ as Subject<boolean>).next(false);
 
-            component.setViewToggleButtonImg();
+            component.setViewToggleButtonImage();
 
             expect(quantityTakeoffManagerFacade.set3DView).toHaveBeenCalledWith(true);
             expect(component.show3DView).toBe(true);
