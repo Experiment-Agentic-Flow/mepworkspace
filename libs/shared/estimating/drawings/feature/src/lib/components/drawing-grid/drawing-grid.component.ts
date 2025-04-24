@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, OnDestroy, OnInit, Signal, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, Inject, OnDestroy, OnInit, Signal, ViewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { AutocountApi } from '@hcworkspace/shared/estimating/autocount/api';
@@ -33,7 +33,6 @@ import { custom } from 'devextreme/ui/dialog';
 import ScrollView from 'devextreme/ui/scroll_view';
 import { BehaviorSubject, Observable, Subject, combineLatest, of } from 'rxjs';
 import { distinctUntilChanged, map, take, takeUntil, tap } from 'rxjs/operators';
-import { StateService } from '../../application-services/state.service';
 import { ScalesService } from '../../services/scales.service';
 import { featureScopeName } from '../../transloco.scope';
 import { DrawingGridColumnDefinition } from './configuration/drawing-grid-column-definition';
@@ -46,6 +45,7 @@ import { FeatureFlags } from '../../../../../drawings-flags';
 import { EstimatesApi } from '@hcworkspace/shared/estimating/estimates/api';
 import { ProjectsApi } from '@hcworkspace/shared/platform/projects/api';
 import { SharedGraphicalTakeoffApi } from '@hcworkspace/shared/estimating/graphical-takeoff/api';
+import { SHARED_ESTIMATING_DRAWINGS_CONFIG } from '@hcworkspace/shared/estimating/drawings/tokens';
 
 export const AUTOCOUNT_AI_DETECTION_POLL_INTERVAL_MS = 4000;
 
@@ -99,8 +99,9 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
   drawingRecentlyFailedConversionResults: ConvertedDrawingStatus[] = [];
 
   addDrawingsMode: AddDrawingsMode;
+  enableTrimbleConnectProjects$: Observable<boolean> = this.config.enableTrimbleConnectProjects$;
   readonly addDrawingsMode$: Observable<AddDrawingsMode> = combineLatest([
-    this.stateService.enableTrimbleConnectProjects$,
+    this.enableTrimbleConnectProjects$,
     this.estimatesApi.selectedEstimate$,
     this.projectsApi.selectedProject$,
   ]).pipe(
@@ -157,14 +158,14 @@ export class DrawingGridComponent implements OnInit, AfterViewInit, OnDestroy {
     private scalesService: ScalesService,
     private toastService: ToastService,
     private translocoService: TranslocoService,
-    private readonly stateService: StateService,
     private dialogService: MepDialogService,
     private router: Router,
     private versionDrawingsFacade: VersionDrawingsFacade,
     private authenticateApi: AuthenticateApi,
     private featureFlagsApi: FeatureFlagsApi,
     private readonly projectsApi: ProjectsApi,
-    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi
+    private sharedGraphicalTakeoffApi: SharedGraphicalTakeoffApi,
+    @Inject(SHARED_ESTIMATING_DRAWINGS_CONFIG) private config,
   ) {
     this.estimatesApi.selectedEstimate$.pipe(takeUntil(this.unsubscribe$)).subscribe((estimate) => {
       this.estimateHasProjectId = estimate?.projectId && estimate?.projectId !== NO_PROJECT ? true : false;
