@@ -15,11 +15,9 @@
         </div>
       </div>
       
-      @if (showFormulaSelect)
-      {
+      @if (showFormulaSelect) {
         <div class="row mt-1 mb-2">
-          @if (disableFormulaSelect) 
-          {
+          @if (!disableFormulaSelect) {
             <div class="col">
               <auto-complete
                 id="formula-select"
@@ -43,11 +41,14 @@
                 [isCssNoBorder]="false"
                 [shouldGetSuggestions]="true"
                 [isBubbleErrorToolTip]="true"
+                [dropListSelectedIndex]="formulaDropListSelectedIndex"
                 (suggestionSelected)="onFormulaSelectSelected($event)"
                 (suggestionEntered)="onFormulaSelectEntered($event)"
               >
               </auto-complete>
             </div>
+          }
+          @if (disableFormulaSelect) {            
             <div class="col" tabindex="-1">
               <text-input
                 id="assembly-formula-select"

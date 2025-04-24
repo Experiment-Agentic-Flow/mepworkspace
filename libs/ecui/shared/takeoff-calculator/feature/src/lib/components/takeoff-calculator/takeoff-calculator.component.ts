@@ -319,6 +319,9 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
   annotationGroups: AnnotationGroup[];
   allUnits: UnitWithCode[];
   allFormulas: Formula[] = [];
+  formulasForSelect: Formula[] = [];
+  formulaDropListSelectedIndex = 0;
+
   get showFormulaSelect(): boolean {
     return this.takeoffCalculatorEstimateItem != undefined;
   }
@@ -358,7 +361,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     });
 
     formulaRepository.getFormulas().subscribe((formulas: Formula[]) => {
-      this.loadAllFormulas(formulas);
+      this.allFormulas = formulas;
     });
 
 
@@ -396,22 +399,6 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     });
 
     this.languageChanged();
-  }
-
-  loadAllFormulas(formulas: Formula[]) {
-    // if there is an autoFormula, we want to keep it
-    let autoFormula = this.allFormulas.find((f) => Formula.isAutoFormulaId(f.id));
-
-    this.allFormulas = [...formulas];
-
-    this.allFormulas.sort((a, b) => FieldUtils.compareStrings(a.name, b.name));      
-
-    // add the autoformula back, if present.  Make it be the first one.
-    if (autoFormula) {
-      this.allFormulas = [autoFormula, ...formulas];
-    } 
-    
-    this.formulaSelectSearchProvider.setItems(this.allFormulas, true);
   }
 
   isNearlyEqual(value1: number, value2: number): boolean {
@@ -898,18 +885,28 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
     return result;
   }
 
-  updateAllFormulas(formula: Formula) {
+  updateFormulaSelect(formula: Formula, autoFormula: Formula) {
     const isAutoFormula = Formula.isAutoFormulaId(formula.id);
 
-    // remove any auto formula
-    this.allFormulas = this.allFormulas.filter((f) => ! Formula.isAutoFormulaId(f.id));
-
-    this.allFormulas.sort((a, b) => FieldUtils.compareStrings(a.name, b.name));
-    if (isAutoFormula) {
-      this.allFormulas = [formula, ...this.allFormulas];
+    if (this.takeoffCalculatorEstimateItem?.takeoffUnit) {
+      this.formulasForSelect = this.allFormulas.filter((formula) => this.canConvertUnits(formula.unit, this.takeoffCalculatorEstimateItem.takeoffUnit));
+    } else {
+      this.formulasForSelect = [...this.allFormulas];
     }
 
-    this.formulaSelectSearchProvider.setItems(this.allFormulas, true);    
+    this.formulasForSelect.sort((a, b) => FieldUtils.compareStrings(a.name, b.name));
+
+    if (isAutoFormula) {
+      this.formulasForSelect.splice(0, 0, formula);    
+    } else {
+      this.formulasForSelect.splice(0, 0, autoFormula);    
+    }
+
+    const index = this.formulasForSelect.indexOf(formula);
+    if (index >= 0)
+      this.formulaDropListSelectedIndex = index;
+
+    this.formulaSelectSearchProvider.setItems(this.formulasForSelect, true);    
   }
 
   setupTakeoffCalculatorOnEstimateItem(estimateItem: EstimateItem) {
@@ -933,7 +930,7 @@ export class TakeoffCalculatorComponent implements AfterViewChecked, OnDestroy, 
             }
 
             if (formula) {
-              this.updateAllFormulas(formula);
+              this.updateFormulaSelect(formula, this.createAutoFormulaFromEstItem(estimateItem));
               this.initializeFromFormula(formula);
               this.passesLoaded(PassTable.loadPassesByNumber(estimateItem?.passesByNumber));
   

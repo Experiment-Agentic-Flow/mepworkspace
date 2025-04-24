@@ -1094,41 +1094,23 @@ describe('TakeoffCalculatorComponent', () => {
       expect(component.formulaSelectLogic.errorCode).toBe("noMatchesFound");
     });
 
-    it('should updateAllFormulas', () => {
+    it('should updateFormulaSelect', () => {
       component.allFormulas = [formula1, formula2];
       
-      component.updateAllFormulas(formula3);
+      component.updateFormulaSelect(formula3, undefined);
   
-      expect(component.allFormulas.length).toBe(3);
-      expect(component.allFormulas[0].id).toBe(formula3.id);
+      expect(component.formulasForSelect.length).toBe(3);
+      expect(component.formulasForSelect[0].id).toBe(formula3.id);
+
+      component.allFormulas = [formula1];
+      
+      component.updateFormulaSelect(formula2, formula3);
+  
+      expect(component.formulasForSelect.length).toBe(2);
+      expect(component.formulasForSelect[0].id).toBe(formula3.id);
+
     });
   });
-
-  it('should loadAllFormulas', () => {
-    let formula1 = new Formula();
-    let formula2 = new Formula();
-    let formula3 = new Formula();
-
-    formula1.id = "id1";
-    formula1.name = "name1";
-    formula2.id = "id2";
-    formula2.name = "name2";
-    formula3.id = Formula.composeAutoFormulaId("sqft");
-
-    component.allFormulas = [formula1, formula3];
-
-    component.loadAllFormulas([formula1, formula2]);
-
-    // sort by name, but autoformula at top
-    expect(Formula.isAutoFormula(component.allFormulas[0])).toBe(true);
-    expect(component.allFormulas[1].name).toBe("name1");
-
-    component.allFormulas = [formula1, formula2];
-
-    component.loadAllFormulas([formula2, formula1]);
-    // sort by name
-    expect(component.allFormulas[0].name).toBe("name1");
-  });  
 
   it('should coverage', () => {
     //component.applyVariableValueChanges([ pv1 ]);
