@@ -472,7 +472,7 @@ describe('TakeoffOrchestratorEffects', () => {
         ],
       };
 
-      const annotationGroupSaveObject: AnnotationGroupSaveObject[] = updateResultInformation.annotationGroups.map(
+      const annotationGroupSaveObjects: AnnotationGroupSaveObject[] = updateResultInformation.annotationGroups.map(
         (group) =>
           ({
             annotationGroup: group,
@@ -511,8 +511,8 @@ describe('TakeoffOrchestratorEffects', () => {
 
       expect(takeoffOrchestratorEffect.listenToTakeoffEvents$).toBeObservable(
         hot('(abc|)', {
-          a: TakeoffOrchestratorEvents.updateTakeoffSuccess(),
-          b: AnnotationCommands.updateAnnotationGroupsUpdateTakeoffSagaSuccess(annotationGroupSaveObject),
+          a: TakeoffOrchestratorEvents.updateTakeoffSuccess({ annotationGroupSaveObjects }),
+          b: AnnotationCommands.updateAnnotationGroupsUpdateTakeoffSagaSuccess(annotationGroupSaveObjects),
           c: { type: 'fake-startSignalRHub', hub },
         })
       );
@@ -1203,7 +1203,7 @@ describe('TakeoffOrchestratorEffects', () => {
 
       expect(effect.updateTakeoff$).toBeObservable(
         hot('a', {
-          a:  TakeoffOrchestratorActions.addToRun({ updateTakeoffInformation }),
+          a: TakeoffOrchestratorActions.addToRun({ updateTakeoffInformation }),
         })
       );
     });
@@ -1379,9 +1379,9 @@ describe('TakeoffOrchestratorEffects', () => {
 
     expect(takeoffOrchestratorEffect.listenToTakeoffEvents$).toBeObservable(
       hot('(ab|)', {
-        a: TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed(
-           { errorMessage: updateErrorInformation.errorMessage },
-        ),
+        a: TakeoffOrchestratorActions.updateTakeoffByScaleChangeFailed({
+          errorMessage: updateErrorInformation.errorMessage,
+        }),
         b: { type: 'fake-startSignalRHub', hub },
       })
     );
@@ -1391,7 +1391,7 @@ describe('TakeoffOrchestratorEffects', () => {
     it('should call updateTakeoffByScaleChange() method', () => {
       const updateByScaleChange = {
         newScale: <Scale>{
-          id: 'scaleId'
+          id: 'scaleId',
         },
         drawingId: 'drawingId',
         scaleMultiplierRatio: 1,
@@ -1402,7 +1402,9 @@ describe('TakeoffOrchestratorEffects', () => {
       });
 
       const takeoffOrchestratorService = TestBed.inject(TakeoffOrchestratorService);
-      const serviceSpy = jest.spyOn(takeoffOrchestratorService, 'updateTakeoffByScaleChange').mockReturnValue(of(<any>{}));
+      const serviceSpy = jest
+        .spyOn(takeoffOrchestratorService, 'updateTakeoffByScaleChange')
+        .mockReturnValue(of(<any>{}));
 
       const effect = TestBed.inject(TakeoffOrchestratorEffects);
 

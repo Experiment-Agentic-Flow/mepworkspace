@@ -19,6 +19,7 @@ import { SplitWindowDrawingBroadcastEffects } from './split-window-drawing-broad
 import * as SplitWindowDrawingActions from './split-window-drawing.actions';
 import { spyOnAllFunctions } from '@hcworkspace/shared/testing/utilities/test-helper';
 import { Scale } from '@hcworkspace/shared/estimating/drawing-scales/model';
+import { AnnotationCommands } from '@hcworkspace/shared/estimating/annotations/api';
 
 describe('SplitWindowDrawingBroadcastEffects', () => {
   let actions$: Observable<Action>;
@@ -198,8 +199,8 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
     });
   });
 
-  describe('broadcastUpdateLineItemByChangingAnnotationGroupSuccess$', () => {
-    it('should show success toast message on SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess action', () => {
+  describe('broadcastDeleteLineItemsByAnnotationsSuccess$', () => {
+    it('should show success toast message on SplitWindowDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotationsSuccess action', () => {
       const message = 'Update successful';
       const args = 'takeoffSplitWindowDataAccess.updateLineItemByChangingAnnotationGroup.updateSuccess';
       const translateSpy = jest
@@ -208,14 +209,89 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
         .mockReturnValue(message);
 
       actions$ = hot('-a', {
-        a: SplitWindowDrawingBroadcastActions.broadcastUpdateLineItemByChangingAnnotationGroupSuccess(),
+        a: SplitWindowDrawingBroadcastActions.broadcastDeleteLineItemsByAnnotationsSuccess(),
       });
-
-      effects.broadcastUpdateLineItemByChangingAnnotationGroupSuccess$.subscribe();
-      expect(actions$).toSatisfyOnFlush(() => {
+      
+      expect(effects.broadcastDeleteLineItemsByAnnotationsSuccess$).toSatisfyOnFlush(() => {
         expect(mepToastService.success).toHaveBeenCalledWith(message);
         expect(translateSpy).toHaveBeenCalledWith(args);
       });
+    });
+  });
+
+  describe('broadcastUpdateAnnotationGroupSuccess$', () => {
+    it(`should show success toast message on SplitWindowDrawingBroadcastActions.broadcastUpdateAnnotationGroupSuccess action 
+      and call syncSavedAnnotationGroup from AnnotationCommands`, () => {
+      const message = 'Update successful';
+      const args = 'takeoffSplitWindowDataAccess.updateLineItemByChangingAnnotationGroup.updateSuccess';
+      const translateSpy = jest
+        .spyOn(translocoService, 'translate')
+        .mockImplementation((args) => {})
+        .mockReturnValue(message);
+
+      const annotationGroup = {
+        id: '1234',
+      } as AnnotationGroup;
+
+      actions$ = hot('-a', {
+        a: SplitWindowDrawingBroadcastActions.broadcastUpdateAnnotationGroupSuccess({ annotationGroup }),
+      });
+
+      const expected = hot('-a', {
+        a: AnnotationCommands.syncSavedAnnotationGroup(annotationGroup),
+      });
+
+      expect(effects.broadcastUpdateAnnotationGroupSuccess$).toSatisfyOnFlush(() => {
+        expect(mepToastService.success).toHaveBeenCalledWith(message);
+        expect(translateSpy).toHaveBeenCalledWith(args);
+      });
+
+      expect(effects.broadcastUpdateAnnotationGroupSuccess$).toBeObservable(expected);
+    });
+  });
+
+  describe('broadcastUpdateTakeoffSuccess$', () => {
+    it(`should show success toast message on SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffSuccess action
+      and call updateAnnotationGroupsUpdateTakeoffSagaSuccess from AnnotationCommands`, () => {
+      const message = 'Update successful';
+      const args = 'takeoffSplitWindowDataAccess.updateLineItemByChangingAnnotationGroup.updateSuccess';
+      const translateSpy = jest
+        .spyOn(translocoService, 'translate')
+        .mockImplementation((args) => {})
+        .mockReturnValue(message);
+
+      const annotationGroup = {
+        id: 'test-group-id',
+        annotations: [],
+        drawingId: 'test-drawing-id',
+        estimateId: 'test-estimate-id',
+        estimateLineItemId: 'test-line-item-id',
+        order: 1,
+      } as AnnotationGroup;
+      const annotationGroups = [annotationGroup];
+
+      const annotationGroupSaveObject: AnnotationGroupSaveObject[] = [];
+      annotationGroups.forEach((annotationGroup) => {
+        annotationGroupSaveObject.push({
+          annotationGroup: annotationGroup,
+          crudOperation: CrudOperation.save,
+        } as AnnotationGroupSaveObject);
+      });
+
+      actions$ = hot('-a', {
+        a: SplitWindowDrawingBroadcastActions.broadcastUpdateTakeoffSuccess(annotationGroupSaveObject),
+      });
+
+      const expected = hot('-a', {
+        a: AnnotationCommands.updateAnnotationGroupsUpdateTakeoffSagaSuccess(annotationGroupSaveObject),
+      });
+
+      expect(effects.broadcastUpdateTakeoffSuccess$).toSatisfyOnFlush(() => {
+        expect(mepToastService.success).toHaveBeenCalledWith(message);
+        expect(translateSpy).toHaveBeenCalledWith(args);
+      });
+
+      expect(effects.broadcastUpdateTakeoffSuccess$).toBeObservable(expected);
     });
   });
 
@@ -430,7 +506,6 @@ describe('SplitWindowDrawingBroadcastEffects', () => {
   describe('broadcastIsWindowDrawingLoaded$', () => {
     [true, false].forEach((testCase) => {
       it(`should publish SplitWindowDrawingBroadcastActions.broadcastSetIsWindowDrawingLoaded with ${testCase} when setIsWindowDrawingLoaded is dispached`, () => {
-
         actions$ = hot('a', {
           a: SplitWindowDrawingActions.setIsWindowDrawingLoaded({ isWindowDrawingLoaded: testCase }),
         });

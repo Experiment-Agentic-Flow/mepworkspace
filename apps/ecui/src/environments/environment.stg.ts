@@ -44,6 +44,7 @@ export const environment = {
   applicationHome: 'estimates',
   regionLocales: { US: 'en-US', CH: 'nl' },
   termsCommonTag: 'MEP-COMMON',
+  mantaEmailServiceURI: 'https://stg-services.trimbleplatform.ninja/emails',
   features: {
     settings: true,
     craftTableAssemblyTakeoff: false,
