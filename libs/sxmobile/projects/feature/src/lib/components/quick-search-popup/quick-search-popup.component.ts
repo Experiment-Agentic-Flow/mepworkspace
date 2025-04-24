@@ -203,6 +203,7 @@ export class QuickSearchPopupComponent implements OnInit, OnDestroy {
 
   redirectToAddCustomItem(){
     this.router.navigate([`quick-list/${this.selectedProject.id}`]);
+    this.popupControlService.switchPopup(false, PopupTypes.QuickSearch);
   }
 
   protected readonly PopupTypes = PopupTypes;
