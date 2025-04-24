@@ -170,4 +170,13 @@ describe('QunatityTakeoffItemDetailReducer', () => {
       expect(result.isTakeoffItemDeleted).toBeUndefined();
     });
   });
+
+  describe('set3DView', () => {
+    it('should set 3D viewer', () => {
+      const value = true;
+      const result = quantityTakeoffManagerReducer(state, quantityTakeoffManagerAction.set3DView({ value }));
+
+      expect(result.show3DView).toBe(value);
+    });
+  });
 });

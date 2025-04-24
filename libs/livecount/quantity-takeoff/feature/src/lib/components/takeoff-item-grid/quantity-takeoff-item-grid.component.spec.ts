@@ -85,6 +85,8 @@ describe(TakeoffItemGridComponent.name, () => {
       rowSelected: jest.fn(),
       setCurrentGridState: jest.fn(),
       deleteQuantityTakeoffItem: jest.fn(),
+      isDrawingSelected$: new Subject<boolean>(),
+      set3DView: jest.fn(),
     };
     stateService = {
       isAnnotationGroupDeleted$: new Subject<boolean>(),
@@ -487,7 +489,10 @@ describe(TakeoffItemGridComponent.name, () => {
               items: [
                 expect.objectContaining({ id: 'selectView' }),
                 expect.objectContaining({ id: 'viewMenus' }),
+                expect.objectContaining({ id: 'viewDivider' }),
                 expect.objectContaining({ id: 'columnOptions' }),
+                expect.objectContaining({ id: 'viewDivider' }),
+                expect.objectContaining({ id: 'toggle3DViewButton' }),
                 expect.objectContaining({ id: 'addTakeoffElementButton' }),
                 expect.objectContaining({ id: 'deleteItemButton' }),
                 expect.objectContaining({ id: 'downloadTakeoffDataButton' }),
@@ -1644,6 +1649,94 @@ describe(TakeoffItemGridComponent.name, () => {
           // Verify the reload was called
           expect(dataSource.reload).toHaveBeenCalledTimes(1);
         }));
+
+        describe('itemClicked in id toggle3DViewButton', () => {
+          it('should call viewToggleButtonClicked when itemClicked is called', () => {
+            const viewToggleButtonClickedSpy = jest.spyOn(component, 'viewToggleButtonClicked');
+            const item = component.gridOptions.toolbarOptions.items.find((x) => x.id === 'toggle3DViewButton');
+            
+            item.itemClicked({});
+            
+            expect(viewToggleButtonClickedSpy).toHaveBeenCalledTimes(1);
+          });
+        });
+
+        it('should return correct image path based on show3DView value', () => {
+          component.show3DView = true;
+          expect(component.getViewToggleButtonImage()).toBe('assets/images/SegmentedSwitch_3D.svg');
+          
+          component.show3DView = false;
+          expect(component.getViewToggleButtonImage()).toBe('assets/images/SegmentedSwitch_2D.svg');
+        });
+
+        describe('viewToggleButtonClicked', () => {
+          it('should toggle show3DView value when viewToggleButtonClicked is called', () => {
+            component.show3DView = true;
+            
+            component.viewToggleButtonClicked();
+            
+            expect(component.show3DView).toBe(false);
+          });
+  
+          it('should dispatch set3DView action and update toolbar button image when viewToggleButtonClicked is called', () => {
+            const setImageSpy = jest.spyOn(component, 'setUpdtatedImageinToolbar');
+            component.show3DView = true;
+
+            component.viewToggleButtonClicked();
+            
+            // Assert action dispatched
+            expect(quantityTakeoffManagerFacade.set3DView).toHaveBeenCalledWith(false);
+            expect(setImageSpy).toHaveBeenCalledTimes(1);
+
+            setImageSpy.mockClear();
+            quantityTakeoffManagerFacade.set3DView.mockClear();
+
+            component.show3DView = false;
+            component.viewToggleButtonClicked();
+            
+            // Assert action dispatched
+            expect(quantityTakeoffManagerFacade.set3DView).toHaveBeenCalledWith(true);
+          });
+        });
+
+        describe('isDrawingSelected$', () => {
+          it('should update toolbar button image with correct image source', () => {
+            component.show3DView = true;
+            
+            component.setUpdtatedImageinToolbar();
+            
+            const toggleButton = component.gridOptions.toolbarOptions.items.find(
+              item => item.id === 'toggle3DViewButton'
+            );
+            
+            expect(toggleButton.imageSrc).toBe('assets/images/SegmentedSwitch_3D.svg');
+          });
+
+          it('should initialize set3DView based on isDrawingSelected$ from facade', () => {
+            // Setup the spy
+            const setImageSpy = jest.spyOn(component, 'setUpdtatedImageinToolbar');
+            (quantityTakeoffManagerFacade.isDrawingSelected$ as Subject<boolean>).next(true);
+  
+            // Call the method
+            component.setViewToggleButtonImage();
+            
+            // Since isDrawingSelected$ returns false, show3DView should be true
+            expect(quantityTakeoffManagerFacade.set3DView).toHaveBeenCalledWith(false);
+            expect(component.show3DView).toBe(false);
+            expect(setImageSpy).toHaveBeenCalledTimes(1);
+
+
+            setImageSpy.mockClear();
+            quantityTakeoffManagerFacade.set3DView.mockClear();
+            (quantityTakeoffManagerFacade.isDrawingSelected$ as Subject<boolean>).next(false);
+
+            component.setViewToggleButtonImage();
+
+            expect(quantityTakeoffManagerFacade.set3DView).toHaveBeenCalledWith(true);
+            expect(component.show3DView).toBe(true);
+            expect(setImageSpy).toHaveBeenCalledTimes(1);
+          });
+        });
       });
     });
   });
