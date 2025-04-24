@@ -8,7 +8,8 @@
     "reorderItemsDisabled": "Ordre est désactivé",
     "reorderItemsDisabledEmptyGrid": "Il n'y a pas d'articles à commander",
     "reorderItemsDisabledAddingRow": "Ajouter d'abord l'élément en cours",
-    "selectedItemsCount": "ligne(s) sélectionnée(s)"
+    "selectedItemsCount": "ligne(s) sélectionnée(s)",
+    "totalItemsCount": "articles"
   },
   "grouping": {
     "groupings": "Groupements",
