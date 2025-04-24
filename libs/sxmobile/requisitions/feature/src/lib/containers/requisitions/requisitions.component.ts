@@ -1,5 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
-import {  map, Observable, Subject, take, takeUntil, tap } from 'rxjs';
+import {  concat, concatMap, filter, from, map, mergeMap, Observable, of, Subject, take, takeUntil, tap } from 'rxjs';
 import { Paginated, RequisitionDetails, RequisitionStatuses } from '@hcworkspace/sxmobile/requisitions/model';
 import { SxmobileRequisitionsFacade } from '@hcworkspace/sxmobile/requisitions/data-access';
 import { SxmobileProjectsFacade } from '@hcworkspace/sxmobile/projects/data-access';
@@ -14,6 +14,7 @@ import { ProcurementProject, requisitionTabsConst } from '@hcworkspace/sxmobile/
 })
 export class RequisitionsComponent implements OnDestroy, OnInit {
   private unsubscribe$ = new Subject<void>();
+  private tabChange$ = new Subject<void>();
   protected readonly RequisitionStatuses = RequisitionStatuses;
   showSpinner: boolean;
   tabs = [
@@ -56,10 +57,13 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
 
   ngOnInit() {
 
+    this.requisitionsFacade.resetRequisitionSummary();
+
     this.projectFacade.allUserProjectsItems$.pipe(takeUntil(this.unsubscribe$)).subscribe((projects) => {
       this.projects = projects;
     })
 
+    
     this.requisitionsFacade.isRequisitionsLoadSuccess$
       .pipe(
         takeUntil(this.unsubscribe$),
@@ -82,10 +86,7 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
     });
   }
 
-  ngOnDestroy() {
-    this.projectFacade.setActiveMainRoute('projects');
-    this.unsubscribe$.next();
-  }
+  
 
 
   onTabChange(event: any) {
@@ -96,8 +97,9 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
       this.setActiveTab(event.detail);
   
       this.requisitionsFacade.setActiveTabId(event.detail);
+      this.requisitionsFacade.resetRequisitionSummary();
       this.clearProductImageLoadStateMap();
-  
+
     }
   }
 
@@ -110,21 +112,15 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
 
 
   loadRequisitionsHandler(index: number) {
-    const selectedTab = this.tabs.find((tab) => tab.id === index);
 
-    console.log('selectedTab', selectedTab.label);
-
-    if (selectedTab) {
-      this.activeTabName = selectedTab.label;
-    }
-  
-    this.showSpinner = true;
+    //when changing tabs, reset the requisition items and unsubscribe from existing observables
+    this.tabChange$.next();
   
     if (this.activeTabName === RequisitionStatuses.All) {
 
         this.tabs.forEach((tab) => {
           if (tab.label !== RequisitionStatuses.All) {
-            this.loadAllPagesForRequisitions(tab.label.toLowerCase())
+            this.loadAllPagesForRequisitions(tab.label.toLowerCase());
           }
         })
   
@@ -135,31 +131,25 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
     }
   }
 
+
   loadAllPagesForRequisitions(tabName: string){
 
-    this.getRequisitions(1, this.paginationDetails.pageSize, tabName).subscribe((response) => {
-
-      console.log('first page loaded for ', tabName)
-      console.log('total pages', response.totalPages)
-    
-      // Prepare requests for subsequent pages
+    this.getRequisitions(1, this.paginationDetails.pageSize, tabName).pipe(take(1)).subscribe((response) => {
+      console.log('response', response);
       for (let pageIndex = 2; pageIndex <= response.totalPages; pageIndex++) {
-      this.getRequisitions(pageIndex, this.paginationDetails.pageSize, tabName).pipe().subscribe(() =>{
-        console.log('page number', pageIndex, 'loaded for ', tabName)
-      });
-      
+        this.getRequisitions(pageIndex, this.paginationDetails.pageSize, tabName).pipe(takeUntil(this.tabChange$)).subscribe();
       }
-  
-    })
+    });
     
   }
 
 
   getRequisitions(pageNumber: number, pageSize: number, requisitionStatus: string): Observable<{ totalPages: number }>{
+    console.log('getRequisitions', requisitionStatus);
     this.requisitionsFacade.loadRequisitions(requisitionStatus as RequisitionStatuses, pageSize, pageNumber);
 
     return this.requisitionsFacade.getRequisitionItems$.pipe(
-         take(1), // Automatically unsubscribe after the first emission
+        take(1), // Automatically unsubscribe after the first emission
          map((response) => ({ totalPages: response?.totalPages || 0 }))
        );
   }
@@ -176,5 +166,14 @@ export class RequisitionsComponent implements OnDestroy, OnInit {
 
   clearProductImageLoadStateMap(): void {
     this.productImageLoadStateMap = {};
+  }
+
+
+  ngOnDestroy() {
+    this.projectFacade.setActiveMainRoute('projects');
+    //we need to reset the summary, so next time when we enter, to not have dublicates. Maybe we can improve in the future?????
+    this.requisitionsFacade.resetRequisitionSummary();
+    this.unsubscribe$.next();
+    this.tabChange$.next();
   }
 }

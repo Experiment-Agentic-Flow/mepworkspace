@@ -74,7 +74,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
 
     this.router.events.pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd)).subscribe(() => {
       if (!this.isRequisitionRoute()) {
-        this.requisitionsFacade.setActiveTabId(requisitionTabsConst.Submitted.id);
+        this.requisitionsFacade.setActiveTabId(requisitionTabsConst.All.id);
       }
     });
 
