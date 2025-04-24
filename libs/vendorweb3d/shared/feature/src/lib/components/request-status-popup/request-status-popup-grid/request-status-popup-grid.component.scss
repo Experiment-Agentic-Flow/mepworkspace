@@ -2,6 +2,7 @@
 @import 'ferguson-colors.scss';
 
 .grid-container ::ng-deep {
+  margin: 18px 24px 0 24px;
   .grid-table {
     padding: 16px;
     overflow-y: auto;
@@ -12,14 +13,20 @@
   }
 
   .date-range {
-    width: 220px;
+    width: 250px;
+  }
+
+  .top-bar-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
   }
 }
 
 .requests-counter-container {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 
   p {
     font-size: $font-size-16;
