@@ -1,4 +1,5 @@
 using MEP.automation.core;
+using MEP.automation.core.Helpers;
 using OpenQA.Selenium;
 
 namespace hcui_e2e.Pages.NavigationMenu
@@ -20,7 +21,7 @@ namespace hcui_e2e.Pages.NavigationMenu
     private By _bySubContractorsLink = By.Id("menuSubContractors");
     private By _bySummaryLink = By.CssSelector("#menuSummary");
     private By _byTakeoffLink = By.Id("menuEstimateTakeoff");
-    private By _byTakeoffGraphicalLink = By.Id("menuGraphicalTakeoff"); 
+    private By _byTakeoffGraphicalLink = By.Id("menuGraphicalTakeoff");
     private By _byWorkBreakdownMenu = By.Id("menuCompanyWBS");
 
     public NavigationMenuPage(WebDriverManager WebDriverManager) : base(WebDriverManager)
@@ -42,7 +43,12 @@ namespace hcui_e2e.Pages.NavigationMenu
 
     public void ClickEstimateLevelWorkBreakdownLink() => ActionsHelper.Click(_byEstimateLevelWorkBreakdownLink);
 
-    public void ClickFavoritesListsMenu() => ActionsHelper.Click(_byFavoritesMenu);
+    public void ClickFavoritesListsMenu()
+    {
+      ActionsHelper.MoveToElement(_byFavoritesMenu);
+      WaitHelper.PowerNap("large");
+      ActionsHelper.Click(_byFavoritesMenu);
+    }
 
     public void ClickFinalPricingLink()
     {
@@ -66,9 +72,19 @@ namespace hcui_e2e.Pages.NavigationMenu
       ActionsHelper.Click(_byMyContentLink);
     }
 
-    public void ClickMySuppliersMenu() => ActionsHelper.Click(_byMySuppliersMenu);
+    public void ClickMySuppliersMenu()
+    {
+      ActionsHelper.MoveToElement(_byMySuppliersMenu);
+      WaitHelper.PowerNap("large");
+      ActionsHelper.Click(_byMySuppliersMenu);
+    }
 
-    public void ClickNewItemLibraryMenu() => ActionsHelper.Click(_byItemLibraryMenu);
+    public void ClickNewItemLibraryMenu()
+    {
+      ActionsHelper.MoveToElement(_byItemLibraryMenu);
+      WaitHelper.PowerNap("large");
+      ActionsHelper.Click(_byItemLibraryMenu);
+    }
 
     public void ClickRentalEquipmentLink()
     {
@@ -90,7 +106,12 @@ namespace hcui_e2e.Pages.NavigationMenu
 
     public void ClickTakeoffGraphicalLink() => ActionsHelper.Click(_byTakeoffGraphicalLink);
 
-    public void ClickWorkBreakdownMenu() => ActionsHelper.Click(_byWorkBreakdownMenu);
+    public void ClickWorkBreakdownMenu()
+    {
+      ActionsHelper.MoveToElement(_byWorkBreakdownMenu);
+      WaitHelper.PowerNap("large");
+      ActionsHelper.Click(_byWorkBreakdownMenu);
+    }
 
     public void WaitForAssemblyLibraryMenuToBeVisible() => WaitHelper.WaitUntilElementIsVisible(_byAsseblyLibraryLink);
 

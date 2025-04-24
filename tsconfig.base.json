@@ -559,6 +559,7 @@
       "@hcworkspace/shared/estimating/user-interface/content": [
         "libs/shared/estimating/user-interface/content/src/index.ts"
       ],
+      "@hcworkspace/shared/estimating/user-interface/directives": ["libs/shared/estimating/user-interface/directives/src/index.ts"],
       "@hcworkspace/shared/estimating/user-interface/industry-toolbar": [
         "libs/shared/estimating/user-interface/industry-toolbar/src/index.ts"
       ],

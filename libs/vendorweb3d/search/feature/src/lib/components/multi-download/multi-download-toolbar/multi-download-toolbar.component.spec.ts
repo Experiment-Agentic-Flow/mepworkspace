@@ -58,6 +58,7 @@ describe('MultiDownloadToolbarComponent', () => {
       downloading: new BehaviorSubject<DownloadState>({ screenType: '', isDownloading: false }),
       downloadFilesInit: new Subject<boolean>(),
       initDownloadFiles: jest.fn(),
+      challenge: new Subject<string>(),
     };
 
     await TestBed.configureTestingModule({
@@ -201,8 +202,13 @@ describe('MultiDownloadToolbarComponent', () => {
 
   it('should call initDownloadFiles when downloadFilesInit emits true', () => {
     component.downloadOption = MultiDownloadOptions.ITM;
-    component.challenge = 'ejbbgebuebneibpwoekb';
-    const challenge = 'ejbbgebuebneibpwoekb';
+    const mockElement = {
+      verify: jest.fn(),
+      reset: jest.fn(),
+    };
+    component.altchaWidget = {
+      nativeElement: mockElement,
+    } as unknown as ElementRef;
 
     component.ngOnInit();
     downloadFilesService.downloadFilesInit.next({ screenType: DownloadScreenType.ProductView, initDownload: true });
@@ -210,7 +216,7 @@ describe('MultiDownloadToolbarComponent', () => {
     expect(downloadFilesService.initDownloadFiles).toHaveBeenCalledWith(
       [{ productId: 1, id: '1itm', fileType: 'itm', fileName: 'ABB', image: '' }],
       DownloadScreenType.ProductView,
-      challenge
+      component.altchaWidget
     );
   });
 
@@ -230,73 +236,22 @@ describe('MultiDownloadToolbarComponent', () => {
   });
 
   describe('download', () => {
-    it('should verify captcha', async () => {
-      const mockElement = {
-        verify: jest.fn(),
-      };
-
-      component.altchaWidget = {
-        nativeElement: mockElement,
-      } as unknown as ElementRef;
-
-      await component.download(MultiDownloadOptions.ALL);
-      expect(component.isDownloadExpanded).toBe(false);
-      expect(component.downloadOption).toBe(MultiDownloadOptions.ALL);
-      expect(component.altchaWidget.nativeElement.verify).toHaveBeenCalled();
-    });
-
-    it('should show route folder popup if hideRoutePopup is false and captcha verified', async () => {
-      const mockElement = {
-        verify: jest.fn(),
-        reset: jest.fn(),
-      };
-
-      component.altchaWidget = {
-        nativeElement: mockElement,
-      } as unknown as ElementRef;
-
+    it('should show route folder popup if hideRoutePopup is false', async () => {
       popupService.hideRoutePopup = new BehaviorSubject<boolean>(false);
-
-      const mockEvent = new CustomEvent('altchaComplete', {
-        detail: {
-          state: 'verified',
-          payload: 'payload',
-        },
-      });
 
       const showRouteFolderPopupSpy = jest.spyOn(
         component as unknown as { showRouteFolderPopup: () => void },
         'showRouteFolderPopup'
       );
 
-      component.onAltchaComplete(mockEvent);
       await component.download(MultiDownloadOptions.ALL);
-
-      expect(component.challenge).toBe('payload');
-
-      expect(showRouteFolderPopupSpy).toHaveBeenCalled();
 
       expect(component.isDownloadExpanded).toBe(false);
       expect(component.downloadOption).toBe(MultiDownloadOptions.ALL);
-      expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();
+      expect(showRouteFolderPopupSpy).toHaveBeenCalled();
     });
 
-    it('should start download if hideRoutePopup is true and captcha verified', async () => {
-      const mockElement = {
-        verify: jest.fn(),
-        reset: jest.fn(),
-      };
-
-      component.altchaWidget = {
-        nativeElement: mockElement,
-      } as unknown as ElementRef;
-
-      const mockEvent = new CustomEvent('altchaComplete', {
-        detail: {
-          state: 'verified',
-        },
-      });
-
+    it('should start download if hideRoutePopup is true', async () => {
       component.hideRoutePopup = true;
 
       const downloadFilesInit = jest.spyOn(downloadFilesService.downloadFilesInit, 'next');
@@ -334,7 +289,6 @@ describe('MultiDownloadToolbarComponent', () => {
         },
       ];
 
-      component.onAltchaComplete(mockEvent);
       await component.download(MultiDownloadOptions.RFA);
 
       downloadFilesService.downloadFilesInit.next({ screenType: DownloadScreenType.ProductView, initDownload: true });
@@ -345,36 +299,29 @@ describe('MultiDownloadToolbarComponent', () => {
       });
       expect(component.isDownloadExpanded).toBe(false);
       expect(component.downloadOption).toBe(MultiDownloadOptions.RFA);
-      expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();
     });
 
     it('should set filesCount based on downloadOption (ITM case)', async () => {
-      const mockElement = {
-        verify: jest.fn(),
-        reset: jest.fn(),
-      };
-
-      component.altchaWidget = {
-        nativeElement: mockElement,
-      } as unknown as ElementRef;
-
-      const mockEvent = new CustomEvent('altchaComplete', {
-        detail: {
-          state: 'verified',
-        },
-      });
-
       component.itmSelectedCount = 5;
       component.rfaSelectedCount = 10;
 
-      component.onAltchaComplete(mockEvent);
       await component.download(ProductFileTypeEnum.ITM);
 
       expect(component.itmSelectedCount).toBe(5);
-      expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();
     });
 
     it('should set filesCount based on downloadOption (RFA case)', async () => {
+      component.itmSelectedCount = 5;
+      component.rfaSelectedCount = 10;
+
+      await component.download(ProductFileTypeEnum.RFA);
+
+      expect(component.rfaSelectedCount).toBe(10);
+    });
+  });
+
+  describe('Altcha Complete', () => {
+    it('should set altcha status and challenge id when captcha verified', () => {
       const mockElement = {
         verify: jest.fn(),
         reset: jest.fn(),
@@ -389,13 +336,10 @@ describe('MultiDownloadToolbarComponent', () => {
           state: 'verified',
         },
       });
-      component.itmSelectedCount = 5;
-      component.rfaSelectedCount = 10;
 
+      component.download(MultiDownloadOptions.ALL);
       component.onAltchaComplete(mockEvent);
-      await component.download(ProductFileTypeEnum.RFA);
 
-      expect(component.rfaSelectedCount).toBe(10);
       expect(component.altchaWidget.nativeElement.reset).toHaveBeenCalled();
     });
 

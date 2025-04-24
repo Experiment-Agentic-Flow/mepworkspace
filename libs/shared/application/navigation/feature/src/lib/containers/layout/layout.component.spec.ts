@@ -104,7 +104,6 @@ describe('LayoutComponent', () => {
         MockComponent(BreadcrumbComponent),
       ],
       providers: [
-        { provide: Store, useValue: MockService(Store, { select: () => of(), dispatch: () => {}, pipe: () => of() }) },
         { provide: NavigationFacade, useValue: navigationFacade },
         { provide: Router, useValue: router },
         { provide: ActivatedRoute, useValue: activatedRoute },
