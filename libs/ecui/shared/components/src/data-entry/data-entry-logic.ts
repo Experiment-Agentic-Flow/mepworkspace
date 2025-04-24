@@ -14,6 +14,7 @@ export class DataEntryLogic {
     textInputEscapeKeyReverts: boolean;
     textInputRestoreFocusOnError: boolean;
     autoCompleteProvider: SearchProvider;
+    autoCompleteInitialSelectedIndex = 0;
     comboBoxTextFieldName: string; // optional
     comboBoxSource: { id: string }[];
     comboBoxSelectedId: string = undefined;

@@ -40,6 +40,7 @@ import { Router } from '@angular/router';
 import { KeyQuantityType } from "@hcworkspace/ecui/shared/keyquantitytypes/data-access";
 import { JsonPatch } from '@hcworkspace/ecui/utils-common';
 import { DataEntryInfo, DataEntryLogic } from '../data-entry/data-entry-logic';
+import { UnitRepository, UnitWithCode } from '@hcworkspace/ecui/shared/units/data-access';
 
 @Component({
   // Below [] is required as attribute directive for the component to be used as table row, and isn"t in other cases.
@@ -62,6 +63,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
   public dataEntryLogics: DataEntryLogic[] = [];
   public dataEntryLogicBlocks: DataEntryLogic[][];
   public label: string;
+  public noneItemText: string;
   public iconName: string;
   public logicItemCode: DataEntryLogic;
   private _updatedSubscription: Subscription;
@@ -103,7 +105,12 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     return fieldName;
   }
 
-  constructor(public itemService: CostLibraryItemService, private readonly translation: TranslocoService, private readonly _snackbarService: SnackbarService, private router: Router) {
+  constructor(
+    public itemService: CostLibraryItemService, 
+    private readonly translation: TranslocoService, 
+    private unitRepository: UnitRepository,
+    private readonly _snackbarService: SnackbarService, 
+    private router: Router) {
     this.label = '';
     this.iconName = '';
     this.columnInfos = [];
@@ -125,6 +132,8 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
   }
 
   languageChanged() {
+    this.noneItemText = this.translation.translate("noneItem");
+
     this.columnInfos.forEach(ci => {
       ci.fieldDisplayName = this.translation.translate('itemsContainer.' + ci.fieldName);
     });
@@ -225,6 +234,34 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     return false;
   }
 
+  canConvertUnits(fromUnit: string, toUnit: string): boolean {
+    let convertible = true;
+    if (fromUnit !== toUnit) {
+      const unitByCodeRepository = this.unitRepository.getRepositoryByKey();      
+      const unitWithCodeFrom = unitByCodeRepository.getByKey(fromUnit);
+      const unitWithCodeTo = unitByCodeRepository.getByKey(toUnit);
+
+      convertible = UnitWithCode.areConvertible(unitWithCodeFrom, unitWithCodeTo);
+    }
+
+    return convertible;
+  }
+
+  getFormulasForSelect(allFormulas: Formula[]): Formula[] {
+    const noneFormula = new Formula();
+    let formulas: Formula[];
+
+    if (this.itemRow.item.takeoffUnit) {
+      formulas = allFormulas.filter((formula) => this.canConvertUnits(formula.unit, this.itemRow.item.takeoffUnit));
+    } else {
+      formulas = [...allFormulas];
+    }
+
+    noneFormula.name = this.noneItemText;
+    formulas.splice(0, 0, noneFormula);
+
+    return formulas;
+  }
 
   // Whenever the inputs change, we reload the relevant data.  Because we are using virtual scrolling,
   // it is not enough to do this just on ngInit.
@@ -353,7 +390,10 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
 
             logic.textInputRestoreFocusOnError = false;
           } else if (entry.fieldName === nameof<Item>('formulaId')) {
-            logic.setUpFormulas(this.itemRow.collections.formulas);
+            const formulas = this.getFormulasForSelect(this.itemRow.collections.formulas);
+            logic.autoCompleteInitialSelectedIndex = formulas.findIndex((f) => f.id === this.item.formulaId);
+
+            logic.setUpFormulas(formulas);
           } else if (entry.fieldName === nameof<Item>('takeoffUnit')) {
             logic.setUpUnits(this.itemRow.collections.units);
           } else if (entry.fieldName === nameof<Item>('keyQuantityType')) {
@@ -400,6 +440,18 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
     }
   };
 
+  formulaWasSelected(formula: Formula): string {
+    let newId = formula?.id ?? "";
+    if ( ! newId) {
+      const logic = this.dataEntryLogics.find(del => del.dataEntryInfo.fieldName === nameof<Item>("formulaId"));
+      if (logic.textInputLogic.value === this.noneItemText) {
+        logic.textInputLogic.setValueDirect(""); // when user selects "(none)" from list, make it blank
+      }
+    }
+    
+    return newId;
+  }
+
   // the callback function for handling changes
   protected valueChanged = (id: string, fieldName: string, dataType: DataType, newValue: any) => {
     //this.itemRowService.changedItemRow = this.itemRow;
@@ -435,7 +487,7 @@ export class ItemFormItemRowComponent implements OnChanges, OnDestroy {
           const formulaId = formulae !== undefined ? formulae.id : '';
           newValue = formulaId;
         } else {
-          newValue = newValue !== '' ? (newValue as Formula).id : newValue;
+          newValue = this.formulaWasSelected(newValue as Formula);
         }
       } else if (fieldName === nameof<Item>("keyQuantityType")) {
         // in this case, the formula object is passed in newValue

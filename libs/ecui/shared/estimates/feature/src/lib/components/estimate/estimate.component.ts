@@ -605,6 +605,8 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
         this.customUnitEditor.unitSearchProvider.reloadSuggestions();
 
         this.resyncFormulaUnitsIfNeeded(this.unitByCodeRepository);
+
+        this.customAutoCompleteEditor.setUnitByCodeRepository(this.unitByCodeRepository);        
       } /*, Commented out for coverage, or write its UT
       error => {
         console.log("error: this.unitRepository.getUnits().subscribe: " + JSON.stringify(error));
@@ -1351,7 +1353,7 @@ export class EstimateComponent implements OnInit, OnDestroy, AfterViewInit, Afte
       this.wbsLoadSave.getAllWbsEstimateIntersects(estimateId),
       this.estimatesService.getById(estimateId),
       this.estimateItemsService.getByEstimateId(estimateId) /*** Construct Estimate Item Service***/,
-      this.estimateTotalsService.getEstimateTotalsByEstimateId(estimateId),
+      of([]),//this.estimateTotalsService.getEstimateTotalsByEstimateId(estimateId),
       this.labEqDataLoader.loadAll()
     ])
       .subscribe(([ct, kqt, wh, wei, es, ei, et, le]) => {
